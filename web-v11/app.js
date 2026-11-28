@@ -285,7 +285,12 @@
         if (epoch !== dataEpoch) return null;
         idIndex = idx = fetched;
       }
-      const file = idx[id];
+      let file = idx[id];
+      if (file && file.startsWith('channel/world/')) {  // 页面缓存着合并前的旧索引：环球目录已取消，重新取一份新索引
+        const fresh = await getJSON('id-index.json', true, FIND_TIMEOUT, true);
+        if (epoch !== dataEpoch) return null;
+        idIndex = idx = fresh; file = idx[id];
+      }
       if (!file) return null;
       const data = file === 'bloggers.json' || file.startsWith('blogger/')
         ? await readBloggerJSON(file, epoch, FIND_TIMEOUT, true)
@@ -1164,7 +1169,7 @@
     const changed = !meta || fresh.built_at !== meta.built_at || fresh.blogger_revision !== meta.blogger_revision;
     const recover = currentView() === 'blogger' && (!bloggers || blFeed?.stale || blFeed?.error);
     if (changed || recover) {
-      const idx = curCh, epoch = ++dataEpoch;
+      const idxSlug = channels()[curCh]?.slug, epoch = ++dataEpoch;
       openSeq++; abortPendingFinds();
       items.clear(); idIndex = null; bloggers = null; bloggerFeeds.clear(); blFeed = null; blObs?.disconnect();
       $('#blRows').replaceChildren(); $('#platChips').replaceChildren(); $('#blProfile').hidden = true; $('#blFoot').replaceChildren();
@@ -1174,7 +1179,9 @@
       if (epoch !== dataEpoch) return;
       renderChannels();
       if (currentView() === 'hot') renderHot();
-      if (idx > 0) jumpChannel(Math.min(idx, channels().length - 1));
+      // 按频道名（slug）而不是下标恢复位置；旧的 world（环球）并入时事
+      const idx = channels().findIndex(c => c.slug === (idxSlug === 'world' ? 'current' : idxSlug));
+      if (idx > 0) jumpChannel(idx);
       if (currentView() === 'blogger') await ensureBloggers();
       if (seq !== refreshSeq) return;
       toast((changed ? '有新内容，已更新。' : '已重新读取博主列表。') + NOTE);

@@ -37,6 +37,14 @@ def load_bloggers():
     return _load('bloggers')
 
 
+# 2026-11-28 环球并入时事：旧数据（旧采集输入、归档）里的 world 当作 current 读，写出一律是新名。
+LEGACY_CHANNELS = {'world': 'current'}
+
+
+def canonical_channel(slug):
+    return LEGACY_CHANNELS.get(slug, slug)
+
+
 def channel_slugs():
     return [c['slug'] for c in sorted(load_channels()['channels'], key=lambda c: c['order'])]
 

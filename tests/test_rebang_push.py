@@ -83,6 +83,14 @@ class PickCountTests(unittest.TestCase):
         selected = pick_highlights(fixture_items('items-two.json'), now=NOW)
         self.assertEqual([item['id'] for item in selected], ['tnews365:101', 'bbc-world:202'])
 
+    def test_legacy_world_channel_items_count_as_current_20261128(self):
+        items = fixture_items('items-two.json')
+        for item in items:
+            if item['source_id'] == 'bbc-world':
+                item['channel'] = 'world'
+        selected = pick_highlights(items, now=NOW)
+        self.assertEqual([item['id'] for item in selected], ['tnews365:101', 'bbc-world:202'])
+
     def test_seven_candidates_caps_at_five_highlights_then_rotate(self):
         selected = pick_highlights(fixture_items('items-seven.json'), now=NOW)
         ids = [item['id'] for item in selected]

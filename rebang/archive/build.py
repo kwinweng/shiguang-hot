@@ -11,6 +11,7 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from rebang.contract import canonical_channel
 from rebang.chinese_news import chinese_text, has_text, is_web_news, public_item
 from rebang.translate import Cache, LABEL as TRANSLATE_LABEL
 
@@ -153,7 +154,7 @@ def _search_entry(item: dict) -> dict:
     entry = {
         'id': item['id'],
         'kind': item.get('kind'),
-        'channel': item.get('channel'),
+        'channel': canonical_channel(item.get('channel')),
         'source_id': item.get('source_id'),
         'source_name': item.get('source_name') or '',
         'title': item.get('title') or '',

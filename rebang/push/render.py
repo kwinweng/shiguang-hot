@@ -1,7 +1,7 @@
 """把挑出的条目渲染成可直接发私聊的纯文本稿。不编摘要、不编链接。"""
 from urllib.parse import quote
 
-from rebang.contract import load_bloggers, load_channels
+from rebang.contract import canonical_channel, load_bloggers, load_channels
 
 from .timeutil import BEIJING
 
@@ -13,7 +13,6 @@ REMINDER_NAMES = {'weibo': '微博', 'wechat': '微信读书'}
 
 def channel_names():
     names = {channel['slug']: channel['name'] for channel in load_channels()['channels']}
-    names['world'] = names.get('current', '')  # 2026-11-28 环球并入时事：旧归档里 channel=world 的条目按时事显示
     return names
 
 
@@ -64,7 +63,7 @@ def render_brief(items, now, base_url='', platforms=None):
     else:
         for index, item in enumerate(items, 1):
             title, summary = display_text(item)
-            channel = names.get(item.get('channel'), '')
+            channel = names.get(canonical_channel(item.get('channel')), '')
             heading = f'【{channel}】{title}' if channel and title else (title or '无标题')
             blocks.append(f'{index}. {heading}')
             if summary:

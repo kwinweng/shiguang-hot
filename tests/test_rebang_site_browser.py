@@ -753,6 +753,25 @@ class SiteBrowserTests(unittest.TestCase):
         self.assertEqual(self.page.evaluate('window.__attached'), 'tnews365:5')
         self.page.locator('#btnBack').click()
 
+    def test_cached_pre_merge_id_index_still_opens_old_world_article(self):
+        """合并前的旧 id-index 指向已取消的 channel/world/…：重新取一份新索引，旧文章链接照样能打开。"""
+        served = {'n': 0}
+
+        def patch(route):
+            url = urlsplit(route.request.url)
+            if url.netloc == 'rebang.test' and url.path.endswith('/id-index.json') and served['n'] == 0:
+                served['n'] += 1
+                data = json.loads((self.out / unquote(url.path).lstrip('/')).read_text(encoding='utf-8'))
+                data['bbc-world:1'] = 'channel/world/page-1.json'
+                return route.fulfill(status=200, body=json.dumps(data), content_type='application/json')
+            return self.page_route(route)
+        self.page.unroute('**/*')
+        self.page.route('**/*', patch)
+        self.open('#/item/bbc-world%3A1')
+        self.page.wait_for_selector('#articleView.on')
+        self.assertIn('合成译文标题', self.page.locator('#articleBody').inner_text())
+        self.assertEqual(served['n'], 1)
+
     def test_web_news_body_does_not_default_to_original_when_translation_is_pending(self):
         self.open('#/item/bbc-world%3A1')
         body = self.page.locator('#articleBody')

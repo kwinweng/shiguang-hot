@@ -205,6 +205,21 @@ class SiteBuildTests(unittest.TestCase):
         self.assertNotIn('world', meta)
         self.assertEqual([s['name'] for s in meta['current']['unavailable']], ['BBC World'])
 
+    def test_legacy_world_channel_input_is_read_as_current_20261128(self):
+        # 环球并入时事：合并前生成的旧输入（channel=world）不能被丢，也不能让来源异常提示消失
+        old = news('bbc-world', 'world', 7)
+        env = envelope([old])
+        env['sources'] = [{'id': 'bbc-world', 'name': 'BBC World', 'channel': 'world', 'status': 'error', 'error': 'http_500'}]
+        self.write('ingest.json', env)
+        out, report = self.build()
+        entry = next(f for f in report['files'] if f['file'] == 'ingest.json')
+        self.assertEqual(entry['dropped'], 0)
+        self.assertIn('bbc-world:7', self.read(out, 'id-index.json'))
+        self.assertIn('bbc-world:7', {i['id'] for i in self.read(out, 'channel/current/page-1.json')['items']})
+        self.assertFalse((out / 'data' / 'channel' / 'world').exists())
+        meta = {c['slug']: c for c in self.read(out, 'meta.json')['channels']}
+        self.assertEqual([s['name'] for s in meta['current']['unavailable']], ['BBC World'])
+
     def test_feature_scripts_injected_only_when_present(self):
         web = self.dir / 'web'
         (web / 'features').mkdir(parents=True)

@@ -147,6 +147,8 @@ def merge_items(envelopes, report, *, disputed_news=None, unverified_news=None):
                  'items': 0, 'dropped': 0, 'errors': []}
         report['files'].append(entry)
         for index, item in enumerate(envelope.get('items') or []):
+            if isinstance(item, dict) and item.get('channel') in schema.LEGACY_CHANNELS:
+                item = dict(item, channel=schema.canonical_channel(item['channel']))  # 旧输入里的 world → current
             errors = schema.validate_item(item, f'{name}#{index}')
             if errors:
                 entry['dropped'] += 1
@@ -389,7 +391,7 @@ def source_status(envelopes):
                 continue
             if source.get('status') in ('ok', 'empty', None):
                 continue
-            out.setdefault(source['channel'], []).append(
+            out.setdefault(schema.canonical_channel(source['channel']), []).append(
                 {k: source[k] for k in ('id', 'name', 'status', 'error', 'fetched_at') if k in source})
     return out
 
