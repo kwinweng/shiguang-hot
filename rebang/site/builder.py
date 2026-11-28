@@ -33,6 +33,7 @@ FIXTURE_DIR = ROOT / 'tests' / 'fixtures' / 'rebang' / 'contract'
 WEB_DIR = ROOT / 'web-v11'
 BEIJING = timezone(timedelta(hours=8))
 PAGE_SIZE = 30
+LEGACY_CHANNEL_KEYS = frozenset(schema.LEGACY_CHANNELS)
 BANNER_MAX = 5
 BANNER_WINDOW = timedelta(hours=36)  # 「当天最新」：只从本频道最新一条往前 36 小时内挑大图
 BLOGGER_PREVIEW = 10   # 博主页每个平台 / 每个人先放几条，其余进「查看更多」
@@ -140,6 +141,7 @@ def merge_items(envelopes, report, *, disputed_news=None, unverified_news=None):
     帖子（博主）：同 url 只留一条，规则不变。"""
     by_id = {}
     unverified_candidates = set()
+    converted = []
     feed_sources = {s['id'] for channel in schema.load_channels()['channels']
                     for s in channel['sources'] if s['type'] == 'feed'}
     for name, envelope in envelopes:
@@ -147,8 +149,9 @@ def merge_items(envelopes, report, *, disputed_news=None, unverified_news=None):
                  'items': 0, 'dropped': 0, 'errors': []}
         report['files'].append(entry)
         for index, item in enumerate(envelope.get('items') or []):
-            if isinstance(item, dict) and item.get('channel') in schema.LEGACY_CHANNELS:
+            if isinstance(item, dict) and isinstance(item.get('channel'), str) and item['channel'] in LEGACY_CHANNEL_KEYS:
                 item = dict(item, channel=schema.canonical_channel(item['channel']))  # 旧输入里的 world → current
+                converted.append(item)  # 留着引用：下面用 id(item) 记未核实项，临时副本被回收后地址会被复用
             errors = schema.validate_item(item, f'{name}#{index}')
             if errors:
                 entry['dropped'] += 1

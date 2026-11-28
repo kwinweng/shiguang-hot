@@ -220,6 +220,16 @@ class SiteBuildTests(unittest.TestCase):
         meta = {c['slug']: c for c in self.read(out, 'meta.json')['channels']}
         self.assertEqual([s['name'] for s in meta['current']['unavailable']], ['BBC World'])
 
+    def test_malformed_channel_value_is_dropped_not_fatal_20261128(self):
+        bad_list, bad_dict = news('tnews365', 'current', 8), news('tnews365', 'current', 9)
+        bad_list['channel'], bad_dict['channel'] = [], {}
+        good = news('tnews365', 'current', 10)
+        self.write('ingest.json', envelope([bad_list, bad_dict, good]))
+        out, report = self.build()
+        entry = next(f for f in report['files'] if f['file'] == 'ingest.json')
+        self.assertEqual(entry['dropped'], 2)
+        self.assertIn('tnews365:10', self.read(out, 'id-index.json'))
+
     def test_feature_scripts_injected_only_when_present(self):
         web = self.dir / 'web'
         (web / 'features').mkdir(parents=True)

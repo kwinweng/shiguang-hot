@@ -278,27 +278,34 @@
   async function findItem(id) {
     const epoch = dataEpoch;
     if (items.has(id)) return items.get(id);
-    try {
-      let idx = idIndex;
-      if (!idx) {
-        const fetched = await getJSON('id-index.json', epoch > 0, FIND_TIMEOUT, true);
-        if (epoch !== dataEpoch) return null;
-        idIndex = idx = fetched;
+    // 页面可能缓存着合并前（环球还在）的旧索引或旧分页：第一次没找到就重取一份新索引再试一次
+    for (let attempt = 0; attempt < 2; attempt++) {
+      let fetchedIndex = false;
+      try {
+        let idx = idIndex;
+        if (!idx) {
+          const fetched = await getJSON('id-index.json', epoch > 0 || attempt > 0, FIND_TIMEOUT, true);
+          if (epoch !== dataEpoch) return null;
+          idIndex = idx = fetched;
+        }
+        fetchedIndex = true;
+        const file = idx[id];
+        if (file) {
+          const data = file === 'bloggers.json' || file.startsWith('blogger/')
+            ? await readBloggerJSON(file, epoch, FIND_TIMEOUT, true)
+            : await getJSON(file, epoch > 0 || attempt > 0, FIND_TIMEOUT, true);
+          if (epoch !== dataEpoch) return null;
+          remember(data.items); remember((data.channels || []).flatMap(c => c.banner || []));
+          if (items.get(id)) return items.get(id);
+        }
+        if (attempt > 0) return null;
+      } catch (e) {
+        if (!fetchedIndex || e.name === 'AbortError' || e instanceof StaleBuild || attempt > 0) return null;
       }
-      let file = idx[id];
-      if (file && file.startsWith('channel/world/')) {  // 页面缓存着合并前的旧索引：环球目录已取消，重新取一份新索引
-        const fresh = await getJSON('id-index.json', true, FIND_TIMEOUT, true);
-        if (epoch !== dataEpoch) return null;
-        idIndex = idx = fresh; file = idx[id];
-      }
-      if (!file) return null;
-      const data = file === 'bloggers.json' || file.startsWith('blogger/')
-        ? await readBloggerJSON(file, epoch, FIND_TIMEOUT, true)
-        : await getJSON(file, epoch > 0, FIND_TIMEOUT, true);
       if (epoch !== dataEpoch) return null;
-      remember(data.items); remember((data.channels || []).flatMap(c => c.banner || []));
-      return items.get(id) || null;
-    } catch (e) { return null; }
+      idIndex = null;
+    }
+    return null;
   }
 
   /* ---------- 一直往下刷（2026-11-16 22:3x 阿欢）----------
@@ -1181,7 +1188,7 @@
       if (currentView() === 'hot') renderHot();
       // 按频道名（slug）而不是下标恢复位置；旧的 world（环球）并入时事
       const idx = channels().findIndex(c => c.slug === (idxSlug === 'world' ? 'current' : idxSlug));
-      if (idx > 0) jumpChannel(idx);
+      if (idx > 0 || (idx === 0 && idxSlug === 'world')) jumpChannel(idx);
       if (currentView() === 'blogger') await ensureBloggers();
       if (seq !== refreshSeq) return;
       toast((changed ? '有新内容，已更新。' : '已重新读取博主列表。') + NOTE);

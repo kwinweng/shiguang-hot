@@ -772,6 +772,24 @@ class SiteBrowserTests(unittest.TestCase):
         self.assertIn('合成译文标题', self.page.locator('#articleBody').inner_text())
         self.assertEqual(served['n'], 1)
 
+    def test_stale_id_index_pointing_at_wrong_page_is_refetched(self):
+        """旧索引指向的分页里已经没有这条（合并后条目挪了页）：重取新索引，仍在新站的文章链接照样能打开。"""
+        served = {'n': 0}
+
+        def patch(route):
+            url = urlsplit(route.request.url)
+            if url.netloc == 'rebang.test' and url.path.endswith('/id-index.json') and served['n'] == 0:
+                served['n'] += 1
+                data = json.loads((self.out / unquote(url.path).lstrip('/')).read_text(encoding='utf-8'))
+                data['tnews365:69'] = 'channel/current/page-1.json'
+                return route.fulfill(status=200, body=json.dumps(data), content_type='application/json')
+            return self.page_route(route)
+        self.page.unroute('**/*')
+        self.page.route('**/*', patch)
+        self.open('#/item/tnews365%3A69')
+        self.page.wait_for_selector('#articleView.on')
+        self.assertIn('current 合成标题 69', self.page.locator('#articleBody').inner_text())
+
     def test_web_news_body_does_not_default_to_original_when_translation_is_pending(self):
         self.open('#/item/bbc-world%3A1')
         body = self.page.locator('#articleBody')
