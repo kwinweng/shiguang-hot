@@ -110664,8 +110664,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-11-28T23:23:28+08:00",
+      "last_update": "2026-11-29T00:41:27+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-11-29",
+          "hot": false,
+          "hour": "2026-11-29 00:00",
+          "id": "8616e390088d81b7ced0",
+          "image": "media/zaihuapd/45424_1.webp",
+          "link": "https://t.me/zaihuapd/45424",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "多名计算机科学家称，部分头部 AI 实验室可能已找到能在多项式时间内破解 RSA 等公钥密码体系的算法，传闻尚未证实。计算机科学家 Scott Aaronson 表示，他相信有实验室取得了重大突破，但对具体内容仍无把握。\n\n公钥密码技术用于保护网银和私人通信；即使算法存在，实际威胁也取决于破解范围和运行效率。Anthropic 和 OpenAI 本周公布的理论研究成果则提示，许多类似问题可能仍难以高效求解。\n\nNature\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "多名计算机科学家称，部分头部 AI 实验室可能已找到能在多项式时间内破解 RSA 等公钥密码体系的算法，传闻尚未证实。计算机科学家 Scott Aaronson 表示，他相信有实验室取得了重大突破，但对具体内容仍无把握。\n\n公钥密码技术用于保护网银和私人通信；即使算法存在，实际威胁也取决于破解范围和运行效率。Anthropic 和 OpenAI 本周公布的理论研究成果则提示，许多类似问题可能仍难以高效求解。\n\nNature\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-11-29T00:41:27+08:00",
+          "title": "头部 AI 实验室或找到破解 RSA 加密的算法",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-11-28",
@@ -127244,10 +127260,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 114,
+      "seven_day_count": 115,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
