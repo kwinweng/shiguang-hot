@@ -195,7 +195,8 @@ def merge_items(envelopes, report, *, disputed_news=None, unverified_news=None):
                 kept['highlight'] = True
                 kept.setdefault('highlight_date', item.get('highlight_date'))
             continue
-        if item.get('url'):
+        # 只有能公开发布的条目才能「吃掉」同链接的旧整理稿；否则整理稿被折叠、订阅稿又被中文门槛拦下，两篇都没了
+        if item.get('url') and (item['kind'] != 'news' or public_item(item) is not None):
             by_url.setdefault(key, item)
         out.append(item)
     return sorted(sorted(out, key=lambda i: str(i.get('id') or '')), key=_sort_key, reverse=True)
@@ -387,15 +388,22 @@ def localize_images(items, site):
 
 def source_status(envelopes):
     """生产者信封里的 sources[]（id/name/channel/status/error…）→ 频道 slug → 取不到的来源列表。"""
-    out = {}
-    for _, envelope in envelopes:
+    latest = {}  # 同一来源在多份输入里都有状态（如合并前的 world/error 与合并后的 current/ok）：只认最新一份
+    for order, (_, envelope) in enumerate(envelopes):
         for source in envelope.get('sources') or []:
-            if not isinstance(source, dict) or not source.get('channel'):
+            if not isinstance(source, dict) or not isinstance(source.get('channel'), str) or not source['channel']:
                 continue
-            if source.get('status') in ('ok', 'empty', None):
-                continue
-            out.setdefault(schema.canonical_channel(source['channel']), []).append(
-                {k: source[k] for k in ('id', 'name', 'status', 'error', 'fetched_at') if k in source})
+            when = parse_time(source.get('fetched_at')) or parse_time(envelope.get('generated_at'))
+            rank = (when or datetime.min.replace(tzinfo=timezone.utc), order)
+            key = source.get('id') or id(source)
+            if key not in latest or rank >= latest[key][0]:
+                latest[key] = (rank, source)
+    out = {}
+    for _, source in sorted(latest.values(), key=lambda pair: pair[0]):
+        if source.get('status') in ('ok', 'empty', None):
+            continue
+        out.setdefault(schema.canonical_channel(source['channel']), []).append(
+            {k: source[k] for k in ('id', 'name', 'status', 'error', 'fetched_at') if k in source})
     return out
 
 

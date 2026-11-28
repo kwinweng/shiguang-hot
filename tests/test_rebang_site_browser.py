@@ -790,6 +790,78 @@ class SiteBrowserTests(unittest.TestCase):
         self.page.wait_for_selector('#articleView.on')
         self.assertIn('current 合成标题 69', self.page.locator('#articleBody').inner_text())
 
+    def serve_pre_merge_then_current(self):
+        """先给一份合并前的旧 meta（环球还在第 2 位），刷新后给合并后的新 meta。记录 meta 请求地址。"""
+        state = {'old': True, 'meta_urls': []}
+        real = json.loads((self.out / 'data/meta.json').read_text(encoding='utf-8'))
+        old = json.loads(json.dumps(real))
+        old['channels'].insert(1, {'slug': 'world', 'name': '环球', 'order': 2, 'desc': '', 'sources': [], 'banner': [],
+                                   'total': 0, 'feed_total': 0, 'pages': 1, 'unavailable': [], 'source_platforms': {}})
+        newer = dict(real, built_at=(NOW + timedelta(hours=1)).isoformat())
+        first = json.loads((self.out / 'data/channel/current/page-1.json').read_text(encoding='utf-8'))['items']
+        old_rows = [dict(it, id=f'bbc-world:old-{n}', channel='world') for n, it in enumerate(first[:12])]
+        old['channels'][1].update(total=len(old_rows), feed_total=len(old_rows))
+
+        def patch(route):
+            url = urlsplit(route.request.url)
+            if url.netloc == 'rebang.test' and url.path.endswith('/data/meta.json'):
+                state['meta_urls'].append(route.request.url)
+                body = old if state['old'] else newer
+                return route.fulfill(status=200, body=json.dumps(body), content_type='application/json')
+            if url.netloc == 'rebang.test' and url.path.endswith('/data/channel/world/page-1.json'):
+                return route.fulfill(status=200, content_type='application/json', body=json.dumps(
+                    {'schema': 'rebang.page/1', 'channel': 'world', 'page': 1, 'pages': 1, 'total': len(old_rows),
+                     'has_more': False, 'items': old_rows}))
+            return self.page_route(route)
+        self.page.unroute('**/*')
+        self.page.route('**/*', patch)
+        return state
+
+    def test_boot_reads_meta_without_browser_cache_20261128(self):
+        state = self.serve_pre_merge_then_current()
+        state['old'] = False
+        self.open()
+        self.assertIn('t=', state['meta_urls'][0], '冷启动的 meta 不用浏览器缓存，免得露出旧「环球」')
+        self.page.locator('#chBtn').click()
+        self.assertEqual(self.page.locator('#dropList').get_by_text('环球').count(), 0, '菜单展开时也没有环球')
+        self.assertEqual(self.page.locator('#dropList [data-drop-ch]').evaluate_all('es => es.map(e => e.dataset.dropCh)'),
+                         ['current', 'finance', 'tech-ai', 'digital', 'tools'])
+
+    def test_menu_opened_before_refresh_still_jumps_to_picked_channel_20261128(self):
+        state = self.serve_pre_merge_then_current()
+        self.open()
+        self.assertEqual(self.page.locator('#channelRoot > .ch-sec').count(), 6)
+        self.page.locator('#chBtn').click()
+        state['old'] = False
+        self.page.evaluate("document.querySelector('#btnRefresh').click()")
+        self.page.wait_for_function("document.querySelectorAll('#channelRoot > .ch-sec').length === 5")
+        self.page.locator('#dropList [data-drop-ch="finance"]').click()
+        self.page.wait_for_timeout(300)
+        self.assertEqual(self.page.locator('#channelRoot').get_attribute('data-cur'), 'finance')
+
+    def test_article_open_across_refresh_returns_to_same_channel_20261128(self):
+        state = self.serve_pre_merge_then_current()
+        self.open('#/more/ch%3Afinance')
+        self.page.wait_for_timeout(300)
+        self.assertEqual(self.page.locator('#channelRoot').get_attribute('data-cur'), 'finance')
+        self.page.locator('.ch-sec[data-ch=finance] .feed-row').first.click()
+        self.page.wait_for_selector('#articleView.on')
+        state['old'] = False
+        self.page.evaluate("document.querySelector('#btnRefresh').click()")
+        self.page.wait_for_function("document.querySelectorAll('#channelRoot > .ch-sec').length === 5")
+        self.page.locator('#btnBack').click()
+        self.page.wait_for_timeout(400)
+        self.assertEqual(self.page.locator('#channelRoot').get_attribute('data-cur'), 'finance')
+        self.assertEqual(self.section_top('finance'), 0)
+
+    def test_old_world_link_from_another_channel_lands_on_current_20261128(self):
+        self.open('#/more/ch%3Afinance')
+        self.page.wait_for_timeout(300)
+        self.assertEqual(self.page.locator('#channelRoot').get_attribute('data-cur'), 'finance')
+        self.page.evaluate("location.hash = '#/more/ch%3Aworld'")
+        self.page.wait_for_timeout(400)
+        self.assertEqual(self.page.locator('#channelRoot').get_attribute('data-cur'), 'current')
+
     def test_web_news_body_does_not_default_to_original_when_translation_is_pending(self):
         self.open('#/item/bbc-world%3A1')
         body = self.page.locator('#articleBody')
@@ -1135,7 +1207,7 @@ class SiteBrowserTests(unittest.TestCase):
             return False
 
         self.use_blogger_fixture(data, hold)
-        with self.page.expect_request('**/data/meta.json'):
+        with self.page.expect_request(lambda r: urlsplit(r.url).path.endswith('/data/meta.json')):
             self.page.goto('https://rebang.test/index.html', wait_until='domcontentloaded')
         self.page.locator('.tabbar [data-view=blogger]').click()
         held[0].fulfill(json=data['meta.json'])
@@ -1151,7 +1223,7 @@ class SiteBrowserTests(unittest.TestCase):
         for first_status in (200, 503):
             with self.subTest(first_status=first_status):
                 held.clear()
-                with self.page.expect_request('**/data/meta.json'):
+                with self.page.expect_request(lambda r: urlsplit(r.url).path.endswith('/data/meta.json')):
                     self.page.goto('https://rebang.test/index.html', wait_until='domcontentloaded')
                 self.page.locator('.tabbar [data-view=blogger]').tap()
                 self.swipe(160, 200, 160, 420)

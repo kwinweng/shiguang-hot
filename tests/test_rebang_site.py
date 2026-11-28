@@ -230,6 +230,35 @@ class SiteBuildTests(unittest.TestCase):
         self.assertEqual(entry['dropped'], 2)
         self.assertIn('tnews365:10', self.read(out, 'id-index.json'))
 
+    def test_old_digest_kept_when_same_url_feed_item_is_not_publishable_20261128(self):
+        # 合并前：中文整理稿在时事、同链接未译好的 BBC 在环球，各自独立。合并后不能两篇都丢。
+        url = 'https://www.bbc.co.uk/news/articles/merge-gate'
+        digest = news('hot-daily', 'current', 5, url=url, title='中文整理稿', summary='中文摘要。', body='中文正文。')
+        bbc = news('bbc-world', 'world', 6, url=url, lang='en', title='English headline', summary='English summary',
+                   body='English body')
+        self.write('ingest.json', envelope([digest, bbc]))
+        out, _ = self.build()
+        self.assertIn('hot-daily:5', self.read(out, 'id-index.json'))
+
+    def test_source_status_uses_latest_row_per_source_20261128(self):
+        old = envelope([news('tnews365', 'current', 1)])
+        old['generated_at'] = '2026-11-15T10:00:00+08:00'
+        old['sources'] = [{'id': 'bbc-world', 'name': 'BBC World', 'channel': 'world', 'status': 'error',
+                           'fetched_at': '2026-11-15T10:00:00+08:00'}]
+        new = envelope([news('tnews365', 'current', 2)])
+        new['sources'] = [{'id': 'bbc-world', 'name': 'BBC World', 'channel': 'current', 'status': 'ok',
+                           'fetched_at': '2026-11-15T11:00:00+08:00'}]
+        self.write('a-old.json', old)
+        self.write('b-new.json', new)
+        out, _ = self.build()
+        meta = {c['slug']: c for c in self.read(out, 'meta.json')['channels']}
+        self.assertEqual(meta['current']['unavailable'], [], '较新的状态是正常，不再提示取不到')
+        new['sources'][0]['status'] = 'error'
+        self.write('b-new.json', new)
+        out, _ = self.build()
+        meta = {c['slug']: c for c in self.read(out, 'meta.json')['channels']}
+        self.assertEqual([s['name'] for s in meta['current']['unavailable']], ['BBC World'], '同一来源只提示一次')
+
     def test_feature_scripts_injected_only_when_present(self):
         web = self.dir / 'web'
         (web / 'features').mkdir(parents=True)

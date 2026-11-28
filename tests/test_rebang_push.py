@@ -239,6 +239,27 @@ class RenderAndCliTests(unittest.TestCase):
             self.assertEqual(by_id['tnews365:101']['title'], '时事一条')
             self.assertIn('bbc-world:202', by_id)
 
+    def test_wrapped_archive_banner_and_merged_items_are_loaded_20261128(self):
+        bbc = fixture_items('items-two.json')[1]
+        banner = dict(bbc, id='bbc-world:banner', title='头图一条')
+        folded = dict(bbc, id='guardian-world:folded', source_id='guardian-world', title='折叠一条')
+        with tempfile.TemporaryDirectory() as tmp:
+            site = write_site(Path(tmp) / 'site-v11', 'items-zero.json')
+            archive = site.parent / 'var' / 'rebang' / 'archive'
+            archive.mkdir(parents=True)
+            (archive / '2026-11-15.json').write_text(json.dumps(
+                {'date': '2026-11-15', 'items': [{'id': bbc['id'], 'first': bbc, 'latest': bbc}]}), encoding='utf-8')
+            data = site / 'data'
+            meta = json.loads((data / 'meta.json').read_text(encoding='utf-8'))
+            meta['channels'] = [{'slug': 'current', 'banner': [banner]}]
+            (data / 'meta.json').write_text(json.dumps(meta), encoding='utf-8')
+            (data / 'channel' / 'current').mkdir(parents=True, exist_ok=True)
+            (data / 'channel' / 'current' / 'merged.json').write_text(json.dumps({'items': [folded]}), encoding='utf-8')
+            by_id = {item['id']: item for item in load_published_items(site, now=NOW)}
+            self.assertEqual(by_id[bbc['id']]['kind'], 'news', '日归档取 latest，不把外层当新闻')
+            self.assertIn('bbc-world:banner', by_id)
+            self.assertIn('guardian-world:folded', by_id)
+
     def test_base_url_from_meta(self):
         with tempfile.TemporaryDirectory() as tmp:
             site = write_site(Path(tmp) / 'site-v11', 'items-two.json')

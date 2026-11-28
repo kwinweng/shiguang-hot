@@ -228,7 +228,7 @@
     if (v === 'favorites') return;
     let rows = '', note = '';
     if (v === 'channels') {
-      rows = channels().map((c, i) => dropRow(`data-drop-ch="${i}"`, i === curCh, c.name, c.desc, c.total ? `${c.total} 条` : '')).join('');
+      rows = channels().map((c, i) => dropRow(`data-drop-ch="${L.esc(c.slug)}"`, i === curCh, c.name, c.desc, c.total ? `${c.total} 条` : '')).join('');
       note = mode === 'lr' ? '左右滑动也能换频道；一直往下刷会自动接到下一个频道。' : '一直往下刷会自动接到下一个频道。';
     } else if (v === 'blogger') {
       await ensureBloggers();
@@ -774,6 +774,7 @@
     const st = {view: currentView(), mode, search: $('#search-panel').classList.contains('on')};
     st.bannersX = $$('.banner-rail').map(c => c.scrollLeft);
     st.pagerY = root.scrollTop;
+    st.epoch = dataEpoch; st.chSlug = channels()[curCh]?.slug;
     st.subY = $$('.view.on .sub, .view.on [class*="sub"]').map(s => s.scrollTop);
     st.searchY = $$('#search-panel .sub').map(s => s.scrollTop);
     return st;
@@ -781,6 +782,13 @@
   function restoreScroll(st) {
     if (!st) return;
     if (st.view && currentView() !== st.view) showView(st.view, true);
+    if (st.epoch !== undefined && st.epoch !== dataEpoch && st.view === 'channels') {
+      // 看正文时数据换了一版（频道数、条目位置都可能变）：旧像素和轮播下标不可信，回到原来那个频道的开头
+      const want = st.chSlug === 'world' ? 'current' : st.chSlug;
+      const i = Math.max(0, channels().findIndex(c => c.slug === want));
+      requestAnimationFrame(() => jumpChannel(i));
+      return;
+    }
     const apply = () => {
       const root = $('#channelRoot');
       {
@@ -1115,7 +1123,7 @@
     dialog.showModal();
     body.scrollTop = 0;
     try {
-      const data = await getJSON('health.json');
+      const data = await getJSON('health.json', true);
       if (load !== healthLoad || !dialog.open) return;
       if (data.schema !== 'rebang.source-health/1' || !Array.isArray(data.sources)) throw new Error('Invalid health snapshot');
       const now = Date.now();
@@ -1658,7 +1666,11 @@
     $('#dropList').addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
       closeDrop();
-      if (b.dataset.dropCh != null) { showView('channels'); jumpChannel(Number(b.dataset.dropCh)); }
+      if (b.dataset.dropCh != null) {  // 按频道名找：菜单打开后数据刷新过，下标可能已经变了
+        const want = b.dataset.dropCh === 'world' ? 'current' : b.dataset.dropCh;
+        const i = channels().findIndex(c => c.slug === want);
+        showView('channels'); if (i >= 0) jumpChannel(i);
+      }
       else if (b.dataset.dropPlat) pickPlat(b.dataset.dropPlat);
       else if (b.dataset.hotDay != null) pickHotDay(b.dataset.hotDay);
     });
@@ -1703,7 +1715,8 @@
       if (deepHealth) openHealth();
     }
     const bootSeq = openSeq;
-    try { await loadAll(await getJSON('meta.json'), false); } catch (e) {
+    // 冷启动不用浏览器缓存的旧 meta（合并前的旧版还有「环球」）
+    try { await loadAll(await getJSON('meta.json', true), false); } catch (e) {
       $('#channelRoot').innerHTML = `<p class="muted" style="padding:16px">数据没加载出来（${L.esc(e.message)}）。稍后点右上角刷新再试。</p>`;
       $('#app').removeAttribute('aria-busy'); return;
     }
