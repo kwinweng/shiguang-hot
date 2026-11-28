@@ -24,7 +24,7 @@ from pathlib import Path
 from rebang.chinese_news import is_web_news, public_item
 from rebang.contract import schema
 from rebang.site.dedup import fold
-from rebang.site.health import build_health
+from rebang.site.health import build_health, latest_rows
 from rebang.site.highlights import corroborated_ids
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -388,18 +388,11 @@ def localize_images(items, site):
 
 def source_status(envelopes):
     """生产者信封里的 sources[]（id/name/channel/status/error…）→ 频道 slug → 取不到的来源列表。"""
-    latest = {}  # 同一来源在多份输入里都有状态（如合并前的 world/error 与合并后的 current/ok）：只认最新一份
-    for order, (_, envelope) in enumerate(envelopes):
-        for source in envelope.get('sources') or []:
-            if not isinstance(source, dict) or not isinstance(source.get('channel'), str) or not source['channel']:
-                continue
-            when = parse_time(source.get('fetched_at')) or parse_time(envelope.get('generated_at'))
-            rank = (when or datetime.min.replace(tzinfo=timezone.utc), order)
-            key = source.get('id') or id(source)
-            if key not in latest or rank >= latest[key][0]:
-                latest[key] = (rank, source)
     out = {}
-    for _, source in sorted(latest.values(), key=lambda pair: pair[0]):
+    # 同一来源在多份输入里都有状态（如合并前的 world/error 与合并后的 current/ok）：只认最新一份，与健康页同一口径
+    for _, source in latest_rows(envelopes, 'sources'):
+        if not isinstance(source.get('channel'), str) or not source['channel']:
+            continue
         if source.get('status') in ('ok', 'empty', None):
             continue
         out.setdefault(schema.canonical_channel(source['channel']), []).append(

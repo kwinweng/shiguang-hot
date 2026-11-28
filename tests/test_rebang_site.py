@@ -259,6 +259,30 @@ class SiteBuildTests(unittest.TestCase):
         meta = {c['slug']: c for c in self.read(out, 'meta.json')['channels']}
         self.assertEqual([s['name'] for s in meta['current']['unavailable']], ['BBC World'], '同一来源只提示一次')
 
+    def test_malformed_source_status_row_is_skipped_not_fatal_20261128(self):
+        env = envelope([news('tnews365', 'current', 1)])
+        env['sources'] = [{'id': ['bbc-world'], 'channel': 'world', 'status': 'ok'},
+                          {'id': {'x': 1}, 'channel': 'current', 'status': 'error', 'name': '坏行'}]
+        self.write('ingest.json', env)
+        out, _ = self.build()
+        self.assertIn('tnews365:1', self.read(out, 'id-index.json'))
+
+    def test_health_uses_latest_status_per_source_20261128(self):
+        # 较新的 current/ok 先读入、较旧的 world/error 后读入：健康页不能按读入顺序把旧故障盖上去
+        new = envelope([news('tnews365', 'current', 1)])
+        new['sources'] = [{'id': 'bbc-world', 'name': 'BBC World', 'channel': 'current', 'status': 'ok', 'count': 3,
+                           'fetched_at': '2026-11-15T11:00:00+08:00'}]
+        old = envelope([news('tnews365', 'current', 2)])
+        old['sources'] = [{'id': 'bbc-world', 'name': 'BBC World', 'channel': 'world', 'status': 'error',
+                           'error': 'http_500', 'fetched_at': '2026-11-15T10:00:00+08:00'}]
+        self.write('a-new.json', new)
+        self.write('b-old.json', old)
+        out, _ = self.build()
+        meta = {c['slug']: c for c in self.read(out, 'meta.json')['channels']}
+        self.assertEqual(meta['current']['unavailable'], [])
+        row = next(r for r in self.read(out, 'health.json')['sources'] if r['id'] == 'bbc-world')
+        self.assertNotIn(row['status'], ('failed', 'error'), row)
+
     def test_feature_scripts_injected_only_when_present(self):
         web = self.dir / 'web'
         (web / 'features').mkdir(parents=True)

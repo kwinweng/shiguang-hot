@@ -40,8 +40,6 @@ def _iter_site_item_files(data_dir):
     if channel_root.is_dir():
         for path in sorted(channel_root.glob('*/page-*.json')):
             yield path
-        for path in sorted(channel_root.glob('*/merged.json')):  # 频道内合并时折叠下来的条目
-            yield path
     meta_path = data_dir / 'meta.json'
     if meta_path.is_file():
         yield meta_path
@@ -97,6 +95,11 @@ def load_published_items(site_dir, now=None, archive_dir=None):
     _merge(from_site, _iter_site_item_files(data_dir))
     merged = dict(from_archive)
     merged.update(from_site)
+    index = _read_json(data_dir / 'id-index.json')
+    if isinstance(index, dict):
+        # 只推真正上了站、且是频道里那一条的：没公开的（如待译稿）和被频道内合并折叠掉的副本都不推
+        merged = {k: v for k, v in merged.items()
+                  if isinstance(index.get(k), str) and not index[k].endswith('/merged.json')}
     return list(merged.values())
 
 

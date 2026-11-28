@@ -290,7 +290,8 @@
         }
         fetchedIndex = true;
         const file = idx[id];
-        if (file) {
+        // 合并前的旧索引指向已取消的环球目录：不去读那份旧分页（可能卡住或是旧译文），直接重取新索引
+        if (file && !file.startsWith('channel/world/')) {
           const data = file === 'bloggers.json' || file.startsWith('blogger/')
             ? await readBloggerJSON(file, epoch, FIND_TIMEOUT, true)
             : await getJSON(file, epoch > 0 || attempt > 0, FIND_TIMEOUT, true);
@@ -787,6 +788,7 @@
       const want = st.chSlug === 'world' ? 'current' : st.chSlug;
       const i = Math.max(0, channels().findIndex(c => c.slug === want));
       requestAnimationFrame(() => jumpChannel(i));
+      if (st.search) $('#search-panel').classList.add('on');  // 从搜索结果进来的，搜索层照样回来
       return;
     }
     const apply = () => {

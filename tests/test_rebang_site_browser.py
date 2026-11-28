@@ -764,13 +764,20 @@ class SiteBrowserTests(unittest.TestCase):
                 data = json.loads((self.out / unquote(url.path).lstrip('/')).read_text(encoding='utf-8'))
                 data['bbc-world:1'] = 'channel/world/page-1.json'
                 return route.fulfill(status=200, body=json.dumps(data), content_type='application/json')
+            if url.netloc == 'rebang.test' and '/data/channel/world/' in url.path:
+                served['world'] = served.get('world', 0) + 1  # 旧目录可能卡住或是旧译文：根本不该去读
+                return route.fulfill(status=200, content_type='application/json', body=json.dumps({'items': [
+                    {'id': 'bbc-world:1', 'kind': 'news', 'channel': 'world', 'source_id': 'bbc-world',
+                     'title': '合并前的旧译文', 'summary': '旧', 'url': 'https://example.com/old'}]}))
             return self.page_route(route)
         self.page.unroute('**/*')
         self.page.route('**/*', patch)
         self.open('#/item/bbc-world%3A1')
         self.page.wait_for_selector('#articleView.on')
         self.assertIn('合成译文标题', self.page.locator('#articleBody').inner_text())
+        self.assertNotIn('合并前的旧译文', self.page.locator('#articleBody').inner_text())
         self.assertEqual(served['n'], 1)
+        self.assertEqual(served.get('world', 0), 0)
 
     def test_stale_id_index_pointing_at_wrong_page_is_refetched(self):
         """旧索引指向的分页里已经没有这条（合并后条目挪了页）：重取新索引，仍在新站的文章链接照样能打开。"""
@@ -808,6 +815,13 @@ class SiteBrowserTests(unittest.TestCase):
                 state['meta_urls'].append(route.request.url)
                 body = old if state['old'] else newer
                 return route.fulfill(status=200, body=json.dumps(body), content_type='application/json')
+            if url.netloc == 'rebang.test' and url.path.endswith('/search-index.json'):
+                return route.fulfill(status=200, content_type='application/json', body=json.dumps({
+                    'schema': 'rebang.search-index/1', 'timezone': 'Asia/Shanghai', 'generated_at': NOW.isoformat(),
+                    'entries': [{'id': 'tnews365:3', 'kind': 'news', 'channel': 'current', 'source_id': 'tnews365',
+                                 'source_name': '竹新社', 'title': '搜索换版用例', 'summary': '搜索换版用例摘要',
+                                 'published_at': NOW.isoformat(), 'lang': 'zh', 'translated': False,
+                                 'display_title': '搜索换版用例', 'display_summary': '搜索换版用例摘要', 'image': None}]}))
             if url.netloc == 'rebang.test' and url.path.endswith('/data/channel/world/page-1.json'):
                 return route.fulfill(status=200, content_type='application/json', body=json.dumps(
                     {'schema': 'rebang.page/1', 'channel': 'world', 'page': 1, 'pages': 1, 'total': len(old_rows),
@@ -853,6 +867,23 @@ class SiteBrowserTests(unittest.TestCase):
         self.page.wait_for_timeout(400)
         self.assertEqual(self.page.locator('#channelRoot').get_attribute('data-cur'), 'finance')
         self.assertEqual(self.section_top('finance'), 0)
+
+    def test_search_result_open_across_refresh_returns_to_search_20261128(self):
+        state = self.serve_pre_merge_then_current()
+        self.open()
+        self.page.locator('#btnSearch').click()
+        self.page.locator('#search-panel input').fill('搜索换版用例')
+        self.page.locator('#search-panel [data-search-hit]').first.wait_for()
+        self.page.locator('#search-panel [data-search-hit]').first.click()
+        self.page.wait_for_selector('#articleView.on')
+        state['old'] = False
+        self.page.evaluate("document.querySelector('#btnRefresh').click()")
+        self.page.wait_for_function("document.querySelectorAll('#channelRoot > .ch-sec').length === 5")
+        self.page.locator('#btnBack').click()
+        self.page.wait_for_timeout(400)
+        self.assertTrue(self.page.locator('#search-panel').evaluate("e => e.classList.contains('on')"), '换版后返回仍回到搜索结果')
+        self.assertEqual(self.page.locator('#search-panel input').input_value(), '搜索换版用例')
+        self.assertGreater(self.page.locator('#search-panel [data-search-hit]').count(), 0)
 
     def test_old_world_link_from_another_channel_lands_on_current_20261128(self):
         self.open('#/more/ch%3Afinance')

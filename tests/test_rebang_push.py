@@ -258,7 +258,26 @@ class RenderAndCliTests(unittest.TestCase):
             by_id = {item['id']: item for item in load_published_items(site, now=NOW)}
             self.assertEqual(by_id[bbc['id']]['kind'], 'news', '日归档取 latest，不把外层当新闻')
             self.assertIn('bbc-world:banner', by_id)
-            self.assertIn('guardian-world:folded', by_id)
+            self.assertNotIn('guardian-world:folded', by_id, '频道内折叠掉的副本不单独推')
+
+    def test_only_published_non_folded_items_are_pushed_20261128(self):
+        bbc = fixture_items('items-two.json')[1]
+        pending = dict(bbc, id='bbc-world:pending', title='Untranslated headline')
+        folded = dict(bbc, id='tnews365:folded', source_id='tnews365', title=bbc['title'])
+        with tempfile.TemporaryDirectory() as tmp:
+            site = write_site(Path(tmp) / 'site-v11', 'items-two.json')
+            archive = site.parent / 'var' / 'rebang' / 'archive'
+            archive.mkdir(parents=True)
+            (archive / '2026-11-15.json').write_text(json.dumps({'date': '2026-11-15', 'items': [
+                {'id': x['id'], 'first': x, 'latest': x} for x in (pending, folded)]}), encoding='utf-8')
+            data = site / 'data'
+            (data / 'id-index.json').write_text(json.dumps({
+                'tnews365:101': 'channel/current/page-1.json', bbc['id']: 'channel/current/page-1.json',
+                'tnews365:folded': 'channel/current/merged.json'}), encoding='utf-8')
+            ids = [item['id'] for item in load_published_items(site, now=NOW)]
+            self.assertNotIn('bbc-world:pending', ids, '没上站的待译稿不推')
+            self.assertNotIn('tnews365:folded', ids, '被折叠的同一篇不推第二次')
+            self.assertEqual(sorted(ids), sorted(['tnews365:101', bbc['id']]))
 
     def test_base_url_from_meta(self):
         with tempfile.TemporaryDirectory() as tmp:
