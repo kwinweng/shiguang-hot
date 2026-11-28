@@ -2,9 +2,10 @@
 
 Remote main may move on by normal merges (fast-forward, gh-pages and tg.db untouched); the
 data commit is then built on the new main with the running code. After a successful publish,
-newer code on main is built once in an isolated trial (copies of this round's data, credentials
-disabled, never pushed). Only a passing trial is recorded as the candidate, and only the next
-round switches the checkout to it. Anything else stops with HALT, as before."""
+newer code on main is trialled once: its own publisher runs on copies of this round's data
+against a throwaway local remote, inside a macOS sandbox, with the publish lock released.
+Only a passing trial is recorded as the candidate, and only a later round started from the same
+code switches the checkout to it. Anything unexpected on the real remote stops with HALT."""
 import argparse
 from datetime import datetime, timezone
 import fcntl
@@ -21,6 +22,7 @@ import sys
 import tempfile
 import time
 from urllib.parse import urlsplit
+import urllib.request
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,6 +37,9 @@ SHA = re.compile(r'[0-9a-f]{40}')
 LEASE_REJECTED, ATOMIC_REJECTED = '[rejected] (stale info)', '[rejected] (atomic push failed)'
 TRIAL_TIMEOUT = 1200   # seconds for one whole trial build
 TRIAL_ATTEMPTS = 3     # trials per code version before waiting for different code
+CLEANUP_TIMEOUT = 300  # seconds to remove a trial directory
+RECORD_WAIT = 60       # seconds to get the publish lock back before a trial result is dropped
+SANDBOX = '/usr/bin/sandbox-exec'
 
 
 class Skipped(Exception):
@@ -127,8 +132,93 @@ def source_credentials(state, home=None):
     return env, enabled
 
 
-def run_cycle(code_sha, state, lock, trial_timeout=TRIAL_TIMEOUT):
-    """Return 'switched' when the checkout moved to a trialled candidate; the caller re-executes."""
+def sandbox_profile(area, home):
+    """The OS boundary for candidate code; every descendant inherits it, however it detaches.
+
+    Writes only inside area (never area/trusted). No reading the account home, the production
+    checkout (Git objects excepted), /Users or /Volumes beyond the Python install and PATH.
+    Network only for DNS, web ports and the system proxy's port: no direct SSH, no local sockets
+    such as an SSH agent. No keychain or other system services, no launchctl/osascript/crontab, and
+    no signals to processes outside the sandbox."""
+    def real(path):
+        return Path(os.path.realpath(path))
+
+    def paths(kind, values):
+        # A Seatbelt string literal: JSON quoting without \u escapes.
+        return ' '.join(f'({kind} {json.dumps(str(value), ensure_ascii=False)})' for value in values)
+
+    homes = {real(value) for value in (home, os.environ.get('HOME')) if value}
+    private = {real(ROOT), *homes}
+    readable = {real(area), real(ROOT / '.git/objects')}
+    for value in (sys.prefix, sys.base_prefix, sys.exec_prefix, Path(sys.executable).parent,
+                  real(sys.executable).parent, *sys.path, *os.environ.get('PATH', '').split(os.pathsep)):
+        if not value or not os.path.isabs(value):
+            continue
+        for path in {Path(os.path.abspath(value)), real(value)}:
+            # Never a directory that contains private data, nor anything inside the checkout.
+            if not any(secret.is_relative_to(path) for secret in private) and not path.is_relative_to(real(ROOT)):
+                readable.add(path)
+    hidden = [Path('/Users'), Path('/Volumes'), *sorted(private)]
+    ports = ['(remote tcp "*:80")', '(remote tcp "*:443")', '(remote udp "*:53")']
+    # Collectors honour the system proxy (urllib reads it from macOS), often a port on this machine.
+    for proxy in sorted(set(urllib.request.getproxies().values())):
+        try:
+            parts = urlsplit(proxy if '//' in proxy else f'//{proxy}')
+            host, port = parts.hostname, parts.port
+        except ValueError:
+            continue
+        if host and port:
+            local = host in ('localhost', '127.0.0.1', '::1')
+            ports.append(f'(remote tcp "{"localhost" if local else "*"}:{port}")')
+    return '\n'.join((
+        '(version 1)',
+        '(allow default)',
+        '(deny file-write*)',
+        f'(allow file-write* {paths("subpath", [real(area)])} (literal "/dev/null") (literal "/dev/tty"))',
+        f'(deny file-write* {paths("subpath", [real(area) / "trusted"])})',
+        f'(deny file-read-data file-read-xattr {paths("subpath", hidden)})',
+        f'(allow file-read-data file-read-xattr {paths("subpath", sorted(readable))})',
+        '(deny network*)',
+        f'(allow network-outbound {" ".join(ports)} (literal "/private/var/run/mDNSResponder"))',
+        '(deny mach-lookup)',
+        '(allow mach-lookup (global-name "com.apple.system.opendirectoryd.libinfo")'
+        ' (global-name "com.apple.trustd.agent") (global-name "com.apple.SystemConfiguration.configd"))',
+        '(deny signal)',
+        '(allow signal (target same-sandbox))',
+        '(deny appleevent-send)',
+        '(deny job-creation)',
+        '(deny lsopen)',
+        '(deny process-exec (literal "/bin/launchctl") (literal "/usr/bin/security")'
+        ' (literal "/usr/bin/osascript") (literal "/usr/bin/crontab"))',
+    ))
+
+
+def bounded(args, timeout, **options):
+    """Run args in their own session; on exit, timeout or interruption kill whatever is left of the group."""
+    process = subprocess.Popen(args, stdin=subprocess.DEVNULL, start_new_session=True, **options)
+    try:
+        return process.wait(timeout=max(timeout, 0.1))
+    except subprocess.TimeoutExpired:
+        return None
+    finally:
+        # Always, not only while the leader runs: a child may outlive it.
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            pass
+        process.wait()
+
+
+def remove_trial(area):
+    if os.path.lexists(area):
+        for command in (['chmod', '-R', 'u+rwX', str(area)], ['rm', '-rf', str(area)]):
+            bounded(command, CLEANUP_TIMEOUT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def run_cycle(code_sha, state, lock_file, trial_timeout=TRIAL_TIMEOUT):
+    """Return 'switched' when the checkout moved to a trialled candidate (the caller re-executes), or a
+    prepared trial for the caller to run after releasing the publish lock."""
+    lock = lock_file.fileno()
     # Do not inherit build overrides, Git ref/index overrides or source credential overrides.
     env = {key: os.environ[key] for key in ('PATH', 'HOME', 'TMPDIR', 'SSH_AUTH_SOCK') if key in os.environ}
     env.update(BOX_PYTHON=sys.executable, TZ='Asia/Shanghai', SITE_MODE='public', MAIL_DIGEST='0',
@@ -197,6 +287,10 @@ def run_cycle(code_sha, state, lock, trial_timeout=TRIAL_TIMEOUT):
 
     if switch.exists():
         finish_switch()
+    if os.path.lexists(aside):
+        # Without a switch plan nothing says what this copy is; it may be the only copy of local data.
+        raise RuntimeError(f'{aside} exists without {switch}; reconcile the local database manually')
+    paused = state / 'NO_FOLLOW'
 
     if not SHA.fullmatch(code_sha):
         raise RuntimeError('--code-sha must be a full lowercase commit hash')
@@ -324,95 +418,76 @@ def run_cycle(code_sha, state, lock, trial_timeout=TRIAL_TIMEOUT):
     def record_trial(**fields):
         write_atomic(trial_file, json.dumps(dict(fields, at=datetime.now(timezone.utc).isoformat()), indent=1) + '\n')
 
+    def overwritten_by(target):
+        """Paths target starts tracking where something untracked already is (ignored data such as
+        media/ or var/): a checkout could replace it without a word."""
+        listed = run('git', 'diff', '--name-only', '-z', '--no-renames', '--diff-filter=A', head, target,
+                     '--', '.', ':(exclude)tg.db', capture=True)
+        blocked = []
+        for name in map(os.fsdecode, filter(None, listed.split(b'\0'))):
+            parts = Path(name).parts
+            for depth in range(1, len(parts)):
+                parent = Path(*parts[:depth])
+                if (os.path.lexists(ROOT / parent) and ((ROOT / parent).is_symlink() or not (ROOT / parent).is_dir())
+                        and not git('ls-tree', '--name-only', head, '--', str(parent))):
+                    blocked.append(name)
+                    break
+            else:
+                if os.path.lexists(ROOT / name):
+                    blocked.append(name)
+        return blocked
+
+    def dirty():
+        return (git('diff', '--name-only', 'HEAD', '--', '.', ':(exclude)tg.db')
+                or git('ls-files', '--others', '--exclude-standard'))
+
+    def give_up_switch(target, reason):
+        # The running code keeps publishing; this code version is not trialled again. No HALT.
+        candidate_file.unlink()
+        record_trial(sha=target, base=head, ok=False, attempts=TRIAL_ATTEMPTS, reason=reason)
+        raise RuntimeError(f'code switch to {target} failed ({reason}); kept {head} and dropped the candidate')
+
+    def checkout(target):
+        git('-c', 'core.hooksPath=/dev/null', 'checkout', '--quiet', '--no-overwrite-ignore', '--detach', target)
+
     def switch_code(target):
         # Git refuses to switch over a modified tg.db, so the local database waits beside the
         # checkout; switch.json lets the next start put it back after any interruption.
         check_database()
+        blocked = overwritten_by(target)
+        if blocked:
+            give_up_switch(target, f'local files would be overwritten: {blocked[:5]}')
         write_atomic(switch, json.dumps({'from': head, 'to': target}) + '\n')
         os.replace(database, aside)
         try:
-            git('-c', 'core.hooksPath=/dev/null', 'checkout', '--quiet', '--detach', target)
+            checkout(target)
         except subprocess.CalledProcessError as error:
             finish_switch()
-            candidate_file.unlink()
-            record_trial(sha=target, base=head, ok=False, attempts=TRIAL_ATTEMPTS,
-                         reason=f'checkout failed: {error}')
-            raise RuntimeError(f'code switch to {target} failed; kept {head} and dropped the candidate') from None
+            give_up_switch(target, f'checkout failed: {error}')
+        left = dirty()
+        if left:
+            # E.g. new ignore rules expose local files; every later round would refuse this checkout.
+            checkout(head)
+            finish_switch()
+            give_up_switch(target, f'checkout would not be clean: {left.splitlines()[:5]}')
         finish_switch()
         candidate_file.unlink()
         print(f'follow: switched code {head} -> {target}; restarting with it', flush=True)
         return 'switched'
 
-    def trial(target, baseline, timeout):
-        """Build target's code in a throwaway clone from copies of this round's data; never push."""
-        deadline = time.monotonic() + timeout
-        area = state / 'trial'
-        repo = area / 'repo'
-        shutil.rmtree(area, ignore_errors=True)
-        area.mkdir()
-        # The trial never logs in anywhere: source credentials stay explicitly disabled.
-        trial_env = dict(env, **{key: '' for key, _, _ in CREDENTIALS})
-        # launchd stops a job with SIGTERM; turn it into an exception so the trial group is killed.
-        previous = signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
+    def prepare_trial(target, published, pages, timeout):
+        """Under the publish lock: count the attempt and snapshot this round's data. Return the rest of
+        the trial, to run after the lock is released, or None."""
+        if paused.exists():
+            print(f'follow: paused by {paused}; no trial', flush=True)
+            return None
+        guard = (state / 'trial.lock').open('a')
         try:
-            with (state / 'trial.log').open('wb') as log:
-                def step(*args, cwd=repo, capture=False):
-                    remaining = deadline - time.monotonic()
-                    if remaining <= 0:
-                        raise TrialFailed(f'timed out after {timeout}s')
-                    log.write(f'== {" ".join(map(str, args))}\n'.encode())
-                    log.flush()
-                    # Own session and no lock fd: a stuck trial can be killed whole and never holds the lock.
-                    process = subprocess.Popen(args, cwd=cwd, env=trial_env, stdin=subprocess.DEVNULL,
-                                               stdout=subprocess.PIPE if capture else log, stderr=log,
-                                               start_new_session=True)
-                    try:
-                        output, _ = process.communicate(timeout=remaining)
-                    except subprocess.TimeoutExpired:
-                        raise TrialFailed(f'timed out after {timeout}s in {" ".join(map(str, args[:2]))}') from None
-                    finally:
-                        if process.poll() is None:
-                            os.killpg(process.pid, signal.SIGKILL)
-                            process.wait()
-                    if capture:
-                        log.write(output)
-                    if process.returncode:
-                        raise TrialFailed(f'{" ".join(map(str, args[:2]))} exited {process.returncode}; '
-                                          f'see {state / "trial.log"}')
-                    return output
-
-                step('git', 'clone', '--quiet', '--shared', '--no-checkout', str(ROOT), str(repo), cwd=area)
-                step('git', '-c', 'core.hooksPath=/dev/null', 'checkout', '--quiet', '--detach', target)
-                shutil.copyfile(database, repo / 'tg.db')
-                for name in ('media', 'var/rebang'):  # untracked inputs; APFS clones make the copy cheap
-                    if (ROOT / name).is_dir():
-                        (repo / name).parent.mkdir(parents=True, exist_ok=True)
-                        step('cp', '-cR' if sys.platform == 'darwin' else '-R', str(ROOT / name), str(repo / name))
-                step(sys.executable, 'pipeline.py')
-                step('sh', 'tools/rebang_refresh.sh', '--no-publish')
-                v11 = json.loads((repo / 'site-v11/data/meta.json').read_text())
-                if v11['fixture'] is not False or v11['counts']['news'] < 1:
-                    raise TrialFailed('trial v11 output is empty or a fixture')
-                step(sys.executable, 'tools/write_build_info.py')
-                if json.loads((repo / 'site/build-info.json').read_text())['source_commit'] != target:
-                    raise TrialFailed('trial build-info does not name the trialled code')
-                output = step('sh', 'tools/publish_pages.sh', '--dry-run', '--already-built', capture=True).decode()
-                prepared = re.search(r'^Pages prepared: files=\d+ sha=([0-9a-f]+) dry-run=1$', output, re.M)
-                if not prepared:
-                    raise TrialFailed('trial publisher did not report a dry-run commit')
-                pack = area / 'pack'
-                pack.mkdir()
-                step('git', 'archive', '--format=tar', f'--output={area / "pack.tar"}', prepared[1])
-                step('tar', '-xf', str(area / 'pack.tar'), '-C', str(pack))
-                # The receiver we know (the running code's copy) must accept it on top of what we just published.
-                step('bash', str(ROOT / 'deploy/news-sync.sh'), '--source', str(pack), '--target', str(baseline),
-                     '--dry-run', '--work-dir', str(area), cwd=area)
-        finally:
-            signal.signal(signal.SIGTERM, previous)
-            shutil.rmtree(area, ignore_errors=True)
-
-    def follow(target, baseline, timeout):
-        """Trial main's newer code; success only records a candidate that the next round switches to."""
+            fcntl.flock(guard, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            guard.close()
+            print('follow: another trial is still running; not starting one', flush=True)
+            return None
         try:
             last = json.loads(trial_file.read_text()) if trial_file.exists() else {}
         except ValueError:
@@ -422,39 +497,184 @@ def run_cycle(code_sha, state, lock, trial_timeout=TRIAL_TIMEOUT):
                 and quiet_ok('cat-file', '-e', f'{last["sha"]}^{{commit}}') and same_code(last['sha'], target)):
             attempts = last.get('attempts', TRIAL_ATTEMPTS) + 1
             if attempts > TRIAL_ATTEMPTS:
+                guard.close()
                 print(f'follow: keeping {head}; trials of {target} code failed {TRIAL_ATTEMPTS} times, '
                       f'last: {last.get("reason")}', flush=True)
-                return
+                return None
         # Count the attempt first, so a trial that kills the whole process cannot repeat forever.
         record_trial(sha=target, base=head, ok=False, attempts=attempts, reason='interrupted before finishing')
         print(f'follow: trial {attempts}/{TRIAL_ATTEMPTS} of {target} started', flush=True)
+        # launchd stops a job with SIGTERM; turn it into an exception so the trial group is killed.
+        # Stays installed: nothing but the trial runs after this.
+        signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
+        deadline = time.monotonic() + timeout
+        for old in state.glob('trial-*'):
+            remove_trial(old)
+        area = None
+
+        def failed(error):
+            reason = str(error) if isinstance(error, TrialFailed) else f'{type(error).__name__}: {error}'
+            print(f'follow: trial FAILED for {target}; keeping {head} and publishing as usual: {reason}', flush=True)
+            return reason
+
+        def step(*args, cwd, log, environment, output=None):
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TrialFailed(f'timed out after {timeout}s')
+            shown = args[3:] if args[0] == SANDBOX else args  # leave the profile out of logs
+            log.write(f'== {" ".join(map(str, shown))}\n'.encode())
+            log.flush()
+            code = bounded(args, remaining, cwd=cwd, env=environment, stdout=output or log, stderr=log)
+            name = ' '.join(map(str, shown[:2]))
+            if code is None:
+                raise TrialFailed(f'timed out after {timeout}s in {name}')
+            if code:
+                raise TrialFailed(f'{name} exited {code}; see {state / "trial.log"}')
+
         try:
-            trial(target, baseline, timeout)
-        except TrialFailed as error:
-            reason = str(error)
-        except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
-            reason = f'{type(error).__name__}: {error}'
-        else:
-            write_atomic(candidate_file, json.dumps({'sha': target, 'base': head}) + '\n')
-            record_trial(sha=target, base=head, ok=True, attempts=attempts, reason='')
-            print(f'follow: trial passed for {target}; the next round switches to it', flush=True)
-            return
-        record_trial(sha=target, base=head, ok=False, attempts=attempts, reason=reason)
-        print(f'follow: trial FAILED for {target}; keeping {head} and publishing as usual: {reason}', flush=True)
+            if sys.platform != 'darwin' or not os.access(SANDBOX, os.X_OK):
+                raise TrialFailed('no macOS sandbox available; refusing to run new code unconfined')
+            area = Path(tempfile.mkdtemp(prefix='trial-', dir=state))
+            repo, remote, trusted = area / 'repo', area / 'remote.git', area / 'trusted'
+            data = area / 'data'
+            for directory in (area / 'home', area / 'tmp', trusted, data):
+                directory.mkdir()
+            (area / 'home/.gitconfig').write_text('[user]\n\tname = Trial\n\temail = trial@localhost\n')
+            # The receiver we know and the pages just published; the candidate cannot rewrite either.
+            shutil.copyfile(ROOT / 'deploy/news-sync.sh', trusted / 'news-sync.sh')
+            os.replace(pages, trusted / 'baseline')
+            with (state / 'trial.log').open('wb') as log:
+                blocked = overwritten_by(target)
+                if blocked:
+                    raise TrialFailed(f'local files would be overwritten by the switch: {blocked[:5]}')
+
+                def copy(*args, cwd=area):
+                    step(*args, cwd=cwd, log=log, environment=env)
+
+                # Throwaway remote: our objects through alternates, refs at what we just published.
+                copy('git', 'init', '--quiet', '--bare', str(remote))
+                (remote / 'objects/info/alternates').write_text(f'{ROOT / ".git/objects"}\n')
+                shallow = ROOT / '.git/shallow'
+                if shallow.is_file():
+                    shutil.copyfile(shallow, remote / 'shallow')
+                for ref, commit in zip(REFS, published):
+                    copy('git', '--git-dir', str(remote), 'update-ref', ref, commit)
+                copy('git', 'clone', '--quiet', '--shared', '--no-checkout', str(remote), str(repo))
+                copy('git', 'remote', 'set-url', 'origin', remote.as_uri(), cwd=repo)
+                seed = repo / '.git/mac-publish'
+                seed.mkdir(mode=0o700)
+                (seed / 'refs.json').write_text(json.dumps(dict(zip(REFS, published))) + '\n')
+                copy('cp', '-p', str(database), str(data / 'tg.db'))
+                for name in ('media', 'var/rebang'):  # untracked inputs; APFS clones make the copy cheap
+                    if (ROOT / name).is_dir():
+                        (data / name).parent.mkdir(parents=True, exist_ok=True)
+                        copy('cp', '-cRp', str(ROOT / name), str(data / name))
+        except (OSError, ValueError, KeyError, TrialFailed, subprocess.SubprocessError) as error:
+            record_trial(sha=target, base=head, ok=False, attempts=attempts, reason=failed(error))
+            if area:
+                remove_trial(area)
+            guard.close()
+            return None
+
+        def execute():
+            # The candidate's environment: no SSH agent, no real HOME, no source login or Git variables.
+            environment = {'PATH': os.environ['PATH'], 'HOME': str(area / 'home'), 'TMPDIR': str(area / 'tmp'),
+                           'BOX_PYTHON': sys.executable, 'TZ': 'Asia/Shanghai'}
+            profile = sandbox_profile(area, private_file.account_home())
+            with (state / 'trial.log').open('ab') as log:
+                def confined(*args, cwd=area, output=None):
+                    step(SANDBOX, '-p', profile, *args, cwd=cwd, log=log, environment=environment, output=output)
+
+                def read(*args):
+                    with tempfile.TemporaryFile(dir=state) as output:
+                        confined('git', '--git-dir', str(remote), *args, output=output)
+                        output.seek(0)
+                        return output.read().decode().strip()
+
+                confined('git', '-c', 'core.hooksPath=/dev/null', 'checkout', '--quiet', '--detach', target, cwd=repo)
+                # Inside the sandbox, so nothing the candidate tracks (e.g. a symlink) can redirect the writes.
+                confined('cp', '-cRp', f'{area / "data"}/.', str(repo))
+                # The entry point a switched round will exec, with every check it makes in production.
+                confined('sh', 'tools/mac_publish.sh', '--code-sha', target, cwd=repo)
+                main_new, pages_new = (read('rev-parse', ref) for ref in REFS)
+                if main_new == published[0] or pages_new == published[1]:
+                    raise TrialFailed('trial publisher exited 0 without publishing both branches')
+                if json.loads(read('show', f'{pages_new}:build-info.json'))['source_commit'] != target:
+                    raise TrialFailed('trial build-info does not name the trialled code')
+                if any(os.path.lexists(repo / f'tg.db{suffix}') for suffix in ('-journal', '-wal', '-shm')):
+                    raise TrialFailed('trial left an SQLite journal/WAL/SHM beside tg.db')
+                confined('git', '--git-dir', str(remote), 'archive', '--format=tar',
+                         f'--output={area / "pack.tar"}', pages_new)
+                (area / 'pack').mkdir()
+                confined('tar', '-xf', str(area / 'pack.tar'), '-C', str(area / 'pack'))
+                # The running code's receiver must accept it on top of what we just published.
+                confined('bash', str(trusted / 'news-sync.sh'), '--source', str(area / 'pack'),
+                         '--target', str(trusted / 'baseline'), '--dry-run', '--work-dir', str(area / 'tmp'))
+
+        def finish():
+            try:
+                try:
+                    execute()
+                    reason = ''
+                except (OSError, ValueError, KeyError, TypeError, TrialFailed, subprocess.SubprocessError) as error:
+                    reason = failed(error)
+                finally:
+                    remove_trial(area)
+                record_result(target, attempts, reason)
+            finally:
+                guard.close()
+
+        return finish
+
+    def record_result(target, attempts, reason):
+        """Take the publish lock back; keep the result only if nothing moved this checkout meanwhile."""
+        until = time.monotonic() + RECORD_WAIT
+        while True:
+            try:
+                fcntl.flock(lock_file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                if time.monotonic() > until:
+                    print(f'follow: publish lock busy; trial result for {target} not recorded', flush=True)
+                    return
+                time.sleep(0.5)
+        try:
+            if (paused.exists() or switch.exists() or os.path.lexists(aside)
+                    or git('rev-parse', 'HEAD') != head):
+                print(f'follow: checkout paused or changed during the trial; result for {target} not recorded',
+                      flush=True)
+                return
+            if not reason:
+                write_atomic(candidate_file, json.dumps({'sha': target, 'base': head}) + '\n')
+                print(f'follow: trial passed for {target}; the next round switches to it', flush=True)
+            record_trial(sha=target, base=head, ok=not reason, attempts=attempts, reason=reason)
+        finally:
+            fcntl.flock(lock_file, fcntl.LOCK_UN)
 
     # One switch per start: a restarted run publishes with what it has. Switching only happens
     # after the checkpoint checks above passed, so HALT conditions are never skipped by a switch.
     if candidate_file.exists() and not os.environ.get('MAC_PUBLISH_RESTARTED'):
         try:
-            target = json.loads(candidate_file.read_text())['sha']
+            planned = json.loads(candidate_file.read_text())
+            target, base = planned['sha'], planned['base']
         except (ValueError, KeyError, TypeError):
-            target = ''
-        if (isinstance(target, str) and SHA.fullmatch(target) and target != head and is_commit(target)
-                and is_ancestor(head, target) and is_ancestor(target, main_parent)):
+            target = base = ''
+        if paused.exists():
+            print(f'follow: paused by {paused}; not switching', flush=True)
+        # base: the code the trial ran beside. After a manual swap the candidate is stale.
+        elif (base == head and isinstance(target, str) and SHA.fullmatch(target) and target != head
+                and is_commit(target) and is_ancestor(head, target) and is_ancestor(target, main_parent)):
+            # Look at the remote again right before moving the checkout.
+            advertised = ls_remote()
+            if advertised != dict(zip(REFS, observed)) and not (
+                    set(advertised) == set(REFS) and advertised[REFS[1]] == pages_parent
+                    and only_main_advanced(main_parent, pages_parent, advertised[REFS[0]])):
+                halt_now(f'remote refs moved before a code switch; observed={observed}, advertised={advertised}')
             return switch_code(target)
-        print(f'follow: dropped candidate {target}; it is the running code or no longer between it and main',
-              flush=True)
-        candidate_file.unlink()
+        else:
+            print(f'follow: dropped candidate {target}; stale, the running code, or no longer between it and main',
+                  flush=True)
+            candidate_file.unlink()
 
     check_database()
     with tempfile.TemporaryDirectory(prefix='cycle-', dir=state) as name:
@@ -583,9 +803,12 @@ def run_cycle(code_sha, state, lock, trial_timeout=TRIAL_TIMEOUT):
         halt.unlink()
         print(f'published main={main_next} gh-pages={pages_next} database_sha256={db_sha}', flush=True)
 
-        # Publishing is done; a trial can no longer delay or block it.
+        # Publishing is done; a trial can no longer change its outcome.
         if not same_code(head, main_parent):
-            follow(main_parent, candidate, trial_timeout)
+            try:
+                return prepare_trial(main_parent, upcoming, candidate, trial_timeout)
+            except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
+                print(f'follow: could not start a trial: {error}', flush=True)
 
 
 def main():
@@ -605,7 +828,11 @@ def main():
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError:
                 raise RuntimeError('Mac publisher is already running') from None
-            result = run_cycle(args.code_sha, state, lock.fileno(), args.trial_timeout)
+            result = run_cycle(args.code_sha, state, lock, args.trial_timeout)
+            if callable(result):
+                # The trial runs without the publish lock; the same open file takes it back to record.
+                fcntl.flock(lock, fcntl.LOCK_UN)
+                result()
         if result == 'switched':
             # The lock is released; start this round again with the switched code's own entry point.
             # A competing start may take the lock first; then this one just reports it as busy.

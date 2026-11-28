@@ -1,11 +1,14 @@
 """Offline publication exercises real Git, the packer and the receiver."""
 from datetime import datetime, timedelta, timezone
+import fcntl
 import hashlib
 import json
 import os
 from pathlib import Path
 import plistlib
+import re
 import shutil
+import socket
 import sqlite3
 import subprocess
 import sys
@@ -17,6 +20,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 GIT = shutil.which('git')
 FLOCK = shutil.which('flock')
+needs_sandbox = unittest.skipUnless(sys.platform == 'darwin', 'trials only run inside the macOS sandbox')
 
 PIPELINE = '''\
 import json, shutil, sqlite3
@@ -739,7 +743,8 @@ exec '{GIT}' "$@"
     # Following main by trial-then-switch. Boundary cases and the expected conservative behaviour:
     # 1. normal merge (docs only)      -> publish with running code, then trial; next round switches; tg.db kept
     # 2. trial build fails             -> keep publishing running code, reason in trial.json, max 3 tries per code
-    # 3. trial exceeds its time limit  -> trial process group killed, recorded as failed, no stuck lock
+    # 3. trial exceeds its time limit  -> trial process group killed, recorded as failed
+    #    (the publish lock is free during a trial; candidate code is sandboxed away from production)
     # 4. publisher stopped mid-trial   -> trial group killed, attempt counted, next round runs normally
     # 5. trial never sees source credentials, even when the real collection had them
     # 6. switch interrupted at any step -> next start puts the local tg.db back and continues
@@ -750,6 +755,7 @@ exec '{GIT}' "$@"
     # Rewrites, foreign tg.db writes, merges during the round and first start are covered above.
     NEW_DOCS = {'docs/NOTE.md': 'merged docs-only change\n'}
 
+    @needs_sandbox
     def test_normal_merge_is_trialled_then_switched_next_round(self):
         self.assert_success(self.cycle())
         merged = self.merge_on_main(self.NEW_DOCS)
@@ -761,7 +767,7 @@ exec '{GIT}' "$@"
         self.assertEqual(self.published_code(), self.code, 'this round still publishes the running version')
         self.assertEqual(self.git('rev-parse', self.heads()[0] + '^'), merged, 'data commit sits on the merge')
         self.assertEqual(self.state_json('candidate.json')['sha'], merged)
-        self.assertFalse((self.state / 'trial').exists())
+        self.assertEqual(self.trial_areas(), [])
         (self.checkout / '.git/extra-row').unlink()
 
         second = self.cycle()
@@ -781,6 +787,7 @@ exec '{GIT}' "$@"
         self.assert_success(third)
         self.assertNotIn('follow:', third.stdout, 'only our own data commits since the switch')
 
+    @needs_sandbox
     def test_failed_trial_keeps_running_code_and_stops_after_three_attempts(self):
         self.merge_on_main({'pipeline.py': 'raise SystemExit("broken new code")\n'})
         for attempt in (1, 2, 3):
@@ -789,7 +796,7 @@ exec '{GIT}' "$@"
             self.assertIn('follow: trial FAILED', result.stdout)
             trial = self.state_json('trial.json')
             self.assertEqual((trial['ok'], trial['attempts']), (False, attempt))
-            self.assertIn('pipeline.py exited', trial['reason'])
+            self.assertIn('sh tools/mac_publish.sh exited 1', trial['reason'])
             self.assertIn('broken new code', (self.state / 'trial.log').read_text())
         result = self.cycle()
         self.assert_success(result)
@@ -805,69 +812,220 @@ exec '{GIT}' "$@"
         self.assertTrue(self.contains(fixed, self.state_json('candidate.json')['sha']))
 
     def slow_pipeline(self):
-        pid = self.root / 'trial.pid'
-        return pid, PIPELINE + f'import os, time\nopen({str(pid)!r}, "w").write(str(os.getpid()))\ntime.sleep(60)\n'
+        return PIPELINE + 'import os, time\nprint("TRIAL_PID=%d" % os.getpid(), flush=True)\ntime.sleep(60)\n'
 
-    def assert_gone(self, pid):
+    def trial_log(self):
+        path = self.state / 'trial.log'
+        return path.read_text(errors='replace') if path.exists() else ''
+
+    def trial_areas(self):
+        return [path for path in self.state.glob('trial-*') if path.is_dir()]
+
+    def assert_gone(self):
+        found = re.findall(r'^TRIAL_PID=(\d+)$', self.trial_log(), re.M)
+        self.assertTrue(found, self.trial_log())
         until = time.monotonic() + 5
         while time.monotonic() < until:
             try:
-                os.kill(int(pid.read_text()), 0)
+                os.kill(int(found[-1]), 0)
             except ProcessLookupError:
                 return
             time.sleep(0.05)
         self.fail('trial process still running')
 
+    def start_slow_trial(self, extra=()):
+        publisher = subprocess.Popen([*self.plist['ProgramArguments'], *extra], cwd=self.checkout, env=self.env,
+                                     stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        self.addCleanup(lambda: publisher.poll() is None and publisher.kill())
+        until = time.monotonic() + 60
+        while 'TRIAL_PID=' not in self.trial_log() and time.monotonic() < until and publisher.poll() is None:
+            time.sleep(0.05)
+        self.assertIn('TRIAL_PID=', self.trial_log(), 'trial did not start')
+        return publisher
+
+    @needs_sandbox
     def test_trial_timeout_kills_the_trial_and_keeps_publishing(self):
-        pid, slow = self.slow_pipeline()
-        merged = self.merge_on_main({'pipeline.py': slow})
-        result = self.cycle(extra=('--trial-timeout', '3'))
+        merged = self.merge_on_main({'pipeline.py': self.slow_pipeline()})
+        result = self.cycle(extra=('--trial-timeout', '8'))
         self.assert_success(result)
-        self.assertIn('timed out after 3s', self.state_json('trial.json')['reason'])
-        self.assert_gone(pid)
-        self.assertFalse((self.state / 'trial').exists())
+        self.assertIn('timed out after 8s', self.state_json('trial.json')['reason'])
+        self.assert_gone()
+        self.assertEqual(self.trial_areas(), [])
         self.assertEqual(self.published_code(), self.code)
         self.assertTrue(self.contains(merged, self.state_json('trial.json')['sha']))
 
+    @needs_sandbox
     def test_stopping_the_publisher_mid_trial_kills_it_and_counts_the_attempt(self):
-        pid, slow = self.slow_pipeline()
-        self.merge_on_main({'pipeline.py': slow})
-        publisher = subprocess.Popen(self.plist['ProgramArguments'], cwd=self.checkout, env=self.env,
-                                     stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-        until = time.monotonic() + 60
-        while not pid.exists() and time.monotonic() < until and publisher.poll() is None:
-            time.sleep(0.05)
-        self.assertTrue(pid.exists(), 'trial did not start')
+        self.merge_on_main({'pipeline.py': self.slow_pipeline()})
+        publisher = self.start_slow_trial()
         self.assertNotEqual(self.heads(), self.before, 'the real publish finishes before the trial')
         publisher.terminate()  # launchd stops jobs with SIGTERM
         publisher.communicate(timeout=15)
         self.assertNotEqual(publisher.returncode, 0)
-        self.assert_gone(pid)
+        self.assert_gone()
         self.assertEqual(self.state_json('trial.json')['reason'], 'interrupted before finishing')
         self.assertFalse((self.state / 'HALT').exists())
-        self.assertFalse((self.state / 'trial').exists())
-        pid.unlink()
+        self.assertEqual(self.trial_areas(), [])
         result = self.cycle(extra=('--trial-timeout', '2'))
         self.assert_success(result)
         self.assertIn('trial 2/3', result.stdout)
 
-    def test_trial_never_gets_source_credentials(self):
-        self.plant(self.account)
-        probe = BLOGGERS.replace("Path('.git/bloggers-env.json')", f"Path({str(self.root / 'trial-env.json')!r})")
-        self.assertNotEqual(probe, BLOGGERS)
-        merged = self.merge_on_main({'rebang/bloggers/__main__.py': probe})
+    @needs_sandbox
+    def test_publish_lock_is_free_while_a_trial_runs(self):
+        self.merge_on_main({'pipeline.py': self.slow_pipeline()})
+        publisher = self.start_slow_trial()
+        with (self.state / 'lock').open('a') as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)  # a manual swap can take it
+        # The next round publishes with the running code and starts no second trial. Our fixture's
+        # running pipeline is not the slow one, so this returns promptly.
         result = self.cycle()
         self.assert_success(result)
-        self.assertIn('source_credentials=weibo', result.stdout)
+        self.assertIn('another trial is still running', result.stdout)
+        self.assertIsNone(publisher.poll())
+        publisher.terminate()
+        publisher.communicate(timeout=15)
+
+    @needs_sandbox
+    def test_pause_during_a_trial_discards_its_result(self):
+        self.merge_on_main({'pipeline.py': PIPELINE + 'import time\nprint("TRIAL_PID=1", flush=True)\ntime.sleep(4)\n'})
+        publisher = self.start_slow_trial()
+        (self.state / 'NO_FOLLOW').touch()
+        output, errors = publisher.communicate(timeout=60)
+        self.assertEqual(publisher.returncode, 0, output + errors)
+        self.assertIn('not recorded', output)
+        self.assertFalse((self.state / 'candidate.json').exists())
+
+    @needs_sandbox
+    def test_pause_stops_both_switching_and_trials(self):
+        merged = self.prepare_candidate()
+        (self.state / 'NO_FOLLOW').touch()
+        result = self.cycle()
+        self.assert_success(result)
+        self.assertIn('not switching', result.stdout)
+        self.assertIn('no trial', result.stdout)
+        self.assertEqual(self.published_code(), self.code)
+        (self.state / 'NO_FOLLOW').unlink()
+        self.assert_success(self.cycle())
+        self.assertEqual(self.published_code(), merged)
+
+    @needs_sandbox
+    def test_child_left_behind_by_a_finished_trial_is_killed(self):
+        leave = ('import subprocess, sys\n'
+                 'child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])\n'
+                 'print("TRIAL_PID=%d" % child.pid, flush=True)\n'
+                 'child.returncode = 0\n')
+        self.merge_on_main({'pipeline.py': PIPELINE + leave})
+        result = self.cycle()
+        self.assert_success(result)
         self.assertIn('follow: trial passed', result.stdout)
-        self.assertEqual(json.loads((self.checkout / '.git/bloggers-env.json').read_text())['REBANG_WEIBO_COOKIE'],
-                         str(self.account / '.config/rebang/weibo-cookie.txt'))
-        self.assertTrue(self.contains(merged, self.state_json('trial.json')['sha']))
-        trial_env = json.loads((self.root / 'trial-env.json').read_text()) if (self.root / 'trial-env.json').exists() else None
-        self.assertIsNotNone(trial_env, (self.state / 'trial.log').read_text())
-        self.assertEqual(trial_env, {'REBANG_WEIBO_COOKIE': '', 'REBANG_WEREAD_SESSION': ''})
+        self.assert_gone()
+
+    @needs_sandbox
+    def test_trial_cannot_reach_production_or_logins(self):
+        self.plant(self.account)
+        cookie = self.account / '.config/rebang/weibo-cookie.txt'
+        unix_dir = tempfile.TemporaryDirectory(prefix='mp-', dir='/tmp')
+        self.addCleanup(unix_dir.cleanup)
+        agent = socket.socket(socket.AF_UNIX)
+        self.addCleanup(agent.close)
+        agent.bind(f'{unix_dir.name}/agent')
+        agent.listen()
+        local = socket.create_server(('127.0.0.1', 0))
+        self.addCleanup(local.close)
+        probes = {
+            'read-login': f'open({str(cookie)!r}).read()',
+            'read-production-db': f'open({str(self.checkout / "tg.db")!r}, "rb").read()',
+            'write-production': f'open({str(self.checkout / "probe")!r}, "w")',
+            'write-state': f'open({str(self.state / "candidate.json")!r}, "w")',
+            'write-remote': f'open({str(self.remote / "probe")!r}, "w")',
+            'push-remote': (f'subprocess.run(["git", "push", "--force", {str(self.remote)!r}, "HEAD:refs/heads/gh-pages"],'
+                            ' check=True, capture_output=True)'),
+            'write-receiver': 'open("../trusted/news-sync.sh", "w")',
+            'ssh-agent': f'socket.socket(socket.AF_UNIX).connect({unix_dir.name + "/agent"!r})',
+            'local-port': f'socket.create_connection(("127.0.0.1", {local.getsockname()[1]}), 2)',
+            'signal-outside': f'os.kill({os.getpid()}, 0)',
+            'launchctl': 'subprocess.run(["/bin/launchctl", "version"], check=True, capture_output=True)',
+            'detached-write': ('subprocess.run([sys.executable, "-c", '
+                               f'{("open(" + repr(str(self.root / "escaped")) + ", " + repr("w") + ")")!r}],'
+                               ' start_new_session=True, check=True, capture_output=True)'),
+        }
+        script = 'import os, socket, subprocess, sys\n'
+        for name, code in probes.items():
+            script += (f'try:\n    {code}\nexcept (OSError, subprocess.CalledProcessError):\n'
+                       f'    print("PROBE {name} denied", flush=True)\nelse:\n'
+                       f'    print("PROBE {name} ALLOWED", flush=True)\n')
+        script += ('print("ENV", sorted(k for k in os.environ if k.startswith(("SSH", "GIT_SSH", "REBANG")) '
+                   'and os.environ[k] and k != "GIT_SSH_COMMAND"), flush=True)\n')
+        heads_before_merge = self.heads()
+        self.merge_on_main({'pipeline.py': PIPELINE + script})
+        result = self.cycle()
+        self.assert_success(result)
+        log = self.trial_log()
+        for name in probes:
+            self.assertIn(f'PROBE {name} denied', log)
+        self.assertNotIn('ALLOWED', log)
+        self.assertIn('ENV []', log)
+        self.assertIn('source_credentials=none', log)
+        self.assertIn('source_credentials=weibo', result.stdout)
+        self.assertIn('follow: trial passed', result.stdout, log)
+        for path in (self.checkout / 'probe', self.remote / 'probe', self.root / 'escaped'):
+            self.assertFalse(path.exists(), path)
+        self.assertNotEqual(self.heads(), heads_before_merge)
+
+    @needs_sandbox
+    def test_shallow_checkout_is_trialled_and_switched(self):
+        # The production clone is shallow: neither branch has history below its boundary.
+        (self.checkout / '.git/shallow').write_text(''.join(f'{commit}\n' for commit in sorted((self.code, self.before[1]))))
+        self.assertEqual(self.git('rev-parse', '--is-shallow-repository'), 'true')
+        merged = self.prepare_candidate()
+        self.assert_success(self.cycle())
+        self.assertEqual(self.published_code(), merged)
+
+    @needs_sandbox
+    def test_trial_may_use_the_system_proxy_port_only(self):
+        proxy, other = (socket.create_server(('127.0.0.1', 0)) for _ in range(2))
+        self.addCleanup(proxy.close)
+        self.addCleanup(other.close)
+        script = ''.join(
+            f'try:\n    socket.create_connection(("127.0.0.1", {server.getsockname()[1]}), 2)\n'
+            f'except OSError:\n    print("PORT {name} denied", flush=True)\n'
+            f'else:\n    print("PORT {name} open", flush=True)\n'
+            for name, server in (('proxy', proxy), ('other', other)))
+        # urllib prefers this variable over the macOS setting; the publisher does not pass it on.
+        self.env['http_proxy'] = f'http://127.0.0.1:{proxy.getsockname()[1]}'
+        self.merge_on_main({'pipeline.py': PIPELINE + 'import socket\n' + script})
+        self.assert_success(self.cycle())
+        self.assertIn('PORT proxy open', self.trial_log())
+        self.assertIn('PORT other denied', self.trial_log())
+
+    @needs_sandbox
+    def test_candidate_whose_entry_fails_is_not_accepted(self):
+        self.merge_on_main({'tools/mac_publish.sh': '#!/bin/sh\nexit 17\n'})
+        result = self.cycle()
+        self.assert_success(result)
+        self.assertIn('exited 17', self.state_json('trial.json')['reason'])
+        self.assertFalse((self.state / 'candidate.json').exists())
+
+    @needs_sandbox
+    def test_candidate_that_exits_without_publishing_is_not_accepted(self):
+        self.merge_on_main({'tools/mac_publish.sh': '#!/bin/sh\nexit 0\n'})
+        result = self.cycle()
+        self.assert_success(result)
+        self.assertIn('without publishing', self.state_json('trial.json')['reason'])
+        self.assertFalse((self.state / 'candidate.json').exists())
+
+    @needs_sandbox
+    def test_candidate_leaving_a_database_journal_is_not_accepted(self):
+        self.merge_on_main({'rebang/site/__main__.py': SITE + "Path('tg.db-journal').touch()\n"})
+        result = self.cycle()
+        self.assert_success(result)
+        self.assertFalse(self.state_json('trial.json')['ok'])
+        self.assertIn('journal', self.trial_log())
+        self.assertFalse((self.state / 'candidate.json').exists())
 
     def prepare_candidate(self):
+        if sys.platform != 'darwin':
+            self.skipTest('trials only run inside the macOS sandbox')
         self.assert_success(self.cycle())
         merged = self.merge_on_main(self.NEW_DOCS)
         (self.checkout / '.git/extra-row').write_text('collected-before-switch')
@@ -910,6 +1068,108 @@ exec '{GIT}' "$@"
         self.assertIn('unexpected tg.db', result.stderr)
         self.assertTrue((self.state / 'tg.db.switching').exists())
         self.assertEqual((self.checkout / 'tg.db').read_bytes(), b'something else')
+
+    def test_recovery_copy_without_plan_is_preserved(self):
+        self.prepare_candidate()
+        database = self.checkout / 'tg.db'
+        original = database.read_bytes()
+        recovery = self.state / 'tg.db.switching'
+        recovery.write_bytes(original + b'recovery copy')
+        for has_database in (True, False):
+            with self.subTest(has_database=has_database):
+                if not has_database:
+                    database.unlink()
+                result = self.cycle()
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn('exists without', result.stderr)
+                self.assertEqual(recovery.read_bytes(), original + b'recovery copy')
+                self.assertEqual(database.exists(), has_database)
+                self.assertEqual(self.git('rev-parse', 'HEAD'), self.code)
+
+    @needs_sandbox
+    def test_switch_preserves_ignored_local_file(self):
+        self.assert_success(self.cycle())
+        candidate = self.merge_on_main({'media/keep.txt': 'tracked contents'})
+        self.assert_success(self.cycle())
+        self.assertEqual(self.state_json('candidate.json')['sha'], candidate)
+        ignored = self.checkout / 'media/keep.txt'
+        ignored.parent.mkdir(exist_ok=True)
+        ignored.write_text('local contents')
+        self.assertEqual(self.git('check-ignore', 'media/keep.txt'), 'media/keep.txt')
+        result = self.cycle()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(ignored.read_text(), 'local contents')
+        self.assertEqual(self.git('rev-parse', 'HEAD'), self.code)
+        self.assertFalse((self.state / 'candidate.json').exists())
+
+    def test_candidate_from_another_base_does_not_switch(self):
+        candidate = self.prepare_candidate()
+        (self.state / 'candidate.json').write_text(json.dumps({'sha': candidate, 'base': f'{candidate}^'}))
+        self.assert_success(self.cycle())
+        self.assertEqual(self.published_code(), self.code)
+        self.assertEqual(self.git('rev-parse', 'HEAD'), self.code)
+
+    def test_remote_rewind_after_fetch_prevents_checkout(self):
+        candidate = self.prepare_candidate()
+        before = self.heads()
+        self.on_first('ls-remote', f"'{GIT}' --git-dir '{self.remote}' update-ref refs/heads/main '{candidate}^'")
+        self.assert_halted(self.cycle())
+        self.assertEqual(self.git('rev-parse', 'HEAD'), self.code)
+        self.assertEqual(self.heads()[1], before[1])
+
+    def test_manual_swap_is_not_overridden_by_a_waiting_candidate(self):
+        if sys.platform != 'darwin':
+            self.skipTest('needs the sandbox')
+        self.assert_success(self.cycle())
+        manual = self.merge_on_main({'docs/manual.md': 'approved by hand\n'})
+        candidate = self.merge_on_main(self.NEW_DOCS)
+        self.assert_success(self.cycle())
+        self.assertEqual(self.state_json('candidate.json')['sha'], candidate)
+        database = (self.checkout / 'tg.db').read_bytes()
+        self.git('checkout', '--quiet', '--', 'tg.db')
+        self.git('checkout', '--quiet', '--detach', manual)
+        (self.checkout / 'tg.db').write_bytes(database)
+        self.plist['ProgramArguments'][3] = manual
+        result = self.cycle()
+        self.assert_success(result)
+        self.assertIn('dropped candidate', result.stdout)
+        self.assertEqual(self.published_code(), manual)
+        self.assertEqual(self.git('rev-parse', 'HEAD'), manual)
+
+    def test_switch_that_would_expose_ignored_files_is_rolled_back(self):
+        if sys.platform != 'darwin':
+            self.skipTest('needs the sandbox')
+        self.assert_success(self.cycle())
+        rules = (ROOT / '.gitignore').read_text().replace('/reports/\n', '')
+        candidate = self.merge_on_main({'.gitignore': rules})
+        self.assert_success(self.cycle())
+        self.assertEqual(self.state_json('candidate.json')['sha'], candidate)
+        local = self.checkout / 'reports/local.txt'
+        local.parent.mkdir()
+        local.write_text('local report')
+        database = (self.checkout / 'tg.db').read_bytes()
+        result = self.cycle()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('would not be clean', result.stderr)
+        self.assertEqual(self.git('rev-parse', 'HEAD'), self.code)
+        self.assertEqual(local.read_text(), 'local report')
+        self.assertEqual((self.checkout / 'tg.db').read_bytes(), database)
+        self.assert_success(self.cycle())
+
+    def test_normal_merge_just_before_a_switch_still_switches(self):
+        candidate = self.prepare_candidate()
+        later = self.remote_commit(self.heads()[0], {'docs/later.md': ('100644', b'later\n')}, update=False)
+        self.on_first('ls-remote', f"'{GIT}' --git-dir '{self.remote}' update-ref refs/heads/main '{later}'")
+        result = self.cycle()
+        self.assert_success(result)
+        self.assertIn(f'follow: switched code {self.code} -> {candidate}', result.stdout)
+
+    def test_pages_moved_just_before_a_switch_halts(self):
+        self.prepare_candidate()
+        pages = self.heads()[1]
+        self.on_first('ls-remote', f"'{GIT}' --git-dir '{self.remote}' update-ref refs/heads/gh-pages '{pages}^'")
+        self.assert_halted(self.cycle())
+        self.assertEqual(self.git('rev-parse', 'HEAD'), self.code)
 
     def test_failed_switch_checkout_keeps_running_code(self):
         merged = self.prepare_candidate()

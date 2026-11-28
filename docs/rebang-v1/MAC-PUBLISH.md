@@ -40,23 +40,29 @@
 状态都在 `.git/mac-publish/`：
 
 - `trial.json`：最近一次试跑的 `sha`、`ok`、第几次 `attempts`、失败原因 `reason`、时间。
-- `trial.log`：最近一次试跑的完整输出。
-- `candidate.json`：试跑通过、等下一轮切换的提交。
+- `trial.log`：最近一次试跑的命令和输出（刷新脚本各步骤的详细日志在试跑目录里，随目录删掉）。
+- `candidate.json`：试跑通过、等切换的提交 `sha`，以及试跑时运行的版本 `base`。
 - `switch.json`、`tg.db.switching`：只在切换那几秒存在；中途被杀时由下次启动收尾。
+- `NO_FOLLOW`：人工放的暂停标记。存在时不试跑、不切换，照常用当前版本发布。
+- `trial.lock`、`trial-*/`：试跑锁和试跑目录。
 
 每轮顺序：
 
 1. **HALT 检查**照旧最先做：有 HALT 什么都不动（包括下一步的收尾，此时 `tg.db` 可能还在 `tg.db.switching`，人工核对时一并看）。
-2. **启动收尾**：有 `switch.json` 就先把 `tg.db.switching` 放回 `tg.db`。原位置若有文件，只有它等于切换两端提交里的 `tg.db` 才覆盖；否则两份都留着、本轮报错，等人工核对。
+2. **启动收尾**：有 `switch.json` 就先把 `tg.db.switching` 放回 `tg.db`。原位置若有文件，只有它等于切换两端提交里的 `tg.db` 才覆盖；否则两份都留着、本轮报错，等人工核对。**只有 `tg.db.switching`、没有 `switch.json`** 时，不知道这份副本哪来的，两份都不动、本轮报错，人工核对。
 3. **看远端**：和上节规则完全一样（正常合并继续，其他 HALT）。
-4. **切换**：有 `candidate.json`，且它在「当前代码 → 远端 `main`」这条线上，就把 `tg.db` 挪到一边、`git checkout` 候选、再放回 `tg.db`（本地库始终不被提交里的副本替换），然后用新代码自己的入口重跑本轮。切换失败：放回 `tg.db`、丢掉候选、把这版代码记为不再试跑，本轮报错（不写 HALT），下一轮照旧用老版本发布。重跑的那次不会再切第二次。候选不在这条线上就丢掉，不切。
+4. **切换**：条件全部满足才切：没有 `NO_FOLLOW`；`candidate.json` 的 `base` 等于当前 HEAD；候选在「当前代码 → 远端 `main`」这条线上；切之前再看一次远端，`gh-pages` 没动、`main` 没被改写（发现异常写 HALT，不切）。本地未跟踪或被忽略的文件会被新版本覆盖时、或切过去后检出不干净（例如忽略规则变了）时，不切或切回原版。切换时把 `tg.db` 挪到一边、`git checkout` 候选、再放回（本地库始终不被提交里的副本替换），然后用新代码自己的入口重跑本轮；重跑的那次不会再切第二次。切换失败：丢掉候选、把这版代码记为不再试跑，本轮报错（不写 HALT），下一轮照旧用老版本发布。过期的候选直接丢掉。
 5. **正式发布**：用当前版本，流程、校验、跳过与 HALT 规则都和上面一样。
-6. **试跑**（只在推送成功后、且 `main` 的代码和当前代码不同才做；本轮跳过或失败都不试跑）：在 `.git/mac-publish/trial/` 用 `git clone --shared` 检出新 `main`，复制本轮的 `tg.db`、`media/`、`var/rebang/`（APFS 上是写时复制），跑同一套 `pipeline.py` → `rebang_refresh.sh --no-publish` → `write_build_info.py` → `publish_pages.sh --dry-run`，再用当前的接收脚本以刚发布的包为基线做 dry-run。**来源登录变量一律置空**（试跑不用微博/微信读书登录，那两个平台在试跑里显示未配置）。全程不推送、不碰正式目录和远端、不持有发布锁；跑完删掉试跑目录。
+6. **试跑**（只在推送成功后、且 `main` 的代码和当前代码不同才做；本轮跳过或失败都不试跑）：
+   - 持发布锁时只做准备：建 `trial-*/`，放一个一次性的本地假远端（两条 ref 停在刚发布的值），复制 `tg.db`、`media/`、`var/rebang/`（APFS 写时复制）、当前接收脚本和刚发布的包。**准备完就放掉发布锁**，下一轮和手动换版本都能拿到锁。
+   - 在 macOS 沙箱（`/usr/bin/sandbox-exec`）里检出新版本，跑**它自己的** `tools/mac_publish.sh --code-sha <新版本>`（和切换后执行的是同一个入口，含采集、建站、全部校验和对假远端的推送）；再核对假远端两条 ref 都更新了、`build-info.json` 的 `source_commit` 是新版本、没留下 SQLite journal/WAL/SHM，并用当前接收脚本以刚发布的包为基线 dry-run。
+   - 沙箱限制（新版本的全部子进程都继承）：只能写试跑目录；读不到账号家目录、正式发布目录（Git 对象除外）、`/Users` 和 `/Volumes` 里除 Python 环境与 `PATH` 目录外的内容；联网只放行 DNS、80/443 和系统代理端口，连不上 SSH 代理等本机套接字；用不了钥匙串、`launchctl`、`osascript`、`crontab`，不能给沙箱外进程发信号。所以试跑里微博/微信读书显示「未配置」。没有这个沙箱就**不试跑、不切换**。
+   - 试跑结束后重新拿发布锁记结果；期间有人换过版本、放了 `NO_FOLLOW` 或留下切换残留，结果作废。
    - 成功 → 写 `candidate.json`，日志 `follow: trial passed`，下一轮切换。
-   - 失败或超时（默认 20 分钟，`--trial-timeout` 可改）→ 杀掉整个试跑进程组，写 `trial.json` 原因，日志 `follow: trial FAILED …`，**照常用老版本发布，不停发**。同一份代码最多试 3 次，之后日志 `failed 3 times` 并等新代码；要强制重试就删 `trial.json`。
-   - 发布器在试跑中被停（launchd 发 SIGTERM）→ 杀掉试跑进程组，这次计入次数。
+   - 失败或超时（默认 20 分钟，含复制数据，`--trial-timeout` 可改；清理另有 5 分钟上限）→ 杀掉试跑进程组，写原因，日志 `follow: trial FAILED …`，**照常用老版本发布，不停发**。同一份代码最多试 3 次，之后日志 `failed 3 times` 并等新代码；要强制重试就删 `trial.json`。
+   - 发布器在试跑中被停（launchd 发 SIGTERM）→ 杀掉试跑进程组，这次计入次数。脱离进程组的后台进程可能残留，但仍关在沙箱里，只写得到已删掉的试跑目录。
 
-日志里搜 `follow:` 能看到每次试跑结果和切换。注意试跑会多跑一遍采集，有新代码的那一轮耗时约翻倍。
+日志里搜 `follow:` 能看到每次试跑结果和切换。试跑会多跑一遍采集，有新代码的那一轮耗时约翻倍；launchd 在本轮进程结束前不会起下一轮。
 
 ### 上线这次改动
 
@@ -64,14 +70,14 @@
 
 ### 不想自动切 / 切过去的版本有问题
 
-- **暂停自动切换**：持锁（同下节第 0 步）删 `candidate.json`，在 `trial.json` 写 `{"sha": "<新 main SHA>", "ok": false, "attempts": 3}`，这版代码就不再试跑。
-- **新版本有问题**：真正的回退是在 `main` 上合一个 revert PR，它会被试跑、下一轮切过去。临时止血按下节手动换回上一个好的 SHA，同时写上面的 `trial.json` 锁住坏的那版代码，否则下一轮会再试跑并切回去。
+- **暂停自动切换**：持锁（同下节第 0 步）执行 `a touch .git/mac-publish/NO_FOLLOW` 和 `rm -f .git/mac-publish/candidate.json`。恢复时删 `NO_FOLLOW`。
+- **新版本有问题**：真正的回退是在 `main` 上合一个 revert PR，它会被试跑、下一轮切过去。临时止血按下节手动换回上一个好的 SHA，**同时放 `NO_FOLLOW`**，否则之后会再试跑、切回 `main`；revert 合并后删掉它。
 
 ## 手动换代码版本
 
 换版本要同时换「检出的代码」和 plist 的 `--code-sha`（入口要求 HEAD 是它或它的后代；手动换时写成新 SHA），新 SHA 必须已在远端 `main` 里。由获批操作者在**一个**终端里完成全部步骤。
 
-**为什么必须全程在同一个持锁子 shell 里做**：发布器每轮开头对 `.git/mac-publish/lock` 拿独占锁，拿不到就报 `already running` 退出 1、什么都不写。第 0 步用 `flock` 拿住这把锁再开一个子 shell，锁一直归这个 shell，直到最后 `exit` 才释放。所以：拿到锁本身就证明没有在途发布；停任务、备份、处理 HALT、换检出、改 plist、装回的整个过程中，`:05` 定时轮次、手动运行都进不来，看不到「新代码 + 旧 plist」之类的半成品。**锁外不做任何一步**（包括 `bootout`、备份、清 HALT、检出、改 plist、`bootstrap`）：一旦先 `exit` 再补做，中间任何时刻都可能有一轮插进来，写 HALT 或用半换好的状态发布。装回后、`exit` 前如果正好到 `:05`，那一轮会撞锁退出 1，不写任何东西，下一小时再正常跑。
+**为什么必须全程在同一个持锁子 shell 里做**：发布器每轮开头对 `.git/mac-publish/lock` 拿独占锁，拿不到就报 `already running` 退出 1、什么都不写。第 0 步用 `flock` 拿住这把锁再开一个子 shell，锁一直归这个 shell，直到最后 `exit` 才释放。所以：拿到锁本身就证明没有在途发布（可能还有试跑在跑：它只用副本，`bootout` 会结束它，结果也会作废）；停任务、备份、处理 HALT、换检出、改 plist、装回的整个过程中，`:05` 定时轮次、手动运行都进不来，看不到「新代码 + 旧 plist」之类的半成品。**锁外不做任何一步**（包括 `bootout`、备份、清 HALT、检出、改 plist、`bootstrap`）：一旦先 `exit` 再补做，中间任何时刻都可能有一轮插进来，写 HALT 或用半换好的状态发布。装回后、`exit` 前如果正好到 `:05`，那一轮会撞锁退出 1，不写任何东西，下一小时再正常跑。
 
 规矩：逐条手动执行、每条看结果，不用 `sh -e` 一口气跑（中途失败时恢复步骤会被跳过）。每步写了失败后做什么；失败了任务保持停用，按「失败恢复」处理，不要临时发挥。终端意外断开会释放锁：任务此时应是停用的，重新做第 0 步拿锁，`launchctl print "$LABEL"` 确认仍停用（还在就先 `launchctl bootout "$LABEL"`），按 `$backup/start.txt` 重设变量，再按「失败恢复」处理，不要从中间继续往前走。
 
@@ -116,7 +122,7 @@
    touch "$backup/COMPLETE"                             # 只有上面全部通过才执行这一条
    ```
    任一条失败：不要 `touch COMPLETE`，按「失败恢复」**情况 A**（备份不全、plist 没改）。
-4. **核对 HALT 和切换残留**：`ls -l .git/mac-publish/`。有 `switch.json` 或 `tg.db.switching`（自动切换中途被打断、还没收尾）→ 按「失败恢复」**情况 B** 中止，人工核对。`candidate.json`、`trial.json` 可以留着：换到新 SHA 后，不在新代码之后的候选会被自动丢掉。HALT 不存在就继续。存在时读内容，只有「上线本改动」里那一种可以在这里清（`mv .git/mac-publish/HALT "$backup/HALT.cleared"`，原件已在 `HALT.orig`）；其他 HALT 一律不清，按「失败恢复」**情况 B**（会原样放回）中止。
+4. **核对 HALT 和切换残留**：`ls -l .git/mac-publish/`。有 `switch.json` 或 `tg.db.switching`（自动切换中途被打断、还没收尾）→ 按「失败恢复」**情况 B** 中止，人工核对。`candidate.json`、`trial.json` 可以留着：换版本后旧候选的 `base` 对不上，会被自动丢掉。要让 Mini **停在** `NEW_SHA` 不再自动跟进，这里执行 `a touch .git/mac-publish/NO_FOLLOW`。HALT 不存在就继续。存在时读内容，只有「上线本改动」里那一种可以在这里清（`mv .git/mac-publish/HALT "$backup/HALT.cleared"`，原件已在 `HALT.orig`）；其他 HALT 一律不清，按「失败恢复」**情况 B**（会原样放回）中止。
 5. **换检出**：
    ```sh
    a git fetch --no-tags origin main
