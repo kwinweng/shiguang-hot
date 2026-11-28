@@ -20,7 +20,7 @@
     {
       "id": "bbc-world:eq-start",
       "kind": "news",
-      "channel": "world",
+      "channel": "current",
       "source_id": "bbc-world",
       "source_name": "BBC World",
       "title": "恰好24小时前",

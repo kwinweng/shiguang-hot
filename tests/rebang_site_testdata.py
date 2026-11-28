@@ -27,7 +27,7 @@ def envelope(items, producer='test'):
 
 
 def site_items():
-    """时事 70 条（7 张合格大图 → banner 5）、环球 1 条英文译文、财经 0 条图、其余各 3 条，外加 2 条博主帖。"""
+    """时事 70 条（7 张合格大图 → banner 5）、并入的原环球 1 条英文译文（时事共 71 条）、财经 0 条图、其余各 3 条，外加 2 条博主帖。"""
     items = []
     for n in range(70):
         image = img(n) if n < 7 else (img(n, 200, 100) if n == 8 else None)
@@ -38,7 +38,7 @@ def site_items():
                 {'type': 'image', 'url': 'https://img.test/p0.png'},
             ], 'video_unavailable': True})
         items.append(item)
-    items.append(news('bbc-world', 'world', 1, title='Synthetic headline', summary='Synthetic summary.',
+    items.append(news('bbc-world', 'current', 1, minutes=400, title='Synthetic headline', summary='Synthetic summary.',
                       body='This is the original English news article.', lang='en', translated=True,
                       translation={'title': '合成译文标题', 'summary': '合成译文摘要。', 'summary_source': 'Synthetic summary.',
                                    'engine': 'test', 'label': '机器翻译'}))

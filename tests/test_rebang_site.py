@@ -125,9 +125,9 @@ class SiteBuildTests(unittest.TestCase):
         meta = self.read(out, 'meta.json')
         self.assertEqual(meta['public_base'], 'https://news.example/')
         current = meta['channels'][0]
-        self.assertEqual((current['slug'], len(current['banner']), current['feed_total'], current['pages']), ('current', 5, 65, 3))
+        self.assertEqual((current['slug'], len(current['banner']), current['feed_total'], current['pages']), ('current', 5, 66, 3))
         page3 = self.read(out, 'channel/current/page-3.json')
-        self.assertEqual((len(page3['items']), page3['has_more']), (5, False))
+        self.assertEqual((len(page3['items']), page3['has_more']), (6, False))
         banner_ids = {i['id'] for i in current['banner']}
         feed_ids = {i['id'] for n in (1, 2, 3) for i in self.read(out, f'channel/current/page-{n}.json')['items']}
         self.assertFalse(banner_ids & feed_ids, 'banner 条目不在信息流里重复')
@@ -146,7 +146,7 @@ class SiteBuildTests(unittest.TestCase):
     def test_invalid_items_dropped_and_duplicates_merged(self):
         good = news('tnews365', 'current', 1)
         dup_url = news('tnews365', 'current', 2, url=good['url'])
-        wrong_channel = news('tnews365', 'world', 3)
+        wrong_channel = news('tnews365', 'bogus', 3)
         hl = news('hot-daily', 'current', 4, url=good['url'], highlight=True, highlight_date='2026-11-15')
         self.write('ingest.json', envelope([good, dup_url, wrong_channel, hl, dict(good)]))
         out, report = self.build()
@@ -197,13 +197,13 @@ class SiteBuildTests(unittest.TestCase):
     def test_source_status_marks_unavailable_sources_per_channel(self):
         env = envelope([news('tnews365', 'current', 1)])
         env['sources'] = [{'id': 'tnews365', 'name': '竹新社', 'channel': 'current', 'status': 'ok'},
-                          {'id': 'bbc-world', 'name': 'BBC World', 'channel': 'world', 'status': 'error', 'error': 'http_500'},
+                          {'id': 'bbc-world', 'name': 'BBC World', 'channel': 'current', 'status': 'error', 'error': 'http_500'},
                           {'id': 'hot-daily', 'name': '今日重点', 'channel': None, 'status': 'error'}]
         self.write('ingest.json', env)
         out, _ = self.build()
         meta = {c['slug']: c for c in self.read(out, 'meta.json')['channels']}
-        self.assertEqual(meta['current']['unavailable'], [])
-        self.assertEqual([s['name'] for s in meta['world']['unavailable']], ['BBC World'])
+        self.assertNotIn('world', meta)
+        self.assertEqual([s['name'] for s in meta['current']['unavailable']], ['BBC World'])
 
     def test_feature_scripts_injected_only_when_present(self):
         web = self.dir / 'web'

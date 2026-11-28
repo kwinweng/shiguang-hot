@@ -714,7 +714,8 @@
   async function openMoreLink(key) {
     const [type, a, b] = String(key).split(':');
     if (type === 'ch') {
-      const i = channels().findIndex(c => c.slug === a);
+      const slug = a === 'world' ? 'current' : a;  // 2026-11-28 环球并入时事，旧链接落到时事
+      const i = channels().findIndex(c => c.slug === slug);
       showView('channels');
       if (i >= 0) jumpChannel(i);
     } else if (type === 'bl') {

@@ -4,13 +4,13 @@
 时事重点甲摘要。
 https://news.example.test/#/item/tnews365%3A1
 
-2. 【环球】环球重点
-环球重点摘要。
-https://news.example.test/#/item/bbc-world%3A2
-
-3. 【财经】财经重点
+2. 【财经】财经重点
 财经重点摘要。
 https://news.example.test/#/item/FinanceNewsDaily%3A3
+
+3. 【时事】环球重点
+环球重点摘要。
+https://news.example.test/#/item/bbc-world%3A2
 
 4. 【科技与 AI】科技一条
 科技摘要。

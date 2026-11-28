@@ -12,7 +12,9 @@ REMINDER_NAMES = {'weibo': '微博', 'wechat': '微信读书'}
 
 
 def channel_names():
-    return {channel['slug']: channel['name'] for channel in load_channels()['channels']}
+    names = {channel['slug']: channel['name'] for channel in load_channels()['channels']}
+    names['world'] = names.get('current', '')  # 2026-11-28 环球并入时事：旧归档里 channel=world 的条目按时事显示
+    return names
 
 
 def display_text(item):

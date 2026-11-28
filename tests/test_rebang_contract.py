@@ -16,10 +16,10 @@ def fixture(name):
 
 
 class ChannelConfigTests(unittest.TestCase):
-    def test_six_channels_in_confirmed_order(self):
-        self.assertEqual(channel_slugs(), ['current', 'world', 'finance', 'tech-ai', 'digital', 'tools'])
+    def test_five_channels_in_confirmed_order(self):
+        self.assertEqual(channel_slugs(), ['current', 'finance', 'tech-ai', 'digital', 'tools'])
         names = [c['name'] for c in sorted(load_channels()['channels'], key=lambda c: c['order'])]
-        self.assertEqual(names, ['时事', '环球', '财经', '科技与 AI', '数码', '工具与项目'])
+        self.assertEqual(names, ['时事', '财经', '科技与 AI', '数码', '工具与项目'])
 
     def test_each_source_in_exactly_one_channel(self):
         ids = [s['id'] for c in load_channels()['channels'] for s in c['sources']]
@@ -48,13 +48,16 @@ class ChannelConfigTests(unittest.TestCase):
         self.assertEqual(load_hotsearch()['max_items_per_provider'], 51)
         self.assertNotIn('尚未最终确认', load_hotsearch()['note'])
 
-    def test_current_and_world_sources_20261117(self):
-        # 2026-11-17：FREE 中文、双语新闻从环球调进时事；环球只留 BBC 与卫报
+    def test_world_merged_into_current_20261128(self):
+        # 2026-11-28：环球并入时事；原环球 6 个来源全部在时事，不丢、不重复，不再有 world 频道
         channels = {c['slug']: [s['id'] for s in c['sources']] for c in load_channels()['channels']}
-        self.assertEqual(channels['current'],
-                         ['tnews365', 'myBigCharacterPoster', 'freechinese', 'shuangyunews_rss'])
-        # 2026-11-25：环球补 4 个免登录国际新闻订阅，BBC 与卫报仍在最前
-        self.assertEqual(channels['world'], ['bbc-world', 'guardian-world', 'cna-world', 'france24-en', 'dw-world', 'npr-world'])
+        self.assertNotIn('world', channels)
+        self.assertEqual(channels['current'], ['tnews365', 'myBigCharacterPoster', 'freechinese', 'shuangyunews_rss',
+                                               'bbc-world', 'guardian-world', 'cna-world', 'france24-en', 'dw-world', 'npr-world'])
+        self.assertEqual(len(channels['current']), len(set(channels['current'])))
+        for sid in ('bbc-world', 'guardian-world', 'cna-world', 'france24-en', 'dw-world', 'npr-world'):
+            self.assertEqual(source_channel(sid), 'current')
+        self.assertFalse(any(c['name'] == '环球' for c in load_channels()['channels']))
         self.assertEqual(source_channel('freechinese'), 'current')
         self.assertEqual(source_channel('shuangyunews_rss'), 'current')
 
@@ -97,7 +100,7 @@ class ItemTests(unittest.TestCase):
 
     def test_source_cannot_move_channel(self):
         item = self._item()
-        item['channel'] = 'world'
+        item['channel'] = 'finance'
         self.assertTrue(any('只能进' in e for e in validate_item(item)))
 
     def test_naive_time_rejected(self):

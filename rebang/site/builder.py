@@ -39,7 +39,6 @@ BLOGGER_PREVIEW = 10   # 博主页每个平台 / 每个人先放几条，其余�
 HOT_ARCHIVE_DIR = ROOT / 'var' / 'rebang' / 'hotsearch-archive'
 CHANNEL_DESC = {
     'current': '国内外正在发生的事',
-    'world': '国际上正在发生的大事',
     'finance': '市场、公司与宏观经济',
     'tech-ai': '科技公司与人工智能动态',
     'digital': '手机、电脑和消费电子',

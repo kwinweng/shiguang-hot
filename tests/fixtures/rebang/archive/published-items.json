@@ -24,7 +24,7 @@
   {
    "id": "bbc-world:abc123",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Synthetic headline",

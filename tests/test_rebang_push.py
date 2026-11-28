@@ -89,8 +89,8 @@ class PickCountTests(unittest.TestCase):
         # 3 条 highlight 按频道顺序先出，再从剩余频道轮转补 2 条（科技、数码；工具和「时事补位」轮不上）
         self.assertEqual(ids, [
             'tnews365:1',
-            'bbc-world:2',
             'FinanceNewsDaily:3',
+            'bbc-world:2',
             'google-blog:4',
             'apple-newsroom:5',
         ])
@@ -142,7 +142,7 @@ class RenderAndCliTests(unittest.TestCase):
     def test_translated_title_used(self):
         selected = pick_highlights(fixture_items('items-two.json'), now=NOW)
         text = render_brief(selected, NOW, base_url=BASE)
-        self.assertIn('【环球】环球一条', text)
+        self.assertIn('【时事】环球一条', text)
         self.assertIn('环球摘要。', text)
         self.assertNotIn('World story', text)
         self.assertIn(item_url(selected[0], BASE), text)
