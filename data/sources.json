@@ -144828,7 +144828,7 @@
       "name": "DPS Build",
       "seven_day_count": 1,
       "stale_hours": 24.0,
-      "status": "ok",
+      "status": "stale",
       "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/dps_build"
