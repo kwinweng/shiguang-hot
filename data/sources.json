@@ -65205,7 +65205,7 @@
           "hot": false,
           "hour": "2026-11-15 01:00",
           "id": "32bb3333c69bee6f9b1d",
-          "image": "media/CE_Observe/44682_1.webp",
+          "image": "",
           "link": "https://t.me/CE_Observe/44682",
           "source": "CE_Observe",
           "source_name": "每日消费电子观察",
@@ -120157,7 +120157,7 @@
         {
           "category": "科技",
           "day": "2026-10-30",
-          "hot": true,
+          "hot": false,
           "hour": "2026-10-30 13:00",
           "id": "1ad4030b445caad101b1",
           "image": "",
@@ -120301,7 +120301,7 @@
         {
           "category": "财经",
           "day": "2026-10-30",
-          "hot": true,
+          "hot": false,
           "hour": "2026-10-30 01:00",
           "id": "e0c7fa8305cc2a7998ca",
           "image": "",
@@ -140593,7 +140593,7 @@
         {
           "category": "科技",
           "day": "2026-10-30",
-          "hot": false,
+          "hot": true,
           "hour": "2026-10-30 09:00",
           "id": "d140271f6554a8056402",
           "image": "",
