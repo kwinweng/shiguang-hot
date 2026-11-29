@@ -1,0 +1,7 @@
+# 跑全量测试要装的第三方包。本地验收命令（AGENTS.md）和手动检查工作流都从这里装。
+beautifulsoup4
+lxml
+pillow
+playwright
+pytest
+segno
