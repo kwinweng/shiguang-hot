@@ -12,5 +12,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install beautifulsoup4 pillow
-      - run: python -m unittest discover tests
+      - run: python -m pip install -r requirements-test.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: python -m pytest -q -rs
+        # 读登录态文件的代码要求路径每一级都不能被他人写入；Linux 默认的 /tmp 不满足。
+        # runner 上下文只能在步骤级用，不能提到 job 级 env。
+        env: {TMPDIR: '${{ runner.temp }}'}
+      - run: node --test tests/*.test.js
