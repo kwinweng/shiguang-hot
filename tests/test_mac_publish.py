@@ -399,7 +399,7 @@ exec '{GIT}' "$@"
 
     def test_no_flock_in_path_fails_at_start(self):
         (self.bin / 'flock').unlink()
-        result = self.cycle()
+        result = self.cycle(env={**self.env, 'PATH': str(self.bin)})
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('flock is required', result.stderr)
         self.assertFalse(self.state.exists())
