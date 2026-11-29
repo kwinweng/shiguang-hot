@@ -14,8 +14,26 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r requirements-test.txt
       - run: python -m playwright install --with-deps chromium
+      - name: Prepare a private test directory
+        env:
+          RUNNER_TEST_TMP: ${{ runner.temp }}
+        run: |
+          # The hosted runner's work/_temp can inherit an ACL. Use a fresh directory
+          # under HOME and verify the full chain with the same guard the tests use.
+          TEST_TMP=$(mktemp -d "$HOME/.shiguang-tests.XXXXXX")
+          ORIGINAL_PROBE=$(mktemp -d "$RUNNER_TEST_TMP/.shiguang-probe.XXXXXX")
+          export TEST_TMP ORIGINAL_PROBE
+          python - <<'PY'
+          import os
+          from rebang.private_file import PrivateFileError, open_private_dir
+
+          try:
+              os.close(open_private_dir(os.environ['ORIGINAL_PROBE']))
+          except PrivateFileError as exc:
+              print(f'Original runner scratch rejected by private-directory guard: {exc}')
+          os.close(open_private_dir(os.environ['TEST_TMP']))
+          print('Private test directory passed the guard')
+          PY
+          printf 'TMPDIR=%s\n' "$TEST_TMP" >> "$GITHUB_ENV"
       - run: python -m pytest -q -rs
-        # 读登录态文件的代码要求路径每一级都不能被他人写入；Linux 默认的 /tmp 不满足。
-        # runner 上下文只能在步骤级用，不能提到 job 级 env。
-        env: {TMPDIR: '${{ runner.temp }}'}
       - run: node --test tests/*.test.js

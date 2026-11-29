@@ -16,8 +16,14 @@ class ToolchainTest(unittest.TestCase):
         for command in ('- run: python -m pytest -q -rs', '- run: node --test tests/*.test.js'):
             self.assertIn(command, self.workflow)
         self.assertNotIn('unittest discover', self.workflow)
-        # Linux 默认 /tmp 他人可写，读登录态文件的用例会拒绝；用 runner 自己的临时目录。
-        self.assertIn("env: {TMPDIR: '${{ runner.temp }}'}", self.workflow)
+        # Keep real permission checks: prepare and verify a private temp directory before pytest.
+        prep = self.workflow.index('name: Prepare a private test directory')
+        pytest = self.workflow.index('- run: python -m pytest -q -rs')
+        setup = self.workflow[prep:pytest]
+        self.assertIn('mktemp -d "$HOME/.shiguang-tests.XXXXXX"', setup)
+        self.assertIn("open_private_dir(os.environ['TEST_TMP'])", setup)
+        self.assertIn('>> "$GITHUB_ENV"', setup)
+        self.assertNotIn("env: {TMPDIR: '${{ runner.temp }}'}", self.workflow)
         self.assertIn('--with-requirements requirements-test.txt', self.rules)
         self.assertNotIn('--with pytest', self.rules)
         packages = {line.strip() for line in (ROOT / 'requirements-test.txt').read_text(encoding='utf-8').splitlines()
