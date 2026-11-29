@@ -1,6 +1,34 @@
 {
   "messages": [
     {
+      "category": "软件与 App",
+      "day": "2026-11-29",
+      "id": "trial-9607767819be37b32e00",
+      "image": "",
+      "link": "https://www.appinn.com/strata-0-2-23/",
+      "section": "play",
+      "source": "appinn",
+      "source_name": "小众软件",
+      "summary": "青小蛙最近一直在使用的本地大模型推理工具 Strata 又更新了。 最新的 Strata 0.2.23 继续优化了推理性能，尤其是对新模型 Inkling-2-Mini 的支持。这个模型拥有 264 亿参数，综合能力接近 Qwen3.8-27B，原始权重只有约 20GB，使用一张 RTX 3060",
+      "text": "青小蛙最近一直在使用的本地大模型推理工具 Strata 又更新了。 最新的 Strata 0.2.23 继续优化了推理性能，尤其是对新模型 Inkling-2-Mini 的支持。这个模型拥有 264 亿参数，综合能力接近 Qwen3.8-27B，原始权重只有约 20GB，使用一张 RTX 3060",
+      "time": "2026-11-29T08:24:44+00:00",
+      "title": "Strata 0.2.23：本地运行新模型 Inkling-2-Mini，性能比肩 Qwen3.8-27B，最低 4GB 显存"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2026-11-29",
+      "id": "trial-96fcd8112cd412b5fee2",
+      "image": "https://cdn5.telesco.pe/file/vhv6Hvt_QoNFjcKcwwVtmwS2Y9WfwdbUMUvo4DG--uFLd9M08wrL3NzrAM7ALgK-b3xzeWoE86YOmS-hVm_2dexBuyFYZgOaErIFQbubtkHGEaSGaBVqckcrky6SxtK5lsizDn_722bkyJAxQdY1OZ5TfRikV4TEsqyE0cgjOCSh0EmUohEaPPw-U7GKqU6HlyrffBddZO0l0ZMt2SpWajynB0UGs5BYsMXFaoTnWRkVy8iSYTW7f8RrnvVKpISkmTAzb-wbxoEb31tK7jATrGKy78s9rHDfgL6oNjUXjPDjHG--IN16DoEVa2LcH6_CAl-PDq1NOTKbIp2PMecgMQ.jpg",
+      "link": "https://t.me/Apps_Share/1819",
+      "section": "play",
+      "source": "Apps_Share",
+      "source_name": "iOS 限免 & 降价",
+      "summary": "标签： 内测分享、脚本管理、自动化工具、网络工具\n\n备注： TestFlight常会限制加入名额，请尽快加入\n\n推荐： by @zhetengsha，支持ai相关功能(改设置、写脚本等)\n\n链接： 今日第1款软件 下载链接\n\n群组： @Appshare_Group · 投稿",
+      "text": "标签： 内测分享、脚本管理、自动化工具、网络工具\n\n备注： TestFlight常会限制加入名额，请尽快加入\n\n推荐： by @zhetengsha，支持ai相关功能(改设置、写脚本等)\n\n链接： 今日第1款软件 下载链接\n\n群组： @Appshare_Group · 投稿",
+      "time": "2026-11-29T08:16:58+00:00",
+      "title": "标签： 内测分享、脚本管理、自动化工具、网络工具"
+    },
+    {
       "category": "看展活动",
       "day": "",
       "id": "trial-9a0a7602e0de64ab8b0d",
