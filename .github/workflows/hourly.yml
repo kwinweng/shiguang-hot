@@ -18,22 +18,32 @@ jobs:
         env:
           RUNNER_TEST_TMP: ${{ runner.temp }}
         run: |
-          # The hosted runner's work/_temp can inherit an ACL. Use a fresh directory
-          # under HOME and verify the full chain with the same guard the tests use.
-          TEST_TMP=$(mktemp -d "$HOME/.shiguang-tests.XXXXXX")
-          ORIGINAL_PROBE=$(mktemp -d "$RUNNER_TEST_TMP/.shiguang-probe.XXXXXX")
-          export TEST_TMP ORIGINAL_PROBE
           python - <<'PY'
           import os
-          from rebang.private_file import PrivateFileError, open_private_dir
+          from pathlib import Path
+          import stat
 
-          try:
-              os.close(open_private_dir(os.environ['ORIGINAL_PROBE']))
-          except PrivateFileError as exc:
-              print(f'Original runner scratch rejected by private-directory guard: {exc}')
-          os.close(open_private_dir(os.environ['TEST_TMP']))
-          print('Private test directory passed the guard')
+          # Report the exact ACL-bearing components without reading ACL values.
+          scratch = Path(os.environ['RUNNER_TEST_TMP'])
+          for path in (*reversed(scratch.parents), scratch):
+              info = path.stat()
+              acl = [name for name in os.listxattr(path) if name.startswith('system.posix_acl_')]
+              print(f'{path}: uid={info.st_uid}, mode={stat.S_IMODE(info.st_mode):04o}, ACL={acl}')
           PY
+          # The runner's home can have an ACL on an ancestor. Try its existing
+          # per-user runtime directory and verify it with the production guard.
+          TEST_TMP=$(mktemp -d "/run/user/$(id -u)/shiguang-tests.XXXXXX")
+          export TEST_TMP
+          python - <<'PY'
+          import os
+          from rebang.private_file import open_private_dir
+
+          os.close(open_private_dir(os.environ['TEST_TMP']))
+          PY
+          # Some tests execute scripts written to the temporary directory.
+          printf '#!/bin/sh\nexit 0\n' > "$TEST_TMP/check-exec"
+          chmod u+x "$TEST_TMP/check-exec"
+          "$TEST_TMP/check-exec"
           printf 'TMPDIR=%s\n' "$TEST_TMP" >> "$GITHUB_ENV"
       - run: python -m pytest -q -rs
       - run: node --test tests/*.test.js

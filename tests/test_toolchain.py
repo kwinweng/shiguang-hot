@@ -20,7 +20,8 @@ class ToolchainTest(unittest.TestCase):
         prep = self.workflow.index('name: Prepare a private test directory')
         pytest = self.workflow.index('- run: python -m pytest -q -rs')
         setup = self.workflow[prep:pytest]
-        self.assertIn('mktemp -d "$HOME/.shiguang-tests.XXXXXX"', setup)
+        self.assertIn('mktemp -d "/run/user/$(id -u)/shiguang-tests.XXXXXX"', setup)
+        self.assertIn('\n          "$TEST_TMP/check-exec"\n', setup)
         self.assertIn("open_private_dir(os.environ['TEST_TMP'])", setup)
         self.assertIn('>> "$GITHUB_ENV"', setup)
         self.assertNotIn("env: {TMPDIR: '${{ runner.temp }}'}", self.workflow)
