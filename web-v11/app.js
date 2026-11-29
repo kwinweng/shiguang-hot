@@ -228,7 +228,7 @@
     if (v === 'favorites') return;
     let rows = '', note = '';
     if (v === 'channels') {
-      rows = channels().map((c, i) => dropRow(`data-drop-ch="${i}"`, i === curCh, c.name, c.desc, c.total ? `${c.total} 条` : '')).join('');
+      rows = channels().map((c, i) => dropRow(`data-drop-ch="${L.esc(c.slug)}"`, i === curCh, c.name, c.desc, c.total ? `${c.total} 条` : '')).join('');
       note = mode === 'lr' ? '左右滑动也能换频道；一直往下刷会自动接到下一个频道。' : '一直往下刷会自动接到下一个频道。';
     } else if (v === 'blogger') {
       await ensureBloggers();
@@ -278,22 +278,35 @@
   async function findItem(id) {
     const epoch = dataEpoch;
     if (items.has(id)) return items.get(id);
-    try {
-      let idx = idIndex;
-      if (!idx) {
-        const fetched = await getJSON('id-index.json', epoch > 0, FIND_TIMEOUT, true);
-        if (epoch !== dataEpoch) return null;
-        idIndex = idx = fetched;
+    // 页面可能缓存着合并前（环球还在）的旧索引或旧分页：第一次没找到就重取一份新索引再试一次
+    for (let attempt = 0; attempt < 2; attempt++) {
+      let fetchedIndex = false;
+      try {
+        let idx = idIndex;
+        if (!idx) {
+          const fetched = await getJSON('id-index.json', epoch > 0 || attempt > 0, FIND_TIMEOUT, true);
+          if (epoch !== dataEpoch) return null;
+          idIndex = idx = fetched;
+        }
+        fetchedIndex = true;
+        const file = idx[id];
+        // 合并前的旧索引指向已取消的环球目录：不去读那份旧分页（可能卡住或是旧译文），直接重取新索引
+        if (file && !file.startsWith('channel/world/')) {
+          const data = file === 'bloggers.json' || file.startsWith('blogger/')
+            ? await readBloggerJSON(file, epoch, FIND_TIMEOUT, true)
+            : await getJSON(file, epoch > 0 || attempt > 0, FIND_TIMEOUT, true);
+          if (epoch !== dataEpoch) return null;
+          remember(data.items); remember((data.channels || []).flatMap(c => c.banner || []));
+          if (items.get(id)) return items.get(id);
+        }
+        if (attempt > 0) return null;
+      } catch (e) {
+        if (!fetchedIndex || e.name === 'AbortError' || e instanceof StaleBuild || attempt > 0) return null;
       }
-      const file = idx[id];
-      if (!file) return null;
-      const data = file === 'bloggers.json' || file.startsWith('blogger/')
-        ? await readBloggerJSON(file, epoch, FIND_TIMEOUT, true)
-        : await getJSON(file, epoch > 0, FIND_TIMEOUT, true);
       if (epoch !== dataEpoch) return null;
-      remember(data.items); remember((data.channels || []).flatMap(c => c.banner || []));
-      return items.get(id) || null;
-    } catch (e) { return null; }
+      idIndex = null;
+    }
+    return null;
   }
 
   /* ---------- 一直往下刷（2026-11-16 22:3x 阿欢）----------
@@ -714,7 +727,8 @@
   async function openMoreLink(key) {
     const [type, a, b] = String(key).split(':');
     if (type === 'ch') {
-      const i = channels().findIndex(c => c.slug === a);
+      const slug = a === 'world' ? 'current' : a;  // 2026-11-28 环球并入时事，旧链接落到时事
+      const i = channels().findIndex(c => c.slug === slug);
       showView('channels');
       if (i >= 0) jumpChannel(i);
     } else if (type === 'bl') {
@@ -761,6 +775,7 @@
     const st = {view: currentView(), mode, search: $('#search-panel').classList.contains('on')};
     st.bannersX = $$('.banner-rail').map(c => c.scrollLeft);
     st.pagerY = root.scrollTop;
+    st.epoch = dataEpoch; st.chSlug = channels()[curCh]?.slug;
     st.subY = $$('.view.on .sub, .view.on [class*="sub"]').map(s => s.scrollTop);
     st.searchY = $$('#search-panel .sub').map(s => s.scrollTop);
     return st;
@@ -768,6 +783,14 @@
   function restoreScroll(st) {
     if (!st) return;
     if (st.view && currentView() !== st.view) showView(st.view, true);
+    if (st.epoch !== undefined && st.epoch !== dataEpoch && st.view === 'channels') {
+      // 看正文时数据换了一版（频道数、条目位置都可能变）：旧像素和轮播下标不可信，回到原来那个频道的开头
+      const want = st.chSlug === 'world' ? 'current' : st.chSlug;
+      const i = Math.max(0, channels().findIndex(c => c.slug === want));
+      requestAnimationFrame(() => jumpChannel(i));
+      if (st.search) $('#search-panel').classList.add('on');  // 从搜索结果进来的，搜索层照样回来
+      return;
+    }
     const apply = () => {
       const root = $('#channelRoot');
       {
@@ -1102,7 +1125,7 @@
     dialog.showModal();
     body.scrollTop = 0;
     try {
-      const data = await getJSON('health.json');
+      const data = await getJSON('health.json', true);
       if (load !== healthLoad || !dialog.open) return;
       if (data.schema !== 'rebang.source-health/1' || !Array.isArray(data.sources)) throw new Error('Invalid health snapshot');
       const now = Date.now();
@@ -1163,7 +1186,7 @@
     const changed = !meta || fresh.built_at !== meta.built_at || fresh.blogger_revision !== meta.blogger_revision;
     const recover = currentView() === 'blogger' && (!bloggers || blFeed?.stale || blFeed?.error);
     if (changed || recover) {
-      const idx = curCh, epoch = ++dataEpoch;
+      const idxSlug = channels()[curCh]?.slug, epoch = ++dataEpoch;
       openSeq++; abortPendingFinds();
       items.clear(); idIndex = null; bloggers = null; bloggerFeeds.clear(); blFeed = null; blObs?.disconnect();
       $('#blRows').replaceChildren(); $('#platChips').replaceChildren(); $('#blProfile').hidden = true; $('#blFoot').replaceChildren();
@@ -1173,7 +1196,9 @@
       if (epoch !== dataEpoch) return;
       renderChannels();
       if (currentView() === 'hot') renderHot();
-      if (idx > 0) jumpChannel(Math.min(idx, channels().length - 1));
+      // 按频道名（slug）而不是下标恢复位置；旧的 world（环球）并入时事
+      const idx = channels().findIndex(c => c.slug === (idxSlug === 'world' ? 'current' : idxSlug));
+      if (idx > 0 || (idx === 0 && idxSlug === 'world')) jumpChannel(idx);
       if (currentView() === 'blogger') await ensureBloggers();
       if (seq !== refreshSeq) return;
       toast((changed ? '有新内容，已更新。' : '已重新读取博主列表。') + NOTE);
@@ -1643,7 +1668,11 @@
     $('#dropList').addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
       closeDrop();
-      if (b.dataset.dropCh != null) { showView('channels'); jumpChannel(Number(b.dataset.dropCh)); }
+      if (b.dataset.dropCh != null) {  // 按频道名找：菜单打开后数据刷新过，下标可能已经变了
+        const want = b.dataset.dropCh === 'world' ? 'current' : b.dataset.dropCh;
+        const i = channels().findIndex(c => c.slug === want);
+        showView('channels'); if (i >= 0) jumpChannel(i);
+      }
       else if (b.dataset.dropPlat) pickPlat(b.dataset.dropPlat);
       else if (b.dataset.hotDay != null) pickHotDay(b.dataset.hotDay);
     });
@@ -1688,7 +1717,8 @@
       if (deepHealth) openHealth();
     }
     const bootSeq = openSeq;
-    try { await loadAll(await getJSON('meta.json'), false); } catch (e) {
+    // 冷启动不用浏览器缓存的旧 meta（合并前的旧版还有「环球」）
+    try { await loadAll(await getJSON('meta.json', true), false); } catch (e) {
       $('#channelRoot').innerHTML = `<p class="muted" style="padding:16px">数据没加载出来（${L.esc(e.message)}）。稍后点右上角刷新再试。</p>`;
       $('#app').removeAttribute('aria-busy'); return;
     }

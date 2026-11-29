@@ -125,9 +125,9 @@ class SiteBuildTests(unittest.TestCase):
         meta = self.read(out, 'meta.json')
         self.assertEqual(meta['public_base'], 'https://news.example/')
         current = meta['channels'][0]
-        self.assertEqual((current['slug'], len(current['banner']), current['feed_total'], current['pages']), ('current', 5, 65, 3))
+        self.assertEqual((current['slug'], len(current['banner']), current['feed_total'], current['pages']), ('current', 5, 66, 3))
         page3 = self.read(out, 'channel/current/page-3.json')
-        self.assertEqual((len(page3['items']), page3['has_more']), (5, False))
+        self.assertEqual((len(page3['items']), page3['has_more']), (6, False))
         banner_ids = {i['id'] for i in current['banner']}
         feed_ids = {i['id'] for n in (1, 2, 3) for i in self.read(out, f'channel/current/page-{n}.json')['items']}
         self.assertFalse(banner_ids & feed_ids, 'banner 条目不在信息流里重复')
@@ -146,7 +146,7 @@ class SiteBuildTests(unittest.TestCase):
     def test_invalid_items_dropped_and_duplicates_merged(self):
         good = news('tnews365', 'current', 1)
         dup_url = news('tnews365', 'current', 2, url=good['url'])
-        wrong_channel = news('tnews365', 'world', 3)
+        wrong_channel = news('tnews365', 'bogus', 3)
         hl = news('hot-daily', 'current', 4, url=good['url'], highlight=True, highlight_date='2026-11-15')
         self.write('ingest.json', envelope([good, dup_url, wrong_channel, hl, dict(good)]))
         out, report = self.build()
@@ -197,13 +197,91 @@ class SiteBuildTests(unittest.TestCase):
     def test_source_status_marks_unavailable_sources_per_channel(self):
         env = envelope([news('tnews365', 'current', 1)])
         env['sources'] = [{'id': 'tnews365', 'name': '竹新社', 'channel': 'current', 'status': 'ok'},
-                          {'id': 'bbc-world', 'name': 'BBC World', 'channel': 'world', 'status': 'error', 'error': 'http_500'},
+                          {'id': 'bbc-world', 'name': 'BBC World', 'channel': 'current', 'status': 'error', 'error': 'http_500'},
                           {'id': 'hot-daily', 'name': '今日重点', 'channel': None, 'status': 'error'}]
         self.write('ingest.json', env)
         out, _ = self.build()
         meta = {c['slug']: c for c in self.read(out, 'meta.json')['channels']}
+        self.assertNotIn('world', meta)
+        self.assertEqual([s['name'] for s in meta['current']['unavailable']], ['BBC World'])
+
+    def test_legacy_world_channel_input_is_read_as_current_20261128(self):
+        # 环球并入时事：合并前生成的旧输入（channel=world）不能被丢，也不能让来源异常提示消失
+        old = news('bbc-world', 'world', 7)
+        env = envelope([old])
+        env['sources'] = [{'id': 'bbc-world', 'name': 'BBC World', 'channel': 'world', 'status': 'error', 'error': 'http_500'}]
+        self.write('ingest.json', env)
+        out, report = self.build()
+        entry = next(f for f in report['files'] if f['file'] == 'ingest.json')
+        self.assertEqual(entry['dropped'], 0)
+        self.assertIn('bbc-world:7', self.read(out, 'id-index.json'))
+        self.assertIn('bbc-world:7', {i['id'] for i in self.read(out, 'channel/current/page-1.json')['items']})
+        self.assertFalse((out / 'data' / 'channel' / 'world').exists())
+        meta = {c['slug']: c for c in self.read(out, 'meta.json')['channels']}
+        self.assertEqual([s['name'] for s in meta['current']['unavailable']], ['BBC World'])
+
+    def test_malformed_channel_value_is_dropped_not_fatal_20261128(self):
+        bad_list, bad_dict = news('tnews365', 'current', 8), news('tnews365', 'current', 9)
+        bad_list['channel'], bad_dict['channel'] = [], {}
+        good = news('tnews365', 'current', 10)
+        self.write('ingest.json', envelope([bad_list, bad_dict, good]))
+        out, report = self.build()
+        entry = next(f for f in report['files'] if f['file'] == 'ingest.json')
+        self.assertEqual(entry['dropped'], 2)
+        self.assertIn('tnews365:10', self.read(out, 'id-index.json'))
+
+    def test_old_digest_kept_when_same_url_feed_item_is_not_publishable_20261128(self):
+        # 合并前：中文整理稿在时事、同链接未译好的 BBC 在环球，各自独立。合并后不能两篇都丢。
+        url = 'https://www.bbc.co.uk/news/articles/merge-gate'
+        digest = news('hot-daily', 'current', 5, url=url, title='中文整理稿', summary='中文摘要。', body='中文正文。')
+        bbc = news('bbc-world', 'world', 6, url=url, lang='en', title='English headline', summary='English summary',
+                   body='English body')
+        self.write('ingest.json', envelope([digest, bbc]))
+        out, _ = self.build()
+        self.assertIn('hot-daily:5', self.read(out, 'id-index.json'))
+
+    def test_source_status_uses_latest_row_per_source_20261128(self):
+        old = envelope([news('tnews365', 'current', 1)])
+        old['generated_at'] = '2026-11-15T10:00:00+08:00'
+        old['sources'] = [{'id': 'bbc-world', 'name': 'BBC World', 'channel': 'world', 'status': 'error',
+                           'fetched_at': '2026-11-15T10:00:00+08:00'}]
+        new = envelope([news('tnews365', 'current', 2)])
+        new['sources'] = [{'id': 'bbc-world', 'name': 'BBC World', 'channel': 'current', 'status': 'ok',
+                           'fetched_at': '2026-11-15T11:00:00+08:00'}]
+        self.write('a-old.json', old)
+        self.write('b-new.json', new)
+        out, _ = self.build()
+        meta = {c['slug']: c for c in self.read(out, 'meta.json')['channels']}
+        self.assertEqual(meta['current']['unavailable'], [], '较新的状态是正常，不再提示取不到')
+        new['sources'][0]['status'] = 'error'
+        self.write('b-new.json', new)
+        out, _ = self.build()
+        meta = {c['slug']: c for c in self.read(out, 'meta.json')['channels']}
+        self.assertEqual([s['name'] for s in meta['current']['unavailable']], ['BBC World'], '同一来源只提示一次')
+
+    def test_malformed_source_status_row_is_skipped_not_fatal_20261128(self):
+        env = envelope([news('tnews365', 'current', 1)])
+        env['sources'] = [{'id': ['bbc-world'], 'channel': 'world', 'status': 'ok'},
+                          {'id': {'x': 1}, 'channel': 'current', 'status': 'error', 'name': '坏行'}]
+        self.write('ingest.json', env)
+        out, _ = self.build()
+        self.assertIn('tnews365:1', self.read(out, 'id-index.json'))
+
+    def test_health_uses_latest_status_per_source_20261128(self):
+        # 较新的 current/ok 先读入、较旧的 world/error 后读入：健康页不能按读入顺序把旧故障盖上去
+        new = envelope([news('tnews365', 'current', 1)])
+        new['sources'] = [{'id': 'bbc-world', 'name': 'BBC World', 'channel': 'current', 'status': 'ok', 'count': 3,
+                           'fetched_at': '2026-11-15T11:00:00+08:00'}]
+        old = envelope([news('tnews365', 'current', 2)])
+        old['sources'] = [{'id': 'bbc-world', 'name': 'BBC World', 'channel': 'world', 'status': 'error',
+                           'error': 'http_500', 'fetched_at': '2026-11-15T10:00:00+08:00'}]
+        self.write('a-new.json', new)
+        self.write('b-old.json', old)
+        out, _ = self.build()
+        meta = {c['slug']: c for c in self.read(out, 'meta.json')['channels']}
         self.assertEqual(meta['current']['unavailable'], [])
-        self.assertEqual([s['name'] for s in meta['world']['unavailable']], ['BBC World'])
+        row = next(r for r in self.read(out, 'health.json')['sources'] if r['id'] == 'bbc-world')
+        self.assertNotIn(row['status'], ('failed', 'error'), row)
 
     def test_feature_scripts_injected_only_when_present(self):
         web = self.dir / 'web'

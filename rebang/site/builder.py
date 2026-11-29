@@ -24,7 +24,7 @@ from pathlib import Path
 from rebang.chinese_news import is_web_news, public_item
 from rebang.contract import schema
 from rebang.site.dedup import fold
-from rebang.site.health import build_health
+from rebang.site.health import build_health, latest_rows
 from rebang.site.highlights import corroborated_ids
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -33,13 +33,13 @@ FIXTURE_DIR = ROOT / 'tests' / 'fixtures' / 'rebang' / 'contract'
 WEB_DIR = ROOT / 'web-v11'
 BEIJING = timezone(timedelta(hours=8))
 PAGE_SIZE = 30
+LEGACY_CHANNEL_KEYS = frozenset(schema.LEGACY_CHANNELS)
 BANNER_MAX = 5
 BANNER_WINDOW = timedelta(hours=36)  # 「当天最新」：只从本频道最新一条往前 36 小时内挑大图
 BLOGGER_PREVIEW = 10   # 博主页每个平台 / 每个人先放几条，其余进「查看更多」
 HOT_ARCHIVE_DIR = ROOT / 'var' / 'rebang' / 'hotsearch-archive'
 CHANNEL_DESC = {
     'current': '国内外正在发生的事',
-    'world': '国际上正在发生的大事',
     'finance': '市场、公司与宏观经济',
     'tech-ai': '科技公司与人工智能动态',
     'digital': '手机、电脑和消费电子',
@@ -141,6 +141,7 @@ def merge_items(envelopes, report, *, disputed_news=None, unverified_news=None):
     帖子（博主）：同 url 只留一条，规则不变。"""
     by_id = {}
     unverified_candidates = set()
+    converted = []
     feed_sources = {s['id'] for channel in schema.load_channels()['channels']
                     for s in channel['sources'] if s['type'] == 'feed'}
     for name, envelope in envelopes:
@@ -148,6 +149,9 @@ def merge_items(envelopes, report, *, disputed_news=None, unverified_news=None):
                  'items': 0, 'dropped': 0, 'errors': []}
         report['files'].append(entry)
         for index, item in enumerate(envelope.get('items') or []):
+            if isinstance(item, dict) and isinstance(item.get('channel'), str) and item['channel'] in LEGACY_CHANNEL_KEYS:
+                item = dict(item, channel=schema.canonical_channel(item['channel']))  # 旧输入里的 world → current
+                converted.append(item)  # 留着引用：下面用 id(item) 记未核实项，临时副本被回收后地址会被复用
             errors = schema.validate_item(item, f'{name}#{index}')
             if errors:
                 entry['dropped'] += 1
@@ -191,7 +195,8 @@ def merge_items(envelopes, report, *, disputed_news=None, unverified_news=None):
                 kept['highlight'] = True
                 kept.setdefault('highlight_date', item.get('highlight_date'))
             continue
-        if item.get('url'):
+        # 只有能公开发布的条目才能「吃掉」同链接的旧整理稿；否则整理稿被折叠、订阅稿又被中文门槛拦下，两篇都没了
+        if item.get('url') and (item['kind'] != 'news' or public_item(item) is not None):
             by_url.setdefault(key, item)
         out.append(item)
     return sorted(sorted(out, key=lambda i: str(i.get('id') or '')), key=_sort_key, reverse=True)
@@ -384,14 +389,14 @@ def localize_images(items, site):
 def source_status(envelopes):
     """生产者信封里的 sources[]（id/name/channel/status/error…）→ 频道 slug → 取不到的来源列表。"""
     out = {}
-    for _, envelope in envelopes:
-        for source in envelope.get('sources') or []:
-            if not isinstance(source, dict) or not source.get('channel'):
-                continue
-            if source.get('status') in ('ok', 'empty', None):
-                continue
-            out.setdefault(source['channel'], []).append(
-                {k: source[k] for k in ('id', 'name', 'status', 'error', 'fetched_at') if k in source})
+    # 同一来源在多份输入里都有状态（如合并前的 world/error 与合并后的 current/ok）：只认最新一份，与健康页同一口径
+    for _, source in latest_rows(envelopes, 'sources'):
+        if not isinstance(source.get('channel'), str) or not source['channel']:
+            continue
+        if source.get('status') in ('ok', 'empty', None):
+            continue
+        out.setdefault(schema.canonical_channel(source['channel']), []).append(
+            {k: source[k] for k in ('id', 'name', 'status', 'error', 'fetched_at') if k in source})
     return out
 
 

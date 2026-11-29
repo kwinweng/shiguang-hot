@@ -44,6 +44,36 @@ def _time(value, now):
         return None
 
 
+def _rank_time(value):
+    if not isinstance(value, str):
+        return None
+    try:
+        moment = datetime.fromisoformat(value.replace('Z', '+00:00'))
+    except (ValueError, OverflowError):
+        return None
+    return moment if moment.tzinfo is not None else None
+
+
+def latest_rows(envelopes, key):
+    """各份输入里同一 id 的状态行只取最新一份（按 fetched_at，没有就按信封 generated_at，再按输入顺序）。
+    2026-11-28 环球并入时事后，旧输入（world/error）与新输入（current/ok）可能同时在场。
+    返回 [(id 或 None, 行)]；id 不是字符串的行各自保留，不参与去重。"""
+    best, loose = {}, []
+    for order, (_, envelope) in enumerate(envelopes):
+        rows = envelope.get(key) if isinstance(envelope, dict) else None
+        for row in rows if isinstance(rows, list) else []:
+            if not isinstance(row, dict):
+                continue
+            when = _rank_time(row.get('fetched_at')) or _rank_time(envelope.get('generated_at'))
+            rank = (1 if when else 0, when.timestamp() if when else 0.0, order)
+            rid = row.get('id')
+            if not isinstance(rid, str):
+                loose.append((rank, None, row))
+            elif rid not in best or rank >= best[rid][0]:
+                best[rid] = (rank, rid, row)
+    return [(rid, row) for _, rid, row in sorted(list(best.values()) + loose, key=lambda t: t[0])]
+
+
 def _iso(moment):
     return moment.isoformat(timespec='seconds') if moment else None
 
@@ -133,11 +163,10 @@ def _platform(config, observed, now, counts):
 
 def build_health(envelopes, items, now):
     observations = {'sources': {}, 'platforms': {}}
-    for _, envelope in envelopes:
-        for key, rows in observations.items():
-            for observed in envelope.get(key) or []:
-                if isinstance(observed, dict) and isinstance(observed.get('id'), str):
-                    rows[observed['id']] = observed
+    for key, rows in observations.items():
+        for rid, observed in latest_rows(envelopes, key):
+            if rid is not None:
+                rows[rid] = observed
     counts = Counter(i['source_id'] for i in items)
     news = [_row(source, observations['sources'].get(source['id'], {}), channel['name'], now, counts[source['id']],
                  kind=source['type'])

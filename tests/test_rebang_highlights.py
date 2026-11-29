@@ -41,7 +41,7 @@ def build(tmp_path, monkeypatch):
 
 def reports():
     return (
-        news('bbc-world', 'world', 1, lang='en', title='Apple releases iOS 26.1',
+        news('bbc-world', 'current', 1, lang='en', title='Apple releases iOS 26.1',
              url='https://www.bbc.com/news/articles/test-story',
              summary='The software update became available to iPhone owners on Saturday.',
              body='The software update became available to iPhone owners on Saturday.'),
@@ -74,7 +74,7 @@ def test_independent_reports_mark_page_banner_and_folded_details(build):
     data = build(items)
     assert highlighted(data) == {i['id'] for i in items}
     assert data['id-index.json'] == {
-        bbc['id']: 'channel/world/page-1.json', mac['id']: 'meta.json',
+        bbc['id']: 'channel/current/merged.json', mac['id']: 'meta.json',
         older_copy['id']: 'channel/current/merged.json', newer_copy['id']: 'channel/current/page-1.json',
     }
     resolved = details(data)
@@ -146,7 +146,7 @@ def test_republished_or_unattributed_material_does_not_count_twice(build, case):
 
 def test_partial_event_does_not_bridge_versions(build):
     a, b = reports()
-    bridge = news('guardian-world', 'world', 3, title='Apple releases iOS 26', lang='en',
+    bridge = news('guardian-world', 'current', 3, title='Apple releases iOS 26', lang='en',
                   url='https://www.theguardian.com/technology/test-story')
     b['title'] = 'Apple rolls out iOS 26.2'
     assert highlighted(build([a, bridge, b])) == set()
@@ -165,9 +165,9 @@ def test_conflicting_duplicate_id_does_not_depend_on_input_order(build):
 
 def event_reports(title_a, title_b, body_a, body_b, *, lang='en'):
     return (
-        news('bbc-world', 'world', 101, title=title_a, lang=lang,
+        news('bbc-world', 'current', 101, title=title_a, lang=lang,
              url='https://www.bbc.com/news/articles/synthetic-a', summary=body_a, body=body_a),
-        news('guardian-world', 'world', 102, title=title_b, lang=lang, minutes=12,
+        news('guardian-world', 'current', 102, title=title_b, lang=lang, minutes=12,
              url='https://www.theguardian.com/world/synthetic-b', summary=body_b, body=body_b),
     )
 
@@ -263,16 +263,16 @@ def test_unspecified_benchmark_cannot_bridge_two_distinct_decisions(build):
                          'Norland Central Bank lowers its benchmark rate to 3.75%',
                          'Voters on the committee reviewed the latest survey of merchants and households.',
                          'Officials shared their views on domestic credit before finishing deliberations this morning.')
-    bridge = news('npr-world', 'world', 103, lang='en', title='Norland Central Bank lowers its benchmark rate',
+    bridge = news('npr-world', 'current', 103, lang='en', title='Norland Central Bank lowers its benchmark rate',
                   url='https://www.npr.org/synthetic-c', body='Traders watched the official announcement from the press room today.')
     assert highlighted(build([a, bridge, b])) == set()
 
 
 def test_unrecognized_title_and_unparseable_url_do_not_stop_build(build):
     a, b = reports()
-    ordinary = news('bbc-world', 'world', 31, lang='en', title='Analysis: ' + 'Long headline ' * 300,
+    ordinary = news('bbc-world', 'current', 31, lang='en', title='Analysis: ' + 'Long headline ' * 300,
                     url='https://www.bbc.com/news/articles/ordinary?地区=海湾', highlight=True)
-    malformed = news('bbc-world', 'world', 32, url='https://[missing-bracket', highlight=True)
+    malformed = news('bbc-world', 'current', 32, url='https://[missing-bracket', highlight=True)
     data = build([ordinary, malformed, a, b])
     assert highlighted(data) == {a['id'], b['id']}
     assert details(data)[ordinary['id']]['url'] == ordinary['url']
@@ -307,14 +307,14 @@ def test_new_badge_does_not_promote_folded_report(build):
     data = build([bbc, mac, primary, current_copy])
     assert highlighted(data) == {bbc['id'], mac['id'], current_copy['id']}
     assert data['id-index.json'] == {
-        bbc['id']: 'channel/world/page-1.json', mac['id']: 'meta.json',
+        bbc['id']: 'channel/current/page-1.json', mac['id']: 'meta.json',
         primary['id']: 'channel/current/page-1.json', current_copy['id']: 'channel/current/merged.json',
     }
     assert details(data)[primary['id']]['merged'][0]['id'] == current_copy['id']
 
 
 def test_search_fallback_for_historical_item_discards_old_badge(build):
-    archived = news('bbc-world', 'world', 201, minutes=3000, highlight=True, highlight_date='2020-01-01')
+    archived = news('bbc-world', 'current', 201, minutes=3000, highlight=True, highlight_date='2020-01-01')
     data = build([], history=[archived])
     assert archived['id'] not in data['id-index.json']
     entry, = data['search-index.json']['entries']
@@ -529,7 +529,7 @@ def test_preview_does_not_supply_a_vote_or_hide_two_actual_reports(build):
     a, preview = event_reports('Bluewater opens Cedar Line', 'Cedar Line enters service in Bluewater',
                                'Passengers boarded the first train at sunrise and changed at the central station.',
                                'Cedar Line will open to the public next week after the final checks.')
-    c = news('npr-world', 'world', 103, title='Bluewater inaugurates Cedar Line', lang='en',
+    c = news('npr-world', 'current', 103, title='Bluewater inaugurates Cedar Line', lang='en',
              url='https://www.npr.org/rail/test-opening',
              summary='Drivers started regular service shortly before the morning commute along the full route.')
     assert highlighted(build([a, preview, c])) == {a['id'], c['id']}
@@ -593,7 +593,7 @@ def test_recollection_keeps_legacy_primary_and_detail_routes(build, tmp_path, mo
 
 def test_unchanged_recollection_leaves_the_archived_day_byte_identical(build, tmp_path):
     published = NOW - timedelta(days=3)
-    first = news('bbc-world', 'world', 203, published_at=published.isoformat(), fetched_at=published.isoformat(),
+    first = news('bbc-world', 'current', 203, published_at=published.isoformat(), fetched_at=published.isoformat(),
                  highlight=True, highlight_date=published.date().isoformat())
     latest = dict(first, body='上次改稿时已经归档的正文。', fetched_at=(published + timedelta(hours=1)).isoformat())
     build([latest], history=[first])
@@ -634,7 +634,7 @@ def test_telegram_recollection_distinguishes_capture_time_from_changed_data(buil
 
 def test_same_id_rebuild_preserves_legacy_history_and_accepts_body_updates(build, tmp_path):
     published = NOW - timedelta(days=3)
-    old = news('bbc-world', 'world', 202, published_at=published.isoformat(), body='首次正文。',
+    old = news('bbc-world', 'current', 202, published_at=published.isoformat(), body='首次正文。',
                highlight=True, highlight_date=published.date().isoformat())
     archive = tmp_path / 'archive' / f'{published.date()}.json'
     assert highlighted(build([old], history=[old])) == set()

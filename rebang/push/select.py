@@ -1,6 +1,6 @@
 """从已上站条目中筛 24 小时窗口，并按 highlight + 频道轮转挑 3–5 条。"""
 from .timeutil import BEIJING, WINDOW, in_window, parse_iso, parse_now
-from rebang.contract import channel_slugs, load_channels
+from rebang.contract import canonical_channel, channel_slugs, load_channels
 
 MIN_ITEMS = 3
 MAX_ITEMS = 5
@@ -67,7 +67,7 @@ def rotate_pick(items, limit, slugs=None, later_slugs=None):
     buckets = {slug: [] for slug in slugs}
     leftover = []
     for item in sorted(items, key=_newer_key, reverse=True):
-        slug = item.get('channel')
+        slug = canonical_channel(item.get('channel'))
         if slug in buckets:
             buckets[slug].append(item)
         else:
@@ -96,6 +96,6 @@ def pick_highlights(items, now=None, limit=MAX_ITEMS):
     others = [item for item in candidates if item.get('highlight') is not True]
     selected = rotate_pick(highlights, limit)
     if len(selected) < limit:
-        used = {item.get('channel') for item in selected}
+        used = {canonical_channel(item.get('channel')) for item in selected}
         selected.extend(rotate_pick(others, limit - len(selected), later_slugs=used))
     return selected

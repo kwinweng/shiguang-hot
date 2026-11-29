@@ -19,9 +19,20 @@ def _extract_items(payload):
     if not isinstance(payload, dict):
         return []
     items = payload.get('items')
+    out = []
     if isinstance(items, list):
-        return [item for item in items if isinstance(item, dict)]
-    return []
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            # 日归档写的是 {id, first, latest}：取最新一版
+            if 'kind' not in item and isinstance(item.get('latest'), dict):
+                item = item['latest']
+            out.append(item)
+    # meta.json 的头图条目不在分页里
+    for channel in payload.get('channels') or []:
+        if isinstance(channel, dict):
+            out.extend(item for item in channel.get('banner') or [] if isinstance(item, dict))
+    return out
 
 
 def _iter_site_item_files(data_dir):
@@ -29,6 +40,9 @@ def _iter_site_item_files(data_dir):
     if channel_root.is_dir():
         for path in sorted(channel_root.glob('*/page-*.json')):
             yield path
+    meta_path = data_dir / 'meta.json'
+    if meta_path.is_file():
+        yield meta_path
     items_path = data_dir / 'items.json'
     if items_path.is_file():
         yield items_path
@@ -81,6 +95,11 @@ def load_published_items(site_dir, now=None, archive_dir=None):
     _merge(from_site, _iter_site_item_files(data_dir))
     merged = dict(from_archive)
     merged.update(from_site)
+    index = _read_json(data_dir / 'id-index.json')
+    if isinstance(index, dict):
+        # 只推真正上了站、且是频道里那一条的：没公开的（如待译稿）和被频道内合并折叠掉的副本都不推
+        merged = {k: v for k, v in merged.items()
+                  if isinstance(index.get(k), str) and not index[k].endswith('/merged.json')}
     return list(merged.values())
 
 

@@ -410,18 +410,19 @@ class SiteBrowserTests(unittest.TestCase):
         # 顶栏只有「频道名 + 下拉」，没有 logo、没有日期；刷新时间收进下拉
         self.assertEqual(self.page.get_by_role('heading', name='时事', exact=True).count(), 1)
         self.assertEqual(self.page.locator('#top, #channelRoot').get_by_text('时事', exact=True).count(), 1)
-        self.assertEqual(self.page.locator('.ch-sec[data-ch=current] .desc').inner_text(), '国内外正在发生的事 · 70 条')
+        self.assertEqual(self.page.locator('.ch-sec[data-ch=current] .desc').inner_text(), '国内外正在发生的事 · 71 条')
         self.assertEqual(self.page.locator('#when, .logo, .brand img').count(), 0)
         self.page.locator('#chBtn').click()
         self.assertTrue(self.page.locator('#drop.on').is_visible())
-        self.assertEqual(self.page.locator('#dropList [data-drop-ch]').count(), 6)
+        self.assertEqual(self.page.locator('#dropList [data-drop-ch]').count(), 5)
         # v13 第 7 条（阿欢 22:11）：日期只出现一次——同一个北京日只写时间，跨天才带日期。
         expect = self.page.evaluate("'刷新于 ' + RebangLib.fmtRefreshed('2026-11-15T12:00:00Z', new Date())")
         self.assertIn(expect, ('刷新于 20:00', '刷新于 11月15日 20:00'))
         self.assertEqual(self.page.locator('#refreshed').inner_text(), expect)
-        self.page.get_by_role('option', name='环球', exact=False).tap()
-        self.assertEqual(self.page.locator('#chName').inner_text(), '环球')
-        self.assertEqual(self.page.locator('#top, #channelRoot').get_by_text('环球', exact=True).count(), 1)
+        self.page.get_by_role('option', name='财经', exact=False).tap()
+        self.assertEqual(self.page.locator('#chName').inner_text(), '财经')
+        self.assertEqual(self.page.locator('#top, #channelRoot').get_by_text('财经', exact=True).count(), 1)
+        self.assertEqual(self.page.get_by_role('option', name='环球', exact=False).count(), 0, '环球频道已并入时事')
         self.assertEqual(self.page.locator('.see-more, [data-see], #moreView').count(), 0, '「查看更多」入口和整页都去掉了')
         self.assertEqual([t.strip() for t in self.page.locator('.tabbar button').all_inner_texts()], ['频道', '博主', '热搜', '收藏'])
         self.assertEqual(self.page.locator('#view-history').count(), 0, '历史页已改为热搜页')
@@ -449,7 +450,7 @@ class SiteBrowserTests(unittest.TestCase):
         self.open()
         self.swipe(330, 700, 40, 690)
         self.assertEqual(self.channel_index(), 1)
-        self.assertEqual(self.section_top('world'), 0, '左滑跳到下一个频道的开头')
+        self.assertEqual(self.section_top('finance'), 0, '左滑跳到下一个频道的开头')
         self.swipe(40, 700, 340, 705)
         self.assertEqual(self.channel_index(), 0)
         self.assertEqual(self.section_top('current'), 0)
@@ -583,21 +584,21 @@ class SiteBrowserTests(unittest.TestCase):
         self.assertEqual(page.locator('.feed-row:not(.noimg)').count(), 3, '有图的列表项都显示缩略图（含短边 < 240 的）')
         self.assertEqual(page.locator('.feed-row[data-id="tnews365:8"]:not(.noimg)').count(), 1)
         self.assertIn('这条没有正文摘要', page.locator('.feed-row[data-id="tnews365:9"]').inner_text(), '无图且无摘要才显示占位句')
-        self.assertTrue(self.page.locator('.ch-sec[data-ch=world]').evaluate('e => e.hidden'), '时事没加载完之前，下一个频道不露出来')
+        self.assertTrue(self.page.locator('.ch-sec[data-ch=finance]').evaluate('e => e.hidden'), '时事没加载完之前，下一个频道不露出来')
         self.assertTrue(self.scroll_to_end('#channelRoot'))
-        self.assertEqual(page.locator('.feed-row').count(), 65)
-        self.assertEqual(page.locator('.feed-foot').inner_text().strip(), '下一个：环球', '一个频道刷完接下一个，中间一条细分隔')
+        self.assertEqual(page.locator('.feed-row').count(), 66)
+        self.assertEqual(page.locator('.feed-foot').inner_text().strip(), '下一个：财经', '一个频道刷完接下一个，中间一条细分隔')
         names = self.page.locator('#channelRoot > .ch-sec').evaluate_all('es => es.map(e => [e.dataset.ch, e.hidden, e.querySelector(".feed-foot").innerText.trim()])')
-        self.assertEqual([n[0] for n in names], ['current', 'world', 'finance', 'tech-ai', 'digital', 'tools'])
+        self.assertEqual([n[0] for n in names], ['current', 'finance', 'tech-ai', 'digital', 'tools'])
         self.assertTrue(all(not n[1] for n in names), names)
-        self.assertEqual([n[2] for n in names][1:], ['下一个：财经', '下一个：科技与 AI', '下一个：数码', '下一个：工具与项目', '内容已结束'])
-        self.assertEqual(self.channel_index(), 5, '到底时吸顶标题是最后一个频道')
+        self.assertEqual([n[2] for n in names][1:], ['下一个：科技与 AI', '下一个：数码', '下一个：工具与项目', '内容已结束'])
+        self.assertEqual(self.channel_index(), 4, '到底时吸顶标题是最后一个频道')
         self.assertEqual(self.page.locator('#channelRoot [data-end=all]').count(), 1)
 
     def test_header_follows_scrolled_channel(self):
         self.open()
         self.scroll_to_end('#channelRoot')
-        for slug, name in (('world', '环球'), ('finance', '财经'), ('current', '时事')):
+        for slug, name in (('tech-ai', '科技与 AI'), ('finance', '财经'), ('current', '时事')):
             self.page.evaluate(f"""(() => {{ const r = document.querySelector('#channelRoot'), s = r.querySelector('.ch-sec[data-ch="{slug}"]');
               r.scrollTop += s.getBoundingClientRect().top - r.getBoundingClientRect().top + 40; }})()""")
             self.page.wait_for_timeout(150)
@@ -606,14 +607,14 @@ class SiteBrowserTests(unittest.TestCase):
 
     def test_article_full_page_and_back_restores_channel_and_scroll(self):
         self.open()
-        self.swipe(330, 700, 40, 690)
-        self.page.locator('.ch-sec[data-ch=world] .feed-row').first.click()
+        self.scroll_to_end('#channelRoot')   # 并入时事的 bbc-world:1 排在时事最后（页 3）
+        self.page.locator('.ch-sec[data-ch=current] .feed-row[data-id="bbc-world:1"]').click()
         self.assertIn('机器翻译', self.page.locator('#articleBody').inner_text())
         self.page.locator('#articleBody [data-art-orig]').click()
         self.assertIn('Synthetic headline', self.page.locator('[data-art-orig-box]').inner_text())
         self.page.locator('#btnBack').click()
         self.page.wait_for_timeout(300)
-        self.assertEqual(self.channel_index(), 1)
+        self.assertEqual(self.channel_index(), 0, '返回后回到刚才的时事位置')
         current = self.page.locator('#channelRoot')
         current.evaluate('e => e.scrollTop = 900')
         self.page.wait_for_timeout(300)
@@ -638,13 +639,16 @@ class SiteBrowserTests(unittest.TestCase):
         self.page.go_back()
         self.page.wait_for_timeout(300)
         self.assertFalse(self.page.locator('#articleView').is_visible())
-        self.assertEqual(self.page.locator('#channelRoot > .ch-sec').count(), 6)
+        self.assertEqual(self.page.locator('#channelRoot > .ch-sec').count(), 5)
 
     def test_old_more_links_jump_into_the_feed(self):
         self.open('#/more/ch%3Afinance')
         self.page.wait_for_timeout(300)
         self.assertEqual(self.page.locator('#channelRoot').get_attribute('data-cur'), 'finance')
         self.assertEqual(self.section_top('finance'), 0)
+        self.open('#/more/ch%3Aworld')   # 2026-11-28 环球并入时事：旧「环球」链接落到时事
+        self.page.wait_for_timeout(300)
+        self.assertEqual(self.page.locator('#channelRoot').get_attribute('data-cur'), 'current')
         self.open('#/more/bl%3Ax%3Aall')
         self.page.wait_for_selector('#view-blogger.on #bloggerList .tweet')
         self.assertEqual(self.page.locator('#platChips .on').get_attribute('data-plat'), 'x')
@@ -670,7 +674,7 @@ class SiteBrowserTests(unittest.TestCase):
         self.swipe(330, 700, 40, 690)
         self.assertEqual(self.channel_index(), 0, '上下模式横滑不换频道')
         self.assertTrue(self.scroll_to_end('#channelRoot'))
-        self.assertEqual(self.page.locator('.ch-sec[data-ch=current] .feed-row').count(), 65)
+        self.assertEqual(self.page.locator('.ch-sec[data-ch=current] .feed-row').count(), 66)
         self.page.reload()
         self.page.wait_for_selector('#app:not([aria-busy])')
         self.assertFalse(self.page.locator('#drop').evaluate('e => e.classList.contains("on")'))
@@ -749,6 +753,146 @@ class SiteBrowserTests(unittest.TestCase):
         self.assertEqual(self.page.evaluate('window.__attached'), 'tnews365:5')
         self.page.locator('#btnBack').click()
 
+    def test_cached_pre_merge_id_index_still_opens_old_world_article(self):
+        """合并前的旧 id-index 指向已取消的 channel/world/…：重新取一份新索引，旧文章链接照样能打开。"""
+        served = {'n': 0}
+
+        def patch(route):
+            url = urlsplit(route.request.url)
+            if url.netloc == 'rebang.test' and url.path.endswith('/id-index.json') and served['n'] == 0:
+                served['n'] += 1
+                data = json.loads((self.out / unquote(url.path).lstrip('/')).read_text(encoding='utf-8'))
+                data['bbc-world:1'] = 'channel/world/page-1.json'
+                return route.fulfill(status=200, body=json.dumps(data), content_type='application/json')
+            if url.netloc == 'rebang.test' and '/data/channel/world/' in url.path:
+                served['world'] = served.get('world', 0) + 1  # 旧目录可能卡住或是旧译文：根本不该去读
+                return route.fulfill(status=200, content_type='application/json', body=json.dumps({'items': [
+                    {'id': 'bbc-world:1', 'kind': 'news', 'channel': 'world', 'source_id': 'bbc-world',
+                     'title': '合并前的旧译文', 'summary': '旧', 'url': 'https://example.com/old'}]}))
+            return self.page_route(route)
+        self.page.unroute('**/*')
+        self.page.route('**/*', patch)
+        self.open('#/item/bbc-world%3A1')
+        self.page.wait_for_selector('#articleView.on')
+        self.assertIn('合成译文标题', self.page.locator('#articleBody').inner_text())
+        self.assertNotIn('合并前的旧译文', self.page.locator('#articleBody').inner_text())
+        self.assertEqual(served['n'], 1)
+        self.assertEqual(served.get('world', 0), 0)
+
+    def test_stale_id_index_pointing_at_wrong_page_is_refetched(self):
+        """旧索引指向的分页里已经没有这条（合并后条目挪了页）：重取新索引，仍在新站的文章链接照样能打开。"""
+        served = {'n': 0}
+
+        def patch(route):
+            url = urlsplit(route.request.url)
+            if url.netloc == 'rebang.test' and url.path.endswith('/id-index.json') and served['n'] == 0:
+                served['n'] += 1
+                data = json.loads((self.out / unquote(url.path).lstrip('/')).read_text(encoding='utf-8'))
+                data['tnews365:69'] = 'channel/current/page-1.json'
+                return route.fulfill(status=200, body=json.dumps(data), content_type='application/json')
+            return self.page_route(route)
+        self.page.unroute('**/*')
+        self.page.route('**/*', patch)
+        self.open('#/item/tnews365%3A69')
+        self.page.wait_for_selector('#articleView.on')
+        self.assertIn('current 合成标题 69', self.page.locator('#articleBody').inner_text())
+
+    def serve_pre_merge_then_current(self):
+        """先给一份合并前的旧 meta（环球还在第 2 位），刷新后给合并后的新 meta。记录 meta 请求地址。"""
+        state = {'old': True, 'meta_urls': []}
+        real = json.loads((self.out / 'data/meta.json').read_text(encoding='utf-8'))
+        old = json.loads(json.dumps(real))
+        old['channels'].insert(1, {'slug': 'world', 'name': '环球', 'order': 2, 'desc': '', 'sources': [], 'banner': [],
+                                   'total': 0, 'feed_total': 0, 'pages': 1, 'unavailable': [], 'source_platforms': {}})
+        newer = dict(real, built_at=(NOW + timedelta(hours=1)).isoformat())
+        first = json.loads((self.out / 'data/channel/current/page-1.json').read_text(encoding='utf-8'))['items']
+        old_rows = [dict(it, id=f'bbc-world:old-{n}', channel='world') for n, it in enumerate(first[:12])]
+        old['channels'][1].update(total=len(old_rows), feed_total=len(old_rows))
+
+        def patch(route):
+            url = urlsplit(route.request.url)
+            if url.netloc == 'rebang.test' and url.path.endswith('/data/meta.json'):
+                state['meta_urls'].append(route.request.url)
+                body = old if state['old'] else newer
+                return route.fulfill(status=200, body=json.dumps(body), content_type='application/json')
+            if url.netloc == 'rebang.test' and url.path.endswith('/search-index.json'):
+                return route.fulfill(status=200, content_type='application/json', body=json.dumps({
+                    'schema': 'rebang.search-index/1', 'timezone': 'Asia/Shanghai', 'generated_at': NOW.isoformat(),
+                    'entries': [{'id': 'tnews365:3', 'kind': 'news', 'channel': 'current', 'source_id': 'tnews365',
+                                 'source_name': '竹新社', 'title': '搜索换版用例', 'summary': '搜索换版用例摘要',
+                                 'published_at': NOW.isoformat(), 'lang': 'zh', 'translated': False,
+                                 'display_title': '搜索换版用例', 'display_summary': '搜索换版用例摘要', 'image': None}]}))
+            if url.netloc == 'rebang.test' and url.path.endswith('/data/channel/world/page-1.json'):
+                return route.fulfill(status=200, content_type='application/json', body=json.dumps(
+                    {'schema': 'rebang.page/1', 'channel': 'world', 'page': 1, 'pages': 1, 'total': len(old_rows),
+                     'has_more': False, 'items': old_rows}))
+            return self.page_route(route)
+        self.page.unroute('**/*')
+        self.page.route('**/*', patch)
+        return state
+
+    def test_boot_reads_meta_without_browser_cache_20261128(self):
+        state = self.serve_pre_merge_then_current()
+        state['old'] = False
+        self.open()
+        self.assertIn('t=', state['meta_urls'][0], '冷启动的 meta 不用浏览器缓存，免得露出旧「环球」')
+        self.page.locator('#chBtn').click()
+        self.assertEqual(self.page.locator('#dropList').get_by_text('环球').count(), 0, '菜单展开时也没有环球')
+        self.assertEqual(self.page.locator('#dropList [data-drop-ch]').evaluate_all('es => es.map(e => e.dataset.dropCh)'),
+                         ['current', 'finance', 'tech-ai', 'digital', 'tools'])
+
+    def test_menu_opened_before_refresh_still_jumps_to_picked_channel_20261128(self):
+        state = self.serve_pre_merge_then_current()
+        self.open()
+        self.assertEqual(self.page.locator('#channelRoot > .ch-sec').count(), 6)
+        self.page.locator('#chBtn').click()
+        state['old'] = False
+        self.page.evaluate("document.querySelector('#btnRefresh').click()")
+        self.page.wait_for_function("document.querySelectorAll('#channelRoot > .ch-sec').length === 5")
+        self.page.locator('#dropList [data-drop-ch="finance"]').click()
+        self.page.wait_for_timeout(300)
+        self.assertEqual(self.page.locator('#channelRoot').get_attribute('data-cur'), 'finance')
+
+    def test_article_open_across_refresh_returns_to_same_channel_20261128(self):
+        state = self.serve_pre_merge_then_current()
+        self.open('#/more/ch%3Afinance')
+        self.page.wait_for_timeout(300)
+        self.assertEqual(self.page.locator('#channelRoot').get_attribute('data-cur'), 'finance')
+        self.page.locator('.ch-sec[data-ch=finance] .feed-row').first.click()
+        self.page.wait_for_selector('#articleView.on')
+        state['old'] = False
+        self.page.evaluate("document.querySelector('#btnRefresh').click()")
+        self.page.wait_for_function("document.querySelectorAll('#channelRoot > .ch-sec').length === 5")
+        self.page.locator('#btnBack').click()
+        self.page.wait_for_timeout(400)
+        self.assertEqual(self.page.locator('#channelRoot').get_attribute('data-cur'), 'finance')
+        self.assertEqual(self.section_top('finance'), 0)
+
+    def test_search_result_open_across_refresh_returns_to_search_20261128(self):
+        state = self.serve_pre_merge_then_current()
+        self.open()
+        self.page.locator('#btnSearch').click()
+        self.page.locator('#search-panel input').fill('搜索换版用例')
+        self.page.locator('#search-panel [data-search-hit]').first.wait_for()
+        self.page.locator('#search-panel [data-search-hit]').first.click()
+        self.page.wait_for_selector('#articleView.on')
+        state['old'] = False
+        self.page.evaluate("document.querySelector('#btnRefresh').click()")
+        self.page.wait_for_function("document.querySelectorAll('#channelRoot > .ch-sec').length === 5")
+        self.page.locator('#btnBack').click()
+        self.page.wait_for_timeout(400)
+        self.assertTrue(self.page.locator('#search-panel').evaluate("e => e.classList.contains('on')"), '换版后返回仍回到搜索结果')
+        self.assertEqual(self.page.locator('#search-panel input').input_value(), '搜索换版用例')
+        self.assertGreater(self.page.locator('#search-panel [data-search-hit]').count(), 0)
+
+    def test_old_world_link_from_another_channel_lands_on_current_20261128(self):
+        self.open('#/more/ch%3Afinance')
+        self.page.wait_for_timeout(300)
+        self.assertEqual(self.page.locator('#channelRoot').get_attribute('data-cur'), 'finance')
+        self.page.evaluate("location.hash = '#/more/ch%3Aworld'")
+        self.page.wait_for_timeout(400)
+        self.assertEqual(self.page.locator('#channelRoot').get_attribute('data-cur'), 'current')
+
     def test_web_news_body_does_not_default_to_original_when_translation_is_pending(self):
         self.open('#/item/bbc-world%3A1')
         body = self.page.locator('#articleBody')
@@ -769,7 +913,7 @@ class SiteBrowserTests(unittest.TestCase):
             'entries': [{
                 'id': archived_id,
                 'kind': 'news',
-                'channel': 'world',
+                'channel': 'current',
                 'source_id': 'bbc-world',
                 'source_name': 'BBC World',
                 'title': 'Archived English title',
@@ -792,13 +936,13 @@ class SiteBrowserTests(unittest.TestCase):
         self.page.evaluate('''([archivedId, staleOnlyId]) => {
             localStorage.setItem('rebang.favorites.v1', JSON.stringify([
                 {
-                    id: archivedId, kind: 'news', channel: 'world', source_id: 'bbc-world',
+                    id: archivedId, kind: 'news', channel: 'current', source_id: 'bbc-world',
                     source_name: 'BBC World', title: 'Archived English title',
                     summary: 'Archived English summary', lang: 'en', translated: false,
                     saved_at: '2026-11-15T00:00:00Z'
                 },
                 {
-                    id: staleOnlyId, kind: 'news', channel: 'world', source_id: 'bbc-world',
+                    id: staleOnlyId, kind: 'news', channel: 'current', source_id: 'bbc-world',
                     source_name: 'BBC World', title: 'Untranslated only title',
                     summary: 'Untranslated only summary', lang: 'en', translated: false,
                     saved_at: '2026-11-15T00:00:00Z'
@@ -1094,7 +1238,7 @@ class SiteBrowserTests(unittest.TestCase):
             return False
 
         self.use_blogger_fixture(data, hold)
-        with self.page.expect_request('**/data/meta.json'):
+        with self.page.expect_request(lambda r: urlsplit(r.url).path.endswith('/data/meta.json')):
             self.page.goto('https://rebang.test/index.html', wait_until='domcontentloaded')
         self.page.locator('.tabbar [data-view=blogger]').click()
         held[0].fulfill(json=data['meta.json'])
@@ -1110,7 +1254,7 @@ class SiteBrowserTests(unittest.TestCase):
         for first_status in (200, 503):
             with self.subTest(first_status=first_status):
                 held.clear()
-                with self.page.expect_request('**/data/meta.json'):
+                with self.page.expect_request(lambda r: urlsplit(r.url).path.endswith('/data/meta.json')):
                     self.page.goto('https://rebang.test/index.html', wait_until='domcontentloaded')
                 self.page.locator('.tabbar [data-view=blogger]').tap()
                 self.swipe(160, 200, 160, 420)

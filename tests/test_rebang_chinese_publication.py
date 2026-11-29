@@ -12,7 +12,7 @@ from tests.rebang_site_testdata import NOW, envelope, img, news
 
 
 def article(n, **overrides):
-    return news('bbc-world', 'world', n, title='English headline', summary='English summary',
+    return news('bbc-world', 'current', n, title='English headline', summary='English summary',
                 body='English article body', image=img(n), lang='en', **overrides)
 
 
@@ -64,7 +64,7 @@ def test_public_build_holds_untranslated_web_items_including_legacy_search(tmp_p
     data = out / 'data'
     assert set(read(data / 'id-index.json')) == {ready['id']}
     assert {entry['id'] for entry in read(data / 'search-index.json')['entries']} == {ready['id']}
-    world = next(c for c in read(data / 'meta.json')['channels'] if c['slug'] == 'world')
+    world = next(c for c in read(data / 'meta.json')['channels'] if c['slug'] == 'current')
     assert world['total'] == 1
     published = world['banner'][0]
     assert published['body'] == 'English article body'  # only available through explicit original control
@@ -127,7 +127,7 @@ def test_mixed_web_items_survive_ingest_contract_and_publish_with_chinese_previe
     data = out / 'data'
     assert set(read(data / 'id-index.json')) == {item['id'] for item in items if item is not held}
     channels = {c['slug']: c for c in read(data / 'meta.json')['channels']}
-    assert channels['world']['total'] == 2
+    assert channels['current']['total'] == 2
     assert channels['tools']['total'] == 2
     assert channels['tech-ai']['total'] == 1
     results = {row['id']: row for row in read(data / 'search-index.json')['entries']}

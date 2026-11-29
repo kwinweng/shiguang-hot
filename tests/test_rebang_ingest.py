@@ -110,7 +110,7 @@ class IngestTests(unittest.TestCase):
         news = [i for i in env['items'] if i['kind'] == 'news']
         for item in news:
             self.assertEqual(item['channel'], source_channel(item['source_id']), item['id'])
-        self.assertEqual({i['channel'] for i in news}, {'current', 'world', 'finance', 'tech-ai', 'digital', 'tools'})
+        self.assertEqual({i['channel'] for i in news}, {'current', 'finance', 'tech-ai', 'digital', 'tools'})
         self.assertEqual(len(env['items']), len(news))
         self.assertFalse({'x', 'world', 'github'} & {s['id'] for s in env['sources']})
 

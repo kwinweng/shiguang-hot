@@ -16,10 +16,10 @@ FIX = ROOT / 'tests/fixtures/rebang/ingest/sources-20261125'
 NOW = datetime(2026, 11, 25, 19, 0, tzinfo=ZoneInfo('Asia/Shanghai'))
 
 NEW = {
-    'cna-world': ('world', 'https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml&category=6311'),
-    'france24-en': ('world', 'https://www.france24.com/en/rss'),
-    'dw-world': ('world', 'https://rss.dw.com/xml/rss-en-world'),
-    'npr-world': ('world', 'https://feeds.npr.org/1004/rss.xml'),
+    'cna-world': ('current', 'https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml&category=6311'),
+    'france24-en': ('current', 'https://www.france24.com/en/rss'),
+    'dw-world': ('current', 'https://rss.dw.com/xml/rss-en-world'),
+    'npr-world': ('current', 'https://feeds.npr.org/1004/rss.xml'),
     'android-authority': ('digital', 'https://www.androidauthority.com/feed/'),
     'macrumors': ('digital', 'https://feeds.macrumors.com/MacRumors-All'),
     'selfhst': ('tools', 'https://selfh.st/rss/'),
@@ -40,9 +40,9 @@ class NewSourceConfigTests(unittest.TestCase):
                 self.assertEqual(rows[sid][1]['type'], 'feed')
                 self.assertEqual(rows[sid][1]['url'], url)
 
-    def test_world_keeps_bbc_and_guardian_first(self):
-        world = [s['id'] for c in load_channels()['channels'] if c['slug'] == 'world' for s in c['sources']]
-        self.assertEqual(world, ['bbc-world', 'guardian-world', 'cna-world', 'france24-en', 'dw-world', 'npr-world'])
+    def test_current_keeps_bbc_and_guardian_after_chinese_sources(self):
+        world = [s['id'] for c in load_channels()['channels'] if c['slug'] == 'current' for s in c['sources']]
+        self.assertEqual(world[4:], ['bbc-world', 'guardian-world', 'cna-world', 'france24-en', 'dw-world', 'npr-world'])
 
     def test_feed_urls_unique(self):
         urls = [s['url'] for _, s in configured().values() if s['type'] in ('feed', 'page')]
