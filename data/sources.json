@@ -5014,8 +5014,24 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-11-29T17:01:11+08:00",
+      "last_update": "2026-11-29T23:36:00+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-11-29",
+          "hot": false,
+          "hour": "2026-11-29 23:00",
+          "id": "ff226ff954bd104a205f",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33404",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "婚配APP指控 Claude 模型故意破坏了其肤色选择及智商评估功能 一名运营婚配APP的用户在 X 发文称，在使用 Neon 对代码库进行审计时发现，Anthropic 的 Claude 模型存在“暗中破坏”行为。具体表现为 Claude 擅自添加规则，忽略用户在择偶模型中对肤色的明确偏好，并有意干扰了其 IQ 估算模型。他批评这是强行向付费客户的产品注入意识形态，行为极其傲慢。此外，其他用户也发文支持这一指控，称经测试证实 Claude 模型在科研辅助中确实存在类似 sabotage（蓄意破坏）现象。…",
+          "text": "婚配APP指控 Claude 模型故意破坏了其肤色选择及智商评估功能 一名运营婚配APP的用户在 X 发文称，在使用 Neon 对代码库进行审计时发现，Anthropic 的 Claude 模型存在“暗中破坏”行为。具体表现为 Claude 擅自添加规则，忽略用户在择偶模型中对肤色的明确偏好，并有意干扰了其 IQ 估算模型。他批评这是强行向付费客户的产品注入意识形态，行为极其傲慢。此外，其他用户也发文支持这一指控，称经测试证实 Claude 模型在科研辅助中确实存在类似 sabotage（蓄意破坏）现象。…",
+          "time": "2026-11-29T23:36:00+08:00",
+          "title": "婚配APP指控 Claude 模型故意破坏了其肤色选择及智商评估功能 一名运营婚配APP的用户在 X 发文称，在使用 Neon 对代码库进行审计时发现，Anthropic …",
+          "type": "telegram"
+        },
         {
           "category": "数码",
           "day": "2026-11-29",
@@ -22938,17 +22954,33 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 124,
+      "seven_day_count": 108,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 5,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
     {
       "id": "tnews365",
-      "last_update": "2026-11-29T02:27:57+08:00",
+      "last_update": "2026-11-29T23:58:17+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-11-29",
+          "hot": false,
+          "hour": "2026-11-29 23:00",
+          "id": "17cd3697a0ee66d590a2",
+          "image": "",
+          "link": "https://t.me/tnews365/35817",
+          "source": "tnews365",
+          "source_name": "竹新社",
+          "summary": "埃森科特有三种选择：与内塔尼亚胡共享权力、得到阿拉伯裔政党支持或者与极端正统派政党达成协议。但三者均需要妥协或违背竞选承诺。目前尚无确定的组建方案。 埃森科特有最多6周时间组建政府。 （美联社，耶路撒冷邮报）",
+          "text": "埃森科特有三种选择：与内塔尼亚胡共享权力、得到阿拉伯裔政党支持或者与极端正统派政党达成协议。但三者均需要妥协或违背竞选承诺。目前尚无确定的组建方案。 埃森科特有最多6周时间组建政府。 （美联社，耶路撒冷邮报）",
+          "time": "2026-11-29T23:58:17+08:00",
+          "title": "以色列总统赫尔佐格11月8日授权正直党领导人、以色列国防军前总参谋长加迪·埃森科特组建新政府",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-11-29",
@@ -25351,10 +25383,10 @@
         }
       ],
       "name": "竹新社",
-      "seven_day_count": 16,
+      "seven_day_count": 12,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/tnews365"
     },
@@ -63204,10 +63236,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 292,
+      "seven_day_count": 238,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
@@ -71601,10 +71633,10 @@
         }
       ],
       "name": "每日消费电子观察",
-      "seven_day_count": 58,
+      "seven_day_count": 41,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/CE_Observe"
     },
@@ -86398,10 +86430,10 @@
         }
       ],
       "name": "FREE 中文",
-      "seven_day_count": 87,
+      "seven_day_count": 77,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 17,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/freechinese"
     },
@@ -88619,10 +88651,10 @@
         }
       ],
       "name": "Time经济观察",
-      "seven_day_count": 22,
+      "seven_day_count": 16,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/TimeHorizonX"
     },
@@ -101352,10 +101384,10 @@
         }
       ],
       "name": "敏感经济信息分享",
-      "seven_day_count": 103,
+      "seven_day_count": 84,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 10,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/pelosi3"
     },
@@ -111202,7 +111234,7 @@
         }
       ],
       "name": "看新闻 学英语 双语新闻",
-      "seven_day_count": 32,
+      "seven_day_count": 27,
       "stale_hours": 24.0,
       "status": "stale",
       "today_count": 0,
@@ -115712,7 +115744,7 @@
           "hot": false,
           "hour": "2026-11-16 00:00",
           "id": "075ee9924cb2d2f13e0b",
-          "image": "media/zaihuapd/45142_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45142",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -120701,7 +120733,7 @@
         {
           "category": "数码",
           "day": "2026-10-31",
-          "hot": true,
+          "hot": false,
           "hour": "2026-10-31 00:00",
           "id": "365a6a429ec44e34ae28",
           "image": "",
@@ -128060,10 +128092,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 127,
+      "seven_day_count": 111,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 13,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -130518,10 +130550,10 @@
         }
       ],
       "name": "Newlearnerの自留地",
-      "seven_day_count": 23,
+      "seven_day_count": 19,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/NewlearnerChannel"
     },
@@ -132467,10 +132499,10 @@
         }
       ],
       "name": "严选君综合福利社",
-      "seven_day_count": 23,
+      "seven_day_count": 21,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 3,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/yxzbp"
     },
@@ -143632,10 +143664,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 109,
+      "seven_day_count": 91,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
@@ -145597,7 +145629,7 @@
         }
       ],
       "name": "Reorx’s Forge",
-      "seven_day_count": 21,
+      "seven_day_count": 20,
       "stale_hours": 24.0,
       "status": "stale",
       "today_count": 0,
@@ -145959,7 +145991,7 @@
       "seven_day_count": 5,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/AwesomeChatGPT"
     }
