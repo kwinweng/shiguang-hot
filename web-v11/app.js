@@ -158,7 +158,7 @@
     searchButton: null,
   };
 
-  async function getJSON(path, fresh, timeoutMs, trackFind) {
+  async function getJSON(path, fresh, timeoutMs, trackFind, raw = false) {
     const opts = fresh ? {cache: 'no-store'} : {};
     // timeoutMs：限时读（详情按 id 查完整条目用），超时就中止请求并报错，调用方回退快照
     const ctl = (timeoutMs || trackFind) && typeof AbortController !== 'undefined' ? new AbortController() : null;
@@ -170,7 +170,7 @@
     try {
       const res = await fetch(`${DATA}/${path}${fresh ? (path.includes('?') ? '&' : '?') + 't=' + Date.now() : ''}`, Object.keys(opts).length ? opts : undefined);
       if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
-      return await res.json();
+      return await (raw ? res.arrayBuffer() : res.json());
     } finally {
       if (timer) clearTimeout(timer);
       if (ctl && trackFind) pendingFindCtls.delete(ctl);
@@ -985,6 +985,53 @@
   let openSeq = 0;
   let navSeq = 0;       // 仅用户导航递增，刷新不递增；用于区分刷新取消的深链与更新的用户导航
   let articleGen = 0;   // 每次实际打开/关闭正文时递增，给右滑关闭动画绑定当前正文实例
+  // Release metadata may choose a disposition, but cannot add a route to this inventory.
+  // Keep in sync with rebang/site/legacy_bbc.py; covered by the historical snapshot check.
+  const legacyBbcIds = new Set([
+    '/news/articles/ckp80jyz6dl8o#0', '/news/articles/cm15ekqvlezeo#0',
+    '/news/articles/cm5y10yydln3o#0', '/news/articles/cvwy08g70ldko#0',
+    '/news/articles/cwp9d85mlp88o#1', '/news/articles/cq36gk151xkdo#1',
+    '/news/articles/cqkgr4g5nrnlo#1', '/news/articles/cmx2898wq2qjo#1',
+    '/news/articles/c8wy5p4gdnwvo#0', '/news/articles/ckd71ypy9e8eo#1',
+    '/news/articles/c820q9wgrpyyo#1', '/news/articles/cmy49de4xx1zo#1',
+    '/news/articles/cq3dgpy9lem3o#1', '/news/articles/cw074p95ye5do#1',
+    '/news/videos/cq808d704m22o#2',
+  ].map(path => 'bbc-world:https://www.bbc.co.uk' + path));
+  // Use an isolated, release-bound lookup for these reviewed BBC routes only.
+  // A failed request never turns into an absence result, and shared idIndex is not consulted.
+  async function resolveLegacyBbc(id, proof) {
+    const existing = items.get(id);
+    if (existing) return {item: existing};
+    const decision = proof.decisions[id];
+    const match = /^bbc-world:(https:\/\/www\.bbc\.co\.uk(\/news\/(?:articles|videos)\/[a-z0-9]+))#[0-9]+$/.exec(id);
+    if (!match || !decision || proof.schema !== 'rebang.legacy-bbc/1' ||
+        !/^[a-f0-9]{64}$/.test(proof.index_sha256) || !window.crypto?.subtle) return {};
+    try {
+      const bytes = await getJSON('id-index.json', true, FIND_TIMEOUT, true, true);
+      const hash = await window.crypto.subtle.digest('SHA-256', bytes);
+      if (Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, '0')).join('') !== proof.index_sha256) return {};
+      const index = JSON.parse(new TextDecoder('utf-8', {fatal: true}).decode(bytes));
+      if (!index || typeof index !== 'object' || Array.isArray(index)) return {};
+      const entries = Object.entries(index);
+      const indexPath = /^(?:(?:meta|bloggers)\.json|channel\/[a-z0-9-]+\/(?:page-[1-9][0-9]*|merged)\.json|blogger\/[a-z0-9-]+\/all\/page-[1-9][0-9]*\.json)$/;
+      if (!entries.length || entries.some(([key, file]) => !key.includes(':') || typeof file !== 'string' || !indexPath.test(file))) return {};
+      if (Object.prototype.hasOwnProperty.call(index, id) || decision.article) {
+        const target = Object.prototype.hasOwnProperty.call(index, id) ? id : decision.article;
+        const file = index[target];
+        if (typeof file !== 'string' || !/^(?:meta\.json|channel\/current\/(?:page-[1-9][0-9]*|merged)\.json)$/.test(file)) return {};
+        const data = await getJSON(file, true, FIND_TIMEOUT, true);
+        const rows = file === 'meta.json' ? (data.channels || []).flatMap(c => c.banner || []) : data.items || [];
+        const item = rows.find(row => row?.id === target && row.source_id === 'bbc-world' && !L.display(row).held);
+        if (!item) return {};
+        const url = new URL(item.url);
+        if ((url.origin === 'https://www.bbc.co.uk' || url.origin === 'https://www.bbc.com') && url.pathname === match[2]) return {item};
+        return {};
+      }
+      // Only the exact original BBC address carried by this reviewed ID is allowed.
+      if (decision.retired === match[1]) return {original: match[1]};
+    } catch (e) { /* Unavailable or invalid data is never evidence of retirement. */ }
+    return {};
+  }
   async function openItem(ref, opts = {}) {
     const id = typeof ref === 'string' ? ref : ref && ref.id;
     if (!id) return;
@@ -994,7 +1041,10 @@
     const ret = !opts.fromPop && !(articleOpen && articleId === id) ? (articleOpen ? returnState : captureScroll()) : null;
     // 先按 id 经 id-index 读本次发布的完整条目（被折叠的条目在 merged.json 里，带正文和「今日重点」标）；
     // 读不到（或超时）再用收藏/搜索传进来的快照兜底，不让旧英文收藏盖住已就绪的中文搜索快照
-    const live = await findItem(id);
+    const proof = meta?.legacy_bbc;
+    const legacy = opts.deepLink && legacyBbcIds.has(id) && proof?.decisions && Object.prototype.hasOwnProperty.call(proof.decisions, id);
+    const resolved = legacy ? await resolveLegacyBbc(id, proof) : {item: await findItem(id)};
+    if (legacy && proof !== meta?.legacy_bbc) return;
     if (seq !== openSeq) {
       if ((opts.fromPop || opts.replaceHash) && myNav === navSeq && L.parseItemHash(location.hash) === id) {
         if (articleOpen) closeArticle({fromPop: true});
@@ -1002,13 +1052,14 @@
       }
       return;
     }
-    let it = live;
+    let it = resolved.item;
     if (!it) {
       const passed = typeof ref === 'object' ? ref : null;
       const hit = mounted.search && typeof mounted.search.getItem === 'function' ? mounted.search.getItem(id) : null;
       const fav = window.RebangFavorites && window.RebangFavorites.load ? window.RebangFavorites.load().find(x => x.id === id) : null;
       it = [passed, hit, fav].find(snapshot => snapshot && !L.display(snapshot).held) || passed || hit || fav;
     }
+    if (!it && resolved.original) { location.replace(resolved.original); return; }
     const held = it && L.display(it).held;
     if (!it || held) {
       if (opts.fromPop || opts.replaceHash) {
@@ -1148,7 +1199,7 @@
     if (health.open) { health.close(); updateHealthFreshness(); }
     const st = e.state || {};
     const hashId = !e.state ? L.parseItemHash(location.hash) : null;
-    if (st.article) openItem(st.article, {fromPop: true});
+    if (st.article) openItem(st.article, {fromPop: true, deepLink: L.parseItemHash(location.hash) === st.article});
     else if (/^#\/more\//.test(location.hash)) {
       // 旧「查看更多」链接（例如私聊稿里的）在已开着的页面里点开：跳到长流里那一段
       if (articleOpen) closeArticle({fromPop: true});
@@ -1157,7 +1208,7 @@
       try { openMoreLink(decodeURIComponent(key)); } catch (err) { /* 坏链接 */ }
     } else if (hashId) {
       // 已开着的页面里再点一次私聊稿链接（只改了 #/item/…）：加载成功后才把历史条目替换成 {article}，失败时保持正文与地址栏一致
-      openItem(hashId, {replaceHash: true});
+      openItem(hashId, {replaceHash: true, deepLink: true});
     } else if (articleOpen) closeArticle({fromPop: true});
   });
 
@@ -1736,7 +1787,7 @@
     if (registry.search) mountFeature('search');
     else $('#btnSearch').onclick = () => toast('搜索功能还没接入。');
     $('#app').removeAttribute('aria-busy');
-    if (deep && openSeq === bootSeq) openItem(deep);
+    if (deep && openSeq === bootSeq) openItem(deep, {deepLink: true});
     else if (deepMore && openSeq === bootSeq) { try { openMoreLink(decodeURIComponent(deepMore)); } catch (e) { /* 坏链接就留在首页 */ } }
   }
   window.Rebang.openItem = (x) => openItem(x);
