@@ -1,7 +1,7 @@
 {
  "schema": "rebang.search-index/1",
  "timezone": "Asia/Shanghai",
- "generated_at": "2026-11-29T11:09:57+08:00",
+ "generated_at": "2026-11-29T12:11:24+08:00",
  "entries": [
   {
    "id": "github-trending:HKUDS/CLI-Anything",
@@ -11,7 +11,7 @@
    "source_name": "GitHub Trending",
    "title": "HKUDS/CLI-Anything",
    "summary": "\"CLI-Anything: Making ALL Software Agent-Native\" -- CLI-Hub: https://clianything.cc/",
-   "published_at": "2026-11-29T11:09:41+08:00",
+   "published_at": "2026-11-29T12:11:03+08:00",
    "lang": "en",
    "translated": true,
    "image": null,
@@ -31,7 +31,7 @@
    "source_name": "GitHub Trending",
    "title": "Tracer-Cloud/opensre",
    "summary": "The open-source agent for CI/CD reliability.",
-   "published_at": "2026-11-29T11:09:41+08:00",
+   "published_at": "2026-11-29T12:11:03+08:00",
    "lang": "en",
    "translated": true,
    "image": null,
@@ -51,7 +51,7 @@
    "source_name": "GitHub Trending",
    "title": "XiaoYouChR/Ghost-Downloader-3",
    "summary": "The only downloader you need. 下载器的集大成者。",
-   "published_at": "2026-11-29T11:09:41+08:00",
+   "published_at": "2026-11-29T12:11:03+08:00",
    "lang": "mul",
    "translated": true,
    "image": null,
@@ -71,7 +71,7 @@
    "source_name": "GitHub Trending",
    "title": "cathrynlavery/diagram-design",
    "summary": "Editorial diagram design for Claude Code, Codex, GitHub Copilot, Cursor, Factory Droid, Qoder, and Pi. 52 diagram types. Self-contained HTML + SVG. No shadows. No Mermaid slop.",
-   "published_at": "2026-11-29T11:09:41+08:00",
+   "published_at": "2026-11-29T12:11:03+08:00",
    "lang": "en",
    "translated": true,
    "image": null,
@@ -91,7 +91,7 @@
    "source_name": "GitHub Trending",
    "title": "cursor/plugins",
    "summary": "Cursor plugin specification and official plugins",
-   "published_at": "2026-11-29T11:09:41+08:00",
+   "published_at": "2026-11-29T12:11:03+08:00",
    "lang": "en",
    "translated": true,
    "image": null,
@@ -111,7 +111,7 @@
    "source_name": "GitHub Trending",
    "title": "elementalsouls/Claude-BugHunter",
    "summary": "A Claude Code skill bundle for bug hunting and external red-team work - 85 skills, 16 slash commands, 681 disclosed-report patterns curated across 24 core vulnerability classes, plus enterprise identity + infrastructure attack matrices.",
-   "published_at": "2026-11-29T11:09:41+08:00",
+   "published_at": "2026-11-29T12:11:03+08:00",
    "lang": "en",
    "translated": true,
    "image": null,
@@ -131,7 +131,7 @@
    "source_name": "GitHub Trending",
    "title": "firecrawl/firecrawl",
    "summary": "Knowledge infrastructure to make your agents smarter. Search, scrape and access 550+ data providers through one API.",
-   "published_at": "2026-11-29T11:09:41+08:00",
+   "published_at": "2026-11-29T12:11:03+08:00",
    "lang": "en",
    "translated": true,
    "image": null,
@@ -151,7 +151,7 @@
    "source_name": "GitHub Trending",
    "title": "google-labs-code/stitch-skills",
    "summary": "A library of Agent Skills designed to work with the Stitch MCP server. Each skill follows the Agent Skills open standard, for compatibility with coding agents such as Antigravity, Gemini CLI, Claude Code, Cursor.",
-   "published_at": "2026-11-29T11:09:41+08:00",
+   "published_at": "2026-11-29T12:11:03+08:00",
    "lang": "en",
    "translated": true,
    "image": null,
@@ -171,7 +171,7 @@
    "source_name": "GitHub Trending",
    "title": "jingyaogong/minimind",
    "summary": "🧠 两小时从 0 训出你的 64M 大模型。Train your own 64M LLM from scratch in 2 hours.",
-   "published_at": "2026-11-29T11:09:41+08:00",
+   "published_at": "2026-11-29T12:11:03+08:00",
    "lang": "mul",
    "translated": true,
    "image": null,
@@ -191,7 +191,7 @@
    "source_name": "GitHub Trending",
    "title": "mjmirza/app-store-compliance",
    "summary": "Avoid common App Store and Google Play rejections. Open playbook and pre-submission guard with 128 documented rejection patterns and fixes, privacy manifest and Data safety checks, 117 tracked deadlines (EU AI Act, DSA, COPPA, age laws), and a skill for AI coding agents.",
-   "published_at": "2026-11-29T11:09:41+08:00",
+   "published_at": "2026-11-29T12:11:03+08:00",
    "lang": "en",
    "translated": true,
    "image": null,
@@ -211,7 +211,7 @@
    "source_name": "GitHub Trending",
    "title": "mvanhorn/last30days-skill",
    "summary": "AI agent skill that researches any topic across Reddit, X, YouTube, HN, Polymarket, and the web - then synthesizes a grounded summary",
-   "published_at": "2026-11-29T11:09:41+08:00",
+   "published_at": "2026-11-29T12:11:03+08:00",
    "lang": "en",
    "translated": true,
    "image": null,
@@ -231,7 +231,7 @@
    "source_name": "GitHub Trending",
    "title": "nginx/nginx",
    "summary": "The official NGINX Open Source repository.",
-   "published_at": "2026-11-29T11:09:41+08:00",
+   "published_at": "2026-11-29T12:11:03+08:00",
    "lang": "en",
    "translated": true,
    "image": null,
@@ -251,7 +251,7 @@
    "source_name": "GitHub Trending",
    "title": "obra/superpowers",
    "summary": "An agentic skills framework & software development methodology that works.",
-   "published_at": "2026-11-29T11:09:41+08:00",
+   "published_at": "2026-11-29T12:11:03+08:00",
    "lang": "en",
    "translated": true,
    "image": null,
@@ -271,7 +271,7 @@
    "source_name": "GitHub Trending",
    "title": "openvinotoolkit/openvino",
    "summary": "OpenVINO™ is an open source toolkit for optimizing and deploying AI inference",
-   "published_at": "2026-11-29T11:09:41+08:00",
+   "published_at": "2026-11-29T12:11:03+08:00",
    "lang": "en",
    "translated": true,
    "image": null,
@@ -291,7 +291,7 @@
    "source_name": "GitHub Trending",
    "title": "toeverything/AFFiNE",
    "summary": "There can be more than Notion and Miro. AFFiNE(pronounced [ə‘fain]) is a next-gen knowledge base that brings planning, sorting and creating all together. Privacy first, open-source, customizable and ready to use.",
-   "published_at": "2026-11-29T11:09:41+08:00",
+   "published_at": "2026-11-29T12:11:03+08:00",
    "lang": "en",
    "translated": true,
    "image": null,
@@ -311,7 +311,7 @@
    "source_name": "GitHub Trending",
    "title": "zhouxiaoka/autoclip",
    "summary": "AutoClip｜The open-source OpusClip alternative — local-first AI clipping & MCP server, zero subscriptions. 一个链接，一键出片。开源 AI 视频剪辑桌面工具，将播客、访谈、课程等长视频自动剪成短视频，生成字幕、封面和发布文案，适配抖音、小红书、TikTok、Reels 与 YouTube Shorts。",
-   "published_at": "2026-11-29T11:09:41+08:00",
+   "published_at": "2026-11-29T12:11:03+08:00",
    "lang": "mul",
    "translated": true,
    "image": null,
@@ -322,6 +322,67 @@
    "summary_source": "AutoClip｜The open-source OpusClip alternative — local-first AI clipping & MCP server, zero subscriptions. 一个链接，一键出片。开源 AI 视频剪辑桌面工具，将播客、访谈、课程等长视频自动剪成短视频，生成字幕、封面和发布文案，适配抖音、小红书、TikTok、Reels 与 YouTube Shorts。",
    "original_title": "zhouxiaoka/autoclip",
    "original_summary": "AutoClip｜The open-source OpusClip alternative — local-first AI clipping & MCP server, zero subscriptions. 一个链接，一键出片。开源 AI 视频剪辑桌面工具，将播客、访谈、课程等长视频自动剪成短视频，生成字幕、封面和发布文案，适配抖音、小红书、TikTok、Reels 与 YouTube Shorts。"
+  },
+  {
+   "id": "pelosi3:30513",
+   "kind": "news",
+   "channel": "finance",
+   "source_id": "pelosi3",
+   "source_name": "敏感经济信息分享",
+   "title": "黄仁勋12月GTC演讲页面已下线，能否亮相仍待确认",
+   "summary": "黄仁勋已复任英伟达CEO，但预计不会在下月于美国华盛顿举行的开发者大会GTC DC上发表主题演讲。当地时间28日，大会官网原先预告他将在12月1日下午2时发表演讲的页面已无法访问。按最新议程，原时段将由副总裁伊恩·巴克介绍英伟达的全栈平台，以及该平台如何推动美国创新、产业发展和经济增长，随后还有多位副总裁发言。距离开幕仅剩三天，英伟达仍未重新公布黄仁勋的演讲安排，也未正式宣布他缺席，因此他仍有可能到场。黄仁勋定于大会首日出席美国众议院委员会的闭门联席会议并作证，并于大会最后一天出席参议院银行委员会听证会。英伟达自去年起在华盛顿举办GTC，意在加强与政界的联系，争取更有利的监管环境。考虑到两场国…",
+   "published_at": "2026-11-29T12:04:16+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "黄仁勋12月GTC演讲页面已下线，能否亮相仍待确认",
+   "display_summary": "黄仁勋已复任英伟达CEO，但预计不会在下月于美国华盛顿举行的开发者大会GTC DC上发表主题演讲。当地时间28日，大会官网原先预告他将在12月1日下午2时发表演讲的页面已无法访问。按最新议程，原时段将由副总裁伊恩·巴克介绍英伟达的全栈平台，以及该平台如何推动美国创新、产业发展和经济增长，随后还有多位副总裁发言。距离开幕仅剩三天，英伟达仍未重新公布黄仁勋的演讲安排，也未正式宣布他缺席，因此他仍有可能到场。黄仁勋定于大会首日出席美国众议院委员会的闭门联席会议并作证，并于大会最后一天出席参议院银行委员会听证会。英伟达自去年起在华盛顿举办GTC，意在加强与政界的联系，争取更有利的监管环境。考虑到两场国…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "zaihuapd:45427",
+   "kind": "news",
+   "channel": "tech-ai",
+   "source_id": "zaihuapd",
+   "source_name": "在花科技圈",
+   "title": "iPhone Duo 内屏开裂，苹果建议技术人员先修后换",
+   "summary": "苹果调整了 iPhone Duo 内屏开裂问题的处理方式。此前出现该问题的用户会直接换到整台新机，现在苹果零售店和授权服务商已可订购 iPhone Duo 零部件，苹果建议技术人员先尝试维修内屏开裂的机器，再考虑更换整机。 有 AppleCare+ 的用户仍有可能通过苹果的快速换机服务拿到换机，但需按意外损坏付费，美国定价为 99 美元。 MacRumors 🌸 科技圈· 茶馆 · 投稿",
+   "published_at": "2026-11-29T11:51:09+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "iPhone Duo 内屏开裂，苹果建议技术人员先修后换",
+   "display_summary": "苹果调整了 iPhone Duo 内屏开裂问题的处理方式。此前出现该问题的用户会直接换到整台新机，现在苹果零售店和授权服务商已可订购 iPhone Duo 零部件，苹果建议技术人员先尝试维修内屏开裂的机器，再考虑更换整机。 有 AppleCare+ 的用户仍有可能通过苹果的快速换机服务拿到换机，但需按意外损坏付费，美国定价为 99 美元。 MacRumors 🌸 科技圈· 茶馆 · 投稿",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "pelosi3:30511",
+   "kind": "news",
+   "channel": "finance",
+   "source_id": "pelosi3",
+   "source_name": "敏感经济信息分享",
+   "title": "美股全天候交易正式倒计时。",
+   "summary": "纳斯达克将于北京时间 12 月 7 日，周一上午 10 点起，正式执行每天 23 小时，每周 5 天的美股交易时间。 这也意味着，全周 168 小时里，有 115 小时美股开盘。对比现在，新增了 35 小时夜盘。",
+   "published_at": "2026-11-29T11:10:04+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "media/pelosi3/30511_1.webp",
+    "width": 530,
+    "height": 680
+   },
+   "display_title": "美股全天候交易正式倒计时。",
+   "display_summary": "纳斯达克将于北京时间 12 月 7 日，周一上午 10 点起，正式执行每天 23 小时，每周 5 天的美股交易时间。 这也意味着，全周 168 小时里，有 115 小时美股开盘。对比现在，新增了 35 小时夜盘。",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": ""
   },
   {
    "id": "zaihuapd:45426",
@@ -513,7 +574,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/spain-election-far-right-pedro-sanchez-6590151",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Spain heads to polls with far right in sight of power",
@@ -640,7 +701,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/los-angeles-earthquake-magnitude-5-6590066",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Earthquake, multiple aftershocks rattle Los Angeles",
@@ -661,7 +722,7 @@
   {
    "id": "npr-world:https://www.npr.org/2026/11/28/nx-s1-6053057-e1/why-spains-upcoming-election-matters-to-the-world",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "npr-world",
    "source_name": "NPR World",
    "title": "Why Spain's upcoming election matters to the world",
@@ -683,7 +744,7 @@
   {
    "id": "npr-world:https://www.npr.org/2026/11/28/nx-s1-6055631/taiwans-local-elections-could-have-big-impact-on-geopolitics-across-the-region",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "npr-world",
    "source_name": "NPR World",
    "title": "Taiwan's local elections could have big impact on geopolitics across the region",
@@ -705,7 +766,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/commentary/elon-musk-spacex-launch-million-satellites-6587211",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Commentary: Elon Musk has approval to launch 1 million satellites. How will this impact the sky?",
@@ -727,7 +788,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/least-9-reported-killed-across-ukraine-while-russia-downs-near-record-number-drones-6589491",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "At least 9 reported killed across Ukraine, while Russia downs near-record number of drones",
@@ -749,7 +810,7 @@
   {
    "id": "france24-en:0920e818-eb65-11f1-ae03-27263cdcdbd8",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "France and seven other countries call for Palestinian elections in early 2027",
@@ -771,7 +832,7 @@
   {
    "id": "france24-en:8d528e58-eb5f-11f1-85b5-2be4d5e36b29",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "‘Pacman’ of the French Presidential Race",
@@ -793,7 +854,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/explosion-school-in-eastern-afghanistan-kills-10-wounds-110-6589256",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "An explosion at a school in eastern Afghanistan kills 10, wounds 110",
@@ -838,7 +899,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/greece-retrieves-two-dead-migrants-rescues-41-near-crete-6589706",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Greece retrieves two dead migrants, rescues 41 near Crete",
@@ -860,7 +921,7 @@
   {
    "id": "france24-en:1d115e88-eb57-11f1-9953-5dd1337c11fb",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Ukraine restricts reporting on impact of Russian strikes",
@@ -882,7 +943,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/risk-losing-power-netanyahu-makes-long-shot-unity-appeal-rival-eisenkot-6589716",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "At risk of losing power, Netanyahu makes long-shot unity appeal to rival Eisenkot",
@@ -904,7 +965,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c84gnq3qq9rno#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Argentina's bid to stop Falklands oil drilling rejected",
@@ -968,7 +1029,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cm752q30q5leo#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Dozens killed in Myanmar military strikes on wedding venue and school",
@@ -990,7 +1051,7 @@
   {
    "id": "france24-en:dc8cc1de-eb49-11f1-afb3-2342173ee942",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Israel's Netanyahu proposes rival Eisenkot serve as first PM in rotating premiership",
@@ -1057,7 +1118,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cr9309nyg2vno#3",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "A clinic is offering to reassess ADHD and autism diagnoses - and hundreds of people are interested",
@@ -1098,7 +1159,7 @@
   {
    "id": "france24-en:8bd0e0e0-eb3f-11f1-b7b2-69bf3bfa7608",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Protesters against gender-based violence denounce 149 femicides in France",
@@ -1233,7 +1294,7 @@
   {
    "id": "france24-en:7237a964-eb37-11f1-bfd7-6d17f9f1649d",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Taipei's Kuomintang mayor Chiang Wan-an re-elected in tight election race",
@@ -1299,7 +1360,7 @@
   {
    "id": "france24-en:3d0baf1a-eb37-11f1-9cbf-6d17f9f1649d",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Gaza strike kills two Doctors Without Borders staff Israel links to Hamas",
@@ -1321,7 +1382,29 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/ckp80jyz6dl8o#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "Afghanistan explosion kills 10 students and injures more than 100, official says",
+   "summary": "A spokesman for Afghanistan's interior ministry says the blast was caused by carelessness at an explosives depot nearby.",
+   "published_at": "2026-11-28T22:10:01+08:00",
+   "lang": "en",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/2bd9/live/19b5f490-eb1d-11f1-8743-3f686b14075c.jpg"
+   },
+   "display_title": "官员称阿富汗爆炸造成 10 名学生死亡、100 多人受伤",
+   "display_summary": "阿富汗内政部发言人表示，爆炸是由附近一个炸药库的疏忽引起的。",
+   "translation_title": "官员称阿富汗爆炸造成 10 名学生死亡、100 多人受伤",
+   "translation_summary": "阿富汗内政部发言人表示，爆炸是由附近一个炸药库的疏忽引起的。",
+   "summary_source": "A spokesman for Afghanistan's interior ministry says the blast was caused by carelessness at an explosives depot nearby.",
+   "original_title": "Afghanistan explosion kills 10 students and injures more than 100, official says",
+   "original_summary": "A spokesman for Afghanistan's interior ministry says the blast was caused by carelessness at an explosives depot nearby."
+  },
+  {
+   "id": "bbc-world:https://www.bbc.co.uk/news/articles/ckp80jyz6dl8o#1",
+   "kind": "news",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Afghanistan explosion kills 10 students and injures more than 100, official says",
@@ -1343,7 +1426,7 @@
   {
    "id": "france24-en:b6f05e10-eb33-11f1-9db3-15c6f871c25b",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "France holds nationwide protests against violence towards women",
@@ -1365,7 +1448,7 @@
   {
    "id": "france24-en:36b93eac-eb28-11f1-bb3a-9d2385f50976",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Israeli strike on Gaza kills two medics from Doctors Without Borders",
@@ -1447,7 +1530,7 @@
   {
    "id": "dw-world:80036095",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "dw-world",
    "source_name": "DW World",
    "title": "Azerbaijan's opposition leader Ali Karimli: A year behind bars",
@@ -1469,7 +1552,7 @@
   {
    "id": "dw-world:80075472",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "dw-world",
    "source_name": "DW World",
    "title": "Ukraine's expertise comes in handy for international drone alliances",
@@ -1513,7 +1596,7 @@
   {
    "id": "france24-en:f7d9f884-eb27-11f1-87a8-21922c225723",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Marches planned in France amid alarming global statistics on women’s safety",
@@ -1535,7 +1618,7 @@
   {
    "id": "france24-en:ed13b368-eb27-11f1-a923-21ada941a910",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Credit rating agency S&P may downgrade France's credit rating",
@@ -1621,7 +1704,7 @@
   {
    "id": "dw-world:80080166",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "dw-world",
    "source_name": "DW World",
    "title": "AI data centers in space: Millions of satellites and so many unknowns",
@@ -1751,7 +1834,29 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cm15ekqvlezeo#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "OpenAI counter-sues Apple over alleged theft of trade secrets",
+   "summary": "The ChatGPT-maker alleges that tech giant Apple stole trade secrets through a former employee.",
+   "published_at": "2026-11-28T19:35:34+08:00",
+   "lang": "en",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/ea05/live/8d3ca800-eb36-11f1-9c9c-710a05f9c274.jpg"
+   },
+   "display_title": "OpenAI 反诉苹果，指控其窃取商业机密",
+   "display_summary": "ChatGPT 的开发商指控科技巨头苹果通过一名前员工窃取商业机密。",
+   "translation_title": "OpenAI 反诉苹果，指控其窃取商业机密",
+   "translation_summary": "ChatGPT 的开发商指控科技巨头苹果通过一名前员工窃取商业机密。",
+   "summary_source": "The ChatGPT-maker alleges that tech giant Apple stole trade secrets through a former employee.",
+   "original_title": "OpenAI counter-sues Apple over alleged theft of trade secrets",
+   "original_summary": "The ChatGPT-maker alleges that tech giant Apple stole trade secrets through a former employee."
+  },
+  {
+   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cm15ekqvlezeo#1",
+   "kind": "news",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "OpenAI counter-sues Apple over alleged theft of trade secrets",
@@ -1773,7 +1878,7 @@
   {
    "id": "npr-world:https://www.npr.org/2026/11/28/nx-s1-6056284/explosion-school-eastern-afghanistan",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "npr-world",
    "source_name": "NPR World",
    "title": "An explosion at a school in eastern Afghanistan kills 10, wounds 110",
@@ -1817,7 +1922,7 @@
   {
    "id": "france24-en:d555d422-eb1d-11f1-8d0b-87d0ecc65c3d",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "France holds nationwide protests against violence towards women",
@@ -1839,7 +1944,7 @@
   {
    "id": "dw-world:80035381",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "dw-world",
    "source_name": "DW World",
    "title": "As Spain votes, what could change for Europe?",
@@ -1861,7 +1966,7 @@
   {
    "id": "france24-en:256332da-eb1d-11f1-b474-4bfda957792d",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Israeli strike kills two Doctors Without Borders staff in Gaza",
@@ -1950,7 +2055,7 @@
   {
    "id": "france24-en:c2867316-ea72-11f1-8746-5bd3712d42ed",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Three days in the dark: How prepared are we for the lights to go out?",
@@ -1972,7 +2077,7 @@
   {
    "id": "france24-en:06ba7cfc-eb14-11f1-a7cf-073c3bbc848e",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Europe prepares for a very cold winter as temperatures are expected to drop",
@@ -2016,7 +2121,7 @@
   {
    "id": "france24-en:27af28d8-eb12-11f1-94fc-6fb7a110f8ad",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Outbreak of diarrhea amongst young children in Gabon, Africa",
@@ -2038,7 +2143,7 @@
   {
    "id": "france24-en:50671e08-eb0c-11f1-b077-39911d7a7b0a",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "France holds nationwide protests against violence towards women",
@@ -2060,7 +2165,7 @@
   {
    "id": "france24-en:53af878c-eb19-11f1-b88f-0b3721956d82",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "More children reunited with their families amid war in Ukraine",
@@ -2082,7 +2187,7 @@
   {
    "id": "france24-en:229265e4-eb13-11f1-a2f3-c58c17fe35b0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "War in the Middle East: Surge of violence in occupied West Bank",
@@ -2104,7 +2209,7 @@
   {
    "id": "france24-en:694a9202-eb10-11f1-bcfa-cf1bdf957166",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Taiwan awaits local election results as China watches",
@@ -2126,7 +2231,7 @@
   {
    "id": "france24-en:d69f9676-eb11-11f1-a162-2fad46690fa1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Syrian Kurds protest against Baghdad leader's moves to assert central control",
@@ -2148,7 +2253,7 @@
   {
    "id": "france24-en:7d02d7ca-eb13-11f1-8c69-07cc9335b7bb",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "What are the main issues driving Spain's national election ?",
@@ -2170,7 +2275,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/saudi-arabia-houthis-strikes-riyadh-6589336",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Saudi, Houthis trade strikes targeting capitals",
@@ -2191,7 +2296,29 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cm5y10yydln3o#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "Two staff killed in Israeli strike on Gaza medical clinic, MSF says",
+   "summary": "The Israeli military says it targeted \"Hamas terrorists\" in the strike which has been condemned by the World Health Organization.",
+   "published_at": "2026-11-28T18:34:58+08:00",
+   "lang": "en",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/9f48/live/c26c94a0-eb21-11f1-99a1-253766e7ad8b.jpg"
+   },
+   "display_title": "无国界医生称以色列空袭加沙医疗诊所致两名工作人员死亡",
+   "display_summary": "以色列军方称，其在遭到世界卫生组织谴责的这次打击中瞄准了“哈马斯恐怖分子”。",
+   "translation_title": "无国界医生称以色列空袭加沙医疗诊所致两名工作人员死亡",
+   "translation_summary": "以色列军方称，其在遭到世界卫生组织谴责的这次打击中瞄准了“哈马斯恐怖分子”。",
+   "summary_source": "The Israeli military says it targeted \"Hamas terrorists\" in the strike which has been condemned by the World Health Organization.",
+   "original_title": "Two staff killed in Israeli strike on Gaza medical clinic, MSF says",
+   "original_summary": "The Israeli military says it targeted \"Hamas terrorists\" in the strike which has been condemned by the World Health Organization."
+  },
+  {
+   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cm5y10yydln3o#1",
+   "kind": "news",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Two staff killed in Israeli strike on Gaza medical clinic, MSF says",
@@ -2213,7 +2340,7 @@
   {
    "id": "france24-en:71573246-eb12-11f1-896a-575c3766f108",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "World Health Organization sounds alarm as measles fight stalls",
@@ -2258,7 +2385,7 @@
   {
    "id": "france24-en:223d1d6c-eb10-11f1-aab9-7532f24e73de",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Immigration, a key issue in Sunday's Spanish snap election",
@@ -2299,7 +2426,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/israel-gaza-strike-doctors-without-borders-6589316",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Israeli strike kills two Doctors Without Borders staff in Gaza",
@@ -2455,7 +2582,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/us-military-repelled-drones-uk-airbase-6589176",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "US military repelled drones at UK airbase this month: Report",
@@ -2533,7 +2660,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/russia-ukraine-shot-down-drones-overnight-6589261",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Russia says shot down more than 1,200 Ukraine drones overnight",
@@ -2555,7 +2682,29 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cvwy08g70ldko#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "Australian wrestler Bronson Reed dies aged 38, WWE says",
+   "summary": "Tributes have flooded in for the 38-year-old Australian who is survived by his pregnant wife, Paige, their daughter.",
+   "published_at": "2026-11-28T15:31:14+08:00",
+   "lang": "en",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/297c/live/0c5c0a20-eafd-11f1-83de-2b6b9d423090.jpg"
+   },
+   "display_title": "WWE称澳大利亚摔角手布朗森·里德去世，享年38岁",
+   "display_summary": "人们纷纷向这位38岁的澳大利亚人致哀，他身后留下怀孕的妻子佩奇和他们的女儿。",
+   "translation_title": "WWE称澳大利亚摔角手布朗森·里德去世，享年38岁",
+   "translation_summary": "人们纷纷向这位38岁的澳大利亚人致哀，他身后留下怀孕的妻子佩奇和他们的女儿。",
+   "summary_source": "Tributes have flooded in for the 38-year-old Australian who is survived by his pregnant wife, Paige, their daughter.",
+   "original_title": "Australian wrestler Bronson Reed dies aged 38, WWE says",
+   "original_summary": "Tributes have flooded in for the 38-year-old Australian who is survived by his pregnant wife, Paige, their daughter."
+  },
+  {
+   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cvwy08g70ldko#1",
+   "kind": "news",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Australian wrestler Bronson Reed dies aged 38, WWE says",
@@ -2619,7 +2768,7 @@
   {
    "id": "france24-en:b7b9c032-eaf9-11f1-b8c4-3f72e6127c25",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Ukraine Live: Zelensky limits reporting on Russian strike damage to critical infrastructure",
@@ -2792,7 +2941,7 @@
   {
    "id": "france24-en:fa2a3a6a-eaf3-11f1-83e9-69f6f567d52c",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Taiwan mayoral candidate criticised by Beijing concedes defeat",
@@ -2814,7 +2963,7 @@
   {
    "id": "dw-world:80072882",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "dw-world",
    "source_name": "DW World",
    "title": "Indian workers fill Germany's labor gaps but face hurdles and risks",
@@ -2857,7 +3006,7 @@
   {
    "id": "france24-en:33866d7c-eaf1-11f1-ab33-b7f3664ca006",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Hackers reportedly breach US Air Force cloud platform as Pentagon insists systems are secure",
@@ -3024,7 +3173,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cwp9d85mlp88o#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Eight killed in Peruvian military helicopter crash",
@@ -3046,7 +3195,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cwp9d85mlp88o#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Eight killed in Peruvian military helicopter crash",
@@ -3110,7 +3259,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cq36gk151xkdo#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Turkish officials 'destroyed' pro-opposition TV channel, owner tells BBC",
@@ -3132,7 +3281,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cq36gk151xkdo#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Turkish officials 'destroyed' pro-opposition TV channel, owner tells BBC",
@@ -3470,7 +3619,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cqkgr4g5nrnlo#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Two American Airlines planes clip wings before takeoff at Reagan airport",
@@ -3515,7 +3664,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cm3vg3lkrk03o#3",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Nigeria's acting legend who was loved across Africa and beyond",
@@ -3569,7 +3718,7 @@
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "https://cdn1.telesco.pe/file/CUdwO8ZnTaAKJetubDRJkmvT9wxpkaMnk7xt4MuytIyuoJFGFpCMsJsPQnwdwumjKGMg8K3WOBZ5OD_rJtCXwiIgDDIpKD_ei6jjwRvLhEcN54FxRRJZE4ibOzm53B1T9-p6TYM22OBUwTXJwaFxjW8xqz0Yju2JHJlknxV02ef1by-XVjPhLbl2Y880QGTj7jp6jEZjfMeR4KaTUrEkhA9zNcnQzotv2kuIKClm2EoKhSj42cJHWLIWdjaLzBBQeSuw2Dj2LNE-a0OgLaIu2G6bynC2Fbs2i9QlOcWWFPvYJcwFNuRie7ztVgCh5CUd4xlWEDuzuYr_Jxw0S4SmcQ.jpg"
+    "url": "https://cdn1.telesco.pe/file/npI9eVYuAGVcnVscy_KDaQVEvAZ6x6n52NG8zymly-omeSEDZ0gn4blh4Mrq1dHj8mm5llmDLugbgPw8pPUsHFbTC8wKsOs-Tg9vKaoL4sxJVEFqoIHaCKedAEMgH_WFaq8YXv_EV7ReGGjnXvF347zbQJekgLtLJFfCCf6la-4eVAJC-HRnRz0R2QexL2NCb4e0ySeY5odMatimApylcnMpi8ZFZQirWaWytLSQhzwLUQJgWPrKzG3tMCXCmJyiB_tb9fFgRqyshQG2JImWNLozOdQCfjih3s3RY0lu-zI2mlp1w041CZCsDACa7wLKdl6m78SwgchGDtNejL1Yjg.jpg"
    },
    "display_title": "✈️ Durov 提醒 iOS 用户更新到最新系统",
    "display_summary": "Pavel Durov 在 Telegram 频道警告，iPhone 用户正遭到大规模攻击，iOS 版本稍旧就有数据风险，仅打开网站就可能中招，并称要向所有使用旧版 iOS 的 Telegram 用户发送这条提醒。 Durov 🌸 科技圈· 茶馆 · 投稿",
@@ -3600,7 +3749,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cmx2898wq2qjo#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "'Poison seller' Kenneth Law apologises in court to the families of his victims",
@@ -3622,7 +3771,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cmx2898wq2qjo#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "'Poison seller' Kenneth Law apologises in court to the families of his victims",
@@ -3644,7 +3793,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cj20q9pw0116o#3",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "The Indian 'Tamasha queen' whose fans paid for a show that never happened",
@@ -3746,7 +3895,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cme3d4y094x7o#3",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Behind China's spectacular rise, voices who defied it say they are being drowned out",
@@ -3768,7 +3917,7 @@
   {
    "id": "npr-world:https://www.npr.org/2026/11/27/nx-s1-6053049/sudans-lost-generation-war-is-stealing-a-generation-of-childhood",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "npr-world",
    "source_name": "NPR World",
    "title": "Sudan's lost generation: War is stealing the childhood of millions",
@@ -3811,7 +3960,7 @@
   {
    "id": "france24-en:7fd5dec4-eaab-11f1-8d75-95f9105a3c8e",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "S&P revises France's outlook from 'stable' to 'negative'",
@@ -3833,7 +3982,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/commentary/nvidia-reinstate-jensen-huang-ceo-great-man-theory-flawed-6587156",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Commentary: Nvidia’s ‘great man theory’ is flawed",
@@ -3874,7 +4023,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c8wy5p4gdnwvo#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Spanish PM and rivals rally supporters in final pitch for votes",
@@ -3918,7 +4067,7 @@
   {
    "id": "france24-en:2f58a35a-eaab-11f1-873d-95f9105a3c8e",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Uganda to withdraw troops from DR Congo",
@@ -3940,7 +4089,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/don-toliver-concert-substance-police-manchester-robbery-6588591",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "British police link substance release at Don Toliver's recent Manchester concert to robbery attempts",
@@ -4000,7 +4149,7 @@
   {
    "id": "france24-en:833df95a-ea9e-11f1-9aa1-839a2a2043d0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Ukraine submits Black Sea ceasefire offer, awaits Russian response",
@@ -4022,7 +4171,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/us-disable-ship-iran-blockade-hormuz-6588546",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "US disables ship trying to leave Iran, as Tehran vows to confront blockade",
@@ -4044,7 +4193,7 @@
   {
    "id": "france24-en:3d78daf2-eaa3-11f1-8f58-e3c283b84dce",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Spanish elections: 'Right-wing voters extremely mobilised, left-wing voters not mobilised enough'",
@@ -4066,7 +4215,7 @@
   {
    "id": "dw-world:80082571",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "dw-world",
    "source_name": "DW World",
    "title": "Canada: Supreme Court largely upholds Quebec secularism bill",
@@ -4088,7 +4237,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cvrlgz6g0ekgo#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Capsized tanker carrying 7,000 tonnes of diesel to be towed away from Ibiza",
@@ -4133,7 +4282,7 @@
   {
    "id": "france24-en:2bef1dea-ea9f-11f1-92a3-239ede51fb3e",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "The End of Spain’s ‘Frankenstein’ Coalition? Presidential Plotting in Paris, Kushner & Kremlin Trap",
@@ -4155,7 +4304,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/ckd71ypy9e8eo#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "'We couldn't give up that easily': Marching bands scramble to cover costs after Thanksgiving parade rearranged",
@@ -4177,7 +4326,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/ckd71ypy9e8eo#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "'We couldn't give up that easily': Marching bands scramble to cover costs after Thanksgiving parade rearranged",
@@ -4199,7 +4348,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/thanksgiving-us-east-coast-weather-power-outage-6588506",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Parts of the US clean up, power outages being restored after Thanksgiving storm soaks East Coast",
@@ -4262,7 +4411,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c3pw4yrr8kz9o#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Weary of war but with no sign of backing down, Kyiv faces another punishing winter",
@@ -4284,7 +4433,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c3pw4yrr8kz9o#3",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Weary of war but with no sign of backing down, Kyiv faces another punishing winter",
@@ -4326,7 +4475,7 @@
   {
    "id": "france24-en:6f891bec-ea8f-11f1-8cbf-3d41c4d11bcf",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Is Spain 'nostalgic' for Franco? Would traditional right PP consider an alliance with far-right Vox?",
@@ -4348,7 +4497,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/kenya-paul-mackenzie-cult-leader-guilty-manslaughter-6588436",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Kenyan starvation cult leader guilty of manslaughter for 123 deaths in latest conviction",
@@ -4370,7 +4519,7 @@
   {
    "id": "france24-en:0e798b5c-ea8a-11f1-a2a6-fb4794a3e198",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "'From bad to catastrophic: Iran's justice system was already unfair for many decades'",
@@ -4453,7 +4602,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c820q9wgrpyyo#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Zelensky criticises 'strange' Trump-Putin friendship in BBC interview",
@@ -4475,7 +4624,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c820q9wgrpyyo#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Zelensky criticises 'strange' Trump-Putin friendship in BBC interview",
@@ -4497,7 +4646,7 @@
   {
    "id": "france24-en:ea8c3c02-ea80-11f1-ab06-3d26d2c0fc49",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Uganda to withdraw troops from DR Congo town after army chief's threat sparks row",
@@ -4541,7 +4690,7 @@
   {
    "id": "france24-en:57c7dab8-ea56-11f1-9cdf-0144d66e6c17",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Spain races to stop oil spill after ship capsizes off Ibiza",
@@ -4563,7 +4712,7 @@
   {
    "id": "france24-en:02e00e7e-ea80-11f1-bedc-299a8de40cec",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "French far-left candidate Mélenchon demands ‘thorough overhaul’ of Germany ties",
@@ -4585,7 +4734,7 @@
   {
    "id": "france24-en:fcab8ac4-ea84-11f1-9fe9-61f1e0194ddd",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "OM - Levski Sofia: A night of violence disrupts Marseille match",
@@ -4607,7 +4756,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/zelenskyy-trump-russia-ukraine-putin-us-friend-6588296",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Zelenskyy urges the US to pressure Putin, calling Trump’s 'my friend' remark strange",
@@ -4649,7 +4798,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cmy49de4xx1zo#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Kenyan doomsday cult leader convicted over further 123 deaths",
@@ -4671,7 +4820,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cmy49de4xx1zo#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Kenyan doomsday cult leader convicted over further 123 deaths",
@@ -4693,7 +4842,7 @@
   {
    "id": "france24-en:e92bbe42-ea6b-11f1-a987-e1cc4d8fd0c3",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "France is dealing with water insecurity – a new study shows it's a global problem",
@@ -4715,7 +4864,7 @@
   {
    "id": "france24-en:49820856-e755-11f1-84a1-434b5653c453",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Big EU defence projects under threat from proposed budget cuts: Commissioner Andrius Kubilius",
@@ -4737,7 +4886,7 @@
   {
    "id": "france24-en:0eeb14a4-e754-11f1-8221-e7c8c9070cee",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "From cyberbullying to extremist content, can EU Kids Act protect minors online?",
@@ -4781,7 +4930,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cq3dgpy9lem3o#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Canada's top court largely upholds Quebec ban on religious symbols for public servants",
@@ -4825,7 +4974,7 @@
   {
    "id": "dw-world:80078599",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "dw-world",
    "source_name": "DW World",
    "title": "Divisions deepen between EU member states after tense budget summit",
@@ -4869,7 +5018,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/videos/ckvg20y511p4o#2",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Severe Thanksgiving storms leave roads flooded and trees fallen",
@@ -4891,7 +5040,7 @@
   {
    "id": "france24-en:43c264e2-ea7f-11f1-9ffb-5751128c1010",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Asia and Europe stocks rally after volatile week",
@@ -4932,7 +5081,7 @@
   {
    "id": "france24-en:0ed6e17e-ea73-11f1-93c2-477b68d9ac7b",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Turkey summons Georgian envoy after football fans' pro-Palestine protest sparks clashes",
@@ -4954,7 +5103,7 @@
   {
    "id": "france24-en:8c055b2a-ea7e-11f1-9f37-05dd9809ed9b",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Sierra Leone: Maternal deaths fall as healthcare improves, but challenges remain",
@@ -4999,7 +5148,7 @@
   {
    "id": "france24-en:c80fbb1a-ea7e-11f1-91ff-d3dc4c3d5c38",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "France: Macron lashes out at Le Pen’s ‘arrogance’",
@@ -5021,7 +5170,7 @@
   {
    "id": "france24-en:67777a54-ea7e-11f1-a015-214c0a260739",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "DR Congo: Copper reserves put Africa at the centre of the global race for critical minerals",
@@ -5043,7 +5192,7 @@
   {
    "id": "france24-en:ba77f322-ea70-11f1-81bf-0955ae07043a",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "With Spain’s far right on the cusp of power, can women bail Sanchez out once again?",
@@ -5087,7 +5236,7 @@
   {
    "id": "france24-en:fbc5e958-ea7d-11f1-b32a-4b4d4f44bb21",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Nigeria: Political violence and attacks on candidates raise fears ahead of January elections",
@@ -5197,7 +5346,7 @@
   {
    "id": "france24-en:9ff1d0e0-ea75-11f1-94fd-55b184030546",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "French student protests: A 'very bizarre' government response",
@@ -5242,7 +5391,7 @@
   {
    "id": "france24-en:ab290414-ea76-11f1-a1b8-a53954f3a38f",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Bulgarian fans injured after clashes between supporters at Marseille-Levski game in Europa League",
@@ -5264,7 +5413,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c6rrg28npvzeo#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Brazil pushes back on Macron calling its meat 'doped'",
@@ -5286,7 +5435,7 @@
   {
    "id": "france24-en:5c3aa9ae-ea74-11f1-ad93-d5f2fc6d09a7",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Back to Black Friday: 'We are now bombarded with offers throughout the year'",
@@ -5308,7 +5457,7 @@
   {
    "id": "france24-en:292df95e-ea69-11f1-ab06-f9fb733fa309",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Under a new flag, North Korea carves out identity as fully fledged nuclear state",
@@ -5330,7 +5479,7 @@
   {
    "id": "france24-en:49dcfd78-ea76-11f1-99ae-9fdb6e8c75fe",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "France: David Lisnard shakes up presidential race",
@@ -5352,7 +5501,7 @@
   {
    "id": "dw-world:80077824",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "dw-world",
    "source_name": "DW World",
    "title": "Dutch authorities seize 26 critically endangered turtles from luggage of passenger bound for Hong Kong",
@@ -5441,7 +5590,7 @@
   {
    "id": "france24-en:0e802a4e-ea70-11f1-b6ee-2d89ca1d4c08",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Ukraine: How much have Europeans spent on aid?",
@@ -5552,7 +5701,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cq3dgpy9lem3o#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Canada's top court largely upholds Quebec ban on religious symbols for public servants",
@@ -5596,7 +5745,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cre3dj5n7dpwo#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Hundreds of thousands still without power after storms hit US on Thanksgiving",
@@ -5640,7 +5789,7 @@
   {
    "id": "france24-en:6eb4a8e2-e9bf-11f1-afdb-d70a1ec89236",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "With new law, Iraq sees rise in child marriage, custody battles",
@@ -5726,7 +5875,7 @@
   {
    "id": "france24-en:b168ebe8-e97a-11f1-9ce4-236a9289fd42",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Japan's radical past: Retracing the far-left groups of the 1970s",
@@ -5792,7 +5941,7 @@
   {
    "id": "dw-world:80076728",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "dw-world",
    "source_name": "DW World",
    "title": "Airline Norse Atlantic files for bankruptcy, succumbing to aviation fuel costs",
@@ -5859,7 +6008,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/norway-norse-atlantic-airline-declares-bankruptcy-6587936",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Airline Norse Atlantic’s Norwegian operating unit declares bankruptcy",
@@ -5963,7 +6112,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cm5y1380q3vgo#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Rare turtles found inside baggage at Amsterdam airport",
@@ -6004,7 +6153,7 @@
   {
    "id": "dw-world:80076340",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "dw-world",
    "source_name": "DW World",
    "title": "As Gambia gears up for election, can Barrow secure a third term?",
@@ -6045,7 +6194,7 @@
   {
    "id": "dw-world:80074650",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "dw-world",
    "source_name": "DW World",
    "title": "Informer TV owner Vucicevic arrested: Has the reckoning with Serbia's pro-Vucic media machine begun?",
@@ -6111,7 +6260,7 @@
   {
    "id": "dw-world:80075657",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "dw-world",
    "source_name": "DW World",
    "title": "Duterte's ICC trial: What is at stake for the Philippines?",
@@ -6262,7 +6411,7 @@
   {
    "id": "dw-world:80075473",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "dw-world",
    "source_name": "DW World",
    "title": "In Iran, child marriage risks complicated by war",
@@ -6801,7 +6950,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/trump-backs-iraqi-leader-ali-al-zaidi-state-authority-6587671",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Trump backs Iraqi leader's efforts to assert more state authority",
@@ -6864,7 +7013,7 @@
   {
    "id": "france24-en:9cbd74ee-ea55-11f1-8cc1-9bda5f9d0127",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "US: Thanksgiving storms cause flooding and travel chaos",
@@ -6908,7 +7057,7 @@
   {
    "id": "france24-en:7ea3a816-ea55-11f1-b196-89c658f0fd90",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Black Friday: The evolution of a shopping phenomenon",
@@ -6972,7 +7121,7 @@
   {
    "id": "france24-en:dd812218-ea51-11f1-a91f-4346bdffacc3",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Ukraine: Residents brace for another difficult winter",
@@ -7016,7 +7165,7 @@
   {
    "id": "france24-en:cc202e1e-ea52-11f1-9340-55ba08e4de70",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Spain election: Housing crisis and immigration dominate final campaign debate",
@@ -7038,7 +7187,7 @@
   {
    "id": "npr-world:https://www.npr.org/2026/11/27/nx-s1-6055559/gerard-depardieu-trial-rape-france",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "npr-world",
    "source_name": "NPR World",
    "title": "French cinema star Gérard Depardieu ordered to stand trial for rape and sexual assault",
@@ -7082,7 +7231,7 @@
   {
    "id": "france24-en:49fceb20-ea52-11f1-9c27-63d19a122e9b",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Kuwait: Two Italians killed in drone attack",
@@ -7104,7 +7253,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/ckr5grlq78n9o#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Ex-media executive admits saying Australian child sex abuse survivor 'looking to be raped again'",
@@ -7126,7 +7275,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/ckr5grlq78n9o#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Ex-media executive admits saying Australian child sex abuse survivor 'looking to be raped again'",
@@ -7148,7 +7297,7 @@
   {
    "id": "france24-en:4f30476e-ea51-11f1-9fc3-575ebc213050",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "EU: Leaders fail to reach agreement on next budget after tense summit",
@@ -7214,7 +7363,7 @@
   {
    "id": "france24-en:2f51c33c-ea51-11f1-98af-575ebc213050",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Israel's Eisenkot reaches deal with left-wing faction as coalition talks gain steam",
@@ -7299,7 +7448,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/crx209ekq5xdo#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Ex-Kenyan governor jailed for 25 years over pregnant girlfriend's murder",
@@ -7382,7 +7531,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/hackers-breach-us-air-force-cloud-one-computing-platform-6587501",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Hackers breach US Air Force flagship Cloud One computing platform",
@@ -7404,7 +7553,7 @@
   {
    "id": "france24-en:86290ab0-e9b3-11f1-bcbd-dd00a2c5f741",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Immigration: South Africa no longer an El Dorado for foreigners",
@@ -7490,7 +7639,7 @@
   {
    "id": "france24-en:503949a8-ea51-11f1-a79e-edb6ba993705",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Spain’s Pedro makes final campaign push to beat the right ahead of crunch vote",
@@ -7535,7 +7684,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/italy-hunting-animals-reform-bill-activists-6587476",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Italy weighs biggest hunting expansion in years, alarming wildlife groups",
@@ -7580,7 +7729,7 @@
   {
    "id": "france24-en:258db092-ea4f-11f1-be6b-011e8b44635a",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Israel's Eisenkot and left-wing party agree coalition deal",
@@ -7602,7 +7751,7 @@
   {
    "id": "france24-en:fdde5ac4-ea4e-11f1-9c74-b1101c687ea2",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Spain general election 2026: Could Sánchez lose power?",
@@ -7624,7 +7773,7 @@
   {
    "id": "france24-en:075b988e-ea4d-11f1-9b5c-2fda51c579fa",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "EU leaders split over budget spending and a $49 billion loan to Ukraine",
@@ -7684,7 +7833,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cq4gnj2ldkyzo#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Uganda to withdraw troops from DR Congo town amid diplomatic row",
@@ -7729,7 +7878,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/endangered-turtles-smuggled-schiphol-airport-amsterdam-6587421",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Dutch authorities seize critically endangered turtles at Schiphol airport",
@@ -7770,7 +7919,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/sport/football/articles/c69q8y5x03ywo#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Clashes mar European games as Macron condemns violence",
@@ -7792,7 +7941,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/sport/football/articles/c69q8y5x03ywo#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Clashes mar European games as Macron condemns violence",
@@ -7814,7 +7963,7 @@
   {
    "id": "france24-en:e883771e-ea48-11f1-b857-4993d8739c5d",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Live: Trump calls on Putin to end all 'military aggression' against Europe",
@@ -7855,7 +8004,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/uk-british-defence-veterans-contact-6587376",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Around 100,000 British defence veterans contacted amid ‘heightened threat’",
@@ -7896,7 +8045,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/crkgvjy7q83wo#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "India busts cyberfraud and trafficking network rescuing 164 foreigners",
@@ -7963,7 +8112,7 @@
   {
    "id": "france24-en:cd18f932-ea2e-11f1-979a-a13605d87db8",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Why is India so afraid of Pakistan's new Netflix series?",
@@ -8026,7 +8175,7 @@
   {
    "id": "npr-world:https://www.npr.org/2026/11/27/nx-s1-6050907/as-un-secretary-generals-last-day-approaches-search-for-his-replacement-continues",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "npr-world",
    "source_name": "NPR World",
    "title": "As UN Secretary General's last day approaches, search for his replacement continues",
@@ -8159,7 +8308,7 @@
   {
    "id": "france24-en:d4c5ce32-ea40-11f1-b9f3-3bd2e13b8a8f",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Five people hospitalised as Levski Sofia and Marseille fans clash ahead of Europa League game",
@@ -8313,7 +8462,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/uk-pensions-department-cyber-incident-6587251",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "UK pensions department hit by 'cyber incident'",
@@ -8335,7 +8484,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cm879e5yxjq5o#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Guinea-Bissau's military leaders delay return to civilian rule until 2028",
@@ -8469,7 +8618,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/australia-mushroom-murder-erin-pattinson-high-court-appeal-6587091",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Australian mushroom murderer Erin Patterson files High Court appeal bid",
@@ -8593,7 +8742,7 @@
   {
    "id": "france24-en:0bfb95b2-ea37-11f1-a8be-cd02365843b6",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "France and Germany push for EU budget deal by year-end as far-right rise threatens Ukraine aid",
@@ -8656,7 +8805,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cw074p95ye5do#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Millions of wives in South Asia unprotected from marital rape - study",
@@ -8761,7 +8910,7 @@
   {
    "id": "france24-en:a8f9d980-ea39-11f1-81cf-978a9b7ff092",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "'Tribal loyalty' works on right: 'Heart on the left' sensitive to racism, anti-Semitism",
@@ -9026,7 +9175,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c69q8yjj1v0po#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Italy's former police chief rejected mafia inquiry allegations before death",
@@ -9048,7 +9197,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c69q8yjj1v0po#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Italy's former police chief rejected mafia inquiry allegations before death",
@@ -9093,7 +9242,7 @@
   {
    "id": "france24-en:a4194fe0-ea2f-11f1-8863-59fe6fdc8cf5",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Almost a million Americans left without power on Thanksgiving as storm sweeps East Coast",
@@ -9312,7 +9461,7 @@
   {
    "id": "france24-en:dbe58d44-ea2a-11f1-8bd7-c9c69014f67e",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Israel's Eisenkot agrees to coalition deal with left-wing Democrats",
@@ -9456,7 +9605,7 @@
   {
    "id": "france24-en:9447cc68-ea11-11f1-a386-d15e85efcb33",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Lyon held and Marseille pushed in mixed Europa League night for French clubs",
@@ -9501,7 +9650,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/iran-warns-gulf-military-presence-south-korea-6586851",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Iran warns on Gulf military presence as South Korea readies expanded naval role",
@@ -9546,7 +9695,7 @@
   {
    "id": "npr-world:https://www.npr.org/2026/11/27/g-s1-155990/strobe-talbott-obit",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "npr-world",
    "source_name": "NPR World",
    "title": "Strobe Talbott, former Time magazine reporter and deputy secretary of state, has died",
@@ -9568,7 +9717,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cw4gnm3m9deno#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "EU leaders fail to bridge budget splits as talks stall",
@@ -9590,7 +9739,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/videos/cm9w9y8947xqo#2",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "'It's impossible': Spain's young people on housing ahead of Sunday's election",
@@ -9612,7 +9761,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c6ly7jgv7jzdo#3",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Inside Saudi Arabia, Houthi attacks test kingdom's image of security",
@@ -9634,7 +9783,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/ckr5gr4g8gn5o#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Leaders clash in final Spain election debate as housing dominates run-in",
@@ -9675,7 +9824,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/ck053e1d3ly1o#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Mushroom murderer Erin Patterson launches last-ditch High Court appeal",
@@ -9697,7 +9846,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/ck053e1d3ly1o#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Mushroom murderer Erin Patterson launches last-ditch High Court appeal",
@@ -9855,7 +10004,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c58j4pw9xjrlo#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Venezuela to scrap law that bars opposition from public office",
@@ -10077,7 +10226,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/ckm2mz3prq77o#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Major Thanksgiving storm brings flooding, flight delays across US",
@@ -10748,7 +10897,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c670278qk879o#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "New Zealand's ruling coalition falls short of parliamentary majority by one seat",
@@ -10770,7 +10919,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c670278qk879o#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "New Zealand's ruling coalition falls short of parliamentary majority by one seat",
@@ -10868,7 +11017,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/new-zealand-ruling-coalition-majority-elections-6586571",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "New Zealand’s ruling coalition falls just short of majority in final election count",
@@ -10890,7 +11039,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/russia-ukraine-zelenskyy-mass-strike-warning-6585961",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Zelenskyy says Russia preparing new mass strike in coming days",
@@ -11112,7 +11261,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/donald-trump-jensen-huang-nvidia-security-threat-6586401",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Trump insists Nvidia CEO not a security threat",
@@ -11302,7 +11451,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cqvg2nlr8kd8o#3",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Met Police ruined my life, says Kenyan man wrongly convicted over attack on UK couple",
@@ -11347,7 +11496,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cx30g71rev23o#3",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Sheikh Hasina's planned return puts Bangladesh on edge - and India in a bind",
@@ -11584,7 +11733,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/videos/c6evr2y40v0jo#2",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "My dad's watch stopped the moment he died - I found it in the ashes of Hong Kong tower fire",
@@ -11625,7 +11774,7 @@
   {
    "id": "france24-en:cbce8fee-e9eb-11f1-b126-cde63ae6cbbd",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Black Friday hype stems from a desire 'to be part of a collective event', expert says",
@@ -11685,7 +11834,7 @@
   {
    "id": "france24-en:29d8fb84-e9be-11f1-95c8-575edc5fd769",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "RN’s antisemitic past ‘coming back to haunt them’: Will Le Pen ‘distance herself’ from Bardella?",
@@ -11707,7 +11856,7 @@
   {
    "id": "france24-en:1e214e08-e9e7-11f1-8dc7-df74d954d1c7",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Is Spain's snap election being rigged? Debunking viral claims",
@@ -11729,7 +11878,7 @@
   {
    "id": "france24-en:1419df4c-e9e7-11f1-ae5b-7fa173d8c7de",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "'Citizens angry with the establishment' as Spain heads to the polls",
@@ -11751,7 +11900,7 @@
   {
    "id": "france24-en:068bd566-e9e6-11f1-9a78-fd75ce30ac41",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "'Citizens angry with the establishment' as Spain heads to the polls",
@@ -11792,7 +11941,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/videos/cm9309nwk7x9o#2",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Zelensky questions 'strange' Trump-Putin friendship in BBC interview",
@@ -11814,7 +11963,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c9gklryvj24do#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Diesel tanker carrying up to 7,000 tonnes capsizes near Ibiza, killing one",
@@ -11836,7 +11985,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c9gklryvj24do#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Diesel tanker carrying up to 7,000 tonnes capsizes near Ibiza, killing one",
@@ -11880,7 +12029,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/french-actor-gerard-depardieu-face-trial-rape-court-rules-6585996",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "French actor Gerard Depardieu to face trial for rape, court rules",
@@ -11902,7 +12051,7 @@
   {
    "id": "france24-en:92e6ded2-e9de-11f1-813e-59c451a64275",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Nigeria faces rising election violence in run-up to vote",
@@ -11946,7 +12095,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c39w9y5dx4k5o#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Two Italians killed in strike in Kuwait, as Iran denies responsibility",
@@ -11968,7 +12117,7 @@
   {
    "id": "france24-en:39aa9754-e9d5-11f1-8be4-0fdcb9591f43",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Iranian monarchists disrupt Paris event, highlighting bitter diaspora divide",
@@ -11990,7 +12139,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/thanksgiving-weather-storms-us-power-flights-6585971",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Thanksgiving storm knocks out power, disrupts flights on US East Coast",
@@ -12012,7 +12161,7 @@
   {
    "id": "france24-en:7d701670-e9c7-11f1-bdb1-23595fa0119e",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Sanchez's big gamble: Will Spain swing from Socialists to hard right?",
@@ -12034,7 +12183,7 @@
   {
    "id": "dw-world:80068939",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "dw-world",
    "source_name": "DW World",
    "title": "Albania's youth are protesting, no longer leaving the country",
@@ -12078,7 +12227,7 @@
   {
    "id": "france24-en:48ad2918-e9d7-11f1-ab34-f19fc60df09a",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Hamas weighs response after Israel kills 10 people in Gaza",
@@ -12100,7 +12249,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/crew-member-dies-after-diesel-tanker-capsizes-ibiza-no-pollution-so-far-6585926",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Crew member dies after diesel tanker capsizes off Ibiza, no pollution so far",
@@ -12122,7 +12271,7 @@
   {
    "id": "france24-en:dbdd4d2e-e9d4-11f1-8be7-516fc2299180",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Trump urges Putin to end 'military aggression' in Europe",
@@ -12144,7 +12293,7 @@
   {
    "id": "france24-en:214b5910-e9d4-11f1-aa9f-dd9b20d60625",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "France's Bardella faces new allegations of anti-Semitic comments",
@@ -12166,7 +12315,7 @@
   {
    "id": "france24-en:a7a2cb26-e9d2-11f1-83e2-f598b54f400c",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Le Pen slams push for EU budget deal before French election",
@@ -12211,7 +12360,7 @@
   {
    "id": "france24-en:762d9918-e9d2-11f1-acc4-2108a1abf8ad",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Marie-Antoinette’s porcelain ‘nipple bowl’ fetches record $3.1 million at Paris auction",
@@ -12255,7 +12404,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c39w9y5dx4k5o#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Two Italians killed in strike in Kuwait, as Iran denies responsibility",
@@ -12277,7 +12426,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/videos/cq808d704m22o#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Watch: Roofs torn off and streets under water as severe weather hits US",
@@ -12299,7 +12448,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/videos/cq808d704m22o#2",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Watch: Roofs torn off and streets under water as severe weather hits US",
@@ -12343,7 +12492,7 @@
   {
    "id": "france24-en:2a7c6ede-e9c5-11f1-8209-5360b0ef57c1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "French far-right leader Jordan Bardella faces fresh allegations of anti-Semitism",
@@ -12365,7 +12514,7 @@
   {
    "id": "france24-en:a35c8ac4-e9c4-11f1-8161-1b34202de4d4",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Reporters Without Borders demands suspension of controversial French TV channel CNews",
@@ -12387,7 +12536,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/saudi-led-coalition-says-houthis-attacked-aramcos-jazan-refinery-6585881",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Saudi-led coalition says Houthis attacked Aramco's Jazan refinery",
@@ -12409,7 +12558,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/two-italians-killed-in-attack-kuwait-site-iran-denies-involvement-6585791",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Two Italians killed in attack on Kuwait site, Iran denies involvement",
@@ -12515,7 +12664,7 @@
   {
    "id": "dw-world:80036013",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "dw-world",
    "source_name": "DW World",
    "title": "Saudi pop music is thriving — but for the right reasons?",
@@ -12618,7 +12767,7 @@
   {
    "id": "france24-en:34c2cfb2-e9b8-11f1-bd33-01df7f3018c8",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Will Spain's far right replace Europe's left-wing stalwart?",
@@ -12640,7 +12789,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/trump-putin-russia-ukraine-military-aggression-europe-6585761",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Trump says he asked Putin to 'pull back' military aggression throughout Europe",
@@ -12729,7 +12878,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/business/sap-job-cuts-ai-restructuring-6585781",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "SAP reportedly considering at least 10,000 job cuts in AI restructuring",
@@ -12751,7 +12900,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/crx209kwk4kzo#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Nine injured, three critically, after Bangkok oil refinery explosion",
@@ -12773,7 +12922,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/trump-demands-probe-gdp-data-released-midterms-6585701",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Trump demands probe of GDP data released before midterms",
@@ -12815,7 +12964,7 @@
   {
    "id": "france24-en:0134df40-70a1-11f1-a2d1-bbc19ff962e2",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "ACROSS AFRICA: Tunisian Photographer's Family Focus",
@@ -12859,7 +13008,7 @@
   {
    "id": "dw-world:80065994",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "dw-world",
    "source_name": "DW World",
    "title": "Protests in Iraqi Kurdistan at plans for government in Baghdad to take over oil, border crossings",
@@ -12922,7 +13071,7 @@
   {
    "id": "france24-en:6775884a-e9af-11f1-9f80-5fc06f4e7cce",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "In California, exceptional tides and nearly 9m-high waves batter the coast",
@@ -12944,7 +13093,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/ckm2mz3prq77o#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Hundreds of flights cancelled as severe weather disrupts Thanksgiving travel in US",
@@ -12966,7 +13115,7 @@
   {
    "id": "france24-en:c00b4f90-e9a9-11f1-b052-5576e34b99b1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Spanish economist de Cos to succeed Lagarde as head of ECB",
@@ -12988,7 +13137,7 @@
   {
    "id": "france24-en:333234c4-e9a6-11f1-8b14-3fb642790777",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Lost homes, stolen freedom: National Book Award winners on exile and imprisonment",
@@ -13010,7 +13159,7 @@
   {
    "id": "france24-en:0269e4aa-e9a0-11f1-97de-138fc9f0a0ac",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "How far-right Vox is winning over young voters ahead of Spain's snap election",
@@ -13076,7 +13225,7 @@
   {
    "id": "france24-en:6307a380-6b22-11f1-b299-cb59d2b33f34",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Across Africa: The Scars of South Africa's Soweto Uprising",
@@ -13098,7 +13247,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c98r7p65edvgo#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "New UK-EU treaty has 10-year termination clause",
@@ -13120,7 +13269,7 @@
   {
    "id": "dw-world:80064271",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "dw-world",
    "source_name": "DW World",
    "title": "Is authoritarian Vietnam ready to phase out the death penalty?",
@@ -13284,7 +13433,7 @@
   {
    "id": "dw-world:80063893",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "dw-world",
    "source_name": "DW World",
    "title": "Africa's opposition voices face growing pressure",
@@ -13306,7 +13455,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/flydubai-israel-flights-resume-dec-3-6585591",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Flydubai to resume Israel flights on Dec 3: Spokesperson",
@@ -13369,7 +13518,7 @@
   {
    "id": "france24-en:622e0f54-e989-11f1-9ff0-03c4d02edf2f",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "From leadership crises to tech outages, can corporations rebuild public trust?",
@@ -13413,7 +13562,7 @@
   {
    "id": "france24-en:fadd87d8-e9a3-11f1-a844-6bd7c0817c66",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "French woman on trial for IS group propaganda tells court she’s ‘ashamed’",
@@ -13435,7 +13584,7 @@
   {
    "id": "dw-world:80062660",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "dw-world",
    "source_name": "DW World",
    "title": "FIFA says a cyberattack against it targeted a 'limited set of personal and business information'",
@@ -13457,7 +13606,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cmlyd76kyx44o#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Gérard Depardieu to stand trial for alleged rape of actress in 2018, court rules",
@@ -13479,7 +13628,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cmlyd76kyx44o#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Gérard Depardieu to stand trial for alleged rape of actress in 2018, court rules",
@@ -13545,7 +13694,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c9m2jke85xzxo#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Pregnant US inmate escapes in prison vehicle after medical appointment",
@@ -13567,7 +13716,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c9m2jke85xzxo#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Pregnant US inmate escapes in prison vehicle after medical appointment",
@@ -13589,7 +13738,7 @@
   {
    "id": "france24-en:5439fcf2-e996-11f1-918e-1fc28bcfcf9b",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Season's eatings! Celebrating Thanksgiving in France",
@@ -13649,7 +13798,7 @@
   {
    "id": "france24-en:ae77c988-e9a0-11f1-b139-8bebe7e3bec9",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Madagascar's near-total abortion ban puts women's lives at risk",
@@ -13671,7 +13820,7 @@
   {
    "id": "france24-en:e8dff794-e9a0-11f1-bc12-9b18ff6e023d",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Fighting in eastern Congo forces Ebola workers to evacuate, disrupts outbreak response",
@@ -13693,7 +13842,7 @@
   {
    "id": "france24-en:4246ed60-e9a1-11f1-b64b-b9c9c897f891",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Moscow drone incursions: Poland to create no-fly zone at Ukraine border",
@@ -13737,7 +13886,7 @@
   {
    "id": "france24-en:1def6a5e-e9a2-11f1-8a3f-5f96b4c15ce4",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Émilie König, 'the muse of the Islamic State group' goes on trial in France",
@@ -13972,7 +14121,7 @@
   {
    "id": "npr-world:https://www.npr.org/2026/11/26/g-s1-155957/congo-ebola-responders",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "npr-world",
    "source_name": "NPR World",
    "title": "Congo Ebola outbreak reaches 12,000 cases as some responders evacuate",
@@ -13994,7 +14143,7 @@
   {
    "id": "france24-en:c1ce59da-e99f-11f1-884a-c1ef5deae468",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "🔴 French actor Gérard Depardieu to face trial for alleged rape of actress Charlotte Arnould",
@@ -14035,7 +14184,7 @@
   {
    "id": "france24-en:41d56940-e99e-11f1-b07b-7b879c10b60a",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "French actor Gérard Depardieu to face trial for alleged rape of actress Charlotte Arnould",
@@ -14057,7 +14206,7 @@
   {
    "id": "dw-world:80059568",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "dw-world",
    "source_name": "DW World",
    "title": "EU-Indonesia trade deal opens new markets, but challenges remain",
@@ -14096,7 +14245,7 @@
   {
    "id": "france24-en:e0a5da54-e8fa-11f1-bd51-89765fe8c5bf",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Housing crisis on the ballot: Anger boils over ahead of Spanish election",
@@ -14118,7 +14267,7 @@
   {
    "id": "france24-en:0002fdce-e995-11f1-9cb2-21ab8fbc63ca",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "'Europe has two kinds of countries: Small countries & those that haven’t yet realised they’re small’",
@@ -14140,7 +14289,7 @@
   {
    "id": "npr-world:https://www.npr.org/2026/11/26/g-s1-155955/north-korea-kim-nuclear-weapons-trump",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "npr-world",
    "source_name": "NPR World",
    "title": "North Korea's Kim vows to build more nuclear weapons after ignoring Trump's overture",
@@ -14294,7 +14443,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/israel-katz-threat-displace-1-million-gaza-residents-hamas-6585316",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Israel defence minister threatens to displace 1 million Gazans if Hamas won't disarm",
@@ -14492,7 +14641,7 @@
   {
    "id": "france24-en:d384b0a8-e980-11f1-8c9f-998286d96f2c",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "'As humans we feel spiritually homeless': Turkish author Ece Temelkuran on belonging",
@@ -14555,7 +14704,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cmp3vk6vr44po#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Tributes for Duran Duran guitarist Andy Taylor after his death aged 65",
@@ -14577,7 +14726,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cmp3vk6vr44po#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Tributes for Duran Duran guitarist Andy Taylor after his death aged 65",
@@ -14644,7 +14793,7 @@
   {
    "id": "france24-en:d885ac5c-e993-11f1-b8f0-697d64a0b135",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Israel threatens to displace one million Palestinians in Gaza unless Hamas disarms",
@@ -14688,7 +14837,7 @@
   {
    "id": "npr-world:https://www.npr.org/2026/11/26/g-s1-155950/up-first-newsletter-thanksgiving-weather-travel-trump-tariffs-iowa-detonation-fcc-free-speech",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "npr-world",
    "source_name": "NPR World",
    "title": "Storms disrupt Thanksgiving travel. And, FCC violated ABC's free speech, judge says",
@@ -14751,7 +14900,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c3gre90l0g45o#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Egyptian authorities arrest motorist over tanker crash that killed 31",
@@ -14814,7 +14963,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/sport/fifa-data-breach-hacker-documents-6584971",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "FIFA says it has been victim of a cyberattack accessing 'personal and business information'",
@@ -14858,7 +15007,7 @@
   {
    "id": "dw-world:80059054",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "dw-world",
    "source_name": "DW World",
    "title": "Crew member dies after diesel tanker sinks off Ibiza coast",
@@ -14940,7 +15089,7 @@
   {
    "id": "france24-en:016d9176-e98e-11f1-af3b-e3a55b83fb27",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "EU chief urges leaders to 'compromise' for budget deal by year-end",
@@ -15006,7 +15155,7 @@
   {
    "id": "france24-en:8815ad58-e98e-11f1-b750-49d549db99e3",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "French far-right leader Bardella faces fresh anti-Semitism accusations in media reports",
@@ -15072,7 +15221,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/singapore/ryan-cho-singaporean-doctor-record-videos-melbourne-hospital-toilets-custody-6584586",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Singaporean doctor remanded in Melbourne before sentencing for filming over 800 women in toilets",
@@ -15113,7 +15262,7 @@
   {
    "id": "france24-en:e3adaf34-e98a-11f1-9d77-8399c326a9ea",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Egypt: 31 people killed in Cairo after fuel truck overturns",
@@ -15154,7 +15303,7 @@
   {
    "id": "france24-en:1aa498f6-e984-11f1-b554-b17288af0f77",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Alleged Islamic State group propagandist Emily Konig on trial in France",
@@ -15176,7 +15325,7 @@
   {
    "id": "france24-en:0e3b6b6c-e970-11f1-a726-db3258919703",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "French media publish fresh claims of far-right leader Bardella's 'anti-Semitic torrent'",
@@ -15198,7 +15347,7 @@
   {
    "id": "france24-en:4155e044-e985-11f1-9679-d3c9affc6b42",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "France: Senior officials investigated over suspected leaks to far-right National Rally",
@@ -15264,7 +15413,7 @@
   {
    "id": "france24-en:ce3ae0e0-e985-11f1-b76d-35e7fed07e21",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "EU Budget talks: France seeks to protect Common Agricultural Policy subsidies",
@@ -15286,7 +15435,7 @@
   {
    "id": "france24-en:cb3ed940-e986-11f1-aabd-414a51abe853",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Trump unveils new tariffs on 14 trade partners over 'unfair' industrial capacity",
@@ -15353,7 +15502,7 @@
   {
    "id": "france24-en:47b81d2e-e987-11f1-aa5c-cf23156c3e6d",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "'King tide' waves batter California coast, soaking San Francisco",
@@ -15480,7 +15629,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cmly7jve72r2o#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Hope for millions as cheaper HIV prevention jab reaches Africa",
@@ -15502,7 +15651,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cmly7jve72r2o#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Hope for millions as cheaper HIV prevention jab reaches Africa",
@@ -15648,7 +15797,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cwg7l5ve251ko#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "US Army says controlled blast of explosives in Iowa was 'huge success'",
@@ -15731,7 +15880,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c61wr87wyg5wo#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Myanmar refuses to comply with parts of ICJ genocide ruling",
@@ -15753,7 +15902,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c61wr87wyg5wo#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Myanmar refuses to comply with parts of ICJ genocide ruling",
@@ -15775,7 +15924,7 @@
   {
    "id": "france24-en:4b38bde2-e8e1-11f1-95b5-3d2aab1333c4",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "'Sacré sel': France's love of salt",
@@ -15818,7 +15967,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cqvg2n4mzl1jo#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Hamas political official and wife among eight Palestinians killed in Israeli strikes on Gaza",
@@ -15923,7 +16072,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c98r7p65edvgo#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "New UK-EU treaty has 10-year termination clause",
@@ -15990,7 +16139,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/videos/cmvg23djw8v9o#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Politics and peek-a-boo in Australian parliament as senator brings baby to work",
@@ -16095,7 +16244,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cwp836l8n1jgo#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Musk's plan to send a million SpaceX data satellites into space approved",
@@ -16117,7 +16266,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cwp836l8n1jgo#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Musk's plan to send a million SpaceX data satellites into space approved",
@@ -16139,7 +16288,7 @@
   {
    "id": "dw-world:80054604",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "dw-world",
    "source_name": "DW World",
    "title": "Russia-Ukraine war extends to the Baltic and the Mediterranean",
@@ -16161,7 +16310,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/videos/cvze7yk7dy5lo#2",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Watch: Alaskan flying team airdrops Thanksgiving turkeys to remote communities",
@@ -16243,7 +16392,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/videos/c52e8ndplvemo#2",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Deadly fire erupts near Cairo killing dozens of people",
@@ -16265,7 +16414,7 @@
   {
    "id": "france24-en:abc48fba-e977-11f1-b42a-afff67320506",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "French candidate Le Pen's top ally Bardella faces fresh allegations of anti-Semitic comments",
@@ -16460,7 +16609,7 @@
   {
    "id": "france24-en:2fb6ce30-e970-11f1-a995-43c632b8dd93",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "'We are not fighting culture, we fight to end FGM: It's a human rights violation of women and girls'",
@@ -16482,7 +16631,7 @@
   {
    "id": "france24-en:f8b867ca-e949-11f1-af16-89645a63d68b",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Injury-hit PSG drop first points of Champions League campaign against Roma",
@@ -16561,7 +16710,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cky97x7delz9o#3",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Two screenings of Pakistani TV show cancelled in India after backlash",
@@ -16605,7 +16754,7 @@
   {
    "id": "france24-en:72c11a30-e972-11f1-8284-6f98a01e1255",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Huge explosion at oil depot in Bangkok sends fireball into sky",
@@ -16627,7 +16776,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/east-asia/china-threaten-measures-after-new-us-tariffs-6584526",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "China says reserves right to take 'measures' after new US tariffs",
@@ -16835,7 +16984,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cqwy4377yxnlo#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Guinea orders residents to clean up the capital months after deadly rubbish dump collapse",
@@ -16982,7 +17131,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cmde1zr0nlyro#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Thirteen dead as mine disaster highlights illegal hunt for gold",
@@ -17046,7 +17195,7 @@
   {
    "id": "france24-en:43e79814-e969-11f1-8e2d-3f120d7eed16",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Aid cuts to Taliban-ruled Afghanistan further curb women's access to healthcare, education and food",
@@ -17068,7 +17217,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cwz0k90rgpm8o#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "DR Congo demands answers over Ugandan general's threats",
@@ -17090,7 +17239,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cwz0k90rgpm8o#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "DR Congo demands answers over Ugandan general's threats",
@@ -17173,7 +17322,7 @@
   {
    "id": "france24-en:f00084ba-e966-11f1-9d8b-3b869f56b586",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "'Unacceptable': China, EU among major economies against new US tariffs",
@@ -17296,7 +17445,7 @@
   {
    "id": "france24-en:c93d6544-e963-11f1-80e0-0b530df5f565",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "EU leaders face showdown over Ukraine funding as divisions deepen",
@@ -17379,7 +17528,7 @@
   {
    "id": "france24-en:a96c6cc4-e95e-11f1-8b02-1bf770abc0af",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Iraqi court sentences 8 French nationals to life in prison for IS group membership",
@@ -17439,7 +17588,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/asia/nvidia-halts-chip-shipments-southeast-asia-6584351",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Nvidia halts chip shipments to Southeast Asia: Report",
@@ -17461,7 +17610,7 @@
   {
    "id": "dw-world:80041002",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "dw-world",
    "source_name": "DW World",
    "title": "How Chinese companies circumvent chips sanctions in Southeast Asia",
@@ -17502,7 +17651,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cm8x0ve4yd7wo#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Desperate appeals from women on death row in Iran after protests",
@@ -17524,7 +17673,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cm8x0ve4yd7wo#3",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Desperate appeals from women on death row in Iran after protests",
@@ -17565,7 +17714,7 @@
   {
    "id": "france24-en:182adc14-e95e-11f1-8ec5-57b875c9eebc",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "'It's really outrageous': Women face violence in the streets and 'what we see online is even worse'",
@@ -17648,7 +17797,7 @@
   {
    "id": "dw-world:80052579",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "dw-world",
    "source_name": "DW World",
    "title": "Can Rassvet, 'Russia's Starlink' change the course of the war in Ukraine?",
@@ -17670,7 +17819,7 @@
   {
    "id": "france24-en:1e21235e-e949-11f1-968f-a7bfed69f39a",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Live: EU leaders meet in Brussels amid division over Ukraine funding",
@@ -17913,7 +18062,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/business/s-and-p-nvidia-board-compromised-rating-downgrade-watch-6582441",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "S&P warns Nvidia's board may be compromised, puts chipmaker's rating on downgrade watch",
@@ -18054,7 +18203,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/videos/cvglrz5yr79go#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Watch: BBC confronts German man suspected of supplying migrant gangs with small boats",
@@ -18076,7 +18225,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/videos/cvglrz5yr79go#2",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Watch: BBC confronts German man suspected of supplying migrant gangs with small boats",
@@ -18098,7 +18247,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cqlymky8kpzjo#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "German boat dealer suspected of supplying Channel smuggling gangs, BBC finds",
@@ -18120,7 +18269,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cqlymky8kpzjo#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "German boat dealer suspected of supplying Channel smuggling gangs, BBC finds",
@@ -18161,7 +18310,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/trump-and-nato-chief-urge-russia-avoid-actions-widen-ukraine-war-6584126",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Trump and NATO chief urge Russia to avoid actions that widen Ukraine war",
@@ -18368,7 +18517,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/business/musk-pledges-two-spacex-shares-every-american-child-6584096",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Musk pledges two SpaceX shares for every American child",
@@ -18412,7 +18561,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c893r9ke5p97o#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "US announces new tariffs on host of countries including China",
@@ -18434,7 +18583,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c893r9ke5p97o#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "US announces new tariffs on host of countries including China",
@@ -18456,7 +18605,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/commentary/trump-new-us-tariffs-excess-industrial-capacity-impact-singapore-trading-partners-6584001",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Commentary: New US tariff threat seeks to ramp up pressure on trading partners – will it work?",
@@ -18478,7 +18627,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cwkgr38l2g9yo#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Macy's postpones Thanksgiving parade due to severe weather",
@@ -18626,7 +18775,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/singapore/singapore-us-tariffs-meti-trump-6583911",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Singapore 'very disappointed' with proposed US tariffs, says findings fail to account for its economic structure",
@@ -18785,7 +18934,7 @@
   {
    "id": "france24-en:d5f8b8e2-e945-11f1-84ad-4378b0b17573",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "US authorises SpaceX to launch up to one million satellites for orbital data centres",
@@ -19049,7 +19198,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/ck62y23z58yeo#3",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "As foreign troops withdraw from Somalia, could al-Shabab take over?",
@@ -19172,7 +19321,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/entertainment/miss-universe-jennifer-barreto-mother-married-6582166",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "New Miss Universe’s Puerto Rican hometown celebrates her historic win as first mother and first married woman to take title",
@@ -19282,7 +19431,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/asia/asian-economies-respond-trump-new-tariffs-6583496",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Asian economies respond to Trump’s new tariffs",
@@ -19304,7 +19453,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/asia/asian-governments-push-back-seek-deals-after-trumps-new-tariff-salvo-6583496",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Asian governments push back, seek deals after Trump’s new tariff salvo",
@@ -19326,7 +19475,7 @@
   {
    "id": "france24-en:5391f010-e938-11f1-b846-df9d5930b598",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "At least 31 killed in Cairo fire after fuel truck overturns on busy highway",
@@ -19367,7 +19516,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/ckn806qq760po#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "California warns of flooding as king tides peak over Thanksgiving",
@@ -19389,7 +19538,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/ckn806qq760po#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "California warns of flooding as King Tides peak over Thanksgiving",
@@ -19449,7 +19598,7 @@
   {
    "id": "france24-en:41965f6a-e936-11f1-8632-13afe90628d5",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Powerful US storm forces historic postponement of New York's Thanksgiving Day Parade",
@@ -19646,7 +19795,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cwe89jyz4012o#3",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "The US pastor who wants to see women's right to vote overturned",
@@ -19668,7 +19817,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c6wy4ejnyvdyo#3",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Spanish elections: What you need to know and what's at stake",
@@ -19690,7 +19839,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cq772vedgepro#3",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "France's political mainstream risks presidential vote debacle with no clear candidate",
@@ -19735,7 +19884,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cwg7l5ve251ko#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "US Army says controlled blast of explosives in Iowa was 'huge success'",
@@ -19757,7 +19906,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cmx2x4e0n5jro#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Has global jihadism failed, or is it simply changing shape?",
@@ -19779,7 +19928,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cmx2x4e0n5jro#3",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Has global jihadism failed, or is it simply changing shape?",
@@ -19999,7 +20148,7 @@
   {
    "id": "france24-en:27f793ec-e929-11f1-8ecb-0d5fef4a3732",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Duran Duran guitarist Andy Taylor dies aged 65",
@@ -20128,7 +20277,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cqx2wrkyrdn8o#3",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "A renovation was meant to improve these Hong Kong homes - it ended in a blaze that killed 168",
@@ -20169,7 +20318,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cmvg2989wv74o#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Angelina Jolie and Brad Pitt settle legal battle over French winery",
@@ -20270,7 +20419,7 @@
   {
    "id": "france24-en:43eeecdc-e922-11f1-8f87-03f1d4a69240",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "PSG's perfect Champions League record ends as Roma snatch 2-2 draw with late penalty",
@@ -20292,7 +20441,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/us-measles-related-deaths-cdc-2026-6582501",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "US CDC reports nine measles-related deaths in 2026",
@@ -20313,7 +20462,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/entertainment/andy-taylor-guitarist-new-wave-icons-duran-duran-dies-65-6582916",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Andy Taylor, guitarist of new wave icons Duran Duran, dies at 65",
@@ -20335,7 +20484,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/andy-taylor-guitarist-new-wave-icons-duran-duran-dies-65-6582916",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Andy Taylor, guitarist of new wave icons Duran Duran, dies at 65",
@@ -20356,7 +20505,7 @@
   {
    "id": "france24-en:23eb5c02-e91f-11f1-b229-f3cb722aa6e0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Le Pen party leaks: prefect dismissed, Paris deputy prosecutor placed under investigation",
@@ -20378,7 +20527,7 @@
   {
    "id": "france24-en:deb33278-e91d-11f1-bbce-f955831d9273",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Israeli lawmakers advance October 7 inquiry opposed by Netanyahu",
@@ -20400,7 +20549,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cqy7rn30v314o#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Thirty-one killed in massive fire as fuel tanker crashes on Cairo highway",
@@ -20422,7 +20571,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cqy7rn30v314o#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Thirty-one killed in massive fire as fuel tanker crashes on Cairo highway",
@@ -20444,7 +20593,7 @@
   {
    "id": "france24-en:7187f4d6-e91d-11f1-a3c9-152d2507c1bd",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "New US tariffs: 'Trump lashing out really indiscriminately', expert says",
@@ -20466,7 +20615,7 @@
   {
    "id": "france24-en:755e49e4-e91c-11f1-9b50-6922dcda68b9",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "New US tariffs: 'Trump lashing out really indiscriminately', expert says",
@@ -20488,7 +20637,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/commentary/claude-ai-solves-mathematics-riemann-hypothesis-6581176",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Commentary: From solving to ‘digesting’: How mathematicians can adapt to the dramatic changes of AI",
@@ -20510,7 +20659,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cq0l34e4kkr5o#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "North Korea expels Swiss diplomat in sanctions row",
@@ -20532,7 +20681,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cq0l34e4kkr5o#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "North Korea expels Swiss diplomat in sanctions row",
@@ -20554,7 +20703,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cq0md8g14zryo#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "US stocks fall further as fears over AI intensify",
@@ -20576,7 +20725,7 @@
   {
    "id": "france24-en:47ee50ca-e918-11f1-abf2-7ff6950b734e",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Cape Town court shuts down Ramaphosa's Farmgate scandal",
@@ -20642,7 +20791,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/israeli-judges-recommend-prosecutors-drop-one-bribery-case-against-netanyahu-6582791",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Israeli judges recommend prosecutors drop one bribery case against Netanyahu",
@@ -20708,7 +20857,7 @@
   {
    "id": "france24-en:2c41209e-e910-11f1-8463-01391fb2df09",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Did GTA 6 really recreate Charlie Kirk's assassination?",
@@ -20730,7 +20879,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/russia-wants-more-ukraine-says-germanys-merz-he-defends-aid-kyiv-6582701",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "'Russia wants more than Ukraine,' says Germany's Merz as he defends aid for Kyiv",
@@ -20773,7 +20922,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/videos/cwe9kxpgz2kpo#2",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Moment Nasa spacecraft hit asteroid - and what happened next",
@@ -20817,7 +20966,7 @@
   {
    "id": "france24-en:e0591768-e900-11f1-b948-399e8ea8d974",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Campaign rules for influencers? French regulator targets content creators",
@@ -20839,7 +20988,7 @@
   {
    "id": "france24-en:ddbab02c-e908-11f1-8992-01a3940a6265",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "EU says 'strongly' rejects premise of new US tariffs",
@@ -20861,7 +21010,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cxj05mv723r2o#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Israeli judges recommend dropping most serious charges against Netanyahu",
@@ -20905,7 +21054,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/videos/c3x29v11ed1xo#2",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "What we know about Trump's Thanksgiving tariffs",
@@ -20927,7 +21076,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/saudi-pif-looking-sell-minority-stake-in-newcastle-report-6582661",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Saudi PIF looking to sell minority stake in Newcastle: report",
@@ -20948,7 +21097,7 @@
   {
    "id": "france24-en:c1ce860c-e905-11f1-b91f-3305ae4b2a65",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "In boost for Netanyahu, judges question corruption trial charges",
@@ -20970,7 +21119,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c6z74l1017zpo#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Two children among six dead after plane crash off Mississippi coast",
@@ -20992,7 +21141,7 @@
   {
    "id": "france24-en:06520944-e905-11f1-9844-d78cece7454c",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Poland says will create no-fly zone at Ukraine border after repeated airspace violations",
@@ -21014,7 +21163,7 @@
   {
    "id": "france24-en:25f5f7f2-e904-11f1-a905-d777088cfb1f",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "US unveils proposed tariffs on major partners, including EU and China",
@@ -21036,7 +21185,7 @@
   {
    "id": "france24-en:abb4915e-e8ec-11f1-815c-19884702b0eb",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "The ‘French Milei’? Presidential candidate David Lisnard aims to reshape France’s right wing",
@@ -21102,7 +21251,7 @@
   {
    "id": "dw-world:80054175",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "dw-world",
    "source_name": "DW World",
    "title": "Peter Magyar meets Volodymyr Zelenskyy: Hungary and Ukraine make a fresh start after the icy relations of the Viktor Orban era",
@@ -21143,7 +21292,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/ckp80mjr9emyo#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Colombian police storm supermarket to free 76 held hostage for 17 hours",
@@ -21209,7 +21358,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/us-army-detonates-toxic-explosives-in-iowa-despite-contamination-fears-6582536",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "US Army detonates toxic explosives in Iowa despite contamination fears",
@@ -21231,7 +21380,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/us-army-iowa-detonate-toxic-explosives-contamination-6582536",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "US Army detonates toxic explosives in Iowa despite contamination fears",
@@ -21294,7 +21443,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/israel-gaza-netanyahu-eisenkot-6582466",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Israeli lawmakers advance Oct 7 inquiry opposed by Netanyahu",
@@ -21316,7 +21465,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cw8dv112r5gmo#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Images of asteroid targeted to test Earth's defences reveal stadium-sized crater",
@@ -21338,7 +21487,7 @@
   {
    "id": "france24-en:e7bc4040-e4f3-11f1-baf7-bf9bfc08e1ba",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Turkey's deadly factory blast: 'Investing in safety costs more than letting people die'",
@@ -21424,7 +21573,7 @@
   {
    "id": "france24-en:1ffc5852-e8ee-11f1-a607-83636b0d7de0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Paris takes on masculinist movements",
@@ -21446,7 +21595,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/business/wall-street-us-stocks-nasdaq-trump-tariffs-6580246",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Nasdaq, S&P 500 end down, but well off lows as investors buy bargains",
@@ -21467,7 +21616,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/switzerland-regrets-closure-diplomatic-office-in-north-korea-6582411",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Switzerland 'regrets' closure of diplomatic office in North Korea",
@@ -21489,7 +21638,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cq772vk664yvo#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Trump's accounts traded Nvidia shares 44 times this year, records show",
@@ -21511,7 +21660,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cq772vk664yvo#3",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Trump's accounts traded Nvidia shares 44 times this year, records show",
@@ -21533,7 +21682,7 @@
   {
    "id": "france24-en:0d8a8e5a-e8ee-11f1-9bdb-ffac08a9607b",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "'Free' land and thriving businesses: French village defies rural decline",
@@ -21555,7 +21704,7 @@
   {
    "id": "france24-en:bbd2ac6e-e8ed-11f1-8613-cb8a77ed3465",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Moldova launches national preparedness campaign after drone incursions",
@@ -21621,7 +21770,7 @@
   {
    "id": "france24-en:cbbaedfc-e8e4-11f1-99e5-c540459a1aab",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Top Spanish court closes case against Catalan separatist leader",
@@ -21643,7 +21792,7 @@
   {
    "id": "france24-en:af76678e-e8e4-11f1-a976-e70122f3c7db",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Huang's return fails to dispel doubts as Nvidia shares drop",
@@ -21665,7 +21814,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/sport/cricket/videos/cwx2e0g93l3eo#2",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Greatest catch ever? Man on motorbike takes incredible grab",
@@ -21687,7 +21836,7 @@
   {
    "id": "france24-en:6b2b99a0-e8e4-11f1-98e9-cb2d864e59f7",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "US unveils proposed tariffs on major partners, including EU and China",
@@ -21709,7 +21858,7 @@
   {
    "id": "france24-en:54477996-e8e6-11f1-b322-bd1f14743847",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Iranian family seeks release of twin sisters facing death penalty and 25 years in prison",
@@ -21775,7 +21924,7 @@
   {
    "id": "france24-en:9ef37e78-e8ea-11f1-9ce6-1719f8a47285",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Russian casualties in Ukraine war: New reports suggest death toll as high as 700,000",
@@ -21797,7 +21946,7 @@
   {
    "id": "france24-en:9198524e-e8ea-11f1-b047-a5e56909f287",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Iowa: Toxic dust fears as US Army blows up 10,000 pounds of explosives",
@@ -21819,7 +21968,7 @@
   {
    "id": "france24-en:6c64c546-e8dd-11f1-9862-3fbd0832fb2a",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Colombia: Security forces rescue hostages in supermarket siege",
@@ -21841,7 +21990,7 @@
   {
    "id": "france24-en:6a168b0a-e8e5-11f1-b6fd-fd093e838723",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "US Army detonates lead explosives in Iowa despite contamination fears",
@@ -21923,7 +22072,7 @@
   {
    "id": "france24-en:cd7768a0-e8bc-11f1-87c7-dfbe018349b6",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "'We need to stop the war in Iran': US Congresswoman Pramila Jayapal",
@@ -21945,7 +22094,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cq4gn6gj3z37o#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "South Africa's Ramaphosa wins court battle over impeachment threat",
@@ -21967,7 +22116,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/ckx283y8wwwgo#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Canadian astronaut welcomes baby girl from space station",
@@ -21989,7 +22138,7 @@
   {
    "id": "dw-world:79946897",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "dw-world",
    "source_name": "DW World",
    "title": "Nigeria's upcoming election marred by rising AI disinformation",
@@ -22011,7 +22160,7 @@
   {
    "id": "france24-en:967a6786-e8e3-11f1-8253-cb2d864e59f7",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Libya’s Haftar visits old foe Turkey for first time in ‘new phase’ of ties",
@@ -22078,7 +22227,7 @@
   {
    "id": "france24-en:b3a52b8e-e8de-11f1-ab22-97c75752944e",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Kremlin declines comment on reports 700,000 Russian soldiers killed in Ukraine war",
@@ -22179,7 +22328,7 @@
   {
    "id": "france24-en:c2c405b2-e8df-11f1-bee0-2dcd1f00b8ea",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "French Mayors Conference: 2027 Elysée hopeful Lisnard reelected association president",
@@ -22201,7 +22350,7 @@
   {
    "id": "france24-en:a10ac804-e8dd-11f1-9120-c33cb50d2098",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Houthi rebels close in on Aden, Yemeni forces dig in behind fortified line",
@@ -22261,7 +22410,7 @@
   {
    "id": "france24-en:cf45ab30-e8dd-11f1-935b-9b86e69c757e",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Moldova issues emergency kit guide, prepares citizens for possible expansion of Ukraine war",
@@ -22302,7 +22451,7 @@
   {
    "id": "france24-en:668017f6-e8de-11f1-b522-0fd9a69d58c7",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Exiled Catalan separatist Puigdemont to return to Spain after election",
@@ -22343,7 +22492,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/ck9q8xp5r5pgo#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Five Russian military jets hit in airfield strike, says Ukraine",
@@ -22365,7 +22514,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/ck9q8xp5r5pgo#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Five Russian military jets hit in airfield strike, says Ukraine",
@@ -22387,7 +22536,7 @@
   {
    "id": "france24-en:15824a48-e8d1-11f1-853f-aba87ccb9255",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "'Paper Tiger': Scarlett Johansson and Adam Driver shine in Russian mob thriller",
@@ -22469,7 +22618,7 @@
   {
    "id": "france24-en:265988ea-e8d6-11f1-b4c8-a109eb9db9aa",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Trump announces new tariffs on EU, China despite US midterms defeat",
@@ -22609,7 +22758,7 @@
   {
    "id": "npr-world:https://www.npr.org/2026/11/25/nx-s1-6048614/thanksgiving-liberia-gratitude-prayer",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "npr-world",
    "source_name": "NPR World",
    "title": "How American Thanksgiving took root — and evolved — in Liberia",
@@ -22631,7 +22780,7 @@
   {
    "id": "france24-en:4cc714e2-e8d7-11f1-a6c5-17e17d452aec",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "California braces for flooding threat from huge tides, El Nino",
@@ -22653,7 +22802,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cmd718zydz9qo#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Israeli strike kills senior Hamas security official and family in Gaza City",
@@ -22675,7 +22824,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cmd718zydz9qo#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Israeli strike kills senior Hamas security official and family in Gaza City",
@@ -22697,7 +22846,7 @@
   {
    "id": "france24-en:4a13fc0a-e8d8-11f1-969c-9d2753de9e47",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "'Historic' space mission: China launches Shenzhou 24 spacecraft carrying Pakistani astronaut",
@@ -22742,7 +22891,7 @@
   {
    "id": "france24-en:693f3740-e8d6-11f1-a302-1d6e71b5a816",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Colombian authorities rescue all hostages held at Cartagena supermarket",
@@ -22764,7 +22913,7 @@
   {
    "id": "france24-en:7761bc8a-e8d6-11f1-bb60-9d61aa35e9fc",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "Violence against women in the digital age: When the internet becomes a weapon",
@@ -22881,7 +23030,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/israeli-strike-kills-hamas-official-his-wife-and-children-6581221",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Israeli strike kills Hamas official, his wife and children",
@@ -23048,7 +23197,7 @@
   {
    "id": "dw-world:80048537",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "dw-world",
    "source_name": "DW World",
    "title": "Why Indian nationals are still ending up in Russia's war on Ukraine",
@@ -23070,7 +23219,7 @@
   {
    "id": "france24-en:43d6e2a6-e8c1-11f1-a054-cdd0b98de2aa",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "US army to detonate stockpile of unstable bomb-making chemicals in Iowa",
@@ -23092,7 +23241,7 @@
   {
    "id": "france24-en:f1caf010-e8c0-11f1-8be3-95bf51aa67ed",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "france24-en",
    "source_name": "France 24 English",
    "title": "The forgotten victims of femicide: Children orphaned by violence in Italy",
@@ -23300,7 +23449,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c6808pyy5dl9o#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Kilmar Ábrego García arrives in Spain, ending Trump deportation battle",
@@ -23363,7 +23512,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/russia-places-murmansk-governor-in-detention-in-corruption-case-6581716",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Russia places Murmansk governor in detention in corruption case",
@@ -23426,7 +23575,7 @@
   {
    "id": "dw-world:80047053",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "dw-world",
    "source_name": "DW World",
    "title": "In Afghanistan, no female doctor often means no treatment for women",
@@ -23467,7 +23616,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cqwy0rr4rr4yo#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Veteran Nigerian Nollywood actor Pete Edochie dies aged 79",
@@ -23489,7 +23638,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cmx27g533zwyo#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Russia's own figures show it has lost nearly 500,000 people in Ukraine war",
@@ -23511,7 +23660,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cmx27g533zwyo#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Russia's own figures show it has lost nearly 500,000 people in Ukraine war",
@@ -23533,7 +23682,7 @@
   {
    "id": "npr-world:https://www.npr.org/2026/11/25/g-s1-155493/up-first-newsletter-iowa-detonation-kilmar-abrego-garcia-nvidia-jensen-huang",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "npr-world",
    "source_name": "NPR World",
    "title": "Army to detonate tons of lead azide after delays. And, Abrego Garcia leaves U.S.",
@@ -23600,7 +23749,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/un-warns-growing-risk-atrocities-israel-against-palestinians-6581621",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "UN warns of growing risk of atrocities by Israel against Palestinians",
@@ -23682,7 +23831,7 @@
   {
    "id": "npr-world:https://www.npr.org/2026/11/25/nx-s1-6052417/nvidia-jensen-huang-reaction-republicans-congress-investigation",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "npr-world",
    "source_name": "NPR World",
    "title": "Republican wants FBI and CIA answers before questioning Nvidia chief",
@@ -23726,7 +23875,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/ckp80mjr9emyo#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Colombian police storm supermarket to free 20 held hostage for 17 hours",
@@ -23827,7 +23976,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/trump-new-tariffs-us-midterms-6581566",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Trump announces new tariffs on 14 trading partners including China and Singapore",
@@ -24059,7 +24208,7 @@
   {
    "id": "npr-world:https://www.npr.org/2026/11/25/nx-s1-6051429/mount-kilimanjaro-africa-tanzania",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "npr-world",
    "source_name": "NPR World",
    "title": "Greetings from Mount Kilimanjaro, Africa's highest point in all its splendor",
@@ -24127,7 +24276,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cmy49ngydqzpo#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Huawei found guilty of stealing US trade secrets but acquitted of racketeering",
@@ -24149,7 +24298,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/eu-plans-50-billion-euro-investment-in-ai-quantum-computing-6581386",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "EU plans 50 billion euro investment in AI, quantum computing",
@@ -24254,7 +24403,7 @@
   {
    "id": "dw-world:80004834",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "dw-world",
    "source_name": "DW World",
    "title": "Fact check: Deepfakes and 'US abandons Taiwan' claims spread ahead of vote",
@@ -24400,7 +24549,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cw62p8z9edjlo#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Protesters call on Israel to free Palestinian student held without charge",
@@ -24559,7 +24708,7 @@
   {
    "id": "npr-world:https://www.npr.org/2026/11/25/nx-s1-6053801/china-investigation-politburo-shanghai-party",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "npr-world",
    "source_name": "NPR World",
    "title": "China investigates Politburo member and Shanghai party chief Chen Jining",
@@ -25295,7 +25444,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c6d917jn5gq7o#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Zimbabwe issues arrest warrant for Robert Mugabe's son over missed court date",
@@ -25468,7 +25617,7 @@
   {
    "id": "npr-world:https://www.npr.org/2026/11/25/nx-s1-6053783/africa-cup-senegal-morocco",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "npr-world",
    "source_name": "NPR World",
    "title": "Africa Cup title given back to Senegal after sports court rules against Morocco",
@@ -25509,7 +25658,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c6808pyy5dl9o#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Kilmar Ábrego García leaves US for Spain, ending Trump deportation battle",
@@ -25747,7 +25896,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/asia/indonesia-search-dozens-trapped-mine-workers-6580561",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "3 dead as Indonesian rescuers search for 'estimated' 23 more workers trapped in mine",
@@ -25911,7 +26060,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/australia-solomon-islands-pact-china-6580656",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Australia, Solomon Islands sign sweeping pact stymieing China",
@@ -26123,7 +26272,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/crpdw1qx7jgxo#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "US attorney general dodges questions about Nvidia investigation",
@@ -26187,7 +26336,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/videos/cmz74l0yzzvyo#2",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Moment Chinese space mission lifts off with first Pakistan astronaut aboard",
@@ -26296,7 +26445,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/ckdd1z2gvlgno#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Solomon Islands ends controversial security pact with China for Australian treaty",
@@ -26356,7 +26505,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cmy49ngydqzpo#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Huawei found guilty of stealing US trade secrets but acquitted of racketeering",
@@ -26378,7 +26527,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/estonia-closes-border-crossings-russia-warns-hybrid-warfare-saatse-boot-6579286",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Estonia warns of growing Russian hybrid threats, to close remaining road border crossings",
@@ -26442,7 +26591,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/saudi-attack-yemen-houthi-hodeida-6580346",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Saudi coalition says struck Yemen port city, Houthis threaten retaliation",
@@ -26668,7 +26817,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/nvidia-board-jensen-huang-under-scrutiny-6579411",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Nvidia board joins Jensen Huang under scrutiny after reinstating embattled CEO",
@@ -26728,7 +26877,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cmrrg749d02do#3",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Lies, a disguise and surfboard bags: How a jealous Sydney policeman tried to cover up double murder",
@@ -26750,7 +26899,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/thomas-markle-grand-jury-court-child-porn-6580226",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "California grand jury indicts Meghan Markle’s father on child porn charges",
@@ -26772,7 +26921,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/crwy4egxn592o#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Thomas Markle charged in US for possessing child sex abuse images",
@@ -26794,7 +26943,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/crwy4egxn592o#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Thomas Markle charged in US for possessing child sex abuse images",
@@ -27064,7 +27213,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/ckj05m2zdyryo#3",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Trump's rescue of Nvidia's Huang brings political risks",
@@ -27086,7 +27235,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cmy0xj41kl50o#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "The rising cost of putting food on the table in India",
@@ -27108,7 +27257,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cmy0xj41kl50o#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "The rising cost of putting food on the table in India",
@@ -27130,7 +27279,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cmy0xj41kl50o#3",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "The rising cost of putting food on the table in India",
@@ -27152,7 +27301,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/crd6128y1qn1o#3",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Shot in the face at 15: The lives shattered by Cameroon's decade of conflict",
@@ -27197,7 +27346,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cq5y1212y4pwo#3",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Clashing political visions reflect a divided Spain ahead of election",
@@ -27219,7 +27368,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cw24e17v9e51o#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "My family were killed in Ukraine. My mum blamed Zelensky's troops - the truth is complicated",
@@ -27241,7 +27390,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cw24e17v9e51o#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "My family were killed in Ukraine. My mum blamed Zelensky's troops - the truth is complicated",
@@ -27263,7 +27412,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cw24e17v9e51o#3",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "My family died in Ukraine. My mum blamed Zelensky's troops - the truth is complicated",
@@ -27510,7 +27659,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/shein-100-million-settle-us-shipping-customer-service-claims-6579131",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Shein to pay US$100 million to settle US shipping, customer service claims",
@@ -27690,7 +27839,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cv702rw7dzx5o#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Is China behind a wave of AI fake videos targeting Taiwan?",
@@ -27712,7 +27861,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cv702rw7dzx5o#3",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Is China behind a wave of AI fake videos targeting Taiwan?",
@@ -27756,7 +27905,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cqgkv8kp7145o#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "These North Koreans say they were spied on, beaten and jailed for being Christian",
@@ -27778,7 +27927,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cqgkv8kp7145o#3",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "These North Koreans say they were spied on, beaten and jailed for being Christian",
@@ -27947,7 +28096,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/videos/cknv4mq93gd2o#2",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Watch: Flock of turkeys chases woman on Massachusetts pavement",
@@ -27969,7 +28118,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/commentary/jensen-huang-returns-nvidia-ceo-donald-trump-6577756",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Commentary: Jensen Huang should never have been too big to fail at Nvidia",
@@ -27991,7 +28140,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/stocks-wall-street-nvidia-anthropic-ai-6579601",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Nvidia, Anthropic end sharply lower as AI selloff resumes",
@@ -28056,7 +28205,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/huawei-convicted-us-criminal-trial-iran-business-trade-secrets-6579566",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "China's Huawei convicted in sprawling US criminal trial over Iran business",
@@ -28201,7 +28350,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cwy7r5z8gg65o#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "DR Congo says military aircraft missing as rebels claim to shoot down plane",
@@ -28223,7 +28372,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/yemen-aden-houthis-saudi-iran-government-6579306",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "In Yemen's Aden, divided government forces prepare for a Houthi assault",
@@ -28244,7 +28393,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cmglrz462nn6o#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Nigerian monarch, 92, suspended after sexual assault claims",
@@ -28266,7 +28415,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cmglrz462nn6o#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Nigerian monarch, 92, suspended after sexual assault claims",
@@ -28415,7 +28564,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/french-ex-president-sarkozy-wife-be-tried-over-witness-tampering-6579256",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "French ex-president Sarkozy, wife to be tried over witness tampering",
@@ -28436,7 +28585,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cm5y1ezx2gqyo#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Indian government has 'lost the plot', says 'cockroach' leader barred from UK flight",
@@ -28458,7 +28607,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cm5y1ezx2gqyo#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Indian government has 'lost the plot', says 'cockroach' leader barred from UK flight",
@@ -28500,7 +28649,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/france-student-protests-police-violence-6579181",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "French protesters bear scars of police violence",
@@ -28646,7 +28795,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cmqj5qlj5yz9o#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Zimbabwean convicted in South Africa of trying to fight in Ukraine",
@@ -28668,7 +28817,7 @@
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/saudi-skyscraper-hit-again-coalition-slams-terrorist-attack-6579126",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "cna-world",
    "source_name": "CNA International",
    "title": "Saudi skyscraper hit again, coalition slams 'terrorist attack'",
@@ -28709,7 +28858,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c65y17pwv1z7o#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "French ex-President Sarkozy and wife Carla Bruni to face trial",
@@ -28731,7 +28880,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c65y17pwv1z7o#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "French ex-President Sarkozy and wife Carla Bruni to face trial",
@@ -28795,7 +28944,7 @@
   {
    "id": "dw-world:80029852",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "dw-world",
    "source_name": "DW World",
    "title": "Ukraine's bid for NATO membership and more air defense remains controversial",
@@ -28945,7 +29094,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c6rrg7ggq190o#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Israeli air strike kills Hamas internal security chief in Gaza",
@@ -28967,7 +29116,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c6rrg7ggq190o#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Israeli air strike kills Hamas internal security chief in Gaza",
@@ -29027,7 +29176,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c893rl37ywdgo#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Land mine casualties soar in Syria, two years after war",
@@ -29049,7 +29198,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c893rl37ywdgo#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Land mine casualties soar in Syria, two years after war",
@@ -29155,7 +29304,7 @@
   {
    "id": "dw-world:80034401",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "dw-world",
    "source_name": "DW World",
    "title": "EU enlargement: Why do some EU member states use their vetoes to block the accession of certain candidate countries?",
@@ -29177,7 +29326,7 @@
   {
    "id": "dw-world:80035268",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "dw-world",
    "source_name": "DW World",
    "title": "Why Iran's medicine supply chain is failing",
@@ -29222,7 +29371,7 @@
   {
    "id": "npr-world:https://www.npr.org/2026/11/24/g-s1-154623/albania-jared-kushner-land-deal-protests",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "npr-world",
    "source_name": "NPR World",
    "title": "Who really owns the Albanian land Jared Kushner wants to turn into a 5-star resort?",
@@ -29686,7 +29835,7 @@
   {
    "id": "dw-world:80033025",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "dw-world",
    "source_name": "DW World",
    "title": "Is North Korea holding back on sending Russia more troops?",
@@ -29708,7 +29857,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cmwy868v3nneo#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Russian governor detained in rare criminal case against regional leader",
@@ -29852,7 +30001,7 @@
   {
    "id": "npr-world:https://www.npr.org/2026/11/24/g-s1-155227/up-first-newsletter-nvidia-jensen-huang-trump-ukraine-russia-jimmy-gomez",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "npr-world",
    "source_name": "NPR World",
    "title": "Jensen Huang returns to Nvidia. And, Rep. Gomez resigns amid alleged sexual misconduct",
@@ -29874,7 +30023,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cjqlq2n4np7do#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Car bomb tears through Colombian city wounding more than 20",
@@ -29972,7 +30121,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cm78270l4z7no#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Pope Francis' diary reveals claims he saw the devil three times",
@@ -29994,7 +30143,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cm78270l4z7no#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Pope Francis' diary reveals claims he saw the devil three times",
@@ -30099,7 +30248,7 @@
   {
    "id": "dw-world:80016412",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "dw-world",
    "source_name": "DW World",
    "title": "How cautious investors are struggling to avoid the AI bubble",
@@ -30121,7 +30270,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c9x2er1ry2mzo#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Nato chief vows defence against space threat after Russian nuclear satellite reports",
@@ -30143,7 +30292,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c9x2er1ry2mzo#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Nato chief vows defence against space threat after Russian nuclear satellite reports",
@@ -30226,7 +30375,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cq5y1k8ez407o#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Trump faces backlash after saying he 'convinced' Nvidia to reinstate CEO Jensen Huang",
@@ -30454,7 +30603,7 @@
   {
    "id": "npr-world:https://www.npr.org/2026/11/24/nx-s1-6038806/colombia-water-plants-frailejons",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "npr-world",
    "source_name": "NPR World",
    "title": "Meet Colombia's fuzzy 'water guardians'",
@@ -30476,7 +30625,7 @@
   {
    "id": "npr-world:https://www.npr.org/2026/11/24/nx-s1-6042912/drc-congo-mining-china-copper-colbalt-critical-minerals",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "npr-world",
    "source_name": "NPR World",
    "title": "The human cost of the electric vehicle boom is at the center of a lawsuit in Congo",
@@ -30673,7 +30822,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/videos/cm62p9y3y04qo#2",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Watch: Moment troops raid home and capture Mexican drug lord",
@@ -30996,7 +31145,7 @@
   {
    "id": "dw-world:80025827",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "dw-world",
    "source_name": "DW World",
    "title": "What happens if a nuclear weapon explodes in space?",
@@ -31332,7 +31481,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c63rgpy50x98o#0",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "What Jensen Huang's return teaches China's Xi about Trump",
@@ -31354,7 +31503,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c63rgpy50x98o#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "What Jensen Huang's return teaches China's Xi about Trump",
@@ -31538,7 +31687,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c60rk1yj07xeo#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Bangladesh's ex-PM Sheikh Hasina says she plans to return on 16 December",
@@ -32908,7 +33057,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/videos/ckedq2edqegzo#2",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Cheers and applause as Jensen Huang returns to Nvidia office",
@@ -33231,7 +33380,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c3qj57rkd2k1o#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "King Charles and Elton John pay tribute to Australian music legend Molly Meldrum",
@@ -33394,7 +33543,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cqglr0d5jejxo#3",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Dad who discovered daughter's murder on Facebook feels ignored by South African police",
@@ -33738,7 +33887,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/videos/crd910g5x882o#2",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Outrage after ICE arrest father and daughter at Seattle airport",
@@ -33781,7 +33930,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cm3eg502nxw2o#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Gisèle Pelicot 'humiliated' after nude photos sent to media to promote book",
@@ -33905,7 +34054,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cm894p88jzxpo#3",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "What strike on Russian ship in Libya says about spread of Ukraine war",
@@ -33984,7 +34133,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cq1j6585l5g6o#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Iranian authorities flog singer who performed without hijab, lawyers say",
@@ -34085,7 +34234,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cr930y92dyx4o#1",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Comedian impersonates Trump's dance moves, mocks trade talks at Canada press dinner",
@@ -34235,7 +34384,7 @@
   {
    "id": "dw-world:80020823",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "dw-world",
    "source_name": "DW World",
    "title": "After Japan's APEC snub, what's next for its China ties?",
@@ -34276,7 +34425,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cmze750zg0jeo#3",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "The rise and fall and rise again of Jensen Huang",
@@ -35040,7 +35189,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cw074km48myeo#3",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "'I want to destroy capitalism, not France': On the streets with the French ultra left",
@@ -35340,7 +35489,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/videos/c6wy93q5wwqvo#2",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Ukraine shares video of strikes on Russian ships off Libya",
@@ -36331,7 +36480,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cm75237wlp3lo#3",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "Five takeaways from the failed climate talks COP31",
@@ -37588,7 +37737,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cqe9k09j9jv4o#3",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "San Francisco is enjoying an AI boom, but worries about a crash are growing",
@@ -37861,7 +38010,7 @@
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/videos/cre3dvd1k9y1o#2",
    "kind": "news",
-   "channel": "world",
+   "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
    "title": "'Danger seems greater all the time': Ukrainians search for missing after Russian strikes",
@@ -65885,11 +66034,7 @@
    "published_at": "2026-11-15T12:00:00+08:00",
    "lang": "zh",
    "translated": false,
-   "image": {
-    "url": "media/zaihuapd/45134_1.webp",
-    "width": 314,
-    "height": 560
-   },
+   "image": null,
    "display_title": "BLG 夺 S16 全球总决赛冠军，B站免费送7天大会员",
    "display_summary": "BLG 在 S16 全球总决赛决赛中击败 GEN 夺冠，B站宣布庆祝：11 月 15 日中午 12 点起 24 小时内登录 Bilibili 搜索\"大会员\"即可免费领取，站内直接到账。 哔哩哔哩 12:06更新：群友反馈领取会员受阻，提示“粉丝们热情太高，请稍后再试” 🌸 科技圈· 茶馆 · 投稿",
    "translation_title": "",
