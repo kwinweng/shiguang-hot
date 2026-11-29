@@ -14,8 +14,36 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r requirements-test.txt
       - run: python -m playwright install --with-deps chromium
+      - name: Prepare a private test directory
+        env:
+          RUNNER_TEST_TMP: ${{ runner.temp }}
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          import stat
+
+          # Report the exact ACL-bearing components without reading ACL values.
+          scratch = Path(os.environ['RUNNER_TEST_TMP'])
+          for path in (*reversed(scratch.parents), scratch):
+              info = path.stat()
+              acl = [name for name in os.listxattr(path) if name.startswith('system.posix_acl_')]
+              print(f'{path}: uid={info.st_uid}, mode={stat.S_IMODE(info.st_mode):04o}, ACL={acl}')
+          PY
+          # The runner's home can have an ACL on an ancestor. Try its existing
+          # per-user runtime directory and verify it with the production guard.
+          TEST_TMP=$(mktemp -d "/run/user/$(id -u)/shiguang-tests.XXXXXX")
+          export TEST_TMP
+          python - <<'PY'
+          import os
+          from rebang.private_file import open_private_dir
+
+          os.close(open_private_dir(os.environ['TEST_TMP']))
+          PY
+          # Some tests execute scripts written to the temporary directory.
+          printf '#!/bin/sh\nexit 0\n' > "$TEST_TMP/check-exec"
+          chmod u+x "$TEST_TMP/check-exec"
+          "$TEST_TMP/check-exec"
+          printf 'TMPDIR=%s\n' "$TEST_TMP" >> "$GITHUB_ENV"
       - run: python -m pytest -q -rs
-        # 读登录态文件的代码要求路径每一级都不能被他人写入；Linux 默认的 /tmp 不满足。
-        # runner 上下文只能在步骤级用，不能提到 job 级 env。
-        env: {TMPDIR: '${{ runner.temp }}'}
       - run: node --test tests/*.test.js

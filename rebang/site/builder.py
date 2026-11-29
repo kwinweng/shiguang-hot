@@ -26,6 +26,7 @@ from rebang.contract import schema
 from rebang.site.dedup import fold
 from rebang.site.health import build_health, latest_rows
 from rebang.site.highlights import corroborated_ids
+from rebang.site.legacy_bbc import resolution as legacy_bbc_resolution
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_IN = ROOT / 'var' / 'rebang' / 'in'
@@ -552,6 +553,7 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
         'note': note,
         'public_base': public_base,
         'fixture': report['fallback_fixture'],
+        'legacy_bbc': legacy_bbc_resolution(news, id_index, (data / 'id-index.json').read_bytes()),
         'counts': {'news': len(news), 'posts': len(posts)},
         'health_summary': {
             'total': len(health['sources']),

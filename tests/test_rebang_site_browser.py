@@ -4,6 +4,7 @@
 卡片没有横滑动作只有长按菜单（频道/博主/收藏/热搜）、整页正文 + 返回原位置（页面返回与系统返回）、
 #/item/<id> 深链、旧 #/more/ 链接跳到长流里那一段、底栏、功能模块注册与收藏槽。"""
 import base64
+import hashlib
 import json
 import mimetypes
 import tempfile
@@ -11,7 +12,7 @@ import unittest
 from datetime import timedelta
 from pathlib import Path
 from unittest import mock
-from urllib.parse import unquote, urlsplit
+from urllib.parse import quote, unquote, urlsplit
 
 from rebang.site import builder as site
 from tests.rebang_site_testdata import NOW, envelope, health_inputs, hotsearch, site_items
@@ -778,6 +779,133 @@ class SiteBrowserTests(unittest.TestCase):
         self.assertNotIn('合并前的旧译文', self.page.locator('#articleBody').inner_text())
         self.assertEqual(served['n'], 1)
         self.assertEqual(served.get('world', 0), 0)
+
+    def serve_bbc_proof(self, index, decision, intercept, *,
+                        original='https://www.bbc.co.uk/news/articles/c8wy5p4gdnwvo'):
+        old_id = f'bbc-world:{original}#0'
+        raw = json.dumps(index).encode()
+        meta = json.loads((self.out / 'data/meta.json').read_text(encoding='utf-8'))
+        meta['legacy_bbc'] = {'schema': 'rebang.legacy-bbc/1', 'index_sha256': hashlib.sha256(raw).hexdigest(),
+                              'decisions': {old_id: decision}}
+        external = []
+
+        def patch(route):
+            url = urlsplit(route.request.url)
+            if url.netloc == 'www.bbc.co.uk' and route.request.is_navigation_request():
+                external.append(route.request.url)
+                return route.fulfill(body='BBC original (offline stub)')
+            if url.netloc == 'rebang.test':
+                if url.path == '/data/meta.json':
+                    return route.fulfill(json=meta)
+                if intercept(route, url.path, raw):
+                    return
+            return self.page_route(route)
+
+        self.page.unroute('**/*')
+        self.page.route('**/*', patch)
+        return '#/item/' + quote(old_id, safe=''), external
+
+    def test_verified_retired_bbc_deep_link_opens_original(self):
+        original = 'https://www.bbc.co.uk/news/articles/c8wy5p4gdnwvo'
+        def intercept(route, path, raw):
+            if path == '/data/id-index.json':
+                route.fulfill(body=raw)
+                return True
+        link, external = self.serve_bbc_proof({'other:1': 'meta.json'}, {'retired': original}, intercept)
+        self.page.goto('https://rebang.test/index.html' + link)
+        self.page.wait_for_url(original, timeout=7000)
+        self.assertEqual(external, [original])
+
+    def test_missing_renumbered_bbc_id_cannot_be_marked_retired_by_metadata(self):
+        original = 'https://www.bbc.co.uk/news/articles/ckp80jyz6dl8o'
+
+        def intercept(route, path, raw):
+            if path == '/data/id-index.json':
+                route.fulfill(body=raw)
+                return True
+
+        link, external = self.serve_bbc_proof({'other:1': 'meta.json'}, {'retired': original}, intercept,
+                                              original=original)
+        self.open(link)
+        self.page.get_by_text('这条已经不在最近一次发布的数据里了。', exact=True).wait_for(timeout=2000)
+        self.assertEqual(external, [])
+
+    def test_unknown_bbc_id_cannot_be_added_by_release_metadata(self):
+        original = 'https://www.bbc.co.uk/news/articles/notoneofthe15'
+
+        def intercept(route, path, raw):
+            if path == '/data/id-index.json':
+                route.fulfill(body=raw)
+                return True
+        link, external = self.serve_bbc_proof({'other:1': 'meta.json'}, {'retired': original}, intercept,
+                                              original=original)
+        self.open(link)
+        self.page.get_by_text('这条已经不在最近一次发布的数据里了。', exact=True).wait_for(timeout=2000)
+        self.assertEqual(external, [])
+
+    def test_bbc_page_503_does_not_use_bad_retry_or_redirect(self):
+        original = 'https://www.bbc.co.uk/news/articles/c8wy5p4gdnwvo'
+        old_id = f'bbc-world:{original}#0'
+        hits = []
+
+        def intercept(route, path, raw):
+            if path == '/data/id-index.json':
+                hits.append('index')
+                route.fulfill(body=raw if hits == ['index'] else b'{"error":"index unavailable"}')
+                return True
+            if path == '/data/channel/current/page-999.json':
+                hits.append('503')
+                route.fulfill(status=503)
+                return True
+        link, external = self.serve_bbc_proof({old_id: 'channel/current/page-999.json'}, {'retired': original}, intercept)
+        self.open(link)
+        self.page.get_by_text('这条已经不在最近一次发布的数据里了。', exact=True).wait_for()
+        self.assertEqual(hits, ['index', '503'])
+        self.assertEqual(external, [])
+
+    def test_bbc_rejects_bad_or_incomplete_index_even_with_retirement_marker(self):
+        original = 'https://www.bbc.co.uk/news/articles/c8wy5p4gdnwvo'
+        for corrupt in (b'{"error":"index unavailable"}', b'{}', b'<html>503</html>', b'{'):
+            with self.subTest(corrupt=corrupt):
+                def intercept(route, path, raw):
+                    if path == '/data/id-index.json':
+                        route.fulfill(body=corrupt)
+                        return True
+                link, external = self.serve_bbc_proof({'other:1': 'meta.json'}, {'retired': original}, intercept)
+                self.page.goto('https://rebang.test/index.html')
+                self.open(link)
+                self.page.get_by_text('这条已经不在最近一次发布的数据里了。', exact=True).wait_for()
+                self.assertEqual(external, [])
+
+    def test_stale_lookup_cannot_redirect_newer_indexed_bbc_link(self):
+        original = 'https://www.bbc.co.uk/news/articles/c8wy5p4gdnwvo'
+        old_id = f'bbc-world:{original}#0'
+        pending = []
+        indexed = {'old:lookup': 'channel/current/page-998.json', old_id: 'channel/current/page-999.json'}
+
+        def intercept(route, path, raw):
+            if path == '/data/id-index.json' and not pending:
+                pending.append(route)
+                return True
+            if path == '/data/id-index.json':
+                route.fulfill(body=raw)
+                return True
+            if path == '/data/channel/current/page-999.json':
+                pending.append(route)
+                return True
+        link, external = self.serve_bbc_proof(indexed, {'retired': original}, intercept)
+        self.open('#/item/old%3Alookup')
+        self.page.evaluate('(hash) => location.hash = hash', link)
+        for _ in range(100):
+            if len(pending) >= 2:
+                break
+            self.page.wait_for_timeout(10)
+        self.assertEqual(len(pending), 2)
+        with self.page.expect_request('**/data/channel/current/page-998.json*'):
+            pending[0].fulfill(json={'old:lookup': indexed['old:lookup']})
+        pending[1].fulfill(status=503)
+        self.page.get_by_text('这条已经不在最近一次发布的数据里了。', exact=True).wait_for()
+        self.assertEqual(external, [])
 
     def test_stale_id_index_pointing_at_wrong_page_is_refetched(self):
         """旧索引指向的分页里已经没有这条（合并后条目挪了页）：重取新索引，仍在新站的文章链接照样能打开。"""
