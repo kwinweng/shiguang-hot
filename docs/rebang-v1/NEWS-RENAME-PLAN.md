@@ -89,7 +89,7 @@ check_dir=$(mktemp -d)
 
 - 公网 GET 首页、JS/CSS、图片/视频、深链、热搜当日和归档、manifest、`robots.txt`，核对页面 meta、HTTP `X-Robots-Tag` 和不公开的 `/mail/`、`/archive/`、`/__login/`、`/api/`。记录 `data_at`、`built_at`、数据数量和 `published=true` 的对应自然接收（每 20 分钟另有最多 90 秒抖动，按现装计时器实值）。旧网页能加载和源版本推进都要通过。
 - 回退保留独立已验证静态树、相应 gh-pages SHA、已合入配置与所有运行数据增量。`news-sync-previous` 会随下一轮成功被替换。代码用 revert 合并，按原发布链自然验证；旧包回退通过正常快进生成兼容内容，不强推。新旧 nginx 指向必须与服务器活跃静态树、下一包同时相容。需要紧急切静态树时，在原子交换能力、已确认无在途接收和专门批准下执行，保留失败树供排查。发现 `.git/mac-publish/HALT` 按 0.5 步手册核对 ref、数据库和公网后再恢复。
-- 复核材料只给必要 diff、去敏验收点与回退。涉及发布、数据库或用户数据、密钥、权限时按全局规则做异家族只读复核，指定具体可用模型并核实实际执行信息，通常最多两轮。使用 Codex 复核时采用 `runtimeMode:"approval-required"`，在工作区前后运行 `/Volumes/kwin_SSD/Development/t3_personal_bot/scripts/review-guard snapshot|verify <工作区>`。缺这些证据时复核记为未完成。纯文档本页只供排期。
+- 复核材料只给必要 diff、去敏验收点与回退。涉及发布、数据库或用户数据、密钥、权限时按全局规则做异家族只读复核，指定具体可用模型并核实实际执行信息，轮次按「2+1」。使用 Codex 复核时采用 `runtimeMode:"approval-required"`，在工作区前后运行 `/Volumes/kwin_SSD/Development/t3_personal_bot/scripts/review-guard snapshot|verify <工作区>`。缺这些证据时复核记为未完成。纯文档本页只供排期。
 
 ## 八段串行实施
 

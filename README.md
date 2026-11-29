@@ -16,7 +16,7 @@
 2. [`HANDOFF.md`](HANDOFF.md)：现在做到哪、下一步。
 3. [`DECISIONS.md`](DECISIONS.md) / [`NOT-DOING.md`](NOT-DOING.md)：阿欢亲口定的事和定了不做的事。
 4. v11：[`docs/rebang-v1/CONTRACT.md`](docs/rebang-v1/CONTRACT.md)（数据契约）、[`docs/rebang-v1/MODULES.md`](docs/rebang-v1/MODULES.md)（各模块入口、输入输出、已知缺口）、[`docs/rebang-v1/OPERATIONS.md`](docs/rebang-v1/OPERATIONS.md)（发布链路、服务器、回退）。
-5. 采集与发布：[`docs/BOX-SCRAPER-CUTOVER.md`](docs/BOX-SCRAPER-CUTOVER.md)（`tools/box_scrape.sh`）、[`docs/SOURCE-FETCH-OPERATIONS.md`](docs/SOURCE-FETCH-OPERATIONS.md)（逐来源小时配额、blocked）、[`deploy/README.md`](deploy/README.md)（服务器 news-sync）。
+5. 采集与发布：[`docs/BOX-SCRAPER-CUTOVER.md`](docs/BOX-SCRAPER-CUTOVER.md)（`tools/box_scrape.sh`，旧盒子流程；现行发布见 [`MAC-PUBLISH.md`](docs/rebang-v1/MAC-PUBLISH.md)）、[`docs/SOURCE-FETCH-OPERATIONS.md`](docs/SOURCE-FETCH-OPERATIONS.md)（逐来源小时配额、blocked）、[`deploy/README.md`](deploy/README.md)（服务器 news-sync）。
 
 ## 关键位置
 
