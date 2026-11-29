@@ -1,5 +1,7 @@
 # Box 采集与发布（`tools/box_scrape.sh`）
 
+> 这是旧盒子的流程。线上发布 11/25 起在 Mac mini（见 [`rebang-v1/MAC-PUBLISH.md`](rebang-v1/MAC-PUBLISH.md)），代码固定版本；下文「合并到 main 的代码下一轮生效」只适用于盒子，不能据此判断合并已上线。
+
 2026-10 从 GitHub Actions 迁到盒子（PR A / step 0）。现在 TG 采集、`tg.db` 提交和 gh-pages 发布都由这里完成；GitHub Actions（`.github/workflows/hourly.yml`）只剩手动跑测试，没有构建、部署或 Pages 写权限。
 
 ## 现状
