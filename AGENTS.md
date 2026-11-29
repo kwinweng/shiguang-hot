@@ -22,9 +22,9 @@
 ## 开发验收
 
 - 先跑和改动相关的聚焦用例。全量验收在含本次改动的隔离工作区（T3 worktree）里跑，不在 `/Volumes/kwin_SSD/Development/shiguang-hot` 原目录跑：
-  - Python 用 3.11+，本机默认 `python3` 缺 pytest。用 `uv run --python 3.11 --with pytest --with pillow --with beautifulsoup4 --with playwright --with lxml --with segno python -m pytest -q -rs`（2026-11-24 试跑：464 过、2 跳过）。离线浏览器用例需要本机已装 Playwright 的 Chromium。
+  - Python 用 3.11+，本机默认 `python3` 缺 pytest。用 `uv run --python 3.11 --with-requirements requirements-test.txt python -m pytest -q -rs`（测试依赖只列在 `requirements-test.txt`，手动检查工作流装同一份）。离线浏览器用例需要本机已装 Playwright 的 Chromium。
   - 前端跑 `node --test tests/*.test.js`。
-- 浏览器测试会改写 `docs/rebang-v1/evidence/history-favorites-search/` 的三张截图，不要提交这些截图改动。`test_news_browser` 的胶囊时钟用例偶发失败，重跑即过。
+- 浏览器测试的截图默认写进临时目录，不改动 `docs/rebang-v1/evidence/history-favorites-search/` 的三张留档；要刷新留档才设 `REBANG_EVIDENCE_DIR=docs/rebang-v1/evidence/history-favorites-search`。全量 pytest 结束时会检查已跟踪文件，测试改了就判失败（`tests/conftest.py`）。`test_news_browser` 的胶囊时钟用例偶发失败，重跑即过。
 - 失败先在改动前的同一提交上复现，复现了才算旧问题；不要沿用文档里的旧基线。
 - 测试不跑采集、推送、发布，不连真实账号。
 
