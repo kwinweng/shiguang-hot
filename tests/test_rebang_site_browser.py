@@ -491,6 +491,31 @@ class SiteBrowserTests(unittest.TestCase):
         self.page.locator('#articleBody').wait_for()
         self.assertFalse(self.page.evaluate('!!document.querySelector("#zoomStage") && getComputedStyle(document.querySelector("#zoomStage")).display !== "none" && document.querySelector("#zoomStage").offsetHeight > 0'), '点列表大图进详情，不直接放大')
 
+    def test_list_word_count_matches_pending_article_at_narrow_width(self):
+        def with_pending_article(route):
+            path = self.out / 'data/channel/current/page-1.json'
+            data = json.loads(path.read_text(encoding='utf-8'))
+            data['items'][0].update(
+                source_id='bbc-world', kind='news', lang='en', title='English headline',
+                summary='English preview', body='Original article. ' * 30, blocks=[],
+                image={'url': 'https://img.test/rss.png', 'width': 64, 'height': 64},
+                translated=True, translation={
+                    'title': '中文标题', 'summary': '中文摘要。', 'summary_source': 'English preview',
+                },
+            )
+            route.fulfill(json=data)
+
+        self.page.set_viewport_size({'width': 320, 'height': 844})
+        self.page.route('**/data/channel/current/page-1.json*', with_pending_article)
+        self.open()
+        row = self.page.locator('.ch-sec[data-ch=current] .feed-row').first
+        count = row.locator('.word-count')
+        self.assertEqual(count.inner_text(), '约 9 字 · 原文约 495 字，译文未好')
+        self.assertTrue(count.evaluate('el => el.scrollWidth <= el.clientWidth + 1'))
+        row.locator('h3').click()
+        self.assertEqual(self.page.locator('#articleBody .art-title').inner_text(), '中文标题')
+        self.assertEqual(self.page.locator('#articleBody .art-text').inner_text(), '中文摘要。')
+
     def inject_rows(self, items, width=390):
         self.page.set_viewport_size({'width': width, 'height': 844})
         self.page.evaluate("""items => { const list = document.querySelector('.ch-sec[data-ch=current] .feed-list');
