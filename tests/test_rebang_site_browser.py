@@ -781,7 +781,7 @@ class SiteBrowserTests(unittest.TestCase):
         self.assertEqual(served.get('world', 0), 0)
 
     def serve_bbc_proof(self, index, decision, intercept, *,
-                        original='https://www.bbc.co.uk/news/articles/ckp80jyz6dl8o'):
+                        original='https://www.bbc.co.uk/news/articles/c8wy5p4gdnwvo'):
         old_id = f'bbc-world:{original}#0'
         raw = json.dumps(index).encode()
         meta = json.loads((self.out / 'data/meta.json').read_text(encoding='utf-8'))
@@ -806,7 +806,7 @@ class SiteBrowserTests(unittest.TestCase):
         return '#/item/' + quote(old_id, safe=''), external
 
     def test_verified_retired_bbc_deep_link_opens_original(self):
-        original = 'https://www.bbc.co.uk/news/articles/ckp80jyz6dl8o'
+        original = 'https://www.bbc.co.uk/news/articles/c8wy5p4gdnwvo'
         def intercept(route, path, raw):
             if path == '/data/id-index.json':
                 route.fulfill(body=raw)
@@ -815,6 +815,20 @@ class SiteBrowserTests(unittest.TestCase):
         self.page.goto('https://rebang.test/index.html' + link)
         self.page.wait_for_url(original, timeout=7000)
         self.assertEqual(external, [original])
+
+    def test_missing_renumbered_bbc_id_cannot_be_marked_retired_by_metadata(self):
+        original = 'https://www.bbc.co.uk/news/articles/ckp80jyz6dl8o'
+
+        def intercept(route, path, raw):
+            if path == '/data/id-index.json':
+                route.fulfill(body=raw)
+                return True
+
+        link, external = self.serve_bbc_proof({'other:1': 'meta.json'}, {'retired': original}, intercept,
+                                              original=original)
+        self.open(link)
+        self.page.get_by_text('这条已经不在最近一次发布的数据里了。', exact=True).wait_for(timeout=2000)
+        self.assertEqual(external, [])
 
     def test_unknown_bbc_id_cannot_be_added_by_release_metadata(self):
         original = 'https://www.bbc.co.uk/news/articles/notoneofthe15'
@@ -830,7 +844,7 @@ class SiteBrowserTests(unittest.TestCase):
         self.assertEqual(external, [])
 
     def test_bbc_page_503_does_not_use_bad_retry_or_redirect(self):
-        original = 'https://www.bbc.co.uk/news/articles/ckp80jyz6dl8o'
+        original = 'https://www.bbc.co.uk/news/articles/c8wy5p4gdnwvo'
         old_id = f'bbc-world:{original}#0'
         hits = []
 
@@ -850,7 +864,7 @@ class SiteBrowserTests(unittest.TestCase):
         self.assertEqual(external, [])
 
     def test_bbc_rejects_bad_or_incomplete_index_even_with_retirement_marker(self):
-        original = 'https://www.bbc.co.uk/news/articles/ckp80jyz6dl8o'
+        original = 'https://www.bbc.co.uk/news/articles/c8wy5p4gdnwvo'
         for corrupt in (b'{"error":"index unavailable"}', b'{}', b'<html>503</html>', b'{'):
             with self.subTest(corrupt=corrupt):
                 def intercept(route, path, raw):
@@ -864,7 +878,7 @@ class SiteBrowserTests(unittest.TestCase):
                 self.assertEqual(external, [])
 
     def test_stale_lookup_cannot_redirect_newer_indexed_bbc_link(self):
-        original = 'https://www.bbc.co.uk/news/articles/ckp80jyz6dl8o'
+        original = 'https://www.bbc.co.uk/news/articles/c8wy5p4gdnwvo'
         old_id = f'bbc-world:{original}#0'
         pending = []
         indexed = {'old:lookup': 'channel/current/page-998.json', old_id: 'channel/current/page-999.json'}

@@ -987,16 +987,22 @@
   let articleGen = 0;   // 每次实际打开/关闭正文时递增，给右滑关闭动画绑定当前正文实例
   // Release metadata may choose a disposition, but cannot add a route to this inventory.
   // Keep in sync with rebang/site/legacy_bbc.py; covered by the historical snapshot check.
-  const legacyBbcIds = new Set([
-    '/news/articles/ckp80jyz6dl8o#0', '/news/articles/cm15ekqvlezeo#0',
-    '/news/articles/cm5y10yydln3o#0', '/news/articles/cvwy08g70ldko#0',
+  const bbcLegacyId = path => 'bbc-world:https://www.bbc.co.uk' + path;
+  const retiredBbcIds = new Set([
     '/news/articles/cwp9d85mlp88o#1', '/news/articles/cq36gk151xkdo#1',
     '/news/articles/cqkgr4g5nrnlo#1', '/news/articles/cmx2898wq2qjo#1',
     '/news/articles/c8wy5p4gdnwvo#0', '/news/articles/ckd71ypy9e8eo#1',
     '/news/articles/c820q9wgrpyyo#1', '/news/articles/cmy49de4xx1zo#1',
     '/news/articles/cq3dgpy9lem3o#1', '/news/articles/cw074p95ye5do#1',
     '/news/videos/cq808d704m22o#2',
-  ].map(path => 'bbc-world:https://www.bbc.co.uk' + path));
+  ].map(bbcLegacyId));
+  const legacyBbcIds = new Set([
+    ...retiredBbcIds,
+    ...[
+      '/news/articles/ckp80jyz6dl8o#0', '/news/articles/cm15ekqvlezeo#0',
+      '/news/articles/cm5y10yydln3o#0', '/news/articles/cvwy08g70ldko#0',
+    ].map(bbcLegacyId),
+  ]);
   // Use an isolated, release-bound lookup for these reviewed BBC routes only.
   // A failed request never turns into an absence result, and shared idIndex is not consulted.
   async function resolveLegacyBbc(id, proof) {
@@ -1028,7 +1034,7 @@
         return {};
       }
       // Only the exact original BBC address carried by this reviewed ID is allowed.
-      if (decision.retired === match[1]) return {original: match[1]};
+      if (retiredBbcIds.has(id) && decision.retired === match[1]) return {original: match[1]};
     } catch (e) { /* Unavailable or invalid data is never evidence of retirement. */ }
     return {};
   }
