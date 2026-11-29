@@ -27,4 +27,4 @@
 - Pages 合并前重查（2026-11-29）：Pages 源为 `gh-pages` 分支根目录（legacy），`main` 上唯一工作流 `hourly.yml` 只手动触发；最近 10 次 Pages 构建都来自 `gh-pages`。合 `main` 不触发 Pages。发布器 `tools/mac_publish.py` 容许 `main` 正常前进（不动 `gh-pages`、`tg.db`）而不写 HALT，本块不碰两者。
 - R3 对应补丁的 macOS 全量 `uv run --python 3.11 --with-requirements requirements-test.txt python -m pytest -q -rs` 退出 0：985 项通过、2 项跳过（需要 Linux `flock/renameat2`；工作区无真实 `var/rebang/in`）、4 条告警，另有 157 个子用例通过，用时 220.61 秒。
 - Linux 未验收（未找到可用的隔离 Linux 环境）。阿欢 2026-11-29 08:15（经小玉米转达）原话：「资讯第3块：这次只用 Mac 测试结果就算验收通过，合并到 main（不部署）」。豁免只限本块本次。手动工作流改动后的 Linux 实际运行仍未验证。
-- 合并前在 macOS 重跑全量：Python 985 项通过、2 项跳过、157 个子用例通过、4 条告警，退出 0（257.00 秒）；Node 109 项通过。`origin/main` 仍是 `6f2f53fbb`。Pages 重查结果同上，合 `main` 不触发发布。经合并请求合入，不部署、不启动工作流、不动发布器。
+- 合并前在 macOS 重跑全量：Python 985 项通过、2 项跳过、157 个子用例通过、4 条告警，退出 0（257.00 秒）；Node 109 项通过。当时经 `origin` 看到的 `main` 仍是 `6f2f53fbb`，这是旧状态：GitHub 上已到 `83d4695b7`（多 8 个只改 `tg.db` 的数据提交）。已把它合进分支，在合并后的内容上再跑一遍：Python 985 项通过、2 项跳过、157 个子用例通过（198.89 秒），Node 109 项通过。Pages 重查结果同上，合 `main` 不触发发布。经合并请求合入，不部署、不启动工作流、不动发布器。
