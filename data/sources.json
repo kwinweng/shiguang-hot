@@ -45493,7 +45493,7 @@
         {
           "category": "财经",
           "day": "2026-10-30",
-          "hot": true,
+          "hot": false,
           "hour": "2026-10-30 21:00",
           "id": "434a26553d039dadcc71",
           "image": "",
@@ -71610,8 +71610,24 @@
     },
     {
       "id": "freechinese",
-      "last_update": "2026-11-29T18:24:09+08:00",
+      "last_update": "2026-11-29T20:59:29+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-11-29",
+          "hot": false,
+          "hour": "2026-11-29 20:00",
+          "id": "e292a870fc016db98232",
+          "image": "media/freechinese/113653_1.webp",
+          "link": "https://t.me/freechinese/113653",
+          "source": "freechinese",
+          "source_name": "FREE 中文",
+          "summary": "“哦，我的天，中国，你做到了。”",
+          "text": "“哦，我的天，中国，你做到了。”",
+          "time": "2026-11-29T20:59:29+08:00",
+          "title": "劳斯莱斯要价1000英镑买两把备用雨伞，所以他从中国订了一对49英镑的，结果不知怎的，它们完美贴合 😭🔥",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-11-29",
@@ -86366,10 +86382,10 @@
         }
       ],
       "name": "FREE 中文",
-      "seven_day_count": 85,
+      "seven_day_count": 86,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 15,
+      "today_count": 16,
       "type": "telegram",
       "url": "https://t.me/freechinese"
     },
@@ -87119,7 +87135,7 @@
           "hot": false,
           "hour": "2026-11-15 21:00",
           "id": "c436fd78f75c2a4eb09a",
-          "image": "media/TimeHorizonX/1973_1.webp",
+          "image": "",
           "link": "https://t.me/TimeHorizonX/1973",
           "source": "TimeHorizonX",
           "source_name": "Time经济观察",
@@ -87135,7 +87151,7 @@
           "hot": false,
           "hour": "2026-11-15 20:00",
           "id": "ad6823845c5a9c04f948",
-          "image": "media/TimeHorizonX/1972_1.webp",
+          "image": "",
           "link": "https://t.me/TimeHorizonX/1972",
           "source": "TimeHorizonX",
           "source_name": "Time经济观察",
@@ -111208,8 +111224,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-11-29T19:28:48+08:00",
+      "last_update": "2026-11-29T21:08:58+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-11-29",
+          "hot": false,
+          "hour": "2026-11-29 21:00",
+          "id": "42375b1d3052c38b6a6b",
+          "image": "media/zaihuapd/45436_1.webp",
+          "link": "https://t.me/zaihuapd/45436",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "inclusionAI 发布万亿参数大模型 Ling-1T，号称首个旗舰级非思维链模型 inclusionAI 发布了 Ling-1T，这是 Ling 2.0 系列中首个旗舰级非思维链模型，拥有 1 万亿总参数和每个 token 约 500 亿活跃参数。该模型基于 Ling 2.0 架构构建，在超过 20 万亿高质量推理密集型 token 上进行预训练，支持最多 128K 上下文长度。 Ling-1T 在代码生成、软件开发、竞赛级数学、专业数学和逻辑推理等多个复杂推理基准测试中表现出色，与 GPT-5…",
+          "text": "inclusionAI 发布万亿参数大模型 Ling-1T，号称首个旗舰级非思维链模型 inclusionAI 发布了 Ling-1T，这是 Ling 2.0 系列中首个旗舰级非思维链模型，拥有 1 万亿总参数和每个 token 约 500 亿活跃参数。该模型基于 Ling 2.0 架构构建，在超过 20 万亿高质量推理密集型 token 上进行预训练，支持最多 128K 上下文长度。 Ling-1T 在代码生成、软件开发、竞赛级数学、专业数学和逻辑推理等多个复杂推理基准测试中表现出色，与 GPT-5…",
+          "time": "2026-11-29T21:08:58+08:00",
+          "title": "inclusionAI 发布万亿参数大模型 Ling-1T，号称首个旗舰级非思维链模型 inclusionAI 发布了 Ling-1T，这是 Ling 2.0 系列中首个旗…",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-11-29",
@@ -120701,7 +120733,7 @@
         {
           "category": "科技",
           "day": "2026-10-30",
-          "hot": true,
+          "hot": false,
           "hour": "2026-10-30 20:00",
           "id": "9ac4bea6aee5acfae1e8",
           "image": "",
@@ -127980,10 +128012,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 126,
+      "seven_day_count": 127,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 12,
+      "today_count": 13,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
