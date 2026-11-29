@@ -228,13 +228,49 @@
     }
     return {text: out, more: true};
   }
-  /** 列表一行元信息（A2）：平台图标 · 来源 · 译 / 重点 ……时间靠右。浏览、评论数只在详情里看。 */
+  function articleBlocks(item, d) {
+    return d.blocks || ((d.bodyPending || (isWebNews(item) && d.translated)) ? null : item.blocks);
+  }
+  // JS 的 \s 不含 Unicode White_Space 中的 U+0085（NEL）。
+  const COUNT_SPACE = /[\s\u0085]/g;
+  function visibleLength(text) { return [...text.replace(COUNT_SPACE, '')].length; }
+  function articleLength(title, parts) {
+    const texts = parts.filter(text => typeof text === 'string' && /[^\s\u0085]/.test(text));
+    if (!texts.length) return null;
+    const norm = text => text.replace(/[【】\s\u0085]/g, '');
+    const first = texts[0].replace(/^[\s\u0085]+/, '');
+    const newline = first.indexOf('\n');
+    const heading = newline < 0 ? first : first.slice(0, newline);
+    const bracketed = first.match(/^【([^】]+)】/);
+    if (norm(title) && norm(title) === norm(heading)) {
+      texts[0] = newline < 0 ? '' : first.slice(newline + 1);
+    } else if (bracketed && norm(title) === norm(bracketed[1])) {
+      texts[0] = first.slice(bracketed[0].length);
+    }
+    return visibleLength(title) + texts.reduce((count, text) => count + visibleLength(text), 0);
+  }
+  function wordCountHTML(item, d) {
+    const pending = d.bodyPending && !d.blocks?.length;
+    const blocks = articleBlocks(item, d);
+    const parts = pending ? [d.summary] : blocks?.length ? blocks.flatMap(b => blockText(b, false)) : [d.body || d.summary];
+    const count = isBareForward(item) && !pending && !blocks?.length
+      ? articleLength('', [item.quote.text]) : articleLength(d.title, parts);
+    if (pending && d.orig) {
+      const original = item.blocks?.length ? item.blocks.flatMap(b => blockText(b, false)) : [d.orig.body || d.orig.summary];
+      const originalCount = articleLength(d.orig.title, original);
+      if (originalCount !== null) {
+        return `<span class="word-count pending">约 ${count ?? visibleLength(d.title)} 字 · 原文约 ${originalCount} 字，译文未好</span>`;
+      }
+    }
+    return `<span class="word-count">${count === null ? '无正文' : `${count} 字`}</span>`;
+  }
+  /** 列表元信息：平台、来源、标签、字数和时间。浏览、评论数只在详情里看。 */
   function metaLine(item, d) {
     const p = platformOf(item);
     const logo = p ? `<img class="plat" src="${esc(p.icon)}" alt="${esc(p.label)}" title="${esc(p.label)}" width="16" height="16">` : '';
     const hl = item.highlight ? '<span class="tag hl">重点</span>' : '';
     const mt = d.translated ? `<span class="tag mt-badge" title="${esc(d.label)}">译</span>` : '';
-    return `<div class="f-meta">${logo}<span class="src">${esc(item.source_name)}</span>${mt}${hl}<span class="when">${esc(fmtWhen(item.published_at))}</span></div>`;
+    return `<div class="f-meta">${logo}<span class="src">${esc(item.source_name)}</span>${mt}${hl}${wordCountHTML(item, d)}<span class="when">${esc(fmtWhen(item.published_at))}</span></div>`;
   }
   /** TG 互动：表情回应 + 浏览数 + 评论数（都来自 t.me 公开页面；没有就不显示，不编） */
   function tgStatsHTML(item, full) {
@@ -316,7 +352,7 @@
   }
   function heroHTML(item) {
     const d = display(item);
-    return `<article class="hero" data-id="${esc(item.id)}"><img src="${esc(item.image.url)}" alt="" data-zoom="${esc(item.image.url)}"><div class="cap"><div class="src">${esc(item.source_name)}${d.translated ? ' · ' + esc(d.label) : ''}</div><h3>${esc(d.title)}</h3>${dupHTML(item)}</div></article>`;
+    return `<article class="hero" data-id="${esc(item.id)}"><img src="${esc(item.image.url)}" alt="" data-zoom="${esc(item.image.url)}"><div class="cap"><div class="src">${esc(item.source_name)}${d.translated ? ' · ' + esc(d.label) : ''}</div><h3>${esc(d.title)}</h3>${wordCountHTML(item, d)}${dupHTML(item)}</div></article>`;
   }
   function bannerHTML(slug, items) {
     if (!items || !items.length) return '';
@@ -541,7 +577,7 @@
     return safeBot === null ? null : {appH: null, safeBot};
   }
 
-  const Lib = {TZ, NO_SUMMARY, NO_BODY, BODY_PENDING, HOT_FAIL, esc, beijingDate, fmtTime, fmtWhen, fmtFull, dayLabel, fmtDay, fmtRefreshed, fmtN, display, isWebNews, thumbOk, coverOk, excerpt, setSourcePlatforms,
+  const Lib = {TZ, NO_SUMMARY, NO_BODY, BODY_PENDING, HOT_FAIL, esc, beijingDate, fmtTime, fmtWhen, fmtFull, dayLabel, fmtDay, fmtRefreshed, fmtN, display, articleBlocks, isWebNews, thumbOk, coverOk, excerpt, setSourcePlatforms,
     tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, blocksHTML, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, comparePosts, xCommentsHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry};
   if (typeof module !== 'undefined' && module.exports) module.exports = Lib;
   else root.RebangLib = Lib;

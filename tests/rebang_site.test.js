@@ -10,9 +10,38 @@ test('无图卡片：标题 + 摘要 + 来源时间；没有摘要如实说明',
   const html = L.feedRowHTML({...base, image: null});
   assert.match(html, /class="feed-row noimg"/);
   assert.match(html, /<h3>标题<\/h3><p class="sum">摘要<\/p>/);
-  assert.match(html, /竹新社<\/span><span class="when">11月15日 19:00<\/span>/);
+  assert.match(html, /竹新社<\/span><span class="word-count">4 字<\/span><span class="when">11月15日 19:00<\/span>/);
   assert.match(L.feedRowHTML({...base, summary: ''}), /<p class="sum none">这条没有正文摘要。<\/p>/);
   assert.doesNotMatch(L.feedRowHTML({...base, summary: '', image: {url: 'https://i/a.jpg', width: 200, height: 100}}), /这条没有正文摘要/);
+});
+
+test('列表和头图按实际正文计字，正文有标题时只算一次', () => {
+  const item = {...base, title: '标题', summary: '这条摘要不参与计算', body: '\n【标 题】\n𠮷 2。'};
+  assert.match(L.feedRowHTML(item), /class="word-count">5 字</);
+  assert.match(L.heroHTML({...item, image: {url: 'media/a.webp'}}), /class="word-count">5 字</);
+  assert.match(L.feedRowHTML({...item, body: '标题重写了。'}), /class="word-count">8 字</);
+  assert.match(L.feedRowHTML({...item, title: '北京', body: '北京：今天降温。'}), /class="word-count">10 字</);
+  assert.match(L.feedRowHTML({...item, title: '北京', body: '\u0085甲\u0085乙'}), /class="word-count">4 字</);
+  assert.match(L.feedRowHTML({...item, body: '\u0085', summary: ''}), /class="word-count">无正文</);
+  assert.match(L.feedRowHTML({...item, body: '【标题】𠮷 2。'}), /class="word-count">5 字</);
+  assert.match(L.feedRowHTML({...item, body: '标题'}), /class="word-count">2 字</);
+  assert.match(L.feedRowHTML({...item, body: '', summary: ''}), /class="word-count">无正文</);
+});
+
+test('待译字数区分当前能读的中文和原文，完成后只算中文全文', () => {
+  const item = {...base, source_id: 'bbc-world', lang: 'en', title: 'A title', summary: 'An English preview',
+    body: 'Unused plain body', blocks: [{type: 'p', text: 'A title'}, {type: 'p', text: 'Long English article. '.repeat(25)}],
+    translated: true, translation: {title: '短标题', summary: '中文 摘要。', summary_source: 'An English preview'}};
+  assert.match(L.feedRowHTML(item), /约 8 字 · 原文约 481 字，译文未好/);
+  const summaryOnly = {...item, source_id: 'tnews365', body: '', blocks: [], summary: 'Long preview. '.repeat(30),
+    translation: {...item.translation, body_pending: true}};
+  assert.match(L.feedRowHTML(summaryOnly), /约 8 字 · 原文约 366 字，译文未好/);
+  const translation = {...item.translation, body: '纯文本备用稿。', blocks: [
+    {type: 'h', text: '短标题'}, {type: 'ul', items: ['第 1 条。', '第 2 条。']}, {type: 'img', alt: '不显示的替代文字'},
+  ]};
+  const row = L.feedRowHTML({...item, translation});
+  assert.match(row, /class="word-count">11 字</);
+  assert.doesNotMatch(row, /译文未好/);
 });
 
 test('有图卡片：大图在上、小图在右；有地址就显示，不再用短边限制挡住列表图', () => {

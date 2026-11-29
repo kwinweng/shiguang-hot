@@ -873,6 +873,10 @@ html.app-fullscreen .health-view{bottom:auto;height:var(--app-h)}
 .feed-row .f-meta .plat{width:16px;height:16px;flex:none;margin-right:6px;border-radius:50%}
 .feed-row .f-meta .when{margin-left:auto;padding-left:8px;font-variant-numeric:tabular-nums}
 .feed-row .f-meta .when::before{content:none}
+.word-count{font-variant-numeric:tabular-nums}
+.feed-row .f-meta .word-count.pending{flex:0 0 100%;order:1;white-space:normal;overflow-wrap:anywhere}
+.feed-row .f-meta .word-count.pending::before{content:none}
+.hero .word-count{display:block;font-size:var(--text-xs);color:#fff;margin-top:3px;overflow-wrap:anywhere}
 /* 已读：标题变浅但仍读得清，并在时间后标一个「已读」 */
 .feed-row.read h3{color:var(--mute)!important}
 .feed-row.read .sum{color:var(--mute)}
