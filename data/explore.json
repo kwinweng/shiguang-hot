@@ -1,6 +1,20 @@
 {
   "messages": [
     {
+      "category": "看展活动",
+      "day": "",
+      "id": "trial-9a0a7602e0de64ab8b0d",
+      "image": "",
+      "link": "https://www.douban.com/event/38101187/",
+      "section": "play",
+      "source": "douban-events",
+      "source_name": "豆瓣同城·北京本周",
+      "summary": "",
+      "text": "",
+      "time": "",
+      "title": "2026-27赛季CBA常规赛-北京控股主场赛事（奥体）"
+    },
+    {
       "category": "苹果数码",
       "day": "2026-11-28",
       "id": "trial-677df177d1e3f97c1497",
