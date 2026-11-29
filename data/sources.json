@@ -46149,7 +46149,7 @@
         {
           "category": "财经",
           "day": "2026-10-30",
-          "hot": true,
+          "hot": false,
           "hour": "2026-10-30 14:00",
           "id": "dd55f21d07e40d216469",
           "image": "",
@@ -104166,7 +104166,7 @@
         {
           "category": "财经",
           "day": "2026-10-30",
-          "hot": false,
+          "hot": true,
           "hour": "2026-10-30 15:00",
           "id": "d0e2ed8f21430d47fde3",
           "image": "",
@@ -110904,8 +110904,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-11-29T13:41:26+08:00",
+      "last_update": "2026-11-29T14:32:44+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-11-29",
+          "hot": false,
+          "hour": "2026-11-29 14:00",
+          "id": "b303faa73d4dbf929db1",
+          "image": "media/zaihuapd/45431_1.webp",
+          "link": "https://t.me/zaihuapd/45431",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "白宫计划通过行政命令成立由科技高管与政府官员组成的 AI 工作组，共同研究监管程序。上周，白宫官员已就此计划与 Anthropic、Google 和 OpenAI 的高管进行了会谈。 此次政策转向受到 Anthropic 近期发布的 Mythos 模型影响，该模型在识别软件漏洞方面的能力引发了安全担忧。目前白宫幕僚长 Susie Wiles 和财政部长 Scott Bessent…",
+          "text": "白宫计划通过行政命令成立由科技高管与政府官员组成的 AI 工作组，共同研究监管程序。上周，白宫官员已就此计划与 Anthropic、Google 和 OpenAI 的高管进行了会谈。 此次政策转向受到 Anthropic 近期发布的 Mythos 模型影响，该模型在识别软件漏洞方面的能力引发了安全担忧。目前白宫幕僚长 Susie Wiles 和财政部长 Scott Bessent…",
+          "time": "2026-11-29T14:32:44+08:00",
+          "title": "Trump 政府考虑对新 AI 模型实施发布前审查 特朗普政府正考虑改变此前的去监管立场，讨论对新 AI 模型在公开发布前实施政府审查",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-11-29",
@@ -115344,7 +115360,7 @@
           "hot": false,
           "hour": "2026-11-15 14:00",
           "id": "cb17b462df637ff5e9d0",
-          "image": "media/zaihuapd/45136_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45136",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -120445,7 +120461,7 @@
         {
           "category": "国际",
           "day": "2026-10-30",
-          "hot": true,
+          "hot": false,
           "hour": "2026-10-30 14:00",
           "id": "2e02052c749017007fca",
           "image": "",
@@ -120461,7 +120477,7 @@
         {
           "category": "财经",
           "day": "2026-10-30",
-          "hot": true,
+          "hot": false,
           "hour": "2026-10-30 14:00",
           "id": "0c39c7c8099e4bc2604b",
           "image": "",
@@ -127596,10 +127612,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 121,
+      "seven_day_count": 122,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 7,
+      "today_count": 8,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -140817,7 +140833,7 @@
         {
           "category": "科技",
           "day": "2026-10-30",
-          "hot": true,
+          "hot": false,
           "hour": "2026-10-30 14:00",
           "id": "37310e82778c1ad537a8",
           "image": "",
