@@ -1,7 +1,7 @@
 {
  "schema": "rebang.search-index/1",
  "timezone": "Asia/Shanghai",
- "generated_at": "2026-12-01T04:11:32+08:00",
+ "generated_at": "2026-12-01T05:09:56+08:00",
  "entries": [
   {
    "id": "github-trending:HKUDS/CLI-Anything",
@@ -324,6 +324,72 @@
    "original_summary": "AutoClip｜The open-source OpusClip alternative — local-first AI clipping & MCP server, zero subscriptions. 一个链接，一键出片。开源 AI 视频剪辑桌面工具，将播客、访谈、课程等长视频自动剪成短视频，生成字幕、封面和发布文案，适配抖音、小红书、TikTok、Reels 与 YouTube Shorts。"
   },
   {
+   "id": "android-authority:https://www.androidauthority.com/moto-tag-2-four-pack-deal-3741433/",
+   "kind": "news",
+   "channel": "digital",
+   "source_id": "android-authority",
+   "source_name": "Android Authority",
+   "title": "Save $30 on a Moto Tag 2 four-pack for Android users",
+   "summary": "Motorola's UWB-equipped Find Hub trackers are 30% off in a four-pack, matching their lowest price on Amazon.",
+   "published_at": "2026-12-01T04:00:11+08:00",
+   "lang": "en",
+   "translated": true,
+   "image": {
+    "url": "https://secure.gravatar.com/avatar/b27af426fe857d6e9f6e60a83e03ba4ab095d836fbb5f878886563426248f136?s=96&d=mm&r=g"
+   },
+   "display_title": "安卓用户购买 Moto Tag 2 四件装可省 30 美元",
+   "display_summary": "摩托罗拉配备 UWB 的 Find Hub 追踪器四件装降价 30%，与亚马逊最低价持平。",
+   "translation_title": "安卓用户购买 Moto Tag 2 四件装可省 30 美元",
+   "translation_summary": "摩托罗拉配备 UWB 的 Find Hub 追踪器四件装降价 30%，与亚马逊最低价持平。",
+   "summary_source": "Motorola's UWB-equipped Find Hub trackers are 30% off in a four-pack, matching their lowest price on Amazon.",
+   "original_title": "Save $30 on a Moto Tag 2 four-pack for Android users",
+   "original_summary": "Motorola's UWB-equipped Find Hub trackers are 30% off in a four-pack, matching their lowest price on Amazon."
+  },
+  {
+   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cmly74nvjglzo#0",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "Lebanon arrests Syrian ex-general wanted in connection with chemical weapons attacks",
+   "summary": "Bassam al-Hassan oversaw Syria's chemical weapons programme and was a senior adviser to ousted President Bashar al-Assad.",
+   "published_at": "2026-12-01T03:37:09+08:00",
+   "lang": "en",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/4f58/live/1f2919a0-ece1-11f1-bea7-dbdff43ac2cf.jpg"
+   },
+   "display_title": "黎巴嫩逮捕与化学武器袭击有关的叙利亚前将军",
+   "display_summary": "巴萨姆·哈桑曾主管叙利亚化学武器项目，并担任被推翻总统巴沙尔·阿萨德的高级顾问。",
+   "translation_title": "黎巴嫩逮捕与化学武器袭击有关的叙利亚前将军",
+   "translation_summary": "巴萨姆·哈桑曾主管叙利亚化学武器项目，并担任被推翻总统巴沙尔·阿萨德的高级顾问。",
+   "summary_source": "Bassam al-Hassan oversaw Syria's chemical weapons programme and was a senior adviser to ousted President Bashar al-Assad.",
+   "original_title": "Lebanon arrests Syrian ex-general wanted in connection with chemical weapons attacks",
+   "original_summary": "Bassam al-Hassan oversaw Syria's chemical weapons programme and was a senior adviser to ousted President Bashar al-Assad."
+  },
+  {
+   "id": "android-authority:https://www.androidauthority.com/airpods-max-2-record-low-deal-3741437/",
+   "kind": "news",
+   "channel": "digital",
+   "source_id": "android-authority",
+   "source_name": "Android Authority",
+   "title": "AirPods Max 2 fall to a record-low $399 on Amazon",
+   "summary": "Apple's AirPods Max 2 are $150 off on Amazon, $20 less than last week's deal and their lowest price yet.",
+   "published_at": "2026-12-01T03:37:07+08:00",
+   "lang": "en",
+   "translated": true,
+   "image": {
+    "url": "https://secure.gravatar.com/avatar/b27af426fe857d6e9f6e60a83e03ba4ab095d836fbb5f878886563426248f136?s=96&d=mm&r=g"
+   },
+   "display_title": "AirPods Max 2 在亚马逊降至历史最低价 399 美元",
+   "display_summary": "苹果 AirPods Max 2 在亚马逊降价 150 美元，比上周的优惠还低 20 美元，创下历史最低价。",
+   "translation_title": "AirPods Max 2 在亚马逊降至历史最低价 399 美元",
+   "translation_summary": "苹果 AirPods Max 2 在亚马逊降价 150 美元，比上周的优惠还低 20 美元，创下历史最低价。",
+   "summary_source": "Apple's AirPods Max 2 are $150 off on Amazon, $20 less than last week's deal and their lowest price yet.",
+   "original_title": "AirPods Max 2 fall to a record-low $399 on Amazon",
+   "original_summary": "Apple's AirPods Max 2 are $150 off on Amazon, $20 less than last week's deal and their lowest price yet."
+  },
+  {
    "id": "FinanceNewsDaily:497321",
    "kind": "news",
    "channel": "finance",
@@ -341,6 +407,138 @@
    "translation_summary": "",
    "original_title": "",
    "original_summary": ""
+  },
+  {
+   "id": "android-authority:https://www.androidauthority.com/garmin-venu-3s-cyber-monday-deal-3741431/",
+   "kind": "news",
+   "channel": "digital",
+   "source_id": "android-authority",
+   "source_name": "Android Authority",
+   "title": "Garmin’s Venu 3S smartwatch is $151 off for Cyber Monday",
+   "summary": "The compact 41mm Garmin Venu 3S drops to $299 on Amazon, saving you $151 on Garmin's AMOLED fitness smartwatch.",
+   "published_at": "2026-12-01T03:33:07+08:00",
+   "lang": "en",
+   "translated": true,
+   "image": {
+    "url": "https://secure.gravatar.com/avatar/b27af426fe857d6e9f6e60a83e03ba4ab095d836fbb5f878886563426248f136?s=96&d=mm&r=g"
+   },
+   "display_title": "Garmin Venu 3S 智能手表在网购星期一优惠 151 美元",
+   "display_summary": "紧凑型 41 毫米 Garmin Venu 3S 在亚马逊降至 299 美元，为你节省 151 美元，这是 Garmin 的 AMOLED 健身智能手表。",
+   "translation_title": "Garmin Venu 3S 智能手表在网购星期一优惠 151 美元",
+   "translation_summary": "紧凑型 41 毫米 Garmin Venu 3S 在亚马逊降至 299 美元，为你节省 151 美元，这是 Garmin 的 AMOLED 健身智能手表。",
+   "summary_source": "The compact 41mm Garmin Venu 3S drops to $299 on Amazon, saving you $151 on Garmin's AMOLED fitness smartwatch.",
+   "original_title": "Garmin’s Venu 3S smartwatch is $151 off for Cyber Monday",
+   "original_summary": "The compact 41mm Garmin Venu 3S drops to $299 on Amazon, saving you $151 on Garmin's AMOLED fitness smartwatch."
+  },
+  {
+   "id": "android-authority:https://www.androidauthority.com/kindle-download-issue-3741395/",
+   "kind": "news",
+   "channel": "digital",
+   "source_id": "android-authority",
+   "source_name": "Android Authority",
+   "title": "Some Kindle users can’t download books, and massive libraries may be to blame",
+   "summary": "Factory resets and replacement devices haven't solved the problem.",
+   "published_at": "2026-12-01T03:31:33+08:00",
+   "lang": "en",
+   "translated": true,
+   "image": {
+    "url": "https://secure.gravatar.com/avatar/abcf0d8ed9e15363a846c5c9abfee3f4ff25b4d53060bf3a6b6bea4f42922592?s=96&d=mm&r=g"
+   },
+   "display_title": "部分 Kindle 用户无法下载书籍，庞大的书库可能是罪魁祸首",
+   "display_summary": "恢复出厂设置和更换设备都未能解决问题。",
+   "translation_title": "部分 Kindle 用户无法下载书籍，庞大的书库可能是罪魁祸首",
+   "translation_summary": "恢复出厂设置和更换设备都未能解决问题。",
+   "summary_source": "Factory resets and replacement devices haven't solved the problem.",
+   "original_title": "Some Kindle users can’t download books, and massive libraries may be to blame",
+   "original_summary": "Factory resets and replacement devices haven't solved the problem."
+  },
+  {
+   "id": "android-authority:https://www.androidauthority.com/samsung-galaxy-s27-s27-plus-colors-leak-3741390/",
+   "kind": "news",
+   "channel": "digital",
+   "source_id": "android-authority",
+   "source_name": "Android Authority",
+   "title": "Samsung Galaxy S27 and S27 Plus could launch in Black, Blue, Light Pink, and White colors",
+   "summary": "A familiar palette.",
+   "published_at": "2026-12-01T03:25:15+08:00",
+   "lang": "en",
+   "translated": true,
+   "image": {
+    "url": "https://secure.gravatar.com/avatar/a2adc81d51d350fe38ce229e67465de001cd892f57da2d0a04a4bb7d223102e9?s=96&d=mm&r=g"
+   },
+   "display_title": "三星 Galaxy S27 和 S27 Plus 可能推出黑色、蓝色、浅粉色和白色",
+   "display_summary": "一种熟悉的配色。",
+   "translation_title": "三星 Galaxy S27 和 S27 Plus 可能推出黑色、蓝色、浅粉色和白色",
+   "translation_summary": "一种熟悉的配色。",
+   "summary_source": "A familiar palette.",
+   "original_title": "Samsung Galaxy S27 and S27 Plus could launch in Black, Blue, Light Pink, and White colors",
+   "original_summary": "A familiar palette."
+  },
+  {
+   "id": "bbc-world:https://www.bbc.co.uk/news/articles/c9kgmz28x484o#0",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "What Spain's election means for Europe",
+   "summary": "Spain's is one of a series of elections that could reshape the continent if voters elsewhere follow its lead and embrace parties of the right.",
+   "published_at": "2026-12-01T03:23:04+08:00",
+   "lang": "en",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/cb79/live/42e241f0-eceb-11f1-bea7-dbdff43ac2cf.jpg"
+   },
+   "display_title": "西班牙选举对欧洲意味着什么",
+   "display_summary": "西班牙的这场选举是可能重塑欧洲大陆的系列选举之一，前提是其他地方的选民效仿其做法并拥抱右翼政党。",
+   "translation_title": "西班牙选举对欧洲意味着什么",
+   "translation_summary": "西班牙的这场选举是可能重塑欧洲大陆的系列选举之一，前提是其他地方的选民效仿其做法并拥抱右翼政党。",
+   "summary_source": "Spain's is one of a series of elections that could reshape the continent if voters elsewhere follow its lead and embrace parties of the right.",
+   "original_title": "What Spain's election means for Europe",
+   "original_summary": "Spain's is one of a series of elections that could reshape the continent if voters elsewhere follow its lead and embrace parties of the right."
+  },
+  {
+   "id": "android-authority:https://www.androidauthority.com/samsung-water-backups-3741370/",
+   "kind": "news",
+   "channel": "digital",
+   "source_id": "android-authority",
+   "source_name": "Android Authority",
+   "title": "Samsung Galaxy phones could start warning you to back up data when they get wet",
+   "summary": "Your phone may be water-resistant, but that's not the same as waterproof.",
+   "published_at": "2026-12-01T03:22:37+08:00",
+   "lang": "en",
+   "translated": true,
+   "image": {
+    "url": "https://secure.gravatar.com/avatar/6fd2c1bc0909db20b789bd00a8260741d02a95e051f35a0d6f0ccc5c90e35c58?s=96&d=mm&r=g"
+   },
+   "display_title": "三星 Galaxy 手机可能在进水时开始提醒你备份数据",
+   "display_summary": "你的手机可能抗水，但这并不等同于防水。",
+   "translation_title": "三星 Galaxy 手机可能在进水时开始提醒你备份数据",
+   "translation_summary": "你的手机可能抗水，但这并不等同于防水。",
+   "summary_source": "Your phone may be water-resistant, but that's not the same as waterproof.",
+   "original_title": "Samsung Galaxy phones could start warning you to back up data when they get wet",
+   "original_summary": "Your phone may be water-resistant, but that's not the same as waterproof."
+  },
+  {
+   "id": "cna-world:https://www.channelnewsasia.com/world/nidal-hasan-execution-us-army-fort-shooter-6593741",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "cna-world",
+   "source_name": "CNA International",
+   "title": "US judge to hear Fort Hood shooter Hasan's argument for stay of execution",
+   "summary": "Former US Army major Nidal Hasan's execution would be the first carried out by the US military in 65 years.",
+   "published_at": "2026-12-01T03:12:28+08:00",
+   "lang": "en",
+   "translated": true,
+   "image": {
+    "url": "https://dam.mediacorp.sg/image/upload/s--yu6XEfsR--/fl_relative,g_south_east,l_mediacorp:cna:watermark:2024-04:reuters_1,w_0.1/f_auto,q_auto/c_fill,g_auto,h_468,w_830/v1/one-cms/core/2026-11-30T111546Z_3_LYNXMPEMAT0VQ_RTROPTP_3_USA-MILITARY-EXECUTION.JPG?itok=9QyKkjjR"
+   },
+   "display_title": "美国法官将听取胡德堡枪击案凶手哈桑的暂缓执行死刑请求",
+   "display_summary": "前美国陆军少校尼达尔·哈桑的死刑将是美军 65 年来首次执行的死刑。",
+   "translation_title": "美国法官将听取胡德堡枪击案凶手哈桑的暂缓执行死刑请求",
+   "translation_summary": "前美国陆军少校尼达尔·哈桑的死刑将是美军 65 年来首次执行的死刑。",
+   "summary_source": "Former US Army major Nidal Hasan's execution would be the first carried out by the US military in 65 years.",
+   "original_title": "US judge to hear Fort Hood shooter Hasan's argument for stay of execution",
+   "original_summary": "Former US Army major Nidal Hasan's execution would be the first carried out by the US military in 65 years."
   },
   {
    "id": "android-authority:https://www.androidauthority.com/wavlink-thunderbolt-5-dock-deal-3741381/",
@@ -577,28 +775,6 @@
    "summary_source": "Social media posts shared videos allegedly showing far-right supporters celebrating Spain's election results with Nazi salutes. But those videos were recorded before the vote and are now being circulated out of context.",
    "original_title": "Fact check: Old far-right videos falsely linked to Spain vote",
    "original_summary": "Social media posts shared videos allegedly showing far-right supporters celebrating Spain's election results with Nazi salutes. But those videos were recorded before the vote and are now being circulated out of context."
-  },
-  {
-   "id": "france24-en:cd59ed8a-ece9-11f1-82ef-173cbccca2af",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "france24-en",
-   "source_name": "France 24 English",
-   "title": "French prosecutors seek 17-year prison sentence for IS group propagandist Emilie König",
-   "summary": "French prosecutors on Monday called for a 17-year prison sentence for Emilie König, 41, accused of promoting Islamic State group propaganda and recruiting women to join the jihadist group in Syria. König travelled to Syria in 2013, where she remained for nearly a decade before being repatriated to F…",
-   "published_at": "2026-12-01T02:22:19+08:00",
-   "lang": "en",
-   "translated": true,
-   "image": {
-    "url": "https://s.france24.com/media/display/02135648-ea8c-11f1-a691-174dac1c1bf0/w:1024/p:16x9/412d19f96e2dd5c65b8dc3f8693304bf08e83d4a.jpg"
-   },
-   "display_title": "法国检方寻求判处IS宣传者埃米莉·柯尼希17年监禁",
-   "display_summary": "法国检察官周一要求判处 41 岁的埃米莉·柯尼希 17 年监禁，她被控宣传伊斯兰国组织的宣传材料并招募女性加入叙利亚的圣战组织。柯尼希于 2013 年前往叙利亚，在那里待了近十年，之后被遣返回法……",
-   "translation_title": "法国检方寻求判处IS宣传者埃米莉·柯尼希17年监禁",
-   "translation_summary": "法国检察官周一要求判处 41 岁的埃米莉·柯尼希 17 年监禁，她被控宣传伊斯兰国组织的宣传材料并招募女性加入叙利亚的圣战组织。柯尼希于 2013 年前往叙利亚，在那里待了近十年，之后被遣返回法……",
-   "summary_source": "French prosecutors on Monday called for a 17-year prison sentence for Emilie König, 41, accused of promoting Islamic State group propaganda and recruiting women to join the jihadist group in Syria. König travelled to Syria in 2013, where she remained for nearly a decade before being repatriated to F…",
-   "original_title": "French prosecutors seek 17-year prison sentence for IS group propagandist Emilie König",
-   "original_summary": "French prosecutors on Monday called for a 17-year prison sentence for Emilie König, 41, accused of promoting Islamic State group propaganda and recruiting women to join the jihadist group in Syria. König travelled to Syria in 2013, where she remained for nearly a decade before being repatriated to F…"
   },
   {
    "id": "android-authority:https://www.androidauthority.com/google-search-ai-training-opt-out-3741373/",
@@ -3082,6 +3258,28 @@
    "original_summary": "Rebecca Taylor made her escape last week while being taken back to prison from a prenatal appointment."
   },
   {
+   "id": "bbc-world:https://www.bbc.co.uk/news/articles/c6wy9prq22jgo#1",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "Pregnant inmate who took police vehicle recaptured in New Mexico",
+   "summary": "Rebecca Taylor made her escape last week while being taken back to prison from a prenatal appointment.",
+   "published_at": "2026-11-30T20:15:33+08:00",
+   "lang": "en",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/2a82/live/12edd180-ecb4-11f1-a094-5fdc692f3e33.jpg"
+   },
+   "display_title": "怀孕囚犯偷警车在新墨西哥州被重新抓获",
+   "display_summary": "丽贝卡·泰勒上周在产检后被押送回监狱的途中逃脱。",
+   "translation_title": "怀孕囚犯偷警车在新墨西哥州被重新抓获",
+   "translation_summary": "丽贝卡·泰勒上周在产检后被押送回监狱的途中逃脱。",
+   "summary_source": "Rebecca Taylor made her escape last week while being taken back to prison from a prenatal appointment.",
+   "original_title": "Pregnant inmate who took police vehicle recaptured in New Mexico",
+   "original_summary": "Rebecca Taylor made her escape last week while being taken back to prison from a prenatal appointment."
+  },
+  {
    "id": "FinanceNewsDaily:497307",
    "kind": "news",
    "channel": "finance",
@@ -5469,6 +5667,28 @@
    "original_summary": ""
   },
   {
+   "id": "openai-blog:https://openai.com/business/customer-stories/netomi-2026",
+   "kind": "news",
+   "channel": "tech-ai",
+   "source_id": "openai-blog",
+   "source_name": "OpenAI Blog",
+   "title": "Netomi unlocks the agentic web for the enterprise",
+   "summary": "Netomi’s Agentic Digital Experience Studio uses OpenAI’s frontier intelligence to shape a brand’s digital world as each customer explores it.",
+   "published_at": "2026-11-30T16:00:00+08:00",
+   "lang": "en",
+   "translated": true,
+   "image": {
+    "url": "https://images.ctfassets.net/kftzwdyauwt9/7iOVHxyFPDjoiis8ttmEaU/d58e2c508fb4c5fa20c253fa912651ef/netomi-texture-b-art-card.png?w=3840&q=90&fm=webp"
+   },
+   "display_title": "Netomi为企业解锁智能体网络",
+   "display_summary": "Netomi 的智能体数字体验工作室利用 OpenAI 的前沿智能，在每位客户探索品牌数字世界时为其塑造体验。",
+   "translation_title": "Netomi为企业解锁智能体网络",
+   "translation_summary": "Netomi 的智能体数字体验工作室利用 OpenAI 的前沿智能，在每位客户探索品牌数字世界时为其塑造体验。",
+   "summary_source": "Netomi’s Agentic Digital Experience Studio uses OpenAI’s frontier intelligence to shape a brand’s digital world as each customer explores it.",
+   "original_title": "Netomi unlocks the agentic web for the enterprise",
+   "original_summary": "Netomi’s Agentic Digital Experience Studio uses OpenAI’s frontier intelligence to shape a brand’s digital world as each customer explores it."
+  },
+  {
    "id": "xhqcankao:33413",
    "kind": "news",
    "channel": "tech-ai",
@@ -7729,6 +7949,28 @@
    "translation_summary": "",
    "original_title": "",
    "original_summary": ""
+  },
+  {
+   "id": "openai-blog:https://openai.com/index/people-must-remain-in-control-of-the-future",
+   "kind": "news",
+   "channel": "tech-ai",
+   "source_id": "openai-blog",
+   "source_name": "OpenAI Blog",
+   "title": "People must remain in control of the future",
+   "summary": "OpenAI proposes a starting point for shared AI safety standards to help ensure people remain in control as AI becomes more capable.",
+   "published_at": "2026-11-30T08:00:00+08:00",
+   "lang": "en",
+   "translated": true,
+   "image": {
+    "url": "https://images.ctfassets.net/kftzwdyauwt9/4SnfEKjmVoRPgSgiCy8IzI/1f454e874489f6c318c078766456ac70/le-groupe-figaro-and-openai-announce-partnership-cover.png?w=3840&q=90&fm=webp"
+   },
+   "display_title": "人们必须继续掌控未来",
+   "display_summary": "OpenAI 提出共享 AI 安全标准的起点，以帮助确保随着 AI 能力增强，人们仍能保持掌控。",
+   "translation_title": "人们必须继续掌控未来",
+   "translation_summary": "OpenAI 提出共享 AI 安全标准的起点，以帮助确保随着 AI 能力增强，人们仍能保持掌控。",
+   "summary_source": "OpenAI proposes a starting point for shared AI safety standards to help ensure people remain in control as AI becomes more capable.",
+   "original_title": "People must remain in control of the future",
+   "original_summary": "OpenAI proposes a starting point for shared AI safety standards to help ensure people remain in control as AI becomes more capable."
   },
   {
    "id": "blog-simonw:https://simonwillison.net/2026/Nov/29/lennys-podcast/",
