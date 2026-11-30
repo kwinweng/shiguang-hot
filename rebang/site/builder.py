@@ -390,9 +390,10 @@ def localize_images(items, site):
 def source_status(envelopes):
     """生产者信封里的 sources[]（id/name/channel/status/error…）→ 频道 slug → 取不到的来源列表。"""
     out = {}
+    disabled = {s['id'] for c in schema.load_channels()['channels'] for s in c['sources'] if s.get('enabled') is False}
     # 同一来源在多份输入里都有状态（如合并前的 world/error 与合并后的 current/ok）：只认最新一份，与健康页同一口径
-    for _, source in latest_rows(envelopes, 'sources'):
-        if not isinstance(source.get('channel'), str) or not source['channel']:
+    for sid, source in latest_rows(envelopes, 'sources'):
+        if sid in disabled or not isinstance(source.get('channel'), str) or not source['channel']:
             continue
         if source.get('status') in ('ok', 'empty', None):
             continue
@@ -557,7 +558,7 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
         'counts': {'news': len(news), 'posts': len(posts)},
         'health_summary': {
             'total': len(health['sources']),
-            'issues': sum(row['status'] != 'ok' for row in health['sources']),
+            'issues': sum(row['status'] not in ('ok', 'disabled') for row in health['sources']),
         },
         'channels': channels_meta,
     }
