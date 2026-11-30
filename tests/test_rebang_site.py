@@ -283,6 +283,133 @@ class SiteBuildTests(unittest.TestCase):
         row = next(r for r in self.read(out, 'health.json')['sources'] if r['id'] == 'bbc-world')
         self.assertNotIn(row['status'], ('failed', 'error'), row)
 
+    def test_source_health_uses_batch_time_when_fetch_times_match(self):
+        old = envelope([news('bbc-world', 'world', 1)])
+        old['generated_at'] = '2026-11-15T09:00:00Z'
+        old['sources'] = [{'id': 'bbc-world', 'channel': 'world', 'status': 'error',
+                           'fetched_at': '2026-11-15T16:00:00+08:00'}]
+        new = envelope([])
+        new['generated_at'] = '2026-11-15T18:00:00+08:00'
+        new['sources'] = [{'id': 'bbc-world', 'channel': 'current', 'status': 'ok',
+                           'fetched_at': '2026-11-15T08:00:00Z'}]
+        for first, second in ((old, new), (new, old)):
+            with self.subTest(first=first['generated_at']):
+                self.write('a.json', first)
+                self.write('z.json', second)
+                out, _ = self.build()
+                current = self.read(out, 'meta.json')['channels'][0]
+                self.assertEqual(current['unavailable'], [])
+                health = {r['id']: r['status'] for r in self.read(out, 'health.json')['sources']}
+                self.assertEqual(health['bbc-world'], 'ok')
+
+    def test_source_batch_exact_time_tie_uses_filename_not_input_order(self):
+        older_name = ('a.json', {**envelope([]), 'sources': [{'id': 'bbc-world', 'status': 'ok'}]})
+        later_name = ('z.json', {**envelope([]), 'sources': [{'id': 'bbc-world', 'status': 'error'}]})
+        for inputs in ((older_name, later_name), (later_name, older_name)):
+            with self.subTest(first=inputs[0][0]):
+                unavailable = site.source_status(inputs)['current']
+                self.assertEqual([r['id'] for r in unavailable], ['bbc-world'])
+
+    def test_new_source_failure_without_channel_uses_config_and_hides_raw_error(self):
+        old = envelope([news('bbc-world', 'world', 1)])
+        old['generated_at'] = '2026-11-15T17:00:00+08:00'
+        old['sources'] = [{'id': 'bbc-world', 'channel': 'world', 'name': 'BBC World', 'status': 'ok'}]
+        new = envelope([])
+        new['generated_at'] = '2026-11-15T18:00:00+08:00'
+        new['sources'] = [{'id': 'bbc-world', 'name': 'BBC World', 'status': 'error',
+                           'error': 'synthetic-private-error-marker'}]
+        for first, second in ((old, new), (new, old)):
+            with self.subTest(first=first['generated_at']):
+                self.write('a.json', first)
+                self.write('z.json', second)
+                out, _ = self.build()
+                meta = self.read(out, 'meta.json')
+                current = next(c for c in meta['channels'] if c['slug'] == 'current')
+                self.assertEqual([s['id'] for s in current['unavailable']], ['bbc-world'])
+                self.assertTrue(all(not c['unavailable'] for c in meta['channels'] if c is not current))
+                health = self.read(out, 'health.json')
+                row = next(r for r in health['sources'] if r['id'] == 'bbc-world')
+                self.assertEqual((row['group'], row['status']), ('时事', 'failed'))
+                self.assertNotIn('synthetic-private-error-marker', json.dumps([meta, health]))
+
+    def test_bad_source_status_cannot_replace_valid_status(self):
+        for valid in ('ok', 'error'):
+            row = {'id': 'bbc-world', 'status': valid, 'fetched_at': NOW.isoformat()}
+            good = {**envelope([news('bbc-world', 'current', 1)]), 'sources': [row]}
+            good['generated_at'] = '2026-11-15T18:00:00+08:00'
+            invalid = ({}, {'status': None}, {'status': ''}, {'status': '  '}, {'status': {}})
+            for fields in invalid:
+                bad = {**envelope([]), 'sources': [{'id': row['id'], 'fetched_at': row['fetched_at'], **fields}]}
+                for first, second in ((good, bad), (bad, good)):
+                    with self.subTest(valid=valid, fields=fields, first=first['generated_at']):
+                        self.write('a.json', first)
+                        self.write('z.json', second)
+                        out, _ = self.build()
+                        current = self.read(out, 'meta.json')['channels'][0]
+                        health = {r['id']: r['status'] for r in self.read(out, 'health.json')['sources']}
+                        self.assertEqual(health['bbc-world'], 'ok' if valid == 'ok' else 'failed')
+                        self.assertEqual([r['id'] for r in current['unavailable']],
+                                         [] if valid == 'ok' else ['bbc-world'])
+
+    def test_conflicting_source_rows_in_same_batch_keep_failure_without_order_evidence(self):
+        row = {'id': 'bbc-world', 'fetched_at': NOW.isoformat()}
+        rows = [{**row, 'status': 'ok'}, {**row, 'status': 'error'}]
+        env = envelope([news('bbc-world', 'current', 1)])
+        for order in (rows, list(reversed(rows))):
+            with self.subTest(first=order[0]['status']):
+                self.write('input.json', {**env, 'sources': order})
+                out, _ = self.build()
+                current = self.read(out, 'meta.json')['channels'][0]
+                self.assertEqual([r['id'] for r in current['unavailable']], ['bbc-world'])
+                health = {r['id']: r['status'] for r in self.read(out, 'health.json')['sources']}
+                self.assertEqual(health['bbc-world'], 'failed')
+
+    def test_telegram_failure_and_recovery_agree_in_both_public_outputs(self):
+        fetch = {'id': 'tnews365', 'fetched_at': '2026-11-15T16:00:00+08:00'}
+        items = [news('tnews365', 'current', 1)]
+        recovered = {**fetch, 'channel': 'current', 'status': 'ok', 'collection_ok': True}
+        failures = [
+            {**fetch, 'status': status, 'collection_ok': False} for status in ('ok', 'empty')
+        ] + [{**fetch, 'status': 'ok', 'error': 'synthetic-private-telegram-marker'}]
+        for failed in failures:
+            for rows in ([failed, recovered], [recovered, failed]):
+                # 0/1: respective row is newer; None: no batch time distinguishes them.
+                for newer in (0, 1, None):
+                    with self.subTest(failed=failed, first=rows[0], newer=newer):
+                        first, second = (rows, []) if newer is None else ([rows[0]], [rows[1]])
+                        for index, (name, batch) in enumerate(zip(('a.json', 'z.json'), (first, second))):
+                            env = envelope(items if index == 0 else [])
+                            env['generated_at'] = f'2026-11-15T{19 if index == newer else 18}:00:00+08:00'
+                            self.write(name, {**env, 'sources': batch})
+                        out, _ = self.build()
+                        meta, health = self.read(out, 'meta.json'), self.read(out, 'health.json')
+                        row = next(r for r in health['sources'] if r['id'] == 'tnews365')
+                        failing = newer is None or rows[newer] is failed
+                        self.assertEqual(row['status'], 'failed' if failing else 'ok')
+                        current = next(c for c in meta['channels'] if c['slug'] == 'current')
+                        self.assertEqual([(r['id'], r['status']) for r in current['unavailable']],
+                                         [('tnews365', 'error')] if failing else [])
+                        self.assertNotIn('synthetic-private-telegram-marker', json.dumps([meta, health]))
+
+    def test_empty_source_ids_stay_separate_with_damaged_rows(self):
+        rows = [
+            {'id': '', 'name': '合成来源甲', 'channel': 'world', 'status': 'error'},
+            {'id': '', 'name': '合成来源乙', 'channel': 'current', 'status': 'error'},
+            {'id': '  ', 'name': '合成来源丙', 'channel': 'current', 'status': 'error'},
+            {'id': {'bad': True}, 'name': [], 'channel': 'current', 'status': 'error'},
+            {'id': 'bbc-world', 'channel': ['current'], 'status': {'bad': True}},
+            {'id': 'guardian-world', 'name': '停用来源', 'status': 'error'},
+            None,
+        ]
+        env = envelope([news('bbc-world', 'current', 1)])
+        for order in (rows, list(reversed(rows))):
+            env['sources'] = order
+            self.write('input.json', env)
+            out, _ = self.build()
+            current = self.read(out, 'meta.json')['channels'][0]
+            self.assertCountEqual([s['name'] for s in current['unavailable']], ['合成来源甲', '合成来源乙', '合成来源丙'])
+            self.assertIn('bbc-world:1', self.read(out, 'id-index.json'))
+
     def test_feature_scripts_injected_only_when_present(self):
         web = self.dir / 'web'
         (web / 'features').mkdir(parents=True)
