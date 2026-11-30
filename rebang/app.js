@@ -845,7 +845,7 @@
   }
   function articleHTML(it) {
     const d = L.display(it);
-    const blocks = d.blocks || ((d.bodyPending || (L.isWebNews(it) && d.translated)) ? null : it.blocks);
+    const blocks = L.articleBlocks(it, d);
     const title = d.title ? `<h3 class="art-title">${L.esc(d.title)}</h3>` : '';
     const cover = it.image && it.image.url ? `<img class="cover" src="${L.esc(it.image.url)}" alt="${L.esc(it.image.alt || '')}" data-zoom="${L.esc(it.image.url)}">` : '';
     const tgMedia = it.tg && it.tg.media;
