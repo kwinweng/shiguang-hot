@@ -11,7 +11,8 @@ import json
 import re
 from pathlib import Path
 
-from .common import BODY_CHARS, clip, detect_lang, iso, normalize_text, parse_time, source_id, summary_of
+from ..text import clip
+from .common import BODY_CHARS, detect_lang, iso, normalize_text, parse_time, source_id, summary_of
 
 METRIC_MAP = {
     'reply_count': 'reply', 'retweet_count': 'repost', 'repost_count': 'repost', 'like_count': 'like',

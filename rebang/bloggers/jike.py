@@ -9,7 +9,8 @@ import re
 
 from bs4 import BeautifulSoup
 
-from .common import (BODY_CHARS, clip, detect_lang, html_images, html_to_text, iso, native_id, parse_time,
+from ..text import clip
+from .common import (BODY_CHARS, detect_lang, html_images, html_to_text, iso, native_id, parse_time,
                      source_id, summary_of)
 from .feed import FeedError, parse_feed
 

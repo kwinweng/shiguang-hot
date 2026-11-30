@@ -11,20 +11,14 @@ Wechat2RSS 的 img-proxy 在 Cloudflare 验证后面，手机上常打不开。�
 """
 import hashlib
 import io
-import subprocess
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-MEDIA_DIR = ROOT / 'var' / 'rebang' / 'media'
+from .. import paths
+from ..net import curl_get
+
+ROOT = paths.repo_root(__file__)
+MEDIA_DIR = ROOT / paths.MEDIA
 MAX_SIDE = 1280
-
-
-def _curl(url, referer=None):
-    r = subprocess.run(['curl', '-sL', '--fail', '-m', '25', '-A', 'Mozilla/5.0'] + (['-e', referer] if referer else []) + [url],
-                       capture_output=True)
-    if r.returncode or not r.stdout:
-        raise RuntimeError(f'curl {r.returncode}')
-    return r.stdout
 
 
 def _save(data, dest_base):
@@ -81,7 +75,7 @@ class _Local:
         return result
 
 
-def localize(items, media_dir=MEDIA_DIR, get=_curl, platform='wechat'):
+def localize(items, media_dir=MEDIA_DIR, get=curl_get, platform='wechat'):
     """items 里 platform 的帖子：blocks 里每张图、封面 image 都存本地副本（block['local'] / item['image_local']）。
     返回 {'saved', 'reused', 'failed'}。"""
     local_for = _Local(media_dir, platform, get)
@@ -106,7 +100,7 @@ def localize(items, media_dir=MEDIA_DIR, get=_curl, platform='wechat'):
 
 
 def _weibo_get(url):
-    return _curl(url, referer='https://weibo.com/')
+    return curl_get(url, referer='https://weibo.com/')
 
 
 def localize_weibo(items, media_dir=MEDIA_DIR, get=_weibo_get):

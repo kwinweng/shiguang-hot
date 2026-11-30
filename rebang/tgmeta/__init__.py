@@ -15,8 +15,12 @@ from pathlib import Path
 
 from bs4 import BeautifulSoup
 
-ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_STORE = ROOT / 'var' / 'rebang' / 'cache' / 'tgmeta.json'
+from rebang import paths
+from rebang.net import curl_get
+from rebang.text import clip
+
+ROOT = paths.repo_root(__file__)
+DEFAULT_STORE = ROOT / paths.CACHE / 'tgmeta.json'
 BEIJING = timezone(timedelta(hours=8))
 SCHEMA = 'rebang.tgmeta/1'
 KEEP_DAYS = 16              # 条目只收 14 天，多留两天
@@ -197,7 +201,7 @@ def parse_discussion(html):
                 c['reply_to'] = who.get_text(' ', strip=True)
             said = _text(reply.select_one('.js-message_reply_text, .tgme_widget_message_text'))
             if said:
-                c['reply_text'] = said if len(said) <= REPLY_SNIPPET else said[:REPLY_SNIPPET].rstrip() + '…'
+                c['reply_text'] = clip(said, REPLY_SNIPPET)
             if str(reply.get('data-reply-to') or '').isdigit():
                 c['reply_to_id'] = int(reply['data-reply-to'])
         if c not in comments:
@@ -213,11 +217,7 @@ def discussion_url(channel, mid):
 
 
 def _get(url):
-    import subprocess
-    r = subprocess.run(['curl', '-sL', '--fail', '-m', '25', '-A', 'Mozilla/5.0', url], capture_output=True, text=True)
-    if r.returncode or not r.stdout.strip():
-        raise RuntimeError(f'curl {r.returncode}')
-    return r.stdout
+    return curl_get(url, text=True)
 
 
 def _when(value):

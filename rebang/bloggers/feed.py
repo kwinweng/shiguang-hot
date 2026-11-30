@@ -2,7 +2,8 @@
 import re
 import xml.etree.ElementTree as ET
 
-from .common import (BODY_CHARS, blocks_text, clip, detect_lang, html_blocks, html_images, html_to_text, iso,
+from ..text import clip
+from .common import (BODY_CHARS, blocks_text, detect_lang, html_blocks, html_images, html_to_text, iso,
                      native_id, parse_time, source_id, summary_of, unwrap_image_url)
 
 ATOM = '{http://www.w3.org/2005/Atom}'

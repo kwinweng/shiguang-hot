@@ -8,10 +8,11 @@ import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from rebang import paths
 from rebang.contract import schema
 
-ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_DIR = ROOT / 'var' / 'rebang' / 'hotsearch-archive'
+ROOT = paths.repo_root(__file__)
+DEFAULT_DIR = ROOT / paths.HOTSEARCH_ARCHIVE
 BEIJING = timezone(timedelta(hours=8))
 DAY_FILE = re.compile(r'^(\d{4}-\d{2}-\d{2})\.json$')
 KEEP_DAYS = 60

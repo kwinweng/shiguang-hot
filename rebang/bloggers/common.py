@@ -8,6 +8,8 @@ from zoneinfo import ZoneInfo
 
 from bs4 import BeautifulSoup
 
+from rebang.text import clip, flatten
+
 BJT = ZoneInfo('Asia/Shanghai')
 SUMMARY_CHARS = 200
 BODY_CHARS = 20000
@@ -71,18 +73,9 @@ def normalize_text(text):
     return '\n'.join(out).strip()
 
 
-def clip(text, limit):
-    text = text or ''
-    if len(text) <= limit:
-        return text
-    cut = text[:limit].rstrip()
-    return cut + '…'
-
-
 def summary_of(text):
     """卡片 3 行摘要：正文前几行压成一段，截到 SUMMARY_CHARS。没有正文就空串，不编。"""
-    flat = re.sub(r'\s+', ' ', text or '').strip()
-    return clip(flat, SUMMARY_CHARS)
+    return clip(flatten(text), SUMMARY_CHARS)
 
 
 def detect_lang(*texts):

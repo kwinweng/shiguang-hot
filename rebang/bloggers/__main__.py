@@ -8,8 +8,8 @@ import json
 import os
 import sys
 from collections import Counter
-from pathlib import Path
 
+from rebang import paths
 from rebang.contract.schema import validate_items_envelope
 from rebang.translate import Translator
 
@@ -17,14 +17,14 @@ from . import weread as weread_mod
 from . import weibo as weibo_mod
 from .run import ALL_PLATFORMS, Options, load_previous, run, write_atomic
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = paths.repo_root(__file__)
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog='python3 -m rebang.bloggers')
-    ap.add_argument('--out', default=str(ROOT / 'var/rebang/in/bloggers.json'))
+    ap.add_argument('--out', default=str(ROOT / paths.IN / 'bloggers.json'))
     ap.add_argument('--platform', default=','.join(ALL_PLATFORMS), help='逗号分隔：' + ','.join(ALL_PLATFORMS))
-    ap.add_argument('--x-dump', default=os.environ.get('REBANG_X_DUMP', str(ROOT / 'var/rebang/x-dump')),
+    ap.add_argument('--x-dump', default=os.environ.get('REBANG_X_DUMP', str(ROOT / paths.X_DUMP)),
                     help='X 原始响应目录（取最新子目录）或单个文件')
     ap.add_argument('--jike-rsshub', default=os.environ.get('REBANG_JIKE_RSSHUB'), help='即刻 RSSHub 根地址，逗号分隔可写多个；不写用 bloggers.json 的公共实例清单')
     ap.add_argument('--weibo-cookie-file', default=os.environ.get('REBANG_WEIBO_COOKIE', str(weibo_mod.DEFAULT_COOKIE)),

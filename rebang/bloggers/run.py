@@ -6,6 +6,7 @@ import time
 from datetime import timedelta
 from pathlib import Path
 
+from rebang import paths
 from rebang.contract.schema import ITEMS_SCHEMA, load_bloggers, validate_items_envelope
 from rebang.health_time import observation_time
 
@@ -20,7 +21,7 @@ from .feed import FeedError, feed_posts
 
 PRODUCER = 'bloggers'
 ALL_PLATFORMS = ('blog', 'x', 'jike', 'weibo', 'wechat', 'youtube')
-YOUTUBE_CACHE = Path(__file__).resolve().parents[2] / 'var' / 'rebang' / 'cache' / 'youtube-watch.json'
+YOUTUBE_CACHE = paths.repo_root(__file__) / paths.CACHE / 'youtube-watch.json'
 
 REASONS = {
     'jike_rsshub_unset': '即刻的公共 RSSHub 地址未配置',

@@ -23,12 +23,13 @@ from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from .. import private_file
-from .common import BODY_CHARS, clip, detect_lang, iso, normalize_text, source_id, summary_of
+from .. import paths, private_file
+from ..text import clip
+from .common import BODY_CHARS, detect_lang, iso, normalize_text, source_id, summary_of
 
 DEFAULT_COOKIE = Path(os.environ.get("REBANG_WEIBO_COOKIE")
                       or Path(private_file.default_home()) / ".config" / "rebang" / "weibo-cookie.txt")
-DEFAULT_OUTPUT = Path(__file__).resolve().parents[2] / "var" / "rebang" / "weibo-crawler"
+DEFAULT_OUTPUT = paths.repo_root(__file__) / paths.WEIBO_CRAWLER
 BASE = 'https://weibo.com'
 UA = ('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) '
       'Chrome/130.0.0.0 Safari/537.36')

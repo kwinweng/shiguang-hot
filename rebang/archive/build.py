@@ -11,6 +11,7 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from rebang import paths
 from rebang.contract import canonical_channel
 from rebang.chinese_news import chinese_text, has_text, is_web_news, public_item
 from rebang.translate import Cache, LABEL as TRANSLATE_LABEL
@@ -25,8 +26,8 @@ SEARCH_INDEX_SCHEMA = 'rebang.search-index/1'
 EMPTY_MESSAGE = '这天没有内容'
 DAY_NAME = re.compile(r'^\d{4}-\d{2}-\d{2}\.json$')
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_ARCHIVE_DIR = REPO_ROOT / 'var' / 'rebang' / 'archive'
+REPO_ROOT = paths.repo_root(__file__)
+DEFAULT_ARCHIVE_DIR = REPO_ROOT / paths.ARCHIVE
 
 
 def beijing_date(value) -> str:

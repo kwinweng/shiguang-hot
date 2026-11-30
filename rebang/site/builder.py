@@ -21,6 +21,7 @@ from datetime import datetime, timedelta, timezone
 from itertools import chain
 from pathlib import Path
 
+from rebang import paths
 from rebang.chinese_news import is_web_news, public_item
 from rebang.contract import schema
 from rebang.site.dedup import fold
@@ -28,8 +29,8 @@ from rebang.site.health import build_health, latest_rows
 from rebang.site.highlights import corroborated_ids
 from rebang.site.legacy_bbc import resolution as legacy_bbc_resolution
 
-ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_IN = ROOT / 'var' / 'rebang' / 'in'
+ROOT = paths.repo_root(__file__)
+DEFAULT_IN = ROOT / paths.IN
 FIXTURE_DIR = ROOT / 'tests' / 'fixtures' / 'rebang' / 'contract'
 WEB_DIR = ROOT / 'web-v11'
 BEIJING = timezone(timedelta(hours=8))
@@ -38,7 +39,7 @@ LEGACY_CHANNEL_KEYS = frozenset(schema.LEGACY_CHANNELS)
 BANNER_MAX = 5
 BANNER_WINDOW = timedelta(hours=36)  # 「当天最新」：只从本频道最新一条往前 36 小时内挑大图
 BLOGGER_PREVIEW = 10   # 博主页每个平台 / 每个人先放几条，其余进「查看更多」
-HOT_ARCHIVE_DIR = ROOT / 'var' / 'rebang' / 'hotsearch-archive'
+HOT_ARCHIVE_DIR = ROOT / paths.HOTSEARCH_ARCHIVE
 CHANNEL_DESC = {
     'current': '国内外正在发生的事',
     'finance': '市场、公司与宏观经济',
@@ -284,7 +285,7 @@ def _resolve_local_path(local):
     rel = str((local or {}).get('rel') or '').replace('\\', '/').lstrip('/')
     candidates = [raw]
     if not raw.is_absolute():
-        roots = [Path.cwd(), Path(__file__).resolve().parents[2]]
+        roots = [Path.cwd(), paths.repo_root(__file__)]
         candidates += [root / raw for root in roots]
         if rel and '..' not in rel.split('/'):
             candidates += [root / rel for root in roots]

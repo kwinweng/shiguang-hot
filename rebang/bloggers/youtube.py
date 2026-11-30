@@ -15,7 +15,8 @@ import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from .common import BODY_CHARS, clip, detect_lang, iso, normalize_text, parse_time, source_id, summary_of
+from ..text import clip
+from .common import BODY_CHARS, detect_lang, iso, normalize_text, parse_time, source_id, summary_of
 from .feed import FeedError
 
 ATOM = '{http://www.w3.org/2005/Atom}'

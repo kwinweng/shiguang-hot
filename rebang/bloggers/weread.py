@@ -29,14 +29,14 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import quote, urlencode
 
-from .. import private_file
+from .. import paths, private_file
 from .common import detect_lang, iso, normalize_text, source_id, summary_of
 
 BASE = 'https://weread.qq.com'
 UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36'
 DEFAULT_SESSION = Path(os.environ.get('REBANG_WEREAD_SESSION')
                        or Path(private_file.default_home()) / '.config' / 'rebang' / 'weread-session.json')
-BOOKS_CACHE = Path(__file__).resolve().parents[2] / 'var' / 'rebang' / 'cache' / 'weread-books.json'
+BOOKS_CACHE = paths.repo_root(__file__) / paths.CACHE / 'weread-books.json'
 LOGIN_ERRORS = {-2010, -2012}  # -2041 在列表接口上常见，不一定是登录失效
 # vid/skey 会写进 curl 配置的引号里：只收不会改变配置语义的字符。
 _TOKEN = re.compile(r'[A-Za-z0-9_.+/=:-]{1,512}')

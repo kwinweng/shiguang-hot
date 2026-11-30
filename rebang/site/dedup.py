@@ -19,6 +19,8 @@ import re
 from datetime import datetime, timedelta, timezone
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
+from rebang.text import flatten
+
 WINDOW = timedelta(hours=24)
 
 # 全局追踪参数（白名单，只收明确只用于统计点击来源的）
@@ -86,7 +88,7 @@ def norm_url(url):
 
 def norm_title(text):
     """原标题比较用：只去首尾空白、合并连续空白；不改大小写、全半角和标点。"""
-    return re.sub(r'\s+', ' ', str(text or '')).strip()
+    return flatten(str(text or ''))
 
 
 def _when(item):
