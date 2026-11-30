@@ -25776,8 +25776,40 @@
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-01T01:55:07+08:00",
+      "last_update": "2026-12-01T02:55:04+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-01",
+          "hot": false,
+          "hour": "2026-12-01 02:00",
+          "id": "171bb7900ac3019837c2",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497320",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "（英国卫报）",
+          "text": "（英国卫报）",
+          "time": "2026-12-01T02:55:04+08:00",
+          "title": "Anthropic即将宣布已破解旨在抵御量子计算机的加密技术",
+          "type": "telegram"
+        },
+        {
+          "category": "国际",
+          "day": "2026-12-01",
+          "hot": false,
+          "hour": "2026-12-01 02:00",
+          "id": "52ce5ccb6cd55ed581d0",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497319",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "根据Wood Mackenzie的一份报告，在美国洛杉矶附近发生5.0级地震后，雪佛龙公司位于埃尔塞贡多（El Segundo）的炼油厂于上周六关停了多个加工装置，并出现了显著的火炬燃烧现象。\n\n据美国地质调查局（USGS）称，主震之后发生了多次余震，其中包括曼哈顿海滩附近一次初步测定为4.5级的地震。\n\nWood Mackenzie指出，埃尔塞贡多炼厂产能为7.3万桶/日的催化裂化装置（FCC，用于生产汽油）和4.5万桶/日的加氢裂化装置（Hydrocracker）均已关停；同时观察到该厂6万桶/日的催化重整装置（Catalytic Reformer）活动减少，并伴随大规模的火炬燃烧。\n\n雪佛龙在一份声明中表示，地震触发了炼油厂的安全系统，并启动了火炬放空程序。",
+          "text": "根据Wood Mackenzie的一份报告，在美国洛杉矶附近发生5.0级地震后，雪佛龙公司位于埃尔塞贡多（El Segundo）的炼油厂于上周六关停了多个加工装置，并出现了显著的火炬燃烧现象。\n\n据美国地质调查局（USGS）称，主震之后发生了多次余震，其中包括曼哈顿海滩附近一次初步测定为4.5级的地震。\n\nWood Mackenzie指出，埃尔塞贡多炼厂产能为7.3万桶/日的催化裂化装置（FCC，用于生产汽油）和4.5万桶/日的加氢裂化装置（Hydrocracker）均已关停；同时观察到该厂6万桶/日的催化重整装置（Catalytic Reformer）活动减少，并伴随大规模的火炬燃烧。\n\n雪佛龙在一份声明中表示，地震触发了炼油厂的安全系统，并启动了火炬放空程序。",
+          "time": "2026-12-01T02:45:06+08:00",
+          "title": "地震重创美国加州炼油产能：雪佛龙埃尔塞贡多炼厂触发安全火炬并关停核心装置",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-01",
@@ -64372,10 +64404,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 222,
+      "seven_day_count": 224,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 3,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
