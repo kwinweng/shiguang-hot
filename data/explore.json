@@ -1,6 +1,48 @@
 {
   "messages": [
     {
+      "category": "看展活动",
+      "day": "",
+      "id": "trial-7d9ab9b29354a315e5d0",
+      "image": "",
+      "link": "https://www.douban.com/event/38197587/",
+      "section": "play",
+      "source": "douban-events",
+      "source_name": "豆瓣同城·北京本周",
+      "summary": "",
+      "text": "",
+      "time": "",
+      "title": "李大奔BENZO 2026「RUNWAY TO SHOW·即刻登场」个人演唱会-北京站"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2026-11-30",
+      "id": "trial-f2c931555de6bf2b658a",
+      "image": "",
+      "link": "https://www.appinn.com/archive95/",
+      "section": "play",
+      "source": "appinn",
+      "source_name": "小众软件",
+      "summary": "在大模型时代之前，想要了解古代互联网是什么样子的，只有互联网档案馆的互联网时光机（Wayback Machine）可以实现。它目前保存了超过1万亿个网页的历史快照。 小众软件也有14000多个快照被保存进去了： Archive95 – 保存互联网档案馆没保存的网页 有位开发者干起了互联网",
+      "text": "在大模型时代之前，想要了解古代互联网是什么样子的，只有互联网档案馆的互联网时光机（Wayback Machine）可以实现。它目前保存了超过1万亿个网页的历史快照。 小众软件也有14000多个快照被保存进去了： Archive95 – 保存互联网档案馆没保存的网页 有位开发者干起了互联网",
+      "time": "2026-11-30T09:03:42+00:00",
+      "title": "互联网档案馆都没存的网页，被 Archive95 从旧光盘里翻出来了"
+    },
+    {
+      "category": "游戏",
+      "day": "2026-11-30",
+      "id": "trial-d7a87a90b54ebdfc0241",
+      "image": "https://image.gcores.com/a95a4ab2e6de8ae940c1b5e84d9243d8-1600-900.jpg?x-oss-process=image/resize,limit_1,m_fill,w_626,h_292/quality,q_90",
+      "link": "https://www.gcores.com/radios/222913",
+      "section": "play",
+      "source": "gcores",
+      "source_name": "机核",
+      "summary": "【录音笔】是GPASS推出的一档会员专享节目，内容来自机核办公室日程生活和工作中的一些短小记录，每期时长十几分钟左右（大概吧）。内容也许是一些不成体统的碎碎念，也许是一些突然发疯的暴言，还有可能是哪个缺德的把办公室里真实的日常对话（dui ma）偷偷录了下来，总之就连我们自己现在也不知道每期会有哪些人参与，会录些什么。",
+      "text": "【录音笔】是GPASS推出的一档会员专享节目，内容来自机核办公室日程生活和工作中的一些短小记录，每期时长十几分钟左右（大概吧）。内容也许是一些不成体统的碎碎念，也许是一些突然发疯的暴言，还有可能是哪个缺德的把办公室里真实的日常对话（dui ma）偷偷录了下来，总之就连我们自己现在也不知道每期会有哪些人参与，会录些什么。",
+      "time": "2026-11-30T09:00:00+00:00",
+      "title": "提灯上班，录音笔VOL.836"
+    },
+    {
       "category": "苹果数码",
       "day": "2026-11-30",
       "id": "trial-97103f19560c4ef155f6",
