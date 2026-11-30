@@ -24,7 +24,7 @@ from pathlib import Path
 from rebang.chinese_news import is_web_news, public_item
 from rebang.contract import schema
 from rebang.site.dedup import fold
-from rebang.site.health import build_health, latest_rows
+from rebang.site.health import build_health, latest_rows, telegram_collection_failed
 from rebang.site.highlights import corroborated_ids
 from rebang.site.legacy_bbc import resolution as legacy_bbc_resolution
 
@@ -388,17 +388,30 @@ def localize_images(items, site):
 
 
 def source_status(envelopes):
-    """生产者信封里的 sources[]（id/name/channel/status/error…）→ 频道 slug → 取不到的来源列表。"""
+    """按频道列出最新状态中取不到的来源，供公开频道列表使用。"""
     out = {}
-    disabled = {s['id'] for c in schema.load_channels()['channels'] for s in c['sources'] if s.get('enabled') is False}
-    # 同一来源在多份输入里都有状态（如合并前的 world/error 与合并后的 current/ok）：只认最新一份，与健康页同一口径
+    channels = set(schema.channel_slugs())
+    configured = {s['id']: s for c in schema.load_channels()['channels'] for s in c['sources']}
     for sid, source in latest_rows(envelopes, 'sources'):
-        if sid in disabled or not isinstance(source.get('channel'), str) or not source['channel']:
+        config = configured.get(sid, {})
+        status = source['status']
+        if config.get('type', source.get('type')) == 'telegram' and telegram_collection_failed(source):
+            status = 'login_expired' if status == 'login_expired' else 'error'
+        if config.get('enabled') is False or status in ('ok', 'empty'):
             continue
-        if source.get('status') in ('ok', 'empty', None):
+        raw_channel = source.get('channel')
+        channel = schema.canonical_channel(raw_channel) if isinstance(raw_channel, str) else None
+        if channel not in channels:
+            channel = schema.source_channel(sid)
+        name = source.get('name')
+        name = name if isinstance(name, str) and name.strip() else sid
+        if channel is None or name is None:
             continue
-        out.setdefault(schema.canonical_channel(source['channel']), []).append(
-            {k: source[k] for k in ('id', 'name', 'status', 'error', 'fetched_at') if k in source})
+        row = {'id': sid, 'name': name, 'status': status}
+        fetched_at = source.get('fetched_at')
+        if isinstance(fetched_at, str) and parse_time(fetched_at) is not None:
+            row['fetched_at'] = fetched_at
+        out.setdefault(channel, []).append(row)
     return out
 
 

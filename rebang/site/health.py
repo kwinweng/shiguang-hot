@@ -1,4 +1,5 @@
 """Project collection snapshots into public, allowlisted diagnostics."""
+import json
 from collections import Counter
 from datetime import datetime, timedelta
 
@@ -55,22 +56,48 @@ def _rank_time(value):
     return moment if moment.tzinfo is not None else None
 
 
+def telegram_collection_failed(row):
+    # Telegram 的 status 可反映保留条目，而不是本轮采集结果。
+    return row.get('collection_ok') is False or bool(row.get('error'))
+
+
+def _source_tie_break(row, kind):
+    # 同一批内没有时间依据判定恢复，保留明确故障；同类状态再按内容稳定取舍。
+    failed = row['status'] in ('error', 'login_expired') or (
+        (kind or row.get('type')) == 'telegram' and telegram_collection_failed(row)
+    )
+    return failed, json.dumps(row, sort_keys=True)
+
+
 def latest_rows(envelopes, key):
-    """各份输入里同一 id 的状态行只取最新一份（按 fetched_at，没有就按信封 generated_at，再按输入顺序）。
-    2026-11-28 环球并入时事后，旧输入（world/error）与新输入（current/ok）可能同时在场。
-    返回 [(id 或 None, 行)]；id 不是字符串的行各自保留，不参与去重。"""
+    """同一有效 ID 只取最新状态。没有有效 ID 的状态行各自保留。"""
     best, loose = {}, []
-    for order, (_, envelope) in enumerate(envelopes):
+    kinds = {s['id']: s['type'] for c in load_channels()['channels'] for s in c['sources']} if key == 'sources' else {}
+    for order, (filename, envelope) in enumerate(envelopes):
         rows = envelope.get(key) if isinstance(envelope, dict) else None
-        for row in rows if isinstance(rows, list) else []:
+        if not isinstance(rows, list):
+            continue
+        batch = _rank_time(envelope.get('generated_at'))
+        # 抓取时间相同可能是两批共用同一份缓存。先比较信封时间；完全相同时按文件名稳定取舍。
+        tie_break = (batch is not None, batch, filename) if key == 'sources' else (order,)
+        for row in rows:
             if not isinstance(row, dict):
                 continue
-            when = _rank_time(row.get('fetched_at')) or _rank_time(envelope.get('generated_at'))
-            rank = (1 if when else 0, when.timestamp() if when else 0.0, order)
+            status = row.get('status')
+            if key == 'sources' and (not isinstance(status, str) or not status.strip()):
+                continue
+            when = _rank_time(row.get('fetched_at')) or batch
+            rank = (when is not None, when, *tie_break)
             rid = row.get('id')
-            if not isinstance(rid, str):
+            if not isinstance(rid, str) or not rid.strip():
                 loose.append((rank, None, row))
-            elif rid not in best or rank >= best[rid][0]:
+                continue
+            previous = best.get(rid)
+            if previous is None or rank > previous[0] or (
+                rank == previous[0] and (
+                    key != 'sources' or _source_tie_break(row, kinds.get(rid)) > _source_tie_break(previous[2], kinds.get(rid))
+                )
+            ):
                 best[rid] = (rank, rid, row)
     return [(rid, row) for _, rid, row in sorted(list(best.values()) + loose, key=lambda t: t[0])]
 
@@ -96,7 +123,7 @@ def _row(source, observed, group, now, visible_count, *, kind):
     reason = REASONS.get(code) if isinstance(code, str) else None
     is_tg = kind == 'telegram'
     is_news = kind != 'blogger' and kind != 'x'
-    tg_failed = is_tg and (observed.get('collection_ok') is False or bool(code))
+    tg_failed = is_tg and telegram_collection_failed(observed)
     last_value = observed.get('last_ok_at')
     last_ok = _time(last_value, now)
     fetched_value = observed.get('fetched_at') if is_news and not tg_failed else None
