@@ -23251,8 +23251,24 @@
     },
     {
       "id": "tnews365",
-      "last_update": "2026-12-01T00:01:34+08:00",
+      "last_update": "2026-12-01T00:12:36+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-01",
+          "hot": false,
+          "hour": "2026-12-01 00:00",
+          "id": "2b943ae92a51468765cd",
+          "image": "",
+          "link": "https://t.me/tnews365/35825",
+          "source": "tnews365",
+          "source_name": "竹新社",
+          "summary": "在开始前，杜特尔特身着黑色外套和白色衬衫，微笑着向支持者挥手致意。 杜特尔特因涉嫌在其任内所谓“毒品战争”期间参与数十起谋杀案被控谋杀和谋杀未遂。杜特尔特否认指控。 （美联社）",
+          "text": "在开始前，杜特尔特身着黑色外套和白色衬衫，微笑着向支持者挥手致意。 杜特尔特因涉嫌在其任内所谓“毒品战争”期间参与数十起谋杀案被控谋杀和谋杀未遂。杜特尔特否认指控。 （美联社）",
+          "time": "2026-12-01T00:12:36+08:00",
+          "title": "菲律宾前总统杜特尔特9月16日出席国际刑事法院的审判前预备会，这是他时隔1年多来首次公开露面",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-01",
@@ -25751,10 +25767,10 @@
         }
       ],
       "name": "竹新社",
-      "seven_day_count": 15,
+      "seven_day_count": 16,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 2,
       "type": "telegram",
       "url": "https://t.me/tnews365"
     },
@@ -113400,8 +113416,40 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-11-30T23:45:25+08:00",
+      "last_update": "2026-12-01T00:45:25+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-01",
+          "hot": false,
+          "hour": "2026-12-01 00:00",
+          "id": "468edcf201e53a745130",
+          "image": "",
+          "link": "https://t.me/zaihuapd/45466",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "谷歌已撤回 Antigravity CLI 自定义智能体按 4 倍消耗 Gemini 配额的改动，用户不需要更新。项目协作者 yaoshengzhe 在 GitHub 上说，改动原本用于打击滥用，数据分析显示它对用户能完成的工作影响有限，但“数据分析不能替代用户反馈”，团队将另寻办法遏制滥用。\n\n1.5.17 版起，用 agy acp --agent 运行自定义智能体时，每个 token 消耗的 Gemini 周配额和 5 小时配额正好是 1.5.16 版的 4 倍。默认智能体不受影响，版本说明也未提到这一变化。\n\nGitHub\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "谷歌已撤回 Antigravity CLI 自定义智能体按 4 倍消耗 Gemini 配额的改动，用户不需要更新。项目协作者 yaoshengzhe 在 GitHub 上说，改动原本用于打击滥用，数据分析显示它对用户能完成的工作影响有限，但“数据分析不能替代用户反馈”，团队将另寻办法遏制滥用。\n\n1.5.17 版起，用 agy acp --agent 运行自定义智能体时，每个 token 消耗的 Gemini 周配额和 5 小时配额正好是 1.5.16 版的 4 倍。默认智能体不受影响，版本说明也未提到这一变化。\n\nGitHub\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-01T00:45:25+08:00",
+          "title": "谷歌撤回 Antigravity CLI 自定义智能体按 4 倍计算 Gemini 配额的改动",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-01",
+          "hot": false,
+          "hour": "2026-12-01 00:00",
+          "id": "f7512a80575772505a18",
+          "image": "",
+          "link": "https://t.me/zaihuapd/45465",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "彭博记者 Mark Gurman 在 Power On 中称，Siri 已在 iOS 27 实现个性化，但仍缺少主动代为操作的能力；苹果可能最早 2027 年让 Siri 朝智能体方向转变。 为此苹果也在改进内部流程：iOS 28 首个开发周期把常规的四周编码、四周整合，改为六周编码探索加两周收敛，给工程师更多时间创新。 9To5Mac 🌸 科技圈· 茶馆 · 投稿",
+          "text": "彭博记者 Mark Gurman 在 Power On 中称，Siri 已在 iOS 27 实现个性化，但仍缺少主动代为操作的能力；苹果可能最早 2027 年让 Siri 朝智能体方向转变。 为此苹果也在改进内部流程：iOS 28 首个开发周期把常规的四周编码、四周整合，改为六周编码探索加两周收敛，给工程师更多时间创新。 9To5Mac 🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-01T00:15:25+08:00",
+          "title": "🤖 苹果据称最快明年让 Siri 更像智能体 苹果据称最快明年推出更主动的 Siri，让它更像能替用户执行任务的智能体",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-11-30",
@@ -130604,10 +130652,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 112,
+      "seven_day_count": 114,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 2,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -135116,8 +135164,24 @@
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-01T00:01:42+08:00",
+      "last_update": "2026-12-01T00:39:18+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-01",
+          "hot": false,
+          "hour": "2026-12-01 00:00",
+          "id": "5a14b8e8b65cc8999178",
+          "image": "",
+          "link": "https://t.me/OneMillion_AI/6243",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "12 月 1 日，研究机构 SemiAnalysis 发布深度报告，警告世界正「梦游般走过网络安全史上最大变革」。报告将当前态势比作 2020 年初的新冠疫情：公开层面尚未引起足够重视，但一系列事件已密集发生——Binance 损失 63.4 亿美元、微软 365 全球宕机、FAA 因路由器升级导致地面停飞、NSA 内部网络因补丁故障中断近四天、Fireworks、1Password、PingCAP 等多家平台遭入侵，LiteLLM 供应链攻击下载量近 4.9 万次。\n\n核心担忧：RSA 加密或遭突破\n报告指出，MIT「格密码前沿研讨会」已将原定「理解 Anthropic 成果」的议程低调更名，与会者随后组建「密码学事件审查组」（CIRG），并预告将发布声明。市场传言指向 Anthropic 可能在 RSA-2048、ML-KEM 或 ML-DSA 等后量子标准中发现重大弱点。若 RSA 被实际攻破，TLS 证书、代码签名、OpenID Connect 登录、DNSSEC 及护照与支付芯片等依赖 RSA 的基础设施将同时面临风险，迁移将仓促且由 AI 驱动，审查速度难以跟上模型生成补丁",
+          "text": "12 月 1 日，研究机构 SemiAnalysis 发布深度报告，警告世界正「梦游般走过网络安全史上最大变革」。报告将当前态势比作 2020 年初的新冠疫情：公开层面尚未引起足够重视，但一系列事件已密集发生——Binance 损失 63.4 亿美元、微软 365 全球宕机、FAA 因路由器升级导致地面停飞、NSA 内部网络因补丁故障中断近四天、Fireworks、1Password、PingCAP 等多家平台遭入侵，LiteLLM 供应链攻击下载量近 4.9 万次。\n\n核心担忧：RSA 加密或遭突破\n报告指出，MIT「格密码前沿研讨会」已将原定「理解 Anthropic 成果」的议程低调更名，与会者随后组建「密码学事件审查组」（CIRG），并预告将发布声明。市场传言指向 Anthropic 可能在 RSA-2048、ML-KEM 或 ML-DSA 等后量子标准中发现重大弱点。若 RSA 被实际攻破，TLS 证书、代码签名、OpenID Connect 登录、DNSSEC 及护照与支付芯片等依赖 RSA 的基础设施将同时面临风险，迁移将仓促且由 AI 驱动，审查速度难以跟上模型生成补丁的速度。\n\nCVE 数量激增，攻击成本骤降\n报告数据显示，美国国家漏洞数据库的月度披露量从 2026 年 1 月至 10 月增长 4 倍，CVSS 评分 9.0 以上的高危漏洞增长 2.6 倍，2026 年 11 月已突破 10 万个大关，超过 2025 年全年两倍。其主因是模型能力提升：DeepSeek 4.1 Flash 在真实网络安全任务基准上得分 16.7%，每任务成本仅 0.88 美元且零拒绝。对 HuggingFace 的自主智能体攻击，按前沿模型 API 价格计算成本约 32.8 万美元，按新云 GPU 租用价…\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-01T00:39:18+08:00",
+          "title": "SemiAnalysis：网络安全「新冠时刻」已至，AI正同时制造和对抗漏洞",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-01",
@@ -146608,10 +146672,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 91,
+      "seven_day_count": 92,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 2,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
@@ -148014,7 +148078,7 @@
         {
           "category": "科技",
           "day": "2026-11-01",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-01 10:00",
           "id": "56f83190f8629d73969d",
           "image": "",
