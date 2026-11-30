@@ -77,12 +77,14 @@ def health_inputs():
     """Synthetic adapter results for the mobile health page and screenshot."""
     recent = (NOW - timedelta(hours=1)).isoformat()
     earlier = (NOW - timedelta(hours=53)).isoformat()
-    news = [{'id': s['id'], 'status': 'ok', 'count': 14, 'fetched_at': recent}
-            for c in load_channels()['channels'] for s in c['sources']]
-    for row in news:
+    configured = [(s['id'], c['slug']) for c in load_channels()['channels'] for s in c['sources']]
+    sources = [{'id': sid, 'status': 'ok', 'count': 14, 'fetched_at': recent} for sid, _ in configured]
+    items = [news(sid, slug, 1000, minutes=15 * 24 * 60 if sid == 'scitech_fans' else 0)
+             for sid, slug in configured]
+    for row in sources:
         if row['id'] == 'tnews365':
             row.update(collection_ok=False, last_ok_at=(NOW - timedelta(hours=29)).isoformat())
-        if row['id'] == 'guardian-world':
+        if row['id'] == 'bbc-world':
             row['fetched_at'] = earlier
         if row['id'] == 'selfhst':  # 新加的源还没抓过一轮
             row.update(status='not_fetched', count=0, fetched_at=None)
@@ -99,4 +101,4 @@ def health_inputs():
             for account in accounts:
                 account.update(status='error', error='x_dump_stale', dump_at=dump_at, last_ok_at=earlier)
         platforms.append({'id': platform_id, 'accounts': accounts})
-    return news, platforms
+    return sources, platforms, items

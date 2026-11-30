@@ -8,7 +8,7 @@
       {"id": "freechinese", "name": "FREE 中文", "type": "telegram", "handle": "freechinese", "stability": "mid"},
       {"id": "shuangyunews_rss", "name": "看新闻 学英语 双语新闻", "type": "telegram", "handle": "shuangyunews_rss", "stability": "mid"},
       {"id": "bbc-world", "name": "BBC World", "type": "feed", "url": "https://feeds.bbci.co.uk/news/world/rss.xml", "stability": "stable"},
-      {"id": "guardian-world", "name": "卫报 World", "type": "feed", "url": "https://www.theguardian.com/world/rss", "stability": "stable"},
+      {"id": "guardian-world", "name": "卫报 World", "type": "feed", "url": "https://www.theguardian.com/world/rss", "stability": "stable", "enabled": false},
       {"id": "cna-world", "name": "CNA International", "type": "feed", "url": "https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml&category=6311", "stability": "stable"},
       {"id": "france24-en", "name": "France 24 English", "type": "feed", "url": "https://www.france24.com/en/rss", "stability": "stable"},
       {"id": "dw-world", "name": "DW World", "type": "feed", "url": "https://rss.dw.com/xml/rss-en-world", "stability": "stable"},

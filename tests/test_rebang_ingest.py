@@ -203,12 +203,33 @@ class IngestTests(unittest.TestCase):
         env = self.run_collect(fetch=True, http_get=fake_http(fail={'bbc-world'}))
         status = {s['id']: s for s in env['sources']}
         self.assertEqual(status['bbc-world']['status'], 'error')
-        self.assertEqual(status['guardian-world']['status'], 'ok')
+        self.assertEqual(status['cna-world']['status'], 'ok')
         self.assertEqual((status['bbc-world']['count'], status['bbc-world']['run_count']), (1, 0))
-        self.assertEqual((status['guardian-world']['count'], status['guardian-world']['run_count']), (1, 1))
+        self.assertEqual((status['cna-world']['count'], status['cna-world']['run_count']), (1, 1))
         offline = {s['id']: s for s in self.run_collect()['sources']}
         self.assertEqual(offline['openai-blog']['status'], 'cached')
         self.assertIsNone(offline['openai-blog']['run_count'])
+
+    def test_disabled_guardian_skips_fetch_and_ignores_existing_cache(self):
+        guardian = next(cfg for cfg in FEEDS.values() if cfg['id'] == 'guardian-world')
+        self.assertIs(guardian['enabled'], False)
+        get = fake_http()
+        self.run_collect(fetch=True, http_get=get)
+        old_cache = (self.cache / 'bbc-world.json').read_bytes()
+        guardian_cache = self.cache / 'guardian-world.json'
+        guardian_cache.write_bytes(old_cache)
+        calls = []
+
+        def tracked_get(url, now):
+            calls.append(url)
+            return get(url, now)
+
+        online = self.run_collect(fetch=True, http_get=tracked_get)
+        self.assertNotIn(guardian['url'], calls)
+        for result in (online, self.run_collect()):
+            self.assertNotIn('guardian-world', self.by_source(result))
+            self.assertNotIn('guardian-world', {s['id'] for s in result['sources']})
+        self.assertEqual(guardian_cache.read_bytes(), old_cache)
 
     def test_cache_write_failure_preserves_fresh_items_and_reports_safe_warning(self):
         from rebang.ingest import core
@@ -218,7 +239,8 @@ class IngestTests(unittest.TestCase):
         fetch = fake_http()
 
         def updated(url, now):
-            return fetch(url, now).replace(b'Fresh headline', b'New headline')
+            return fetch(url, now).replace(b'Fresh headline', b'New headline').replace(
+                b'Sun, 15 Nov 2026 10:00:00 GMT', b'Sun, 15 Nov 2026 03:00:00 GMT')
 
         def write(path, data):
             if path.name == 'bbc-world.json':
@@ -262,7 +284,7 @@ class IngestTests(unittest.TestCase):
     def test_no_fetch_without_cache_reports_not_fetched(self):
         env = self.run_collect()
         status = {s['id']: s for s in env['sources']}
-        for sid in ('bbc-world', 'guardian-world', 'google-blog', 'openai-blog', 'github-blog', 'apple-newsroom',
+        for sid in ('bbc-world', 'google-blog', 'openai-blog', 'github-blog', 'apple-newsroom',
                     'github-trending'):
             self.assertEqual((status[sid]['status'], status[sid]['count']), ('not_fetched', 0))
 

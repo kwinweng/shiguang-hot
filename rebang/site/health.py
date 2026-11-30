@@ -9,7 +9,8 @@ from rebang.health_time import observation_time
 STALE_HOURS = 48
 SUCCESS = ('ok', 'empty', 'cached')
 UNCONFIGURED = (None, 'not_configured', 'not_fetched')
-PRIORITY = ('login_expired', 'failed', 'stale', 'not_configured', 'unknown', 'ok')
+PRIORITY = ('login_expired', 'failed', 'stale', 'empty', 'not_configured', 'unknown', 'disabled', 'ok')
+DISPLAY_WINDOW = timedelta(days=14)
 REASONS = {
     'blocked': '来源拒绝访问',
     'network': '网络连接失败',
@@ -87,6 +88,9 @@ def _sort(row):
 
 
 def _row(source, observed, group, now, visible_count, *, kind):
+    if source.get('enabled') is False:
+        return {'id': source['id'], 'name': source['name'], 'group': group, 'status': 'disabled',
+                'last_ok_at': None, 'count': 0, 'run_count': None, 'reason': None, 'issue_since': None}
     raw = observed.get('status')
     code = observed.get('error')
     reason = REASONS.get(code) if isinstance(code, str) else None
@@ -126,7 +130,9 @@ def _row(source, observed, group, now, visible_count, *, kind):
     elif raw in SUCCESS and overdue:
         status, reason = 'stale', f'超过 {max_age} 小时未更新采集数据'
     elif raw in SUCCESS and last_ok:
-        status = 'ok'
+        status = 'empty' if is_news and visible_count == 0 else 'ok'
+        if status == 'empty':
+            count = 0
         reason = '本轮数据已采集，缓存写入失败' if observed.get('cache_warning') == 'write_failed' else None
     elif raw in SUCCESS or raw in UNCONFIGURED:
         status, reason = 'not_configured', reason or '尚无采集记录'
@@ -168,7 +174,12 @@ def build_health(envelopes, items, now):
             if rid is not None:
                 rows[rid] = observed
     counts = Counter(i['source_id'] for i in items)
-    news = [_row(source, observations['sources'].get(source['id'], {}), channel['name'], now, counts[source['id']],
+    cutoff = now - DISPLAY_WINDOW
+    window_counts = Counter(item['source_id'] for item in items
+                            if item['kind'] == 'news'
+                            and (published := _time(item.get('published_at'), now)) is not None
+                            and published >= cutoff)
+    news = [_row(source, observations['sources'].get(source['id'], {}), channel['name'], now, window_counts[source['id']],
                  kind=source['type'])
             for channel in load_channels()['channels'] for source in channel['sources']]
     platforms = [_platform(platform, observations['platforms'].get(platform['id'], {}), now, counts)

@@ -779,8 +779,9 @@ def collect(now, *, fetch=False, db=None, media_root=None, cache=DEFAULT_CACHE, 
     floor = now - timedelta(days=days)
     table = source_table()
     by_type = {}
-    for sid, (slug, cfg) in table.items():
-        by_type.setdefault(cfg['type'], []).append((slug, cfg))
+    for slug, cfg in table.values():
+        if cfg.get('enabled', True):
+            by_type.setdefault(cfg['type'], []).append((slug, cfg))
     items, statuses = [], []
     if isinstance(tgmeta, (str, Path)):
         from rebang.tgmeta import load_store
