@@ -25776,8 +25776,24 @@
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-01T02:55:04+08:00",
+      "last_update": "2026-12-01T03:35:02+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-01",
+          "hot": false,
+          "hour": "2026-12-01 03:00",
+          "id": "493c4a23f8cd37e3fa61",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497321",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "•WTI1月原油期货收跌0.68美元，跌幅0.82%，报82.40美元/桶，主力合约在11月份累计下跌19.38%。",
+          "text": "•WTI1月原油期货收跌0.68美元，跌幅0.82%，报82.40美元/桶，主力合约在11月份累计下跌19.38%。",
+          "time": "2026-12-01T03:35:02+08:00",
+          "title": "🛢️ 期货数据汇总",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-01",
@@ -64404,10 +64420,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 224,
+      "seven_day_count": 225,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 3,
+      "today_count": 4,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
