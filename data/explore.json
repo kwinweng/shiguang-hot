@@ -1,6 +1,48 @@
 {
   "messages": [
     {
+      "category": "游戏",
+      "day": "2026-11-30",
+      "id": "trial-8a0f4271c54f0c1a2e34",
+      "image": "https://image.gcores.com/8870c838994064bca57ce3d8e453d876-1920-1080.jpg?x-oss-process=image/resize,limit_1,m_fill,w_626,h_292/quality,q_90",
+      "link": "https://www.gcores.com/radios/222906",
+      "section": "play",
+      "source": "gcores",
+      "source_name": "机核",
+      "summary": "【那我问你】是一档GPASS会员独享节目，从2025年2月开始，每月更新一期。如果您有想问某位编辑的问题，欢迎在留言区写出想指名提问谁+想问的问题。每期由编辑部选出最有意思的问题，录成节目分享！",
+      "text": "【那我问你】是一档GPASS会员独享节目，从2025年2月开始，每月更新一期。如果您有想问某位编辑的问题，欢迎在留言区写出想指名提问谁+想问的问题。每期由编辑部选出最有意思的问题，录成节目分享！",
+      "time": "2026-11-30T12:00:00+00:00",
+      "title": "机核播客节目可以看文字版了【那我问你 26年11月号】"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2026-11-30",
+      "id": "trial-8bcc0569813a306402e3",
+      "image": "",
+      "link": "https://www.appinn.com/cloudcone-cyber-monday-2026/",
+      "section": "play",
+      "source": "appinn",
+      "source_name": "小众软件",
+      "summary": "CloudCone 又发来邮件，黑五之后的网络星期一（Cyber Monday）优惠上线了。这次有三款洛杉矶 VPS，最低 11.99 美元/年。邮件发出时，最低档只剩 204 台，先到先得。 三款 VPS 套餐 三款都在美国洛杉矶机房，采用 RAID-10 存储，提供 1 Gbps 端口、1 个",
+      "text": "CloudCone 又发来邮件，黑五之后的网络星期一（Cyber Monday）优惠上线了。这次有三款洛杉矶 VPS，最低 11.99 美元/年。邮件发出时，最低档只剩 204 台，先到先得。 三款 VPS 套餐 三款都在美国洛杉矶机房，采用 RAID-10 存储，提供 1 Gbps 端口、1 个",
+      "time": "2026-11-30T11:44:50+00:00",
+      "title": "CloudCone 2026 黑五加场：洛杉矶 VPS 年付 11.99 美元起，续费同价"
+    },
+    {
+      "category": "影视",
+      "day": "2026-11-30",
+      "id": "trial-82968c4c27ab5026680f",
+      "image": "https://www.whats-on-netflix.com/wp-content/uploads/2026/11/spike-netflix-top-10s.jpg",
+      "link": "https://www.whats-on-netflix.com/news/bored-panda-netflix-top-10-kids-hit-spike/",
+      "section": "play",
+      "source": "whats-on-netflix",
+      "source_name": "What's on Netflix",
+      "summary": "Bored Panda reveals how its unplanned YouTube cartoon Spike made Lithuanian history in Netflix’s Global Top 10, plus plans for an upgraded “premium” show.",
+      "text": "Bored Panda reveals how its unplanned YouTube cartoon Spike made Lithuanian history in Netflix’s Global Top 10, plus plans for an upgraded “premium” show.",
+      "time": "2026-11-30T10:40:49+00:00",
+      "title": "‘Spike’: How a Viral Meme Site Made Lithuania’s First Netflix Global Top 10 Cartoon"
+    },
+    {
       "category": "软件与 App",
       "day": "2026-11-30",
       "id": "trial-9005b02d894f5acd2f8d",
