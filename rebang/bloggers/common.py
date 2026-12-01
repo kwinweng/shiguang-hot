@@ -259,7 +259,7 @@ def _img_block(img, base_url):
 WECHAT_TAIL = ('跳转微信打开', '阅读原文')
 
 
-def html_blocks(html, base_url='', wechat=False):
+def html_blocks(html, base_url='', wechat=False, *, limit=MAX_BLOCKS):
     """HTML → [{type:p|h|quote|ul|ol|img|pre|hr, ...}]，严格按文档顺序；一张图只在它原来的位置出现一次。
     wechat=True：去掉 Wechat2RSS 在开头加的「原创 / 作者 / 日期 / 属地」行和它额外插的封面图（原文正文里没有）。"""
     if not html:
@@ -362,7 +362,7 @@ def html_blocks(html, base_url='', wechat=False):
         # 结尾：Wechat2RSS 追加的「跳转微信打开」链接（原文正文里没有）
         while blocks and blocks[-1]['type'] == 'p' and blocks[-1]['text'].strip() in WECHAT_TAIL:
             blocks.pop()
-    return blocks[:MAX_BLOCKS]
+    return blocks[:limit]
 
 
 def blocks_text(blocks):

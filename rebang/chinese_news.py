@@ -76,7 +76,7 @@ def native_body(item):
 
 
 def needs_translation(item):
-    if not is_web_news(item):
+    if not is_web_news(item) or (item.get('source_id') == 'geekpark' and item.get('lang') == 'zh'):
         return False
     return not (native_title(item) and native_summary(item) and native_body(item))
 

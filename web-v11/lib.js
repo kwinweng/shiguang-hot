@@ -78,7 +78,7 @@
   /** 卡片摘要：去掉开头裸露的链接（TG 频道常把原文链接放在第一行），正文页仍显示完整内容 */
   function cardText(t) { return String(t || '').replace(/^(?:\s*https?:\/\/\S+)+\s*/, ''); }
   // Stable source IDs also identify old browser snapshots. Contract parity is tested.
-  const WEB_SOURCES = new Set('bbc-world guardian-world cna-world france24-en dw-world npr-world google-blog openai-blog github-blog apple-newsroom android-authority macrumors github-trending selfhst itsfoss'.split(' '));
+  const WEB_SOURCES = new Set('bbc-world guardian-world cna-world france24-en dw-world npr-world google-blog openai-blog github-blog geekpark apple-newsroom android-authority macrumors github-trending selfhst itsfoss'.split(' '));
   function isWebNews(item) { return item.kind === 'news' && WEB_SOURCES.has(item.source_id); }
   // Keep the character classes in sync with rebang/chinese_news.py.
   const GATE_SPACE = '\t-\r\x1c-\x20\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff';
@@ -113,7 +113,7 @@
     const keepTitle = repoTitle(item) || ((/^zh/.test(item.lang || '') || item.lang === 'mul') && chineseText(item.title));
     const keepSummary = allChinese([item.summary]);
     const keepBody = allChinese(originalBody);
-    if (keepTitle && keepSummary && keepBody) {
+    if ((item.source_id === 'geekpark' && item.lang === 'zh') || (keepTitle && keepSummary && keepBody)) {
       return {title: item.title, summary: webCardText(item.summary), body: item.body || '',
         blocks: item.blocks || null, bodyPending: false, translated: false, label: '', orig: null};
     }
@@ -297,7 +297,7 @@
   /** 同类事件合并（第 5 步）：主条下折叠「另有 N 个来源」，点开列出其它来源，点某一条打开它的详情 */
   function dupHTML(item) {
     const list = Array.isArray(item.merged) ? item.merged.filter(m => m && m.id &&
-      (!WEB_SOURCES.has(m.source_id) || (m.chinese_release === true && (chineseText(m.title_zh || m.title) || repoTitle(m))))) : [];
+      (!WEB_SOURCES.has(m.source_id) || (m.chinese_release === true && (chineseText(m.title_zh || m.title) || repoTitle(m) || m.source_id === 'geekpark')))) : [];
     if (!list.length) return '';
     // 按 source_id 数来源（同名不同号的来源分开数）；只是同来源同链接的折叠不算「来源」
     const others = new Set(list.map(m => m.source_id || m.source_name).filter(n => n && n !== (item.source_id || item.source_name)));

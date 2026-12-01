@@ -21,9 +21,10 @@ class Response:
     body: bytes
 
 
-def request(url, headers=None):
+def request(url, headers=None, *, follow_redirects=True):
     with tempfile.TemporaryFile() as header_file:
-        args = ['curl', '-q', '-sS', '-L', '--max-redirs', '5', '--max-time', '25',
+        redirects = ['-L', '--max-redirs', '5'] if follow_redirects else []
+        args = ['curl', '-q', '-sS', *redirects, '--max-time', '25',
                 '--proto', '=http,https', '--proto-redir', '=http,https',
                 '-A', 'Mozilla/5.0', '-D', '/dev/fd/' + str(header_file.fileno())]
         for name, value in (headers or {}).items():

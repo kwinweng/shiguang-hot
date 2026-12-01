@@ -18,6 +18,7 @@ from rebang.chinese_news import (chinese_text, has_text, is_web_news, native_bod
 from rebang.contract import ITEMS_SCHEMA, load_channels
 from rebang.contract.schema import is_aware_iso
 from rebang.health_time import observation_time
+from rebang.ingest import geekpark
 
 ROOT = Path(__file__).resolve().parents[2]
 BEIJING = ZoneInfo('Asia/Shanghai')
@@ -25,7 +26,7 @@ DEFAULT_CACHE = ROOT / 'var' / 'rebang' / 'cache' / 'ingest'
 MEDIA_DAYS = 14          # 与 shiguang/ingest/telegram.py MEDIA_DAYS 一致：图片按条目时间保留 14 天
 SUMMARY_CHARS = 300
 PRODUCER = 'ingest'
-FEED_LANG = 'en'         # 官方订阅都是英文
+FEED_LANG = 'en'         # 未显式标记语言的官方订阅默认英文
 MT = '机器翻译'
 
 
@@ -286,6 +287,8 @@ def telegram_items(db_path, media_root, sources, now, floor, tgmeta=None):
 
 def default_http_get(url, now):
     from shiguang.ingest import http
+    if url and (url == geekpark.FEED_URL or geekpark.article_url(url) == url):
+        return geekpark.public_get(url, now)
     response = http.request(url)
     http.check(response, now)
     return response.body
@@ -451,7 +454,7 @@ def remote_items(sources, now, floor, *, fetch, cache, http_get):
             else:
                 entries = []
                 state = state or 'not_fetched'
-        count = 0
+        count, seen_links = 0, set()
         for e in entries:
             timestamp = e.get('ts')
             published = _parse_when(timestamp)
@@ -478,8 +481,16 @@ def remote_items(sources, now, floor, *, fetch, cache, http_get):
             fresh = published >= now - timedelta(days=MEDIA_DAYS)
             image = {'url': e['image']} if fresh and _valid_http(e.get('image')) else None
             native = e['id'] if cfg['type'] == 'page' else str(e.get('id') or _sha(e.get('url') or title))
+            if sid == geekpark.SOURCE_ID:
+                link = geekpark.article_url(link)
+                if not link or link in seen_links or geekpark.is_roundup(title):
+                    continue
+                seen_links.add(link)
+                native, lang, body, image = link.rsplit('/', 1)[-1], 'zh', None, None
             item = _news(cfg, channel, native, title, _plain(full, SUMMARY_CHARS), link, published, now,
                          lang=lang, body=body, image=image)
+            if sid == geekpark.SOURCE_ID:
+                item['summary_only'] = True
             item['published_at_verified'] = verified
             if cfg['type'] == 'feed':
                 item['feed_attribution'] = e.get('feed_attribution') is not False  # 旧缓存未保留署名信息，不投票
@@ -798,6 +809,11 @@ def collect(now, *, fetch=False, db=None, media_root=None, cache=DEFAULT_CACHE, 
     from rebang.extract import apply_extraction
     extract_cache = Path(cache) / 'extract' if cache else Path(DEFAULT_CACHE) / 'extract'
     extracted = apply_extraction(items, extract_cache, fetch=fetch, http_get=http_get or default_http_get, now=now)
+    for item in items:
+        if item['source_id'] == geekpark.SOURCE_ID and _parse_when(item['published_at']) < now - timedelta(days=MEDIA_DAYS):
+            item['image'] = None
+            if item.get('blocks'):
+                item['blocks'] = [b for b in item['blocks'] if b['type'] != 'img']
     translated = apply_translation(items, translator, cache)
     unique = {}
     for item in items:
