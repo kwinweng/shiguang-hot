@@ -136,7 +136,26 @@
       translated, label: translated ? (tr.label || '机器翻译') : '',
       orig: {title: item.title || '', summary: item.summary || '', body: item.body || '', blocks: item.blocks || null}};
   }
+  // Keep these freshness and shape checks in sync with rebang/ingest/geekpark.py.
+  function geekparkForDisplay(item, now = Date.now()) {
+    if (item.source_id !== 'geekpark') return item;
+    const proof = item.geekpark_fulltext;
+    const checked = typeof proof?.checked_at === 'string' && /(?:Z|[+-]\d{2}:\d{2})$/.test(proof.checked_at)
+      ? Date.parse(proof.checked_at) : NaN;
+    const chars = text => [...text.replace(/[\t-\r\x1c-\x20\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]/g, '')].length;
+    if (item.summary_only !== true && proof?.version === 1 && proof.access_clear === true &&
+        now >= checked && now - checked < 2 * 60 * 60 * 1000 &&
+        /^https:\/\/www\.geekpark\.net\/news\/[0-9]+$/.test(item.url || '') &&
+        typeof item.author === 'string' && item.author.trim() &&
+        typeof item.body === 'string' && proof.chars >= 400 && proof.chars === chars(item.body) &&
+        Number.isInteger(proof.source_paragraphs) && proof.source_paragraphs >= 3 &&
+        Array.isArray(item.blocks) && item.blocks.length <= 600 && proof.paragraphs >= 3 &&
+        proof.paragraphs === item.blocks.filter(b => b?.type === 'p' && typeof b.text === 'string' && chars(b.text) >= 12).length &&
+        typeof proof.text_sha256 === 'string' && /^[a-f0-9]{64}$/.test(proof.text_sha256)) return item;
+    return {...item, body: '', blocks: null, author: '', image: null, summary_only: true, translated: false, translation: null};
+  }
   function display(item) {
+    item = geekparkForDisplay(item);
     if (isWebNews(item)) return displayWebNews(item);
     const tr = item.translation || {};
     const hasTr = !!(item.translated && (tr.title || tr.summary || tr.body || tr.blocks));
@@ -229,6 +248,7 @@
     return {text: out, more: true};
   }
   function articleBlocks(item, d) {
+    if (item.source_id === 'geekpark' && geekparkForDisplay(item).summary_only === true) return null;
     return d.blocks || ((d.bodyPending || (isWebNews(item) && d.translated)) ? null : item.blocks);
   }
   // JS 的 \s 不含 Unicode White_Space 中的 U+0085（NEL）。
@@ -577,7 +597,7 @@
     return safeBot === null ? null : {appH: null, safeBot};
   }
 
-  const Lib = {TZ, NO_SUMMARY, NO_BODY, BODY_PENDING, HOT_FAIL, esc, beijingDate, fmtTime, fmtWhen, fmtFull, dayLabel, fmtDay, fmtRefreshed, fmtN, display, articleBlocks, isWebNews, thumbOk, coverOk, excerpt, setSourcePlatforms,
+  const Lib = {TZ, NO_SUMMARY, NO_BODY, BODY_PENDING, HOT_FAIL, esc, beijingDate, fmtTime, fmtWhen, fmtFull, dayLabel, fmtDay, fmtRefreshed, fmtN, display, geekparkForDisplay, articleBlocks, isWebNews, thumbOk, coverOk, excerpt, setSourcePlatforms,
     tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, blocksHTML, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, comparePosts, xCommentsHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry};
   if (typeof module !== 'undefined' && module.exports) module.exports = Lib;
   else root.RebangLib = Lib;

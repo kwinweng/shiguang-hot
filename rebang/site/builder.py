@@ -22,6 +22,7 @@ from itertools import chain
 from pathlib import Path
 
 from rebang.chinese_news import is_web_news, public_item
+from rebang.ingest.geekpark import public_article as geekpark_public_article
 from rebang.contract import schema
 from rebang.site.dedup import fold
 from rebang.site.health import build_health, latest_rows, telegram_collection_failed
@@ -472,7 +473,8 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
         raise SystemExit(f'拒绝覆盖：{out} 已存在且不是 rebang.site 的构建产物')
     envelopes, hotsearch, report = load_inputs(in_dir, use_fixture)
     disputed_news, unverified_news = set(), set()
-    items = merge_items(envelopes, report, disputed_news=disputed_news, unverified_news=unverified_news)
+    items = [geekpark_public_article(item, now) for item in merge_items(
+        envelopes, report, disputed_news=disputed_news, unverified_news=unverified_news)]
     tmp = out.parent / f'{out.name}.tmp-{os.getpid()}'
     if tmp.exists():
         shutil.rmtree(tmp)

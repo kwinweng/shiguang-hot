@@ -844,6 +844,7 @@
     return `<div class="actions">${slot}${open}</div>`;
   }
   function articleHTML(it) {
+    it = L.geekparkForDisplay(it);
     const d = L.display(it);
     const blocks = L.articleBlocks(it, d);
     const title = d.title ? `<h3 class="art-title">${L.esc(d.title)}</h3>` : '';

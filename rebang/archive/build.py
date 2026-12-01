@@ -12,6 +12,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from rebang.contract import canonical_channel
+from rebang.ingest.geekpark import public_article as geekpark_public_article
 from rebang.chinese_news import chinese_text, has_text, is_web_news, public_item
 from rebang.translate import Cache, LABEL as TRANSLATE_LABEL
 
@@ -256,6 +257,10 @@ def build(items, out_dir, archive_dir=None, generated_at=None):
     out_dir = Path(out_dir)
     incoming = _items_from(items)
     generated = _now_iso(generated_at)
+    try:
+        built_at = datetime.fromisoformat(generated)
+    except ValueError:
+        built_at = None  # Invalid publication time cannot validate time-limited articles.
     archive_dir.mkdir(parents=True, exist_ok=True)
 
     id_index = _load_id_index(archive_dir)
@@ -338,7 +343,7 @@ def build(items, out_dir, archive_dir=None, generated_at=None):
                            key=lambda it: it.get('published_at') or '', reverse=True)
         dates.append({'date': date, 'count': len(items_out)})
         for raw in items_out:
-            item = public_item(raw)
+            item = public_item(geekpark_public_article(raw, built_at))
             if item is None and raw.get('id') not in incoming_ids and is_web_news(raw):
                 if not tr_cache_loaded:
                     tr_cache = Cache()

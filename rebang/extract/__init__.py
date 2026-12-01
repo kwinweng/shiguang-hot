@@ -219,18 +219,21 @@ def _fresh_fail(entry, now):
     return (now - when).total_seconds() < FAIL_TTL_HOURS * 3600
 
 
-def _apply_hit(item, hit):
+def _apply_hit(item, hit, now):
     if not hit or not hit.get('ok'):
         return False
-    body = (hit.get('body') or '').strip()
-    summary = (item.get('summary') or '').strip()
-    if not body or (item.get('source_id') != geekpark.SOURCE_ID and
-                    (len(body) < MIN_BODY_CHARS or len(body) < len(summary) + MIN_GAIN_CHARS)):
-        return False
     if item.get('source_id') == geekpark.SOURCE_ID:
+        if hit.get('url') != item.get('url') or not geekpark.valid_fulltext(hit, now):
+            return False
+        body = hit['body']
         item.pop('summary_only', None)
-        if hit.get('author'):
-            item['author'] = hit['author']
+        item['author'] = hit['author']
+        item[geekpark.EVIDENCE_FIELD] = hit[geekpark.EVIDENCE_FIELD]
+    else:
+        body = (hit.get('body') or '').strip()
+        summary = (item.get('summary') or '').strip()
+        if len(body) < MIN_BODY_CHARS or len(body) < len(summary) + MIN_GAIN_CHARS:
+            return False
     item['body'] = body
     if hit.get('blocks'):
         item['blocks'] = hit['blocks']
@@ -266,13 +269,14 @@ def apply_extraction(items, cache_dir, *, fetch=False, http_get=None, geekpark_h
         if not should_extract(item, url) or (is_geekpark and geekpark.article_url(url) != url):
             continue
         report['considered'] += 1
-        key = f'geekpark-verified/2:{url}' if is_geekpark else url
+        key = f'geekpark-verified/3:{url}' if is_geekpark else url
         hit = cache.get(key)
-        if hit and (hit.get('ok') or _fresh_fail(hit, now)):
-            if _apply_hit(item, hit):
-                report['from_cache'] += 1
-                report['applied'] += 1
-            elif not hit.get('ok'):
+        if _apply_hit(item, hit, now):
+            report['from_cache'] += 1
+            report['applied'] += 1
+            continue
+        if hit and (_fresh_fail(hit, now) or (hit.get('ok') and not is_geekpark)):
+            if not hit.get('ok'):
                 report['failed'] += 1
             continue
         get = (geekpark_http_get or http_get) if is_geekpark else http_get
@@ -283,7 +287,7 @@ def apply_extraction(items, cache_dir, *, fetch=False, http_get=None, geekpark_h
         try:
             raw = get(url, now)
             html = raw.decode('utf-8', 'replace') if isinstance(raw, (bytes, bytearray)) else str(raw or '')
-            got = geekpark.extract_article(html, url) if is_geekpark else extract_html(html, url)
+            got = geekpark.extract_article(html, url, now) if is_geekpark else extract_html(html, url)
         except Exception as ex:
             got, err = None, type(ex).__name__ + (f': {ex}' if str(ex) else '')
             if len(err) > 200:
@@ -294,7 +298,7 @@ def apply_extraction(items, cache_dir, *, fetch=False, http_get=None, geekpark_h
         report['fetched'] += 1
         if got:
             cache.put(key, {'url': url, 'ok': True, **got, 'fetched_at': iso})
-            if _apply_hit(item, cache.get(key)):
+            if _apply_hit(item, cache.get(key), now):
                 report['applied'] += 1
             else:
                 report['failed'] += 1
