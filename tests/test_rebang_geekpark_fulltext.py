@@ -21,6 +21,7 @@ HTML = f'''<html><head><link rel="canonical" href="//www.geekpark.net/news/123">
 <body><main><a class="author" data-track-category="article.author">合成作者</a>
 <div class="article-content"><p>这是官网正文的第一段。</p><p>Open source tools for everyone.</p>
 <img src="{IMAGE}" data-w="800" data-ratio="0.625"><img src="https://example.org/pixel.gif" width="1" height="1">
+<img src="https://example.org/pixel-2.gif" data-w="1" data-ratio="1">
 <p>{END}</p></div><p>这段推荐内容不是正文。</p></main></body></html>'''
 
 
@@ -33,15 +34,16 @@ def entry(title, url):
 def run(tmp_path, page=HTML, *, fetch=True):
     seen, translated = [], []
     entries = entry(TITLE, ARTICLE.replace('https:', 'http:')) + entry(TITLE, ARTICLE + '?utm_source=rss')
-    for num, title in enumerate(('【极客早知道】消息合集', '极客早报：多条消息', '各地市场动态｜早报'), 124):
+    for num, title in enumerate(('【极客早知道】消息合集', '极客早报：多条消息', '各地市场动态｜早报',
+                                '极客早知道·每日消息合集', '早报 — 消息拼盘'), 124):
         entries += entry(title, f'https://www.geekpark.net/news/{num}')
-    entries += entry('站外网址不能进入采集', 'https://example.org/news/127')
+    entries += entry('站外网址不能进入采集', 'https://example.org/news/130')
 
     def get(url, _now):
         if url == RSS:
             seen.append(url)
             return f'<rss version="2.0"><channel>{entries}</channel></rss>'.encode()
-        if url == ARTICLE or url.startswith('https://www.geekpark.net/news/') or url == 'https://example.org/news/127':
+        if url == ARTICLE or url.startswith('https://www.geekpark.net/news/') or url == 'https://example.org/news/130':
             seen.append(url)
             if page is None:
                 raise OSError('unavailable')
@@ -78,6 +80,11 @@ def test_public_article_keeps_full_body_byline_and_image_without_queueing(tmp_pa
 @pytest.mark.parametrize('page', [None, '<main><p>推荐稿件不是正文</p></main>',
     HTML.replace(END, '订阅后阅读剩余全文'),
     HTML.replace('/news/123', '/news/999'),
+    HTML.replace('<p>这段推荐内容不是正文。</p>', '<p>登录后阅读剩余全文</p>'),
+    HTML.replace('>合成作者</a>', '> </a>'),
+    HTML.replace('<main>', '<main hidden>'),
+    HTML.replace('<p>这段推荐内容不是正文。</p>', '<p>请登录后查看全文</p>'),
+    HTML.replace(f'<p>{END}</p>', f'<blockquote><p>引用段。</p>{END}</blockquote>'),
     HTML.replace(f'<p>{END}</p>', '<p>合成段落。</p>' * 601 + f'<p>{END}</p>')])
 def test_missing_unverified_or_gated_page_falls_back_to_marked_summary(tmp_path, page):
     envelope, seen, translated = run(tmp_path, page)
@@ -94,17 +101,40 @@ def test_public_fetch_does_not_follow_redirects(monkeypatch):
     import os
     import subprocess
     from rebang.ingest.core import default_http_get
+    from rebang.ingest.geekpark import public_get
     from shiguang.ingest import http
 
+    calls = []
+
     def respond(args, *, capture_output, pass_fds):
-        assert capture_output and '-q' in args and '-L' not in args
+        assert capture_output and '-q' in args
+        calls.append('-L' in args)
         assert args[-1] == ARTICLE
         os.write(pass_fds[0], b'HTTP/1.1 302 Found\r\nLocation: https://example.org/login\r\n\r\n')
         return subprocess.CompletedProcess(args, 0, stdout=b'')
 
     monkeypatch.setattr(http.subprocess, 'run', respond)
     with pytest.raises(http.FetchFailure, match='http_status'):
+        public_get(ARTICLE, NOW)
+    with pytest.raises(http.FetchFailure, match='http_status'):
         default_http_get(ARTICLE, NOW)
+    assert calls == [False, True]
+
+
+def test_geekpark_does_not_use_existing_extraction_slots(tmp_path):
+    from rebang.extract import apply_extraction
+
+    old_url = 'https://other.example.org/news/123'
+    items = [dict(kind='news', source_id='geekpark', url=ARTICLE, summary_only=True),
+             dict(kind='news', source_id='another', url=old_url)]
+    calls = []
+
+    def get(url, now):
+        calls.append(url)
+        return HTML
+
+    apply_extraction(items, tmp_path, fetch=True, http_get=get, now=NOW, limit=1)
+    assert calls == [old_url, ARTICLE]
 
 
 @pytest.mark.parametrize('full', [True, False])

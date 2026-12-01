@@ -10,6 +10,7 @@ import json
 import os
 import re
 from datetime import datetime, timezone
+from itertools import chain
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
@@ -244,7 +245,8 @@ def _apply_hit(item, hit):
     return True
 
 
-def apply_extraction(items, cache_dir, *, fetch=False, http_get=None, now=None, limit=MAX_FETCH_PER_RUN):
+def apply_extraction(items, cache_dir, *, fetch=False, http_get=None, geekpark_http_get=None,
+                     now=None, limit=MAX_FETCH_PER_RUN):
     """给需要全文的条目补 body/blocks。返回统计。"""
     now = now or datetime.now(timezone.utc)
     if now.tzinfo is None:
@@ -252,14 +254,19 @@ def apply_extraction(items, cache_dir, *, fetch=False, http_get=None, now=None, 
     cache = ExtractCache(Path(cache_dir) / 'pages.json')
     report = {'considered': 0, 'from_cache': 0, 'fetched': 0, 'applied': 0, 'failed': 0, 'skipped': 0}
     iso = now.isoformat()
+    existing, geekpark_items = [], []
     for item in items:
+        (geekpark_items if item.get('source_id') == geekpark.SOURCE_ID else existing).append(item)
+    # GeekPark must not move existing sources down or consume their fetch slots.
+    fetched = {False: 0, True: 0}
+    for item in chain(existing, geekpark_items):
         # extract_url 只给抽取用（TG 消息里的 Telegraph 链接），不写进成品；条目链接仍是原消息
         url = item.pop('extract_url', None) or item.get('url')
         is_geekpark = item.get('source_id') == geekpark.SOURCE_ID
         if not should_extract(item, url) or (is_geekpark and geekpark.article_url(url) != url):
             continue
         report['considered'] += 1
-        key = f'geekpark-verified/1:{url}' if is_geekpark else url
+        key = f'geekpark-verified/2:{url}' if is_geekpark else url
         hit = cache.get(key)
         if hit and (hit.get('ok') or _fresh_fail(hit, now)):
             if _apply_hit(item, hit):
@@ -268,11 +275,13 @@ def apply_extraction(items, cache_dir, *, fetch=False, http_get=None, now=None, 
             elif not hit.get('ok'):
                 report['failed'] += 1
             continue
-        if not fetch or http_get is None or report['fetched'] >= limit:
+        get = (geekpark_http_get or http_get) if is_geekpark else http_get
+        budget = geekpark.MAX_ARTICLES_PER_RUN if is_geekpark else limit
+        if not fetch or get is None or fetched[is_geekpark] >= budget:
             report['skipped'] += 1
             continue
         try:
-            raw = http_get(url, now)
+            raw = get(url, now)
             html = raw.decode('utf-8', 'replace') if isinstance(raw, (bytes, bytearray)) else str(raw or '')
             got = geekpark.extract_article(html, url) if is_geekpark else extract_html(html, url)
         except Exception as ex:
@@ -281,6 +290,7 @@ def apply_extraction(items, cache_dir, *, fetch=False, http_get=None, now=None, 
                 err = err[:200]
         else:
             err = 'too_short' if not got else None
+        fetched[is_geekpark] += 1
         report['fetched'] += 1
         if got:
             cache.put(key, {'url': url, 'ok': True, **got, 'fetched_at': iso})

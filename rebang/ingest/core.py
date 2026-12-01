@@ -287,8 +287,6 @@ def telegram_items(db_path, media_root, sources, now, floor, tgmeta=None):
 
 def default_http_get(url, now):
     from shiguang.ingest import http
-    if url and (url == geekpark.FEED_URL or geekpark.article_url(url) == url):
-        return geekpark.public_get(url, now)
     response = http.request(url)
     http.check(response, now)
     return response.body
@@ -428,14 +426,15 @@ def _preserve_tg_success(rows, cache, now):
         save_cache(_write_json, _cache_path(cache, key), updated)
 
 
-def remote_items(sources, now, floor, *, fetch, cache, http_get):
+def remote_items(sources, now, floor, *, fetch, cache, http_get, geekpark_http_get=None):
     items, statuses = [], []
     for channel, cfg in sources:
         sid, entries, state, error, fetched_at = cfg['id'], None, None, None, None
         cache_warning = None
         if fetch:
             try:
-                raw = http_get(cfg['url'], now)
+                get = geekpark_http_get if sid == geekpark.SOURCE_ID and geekpark_http_get else http_get
+                raw = get(cfg['url'], now)
                 parsed = parse_trending(raw.decode('utf-8', 'replace'), now) if cfg['type'] == 'page' else parse_feed(raw, cfg['url'])
             except Exception as ex:  # 一家失败不影响其它家；错误只记代码，不带响应体
                 code = getattr(ex, 'code', None) or ('invalid_content' if isinstance(ex, (ET.ParseError, ValueError)) else type(ex).__name__)
@@ -801,14 +800,15 @@ def collect(now, *, fetch=False, db=None, media_root=None, cache=DEFAULT_CACHE, 
     _preserve_tg_success(st, cache, now)
     items += got; statuses += st
     got, st = remote_items(by_type.get('feed', []) + by_type.get('page', []), now, floor, fetch=fetch, cache=cache,
-                           http_get=http_get or default_http_get)
+                           http_get=http_get or default_http_get, geekpark_http_get=http_get or geekpark.public_get)
     items += got; statuses += st
     _remember_fold_preference(items, floor, inbox_loader or default_inbox_loader)
     if translator == 'default':
         translator = default_translator()
     from rebang.extract import apply_extraction
     extract_cache = Path(cache) / 'extract' if cache else Path(DEFAULT_CACHE) / 'extract'
-    extracted = apply_extraction(items, extract_cache, fetch=fetch, http_get=http_get or default_http_get, now=now)
+    extracted = apply_extraction(items, extract_cache, fetch=fetch, http_get=http_get or default_http_get,
+                                 geekpark_http_get=http_get or geekpark.public_get, now=now)
     for item in items:
         if item['source_id'] == geekpark.SOURCE_ID and _parse_when(item['published_at']) < now - timedelta(days=MEDIA_DAYS):
             item['image'] = None
