@@ -414,7 +414,7 @@
       `<li><a href="${L.esc(e.url)}" target="_blank" rel="noopener"><b class="bento-rk${idx < 3 ? ' hi' : ''}">${L.esc(e.rank || idx + 1)}</b><span class="bento-ht">${L.esc(e.title)}</span></a></li>`
     ).join('');
     const names = providers.map(p => L.hotShort(p.name)).filter(Boolean).join(' · ');
-    return `<aside class="bento-hot" aria-label="此刻热搜"><div class="bento-hot-hd"><span class="bento-hot-badge">此刻热搜</span><span class="bento-hot-sub">${L.esc(names || '实时热搜')}</span></div><ol class="bento-hot-list">${rows}</ol><button type="button" class="bento-hot-more" data-go-hot>查看完整榜单 →</button></aside>`;
+    return `<aside class="bento-hot" aria-label="此刻热搜"><div class="bento-hot-hd"><span class="bento-hot-badge">此刻热搜</span><span class="bento-hot-sub">${L.esc(names || '实时热搜')}</span></div><ol class="bento-hot-list">${rows}</ol><button type="button" class="bento-hot-more" data-go-hot="${L.esc(active.id)}">查看完整榜单 →</button></aside>`;
   }
   function channelInner(c, idx) {
     const st = ch[c.slug];
@@ -1695,12 +1695,6 @@
       }
     });
     view.addEventListener('touchcancel', () => { zoom.start = null; if (zoom.scale <= 1) { zoom.tx = 0; zoom.ty = 0; zoomPaint(); } });
-    document.addEventListener('keydown', ev => {
-      if (!zoom.open) return;
-      if (ev.key === 'Escape') closeZoom();
-      else if (ev.key === 'ArrowLeft') zoomGo(zoom.i - 1);
-      else if (ev.key === 'ArrowRight') zoomGo(zoom.i + 1);
-    });
   }
 
   /* ---------- 事件 ---------- */
@@ -1730,7 +1724,8 @@
     if (artOrig) { const box = $('[data-art-orig-box]'); const on = box.classList.toggle('on'); artOrig.textContent = on ? '收起原文' : '看原文'; return; }
     const tab = t.closest('[data-hot]');
     if (tab) { hotActive = tab.dataset.hot; renderHotBody(); return; }
-    if (t.closest('[data-go-hot]')) { showView('hot'); return; }
+    const goHot = t.closest('[data-go-hot]');
+    if (goHot) { hotDay = null; hotActive = goHot.dataset.goHot; showView('hot'); return; }
     const day = t.closest('[data-hot-day]');
     if (day) { pickHotDay(day.dataset.hotDay); return; }
     const r = t.closest('[data-retry]'); if (r) { ch[r.dataset.retry].error = null; loadMore(r.dataset.retry); return; }
@@ -1779,18 +1774,24 @@
       else { const sec = hostOf(b.dataset.chPill); if (sec) pinTo($('#channelRoot'), sec, 0); }
     });
     document.addEventListener('keydown', e => {
+      if (zoom.open) {
+        if (e.key === 'Escape') closeZoom();
+        else if (e.key === 'ArrowLeft') zoomGo(zoom.i - 1);
+        else if (e.key === 'ArrowRight') zoomGo(zoom.i + 1);
+        return;
+      }
       const inField = e.target && (e.target.matches('input,textarea,select') || e.target.isContentEditable);
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        if (!zoom.open && !$('#healthView').open) { e.preventDefault(); $('#btnSearch').click(); }
+        if (!articleOpen && !$('#healthView').open) { e.preventDefault(); $('#btnSearch').click(); }
         return;
       }
       if (e.key === 'Escape') {
-        if (zoom.open || $('#healthView').open) return;
+        if ($('#healthView').open) return;
         if (dropOpen()) closeDrop();
         else if ($('#actSheet').classList.contains('on')) closeSheet();
         else if ($('#cardMenu').classList.contains('on')) closeMenu();
         else if (articleOpen) closeArticle();
-      } else if (!inField && articleOpen && !zoom.open && !dropOpen() && !$('#actSheet').classList.contains('on') && !$('#cardMenu').classList.contains('on') && !$('#healthView').open && !$('#search-panel').classList.contains('on')) {
+      } else if (!inField && articleOpen && !dropOpen() && !$('#actSheet').classList.contains('on') && !$('#cardMenu').classList.contains('on') && !$('#healthView').open && !$('#search-panel').classList.contains('on')) {
         if (e.key === 'ArrowLeft') step(-1);
         else if (e.key === 'ArrowRight') step(1);
       }

@@ -1766,6 +1766,81 @@ class SiteBrowserTests(unittest.TestCase):
         page.wait_for_selector('#app:not([aria-busy])')
         self.assertEqual(page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--duration-slow').trim()"), '0ms')
 
+    def test_bento_tall_article_image_does_not_overlap_text(self):
+        self.page.set_viewport_size({'width': 1024, 'height': 900})
+        self.open()
+        self.page.locator('.ch-sec[data-ch=current] .feed-row').first.click()
+        body = self.page.locator('#articleView.on #articleBody')
+        body.evaluate('''e => e.insertAdjacentHTML('beforeend', '<div class="art-blocks"><figure class="b-img"><img src="https://img.test/tall.svg"></figure><p>图后文字</p></div>')''')
+        self.page.locator('.art-blocks .b-img img[src$="tall.svg"]').evaluate('''async img => {
+            img.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="300"></svg>');
+            await img.decode();
+        }''')
+        image, paragraph = body.locator('.art-blocks').last.evaluate('''e => [
+            e.querySelector('img').getBoundingClientRect().bottom,
+            e.querySelector('p').getBoundingClientRect().top]''')
+        self.assertLessEqual(image, paragraph)
+
+    def test_bento_escape_closes_zoom_then_article(self):
+        self.open()
+        self.page.locator('.ch-sec[data-ch=current] .feed-row.cover').first.click()
+        self.page.locator('#articleBody img[data-zoom]').first.click()
+        self.page.wait_for_selector('#zoomView.on')
+        self.page.keyboard.press('Escape')
+        self.assertEqual(self.page.locator('#zoomView.on').count(), 0)
+        self.assertEqual(self.page.locator('#articleView.on').count(), 1)
+        self.page.keyboard.press('Escape')
+        self.assertEqual(self.page.locator('#articleView.on').count(), 0)
+
+    def test_bento_search_shortcut_preserves_search_under_article(self):
+        self.page.set_viewport_size({'width': 1024, 'height': 900})
+        self.serve_pre_merge_then_current()
+        self.open()
+        self.page.keyboard.press('Control+k')
+        query = self.page.locator('#q')
+        query.fill('搜索换版用例')
+        self.page.locator('#search-panel [data-search-hit]').first.click()
+        self.page.wait_for_selector('#articleView.on')
+        for shortcut in ('Control+k', 'Meta+k'):
+            self.page.keyboard.press(shortcut)
+            self.assertEqual(query.input_value(), '搜索换版用例')
+            self.assertFalse(query.evaluate('el => document.activeElement === el'))
+        self.page.keyboard.press('Escape')
+        self.assertTrue(query.is_visible())
+        self.assertEqual(query.input_value(), '搜索换版用例')
+
+    def test_bento_full_hot_link_restores_current_provider(self):
+        self.page.set_viewport_size({'width': 1440, 'height': 900})
+        day = (NOW - timedelta(days=1)).date().isoformat()
+        self.page.route('**/data/hotsearch/index.json*', lambda route: route.fulfill(json={'dates': [{'date': day}]}))
+        self.page.route(f'**/data/hotsearch/{day}.json*', lambda route: route.fulfill(json=hotsearch()))
+        self.open()
+        self.page.locator('.desk-nav [data-desk-view=hot]').click()
+        self.page.locator('#view-hot [data-hot=zhihu]').click()
+        previous = self.page.locator('#view-hot [data-hot-day]:not([data-hot-day=""])').first
+        previous.wait_for()
+        previous.click()
+        self.page.wait_for_selector('#view-hot:not([data-hot-day=now])')
+        self.page.locator('.desk-nav [data-desk-view=channels]').click()
+        self.page.locator('.ch-sec[data-ch=current] [data-go-hot]').click()
+        self.page.wait_for_selector('#view-hot.on')
+        self.assertEqual(self.page.locator('#view-hot').get_attribute('data-hot-day'), 'now')
+        self.assertEqual(self.page.locator('#view-hot [data-hot].on').get_attribute('data-hot'), 'baidu')
+
+    def test_bento_hero_keeps_expanded_source_names_visible(self):
+        self.open()
+        self.page.locator('.ch-sec[data-ch=current] .hero').first.evaluate('''el => {
+            el.querySelector('.cap').insertAdjacentHTML('beforeend', RebangLib.dupHTML({
+                merged: [{id: 'other:1', source_id: 'other', source_name: '合成来源', title: '合成标题'}]
+            }));
+        }''')
+        card = self.page.locator('.ch-sec[data-ch=current] .hero').first
+        for width in (390, 744, 1440):
+            self.page.set_viewport_size({'width': width, 'height': 900})
+            card.locator('[data-dup-toggle]').click()
+            self.assertTrue(card.locator('.dup-row .src').is_visible(), f'{width}px 应保留来源名')
+            card.locator('[data-dup-toggle]').click()
+
     def test_v17_bento_dawn_multidevice_pills_and_shortcuts(self):
         # 1. 手机端（iPhone 17 Pro 402×874 与 iPhone Duo 外屏 382×618）：横滑频道胶囊点击直切，无横向溢出
         for w, h in ((402, 874), (382, 618)):
