@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REFS = ('refs/heads/main', 'refs/heads/gh-pages')
 SNAPSHOTS = ('refs/mac-publish/main', 'refs/mac-publish/gh-pages')
 PUBLIC_META = 'https://news.kwinweng.com/data/meta.json'
+X_INBOX = '/Volumes/kwin_SSD/Development/shiguang-data/x-inbox'
 META_PATH = 'rebang/data/meta.json'
 PUSH_TIMEOUT = 900
 SKIPPED = 75  # EX_TEMPFAIL: nothing published, nothing stopped, the next round retries
@@ -304,7 +305,9 @@ def run_cycle(code_sha, state, lock):
         run(sys.executable, 'pipeline.py')
         meta = ROOT / 'site-v11/data/meta.json'
         previous = meta.stat() if meta.is_file() else None
-        run('sh', 'tools/rebang_refresh.sh', '--no-publish')
+        # Synthetic file remotes must never consume the production inbox.
+        x_env = {'REBANG_X_INBOX': X_INBOX} if urlsplit(origin).scheme != 'file' else None
+        run('sh', 'tools/rebang_refresh.sh', '--no-publish', extra_env=x_env)
         if previous and os.path.samestat(previous, meta.stat()):
             raise RuntimeError('refresh did not replace the v11 metadata')
         v11 = json.loads(meta.read_text())

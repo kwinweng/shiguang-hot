@@ -24,8 +24,9 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog='python3 -m rebang.bloggers')
     ap.add_argument('--out', default=str(ROOT / 'var/rebang/in/bloggers.json'))
     ap.add_argument('--platform', default=','.join(ALL_PLATFORMS), help='逗号分隔：' + ','.join(ALL_PLATFORMS))
-    ap.add_argument('--x-dump', default=os.environ.get('REBANG_X_DUMP', str(ROOT / 'var/rebang/x-dump')),
-                    help='X 原始响应目录（取最新子目录）或单个文件')
+    x_input = ap.add_mutually_exclusive_group()
+    x_input.add_argument('--x-dump', help='X 旧版原始响应目录或单个文件')
+    x_input.add_argument('--x-inbox', help='X 每小时本地帖子包目录')
     ap.add_argument('--jike-rsshub', default=os.environ.get('REBANG_JIKE_RSSHUB'), help='即刻 RSSHub 根地址，逗号分隔可写多个；不写用 bloggers.json 的公共实例清单')
     ap.add_argument('--weibo-cookie-file', default=os.environ.get('REBANG_WEIBO_COOKIE', str(weibo_mod.DEFAULT_COOKIE)),
                     help='仓库外 Cookie 文件（默认 ~/.config/rebang/weibo-cookie.txt；只在请求时读进内存，不打印）')
@@ -42,7 +43,9 @@ def main(argv=None):
     unknown = set(platforms) - set(ALL_PLATFORMS)
     if unknown:
         ap.error('未知平台：' + ','.join(sorted(unknown)))
-    opts = Options(x_dump=args.x_dump, jike_rsshub=args.jike_rsshub, weibo_cookie_file=args.weibo_cookie_file,
+    inbox = args.x_inbox or (os.environ.get('REBANG_X_INBOX') if args.x_dump is None else None)
+    legacy = args.x_dump if args.x_dump is not None else os.environ.get('REBANG_X_DUMP', str(ROOT / 'var/rebang/x-dump'))
+    opts = Options(x_dump=legacy, x_inbox=inbox, jike_rsshub=args.jike_rsshub, weibo_cookie_file=args.weibo_cookie_file,
                    weibo_output=args.weibo_output, limit=args.limit, pause=args.pause,
                    translator=Translator(engine=args.translate_engine))
     opts.localize_media = not args.no_media

@@ -15,6 +15,7 @@ from . import weibo as weibo_mod
 from . import youtube as yt_mod
 from . import weread as weread_mod
 from . import x as x_mod
+from .x_inbox import read_inbox
 from .common import apply_translation, iso, parse_time, translate_comments
 from .feed import FeedError, feed_posts
 
@@ -35,6 +36,7 @@ REASONS = {
     'x_dump_stale': '公开 X 读取数据超过 36 小时未更新',
     'x_dump_error': 'X 导出响应报告错误',
     'x_dump_time_invalid': 'X 导出时间无效或缺失',
+    'x_inbox_invalid': 'X 本地收件包无效或不可读',
     'no_accounts': '本期名单为空',
     'youtube_pending_confirm': '频道名单待确认，确认前不抓',
     'youtube_unreachable': 'YouTube 订阅和频道页这次都没取到',
@@ -57,8 +59,9 @@ def default_http():
 
 class Options:
     def __init__(self, x_dump=None, jike_rsshub=None, weibo_cookie_file=None, weibo_output=None,
-                 limit=10, pause=1.0, translator=None):
+                 limit=10, pause=1.0, translator=None, x_inbox=None):
         self.x_dump = x_dump
+        self.x_inbox = x_inbox
         self.jike_rsshub = (jike_rsshub or '').rstrip('/') or None
         self.weibo_cookie_file = weibo_cookie_file
         self.weibo_output = weibo_output
@@ -250,6 +253,28 @@ def _platform_youtube(platform, http, fetched_at, opts, sleep):
     return rows, items
 
 
+def _platform_x_inbox(platform, fetched_at, opts, now, prev_items):
+    cached = (item for a in platform['accounts'] for item in prev_items.get(f'x-{a["handle"]}', ()))
+    made, checked, successes, posts, error = read_inbox(opts.x_inbox, platform, now, fetched_at, opts.limit, cached)
+    rows, items = [], []
+    for account in platform['accounts']:
+        handle = account['handle']
+        got = posts.get(handle, [])
+        if error or not checked[handle]:
+            code = error or 'x_dump_error'
+            status = 'not_configured' if code == 'x_dump_missing' else 'error'
+            row, _ = _account(platform, account, status, error=code)
+        else:
+            row, _ = _account(platform, account, 'ok' if got else 'empty', got)
+        if made is not None:
+            row['dump_at'] = iso(made)
+        if handle in successes:
+            row['last_ok_at'] = iso(successes[handle])
+        rows.append(row)
+        items.extend(got)
+    return rows, items
+
+
 def _platform_x(platform, http, fetched_at, opts, sleep, now):
     dump = None
     if opts.x_dump:
@@ -331,6 +356,26 @@ def _keep_recent(pid, rows, got, prev_items, limit):
     return out
 
 
+def _merge_x_observation(row, previous, items, now, fetched_at):
+    """Update health independently of the already-selected inbox/cache cards."""
+    old_at = observation_time(parse_time(previous.get('dump_at')), now)
+    new_at = observation_time(parse_time(row.get('dump_at')), now)
+    if old_at is not None and (new_at is None or old_at > new_at):
+        row['dump_at'] = iso(old_at)
+        code = row.get('error') or 'x_inbox_invalid'
+        if code in ('x_dump_missing', 'x_dump_stale'):
+            code = 'x_dump_stale' if now - old_at > timedelta(hours=X_STALE_HOURS) else 'x_dump_missing'
+        row.update(status='error', error=code, reason=REASONS[code])
+    row['last_ok_at'] = max(filter(None, (row.get('last_ok_at'), previous.get('last_ok_at'))), default=None)
+
+    row['count'] = len(items)
+    if row['status'] in ('ok', 'empty'):
+        row['status'] = 'ok' if items else 'empty'
+        row['new'] = sum(item['fetched_at'] == fetched_at for item in items)
+    elif items:
+        row['stale'] = True
+
+
 def _aggregate(rows):
     statuses = {r['status'] for r in rows}
     if not rows:
@@ -381,8 +426,11 @@ def run(platform_ids=ALL_PLATFORMS, http=None, now=None, previous=None, opts=Non
         handler = {'blog': _platform_blog, 'jike': _platform_jike, 'wechat': _platform_wechat,
                    'weibo': _platform_weibo, 'youtube': _platform_youtube}.get(pid)
         if pid == 'x':
-            rows, got = _platform_x(platform, http, fetched_at, opts, sleep, now)
-            got = _keep_recent(pid, rows, got, prev_items, opts.limit)
+            if opts.x_inbox:
+                rows, got = _platform_x_inbox(platform, fetched_at, opts, now, prev_items)
+            else:
+                rows, got = _platform_x(platform, http, fetched_at, opts, sleep, now)
+                got = _keep_recent(pid, rows, got, prev_items, opts.limit)
         else:
             rows, got = handler(platform, http, fetched_at, opts, sleep)
             if pid == 'weibo':
@@ -395,7 +443,9 @@ def run(platform_ids=ALL_PLATFORMS, http=None, now=None, previous=None, opts=Non
         for row in rows:
             sid = f'{pid}-{row["handle"]}'
             prev = prev_accounts.get((pid, row['handle'])) or {}
-            if row['status'] in ('ok', 'empty'):
+            if pid == 'x' and opts.x_inbox:
+                _merge_x_observation(row, prev, got_by_source.get(sid, []), now, fetched_at)
+            elif row['status'] in ('ok', 'empty'):
                 row['last_ok_at'] = fetched_at
             else:
                 row['last_ok_at'] = prev.get('last_ok_at')

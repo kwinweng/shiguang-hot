@@ -40,7 +40,7 @@ ingest() {
     mv -f "$out.tmp" "$out"
 }
 bloggers() {
-    # X 只读现有转储。始终运行适配器，让 CLI 处理 REBANG_X_DUMP 并报告缺少原稿，而不是跳过整个平台。
+    # X 由 CLI 只读本地收件箱（发布器）或旧转储（手工），没有包时也输出来源状态。
     platforms=blog,wechat,jike,youtube,x,weibo
     weibo_cookie=${REBANG_WEIBO_COOKIE-$HOME/.config/rebang/weibo-cookie.txt}
     weibo_out=${REBANG_WEIBO_OUTPUT:-var/rebang/weibo-crawler}
