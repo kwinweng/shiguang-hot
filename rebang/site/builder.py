@@ -15,6 +15,7 @@ from collections import defaultdict
 import hashlib
 import json
 import os
+import re
 import shutil
 import sys
 from datetime import datetime, timedelta, timezone
@@ -58,6 +59,24 @@ def parse_time(value):
 
 def _sort_key(item):
     return parse_time(item.get('published_at')) or datetime.min.replace(tzinfo=timezone.utc)
+
+
+_NEWS_OFFSET = re.compile(r'(?:Z|[+-](?:[01][0-9]|2[0-3])(?::?[0-5][0-9])?)\Z')
+
+
+def _past_time(value, now):
+    # fromisoformat silently normalizes offsets such as +07:60.
+    if not isinstance(value, str) or not _NEWS_OFFSET.search(value):
+        return None
+    moment = parse_time(value)
+    return moment if moment is not None and moment <= now else None
+
+
+def _news_order(item, now):
+    published = (_past_time(item.get('published_at'), now)
+                 if item.get('published_at_verified') is not False else None)
+    moment = published or _past_time(item.get('fetched_at'), now)
+    return (moment is not None, moment, item['id'])
 
 
 def is_good_image(image):
@@ -499,6 +518,7 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
     for channel in sorted(schema.load_channels()['channels'], key=lambda c: c['order']):
         # Keep the old #88 tie-break, then replace the markers only on public copies.
         mine, folded = fold(news_by_channel[channel['slug']])
+        order_keys = {item['id']: _news_order(item, now) for item in mine}
         mine = [_public_news(item, marked, day) for item in mine]
         folded = [_public_news(item, marked, day) for item in folded]
         if folded:
@@ -509,6 +529,8 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
         banner = select_banners(mine)
         banner_ids = {i['id'] for i in banner}
         feed = [i for i in mine if i['id'] not in banner_ids]
+        # Reorder only the public feed, after folding and banner selection.
+        feed.sort(key=lambda item: order_keys[item['id']], reverse=True)
         pages = paginate(feed)
         for item in banner:
             id_index[item['id']] = 'meta.json'
