@@ -172,9 +172,11 @@ def merge_items(envelopes, report, *, disputed_news=None, unverified_news=None):
             if isinstance(item, dict):
                 channel = item.get('channel')
                 legacy = isinstance(channel, str) and channel in LEGACY_CHANNEL_KEYS
-                if legacy or 'body_status' in item:
+                internal_status = item.get('kind') == 'news' and 'body_status' in item
+                if legacy or internal_status:
                     item = item.copy()
-                    item.pop('body_status', None)  # 内部字段不参与公开校验、版本取舍或归档
+                    if internal_status:
+                        item.pop('body_status')  # 不参与公开校验、版本取舍或归档
                     if legacy:
                         item['channel'] = schema.canonical_channel(channel)
                     converted.append(item)  # 保持副本存活，避免未核实项的 id(item) 被复用
