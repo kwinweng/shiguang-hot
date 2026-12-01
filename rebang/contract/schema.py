@@ -343,8 +343,6 @@ def validate_item(item, where='item'):
             errors.append(f'{where}: translation.label 必须是「{MT_LABEL}」且写明 engine')
     elif translation is not None:
         errors.append(f'{where}: 未翻译时 translation 必须为 null 或不写')
-    if 'author' in item:
-        _str(item, 'author', errors, where)
     for flag in ('highlight', 'published_at_verified', 'fold_preferred', 'feed_attribution', 'summary_only'):
         if flag in item and not isinstance(item[flag], bool):
             errors.append(f'{where}: {flag} 必须是布尔')

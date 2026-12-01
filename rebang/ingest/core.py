@@ -482,14 +482,14 @@ def remote_items(sources, now, floor, *, fetch, cache, http_get, geekpark_http_g
             native = e['id'] if cfg['type'] == 'page' else str(e.get('id') or _sha(e.get('url') or title))
             if sid == geekpark.SOURCE_ID:
                 link = geekpark.article_url(link)
-                if not link or link in seen_links or geekpark.is_roundup(title):
+                if not link or link in seen_links or geekpark.is_roundup(title) or not mostly_chinese(title):
                     continue
                 seen_links.add(link)
                 native, lang, body, image = link.rsplit('/', 1)[-1], 'zh', None, None
             item = _news(cfg, channel, native, title, _plain(full, SUMMARY_CHARS), link, published, now,
                          lang=lang, body=body, image=image)
             if sid == geekpark.SOURCE_ID:
-                item['summary_only'] = True
+                item = geekpark.public_article(item)
             item['published_at_verified'] = verified
             if cfg['type'] == 'feed':
                 item['feed_attribution'] = e.get('feed_attribution') is not False  # 旧缓存未保留署名信息，不投票
@@ -807,13 +807,9 @@ def collect(now, *, fetch=False, db=None, media_root=None, cache=DEFAULT_CACHE, 
         translator = default_translator()
     from rebang.extract import apply_extraction
     extract_cache = Path(cache) / 'extract' if cache else Path(DEFAULT_CACHE) / 'extract'
-    extracted = apply_extraction(items, extract_cache, fetch=fetch, http_get=http_get or default_http_get,
-                                 geekpark_http_get=http_get or geekpark.public_get, now=now)
-    for item in items:
-        if item['source_id'] == geekpark.SOURCE_ID and _parse_when(item['published_at']) < now - timedelta(days=MEDIA_DAYS):
-            item['image'] = None
-            if item.get('blocks'):
-                item['blocks'] = [b for b in item['blocks'] if b['type'] != 'img']
+    # GeekPark has no verified full-text signal; never send its article URLs to the generic extractor.
+    extracted = apply_extraction([i for i in items if i['source_id'] != geekpark.SOURCE_ID],
+                                 extract_cache, fetch=fetch, http_get=http_get or default_http_get, now=now)
     translated = apply_translation(items, translator, cache)
     unique = {}
     for item in items:

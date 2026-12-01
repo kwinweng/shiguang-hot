@@ -10,7 +10,6 @@ import json
 import os
 import re
 from datetime import datetime, timezone
-from itertools import chain
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
@@ -18,7 +17,6 @@ from bs4 import BeautifulSoup, Comment, NavigableString
 
 from rebang.bloggers.common import blocks_text, html_blocks
 from rebang.cache import save_cache
-from rebang.ingest import geekpark
 
 # 需要登录或明显不是公开文章页的站点：不抓，沿用已有摘要。
 SKIP_HOSTS = frozenset({
@@ -219,21 +217,13 @@ def _fresh_fail(entry, now):
     return (now - when).total_seconds() < FAIL_TTL_HOURS * 3600
 
 
-def _apply_hit(item, hit, now):
+def _apply_hit(item, hit):
     if not hit or not hit.get('ok'):
         return False
-    if item.get('source_id') == geekpark.SOURCE_ID:
-        if hit.get('url') != item.get('url') or not geekpark.valid_fulltext(hit, now):
-            return False
-        body = hit['body']
-        item.pop('summary_only', None)
-        item['author'] = hit['author']
-        item[geekpark.EVIDENCE_FIELD] = hit[geekpark.EVIDENCE_FIELD]
-    else:
-        body = (hit.get('body') or '').strip()
-        summary = (item.get('summary') or '').strip()
-        if len(body) < MIN_BODY_CHARS or len(body) < len(summary) + MIN_GAIN_CHARS:
-            return False
+    body = (hit.get('body') or '').strip()
+    summary = (item.get('summary') or '').strip()
+    if len(body) < MIN_BODY_CHARS or len(body) < len(summary) + MIN_GAIN_CHARS:
+        return False
     item['body'] = body
     if hit.get('blocks'):
         item['blocks'] = hit['blocks']
@@ -248,8 +238,7 @@ def _apply_hit(item, hit, now):
     return True
 
 
-def apply_extraction(items, cache_dir, *, fetch=False, http_get=None, geekpark_http_get=None,
-                     now=None, limit=MAX_FETCH_PER_RUN):
+def apply_extraction(items, cache_dir, *, fetch=False, http_get=None, now=None, limit=MAX_FETCH_PER_RUN):
     """给需要全文的条目补 body/blocks。返回统计。"""
     now = now or datetime.now(timezone.utc)
     if now.tzinfo is None:
@@ -257,53 +246,42 @@ def apply_extraction(items, cache_dir, *, fetch=False, http_get=None, geekpark_h
     cache = ExtractCache(Path(cache_dir) / 'pages.json')
     report = {'considered': 0, 'from_cache': 0, 'fetched': 0, 'applied': 0, 'failed': 0, 'skipped': 0}
     iso = now.isoformat()
-    existing, geekpark_items = [], []
     for item in items:
-        (geekpark_items if item.get('source_id') == geekpark.SOURCE_ID else existing).append(item)
-    # GeekPark must not move existing sources down or consume their fetch slots.
-    fetched = {False: 0, True: 0}
-    for item in chain(existing, geekpark_items):
         # extract_url 只给抽取用（TG 消息里的 Telegraph 链接），不写进成品；条目链接仍是原消息
         url = item.pop('extract_url', None) or item.get('url')
-        is_geekpark = item.get('source_id') == geekpark.SOURCE_ID
-        if not should_extract(item, url) or (is_geekpark and geekpark.article_url(url) != url):
+        if not should_extract(item, url):
             continue
         report['considered'] += 1
-        key = f'geekpark-verified/3:{url}' if is_geekpark else url
-        hit = cache.get(key)
-        if _apply_hit(item, hit, now):
-            report['from_cache'] += 1
-            report['applied'] += 1
-            continue
-        if hit and (_fresh_fail(hit, now) or (hit.get('ok') and not is_geekpark)):
-            if not hit.get('ok'):
+        hit = cache.get(url)
+        if hit and (hit.get('ok') or _fresh_fail(hit, now)):
+            if _apply_hit(item, hit):
+                report['from_cache'] += 1
+                report['applied'] += 1
+            elif not hit.get('ok'):
                 report['failed'] += 1
             continue
-        get = (geekpark_http_get or http_get) if is_geekpark else http_get
-        budget = geekpark.MAX_ARTICLES_PER_RUN if is_geekpark else limit
-        if not fetch or get is None or fetched[is_geekpark] >= budget:
+        if not fetch or http_get is None or report['fetched'] >= limit:
             report['skipped'] += 1
             continue
         try:
-            raw = get(url, now)
+            raw = http_get(url, now)
             html = raw.decode('utf-8', 'replace') if isinstance(raw, (bytes, bytearray)) else str(raw or '')
-            got = geekpark.extract_article(html, url, now) if is_geekpark else extract_html(html, url)
+            got = extract_html(html, url)
         except Exception as ex:
             got, err = None, type(ex).__name__ + (f': {ex}' if str(ex) else '')
             if len(err) > 200:
                 err = err[:200]
         else:
             err = 'too_short' if not got else None
-        fetched[is_geekpark] += 1
         report['fetched'] += 1
         if got:
-            cache.put(key, {'url': url, 'ok': True, **got, 'fetched_at': iso})
-            if _apply_hit(item, cache.get(key), now):
+            cache.put(url, {'url': url, 'ok': True, 'body': got['body'], 'blocks': got['blocks'], 'fetched_at': iso})
+            if _apply_hit(item, cache.get(url)):
                 report['applied'] += 1
             else:
                 report['failed'] += 1
         else:
-            cache.put(key, {'url': url, 'ok': False, 'error': err or 'extract_failed', 'fetched_at': iso})
+            cache.put(url, {'url': url, 'ok': False, 'error': err or 'extract_failed', 'fetched_at': iso})
             report['failed'] += 1
     save_cache(cache.save)
     return report

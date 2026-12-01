@@ -830,7 +830,7 @@
     const name = (isPost && (b.display_name || b.handle)) || it.source_name || '';
     const av = isPost && b.avatar ? `<img class="av" src="${L.esc(b.avatar)}" alt="">` : `<span class="av letter">${L.esc((name || '?')[0])}</span>`;
     const p = isPost ? platOf(b.platform) : null;
-    const sub = [!isPost && it.author ? '作者：' + it.author : '', L.fmtFull(it.published_at), p ? p.name : ''].filter(Boolean).join(' · ');
+    const sub = [L.fmtFull(it.published_at), p ? p.name : ''].filter(Boolean).join(' · ');
     return `<div class="d-meta">${av}<div class="d-who"><div class="nm">${L.esc(name)}</div><div class="tm">${L.esc(sub)}</div></div>${it.highlight ? '<span class="mt-badge hlb">今日重点</span>' : ''}</div>`;
   }
   function paras(text) { return String(text || '').split(/\n+/).map(x => x.trim()).filter(Boolean).map(x => `<p>${L.esc(x)}</p>`).join(''); }
