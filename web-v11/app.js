@@ -410,7 +410,7 @@
     const providers = (hot && hot.providers) || [];
     const active = providers.find(p => p.status === 'ok' && (p.items || []).length);
     if (!active) return '';
-    const rows = active.items.slice(0, 4).map((e, idx) =>
+    const rows = active.items.slice(0, 3).map((e, idx) =>
       `<li><a href="${L.esc(e.url)}" target="_blank" rel="noopener"><b class="bento-rk${idx < 3 ? ' hi' : ''}">${L.esc(e.rank || idx + 1)}</b><span class="bento-ht">${L.esc(e.title)}</span></a></li>`
     ).join('');
     const names = providers.map(p => L.hotShort(p.name)).filter(Boolean).join(' · ');

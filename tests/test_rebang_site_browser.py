@@ -499,12 +499,14 @@ class SiteBrowserTests(unittest.TestCase):
         self.page.locator('#articleBody').wait_for()
         self.assertFalse(self.page.evaluate('!!document.querySelector("#zoomStage") && getComputedStyle(document.querySelector("#zoomStage")).display !== "none" && document.querySelector("#zoomStage").offsetHeight > 0'), '点列表大图进详情，不直接放大')
         self.page.locator('#btnBack').click()
-        # 平板/桌面端：图在标题上方且摘要可见
+        # 平板/桌面端 Bento 画廊：图在标题上方并带来源磨砂角标，无图纯文字卡仍显示摘要
         self.page.set_viewport_size({'width': 744, 'height': 1133})
         self.page.wait_for_timeout(120)
         box_tab = row.locator('.thumb').bounding_box()
         self.assertLess(box_tab['y'], row.locator('h3').bounding_box()['y'], '平板/桌面 Bento：大图在标题上方')
-        self.assertTrue(sum_el.is_visible(), '平板/桌面 Bento：有图卡显示摘要')
+        self.assertTrue(row.locator('.thumb-src').is_visible(), '平板/桌面 Bento：图内左下显示来源磨砂标')
+        noimg_sum = self.page.locator('.ch-sec[data-ch=current] .feed-row.noimg .sum').first
+        self.assertTrue(noimg_sum.is_visible(), '平板/桌面 Bento：无图卡片继续显示摘要')
 
     def test_list_word_count_matches_pending_article_at_narrow_width(self):
         def with_pending_article(route):
