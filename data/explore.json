@@ -1,6 +1,34 @@
 {
   "messages": [
     {
+      "category": "苹果数码",
+      "day": "2026-12-01",
+      "id": "trial-6ce71cdbfc942f3ba540",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/12/Ikeas-Kulturell-is-a-funky-Bluetooth-speaker-with-lighting-to-fit-Billy-and-Kallax-cubes.jpg?quality=82&strip=all&w=1600",
+      "link": "https://9to5mac.com/2026/12/01/ikeas-kulturell-is-a-funky-bluetooth-speaker-with-lighting-to-fit-billy-and-kallax-cubes/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "IKEA’s affordable home tech range continues to expand with the Kulturell Bluetooth speaker its latest addition. The speaker combines funky looks, a choice of horizontal or vertical orientation, discrete lighting, and a perfect fit for the company’s Billy and Kallax furniture. It can be used in multi-speaker mode with the company’s other speakers and supports Spotify Tap … more…",
+      "text": "IKEA’s affordable home tech range continues to expand with the Kulturell Bluetooth speaker its latest addition. The speaker combines funky looks, a choice of horizontal or vertical orientation, discrete lighting, and a perfect fit for the company’s Billy and Kallax furniture. It can be used in multi-speaker mode with the company’s other speakers and supports Spotify Tap … more…",
+      "time": "2026-12-01T12:01:12+00:00",
+      "title": "Ikea’s Kulturell is a funky Bluetooth speaker with lighting to fit Billy and Kallax cubes"
+    },
+    {
+      "category": "观星",
+      "day": "2026-12-01",
+      "id": "trial-3d5d122157458f8f3dfe",
+      "image": "",
+      "link": "https://earthsky.org/tonight/orion-rises-in-the-east-at-mid-evening/",
+      "section": "play",
+      "source": "earthsky",
+      "source_name": "EarthSky",
+      "summary": "In December, the famous constellation Orion is back in the evening sky! Its most recognizable feature is its belt of 3 medium-bright stars. The post Orion the Hunter is back in the evening sky first appeared on EarthSky .",
+      "text": "In December, the famous constellation Orion is back in the evening sky! Its most recognizable feature is its belt of 3 medium-bright stars. The post Orion the Hunter is back in the evening sky first appeared on EarthSky .",
+      "time": "2026-12-01T12:00:00+00:00",
+      "title": "Orion the Hunter is back in the evening sky"
+    },
+    {
       "category": "观星",
       "day": "2026-12-01",
       "id": "trial-64dc2f5bb6f9bac26c76",
