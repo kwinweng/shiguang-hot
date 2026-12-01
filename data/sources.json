@@ -5014,8 +5014,40 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-01T08:01:12+08:00",
+      "last_update": "2026-12-01T09:04:46+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-01",
+          "hot": false,
+          "hour": "2026-12-01 09:00",
+          "id": "973d0237bb36b01cee15",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33427",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "苹果公司当地时间周一表示，已与全球20多家新闻出版商达成一系列新的合作协议。根据协议，苹果内置的AI助手 Siri 将能够在回答用户问题时提供更加及时、最新的信息。\n\n苹果公司并未披露此次合作的具体条款，但表示，合作媒体提供的历史及实时新闻报道将被纳入Siri AI的信息体系，帮助其提供更加及时、准确的回答。”\n\n据悉，当用户提出信息查询需求时，Siri 的回答将附上所引用的信息来源链接。用户点击链接后，即可跳转至相关媒体平台，阅读原始报道。Siri 此前已经具备提供来源链接的功能，但通过此次正式商业合作，相关信息来源的覆盖范围和稳定性将进一步扩大。\n\n—— 财联社、TechCrunch",
+          "text": "苹果公司当地时间周一表示，已与全球20多家新闻出版商达成一系列新的合作协议。根据协议，苹果内置的AI助手 Siri 将能够在回答用户问题时提供更加及时、最新的信息。\n\n苹果公司并未披露此次合作的具体条款，但表示，合作媒体提供的历史及实时新闻报道将被纳入Siri AI的信息体系，帮助其提供更加及时、准确的回答。”\n\n据悉，当用户提出信息查询需求时，Siri 的回答将附上所引用的信息来源链接。用户点击链接后，即可跳转至相关媒体平台，阅读原始报道。Siri 此前已经具备提供来源链接的功能，但通过此次正式商业合作，相关信息来源的覆盖范围和稳定性将进一步扩大。\n\n—— 财联社、TechCrunch",
+          "time": "2026-12-01T09:04:46+08:00",
+          "title": "苹果携20多家新闻出版商升级Siri AI助手",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-01",
+          "hot": false,
+          "hour": "2026-12-01 08:00",
+          "id": "bc9daf0a5dee4f3eb958",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33426",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "AI前沿竞赛不断提速之际，Anthropic选择主动踩下 “刹车”：下一代模型预训练推迟至少六周，超百名员工转向安全工作，其CEO还呼吁通过立法为前沿AI发展“限速”。\n\nAnthropic CEO阿莫代伊发表题为《我们必须把控前沿AI的发展节奏（第二部分）》的文章，称AI的风险在很大程度上取决于构建AI的人以及治理AI的社会所作出的选择。\n\n阿莫代伊在文中披露，为在训练下一代模型前达到更高的对齐和安全标准，公司已将下一个模型的预训练推迟至少六周，从原定的11月推迟至明年1月，主要目的是加强模型权重的安全防护，并提升模型的对齐质量。\n\n—— 财联社、TechCrunch",
+          "text": "AI前沿竞赛不断提速之际，Anthropic选择主动踩下 “刹车”：下一代模型预训练推迟至少六周，超百名员工转向安全工作，其CEO还呼吁通过立法为前沿AI发展“限速”。\n\nAnthropic CEO阿莫代伊发表题为《我们必须把控前沿AI的发展节奏（第二部分）》的文章，称AI的风险在很大程度上取决于构建AI的人以及治理AI的社会所作出的选择。\n\n阿莫代伊在文中披露，为在训练下一代模型前达到更高的对齐和安全标准，公司已将下一个模型的预训练推迟至少六周，从原定的11月推迟至明年1月，主要目的是加强模型权重的安全防护，并提升模型的对齐质量。\n\n—— 财联社、TechCrunch",
+          "time": "2026-12-01T08:31:55+08:00",
+          "title": "Anthropic推迟下一代模型预训练至少六周",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-01",
@@ -23290,10 +23322,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 103,
+      "seven_day_count": 105,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 3,
+      "today_count": 5,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -113672,8 +113704,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-01T07:32:40+08:00",
+      "last_update": "2026-12-01T08:24:39+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-01",
+          "hot": false,
+          "hour": "2026-12-01 08:00",
+          "id": "ade6c3ccebbfa7c4b99e",
+          "image": "",
+          "link": "https://t.me/zaihuapd/45468",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "Cursor 11 月 30 日更名为 Grok Build，与终端产品 Grok Build TUI 统一品牌，Cursor 标志保留。官方称产品从头重写，速度提升 3 到 10 倍，内存占用更低，终端版改用 Cursor 的智能体框架，支持 Anthropic、谷歌等第三方模型，IDE 和云端智能体照常使用。SpaceX 已于 8 月完成对 Cursor 的收购。\n\n重写后的 Agents Window 当天开放公测，未来几周扩大推送。12 月 7 日起，在 Slack、GitHub 等应用中需把 @Cursor 改为 @Build，命令行和 API 自动化不受影响。\n\nGrok Build | Grok Build | Grok\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "Cursor 11 月 30 日更名为 Grok Build，与终端产品 Grok Build TUI 统一品牌，Cursor 标志保留。官方称产品从头重写，速度提升 3 到 10 倍，内存占用更低，终端版改用 Cursor 的智能体框架，支持 Anthropic、谷歌等第三方模型，IDE 和云端智能体照常使用。SpaceX 已于 8 月完成对 Cursor 的收购。\n\n重写后的 Agents Window 当天开放公测，未来几周扩大推送。12 月 7 日起，在 Slack、GitHub 等应用中需把 @Cursor 改为 @Build，命令行和 API 自动化不受影响。\n\nGrok Build | Grok Build | Grok\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-01T08:24:39+08:00",
+          "title": "Cursor 更名为 Grok Build 并完成重写",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-01",
@@ -118192,7 +118240,7 @@
           "hot": false,
           "hour": "2026-11-17 09:00",
           "id": "1f290fea6b6e07b7cfba",
-          "image": "media/zaihuapd/45166_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45166",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -118208,7 +118256,7 @@
           "hot": false,
           "hour": "2026-11-17 08:00",
           "id": "645e08a5b66f40eb7a2b",
-          "image": "media/zaihuapd/45165_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45165",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -130924,10 +130972,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 115,
+      "seven_day_count": 116,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 3,
+      "today_count": 4,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -131770,7 +131818,7 @@
           "hot": true,
           "hour": "2026-11-17 08:00",
           "id": "ead1731561320555f676",
-          "image": "media/NewlearnerChannel/16144_1.webp",
+          "image": "",
           "link": "https://t.me/NewlearnerChannel/16144",
           "source": "NewlearnerChannel",
           "source_name": "Newlearnerの自留地",
@@ -135452,8 +135500,24 @@
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-01T08:00:47+08:00",
+      "last_update": "2026-12-01T08:07:43+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-01",
+          "hot": true,
+          "hour": "2026-12-01 08:00",
+          "id": "ee65296291bba58cce78",
+          "image": "",
+          "link": "https://t.me/OneMillion_AI/6249",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "Grok Build 官方发文称，Cursor 即日起更名为 Grok Build，并称已将其从零重写，速度提升 3 至 10 倍，内存占用也更低。两个品牌将统一至 Grok Build 名称之下并保留 Cursor 标志。Cursor 桌面应用现为 Grok Build，终端中的 Grok Build TUI 则运行 Cursor 的 Agent 框架。IDE、云端 Agent 和第三方模型均照常可用。\n\nSpaceX 已于今年 8 月完成对 Cursor 的收购，现将 SpaceXSI 与 Cursor 的编程产品统一至 Grok Build 品牌。此次完全重写的是用于编码 Agent 的主要界面 Agents Window，新版加载更快、占用内存更少，响应速度提升 3 倍，目前已开放公测，并将在未来数周扩大推送。自 12 月 7 日起，用户在 Slack、GitHub、Linear、Jira 等应用中需以 Build 替代 Cursor。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "text": "Grok Build 官方发文称，Cursor 即日起更名为 Grok Build，并称已将其从零重写，速度提升 3 至 10 倍，内存占用也更低。两个品牌将统一至 Grok Build 名称之下并保留 Cursor 标志。Cursor 桌面应用现为 Grok Build，终端中的 Grok Build TUI 则运行 Cursor 的 Agent 框架。IDE、云端 Agent 和第三方模型均照常可用。\n\nSpaceX 已于今年 8 月完成对 Cursor 的收购，现将 SpaceXSI 与 Cursor 的编程产品统一至 Grok Build 品牌。此次完全重写的是用于编码 Agent 的主要界面 Agents Window，新版加载更快、占用内存更少，响应速度提升 3 倍，目前已开放公测，并将在未来数周扩大推送。自 12 月 7 日起，用户在 Slack、GitHub、Linear、Jira 等应用中需以 Build 替代 Cursor。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-01T08:07:43+08:00",
+          "title": "Cursor正式更名为Grok Build，官方称已从零重写，速度提升3至10倍",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-01",
@@ -147040,17 +147104,33 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 97,
+      "seven_day_count": 98,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 7,
+      "today_count": 8,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
     {
       "id": "reorx_share",
-      "last_update": "2026-11-28T07:57:05+08:00",
+      "last_update": "2026-12-01T09:05:03+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-01",
+          "hot": false,
+          "hour": "2026-12-01 09:00",
+          "id": "0efc536cb653616c5f2d",
+          "image": "media/reorx_share/7267_1.webp",
+          "link": "https://t.me/reorx_share/7267",
+          "source": "reorx_share",
+          "source_name": "Reorx’s Forge",
+          "summary": "Projects 和 Apps 都是好概念",
+          "text": "Projects 和 Apps 都是好概念",
+          "time": "2026-12-01T09:05:03+08:00",
+          "title": "Projects 和 Apps 都是好概念",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-11-28",
@@ -149005,10 +149085,10 @@
         }
       ],
       "name": "Reorx’s Forge",
-      "seven_day_count": 16,
+      "seven_day_count": 17,
       "stale_hours": 24.0,
-      "status": "stale",
-      "today_count": 0,
+      "status": "ok",
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/reorx_share"
     },
