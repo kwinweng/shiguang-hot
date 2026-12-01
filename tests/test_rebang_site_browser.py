@@ -416,10 +416,11 @@ class SiteBrowserTests(unittest.TestCase):
 
     def test_channel_title_switcher_and_navigation(self):
         self.open()
-        # 顶栏只有「频道名 + 下拉」，没有 logo、没有日期；刷新时间收进下拉
+        # v17：顶栏保留「频道名 + 下拉」和横滑频道胶囊，没有旧 logo <img> 和日期；刷新时间收进下拉
         self.assertEqual(self.page.get_by_role('heading', name='时事', exact=True).count(), 1)
-        self.assertEqual(self.page.locator('#top, #channelRoot').get_by_text('时事', exact=True).count(), 1)
-        self.assertEqual(self.page.locator('.ch-sec[data-ch=current] .desc').inner_text(), '国内外正在发生的事 · 71 条')
+        self.assertEqual(self.page.locator('#chName').inner_text(), '时事')
+        self.assertEqual(self.page.locator('#chBar .ch-pill.on').inner_text(), '时事')
+        self.assertEqual(self.page.locator('.ch-sec[data-ch=current] .desc').text_content(), '国内外正在发生的事 · 71 条')
         self.assertEqual(self.page.locator('#when, .logo, .brand img').count(), 0)
         self.page.locator('#chBtn').click()
         self.assertTrue(self.page.locator('#drop.on').is_visible())
@@ -430,7 +431,7 @@ class SiteBrowserTests(unittest.TestCase):
         self.assertEqual(self.page.locator('#refreshed').inner_text(), expect)
         self.page.get_by_role('option', name='财经', exact=False).tap()
         self.assertEqual(self.page.locator('#chName').inner_text(), '财经')
-        self.assertEqual(self.page.locator('#top, #channelRoot').get_by_text('财经', exact=True).count(), 1)
+        self.assertEqual(self.page.locator('#chBar .ch-pill.on').inner_text(), '财经')
         self.assertEqual(self.page.get_by_role('option', name='环球', exact=False).count(), 0, '环球频道已并入时事')
         self.assertEqual(self.page.locator('.see-more, [data-see], #moreView').count(), 0, '「查看更多」入口和整页都去掉了')
         self.assertEqual([t.strip() for t in self.page.locator('.tabbar button').all_inner_texts()], ['频道', '博主', '热搜', '收藏'])
@@ -443,17 +444,17 @@ class SiteBrowserTests(unittest.TestCase):
         title = self.page.locator('#chName')
         from playwright.sync_api import expect
 
-        expect(title).to_have_css('font-size', '30px')
+        expect(title).to_have_css('font-size', '20px')
         root = self.page.locator('#channelRoot')
         root.evaluate('el => el.scrollTop = 240')
-        expect(title).to_have_css('font-size', '20px')
-        self.assertEqual(self.page.locator('#top, #channelRoot').get_by_text('时事', exact=True).count(), 1)
+        expect(title).to_have_css('font-size', '18px')
+        self.assertEqual(self.page.locator('#chName').inner_text(), '时事')
         self.page.locator('#chBtn').tap()
         self.assertEqual(self.page.locator('#chBtn').get_attribute('aria-expanded'), 'true')
         self.page.keyboard.press('Escape')
         self.assertEqual(self.page.locator('#chBtn').get_attribute('aria-expanded'), 'false')
         root.evaluate('el => el.scrollTop = 0')
-        expect(title).to_have_css('font-size', '30px')
+        expect(title).to_have_css('font-size', '20px')
 
     def test_swipe_changes_channel_but_banner_swipe_does_not(self):
         self.open()
@@ -489,15 +490,21 @@ class SiteBrowserTests(unittest.TestCase):
         self.open()
         row = self.page.locator('.ch-sec[data-ch=current] .feed-row.cover').first
         row.wait_for()
+        # v17 Bento 手机端：紧凑左文右图卡片；点图进正文不直接放大
         box = row.locator('.thumb').bounding_box()
-        self.assertLess(box['y'], row.locator('h3').bounding_box()['y'], 'A2：大图在标题上方')
-        rid = row.get_attribute('data-id')
+        self.assertGreater(box['x'], row.locator('h3').bounding_box()['x'], 'v17 手机端：紧凑卡片缩略图在右侧')
         sum_el = row.locator('.sum')
         self.assertEqual(sum_el.count(), 1, '有图的行照样渲染摘要')
-        self.assertTrue(sum_el.is_visible(), '有图也显示摘要')
         row.locator('.thumb img').click()
         self.page.locator('#articleBody').wait_for()
         self.assertFalse(self.page.evaluate('!!document.querySelector("#zoomStage") && getComputedStyle(document.querySelector("#zoomStage")).display !== "none" && document.querySelector("#zoomStage").offsetHeight > 0'), '点列表大图进详情，不直接放大')
+        self.page.locator('#btnBack').click()
+        # 平板/桌面端：图在标题上方且摘要可见
+        self.page.set_viewport_size({'width': 744, 'height': 1133})
+        self.page.wait_for_timeout(120)
+        box_tab = row.locator('.thumb').bounding_box()
+        self.assertLess(box_tab['y'], row.locator('h3').bounding_box()['y'], '平板/桌面 Bento：大图在标题上方')
+        self.assertTrue(sum_el.is_visible(), '平板/桌面 Bento：有图卡显示摘要')
 
     def test_list_word_count_matches_pending_article_at_narrow_width(self):
         def with_pending_article(route):
@@ -540,9 +547,9 @@ class SiteBrowserTests(unittest.TestCase):
             dict(base, id='a2:long', title='长串', summary='校验码 ' + 'a' * 64, image=None),
         ], width=320)
         cover = self.page.locator('#a2probe .feed-row[data-id="a2:cover"]')
-        row_box = cover.bounding_box()
+        main_box = cover.locator('.f-main').bounding_box()
         when = cover.locator('.f-meta .when').bounding_box()
-        self.assertGreater(when['x'] + when['width'], row_box['x'] + row_box['width'] - 24, '大图短文行的时间也靠右')
+        self.assertGreater(when['x'] + when['width'], main_box['x'] + main_box['width'] - 12, '短文行的时间靠主内容区右侧')
         small = self.page.locator('#a2probe .feed-row[data-id="a2:small"]')
         small.evaluate("e => e.classList.add('read')")
         meta = small.locator('.f-meta')
@@ -559,9 +566,8 @@ class SiteBrowserTests(unittest.TestCase):
         plat = cover.locator('.f-meta .plat').first
         self.assertEqual(plat.evaluate('i => getComputedStyle(i).borderRadius'), '50%', '渠道平台图标为圆形')
         bar = self.page.locator('.tabbar').bounding_box()
-        views = self.page.locator('.views').bounding_box()
-        self.assertGreaterEqual(bar['y'], views['y'] + views['height'] - 1, '底栏独立停靠在内容区下方，不遮挡列表')
-        self.assertGreaterEqual(bar['width'], 319, '底栏通栏铺满视口宽度')
+        self.assertTrue(bar['x'] >= 0 and bar['x'] + bar['width'] <= 320, '底栏悬浮胶囊居中落在视口内')
+        self.assertGreaterEqual(self.page.locator('#channelRoot').evaluate('e => parseFloat(getComputedStyle(e).paddingBottom)'), 60, '滚动区底部留出悬浮底栏安全余量')
 
     def test_a2_rss_cover_with_text_blocks_still_zoomable_in_article(self):
         """列表点大图进详情；正文 blocks 里没有图时，详情要补上封面，否则就再也放大不了。"""
@@ -1771,24 +1777,31 @@ class SiteBrowserTests(unittest.TestCase):
             self.assertEqual(self.page.locator('#channelRoot').get_attribute('data-cur'), 'finance')
             self.assertEqual(self.page.locator('#chBar .ch-pill.on').get_attribute('data-ch-pill'), 'finance')
             self.assertLessEqual(self.page.evaluate('document.documentElement.scrollWidth'), w)
-        # 2. iPhone Duo 展开竖屏（669×902）与 iPad mini 竖屏（744×1133）：解除 480px 上限并切换为 2 列 Bento
+        # 2. iPhone Duo 展开竖屏（669×902）与 iPad mini 竖屏（744×1133）：解除 480px 上限并切换为 2 列 Bento + 并排此刻热搜
         for w, h in ((669, 902), (744, 1133)):
             self.page.set_viewport_size({'width': w, 'height': h})
             self.open()
             self.assertGreaterEqual(self.page.locator('#app').bounding_box()['width'], w - 1)
+            self.assertTrue(self.page.locator('.ch-sec[data-ch=current] .bento-hot').is_visible())
             cols = self.page.locator('.ch-sec[data-ch=current] .feed-list .chunk').first.evaluate(
                 'e => getComputedStyle(e).gridTemplateColumns.split(" ").length'
             )
             self.assertEqual(cols, 2, f'{w}×{h} 应为 2 列 Bento')
             self.assertLessEqual(self.page.evaluate('document.documentElement.scrollWidth'), w)
-        # 3. 桌面端（1440×900）：3 列 Bento 画廊 + 快捷键 Ctrl+K 搜索 + Esc 关闭正文
+        # 3. 桌面端（1440×900）：单行悬浮玻璃顶栏 + 2:1 焦点与此刻热搜 + 3 列 Bento 画廊 + 零底栏遮挡 + 快捷键
         self.page.set_viewport_size({'width': 1440, 'height': 900})
         self.open()
         self.assertGreaterEqual(self.page.locator('#app').bounding_box()['width'], 1438)
+        self.assertTrue(self.page.locator('.desk-nav').is_visible())
+        self.assertFalse(self.page.locator('.tabbar').is_visible(), '桌面端导航收进顶部悬浮胶囊，底部无遮挡')
+        self.assertTrue(self.page.locator('.ch-sec[data-ch=current] .bento-hot').is_visible())
         cols = self.page.locator('.ch-sec[data-ch=current] .feed-list .chunk').first.evaluate(
             'e => getComputedStyle(e).gridTemplateColumns.split(" ").length'
         )
         self.assertEqual(cols, 3, '桌面宽屏应为 3 列 Bento')
+        self.page.locator('.ch-sec[data-ch=current] [data-go-hot]').click()
+        self.assertTrue(self.page.locator('#view-hot').evaluate('e => e.classList.contains("on")'))
+        self.page.locator('.desk-nav [data-desk-view=channels]').click()
         self.page.locator('.ch-sec[data-ch=current] .feed-row').first.click()
         self.page.wait_for_selector('#articleView.on')
         self.page.keyboard.press('Escape')

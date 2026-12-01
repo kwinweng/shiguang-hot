@@ -406,13 +406,26 @@
     const cs = channels(), i = cs.findIndex(c => c.slug === slug);
     return chainFoot(cs[i + 1] && cs[i + 1].name);
   }
-  function channelInner(c) {
+  function bentoHotCardHTML() {
+    const providers = (hot && hot.providers) || [];
+    const active = providers.find(p => p.status === 'ok' && (p.items || []).length);
+    if (!active) return '';
+    const rows = active.items.slice(0, 4).map((e, idx) =>
+      `<li><a href="${L.esc(e.url)}" target="_blank" rel="noopener"><b class="bento-rk${idx < 3 ? ' hi' : ''}">${L.esc(e.rank || idx + 1)}</b><span class="bento-ht">${L.esc(e.title)}</span></a></li>`
+    ).join('');
+    const names = providers.map(p => L.hotShort(p.name)).filter(Boolean).join(' · ');
+    return `<aside class="bento-hot" aria-label="此刻热搜"><div class="bento-hot-hd"><span class="bento-hot-badge">此刻热搜</span><span class="bento-hot-sub">${L.esc(names || '实时热搜')}</span></div><ol class="bento-hot-list">${rows}</ol><button type="button" class="bento-hot-more" data-go-hot>查看完整榜单 →</button></aside>`;
+  }
+  function channelInner(c, idx) {
     const st = ch[c.slug];
     const empty = !c.banner.length && !st.total ? '<p class="muted">这一频道暂时还没有内容。</p>' : '';
     const description = [c.desc, `${c.total ?? st.total} 条`].filter(Boolean).join(' · ');
+    const banner = L.bannerHTML(c.slug, c.banner);
+    const hotCard = idx === 0 ? bentoHotCardHTML() : '';
+    const topBlock = (banner || hotCard) ? `<div class="bento-top${hotCard && banner ? ' has-hot' : ''}">${banner}${hotCard}</div>` : '';
     return `<p class="desc">${L.esc(description)}</p>
       ${unavailableNote(c)}
-      ${L.bannerHTML(c.slug, c.banner)}
+      ${topBlock}
       <div class="feed" data-ch="${c.slug}">${empty}<div class="feed-list">${chunkHTML(st.list.map(L.feedRowHTML))}</div><div class="feed-foot">${feedFooter(c.slug)}</div></div>`;
   }
   const chRevealed = new Set();
@@ -433,7 +446,7 @@
   function renderChannels() {
     const root = $('#channelRoot');
     root.className = 'feed-root';
-    root.innerHTML = channels().map((c, i) => `<section class="ch-sec" data-ch="${c.slug}" data-i="${i}">${channelInner(c)}</section>`).join('');
+    root.innerHTML = channels().map((c, i) => `<section class="ch-sec" data-ch="${c.slug}" data-i="${i}">${channelInner(c, i)}</section>`).join('');
     renderChBar();
     applyMode(); gateChannels();
     bindLoaders(); bindGestures(); fixBrokenThumbs(root); settleChunks(root); markRead(root);
@@ -778,6 +791,7 @@
   function showView(name, keepArticle) {
     $$('.view').forEach(v => v.classList.toggle('on', v.id === 'view-' + name));
     $$('.tabbar button').forEach(b => { b.classList.toggle('on', b.dataset.view === name); b.setAttribute('aria-current', b.dataset.view === name ? 'page' : 'false'); });
+    $$('.desk-nav button').forEach(b => { b.classList.toggle('on', b.dataset.deskView === name); b.setAttribute('aria-current', b.dataset.deskView === name ? 'page' : 'false'); });
     $('#app').dataset.tab = name;
     closeDrop(); updateTopName();
     if (name === 'channels') spyChannels();
@@ -1150,6 +1164,7 @@
       const warning = warningFor(state) || warningFor(snapshotState);
       const needsAttention = Boolean(warning) || (known && issues > 0);
       entry.classList.toggle('has-issues', needsAttention);
+      entry.classList.toggle('is-warn', Boolean(warning));
       count.textContent = warning || (needsAttention ? issues : '');
       count.hidden = !needsAttention;
       if (warning) entry.setAttribute('aria-label', `来源状态，${warning}`);
@@ -1715,6 +1730,7 @@
     if (artOrig) { const box = $('[data-art-orig-box]'); const on = box.classList.toggle('on'); artOrig.textContent = on ? '收起原文' : '看原文'; return; }
     const tab = t.closest('[data-hot]');
     if (tab) { hotActive = tab.dataset.hot; renderHotBody(); return; }
+    if (t.closest('[data-go-hot]')) { showView('hot'); return; }
     const day = t.closest('[data-hot-day]');
     if (day) { pickHotDay(day.dataset.hotDay); return; }
     const r = t.closest('[data-retry]'); if (r) { ch[r.dataset.retry].error = null; loadMore(r.dataset.retry); return; }
@@ -1733,6 +1749,7 @@
 
   async function boot() {
     $$('.tabbar button').forEach(b => b.addEventListener('click', () => onTab(b.dataset.view)));
+    $$('.desk-nav button').forEach(b => b.addEventListener('click', () => onTab(b.dataset.deskView)));
     bindTouch();
     bindZoom();
     $('#cardMenu').addEventListener('click', onMenu);
