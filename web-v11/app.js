@@ -208,9 +208,26 @@
     el.textContent = name;
     if (!REDUCE.matches && el.animate) el.animate([{opacity: 0.2}, {opacity: 1}], {duration: MOTION.base, easing: MOTION.ease});
   }
+  function syncChBar() {
+    const bar = $('#chBar'); if (!bar) return;
+    const slug = channels()[curCh]?.slug || '';
+    let active = null;
+    $$('[data-ch-pill]', bar).forEach(b => {
+      const on = b.dataset.chPill === slug;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-current', on ? 'true' : 'false');
+      if (on) active = b;
+    });
+    if (active && active.scrollIntoView) active.scrollIntoView({behavior: REDUCE.matches ? 'auto' : 'smooth', inline: 'center', block: 'nearest'});
+  }
+  function renderChBar() {
+    const bar = $('#chBar'); if (!bar) return;
+    const cs = channels();
+    bar.innerHTML = cs.map((c, i) => `<button type="button" class="ch-pill${i === curCh ? ' on' : ''}" data-ch-pill="${L.esc(c.slug)}" aria-current="${i === curCh ? 'true' : 'false'}">${L.esc(c.name)}</button>`).join('');
+  }
   function updateTopName() {
     const v = currentView();
-    if (v === 'channels') setTopName(channels()[curCh]?.name || '频道');
+    if (v === 'channels') { setTopName(channels()[curCh]?.name || '频道'); syncChBar(); }
     else if (v === 'blogger') setTopName('博主');
     else if (v === 'hot') setTopName('热搜');
     else setTopName('收藏');
@@ -417,6 +434,7 @@
     const root = $('#channelRoot');
     root.className = 'feed-root';
     root.innerHTML = channels().map((c, i) => `<section class="ch-sec" data-ch="${c.slug}" data-i="${i}">${channelInner(c)}</section>`).join('');
+    renderChBar();
     applyMode(); gateChannels();
     bindLoaders(); bindGestures(); fixBrokenThumbs(root); settleChunks(root); markRead(root);
     if (!root._spy) { root._spy = true; root.addEventListener('scroll', spyChannels, {passive: true}); }
@@ -1733,7 +1751,33 @@
       else if (b.dataset.dropPlat) pickPlat(b.dataset.dropPlat);
       else if (b.dataset.hotDay != null) pickHotDay(b.dataset.hotDay);
     });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (dropOpen()) closeDrop(); else if ($('#actSheet').classList.contains('on')) closeSheet(); } });
+    // 顶部横滑频道胶囊：点击直切目标频道
+    const chBar = $('#chBar');
+    if (chBar) chBar.addEventListener('click', e => {
+      const b = e.target.closest('[data-ch-pill]'); if (!b) return;
+      const i = channels().findIndex(c => c.slug === b.dataset.chPill);
+      if (i < 0) return;
+      showView('channels');
+      if (i !== curCh) jumpChannel(i, i > curCh ? 1 : -1);
+      else { const sec = hostOf(b.dataset.chPill); if (sec) pinTo($('#channelRoot'), sec, 0); }
+    });
+    document.addEventListener('keydown', e => {
+      const inField = e.target && (e.target.matches('input,textarea,select') || e.target.isContentEditable);
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        if (!zoom.open && !$('#healthView').open) { e.preventDefault(); $('#btnSearch').click(); }
+        return;
+      }
+      if (e.key === 'Escape') {
+        if (zoom.open || $('#healthView').open) return;
+        if (dropOpen()) closeDrop();
+        else if ($('#actSheet').classList.contains('on')) closeSheet();
+        else if ($('#cardMenu').classList.contains('on')) closeMenu();
+        else if (articleOpen) closeArticle();
+      } else if (!inField && articleOpen && !zoom.open && !dropOpen() && !$('#actSheet').classList.contains('on') && !$('#cardMenu').classList.contains('on') && !$('#healthView').open && !$('#search-panel').classList.contains('on')) {
+        if (e.key === 'ArrowLeft') step(-1);
+        else if (e.key === 'ArrowRight') step(1);
+      }
+    });
     // 正文底部浮条
     $('#dFont').onclick = openFont;
     $('#dFav').onclick = () => { const it = curItem(); if (it) toggleFav(it); };

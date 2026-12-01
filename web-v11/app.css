@@ -6,16 +6,19 @@
    风格按 shadcn Nova：紧凑间距、圆角小一档；动效只用 CSS 过渡 + 手势跟手（不引 Motion 运行时），时长/缓动取下面的令牌。 */
 :root{
   color-scheme:dark;
-  /* v16（2026-11-16 阿欢定稿）：少数派红 + 白底 / 纯黑底；跟随系统明暗 */
-  --background:#000;--foreground:#f2f2f2;--foreground-soft:#d1d1d6;
-  --card:#141416;--card-foreground:#f2f2f2;--popover:#1c1c1e;--popover-foreground:#f2f2f2;
-  --muted:#1c1c1e;--muted-strong:#1c1c1e;--muted-foreground:#8d8d93;--muted-foreground-2:#636366;
-  --primary:#F0403C;--primary-foreground:#fff;--accent:rgba(240,64,60,.14);--accent-border:rgba(240,64,60,.32);--accent-foreground:#F0403C;
-  --border:#1f1f22;--border-strong:#2c2c2e;--input:#2c2c2e;--ring:rgba(240,64,60,.45);
-  --destructive:#F0403C;--warning:#e1a05d;
-  --bar:rgba(28,28,30,.72);--overlay:#000000f2;--dim:rgba(0,0,0,.55);--press:#ffffff14;--scrim:rgba(28,28,30,.72);
-  --pill:#2a2a2d;--glass-line:rgba(255,255,255,.08);--sheet:#1c1c1e;--readc:#55555a;
-  --shadow-float:0 6px 24px rgba(0,0,0,.35);
+  /* v17（2026-12-01 阿欢定稿）：晨光蓝金（Logo 原生色：地平线蓝 + 晨曦琥珀金）+ Bento 视觉画廊；跟随系统明暗 */
+  --background:#0B121C;--foreground:#F2F6FA;--foreground-soft:#B4C5D8;
+  --card:#131E2D;--card-glass:rgba(19,30,45,.86);--card-foreground:#F2F6FA;--popover:#172436;--popover-foreground:#F2F6FA;
+  --muted:#182538;--muted-strong:#1F3047;--muted-foreground:#7E95AE;--muted-foreground-2:#5F7690;
+  --primary:#6CA0D0;--primary-foreground:#09111B;--accent:rgba(108,160,208,.16);--accent-border:rgba(108,160,208,.34);--accent-foreground:#8BBCE8;
+  --dawn:#F5B041;--dawn-soft:rgba(245,176,65,.16);--dawn-border:rgba(245,176,65,.34);
+  --border:rgba(148,184,222,.13);--border-strong:rgba(148,184,222,.24);--input:rgba(148,184,222,.18);--ring:rgba(108,160,208,.48);
+  --destructive:#F06A5D;--warning:#F5B041;--ok:#34D399;
+  --bar:rgba(16,25,38,.78);--overlay:rgba(11,18,28,.95);--dim:rgba(4,9,16,.62);--press:rgba(148,184,222,.12);--scrim:rgba(16,25,38,.78);
+  --pill:rgba(108,160,208,.2);--glass-line:rgba(168,202,236,.15);--sheet:#142030;--readc:#647A92;
+  --shadow-float:0 10px 30px rgba(3,8,16,.44);
+  --shadow-card:0 2px 10px rgba(3,8,16,.24);
+  --ambient-glow:radial-gradient(ellipse 84% 38% at 50% -4%,rgba(245,176,65,.15),rgba(74,118,168,.16) 46%,transparent 78%);
   /* 圆角：基准 --radius = 12px，其余按 shadcn 公式派生 */
   --radius:12px;--radius-xs:4px;--radius-sm:calc(var(--radius) - 4px);--radius-md:calc(var(--radius) - 2px);--radius-lg:var(--radius);--radius-xl:calc(var(--radius) + 4px);--radius-full:999px;
   /* 字号阶梯（px）：10 11 12 13 14 15 16 17 18 20 22 28；--rfs = 正文字号（详情页可调，默认 18） */
@@ -30,7 +33,7 @@
   /* 旧名别名 */
   --bg:var(--background);--ink:var(--foreground);--ink-soft:var(--foreground-soft);--mute:var(--muted-foreground);--mute-2:var(--muted-foreground-2);
   --line:var(--border);--line-strong:var(--border-strong);--gold:var(--primary);--on-gold:var(--primary-foreground);--gold-line:var(--ring);
-  --panel:var(--card);--inset:var(--muted-strong);--inset-2:var(--muted);--fav:var(--destructive);
+  --panel:var(--card);--inset:var(--muted-strong);--inset-2:var(--muted);--fav:var(--dawn);
   --note-bg:var(--accent);--note-line:var(--accent-border);--note-ink:var(--accent-foreground);--warn:var(--warning);
   --safe-top:env(safe-area-inset-top,0px);--safe-bot:env(safe-area-inset-bottom,0px);
   --safe-left:env(safe-area-inset-left,0px);--safe-right:env(safe-area-inset-right,0px);
@@ -38,15 +41,18 @@
 }
 @media (prefers-color-scheme:light){:root{
   color-scheme:light;
-  --background:#fff;--foreground:#111;--foreground-soft:#3c3c43;
-  --card:#f6f6f8;--card-foreground:#111;--popover:#fff;--popover-foreground:#111;
-  --muted:#f3f3f5;--muted-strong:#f3f3f5;--muted-foreground:#8a8a8e;--muted-foreground-2:#a1a1a6;
-  --primary:#D71A1B;--primary-foreground:#fff;--accent:rgba(215,26,27,.08);--accent-border:rgba(215,26,27,.25);--accent-foreground:#D71A1B;
-  --border:#ececec;--border-strong:#dcdcdf;--input:#ececec;--ring:rgba(215,26,27,.4);
-  --destructive:#D71A1B;--warning:#b56a1a;
-  --bar:rgba(255,255,255,.72);--overlay:#fffffff2;--dim:rgba(0,0,0,.32);--press:rgba(0,0,0,.06);--scrim:rgba(255,255,255,.72);
-  --pill:#efeff2;--glass-line:rgba(0,0,0,.06);--sheet:#fff;--readc:#bdbdc2;
-  --shadow-float:0 6px 24px rgba(0,0,0,.08)
+  --background:#F4F7FB;--foreground:#111D2C;--foreground-soft:#42566E;
+  --card:#FFFFFF;--card-glass:rgba(255,255,255,.9);--card-foreground:#111D2C;--popover:#FFFFFF;--popover-foreground:#111D2C;
+  --muted:#E8EFF7;--muted-strong:#DCE7F3;--muted-foreground:#667C94;--muted-foreground-2:#8498AE;
+  --primary:#3F6C99;--primary-foreground:#FFFFFF;--accent:rgba(63,108,153,.11);--accent-border:rgba(63,108,153,.26);--accent-foreground:#2F5A86;
+  --dawn:#C97A09;--dawn-soft:rgba(217,119,6,.12);--dawn-border:rgba(217,119,6,.28);
+  --border:rgba(30,58,95,.09);--border-strong:rgba(30,58,95,.18);--input:rgba(30,58,95,.14);--ring:rgba(63,108,153,.38);
+  --destructive:#D4473A;--warning:#C97A09;--ok:#10B981;
+  --bar:rgba(244,247,251,.82);--overlay:rgba(244,247,251,.96);--dim:rgba(15,29,46,.34);--press:rgba(30,58,95,.06);--scrim:rgba(244,247,251,.84);
+  --pill:rgba(63,108,153,.13);--glass-line:rgba(30,58,95,.1);--sheet:#FFFFFF;--readc:#8DA0B5;
+  --shadow-float:0 10px 28px rgba(17,29,44,.11);
+  --shadow-card:0 2px 10px rgba(17,29,44,.045);
+  --ambient-glow:radial-gradient(ellipse 84% 38% at 50% -4%,rgba(245,166,35,.15),rgba(92,130,166,.11) 48%,transparent 78%)
 }}
 @media (prefers-reduced-motion:reduce){:root{--duration-fast:0ms;--duration-base:0ms;--duration-slow:0ms}
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:1ms!important;animation-iteration-count:1!important}}
@@ -895,3 +901,192 @@ html.app-fullscreen .health-view{bottom:auto;height:var(--app-h)}
 .tabbar svg{width:21px;height:21px}
 .feed-root,.sub,.view > .rebang-favorites{padding-bottom:20px}
 .toast{bottom:calc(var(--safe-bot) + var(--tab) + 12px)}
+
+/* ======================================================================
+   v17（2026-12-01 阿欢定稿）：方案 C · Bento 视觉画廊 + 晨光蓝金 + 全设备多端适配
+   覆盖：iPhone Duo 外屏/展开屏、iPhone 17 Pro、标准 iPhone、iPad mini 横竖屏、桌面浏览器
+   ====================================================================== */
+html,body{background-color:var(--bg)}
+.app{max-width:none;border-left:0;border-right:0;background-color:var(--bg);background-image:var(--ambient-glow);background-repeat:no-repeat;background-size:100% 340px}
+@media (min-width:540px){.app{border-left:0;border-right:0}}
+
+/* 顶栏：通透玻璃底 + 干净的来源状态圆点入口 */
+.top{background:transparent;padding:var(--safe-top) 12px 0 16px;gap:6px}
+.top.channel-compact{background:var(--bar);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%)}
+.top-act{gap:4px}
+.health-entry{min-height:36px;min-width:36px;padding:0 9px;border-radius:var(--radius-full);background:var(--card-glass);border:1px solid var(--border);gap:5px;font-size:11.5px;font-weight:600;color:var(--ink-soft);transition:border-color var(--duration-fast) var(--ease-out),background var(--duration-fast) var(--ease-out),transform var(--duration-fast) var(--ease-out)}
+.health-entry:hover{border-color:var(--border-strong)}
+.health-entry:active{transform:scale(.96)}
+.health-entry-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.health-entry-dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(52,211,153,.16);flex:none}
+.health-entry.has-issues{background:var(--dawn-soft);border-color:var(--dawn-border)}
+.health-entry.has-issues .health-entry-dot{background:var(--destructive);box-shadow:0 0 0 3px rgba(240,106,93,.2)}
+.health-entry-count{color:var(--destructive);font-size:11px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.icon-btn{width:38px;height:38px;border-radius:var(--radius-full);color:var(--ink-soft);transition:background var(--duration-fast) var(--ease-out),color var(--duration-fast) var(--ease-out),transform var(--duration-fast) var(--ease-out)}
+.icon-btn:hover{background:var(--press);color:var(--ink)}
+.icon-btn:active{transform:scale(.95)}
+.icon-btn svg{width:20px;height:20px}
+
+/* 顶部横滑频道胶囊（点击直切；原 #chBtn 下拉仍保留作翻法/刷新时间菜单） */
+.ch-bar{display:none;align-items:center;gap:6px;padding:4px 16px 10px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;flex-shrink:0;z-index:6;border-bottom:.5px solid var(--border)}
+.ch-bar::-webkit-scrollbar{display:none}
+.app[data-tab="channels"] .ch-bar:not(:empty){display:flex}
+.ch-pill{flex:none;height:32px;padding:0 13px;border:1px solid var(--border);border-radius:var(--radius-full);background:var(--card-glass);color:var(--ink-soft);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background var(--duration-base) var(--ease-out),color var(--duration-fast) var(--ease-out),border-color var(--duration-fast) var(--ease-out),transform var(--duration-fast) var(--ease-out),box-shadow var(--duration-base) var(--ease-out)}
+.ch-pill:hover{border-color:var(--border-strong);color:var(--ink)}
+.ch-pill:active{transform:scale(.96)}
+.ch-pill.on{background:var(--primary);border-color:var(--primary);color:var(--primary-foreground);box-shadow:0 3px 10px var(--accent)}
+
+/* 下拉菜单：圆角玻璃卡片 */
+.drop{background:var(--sheet);border:1px solid var(--glass-line);border-radius:20px;backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%)}
+.drop-list button{transition:background var(--duration-fast) var(--ease-out)}
+.drop-list button:hover{background:var(--muted)}
+.drop .modes button.on{background:var(--accent);color:var(--accent-foreground)}
+
+/* 晨光金点睛：今日重点、热搜前三、新标 */
+.feed-row .hl,.hero .tag,.tag.hl-tag{color:var(--dawn);background:var(--dawn-soft);border:1px solid var(--dawn-border);border-radius:var(--radius-full);padding:1px 7px;font-weight:700}
+.tag.mt-badge,.mt-badge{color:var(--accent-foreground);background:var(--accent);border-radius:6px;padding:1px 6px}
+.badge-new{background:var(--dawn);color:#120D05}
+.hot-list li .rk.hi,.hot-list li .rk.pin-rk{color:var(--dawn)}
+.hot-list .pin{color:var(--dawn);background:var(--dawn-soft)}
+.d-bar button.faved{color:var(--dawn)}
+
+/* Bento 频道画廊（手机单列节奏流） */
+.ch-sec{padding:4px 12px 10px;gap:10px}
+.ch-sec .desc{margin:4px 4px 2px;font-size:12.5px;color:var(--mute)}
+.ch-sec .note{margin:4px 4px 4px;border-radius:14px}
+.ch-sec .banner-wrap{margin:2px 0 4px;width:100%;border-radius:18px;border:1px solid var(--border);box-shadow:var(--shadow-card)}
+.hero .cap{background:linear-gradient(transparent,rgba(8,14,24,.88) 58%)}
+.hero .src{color:var(--dawn);opacity:1;font-weight:700}
+.feed-list .chunk{gap:10px}
+.feed-row{background:var(--card-glass);border:1px solid var(--border);border-radius:16px;padding:14px;box-shadow:var(--shadow-card);transition:border-color var(--duration-base) var(--ease-out),background var(--duration-fast) var(--ease-out),transform var(--duration-fast) var(--ease-out),box-shadow var(--duration-base) var(--ease-out)}
+.feed-row::after{display:none}
+.feed-row:hover{border-color:var(--border-strong)}
+.feed-row:active{background:var(--card);transform:scale(.985)}
+.feed-row.cover .thumb{max-height:204px;margin:0 0 10px;border-radius:12px;background:var(--muted);overflow:hidden}
+.feed-row.cover .thumb img{width:100%;height:100%;max-height:204px;object-fit:cover}
+.feed-row:not(.cover) .thumb{border-radius:10px;background:var(--muted)}
+.feed-row h3{font-size:16.5px;line-height:1.42;font-weight:750;letter-spacing:-.01em}
+.feed-row .sum{font-size:13.8px;line-height:1.58;color:var(--ink-soft);margin-top:6px}
+.feed-row .f-meta{padding-top:10px;font-size:12px}
+.feed-row .f-meta .word-count.pending{flex:0 0 100%;order:1;margin-top:4px;font-size:11px;color:var(--mute-2)}
+.next-div{padding:22px 6px 4px}
+.next-div b{color:var(--primary)}
+.end-hint.end-all{padding:28px 16px 16px}
+
+/* 博主 / 热搜 / 收藏 Bento 卡片统一 */
+#platChips{background:var(--bg);border-bottom:.5px solid var(--border);padding:8px 16px 10px;gap:8px}
+#platChips .chip{border-color:var(--border);background:var(--card-glass);color:var(--ink-soft);transition:background var(--duration-fast) var(--ease-out),border-color var(--duration-fast) var(--ease-out),transform var(--duration-fast) var(--ease-out)}
+#platChips .chip:active{transform:scale(.96)}
+#platChips .chip.on{background:var(--primary);border-color:var(--primary);color:var(--primary-foreground)}
+#blRows .chunk{gap:10px;padding:10px 12px 0}
+#bloggerList .tweet{background:var(--card-glass);border:1px solid var(--border);border-radius:16px;padding:14px;box-shadow:var(--shadow-card);transition:border-color var(--duration-base) var(--ease-out),transform var(--duration-fast) var(--ease-out)}
+#bloggerList .tweet:hover{border-color:var(--border-strong)}
+#bloggerList .tweet:active{transform:scale(.988)}
+.hot-top{background:var(--bar);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:.5px solid var(--border)}
+.hot-tabs{background:var(--muted);border:1px solid var(--border);border-radius:14px;padding:3px}
+.hot-tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+@media (prefers-color-scheme:dark){.hot-tabs button.on{background:var(--muted-strong)}}
+.hot-tabs button.on b{color:var(--primary)}
+.hot-list{padding:10px 12px 0;display:flex;flex-direction:column;gap:8px}
+.hot-list li{background:var(--card-glass);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-card);overflow:hidden}
+.hot-list li::after{display:none}
+.hot-list a{padding:12px 14px}
+.rebang-favorites .list,.rebang-search .list{padding:8px 12px 0;display:flex;flex-direction:column;gap:10px}
+.row-item{background:var(--card-glass);border:1px solid var(--border);border-radius:16px;padding:14px;box-shadow:var(--shadow-card);transition:border-color var(--duration-base) var(--ease-out),transform var(--duration-fast) var(--ease-out)}
+.row-item::after{display:none}
+.row-item:hover{border-color:var(--border-strong)}
+.row-item:active{transform:scale(.985)}
+
+/* 底栏：手机端保持独立停靠条不遮挡内容 */
+.tabbar{background:var(--bar);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border-top:.5px solid var(--border)}
+.tabbar button{transition:color var(--duration-fast) var(--ease-out),transform var(--duration-fast) var(--ease-out)}
+.tabbar button:active{transform:scale(.95)}
+.tabbar button.on{color:var(--primary)}
+
+/* iPhone Duo 折叠外屏（5.4" 短屏紧凑模式：≤480px 且高度 ≤690px） */
+@media (max-width:480px) and (max-height:690px){
+  :root{--top:44px;--tab:54px}
+  .app[data-tab="channels"] .chname{font-size:24px}
+  .ch-bar{padding:2px 12px 7px;gap:5px}
+  .ch-pill{height:28px;padding:0 11px;font-size:12px}
+  .ch-sec{padding:2px 10px 8px;gap:8px}
+  .ch-sec .banner-wrap{padding-top:46%;border-radius:14px}
+  .feed-list .chunk{gap:8px}
+  .feed-row{padding:11px 12px;border-radius:14px}
+  .feed-row.cover .thumb,.feed-row.cover .thumb img{max-height:142px;margin-bottom:8px}
+  .feed-row h3{font-size:15.5px;line-height:1.36}
+  .feed-row .sum{font-size:13px;line-height:1.48;margin-top:4px}
+  .feed-row .f-meta{padding-top:7px}
+}
+
+/* iPhone Duo 展开竖屏（~669px） & iPad mini 竖屏（744×1133）：2 列 Bento，中缝避让折痕 */
+@media (min-width:600px){
+  .top,.ch-bar,.ch-sec,#blProfile,#blRows,#blFoot,.hot-top,.hot-list,.hot-note,.rebang-favorites,.rebang-search .search-bar,.rebang-search .sub > *{max-width:1320px;width:100%;margin-left:auto;margin-right:auto}
+  .top{padding-left:20px;padding-right:20px}
+  .ch-bar{padding:4px 20px 12px;gap:8px}
+  .ch-sec{padding:10px 20px 14px;gap:14px}
+  .ch-sec .banner-wrap{padding-top:0;height:250px;border-radius:20px}
+  .ch-sec .banner-wrap .hero .cap{padding:64px 22px 20px}
+  .ch-sec .banner-wrap .hero h3{font-size:21px;max-width:34em}
+  .feed-list .chunk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch}
+  .feed-row{height:100%;display:flex;flex-direction:column}
+  .feed-row:not(.cover):not(.noimg){display:grid;grid-template-columns:1fr 96px;align-items:start}
+  .feed-row .f-main{flex:1}
+  .feed-row .f-meta{margin-top:auto}
+  .feed-row.cover .thumb,.feed-row.cover .thumb img{max-height:210px}
+  #blRows .chunk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:12px 20px 0;align-items:start}
+  .hot-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px 20px 0}
+  .rebang-favorites .list,.rebang-search .list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:10px 20px 0}
+  .drop{left:20px;right:auto;width:360px}
+}
+
+/* 平板与桌面：底部悬浮玻璃胶囊 + 居中沉浸阅读窗 */
+@media (min-width:768px){
+  .tabbar{position:absolute;left:50%;bottom:calc(var(--safe-bot) + 14px);transform:translateX(-50%);width:auto;height:auto;display:inline-flex;gap:4px;padding:5px;border-radius:var(--radius-full);border:1px solid var(--glass-line);box-shadow:var(--shadow-float);background:var(--bar);backdrop-filter:blur(24px) saturate(170%);-webkit-backdrop-filter:blur(24px) saturate(170%)}
+  .tabbar button{width:auto;min-width:86px;height:44px;padding:0 16px;flex-direction:row;gap:7px;border-radius:var(--radius-full);font-size:13px}
+  .tabbar button b{font-size:13px;font-weight:650}
+  .tabbar button svg{width:18px;height:18px}
+  .tabbar button.on{background:var(--pill);color:var(--primary)}
+  .feed-root,.sub,.view > .rebang-favorites{padding-bottom:88px}
+  .toast{bottom:82px}
+  .article-view{top:18px;bottom:18px;left:max(20px,calc(50% - 410px));right:max(20px,calc(50% - 410px));border-radius:22px;border:1px solid var(--glass-line);box-shadow:var(--shadow-float),0 0 0 100vmax var(--dim);overflow:hidden}
+  .health-view{max-width:720px;height:min(860px,calc(100% - 44px));border-radius:22px;border:1px solid var(--glass-line);box-shadow:var(--shadow-float)}
+  .sheet{align-items:center;justify-content:center}
+  .sheet .box{max-width:480px;border-radius:22px;border:1px solid var(--glass-line);box-shadow:var(--shadow-float)}
+}
+
+/* iPhone Duo 展开横屏（~951px） & iPad mini 横屏（1133×744）：3 列紧凑 Bento 拼版 */
+@media (min-width:880px){
+  .ch-sec .banner-wrap{height:268px}
+  .feed-list .chunk{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+  .feed-list .chunk > .feed-row.cover:first-child{grid-column:span 2;display:grid;grid-template-columns:1.05fr 1fr;gap:18px;align-items:stretch}
+  .feed-list .chunk > .feed-row.cover:first-child .thumb{height:100%;min-height:200px;max-height:248px;margin:0;aspect-ratio:auto!important}
+  .feed-list .chunk > .feed-row.cover:first-child .thumb img{max-height:248px}
+  .feed-list .chunk > .feed-row.cover:first-child h3{font-size:19px}
+  .hot-top{padding:10px 20px 12px;border-radius:0 0 18px 18px}
+  .hot-dates{padding:2px 0 10px}
+  .hot-tabs{margin:0;max-width:440px}
+  #platChips{padding:10px 20px;justify-content:center}
+}
+
+/* 桌面端宽屏（≥1180px，1280 / 1440px+）：宽幕 3 列 Bento 画廊 + ⌘K 快捷入口 */
+@media (min-width:1180px){
+  .top{padding:12px 28px 4px}
+  .ch-bar{padding:4px 28px 14px;gap:8px}
+  .ch-sec{padding:12px 28px 18px;gap:16px}
+  .ch-sec .banner-wrap{height:290px;border-radius:22px}
+  .ch-sec .banner-wrap .hero h3{font-size:24px}
+  .feed-list .chunk{gap:18px}
+  .feed-row{padding:16px;border-radius:18px}
+  .feed-row:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(15,29,46,.12)}
+  #blRows .chunk{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding:14px 28px 0}
+  .hot-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:14px 28px 0}
+  .rebang-favorites .list,.rebang-search .list{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:12px 28px 0}
+  #btnSearch{display:inline-flex;align-items:center;justify-content:center;width:auto;height:36px;padding:0 12px;gap:7px;background:var(--card-glass);border:1px solid var(--border);font-size:12px;font-weight:600;color:var(--mute)}
+  #btnSearch svg{width:17px;height:17px}
+  #btnSearch::after{content:"⌘K";font-family:ui-monospace,"SF Mono",monospace;font-size:11px;line-height:1;padding:2px 5px;border-radius:5px;background:var(--muted);color:var(--ink-soft)}
+  .drop{left:max(28px,calc(50% - 632px))}
+}
+@media (min-width:1180px) and (prefers-color-scheme:dark){
+  .feed-row:hover{box-shadow:0 10px 28px rgba(0,0,0,.42)}
+}

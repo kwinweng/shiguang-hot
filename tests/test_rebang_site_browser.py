@@ -1222,7 +1222,7 @@ class SiteBrowserTests(unittest.TestCase):
         self.open_blogger()
         first = self.page.locator('#bloggerList .tweet').first
         first.wait_for()
-        for theme, bg in [('light', 'rgb(255, 255, 255)'), ('dark', 'rgb(0, 0, 0)')]:
+        for theme, bg in [('light', 'rgb(244, 247, 251)'), ('dark', 'rgb(11, 18, 28)')]:
             self.page.emulate_media(color_scheme=theme)
             self.assertEqual(self.page.locator('#platChips').evaluate('e => getComputedStyle(e).backgroundColor'), bg)
             self.assertEqual(self.page.locator('#view-blogger .sub').evaluate('e => [e.clientWidth, e.scrollWidth]'), [390, 390])
@@ -1757,6 +1757,45 @@ class SiteBrowserTests(unittest.TestCase):
         page.goto('https://rebang.test/index.html')
         page.wait_for_selector('#app:not([aria-busy])')
         self.assertEqual(page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--duration-slow').trim()"), '0ms')
+
+    def test_v17_bento_dawn_multidevice_pills_and_shortcuts(self):
+        # 1. 手机端（iPhone 17 Pro 402×874 与 iPhone Duo 外屏 382×618）：横滑频道胶囊点击直切，无横向溢出
+        for w, h in ((402, 874), (382, 618)):
+            self.page.set_viewport_size({'width': w, 'height': h})
+            self.open()
+            pills = self.page.locator('#chBar [data-ch-pill]')
+            self.assertEqual(pills.count(), 5)
+            self.assertEqual(self.page.locator('#chBar .ch-pill.on').get_attribute('data-ch-pill'), 'current')
+            pills.nth(1).click()
+            self.page.wait_for_timeout(150)
+            self.assertEqual(self.page.locator('#channelRoot').get_attribute('data-cur'), 'finance')
+            self.assertEqual(self.page.locator('#chBar .ch-pill.on').get_attribute('data-ch-pill'), 'finance')
+            self.assertLessEqual(self.page.evaluate('document.documentElement.scrollWidth'), w)
+        # 2. iPhone Duo 展开竖屏（669×902）与 iPad mini 竖屏（744×1133）：解除 480px 上限并切换为 2 列 Bento
+        for w, h in ((669, 902), (744, 1133)):
+            self.page.set_viewport_size({'width': w, 'height': h})
+            self.open()
+            self.assertGreaterEqual(self.page.locator('#app').bounding_box()['width'], w - 1)
+            cols = self.page.locator('.ch-sec[data-ch=current] .feed-list .chunk').first.evaluate(
+                'e => getComputedStyle(e).gridTemplateColumns.split(" ").length'
+            )
+            self.assertEqual(cols, 2, f'{w}×{h} 应为 2 列 Bento')
+            self.assertLessEqual(self.page.evaluate('document.documentElement.scrollWidth'), w)
+        # 3. 桌面端（1440×900）：3 列 Bento 画廊 + 快捷键 Ctrl+K 搜索 + Esc 关闭正文
+        self.page.set_viewport_size({'width': 1440, 'height': 900})
+        self.open()
+        self.assertGreaterEqual(self.page.locator('#app').bounding_box()['width'], 1438)
+        cols = self.page.locator('.ch-sec[data-ch=current] .feed-list .chunk').first.evaluate(
+            'e => getComputedStyle(e).gridTemplateColumns.split(" ").length'
+        )
+        self.assertEqual(cols, 3, '桌面宽屏应为 3 列 Bento')
+        self.page.locator('.ch-sec[data-ch=current] .feed-row').first.click()
+        self.page.wait_for_selector('#articleView.on')
+        self.page.keyboard.press('Escape')
+        self.page.wait_for_timeout(200)
+        self.assertFalse(self.page.locator('#articleView').evaluate('e => e.classList.contains("on")'))
+        self.page.keyboard.press('Control+k')
+        self.page.wait_for_selector('#search-panel.on')
 
 
 if __name__ == '__main__':
