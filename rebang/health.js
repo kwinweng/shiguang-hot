@@ -3,12 +3,14 @@
   'use strict';
   const node = typeof module !== 'undefined' && module.exports;
   const {esc, fmtFull} = node ? require('./lib.js') : root.RebangLib;
-  const LABELS = {ok: '正常', failed: '失败', login_expired: '登录失效', stale: '断更', not_configured: '未配置', unknown: '状态未知'};
-  const ORDER = ['login_expired', 'failed', 'stale', 'not_configured', 'unknown', 'ok'];
+  const LABELS = {ok: '正常', failed: '失败', login_expired: '登录失效', stale: '断更', empty: '无新稿',
+    not_configured: '未配置', unknown: '状态未知', disabled: '已停用'};
+  const ORDER = ['login_expired', 'failed', 'stale', 'empty', 'not_configured', 'unknown', 'disabled', 'ok'];
   const ADVICE = {
     login_expired: '更新 Cookie 或扫码重新登录。',
     failed: '等下轮重试，若仍失败则检查采集。',
     stale: '检查来源更新，X 请检查原始转储。',
+    empty: '最近 14 天没有稿件。',
     not_configured: '来源或账号需要时再接入。',
     unknown: '请核对最近一次采集状态。',
   };
@@ -87,7 +89,7 @@
 
   function section(status, rows, initial) {
     const advice = ADVICE[status];
-    return `<details class="health-section" data-health-group="${status}"${status !== 'ok' || initial === status ? ' open' : ''}>
+    return `<details class="health-section" data-health-group="${status}"${initial !== 'issues' && initial !== status ? ' hidden' : ''}${status !== 'ok' || initial === status ? ' open' : ''}>
       <summary class="health-section-head"${initial === status ? ' hidden' : ''}><span>${LABELS[status]} <span class="health-group-count">${rows.length}</span></span></summary>
       ${advice ? `<p class="health-advice">${advice}</p>` : ''}
       <ul class="health-rows">${rows.map(row => row.html).join('')}</ul></details>`;
@@ -115,14 +117,15 @@
     if (!rows.length) return `${warning}<p class="muted">暂无来源健康数据。</p>`;
     const groups = healthSections(rows);
     const good = groups.ok?.length || 0;
-    const issues = rows.length - good;
-    const initial = issues ? 'issues' : 'ok';
+    const disabled = groups.disabled?.length || 0;
+    const issues = rows.length - good - disabled;
+    const initial = issues ? 'issues' : good ? 'ok' : 'disabled';
     const summary = issues
       ? `<button type="button" data-health-filter="issues" aria-pressed="true"><b>${issues} 个来源需处理</b> · ${good} 正常</button>`
-      : stale || warning ? `<b>${good} 个可用来源记录为正常</b>` : `<b>${good} 个来源全部正常</b>`;
+      : !good ? '<b>暂无启用的来源</b>' : stale || warning ? `<b>${good} 个可用来源记录为正常</b>` : `<b>${good} 个来源全部正常</b>`;
     return `<div class="health-controls">
       ${warning}
-      <p class="health-overview" data-overview="${stale || warning ? 'warning' : initial}"${issues ? '' : ` data-healthy-count="${good}"`}>${summary}</p>
+      <p class="health-overview" data-overview="${stale || warning ? 'warning' : initial}"${!issues && good ? ` data-healthy-count="${good}"` : ''}>${summary}</p>
       <div class="health-filters" role="group" aria-label="按来源状态筛选">${Object.entries(groups).map(([status, sources]) =>
         `<button type="button" data-health-filter="${status}" aria-pressed="${status === initial}">${LABELS[status]} <span>${sources.length}</span></button>`
       ).join('')}</div>
