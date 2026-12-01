@@ -241,6 +241,10 @@ def _full_text(post):
     text = note.get('text')
     if not _nonempty(text):
         text = post.get('text')
+    return normalize_post_text(text)
+
+
+def normalize_post_text(text):
     return normalize_text(html.unescape(text)) if _nonempty(text) else ''
 
 
@@ -341,7 +345,11 @@ def _comments(post, posts, users):
     return out
 
 
-def x_posts(dump, platform, fetched_at, limit=10):
+def display_post_text(text, has_media_or_reference):
+    return _TCO.sub('', text) if has_media_or_reference else text
+
+
+def x_posts(dump, platform, fetched_at, limit=10, *, prepared_text=False):
     """返回 {handle: [items]}，名单里每人都有键（没帖子就是空列表）。"""
     posts, users, media = dump
     by_name = {u.get('username', '').lower(): u for u in users.values()}
@@ -357,11 +365,11 @@ def x_posts(dump, platform, fetched_at, limit=10):
             for p in own:
                 moment = parse_time(p.get('created_at'))
                 published = _when(p.get('created_at'))
-                text = _full_text(p)
-                if not published or not text:
+                text = p['text'] if prepared_text else _full_text(p)
+                if not published or (not text and not prepared_text):
                     continue
                 media_list = _media(p, media)
-                display = _TCO.sub('', text) if media_list or p.get('referenced_tweets') else text
+                display = text if prepared_text else display_post_text(text, media_list or p.get('referenced_tweets'))
                 if not display and not media_list and not p.get('referenced_tweets'):
                     continue
                 sid = source_id(platform['id'], handle)
