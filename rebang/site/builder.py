@@ -169,9 +169,15 @@ def merge_items(envelopes, report, *, disputed_news=None, unverified_news=None):
                  'items': 0, 'dropped': 0, 'errors': []}
         report['files'].append(entry)
         for index, item in enumerate(envelope.get('items') or []):
-            if isinstance(item, dict) and isinstance(item.get('channel'), str) and item['channel'] in LEGACY_CHANNEL_KEYS:
-                item = dict(item, channel=schema.canonical_channel(item['channel']))  # 旧输入里的 world → current
-                converted.append(item)  # 留着引用：下面用 id(item) 记未核实项，临时副本被回收后地址会被复用
+            if isinstance(item, dict):
+                channel = item.get('channel')
+                legacy = isinstance(channel, str) and channel in LEGACY_CHANNEL_KEYS
+                if legacy or 'body_status' in item:
+                    item = item.copy()
+                    item.pop('body_status', None)  # 内部字段不参与公开校验、版本取舍或归档
+                    if legacy:
+                        item['channel'] = schema.canonical_channel(channel)
+                    converted.append(item)  # 保持副本存活，避免未核实项的 id(item) 被复用
             errors = schema.validate_item(item, f'{name}#{index}')
             if errors:
                 entry['dropped'] += 1

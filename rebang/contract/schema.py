@@ -12,6 +12,7 @@ ITEMS_SCHEMA = 'rebang.items/1'
 HOTSEARCH_SCHEMA = 'rebang.hotsearch/1'
 HEALTH_SCHEMA = 'rebang.source-health/1'
 KINDS = ('news', 'post')
+NEWS_BODY_STATUSES = ('unknown', 'full', 'summary', 'quote', 'media')
 PROVIDER_STATUS = ('ok', 'empty', 'error')
 MEDIA_TYPES = ('image', 'video', 'gif', 'youtube')   # youtube：url 是 youtube-nocookie 嵌入地址，preview_url 是封面
 METRIC_KEYS = ('reply', 'repost', 'like', 'quote', 'bookmark', 'view')
@@ -287,6 +288,11 @@ def _blocks(value, errors, where):
             errors.append(f'{where}: blocks[{i}] 不合格（type∈{BLOCK_TYPES}）')
 
 
+def news_body_status(item):
+    """Read a validated news item; legacy items need no on-disk migration."""
+    return item.get('body_status', 'unknown')
+
+
 def validate_item(item, where='item'):
     errors = []
     if not isinstance(item, dict):
@@ -320,6 +326,8 @@ def validate_item(item, where='item'):
             errors.append(f'{where}: news 必须有标题')
         if 'blogger' in item:
             errors.append(f'{where}: news 不能带 blogger')
+        if news_body_status(item) not in NEWS_BODY_STATUSES:
+            errors.append(f'{where}: body_status 必须是 {NEWS_BODY_STATUSES}')
         _news_quote(item.get('quote'), errors, where)
         _tg(item.get('tg'), errors, where)
     if kind == 'post':

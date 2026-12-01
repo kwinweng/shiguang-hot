@@ -92,6 +92,25 @@ class BloggerConfigTests(unittest.TestCase):
 
 
 class ItemTests(unittest.TestCase):
+    def test_news_body_status_contract_and_legacy_default(self):
+        from rebang.contract import schema
+        old = next(i for i in fixture('items-valid.json')['items'] if i['kind'] == 'news')
+        self.assertNotIn('body_status', old)
+        self.assertEqual(validate_item(old), [])
+        for status in ('unknown', 'full', 'summary', 'quote', 'media'):
+            with self.subTest(status=status):
+                item = dict(old, body_status=status)
+                self.assertEqual(validate_item(item), [])
+                self.assertEqual(schema.news_body_status(item), status)
+        self.assertEqual(schema.news_body_status(old), 'unknown')
+        self.assertNotIn('body_status', old)
+
+    def test_invalid_explicit_news_body_status_is_rejected_by_internal_schema(self):
+        old = next(i for i in fixture('items-valid.json')['items'] if i['kind'] == 'news')
+        for status in ('', 'FULL', 'other', None, True, 1, [], {}):
+            with self.subTest(status=status):
+                self.assertTrue(any('body_status' in e for e in validate_item(dict(old, body_status=status))))
+
     def test_fixture_valid(self):
         self.assertEqual(validate_items_envelope(fixture('items-valid.json')), [])
 
