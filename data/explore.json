@@ -1,6 +1,34 @@
 {
   "messages": [
     {
+      "category": "影视",
+      "day": "2026-12-01",
+      "id": "trial-2456542122e637cebf6d",
+      "image": "https://www.whats-on-netflix.com/wp-content/uploads/2026/12/netflix-top-10s-steps-the-hunting-wives.jpg",
+      "link": "https://www.whats-on-netflix.com/news/top-10-reports/netflix-top-10s-steps-surges-to-no-1-over-thanksgiving-as-the-hunting-wives-season-2-opens-softly/",
+      "section": "play",
+      "source": "whats-on-netflix",
+      "source_name": "What's on Netflix",
+      "summary": "Steps jumped 80% to become Netflix's most-watched title of Thanksgiving week, while The Hunting Wives season 2 and The Mosquito Bowl had mixed debuts.",
+      "text": "Steps jumped 80% to become Netflix's most-watched title of Thanksgiving week, while The Hunting Wives season 2 and The Mosquito Bowl had mixed debuts.",
+      "time": "2026-12-01T20:55:48+00:00",
+      "title": "Netflix Top 10s: ‘Steps’ Surges to No. 1 Over Thanksgiving as ‘The Hunting Wives’ Season 2 Opens Softly"
+    },
+    {
+      "category": "苹果数码",
+      "day": "2026-12-01",
+      "id": "trial-e91c40393082d0401ca8",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/12/app-store-group.jpg?quality=82&strip=all&w=1600",
+      "link": "https://9to5mac.com/2026/12/01/apple-prepares-to-expand-app-store-subscriptions-to-groups-and-organizations/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "As announced during this year’s WWDC, Apple will soon let developers offer subscriptions to groups of up to 100 people through the App Store, as well as volume subscriptions for businesses and educational institutions. Here are the details. more…",
+      "text": "As announced during this year’s WWDC, Apple will soon let developers offer subscriptions to groups of up to 100 people through the App Store, as well as volume subscriptions for businesses and educational institutions. Here are the details. more…",
+      "time": "2026-12-01T20:39:45+00:00",
+      "title": "Apple prepares to expand App Store subscriptions to groups and organizations"
+    },
+    {
       "category": "苹果数码",
       "day": "2026-12-01",
       "id": "trial-0485972b365bebe504d3",
