@@ -1,7 +1,9 @@
 """统一条目 / 热搜 / 博主卡片的校验。只用标准库，返回错误列表，不抛异常（除 ContractError 便捷包装）。"""
 import json
+import re
 from datetime import datetime
 from functools import lru_cache
+from ipaddress import ip_address
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -20,9 +22,78 @@ class ContractError(ValueError):
     pass
 
 
+_DNS_LABEL = re.compile(r'[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?', re.I | re.ASCII)
+_AUTHORITY = re.compile(r'(?:\[[0-9a-fA-F:.]+\]|[a-zA-Z0-9.-]+)(?::[0-9]+)?')
+# RFC 3986: pchar plus slash in paths; query and fragment also allow question marks.
+_PCHAR = r"[A-Za-z0-9._~!$&'()*+,;=:@/-]"
+_URL_PATH = re.compile(rf'(?:{_PCHAR}|%[0-9A-Fa-f]{{2}})*')
+_URL_QUERY_FRAGMENT = re.compile(rf'(?:{_PCHAR}|\?|%[0-9A-Fa-f]{{2}})*')
+
+
+def _dns_name(host):
+    name = host.removesuffix('.')
+    labels = name.split('.')
+    return (len(name) <= 253 and not labels[-1].isdigit() and all(_DNS_LABEL.fullmatch(label) for label in labels))
+
+
+def _source_url(url):
+    if not isinstance(url, str) or any(c == '\\' or c.isspace() or ord(c) < 32 or ord(c) == 127 for c in url):
+        return False
+    try:
+        parts = urlsplit(url)
+        if (parts.scheme not in ('http', 'https') or not _AUTHORITY.fullmatch(parts.netloc) or parts.port == 0):
+            return False
+        if (not _URL_PATH.fullmatch(parts.path) or not _URL_QUERY_FRAGMENT.fullmatch(parts.query)
+                or not _URL_QUERY_FRAGMENT.fullmatch(parts.fragment)):
+            return False
+        if _dns_name(parts.hostname):
+            return True
+        ip_address(parts.hostname)
+        return True
+    except ValueError:
+        return False
+
+
+def _validate_source_list(config):
+    ids, domains = {}, {}
+
+    def register(seen, key, label, field):
+        if key in seen:
+            raise ContractError(f'{field} 重复：{label} 与 {seen[key]}（{key}）')
+        seen[key] = label
+
+    def source_id(value, field):
+        if not isinstance(value, str) or not re.fullmatch(r'[A-Za-z0-9_-]+', value):
+            raise ContractError(f'{field} 无效：{value!r}')
+        register(ids, value.lower(), f'{field}={value}', '来源 ID')
+
+    excluded = config.get('excluded_sources', [])
+    if not isinstance(excluded, list):
+        raise ContractError('excluded_sources 必须为来源 ID 列表')
+    for index, value in enumerate(excluded):
+        source_id(value, f'excluded_sources[{index}]')
+    for channel in config['channels']:
+        for source in channel['sources']:
+            sid = source.get('id')
+            source_id(sid, 'channels.sources.id')
+            if ('url' in source or source.get('type') in ('feed', 'page')) and not _source_url(source.get('url')):
+                raise ContractError(f'{sid}.url 无效：应为带有效主机和端口的 HTTP(S) 地址')
+            hosts = source.get('article_hosts', [])
+            if not isinstance(hosts, list):
+                raise ContractError(f'{sid}.article_hosts 必须为媒体域名列表')
+            for host in hosts:
+                if not isinstance(host, str) or not _dns_name(host) or '.' not in host.removesuffix('.'):
+                    raise ContractError(f'{sid}.article_hosts 无效域名：{host!r}')
+                key = host.lower().removesuffix('.').removeprefix('www.')
+                register(domains, key, f'{sid}={host}', 'article_hosts 媒体域名')
+
+
 @lru_cache(maxsize=None)
 def _load(name):
-    return json.loads((HERE / f'{name}.json').read_text(encoding='utf-8'))
+    config = json.loads((HERE / f'{name}.json').read_text(encoding='utf-8'))
+    if name == 'channels':
+        _validate_source_list(config)
+    return config
 
 
 def load_channels():
