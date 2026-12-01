@@ -104,6 +104,18 @@ class IngestTests(unittest.TestCase):
         self.assertTrue(item['blocks'])
         self.assertFalse(any('extract_url' in it for it in env['items']))
 
+    def test_new_and_cached_news_round_trip_internal_unknown(self):
+        from rebang.ingest.core import write_envelope
+        for fetch in (True, False):
+            with self.subTest(fetch=fetch):
+                env = self.run_collect(fetch=fetch, http_get=fake_http())
+                out = self.dir / 'contract-envelope.json'
+                write_envelope(env, out)
+                saved = json.loads(out.read_text())
+                self.assertTrue(saved['items'])
+                self.assertEqual(validate_items_envelope(saved), [])
+                self.assertEqual({i.get('body_status') for i in saved['items']}, {'unknown'})
+
     def test_envelope_valid_and_every_item_in_its_configured_channel(self):
         env = self.run_collect(fetch=True, http_get=fake_http())
         self.assertEqual(validate_items_envelope(env), [])

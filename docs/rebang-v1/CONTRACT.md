@@ -26,6 +26,7 @@
 | `title` | 是 | news 不能为空；post 可为空串 |
 | `summary` | 是 | 卡片 3 行摘要用的纯文本；没有正文写空串，由前端显示「无正文」，**不编摘要**。摘要开头的裸链接由 ingest 去掉 |
 | `body` | 否 | 正文纯文本（详情页整页正文） |
+| `body_status` | 否（news） | 内部枚举 `unknown`、`full`、`summary`、`quote`、`media`。本期新采集稿一律写 `unknown`，不做任何来源或内容判定。旧包缺字段时用 `news_body_status(item)` 读作 `unknown`，不改写输入或历史文件。内部信封保留字段；建站在校验公开字段、比较版本、排序及生成归档前剥离，不进入任何公开产物。 |
 | `url` | 是 | 原文 http(s)，没有写空串 |
 | `image` | 否 | `{url, width?, height?}` 或 null；banner 只取有合适大图的条目，不编图 |
 | `image_local` | 否 | ingest 存到本地的图：`{path, rel, width, height}`；`rel` 必须是相对路径且不含 `..`，宽高为正整数，否则整条不合格。站点构建把它复制到 `<site>/media/<rel>`，前端用相对地址 `media/<rel>` |

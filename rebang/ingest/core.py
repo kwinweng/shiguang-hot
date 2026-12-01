@@ -131,7 +131,7 @@ def _news(source, channel, native_id, title, summary, url, published, now, lang=
     item = {'id': f"{source['id']}:{native_id}", 'kind': 'news', 'channel': channel, 'source_id': source['id'],
             'source_name': source['name'], 'title': title, 'summary': summary, 'url': _http_url(url),
             'image': image, 'published_at': _iso(published), 'fetched_at': _iso(now), 'lang': lang,
-            'translated': False}
+            'translated': False, 'body_status': 'unknown'}
     if body:
         item['body'] = body
     if image_local:
