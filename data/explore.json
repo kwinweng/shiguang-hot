@@ -1,6 +1,62 @@
 {
   "messages": [
     {
+      "category": "观星",
+      "day": "2026-12-01",
+      "id": "trial-64dc2f5bb6f9bac26c76",
+      "image": "",
+      "link": "https://earthsky.org/astronomy-essentials/definition-examples-what-are-open-star-clusters/",
+      "section": "play",
+      "source": "earthsky",
+      "source_name": "EarthSky",
+      "summary": "Open star clusters are young, loosely bound gatherings of stars that may still be surrounded by the nebula - or space cloud - in which they were born. The post Open star clusters are loose groupings of stars first appeared on EarthSky .",
+      "text": "Open star clusters are young, loosely bound gatherings of stars that may still be surrounded by the nebula - or space cloud - in which they were born. The post Open star clusters are loose groupings of stars first appeared on EarthSky .",
+      "time": "2026-12-01T11:02:00+00:00",
+      "title": "Open star clusters are loose groupings of stars"
+    },
+    {
+      "category": "苹果数码",
+      "day": "2026-12-01",
+      "id": "trial-52d1ea13b41a3491dccd",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/06/apple-at-work-27.jpg?quality=82&strip=all&w=1600",
+      "link": "https://9to5mac.com/2026/12/01/mount-thor-wants-to-build-the-apple-cloud/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "Apple @ Work is exclusively brought to you by Mosyle , the only Apple Unified Platform. Mosyle is the only solution that integrates in a single professional-grade platform all the solutions necessary to seamlessly and automatically deploy, manage & protect Apple devices at work. Over 45,000 organizations trust Mosyle to make millions of Apple devices work-ready with no effort and at an affordable cost. Request your EXTENDED TRIAL today and understand why Mosyle is everything you need to work wit",
+      "text": "Apple @ Work is exclusively brought to you by Mosyle , the only Apple Unified Platform. Mosyle is the only solution that integrates in a single professional-grade platform all the solutions necessary to seamlessly and automatically deploy, manage & protect Apple devices at work. Over 45,000 organizations trust Mosyle to make millions of Apple devices work-ready with no effort and at an affordable cost. Request your EXTENDED TRIAL today and understand why Mosyle is everything you need to work wit",
+      "time": "2026-12-01T11:00:00+00:00",
+      "title": "Apple @ Work Podcast: Mount Thor wants to build the Apple cloud"
+    },
+    {
+      "category": "影视",
+      "day": "2026-12-01",
+      "id": "trial-3eed562213c6e1602fed",
+      "image": "https://www.whats-on-netflix.com/wp-content/uploads/2026/12/high-korea-under-the-influence-netflix-doc-december-2026.jpg",
+      "link": "https://www.whats-on-netflix.com/news/high-korea-under-the-influence-netflix-release-date/",
+      "section": "play",
+      "source": "whats-on-netflix",
+      "source_name": "What's on Netflix",
+      "summary": "Releasing on Netflix this December, this investigative docuseries explores the dark reality of South Korea's celebrity drug controversies.",
+      "text": "Releasing on Netflix this December, this investigative docuseries explores the dark reality of South Korea's celebrity drug controversies.",
+      "time": "2026-12-01T10:46:42+00:00",
+      "title": "Netflix Sets December 2026 Release Date for ‘High Korea: Under the Influence’ Docuseries"
+    },
+    {
+      "category": "影视",
+      "day": "2026-12-01",
+      "id": "trial-00335326be4106092be7",
+      "image": "https://www.whats-on-netflix.com/wp-content/uploads/2026/12/spider-man-brand-new-day-netflix-us-release-date.jpg",
+      "link": "https://www.whats-on-netflix.com/news/spider-man-brand-new-day-netflix-us-release-date-december-2026/",
+      "section": "play",
+      "source": "whats-on-netflix",
+      "source_name": "What's on Netflix",
+      "summary": "Spider-Man: Brand New Day finally has a Netflix US release date, arriving December 29th for an 18-month run after its theatrical re-release pushed it back.",
+      "text": "Spider-Man: Brand New Day finally has a Netflix US release date, arriving December 29th for an 18-month run after its theatrical re-release pushed it back.",
+      "time": "2026-12-01T10:46:00+00:00",
+      "title": "‘Spider-Man: Brand New Day’ Finally Sets Netflix US Release Date"
+    },
+    {
       "category": "游戏",
       "day": "2026-12-01",
       "id": "trial-eb1792c93097077f248b",
