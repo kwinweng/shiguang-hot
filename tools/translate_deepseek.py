@@ -166,15 +166,23 @@ def translate_batch(store, rows, send):
         usage = getattr(exc, 'usage', None)
         outcome, err = 'unknown', str(exc) if isinstance(exc, CallError) else type(exc).__name__
 
-    res = []
-    for (row, ticket), zh in zip(claimed, translations):
-        try:
-            accepted = store.finish(ticket, outcome, zh)
-        except (StoreUnavailable, UnicodeError):
-            accepted = False
-            err = 'private request result was not saved'
-        res.append((row, zh if accepted else None))
-    return res, [usage], err
+    outcomes = []
+    for (_, ticket), zh in zip(claimed, translations):
+        if zh is not None:
+            try:
+                zh.encode('utf-8')
+            except UnicodeError:
+                # An unencodable reply must not roll back its valid batch peers.
+                outcomes.append((ticket, 'unknown', None))
+                err = 'invalid translation encoding'
+                continue
+        outcomes.append((ticket, outcome, zh))
+    try:
+        accepted = store.finish_batch(outcomes)
+    except StoreUnavailable:
+        return [(row, None) for row, _ in claimed], [usage], 'private request result was not saved'
+    return [(row, zh if saved else None)
+            for (row, _), (_, _, zh), saved in zip(claimed, outcomes, accepted)], [usage], err
 
 
 def segment_rows(store):

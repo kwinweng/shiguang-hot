@@ -4,7 +4,7 @@ import json
 import sqlite3
 import urllib.error
 from concurrent.futures import ThreadPoolExecutor
-from threading import Event
+from threading import Barrier, Event, local
 
 import pytest
 
@@ -469,6 +469,108 @@ def test_nonpositive_limit_sends_zero(configured, monkeypatch, capsys, tmp_path,
     assert not calls
     assert json.loads(capsys.readouterr().out)['selected'] == 0
     assert all(store.state(entry.key) is None for entry in entries)
+
+
+def test_concurrent_settlement_preserves_all_80_replies_in_large_store(tmp_path, monkeypatch):
+    from rebang.translate import request_state
+
+    path = tmp_path / 'requests.sqlite3'
+    store = RequestStore.create(path)
+    store.claim_batch(request_key(f'Synthetic existing row {i}', 'en', 'zh') for i in range(50_000))
+    batches = [ordinary_rows(Cache(tmp_path / f'cache{i}.json'),
+                             *((f'Synthetic new row {i}:{j}', 'en') for j in range(20))) for i in range(4)]
+    ready = Barrier(4, timeout=30)
+    phase = local()
+    scans, calls = [], []
+    digest = request_state._digest
+
+    def count_digest(db, **kwargs):
+        if getattr(phase, 'settling', False):
+            scans.append(1)
+        return digest(db, **kwargs)
+
+    def send(texts):
+        calls.append(texts)
+        ready.wait()
+        phase.settling = True
+        return [f'合成回包 {text}' for text in texts], {}
+
+    monkeypatch.setattr(request_state, '_digest', count_digest)
+    with ThreadPoolExecutor(4) as pool:
+        futures = [pool.submit(runner.translate_batch, RequestStore(path), rows, send) for rows in batches]
+        results = [future.result(timeout=60) for future in futures]
+    assert len(calls) == 4 and all(len(batch) == 20 for batch in calls)
+    assert all(err is None for _, _, err in results)
+    assert sum(zh is not None for replies, _, _ in results for _, zh in replies) == 80
+    # One validation digest plus one new seal per successful batch transaction.
+    assert len(scans) == 8
+    with sqlite3.connect(path) as db:
+        saved = dict(db.execute("SELECT key, translation FROM requests WHERE status = 'completed'"))
+    assert saved == {request_key(row['src'], 'en', 'zh'): f"合成回包 {row['src']}"
+                     for batch in batches for row in batch}
+
+
+@pytest.mark.parametrize('release_on_retry', [True, False])
+def test_reply_settlement_retries_only_local_lock_without_resending(tmp_path, monkeypatch, release_on_retry):
+    from rebang.translate import request_state
+
+    path = tmp_path / 'requests.sqlite3'
+    RequestStore.create(path)
+    store = RequestStore(path, timeout=0)
+    rows = ordinary_rows(Cache(tmp_path / 'cache.json'), ('One', 'en'), ('Two', 'en'))
+    sleeps, calls = [], []
+    with sqlite3.connect(path) as locker:
+        def send(texts):
+            calls.append(texts)
+            locker.execute('BEGIN IMMEDIATE')
+            return ['一', '二'], {}
+
+        def sleep(delay):
+            sleeps.append(delay)
+            if release_on_retry:
+                locker.rollback()
+
+        monkeypatch.setattr(request_state, 'sleep', sleep, raising=False)
+        replies, usages, err = runner.translate_batch(store, rows, send)
+    assert len(calls) == len(usages) == 1
+    expected = ['一', '二'] if release_on_retry else [None, None]
+    assert [zh for _, zh in replies] == expected
+    assert len(sleeps) == (1 if release_on_retry else 2)
+    assert (err is None) == release_on_retry
+    assert {store.state(request_key(row['src'], 'en', 'zh')).status for row in rows} == {
+        'completed' if release_on_retry else 'in_progress'}
+
+
+def test_batch_settlement_rechecks_backfill_version_after_lock_retry(tmp_path, monkeypatch):
+    from rebang.translate import request_state
+
+    path = tmp_path / 'requests.sqlite3'
+    RequestStore.create(path)
+    store = RequestStore(path, timeout=0)
+    rows = ordinary_rows(Cache(tmp_path / 'cache.json'), ('One', 'en'), ('Two', 'en'))
+    key = request_key(rows[0]['src'], 'en', 'zh')
+    with sqlite3.connect(path) as locker:
+        def send(texts):
+            locker.execute('BEGIN IMMEDIATE')
+            return ['迟到回包', '正常译文'], {}
+
+        def backfill(_delay):
+            locker.rollback()
+            assert RequestStore(path).backfill(key, 1, '私有回填')
+
+        monkeypatch.setattr(request_state, 'sleep', backfill)
+        replies, usages, err = runner.translate_batch(store, rows, send)
+    assert [zh for _, zh in replies] == [None, '正常译文']
+    assert len(usages) == 1 and err is None
+    assert store.private_result(key) == '私有回填'
+
+
+def test_bad_unicode_reply_does_not_rollback_other_settlements(tmp_path):
+    store = RequestStore.create(tmp_path / 'requests.sqlite3')
+    rows = ordinary_rows(Cache(tmp_path / 'cache.json'), ('One', 'en'), ('Two', 'en'))
+    replies, _, _ = runner.translate_batch(store, rows, lambda texts: (['\ud800', '正常译文'], {}))
+    assert [zh for _, zh in replies] == [None, '正常译文']
+    assert [store.state(request_key(row['src'], 'en', 'zh')).status for row in rows] == ['unknown', 'completed']
 
 
 def test_cache_save_holds_the_shared_lock(tmp_path):

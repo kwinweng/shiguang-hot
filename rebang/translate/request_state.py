@@ -16,6 +16,7 @@ import stat
 from contextlib import closing, contextmanager
 from dataclasses import dataclass
 from pathlib import Path
+from time import sleep
 
 
 _SCHEMA = """CREATE TABLE requests (
@@ -39,6 +40,10 @@ _SURROGATE = re.compile('[\ud800-\udfff]')
 
 class StoreUnavailable(RuntimeError):
     """The store could not confirm the operation. Do not send a request."""
+
+
+class _StoreLocked(StoreUnavailable):
+    """Only SQLite lock contention is eligible for local settlement retry."""
 
 
 def _decode_private_text(raw: bytes) -> str:
@@ -157,7 +162,12 @@ class RequestStore:
                 yield db
                 if write and db.total_changes:
                     db.execute('UPDATE seal SET digest = ? WHERE id = 1', (_digest(db, has_queue=has_queue),))
-        except (OSError, sqlite3.Error) as exc:
+        except sqlite3.Error as exc:
+            code = getattr(exc, 'sqlite_errorcode', 0) & 0xff
+            if code in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
+                raise _StoreLocked('Private request store locked') from exc
+            raise StoreUnavailable('Private request store unavailable') from exc
+        except OSError as exc:
             raise StoreUnavailable('Private request store unavailable') from exc
 
     def register_segment(self, text: str, source: str, target: str) -> Segment:
@@ -227,18 +237,33 @@ class RequestStore:
 
     def finish(self, ticket: ClaimTicket, status: str, translation: str | None = None) -> bool:
         """Settle the current claim. False means the ticket is no longer valid."""
-        if status == 'completed':
-            if not isinstance(translation, str) or not translation:
-                raise ValueError('Completion requires private translation text')
-        elif status not in ('failed', 'unknown') or translation is not None:
-            raise ValueError('Invalid claim outcome')
-        with self._transaction(write=True) as db:
-            result = db.execute('''
-                UPDATE requests
-                SET version = version + 1, status = ?, nonce = NULL, translation = ?
-                WHERE key = ? AND version = ? AND status = 'in_progress' AND nonce = ?
-            ''', (status, translation, ticket.key, ticket.version, ticket.nonce))
-            return result.rowcount == 1
+        return self.finish_batch([(ticket, status, translation)])[0]
+
+    def finish_batch(self, outcomes) -> list[bool]:
+        """Settle one batch atomically; retry only local SQLite lock contention."""
+        params = []
+        for ticket, status, translation in outcomes:
+            if status == 'completed':
+                if not isinstance(translation, str) or not translation:
+                    raise ValueError('Completion requires private translation text')
+            elif status not in ('failed', 'unknown') or translation is not None:
+                raise ValueError('Invalid claim outcome')
+            params.append((status, translation, ticket.key, ticket.version, ticket.nonce))
+        if not params:
+            return []
+        for delay in (0.05, 0.10, None):
+            try:
+                with self._transaction(write=True) as db:
+                    accepted = [db.execute('''
+                        UPDATE requests
+                        SET version = version + 1, status = ?, nonce = NULL, translation = ?
+                        WHERE key = ? AND version = ? AND status = 'in_progress' AND nonce = ?
+                    ''', row).rowcount == 1 for row in params]
+                return accepted
+            except _StoreLocked:
+                if delay is None:
+                    raise
+                sleep(delay)
 
     def mark_abandoned(self, key: str, version: int, *, executor_exited: bool) -> bool:
         """Record unknown only after the caller confirms the original executor exited."""
