@@ -5014,8 +5014,40 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-02T07:47:12+08:00",
+      "last_update": "2026-12-02T09:04:12+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-02",
+          "hot": false,
+          "hour": "2026-12-02 09:00",
+          "id": "6b76ccc945d140bd4cf5",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33462",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "Hugging Face周二发布了其半年度《开源现状》报告，其中一条数据格外突出：在2026年，机器人数据现在是该平台上第二受欢迎的数据集形式，超过除文本生成之外的所有其他类别。简而言之，报告称成千上万的人正在记录自己机器人的遥测数据并将其发布到网上，这些数据可用于训练物理AI模型。\n\n这对机器人项目来说是好消息，因为这些项目通常都依赖于积累足够多的数据来实现自主运行。同时也意味着个人开发者在训练物理AI模型方面的活跃度正显著提升。\n\n—— Techcrunch",
+          "text": "Hugging Face周二发布了其半年度《开源现状》报告，其中一条数据格外突出：在2026年，机器人数据现在是该平台上第二受欢迎的数据集形式，超过除文本生成之外的所有其他类别。简而言之，报告称成千上万的人正在记录自己机器人的遥测数据并将其发布到网上，这些数据可用于训练物理AI模型。\n\n这对机器人项目来说是好消息，因为这些项目通常都依赖于积累足够多的数据来实现自主运行。同时也意味着个人开发者在训练物理AI模型方面的活跃度正显著提升。\n\n—— Techcrunch",
+          "time": "2026-12-02T09:04:12+08:00",
+          "title": "Hugging Face：开源机器人数据突然激增",
+          "type": "telegram"
+        },
+        {
+          "category": "财经",
+          "day": "2026-12-02",
+          "hot": false,
+          "hour": "2026-12-02 08:00",
+          "id": "1e0eb0165ffb802f05ce",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33461",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "当地时间周二，Meta 宣布旗下 AI 随身设备Muse Charm售价为299美元，并为美国用户附赠一年Verizon 5G网络服务。\n\nMuse Charm设备体积接近掌心大小，配备2英寸OLED触摸屏、麦克风、扬声器，以及前置500万像素和后置900万像素摄像头，支持 Wi-Fi、蓝牙和 5G 网络，电池续航最长可达24小时。用户可以通过语音或触摸屏幕唤醒AI助手，并利用指纹传感器解锁设备。\n\nMeta表示，设备的麦克风和摄像头不会始终开启，也不会主动持续录制。与传统智能穿戴设备不同，Muse Charm的核心功能是让用户随时调用Muse AI，处理信息查询、电邮整理、日程管理及购物等任务。\n\n—— 财联社",
+          "text": "当地时间周二，Meta 宣布旗下 AI 随身设备Muse Charm售价为299美元，并为美国用户附赠一年Verizon 5G网络服务。\n\nMuse Charm设备体积接近掌心大小，配备2英寸OLED触摸屏、麦克风、扬声器，以及前置500万像素和后置900万像素摄像头，支持 Wi-Fi、蓝牙和 5G 网络，电池续航最长可达24小时。用户可以通过语音或触摸屏幕唤醒AI助手，并利用指纹传感器解锁设备。\n\nMeta表示，设备的麦克风和摄像头不会始终开启，也不会主动持续录制。与传统智能穿戴设备不同，Muse Charm的核心功能是让用户随时调用Muse AI，处理信息查询、电邮整理、日程管理及购物等任务。\n\n—— 财联社",
+          "time": "2026-12-02T08:30:20+08:00",
+          "title": "Meta宣布推出AI随身设备 售价299美元",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-02",
@@ -14843,7 +14875,7 @@
         {
           "category": "科技",
           "day": "2026-11-02",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-02 09:00",
           "id": "dec31844d3e1a3dea244",
           "image": "",
@@ -23850,17 +23882,33 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 107,
+      "seven_day_count": 109,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 4,
+      "today_count": 6,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
     {
       "id": "tnews365",
-      "last_update": "2026-12-02T07:10:45+08:00",
+      "last_update": "2026-12-02T08:47:54+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-02",
+          "hot": false,
+          "hour": "2026-12-02 08:00",
+          "id": "c3cdf373a88f47eae956",
+          "image": "media/tnews365/35836_1.webp",
+          "link": "https://t.me/tnews365/35836",
+          "source": "tnews365",
+          "source_name": "竹新社",
+          "summary": "（BBC）",
+          "text": "（BBC）",
+          "time": "2026-12-02T08:47:54+08:00",
+          "title": "英国演员迈克尔·凯恩12月1日去世，享年93岁",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-02",
@@ -26519,17 +26567,49 @@
         }
       ],
       "name": "竹新社",
-      "seven_day_count": 24,
+      "seven_day_count": 25,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 3,
+      "today_count": 4,
       "type": "telegram",
       "url": "https://t.me/tnews365"
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-02T07:35:03+08:00",
+      "last_update": "2026-12-02T08:35:06+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-02",
+          "hot": false,
+          "hour": "2026-12-02 08:00",
+          "id": "ee9d40b352ead88d6755",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497373",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "日经225指数日内涨幅扩大至2%",
+          "text": "日经225指数日内涨幅扩大至2%",
+          "time": "2026-12-02T08:35:06+08:00",
+          "title": "日经225指数日内涨幅扩大至2%",
+          "type": "telegram"
+        },
+        {
+          "category": "财经",
+          "day": "2026-12-02",
+          "hot": false,
+          "hour": "2026-12-02 08:00",
+          "id": "b783228c7d5c79a1cbfd",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497372",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "•澳大利亚三季度GDP季环比0.3%，预期 0.5%，前值 0.4%。",
+          "text": "•澳大利亚三季度GDP季环比0.3%，预期 0.5%，前值 0.4%。",
+          "time": "2026-12-02T08:30:11+08:00",
+          "title": "📊 经济数据汇总",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-02",
@@ -65924,10 +66004,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 213,
+      "seven_day_count": 215,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 8,
+      "today_count": 10,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
@@ -77970,7 +78050,7 @@
           "hot": false,
           "hour": "2026-11-18 08:00",
           "id": "9597a383754963126af2",
-          "image": "media/freechinese/113420_1.webp",
+          "image": "",
           "link": "https://t.me/freechinese/113420",
           "source": "freechinese",
           "source_name": "FREE 中文",
@@ -90023,8 +90103,24 @@
     },
     {
       "id": "TimeHorizonX",
-      "last_update": "2026-12-01T18:48:00+08:00",
+      "last_update": "2026-12-02T08:21:36+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-02",
+          "hot": false,
+          "hour": "2026-12-02 08:00",
+          "id": "a897f7232ec188449d6e",
+          "image": "media/TimeHorizonX/2025_1.webp",
+          "link": "https://t.me/TimeHorizonX/2025",
+          "source": "TimeHorizonX",
+          "source_name": "Time经济观察",
+          "summary": "除了俄罗斯，以色列是目前中资品牌汽车占有率最高的市场，已经近半，这一点估计超过不少人想象",
+          "text": "除了俄罗斯，以色列是目前中资品牌汽车占有率最高的市场，已经近半，这一点估计超过不少人想象",
+          "time": "2026-12-02T08:21:36+08:00",
+          "title": "除了俄罗斯，以色列是目前中资品牌汽车占有率最高的市场，已经近半，这一点估计超过不少人想象",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-01",
@@ -90639,7 +90735,7 @@
           "hot": false,
           "hour": "2026-11-18 08:00",
           "id": "364dc1e9985a7186d923",
-          "image": "media/TimeHorizonX/1985_1.webp",
+          "image": "",
           "link": "https://t.me/TimeHorizonX/1985",
           "source": "TimeHorizonX",
           "source_name": "Time经济观察",
@@ -92283,17 +92379,33 @@
         }
       ],
       "name": "Time经济观察",
-      "seven_day_count": 16,
+      "seven_day_count": 17,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/TimeHorizonX"
     },
     {
       "id": "pelosi3",
-      "last_update": "2026-12-02T07:40:17+08:00",
+      "last_update": "2026-12-02T08:06:17+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-02",
+          "hot": false,
+          "hour": "2026-12-02 08:00",
+          "id": "1f61d10f48590b8b4c54",
+          "image": "",
+          "link": "https://t.me/pelosi3/30609",
+          "source": "pelosi3",
+          "source_name": "敏感经济信息分享",
+          "summary": "美国国会工作人员将一摞披萨送进了黄仁勋的闭门听证会，议员们仍在对黄仁勋进行问询，截至发稿该听证会已进行约十个小时。据悉该听证会还可能会持续约1-2个小时。",
+          "text": "美国国会工作人员将一摞披萨送进了黄仁勋的闭门听证会，议员们仍在对黄仁勋进行问询，截至发稿该听证会已进行约十个小时。据悉该听证会还可能会持续约1-2个小时。",
+          "time": "2026-12-02T08:06:17+08:00",
+          "title": "黄仁勋听证会已进行约10个小时",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-02",
@@ -96172,7 +96284,7 @@
           "hot": false,
           "hour": "2026-11-18 08:00",
           "id": "b6b2035e1d898eb69d13",
-          "image": "media/pelosi3/30291_1.webp",
+          "image": "",
           "link": "https://t.me/pelosi3/30291",
           "source": "pelosi3",
           "source_name": "敏感经济信息分享",
@@ -106040,10 +106152,10 @@
         }
       ],
       "name": "敏感经济信息分享",
-      "seven_day_count": 110,
+      "seven_day_count": 111,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 5,
+      "today_count": 6,
       "type": "telegram",
       "url": "https://t.me/pelosi3"
     },
@@ -116152,8 +116264,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-02T07:16:32+08:00",
+      "last_update": "2026-12-02T08:31:02+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-02",
+          "hot": false,
+          "hour": "2026-12-02 08:00",
+          "id": "3e391b4dcb9965ca0789",
+          "image": "",
+          "link": "https://t.me/zaihuapd/45497",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "韩国科技部宣布，国家级人工智能普惠项目“全民 AI”（모두의 AI）将于 12 月 15 日上线，称面向全体国民免费、无限量开放。该项目基于韩国本土大模型，科技部称综合性能达到海外主流付费 AI 的 90%。\n\n服务由 SK 电讯、KT 和 Kakao 三大财团承建，覆盖 46 项课题：SK 电讯支持免 App 的语音和短信接入，方便老年人；Kakao 接入 KakaoTalk；KT 联动 Daum 门户搜索、比价、电商和房产服务。政府还计划引入“AI 消费券”和“AI 数据红利”，按用户选择量向企业分配收益，并奖励优质内容创作者。\n\n연합뉴스 | 한겨레\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "韩国科技部宣布，国家级人工智能普惠项目“全民 AI”（모두의 AI）将于 12 月 15 日上线，称面向全体国民免费、无限量开放。该项目基于韩国本土大模型，科技部称综合性能达到海外主流付费 AI 的 90%。\n\n服务由 SK 电讯、KT 和 Kakao 三大财团承建，覆盖 46 项课题：SK 电讯支持免 App 的语音和短信接入，方便老年人；Kakao 接入 KakaoTalk；KT 联动 Daum 门户搜索、比价、电商和房产服务。政府还计划引入“AI 消费券”和“AI 数据红利”，按用户选择量向企业分配收益，并奖励优质内容创作者。\n\n연합뉴스 | 한겨레\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-02T08:31:02+08:00",
+          "title": "韩国“全民 AI” 12 月 15 日上线，三大财团承建",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-02",
@@ -120720,7 +120848,7 @@
           "hot": false,
           "hour": "2026-11-18 08:00",
           "id": "69f8e45aeef1af7b4ad4",
-          "image": "media/zaihuapd/45196_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45196",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -125805,7 +125933,7 @@
         {
           "category": "科技",
           "day": "2026-11-03",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-03 01:00",
           "id": "634a9c9bcfdb03737681",
           "image": "",
@@ -133852,10 +133980,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 127,
+      "seven_day_count": 128,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 3,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -133970,8 +134098,24 @@
     },
     {
       "id": "NewlearnerChannel",
-      "last_update": "2026-12-01T20:59:01+08:00",
+      "last_update": "2026-12-02T08:59:01+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-02",
+          "hot": false,
+          "hour": "2026-12-02 08:00",
+          "id": "c97c9fe6fe9a8a596702",
+          "image": "media/NewlearnerChannel/16201_1.webp",
+          "link": "https://t.me/NewlearnerChannel/16201",
+          "source": "NewlearnerChannel",
+          "source_name": "Newlearnerの自留地",
+          "summary": "☀️ 自留地早报【12.2】\n\n1️⃣ 英伟达 推出 Model Risk Bench 模型风险评估套件\n\n2⃣️ 英伟达 发布 Nemotron 4 Super 开源模型：吞吐量最高提升 5 倍，2027 年初上线\n\n3️⃣ 阶跃星辰 发布新一代旗舰模型 Step 5：综合智能与任务执行效率双重提升\n\n4⃣️ Counterpoint ：今年 Q3 全球 NAND 闪存营收环比增 23% 创新高，三星领跑\n\n5⃣️ 影石 首款支持自动对焦的运动相机 Ace Pro 3 发布：3298 元起，可换徕卡镜头加可变光圈\n\n6⃣️ AndroidAuthority ：LG 电子官宣 CES 2027 前夕首发双足版本 LG CLOiD 人形机器人\n\n7️⃣ 投资界 ：梁文锋加快布局物理 AI，DeepSeek 被曝小规模招聘具身智能人才\n\n频道：@NewlearnerChannel",
+          "text": "☀️ 自留地早报【12.2】\n\n1️⃣ 英伟达 推出 Model Risk Bench 模型风险评估套件\n\n2⃣️ 英伟达 发布 Nemotron 4 Super 开源模型：吞吐量最高提升 5 倍，2027 年初上线\n\n3️⃣ 阶跃星辰 发布新一代旗舰模型 Step 5：综合智能与任务执行效率双重提升\n\n4⃣️ Counterpoint ：今年 Q3 全球 NAND 闪存营收环比增 23% 创新高，三星领跑\n\n5⃣️ 影石 首款支持自动对焦的运动相机 Ace Pro 3 发布：3298 元起，可换徕卡镜头加可变光圈\n\n6⃣️ AndroidAuthority ：LG 电子官宣 CES 2027 前夕首发双足版本 LG CLOiD 人形机器人\n\n7️⃣ 投资界 ：梁文锋加快布局物理 AI，DeepSeek 被曝小规模招聘具身智能人才\n\n频道：@NewlearnerChannel",
+          "time": "2026-12-02T08:59:01+08:00",
+          "title": "News",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-01",
@@ -134698,7 +134842,7 @@
           "hot": false,
           "hour": "2026-11-18 08:00",
           "id": "e0f82e8474cfc45a1296",
-          "image": "media/NewlearnerChannel/16149_1.webp",
+          "image": "",
           "link": "https://t.me/NewlearnerChannel/16149",
           "source": "NewlearnerChannel",
           "source_name": "Newlearnerの自留地",
@@ -135495,7 +135639,7 @@
         {
           "category": "国际",
           "day": "2026-11-02",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-02 08:00",
           "id": "22bb9c17ac60a53f320f",
           "image": "",
@@ -136454,10 +136598,10 @@
         }
       ],
       "name": "Newlearnerの自留地",
-      "seven_day_count": 20,
+      "seven_day_count": 21,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/NewlearnerChannel"
     },
@@ -138476,8 +138620,24 @@
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-02T03:00:05+08:00",
+      "last_update": "2026-12-02T09:02:35+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-02",
+          "hot": false,
+          "hour": "2026-12-02 09:00",
+          "id": "ebed28d766c606fdb7a0",
+          "image": "",
+          "link": "https://t.me/OneMillion_AI/6285",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "OpenAI 发文表示，GPT-6.2 Cyber 是我们推出的全新模型，具备前所未有的网络安全能力，且词元（token）使用效率更高。为了帮助网络安全团队充分发挥这些能力，作为我们与亚马逊云服务 (AWS) 扩大合作伙伴关系的一部分，我们将为关键基础服务领域的网络安全应用场景提供最高 2500 万美元的 AWS 云服务抵扣额度。我们的团队还将通过双方联合推出的前沿部署工程服务，直接与客户合作，为客户提供技术支持。\n\n符合条件的客户将可通过 OpenAI API、Codex 和 Amazon Bedrock 提前体验 GPT-6.2 Cyber。对于 Amazon Bedrock 平台，此次提前开放使用权限是在现有服务基础上的进一步扩展，包括通过 Daybreak Red 提供的 GPT-6 Cyber，以及通过 Daybreak Blue 提供的 GPT-6 Sol 和 GPT-6 Luna。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "text": "OpenAI 发文表示，GPT-6.2 Cyber 是我们推出的全新模型，具备前所未有的网络安全能力，且词元（token）使用效率更高。为了帮助网络安全团队充分发挥这些能力，作为我们与亚马逊云服务 (AWS) 扩大合作伙伴关系的一部分，我们将为关键基础服务领域的网络安全应用场景提供最高 2500 万美元的 AWS 云服务抵扣额度。我们的团队还将通过双方联合推出的前沿部署工程服务，直接与客户合作，为客户提供技术支持。\n\n符合条件的客户将可通过 OpenAI API、Codex 和 Amazon Bedrock 提前体验 GPT-6.2 Cyber。对于 Amazon Bedrock 平台，此次提前开放使用权限是在现有服务基础上的进一步扩展，包括通过 Daybreak Red 提供的 GPT-6 Cyber，以及通过 Daybreak Blue 提供的 GPT-6 Sol 和 GPT-6 Luna。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-02T09:02:35+08:00",
+          "title": "OpenAI正式推出GPT-6.2Cyber，词元使用效率更高",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-02",
@@ -138513,7 +138673,7 @@
         {
           "category": "科技",
           "day": "2026-12-01",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-01 23:00",
           "id": "8fcd501712305332544c",
           "image": "media/OneMillion_AI/6282_1.webp",
@@ -142596,7 +142756,7 @@
           "hot": false,
           "hour": "2026-11-18 08:00",
           "id": "55a040e370d4968658d8",
-          "image": "media/OneMillion_AI/5994_1.webp",
+          "image": "",
           "link": "https://t.me/OneMillion_AI/5994",
           "source": "OneMillion_AI",
           "source_name": "动察Beating AI News",
@@ -147345,7 +147505,7 @@
         {
           "category": "科技",
           "day": "2026-11-03",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-03 09:00",
           "id": "c2f7b93ef6eff5976a94",
           "image": "",
@@ -147393,7 +147553,7 @@
         {
           "category": "科技",
           "day": "2026-11-02",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-02 18:00",
           "id": "20b047ab23ad206a047a",
           "image": "",
@@ -150496,10 +150656,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 106,
+      "seven_day_count": 107,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 2,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
