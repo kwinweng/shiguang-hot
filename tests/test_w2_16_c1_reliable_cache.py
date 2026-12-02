@@ -90,6 +90,42 @@ def test_bad_pending_field_does_not_block_first_fill(tmp_path, monkeypatch, ordi
     assert any(record.levelname == 'WARNING' and record.name == 'rebang.translate' for record in caplog.records)
 
 
+@pytest.mark.parametrize('blank', ['', ' \t\n', '　'])
+def test_blank_pending_source_does_not_join_healthy_batch(tmp_path, monkeypatch, ordinary_runner, caplog, blank):
+    cache = Cache(tmp_path / 'cache.json')
+    cache.want(TITLE, 'en', 'title')
+    cache.want(blank, 'en', 'title')
+    cache.save()
+
+    fill(cache.path, ordinary_runner, monkeypatch)
+    assert ordinary_runner.state(request_key(blank, 'en', runner.TARGET)) is None
+    assert any(record.levelname == 'WARNING' and record.name == 'rebang.translate' for record in caplog.records)
+
+
+def test_unreadable_pending_is_preserved_after_translation_is_saved(tmp_path, monkeypatch):
+    cache = Cache(tmp_path / 'cache.json')
+    cache.want(TITLE, 'en', 'title')
+    cache.save()
+    before = cache.pending_path.read_bytes()
+    inode = cache.pending_path.stat().st_ino
+    read_text = type(cache.pending_path).read_text
+
+    def unreadable(path, *args, **kwargs):
+        if path == cache.pending_path:
+            raise PermissionError('synthetic')
+        return read_text(path, *args, **kwargs)
+
+    cache.put(TITLE, 'en', ZH, 'synthetic')
+    with monkeypatch.context() as patch:
+        patch.setattr(type(cache.pending_path), 'read_text', unreadable)
+        with pytest.raises(PermissionError):
+            cache.save()
+    assert cache.pending_path.read_bytes() == before
+    assert cache.pending_path.stat().st_ino == inode
+    assert Cache(cache.path).get(TITLE, 'en')['zh'] == ZH
+    assert Cache(cache.path).pending == {}
+
+
 @pytest.mark.parametrize('section', ['entries', 'pending'])
 def test_deeply_nested_disk_damage_after_send_does_not_block_completed_translation(
         tmp_path, monkeypatch, ordinary_runner, caplog, section):

@@ -120,7 +120,7 @@ def _cache_row(key, row, section):
     if not isinstance(row, dict):
         return None
     src, lang = row.get('src'), row.get('src_lang', 'en')
-    if not isinstance(src, str) or not isinstance(lang, str) or not lang.strip():
+    if not all(isinstance(value, str) and value.strip() for value in (src, lang)):
         return None
     if section == 'entries':
         zh, engine = row.get('zh'), row.get('engine')
