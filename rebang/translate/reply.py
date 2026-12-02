@@ -26,8 +26,8 @@ INTEGER = r'-?(?:0|[1-9][0-9]*)'
 NUMBER = re.compile(INTEGER + r'(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?')
 NUMBER_PREFIX = re.compile(r'-|' + INTEGER + r'(?:\.|(?:\.[0-9]+)?[eE][+-]?)')
 LITERALS = {'n': 'null', 't': 'true', 'f': 'false'}
-OPEN_FENCE = re.compile(r'```(?:json)?[ \t\r]*', re.IGNORECASE)
-CLOSE_FENCE = re.compile(r'(?:[ \t\r\n]*```|(?:[ \t]*\r?\n[ \t]*)?`{1,2})?[ \t\r\n]*')
+OPEN_FENCE = re.compile(r'`{3,}(?:\s*json)?\s*', re.IGNORECASE)
+CLOSE_FENCE = re.compile(r'(?:[ \t\r\n]*`{3,}|(?:[ \t]*\r?\n[ \t]*)?`{1,2})?[ \t\r\n]*')
 
 # Each stack entry is the next grammar rule for its container. Nested values
 # are scanned without building Python lists, dicts, or numeric values.

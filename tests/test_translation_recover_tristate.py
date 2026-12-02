@@ -153,6 +153,23 @@ def test_unicode_whitespace_inside_reply_is_not_a_json_separator(translate_reply
     assert error
 
 
+@pytest.mark.parametrize('ticks', ['```', '````'])
+@pytest.mark.parametrize('info', [' json', '\tjson', 'json ', 'json　', ' JSON　', '\t'])
+def test_complete_fence_accepts_padding_and_longer_delimiters(translate_reply, ticks, info):
+    content = ticks + info + '\r\n{"1":"甲","2":"乙","3":"丙"}\r\n' + ticks
+
+    assert translate_reply(content, 'stop') == (['甲', '乙', '丙'], ['completed'] * 3, None)
+
+
+@pytest.mark.parametrize('opening', ['```xml', '``` json nonsense', '``'])
+def test_bad_fence_header_does_not_enable_partial_settlement(translate_reply, opening):
+    translations, statuses, error = translate_reply(opening + '\n{"1":"甲","2":[', 'length')
+
+    assert translations == [None] * 3
+    assert statuses == ['unknown'] * 3
+    assert error
+
+
 def test_whitespace_around_opening_fence_preserves_truncated_reply(translate_reply):
     content = ' \t\r\n```json \t\r\n\t{"1":"甲","3":"丙", "2": [\r\n\t '
 
