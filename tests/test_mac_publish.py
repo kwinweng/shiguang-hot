@@ -69,6 +69,9 @@ elif mode == 'symlink':
 elif mode == 'export-ignore':
     index.write_bytes(b'{"items":[]}')
     (Path('site') / '.gitattributes').write_text('rebang/data/search-index.json export-ignore\\n')
+elif mode == 'export-subst':
+    index.write_bytes(b'{"items":[],"fixture":"$Format:%H$"}')
+    (Path('site') / '.gitattributes').write_text('rebang/data/search-index.json export-subst\\n')
 if baseline := os.environ.get('REBANG_VERIFIED_SEARCH_BASELINE'):
     Path('.git/search-baseline.path').write_text(baseline)
     Path('.git/search-baseline.bytes').write_bytes(Path(baseline).read_bytes())
@@ -368,7 +371,13 @@ if name == 'search-index.json':
     def test_candidate_must_keep_a_nonempty_regular_search_index_for_next_round(self):
         index_bytes = b'{"items":[]}\n'
         self.public_baseline_fixture(parent_index=('100644', index_bytes), public_index=index_bytes)
-        for mode in ('missing', 'empty', 'symlink', 'export-ignore'):
+        self.assert_candidate_search_validation()
+
+    def test_file_remote_requires_same_candidate_search_validation(self):
+        self.assert_candidate_search_validation()
+
+    def assert_candidate_search_validation(self):
+        for mode in ('export-subst', 'missing', 'empty', 'symlink', 'export-ignore'):
             with self.subTest(mode=mode):
                 (self.checkout / '.git/candidate-search-mode').write_text(mode)
                 result = self.cycle()

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Publish only public site output; never stage files in the source checkout.
+# Prepare a public site tree for Mini; never stage files in the source checkout.
 set -eu
 root=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
 dry_run=0
@@ -11,6 +11,10 @@ for option in "$@"; do
         *) echo "unknown option: $option" >&2; exit 2 ;;
     esac
 done
+if [ "$dry_run" = 0 ]; then
+    echo 'direct Pages push refused: use the verified Mini publisher, or pass --dry-run to package only' >&2
+    exit 2
+fi
 cd "$root"
 if [ "$built" = 0 ]; then
     SITE_MODE=public MAIL_DIGEST=0 TZ=Asia/Shanghai "${BOX_PYTHON:-python3}" pipeline.py
@@ -87,7 +91,4 @@ git -C "$worktree" add --all --force
 tree=$(git -C "$worktree" write-tree)
 commit=$(printf 'Publish public site\n' | git -C "$worktree" -c user.name='Pages publisher' -c user.email='pages@localhost' commit-tree "$tree")
 count=$(git -C "$worktree" ls-tree -r --name-only "$commit" | wc -l | tr -d ' ')
-printf 'Pages prepared: files=%s sha=%s dry-run=%s\n' "$count" "$commit" "$dry_run"
-if [ "$dry_run" = 0 ]; then
-    git push --force origin "$commit:refs/heads/gh-pages"
-fi
+printf 'Pages prepared: files=%s sha=%s dry-run=1\n' "$count" "$commit"

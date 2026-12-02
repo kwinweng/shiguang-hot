@@ -2,6 +2,7 @@
 from datetime import datetime, timedelta, timezone
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -65,14 +66,12 @@ class PublishPagesTests(unittest.TestCase):
         (rebang / 'data').mkdir(parents=True)
         (rebang / 'index.html').write_text('rebang')
         (rebang / 'data/meta.json').write_text(json.dumps({'built_at': now.isoformat()}))
-        for args in ((), ('--dry-run',)):
-            with self.subTest(args=args):
-                result = self.publish(*args)
-                self.assertNotEqual(result.returncode, 0)
-                self.assertIn('site/data/live.json', result.stderr)
-                self.assertIn('older than 2 hours', result.stderr)
-                self.assertNotIn('Pages prepared', result.stdout)
-                self.assertEqual(self.git('--git-dir', str(self.remote), 'for-each-ref', 'refs/heads/gh-pages'), '')
+        result = self.publish('--dry-run')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('site/data/live.json', result.stderr)
+        self.assertIn('older than 2 hours', result.stderr)
+        self.assertNotIn('Pages prepared', result.stdout)
+        self.assertEqual(self.git('--git-dir', str(self.remote), 'for-each-ref', 'refs/heads/gh-pages'), '')
         self.assertEqual(self.git('worktree', 'list', '--porcelain').count('worktree '), 1)
 
     def test_missing_invalid_or_future_live_updated_refused(self):
@@ -95,17 +94,26 @@ class PublishPagesTests(unittest.TestCase):
                 self.assertIn(reason, result.stderr)
                 self.assertNotIn('Pages prepared', result.stdout)
 
-    def test_publish_replaces_history_and_preserves_source(self):
-        for _ in range(2):
-            result = self.publish()
-            self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertEqual(self.git('--git-dir', str(self.remote), 'rev-list', '--count', 'gh-pages'), '1')
-        files = self.git('--git-dir', str(self.remote), 'ls-tree', '-r', '--name-only', 'gh-pages').splitlines()
-        self.assertEqual(files, ['.nojekyll', 'build-info.json', 'data/live.json', 'index.html'])
+    def test_direct_push_refuses_before_build_or_packaging(self):
+        (self.root / 'pipeline.py').write_text("from pathlib import Path\nPath('build-called').touch()\n")
+        for args in ([], ['--already-built']):
+            with self.subTest(args=args):
+                result = subprocess.run(['sh', 'tools/publish_pages.sh', *args], cwd=self.root,
+                                        env=dict(os.environ, BOX_PYTHON=sys.executable), capture_output=True, text=True)
+                self.assertFalse((self.root / 'build-called').exists())
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn('verified Mini publisher', result.stderr)
+                self.assertNotIn('Pages prepared', result.stdout)
+                self.assertEqual(self.git('--git-dir', str(self.remote), 'for-each-ref', 'refs/heads/gh-pages'), '')
         self.assertEqual(self.git('rev-parse', 'main'), self.head)
-        self.assertEqual(self.git('--git-dir', str(self.remote), 'rev-parse', 'main'), self.head)
         self.assertEqual(self.git('write-tree'), self.index)
         self.assertEqual(self.git('worktree', 'list', '--porcelain').count('worktree '), 1)
+
+    def prepared_commit(self, result):
+        self.assertEqual(result.returncode, 0, result.stderr)
+        match = re.search(r'Pages prepared: files=\d+ sha=([0-9a-f]+) dry-run=1', result.stdout)
+        self.assertIsNotNone(match, result.stdout)
+        return match[1]
 
     def test_dry_run_does_not_push(self):
         result = self.publish('--dry-run')
@@ -134,7 +142,7 @@ class PublishPagesTests(unittest.TestCase):
         nested = self.root / 'site/nested'
         nested.mkdir()
         (nested / '.env.production').write_text('fixture')
-        result = self.publish()
+        result = self.publish('--dry-run')
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('publish refused: .env*', result.stderr)
 
@@ -142,7 +150,7 @@ class PublishPagesTests(unittest.TestCase):
         for name in ('index.html', 'build-info.json'):
             path = self.root / 'site' / name
             path.unlink()
-            self.assertNotEqual(self.publish().returncode, 0)
+            self.assertNotEqual(self.publish('--dry-run').returncode, 0)
             path.write_text('fixture')
 
     def test_rebang_site_published_under_subdirectory(self):
@@ -151,21 +159,22 @@ class PublishPagesTests(unittest.TestCase):
         (rb / 'data').mkdir(parents=True)
         (rb / 'index.html').write_text('rebang')
         (rb / 'data/meta.json').write_text('{}')
-        files = lambda: self.git('--git-dir', str(self.remote), 'ls-tree', '-r', '--name-only', 'gh-pages').splitlines()
-        result = self.publish()
+        def files(result):
+            return self.git('ls-tree', '-r', '--name-only', self.prepared_commit(result)).splitlines()
+        result = self.publish('--dry-run')
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(files(), ['.nojekyll', 'build-info.json', 'data/live.json', 'index.html', 'rebang/data/meta.json', 'rebang/index.html'])
+        self.assertEqual(files(result), ['.nojekyll', 'build-info.json', 'data/live.json', 'index.html', 'rebang/data/meta.json', 'rebang/index.html'])
         env = dict(os.environ, REBANG_PUBLISH='0', BOX_PYTHON=sys.executable)
         env.pop('PAGES_CNAME', None)
-        result = subprocess.run(['sh', 'tools/publish_pages.sh', '--already-built'], cwd=self.root, env=env, capture_output=True, text=True)
+        result = subprocess.run(['sh', 'tools/publish_pages.sh', '--already-built', '--dry-run'], cwd=self.root, env=env, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(files(), ['.nojekyll', 'build-info.json', 'data/live.json', 'index.html'])
+        self.assertEqual(files(result), ['.nojekyll', 'build-info.json', 'data/live.json', 'index.html'])
         (rb / '.env').write_text('x')
-        self.assertIn('.env* found in rebang site', self.publish().stderr)
+        self.assertIn('.env* found in rebang site', self.publish('--dry-run').stderr)
 
     def test_cname_only_from_environment(self):
         (self.root / 'site/CNAME').write_text('stale.example')
-        self.assertEqual(self.publish().returncode, 0)
-        self.assertNotIn('CNAME', self.git('--git-dir', str(self.remote), 'ls-tree', '--name-only', 'gh-pages'))
-        self.assertEqual(self.publish(cname='public.example').returncode, 0)
-        self.assertEqual(self.git('--git-dir', str(self.remote), 'show', 'gh-pages:CNAME'), 'public.example')
+        commit = self.prepared_commit(self.publish('--dry-run'))
+        self.assertNotIn('CNAME', self.git('ls-tree', '--name-only', commit))
+        commit = self.prepared_commit(self.publish('--dry-run', cname='public.example'))
+        self.assertEqual(self.git('show', f'{commit}:CNAME'), 'public.example')

@@ -3,10 +3,8 @@
 2026-11-15 上线到 `/rebang/`；2026-11-16 00:08 阿欢决定根路径 `https://news.kwinweng.com/` 改为 v11，旧的登录阅读器（shiguang-reader）和 `/mail/`、`/archive/` 下线，保留 noindex。
 
 ## 发布链路
-- 代码：`main`（box 上生产克隆 `/workspace/shiguang-prod`，旧站抓取 `tools/box_scrape.sh` 每次运行前会 ff 到 origin/main，并继续写 tg.db）。
-- 刷新：`sh tools/rebang_refresh.sh`（不需要 token）：t.me 附加信息 → 热搜+归档 → 博主（博客、公众号；X 读 `var/rebang/x-dump/` 最新转储）→ TG/RSS/官方源入库（自动用翻译缓存）→ 建 `site-v11/`（原子替换，保留 `site-v11.prev/`）→ `tools/publish_pages.sh --already-built`。
-  加锁（`var/rebang/.refresh.lock`；发布时再拿 `.box-scrape.lock`，与旧站抓取互斥）；一步失败保留上次数据继续；建站失败不替换、不发布。日志 `var/rebang/logs/`，最近一次结果 `var/rebang/logs/last-refresh.json`。
-- `tools/publish_pages.sh` 把旧公开站 `site/` 与 `site-v11/`（放进 `rebang/` 子目录）一起强推 gh-pages。旧站树仍然要发：服务器 `news-sync` 的校验按旧站格式检查。**不要用 `REBANG_PUBLISH=0`**——根路径只读 `rebang/`，不带它整站会 404。
+- 发布只走 [Mac mini 发布器](MAC-PUBLISH.md)，由它核对公网父包、组合旧站和 v11、验证候选，再原子推送。`tools/publish_pages.sh --dry-run` 只打包。**不要用 `REBANG_PUBLISH=0`**：不带 `rebang/` 的包无法供线上根路径使用。
+- 本地刷新显式传 `sh tools/rebang_refresh.sh --no-publish`：采集与入库 → 建 `site-v11/`（原子替换，保留 `site-v11.prev/`）。使用 `var/rebang/.refresh.lock`，建站失败不替换。日志与最近一次结果在 `var/rebang/logs/`。不要在 Mini 专用发布工作区手动刷新。
 - 服务器：`news-sync.timer` 每 20 分钟拉 gh-pages → `/var/www/news.kwinweng.com`。nginx 用 `try_files /rebang$uri /rebang$uri/index.html =404` 把 `rebang/` 挂到根路径；旧站文件不再对外提供。`/rebang/...` 301 到 `/...`（浏览器保留 `#/item/<id>`）。`/mail/`、`/archive/`、`/__login/`、`/api/` 返回 404；`robots.txt` 全站 Disallow，响应头带 `X-Robots-Tag: noindex, nofollow`，页面本身也有 noindex。
 - 深链：`https://news.kwinweng.com/#/item/<id>`（`REBANG_PUBLIC_BASE` 默认 `https://news.kwinweng.com/`，经 `--public-base` 写进 `data/meta.json`；8:30 私聊稿 `python3 -m rebang.push` 读它）。
 - 旧阅读器：`shiguang-reader.service` 与 `shiguang-reader-update.timer` 均已 `disable --now`（更新定时器于 11/16 00:32 停用）。更新定时器实际原是每 5 分钟跑，不是每天一次。灵记 `lingji-news-source` 仍只读线上 `/var/lib/shiguang-reader/topics.sqlite3`，此库和 `/etc/systemd/system/` 里的 unit 文件都保留；库从此不再更新。`shiguang-reader-ai.timer` 原本就是 disabled。只恢复更新：`systemctl enable --now shiguang-reader-update.timer`。2026-11-16 01:17 起，旧阅读器/旧站回滚备份已按阿欢确认删除，见下面「回退」。
@@ -23,11 +21,11 @@
 2. 回报「新机器已发布成功」，由阿欢通知旧机器的管家停掉旧循环和例程。
 3. 收到旧任务已停的确认后，再启用新定时任务；切换前不启动第二个 `tg.db` 数据提交者，也不改旧机器任务。
 
-常规入口仍是仓库根目录 `sh tools/rebang_refresh.sh`。它仅读 `tg.db`，不会替代 `box_scrape.sh` 的真正 TG 采集；不能只迁刷新而漏掉数据库更新。`box_scrape.sh` 正常模式要求干净的 `main`，不要为了运行它删除开发目录里的用户文件。
+旧 Box 默认模式已停用；`box_scrape.sh --no-publish` 仍持久化 `tg.db`，不用于与 Mini 并行的生产任务。
 
 X 抓取保持 API v2 原始 JSON、16 位博主、最近 24 小时、排除转推/回复，引用和热门回复分开保存。dump 在 `var/rebang/x-dump/<时间>/`，回复缓存为 `var/rebang/x-replies/store.json`；接口错误不得写成成功空响应。沿用每分钟最多 30 次、每天最多 1000 次、搜索间隔至少 2.2 秒和每页最多 25 条的限额；30 分钟频率下还须按当天剩余额度限制每轮调用，不能把每轮 200 次上限当成全天预算。新机器的 API 读取方式尚未接通。
 
-翻译脚本从环境变量读 `REBANG_TRANSLATE_API_KEY`，只准 `deepseek-flash`，关闭思考，绝不用 Pro。移用旧脚本时需设置 `REBANG_REPO` 为新仓库根目录，并把 `--usage-log` 指向本机可写的日志目录；旧默认 `/workspace/...` 不适用于 Mac。翻译完成后 `sh tools/rebang_refresh.sh --no-fetch` 重建发布。11/17 23:38 已通过阿欢安全输入的一次性进程环境实测：39 段全部译完、失败 0、remaining 0，5 次请求，prompt/completion tokens 为 4182/2879，thinking tokens 为 0。密钥不落仓库、不打印；后续定时运行的安全注入方式仍待配置，不能把本次进程验证当成长期凭据配置已完成。
+翻译脚本从环境变量读 `REBANG_TRANSLATE_API_KEY`，只准 `deepseek-flash`，关闭思考，绝不用 Pro。移用旧脚本时需设置 `REBANG_REPO` 为新仓库根目录，并把 `--usage-log` 指向本机可写的日志目录；旧默认 `/workspace/...` 不适用于 Mac。翻译完成后可在本地用 `sh tools/rebang_refresh.sh --no-publish --no-fetch` 重建；公开发布等 Mini 现有任务。11/17 23:38 已通过阿欢安全输入的一次性进程环境实测：39 段全部译完、失败 0、remaining 0，5 次请求，prompt/completion tokens 为 4182/2879，thinking tokens 为 0。密钥不落仓库、不打印；后续定时运行的安全注入方式仍待配置，不能把本次进程验证当成长期凭据配置已完成。
 
 已实测的翻译脚本现纳入仓库 `tools/translate_deepseek.py`，默认根目录随仓库定位，usage log 为 `var/rebang/logs/deepseek-usage.jsonl`。运行入口为 `var/rebang/venv/bin/python tools/translate_deepseek.py --max-minutes 30`；密钥仍只从既有环境变量读取，本次未创建凭据存储或定时注入。仅允许精确模型名 `deepseek-flash`，默认关闭思考；缺密钥、非批准模型在写缓存或请求前退出。失败保留 pending，等待重试，不调用其他模型。原交接包脚本保留作来源记录。
 

@@ -2,6 +2,8 @@
 
 > 这是旧盒子的流程。线上发布 11/25 起在 Mac mini（见 [`rebang-v1/MAC-PUBLISH.md`](rebang-v1/MAC-PUBLISH.md)），代码固定版本；下文「合并到 main 的代码下一轮生效」只适用于盒子，不能据此判断合并已上线。
 
+> 下文保留历史迁移记录，不可照抄调度或直推命令。旧 Box 默认模式现已拒绝；显式 `--no-publish` 仍可持久化 `tg.db`，`--test-dir` 不调用 Git；旧 Pages 脚本只接受 `--dry-run`。
+
 2026-10 从 GitHub Actions 迁到盒子（PR A / step 0）。现在 TG 采集、`tg.db` 提交和 gh-pages 发布都由这里完成；GitHub Actions（`.github/workflows/hourly.yml`）只剩手动跑测试，没有构建、部署或 Pages 写权限。
 
 ## 现状
