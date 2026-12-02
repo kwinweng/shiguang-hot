@@ -50,12 +50,28 @@ Path('.git/bloggers-env.json').write_text(json.dumps(
 '''
 
 SITE = '''\
-import json, sys
+import json, os, sys
 from pathlib import Path
 out = Path(sys.argv[sys.argv.index('--out') + 1])
 (out / 'data').mkdir(parents=True)
 (out / 'index.html').write_text('<h1>New public site</h1>')
 (out / 'data/meta.json').write_text(json.dumps(dict(fixture=False, counts=dict(news=1))))
+index = out / 'data/search-index.json'
+mode = Path('.git/candidate-search-mode')
+mode = mode.read_text() if mode.exists() else 'regular'
+(Path('site') / '.gitattributes').unlink(missing_ok=True)
+if mode == 'regular':
+    index.write_bytes(b'{"items":[]}')
+elif mode == 'empty':
+    index.touch()
+elif mode == 'symlink':
+    index.symlink_to('meta.json')
+elif mode == 'export-ignore':
+    index.write_bytes(b'{"items":[]}')
+    (Path('site') / '.gitattributes').write_text('rebang/data/search-index.json export-ignore\\n')
+if baseline := os.environ.get('REBANG_VERIFIED_SEARCH_BASELINE'):
+    Path('.git/search-baseline.path').write_text(baseline)
+    Path('.git/search-baseline.bytes').write_bytes(Path(baseline).read_bytes())
 if Path('.git/leave-journal').exists():
     Path('tg.db-journal').touch()
 '''
@@ -227,6 +243,146 @@ exec '{GIT}' "$@"
         self.assertIn('dry_run=true target_unchanged=true', result.stdout)
         self.assertIn('published main=', result.stdout)
         self.assertFalse((self.state / 'HALT').exists())
+
+    def public_baseline_fixture(self, *, parent_index, public_index, status=200, curl_exit=0):
+        # Only the URL reported to the publisher changes. All Git I/O stays on the bare fixture;
+        # all HTTP I/O is handled by the fixture command. No real collectors are installed here.
+        wrapper = self.bin / 'git'
+        wrapper.write_text(f'''#!/bin/sh
+if [ "$1 $2" = 'remote get-url' ]; then
+    printf '%s\\n' 'https://fixture.invalid/repo'
+    exit 0
+fi
+exec '{GIT}' "$@"
+''')
+        wrapper.chmod(0o755)
+        meta = b'{"fixture":false,"counts":{"news":1}}\n'
+        files = {'rebang/data/meta.json': ('100644', meta)}
+        if parent_index is not None:
+            files['rebang/data/search-index.json'] = parent_index
+        pages = self.remote_commit(self.before[1], files, message='Receiver baseline', update=False)
+        self.remote_git('update-ref', 'refs/heads/gh-pages', pages)
+        self.before = self.heads()
+        (self.root / 'meta.json').write_bytes(meta)
+        (self.root / 'search-index.json').write_bytes(public_index)
+        curl = self.bin / 'curl'
+        curl.write_text(f'''#!{sys.executable}
+import fcntl, pathlib, sys
+with open('.git/mac-publish/lock') as lock:
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        pass
+    else:
+        sys.exit('public baseline read outside the publish lock')
+args = sys.argv[1:]
+name = args[-1].removeprefix('https://news.kwinweng.com/data/')
+if name not in ('meta.json', 'search-index.json'):
+    sys.exit('unexpected public URL')
+body = pathlib.Path({str(self.root)!r}, name).read_bytes()
+if '--output' in args:
+    pathlib.Path(args[args.index('--output') + 1]).write_bytes(body)
+else:
+    sys.stdout.buffer.write(body)
+if '--write-out' in args:
+    print(200 if name == 'meta.json' else {status}, end='')
+if name == 'search-index.json':
+    sys.exit({curl_exit})
+''')
+        curl.chmod(0o755)
+
+    def test_verified_public_search_baseline_reaches_build_but_not_packed_output(self):
+        index_bytes = b'{"items":[{"id":"previous"}]}\r\n'
+        self.public_baseline_fixture(parent_index=('100644', index_bytes), public_index=index_bytes)
+        result = self.cycle(env=dict(self.env, REBANG_VERIFIED_SEARCH_BASELINE='/untrusted'))
+        self.assert_success(result)
+        self.assertIn(f'public_baseline_search_sha256={hashlib.sha256(index_bytes).hexdigest()}', result.stdout)
+        self.assertEqual((self.checkout / '.git/search-baseline.bytes').read_bytes(), index_bytes)
+        path = Path((self.checkout / '.git/search-baseline.path').read_text())
+        self.assertTrue(path.is_relative_to(self.state))
+        self.assertFalse(path.exists())
+        self.assertEqual(self.git('--git-dir', str(self.remote), 'show',
+                                  'gh-pages:rebang/data/search-index.json', binary=True), b'{"items":[]}')
+        self.assertNotIn('verified-search-baseline', self.git('--git-dir', str(self.remote), 'ls-tree',
+                                                           '-r', '--name-only', 'gh-pages'))
+
+    def assert_search_baseline_failure(self, parent_index, public_index, diagnostic, **response):
+        self.public_baseline_fixture(parent_index=parent_index, public_index=public_index, **response)
+        before_db = (self.checkout / 'tg.db').read_bytes()
+        updated_db = self.root / 'updated.db'
+        updated_db.write_bytes(before_db)
+        with sqlite3.connect(updated_db) as db:
+            db.execute("insert into messages values ('remote-only')")
+        self.remote_commit(self.before[0], {'tg.db': ('100644', updated_db.read_bytes())})
+        self.before = self.heads()
+        result = self.cycle()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('Mac publish failed:', result.stderr)
+        self.assertIn(diagnostic, result.stderr)
+        self.assertEqual(self.heads(), self.before)
+        self.assertFalse((self.state / 'refs.json').exists())
+        self.assertFalse((self.state / 'HALT').exists())
+        self.assertNotIn('source_credentials=', result.stdout)
+        self.assertFalse((self.checkout / 'site-v11').exists())
+        self.assertEqual((self.checkout / 'tg.db').read_bytes(), before_db)
+        self.assertNotIn('public_baseline_search_sha256=', result.stdout)
+
+    def test_public_search_index_rejects_even_whitespace_only_difference(self):
+        self.assert_search_baseline_failure(('100644', b'{"items":[]}\n'), b'{"items":[]}',
+                                            'public data/search-index.json differs')
+
+    def test_public_search_index_requires_parent_file(self):
+        self.assert_search_baseline_failure(None, b'{"items":[]}', 'Pages parent search index')
+
+    def test_public_search_index_rejects_symlink_blob(self):
+        self.assert_search_baseline_failure(('120000', b'target'), b'target', 'Pages parent search index')
+
+    def test_public_search_index_rejects_empty_blob(self):
+        self.assert_search_baseline_failure(('100644', b''), b'', 'Pages parent search index')
+
+    def test_public_search_index_rejects_non_200_even_if_body_matches(self):
+        self.assert_search_baseline_failure(('100644', b'{"items":[]}'), b'{"items":[]}',
+                                            'public data/search-index.json returned HTTP 206', status=206)
+
+    def test_public_search_index_rejects_failed_download_even_if_body_matches(self):
+        self.assert_search_baseline_failure(('100644', b'{"items":[]}'), b'{"items":[]}',
+                                            'cannot fetch public data/search-index.json', curl_exit=28)
+
+    def test_public_search_mismatch_preserves_checkpoint_and_retries_next_round(self):
+        index_bytes = b'{"items":[]}\n'
+        self.public_baseline_fixture(parent_index=('100644', index_bytes), public_index=b'{"items":[]}')
+        self.git('fetch', 'origin', 'gh-pages')
+        self.state.mkdir()
+        record = self.state / 'refs.json'
+        checkpoint = json.dumps(dict(zip(('refs/heads/main', 'refs/heads/gh-pages'), self.before))).encode()
+        record.write_bytes(checkpoint)
+        result = self.cycle()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('public data/search-index.json differs', result.stderr)
+        self.assertEqual(record.read_bytes(), checkpoint)
+        self.assertEqual(self.heads(), self.before)
+        self.assertFalse((self.state / 'HALT').exists())
+        (self.root / 'search-index.json').write_bytes(index_bytes)
+        self.assert_success(self.cycle())
+
+    def test_candidate_must_keep_a_nonempty_regular_search_index_for_next_round(self):
+        index_bytes = b'{"items":[]}\n'
+        self.public_baseline_fixture(parent_index=('100644', index_bytes), public_index=index_bytes)
+        for mode in ('missing', 'empty', 'symlink', 'export-ignore'):
+            with self.subTest(mode=mode):
+                (self.checkout / '.git/candidate-search-mode').write_text(mode)
+                result = self.cycle()
+                self.assertEqual(self.heads(), self.before, result.stdout + result.stderr)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn('Pages candidate search index', result.stderr)
+                self.assertEqual(tuple(self.checkpoint().values()), self.before)
+                self.assertFalse((self.state / 'HALT').exists())
+        (self.checkout / '.git/candidate-search-mode').unlink()
+        self.assert_success(self.cycle())
+
+    def test_file_remote_never_exposes_an_inherited_search_baseline(self):
+        self.assert_success(self.cycle(env=dict(self.env, REBANG_VERIFIED_SEARCH_BASELINE='/untrusted')))
+        self.assertFalse((self.checkout / '.git/search-baseline.path').exists())
 
     def test_two_cycles_in_plist_environment_with_pinned_code_and_exact_parent_trees(self):
         index = self.checkout / '.git/index'
