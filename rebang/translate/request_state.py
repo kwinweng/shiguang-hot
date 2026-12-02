@@ -206,7 +206,7 @@ class RequestStore:
         return self.claim_batch([key])[0]
 
     def claim_batch(self, keys) -> list[Claim]:
-        """Return input-aligned claims only after one commit for the whole batch."""
+        """Check state and claim within one write transaction; commit authorizes dispatch."""
         claims = []
         with self._transaction(write=True) as db:
             for key in keys:
@@ -224,14 +224,6 @@ class RequestStore:
         """Select candidates from a read snapshot; this does not grant send rights."""
         with self._transaction() as db:
             return {key for key in keys if self._state(db, key) is None}
-
-    def current_tickets(self, tickets) -> set[ClaimTicket]:
-        """Check validity in one snapshot; a later backfill can still win settlement."""
-        with self._transaction() as db:
-            return {ticket for ticket in tickets if db.execute('''
-                SELECT 1 FROM requests
-                WHERE key = ? AND version = ? AND status = 'in_progress' AND nonce = ?
-            ''', (ticket.key, ticket.version, ticket.nonce)).fetchone() is not None}
 
     def finish(self, ticket: ClaimTicket, status: str, translation: str | None = None) -> bool:
         """Settle the current claim. False means the ticket is no longer valid."""

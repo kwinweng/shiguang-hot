@@ -322,19 +322,19 @@ def test_unique_source_batch_still_translates_and_accounts_for_one_request(confi
 
 
 @pytest.mark.parametrize('private', [False, True])
-def test_backfill_after_batch_commit_but_before_check_filters_only_stale_ticket(tmp_path, monkeypatch, private):
+def test_backfill_before_batch_commit_excludes_only_finished_item(tmp_path, monkeypatch, private):
     store = RequestStore.create(tmp_path / 'requests.sqlite3')
     entries = [store.register_segment(text, 'en', 'zh') for text in ('One', 'Two')]
     rows = ordinary_rows(Cache(tmp_path / 'cache.json'), *((entry.text, 'en') for entry in entries))
-    original = getattr(store, 'claim_batch', None)
+    original = store.claim_batch
 
-    def claim_then_backfill(keys):
-        claims = original(keys)
+    def backfill_then_claim(keys):
         other = RequestStore(store.path)
-        assert other.backfill(entries[0].key, 1, '私有回填')
-        return claims
+        ticket = other.claim(entries[0].key).ticket
+        assert other.backfill(ticket.key, ticket.version, '私有回填')
+        return original(keys)
 
-    monkeypatch.setattr(store, 'claim_batch', claim_then_backfill, raising=False)
+    monkeypatch.setattr(store, 'claim_batch', backfill_then_claim)
     calls = []
 
     def send(texts):
@@ -421,6 +421,54 @@ def test_ordinary_limit_counts_only_unclaimed_rows(configured, monkeypatch, caps
     assert calls == [rows[1]['src']]
     assert json.loads(capsys.readouterr().out)['selected'] == 1
     assert Cache(configured.path).get(rows[1]['src'], 'en')['zh'] == '新译文'
+
+
+@pytest.mark.parametrize('private', [False, True])
+def test_lock_after_claim_commit_cannot_block_dispatch(tmp_path, monkeypatch, private):
+    path = tmp_path / 'requests.sqlite3'
+    store = RequestStore.create(path)
+    entries = [store.register_segment(text, 'en', 'zh') for text in ('One', 'Two')]
+    rows = ordinary_rows(Cache(tmp_path / 'cache.json'), *((entry.text, 'en') for entry in entries))
+    store = RequestStore(path, timeout=0)
+    claim = store.claim_batch
+    calls = []
+    with sqlite3.connect(path) as locker:
+        def claim_then_lock(keys):
+            claims = claim(keys)
+            locker.execute('BEGIN EXCLUSIVE')
+            return claims
+
+        def send(texts):
+            calls.extend(texts)
+            locker.rollback()
+            return ['合成译文'] * len(texts), {}
+
+        monkeypatch.setattr(store, 'claim_batch', claim_then_lock)
+        result = runner.translate_segments(store, send) if private else runner.translate_batch(store, rows, send)
+    assert sorted(calls) == ['One', 'Two']
+    assert result[2] is None
+    assert all(store.state(entry.key).status == 'completed' for entry in entries)
+
+
+@pytest.mark.parametrize('limit', [-1, 0])
+@pytest.mark.parametrize('segments', [False, True])
+def test_nonpositive_limit_sends_zero(configured, monkeypatch, capsys, tmp_path, segments, limit):
+    store = RequestStore(tmp_path / 'var/rebang/translate-private/requests.sqlite3')
+    entries = [store.register_segment(text, 'en', 'zh') for text in ('One', 'Two', 'Three')]
+    ordinary_rows(configured, *((entry.text, 'en') for entry in entries))
+    configured.save()
+    calls = []
+
+    def send(self, texts):
+        calls.append(texts)
+        return ['合成译文'] * len(texts), {}
+
+    monkeypatch.setattr(runner.DeepSeek, 'call', send)
+    args = ['--cache', str(configured.path), '--limit', str(limit)]
+    assert runner.main(args + (['--segments'] if segments else [])) == 0
+    assert not calls
+    assert json.loads(capsys.readouterr().out)['selected'] == 0
+    assert all(store.state(entry.key) is None for entry in entries)
 
 
 def test_cache_save_holds_the_shared_lock(tmp_path):
