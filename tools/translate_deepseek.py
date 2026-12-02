@@ -10,6 +10,8 @@
 两条队列使用同一预先配置的私有请求库，不自动创建或重试已领取的请求。
 旧库不自动迁移、不支持段级队列；只认识旧格式的状态层会拒绝新版库。
 回退不得替换、清空或独立还原请求库；也不得重新启用不经状态层直接发送的旧运行器。
+整批领取一次性提交才授权发送；提交前已回填的条目不发。提交后发送前再验凭证，
+但验票与网络发送之间仍可能回填；回填只保证使迟到回包失效，不保证取消外部发送。
 退出码：0 正常（含没有待译）；2 有待译但无进展（保留 pending）；3 锁被占用；4 配置缺失。
 最后一行打印 JSON 摘要：done / failed / remaining / secs / requests / prompt_tokens / completion_tokens 等。
 """
@@ -139,14 +141,18 @@ def batches(rows, max_items, max_chars):
         yield cur
 
 
+def row_request_key(row):
+    return request_key(row['src'], row.get('src_lang', 'en'), TARGET)
+
+
 def translate_batch(store, rows, send):
     """Send only newly claimed rows; return accepted replies owned by this caller."""
-    claimed = []
     try:
-        for row in rows:
-            ticket = store.claim(request_key(row['src'], row.get('src_lang', 'en'), TARGET)).ticket
-            if ticket is not None:
-                claimed.append((row, ticket))
+        claims = store.claim_batch(row_request_key(row) for row in rows)
+        claimed = [(row, claim.ticket) for row, claim in zip(rows, claims) if claim.ticket is not None]
+        if claimed:
+            current = store.current_tickets(ticket for _, ticket in claimed)
+            claimed = [(row, ticket) for row, ticket in claimed if ticket in current]
     except StoreUnavailable:
         return [(row, None) for row in rows], [], 'private request store unavailable'
     if not claimed:
@@ -237,7 +243,14 @@ def main(argv=None):
             die(2, 'private request store unavailable')
         rows, total_pending = pending[:args.limit], len(pending)
     else:
-        rows, total_pending = list_pending(cache, args.limit), len(cache.pending)
+        pending, total_pending = list_pending(cache), len(cache.pending)
+        if pending:
+            try:
+                eligible = store.unclaimed_keys(row_request_key(row) for row in pending)
+            except StoreUnavailable:
+                die(2, 'private request store unavailable')
+            pending = [row for row in pending if row_request_key(row) in eligible]
+        rows = pending[:args.limit]
     client = DeepSeek(url, model, key, args.effort, args.timeout)
     stats = {'done': 0, 'failed': 0, 'requests': 0, 'prompt_tokens': 0, 'completion_tokens': 0,
              'cache_hit_tokens': 0, 'reasoning_tokens': 0}

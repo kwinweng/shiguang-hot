@@ -1,6 +1,7 @@
 """Exercise the migrated runner with real pending/cache files and a fake HTTP boundary."""
 import io
 import json
+import sqlite3
 import urllib.error
 from concurrent.futures import ThreadPoolExecutor
 from threading import Event
@@ -318,6 +319,108 @@ def test_unique_source_batch_still_translates_and_accounts_for_one_request(confi
     cache = Cache(configured.path)
     assert cache.get('First', 'en')['zh'] == '第一'
     assert cache.get('Second', 'en')['zh'] == '第二'
+
+
+@pytest.mark.parametrize('private', [False, True])
+def test_backfill_after_batch_commit_but_before_check_filters_only_stale_ticket(tmp_path, monkeypatch, private):
+    store = RequestStore.create(tmp_path / 'requests.sqlite3')
+    entries = [store.register_segment(text, 'en', 'zh') for text in ('One', 'Two')]
+    rows = ordinary_rows(Cache(tmp_path / 'cache.json'), *((entry.text, 'en') for entry in entries))
+    original = getattr(store, 'claim_batch', None)
+
+    def claim_then_backfill(keys):
+        claims = original(keys)
+        other = RequestStore(store.path)
+        assert other.backfill(entries[0].key, 1, '私有回填')
+        return claims
+
+    monkeypatch.setattr(store, 'claim_batch', claim_then_backfill, raising=False)
+    calls = []
+
+    def send(texts):
+        calls.extend(texts)
+        return ['普通结果'] * len(texts), {}
+
+    if private:
+        runner.translate_segments(store, send)
+    else:
+        runner.translate_batch(store, rows, send)
+    assert calls == ['Two']
+    assert store.private_result(entries[0].key) == '私有回填'
+    assert store.state(entries[1].key).status == 'completed'
+
+
+@pytest.mark.parametrize('private', [False, True])
+def test_batch_commit_lock_timeout_leaves_all_rows_unclaimed(tmp_path, private):
+    path = tmp_path / 'requests.sqlite3'
+    store = RequestStore.create(path)
+    entries = [store.register_segment(text, 'en', 'zh') for text in ('One', 'Two')]
+    rows = ordinary_rows(Cache(tmp_path / 'cache.json'), *((entry.text, 'en') for entry in entries))
+    store = RequestStore(path, timeout=0)
+    calls = []
+
+    def send(texts):
+        calls.extend(texts)
+        return ['结果'] * len(texts), {}
+
+    def run():
+        return runner.translate_segments(store, send) if private else runner.translate_batch(store, rows, send)
+
+    # A reader permits BEGIN IMMEDIATE and inserts, but prevents the batch commit.
+    with sqlite3.connect(path) as reader:
+        reader.execute('BEGIN')
+        reader.execute('SELECT * FROM requests').fetchall()
+        assert run()[2]
+    assert calls == []
+    assert all(store.state(entry.key) is None for entry in entries)
+    run()
+    assert sorted(calls) == ['One', 'Two']
+
+
+@pytest.mark.parametrize('private', [False, True])
+def test_failure_insert_second_claim_rolls_back_first(tmp_path, monkeypatch, private):
+    from rebang.translate import request_state
+
+    store = RequestStore.create(tmp_path / 'requests.sqlite3')
+    entries = [store.register_segment(text, 'en', 'zh') for text in ('One', 'Two')]
+    rows = ordinary_rows(Cache(tmp_path / 'cache.json'), *((entry.text, 'en') for entry in entries))
+    calls = []
+    nonces = iter(['a' * 32])
+
+    def nonce(n):
+        token = next(nonces, None)
+        if token is None:
+            raise sqlite3.OperationalError('synthetic interrupted second insert')
+        return token
+
+    with monkeypatch.context() as patch:
+        patch.setattr(request_state.secrets, 'token_hex', nonce)
+        run = runner.translate_segments(store, calls.append) if private else runner.translate_batch(store, rows, calls.append)
+        assert run[2]
+    assert calls == []
+    assert all(store.state(entry.key) is None for entry in entries)
+
+
+@pytest.mark.parametrize('status', ['in_progress', 'unknown', 'failed', 'completed'])
+def test_ordinary_limit_counts_only_unclaimed_rows(configured, monkeypatch, capsys, tmp_path, status):
+    rows = ordinary_rows(configured, ('One', 'en'), ('Longer text', 'en'))
+    configured.save()
+    store = RequestStore(tmp_path / 'var/rebang/translate-private/requests.sqlite3')
+    key = request_key(rows[0]['src'], 'en', 'zh')
+    ticket = store.claim(key).ticket
+    if status != 'in_progress':
+        assert store.finish(ticket, status, '已完成' if status == 'completed' else None)
+    calls = []
+
+    def send(self, texts):
+        calls.extend(texts)
+        return ['新译文'], {}
+
+    monkeypatch.setattr(runner.DeepSeek, 'call', send)
+    assert runner.main(['--cache', str(configured.path), '--limit', '1']) == 0
+    assert calls == [rows[1]['src']]
+    assert json.loads(capsys.readouterr().out)['selected'] == 1
+    assert Cache(configured.path).get(rows[1]['src'], 'en')['zh'] == '新译文'
 
 
 def test_cache_save_holds_the_shared_lock(tmp_path):

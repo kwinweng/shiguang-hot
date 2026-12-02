@@ -203,14 +203,35 @@ class RequestStore:
 
     def claim(self, key: str) -> Claim:
         """Return a send ticket only for a first claim that has committed."""
+        return self.claim_batch([key])[0]
+
+    def claim_batch(self, keys) -> list[Claim]:
+        """Return input-aligned claims only after one commit for the whole batch."""
+        claims = []
         with self._transaction(write=True) as db:
-            current = self._state(db, key)
-            if current is not None:
-                return Claim(current)
-            ticket = ClaimTicket(key, 1, secrets.token_hex(16))
-            db.execute("INSERT INTO requests (key, version, status, nonce) VALUES (?, ?, 'in_progress', ?)",
-                       (ticket.key, ticket.version, ticket.nonce))
-            return Claim(RequestState('in_progress', ticket.version), ticket)
+            for key in keys:
+                current = self._state(db, key)
+                if current is not None:
+                    claims.append(Claim(current))
+                    continue
+                ticket = ClaimTicket(key, 1, secrets.token_hex(16))
+                db.execute("INSERT INTO requests (key, version, status, nonce) VALUES (?, ?, 'in_progress', ?)",
+                           (ticket.key, ticket.version, ticket.nonce))
+                claims.append(Claim(RequestState('in_progress', ticket.version), ticket))
+        return claims
+
+    def unclaimed_keys(self, keys) -> set[str]:
+        """Select candidates from a read snapshot; this does not grant send rights."""
+        with self._transaction() as db:
+            return {key for key in keys if self._state(db, key) is None}
+
+    def current_tickets(self, tickets) -> set[ClaimTicket]:
+        """Check validity in one snapshot; a later backfill can still win settlement."""
+        with self._transaction() as db:
+            return {ticket for ticket in tickets if db.execute('''
+                SELECT 1 FROM requests
+                WHERE key = ? AND version = ? AND status = 'in_progress' AND nonce = ?
+            ''', (ticket.key, ticket.version, ticket.nonce)).fetchone() is not None}
 
     def finish(self, ticket: ClaimTicket, status: str, translation: str | None = None) -> bool:
         """Settle the current claim. False means the ticket is no longer valid."""
