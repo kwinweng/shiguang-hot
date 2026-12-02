@@ -8,6 +8,54 @@
           "day": "2026-12-02",
           "hot": false,
           "hour": "2026-12-02 22:00",
+          "id": "69832babba1638383b87",
+          "image": "media/zaihuapd/45518_1.webp",
+          "link": "https://t.me/zaihuapd/45518",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "你可以在对话线程里直接告诉它如何表现或哪些操作需先经你确认，例如「始终用小写回复」「发送电邮前先给我看草稿」 🌸 科技圈· 茶馆 · 投稿",
+          "text": "你可以在对话线程里直接告诉它如何表现或哪些操作需先经你确认，例如「始终用小写回复」「发送电邮前先给我看草稿」 🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-02T22:38:38+08:00",
+          "title": "OpenAI 重置卡已发放，ChatGPT 官方同时宣布其个性化助手 dot 更新 现在 dot 回复更快、术语更少、执行更到位，并新增支持遵循你的自定义指令",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-02",
+          "hot": true,
+          "hour": "2026-12-02 22:00",
+          "id": "bfb4d5b6828edf47c39f",
+          "image": "",
+          "link": "https://t.me/OneMillion_AI/6319",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "OpenAI 帮助中心最新文档显示，ChatGPT 中的常驻智能体 Dot 正面向部分 ChatGPT Plus 用户逐步开放，目前暂不覆盖欧洲经济区、英国和瑞士，且并非所有符合条件的账户都能立即使用。OpenAI 客服无法代为开通，重启应用也不会获得权限。年满 18 岁的 ChatGPT Pro 用户已可使用，符合条件的 Business Standard、Premium 席位，以及 Enterprise、Edu 和 Healthcare 工作区也可使用，但采用阿联酋数据驻留或推理驻留的工作区除外。每位成员可创建一个个人 Dot，其中 Business Standard 席位还受用量限制。文档还提到，若将订阅从 Pro 改为 Plus，将失去对已有 Dot 的访问权限。\n\n文档介绍称，Dot 是 ChatGPT 中的常驻智能体，拥有自己的云端电脑，并可连接用户授权的应用，能在对话间隙继续推进任务。用户可为其设定目标、划定自主权限，并随时暂停。本地电脑访问默认关闭，需在桌面应用中单独开启。目前可将 Dot 连接至 Slack 和个人邮箱，但不能为其配备独立邮箱，Dot 也不能主动拨打电",
+          "text": "OpenAI 帮助中心最新文档显示，ChatGPT 中的常驻智能体 Dot 正面向部分 ChatGPT Plus 用户逐步开放，目前暂不覆盖欧洲经济区、英国和瑞士，且并非所有符合条件的账户都能立即使用。OpenAI 客服无法代为开通，重启应用也不会获得权限。年满 18 岁的 ChatGPT Pro 用户已可使用，符合条件的 Business Standard、Premium 席位，以及 Enterprise、Edu 和 Healthcare 工作区也可使用，但采用阿联酋数据驻留或推理驻留的工作区除外。每位成员可创建一个个人 Dot，其中 Business Standard 席位还受用量限制。文档还提到，若将订阅从 Pro 改为 Plus，将失去对已有 Dot 的访问权限。\n\n文档介绍称，Dot 是 ChatGPT 中的常驻智能体，拥有自己的云端电脑，并可连接用户授权的应用，能在对话间隙继续推进任务。用户可为其设定目标、划定自主权限，并随时暂停。本地电脑访问默认关闭，需在桌面应用中单独开启。目前可将 Dot 连接至 Slack 和个人邮箱，但不能为其配备独立邮箱，Dot 也不能主动拨打电话。短信功能目前处于测试阶段，仅向美国、加拿大和墨西哥的部分 Pro 用户开放，须通过 iMessage 或 RCS 一对一联系，不支持普通短信，也不能拨打该号码。面向 Enterprise 工作区，2027 年 1 月 13 日前使用 Dot 无需付费，自 1 月 14 日起将对所有已启用的 Dot 开始计费，其委派给 ChatGPT Work 或 Codex 的工作仍按原标准单独计费。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-02T22:36:36+08:00",
+          "title": "OpenAI：常驻智能体Dot正面向部分ChatGPT Plus用户逐步开放",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-02",
+          "hot": false,
+          "hour": "2026-12-02 22:00",
+          "id": "6ab37dd2a8f94ea45ac2",
+          "image": "",
+          "link": "https://t.me/OneMillion_AI/6318",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "前 Anthropic 员工 Shaya Zarkesh 发文称，自己几个月前离开了 Anthropic，部分原因是他不再确信，世界会因为 Anthropic 的存在而变得更好。他已向昔日同事写了一封信。他担心 Anthropic 认为必须为了人工智能安全而保持领先，这一信念既加速了人工智能竞赛，也让这场竞赛更难被约束。自己曾参与讨论是否应该推进前沿模型，而公司如今已远离当初的立场。\n\nShaya Zarkesh 指出，Anthropic 多年来一直努力说服外界认真对待人工智能风险，如今竞争对手也越来越重视这一点，正是开展有意义合作的难得时机。但他担心 Anthropic 正在浪费这一机会，对竞争对手在安全上的进展视而不见、轻描淡写，或将其归因于别有用心。Anthropic 首席执行官 Dario Amodei 以及公司大多数人都是真诚利他的，但如果认定自己比竞争对手更可能把世界变得更好，保持领先本身就会被视作利他之举，也更容易把对手的安全举动解读为竞争策略。\n\nShaya Zarkesh 举例称，OpenAI 公布了预训练损失，并提议以此作为共同限制指标，Dario 最近的文章只用一",
+          "text": "前 Anthropic 员工 Shaya Zarkesh 发文称，自己几个月前离开了 Anthropic，部分原因是他不再确信，世界会因为 Anthropic 的存在而变得更好。他已向昔日同事写了一封信。他担心 Anthropic 认为必须为了人工智能安全而保持领先，这一信念既加速了人工智能竞赛，也让这场竞赛更难被约束。自己曾参与讨论是否应该推进前沿模型，而公司如今已远离当初的立场。\n\nShaya Zarkesh 指出，Anthropic 多年来一直努力说服外界认真对待人工智能风险，如今竞争对手也越来越重视这一点，正是开展有意义合作的难得时机。但他担心 Anthropic 正在浪费这一机会，对竞争对手在安全上的进展视而不见、轻描淡写，或将其归因于别有用心。Anthropic 首席执行官 Dario Amodei 以及公司大多数人都是真诚利他的，但如果认定自己比竞争对手更可能把世界变得更好，保持领先本身就会被视作利他之举，也更容易把对手的安全举动解读为竞争策略。\n\nShaya Zarkesh 举例称，OpenAI 公布了预训练损失，并提议以此作为共同限制指标，Dario 最近的文章只用一句话回应。Anthropic 则推行嵌入式审计机制，甚至推迟了预训练，但 OpenAI 首席执行官 Sam Altman 的文章并未对此作出回应。他呼吁前同事多了解其他实验室的人，假定对方出于善意，推动合作，并让 Dario 和 Sam 直接对话。在他看来，Anthropic 要成为他曾经期望的那家机构，现在还不算太晚。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-02T22:06:21+08:00",
+          "title": "前Anthropic员工Shaya Zarkesh：以安全为由保持领先既加速了AI竞赛，也让其更难被约束",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-02",
+          "hot": false,
+          "hour": "2026-12-02 22:00",
           "id": "bb48844b3a3529d9a018",
           "image": "media/zaihuapd/45517_1.webp",
           "link": "https://t.me/zaihuapd/45517",
@@ -85811,7 +85859,7 @@
         {
           "category": "财经",
           "day": "2026-11-02",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-02 22:00",
           "id": "159f88d592548100a4fb",
           "image": "",
@@ -85859,7 +85907,7 @@
         {
           "category": "国际",
           "day": "2026-11-02",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-02 22:00",
           "id": "f9b1cb86f97d337b39d3",
           "image": "",
@@ -156510,6 +156558,54 @@
     }
   ],
   "messages": [
+    {
+      "category": "科技",
+      "day": "2026-12-02",
+      "hot": false,
+      "hour": "2026-12-02 22:00",
+      "id": "69832babba1638383b87",
+      "image": "media/zaihuapd/45518_1.webp",
+      "link": "https://t.me/zaihuapd/45518",
+      "source": "zaihuapd",
+      "source_name": "在花科技圈",
+      "summary": "你可以在对话线程里直接告诉它如何表现或哪些操作需先经你确认，例如「始终用小写回复」「发送电邮前先给我看草稿」 🌸 科技圈· 茶馆 · 投稿",
+      "text": "你可以在对话线程里直接告诉它如何表现或哪些操作需先经你确认，例如「始终用小写回复」「发送电邮前先给我看草稿」 🌸 科技圈· 茶馆 · 投稿",
+      "time": "2026-12-02T22:38:38+08:00",
+      "title": "OpenAI 重置卡已发放，ChatGPT 官方同时宣布其个性化助手 dot 更新 现在 dot 回复更快、术语更少、执行更到位，并新增支持遵循你的自定义指令",
+      "type": "telegram"
+    },
+    {
+      "category": "科技",
+      "day": "2026-12-02",
+      "hot": true,
+      "hour": "2026-12-02 22:00",
+      "id": "bfb4d5b6828edf47c39f",
+      "image": "",
+      "link": "https://t.me/OneMillion_AI/6319",
+      "source": "OneMillion_AI",
+      "source_name": "动察Beating AI News",
+      "summary": "OpenAI 帮助中心最新文档显示，ChatGPT 中的常驻智能体 Dot 正面向部分 ChatGPT Plus 用户逐步开放，目前暂不覆盖欧洲经济区、英国和瑞士，且并非所有符合条件的账户都能立即使用。OpenAI 客服无法代为开通，重启应用也不会获得权限。年满 18 岁的 ChatGPT Pro 用户已可使用，符合条件的 Business Standard、Premium 席位，以及 Enterprise、Edu 和 Healthcare 工作区也可使用，但采用阿联酋数据驻留或推理驻留的工作区除外。每位成员可创建一个个人 Dot，其中 Business Standard 席位还受用量限制。文档还提到，若将订阅从 Pro 改为 Plus，将失去对已有 Dot 的访问权限。\n\n文档介绍称，Dot 是 ChatGPT 中的常驻智能体，拥有自己的云端电脑，并可连接用户授权的应用，能在对话间隙继续推进任务。用户可为其设定目标、划定自主权限，并随时暂停。本地电脑访问默认关闭，需在桌面应用中单独开启。目前可将 Dot 连接至 Slack 和个人邮箱，但不能为其配备独立邮箱，Dot 也不能主动拨打电",
+      "text": "OpenAI 帮助中心最新文档显示，ChatGPT 中的常驻智能体 Dot 正面向部分 ChatGPT Plus 用户逐步开放，目前暂不覆盖欧洲经济区、英国和瑞士，且并非所有符合条件的账户都能立即使用。OpenAI 客服无法代为开通，重启应用也不会获得权限。年满 18 岁的 ChatGPT Pro 用户已可使用，符合条件的 Business Standard、Premium 席位，以及 Enterprise、Edu 和 Healthcare 工作区也可使用，但采用阿联酋数据驻留或推理驻留的工作区除外。每位成员可创建一个个人 Dot，其中 Business Standard 席位还受用量限制。文档还提到，若将订阅从 Pro 改为 Plus，将失去对已有 Dot 的访问权限。\n\n文档介绍称，Dot 是 ChatGPT 中的常驻智能体，拥有自己的云端电脑，并可连接用户授权的应用，能在对话间隙继续推进任务。用户可为其设定目标、划定自主权限，并随时暂停。本地电脑访问默认关闭，需在桌面应用中单独开启。目前可将 Dot 连接至 Slack 和个人邮箱，但不能为其配备独立邮箱，Dot 也不能主动拨打电话。短信功能目前处于测试阶段，仅向美国、加拿大和墨西哥的部分 Pro 用户开放，须通过 iMessage 或 RCS 一对一联系，不支持普通短信，也不能拨打该号码。面向 Enterprise 工作区，2027 年 1 月 13 日前使用 Dot 无需付费，自 1 月 14 日起将对所有已启用的 Dot 开始计费，其委派给 ChatGPT Work 或 Codex 的工作仍按原标准单独计费。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+      "time": "2026-12-02T22:36:36+08:00",
+      "title": "OpenAI：常驻智能体Dot正面向部分ChatGPT Plus用户逐步开放",
+      "type": "telegram"
+    },
+    {
+      "category": "科技",
+      "day": "2026-12-02",
+      "hot": false,
+      "hour": "2026-12-02 22:00",
+      "id": "6ab37dd2a8f94ea45ac2",
+      "image": "",
+      "link": "https://t.me/OneMillion_AI/6318",
+      "source": "OneMillion_AI",
+      "source_name": "动察Beating AI News",
+      "summary": "前 Anthropic 员工 Shaya Zarkesh 发文称，自己几个月前离开了 Anthropic，部分原因是他不再确信，世界会因为 Anthropic 的存在而变得更好。他已向昔日同事写了一封信。他担心 Anthropic 认为必须为了人工智能安全而保持领先，这一信念既加速了人工智能竞赛，也让这场竞赛更难被约束。自己曾参与讨论是否应该推进前沿模型，而公司如今已远离当初的立场。\n\nShaya Zarkesh 指出，Anthropic 多年来一直努力说服外界认真对待人工智能风险，如今竞争对手也越来越重视这一点，正是开展有意义合作的难得时机。但他担心 Anthropic 正在浪费这一机会，对竞争对手在安全上的进展视而不见、轻描淡写，或将其归因于别有用心。Anthropic 首席执行官 Dario Amodei 以及公司大多数人都是真诚利他的，但如果认定自己比竞争对手更可能把世界变得更好，保持领先本身就会被视作利他之举，也更容易把对手的安全举动解读为竞争策略。\n\nShaya Zarkesh 举例称，OpenAI 公布了预训练损失，并提议以此作为共同限制指标，Dario 最近的文章只用一",
+      "text": "前 Anthropic 员工 Shaya Zarkesh 发文称，自己几个月前离开了 Anthropic，部分原因是他不再确信，世界会因为 Anthropic 的存在而变得更好。他已向昔日同事写了一封信。他担心 Anthropic 认为必须为了人工智能安全而保持领先，这一信念既加速了人工智能竞赛，也让这场竞赛更难被约束。自己曾参与讨论是否应该推进前沿模型，而公司如今已远离当初的立场。\n\nShaya Zarkesh 指出，Anthropic 多年来一直努力说服外界认真对待人工智能风险，如今竞争对手也越来越重视这一点，正是开展有意义合作的难得时机。但他担心 Anthropic 正在浪费这一机会，对竞争对手在安全上的进展视而不见、轻描淡写，或将其归因于别有用心。Anthropic 首席执行官 Dario Amodei 以及公司大多数人都是真诚利他的，但如果认定自己比竞争对手更可能把世界变得更好，保持领先本身就会被视作利他之举，也更容易把对手的安全举动解读为竞争策略。\n\nShaya Zarkesh 举例称，OpenAI 公布了预训练损失，并提议以此作为共同限制指标，Dario 最近的文章只用一句话回应。Anthropic 则推行嵌入式审计机制，甚至推迟了预训练，但 OpenAI 首席执行官 Sam Altman 的文章并未对此作出回应。他呼吁前同事多了解其他实验室的人，假定对方出于善意，推动合作，并让 Dario 和 Sam 直接对话。在他看来，Anthropic 要成为他曾经期望的那家机构，现在还不算太晚。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+      "time": "2026-12-02T22:06:21+08:00",
+      "title": "前Anthropic员工Shaya Zarkesh：以安全为由保持领先既加速了AI竞赛，也让其更难被约束",
+      "type": "telegram"
+    },
     {
       "category": "科技",
       "day": "2026-12-02",
@@ -239073,7 +239169,7 @@
     {
       "category": "财经",
       "day": "2026-11-02",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-02 22:00",
       "id": "159f88d592548100a4fb",
       "image": "",
@@ -239121,7 +239217,7 @@
     {
       "category": "国际",
       "day": "2026-11-02",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-02 22:00",
       "id": "f9b1cb86f97d337b39d3",
       "image": "",
@@ -306560,5 +306656,5 @@
     }
   ],
   "sample": false,
-  "updated": "2026-12-02T22:05:19.598391+08:00"
+  "updated": "2026-12-02T23:05:17.884567+08:00"
 }
