@@ -1,6 +1,48 @@
 {
   "messages": [
     {
+      "category": "影视",
+      "day": "2026-12-02",
+      "id": "trial-f001a384fe81a90d7228",
+      "image": "https://www.whats-on-netflix.com/wp-content/uploads/2026/12/cbeebies-titles-on-netflix.jpg",
+      "link": "https://www.whats-on-netflix.com/whats-new/cbeebies-on-netflix-full-list-of-shows/",
+      "section": "play",
+      "source": "whats-on-netflix",
+      "source_name": "What's on Netflix",
+      "summary": "The CBeebies hub is now live on Netflix, with Hey Duggee, Numberblocks, Go Jetters and more arriving today. Here's every show added in the UK, US and Australia.",
+      "text": "The CBeebies hub is now live on Netflix, with Hey Duggee, Numberblocks, Go Jetters and more arriving today. Here's every show added in the UK, US and Australia.",
+      "time": "2026-12-02T13:47:49+00:00",
+      "title": "CBeebies Is Now on Netflix: Every Show Added in the UK, US and Australia"
+    },
+    {
+      "category": "苹果数码",
+      "day": "2026-12-02",
+      "id": "trial-585999c9b423de25655e",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/12/Spotify_26W_EntryPoints_01_Color-1440x810-1.jpg?quality=82&strip=all&w=1600",
+      "link": "https://9to5mac.com/2026/12/02/spotify-wrapped-2026/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "Following the launch of Apple Music Replay on Tuesday, Spotify today officially launched Spotify Wrapped 2026. As always, Spotify Wrapped allows you to view your top songs, artists, albums, and more for the year in an easily shareable format. This year, Spotify has also debuted a bunch of new features for Wrapped, including Sound Status, Listening Place, Audio Twin, Time Machine, and more. more…",
+      "text": "Following the launch of Apple Music Replay on Tuesday, Spotify today officially launched Spotify Wrapped 2026. As always, Spotify Wrapped allows you to view your top songs, artists, albums, and more for the year in an easily shareable format. This year, Spotify has also debuted a bunch of new features for Wrapped, including Sound Status, Listening Place, Audio Twin, Time Machine, and more. more…",
+      "time": "2026-12-02T13:33:58+00:00",
+      "title": "Spotify Wrapped 2026 now available: Listening Place, Audio Twin, Time Machine, more"
+    },
+    {
+      "category": "影视",
+      "day": "2026-12-02",
+      "id": "trial-259c7ef1ba629e619a02",
+      "image": "https://www.whats-on-netflix.com/wp-content/uploads/2026/12/one-piece-wano-country-part-1-is-coming-to-netflix-december-2026.jpg",
+      "link": "https://www.whats-on-netflix.com/news/anime/one-piece-anime-wano-country-arc-netflix-release/",
+      "section": "play",
+      "source": "whats-on-netflix",
+      "source_name": "What's on Netflix",
+      "summary": "Netflix is about to hit a massive anime milestone as Part 1 of the highly anticipated Wano Country Arc arrives just before the end of the year.",
+      "text": "Netflix is about to hit a massive anime milestone as Part 1 of the highly anticipated Wano Country Arc arrives just before the end of the year.",
+      "time": "2026-12-02T13:28:12+00:00",
+      "title": "The ‘One Piece’ Anime Finally Brings the Wano Country Arc to Netflix in December 2026"
+    },
+    {
       "category": "游戏",
       "day": "2026-12-02",
       "id": "trial-3178fad3349e54004175",
