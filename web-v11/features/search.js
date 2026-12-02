@@ -155,7 +155,7 @@ function mount(el, ctx) {
   function open() {
     if (!canOpen()) return;
     if (el.classList.contains('on')) { input.focus(); return; }
-    if (ctx && typeof ctx.cancelOpen === 'function') ctx.cancelOpen();
+    ctx?.cancelSearchOpen?.();
     el.classList.add('on');
     render('', []);
     input.value = '';
@@ -163,14 +163,14 @@ function mount(el, ctx) {
   }
 
   function close() {
-    if (ctx && typeof ctx.cancelOpen === 'function') ctx.cancelOpen();
+    ctx?.cancelSearchOpen?.();
     el.classList.remove('on');
     input.value = '';
     render('', []);
   }
 
   input.addEventListener('input', () => {
-    if (ctx && typeof ctx.cancelOpen === 'function') ctx.cancelOpen();
+    ctx?.cancelSearchOpen?.();
     run();
   });
   closeBtn.addEventListener('click', close);
@@ -180,7 +180,7 @@ function mount(el, ctx) {
     const item = entries.find((it) => it.id === row.getAttribute('data-item-id'));
     if (item) {
       // 不清空搜索词和结果：详情里返回时外壳会把搜索层连同结果、滚动位置一起恢复
-      openItem(item);
+      openItem(item, {fromSearch: true});
       el.classList.remove('on');
     }
   });
