@@ -1,6 +1,20 @@
 {
   "messages": [
     {
+      "category": "苹果数码",
+      "day": "2026-12-02",
+      "id": "trial-6207ccd95edd10d76b0f",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2025/05/Apple-ordered-to-pay-patent-troll-Optis-502M-despite-threat-to-leave-UK-market.jpg?quality=82&strip=all&w=1600",
+      "link": "https://9to5mac.com/2026/12/02/apple-wins-appeal-in-502m-optis-patent-case-due-to-two-mistakes-by-court/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "Back in May of last year, a British court ordered Apple to pay Optis $502M plus interest for the use of patents purchased by the company. That award has now been overturned by the UK’s Supreme Court. The new ruling said that the lower court made two mistakes when it increased the award to the patent troll from $56M to $502M … more…",
+      "text": "Back in May of last year, a British court ordered Apple to pay Optis $502M plus interest for the use of patents purchased by the company. That award has now been overturned by the UK’s Supreme Court. The new ruling said that the lower court made two mistakes when it increased the award to the patent troll from $56M to $502M … more…",
+      "time": "2026-12-02T12:01:59+00:00",
+      "title": "Apple wins appeal in $502M Optis patent case due to two mistakes by court"
+    },
+    {
       "category": "观星",
       "day": "2026-12-02",
       "id": "trial-704c2a2ac3490ca56c6c",
@@ -27,6 +41,20 @@
       "text": "Lee Jun Hyuk returns to Netflix in a new supernatural horror series about a priest battling evil spirits at a highly competitive high school.",
       "time": "2026-12-02T10:44:03+00:00",
       "title": "Supernatural Horror K-Drama ‘Excitatio’ Eyes Global Netflix Release in January 2027"
+    },
+    {
+      "category": "观星",
+      "day": "2026-12-02",
+      "id": "trial-a9c7294ae856a4e35f8c",
+      "image": "",
+      "link": "https://earthsky.org/brightest-stars/mira-quite-wonderful/",
+      "section": "play",
+      "source": "earthsky",
+      "source_name": "EarthSky",
+      "summary": "Catch elusive wonderful Mira, a famous variable star in the constellation Cetus, at its maximum brightness in January 2027. The post See Mira the Wonderful in the evening sky now! first appeared on EarthSky .",
+      "text": "Catch elusive wonderful Mira, a famous variable star in the constellation Cetus, at its maximum brightness in January 2027. The post See Mira the Wonderful in the evening sky now! first appeared on EarthSky .",
+      "time": "2026-12-02T10:05:00+00:00",
+      "title": "See Mira the Wonderful in the evening sky now!"
     },
     {
       "category": "软件与 App",
