@@ -151,8 +151,15 @@
   const ctx = {
     dataBase: DATA,
     get now() { return new Date(); },
-    openItem: (it) => { const list = pendingList; pendingList = null; return openItem(it, {list}); },
-    cancelOpen: () => { openSeq++; navSeq++; },
+    openItem: (it, {fromSearch = false} = {}) => {
+      const list = pendingList; pendingList = null;
+      return openItem(it, {list, fromSearch});
+    },
+    cancelSearchOpen: () => {
+      if (searchOpenSeq !== openSeq) return;
+      searchOpenSeq = null;
+      openSeq++; navSeq++;
+    },
     toast: (t) => toast(t),
     fetch: (u, o) => fetch(u, o),
     searchButton: null,
@@ -1017,6 +1024,7 @@
   // 异步读完发现已不是最新一次，就丢弃结果（不打开详情、不改地址栏），包括正文还没显示的情况
   let openSeq = 0;
   let navSeq = 0;       // 仅用户导航递增，刷新不递增；用于区分刷新取消的深链与更新的用户导航
+  let searchOpenSeq = null;  // 仅搜索结果发起、仍可被搜索作废的详情打开
   let articleGen = 0;   // 每次实际打开/关闭正文时递增，给右滑关闭动画绑定当前正文实例
   // Release metadata may choose a disposition, but cannot add a route to this inventory.
   // Keep in sync with rebang/site/legacy_bbc.py; covered by the historical snapshot check.
@@ -1076,6 +1084,7 @@
     if (!id) return;
     const seq = ++openSeq;
     const myNav = ++navSeq;
+    searchOpenSeq = opts.fromSearch ? seq : null;
     // 进入 await 之前先记下返回位置：调用方（如搜索）可能紧接着就把自己的层收起来
     const ret = !opts.fromPop && !(articleOpen && articleId === id) ? (articleOpen ? returnState : captureScroll()) : null;
     // 先按 id 经 id-index 读本次发布的完整条目（被折叠的条目在 merged.json 里，带正文和「今日重点」标）；
@@ -1083,6 +1092,7 @@
     const proof = meta?.legacy_bbc;
     const legacy = opts.deepLink && legacyBbcIds.has(id) && proof?.decisions && Object.prototype.hasOwnProperty.call(proof.decisions, id);
     const resolved = legacy ? await resolveLegacyBbc(id, proof) : {item: await findItem(id)};
+    if (searchOpenSeq === seq) searchOpenSeq = null;
     if (legacy && proof !== meta?.legacy_bbc) return;
     if (seq !== openSeq) {
       if ((opts.fromPop || opts.replaceHash) && myNav === navSeq && L.parseItemHash(location.hash) === id) {
@@ -1791,7 +1801,10 @@
         if (dropOpen()) closeDrop();
         else if ($('#actSheet').classList.contains('on')) closeSheet();
         else if ($('#cardMenu').classList.contains('on')) closeMenu();
-        else if (articleOpen) closeArticle();
+        else if ($('#search-panel').classList.contains('on')) {
+          e.preventDefault();
+          mounted.search?.close();
+        } else if (articleOpen) closeArticle();
       } else if (!inField && articleOpen && !dropOpen() && !$('#actSheet').classList.contains('on') && !$('#cardMenu').classList.contains('on') && !$('#healthView').open && !$('#search-panel').classList.contains('on')) {
         if (e.key === 'ArrowLeft') step(-1);
         else if (e.key === 'ArrowRight') step(1);
