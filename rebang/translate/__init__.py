@@ -15,6 +15,7 @@
 import fcntl
 import hashlib
 import json
+import logging
 import os
 import subprocess
 from pathlib import Path
@@ -24,6 +25,7 @@ from rebang.chinese_news import chinese_text
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CACHE = ROOT / 'var' / 'rebang' / 'translate' / 'cache.json'
 LABEL = '机器翻译'
+_LOG = logging.getLogger(__name__)
 
 
 def text_key(text, src_lang='en'):
@@ -34,20 +36,10 @@ class Cache:
     def __init__(self, path=None):
         self.path = Path(path or os.environ.get('REBANG_TRANSLATE_CACHE') or DEFAULT_CACHE)
         self.pending_path = self.path.with_name('pending.json')
-        self.entries = {}
-        self.pending = {}
         self._dirty_entries = set()  # 本实例新写的译文 / 新排的待译，保存时只合并这些键
         self._dirty_pending = set()
-        if self.path.exists():
-            try:
-                self.entries = json.loads(self.path.read_text(encoding='utf-8')).get('entries', {})
-            except (ValueError, OSError):
-                self.entries = {}
-        if self.pending_path.exists():
-            try:
-                self.pending = json.loads(self.pending_path.read_text(encoding='utf-8')).get('pending', {})
-            except (ValueError, OSError):
-                self.pending = {}
+        self.entries = _read_section(self.path, 'entries', tolerate_io=True)
+        self.pending = _read_section(self.pending_path, 'pending', tolerate_io=True)
         # 上次中断在两份文件之间时，已译的不要再排进待译（避免重复付费请求）
         self.pending = {k: v for k, v in self.pending.items() if k not in self.entries}
 
@@ -80,31 +72,71 @@ class Cache:
             self._merge_and_write()
 
     def _merge_and_write(self):
-        disk = Cache.__new__(Cache)
-        disk.path, disk.pending_path = self.path, self.pending_path
-        # 盘上文件存在却读不了（权限等）就报错，不能当成空缓存整份覆盖；内容坏掉（JSON 错）沿用旧行为当空
-        disk.entries = _read_section(self.path, 'entries')
-        disk.pending = _read_section(self.pending_path, 'pending')
+        # 文件因权限等原因读不了时不覆盖。内容损坏则只合并可用的条目。
+        entries = _read_section(self.path, 'entries')
         mine = {k: self.entries[k] for k in self._dirty_entries if k in self.entries}
-        self.entries = {**disk.entries, **mine}
-        pending = dict(disk.pending)
+        self.entries = {**entries, **mine}
+        # 先提交已得译文，再处理待译文件。下次读取会过滤仍留在待译文件里的已译条目。
+        _write_atomic(self.path, {'schema': 'rebang.translate-cache/1', 'entries': self.entries})
+
+        pending = _read_section(self.pending_path, 'pending')
         for k in self._dirty_pending:
             if k in self.pending:
                 pending[k] = {**self.pending[k], **pending.get(k, {})}  # 盘上已有的 kind 等优先
         self.pending = {k: v for k, v in pending.items() if k not in self.entries}
-        _write_atomic(self.path, {'schema': 'rebang.translate-cache/1', 'entries': self.entries})
         _write_atomic(self.pending_path, {'schema': 'rebang.translate-pending/1', 'pending': self.pending})
 
 
-def _read_section(path, section):
+def _read_section(path, section, *, tolerate_io=False):
     try:
-        raw = path.read_text(encoding='utf-8')
+        document = json.loads(path.read_text(encoding='utf-8'))
     except FileNotFoundError:
         return {}
-    try:
-        return json.loads(raw).get(section, {})
-    except (ValueError, AttributeError):
+    except OSError:
+        if not tolerate_io:
+            raise
+        _LOG.warning('Could not read translation cache section %s', section)
         return {}
+    except (ValueError, RecursionError):
+        _LOG.warning('Ignoring malformed translation cache section %s', section)
+        return {}
+    rows = document.get(section, {}) if isinstance(document, dict) else None
+    if not isinstance(rows, dict):
+        _LOG.warning('Ignoring malformed translation cache section %s', section)
+        return {}
+
+    valid = {}
+    for key, row in rows.items():
+        clean = _cache_row(key, row, section)
+        if clean is not None:
+            valid[key] = clean
+    skipped = len(rows) - len(valid)
+    if skipped:
+        _LOG.warning('Ignored %d invalid translation cache rows in %s', skipped, section)
+    return valid
+
+
+def _cache_row(key, row, section):
+    if not isinstance(row, dict):
+        return None
+    src, lang = row.get('src'), row.get('src_lang', 'en')
+    if not isinstance(src, str) or not isinstance(lang, str) or not lang.strip():
+        return None
+    if section == 'entries':
+        zh, engine = row.get('zh'), row.get('engine')
+        if not all(isinstance(value, str) and value.strip() for value in (zh, engine)):
+            return None
+    elif 'key' in row or (row.get('kind') is not None and not isinstance(row['kind'], str)):
+        # The pending export derives key from the map, never from row metadata.
+        return None
+    try:
+        if key != text_key(src, lang):
+            return None
+        # 检查整条记录，避免额外字段中的坏字符或深嵌套在合并写回时污染其它条目。
+        json.dumps(row, ensure_ascii=False).encode('utf-8')
+    except (ValueError, RecursionError):
+        return None
+    return {**row, 'src_lang': lang}
 
 
 def _write_atomic(path, data):

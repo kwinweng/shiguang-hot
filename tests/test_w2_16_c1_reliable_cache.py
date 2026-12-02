@@ -51,13 +51,15 @@ def fill(path, store, monkeypatch, damage_during_send=None):
     assert ingest(path)['title'] == ZH
 
 
-@pytest.mark.parametrize('damage', ['missing-engine', 'surrogate', 'truncated-json'])
+@pytest.mark.parametrize('damage', ['missing-engine', 'surrogate', 'truncated-json', 'invalid-utf8'])
 def test_ingest_skips_bad_entry_and_first_fill_persists(tmp_path, monkeypatch, ordinary_runner, caplog, damage):
     cache = Cache(tmp_path / 'cache.json')
     cache.put('Healthy cached title', 'en', '已有健康译文', 'synthetic')
     cache.save()
     if damage == 'truncated-json':
         cache.path.write_text('{"entries": {', encoding='utf-8')
+    elif damage == 'invalid-utf8':
+        cache.path.write_bytes(b'{"entries": {"\xff": {}}}')
     else:
         doc = json.loads(cache.path.read_text(encoding='utf-8'))
         row = {'src': TITLE, 'src_lang': 'en', 'zh': '坏条目'}
@@ -71,16 +73,17 @@ def test_ingest_skips_bad_entry_and_first_fill_persists(tmp_path, monkeypatch, o
     assert any(record.levelname == 'WARNING' and record.name == 'rebang.translate' for record in caplog.records)
     assert TITLE not in caplog.text
     fill(cache.path, ordinary_runner, monkeypatch)
-    if damage != 'truncated-json':
+    if damage in ('missing-engine', 'surrogate'):
         assert ingest(cache.path, 'Healthy cached title')['title'] == '已有健康译文'
 
 
-def test_bad_pending_field_does_not_block_first_fill(tmp_path, monkeypatch, ordinary_runner, caplog):
+@pytest.mark.parametrize('field', ['kind', 'key'])
+def test_bad_pending_field_does_not_block_first_fill(tmp_path, monkeypatch, ordinary_runner, caplog, field):
     cache = Cache(tmp_path / 'cache.json')
     cache.want(TITLE, 'en', 'title')
     cache.save()
     doc = json.loads(cache.pending_path.read_text(encoding='utf-8'))
-    doc['pending'][text_key('Broken pending')] = {'src': 'Broken pending', 'src_lang': 'en', 'kind': []}
+    doc['pending'][text_key('Broken pending')] = {'src': 'Broken pending', 'src_lang': 'en', field: []}
     cache.pending_path.write_text(json.dumps(doc), encoding='utf-8')
 
     fill(cache.path, ordinary_runner, monkeypatch)
