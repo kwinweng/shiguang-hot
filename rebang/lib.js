@@ -327,7 +327,8 @@
       if (coverOk(im)) {
         // A2：新闻配图、视频封面放在标题上方，保留原比例；视频只标出来，不自动播
         const ratio = sized ? ` style="aspect-ratio:${w}/${h}"` : '';
-        return `<article class="feed-row cover" data-id="${esc(item.id)}"><div class="thumb${video ? ' video' : ''}"${ratio}>${img}${badge}</div><div class="f-main">${body}</div></article>`;
+        const srcTag = item.source_name ? `<span class="thumb-src" aria-hidden="true">${esc(item.source_name)}</span>` : '';
+        return `<article class="feed-row cover" data-id="${esc(item.id)}"><div class="thumb${video ? ' video' : ''}"${ratio}>${img}${badge}${srcTag}</div><div class="f-main">${body}</div></article>`;
       }
       return `<article class="feed-row" data-id="${esc(item.id)}"><div class="f-main">${body}</div><div class="thumb${video ? ' video' : ''}">${img}${badge}</div></article>`;
     }
@@ -352,7 +353,12 @@
   }
   function heroHTML(item) {
     const d = display(item);
-    return `<article class="hero" data-id="${esc(item.id)}"><img src="${esc(item.image.url)}" alt="" data-zoom="${esc(item.image.url)}"><div class="cap"><div class="src">${esc(item.source_name)}${d.translated ? ' · ' + esc(d.label) : ''}</div><h3>${esc(d.title)}</h3>${wordCountHTML(item, d)}${dupHTML(item)}</div></article>`;
+    const ex = excerpt(d.summary, d.title);
+    const kicker = item.highlight ? '✦ 重点' : '✦ 焦点';
+    const kickerFull = item.highlight ? '✦ 今日重点' : '✦ 今日焦点';
+    const when = fmtWhen(item.published_at);
+    const sum = ex.text ? `<p class="hero-sum">${esc(ex.text)}</p>` : '';
+    return `<article class="hero" data-id="${esc(item.id)}"><div class="hero-media" data-tag="${esc(kicker)}" data-src="${esc(item.source_name || '')}"><img src="${esc(item.image.url)}" alt="" data-zoom="${esc(item.image.url)}"></div><div class="cap"><span class="hero-kicker">${kickerFull}</span><div class="src">${esc(item.source_name)}${d.translated ? ' · ' + esc(d.label) : ''}</div><h3>${esc(d.title)}</h3>${sum}<div class="hero-foot"><span class="hero-src">${esc(item.source_name)}</span>${when ? `<span class="hero-when">${esc(when)}</span>` : ''}${wordCountHTML(item, d)}</div>${dupHTML(item)}</div></article>`;
   }
   function bannerHTML(slug, items) {
     if (!items || !items.length) return '';
