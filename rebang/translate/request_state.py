@@ -1,0 +1,154 @@
+"""Private coordination for translation requests shared by multiple processes.
+
+Provision once with create() in a dedicated private directory outside build inputs
+and outputs. Opening an existing store never creates or repairs it.
+"""
+
+import hashlib
+import json
+import os
+import secrets
+import sqlite3
+import stat
+from contextlib import closing, contextmanager
+from dataclasses import dataclass
+from pathlib import Path
+
+
+_SCHEMA = """CREATE TABLE requests (
+    key TEXT PRIMARY KEY,
+    version INTEGER NOT NULL CHECK (version >= 1),
+    status TEXT NOT NULL CHECK (status IN ('in_progress', 'completed', 'failed', 'unknown')),
+    nonce TEXT CHECK ((status = 'in_progress') = (nonce IS NOT NULL)),
+    translation TEXT CHECK ((status = 'completed') = (translation IS NOT NULL))
+) WITHOUT ROWID"""
+
+
+class StoreUnavailable(RuntimeError):
+    """The store could not confirm the operation. Do not send a request."""
+
+
+@dataclass(frozen=True)
+class RequestState:
+    status: str
+    version: int
+
+
+@dataclass(frozen=True)
+class ClaimTicket:
+    key: str
+    version: int
+    nonce: str
+
+
+@dataclass(frozen=True)
+class Claim:
+    state: RequestState
+    ticket: ClaimTicket | None = None
+
+
+def request_key(text: str, source: str, target: str) -> str:
+    """Hash the exact source text and ordered language pair."""
+    encoded = json.dumps([text, source, target], ensure_ascii=False, separators=(',', ':'))
+    return hashlib.sha256(encoded.encode('utf-8', errors='surrogatepass')).hexdigest()
+
+
+class RequestStore:
+    def __init__(self, path: Path, *, timeout: float = 5):
+        self.path = Path(path).absolute()
+        self.timeout = timeout
+
+    @classmethod
+    def create(cls, path: Path) -> 'RequestStore':
+        """Explicitly initialize a new file. Any existing path is an error."""
+        store = cls(path)
+        try:
+            os.close(os.open(store.path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600))
+        except OSError as exc:
+            raise StoreUnavailable('Cannot create private request store') from exc
+        with store._transaction(initialize=True) as db:
+            db.execute(_SCHEMA)
+        return store
+
+    @contextmanager
+    def _transaction(self, *, write=False, initialize=False):
+        try:
+            info = self.path.lstat()
+            if not stat.S_ISREG(info.st_mode) or info.st_uid != os.geteuid() or info.st_mode & 0o077:
+                raise StoreUnavailable('Request store must be an owner-only regular file')
+            uri = self.path.as_uri() + '?mode=rw'
+            with closing(sqlite3.connect(uri, uri=True, timeout=self.timeout)) as db, db:
+                db.execute('BEGIN IMMEDIATE' if write or initialize else 'BEGIN')
+                if not initialize:
+                    schema = db.execute('SELECT sql FROM sqlite_schema').fetchall()
+                    if schema != [(_SCHEMA,)] or db.execute('PRAGMA quick_check').fetchall() != [('ok',)]:
+                        raise StoreUnavailable('Invalid request store schema or contents')
+                yield db
+        except (OSError, sqlite3.Error) as exc:
+            raise StoreUnavailable('Private request store unavailable') from exc
+
+    @staticmethod
+    def _state(db, key):
+        row = db.execute('SELECT status, version FROM requests WHERE key = ?', (key,)).fetchone()
+        return RequestState(*row) if row else None
+
+    def state(self, key: str) -> RequestState | None:
+        """Ordinary read view. Includes only status and version."""
+        with self._transaction() as db:
+            return self._state(db, key)
+
+    def claim(self, key: str) -> Claim:
+        """Return a send ticket only for a first claim that has committed."""
+        with self._transaction(write=True) as db:
+            current = self._state(db, key)
+            if current is not None:
+                return Claim(current)
+            ticket = ClaimTicket(key, 1, secrets.token_hex(16))
+            db.execute("INSERT INTO requests (key, version, status, nonce) VALUES (?, ?, 'in_progress', ?)",
+                       (ticket.key, ticket.version, ticket.nonce))
+            return Claim(RequestState('in_progress', ticket.version), ticket)
+
+    def finish(self, ticket: ClaimTicket, status: str, translation: str | None = None) -> bool:
+        """Settle the current claim. False means the ticket is no longer valid."""
+        if status == 'completed':
+            if not isinstance(translation, str) or not translation:
+                raise ValueError('Completion requires private translation text')
+        elif status not in ('failed', 'unknown') or translation is not None:
+            raise ValueError('Invalid claim outcome')
+        with self._transaction(write=True) as db:
+            result = db.execute('''
+                UPDATE requests
+                SET version = version + 1, status = ?, nonce = NULL, translation = ?
+                WHERE key = ? AND version = ? AND status = 'in_progress' AND nonce = ?
+            ''', (status, translation, ticket.key, ticket.version, ticket.nonce))
+            return result.rowcount == 1
+
+    def mark_abandoned(self, key: str, version: int, *, executor_exited: bool) -> bool:
+        """Record unknown only after the caller confirms the original executor exited."""
+        if executor_exited is not True:
+            return False
+        with self._transaction(write=True) as db:
+            result = db.execute('''
+                UPDATE requests
+                SET version = version + 1, status = 'unknown', nonce = NULL
+                WHERE key = ? AND version = ? AND status = 'in_progress'
+            ''', (key, version))
+            return result.rowcount == 1
+
+    def backfill(self, key: str, version: int, translation: str) -> bool:
+        """Store a private result against the version observed by a trusted caller."""
+        if not isinstance(translation, str) or not translation:
+            raise ValueError('Backfill requires private translation text')
+        with self._transaction(write=True) as db:
+            result = db.execute('''
+                UPDATE requests
+                SET version = version + 1, status = 'completed', nonce = NULL, translation = ?
+                WHERE key = ? AND version = ?
+            ''', (translation, key, version))
+            return result.rowcount == 1
+
+    def private_result(self, key: str) -> str | None:
+        """Read the private result for a trusted caller. Never feed the ordinary cache."""
+        with self._transaction() as db:
+            row = db.execute('SELECT translation FROM requests WHERE key = ?', (key,)).fetchone()
+            return row[0] if row else None
