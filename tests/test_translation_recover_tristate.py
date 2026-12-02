@@ -134,6 +134,25 @@ def test_whitespace_around_fence_preserves_complete_reply(translate_reply, finis
     assert translate_reply(content, finish) == (['甲', '乙', '丙'], ['completed'] * 3, None)
 
 
+@pytest.mark.parametrize(('before', 'after'), [('　', ''), ('', '　'), (' ', ' ')])
+@pytest.mark.parametrize('fenced', [False, True])
+def test_unicode_whitespace_outside_reply_preserves_translations(translate_reply, before, after, fenced):
+    body = '{"1":"甲","2":"乙","3":"丙"}'
+    if fenced:
+        body = '```json\n' + body + '\n```'
+
+    assert translate_reply(before + body + after, None) == (['甲', '乙', '丙'], ['completed'] * 3, None)
+
+
+@pytest.mark.parametrize('tail', ['　"2":"乙","3":"丙"}\n```', ' '])
+def test_unicode_whitespace_inside_reply_is_not_a_json_separator(translate_reply, tail):
+    translations, statuses, error = translate_reply('```json\n{"1":"甲",' + tail, 'length')
+
+    assert translations == [None] * 3
+    assert statuses == ['unknown'] * 3
+    assert error
+
+
 def test_whitespace_around_opening_fence_preserves_truncated_reply(translate_reply):
     content = ' \t\r\n```json \t\r\n\t{"1":"甲","3":"丙", "2": [\r\n\t '
 

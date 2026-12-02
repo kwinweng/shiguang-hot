@@ -77,7 +77,7 @@ def token_at(text, pos):
 def parse_reply(content):
     if not isinstance(content, str):
         return ParsedReply(ReplyState.INVALID)
-    text = content.lstrip(' \t\r\n')
+    text = content.lstrip()
     fenced = text.startswith('```')
     if fenced:
         opening, _, text = text.partition('\n')
@@ -137,6 +137,8 @@ def parse_reply(content):
         # A repeated key with an unfinished value has no confirmed translation.
         return ParsedReply(ReplyState.TRUNCATED, {k: v for k, v in slots.items() if k not in duplicates})
     trailing = CLOSE_FENCE if fenced else SPACE
-    if trailing.fullmatch(text, pos) is None:
+    # Only strip outer whitespace after seeing the object's closing brace.
+    # Stripping earlier could disguise invalid syntax as a valid EOF prefix.
+    if trailing.fullmatch(text[pos:].rstrip()) is None:
         return ParsedReply(ReplyState.INVALID)
     return ParsedReply(ReplyState.COMPLETE, slots)
