@@ -1,7 +1,7 @@
 # 拾光资讯 v11 模块说明
 
 各模块的入口、输入输出、约束和已知缺口。字段定义以 [`CONTRACT.md`](CONTRACT.md) 为准，发布与服务器见 [`OPERATIONS.md`](OPERATIONS.md)。
-一键全流程是 `sh tools/rebang_refresh.sh`，下面的命令都是它会调用的单步。所有 `var/rebang/`、`site-v11/` 产物都不进 git。
+本地采集和建站入口是 `sh tools/rebang_refresh.sh --no-publish`，下面的命令都是它会调用的单步。所有 `var/rebang/`、`site-v11/` 产物都不进 git。
 
 （本文件合并了 11/15 各功能分支的任务卡与执行记录；原任务卡已删除，见 Git 历史。）
 
@@ -11,7 +11,7 @@
 tg.db（旧站采集写入）──┐
 t.me 公开页 → tgmeta ──┼→ ingest → var/rebang/in/ingest.json ─┐
 官方订阅 / Trending ───┤                                        │
-今日重点原稿（仅打标）──┘                                       ├→ rebang.site → site-v11/ → publish_pages.sh（gh-pages 的 rebang/）
+今日重点原稿（仅打标）──┘                                       ├→ rebang.site → site-v11/ → Mini 打包发布（gh-pages 的 rebang/）
 百度 / 知乎 / B 站 → hotsearch → var/rebang/in/hotsearch.json ──┤
 博客 / Wechat2RSS / X dump → bloggers → var/rebang/in/bloggers.json ┘
                      翻译缓存 var/rebang/translate/cache.json（ingest、bloggers 入库时自动套用）

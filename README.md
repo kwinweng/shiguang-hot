@@ -23,22 +23,21 @@
 | 要找 | 在哪 |
 |---|---|
 | v11 频道、来源、博主、热搜配置 | `rebang/contract/channels.json`、`bloggers.json`、`hotsearch.json`；校验 `rebang/contract/schema.py` |
-| v11 一键刷新（抓取 → 建站 → 发布） | `tools/rebang_refresh.sh` |
+| v11 本地刷新（抓取 → 建站，不推送） | `tools/rebang_refresh.sh --no-publish` |
 | v11 静态站构建 | `rebang/site/`（`python3 -m rebang.site`） |
 | v11 前端 | `web-v11/index.html`、`app.js`、`lib.js`、`app.css`、`features/`（收藏、搜索） |
 | v11 图标（标签页 / 主屏 / 启动图 / 分享图；顶栏不用） | `web-v11/brand/`、`tools/build_rebang_icons.py` |
 | 8:30 今日重点私聊稿 | `rebang/push/`（`python3 -m rebang.push --dry-run`） |
 | 英文翻译回填 | `rebang/translate/`（`python3 -m rebang.translate pending` / `fill`） |
 | TG 采集（写 `tg.db`）、旧站构建 | `pipeline.py`、`shiguang/ingest/telegram.py`、`shiguang/site/build.py` |
-| 采集 + 数据提交 + 发布 gh-pages | `tools/box_scrape.sh` → `tools/persist_action_data.sh` → `tools/publish_pages.sh` |
+| 采集 + 数据提交 + 发布 gh-pages | `tools/mac_publish.sh`（专用 Mini 发布工作区） |
 | 服务器接收端 | `deploy/news-sync.sh`、`.service`、`.timer` |
 | 测试 | `tests/`（`python3 -m pytest -q`；`node --test tests/*.test.js`） |
 
 ## 常用命令
 
 ```sh
-sh tools/rebang_refresh.sh                 # v11 全流程（生产克隆里跑会发布）
-sh tools/rebang_refresh.sh --no-publish    # 只抓取和建站
+sh tools/rebang_refresh.sh --no-publish    # 本地抓取和建站，不推送；不要在专用发布工作区运行
 python3 -m rebang.site --out /tmp/site-v11 # 只建站（无 var/rebang/in 时读测试样例）
 NO_FETCH=1 python3 pipeline.py             # 旧站离线构建到 site/
 python3 -m pytest -q && node --test tests/*.test.js

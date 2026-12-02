@@ -115,24 +115,22 @@ def execute(args):
         subprocess.run(['git', 'merge', '--ff-only', 'origin/main'], cwd=root, check=True)
     run_pipeline(root)
     subprocess.run(['sh', 'tools/persist_action_data.sh'], cwd=root, check=True)
-    build_info = [sys.executable, 'tools/write_build_info.py']
-    if args.no_publish:
-        # The next stage may publish only after this round has recorded its build inputs.
-        subprocess.run(build_info, cwd=root, check=True)
-        return
-    try:
-        subprocess.run(build_info, cwd=root, check=True)
-        subprocess.run(['sh', 'tools/publish_pages.sh', '--already-built'], cwd=root, check=True)
-    except Exception as error:
-        print(f'Pages publish failed (data persistence succeeded): {error}', flush=True)
+    subprocess.run([sys.executable, 'tools/write_build_info.py'], cwd=root, check=True)
 
 
 def main(argv=None):
     args = arguments(argv)
+    allowed = args.no_publish or args.test_dir is not None
+    refusal = 'Box publish mode disabled: use the verified Mini publisher, or pass --no-publish or --test-dir'
     if args.dry_run:
         print(f'checkout={args.checkout} output={args.test_dir or args.checkout} limit={args.limit} '
-              f'push={not bool(args.test_dir)} pages={not (args.no_publish or args.test_dir)}; dry-run: no execution')
+              f'push={args.no_publish} pages=False; dry-run: no execution')
+        if not allowed:
+            print(refusal)
         return 0
+    if not allowed:
+        print(refusal, file=sys.stderr)
+        return 2
     logs = (args.log_dir or args.checkout / 'logs/box-scrape').resolve()
     logs.mkdir(parents=True, exist_ok=True)
     os.environ['TZ'] = 'Asia/Shanghai'

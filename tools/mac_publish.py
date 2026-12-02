@@ -382,13 +382,12 @@ def run_cycle(code_sha, state, lock):
             run('git', 'archive', '--format=tar', f'--output={archive}', commit)
             run('tar', '-xf', str(archive), '-C', str(directory))
         candidate = work / 'candidate'
-        if refresh_env:
-            # Do not publish a package that cannot be the next round's verified parent.
-            packed_index = search_index(pages_next, 'candidate')
-            received_index = candidate / SEARCH_PATH
-            if (received_index.is_symlink() or not received_index.is_file()
-                    or received_index.read_bytes() != packed_index):
-                raise RuntimeError('Pages candidate search index differs from its archived copy')
+        # Do not publish a package that cannot be the next round's verified parent.
+        packed_index = search_index(pages_next, 'candidate')
+        received_index = candidate / SEARCH_PATH
+        if (received_index.is_symlink() or not received_index.is_file()
+                or received_index.read_bytes() != packed_index):
+            raise RuntimeError('Pages candidate search index differs from its archived copy')
         run('bash', 'deploy/news-sync.sh', '--source', str(candidate), '--target', str(work / 'baseline'),
             '--dry-run', '--work-dir', str(work))
         if (json.loads((candidate / 'build-info.json').read_text()) != info

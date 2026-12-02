@@ -1,9 +1,9 @@
 #!/bin/sh
 # 拾光资讯 v11 定时刷新（不需要任何 token / 模型）：
 #   t.me 附加信息 → TG/RSS/官方源入库 → 热搜 + 按日归档 → 博主（博客、公众号、即刻、YouTube；微博未配置时只记录状态；X 只读 var/rebang/x-dump 里已有的转储）
-#   → 翻译缓存回填（入库时自动查 var/rebang/translate/cache.json）→ 建站 site-v11/ → 发布 gh-pages（rebang/ 子目录）
-# 幂等、加锁，可每 30 分钟跑一次。任何一步失败：保留上一份数据继续往下走；建站失败则不替换 site-v11、不发布。
-# 用法：sh tools/rebang_refresh.sh [--no-publish] [--no-fetch]
+#   → 翻译缓存回填（入库时自动查 var/rebang/translate/cache.json）→ 建站 site-v11/
+# 幂等、加锁，可每 30 分钟跑一次。任何一步失败：保留上一份数据继续往下走；建站失败则不替换 site-v11。发布由 Mini 负责。
+# 用法：sh tools/rebang_refresh.sh --no-publish [--no-fetch]
 #   环境：BOX_PYTHON（默认 python3）、REBANG_PUBLIC_BASE（默认 https://news.kwinweng.com/，站点由 nginx 从 rebang/ 子目录挂在根路径）
 set -eu
 root=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
@@ -19,6 +19,10 @@ for option in "$@"; do
         *) echo "unknown option: $option" >&2; exit 2 ;;
     esac
 done
+if [ "$publish" = 1 ]; then
+    echo 'refresh refused: use the verified Mini publisher, or pass --no-publish for local refresh' >&2
+    exit 2
+fi
 export TZ=Asia/Shanghai
 mkdir -p var/rebang/in var/rebang/cache var/rebang/logs
 exec 9>>var/rebang/.refresh.lock
@@ -63,24 +67,6 @@ build() {
     if [ -d site-v11 ]; then mv site-v11 site-v11.prev || { rm -rf "$tmp"; return 1; }; fi
     mv "$tmp" site-v11 || { [ -d site-v11.prev ] && [ ! -e site-v11 ] && mv site-v11.prev site-v11; rm -rf "$tmp"; return 1; }
 }
-pub() {
-    if [ ! -f site/index.html ] || [ ! -f site/build-info.json ]; then
-        echo 'old public site/ not built yet (tools/box_scrape.sh builds it); skip publish'; return 1
-    fi
-    # 与 box_scrape（旧站抓取发布）共用同一把锁，避免两边同时动 git worktree / gh-pages
-    "$PY" - <<'PYEOF'
-import fcntl, subprocess, sys, time
-with open('.box-scrape.lock', 'a') as lock:
-    for _ in range(90):
-        try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB); break
-        except BlockingIOError:
-            time.sleep(10)
-    else:
-        print('box scrape still running after 15 min; skip publish'); sys.exit(1)
-    sys.exit(subprocess.run(['sh', 'tools/publish_pages.sh', '--already-built']).returncode)
-PYEOF
-}
 start=$(date '+%F %T %z')
 if [ "$fetch" = 1 ]; then
     step tgmeta "$PY" -m rebang.tgmeta
@@ -88,10 +74,7 @@ if [ "$fetch" = 1 ]; then
     step bloggers bloggers
 fi
 step ingest ingest
-built=0
-step build build && built=1
-case " $failed " in *" build "*) built=0 ;; esac
-if [ "$publish" = 1 ] && [ "$built" = 1 ]; then step publish pub; fi
+step build build
 printf '{"start": "%s", "end": "%s", "failed": "%s", "log": "%s"}\n' "$start" "$(date '+%F %T %z')" "${failed# }" "$log" > "$status"
 find var/rebang/logs -name 'refresh-*.log' -mtime +7 -delete 2>/dev/null || true
 [ -z "$failed" ]

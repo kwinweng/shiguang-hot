@@ -88,7 +88,7 @@ class BoxScrapeTests(unittest.TestCase):
              patch.object(box_scrape.subprocess, 'run') as run, \
              patch.object(box_scrape, 'run_pipeline', side_effect=RuntimeError('failed')):
             with self.assertRaises(RuntimeError):
-                box_scrape.execute(self.args())
+                box_scrape.execute(self.args('--no-publish'))
         self.assertEqual([call.args[0][1] for call in run.call_args_list], ['fetch', 'merge'])
 
     def test_shell_entry_point_dry_run_is_offline(self):
@@ -199,20 +199,30 @@ main()
         self.assertIn('dry-run=1', result.stdout)
         self.assertFalse(git('ls-remote', '--heads', 'origin', 'gh-pages'))
 
-    def test_publish_failure_preserves_persistence_success(self):
-        calls = []
-        def run(command, **kwargs):
-            calls.append(command)
-            if 'tools/publish_pages.sh' in command:
-                raise subprocess.CalledProcessError(1, command)
-        with patch.object(box_scrape.subprocess, 'check_output', side_effect=['main', '', '']), \
-             patch.object(box_scrape.subprocess, 'run', side_effect=run), \
-             patch.object(box_scrape, 'run_pipeline'), \
-             contextlib.redirect_stdout(io.StringIO()) as output:
-            box_scrape.execute(self.args())
-        self.assertIn('data persistence succeeded', output.getvalue())
-        self.assertEqual(calls[-3][1], 'tools/persist_action_data.sh')
-        self.assertEqual(calls[-1][1:], ['tools/publish_pages.sh', '--already-built'])
+    def test_default_box_mode_refuses_before_fetch_collection_or_persistence(self):
+        with patch.object(box_scrape.subprocess, 'check_output', side_effect=['main', '', '']) as git, \
+             patch.object(box_scrape.subprocess, 'run') as run, \
+             patch.object(box_scrape, 'run_pipeline') as pipeline, \
+             contextlib.redirect_stderr(io.StringIO()) as error:
+            result = box_scrape.main(['--checkout', str(self.checkout)])
+        git.assert_not_called()
+        run.assert_not_called()
+        pipeline.assert_not_called()
+        self.assertNotEqual(result, 0)
+        self.assertIn('verified Mini publisher', error.getvalue())
+        self.assertFalse((self.checkout / 'logs').exists())
+
+    def test_dry_run_reports_effective_modes(self):
+        for extra, expected in (
+            ([], 'push=False pages=False'),
+            (['--no-publish'], 'push=True pages=False'),
+            (['--test-dir', str(self.base / 'trial')], 'push=False pages=False'),
+        ):
+            with self.subTest(extra=extra), contextlib.redirect_stdout(io.StringIO()) as output:
+                self.assertEqual(box_scrape.main(['--checkout', str(self.checkout), '--dry-run', *extra]), 0)
+                self.assertIn(expected, output.getvalue())
+                if not extra:
+                    self.assertIn('verified Mini publisher', output.getvalue())
 
     def test_persistence_failure_never_publishes(self):
         def run(command, **kwargs):
@@ -222,14 +232,13 @@ main()
              patch.object(box_scrape.subprocess, 'run', side_effect=run) as runner, \
              patch.object(box_scrape, 'run_pipeline'):
             with self.assertRaises(subprocess.CalledProcessError):
-                box_scrape.execute(self.args())
+                box_scrape.execute(self.args('--no-publish'))
         self.assertEqual(len(runner.call_args_list), 3)
 
     def test_busy_lock_skips_execution(self):
         with open(self.checkout / '.box-scrape.lock', 'a') as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             with patch.object(box_scrape, 'execute') as execute, contextlib.redirect_stdout(io.StringIO()):
-                self.assertEqual(box_scrape.main(['--checkout', str(self.checkout)]), 0)
                 self.assertEqual(box_scrape.main(['--checkout', str(self.checkout), '--no-publish']), 1)
             execute.assert_not_called()
 
