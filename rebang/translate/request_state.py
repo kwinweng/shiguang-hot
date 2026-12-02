@@ -9,6 +9,7 @@ never roll this store back independently of the requests sent through it.
 import hashlib
 import json
 import os
+import re
 import secrets
 import sqlite3
 import stat
@@ -25,18 +26,65 @@ _SCHEMA = """CREATE TABLE requests (
     translation TEXT CHECK ((status = 'completed') = (translation IS NOT NULL))
 ) WITHOUT ROWID"""
 _SEAL_SCHEMA = "CREATE TABLE seal (id INTEGER PRIMARY KEY CHECK (id = 1), digest TEXT NOT NULL)"
-
-
-def _digest(db):
-    digest = hashlib.sha256()
-    for row in db.execute('SELECT key, version, status, nonce, translation FROM requests ORDER BY key'):
-        # JSON escapes embedded newlines, leaving an unambiguous row boundary.
-        digest.update(json.dumps(row, separators=(',', ':')).encode('ascii') + b'\n')
-    return digest.hexdigest()
+_SEGMENTS_SCHEMA = """CREATE TABLE segments (
+    key TEXT PRIMARY KEY,
+    text TEXT NOT NULL,
+    source TEXT NOT NULL,
+    target TEXT NOT NULL
+) WITHOUT ROWID"""
+_LEGACY_SCHEMA = [(_SCHEMA,), (_SEAL_SCHEMA,)]
+_QUEUE_SCHEMA = [*_LEGACY_SCHEMA, (_SEGMENTS_SCHEMA,)]
+_SURROGATE = re.compile('[\ud800-\udfff]')
 
 
 class StoreUnavailable(RuntimeError):
     """The store could not confirm the operation. Do not send a request."""
+
+
+def _decode_private_text(raw: bytes) -> str:
+    # SQLite's default decoder can include malformed private TEXT in the error.
+    try:
+        return raw.decode('utf-8')
+    except UnicodeDecodeError:
+        pass
+    raise StoreUnavailable('Invalid UTF-8 in private request store')
+
+
+def _digest(db, *, has_queue):
+    digest = hashlib.sha256()
+
+    def add_rows(query, types):
+        for row in db.execute(query):
+            if any(not isinstance(value, expected) for value, expected in zip(row, types)):
+                raise StoreUnavailable('Invalid value type in private request store')
+            # JSON escapes embedded newlines, leaving an unambiguous row boundary.
+            digest.update(json.dumps(row, separators=(',', ':')).encode('ascii') + b'\n')
+
+    nullable_text = (str, type(None))
+    add_rows('SELECT key, version, status, nonce, translation FROM requests ORDER BY key',
+             (str, int, str, nullable_text, nullable_text))
+    if has_queue:
+        # Bind queue existence into the seal, even when the queue is empty.
+        digest.update(b'segments\n')
+        add_rows('SELECT key, text, source, target FROM segments ORDER BY key', (str, str, str, str))
+    return digest.hexdigest()
+
+
+def _segment_input(value: str) -> str:
+    if issubclass(type(value), str):
+        # Read the backing string directly, not through the subclass's hooks.
+        plain = str.__str__(value)
+        if plain and not _SURROGATE.search(plain):
+            return plain
+    raise ValueError('Segment requires nonempty Unicode text and both languages')
+
+
+@dataclass(frozen=True)
+class Segment:
+    key: str
+    text: str
+    source: str
+    target: str
 
 
 @dataclass(frozen=True)
@@ -80,29 +128,68 @@ class RequestStore:
         with store._transaction(initialize=True) as db:
             db.execute(_SCHEMA)
             db.execute(_SEAL_SCHEMA)
-            db.execute('INSERT INTO seal VALUES (1, ?)', (_digest(db),))
+            db.execute(_SEGMENTS_SCHEMA)
+            db.execute('INSERT INTO seal VALUES (1, ?)', (_digest(db, has_queue=True),))
         return store
 
     @contextmanager
-    def _transaction(self, *, write=False, initialize=False):
+    def _transaction(self, *, write=False, initialize=False, require_queue=False):
         try:
             info = self.path.lstat()
             if not stat.S_ISREG(info.st_mode) or info.st_uid != os.geteuid() or info.st_mode & 0o077:
                 raise StoreUnavailable('Request store must be an owner-only regular file')
             uri = self.path.as_uri() + '?mode=rw'
             with closing(sqlite3.connect(uri, uri=True, timeout=self.timeout)) as db, db:
+                db.text_factory = _decode_private_text
                 db.execute('BEGIN IMMEDIATE' if write or initialize else 'BEGIN')
+                has_queue = initialize
                 if not initialize:
                     schema = db.execute('SELECT sql FROM sqlite_schema ORDER BY name').fetchall()
-                    if schema != [(_SCHEMA,), (_SEAL_SCHEMA,)] or db.execute('PRAGMA quick_check').fetchall() != [('ok',)]:
-                        raise StoreUnavailable('Invalid request store schema or contents')
-                    if db.execute('SELECT id, digest FROM seal').fetchall() != [(1, _digest(db))]:
+                    has_queue = schema == _QUEUE_SCHEMA
+                    if not has_queue and schema != _LEGACY_SCHEMA:
+                        raise StoreUnavailable('Invalid request store schema')
+                    if require_queue and not has_queue:
+                        raise StoreUnavailable('Legacy request store has no private segment queue')
+                    if db.execute('PRAGMA quick_check').fetchall() != [('ok',)]:
+                        raise StoreUnavailable('Invalid request store contents')
+                    if db.execute('SELECT id, digest FROM seal').fetchall() != [(1, _digest(db, has_queue=has_queue))]:
                         raise StoreUnavailable('Private request store seal does not match')
                 yield db
                 if write and db.total_changes:
-                    db.execute('UPDATE seal SET digest = ? WHERE id = 1', (_digest(db),))
+                    db.execute('UPDATE seal SET digest = ? WHERE id = 1', (_digest(db, has_queue=has_queue),))
         except (OSError, sqlite3.Error) as exc:
             raise StoreUnavailable('Private request store unavailable') from exc
+
+    def register_segment(self, text: str, source: str, target: str) -> Segment:
+        """Register exact private input without claiming or sending a request."""
+        text, source, target = map(_segment_input, (text, source, target))
+        entry = Segment(request_key(text, source, target), text, source, target)
+        with self._transaction(write=True, require_queue=True) as db:
+            db.execute('INSERT INTO segments VALUES (?, ?, ?, ?) ON CONFLICT(key) DO NOTHING',
+                       (entry.key, text, source, target))
+            if self._segment(db, entry.key) != entry:
+                raise StoreUnavailable('Conflicting private segment input')
+        return entry
+
+    @staticmethod
+    def _segment(db, key):
+        row = db.execute('SELECT key, text, source, target FROM segments WHERE key = ?', (key,)).fetchone()
+        return Segment(*row) if row is not None else None
+
+    def segment(self, key: str) -> Segment | None:
+        """Read registered input for a trusted private caller, regardless of request state."""
+        with self._transaction(require_queue=True) as db:
+            return self._segment(db, key)
+
+    def pending_segments(self) -> list[Segment]:
+        """Snapshot unclaimed input in key order; callers still need a claim ticket."""
+        with self._transaction(require_queue=True) as db:
+            return [Segment(*row) for row in db.execute('''
+                SELECT s.key, s.text, s.source, s.target
+                FROM segments AS s
+                WHERE NOT EXISTS (SELECT 1 FROM requests AS r WHERE r.key = s.key)
+                ORDER BY s.key
+            ''')]
 
     @staticmethod
     def _state(db, key):
