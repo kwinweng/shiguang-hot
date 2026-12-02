@@ -6,7 +6,9 @@
 
   var/rebang/venv/bin/python tools/translate_deepseek.py [--limit N] [--max-minutes M]
 
-退出码：0 正常（含没有待译）；2 连续失败而停下（保留 pending，下一轮重试）；3 锁被占用；4 配置缺失。
+默认消费普通队列；--segments 只消费目标为 zh 的私有段，不写普通缓存。
+两条队列使用同一预先配置的私有请求库，不自动创建或重试已领取的请求。
+退出码：0 正常（含没有待译）；2 有待译但无进展（保留 pending）；3 锁被占用；4 配置缺失。
 最后一行打印 JSON 摘要：done / failed / remaining / secs / requests / prompt_tokens / completion_tokens 等。
 """
 import argparse
@@ -24,7 +26,9 @@ from urllib.parse import urlsplit
 REPO = os.environ.get('REBANG_REPO', str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, REPO)
 from rebang.translate import Cache, list_pending  # noqa: E402
+from rebang.translate.request_state import RequestStore, StoreUnavailable, request_key  # noqa: E402
 
+TARGET = 'zh'
 MODEL = 'deepseek-flash'  # 固定本人批准的模型，不能仅凭名字含 flash 就放行。
 
 SYSTEM = (
@@ -133,6 +137,56 @@ def batches(rows, max_items, max_chars):
         yield cur
 
 
+def translate_batch(store, rows, send):
+    """Send only newly claimed rows; return accepted replies owned by this caller."""
+    claimed = []
+    try:
+        for row in rows:
+            ticket = store.claim(request_key(row['src'], row.get('src_lang', 'en'), TARGET)).ticket
+            if ticket is not None:
+                claimed.append((row, ticket))
+    except StoreUnavailable:
+        return [(row, None) for row in rows], [], 'private request store unavailable'
+    if not claimed:
+        return [], [], None
+
+    try:
+        translations, usage = send([row['src'] for row, _ in claimed])
+        if len(translations) != len(claimed) or any(not isinstance(zh, str) or not zh for zh in translations):
+            raise CallError('invalid translation batch', usage)
+        outcome, err = 'completed', None
+    except Exception as exc:  # Sending may already have incurred usage. Never replay this batch.
+        translations = [None] * len(claimed)
+        usage = getattr(exc, 'usage', None)
+        outcome, err = 'unknown', str(exc) if isinstance(exc, CallError) else type(exc).__name__
+
+    res = []
+    for (row, ticket), zh in zip(claimed, translations):
+        try:
+            accepted = store.finish(ticket, outcome, zh)
+        except (StoreUnavailable, UnicodeError):
+            accepted = False
+            err = 'private request result was not saved'
+        res.append((row, zh if accepted else None))
+    return res, [usage], err
+
+
+def segment_rows(store):
+    return [{'src': entry.text, 'src_lang': entry.source, 'key': entry.key}
+            for entry in store.pending_segments() if entry.target == TARGET]
+
+
+def translate_segments(store, send, *, rows=None):
+    """Process private rows without returning their translations to the caller."""
+    if rows is None:
+        try:
+            rows = segment_rows(store)
+        except StoreUnavailable:
+            return [], [], 'private request store unavailable'
+    res, usages, err = translate_batch(store, rows, send)
+    return [(row, bool(zh)) for row, zh in res], usages, 'private translation failed' if err else None
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('--limit', type=int, default=None, help='本轮最多译多少段（默认全部 pending）')
@@ -146,6 +200,7 @@ def main(argv=None):
     ap.add_argument('--max-consecutive-fail', type=int, default=6)
     ap.add_argument('--usage-log', default=str(Path(REPO) / 'var/rebang/logs/deepseek-usage.jsonl'))
     ap.add_argument('--cache', default=None)
+    ap.add_argument('--segments', action='store_true', help='只处理私有段级翻译队列，不读写普通缓存')
     args = ap.parse_args(argv)
 
     url = os.environ.get('REBANG_TRANSLATE_URL', 'https://api.deepseek.com/chat/completions')
@@ -171,9 +226,16 @@ def main(argv=None):
 
     t0 = time.time()
     deadline = t0 + args.max_minutes * 60
-    cache = Cache(args.cache)
-    rows = list_pending(cache, args.limit)
-    total_pending = len(cache.pending)
+    store = RequestStore(Path(REPO) / 'var/rebang/translate-private/requests.sqlite3')
+    cache = None if args.segments else Cache(args.cache)
+    if args.segments:
+        try:
+            pending = segment_rows(store)
+        except StoreUnavailable:
+            die(2, 'private request store unavailable')
+        rows, total_pending = pending[:args.limit], len(pending)
+    else:
+        rows, total_pending = list_pending(cache, args.limit), len(cache.pending)
     client = DeepSeek(url, model, key, args.effort, args.timeout)
     stats = {'done': 0, 'failed': 0, 'requests': 0, 'prompt_tokens': 0, 'completion_tokens': 0,
              'cache_hit_tokens': 0, 'reasoning_tokens': 0}
@@ -197,37 +259,9 @@ def main(argv=None):
         stats['reasoning_tokens'] += num(details.get('reasoning_tokens') if isinstance(details, dict) else 0)
 
     def work(batch):
-        """返回 [(row, zh|None)], usages, err。失败一次则拆成两半各试一次。"""
-        usages = []  # 每次请求记一条（失败也记，带服务端已返回的用量）
-
-        def attempt(rows_):
-            try:
-                out, u = client.call([r['src'] for r in rows_])
-            except Exception as e:  # noqa: BLE001
-                usages.append(getattr(e, 'usage', None) or {})
-                raise
-            usages.append(u)
-            return out
-
-        try:
-            return list(zip(batch, attempt(batch))), usages, None
-        except Exception as e:  # noqa: BLE001
-            err = str(e)
-        if len(batch) == 1:
-            try:
-                return [(batch[0], attempt(batch)[0])], usages, None
-            except Exception as e:  # noqa: BLE001
-                return [(batch[0], None)], usages, str(e)
-        mid = len(batch) // 2
-        res, last_err = [], err
-        for half in (batch[:mid], batch[mid:]):
-            try:
-                res.extend(zip(half, attempt(half)))
-            except Exception as e:  # noqa: BLE001
-                last_err = str(e)
-                res.extend((r, None) for r in half)
-        ok = any(zh for _, zh in res)
-        return res, usages, (None if ok else last_err)
+        if args.segments:
+            return translate_segments(store, client.call, rows=batch)
+        return translate_batch(store, batch, client.call)
 
     todo = list(batches(rows, args.batch_items, args.batch_chars))
     errors = {}
@@ -255,11 +289,13 @@ def main(argv=None):
                 add_usage(u)
             for row, zh in res:  # 只在主线程写缓存
                 if zh:
-                    cache.put(row['src'], row.get('src_lang', 'en'), zh, engine)
+                    if cache is not None:
+                        cache.put(row['src'], row.get('src_lang', 'en'), zh, engine)
                     stats['done'] += 1
                 else:
                     stats['failed'] += 1
-                    failed_keys.append(row['key'])
+                    if cache is not None:
+                        failed_keys.append(row['key'])
             if err:
                 errors[err] = errors.get(err, 0) + 1
                 consecutive += 1
@@ -267,17 +303,23 @@ def main(argv=None):
                     stopped = 'consecutive failures'
             else:
                 consecutive = 0
-            if time.time() - last_save > 60:
+            if cache is not None and time.time() - last_save > 60:
                 cache.save()
                 last_save = time.time()
             if time.time() > deadline and not stopped:
                 stopped = 'max-minutes'
             submit_next()
-    cache.save()
-    after = Cache(args.cache)
+    if cache is None:
+        try:
+            remaining = len(segment_rows(store))
+        except StoreUnavailable:
+            die(2, 'private request store unavailable')
+    else:
+        cache.save()
+        remaining = len(Cache(args.cache).pending)
     summary = {
         'model': model, 'effort': args.effort, 'pending_before': total_pending, 'selected': len(rows),
-        **stats, 'remaining': len(after.pending), 'secs': round(time.time() - t0, 1),
+        **stats, 'remaining': remaining, 'secs': round(time.time() - t0, 1),
         'stopped': stopped, 'errors': errors, 'failed_keys': failed_keys[:20],
         'at': time.strftime('%Y-%m-%dT%H:%M:%S%z'),
     }
