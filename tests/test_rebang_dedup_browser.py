@@ -331,6 +331,38 @@ class DedupBrowserTests(unittest.TestCase):
         self.assert_detail_closed()
         self.assertTrue(self.page.locator('#search-panel').evaluate("el => el.classList.contains('on')"))
 
+    def assert_search_action_preserves_waiting_deep_link(self, action):
+        self.open_home()
+        self.page.locator('#btnSearch').click()
+        search_input = self.page.locator('#search-panel.on [data-search-input]')
+        search_input.fill('合成测试')
+        self.page.locator('[data-search-hit="freechinese:901"]').wait_for()
+        self.hold_paths.add('/data/id-index.json')
+        target = '#/item/freechinese%3A901'
+        self.page.evaluate('(hash) => { location.hash = hash; }', target)
+        self.wait_held()
+        if action == 'escape':
+            search_input.press('Escape')
+        elif action == 'close':
+            self.page.locator('[data-search-close]').click()
+        else:
+            search_input.fill('继续查找')
+        if action != 'input':
+            self.assertFalse(search_input.is_visible(), '搜索层应关闭')
+        self.release()
+        self.page.wait_for_function("() => document.querySelector('#articleBody').textContent.includes('被折叠那条的正文')", timeout=2500)
+        self.assertTrue(self.page.locator('#articleView.on').is_visible())
+        self.assertEqual(self.page.evaluate('location.hash'), target)
+
+    def test_search_escape_preserves_waiting_deep_link(self):
+        self.assert_search_action_preserves_waiting_deep_link('escape')
+
+    def test_search_close_preserves_waiting_deep_link(self):
+        self.assert_search_action_preserves_waiting_deep_link('close')
+
+    def test_search_input_preserves_waiting_deep_link(self):
+        self.assert_search_action_preserves_waiting_deep_link('input')
+
     def test_failed_deep_link_keeps_url_and_body_consistent(self):
         self.open_home()
         self.page.evaluate("() => { location.hash = '#/item/nonexistent%3A99999'; }")
