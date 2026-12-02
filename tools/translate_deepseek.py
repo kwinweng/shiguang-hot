@@ -31,6 +31,7 @@ from urllib.parse import urlsplit
 REPO = os.environ.get('REBANG_REPO', str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, REPO)
 from rebang.translate import Cache, list_pending  # noqa: E402
+from rebang.translate.reply import ReplyState, parse_reply  # noqa: E402
 from rebang.translate.request_state import RequestStore, StoreUnavailable, request_key  # noqa: E402
 
 TARGET = 'zh'
@@ -66,6 +67,18 @@ class CallError(RuntimeError):
     def __init__(self, msg, usage=None):
         super().__init__(msg)
         self.usage = usage or {}
+
+
+class PartialCallError(CallError):
+    """Confirmed truncation with any unambiguous translations in their original slots."""
+
+    def __init__(self, translations, usage):
+        super().__init__('missing item', usage)
+        self.translations = translations
+
+
+def valid_translation(value):
+    return isinstance(value, str) and bool(value.strip())
 
 
 def die(code, msg):
@@ -107,23 +120,25 @@ class DeepSeek:
         usage = (reply.get('usage') if isinstance(reply, dict) else None) or {}
         try:
             choice = reply['choices'][0]
-            if choice.get('finish_reason') not in (None, 'stop'):
-                raise CallError('finish %s' % choice.get('finish_reason'), usage)
-            content = (choice['message'].get('content') or '').strip()
-            if content.startswith('```'):
-                content = content.strip('`').split('\n', 1)[-1]
-            out = json.loads(content)
+            finish = choice.get('finish_reason')
+            if finish not in (None, 'stop', 'length'):
+                raise CallError('finish %s' % finish, usage)
+            parsed = parse_reply(choice['message'].get('content'))
         except CallError:
             raise
         except Exception as e:  # noqa: BLE001
             raise CallError('bad reply %s' % type(e).__name__, usage) from None
-        res = []
-        for i, src in enumerate(texts):
-            zh = out.get(str(i + 1)) if isinstance(out, dict) else None
-            if not isinstance(zh, str) or not zh.strip():
-                raise CallError('missing item', usage)
-            res.append(zh.strip())
-        return res, usage
+        if parsed.state is ReplyState.INVALID:
+            raise CallError('bad translation reply', usage)
+        slots = [parsed.slots.get(key) for key in payload]
+        translations = [zh.strip() if valid_translation(zh) else None for zh in slots]
+        if parsed.state is ReplyState.TRUNCATED:
+            if finish == 'stop':
+                raise CallError('incomplete translation reply', usage)
+            raise PartialCallError(translations, usage)
+        if None in translations:
+            raise CallError('missing item', usage)
+        return translations, usage
 
 
 def batches(rows, max_items, max_chars):
@@ -157,14 +172,18 @@ def translate_batch(store, rows, send):
         return [], [], None
 
     try:
-        translations, usage = send([row['src'] for row, _ in claimed])
-        if len(translations) != len(claimed) or any(not isinstance(zh, str) or not zh for zh in translations):
+        try:
+            translations, usage = send([row['src'] for row, _ in claimed])
+            partial, err = False, None
+        except PartialCallError as exc:
+            translations, usage = exc.translations, exc.usage
+            partial, err = True, str(exc)
+        if (not isinstance(translations, (list, tuple)) or len(translations) != len(claimed)
+                or any(not (valid_translation(zh) or (partial and zh is None)) for zh in translations)):
             raise CallError('invalid translation batch', usage)
-        outcome, err = 'completed', None
     except Exception as exc:  # Sending may already have incurred usage. Never replay this batch.
-        translations = [None] * len(claimed)
-        usage = getattr(exc, 'usage', None)
-        outcome, err = 'unknown', str(exc) if isinstance(exc, CallError) else type(exc).__name__
+        translations, usage = [None] * len(claimed), getattr(exc, 'usage', None)
+        err = str(exc) if isinstance(exc, CallError) else type(exc).__name__
 
     outcomes = []
     for (_, ticket), zh in zip(claimed, translations):
@@ -176,7 +195,7 @@ def translate_batch(store, rows, send):
                 outcomes.append((ticket, 'unknown', None))
                 err = 'invalid translation encoding'
                 continue
-        outcomes.append((ticket, outcome, zh))
+        outcomes.append((ticket, 'unknown' if zh is None else 'completed', zh))
     try:
         accepted = store.finish_batch(outcomes)
     except StoreUnavailable:
