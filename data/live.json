@@ -1,6 +1,48 @@
 {
   "hours": [
     {
+      "hour": "2026-12-03 02:00",
+      "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-03",
+          "hot": false,
+          "hour": "2026-12-03 02:00",
+          "id": "9c70666389d576dcfcc4",
+          "image": "",
+          "link": "https://t.me/zaihuapd/45520",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "GitHub 称正部署修复，解决影响 Actions、Webhooks、Issues、Projects 和访问令牌创建的延迟，部分 Actions 工作流运行仍可能延迟或无法启动。GitHub 称原因与数据库有关，Actions 目前为重大故障状态，称将在 30 分钟内再更新。\n\ngithubstatus.com\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "GitHub 称正部署修复，解决影响 Actions、Webhooks、Issues、Projects 和访问令牌创建的延迟，部分 Actions 工作流运行仍可能延迟或无法启动。GitHub 称原因与数据库有关，Actions 目前为重大故障状态，称将在 30 分钟内再更新。\n\ngithubstatus.com\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-03T02:19:02+08:00",
+          "title": "GitHub Actions 发生重大故障，官方称正部署修复",
+          "type": "telegram"
+        }
+      ]
+    },
+    {
+      "hour": "2026-12-03 00:00",
+      "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-03",
+          "hot": false,
+          "hour": "2026-12-03 00:00",
+          "id": "b582c016b4a0ed6561d8",
+          "image": "media/pelosi3/30629_1.webp",
+          "link": "https://t.me/pelosi3/30629",
+          "source": "pelosi3",
+          "source_name": "敏感经济信息分享",
+          "summary": "[图片]",
+          "text": "[图片]",
+          "time": "2026-12-03T00:23:04+08:00",
+          "title": "[图片]",
+          "type": "telegram"
+        }
+      ]
+    },
+    {
       "hour": "2026-12-02 23:00",
       "messages": [
         {
@@ -37393,7 +37435,7 @@
           "hot": false,
           "hour": "2026-11-19 00:00",
           "id": "ca4efae53513478cd413",
-          "image": "media/zaihuapd/45219_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45219",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -84966,7 +85008,7 @@
         {
           "category": "科技",
           "day": "2026-11-03",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-03 09:00",
           "id": "c2f7b93ef6eff5976a94",
           "image": "",
@@ -85689,7 +85731,7 @@
         {
           "category": "科技",
           "day": "2026-11-03",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-03 01:00",
           "id": "634a9c9bcfdb03737681",
           "image": "",
@@ -156628,6 +156670,38 @@
   ],
   "messages": [
     {
+      "category": "科技",
+      "day": "2026-12-03",
+      "hot": false,
+      "hour": "2026-12-03 02:00",
+      "id": "9c70666389d576dcfcc4",
+      "image": "",
+      "link": "https://t.me/zaihuapd/45520",
+      "source": "zaihuapd",
+      "source_name": "在花科技圈",
+      "summary": "GitHub 称正部署修复，解决影响 Actions、Webhooks、Issues、Projects 和访问令牌创建的延迟，部分 Actions 工作流运行仍可能延迟或无法启动。GitHub 称原因与数据库有关，Actions 目前为重大故障状态，称将在 30 分钟内再更新。\n\ngithubstatus.com\n\n🌸 科技圈· 茶馆 · 投稿",
+      "text": "GitHub 称正部署修复，解决影响 Actions、Webhooks、Issues、Projects 和访问令牌创建的延迟，部分 Actions 工作流运行仍可能延迟或无法启动。GitHub 称原因与数据库有关，Actions 目前为重大故障状态，称将在 30 分钟内再更新。\n\ngithubstatus.com\n\n🌸 科技圈· 茶馆 · 投稿",
+      "time": "2026-12-03T02:19:02+08:00",
+      "title": "GitHub Actions 发生重大故障，官方称正部署修复",
+      "type": "telegram"
+    },
+    {
+      "category": "其他",
+      "day": "2026-12-03",
+      "hot": false,
+      "hour": "2026-12-03 00:00",
+      "id": "b582c016b4a0ed6561d8",
+      "image": "media/pelosi3/30629_1.webp",
+      "link": "https://t.me/pelosi3/30629",
+      "source": "pelosi3",
+      "source_name": "敏感经济信息分享",
+      "summary": "[图片]",
+      "text": "[图片]",
+      "time": "2026-12-03T00:23:04+08:00",
+      "title": "[图片]",
+      "type": "telegram"
+    },
+    {
       "category": "财经",
       "day": "2026-12-02",
       "hot": false,
@@ -192537,7 +192611,7 @@
       "hot": false,
       "hour": "2026-11-19 00:00",
       "id": "ca4efae53513478cd413",
-      "image": "media/zaihuapd/45219_1.webp",
+      "image": "",
       "link": "https://t.me/zaihuapd/45219",
       "source": "zaihuapd",
       "source_name": "在花科技圈",
@@ -238390,7 +238464,7 @@
     {
       "category": "科技",
       "day": "2026-11-03",
-      "hot": false,
+      "hot": true,
       "hour": "2026-11-03 09:00",
       "id": "c2f7b93ef6eff5976a94",
       "image": "",
@@ -239078,7 +239152,7 @@
     {
       "category": "科技",
       "day": "2026-11-03",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-03 01:00",
       "id": "634a9c9bcfdb03737681",
       "image": "",
@@ -306789,5 +306863,5 @@
     }
   ],
   "sample": false,
-  "updated": "2026-12-03T00:05:12.108493+08:00"
+  "updated": "2026-12-03T03:05:17.594429+08:00"
 }
