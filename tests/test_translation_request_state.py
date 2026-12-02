@@ -91,6 +91,52 @@ def test_unavailable_storage_rejects_claim(tmp_path, damage):
         assert not path.exists()
 
 
+@pytest.mark.parametrize('damage', ['bit_flip', 'delete_row', 'change_state', 'change_result'])
+def test_structurally_valid_damage_rejects_claim(store, damage):
+    key = request_key(*KEY)
+    ticket = store.claim(key).ticket
+    if damage == 'change_result':
+        assert store.finish(ticket, 'completed', '合成译文')
+    else:
+        assert store.finish(ticket, 'unknown')
+    if damage == 'bit_flip':
+        data = store.path.read_bytes()
+        encoded = key.encode('ascii')
+        offset = key.index('a')
+        mutated = encoded[:offset] + b'c' + encoded[offset + 1:]
+        assert data.count(encoded) == 1
+        store.path.write_bytes(data.replace(encoded, mutated))
+    else:
+        statements = {
+            'delete_row': 'DELETE FROM requests',
+            'change_state': "UPDATE requests SET status = 'failed'",
+            'change_result': "UPDATE requests SET translation = '改写译文'",
+        }
+        with sqlite3.connect(store.path) as db:
+            db.execute(statements[damage])
+    with sqlite3.connect(store.path) as db:
+        assert db.execute('PRAGMA quick_check').fetchall() == [('ok',)]
+    # Reject even an unrelated new key; do not reseal or repair the damaged store.
+    for requested in (key, request_key('Another source.', 'en', 'zh')):
+        with pytest.raises(StoreUnavailable):
+            RequestStore(store.path).claim(requested)
+
+
+def test_commit_failure_returns_no_ticket_and_rolls_back(store):
+    key = request_key(*KEY)
+    reader = sqlite3.connect(store.path)
+    try:
+        reader.execute('BEGIN')
+        reader.execute('SELECT * FROM requests').fetchall()
+        with pytest.raises(StoreUnavailable) as failure:
+            RequestStore(store.path, timeout=0).claim(key)
+        assert failure.value.__cause__.sqlite_errorcode == sqlite3.SQLITE_BUSY
+    finally:
+        reader.close()
+    assert store.state(key) is None
+    assert store.claim(key).ticket is not None
+
+
 def test_explicit_creation_cannot_replace_existing_state(store):
     key = request_key(*KEY)
     assert store.state(key) is None

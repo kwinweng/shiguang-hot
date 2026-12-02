@@ -1,7 +1,9 @@
 """Private coordination for translation requests shared by multiple processes.
 
 Provision once with create() in a dedicated private directory outside build inputs
-and outputs. Opening an existing store never creates or repairs it.
+and outputs. Opening an existing store never creates or repairs it. The seal
+checks for accidental damage, not replacement with an intact older snapshot;
+never roll this store back independently of the requests sent through it.
 """
 
 import hashlib
@@ -22,6 +24,15 @@ _SCHEMA = """CREATE TABLE requests (
     nonce TEXT CHECK ((status = 'in_progress') = (nonce IS NOT NULL)),
     translation TEXT CHECK ((status = 'completed') = (translation IS NOT NULL))
 ) WITHOUT ROWID"""
+_SEAL_SCHEMA = "CREATE TABLE seal (id INTEGER PRIMARY KEY CHECK (id = 1), digest TEXT NOT NULL)"
+
+
+def _digest(db):
+    digest = hashlib.sha256()
+    for row in db.execute('SELECT key, version, status, nonce, translation FROM requests ORDER BY key'):
+        # JSON escapes embedded newlines, leaving an unambiguous row boundary.
+        digest.update(json.dumps(row, separators=(',', ':')).encode('ascii') + b'\n')
+    return digest.hexdigest()
 
 
 class StoreUnavailable(RuntimeError):
@@ -68,6 +79,8 @@ class RequestStore:
             raise StoreUnavailable('Cannot create private request store') from exc
         with store._transaction(initialize=True) as db:
             db.execute(_SCHEMA)
+            db.execute(_SEAL_SCHEMA)
+            db.execute('INSERT INTO seal VALUES (1, ?)', (_digest(db),))
         return store
 
     @contextmanager
@@ -80,10 +93,14 @@ class RequestStore:
             with closing(sqlite3.connect(uri, uri=True, timeout=self.timeout)) as db, db:
                 db.execute('BEGIN IMMEDIATE' if write or initialize else 'BEGIN')
                 if not initialize:
-                    schema = db.execute('SELECT sql FROM sqlite_schema').fetchall()
-                    if schema != [(_SCHEMA,)] or db.execute('PRAGMA quick_check').fetchall() != [('ok',)]:
+                    schema = db.execute('SELECT sql FROM sqlite_schema ORDER BY name').fetchall()
+                    if schema != [(_SCHEMA,), (_SEAL_SCHEMA,)] or db.execute('PRAGMA quick_check').fetchall() != [('ok',)]:
                         raise StoreUnavailable('Invalid request store schema or contents')
+                    if db.execute('SELECT id, digest FROM seal').fetchall() != [(1, _digest(db))]:
+                        raise StoreUnavailable('Private request store seal does not match')
                 yield db
+                if write and db.total_changes:
+                    db.execute('UPDATE seal SET digest = ? WHERE id = 1', (_digest(db),))
         except (OSError, sqlite3.Error) as exc:
             raise StoreUnavailable('Private request store unavailable') from exc
 
