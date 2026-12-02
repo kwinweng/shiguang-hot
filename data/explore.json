@@ -1,6 +1,48 @@
 {
   "messages": [
     {
+      "category": "看展活动",
+      "day": "",
+      "id": "trial-9c9b3d30af13c565272c",
+      "image": "",
+      "link": "https://www.douban.com/event/37759487/",
+      "section": "play",
+      "source": "douban-events",
+      "source_name": "豆瓣同城·北京本周",
+      "summary": "",
+      "text": "",
+      "time": "",
+      "title": "【北京站】孟京辉导演 《仙乐飘飘故事集》"
+    },
+    {
+      "category": "苹果数码",
+      "day": "2026-12-02",
+      "id": "trial-c00a4ecc34cdd75c61d3",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/12/bad-monkey.jpg?quality=82&strip=all&w=1600",
+      "link": "https://9to5mac.com/2026/12/01/bad-monkey-season-2-premiere-is-now-streaming-on-apple-tv/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "Just over two years after wrapping up its acclaimed first season, Bad Monkey , starring Vince Vaughn ( The Internship , The Break-Up ), is back on Apple TV. The first episode of season 2 is now streaming, and you can watch the trailer below. more…",
+      "text": "Just over two years after wrapping up its acclaimed first season, Bad Monkey , starring Vince Vaughn ( The Internship , The Break-Up ), is back on Apple TV. The first episode of season 2 is now streaming, and you can watch the trailer below. more…",
+      "time": "2026-12-02T02:00:37+00:00",
+      "title": "Bad Monkey season 2 premiere is now streaming on Apple TV"
+    },
+    {
+      "category": "游戏",
+      "day": "2026-12-02",
+      "id": "trial-9022cf5e3853ab62f7b2",
+      "image": "https://image.gcores.com/2eeec74e2bbd143c30529c9d2fdfcc0c-1920-1080.png?x-oss-process=image/resize,limit_1,m_fill,w_626,h_292/quality,q_90",
+      "link": "https://www.gcores.com/articles/222976",
+      "section": "play",
+      "source": "gcores",
+      "source_name": "机核",
+      "summary": "《星之卡比：跃然世界》将于2027年3月4日发售，同日还将推出星之卡比版 Joy-Con 2 。本作中，与神奇的少女「赛蕾锡安」相遇的卡比，得知了原本以为和平的「噗噗噗之国」竟然被巨大的墙壁包围着。墙壁之外，是一片因受到觊觎星之力量的势力影响而变得荒废的世界……为了拯救「波普之星」，卡比和赛蕾锡安一起踏上旅途。 任天堂表示，玩家可运用卡比专属的复制能力和动作，在草原、荒野，甚至海洋等各种广阔景色的3D原野上，随心所欲地展开冒险。玩家可以乘坐弯刀高速畅游原野，或是将利剑刺入树木往上攀爬，甚至顺着炸弹的爆风使出大跳跃等，轮流切换威力提升的复制能力，以丰富多彩的动作纵横驰骋这个世界。 通过星之力量，复制能力会觉醒成「星之能量能力」。利用充满魄力的动作横扫敌人，凭借压倒性的力量，就连隔绝世界的墙壁都一起破坏。",
+      "text": "《星之卡比：跃然世界》将于2027年3月4日发售，同日还将推出星之卡比版 Joy-Con 2 。本作中，与神奇的少女「赛蕾锡安」相遇的卡比，得知了原本以为和平的「噗噗噗之国」竟然被巨大的墙壁包围着。墙壁之外，是一片因受到觊觎星之力量的势力影响而变得荒废的世界……为了拯救「波普之星」，卡比和赛蕾锡安一起踏上旅途。 任天堂表示，玩家可运用卡比专属的复制能力和动作，在草原、荒野，甚至海洋等各种广阔景色的3D原野上，随心所欲地展开冒险。玩家可以乘坐弯刀高速畅游原野，或是将利剑刺入树木往上攀爬，甚至顺着炸弹的爆风使出大跳跃等，轮流切换威力提升的复制能力，以丰富多彩的动作纵横驰骋这个世界。 通过星之力量，复制能力会觉醒成「星之能量能力」。利用充满魄力的动作横扫敌人，凭借压倒性的力量，就连隔绝世界的墙壁都一起破坏。",
+      "time": "2026-12-02T01:15:00+00:00",
+      "title": "《星之卡比：跃然世界》将于27年3月4日发售"
+    },
+    {
       "category": "软件与 App",
       "day": "2026-12-02",
       "id": "trial-e94a9a5fc5c720e4383d",
