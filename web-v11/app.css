@@ -1068,6 +1068,15 @@ html,body{background-color:var(--bg)}
 }
 
 /* iPhone Duo 展开竖屏（~669px） & iPad mini 竖屏（744×1133）：像素级对齐附图！2 列 Bento + 中缝避让 */
+@media (width < 600px){
+  /* 只让来源列表滚动，展开时不把收起按钮推出定高的轮播卡。 */
+  .hero .cap:has(.dup.on){max-height:100%;padding-top:6px}
+  .hero .cap:has(.dup.on) > :not(.dup){flex-shrink:0}
+  .hero .dup.on{display:flex;flex-direction:column;min-height:0}
+  .hero .dup.on .dup-btn{flex:none;align-self:flex-start}
+  .hero .dup.on .dup-list{min-height:0}
+}
+
 @media (min-width:600px){
   .top,.ch-sec,#blProfile,#blRows,#blFoot,.hot-top,.hot-list,.hot-note,.rebang-favorites,.rebang-search .search-bar,.rebang-search .sub > *{max-width:1200px;width:100%;margin-left:auto;margin-right:auto}
   .top{padding:12px 20px 6px}

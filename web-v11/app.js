@@ -156,6 +156,7 @@
     toast: (t) => toast(t),
     fetch: (u, o) => fetch(u, o),
     searchButton: null,
+    canOpenSearch: () => !articleOpen && !zoom.open && !$('#healthView').open,
   };
 
   async function getJSON(path, fresh, timeoutMs, trackFind, raw = false) {
@@ -1782,7 +1783,7 @@
       }
       const inField = e.target && (e.target.matches('input,textarea,select') || e.target.isContentEditable);
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        if (!articleOpen && !$('#healthView').open) { e.preventDefault(); $('#btnSearch').click(); }
+        if (ctx.canOpenSearch()) { e.preventDefault(); $('#btnSearch').click(); }
         return;
       }
       if (e.key === 'Escape') {

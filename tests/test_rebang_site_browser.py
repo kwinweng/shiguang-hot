@@ -1809,6 +1809,51 @@ class SiteBrowserTests(unittest.TestCase):
         self.assertTrue(query.is_visible())
         self.assertEqual(query.input_value(), '搜索换版用例')
 
+    def test_bento_search_button_cannot_reset_a_query_behind_article(self):
+        self.page.set_viewport_size({'width': 1440, 'height': 900})
+        self.serve_pre_merge_then_current()
+        self.open()
+        button = self.page.locator('#btnSearch')
+        button.click()
+        query = self.page.locator('#q')
+        query.fill('搜索换版用例')
+        hits = self.page.locator('#search-panel [data-search-hit]')
+        hits.first.click()
+        self.page.wait_for_selector('#articleView.on')
+        button.click()
+        self.assertEqual(query.input_value(), '搜索换版用例')
+        self.assertEqual(self.page.locator('#search-panel.on').count(), 0)
+        self.page.keyboard.press('Escape')
+        hits.first.wait_for()
+        self.page.keyboard.press('Control+k')
+        self.assertEqual(query.input_value(), '搜索换版用例')
+        self.assertTrue(hits.first.is_visible())
+
+    def test_bento_short_screen_can_collapse_and_scroll_hero_sources(self):
+        for width, height in ((320, 540), (382, 618), (402, 874)):
+            with self.subTest(width=width, height=height):
+                self.page.set_viewport_size({'width': width, 'height': height})
+                self.open()
+                card = self.page.locator('.ch-sec[data-ch=current] .hero').first
+                card.evaluate('''el => {
+                    el.querySelector('.dup')?.remove();
+                    el.querySelector('.cap').insertAdjacentHTML('beforeend', RebangLib.dupHTML({
+                        merged: Array.from({length: 8}, (_, i) => ({id: 'other:' + i,
+                            source_id: 'other-' + i, source_name: '合成来源 ' + i, title: '合成标题 ' + i}))
+                    }));
+                }''')
+                toggle = card.locator('[data-dup-toggle]')
+                toggle.click()
+                self.assertTrue(toggle.evaluate('''e => {
+                    const b = e.getBoundingClientRect();
+                    return e.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2));
+                }'''), '展开后的收起按钮必须仍可点击')
+                sources = card.locator('.dup-list')
+                self.assertGreater(sources.evaluate('e => e.clientHeight'), 0)
+                self.assertGreater(sources.evaluate('e => { e.scrollTop = e.scrollHeight; return e.scrollTop; }'), 0)
+                toggle.click()
+                self.assertEqual(toggle.get_attribute('aria-expanded'), 'false')
+
     def test_bento_full_hot_link_restores_current_provider(self):
         self.page.set_viewport_size({'width': 1440, 'height': 900})
         day = (NOW - timedelta(days=1)).date().isoformat()
