@@ -1,7 +1,12 @@
 """Offline acceptance for first-round ordinary translations in damaged caches."""
 import json
+from itertools import count
+from threading import Barrier, Event
+from types import SimpleNamespace
 
 import pytest
+
+import rebang.translate as translation
 
 from rebang.ingest.core import apply_translation
 from rebang.translate import Cache, Translator, text_key
@@ -124,6 +129,56 @@ def test_unreadable_pending_is_preserved_after_translation_is_saved(tmp_path, mo
     assert cache.pending_path.stat().st_ino == inode
     assert Cache(cache.path).get(TITLE, 'en')['zh'] == ZH
     assert Cache(cache.path).pending == {}
+
+
+@pytest.mark.parametrize('operation', ['read', 'write'])
+def test_pending_io_during_periodic_save_cannot_strand_completed_batches(
+        tmp_path, monkeypatch, ordinary_runner, caplog, operation):
+    cache = Cache(tmp_path / 'cache.json')
+    titles = [TITLE, 'Another synthetic story']
+    for title in titles:
+        cache.want(title, 'en', 'title')
+    cache.save()
+    before = cache.pending_path.read_bytes()
+    inode = cache.pending_path.stat().st_ino
+    both_settled = Event()
+    settled = Barrier(len(titles), action=both_settled.set)
+    translate_batch = runner.translate_batch
+    read_text = type(cache.pending_path).read_text
+    write_atomic = translation._write_atomic
+    ticks = count(step=61)
+
+    def wait_for_both_batches(*args):
+        result = translate_batch(*args)
+        settled.wait(timeout=5)
+        return result
+
+    def fail_pending_read(path, *args, **kwargs):
+        if path == cache.pending_path and both_settled.is_set():
+            raise PermissionError('synthetic')
+        return read_text(path, *args, **kwargs)
+
+    def fail_pending_write(path, data):
+        if path == cache.pending_path:
+            raise PermissionError('synthetic')
+        return write_atomic(path, data)
+
+    monkeypatch.setattr(runner, 'translate_batch', wait_for_both_batches)
+    monkeypatch.setattr(runner.DeepSeek, 'call', lambda self, texts: ([ZH], {}))
+    monkeypatch.setattr(runner, 'time', SimpleNamespace(time=lambda: next(ticks), strftime=runner.time.strftime))
+    with monkeypatch.context() as patch:
+        if operation == 'read':
+            patch.setattr(type(cache.pending_path), 'read_text', fail_pending_read)
+        else:
+            patch.setattr(translation, '_write_atomic', fail_pending_write)
+        assert runner.main(['--cache', str(cache.path), '--threads', '2', '--batch-items', '1']) == 0
+    assert cache.pending_path.read_bytes() == before
+    assert cache.pending_path.stat().st_ino == inode
+    for title in titles:
+        assert ordinary_runner.state(request_key(title, 'en', runner.TARGET)).status == 'completed'
+        assert Cache(cache.path).get(title, 'en')['zh'] == ZH
+    assert Cache(cache.path).pending == {}
+    assert any(record.levelname == 'WARNING' and record.name == 'rebang.translate' for record in caplog.records)
 
 
 @pytest.mark.parametrize('section', ['entries', 'pending'])

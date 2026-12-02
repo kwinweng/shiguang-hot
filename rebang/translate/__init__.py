@@ -61,17 +61,23 @@ class Cache:
             rec['kind'] = kind
         self._dirty_pending.add(key)
 
-    def save(self):
-        """先并入盘上最新内容再写（ingest、bloggers、翻译脚本共用一份缓存，先后或同时跑都不互相覆盖）。
+    def save(self, *, tolerate_pending_io=False):
+        """持锁合并盘上最新内容，原子写入译文，再整理待译文件。
 
-        读-合并-写整段持有同目录的 .cache.lock，写文件用临时文件 + 替换，避免并发写入时丢条目。
+        只消费待译的执行器可容忍待译文件 I/O 失败，以便继续保存后续已结算译文。
         """
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with open(self.path.with_name('.cache.lock'), 'a') as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
-            self._merge_and_write()
+            self._write_entries()
+            try:
+                self._write_pending()
+            except OSError:
+                if not tolerate_pending_io:
+                    raise
+                _LOG.warning('Could not update translation cache section pending; translations saved')
 
-    def _merge_and_write(self):
+    def _write_entries(self):
         # 文件因权限等原因读不了时不覆盖。内容损坏则只合并可用的条目。
         entries = _read_section(self.path, 'entries')
         mine = {k: self.entries[k] for k in self._dirty_entries if k in self.entries}
@@ -79,12 +85,14 @@ class Cache:
         # 先提交已得译文，再处理待译文件。下次读取会过滤仍留在待译文件里的已译条目。
         _write_atomic(self.path, {'schema': 'rebang.translate-cache/1', 'entries': self.entries})
 
+    def _write_pending(self):
         pending = _read_section(self.pending_path, 'pending')
         for k in self._dirty_pending:
             if k in self.pending:
                 pending[k] = {**self.pending[k], **pending.get(k, {})}  # 盘上已有的 kind 等优先
-        self.pending = {k: v for k, v in pending.items() if k not in self.entries}
-        _write_atomic(self.pending_path, {'schema': 'rebang.translate-pending/1', 'pending': self.pending})
+        pending = {k: v for k, v in pending.items() if k not in self.entries}
+        _write_atomic(self.pending_path, {'schema': 'rebang.translate-pending/1', 'pending': pending})
+        self.pending = pending
 
 
 def _read_section(path, section, *, tolerate_io=False):

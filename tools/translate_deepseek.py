@@ -326,7 +326,7 @@ def main(argv=None):
             else:
                 consecutive = 0
             if cache is not None and time.time() - last_save > 60:
-                cache.save()
+                cache.save(tolerate_pending_io=True)
                 last_save = time.time()
             if time.time() > deadline and not stopped:
                 stopped = 'max-minutes'
@@ -337,7 +337,7 @@ def main(argv=None):
         except StoreUnavailable:
             die(2, 'private request store unavailable')
     else:
-        cache.save()
+        cache.save(tolerate_pending_io=True)
         remaining = len(Cache(args.cache).pending)
     summary = {
         'model': model, 'effort': args.effort, 'pending_before': total_pending, 'selected': len(rows),
