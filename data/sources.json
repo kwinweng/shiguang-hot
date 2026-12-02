@@ -47653,7 +47653,7 @@
         {
           "category": "财经",
           "day": "2026-11-03",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-03 05:00",
           "id": "ed6022f925892f3b999b",
           "image": "",
@@ -117736,8 +117736,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-03T02:19:02+08:00",
+      "last_update": "2026-12-03T03:49:17+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-03",
+          "hot": false,
+          "hour": "2026-12-03 03:00",
+          "id": "bb111ea0a64895dc8a16",
+          "image": "",
+          "link": "https://t.me/zaihuapd/45521",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "🤖 OpenAI 测试私有推理服务 面向少量客户 萨姆·奥尔特曼在 X 上发文称，OpenAI 正在与少量客户测试私有推理（Private Inference），这是其 OpenAI Private Intelligence 系列的最新产品。发文称，更强的隐私保护将让前沿 AI 适用于更多工作场景，企业数据隐私对健康的产业生态也很重要。 同一条帖子还称，在零数据保留（ZDR）方案中启用私有安全处理（Private Safety Processing）后，安全审查可以自动完成，且 OpenAI 人员无法接触底层内容。…",
+          "text": "🤖 OpenAI 测试私有推理服务 面向少量客户 萨姆·奥尔特曼在 X 上发文称，OpenAI 正在与少量客户测试私有推理（Private Inference），这是其 OpenAI Private Intelligence 系列的最新产品。发文称，更强的隐私保护将让前沿 AI 适用于更多工作场景，企业数据隐私对健康的产业生态也很重要。 同一条帖子还称，在零数据保留（ZDR）方案中启用私有安全处理（Private Safety Processing）后，安全审查可以自动完成，且 OpenAI 人员无法接触底层内容。…",
+          "time": "2026-12-03T03:49:17+08:00",
+          "title": "🤖 OpenAI 测试私有推理服务 面向少量客户 萨姆·奥尔特曼在 X 上发文称，OpenAI 正在与少量客户测试私有推理（Private Inference），这是其 O…",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-03",
@@ -135804,10 +135820,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 124,
+      "seven_day_count": 125,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 2,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
