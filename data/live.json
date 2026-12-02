@@ -1,6 +1,75 @@
 {
   "hours": [
     {
+      "hour": "2026-12-02 23:00",
+      "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-02",
+          "hot": false,
+          "hour": "2026-12-02 23:00",
+          "id": "5630cb6baf0b17524caf",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497394",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "•英伟达维持大约3.6%的跌幅。",
+          "text": "•英伟达维持大约3.6%的跌幅。",
+          "time": "2026-12-02T23:50:03+08:00",
+          "title": "📊 经济数据汇总",
+          "type": "telegram"
+        },
+        {
+          "category": "数码",
+          "day": "2026-12-02",
+          "hot": false,
+          "hour": "2026-12-02 23:00",
+          "id": "b4f2a196b9afc67fd37d",
+          "image": "media/zaihuapd/45519_1.webp",
+          "link": "https://t.me/zaihuapd/45519",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "京东方或已在获得苹果最终批准前，启动 11 英寸 iPad Air OLED 面板的风险生产。京东方自 10 月起投入玻璃基板，或因苹果审批推迟而提前投产，以赶上明年 1 月的出货计划。若面板未获批准，这一阶段生产的部件将报废。\n\nOLED 版 iPad Air 预计明年初推出，可能在 3 月发布。京东方有望供应 11 英寸版面板，三星或独家供应 13 英寸版面板。\n\n9to5Mac\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "京东方或已在获得苹果最终批准前，启动 11 英寸 iPad Air OLED 面板的风险生产。京东方自 10 月起投入玻璃基板，或因苹果审批推迟而提前投产，以赶上明年 1 月的出货计划。若面板未获批准，这一阶段生产的部件将报废。\n\nOLED 版 iPad Air 预计明年初推出，可能在 3 月发布。京东方有望供应 11 英寸版面板，三星或独家供应 13 英寸版面板。\n\n9to5Mac\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-02T23:45:35+08:00",
+          "title": "京东方或已在苹果批准前投产 11 英寸 iPad Air OLED 面板",
+          "type": "telegram"
+        },
+        {
+          "category": "国际",
+          "day": "2026-12-02",
+          "hot": false,
+          "hour": "2026-12-02 23:00",
+          "id": "d2667c34d748e9462976",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497393",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "美国能源信息署（EIA）：美国上周EIA原油库存增加329万桶，彭博用户预计增加88.8万桶、分析师预期增加70.740万桶，之前一周增加110.9万桶",
+          "text": "美国能源信息署（EIA）：美国上周EIA原油库存增加329万桶，彭博用户预计增加88.8万桶、分析师预期增加70.740万桶，之前一周增加110.9万桶",
+          "time": "2026-12-02T23:35:07+08:00",
+          "title": "美国能源信息署（EIA）：美国上周EIA原油库存增加329万桶，彭博用户预计增加88.8万桶、分析师预期增加70.740万桶，之前一周增加110.9万桶",
+          "type": "telegram"
+        },
+        {
+          "category": "财经",
+          "day": "2026-12-02",
+          "hot": false,
+          "hour": "2026-12-02 23:00",
+          "id": "999274e2b205b1df8529",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497392",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "黄仁勋抵达美国华盛顿GTC大会。",
+          "text": "黄仁勋抵达美国华盛顿GTC大会。",
+          "time": "2026-12-02T23:30:05+08:00",
+          "title": "纳斯达克100指数跌幅扩大至1.1%，刷新日低，半导体指数跌3.7%",
+          "type": "telegram"
+        }
+      ]
+    },
+    {
       "hour": "2026-12-02 22:00",
       "messages": [
         {
@@ -1262,7 +1331,7 @@
         {
           "category": "财经",
           "day": "2026-12-02",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-02 14:00",
           "id": "ffc8c49436b5dca59a15",
           "image": "",
@@ -84583,7 +84652,7 @@
         {
           "category": "国际",
           "day": "2026-11-03",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-03 11:00",
           "id": "50a2511809408d726b9b",
           "image": "",
@@ -85461,7 +85530,7 @@
         {
           "category": "国际",
           "day": "2026-11-03",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-03 05:00",
           "id": "d82c39d599ddf67aaca1",
           "image": "",
@@ -156559,6 +156628,70 @@
   ],
   "messages": [
     {
+      "category": "财经",
+      "day": "2026-12-02",
+      "hot": false,
+      "hour": "2026-12-02 23:00",
+      "id": "5630cb6baf0b17524caf",
+      "image": "",
+      "link": "https://t.me/FinanceNewsDaily/497394",
+      "source": "FinanceNewsDaily",
+      "source_name": "华尔街见闻·财经时讯",
+      "summary": "•英伟达维持大约3.6%的跌幅。",
+      "text": "•英伟达维持大约3.6%的跌幅。",
+      "time": "2026-12-02T23:50:03+08:00",
+      "title": "📊 经济数据汇总",
+      "type": "telegram"
+    },
+    {
+      "category": "数码",
+      "day": "2026-12-02",
+      "hot": false,
+      "hour": "2026-12-02 23:00",
+      "id": "b4f2a196b9afc67fd37d",
+      "image": "media/zaihuapd/45519_1.webp",
+      "link": "https://t.me/zaihuapd/45519",
+      "source": "zaihuapd",
+      "source_name": "在花科技圈",
+      "summary": "京东方或已在获得苹果最终批准前，启动 11 英寸 iPad Air OLED 面板的风险生产。京东方自 10 月起投入玻璃基板，或因苹果审批推迟而提前投产，以赶上明年 1 月的出货计划。若面板未获批准，这一阶段生产的部件将报废。\n\nOLED 版 iPad Air 预计明年初推出，可能在 3 月发布。京东方有望供应 11 英寸版面板，三星或独家供应 13 英寸版面板。\n\n9to5Mac\n\n🌸 科技圈· 茶馆 · 投稿",
+      "text": "京东方或已在获得苹果最终批准前，启动 11 英寸 iPad Air OLED 面板的风险生产。京东方自 10 月起投入玻璃基板，或因苹果审批推迟而提前投产，以赶上明年 1 月的出货计划。若面板未获批准，这一阶段生产的部件将报废。\n\nOLED 版 iPad Air 预计明年初推出，可能在 3 月发布。京东方有望供应 11 英寸版面板，三星或独家供应 13 英寸版面板。\n\n9to5Mac\n\n🌸 科技圈· 茶馆 · 投稿",
+      "time": "2026-12-02T23:45:35+08:00",
+      "title": "京东方或已在苹果批准前投产 11 英寸 iPad Air OLED 面板",
+      "type": "telegram"
+    },
+    {
+      "category": "国际",
+      "day": "2026-12-02",
+      "hot": false,
+      "hour": "2026-12-02 23:00",
+      "id": "d2667c34d748e9462976",
+      "image": "",
+      "link": "https://t.me/FinanceNewsDaily/497393",
+      "source": "FinanceNewsDaily",
+      "source_name": "华尔街见闻·财经时讯",
+      "summary": "美国能源信息署（EIA）：美国上周EIA原油库存增加329万桶，彭博用户预计增加88.8万桶、分析师预期增加70.740万桶，之前一周增加110.9万桶",
+      "text": "美国能源信息署（EIA）：美国上周EIA原油库存增加329万桶，彭博用户预计增加88.8万桶、分析师预期增加70.740万桶，之前一周增加110.9万桶",
+      "time": "2026-12-02T23:35:07+08:00",
+      "title": "美国能源信息署（EIA）：美国上周EIA原油库存增加329万桶，彭博用户预计增加88.8万桶、分析师预期增加70.740万桶，之前一周增加110.9万桶",
+      "type": "telegram"
+    },
+    {
+      "category": "财经",
+      "day": "2026-12-02",
+      "hot": false,
+      "hour": "2026-12-02 23:00",
+      "id": "999274e2b205b1df8529",
+      "image": "",
+      "link": "https://t.me/FinanceNewsDaily/497392",
+      "source": "FinanceNewsDaily",
+      "source_name": "华尔街见闻·财经时讯",
+      "summary": "黄仁勋抵达美国华盛顿GTC大会。",
+      "text": "黄仁勋抵达美国华盛顿GTC大会。",
+      "time": "2026-12-02T23:30:05+08:00",
+      "title": "纳斯达克100指数跌幅扩大至1.1%，刷新日低，半导体指数跌3.7%",
+      "type": "telegram"
+    },
+    {
       "category": "科技",
       "day": "2026-12-02",
       "hot": false,
@@ -157777,7 +157910,7 @@
     {
       "category": "财经",
       "day": "2026-12-02",
-      "hot": false,
+      "hot": true,
       "hour": "2026-12-02 14:00",
       "id": "ffc8c49436b5dca59a15",
       "image": "",
@@ -237953,7 +238086,7 @@
     {
       "category": "国际",
       "day": "2026-11-03",
-      "hot": false,
+      "hot": true,
       "hour": "2026-11-03 11:00",
       "id": "50a2511809408d726b9b",
       "image": "",
@@ -238801,7 +238934,7 @@
     {
       "category": "国际",
       "day": "2026-11-03",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-03 05:00",
       "id": "d82c39d599ddf67aaca1",
       "image": "",
@@ -306656,5 +306789,5 @@
     }
   ],
   "sample": false,
-  "updated": "2026-12-02T23:05:17.884567+08:00"
+  "updated": "2026-12-03T00:05:12.108493+08:00"
 }
