@@ -23,6 +23,8 @@ SNAPSHOTS = ('refs/mac-publish/main', 'refs/mac-publish/gh-pages')
 PUBLIC_META = 'https://news.kwinweng.com/data/meta.json'
 X_INBOX = '/Volumes/kwin_SSD/Development/shiguang-data/x-inbox'
 META_PATH = 'rebang/data/meta.json'
+SEARCH_PATH = 'rebang/data/search-index.json'
+PUBLIC_SEARCH = 'https://news.kwinweng.com/data/search-index.json'
 PUSH_TIMEOUT = 900
 SKIPPED = 75  # EX_TEMPFAIL: nothing published, nothing stopped, the next round retries
 SHA = re.compile(r'[0-9a-f]{40}')
@@ -143,6 +145,15 @@ def run_cycle(code_sha, state, lock):
     def database_entry(commit):
         # Mode, type and blob of tg.db in the tree; empty if missing.
         return git('ls-tree', '--full-tree', commit, '--', 'tg.db')
+
+    def search_index(commit, label):
+        entry = git('ls-tree', '--full-tree', commit, '--', SEARCH_PATH)
+        if not entry.startswith(('100644 blob ', '100755 blob ')):
+            raise RuntimeError(f'Pages {label} search index is missing or not a regular file')
+        blob = run('git', 'cat-file', 'blob', f'{commit}:{SEARCH_PATH}', capture=True)
+        if not blob:
+            raise RuntimeError(f'Pages {label} search index is empty')
+        return blob
 
     halt = state / 'HALT'
     if halt.exists():
@@ -279,6 +290,30 @@ def run_cycle(code_sha, state, lock):
     check_database()
     with tempfile.TemporaryDirectory(prefix='cycle-', dir=state) as name:
         work = Path(name)
+        refresh_env = {}
+        if urlsplit(origin).scheme != 'file':
+            curl = ('curl', '-qfsS', '--proto', '=https', '--max-time', '20', '-H', 'Cache-Control: no-cache')
+            actual = run(*curl, PUBLIC_META, capture=True)
+            expected = run('git', 'show', f'{pages_parent}:{META_PATH}', capture=True)
+            if actual != expected:
+                raise RuntimeError('public data/meta.json differs from the Pages parent; cannot use it as the receiver baseline')
+            print(f'public_baseline_meta_sha256={hashlib.sha256(actual).hexdigest()}', flush=True)
+
+            expected = search_index(pages_parent, 'parent')
+            baseline = work / 'verified-search-baseline.json'
+            try:
+                status = run(*curl, '--max-filesize', str(len(expected)), '--output', str(baseline),
+                             '--write-out', '%{http_code}', PUBLIC_SEARCH, capture=True)
+            except (OSError, subprocess.CalledProcessError) as error:
+                raise RuntimeError(f'cannot fetch public data/search-index.json: {error}') from None
+            if status != b'200':
+                raise RuntimeError(f'public data/search-index.json returned HTTP {status.decode("ascii", errors="replace")}')
+            if baseline.read_bytes() != expected:
+                raise RuntimeError('public data/search-index.json differs from the Pages parent; cannot use it as the search baseline')
+            print(f'public_baseline_search_sha256={hashlib.sha256(expected).hexdigest()}', flush=True)
+            del expected
+            refresh_env.update(REBANG_X_INBOX=X_INBOX, REBANG_VERIFIED_SEARCH_BASELINE=str(baseline))
+
         if not os.path.lexists(record):
             current_blob = git('hash-object', '--no-filters', str(database))
             main_blob = git('rev-parse', f'{main_parent}:tg.db')
@@ -290,14 +325,6 @@ def run_cycle(code_sha, state, lock):
                 (work / 'tg.db').replace(database)
             remember(observed)
 
-        if urlsplit(origin).scheme != 'file':
-            actual = run('curl', '-qfsS', '--proto', '=https', '--max-time', '20',
-                         '-H', 'Cache-Control: no-cache', PUBLIC_META, capture=True)
-            expected = run('git', 'show', f'{pages_parent}:{META_PATH}', capture=True)
-            if actual != expected:
-                raise RuntimeError('public data/meta.json differs from the Pages parent; cannot use it as the receiver baseline')
-            print(f'public_baseline_meta_sha256={hashlib.sha256(actual).hexdigest()}', flush=True)
-
         credentials, enabled = source_credentials(state)
         env.update(credentials)
         # Local preflight only: the collectors re-check when they open, and the site shows what was read.
@@ -305,9 +332,8 @@ def run_cycle(code_sha, state, lock):
         run(sys.executable, 'pipeline.py')
         meta = ROOT / 'site-v11/data/meta.json'
         previous = meta.stat() if meta.is_file() else None
-        # Synthetic file remotes must never consume the production inbox.
-        x_env = {'REBANG_X_INBOX': X_INBOX} if urlsplit(origin).scheme != 'file' else None
-        run('sh', 'tools/rebang_refresh.sh', '--no-publish', extra_env=x_env)
+        # Synthetic file remotes get neither the production inbox nor a verified baseline.
+        run('sh', 'tools/rebang_refresh.sh', '--no-publish', extra_env=refresh_env)
         if previous and os.path.samestat(previous, meta.stat()):
             raise RuntimeError('refresh did not replace the v11 metadata')
         v11 = json.loads(meta.read_text())
@@ -356,6 +382,13 @@ def run_cycle(code_sha, state, lock):
             run('git', 'archive', '--format=tar', f'--output={archive}', commit)
             run('tar', '-xf', str(archive), '-C', str(directory))
         candidate = work / 'candidate'
+        if refresh_env:
+            # Do not publish a package that cannot be the next round's verified parent.
+            packed_index = search_index(pages_next, 'candidate')
+            received_index = candidate / SEARCH_PATH
+            if (received_index.is_symlink() or not received_index.is_file()
+                    or received_index.read_bytes() != packed_index):
+                raise RuntimeError('Pages candidate search index differs from its archived copy')
         run('bash', 'deploy/news-sync.sh', '--source', str(candidate), '--target', str(work / 'baseline'),
             '--dry-run', '--work-dir', str(work))
         if (json.loads((candidate / 'build-info.json').read_text()) != info
