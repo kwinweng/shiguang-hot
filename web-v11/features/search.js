@@ -150,12 +150,16 @@ function mount(el, ctx) {
     return render(query, search(entries, query));
   }
 
+  const canOpen = () => typeof ctx?.canOpenSearch !== 'function' || ctx.canOpenSearch();
+
   function open() {
+    if (!canOpen()) return;
+    if (el.classList.contains('on')) { input.focus(); return; }
     if (ctx && typeof ctx.cancelOpen === 'function') ctx.cancelOpen();
     el.classList.add('on');
     render('', []);
     input.value = '';
-    setTimeout(() => input.focus(), 50);
+    setTimeout(() => { if (el.classList.contains('on') && canOpen()) input.focus(); }, 50);
   }
 
   function close() {
