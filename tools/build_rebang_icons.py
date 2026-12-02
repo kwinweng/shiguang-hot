@@ -12,9 +12,14 @@ SRC_DARK = ROOT / 'web-v11/brand/shiguang-logo-dark-1024.png'
 OUT = ROOT / 'web-v11'
 
 SPLASH_SIZES = (
-    (1170, 2532, '1170x2532'),
-    (1179, 2556, '1179x2556'),
-    (1290, 2796, '1290x2796'),
+    (1170, 2532, '1170x2532'),   # iPhone 12/13/14 (390x844 @3x)
+    (1179, 2556, '1179x2556'),   # iPhone 14 Pro / 15 / 16 (393x852 @3x)
+    (1206, 2622, '1206x2622'),   # iPhone 16 Pro / 17 Pro (402x874 @3x)
+    (1290, 2796, '1290x2796'),   # iPhone 14/15/16 Plus / Pro Max (430x932 @3x)
+    (1398, 2034, '1398x2034'),   # iPhone Duo outer cover (466x678 @3x)
+    (1878, 2670, '1878x2670'),   # iPhone Duo inner portrait (626x890 @3x)
+    (1488, 2266, '1488x2266'),   # iPad mini 6/7 portrait (744x1133 @2x)
+    (2266, 1488, '2266x1488'),   # iPad mini 6/7 landscape (1133x744 @2x)
 )
 
 
@@ -107,7 +112,7 @@ def main() -> None:
         'scope': '/',
         'display': 'standalone',
         'background_color': _hex(light_bg),
-        'theme_color': '#FFFFFF',
+        'theme_color': '#F4F7FB',
         'lang': 'zh-CN',
         'icons': [
             {'src': 'icon-192.png', 'sizes': '192x192', 'type': 'image/png', 'purpose': 'any'},
