@@ -14875,7 +14875,7 @@
         {
           "category": "国际",
           "day": "2026-11-03",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-03 11:00",
           "id": "420a06cab160a2df63c4",
           "image": "",
@@ -47605,7 +47605,7 @@
         {
           "category": "财经",
           "day": "2026-11-03",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-03 05:00",
           "id": "d23b889ef184b908dc35",
           "image": "",
@@ -127629,7 +127629,7 @@
         {
           "category": "财经",
           "day": "2026-11-03",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-03 12:00",
           "id": "a2480dfe0b26f7c59611",
           "image": "",
