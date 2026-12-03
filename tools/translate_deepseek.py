@@ -25,6 +25,7 @@ import time
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from functools import partial
 from pathlib import Path
 from threading import Lock
 from urllib.parse import urlsplit
@@ -78,6 +79,10 @@ class PartialCallError(CallError):
         self.translations = translations
 
 
+class RetryDeadlineExpired(Exception):
+    """A granted retry was stopped before opening the HTTP request."""
+
+
 def valid_translation(value):
     return isinstance(value, str) and bool(value.strip())
 
@@ -91,7 +96,7 @@ class DeepSeek:
     def __init__(self, url, model, key, effort, timeout):
         self.url, self.model, self._key, self.effort, self.timeout = url, model, key, effort, timeout
 
-    def call(self, texts):
+    def call(self, texts, *, retry_deadline=None):
         """texts: list[str] -> (list[str], usage dict)。失败抛 CallError（信息不含密钥，带已返回的用量）。"""
         payload = {str(i + 1): t for i, t in enumerate(texts)}
         n_chars = sum(len(t) for t in texts)
@@ -111,6 +116,8 @@ class DeepSeek:
         req = urllib.request.Request(self.url, data=json.dumps(body).encode('utf-8'), method='POST',
                                      headers={'Content-Type': 'application/json',
                                               'Authorization': 'Bearer ' + self._key})
+        if retry_deadline is not None and time.time() >= retry_deadline:
+            raise RetryDeadlineExpired
         try:
             with OPENER.open(req, timeout=self.timeout) as resp:
                 reply = json.loads(resp.read())
@@ -175,6 +182,7 @@ def translate_batch(store, rows, send, *, missing_rows=None, claim_retry=None):
         return [], [], None
 
     missing_slots = ()
+    sent = True
     try:
         try:
             translations, usage = send([row['src'] for row, _ in claimed])
@@ -187,6 +195,10 @@ def translate_batch(store, rows, send, *, missing_rows=None, claim_retry=None):
             raise CallError('invalid translation batch', usage)
         if partial and missing_rows is not None and claim_retry is None:
             missing_slots = [i for i, zh in enumerate(translations) if zh is None]
+    except RetryDeadlineExpired:
+        # The grant was consumed, but no HTTP attempt occurred.
+        sent = False
+        translations, usage, err = [None] * len(claimed), None, None
     except Exception as exc:  # An indeterminate failure does not authorize a retry.
         translations, usage = [None] * len(claimed), getattr(exc, 'usage', None)
         err = str(exc) if isinstance(exc, CallError) else type(exc).__name__
@@ -202,16 +214,17 @@ def translate_batch(store, rows, send, *, missing_rows=None, claim_retry=None):
                 err = 'invalid translation encoding'
                 continue
         outcomes.append((ticket, 'unknown' if zh is None else 'completed', zh))
+    usages = [usage] if sent else []
     try:
         accepted = store.finish_batch(outcomes)
     except StoreUnavailable:
-        return [(row, None) for row, _ in claimed], [usage], 'private request result was not saved'
+        return [(row, None) for row, _ in claimed], usages, 'private request result was not saved'
     # An all-unknown reply (including empty length replies) is not a partial success.
     if missing_slots and any(saved and outcome[1] == 'completed'
                              for saved, outcome in zip(accepted, outcomes)):
         missing_rows.extend(claimed[i][0] for i in missing_slots if accepted[i])
     return [(row, zh if saved else None)
-            for (row, _), (_, _, zh), saved in zip(claimed, outcomes, accepted)], [usage], err
+            for (row, _), (_, _, zh), saved in zip(claimed, outcomes, accepted)], usages, err
 
 
 def segment_rows(store):
@@ -321,10 +334,11 @@ def main(argv=None):
     def work(batch, retry):
         missing_rows = []
         opts = {'claim_retry': claim_retry} if retry else {'missing_rows': missing_rows}
+        send = partial(client.call, retry_deadline=deadline) if retry else client.call
         if args.segments:
-            result = translate_segments(store, client.call, rows=batch, **opts)
+            result = translate_segments(store, send, rows=batch, **opts)
         else:
-            result = translate_batch(store, batch, client.call, **opts)
+            result = translate_batch(store, batch, send, **opts)
         return *result, missing_rows, retry
 
     todo = list(batches(rows, args.batch_items, args.batch_chars))

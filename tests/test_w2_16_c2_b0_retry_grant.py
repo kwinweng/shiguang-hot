@@ -37,7 +37,7 @@ def run_queue(tmp_path, monkeypatch, capsys):
         calls = []
         replies = iter(replies)
 
-        def send(self, texts):
+        def send(self, texts, *, retry_deadline=None):
             calls.append(texts)
             reply = next(replies)
             if isinstance(reply, Exception):
