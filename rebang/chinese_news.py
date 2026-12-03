@@ -107,6 +107,8 @@ def public_item(item):
     texts = (item.get('body'), *_block_texts(item.get('blocks'), captions=True))
     pending = any(isinstance(text, str) and _NON_SPACE.search(text) for text in texts)
     projection = {key: value for key, value in item.items() if key != 'web_body_pending'}
+    if item.get('blocks'):
+        projection['blocks'] = []
     if pending:
         projection.update(body='', blocks=[], web_body_pending=True)
     if keep_title and keep_summary:
