@@ -230,6 +230,24 @@ class RequestStore:
                 claims.append(Claim(RequestState('in_progress', ticket.version), ticket))
         return claims
 
+    def claim_retry_batch(self, keys) -> list[ClaimTicket | None]:
+        """Consume retry permission for missing slots confirmed by the live runner.
+
+        Version 1 is the first claim, 2 its initial settlement. The committed
+        transition to 3 consumes the permission even if dispatch never returns.
+        The store does not infer that an arbitrary unknown came from truncation.
+        """
+        tickets = []
+        with self._transaction(write=True) as db:
+            for key in keys:
+                ticket = ClaimTicket(key, 3, secrets.token_hex(16))
+                changed = db.execute('''
+                    UPDATE requests SET version = ?, status = 'in_progress', nonce = ?
+                    WHERE key = ? AND version = 2 AND status = 'unknown'
+                ''', (ticket.version, ticket.nonce, key)).rowcount
+                tickets.append(ticket if changed else None)
+        return tickets
+
     def unclaimed_keys(self, keys) -> set[str]:
         """Select candidates from a read snapshot; this does not grant send rights."""
         with self._transaction() as db:

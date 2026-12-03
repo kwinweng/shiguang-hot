@@ -7,7 +7,7 @@
   var/rebang/venv/bin/python tools/translate_deepseek.py [--limit N] [--max-minutes M]
 
 默认消费普通队列；--segments 只消费目标为 zh 的私有段，不写普通缓存。
-两条队列使用同一预先配置的私有请求库，不自动创建或重试已领取的请求。
+两条队列使用同一预先配置的私有请求库，不自动创建。仅本轮确认截断且结算为未知的缺段可补发一次。
 旧库不自动迁移、不支持段级队列；只认识旧格式的状态层会拒绝新版库。
 回退不得替换、清空或独立还原请求库；也不得重新启用不经状态层直接发送的旧运行器。
 在同一事务内验证状态、领取整批；提交后直接发送，不再做独立验票。
@@ -26,6 +26,7 @@ import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
+from threading import Lock
 from urllib.parse import urlsplit
 
 REPO = os.environ.get('REBANG_REPO', str(Path(__file__).resolve().parents[1]))
@@ -161,16 +162,19 @@ def row_request_key(row):
     return request_key(row['src'], row.get('src_lang', 'en'), TARGET)
 
 
-def translate_batch(store, rows, send):
-    """Send only newly claimed rows; return accepted replies owned by this caller."""
+def translate_batch(store, rows, send, *, missing_rows=None, claim_retry=None):
+    """Send only newly claimed rows; report settled truncation gaps from a first attempt."""
     try:
-        claims = store.claim_batch(row_request_key(row) for row in rows)
-        claimed = [(row, claim.ticket) for row, claim in zip(rows, claims) if claim.ticket is not None]
+        keys = [row_request_key(row) for row in rows]
+        tickets = ([claim.ticket for claim in store.claim_batch(keys)]
+                   if claim_retry is None else claim_retry(keys))
+        claimed = [(row, ticket) for row, ticket in zip(rows, tickets) if ticket is not None]
     except StoreUnavailable:
         return [(row, None) for row in rows], [], 'private request store unavailable'
     if not claimed:
         return [], [], None
 
+    missing_slots = ()
     try:
         try:
             translations, usage = send([row['src'] for row, _ in claimed])
@@ -181,7 +185,9 @@ def translate_batch(store, rows, send):
         if (not isinstance(translations, (list, tuple)) or len(translations) != len(claimed)
                 or any(not (valid_translation(zh) or (partial and zh is None)) for zh in translations)):
             raise CallError('invalid translation batch', usage)
-    except Exception as exc:  # Sending may already have incurred usage. Never replay this batch.
+        if partial and missing_rows is not None and claim_retry is None:
+            missing_slots = [i for i, zh in enumerate(translations) if zh is None]
+    except Exception as exc:  # An indeterminate failure does not authorize a retry.
         translations, usage = [None] * len(claimed), getattr(exc, 'usage', None)
         err = str(exc) if isinstance(exc, CallError) else type(exc).__name__
 
@@ -200,6 +206,10 @@ def translate_batch(store, rows, send):
         accepted = store.finish_batch(outcomes)
     except StoreUnavailable:
         return [(row, None) for row, _ in claimed], [usage], 'private request result was not saved'
+    # An all-unknown reply (including empty length replies) is not a partial success.
+    if missing_slots and any(saved and outcome[1] == 'completed'
+                             for saved, outcome in zip(accepted, outcomes)):
+        missing_rows.extend(claimed[i][0] for i in missing_slots if accepted[i])
     return [(row, zh if saved else None)
             for (row, _), (_, _, zh), saved in zip(claimed, outcomes, accepted)], [usage], err
 
@@ -209,14 +219,14 @@ def segment_rows(store):
             for entry in store.pending_segments() if entry.target == TARGET]
 
 
-def translate_segments(store, send, *, rows=None):
+def translate_segments(store, send, *, rows=None, **batch_options):
     """Process private rows without returning their translations to the caller."""
     if rows is None:
         try:
             rows = segment_rows(store)
         except StoreUnavailable:
             return [], [], 'private request store unavailable'
-    res, usages, err = translate_batch(store, rows, send)
+    res, usages, err = translate_batch(store, rows, send, **batch_options)
     return [(row, bool(zh)) for row, zh in res], usages, 'private translation failed' if err else None
 
 
@@ -278,9 +288,9 @@ def main(argv=None):
             pending = [row for row in pending if row_request_key(row) in eligible]
         rows = pending[:limit]
     client = DeepSeek(url, model, key, args.effort, args.timeout)
-    stats = {'done': 0, 'failed': 0, 'requests': 0, 'prompt_tokens': 0, 'completion_tokens': 0,
+    stats = {'done': 0, 'requests': 0, 'prompt_tokens': 0, 'completion_tokens': 0,
              'cache_hit_tokens': 0, 'reasoning_tokens': 0}
-    failed_keys = []
+    failed_rows = {}  # Unresolved rows in first-failure order, not failed attempts.
     consecutive = 0
     stopped = None
 
@@ -299,10 +309,23 @@ def main(argv=None):
         stats['cache_hit_tokens'] += num(u.get('prompt_cache_hit_tokens'))
         stats['reasoning_tokens'] += num(details.get('reasoning_tokens') if isinstance(details, dict) else 0)
 
-    def work(batch):
+    retry_gate = Lock()
+
+    def claim_retry(keys):
+        # Serialize the durable grant with the scheduler's stop decision.
+        with retry_gate:
+            if stopped:
+                return [None] * len(keys)
+            return store.claim_retry_batch(keys)
+
+    def work(batch, retry):
+        missing_rows = []
+        opts = {'claim_retry': claim_retry} if retry else {'missing_rows': missing_rows}
         if args.segments:
-            return translate_segments(store, client.call, rows=batch)
-        return translate_batch(store, batch, client.call)
+            result = translate_segments(store, client.call, rows=batch, **opts)
+        else:
+            result = translate_batch(store, batch, client.call, **opts)
+        return *result, missing_rows, retry
 
     todo = list(batches(rows, args.batch_items, args.batch_chars))
     errors = {}
@@ -311,13 +334,13 @@ def main(argv=None):
         it = iter(todo)
         running = set()
 
-        def submit_next():
+        def submit_next(missing_rows=()):
             if stopped or time.time() > deadline:
                 return False
-            b = next(it, None)
+            b = missing_rows or next(it, None)
             if b is None:
                 return False
-            running.add(pool.submit(work, b))
+            running.add(pool.submit(work, b, bool(missing_rows)))
             return True
 
         for _ in range(args.threads):
@@ -325,7 +348,7 @@ def main(argv=None):
         while running:
             fut = next(as_completed(running))
             running.discard(fut)
-            res, usages, err = fut.result()
+            res, usages, err, missing_rows, retry = fut.result()
             for u in usages:
                 add_usage(u)
             for row, zh in res:  # 只在主线程写缓存
@@ -333,23 +356,26 @@ def main(argv=None):
                     if cache is not None:
                         cache.put(row['src'], row.get('src_lang', 'en'), zh, engine)
                     stats['done'] += 1
+                    if retry:
+                        failed_rows.pop(row['key'], None)
                 else:
-                    stats['failed'] += 1
-                    if cache is not None:
-                        failed_keys.append(row['key'])
-            if err:
-                errors[err] = errors.get(err, 0) + 1
-                consecutive += 1
-                if consecutive >= args.max_consecutive_fail:
-                    stopped = 'consecutive failures'
-            else:
-                consecutive = 0
+                    failed_rows[row['key']] = None
+            with retry_gate:
+                if err:
+                    errors[err] = errors.get(err, 0) + 1
+                    consecutive += 1
+                    if consecutive >= args.max_consecutive_fail:
+                        stopped = 'consecutive failures'
+                elif not retry or usages:
+                    # A refused retry sent nothing and is not a successful request.
+                    consecutive = 0
             if cache is not None and time.time() - last_save > 60:
                 cache.save(tolerate_pending_io=True)
                 last_save = time.time()
             if time.time() > deadline and not stopped:
-                stopped = 'max-minutes'
-            submit_next()
+                with retry_gate:
+                    stopped = 'max-minutes'
+            submit_next(missing_rows)
     if cache is None:
         try:
             remaining = len(segment_rows(store))
@@ -361,7 +387,8 @@ def main(argv=None):
     summary = {
         'model': model, 'effort': args.effort, 'pending_before': total_pending, 'selected': len(rows),
         **stats, 'remaining': remaining, 'secs': round(time.time() - t0, 1),
-        'stopped': stopped, 'errors': errors, 'failed_keys': failed_keys[:20],
+        'stopped': stopped, 'errors': errors, 'failed': len(failed_rows),
+        'failed_keys': list(failed_rows)[:20] if cache is not None else [],
         'at': time.strftime('%Y-%m-%dT%H:%M:%S%z'),
     }
     try:
