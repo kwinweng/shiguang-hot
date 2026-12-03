@@ -5099,7 +5099,7 @@
         {
           "category": "国际",
           "day": "2026-12-03",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-03 20:00",
           "id": "66463f1455915c49ef5d",
           "image": "",
@@ -27472,8 +27472,24 @@
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-04T03:40:03+08:00",
+      "last_update": "2026-12-04T04:25:07+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-04",
+          "hot": false,
+          "hour": "2026-12-04 04:00",
+          "id": "cc6547889309de03507f",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497437",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "据知情人士透露，OpenAI和Anthropic的披露引发了美国国家安全局（NSA）及科技行业的警告，强调企业迫切需要采用先进的加密技术。\n\n报道指出，这些发现表明，现有的加密标准将比预期更早地面临来自人工智能（AI）的威胁。\n\nOpenAI、Anthropic与美国政府就针对这些披露的应对措施进行了合作。\n\n然而，这些发现并未破解RSA-2048加密算法，该算法是用于保护网站、网上银行、电邮以及用于安全访问互联网的工具的主要标准。（英国金融时报）",
+          "text": "据知情人士透露，OpenAI和Anthropic的披露引发了美国国家安全局（NSA）及科技行业的警告，强调企业迫切需要采用先进的加密技术。\n\n报道指出，这些发现表明，现有的加密标准将比预期更早地面临来自人工智能（AI）的威胁。\n\nOpenAI、Anthropic与美国政府就针对这些披露的应对措施进行了合作。\n\n然而，这些发现并未破解RSA-2048加密算法，该算法是用于保护网站、网上银行、电邮以及用于安全访问互联网的工具的主要标准。（英国金融时报）",
+          "time": "2026-12-04T04:25:07+08:00",
+          "title": "报道：OpenAI与Anthropic的披露引发美国加密警告",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-04",
@@ -67876,10 +67892,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 170,
+      "seven_day_count": 171,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 3,
+      "today_count": 4,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
