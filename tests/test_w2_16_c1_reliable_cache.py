@@ -148,8 +148,8 @@ def test_pending_io_during_periodic_save_cannot_strand_completed_batches(
     write_atomic = translation._write_atomic
     ticks = count(step=61)
 
-    def wait_for_both_batches(*args):
-        result = translate_batch(*args)
+    def wait_for_both_batches(*args, **kwargs):
+        result = translate_batch(*args, **kwargs)
         settled.wait(timeout=5)
         return result
 
