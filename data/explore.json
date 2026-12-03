@@ -1,6 +1,20 @@
 {
   "messages": [
     {
+      "category": "苹果数码",
+      "day": "2026-12-03",
+      "id": "trial-2cba28e6e5bf2df7a250",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/08/ios-27-photos-app-icon-fi-purple.jpg?quality=82&strip=all&w=1600",
+      "link": "https://9to5mac.com/2026/12/03/ios-27-2-adds-apple-photos-invisible-watermark-feature-heres-how-it-works/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "iOS 27.2 introduced two main changes for Apple Photos , including a new feature that adds an invisible watermark when you use certain editing tools. Here’s how it works. more…",
+      "text": "iOS 27.2 introduced two main changes for Apple Photos , including a new feature that adds an invisible watermark when you use certain editing tools. Here’s how it works. more…",
+      "time": "2026-12-03T18:25:11+00:00",
+      "title": "iOS 27.2 adds Apple Photos invisible watermark feature, here’s how it works"
+    },
+    {
       "category": "看展活动",
       "day": "",
       "id": "trial-7b48a749b768f6667355",
@@ -27,6 +41,20 @@
       "text": "Listen to a recap of the top stories of the day from 9to5Mac . 9to5Mac Daily is available on iTunes and Apple’s Podcasts app , Stitcher , TuneIn , Google Play , or through our dedicated RSS feed for Overcast and other podcast players. Sponsored by Backblaze : Backup you can rely on. Save 20% with code 9to5daily . more…",
       "time": "2026-12-03T17:43:34+00:00",
       "title": "9to5Mac Daily: December 3, 2026 – App Store Award winners, iPhone Duo"
+    },
+    {
+      "category": "影视",
+      "day": "2026-12-03",
+      "id": "trial-b68187d93523b15e1801",
+      "image": "https://www.whats-on-netflix.com/wp-content/uploads/2026/12/first-look-whats-coming-to-netflix-january-2027.jpg",
+      "link": "https://www.whats-on-netflix.com/coming-soon/first-look-at-whats-coming-to-netflix-in-january-2027/",
+      "section": "play",
+      "source": "whats-on-netflix",
+      "source_name": "What's on Netflix",
+      "summary": "Welcome to your very early look at everything coming to Netflix in the United States throughout January 2027!",
+      "text": "Welcome to your very early look at everything coming to Netflix in the United States throughout January 2027!",
+      "time": "2026-12-03T17:30:16+00:00",
+      "title": "First Look at What’s Coming to Netflix in January 2027"
     },
     {
       "category": "影视",
