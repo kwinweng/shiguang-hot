@@ -65,6 +65,7 @@ uv run --python 3.11 --with-requirements requirements-test.txt python -m pytest 
   - 开关 `off` → 不登记、发布端不认凭证。开关时间之前发布的文章不登记（回填关闭）。
   - 网页新闻正文不再进入普通 `pending.json`；标题、摘要照旧进入。
   - news-translate `--segments` 按句序表成批：同一篇的句子按原文顺序出现在同一批或相邻批次里。
+  - 守卫：扫描 `rebang/`、`tools/` 源码，除执行器结算外没有任何地方调用 `RequestStore.backfill()`（防自填入口；库里分不出 `backfill()` 写的和执行器结算的，所以只能挡调用方）。
 - 红：块 3 之前登记数为 0、正文仍进普通队列。绿：全部通过。
 
 ### V4 端到端离线（块 3 合并前）
