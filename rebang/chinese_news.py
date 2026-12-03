@@ -2,12 +2,10 @@
 import re
 from functools import lru_cache
 
-from rebang.body_fragments import BodyFragments
+from rebang.body_fragments import GATE_SPACE as _GATE_SPACE, URL as _URL, BodyFragments
 from rebang.contract import load_channels
 
 # Keep the character classes in sync with the browser gate in web-v11/lib.js.
-_GATE_SPACE = r'\t-\r\x1c-\x20\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff'
-_URL = re.compile(rf'https?://[^{_GATE_SPACE}《》「」“”‘’，。、；：！？（）【】<>]+')
 _NON_SPACE = re.compile(rf'[^{_GATE_SPACE}]')
 _HAN = re.compile(r'[㐀-鿿]')
 _LATIN_WORD = re.compile(r'[A-Za-zÀ-ÖØ-öø-ÿ]+')

@@ -458,13 +458,13 @@
     const st = ch[c.slug];
     const empty = !c.banner.length && !st.total ? '<p class="muted">这一频道暂时还没有内容。</p>' : '';
     const description = [c.desc, `${c.total ?? st.total} 条`].filter(Boolean).join(' · ');
-    const banner = L.bannerHTML(c.slug, c.banner);
+    const banner = L.bannerHTML(c.slug, c.banner, {currentPublication: true});
     const hotCard = idx === 0 ? bentoHotCardHTML() : '';
     const topBlock = (banner || hotCard) ? `<div class="bento-top${hotCard && banner ? ' has-hot' : ''}">${banner}${hotCard}</div>` : '';
     return `<p class="desc">${L.esc(description)}</p>
       ${unavailableNote(c)}
       ${topBlock}
-      <div class="feed" data-ch="${c.slug}">${empty}<div class="feed-list">${chunkHTML(st.list.map(L.feedRowHTML))}</div><div class="feed-foot">${feedFooter(c.slug)}</div></div>`;
+      <div class="feed" data-ch="${c.slug}">${empty}<div class="feed-list">${chunkHTML(st.list.map(item => L.feedRowHTML(item, {currentPublication: true})))}</div><div class="feed-foot">${feedFooter(c.slug)}</div></div>`;
   }
   const chRevealed = new Set();
   function chSections() { return $$('#channelRoot > .ch-sec'); }
@@ -496,7 +496,7 @@
     const host = hostOf(slug); if (!host) return;
     const list = host.querySelector('.feed-list');
     keepPlace($('#channelRoot'), host, 0, () => {
-      list.insertAdjacentHTML('beforeend', chunkHTML(ch[slug].list.slice(from).map(L.feedRowHTML)));
+      list.insertAdjacentHTML('beforeend', chunkHTML(ch[slug].list.slice(from).map(item => L.feedRowHTML(item, {currentPublication: true}))));
       host.querySelector('.feed-foot').innerHTML = feedFooter(slug);
       gateChannels();
     });
@@ -928,7 +928,8 @@
     }
     if (blocks && blocks.length) {
       // 公众号 / 博客 / 抽出的新闻正文：按原文顺序；有译文 blocks 时直接显示中文，原文可展开
-      const origBlocks = d.translated && it.blocks && d.blocks ? `<div class="art-blocks">${L.blocksHTML(it.blocks)}</div>` : '';
+      const original = d.translated && d.blocks ? L.originalArticleBlocks(d) : null;
+      const origBlocks = original?.length ? `<div class="art-blocks">${L.blocksHTML(original)}</div>` : '';
       // TG 即时预览文章：预览卡的图就是文章首图，正文里已有，不再单独放封面
       const tgOwn = it.tg && tgMedia && tgMedia.length;
       const lead = it.tg ? (tgOwn ? media : '') : (blocks.some(b => b && b.type === 'img' && !b.missing && it.image && b.src === it.image.url) ? '' : cover);

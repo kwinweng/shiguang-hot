@@ -12,6 +12,7 @@
 """
 import argparse
 from collections import defaultdict
+from copy import deepcopy
 import hashlib
 import json
 import os
@@ -388,6 +389,17 @@ def localize_images(items, site):
                         block[dim] = local[dim]
             elif 'mmbiz.qpic.cn' in str(block.get('src')):
                 block['missing'] = True     # 公众号图床拒绝外站引用，没存下本地副本就如实说没有
+        translated = (item.get('translation') or {}).get('blocks') or []
+        original = item.get('blocks') or []
+        for index, block in enumerate(translated):
+            if not isinstance(block, dict) or block.get('type') != 'img':
+                continue
+            block.pop('local', None)
+            if index < len(original) and original[index].get('type') == 'img':
+                alt = block.get('alt')
+                translated[index] = {**original[index]}
+                if alt is not None:
+                    translated[index]['alt'] = alt
         copied += _localize_blogger_media(item.get('blogger'), site)
         local = item.pop('image_local', None)
         if item.get('image') or not isinstance(local, dict):
@@ -516,7 +528,7 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
         tmp.mkdir(parents=True)
     data = tmp / 'data'
     posts = [i for i in items if i['kind'] == 'post']
-    news = [public for i in items if i['kind'] == 'news' and (public := public_item(i)) is not None]
+    news = [deepcopy(public) for i in items if i['kind'] == 'news' and (public := public_item(i)) is not None]
     report['news_waiting_for_translation'] = sum(i['kind'] == 'news' for i in items) - len(news)
     report['media_copied'] = localize_images(news + posts, tmp)
     bad_sources = source_status(envelopes)
@@ -623,10 +635,11 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
         'channels': channels_meta,
     }
     _write(data / 'meta.json', meta)
-    # Preserve private snapshots for retries/history, while keeping localized images for searchable items.
+    # Web proofs bind raw media. Search uses staged public projections, not archive snapshots.
     localized = {item['id']: item for item in news + posts}
     archives = [dict(item, image=localized[item['id']].get('image'))
-                if item['id'] in localized and item is not localized[item['id']] else item for item in items]
+                if not is_web_news(item) and item['id'] in localized and item is not localized[item['id']]
+                else item for item in items]
     _run_archive([_archive_item(item) for item in archives], tmp, report)
     if out.exists():
         shutil.rmtree(out)

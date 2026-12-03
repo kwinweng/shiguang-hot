@@ -34,6 +34,9 @@ test('current detail displays verified block lines and independent text', () => 
   const detail = lib.display(item, {currentPublication: true});
   assert.deepEqual(lib.articleBlocks(item, detail), [item.translation.blocks[0], {type: 'p', text: item.body}]);
   assert.equal(lib.display(item).independentBody, undefined);
+  assert.deepEqual(lib.originalArticleBlocks(detail), [item.blocks[0], {type: 'p', text: item.body}]);
+  assert.doesNotMatch(lib.feedRowHTML(item, {currentPublication: true}), /译文未好/);
+  assert.doesNotMatch(lib.heroHTML({...item, image: {url: 'https://example.test/cover.png'}}, {currentPublication: true}), /译文未好/);
   const mirror = {...item, web_body_layout: 'mirror', body: item.blocks[0].text};
   assert.deepEqual(lib.articleBlocks(mirror, lib.display(mirror, {currentPublication: true})), item.translation.blocks);
 });

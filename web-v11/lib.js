@@ -238,8 +238,14 @@
   }
   function articleBlocks(item, d) {
     const blocks = d.blocks || ((d.bodyPending || (isWebNews(item) && d.translated)) ? null : item.blocks);
-    if (!d.independentBody || !blocks?.length || !d.body) return blocks;
-    return [...blocks, ...d.body.split(/\n\s*\n/).filter(text => text.trim()).map(text => ({type: 'p', text}))];
+    return appendIndependentBody(blocks, d.body, d.independentBody);
+  }
+  function appendIndependentBody(blocks, body, independent) {
+    if (!independent || !blocks?.length || !body) return blocks;
+    return [...blocks, ...body.split(/\n\s*\n/).filter(text => text.trim()).map(text => ({type: 'p', text}))];
+  }
+  function originalArticleBlocks(d) {
+    return d.orig ? appendIndependentBody(d.orig.blocks, d.orig.body, d.independentBody) : null;
   }
   // JS 的 \s 不含 Unicode White_Space 中的 U+0085（NEL）。
   const COUNT_SPACE = /[\s\u0085]/g;
@@ -316,8 +322,8 @@
     return `<div class="dup" data-dup><button type="button" class="dup-btn" data-dup-toggle aria-expanded="false">${label}</button><div class="dup-list" hidden>${rows}</div></div>`;
   }
   function isBareForward(item) { return !!(item.quote && item.quote.kind === 'forward' && !String(item.summary || '').trim() && !String(item.body || '').trim()); }
-  function feedRowHTML(item) {
-    const d = display(item);
+  function feedRowHTML(item, options) {
+    const d = display(item, options);
     let body;
     if (isBareForward(item)) {
       body = `<div class="fwd-tag">转发</div>${quoteCardHTML(item, false)}${metaLine(item, d)}${dupHTML(item)}`;
@@ -361,8 +367,8 @@
       return '';
     }).join('');
   }
-  function heroHTML(item) {
-    const d = display(item);
+  function heroHTML(item, options) {
+    const d = display(item, options);
     const ex = excerpt(d.summary, d.title);
     const kicker = item.highlight ? '✦ 重点' : '✦ 焦点';
     const kickerFull = item.highlight ? '✦ 今日重点' : '✦ 今日焦点';
@@ -370,9 +376,9 @@
     const sum = ex.text ? `<p class="hero-sum">${esc(ex.text)}</p>` : '';
     return `<article class="hero" data-id="${esc(item.id)}"><div class="hero-media" data-tag="${esc(kicker)}" data-src="${esc(item.source_name || '')}"><img src="${esc(item.image.url)}" alt="" data-zoom="${esc(item.image.url)}"></div><div class="cap"><span class="hero-kicker">${kickerFull}</span><div class="src">${esc(item.source_name)}${d.translated ? ' · ' + esc(d.label) : ''}</div><h3>${esc(d.title)}</h3>${sum}<div class="hero-foot"><span class="hero-src">${esc(item.source_name)}</span>${when ? `<span class="hero-when">${esc(when)}</span>` : ''}${wordCountHTML(item, d)}</div>${dupHTML(item)}</div></article>`;
   }
-  function bannerHTML(slug, items) {
+  function bannerHTML(slug, items, options) {
     if (!items || !items.length) return '';
-    const slides = items.map(it => `<div class="banner-slide">${heroHTML(it)}</div>`).join('');
+    const slides = items.map(it => `<div class="banner-slide">${heroHTML(it, options)}</div>`).join('');
     return `<div class="banner-wrap" data-ch="${esc(slug)}"><div class="banner-rail" data-ch="${esc(slug)}">${slides}</div><div class="banner-pager" aria-label="第 1 屏，共 ${items.length} 条">1 / ${items.length}</div></div>`;
   }
   function hotLabel(entry) {
@@ -593,7 +599,7 @@
     return safeBot === null ? null : {appH: null, safeBot};
   }
 
-  const Lib = {TZ, NO_SUMMARY, NO_BODY, BODY_PENDING, HOT_FAIL, esc, beijingDate, fmtTime, fmtWhen, fmtFull, dayLabel, fmtDay, fmtRefreshed, fmtN, display, articleBlocks, isWebNews, thumbOk, coverOk, excerpt, setSourcePlatforms,
+  const Lib = {TZ, NO_SUMMARY, NO_BODY, BODY_PENDING, HOT_FAIL, esc, beijingDate, fmtTime, fmtWhen, fmtFull, dayLabel, fmtDay, fmtRefreshed, fmtN, display, articleBlocks, originalArticleBlocks, isWebNews, thumbOk, coverOk, excerpt, setSourcePlatforms,
     tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, blocksHTML, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, comparePosts, xCommentsHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry};
   if (typeof module !== 'undefined' && module.exports) module.exports = Lib;
   else root.RebangLib = Lib;
