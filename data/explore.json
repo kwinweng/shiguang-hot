@@ -1,6 +1,34 @@
 {
   "messages": [
     {
+      "category": "看展活动",
+      "day": "",
+      "id": "trial-7b48a749b768f6667355",
+      "image": "",
+      "link": "https://www.douban.com/event/38099346/",
+      "section": "play",
+      "source": "douban-events",
+      "source_name": "豆瓣同城·北京本周",
+      "summary": "",
+      "text": "",
+      "time": "",
+      "title": "早鸟7折｜俄罗斯芭蕾国家剧院——俄罗斯芭蕾舞剧《天鹅湖》《 胡桃夹子》2026中国巡演北京站"
+    },
+    {
+      "category": "苹果数码",
+      "day": "2026-12-03",
+      "id": "trial-3e556b4aa03a27deb8d7",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2021/12/9to5Mac-Daily-art-lead.jpg?quality=82&strip=all&w=1600",
+      "link": "https://9to5mac.com/2026/12/03/daily-december-3-2026/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "Listen to a recap of the top stories of the day from 9to5Mac . 9to5Mac Daily is available on iTunes and Apple’s Podcasts app , Stitcher , TuneIn , Google Play , or through our dedicated RSS feed for Overcast and other podcast players. Sponsored by Backblaze : Backup you can rely on. Save 20% with code 9to5daily . more…",
+      "text": "Listen to a recap of the top stories of the day from 9to5Mac . 9to5Mac Daily is available on iTunes and Apple’s Podcasts app , Stitcher , TuneIn , Google Play , or through our dedicated RSS feed for Overcast and other podcast players. Sponsored by Backblaze : Backup you can rely on. Save 20% with code 9to5daily . more…",
+      "time": "2026-12-03T17:43:34+00:00",
+      "title": "9to5Mac Daily: December 3, 2026 – App Store Award winners, iPhone Duo"
+    },
+    {
       "category": "影视",
       "day": "2026-12-03",
       "id": "trial-dafb42dd125b8f9ff1c8",
