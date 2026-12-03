@@ -674,6 +674,67 @@ class SiteBrowserTests(unittest.TestCase):
         self.assertFalse(self.page.locator('#articleView').is_visible())
         self.assertEqual((self.channel_index(), current.evaluate('e => e.scrollTop')), (0, before))
 
+    def test_desktop_article_dismissal_returns_to_the_same_list_position(self):
+        desktop = self.browser.new_context(viewport={'width': 1440, 'height': 900})
+        self.addCleanup(desktop.close)
+        page = desktop.new_page()
+        page.route('**/*', self.page_route)
+        page.on('pageerror', lambda e: self.errors.append(str(e)))
+        page.set_default_timeout(3000)
+        root = page.locator('#channelRoot')
+        row = root.locator('.ch-sec[data-ch=current] .feed-row').nth(12)
+        article = page.locator('#articleView')
+        for method in ('button', 'escape', 'backdrop', 'backdrop-over-nav'):
+            with self.subTest(method=method):
+                page.goto('https://rebang.test/index.html')
+                page.wait_for_selector('#app:not([aria-busy])')
+                list_url = page.url
+                row.evaluate('e => e.scrollIntoView({block: "center"})')
+                before = root.evaluate('e => e.scrollTop')
+                self.assertGreater(before, 0)
+                row.click()
+                article.wait_for(state='visible')
+                page.wait_for_url('**#/item/*', timeout=3000)
+                if method == 'button':
+                    close = article.get_by_role('button', name='关闭详情')
+                    self.assertTrue(close.is_visible(), '桌面详情缺少可见的关闭按钮')
+                    self.assertGreater(close.bounding_box()['x'], article.get_by_role('button', name='更多').bounding_box()['x'])
+                    close.click()
+                elif method == 'escape':
+                    page.keyboard.press('Escape')
+                elif method == 'backdrop-over-nav':
+                    hot = page.locator('[data-desk-view="hot"]').bounding_box()
+                    x = hot['x'] + hot['width'] / 2
+                    bounds = article.bounding_box()
+                    self.assertGreater(x, bounds['x'] + bounds['width'])
+                    page.mouse.click(x, hot['y'] + hot['height'] / 2)
+                    self.assertEqual(page.locator('#app').get_attribute('data-tab'), 'channels')
+                else:
+                    bounds = article.bounding_box()
+                    self.assertGreater(bounds['x'], 0)
+                    page.mouse.click(bounds['x'] / 2, bounds['y'] + bounds['height'] / 2)
+                page.wait_for_url(list_url)
+                article.wait_for(state='hidden')
+                page.wait_for_function('y => document.querySelector("#channelRoot").scrollTop === y', arg=before)
+
+    def test_narrow_mobile_article_header_keeps_all_three_controls_usable(self):
+        self.page.set_viewport_size({'width': 320, 'height': 640})
+        self.open('#/item/tnews365%3A69')
+        article = self.page.locator('#articleView.on')
+        bar = article.locator('#artBar')
+        right = 0
+        for name in ('返回', '更多', '关闭详情'):
+            button = bar.get_by_role('button', name=name)
+            self.assertTrue(button.is_visible(), name)
+            bounds = button.bounding_box()
+            self.assertGreaterEqual(bounds['x'], right)
+            self.assertGreaterEqual(bounds['width'], 40)
+            right = bounds['x'] + bounds['width']
+            self.assertLessEqual(right, 320)
+        bar.get_by_role('button', name='关闭详情').tap()
+        self.page.wait_for_url('https://rebang.test/index.html')
+        article.wait_for(state='hidden')
+
     def test_deep_link_opens_item_on_a_later_page(self):
         self.open('#/item/tnews365%3A69')
         self.page.wait_for_selector('#articleView.on')
