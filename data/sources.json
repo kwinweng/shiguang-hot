@@ -15003,7 +15003,7 @@
         {
           "category": "科技",
           "day": "2026-11-04",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-04 08:00",
           "id": "83528bce511cf0126e39",
           "image": "",
@@ -15035,7 +15035,7 @@
         {
           "category": "科技",
           "day": "2026-11-04",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-04 07:00",
           "id": "1d3c07d876a3e36ed7f5",
           "image": "",
@@ -24746,10 +24746,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 135,
+      "seven_day_count": 124,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 33,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -25355,7 +25355,7 @@
           "hot": false,
           "hour": "2026-11-19 23:00",
           "id": "0fc743694cb72c47435d",
-          "image": "media/tnews365/35797_1.webp",
+          "image": "",
           "link": "https://t.me/tnews365/35797",
           "source": "tnews365",
           "source_name": "竹新社",
@@ -27463,17 +27463,33 @@
         }
       ],
       "name": "竹新社",
-      "seven_day_count": 25,
+      "seven_day_count": 24,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/tnews365"
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-03T23:00:09+08:00",
+      "last_update": "2026-12-03T23:05:11+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-03",
+          "hot": false,
+          "hour": "2026-12-03 23:00",
+          "id": "26a98f15d2c5472acbe2",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497433",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "•美国10月扣除运输的工厂订单环比1.3%，预期 0.6%，前值 1.3%。",
+          "text": "•美国10月扣除运输的工厂订单环比1.3%，预期 0.6%，前值 1.3%。",
+          "time": "2026-12-03T23:05:11+08:00",
+          "title": "📊 经济数据汇总",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-03",
@@ -67812,17 +67828,33 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 231,
+      "seven_day_count": 167,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 36,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
     {
       "id": "CE_Observe",
-      "last_update": "2026-12-03T21:42:13+08:00",
+      "last_update": "2026-12-03T23:13:44+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-03",
+          "hot": false,
+          "hour": "2026-12-03 23:00",
+          "id": "7445e022d0dc174ba331",
+          "image": "",
+          "link": "https://t.me/CE_Observe/44860",
+          "source": "CE_Observe",
+          "source_name": "每日消费电子观察",
+          "summary": "应以显著方式表明其智能机器人身份，不得隐瞒非人类属性，更不得刻意模仿人类身份导致误认\n\n我国拟制定标准规范人形机器人伦理设计要求\n\n工信部公开征求《人形机器人 伦理设计要求》强制性国标修订意见。\n标准明确人机交互硬性边界，要求开机持续提示机器人身份、限制过度情感陪伴、亲密肢体交互需用户主动确认、配备情感模式一键关闭功能、禁止诱导用户产生情感依赖，要求设备绑定唯一不可篡改编码等。",
+          "text": "应以显著方式表明其智能机器人身份，不得隐瞒非人类属性，更不得刻意模仿人类身份导致误认\n\n我国拟制定标准规范人形机器人伦理设计要求\n\n工信部公开征求《人形机器人 伦理设计要求》强制性国标修订意见。\n标准明确人机交互硬性边界，要求开机持续提示机器人身份、限制过度情感陪伴、亲密肢体交互需用户主动确认、配备情感模式一键关闭功能、禁止诱导用户产生情感依赖，要求设备绑定唯一不可篡改编码等。",
+          "time": "2026-12-03T23:13:44+08:00",
+          "title": "科技部发布《智能机器人研发伦理指引》",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-03",
@@ -76865,10 +76897,10 @@
         }
       ],
       "name": "每日消费电子观察",
-      "seven_day_count": 53,
+      "seven_day_count": 47,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 9,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/CE_Observe"
     },
@@ -92766,10 +92798,10 @@
         }
       ],
       "name": "FREE 中文",
-      "seven_day_count": 110,
+      "seven_day_count": 100,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 22,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/freechinese"
     },
@@ -95179,10 +95211,10 @@
         }
       ],
       "name": "Time经济观察",
-      "seven_day_count": 20,
+      "seven_day_count": 15,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 4,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/TimeHorizonX"
     },
@@ -109720,10 +109752,10 @@
         }
       ],
       "name": "敏感经济信息分享",
-      "seven_day_count": 145,
+      "seven_day_count": 128,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 32,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/pelosi3"
     },
@@ -119954,10 +119986,10 @@
         }
       ],
       "name": "看新闻 学英语 双语新闻",
-      "seven_day_count": 31,
+      "seven_day_count": 24,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 6,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/shuangyunews_rss"
     },
@@ -120024,8 +120056,40 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-03T23:01:11+08:00",
+      "last_update": "2026-12-03T23:35:15+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-03",
+          "hot": false,
+          "hour": "2026-12-03 23:00",
+          "id": "7be9a43324bb988be8ac",
+          "image": "",
+          "link": "https://t.me/zaihuapd/45549",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "福特宣布因排气系统缺陷在全球召回近 80 万辆汽车，其中美国约 70.4 万辆。催化器部件可能开裂，导致含一氧化碳的废气在发动机怠速时进入车厢。\n\n召回涉及搭载 1.5 升发动机的部分 2020 至 2022 款锐际和 2021 至 2024 款烈马运动版。美国国家公路交通安全管理局称，福特已获悉两起可能与该缺陷有关的死亡案例。\n\n新浪科技\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "福特宣布因排气系统缺陷在全球召回近 80 万辆汽车，其中美国约 70.4 万辆。催化器部件可能开裂，导致含一氧化碳的废气在发动机怠速时进入车厢。\n\n召回涉及搭载 1.5 升发动机的部分 2020 至 2022 款锐际和 2021 至 2024 款烈马运动版。美国国家公路交通安全管理局称，福特已获悉两起可能与该缺陷有关的死亡案例。\n\n新浪科技\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-03T23:35:15+08:00",
+          "title": "福特因排气系统缺陷在全球召回近 80 万辆汽车",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-03",
+          "hot": false,
+          "hour": "2026-12-03 23:00",
+          "id": "fb14dad619c78130b525",
+          "image": "media/zaihuapd/45548_1.webp",
+          "link": "https://t.me/zaihuapd/45548",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "MiniMax 12 月 3 日发布技术报告，推出原生多模态 MoE 模型 M4，总参数 2.74 万亿，每 token 激活 660 亿，上下文窗口 100 万 token，模型权重尚未公布。\n\n官方称其在长周期编程和智能体任务上表现居开源模型前列，在华为昇腾 950DT 上单芯片解码吞吐 1589 tps、每用户 100 tps，称高于在 GB300 上运行的更小开源模型。\n\nGitHub\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "MiniMax 12 月 3 日发布技术报告，推出原生多模态 MoE 模型 M4，总参数 2.74 万亿，每 token 激活 660 亿，上下文窗口 100 万 token，模型权重尚未公布。\n\n官方称其在长周期编程和智能体任务上表现居开源模型前列，在华为昇腾 950DT 上单芯片解码吞吐 1589 tps、每用户 100 tps，称高于在 GB300 上运行的更小开源模型。\n\nGitHub\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-03T23:09:12+08:00",
+          "title": "MiniMax M4 登顶国模第一：总参数 2.74 万亿，上下文 100 万 token",
+          "type": "telegram"
+        },
         {
           "category": "数码",
           "day": "2026-12-03",
@@ -120061,7 +120125,7 @@
         {
           "category": "科技",
           "day": "2026-12-03",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-03 21:00",
           "id": "634f012e290d3ce87305",
           "image": "",
@@ -120077,7 +120141,7 @@
         {
           "category": "科技",
           "day": "2026-12-03",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-03 21:00",
           "id": "4c661b74810cdd7c48d1",
           "image": "media/zaihuapd/45544_1.webp",
@@ -124656,7 +124720,7 @@
           "hot": false,
           "hour": "2026-11-20 00:00",
           "id": "fb16e1dab339d8a5c1f5",
-          "image": "media/zaihuapd/45242_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45242",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -138508,10 +138572,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 150,
+      "seven_day_count": 133,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 27,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -141254,10 +141318,10 @@
         }
       ],
       "name": "Newlearnerの自留地",
-      "seven_day_count": 24,
+      "seven_day_count": 19,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 5,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/NewlearnerChannel"
     },
@@ -143299,17 +143363,33 @@
         }
       ],
       "name": "严选君综合福利社",
-      "seven_day_count": 20,
+      "seven_day_count": 11,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/yxzbp"
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-03T21:56:09+08:00",
+      "last_update": "2026-12-03T23:28:31+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-03",
+          "hot": false,
+          "hour": "2026-12-03 23:00",
+          "id": "23a4feeda46afec212de",
+          "image": "media/OneMillion_AI/6348_1.webp",
+          "link": "https://t.me/OneMillion_AI/6348",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "MiniMax 正式发布新一代原生多模态 MoE 模型 MiniMax-M4，同步公开 78 页技术报告。模型总参数达 2.74 万亿、每 token 激活 660 亿、支持 100 万 token 上下文，从预训练起就联合处理文本、图像和视频。目前官方 API 已上线，输出速度 100 tokens/s，定价为每百万输入 0.8 美元、输出 3.1 美元（缓存读取 0.05 美元），模型权重将后续开放。\n\n这份报告以「在算力受限下扩展模型智能」为主线，重点解决异构与国产硬件的推理效率问题。按报告引用的 SemiAnalysis InferenceX 数据，华为昇腾 950DT 的高带宽显存（HBM）容量与带宽只有英伟达 GB300 的一半（144GB 对 288GB，4 对 8 TB/s），FP4 峰值算力只有 13%（2 对 15 PF）。经过底层算子与部署优化，2.74 万亿参数的 M4 在昇腾 950DT 上跑出单芯片每秒 1589 token 的解码吞吐（单用户每秒 100 token），匹配运行在 GB300 上的 DeepSeek-V4-Pro（1.6 万亿）、GLM-5",
+          "text": "MiniMax 正式发布新一代原生多模态 MoE 模型 MiniMax-M4，同步公开 78 页技术报告。模型总参数达 2.74 万亿、每 token 激活 660 亿、支持 100 万 token 上下文，从预训练起就联合处理文本、图像和视频。目前官方 API 已上线，输出速度 100 tokens/s，定价为每百万输入 0.8 美元、输出 3.1 美元（缓存读取 0.05 美元），模型权重将后续开放。\n\n这份报告以「在算力受限下扩展模型智能」为主线，重点解决异构与国产硬件的推理效率问题。按报告引用的 SemiAnalysis InferenceX 数据，华为昇腾 950DT 的高带宽显存（HBM）容量与带宽只有英伟达 GB300 的一半（144GB 对 288GB，4 对 8 TB/s），FP4 峰值算力只有 13%（2 对 15 PF）。经过底层算子与部署优化，2.74 万亿参数的 M4 在昇腾 950DT 上跑出单芯片每秒 1589 token 的解码吞吐（单用户每秒 100 token），匹配运行在 GB300 上的 DeepSeek-V4-Pro（1.6 万亿）、GLM-5.3（7500 亿）和 Kimi K3.1（2.8 万亿），并超过全部 GB200 基线。报告同时披露已在真武 M890 超节点上落地同类优化。\n\n长程 Agent 连续执行任务时，用来记住上文的缓存（KV Cache）会越滚越大，很快撑爆显存并压低并发数。MiniMax 为此设计了第二代稀疏注意力 MSA2 与存储系统 MFlashKV，把上下文切成每 16 个 token 一块（8 位缓存刚好对齐固态硬盘的 4 KiB 读写页），并提前两层预判接下来要调用的 2048 个 token。不常用的历史缓存直接放进普通固态硬盘异步预取，既绕开显存容量瓶颈，又不拖慢生成速度。\n\n面对分散在多套异构集群上的算力，MiniMax 在强化学习阶段采取「先扩再收」策略。团队先在多个集群上联合领域专家并行训练 28 个细分专才模型，覆盖编程、桌面操作、设计、网络安全、科研、金融和芯片电路等 7 大类领域，再通过多教师在策略蒸馏（MOPD）合并进单一的 M4 模型，避免跨任务互相干扰。\n\n官方公布的 30 项主流评测中（M4 按最高推理档位 max 测试），M4 在 27 项上拿下对比开源模型第一（对比 Kimi K3.1 Pro、DeepSeek-V4.1-Flash 与 GLM-5.3）。其中，编程基准 FrontierCode-AA 2.0 拿到 33.0 分（开源次高 28.2 分），桌面操作基准 OSWorld v2.1 拿到 80.0 分（仅比 Claude Opus 5.5 低 1.8 分），7 项金融商业评测全部居开源首位，Frontier Finance 以 64.1 分超过 Claude Opus 5.5（57.2 分）和 GPT-6.2 Sol（47.0 分）。\n\n报告也直接列出了当前短板。在编程核心榜单上，M4 与海外头部闭源模型仍有明显差距，FrontierCode-AA 2.0 上 Claude Fable 5.2、Claude Opus 5.5 与 Gemini 4 Neon 都在 44.4 到 48.8 分之间，SWE-Marathon v1.2 上 M4 为 44.0 分，而上述闭源模型在 58.3 到 73.3 分之间。真实桌面操作中，多轮思考耗时仍偏长，在 Windows 等系统下还会与用户抢占窗口焦点，部分日常任务慢于人工操作。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-03T23:28:31+08:00",
+          "title": "MiniMax正式发布2.74万亿参数原生多模态模型M4，昇腾950DT推理吞吐匹敌英伟达GB300",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-03",
@@ -152273,7 +152353,7 @@
         {
           "category": "财经",
           "day": "2026-11-04",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-04 17:00",
           "id": "f97324c0963df6175620",
           "image": "",
@@ -152497,7 +152577,7 @@
         {
           "category": "财经",
           "day": "2026-11-04",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-04 11:00",
           "id": "762829731e24c13a1af5",
           "image": "",
@@ -152545,7 +152625,7 @@
         {
           "category": "科技",
           "day": "2026-11-04",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-04 11:00",
           "id": "c320be19c39c63af6380",
           "image": "",
@@ -152609,7 +152689,7 @@
         {
           "category": "科技",
           "day": "2026-11-03",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-03 23:00",
           "id": "89660f35276879e4105b",
           "image": "",
@@ -156144,17 +156224,33 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 136,
+      "seven_day_count": 117,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 19,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
     {
       "id": "reorx_share",
-      "last_update": "2026-12-03T17:30:10+08:00",
+      "last_update": "2026-12-03T23:21:50+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-03",
+          "hot": false,
+          "hour": "2026-12-03 23:00",
+          "id": "b09579b51b55518af689",
+          "image": "media/reorx_share/7276_1.webp",
+          "link": "https://t.me/reorx_share/7276",
+          "source": "reorx_share",
+          "source_name": "Reorx’s Forge",
+          "summary": "妈的调个 shasum 也要被当成网络安全拦截下来，自己却在那疯狂破解 RSA 算法，这帮傻逼 AI 公司真魔了",
+          "text": "妈的调个 shasum 也要被当成网络安全拦截下来，自己却在那疯狂破解 RSA 算法，这帮傻逼 AI 公司真魔了",
+          "time": "2026-12-03T23:21:50+08:00",
+          "title": "codex 也来搞这个",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-03",
@@ -158221,10 +158317,10 @@
         }
       ],
       "name": "Reorx’s Forge",
-      "seven_day_count": 13,
+      "seven_day_count": 9,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 3,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/reorx_share"
     },
@@ -158365,7 +158461,7 @@
       "seven_day_count": 3,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/dps_build"
     },
@@ -158612,7 +158708,7 @@
         }
       ],
       "name": "ChatGPT 精选",
-      "seven_day_count": 3,
+      "seven_day_count": 2,
       "stale_hours": 24.0,
       "status": "stale",
       "today_count": 0,
