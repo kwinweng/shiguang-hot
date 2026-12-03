@@ -857,6 +857,55 @@ class SiteBrowserTests(unittest.TestCase):
         self.page.wait_for_url(original, timeout=7000)
         self.assertEqual(external, [original])
 
+    def test_renumbered_bbc_detail_rechecks_mapping_after_refresh(self):
+        original = 'https://www.bbc.co.uk/news/articles/ckp80jyz6dl8o'
+        target = 'bbc-world:1'
+        path = '/data/channel/current/page-999.json'
+        source = json.loads((self.out / 'data/meta.json').read_text())
+        pages = [json.loads(f.read_text())['items'] for f in (self.out / 'data/channel/current').glob('page-*.json')]
+        item = next(row for row in [row for rows in pages for row in rows] +
+                    [row for ch in source['channels'] for row in ch['banner']] if row['id'] == target)
+        state = {'publication_id': source['publication_id'], 'title': '合成旧编号报道'}
+        reads, delayed = [], []
+
+        def intercept(route, requested, raw):
+            if requested == '/data/id-index.json':
+                route.fulfill(body=raw)
+                return True
+            if requested == path:
+                reads.append(state['publication_id'])
+                article = {**item, 'url': original, 'translation': {**item['translation'], 'title': state['title']}}
+                payload = {'publication_id': state['publication_id'], 'items': [article]}
+                if state['publication_id'] == 'next':
+                    delayed.append((route, payload))
+                else:
+                    route.fulfill(json=payload)
+                return True
+
+        link, external = self.serve_bbc_proof({target: path.removeprefix('/data/')}, {'article': target}, intercept,
+                                              original=original)
+        self.open(link)
+        self.page.locator('#articleView.on #articleTitle').get_by_text('合成旧编号报道', exact=True).wait_for()
+        def refresh_meta(route):
+            old_id = original + '#0'
+            raw = json.dumps({target: path.removeprefix('/data/')}).encode()
+            route.fulfill(json={**source, 'publication_id': state['publication_id'], 'channels': [],
+                                'legacy_bbc': {'schema': 'rebang.legacy-bbc/1',
+                                               'index_sha256': hashlib.sha256(raw).hexdigest(),
+                                               'decisions': {'bbc-world:' + old_id: {'article': target}}}})
+
+        self.page.route('**/data/meta.json*', refresh_meta)
+        state.update(publication_id='next', title='合成新版本报道')
+        with self.page.expect_request('**' + path + '*'):
+            self.page.evaluate("document.querySelector('#btnRefresh').click()")
+        self.page.locator('#articleTitle').get_by_text('正在加载…', exact=True).wait_for()
+        self.page.evaluate("document.querySelector('#btnRefresh').click()")
+        self.page.get_by_text('没有新内容，已是最新。', exact=False).wait_for()
+        delayed[0][0].fulfill(json=delayed[0][1])
+        self.page.locator('#articleView.on #articleTitle').get_by_text('合成新版本报道', exact=True).wait_for(timeout=2000)
+        self.assertEqual(reads, [source['publication_id'], 'next'])
+        self.assertEqual(external, [])
+
     def test_missing_renumbered_bbc_id_cannot_be_marked_retired_by_metadata(self):
         original = 'https://www.bbc.co.uk/news/articles/ckp80jyz6dl8o'
 
@@ -948,7 +997,7 @@ class SiteBrowserTests(unittest.TestCase):
         self.page.get_by_text('这条已经不在最近一次发布的数据里了。', exact=True).wait_for()
         self.assertEqual(external, [])
 
-    def test_stale_id_index_pointing_at_wrong_page_is_refetched(self):
+    def check_stale_id_index_is_refetched(self, missing):
         """旧索引指向的分页里已经没有这条（合并后条目挪了页）：重取新索引，仍在新站的文章链接照样能打开。"""
         served = {'n': 0}
 
@@ -957,7 +1006,10 @@ class SiteBrowserTests(unittest.TestCase):
             if url.netloc == 'rebang.test' and url.path.endswith('/id-index.json') and served['n'] == 0:
                 served['n'] += 1
                 data = json.loads((self.out / unquote(url.path).lstrip('/')).read_text(encoding='utf-8'))
-                data['tnews365:69'] = 'channel/current/page-1.json'
+                if missing:
+                    del data['tnews365:69']
+                else:
+                    data['tnews365:69'] = 'channel/current/page-1.json'
                 return route.fulfill(status=200, body=json.dumps(data), content_type='application/json')
             return self.page_route(route)
         self.page.unroute('**/*')
@@ -965,6 +1017,30 @@ class SiteBrowserTests(unittest.TestCase):
         self.open('#/item/tnews365%3A69')
         self.page.wait_for_selector('#articleView.on')
         self.assertIn('current 合成标题 69', self.page.locator('#articleBody').inner_text())
+
+    def test_stale_id_index_pointing_at_wrong_page_is_refetched(self):
+        self.check_stale_id_index_is_refetched(False)
+
+    def test_stale_id_index_missing_current_item_is_refetched(self):
+        self.check_stale_id_index_is_refetched(True)
+
+    def test_cold_channel_retries_version_mismatch_without_cached_copy(self):
+        path = '/data/channel/current/page-1.json'
+        calls = []
+        stale = json.loads((self.out / path.lstrip('/')).read_text())
+        stale['publication_id'] = 'previous'
+
+        def serve(route):
+            calls.append(route.request.url)
+            if 't=' in route.request.url:
+                route.fallback()
+            else:
+                route.fulfill(json=stale)
+
+        self.page.route('**' + path + '*', serve)
+        self.open()
+        self.page.locator('.ch-sec[data-ch=current] .feed-row').first.wait_for(timeout=2000)
+        self.assertEqual(len(calls), 2)
 
     def serve_pre_merge_then_current(self):
         """先给一份合并前的旧 meta（环球还在第 2 位），刷新后给合并后的新 meta。记录 meta 请求地址。"""
@@ -986,14 +1062,15 @@ class SiteBrowserTests(unittest.TestCase):
                 return route.fulfill(status=200, body=json.dumps(body), content_type='application/json')
             if url.netloc == 'rebang.test' and url.path.endswith('/search-index.json'):
                 return route.fulfill(status=200, content_type='application/json', body=json.dumps({
-                    'schema': 'rebang.search-index/1', 'timezone': 'Asia/Shanghai', 'generated_at': NOW.isoformat(),
+                    'schema': 'rebang.search-index/1', 'publication_id': real.get('publication_id'),
+                    'timezone': 'Asia/Shanghai', 'generated_at': NOW.isoformat(),
                     'entries': [{'id': 'tnews365:3', 'kind': 'news', 'channel': 'current', 'source_id': 'tnews365',
                                  'source_name': '竹新社', 'title': '搜索换版用例', 'summary': '搜索换版用例摘要',
                                  'published_at': NOW.isoformat(), 'lang': 'zh', 'translated': False,
                                  'display_title': '搜索换版用例', 'display_summary': '搜索换版用例摘要', 'image': None}]}))
             if url.netloc == 'rebang.test' and url.path.endswith('/data/channel/world/page-1.json'):
                 return route.fulfill(status=200, content_type='application/json', body=json.dumps(
-                    {'schema': 'rebang.page/1', 'channel': 'world', 'page': 1, 'pages': 1, 'total': len(old_rows),
+                    {'schema': 'rebang.page/1', 'publication_id': real.get('publication_id'), 'channel': 'world', 'page': 1, 'pages': 1, 'total': len(old_rows),
                      'has_more': False, 'items': old_rows}))
             return self.page_route(route)
         self.page.unroute('**/*')
@@ -1072,69 +1149,133 @@ class SiteBrowserTests(unittest.TestCase):
         body.get_by_role('button', name='看原文').click()
         self.assertIn(original, body.inner_text())
 
-    def test_stale_favorite_does_not_mask_ready_search_snapshot(self):
-        archived_id = 'bbc-world:archived-1'
-        stale_only_id = 'bbc-world:stale-only-1'
-        search_payload = {
-            'schema': 'rebang.search-index/1',
-            'timezone': 'Asia/Shanghai',
-            'generated_at': NOW.isoformat(),
-            'entries': [{
-                'id': archived_id,
-                'kind': 'news',
-                'channel': 'current',
-                'source_id': 'bbc-world',
-                'source_name': 'BBC World',
-                'title': 'Archived English title',
-                'summary': 'Archived English summary',
-                'published_at': NOW.isoformat(),
-                'lang': 'en',
-                'translated': True,
-                'display_title': '归档补回的中文标题',
-                'display_summary': '归档补回的中文摘要',
-                'translation_title': '归档补回的中文标题',
-                'translation_summary': '归档补回的中文摘要',
-                'summary_source': 'Archived English summary',
-                'original_title': 'Archived English title',
-                'original_summary': 'Archived English summary',
-                'image': None,
-            }],
-        }
-        self.page.route('**/data/search-index.json*', lambda route: route.fulfill(json=search_payload))
-        self.open('')
-        self.page.evaluate('''([archivedId, staleOnlyId]) => {
-            localStorage.setItem('rebang.favorites.v1', JSON.stringify([
-                {
-                    id: archivedId, kind: 'news', channel: 'current', source_id: 'bbc-world',
-                    source_name: 'BBC World', title: 'Archived English title',
-                    summary: 'Archived English summary', lang: 'en', translated: false,
-                    saved_at: '2026-11-15T00:00:00Z'
-                },
-                {
-                    id: staleOnlyId, kind: 'news', channel: 'current', source_id: 'bbc-world',
-                    source_name: 'BBC World', title: 'Untranslated only title',
-                    summary: 'Untranslated only summary', lang: 'en', translated: false,
-                    saved_at: '2026-11-15T00:00:00Z'
-                }
-            ]));
-        }''', [archived_id, stale_only_id])
-        # Trigger search-index load so mounted.search.getItem(id) has the archived entry.
+    def test_search_and_favorites_require_current_publication(self):
+        removed, held, ready = 'bbc-world:archived-1', 'bbc-world:held-1', 'tnews365:3'
+        records = [{'id': ident, 'kind': 'news', 'title': '合成发布样本', 'summary': '旧收藏正文'}
+                   for ident in (removed, held, ready)]
+        meta = json.loads((self.out / 'data/meta.json').read_text())
+        index = {'schema': 'rebang.search-index/1', 'publication_id': 'previous', 'entries': records}
+        self.page.route('**/data/search-index.json*', lambda route: route.fulfill(json=index))
+        self.page.add_init_script(f"localStorage.setItem('rebang.favorites.v1', {json.dumps(json.dumps(records))})")
+        self.open()
         self.page.locator('#btnSearch').click()
-        self.page.locator('#search-panel input').fill('归档补回')
-        self.page.locator('#search-panel [data-search-hit]').first.wait_for()
-        self.page.locator('#search-panel [data-search-close]').click()
-        # Open via favorite click (passes stale English bookmark ref) -> must resolve to ready search snapshot.
-        self.page.locator('.tabbar [data-view=favorites]').click()
-        self.page.locator(f'[data-favorites-list] [data-item-id="{archived_id}"]').click()
+        self.page.locator('#search-panel input').fill('合成发布样本')
+        self.page.locator('[data-search-empty]').wait_for()
+        self.assertEqual(self.page.locator('[data-search-hit]').count(), 0)
+
+        index.update(publication_id=meta.get('publication_id'), entries=records[-1:])
+        self.open()
+        self.page.locator('#btnSearch').click()
+        self.page.locator('#search-panel input').fill('合成发布样本')
+        self.page.locator(f'[data-search-hit="{ready}"]').click()
         self.page.locator('#articleView.on').wait_for()
-        self.assertEqual(self.page.locator('#articleTitle').inner_text(), '归档补回的中文标题')
-        self.assertIn('归档补回的中文摘要', self.page.locator('#articleBody').inner_text())
+        self.assertNotIn('旧收藏正文', self.page.locator('#articleBody').inner_text())
         self.page.locator('#btnBack').click()
+        self.page.locator('[data-search-close]').click()
+        self.page.locator('.tabbar [data-view=favorites]').click()
+        for ident in (removed, held):
+            row = self.page.locator(f'[data-favorites-list] [data-item-id="{ident}"]')
+            row.get_by_text('当前发布不可用').wait_for()
+            self.assertNotIn('旧收藏正文', row.inner_text())
+            self.open('#/item/' + quote(ident, safe=''))
+            self.page.wait_for_function("document.querySelector('#toast').textContent.includes('不在最近一次发布')")
+            self.assertFalse(self.page.locator('#articleView.on').count())
+            self.page.locator('.tabbar [data-view=favorites]').click()
+        self.page.locator(f'[data-favorites-list] [data-item-id="{ready}"]').click()
+        self.page.locator('#articleView.on').wait_for()
+        self.assertEqual(self.page.evaluate('RebangFavorites.load().length'), 3)
+
+    def test_same_publication_refresh_keeps_inflight_hot_recovery(self):
+        data = json.loads((self.out / 'data/hotsearch.json').read_text())
+        held = []
+        recovering = False
+
+        def serve(route):
+            if recovering:
+                held.append(route)
+            else:
+                route.fulfill(status=503)
+
+        self.page.route('**/data/hotsearch.json*', serve)
+        self.open()
+        self.page.locator('.tabbar [data-view=hot]').click()
+        self.page.locator('#hotHost').get_by_text('热搜暂时没加载出来', exact=False).wait_for(timeout=2000)
+        recovering = True
+        refresh = "document.querySelector('#btnRefresh').click()"
+        with self.page.expect_request('**/data/hotsearch.json*'):
+            self.page.evaluate(refresh)
+        with self.page.expect_response('**/data/meta.json*'):
+            self.page.evaluate(refresh)
+        self.page.get_by_text('没有新内容，已是最新。', exact=False).wait_for()
+        held[0].fulfill(json=data)
+        self.page.locator('#hotHost .hot-list li').first.wait_for(timeout=2000)
+        self.assertEqual(len(held), 1)
+
+    def test_hot_recovery_repaints_when_next_meta_check_fails(self):
+        data = json.loads((self.out / 'data/hotsearch.json').read_text())
+        held_hot, held_meta = [], []
+        self.page.route('**/data/hotsearch.json*', lambda route: route.fulfill(status=503))
+        self.open()
+        self.page.locator('.tabbar [data-view=hot]').click()
+        self.page.locator('#hotHost').get_by_text('热搜暂时没加载出来', exact=False).wait_for(timeout=2000)
+        self.page.route('**/data/hotsearch.json*', lambda route: held_hot.append(route))
+        refresh = "document.querySelector('#btnRefresh').click()"
+        with self.page.expect_request('**/data/hotsearch.json*'):
+            self.page.evaluate(refresh)
+        self.page.route('**/data/meta.json*', lambda route: held_meta.append(route))
+        with self.page.expect_request('**/data/meta.json*'):
+            self.page.evaluate(refresh)
+        held_hot[0].fulfill(json=data)
+        held_meta[0].fulfill(status=503)
+        self.page.get_by_text('刷新失败，网络或站点暂时连不上。', exact=True).wait_for()
+        self.page.locator('#hotHost .hot-list li').first.wait_for(timeout=2000)
+
+    def test_hot_favorite_recovers_after_same_publication_refresh(self):
+        data = json.loads((self.out / 'data/hotsearch.json').read_text())
+        publication = data['publication_id']
+        entry = data['providers'][0]['items'][0]
+        data['publication_id'] = 'previous'
+        self.page.route('**/data/hotsearch.json*', lambda route: route.fulfill(json=data))
+        self.open()
+        self.page.evaluate("""url => {
+            let hash = 0;
+            for (const c of url) hash = (hash * 31 + c.charCodeAt(0)) >>> 0;
+            RebangFavorites.add({id: 'hot-' + hash.toString(36), title: '旧热搜标题', url});
+        }""", entry['url'])
+        self.page.locator('.tabbar [data-view=favorites]').click()
+        self.page.get_by_text('当前发布不可用', exact=True).wait_for()
+        data['publication_id'] = publication
+        self.page.evaluate("document.querySelector('#btnRefresh').click()")
+        row = self.page.locator('[data-favorites-list] [data-item-id]')
+        row.get_by_text(entry['title'], exact=True).click(timeout=2000)
+        self.page.locator('#articleView.on').wait_for()
+        self.assertIn(entry['title'], self.page.locator('#articleTitle').inner_text())
+
+    def test_refresh_rejects_old_detail_page_and_search_index(self):
+        meta = json.loads((self.out / 'data/meta.json').read_text())
+        ready = 'tnews365:3'
+        index = {'schema': 'rebang.search-index/1', 'publication_id': meta['publication_id'],
+                 'entries': [{'id': ready, 'kind': 'news', 'title': '合成站内搜索'}]}
+        self.page.route('**/data/meta.json*', lambda route: route.fulfill(json=meta))
+        self.page.route('**/data/search-index.json*', lambda route: route.fulfill(json=index))
+        self.open()
+        self.page.locator('#btnSearch').click()
+        self.page.locator('#q').fill('合成站内搜索')
+        self.page.locator(f'[data-search-hit="{ready}"]').click()
+        self.page.locator('#articleView.on').wait_for()
+        # CDN mixes a newer meta and older search, id-index and detail pages.
+        meta['publication_id'] = 'next-publication'
+        for channel in meta['channels']:
+            channel['banner'] = []
+        self.page.evaluate("document.querySelector('#btnRefresh').click()")
         self.page.locator('#articleView.on').wait_for(state='hidden')
-        # Stale-only bookmark with no ready snapshot still refuses to display English.
-        self.page.locator(f'[data-favorites-list] [data-item-id="{stale_only_id}"]').click()
-        self.page.wait_for_function("document.querySelector('#toast').textContent.includes('中文译文尚未就绪')")
-        self.assertFalse(self.page.locator('#articleView').evaluate('e => e.classList.contains("on")'))
+        self.assertEqual(self.page.locator('#articleBody').inner_text(), '')
+        self.page.locator('#search-panel.on [data-search-empty]').wait_for()
+        self.assertEqual(self.page.locator('[data-search-hit]').count(), 0)
+
+        index['publication_id'] = meta['publication_id']
+        self.page.evaluate("document.querySelector('#btnRefresh').click()")
+        self.page.locator(f'[data-search-hit="{ready}"]').wait_for(timeout=2000)
 
     def built_at(self):
         return json.loads((self.out / 'data' / 'meta.json').read_text())['built_at']

@@ -90,10 +90,14 @@ async function loadIndex(ctx) {
   if (ctx && Array.isArray(ctx.entries)) return ctx.entries;
   const dataBase = (ctx && ctx.dataBase) || 'data';
   const fn = (ctx && ctx.fetch) || fetch;
-  const res = await fn(`${dataBase}/search-index.json`);
+  const publication = ctx?.publicationId?.();
+  if (ctx?.publicationId && !publication) return [];
+  const url = `${dataBase}/search-index.json${publication ? '?publication=' + encodeURIComponent(publication) : ''}`;
+  const res = await fn(url, publication ? {cache: 'no-store'} : undefined);
   if (!res || !res.ok) return [];
   const payload = await res.json();
-  return (payload && payload.entries) || [];
+  if (publication && (payload?.schema !== 'rebang.search-index/1' || payload.publication_id !== publication)) return [];
+  return Array.isArray(payload?.entries) ? payload.entries : [];
 }
 
 function mount(el, ctx) {
@@ -191,15 +195,24 @@ function mount(el, ctx) {
     button.addEventListener('click', open);
   }
 
-  const ready = loadIndex(ctx).catch(() => []).then((list) => {
-    entries = list.map(webSnapshot);
-    loaded = true;
+  let request = 0;
+  function refresh() {
+    const current = ++request;
+    entries = [];
+    loaded = false;
     run();
-    return entries;
-  });
+    return loadIndex(ctx).catch(() => []).then((list) => {
+      if (current !== request) return [];
+      entries = list.map(webSnapshot);
+      loaded = true;
+      run();
+      return entries;
+    });
+  }
+  const ready = refresh();
 
   return {
-    open, close, run,
+    open, close, run, refresh,
     query: (text) => { input.value = text; return run(); },
     getItem: (id) => entries.find((it) => it.id === id) || null,
     ready, HINT, PLACEHOLDER,

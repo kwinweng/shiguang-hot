@@ -521,7 +521,7 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
     news_by_channel = defaultdict(list)
     for item in news:
         news_by_channel[item['channel']].append(item)
-    channels_meta = []
+    channels_meta, channel_files = [], {}
     id_index = {}  # 条目 id → 所在数据文件；给 #/item/<id> 深链（8:30 私聊稿）直接打开详情用
     for channel in sorted(schema.load_channels()['channels'], key=lambda c: c['order']):
         # Keep the old #88 tie-break, then replace the markers only on public copies.
@@ -531,7 +531,7 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
         folded = [_public_news(item, marked, day) for item in folded]
         if folded:
             rel = f'channel/{channel["slug"]}/merged.json'
-            _write(data / rel, {'schema': 'rebang.merged/1', 'channel': channel['slug'], 'items': folded})
+            channel_files[rel] = {'schema': 'rebang.merged/1', 'channel': channel['slug'], 'items': folded}
             for item in folded:
                 id_index[item['id']] = rel
         banner = select_banners(mine)
@@ -545,8 +545,8 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
         for page in pages:
             for item in page['items']:
                 id_index[item['id']] = f'channel/{channel["slug"]}/page-{page["page"]}.json'
-            _write(data / 'channel' / channel['slug'] / f'page-{page["page"]}.json',
-                   {'schema': 'rebang.page/1', 'channel': channel['slug'], **page})
+            channel_files[f'channel/{channel["slug"]}/page-{page["page"]}.json'] = {
+                'schema': 'rebang.page/1', 'channel': channel['slug'], **page}
         channels_meta.append({
             'slug': channel['slug'], 'name': channel['name'], 'order': channel['order'],
             'desc': CHANNEL_DESC.get(channel['slug'], ''),
@@ -558,7 +558,6 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
             'banner': banner,
         })
     current_hot = build_hotsearch(hotsearch, report)
-    _write(data / 'hotsearch.json', current_hot)
     build_hot_archive(current_hot, hotsearch if not report['hotsearch']['errors'] else None, data, report,
                       None if use_fixture else hot_archive_dir, now.date().isoformat())
     blogger_status = [p for _, e in envelopes for p in (e.get('platforms') or [])]
@@ -571,6 +570,16 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
         digest.update(json.dumps(part, sort_keys=True, ensure_ascii=False, separators=(',', ':')).encode('utf-8'))
         digest.update(b'\n')
     stamp = {'built_at': now.isoformat(timespec='seconds'), 'blogger_revision': digest.hexdigest()}
+    # Identical public content at the same clock produces the same identity; private archive
+    # or translation changes cannot affect the public identity.
+    news_digest = hashlib.sha256()
+    for part in chain(((stamp, channels_meta, current_hot),), channel_files.items()):
+        news_digest.update(json.dumps(part, sort_keys=True, ensure_ascii=False, separators=(',', ':')).encode('utf-8'))
+        news_digest.update(b'\n')
+    publication = {'publication_id': news_digest.hexdigest()}
+    _write(data / 'hotsearch.json', {**current_hot, **publication})
+    for rel, payload in channel_files.items():
+        _write(data / rel, {**payload, **publication})
     for (platform_id, key), mine in blogger_pages.items():
         for page in paginate(mine):
             rel = f'blogger/{platform_id}/{key}/page-{page["page"]}.json'
@@ -590,6 +599,7 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
     input_times = [t for t in input_times if t]
     meta = {
         'schema': 'rebang.site-meta/1',
+        **publication,
         **stamp,
         'data_at': max(input_times).astimezone(BEIJING).isoformat(timespec='seconds') if input_times else None,
         'today': now.date().isoformat(),

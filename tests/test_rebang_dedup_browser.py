@@ -239,21 +239,16 @@ class DedupBrowserTests(unittest.TestCase):
         self.assertIn('大图卡折叠测试', self.page.locator('#articleTitle').inner_text())
         self.assertEqual(self.page.evaluate('location.hash'), '#/item/myBigCharacterPoster%3A961')
 
-    def test_hung_index_request_times_out_and_late_response_does_not_override_snapshot(self):
+    def test_hung_index_request_does_not_open_unverified_snapshot(self):
         self.open_home()
         self.hold_paths.add('/data/id-index.json')
         self.page.evaluate("s => { window.Rebang.openItem(s); }", snapshot('freechinese:901', '快照里的标题 合成测试'))
-        start = self.page.evaluate('performance.now()')
-        self.page.wait_for_selector('#articleView.on', timeout=9000)
-        waited = self.page.evaluate('performance.now()') - start
-        self.assertIn('快照里的标题', self.page.locator('#articleTitle').inner_text())
-        self.assertGreater(waited, 3000)
-        self.assertEqual(self.page.evaluate('location.hash'), '#/item/freechinese%3A901')
-        self.release()                                            # 超时之后才晚到的响应：不覆盖已显示的快照
-        self.page.wait_for_timeout(600)
-        self.assertIn('快照里的标题', self.page.locator('#articleTitle').inner_text())
-        self.assertNotIn('被折叠那条的正文', self.page.locator('#articleBody').inner_text())
-        self.assertEqual(self.page.evaluate('location.hash'), '#/item/freechinese%3A901')
+        self.page.wait_for_function("document.querySelector('#toast').textContent.includes('不在最近一次发布')", timeout=9000)
+        self.assert_detail_closed()
+        self.release()
+        self.page.wait_for_load_state('networkidle')
+        self.assert_detail_closed()
+        self.assertNotIn('快照里的标题', self.page.locator('#articleTitle').inner_text())
 
     def test_back_while_next_item_is_loading_does_not_reopen_detail(self):
         self.open_home()
@@ -370,7 +365,7 @@ class DedupBrowserTests(unittest.TestCase):
         self.assert_detail_closed()
         self.assertEqual(self.page.evaluate('location.hash'), '')
 
-    def test_search_detail_step_offline_falls_back_to_search_snapshot(self):
+    def test_search_detail_step_offline_cannot_open_search_snapshot(self):
         self.open_home()
         self.page.locator('#btnSearch').click()
         self.page.wait_for_selector('#search-panel.on [data-search-input]')
@@ -379,15 +374,14 @@ class DedupBrowserTests(unittest.TestCase):
         ids = self.page.evaluate("() => [...document.querySelectorAll('[data-search-hit]')].map(e => e.dataset.searchHit)")
         self.page.locator('[data-search-hit="tnews365:900"]').click()
         self.page.wait_for_selector('#articleView.on')
-        # 断网（拦截 id-index 和 merged.json 返回 500），点上一条/下一条切到折叠条 901 应回退搜索快照打开
+        # 断网（拦截 id-index 和 merged.json 返回 500），点上一条/下一条不能把搜索快照当正文
         self.page.route('**/data/id-index.json*', lambda route: route.fulfill(status=500, body=''))
         self.page.route('**/data/channel/*/merged.json*', lambda route: route.fulfill(status=500, body=''))
         direction = '1' if ids.index('freechinese:901') > ids.index('tnews365:900') else '-1'
         self.page.locator(f'#artNav [data-nav="{direction}"]').click()
-        self.page.wait_for_function("() => location.hash.includes('freechinese%3A901')")
-        self.assertIn('这条搜索快照的合成摘要', self.page.locator('#articleBody').inner_text())
+        self.page.wait_for_function("document.querySelector('#toast').textContent.includes('不在最近一次发布')")
+        self.assertEqual(self.page.evaluate('location.hash'), '#/item/tnews365%3A900')
         self.assertNotIn('被折叠那条的正文', self.page.locator('#articleBody').inner_text())
-        self.assertFalse(self.page.locator('#articleBody .hlb').is_visible())
 
     def test_stale_merged_response_after_refresh_does_not_pollute_cache(self):
         self.open_home()

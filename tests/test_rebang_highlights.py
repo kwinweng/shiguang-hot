@@ -313,14 +313,11 @@ def test_new_badge_does_not_promote_folded_report(build):
     assert details(data)[primary['id']]['merged'][0]['id'] == current_copy['id']
 
 
-def test_search_fallback_for_historical_item_discards_old_badge(build):
+def test_search_does_not_republish_historical_item_with_old_badge(build):
     archived = news('bbc-world', 'current', 201, minutes=3000, highlight=True, highlight_date='2020-01-01')
     data = build([], history=[archived])
     assert archived['id'] not in data['id-index.json']
-    entry, = data['search-index.json']['entries']
-    assert entry['id'] == archived['id']
-    assert entry['display_summary'] == archived['summary']
-    assert 'highlight' not in entry and 'highlight_date' not in entry
+    assert data['search-index.json']['entries'] == []
 
 
 @pytest.mark.parametrize('title_a,title_b', [
@@ -649,7 +646,5 @@ def test_same_id_rebuild_preserves_legacy_history_and_accepts_body_updates(build
     record, = json.loads(archive.read_text())['items']
     assert record['first'] == old and record['latest'] == revised
     fallback = build([])
-    entry, = fallback['search-index.json']['entries']
     assert old['id'] not in fallback['id-index.json']
-    assert entry['display_summary'] == revised['summary']
-    assert 'highlight' not in entry and 'highlight_date' not in entry
+    assert fallback['search-index.json']['entries'] == []
