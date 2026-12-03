@@ -101,6 +101,42 @@ def test_site_search_contains_only_the_current_release(tmp_path, monkeypatch):
     assert removed['id'] in read(archive / 'index.json')['ids']
 
 
+@pytest.mark.parametrize(('target', 'page_version', 'contains_item', 'indexed'), [
+    ('channel/current/page-2.json', {'publication_id': 'previous'}, True, False),
+    ('channel/current/page-2.json', {'publication_id': 'current'}, True, True),
+    ('channel/current/page-2.json', {}, True, False),
+    ('channel/current/page-2.json', None, True, False),
+    ('channel/current/page-2.json', {'publication_id': 'current'}, False, False),
+    ('channel/current/merged.json', {'publication_id': 'previous'}, True, False),
+    ('channel/current/merged.json', {'publication_id': 'current'}, True, True),
+    ('blogger/x/all/page-2.json', {'built_at': 'old', 'blogger_revision': 'rev'}, True, False),
+    ('blogger/x/all/page-2.json', {'built_at': 'now', 'blogger_revision': 'rev'}, True, True),
+    ('bloggers.json', {'built_at': 'now', 'blogger_revision': 'old'}, True, False),
+    ('bloggers.json', {'built_at': 'now', 'blogger_revision': 'rev'}, True, True),
+])
+def test_archive_search_checks_public_page_version(tmp_path, target, page_version, contains_item, indexed):
+    item = article(1)
+    translations = {'English headline': '合成标题', 'English summary': '合成摘要'}
+    apply_translation([item], (lambda batch, src: [translations.get(text) for text in batch], 'test'), tmp_path)
+    published = public_item(item)
+    assert published is not None
+
+    out = tmp_path / 'out'
+    data = out / 'data'
+    (data / target).parent.mkdir(parents=True)
+    meta = {'publication_id': 'current', 'built_at': 'now', 'blogger_revision': 'rev'}
+    (data / 'meta.json').write_text(json.dumps(meta))
+    (data / 'id-index.json').write_text(json.dumps({item['id']: target}))
+    if page_version is not None:
+        (data / target).write_text(json.dumps({**page_version, 'items': [published] if contains_item else []}))
+
+    build_archive([item], out, archive_dir=tmp_path / 'archive', generated_at=NOW)
+
+    search = read(data / 'search-index.json')
+    assert search['publication_id'] == 'current'
+    assert [entry['id'] for entry in search['entries']] == ([item['id']] if indexed else [])
+
+
 def test_mixed_web_items_survive_ingest_contract_and_publish_with_chinese_previews(tmp_path, monkeypatch):
     repo = news('github-trending', 'tools', 1, lang='zh', title='example/project',
                 summary='这是中文项目简介。', body='This repository has an English readme.')
