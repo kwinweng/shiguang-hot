@@ -109,6 +109,8 @@ def test_site_search_contains_only_the_current_release(tmp_path, monkeypatch):
     ('channel/current/page-2.json', {'publication_id': 'current'}, False, False),
     ('channel/current/merged.json', {'publication_id': 'previous'}, True, False),
     ('channel/current/merged.json', {'publication_id': 'current'}, True, True),
+    ('channel/world/page-2.json', {'publication_id': 'current'}, True, False),
+    ('channel/world/merged.json', {'publication_id': 'current'}, True, False),
     ('blogger/x/all/page-2.json', {'built_at': 'old', 'blogger_revision': 'rev'}, True, False),
     ('blogger/x/all/page-2.json', {'built_at': 'now', 'blogger_revision': 'rev'}, True, True),
     ('bloggers.json', {'built_at': 'now', 'blogger_revision': 'old'}, True, False),
@@ -129,6 +131,27 @@ def test_archive_search_checks_public_page_version(tmp_path, target, page_versio
     (data / 'id-index.json').write_text(json.dumps({item['id']: target}))
     if page_version is not None:
         (data / target).write_text(json.dumps({**page_version, 'items': [published] if contains_item else []}))
+
+    build_archive([item], out, archive_dir=tmp_path / 'archive', generated_at=NOW)
+
+    search = read(data / 'search-index.json')
+    assert search['publication_id'] == 'current'
+    assert [entry['id'] for entry in search['entries']] == ([item['id']] if indexed else [])
+
+
+@pytest.mark.parametrize(('channels', 'id_index', 'indexed'), [
+    (None, {'bbc-world:2': 'meta.json'}, False),
+    ([{'banner': None}, None, {'banner': [{'title': '缺编号的合成标题'}]}], {'bbc-world:2': 'meta.json'}, False),
+    ([{'banner': [None, {'title': '缺编号的合成标题'}, {'id': 'bbc-world:2'}]}], {'bbc-world:2': 'meta.json'}, True),
+    ([{'banner': [{'id': 'bbc-world:2'}]}], ['bbc-world:2'], False),
+])
+def test_archive_search_skips_malformed_banner_inputs(tmp_path, channels, id_index, indexed):
+    item = article(2, translated=True, translation=translation())
+    out = tmp_path / 'out'
+    data = out / 'data'
+    data.mkdir(parents=True)
+    (data / 'meta.json').write_text(json.dumps({'publication_id': 'current', 'channels': channels}))
+    (data / 'id-index.json').write_text(json.dumps(id_index))
 
     build_archive([item], out, archive_dir=tmp_path / 'archive', generated_at=NOW)
 
