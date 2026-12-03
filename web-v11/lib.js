@@ -136,8 +136,16 @@
       translated, label: translated ? (tr.label || '机器翻译') : '',
       orig: {title: item.title || '', summary: item.summary || '', body: item.body || '', blocks: item.blocks || null}};
   }
-  function display(item) {
-    if (isWebNews(item)) return displayWebNews(item);
+  function display(item, {currentPublication = false} = {}) {
+    if (isWebNews(item)) {
+      // Only the current public detail resolver may opt in; cached snapshots still use the legacy guard.
+      if (!currentPublication || item.web_body_ready !== true || item.translation?.body_pending) return displayWebNews(item);
+      const tr = item.translated === true ? item.translation : null;
+      return {title: tr?.title || item.title, summary: webCardText(tr?.summary ?? item.summary),
+        body: tr?.body ?? item.body ?? '', blocks: tr?.blocks ?? item.blocks ?? null,
+        bodyPending: false, translated: !!tr, label: tr ? (tr.label || '机器翻译') : '', currentPublication: true,
+        orig: tr ? {title: item.title || '', summary: item.summary || '', body: item.body || '', blocks: item.blocks || null} : null};
+    }
     const tr = item.translation || {};
     const hasTr = !!(item.translated && (tr.title || tr.summary || tr.body || tr.blocks));
     const title = (hasTr && tr.title) ? tr.title : (item.title || '');
@@ -229,6 +237,17 @@
     return {text: out, more: true};
   }
   function articleBlocks(item, d) {
+    if (d.currentPublication) {
+      const blocks = (d.blocks || []).filter(b => b && b.type !== 'hr');
+      if (!blocks.length) return null;
+      const mirror = bs => bs.flatMap(b => {
+        const texts = blockText(b, false);
+        return b?.type === 'ul' || b?.type === 'ol' ? texts.map((t, i) => `${b.type === 'ul' ? '•' : `${i + 1}.`} ${t}`) : texts;
+      }).join('\n\n').trim();
+      if (!d.body.trim() || mirror(blocks) === d.body.trim() ||
+          (item.body?.trim() && mirror(item.blocks || []) === item.body.trim())) return d.blocks;
+      return [...d.blocks, ...d.body.trim().split(/\n+/).filter(s => s.trim()).map(text => ({type: 'p', text}))];
+    }
     return d.blocks || ((d.bodyPending || (isWebNews(item) && d.translated)) ? null : item.blocks);
   }
   // JS 的 \s 不含 Unicode White_Space 中的 U+0085（NEL）。

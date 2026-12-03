@@ -4,7 +4,7 @@ from datetime import timedelta, timezone
 
 import pytest
 
-from rebang.chinese_news import needs_translation
+from rebang.chinese_news import blocks_source, needs_translation
 from rebang.site import builder as site
 from tests.rebang_site_testdata import NOW, envelope, img, news
 
@@ -24,9 +24,17 @@ def build(tmp_path, monkeypatch):
 
     def translated(items):
         # The highlights suite examines corroboration after the independent Chinese publication gate.
-        return [dict(item, translated=True, translation={'title': '合成译文标题', 'summary': '合成译文摘要',
-                     'summary_source': item['summary'], 'label': '机器翻译', 'engine': 'test'})
-                if needs_translation(item) else item for item in items]
+        prepared = []
+        for item in items:
+            if needs_translation(item):
+                tr = {'title': '合成译文标题', 'summary': '合成译文摘要', 'summary_source': item['summary'],
+                      'body': '合成译文正文。', 'label': '机器翻译', 'engine': 'test'}
+                if item.get('blocks'):
+                    tr.update(blocks=[dict(block, text='合成译文正文。') for block in item['blocks']],
+                              blocks_source=blocks_source(item))
+                item = dict(item, translated=True, translation=tr)
+            prepared.append(item)
+        return prepared
 
     def run(items, *, history=(), producer='test'):
         if history:

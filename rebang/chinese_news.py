@@ -1,7 +1,11 @@
 """Chinese-first public projection for official web news; never mutate source snapshots."""
+from copy import deepcopy
+import hashlib
+import json
 import re
 from functools import lru_cache
 
+from rebang.bloggers.common import blocks_text
 from rebang.contract import load_channels
 
 # Keep the character classes in sync with the browser gate in web-v11/lib.js.
@@ -36,19 +40,6 @@ def chinese_text(text):
     )
 
 
-def _block_texts(blocks, *, captions=False):
-    for block in blocks or ():
-        if not isinstance(block, dict):
-            continue
-        kind = block.get('type')
-        if kind in ('p', 'h', 'quote', 'pre'):
-            yield block.get('text')
-        elif kind in ('ul', 'ol'):
-            yield from block.get('items') or ()
-        elif captions and kind == 'img':
-            yield block.get('alt')
-
-
 def has_text(text):
     return isinstance(text, str) and bool(_NON_SPACE.search(_URL.sub('', text)))
 
@@ -70,9 +61,56 @@ def native_summary(item):
     return _all_chinese([item.get('summary')])
 
 
+_GREEK_RUN = re.compile(r'[Α-Ωα-ωϐ-Ͽἀ-῾]+')
+_MODEL = re.compile(r'(?:[A-Z]{1,8}[ -]?)?[0-9]+(?:[.,-][0-9]+)*(?:[A-Z]{1,4})?')
+_CODE = re.compile(r'(?:[A-Za-z_][\w.]*\s*\([^\n]*\)|(?:npm|pip|cargo|git|uv) [\w./@-]+(?: [\w./@-]+)*)')
+
+
+def body_text_ready(text):
+    if not has_text(text):
+        return True
+    for line in _URL.sub('', text).splitlines():
+        line = line.strip()
+        if not line or chinese_text(line):
+            continue
+        if _GREEK_RUN.fullmatch(line) or not any(ch.isalpha() for ch in line):
+            continue
+        if all(_MODEL.fullmatch(part.strip()) for part in line.split('/')):
+            continue
+        return False
+    return True
+
+
+def block_text_slots(blocks):
+    """Only prose slots can require translation; stable structure is never translated."""
+    for i, block in enumerate(blocks or ()):
+        kind = block.get('type')
+        if kind in ('p', 'h', 'quote', 'pre', 'img'):
+            key = 'alt' if kind == 'img' else 'text'
+            text = block.get(key)
+            if kind != 'pre' or not (text and _CODE.fullmatch(text.strip())):
+                yield (i, key), text
+        elif kind in ('ul', 'ol'):
+            for j, text in enumerate(block.get('items') or ()):
+                yield (i, j), text
+
+
+def native_blocks(blocks):
+    return all(body_text_ready(text) for _, text in block_text_slots(blocks))
+
+
+def mirrored_body(item):
+    body, blocks = item.get('body'), item.get('blocks')
+    return bool(body and blocks and body.strip() == blocks_text(blocks).strip())
+
+
 def native_body(item):
-    blocks = item.get('blocks')
-    return _all_chinese(_block_texts(blocks, captions=True) if blocks else [item.get('body')])
+    return (mirrored_body(item) or body_text_ready(item.get('body'))) and native_blocks(item.get('blocks'))
+
+
+def blocks_source(item):
+    raw = json.dumps([item.get('blocks'), item.get('image')], sort_keys=True, ensure_ascii=True)
+    return hashlib.sha256(raw.encode()).hexdigest()
 
 
 def needs_translation(item):
@@ -91,12 +129,27 @@ def web_language(item):
     return lang
 
 
-def _safe_blocks(blocks):
-    return (isinstance(blocks, list) and bool(blocks)
-            and all(isinstance(b, dict) and b.get('type') in ('p', 'h', 'quote', 'ul', 'ol', 'hr', 'img')
-                    for b in blocks)
-            and any(chinese_text(t) for t in _block_texts(blocks))
-            and _all_chinese(_block_texts(blocks, captions=True)))
+def current_translated_blocks(item, translation):
+    original, blocks = item.get('blocks'), translation.get('blocks')
+    if (not isinstance(original, list) or not isinstance(blocks, list) or len(original) != len(blocks)
+            or not all(isinstance(block, dict) for block in [*original, *blocks])
+            or translation.get('blocks_source') != blocks_source(item)):
+        return False
+    restored = deepcopy(blocks)
+    for (i, key), text in block_text_slots(original):
+        if body_text_ready(text):
+            continue
+        block = restored[i]
+        if isinstance(key, int):
+            values = block.get('items')
+            if not isinstance(values, list) or key >= len(values) or not chinese_text(values[key]):
+                return False
+            values[key] = text
+        else:
+            if not chinese_text(block.get(key)):
+                return False
+            block[key] = text
+    return restored == original and native_blocks(blocks)
 
 
 def public_item(item):
@@ -113,18 +166,23 @@ def public_item(item):
         return None
     if not keep_summary and (not chinese_text(tr.get('summary')) or tr.get('summary_source') != item.get('summary')):
         return None
-    if not chinese_text(tr.get('body')):
-        tr.pop('body', None)
-    if not _safe_blocks(tr.get('blocks')):
+    if native_blocks(item.get('blocks')):
         tr.pop('blocks', None)
-    if keep_title and keep_summary and not (tr.get('body') or tr.get('blocks')):
-        return {**item, 'translated': False, 'translation': None}
+        tr.pop('blocks_source', None)
+    elif not current_translated_blocks(item, tr):
+        return None
+    if mirrored_body(item):
+        if tr.get('blocks'):
+            tr['body'] = blocks_text(tr['blocks'])
+        else:
+            tr.pop('body', None)
+    elif body_text_ready(item.get('body')):
+        tr.pop('body', None)
+    elif not chinese_text(tr.get('body')):
+        return None
     if keep_title:
         tr['title'] = item['title']
     if keep_summary:
         tr['summary'] = item.get('summary') or ''
-    if not native_body(item) and not (tr.get('body') or tr.get('blocks')):
-        tr['body_pending'] = True
-    else:
-        tr.pop('body_pending', None)
+    tr.pop('body_pending', None)
     return {**item, 'lang': web_language(item), 'translated': True, 'translation': tr}

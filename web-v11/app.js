@@ -914,7 +914,7 @@
     return `<div class="actions">${slot}${open}</div>`;
   }
   function articleHTML(it) {
-    const d = L.display(it);
+    const d = L.display(it, {currentPublication: !!meta?.publication_id});
     const blocks = L.articleBlocks(it, d);
     const title = d.title ? `<h3 class="art-title">${L.esc(d.title)}</h3>` : '';
     const cover = it.image && it.image.url ? `<img class="cover" src="${L.esc(it.image.url)}" alt="${L.esc(it.image.alt || '')}" data-zoom="${L.esc(it.image.url)}">` : '';
@@ -928,14 +928,17 @@
     }
     if (blocks && blocks.length) {
       // 公众号 / 博客 / 抽出的新闻正文：按原文顺序；有译文 blocks 时直接显示中文，原文可展开
-      const origBlocks = d.translated && it.blocks && d.blocks ? `<div class="art-blocks">${L.blocksHTML(it.blocks)}</div>` : '';
+      const original = d.currentPublication && d.orig ? L.articleBlocks(it, {...d.orig, currentPublication: true}) : null;
+      const origBlocks = original ? `<div class="art-blocks">${L.blocksHTML(original)}</div>` :
+        d.currentPublication && d.orig?.body ? `<div class="art-text">${paras(d.orig.body)}</div>` :
+        d.translated && it.blocks && d.blocks ? `<div class="art-blocks">${L.blocksHTML(it.blocks)}</div>` : '';
       // TG 即时预览文章：预览卡的图就是文章首图，正文里已有，不再单独放封面
       const tgOwn = it.tg && tgMedia && tgMedia.length;
       const lead = it.tg ? (tgOwn ? media : '') : (blocks.some(b => b && b.type === 'img' && !b.missing && it.image && b.src === it.image.url) ? '' : cover);
       return `${title}${artMeta(it)}${mtRow(d, origBlocks)}${lead}<div class="art-blocks" data-blocks>${L.blocksHTML(blocks)}</div>${artActions(it)}`;
     }
     if (it.kind === 'post') return `${L.tweetCardHTML(it, false)}${artActions(it)}`;
-    let text = (d.body || d.summary || '').trim();
+    let text = (d.body || (!d.currentPublication && d.summary) || '').trim();
     // TG 正文第一行常是「【标题】」，标题已单独显示，正文里不再重复
     const first = text.split('\n')[0].replace(/[【】\s]/g, '');
     if (first && first === d.title.replace(/[【】\s]/g, '')) text = text.slice(text.indexOf('\n') + 1 || text.length).trim();

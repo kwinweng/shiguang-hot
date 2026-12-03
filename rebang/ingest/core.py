@@ -13,8 +13,9 @@ from urllib.parse import urljoin, urlsplit
 from zoneinfo import ZoneInfo
 
 from rebang.cache import save_cache
-from rebang.chinese_news import (chinese_text, has_text, is_web_news, native_body, native_summary,
-                                native_title, needs_translation, web_language)
+from rebang.chinese_news import (block_text_slots, blocks_source, body_text_ready, chinese_text,
+                                current_translated_blocks, has_text, is_web_news, mirrored_body, native_blocks,
+                                native_summary, native_title, needs_translation, web_language)
 from rebang.contract import ITEMS_SCHEMA, load_channels
 from rebang.contract.schema import is_aware_iso
 from rebang.health_time import observation_time
@@ -115,14 +116,29 @@ def guess_lang(*texts):
 
 
 _BARE_URL = re.compile(r'https?://[^\s《》「」“”‘’，。、；：！？（）【】<>]+')
-_QUOTED = re.compile(r'《[^》]*》|「[^」]*」|“[^”]*”')
+_TITLE_QUOTES = dict(zip('《「“', '》」”'))
 
 
 def mostly_chinese(title):
-    """英文订阅按条判断，只看标题：先去掉《》「」“”里的内容（引用的中文作品名/原话），
-    再去掉裸链接（遇中文标点或括号停止），剩下的只要有汉字就是 zh，否则 en。摘要不参与。"""
-    rest = _BARE_URL.sub('', _QUOTED.sub('', str(title or '')))
-    return bool(_CJK.search(rest))
+    """判断订阅标题自身的语言，不让外文标题里的引文充当中文正文。"""
+    plain = _BARE_URL.sub('', str(title or ''))
+    stack, outside, spans = [], [], []
+    for char in plain:
+        if char in _TITLE_QUOTES:
+            stack.append(_TITLE_QUOTES[char])
+        elif stack and char == stack[-1]:
+            stack.pop()
+        elif not stack:
+            outside.append(char)
+        elif char.isalpha():
+            spans.append(char)
+    if stack:
+        # Unbalanced quotation is not evidence that a foreign title is Chinese.
+        return False
+    rest = ''.join(outside)
+    return bool(_CJK.search(rest)) or (
+        not any(char.isalpha() for char in rest) and bool(_CJK.search(''.join(spans)))
+    )
 
 
 def _news(source, channel, native_id, title, summary, url, published, now, lang='zh', body=None, image=None,
@@ -613,8 +629,8 @@ def _apply_block_texts(blocks, keys, texts):
     import copy
     out = copy.deepcopy(blocks)
     for (i, field), zh in zip(keys, texts):
-        if field == 'text':
-            out[i]['text'] = zh
+        if isinstance(field, str):
+            out[i][field] = zh
         else:
             out[i]['items'][field] = zh
     return out
@@ -661,7 +677,8 @@ def apply_translation(items, translator, cache=None):
         src_sum = item.get('summary') or ''
         keep_title = web and native_title(item)
         keep_summary = web and native_summary(item)
-        keep_body = web and native_body(item)
+        keep_body = web and (mirrored_body(item) or body_text_ready(body))
+        keep_blocks = web and native_blocks(item.get('blocks'))
         if keep_title or keep_summary:
             hit = dict(hit or {})
             hit.setdefault('engine', default_engine)
@@ -679,11 +696,14 @@ def apply_translation(items, translator, cache=None):
                     hit.pop(field, None)
             if not keep_summary and hit.get('summary_source') != src_sum:
                 hit.pop('summary', None)
-            if hit.get('blocks') and not all(chinese_text(t) for t in _blocks_texts(hit['blocks'])[1]):
+            if keep_body:
+                hit.pop('body', None)
+            if keep_blocks or not current_translated_blocks(item, hit):
                 hit.pop('blocks', None)
+                hit.pop('blocks_source', None)
         derive_summary = bool(body and src_sum and (src_sum == body or body.startswith(src_sum)))
         missing_body = not keep_body and bool(body) and not (hit and hit.get('body'))
-        missing_blocks = not keep_body and bool(item.get('blocks')) and not (hit and hit.get('blocks'))
+        missing_blocks = not keep_blocks and bool(item.get('blocks')) and not (hit and hit.get('blocks'))
         # 1) 标题和摘要单独翻，不被长正文拖住
         if not hit or not hit.get('title') or hit.get('summary') is None:
             texts, slots, kinds = [], [], []
@@ -728,7 +748,13 @@ def apply_translation(items, translator, cache=None):
             if missing_body:
                 texts.append(body); slots.append('body'); kinds.append('body')
             if missing_blocks:
-                bkeys, btexts = _blocks_texts(item.get('blocks'))
+                if web:
+                    slots_to_translate = [(key, text) for key, text in block_text_slots(item['blocks'])
+                                          if not body_text_ready(text)]
+                    if slots_to_translate:
+                        bkeys, btexts = zip(*slots_to_translate)
+                else:
+                    bkeys, btexts = _blocks_texts(item.get('blocks'))
                 texts.extend(btexts)
                 kinds.extend(['block'] * len(btexts))
             result = _translate_one(fn, texts, [f'web:{kind}' for kind in kinds] if web else kinds) if texts else None
@@ -742,8 +768,13 @@ def apply_translation(items, translator, cache=None):
                     if derive_summary and not web:
                         hit['summary'] = _summary_from_body(trans_body)
                         hit.pop('summary_pending', None)
-                if bkeys and all(isinstance(x, str) and x.strip() for x in out[len(slots):]):
-                    hit['blocks'] = _apply_block_texts(item['blocks'], bkeys, out[len(slots):])
+                rendered = out[len(slots):]
+                if bkeys and len(rendered) == len(bkeys) and all(
+                    isinstance(x, str) and x.strip() and (not web or chinese_text(x)) for x in rendered
+                ):
+                    hit['blocks'] = _apply_block_texts(item['blocks'], bkeys, rendered)
+                    if web:
+                        hit['blocks_source'] = blocks_source(item)
                 hit['engine'] = engine or hit.get('engine') or default_engine
                 store[key(item)] = hit
                 changed = True
@@ -759,7 +790,11 @@ def apply_translation(items, translator, cache=None):
             trans['body'] = hit['body']
         if hit.get('blocks'):
             trans['blocks'] = hit['blocks']
-        if not keep_body and (body or item.get('blocks')) and not hit.get('body') and not hit.get('blocks'):
+            if web:
+                trans['blocks_source'] = hit['blocks_source']
+        if web and (missing_body and not hit.get('body') or missing_blocks and not hit.get('blocks')):
+            trans['body_pending'] = True
+        elif not web and (body or item.get('blocks')) and not (hit.get('body') or hit.get('blocks')):
             trans['body_pending'] = True
         item['translation'] = trans
         done += 1

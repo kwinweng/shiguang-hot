@@ -11,9 +11,9 @@ from rebang.site import builder
 from tests.rebang_site_testdata import NOW, envelope, img, news
 
 
-def article(n, **overrides):
+def article(n, *, body='English article body', **overrides):
     return news('bbc-world', 'current', n, title='English headline', summary='English summary',
-                body='English article body', image=img(n), lang='en', **overrides)
+                body=body, image=img(n), lang='en', **overrides)
 
 
 def translation(title='合成译文标题', summary='合成译文摘要', **fields):
@@ -37,7 +37,7 @@ def test_shared_chinese_gate_summaries(case, lang):
 
 @pytest.mark.parametrize('case', GATE_CASES['snapshots'], ids=lambda case: case['name'])
 def test_shared_chinese_gate_legacy_snapshots(case):
-    item = article(1, translated=True, translation=dict(case['translation'], engine='test', label='机器翻译'))
+    item = article(1, body='', translated=True, translation=dict(case['translation'], engine='test', label='机器翻译'))
     assert (public_item(item) is not None) == case['release']
 
 
@@ -55,11 +55,12 @@ def test_public_build_holds_untranslated_web_items_including_legacy_search(tmp_p
     missing = article(1)
     echo = article(2, translated=True, translation=translation(title='English headline'))
     partial = article(3, translated=True, translation=translation(summary=''))
-    ready = article(4, translated=True, translation=translation(body='English article body'))
-    for item in (missing, echo, partial, ready):
+    ready = article(4, translated=True, translation=translation(body='合成正文。'))
+    body_missing = article(6, translated=True, translation=translation(body='English article body'))
+    for item in (missing, echo, partial, ready, body_missing):
         # If a bad rendition gets through it can be a banner, a folded row or a search result.
         item['url'] = ready['url']
-    (inp / 'ingest.json').write_text(json.dumps(envelope([missing, echo, partial, ready])))
+    (inp / 'ingest.json').write_text(json.dumps(envelope([missing, echo, partial, ready, body_missing])))
     builder.build(out, inp, now=NOW, web_dir=None, hot_archive_dir=None)
     data = out / 'data'
     assert set(read(data / 'id-index.json')) == {ready['id']}
@@ -68,8 +69,8 @@ def test_public_build_holds_untranslated_web_items_including_legacy_search(tmp_p
     assert world['total'] == 1
     published = world['banner'][0]
     assert published['body'] == 'English article body'  # only available through explicit original control
-    assert published['translation'].get('body') is None
-    assert published['translation']['body_pending'] is True
+    assert published['translation']['body'] == '合成正文。'
+    assert not published['translation'].get('body_pending')
     assert any(r['id'] == legacy['id'] for r in read(day)['items'])
 
 
@@ -125,9 +126,8 @@ def test_mixed_web_items_survive_ingest_contract_and_publish_with_chinese_previe
 
     assert apply_translation(items, None) == 0
     assert all(item['lang'] == 'mul' for item in (repo, mixed, mixed_summary, held))
-    for item in (repo, mixed):
-        assert builder.public_item(item)['translated'] is False
-    assert builder.public_item(mixed_summary) is None
+    for item in (repo, mixed, mixed_summary):
+        assert builder.public_item(item) is None
 
     apply_translation(items, (fake, 'test'), tmp_path)
     assert validate_items_envelope(envelope(items)) == []
@@ -167,7 +167,7 @@ def test_mixed_web_items_survive_ingest_contract_and_publish_with_chinese_previe
 
 def test_archive_only_uses_current_safe_rendition_for_same_id(tmp_path):
     archive, out = tmp_path / 'archive', tmp_path / 'out'
-    good = article(1, translated=True, translation=translation())
+    good = article(1, translated=True, translation=translation(body='合成正文。'))
     build_archive([good], out, archive)
     assert len(read(out / 'data/search-index.json')['entries']) == 1
     build_archive([article(1)], out, archive)
@@ -192,6 +192,10 @@ def test_archived_only_item_recovers_from_exact_field_cache_without_rewriting_hi
     build_archive([], out, archive)
     assert read(out / 'data/search-index.json')['entries'] == []
     cache.put(raw['summary'], 'en', '补回的中文摘要', 'test')
+    cache.save()
+    build_archive([], out, archive)
+    assert read(out / 'data/search-index.json')['entries'] == []
+    cache.put(raw['body'], 'en', '补回的中文正文。', 'test')
     cache.save()
     build_archive([], out, archive)
     (entry,) = read(out / 'data/search-index.json')['entries']
@@ -235,7 +239,7 @@ def test_mixed_language_website_uses_original_only_when_default_fields_are_chine
     original = dict(article(1), lang='zh', title='这是一条中文新闻', summary='', body='https://example.com')
     assert public_item(original) == original
     assert public_item(dict(original, summary='A preview still written in English')) is None
-    assert public_item(dict(original, body='中文导语。\nAn untranslated whole paragraph.'))['translated'] is False
+    assert public_item(dict(original, body='中文导语。\nAn untranslated whole paragraph.')) is None
     candidate = dict(article(1), translated=True,
                      translation=translation(body='这是中文全文。', blocks=[{'type': 'p', 'text': 'English body'}]))
     safe = public_item(candidate)
@@ -246,10 +250,10 @@ def test_mixed_language_website_uses_original_only_when_default_fields_are_chine
     chinese_with_code = dict(original, blocks=pre, body='下面是安装命令。\n\nnpm install example')
     safe_code = public_item(chinese_with_code)
     assert safe_code['title'] == chinese_with_code['title']
-    assert not safe_code['translated']  # frontend shows the code only under explicit original expansion
+    assert not safe_code['translated']  # a verified code block stays original in the published detail
     for echo in ('OpenAI launches new model in 中国人工智能市场', 'OpenAI Launches New Model In 中国人工智能市场'):
         assert public_item(dict(candidate, summary=echo, translation=translation(summary=echo, summary_source=echo))) is None
-        assert public_item(dict(candidate, body=echo, translation=translation(body=echo)))['translation']['body_pending']
+        assert public_item(dict(candidate, body=echo, translation=translation(body=echo))) is None
     stale = translation(summary='第一段。第二段。')
     stale.pop('summary_source')
     assert public_item(dict(candidate, summary='First paragraph.', translation=stale)) is None

@@ -1,0 +1,8 @@
+[
+  {"name":"empty", "body":"　\n", "blocks":[{"type":"hr"}], "release":true, "has_body":false},
+  {"name":"code-with-independent-prose", "body":"This paragraph still needs a translation.", "blocks":[{"type":"pre","text":"print(42)"}], "release":false, "has_body":false},
+  {"name":"code-only", "body":"", "blocks":[{"type":"pre","text":"print(42)"}], "release":true, "has_body":true},
+  {"name":"greek-run", "body":"中文介绍。\nαβγδεζηθ", "release":true, "has_body":true},
+  {"name":"numeric-models", "body":"中文介绍。\n2026 / RTX 5090 / GPT-5.5", "release":true, "has_body":true},
+  {"name":"distinct-prose-and-blocks", "body":"This paragraph is independent.", "blocks":[{"type":"p","text":"另一段中文正文。"}], "release":false, "has_body":false}
+]

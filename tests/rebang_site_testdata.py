@@ -41,7 +41,7 @@ def site_items():
     items.append(news('bbc-world', 'current', 1, minutes=400, title='Synthetic headline', summary='Synthetic summary.',
                       body='This is the original English news article.', lang='en', translated=True,
                       translation={'title': '合成译文标题', 'summary': '合成译文摘要。', 'summary_source': 'Synthetic summary.',
-                                   'engine': 'test', 'label': '机器翻译'}))
+                                   'body': '合成译文正文。', 'engine': 'test', 'label': '机器翻译'}))
     for slug in ('finance', 'tech-ai', 'digital', 'tools'):
         for n in range(3):
             items.append(news(TG[slug], slug, n, minutes=n))

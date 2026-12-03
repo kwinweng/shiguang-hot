@@ -482,6 +482,10 @@ def _archive_item(item):
 def _public_news(item, marked, day):
     public = {key: value for key, value in _archive_item(item).items()
               if key not in ('highlight', 'highlight_date')}
+    if is_web_news(public):
+        public['web_body_ready'] = True  # additive render hint, not proof of current publication
+        if public.get('translation') and 'blocks_source' in public['translation']:
+            public['translation'] = {k: v for k, v in public['translation'].items() if k != 'blocks_source'}
     if public.get('merged'):
         # Only this build has verified the full records; a legacy ref carries title, not summary.
         public['merged'] = [{**ref, 'chinese_release': True} for ref in public['merged']]

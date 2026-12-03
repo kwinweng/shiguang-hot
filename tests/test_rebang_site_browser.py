@@ -1139,11 +1139,11 @@ class SiteBrowserTests(unittest.TestCase):
         self.page.wait_for_timeout(400)
         self.assertEqual(self.page.locator('#channelRoot').get_attribute('data-cur'), 'current')
 
-    def test_web_news_body_does_not_default_to_original_when_translation_is_pending(self):
+    def test_web_news_body_defaults_to_complete_translation(self):
         self.open('#/item/bbc-world%3A1')
         body = self.page.locator('#articleBody')
-        body.locator('.art-pending').wait_for()
-        self.assertIn('合成译文摘要', body.inner_text())
+        body.get_by_text('合成译文正文。').wait_for()
+        self.assertFalse(body.locator('.art-pending').count())
         original = 'This is the original English news article.'
         self.assertNotIn(original, body.inner_text())
         body.get_by_role('button', name='看原文').click()
