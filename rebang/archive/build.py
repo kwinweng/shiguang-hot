@@ -89,6 +89,44 @@ def _load_json(path: Path, default=None):
     return json.loads(path.read_text(encoding='utf-8'))
 
 
+def _public_item_ids(items) -> set[str]:
+    if not isinstance(items, list):
+        return set()
+    return {item['id'] for item in items if isinstance(item, dict) and isinstance(item.get('id'), str)}
+
+
+def _public_target_ids(data_dir: Path, target: str, meta: dict) -> set[str]:
+    if target == 'meta.json':
+        channels = meta.get('channels')
+        ids = set()
+        if isinstance(channels, list):
+            for channel in channels:
+                if isinstance(channel, dict):
+                    ids.update(_public_item_ids(channel.get('banner')))
+        return ids
+
+    # The current detail resolver deliberately ignores the retired World channel.
+    if target.startswith('channel/world/'):
+        return set()
+    if target == 'bloggers.json' or re.fullmatch(r'blogger/[\w-]+/[\w-]+/page-\d+\.json', target):
+        version_fields = ('built_at', 'blogger_revision')
+    elif re.fullmatch(r'channel/[\w-]+/(?:page-\d+|merged)\.json', target):
+        version_fields = ('publication_id',)
+    else:
+        return set()
+
+    path = data_dir / target
+    try:
+        if not path.resolve().is_relative_to(data_dir):
+            return set()
+        page = _load_json(path)
+    except (OSError, RuntimeError, ValueError):
+        return set()
+    if not isinstance(page, dict) or any(not meta.get(key) or page.get(key) != meta[key] for key in version_fields):
+        return set()
+    return _public_item_ids(page.get('items'))
+
+
 def _day_path(archive_dir: Path, date: str) -> Path:
     return archive_dir / f'{date}.json'
 
@@ -319,13 +357,23 @@ def build(items, out_dir, archive_dir=None, generated_at=None):
     dates = []
     # Site builds stage the public catalog before updating the private archive.
     # Standalone archive callers retain their historical index.
-    data_dir = out_dir / 'data'
-    publication = (_load_json(data_dir / 'meta.json') or {}).get('publication_id')
+    data_dir = (out_dir / 'data').resolve()
+    meta = _load_json(data_dir / 'meta.json') or {}
+    publication = meta.get('publication_id')
+    searchable = []
     if publication:
-        public_ids = _load_json(data_dir / 'id-index.json') or {}
-        searchable = [public_item(item) for item in incoming if item.get('id') in public_ids]
-    else:
-        searchable = []
+        public_ids = _load_json(data_dir / 'id-index.json')
+        if isinstance(public_ids, dict):
+            target_ids = {}
+            for item in incoming:
+                ident = item.get('id')
+                target = public_ids.get(ident)
+                if not isinstance(target, str):
+                    continue
+                if target not in target_ids:
+                    target_ids[target] = _public_target_ids(data_dir, target, meta)
+                if ident in target_ids[target]:
+                    searchable.append(public_item(item))
     tr_cache = None
     tr_cache_loaded = False
     for path in _day_files(archive_dir):
