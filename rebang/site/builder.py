@@ -515,7 +515,10 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
     bad_sources = source_status(envelopes)
     legacy_source = schema.load_channels()['highlights']['source_id']
     ineligible = disputed_news | unverified_news
-    candidates = (i for i in news if i['source_id'] != legacy_source and i['id'] not in ineligible)
+    eligible_ids = {item['id'] for item in news}
+    # Internal corroboration still uses source text; only the projected news is published.
+    candidates = (i for i in items if i['id'] in eligible_ids and i['source_id'] != legacy_source
+                  and i['id'] not in ineligible)
     marked = corroborated_ids(candidates, now, parse_time)
     day = now.date().isoformat()
     news_by_channel = defaultdict(list)

@@ -112,7 +112,8 @@
     const originalBody = originalBlocks.length ? originalBlocks.flatMap(b => blockText(b, true)) : [item.body];
     const keepTitle = repoTitle(item) || ((/^zh/.test(item.lang || '') || item.lang === 'mul') && chineseText(item.title));
     const keepSummary = allChinese([item.summary]);
-    const keepBody = allChinese(originalBody);
+    const withheld = item.web_body_pending === true;
+    const keepBody = !withheld && allChinese(originalBody);
     if (keepTitle && keepSummary && keepBody) {
       return {title: item.title, summary: webCardText(item.summary), body: item.body || '',
         blocks: item.blocks || null, bodyPending: false, translated: false, label: '', orig: null};
@@ -124,6 +125,8 @@
       return {title: '中文译文尚未就绪', summary: '', body: '', blocks: null, bodyPending: true,
         translated: false, label: '', orig: null, held: true};
     }
+    if (withheld) return {title, summary, body: '', blocks: null, bodyPending: true, bodyWithheld: true,
+      translated: !keepTitle || !keepSummary, label: tr.label || '机器翻译', orig: null};
     const proposed = tr.blocks;
     const blocks = Array.isArray(proposed) && proposed.length && proposed.every(b => b &&
       ['p', 'h', 'quote', 'ul', 'ol', 'hr', 'img'].includes(b.type)) &&

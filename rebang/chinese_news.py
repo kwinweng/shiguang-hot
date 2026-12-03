@@ -91,40 +91,34 @@ def web_language(item):
     return lang
 
 
-def _safe_blocks(blocks):
-    return (isinstance(blocks, list) and bool(blocks)
-            and all(isinstance(b, dict) and b.get('type') in ('p', 'h', 'quote', 'ul', 'ol', 'hr', 'img')
-                    for b in blocks)
-            and any(chinese_text(t) for t in _block_texts(blocks))
-            and _all_chinese(_block_texts(blocks, captions=True)))
-
-
 def public_item(item):
-    """Return a safe public rendition or None. Raw originals remain for explicit expansion only."""
+    """Project approved title/summary; withhold body text until trusted coverage exists (A-281)."""
     if not is_web_news(item):
         return item
-    if not needs_translation(item):
-        # An old translation must not override valid original Chinese.
-        return {**item, 'translated': False, 'translation': None} if item.get('translated') else item
     raw = item.get('translation')
-    tr = dict(raw) if item.get('translated') is True and isinstance(raw, dict) else {}
+    tr = raw if item.get('translated') is True and isinstance(raw, dict) else {}
     keep_title, keep_summary = native_title(item), native_summary(item)
     if not keep_title and not chinese_text(tr.get('title')):
         return None
     if not keep_summary and (not chinese_text(tr.get('summary')) or tr.get('summary_source') != item.get('summary')):
         return None
-    if not chinese_text(tr.get('body')):
-        tr.pop('body', None)
-    if not _safe_blocks(tr.get('blocks')):
-        tr.pop('blocks', None)
-    if keep_title and keep_summary and not (tr.get('body') or tr.get('blocks')):
-        return {**item, 'translated': False, 'translation': None}
-    if keep_title:
-        tr['title'] = item['title']
-    if keep_summary:
-        tr['summary'] = item.get('summary') or ''
-    if not native_body(item) and not (tr.get('body') or tr.get('blocks')):
-        tr['body_pending'] = True
-    else:
-        tr.pop('body_pending', None)
-    return {**item, 'lang': web_language(item), 'translated': True, 'translation': tr}
+    # No producer supplies trusted coverage yet. Neither the language hint nor any
+    # legacy translation/candidate proof can authorize publishing the body.
+    texts = (item.get('body'), *_block_texts(item.get('blocks'), captions=True))
+    pending = any(isinstance(text, str) and _NON_SPACE.search(text) for text in texts)
+    projection = {key: value for key, value in item.items() if key != 'web_body_pending'}
+    if item.get('blocks'):
+        projection['blocks'] = []
+    if pending:
+        projection.update(body='', blocks=[], web_body_pending=True)
+    if keep_title and keep_summary:
+        return {**projection, 'translated': False, 'translation': None} if item.get('translated') else projection
+    localized = {key: tr[key] for key in ('engine', 'label') if key in tr}
+    localized.update(title=item['title'] if keep_title else tr['title'],
+                     summary=(item.get('summary') or '') if keep_summary else tr['summary'])
+    if not keep_summary:
+        localized['summary_source'] = item.get('summary')
+    if pending:
+        localized['body_pending'] = True
+        projection['web_body_pending'] = True
+    return {**projection, 'lang': web_language(item), 'translated': True, 'translation': localized}

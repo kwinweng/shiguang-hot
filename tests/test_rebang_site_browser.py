@@ -652,8 +652,8 @@ class SiteBrowserTests(unittest.TestCase):
         self.scroll_to_end('#channelRoot')   # 并入时事的 bbc-world:1 排在时事最后（页 3）
         self.page.locator('.ch-sec[data-ch=current] .feed-row[data-id="bbc-world:1"]').click()
         self.assertIn('机器翻译', self.page.locator('#articleBody').inner_text())
-        self.page.locator('#articleBody [data-art-orig]').click()
-        self.assertIn('Synthetic headline', self.page.locator('[data-art-orig-box]').inner_text())
+        self.assertIn('正文待译', self.page.locator('#articleBody').inner_text())
+        self.assertEqual(self.page.locator('#articleBody [data-art-orig]').count(), 0)
         self.page.locator('#btnBack').click()
         self.page.wait_for_timeout(300)
         self.assertEqual(self.channel_index(), 0, '返回后回到刚才的时事位置')
@@ -1146,8 +1146,9 @@ class SiteBrowserTests(unittest.TestCase):
         self.assertIn('合成译文摘要', body.inner_text())
         original = 'This is the original English news article.'
         self.assertNotIn(original, body.inner_text())
-        body.get_by_role('button', name='看原文').click()
-        self.assertIn(original, body.inner_text())
+        self.assertIn('正文待译', body.inner_text())
+        self.assertEqual(body.get_by_role('button', name='看原文').count(), 0)
+        self.assertNotIn(original, body.inner_html())
 
     def test_search_and_favorites_require_current_publication(self):
         removed, held, ready = 'bbc-world:archived-1', 'bbc-world:held-1', 'tnews365:3'

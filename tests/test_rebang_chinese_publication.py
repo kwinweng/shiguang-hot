@@ -67,7 +67,8 @@ def test_public_build_holds_untranslated_web_items_including_legacy_search(tmp_p
     world = next(c for c in read(data / 'meta.json')['channels'] if c['slug'] == 'current')
     assert world['total'] == 1
     published = world['banner'][0]
-    assert published['body'] == 'English article body'  # only available through explicit original control
+    assert published['body'] == ''
+    assert published['web_body_pending'] is True
     assert published['translation'].get('body') is None
     assert published['translation']['body_pending'] is True
     assert any(r['id'] == legacy['id'] for r in read(day)['items'])
@@ -233,20 +234,22 @@ def test_mixed_language_website_uses_original_only_when_default_fields_are_chine
     from rebang.chinese_news import public_item
 
     original = dict(article(1), lang='zh', title='这是一条中文新闻', summary='', body='https://example.com')
-    assert public_item(original) == original
+    assert public_item(original)['web_body_pending'] is True
     assert public_item(dict(original, summary='A preview still written in English')) is None
     assert public_item(dict(original, body='中文导语。\nAn untranslated whole paragraph.'))['translated'] is False
     candidate = dict(article(1), translated=True,
                      translation=translation(body='这是中文全文。', blocks=[{'type': 'p', 'text': 'English body'}]))
     safe = public_item(candidate)
-    assert safe['translation']['body'] == '这是中文全文。'
+    assert safe['web_body_pending'] is True
+    assert 'body' not in safe['translation']
     assert 'blocks' not in safe['translation']
     assert 'blocks' in candidate['translation']
     pre = [{'type': 'p', 'text': '下面是安装命令。'}, {'type': 'pre', 'text': 'npm install example'}]
     chinese_with_code = dict(original, blocks=pre, body='下面是安装命令。\n\nnpm install example')
     safe_code = public_item(chinese_with_code)
     assert safe_code['title'] == chinese_with_code['title']
-    assert not safe_code['translated']  # frontend shows the code only under explicit original expansion
+    assert not safe_code['translated']
+    assert safe_code['blocks'] == []
     for echo in ('OpenAI launches new model in 中国人工智能市场', 'OpenAI Launches New Model In 中国人工智能市场'):
         assert public_item(dict(candidate, summary=echo, translation=translation(summary=echo, summary_source=echo))) is None
         assert public_item(dict(candidate, body=echo, translation=translation(body=echo)))['translation']['body_pending']
@@ -260,7 +263,7 @@ def test_github_repository_identifier_with_usable_chinese_preview_needs_no_trans
 
     repo = news('github-trending', 'tools', 7, lang='zh', title='example/project',
                 summary='这是中文项目简介。', body='这是中文正文。')
-    assert public_item(repo) == repo
+    assert public_item(repo)['web_body_pending'] is True
     assert public_item(dict(repo, summary='An English project summary')) is None
 
 
