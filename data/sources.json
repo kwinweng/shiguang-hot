@@ -27472,8 +27472,24 @@
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-03T23:05:11+08:00",
+      "last_update": "2026-12-04T00:35:04+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-04",
+          "hot": false,
+          "hour": "2026-12-04 00:00",
+          "id": "bdac2690a7cc97ad4d92",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497434",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "特朗普：不想在我的领导下出现金融崩溃",
+          "text": "特朗普：不想在我的领导下出现金融崩溃",
+          "time": "2026-12-04T00:35:04+08:00",
+          "title": "特朗普：不想在我的领导下出现金融崩溃",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-03",
@@ -67828,10 +67844,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 167,
+      "seven_day_count": 168,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
@@ -120056,8 +120072,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-03T23:35:15+08:00",
+      "last_update": "2026-12-04T00:32:46+08:00",
       "messages": [
+        {
+          "category": "数码",
+          "day": "2026-12-04",
+          "hot": false,
+          "hour": "2026-12-04 00:00",
+          "id": "8bf68e01d051f5e459ab",
+          "image": "media/zaihuapd/45550_1.webp",
+          "link": "https://t.me/zaihuapd/45550",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "📱苹果公布 2025 年 App Store Awards 获奖名单 苹果公司公布了 2025 年 App Store Awards 获奖名单，表彰在各平台表现卓越的应用和游戏。 iPhone 年度应用：时间管理工具 Tiimo 该应用通过色彩时间轴帮助用户管理日程。 iPad 年度应用 ：Detail 凭借 AI 视频编辑工具获奖。 Mac 年度应用：学术写作助手 Essayist iPhone 年度游戏：《宝可梦 TCG Pocket》 iPad 年度游戏：恐怖钓鱼游戏《DREDGE》 …",
+          "text": "📱苹果公布 2025 年 App Store Awards 获奖名单 苹果公司公布了 2025 年 App Store Awards 获奖名单，表彰在各平台表现卓越的应用和游戏。 iPhone 年度应用：时间管理工具 Tiimo 该应用通过色彩时间轴帮助用户管理日程。 iPad 年度应用 ：Detail 凭借 AI 视频编辑工具获奖。 Mac 年度应用：学术写作助手 Essayist iPhone 年度游戏：《宝可梦 TCG Pocket》 iPad 年度游戏：恐怖钓鱼游戏《DREDGE》 …",
+          "time": "2026-12-04T00:32:46+08:00",
+          "title": "📱苹果公布 2025 年 App Store Awards 获奖名单 苹果公司公布了 2025 年 App Store Awards 获奖名单，表彰在各平台表现卓越的应用和…",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-03",
@@ -138572,10 +138604,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 133,
+      "seven_day_count": 134,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
