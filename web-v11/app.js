@@ -458,13 +458,13 @@
     const st = ch[c.slug];
     const empty = !c.banner.length && !st.total ? '<p class="muted">这一频道暂时还没有内容。</p>' : '';
     const description = [c.desc, `${c.total ?? st.total} 条`].filter(Boolean).join(' · ');
-    const banner = L.bannerHTML(c.slug, c.banner, {currentPublication: true});
+    const banner = L.bannerHTML(c.slug, c.banner);
     const hotCard = idx === 0 ? bentoHotCardHTML() : '';
     const topBlock = (banner || hotCard) ? `<div class="bento-top${hotCard && banner ? ' has-hot' : ''}">${banner}${hotCard}</div>` : '';
     return `<p class="desc">${L.esc(description)}</p>
       ${unavailableNote(c)}
       ${topBlock}
-      <div class="feed" data-ch="${c.slug}">${empty}<div class="feed-list">${chunkHTML(st.list.map(item => L.feedRowHTML(item, {currentPublication: true})))}</div><div class="feed-foot">${feedFooter(c.slug)}</div></div>`;
+      <div class="feed" data-ch="${c.slug}">${empty}<div class="feed-list">${chunkHTML(st.list.map(L.feedRowHTML))}</div><div class="feed-foot">${feedFooter(c.slug)}</div></div>`;
   }
   const chRevealed = new Set();
   function chSections() { return $$('#channelRoot > .ch-sec'); }
@@ -496,7 +496,7 @@
     const host = hostOf(slug); if (!host) return;
     const list = host.querySelector('.feed-list');
     keepPlace($('#channelRoot'), host, 0, () => {
-      list.insertAdjacentHTML('beforeend', chunkHTML(ch[slug].list.slice(from).map(item => L.feedRowHTML(item, {currentPublication: true}))));
+      list.insertAdjacentHTML('beforeend', chunkHTML(ch[slug].list.slice(from).map(L.feedRowHTML)));
       host.querySelector('.feed-foot').innerHTML = feedFooter(slug);
       gateChannels();
     });
@@ -914,7 +914,7 @@
     return `<div class="actions">${slot}${open}</div>`;
   }
   function articleHTML(it) {
-    const d = L.display(it, {currentPublication: true});
+    const d = L.display(it);
     const blocks = L.articleBlocks(it, d);
     const title = d.title ? `<h3 class="art-title">${L.esc(d.title)}</h3>` : '';
     const cover = it.image && it.image.url ? `<img class="cover" src="${L.esc(it.image.url)}" alt="${L.esc(it.image.alt || '')}" data-zoom="${L.esc(it.image.url)}">` : '';
@@ -924,12 +924,11 @@
     if (d.bodyPending && !(d.blocks && d.blocks.length) && it.kind !== 'post') {
       // 全文译文没好时，原文照样能看
       const ob = d.orig ? (it.blocks && it.blocks.length ? `<div class="art-blocks">${L.blocksHTML(it.blocks)}</div>` : L.esc(d.orig.body || d.orig.summary || '')) : '';
-      return `${title}${artMeta(it)}${mtRow(d, ob ? `<h4>${L.esc(d.orig.title || '')}</h4>${ob}` : '')}${media}<p class="art-pending">${L.esc(L.BODY_PENDING)}</p>${d.summary ? `<div class="art-text">${paras(d.summary)}</div>` : ''}${artActions(it)}`;
+      return `${title}${artMeta(it)}${mtRow(d, ob ? `<h4>${L.esc(d.orig.title || '')}</h4>${ob}` : '')}${media}<p class="art-pending">${L.esc(d.bodyWithheld ? '正文待译' : L.BODY_PENDING)}</p>${d.summary ? `<div class="art-text">${paras(d.summary)}</div>` : ''}${artActions(it)}`;
     }
     if (blocks && blocks.length) {
       // 公众号 / 博客 / 抽出的新闻正文：按原文顺序；有译文 blocks 时直接显示中文，原文可展开
-      const original = d.translated && d.blocks ? L.originalArticleBlocks(d) : null;
-      const origBlocks = original?.length ? `<div class="art-blocks">${L.blocksHTML(original)}</div>` : '';
+      const origBlocks = d.translated && it.blocks && d.blocks ? `<div class="art-blocks">${L.blocksHTML(it.blocks)}</div>` : '';
       // TG 即时预览文章：预览卡的图就是文章首图，正文里已有，不再单独放封面
       const tgOwn = it.tg && tgMedia && tgMedia.length;
       const lead = it.tg ? (tgOwn ? media : '') : (blocks.some(b => b && b.type === 'img' && !b.missing && it.image && b.src === it.image.url) ? '' : cover);

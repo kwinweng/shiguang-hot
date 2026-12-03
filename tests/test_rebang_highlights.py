@@ -4,8 +4,7 @@ from datetime import timedelta, timezone
 
 import pytest
 
-from rebang.body_fragments import BodyFragments
-from rebang.chinese_news import chinese_text, needs_translation
+from rebang.chinese_news import needs_translation
 from rebang.site import builder as site
 from tests.rebang_site_testdata import NOW, envelope, img, news
 
@@ -25,20 +24,9 @@ def build(tmp_path, monkeypatch):
 
     def translated(items):
         # The highlights suite examines corroboration after the independent Chinese publication gate.
-        prepared = []
-        for item in items:
-            if needs_translation(item):
-                translation = {'title': '合成译文标题', 'summary': '合成译文摘要',
-                               'summary_source': item['summary'], 'label': '机器翻译', 'engine': 'test'}
-                fragments = BodyFragments.from_item(item)
-                if fragments.needs_fragment_check:
-                    translation['body_fragments'] = {
-                        'source': fragments.source,
-                        'values': ['合成译文正文。' for _ in fragments.pending(chinese_text)],
-                    }
-                item = dict(item, translated=True, translation=translation)
-            prepared.append(item)
-        return prepared
+        return [dict(item, translated=True, translation={'title': '合成译文标题', 'summary': '合成译文摘要',
+                     'summary_source': item['summary'], 'label': '机器翻译', 'engine': 'test'})
+                if needs_translation(item) else item for item in items]
 
     def run(items, *, history=(), producer='test'):
         if history:

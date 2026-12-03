@@ -323,17 +323,7 @@ def build(items, out_dir, archive_dir=None, generated_at=None):
     publication = (_load_json(data_dir / 'meta.json') or {}).get('publication_id')
     if publication:
         public_ids = _load_json(data_dir / 'id-index.json') or {}
-        searchable = []
-        for rel in sorted(set(public_ids.values())):
-            stage = (data_dir / rel).resolve()
-            if not stage.is_relative_to(data_dir.resolve()):
-                continue
-            page = _load_json(stage) or {}
-            if rel == 'meta.json':
-                rows = (item for channel in page.get('channels', []) for item in channel.get('banner', []))
-            else:
-                rows = page.get('items', [])
-            searchable.extend(row for row in rows if public_ids.get(row.get('id')) == rel)
+        searchable = [public_item(item) for item in incoming if item.get('id') in public_ids]
     else:
         searchable = []
     tr_cache = None

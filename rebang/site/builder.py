@@ -12,7 +12,6 @@
 """
 import argparse
 from collections import defaultdict
-from copy import deepcopy
 import hashlib
 import json
 import os
@@ -23,7 +22,6 @@ from datetime import datetime, timedelta, timezone
 from itertools import chain
 from pathlib import Path
 
-from rebang.body_fragments import BodyFragments
 from rebang.chinese_news import is_web_news, public_item
 from rebang.contract import schema
 from rebang.site.dedup import fold
@@ -389,17 +387,6 @@ def localize_images(items, site):
                         block[dim] = local[dim]
             elif 'mmbiz.qpic.cn' in str(block.get('src')):
                 block['missing'] = True     # 公众号图床拒绝外站引用，没存下本地副本就如实说没有
-        translated = (item.get('translation') or {}).get('blocks') or []
-        original = item.get('blocks') or []
-        for index, block in enumerate(translated):
-            if not isinstance(block, dict) or block.get('type') != 'img':
-                continue
-            block.pop('local', None)
-            if index < len(original) and original[index].get('type') == 'img':
-                alt = block.get('alt')
-                translated[index] = {**original[index]}
-                if alt is not None:
-                    translated[index]['alt'] = alt
         copied += _localize_blogger_media(item.get('blogger'), site)
         local = item.pop('image_local', None)
         if item.get('image') or not isinstance(local, dict):
@@ -494,13 +481,7 @@ def _archive_item(item):
 
 def _public_news(item, marked, day):
     public = {key: value for key, value in _archive_item(item).items()
-              if key not in ('highlight', 'highlight_date', 'web_body_layout')}
-    if is_web_news(item):
-        fragments = BodyFragments.from_item(item)
-        if fragments.needs_fragment_check:
-            public['web_body_layout'] = 'mirror' if fragments.mirrored else 'independent'
-        if (translation := public.get('translation')) and 'body_fragments' in translation:
-            public['translation'] = {key: value for key, value in translation.items() if key != 'body_fragments'}
+              if key not in ('highlight', 'highlight_date')}
     if public.get('merged'):
         # Only this build has verified the full records; a legacy ref carries title, not summary.
         public['merged'] = [{**ref, 'chinese_release': True} for ref in public['merged']]
@@ -528,13 +509,16 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
         tmp.mkdir(parents=True)
     data = tmp / 'data'
     posts = [i for i in items if i['kind'] == 'post']
-    news = [deepcopy(public) for i in items if i['kind'] == 'news' and (public := public_item(i)) is not None]
+    news = [public for i in items if i['kind'] == 'news' and (public := public_item(i)) is not None]
     report['news_waiting_for_translation'] = sum(i['kind'] == 'news' for i in items) - len(news)
     report['media_copied'] = localize_images(news + posts, tmp)
     bad_sources = source_status(envelopes)
     legacy_source = schema.load_channels()['highlights']['source_id']
     ineligible = disputed_news | unverified_news
-    candidates = (i for i in news if i['source_id'] != legacy_source and i['id'] not in ineligible)
+    eligible_ids = {item['id'] for item in news}
+    # Internal corroboration still uses source text; only the projected news is published.
+    candidates = (i for i in items if i['id'] in eligible_ids and i['source_id'] != legacy_source
+                  and i['id'] not in ineligible)
     marked = corroborated_ids(candidates, now, parse_time)
     day = now.date().isoformat()
     news_by_channel = defaultdict(list)
@@ -635,11 +619,10 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
         'channels': channels_meta,
     }
     _write(data / 'meta.json', meta)
-    # Web proofs bind raw media. Search uses staged public projections, not archive snapshots.
+    # Preserve private snapshots for retries/history, while keeping localized images for searchable items.
     localized = {item['id']: item for item in news + posts}
     archives = [dict(item, image=localized[item['id']].get('image'))
-                if not is_web_news(item) and item['id'] in localized and item is not localized[item['id']]
-                else item for item in items]
+                if item['id'] in localized and item is not localized[item['id']] else item for item in items]
     _run_archive([_archive_item(item) for item in archives], tmp, report)
     if out.exists():
         shutil.rmtree(out)
