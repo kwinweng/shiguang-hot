@@ -12,6 +12,7 @@ from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 from zoneinfo import ZoneInfo
 
+from rebang.body_fragments import BodyFragments
 from rebang.cache import save_cache
 from rebang.chinese_news import (chinese_text, has_text, is_web_news, native_body, native_summary,
                                 native_title, needs_translation, web_language)
@@ -681,9 +682,17 @@ def apply_translation(items, translator, cache=None):
                 hit.pop('summary', None)
             if hit.get('blocks') and not all(chinese_text(t) for t in _blocks_texts(hit['blocks'])[1]):
                 hit.pop('blocks', None)
+        fragments = BodyFragments.from_item(item) if web else None
+        fragment_mode = fragments is not None and fragments.needs_fragment_check
+        if fragment_mode:
+            hit = dict(hit or {})
+            hit.pop('body', None)
+            hit.pop('blocks', None)
+            if keep_body or fragments.render(hit.get('body_fragments'), chinese_text) is None:
+                hit.pop('body_fragments', None)
         derive_summary = bool(body and src_sum and (src_sum == body or body.startswith(src_sum)))
-        missing_body = not keep_body and bool(body) and not (hit and hit.get('body'))
-        missing_blocks = not keep_body and bool(item.get('blocks')) and not (hit and hit.get('blocks'))
+        missing_body = not fragment_mode and not keep_body and bool(body) and not (hit and hit.get('body'))
+        missing_blocks = not fragment_mode and not keep_body and bool(item.get('blocks')) and not (hit and hit.get('blocks'))
         # 1) 标题和摘要单独翻，不被长正文拖住
         if not hit or not hit.get('title') or hit.get('summary') is None:
             texts, slots, kinds = [], [], []
@@ -722,6 +731,17 @@ def apply_translation(items, translator, cache=None):
                     hit = store[key(item)] = prev
                     changed = True
         # 2) 正文和 blocks 另一次，缺了也不撤掉已有的标题/摘要
+        if fragment_mode and not keep_body and hit and hit.get('title') and not hit.get('body_fragments'):
+            texts = fragments.pending(chinese_text)
+            result = _translate_one(fn, texts, ['web:body'] * len(texts))
+            if result:
+                out, engine = result
+                proof = {'source': fragments.source, 'values': list(out)}
+                if fragments.render(proof, chinese_text) is not None:
+                    hit['body_fragments'] = proof
+                    hit['engine'] = engine or hit.get('engine') or default_engine
+                    store[key(item)] = hit
+                    changed = True
         if hit and hit.get('title') and (missing_body or missing_blocks):
             texts, slots, kinds = [], [], []
             bkeys, btexts = ([], [])
@@ -749,7 +769,8 @@ def apply_translation(items, translator, cache=None):
                 changed = True
         if not hit or not hit.get('title') or hit.get('summary') is None:
             continue
-        if keep_title and (keep_summary or not hit['summary']) and not (hit.get('body') or hit.get('blocks')):
+        has_body = hit.get('body_fragments') or hit.get('body') or hit.get('blocks')
+        if keep_title and (keep_summary or not hit['summary']) and not has_body:
             continue
         item['translated'] = True
         trans = {'title': hit['title'], 'summary': hit['summary'], 'engine': hit.get('engine') or default_engine, 'label': MT}
@@ -759,7 +780,9 @@ def apply_translation(items, translator, cache=None):
             trans['body'] = hit['body']
         if hit.get('blocks'):
             trans['blocks'] = hit['blocks']
-        if not keep_body and (body or item.get('blocks')) and not hit.get('body') and not hit.get('blocks'):
+        if fragment_mode and hit.get('body_fragments'):
+            trans['body_fragments'] = hit['body_fragments']
+        if not keep_body and (body or item.get('blocks')) and not has_body:
             trans['body_pending'] = True
         item['translation'] = trans
         done += 1

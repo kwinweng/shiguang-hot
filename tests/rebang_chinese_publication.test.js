@@ -26,6 +26,18 @@ for (const {name, translation, release} of gateCases.snapshots) {
   });
 }
 
+test('current detail displays verified block lines and independent text', () => {
+  const item = {...translated, web_body_layout: 'independent', body: '另一份中文正文。',
+    blocks: [{type: 'p', text: 'Markets rose.\nRTX 5090\nInvestors sold.'}],
+    translation: {...translated.translation, body: '另一份中文正文。',
+      blocks: [{type: 'p', text: '市场上涨。\nRTX 5090\n投资者抛售。'}]}};
+  const detail = lib.display(item, {currentPublication: true});
+  assert.deepEqual(lib.articleBlocks(item, detail), [item.translation.blocks[0], {type: 'p', text: item.body}]);
+  assert.equal(lib.display(item).independentBody, undefined);
+  const mirror = {...item, web_body_layout: 'mirror', body: item.blocks[0].text};
+  assert.deepEqual(lib.articleBlocks(mirror, lib.display(mirror, {currentPublication: true})), item.translation.blocks);
+});
+
 test('frontend gate covers all configured official web sources', () => {
   for (const c of contract.channels) for (const s of c.sources) {
     assert.equal(lib.isWebNews({...old, source_id: s.id}), s.type !== 'telegram', s.id);

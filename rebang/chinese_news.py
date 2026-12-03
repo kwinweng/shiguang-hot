@@ -2,6 +2,7 @@
 import re
 from functools import lru_cache
 
+from rebang.body_fragments import BodyFragments
 from rebang.contract import load_channels
 
 # Keep the character classes in sync with the browser gate in web-v11/lib.js.
@@ -71,8 +72,10 @@ def native_summary(item):
 
 
 def native_body(item):
-    blocks = item.get('blocks')
-    return _all_chinese(_block_texts(blocks, captions=True) if blocks else [item.get('body')])
+    fragments = BodyFragments.from_item(item)
+    if fragments.needs_fragment_check:
+        return not fragments.pending(chinese_text)
+    return _all_chinese(_block_texts(fragments.blocks, captions=True) if fragments.blocks else [fragments.body])
 
 
 def needs_translation(item):
@@ -113,10 +116,23 @@ def public_item(item):
         return None
     if not keep_summary and (not chinese_text(tr.get('summary')) or tr.get('summary_source') != item.get('summary')):
         return None
-    if not chinese_text(tr.get('body')):
-        tr.pop('body', None)
-    if not _safe_blocks(tr.get('blocks')):
-        tr.pop('blocks', None)
+    fragments = BodyFragments.from_item(item)
+    if fragments.needs_fragment_check or 'body_fragments' in tr:
+        pending = fragments.pending(chinese_text)
+        if pending:
+            rendition = fragments.render(tr.get('body_fragments'), chinese_text)
+            if rendition is None:
+                return None
+            tr.update(rendition)
+        else:
+            tr.pop('body', None)
+            tr.pop('blocks', None)
+            tr.pop('body_fragments', None)
+    else:
+        if not chinese_text(tr.get('body')):
+            tr.pop('body', None)
+        if not _safe_blocks(tr.get('blocks')):
+            tr.pop('blocks', None)
     if keep_title and keep_summary and not (tr.get('body') or tr.get('blocks')):
         return {**item, 'translated': False, 'translation': None}
     if keep_title:

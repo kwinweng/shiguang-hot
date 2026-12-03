@@ -22,6 +22,7 @@ from datetime import datetime, timedelta, timezone
 from itertools import chain
 from pathlib import Path
 
+from rebang.body_fragments import BodyFragments
 from rebang.chinese_news import is_web_news, public_item
 from rebang.contract import schema
 from rebang.site.dedup import fold
@@ -481,7 +482,13 @@ def _archive_item(item):
 
 def _public_news(item, marked, day):
     public = {key: value for key, value in _archive_item(item).items()
-              if key not in ('highlight', 'highlight_date')}
+              if key not in ('highlight', 'highlight_date', 'web_body_layout')}
+    if is_web_news(item):
+        fragments = BodyFragments.from_item(item)
+        if fragments.needs_fragment_check:
+            public['web_body_layout'] = 'mirror' if fragments.mirrored else 'independent'
+        if (translation := public.get('translation')) and 'body_fragments' in translation:
+            public['translation'] = {key: value for key, value in translation.items() if key != 'body_fragments'}
     if public.get('merged'):
         # Only this build has verified the full records; a legacy ref carries title, not summary.
         public['merged'] = [{**ref, 'chinese_release': True} for ref in public['merged']]

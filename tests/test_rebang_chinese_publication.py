@@ -235,7 +235,7 @@ def test_mixed_language_website_uses_original_only_when_default_fields_are_chine
     original = dict(article(1), lang='zh', title='这是一条中文新闻', summary='', body='https://example.com')
     assert public_item(original) == original
     assert public_item(dict(original, summary='A preview still written in English')) is None
-    assert public_item(dict(original, body='中文导语。\nAn untranslated whole paragraph.'))['translated'] is False
+    assert public_item(dict(original, body='中文导语。\nAn untranslated whole paragraph.')) is None
     candidate = dict(article(1), translated=True,
                      translation=translation(body='这是中文全文。', blocks=[{'type': 'p', 'text': 'English body'}]))
     safe = public_item(candidate)
@@ -249,7 +249,7 @@ def test_mixed_language_website_uses_original_only_when_default_fields_are_chine
     assert not safe_code['translated']  # frontend shows the code only under explicit original expansion
     for echo in ('OpenAI launches new model in 中国人工智能市场', 'OpenAI Launches New Model In 中国人工智能市场'):
         assert public_item(dict(candidate, summary=echo, translation=translation(summary=echo, summary_source=echo))) is None
-        assert public_item(dict(candidate, body=echo, translation=translation(body=echo)))['translation']['body_pending']
+        assert public_item(dict(candidate, body=echo, translation=translation(body=echo))) is None
     stale = translation(summary='第一段。第二段。')
     stale.pop('summary_source')
     assert public_item(dict(candidate, summary='First paragraph.', translation=stale)) is None
@@ -268,9 +268,15 @@ def test_translated_fulltext_does_not_replace_translation_of_shorter_summary(tmp
     from rebang.chinese_news import public_item
 
     raw = dict(article(1), summary='First paragraph.', body='First paragraph.\nSecond paragraph.')
-    translated = {'English headline': '合成译文标题', raw['body']: '第一段。第二段。'}
-    apply_translation([raw], (lambda batch, src: [translated.get(t) for t in batch], 'test'), tmp_path)
-    assert raw['translation']['body'] == '第一段。第二段。'
+    body_answers = iter(['第一段。', '第二段。'])
+
+    def fake(batch, src):
+        if batch == ['First paragraph.', 'Second paragraph.']:
+            return [next(body_answers), next(body_answers)]
+        return ['合成译文标题' if text == 'English headline' else None for text in batch]
+
+    apply_translation([raw], (fake, 'test'), tmp_path)
+    assert raw['translation']['body_fragments']['values'] == ['第一段。', '第二段。']
     assert raw['translation']['summary'] == ''
     assert public_item(raw) is None
 

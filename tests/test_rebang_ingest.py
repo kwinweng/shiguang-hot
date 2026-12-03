@@ -405,7 +405,7 @@ class IngestTests(unittest.TestCase):
         self.assertEqual(items['example/metadata-only']['body'], '编程语言：Python · 今日新增 1 星')
         self.assertEqual(env['translation']['untranslated'], 1)
         pending = {(row['src'], row['kind']) for row in list_pending(Cache(translation_cache))}
-        self.assertEqual(pending, {(english, 'summary'), (f'{english}\n{meta}', 'body')})
+        self.assertEqual(pending, {(english, 'summary'), (meta, 'body')})
 
     def test_trending_summary_only_translation_still_counts_pending_body(self):
         english = 'This project provides a command line tool.'

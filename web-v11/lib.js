@@ -136,8 +136,16 @@
       translated, label: translated ? (tr.label || '机器翻译') : '',
       orig: {title: item.title || '', summary: item.summary || '', body: item.body || '', blocks: item.blocks || null}};
   }
-  function display(item) {
-    if (isWebNews(item)) return displayWebNews(item);
+  function display(item, {currentPublication = false} = {}) {
+    if (isWebNews(item)) {
+      if (!currentPublication || !['mirror', 'independent'].includes(item.web_body_layout)) return displayWebNews(item);
+      const tr = item.translated === true ? item.translation : null;
+      const orig = {title: item.title, summary: item.summary, body: item.body || '', blocks: item.blocks || null};
+      return {title: tr?.title ?? orig.title, summary: webCardText(tr?.summary ?? orig.summary),
+        body: tr?.body ?? orig.body, blocks: tr?.blocks ?? orig.blocks,
+        independentBody: item.web_body_layout === 'independent', bodyPending: false,
+        translated: !!tr, label: tr ? (tr.label || '机器翻译') : '', orig: tr ? orig : null};
+    }
     const tr = item.translation || {};
     const hasTr = !!(item.translated && (tr.title || tr.summary || tr.body || tr.blocks));
     const title = (hasTr && tr.title) ? tr.title : (item.title || '');
@@ -229,7 +237,9 @@
     return {text: out, more: true};
   }
   function articleBlocks(item, d) {
-    return d.blocks || ((d.bodyPending || (isWebNews(item) && d.translated)) ? null : item.blocks);
+    const blocks = d.blocks || ((d.bodyPending || (isWebNews(item) && d.translated)) ? null : item.blocks);
+    if (!d.independentBody || !blocks?.length || !d.body) return blocks;
+    return [...blocks, ...d.body.split(/\n\s*\n/).filter(text => text.trim()).map(text => ({type: 'p', text}))];
   }
   // JS 的 \s 不含 Unicode White_Space 中的 U+0085（NEL）。
   const COUNT_SPACE = /[\s\u0085]/g;
