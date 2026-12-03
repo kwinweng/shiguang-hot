@@ -1,6 +1,20 @@
 {
   "messages": [
     {
+      "category": "3D 打印",
+      "day": "2026-12-03",
+      "id": "trial-2e4d661bc710a0ae9e02",
+      "image": "https://storage.ghost.io/c/8d/d9/8dd9f85b-21c3-4782-bba8-8778cd8f2f93/content/images/2026/12/BBL-01.jpg",
+      "link": "https://blog.bambulab.com/more-time-for-the-paintbrush-how-windy-ridge-makers-scaled-their-print-farm-with-bambu-lab/",
+      "section": "buy",
+      "source": "bambu-lab",
+      "source_name": "拓竹博客",
+      "summary": "A husband-and-wife craft studio grew to 30 printers while still keeping every fantasy piece hand-painted",
+      "text": "A husband-and-wife craft studio grew to 30 printers while still keeping every fantasy piece hand-painted",
+      "time": "2026-12-03T07:00:22+00:00",
+      "title": "More time for the paintbrush: how Windy Ridge Makers scaled their print farm with Bambu Lab"
+    },
+    {
       "category": "软件与 App",
       "day": "2026-12-03",
       "id": "trial-1f708b4d8b63484b555a",
