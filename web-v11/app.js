@@ -1888,7 +1888,7 @@
     $('#modeLR').onclick = () => { if (mode !== 'lr') { mode = 'lr'; localStorage.setItem(MKEY, mode); applyMode(); } closeDrop(); };
     $('#modeUD').onclick = () => { if (mode !== 'ud') { mode = 'ud'; localStorage.setItem(MKEY, mode); applyMode(); } closeDrop(); };
     $('#btnRefresh').onclick = doRefresh;
-    $('#btnBack').onclick = () => closeArticle();
+    $('#btnBack').onclick = $('#btnArtClose').onclick = $('#articleBackdrop').onclick = () => closeArticle();
     document.querySelector('.app').addEventListener('click', onClick);
     $('#healthEntry').addEventListener('click', e => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

@@ -118,6 +118,7 @@
       <button type="button" class="rb back" id="btnBack" aria-label="返回"><svg class="lucide lucide-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button>
       <div class="ttl" id="articleTitle"></div>
       <button type="button" class="rb" id="btnArtMore" aria-label="更多"><svg class="lucide lucide-ellipsis" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
+      <button type="button" class="rb" id="btnArtClose" aria-label="关闭详情"><svg class="lucide lucide-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button>
     </div>
     <div class="article-body" id="articleBody"></div>
     <nav class="art-nav" id="artNav" aria-label="同一列表里的上一条 / 下一条" hidden></nav>
@@ -128,6 +129,7 @@
       <button type="button" id="dCmt" aria-label="评论"><svg class="lucide lucide-message-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></svg><em id="dCmtN">评论</em></button>
     </div>
   </div>
+  <div class="article-backdrop" id="articleBackdrop" aria-hidden="true"></div>
   <div class="sheet" id="cardMenu" role="dialog" aria-label="卡片菜单" aria-hidden="true"><div class="box menu-box"></div></div>
   <div class="sheet" id="actSheet" role="dialog" aria-label="操作" aria-hidden="true"><div class="box act-box"><div class="handle"></div><div class="act-body" id="actBody"></div></div></div>
   <div class="zoom-view" id="zoomView" hidden role="dialog" aria-label="查看图片和视频" aria-modal="true">
