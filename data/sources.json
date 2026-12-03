@@ -5014,8 +5014,40 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-03T10:02:24+08:00",
+      "last_update": "2026-12-03T11:04:24+08:00",
       "messages": [
+        {
+          "category": "数码",
+          "day": "2026-12-03",
+          "hot": false,
+          "hour": "2026-12-03 11:00",
+          "id": "686a72de0cf132ea1122",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33492",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "Epic Games宣布《堡垒之夜》游戏现可通过Valve的Proton兼容层在Linux系统上安装和运行。该公司已在Bazzite、CachyOS、Fedora、Omarchy和Ubuntu等发行版上成功测试了其重构后的反作弊软件EAC Linux v2。但由于Valve的Steam Deck和Steam Machine设备不支持该反作弊软件依赖的“安全启动”功能，因此目前无法在这些设备上游玩。此外，由于“特殊完整性要求”，Linux平台目前尚不支持参与堡垒之夜的比赛。Epic表示，待EAC Linux v2经充分测试后，将向其他开发者开放以支持更多游戏。\n\n—— The Verge",
+          "text": "Epic Games宣布《堡垒之夜》游戏现可通过Valve的Proton兼容层在Linux系统上安装和运行。该公司已在Bazzite、CachyOS、Fedora、Omarchy和Ubuntu等发行版上成功测试了其重构后的反作弊软件EAC Linux v2。但由于Valve的Steam Deck和Steam Machine设备不支持该反作弊软件依赖的“安全启动”功能，因此目前无法在这些设备上游玩。此外，由于“特殊完整性要求”，Linux平台目前尚不支持参与堡垒之夜的比赛。Epic表示，待EAC Linux v2经充分测试后，将向其他开发者开放以支持更多游戏。\n\n—— The Verge",
+          "time": "2026-12-03T11:04:24+08:00",
+          "title": "Epic Games将《堡垒之夜》引入Linux",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-03",
+          "hot": true,
+          "hour": "2026-12-03 10:00",
+          "id": "8715ce85095211f12dee",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33491",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "谷歌发布两款实时语音模型 Gemini 4 Live 和 Gemini 4 Live Translate。前者用于实时语音对话，在用户授权后还能看着摄像头或共享屏幕，在画面变化时主动开口。后者支持70多种语言的语音实时互译。谷歌称，新模型开始播报译文的等待时间从超过三秒缩短至不到两秒。\n\n据谷歌测试，Gemini 4 Live从收到请求到开始发出声音的时间，从上一代Gemini 3.8 Live的1秒多降至 0.39秒。这项数据衡量的是模型多久开始开口，并不代表它能在0.39秒内完成整项任务。开发者也可按场景调整推理强度，简单对话优先响应速度，复杂任务则可让模型多花些时间处理。\n\n—— 凤凰网科技、Theverge",
+          "text": "谷歌发布两款实时语音模型 Gemini 4 Live 和 Gemini 4 Live Translate。前者用于实时语音对话，在用户授权后还能看着摄像头或共享屏幕，在画面变化时主动开口。后者支持70多种语言的语音实时互译。谷歌称，新模型开始播报译文的等待时间从超过三秒缩短至不到两秒。\n\n据谷歌测试，Gemini 4 Live从收到请求到开始发出声音的时间，从上一代Gemini 3.8 Live的1秒多降至 0.39秒。这项数据衡量的是模型多久开始开口，并不代表它能在0.39秒内完成整项任务。开发者也可按场景调整推理强度，简单对话优先响应速度，复杂任务则可让模型多花些时间处理。\n\n—— 凤凰网科技、Theverge",
+          "time": "2026-12-03T10:34:49+08:00",
+          "title": "谷歌发布两款Gemini 4语音模型",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-03",
@@ -14619,7 +14651,7 @@
         {
           "category": "科技",
           "day": "2026-11-04",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-04 07:00",
           "id": "1d3c07d876a3e36ed7f5",
           "image": "",
@@ -15003,7 +15035,7 @@
         {
           "category": "科技",
           "day": "2026-11-03",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-03 11:00",
           "id": "34bf5abb2d5505c1e02c",
           "image": "",
@@ -24330,10 +24362,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 109,
+      "seven_day_count": 111,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 7,
+      "today_count": 9,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -27040,8 +27072,40 @@
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-03T09:50:12+08:00",
+      "last_update": "2026-12-03T11:03:55+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-03",
+          "hot": false,
+          "hour": "2026-12-03 11:00",
+          "id": "852a38c4147f298526f7",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497405",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "Telegram 推出的频道升级功能，当频道助力人数达到一定数量后即可升级频道，解锁“频道故事”等新功能。\n\n▎欢迎帮我们助力，这是完全免费的！\n\n🎉",
+          "text": "Telegram 推出的频道升级功能，当频道助力人数达到一定数量后即可升级频道，解锁“频道故事”等新功能。\n\n▎欢迎帮我们助力，这是完全免费的！\n\n🎉",
+          "time": "2026-12-03T11:03:55+08:00",
+          "title": "▎助力频道 ：帮助频道升级获得更多功能",
+          "type": "telegram"
+        },
+        {
+          "category": "财经",
+          "day": "2026-12-03",
+          "hot": false,
+          "hour": "2026-12-03 10:00",
+          "id": "cf93fd9add3a2ff5cd73",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497404",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "• 越南11月出口同比66.1%，预期 49%，前值 51.4%。\n• 越南11月进口同比60%，预期 44.9%，前值 43.1%。",
+          "text": "• 越南11月出口同比66.1%，预期 49%，前值 51.4%。\n• 越南11月进口同比60%，预期 44.9%，前值 43.1%。",
+          "time": "2026-12-03T10:05:10+08:00",
+          "title": "📊 经济数据汇总",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-03",
@@ -47637,7 +47701,7 @@
         {
           "category": "科技",
           "day": "2026-11-03",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-03 11:00",
           "id": "d5383d4da26c0945a2f7",
           "image": "",
@@ -66916,10 +66980,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 202,
+      "seven_day_count": 204,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 7,
+      "today_count": 9,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
@@ -71426,7 +71490,7 @@
         {
           "category": "科技",
           "day": "2026-11-03",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-03 11:00",
           "id": "492ca7eed9d0b1897d4e",
           "image": "",
@@ -83039,7 +83103,7 @@
         {
           "category": "科技",
           "day": "2026-11-03",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-03 20:00",
           "id": "4474e498cb08070f9448",
           "image": "",
@@ -91495,8 +91559,24 @@
     },
     {
       "id": "TimeHorizonX",
-      "last_update": "2026-12-02T16:03:06+08:00",
+      "last_update": "2026-12-03T10:09:12+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-03",
+          "hot": false,
+          "hour": "2026-12-03 10:00",
+          "id": "72dbb31831f3a785d980",
+          "image": "media/TimeHorizonX/2030_1.webp",
+          "link": "https://t.me/TimeHorizonX/2030",
+          "source": "TimeHorizonX",
+          "source_name": "Time经济观察",
+          "summary": "DeepSeek公开的昇腾950DT线上实测与英伟达SM100架构（B200）的对比，用户侧体验能到6~8成，首字响应P90已到82.8%，但单卡吞吐只有33%~42%",
+          "text": "DeepSeek公开的昇腾950DT线上实测与英伟达SM100架构（B200）的对比，用户侧体验能到6~8成，首字响应P90已到82.8%，但单卡吞吐只有33%~42%",
+          "time": "2026-12-03T10:09:12+08:00",
+          "title": "DeepSeek公开的昇腾950DT线上实测与英伟达SM100架构（B200）的对比，用户侧体验能到6~8成，首字响应P90已到82.8%，但单卡吞吐只有33%~42%",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-02",
@@ -93835,10 +93915,10 @@
         }
       ],
       "name": "Time经济观察",
-      "seven_day_count": 16,
+      "seven_day_count": 17,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/TimeHorizonX"
     },
@@ -97820,7 +97900,7 @@
           "hot": false,
           "hour": "2026-11-19 10:00",
           "id": "6ec7e199a7bedf369feb",
-          "image": "media/pelosi3/30322_1.webp",
+          "image": "",
           "link": "https://t.me/pelosi3/30322",
           "source": "pelosi3",
           "source_name": "敏感经济信息分享",
@@ -102201,7 +102281,7 @@
         {
           "category": "国际",
           "day": "2026-11-03",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-03 11:00",
           "id": "50a2511809408d726b9b",
           "image": "",
@@ -110166,7 +110246,7 @@
         {
           "category": "财经",
           "day": "2026-11-03",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-03 10:00",
           "id": "9cd50b68803671b6fcae",
           "image": "",
@@ -118200,8 +118280,40 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-03T09:54:15+08:00",
+      "last_update": "2026-12-03T10:50:35+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-03",
+          "hot": false,
+          "hour": "2026-12-03 10:00",
+          "id": "6f5f3a90ff7734626dcd",
+          "image": "",
+          "link": "https://t.me/zaihuapd/45528",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "OpenAI、Anthropic 和 Google 罕见联手，遏制中国竞争对手蒸馏美国 AI 模型 OpenAI、Anthropic 和 Alphabet 旗下 Google 已开始罕见协作，通过 Frontier Model Forum 共享有关“对抗性蒸馏”的信息，试图遏制中国竞争对手未经授权提取美国前沿 AI 模型输出、复制其能力。美国 AI 公司认为，这类做法既可能以更低成本复制产品、分流客户，也可能带来国家安全风险。 OpenAI 已确认参与这一信息共享行动，并提到其近期提交给美国国会的备忘录，指称…",
+          "text": "OpenAI、Anthropic 和 Google 罕见联手，遏制中国竞争对手蒸馏美国 AI 模型 OpenAI、Anthropic 和 Alphabet 旗下 Google 已开始罕见协作，通过 Frontier Model Forum 共享有关“对抗性蒸馏”的信息，试图遏制中国竞争对手未经授权提取美国前沿 AI 模型输出、复制其能力。美国 AI 公司认为，这类做法既可能以更低成本复制产品、分流客户，也可能带来国家安全风险。 OpenAI 已确认参与这一信息共享行动，并提到其近期提交给美国国会的备忘录，指称…",
+          "time": "2026-12-03T10:50:35+08:00",
+          "title": "OpenAI、Anthropic 和 Google 罕见联手，遏制中国竞争对手蒸馏美国 AI 模型 OpenAI、Anthropic 和 Alphabet 旗下 Googl…",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-03",
+          "hot": false,
+          "hour": "2026-12-03 10:00",
+          "id": "b167c722da7080b5b87b",
+          "image": "media/zaihuapd/45527_1.webp",
+          "link": "https://t.me/zaihuapd/45527",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "为在人工智能领域与美国和中国竞争，法国总统马克龙周三在巴黎召集欧洲多家大型科技和工业企业，动员各方为发展 AI 投入资源，减少欧洲在技术上对中美两国的依赖。\n\n参会的有阿斯麦（ASML）、西门子、空客等公司的高管，他们与欧洲政界人士会面，共同推广欧洲本土技术供应商。这次行动重点推介法国 AI 模型公司 Mistral AI 及其企业客户。\n\n彭博社\n\n🤩 群友：你欧洲有这个实力吗？\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "为在人工智能领域与美国和中国竞争，法国总统马克龙周三在巴黎召集欧洲多家大型科技和工业企业，动员各方为发展 AI 投入资源，减少欧洲在技术上对中美两国的依赖。\n\n参会的有阿斯麦（ASML）、西门子、空客等公司的高管，他们与欧洲政界人士会面，共同推广欧洲本土技术供应商。这次行动重点推介法国 AI 模型公司 Mistral AI 及其企业客户。\n\n彭博社\n\n🤩 群友：你欧洲有这个实力吗？\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-03T10:33:00+08:00",
+          "title": "马克龙召集 ASML、西门子、空客等欧洲巨头，联手发展 AI 挑战中美",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-03",
@@ -118237,7 +118349,7 @@
         {
           "category": "科技",
           "day": "2026-12-03",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-03 09:00",
           "id": "13466bc38954dd493574",
           "image": "media/zaihuapd/45524_1.webp",
@@ -118269,7 +118381,7 @@
         {
           "category": "科技",
           "day": "2026-12-03",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-03 07:00",
           "id": "4562bc61006ea20bb71a",
           "image": "",
@@ -127837,7 +127949,7 @@
         {
           "category": "数码",
           "day": "2026-11-04",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-04 02:00",
           "id": "4f66eb7e044440594a1f",
           "image": "",
@@ -128237,7 +128349,7 @@
         {
           "category": "科技",
           "day": "2026-11-03",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-03 10:00",
           "id": "8caed3125d4b88ff21bb",
           "image": "",
@@ -136364,10 +136476,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 130,
+      "seven_day_count": 132,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 7,
+      "today_count": 9,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -136503,7 +136615,7 @@
         {
           "category": "财经",
           "day": "2026-12-03",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-03 08:00",
           "id": "05728dcb27d74e539535",
           "image": "media/NewlearnerChannel/16205_1.webp",
@@ -141093,15 +141205,31 @@
       "name": "严选君综合福利社",
       "seven_day_count": 19,
       "stale_hours": 24.0,
-      "status": "ok",
+      "status": "stale",
       "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/yxzbp"
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-03T09:56:14+08:00",
+      "last_update": "2026-12-03T10:53:41+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-03",
+          "hot": false,
+          "hour": "2026-12-03 10:00",
+          "id": "fa1c5df455e39d495138",
+          "image": "media/OneMillion_AI/6324_1.webp",
+          "link": "https://t.me/OneMillion_AI/6324",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "谷歌 DeepMind 发布实时语音模型 Gemini 4 Live 和同传模型 Gemini 4 Live Translate。对话模型 Gemini 4 Live 首次开口延迟降至 0.39 秒，不到上一代（1.18 秒）的三分之一，也快于 Grok Voice 3.0（0.81 秒）和 OpenAI GPT-Live-1（1.24 至 1.34 秒）。它支持按需开启高思考，遇复杂请求可先口头回应、后台并行调工具，在多轮客服测试 Tau Voice V2 中的准确率从 65.1% 升至 79.6%，略低于 GPT-Live-1 Astra（80.4%）和 Phonic 1.1（87.1%）。\n\nGemini 4 Live 新增「主动视频」预览功能，能持续看着摄像头或屏幕，画面变化时不等提问就主动提醒，视障辅助应用 Aira 正试点用它播报周围环境。两款模型还向开发者提供超过 2000 种预设音色，Gemini 4 Live 另开放需口头授权验证的自定义音色复刻。\n\nGemini 4 Live Translate 支持超过 70 种语言同声传译，起译等待时间从上一代的 3.20 秒压",
+          "text": "谷歌 DeepMind 发布实时语音模型 Gemini 4 Live 和同传模型 Gemini 4 Live Translate。对话模型 Gemini 4 Live 首次开口延迟降至 0.39 秒，不到上一代（1.18 秒）的三分之一，也快于 Grok Voice 3.0（0.81 秒）和 OpenAI GPT-Live-1（1.24 至 1.34 秒）。它支持按需开启高思考，遇复杂请求可先口头回应、后台并行调工具，在多轮客服测试 Tau Voice V2 中的准确率从 65.1% 升至 79.6%，略低于 GPT-Live-1 Astra（80.4%）和 Phonic 1.1（87.1%）。\n\nGemini 4 Live 新增「主动视频」预览功能，能持续看着摄像头或屏幕，画面变化时不等提问就主动提醒，视障辅助应用 Aira 正试点用它播报周围环境。两款模型还向开发者提供超过 2000 种预设音色，Gemini 4 Live 另开放需口头授权验证的自定义音色复刻。\n\nGemini 4 Live Translate 支持超过 70 种语言同声传译，起译等待时间从上一代的 3.20 秒压到 1.83 秒，并加入自动回声消除，减少外放和免提时反复重译的问题。按谷歌自动评测，它的翻译准确度（满分 1 分）从 0.54 提至 0.64，略低于阿里 Qwen 3.8 LiveTranslate（0.66），但起译速度比后者（3.41 秒）快近一倍。\n\n两款模型即日起上线 Google AI Studio 和 Gemini Live API，付费档音频输入输出合算分别约每分钟 0.023 美元（与上代持平）和 0.0368 美元，均保留免费档。产品端同步铺开，Gemini 4 Live 已接入 Gemini 应用和编程工具 Antigravity 语音模式并将登陆 Search Live，Live Translate 上线谷歌翻译（配任意耳机可用）和 Google Meet，两者还将共同搭载于 12 月 10 日开售的谷歌智能眼镜。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-03T10:53:41+08:00",
+          "title": "谷歌上新Gemini 4 Live：语音模型首音0.39秒、同传起译快近一半",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-03",
@@ -149825,7 +149953,7 @@
         {
           "category": "财经",
           "day": "2026-11-04",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-04 17:00",
           "id": "b7b05b10218c1bc15542",
           "image": "",
@@ -150129,7 +150257,7 @@
         {
           "category": "科技",
           "day": "2026-11-03",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-03 23:00",
           "id": "df2601c4faab83e9d8c2",
           "image": "",
@@ -150385,7 +150513,7 @@
         {
           "category": "国际",
           "day": "2026-11-03",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-03 15:00",
           "id": "31c9d45faf5162f46c8f",
           "image": "",
@@ -153680,17 +153808,33 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 120,
+      "seven_day_count": 121,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 3,
+      "today_count": 4,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
     {
       "id": "reorx_share",
-      "last_update": "2026-12-02T12:56:50+08:00",
+      "last_update": "2026-12-03T10:45:12+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-03",
+          "hot": false,
+          "hour": "2026-12-03 10:00",
+          "id": "f00d8a0b6013c0433397",
+          "image": "",
+          "link": "https://t.me/reorx_share/7273",
+          "source": "reorx_share",
+          "source_name": "Reorx’s Forge",
+          "summary": "杰夫·迪恩在官方博客中披露，团队成立头几天就从零自建了版本控制、分布式文件系统、集群调度和协作编码工具，把代码修改、实验运行和结果反馈整条链路攥在自己手里",
+          "text": "杰夫·迪恩在官方博客中披露，团队成立头几天就从零自建了版本控制、分布式文件系统、集群调度和协作编码工具，把代码修改、实验运行和结果反馈整条链路攥在自己手里",
+          "time": "2026-12-03T10:45:12+08:00",
+          "title": "杰夫·迪恩在官方博客中披露，团队成立头几天就从零自建了版本控制、分布式文件系统、集群调度和协作编码工具，把代码修改、实验运行和结果反馈整条链路攥在自己手里",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-02",
@@ -155709,10 +155853,10 @@
         }
       ],
       "name": "Reorx’s Forge",
-      "seven_day_count": 10,
+      "seven_day_count": 11,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/reorx_share"
     },
