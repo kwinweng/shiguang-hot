@@ -131,7 +131,14 @@ function register(name, mountFn) {
 const PAGE = 30;          // 一直往下刷：每次多放 30 条，到底写「内容已结束」
 const ENDED = '内容已结束';
 
-function rowHTML(item) {
+function rowHTML(item, available = true) {
+    if (!available) {
+      const note = available === null ? '正在检查…' : '当前发布不可用';
+      return `<article class="row-item noimg" data-item-id="${esc(item.id)}" data-favorite-unavailable>
+        <div><h3>${esc(displayTitle(item) || '已收藏的条目')}</h3><p class="muted">${note}</p>
+        <button type="button" class="fav" data-remove-favorite>取消收藏</button></div>
+      </article>`;
+    }
     const img = imageUrl(item);
     return `<article class="row-item${img ? '' : ' noimg'}" data-item-id="${esc(item.id)}" role="button" tabindex="0">
       ${img ? `<img src="${esc(img)}" alt="">` : ''}
@@ -143,7 +150,7 @@ function rowHTML(item) {
     </article>`;
 }
 
-function renderList(el, items, openItem, shown) {
+function renderList(el, items, row, shown) {
   const listEl = el.querySelector('[data-favorites-list]');
   const footEl = el.querySelector('[data-favorites-foot]');
   if (!items.length) {
@@ -154,7 +161,7 @@ function renderList(el, items, openItem, shown) {
   }
   el.dataset.favoritesEmpty = 'false';
   const n = Math.min(items.length, Math.max(PAGE, shown || 0));
-  listEl.innerHTML = items.slice(0, n).map(rowHTML).join('');
+  listEl.innerHTML = items.slice(0, n).map(row).join('');
   if (footEl) footEl.innerHTML = n < items.length ? '<div class="sentinel" data-favorites-more></div><div class="load-hint">正在加载…</div>' : `<div class="end-hint end-all" data-end="favorites">${ENDED}</div>`;
   return n;
 }
@@ -201,7 +208,22 @@ function mount(el, ctx) {
       <div class="list" data-favorites-list></div>
       <div data-favorites-foot></div>
     </div>`;
-  let shown = 0, obs = null;
+  let shown = 0, obs = null, revision = 0;
+  const resolve = ctx?.resolveFavorite;
+  const row = item => rowHTML(item, resolve ? null : true);
+  function checkRows() {
+    if (!resolve) return;
+    const current = revision;
+    const saved = new Map(load(storage).map(item => [item.id, item]));
+    for (const node of el.querySelectorAll('[data-favorite-unavailable]:not([data-checked])')) {
+      node.dataset.checked = 'true';
+      const item = saved.get(node.dataset.itemId);
+      if (!item) continue;
+      resolve(item.id).then(live => {
+        if (current === revision && node.isConnected) node.outerHTML = rowHTML(live || item, !!live);
+      });
+    }
+  }
   const scroller = el.querySelector('.rebang-favorites');
   function watch() {
     if (obs) obs.disconnect();
@@ -212,8 +234,9 @@ function mount(el, ctx) {
       const items = load(storage);
       const listEl = el.querySelector('[data-favorites-list]');
       const n = Math.min(items.length, shown + PAGE);
-      listEl.insertAdjacentHTML('beforeend', items.slice(shown, n).map(rowHTML).join(''));
+      listEl.insertAdjacentHTML('beforeend', items.slice(shown, n).map(row).join(''));
       shown = n;
+      checkRows();
       el.querySelector('[data-favorites-foot]').innerHTML = n < items.length ? '<div class="sentinel" data-favorites-more></div><div class="load-hint">正在加载…</div>' : `<div class="end-hint end-all" data-end="favorites">${ENDED}</div>`;
       watch();
     }), { root: scroller, rootMargin: '0px 0px 800px 0px', threshold: 0 });
@@ -221,15 +244,24 @@ function mount(el, ctx) {
   }
   function refresh() {
     const items = load(storage);
-    shown = renderList(el, items, openItem, shown);
+    revision++;
+    shown = renderList(el, items, row, shown);
+    checkRows();
     watch();
     return items;
   }
   el.querySelector('[data-favorites-list]').addEventListener('click', (event) => {
     const row = event.target.closest('[data-item-id]');
     if (!row) return;
+    if (row.hasAttribute('data-favorite-unavailable')) {
+      if (event.target.closest('[data-remove-favorite]')) {
+        remove(row.dataset.itemId, storage);
+        refresh();
+      }
+      return;
+    }
     const item = load(storage).find((it) => it.id === row.getAttribute('data-item-id'));
-    if (item) openItem(item);
+    if (item) openItem(resolve ? item.id : item);
   });
   refresh();
   if (ctx) ctx.onChange = (function (prev) {

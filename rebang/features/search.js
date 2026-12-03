@@ -90,10 +90,14 @@ async function loadIndex(ctx) {
   if (ctx && Array.isArray(ctx.entries)) return ctx.entries;
   const dataBase = (ctx && ctx.dataBase) || 'data';
   const fn = (ctx && ctx.fetch) || fetch;
-  const res = await fn(`${dataBase}/search-index.json`);
+  const publication = ctx?.publicationId?.();
+  if (ctx?.publicationId && !publication) return [];
+  const url = `${dataBase}/search-index.json${publication ? '?publication=' + encodeURIComponent(publication) : ''}`;
+  const res = await fn(url, publication ? {cache: 'no-store'} : undefined);
   if (!res || !res.ok) return [];
   const payload = await res.json();
-  return (payload && payload.entries) || [];
+  if (publication && (payload?.schema !== 'rebang.search-index/1' || payload.publication_id !== publication)) return [];
+  return Array.isArray(payload?.entries) ? payload.entries : [];
 }
 
 function mount(el, ctx) {
@@ -155,7 +159,7 @@ function mount(el, ctx) {
   function open() {
     if (!canOpen()) return;
     if (el.classList.contains('on')) { input.focus(); return; }
-    if (ctx && typeof ctx.cancelOpen === 'function') ctx.cancelOpen();
+    ctx?.cancelSearchOpen?.();
     el.classList.add('on');
     render('', []);
     input.value = '';
@@ -163,14 +167,14 @@ function mount(el, ctx) {
   }
 
   function close() {
-    if (ctx && typeof ctx.cancelOpen === 'function') ctx.cancelOpen();
+    ctx?.cancelSearchOpen?.();
     el.classList.remove('on');
     input.value = '';
     render('', []);
   }
 
   input.addEventListener('input', () => {
-    if (ctx && typeof ctx.cancelOpen === 'function') ctx.cancelOpen();
+    ctx?.cancelSearchOpen?.();
     run();
   });
   closeBtn.addEventListener('click', close);
@@ -180,7 +184,7 @@ function mount(el, ctx) {
     const item = entries.find((it) => it.id === row.getAttribute('data-item-id'));
     if (item) {
       // 不清空搜索词和结果：详情里返回时外壳会把搜索层连同结果、滚动位置一起恢复
-      openItem(item);
+      openItem(item, {fromSearch: true});
       el.classList.remove('on');
     }
   });
@@ -191,15 +195,24 @@ function mount(el, ctx) {
     button.addEventListener('click', open);
   }
 
-  const ready = loadIndex(ctx).catch(() => []).then((list) => {
-    entries = list.map(webSnapshot);
-    loaded = true;
+  let request = 0;
+  function refresh() {
+    const current = ++request;
+    entries = [];
+    loaded = false;
     run();
-    return entries;
-  });
+    return loadIndex(ctx).catch(() => []).then((list) => {
+      if (current !== request) return [];
+      entries = list.map(webSnapshot);
+      loaded = true;
+      run();
+      return entries;
+    });
+  }
+  const ready = refresh();
 
   return {
-    open, close, run,
+    open, close, run, refresh,
     query: (text) => { input.value = text; return run(); },
     getItem: (id) => entries.find((it) => it.id === id) || null,
     ready, HINT, PLACEHOLDER,
