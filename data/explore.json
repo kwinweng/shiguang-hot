@@ -1,6 +1,48 @@
 {
   "messages": [
     {
+      "category": "软件与 App",
+      "day": "2026-12-03",
+      "id": "trial-6ed681130e53bc14ff39",
+      "image": "https://cdn5.telesco.pe/file/tVvH-wF3VnU283bzL9UbN4CkItVLgXUsdqR9R_9C55gRrYa-Z2PudQQGMLrRqVfs4Ni2nQ8nGuK7HoEHkLByU7MSr6JtyfKqC-osL82XH6LvJ_yraHZ5YGeGKT9pGG-ucereXCfiZDz5V3WlIt1JgF6j9K_-CKfe0FRC4T8w72kbo2suM3YcA3DqhZe_VFTqLDU60JUQk8-zX2BFL5V976qL-pCh7c7au-iRqSE88ePrXGN35jl6MK78sB8H4SioUq3csW7HsUnd-MkOtpJTuhVuDOevC8J7t5Zs4IXZl7UB3Qdj1XYQj079Q7H5up_MsfdSNNPkzdgTYPrZqC66pg.jpg",
+      "link": "https://t.me/sspai/14927",
+      "section": "play",
+      "source": "sspai",
+      "source_name": "TG 少数派",
+      "summary": "#派早报\n派早报：PICO 发布旗舰 MR 头显 Space Pro、富士推出 X-T6 相机等\n作者：少数派编辑部\n• PICO 发布旗舰 MR 头显 Space Pro\n• 富士发布 X-T6 相机\n• OpenAI 推出 GPT-6.2 Cyber 网络安全模型\n• Wine 原生支持 Apple Silicon\n• 威联通推出 QAI-16700\n• 阿里旗下智能体编程平台 Qoder 发布 QBot\n• RTX Spark 笔记本支持安装 Linux 系统\n• 美光率先出样基于 1γ 工艺的 64GB DDR5 内存",
+      "text": "#派早报\n派早报：PICO 发布旗舰 MR 头显 Space Pro、富士推出 X-T6 相机等\n作者：少数派编辑部\n• PICO 发布旗舰 MR 头显 Space Pro\n• 富士发布 X-T6 相机\n• OpenAI 推出 GPT-6.2 Cyber 网络安全模型\n• Wine 原生支持 Apple Silicon\n• 威联通推出 QAI-16700\n• 阿里旗下智能体编程平台 Qoder 发布 QBot\n• RTX Spark 笔记本支持安装 Linux 系统\n• 美光率先出样基于 1γ 工艺的 64GB DDR5 内存",
+      "time": "2026-12-03T00:02:09+00:00",
+      "title": "#派早报"
+    },
+    {
+      "category": "苹果数码",
+      "day": "2026-12-02",
+      "id": "trial-ef26a6c4b62877d1319a",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/12/proton-mail-search.jpg?quality=82&strip=all&w=1600",
+      "link": "https://9to5mac.com/2026/12/02/proton-mail-expands-encrypted-email-content-search-to-ios/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "Users who rely on Proton’s email service to keep their communications private can now search the contents of their encrypted emails directly from the iOS app. Here are the details. more…",
+      "text": "Users who rely on Proton’s email service to keep their communications private can now search the contents of their encrypted emails directly from the iOS app. Here are the details. more…",
+      "time": "2026-12-02T23:24:14+00:00",
+      "title": "Proton Mail expands encrypted email content search to iOS"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2026-12-02",
+      "id": "trial-b036183a9b35800ea957",
+      "image": "https://cdn5.telesco.pe/file/TCpWDRa5xkjMPCioS5MHWq7VOo3_hQLqy7vSYS71Po_IvoSXAxKjfwzyslStu0RWNuwU5O0XeKGuUXebNtZM8YnXbkS0dgXYKBFx-DbMYuFySER43HfOrc1ej4k727IwTywNKcCWlgQsTUmcPgxtwHf7hKBfhcc1AyjKDEhG37t29DHsZN9heka7uvpVvkkB4NIAnfpvFwfckLxNT6tVwcPR1wrGkFDdtBUzfNtRwvRHDDzzRYr5gXyngFsRK1gynmYEcvg0wMY1-jZ-WED35j8rx1oQjH1tgR2Tl556Y2sqLFVCQU5DjOcDPPlNmXJ7OrOXwNN3OhTbWpDJkXXl8g.jpg",
+      "link": "https://t.me/Apps_Share/1835",
+      "section": "play",
+      "source": "Apps_Share",
+      "source_name": "iOS 限免 & 降价",
+      "summary": "标签： 内购兑换、生活、教育\n\n备注： iOS≥15.1，0天未更，留个❤️\n\n推荐： by Van Dinh，点此兑换\n\n链接： 今日第1款软件 下载链接\n\n群组： @Appshare_Group · 投稿",
+      "text": "标签： 内购兑换、生活、教育\n\n备注： iOS≥15.1，0天未更，留个❤️\n\n推荐： by Van Dinh，点此兑换\n\n链接： 今日第1款软件 下载链接\n\n群组： @Appshare_Group · 投稿",
+      "time": "2026-12-02T23:16:26+00:00",
+      "title": "标签： 内购兑换、生活、教育"
+    },
+    {
       "category": "苹果数码",
       "day": "2026-12-02",
       "id": "trial-b91a15811aa5692d889b",
