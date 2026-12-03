@@ -73,6 +73,33 @@ def test_public_build_holds_untranslated_web_items_including_legacy_search(tmp_p
     assert any(r['id'] == legacy['id'] for r in read(day)['items'])
 
 
+def test_site_search_contains_only_the_current_release(tmp_path, monkeypatch):
+    archive = tmp_path / 'archive'
+    monkeypatch.setattr(builder, '_run_archive', lambda items, out, report: build_archive(items, out, archive))
+    inp, out = tmp_path / 'in', tmp_path / 'out'
+    inp.mkdir()
+    removed, held, ready = [article(n) for n in (11, 12, 13)]
+    translations = {'English headline': '合成标题', 'English summary': '合成摘要',
+                    'English article body': '合成正文'}
+    old = [dict(item) for item in (removed, held, ready)]
+    apply_translation(old, (lambda batch, src: [translations.get(text) for text in batch], 'test'), tmp_path)
+    feed = inp / 'ingest.json'
+    feed.write_text(json.dumps(envelope(old)))
+    builder.build(out, inp, now=NOW, web_dir=None, hot_archive_dir=None)
+    data = out / 'data'
+    previous = read(data / 'search-index.json')
+    assert {row['id'] for row in previous['entries']} == {item['id'] for item in old}
+
+    # The same build clock must still distinguish a release with different content.
+    feed.write_text(json.dumps(envelope([held, old[-1]])))
+    builder.build(out, inp, now=NOW, web_dir=None, hot_archive_dir=None)
+    current = read(data / 'search-index.json')
+    assert {row['id'] for row in current['entries']} == set(read(data / 'id-index.json')) == {ready['id']}
+    assert current['publication_id'] == read(data / 'meta.json')['publication_id']
+    assert current['publication_id'] != previous['publication_id']
+    assert removed['id'] in read(archive / 'index.json')['ids']
+
+
 def test_mixed_web_items_survive_ingest_contract_and_publish_with_chinese_previews(tmp_path, monkeypatch):
     repo = news('github-trending', 'tools', 1, lang='zh', title='example/project',
                 summary='这是中文项目简介。', body='This repository has an English readme.')

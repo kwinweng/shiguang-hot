@@ -1,7 +1,7 @@
 """按北京日期增量归档，并写出站点搜索索引。
 
 2026-11-15 21:26 阿欢定：底栏「历史」改成「热搜」，按日期翻新闻的历史页去掉，所以不再写 data/history/。
-归档本身（var/rebang/archive/）照旧保留，供搜索与 8:30 私聊稿补漏。
+归档本身（var/rebang/archive/）照旧保留，供 8:30 私聊稿补漏。
 """
 from __future__ import annotations
 
@@ -317,7 +317,15 @@ def build(items, out_dir, archive_dir=None, generated_at=None):
     })
 
     dates = []
-    search_entries = []
+    # Site builds stage the public catalog before updating the private archive.
+    # Standalone archive callers retain their historical index.
+    data_dir = out_dir / 'data'
+    publication = (_load_json(data_dir / 'meta.json') or {}).get('publication_id')
+    if publication:
+        public_ids = _load_json(data_dir / 'id-index.json') or {}
+        searchable = [public_item(item) for item in incoming if item.get('id') in public_ids]
+    else:
+        searchable = []
     tr_cache = None
     tr_cache_loaded = False
     for path in _day_files(archive_dir):
@@ -337,26 +345,30 @@ def build(items, out_dir, archive_dir=None, generated_at=None):
         items_out = sorted((_history_item(r) for r in records),
                            key=lambda it: it.get('published_at') or '', reverse=True)
         dates.append({'date': date, 'count': len(items_out)})
-        for raw in items_out:
+        for raw in (() if publication else items_out):
             item = public_item(raw)
             if item is None and raw.get('id') not in incoming_ids and is_web_news(raw):
                 if not tr_cache_loaded:
                     tr_cache = Cache()
                     tr_cache_loaded = True
                 item = _recover_from_cache(raw, tr_cache)
-            if item is None:
-                continue
-            entry = _search_entry(item)
-            # 站内相对图（media/…）只保留这次站点里真有的文件：旧条目的本地图会被清掉，留着就是 404 的破图
-            url = ((entry.get('image') or {}).get('url') or '')
-            if url and not url.startswith(('http://', 'https://', '//', 'data:')) and not (Path(out_dir) / url).is_file():
-                entry['image'] = None
-            search_entries.append(entry)
+            searchable.append(item)
+
+    search_entries = []
+    for item in searchable:
+        if item is None:
+            continue
+        entry = _search_entry(item)
+        url = ((entry.get('image') or {}).get('url') or '')
+        if url and not url.startswith(('http://', 'https://', '//', 'data:')) and not (out_dir / url).is_file():
+            entry['image'] = None
+        search_entries.append(entry)
 
     dates.sort(key=lambda row: row['date'], reverse=True)
     search_entries.sort(key=lambda row: row.get('published_at') or '', reverse=True)
     _write_json(out_dir / 'data' / 'search-index.json', {
         'schema': SEARCH_INDEX_SCHEMA,
+        **({'publication_id': publication} if publication else {}),
         'timezone': TIMEZONE,
         'generated_at': generated,
         'entries': search_entries,

@@ -127,7 +127,7 @@
 
   /* ---------- 状态 ---------- */
   let meta = null;
-  let hot = null;
+  let hot = null, hotRequest = null;
   let hotActive = null;
   let hotDay = null;              // null = 现在（data/hotsearch.json），否则 YYYY-MM-DD
   let hotIndex = null;
@@ -162,13 +162,15 @@
     },
     toast: (t) => toast(t),
     fetch: (u, o) => fetch(u, o),
+    publicationId: () => meta?.publication_id,
+    resolveFavorite: findItem,
     searchButton: null,
     canOpenSearch: () => !articleOpen && !zoom.open && !$('#healthView').open,
   };
 
   async function getJSON(path, fresh, timeoutMs, trackFind, raw = false) {
     const opts = fresh ? {cache: 'no-store'} : {};
-    // timeoutMs：限时读（详情按 id 查完整条目用），超时就中止请求并报错，调用方回退快照
+    // timeoutMs：限时读（详情按 id 查完整条目用），超时就中止请求并报错，调用方处理失败
     const ctl = (timeoutMs || trackFind) && typeof AbortController !== 'undefined' ? new AbortController() : null;
     const timer = ctl && timeoutMs ? setTimeout(() => ctl.abort(), timeoutMs) : null;
     if (ctl) {
@@ -269,13 +271,21 @@
   }
 
   /* ---------- 数据 ---------- */
+  async function readPublicationJSON(path, epoch, fresh, timeoutMs) {
+    const publication = meta?.publication_id;
+    const read = bypass => getJSON(path, bypass, timeoutMs, !!timeoutMs);
+    let data = await read(fresh);
+    if (!fresh && publication && epoch === dataEpoch && data?.publication_id !== publication) data = await read(true);
+    if (epoch !== dataEpoch || !publication || data?.publication_id !== publication) throw new StaleBuild('发布数据版本不一致');
+    return data;
+  }
   async function loadPage(slug) {
     const st = ch[slug];
     if (st.loading || (st.page >= st.pages && st.page > 0)) return false;
     const epoch = dataEpoch;
     st.loading = true; st.error = null;
     try {
-      const page = await getJSON(`channel/${slug}/page-${st.page + 1}.json`, epoch > 0);
+      const page = await readPublicationJSON(`channel/${slug}/page-${st.page + 1}.json`, epoch, epoch > 0);
       if (epoch !== dataEpoch) return false;
       st.list.push(...remember(page.items));
       st.page = page.page; st.pages = page.pages; st.total = page.total;
@@ -285,51 +295,71 @@
       return false;
     } finally { if (epoch === dataEpoch) st.loading = false; }
   }
+  function loadCurrentHot(epoch, fresh, repaint = false) {
+    const request = readPublicationJSON('hotsearch.json', epoch, fresh).catch(() => null).then(data => {
+      if (epoch !== dataEpoch || hotRequest !== request) return;
+      hotRequest = null;
+      hot = data;
+      if (repaint && hot && currentView() === 'hot' && !hotDay) renderHotBody();
+    });
+    return (hotRequest = request);
+  }
   async function loadAll(snapshot, fresh) {
     const epoch = dataEpoch;
     meta = snapshot;
+    mounted.search?.refresh?.();
     L.setSourcePlatforms(channels());
     updateHealthFreshness();
     channels().forEach(c => {
       c.banner = remember(c.banner);
       ch[c.slug] = {list: [], page: 0, pages: c.pages || 1, total: c.feed_total || 0, loading: false, error: null};
     });
-    await Promise.all([
-      ...channels().map(c => loadPage(c.slug)),
-      getJSON('hotsearch.json', fresh).then(h => { if (epoch === dataEpoch) hot = h; }).catch(() => { if (epoch === dataEpoch) hot = null; }),
-    ]);
+    hot = null;
+    await Promise.all([...channels().map(c => loadPage(c.slug)), loadCurrentHot(epoch, fresh)]);
   }
-  const FIND_TIMEOUT = 5000;   // 详情按 id 读 id-index / merged.json 的限时；超时回退收藏/搜索快照
+  const FIND_TIMEOUT = 5000;   // 详情按 id 读 id-index / merged.json 的限时
   async function findItem(id) {
     const epoch = dataEpoch;
+    if (/^hot-[a-z0-9]+$/.test(id)) {
+      await hotRequest;
+      if (epoch !== dataEpoch) return null;
+      for (const provider of hot?.providers || []) {
+        if (provider.status !== 'ok') continue;
+        for (const entry of provider.items || []) {
+          const url = new URL(entry.url, location.href).href;
+          if (hotIdOf(url) === id) return {id, kind: 'news', hot: true, title: entry.title, url, source_name: provider.name};
+        }
+      }
+      return null;
+    }
     if (items.has(id)) return items.get(id);
     // 页面可能缓存着合并前（环球还在）的旧索引或旧分页：第一次没找到就重取一份新索引再试一次
     for (let attempt = 0; attempt < 2; attempt++) {
       let fetchedIndex = false;
+      const request = idIndex ||= getJSON('id-index.json', true, FIND_TIMEOUT, true);
       try {
-        let idx = idIndex;
-        if (!idx) {
-          const fetched = await getJSON('id-index.json', epoch > 0 || attempt > 0, FIND_TIMEOUT, true);
-          if (epoch !== dataEpoch) return null;
-          idIndex = idx = fetched;
-        }
+        const idx = await request;
+        if (epoch !== dataEpoch) return null;
         fetchedIndex = true;
-        const file = idx[id];
+        const file = idx?.[id];
         // 合并前的旧索引指向已取消的环球目录：不去读那份旧分页（可能卡住或是旧译文），直接重取新索引
-        if (file && !file.startsWith('channel/world/')) {
+        if (typeof file === 'string' && !file.startsWith('channel/world/')) {
           const data = file === 'bloggers.json' || file.startsWith('blogger/')
             ? await readBloggerJSON(file, epoch, FIND_TIMEOUT, true)
-            : await getJSON(file, epoch > 0 || attempt > 0, FIND_TIMEOUT, true);
+            : file === 'meta.json' ? meta : await readPublicationJSON(file, epoch, epoch > 0 || attempt > 0, FIND_TIMEOUT);
           if (epoch !== dataEpoch) return null;
           remember(data.items); remember((data.channels || []).flatMap(c => c.banner || []));
           if (items.get(id)) return items.get(id);
         }
         if (attempt > 0) return null;
       } catch (e) {
-        if (!fetchedIndex || e.name === 'AbortError' || e instanceof StaleBuild || attempt > 0) return null;
+        if (!fetchedIndex || e.name === 'AbortError' || attempt > 0) {
+          if (idIndex === request) idIndex = null;
+          return null;
+        }
       }
       if (epoch !== dataEpoch) return null;
-      idIndex = null;
+      if (idIndex === request) idIndex = null;
     }
     return null;
   }
@@ -1001,7 +1031,7 @@
     const scope = card && card.closest(LIST_SCOPE);
     if (!scope) return null;
     const ids = [];
-    scope.querySelectorAll('[data-id], [data-item-id]').forEach(el => { const id = el.dataset.id || el.dataset.itemId; if (id && !ids.includes(id)) ids.push(id); });
+    scope.querySelectorAll('[data-id], [data-item-id]:not([data-favorite-unavailable])').forEach(el => { const id = el.dataset.id || el.dataset.itemId; if (id && !ids.includes(id)) ids.push(id); });
     return ids.length > 1 ? ids : null;
   }
   function navHTML() {
@@ -1016,8 +1046,7 @@
     if (!navList || !articleOpen) return false;
     const at = navList.ids.indexOf(articleId), to = navList.ids[at + dir];
     if (at < 0 || !to) { toast(dir > 0 ? '已经是这个列表的最后一条。' : '已经是这个列表的第一条。'); return false; }
-    const snap = (mounted.search && typeof mounted.search.getItem === 'function' ? mounted.search.getItem(to) : null) || null;
-    await openItem(snap || to, {replace: true, keepNav: true});
+    await openItem(to, {replace: true, keepNav: true});
     return true;
   }
   // 作废令牌：每次打开详情、关闭详情（返回按钮、右滑、切页）、来源状态、搜索、浏览器前进后退都递增；
@@ -1025,6 +1054,7 @@
   let openSeq = 0;
   let navSeq = 0;       // 仅用户导航递增，刷新不递增；用于区分刷新取消的深链与更新的用户导航
   let searchOpenSeq = null;  // 仅搜索结果发起、仍可被搜索作废的详情打开
+  let swipeClosing = false;
   let articleGen = 0;   // 每次实际打开/关闭正文时递增，给右滑关闭动画绑定当前正文实例
   // Release metadata may choose a disposition, but cannot add a route to this inventory.
   // Keep in sync with rebang/site/legacy_bbc.py; covered by the historical snapshot check.
@@ -1047,6 +1077,7 @@
   // Use an isolated, release-bound lookup for these reviewed BBC routes only.
   // A failed request never turns into an absence result, and shared idIndex is not consulted.
   async function resolveLegacyBbc(id, proof) {
+    const epoch = dataEpoch;
     const existing = items.get(id);
     if (existing) return {item: existing};
     const decision = proof.decisions[id];
@@ -1066,7 +1097,8 @@
         const target = Object.prototype.hasOwnProperty.call(index, id) ? id : decision.article;
         const file = index[target];
         if (typeof file !== 'string' || !/^(?:meta\.json|channel\/current\/(?:page-[1-9][0-9]*|merged)\.json)$/.test(file)) return {};
-        const data = await getJSON(file, true, FIND_TIMEOUT, true);
+        const data = file === 'meta.json' ? meta : await readPublicationJSON(file, epoch, true, FIND_TIMEOUT);
+        if (epoch !== dataEpoch) return {};
         const rows = file === 'meta.json' ? (data.channels || []).flatMap(c => c.banner || []) : data.items || [];
         const item = rows.find(row => row?.id === target && row.source_id === 'bbc-world' && !L.display(row).held);
         if (!item) return {};
@@ -1087,13 +1119,17 @@
     searchOpenSeq = opts.fromSearch ? seq : null;
     // 进入 await 之前先记下返回位置：调用方（如搜索）可能紧接着就把自己的层收起来
     const ret = !opts.fromPop && !(articleOpen && articleId === id) ? (articleOpen ? returnState : captureScroll()) : null;
-    // 先按 id 经 id-index 读本次发布的完整条目（被折叠的条目在 merged.json 里，带正文和「今日重点」标）；
-    // 读不到（或超时）再用收藏/搜索传进来的快照兜底，不让旧英文收藏盖住已就绪的中文搜索快照
+    const epoch = dataEpoch;
     const proof = meta?.legacy_bbc;
     const legacy = opts.deepLink && legacyBbcIds.has(id) && proof?.decisions && Object.prototype.hasOwnProperty.call(proof.decisions, id);
     const resolved = legacy ? await resolveLegacyBbc(id, proof) : {item: await findItem(id)};
     if (searchOpenSeq === seq) searchOpenSeq = null;
-    if (legacy && proof !== meta?.legacy_bbc) return;
+    if (legacy) {
+      const current = meta?.legacy_bbc;
+      const oldDecision = proof.decisions[id], newDecision = current?.decisions?.[id];
+      if (epoch !== dataEpoch || proof.schema !== current?.schema || proof.index_sha256 !== current?.index_sha256 ||
+          !newDecision || oldDecision.article !== newDecision.article || oldDecision.retired !== newDecision.retired) return;
+    }
     if (seq !== openSeq) {
       if ((opts.fromPop || opts.replaceHash) && myNav === navSeq && L.parseItemHash(location.hash) === id) {
         if (articleOpen) closeArticle({fromPop: true});
@@ -1101,23 +1137,16 @@
       }
       return;
     }
-    let it = resolved.item;
-    if (!it) {
-      const passed = typeof ref === 'object' ? ref : null;
-      const hit = mounted.search && typeof mounted.search.getItem === 'function' ? mounted.search.getItem(id) : null;
-      const fav = window.RebangFavorites && window.RebangFavorites.load ? window.RebangFavorites.load().find(x => x.id === id) : null;
-      it = [passed, hit, fav].find(snapshot => snapshot && !L.display(snapshot).held) || passed || hit || fav;
-    }
-    if (!it && resolved.original) { location.replace(resolved.original); return; }
-    const held = it && L.display(it).held;
-    if (!it || held) {
+    const it = resolved.item;
+    if (!it && resolved.original && !opts.refreshing) { location.replace(resolved.original); return; }
+    if (!it || L.display(it).held) {
       if (opts.fromPop || opts.replaceHash) {
         if (articleOpen) closeArticle({fromPop: true});
         if (L.parseItemHash(location.hash) || (history.state && history.state.article)) {
           history.replaceState({home: true}, '', location.pathname + location.search);
         }
       }
-      toast(held ? '中文译文尚未就绪。' : '这条已经不在最近一次发布的数据里了。');
+      toast('这条已经不在最近一次发布的数据里了。');
       return;
     }
     if (!opts.keepNav && !opts.fromPop) navList = opts.list ? {ids: opts.list} : null;
@@ -1132,6 +1161,7 @@
     av.style.transition = ''; av.style.transform = '';
     av.classList.add('on');
     body.scrollTop = 0; $('#artBar').classList.remove('solid');
+    swipeClosing = false;
     articleOpen = true; articleId = id; artItem = it; articleGen++;
     const n = cmtCount(it); $('#dCmtN').textContent = n ? L.fmtN(n) : '评论';
     syncArtFav(); setRead(id);
@@ -1147,6 +1177,7 @@
       }
       return;
     }
+    swipeClosing = false;
     articleOpen = false; articleId = null; artItem = null; articleGen++;
     closeSheet();
     $('#articleView').classList.remove('on');
@@ -1284,7 +1315,7 @@
     }
     if (seq !== refreshSeq) return;  // 更早发起的检查不能倒写 meta，也不能重置新列表
     stampRefresh(new Date());
-    const changed = !meta || fresh.built_at !== meta.built_at || fresh.blogger_revision !== meta.blogger_revision;
+    const changed = !meta || fresh.publication_id !== meta.publication_id || fresh.built_at !== meta.built_at || fresh.blogger_revision !== meta.blogger_revision;
     const recover = currentView() === 'blogger' && (!bloggers || blFeed?.stale || blFeed?.error);
     if (changed || recover) {
       const idxSlug = channels()[curCh]?.slug, epoch = ++dataEpoch;
@@ -1293,7 +1324,29 @@
       $('#blRows').replaceChildren(); $('#platChips').replaceChildren(); $('#blProfile').hidden = true; $('#blFoot').replaceChildren();
       if (blProfileBack) blProfileBack.scrollTop = 0;
       hotIndex = null; Object.keys(hotDays).forEach(k => delete hotDays[k]);
-      await loadAll(fresh, true);  // 只安装刚核对的这一份，不再请求第二份 meta
+      if (changed) {
+        pendingList = null;
+        navList = null;
+        closeMenu();
+        if (zoom.open) closeZoom();
+      }
+      const reopen = changed && articleOpen && !swipeClosing && L.parseItemHash(location.hash) === articleId ? articleId : null;
+      if (changed && articleOpen && !reopen && !swipeClosing) {
+        closeArticle({fromPop: true});
+        $('#articleBody').replaceChildren();
+        history.replaceState({home: true}, '', location.pathname + location.search);
+      }
+      if (reopen) {
+        artItem = null;
+        articleGen++;
+        closeSheet();
+        $('#articleTitle').textContent = '正在加载…';
+        $('#articleBody').replaceChildren();
+      }
+      const loading = loadAll(fresh, true);
+      mounted.favorites?.refresh?.();
+      if (reopen) await openItem(reopen, {fromPop: true, keepNav: true, deepLink: true, refreshing: true});
+      await loading;  // 只安装刚核对的这一份，不再请求第二份 meta
       if (epoch !== dataEpoch) return;
       renderChannels();
       if (currentView() === 'hot') renderHot();
@@ -1305,6 +1358,10 @@
       toast((changed ? '有新内容，已更新。' : '已重新读取博主列表。') + NOTE);
     } else {
       meta = fresh;
+      mounted.search?.refresh?.();
+      idIndex = null;
+      if (!hot && !hotRequest) loadCurrentHot(dataEpoch, true, true);
+      mounted.favorites?.refresh?.();
       L.setSourcePlatforms(channels());
       updateHealthFreshness();
       toast('没有新内容，已是最新。' + NOTE);
@@ -1389,6 +1446,7 @@
     return {id: hotIdOf(a.href), kind: 'news', hot: true, title, summary: '', url: a.href, source_name: tab ? `${tab.textContent.trim()}热搜` : '热搜', published_at: ''};
   }
   function cardItem(card) {
+    if (card?.hasAttribute('data-favorite-unavailable')) return null;
     if (card && card.matches('.hot-list li')) return hotItem(card);
     const id = card && (card.dataset.id || card.dataset.itemId);
     if (!id) return null;
@@ -1493,6 +1551,7 @@
       const av = $('#articleView');
       const gen = articleGen;
       if (dx > 80) {
+        swipeClosing = true;
         openSeq++; navSeq++;
         av.style.transition = MOTION.tr('transform', MOTION.fast);
         av.style.transform = 'translateX(100%)';
@@ -1821,7 +1880,7 @@
     if (window.MutationObserver) ['#view-favorites', '#search-panel'].forEach(sel => { const el = $(sel); if (el) new MutationObserver(() => markRead(el)).observe(el, {childList: true, subtree: true}); });
     // 收藏 / 搜索模块自己的列表（data-item-id）点开时，也带上「上一条/下一条」的列表
     document.addEventListener('click', e => {
-      const row = e.target.closest('[data-item-id]');
+      const row = e.target.closest('[data-item-id]:not([data-favorite-unavailable])');
       if (row && performance.now() >= suppressClickUntil) pendingList = listContext(row);
       else if (row) { e.preventDefault(); e.stopImmediatePropagation(); }
     }, true);
