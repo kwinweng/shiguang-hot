@@ -5014,8 +5014,40 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-04T08:02:32+08:00",
+      "last_update": "2026-12-04T09:04:21+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-04",
+          "hot": false,
+          "hour": "2026-12-04 09:00",
+          "id": "4d93c6aeb92f355683e4",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33521",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "特朗普总统在英伟达的 Megaspeed 丑闻期间一直相当保护英伟达CEO黄仁勋，现在他表示他支持国会对该公司活动的调查。\n\n在周四的一篇 Truth Social 帖子中，总统严厉斥责了黄仁勋的两位国会质询者伊丽莎白·沃伦和理查德·布卢门撒尔，随后表示他支持对该公司活动的调查。\n\n总统写道：“对英伟达及其领导层的调查应当有力、严厉且简明，但随后，如果没有发现任何重要问题，就必须允许黄先生 —— 非常重要的芯片产业的‘贝比·鲁斯’，以及通过芯片实现的超级智能 —— 去继续发展他所做的事情，而他在这方面比世界上任何人做得都好，而且差距甚至不小！”\n\n—— Techcrunch",
+          "text": "特朗普总统在英伟达的 Megaspeed 丑闻期间一直相当保护英伟达CEO黄仁勋，现在他表示他支持国会对该公司活动的调查。\n\n在周四的一篇 Truth Social 帖子中，总统严厉斥责了黄仁勋的两位国会质询者伊丽莎白·沃伦和理查德·布卢门撒尔，随后表示他支持对该公司活动的调查。\n\n总统写道：“对英伟达及其领导层的调查应当有力、严厉且简明，但随后，如果没有发现任何重要问题，就必须允许黄先生 —— 非常重要的芯片产业的‘贝比·鲁斯’，以及通过芯片实现的超级智能 —— 去继续发展他所做的事情，而他在这方面比世界上任何人做得都好，而且差距甚至不小！”\n\n—— Techcrunch",
+          "time": "2026-12-04T09:04:21+08:00",
+          "title": "特朗普支持国会对英伟达CEO黄仁勋的调查",
+          "type": "telegram"
+        },
+        {
+          "category": "国际",
+          "day": "2026-12-04",
+          "hot": false,
+          "hour": "2026-12-04 08:00",
+          "id": "55401072bbe78f4da2b8",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33520",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "美国参议员伊丽莎白·沃伦以一场措辞激烈的讲话开启了周四与英伟达CEO黄仁勋的听证会，抨击黄仁勋涉嫌将利润置于国家安全之上、购买政治影响力、未能防止芯片转移、游说削弱出口管制以及其他潜在品格缺陷。\n\n沃伦表示：“美国国家安全正处于危险之中，美国人民理应得到答案。这里的主要问题不是黄先生与谁睡过。主要问题是，黄先生如何多年通过将美国国家安全置于风险之中来提高其公司利润，以及我们的政府为什么让他那样做。为了替他对华芯片销售辩护，黄先生已一再对美国人民撒谎、对他的投资者撒谎，或许还对政府监管机构撒谎。”\n\n—— Techcrunch",
+          "text": "美国参议员伊丽莎白·沃伦以一场措辞激烈的讲话开启了周四与英伟达CEO黄仁勋的听证会，抨击黄仁勋涉嫌将利润置于国家安全之上、购买政治影响力、未能防止芯片转移、游说削弱出口管制以及其他潜在品格缺陷。\n\n沃伦表示：“美国国家安全正处于危险之中，美国人民理应得到答案。这里的主要问题不是黄先生与谁睡过。主要问题是，黄先生如何多年通过将美国国家安全置于风险之中来提高其公司利润，以及我们的政府为什么让他那样做。为了替他对华芯片销售辩护，黄先生已一再对美国人民撒谎、对他的投资者撒谎，或许还对政府监管机构撒谎。”\n\n—— Techcrunch",
+          "time": "2026-12-04T08:31:04+08:00",
+          "title": "沃伦就对华芯片销售以及与特朗普关系猛烈抨击黄仁勋",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-04",
@@ -15051,7 +15083,7 @@
         {
           "category": "科技",
           "day": "2026-11-04",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-04 08:00",
           "id": "83528bce511cf0126e39",
           "image": "",
@@ -24794,10 +24826,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 127,
+      "seven_day_count": 129,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 3,
+      "today_count": 5,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -27520,8 +27552,24 @@
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-04T07:35:04+08:00",
+      "last_update": "2026-12-04T09:05:13+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-04",
+          "hot": false,
+          "hour": "2026-12-04 09:00",
+          "id": "0bffc7a51057a0e02e51",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497441",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "Anthropic借助快速进入条款加入纳斯达克100指数。",
+          "text": "Anthropic借助快速进入条款加入纳斯达克100指数。",
+          "time": "2026-12-04T09:05:13+08:00",
+          "title": "Anthropic将被纳入纳斯达克100指数",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-04",
@@ -46725,7 +46773,7 @@
         {
           "category": "国际",
           "day": "2026-11-05",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-05 02:00",
           "id": "063eddada86156097b5b",
           "image": "",
@@ -46869,7 +46917,7 @@
         {
           "category": "财经",
           "day": "2026-11-05",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-05 00:00",
           "id": "4ff7d96a24af930356b8",
           "image": "",
@@ -47493,7 +47541,7 @@
         {
           "category": "国际",
           "day": "2026-11-04",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-04 13:00",
           "id": "b1638cad30c3ad4155b8",
           "image": "",
@@ -47573,7 +47621,7 @@
         {
           "category": "国际",
           "day": "2026-11-04",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-04 12:00",
           "id": "f6c63c116d67805e0796",
           "image": "",
@@ -47637,7 +47685,7 @@
         {
           "category": "国际",
           "day": "2026-11-04",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-04 11:00",
           "id": "549f2c4e2f3ed1f4cb65",
           "image": "",
@@ -47813,7 +47861,7 @@
         {
           "category": "国际",
           "day": "2026-11-04",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-04 10:00",
           "id": "f38336995fd5a2ff530e",
           "image": "",
@@ -47893,7 +47941,7 @@
         {
           "category": "国际",
           "day": "2026-11-04",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-04 09:00",
           "id": "147402c54147cc6679af",
           "image": "",
@@ -67956,10 +68004,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 172,
+      "seven_day_count": 173,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 5,
+      "today_count": 6,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
@@ -77034,8 +77082,24 @@
     },
     {
       "id": "freechinese",
-      "last_update": "2026-12-04T07:55:07+08:00",
+      "last_update": "2026-12-04T08:45:08+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-04",
+          "hot": false,
+          "hour": "2026-12-04 08:00",
+          "id": "cfabb11e40d0c10bd2fa",
+          "image": "media/freechinese/113764_1.webp",
+          "link": "https://t.me/freechinese/113764",
+          "source": "freechinese",
+          "source_name": "FREE 中文",
+          "summary": "“美国的国家安全是第一位的。”\n\n“我9岁时，父母把我送到美国，因为他们相信美国梦。我在肯塔基州上初中，在那里学会了英语；在俄勒冈州上高中，周末在丹尼斯餐厅当服务员和洗碗工。”\n\n“英伟达是一家美国公司……我们决心帮助美国保持领先地位。”\n\n“当全球人工智能基础设施建立在美国技术之上时，我们的国家就能获得最大利益。第二，美国应该始终能够优先获得最先进的芯片，并且能够获得的数量比任何其他国家都多。第三，开放模型对美国的创新自由至关重要。”\n\n他的开场陈述紧接在伊丽莎白·沃伦猛烈抨击他之后，沃伦指责他“撒谎”。\n\n黄仁勋坚称，英伟达正在尽一切可能保护美国国家安全。",
+          "text": "“美国的国家安全是第一位的。”\n\n“我9岁时，父母把我送到美国，因为他们相信美国梦。我在肯塔基州上初中，在那里学会了英语；在俄勒冈州上高中，周末在丹尼斯餐厅当服务员和洗碗工。”\n\n“英伟达是一家美国公司……我们决心帮助美国保持领先地位。”\n\n“当全球人工智能基础设施建立在美国技术之上时，我们的国家就能获得最大利益。第二，美国应该始终能够优先获得最先进的芯片，并且能够获得的数量比任何其他国家都多。第三，开放模型对美国的创新自由至关重要。”\n\n他的开场陈述紧接在伊丽莎白·沃伦猛烈抨击他之后，沃伦指责他“撒谎”。\n\n黄仁勋坚称，英伟达正在尽一切可能保护美国国家安全。",
+          "time": "2026-12-04T08:45:08+08:00",
+          "title": "英伟达首席执行官黄仁勋刚刚宣誓后在参议院银行委员会作证，随后抛出了这番话",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-04",
@@ -92958,17 +93022,33 @@
         }
       ],
       "name": "FREE 中文",
-      "seven_day_count": 102,
+      "seven_day_count": 103,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 3,
       "type": "telegram",
       "url": "https://t.me/freechinese"
     },
     {
       "id": "TimeHorizonX",
-      "last_update": "2026-12-03T16:55:25+08:00",
+      "last_update": "2026-12-04T08:49:53+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-04",
+          "hot": false,
+          "hour": "2026-12-04 08:00",
+          "id": "9d23c74749e87b101564",
+          "image": "media/TimeHorizonX/2034_1.webp",
+          "link": "https://t.me/TimeHorizonX/2034",
+          "source": "TimeHorizonX",
+          "source_name": "Time经济观察",
+          "summary": "ASML禁令，荷兰有点坐不住了",
+          "text": "ASML禁令，荷兰有点坐不住了",
+          "time": "2026-12-04T08:49:53+08:00",
+          "title": "ASML禁令，荷兰有点坐不住了",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-03",
@@ -93615,7 +93695,7 @@
           "hot": false,
           "hour": "2026-11-20 08:00",
           "id": "8e1aa574cb2d07031272",
-          "image": "media/TimeHorizonX/1992_1.webp",
+          "image": "",
           "link": "https://t.me/TimeHorizonX/1992",
           "source": "TimeHorizonX",
           "source_name": "Time经济观察",
@@ -95371,10 +95451,10 @@
         }
       ],
       "name": "Time经济观察",
-      "seven_day_count": 15,
+      "seven_day_count": 16,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/TimeHorizonX"
     },
@@ -95433,7 +95513,7 @@
         {
           "category": "国际",
           "day": "2026-12-04",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-04 06:00",
           "id": "95c288d80d49d8e5c980",
           "image": "",
@@ -95545,7 +95625,7 @@
         {
           "category": "国际",
           "day": "2026-12-03",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-03 20:00",
           "id": "32d608319a6ab62e9c01",
           "image": "media/pelosi3/30656_1.webp",
@@ -99436,7 +99516,7 @@
           "hot": false,
           "hour": "2026-11-20 09:00",
           "id": "cbefdfa45c0b5e4f73d5",
-          "image": "media/pelosi3/30351_1.webp",
+          "image": "",
           "link": "https://t.me/pelosi3/30351",
           "source": "pelosi3",
           "source_name": "敏感经济信息分享",
@@ -103897,7 +103977,7 @@
         {
           "category": "国际",
           "day": "2026-11-04",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-04 12:00",
           "id": "5b211711b233036772bb",
           "image": "",
@@ -111926,7 +112006,7 @@
         {
           "category": "国际",
           "day": "2026-11-04",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-04 09:00",
           "id": "0c0266e1de5247db4b48",
           "image": "",
@@ -111942,7 +112022,7 @@
         {
           "category": "国际",
           "day": "2026-11-04",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-04 08:00",
           "id": "c9f80afe8b8af1e24ed7",
           "image": "",
@@ -138946,8 +139026,24 @@
     },
     {
       "id": "NewlearnerChannel",
-      "last_update": "2026-12-03T21:30:01+08:00",
+      "last_update": "2026-12-04T08:59:01+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-04",
+          "hot": false,
+          "hour": "2026-12-04 08:00",
+          "id": "8c219d92f8110ca01574",
+          "image": "media/NewlearnerChannel/16210_1.webp",
+          "link": "https://t.me/NewlearnerChannel/16210",
+          "source": "NewlearnerChannel",
+          "source_name": "Newlearnerの自留地",
+          "summary": "☀️ 自留地早报【12.4】\n\n1️⃣ Amazon 官宣，其已与 Anthropic、OpenAI 合作客户可在自有数据中心部署来自 Anthropic、OpenAI 的先进模型，将推理过程保留在受控设施内\n\n2️⃣ Bloomberg 报道称，Meta 已接近同 Crux AI 达成谷歌 TPU 租赁协议；涉及 375MW 芯片，租期达 5 年\n\n3️⃣ Money Today 爆料称，LG 电子正就剥离其 MS（显示器解决方案）部门下属电视相关业务与京东方进行磋商。该谈判进展顺利，双方正协商在拆分后实体中的持股比例\n\n4️⃣ IDC 分析数据显示，智能手机、个人电脑出货量均将在 2026、2027 两年连续出现双位数百分比的下滑\n\n5️⃣ 财经杂志 报道称，MiniMax、月之暗面开始招聘具身智能人才，分别通过面试和内推的方式接触具身智能人才\n\n6️⃣ MiniMax 宣布其旗舰模型 M4 现已首发上线 MiniMax Code，拥有 3T 总参数，支持 1M 上下文，长程编码能力全面进阶\n\n7️⃣ DeepSeek 发布开源 AI 风险管控文件，旨在建立一套系统化、可操作、可演",
+          "text": "☀️ 自留地早报【12.4】\n\n1️⃣ Amazon 官宣，其已与 Anthropic、OpenAI 合作客户可在自有数据中心部署来自 Anthropic、OpenAI 的先进模型，将推理过程保留在受控设施内\n\n2️⃣ Bloomberg 报道称，Meta 已接近同 Crux AI 达成谷歌 TPU 租赁协议；涉及 375MW 芯片，租期达 5 年\n\n3️⃣ Money Today 爆料称，LG 电子正就剥离其 MS（显示器解决方案）部门下属电视相关业务与京东方进行磋商。该谈判进展顺利，双方正协商在拆分后实体中的持股比例\n\n4️⃣ IDC 分析数据显示，智能手机、个人电脑出货量均将在 2026、2027 两年连续出现双位数百分比的下滑\n\n5️⃣ 财经杂志 报道称，MiniMax、月之暗面开始招聘具身智能人才，分别通过面试和内推的方式接触具身智能人才\n\n6️⃣ MiniMax 宣布其旗舰模型 M4 现已首发上线 MiniMax Code，拥有 3T 总参数，支持 1M 上下文，长程编码能力全面进阶\n\n7️⃣ DeepSeek 发布开源 AI 风险管控文件，旨在建立一套系统化、可操作、可演进的风险评估与管理框架，用以识别、衡量和缓解本团队在模型全生命周期中可能面临的上述系统性风险\n\n频道：@NewlearnerChannel",
+          "time": "2026-12-04T08:59:01+08:00",
+          "title": "News",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-03",
@@ -139690,7 +139786,7 @@
           "hot": false,
           "hour": "2026-11-20 08:00",
           "id": "026e785e16e974219e6e",
-          "image": "media/NewlearnerChannel/16157_1.webp",
+          "image": "",
           "link": "https://t.me/NewlearnerChannel/16157",
           "source": "NewlearnerChannel",
           "source_name": "Newlearnerの自留地",
@@ -140487,7 +140583,7 @@
         {
           "category": "财经",
           "day": "2026-11-04",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-04 08:00",
           "id": "98f8773c28a5dcc4ba46",
           "image": "",
@@ -141574,10 +141670,10 @@
         }
       ],
       "name": "Newlearnerの自留地",
-      "seven_day_count": 19,
+      "seven_day_count": 20,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/NewlearnerChannel"
     },
@@ -152641,7 +152737,7 @@
         {
           "category": "财经",
           "day": "2026-11-04",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-04 17:00",
           "id": "f97324c0963df6175620",
           "image": "",
@@ -152657,7 +152753,7 @@
         {
           "category": "财经",
           "day": "2026-11-04",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-04 17:00",
           "id": "b7b05b10218c1bc15542",
           "image": "",
@@ -152865,7 +152961,7 @@
         {
           "category": "财经",
           "day": "2026-11-04",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-04 11:00",
           "id": "762829731e24c13a1af5",
           "image": "",
@@ -152881,7 +152977,7 @@
         {
           "category": "科技",
           "day": "2026-11-04",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-04 11:00",
           "id": "4a75b2110207bf061233",
           "image": "",
@@ -152913,7 +153009,7 @@
         {
           "category": "科技",
           "day": "2026-11-04",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-04 11:00",
           "id": "c320be19c39c63af6380",
           "image": "",
