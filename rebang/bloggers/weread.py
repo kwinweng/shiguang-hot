@@ -29,6 +29,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import quote, urlencode
 
+from bs4 import BeautifulSoup
+
 from .. import private_file
 from .common import detect_lang, iso, normalize_text, source_id, summary_of
 
@@ -42,6 +44,11 @@ LOGIN_ERRORS = {-2010, -2012}  # -2041 在列表接口上常见，不一定是�
 _TOKEN = re.compile(r'[A-Za-z0-9_.+/=:-]{1,512}')
 # 能写进 curl 配置的 URL：固定站点 + 路径/查询里只有 urlencode/quote 会产出的字符（没有引号、空白、反斜杠、@、#）。
 _SAFE_URL = re.compile(r'https://weread\.qq\.com/[A-Za-z0-9/_.~%?=&+-]*')
+# 公众号文章链接有 /s/短码 和 /s?查询参数 两种形式，只用于展示。
+_ARTICLE_URL = re.compile(
+    r"https://mp\.weixin\.qq\.com/s(?=[/?])(?:/[A-Za-z0-9_-]+)?"
+    r"(?:\?(?:[A-Za-z0-9._~!$&'()*+,;=:@/?-]|%[0-9A-Fa-f]{2})+)?"
+)
 AUTH_FAILED = ('401', '403')
 
 
@@ -308,14 +315,23 @@ def cover_row(data):
             'url': short_url(rid), 'avatar': avatar, 'display_name': str(data.get('name') or '').strip()}
 
 
+def _content_article_url(html):
+    soup = BeautifulSoup(html, 'html.parser')
+    root = soup.find('html', recursive=False) or soup
+    head = root.find('head', recursive=False)
+    if head is None:
+        return ''
+    # Some html.parser versions build nested tags from xmp/iframe text.
+    meta = head.find('meta', attrs={'property': 'og:url'}, recursive=False)
+    url = (meta.get('content', '') if meta else '').split('#', 1)[0]
+    return url if _ARTICLE_URL.fullmatch(url) else ''
+
+
 def content_meta(html):
     """从 /web/mp/content 的 HTML 里取发布时间（unix 秒）和原文链接。没有时间就返回 published=None。"""
     out = {'published': None, 'url': ''}
     if not html:
         return out
-    m = re.search(r'property="og:url" content="([^"]+)"', html) or re.search(r'og:url" content="([^"]+)"', html)
-    if m:
-        out['url'] = (m.group(1).replace('&amp;', '&').split('#')[0])
     for pat in (r"ori_create_time:\s*'(\d+)'", r"create_timestamp:\s*'(\d+)'",
                 r'"publish_time"\s*:\s*(\d+)', r'publish_time%22%3A(\d+)', r'\bct\s*=\s*"(\d+)"'):
         m = re.search(pat, html)
@@ -326,6 +342,11 @@ def content_meta(html):
         m = re.search(r"create_time:\s*'(\d{4}-\d{2}-\d{2} \d{2}:\d{2})'", html)
         if m:
             out['published'] = int(datetime.strptime(m.group(1), '%Y-%m-%d %H:%M').replace(tzinfo=timezone(timedelta(hours=8))).timestamp())
+    try:
+        out['url'] = _content_article_url(html)
+    except Exception:
+        # URL enrichment must not change legacy timestamp or short-link behavior.
+        pass
     return out
 
 
@@ -371,7 +392,8 @@ def _to_posts(rows, account, platform, fetched_at):
     return out
 
 
-def wechat_posts(account, platform, fetched_at, session, get=http_json, get_text=None, limit=10, cache=None):
+def wechat_posts(account, platform, fetched_at, session, get=http_json, get_text=None, limit=10,
+                 cache=None, round_content_meta=None):
     book = resolve_book_id(account, session, get=get, cache=cache)
     try:
         data = get(f'{BASE}/web/mp/articles?' + urlencode({'bookId': book, 'offset': 0}), session=session)
@@ -387,15 +409,22 @@ def wechat_posts(account, platform, fetched_at, session, get=http_json, get_text
         if not row:
             raise WereadError('cover_missing')   # 列表和 cover 都没读到：当失败，保留旧文但不算 ok
         via = 'cover'
-        text_get = get_text or http_text
-        # Let the runner retain both old content and last_ok_at when content cannot be read.
-        html = text_get(f'{BASE}/web/mp/content?' + urlencode({'reviewId': row['review_id']}), session=session)
-        meta = content_meta(html)
-        if not meta.get('published'):
-            raise WereadError('content_time_missing')
+        review_id = row['review_id']
+        meta = round_content_meta.get(review_id) if round_content_meta is not None else None
+        if meta is None:
+            text_get = get_text or http_text
+            html = text_get(f'{BASE}/web/mp/content?' + urlencode({'reviewId': review_id}), session=session)
+            meta = content_meta(html)
+            # A failed read still lets the runner retain old content and last_ok_at.
+            if not meta['published']:
+                raise WereadError('content_time_missing')
         row['published'] = meta['published']
+        row['url'] = meta['url'] or row['url']
         rows = [row]
     posts = _to_posts(rows, account, platform, fetched_at)[:limit]
+    # Conversion can still reject a parsed timestamp; don't cache until it succeeds.
+    if via == 'cover' and round_content_meta is not None:
+        round_content_meta[review_id] = meta
     return posts, via
 
 
