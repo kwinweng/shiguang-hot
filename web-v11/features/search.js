@@ -207,7 +207,9 @@ function mount(el, ctx) {
     const item = entries.find((it) => it.id === row.getAttribute('data-item-id'));
     if (item) {
       // 不清空搜索词和结果：详情里返回时外壳会把搜索层连同结果、滚动位置一起恢复
-      openItem(item, {fromSearch: true});
+      const results = hits;
+      const ids = [...new Set(results.map(entry => entry.id).filter(Boolean))];
+      openItem(item, {fromSearch: true, searchNav: ids.length > 1 ? {ids, isCurrent: () => hits === results} : null});
       el.classList.remove('on');
     }
   });

@@ -1211,6 +1211,113 @@ class SiteBrowserTests(unittest.TestCase):
         self.assertEqual(body.get_by_role('button', name='看原文').count(), 0)
         self.assertNotIn(original, body.inner_html())
 
+    def test_search_detail_navigation_crosses_unrendered_batches(self):
+        meta = json.loads((self.out / 'data/meta.json').read_text())
+        entries = [{'id': f'tnews365:{i}', 'title': f'合成导航 {i}'} for i in range(47)]
+        self.page.route('**/data/search-index.json*', lambda route: route.fulfill(json={
+            'schema': 'rebang.search-index/1', 'publication_id': meta['publication_id'],
+            'entries': entries[:20] + [entries[19]] + entries[20:],
+        }))
+        self.open()
+        self.page.locator('#btnSearch').click()
+        self.page.locator('#q').fill('合成导航')
+        rows = self.page.locator('[data-search-hit]')
+        rows.first.wait_for()
+        self.assertLessEqual(rows.count(), 20)
+        nav = self.page.locator('#artNav')
+        previous = nav.locator('[data-nav="-1"]')
+        following = nav.locator('[data-nav="1"]')
+
+        def check_position(position, index):
+            self.page.wait_for_function("p => document.querySelector('.art-nav-pos')?.textContent === p", arg=f'{position} / 47')
+            self.assertTrue(self.page.url.endswith(f'tnews365%3A{index}'), self.page.url)
+
+        rows.first.click()
+        check_position(1, 0)
+        self.assertTrue(previous.is_disabled())
+        self.page.locator('#btnBack').click()
+        self.page.wait_for_function("!location.hash")
+        rows.nth(19).click()
+        check_position(20, 19)
+        self.assertFalse(following.is_disabled())
+        following.click()
+        check_position(21, 20)
+        self.assertEqual(rows.count(), 20)
+        previous.click()
+        check_position(20, 19)
+        self.page.locator('#btnBack').click()
+        self.page.wait_for_function("!location.hash")
+        for _ in range(2):
+            self.page.locator('[data-search-more]').click()
+        rows.last.click()
+        check_position(47, 46)
+        self.assertTrue(following.is_disabled())
+        previous.click()
+        check_position(46, 45)
+
+    def test_search_detail_navigation_does_not_reuse_closed_changed_or_old_version_results(self):
+        meta = json.loads((self.out / 'data/meta.json').read_text())
+        entries = [{'id': f'tnews365:{i}', 'title': f'合成导航 {"甲" if i == 0 else "乙"}'} for i in range(3)]
+        self.page.route('**/data/meta.json*', lambda route: route.fulfill(json=meta))
+        self.page.route('**/data/search-index.json*', lambda route: route.fulfill(json={
+            'schema': 'rebang.search-index/1', 'publication_id': meta['publication_id'], 'entries': entries,
+        }))
+        self.open()
+        self.page.locator('#btnSearch').click()
+        query = self.page.locator('#q')
+        query.fill('合成导航')
+        first = self.page.locator('[data-search-hit="tnews365:0"]')
+        nav = self.page.locator('#artNav')
+        first.click()
+        nav.get_by_text('1 / 3').wait_for()
+        self.page.locator('#btnBack').click()
+        self.page.wait_for_function("!location.hash")
+        query.fill('甲')
+        self.page.go_forward()
+        self.page.locator('#articleView.on').wait_for()
+        self.assertTrue(nav.is_hidden(), '浏览器前进不能恢复旧查询的序列')
+        self.page.locator('#btnBack').click()
+        self.page.wait_for_function("!location.hash")
+        query.fill('合成导航')
+        first.click()
+        nav.get_by_text('1 / 3').wait_for()
+        self.page.locator('#btnBack').click()
+        self.page.wait_for_function("!location.hash")
+        self.page.locator('[data-search-close]').click()
+        self.page.locator('#btnSearch').click()
+        query.fill('合成导航')
+        self.page.go_forward()
+        self.page.locator('#articleView.on').wait_for()
+        self.assertTrue(nav.is_hidden(), '重开相同关键词也不是原查询')
+        self.page.locator('#btnBack').click()
+        self.page.wait_for_function("!location.hash")
+        first.click()
+        nav.get_by_text('1 / 3').wait_for()
+        entries[:] = [entries[2], entries[0]]
+        meta['built_at'] = (NOW + timedelta(minutes=1)).isoformat()
+        self.page.evaluate("document.querySelector('#btnRefresh').click()")
+        nav.wait_for(state='hidden')
+        self.page.locator('#articleBody').get_by_text('current 合成正文 0').wait_for()
+        self.page.locator('#btnBack').click()
+        self.page.wait_for_function("!location.hash")
+        first.click()
+        nav.get_by_text('2 / 2').wait_for()
+        self.assertTrue(nav.locator('[data-nav="1"]').is_disabled())
+
+    def test_channel_detail_navigation_still_uses_its_rendered_list(self):
+        self.open()
+        cards = self.page.locator('.ch-sec[data-ch="current"] .feed-list [data-id]')
+        cards.first.wait_for()
+        card = cards.nth(1)
+        ids = card.evaluate("el => [...new Set([...el.closest('.feed-list').querySelectorAll('[data-id]')].map(el => el.dataset.id))]")
+        self.assertGreater(len(ids), 2)
+        card.click()
+        nav = self.page.locator('#artNav')
+        nav.get_by_text(f'2 / {len(ids)}').wait_for()
+        nav.locator('[data-nav="1"]').click()
+        nav.get_by_text(f'3 / {len(ids)}').wait_for()
+        self.assertTrue(self.page.url.endswith(quote(ids[2], safe='')), self.page.url)
+
     def test_search_index_is_lazy_and_reused_on_same_publication(self):
         meta = json.loads((self.out / 'data/meta.json').read_text())
         published = {'schema': 'rebang.search-index/1', 'publication_id': meta['publication_id'], 'entries': []}

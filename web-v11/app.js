@@ -146,14 +146,14 @@
     pendingFindCtls.forEach(c => { try { c.abort(); } catch (e) {} });
     pendingFindCtls.clear();
   }
-  let pendingList = null;         // 收藏/搜索模块点开条目时的同列表顺序（给详情的上一条/下一条）
+  let pendingList = null;         // 收藏点开条目时的同列表顺序（给详情的上一条/下一条）
 
   const ctx = {
     dataBase: DATA,
     get now() { return new Date(); },
-    openItem: (it, {fromSearch = false} = {}) => {
+    openItem: (it, {fromSearch = false, searchNav = null} = {}) => {
       const list = pendingList; pendingList = null;
-      return openItem(it, {list, fromSearch});
+      return openItem(it, {list: fromSearch ? null : list, fromSearch, searchNav});
     },
     cancelSearchOpen: () => {
       if (searchOpenSeq !== openSeq) return;
@@ -1026,8 +1026,8 @@
     slot.remove();
   }
   /* 详情里的「上一条 / 下一条」：在打开它的那个列表里按顺序走（频道信息流、banner、查看更多、博主、收藏、搜索结果） */
-  let navList = null;   // {ids, at}
-  const LIST_SCOPE = '.feed-list, .banner-rail, #bloggerList, .hot-list, [data-favorites-list], #search-panel';
+  let navList = null;   // {ids, isCurrent?}；只有搜索的序列绑定到查询快照
+  const LIST_SCOPE = '.feed-list, .banner-rail, #bloggerList, .hot-list, [data-favorites-list]';
   function listContext(card) {
     const scope = card && card.closest(LIST_SCOPE);
     if (!scope) return null;
@@ -1042,9 +1042,15 @@
       (at >= 0 ? `<span class="art-nav-pos">${at + 1} / ${navList.ids.length}</span>` : '') +
       `<button type="button" class="art-nav-btn" data-nav="1" aria-label="下一条"${next ? '' : ' disabled'}>${L.icon('chevron-right')}</button>`;
   }
-  function renderNav() { const el = $('#artNav'); el.hidden = !(navList && navList.ids.includes(articleId)); el.innerHTML = el.hidden ? '' : navHTML(); }
+  function renderNav() {
+    if (navList?.isCurrent && !navList.isCurrent()) navList = null;
+    const el = $('#artNav');
+    el.hidden = !(navList && navList.ids.includes(articleId));
+    el.innerHTML = el.hidden ? '' : navHTML();
+  }
   async function step(dir) {
     if (!navList || !articleOpen) return false;
+    if (navList.isCurrent && !navList.isCurrent()) { renderNav(); return false; }
     const at = navList.ids.indexOf(articleId), to = navList.ids[at + dir];
     if (at < 0 || !to) { toast(dir > 0 ? '已经是这个列表的最后一条。' : '已经是这个列表的第一条。'); return false; }
     await openItem(to, {replace: true, keepNav: true});
@@ -1150,7 +1156,7 @@
       toast('这条已经不在最近一次发布的数据里了。');
       return;
     }
-    if (!opts.keepNav && !opts.fromPop) navList = opts.list ? {ids: opts.list} : null;
+    if (!opts.keepNav && !opts.fromPop) navList = opts.searchNav || (opts.list ? {ids: opts.list} : null);
     if (ret) returnState = ret;
     $('#search-panel').classList.remove('on');
     $('#articleTitle').textContent = it.kind === 'post' ? ((it.blogger && it.blogger.display_name) || '帖子') : (L.display(it).title || '正文');
@@ -1879,10 +1885,10 @@
     $('#articleBody').addEventListener('scroll', () => { $('#artBar').classList.toggle('solid', $('#articleBody').scrollTop > 60); }, {passive: true});
     // 收藏 / 搜索模块自己渲染的列表也标已读
     if (window.MutationObserver) ['#view-favorites', '#search-panel'].forEach(sel => { const el = $(sel); if (el) new MutationObserver(() => markRead(el)).observe(el, {childList: true, subtree: true}); });
-    // 收藏 / 搜索模块自己的列表（data-item-id）点开时，也带上「上一条/下一条」的列表
+    // 收藏从 DOM 带上「上一条/下一条」的列表；搜索模块直接提供完整序列。
     document.addEventListener('click', e => {
       const row = e.target.closest('[data-item-id]:not([data-favorite-unavailable])');
-      if (row && performance.now() >= suppressClickUntil) pendingList = listContext(row);
+      if (row && performance.now() >= suppressClickUntil) pendingList = row.closest('#search-panel') ? null : listContext(row);
       else if (row) { e.preventDefault(); e.stopImmediatePropagation(); }
     }, true);
     // 两种翻法共用同一条长流，只是「左右」多了横滑换频道；切换不重建，位置不动
