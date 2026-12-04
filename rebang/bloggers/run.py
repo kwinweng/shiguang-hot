@@ -229,6 +229,7 @@ def _platform_weibo(platform, http, fetched_at, opts, sleep):
 def _platform_youtube(platform, http, fetched_at, opts, sleep):
     cache_path = getattr(opts, 'youtube_cache', None) or YOUTUBE_CACHE
     cache = yt_mod.load_cache(cache_path)
+    rss_retry = yt_mod.RssRetry()
     rows, items = [], []
     for index, account in enumerate(platform['accounts']):
         if index:
@@ -237,7 +238,9 @@ def _platform_youtube(platform, http, fetched_at, opts, sleep):
             rows.append(_account(platform, account, 'error', error='parse')[0])
             continue
         try:
-            posts, via = yt_mod.channel_posts(http, platform, account, fetched_at, opts.limit, cache=cache, sleep=sleep)
+            posts, via = yt_mod.channel_posts(
+                http, platform, account, fetched_at, opts.limit, cache=cache, sleep=sleep, rss_retry=rss_retry,
+            )
         except FeedError as exc:
             row, got = _account(platform, account, 'error', error='youtube_unreachable')
             row['detail'] = exc.code
