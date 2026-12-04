@@ -447,14 +447,27 @@ def _write(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
 
 
-def _inject_features(site):
-    """web-v11/features/*.js（history 分支）存在就按文件名顺序挂进 index.html，不存在就什么也不加。"""
+def _asset_url(site, name):
+    version = hashlib.sha256((site / name).read_bytes()).hexdigest()[:12]
+    return f'{name}?v={version}'
+
+
+def _inject_static_assets(site):
+    """从暂存目录中的文件字节生成 index.html 的 CSS 和 JS 版本。"""
     index = site / 'index.html'
     if not index.exists():
         return
-    names = sorted(p.name for p in (site / 'features').glob('*.js')) if (site / 'features').is_dir() else []
-    tags = '\n'.join(f'<script src="features/{n}"></script>' for n in names)
-    index.write_text(index.read_text(encoding='utf-8').replace('<!--FEATURES-->', tags), encoding='utf-8')
+    html = index.read_text(encoding='utf-8')
+    for attr, name in (('href', 'app.css'), ('src', 'lib.js'), ('src', 'health.js'), ('src', 'app.js')):
+        reference = f'{attr}="{name}"'
+        if reference in html:
+            html = html.replace(reference, f'{attr}="{_asset_url(site, name)}"')
+    if '<!--FEATURES-->' in html:
+        features = sorted(path for path in (site / 'features').glob('*.js') if path.is_file())
+        tags = '\n'.join(f'<script src="{_asset_url(site, path.relative_to(site).as_posix())}"></script>'
+                         for path in features)
+        html = html.replace('<!--FEATURES-->', tags)
+    index.write_text(html, encoding='utf-8')
 
 
 def _run_archive(items, out_dir, report):
@@ -507,6 +520,7 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
         shutil.copytree(web_dir, tmp, ignore=shutil.ignore_patterns('*.test.js', '__pycache__'))
     else:
         tmp.mkdir(parents=True)
+    _inject_static_assets(tmp)
     data = tmp / 'data'
     posts = [i for i in items if i['kind'] == 'post']
     news = [public for i in items if i['kind'] == 'news' and (public := public_item(i)) is not None]
@@ -596,7 +610,6 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
     _write(data / 'id-index.json', id_index)
     health = build_health(envelopes, items, now)
     _write(data / 'health.json', health)
-    _inject_features(tmp)
     input_times = [parse_time(e.get('generated_at')) for _, e in envelopes] + \
                   ([parse_time(hotsearch[1].get('generated_at'))] if hotsearch else [])
     input_times = [t for t in input_times if t]

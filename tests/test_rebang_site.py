@@ -1,5 +1,7 @@
 """frontend-v11：构建器单测（分页、banner 选图、本地图、来源状态、深链索引、功能挂载、归档调用）。不联网。"""
+import hashlib
 import json
+import shutil
 import sys
 import tempfile
 import types
@@ -418,6 +420,53 @@ class SiteBuildTests(unittest.TestCase):
             self.assertCountEqual([s['name'] for s in current['unavailable']], ['合成来源甲', '合成来源乙', '合成来源丙'])
             self.assertIn('bbc-world:1', self.read(out, 'id-index.json'))
 
+    @staticmethod
+    def asset_url(out, name):
+        digest = hashlib.sha256((out / name).read_bytes()).hexdigest()[:12]
+        return f'{name}?v={digest}'
+
+    def test_static_asset_urls_match_published_bytes_and_change_independently(self):
+        web = self.dir / 'web'
+        shutil.copytree(site.WEB_DIR, web)
+        (web / 'features').mkdir(exist_ok=True)
+        (web / 'features' / 'version-probe.js').write_bytes(b'// synthetic feature\r\n')
+        external = '<script src="https://example.test/app.js?v=external" defer></script>'
+        template_path = web / 'index.html'
+        template = template_path.read_text(encoding='utf-8').replace('</body>', external + '\n</body>')
+        template_path.write_text(template, encoding='utf-8')
+        self.write('input.json', envelope([news('tnews365', 'current', 1)]))
+
+        out, _ = self.build(web_dir=web)
+        html = (out / 'index.html').read_text(encoding='utf-8')
+        urls = {name: self.asset_url(out, name) for name in ('app.css', 'lib.js', 'health.js', 'app.js')}
+        expected = template.replace('href="app.css"', f'href="{urls["app.css"]}"')
+        for name in ('lib.js', 'health.js', 'app.js'):
+            expected = expected.replace(f'src="{name}"', f'src="{urls[name]}"')
+        features = sorted(path.name for path in (out / 'features').glob('*.js'))
+        tags = '\n'.join(f'<script src="{self.asset_url(out, f"features/{name}")}"></script>' for name in features)
+        self.assertEqual(html, expected.replace('<!--FEATURES-->', tags))
+
+        out, _ = self.build(web_dir=web)
+        self.assertEqual((out / 'index.html').read_text(encoding='utf-8'), html)
+
+        app = web / 'app.js'
+        app.write_bytes(app.read_bytes() + b'\n// synthetic change\n')
+        out, _ = self.build(web_dir=web)
+        new_url = self.asset_url(out, 'app.js')
+        self.assertNotEqual(new_url, urls['app.js'])
+        self.assertEqual((out / 'index.html').read_text(encoding='utf-8'),
+                         html.replace(f'src="{urls["app.js"]}"', f'src="{new_url}"'))
+
+    def test_missing_referenced_asset_leaves_previous_build_intact(self):
+        web = self.dir / 'web'
+        web.mkdir()
+        (web / 'index.html').write_text('<script src="app.js"></script>', encoding='utf-8')
+        out, _ = self.build()
+        previous = (out / 'index.html').read_bytes()
+        with self.assertRaisesRegex(FileNotFoundError, 'app[.]js'):
+            self.build(web_dir=web)
+        self.assertEqual((out / 'index.html').read_bytes(), previous)
+
     def test_feature_scripts_injected_only_when_present(self):
         web = self.dir / 'web'
         (web / 'features').mkdir(parents=True)
@@ -426,9 +475,12 @@ class SiteBuildTests(unittest.TestCase):
         self.assertEqual((out / 'index.html').read_text(), '<body></body>')
         (web / 'features' / 'search.js').write_text('', encoding='utf-8')
         (web / 'features' / 'history.js').write_text('', encoding='utf-8')
+        (web / 'features' / 'not-a-file.js').mkdir()
         out, _ = self.build(web_dir=web)
+        history = self.asset_url(out, 'features/history.js')
+        search = self.asset_url(out, 'features/search.js')
         self.assertEqual((out / 'index.html').read_text(),
-                         '<body><script src="features/history.js"></script>\n<script src="features/search.js"></script></body>')
+                         f'<body><script src="{history}"></script>\n<script src="{search}"></script></body>')
 
     def test_refuses_to_overwrite_foreign_directory(self):
         out = self.dir / 'site'
