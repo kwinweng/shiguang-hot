@@ -1,6 +1,27 @@
 {
   "hours": [
     {
+      "hour": "2026-12-05 03:00",
+      "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-05",
+          "hot": false,
+          "hour": "2026-12-05 03:00",
+          "id": "dec796171868bf81c98e",
+          "image": "",
+          "link": "https://t.me/CE_Observe/44865",
+          "source": "CE_Observe",
+          "source_name": "每日消费电子观察",
+          "summary": "台积电代工价格涨超 5 倍：英伟达 RTX 5050 芯片成本估算约 39 美元，远超 GTX 1080 Ti",
+          "text": "台积电代工价格涨超 5 倍：英伟达 RTX 5050 芯片成本估算约 39 美元，远超 GTX 1080 Ti",
+          "time": "2026-12-05T03:02:37+08:00",
+          "title": "台积电代工价格涨超 5 倍：英伟达 RTX 5050 芯片成本估算约 39 美元，远超 GTX 1080 Ti",
+          "type": "telegram"
+        }
+      ]
+    },
+    {
       "hour": "2026-12-05 02:00",
       "messages": [
         {
@@ -82152,7 +82173,7 @@
         {
           "category": "国际",
           "day": "2026-11-05",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-05 14:00",
           "id": "997fa3e368ec08bf0126",
           "image": "",
@@ -82296,7 +82317,7 @@
         {
           "category": "国际",
           "day": "2026-11-05",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-05 14:00",
           "id": "b047d081fb4867ca0754",
           "image": "",
@@ -83979,7 +84000,7 @@
         {
           "category": "国际",
           "day": "2026-11-05",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-05 07:00",
           "id": "ebfee62e281fd58cb5ee",
           "image": "",
@@ -84207,7 +84228,7 @@
         {
           "category": "国际",
           "day": "2026-11-05",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-05 02:00",
           "id": "063eddada86156097b5b",
           "image": "",
@@ -163205,6 +163226,22 @@
   ],
   "messages": [
     {
+      "category": "财经",
+      "day": "2026-12-05",
+      "hot": false,
+      "hour": "2026-12-05 03:00",
+      "id": "dec796171868bf81c98e",
+      "image": "",
+      "link": "https://t.me/CE_Observe/44865",
+      "source": "CE_Observe",
+      "source_name": "每日消费电子观察",
+      "summary": "台积电代工价格涨超 5 倍：英伟达 RTX 5050 芯片成本估算约 39 美元，远超 GTX 1080 Ti",
+      "text": "台积电代工价格涨超 5 倍：英伟达 RTX 5050 芯片成本估算约 39 美元，远超 GTX 1080 Ti",
+      "time": "2026-12-05T03:02:37+08:00",
+      "title": "台积电代工价格涨超 5 倍：英伟达 RTX 5050 芯片成本估算约 39 美元，远超 GTX 1080 Ti",
+      "type": "telegram"
+    },
+    {
       "category": "国际",
       "day": "2026-12-05",
       "hot": false,
@@ -242183,7 +242220,7 @@
     {
       "category": "国际",
       "day": "2026-11-05",
-      "hot": false,
+      "hot": true,
       "hour": "2026-11-05 14:00",
       "id": "997fa3e368ec08bf0126",
       "image": "",
@@ -242327,7 +242364,7 @@
     {
       "category": "国际",
       "day": "2026-11-05",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-05 14:00",
       "id": "b047d081fb4867ca0754",
       "image": "",
@@ -243975,7 +244012,7 @@
     {
       "category": "国际",
       "day": "2026-11-05",
-      "hot": false,
+      "hot": true,
       "hour": "2026-11-05 07:00",
       "id": "ebfee62e281fd58cb5ee",
       "image": "",
@@ -244183,7 +244220,7 @@
     {
       "category": "国际",
       "day": "2026-11-05",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-05 02:00",
       "id": "063eddada86156097b5b",
       "image": "",
@@ -319718,5 +319755,5 @@
     }
   ],
   "sample": false,
-  "updated": "2026-12-05T02:05:17.392410+08:00"
+  "updated": "2026-12-05T03:05:17.483187+08:00"
 }
