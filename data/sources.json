@@ -14939,7 +14939,7 @@
         {
           "category": "科技",
           "day": "2026-11-05",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-05 10:00",
           "id": "f0799003e257faf9ec1b",
           "image": "",
@@ -25194,10 +25194,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 152,
+      "seven_day_count": 146,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 28,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -27943,10 +27943,10 @@
         }
       ],
       "name": "竹新社",
-      "seven_day_count": 26,
+      "seven_day_count": 22,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/tnews365"
     },
@@ -36552,7 +36552,7 @@
           "hot": false,
           "hour": "2026-11-20 23:00",
           "id": "4601f97473fa00471f62",
-          "image": "media/FinanceNewsDaily/496932_1.webp",
+          "image": "",
           "link": "https://t.me/FinanceNewsDaily/496932",
           "source": "FinanceNewsDaily",
           "source_name": "华尔街见闻·财经时讯",
@@ -47973,7 +47973,7 @@
         {
           "category": "国际",
           "day": "2026-11-05",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-05 02:00",
           "id": "063eddada86156097b5b",
           "image": "",
@@ -48117,7 +48117,7 @@
         {
           "category": "财经",
           "day": "2026-11-05",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-05 00:00",
           "id": "4ff7d96a24af930356b8",
           "image": "",
@@ -69204,10 +69204,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 223,
+      "seven_day_count": 214,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 56,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
@@ -78337,17 +78337,33 @@
         }
       ],
       "name": "每日消费电子观察",
-      "seven_day_count": 51,
+      "seven_day_count": 48,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 4,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/CE_Observe"
     },
     {
       "id": "freechinese",
-      "last_update": "2026-12-04T22:54:13+08:00",
+      "last_update": "2026-12-04T23:07:03+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-04",
+          "hot": false,
+          "hour": "2026-12-04 23:00",
+          "id": "6364c9cf4a654e71c264",
+          "image": "media/freechinese/113785_1.webp",
+          "link": "https://t.me/freechinese/113785",
+          "source": "freechinese",
+          "source_name": "FREE 中文",
+          "summary": "特斯拉 FSD V14 正式在中国推出",
+          "text": "特斯拉 FSD V14 正式在中国推出",
+          "time": "2026-12-04T23:07:03+08:00",
+          "title": "特斯拉 FSD V14 正式在中国推出",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-04",
@@ -94542,10 +94558,10 @@
         }
       ],
       "name": "FREE 中文",
-      "seven_day_count": 119,
+      "seven_day_count": 106,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 19,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/freechinese"
     },
@@ -95199,7 +95215,7 @@
           "hot": false,
           "hour": "2026-11-20 23:00",
           "id": "d3af0b1973d337db13ab",
-          "image": "media/TimeHorizonX/1995_1.webp",
+          "image": "",
           "link": "https://t.me/TimeHorizonX/1995",
           "source": "TimeHorizonX",
           "source_name": "Time经济观察",
@@ -97003,10 +97019,10 @@
         }
       ],
       "name": "Time经济观察",
-      "seven_day_count": 18,
+      "seven_day_count": 16,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 3,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/TimeHorizonX"
     },
@@ -111784,10 +111800,10 @@
         }
       ],
       "name": "敏感经济信息分享",
-      "seven_day_count": 143,
+      "seven_day_count": 138,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 15,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/pelosi3"
     },
@@ -122133,7 +122149,7 @@
       "seven_day_count": 31,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 7,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/shuangyunews_rss"
     },
@@ -132109,7 +132125,7 @@
         {
           "category": "科技",
           "day": "2026-11-04",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-04 23:00",
           "id": "ee70f9ef0b05b2a35e47",
           "image": "",
@@ -141020,10 +141036,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 152,
+      "seven_day_count": 140,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 19,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -143833,7 +143849,7 @@
       "seven_day_count": 23,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 4,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/NewlearnerChannel"
     },
@@ -145891,10 +145907,10 @@
         }
       ],
       "name": "严选君综合福利社",
-      "seven_day_count": 12,
+      "seven_day_count": 10,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/yxzbp"
     },
@@ -159072,10 +159088,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 137,
+      "seven_day_count": 128,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 20,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
@@ -161245,10 +161261,10 @@
         }
       ],
       "name": "Reorx’s Forge",
-      "seven_day_count": 14,
+      "seven_day_count": 13,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 5,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/reorx_share"
     },
@@ -161386,7 +161402,7 @@
         }
       ],
       "name": "DPS Build",
-      "seven_day_count": 3,
+      "seven_day_count": 2,
       "stale_hours": 24.0,
       "status": "stale",
       "today_count": 0,
@@ -161636,7 +161652,7 @@
         }
       ],
       "name": "ChatGPT 精选",
-      "seven_day_count": 2,
+      "seven_day_count": 1,
       "stale_hours": 24.0,
       "status": "stale",
       "today_count": 0,
