@@ -7,6 +7,7 @@
  */
 const HINT = '输入关键词，搜索标题、说明、来源，或推文的译文和原文。';
 const PLACEHOLDER = '搜索标题、说明或来源';
+const BATCH_SIZE = 20;
 
 function esc(value) {
   return String(value ?? '').replace(/[&<>"']/g, (ch) => ({
@@ -113,34 +114,55 @@ function mount(el, ctx) {
       <input id="q" data-search-input type="search" placeholder="${esc(PLACEHOLDER)}" autocomplete="off">
       <button class="cancel" type="button" data-search-close>取消</button>
     </div>
-    <div class="sub"><div class="list" data-search-list></div></div>`;
+    <div class="sub">
+      <div class="list" data-search-list></div>
+      <div><button class="more-btn" type="button" data-search-more hidden></button></div>
+    </div>`;
   const input = el.querySelector('[data-search-input]');
   const listEl = el.querySelector('[data-search-list]');
   const closeBtn = el.querySelector('[data-search-close]');
+  const moreBtn = el.querySelector('[data-search-more]');
+  let hits = [];
+  let shown = 0;
 
-  function render(query, hits) {
-    el.dataset.searchQuery = query || '';
-    el.dataset.searchCount = String(hits.length);
-    if (!query) {
-      listEl.innerHTML = `<p class="muted" data-search-hint>${esc(HINT)}</p>`;
-      return hits;
-    }
-    if (!hits.length) {
-      listEl.innerHTML = `<p class="muted" data-search-empty>没有找到「${esc(query)}」。</p>`;
-      return hits;
-    }
-    listEl.innerHTML = hits.map((entry) => {
+  function appendBatch() {
+    if (shown >= hits.length) return;
+    const next = Math.min(shown + BATCH_SIZE, hits.length);
+    listEl.insertAdjacentHTML('beforeend', hits.slice(shown, next).map((entry) => {
       const img = imageUrl(entry);
       const summary = displaySummary(entry);
       return `<article class="row-item${img ? '' : ' noimg'}" data-item-id="${esc(entry.id)}" data-search-hit="${esc(entry.id)}" role="button" tabindex="0">
-        ${img ? `<img src="${esc(img)}" alt="">` : ''}
+        ${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async">` : ''}
         <div>
           <div class="src">${esc(entry.source_name || '')}</div>
           <h3>${esc(displayTitle(entry))}</h3>
           ${summary ? `<p class="excerpt">${esc(summary)}</p>` : ''}
         </div>
       </article>`;
-    }).join('');
+    }).join(''));
+    shown = next;
+    const remaining = hits.length - shown;
+    moreBtn.hidden = remaining === 0;
+    moreBtn.textContent = remaining ? `显示更多（还有 ${remaining} 条）` : '';
+  }
+
+  function render(query, results, loading = false) {
+    hits = results;
+    shown = 0;
+    moreBtn.hidden = true;
+    el.dataset.searchQuery = query;
+    el.dataset.searchCount = String(hits.length);
+    if (!query) {
+      listEl.innerHTML = `<p class="muted" data-search-hint>${esc(HINT)}</p>`;
+    } else if (loading) {
+      listEl.innerHTML = '<p class="muted" data-search-loading>正在加载搜索索引…</p>';
+    } else if (!hits.length) {
+      listEl.innerHTML = `<p class="muted" data-search-empty>没有找到「${esc(query)}」。</p>`;
+    } else {
+      listEl.innerHTML = '';
+      appendBatch();
+    }
+    listEl.parentElement.scrollTop = 0;
     return hits;
   }
 
@@ -148,14 +170,8 @@ function mount(el, ctx) {
 
   function run() {
     const query = input.value.trim();
-    if (index?.loading && query) {
-      // 索引还在下载：先给出加载提示，下载完成后自动按当前输入重新搜索
-      el.dataset.searchQuery = query;
-      el.dataset.searchCount = '0';
-      listEl.innerHTML = '<p class="muted" data-search-loading>正在加载搜索索引…</p>';
-      return [];
-    }
-    return render(query, search(entries, query));
+    // 索引下载完成后会自动按当前输入重新搜索。
+    return index?.loading ? render(query, [], true) : render(query, search(entries, query));
   }
 
   const canOpen = () => typeof ctx?.canOpenSearch !== 'function' || ctx.canOpenSearch();
@@ -184,6 +200,7 @@ function mount(el, ctx) {
     run();
   });
   closeBtn.addEventListener('click', close);
+  moreBtn.addEventListener('click', appendBatch);
   listEl.addEventListener('click', (event) => {
     const row = event.target.closest('[data-item-id]');
     if (!row) return;

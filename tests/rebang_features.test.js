@@ -95,23 +95,31 @@ test('历史模块已去掉（底栏改为热搜）', () => {
   assert.equal(require('node:fs').existsSync(join(root, 'web-v11/features/history.js')), false);
 });
 
-for (const inputMode of ['typed', 'query API']) test(`search (${inputMode}) re-runs once the index arrives`, async () => {
-  function fakeNode() {
-    return { innerHTML: '', value: '', dataset: {}, listeners: {},
-      addEventListener(type, fn) { this.listeners[type] = fn; }, focus() {} };
-  }
+function fakeNode() {
+  return { innerHTML: '', value: '', dataset: {}, listeners: {}, hidden: false,
+    addEventListener(type, fn) { this.listeners[type] = fn; }, focus() {},
+    insertAdjacentHTML(pos, html) { assert.equal(pos, 'beforeend'); this.innerHTML += html; } };
+}
+
+function searchPanel() {
   const input = fakeNode();
   const list = fakeNode();
+  list.parentElement = {scrollTop: 0};
+  const more = fakeNode();
   const close = fakeNode();
+  const classes = new Set();
+  const nodes = {'[data-search-input]': input, '[data-search-list]': list,
+    '[data-search-more]': more, '[data-search-close]': close};
   const el = {
     dataset: {}, innerHTML: '',
-    classList: { add() {}, remove() {} },
-    querySelector(sel) {
-      if (sel === '[data-search-input]') return input;
-      if (sel === '[data-search-list]') return list;
-      return close;
-    },
+    classList: { add: c => classes.add(c), remove: c => classes.delete(c), contains: c => classes.has(c) },
+    querySelector: sel => nodes[sel],
   };
+  return {el, input, list, more, close};
+}
+
+for (const inputMode of ['typed', 'query API']) test(`search (${inputMode}) re-runs once the index arrives`, async () => {
+  const {el, input, list} = searchPanel();
   let release;
   const gate = new Promise((resolve) => { release = resolve; });
   let calls = 0;
@@ -130,4 +138,64 @@ for (const inputMode of ['typed', 'query API']) test(`search (${inputMode}) re-r
   await api.ready;
   assert.equal(el.dataset.searchCount, '1');
   assert.match(list.innerHTML, new RegExp(`data-search-hit="${enItem.id}"`));
+});
+
+test('搜索每次追加最多 20 条，保持完整结果、原顺序和总数', async () => {
+  const {el, list, more} = searchPanel();
+  const entries = Array.from({length: 47}, (_, i) => ({id: `sample:${i}`, title: `合成样本 ${i}`}));
+  const api = Search.mount(el, {entries});
+  api.query('合');
+  await api.ready;
+  const rowIds = () => [...list.innerHTML.matchAll(/data-search-hit="([^"]+)"/g)].map(match => match[1]);
+  const ids = entries.map(entry => entry.id);
+  for (const count of [20, 40, 47]) {
+    assert.deepEqual(rowIds(), ids.slice(0, count));
+    assert.equal(el.dataset.searchCount, '47');
+    assert.equal(more.hidden, count === 47);
+    if (!more.hidden) more.listeners.click();
+  }
+});
+
+test('新查询或关闭后重开搜索时，从首批开始', async () => {
+  const {el, input, list, more, close} = searchPanel();
+  const entries = Array.from({length: 42}, (_, i) => ({id: `sample:${i}`, title: `${i % 2 ? '甲' : '乙'}合成样本 ${i}`}));
+  let fetches = 0;
+  const api = Search.mount(el, {fetch: async () => {
+    fetches++;
+    return {ok: true, json: async () => ({entries})};
+  }});
+  assert.equal(fetches, 0);
+  api.open();
+  await api.ready;
+  const rowCount = () => (list.innerHTML.match(/data-search-hit=/g) || []).length;
+  const type = value => { input.value = value; input.listeners.input(); };
+  type('合');
+  assert.equal(rowCount(), 20);
+  more.listeners.click();
+  assert.equal(rowCount(), 40);
+  type('甲');
+  assert.equal(rowCount(), 20);
+  assert.equal(el.dataset.searchCount, '21');
+  assert.doesNotMatch(list.innerHTML, /乙合成样本/);
+  more.listeners.click();
+  assert.equal(rowCount(), 21);
+  close.listeners.click();
+  api.open();
+  assert.equal(input.value, '');
+  assert.equal(rowCount(), 0);
+  assert.equal(more.hidden, true);
+  type('合');
+  assert.equal(rowCount(), 20);
+  type('不存在');
+  assert.equal(rowCount(), 0);
+  assert.equal(more.hidden, true);
+  assert.equal(fetches, 1);
+});
+
+test('搜索结果的图片标记为懒加载', async () => {
+  const {el, list} = searchPanel();
+  const api = Search.mount(el, {entries: [{id: 'sample:1', title: '合成样本', image: 'sample.png'}]});
+  api.query('合');
+  await api.ready;
+  assert.match(list.innerHTML, /<img\b[^>]*loading="lazy"/);
 });
