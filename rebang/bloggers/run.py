@@ -6,7 +6,7 @@ import time
 from datetime import timedelta
 from pathlib import Path
 
-from rebang.contract.schema import ITEMS_SCHEMA, load_bloggers, validate_items_envelope
+from rebang.contract.schema import ITEMS_SCHEMA, MT_LABEL, load_bloggers, validate_items_envelope
 from rebang.health_time import observation_time
 
 from . import X_STALE_HOURS
@@ -16,7 +16,7 @@ from . import youtube as yt_mod
 from . import weread as weread_mod
 from . import x as x_mod
 from .x_inbox import read_inbox
-from .common import apply_translation, iso, parse_time, translate_comments
+from .common import apply_translation, detect_lang, iso, parse_time, summary_of, translate_comments
 from .feed import FeedError, feed_posts
 
 PRODUCER = 'bloggers'
@@ -393,6 +393,52 @@ def _aggregate(rows):
     return 'error'
 
 
+def _backfill_cached_translation(item, cache):
+    """Read completed body, summary and comment translations without scheduling work."""
+    lang = item['lang']
+    blogger = item['blogger']
+    translation = dict(item.get('translation') or {})
+    if not lang.startswith('zh'):
+        body = item.get('body')
+        summary = item.get('summary')
+        body_hit = cache.get(body, lang) if body and not translation.get('body') else None
+        summary_hit = None
+        if summary and not translation.get('summary'):
+            if body_hit and summary == summary_of(body):
+                translation['summary'] = summary_of(body_hit['zh'])
+            else:
+                summary_hit = cache.get(summary, lang)
+                if summary_hit:
+                    translation['summary'] = summary_hit['zh']
+        if body_hit:
+            translation['body'] = body_hit['zh']
+            translation.pop('body_pending', None)
+        elif summary_hit and body and not translation.get('body'):
+            translation['body_pending'] = True
+        hit = body_hit or summary_hit
+        if hit:
+            translation.setdefault('title', item.get('title') or '')
+            translation.setdefault('summary', '')
+            translation.setdefault('engine', hit['engine'])
+            translation.setdefault('label', MT_LABEL)
+            item = dict(item, translated=True, translation=translation)
+
+    comments = blogger.get('comments') or []
+    updated = None
+    for index, comment in enumerate(comments):
+        text = comment.get('text')
+        if not text or comment.get('text_zh') or detect_lang(text) != 'en':
+            continue
+        hit = cache.get(text, 'en')
+        if hit:
+            if updated is None:
+                updated = list(comments)
+            updated[index] = dict(comment, text_zh=hit['zh'].strip())
+    if updated is not None:
+        item = dict(item, blogger=dict(blogger, comments=updated))
+    return item
+
+
 def run(platform_ids=ALL_PLATFORMS, http=None, now=None, previous=None, opts=None, sleep=time.sleep):
     from .common import now_bjt
     now = now or now_bjt()
@@ -480,11 +526,25 @@ def run(platform_ids=ALL_PLATFORMS, http=None, now=None, previous=None, opts=Non
                 weibo_items, mdir, **({'get': opts.weibo_media_get} if getattr(opts, 'weibo_media_get', None) else {}))
             media_mod.prune(weibo_items, mdir, platform='weibo')
     translator = opts.translator
-    for item in items:
-        if item.get('fetched_at') == fetched_at:  # 只翻本次新抓的；沿用的旧条目保持原样
-            apply_translation(item, translator, ('title', 'summary') if item['blogger']['platform'] in ('blog', 'youtube') else ('title', 'summary', 'body'))
+    cache = getattr(translator, 'cache', None) if getattr(translator, 'engine', None) != 'none' else None
+    # Inbox normalization can shallow-copy an old card. Its blogger object stays shared
+    # with the previous snapshot, including when both runs have the same fetched_at.
+    previous_bloggers = {id(item['blogger']) for cards in prev_items.values() for item in cards}
+    fresh = False
+    for index, item in enumerate(items):
+        blogger = item['blogger']
+        pid = blogger['platform']
+        if pid not in platform_ids:
+            continue
+        if id(blogger) not in previous_bloggers and item.get('fetched_at') == fetched_at:
+            fresh = True
+            # New blog and YouTube cards still submit only title and summary.
+            fields = ('title', 'summary') if pid in ('blog', 'youtube') else ('title', 'summary', 'body')
+            apply_translation(item, translator, fields)
             translate_comments(item, translator)
-    if translator is not None:
+        elif cache is not None:
+            items[index] = _backfill_cached_translation(item, cache)
+    if translator is not None and fresh:
         translator.save()
     seen, unique = set(), []
     for item in items:
