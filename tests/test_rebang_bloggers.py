@@ -805,6 +805,100 @@ def test_youtube_rss_404_falls_back_to_public_pages_and_caches_dates():
     assert not any('watch?v=AAAAAAAAAA1' in u for u in calls)    # 已缓存的视频不再打开视频页
 
 
+@pytest.fixture
+def youtube_round(tmp_path, monkeypatch):
+    from rebang.bloggers import youtube as yt
+
+    def collect(replies, *, previous=None, down_pages=()):
+        accounts = [{'handle': f'UC{i:022d}', 'name': f'Channel {i}',
+                     'home': yt.VIDEOS.format(f'UC{i:022d}')} for i in replies]
+        monkeypatch.setattr(runmod, 'load_bloggers', lambda: {'platforms': [yt_platform(accounts)]})
+        feeds = {yt.FEED.format(a['handle']): iter(replies[i]) for i, a in zip(replies, accounts)}
+        pages = {yt.VIDEOS.format(a['handle']): i for i, a in zip(replies, accounts)}
+        calls, naps = [], []
+
+        def http(url):
+            calls.append(url)
+            if url in feeds:
+                reply = next(feeds[url], '404')
+                if reply == '404':
+                    raise FeedError('http_status')
+                if reply == 'malformed':
+                    return b'<broken'
+                entries = ''.join(
+                    f'<entry><yt:videoId>RSS{day:08d}</yt:videoId><title>RSS {day}</title>'
+                    f'<published>2026-11-{day:02d}T00:00:00Z</published></entry>'
+                    for day in (10, 12, 11)
+                ) if reply == 'posts' else ''
+                return f'<feed xmlns="{yt.ATOM[1:-1]}" xmlns:yt="{yt.YT[1:-1]}">{entries}</feed>'.encode()
+            if url in pages:
+                if pages[url] in down_pages:
+                    raise FeedError('http_status')
+                rows = [{'lockupViewModel': {'contentType': 'LOCKUP_CONTENT_TYPE_VIDEO',
+                                             'contentId': f'PAGE{day:07d}'}} for day in (10, 12)]
+                return f'<script>var ytInitialData = {json.dumps({"rows": rows})};</script>'.encode()
+            for day in (10, 12):
+                if url == yt.WATCH.format(f'PAGE{day:07d}'):
+                    return f'{{"publishDate":"2026-11-{day:02d}T00:00:00Z"}}'.encode()
+            raise AssertionError(f'unexpected URL {url}')
+
+        options = opts(tmp_path, pause=1, translator=None)
+        now = NOW + timedelta(days=1) if previous else NOW
+        env = runmod.run(('youtube',), http=http, now=now, opts=options, previous=previous, sleep=naps.append)
+        attempts = [calls.count(url) for url in feeds]
+        return env, attempts, naps
+
+    return collect
+
+
+def test_youtube_round_caps_retry_waits_and_matches_individual_page_results(youtube_round):
+    replies = {i: ['404', '404'] for i in range(5)}
+    env, attempts, naps = youtube_round(replies)
+    individual = [youtube_round({i: replies[i]}) for i in replies]
+
+    assert naps == [20, 1, 20, 1, 1, 1]
+    assert attempts == [2, 2, 1, 1, 1]
+    assert env['platforms'][0]['accounts'] == [part['platforms'][0]['accounts'][0] for part, _, _ in individual]
+    assert env['items'] == [item for part, _, _ in individual for item in part['items']]
+    assert [row['via'] for row in env['platforms'][0]['accounts']] == ['page'] * 5
+    assert [item['id'].split(':')[-1] for item in env['items']] == ['PAGE0000012', 'PAGE0000010'] * 5
+    assert all(sleeps == [20] and counts == [2] for _, counts, sleeps in individual)
+
+
+@pytest.mark.parametrize('recovery', ['posts', 'empty'])
+def test_youtube_round_rss_recovery_resets_streak_and_keeps_result_order(youtube_round, recovery):
+    replies = {0: ['404'], 1: ['404', 'posts'], 2: ['malformed'], 3: ['404'], 4: [recovery],
+               5: ['404'], 6: ['404'], 7: ['404'], 8: ['posts']}
+    env, attempts, naps = youtube_round(replies)
+
+    assert attempts == [2, 2, 2, 2, 1, 2, 2, 1, 1]
+    rows = env['platforms'][0]['accounts']
+    assert [row['via'] for row in rows] == ['page', 'rss', 'page', 'page', 'rss', 'page', 'page', 'page', 'rss']
+    assert rows[4]['status'] == ('ok' if recovery == 'posts' else 'empty')
+    assert naps.count(20) == 6 and naps.count(1) == 8
+    assert [item['id'] for item in env['items'] if item['blogger']['handle'] == rows[-1]['handle']] == [
+        f'youtube-{rows[-1]["handle"]}:RSS{day:08d}' for day in (12, 11, 10)
+    ]
+
+
+def test_youtube_round_failure_after_threshold_preserves_previous_and_next_round_retries(youtube_round):
+    replies = {i: ['404'] for i in range(4)}
+    previous, _, _ = youtube_round({i: ['posts'] for i in replies})
+    env, attempts, naps = youtube_round(replies, previous=previous, down_pages=(1, 2))
+    assert attempts == [2, 2, 1, 1] and naps.count(20) == 2
+    rows = env['platforms'][0]['accounts']
+    for row in rows[1:3]:
+        assert row['status'] == 'error' and row['error'] == 'youtube_unreachable' and row['stale'] is True
+        assert row['detail'] == 'rss_http_status+page_http_status'
+        handle = row['handle']
+        assert [item for item in env['items'] if item['blogger']['handle'] == handle] == [
+            item for item in previous['items'] if item['blogger']['handle'] == handle
+        ]
+    assert rows[3]['new'] == 2 and rows[3]['count'] == 5
+    _, attempts, naps = youtube_round(replies, previous=env, down_pages=(1, 2))
+    assert attempts == [2, 2, 1, 1] and naps.count(20) == 2
+
+
 def test_youtube_platform_run_keeps_previous_when_unreachable(tmp_path, monkeypatch):
     from rebang.contract import schema
     real = schema.load_bloggers()

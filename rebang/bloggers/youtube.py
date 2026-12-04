@@ -2,7 +2,7 @@
 
 主路：官方频道订阅 https://www.youtube.com/feeds/videos.xml?channel_id=UC…（Atom + media:group）。
 这个接口 2026 年经常整段时间对存在的频道回 404/500（不是频道没了），所以：
-  1. 订阅失败先隔一会儿重试一次；
+  1. 订阅失败先隔一会儿重试一次；同一轮连续两个频道用尽 RSS 尝试后，后续频道先只探测一次；
   2. 仍失败就退到频道「视频」页（ytInitialData 里的 lockupViewModel：视频号、标题、封面、时长），
      发布时间和简介从视频页的 microformat（publishDate、shortDescription）取，按视频号缓存，
      每个频道每轮最多补 WATCH_BUDGET 个视频页；拿不到发布时间的视频这轮不出，不编时间；
@@ -198,12 +198,28 @@ def _item(platform, account, row, fetched_at):
     return moment, item
 
 
-def channel_posts(http, platform, account, fetched_at, limit=10, cache=None, sleep=None):
-    """返回 (条目列表, 用到的路子 'rss'|'page')；两条路都失败抛 FeedError。cache: {video_id: watch 页解析结果}。"""
+class RssRetry:
+    """只供一轮频道抓取使用，按用尽 RSS 尝试的频道计数。"""
+
+    FAILURE_LIMIT = 2
+
+    def __init__(self):
+        self.consecutive_failures = 0
+
+
+def channel_posts(http, platform, account, fetched_at, limit=10, cache=None, sleep=None, *, rss_retry=None):
+    """返回 (条目列表, 'rss'|'page')；两条路都失败抛 FeedError。cache 按视频号缓存 watch 页结果。
+
+    单独调用默认重试一次。传入本轮 rss_retry 时，达到阈值后只探测一次。
+    成功解析 Atom（含空结果）立即清零；频道页结果不参与计数。
+    """
     cid = account['handle']
     cache = cache if cache is not None else {}
     rows, via, last = None, None, FeedError('network')
-    for attempt in range(2):
+    attempts = 2
+    if rss_retry is not None and rss_retry.consecutive_failures >= rss_retry.FAILURE_LIMIT:
+        attempts = 1
+    for attempt in range(attempts):
         if attempt and sleep:
             sleep(RETRY_PAUSE)
         try:
@@ -212,6 +228,8 @@ def channel_posts(http, platform, account, fetched_at, limit=10, cache=None, sle
             break
         except FeedError as exc:
             last = exc
+    if rss_retry is not None:
+        rss_retry.consecutive_failures = rss_retry.consecutive_failures + 1 if rows is None else 0
     if rows is None:
         try:
             listed = parse_channel_page(http(VIDEOS.format(cid)).decode('utf-8', 'replace'))
