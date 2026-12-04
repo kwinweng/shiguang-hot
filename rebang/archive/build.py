@@ -281,12 +281,14 @@ def _history_item(record: dict) -> dict:
     return item
 
 
-def build(items, out_dir, archive_dir=None, generated_at=None):
+def build(items, out_dir, archive_dir=None, generated_at=None, *, summarize_history=True):
     """把已上站条目按北京日期合并进归档，并写出 search-index（历史页已去掉，不写 data/history）。
 
     items: 条目列表，或 rebang.items/1 信封。
     out_dir: 站点根目录（写出 data/search-index.json）。
     archive_dir: 默认为仓库 var/rebang/archive/；测试请显式传入。
+    summarize_history: 站点构建已有 publication_id 且不使用归档报告时可传 False；
+    此时跳过仅为报告而做的历史扫描并返回 None，不影响索引重建和归档增量更新。
     只增量改动有新条目的日期文件，已有历史全部保留。
     同一 id 保留首次与最新版本。
     """
@@ -374,9 +376,11 @@ def build(items, out_dir, archive_dir=None, generated_at=None):
                     target_ids[target] = _public_target_ids(data_dir, target, meta)
                 if ident in target_ids[target]:
                     searchable.append(public_item(item))
+    # Without a publication, the same scan supplies the standalone search index.
+    scan_history = summarize_history or not publication
     tr_cache = None
     tr_cache_loaded = False
-    for path in _day_files(archive_dir):
+    for path in (_day_files(archive_dir) if scan_history else ()):
         day = _load_json(path)
         if not day:
             continue
@@ -412,7 +416,8 @@ def build(items, out_dir, archive_dir=None, generated_at=None):
             entry['image'] = None
         search_entries.append(entry)
 
-    dates.sort(key=lambda row: row['date'], reverse=True)
+    if scan_history:
+        dates.sort(key=lambda row: row['date'], reverse=True)
     search_entries.sort(key=lambda row: row.get('published_at') or '', reverse=True)
     _write_json(out_dir / 'data' / 'search-index.json', {
         'schema': SEARCH_INDEX_SCHEMA,
@@ -421,6 +426,8 @@ def build(items, out_dir, archive_dir=None, generated_at=None):
         'generated_at': generated,
         'entries': search_entries,
     })
+    if not scan_history:
+        return None
     return {
         'archive_dir': str(archive_dir),
         'out_dir': str(out_dir),

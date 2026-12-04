@@ -205,8 +205,8 @@ def offline_builder(tmp_path, monkeypatch):
     from tests.rebang_site_testdata import NOW
 
     build_archive = archive.build
-    monkeypatch.setattr(archive, 'build', lambda items, out: build_archive(
-        items, out, archive_dir=tmp_path / 'empty-archive', generated_at=NOW,
+    monkeypatch.setattr(archive, 'build', lambda items, out, **kwargs: build_archive(
+        items, out, archive_dir=tmp_path / 'empty-archive', generated_at=NOW, **kwargs,
     ))
     return lambda out: builder.build(out, tmp_path / 'synthetic-inputs', now=NOW, use_fixture=True)
 
