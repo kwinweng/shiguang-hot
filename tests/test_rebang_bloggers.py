@@ -1101,6 +1101,22 @@ def test_weread_content_meta_reads_time_and_url():
     assert weread.content_meta('nope')['published'] is None
 
 
+@pytest.mark.parametrize(('og_markup', 'expected'), [
+    ('<div data-property="og:url" content="https://mp.weixin.qq.com/s/wrong"></div>', ''),
+    ('<meta content="https://mp.weixin.qq.com/s/right" property="og:url">', 'https://mp.weixin.qq.com/s/right'),
+    ('<meta data-property="og:url" content="https://mp.weixin.qq.com/s/wrong">', ''),
+    ('<!-- <meta property="og:url" content="https://mp.weixin.qq.com/s/wrong"> -->', ''),
+    ('<script>`<meta property="og:url" content="https://mp.weixin.qq.com/s/wrong">`</script>', ''),
+    ('<textarea><meta property="og:url" content="https://mp.weixin.qq.com/s/wrong"></textarea>', ''),
+])
+def test_weread_content_meta_requires_actual_og_url_element(og_markup, expected):
+    from rebang.bloggers import weread
+
+    assert weread.content_meta(f"{og_markup} ori_create_time: '1794670399'") == {
+        'published': 1794670399, 'url': expected,
+    }
+
+
 @pytest.mark.parametrize(('tag', 'expected'), [
     ('https://mp.weixin.qq.com/s?__biz=TEST==&amp;mid=1#rd', 'https://mp.weixin.qq.com/s?__biz=TEST==&mid=1'),
     ('https://mp.weixin.qq.com/s/Original-1', 'https://mp.weixin.qq.com/s/Original-1'),
@@ -1140,8 +1156,8 @@ def test_weread_cover_only_uses_valid_original_links(tag, expected):
     assert posts[0]['published_at'] == runmod.iso(datetime.fromtimestamp(1794670399, NOW.tzinfo))
 
 
-@pytest.mark.parametrize('first_content_fails', [False, True])
-def test_weread_cover_content_reuse_is_scoped_to_one_round(tmp_path, monkeypatch, first_content_fails):
+@pytest.mark.parametrize('first_failure', [None, 'network', 'time_missing', 'time_out_of_range'])
+def test_weread_cover_content_reuse_is_scoped_to_one_round(tmp_path, monkeypatch, first_failure):
     from rebang.bloggers import weread
 
     accounts = [{'handle': name, 'name': name, 'book_id': name} for name in ('first', 'second', 'list')]
@@ -1178,14 +1194,27 @@ def test_weread_cover_content_reuse_is_scoped_to_one_round(tmp_path, monkeypatch
         def get_text(url, **kwargs):
             calls.append(url)
             assert url == content_request
-            if first_content_fails and round_number == 1 and calls.count(content_request) == 1:
-                raise weread.WereadError('network')
+            if round_number == 1 and calls.count(content_request) == 1:
+                if first_failure == 'network':
+                    raise weread.WereadError('network')
+                if first_failure == 'time_missing':
+                    return '<meta property="og:url" content="https://mp.weixin.qq.com/s/ignored">'
+                if first_failure == 'time_out_of_range':
+                    return "ori_create_time: '999999999999'"
             return f'<meta property="og:url" content="{original}"> ori_create_time: \'1794505217\''
 
         config.weread_get_text = get_text
         result = runmod.run(('wechat',), http=fake_http(), now=NOW + timedelta(hours=round_number),
                             previous=previous, opts=config, sleep=lambda _: None)
-        failed_first = first_content_fails and round_number == 1
+        failed_first = first_failure is not None and round_number == 1
+        first, second, _ = result['platforms'][0]['accounts']
+        assert first['status'] == ('error' if failed_first else 'ok')
+        if failed_first:
+            assert first['last_ok_at'] is None
+            assert first['error'] == 'parse'
+            assert first.get('detail') == {'network': 'network', 'time_missing': 'content_time_missing',
+                                           'time_out_of_range': None}[first_failure]
+        assert second['status'] == 'ok'
         expected = [book_requests[0], cover_requests[0], content_request, book_requests[1], cover_requests[1]]
         assert calls == expected + ([content_request] if failed_first else []) + [book_requests[2]]
         sources = ['second'] if failed_first else ['first', 'second']

@@ -26,6 +26,7 @@ import sys
 import tempfile
 import time
 from datetime import datetime, timedelta, timezone
+from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import quote, urlencode
 
@@ -313,16 +314,31 @@ def cover_row(data):
             'url': short_url(rid), 'avatar': avatar, 'display_name': str(data.get('name') or '').strip()}
 
 
+class _OgUrlParser(HTMLParser):
+    # These elements also contain text rather than nested HTML tags.
+    CDATA_CONTENT_ELEMENTS = (*HTMLParser.CDATA_CONTENT_ELEMENTS, 'title', 'textarea')
+
+    def __init__(self):
+        super().__init__()
+        self.content = ''
+
+    def handle_starttag(self, tag, attrs):
+        if tag == 'meta' and not self.content:
+            attributes = dict(reversed(attrs))  # HTML keeps the first of any duplicate attributes.
+            if attributes.get('property') == 'og:url':
+                self.content = attributes.get('content') or ''
+
+
 def content_meta(html):
     """从 /web/mp/content 的 HTML 里取发布时间（unix 秒）和原文链接。没有时间就返回 published=None。"""
     out = {'published': None, 'url': ''}
     if not html:
         return out
-    m = re.search(r'property="og:url" content="([^"]+)"', html) or re.search(r'og:url" content="([^"]+)"', html)
-    if m:
-        url = m.group(1).replace('&amp;', '&').split('#', 1)[0]
-        if _ARTICLE_URL.fullmatch(url):
-            out['url'] = url
+    parser = _OgUrlParser()
+    parser.feed(html)
+    url = parser.content.split('#', 1)[0]
+    if _ARTICLE_URL.fullmatch(url):
+        out['url'] = url
     for pat in (r"ori_create_time:\s*'(\d+)'", r"create_timestamp:\s*'(\d+)'",
                 r'"publish_time"\s*:\s*(\d+)', r'publish_time%22%3A(\d+)', r'\bct\s*=\s*"(\d+)"'):
         m = re.search(pat, html)
@@ -404,12 +420,13 @@ def wechat_posts(account, platform, fetched_at, session, get=http_json, get_text
             # A failed read still lets the runner retain old content and last_ok_at.
             if not meta['published']:
                 raise WereadError('content_time_missing')
-            if round_content_meta is not None:
-                round_content_meta[review_id] = meta
         row['published'] = meta['published']
         row['url'] = meta['url'] or row['url']
         rows = [row]
     posts = _to_posts(rows, account, platform, fetched_at)[:limit]
+    # Conversion can still reject a parsed timestamp; don't cache until it succeeds.
+    if via == 'cover' and round_content_meta is not None:
+        round_content_meta[review_id] = meta
     return posts, via
 
 
