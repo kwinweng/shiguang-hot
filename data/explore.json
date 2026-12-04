@@ -1,6 +1,20 @@
 {
   "messages": [
     {
+      "category": "苹果数码",
+      "day": "2026-12-04",
+      "id": "trial-8211c360a78c42c22bba",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/12/apple-tv-bbc-iplayer.jpg?quality=82&strip=all&w=1405",
+      "link": "https://9to5mac.com/2026/12/04/bbc-iplayer-for-apple-tv-finally-supports-4k/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "The BBC iPlayer app for Apple TV is getting a long-awaited update today that finally brings support for 4K playback. It also includes a handful of other changes to the user interface and navigation. more…",
+      "text": "The BBC iPlayer app for Apple TV is getting a long-awaited update today that finally brings support for 4K playback. It also includes a handful of other changes to the user interface and navigation. more…",
+      "time": "2026-12-04T13:29:06+00:00",
+      "title": "BBC iPlayer for Apple TV finally supports 4K"
+    },
+    {
       "category": "观星",
       "day": "2026-12-04",
       "id": "trial-9be062c89ed49a3a3c65",
@@ -27,6 +41,20 @@
       "text": "#去年今日 · 2025-12-07\n搭配使用群晖和飞牛，我找到了 NAS 方案的理想形态\n作者：Justinye233\n中年三宝：NAS、路由器、充电头。不知不觉间我也深陷其中，一路越折腾越停不下来。",
       "time": "2026-12-04T12:31:53+00:00",
       "title": "#去年今日 · 2025-12-07"
+    },
+    {
+      "category": "影视",
+      "day": "2026-12-04",
+      "id": "trial-122d2dceadda7221ff4a",
+      "image": "https://www.whats-on-netflix.com/wp-content/uploads/2026/01/NEMESI-101-Unit-00116R2.jpg",
+      "link": "https://www.whats-on-netflix.com/news/january-premiere-date-and-first-trailer-revealed-for-netflix-italian-thriller-turn-of-fate/",
+      "section": "play",
+      "source": "whats-on-netflix",
+      "source_name": "What's on Netflix",
+      "summary": "A dangerous game is afoot in the new premium thriller series Turn Of Fate (Némesi). Here is everything in store for that upcoming project. The Italian line-up on Netflix will start, on the scripted front,...",
+      "text": "A dangerous game is afoot in the new premium thriller series Turn Of Fate (Némesi). Here is everything in store for that upcoming project. The Italian line-up on Netflix will start, on the scripted front,...",
+      "time": "2026-12-04T12:22:56+00:00",
+      "title": "January Premiere Date And First Trailer Revealed For Netflix Italian Thriller Turn Of Fate"
     },
     {
       "category": "苹果数码",

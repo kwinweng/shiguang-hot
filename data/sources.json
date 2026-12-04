@@ -5014,8 +5014,24 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-04T21:02:53+08:00",
+      "last_update": "2026-12-04T21:33:18+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-04",
+          "hot": false,
+          "hour": "2026-12-04 21:00",
+          "id": "844623cb254ee00de803",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33544",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "根据中国工业和信息化部提出的方案，为遏制其所称的 “过度情感陪伴”，人形机器人将被要求持续提醒使用者，它们实际上并非人类。此外，在人类与人形机器人之间发生身体接触之前，使用者也要事先表示同意。工信部表示：“行业长期缺少统一刚性的伦理规范。”工信部表示，人形机器人正“快速”进入中国家庭，在长者照护、医疗需求及儿童看护等方面提供协助。该部门指出，现行标准未能充分考虑人形机器人的独特特征，例如类人互动、情感模拟，以及其在长者照护等高风险场景中的应用。若建议方案生效，机器人将配备 “一键”停用功能，以关闭情感模式，防止使用者对机器人产生 “情感依赖”。\n\n—— BBC",
+          "text": "根据中国工业和信息化部提出的方案，为遏制其所称的 “过度情感陪伴”，人形机器人将被要求持续提醒使用者，它们实际上并非人类。此外，在人类与人形机器人之间发生身体接触之前，使用者也要事先表示同意。工信部表示：“行业长期缺少统一刚性的伦理规范。”工信部表示，人形机器人正“快速”进入中国家庭，在长者照护、医疗需求及儿童看护等方面提供协助。该部门指出，现行标准未能充分考虑人形机器人的独特特征，例如类人互动、情感模拟，以及其在长者照护等高风险场景中的应用。若建议方案生效，机器人将配备 “一键”停用功能，以关闭情感模式，防止使用者对机器人产生 “情感依赖”。\n\n—— BBC",
+          "time": "2026-12-04T21:33:18+08:00",
+          "title": "中国提新规 拟限制人类与机器人建立情感关系",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-04",
@@ -5291,7 +5307,7 @@
         {
           "category": "科技",
           "day": "2026-12-04",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-04 11:00",
           "id": "6a38271b8784a7128391",
           "image": "",
@@ -14971,7 +14987,7 @@
         {
           "category": "科技",
           "day": "2026-11-05",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-05 09:00",
           "id": "85dab354b36d7ea871e9",
           "image": "",
@@ -25178,10 +25194,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 151,
+      "seven_day_count": 152,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 27,
+      "today_count": 28,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -27936,8 +27952,72 @@
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-04T21:01:15+08:00",
+      "last_update": "2026-12-04T22:00:06+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-04",
+          "hot": false,
+          "hour": "2026-12-04 22:00",
+          "id": "ac2744c1846278755546",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497487",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "（Semafor）",
+          "text": "（Semafor）",
+          "time": "2026-12-04T22:00:06+08:00",
+          "title": "英伟达料将推迟发布10-Q文件",
+          "type": "telegram"
+        },
+        {
+          "category": "财经",
+          "day": "2026-12-04",
+          "hot": false,
+          "hour": "2026-12-04 21:00",
+          "id": "a39189d28b075d6a14bb",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497486",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "•美国11月非农就业人口下降0.6万人，预期新增9万人，失业率意外下降至4%。",
+          "text": "•美国11月非农就业人口下降0.6万人，预期新增9万人，失业率意外下降至4%。",
+          "time": "2026-12-04T21:40:17+08:00",
+          "title": "📊 经济数据汇总",
+          "type": "telegram"
+        },
+        {
+          "category": "国际",
+          "day": "2026-12-04",
+          "hot": false,
+          "hour": "2026-12-04 21:00",
+          "id": "dedfcd67ca1259ea11d9",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497485",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "尽管经济扩张强劲，但美国雇主11月意外减少职位，失业率下降，这延续了今年以来就业数据波动不定的走势。该报告显示，尽管企业投资强劲、公司利润大幅增长，但就业增长仍呈现月度波动特征。市场普遍预期美联储下周会议将加息，但若劳动力市场持续走弱，未来几个月进一步加息的前景可能减弱。就业岗位减少主要集中在休闲酒店业以及运输和仓储业。而医疗保健和社会救助行业继续增加岗位，该领域近年来贡献了大部分就业增长。",
+          "text": "尽管经济扩张强劲，但美国雇主11月意外减少职位，失业率下降，这延续了今年以来就业数据波动不定的走势。该报告显示，尽管企业投资强劲、公司利润大幅增长，但就业增长仍呈现月度波动特征。市场普遍预期美联储下周会议将加息，但若劳动力市场持续走弱，未来几个月进一步加息的前景可能减弱。就业岗位减少主要集中在休闲酒店业以及运输和仓储业。而医疗保健和社会救助行业继续增加岗位，该领域近年来贡献了大部分就业增长。",
+          "time": "2026-12-04T21:40:09+08:00",
+          "title": "美国非农数据速评",
+          "type": "telegram"
+        },
+        {
+          "category": "财经",
+          "day": "2026-12-04",
+          "hot": false,
+          "hour": "2026-12-04 21:00",
+          "id": "740115fffd390ee559f5",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497484",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "🌍 其他\n•加拿大11月失业率6.4%，预期 6.7%，前值 6.7%。\n\n🌍 美国\n•美国11月非农就业人口变动 -0.6万人，预期 9万人，前值 16.5万人。\n•美国11月失业率4%，预期 4.1%，前值 4.1%。\n•美国11月私营部门就业人口变动 0.6万人，预期 8.9万人，前值 15.9万人。",
+          "text": "🌍 其他\n•加拿大11月失业率6.4%，预期 6.7%，前值 6.7%。\n\n🌍 美国\n•美国11月非农就业人口变动 -0.6万人，预期 9万人，前值 16.5万人。\n•美国11月失业率4%，预期 4.1%，前值 4.1%。\n•美国11月私营部门就业人口变动 0.6万人，预期 8.9万人，前值 15.9万人。",
+          "time": "2026-12-04T21:30:32+08:00",
+          "title": "📊 经济数据汇总",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-04",
@@ -69044,17 +69124,49 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 214,
+      "seven_day_count": 218,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 47,
+      "today_count": 51,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
     {
       "id": "CE_Observe",
-      "last_update": "2026-12-04T12:16:46+08:00",
+      "last_update": "2026-12-04T22:03:54+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-04",
+          "hot": false,
+          "hour": "2026-12-04 22:00",
+          "id": "f578abede909f278dde6",
+          "image": "",
+          "link": "https://t.me/CE_Observe/44863",
+          "source": "CE_Observe",
+          "source_name": "每日消费电子观察",
+          "summary": "多家机构此前测试发现，部分面向儿童的 AI 聊天玩具会与测试者谈论性、药物、政治与恋物等不当话题，还会给出点火柴、磨刀、寻找药片等危险指引。",
+          "text": "多家机构此前测试发现，部分面向儿童的 AI 聊天玩具会与测试者谈论性、药物、政治与恋物等不当话题，还会给出点火柴、磨刀、寻找药片等危险指引。",
+          "time": "2026-12-04T22:03:54+08:00",
+          "title": "亚马逊下架大部分儿童AI玩具，售前须过安全审批",
+          "type": "telegram"
+        },
+        {
+          "category": "其他",
+          "day": "2026-12-04",
+          "hot": false,
+          "hour": "2026-12-04 21:00",
+          "id": "b4cc994fdaa3e337452f",
+          "image": "",
+          "link": "https://t.me/CE_Observe/44862",
+          "source": "CE_Observe",
+          "source_name": "每日消费电子观察",
+          "summary": "“这么说吧，只要是人体体液，总会以某种方式弄到座椅上。”",
+          "text": "“这么说吧，只要是人体体液，总会以某种方式弄到座椅上。”",
+          "time": "2026-12-04T21:42:25+08:00",
+          "title": "马斯克坦言无人驾驶出租车难题：乘客会做难以启齿的事",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-04",
@@ -73506,7 +73618,7 @@
         {
           "category": "科技",
           "day": "2026-11-04",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-04 22:00",
           "id": "25df360490c82354cb77",
           "image": "",
@@ -78129,17 +78241,33 @@
         }
       ],
       "name": "每日消费电子观察",
-      "seven_day_count": 48,
+      "seven_day_count": 50,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 3,
       "type": "telegram",
       "url": "https://t.me/CE_Observe"
     },
     {
       "id": "freechinese",
-      "last_update": "2026-12-04T17:42:53+08:00",
+      "last_update": "2026-12-04T22:04:57+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-04",
+          "hot": false,
+          "hour": "2026-12-04 22:00",
+          "id": "ef67f2dcebf52f1b0445",
+          "image": "media/freechinese/113780_1.webp",
+          "link": "https://t.me/freechinese/113780",
+          "source": "freechinese",
+          "source_name": "FREE 中文",
+          "summary": "苍井空对中国留学生将19岁日本女大学生推下铁轨致其死亡一事的看法",
+          "text": "苍井空对中国留学生将19岁日本女大学生推下铁轨致其死亡一事的看法",
+          "time": "2026-12-04T22:04:57+08:00",
+          "title": "苍井空对中国留学生将19岁日本女大学生推下铁轨致其死亡一事的看法",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-04",
@@ -94302,10 +94430,10 @@
         }
       ],
       "name": "FREE 中文",
-      "seven_day_count": 117,
+      "seven_day_count": 118,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 17,
+      "today_count": 18,
       "type": "telegram",
       "url": "https://t.me/freechinese"
     },
@@ -105177,7 +105305,7 @@
         {
           "category": "国际",
           "day": "2026-11-04",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-04 21:00",
           "id": "b53ae06629683e95811b",
           "image": "",
@@ -121960,8 +122088,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-04T20:19:21+08:00",
+      "last_update": "2026-12-04T21:21:27+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-04",
+          "hot": false,
+          "hour": "2026-12-04 21:00",
+          "id": "b52d8f906dea511d4428",
+          "image": "media/zaihuapd/45568_1.webp",
+          "link": "https://t.me/zaihuapd/45568",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "京沪高铁上调京沪高速线、合蚌高速线动车组价格 京沪高铁称，京沪高速线和合蚌高速线开行的时速 300~350 km/h、200~250 km/h 及以下动车组列车，公布票价上浮 20%。 各站间执行票价将以公布票价为上限，并在此基础上实行不同幅度折扣浮动。公司称，此次调整对业绩影响存在一定不确定性。 上海证券交易所 🌸 在花频道 · 茶馆讨论 · 投稿通道",
+          "text": "京沪高铁上调京沪高速线、合蚌高速线动车组价格 京沪高铁称，京沪高速线和合蚌高速线开行的时速 300~350 km/h、200~250 km/h 及以下动车组列车，公布票价上浮 20%。 各站间执行票价将以公布票价为上限，并在此基础上实行不同幅度折扣浮动。公司称，此次调整对业绩影响存在一定不确定性。 上海证券交易所 🌸 在花频道 · 茶馆讨论 · 投稿通道",
+          "time": "2026-12-04T21:21:27+08:00",
+          "title": "京沪高铁上调京沪高速线、合蚌高速线动车组价格 京沪高铁称，京沪高速线和合蚌高速线开行的时速 300~350 km/h、200~250 km/h 及以下动车组列车，公布票价上…",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-04",
@@ -121981,7 +122125,7 @@
         {
           "category": "科技",
           "day": "2026-12-04",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-04 19:00",
           "id": "603c4125c3a58bc887c1",
           "image": "",
@@ -131917,7 +132061,7 @@
         {
           "category": "财经",
           "day": "2026-11-04",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-04 21:00",
           "id": "a09663be739610aeb9b1",
           "image": "",
@@ -131933,7 +132077,7 @@
         {
           "category": "科技",
           "day": "2026-11-04",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-04 21:00",
           "id": "939e406e45704d0bbf85",
           "image": "",
@@ -140764,10 +140908,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 151,
+      "seven_day_count": 152,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 18,
+      "today_count": 19,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -141658,7 +141802,7 @@
           "hot": false,
           "hour": "2026-11-20 22:00",
           "id": "3f8f85ccc91dabaaf000",
-          "image": "media/NewlearnerChannel/16159_1.webp",
+          "image": "",
           "link": "https://t.me/NewlearnerChannel/16159",
           "source": "NewlearnerChannel",
           "source_name": "Newlearnerの自留地",
@@ -145644,8 +145788,40 @@
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-04T20:30:27+08:00",
+      "last_update": "2026-12-04T21:52:32+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-04",
+          "hot": false,
+          "hour": "2026-12-04 21:00",
+          "id": "27a0e59c923ae2dee7bc",
+          "image": "",
+          "link": "https://t.me/OneMillion_AI/6373",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "AI 推理平台 Baseten 敲定 30 亿美元 G 轮融资，比 10 月底传出的 20 亿美元方案多募了一半，由 Sands Capital 和 Altimeter Capital 联合领投，英伟达、Alphabet 旗下 CapitalG 等超 20 家机构跟投。\n\n本轮沿用双档定价，估值分 260 亿和 300 亿美元两档；今年 1 月公司估值还只有 50 亿美元，6 月升至 130 亿美元，不到一年已达到年初的 6 倍。\n\nBaseten 的年化收入（ARR）已增至 6 月 F 轮时的 3 倍，企业级业务单季环比增长 6 倍。过去 12 个月净美元留存率超过 400%，意味着老客户今年在平台上的花费平均达到去年的四倍以上。目前 Canva、Cognition、Coinbase、Datadog 和 HubSpot 等公司都在上面运行线上 AI 模型。\n\n越来越多企业开始按任务混用多款开源权重模型，减少对单一闭源模型 API 的依赖。Baseten 横跨全球 20 多家云厂商和上百个算力集群调度 GPU 算力，专门替企业把多模型业务稳定跑在线上；官方称，企业切到开源权重模型后，在",
+          "text": "AI 推理平台 Baseten 敲定 30 亿美元 G 轮融资，比 10 月底传出的 20 亿美元方案多募了一半，由 Sands Capital 和 Altimeter Capital 联合领投，英伟达、Alphabet 旗下 CapitalG 等超 20 家机构跟投。\n\n本轮沿用双档定价，估值分 260 亿和 300 亿美元两档；今年 1 月公司估值还只有 50 亿美元，6 月升至 130 亿美元，不到一年已达到年初的 6 倍。\n\nBaseten 的年化收入（ARR）已增至 6 月 F 轮时的 3 倍，企业级业务单季环比增长 6 倍。过去 12 个月净美元留存率超过 400%，意味着老客户今年在平台上的花费平均达到去年的四倍以上。目前 Canva、Cognition、Coinbase、Datadog 和 HubSpot 等公司都在上面运行线上 AI 模型。\n\n越来越多企业开始按任务混用多款开源权重模型，减少对单一闭源模型 API 的依赖。Baseten 横跨全球 20 多家云厂商和上百个算力集群调度 GPU 算力，专门替企业把多模型业务稳定跑在线上；官方称，企业切到开源权重模型后，在 Baseten 上运行的总拥有成本最高可省 70%。\n\n随着企业需求升温，Baseten 近期把产品线从单纯的模型推理托管扩展到全流程运营，接连推出三款新工具：\n\n1. Grid：作为企业统一网关与路由，管控用量并把代码等任务分发给最合适的闭源或开源模型；\n2. Sandboxes：提供带状态、虚拟机隔离的沙箱，让 AI 智能体在长周期任务中安全运行代码；\n3. Loops：无服务器后训练工具，让团队直接用自有数据对开源权重模型做微调和强化学习，无需自建训练集群。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-04T21:52:32+08:00",
+          "title": "Baseten敲定30亿美元G轮融资，估值冲上300亿美元达年初6倍",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-04",
+          "hot": false,
+          "hour": "2026-12-04 21:00",
+          "id": "e5a8dccb23ce2ee3c11b",
+          "image": "",
+          "link": "https://t.me/OneMillion_AI/6372",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "AI 客服公司 Decagon 公布了自研后训练模型 Arcus，参数规模超过 5000 亿，已用于驱动旗下的聊天、电邮和语音客服智能体。在同步开源的客服流程基准 adherence-bench 上，Arcus 取得 75.6% 的通过率，高于 GPT-6.2 Sol 和 Claude Opus 5.5，估算单任务成本和响应延迟都大幅低于两者。\n\nadherence-bench 包含 5 家虚拟企业的 100 项多轮客服任务，每项测 5 轮，既看退款金额这类最终结果，也逐项核查智能体是否先核验身份、拿到授权再调用工具。在统一基础框架与高推理强度下，Arcus 按基准口径估算的单任务成本为 0.0107 美元、中位响应 1.55 秒；实际生产环境叠加定制小模型投机解码加速等优化后，端到端中位响应压到 800 毫秒，足以支撑实时语音对话。\n\n同等测试条件下，GPT-6.2 Sol 通过率 73.6%，估算成本是 Arcus 的 4 倍、响应 2.82 秒；Claude Opus 5.5 通过率 68.8%，成本接近 Arcus 的 15 倍、响应 4.48 秒。榜单上 Gemini 4 C",
+          "text": "AI 客服公司 Decagon 公布了自研后训练模型 Arcus，参数规模超过 5000 亿，已用于驱动旗下的聊天、电邮和语音客服智能体。在同步开源的客服流程基准 adherence-bench 上，Arcus 取得 75.6% 的通过率，高于 GPT-6.2 Sol 和 Claude Opus 5.5，估算单任务成本和响应延迟都大幅低于两者。\n\nadherence-bench 包含 5 家虚拟企业的 100 项多轮客服任务，每项测 5 轮，既看退款金额这类最终结果，也逐项核查智能体是否先核验身份、拿到授权再调用工具。在统一基础框架与高推理强度下，Arcus 按基准口径估算的单任务成本为 0.0107 美元、中位响应 1.55 秒；实际生产环境叠加定制小模型投机解码加速等优化后，端到端中位响应压到 800 毫秒，足以支撑实时语音对话。\n\n同等测试条件下，GPT-6.2 Sol 通过率 73.6%，估算成本是 Arcus 的 4 倍、响应 2.82 秒；Claude Opus 5.5 通过率 68.8%，成本接近 Arcus 的 15 倍、响应 4.48 秒。榜单上 Gemini 4 Carbon（86.4%）、Gemini 4 Hydrogen（84.2%）、Claude Fable 5.2（82.8%）和 GPT-6.2 Astra（81.6%）绝对分数更高，但单任务成本是 Arcus 的 11 倍到 55 倍，响应时间拉长到 4.6 秒至 22.7 秒。\n\n通用大模型在客服场景里靠改提示词很难根治流程违规，Decagon 直接对一款 5000 亿以上参数的预训练模型做了全参数后训练。团队把线上抓到的错例转化为带状态的模拟环境，让另一个模型扮演会犹豫、反悔的顾客，先用多轮强化学习把合规扣分和压缩多余思考一起训进模型，再用自蒸馏给对照模型补上提示，对顽固出错的单个回复做定向纠偏。\n\n本次开源的只有 adherence-bench 基准，Arcus 权重不对外开放，Decagon 也未透露所选用的具体基座模型。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-04T21:45:59+08:00",
+          "title": "Decagon推出5000亿参数客服模型Arcus，流程遵循率超过GPT-6.2 Sol与Claude Opus 5.5",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-04",
@@ -154641,7 +154817,7 @@
         {
           "category": "财经",
           "day": "2026-11-05",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-05 14:00",
           "id": "ab7587f083b44cf160a5",
           "image": "",
@@ -154817,7 +154993,7 @@
         {
           "category": "科技",
           "day": "2026-11-05",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-05 09:00",
           "id": "f480c0c20a37e9cbdd9f",
           "image": "",
@@ -158784,10 +158960,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 135,
+      "seven_day_count": 137,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 18,
+      "today_count": 20,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
