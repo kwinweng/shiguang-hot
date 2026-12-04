@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from rebang.bloggers import run as runmod
+from rebang.bloggers.common import summary_of
 from rebang.bloggers.feed import FeedError, feed_posts
 from rebang.bloggers.x import load_dump, x_posts
 from rebang.contract.schema import load_bloggers, validate_item, validate_items_envelope
@@ -387,6 +388,73 @@ def test_blog_failure_keeps_previous_items_with_date(tmp_path):
     kept = [i for i in env['items'] if i['source_id'] == 'blog-simonw']
     assert kept and all(i['fetched_at'] == good['generated_at'] for i in kept)
     assert validate_items_envelope(env) == []
+
+
+@pytest.mark.parametrize('pid', ['blog', 'youtube'])
+@pytest.mark.parametrize('hit_field', ['body', 'summary'])
+def test_retained_feed_posts_read_cache_without_expanding_fresh_queue(tmp_path, monkeypatch, pid, hit_field):
+    source = platform(pid)
+    monkeypatch.setattr(runmod, 'load_bloggers', lambda: {
+        'platforms': [dict(source, accounts=source['accounts'][:1])],
+    })
+    words = 'A synthetic feed entry with enough text to truncate. ' * 15
+    xml = f'''<feed xmlns="http://www.w3.org/2005/Atom"
+        xmlns:yt="http://www.youtube.com/xml/schemas/2015"
+        xmlns:media="http://search.yahoo.com/mrss/">
+        <entry><id>fixture</id><title>Synthetic title</title>
+        <published>{NOW.isoformat()}</published><link href="https://example.invalid/fixture"/>
+        <content>{words}</content><yt:videoId>example1234</yt:videoId>
+        <media:group><media:description>{words.strip()}</media:description></media:group>
+        </entry></feed>'''.encode()
+    path = tmp_path / 'cache.json'
+    cache = Cache(path)
+    first = runmod.run((pid,), http=lambda _: xml, now=NOW, opts=opts(
+        tmp_path, translator=Translator('cache', cache)))
+    old, = first['items']
+    assert old['summary'] == summary_of(old['body']) and old['summary'] != old['body']
+    assert old['translated'] is False
+    assert {(row['src'], row['kind']) for row in cache.pending.values()} == {
+        (old['title'], 'title'), (old['summary'], 'summary'),
+    }
+
+    zh = '第一段的合成译文。\n\n第二段的合成译文。' * 20 if hit_field == 'body' else '独立摘要译文'
+    cache.put(old[hit_field], 'en', zh, 'fixture')
+    cache.save()
+    before = (path.read_bytes(), cache.pending_path.read_bytes())
+
+    def unexpected(*args, **kwargs):
+        pytest.fail('retained feed posts must not enqueue, invoke a model, or save the translation cache')
+
+    cache = Cache(path)
+    translator = Translator('openai-compatible', cache)
+    monkeypatch.setattr(translator, 'translate_detailed', unexpected)
+    monkeypatch.setattr(cache, 'want', unexpected)
+    monkeypatch.setattr(cache, 'save', unexpected)
+
+    def second_fetch(_):
+        if pid == 'blog':
+            raise FeedError('http_5xx')
+        return b'<feed xmlns="http://www.w3.org/2005/Atom"/>'
+
+    second = runmod.run((pid,), http=second_fetch, now=NOW + timedelta(minutes=1), previous=first,
+                        opts=opts(tmp_path, translator=translator))
+    assert validate_items_envelope(second) == []
+    card, = second['items']
+    assert card['translated'] is True
+    assert card['translation']['title'] == old['title']
+    if hit_field == 'body':
+        assert card['translation']['body'] == zh
+        assert card['translation']['summary'] == summary_of(zh)
+        assert not card['translation'].get('body_pending')
+    else:
+        assert card['translation']['summary'] == zh
+        assert 'body' not in card['translation']
+        assert card['translation']['body_pending'] is True
+    assert {k: v for k, v in card.items() if k not in ('translated', 'translation')} == {
+        k: v for k, v in old.items() if k != 'translated'
+    }
+    assert old['translated'] is False and 'translation' not in old
+    assert (path.read_bytes(), cache.pending_path.read_bytes()) == before
 
 
 def test_platform_filter_keeps_other_platforms_from_previous(tmp_path):
