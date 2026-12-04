@@ -4,9 +4,11 @@ from datetime import datetime, timedelta, timezone
 import pytest
 
 from rebang.bloggers import __main__ as cli
-from rebang.bloggers.run import Options, run
-from rebang.contract.schema import load_bloggers
+from rebang.bloggers.common import summary_of
+from rebang.bloggers.run import Options, load_previous, run, write_atomic
+from rebang.contract.schema import load_bloggers, validate_items_envelope
 from rebang.site.health import build_health
+from rebang.translate import Cache, Translator, text_key
 
 NOW = datetime(2026, 12, 1, 3, 50, tzinfo=timezone.utc)
 HANDLES = [a['handle'] for p in load_bloggers()['platforms'] if p['id'] == 'x' for a in p['accounts']]
@@ -28,6 +30,98 @@ def package(root, when=NOW, posts=(), failed=(), **changes):
 
 def collect(root, previous=None, now=NOW):
     return run(('x',), now=now, previous=previous, opts=Options(x_inbox=root))
+
+
+@pytest.mark.parametrize('reuse', ['same-package', 'same-second', 'expired', 'keep-recent', 'failure'])
+def test_retained_posts_read_completed_translations_without_scheduling(tmp_path, monkeypatch, reuse):
+    inbox = tmp_path / 'inbox'
+    inbox.mkdir()
+    raw = [post('123', text='A longer synthetic example. ' * 24),
+           post('124', text='Another lengthy synthetic post. ' * 24),
+           post('125', text='A synthetic post with no translation.')]
+    package(inbox, posts=raw)
+    path = tmp_path / 'cache.json'
+    cache = Cache(path)
+    cache.put(summary_of(raw[0]['text']), 'en', '已有摘要译文', 'fixture-first')
+    first = run(('x',), now=NOW, opts=Options(x_inbox=inbox, translator=Translator('cache', cache)))
+    by_id = {item['id'].rsplit(':', 1)[1]: item for item in first['items']}
+    assert by_id['123']['translation']['summary'] == '已有摘要译文'
+    assert by_id['123']['translation']['body_pending'] is True
+    assert by_id['124']['translated'] is False
+    cache = Cache(path)
+    for item in by_id.values():
+        assert text_key(item['body']) in cache.pending
+
+    # Legacy comment metadata can be present on a previously published X card.
+    by_id['123']['blogger']['comments'] = [
+        {'handle': 'reply', 'text': 'A synthetic reply with a translation.'},
+        {'handle': 'reply', 'text': 'A synthetic reply without a translation.'},
+        {'handle': 'reply', 'text': 'An already translated reply.', 'text_zh': '已有评论译文'},
+        {'handle': 'reply', 'text': '中文评论'},
+    ]
+    previous_path = tmp_path / 'bloggers.json'
+    write_atomic(previous_path, first)
+    previous = load_previous(previous_path)
+    assert previous is not None
+
+    body_zh = '正文译文第一段。\n\n正文译文第二段。' * 20
+    for pid in ('123', '124'):
+        cache.put(by_id[pid]['body'], 'en', body_zh, 'fixture-body')
+    cache.put(by_id['124']['summary'], 'en', '单独缓存的摘要', 'fixture-summary')
+    cache.put(by_id['123']['blogger']['comments'][0]['text'], 'en', ' 缓存评论译文 ', 'fixture-reply')
+    cache.put(by_id['123']['blogger']['comments'][2]['text'], 'en', '不可覆盖已有评论', 'fixture-reply')
+    cache.put('中文评论', 'en', '不可翻译中文评论', 'fixture-reply')
+    cache.save()
+    pending_before = cache.pending_path.read_bytes()
+    cache_before = path.read_bytes()
+
+    def unexpected(*args, **kwargs):
+        pytest.fail('retained cards must not fetch, enqueue, call a model, or save the cache')
+
+    cache = Cache(path)
+    translator = Translator('openai-compatible', cache)
+    monkeypatch.setattr(translator, '_openai', unexpected)
+    monkeypatch.setattr(cache, 'want', unexpected)
+    save_calls = []
+    monkeypatch.setattr(cache, 'save', lambda: save_calls.append(True))
+    now = NOW if reuse == 'same-second' else NOW + timedelta(minutes=2)
+    if reuse == 'expired':
+        now = NOW + timedelta(hours=37)
+    options = Options(x_inbox=inbox, translator=translator)
+    if reuse in ('keep-recent', 'failure'):
+        options = Options(translator=translator)
+    if reuse == 'keep-recent':
+        dump = tmp_path / 'empty-dump'
+        dump.mkdir()
+        (dump / 'posts.json').write_text('{"data": [], "includes": {"users": []}}')
+        (dump / '_dump.json').write_text(json.dumps({'generated_at': now.isoformat()}))
+        options.x_dump = dump
+
+    latest = run(('x',), http=unexpected, now=now, previous=previous, opts=options)
+    assert validate_items_envelope(latest) == []
+    first_item, second_item, miss = (next(item for item in latest['items'] if item['id'].endswith(f':{pid}'))
+                                    for pid in ('123', '124', '125'))
+    assert first_item['translation'] == {
+        'title': '', 'summary': '已有摘要译文', 'body': body_zh, 'engine': 'fixture-first', 'label': '机器翻译',
+    }
+    assert second_item['translated'] is True
+    assert second_item['translation']['summary'] == summary_of(body_zh)
+    assert [reply.get('text_zh') for reply in first_item['blogger']['comments']] == [
+        '缓存评论译文', None, '已有评论译文', None,
+    ]
+    assert [item['id'] for item in latest['items']] == [item['id'] for item in previous['items']]
+    for item, old in zip(latest['items'], previous['items']):
+        assert {key: value for key, value in item.items() if key not in ('translation', 'translated', 'blogger')} == {
+            key: value for key, value in old.items() if key not in ('translation', 'translated', 'blogger')
+        }
+    assert miss == by_id['125']
+    assert previous == first
+    assert account(latest, 'karpathy')['status'] == {
+        'same-package': 'ok', 'same-second': 'ok', 'expired': 'error', 'keep-recent': 'ok', 'failure': 'not_configured',
+    }[reuse]
+    assert not save_calls
+    assert cache.pending_path.read_bytes() == pending_before
+    assert path.read_bytes() == cache_before
 
 
 def account(result, handle):
