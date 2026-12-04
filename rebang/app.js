@@ -163,6 +163,7 @@
     toast: (t) => toast(t),
     fetch: (u, o) => fetch(u, o),
     publicationId: () => meta?.publication_id,
+    searchVersion: () => JSON.stringify([meta?.publication_id, meta?.built_at, meta?.blogger_revision]),
     resolveFavorite: findItem,
     searchButton: null,
     canOpenSearch: () => !articleOpen && !zoom.open && !$('#healthView').open,
