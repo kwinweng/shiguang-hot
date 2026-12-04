@@ -86,18 +86,21 @@ function register(name, mountFn) {
   root.Rebang._queue.push([name, mountFn]);
 }
 
-async function loadIndex(ctx) {
+async function readIndex(ctx, publication) {
   if (ctx && Array.isArray(ctx.entries)) return ctx.entries;
   const dataBase = (ctx && ctx.dataBase) || 'data';
   const fn = (ctx && ctx.fetch) || fetch;
-  const publication = ctx?.publicationId?.();
-  if (ctx?.publicationId && !publication) return [];
+  if (ctx?.publicationId && !publication) return null;
   const url = `${dataBase}/search-index.json${publication ? '?publication=' + encodeURIComponent(publication) : ''}`;
   const res = await fn(url, publication ? {cache: 'no-store'} : undefined);
-  if (!res || !res.ok) return [];
+  if (!res || !res.ok) return null;
   const payload = await res.json();
-  if (publication && (payload?.schema !== 'rebang.search-index/1' || payload.publication_id !== publication)) return [];
-  return Array.isArray(payload?.entries) ? payload.entries : [];
+  if (publication && (payload?.schema !== 'rebang.search-index/1' || payload.publication_id !== publication)) return null;
+  return Array.isArray(payload?.entries) ? payload.entries : null;
+}
+
+async function loadIndex(ctx) {
+  return (await readIndex(ctx, ctx?.publicationId?.())) ?? [];
 }
 
 function mount(el, ctx) {
@@ -141,13 +144,14 @@ function mount(el, ctx) {
     return hits;
   }
 
-  let loaded = false;
+  let index = null;
 
   function run() {
     const query = input.value.trim();
-    if (!loaded && query) {
+    if (index?.loading && query) {
       // 索引还在下载：先给出加载提示，下载完成后自动按当前输入重新搜索
       el.dataset.searchQuery = query;
+      el.dataset.searchCount = '0';
       listEl.innerHTML = '<p class="muted" data-search-loading>正在加载搜索索引…</p>';
       return [];
     }
@@ -158,11 +162,12 @@ function mount(el, ctx) {
 
   function open() {
     if (!canOpen()) return;
-    if (el.classList.contains('on')) { input.focus(); return; }
+    if (el.classList.contains('on')) { ensureIndex(); input.focus(); return; }
     ctx?.cancelSearchOpen?.();
     el.classList.add('on');
-    render('', []);
     input.value = '';
+    ensureIndex();
+    render('', []);
     setTimeout(() => { if (el.classList.contains('on') && canOpen()) input.focus(); }, 50);
   }
 
@@ -175,6 +180,7 @@ function mount(el, ctx) {
 
   input.addEventListener('input', () => {
     ctx?.cancelSearchOpen?.();
+    if (!index && input.value.trim()) ensureIndex();
     run();
   });
   closeBtn.addEventListener('click', close);
@@ -195,27 +201,33 @@ function mount(el, ctx) {
     button.addEventListener('click', open);
   }
 
-  let request = 0;
-  function refresh() {
-    const current = ++request;
+  function ensureIndex() {
+    const publication = ctx?.publicationId?.();
+    const version = ctx?.searchVersion?.() ?? publication;
+    if (index && index.version === version && (index.loading || index.loaded)) return index.ready;
+
+    const current = index = {version, loading: true, loaded: false};
     entries = [];
-    loaded = false;
     run();
-    return loadIndex(ctx).catch(() => []).then((list) => {
-      if (current !== request) return [];
-      entries = list.map(webSnapshot);
-      loaded = true;
+    current.ready = readIndex(ctx, publication).then(list => list?.map(webSnapshot)).catch(() => null).then(list => {
+      if (index !== current) return [];
+      current.loading = false;
+      current.loaded = list != null;  // 合法空索引也算已加载；失败和错版可以重试
+      entries = list ?? [];
       run();
       return entries;
     });
+    return current.ready;
   }
-  const ready = refresh();
 
+  render('', []);
   return {
-    open, close, run, refresh,
-    query: (text) => { input.value = text; return run(); },
+    open, close, run,
+    refresh: () => index ? ensureIndex() : Promise.resolve([]),
+    query: (text) => { input.value = text; if (input.value.trim()) ensureIndex(); return run(); },
     getItem: (id) => entries.find((it) => it.id === id) || null,
-    ready, HINT, PLACEHOLDER,
+    get ready() { return index?.ready ?? Promise.resolve([]); },
+    HINT, PLACEHOLDER,
   };
 }
 

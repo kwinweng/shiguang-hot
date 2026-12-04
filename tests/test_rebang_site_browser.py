@@ -1211,6 +1211,87 @@ class SiteBrowserTests(unittest.TestCase):
         self.assertEqual(body.get_by_role('button', name='看原文').count(), 0)
         self.assertNotIn(original, body.inner_html())
 
+    def test_search_index_is_lazy_and_reused_on_same_publication(self):
+        meta = json.loads((self.out / 'data/meta.json').read_text())
+        published = {'schema': 'rebang.search-index/1', 'publication_id': meta['publication_id'], 'entries': []}
+        calls = []
+
+        def serve(route):
+            calls.append(route)
+
+        self.page.route('**/data/meta.json*', lambda route: route.fulfill(json=meta))
+        self.page.route('**/data/search-index.json*', serve)
+        self.open('#/item/tnews365%3A3')
+        self.page.locator('#articleView.on').wait_for()
+        self.assertEqual(len(calls), 0, '详情深链不应该预拉搜索索引')
+        self.page.locator('#btnBack').click()
+        refresh = "document.querySelector('#btnRefresh').click()"
+        unchanged = self.page.get_by_text('没有新内容，已是最新。', exact=False)
+        self.page.evaluate(refresh)
+        unchanged.wait_for()
+        self.assertEqual(len(calls), 0, '从未打开搜索时同版刷新也不取索引')
+        with self.page.expect_request('**/data/search-index.json*'):
+            self.page.locator('#btnSearch').click()
+        self.page.locator('#q').fill('合成搜索词')
+        self.page.locator('[data-search-loading]').wait_for()
+        with self.page.expect_response('**/data/meta.json*'):
+            self.page.evaluate(refresh)
+        calls[0].fulfill(json=published)
+        self.page.locator('[data-search-empty]').wait_for()
+        with self.page.expect_response('**/data/meta.json*'):
+            self.page.evaluate(refresh)
+        unchanged.wait_for()
+        self.page.locator('[data-search-close]').click()
+        self.page.locator('#btnSearch').click()
+        self.page.locator('#q').fill('合成搜索词')
+        self.page.locator('[data-search-empty]').wait_for()
+        self.assertEqual(len(calls), 1, '在途请求和有效的空索引都可以复用')
+
+    def test_search_index_recovers_after_same_publication_http_failure(self):
+        meta = json.loads((self.out / 'data/meta.json').read_text())
+        calls = []
+
+        def serve(route):
+            calls.append(route.request.url)
+            if len(calls) == 1:
+                return route.fulfill(status=503)
+            route.fulfill(json={'schema': 'rebang.search-index/1', 'publication_id': meta['publication_id'],
+                                'entries': [{'id': 'tnews365:3', 'title': '合成恢复搜索'}]})
+
+        self.page.route('**/data/search-index.json*', serve)
+        self.open()
+        self.page.locator('#btnSearch').click()
+        self.page.locator('#q').fill('合成恢复搜索')
+        self.page.locator('[data-search-empty]').wait_for()
+        self.page.evaluate("document.querySelector('#btnRefresh').click()")
+        self.page.locator('[data-search-hit="tnews365:3"]').wait_for()
+        self.assertEqual(len(calls), 2)
+
+    def test_search_index_late_old_response_cannot_replace_current_results(self):
+        meta = json.loads((self.out / 'data/meta.json').read_text())
+        previous = meta['publication_id']
+        held = []
+        previous_url = f'**/data/search-index.json?publication={previous}'
+        current_url = '**/data/search-index.json?publication=next-publication'
+        self.page.route('**/data/meta.json*', lambda route: route.fulfill(json=meta))
+        self.page.route(previous_url, lambda route: held.append(route))
+        self.page.route(current_url, lambda route: route.fulfill(json={
+            'schema': 'rebang.search-index/1', 'publication_id': 'next-publication',
+            'entries': [{'id': 'current:1', 'title': '合成并发搜索'}]}))
+        self.open()
+        with self.page.expect_request(previous_url):
+            self.page.locator('#btnSearch').click()
+        self.page.locator('#q').fill('合成并发搜索')
+        meta['publication_id'] = 'next-publication'
+        self.page.evaluate("document.querySelector('#btnRefresh').click()")
+        self.page.locator('[data-search-hit="current:1"]').wait_for()
+        with self.page.expect_request_finished(lambda request: request.url == held[0].request.url):
+            held[0].fulfill(json={'schema': 'rebang.search-index/1', 'publication_id': previous,
+                                  'entries': [{'id': 'old:1', 'title': '合成并发搜索'}]})
+        self.page.locator('#q').fill('并发搜索')
+        self.assertEqual(self.page.locator('[data-search-hit]').evaluate_all('rows => rows.map(row => row.dataset.searchHit)'),
+                         ['current:1'])
+
     def test_search_and_favorites_require_current_publication(self):
         removed, held, ready = 'bbc-world:archived-1', 'bbc-world:held-1', 'tnews365:3'
         records = [{'id': ident, 'kind': 'news', 'title': '合成发布样本', 'summary': '旧收藏正文'}

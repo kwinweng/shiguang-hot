@@ -95,7 +95,7 @@ test('历史模块已去掉（底栏改为热搜）', () => {
   assert.equal(require('node:fs').existsSync(join(root, 'web-v11/features/history.js')), false);
 });
 
-test('search typed before the index loads re-runs once the index arrives', async () => {
+for (const inputMode of ['typed', 'query API']) test(`search (${inputMode}) re-runs once the index arrives`, async () => {
   function fakeNode() {
     return { innerHTML: '', value: '', dataset: {}, listeners: {},
       addEventListener(type, fn) { this.listeners[type] = fn; }, focus() {} };
@@ -114,10 +114,17 @@ test('search typed before the index loads re-runs once the index arrives', async
   };
   let release;
   const gate = new Promise((resolve) => { release = resolve; });
-  const fetchFn = async () => { await gate; return { ok: true, json: async () => ({ entries: searchEntries }) }; };
+  let calls = 0;
+  const fetchFn = async () => { calls++; await gate; return { ok: true, json: async () => ({ entries: searchEntries }) }; };
   const api = Search.mount(el, { fetch: fetchFn, searchButton: fakeNode() });
-  input.value = 'SYNTHETIC HEADLINE';
-  input.listeners.input();
+  assert.equal(calls, 0);
+  if (inputMode === 'typed') {
+    input.value = 'SYNTHETIC HEADLINE';
+    input.listeners.input();
+  } else {
+    assert.deepEqual(api.query('SYNTHETIC HEADLINE'), []);
+  }
+  assert.equal(calls, 1);
   assert.match(list.innerHTML, /data-search-loading/);
   release();
   await api.ready;
