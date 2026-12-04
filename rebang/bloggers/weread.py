@@ -26,9 +26,10 @@ import sys
 import tempfile
 import time
 from datetime import datetime, timedelta, timezone
-from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import quote, urlencode
+
+from bs4 import BeautifulSoup
 
 from .. import private_file
 from .common import detect_lang, iso, normalize_text, source_id, summary_of
@@ -314,19 +315,16 @@ def cover_row(data):
             'url': short_url(rid), 'avatar': avatar, 'display_name': str(data.get('name') or '').strip()}
 
 
-class _OgUrlParser(HTMLParser):
-    # These elements also contain text rather than nested HTML tags.
-    CDATA_CONTENT_ELEMENTS = (*HTMLParser.CDATA_CONTENT_ELEMENTS, 'title', 'textarea')
-
-    def __init__(self):
-        super().__init__()
-        self.content = ''
-
-    def handle_starttag(self, tag, attrs):
-        if tag == 'meta' and not self.content:
-            attributes = dict(reversed(attrs))  # HTML keeps the first of any duplicate attributes.
-            if attributes.get('property') == 'og:url':
-                self.content = attributes.get('content') or ''
+def _content_article_url(html):
+    soup = BeautifulSoup(html, 'html.parser')
+    root = soup.find('html', recursive=False) or soup
+    head = root.find('head', recursive=False)
+    if head is None:
+        return ''
+    # Some html.parser versions build nested tags from xmp/iframe text.
+    meta = head.find('meta', attrs={'property': 'og:url'}, recursive=False)
+    url = (meta.get('content', '') if meta else '').split('#', 1)[0]
+    return url if _ARTICLE_URL.fullmatch(url) else ''
 
 
 def content_meta(html):
@@ -334,11 +332,6 @@ def content_meta(html):
     out = {'published': None, 'url': ''}
     if not html:
         return out
-    parser = _OgUrlParser()
-    parser.feed(html)
-    url = parser.content.split('#', 1)[0]
-    if _ARTICLE_URL.fullmatch(url):
-        out['url'] = url
     for pat in (r"ori_create_time:\s*'(\d+)'", r"create_timestamp:\s*'(\d+)'",
                 r'"publish_time"\s*:\s*(\d+)', r'publish_time%22%3A(\d+)', r'\bct\s*=\s*"(\d+)"'):
         m = re.search(pat, html)
@@ -349,6 +342,11 @@ def content_meta(html):
         m = re.search(r"create_time:\s*'(\d{4}-\d{2}-\d{2} \d{2}:\d{2})'", html)
         if m:
             out['published'] = int(datetime.strptime(m.group(1), '%Y-%m-%d %H:%M').replace(tzinfo=timezone(timedelta(hours=8))).timestamp())
+    try:
+        out['url'] = _content_article_url(html)
+    except Exception:
+        # URL enrichment must not change legacy timestamp or short-link behavior.
+        pass
     return out
 
 

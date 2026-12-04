@@ -1093,21 +1093,32 @@ def test_weread_cover_failure_preserves_content_and_last_success(tmp_path, failu
 
 def test_weread_content_meta_reads_time_and_url():
     from rebang.bloggers import weread
-    html = """<meta property="og:url" content="https://mp.weixin.qq.com/s?__biz=MjM5MDczODM3Mw==&amp;mid=1#rd">
-               ori_create_time: '1794670399' * 1"""
+    html = """<html><head><meta property="og:url" content="https://mp.weixin.qq.com/s?__biz=MjM5MDczODM3Mw==&amp;mid=1#rd">
+               </head><body>ori_create_time: '1794670399' * 1</body></html>"""
     meta = weread.content_meta(html)
     assert meta['published'] == 1794670399
     assert meta['url'].startswith('https://mp.weixin.qq.com/s?__biz=MjM5MDczODM3Mw==')
     assert weread.content_meta('nope')['published'] is None
 
 
+_WEREAD_OG_META = '<meta property="og:url" content="https://mp.weixin.qq.com/s/right">'
+
+
 @pytest.mark.parametrize(('og_markup', 'expected'), [
-    ('<div data-property="og:url" content="https://mp.weixin.qq.com/s/wrong"></div>', ''),
-    ('<meta content="https://mp.weixin.qq.com/s/right" property="og:url">', 'https://mp.weixin.qq.com/s/right'),
-    ('<meta data-property="og:url" content="https://mp.weixin.qq.com/s/wrong">', ''),
-    ('<!-- <meta property="og:url" content="https://mp.weixin.qq.com/s/wrong"> -->', ''),
-    ('<script>`<meta property="og:url" content="https://mp.weixin.qq.com/s/wrong">`</script>', ''),
-    ('<textarea><meta property="og:url" content="https://mp.weixin.qq.com/s/wrong"></textarea>', ''),
+    ('<head><div data-property="og:url" content="https://mp.weixin.qq.com/s/wrong"></div></head>', ''),
+    ('<head><meta content="https://mp.weixin.qq.com/s/right" property="og:url"></head>',
+     'https://mp.weixin.qq.com/s/right'),
+    ('<head><meta data-property="og:url" content="https://mp.weixin.qq.com/s/wrong"></head>', ''),
+    (f'<head><!-- {_WEREAD_OG_META} --></head>', ''),
+    (f'<body>{_WEREAD_OG_META}</body>', ''),
+    (f'<head><div>{_WEREAD_OG_META}</div></head>', ''),
+    (f'<body><head>{_WEREAD_OG_META}</head></body>', ''),
+    ('<head><![unknown]></head>', ''),
+    *((markup, '') for tag in ('xmp', 'iframe', 'script', 'textarea') for markup in (
+        f'<head></head><body><{tag}>{_WEREAD_OG_META}</{tag}></body>',
+        f'<head><{tag}>{_WEREAD_OG_META}</{tag}></head>',
+        f'<{tag}><head>{_WEREAD_OG_META}</head></{tag}>',
+    )),
 ])
 def test_weread_content_meta_requires_actual_og_url_element(og_markup, expected):
     from rebang.bloggers import weread
@@ -1115,6 +1126,17 @@ def test_weread_content_meta_requires_actual_og_url_element(og_markup, expected)
     assert weread.content_meta(f"{og_markup} ori_create_time: '1794670399'") == {
         'published': 1794670399, 'url': expected,
     }
+
+
+def test_weread_content_meta_keeps_legacy_time_when_url_parser_raises(monkeypatch):
+    from rebang.bloggers import weread
+
+    def reject_markup(*args, **kwargs):
+        raise AssertionError('unsupported marked section')
+
+    monkeypatch.setattr(weread, 'BeautifulSoup', reject_markup, raising=False)
+    html = f"<head>{_WEREAD_OG_META}<![unknown]></head> ori_create_time: '1794670399'"
+    assert weread.content_meta(html) == {'published': 1794670399, 'url': ''}
 
 
 @pytest.mark.parametrize(('tag', 'expected'), [
@@ -1145,7 +1167,7 @@ def test_weread_cover_only_uses_valid_original_links(tag, expected):
     def get_text(url, **kwargs):
         assert url == 'https://weread.qq.com/web/mp/content?reviewId=MP_WXS_123_short'
         meta = f'<meta property="og:url" content="{tag}">' if tag else ''
-        return f"{meta} ori_create_time: '1794670399'"
+        return f"<head>{meta}</head><body>ori_create_time: '1794670399'</body>"
 
     posts, via = weread.wechat_posts({'book_id': 'book', 'handle': 'sample', 'name': 'Sample'},
                                     {'id': 'wechat'}, NOW.isoformat(), {}, get=get, get_text=get_text)
@@ -1201,7 +1223,7 @@ def test_weread_cover_content_reuse_is_scoped_to_one_round(tmp_path, monkeypatch
                     return '<meta property="og:url" content="https://mp.weixin.qq.com/s/ignored">'
                 if first_failure == 'time_out_of_range':
                     return "ori_create_time: '999999999999'"
-            return f'<meta property="og:url" content="{original}"> ori_create_time: \'1794505217\''
+            return f'<head><meta property="og:url" content="{original}"></head> ori_create_time: \'1794505217\''
 
         config.weread_get_text = get_text
         result = runmod.run(('wechat',), http=fake_http(), now=NOW + timedelta(hours=round_number),
