@@ -42,6 +42,11 @@ LOGIN_ERRORS = {-2010, -2012}  # -2041 在列表接口上常见，不一定是�
 _TOKEN = re.compile(r'[A-Za-z0-9_.+/=:-]{1,512}')
 # 能写进 curl 配置的 URL：固定站点 + 路径/查询里只有 urlencode/quote 会产出的字符（没有引号、空白、反斜杠、@、#）。
 _SAFE_URL = re.compile(r'https://weread\.qq\.com/[A-Za-z0-9/_.~%?=&+-]*')
+# 公众号文章链接有 /s/短码 和 /s?查询参数 两种形式，只用于展示。
+_ARTICLE_URL = re.compile(
+    r"https://mp\.weixin\.qq\.com/s(?=[/?])(?:/[A-Za-z0-9_-]+)?"
+    r"(?:\?(?:[A-Za-z0-9._~!$&'()*+,;=:@/?-]|%[0-9A-Fa-f]{2})+)?"
+)
 AUTH_FAILED = ('401', '403')
 
 
@@ -315,7 +320,9 @@ def content_meta(html):
         return out
     m = re.search(r'property="og:url" content="([^"]+)"', html) or re.search(r'og:url" content="([^"]+)"', html)
     if m:
-        out['url'] = (m.group(1).replace('&amp;', '&').split('#')[0])
+        url = m.group(1).replace('&amp;', '&').split('#', 1)[0]
+        if _ARTICLE_URL.fullmatch(url):
+            out['url'] = url
     for pat in (r"ori_create_time:\s*'(\d+)'", r"create_timestamp:\s*'(\d+)'",
                 r'"publish_time"\s*:\s*(\d+)', r'publish_time%22%3A(\d+)', r'\bct\s*=\s*"(\d+)"'):
         m = re.search(pat, html)
@@ -371,7 +378,8 @@ def _to_posts(rows, account, platform, fetched_at):
     return out
 
 
-def wechat_posts(account, platform, fetched_at, session, get=http_json, get_text=None, limit=10, cache=None):
+def wechat_posts(account, platform, fetched_at, session, get=http_json, get_text=None, limit=10,
+                 cache=None, round_content_meta=None):
     book = resolve_book_id(account, session, get=get, cache=cache)
     try:
         data = get(f'{BASE}/web/mp/articles?' + urlencode({'bookId': book, 'offset': 0}), session=session)
@@ -387,13 +395,19 @@ def wechat_posts(account, platform, fetched_at, session, get=http_json, get_text
         if not row:
             raise WereadError('cover_missing')   # 列表和 cover 都没读到：当失败，保留旧文但不算 ok
         via = 'cover'
-        text_get = get_text or http_text
-        # Let the runner retain both old content and last_ok_at when content cannot be read.
-        html = text_get(f'{BASE}/web/mp/content?' + urlencode({'reviewId': row['review_id']}), session=session)
-        meta = content_meta(html)
-        if not meta.get('published'):
-            raise WereadError('content_time_missing')
+        review_id = row['review_id']
+        meta = round_content_meta.get(review_id) if round_content_meta is not None else None
+        if meta is None:
+            text_get = get_text or http_text
+            html = text_get(f'{BASE}/web/mp/content?' + urlencode({'reviewId': review_id}), session=session)
+            meta = content_meta(html)
+            # A failed read still lets the runner retain old content and last_ok_at.
+            if not meta['published']:
+                raise WereadError('content_time_missing')
+            if round_content_meta is not None:
+                round_content_meta[review_id] = meta
         row['published'] = meta['published']
+        row['url'] = meta['url'] or row['url']
         rows = [row]
     posts = _to_posts(rows, account, platform, fetched_at)[:limit]
     return posts, via

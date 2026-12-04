@@ -1101,6 +1101,104 @@ def test_weread_content_meta_reads_time_and_url():
     assert weread.content_meta('nope')['published'] is None
 
 
+@pytest.mark.parametrize(('tag', 'expected'), [
+    ('https://mp.weixin.qq.com/s?__biz=TEST==&amp;mid=1#rd', 'https://mp.weixin.qq.com/s?__biz=TEST==&mid=1'),
+    ('https://mp.weixin.qq.com/s/Original-1', 'https://mp.weixin.qq.com/s/Original-1'),
+    ('http://mp.weixin.qq.com/s/Original', ''),
+    ('//mp.weixin.qq.com/s/Original', ''),
+    ('https://mp.weixin.qq.com.example/s/Original', ''),
+    ('https://mp.weixin.qq.com@evil.example/s/Original', ''),
+    ('https://evil.example@mp.weixin.qq.com/s/Original', ''),
+    ('https://mp.weixin.qq.com:443/s/Original', ''),
+    ('https://mp.weixin.qq.com/s/../other', ''),
+    ('https://mp.weixin.qq.com/s?/bad%escape', ''),
+    ('https://mp.weixin.qq.com/s/Orig\\inal', ''),
+    ('https://mp.weixin.qq.com/s/Orig\tnal', ''),
+    ('https://mp.weixin.qq.com/cgi-bin/login', ''),
+    ('', ''),
+])
+def test_weread_cover_only_uses_valid_original_links(tag, expected):
+    from rebang.bloggers import weread
+
+    def get(url, **kwargs):
+        if url == 'https://weread.qq.com/web/mp/articles?bookId=book&offset=0':
+            return {}
+        assert url == 'https://weread.qq.com/api/mp/cover?bookId=book'
+        return {'reviewId': 'MP_WXS_123_short', 'title': '合成文章'}
+
+    def get_text(url, **kwargs):
+        assert url == 'https://weread.qq.com/web/mp/content?reviewId=MP_WXS_123_short'
+        meta = f'<meta property="og:url" content="{tag}">' if tag else ''
+        return f"{meta} ori_create_time: '1794670399'"
+
+    posts, via = weread.wechat_posts({'book_id': 'book', 'handle': 'sample', 'name': 'Sample'},
+                                    {'id': 'wechat'}, NOW.isoformat(), {}, get=get, get_text=get_text)
+    assert via == 'cover'
+    assert len(posts) == 1
+    assert posts[0]['id'] == 'wechat-sample:MP_WXS_123_short'
+    assert posts[0]['url'] == (expected or 'https://mp.weixin.qq.com/s/short')
+    assert posts[0]['published_at'] == runmod.iso(datetime.fromtimestamp(1794670399, NOW.tzinfo))
+
+
+@pytest.mark.parametrize('first_content_fails', [False, True])
+def test_weread_cover_content_reuse_is_scoped_to_one_round(tmp_path, monkeypatch, first_content_fails):
+    from rebang.bloggers import weread
+
+    accounts = [{'handle': name, 'name': name, 'book_id': name} for name in ('first', 'second', 'list')]
+    monkeypatch.setattr(runmod, 'load_bloggers', lambda: {
+        'platforms': [{'id': 'wechat', 'name': 'WeChat', 'accounts': accounts}],
+    })
+    calls = []
+    rid = 'MP_WXS_123_shared'
+    list_url = 'https://mp.weixin.qq.com/s/list-url'
+    listed = {'reviews': [{'review': {'reviewId': f'MP_WXS_123_{token}', 'mpInfo': {
+        'title': token, 'time': when, 'doc_url': list_url,
+    }}} for token, when in [('old', 1794495217), ('new', 1794505217)]]}
+
+    def get(url, **kwargs):
+        calls.append(url)
+        for account in accounts:
+            name = account['handle']
+            if url == f'https://weread.qq.com/web/mp/articles?bookId={name}&offset=0':
+                return listed if name == 'list' else {}
+            if url == f'https://weread.qq.com/api/mp/cover?bookId={name}' and name != 'list':
+                return {'reviewId': rid, 'title': name}
+        pytest.fail(f'unexpected request: {url}')
+
+    config = weread_opts(tmp_path, get)
+    previous = None
+    book_requests = [f'https://weread.qq.com/web/mp/articles?bookId={name}&offset=0'
+                     for name in ('first', 'second', 'list')]
+    cover_requests = [f'https://weread.qq.com/api/mp/cover?bookId={name}' for name in ('first', 'second')]
+    content_request = f'https://weread.qq.com/web/mp/content?reviewId={rid}'
+    for round_number in (1, 2):
+        calls.clear()
+        original = f'https://mp.weixin.qq.com/s/original-{round_number}'
+
+        def get_text(url, **kwargs):
+            calls.append(url)
+            assert url == content_request
+            if first_content_fails and round_number == 1 and calls.count(content_request) == 1:
+                raise weread.WereadError('network')
+            return f'<meta property="og:url" content="{original}"> ori_create_time: \'1794505217\''
+
+        config.weread_get_text = get_text
+        result = runmod.run(('wechat',), http=fake_http(), now=NOW + timedelta(hours=round_number),
+                            previous=previous, opts=config, sleep=lambda _: None)
+        failed_first = first_content_fails and round_number == 1
+        expected = [book_requests[0], cover_requests[0], content_request, book_requests[1], cover_requests[1]]
+        assert calls == expected + ([content_request] if failed_first else []) + [book_requests[2]]
+        sources = ['second'] if failed_first else ['first', 'second']
+        items = result['items']
+        assert [item['id'] for item in items] == [f'wechat-{name}:{rid}' for name in sources] + [
+            'wechat-list:MP_WXS_123_new', 'wechat-list:MP_WXS_123_old',
+        ]
+        assert [item['url'] for item in items] == [original] * len(sources) + [list_url, list_url]
+        assert all(item['published_at'] == items[-2]['published_at'] for item in items[:-1])
+        assert items[-2]['published_at'] > items[-1]['published_at']
+        previous = result
+
+
 def test_wechat_articles_2041_falls_back_to_cover_not_expired(tmp_path):
     """真实会话上 /web/mp/articles 回 -2041，但 cover + 正文页可用，不能把登录判死。"""
     from rebang.bloggers import weread

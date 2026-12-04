@@ -138,6 +138,7 @@ def _platform_wechat(platform, http, fetched_at, opts, sleep):
         except Exception:   # 不在、目录不可进入、不安全或内容不对（含 `[]`/`null`）：当未配置，不能让整轮停掉
             session = None
     books = weread_mod.load_books(getattr(opts, 'weread_books', None) or weread_mod.BOOKS_CACHE) if session else {}
+    round_content_meta = {}
     get = getattr(opts, 'weread_get', None) or weread_mod.http_json
     expired = False
     for account in platform['accounts']:
@@ -152,7 +153,8 @@ def _platform_wechat(platform, http, fetched_at, opts, sleep):
         sleep(max(opts.pause, 2.0))   # 微信读书有频率限制，号与号之间至少隔 2 秒
         try:
             posts, via = weread_mod.wechat_posts(account, platform, fetched_at, session, get=get,
-                                            get_text=getattr(opts, 'weread_get_text', None), limit=opts.limit, cache=books)
+                                            get_text=getattr(opts, 'weread_get_text', None), limit=opts.limit,
+                                            cache=books, round_content_meta=round_content_meta)
         except weread_mod.WereadError as exc:
             if exc.code == 'login_expired':
                 expired = True
