@@ -1,6 +1,62 @@
 {
   "messages": [
     {
+      "category": "观星",
+      "day": "2026-12-04",
+      "id": "trial-9be062c89ed49a3a3c65",
+      "image": "",
+      "link": "https://earthsky.org/space/wooden-satellites-space-junk-pollution-test/",
+      "section": "play",
+      "source": "earthsky",
+      "source_name": "EarthSky",
+      "summary": "Could wooden satellites solve the space junk pollution issue? Scientists are testing wood at the ISS to see if it could replace aluminum in satellites. The post Can wooden satellites solve our space junk pollution problem? first appeared on EarthSky .",
+      "text": "Could wooden satellites solve the space junk pollution issue? Scientists are testing wood at the ISS to see if it could replace aluminum in satellites. The post Can wooden satellites solve our space junk pollution problem? first appeared on EarthSky .",
+      "time": "2026-12-04T12:45:00+00:00",
+      "title": "Can wooden satellites solve our space junk pollution problem?"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2026-12-04",
+      "id": "trial-035527522894d181708f",
+      "image": "https://cdn5.telesco.pe/file/OSI1bpv0q_-WgyVswtwxTV4FYF5LhLJBlrpNig_hAhN_LZt_Z-H5dsT9fXiUbzIPVc-TMCinCD0Xfc1jYRsjTNf9F41zN09GD47GkMjNG09qs31yBuT7cDACzq4brr2Kod_4ucvI5XjaVkWbBMtZANihkB5iJWoWhkOOjtAlRByZa9JVqU622dqojK_yzhkYy4S42oddFSEw362RKpsAeHublJa1xG31vWkHtGp9voZKuyNvyWaPNVxKgAdlz32wMDgdSd1uukp5F9mrZWNQClvq4TUHRMhf9Xstcwrq9DY9M50vWlth3fEdrnq7CgdMs-HO7ePaa6SOo02KcLpaXQ.jpg",
+      "link": "https://t.me/sspai/14938",
+      "section": "play",
+      "source": "sspai",
+      "source_name": "TG 少数派",
+      "summary": "#去年今日 · 2025-12-07\n搭配使用群晖和飞牛，我找到了 NAS 方案的理想形态\n作者：Justinye233\n中年三宝：NAS、路由器、充电头。不知不觉间我也深陷其中，一路越折腾越停不下来。",
+      "text": "#去年今日 · 2025-12-07\n搭配使用群晖和飞牛，我找到了 NAS 方案的理想形态\n作者：Justinye233\n中年三宝：NAS、路由器、充电头。不知不觉间我也深陷其中，一路越折腾越停不下来。",
+      "time": "2026-12-04T12:31:53+00:00",
+      "title": "#去年今日 · 2025-12-07"
+    },
+    {
+      "category": "苹果数码",
+      "day": "2026-12-04",
+      "id": "trial-e5ec1ceb3a797cfc2e1b",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/09/airpods5.jpg?quality=82&strip=all&w=1600",
+      "link": "https://9to5mac.com/2026/12/04/airpods-5-with-anc-just-dropped-to-under-100-for-the-first-time/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "You can now score the current-generation set of AirPods 5 with ANC at under $100 . I seriously love AirPods Pro 3 , and they are clearly the best AirPods (earbuds) you can buy, but the new AirPods 5 feature ANC this time around to deliver some serious value, and are now literally half the price with the very first deal landing this morning down at the $99 Amazon all-time low . more…",
+      "text": "You can now score the current-generation set of AirPods 5 with ANC at under $100 . I seriously love AirPods Pro 3 , and they are clearly the best AirPods (earbuds) you can buy, but the new AirPods 5 feature ANC this time around to deliver some serious value, and are now literally half the price with the very first deal landing this morning down at the $99 Amazon all-time low . more…",
+      "time": "2026-12-04T12:16:54+00:00",
+      "title": "AirPods 5 with ANC just dropped to under $100 for the first time"
+    },
+    {
+      "category": "影视",
+      "day": "2026-12-04",
+      "id": "trial-04bbd892d0dccf5662ad",
+      "image": "https://www.whats-on-netflix.com/wp-content/uploads/2026/12/whats-new-on-netflix-uk-this-week-december-4-2026.jpg",
+      "link": "https://www.whats-on-netflix.com/whats-new/uk/new-on-netflix-uk-pride-and-prejudice-furiosa/",
+      "section": "play",
+      "source": "whats-on-netflix",
+      "source_name": "What's on Netflix",
+      "summary": "From a brand new adaptation of 'Pride & Prejudice' to the streaming debut of 'Furiosa', here is every new movie and show hitting Netflix UK this week.",
+      "text": "From a brand new adaptation of 'Pride & Prejudice' to the streaming debut of 'Furiosa', here is every new movie and show hitting Netflix UK this week.",
+      "time": "2026-12-04T11:50:20+00:00",
+      "title": "Netflix UK Adds 47 New Movies, Dolly Alderton’s ‘Pride & Prejudice’ and ‘Furiosa’ This Week"
+    },
+    {
       "category": "游戏",
       "day": "2026-12-04",
       "id": "trial-bdbe5ce59e5e1fb988a9",
@@ -13,6 +69,20 @@
       "text": "【机事本】是机核文章区的栏目，每周五更新。每周五下班之前，我们会收集几位编辑的“小作文”，题材随意，立意自选，栏目名取自Windows系统自带的最轻便的文本编辑器，代表“轻便与畅快”。 本周出场人物：白广大，四十二，柏亚舟 白广大：老艺术家 我没想过自己会见到James Ollen，何况是能跟他面对面聊天。刚做过两期《生软的生与死》，就亲眼见到了一代传奇，生软奥斯汀的创立者和掌门人，深度参与《无冬之夜》《博德之门》《龙腾世纪》的老头。 感谢知乎大师课的机会，我看到了一个很可爱的老头。当他接过麦克风的时候，似乎还是30多年前那个北美最著名的DM，那些有关游戏制作、叙事创作的核心内容与珍贵经验，毫无保留地呈现给现场的所有玩家。 我问他：“当时Ray和Greg叫你自己去创立奥斯汀工作室的时候，你是咋想的？” 他笑了笑：“那能咋办？我只能说 Yes Sir！Thank You Sir！事情总得有人去做。” 我又问他：“《旧共和国》系列作为多人在线游戏其实挺成功的。但是为什么它在生软版图里没有得到应有的重视呢？” 他又笑了笑：“是我自己不够强。我跟他们吵过很多架，都失败了。如果我能再坚持一点，或",
       "time": "2026-12-04T11:40:02+00:00",
       "title": "老艺术家和新手菜鸟｜机事本11.28-12.4"
+    },
+    {
+      "category": "影视",
+      "day": "2026-12-04",
+      "id": "trial-ae31cabd903283b15693",
+      "image": "https://www.whats-on-netflix.com/wp-content/uploads/2026/12/outdoor-boys-youtube-channel-heading-to-netflix.jpg",
+      "link": "https://www.whats-on-netflix.com/news/outdoor-boys-netflix-release-date/",
+      "section": "play",
+      "source": "whats-on-netflix",
+      "source_name": "What's on Netflix",
+      "summary": "Luke Nichols' survival channel Outdoor Boys is the latest YouTube sensation heading to Netflix this December.",
+      "text": "Luke Nichols' survival channel Outdoor Boys is the latest YouTube sensation heading to Netflix this December.",
+      "time": "2026-12-04T11:12:36+00:00",
+      "title": "YouTube’s Massive ‘Outdoor Boys’ Channel is Coming to Netflix"
     },
     {
       "category": "软件与 App",
