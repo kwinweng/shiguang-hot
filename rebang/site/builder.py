@@ -481,7 +481,7 @@ def _run_archive(items, out_dir, report):
     if not callable(builder):
         report['archive'] = 'skipped: rebang.archive.build 不存在'
         return
-    builder(items, out_dir)
+    builder(items, out_dir, summarize_history=False)
     report['archive'] = 'ok'
 
 

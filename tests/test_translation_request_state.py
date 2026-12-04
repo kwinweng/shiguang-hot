@@ -247,8 +247,8 @@ def test_private_state_leaves_fixed_clock_public_build_byte_identical(tmp_path, 
     from tests.rebang_site_testdata import NOW
 
     archive_build = archive.build
-    monkeypatch.setattr(archive, 'build', lambda items, out: archive_build(
-        items, out, archive_dir=tmp_path / 'archive', generated_at=NOW,
+    monkeypatch.setattr(archive, 'build', lambda items, out, **kwargs: archive_build(
+        items, out, archive_dir=tmp_path / 'archive', generated_at=NOW, **kwargs,
     ))
 
     def snapshot(name):

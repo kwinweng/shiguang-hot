@@ -10,8 +10,8 @@ NOW = datetime.fromisoformat('2026-11-24T20:00:00+08:00')
 
 def test_internal_status_does_not_change_public_files_or_duplicate_comparison(tmp_path, monkeypatch):
     archive_build = archive.build
-    monkeypatch.setattr(archive, 'build', lambda items, out: archive_build(
-        items, out, archive_dir=tmp_path / (out.name + '-archive'), generated_at=NOW))
+    monkeypatch.setattr(archive, 'build', lambda items, out, **kwargs: archive_build(
+        items, out, archive_dir=tmp_path / (out.name + '-archive'), generated_at=NOW, **kwargs))
     inp = tmp_path / 'input'
     inp.mkdir()
     source = inp / 'items.json'

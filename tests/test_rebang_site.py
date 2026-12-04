@@ -495,11 +495,12 @@ class ArchiveHookTests(unittest.TestCase):
     def test_calls_rebang_archive_build_when_available_and_skips_otherwise(self):
         calls = []
         fake = types.ModuleType('rebang.archive')
-        fake.build = lambda items, out_dir: calls.append((len(items), Path(out_dir)))
+        fake.build = lambda items, out_dir, *, summarize_history: calls.append(
+            (len(items), Path(out_dir), summarize_history))
         report = {}
         with mock.patch.dict(sys.modules, {'rebang.archive': fake}):
             site._run_archive([{'id': 'a'}], Path('/tmp/x'), report)
-        self.assertEqual((report['archive'], calls), ('ok', [(1, Path('/tmp/x'))]))
+        self.assertEqual((report['archive'], calls), ('ok', [(1, Path('/tmp/x'), False)]))
         report = {}
         with mock.patch.dict(sys.modules, {'rebang.archive': None}):
             site._run_archive([], Path('/tmp/x'), report)
