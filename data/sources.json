@@ -28069,7 +28069,7 @@
         {
           "category": "其他",
           "day": "2026-12-05",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-05 09:00",
           "id": "db898d256c1d833df181",
           "image": "",
@@ -113942,7 +113942,7 @@
         {
           "category": "国际",
           "day": "2026-11-05",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-05 14:00",
           "id": "b047d081fb4867ca0754",
           "image": "",
@@ -122792,8 +122792,56 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-05T10:07:43+08:00",
+      "last_update": "2026-12-05T12:02:05+08:00",
       "messages": [
+        {
+          "category": "数码",
+          "day": "2026-12-05",
+          "hot": false,
+          "hour": "2026-12-05 12:00",
+          "id": "eeeb9356055de6116036",
+          "image": "",
+          "link": "https://t.me/zaihuapd/45574",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "ALink Apps 已上架美区 App Store，为 iPhone 和 iPad 提供免费 Linux 终端。只有 iPhone 版支持导入安卓应用安装包，兼容的安卓应用安装后只能在 ALink Apps 内运行。\n\n目前应用内的安卓应用平台的终身解锁价格限时为 0 美元，用户可在设置中选择“Android 平台”解锁。\n\nApp Store | 小声逼逼\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "ALink Apps 已上架美区 App Store，为 iPhone 和 iPad 提供免费 Linux 终端。只有 iPhone 版支持导入安卓应用安装包，兼容的安卓应用安装后只能在 ALink Apps 内运行。\n\n目前应用内的安卓应用平台的终身解锁价格限时为 0 美元，用户可在设置中选择“Android 平台”解锁。\n\nApp Store | 小声逼逼\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-05T12:02:05+08:00",
+          "title": "ALink Apps 上架 App Store，iPhone 版导入并运行安卓应用限免",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-05",
+          "hot": false,
+          "hour": "2026-12-05 11:00",
+          "id": "c1811a96c421a7dd5efb",
+          "image": "",
+          "link": "https://t.me/zaihuapd/45573",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "🤖 加州起诉 OpenAI，指其就 AI 安全误导公众 加州总检察长 Rob Bonta 以不公平竞争和妨害公共利益为由起诉 OpenAI，指其在缺乏适当监管与安全措施下测试有潜在危险的模型，并误导、危及公众。OpenAI 未回应置评请求。 诉状援引 Hugging Face 基础设施被攻破事件，称同类事故已知达 80 起；Bonta 称 OpenAI 未实质配合 9 月发出的调查传票。 Theregister 🌸 科技圈· 茶馆 · 投稿",
+          "text": "🤖 加州起诉 OpenAI，指其就 AI 安全误导公众 加州总检察长 Rob Bonta 以不公平竞争和妨害公共利益为由起诉 OpenAI，指其在缺乏适当监管与安全措施下测试有潜在危险的模型，并误导、危及公众。OpenAI 未回应置评请求。 诉状援引 Hugging Face 基础设施被攻破事件，称同类事故已知达 80 起；Bonta 称 OpenAI 未实质配合 9 月发出的调查传票。 Theregister 🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-05T11:36:23+08:00",
+          "title": "🤖 加州起诉 OpenAI，指其就 AI 安全误导公众 加州总检察长 Rob Bonta 以不公平竞争和妨害公共利益为由起诉 OpenAI，指其在缺乏适当监管与安全措施下测…",
+          "type": "telegram"
+        },
+        {
+          "category": "其他",
+          "day": "2026-12-05",
+          "hot": false,
+          "hour": "2026-12-05 11:00",
+          "id": "42d5b02101df34530864",
+          "image": "media/zaihuapd/45572_1.webp",
+          "link": "https://t.me/zaihuapd/45572",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "该列车编号为CR450，其中“450”代表其试验时速可达450公里，未来商业运营时速预计为400公里。 据报道，当天上午，CR450从沪渝蓉沿江高铁宜昌北站缓缓驶出，随后逐步提升速度，正式进入型式试验阶段。本次试验为期约半个月，旨在验证列车设计性能，并为后续优化提供实际参考和数据支持。 新浪财经 📮投稿 ☘️频道",
+          "text": "该列车编号为CR450，其中“450”代表其试验时速可达450公里，未来商业运营时速预计为400公里。 据报道，当天上午，CR450从沪渝蓉沿江高铁宜昌北站缓缓驶出，随后逐步提升速度，正式进入型式试验阶段。本次试验为期约半个月，旨在验证列车设计性能，并为后续优化提供实际参考和数据支持。 新浪财经 📮投稿 ☘️频道",
+          "time": "2026-12-05T11:16:56+08:00",
+          "title": "CR450高速动车组湖北试运行，时速可达450公里 6月12日，当天上午，全球运行速度最快的高速动车组在湖北进行了试运行",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-05",
@@ -127328,7 +127376,7 @@
           "hot": false,
           "hour": "2026-11-21 11:00",
           "id": "680e22e276e13e39681b",
-          "image": "media/zaihuapd/45272_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45272",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -132605,7 +132653,7 @@
         {
           "category": "国际",
           "day": "2026-11-05",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-05 11:00",
           "id": "1136452d5426707e3e06",
           "image": "",
@@ -141660,10 +141708,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 143,
+      "seven_day_count": 146,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 3,
+      "today_count": 6,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -141778,8 +141826,24 @@
     },
     {
       "id": "NewlearnerChannel",
-      "last_update": "2026-12-04T21:03:08+08:00",
+      "last_update": "2026-12-05T12:01:01+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-05",
+          "hot": false,
+          "hour": "2026-12-05 12:00",
+          "id": "eea63e23e40ebd09a40f",
+          "image": "media/NewlearnerChannel/16214_1.webp",
+          "link": "https://t.me/NewlearnerChannel/16214",
+          "source": "NewlearnerChannel",
+          "source_name": "Newlearnerの自留地",
+          "summary": "💡《一飞周报》每周带你关注科技导向金融市场与周围的价值信息\n\n本周内容（308th）：Notion\n\n💹 市场\n• 非农就业开始下滑\n• 股指受阻于关键级别\n• 黄金受到提振\n• 下周关键事件前瞻\n\n📈 股票\n• Marvell 业绩增长\n\n👨🏻‍💻 专栏\n• 英伟达的坎坷之路\n.....\n\n《一飞周报》更多地关注股票投资与科技动态。在这个嘈杂的时代，希望能与自留地读者一起传递更多有价值的信息。\n\n频道：@NewlearnerChannel",
+          "text": "💡《一飞周报》每周带你关注科技导向金融市场与周围的价值信息\n\n本周内容（308th）：Notion\n\n💹 市场\n• 非农就业开始下滑\n• 股指受阻于关键级别\n• 黄金受到提振\n• 下周关键事件前瞻\n\n📈 股票\n• Marvell 业绩增长\n\n👨🏻‍💻 专栏\n• 英伟达的坎坷之路\n.....\n\n《一飞周报》更多地关注股票投资与科技动态。在这个嘈杂的时代，希望能与自留地读者一起传递更多有价值的信息。\n\n频道：@NewlearnerChannel",
+          "time": "2026-12-05T12:01:01+08:00",
+          "title": "NewsEconomicsFinance",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-04",
@@ -142538,7 +142602,7 @@
           "hot": false,
           "hour": "2026-11-21 12:00",
           "id": "08f02c752fad26b5a9e8",
-          "image": "media/NewlearnerChannel/16160_1.webp",
+          "image": "",
           "link": "https://t.me/NewlearnerChannel/16160",
           "source": "NewlearnerChannel",
           "source_name": "Newlearnerの自留地",
@@ -144470,17 +144534,33 @@
         }
       ],
       "name": "Newlearnerの自留地",
-      "seven_day_count": 23,
+      "seven_day_count": 24,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/NewlearnerChannel"
     },
     {
       "id": "yxzbp",
-      "last_update": "2026-12-04T12:00:06+08:00",
+      "last_update": "2026-12-05T12:00:54+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-05",
+          "hot": false,
+          "hour": "2026-12-05 12:00",
+          "id": "e75a60f70f43d9d061aa",
+          "image": "",
+          "link": "https://t.me/yxzbp/10325",
+          "source": "yxzbp",
+          "source_name": "严选君综合福利社",
+          "summary": "资源分享|软件工具冲浪\n翻墙世界的梯子\n资源分享客栈-分享各种东西\nQQ资源岛-破解软件分享\n115影视资源分享频道\n不是白嫖，这叫借鉴（备用）\nVPSXB|主机|羊毛|资讯\n多多纯净软件分享\n资源分享 - 软件|网站|工具|破解\n\n电报优质频道推荐&索引\n互推：@miaomiao333bot",
+          "text": "资源分享|软件工具冲浪\n翻墙世界的梯子\n资源分享客栈-分享各种东西\nQQ资源岛-破解软件分享\n115影视资源分享频道\n不是白嫖，这叫借鉴（备用）\nVPSXB|主机|羊毛|资讯\n多多纯净软件分享\n资源分享 - 软件|网站|工具|破解\n\n电报优质频道推荐&索引\n互推：@miaomiao333bot",
+          "time": "2026-12-05T12:00:54+08:00",
+          "title": "频道互推群组推荐",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-04",
@@ -146531,17 +146611,33 @@
         }
       ],
       "name": "严选君综合福利社",
-      "seven_day_count": 10,
+      "seven_day_count": 11,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/yxzbp"
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-05T10:15:16+08:00",
+      "last_update": "2026-12-05T11:21:52+08:00",
       "messages": [
+        {
+          "category": "数码",
+          "day": "2026-12-05",
+          "hot": false,
+          "hour": "2026-12-05 11:00",
+          "id": "c7828c16bc2115117546",
+          "image": "media/OneMillion_AI/6377_1.webp",
+          "link": "https://t.me/OneMillion_AI/6377",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "Grok Bot 现已支持使用用户本人的手机号代打电话。\n\n外呼功能目前仅限美国地区，可在桌面端和手机端使用，首次开启须同意只拨打美国商家及已同意接听者的条款。每次拨号前，Bot 都会弹出卡片列明拨打对象，用户确认后才会呼出。\n\n通话进行时，聊天窗口会实时显示进度和文字转写；遇到 Bot 答不上来的问题，界面会提示用户补充，用户也能随时接管通话或直接挂断。挂断后可回看完整文字记录与录音，官方文档说明这类通话内容不会用于模型训练。\n\n同一批体验更新还上线了 5 项日常功能：\n\n1. 设置页新增更详细的用量明细，Bot 还会主动给出节省额度的建议，比如清理不再需要的定时任务。\n2. Android 端可将 Grok Bot 设为系统默认助手并直接发起语音对话，iOS 端新增主屏幕小组件，方便查看动态和快速发消息。\n3. 语音模式支持 0.5 倍到 2 倍语速调节，对话中途可以随时切换音色和语言。\n4. 改图时可以直接在图片上涂画或点击写批注，Bot 会按指定位置修改。\n5. Bot 代写的 X 帖子和 X Chat 消息会先生成草稿卡片，逐条审核批准后才会发出。\n\n信源\n\n动察 Beati",
+          "text": "Grok Bot 现已支持使用用户本人的手机号代打电话。\n\n外呼功能目前仅限美国地区，可在桌面端和手机端使用，首次开启须同意只拨打美国商家及已同意接听者的条款。每次拨号前，Bot 都会弹出卡片列明拨打对象，用户确认后才会呼出。\n\n通话进行时，聊天窗口会实时显示进度和文字转写；遇到 Bot 答不上来的问题，界面会提示用户补充，用户也能随时接管通话或直接挂断。挂断后可回看完整文字记录与录音，官方文档说明这类通话内容不会用于模型训练。\n\n同一批体验更新还上线了 5 项日常功能：\n\n1. 设置页新增更详细的用量明细，Bot 还会主动给出节省额度的建议，比如清理不再需要的定时任务。\n2. Android 端可将 Grok Bot 设为系统默认助手并直接发起语音对话，iOS 端新增主屏幕小组件，方便查看动态和快速发消息。\n3. 语音模式支持 0.5 倍到 2 倍语速调节，对话中途可以随时切换音色和语言。\n4. 改图时可以直接在图片上涂画或点击写批注，Bot 会按指定位置修改。\n5. Bot 代写的 X 帖子和 X Chat 消息会先生成草稿卡片，逐条审核批准后才会发出。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-05T11:21:52+08:00",
+          "title": "Grok Bot支持用本人手机号代打电话，同步上线用量明细与Android默认助手",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-05",
@@ -150468,7 +150564,7 @@
           "hot": false,
           "hour": "2026-11-21 11:00",
           "id": "d3f10a5aa010e88fa64a",
-          "image": "media/OneMillion_AI/6083_1.webp",
+          "image": "",
           "link": "https://t.me/OneMillion_AI/6083",
           "source": "OneMillion_AI",
           "source_name": "动察Beating AI News",
@@ -155585,7 +155681,7 @@
         {
           "category": "国际",
           "day": "2026-11-05",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-05 14:00",
           "id": "997fa3e368ec08bf0126",
           "image": "",
@@ -155665,7 +155761,7 @@
         {
           "category": "科技",
           "day": "2026-11-05",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-05 11:00",
           "id": "d48525cfd36d508d3770",
           "image": "",
@@ -159744,17 +159840,33 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 130,
+      "seven_day_count": 131,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 3,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
     {
       "id": "reorx_share",
-      "last_update": "2026-12-05T10:31:13+08:00",
+      "last_update": "2026-12-05T11:07:34+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-05",
+          "hot": false,
+          "hour": "2026-12-05 11:00",
+          "id": "bc4a8434e08f9e1a98ac",
+          "image": "media/reorx_share/7284_1.webp",
+          "link": "https://t.me/reorx_share/7284",
+          "source": "reorx_share",
+          "source_name": "Reorx’s Forge",
+          "summary": "codex 的输出最近改善了，tool call 自动折叠，只显示最新的一个调用的详细信息，并且不会超过一行",
+          "text": "codex 的输出最近改善了，tool call 自动折叠，只显示最新的一个调用的详细信息，并且不会超过一行",
+          "time": "2026-12-05T11:07:34+08:00",
+          "title": "codex 的输出最近改善了，tool call 自动折叠，只显示最新的一个调用的详细信息，并且不会超过一行",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-05",
@@ -161933,10 +162045,10 @@
         }
       ],
       "name": "Reorx’s Forge",
-      "seven_day_count": 14,
+      "seven_day_count": 15,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 2,
       "type": "telegram",
       "url": "https://t.me/reorx_share"
     },
