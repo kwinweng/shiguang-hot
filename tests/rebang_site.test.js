@@ -44,6 +44,16 @@ test('待译字数区分当前能读的中文和原文，完成后只算中文�
   assert.doesNotMatch(row, /译文未好/);
 });
 
+test('发布投影中的中文译文正文可读，原文字段可以为空', () => {
+  const item = {...base, source_id: 'bbc-world', lang: 'en', title: 'A title', summary: 'An English preview',
+    body: '', blocks: [], translated: true,
+    translation: {title: '合成标题', summary: '中文摘要。', summary_source: 'An English preview', body: '中文正文包含另一项事实。\nMission status: go for launch.'}};
+  const detail = L.display(item);
+  assert.equal(detail.title, '合成标题');
+  assert.equal(detail.body, item.translation.body);
+  assert.equal(detail.bodyPending, false);
+});
+
 test('有图卡片：大图在上、小图在右；有地址就显示，不再用短边限制挡住列表图', () => {
   assert.match(L.feedRowHTML({...base, image: {url: 'https://i/a.jpg', width: 1200, height: 675}}), /class="feed-row cover" .*<div class="thumb" style="aspect-ratio:1200\/675"><img src="https:\/\/i\/a.jpg"/);
   assert.match(L.feedRowHTML({...base, image: {url: 'https://i/a.jpg', width: 200, height: 100}}), /class="feed-row" .*<div class="thumb"><img src="https:\/\/i\/a.jpg"/);

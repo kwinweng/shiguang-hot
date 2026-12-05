@@ -3,6 +3,8 @@ import json
 from datetime import timedelta
 from pathlib import Path
 
+from rebang.chinese_news import public_item
+
 from .timeutil import BEIJING, WINDOW, parse_now
 
 
@@ -100,7 +102,10 @@ def load_published_items(site_dir, now=None, archive_dir=None):
         # 只推真正上了站、且是频道里那一条的：没公开的（如待译稿）和被频道内合并折叠掉的副本都不推
         merged = {k: v for k, v in merged.items()
                   if isinstance(index.get(k), str) and not index[k].endswith('/merged.json')}
-    return list(merged.values())
+    # Only a record in the published site can prove that a marked article was released.
+    return [public for ident, item in merged.items()
+            if ('web_body_source' not in item or ident in from_site)
+            if (public := public_item(item) if 'web_body_source' in item else item) is not None]
 
 
 def load_meta(site_dir):
