@@ -1,6 +1,34 @@
 {
   "messages": [
     {
+      "category": "影视",
+      "day": "2026-12-05",
+      "id": "trial-17ac1a5fcc53dcdb544b",
+      "image": "https://www.whats-on-netflix.com/wp-content/uploads/2026/12/eye-in-the-sky-new-on-netflix-this-week-dec-5.jpg",
+      "link": "https://www.whats-on-netflix.com/whats-new/new-releases-on-netflix-this-week-and-top-10-movies-series-december-5-2026/",
+      "section": "play",
+      "source": "whats-on-netflix",
+      "source_name": "What's on Netflix",
+      "summary": "'Pride and Prejudice', 'The Super Mario Galaxy Movie' and a surprise return for Disney's 'Holes' headline a huge first week of December.",
+      "text": "'Pride and Prejudice', 'The Super Mario Galaxy Movie' and a surprise return for Disney's 'Holes' headline a huge first week of December.",
+      "time": "2026-12-05T21:01:22+00:00",
+      "title": "New Releases on Netflix This Week and Top 10 Movies & Series: December 5, 2026"
+    },
+    {
+      "category": "苹果数码",
+      "day": "2026-12-05",
+      "id": "trial-1a11396e8d417503348c",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/12/Product-Spread-2048x1024.jpg.jpeg?quality=82&strip=all&w=1600",
+      "link": "https://9to5mac.com/2026/12/05/indie-app-spotlight-streamlined-adds-the-missing-widgets-youd-like-to-see-on-iphone/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "Welcome to Indie App Spotlight . This is a weekly 9to5Mac series where we showcase the latest apps in the indie app world. If you’re a developer and would like your app featured, get in contact . Widgets have been around on the iPhone for quite some time, allowing users to customize their home screen even further, and see tons of crucial information at a glance. That said, they can be a little space consuming, and Apple’s system widgets don’t offer much in terms of information density. Streamlin",
+      "text": "Welcome to Indie App Spotlight . This is a weekly 9to5Mac series where we showcase the latest apps in the indie app world. If you’re a developer and would like your app featured, get in contact . Widgets have been around on the iPhone for quite some time, allowing users to customize their home screen even further, and see tons of crucial information at a glance. That said, they can be a little space consuming, and Apple’s system widgets don’t offer much in terms of information density. Streamlin",
+      "time": "2026-12-05T20:30:00+00:00",
+      "title": "Indie App Spotlight: ‘Streamlined’ adds the missing widgets you’d like to see on iPhone"
+    },
+    {
       "category": "苹果数码",
       "day": "2026-12-05",
       "id": "trial-40147d17fe309655e0ff",
