@@ -1,6 +1,59 @@
 {
   "hours": [
     {
+      "hour": "2026-12-05 18:00",
+      "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-05",
+          "hot": false,
+          "hour": "2026-12-05 18:00",
+          "id": "2bca73009302e8319268",
+          "image": "media/reorx_share/7286_1.webp",
+          "link": "https://t.me/reorx_share/7286",
+          "source": "reorx_share",
+          "source_name": "Reorx’s Forge",
+          "summary": "[图片]",
+          "text": "[图片]",
+          "time": "2026-12-05T18:35:51+08:00",
+          "title": "[图片]",
+          "type": "telegram"
+        },
+        {
+          "category": "其他",
+          "day": "2026-12-05",
+          "hot": false,
+          "hour": "2026-12-05 18:00",
+          "id": "dcdd04a3d6aa9f9c238e",
+          "image": "media/zaihuapd/45584_1.webp",
+          "link": "https://t.me/zaihuapd/45584",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "男女均可成为受害人，女性也可被定罪为主犯，最高刑罚维持终身监禁。 咨询文件还建议明确规定，只有当事人自愿并清楚表示同意，才可视为同意发生性行为，列出睡眠或不清醒、遭受暴力威胁、被滥用信任地位等11种没有同意的情况，并以“性侵犯”取代现行“猥亵侵犯”罪名。 香港保安局 🌸 在花频道 · 茶馆水群 · 投稿通道",
+          "text": "男女均可成为受害人，女性也可被定罪为主犯，最高刑罚维持终身监禁。 咨询文件还建议明确规定，只有当事人自愿并清楚表示同意，才可视为同意发生性行为，列出睡眠或不清醒、遭受暴力威胁、被滥用信任地位等11种没有同意的情况，并以“性侵犯”取代现行“猥亵侵犯”罪名。 香港保安局 🌸 在花频道 · 茶馆水群 · 投稿通道",
+          "time": "2026-12-05T18:33:53+08:00",
+          "title": "香港拟扩阔强奸罪定义，女性可成主犯、男性可成受害人 香港保安局建议修订性罪行法例，强奸罪不再限于男性对女性实施",
+          "type": "telegram"
+        },
+        {
+          "category": "国际",
+          "day": "2026-12-05",
+          "hot": false,
+          "hour": "2026-12-05 18:00",
+          "id": "350dc85f3e5fdf493445",
+          "image": "media/CE_Observe/44870_1.webp",
+          "link": "https://t.me/CE_Observe/44870",
+          "source": "CE_Observe",
+          "source_name": "每日消费电子观察",
+          "summary": "你的金铲铲很不错，但现在是我的了",
+          "text": "你的金铲铲很不错，但现在是我的了",
+          "time": "2026-12-05T18:24:33+08:00",
+          "title": "台积电加码千亿建晶圆厂　特朗普出席动土礼顺手带走金铲",
+          "type": "telegram"
+        }
+      ]
+    },
+    {
       "hour": "2026-12-05 17:00",
       "messages": [
         {
@@ -36450,7 +36503,7 @@
           "hot": false,
           "hour": "2026-11-21 19:00",
           "id": "88c22192f243486f8152",
-          "image": "media/yxzbp/10290_1.webp",
+          "image": "",
           "link": "https://t.me/yxzbp/10290",
           "source": "yxzbp",
           "source_name": "严选君综合福利社",
@@ -82511,7 +82564,7 @@
         {
           "category": "财经",
           "day": "2026-11-05",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-05 18:00",
           "id": "76b97dcfd278598cfabf",
           "image": "",
@@ -164352,6 +164405,54 @@
   ],
   "messages": [
     {
+      "category": "其他",
+      "day": "2026-12-05",
+      "hot": false,
+      "hour": "2026-12-05 18:00",
+      "id": "2bca73009302e8319268",
+      "image": "media/reorx_share/7286_1.webp",
+      "link": "https://t.me/reorx_share/7286",
+      "source": "reorx_share",
+      "source_name": "Reorx’s Forge",
+      "summary": "[图片]",
+      "text": "[图片]",
+      "time": "2026-12-05T18:35:51+08:00",
+      "title": "[图片]",
+      "type": "telegram"
+    },
+    {
+      "category": "其他",
+      "day": "2026-12-05",
+      "hot": false,
+      "hour": "2026-12-05 18:00",
+      "id": "dcdd04a3d6aa9f9c238e",
+      "image": "media/zaihuapd/45584_1.webp",
+      "link": "https://t.me/zaihuapd/45584",
+      "source": "zaihuapd",
+      "source_name": "在花科技圈",
+      "summary": "男女均可成为受害人，女性也可被定罪为主犯，最高刑罚维持终身监禁。 咨询文件还建议明确规定，只有当事人自愿并清楚表示同意，才可视为同意发生性行为，列出睡眠或不清醒、遭受暴力威胁、被滥用信任地位等11种没有同意的情况，并以“性侵犯”取代现行“猥亵侵犯”罪名。 香港保安局 🌸 在花频道 · 茶馆水群 · 投稿通道",
+      "text": "男女均可成为受害人，女性也可被定罪为主犯，最高刑罚维持终身监禁。 咨询文件还建议明确规定，只有当事人自愿并清楚表示同意，才可视为同意发生性行为，列出睡眠或不清醒、遭受暴力威胁、被滥用信任地位等11种没有同意的情况，并以“性侵犯”取代现行“猥亵侵犯”罪名。 香港保安局 🌸 在花频道 · 茶馆水群 · 投稿通道",
+      "time": "2026-12-05T18:33:53+08:00",
+      "title": "香港拟扩阔强奸罪定义，女性可成主犯、男性可成受害人 香港保安局建议修订性罪行法例，强奸罪不再限于男性对女性实施",
+      "type": "telegram"
+    },
+    {
+      "category": "国际",
+      "day": "2026-12-05",
+      "hot": false,
+      "hour": "2026-12-05 18:00",
+      "id": "350dc85f3e5fdf493445",
+      "image": "media/CE_Observe/44870_1.webp",
+      "link": "https://t.me/CE_Observe/44870",
+      "source": "CE_Observe",
+      "source_name": "每日消费电子观察",
+      "summary": "你的金铲铲很不错，但现在是我的了",
+      "text": "你的金铲铲很不错，但现在是我的了",
+      "time": "2026-12-05T18:24:33+08:00",
+      "title": "台积电加码千亿建晶圆厂　特朗普出席动土礼顺手带走金铲",
+      "type": "telegram"
+    },
+    {
       "category": "国际",
       "day": "2026-12-05",
       "hot": false,
@@ -199333,7 +199434,7 @@
       "hot": false,
       "hour": "2026-11-21 19:00",
       "id": "88c22192f243486f8152",
-      "image": "media/yxzbp/10290_1.webp",
+      "image": "",
       "link": "https://t.me/yxzbp/10290",
       "source": "yxzbp",
       "source_name": "严选君综合福利社",
@@ -243634,7 +243735,7 @@
     {
       "category": "财经",
       "day": "2026-11-05",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-05 18:00",
       "id": "76b97dcfd278598cfabf",
       "image": "",
@@ -321937,5 +322038,5 @@
     }
   ],
   "sample": false,
-  "updated": "2026-12-05T18:05:16.062701+08:00"
+  "updated": "2026-12-05T19:05:18.273449+08:00"
 }
