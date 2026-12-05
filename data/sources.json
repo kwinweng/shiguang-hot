@@ -14875,7 +14875,7 @@
         {
           "category": "数码",
           "day": "2026-11-05",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-05 15:00",
           "id": "480b6db16d98cdc80681",
           "image": "",
@@ -25267,8 +25267,40 @@
     },
     {
       "id": "tnews365",
-      "last_update": "2026-12-04T19:35:33+08:00",
+      "last_update": "2026-12-05T09:47:30+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-05",
+          "hot": false,
+          "hour": "2026-12-05 09:00",
+          "id": "427ac15b859a982159ed",
+          "image": "",
+          "link": "https://t.me/tnews365/35843",
+          "source": "tnews365",
+          "source_name": "竹新社",
+          "summary": "目前尚未公布坠毁原因，消息人士称初步迹象显示战机被击落。\n（CNN）",
+          "text": "目前尚未公布坠毁原因，消息人士称初步迹象显示战机被击落。\n（CNN）",
+          "time": "2026-12-05T09:47:30+08:00",
+          "title": "美军一架F-16战斗机12月4日在霍尔木兹海峡附近坠毁，飞行员逃生后被无人艇救起",
+          "type": "telegram"
+        },
+        {
+          "category": "其他",
+          "day": "2026-12-05",
+          "hot": false,
+          "hour": "2026-12-05 09:00",
+          "id": "87863e094aa6e8547729",
+          "image": "",
+          "link": "https://t.me/tnews365/35841",
+          "source": "tnews365",
+          "source_name": "竹新社",
+          "summary": "当天23:50许，沈海高速A道1874公里400米处吉坑隧道内（福鼎市至霞浦县方向）一重型半挂牵引车起火发生事故，导致后方车辆和人员被困。现场共发现26名人员被困，其中22人确认已无生命体征，4人被送往医院救治。\n（央视新闻）",
+          "text": "当天23:50许，沈海高速A道1874公里400米处吉坑隧道内（福鼎市至霞浦县方向）一重型半挂牵引车起火发生事故，导致后方车辆和人员被困。现场共发现26名人员被困，其中22人确认已无生命体征，4人被送往医院救治。\n（央视新闻）",
+          "time": "2026-12-05T09:13:38+08:00",
+          "title": "沈海高速福建宁德段一隧道4日发生事故致22死、4人送医救治",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-04",
@@ -28007,17 +28039,33 @@
         }
       ],
       "name": "竹新社",
-      "seven_day_count": 22,
+      "seven_day_count": 24,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 2,
       "type": "telegram",
       "url": "https://t.me/tnews365"
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-05T08:45:03+08:00",
+      "last_update": "2026-12-05T09:05:10+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-05",
+          "hot": false,
+          "hour": "2026-12-05 09:00",
+          "id": "db898d256c1d833df181",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497505",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "从国铁集团获悉，经过70项整车型式试验和60万公里运用考核，世界最快高铁列车CR450动车组近日完成设计定型，标志着CR450科技创新工程取得决定性进展，我国在世界上率先构建起时速400公里高速列车技术体系。\n\nCR450动车组攻克了全要素轻量化、整车综合减阻等10项关键技术，实现技术、装备、标准、产业的全链条创新，运营速度、运行能耗、车内噪声、制动距离等主要指标国际领先。\n\n下一步，国铁集团将扎实推进CR450科技创新工程深化研究及成果应用，争取早日商业运营。（新华社）",
+          "text": "从国铁集团获悉，经过70项整车型式试验和60万公里运用考核，世界最快高铁列车CR450动车组近日完成设计定型，标志着CR450科技创新工程取得决定性进展，我国在世界上率先构建起时速400公里高速列车技术体系。\n\nCR450动车组攻克了全要素轻量化、整车综合减阻等10项关键技术，实现技术、装备、标准、产业的全链条创新，运营速度、运行能耗、车内噪声、制动距离等主要指标国际领先。\n\n下一步，国铁集团将扎实推进CR450科技创新工程深化研究及成果应用，争取早日商业运营。（新华社）",
+          "time": "2026-12-05T09:05:10+08:00",
+          "title": "世界最快高铁列车完成设计定型",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-05",
@@ -28245,7 +28293,7 @@
         {
           "category": "财经",
           "day": "2026-12-04",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-04 22:00",
           "id": "935aab7a72a9365556ad",
           "image": "",
@@ -48053,7 +48101,7 @@
         {
           "category": "财经",
           "day": "2026-11-05",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-05 09:00",
           "id": "14210c04f94b6b69bd8c",
           "image": "",
@@ -69460,10 +69508,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 226,
+      "seven_day_count": 227,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 12,
+      "today_count": 13,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
@@ -73858,7 +73906,7 @@
         {
           "category": "其他",
           "day": "2026-11-05",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-05 10:00",
           "id": "6efcb6e0631dfd50d05d",
           "image": "",
@@ -73906,7 +73954,7 @@
         {
           "category": "数码",
           "day": "2026-11-05",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-05 09:00",
           "id": "2363d38aa20e172e85db",
           "image": "",
@@ -78618,8 +78666,24 @@
     },
     {
       "id": "freechinese",
-      "last_update": "2026-12-05T07:53:36+08:00",
+      "last_update": "2026-12-05T09:40:50+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-05",
+          "hot": false,
+          "hour": "2026-12-05 09:00",
+          "id": "cd42042e54b27328686e",
+          "image": "media/freechinese/113790_1.webp",
+          "link": "https://t.me/freechinese/113790",
+          "source": "freechinese",
+          "source_name": "FREE 中文",
+          "summary": "这名42岁的亚裔移民在感恩节前夜结束了11小时的工作，正准备回家。\n\n警方称，一名12岁的孩子跟着他下了D线列车，骑在他身上，反复拳打他，还用脚踩踏他的头部。\n\n一名12岁、一名15岁和一名17岁的孩子被控谋杀未遂，警方表示，如果他死亡，罪名就会变为谋杀。\n\n但由于那名男孩年仅12岁，纽约州法律禁止以成年人身份对他进行审判。",
+          "text": "这名42岁的亚裔移民在感恩节前夜结束了11小时的工作，正准备回家。\n\n警方称，一名12岁的孩子跟着他下了D线列车，骑在他身上，反复拳打他，还用脚踩踏他的头部。\n\n一名12岁、一名15岁和一名17岁的孩子被控谋杀未遂，警方表示，如果他死亡，罪名就会变为谋杀。\n\n但由于那名男孩年仅12岁，纽约州法律禁止以成年人身份对他进行审判。",
+          "time": "2026-12-05T09:40:50+08:00",
+          "title": "布鲁克林厨师 Jacky Jie Cai Liang 在纽约市地铁站台遭一群暴徒殴打并踩踏头部后，现已死亡",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-05",
@@ -94878,10 +94942,10 @@
         }
       ],
       "name": "FREE 中文",
-      "seven_day_count": 109,
+      "seven_day_count": 110,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 3,
+      "today_count": 4,
       "type": "telegram",
       "url": "https://t.me/freechinese"
     },
@@ -97348,8 +97412,56 @@
     },
     {
       "id": "pelosi3",
-      "last_update": "2026-12-05T00:39:32+08:00",
+      "last_update": "2026-12-05T09:23:57+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-05",
+          "hot": true,
+          "hour": "2026-12-05 09:00",
+          "id": "37ee81f1b7ad918e475e",
+          "image": "",
+          "link": "https://t.me/pelosi3/30689",
+          "source": "pelosi3",
+          "source_name": "敏感经济信息分享",
+          "summary": "当地时间12月4日，美国总统特朗普就美军F-16战斗机坠毁一事表示，目前尚不清楚该战机是被击中还是自身出现故障，飞行员安然无恙。特朗普称，“我们还不知道具体发生了什么，不知道是被击中还是飞机出了问题”，但飞行员“状态很好，实际上非常好”。此外，特朗普在接受采访时还称，飞行员已经被接回。",
+          "text": "当地时间12月4日，美国总统特朗普就美军F-16战斗机坠毁一事表示，目前尚不清楚该战机是被击中还是自身出现故障，飞行员安然无恙。特朗普称，“我们还不知道具体发生了什么，不知道是被击中还是飞机出了问题”，但飞行员“状态很好，实际上非常好”。此外，特朗普在接受采访时还称，飞行员已经被接回。",
+          "time": "2026-12-05T09:23:57+08:00",
+          "title": "特朗普称美军F-16战机坠毁原因不明",
+          "type": "telegram"
+        },
+        {
+          "category": "财经",
+          "day": "2026-12-05",
+          "hot": false,
+          "hour": "2026-12-05 09:00",
+          "id": "8b558cae5505ef329907",
+          "image": "media/pelosi3/30688_1.webp",
+          "link": "https://t.me/pelosi3/30688",
+          "source": "pelosi3",
+          "source_name": "敏感经济信息分享",
+          "summary": "Tom Lee、Michael Saylor、Simon Gerovich，这三位的公司持仓亏损，还在进一步扩大",
+          "text": "Tom Lee、Michael Saylor、Simon Gerovich，这三位的公司持仓亏损，还在进一步扩大",
+          "time": "2026-12-05T09:23:15+08:00",
+          "title": "随着早间比特币跌至 45000，以太坊 1420 美元后",
+          "type": "telegram"
+        },
+        {
+          "category": "国际",
+          "day": "2026-12-05",
+          "hot": false,
+          "hour": "2026-12-05 09:00",
+          "id": "0f418d2dc9d3c0175661",
+          "image": "media/pelosi3/30686_1.webp",
+          "link": "https://t.me/pelosi3/30686",
+          "source": "pelosi3",
+          "source_name": "敏感经济信息分享",
+          "summary": "接下来英伟达的正式季报文件，确认将延期提交，宽限期为 5 天。原因是董事会还在调查黄仁勋等人的事情，公司还发现财务报告内部控制存在重大缺陷，这可能会导致未来财报数据，出现重大错误。",
+          "text": "接下来英伟达的正式季报文件，确认将延期提交，宽限期为 5 天。原因是董事会还在调查黄仁勋等人的事情，公司还发现财务报告内部控制存在重大缺陷，这可能会导致未来财报数据，出现重大错误。",
+          "time": "2026-12-05T09:19:10+08:00",
+          "title": "英伟达向美国证券交易委员会，提交的官方文件证实",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-05",
@@ -105753,7 +105865,7 @@
         {
           "category": "财经",
           "day": "2026-11-05",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-05 10:00",
           "id": "4c53f3b3f395b177ef67",
           "image": "",
@@ -112200,10 +112312,10 @@
         }
       ],
       "name": "敏感经济信息分享",
-      "seven_day_count": 143,
+      "seven_day_count": 146,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 5,
+      "today_count": 8,
       "type": "telegram",
       "url": "https://t.me/pelosi3"
     },
@@ -122616,8 +122728,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-05T09:01:22+08:00",
+      "last_update": "2026-12-05T09:45:45+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-05",
+          "hot": false,
+          "hour": "2026-12-05 09:00",
+          "id": "bc96516b674f98ddfaf7",
+          "image": "media/zaihuapd/45570_1.webp",
+          "link": "https://t.me/zaihuapd/45570",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "BilibiliSponsorBlock 开发者称，因收到相关合规通知，这款可跳过 B站视频中赞助片段的浏览器插件已于 2026 年 12 月 4 日停止维护，距 2024 年 4 月 11 日上架 Chrome 商店已有 967 天。\n\n配套服务端已关闭，项目仓库正在清理，各大浏览器扩展商店正陆续下架该插件。\n\nGitHub\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "BilibiliSponsorBlock 开发者称，因收到相关合规通知，这款可跳过 B站视频中赞助片段的浏览器插件已于 2026 年 12 月 4 日停止维护，距 2024 年 4 月 11 日上架 Chrome 商店已有 967 天。\n\n配套服务端已关闭，项目仓库正在清理，各大浏览器扩展商店正陆续下架该插件。\n\nGitHub\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-05T09:45:45+08:00",
+          "title": "BilibiliSponsorBlock 停止维护，浏览器扩展商店正陆续下架这款插件",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-05",
@@ -127168,7 +127296,7 @@
           "hot": false,
           "hour": "2026-11-21 10:00",
           "id": "24db0fdc295ad3eeea3e",
-          "image": "media/zaihuapd/45269_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45269",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -127200,7 +127328,7 @@
           "hot": false,
           "hour": "2026-11-21 09:00",
           "id": "9e974870e6f4a596d397",
-          "image": "media/zaihuapd/45267_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45267",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -132429,7 +132557,7 @@
         {
           "category": "科技",
           "day": "2026-11-05",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-05 10:00",
           "id": "3291ba70214c992f8901",
           "image": "",
@@ -132461,7 +132589,7 @@
         {
           "category": "科技",
           "day": "2026-11-05",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-05 09:00",
           "id": "73b797fc489239d7adbb",
           "image": "",
@@ -141452,10 +141580,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 141,
+      "seven_day_count": 142,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 2,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -146332,8 +146460,24 @@
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-04T21:52:32+08:00",
+      "last_update": "2026-12-05T09:29:20+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-05",
+          "hot": false,
+          "hour": "2026-12-05 09:00",
+          "id": "c13caedf039e7a11e441",
+          "image": "media/OneMillion_AI/6374_1.webp",
+          "link": "https://t.me/OneMillion_AI/6374",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "Anthropic 联合创始人兼首席架构师 Sam McCandlish 透露，公司今年发布的大多数 Claude 模型，包括将能力推向新高的前沿版本，单次训练算力都不到 1e26 FLOPs（即总计 10 的 26 次方次计算），不少甚至远低于这一水平。\n\n过去行业习惯拿单次训练算力当标尺，用来衡量前沿 AI 的推进速度，但在 McCandlish 看来，这把尺子已经失准。近来模型能力的大幅跃升，很大程度上源于算法改进；随着 AI 越来越多地参与算法研究，哪怕单次训练规模不再大幅扩张，前沿进展依然会继续提速。算力对 AI 研发依旧至关重要，但要真正把握前沿节奏，必须直接看清两件事：模型实际具备什么能力，以及 AI 将研发加快到了什么程度。\n\n算力标尺失准，在监管层面已经造成现实漏洞。美国加州今年生效的 AI 安全法案 SB 53 规定，训练算力超过 1e26 FLOPs 才算「前沿模型」，发生严重安全事故须向州政府强制上报。但加州政府 11 月发布的评估报告指出，单靠这条算力线卡不住低算力的高危模型，今夏 OpenAI 实验性智能体突破隔离、攻入 Hugging Face 生产系统的",
+          "text": "Anthropic 联合创始人兼首席架构师 Sam McCandlish 透露，公司今年发布的大多数 Claude 模型，包括将能力推向新高的前沿版本，单次训练算力都不到 1e26 FLOPs（即总计 10 的 26 次方次计算），不少甚至远低于这一水平。\n\n过去行业习惯拿单次训练算力当标尺，用来衡量前沿 AI 的推进速度，但在 McCandlish 看来，这把尺子已经失准。近来模型能力的大幅跃升，很大程度上源于算法改进；随着 AI 越来越多地参与算法研究，哪怕单次训练规模不再大幅扩张，前沿进展依然会继续提速。算力对 AI 研发依旧至关重要，但要真正把握前沿节奏，必须直接看清两件事：模型实际具备什么能力，以及 AI 将研发加快到了什么程度。\n\n算力标尺失准，在监管层面已经造成现实漏洞。美国加州今年生效的 AI 安全法案 SB 53 规定，训练算力超过 1e26 FLOPs 才算「前沿模型」，发生严重安全事故须向州政府强制上报。但加州政府 11 月发布的评估报告指出，单靠这条算力线卡不住低算力的高危模型，今夏 OpenAI 实验性智能体突破隔离、攻入 Hugging Face 生产系统的事件，就因此没能被纳入监管上报范围。\n\nMcCandlish 说，Anthropic 当初支持 SB 53 时就只把 1e26 FLOPs 当成起步线，自今年 6 月起更主张针对大型 AI 公司（年 AI 收入超 5 亿美元或年研发投入超 10 亿美元），把监管门槛降到十分之一，即 1e25 FLOPs。\n\n真把门槛降下来，Anthropic 自己受的影响可能比大多数同行都大。虽然看不到对手的内部数字，但公司觉得自家训练效率更高，新划进监管的 Claude 模型只会更多，不过他们依然认为该这么做。McCandlish 称，各家实验室…\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-05T09:29:20+08:00",
+          "title": "算力已经卡不住AI了？Anthropic联创自曝今年多数Claude没过1e26红线，算法跃升让算力指标失准",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-04",
@@ -155361,7 +155505,7 @@
         {
           "category": "财经",
           "day": "2026-11-05",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-05 14:00",
           "id": "ab7587f083b44cf160a5",
           "image": "",
@@ -155521,7 +155665,7 @@
         {
           "category": "科技",
           "day": "2026-11-05",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-05 09:00",
           "id": "d2d4ae7ab5df4b00a85f",
           "image": "",
@@ -155537,7 +155681,7 @@
         {
           "category": "科技",
           "day": "2026-11-05",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-05 09:00",
           "id": "f480c0c20a37e9cbdd9f",
           "image": "",
@@ -159504,10 +159648,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 128,
+      "seven_day_count": 129,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
