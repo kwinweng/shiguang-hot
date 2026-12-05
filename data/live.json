@@ -1,6 +1,64 @@
 {
   "hours": [
     {
+      "hour": "2026-12-05 15:00",
+      "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-05",
+          "hot": false,
+          "hour": "2026-12-05 15:00",
+          "id": "d08dba07c659975f9cf2",
+          "image": "",
+          "link": "https://t.me/zaihuapd/45580",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "英伟达 CEO 黄仁勋 12 月 1 日在美国国会闭门听证中称，特朗普最初要求从英伟达在华芯片销售中分成 50%，他还价 15%，最终同意特朗普提出的 25%。\n\n美国众议院外交委员会和中国问题特别委员会 12 月 4 日晚公布了这份 253 页的听证记录。黄仁勋还说，特朗普政府没有人向英伟达索要股份，美国政府此前取得了英特尔 10%的股份。\n\nThe Information\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "英伟达 CEO 黄仁勋 12 月 1 日在美国国会闭门听证中称，特朗普最初要求从英伟达在华芯片销售中分成 50%，他还价 15%，最终同意特朗普提出的 25%。\n\n美国众议院外交委员会和中国问题特别委员会 12 月 4 日晚公布了这份 253 页的听证记录。黄仁勋还说，特朗普政府没有人向英伟达索要股份，美国政府此前取得了英特尔 10%的股份。\n\nThe Information\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-05T15:04:51+08:00",
+          "title": "黄仁勋称特朗普最初要求英伟达在华芯片销售 50% 分成，最终定为 25%",
+          "type": "telegram"
+        }
+      ]
+    },
+    {
+      "hour": "2026-12-05 14:00",
+      "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-05",
+          "hot": false,
+          "hour": "2026-12-05 14:00",
+          "id": "d2cddb4586dded7248e8",
+          "image": "media/freechinese/113792_1.webp",
+          "link": "https://t.me/freechinese/113792",
+          "source": "freechinese",
+          "source_name": "FREE 中文",
+          "summary": "我有一头小毛驴，我从来也不骑",
+          "text": "我有一头小毛驴，我从来也不骑",
+          "time": "2026-12-05T14:36:32+08:00",
+          "title": "我有一头小毛驴，我从来也不骑",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-05",
+          "hot": false,
+          "hour": "2026-12-05 14:00",
+          "id": "6df10ba9981da7675a7e",
+          "image": "",
+          "link": "https://t.me/zaihuapd/45579",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "Google Antigravity 12 月 5 日称，已上线一批功能，让本地和远程运行的智能体获得更接近的使用体验。更新包括终端、源代码管理与 Git 集成、仓库级和项目级设置脚本、80 多个新插件、自带凭证、浏览器使用、上传自定义技能、定时自动化和 /swarm。\n\nGoogle Antigravity\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "Google Antigravity 12 月 5 日称，已上线一批功能，让本地和远程运行的智能体获得更接近的使用体验。更新包括终端、源代码管理与 Git 集成、仓库级和项目级设置脚本、80 多个新插件、自带凭证、浏览器使用、上传自定义技能、定时自动化和 /swarm。\n\nGoogle Antigravity\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-05T14:15:26+08:00",
+          "title": "🤖 Google Antigravity 上线终端、Git 集成等功能，新增 80 多个插件",
+          "type": "telegram"
+        }
+      ]
+    },
+    {
       "hour": "2026-12-05 13:00",
       "messages": [
         {
@@ -36519,7 +36577,7 @@
           "hot": true,
           "hour": "2026-11-21 14:00",
           "id": "0cdc4e477b77ab4b15f8",
-          "image": "media/zaihuapd/45275_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45275",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -36551,7 +36609,7 @@
           "hot": false,
           "hour": "2026-11-21 14:00",
           "id": "7cb98e92f805f21fb900",
-          "image": "media/freechinese/113493_1.webp",
+          "image": "",
           "link": "https://t.me/freechinese/113493",
           "source": "freechinese",
           "source_name": "FREE 中文",
@@ -82938,7 +82996,7 @@
         {
           "category": "国际",
           "day": "2026-11-05",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-05 15:00",
           "id": "88e5e4de3ad4d6336c75",
           "image": "",
@@ -83199,7 +83257,7 @@
         {
           "category": "国际",
           "day": "2026-11-05",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-05 14:00",
           "id": "b047d081fb4867ca0754",
           "image": "",
@@ -83311,7 +83369,7 @@
         {
           "category": "财经",
           "day": "2026-11-05",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-05 14:00",
           "id": "ab7587f083b44cf160a5",
           "image": "",
@@ -164108,6 +164166,54 @@
   ],
   "messages": [
     {
+      "category": "国际",
+      "day": "2026-12-05",
+      "hot": false,
+      "hour": "2026-12-05 15:00",
+      "id": "d08dba07c659975f9cf2",
+      "image": "",
+      "link": "https://t.me/zaihuapd/45580",
+      "source": "zaihuapd",
+      "source_name": "在花科技圈",
+      "summary": "英伟达 CEO 黄仁勋 12 月 1 日在美国国会闭门听证中称，特朗普最初要求从英伟达在华芯片销售中分成 50%，他还价 15%，最终同意特朗普提出的 25%。\n\n美国众议院外交委员会和中国问题特别委员会 12 月 4 日晚公布了这份 253 页的听证记录。黄仁勋还说，特朗普政府没有人向英伟达索要股份，美国政府此前取得了英特尔 10%的股份。\n\nThe Information\n\n🌸 科技圈· 茶馆 · 投稿",
+      "text": "英伟达 CEO 黄仁勋 12 月 1 日在美国国会闭门听证中称，特朗普最初要求从英伟达在华芯片销售中分成 50%，他还价 15%，最终同意特朗普提出的 25%。\n\n美国众议院外交委员会和中国问题特别委员会 12 月 4 日晚公布了这份 253 页的听证记录。黄仁勋还说，特朗普政府没有人向英伟达索要股份，美国政府此前取得了英特尔 10%的股份。\n\nThe Information\n\n🌸 科技圈· 茶馆 · 投稿",
+      "time": "2026-12-05T15:04:51+08:00",
+      "title": "黄仁勋称特朗普最初要求英伟达在华芯片销售 50% 分成，最终定为 25%",
+      "type": "telegram"
+    },
+    {
+      "category": "其他",
+      "day": "2026-12-05",
+      "hot": false,
+      "hour": "2026-12-05 14:00",
+      "id": "d2cddb4586dded7248e8",
+      "image": "media/freechinese/113792_1.webp",
+      "link": "https://t.me/freechinese/113792",
+      "source": "freechinese",
+      "source_name": "FREE 中文",
+      "summary": "我有一头小毛驴，我从来也不骑",
+      "text": "我有一头小毛驴，我从来也不骑",
+      "time": "2026-12-05T14:36:32+08:00",
+      "title": "我有一头小毛驴，我从来也不骑",
+      "type": "telegram"
+    },
+    {
+      "category": "科技",
+      "day": "2026-12-05",
+      "hot": false,
+      "hour": "2026-12-05 14:00",
+      "id": "6df10ba9981da7675a7e",
+      "image": "",
+      "link": "https://t.me/zaihuapd/45579",
+      "source": "zaihuapd",
+      "source_name": "在花科技圈",
+      "summary": "Google Antigravity 12 月 5 日称，已上线一批功能，让本地和远程运行的智能体获得更接近的使用体验。更新包括终端、源代码管理与 Git 集成、仓库级和项目级设置脚本、80 多个新插件、自带凭证、浏览器使用、上传自定义技能、定时自动化和 /swarm。\n\nGoogle Antigravity\n\n🌸 科技圈· 茶馆 · 投稿",
+      "text": "Google Antigravity 12 月 5 日称，已上线一批功能，让本地和远程运行的智能体获得更接近的使用体验。更新包括终端、源代码管理与 Git 集成、仓库级和项目级设置脚本、80 多个新插件、自带凭证、浏览器使用、上传自定义技能、定时自动化和 /swarm。\n\nGoogle Antigravity\n\n🌸 科技圈· 茶馆 · 投稿",
+      "time": "2026-12-05T14:15:26+08:00",
+      "title": "🤖 Google Antigravity 上线终端、Git 集成等功能，新增 80 多个插件",
+      "type": "telegram"
+    },
+    {
       "category": "科技",
       "day": "2026-12-05",
       "hot": false,
@@ -199153,7 +199259,7 @@
       "hot": true,
       "hour": "2026-11-21 14:00",
       "id": "0cdc4e477b77ab4b15f8",
-      "image": "media/zaihuapd/45275_1.webp",
+      "image": "",
       "link": "https://t.me/zaihuapd/45275",
       "source": "zaihuapd",
       "source_name": "在花科技圈",
@@ -199185,7 +199291,7 @@
       "hot": false,
       "hour": "2026-11-21 14:00",
       "id": "7cb98e92f805f21fb900",
-      "image": "media/freechinese/113493_1.webp",
+      "image": "",
       "link": "https://t.me/freechinese/113493",
       "source": "freechinese",
       "source_name": "FREE 中文",
@@ -243822,7 +243928,7 @@
     {
       "category": "国际",
       "day": "2026-11-05",
-      "hot": false,
+      "hot": true,
       "hour": "2026-11-05 15:00",
       "id": "88e5e4de3ad4d6336c75",
       "image": "",
@@ -244078,7 +244184,7 @@
     {
       "category": "国际",
       "day": "2026-11-05",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-05 14:00",
       "id": "b047d081fb4867ca0754",
       "image": "",
@@ -244190,7 +244296,7 @@
     {
       "category": "财经",
       "day": "2026-11-05",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-05 14:00",
       "id": "ab7587f083b44cf160a5",
       "image": "",
@@ -321469,5 +321575,5 @@
     }
   ],
   "sample": false,
-  "updated": "2026-12-05T14:05:17.052380+08:00"
+  "updated": "2026-12-05T15:05:17.580987+08:00"
 }
