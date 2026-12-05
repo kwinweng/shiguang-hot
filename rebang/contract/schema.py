@@ -135,11 +135,14 @@ def _is_url(value, allow_empty=True):
         return True
     if not isinstance(value, str):
         return False
+    if any(c == '\\' or c.isspace() or ord(c) < 32 or ord(c) == 127 for c in value):
+        return False
     try:
         parts = urlsplit(value)
+        port = parts.port
     except ValueError:
         return False
-    return parts.scheme in ('http', 'https') and bool(parts.netloc)
+    return parts.scheme in ('http', 'https') and bool(parts.hostname) and port != 0
 
 
 def is_aware_iso(value):
@@ -419,6 +422,10 @@ def validate_hotsearch(payload):
                 errors.append(f'{w}: url 必须是 http(s)')
             if not isinstance(entry.get('pinned', False), bool):
                 errors.append(f'{w}: pinned 必须是布尔')
+            if 'hot_score' in entry and entry['hot_score'] is not None:
+                score = entry['hot_score']
+                if isinstance(score, bool) or not isinstance(score, int) or score <= 0:
+                    errors.append(f'{w}: hot_score 必须是正整数')
             if 'image' in entry and entry['image'] is not None and not _is_url(entry['image'], allow_empty=False):
                 errors.append(f'{w}: image 必须是 http(s) 或 null')
     return errors

@@ -1,0 +1,150 @@
+"""Executable enforcement tests for repository rules (replaces prose rules)."""
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from tools import lint_repo_rules as linter
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class RepoRulesLiveTests(unittest.TestCase):
+    def test_current_repo_passes_all_executable_rules(self):
+        self.assertEqual(linter.lint_repo(ROOT), [])
+
+
+class RepoRulesRejectionTests(unittest.TestCase):
+    def test_rejects_modified_claude_md(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'CLAUDE.md').write_text('extra prose\n', encoding='utf-8')
+            errors = linter.check_claude_md_pointer(root)
+            self.assertTrue(any('CLAUDE.md' in e for e in errors))
+
+    def test_rejects_secret_file_and_hardcoded_key(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / '.env').write_text('FOO=bar\n', encoding='utf-8')
+            (root / 'app.py').write_text('API_KEY = "sk-1234567890abcdefghijklmnop"\n', encoding='utf-8')
+            errors = linter.check_no_secrets_or_private_files(root)
+            self.assertTrue(any('.env' in e for e in errors))
+            self.assertTrue(any('hardcoded-openai-or-deepseek-key' in e for e in errors))
+
+    def test_rejects_non_flash_translate_model(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'tools').mkdir()
+            (root / 'tools/translate_deepseek.py').write_text("MODEL = 'deepseek-pro'\n", encoding='utf-8')
+            errors = linter.check_translate_flash_only(root)
+            self.assertTrue(any('deepseek-flash' in e for e in errors))
+            self.assertTrue(any('deepseek-pro' in e for e in errors))
+
+    def test_rejects_js_regex_lookbehind(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'web-v11/features').mkdir(parents=True)
+            (root / 'web-v11/features/bad.js').write_text('const r = /(?<=foo)bar/;\n', encoding='utf-8')
+            errors = linter.check_js_no_lookbehind(root)
+            self.assertTrue(any('bad.js:1' in e for e in errors))
+
+    def test_rejects_css_js_motion_token_drift(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'web-v11').mkdir()
+            (root / 'web-v11/app.css').write_text(
+                ':root{--duration-fast:150ms;--duration-base:200ms;--duration-slow:300ms;'
+                '--ease-out:cubic-bezier(.22,1,.36,1);}\n',
+                encoding='utf-8',
+            )
+            (root / 'web-v11/app.js').write_text(
+                'const MOTION = {\n'
+                '  get fast() { return 150; }, get base() { return 250; }, get slow() { return 300; },\n'
+                "  ease: 'cubic-bezier(.2,.8,.2,1)',\n"
+                '};\n',
+                encoding='utf-8',
+            )
+            errors = linter.check_motion_tokens_synced(root)
+            self.assertTrue(any('MOTION.base' in e for e in errors))
+            self.assertTrue(any('MOTION.ease' in e for e in errors))
+
+    def test_rejects_display_none_on_view_and_missing_reduced_motion(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'web-v11').mkdir()
+            (root / 'web-v11/app.css').write_text('.view{display:none}\n', encoding='utf-8')
+            errors = linter.check_css_view_and_motion_invariants(root)
+            self.assertTrue(any('display:none' in e for e in errors))
+            self.assertTrue(any('prefers-reduced-motion' in e for e in errors))
+
+    def test_rejects_html_index_zoom_lock_and_external_cdn(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'web-v11').mkdir()
+            (root / 'web-v11/index.html').write_text(
+                '<meta name="viewport" content="width=device-width,maximum-scale=1">'
+                '<script src="https://cdn.example.com/app.js"></script>',
+                encoding='utf-8',
+            )
+            errors = linter.check_index_html_invariants(root)
+            self.assertTrue(any('noindex' in e for e in errors))
+            self.assertTrue(any('pinch zoom' in e for e in errors))
+            self.assertTrue(any('CDN' in e for e in errors))
+
+    def test_rejects_weibo_hotsearch_and_excess_push_items(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'rebang/contract').mkdir(parents=True)
+            (root / 'rebang/push').mkdir(parents=True)
+            (root / 'rebang/contract/hotsearch.json').write_text(
+                json.dumps({'providers': [{'id': 'weibo', 'enabled': True}]}),
+                encoding='utf-8',
+            )
+            (root / 'rebang/push/select.py').write_text('MAX_ITEMS = 8\n', encoding='utf-8')
+            errors = linter.check_contract_and_types_sync(root)
+            self.assertTrue(any('weibo' in e for e in errors))
+            self.assertTrue(any('MAX_ITEMS' in e for e in errors))
+
+    def test_rejects_broken_doc_links_and_budget_overflow(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'AGENTS.md').write_text('See [missing](docs/nope.md) and /workspace/old\n', encoding='utf-8')
+            errors = linter.check_doc_hygiene(root, max_agents_bytes=10)
+            self.assertTrue(any('exceeding budget' in e for e in errors))
+            self.assertTrue(any('docs/nope.md' in e for e in errors))
+            self.assertTrue(any('/workspace/' in e for e in errors))
+
+    def test_rejects_hot_tabs_missing_horizontal_layout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'web-v11').mkdir()
+            (root / 'web-v11/app.css').write_text(
+                '.view{visibility:hidden;content-visibility:hidden}\n'
+                '@media (prefers-reduced-motion:reduce){:root{--duration-fast:0ms;--duration-base:0ms;--duration-slow:0ms}}\n'
+                '.hot-tabs{gap:4px}\n',
+                encoding='utf-8',
+            )
+            errors = linter.check_css_view_and_motion_invariants(root)
+            self.assertTrue(any('.hot-tabs' in e for e in errors))
+
+    def test_rejects_hotsearch_provider_missing_stability_or_duplicate_order(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'rebang/contract').mkdir(parents=True)
+            (root / 'rebang/hotsearch/providers').mkdir(parents=True)
+            (root / 'rebang/hotsearch/providers/a.py').write_text('def fetch(h, n): return []\n', encoding='utf-8')
+            (root / 'rebang/hotsearch/providers/b.py').write_text('def fetch(h, n): return []\n', encoding='utf-8')
+            (root / 'rebang/contract/hotsearch.json').write_text(
+                json.dumps({'providers': [
+                    {'id': 'a', 'name': 'A', 'enabled': True, 'order': 1, 'endpoint': 'https://a.test/'},
+                    {'id': 'b', 'name': 'B', 'enabled': True, 'order': 1, 'endpoint': 'https://b.test/', 'stability': 'mid'},
+                ]}),
+                encoding='utf-8',
+            )
+            errors = linter.check_contract_and_types_sync(root)
+            self.assertTrue(any("missing required field 'stability'" in e for e in errors))
+            self.assertTrue(any('duplicate hotsearch provider order' in e for e in errors))
+
+
+if __name__ == '__main__':
+    unittest.main()
