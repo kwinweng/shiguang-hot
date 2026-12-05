@@ -5014,8 +5014,24 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-05T17:50:49+08:00",
+      "last_update": "2026-12-05T21:16:46+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-05",
+          "hot": false,
+          "hour": "2026-12-05 21:00",
+          "id": "217b67f74bc023ccfa4d",
+          "image": "media/xhqcankao/33552_1.webp",
+          "link": "https://t.me/xhqcankao/33552",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "针对密码学威胁的警告对比特币造成沉重打击，比特币在24小时内跌幅超过了9%",
+          "text": "针对密码学威胁的警告对比特币造成沉重打击，比特币在24小时内跌幅超过了9%",
+          "time": "2026-12-05T21:16:46+08:00",
+          "title": "比特币跌幅加剧",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-05",
@@ -25306,10 +25322,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 153,
+      "seven_day_count": 154,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 7,
+      "today_count": 8,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -47413,7 +47429,7 @@
         {
           "category": "财经",
           "day": "2026-11-05",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-05 23:00",
           "id": "79062c8013d40e5db103",
           "image": "",
@@ -47477,7 +47493,7 @@
         {
           "category": "财经",
           "day": "2026-11-05",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-05 22:00",
           "id": "195204b9d1db14cffbe4",
           "image": "",
@@ -47509,7 +47525,7 @@
         {
           "category": "财经",
           "day": "2026-11-05",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-05 22:00",
           "id": "884c73620984e4e800d8",
           "image": "",
@@ -47557,7 +47573,7 @@
         {
           "category": "财经",
           "day": "2026-11-05",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-05 21:00",
           "id": "0325a5ffaa4f138024c2",
           "image": "",
@@ -78874,8 +78890,40 @@
     },
     {
       "id": "freechinese",
-      "last_update": "2026-12-05T16:22:49+08:00",
+      "last_update": "2026-12-05T21:53:01+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-05",
+          "hot": false,
+          "hour": "2026-12-05 21:00",
+          "id": "495aca6dca50557decab",
+          "image": "media/freechinese/113796_1.webp",
+          "link": "https://t.me/freechinese/113796",
+          "source": "freechinese",
+          "source_name": "FREE 中文",
+          "summary": "俄罗斯对扎波罗热市艺术家广场发动了一次蓄意、卑劣、残暴且极其冷血的袭击。俄军将一架无人机直接飞向了圣诞树旁的人群。\n\n截至目前，已有5人报告受伤，其中包括两名儿童：一名两岁的女童，以及她还不到一岁的弟弟。目前，两名孩子均已被送往医院，医护人员正在为他们提供必要的医疗救治。",
+          "text": "俄罗斯对扎波罗热市艺术家广场发动了一次蓄意、卑劣、残暴且极其冷血的袭击。俄军将一架无人机直接飞向了圣诞树旁的人群。\n\n截至目前，已有5人报告受伤，其中包括两名儿童：一名两岁的女童，以及她还不到一岁的弟弟。目前，两名孩子均已被送往医院，医护人员正在为他们提供必要的医疗救治。",
+          "time": "2026-12-05T21:53:01+08:00",
+          "title": "俄罗斯侵略者将武器瞄准儿童",
+          "type": "telegram"
+        },
+        {
+          "category": "其他",
+          "day": "2026-12-05",
+          "hot": false,
+          "hour": "2026-12-05 21:00",
+          "id": "7c08d5d2a9caf963c409",
+          "image": "media/freechinese/113795_1.webp",
+          "link": "https://t.me/freechinese/113795",
+          "source": "freechinese",
+          "source_name": "FREE 中文",
+          "summary": "网友：大国工匠，基建狂魔！",
+          "text": "网友：大国工匠，基建狂魔！",
+          "time": "2026-12-05T21:43:20+08:00",
+          "title": "广东东莞，梨川桥上的不锈钢护栏是用扎带固定的",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-05",
@@ -95214,10 +95262,10 @@
         }
       ],
       "name": "FREE 中文",
-      "seven_day_count": 114,
+      "seven_day_count": 116,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 8,
+      "today_count": 10,
       "type": "telegram",
       "url": "https://t.me/freechinese"
     },
@@ -105993,7 +106041,7 @@
         {
           "category": "财经",
           "day": "2026-11-05",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-05 23:00",
           "id": "b5d4127f6e2831511078",
           "image": "",
@@ -132845,7 +132893,7 @@
         {
           "category": "财经",
           "day": "2026-11-05",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-05 23:00",
           "id": "818f56a008eb87df5e40",
           "image": "",
