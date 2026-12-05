@@ -8,13 +8,15 @@ import sqlite3
 import sys
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta
+from functools import partial
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 from zoneinfo import ZoneInfo
 
 from rebang.cache import save_cache
-from rebang.chinese_news import (chinese_text, has_text, is_web_news, native_body, native_summary,
-                                native_title, needs_translation, web_language)
+from rebang.chinese_news import (chinese_text, has_chinese_body, has_text, is_web_news, native_body,
+                                native_summary, native_title, needs_translation, usable_article_translation,
+                                web_language)
 from rebang.contract import ITEMS_SCHEMA, load_channels
 from rebang.contract.schema import is_aware_iso
 from rebang.health_time import observation_time
@@ -700,6 +702,8 @@ def apply_translation(items, translator, cache=None):
         keep_title = web and native_title(item)
         keep_summary = web and native_summary(item)
         keep_body = web and native_body(item)
+        article_source = web and item.get('web_body_source') == 'article'
+        cached_summary = hit.get('summary') if isinstance(hit, dict) else None
         if keep_title or keep_summary:
             hit = dict(hit or {})
             hit.setdefault('engine', default_engine)
@@ -712,8 +716,11 @@ def apply_translation(items, translator, cache=None):
             # 旧版可能把空摘要/英文回显写成命中。重新查字段缓存，不能永久跳过。
             hit = dict(hit)
             for field in ('title', 'summary', 'body'):
+                candidate = hit.get(field)
+                usable = (usable_article_translation(item, candidate, hit.get('title'), cached_summary)
+                          if field == 'body' and article_source else chinese_text(candidate))
                 if (field == 'title' and not keep_title or field == 'summary' and not keep_summary
-                        or field == 'body' and body) and not chinese_text(hit.get(field)):
+                        or field == 'body' and body) and not usable:
                     hit.pop(field, None)
             if not keep_summary and hit.get('summary_source') != src_sum:
                 hit.pop('summary', None)
@@ -764,16 +771,27 @@ def apply_translation(items, translator, cache=None):
             texts, slots, kinds = [], [], []
             bkeys, btexts = ([], [])
             if missing_body:
-                texts.append(body); slots.append('body'); kinds.append('body')
+                texts.append(body); slots.append('body'); kinds.append('article-body' if article_source else 'body')
             if missing_blocks:
                 bkeys, btexts = _blocks_texts(item.get('blocks'))
                 texts.extend(btexts)
                 kinds.extend(['block'] * len(btexts))
-            result = _translate_one(fn, texts, [f'web:{kind}' for kind in kinds] if web else kinds) if texts else None
+            def article_body_check(text):
+                return usable_article_translation(item, text, hit.get('title'), hit.get('summary'), cached_summary)
+
+            body_fn = fn
+            if article_source and missing_body:
+                from rebang.translate import Translator
+                if getattr(fn, '__func__', None) is Translator.translate_detailed:
+                    # The retry slot uses current preview metadata, not an obsolete cached rendition.
+                    body_fn = partial(fn, article_body_check=lambda text: usable_article_translation(
+                        item, text, hit.get('title'), hit.get('summary')))
+            result = _translate_one(body_fn, texts, [f'web:{kind}' for kind in kinds] if web else kinds) if texts else None
             if result:
                 out, engine = result
+                usable = article_body_check if article_source else chinese_text
                 mapped = {slot: zh for slot, zh in zip(slots, out[:len(slots)])
-                          if isinstance(zh, str) and zh.strip() and (not web or chinese_text(zh))}
+                          if isinstance(zh, str) and zh.strip() and (not web or usable(zh))}
                 trans_body = mapped.get('body') or hit.get('body')
                 if trans_body:
                     hit['body'] = trans_body
@@ -785,12 +803,13 @@ def apply_translation(items, translator, cache=None):
                 hit['engine'] = engine or hit.get('engine') or default_engine
                 store[key(item)] = hit
                 changed = True
-        if not hit or not hit.get('title') or hit.get('summary') is None:
+        if not hit or not hit.get('title') or (hit.get('summary') is None and not article_source):
             continue
-        if keep_title and (keep_summary or not hit['summary']) and not (hit.get('body') or hit.get('blocks')):
+        if keep_title and (keep_summary or not hit.get('summary')) and not (hit.get('body') or hit.get('blocks')):
             continue
         item['translated'] = True
-        trans = {'title': hit['title'], 'summary': hit['summary'], 'engine': hit.get('engine') or default_engine, 'label': MT}
+        trans = {'title': hit['title'], 'summary': hit.get('summary') or '',
+                 'engine': hit.get('engine') or default_engine, 'label': MT}
         if web and 'summary_source' in hit and hit.get('summary'):
             trans['summary_source'] = hit['summary_source']
         if hit.get('body'):
@@ -836,6 +855,10 @@ def collect(now, *, fetch=False, db=None, media_root=None, cache=DEFAULT_CACHE, 
     from rebang.extract import apply_extraction
     extract_cache = Path(cache) / 'extract' if cache else Path(DEFAULT_CACHE) / 'extract'
     extracted = apply_extraction(items, extract_cache, fetch=fetch, http_get=http_get or default_http_get, now=now)
+    for item in got:
+        if item['source_id'] != 'github-trending':
+            # Feed body is a preview in this pipeline; extraction supplies article blocks.
+            item['web_body_source'] = 'article' if item.get('blocks') else 'summary' if item.get('body') else 'unknown'
     translated = apply_translation(items, translator, cache)
     unique = {}
     for item in items:

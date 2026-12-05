@@ -113,12 +113,12 @@
     const keepTitle = repoTitle(item) || ((/^zh/.test(item.lang || '') || item.lang === 'mul') && chineseText(item.title));
     const keepSummary = allChinese([item.summary]);
     const withheld = item.web_body_pending === true;
-    const keepBody = !withheld && allChinese(originalBody);
+    const tr = item.translated === true ? (item.translation || {}) : {};
+    const keepBody = !withheld && allChinese(originalBody) && (!tr.body || originalBody.some(chineseText));
     if (keepTitle && keepSummary && keepBody) {
       return {title: item.title, summary: webCardText(item.summary), body: item.body || '',
         blocks: item.blocks || null, bodyPending: false, translated: false, label: '', orig: null};
     }
-    const tr = item.translated === true ? (item.translation || {}) : {};
     const title = keepTitle ? item.title : tr.title;
     const summary = webCardText(keepSummary ? item.summary : chineseText(tr.summary) ? tr.summary : '');
     if ((!keepTitle && !chineseText(title)) || (!keepSummary && (!summary || tr.summary_source !== item.summary))) {
@@ -132,7 +132,8 @@
       ['p', 'h', 'quote', 'ul', 'ol', 'hr', 'img'].includes(b.type)) &&
       proposed.flatMap(b => blockText(b, false)).some(chineseText) &&
       allChinese(proposed.flatMap(b => blockText(b, true))) ? proposed : null;
-    const body = keepBody ? item.body || '' : chineseText(tr.body) ? tr.body : '';
+    const projectedBody = !item.body && !originalBlocks.length && /[㐀-鿿]/.test(withoutURLs(tr.body));
+    const body = keepBody ? item.body || '' : (projectedBody || chineseText(tr.body)) ? tr.body : '';
     const translated = item.translated === true && (!keepTitle || !keepSummary || !!(body || blocks));
     return {title, summary, body, blocks: keepBody ? item.blocks || null : blocks,
       bodyPending: !keepBody && !body && !blocks,

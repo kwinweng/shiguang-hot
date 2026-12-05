@@ -6,8 +6,10 @@ import pytest
 from rebang.archive import build as build_archive
 from rebang.chinese_news import public_item
 from rebang.contract import validate_items_envelope
-from rebang.ingest.core import apply_translation
+from rebang.ingest.core import apply_translation, collect, source_table
+from rebang.push.load import load_published_items
 from rebang.site import builder
+from rebang.translate import Cache, Translator
 from tests.rebang_site_testdata import NOW, envelope, img, news
 
 
@@ -55,11 +57,19 @@ def test_public_build_holds_untranslated_web_items_including_legacy_search(tmp_p
     missing = article(1)
     echo = article(2, translated=True, translation=translation(title='English headline'))
     partial = article(3, translated=True, translation=translation(summary=''))
-    ready = article(4, translated=True, translation=translation(body='English article body'))
-    for item in (missing, echo, partial, ready):
+    ready = article(4, translated=True, translation=translation(body='合成正文写到了额外事实。\nMission status: go for launch.'))
+    bodyless = article(6, translated=True, translation=translation())
+    english = article(7, translated=True, translation=translation(body='English article body'))
+    summary_only = article(8, translated=True, translation=translation(body='合成译文摘要。'))
+    rss_teaser = dict(article(9), body='English summary continued as a long teaser.', summary='English summary…',
+                      translated=True, translation=translation(body='更长的摘要译文。', summary='简短预告。'))
+    rss_teaser['translation']['summary_source'] = rss_teaser['summary']
+    items = [missing, echo, partial, ready, bodyless, english, summary_only, rss_teaser]
+    for item in items:
         # If a bad rendition gets through it can be a banner, a folded row or a search result.
         item['url'] = ready['url']
-    (inp / 'ingest.json').write_text(json.dumps(envelope([missing, echo, partial, ready])))
+        item['web_body_source'] = 'summary' if item is rss_teaser else 'article'
+    (inp / 'ingest.json').write_text(json.dumps(envelope(items)))
     builder.build(out, inp, now=NOW, web_dir=None, hot_archive_dir=None)
     data = out / 'data'
     assert set(read(data / 'id-index.json')) == {ready['id']}
@@ -68,10 +78,163 @@ def test_public_build_holds_untranslated_web_items_including_legacy_search(tmp_p
     assert world['total'] == 1
     published = world['banner'][0]
     assert published['body'] == ''
-    assert published['web_body_pending'] is True
-    assert published['translation'].get('body') is None
-    assert published['translation']['body_pending'] is True
+    assert not published.get('web_body_pending')
+    assert published['translation']['body'] == ready['translation']['body']
+    assert not published['translation'].get('body_pending')
+    assert {i['id'] for i in load_published_items(out, now=NOW, archive_dir=archive)} == {ready['id']}
     assert any(r['id'] == legacy['id'] for r in read(day)['items'])
+
+
+@pytest.mark.parametrize('extra,expected', [
+    ({'summary': '', 'summary_source': 'stale preview', 'body': '非摘要的合格正文。'}, '非摘要的合格正文。'),
+    ({'summary_source': 'stale preview', 'body': '合成译文摘要。'}, None),
+    ({'blocks': [{'type': 'h', 'text': '合成译文标题'}, {'type': 'p', 'text': '合成译文摘要。'}]}, None),
+    ({'body': '非摘要的合格正文。', 'blocks': 3}, '非摘要的合格正文。'),
+    ({'body': '合成译文标题\nEnglish article body'}, None),
+    ({'body': 'English article body\n合成译文标题'}, None),
+    ({'body': '合成译文摘要。\n合成译文标题'}, None),
+])
+def test_article_body_gate_does_not_depend_on_summary_or_malformed_optional_blocks(extra, expected):
+    item = article(1, web_body_source='article', translated=True, translation=translation() | extra)
+    public = public_item(item)
+    assert (public['translation']['body'] if public else None) == expected
+
+
+@pytest.mark.parametrize('cached_body', ['合成译文摘要', '合格中文正文，包含更多事实。'])
+def test_usable_article_body_survives_stale_summary_cache(tmp_path, cached_body):
+    from rebang.ingest.core import _sha
+
+    item = article(1, web_body_source='article', blocks=[{'type': 'p', 'text': 'English first paragraph.'},
+                                                        {'type': 'p', 'text': 'English second paragraph.'}])
+    wanted = '合格中文正文，包含更多事实。'
+    key = _sha('\n'.join(item[field] for field in ('id', 'title', 'summary', 'body')))
+    (tmp_path / 'translations.json').write_text(json.dumps({key: translation(body=cached_body,
+                                                                            summary_source='old')}))
+    cache = Cache(tmp_path / 'field-cache.json')
+    cache.put(item['body'], 'en', wanted, 'test')
+    apply_translation([item], (Translator(engine='cache', cache=cache).translate_detailed, 'cache'), tmp_path)
+    public = public_item(item)
+    assert public and public['translation']['body'] == wanted
+    assert public['translation']['summary'] == ''
+
+
+def test_linked_summary_is_not_article_body():
+    preview = '任务预告，资料见 https://example.test/brief 。'
+    item = article(1, web_body_source='article', translated=True, translation=translation(summary=preview, body=preview))
+    assert public_item(item) is None
+
+
+def test_rejected_article_cache_hit_requests_one_repair_without_changing_shared_entry(tmp_path):
+    item = article(1, web_body_source='article')
+    cache = Cache(tmp_path / 'field-cache.json')
+    for text, zh in [(item['title'], '任务报道'), (item['summary'], '任务预告。'), (item['body'], '任务预告。')]:
+        cache.put(text, 'en', zh, 'test')
+    translate = (Translator(engine='cache', cache=cache).translate_detailed, 'cache')
+    apply_translation([dict(item)], translate, tmp_path)
+    assert [(p['src'], p['src_lang'], p['kind']) for p in cache.pending.values()] == [
+        (item['body'], 'en-x-web-repair', 'body')]
+    cache.put(item['body'], 'en-x-web-repair', '任务正文介绍了研究成果。', 'test')
+    fresh = dict(item)
+    apply_translation([fresh], translate, tmp_path)
+    assert public_item(fresh)['translation']['body'] == '任务正文介绍了研究成果。'
+    assert cache.get(item['body'], 'en')['zh'] == '任务预告。'
+    assert not cache.pending
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason='A-331 已接受：中文编者注可能触发原生中文豁免')
+def test_known_native_exemption_can_admit_foreign_original():
+    item = dict(article(1), title='中文稿标题', summary='中文预告。', lang='mul', web_body_source='article',
+                body='中文编者注。\nThe agency reported the launch.\nThe team shared the schedule.')
+    assert public_item(item) is None
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason='A-331 已接受：跨轮次丢失过期摘要比对依据')
+def test_known_stale_summary_can_be_admitted_on_following_run(tmp_path):
+    from rebang.ingest.core import _sha
+
+    item = article(1, web_body_source='article')
+    key = _sha('\n'.join(item[field] for field in ('id', 'title', 'summary', 'body')))
+    (tmp_path / 'translations.json').write_text(json.dumps({key: translation(summary_source='old')}))
+    cache = Cache(tmp_path / 'field-cache.json')
+    cache.put(item['body'], 'en', '合成译文摘要', 'test')
+    translate = (Translator(engine='cache', cache=cache).translate_detailed, 'cache')
+    first, second = dict(item), dict(item)
+    apply_translation([first], translate, tmp_path)
+    if public_item(first) is not None:
+        pytest.fail('首次构建必须拒绝仍可识别的摘要')
+    apply_translation([second], translate, tmp_path)
+    assert public_item(second) is None
+
+
+def test_original_chinese_article_with_english_quote_keeps_legacy_release():
+    body = '中文正文带来关于任务的新信息。\nThe agency reported the launch.\n中文末段解释了本次发射的细节。'
+    item = dict(article(1), title='中文原稿标题', summary='中文预告。', body=body, lang='mul')
+    legacy = public_item(item)
+    assert legacy is not None
+    assert public_item(dict(item, web_body_source='article')) == legacy
+
+
+def test_marked_archive_only_article_is_not_pushed_without_a_public_entry(tmp_path):
+    archive = tmp_path / 'archive'
+    archive.mkdir()
+    item = article(1, web_body_source='article', translated=True, translation=translation(body='合格正文另有事实。'))
+    (archive / '2026-11-15.json').write_text(json.dumps({'items': [item]}))
+    assert not load_published_items(tmp_path / 'absent-site', now=NOW, archive_dir=archive)
+
+
+def test_collected_web_article_becomes_public_when_current_cache_supplies_body(tmp_path, monkeypatch):
+    archive = tmp_path / 'archive'
+    monkeypatch.setattr(builder, '_run_archive', lambda items, out, report: build_archive(items, out, archive))
+    source = source_table()['bbc-world'][1]['url']
+    lead = 'A short preview of events.'
+    body = 'The agency described its new mission and published a timetable for all planned events. ' * 8
+    full_url = 'https://example.test/full'
+    date = 'Sun, 15 Nov 2026 08:00:00 GMT'
+    rss = ('<rss><channel>' + ''.join(
+        f'<item><guid>{key}</guid><title>{title}</title><description>{summary}</description>'
+        f'<link>{url}</link><pubDate>{date}</pubDate></item>'
+        for key, title, summary, url in [('full', 'English headline', lead, full_url),
+            ('preview', 'English teaser', lead, 'https://example.test/preview'),
+            ('native', '中文原稿标题', '中文原稿摘要。', 'https://example.test/native')]) + '</channel></rss>').encode()
+    cache, inp, out = tmp_path / 'cache', tmp_path / 'incoming', tmp_path / 'site'
+    inp.mkdir()
+    field_cache = Cache(tmp_path / 'field-cache.json')
+    for text, zh in {'English headline': '测试新闻标题', 'English teaser': '外文预告标题', lead: '预告摘要。'}.items():
+        field_cache.put(text, 'en', zh, 'test')
+    translator = Translator(engine='cache', cache=field_cache)
+
+    def http_get(url, now):
+        if url == source:
+            return rss
+        if url == full_url:
+            return f'<article><p>{body}</p></article>'.encode()
+        raise OSError('offline fixture')
+
+    def run(fetch):
+        result = collect(NOW, fetch=fetch, db=tmp_path / 'missing.db', cache=cache,
+                         http_get=http_get, inbox_loader=lambda: [],
+                         translator=(translator.translate_detailed, 'cache'))
+        (inp / 'ingest.json').write_text(json.dumps(result))
+        builder.build(out, inp, now=NOW, web_dir=None, hot_archive_dir=None)
+        data = out / 'data'
+        ids = set(read(data / 'id-index.json'))
+        assert {entry['id'] for entry in read(data / 'search-index.json')['entries']} == ids
+        assert {item['id'] for item in load_published_items(out, now=NOW, archive_dir=archive)} == ids
+        return {item['id']: item for item in result['items']}, ids
+
+    items, ids = run(True)
+    full, preview, native = ('bbc-world:' + key for key in ('full', 'preview', 'native'))
+    assert items[full]['web_body_source'] == 'article'
+    assert items[preview]['web_body_source'] == 'summary'
+    assert ids == {native}
+    translated_body = '译文正文说明了飞行计划和日程。\nMission status: go for launch.'
+    field_cache.put(items[full]['body'], 'en', translated_body, 'test')
+    items, ids = run(False)
+    assert ids == {full, native}
+    public = {item['id']: item for item in load_published_items(out, now=NOW, archive_dir=archive)}
+    assert public[full]['translation']['body'] == translated_body
+    (out / 'data/id-index.json').unlink()
+    assert {item['id'] for item in load_published_items(out, now=NOW, archive_dir=archive)} == {full, native}
 
 
 def test_site_search_contains_only_the_current_release(tmp_path, monkeypatch):
