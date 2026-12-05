@@ -1,6 +1,27 @@
 {
   "hours": [
     {
+      "hour": "2026-12-06 01:00",
+      "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-06",
+          "hot": false,
+          "hour": "2026-12-06 01:00",
+          "id": "5d224a1884843db3285f",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497510",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "据Anthropic PBC，Anthropic与OpenAI就近期密码学领域进展发布联合声明：近几个月来，在测试未公开发布的模型时，Anthropic和OpenAI的研究人员各自发现了部分保护互联网安全的加密技术存在漏洞。\n\n已第一时间向美国政府报告了这些漏洞，并一直与美方密切合作。\n\n强烈支持加快向后量子密码学（Post-Quantum Cryptography）迁移的进程。\n\n与OpenAI正大幅提前自身系统的迁移时间表，从原定的数年后提前至2027年上半年。\n\n两家公司均正在加强对商业模型和内部模型的安全防护，防止其被用于协助开发针对广泛使用加密技术的新型攻击。",
+          "text": "据Anthropic PBC，Anthropic与OpenAI就近期密码学领域进展发布联合声明：近几个月来，在测试未公开发布的模型时，Anthropic和OpenAI的研究人员各自发现了部分保护互联网安全的加密技术存在漏洞。\n\n已第一时间向美国政府报告了这些漏洞，并一直与美方密切合作。\n\n强烈支持加快向后量子密码学（Post-Quantum Cryptography）迁移的进程。\n\n与OpenAI正大幅提前自身系统的迁移时间表，从原定的数年后提前至2027年上半年。\n\n两家公司均正在加强对商业模型和内部模型的安全防护，防止其被用于协助开发针对广泛使用加密技术的新型攻击。",
+          "time": "2026-12-06T01:45:10+08:00",
+          "title": "Anthropic和OpenAI发现部分保护互联网安全的加密技术存在漏洞",
+          "type": "telegram"
+        }
+      ]
+    },
+    {
       "hour": "2026-12-05 23:00",
       "messages": [
         {
@@ -59,7 +80,7 @@
         {
           "category": "科技",
           "day": "2026-12-05",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-05 22:00",
           "id": "a4a6ee2cff17adfd4c77",
           "image": "media/zaihuapd/45587_1.webp",
@@ -78331,7 +78352,7 @@
         {
           "category": "财经",
           "day": "2026-11-06",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-06 21:00",
           "id": "f8aaacd3f8a9bb1ea48b",
           "image": "",
@@ -80615,7 +80636,7 @@
         {
           "category": "科技",
           "day": "2026-11-06",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-06 09:00",
           "id": "7920baab5020b7eaf524",
           "image": "",
@@ -81562,7 +81583,7 @@
         {
           "category": "科技",
           "day": "2026-11-06",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-06 01:00",
           "id": "e2a45c5aa1b1658047b1",
           "image": "",
@@ -164622,6 +164643,22 @@
   ],
   "messages": [
     {
+      "category": "科技",
+      "day": "2026-12-06",
+      "hot": false,
+      "hour": "2026-12-06 01:00",
+      "id": "5d224a1884843db3285f",
+      "image": "",
+      "link": "https://t.me/FinanceNewsDaily/497510",
+      "source": "FinanceNewsDaily",
+      "source_name": "华尔街见闻·财经时讯",
+      "summary": "据Anthropic PBC，Anthropic与OpenAI就近期密码学领域进展发布联合声明：近几个月来，在测试未公开发布的模型时，Anthropic和OpenAI的研究人员各自发现了部分保护互联网安全的加密技术存在漏洞。\n\n已第一时间向美国政府报告了这些漏洞，并一直与美方密切合作。\n\n强烈支持加快向后量子密码学（Post-Quantum Cryptography）迁移的进程。\n\n与OpenAI正大幅提前自身系统的迁移时间表，从原定的数年后提前至2027年上半年。\n\n两家公司均正在加强对商业模型和内部模型的安全防护，防止其被用于协助开发针对广泛使用加密技术的新型攻击。",
+      "text": "据Anthropic PBC，Anthropic与OpenAI就近期密码学领域进展发布联合声明：近几个月来，在测试未公开发布的模型时，Anthropic和OpenAI的研究人员各自发现了部分保护互联网安全的加密技术存在漏洞。\n\n已第一时间向美国政府报告了这些漏洞，并一直与美方密切合作。\n\n强烈支持加快向后量子密码学（Post-Quantum Cryptography）迁移的进程。\n\n与OpenAI正大幅提前自身系统的迁移时间表，从原定的数年后提前至2027年上半年。\n\n两家公司均正在加强对商业模型和内部模型的安全防护，防止其被用于协助开发针对广泛使用加密技术的新型攻击。",
+      "time": "2026-12-06T01:45:10+08:00",
+      "title": "Anthropic和OpenAI发现部分保护互联网安全的加密技术存在漏洞",
+      "type": "telegram"
+    },
+    {
       "category": "其他",
       "day": "2026-12-05",
       "hot": false,
@@ -164672,7 +164709,7 @@
     {
       "category": "科技",
       "day": "2026-12-05",
-      "hot": false,
+      "hot": true,
       "hour": "2026-12-05 22:00",
       "id": "a4a6ee2cff17adfd4c77",
       "image": "media/zaihuapd/45587_1.webp",
@@ -239824,7 +239861,7 @@
     {
       "category": "财经",
       "day": "2026-11-06",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-06 21:00",
       "id": "f8aaacd3f8a9bb1ea48b",
       "image": "",
@@ -242048,7 +242085,7 @@
     {
       "category": "科技",
       "day": "2026-11-06",
-      "hot": false,
+      "hot": true,
       "hour": "2026-11-06 09:00",
       "id": "7920baab5020b7eaf524",
       "image": "",
@@ -242960,7 +242997,7 @@
     {
       "category": "科技",
       "day": "2026-11-06",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-06 01:00",
       "id": "e2a45c5aa1b1658047b1",
       "image": "",
@@ -322447,5 +322484,5 @@
     }
   ],
   "sample": false,
-  "updated": "2026-12-06T01:05:16.064926+08:00"
+  "updated": "2026-12-06T02:05:17.771532+08:00"
 }
