@@ -175,36 +175,6 @@ def split_tg_text(text):
 
 
 QUOTE_CHARS = 1500
-_NYT_HANDLE = 'shuangyunews_rss'
-_NYT_LABEL = '纽约时报双语版'
-# 采集器先把 <br> 改成 LF，再序列化正文节点；粗体仍在。
-_NYT_HEADER = re.compile(rf'(?:<div\s[^>]*>|<div>)?<b(?:\s[^>]*)?>{_NYT_LABEL}</b>(?:<br\s*/?>|\n)')
-_NYT_URL = re.compile(r'https?://[^\s|｜，。；、！？<>]+', re.IGNORECASE)
-_NYT_LINK_SEPARATORS = re.compile(r'[\s|｜,，;；、·•。！？]*')
-
-
-def _nyt_template_parts(raw_html):
-    """None = 非模板；空标题 = 已确认模板但无合法标题。"""
-    header = _NYT_HEADER.match(raw_html or '')
-    if not header:
-        return None
-    from bs4 import BeautifulSoup
-
-    tail = BeautifulSoup('<div>' + raw_html[header.end():] + '</div>', 'html.parser')
-    for br in tail.find_all('br'):
-        br.replace_with('\n')
-    lines = tail.get_text().split('\n')
-    for link in tail.find_all('a', href=True):
-        # Remove link labels without shifting any subsequent line numbers.
-        link.replace_with('\n' * link.get_text().count('\n'))
-    for index, candidate in enumerate(tail.get_text().split('\n')):
-        if _NYT_LINK_SEPARATORS.fullmatch(_NYT_URL.sub('', candidate)):
-            continue
-        title = lines[index].strip()
-        if title != _NYT_LABEL:
-            return title, '\n'.join(lines[index + 1:]).strip()
-        break
-    return '', ''
 
 
 def _tg_clean(handle, text):
@@ -267,10 +237,7 @@ def telegram_items(db_path, media_root, sources, now, floor, tgmeta=None):
             last_status = {r[0]: (r[1], r[2], r[3]) for r in con.execute('select ch,ok,err,at from status')}
         for channel, cfg in sources:
             handle = cfg.get('handle') or cfg['id']
-            has_template_html = handle == _NYT_HANDLE and 'html' in msg_cols
-            cols = ('id,ts,text' + (',images' if has_images else '') + (',links' if 'links' in msg_cols else '')
-                    + (',html' if has_template_html else ''))
-            links_index = 3 + has_images
+            cols = 'id,ts,text' + (',images' if has_images else '') + (',links' if 'links' in msg_cols else '')
             count = 0
             for row in con.execute(f'select {cols} from msg where ch=? order by id desc', (handle,)):
                 msg_id, ts, text = row[0], row[1], row[2]
@@ -278,14 +245,9 @@ def telegram_items(db_path, media_root, sources, now, floor, tgmeta=None):
                 if published is None or published < floor:
                     continue
                 title, rest, body, quote, tg = _tg_parts(handle, text, (tgmeta or {}).get(f'{handle}/{msg_id}'))
-                template = _nyt_template_parts(row[-1]) if has_template_html else None
-                if template is not None:
-                    title, rest = template
-                    if not title:
-                        continue
                 media = (tg or {}).get('media', [])
                 has_video = (tg or {}).get('video_unavailable') or any(m['type'] == 'video' for m in media)
-                if template is None and has_video and title in ('', '[图片]'):
+                if has_video and title in ('', '[图片]'):
                     title, body = '[视频]', ''
                 if not title:
                     continue
@@ -303,7 +265,7 @@ def telegram_items(db_path, media_root, sources, now, floor, tgmeta=None):
                     item['quote'] = quote
                 if tg:
                     item['tg'] = tg
-                article = _telegraph_link(row[links_index] if 'links' in msg_cols else None)
+                article = _telegraph_link(row[-1] if 'links' in msg_cols else None)
                 if article and not quote:
                     item['extract_url'] = article   # 即时预览文章：交给 rebang.extract 抓正文
                 items.append(item)
