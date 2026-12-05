@@ -36,7 +36,7 @@ def account(pid, handle):
 def fake_http(fail=()):
     urls = {}
     for a in platform('blog')['accounts']:
-        urls[a['feed']] = FEEDS[a['handle']]
+        urls[a['feed']] = FEEDS.get(a['handle'])
     for a in platform('wechat')['accounts']:
         if a.get('feed'):
             urls[a['feed']] = 'rss_wechat2rss.xml'
@@ -44,7 +44,7 @@ def fake_http(fail=()):
         for a in platform('jike')['accounts']:
             urls[f'{root}/jike/user/{a["handle"]}'] = 'rss_jike_rsshub.xml'
     for a in platform('youtube')['accounts']:
-        urls[f'https://www.youtube.com/feeds/videos.xml?channel_id={a["handle"]}'] = 'youtube_feed.xml'
+        urls[f'https://www.youtube.com/feeds/videos.xml?channel_id={a["handle"]}'] = None if a.get('preview_policy') else 'youtube_feed.xml'
     calls = []
 
     def fetch(url):
@@ -53,6 +53,8 @@ def fake_http(fail=()):
             raise FeedError('http_5xx')
         if url not in urls:
             raise AssertionError(f'unexpected network call {url}')
+        if urls[url] is None:
+            return b'<feed xmlns="http://www.w3.org/2005/Atom"/>'
         return (FX / urls[url]).read_bytes()
     fetch.calls = calls
     return fetch
@@ -366,14 +368,16 @@ def test_full_run_envelope_valid_and_login_platforms_not_configured(tmp_path):
     jike = next(p for p in env['platforms'] if p['id'] == 'jike')
     assert {a['status'] for a in jike['accounts']} == {'ok'} and len(jike['accounts']) == 9
     yt = next(p for p in env['platforms'] if p['id'] == 'youtube')
-    assert len(yt['accounts']) == 13 and {a['status'] for a in yt['accounts']} == {'ok'}
+    assert len(yt['accounts']) == 17
+    assert sum(a['status'] == 'ok' for a in yt['accounts']) == 13
     assert {a['via'] for a in yt['accounts']} == {'rss'}
     wechat = next(p for p in env['platforms'] if p['id'] == 'wechat')
     rows = {a['handle']: a['status'] for a in wechat['accounts']}
     assert rows.pop('夕小瑶科技说') == 'ok' and set(rows.values()) == {'not_configured'}
     assert {i['source_id'] for i in env['items'] if i['blogger']['platform'] == 'wechat'} == {'wechat-夕小瑶科技说'}
     blog = next(p for p in env['platforms'] if p['id'] == 'blog')
-    assert {a['status'] for a in blog['accounts']} == {'ok'} and len(blog['accounts']) == 7
+    assert len(blog['accounts']) == 16
+    assert {a['handle'] for a in blog['accounts'] if a['status'] == 'ok'} == set(FEEDS)
 
 
 def test_blog_failure_keeps_previous_items_with_date(tmp_path):

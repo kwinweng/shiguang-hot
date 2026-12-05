@@ -18,6 +18,7 @@ from . import x as x_mod
 from .x_inbox import read_inbox
 from .common import apply_translation, detect_lang, iso, parse_time, summary_of, translate_comments
 from .feed import FeedError, feed_posts
+from .subscriptions import policies, policy_for, translate_preview
 
 PRODUCER = 'bloggers'
 ALL_PLATFORMS = ('blog', 'x', 'jike', 'weibo', 'wechat', 'youtube')
@@ -86,7 +87,14 @@ def _fetch_feeds(platform, accounts, http, fetched_at, opts, url_of, sleep):
         if index:
             sleep(opts.pause)
         try:
-            posts = feed_posts(http(url), platform, account, fetched_at, opts.limit)
+            try:
+                raw = http(url)
+            except FeedError as exc:
+                if not account.get('retry_feed') or exc.code not in ('network', 'http_5xx'):
+                    raise
+                sleep(max(opts.pause, 1))
+                raw = http(url)
+            posts = feed_posts(raw, platform, account, fetched_at, opts.limit)
         except FeedError as exc:
             row, got = _account(platform, account, 'login_expired' if exc.code == 'blocked' and platform.get('login') else 'error',
                                 error=exc.code)
@@ -534,12 +542,18 @@ def run(platform_ids=ALL_PLATFORMS, http=None, now=None, previous=None, opts=Non
     # with the previous snapshot, including when both runs have the same fetched_at.
     previous_bloggers = {id(item['blogger']) for cards in prev_items.values() for item in cards}
     fresh = False
+    preview_policies = policies(config)
     for index, item in enumerate(items):
         blogger = item['blogger']
         pid = blogger['platform']
         if pid not in platform_ids:
             continue
-        if id(blogger) not in previous_bloggers and item.get('fetched_at') == fetched_at:
+        is_fresh = id(blogger) not in previous_bloggers and item.get('fetched_at') == fetched_at
+        preview = policy_for(item, preview_policies)
+        if preview:
+            items[index] = translate_preview(item, preview, translator if is_fresh else None, cache)
+            fresh |= is_fresh
+        elif is_fresh:
             fresh = True
             # New blog and YouTube cards still submit only title and summary.
             fields = ('title', 'summary') if pid in ('blog', 'youtube') else ('title', 'summary', 'body')

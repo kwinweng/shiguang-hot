@@ -22,6 +22,7 @@ from datetime import datetime, timedelta, timezone
 from itertools import chain
 from pathlib import Path
 
+from rebang.bloggers.subscriptions import policies, policy_for, public_preview
 from rebang.chinese_news import is_web_news, public_item
 from rebang.contract import schema
 from rebang.site.dedup import fold
@@ -213,9 +214,18 @@ def merge_items(envelopes, report, *, disputed_news=None, unverified_news=None):
     items = sorted(sorted(by_id.values(), key=lambda i: str(i.get('id') or '')), key=_sort_key, reverse=True)
     highlight_src = schema.load_channels()['highlights']['source_id']
     by_url, out = {}, []
+    preview_policies = policies()
     # 旧重点尚有独立 id 时保留原深链。同链接的旧整理条目仍去重。
     for item in [i for i in items if i['source_id'] != highlight_src] + [i for i in items if i['source_id'] == highlight_src]:
+        preview = policy_for(item, preview_policies)
+        if preview:
+            item = public_preview(item)
+            if item is None:
+                continue
         key = (item['kind'], item.get('channel'), item.get('url'))
+        if preview:
+            # An existing post sharing the URL must not hide the new subscription or vice versa.
+            key += (item['source_id'],)
         folds_by_url = item['kind'] != 'news' or item['source_id'] == highlight_src
         if item.get('url') and key in by_url and folds_by_url:
             kept = by_url[key]

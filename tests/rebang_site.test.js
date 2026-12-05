@@ -451,3 +451,21 @@ test('A2 复核 2：换行不算句末；首句过长时换行处也可作停顿
   assert.ok([...e.text].length > 60 && e.text.endsWith('…'), e.text);
   assert.equal(L.excerpt('第一行。\n第二行内容。' + '补充说明。'.repeat(30), 'x').text.startsWith('第一行。\n第二行内容。'), true, '句号后的换行不影响按句收');
 });
+
+test('new title-only translated post exposes its original title without changing old cards', () => {
+
+  const post = {kind: 'post', id: 'blog-test:1', blogger: {display_name: 'Test'},
+
+    title: 'Original headline', summary: '', body: '', translated: true, translation: {title: '中文标题'}};
+
+  const scoped = {...post, subscription_preview: true};
+
+  for (const render of [L.postRowHTML, L.tweetCardHTML]) {
+
+    assert.match(render(scoped), /data-orig-box="[^"]+">Original headline<\/div>/);
+
+    assert.doesNotMatch(render(post), /Original headline/);
+
+  }
+
+});
