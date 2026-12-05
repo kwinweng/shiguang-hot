@@ -57,7 +57,7 @@ class Cache:
     def want(self, text, src_lang, kind=None):
         key = text_key(text, src_lang)
         rec = self.pending.setdefault(key, {'src': text, 'src_lang': src_lang})
-        if kind and not rec.get('kind'):
+        if kind and _prefer_pending_kind(rec.get('kind'), kind):
             rec['kind'] = kind
         self._dirty_pending.add(key)
 
@@ -89,10 +89,19 @@ class Cache:
         pending = _read_section(self.pending_path, 'pending')
         for k in self._dirty_pending:
             if k in self.pending:
-                pending[k] = {**self.pending[k], **pending.get(k, {})}  # 盘上已有的 kind 等优先
+                mine, disk = self.pending[k], pending.get(k, {})
+                pending[k] = {**mine, **disk}
+                kind = mine.get('kind')
+                if kind and _prefer_pending_kind(disk.get('kind'), kind):
+                    pending[k]['kind'] = kind
         pending = {k: v for k, v in pending.items() if k not in self.entries}
         _write_atomic(self.pending_path, {'schema': 'rebang.translate-pending/1', 'pending': pending})
         self.pending = pending
+
+
+def _prefer_pending_kind(existing, incoming):
+    # A deferred subscription request cannot demote the same text needed by another source.
+    return not existing or (existing == 'subscription-low' and incoming != existing)
 
 
 def _read_section(path, section, *, tolerate_io=False):

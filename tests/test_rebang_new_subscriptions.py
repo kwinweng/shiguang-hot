@@ -8,6 +8,7 @@ import pytest
 
 from rebang.bloggers import run as collector
 from rebang.bloggers.feed import FeedError, feed_posts
+from rebang.bloggers.subscriptions import public_preview, translate_preview
 from rebang.contract import load_bloggers
 from rebang.site import builder
 from rebang.translate import Cache, Translator, list_pending
@@ -139,6 +140,66 @@ def test_all_thirteen_feed_accounts_have_a_translated_or_native_public_item(tmp_
     assert not items['toodaylab']['translated']
     assert all(row['translation']['title'] == '合成英文内容标题' and row['translation']['summary'] == '这是一段合成摘要。'
                for handle, row in items.items() if handle != 'toodaylab')
+
+
+@pytest.mark.parametrize('headline', ['Print news', '中文标题：Print news', '中文标题：PRINT   NEWS'])
+def test_mixed_english_or_prefixed_echo_is_not_public(headline):
+    row = dict(title=headline, summary='', url='https://example.test/print', translated=True,
+               translation={'title': '译文：Print news', 'summary': '', 'engine': 'test'})
+    assert public_preview(row) is None
+    row['translation']['title'] = '打印行业的新消息'
+    assert public_preview(row) is not None
+
+
+def test_url_only_title_is_not_public_and_translated_summary_is_bounded():
+    row = dict(title='https://example.test/print', summary='', url='https://example.test/print', translated=False)
+    assert public_preview(row) is None
+    row.update(title='Synthetic headline', summary='An English abstract.', translated=True,
+               translation={'title': '中文标题', 'summary': '这是一句合成译文。' * 50, 'engine': 'test'})
+    published = public_preview(row)
+    assert published is not None and len(published['translation']['summary']) == 200
+
+
+def test_bad_translation_queues_one_repair_and_valid_carried_translation_survives(tmp_path):
+    cache = Cache(tmp_path / 'cache.json')
+    row = dict(title='Synthetic headline', summary='An English abstract.', lang='en', url='https://example.test/a')
+    cache.put(row['title'], 'en', '译文：Synthetic headline', 'test')
+    cache.put(row['summary'], 'en', '合成摘要。', 'test')
+    translator = Translator(engine='cache', cache=cache)
+    assert public_preview(translate_preview(row, 'standard', translator, cache)) is None
+    [repair] = list_pending(cache)
+    assert repair['src'] == row['title'] and repair['src_lang'] != 'en'
+    cache.put(row['title'], repair['src_lang'], '合成标题', 'test')
+    ready = translate_preview(row, 'standard', translator, cache)
+    assert public_preview(ready) is not None
+    assert public_preview(translate_preview(ready, 'standard')) == public_preview(ready)
+    cache.put(row['title'], repair['src_lang'], 'Synthetic headline', 'test')
+    assert public_preview(translate_preview(row, 'standard', translator, cache)) is None
+    assert not list_pending(cache)
+
+
+@pytest.mark.parametrize('open_before_write', [False, True])
+def test_ordinary_request_promotes_latent_duplicate_on_disk(tmp_path, open_before_write):
+    path = tmp_path / 'cache.json'
+    low = Cache(path)
+    first = Cache(path) if open_before_write else None
+    low.want('Shared text', 'en', 'subscription-low')
+    low.save()
+    high = first or low
+    high.want('Shared text', 'en', 'title')
+    high.save()
+    assert list_pending(Cache(path))[0]['kind'] == 'title'
+    low.want('Shared text', 'en', 'subscription-low')
+    low.save()
+    assert list_pending(Cache(path))[0]['kind'] == 'title'
+
+
+def test_daring_fireball_malformed_link_does_not_drop_valid_http_article():
+    p, a = accounts()['daring-fireball']
+    good = rss('Editorial', 'http://daringfireball.net/2026/12/editorial', 'Independent review.')
+    bad = rss('Bad link', 'https://[broken', 'Broken article URL.')
+    combined = bad.replace(b'</channel></rss>', good[good.index(b'<item>'):])
+    assert [i['title'] for i in feed_posts(combined, p, a, NOW.isoformat())] == ['Editorial']
 
 
 @pytest.mark.parametrize('platform,expected', [('blog', 16), ('youtube', 17), ('x', 16)])

@@ -2,19 +2,27 @@
 import re
 from urllib.parse import urlsplit
 
-from rebang.chinese_news import chinese_text, has_text
+from rebang.chinese_news import chinese_text
 from rebang.contract import load_bloggers
-
 from rebang.contract.schema import MT_LABEL
 
+from .common import SUMMARY_CHARS, clip
+
 FIELDS = ('title', 'summary')
-_LATIN = re.compile(r'[A-Za-zÀ-ÖØ-öø-ÿ]')
+REPAIR_LANG = 'en-x-subscription-repair'
+_LATIN = re.compile(r'[A-Za-zÀ-ÖØ-öø-ÿ]+')
+_LINK = re.compile(r'https?://[^\s，。；！？「」]+', re.I)
+_CLAUSE = re.compile(r'[:：；;。!?！？\n]+')
+_HAN = re.compile(r'[㐀-鿿]')
 
 
 def editorial_url(url):
     """Daring Fireball's own articles, not linked-list posts, sponsors or podcasts."""
-    parts = urlsplit(url)
-    return (parts.scheme == 'https' and parts.netloc == 'daringfireball.net'
+    try:
+        parts = urlsplit(url)
+    except ValueError:
+        return False
+    return (parts.scheme in ('http', 'https') and parts.netloc.lower() == 'daringfireball.net'
             and bool(re.fullmatch(r'/\d{4}/\d{2}/[^/]+/?', parts.path)))
 
 
@@ -29,19 +37,52 @@ def policy_for(item, configured):
     return configured.get((blogger.get('platform'), blogger.get('handle'))) if item['kind'] == 'post' else None
 
 
+def _latin_words(text):
+    return _LATIN.findall(text.casefold())
+
+
+def _english_clauses(text):
+    for clause in _CLAUSE.split(_LINK.sub('', text)):
+        words = _latin_words(clause)
+        if len(words) >= 2 and not _HAN.search(clause):
+            yield words
+
+
 def _needs_chinese(text):
-    return has_text(text) and bool(_LATIN.search(text)) and not chinese_text(text)
+    return bool(_LATIN.search(_LINK.sub('', text))) and (
+        not chinese_text(text) or any(_english_clauses(text)))
+
+
+def _usable_translation(source, candidate):
+    if not chinese_text(candidate) or any(_english_clauses(candidate)):
+        return False
+    words = ' ' + ' '.join(_latin_words(_LINK.sub('', candidate))) + ' '
+    return not any((' ' + ' '.join(clause) + ' ') in words for clause in _english_clauses(source))
+
+
+def _bounded_summary(text):
+    return text if len(text) <= SUMMARY_CHARS else clip(text, SUMMARY_CHARS - 1)
 
 
 def excerpt(item):
     """There is no full-body translation job or public body for these previews."""
-    return {**item, 'body': '', 'blocks': []}
+    return {**item, 'summary': _bounded_summary(item['summary']), 'body': '', 'blocks': []}
+
+
+def _lookup(text, lang, kind, translator, cache):
+    if translator is not None:
+        result = translator.translate_detailed([text], lang, [kind])
+        return (result[0][0], result[1]) if result else None
+    hit = cache.get(text, lang) if cache is not None else None
+    return (hit['zh'], hit['engine']) if hit else None
 
 
 def translate_preview(item, policy, translator=None, cache=None):
-    """Use exact-source cache keys; only fresh input may enqueue (via translator)."""
+    """Read exact-source hits, and only enqueue a repair for a bad primary translation."""
     item = excerpt(item)
-    item.pop('translation', None)
+    previous = item.pop('translation', None)
+    if not item.get('translated'):
+        previous = None
     item['translated'] = False
     if policy == 'native_chinese':
         return item
@@ -50,17 +91,22 @@ def translate_preview(item, policy, translator=None, cache=None):
     needs = [field for field in FIELDS if _needs_chinese(item[field])]
     if needs:
         # The adapter's combined title+description heuristic can miss a mixed item.
-        lang = item['lang'] = 'en'
+        item['lang'] = 'en'
         for field in needs:
             text = item[field]
-            if translator is not None:
-                kind = 'subscription-low' if policy == 'low_priority' else field
-                result = translator.translate_detailed([text], lang, [kind])
-                hit = (result[0][0], result[1]) if result else None
+            kind = 'subscription-low' if policy == 'low_priority' else field
+            prior = (previous or {}).get(field)
+            if _usable_translation(text, prior) and previous.get('engine'):
+                hit = (prior, previous['engine'])
             else:
-                cached = cache.get(text, lang) if cache is not None else None
-                hit = (cached['zh'], cached['engine']) if cached else None
-            if hit and chinese_text(hit[0]):
+                hit = _lookup(text, 'en', kind, translator, cache)
+                if hit and not _usable_translation(text, hit[0]):
+                    # Do not overwrite entries shared with older producers, or retry forever.
+                    repair_translator = translator if getattr(translator, 'engine', None) == 'cache' else None
+                    hit = _lookup(text, REPAIR_LANG, kind, repair_translator, cache)
+                elif not hit:
+                    hit = _lookup(text, REPAIR_LANG, kind, None, cache)
+            if hit and _usable_translation(text, hit[0]):
                 translated[field] = hit[0]
                 engines.add(hit[1])
     if translated:
@@ -72,15 +118,18 @@ def translate_preview(item, policy, translator=None, cache=None):
 
 def public_preview(item):
     """Fail closed before an incomplete post can enter a public page or search."""
-    if not item.get('url') or not item.get('title', '').strip():
+    if not item.get('url') or not any(char.isalnum() for char in _LINK.sub('', item['title'])):
         return None
     tr = item.get('translation') if item.get('translated') else None
-    needed = any(_needs_chinese(item[field]) for field in FIELDS)
-    for field in FIELDS:
-        if _needs_chinese(item[field]) and not chinese_text((tr or {}).get(field)):
-            return None
+    needs = [field for field in FIELDS if _needs_chinese(item[field])]
+    if needs and (not tr or not tr.get('engine') or any(not _usable_translation(item[f], tr.get(f)) for f in needs)):
+        return None
     out = excerpt(item)
-    out['translated'] = needed
-    out['translation'] = ({**{field: tr[field] if _needs_chinese(item[field]) else item[field] for field in FIELDS},
-                           'engine': tr['engine'], 'label': MT_LABEL} if needed else None)
+    out['subscription_preview'] = True
+    out['translated'] = bool(needs)
+    out['translation'] = None
+    if needs:
+        fields = {field: tr[field] if field in needs else out[field] for field in FIELDS}
+        fields['summary'] = _bounded_summary(fields['summary'])
+        out['translation'] = {**fields, 'engine': tr['engine'], 'label': MT_LABEL}
     return out
