@@ -405,6 +405,33 @@ if name == 'search-index.json':
         with self.assertRaises(subprocess.CalledProcessError):
             self.git('cat-file', '-e', self.git('hash-object', str(leaked)))
 
+    def test_packer_refuses_symlinked_output_roots_before_staging(self):
+        site = self.checkout / 'site'
+        self.make_site(site)
+        (site / 'build-info.json').write_text('{}')
+        (site / 'data/live.json').write_text(json.dumps({'updated': datetime.now(timezone.utc).isoformat()}))
+        v11 = self.checkout / 'site-v11'
+        self.make_site(v11)
+        (v11 / 'data/meta.json').write_text('{}')
+        for output in (site, v11):
+            with self.subTest(output=output.name):
+                linked = self.root / output.name
+                output.rename(linked)
+                output.symlink_to(linked, target_is_directory=True)
+                database = linked / 'data/tg.db'
+                database.write_bytes(f'synthetic data from {output.name}'.encode())
+                try:
+                    result = subprocess.run(['sh', 'tools/publish_pages.sh', '--dry-run', '--already-built'],
+                                            cwd=self.checkout, env=self.env, capture_output=True, text=True)
+                    self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                    self.assertIn('publish refused: symbolic link', result.stderr)
+                    with self.assertRaises(subprocess.CalledProcessError):
+                        self.git('cat-file', '-e', self.git('hash-object', str(database)))
+                finally:
+                    database.unlink()
+                    output.unlink()
+                    linked.rename(output)
+
     def test_file_remote_never_exposes_an_inherited_search_baseline(self):
         self.assert_success(self.cycle(env=dict(self.env, REBANG_VERIFIED_SEARCH_BASELINE='/untrusted')))
         self.assertFalse((self.checkout / '.git/search-baseline.path').exists())
@@ -426,6 +453,50 @@ if name == 'search-index.json':
         self.assertEqual(self.git('rev-parse', f'{main}^{{tree}}'), self.git('rev-parse', f'{self.code}^{{tree}}'))
         info = json.loads(self.git('show', f'{pages}:build-info.json'))
         self.assertEqual(info['database_sha256'], hashlib.sha256(database.read_bytes()).hexdigest())
+
+    def test_migration_accepts_unchanged_checkpoint_database_removed_by_merge(self):
+        pre_merge = self.docs_merge(self.tracked_main, update=False)
+        tree = self.git('rev-parse', f'{self.code}^{{tree}}')
+        migrated = self.remote_git('commit-tree', tree, '-p', pre_merge, '-p', self.code, '-m', 'Merge untracking')
+        self.remote_git('update-ref', 'refs/heads/main', migrated)
+        self.seed_checkpoint(main=self.tracked_main)
+        self.assert_success(self.cycle())
+        self.assertEqual(self.git('rev-parse', self.heads()[0] + '^1'), migrated)
+        self.assertEqual(self.git('ls-tree', self.heads()[0], '--', 'tg.db'), '')
+
+    def test_migration_rejects_database_change_before_removal(self):
+        changed = self.remote_commit(self.tracked_main, {'tg.db': ('100644', b'changed')}, update=False)
+        tree = self.git('rev-parse', f'{self.code}^{{tree}}')
+        migrated = self.remote_git('commit-tree', tree, '-p', changed, '-p', self.code, '-m', 'Merge untracking')
+        self.remote_git('update-ref', 'refs/heads/main', migrated)
+        self.seed_checkpoint(main=self.tracked_main)
+        self.assert_halted(self.cycle())
+        self.assertEqual(self.heads(), (migrated, self.before[1]))
+        self.assertEqual(tuple(self.checkpoint().values()), (self.tracked_main, self.before[1]))
+
+    def test_migration_rejects_changed_pages(self):
+        self.seed_checkpoint(main=self.tracked_main)
+        pages = self.remote_commit(self.before[1], {'unrelated': ('100644', b'changed')}, update=False)
+        self.remote_git('update-ref', 'refs/heads/gh-pages', pages)
+        self.assert_halted(self.cycle())
+        self.assertEqual(self.heads(), (self.before[0], pages))
+        self.assertEqual(tuple(self.checkpoint().values()), (self.tracked_main, self.before[1]))
+
+    def test_migration_requires_checkpoint_on_first_parent_chain(self):
+        tracked_tree = self.git('rev-parse', f'{self.tracked_main}^{{tree}}')
+        checkpoint = self.remote_git('commit-tree', tracked_tree, '-p', self.tracked_main, '-m', 'Old checkpoint')
+        bridge = self.remote_git('commit-tree', tracked_tree, '-p', self.tracked_main,
+                                 '-p', checkpoint, '-m', 'Checkpoint only reachable via second parent')
+        migrated_tree = self.git('rev-parse', f'{self.code}^{{tree}}')
+        migrated = self.remote_git('commit-tree', migrated_tree, '-p', bridge, '-p', self.code, '-m', 'Untrack')
+        self.remote_git('update-ref', 'refs/heads/main', migrated)
+        self.seed_checkpoint(main=checkpoint)
+        record = (self.state / 'refs.json').read_bytes()
+        before = (self.checkout / 'tg.db').read_bytes()
+        self.assert_halted(self.cycle())
+        self.assertEqual(self.heads(), (migrated, self.before[1]))
+        self.assertEqual((self.state / 'refs.json').read_bytes(), record)
+        self.assertEqual((self.checkout / 'tg.db').read_bytes(), before)
 
     def test_checkout_and_premerge_rollback_leave_database_in_place(self):
         database = self.checkout / 'tg.db'

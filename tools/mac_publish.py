@@ -204,8 +204,13 @@ def run_cycle(code_sha, state, lock):
         if not allow_untracking or not old_entry.startswith('100644 blob '):
             return False
         # At the first checkpoint after the approved migration, main may have removed
-        # the tracked entry once. No changes before removal and no re-add on main.
-        changes = git('log', '--first-parent', '--format=%H', f'{old_main}..{new_main}', '--', 'tg.db').splitlines()
+        # the tracked entry once. Anchor the entire range to the checkpoint on main's
+        # first-parent chain, not merely to a commit reachable via a merged branch.
+        span = f'{old_main}..{new_main}'
+        chain = git('rev-list', '--first-parent', '--parents', span).splitlines()
+        if not chain or chain[-1].split()[1:2] != [old_main]:
+            return False
+        changes = git('log', '--first-parent', '--format=%H', span, '--', 'tg.db').splitlines()
         if len(changes) != 1:
             return False
         removal = changes[0]
@@ -278,7 +283,7 @@ def run_cycle(code_sha, state, lock):
         missing = [ref for ref in REFS if ref not in advertised]
         if missing:
             halt_now(f'remote is reachable but lacks {missing}; reconcile the remote branches before resuming')
-        if recorded is not None and advertised[REFS[1]] != recorded[REFS[1]]:
+        if advertised[REFS[1]] != recorded[REFS[1]]:
             halt_now(f'gh-pages on the remote ({advertised[REFS[1]]}) differs from the checkpoint '
                      f'({recorded[REFS[1]]}) after a failed fetch')
         halt_now(f'fetch failed (exit {error.returncode}) although the remote is reachable '

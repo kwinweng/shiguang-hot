@@ -71,6 +71,21 @@ class DatabasePersistenceTests(unittest.TestCase):
                          (before[0].st_ino, before[0].st_mtime_ns, before[1]))
         self.assertEqual(self.run_git(self.remote, 'show', 'main:tg.db'), 'original')
 
+    def test_legacy_persistence_refuses_database_removed_from_index(self):
+        self.run_git(self.repo, 'rm', '--cached', 'tg.db')
+        (self.repo / '.git/info/exclude').write_text('/site/\n/tg.db\n')
+        db = self.repo / 'tg.db'
+        db.write_bytes(b'local synthetic data')
+        before = db.stat()
+        result = self.persist()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('legacy database persistence disabled', result.stderr)
+        self.assertEqual(db.read_bytes(), b'local synthetic data')
+        self.assertEqual((db.stat().st_ino, db.stat().st_mtime_ns), (before.st_ino, before.st_mtime_ns))
+        self.assertEqual(self.run_git(self.repo, 'diff', '--cached', '--name-status'), 'D\ttg.db')
+        self.assertEqual(self.run_git(self.remote, 'show', 'main:tg.db'), 'original')
+        self.assertFalse(list((self.repo / '.git').glob('persist-db.*')))
+
     def test_no_change_does_not_commit_or_contact_remote(self):
         before = self.run_git(self.repo, 'rev-parse', 'HEAD')
         self.run_git(self.repo, 'remote', 'set-url', 'origin', str(self.base / 'missing.git'))
