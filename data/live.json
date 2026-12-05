@@ -1,6 +1,43 @@
 {
   "hours": [
     {
+      "hour": "2026-12-05 23:00",
+      "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-05",
+          "hot": false,
+          "hour": "2026-12-05 23:00",
+          "id": "bfa31490178d8528d8dc",
+          "image": "",
+          "link": "https://t.me/reorx_share/7287",
+          "source": "reorx_share",
+          "source_name": "Reorx’s Forge",
+          "summary": "回不来了，pi + sonnet 真的飞快，干活质量也高",
+          "text": "回不来了，pi + sonnet 真的飞快，干活质量也高",
+          "time": "2026-12-05T23:32:04+08:00",
+          "title": "回不来了，pi + sonnet 真的飞快，干活质量也高",
+          "type": "telegram"
+        },
+        {
+          "category": "其他",
+          "day": "2026-12-05",
+          "hot": false,
+          "hour": "2026-12-05 23:00",
+          "id": "67d40dd6c3b1a6ce2aaa",
+          "image": "media/pelosi3/30696_1.webp",
+          "link": "https://t.me/pelosi3/30696",
+          "source": "pelosi3",
+          "source_name": "敏感经济信息分享",
+          "summary": "💅",
+          "text": "💅",
+          "time": "2026-12-05T23:14:16+08:00",
+          "title": "💅",
+          "type": "telegram"
+        }
+      ]
+    },
+    {
       "hour": "2026-12-05 22:00",
       "messages": [
         {
@@ -36492,7 +36529,7 @@
           "hot": false,
           "hour": "2026-11-21 23:00",
           "id": "d05c9c82ce962167187e",
-          "image": "media/freechinese/113504_1.webp",
+          "image": "",
           "link": "https://t.me/freechinese/113504",
           "source": "freechinese",
           "source_name": "FREE 中文",
@@ -36508,7 +36545,7 @@
           "hot": false,
           "hour": "2026-11-21 23:00",
           "id": "bfcb40050689b8bf2720",
-          "image": "media/TimeHorizonX/1997_1.webp",
+          "image": "",
           "link": "https://t.me/TimeHorizonX/1997",
           "source": "TimeHorizonX",
           "source_name": "Time经济观察",
@@ -81695,7 +81732,7 @@
         {
           "category": "财经",
           "day": "2026-11-05",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-05 23:00",
           "id": "818f56a008eb87df5e40",
           "image": "",
@@ -81823,7 +81860,7 @@
         {
           "category": "财经",
           "day": "2026-11-05",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-05 23:00",
           "id": "f0960f78c6e866629f84",
           "image": "",
@@ -81839,7 +81876,7 @@
         {
           "category": "财经",
           "day": "2026-11-05",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-05 23:00",
           "id": "cbc8e9844c9f29b2fcad",
           "image": "",
@@ -164585,6 +164622,38 @@
   ],
   "messages": [
     {
+      "category": "其他",
+      "day": "2026-12-05",
+      "hot": false,
+      "hour": "2026-12-05 23:00",
+      "id": "bfa31490178d8528d8dc",
+      "image": "",
+      "link": "https://t.me/reorx_share/7287",
+      "source": "reorx_share",
+      "source_name": "Reorx’s Forge",
+      "summary": "回不来了，pi + sonnet 真的飞快，干活质量也高",
+      "text": "回不来了，pi + sonnet 真的飞快，干活质量也高",
+      "time": "2026-12-05T23:32:04+08:00",
+      "title": "回不来了，pi + sonnet 真的飞快，干活质量也高",
+      "type": "telegram"
+    },
+    {
+      "category": "其他",
+      "day": "2026-12-05",
+      "hot": false,
+      "hour": "2026-12-05 23:00",
+      "id": "67d40dd6c3b1a6ce2aaa",
+      "image": "media/pelosi3/30696_1.webp",
+      "link": "https://t.me/pelosi3/30696",
+      "source": "pelosi3",
+      "source_name": "敏感经济信息分享",
+      "summary": "💅",
+      "text": "💅",
+      "time": "2026-12-05T23:14:16+08:00",
+      "title": "💅",
+      "type": "telegram"
+    },
+    {
       "category": "财经",
       "day": "2026-12-05",
       "hot": false,
@@ -199598,7 +199667,7 @@
       "hot": false,
       "hour": "2026-11-21 23:00",
       "id": "d05c9c82ce962167187e",
-      "image": "media/freechinese/113504_1.webp",
+      "image": "",
       "link": "https://t.me/freechinese/113504",
       "source": "freechinese",
       "source_name": "FREE 中文",
@@ -199614,7 +199683,7 @@
       "hot": false,
       "hour": "2026-11-21 23:00",
       "id": "bfcb40050689b8bf2720",
-      "image": "media/TimeHorizonX/1997_1.webp",
+      "image": "",
       "link": "https://t.me/TimeHorizonX/1997",
       "source": "TimeHorizonX",
       "source_name": "Time经济观察",
@@ -243051,7 +243120,7 @@
     {
       "category": "财经",
       "day": "2026-11-05",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-05 23:00",
       "id": "818f56a008eb87df5e40",
       "image": "",
@@ -243179,7 +243248,7 @@
     {
       "category": "财经",
       "day": "2026-11-05",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-05 23:00",
       "id": "f0960f78c6e866629f84",
       "image": "",
@@ -243195,7 +243264,7 @@
     {
       "category": "财经",
       "day": "2026-11-05",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-05 23:00",
       "id": "cbc8e9844c9f29b2fcad",
       "image": "",
@@ -322378,5 +322447,5 @@
     }
   ],
   "sample": false,
-  "updated": "2026-12-05T23:05:17.432335+08:00"
+  "updated": "2026-12-06T00:05:25.591558+08:00"
 }

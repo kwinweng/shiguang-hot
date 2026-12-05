@@ -25322,10 +25322,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 154,
+      "seven_day_count": 148,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 8,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -28119,10 +28119,10 @@
         }
       ],
       "name": "竹新社",
-      "seven_day_count": 25,
+      "seven_day_count": 23,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 3,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/tnews365"
     },
@@ -47413,7 +47413,7 @@
         {
           "category": "财经",
           "day": "2026-11-05",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-05 23:00",
           "id": "cbc8e9844c9f29b2fcad",
           "image": "",
@@ -69652,10 +69652,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 231,
+      "seven_day_count": 230,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 17,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
@@ -78881,10 +78881,10 @@
         }
       ],
       "name": "每日消费电子观察",
-      "seven_day_count": 54,
+      "seven_day_count": 52,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 6,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/CE_Observe"
     },
@@ -82098,7 +82098,7 @@
           "hot": false,
           "hour": "2026-11-21 23:00",
           "id": "d05c9c82ce962167187e",
-          "image": "media/freechinese/113504_1.webp",
+          "image": "",
           "link": "https://t.me/freechinese/113504",
           "source": "freechinese",
           "source_name": "FREE 中文",
@@ -95262,10 +95262,10 @@
         }
       ],
       "name": "FREE 中文",
-      "seven_day_count": 116,
+      "seven_day_count": 99,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 10,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/freechinese"
     },
@@ -95887,7 +95887,7 @@
           "hot": false,
           "hour": "2026-11-21 23:00",
           "id": "bfcb40050689b8bf2720",
-          "image": "media/TimeHorizonX/1997_1.webp",
+          "image": "",
           "link": "https://t.me/TimeHorizonX/1997",
           "source": "TimeHorizonX",
           "source_name": "Time经济观察",
@@ -97723,7 +97723,7 @@
         }
       ],
       "name": "Time经济观察",
-      "seven_day_count": 16,
+      "seven_day_count": 15,
       "stale_hours": 24.0,
       "status": "stale",
       "today_count": 0,
@@ -97732,8 +97732,24 @@
     },
     {
       "id": "pelosi3",
-      "last_update": "2026-12-05T22:31:20+08:00",
+      "last_update": "2026-12-05T23:14:16+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-05",
+          "hot": false,
+          "hour": "2026-12-05 23:00",
+          "id": "67d40dd6c3b1a6ce2aaa",
+          "image": "media/pelosi3/30696_1.webp",
+          "link": "https://t.me/pelosi3/30696",
+          "source": "pelosi3",
+          "source_name": "敏感经济信息分享",
+          "summary": "💅",
+          "text": "💅",
+          "time": "2026-12-05T23:14:16+08:00",
+          "title": "💅",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-05",
@@ -106089,7 +106105,7 @@
         {
           "category": "财经",
           "day": "2026-11-05",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-05 23:00",
           "id": "f0960f78c6e866629f84",
           "image": "",
@@ -112728,10 +112744,10 @@
         }
       ],
       "name": "敏感经济信息分享",
-      "seven_day_count": 152,
+      "seven_day_count": 143,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 14,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/pelosi3"
     },
@@ -132925,7 +132941,7 @@
         {
           "category": "财经",
           "day": "2026-11-05",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-05 23:00",
           "id": "818f56a008eb87df5e40",
           "image": "",
@@ -142268,10 +142284,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 159,
+      "seven_day_count": 146,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 19,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -145094,10 +145110,10 @@
         }
       ],
       "name": "Newlearnerの自留地",
-      "seven_day_count": 24,
+      "seven_day_count": 23,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/NewlearnerChannel"
     },
@@ -147171,10 +147187,10 @@
         }
       ],
       "name": "严选君综合福利社",
-      "seven_day_count": 11,
+      "seven_day_count": 8,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/yxzbp"
     },
@@ -160432,17 +160448,33 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 133,
+      "seven_day_count": 131,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 5,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
     {
       "id": "reorx_share",
-      "last_update": "2026-12-05T18:35:51+08:00",
+      "last_update": "2026-12-05T23:32:04+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-05",
+          "hot": false,
+          "hour": "2026-12-05 23:00",
+          "id": "bfa31490178d8528d8dc",
+          "image": "",
+          "link": "https://t.me/reorx_share/7287",
+          "source": "reorx_share",
+          "source_name": "Reorx’s Forge",
+          "summary": "回不来了，pi + sonnet 真的飞快，干活质量也高",
+          "text": "回不来了，pi + sonnet 真的飞快，干活质量也高",
+          "time": "2026-12-05T23:32:04+08:00",
+          "title": "回不来了，pi + sonnet 真的飞快，干活质量也高",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-05",
@@ -162653,10 +162685,10 @@
         }
       ],
       "name": "Reorx’s Forge",
-      "seven_day_count": 16,
+      "seven_day_count": 17,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 3,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/reorx_share"
     },
@@ -163044,7 +163076,7 @@
         }
       ],
       "name": "ChatGPT 精选",
-      "seven_day_count": 1,
+      "seven_day_count": 0,
       "stale_hours": 24.0,
       "status": "stale",
       "today_count": 0,
