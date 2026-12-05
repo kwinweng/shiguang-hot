@@ -1,6 +1,43 @@
 {
   "hours": [
     {
+      "hour": "2026-12-05 22:00",
+      "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-05",
+          "hot": false,
+          "hour": "2026-12-05 22:00",
+          "id": "607cb2e7e407b233db1d",
+          "image": "",
+          "link": "https://t.me/pelosi3/30695",
+          "source": "pelosi3",
+          "source_name": "敏感经济信息分享",
+          "summary": "福建隧道这个事，很多人都在批评两个司机，实话讲，司机确实罪大恶极\n\n但是前面大货车都起火了，车子里头闷，想下个车很正常，司机凭什么不让下？\n\n乘客想下车，司机不让下，乘客为什么那么听话，一点都不吵都不争吗？\n\n我还想问，这种股子里的服从是哪里来的？\n\n二十多条生命啊，人活一世，才多少个春秋，愿逝者安息\n\n不辨的遵从，是对自主灵魂的消磨\n\n盲目的服从，是对独立判断的放弃\n\n无脑的听话，是对生命尊严的践踏",
+          "text": "福建隧道这个事，很多人都在批评两个司机，实话讲，司机确实罪大恶极\n\n但是前面大货车都起火了，车子里头闷，想下个车很正常，司机凭什么不让下？\n\n乘客想下车，司机不让下，乘客为什么那么听话，一点都不吵都不争吗？\n\n我还想问，这种股子里的服从是哪里来的？\n\n二十多条生命啊，人活一世，才多少个春秋，愿逝者安息\n\n不辨的遵从，是对自主灵魂的消磨\n\n盲目的服从，是对独立判断的放弃\n\n无脑的听话，是对生命尊严的践踏",
+          "time": "2026-12-05T22:31:20+08:00",
+          "title": "中国人什么时候变得这么听话了",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-05",
+          "hot": false,
+          "hour": "2026-12-05 22:00",
+          "id": "a4a6ee2cff17adfd4c77",
+          "image": "media/zaihuapd/45587_1.webp",
+          "link": "https://t.me/zaihuapd/45587",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "美国国家标准与技术研究院（NIST）2026 年 12 月 3 日称，将很快发布修订后的时间表，加快淘汰易受量子攻击的现行加密标准，具体发布日期没有公布。\n\nNIST 称，在评估 Anthropic 报告的研究结果后，仍对本机构制定的后量子密码标准的安全性有信心。NIST 呼吁各机构加快向后量子密码迁移，优先考虑高风险和关键应用及系统。\n\nNIST\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "美国国家标准与技术研究院（NIST）2026 年 12 月 3 日称，将很快发布修订后的时间表，加快淘汰易受量子攻击的现行加密标准，具体发布日期没有公布。\n\nNIST 称，在评估 Anthropic 报告的研究结果后，仍对本机构制定的后量子密码标准的安全性有信心。NIST 呼吁各机构加快向后量子密码迁移，优先考虑高风险和关键应用及系统。\n\nNIST\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-05T22:16:07+08:00",
+          "title": "NIST 将修订时间表，加快淘汰易受量子攻击的加密标准",
+          "type": "telegram"
+        }
+      ]
+    },
+    {
       "hour": "2026-12-05 21:00",
       "messages": [
         {
@@ -36492,7 +36529,7 @@
           "hot": false,
           "hour": "2026-11-21 22:00",
           "id": "41b4f23b380a8b1e6c25",
-          "image": "media/zaihuapd/45282_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45282",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -36508,7 +36545,7 @@
           "hot": true,
           "hour": "2026-11-21 22:00",
           "id": "a246ab1e9dd5edf2902d",
-          "image": "media/OneMillion_AI/6088_1.webp",
+          "image": "",
           "link": "https://t.me/OneMillion_AI/6088",
           "source": "OneMillion_AI",
           "source_name": "动察Beating AI News",
@@ -36524,7 +36561,7 @@
           "hot": false,
           "hour": "2026-11-21 22:00",
           "id": "124e2ff3adcea5bafa25",
-          "image": "media/OneMillion_AI/6087_1.webp",
+          "image": "",
           "link": "https://t.me/OneMillion_AI/6087",
           "source": "OneMillion_AI",
           "source_name": "动察Beating AI News",
@@ -81786,7 +81823,7 @@
         {
           "category": "财经",
           "day": "2026-11-05",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-05 23:00",
           "id": "f0960f78c6e866629f84",
           "image": "",
@@ -81802,7 +81839,7 @@
         {
           "category": "财经",
           "day": "2026-11-05",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-05 23:00",
           "id": "cbc8e9844c9f29b2fcad",
           "image": "",
@@ -81834,7 +81871,7 @@
         {
           "category": "科技",
           "day": "2026-11-05",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-05 23:00",
           "id": "f7479120f8a48e17bccf",
           "image": "",
@@ -81983,7 +82020,7 @@
         {
           "category": "财经",
           "day": "2026-11-05",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-05 22:00",
           "id": "884c73620984e4e800d8",
           "image": "",
@@ -82015,7 +82052,7 @@
         {
           "category": "国际",
           "day": "2026-11-05",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-05 22:00",
           "id": "c7b25410d7a64dee779d",
           "image": "",
@@ -164548,6 +164585,38 @@
   ],
   "messages": [
     {
+      "category": "财经",
+      "day": "2026-12-05",
+      "hot": false,
+      "hour": "2026-12-05 22:00",
+      "id": "607cb2e7e407b233db1d",
+      "image": "",
+      "link": "https://t.me/pelosi3/30695",
+      "source": "pelosi3",
+      "source_name": "敏感经济信息分享",
+      "summary": "福建隧道这个事，很多人都在批评两个司机，实话讲，司机确实罪大恶极\n\n但是前面大货车都起火了，车子里头闷，想下个车很正常，司机凭什么不让下？\n\n乘客想下车，司机不让下，乘客为什么那么听话，一点都不吵都不争吗？\n\n我还想问，这种股子里的服从是哪里来的？\n\n二十多条生命啊，人活一世，才多少个春秋，愿逝者安息\n\n不辨的遵从，是对自主灵魂的消磨\n\n盲目的服从，是对独立判断的放弃\n\n无脑的听话，是对生命尊严的践踏",
+      "text": "福建隧道这个事，很多人都在批评两个司机，实话讲，司机确实罪大恶极\n\n但是前面大货车都起火了，车子里头闷，想下个车很正常，司机凭什么不让下？\n\n乘客想下车，司机不让下，乘客为什么那么听话，一点都不吵都不争吗？\n\n我还想问，这种股子里的服从是哪里来的？\n\n二十多条生命啊，人活一世，才多少个春秋，愿逝者安息\n\n不辨的遵从，是对自主灵魂的消磨\n\n盲目的服从，是对独立判断的放弃\n\n无脑的听话，是对生命尊严的践踏",
+      "time": "2026-12-05T22:31:20+08:00",
+      "title": "中国人什么时候变得这么听话了",
+      "type": "telegram"
+    },
+    {
+      "category": "科技",
+      "day": "2026-12-05",
+      "hot": false,
+      "hour": "2026-12-05 22:00",
+      "id": "a4a6ee2cff17adfd4c77",
+      "image": "media/zaihuapd/45587_1.webp",
+      "link": "https://t.me/zaihuapd/45587",
+      "source": "zaihuapd",
+      "source_name": "在花科技圈",
+      "summary": "美国国家标准与技术研究院（NIST）2026 年 12 月 3 日称，将很快发布修订后的时间表，加快淘汰易受量子攻击的现行加密标准，具体发布日期没有公布。\n\nNIST 称，在评估 Anthropic 报告的研究结果后，仍对本机构制定的后量子密码标准的安全性有信心。NIST 呼吁各机构加快向后量子密码迁移，优先考虑高风险和关键应用及系统。\n\nNIST\n\n🌸 科技圈· 茶馆 · 投稿",
+      "text": "美国国家标准与技术研究院（NIST）2026 年 12 月 3 日称，将很快发布修订后的时间表，加快淘汰易受量子攻击的现行加密标准，具体发布日期没有公布。\n\nNIST 称，在评估 Anthropic 报告的研究结果后，仍对本机构制定的后量子密码标准的安全性有信心。NIST 呼吁各机构加快向后量子密码迁移，优先考虑高风险和关键应用及系统。\n\nNIST\n\n🌸 科技圈· 茶馆 · 投稿",
+      "time": "2026-12-05T22:16:07+08:00",
+      "title": "NIST 将修订时间表，加快淘汰易受量子攻击的加密标准",
+      "type": "telegram"
+    },
+    {
       "category": "国际",
       "day": "2026-12-05",
       "hot": false,
@@ -199561,7 +199630,7 @@
       "hot": false,
       "hour": "2026-11-21 22:00",
       "id": "41b4f23b380a8b1e6c25",
-      "image": "media/zaihuapd/45282_1.webp",
+      "image": "",
       "link": "https://t.me/zaihuapd/45282",
       "source": "zaihuapd",
       "source_name": "在花科技圈",
@@ -199577,7 +199646,7 @@
       "hot": true,
       "hour": "2026-11-21 22:00",
       "id": "a246ab1e9dd5edf2902d",
-      "image": "media/OneMillion_AI/6088_1.webp",
+      "image": "",
       "link": "https://t.me/OneMillion_AI/6088",
       "source": "OneMillion_AI",
       "source_name": "动察Beating AI News",
@@ -199593,7 +199662,7 @@
       "hot": false,
       "hour": "2026-11-21 22:00",
       "id": "124e2ff3adcea5bafa25",
-      "image": "media/OneMillion_AI/6087_1.webp",
+      "image": "",
       "link": "https://t.me/OneMillion_AI/6087",
       "source": "OneMillion_AI",
       "source_name": "动察Beating AI News",
@@ -243110,7 +243179,7 @@
     {
       "category": "财经",
       "day": "2026-11-05",
-      "hot": false,
+      "hot": true,
       "hour": "2026-11-05 23:00",
       "id": "f0960f78c6e866629f84",
       "image": "",
@@ -243126,7 +243195,7 @@
     {
       "category": "财经",
       "day": "2026-11-05",
-      "hot": false,
+      "hot": true,
       "hour": "2026-11-05 23:00",
       "id": "cbc8e9844c9f29b2fcad",
       "image": "",
@@ -243158,7 +243227,7 @@
     {
       "category": "科技",
       "day": "2026-11-05",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-05 23:00",
       "id": "f7479120f8a48e17bccf",
       "image": "",
@@ -243302,7 +243371,7 @@
     {
       "category": "财经",
       "day": "2026-11-05",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-05 22:00",
       "id": "884c73620984e4e800d8",
       "image": "",
@@ -243334,7 +243403,7 @@
     {
       "category": "国际",
       "day": "2026-11-05",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-05 22:00",
       "id": "c7b25410d7a64dee779d",
       "image": "",
@@ -322309,5 +322378,5 @@
     }
   ],
   "sample": false,
-  "updated": "2026-12-05T22:05:16.091902+08:00"
+  "updated": "2026-12-05T23:05:17.432335+08:00"
 }
