@@ -285,7 +285,7 @@ test('v16：缩略图一律在右边（正文在前、图在后）', () => {
   assert.match(b, /data-media-i="0"[\s\S]*data-media-i="1"/);
   const article = L.postRowHTML({...post, blogger: {...post.blogger, media: []}, image: {url: 'https://i/cover.jpg'}});
   assert.ok(article.indexOf('class="b-main"') < article.indexOf('class="thumb"'), '文章封面仍在右边');
-  assert.match(L.postRowHTML({...post, blogger: {...post.blogger, media: []}}), /class="tweet brow noimg"/);
+  assert.match(L.postRowHTML({...post, blogger: {...post.blogger, media: []}}), /class="[^"\n]*\bnoimg\b[^"\n]*"/);
 });
 
 test('v16：相对时间只用在 24 小时内；日期头「今天/昨天/周X」；热搜短名', () => {

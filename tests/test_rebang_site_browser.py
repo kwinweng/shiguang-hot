@@ -1638,7 +1638,7 @@ class SiteBrowserTests(unittest.TestCase):
         self.assertEqual(urlsplit(self.page.url).fragment, '')
         self.page.locator('#cardMenu [data-menu=cancel]').tap()
         first.locator('.bl-face').tap()
-        self.page.locator('#blProfile').get_by_text('X', exact=True).wait_for()
+        self.page.locator('#blProfile').get_by_text('推特', exact=True).wait_for()
         self.page.locator('#bloggerList .tweet').first.wait_for()
         self.assertTrue(all(x.startswith('x:') for x in self.blogger_ids()))
         self.assertNotIn('x:04', self.blogger_ids())

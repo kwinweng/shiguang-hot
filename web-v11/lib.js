@@ -504,15 +504,31 @@
     const author = compact ? `<div class="nm">${who}${meta ? ` <span class="meta">${meta}</span>` : ''}</div>` : `<div class="hd">${avatar(q.avatar, 'av')}<div><div class="nm">${who}</div><div class="meta">${meta}</div></div></div>`;
     return `<div class="quote">${author}<div class="t-body">${esc(q.text)}</div></div>`;
   }
+  function bloggerPlatformLabel(platform, name) {
+    if (platform === 'x') return '推特';
+    if (platform === 'youtube') return '油管';
+    return name;
+  }
+  // 不重新解释转发、引用或视频帖：整张卡继续用原布局和控件。
+  function breathingCard(b) {
+    return !b.quote && b.platform !== 'youtube' &&
+      !(b.media || []).some(m => m && /^(video|gif|youtube)$/.test(m.type));
+  }
+  function postTime(value, format) {
+    return typeof value === 'string' && value.trim() ? format(value) : '';
+  }
   function postRowHTML(item, platformName) {
     const b = item.blogger || {};
+    const breathe = breathingCard(b);
     const d = display(item);
     const norm = x => String(x || '').replace(/[\s【】]/g, '');
     let text = cardText(d.summary || d.body || '').replace(/\s+/g, ' ').trim();
     if (d.title && text && norm(text).startsWith(norm(d.title))) text = text.slice(d.title.length).trim();
     if (d.title && norm(text) === norm(d.title)) text = '';
     const link = label => `<a href="${esc(itemHash(item.id))}" data-bl-item>${esc(label)}</a>`;
-    const main = d.title ? `<h3 class="b-title">${link(d.title)}</h3>${text ? `<p class="b-sum">${esc(text.slice(0, 300))}</p>` : ''}` :
+    const longTitle = breathe && Array.from(d.title).length > 32;
+    const expand = longTitle ? '<button type="button" class="title-expand" data-title-expand aria-expanded="false">展开标题</button>' : '';
+    const main = d.title ? `<h3 class="b-title">${link(d.title)}</h3>${expand}${text ? `<p class="b-sum">${esc(text.slice(0, 300))}</p>` : ''}` :
       `<p class="b-text">${link(text.slice(0, 400) || NO_SUMMARY)}</p>`;
     const m = b.metrics || {};
     const like = Number.isInteger(m.like) ? `<span class="n">${ICO.like}${fmtN(m.like)}</span>` : '';
@@ -526,8 +542,10 @@
     const mt = postTranslation(d, `${item.id}-bl`, `<span class="tag mt-badge" title="${esc(d.label)}">译</span>`);
     const grid = mediaGrid(b.media, item.url);
     const th = grid ? '' : postThumbHTML(item);
-    return `<article class="tweet brow${th || grid ? '' : ' noimg'}" data-id="${esc(item.id)}">${face}<div class="b-main">
-      <div class="bl-who">${who}${b.verified ? `<span class="blue" title="认证">${ICO.check}</span>` : ''}${platformName ? `<span class="bl-platform">${esc(platformName)}</span>` : ''}<time datetime="${esc(item.published_at)}">${esc(fmtWhen(item.published_at))}</time><button type="button" class="bl-more" data-bl-menu aria-label="帖子菜单">${icon('ellipsis')}</button></div>
+    const label = platformName && bloggerPlatformLabel(b.platform, platformName);
+    const when = postTime(item.published_at, fmtWhen);
+    return `<article class="tweet brow${th || grid ? '' : ' noimg'}${breathe ? ' breathing-card' : ''}" data-id="${esc(item.id)}">${face}<div class="b-main">
+      <div class="bl-who">${who}${b.verified ? `<span class="blue" title="认证">${ICO.check}</span>` : ''}${label ? `<span class="bl-platform">${esc(label)}</span>` : ''}${when ? `<time datetime="${esc(item.published_at)}">${esc(when)}</time>` : ''}<button type="button" class="bl-more" data-bl-menu aria-label="帖子菜单">${icon('ellipsis')}</button></div>
       <div class="bl-content"><div>${main}</div>${th}</div>${grid}${mt}${postQuote(b, true)}${metrics}</div></article>`;
   }
   /** 详情用完整推文卡。拿不到的互动数不显示。 */
@@ -544,7 +562,8 @@
     const metrics = ['reply', 'repost', 'like'].some(k => Number.isInteger(m[k])) ? `<div class="metrics">${metric('reply')}${metric('repost')}${metric('like')}</div>` : '';
     const extra = ['view', 'bookmark', 'quote'].filter(k => Number.isInteger(m[k]) && m[k]).map(k => ({view: '浏览 ', bookmark: '收藏 ', quote: '引用 '}[k] + fmtN(m[k])));
     const title = d.title ? `<div class="b-title">${esc(d.title)}</div>` : '';
-    return `<article class="tweet" data-id="${esc(item.id)}"><div class="hd">${avatar(b.avatar)}<div style="flex:1;min-width:0"><div class="nm">${esc(b.display_name || b.handle)} ${b.verified ? `<span class="blue" title="认证">${ICO.check}</span>` : ''}</div><div class="meta">${[atHandle(b.platform, b.handle), esc(fmtTime(item.published_at))].filter(Boolean).join(' · ')}</div></div></div>${title}<div class="t-body">${esc(text)}</div>${tools}${mediaGrid(b.media, item.url)}${quote}${metrics}${extra.length ? `<div class="detail-meta">${extra.map(esc).join(' · ')}</div>` : ''}${cm}</article>`;
+    const when = postTime(item.published_at, fmtTime);
+    return `<article class="tweet${breathingCard(b) ? ' breathing-detail' : ''}" data-id="${esc(item.id)}"><div class="hd">${avatar(b.avatar)}<div style="flex:1;min-width:0"><div class="nm">${esc(b.display_name || b.handle)} ${b.verified ? `<span class="blue" title="认证">${ICO.check}</span>` : ''}</div><div class="meta">${[atHandle(b.platform, b.handle), esc(when)].filter(Boolean).join(' · ')}</div></div></div>${title}<div class="t-body">${esc(text)}</div>${tools}${mediaGrid(b.media, item.url)}${quote}${metrics}${extra.length ? `<div class="detail-meta">${extra.map(esc).join(' · ')}</div>` : ''}${cm}</article>`;
   }
   /** 历史/收藏/搜索通用行 */
   function rowHTML(item) {
@@ -588,7 +607,7 @@
   }
 
   const Lib = {TZ, NO_SUMMARY, NO_BODY, BODY_PENDING, HOT_FAIL, esc, beijingDate, fmtTime, fmtWhen, fmtFull, dayLabel, fmtDay, fmtRefreshed, fmtN, display, articleBlocks, isWebNews, thumbOk, coverOk, excerpt, setSourcePlatforms,
-    tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, blocksHTML, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, comparePosts, xCommentsHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry};
+    tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, blocksHTML, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, bloggerPlatformLabel, comparePosts, xCommentsHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry};
   if (typeof module !== 'undefined' && module.exports) module.exports = Lib;
   else root.RebangLib = Lib;
 })(typeof window !== 'undefined' ? window : globalThis);

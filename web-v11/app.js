@@ -564,13 +564,16 @@
   /* ---------- 博主（一条长流：平台按顶部图标从左到右；点某个人 = 这个平台按人分段，从这个人开始） ---------- */
   function platIcon(p) { return `<img class="plat-ico" src="${L.esc(p.icon || `icons/${p.id}.svg`)}" alt="" width="22" height="22">`; }
   function platOf(id) { return bloggers?.platforms.find(p => p.id === id); }
-  function bloggerFilters() { return [{id: 'all', name: '全部'}, ...(bloggers?.platforms || [])]; }
+  function bloggerFilters() {
+    return [{id: 'all', name: '全部'}, ...(bloggers?.platforms || []).map(p => ({...p, name: L.bloggerPlatformLabel(p.id, p.name)}))];
+  }
   function emptyText(p, acc) {
     const last = (x) => x && x.last_ok_at ? `上次成功抓取：${L.fmtTime(x.last_ok_at)}。` : '还没有成功抓取过。';
+    const label = p && L.bloggerPlatformLabel(p.id, p.name);
     let t;
-    if (p && !p.accounts?.length && !p.count) t = `${p.name}：${p.reason || '本期名单为空'}。`;
-    else if (p && !p.connected && p.status && p.status !== 'ok') t = `${p.name}暂时没有内容：${p.reason || p.status}。${last(p)}`;
-    else if (p && !p.connected) t = `${p.name}的内容还没接上。${last(p)}`;
+    if (p && !p.accounts?.length && !p.count) t = `${label}：${p.reason || '本期名单为空'}。`;
+    else if (p && !p.connected && p.status && p.status !== 'ok') t = `${label}暂时没有内容：${p.reason || p.status}。${last(p)}`;
+    else if (p && !p.connected) t = `${label}的内容还没接上。${last(p)}`;
     else if (acc && acc.status && !['ok', 'empty'].includes(acc.status)) t = `${acc.name}暂时没有内容（${acc.reason || (acc.status === 'not_configured' ? '需要登录，还没接' : '这次没抓到')}）。${last(acc)}`;
     else if (acc) t = `${acc.name}最近没有新帖。${last(acc)}`;
     else t = '这一栏暂时还没有帖子。';
@@ -640,7 +643,7 @@
       const matches = it => it.blogger?.platform === plat && it.blogger.handle === person;
       const b = (feed.rows.find(matches) || bloggers.items.find(matches))?.blogger;
       const name = b?.display_name || feed.account?.name || person;
-      profile.innerHTML = `<button type="button" class="icon-btn" data-bl-back aria-label="返回博主列表">${L.icon('chevron-left')}</button>${L.bloggerAvatar(b?.avatar)}<div><h2>${L.esc(name)}</h2><div class="meta">${L.esc(p.name)}</div></div>`;
+      profile.innerHTML = `<button type="button" class="icon-btn" data-bl-back aria-label="返回博主列表">${L.icon('chevron-left')}</button>${L.bloggerAvatar(b?.avatar)}<div><h2>${L.esc(name)}</h2><div class="meta">${L.esc(L.bloggerPlatformLabel(p.id, p.name))}</div></div>`;
     } else profile.innerHTML = '';
     $('#blRows').replaceChildren();
     appendBlRows(feed.rows);
@@ -996,7 +999,7 @@
     $('#fontRange').oninput = e => { $('#fontV').textContent = setFont(e.target.value) + 'px'; };
   }
   function openArtMore(it) {
-    openSheet(`<div class="menu-list"><button type="button" data-act="font">${L.icon('a-large-small')}字号</button><button type="button" data-act="copy">${L.icon('link')}复制链接</button>${it.url ? `<button type="button" data-act="open">${L.icon('external-link')}打开原文</button>` : ''}</div><button type="button" class="sh-cancel" data-act="x">取消</button>`);
+    openSheet(`<div class="menu-list"><button type="button" data-act="font">${L.icon('a-large-small')}字号</button><button type="button" data-act="copy">${L.icon('link')}复制链接</button>${it.url ? `<button type="button" data-act="open">${L.icon('external-link')}打开原文</button>` : ''}</div><button type="button" class="sh-cancel" data-act="x">取消</button>`, {cls: it.kind === 'post' ? 'article-more' : ''});
   }
   async function onSheet(e) {
     const sh = $('#actSheet');
@@ -1791,6 +1794,13 @@
     const hotA = t.closest('.hot-list a'); if (hotA) { const li = hotA.closest('li'); if (li && li.dataset.hid) setRead(li.dataset.hid); return; }
     const orig = t.closest('[data-orig]');
     if (orig) { e.stopPropagation(); const box = $(`[data-orig-box="${CSS.escape(orig.dataset.orig)}"]`); if (box) { const on = box.classList.toggle('on'); orig.textContent = on ? '收起原文' : '看原文'; orig.setAttribute('aria-expanded', String(on)); } return; }
+    const titleExpand = t.closest('#blRows [data-title-expand]');
+    if (titleExpand) {
+      const expanded = titleExpand.getAttribute('aria-expanded') !== 'true';
+      titleExpand.setAttribute('aria-expanded', String(expanded));
+      titleExpand.textContent = expanded ? '收起标题' : '展开标题';
+      return;
+    }
     const dupT = t.closest('[data-dup-toggle]');
     if (dupT) { e.stopPropagation(); const box = dupT.closest('[data-dup]'); const listEl = box && box.querySelector('.dup-list'); if (listEl) { listEl.hidden = !listEl.hidden; dupT.setAttribute('aria-expanded', String(!listEl.hidden)); box.classList.toggle('on', !listEl.hidden); } return; }
     const dupR = t.closest('[data-dup-id]');
