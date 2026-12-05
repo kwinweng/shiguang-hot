@@ -5,6 +5,8 @@ import xml.etree.ElementTree as ET
 from .common import (BODY_CHARS, blocks_text, clip, detect_lang, html_blocks, html_images, html_to_text, iso,
                      native_id, parse_time, source_id, summary_of, unwrap_image_url)
 
+from .subscriptions import editorial_url, excerpt
+
 ATOM = '{http://www.w3.org/2005/Atom}'
 CONTENT = '{http://purl.org/rss/1.0/modules/content/}encoded'
 MEDIA = '{http://search.yahoo.com/mrss/}'
@@ -86,13 +88,16 @@ def feed_posts(body, platform, account, fetched_at, limit=10):
     """订阅源正文 → 条目列表（新到旧，最多 limit 条）。没有可解析时间的条目丢弃，不编时间。"""
     handle = account['handle']
     sid = source_id(platform['id'], handle)
+    policy = account.get("preview_policy")
     out = []
     for entry in parse_feed(body):
         moment = parse_time(entry['published'])
         url = entry['url'] if entry['url'].startswith(('http://', 'https://')) else ''
         if moment is None or not (entry['title'] or entry['html'] or entry['summary_html']):
             continue
-        html = entry['html'] or entry['summary_html']
+        if policy == 'editorials' and not editorial_url(url):
+            continue
+        html = entry['summary_html'] if policy == 'feed_summary' else entry['html'] or entry['summary_html']
         wechat = platform['id'] == 'wechat'
         # 文章页按原文顺序渲染（段落/标题/图片/引用/列表），不再「整段纯文本 + 前 4 张图拼九宫格」
         blocks = html_blocks(html, url or account.get('home', ''), wechat=wechat)
@@ -130,6 +135,6 @@ def feed_posts(body, platform, account, fetched_at, limit=10):
         }
         if blocks and (len(blocks) > 1 or blocks[0]['type'] != 'p'):
             item['blocks'] = blocks
-        out.append((moment, item))
+        out.append((moment, excerpt(item) if policy else item))
     out.sort(key=lambda pair: pair[0], reverse=True)
     return [item for _, item in out[:limit]]

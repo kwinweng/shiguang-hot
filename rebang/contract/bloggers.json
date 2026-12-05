@@ -19,7 +19,16 @@
       {"handle": "simonw", "name": "Simon Willison", "home": "https://simonwillison.net/", "feed": "https://simonwillison.net/atom/everything/"},
       {"handle": "karpathy", "name": "Andrej Karpathy", "home": "https://karpathy.bearblog.dev/", "feed": "https://karpathy.bearblog.dev/feed/"},
       {"handle": "emollick", "name": "Ethan Mollick", "home": "https://www.oneusefulthing.org/", "feed": "https://www.oneusefulthing.org/feed"},
-      {"handle": "lilianweng", "name": "Lilian Weng", "home": "https://lilianweng.github.io/", "feed": "https://lilianweng.github.io/index.xml"}
+      {"handle": "lilianweng", "name": "Lilian Weng", "home": "https://lilianweng.github.io/", "feed": "https://lilianweng.github.io/index.xml"},
+      {"handle": "interconnects", "name": "Interconnects", "home": "https://www.interconnects.ai/", "feed": "https://www.interconnects.ai/feed", "preview_policy": "standard"},
+      {"handle": "macstories", "name": "MacStories", "home": "https://www.macstories.net/", "feed": "https://www.macstories.net/feed/", "preview_policy": "standard"},
+      {"handle": "six-colors", "name": "Six Colors", "home": "https://sixcolors.com/", "feed": "https://sixcolors.com/feed/", "preview_policy": "standard"},
+      {"handle": "daring-fireball", "name": "Daring Fireball", "home": "https://daringfireball.net/", "feed": "https://daringfireball.net/feeds/main", "preview_policy": "editorials"},
+      {"handle": "latent-space", "name": "Latent Space", "home": "https://www.latent.space/", "feed": "https://www.latent.space/feed", "preview_policy": "low_priority"},
+      {"handle": "nasa-apod", "name": "NASA APOD", "home": "https://science.nasa.gov/", "feed": "https://science.nasa.gov/feed/apod-basic/", "preview_policy": "standard"},
+      {"handle": "hyperallergic", "name": "Hyperallergic", "home": "https://hyperallergic.com/", "feed": "https://hyperallergic.com/latest/rss/", "preview_policy": "standard"},
+      {"handle": "prusa-blog", "name": "Prusa Blog", "home": "https://blog.prusa3d.com/", "feed": "https://blog.prusa3d.com/feed/", "preview_policy": "feed_summary"},
+      {"handle": "toodaylab", "name": "理想生活实验室", "home": "https://www.toodaylab.com/", "feed": "https://www.toodaylab.com/feed", "preview_policy": "native_chinese", "retry_feed": true}
     ]},
     {"id": "jike", "name": "即刻", "method": "public-rsshub-no-login", "login": false, "note": "公共 RSSHub 实例的即刻用户路由，不登录（2026-11-16 阿欢：先试 RSSHub 等公开方式）；实例按顺序轮换，全挂才算失败", "rsshub_mirrors": ["https://rsshub.ktachibana.party", "https://rsshub.liumingye.cn", "https://rsshub.cups.moe", "https://rsshub.rssforever.com"], "accounts": [
       {"handle": "7B1385A9-FCC9-4446-B8CE-472EAF6817B2", "name": "少楠Plidezus"},
@@ -61,7 +70,11 @@
       {"handle": "UCpnuadQ_w3r6f4Q_NRlqd-w", "name": "Kraig Adams", "home": "https://www.youtube.com/@KraigAdams"},
       {"handle": "UCYNbYGl89UUowy8oXkipC-Q", "name": "Dr. Becky", "home": "https://www.youtube.com/@DrBecky"},
       {"handle": "UCn3npsPixgoi_xLdCg9J-LQ", "name": "AstroBackyard", "home": "https://www.youtube.com/@AstroBackyard"},
-      {"handle": "UCh9IfI45mmk59eDvSWtuuhQ", "name": "Ryan George", "home": "https://www.youtube.com/@RyanGeorge"}
+      {"handle": "UCh9IfI45mmk59eDvSWtuuhQ", "name": "Ryan George", "home": "https://www.youtube.com/@RyanGeorge"},
+      {"handle": "UC7_gcs09iThXybpVgjHZ_7g", "name": "PBS Space Time", "home": "https://www.youtube.com/channel/UC7_gcs09iThXybpVgjHZ_7g", "preview_policy": "standard"},
+      {"handle": "UCB5Nin2VBUeNLqamqEVh-2A", "name": "The Next Layer", "home": "https://www.youtube.com/channel/UCB5Nin2VBUeNLqamqEVh-2A", "preview_policy": "standard"},
+      {"handle": "UCO2x-p9gg9TLKneXlibGR7w", "name": "Snazzy Labs", "home": "https://www.youtube.com/channel/UCO2x-p9gg9TLKneXlibGR7w", "preview_policy": "standard"},
+      {"handle": "UCHaF9kM2wn8C3CLRwLkC2GQ", "name": "Matt Williams", "home": "https://www.youtube.com/channel/UCHaF9kM2wn8C3CLRwLkC2GQ", "preview_policy": "standard"}
     ]}
   ]
 }
