@@ -155,6 +155,26 @@ class ItemTests(unittest.TestCase):
         item['url'] = 'javascript:alert(1)'
         self.assertTrue(validate_item(item))
 
+    def test_malformed_url_ports_backslashes_and_control_chars_rejected(self):
+        for bad_url in (
+            'https://example.com:0/path',
+            'https://example.com:abc/path',
+            'https://example.com/a\\b',
+            'https://example.com/a\x7fb',
+            'https://example.com/a\nb',
+        ):
+            with self.subTest(bad_url=bad_url):
+                item = self._item()
+                item['url'] = bad_url
+                self.assertTrue(validate_item(item))
+
+    def test_hotsearch_invalid_hot_score_rejected(self):
+        for bad_score in (True, False, 0, -5, '1_000', 3.14):
+            with self.subTest(bad_score=bad_score):
+                payload = fixture('hotsearch-valid.json')
+                payload['providers'][0]['items'][0]['hot_score'] = bad_score
+                self.assertTrue(any('hot_score' in e for e in validate_hotsearch(payload)))
+
     def test_duplicate_id_rejected(self):
         env = fixture('items-valid.json')
         env['items'].append(copy.deepcopy(env['items'][0]))

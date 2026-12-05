@@ -1,52 +1,8 @@
 # AGENTS
 
-本仓库的协作规则。入口与代码位置见 [`README.md`](README.md)，项目进度见 [`进度.md`](进度.md)，阿欢定过的事见 [`DECISIONS.md`](DECISIONS.md) 和 [`NOT-DOING.md`](NOT-DOING.md)。
-
-公共规矩见 ~/agent-tools/rules/公共规矩.md（由 sync.py 同步到全局 CLAUDE.md / AGENTS.md），本文件只写本项目特有的规矩；两者冲突时以公共规矩为准，项目更严的数据/发布约束除外。
-
-## 项目协作
-
-- `CLAUDE.md` 只保留一行 `@AGENTS.md`。开发线程不挂 `/goal`，其钩子不认熔断。
-- 拾光资讯同时最多 2 个分支线程；派活、每轮收尾、阻塞和下一步只记在 [`进度.md`](进度.md)。
-- 日常开发也不读 `.env`、密钥或 Cookie 文件内容，不保存密码，不编造账号、链接或内容。微博 Cookie 只放本机仅自己可读的文件，不进仓库。扫码、给 Cookie、确认归档清单、看样页等需阿欢本人操作的事项，不代办；仍需审批的操作绑定提交号。
-- 除公共规矩列出的高风险改动外，涉及花钱、`tg.db` 或收藏等用户数据的改动（含只读路径、不改库结构），以及阿欢指定须跨模型复核的改动，也按高风险档做独立只读跨模型复核。路由、轮次和门禁按公共规矩。
-
-<a name="合并规矩2026-11-29-阿欢本人确认合并审批以本节为准"></a>
-
-## 合并规矩
-
-- 按公共规矩执行合并门禁（A-2、A-34）。开发按严格串行合并：一步一个分支，需要换版的按下节上线并核验后再合下一步。只读调研、样页可提前并行。
-- `main` 有盒子全局 pre-push 钩子挡直推：走分支 + 合并请求；不用 `--no-verify`。只有 `tools/persist_action_data.sh` 的数据提交带 `ALLOW_MAIN_PUSH=publish`。
-- 合并后在状态行写明合并提交号，以及这次合并有没有触发上线。
-
-## 资讯换版与回退
-
-**先备好回退**：在专用 Mini 发布工作区记录当时的 detached HEAD、已加载的 `--code-sha` 和公开发布包的 `source_commit`，三者必须一致，记为 `OLD_SHA`。在锁内确认没有 `HALT`、挂起的推送或其它写入者；`.git/mac-publish/refs.json` 必须存在，是可读的普通文件，且恰有 `refs/heads/main` 和 `refs/heads/gh-pages` 两个引用，各指向完整、可解析的本地提交。最新远端 `gh-pages` 必须与记录相同；远端 `main` 必须等于记录值，或是 `tg.db` 树条目不变的正常后继。缺记录、格式不符或不能核实时停止并用「🙋等阿欢」报告，不让发布器进入初始化，不重建检查点。上线和回退都使用同一个发布锁、同一个现有任务；不能改写或复制生产 `tg.db`，不能改 `refs.json`、清 `HALT` 或强推。和 [Mac mini 手册](docs/rebang-v1/MAC-PUBLISH.md#手动换代码版本) 冲突时，本节优先：不要执行手册中复制、覆盖或恢复数据库的命令。
-
-- **换版与回退共用步骤**：确认目标是远端 `main` 中的完整提交、专用工作区处于 detached HEAD、没有未提交改动（允许未暂存的 `tg.db`）、未跟踪或忽略的文件不会与目标版本的跟踪路径冲突、没有 SQLite journal/WAL/SHM。确认两版提交的 `tg.db` 都是仓库根目录的普通文件，且生产路径是非符号链接的普通文件；记录其 inode、大小和修改时间，不读取数据内容。以上核对在持锁后再确认一次。按手册持锁停下同一个任务并保存原 plist。用发布账号在专用工作区根目录恢复目标版本中除数据库外的文件和索引（`git restore --source="$TARGET" --staged --worktree -- . ':(top,exclude)tg.db'`），再只更新 Git 的 HEAD 和索引（`git reset --mixed --no-refresh "$TARGET"`，不用 `--hard` 或强制检出）。核对仅 `tg.db` 可有未暂存差异、文件身份及属性未变、`refs.json` 未变，再把原任务的 `--code-sha` 改成同一个目标 SHA，检查 plist 并装回，核实已加载参数后才释放锁。仅允许原定时任务自然跑，不手动补跑，不操作接收服务器。
-- **换版过程中失败**：不继续装载新版本。仍在持锁状态，把除 `tg.db` 外的工作树和索引、detached HEAD、plist 恢复为切换前记录；确认原配置、文件和状态都核对通过才装回原任务。拿不到锁、状态不明、有 `HALT` 或无法确认未碰数据时停止，不覆盖现场，立刻用「🙋等阿欢」汇报。
-- **上线后健康检查失败**：立刻用「🙋等阿欢」报告；只有在发布状态可核实、没有 `HALT` 且能安全取得同一把锁时，按上述换版步骤把目标设为 `OLD_SHA`，恢复上一版代码和 `--code-sha`，等原定时任务自然发布后再做同样的只读核验。回退不重置远端分支、不中途回灌旧数据；不能安全退回时保留现场并报告卡点。
-
-**仅限资讯（A-29）**：测试全过、独立复核通过并合进 `main` 后，可按上面的步骤换新 `--code-sha` 上线，不必再向阿欢请示。只授权这次换版所需的同一任务暂卸、装回和必要回退，不授权新建、停用其它任务或改写生产数据。
-
-另行迁移定时任务时，旧机器上的任务未停前，不得另建数据写入或发布任务。例程和 bot 需停用时先暂停，不直接删除。
-
-**上线只读健康检查**：等待现有定时发布及接收流程完成，确认公网首页正常打开、同一个 `gh-pages` 提交的 `build-info.json` 中 `source_commit` 等于目标 SHA（上线时是本次合并提交，回退核验时是 `OLD_SHA`）、且公网 `data/meta.json` 与该提交的 `rebang/data/meta.json` 逐字节一致。只读检查不写、不删、不重启、不读密钥、不把个人数据拷出去。首次上线核验失败只回退一次；回退后的核验失败或无法核实，保留现场并立刻用「🙋等阿欢」报告，不重复回退、卸载或装回任务。未核实不得报已上线或已恢复。把检查结果和合并提交号回给小玉米，由小玉米写进下次汇报。
-
-## 资讯旧开发目录迁移与清理（A-30）
-
-- 先确认 A-30 指定的三个规则分支已合进 `main`。只清理已合并或已放弃的工作目录；逐个核对没有未合提交、未提交改动或仍在运行／未结束的线程。有未合工作的保留并列清单交阿欢决定。
-- 等新目录确认能正常构建和上线后，才可清理旧克隆。先确认旧目录没有 Git 之外只存在本地的文件，有就列清单请阿欢决定。迁移时一并更新例程、脚本和 T3 项目中的旧路径，含按路径判断的 `watch.py` 白名单（如有）。A-30 只授权按条件清理，不要求立刻删除；非本次迁移的工作目录按公共规矩 A-32 执行。
-
-## 开发验收
-
-- 纯文档改动核对实际规则，不为测试启动生产链路。合并验收在含本次改动并同步最新 `main` 的隔离工作区（T3 worktree）里跑，不在 `/Volumes/kwin_SSD/Development/shiguang-hot` 原目录跑：
-  - Python 用 3.11+，本机默认 `python3` 缺 pytest。用 `uv run --python 3.11 --with-requirements requirements-test.txt python -m pytest -q -rs`（测试依赖只列在 `requirements-test.txt`，手动检查工作流装同一份）。离线浏览器用例需要本机已装 Playwright 的 Chromium。
-  - 前端跑 `node --test tests/*.test.js`。
-- 浏览器测试的截图默认写进临时目录，不改动 `docs/rebang-v1/evidence/history-favorites-search/` 的三张留档；要刷新留档才设 `REBANG_EVIDENCE_DIR=docs/rebang-v1/evidence/history-favorites-search`。全量 pytest 结束时会检查已跟踪文件，测试改了就判失败（`tests/conftest.py`）。`test_news_browser` 的胶囊时钟用例偶发失败，重跑即过。
-- 测试失败按公共规矩复现，不沿用文档里的旧基线。
-- 测试不跑采集、推送、发布，不连真实账号。
-
-## 动效卡片库
-
-做动效、过渡、加载或空状态反馈前，先查工头盒子上的 `/workspace/dev-sop/motion-cards.md`，优先用卡片方案。当前本机不可读，盒子上的路径待核实；读不到就照现有页面风格做，并在回报里写明。
+- 不读 `.env`/密钥/Cookie；未经明确批准不删数据、不花钱、不对外发消息、不动生产服务器或定时任务。
+- 禁止直推 `main` 或使用 `--no-verify`。
+- 离线验收（不联网、不改已跟踪文件）：
+  - `uv run --python 3.11 --with-requirements requirements-test.txt python tools/lint_repo_rules.py`
+  - `uv run --python 3.11 --with-requirements requirements-test.txt python -m pytest -q -rs`
+  - `node --test tests/*.test.js`
