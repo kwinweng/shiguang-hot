@@ -1,8 +1,8 @@
 """Collect in a pinned checkout and publish a validated, fast-forward pair once.
 
-The code stays at --code-sha. Remote main may move on by normal merges (fast-forward,
-gh-pages and tg.db untouched); the next data commit is then built on the new main with
-the same pinned code. Anything else stops with HALT. Switching code is a manual step."""
+The code stays at --code-sha. Collection uses the ignored, local tg.db; the
+publisher never imports it from Git or writes it into Git. An empty main commit
+keeps both refs in the same atomic transaction. Switching code is a manual step."""
 import argparse
 import fcntl
 import hashlib
@@ -167,10 +167,11 @@ def run_cycle(code_sha, state, lock):
         raise RuntimeError(f'{reason}; stopped: {halt}')
 
     if (git('branch', '--show-current') or git('rev-parse', 'HEAD') != code_sha
-            or git('diff', '--name-only', 'HEAD', '--', '.', ':(exclude)tg.db')
+            or database_entry(code_sha) or git('ls-files', '--stage', '--', 'tg.db')
+            or git('diff', '--name-only', 'HEAD', '--', '.')
             or git('diff', '--cached', '--name-only')
             or git('ls-files', '--others', '--exclude-standard')):
-        raise RuntimeError('use a dedicated clean detached checkout at --code-sha (only unstaged tg.db may differ)')
+        raise RuntimeError('use a dedicated clean detached checkout at --code-sha with tg.db untracked')
     origin = git('remote', 'get-url', 'origin')
     if git('remote', 'get-url', '--push', '--all', 'origin').splitlines() != [origin]:
         raise RuntimeError('origin must have exactly one push URL, identical to the fetch URL')
@@ -193,11 +194,24 @@ def run_cycle(code_sha, state, lock):
         listed = git('ls-remote', '--refs', 'origin', *REFS, extra_env={'LC_ALL': 'C'})
         return dict(line.split('\t')[::-1] for line in listed.splitlines())
 
-    def normal_advance(old_main, new_main):
-        """Someone else fast-forwarded main (e.g. a merge) without touching tg.db's mode, type or blob."""
+    def normal_advance(old_main, new_main, *, allow_untracking=False):
+        if new_main == old_main or not is_ancestor(old_main, new_main) or database_entry(new_main):
+            return False
         old_entry = database_entry(old_main)
-        return (new_main != old_main and is_ancestor(old_main, new_main)
-                and old_entry != '' and database_entry(new_main) == old_entry)
+        if not old_entry:
+            # A briefly reintroduced database is still an anomaly, even if the tip removed it.
+            return not git('log', '--full-history', '--format=%H', f'{old_main}..{new_main}', '--', 'tg.db')
+        if not allow_untracking or not old_entry.startswith('100644 blob '):
+            return False
+        # At the first checkpoint after the approved migration, main may have removed
+        # the tracked entry once. No changes before removal and no re-add on main.
+        changes = git('log', '--first-parent', '--format=%H', f'{old_main}..{new_main}', '--', 'tg.db').splitlines()
+        if len(changes) != 1:
+            return False
+        removal = changes[0]
+        parent = git('rev-parse', f'{removal}^1')
+        return (is_ancestor(old_main, parent) and database_entry(parent) == old_entry
+                and not database_entry(removal))
 
     def only_main_advanced(main_parent, pages_parent, main_seen=None):
         """Re-read the remote: gh-pages exactly as we built on, main only normally ahead of it.
@@ -226,18 +240,20 @@ def run_cycle(code_sha, state, lock):
         return found.returncode == 0 and found.stdout.decode().strip() == sha
 
     # Validate the checkpoint before talking to the remote: a failed fetch is judged against it.
-    recorded = None
-    if os.path.lexists(record):
-        try:
-            recorded = json.loads(record.read_text())
-            if (not isinstance(recorded, dict) or set(recorded) != set(REFS)
-                    or not all(isinstance(value, str) and SHA.fullmatch(value) for value in recorded.values())):
-                raise ValueError('unexpected structure')
-            invalid = [value for value in recorded.values() if not is_commit(value)]
-            if invalid:
-                raise ValueError(f'not a usable local commit: {invalid}')
-        except (OSError, ValueError, subprocess.SubprocessError) as error:
-            halt_now(f'local checkpoint {record} is unreadable ({error}); preserved for inspection')
+    if not os.path.lexists(record):
+        raise RuntimeError('existing checkpoint required; do not initialize from Git')
+    try:
+        if record.is_symlink() or not record.is_file():
+            raise ValueError('expected a regular file')
+        recorded = json.loads(record.read_text())
+        if (not isinstance(recorded, dict) or set(recorded) != set(REFS)
+                or not all(isinstance(value, str) and SHA.fullmatch(value) for value in recorded.values())):
+            raise ValueError('unexpected structure')
+        invalid = [value for value in recorded.values() if not is_commit(value)]
+        if invalid:
+            raise ValueError(f'not a usable local commit: {invalid}')
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        halt_now(f'local checkpoint {record} is unreadable ({error}); preserved for inspection')
 
     try:
         observed = fetch()
@@ -269,14 +285,16 @@ def run_cycle(code_sha, state, lock):
                  f'(advertised={advertised}); cause unknown, reconcile before resuming')
     main_parent, pages_parent = observed
 
-    if recorded is not None:
-        if recorded != dict(zip(REFS, observed)):
-            if recorded[REFS[1]] == pages_parent and normal_advance(recorded[REFS[0]], main_parent):
-                print(f'main advanced normally {recorded[REFS[0]]}..{main_parent}; '
-                      f'publishing on it with pinned code {code_sha}', flush=True)
-            else:
-                halt_now(f'remote refs changed since the last local checkpoint: recorded={recorded}, '
-                         f'observed={observed}')
+    if database_entry(main_parent):
+        halt_now('remote main tracks tg.db; refusing to collect or publish')
+    if recorded != dict(zip(REFS, observed)):
+        if recorded[REFS[1]] == pages_parent and normal_advance(
+                recorded[REFS[0]], main_parent, allow_untracking=True):
+            print(f'main advanced normally {recorded[REFS[0]]}..{main_parent}; '
+                  f'publishing on it with pinned code {code_sha}', flush=True)
+        else:
+            halt_now(f'remote refs changed since the last local checkpoint: recorded={recorded}, '
+                     f'observed={observed}')
     if not is_ancestor(code_sha, main_parent):
         raise RuntimeError(f'remote main must contain --code-sha {code_sha}; refusing without writing checkpoints')
 
@@ -314,17 +332,6 @@ def run_cycle(code_sha, state, lock):
             del expected
             refresh_env.update(REBANG_X_INBOX=X_INBOX, REBANG_VERIFIED_SEARCH_BASELINE=str(baseline))
 
-        if not os.path.lexists(record):
-            current_blob = git('hash-object', '--no-filters', str(database))
-            main_blob = git('rev-parse', f'{main_parent}:tg.db')
-            if current_blob != main_blob:
-                if current_blob != git('rev-parse', 'HEAD:tg.db'):
-                    raise RuntimeError('unrecognized local tg.db at initialization; do not overwrite it')
-                with (work / 'tg.db').open('wb') as output:
-                    run('git', 'cat-file', 'blob', main_blob, stdout=output)
-                (work / 'tg.db').replace(database)
-            remember(observed)
-
         credentials, enabled = source_credentials(state)
         env.update(credentials)
         # Local preflight only: the collectors re-check when they open, and the site shows what was read.
@@ -343,26 +350,14 @@ def run_cycle(code_sha, state, lock):
         run(sys.executable, 'tools/write_build_info.py')
         info = json.loads((ROOT / 'site/build-info.json').read_text())
 
-        # A separate index starts at remote main, never at the code checkout.
-        data_index = {'GIT_INDEX_FILE': str(work / 'index')}
         check_database()
-        blob = git('hash-object', '-w', '--no-filters', str(database))
-        with (work / 'db-blob').open('w+b') as raw_blob:
-            run('git', 'cat-file', 'blob', blob, stdout=raw_blob)
-            raw_blob.seek(0)
-            db_sha = hashlib.file_digest(raw_blob, 'sha256').hexdigest()
+        with database.open('rb') as contents:
+            db_sha = hashlib.file_digest(contents, 'sha256').hexdigest()
         if info['source_commit'] != code_sha or info['database_sha256'] != db_sha:
-            raise RuntimeError('packaged build inputs do not match the pinned code and Git database blob')
-        git('read-tree', main_parent, extra_env=data_index)
-        git('update-index', '--cacheinfo', f'100644,{blob},tg.db', extra_env=data_index)
-        data_tree = git('write-tree', extra_env=data_index)
-        changes = git('diff-tree', '--no-commit-id', '--name-only', '-r', main_parent, data_tree)
-        if changes not in ('', 'tg.db'):
-            raise RuntimeError('data tree changes files other than tg.db')
-        # Always a new data commit, empty when tg.db is unchanged: then main is a real update too,
-        # so the server checks both old values inside one atomic transaction (an unchanged ref
-        # would not be sent at all and could move unnoticed). The checkpoint records this commit,
-        # which is how the next round recognises it as ours, empty or not.
+            raise RuntimeError('packaged build inputs do not match the pinned code and local database')
+        # A real main update with its existing tree lets the server check both parents
+        # inside one atomic transaction, without creating or transferring a database object.
+        data_tree = git('rev-parse', f'{main_parent}^{{tree}}')
         main_next = git('commit-tree', data_tree, '-p', main_parent, '-m', 'Refresh public collection data')
 
         output = run('sh', 'tools/publish_pages.sh', '--dry-run', '--already-built', capture=True).decode()

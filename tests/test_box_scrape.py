@@ -83,8 +83,17 @@ class BoxScrapeTests(unittest.TestCase):
         self.assertNotIn('SITE_OUT', env)
         self.assertNotIn('SOURCES_OVERRIDE', env)
 
-    def test_pipeline_failure_stops_persistence(self):
+    def test_box_sync_refuses_untracked_database_before_fetch(self):
         with patch.object(box_scrape.subprocess, 'check_output', side_effect=['main', '', '']), \
+             patch.object(box_scrape.subprocess, 'run') as run, \
+             patch.object(box_scrape, 'run_pipeline') as pipeline:
+            with self.assertRaisesRegex(RuntimeError, 'legacy database sync disabled'):
+                box_scrape.execute(self.args('--no-publish'))
+        run.assert_not_called()
+        pipeline.assert_not_called()
+
+    def test_pipeline_failure_stops_persistence(self):
+        with patch.object(box_scrape.subprocess, 'check_output', side_effect=['main', '100644 blob fixture', '', '100644 blob fixture', '']), \
              patch.object(box_scrape.subprocess, 'run') as run, \
              patch.object(box_scrape, 'run_pipeline', side_effect=RuntimeError('failed')):
             with self.assertRaises(RuntimeError):
@@ -113,7 +122,7 @@ class BoxScrapeTests(unittest.TestCase):
                     if name == stage:
                         raise RuntimeError('fixture failure')
 
-                with patch.object(box_scrape.subprocess, 'check_output', side_effect=['main', '', '']), \
+                with patch.object(box_scrape.subprocess, 'check_output', side_effect=['main', '100644 blob fixture', '', '100644 blob fixture', '']), \
                      patch.object(box_scrape.subprocess, 'run', side_effect=lambda cmd, **kw: run(cmd[1])), \
                      patch.object(box_scrape, 'run_pipeline', side_effect=lambda root: run('pipeline')), \
                      contextlib.redirect_stdout(io.StringIO()):
@@ -163,6 +172,7 @@ main()
         git('config', 'user.name', 'Fixture')
         git('config', 'user.email', 'fixture@localhost')
         git('add', '.')
+        git('add', '-f', 'tg.db')  # Historical Box mode test, synthetic data only.
         git('commit', '-m', 'Synthetic checkout')
         git('remote', 'add', 'origin', str(remote))
         git('push', 'origin', 'main')
@@ -200,7 +210,7 @@ main()
         self.assertFalse(git('ls-remote', '--heads', 'origin', 'gh-pages'))
 
     def test_default_box_mode_refuses_before_fetch_collection_or_persistence(self):
-        with patch.object(box_scrape.subprocess, 'check_output', side_effect=['main', '', '']) as git, \
+        with patch.object(box_scrape.subprocess, 'check_output', side_effect=['main', '100644 blob fixture', '', '100644 blob fixture', '']) as git, \
              patch.object(box_scrape.subprocess, 'run') as run, \
              patch.object(box_scrape, 'run_pipeline') as pipeline, \
              contextlib.redirect_stderr(io.StringIO()) as error:
@@ -228,7 +238,7 @@ main()
         def run(command, **kwargs):
             if 'tools/persist_action_data.sh' in command:
                 raise subprocess.CalledProcessError(1, command)
-        with patch.object(box_scrape.subprocess, 'check_output', side_effect=['main', '', '']), \
+        with patch.object(box_scrape.subprocess, 'check_output', side_effect=['main', '100644 blob fixture', '', '100644 blob fixture', '']), \
              patch.object(box_scrape.subprocess, 'run', side_effect=run) as runner, \
              patch.object(box_scrape, 'run_pipeline'):
             with self.assertRaises(subprocess.CalledProcessError):

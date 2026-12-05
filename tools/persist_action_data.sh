@@ -6,6 +6,10 @@ if [ "$(git branch --show-current)" != main ]; then
     echo 'Database persistence requires main.' >&2
     exit 1
 fi
+if [ -z "$(git ls-tree HEAD -- tg.db)" ]; then
+    echo 'legacy database persistence disabled: HEAD does not track tg.db' >&2
+    exit 1
+fi
 check_clean() {
     if [ -n "$(git --no-optional-locks status --porcelain --untracked-files=normal -- . ':!tg.db')" ]; then
         echo 'Refusing reset: changes outside tg.db; preserve and resolve them first.' >&2

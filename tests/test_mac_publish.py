@@ -77,6 +77,8 @@ if baseline := os.environ.get('REBANG_VERIFIED_SEARCH_BASELINE'):
     Path('.git/search-baseline.bytes').write_bytes(Path(baseline).read_bytes())
 if Path('.git/leave-journal').exists():
     Path('tg.db-journal').touch()
+if Path('.git/leak-database').exists():
+    (out / 'data/tg.db').write_bytes(b'synthetic private input')
 '''
 
 
@@ -115,9 +117,12 @@ class MacPublishTests(unittest.TestCase):
         with sqlite3.connect(self.checkout / 'tg.db') as db:
             db.execute('create table messages (id text primary key)')
         self.git('add', '.')
+        self.git('add', '-f', 'tg.db')  # Historical tracked state, using only synthetic data.
         self.git('commit', '-m', 'Main baseline')
+        self.tracked_main = self.git('rev-parse', 'HEAD')
         self.git('push', 'origin', 'main')
         self.git('checkout', '-b', 'code')
+        self.git('rm', '--cached', 'tg.db')
         for directory, names in (('tools', ('mac_publish.py', 'mac_publish.sh', 'publish_pages.sh',
                                            'rebang_refresh.sh', 'write_build_info.py')),
                                  ('deploy', ('news-sync.sh',))):
@@ -155,6 +160,13 @@ class MacPublishTests(unittest.TestCase):
                  'commit', '-m', 'Pages baseline')
         self.git('-C', str(baseline), 'push', self.remote.as_uri(), 'gh-pages')
         self.before = self.heads()
+        self.seed_checkpoint()
+
+    def seed_checkpoint(self, main=None):
+        self.git('fetch', 'origin', 'main', 'gh-pages')
+        self.state.mkdir(exist_ok=True)
+        (self.state / 'refs.json').write_text(json.dumps(dict(zip(
+            ('refs/heads/main', 'refs/heads/gh-pages'), (main or self.before[0], self.before[1])))))
 
     def make_site(self, site):
         (site / 'data').mkdir(parents=True)
@@ -266,6 +278,7 @@ exec '{GIT}' "$@"
         pages = self.remote_commit(self.before[1], files, message='Receiver baseline', update=False)
         self.remote_git('update-ref', 'refs/heads/gh-pages', pages)
         self.before = self.heads()
+        self.seed_checkpoint()
         (self.root / 'meta.json').write_bytes(meta)
         (self.root / 'search-index.json').write_bytes(public_index)
         curl = self.bin / 'curl'
@@ -312,18 +325,13 @@ if name == 'search-index.json':
     def assert_search_baseline_failure(self, parent_index, public_index, diagnostic, **response):
         self.public_baseline_fixture(parent_index=parent_index, public_index=public_index, **response)
         before_db = (self.checkout / 'tg.db').read_bytes()
-        updated_db = self.root / 'updated.db'
-        updated_db.write_bytes(before_db)
-        with sqlite3.connect(updated_db) as db:
-            db.execute("insert into messages values ('remote-only')")
-        self.remote_commit(self.before[0], {'tg.db': ('100644', updated_db.read_bytes())})
-        self.before = self.heads()
+        record = (self.state / 'refs.json').read_bytes()
         result = self.cycle()
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn('Mac publish failed:', result.stderr)
         self.assertIn(diagnostic, result.stderr)
         self.assertEqual(self.heads(), self.before)
-        self.assertFalse((self.state / 'refs.json').exists())
+        self.assertEqual((self.state / 'refs.json').read_bytes(), record)
         self.assertFalse((self.state / 'HALT').exists())
         self.assertNotIn('source_credentials=', result.stdout)
         self.assertFalse((self.checkout / 'site-v11').exists())
@@ -354,11 +362,8 @@ if name == 'search-index.json':
     def test_public_search_mismatch_preserves_checkpoint_and_retries_next_round(self):
         index_bytes = b'{"items":[]}\n'
         self.public_baseline_fixture(parent_index=('100644', index_bytes), public_index=b'{"items":[]}')
-        self.git('fetch', 'origin', 'gh-pages')
-        self.state.mkdir()
         record = self.state / 'refs.json'
-        checkpoint = json.dumps(dict(zip(('refs/heads/main', 'refs/heads/gh-pages'), self.before))).encode()
-        record.write_bytes(checkpoint)
+        checkpoint = record.read_bytes()
         result = self.cycle()
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn('public data/search-index.json differs', result.stderr)
@@ -389,9 +394,64 @@ if name == 'search-index.json':
         (self.checkout / '.git/candidate-search-mode').unlink()
         self.assert_success(self.cycle())
 
+    def test_packer_refuses_database_in_generated_site(self):
+        (self.checkout / '.git/leak-database').touch()
+        result = self.cycle()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('publish refused: database file', result.stderr)
+        self.assertEqual(self.heads(), self.before)
+        self.assertFalse((self.state / 'HALT').exists())
+        leaked = self.checkout / 'site-v11/data/tg.db'
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.git('cat-file', '-e', self.git('hash-object', str(leaked)))
+
     def test_file_remote_never_exposes_an_inherited_search_baseline(self):
         self.assert_success(self.cycle(env=dict(self.env, REBANG_VERIFIED_SEARCH_BASELINE='/untrusted')))
         self.assertFalse((self.checkout / '.git/search-baseline.path').exists())
+
+    def test_ignored_database_never_enters_main_or_pages(self):
+        database = self.checkout / 'tg.db'
+        self.seed_checkpoint(main=self.tracked_main)
+        before = database.stat()
+        self.assert_success(self.cycle())
+        main, pages = self.heads()
+        self.assertEqual(self.git('ls-tree', main, '--', 'tg.db'), '')
+        self.assertNotIn('tg.db', self.git('ls-tree', '-r', '--name-only', pages).splitlines())
+        self.assertEqual(self.git('ls-files', '--', 'tg.db'), '')
+        self.assertEqual(database.stat().st_ino, before.st_ino)
+        object_id = self.git('hash-object', '--no-filters', str(database))
+        for args in ((), ('--git-dir', str(self.remote))):
+            with self.assertRaises(subprocess.CalledProcessError):
+                self.git(*args, 'cat-file', '-e', object_id)
+        self.assertEqual(self.git('rev-parse', f'{main}^{{tree}}'), self.git('rev-parse', f'{self.code}^{{tree}}'))
+        info = json.loads(self.git('show', f'{pages}:build-info.json'))
+        self.assertEqual(info['database_sha256'], hashlib.sha256(database.read_bytes()).hexdigest())
+
+    def test_checkout_and_premerge_rollback_leave_database_in_place(self):
+        database = self.checkout / 'tg.db'
+        with sqlite3.connect(database) as db:
+            db.execute("insert into messages values ('local only')")
+        before = database.stat()
+        checksum = hashlib.sha256(database.read_bytes()).hexdigest()
+
+        for target, tracked in ((self.tracked_main, True), (self.code, False), (self.tracked_main, True)):
+            self.git('restore', f'--source={target}', '--staged', '--worktree', '--', '.', ':(top,exclude)tg.db')
+            self.git('reset', '--mixed', '--no-refresh', target)
+            self.assertEqual(self.git('rev-parse', 'HEAD'), target)
+            self.assertEqual(bool(self.git('ls-files', '--', 'tg.db')), tracked)
+            after = database.stat()
+            self.assertEqual((after.st_ino, after.st_size, after.st_mtime_ns),
+                             (before.st_ino, before.st_size, before.st_mtime_ns))
+            self.assertEqual(hashlib.sha256(database.read_bytes()).hexdigest(), checksum)
+
+    def test_transient_reintroduction_on_main_halts(self):
+        temporary = self.remote_commit(self.before[0], {'tg.db': ('100644', b'reintroduced')}, update=False)
+        tree = self.git('rev-parse', f'{self.code}^{{tree}}')
+        removed = self.remote_git('commit-tree', tree, '-p', temporary, '-m', 'Remove it again')
+        self.remote_git('update-ref', 'refs/heads/main', removed)
+        self.assert_halted(self.cycle())
+        self.assertEqual(self.heads(), (removed, self.before[1]))
+        self.assertEqual(tuple(self.checkpoint().values()), self.before)
 
     def test_two_cycles_in_plist_environment_with_pinned_code_and_exact_parent_trees(self):
         index = self.checkout / '.git/index'
@@ -401,15 +461,14 @@ if name == 'search-index.json':
         main, pages = self.heads()
         self.assertEqual(self.git('rev-parse', f'{main}^'), self.before[0])
         self.assertEqual(self.git('rev-parse', f'{pages}^'), self.before[1])
-        self.assertEqual(self.git('diff-tree', '--no-commit-id', '--name-only', '-r', self.before[0], main), 'tg.db')
+        self.assertEqual(self.git('diff-tree', '--no-commit-id', '--name-only', '-r', self.before[0], main), '')
         prepared = next(part[4:] for line in result.stdout.splitlines() if line.startswith('Pages prepared:')
                         for part in line.split() if part.startswith('sha='))
         self.assertEqual(self.git('rev-parse', f'{pages}^{{tree}}'), self.git('rev-parse', f'{prepared}^{{tree}}'))
         info = json.loads(self.git('show', f'{pages}:build-info.json'))
-        db = self.git('show', f'{main}:tg.db', binary=True)
+        db = (self.checkout / 'tg.db').read_bytes()
         self.assertEqual(info['database_sha256'], hashlib.sha256(db).hexdigest())
         self.assertEqual(info['source_commit'], self.code)
-        self.assertEqual(db, (self.checkout / 'tg.db').read_bytes())
         with sqlite3.connect(self.checkout / 'tg.db') as connection:
             self.assertEqual(connection.execute('select id from messages order by id').fetchall(),
                              [('after-rebang-ingest',), ('old-pipeline',)])
@@ -476,23 +535,16 @@ if name == 'search-index.json':
         self.assertIn('HALT exists', result.stderr)
         self.assertNotIn('source_credentials=', result.stdout)
 
-    def test_initial_checkout_seeds_database_from_fetched_main(self):
-        # Move only the fixture remote's main, keeping the publisher's checkout pinned.
-        db = self.root / 'newer.db'
-        db.write_bytes((self.checkout / 'tg.db').read_bytes())
-        with sqlite3.connect(db) as connection:
-            connection.execute("insert into messages values ('remote-seed')")
-        blob = self.git('--git-dir', str(self.remote), 'hash-object', '-w', str(db))
-        self.git('--git-dir', str(self.remote), 'read-tree', 'main')
-        self.git('--git-dir', str(self.remote), 'update-index', '--cacheinfo', f'100644,{blob},tg.db')
-        tree = self.git('--git-dir', str(self.remote), 'write-tree')
-        newer = self.git('--git-dir', str(self.remote), '-c', 'user.name=Fixture', '-c', 'user.email=fixture@localhost',
-                         'commit-tree', tree, '-p', self.before[0], '-m', 'Newer database seed')
-        self.git('--git-dir', str(self.remote), 'update-ref', 'refs/heads/main', newer)
-        self.assert_success(self.cycle())
-        self.assertEqual(self.git('rev-parse', self.heads()[0] + '^'), newer)
-        with sqlite3.connect(self.checkout / 'tg.db') as connection:
-            self.assertEqual(connection.execute("select count(*) from messages where id='remote-seed'").fetchone(), (1,))
+    def test_missing_checkpoint_does_not_start_collection_or_create_checkpoint(self):
+        (self.state / 'refs.json').unlink(missing_ok=True)
+        before = (self.checkout / 'tg.db').read_bytes()
+        result = self.cycle()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('existing checkpoint required', result.stderr)
+        self.assertEqual((self.checkout / 'tg.db').read_bytes(), before)
+        self.assertFalse((self.state / 'refs.json').exists())
+        self.assertFalse((self.state / 'HALT').exists())
+        self.assertEqual(self.heads(), self.before)
 
     def test_receiver_rejection_never_pushes(self):
         (self.checkout / '.git/reject-candidate').touch()
@@ -509,6 +561,7 @@ if name == 'search-index.json':
     def test_atomic_rejection_preserves_both_remote_refs_and_stops_retry(self):
         self.install_hook('pre-receive', 'while read -r old new ref; do printf "%s\\n" "$ref" >> attempts; done')
         self.install_hook('update', '[ "$1" != refs/heads/gh-pages ]')
+        before = (self.checkout / 'tg.db').read_bytes()
         result = self.cycle()
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('validation=passed', result.stdout)
@@ -516,7 +569,7 @@ if name == 'search-index.json':
         self.assertIn('HALT kept', result.stderr)
         self.assertEqual(self.heads(), self.before)
         self.assertTrue((self.state / 'HALT').exists())
-        self.assertNotEqual((self.checkout / 'tg.db').read_bytes(), self.git('show', 'HEAD:tg.db', binary=True))
+        self.assertNotEqual((self.checkout / 'tg.db').read_bytes(), before)
         attempts = (self.remote / 'attempts').read_text()
         self.assertCountEqual(attempts.splitlines(), ['refs/heads/main', 'refs/heads/gh-pages'])
         self.assertIn('HALT exists', self.cycle().stderr)
@@ -567,7 +620,7 @@ exec '{GIT}' "$@"
         result = self.cycle(env={**self.env, 'PATH': str(self.bin)})
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('flock is required', result.stderr)
-        self.assertFalse(self.state.exists())
+        self.assertFalse((self.state / 'lock').exists())
 
     def test_leftover_database_journal_prevents_packing_and_push(self):
         (self.checkout / '.git/leave-journal').touch()
@@ -590,7 +643,7 @@ exec '{GIT}' "$@"
         self.assertIn('main advanced normally', result.stdout)
         main2, pages2 = self.heads()
         self.assertEqual(self.git('rev-parse', f'{main2}^'), docs)
-        self.assertEqual(self.git('diff-tree', '--no-commit-id', '--name-only', '-r', docs, main2), 'tg.db')
+        self.assertEqual(self.git('diff-tree', '--no-commit-id', '--name-only', '-r', docs, main2), '')
         self.assertEqual(self.git('rev-parse', f'{pages2}^'), pages1)
         self.assertEqual(json.loads(self.git('show', f'{pages2}:build-info.json'))['source_commit'], self.code)
         self.assertEqual(self.checkpoint(), dict(zip(('refs/heads/main', 'refs/heads/gh-pages'), (main2, pages2))))
@@ -668,7 +721,7 @@ exec '{GIT}' "$@"
         self.assert_halted(self.cycle())
         self.assertEqual(self.heads(), (rewritten, pages1))
 
-    def test_someone_else_changing_tg_db_halts(self):
+    def test_someone_else_reintroducing_tg_db_halts(self):
         self.assert_success(self.cycle())
         main1, pages1 = self.heads()
         other = self.remote_commit(main1, {'tg.db': ('100644', b'not our database')})
@@ -678,18 +731,23 @@ exec '{GIT}' "$@"
     def test_tg_db_mode_only_change_halts(self):
         self.assert_success(self.cycle())
         main1, pages1 = self.heads()
-        other = self.remote_commit(main1, {'tg.db': ('100755', self.git('rev-parse', f'{main1}:tg.db'))})
+        other = self.remote_commit(main1, {'tg.db': ('100755', self.git('rev-parse', f'{self.tracked_main}:tg.db'))})
         self.assert_halted(self.cycle())
         self.assertEqual(self.heads(), (other, pages1))
 
     def test_first_start_refuses_when_main_lacks_code_sha(self):
-        self.remote_git('update-ref', 'refs/heads/main', f'{self.code}^')
+        unrelated = self.remote_commit(self.tracked_main, {}, update=False)
+        tree = self.git('rev-parse', f'{self.code}^{{tree}}')
+        alternative = self.remote_git('commit-tree', tree, '-p', unrelated, '-m', 'Independent migration')
+        self.remote_git('update-ref', 'refs/heads/main', alternative)
+        self.seed_checkpoint(main=alternative)
         heads = self.heads()
+        record = (self.state / 'refs.json').read_bytes()
         database = (self.checkout / 'tg.db').read_bytes()
         result = self.cycle()
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('remote main must contain --code-sha', result.stderr)
-        self.assertFalse((self.state / 'refs.json').exists())
+        self.assertEqual((self.state / 'refs.json').read_bytes(), record)
         self.assertFalse((self.state / 'HALT').exists())
         self.assertEqual(self.heads(), heads)
         self.assertEqual((self.checkout / 'tg.db').read_bytes(), database)
