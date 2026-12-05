@@ -91,9 +91,15 @@ def execute(args):
         return subprocess.check_output(['git', *values], cwd=root, text=True).strip()
     if git('branch', '--show-current') != 'main':
         raise RuntimeError('normal mode requires main')
+    def require_legacy_database(ref):
+        if not git('ls-tree', ref, '--', 'tg.db').startswith('100644 blob '):
+            raise RuntimeError(f'legacy database sync disabled: {ref} does not track a regular tg.db')
+
+    require_legacy_database('HEAD')
     if git('--no-optional-locks', 'status', '--porcelain', '--untracked-files=normal'):
         raise RuntimeError('normal mode requires a clean worktree; preserve and resolve pending data first')
     subprocess.run(['git', 'fetch', 'origin', 'main'], cwd=root, check=True)
+    require_legacy_database('origin/main')
     local_commits = git('rev-list', 'origin/main..HEAD')
     if local_commits:
         if git('rev-list', '--merges', 'origin/main..HEAD'):

@@ -26,6 +26,18 @@ fi
 for required in index.html build-info.json; do
     [ -f "site/$required" ] || { echo "publish refused: missing site/$required" >&2; exit 1; }
 done
+reject_database() {
+    if [ -L "$1" ]; then
+        echo 'publish refused: symbolic link at site output root' >&2
+        exit 1
+    fi
+    database_paths=$(find "$1" \( -name 'tg.db' -o -name 'tg.db-*' -o -name 'tg.db.fetch.lock' \) -print)
+    if [ -n "$database_paths" ]; then
+        echo 'publish refused: database file in site output' >&2
+        exit 1
+    fi
+}
+reject_database site
 if [ -n "$(find site -name '.env*' -print)" ]; then
     echo 'publish refused: .env* found in site/' >&2
     exit 1
@@ -49,6 +61,7 @@ if [ "${REBANG_PUBLISH:-1}" != 0 ] && [ -f "$rebang_site/index.html" ] && [ -f "
         echo 'publish refused: old site already has rebang/' >&2
         exit 1
     fi
+    reject_database "$rebang_site"
     if [ -n "$(find "$rebang_site" -name '.env*' -print)" ]; then
         echo 'publish refused: .env* found in rebang site' >&2
         exit 1
@@ -87,6 +100,8 @@ if updated > now + timedelta(minutes=10):
     sys.exit(prefix + f'updated={updated.isoformat()} is more than 10 minutes in the future')
 PY
 
+# Check the exact tree to be staged, not just the source paths used by cp.
+reject_database "$worktree"
 git -C "$worktree" add --all --force
 tree=$(git -C "$worktree" write-tree)
 commit=$(printf 'Publish public site\n' | git -C "$worktree" -c user.name='Pages publisher' -c user.email='pages@localhost' commit-tree "$tree")

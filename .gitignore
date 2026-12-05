@@ -20,7 +20,10 @@ mail-sample/
 
 proposal/
 feeds-inbox/
-tg.db-journal
+/tg.db
+/tg.db-journal
+/tg.db-wal
+/tg.db-shm
 /tg.db.fetch.lock
 /.box-scrape.lock
 private-feeds/

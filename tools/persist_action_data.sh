@@ -6,6 +6,18 @@ if [ "$(git branch --show-current)" != main ]; then
     echo 'Database persistence requires main.' >&2
     exit 1
 fi
+require_tracked_database() {
+    entry=$(git ls-tree HEAD -- tg.db)
+    case "$entry" in
+        '100644 blob '*) ;;
+        *) echo 'legacy database persistence disabled: HEAD does not track a regular tg.db' >&2; exit 1 ;;
+    esac
+    if ! git diff --cached --quiet HEAD -- tg.db || [ -L tg.db ] || [ ! -f tg.db ]; then
+        echo 'legacy database persistence disabled: tg.db differs in the index or is not a regular file' >&2
+        exit 1
+    fi
+}
+require_tracked_database
 check_clean() {
     if [ -n "$(git --no-optional-locks status --porcelain --untracked-files=normal -- . ':!tg.db')" ]; then
         echo 'Refusing reset: changes outside tg.db; preserve and resolve them first.' >&2
@@ -32,6 +44,7 @@ prepare_commit() {
         echo 'Remote changed tg.db since scrape base; refusing overwrite. Operations must resolve database writers.' >&2
         exit 1
     fi
+    require_tracked_database
     check_clean
     git reset --hard origin/main
     cp -- "$backup/tg.db" tg.db

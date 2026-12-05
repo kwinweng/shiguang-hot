@@ -1,6 +1,6 @@
 # 拾光资讯
 
-多来源资讯聚合站。仓库里有两套站点，共用同一个 Telegram 采集库 `tg.db`：
+多来源资讯聚合站。两套站点共用检出根目录中被 Git 忽略的本地采集库 `tg.db`。生产使用现有原位库；开发和 CI 只用测试生成的合成库，不从 Git 历史提取库，也不复制生产库。
 
 | | 拾光资讯 v11（现行） | 旧站（保留运行，不再对外主推） |
 |---|---|---|
@@ -30,7 +30,7 @@
 | 8:30 今日重点私聊稿 | `rebang/push/`（`python3 -m rebang.push --dry-run`） |
 | 英文翻译回填 | `rebang/translate/`（`python3 -m rebang.translate pending` / `fill`） |
 | TG 采集（写 `tg.db`）、旧站构建 | `pipeline.py`、`shiguang/ingest/telegram.py`、`shiguang/site/build.py` |
-| 采集 + 数据提交 + 发布 gh-pages | `tools/mac_publish.sh`（专用 Mini 发布工作区） |
+| 本地采集 + 原子发布 gh-pages | `tools/mac_publish.sh`（专用 Mini 发布工作区） |
 | 服务器接收端 | `deploy/news-sync.sh`、`.service`、`.timer` |
 | 测试 | `tests/`（`python3 -m pytest -q`；`node --test tests/*.test.js`） |
 
