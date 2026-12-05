@@ -5014,8 +5014,24 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-05T10:08:49+08:00",
+      "last_update": "2026-12-05T15:50:07+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-05",
+          "hot": false,
+          "hour": "2026-12-05 15:00",
+          "id": "6979326b9e43eaf82445",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33550",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "OpenAI今天发布预印本论文《利用霍凡诺夫同调检测奇异4维球面》，构建了反驳光滑4维庞加莱猜想的光滑同伦4维球面。论文通过构造由多对平行圆环面组成的曲面，在有理绞链拉斯维加斯模中表示线性无关类，并利用带框霍凡诺夫同调的粘贴理论证明了这些示例的每个柄分解都需要1维和3维柄。研究还得到了无法平滑嵌入标准4维球面的奇异紧致4球，且这些阻碍在与任意光滑同伦4维球面进行连通和后依然存在。\n\n—— OpenAI GitHub",
+          "text": "OpenAI今天发布预印本论文《利用霍凡诺夫同调检测奇异4维球面》，构建了反驳光滑4维庞加莱猜想的光滑同伦4维球面。论文通过构造由多对平行圆环面组成的曲面，在有理绞链拉斯维加斯模中表示线性无关类，并利用带框霍凡诺夫同调的粘贴理论证明了这些示例的每个柄分解都需要1维和3维柄。研究还得到了无法平滑嵌入标准4维球面的奇异紧致4球，且这些阻碍在与任意光滑同伦4维球面进行连通和后依然存在。\n\n—— OpenAI GitHub",
+          "time": "2026-12-05T15:50:07+08:00",
+          "title": "OpenAI发布论文证伪“光滑四维庞加莱猜想”",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-05",
@@ -14891,7 +14907,7 @@
         {
           "category": "数码",
           "day": "2026-11-05",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-05 15:00",
           "id": "480b6db16d98cdc80681",
           "image": "",
@@ -25274,10 +25290,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 151,
+      "seven_day_count": 152,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 5,
+      "today_count": 6,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -47397,7 +47413,7 @@
         {
           "category": "财经",
           "day": "2026-11-05",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-05 22:00",
           "id": "195204b9d1db14cffbe4",
           "image": "",
@@ -47797,7 +47813,7 @@
         {
           "category": "其他",
           "day": "2026-11-05",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-05 15:00",
           "id": "521417f430339cc51624",
           "image": "",
@@ -47813,7 +47829,7 @@
         {
           "category": "国际",
           "day": "2026-11-05",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-05 15:00",
           "id": "42bf8a41b4f762182004",
           "image": "",
@@ -81970,7 +81986,7 @@
           "hot": false,
           "hour": "2026-11-21 15:00",
           "id": "1599fc7c46ec554d95ee",
-          "image": "media/freechinese/113495_1.webp",
+          "image": "",
           "link": "https://t.me/freechinese/113495",
           "source": "freechinese",
           "source_name": "FREE 中文",
@@ -81986,7 +82002,7 @@
           "hot": false,
           "hour": "2026-11-21 15:00",
           "id": "0b44acd7dbf4e43e6853",
-          "image": "media/freechinese/113494_1.webp",
+          "image": "",
           "link": "https://t.me/freechinese/113494",
           "source": "freechinese",
           "source_name": "FREE 中文",
@@ -105865,7 +105881,7 @@
         {
           "category": "财经",
           "day": "2026-11-05",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-05 23:00",
           "id": "f0960f78c6e866629f84",
           "image": "",
@@ -106009,7 +106025,7 @@
         {
           "category": "国际",
           "day": "2026-11-05",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-05 15:00",
           "id": "88e5e4de3ad4d6336c75",
           "image": "",
@@ -122920,8 +122936,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-05T15:04:51+08:00",
+      "last_update": "2026-12-05T15:53:33+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-05",
+          "hot": false,
+          "hour": "2026-12-05 15:00",
+          "id": "74a3d850a400cc95da70",
+          "image": "media/zaihuapd/45581_1.webp",
+          "link": "https://t.me/zaihuapd/45581",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "台积电再砸千亿美元赴美设厂，Q2 利润增 77% 创新高 台积电宣布，将再向美国亚利桑那州投资 1000 亿美元建厂，加上此前已宣布的 1650 亿美元，在美投资规模进一步扩大。今日公布的二季度财报显示，净利润同比飙升 77% 至 7066 亿新台币（约 220 亿美元），创下历史新高，也远超市场预期的 6326 亿新台币。 台积电 CEO 表示，公司对多年 AI 大趋势信心不减。台积电同步上调 2026 年资本支出预测至 600 亿至 640 亿美元，并预计全年美元营收将增长略超 40%。亚利桑那州目前已有…",
+          "text": "台积电再砸千亿美元赴美设厂，Q2 利润增 77% 创新高 台积电宣布，将再向美国亚利桑那州投资 1000 亿美元建厂，加上此前已宣布的 1650 亿美元，在美投资规模进一步扩大。今日公布的二季度财报显示，净利润同比飙升 77% 至 7066 亿新台币（约 220 亿美元），创下历史新高，也远超市场预期的 6326 亿新台币。 台积电 CEO 表示，公司对多年 AI 大趋势信心不减。台积电同步上调 2026 年资本支出预测至 600 亿至 640 亿美元，并预计全年美元营收将增长略超 40%。亚利桑那州目前已有…",
+          "time": "2026-12-05T15:53:33+08:00",
+          "title": "台积电再砸千亿美元赴美设厂，Q2 利润增 77% 创新高 台积电宣布，将再向美国亚利桑那州投资 1000 亿美元建厂，加上此前已宣布的 1650 亿美元，在美投资规模进一步…",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-05",
@@ -122957,7 +122989,7 @@
         {
           "category": "科技",
           "day": "2026-12-05",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-05 13:00",
           "id": "4c244df16e95fb434b02",
           "image": "",
@@ -127536,7 +127568,7 @@
           "hot": false,
           "hour": "2026-11-21 15:00",
           "id": "fa94ffa0447b2e843412",
-          "image": "media/zaihuapd/45276_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45276",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -132733,7 +132765,7 @@
         {
           "category": "财经",
           "day": "2026-11-05",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-05 18:00",
           "id": "76b97dcfd278598cfabf",
           "image": "",
@@ -132813,7 +132845,7 @@
         {
           "category": "财经",
           "day": "2026-11-05",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-05 15:00",
           "id": "4537fa0119c1b65709d1",
           "image": "",
@@ -141932,10 +141964,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 152,
+      "seven_day_count": 153,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 12,
+      "today_count": 13,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -155889,7 +155921,7 @@
         {
           "category": "国际",
           "day": "2026-11-05",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-05 15:00",
           "id": "05be16d57fc6d45fa8a6",
           "image": "",
