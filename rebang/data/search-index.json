@@ -1,8 +1,8 @@
 {
  "schema": "rebang.search-index/1",
- "publication_id": "f8bfed5686db5b33f412a1f6325101d14d33393ee77282ed6d9b69d9642fc45c",
+ "publication_id": "d65b14ae684aa5ff43e9505971501b4e22e0c78377c171d515d7d3ad5505c6fd",
  "timezone": "Asia/Shanghai",
- "generated_at": "2026-12-07T03:10:54+08:00",
+ "generated_at": "2026-12-07T04:09:48+08:00",
  "entries": [
   {
    "id": "github-trending:andrewyng/openworker",
@@ -12,7 +12,7 @@
    "source_name": "GitHub Trending",
    "title": "andrewyng/openworker",
    "summary": "",
-   "published_at": "2026-12-07T03:10:28+08:00",
+   "published_at": "2026-12-07T04:09:31+08:00",
    "lang": "zh",
    "translated": false,
    "image": null,
@@ -50604,25 +50604,6 @@
    "translation_summary": "布鲁克林 ➝ 曼哈顿，双手握把，每一秒都在镜头里。没有 GoPro，没有手机支架，只有我的 #BleeqUp Rover 眼镜。#nyc #brooklynbridge #AISportsGlasses #BFCM",
    "original_title": "Brooklyn ➝ Manhattan, both hands on the bars, every second on camera",
    "original_summary": "Brooklyn ➝ Manhattan, both hands on the bars, every second on camera. No GoPro, no phone mount, just my #BleeqUp Rover glasses. #nyc #brooklynbridge #AISportsGlasses #BFCM"
-  },
-  {
-   "id": "pelosi3:30393",
-   "kind": "news",
-   "channel": "finance",
-   "source_id": "pelosi3",
-   "source_name": "敏感经济信息分享",
-   "title": "贝森特改口了！黄仁勋重返 $NVDA 的可能性正在上升？",
-   "summary": "此前，贝森特还强调英伟达董事会应该从外部寻找CEO。 但在最新采访中，面对CBS主持人Brennan的连续追问，贝森特的回答突然变得耐人寻味。 双方原话： Brennan： “The president said Jensen Huang should get his job back. You said the board of directors needs to go to the outside.” 特朗普总统说黄仁勋应该官复原职，但你此前表示董事会应该从外部寻找CEO。 Bessent： “Well, Jensen is on the outside now.” “好吧，黄仁勋现在不…",
-   "published_at": "2026-11-23T03:18:15+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "贝森特改口了！黄仁勋重返 $NVDA 的可能性正在上升？",
-   "display_summary": "此前，贝森特还强调英伟达董事会应该从外部寻找CEO。 但在最新采访中，面对CBS主持人Brennan的连续追问，贝森特的回答突然变得耐人寻味。 双方原话： Brennan： “The president said Jensen Huang should get his job back. You said the board of directors needs to go to the outside.” 特朗普总统说黄仁勋应该官复原职，但你此前表示董事会应该从外部寻找CEO。 Bessent： “Well, Jensen is on the outside now.” “好吧，黄仁勋现在不…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": ""
   },
   {
    "id": "jike-83F8C091-4C46-43B7-B7AC-B90CD72255E7:https://m.okjike.com/originalPosts/6b0314f038389f59936dda39",
