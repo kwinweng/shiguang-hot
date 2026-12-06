@@ -46,7 +46,7 @@ def test_future_publication_uses_fetch_time_without_rewriting_payload(tmp_path):
     older = news(source, 'current', 'older', minutes=40, fetched_at=_at(0))
     rows = _feed(_build(tmp_path, [older, future, newer]))
     assert [row['id'] for row in rows] == [newer['id'], future['id'], older['id']]
-    assert rows[1] == future
+    assert rows[1] == {**future, 'blocks': [], 'chinese_release': True}
 
 
 def test_unverified_time_uses_fetch_and_future_fetch_does_not_move_item_up(tmp_path):
@@ -69,7 +69,7 @@ def test_out_of_contract_publication_remains_rejected(tmp_path, bad_time):
     else:
         rejected['published_at'] = bad_time
     data = _build(tmp_path, [rejected, good])
-    assert _feed(data) == [good]
+    assert _feed(data) == [{**good, 'blocks': [], 'chinese_release': True}]
     assert set(_read(data, 'id-index.json')) == {good['id']}
     assert [row['id'] for row in _read(data, 'search-index.json')['entries']] == [good['id']]
 

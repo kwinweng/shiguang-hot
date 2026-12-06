@@ -19,11 +19,14 @@ import re
 import shutil
 import sys
 from datetime import datetime, timedelta, timezone
+from email.utils import format_datetime
 from itertools import chain
 from pathlib import Path
+from urllib.parse import quote, urlsplit
+from xml.etree import ElementTree as ET
 
-from rebang.bloggers.subscriptions import policies, policy_for, public_preview
-from rebang.chinese_news import requires_chinese_release, site_item
+from rebang.bloggers.subscriptions import policies, policy_for
+from rebang.chinese_news import site_item
 from rebang.contract import schema
 from rebang.site.dedup import fold
 from rebang.site.health import build_health, latest_rows, telegram_collection_failed
@@ -155,12 +158,18 @@ def load_inputs(in_dir, use_fixture=False):
     return envelopes, hotsearch, report
 
 
-def merge_items(envelopes, report, *, disputed_news=None, unverified_news=None):
+def _source_content(item):
+    # A previous translation is applicable only to an otherwise identical snapshot.
+    return {key: value for key, value in item.items() if key not in ('fetched_at', 'translated', 'translation')}
+
+
+def merge_items(envelopes, report, *, disputed_news=None, unverified_news=None, public_by_id=None):
     """校验 + 合并去重。同 id 取 fetched_at 较新的。
     新闻：同链接的不同 id 全部保留（交给 rebang/site/dedup.fold 在频道内折叠，id-index、搜索都能找到每个 id）；
     旧「今日重点」新闻同频道同 url 已有对应条目时仍去重，兼容旧输入的 id-index 行为。
     帖子（博主）：同 url 只留一条，规则不变。"""
     by_id = {}
+    earlier = defaultdict(list)
     unverified_candidates = set()
     converted = []
     feed_sources = {s['id'] for channel in schema.load_channels()['channels']
@@ -208,6 +217,7 @@ def merge_items(envelopes, report, *, disputed_news=None, unverified_news=None):
                 by_id[item['id']] = item
                 if disputed_news is not None:
                     disputed_news.discard(item['id'])
+            earlier[item['id']].append(old if by_id[item['id']] is item else item)
     if unverified_news is not None:
         unverified_news.update(i['id'] for i in by_id.values() if id(i) in unverified_candidates)
     # 同发布时间按 id 升序决胜。
@@ -215,27 +225,36 @@ def merge_items(envelopes, report, *, disputed_news=None, unverified_news=None):
     highlight_src = schema.load_channels()['highlights']['source_id']
     by_url, out = {}, []
     preview_policies = policies()
-    # 旧重点尚有独立 id 时保留原深链。同链接的旧整理条目仍去重。
+    # Only validated renditions take part in public URL deduplication.
     for item in [i for i in items if i['source_id'] != highlight_src] + [i for i in items if i['source_id'] == highlight_src]:
+        public = site_item(item)
+        if public is None and item['id'] in earlier:
+            same_source = _source_content(item)
+            previous = sorted(earlier[item['id']],
+                              key=lambda row: parse_time(row.get('fetched_at')) or _sort_key(row), reverse=True)
+            for old in previous:
+                if old.get('translated') is not True or _source_content(old) != same_source:
+                    continue
+                public = site_item({**item, 'translated': True, 'translation': old['translation']})
+                if public is not None:
+                    break
         preview = policy_for(item, preview_policies)
-        if preview and not requires_chinese_release(item):
-            item = public_preview(item)
-            if item is None:
-                continue
+        if public is not None and preview and not public.get('url'):
+            public = None
         key = (item['kind'], item.get('channel'), item.get('url'))
         if preview:
-            # An existing post sharing the URL must not hide the new subscription or vice versa.
             key += (item['source_id'],)
         folds_by_url = item['kind'] != 'news' or item['source_id'] == highlight_src
-        if item.get('url') and site_item(item) is not None:
+        if item.get('url') and public is not None:
             if key in by_url and folds_by_url:
                 kept = by_url[key]
                 if item.get('highlight'):
                     kept['highlight'] = True
                     kept.setdefault('highlight_date', item.get('highlight_date'))
                 continue
-            # Only public items can suppress another public item with the same URL.
-            by_url.setdefault(key, item)
+            by_url.setdefault(key, public)
+        if public is not None and public_by_id is not None:
+            public_by_id[item['id']] = public
         out.append(item)
     return sorted(sorted(out, key=lambda i: str(i.get('id') or '')), key=_sort_key, reverse=True)
 
@@ -257,7 +276,14 @@ def build_hotsearch(hotsearch, report):
             providers.append({'id': provider['id'], 'name': provider['name'], 'status': 'error' if invalid_envelope else 'empty',
                               'fetched_at': None, 'items': [], **({'error': 'invalid_input'} if invalid_envelope else {})})
         else:
-            providers.append({**got, 'name': got.get('name') or provider['name']})
+            items = [public for row in got['items']
+                     if (public := site_item({**row, 'kind': 'hotsearch'})) is not None]
+            status = 'empty' if got['status'] == 'ok' and not items else got['status']
+            public = {'id': provider['id'], 'name': provider['name'], 'status': status,
+                      'fetched_at': got.get('fetched_at'), 'items': items}
+            if got.get('error'):
+                public['error'] = got['error'] if re.fullmatch(r'[a-z][a-z0-9_]{0,39}', got['error']) else 'collect_error'
+            providers.append(public)
     return {'schema': schema.HOTSEARCH_SCHEMA, 'channel': config.get('channel', 'current'),
             'generated_at': (payload or {}).get('generated_at'),
             'providers': providers}
@@ -514,6 +540,49 @@ def _public_news(item, marked, day):
     return public
 
 
+_NON_XML_TEXT = re.compile(r'[^\x09\x0a\x0d\x20-\uD7FF\uE000-\uFFFD\U00010000-\U0010FFFF]')
+
+
+def _public_home(value):
+    message = 'public_base must be an absolute HTTP(S) URL without credentials, query, or fragment'
+    if not isinstance(value, str) or any(ch.isspace() or ord(ch) < 32 or ch in '\\?#\x7f' for ch in value):
+        raise ValueError(message)
+    try:
+        base = urlsplit(value)
+        host = (base.hostname or '').encode('idna').decode('ascii')
+        port = base.port
+    except (ValueError, UnicodeError):
+        raise ValueError(message) from None
+    if (base.scheme not in ('http', 'https') or not host or port == 0 or base.username is not None
+            or (not base.netloc.startswith('[') and not all(
+                re.fullmatch(r'[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?', label)
+                for label in host.removesuffix('.').split('.')))):
+        raise ValueError(message)
+    return base.geturl().rstrip('/') + '/'
+
+
+def _write_exports(out, items, public_base):
+    if not public_base:
+        return
+    home = _public_home(public_base)
+    rss = ET.Element('rss', version='2.0')
+    channel = ET.SubElement(rss, 'channel')
+    for field, value in (('title', '拾光资讯'), ('link', home), ('description', '拾光资讯最新公开条目')):
+        ET.SubElement(channel, field).text = value
+    for item in sorted(items, key=_sort_key, reverse=True)[:50]:
+        entry = ET.SubElement(channel, 'item')
+        link = home + '#/item/' + quote(item['id'], safe=':')
+        title = item['title'] or item['summary'] or item['body'].split('\n', 1)[0]
+        for field, value in (('title', title), ('link', link), ('guid', link),
+                             ('description', item['summary']), ('pubDate', format_datetime(parse_time(item['published_at'])))):
+            ET.SubElement(entry, field).text = _NON_XML_TEXT.sub(' ', value)
+    ET.ElementTree(rss).write(out / 'rss.xml', encoding='utf-8', xml_declaration=True)
+    # Routes are fragments of one document, not crawlable Sitemap URLs.
+    sitemap = ET.Element('urlset', xmlns='http://www.sitemaps.org/schemas/sitemap/0.9')
+    ET.SubElement(ET.SubElement(sitemap, 'url'), 'loc').text = home
+    ET.ElementTree(sitemap).write(out / 'sitemap.xml', encoding='utf-8', xml_declaration=True)
+
+
 def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web_dir=WEB_DIR, public_base=None,
           hot_archive_dir=HOT_ARCHIVE_DIR):
     """构建到 out（先写临时目录再替换）。返回构建报告 dict。"""
@@ -523,7 +592,9 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
         raise SystemExit(f'拒绝覆盖：{out} 已存在且不是 rebang.site 的构建产物')
     envelopes, hotsearch, report = load_inputs(in_dir, use_fixture)
     disputed_news, unverified_news = set(), set()
-    items = merge_items(envelopes, report, disputed_news=disputed_news, unverified_news=unverified_news)
+    public_by_id = {}
+    items = merge_items(envelopes, report, disputed_news=disputed_news, unverified_news=unverified_news,
+                        public_by_id=public_by_id)
     tmp = out.parent / f'{out.name}.tmp-{os.getpid()}'
     if tmp.exists():
         shutil.rmtree(tmp)
@@ -533,7 +604,7 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
         tmp.mkdir(parents=True)
     _inject_static_assets(tmp)
     data = tmp / 'data'
-    public_items = [public for item in items if (public := site_item(item)) is not None]
+    public_items = [public_by_id[item['id']] for item in items if item['id'] in public_by_id]
     posts = [item for item in public_items if item['kind'] == 'post']
     news = [item for item in public_items if item['kind'] == 'news']
     report['news_waiting_for_translation'] = sum(i['kind'] == 'news' for i in items) - len(news)
@@ -542,6 +613,7 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
     legacy_source = schema.load_channels()['highlights']['source_id']
     ineligible = disputed_news | unverified_news
     eligible_ids = {item['id'] for item in news}
+    original_news = {item['id']: item for item in items if item['id'] in eligible_ids}
     # Internal corroboration still uses source text; only the projected news is published.
     candidates = (i for i in items if i['id'] in eligible_ids and i['source_id'] != legacy_source
                   and i['id'] not in ineligible)
@@ -556,8 +628,8 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
     id_index = {}  # 条目 id → 所在数据文件；给 #/item/<id> 深链（8:30 私聊稿）直接打开详情用
     for channel in sorted(schema.load_channels()['channels'], key=lambda c: c['order']):
         # Keep the old #88 tie-break, then replace the markers only on public copies.
-        mine, folded = fold(news_by_channel[channel['slug']])
-        order_keys = {item['id']: _news_order(item, now) for item in mine}
+        mine, folded = fold(news_by_channel[channel['slug']], title_key=lambda item: original_news[item['id']]['title'])
+        order_keys = {item['id']: _news_order(original_news[item['id']], now) for item in mine}
         mine = [_public_news(item, marked, day) for item in mine]
         folded = [_public_news(item, marked, day) for item in folded]
         if folded:
@@ -622,6 +694,7 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
     for item in bloggers['items']:
         id_index[item['id']] = 'bloggers.json'
     _write(data / 'id-index.json', id_index)
+    _write_exports(tmp, (public_by_id[ident] for ident in id_index), public_base)
     health = build_health(envelopes, items, now)
     _write(data / 'health.json', health)
     input_times = [parse_time(e.get('generated_at')) for _, e in envelopes]
@@ -646,11 +719,8 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
         'channels': channels_meta,
     }
     _write(data / 'meta.json', meta)
-    # Preserve private snapshots for retries/history, while keeping localized images for searchable items.
-    localized = {item['id']: item for item in news + posts}
-    archives = [dict(item, image=localized[item['id']].get('image'))
-                if item['id'] in localized and item is not localized[item['id']] else item for item in items]
-    _run_archive([_archive_item(item) for item in archives], tmp, report)
+    # Search reads the public detail files; the private archive retains the input rendition.
+    _run_archive([_archive_item(item) for item in items], tmp, report)
     if out.exists():
         shutil.rmtree(out)
     tmp.rename(out)

@@ -12,8 +12,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from rebang.contract import canonical_channel
-from rebang.chinese_news import chinese_text, has_text, is_web_news, site_item
-from rebang.translate import Cache, LABEL as TRANSLATE_LABEL
+from rebang.chinese_news import site_item
 
 TIMEZONE = 'Asia/Shanghai'
 BEIJING = ZoneInfo(TIMEZONE)
@@ -89,42 +88,42 @@ def _load_json(path: Path, default=None):
     return json.loads(path.read_text(encoding='utf-8'))
 
 
-def _public_item_ids(items) -> set[str]:
+def _public_items(items) -> dict:
     if not isinstance(items, list):
-        return set()
-    return {item['id'] for item in items if isinstance(item, dict) and isinstance(item.get('id'), str)}
+        return {}
+    return {item['id']: item for item in items if isinstance(item, dict) and isinstance(item.get('id'), str)}
 
 
-def _public_target_ids(data_dir: Path, target: str, meta: dict) -> set[str]:
+def _public_target_items(data_dir: Path, target: str, meta: dict) -> dict:
     if target == 'meta.json':
         channels = meta.get('channels')
-        ids = set()
+        items = {}
         if isinstance(channels, list):
             for channel in channels:
                 if isinstance(channel, dict):
-                    ids.update(_public_item_ids(channel.get('banner')))
-        return ids
+                    items.update(_public_items(channel.get('banner')))
+        return items
 
     # The current detail resolver deliberately ignores the retired World channel.
     if target.startswith('channel/world/'):
-        return set()
+        return {}
     if target == 'bloggers.json' or re.fullmatch(r'blogger/[\w-]+/[\w-]+/page-\d+\.json', target):
         version_fields = ('built_at', 'blogger_revision')
     elif re.fullmatch(r'channel/[\w-]+/(?:page-\d+|merged)\.json', target):
         version_fields = ('publication_id',)
     else:
-        return set()
+        return {}
 
     path = data_dir / target
     try:
         if not path.resolve().is_relative_to(data_dir):
-            return set()
+            return {}
         page = _load_json(path)
     except (OSError, RuntimeError, ValueError):
-        return set()
+        return {}
     if not isinstance(page, dict) or any(not meta.get(key) or page.get(key) != meta[key] for key in version_fields):
-        return set()
-    return _public_item_ids(page.get('items'))
+        return {}
+    return _public_items(page.get('items'))
 
 
 def _day_path(archive_dir: Path, date: str) -> Path:
@@ -210,15 +209,13 @@ def _search_entry(item: dict) -> dict:
     else:
         entry['image'] = None
     if translation and isinstance(translation, dict):
-        # 译文优先展示，原文单独保留供搜索命中；不写任何 AI 摘要字段。
+        # 只索引公开译文，不写入英文原文或 AI 摘要。
         entry['display_title'] = translation.get('title') or entry['title'] or entry['summary']
         entry['display_summary'] = translation.get('summary') if translation.get('summary') is not None else entry['summary']
         entry['translation_title'] = translation.get('title') or ''
         entry['translation_summary'] = translation.get('summary') or ''
-        if 'summary_source' in translation:
-            entry['summary_source'] = translation['summary_source']
-        entry['original_title'] = entry['title']
-        entry['original_summary'] = entry['summary']
+        entry['original_title'] = ''
+        entry['original_summary'] = ''
     else:
         entry['display_title'] = entry['title'] or entry['summary']
         entry['display_summary'] = entry['summary']
@@ -227,53 +224,6 @@ def _search_entry(item: dict) -> dict:
         entry['original_title'] = ''
         entry['original_summary'] = ''
     return entry
-
-
-def _cache_lookup(tr_cache: Cache, text: str, src_lang: str = 'en'):
-    for lang in (src_lang, f'{src_lang}-x-web-repair'):
-        hit = tr_cache.get(text, lang)
-        if hit and chinese_text(hit['zh']):
-            return hit
-    return None
-
-
-def _recover_from_cache(raw: dict, tr_cache: Cache | None):
-    """只读查精确字段译文缓存，让滑出采集窗口的旧归档条目能回到搜索索引；绝不改归档或排待译。"""
-    if tr_cache is None or not tr_cache.entries or not is_web_news(raw):
-        return None
-    existing = raw.get('translation') if raw.get('translated') is True and isinstance(raw.get('translation'), dict) else {}
-    tr = dict(existing)
-    engines = []
-    changed = False
-    title = raw.get('title')
-    if has_text(title) and not chinese_text(tr.get('title')):
-        hit = _cache_lookup(tr_cache, title)
-        if hit:
-            tr['title'] = hit['zh']
-            engines.append(hit.get('engine') or 'cache')
-            changed = True
-    summary = raw.get('summary')
-    if has_text(summary) and (not chinese_text(tr.get('summary')) or tr.get('summary_source') != summary):
-        hit = _cache_lookup(tr_cache, summary)
-        if hit:
-            tr['summary'] = hit['zh']
-            tr['summary_source'] = summary
-            engines.append(hit.get('engine') or 'cache')
-            changed = True
-    body = raw.get('body')
-    if has_text(body) and not chinese_text(tr.get('body')):
-        hit = _cache_lookup(tr_cache, body)
-        if hit:
-            tr['body'] = hit['zh']
-            tr.pop('body_pending', None)
-            raw = {key: value for key, value in raw.items() if key != 'web_body_pending'}
-            engines.append(hit.get('engine') or 'cache')
-            changed = True
-    if not changed:
-        return None
-    tr.setdefault('engine', '+'.join(sorted(set(engines))))
-    tr.setdefault('label', TRANSLATE_LABEL)
-    return site_item({**raw, 'translated': True, 'translation': tr})
 
 
 def _history_item(record: dict) -> dict:
@@ -368,20 +318,20 @@ def build(items, out_dir, archive_dir=None, generated_at=None, *, summarize_hist
     if publication:
         public_ids = _load_json(data_dir / 'id-index.json')
         if isinstance(public_ids, dict):
-            target_ids = {}
-            for item in incoming:
-                ident = item.get('id')
-                target = public_ids.get(ident)
+            targets = {}
+            for ident, target in public_ids.items():
                 if not isinstance(target, str):
                     continue
-                if target not in target_ids:
-                    target_ids[target] = _public_target_ids(data_dir, target, meta)
-                if ident in target_ids[target]:
-                    searchable.append(site_item(item))
+                if target not in targets:
+                    targets[target] = _public_target_items(data_dir, target, meta)
+                item = targets[target].get(ident)
+                if item is not None:
+                    # An older detail page was never cleared by the current publication gate.
+                    public = item if item.get('chinese_release') is True else site_item(item)
+                    if public is not None and isinstance(public.get('id'), str):
+                        searchable.append(public)
     # Without a publication, the same scan supplies the standalone search index.
     scan_history = summarize_history or not publication
-    tr_cache = None
-    tr_cache_loaded = False
     for path in (_day_files(archive_dir) if scan_history else ()):
         day = _load_json(path)
         if not day:
@@ -400,13 +350,7 @@ def build(items, out_dir, archive_dir=None, generated_at=None, *, summarize_hist
                            key=lambda it: it.get('published_at') or '', reverse=True)
         dates.append({'date': date, 'count': len(items_out)})
         for raw in (() if publication else items_out):
-            item = site_item(raw)
-            if item is None and raw.get('id') not in incoming_ids and is_web_news(raw):
-                if not tr_cache_loaded:
-                    tr_cache = Cache()
-                    tr_cache_loaded = True
-                item = _recover_from_cache(raw, tr_cache)
-            searchable.append(item)
+            searchable.append(site_item(raw))
 
     search_entries = []
     for item in searchable:

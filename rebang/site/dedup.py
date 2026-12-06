@@ -105,14 +105,14 @@ def _ref(item):
     return ref
 
 
-def cluster(items):
+def cluster(items, *, title_key=lambda item: item.get('title')):
     """items：同一频道的条目。返回 [[主条, 折叠条…], …]，组按主条发布时间倒序，组内折叠条按时间正序。不改入参。
     结果只取决于条目本身，与输入顺序无关。"""
     order = sorted(items, key=lambda i: (_when(i), str(i.get('id')), str(i.get('source_id')), str(i.get('url'))))
     groups = []                    # 每组：成员列表（按时间正序）
     open_by_key = {}               # (规范化链接, 原标题) → 这个键下已有的组（下标）
     for it in order:
-        url, title = norm_url(it.get('url')), norm_title(it.get('title'))
+        url, title = norm_url(it.get('url')), norm_title(title_key(it))
         if not url or not title:
             groups.append([it])
             continue
@@ -133,10 +133,10 @@ def cluster(items):
     return out
 
 
-def fold(items):
+def fold(items, *, title_key=lambda item: item.get('title')):
     """返回 (频道里显示的主条列表（带 merged[] 的浅拷贝）, 被折叠的完整条目列表)。没有重复时原样返回。"""
     shown, folded = [], []
-    for group in cluster(items):
+    for group in cluster(items, title_key=title_key):
         primary, rest = group[0], group[1:]
         if rest:
             primary = dict(primary, merged=[_ref(m) for m in rest])

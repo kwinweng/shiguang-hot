@@ -512,6 +512,8 @@ class SiteBrowserTests(unittest.TestCase):
         def with_pending_article(route):
             path = self.out / 'data/channel/current/page-1.json'
             data = json.loads(path.read_text(encoding='utf-8'))
+            # Exercise a legacy cached page; this rendition is no longer emitted by the builder.
+            data['items'][0].pop('chinese_release', None)
             data['items'][0].update(
                 source_id='bbc-world', kind='news', lang='en', title='English headline',
                 summary='English preview', body='Original article. ' * 30, blocks=[],
@@ -935,7 +937,8 @@ class SiteBrowserTests(unittest.TestCase):
                 return True
             if requested == path:
                 reads.append(state['publication_id'])
-                article = {**item, 'url': original, 'translation': {**item['translation'], 'title': state['title']}}
+                article = {**item, 'url': original, 'title': state['title'],
+                           'translation': {**item['translation'], 'title': state['title']}}
                 payload = {'publication_id': state['publication_id'], 'items': [article]}
                 if state['publication_id'] == 'next':
                     delayed.append((route, payload))
@@ -1405,7 +1408,8 @@ class SiteBrowserTests(unittest.TestCase):
         meta = json.loads((self.out / 'data/meta.json').read_text())
         index = {'schema': 'rebang.search-index/1', 'publication_id': 'previous', 'entries': records}
         self.page.route('**/data/search-index.json*', lambda route: route.fulfill(json=index))
-        self.page.add_init_script(f"localStorage.setItem('rebang.favorites.v1', {json.dumps(json.dumps(records))})")
+        saved = [{**record, 'title': 'Stale original headline'} for record in records]
+        self.page.add_init_script(f"localStorage.setItem('rebang.favorites.v1', {json.dumps(json.dumps(saved))})")
         self.open()
         self.page.locator('#btnSearch').click()
         self.page.locator('#search-panel input').fill('合成发布样本')
@@ -1426,6 +1430,7 @@ class SiteBrowserTests(unittest.TestCase):
             row = self.page.locator(f'[data-favorites-list] [data-item-id="{ident}"]')
             row.get_by_text('当前发布不可用').wait_for()
             self.assertNotIn('旧收藏正文', row.inner_text())
+            self.assertNotIn('Stale original headline', row.inner_text())
             self.open('#/item/' + quote(ident, safe=''))
             self.page.wait_for_function("document.querySelector('#toast').textContent.includes('不在最近一次发布')")
             self.assertFalse(self.page.locator('#articleView.on').count())

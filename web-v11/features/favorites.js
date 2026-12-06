@@ -135,7 +135,7 @@ function rowHTML(item, available = true) {
     if (!available) {
       const note = available === null ? '正在检查…' : '当前发布不可用';
       return `<article class="row-item noimg" data-item-id="${esc(item.id)}" data-favorite-unavailable>
-        <div><h3>${esc(displayTitle(item) || '已收藏的条目')}</h3><p class="muted">${note}</p>
+        <div><h3>已收藏的条目</h3><p class="muted">${note}</p>
         <button type="button" class="fav" data-remove-favorite>取消收藏</button></div>
       </article>`;
     }
