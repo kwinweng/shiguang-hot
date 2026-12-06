@@ -123608,8 +123608,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-06T19:44:27+08:00",
+      "last_update": "2026-12-06T20:31:48+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-06",
+          "hot": false,
+          "hour": "2026-12-06 20:00",
+          "id": "379459fb78a5231a9ccc",
+          "image": "",
+          "link": "https://t.me/zaihuapd/45601",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "MiniMax M4 登顶国模第一：总参数 2.74 万亿，上下文 100 万 token MiniMax 12 月 3 日发布技术报告，推出原生多模态 MoE 模型 M4，总参数 2.74 万亿，每 token 激活 660 亿，上下文窗口 100 万 token，模型权重尚未公布。 官方称其在长周期编程和智能体任务上表现居开源模型前列，在华为昇腾 950DT 上单芯片解码吞吐 1589 tps、每用户 100 tps，称高于在 GB300 上运行的更小开源模型。 GitHub 🌸 科技圈· 茶馆…",
+          "text": "MiniMax M4 登顶国模第一：总参数 2.74 万亿，上下文 100 万 token MiniMax 12 月 3 日发布技术报告，推出原生多模态 MoE 模型 M4，总参数 2.74 万亿，每 token 激活 660 亿，上下文窗口 100 万 token，模型权重尚未公布。 官方称其在长周期编程和智能体任务上表现居开源模型前列，在华为昇腾 950DT 上单芯片解码吞吐 1589 tps、每用户 100 tps，称高于在 GB300 上运行的更小开源模型。 GitHub 🌸 科技圈· 茶馆…",
+          "time": "2026-12-06T20:31:48+08:00",
+          "title": "MiniMax M4 登顶国模第一：总参数 2.74 万亿，上下文 100 万 token MiniMax 12 月 3 日发布技术报告，推出原生多模态 MoE 模型 M4…",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-06",
@@ -128240,7 +128256,7 @@
           "hot": false,
           "hour": "2026-11-22 20:00",
           "id": "1c89639033c9a62611ea",
-          "image": "media/zaihuapd/45295_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45295",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -133325,7 +133341,7 @@
         {
           "category": "其他",
           "day": "2026-11-06",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-06 20:00",
           "id": "2884d495ac112d91c37f",
           "image": "",
@@ -142924,10 +142940,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 158,
+      "seven_day_count": 159,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 12,
+      "today_count": 13,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -144519,7 +144535,7 @@
         {
           "category": "财经",
           "day": "2026-11-06",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-06 21:00",
           "id": "f8aaacd3f8a9bb1ea48b",
           "image": "",
@@ -161241,8 +161257,24 @@
     },
     {
       "id": "reorx_share",
-      "last_update": "2026-12-05T23:32:04+08:00",
+      "last_update": "2026-12-06T20:38:44+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-06",
+          "hot": false,
+          "hour": "2026-12-06 20:00",
+          "id": "c99e19f7fa650822a8bb",
+          "image": "",
+          "link": "https://t.me/reorx_share/7288",
+          "source": "reorx_share",
+          "source_name": "Reorx’s Forge",
+          "summary": "战士 A20H 引擎，100 局胜率 90%（最高 19 连胜）。\n\n最有意思的几个点：\n- 算法实战教科书：把 AlphaZero 搬到长视野（>1000 步）、高随机性的单人游戏，拆解了冷启动、价值过拟合（value memorization）、探索盲区等经典 RL 坑，组合用了 Gumbel AlphaZero、辅助头+奖励塑形、Kimi K3 启发的定向探索、图搜索（MCGS）等，干货极密。\n- 极致的单卡工程：5.4M 参数的统一 Transformer（同时管战斗和宏观），FP16 权重直接常驻 GPU L2 缓存，跑出 75% MFU；Replay Buffer 压缩到单条 ~550 字节；渐进式放大+蒸馏。\n- 反常识的游戏结论：这 AI 的战斗微操其实很烂（乱交药水、白掉血），全靠顶级宏观构筑硬赢——无脑冲烧牌/无限循环、极度看重删牌、绝不换 Boss 遗物、高优买瓶中精灵（因为自己没法乱喝）。文章前半段还附了基于 4.3 万局自博弈算出的全卡牌/遗物/事件 Tier List。\n\n不管你是做 RL/系统工程的，还是尖塔玩家，都很值得看——作者甚至自称一开始不太懂深度",
+          "text": "战士 A20H 引擎，100 局胜率 90%（最高 19 连胜）。\n\n最有意思的几个点：\n- 算法实战教科书：把 AlphaZero 搬到长视野（>1000 步）、高随机性的单人游戏，拆解了冷启动、价值过拟合（value memorization）、探索盲区等经典 RL 坑，组合用了 Gumbel AlphaZero、辅助头+奖励塑形、Kimi K3 启发的定向探索、图搜索（MCGS）等，干货极密。\n- 极致的单卡工程：5.4M 参数的统一 Transformer（同时管战斗和宏观），FP16 权重直接常驻 GPU L2 缓存，跑出 75% MFU；Replay Buffer 压缩到单条 ~550 字节；渐进式放大+蒸馏。\n- 反常识的游戏结论：这 AI 的战斗微操其实很烂（乱交药水、白掉血），全靠顶级宏观构筑硬赢——无脑冲烧牌/无限循环、极度看重删牌、绝不换 Boss 遗物、高优买瓶中精灵（因为自己没法乱喝）。文章前半段还附了基于 4.3 万局自博弈算出的全卡牌/遗物/事件 Tier List。\n\n不管你是做 RL/系统工程的，还是尖塔玩家，都很值得看——作者甚至自称一开始不太懂深度学习，写得非常清晰务实。",
+          "time": "2026-12-06T20:38:44+08:00",
+          "title": "推荐一篇非常硬核的个人项目复盘 Amber Eye：作者用单机单卡训了一个月（1380 万局，复盘后一周可复现），用 AlphaZero 范式从零训出了一个《杀戮尖塔》铁甲",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-05",
@@ -161857,7 +161889,7 @@
           "hot": false,
           "hour": "2026-11-22 20:00",
           "id": "98822979694272742582",
-          "image": "media/reorx_share/7244_1.webp",
+          "image": "",
           "link": "https://t.me/reorx_share/7244",
           "source": "reorx_share",
           "source_name": "Reorx’s Forge",
@@ -163469,10 +163501,10 @@
         }
       ],
       "name": "Reorx’s Forge",
-      "seven_day_count": 17,
+      "seven_day_count": 18,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/reorx_share"
     },
