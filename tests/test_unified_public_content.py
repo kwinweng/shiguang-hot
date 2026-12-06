@@ -384,3 +384,171 @@ def test_und_quote_and_media_only_posts_remain_public_without_leaking_english(pu
     exported = public_text(output)
     assert 'Untranslated English' not in exported
     assert 'untranslated English quote' not in exported
+
+
+def test_foreign_blog_and_youtube_preview_cards_strip_english_body_and_blocks(publish):
+    blog_post = post(
+        501, id='blog-karpathy:501', source_id='blog-karpathy',
+        url='https://karpathy.bearblog.dev/post-501/',
+        lang='en', title='Building Claude Code Workflows',
+        summary='A long technical essay about Claude Code and OpenAI API.',
+        body='SECRET_BLOG_BODY_LEAK_MARKER This is a very long untranslated English blog article body. ' * 20,
+        blocks=[{'type': 'p', 'text': 'SECRET_BLOG_BLOCK_LEAK_MARKER Untranslated English paragraph block.'}],
+        translated=True,
+        translation={'title': '使用 Claude Code 搭建工作流', 'summary': '分享使用 Claude Code 与 OpenAI API 的实践心得。',
+                     'engine': 'synthetic', 'label': '机器翻译'},
+    )
+    blog_post['blogger'] = {**blog_post['blogger'], 'platform': 'blog', 'handle': 'karpathy', 'display_name': 'Andrej Karpathy'}
+
+    yt_post = post(
+        502, id='youtube-UCBJycsmduvYEL83R_U4JriQ:vid502', source_id='youtube-UCBJycsmduvYEL83R_U4JriQ',
+        url='https://www.youtube.com/watch?v=vid502',
+        lang='en', title='iPhone 17 Pro Max Review',
+        summary='Testing iPhone 17 Pro Max and Google Cloud benchmarks.',
+        body='SECRET_YT_BODY_LEAK_MARKER Full untranslated YouTube description text with many English sentences. ' * 15,
+        blocks=[{'type': 'p', 'text': 'SECRET_YT_BLOCK_LEAK_MARKER Untranslated video transcript block.'}],
+        translated=True,
+        translation={'title': 'iPhone 17 Pro Max 深度评测！#shorts',
+                     'summary': '实测 iPhone 17 Pro Max 续航与 Google Cloud 同步表现，详情见 https://example.test/yt502',
+                     'engine': 'synthetic', 'label': '机器翻译'},
+    )
+    yt_post['blogger'] = {**yt_post['blogger'], 'platform': 'youtube', 'handle': 'UCBJycsmduvYEL83R_U4JriQ', 'display_name': 'MKBHD'}
+
+    output = publish(blog_post, yt_post)
+    assert set(index(output)) == {blog_post['id'], yt_post['id']}
+    bloggers = {row['id']: row for row in json.loads((output / 'data/bloggers.json').read_text())['items']}
+    for ident in (blog_post['id'], yt_post['id']):
+        assert bloggers[ident]['body'] == ''
+        assert bloggers[ident]['blocks'] == []
+        assert bloggers[ident]['translated'] is True
+        assert bloggers[ident]['translation']['body'] == ''
+    search_ids = {entry['id'] for entry in json.loads((output / 'data/search-index.json').read_text())['entries']}
+    assert search_ids == {blog_post['id'], yt_post['id']}
+    rss_titles = [node.text for node in ElementTree.parse(output / 'rss.xml').findall('./channel/item/title')]
+    assert set(rss_titles) == {'使用 Claude Code 搭建工作流', 'iPhone 17 Pro Max 深度评测！#shorts'}
+    exported = public_text(output)
+    for secret in ('SECRET_BLOG_BODY_LEAK_MARKER', 'SECRET_BLOG_BLOCK_LEAK_MARKER',
+                   'SECRET_YT_BODY_LEAK_MARKER', 'SECRET_YT_BLOCK_LEAK_MARKER',
+                   'Building Claude Code Workflows', 'Testing iPhone 17 Pro Max'):
+        assert secret not in exported
+
+
+def test_foreign_preview_policy_cards_publish_without_body_and_leak_zero_english(publish):
+    from rebang.bloggers.subscriptions import excerpt
+
+    raw_blog = excerpt(post(
+        503, id='blog-interconnects:503', source_id='blog-interconnects',
+        url='https://www.interconnects.ai/p/post-503',
+        lang='en', title='Inside OpenAI API and Google Cloud',
+        summary='An analysis of OpenAI API pricing versus Google Cloud TPU.',
+        body='SECRET_PREVIEW_POLICY_BODY Must never be published.',
+        blocks=[{'type': 'p', 'text': 'SECRET_PREVIEW_POLICY_BLOCK Must never be published.'}],
+        translated=True,
+        translation={'title': '解析 OpenAI API 与 Google Cloud 竞争格局',
+                     'summary': '对比 OpenAI API 定价策略与 Google Cloud 推理成本（LLM）。',
+                     'engine': 'synthetic', 'label': '机器翻译'},
+    ))
+    raw_blog['blogger'] = {**raw_blog['blogger'], 'platform': 'blog', 'handle': 'interconnects', 'display_name': 'Interconnects'}
+
+    raw_yt = excerpt(post(
+        504, id='youtube-UC7_gcs09iThXybpVgjHZ_7g:vid504', source_id='youtube-UC7_gcs09iThXybpVgjHZ_7g',
+        url='https://www.youtube.com/watch?v=vid504',
+        lang='en', title='Dark Matter Explained',
+        summary='How new telescopes observe dark matter.',
+        body='SECRET_PREVIEW_YT_BODY Must never be published.',
+        translated=True,
+        translation={'title': '暗物质究竟是什么？（PBS Space Time）',
+                     'summary': '介绍最新望远镜观测结果，参考论文（Graves et al. 2016）。',
+                     'engine': 'synthetic', 'label': '机器翻译'},
+    ))
+    raw_yt['blogger'] = {**raw_yt['blogger'], 'platform': 'youtube', 'handle': 'UC7_gcs09iThXybpVgjHZ_7g', 'display_name': 'PBS Space Time'}
+
+    output = publish(raw_blog, raw_yt)
+    assert set(index(output)) == {raw_blog['id'], raw_yt['id']}
+    bloggers = {row['id']: row for row in json.loads((output / 'data/bloggers.json').read_text())['items']}
+    for ident in (raw_blog['id'], raw_yt['id']):
+        assert bloggers[ident]['body'] == ''
+        assert bloggers[ident]['blocks'] == []
+    exported = public_text(output)
+    for secret in ('SECRET_PREVIEW_POLICY_BODY', 'SECRET_PREVIEW_POLICY_BLOCK', 'SECRET_PREVIEW_YT_BODY',
+                   'Inside OpenAI API', 'Dark Matter Explained', 'How new telescopes'):
+        assert secret not in exported
+
+
+def test_translated_proper_nouns_pass_while_untranslated_clauses_and_non_preview_bodies_stay_blocked(publish):
+    allowed = [
+        post(510, id='blog-karpathy:510', source_id='blog-karpathy', url='https://example.test/510',
+             lang='en', title='English title 510', summary='English summary 510', body='Long English body 510.',
+             translated=True,
+             translation={'title': 'Claude Code 发布新功能',
+                          'summary': '介绍 Claude Code 与 OpenAI API 及 Google Cloud 的协作方案。',
+                          'engine': 'synthetic', 'label': '机器翻译'},
+             blogger={**post(510)['blogger'], 'platform': 'blog', 'handle': 'karpathy'}),
+        post(511, id='youtube-UCBJycsmduvYEL83R_U4JriQ:511', source_id='youtube-UCBJycsmduvYEL83R_U4JriQ',
+             url='https://example.test/511', lang='en', title='English title 511', summary='English summary 511',
+             body='Long English body 511.', translated=True,
+             translation={'title': 'iPhone 17 Pro Max 对比 OLED iPad Mini 上手体验',
+                          'summary': '评测 iPhone 17 Pro Max 与 Apple Watch 的联动表现，支持 Node.js 工具。',
+                          'engine': 'synthetic', 'label': '机器翻译'},
+             blogger={**post(511)['blogger'], 'platform': 'youtube', 'handle': 'UCBJycsmduvYEL83R_U4JriQ'}),
+    ]
+    blocked = [
+        # Untranslated English title on blog
+        post(520, id='blog-karpathy:520', source_id='blog-karpathy', url='https://example.test/520',
+             lang='en', title='Untranslated English Blog Headline', summary='English summary 520',
+             body='Long English body 520.', translated=True,
+             translation={'title': 'Untranslated English Blog Headline', 'summary': '中文摘要。',
+                          'engine': 'synthetic', 'label': '机器翻译'},
+             blogger={**post(520)['blogger'], 'platform': 'blog', 'handle': 'karpathy'}),
+        # Translated title + summary with an untranslated English sentence mixed in
+        post(521, id='blog-karpathy:521', source_id='blog-karpathy', url='https://example.test/521',
+             lang='en', title='English title 521', summary='English summary 521', body='Long English body 521.',
+             translated=True,
+             translation={'title': '中文标题。This entire sentence stayed in English.',
+                          'summary': '完整中文摘要。', 'engine': 'synthetic', 'label': '机器翻译'},
+             blogger={**post(521)['blogger'], 'platform': 'blog', 'handle': 'karpathy'}),
+        # Translated summary with untranslated English paragraph
+        post(522, id='youtube-UCBJycsmduvYEL83R_U4JriQ:522', source_id='youtube-UCBJycsmduvYEL83R_U4JriQ',
+             url='https://example.test/522', lang='en', title='English title 522', summary='English summary 522',
+             body='Long English body 522.', translated=True,
+             translation={'title': '中文视频标题',
+                          'summary': '中文导语。\nAn untranslated whole English paragraph remained here.',
+                          'engine': 'synthetic', 'label': '机器翻译'},
+             blogger={**post(522)['blogger'], 'platform': 'youtube', 'handle': 'UCBJycsmduvYEL83R_U4JriQ'}),
+        # Untranslated foreign X post
+        post(523, url='https://example.test/523', lang='en', title='',
+             summary='Untranslated English X post body.', body='Untranslated English X post body.'),
+        # Foreign X post with only title+summary translated (missing body translation) -> MUST remain blocked
+        post(524, url='https://example.test/524', lang='en', title='English X title',
+             summary='English X summary', body='Long untranslated English X post body with extra details.',
+             translated=True,
+             translation={'title': '中文推文标题', 'summary': '中文推文摘要。',
+                          'engine': 'synthetic', 'label': '机器翻译'}),
+        # Non-preview foreign web article missing body translation -> MUST remain blocked
+        news('bbc-world', 'current', 525, url='https://example.test/525', lang='en',
+             title='English news headline', summary='English news summary',
+             body='Full untranslated English article body with additional details.',
+             web_body_source='article', translated=True,
+             translation={'title': '中文新闻标题', 'summary': '中文新闻摘要。',
+                          'summary_source': 'English news summary', 'engine': 'synthetic', 'label': '机器翻译'}),
+        # Blog preview card with missing summary translation when source summary is English -> MUST remain blocked
+        post(526, id='blog-simonw:526', source_id='blog-simonw', url='https://example.test/526',
+             lang='en', title='English blog title', summary='Untranslated English summary',
+             body='Long English body.', translated=True,
+             translation={'title': '中文博客标题', 'summary': '', 'engine': 'synthetic', 'label': '机器翻译'},
+             blogger={**post(526)['blogger'], 'platform': 'blog', 'handle': 'simonw'}),
+        # Bracketed English sentence inside translation -> MUST remain blocked
+        post(527, id='blog-karpathy:527', source_id='blog-karpathy', url='https://example.test/527',
+             lang='en', title='English title 527', summary='English summary 527', body='Long English body 527.',
+             translated=True,
+             translation={'title': '中文标题（Coming soon.）', 'summary': '完整中文摘要。',
+                          'engine': 'synthetic', 'label': '机器翻译'},
+             blogger={**post(527)['blogger'], 'platform': 'blog', 'handle': 'karpathy'}),
+    ]
+    output = publish(*allowed, *blocked)
+    assert set(index(output)) == {item['id'] for item in allowed}
+    exported = public_text(output)
+    for leak in ('Untranslated English Blog Headline', 'This entire sentence stayed in English',
+                 'An untranslated whole English paragraph', 'Untranslated English X post',
+                 'Full untranslated English article body', 'Coming soon.'):
+        assert leak not in exported
