@@ -1,6 +1,43 @@
 {
   "hours": [
     {
+      "hour": "2026-12-06 13:00",
+      "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-06",
+          "hot": false,
+          "hour": "2026-12-06 13:00",
+          "id": "aacfc5a1c9beda6b14cc",
+          "image": "media/OneMillion_AI/6387_1.webp",
+          "link": "https://t.me/OneMillion_AI/6387",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "AI 设计工具 MagicPath 创始人 Pietro Schirano 推出了专门面向界面审美的「设计品味模型」Juice-1。这款模型参数量只有 27B，体量小到能放进个人电脑，专治通用大模型做前端页面千篇一律的「AI 模板味」（slop），在官方自测中表现超过 Claude Opus 5.5、GPT-6.2 Astra 和 Gemini 4 Carbon。\n\nSchirano 表示，通用大模型吞进海量数据后容易滑向平庸均值，单靠外挂提示词技能很难根除模板味，必须从训练端教模型像设计师一样做取舍。他强调 Juice-1 是独立训练的真实模型，由自己耗时数月完成，期间把 GPT-6.2 Astra 当作研究助手来反复验证想法，且训练时只用了很少的设计样本。\n\n在实际用法上，Juice-1 定位为其他模型的「审美外挂」。输入一段页面需求，它直接交付单个完整 HTML 文件并自动生成和托管配套图片，覆盖落地页、Web 应用、移动端界面和幻灯片。除了在 tryjuice.ai 网页端预览和通过 API 调用，官方更推荐借助 MCP 插件把它接入 Claude Code、Cursor、Co",
+          "text": "AI 设计工具 MagicPath 创始人 Pietro Schirano 推出了专门面向界面审美的「设计品味模型」Juice-1。这款模型参数量只有 27B，体量小到能放进个人电脑，专治通用大模型做前端页面千篇一律的「AI 模板味」（slop），在官方自测中表现超过 Claude Opus 5.5、GPT-6.2 Astra 和 Gemini 4 Carbon。\n\nSchirano 表示，通用大模型吞进海量数据后容易滑向平庸均值，单靠外挂提示词技能很难根除模板味，必须从训练端教模型像设计师一样做取舍。他强调 Juice-1 是独立训练的真实模型，由自己耗时数月完成，期间把 GPT-6.2 Astra 当作研究助手来反复验证想法，且训练时只用了很少的设计样本。\n\n在实际用法上，Juice-1 定位为其他模型的「审美外挂」。输入一段页面需求，它直接交付单个完整 HTML 文件并自动生成和托管配套图片，覆盖落地页、Web 应用、移动端界面和幻灯片。除了在 tryjuice.ai 网页端预览和通过 API 调用，官方更推荐借助 MCP 插件把它接入 Claude Code、Cursor、Codex、ChatGPT 和 Claude，让编程 Agent 写前端时直接调用它出设计。\n\nJuice-1 目前仅开放云端体验与接口调用，并未开源权重。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-06T13:48:19+08:00",
+          "title": "27B小模型自测胜过Claude Opus 5.5和Gemini 4，MagicPath推出设计审美模型Juice-1",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-06",
+          "hot": false,
+          "hour": "2026-12-06 13:00",
+          "id": "4088d32eba376975dee3",
+          "image": "media/zaihuapd/45594_1.webp",
+          "link": "https://t.me/zaihuapd/45594",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "今年以来全网下线有害低俗微短剧19.5万部次，清理同质化作品28万部次、不良弹幕评论4400余万条。 会议部署八个方面举措，要求大幅降低“霸总”“重生”等题材占比，年底前全量取消“看剧送现金”，新上线微短剧须“凡播必审”。 央视新闻 🌸 科技圈· 茶馆 · 投稿",
+          "text": "今年以来全网下线有害低俗微短剧19.5万部次，清理同质化作品28万部次、不良弹幕评论4400余万条。 会议部署八个方面举措，要求大幅降低“霸总”“重生”等题材占比，年底前全量取消“看剧送现金”，新上线微短剧须“凡播必审”。 央视新闻 🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-06T13:33:29+08:00",
+          "title": "广电总局部署微短剧专项治理 下线低俗作品19.5万部次 12月1日，国家广播电视总局召开微短剧专项治理推进会",
+          "type": "telegram"
+        }
+      ]
+    },
+    {
       "hour": "2026-12-06 12:00",
       "messages": [
         {
@@ -36471,7 +36508,7 @@
           "hot": false,
           "hour": "2026-11-22 13:00",
           "id": "cf28c98180044fbf13c8",
-          "image": "media/zaihuapd/45291_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45291",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -80129,7 +80166,7 @@
         {
           "category": "科技",
           "day": "2026-11-06",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-06 14:00",
           "id": "040b0c7ca18145d3960c",
           "image": "",
@@ -165092,6 +165129,38 @@
       "category": "科技",
       "day": "2026-12-06",
       "hot": false,
+      "hour": "2026-12-06 13:00",
+      "id": "aacfc5a1c9beda6b14cc",
+      "image": "media/OneMillion_AI/6387_1.webp",
+      "link": "https://t.me/OneMillion_AI/6387",
+      "source": "OneMillion_AI",
+      "source_name": "动察Beating AI News",
+      "summary": "AI 设计工具 MagicPath 创始人 Pietro Schirano 推出了专门面向界面审美的「设计品味模型」Juice-1。这款模型参数量只有 27B，体量小到能放进个人电脑，专治通用大模型做前端页面千篇一律的「AI 模板味」（slop），在官方自测中表现超过 Claude Opus 5.5、GPT-6.2 Astra 和 Gemini 4 Carbon。\n\nSchirano 表示，通用大模型吞进海量数据后容易滑向平庸均值，单靠外挂提示词技能很难根除模板味，必须从训练端教模型像设计师一样做取舍。他强调 Juice-1 是独立训练的真实模型，由自己耗时数月完成，期间把 GPT-6.2 Astra 当作研究助手来反复验证想法，且训练时只用了很少的设计样本。\n\n在实际用法上，Juice-1 定位为其他模型的「审美外挂」。输入一段页面需求，它直接交付单个完整 HTML 文件并自动生成和托管配套图片，覆盖落地页、Web 应用、移动端界面和幻灯片。除了在 tryjuice.ai 网页端预览和通过 API 调用，官方更推荐借助 MCP 插件把它接入 Claude Code、Cursor、Co",
+      "text": "AI 设计工具 MagicPath 创始人 Pietro Schirano 推出了专门面向界面审美的「设计品味模型」Juice-1。这款模型参数量只有 27B，体量小到能放进个人电脑，专治通用大模型做前端页面千篇一律的「AI 模板味」（slop），在官方自测中表现超过 Claude Opus 5.5、GPT-6.2 Astra 和 Gemini 4 Carbon。\n\nSchirano 表示，通用大模型吞进海量数据后容易滑向平庸均值，单靠外挂提示词技能很难根除模板味，必须从训练端教模型像设计师一样做取舍。他强调 Juice-1 是独立训练的真实模型，由自己耗时数月完成，期间把 GPT-6.2 Astra 当作研究助手来反复验证想法，且训练时只用了很少的设计样本。\n\n在实际用法上，Juice-1 定位为其他模型的「审美外挂」。输入一段页面需求，它直接交付单个完整 HTML 文件并自动生成和托管配套图片，覆盖落地页、Web 应用、移动端界面和幻灯片。除了在 tryjuice.ai 网页端预览和通过 API 调用，官方更推荐借助 MCP 插件把它接入 Claude Code、Cursor、Codex、ChatGPT 和 Claude，让编程 Agent 写前端时直接调用它出设计。\n\nJuice-1 目前仅开放云端体验与接口调用，并未开源权重。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+      "time": "2026-12-06T13:48:19+08:00",
+      "title": "27B小模型自测胜过Claude Opus 5.5和Gemini 4，MagicPath推出设计审美模型Juice-1",
+      "type": "telegram"
+    },
+    {
+      "category": "科技",
+      "day": "2026-12-06",
+      "hot": false,
+      "hour": "2026-12-06 13:00",
+      "id": "4088d32eba376975dee3",
+      "image": "media/zaihuapd/45594_1.webp",
+      "link": "https://t.me/zaihuapd/45594",
+      "source": "zaihuapd",
+      "source_name": "在花科技圈",
+      "summary": "今年以来全网下线有害低俗微短剧19.5万部次，清理同质化作品28万部次、不良弹幕评论4400余万条。 会议部署八个方面举措，要求大幅降低“霸总”“重生”等题材占比，年底前全量取消“看剧送现金”，新上线微短剧须“凡播必审”。 央视新闻 🌸 科技圈· 茶馆 · 投稿",
+      "text": "今年以来全网下线有害低俗微短剧19.5万部次，清理同质化作品28万部次、不良弹幕评论4400余万条。 会议部署八个方面举措，要求大幅降低“霸总”“重生”等题材占比，年底前全量取消“看剧送现金”，新上线微短剧须“凡播必审”。 央视新闻 🌸 科技圈· 茶馆 · 投稿",
+      "time": "2026-12-06T13:33:29+08:00",
+      "title": "广电总局部署微短剧专项治理 下线低俗作品19.5万部次 12月1日，国家广播电视总局召开微短剧专项治理推进会",
+      "type": "telegram"
+    },
+    {
+      "category": "科技",
+      "day": "2026-12-06",
+      "hot": false,
       "hour": "2026-12-06 12:00",
       "id": "eba8743e6de05ef1f1a0",
       "image": "",
@@ -200086,7 +200155,7 @@
       "hot": false,
       "hour": "2026-11-22 13:00",
       "id": "cf28c98180044fbf13c8",
-      "image": "media/zaihuapd/45291_1.webp",
+      "image": "",
       "link": "https://t.me/zaihuapd/45291",
       "source": "zaihuapd",
       "source_name": "在花科技圈",
@@ -242019,7 +242088,7 @@
     {
       "category": "科技",
       "day": "2026-11-06",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-06 14:00",
       "id": "040b0c7ca18145d3960c",
       "image": "",
@@ -323346,5 +323415,5 @@
     }
   ],
   "sample": false,
-  "updated": "2026-12-06T13:05:18.846478+08:00"
+  "updated": "2026-12-06T14:05:15.754025+08:00"
 }
