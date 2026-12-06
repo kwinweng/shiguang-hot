@@ -1,8 +1,8 @@
 {
  "schema": "rebang.search-index/1",
- "publication_id": "d65b14ae684aa5ff43e9505971501b4e22e0c78377c171d515d7d3ad5505c6fd",
+ "publication_id": "f5f67fc308a5ac1113995d89b3a2a204ecd4d0e476dd5788e4d7e4f0c737b9fe",
  "timezone": "Asia/Shanghai",
- "generated_at": "2026-12-07T04:09:48+08:00",
+ "generated_at": "2026-12-07T05:10:06+08:00",
  "entries": [
   {
    "id": "github-trending:andrewyng/openworker",
@@ -12,12 +12,35 @@
    "source_name": "GitHub Trending",
    "title": "andrewyng/openworker",
    "summary": "",
-   "published_at": "2026-12-07T04:09:31+08:00",
+   "published_at": "2026-12-07T05:09:43+08:00",
    "lang": "zh",
    "translated": false,
    "image": null,
    "display_title": "andrewyng/openworker",
    "display_summary": "",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "youtube-UCBJycsmduvYEL83R_U4JriQ:m4sSThxGQL4",
+   "kind": "post",
+   "channel": null,
+   "source_id": "youtube-UCBJycsmduvYEL83R_U4JriQ",
+   "source_name": "MKBHD",
+   "title": "Is Motorola... Back?",
+   "summary": "Out of nowhere, Moto Signature 27 is literally one of the best phones of the year. Get your last-minute Holiday shopping done with Best Buy at https://creatorlink.shop/4jXyrqT (Affiliate Link) Motorol…",
+   "published_at": "2026-12-07T04:48:09+08:00",
+   "lang": "en",
+   "translated": false,
+   "image": {
+    "url": "https://i.ytimg.com/vi/m4sSThxGQL4/hqdefault.jpg",
+    "width": 480,
+    "height": 360
+   },
+   "display_title": "Is Motorola... Back?",
+   "display_summary": "Out of nowhere, Moto Signature 27 is literally one of the best phones of the year. Get your last-minute Holiday shopping done with Best Buy at https://creatorlink.shop/4jXyrqT (Affiliate Link) Motorol…",
    "translation_title": "",
    "translation_summary": "",
    "original_title": "",
@@ -3186,16 +3209,16 @@
    "channel": null,
    "source_id": "blog-simonw",
    "source_name": "Simon Willison",
-   "title": "Datasette Agent - an AI assistant for analyzing data in SQLite (Datasette Advent Day 4)",
-   "summary": "Datasette Agent - an AI assistant for analyzing data in SQLite (Datasette Advent Day 4) A video introduction to Datasette Agent , the AI assistant for Datasette that can help analyze and explore data…",
+   "title": "Datasette Agent - an AI assistant for analyzing data in SQLite (Datasette Advent Day 5)",
+   "summary": "Datasette Agent - an AI assistant for analyzing data in SQLite (Datasette Advent Day 5) A video introduction to Datasette Agent , the AI assistant for Datasette that can help analyze and explore data…",
    "published_at": "2026-12-06T07:57:34+08:00",
    "lang": "en",
    "translated": false,
    "image": {
     "url": "https://static.simonwillison.net/static/2026/datasette-advent.webp"
    },
-   "display_title": "Datasette Agent - an AI assistant for analyzing data in SQLite (Datasette Advent Day 4)",
-   "display_summary": "Datasette Agent - an AI assistant for analyzing data in SQLite (Datasette Advent Day 4) A video introduction to Datasette Agent , the AI assistant for Datasette that can help analyze and explore data…",
+   "display_title": "Datasette Agent - an AI assistant for analyzing data in SQLite (Datasette Advent Day 5)",
+   "display_summary": "Datasette Agent - an AI assistant for analyzing data in SQLite (Datasette Advent Day 5) A video introduction to Datasette Agent , the AI assistant for Datasette that can help analyze and explore data…",
    "translation_title": "",
    "translation_summary": "",
    "original_title": "",
@@ -52198,29 +52221,6 @@
    "translation_summary": "贵州标志性的羊肉粉！这碗米粉汤……拼凑起来可真不容易。0:00 - 贵州的羊肉粉 1:06 - 艰难过程 3:11 - 香料混合 5:07 - 羊汤 7:43 - 风格…",
    "original_title": "The 30-Spice Noodle Soup Nobody Will Teach You",
    "original_summary": "Guizhou's iconic Yangroufen! This rice noodle soup was... a difficult one to piece together. 0:00 - Guizhou's Yangroufen 1:06 - The Struggle 3:11 - The Spice Mix 5:07 - The Goat Stock 7:43 - Styles of…"
-  },
-  {
-   "id": "youtube-UCBJycsmduvYEL83R_U4JriQ:ai1gIWacf0I",
-   "kind": "post",
-   "channel": null,
-   "source_id": "youtube-UCBJycsmduvYEL83R_U4JriQ",
-   "source_name": "MKBHD",
-   "title": "This can SEE Sound!",
-   "summary": "This is an acoustic imaging camera",
-   "published_at": "2026-10-28T04:14:55+08:00",
-   "lang": "en",
-   "translated": true,
-   "image": {
-    "url": "https://i.ytimg.com/vi/ai1gIWacf0I/hqdefault.jpg",
-    "width": 480,
-    "height": 360
-   },
-   "display_title": "这能看见声音！",
-   "display_summary": "这是一台声学成像相机",
-   "translation_title": "这能看见声音！",
-   "translation_summary": "这是一台声学成像相机",
-   "original_title": "This can SEE Sound!",
-   "original_summary": "This is an acoustic imaging camera"
   },
   {
    "id": "jike-2d619b75-fc6a-4151-8125-156762ab46dc:https://m.okjike.com/originalPosts/6adeefa6bd0563695b10826b",
