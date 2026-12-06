@@ -148,7 +148,7 @@ class IncrementalArchiveTests(unittest.TestCase):
         self.assertNotIn('ai_summary', blob)
         self.assertNotIn('ai-summary', blob)
         bbc = next(entry for entry in index['entries'] if entry['id'] == 'bbc-world:abc123')
-        self.assertEqual(bbc['original_title'], 'Synthetic headline')
+        self.assertEqual(bbc['original_title'], '')
         self.assertEqual(bbc['translation_title'], '合成译文标题')
         self.assertEqual(bbc['display_title'], '合成译文标题')
 

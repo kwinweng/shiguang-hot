@@ -4,7 +4,7 @@ from datetime import timedelta, timezone
 
 import pytest
 
-from rebang.chinese_news import requires_chinese_release
+from rebang.chinese_news import public_text
 from rebang.site import builder as site
 from tests.rebang_site_testdata import NOW, envelope, img, news
 
@@ -26,8 +26,8 @@ def build(tmp_path, monkeypatch):
         # Corroboration uses original text; ready samples also need a genuine body translation.
         ready = []
         for item in items:
-            if requires_chinese_release(item) and item.get('body'):
-                if item.get('summary') == item['body']:
+            if not all(public_text(item.get(field)) for field in ('title', 'summary', 'body') if item.get(field)):
+                if item.get('summary') and item['summary'] == item['body']:
                     item = dict(item, summary=item['summary'].split()[0])
                 item = dict(item, translated=True, translation={
                     'title': '合成译文标题', 'summary': '合成译文摘要',
@@ -310,8 +310,8 @@ def test_old_curator_mark_preserves_original_primary_and_all_public_routes(build
 def test_new_badge_does_not_promote_folded_report(build):
     bbc, mac = reports()
     mac['image'] = img(99)
-    primary = news('tnews365', 'current', 81, minutes=1441, title=bbc['title'], url=bbc['url'])
-    current_copy = news('freechinese', 'current', 82, minutes=5, title=bbc['title'], url=bbc['url'])
+    primary = news('tnews365', 'current', 81, minutes=1441, lang='mul', title=bbc['title'], url=bbc['url'])
+    current_copy = news('freechinese', 'current', 82, minutes=5, lang='mul', title=bbc['title'], url=bbc['url'])
     data = build([bbc, mac, primary, current_copy])
     assert highlighted(data) == {bbc['id'], mac['id'], current_copy['id']}
     assert data['id-index.json'] == {

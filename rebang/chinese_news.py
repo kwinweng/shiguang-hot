@@ -1,9 +1,11 @@
 """Chinese-first public projection for official web news; never mutate source snapshots."""
 import re
+from copy import deepcopy
 from functools import lru_cache
 
 from rebang.bloggers.common import summary_of
 from rebang.contract import load_channels
+from rebang.contract.schema import valid_body_blocks
 
 # Keep the character classes in sync with the browser gate in web-v11/lib.js.
 _GATE_SPACE = r'\t-\r\x1c-\x20\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff'
@@ -172,102 +174,196 @@ def public_item(item):
     return {**projection, 'lang': web_language(item), 'translated': True, 'translation': localized}
 
 
-def requires_chinese_release(item):
-    lang = (item.get('lang') or '').lower()
-    if lang.split('-', 1)[0] == 'en':
-        return True
-    web = is_web_news(item)
-    if not web and item.get('kind') != 'post':
-        return False
-    # Feed posters can derive their language hint from just the headline and excerpt.
-    texts = tuple(_block_texts(item.get('blocks'))) or (item.get('body'),)
-    plain = ' '.join(_URL.sub('', text) for text in texts if isinstance(text, str))
-    if not _HAN.search(plain) and len(_LATIN_WORD.findall(plain)) >= 2:
-        return True
-    if not web:
-        return False
-    # A repository slug is not evidence of a Chinese description.
-    if _repo_title(item):
-        return not (native_summary(item) and native_body(item))
-    return not native_title(item)
+_PUBLIC_CLAUSE = re.compile(r'[。！？；，!?;:：、\n《》「」『』【】“”（）()\[\]{}]+')
+_PUBLIC_PHRASE = re.compile(r'[A-Za-zÀ-ÖØ-öø-ÿ]+[\s,.]+[A-Za-zÀ-ÖØ-öø-ÿ]+')
+# Exact product names are not prose. Do not exempt arbitrary title-case phrases.
+_PUBLIC_PRODUCT = re.compile(r'(?<![\w\-])Apple Watch(?![A-Za-z0-9_\-])', re.ASCII)
+
+
+def public_text(text):
+    """Fail closed on English clauses, even inside otherwise Chinese prose."""
+    plain = _PUBLIC_PRODUCT.sub(' ', _URL.sub('', text)) if isinstance(text, str) else ''
+    return chinese_text(plain) and not _PUBLIC_PHRASE.search(plain) and all(
+        not _LATIN_WORD.search(part) or _HAN.search(part) for part in _PUBLIC_CLAUSE.split(plain))
+
+
+def _public_optional(text):
+    if not isinstance(text, str):
+        return text is None
+    return not any(ch.isalpha() for ch in _URL.sub('', text)) or public_text(text)
+
+
+def _fields(row, *keys):
+    return {key: row[key] for key in keys if key in row}
+
+
+def _public_discussion(container):
+    if not isinstance(container, dict):
+        return
+    quote = container.get('quote')
+    if 'quote' in container:
+        container['quote'] = (_fields(quote, 'handle', 'text', 'display_name', 'avatar', 'published_at',
+                                      'url', 'kind', 'source_name')
+                              if isinstance(quote, dict) and public_text(quote.get('text')) else None)
+    if 'comments' in container:
+        comments = []
+        raw_comments = container['comments'] if isinstance(container['comments'], list) else ()
+        for row in raw_comments:
+            if not isinstance(row, dict):
+                continue
+            comment = _fields(row, 'id', 'handle', 'text', 'display_name', 'avatar', 'published_at', 'url',
+                              'like', 'reply_to', 'reply_to_id', 'reply_text')
+            translated = row.get('text_zh', '')
+            if public_text(translated):
+                comment['text'] = comment['text_zh'] = translated
+            elif not public_text(comment.get('text')):
+                continue
+            if not _public_optional(comment.get('reply_text')):
+                comment.pop('reply_text', None)
+            comments.append(comment)
+        container['comments'] = comments
+    if 'media' in container:
+        container['media'] = [_fields(row, 'type', 'url', 'preview_url', 'duration_ms', 'width', 'height',
+                                     'local', 'preview_local') for row in (container['media'] or [])
+                              if isinstance(row, dict)]
+
+
+def _complete_translation(item, tr, title, summary, source_body, source_summary, source_blocks):
+    def usable(candidate):
+        if not public_text(candidate):
+            return False
+        body_is_summary = item['kind'] == 'post' and source_summary == summary_of(source_body)
+        if body_is_summary and source_body and summary_of(candidate) == summary:
+            return _comparison_text(candidate) not in {
+                _comparison_text(value) for value in (source_body, item.get('title'), title, tr.get('title'))}
+        return usable_article_translation(item, candidate, title, summary, tr.get('title'), tr.get('summary'))
+
+    layout = tr.get('blocks') or []
+    source_parts = tuple(t for t in _block_texts(source_blocks) if has_text(t)) or tuple(
+        line for line in source_body.splitlines() if has_text(line))
+    layout_parts = tuple(t for t in _block_texts(layout) if has_text(t)) if valid_body_blocks(layout) else ()
+    layout_text = '\n'.join(layout_parts) if len(layout_parts) >= len(source_parts) else ''
+    plain = tr.get('body')
+    if usable(plain):
+        # A shorter layout must not override a good plain-text body in the browser.
+        matching_layout = usable(layout_text) and _comparison_text(plain) == _comparison_text(layout_text)
+        return plain, layout if matching_layout else []
+    return (layout_text, layout) if usable(layout_text) else ('', [])
 
 
 def site_item(item):
-    """Gate site output (including archive search) without altering producer snapshots."""
-    if not requires_chinese_release(item):
-        return public_item(item)
-    if item.get('web_body_source') in ('summary', 'unknown'):
+    """The one publication boundary: validate text, then serialize only the Chinese rendition."""
+    if not isinstance(item, dict):
+        return None
+    kind = item.get('kind')
+    if kind not in ('news', 'post', 'hotsearch'):
+        return None
+    if kind == 'hotsearch':
+        if not public_text(item.get('title')) or not _public_optional(item.get('summary')):
+            return None
+        keys = ('title', 'summary', 'url', 'rank', 'pinned', 'hot_score', 'image', 'hot_label')
+        return {key: item[key] for key in keys if key in item
+                and (key != 'hot_label' or _public_optional(item[key]))}
+    source_title = item.get('title')
+    source_summary = item.get('summary')
+    source_body = item.get('body')
+    if any(value is not None and not isinstance(value, str) for value in (source_title, source_summary, source_body)):
+        return None
+    source_title = source_title or ''
+    source_summary = source_summary or ''
+    source_body = source_body or ''
+    source_blocks = item.get('blocks')
+    if source_blocks is None:
+        source_blocks = []
+    elif not isinstance(source_blocks, list):
         return None
     tr = item.get('translation') if item.get('translated') is True else None
-    if not isinstance(tr, dict) or tr.get('body_pending') is True or item.get('web_body_pending') is True:
+    tr = tr if isinstance(tr, dict) else {}
+    untitled = not source_title and item['kind'] == 'post'
+    native_title_ready = untitled or public_text(source_title) or _repo_title(item)
+    native_summary_ready = _public_optional(source_summary)
+    title = source_title if public_text(source_title) else tr.get('title')
+    summary = source_summary if native_summary_ready else tr.get('summary')
+    if not native_summary_ready and not public_text(summary):
         return None
-    texts = (item.get('body'), *_block_texts(item.get('blocks')))
-    if not any(has_text(text) for text in texts):
-        return None
-
-    source_title = item.get('title') or ''
     web = is_web_news(item)
-    summary = item.get('summary') or ''
-    translated_summary = tr.get('summary') or ''
-    blocks = '\n'.join(text for text in _block_texts(tr.get('blocks')) if isinstance(text, str))
-    untitled_post = item.get('kind') == 'post' and not source_title.strip()
-    # Old structured translations can refer to different image bytes at the same path.
-    marked_article = item.get('web_body_source') == 'article'
-    if web and not marked_article and any(
-            block.get('local') for block in item.get('blocks') or [] if isinstance(block, dict)):
+    if not native_summary_ready and web and tr.get('summary_source') != source_summary:
         return None
-    source_body = item.get('body') or ''
-    body_derived_summary = item.get('kind') == 'post' and summary == summary_of(source_body)
-    body = ''
-    for candidate in (tr.get('body'), blocks):
-        if not has_chinese_body(candidate):
-            continue
-        if body_derived_summary and candidate == tr.get('body') and chinese_text(candidate):
-            # The post producer can use the completed full body as its short summary.
-            if (translated_summary in ('', summary_of(candidate))
-                    and _comparison_text(candidate) != _comparison_text(source_body)):
-                body = candidate
-                break
-        if not usable_article_translation(item, candidate, tr.get('title'), translated_summary):
-            continue
-        if not chinese_text(candidate):
-            if not (web and marked_article):
-                continue
-            # A-331 permits mixed prose, but not an English original with a Chinese note.
-            plain = _URL.sub('', candidate)
-            if len(_HAN.findall(plain)) * 4 < len(re.findall('[A-Za-z]', plain)):
-                continue
-            normalized = _comparison_text(candidate)
-            if any(_LATIN_PROSE.search(text) and not chinese_text(text) and _comparison_text(text) in normalized
-                   for text in texts if isinstance(text, str)):
-                continue
-        body = candidate
-        break
-    if not body:
-        return None
-
-    if chinese_text(summary):
-        rendered_summary = summary
-    elif chinese_text(translated_summary) and (not web or tr.get('summary_source') == summary):
-        rendered_summary = translated_summary
-    else:
-        rendered_summary = ''
-    title = source_title if chinese_text(source_title) else tr.get('title')
-    if untitled_post:
-        title = rendered_summary or body.splitlines()[0]
-    elif _repo_title(item) and not chinese_text(title) and rendered_summary:
-        title = f'{source_title} · {rendered_summary}'
-    if not chinese_text(title):
+    summary = summary or ''
+    pending = item.get('web_body_pending') is True or tr.get('body_pending') is True
+    foreign = (item.get('lang') or '').lower().split('-', 1)[0] == 'en'
+    placeholder = source_body.strip() == '正文待译'
+    body_parts = [source_body if not placeholder else '', *_block_texts(source_blocks)]
+    has_body = any(has_text(text) for text in body_parts)
+    native_body_ready = all(_public_optional(text) for text in body_parts)
+    needs_translation = not (native_title_ready and native_summary_ready and native_body_ready)
+    if (foreign or needs_translation) and (web or item['kind'] == 'post' or foreign):
+        if item.get('web_body_source') in ('summary', 'unknown') or not has_body or placeholder:
+            return None
+        if native_body_ready and not any(public_text(text) for text in body_parts):
+            return None
+    needs_body = not native_body_ready
+    body, blocks = source_body, source_blocks
+    if needs_body:
+        if pending or (web and item.get('web_body_source') != 'article' and any(
+                block.get('local') for block in source_blocks if isinstance(block, dict))):
+            return None
+        body, blocks = _complete_translation(item, tr, title, summary, source_body, source_summary, source_blocks)
+        if not body:
+            return None
+    elif placeholder:
+        if item['kind'] != 'post' or not public_text(summary):
+            return None
+        body = ''
+    if untitled:
+        blogger = item.get('blogger')
+        quote = blogger.get('quote') if isinstance(blogger, dict) else None
+        quote_text = quote.get('text') if isinstance(quote, dict) else None
+        excerpts = (summary, *body.splitlines(), *_block_texts(blocks), quote_text)
+        title = next((summary_of(text) for text in excerpts if public_text(text)), '')
+        if not public_text(summary):
+            summary = title
+    if _repo_title(item) and title in (None, '', source_title) and public_text(summary):
+        title = f'{source_title} · {summary}'
+    if not public_text(title):
         return None
 
-    localized = {key: tr[key] for key in ('engine', 'label') if key in tr}
-    localized.update(title=title, summary=rendered_summary, body=body)
-    projection = {key: value for key, value in item.items() if key not in ('web_body_source', 'web_body_pending')}
-    if web:
-        # Keep the browser's established projected-body format and its source-bound summary check.
-        projection.update(body='', blocks=[], title=title if _repo_title(item) else source_title)
-        if rendered_summary and not chinese_text(summary):
-            localized['summary_source'] = summary
-        else:
-            projection['summary'] = rendered_summary
-    return {**projection, 'translation': localized}
+    localized = bool(tr) and (not native_title_ready or not native_summary_ready or needs_body)
+    if is_web_news(item) and not has_body:
+        blocks = []  # Image/divider-only extraction is not a public article body.
+    keep = ('id', 'kind', 'channel', 'source_id', 'source_name', 'url', 'published_at', 'fetched_at',
+            'image', 'image_local', 'blogger', 'tg', 'quote', 'fold_preferred', 'highlight', 'highlight_date')
+    out = {key: deepcopy(item[key]) for key in keep if key in item}
+    if item['kind'] == 'post':
+        if 'body_status' in item:  # Legacy blogger metadata, not a news body status or visible text.
+            out['body_status'] = deepcopy(item['body_status'])
+        if not source_title and not localized:
+            title = ''  # A native untitled post keeps the text-led card layout.
+    out.update(title=title, summary=summary, body=body, blocks=deepcopy(blocks), lang='zh',
+               translated=localized, chinese_release=True)
+    if localized:
+        out['translation'] = {'title': title, 'summary': summary, 'body': body,
+                              'engine': tr.get('engine', ''), 'label': '机器翻译'}
+    if isinstance(out.get('blogger'), dict):
+        out['blogger'] = _fields(out['blogger'], 'platform', 'handle', 'display_name', 'avatar', 'avatar_local',
+                                 'verified', 'metrics', 'media', 'quote', 'comments')
+    if isinstance(out.get('tg'), dict):
+        out['tg'] = _fields(out['tg'], 'views', 'views_label', 'reactions', 'comments_total', 'comments',
+                            'media', 'video_unavailable', 'fetched_at')
+    source_locals = {b['src']: b['local'] for b in source_blocks
+                     if isinstance(b, dict) and b.get('type') == 'img' and isinstance(b.get('local'), dict)}
+    out['blocks'] = [_fields(block, 'type', 'text', 'level', 'items', 'src', 'width', 'height', 'alt', 'missing')
+                     for block in out['blocks'] if isinstance(block, dict)]
+    for block in out['blocks']:
+        if block.get('type') == 'img' and block.get('src') in source_locals:
+            block['local'] = deepcopy(source_locals[block['src']])
+    for key, fields in (('image', ('url', 'width', 'height', 'alt')),
+                        ('image_local', ('path', 'rel', 'width', 'height', 'alt'))):
+        if isinstance(out.get(key), dict):
+            out[key] = _fields(out[key], *fields)
+    for image in (out.get('image'), out.get('image_local'), *out['blocks']):
+        if isinstance(image, dict) and not _public_optional(image.get('alt')):
+            image.pop('alt', None)
+    for container in (out, out.get('blogger'), out.get('tg')):
+        _public_discussion(container)
+    return out

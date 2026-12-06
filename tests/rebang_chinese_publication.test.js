@@ -11,6 +11,13 @@ const old = {id: 'bbc-world:1', kind: 'news', source_id: 'bbc-world', lang: 'en'
   title: 'English headline', summary: 'English summary', body: 'English body'};
 const translated = {...old, translated: true, translation: {title: '中文标题', summary: '中文摘要', summary_source: old.summary}};
 
+test('published card keeps Chinese summary text after an attached URL', () => {
+  const d = lib.display({...old, chinese_release: true, title: '中文标题',
+    summary: 'https://example.test/a。随后公布完整中文摘要。'});
+  assert.match(d.summary, /随后公布完整中文摘要。/);
+  assert.doesNotMatch(d.summary, /example\.test/);
+});
+
 for (const {name, text, release} of gateCases.summaries) {
   for (const lang of ['zh', 'mul']) {
     test(`shared Chinese gate summary (${lang}): ${name}`, () => {
@@ -93,4 +100,14 @@ test('native code blocks are allowed but echoed English prose is not', () => {
   assert.equal(lib.display(native).blocks, null);
   assert.equal(lib.display(native).orig.blocks[0].type, 'pre');
   assert.equal(lib.display({...native, blocks: [{type: 'pre', text: 'This report describes the new policy.'}]}).bodyPending, true);
+});
+
+
+test('a published translation has a badge but no inline original', () => {
+  const item = {...old, chinese_release: true, lang: 'zh', translated: true,
+    title: '公开中文标题', summary: '公开中文摘要', body: '公开中文正文'};
+  const display = lib.display(item);
+  assert.equal(display.translated, true);
+  assert.equal(display.orig, null);
+  assert.equal(display.body, item.body);
 });

@@ -123,17 +123,17 @@ def test_release_checks_full_source_and_real_post_translation(case):
     assert (site_item(raw) is not None) is expected
 
 
-def test_native_telegram_product_names_and_tags_remain_public(tmp_path, monkeypatch):
+def test_native_telegram_keeps_products_in_chinese_renditions(tmp_path, monkeypatch):
     items = [news('zaihuapd', 'tech-ai', index, title=text, summary=text, body=text)
              for index, text in enumerate(('iPhone 17 Pro Max', 'GitHub Copilot Workspace',
-                                           '#OpenAI #GPT5', 'Apple Vision Pro 2 发布'))]
+                                           '#OpenAI #GPT5', '苹果发布 VisionPro'))]
     inp, out, archive = tmp_path / 'in', tmp_path / 'out', tmp_path / 'archive'
     inp.mkdir()
     (inp / 'input.json').write_text(json.dumps(envelope(items)))
     monkeypatch.setattr(builder, '_run_archive', lambda items, dest, report: build_archive(items, dest, archive))
     builder.build(out, inp, now=NOW, web_dir=None, hot_archive_dir=None)
-    assert set(read(out / 'data/id-index.json')) == {item['id'] for item in items}
-    assert {entry['title'] for entry in read(out / 'data/search-index.json')['entries']} == {item['title'] for item in items}
+    assert set(read(out / 'data/id-index.json')) == {items[-1]['id']}
+    assert {entry['title'] for entry in read(out / 'data/search-index.json')['entries']} == {items[-1]['title']}
 
 
 def test_old_merged_reference_does_not_publish_held_item(tmp_path, monkeypatch):
@@ -163,7 +163,7 @@ def test_public_build_holds_untranslated_web_items_including_legacy_search(tmp_p
     missing = article(1)
     echo = article(2, translated=True, translation=translation(title='English headline'))
     partial = article(3, translated=True, translation=translation(summary=''))
-    ready = article(4, translated=True, translation=translation(body='合成正文写到了额外事实。\nMission status: go for launch.'))
+    ready = article(4, translated=True, translation=translation(body='合成正文写到了额外事实。\n任务已获准发射。'))
     bodyless = article(6, translated=True, translation=translation())
     english = article(7, translated=True, translation=translation(body='English article body'))
     summary_only = article(8, translated=True, translation=translation(body='合成译文摘要。'))
@@ -183,7 +183,7 @@ def test_public_build_holds_untranslated_web_items_including_legacy_search(tmp_p
     world = next(c for c in read(data / 'meta.json')['channels'] if c['slug'] == 'current')
     assert world['total'] == 1
     published = world['banner'][0]
-    assert published['body'] == ''
+    assert published['body'] == ready['translation']['body']
     assert not published.get('web_body_pending')
     assert published['translation']['body'] == ready['translation']['body']
     assert not published['translation'].get('body_pending')
@@ -333,7 +333,7 @@ def test_collected_web_article_becomes_public_when_current_cache_supplies_body(t
     assert items[full]['web_body_source'] == 'article'
     assert items[preview]['web_body_source'] == 'summary'
     assert ids == {native}
-    translated_body = '译文正文说明了飞行计划和日程。\nMission status: go for launch.'
+    translated_body = '译文正文说明了飞行计划和日程。\n任务已获准发射。'
     field_cache.put(items[full]['body'], 'en', translated_body, 'test')
     items, ids = run(False)
     assert ids == {full, native}
@@ -412,15 +412,23 @@ def test_archive_search_checks_public_page_version(tmp_path, target, page_versio
 @pytest.mark.parametrize(('channels', 'id_index', 'indexed'), [
     (None, {'bbc-world:2': 'meta.json'}, False),
     ([{'banner': None}, None, {'banner': [{'title': '缺编号的合成标题'}]}], {'bbc-world:2': 'meta.json'}, False),
-    ([{'banner': [None, {'title': '缺编号的合成标题'}, {'id': 'bbc-world:2'}]}], {'bbc-world:2': 'meta.json'}, True),
-    ([{'banner': [{'id': 'bbc-world:2'}]}], ['bbc-world:2'], False),
+    ([{'banner': [None, {'title': '缺编号的合成标题'}, {'id': 'bbc-world:2'}]}], {'bbc-world:2': 'meta.json'}, False),
+    ([{'banner': [None, {'title': '缺编号的合成标题'}, 'PUBLISHED']}], {'bbc-world:2': 'meta.json'}, True),
+    ([{'banner': ['PUBLISHED']}], ['bbc-world:2'], False),
 ])
 def test_archive_search_skips_malformed_banner_inputs(tmp_path, channels, id_index, indexed):
     item = article(2, translated=True, translation=translation(body='完整中文正文另有具体事实。'))
+    published = site_item(item)
+    assert published is not None
+    resolved_channels = [
+        ({**ch, 'banner': [published if row == 'PUBLISHED' else row for row in ch['banner']]}
+         if isinstance(ch, dict) and isinstance(ch.get('banner'), list) else ch)
+        for ch in channels
+    ] if isinstance(channels, list) else channels
     out = tmp_path / 'out'
     data = out / 'data'
     data.mkdir(parents=True)
-    (data / 'meta.json').write_text(json.dumps({'publication_id': 'current', 'channels': channels}))
+    (data / 'meta.json').write_text(json.dumps({'publication_id': 'current', 'channels': resolved_channels}))
     (data / 'id-index.json').write_text(json.dumps(id_index))
 
     build_archive([item], out, archive_dir=tmp_path / 'archive', generated_at=NOW)
@@ -504,7 +512,7 @@ def test_archive_only_uses_current_safe_rendition_for_same_id(tmp_path):
     assert read(out / 'data/search-index.json')['entries'] == []
 
 
-def test_archived_only_item_recovers_from_exact_field_cache_without_rewriting_history(tmp_path, monkeypatch):
+def test_archived_only_item_does_not_publish_from_cache_or_rewrite_history(tmp_path, monkeypatch):
     from rebang.translate import Cache
 
     filename = tmp_path / 'translation/cache.json'
@@ -528,25 +536,8 @@ def test_archived_only_item_recovers_from_exact_field_cache_without_rewriting_hi
     cache.put(raw['body'], 'en', '补回的中文正文，讲述更多事实。', 'test')
     cache.save()
     build_archive([], out, archive)
-    (entry,) = read(out / 'data/search-index.json')['entries']
-    assert entry['display_title'] == '补回的中文标题'
-    assert entry['display_summary'] == '补回的中文摘要'
+    assert read(out / 'data/search-index.json')['entries'] == []
     assert day.read_bytes() == original
-
-
-def test_archive_cache_lookup_uses_repair_slot_with_or_without_bad_shared_entry(tmp_path):
-    from rebang.archive.build import _cache_lookup
-    from rebang.translate import Cache
-
-    for shared in (None, 'English headline'):
-        cache = Cache(tmp_path / f'{bool(shared)}/cache.json')
-        if shared:
-            cache.put('English headline', 'en', shared, 'test')
-        assert _cache_lookup(cache, 'English headline') is None
-        cache.put('English headline', 'en-x-web-repair', '修复槽中文标题', 'test')
-        assert _cache_lookup(cache, 'English headline')['zh'] == '修复槽中文标题'
-    cache.put('English headline', 'en', '共享槽中文标题', 'test')
-    assert _cache_lookup(cache, 'English headline')['zh'] == '共享槽中文标题'
 
 
 def test_ingest_retries_a_sticky_partial_render_when_summary_becomes_available(tmp_path):

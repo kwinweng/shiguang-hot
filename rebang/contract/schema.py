@@ -291,6 +291,13 @@ def _blocks(value, errors, where):
             errors.append(f'{where}: blocks[{i}] 不合格（type∈{BLOCK_TYPES}）')
 
 
+def valid_body_blocks(value):
+    """Validate optional translated layouts without rejecting the incoming source item."""
+    errors = []
+    _blocks(value, errors, 'translation')
+    return not errors
+
+
 def news_body_status(item):
     """Read a validated news item; legacy items need no on-disk migration."""
     return item.get('body_status', 'unknown')

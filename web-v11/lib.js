@@ -141,6 +141,11 @@
       orig: {title: item.title || '', summary: item.summary || '', body: item.body || '', blocks: item.blocks || null}};
   }
   function display(item) {
+    if (item.chinese_release === true) {
+      return {title: item.title, summary: webCardText(item.summary), body: item.body || '',
+        blocks: item.blocks || null, bodyPending: false, translated: item.translated === true,
+        label: item.translated ? '机器翻译' : '', orig: null};
+    }
     if (isWebNews(item)) return displayWebNews(item);
     const tr = item.translation || {};
     const hasTr = !!(item.translated && (tr.title || tr.summary || tr.body || tr.blocks));
@@ -494,6 +499,7 @@
   }
   function postTranslation(d, key, badge, preview = false) {
     if (!d.translated) return '';
+    if (!d.orig) return `<div class="t-tools">${badge}</div>`;
     const original = d.orig.body || d.orig.summary || (preview ? d.orig.title : '');
     return `<div class="t-tools">${badge}<button type="button" class="orig-btn" aria-expanded="false" data-orig="${esc(key)}">看原文</button></div><div class="orig" data-orig-box="${esc(key)}">${esc(original)}</div>`;
   }
