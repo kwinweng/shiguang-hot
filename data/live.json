@@ -1,6 +1,43 @@
 {
   "hours": [
     {
+      "hour": "2026-12-06 19:00",
+      "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-06",
+          "hot": false,
+          "hour": "2026-12-06 19:00",
+          "id": "17a01fd29c1576c4b605",
+          "image": "",
+          "link": "https://t.me/zaihuapd/45600",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "深圳市共享充电宝自律公约加入品牌增至11个 覆盖点位超20万个 深圳市消委会对13个商圈176个共享充电宝柜机的抽查中发现各品牌基本实现“四落实”： 1. 落实明示计价规则，柜机扫码后均显示免费时长、计费标准、封顶价、押金等计价规则； 2. 落实“5分钟”免费时长； 3. 落实“30分钟”计价单位； 4. 落实“72小时”高效处理投诉。 深圳新闻 关注频道 @ZaiHuaPd 频道投稿 @ZaiHuabot",
+          "text": "深圳市共享充电宝自律公约加入品牌增至11个 覆盖点位超20万个 深圳市消委会对13个商圈176个共享充电宝柜机的抽查中发现各品牌基本实现“四落实”： 1. 落实明示计价规则，柜机扫码后均显示免费时长、计费标准、封顶价、押金等计价规则； 2. 落实“5分钟”免费时长； 3. 落实“30分钟”计价单位； 4. 落实“72小时”高效处理投诉。 深圳新闻 关注频道 @ZaiHuaPd 频道投稿 @ZaiHuabot",
+          "time": "2026-12-06T19:44:27+08:00",
+          "title": "深圳市共享充电宝自律公约加入品牌增至11个 覆盖点位超20万个 深圳市消委会对13个商圈176个共享充电宝柜机的抽查中发现各品牌基本实现“四落实”： 1. 落实明示计价规则…",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-06",
+          "hot": false,
+          "hour": "2026-12-06 19:00",
+          "id": "da3a5524017ba7e19779",
+          "image": "media/OneMillion_AI/6389_1.webp",
+          "link": "https://t.me/OneMillion_AI/6389",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "MiniMax 今日在 OpenDay 上为旗下编程与办公工具 MiniMax Code 推出内置 AI 管家 Bunny，用来替用户统一管理多个并行会话。\n\n界面采用「左侧对话交代，右侧统一查看」的分栏设计。右侧「Bunny 工作台」按事项集中展示进度与交付物；任务平时在后台静默运行，只在需要拍板时（例如汇报按单页汇总还是分表呈现）弹出点选卡片，确认后继续自动完成。\n\n官方演示中，用户一句话就让 Bunny 同时跑起竞品调价对比与 64 条客户反馈整理，并建好每天早上 9:30 的定时汇报。\n\n通过 MiniMax Code 的远程连接，Bunny 在国内可绑定微信、飞书，海外版还支持 Telegram 与 Lark，方便在手机上跟进进度或补充指令。\n\n目前 Bunny 已在桌面端上线，MiniMax Code 研发负责人何涛（Ronny He）表示移动端将在不久后推出。\n\n配合 OpenDay 活动，MiniMax 今日也向全球 MiniMax Code 开发者发放了一轮额度重置。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "text": "MiniMax 今日在 OpenDay 上为旗下编程与办公工具 MiniMax Code 推出内置 AI 管家 Bunny，用来替用户统一管理多个并行会话。\n\n界面采用「左侧对话交代，右侧统一查看」的分栏设计。右侧「Bunny 工作台」按事项集中展示进度与交付物；任务平时在后台静默运行，只在需要拍板时（例如汇报按单页汇总还是分表呈现）弹出点选卡片，确认后继续自动完成。\n\n官方演示中，用户一句话就让 Bunny 同时跑起竞品调价对比与 64 条客户反馈整理，并建好每天早上 9:30 的定时汇报。\n\n通过 MiniMax Code 的远程连接，Bunny 在国内可绑定微信、飞书，海外版还支持 Telegram 与 Lark，方便在手机上跟进进度或补充指令。\n\n目前 Bunny 已在桌面端上线，MiniMax Code 研发负责人何涛（Ronny He）表示移动端将在不久后推出。\n\n配合 OpenDay 活动，MiniMax 今日也向全球 MiniMax Code 开发者发放了一轮额度重置。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-06T19:25:53+08:00",
+          "title": "MiniMax Code上线AI管家Bunny，用一个对话统筹多任务并行",
+          "type": "telegram"
+        }
+      ]
+    },
+    {
       "hour": "2026-12-06 18:00",
       "messages": [
         {
@@ -36359,7 +36396,7 @@
           "hot": false,
           "hour": "2026-11-22 19:00",
           "id": "af5449886891669487b6",
-          "image": "media/TimeHorizonX/1998_1.webp",
+          "image": "",
           "link": "https://t.me/TimeHorizonX/1998",
           "source": "TimeHorizonX",
           "source_name": "Time经济观察",
@@ -36375,7 +36412,7 @@
           "hot": false,
           "hour": "2026-11-22 19:00",
           "id": "c9f2b52b5e867671c1bb",
-          "image": "media/yxzbp/10293_1.webp",
+          "image": "",
           "link": "https://t.me/yxzbp/10293",
           "source": "yxzbp",
           "source_name": "严选君综合福利社",
@@ -79297,7 +79334,7 @@
         {
           "category": "国际",
           "day": "2026-11-06",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-06 20:00",
           "id": "9fe078d124247c3cec65",
           "image": "",
@@ -165455,6 +165492,38 @@
   ],
   "messages": [
     {
+      "category": "其他",
+      "day": "2026-12-06",
+      "hot": false,
+      "hour": "2026-12-06 19:00",
+      "id": "17a01fd29c1576c4b605",
+      "image": "",
+      "link": "https://t.me/zaihuapd/45600",
+      "source": "zaihuapd",
+      "source_name": "在花科技圈",
+      "summary": "深圳市共享充电宝自律公约加入品牌增至11个 覆盖点位超20万个 深圳市消委会对13个商圈176个共享充电宝柜机的抽查中发现各品牌基本实现“四落实”： 1. 落实明示计价规则，柜机扫码后均显示免费时长、计费标准、封顶价、押金等计价规则； 2. 落实“5分钟”免费时长； 3. 落实“30分钟”计价单位； 4. 落实“72小时”高效处理投诉。 深圳新闻 关注频道 @ZaiHuaPd 频道投稿 @ZaiHuabot",
+      "text": "深圳市共享充电宝自律公约加入品牌增至11个 覆盖点位超20万个 深圳市消委会对13个商圈176个共享充电宝柜机的抽查中发现各品牌基本实现“四落实”： 1. 落实明示计价规则，柜机扫码后均显示免费时长、计费标准、封顶价、押金等计价规则； 2. 落实“5分钟”免费时长； 3. 落实“30分钟”计价单位； 4. 落实“72小时”高效处理投诉。 深圳新闻 关注频道 @ZaiHuaPd 频道投稿 @ZaiHuabot",
+      "time": "2026-12-06T19:44:27+08:00",
+      "title": "深圳市共享充电宝自律公约加入品牌增至11个 覆盖点位超20万个 深圳市消委会对13个商圈176个共享充电宝柜机的抽查中发现各品牌基本实现“四落实”： 1. 落实明示计价规则…",
+      "type": "telegram"
+    },
+    {
+      "category": "科技",
+      "day": "2026-12-06",
+      "hot": false,
+      "hour": "2026-12-06 19:00",
+      "id": "da3a5524017ba7e19779",
+      "image": "media/OneMillion_AI/6389_1.webp",
+      "link": "https://t.me/OneMillion_AI/6389",
+      "source": "OneMillion_AI",
+      "source_name": "动察Beating AI News",
+      "summary": "MiniMax 今日在 OpenDay 上为旗下编程与办公工具 MiniMax Code 推出内置 AI 管家 Bunny，用来替用户统一管理多个并行会话。\n\n界面采用「左侧对话交代，右侧统一查看」的分栏设计。右侧「Bunny 工作台」按事项集中展示进度与交付物；任务平时在后台静默运行，只在需要拍板时（例如汇报按单页汇总还是分表呈现）弹出点选卡片，确认后继续自动完成。\n\n官方演示中，用户一句话就让 Bunny 同时跑起竞品调价对比与 64 条客户反馈整理，并建好每天早上 9:30 的定时汇报。\n\n通过 MiniMax Code 的远程连接，Bunny 在国内可绑定微信、飞书，海外版还支持 Telegram 与 Lark，方便在手机上跟进进度或补充指令。\n\n目前 Bunny 已在桌面端上线，MiniMax Code 研发负责人何涛（Ronny He）表示移动端将在不久后推出。\n\n配合 OpenDay 活动，MiniMax 今日也向全球 MiniMax Code 开发者发放了一轮额度重置。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+      "text": "MiniMax 今日在 OpenDay 上为旗下编程与办公工具 MiniMax Code 推出内置 AI 管家 Bunny，用来替用户统一管理多个并行会话。\n\n界面采用「左侧对话交代，右侧统一查看」的分栏设计。右侧「Bunny 工作台」按事项集中展示进度与交付物；任务平时在后台静默运行，只在需要拍板时（例如汇报按单页汇总还是分表呈现）弹出点选卡片，确认后继续自动完成。\n\n官方演示中，用户一句话就让 Bunny 同时跑起竞品调价对比与 64 条客户反馈整理，并建好每天早上 9:30 的定时汇报。\n\n通过 MiniMax Code 的远程连接，Bunny 在国内可绑定微信、飞书，海外版还支持 Telegram 与 Lark，方便在手机上跟进进度或补充指令。\n\n目前 Bunny 已在桌面端上线，MiniMax Code 研发负责人何涛（Ronny He）表示移动端将在不久后推出。\n\n配合 OpenDay 活动，MiniMax 今日也向全球 MiniMax Code 开发者发放了一轮额度重置。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+      "time": "2026-12-06T19:25:53+08:00",
+      "title": "MiniMax Code上线AI管家Bunny，用一个对话统筹多任务并行",
+      "type": "telegram"
+    },
+    {
       "category": "财经",
       "day": "2026-12-06",
       "hot": false,
@@ -200340,7 +200409,7 @@
       "hot": false,
       "hour": "2026-11-22 19:00",
       "id": "af5449886891669487b6",
-      "image": "media/TimeHorizonX/1998_1.webp",
+      "image": "",
       "link": "https://t.me/TimeHorizonX/1998",
       "source": "TimeHorizonX",
       "source_name": "Time经济观察",
@@ -200356,7 +200425,7 @@
       "hot": false,
       "hour": "2026-11-22 19:00",
       "id": "c9f2b52b5e867671c1bb",
-      "image": "media/yxzbp/10293_1.webp",
+      "image": "",
       "link": "https://t.me/yxzbp/10293",
       "source": "yxzbp",
       "source_name": "严选君综合福利社",
@@ -241553,7 +241622,7 @@
     {
       "category": "国际",
       "day": "2026-11-06",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-06 20:00",
       "id": "9fe078d124247c3cec65",
       "image": "",
@@ -324048,5 +324117,5 @@
     }
   ],
   "sample": false,
-  "updated": "2026-12-06T19:05:19.357800+08:00"
+  "updated": "2026-12-06T20:05:19.467643+08:00"
 }

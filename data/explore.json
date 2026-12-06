@@ -1,6 +1,62 @@
 {
   "messages": [
     {
+      "category": "看展活动",
+      "day": "",
+      "id": "trial-1a59fcf85839e235d84b",
+      "image": "",
+      "link": "https://www.douban.com/event/38209712/",
+      "section": "play",
+      "source": "douban-events",
+      "source_name": "豆瓣同城·北京本周",
+      "summary": "",
+      "text": "",
+      "time": "",
+      "title": "李常超非同寻常2.0演唱会-北京"
+    },
+    {
+      "category": "观星",
+      "day": "2026-12-06",
+      "id": "trial-f396a793cf5cd624593f",
+      "image": "",
+      "link": "https://earthsky.org/space/asteroid-sample-china-2016-ho3-kamooalewa/",
+      "section": "play",
+      "source": "earthsky",
+      "source_name": "EarthSky",
+      "summary": "China has become the 3rd nation on Earth to collect an asteroid sample. On December 5, 2026, its Tianwen-2 probe sampled the surface of asteroid Kamo?oalewa. The post China collects asteroid sample from 2016 HO3 Kamo’oalewa first appeared on EarthSky .",
+      "text": "China has become the 3rd nation on Earth to collect an asteroid sample. On December 5, 2026, its Tianwen-2 probe sampled the surface of asteroid Kamo?oalewa. The post China collects asteroid sample from 2016 HO3 Kamo’oalewa first appeared on EarthSky .",
+      "time": "2026-12-06T12:00:00+00:00",
+      "title": "China collects asteroid sample from 2016 HO3 Kamo’oalewa"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2026-12-06",
+      "id": "trial-0a9f759891bab445ddee",
+      "image": "https://cdn5.telesco.pe/file/SOt9ZRaA8XFgYmi4jKRNFSh6z2xOcqDuBSzfJnZi5Bmi-CibfGawcMOGtCX8_kwuqEJUyZs1IcPc4i2QmUzCEvG6umJz78yAJkz9QvOWZJEhMtgn5mW0__Qvk3oj3LRTsucA-TvClg8TVgFPH-9Sytdn9wEkhWjIhFGiDWRgOnISMjYkrUUe1na-wOsQUxDesr4u8gCWW1VMiMtJYtkjia1BOShCtt2b0tVNmQnKYDgswgmZf11_PHqsECXx5BG_vs297VqBkiMdT7OVcuGthwZOn2VSGFaC1GxbBWOVaa22BAFqZkokpvTG2R7HN5wANZM1QslyzMfTIZgbExe7oQ.jpg",
+      "link": "https://t.me/Apps_Share/1860",
+      "section": "play",
+      "source": "Apps_Share",
+      "source_name": "iOS 限免 & 降价",
+      "summary": "标签： 内测分享、文件传输、云存储、图片处理\n\n备注： TestFlight常会限制加入名额，请尽快加入\n\n推荐： 改新ui了，有兴趣的可以试试\n\n链接： 今日第3款软件 下载链接\n\n群组： @Appshare_Group · 投稿",
+      "text": "标签： 内测分享、文件传输、云存储、图片处理\n\n备注： TestFlight常会限制加入名额，请尽快加入\n\n推荐： 改新ui了，有兴趣的可以试试\n\n链接： 今日第3款软件 下载链接\n\n群组： @Appshare_Group · 投稿",
+      "time": "2026-12-06T11:38:52+00:00",
+      "title": "标签： 内测分享、文件传输、云存储、图片处理"
+    },
+    {
+      "category": "影视",
+      "day": "2026-12-06",
+      "id": "trial-3b63b2078bfe47f77d81",
+      "image": "https://www.whats-on-netflix.com/wp-content/uploads/2026/12/cbs-soap-beyond-the-gate-coming-to-netflix.jpg",
+      "link": "https://www.whats-on-netflix.com/news/beyond-the-gates-netflix-release-date-december-2026/",
+      "section": "play",
+      "source": "whats-on-netflix",
+      "source_name": "What's on Netflix",
+      "summary": "Netflix is entering the world of daytime soaps with a massive 200-episode library drop of CBS's 'Beyond the Gates' this December.",
+      "text": "Netflix is entering the world of daytime soaps with a massive 200-episode library drop of CBS's 'Beyond the Gates' this December.",
+      "time": "2026-12-06T11:16:11+00:00",
+      "title": "CBS Soap ‘Beyond the Gates’ Is Coming to Netflix With Hundreds of Episodes"
+    },
+    {
       "category": "观星",
       "day": "2026-12-06",
       "id": "trial-ac96cf13c521410b2d03",
