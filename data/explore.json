@@ -1,6 +1,34 @@
 {
   "messages": [
     {
+      "category": "看展活动",
+      "day": "",
+      "id": "trial-7350192ea2ea03264d14",
+      "image": "",
+      "link": "https://www.douban.com/event/37675336/",
+      "section": "play",
+      "source": "douban-events",
+      "source_name": "豆瓣同城·北京本周",
+      "summary": "",
+      "text": "",
+      "time": "",
+      "title": "经典折子戏专场《贵妃醉酒》、《霸王别姬》、《战马超》"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2026-12-06",
+      "id": "trial-660e7f79d98edb9ceeef",
+      "image": "",
+      "link": "https://www.appinn.com/s2arm/",
+      "section": "play",
+      "source": "appinn",
+      "source_name": "小众软件",
+      "summary": "S2Arm 是一款免费、开源的 Switch 游戏自动移植工具，它可以帮你把 Switch 里的游戏，重新编译为 iOS、安卓游戏。@Appinn 注意：S2Arm 本身是一个启动器，游戏需要自己从 Switch 里提取。 原生运行 Switch 游戏 与此前的工具类似： S2Arm 也是原生编译工",
+      "text": "S2Arm 是一款免费、开源的 Switch 游戏自动移植工具，它可以帮你把 Switch 里的游戏，重新编译为 iOS、安卓游戏。@Appinn 注意：S2Arm 本身是一个启动器，游戏需要自己从 Switch 里提取。 原生运行 Switch 游戏 与此前的工具类似： S2Arm 也是原生编译工",
+      "time": "2026-12-06T08:57:23+00:00",
+      "title": "S2Arm – 在安卓手机上，原生运行 Switch 游戏"
+    },
+    {
       "category": "软件与 App",
       "day": "2026-12-06",
       "id": "trial-39f86dd975bcdd604c4d",
