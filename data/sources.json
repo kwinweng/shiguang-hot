@@ -14571,7 +14571,7 @@
         {
           "category": "科技",
           "day": "2026-11-06",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-06 14:00",
           "id": "20dc35876289a4ee43c9",
           "image": "",
@@ -28176,8 +28176,24 @@
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-06T11:05:52+08:00",
+      "last_update": "2026-12-06T14:30:05+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-06",
+          "hot": false,
+          "hour": "2026-12-06 14:00",
+          "id": "b43db127e6f1b196bea6",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497514",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "据日本共同社报道，日本央行已告知政府，计划在12月17日至18日举行的下一次货币政策会议上，将政策利率从目前的1.25%上调至1.5%。",
+          "text": "据日本共同社报道，日本央行已告知政府，计划在12月17日至18日举行的下一次货币政策会议上，将政策利率从目前的1.25%上调至1.5%。",
+          "time": "2026-12-06T14:30:05+08:00",
+          "title": "报道：日本央行计划在下一次货币政策会议上将政策利率上调至1.5%",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-06",
@@ -69764,10 +69780,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 234,
+      "seven_day_count": 235,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 4,
+      "today_count": 5,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
@@ -73858,7 +73874,7 @@
         {
           "category": "科技",
           "day": "2026-11-06",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-06 22:00",
           "id": "b9f64ea49a023288d03e",
           "image": "",
@@ -86127,7 +86143,7 @@
         {
           "category": "国际",
           "day": "2026-11-06",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-06 14:00",
           "id": "c394dba8a30c3fefd383",
           "image": "",
@@ -156337,7 +156353,7 @@
         {
           "category": "科技",
           "day": "2026-11-06",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-06 15:00",
           "id": "ee62cc3b0ffe9631ec67",
           "image": "",
