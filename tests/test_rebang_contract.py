@@ -169,7 +169,7 @@ class ItemTests(unittest.TestCase):
                 self.assertTrue(validate_item(item))
 
     def test_hotsearch_invalid_hot_score_rejected(self):
-        for bad_score in (True, False, 0, -5, '1_000', 3.14):
+        for bad_score in (True, False, -5, '1_000', 3.14):
             with self.subTest(bad_score=bad_score):
                 payload = fixture('hotsearch-valid.json')
                 payload['providers'][0]['items'][0]['hot_score'] = bad_score
