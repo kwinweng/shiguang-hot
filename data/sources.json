@@ -25434,10 +25434,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 155,
+      "seven_day_count": 137,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 7,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -28247,10 +28247,10 @@
         }
       ],
       "name": "竹新社",
-      "seven_day_count": 24,
+      "seven_day_count": 20,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/tnews365"
     },
@@ -28277,7 +28277,7 @@
         {
           "category": "国际",
           "day": "2026-12-06",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-06 22:00",
           "id": "0f4469be1368d6969b43",
           "image": "",
@@ -69940,10 +69940,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 240,
+      "seven_day_count": 194,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 10,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
@@ -79185,10 +79185,10 @@
         }
       ],
       "name": "每日消费电子观察",
-      "seven_day_count": 53,
+      "seven_day_count": 35,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/CE_Observe"
     },
@@ -95678,10 +95678,10 @@
         }
       ],
       "name": "FREE 中文",
-      "seven_day_count": 106,
+      "seven_day_count": 95,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 7,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/freechinese"
     },
@@ -98139,7 +98139,7 @@
         }
       ],
       "name": "Time经济观察",
-      "seven_day_count": 15,
+      "seven_day_count": 14,
       "stale_hours": 24.0,
       "status": "stale",
       "today_count": 0,
@@ -113288,10 +113288,10 @@
         }
       ],
       "name": "敏感经济信息分享",
-      "seven_day_count": 151,
+      "seven_day_count": 120,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 8,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/pelosi3"
     },
@@ -123634,7 +123634,7 @@
         }
       ],
       "name": "看新闻 学英语 双语新闻",
-      "seven_day_count": 31,
+      "seven_day_count": 26,
       "stale_hours": 24.0,
       "status": "stale",
       "today_count": 0,
@@ -123704,8 +123704,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-06T22:19:59+08:00",
+      "last_update": "2026-12-06T23:36:18+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-06",
+          "hot": false,
+          "hour": "2026-12-06 23:00",
+          "id": "4b38b7e930ea5e68b1a4",
+          "image": "",
+          "link": "https://t.me/zaihuapd/45605",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "​12 月 6 日，美国司法部长托德·布兰奇在 ABC News 节目中表示，司法部目前没有任何证据表明英伟达或首席执行官黄仁勋实施了犯罪行为。\n\n​布兰奇指出，司法部正针对疑似违反美国出口管制法律的企业展开多项调查，但英伟达在相关调查中一直在提供协助。此前，特朗普也曾表示司法部经过充分调查已认定黄仁勋无罪，布兰奇对此表示完全认同。\n\nABC\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "​12 月 6 日，美国司法部长托德·布兰奇在 ABC News 节目中表示，司法部目前没有任何证据表明英伟达或首席执行官黄仁勋实施了犯罪行为。\n\n​布兰奇指出，司法部正针对疑似违反美国出口管制法律的企业展开多项调查，但英伟达在相关调查中一直在提供协助。此前，特朗普也曾表示司法部经过充分调查已认定黄仁勋无罪，布兰奇对此表示完全认同。\n\nABC\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-06T23:36:18+08:00",
+          "title": "美司法部长重申英伟达及黄仁勋未涉犯罪，正协助出口管制调查",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-06",
@@ -128336,7 +128352,7 @@
           "hot": false,
           "hour": "2026-11-22 23:00",
           "id": "5313d5c9074cb9e5ff75",
-          "image": "media/zaihuapd/45302_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45302",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -133309,7 +133325,7 @@
         {
           "category": "数码",
           "day": "2026-11-07",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-07 10:00",
           "id": "3e59d662f3b746edc2d0",
           "image": "",
@@ -133421,7 +133437,7 @@
         {
           "category": "数码",
           "day": "2026-11-06",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-06 23:00",
           "id": "60341041064705598519",
           "image": "",
@@ -143084,10 +143100,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 162,
+      "seven_day_count": 137,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 16,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -145926,10 +145942,10 @@
         }
       ],
       "name": "Newlearnerの自留地",
-      "seven_day_count": 24,
+      "seven_day_count": 20,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/NewlearnerChannel"
     },
@@ -148003,7 +148019,7 @@
         }
       ],
       "name": "严选君综合福利社",
-      "seven_day_count": 8,
+      "seven_day_count": 6,
       "stale_hours": 24.0,
       "status": "stale",
       "today_count": 0,
@@ -161392,10 +161408,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 139,
+      "seven_day_count": 119,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 8,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
@@ -163648,7 +163664,7 @@
       "seven_day_count": 18,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/reorx_share"
     },
@@ -164055,7 +164071,7 @@
       "seven_day_count": 1,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/AwesomeChatGPT"
     }

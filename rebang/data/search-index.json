@@ -1,8 +1,8 @@
 {
  "schema": "rebang.search-index/1",
- "publication_id": "2c743eebbc2edc1389ae90d9a50e96a1c4910c0639d8991cdec0b0a4f8657069",
+ "publication_id": "c8f304b23619c78c422685fe3fe68dc6f695a108ce33cb7bb1519e797d61dfe2",
  "timezone": "Asia/Shanghai",
- "generated_at": "2026-12-06T23:13:06+08:00",
+ "generated_at": "2026-12-07T00:10:51+08:00",
  "entries": [
   {
    "id": "github-trending:andrewyng/openworker",
@@ -12,12 +12,54 @@
    "source_name": "GitHub Trending",
    "title": "andrewyng/openworker",
    "summary": "",
-   "published_at": "2026-12-06T23:12:36+08:00",
+   "published_at": "2026-12-07T00:10:22+08:00",
    "lang": "zh",
    "translated": false,
    "image": null,
    "display_title": "andrewyng/openworker",
    "display_summary": "",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "youtube-UCh9IfI45mmk59eDvSWtuuhQ:C65B7cIbLXo",
+   "kind": "post",
+   "channel": null,
+   "source_id": "youtube-UCh9IfI45mmk59eDvSWtuuhQ",
+   "source_name": "Ryan George",
+   "title": "The First Guy To Ever Call Dibs",
+   "summary": "Come hang out on Proud of You Gaming! 🎮 https://www.youtube.com/@proudofyougaming Get exclusive content and early access to videos over on my Patreon: https://patreon.com/ryangeorge The first guy to e…",
+   "published_at": "2026-12-07T00:00:20+08:00",
+   "lang": "en",
+   "translated": false,
+   "image": {
+    "url": "https://i.ytimg.com/vi/C65B7cIbLXo/hqdefault.jpg",
+    "width": 480,
+    "height": 360
+   },
+   "display_title": "The First Guy To Ever Call Dibs",
+   "display_summary": "Come hang out on Proud of You Gaming! 🎮 https://www.youtube.com/@proudofyougaming Get exclusive content and early access to videos over on my Patreon: https://patreon.com/ryangeorge The first guy to e…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "zaihuapd:45605",
+   "kind": "news",
+   "channel": "tech-ai",
+   "source_id": "zaihuapd",
+   "source_name": "在花科技圈",
+   "title": "美司法部长重申英伟达及黄仁勋未涉犯罪，正协助出口管制调查",
+   "summary": "​12 月 6 日，美国司法部长托德·布兰奇在 ABC News 节目中表示，司法部目前没有任何证据表明英伟达或首席执行官黄仁勋实施了犯罪行为。 ​布兰奇指出，司法部正针对疑似违反美国出口管制法律的企业展开多项调查，但英伟达在相关调查中一直在提供协助。此前，特朗普也曾表示司法部经过充分调查已认定黄仁勋无罪，布兰奇对此表示完全认同。 ABC 🌸 科技圈· 茶馆 · 投稿",
+   "published_at": "2026-12-06T23:36:18+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "美司法部长重申英伟达及黄仁勋未涉犯罪，正协助出口管制调查",
+   "display_summary": "​12 月 6 日，美国司法部长托德·布兰奇在 ABC News 节目中表示，司法部目前没有任何证据表明英伟达或首席执行官黄仁勋实施了犯罪行为。 ​布兰奇指出，司法部正针对疑似违反美国出口管制法律的企业展开多项调查，但英伟达在相关调查中一直在提供协助。此前，特朗普也曾表示司法部经过充分调查已认定黄仁勋无罪，布兰奇对此表示完全认同。 ABC 🌸 科技圈· 茶馆 · 投稿",
    "translation_title": "",
    "translation_summary": "",
    "original_title": "",
@@ -138,7 +180,7 @@
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "https://cdnv2.ruguoapp.com/Fn554Sph03jTffovjovQNiu7lUhjv3.jpg"
+    "url": "https://cdnv2.ruguoapp.com/FpwUfXlBGGg3glcR27L_SfZ3rkCJv3.jpg"
    },
    "display_title": "大学毕业没多久，老婆（当时还是女朋友）就策划了一场鼓浪屿之旅。 两个二十多岁的人，用自己赚的钱第一次坐了飞机，见到了大海，住了民宿，吃了小眼镜海鲜，在猫咪的天空之城写下了给自己慢递的明信片。 刚在调试鼓浪屿的时候，带她看各处场景，聊起了上面这些。疲惫的中年生活，算是难得有了个轻松时刻。",
    "display_summary": "大学毕业没多久，老婆（当时还是女朋友）就策划了一场鼓浪屿之旅。 两个二十多岁的人，用自己赚的钱第一次坐了飞机，见到了大海，住了民宿，吃了小眼镜海鲜，在猫咪的天空之城写下了给自己慢递的明信片。 刚在调试鼓浪屿的时候，带她看各处场景，聊起了上面这些。疲惫的中年生活，算是难得有了个轻松时刻。",
@@ -21072,28 +21114,6 @@
    "translation_summary": "",
    "original_title": "",
    "original_summary": ""
-  },
-  {
-   "id": "itsfoss:6b0e551182845000011d7909",
-   "kind": "news",
-   "channel": "tools",
-   "source_id": "itsfoss",
-   "source_name": "It's FOSS",
-   "title": "Ignore Linux Kernel Maintainers for 7 Days and Your Security Report Will Be Dropped",
-   "summary": "AI is finding the same bugs so fast that keeping them secret just delays the fix for everyone. So Linux Kernel rewrites security bug reporting rules. AI-found bugs now go through public process. No embargo.",
-   "published_at": "2026-12-01T18:33:02+08:00",
-   "lang": "en",
-   "translated": true,
-   "image": {
-    "url": "https://itsfoss.com/content/images/2026/12/linux-kernel-security-report-banner.png"
-   },
-   "display_title": "无视 Linux 内核维护者7天，你的安全报告将被丢弃",
-   "display_summary": "AI 发现同类漏洞的速度太快，以至于保密只会拖延所有人的修复。因此 Linux 内核重写了安全漏洞报告规则。AI 发现的漏洞现在走公开流程。不再有禁发期。",
-   "translation_title": "无视 Linux 内核维护者7天，你的安全报告将被丢弃",
-   "translation_summary": "AI 发现同类漏洞的速度太快，以至于保密只会拖延所有人的修复。因此 Linux 内核重写了安全漏洞报告规则。AI 发现的漏洞现在走公开流程。不再有禁发期。",
-   "summary_source": "AI is finding the same bugs so fast that keeping them secret just delays the fix for everyone. So Linux Kernel rewrites security bug reporting rules. AI-found bugs now go through public process. No embargo.",
-   "original_title": "Ignore Linux Kernel Maintainers for 7 Days and Your Security Report Will Be Dropped",
-   "original_summary": "AI is finding the same bugs so fast that keeping them secret just delays the fix for everyone. So Linux Kernel rewrites security bug reporting rules. AI-found bugs now go through public process. No embargo."
   },
   {
    "id": "OneMillion_AI:6275",
@@ -52704,29 +52724,6 @@
    "translation_summary": "感谢 SUNLU 支持本视频。在 SUNLU 查看 FilaDC i10：https://bit.ly/3SiUlsZ 以及 INSLOGIC：https://bit.ly/4qoRUlp SUNLU i10 是一款售价 180 美元的耗材柜，采用自调节…",
    "original_title": "Why did Nobody Make this Before? SUNLU i10 Dry Cabinet",
    "original_summary": "Thank you, SUNLU, for supporting this video. Check out the FilaDC i10 at SUNLU: https://bit.ly/3SiUlsZ & INSLOGIC: https://bit.ly/4qoRUlp The SUNLU i10 is a $180 filament cabinet that uses a self-rege…"
-  },
-  {
-   "id": "youtube-UCh9IfI45mmk59eDvSWtuuhQ:isLWnuBkaOc",
-   "kind": "post",
-   "channel": null,
-   "source_id": "youtube-UCh9IfI45mmk59eDvSWtuuhQ",
-   "source_name": "Ryan George",
-   "title": "Your Boss Who Has AI Psychosis",
-   "summary": "Get exclusive content and early access to videos over on my Patreon: https://patreon.com/ryangeorge Merch: https://ryan-george.dashery.com/ For business inquiries: ryan@28thave.com Visual assets sourc…",
-   "published_at": "2026-09-11T22:03:03+08:00",
-   "lang": "en",
-   "translated": true,
-   "image": {
-    "url": "https://i.ytimg.com/vi/isLWnuBkaOc/hqdefault.jpg",
-    "width": 480,
-    "height": 360
-   },
-   "display_title": "你那位患有 AI 精神病的老板",
-   "display_summary": "在我的 Patreon 上获取独家内容和视频抢先看：https://patreon.com/ryangeorge 周边：https://ryan-george.dashery.com/ 商业咨询：ryan@28thave.com 视觉素材来源……",
-   "translation_title": "你那位患有 AI 精神病的老板",
-   "translation_summary": "在我的 Patreon 上获取独家内容和视频抢先看：https://patreon.com/ryangeorge 周边：https://ryan-george.dashery.com/ 商业咨询：ryan@28thave.com 视觉素材来源……",
-   "original_title": "Your Boss Who Has AI Psychosis",
-   "original_summary": "Get exclusive content and early access to videos over on my Patreon: https://patreon.com/ryangeorge Merch: https://ryan-george.dashery.com/ For business inquiries: ryan@28thave.com Visual assets sourc…"
   },
   {
    "id": "jike-2d619b75-fc6a-4151-8125-156762ab46dc:https://m.okjike.com/originalPosts/6a9fa496141b85b29201fed0",
