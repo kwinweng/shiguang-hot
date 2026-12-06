@@ -12,7 +12,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from rebang.contract import canonical_channel
-from rebang.chinese_news import chinese_text, has_text, is_web_news, public_item
+from rebang.chinese_news import chinese_text, has_text, is_web_news, site_item
 from rebang.translate import Cache, LABEL as TRANSLATE_LABEL
 
 TIMEZONE = 'Asia/Shanghai'
@@ -265,13 +265,15 @@ def _recover_from_cache(raw: dict, tr_cache: Cache | None):
         hit = _cache_lookup(tr_cache, body)
         if hit:
             tr['body'] = hit['zh']
+            tr.pop('body_pending', None)
+            raw = {key: value for key, value in raw.items() if key != 'web_body_pending'}
             engines.append(hit.get('engine') or 'cache')
             changed = True
     if not changed:
         return None
     tr.setdefault('engine', '+'.join(sorted(set(engines))))
     tr.setdefault('label', TRANSLATE_LABEL)
-    return public_item({**raw, 'translated': True, 'translation': tr})
+    return site_item({**raw, 'translated': True, 'translation': tr})
 
 
 def _history_item(record: dict) -> dict:
@@ -375,7 +377,7 @@ def build(items, out_dir, archive_dir=None, generated_at=None, *, summarize_hist
                 if target not in target_ids:
                     target_ids[target] = _public_target_ids(data_dir, target, meta)
                 if ident in target_ids[target]:
-                    searchable.append(public_item(item))
+                    searchable.append(site_item(item))
     # Without a publication, the same scan supplies the standalone search index.
     scan_history = summarize_history or not publication
     tr_cache = None
@@ -398,7 +400,7 @@ def build(items, out_dir, archive_dir=None, generated_at=None, *, summarize_hist
                            key=lambda it: it.get('published_at') or '', reverse=True)
         dates.append({'date': date, 'count': len(items_out)})
         for raw in (() if publication else items_out):
-            item = public_item(raw)
+            item = site_item(raw)
             if item is None and raw.get('id') not in incoming_ids and is_web_news(raw):
                 if not tr_cache_loaded:
                     tr_cache = Cache()

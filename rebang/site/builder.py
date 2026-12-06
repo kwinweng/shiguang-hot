@@ -23,7 +23,7 @@ from itertools import chain
 from pathlib import Path
 
 from rebang.bloggers.subscriptions import policies, policy_for, public_preview
-from rebang.chinese_news import is_web_news, public_item
+from rebang.chinese_news import requires_chinese_release, site_item
 from rebang.contract import schema
 from rebang.site.dedup import fold
 from rebang.site.health import build_health, latest_rows, telegram_collection_failed
@@ -218,7 +218,7 @@ def merge_items(envelopes, report, *, disputed_news=None, unverified_news=None):
     # 旧重点尚有独立 id 时保留原深链。同链接的旧整理条目仍去重。
     for item in [i for i in items if i['source_id'] != highlight_src] + [i for i in items if i['source_id'] == highlight_src]:
         preview = policy_for(item, preview_policies)
-        if preview:
+        if preview and not requires_chinese_release(item):
             item = public_preview(item)
             if item is None:
                 continue
@@ -227,14 +227,14 @@ def merge_items(envelopes, report, *, disputed_news=None, unverified_news=None):
             # An existing post sharing the URL must not hide the new subscription or vice versa.
             key += (item['source_id'],)
         folds_by_url = item['kind'] != 'news' or item['source_id'] == highlight_src
-        if item.get('url') and key in by_url and folds_by_url:
-            kept = by_url[key]
-            if item.get('highlight'):
-                kept['highlight'] = True
-                kept.setdefault('highlight_date', item.get('highlight_date'))
-            continue
-        # 只有能公开发布的条目才能「吃掉」同链接的旧整理稿；否则整理稿被折叠、订阅稿又被中文门槛拦下，两篇都没了
-        if item.get('url') and (item['kind'] != 'news' or public_item(item) is not None):
+        if item.get('url') and site_item(item) is not None:
+            if key in by_url and folds_by_url:
+                kept = by_url[key]
+                if item.get('highlight'):
+                    kept['highlight'] = True
+                    kept.setdefault('highlight_date', item.get('highlight_date'))
+                continue
+            # Only public items can suppress another public item with the same URL.
             by_url.setdefault(key, item)
         out.append(item)
     return sorted(sorted(out, key=lambda i: str(i.get('id') or '')), key=_sort_key, reverse=True)
@@ -533,8 +533,9 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
         tmp.mkdir(parents=True)
     _inject_static_assets(tmp)
     data = tmp / 'data'
-    posts = [i for i in items if i['kind'] == 'post']
-    news = [public for i in items if i['kind'] == 'news' and (public := public_item(i)) is not None]
+    public_items = [public for item in items if (public := site_item(item)) is not None]
+    posts = [item for item in public_items if item['kind'] == 'post']
+    news = [item for item in public_items if item['kind'] == 'news']
     report['news_waiting_for_translation'] = sum(i['kind'] == 'news' for i in items) - len(news)
     report['media_copied'] = localize_images(news + posts, tmp)
     bad_sources = source_status(envelopes)
@@ -548,7 +549,9 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
     day = now.date().isoformat()
     news_by_channel = defaultdict(list)
     for item in news:
-        news_by_channel[item['channel']].append(item)
+        # Only fold() may create public refs, from items that passed this build's gate.
+        news_by_channel[item['channel']].append({k: v for k, v in item.items() if k != 'merged'}
+                                                if 'merged' in item else item)
     channels_meta, channel_files = [], {}
     id_index = {}  # 条目 id → 所在数据文件；给 #/item/<id> 深链（8:30 私聊稿）直接打开详情用
     for channel in sorted(schema.load_channels()['channels'], key=lambda c: c['order']):

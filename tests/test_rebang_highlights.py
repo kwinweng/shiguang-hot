@@ -4,7 +4,7 @@ from datetime import timedelta, timezone
 
 import pytest
 
-from rebang.chinese_news import needs_translation
+from rebang.chinese_news import requires_chinese_release
 from rebang.site import builder as site
 from tests.rebang_site_testdata import NOW, envelope, img, news
 
@@ -23,10 +23,18 @@ def build(tmp_path, monkeypatch):
     monkeypatch.setattr(site, '_run_archive', archive)
 
     def translated(items):
-        # The highlights suite examines corroboration after the independent Chinese publication gate.
-        return [dict(item, translated=True, translation={'title': '合成译文标题', 'summary': '合成译文摘要',
-                     'summary_source': item['summary'], 'label': '机器翻译', 'engine': 'test'})
-                if needs_translation(item) else item for item in items]
+        # Corroboration uses original text; ready samples also need a genuine body translation.
+        ready = []
+        for item in items:
+            if requires_chinese_release(item) and item.get('body'):
+                if item.get('summary') == item['body']:
+                    item = dict(item, summary=item['summary'].split()[0])
+                item = dict(item, translated=True, translation={
+                    'title': '合成译文标题', 'summary': '合成译文摘要',
+                    'body': '本篇合成报道包含详细信息和更多背景。', 'summary_source': item['summary'],
+                    'label': '机器翻译', 'engine': 'test'})
+            ready.append(item)
+        return ready
 
     def run(items, *, history=(), producer='test'):
         if history:

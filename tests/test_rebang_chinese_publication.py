@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from rebang.archive import build as build_archive
-from rebang.chinese_news import public_item
+from rebang.chinese_news import public_item, site_item
 from rebang.contract import validate_items_envelope
 from rebang.ingest.core import apply_translation, collect, source_table
 from rebang.push.load import load_published_items
@@ -41,6 +41,112 @@ def test_shared_chinese_gate_summaries(case, lang):
 def test_shared_chinese_gate_legacy_snapshots(case):
     item = article(1, translated=True, translation=dict(case['translation'], engine='test', label='机器翻译'))
     assert (public_item(item) is not None) == case['release']
+
+
+@pytest.mark.parametrize('sample', ['legacy-feed', 'trending', 'tweet', 'blog', 'subscription'])
+def test_incomplete_english_item_appears_only_after_full_translation(tmp_path, monkeypatch, sample):
+    from tests.rebang_site_testdata import site_items
+
+    partial = translation()
+    if sample == 'legacy-feed':
+        raw = article(1)
+    elif sample == 'trending':
+        raw = news('github-trending', 'tools', 1, title='example/plugins', lang='en',
+                   summary='English summary', body='The full project description. Python · 25 stars')
+    else:
+        raw = dict(site_items()[-1], lang='en', image=None, summary='English summary',
+                   body='The full English post includes some additional facts.')
+        if sample != 'tweet':
+            handle = 'simonw' if sample == 'blog' else 'interconnects'
+            raw.update(id=f'blog-{handle}:article', source_id=f'blog-{handle}', title='English headline',
+                       blogger=dict(raw['blogger'], platform='blog', handle=handle))
+        else:
+            partial['title'] = ''  # X does not provide a separate title.
+    raw.update(translated=True, translation=partial)
+    native = news('tnews365', 'current', 42)
+    archive = tmp_path / 'archive'
+    monkeypatch.setattr(builder, '_run_archive', lambda items, out, report: build_archive(items, out, archive))
+    inp, out = tmp_path / 'in', tmp_path / 'out'
+    inp.mkdir()
+    source = inp / 'input.json'
+    full = '合成中文正文介绍了原文的详细经过和相关事实。'
+    for ready in (False, True):
+        if ready:
+            raw['translation'] = {**partial, 'body': full}
+        original = json.dumps(envelope([raw, native]))
+        source.write_text(original)
+        builder.build(out, inp, now=NOW, web_dir=None, hot_archive_dir=None)
+        data = out / 'data'
+        expected = {native['id'], raw['id']} if ready else {native['id']}
+        index = read(data / 'id-index.json')
+        assert set(index) == expected
+        search = {row['id']: row for row in read(data / 'search-index.json')['entries']}
+        assert set(search) == expected
+        if ready:
+            page = read(data / index[raw['id']])
+            items = page.get('items') or [item for channel in page['channels'] for item in channel['banner']]
+            item = next(item for item in items if item['id'] == raw['id'])
+            assert item['translation']['body'] == full
+            expected_title = partial['summary'] if sample == 'tweet' else partial['title']
+            assert search[raw['id']]['display_title'] == expected_title
+        else:
+            assert all(raw['id'] not in path.read_text() for path in data.rglob('*.json'))
+        assert source.read_text() == original
+        private = read(archive / '2026-11-15.json')['items']
+        assert next(row['latest'] for row in private if row['id'] == raw['id']) == raw
+
+
+@pytest.mark.parametrize('case', ['localized-blog-preview', 'pasted-english-article', 'short-blog', 'long-untitled-post'])
+def test_release_checks_full_source_and_real_post_translation(case):
+    from rebang.bloggers.common import summary_of
+    from tests.rebang_site_testdata import site_items
+
+    if case == 'pasted-english-article':
+        raw = dict(article(1), web_body_source='article',
+                   body='One complete English original paragraph.\nAnother complete English original paragraph.')
+        translated = translation(body='中文编者注。\n' + raw['body'])
+        expected = False
+    else:
+        raw = dict(site_items()[-1], title='Synthetic article', lang='en',
+                   body='The synthetic article has complete English prose.')
+        if case == 'long-untitled-post':
+            raw.update(title='', body=raw['body'] * 8)
+        else:
+            raw['blogger'] = dict(raw['blogger'], platform='blog')
+        raw['summary'] = summary_of(raw['body'])
+        translated = translation(summary='已经翻译完成的完整正文。', body='已经翻译完成的完整正文。')
+        expected = case != 'localized-blog-preview'
+        if not expected:
+            raw.update(title='中文标题', summary='中文摘要。', lang='zh')
+    if case != 'localized-blog-preview':
+        raw.update(translated=True, translation=translated)
+    assert (site_item(raw) is not None) is expected
+
+
+def test_native_telegram_product_names_and_tags_remain_public(tmp_path, monkeypatch):
+    items = [news('zaihuapd', 'tech-ai', index, title=text, summary=text, body=text)
+             for index, text in enumerate(('iPhone 17 Pro Max', 'GitHub Copilot Workspace',
+                                           '#OpenAI #GPT5', 'Apple Vision Pro 2 发布'))]
+    inp, out, archive = tmp_path / 'in', tmp_path / 'out', tmp_path / 'archive'
+    inp.mkdir()
+    (inp / 'input.json').write_text(json.dumps(envelope(items)))
+    monkeypatch.setattr(builder, '_run_archive', lambda items, dest, report: build_archive(items, dest, archive))
+    builder.build(out, inp, now=NOW, web_dir=None, hot_archive_dir=None)
+    assert set(read(out / 'data/id-index.json')) == {item['id'] for item in items}
+    assert {entry['title'] for entry in read(out / 'data/search-index.json')['entries']} == {item['title'] for item in items}
+
+
+def test_old_merged_reference_does_not_publish_held_item(tmp_path, monkeypatch):
+    held = article(1, translated=True, translation=translation())
+    native = news('tnews365', 'current', 42, merged=[{'id': held['id'], 'title_zh': '中文预览'}])
+    inp, out = tmp_path / 'in', tmp_path / 'out'
+    inp.mkdir()
+    (inp / 'input.json').write_text(json.dumps(envelope([native, held])))
+    archive = tmp_path / 'archive'
+    monkeypatch.setattr(builder, '_run_archive', lambda items, dest, report: build_archive(items, dest, archive))
+    builder.build(out, inp, now=NOW, web_dir=None, hot_archive_dir=None)
+    assert all(held['id'] not in path.read_text() for path in (out / 'data').rglob('*.json'))
+    assert native['merged'] == [{'id': held['id'], 'title_zh': '中文预览'}]
 
 
 def test_public_build_holds_untranslated_web_items_including_legacy_search(tmp_path, monkeypatch):
@@ -281,9 +387,10 @@ def test_site_search_contains_only_the_current_release(tmp_path, monkeypatch):
 ])
 def test_archive_search_checks_public_page_version(tmp_path, target, page_version, contains_item, indexed):
     item = article(1)
-    translations = {'English headline': '合成标题', 'English summary': '合成摘要'}
+    translations = {'English headline': '合成标题', 'English summary': '合成摘要',
+                    'English article body': '完整中文正文另有具体事实。'}
     apply_translation([item], (lambda batch, src: [translations.get(text) for text in batch], 'test'), tmp_path)
-    published = public_item(item)
+    published = site_item(item)
     assert published is not None
 
     out = tmp_path / 'out'
@@ -309,7 +416,7 @@ def test_archive_search_checks_public_page_version(tmp_path, target, page_versio
     ([{'banner': [{'id': 'bbc-world:2'}]}], ['bbc-world:2'], False),
 ])
 def test_archive_search_skips_malformed_banner_inputs(tmp_path, channels, id_index, indexed):
-    item = article(2, translated=True, translation=translation())
+    item = article(2, translated=True, translation=translation(body='完整中文正文另有具体事实。'))
     out = tmp_path / 'out'
     data = out / 'data'
     data.mkdir(parents=True)
@@ -349,8 +456,8 @@ def test_mixed_web_items_survive_ingest_contract_and_publish_with_chinese_previe
     assert apply_translation(items, None) == 0
     assert all(item['lang'] == 'mul' for item in (repo, mixed, mixed_summary, held))
     for item in (repo, mixed):
-        assert builder.public_item(item)['translated'] is False
-    assert builder.public_item(mixed_summary) is None
+        assert public_item(item)['translated'] is False
+    assert public_item(mixed_summary) is None
 
     apply_translation(items, (fake, 'test'), tmp_path)
     assert validate_items_envelope(envelope(items)) == []
@@ -381,7 +488,7 @@ def test_mixed_web_items_survive_ingest_contract_and_publish_with_chinese_previe
     assert channels['tools']['total'] == 2
     assert channels['tech-ai']['total'] == 1
     results = {row['id']: row for row in read(data / 'search-index.json')['entries']}
-    assert results[repo['id']]['display_title'] == repo['title']
+    assert results[repo['id']]['display_title'] == f'{repo["title"]} · {repo["summary"]}'
     assert results[repo['id']]['display_summary'] == repo['summary']
     assert results[mixed['id']]['display_title'] == mixed['title']
     assert results[mixed_summary['id']]['display_summary'] == texts[mixed_summary['summary']]
@@ -390,7 +497,7 @@ def test_mixed_web_items_survive_ingest_contract_and_publish_with_chinese_previe
 
 def test_archive_only_uses_current_safe_rendition_for_same_id(tmp_path):
     archive, out = tmp_path / 'archive', tmp_path / 'out'
-    good = article(1, translated=True, translation=translation())
+    good = article(1, translated=True, translation=translation(body='完整中文正文另有具体事实。'))
     build_archive([good], out, archive)
     assert len(read(out / 'data/search-index.json')['entries']) == 1
     build_archive([article(1)], out, archive)
@@ -403,7 +510,7 @@ def test_archived_only_item_recovers_from_exact_field_cache_without_rewriting_hi
     filename = tmp_path / 'translation/cache.json'
     monkeypatch.setenv('REBANG_TRANSLATE_CACHE', str(filename))
     archive, out = tmp_path / 'archive', tmp_path / 'out'
-    raw = article(1)
+    raw = article(1, translated=True, translation=translation(title='', summary='', body_pending=True))
     build_archive([raw], out, archive)
     day = archive / '2026-11-15.json'
     original = day.read_bytes()
@@ -415,6 +522,10 @@ def test_archived_only_item_recovers_from_exact_field_cache_without_rewriting_hi
     build_archive([], out, archive)
     assert read(out / 'data/search-index.json')['entries'] == []
     cache.put(raw['summary'], 'en', '补回的中文摘要', 'test')
+    cache.save()
+    build_archive([], out, archive)
+    assert read(out / 'data/search-index.json')['entries'] == []
+    cache.put(raw['body'], 'en', '补回的中文正文，讲述更多事实。', 'test')
     cache.save()
     build_archive([], out, archive)
     (entry,) = read(out / 'data/search-index.json')['entries']
@@ -453,7 +564,7 @@ def test_ingest_retries_a_sticky_partial_render_when_summary_becomes_available(t
 
 
 def test_mixed_language_website_uses_original_only_when_default_fields_are_chinese():
-    from rebang.chinese_news import public_item
+    from rebang.chinese_news import public_item, site_item
 
     original = dict(article(1), lang='zh', title='这是一条中文新闻', summary='', body='https://example.com')
     assert public_item(original)['web_body_pending'] is True
@@ -481,7 +592,7 @@ def test_mixed_language_website_uses_original_only_when_default_fields_are_chine
 
 
 def test_github_repository_identifier_with_usable_chinese_preview_needs_no_translation():
-    from rebang.chinese_news import public_item
+    from rebang.chinese_news import public_item, site_item
 
     repo = news('github-trending', 'tools', 7, lang='zh', title='example/project',
                 summary='这是中文项目简介。', body='这是中文正文。')
@@ -490,7 +601,7 @@ def test_github_repository_identifier_with_usable_chinese_preview_needs_no_trans
 
 
 def test_translated_fulltext_does_not_replace_translation_of_shorter_summary(tmp_path):
-    from rebang.chinese_news import public_item
+    from rebang.chinese_news import public_item, site_item
 
     raw = dict(article(1), summary='First paragraph.', body='First paragraph.\nSecond paragraph.')
     translated = {'English headline': '合成译文标题', raw['body']: '第一段。第二段。'}

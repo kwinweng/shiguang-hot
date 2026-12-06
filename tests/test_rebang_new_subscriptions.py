@@ -26,35 +26,25 @@ def accounts():
     return {a['handle']: (p, a) for p in load_bloggers()['platforms'] for a in p['accounts']}
 
 
-def test_public_build_requires_both_translated_preview_fields_and_preserves_old_posts(tmp_path, monkeypatch):
+def test_public_build_keeps_english_preview_private_and_preserves_native_post(tmp_path, monkeypatch):
     p, a = accounts()['interconnects']
     [raw] = feed_posts(rss('New English headline', 'https://example.com/new', 'An English abstract.'), p, a, NOW.isoformat())
     lp, la = accounts()['simonw']
-    # Even a URL shared with the new subscription must not change an existing post.
-    [old] = feed_posts(rss('Old English headline', raw['url'], 'An old preview.'), lp, la, NOW.isoformat())
-    tr = {'title': '中文标题', 'summary': '', 'engine': 'fixture', 'label': '机器翻译'}
-    inp = tmp_path / 'input'
+    [native] = feed_posts(rss('旧中文标题', raw['url'], '旧中文摘要。', '这是原生中文正文。'), lp, la, NOW.isoformat())
+    raw.update(translated=True, translation={'title': '中文标题', 'summary': '中文摘要。',
+                                             'engine': 'fixture', 'label': '机器翻译'})
+    inp, out = tmp_path / 'input', tmp_path / 'out'
     inp.mkdir()
     archived = []
     monkeypatch.setattr(builder, '_run_archive', lambda items, *_: archived.extend(items))
-    for index, translation in enumerate((None, tr, {**tr, 'summary': raw['summary']}, {**tr, 'summary': '中文摘要。'})):
-        (inp / 'in.json').write_text(json.dumps(envelope([old, dict(raw, translated=bool(translation), translation=translation)])))
-        out = tmp_path / f'out-{index}'
-        archived.clear()
-        builder.build(out, inp, now=NOW, hot_archive_dir=tmp_path / 'hot')
-        data = json.loads((out / 'data/bloggers.json').read_text())
-        published = {item['id']: item for item in data['items']}
-        assert published[old['id']]['body'] == old['body']
-        assert published[old['id']]['title'] == old['title']
-        assert any(a['handle'] == 'interconnects' for p in data['platforms'] for a in p['accounts'])
-        assert (raw['id'] in published) == (index == 3)
-        assert (raw['id'] in {row['id'] for row in archived}) == (index == 3)
-        assert (raw['id'] in (out / 'data/id-index.json').read_text()) == (index == 3)
-        if index == 3:
-            item = published[raw['id']]
-            assert item['source_name'] == 'Interconnects' and item['url'] == raw['url']
-            assert item['body'] == '' and not item.get('blocks')
-            assert item['translation']['summary'] == '中文摘要。'
+    (inp / 'in.json').write_text(json.dumps(envelope([native, raw])))
+    builder.build(out, inp, now=NOW, hot_archive_dir=tmp_path / 'hot')
+    data = json.loads((out / 'data/bloggers.json').read_text())
+    [published] = data['items']
+    assert published['id'] == native['id'] and published['body'] == native['body']
+    assert any(a['handle'] == 'interconnects' for p in data['platforms'] for a in p['accounts'])
+    assert raw['id'] in {row['id'] for row in archived}
+    assert raw['id'] not in (out / 'data/id-index.json').read_text()
 
 
 def test_prusa_uses_feed_summary_only_and_daring_fireball_filters_link_posts():
@@ -98,7 +88,7 @@ def test_retry_chinese_skip_queue_and_latent_last(tmp_path):
     assert all('full English body' not in r['src'] for r in rows)
 
 
-def test_all_thirteen_feed_accounts_have_a_translated_or_native_public_item(tmp_path, monkeypatch):
+def test_feed_accounts_still_collect_but_only_native_preview_is_public(tmp_path, monkeypatch):
     endpoint_accounts = {a['feed']: a for p, a in accounts().values() if p['id'] == 'blog' and a.get('preview_policy')}
     youtube = {a['handle']: a for p, a in accounts().values() if p['id'] == 'youtube' and a.get('preview_policy')}
 
@@ -132,14 +122,13 @@ def test_all_thirteen_feed_accounts_have_a_translated_or_native_public_item(tmp_
     monkeypatch.setattr(import_module('rebang.archive.build'), 'DEFAULT_ARCHIVE_DIR', tmp_path / 'archive')
     out = tmp_path / 'site'
     report = builder.build(out, inp, now=NOW, hot_archive_dir=tmp_path / 'hot')
-    assert report['posts'] == 13 and report['archive'] == 'ok'
+    assert len(result['items']) == 13
+    assert report['posts'] == 1 and report['archive'] == 'ok'
     bloggers = json.loads((out / 'data/bloggers.json').read_text())
-    items = {i['blogger']['handle']: i for i in bloggers['items']}
-    assert items.keys() == {a['handle'] for a in endpoint_accounts.values()} | youtube.keys()
-    assert all(row['source_name'] and row['url'] and not row['body'] for row in items.values())
-    assert not items['toodaylab']['translated']
+    [native] = bloggers['items']
+    assert native['blogger']['handle'] == 'toodaylab' and not native['translated']
     assert all(row['translation']['title'] == '合成英文内容标题' and row['translation']['summary'] == '这是一段合成摘要。'
-               for handle, row in items.items() if handle != 'toodaylab')
+               for row in result['items'] if row['blogger']['handle'] != 'toodaylab')
 
 
 @pytest.mark.parametrize('headline', ['Print news', '中文标题：Print news', '中文标题：PRINT   NEWS'])

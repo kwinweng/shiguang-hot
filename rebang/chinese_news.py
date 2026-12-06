@@ -2,6 +2,7 @@
 import re
 from functools import lru_cache
 
+from rebang.bloggers.common import summary_of
 from rebang.contract import load_channels
 
 # Keep the character classes in sync with the browser gate in web-v11/lib.js.
@@ -169,3 +170,104 @@ def public_item(item):
         localized['body_pending'] = True
         projection['web_body_pending'] = True
     return {**projection, 'lang': web_language(item), 'translated': True, 'translation': localized}
+
+
+def requires_chinese_release(item):
+    lang = (item.get('lang') or '').lower()
+    if lang.split('-', 1)[0] == 'en':
+        return True
+    web = is_web_news(item)
+    if not web and item.get('kind') != 'post':
+        return False
+    # Feed posters can derive their language hint from just the headline and excerpt.
+    texts = tuple(_block_texts(item.get('blocks'))) or (item.get('body'),)
+    plain = ' '.join(_URL.sub('', text) for text in texts if isinstance(text, str))
+    if not _HAN.search(plain) and len(_LATIN_WORD.findall(plain)) >= 2:
+        return True
+    if not web:
+        return False
+    # A repository slug is not evidence of a Chinese description.
+    if _repo_title(item):
+        return not (native_summary(item) and native_body(item))
+    return not native_title(item)
+
+
+def site_item(item):
+    """Gate site output (including archive search) without altering producer snapshots."""
+    if not requires_chinese_release(item):
+        return public_item(item)
+    if item.get('web_body_source') in ('summary', 'unknown'):
+        return None
+    tr = item.get('translation') if item.get('translated') is True else None
+    if not isinstance(tr, dict) or tr.get('body_pending') is True or item.get('web_body_pending') is True:
+        return None
+    texts = (item.get('body'), *_block_texts(item.get('blocks')))
+    if not any(has_text(text) for text in texts):
+        return None
+
+    source_title = item.get('title') or ''
+    web = is_web_news(item)
+    summary = item.get('summary') or ''
+    translated_summary = tr.get('summary') or ''
+    blocks = '\n'.join(text for text in _block_texts(tr.get('blocks')) if isinstance(text, str))
+    untitled_post = item.get('kind') == 'post' and not source_title.strip()
+    # Old structured translations can refer to different image bytes at the same path.
+    marked_article = item.get('web_body_source') == 'article'
+    if web and not marked_article and any(
+            block.get('local') for block in item.get('blocks') or [] if isinstance(block, dict)):
+        return None
+    source_body = item.get('body') or ''
+    body_derived_summary = item.get('kind') == 'post' and summary == summary_of(source_body)
+    body = ''
+    for candidate in (tr.get('body'), blocks):
+        if not has_chinese_body(candidate):
+            continue
+        if body_derived_summary and candidate == tr.get('body') and chinese_text(candidate):
+            # The post producer can use the completed full body as its short summary.
+            if (translated_summary in ('', summary_of(candidate))
+                    and _comparison_text(candidate) != _comparison_text(source_body)):
+                body = candidate
+                break
+        if not usable_article_translation(item, candidate, tr.get('title'), translated_summary):
+            continue
+        if not chinese_text(candidate):
+            if not (web and marked_article):
+                continue
+            # A-331 permits mixed prose, but not an English original with a Chinese note.
+            plain = _URL.sub('', candidate)
+            if len(_HAN.findall(plain)) * 4 < len(re.findall('[A-Za-z]', plain)):
+                continue
+            normalized = _comparison_text(candidate)
+            if any(_LATIN_PROSE.search(text) and not chinese_text(text) and _comparison_text(text) in normalized
+                   for text in texts if isinstance(text, str)):
+                continue
+        body = candidate
+        break
+    if not body:
+        return None
+
+    if chinese_text(summary):
+        rendered_summary = summary
+    elif chinese_text(translated_summary) and (not web or tr.get('summary_source') == summary):
+        rendered_summary = translated_summary
+    else:
+        rendered_summary = ''
+    title = source_title if chinese_text(source_title) else tr.get('title')
+    if untitled_post:
+        title = rendered_summary or body.splitlines()[0]
+    elif _repo_title(item) and not chinese_text(title) and rendered_summary:
+        title = f'{source_title} · {rendered_summary}'
+    if not chinese_text(title):
+        return None
+
+    localized = {key: tr[key] for key in ('engine', 'label') if key in tr}
+    localized.update(title=title, summary=rendered_summary, body=body)
+    projection = {key: value for key, value in item.items() if key not in ('web_body_source', 'web_body_pending')}
+    if web:
+        # Keep the browser's established projected-body format and its source-bound summary check.
+        projection.update(body='', blocks=[], title=title if _repo_title(item) else source_title)
+        if rendered_summary and not chinese_text(summary):
+            localized['summary_source'] = summary
+        else:
+            projection['summary'] = rendered_summary
+    return {**projection, 'translation': localized}

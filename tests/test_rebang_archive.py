@@ -131,7 +131,9 @@ class IncrementalArchiveTests(unittest.TestCase):
     def test_search_index_excludes_unpublished_and_has_no_ai_summary(self):
         published = [
             make_item(id='tnews365:1001', title='合成标题一', published_at='2026-11-15T19:00:00+08:00'),
-            make_item(1, id='bbc-world:abc123', published_at='2026-11-15T11:00:00Z'),
+            make_item(1, id='bbc-world:abc123', published_at='2026-11-15T11:00:00Z',
+                      body='This synthetic story includes more reporting.',
+                      translation={**make_item(1)['translation'], 'body': '合成报道正文补充了更多事实。'}),
         ]
         unpublished = make_item(id='tnews365:9999', title='未上站草稿', summary='不该出现在索引里',
                                 published_at='2026-11-15T10:00:00+08:00')

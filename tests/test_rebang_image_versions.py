@@ -50,7 +50,8 @@ def test_rebuild_with_same_path_image_replacement_keeps_old_body_translation_pri
     assert old_figure['local'] == {'path': str(figure), 'rel': figure_rel}
     # A legacy translated block may already carry a caption from the old image.
     old_figure['alt'] = '旧版正文图注'
-    (incoming / 'ingest.json').write_text(json.dumps(envelope([item])), encoding='utf-8')
+    native = news('tnews365', 'current', 'native-image', image_local=item['image_local'])
+    (incoming / 'ingest.json').write_text(json.dumps(envelope([item, native])), encoding='utf-8')
 
     for version in (original, replacement):
         path_to_replace = cover if replaced == 'cover' else figure
@@ -58,23 +59,14 @@ def test_rebuild_with_same_path_image_replacement_keeps_old_body_translation_pri
         # Reuse the exact ingest envelope, including the old translation and image references.
         builder.build(out, incoming, now=NOW, web_dir=None, hot_archive_dir=None)
         data = out / 'data'
-        detail_path = read(data / 'id-index.json')[item['id']]
-        detail, = read(data / detail_path)['items']
-        assert detail['id'] == item['id']
-        assert detail['web_body_pending'] is True
-        assert detail['body'] == ''
-        assert detail['blocks'] == []
-        assert detail['translation']['body_pending'] is True
-        assert 'body' not in detail['translation']
-        assert 'blocks' not in detail['translation']
-        assert detail['image']['url'] == cover_rel
+        assert set(read(data / 'id-index.json')) == {native['id']}
         assert (out / cover_rel).read_bytes() == (version if replaced == 'cover' else original)
         assert not (out / figure_rel).exists()
 
         search = read(data / 'search-index.json')
         assert search['publication_id'] == read(data / 'meta.json')['publication_id']
         entry, = search['entries']
-        assert entry['id'] == item['id']
+        assert entry['id'] == native['id']
         assert entry['image']['url'] == cover_rel
         for public_json in data.rglob('*.json'):
             contents = public_json.read_text(encoding='utf-8')
