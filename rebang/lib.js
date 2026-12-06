@@ -492,10 +492,9 @@
   function bloggerAvatar(src) {
     return src ? `<img class="bl-avatar" src="${esc(src)}" alt="" loading="lazy">` : '<span class="bl-avatar" aria-hidden="true"></span>';
   }
-  function postTranslation(d, key, badge, preview = false) {
+  function postTranslation(d, key, badge) {
     if (!d.translated) return '';
-    const original = d.orig.body || d.orig.summary || (preview ? d.orig.title : '');
-    return `<div class="t-tools">${badge}<button type="button" class="orig-btn" aria-expanded="false" data-orig="${esc(key)}">看原文</button></div><div class="orig" data-orig-box="${esc(key)}">${esc(original)}</div>`;
+    return `<div class="t-tools">${badge}<button type="button" class="orig-btn" aria-expanded="false" data-orig="${esc(key)}">看原文</button></div><div class="orig" data-orig-box="${esc(key)}">${esc(d.orig.body || d.orig.summary)}</div>`;
   }
   function postQuote(b, compact = false) {
     const q = b.quote;
@@ -540,7 +539,7 @@
     const av = bloggerAvatar(b.avatar);
     const face = profile ? `<button type="button" class="bl-face"${profile} aria-label="查看${esc(name)}的帖子">${av}</button>` : av;
     const who = profile ? `<button type="button" class="bl-name"${profile}>${esc(name)}</button>` : `<span class="bl-name">${esc(name)}</span>`;
-    const mt = postTranslation(d, `${item.id}-bl`, `<span class="tag mt-badge" title="${esc(d.label)}">译</span>`, item.subscription_preview === true);
+    const mt = postTranslation(d, `${item.id}-bl`, `<span class="tag mt-badge" title="${esc(d.label)}">译</span>`);
     const grid = mediaGrid(b.media, item.url);
     const th = grid ? '' : postThumbHTML(item);
     const label = platformName && bloggerPlatformLabel(b.platform, platformName);
@@ -555,7 +554,7 @@
     const b = item.blogger || {};
     const d = display(item);
     const text = d.body || d.summary;
-    const tools = postTranslation(d, `${item.id}-d`, `<span class="t-badge">${esc(d.label)}</span>`, item.subscription_preview === true);
+    const tools = postTranslation(d, `${item.id}-d`, `<span class="t-badge">${esc(d.label)}</span>`);
     const quote = postQuote(b);
     const cm = xCommentsHTML(item, false);
     const m = b.metrics || {};

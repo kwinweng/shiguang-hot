@@ -103,11 +103,11 @@
   const NOTE_KEY = 'rebang-v11-note-closed';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  /* 动效令牌：与 app.css 的 --duration-* / --ease-out 保持同步（由 tools/lint_repo_rules.py 校验）。系统开了「减少动态效果」就全部归零 */
+  /* 动效令牌：与 app.css 的 --duration-* / --ease-out 一致（docs/rebang-v1/DESIGN-SYSTEM.md）。系统开了「减少动态效果」就全部归零 */
   const REDUCE = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : {matches: false};
   const MOTION = {
     get fast() { return REDUCE.matches ? 0 : 150; }, get base() { return REDUCE.matches ? 0 : 200; }, get slow() { return REDUCE.matches ? 0 : 300; },
-    ease: 'cubic-bezier(.22,1,.36,1)',
+    ease: 'cubic-bezier(.2,.8,.2,1)',
     tr(prop, ms) { return ms ? `${prop} ${ms}ms ${this.ease}` : 'none'; }
   };
 
