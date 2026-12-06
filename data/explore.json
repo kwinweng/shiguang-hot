@@ -1,6 +1,20 @@
 {
   "messages": [
     {
+      "category": "看展活动",
+      "day": "",
+      "id": "trial-d7a98e31a0879a9f8577",
+      "image": "",
+      "link": "https://www.douban.com/event/37863219/",
+      "section": "play",
+      "source": "douban-events",
+      "source_name": "豆瓣同城·北京本周",
+      "summary": "",
+      "text": "",
+      "time": "",
+      "title": "西单大悦城 |完美约会《名媛迷案》都市情杀悬疑 | 互动搞笑解压 | 双buff叠满"
+    },
+    {
       "category": "苹果数码",
       "day": "2026-12-06",
       "id": "trial-5a2107bb4eae9760632d",
