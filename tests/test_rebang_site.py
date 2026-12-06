@@ -176,8 +176,9 @@ class SiteBuildTests(unittest.TestCase):
         out, report = self.build()
         hot = self.read(out, 'hotsearch.json')
         self.assertTrue(report['hotsearch']['errors'])
-        self.assertEqual({p['status'] for p in hot['providers']}, {'error'})
-        self.assertEqual(sum(len(p['items']) for p in hot['providers']), 0)
+        self.assertEqual({p['id']: p['status'] for p in hot['providers']},
+                         {'baidu': 'ok', 'zhihu': 'error', 'bilibili': 'empty'})
+        self.assertEqual(hot['providers'][1]['items'], [])
 
     def test_local_images_copied_into_site_media(self):
         pic = self.dir / 'media' / 'tnews365' / '1_1.webp'

@@ -5,14 +5,13 @@
 """
 import json
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import datetime
 from pathlib import Path
 
 from rebang.contract import schema
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DIR = ROOT / 'var' / 'rebang' / 'hotsearch-archive'
-BEIJING = timezone(timedelta(hours=8))
 DAY_FILE = re.compile(r'^(\d{4}-\d{2}-\d{2})\.json$')
 KEEP_DAYS = 60
 
@@ -26,18 +25,25 @@ def _time(value):
 
 
 def snapshot_date(payload):
-    moment = _time((payload or {}).get('generated_at'))
-    return moment.astimezone(BEIJING).date().isoformat() if moment else None
+    moment = schema.hotsearch_beijing_time(payload.get('generated_at')) if isinstance(payload, dict) else None
+    return moment.date().isoformat() if moment else None
+
+
+def _usable_snapshot(payload):
+    snapshot, _ = schema.check_hotsearch(payload)
+    if snapshot and any(p['status'] == 'ok' for p in snapshot['providers']):
+        return snapshot
+    return None
 
 
 def usable(payload):
-    return not schema.validate_hotsearch(payload) and any(
-        p.get('status') == 'ok' and p.get('items') for p in payload.get('providers') or [])
+    return _usable_snapshot(payload) is not None
 
 
 def save_snapshot(payload, archive_dir=DEFAULT_DIR):
     """合格快照写进 <北京日期>.json；当天已有更新的快照就不动。返回写入的日期或 None。"""
-    if not usable(payload):
+    payload = _usable_snapshot(payload)
+    if payload is None:
         return None
     day = snapshot_date(payload)
     archive_dir = Path(archive_dir)
@@ -72,7 +78,8 @@ def load_days(archive_dir=DEFAULT_DIR, keep_days=KEEP_DAYS, today=None):
             payload = json.loads(path.read_text(encoding='utf-8'))
         except (OSError, ValueError):
             continue
-        if usable(payload) and snapshot_date(payload) == match.group(1):
+        payload = _usable_snapshot(payload)
+        if payload is not None and snapshot_date(payload) == match.group(1):
             out.append((match.group(1), payload))
         if len(out) >= keep_days:
             break

@@ -1,6 +1,6 @@
 # Mac mini 快进发布
 
-本手册不是上线授权。合并 `main` 按 [合并规矩](../../AGENTS.md#合并规矩2026-11-29-阿欢本人确认合并审批以本节为准)。资讯在合并后换 `--code-sha`、回退和健康检查按 [资讯换版与回退](../../AGENTS.md#资讯换版与回退)，不使用下文会覆写数据库的旧换版命令。不要据本手册操作 DO 或启动新的生产任务。首次生产推送和启用定时分别按阿欢批准的提交号、设备和影响范围办理。
+本手册不是上线授权。[项目验收入口](../../AGENTS.md)；已获准的资讯换版见 [手动换代码版本](#手动换代码版本)、[回退](#回退) 和 [上线只读健康检查](#上线只读健康检查)。不要据本手册操作 DO 或启动新的生产任务。首次生产推送和启用定时分别按阿欢批准的提交号、设备和影响范围办理。
 
 ## 入口与防护
 
@@ -40,106 +40,32 @@
 
 ## 手动换代码版本
 
-换版本要同时换「检出的代码」和 plist 的 `--code-sha`（入口要求 HEAD 等于它），新 SHA 必须已在远端 `main` 里。由获批操作者在**一个**终端里完成全部步骤。
+本节恢复 A-29 的持锁无损换版。只在测试全过、独立复核通过、目标已合入远端 `main` 且本次获准时执行；只操作同一个已存在的发布任务。全程不读库内容、不复制或改写 `tg.db`，不改 `.git/mac-publish/refs.json`，不清 `HALT`，不强推，也不手动补跑发布。
 
-**为什么必须全程在同一个持锁子 shell 里做**：发布器每轮开头对 `.git/mac-publish/lock` 拿独占锁，拿不到就报 `already running` 退出 1、什么都不写。第 0 步用 `flock` 拿住这把锁再开一个子 shell，锁一直归这个 shell，直到最后 `exit` 才释放。所以：拿到锁本身就证明没有在途发布；停任务、备份、处理 HALT、换检出、改 plist、装回的整个过程中，`:05` 定时轮次、手动运行都进不来，看不到「新代码 + 旧 plist」之类的半成品。**锁外不做任何一步**（包括 `bootout`、备份、清 HALT、检出、改 plist、`bootstrap`）：一旦先 `exit` 再补做，中间任何时刻都可能有一轮插进来，写 HALT 或用半换好的状态发布。装回后、`exit` 前如果正好到 `:05`，那一轮会撞锁退出 1，不写任何东西，下一小时再正常跑。
+1. **使用发布器的同一把锁。** 在 Mini 的专用发布工作区、避开 `:00–:10`，执行 `sudo flock -n -E 75 .git/mac-publish/lock zsh -f`。退出码 75 表示未拿到锁，此时什么都不改。以下各步（包括出错时的恢复）都在同一个持锁 shell 中逐条执行；Git 命令由 plist 的 `UserName` 专用发布账号运行。换版后核对任务已正确装回才退出 shell。
+2. **确认原状和目标。** 工作区必须是 detached HEAD；记录 HEAD、`launchctl print` 的已加载 `--code-sha`、磁盘原 plist 的 `--code-sha` 和公网发布包的 `source_commit`，四者一致才记为 `OLD_SHA`。获取远端 `main`，确认 `TARGET` 是其中一个可解析的完整提交。换版前一并保存 `OLD_SHA`、本次 `TARGET` 和两者的对应关系，供回退核对。不得有其它写入者、挂起推送或 `HALT`。`refs.json` 必须是可读的非符号链接普通文件，且只记录 `refs/heads/main`、`refs/heads/gh-pages`，两者都是完整可解析的本地提交。核对远端 `gh-pages` 与记录一致；远端 `main` 与记录一致，或是 `tg.db` 树条目（模式、类型、blob）未变的正常后继。缺记录或无法核对就停，不让发布器重新初始化检查点。
+3. **确认不会触碰数据。** 核对工作树和索引没有其它变更（只允许未暂存的 `tg.db`），`git ls-files --others --exclude-standard` 必须没有输出（发布器会拒绝任何未忽略的未跟踪文件）；已忽略文件不得与目标跟踪路径冲突。确认 `OLD_SHA` 和 `TARGET` 的树中 `tg.db` 都是仓库根目录的普通文件；生产路径也是非符号链接的普通文件，没有 `tg.db-journal`、`tg.db-wal` 或 `tg.db-shm`。只记录 `tg.db` 的 inode、大小和修改时间（`stat -f '%i %z %m' tg.db`），另记 `refs.json` 的指纹，供对照。
+4. **先保存原 plist，再暂卸现有任务。** 对照当前已加载的标签和 plist 路径（通常为 `system/local.shiguang.news-publish`、`/Library/LaunchDaemons/local.shiguang.news-publish.plist`）。先把原 plist 备份到权限受限的目录，确认备份与原件一致且 `--code-sha` 等于 `OLD_SHA`；备份或核对失败就停止，不暂卸任务。再用 `launchctl bootout "$LABEL"` 暂卸任务，以 `launchctl print "$LABEL"` 确认确实未加载，方可换代码。如果暂卸或核对出错，按[切换中失败的回退步骤](#回退)确认任务状态并恢复，不开始换代码。
+5. **只换代码、HEAD 和索引。** 以下两条在专用工作区根目录以发布账号执行；两条都通过才继续。不要使用 `reset --hard` 或强制检出。
 
-规矩：逐条手动执行、每条看结果，不用 `sh -e` 一口气跑（中途失败时恢复步骤会被跳过）。每步写了失败后做什么；失败了任务保持停用，按「失败恢复」处理，不要临时发挥。终端意外断开会释放锁：任务此时应是停用的，重新做第 0 步拿锁，`launchctl print "$LABEL"` 确认仍停用（还在就先 `launchctl bootout "$LABEL"`），按 `$backup/start.txt` 重设变量，再按「失败恢复」处理，不要从中间继续往前走。
-
-0. **拿锁进子 shell**（避开 `:00–:10`）：
    ```sh
-   cd /opt/shiguang-news/checkout                       # 按实际路径
-   sudo flock -n -E 75 .git/mac-publish/lock zsh -f; echo "locked-shell-exit=$?"
+   git restore --source="$TARGET" --staged --worktree -- . ':(top,exclude)tg.db'
+   git reset --mixed --no-refresh "$TARGET"
    ```
-   立刻打印 `locked-shell-exit=75` = 没拿到锁（正在发布或别人在操作）：停止，过后再来，什么都没动。拿到锁会进入 root 的子 shell，下面所有命令都在这个 shell 里输：
-   ```sh
-   ACCOUNT=shiguang-news                                # plist 的 UserName
-   a() { sudo -u "$ACCOUNT" -H "$@"; }                 # Git 命令一律用专用账号跑，免得留下 root 的文件
-   cd /opt/shiguang-news/checkout
-   LABEL=system/local.shiguang.news-publish
-   PLIST=/Library/LaunchDaemons/local.shiguang.news-publish.plist
-   OLD_SHA=$(a git rev-parse HEAD)
-   NEW_SHA=<要换到的完整 SHA>                           # 必须是远端 main 上的提交
-   ```
-1. **记下原状**（还没改任何东西）：
-   ```sh
-   plutil -p "$PLIST" | grep -A4 ProgramArguments       # 第 3 项（--code-sha）应等于 $OLD_SHA
-   backup="/Users/$ACCOUNT/mac-publish-backup-$(date +%Y%m%d%H%M%S)"; mkdir -m 700 "$backup"
-   PLIST_SHA0=$(shasum -a 256 < "$PLIST"); DB_SHA0=$(shasum -a 256 < tg.db)
-   printf 'backup=%s\nOLD_SHA=%s\nNEW_SHA=%s\nPLIST_SHA0=%s\nDB_SHA0=%s\n' \
-     "$backup" "$OLD_SHA" "$NEW_SHA" "$PLIST_SHA0" "$DB_SHA0" > "$backup/start.txt"
-   ls -l .git/mac-publish/ >> "$backup/start.txt"; cat "$backup/start.txt"
-   ```
-   `--code-sha` 不等于 `$OLD_SHA`，或任一条失败：任务没停、什么都没改，直接 `exit` 释放锁，先查清楚。
-2. **停任务并确认已停**：`launchctl bootout "$LABEL"`，然后 `launchctl print "$LABEL"; echo "print=$?"` 应报找不到服务、`print=` 非 0。仍能看到服务：再 `bootout` 一次；还在就 `exit`（plist、库、检出都没动，任务原样装着），报告。
-3. **备份**：
-   ```sh
-   cp -p tg.db "$backup/tg.db"
-   shasum -a 256 tg.db > "$backup/tg.db.sha256"         # 记的是相对名 tg.db：在哪个目录 -c 就核对哪份
-   cp -Rp .git/mac-publish "$backup/mac-publish"        # refs.json、HALT（若有）
-   if [ -e .git/mac-publish/HALT ]; then cp -p .git/mac-publish/HALT "$backup/HALT.orig"; fi
-   cp -p "$PLIST" "$backup/news-publish.plist"
-   (cd "$backup" && shasum -a 256 -c tg.db.sha256)       # 必须 OK
-   [ "$(shasum -a 256 < "$backup/news-publish.plist")" = "$PLIST_SHA0" ] && echo plist-backup-ok
-   [ ! -e .git/mac-publish/HALT ] || cmp .git/mac-publish/HALT "$backup/HALT.orig" && echo halt-backup-ok
-   touch "$backup/COMPLETE"                             # 只有上面全部通过才执行这一条
-   ```
-   任一条失败：不要 `touch COMPLETE`，按「失败恢复」**情况 A**（备份不全、plist 没改）。
-4. **核对 HALT**：`ls -l .git/mac-publish/HALT`。不存在就继续。存在时读内容，只有「上线本改动」里那一种可以在这里清（`mv .git/mac-publish/HALT "$backup/HALT.cleared"`，原件已在 `HALT.orig`）；其他 HALT 一律不清，按「失败恢复」**情况 B**（会原样放回）中止。
-5. **换检出**：
-   ```sh
-   a git fetch --no-tags origin main
-   a git merge-base --is-ancestor "$NEW_SHA" FETCH_HEAD && echo on-main   # 必须打印 on-main
-   a git status --short --untracked-files=no                             # 只应是 " M tg.db" 或为空
-   a git checkout --quiet --force --detach "$NEW_SHA"                    # --force 只会覆盖 tg.db（已备份）
-   cp -p "$backup/tg.db" tg.db                                           # 放回本地库
-   shasum -a 256 -c "$backup/tg.db.sha256"                                # 必须 OK
-   ```
-   - `fetch`/`merge-base` 失败或没打印 `on-main`、`status` 里有 tg.db 以外的行：还没动检出，按「失败恢复」情况 B 中止（不要带着别的改动用 `--force`）。
-   - `checkout` 失败，或放回库后核对不 OK：按「失败恢复」情况 B。
-6. **核对**：`a git rev-parse HEAD` 等于 `$NEW_SHA`；`shasum -a 256 -c "$backup/tg.db.sha256"` OK；`a git status --short` 只有 ` M tg.db`（或为空）；`ls tg.db-journal tg.db-wal tg.db-shm` 全都不存在；`cmp "$backup/mac-publish/refs.json" .git/mac-publish/refs.json` 无输出。任何一项不符 → 情况 B。
-7. **改 plist、装回、核对，然后才释放锁**：
-   ```sh
-   /usr/libexec/PlistBuddy -c "Set :ProgramArguments:3 $NEW_SHA" "$PLIST"
-   plutil -lint "$PLIST"
-   plutil -p "$PLIST" | grep -A4 ProgramArguments      # 第 3 项应是 $NEW_SHA
-   launchctl bootstrap system "$PLIST"
-   launchctl print "$LABEL" | grep -A6 arguments       # 核对 --code-sha 是 $NEW_SHA
-   exit                                                # 到这里才释放锁
-   ```
-   `PlistBuddy`/`plutil -lint` 失败或参数不对：不 `bootstrap`，按情况 B（会从备份放回 plist）。`bootstrap` 失败，或 `print` 里参数不对：先 `launchctl bootout "$LABEL"` 并确认已停，再按情况 B。
 
-`refs.json` 全程不动。等下一个 `:05` 自然运行，看到 `published main=…`，`gh-pages` 上 `build-info.json` 的 `source_commit` 等于新 SHA 才算换好。
-
-**失败恢复**（仍在同一个持锁 shell 里；任务保持停用；逐条执行、逐条看结果）：
-
-先看 `ls "$backup/COMPLETE"` 选情况。
-
-**情况 A：备份没完成（没有 `COMPLETE`），plist 还没改。** 不用任何依赖备份的步骤，只核对原样，原样装回：
-```sh
-[ "$(shasum -a 256 < "$PLIST")" = "$PLIST_SHA0" ] && echo plist-untouched
-[ "$(shasum -a 256 < tg.db)" = "$DB_SHA0" ] && echo db-untouched
-[ "$(a git rev-parse HEAD)" = "$OLD_SHA" ] && echo head-untouched
-ls -l .git/mac-publish/                                 # 与 start.txt 里的清单比：HALT 有无一致
-```
-四项都对：`launchctl bootstrap system "$PLIST"`，`launchctl print "$LABEL" | grep -A6 arguments` 核对是 `$OLD_SHA`，`exit`。任一项不对：不装回，`exit`，报告哪项不对（这时不要拿不完整的备份去覆盖）。
-
-**情况 B：备份已完成（有 `COMPLETE`）。** 按顺序做，前一条失败也继续做后面能做的「放回」，但最后不装回：
-
-1. **库先放回（与 Git 无关，第一步就做）**：`cp -p "$backup/tg.db" tg.db`，`shasum -a 256 -c "$backup/tg.db.sha256"` 必须 OK。不 OK：再做一次；还不 OK 就记下，继续 2–4，最后不装回。
-2. **代码回旧版**：`a git rev-parse HEAD` 已等于 `$OLD_SHA` 就跳过。否则 `a git status --short --untracked-files=no` 只能有 tg.db 一行，再 `a git checkout --quiet --force --detach "$OLD_SHA"`，然后**再放一次库**：`cp -p "$backup/tg.db" tg.db`，`shasum -a 256 -c "$backup/tg.db.sha256"`（检出会用提交里的副本覆盖它）。
-   - `status` 有 tg.db 以外的行，或 `checkout` 失败：不要再试别的 Git 命令。单独执行 `cp -p "$backup/tg.db" tg.db` 和 `shasum -a 256 -c "$backup/tg.db.sha256"`，确保库已在原位；`a git status --short > "$backup/git-status.failed"`、`a git rev-parse HEAD >> "$backup/git-status.failed"` 留现场；继续 3–4，最后不装回。
-3. **HALT 放回原样**：有 `$backup/HALT.orig` 就 `cp -p "$backup/HALT.orig" .git/mac-publish/HALT` 并 `cmp` 无输出；没有 `HALT.orig` 而现在有 HALT（不该出现）就别动它，记下。再 `cmp "$backup/mac-publish/refs.json" .git/mac-publish/refs.json`：不同就别覆盖，保留两份，最后不装回。
-4. **plist 放回**：`cp -p "$backup/news-publish.plist" "$PLIST"`，`[ "$(shasum -a 256 < "$PLIST")" = "$PLIST_SHA0" ] && echo plist-restored`，`plutil -lint "$PLIST"`。
-5. **装回**：只有 1–4 全部通过、`a git rev-parse HEAD` 等于 `$OLD_SHA` 时，才 `launchctl bootstrap system "$PLIST"`，`launchctl print "$LABEL" | grep -A6 arguments` 核对是 `$OLD_SHA`，然后 `exit`。否则不装回，直接 `exit`，报告卡在哪一步；任务保持停用（有 HALT 时装回也只会每轮报 `HALT exists`，这是原状）。
-
-**上线本改动（第一次换到含本逻辑的版本）**：11/25 Mini 实际 plist 的 `--code-sha` 是 `e0070253c5d8da63e8497945d763d7dc50601ac6`。旧代码在本 PR 合并后的下一个 `:05` 会因为 `main` 被别人推动而写 HALT（内容以 `remote refs changed since the last local checkpoint` 开头，这种 HALT 表示没有发起推送）。最好在合并前就做第 0–3 步（拿锁、记原状、停任务、备份），**保持这个持锁 shell 不退出**，合并后在同一个 shell 里设好 `NEW_SHA` 为合并后的 `main` SHA（`printf 'NEW_SHA=%s\n' "$NEW_SHA" >> "$backup/start.txt"`）继续第 4 步。没来得及、已经有 HALT 时：第 4 步核对 HALT 正是这句开头、远端 `gh-pages` 等于 `refs.json` 里的值、`main` 是记录值的后代且 `tg.db` 没被改，再 `mv .git/mac-publish/HALT "$backup/HALT.cleared"` 继续；中止时情况 B 第 3 步会从 `HALT.orig` 放回。新代码下一轮会自己再按上面的规则复查。HALT 若是 `Push started…` 开头，说明推送结果不明，先人工核对两个远端 ref 和候选 SHA，不能清。
+   核对 HEAD 等于 `TARGET`、无暂存改动、仅 `tg.db` 可有未暂存差异；核对数据库的文件类型、inode、大小和修改时间、SQLite 旁路文件不存在、`refs.json` 指纹和 `HALT` 原状都未变。
+6. **同步 `--code-sha` 再装回。** 把原 plist 的 `--code-sha` 值改为同一个 `TARGET`，不改变其它参数和触发配置。用 `plutil -lint` 检查并核对值，用 `launchctl bootstrap system "$PLIST"` 装回原任务。用 `launchctl print "$LABEL"` 查看真实加载的参数，确认是 `TARGET` 后才释放锁。只等下一次定时轮次自然运行，然后做[上线只读健康检查](#上线只读健康检查)。
 
 ## 回退
 
-- 回到旧版本（例如 `e0070253…`）走上面同一套步骤，`NEW_SHA` 设成旧 SHA：同样从第 0 步拿锁开始，全程在持锁 shell 里停任务、备份、核对 HALT、换检出、改 plist、装回，最后才 `exit`；失败同样按「失败恢复」。旧入口同样要求 HEAD 精确等于 `--code-sha`。
-- 旧入口要求远端两条 ref 与 `refs.json` **完全一致**：新代码跟进过别人的合并后，`refs.json` 记录的是最新值，只要回退后再有人推 `main`，旧代码就会在下一轮写 HALT（这就是原来的行为）。回退前（在持锁 shell 里、第 5 步之前）核对 `refs.json` 与 `a git ls-remote origin refs/heads/main refs/heads/gh-pages` 一致；不一致就按情况 B 中止，先不回退。
-- 回退不改 `refs.json`、不动 `tg.db`、不强推任何 ref。
+- **切换过程中失败：** 留在原持锁 shell，核对 detached HEAD、磁盘 plist、已加载参数（或已确认暂卸）与刚才执行到的步骤相符。出现记录的 `OLD_SHA` 和本次 `TARGET` 以外的版本，或任务状态不明，立即冻结。如果已经尝试装回，先在锁内确认状态；只在可安全确认的情况下把同一任务暂卸并核实。任务停稳后，用第 5 步（把 `TARGET` 设为 `OLD_SHA`）恢复除 `tg.db` 外的工作树、索引和 detached HEAD，即便 HEAD 没变也要恢复可能部分写入的代码。放回原 plist；先按第 5–6 步核对数据库元数据、检查点、HEAD 和磁盘 plist，再装回原任务。只有核实实际加载的 `--code-sha` 为 `OLD_SHA` 后才释放锁。
+- **上线后健康检查失败：** 立即报告，按换版第 1 步取得同一把锁。使用换版前保存的两个完整 SHA 和原 plist 备份。回退时，第 2 步的版本核对改用以下条件：detached HEAD 和已加载的 `--code-sha` 均须等于本次 `TARGET`，磁盘 plist 的 `--code-sha` 也须等于 `TARGET`，原备份须对应 `OLD_SHA`。公网 `source_commit` 可为 `OLD_SHA` 或本次 `TARGET`；其它值或无法核实就冻结。公网仍为旧版时即可在锁内回退，无须等待新版先发布。
+- 两种允许的公网状态都须通过第 2 步其余检查，包括无其它写入者、挂起推送或 `HALT`，检查点与远端 ref 可核对。按第 3 步记录本次回退开始时的数据库元数据和检查点指纹，核对数据路径与工作树。保留换版前的 `OLD_SHA` 原 plist 备份，不用本次磁盘 plist 覆盖它；核验原备份后，再按第 4 步的 `bootout` 和 `print` 暂卸并确认任务停稳。第 5 步两条命令的目标均使用已记录的 `OLD_SHA`。核对同一步的全部数据不变量，恢复原 plist，再按第 6 步检查并装回任务，确认 HEAD 和实际加载参数都为 `OLD_SHA` 后释放锁。等原定时任务自然发布，再核验 `OLD_SHA`。不回灌数据，不重置远端引用。
+- 拿不到锁、终端断开后状态不明、出现 `HALT`、检查点变化或无法确认未碰数据时，保留现场，立即用「🙋等阿欢」报告。健康检查失败最多回退一次；回退失败或回退后核验仍失败时不重复尝试。
+
+## 上线只读健康检查
+
+等待现有定时发布和接收流程完成。确认该轮 `published main=…` 和发布校验成功、公网首页正常；查看同一 `gh-pages` 提交的 `build-info.json`，其 `source_commit` 必须等于切换后的目标（回退时是 `OLD_SHA`），且公网 `data/meta.json` 与这个提交的 `rebang/data/meta.json` 逐字节一致。只读核验，不写数据、不重启、不读凭据。未核实不报已上线或已恢复；把核验结果和合并提交号回报给小玉米。
 
 ## 贴给 Mini 本机 T3 的切换指令（获批后才执行）
 

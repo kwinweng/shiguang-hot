@@ -246,19 +246,20 @@ def build_hotsearch(hotsearch, report):
     payload, errors, name = None, [], None
     if hotsearch:
         name, payload = hotsearch
-        errors = schema.validate_hotsearch(payload)
+        payload, errors = schema.check_hotsearch(payload)
     report['hotsearch'] = {'file': name, 'errors': errors[:5]}
-    providers_in = {p.get('id'): p for p in (payload or {}).get('providers') or []} if payload and not errors else {}
+    providers_in = {p['id']: p for p in payload['providers']} if payload is not None else {}
+    invalid_envelope = bool(errors) and payload is None
     providers = []
     for provider in enabled:
         got = providers_in.get(provider['id'])
         if got is None:
-            providers.append({'id': provider['id'], 'name': provider['name'], 'status': 'empty' if not errors else 'error',
-                              'fetched_at': None, 'items': [], **({'error': 'invalid_input'} if errors else {})})
+            providers.append({'id': provider['id'], 'name': provider['name'], 'status': 'error' if invalid_envelope else 'empty',
+                              'fetched_at': None, 'items': [], **({'error': 'invalid_input'} if invalid_envelope else {})})
         else:
             providers.append({**got, 'name': got.get('name') or provider['name']})
     return {'schema': schema.HOTSEARCH_SCHEMA, 'channel': config.get('channel', 'current'),
-            'generated_at': (payload or {}).get('generated_at') if payload and not errors else None,
+            'generated_at': (payload or {}).get('generated_at'),
             'providers': providers}
 
 
@@ -585,7 +586,7 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
             'banner': banner,
         })
     current_hot = build_hotsearch(hotsearch, report)
-    build_hot_archive(current_hot, hotsearch if not report['hotsearch']['errors'] else None, data, report,
+    build_hot_archive(current_hot, hotsearch, data, report,
                       None if use_fixture else hot_archive_dir, now.date().isoformat())
     blogger_status = [p for _, e in envelopes for p in (e.get('platforms') or [])]
     # merge_items 已排好全局顺序。只给公开博主副本加序号，不改采集/归档条目。
@@ -620,8 +621,8 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
     _write(data / 'id-index.json', id_index)
     health = build_health(envelopes, items, now)
     _write(data / 'health.json', health)
-    input_times = [parse_time(e.get('generated_at')) for _, e in envelopes] + \
-                  ([parse_time(hotsearch[1].get('generated_at'))] if hotsearch else [])
+    input_times = [parse_time(e.get('generated_at')) for _, e in envelopes]
+    input_times.append(schema.hotsearch_beijing_time(current_hot['generated_at']))
     input_times = [t for t in input_times if t]
     meta = {
         'schema': 'rebang.site-meta/1',

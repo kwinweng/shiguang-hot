@@ -1,8 +1,7 @@
 """Typed contract definitions for rebang items, hotsearch, and health payloads.
 
 These TypedDict and Literal types mirror ``rebang/contract/schema.py`` and replace
-prose schema tables. ``tools/lint_repo_rules.py`` verifies that every Literal
-stays synchronized with runtime constants in ``schema.py``.
+prose schema tables. ``tools/lint_repo_rules.py`` checks the shared enum declarations against runtime constants in ``schema.py``.
 """
 from typing import Literal, NotRequired, TypedDict
 
@@ -38,6 +37,7 @@ class ContentBlock(TypedDict):
     width: NotRequired[int]
     height: NotRequired[int]
     alt: NotRequired[str]
+    local: NotRequired[LocalImageRef]
     missing: NotRequired[bool]
 
 
@@ -164,6 +164,12 @@ class StatusRow(TypedDict):
     status: str
 
 
+class TranslationStats(TypedDict):
+    available: bool
+    translated: int
+    untranslated: int
+
+
 class ItemsEnvelope(TypedDict):
     schema: Literal['rebang.items/1']
     producer: str
@@ -171,6 +177,7 @@ class ItemsEnvelope(TypedDict):
     items: list[ContractItem]
     sources: NotRequired[list[StatusRow]]
     platforms: NotRequired[list[StatusRow]]
+    translation: NotRequired[TranslationStats]
 
 
 class HotsearchEntry(TypedDict):
@@ -178,7 +185,7 @@ class HotsearchEntry(TypedDict):
     title: str
     url: str
     pinned: NotRequired[bool]
-    hot_score: NotRequired[int]
+    hot_score: NotRequired[int | None]
     hot_label: NotRequired[str]
     summary: NotRequired[str]
     image: NotRequired[str | None]
@@ -197,3 +204,28 @@ class HotsearchPayload(TypedDict):
     schema: Literal['rebang.hotsearch/1']
     generated_at: str
     providers: list[HotsearchProviderPayload]
+
+
+HealthStatus = Literal['login_expired', 'failed', 'stale', 'empty', 'not_configured', 'unknown', 'disabled', 'ok']
+
+
+class HealthSource(TypedDict):
+    id: str
+    name: str
+    group: str
+    status: HealthStatus
+    last_ok_at: str | None
+    count: int
+    run_count: int | None
+    reason: str | None
+    issue_since: str | None
+
+
+class HealthPlatform(HealthSource):
+    accounts: list[HealthSource]
+
+
+class HealthSnapshot(TypedDict):
+    schema: Literal['rebang.source-health/1']
+    generated_at: str
+    sources: list[HealthSource | HealthPlatform]

@@ -1,7 +1,7 @@
 """统一条目 / 热搜 / 博主卡片的校验。只用标准库，返回错误列表，不抛异常（除 ContractError 便捷包装）。"""
 import json
 import re
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 from ipaddress import ip_address
 from pathlib import Path
@@ -386,46 +386,108 @@ def validate_items_envelope(envelope):
     return errors
 
 
-def validate_hotsearch(payload):
-    if not isinstance(payload, dict) or payload.get('schema') != HOTSEARCH_SCHEMA:
-        return [f'hotsearch: schema 必须是 {HOTSEARCH_SCHEMA}']
+def hotsearch_beijing_time(value):
+    """Parse a hotsearch timestamp that can be represented on the archive calendar."""
+    if not isinstance(value, str):
+        return None
+    try:
+        moment = datetime.fromisoformat(value.replace('Z', '+00:00'))
+        return moment.astimezone(timezone(timedelta(hours=8))) if moment.tzinfo else None
+    except (ValueError, OverflowError):
+        return None
+
+
+def _is_public_json(value):
+    # Preserve extension fields, but require the same UTF-8 JSON the site writes.
+    try:
+        json.dumps(value, ensure_ascii=False, allow_nan=False).encode('utf-8')
+    except (ValueError, TypeError, RecursionError):
+        return False
+    return True
+
+
+def _hotsearch_provider_errors(provider, where, known, cap):
+    if not isinstance(provider, dict):
+        return [f'{where}: 必须是对象']
     errors = []
-    if not is_aware_iso(payload.get('generated_at')):
-        errors.append('hotsearch: generated_at 必须带时区')
-    known = {p['id'] for p in load_hotsearch()['providers']}
-    cap = load_hotsearch()['max_items_per_provider']
-    for pi, provider in enumerate(payload.get('providers') or []):
-        where = f'providers[{pi}]'
-        if provider.get('id') not in known:
-            errors.append(f'{where}: id 不在 hotsearch.json')
-        if provider.get('status') not in PROVIDER_STATUS:
-            errors.append(f'{where}: status 必须是 {PROVIDER_STATUS}')
-        items = provider.get('items')
-        if not isinstance(items, list):
-            errors.append(f'{where}: items 必须是数组')
+    if not isinstance(provider.get('id'), str) or provider['id'] not in known:
+        errors.append(f'{where}: id 不在 hotsearch.json')
+    if provider.get('status') not in PROVIDER_STATUS:
+        errors.append(f'{where}: status 必须是 {PROVIDER_STATUS}')
+    for field in ('name', 'error'):
+        if provider.get(field) is not None and not isinstance(provider[field], str):
+            errors.append(f'{where}: {field} 必须是字符串')
+    items = provider.get('items')
+    if not isinstance(items, list):
+        errors.append(f'{where}: items 必须是数组')
+        return errors
+    if provider.get('status') == 'ok' and not items:
+        errors.append(f'{where}: status=ok 时 items 不能为空')
+    if provider.get('status') != 'ok' and items:
+        errors.append(f'{where}: 失败/空时 items 必须为空（不编排名，不留旧榜冒充今天）')
+    if len(items) > cap:
+        errors.append(f'{where}: 超过 {cap} 条')
+    if provider.get('fetched_at') is not None and not is_aware_iso(provider['fetched_at']):
+        errors.append(f'{where}: fetched_at 必须带时区')
+    for ii, entry in enumerate(items):
+        w = f'{where}.items[{ii}]'
+        if not isinstance(entry, dict):
+            errors.append(f'{w}: 必须是对象')
             continue
-        if provider.get('status') == 'ok' and not items:
-            errors.append(f'{where}: status=ok 时 items 不能为空')
-        if provider.get('status') != 'ok' and items:
-            errors.append(f'{where}: 失败/空时 items 必须为空（不编排名，不留旧榜冒充今天）')
-        if len(items) > cap:
-            errors.append(f'{where}: 超过 {cap} 条')
-        if provider.get('fetched_at') is not None and not is_aware_iso(provider['fetched_at']):
-            errors.append(f'{where}: fetched_at 必须带时区')
-        for ii, entry in enumerate(items):
-            w = f'{where}.items[{ii}]'
-            if not (isinstance(entry.get('rank'), int) and entry['rank'] >= 1):
-                errors.append(f'{w}: rank 必须 >= 1')
-            if not isinstance(entry.get('title'), str) or not entry['title'].strip():
-                errors.append(f'{w}: 必须有 title')
-            if not _is_url(entry.get('url', ''), allow_empty=False):
-                errors.append(f'{w}: url 必须是 http(s)')
-            if not isinstance(entry.get('pinned', False), bool):
-                errors.append(f'{w}: pinned 必须是布尔')
-            if 'hot_score' in entry and entry['hot_score'] is not None:
-                score = entry['hot_score']
-                if isinstance(score, bool) or not isinstance(score, int) or score <= 0:
-                    errors.append(f'{w}: hot_score 必须是正整数')
-            if 'image' in entry and entry['image'] is not None and not _is_url(entry['image'], allow_empty=False):
-                errors.append(f'{w}: image 必须是 http(s) 或 null')
+        rank = entry.get('rank')
+        if isinstance(rank, bool) or not isinstance(rank, int) or rank < 1:
+            errors.append(f'{w}: rank 必须是 >= 1 的整数')
+        if not isinstance(entry.get('title'), str) or not entry['title'].strip():
+            errors.append(f'{w}: 必须有 title')
+        for field in ('hot_label', 'summary'):
+            if entry.get(field) is not None and not isinstance(entry[field], str):
+                errors.append(f'{w}: {field} 必须是字符串')
+        if not _is_url(entry.get('url', ''), allow_empty=False):
+            errors.append(f'{w}: url 必须是 http(s)')
+        if not isinstance(entry.get('pinned', False), bool):
+            errors.append(f'{w}: pinned 必须是布尔')
+        if 'hot_score' in entry and entry['hot_score'] is not None:
+            score = entry['hot_score']
+            if isinstance(score, bool) or not isinstance(score, int) or score < 0:
+                errors.append(f'{w}: hot_score 必须是非负整数')
+        if 'image' in entry and entry['image'] is not None and not _is_url(entry['image'], allow_empty=False):
+            errors.append(f'{w}: image 必须是 http(s) 或 null')
+    if not errors and not _is_public_json(provider):
+        errors.append(f'{where}: 必须是可编码为 UTF-8 的有效 JSON')
     return errors
+
+
+def check_hotsearch(payload):
+    """Return (isolated snapshot or None, diagnostics), without mutating input.
+
+    An invalid envelope cannot be published. An invalid or duplicate provider
+    is reported as an error with no rankings; unaffected providers stay intact.
+    """
+    if not isinstance(payload, dict) or payload.get('schema') != HOTSEARCH_SCHEMA:
+        return None, [f'hotsearch: schema 必须是 {HOTSEARCH_SCHEMA}']
+    if hotsearch_beijing_time(payload.get('generated_at')) is None:
+        return None, ['hotsearch: generated_at 必须带时区且能转换为北京时间']
+    providers = payload.get('providers')
+    if not isinstance(providers, list):
+        return None, ['hotsearch: providers 必须是数组']
+    if not _is_public_json({key: value for key, value in payload.items() if key != 'providers'}):
+        return None, ['hotsearch: 外层字段必须是可编码为 UTF-8 的有效 JSON']
+    config = load_hotsearch()
+    known = {p['id']: p['name'] for p in config['providers']}
+    cap = config['max_items_per_provider']
+    errors, rows = [], {}
+    for pi, provider in enumerate(providers):
+        where = f'providers[{pi}]'
+        pid = provider.get('id') if isinstance(provider, dict) else None
+        row_errors = _hotsearch_provider_errors(provider, where, known, cap)
+        if isinstance(pid, str) and pid in rows:
+            row_errors.append(f'{where}: 重复的 id')
+        errors.extend(row_errors)
+        if isinstance(pid, str) and pid in known:
+            rows[pid] = ({'id': pid, 'name': known[pid], 'status': 'error', 'fetched_at': None,
+                          'items': [], 'error': 'invalid_input'} if row_errors else provider)
+    return {**payload, 'providers': list(rows.values())}, errors
+
+
+def validate_hotsearch(payload):
+    return check_hotsearch(payload)[1]
