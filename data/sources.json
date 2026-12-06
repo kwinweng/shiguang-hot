@@ -5014,8 +5014,24 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-06T17:48:49+08:00",
+      "last_update": "2026-12-06T18:32:06+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-06",
+          "hot": false,
+          "hour": "2026-12-06 18:00",
+          "id": "46ef7667aca04cf62e90",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33559",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "在英伟达先进半导体流入中国的问题备受关注之际，台湾曝出据称是经由日本向中国大陆走私英伟达半导体的案件。台湾检方今年八月起诉了包括英伟达台湾公司员工在内的八人，指出这些人与相关交易方的员工合谋绕过了美国对华出口管制。根据台湾基隆地方检察署称，被走私的是美国超微公司生产的共74台AI服务器。这些服务器搭载了英伟达生产的GPU“B300”，而该产品此前受到美国对华出口的严格限制。地检以合谋走私、渎职和伪造文件的罪名起诉了英伟达和超微的台湾公司员工以及台湾企业“飞虎科技”高管等人。认定英伟达的员工是核心人物。\n\n—— 共同社",
+          "text": "在英伟达先进半导体流入中国的问题备受关注之际，台湾曝出据称是经由日本向中国大陆走私英伟达半导体的案件。台湾检方今年八月起诉了包括英伟达台湾公司员工在内的八人，指出这些人与相关交易方的员工合谋绕过了美国对华出口管制。根据台湾基隆地方检察署称，被走私的是美国超微公司生产的共74台AI服务器。这些服务器搭载了英伟达生产的GPU“B300”，而该产品此前受到美国对华出口的严格限制。地检以合谋走私、渎职和伪造文件的罪名起诉了英伟达和超微的台湾公司员工以及台湾企业“飞虎科技”高管等人。认定英伟达的员工是核心人物。\n\n—— 共同社",
+          "time": "2026-12-06T18:32:06+08:00",
+          "title": "英伟达台湾员工涉嫌经日本向中国大陆走私半导体被起诉",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-06",
@@ -25418,17 +25434,33 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 154,
+      "seven_day_count": 155,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 6,
+      "today_count": 7,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
     {
       "id": "tnews365",
-      "last_update": "2026-12-05T19:53:23+08:00",
+      "last_update": "2026-12-06T18:34:28+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-06",
+          "hot": false,
+          "hour": "2026-12-06 18:00",
+          "id": "add7586003bbcab1c31c",
+          "image": "",
+          "link": "https://t.me/tnews365/35845",
+          "source": "tnews365",
+          "source_name": "竹新社",
+          "summary": "保安腰部骨折，伤势严重。其子仅受轻伤，警视厅正在对事故详情进行调查。\n此外，当时其丈夫、防卫大臣小泉进次郎虽在车外，但并未受伤。\n搜查相关人员透露，泷川驾驶的汽车在进入停车场后，径直向前行驶撞倒了保安和儿子，随后疑似又撞上了另一辆停着的车辆。\n警视厅正以涉嫌过失驾驶致伤对泷川进行问询。\n（NHK）",
+          "text": "保安腰部骨折，伤势严重。其子仅受轻伤，警视厅正在对事故详情进行调查。\n此外，当时其丈夫、防卫大臣小泉进次郎虽在车外，但并未受伤。\n搜查相关人员透露，泷川驾驶的汽车在进入停车场后，径直向前行驶撞倒了保安和儿子，随后疑似又撞上了另一辆停着的车辆。\n警视厅正以涉嫌过失驾驶致伤对泷川进行问询。\n（NHK）",
+          "time": "2026-12-06T18:34:28+08:00",
+          "title": "6日14时许，在日本东京港区的一家超市停车场内，自由播音员泷川克里斯特尔驾驶的汽车撞倒了她6岁的儿子和一名超市保安",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-05",
@@ -28215,10 +28247,10 @@
         }
       ],
       "name": "竹新社",
-      "seven_day_count": 23,
+      "seven_day_count": 24,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/tnews365"
     },
@@ -82274,7 +82306,7 @@
           "hot": false,
           "hour": "2026-11-22 18:00",
           "id": "18c8e9c77fd581ffd141",
-          "image": "media/freechinese/113520_1.webp",
+          "image": "",
           "link": "https://t.me/freechinese/113520",
           "source": "freechinese",
           "source_name": "FREE 中文",
@@ -102172,7 +102204,7 @@
           "hot": false,
           "hour": "2026-11-22 18:00",
           "id": "9cb411e1e2fc3f3f9a04",
-          "image": "media/pelosi3/30384_1.webp",
+          "image": "",
           "link": "https://t.me/pelosi3/30384",
           "source": "pelosi3",
           "source_name": "敏感经济信息分享",
@@ -123576,8 +123608,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-06T17:33:45+08:00",
+      "last_update": "2026-12-06T18:55:58+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-06",
+          "hot": false,
+          "hour": "2026-12-06 18:00",
+          "id": "889040da4d827083f5b0",
+          "image": "media/zaihuapd/45599_1.webp",
+          "link": "https://t.me/zaihuapd/45599",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "该电动汽车初创公司于周四收到了纳斯达克交易所发出的通知，原因是未能满足上市规定要求的最低收盘股价为1美元。原文 投稿：@TNSubmbot 频道：@TestFlightCN",
+          "text": "该电动汽车初创公司于周四收到了纳斯达克交易所发出的通知，原因是未能满足上市规定要求的最低收盘股价为1美元。原文 投稿：@TNSubmbot 频道：@TestFlightCN",
+          "time": "2026-12-06T18:55:58+08:00",
+          "title": "法拉第未来于12月28日收到纳斯达克关于退市或不符合继续上市规则或标准的通知",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-06",
@@ -128192,7 +128240,7 @@
           "hot": false,
           "hour": "2026-11-22 18:00",
           "id": "08390ebc432358c05ef9",
-          "image": "media/zaihuapd/45294_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45294",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -133085,7 +133133,7 @@
         {
           "category": "数码",
           "day": "2026-11-07",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-07 10:00",
           "id": "3e59d662f3b746edc2d0",
           "image": "",
@@ -142860,10 +142908,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 156,
+      "seven_day_count": 157,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 10,
+      "today_count": 11,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -144455,7 +144503,7 @@
         {
           "category": "财经",
           "day": "2026-11-06",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-06 21:00",
           "id": "f8aaacd3f8a9bb1ea48b",
           "image": "",
@@ -156449,7 +156497,7 @@
         {
           "category": "科技",
           "day": "2026-11-06",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-06 18:00",
           "id": "728335add36415ae461c",
           "image": "",
