@@ -5014,8 +5014,24 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-06T15:49:24+08:00",
+      "last_update": "2026-12-06T17:48:49+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-06",
+          "hot": false,
+          "hour": "2026-12-06 17:00",
+          "id": "086eab2415c4506087d3",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33558",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "火箭飞行约18分钟后，将探测器送入地球至小行星2016HO3转移轨道。天问二号主要任务目标是对小行星2016HO3进行探测、取样并返回地球，此后再对主带彗星 311P 开展科学探测。小行星2016HO3是人类目前发现的地球准卫星之一。完成采样任务后，探测器将经历返回等待段、返回转移段，在返回转移段接近地球，返回舱与主探测器分离，之后独…",
+          "text": "火箭飞行约18分钟后，将探测器送入地球至小行星2016HO3转移轨道。天问二号主要任务目标是对小行星2016HO3进行探测、取样并返回地球，此后再对主带彗星 311P 开展科学探测。小行星2016HO3是人类目前发现的地球准卫星之一。完成采样任务后，探测器将经历返回等待段、返回转移段，在返回转移段接近地球，返回舱与主探测器分离，之后独…",
+          "time": "2026-12-06T17:48:49+08:00",
+          "title": "中国天问二号成功发射 将对小行星取样 从国家航天局获悉，5月29日1时31分，中国在西昌卫星发射中心用长征三号乙Y110运载火箭，成功将行星探测工程天问二号探测器发射升空",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-06",
@@ -25402,10 +25418,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 153,
+      "seven_day_count": 154,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 5,
+      "today_count": 6,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -26632,7 +26648,7 @@
         {
           "category": "其他",
           "day": "2026-11-06",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-06 17:00",
           "id": "eb324784439f18a6a484",
           "image": "",
@@ -28208,8 +28224,56 @@
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-06T14:30:05+08:00",
+      "last_update": "2026-12-06T17:52:46+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-06",
+          "hot": false,
+          "hour": "2026-12-06 17:00",
+          "id": "dc75f52e8a5f9a4b939c",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497517",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "中信建投称AI助力量子计算加速落地，2027年或迎投资黄金时点；量子计算公司Quantinuum计划扩大英国研发规模。\n\n🔗 格隆汇 ｜ 金十数据 ｜ 等1个来源",
+          "text": "中信建投称AI助力量子计算加速落地，2027年或迎投资黄金时点；量子计算公司Quantinuum计划扩大英国研发规模。\n\n🔗 格隆汇 ｜ 金十数据 ｜ 等1个来源",
+          "time": "2026-12-06T17:52:46+08:00",
+          "title": "量子计算研发与投资加速",
+          "type": "telegram"
+        },
+        {
+          "category": "财经",
+          "day": "2026-12-06",
+          "hot": false,
+          "hour": "2026-12-06 17:00",
+          "id": "e1530bb948a5757ed858",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497516",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "中国首个获批口服GLP-1减重药上市，礼来口服减重药在中国启动商业供货；机构称GLP-1减重药物在全球及中国市场呈爆发式增长。\n\n🔗 财联社·热门 ｜ 靠谱新闻",
+          "text": "中国首个获批口服GLP-1减重药上市，礼来口服减重药在中国启动商业供货；机构称GLP-1减重药物在全球及中国市场呈爆发式增长。\n\n🔗 财联社·热门 ｜ 靠谱新闻",
+          "time": "2026-12-06T17:52:30+08:00",
+          "title": "口服GLP-1减重药在中国上市并供货",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-06",
+          "hot": false,
+          "hour": "2026-12-06 17:00",
+          "id": "a4afc14506cd99f16b34",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497515",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "市场传闻OpenAI已证明P=BQP并称P-256椭圆曲线遭实用性攻破，OpenAI科学家Dan Roberts等迅速否认；随后OpenAI与Anthropic就密码学进展发表联合声明，谷歌、Mozilla收紧P-256证书使用，美国推动向后量子密码迁移。比特币一度暴跌至4.1万至5万美元附近，加密总市值跌破2万亿美元，逾30亿美元杠杆头寸遭清算。\n\n🔗 华尔街见闻·最热 ｜ 财联社·热门 ｜ 等6个来源",
+          "text": "市场传闻OpenAI已证明P=BQP并称P-256椭圆曲线遭实用性攻破，OpenAI科学家Dan Roberts等迅速否认；随后OpenAI与Anthropic就密码学进展发表联合声明，谷歌、Mozilla收紧P-256证书使用，美国推动向后量子密码迁移。比特币一度暴跌至4.1万至5万美元附近，加密总市值跌破2万亿美元，逾30亿美元杠杆头寸遭清算。\n\n🔗 华尔街见闻·最热 ｜ 财联社·热门 ｜ 等6个来源",
+          "time": "2026-12-06T17:51:55+08:00",
+          "title": "P=BQP传闻引爆币圈，P-256与后量子迁移受关注",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-06",
@@ -46581,7 +46645,7 @@
         {
           "category": "国际",
           "day": "2026-11-06",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-06 18:00",
           "id": "80f091df17b1f37ba53a",
           "image": "",
@@ -69812,10 +69876,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 235,
+      "seven_day_count": 238,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 5,
+      "today_count": 8,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
@@ -123512,8 +123576,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-06T16:43:03+08:00",
+      "last_update": "2026-12-06T17:33:45+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-06",
+          "hot": false,
+          "hour": "2026-12-06 17:00",
+          "id": "40dc62a54a7bb522308c",
+          "image": "",
+          "link": "https://t.me/zaihuapd/45598",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "中国游戏玩家数量增长0.61%，达到创纪录的6.68亿人，超过了整个北美洲的人口。 随着国家强调技术自给自足的需求，国产游戏继续增长。国产游戏的年收入增长到2560亿元人民币，比去年增长了15%。 然而，由于印度等国家出于国家安全考虑加强对中国游戏的审查，中国游戏在海外市场的收入下降了5.65%，至163亿美元。 路透社 投稿：@TNSubmbot…",
+          "text": "中国游戏玩家数量增长0.61%，达到创纪录的6.68亿人，超过了整个北美洲的人口。 随着国家强调技术自给自足的需求，国产游戏继续增长。国产游戏的年收入增长到2560亿元人民币，比去年增长了15%。 然而，由于印度等国家出于国家安全考虑加强对中国游戏的审查，中国游戏在海外市场的收入下降了5.65%，至163亿美元。 路透社 投稿：@TNSubmbot…",
+          "time": "2026-12-06T17:33:45+08:00",
+          "title": "中国视频游戏市场在2023年恢复增长，国内收入增长13% 中国视频游戏市场在2023年实现了国内收入的显著增长，达到3030亿元人民币（约合426亿美元）",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-06",
@@ -123549,7 +123629,7 @@
         {
           "category": "科技",
           "day": "2026-12-06",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-06 15:00",
           "id": "276b86b0b26cf639694f",
           "image": "media/zaihuapd/45595_1.webp",
@@ -142780,10 +142860,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 155,
+      "seven_day_count": 156,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 9,
+      "today_count": 10,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -142898,8 +142978,24 @@
     },
     {
       "id": "NewlearnerChannel",
-      "last_update": "2026-12-05T12:01:01+08:00",
+      "last_update": "2026-12-06T17:59:01+08:00",
       "messages": [
+        {
+          "category": "数码",
+          "day": "2026-12-06",
+          "hot": false,
+          "hour": "2026-12-06 17:00",
+          "id": "c3ea6d537a812ab54271",
+          "image": "media/NewlearnerChannel/16215_1.webp",
+          "link": "https://t.me/NewlearnerChannel/16215",
+          "source": "NewlearnerChannel",
+          "source_name": "Newlearnerの自留地",
+          "summary": "✈️ 【12.6 更新】 自留地导航页\n\n📩 投稿 & 编辑申请：@newlearner_pm_bot\n\n👀 本周盘点：\n\n• 苹果欣然发布 PRODUCT(RED) 系列新品\n• Python 潮流周刊第 177 期\n• HelloGitHub：面向入门爱好者的开源项目月刊，近日更新第 128 期\n• HueLeaf Base | 一块六色墨水屏，放在桌上能做什么？\n• QDuo：macOS 划词工作流\n• 2026 年 11 月新游盘点\n• 介绍两款颇具创意的 macOS 应用\n• Apple Music 发布 Replay 2026，聊聊我的 2026 音乐之旅\n\n🎬 流媒体周报：第 36 届哥谭电影奖获奖名单公布，第 47 届韩国电影青龙奖获奖名单出炉，《悲惨世界》《目击者约瑟芬》《编个丈夫》内地上映等\n\n🎮 游戏周报：Markon Review Express Weekly37\n\n🥳 本周首先要庆祝板斧老师带着他的游戏资讯栏目重新回归，内容非常详实，还有一些游戏玩家鲜为关注的业内的新闻动向。当然，内容并不保证周更，如你感兴趣可以前往博客详细查看。下一周，我们将着重关注年度盘点",
+          "text": "✈️ 【12.6 更新】 自留地导航页\n\n📩 投稿 & 编辑申请：@newlearner_pm_bot\n\n👀 本周盘点：\n\n• 苹果欣然发布 PRODUCT(RED) 系列新品\n• Python 潮流周刊第 177 期\n• HelloGitHub：面向入门爱好者的开源项目月刊，近日更新第 128 期\n• HueLeaf Base | 一块六色墨水屏，放在桌上能做什么？\n• QDuo：macOS 划词工作流\n• 2026 年 11 月新游盘点\n• 介绍两款颇具创意的 macOS 应用\n• Apple Music 发布 Replay 2026，聊聊我的 2026 音乐之旅\n\n🎬 流媒体周报：第 36 届哥谭电影奖获奖名单公布，第 47 届韩国电影青龙奖获奖名单出炉，《悲惨世界》《目击者约瑟芬》《编个丈夫》内地上映等\n\n🎮 游戏周报：Markon Review Express Weekly37\n\n🥳 本周首先要庆祝板斧老师带着他的游戏资讯栏目重新回归，内容非常详实，还有一些游戏玩家鲜为关注的业内的新闻动向。当然，内容并不保证周更，如你感兴趣可以前往博客详细查看。下一周，我们将着重关注年度盘点内容以及读者们的来稿\n\n🌦 受厄尔尼诺影响，今年的天气一直很怪。上周末光速踏秋之后，本周末竟然迎来了 30 度高温，仿佛过夏天一般；然后天气急转直下，听说有些地区夜里下了雷雨，气温也逐渐转凉。总之，这个秋天算是过去了，本周末的宅家生活过得也非常愉快。🎸 同时愿在香港 Clockenflap 的大家玩得开心!\n\n🤖 最后是一则公告，针对 Telegram 官网版 macOS 应用近期更新后「无法显示自留地长推送」一事，我们给出以下建议：\n\n① 下载 macOS v13.3 安装包（评论区 自取，亦可自行寻找安装包）\n② 覆盖当前最新 v13.4 版本并断网（阻止更新自动下载并解压）\n③ 将更新安装包文件地址设置为「只读」，路径地址在 $HOME/Library/Caches/ru.keepcoder.Telegram/org.sparkle-project.Sparkle/Installation\n④ 恢复联网，会发现自动下载后无法在指定位置解压，即可保留旧版本并拒绝自动更新\n\n我已向 Telegram 官方反馈这一 bug，若后续版本进行修复，我们会在早晚报或周总结中告知大家\n\n频道：@NewlearnerChannel",
+          "time": "2026-12-06T17:59:01+08:00",
+          "title": "telegramBlogChannel",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-05",
@@ -143642,7 +143738,7 @@
           "hot": false,
           "hour": "2026-11-22 17:00",
           "id": "ef68181cf557664e7a18",
-          "image": "media/NewlearnerChannel/16163_1.webp",
+          "image": "",
           "link": "https://t.me/NewlearnerChannel/16163",
           "source": "NewlearnerChannel",
           "source_name": "Newlearnerの自留地",
@@ -145606,10 +145702,10 @@
         }
       ],
       "name": "Newlearnerの自留地",
-      "seven_day_count": 23,
+      "seven_day_count": 24,
       "stale_hours": 24.0,
-      "status": "stale",
-      "today_count": 0,
+      "status": "ok",
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/NewlearnerChannel"
     },
@@ -146135,7 +146231,7 @@
           "hot": false,
           "hour": "2026-11-22 17:00",
           "id": "c0c42070e11b9a595d03",
-          "image": "media/yxzbp/10292_1.webp",
+          "image": "",
           "link": "https://t.me/yxzbp/10292",
           "source": "yxzbp",
           "source_name": "严选君综合福利社",
