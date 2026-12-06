@@ -1,6 +1,75 @@
 {
   "hours": [
     {
+      "hour": "2026-12-07 02:00",
+      "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-07",
+          "hot": false,
+          "hour": "2026-12-07 02:00",
+          "id": "5b522d7a3ea184ab9780",
+          "image": "",
+          "link": "https://t.me/scitech_fans/425",
+          "source": "scitech_fans",
+          "source_name": "科技爱好者周刊",
+          "summary": "",
+          "text": "",
+          "time": "2026-12-07T02:52:28+08:00",
+          "title": "",
+          "type": "telegram"
+        },
+        {
+          "category": "其他",
+          "day": "2026-12-07",
+          "hot": false,
+          "hour": "2026-12-07 02:00",
+          "id": "8db1d354c6897e8f3199",
+          "image": "",
+          "link": "https://t.me/scitech_fans/424",
+          "source": "scitech_fans",
+          "source_name": "科技爱好者周刊",
+          "summary": "",
+          "text": "",
+          "time": "2026-12-07T02:52:05+08:00",
+          "title": "",
+          "type": "telegram"
+        },
+        {
+          "category": "其他",
+          "day": "2026-12-07",
+          "hot": false,
+          "hour": "2026-12-07 02:00",
+          "id": "c42c1cef29f7bd14a18d",
+          "image": "",
+          "link": "https://t.me/scitech_fans/423",
+          "source": "scitech_fans",
+          "source_name": "科技爱好者周刊",
+          "summary": "",
+          "text": "",
+          "time": "2026-12-07T02:51:41+08:00",
+          "title": "",
+          "type": "telegram"
+        },
+        {
+          "category": "其他",
+          "day": "2026-12-07",
+          "hot": false,
+          "hour": "2026-12-07 02:00",
+          "id": "9311a63497b84c6b1f36",
+          "image": "",
+          "link": "https://t.me/scitech_fans/422",
+          "source": "scitech_fans",
+          "source_name": "科技爱好者周刊",
+          "summary": "",
+          "text": "",
+          "time": "2026-12-07T02:51:13+08:00",
+          "title": "",
+          "type": "telegram"
+        }
+      ]
+    },
+    {
       "hour": "2026-12-07 00:00",
       "messages": [
         {
@@ -165741,6 +165810,70 @@
   ],
   "messages": [
     {
+      "category": "其他",
+      "day": "2026-12-07",
+      "hot": false,
+      "hour": "2026-12-07 02:00",
+      "id": "5b522d7a3ea184ab9780",
+      "image": "",
+      "link": "https://t.me/scitech_fans/425",
+      "source": "scitech_fans",
+      "source_name": "科技爱好者周刊",
+      "summary": "",
+      "text": "",
+      "time": "2026-12-07T02:52:28+08:00",
+      "title": "",
+      "type": "telegram"
+    },
+    {
+      "category": "其他",
+      "day": "2026-12-07",
+      "hot": false,
+      "hour": "2026-12-07 02:00",
+      "id": "8db1d354c6897e8f3199",
+      "image": "",
+      "link": "https://t.me/scitech_fans/424",
+      "source": "scitech_fans",
+      "source_name": "科技爱好者周刊",
+      "summary": "",
+      "text": "",
+      "time": "2026-12-07T02:52:05+08:00",
+      "title": "",
+      "type": "telegram"
+    },
+    {
+      "category": "其他",
+      "day": "2026-12-07",
+      "hot": false,
+      "hour": "2026-12-07 02:00",
+      "id": "c42c1cef29f7bd14a18d",
+      "image": "",
+      "link": "https://t.me/scitech_fans/423",
+      "source": "scitech_fans",
+      "source_name": "科技爱好者周刊",
+      "summary": "",
+      "text": "",
+      "time": "2026-12-07T02:51:41+08:00",
+      "title": "",
+      "type": "telegram"
+    },
+    {
+      "category": "其他",
+      "day": "2026-12-07",
+      "hot": false,
+      "hour": "2026-12-07 02:00",
+      "id": "9311a63497b84c6b1f36",
+      "image": "",
+      "link": "https://t.me/scitech_fans/422",
+      "source": "scitech_fans",
+      "source_name": "科技爱好者周刊",
+      "summary": "",
+      "text": "",
+      "time": "2026-12-07T02:51:13+08:00",
+      "title": "",
+      "type": "telegram"
+    },
+    {
       "category": "国际",
       "day": "2026-12-07",
       "hot": false,
@@ -324590,5 +324723,5 @@
     }
   ],
   "sample": false,
-  "updated": "2026-12-07T02:05:18.498466+08:00"
+  "updated": "2026-12-07T03:05:18.415287+08:00"
 }
