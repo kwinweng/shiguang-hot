@@ -14555,7 +14555,7 @@
         {
           "category": "科技",
           "day": "2026-11-06",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-06 14:00",
           "id": "20dc35876289a4ee43c9",
           "image": "",
@@ -14731,7 +14731,7 @@
         {
           "category": "其他",
           "day": "2026-11-06",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-06 08:00",
           "id": "3f1016a559beaab3adbe",
           "image": "",
@@ -69709,8 +69709,24 @@
     },
     {
       "id": "CE_Observe",
-      "last_update": "2026-12-05T18:24:33+08:00",
+      "last_update": "2026-12-06T08:24:22+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-06",
+          "hot": true,
+          "hour": "2026-12-06 08:00",
+          "id": "c457e48c8996ce2b1b88",
+          "image": "media/CE_Observe/44871_1.webp",
+          "link": "https://t.me/CE_Observe/44871",
+          "source": "CE_Observe",
+          "source_name": "每日消费电子观察",
+          "summary": "OpenAI 和 Anthropic 就密码学领域的最新进展发表联合声明 | OpenAI",
+          "text": "OpenAI 和 Anthropic 就密码学领域的最新进展发表联合声明 | OpenAI",
+          "time": "2026-12-06T08:24:22+08:00",
+          "title": "OpenAI 和 Anthropic 就密码学领域的最新进展发表联合声明 | OpenAI",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-05",
@@ -78929,10 +78945,10 @@
         }
       ],
       "name": "每日消费电子观察",
-      "seven_day_count": 52,
+      "seven_day_count": 53,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/CE_Observe"
     },
@@ -97780,8 +97796,40 @@
     },
     {
       "id": "pelosi3",
-      "last_update": "2026-12-06T07:52:25+08:00",
+      "last_update": "2026-12-06T08:54:06+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-06",
+          "hot": false,
+          "hour": "2026-12-06 08:00",
+          "id": "ce2acc456f9f97d9bfb7",
+          "image": "media/pelosi3/30699_1.webp",
+          "link": "https://t.me/pelosi3/30699",
+          "source": "pelosi3",
+          "source_name": "敏感经济信息分享",
+          "summary": "两家 AI 公司在测试未发布的模型时，各自发现了现有加密体系的数学漏洞，而且这些漏洞其实一直都在，只是现在才被 AI 找出来。\n官方说法是不构成对公众的即时威胁。",
+          "text": "两家 AI 公司在测试未发布的模型时，各自发现了现有加密体系的数学漏洞，而且这些漏洞其实一直都在，只是现在才被 AI 找出来。\n官方说法是不构成对公众的即时威胁。",
+          "time": "2026-12-06T08:54:06+08:00",
+          "title": "在市场流传 Anthropic 和 OpenAI，攻破密码学恐慌传闻一段时间后，他们两家才发布联合声明",
+          "type": "telegram"
+        },
+        {
+          "category": "财经",
+          "day": "2026-12-06",
+          "hot": false,
+          "hour": "2026-12-06 08:00",
+          "id": "4cbe8eb454713a4a967c",
+          "image": "",
+          "link": "https://t.me/pelosi3/30698",
+          "source": "pelosi3",
+          "source_name": "敏感经济信息分享",
+          "summary": "美国国防部一名高级官员周六表示，美军需要450亿美元的额外资金，以补充并扩充日益缩减的弹药库存。目前，美国国会正就一项补​​充支出法案的规模和范围进行激烈讨论。五角大楼财务总监朱尔斯·赫斯特（Jules Hurst）表示：“这笔资金用于‘弹药加速委员会’所列的关键弹药清单；这对我们以及美国民众而言都至关重要。”他指出，该数字涵盖了2026和2027财年所需的支出。由于此前的持续拨款决议将于12月11日到期，国会两党领袖正就一项维持政府运转的临时拨款法案进行谈判。作为支持新临时法案及可能与之捆绑的补充拨款法案的交换条件，民主党人希望在法案中加入限制美军在伊朗开展进攻性行动的条款。",
+          "text": "美国国防部一名高级官员周六表示，美军需要450亿美元的额外资金，以补充并扩充日益缩减的弹药库存。目前，美国国会正就一项补​​充支出法案的规模和范围进行激烈讨论。五角大楼财务总监朱尔斯·赫斯特（Jules Hurst）表示：“这笔资金用于‘弹药加速委员会’所列的关键弹药清单；这对我们以及美国民众而言都至关重要。”他指出，该数字涵盖了2026和2027财年所需的支出。由于此前的持续拨款决议将于12月11日到期，国会两党领袖正就一项维持政府运转的临时拨款法案进行谈判。作为支持新临时法案及可能与之捆绑的补充拨款法案的交换条件，民主党人希望在法案中加入限制美军在伊朗开展进攻性行动的条款。",
+          "time": "2026-12-06T08:46:45+08:00",
+          "title": "五角大楼官员称填补弹药缺口需450亿美元",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-06",
@@ -112808,10 +112856,10 @@
         }
       ],
       "name": "敏感经济信息分享",
-      "seven_day_count": 144,
+      "seven_day_count": 146,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 3,
       "type": "telegram",
       "url": "https://t.me/pelosi3"
     },
@@ -132941,7 +132989,7 @@
         {
           "category": "科技",
           "day": "2026-11-06",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-06 08:00",
           "id": "18611d83bcd3bedc9e42",
           "image": "",
@@ -132957,7 +133005,7 @@
         {
           "category": "科技",
           "day": "2026-11-06",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-06 08:00",
           "id": "8bfed872e87936c8650e",
           "image": "",
@@ -143226,7 +143274,7 @@
           "hot": false,
           "hour": "2026-11-22 08:00",
           "id": "fcbf87cfd7816074d6e8",
-          "image": "media/NewlearnerChannel/16161_1.webp",
+          "image": "",
           "link": "https://t.me/NewlearnerChannel/16161",
           "source": "NewlearnerChannel",
           "source_name": "Newlearnerの自留地",
@@ -147260,8 +147308,24 @@
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-05T17:32:07+08:00",
+      "last_update": "2026-12-06T09:04:36+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-06",
+          "hot": false,
+          "hour": "2026-12-06 09:00",
+          "id": "6af0cfbd091baa33d3f2",
+          "image": "media/OneMillion_AI/6381_1.webp",
+          "link": "https://t.me/OneMillion_AI/6381",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "近几天，AI 攻破主流加密的传闻引发市场和公众恐慌。Anthropic 与 OpenAI 12 月 5 日同步发布联合声明，证实近几个月在测试未发布模型时，各自发现了部分互联网常用加密的底层数学弱点，并已上报美国政府（即美国国家安全局（NSA）12 月 2 日警报所指），但明确表示眼下不对公众构成即时威胁。\n\n这些弱点只藏在现有加密的底层数学里，不影响美国国家标准与技术研究院（NIST）的后量子加密标准，因为新一代标准换用了不同数学原理，不存在同类破绽；此次发现也与 Anthropic 近期公开的格密码论文无关。两家同时宣布，将自家系统迁往后量子加密的时间从数年之后大幅提前到 2027 年上半年，关键系统还会更早完成，并呼吁各界按 NSA 路线同步提速。\n\n为了防止风险外溢，两家已限制相关发现的知情范围，收紧最强大模型的安全防护，且不会公开具体方法与精确发现时间。两家同时加固了商用和内部模型的安全护栏，阻止模型被用来开发针对常用加密的新攻击。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "text": "近几天，AI 攻破主流加密的传闻引发市场和公众恐慌。Anthropic 与 OpenAI 12 月 5 日同步发布联合声明，证实近几个月在测试未发布模型时，各自发现了部分互联网常用加密的底层数学弱点，并已上报美国政府（即美国国家安全局（NSA）12 月 2 日警报所指），但明确表示眼下不对公众构成即时威胁。\n\n这些弱点只藏在现有加密的底层数学里，不影响美国国家标准与技术研究院（NIST）的后量子加密标准，因为新一代标准换用了不同数学原理，不存在同类破绽；此次发现也与 Anthropic 近期公开的格密码论文无关。两家同时宣布，将自家系统迁往后量子加密的时间从数年之后大幅提前到 2027 年上半年，关键系统还会更早完成，并呼吁各界按 NSA 路线同步提速。\n\n为了防止风险外溢，两家已限制相关发现的知情范围，收紧最强大模型的安全防护，且不会公开具体方法与精确发现时间。两家同时加固了商用和内部模型的安全护栏，阻止模型被用来开发针对常用加密的新攻击。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-06T09:04:36+08:00",
+          "title": "Anthropic与OpenAI联合降温：确发现现有加密弱点，但对公众无即时威胁，将后量子升级提前到2027年上半年",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-05",
@@ -156097,7 +156161,7 @@
         {
           "category": "科技",
           "day": "2026-11-06",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-06 10:00",
           "id": "c1b24e4042f381bc171e",
           "image": "",
@@ -160512,10 +160576,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 131,
+      "seven_day_count": 132,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
