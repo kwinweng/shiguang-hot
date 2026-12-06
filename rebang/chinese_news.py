@@ -4,7 +4,7 @@ from copy import deepcopy
 from functools import lru_cache
 
 from rebang.bloggers.common import summary_of
-from rebang.contract import load_channels
+from rebang.contract import load_bloggers, load_channels
 from rebang.contract.schema import valid_body_blocks
 
 # Keep the character classes in sync with the browser gate in web-v11/lib.js.
@@ -21,6 +21,26 @@ _REPO = re.compile(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\Z')
 def web_sources():
     return frozenset(source['id'] for channel in load_channels()['channels'] for source in channel['sources']
                      if source['type'] in ('feed', 'page'))
+
+
+@lru_cache(maxsize=1)
+def _preview_accounts():
+    return frozenset(
+        (platform['id'], account['handle'])
+        for platform in load_bloggers()['platforms']
+        for account in platform['accounts']
+        if account.get('preview_policy')
+    )
+
+
+def _is_preview_post(item):
+    if item.get('kind') != 'post':
+        return False
+    blogger = item.get('blogger')
+    if not isinstance(blogger, dict):
+        return False
+    platform = blogger.get('platform')
+    return platform in ('blog', 'youtube') or (platform, blogger.get('handle')) in _preview_accounts()
 
 
 def is_web_news(item):
@@ -174,17 +194,101 @@ def public_item(item):
     return {**projection, 'lang': web_language(item), 'translated': True, 'translation': localized}
 
 
-_PUBLIC_CLAUSE = re.compile(r'[。！？；，!?;:：、\n《》「」『』【】“”（）()\[\]{}]+')
-_PUBLIC_PHRASE = re.compile(r'[A-Za-zÀ-ÖØ-öø-ÿ]+[\s,.]+[A-Za-zÀ-ÖØ-öø-ÿ]+')
-# Exact product names are not prose. Do not exempt arbitrary title-case phrases.
-_PUBLIC_PRODUCT = re.compile(r'(?<![\w\-])Apple Watch(?![A-Za-z0-9_\-])', re.ASCII)
+_EMAIL = re.compile(r'[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+')
+_TAG_OR_HANDLE = re.compile(r'(?<![A-Za-z0-9_])[#@][A-Za-z0-9_]+…*')
+_CLIPPED_URL = re.compile(rf'(?:^|[{_GATE_SPACE}:：\-~])(?:https?://[^{_GATE_SPACE}]*|https?|htt|ht|h)…+$')
+_CITATION = re.compile(r'\b[A-Z][A-Za-zÀ-ÖØ-öø-ÿ-]*,?\s+et\s+al\.?(?:\s+\d{4})?')
+_CODE_TOKEN = re.compile(r'\b[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+\(\)|\b[A-Za-z0-9_]+\.js\b')
+_MODEL_CODE = re.compile(r'(?<![A-Za-z])[A-Za-z]\d+[A-Za-z0-9-]*|\b\d+[A-Za-z]\b')
+_SENTENCE_SPLIT = re.compile(r'[。！？；\n]+')
+_BRACKET_GROUP = re.compile(r'[（(\[【《「『]([^）)\]】》」』]+)[）)\]】》」』]')
+_ALPHA_TOKEN = re.compile(r'[A-Za-zÀ-ÖØ-öø-ÿ]{2,}(?:-[A-Za-zÀ-ÖØ-öø-ÿ]{2,})*')
+_LATIN_RUN = re.compile(
+    rf'[A-Za-zÀ-ÖØ-öø-ÿ]{{2,}}(?:-[A-Za-zÀ-ÖØ-öø-ÿ]{{2,}})*'
+    rf'(?:[{_GATE_SPACE},]+[A-Za-zÀ-ÖØ-öø-ÿ]{{2,}}(?:-[A-Za-zÀ-ÖØ-öø-ÿ]{{2,}})*)+'
+)
+_EN_PUNCT_CLAUSE = re.compile(rf'([A-Za-zÀ-ÖØ-öø-ÿ]+(?:[{_GATE_SPACE}]+[A-Za-zÀ-ÖØ-öø-ÿ]+)*)\s*[!?]')
+_EN_CLAUSE_WORDS = frozenset({
+    'is', 'are', 'was', 'were', 'be', 'been', 'being',
+    'have', 'has', 'had', 'do', 'does', 'did', 'will', 'would', 'should', 'could', 'can', 'cannot',
+    'this', 'that', 'these', 'those', 'they', 'them', 'their', 'we', 'our', 'you', 'your',
+    'please', 'try', 'again', 'keep', 'stop', 'read', 'click', 'subscribe', 'thank', 'thanks',
+    'hello', 'welcome', 'sorry', 'stayed', 'review', 'previous', 'draft', 'sentence', 'english',
+})
+_TITLE_CONNECTORS = frozenset({'of', 'the', 'and', 'for', 'in', 'on', 'at', 'to'})
+
+
+def _has_upper(word):
+    return any('A' <= ch <= 'Z' for ch in word)
+
+
+def _is_proper_phrase(words):
+    """Allow short embedded product/brand/person/technical names, reject English prose."""
+    if len(words) <= 1:
+        return True
+    if len(words) > 4:
+        return False
+    if any(word.casefold() in _EN_CLAUSE_WORDS for word in words):
+        return False
+    if len(words) == 2:
+        return True
+    if len(words) == 3:
+        if all(_has_upper(word) for word in words):
+            return True
+        return _has_upper(words[0]) and words[1] in _TITLE_CONNECTORS and _has_upper(words[2])
+    return all(_has_upper(word) for word in words)
 
 
 def public_text(text):
-    """Fail closed on English clauses, even inside otherwise Chinese prose."""
-    plain = _PUBLIC_PRODUCT.sub(' ', _URL.sub('', text)) if isinstance(text, str) else ''
-    return chinese_text(plain) and not _PUBLIC_PHRASE.search(plain) and all(
-        not _LATIN_WORD.search(part) or _HAN.search(part) for part in _PUBLIC_CLAUSE.split(plain))
+    """Fail closed on English sentences and untranslated prose, while allowing short embedded proper nouns."""
+    if not isinstance(text, str):
+        return False
+    plain = _URL.sub(' / ', text)
+    plain = _EMAIL.sub(' / ', plain)
+    plain = _TAG_OR_HANDLE.sub(' ', plain)
+    plain = _CLIPPED_URL.sub('', plain)
+    plain = _CITATION.sub(' / ', plain)
+    if not _HAN.search(plain):
+        return False
+    for line in plain.split('\n'):
+        han_chars = _HAN.findall(line)
+        if _LATIN_WORD.search(line) and not han_chars:
+            return False
+        line_clean = _MODEL_CODE.sub(' / ', _CODE_TOKEN.sub(' / ', line))
+        if len(_ALPHA_TOKEN.findall(line_clean)) > max(3, len(han_chars)):
+            return False
+    for seg in _SENTENCE_SPLIT.split(plain):
+        seg_s = seg.strip()
+        if not seg_s or not _LATIN_WORD.search(seg_s) or _HAN.search(seg_s):
+            continue
+        match = re.fullmatch(r'[（(]([^）)]+)[）)]', seg_s)
+        if match and not any(ch in match.group(1) for ch in '!?'):
+            inner = _MODEL_CODE.sub(' ', re.sub(r'^feat\.\s*', '', match.group(1).strip(), flags=re.I))
+            words = _ALPHA_TOKEN.findall(inner)
+            if words and _is_proper_phrase(words):
+                continue
+        return False
+    for match in _BRACKET_GROUP.finditer(plain):
+        inner = match.group(1)
+        if _LATIN_WORD.search(inner) and not _HAN.search(inner):
+            stripped = inner.strip()
+            if any(ch in stripped for ch in '!?') or (
+                    stripped.endswith('.') and not re.search(r'\b(?:Inc|Ltd|Corp|Co|Jr|Sr|Dr|Mr|Ms|U\.S|U\.K)\.$', stripped)):
+                return False
+            inner_clean = _MODEL_CODE.sub(' ', re.sub(r'^feat\.\s*', '', stripped, flags=re.I))
+            words = _ALPHA_TOKEN.findall(inner_clean)
+            if words and not _is_proper_phrase(words):
+                return False
+    check = _MODEL_CODE.sub(' / ', _CODE_TOKEN.sub(' / ', plain))
+    for match in _LATIN_RUN.finditer(check):
+        run = match.group(0)
+        if ',' in run or not _is_proper_phrase(_ALPHA_TOKEN.findall(run)):
+            return False
+    for match in _EN_PUNCT_CLAUSE.finditer(check):
+        words = _ALPHA_TOKEN.findall(match.group(1))
+        if words and (any(word.casefold() in _EN_CLAUSE_WORDS for word in words) or not _is_proper_phrase(words)):
+            return False
+    return True
 
 
 def _public_optional(text):
@@ -227,7 +331,19 @@ def requires_chinese_release(item):
         source_title = item.get('title') or ''
         title_plain = _URL.sub('', source_title)
         if has_text(source_title) and not _HAN.search(title_plain) and _LATIN_WORD.search(title_plain):
-            return True
+            title_words = _LATIN_WORD.findall(title_plain)
+            native_zh_post = (
+                lang_prefix == 'zh'
+                and item.get('translated') is not True
+                and not any(ch in title_plain for ch in '.!?')
+                and len(title_words) <= 5
+                and not any(word.casefold() in _EN_CLAUSE_WORDS for word in title_words)
+                and has_text(plain)
+                and len(_HAN.findall(plain)) > len(_LATIN_WORD.findall(plain))
+                and chinese_text(item.get('summary') or '')
+            )
+            if not native_zh_post:
+                return True
         if not has_text(plain):
             summary_plain = _URL.sub('', item.get('summary') or '')
             if not _HAN.search(summary_plain) and len(_LATIN_WORD.findall(summary_plain)) >= 2:
@@ -381,19 +497,35 @@ def site_item(item):
         summary = summary or ''
         pending = item.get('web_body_pending') is True or tr.get('body_pending') is True
         native_body_ready = all(_public_optional(text) for text in body_parts)
-        if item.get('web_body_source') in ('summary', 'unknown') or not has_body or placeholder:
-            return None
-        if native_body_ready and not any(public_text(text) for text in body_parts):
-            return None
-        needs_body = not native_body_ready
-        body, blocks = source_body, source_blocks
-        if needs_body:
-            if pending or (web and item.get('web_body_source') != 'article' and any(
-                    block.get('local') for block in source_blocks if isinstance(block, dict))):
+        preview_card = _is_preview_post(item) and not pending and not placeholder and (bool(tr) or not has_body)
+        if preview_card:
+            has_tr_body = has_text(tr.get('body')) or bool(tr.get('blocks'))
+            if not has_body or not native_body_ready:
+                if has_body and has_tr_body:
+                    body, blocks = _complete_translation(item, tr, title, summary, source_body, source_summary, source_blocks)
+                    if not body:
+                        return None
+                else:
+                    body, blocks = '', []
+            elif not any(public_text(text) for text in body_parts):
+                body, blocks = '', []
+            else:
+                body, blocks = source_body, source_blocks
+            needs_body = not native_body_ready or body != source_body
+        else:
+            if item.get('web_body_source') in ('summary', 'unknown') or not has_body or placeholder:
                 return None
-            body, blocks = _complete_translation(item, tr, title, summary, source_body, source_summary, source_blocks)
-            if not body:
+            if native_body_ready and not any(public_text(text) for text in body_parts):
                 return None
+            needs_body = not native_body_ready
+            body, blocks = source_body, source_blocks
+            if needs_body:
+                if pending or (web and item.get('web_body_source') != 'article' and any(
+                        block.get('local') for block in source_blocks if isinstance(block, dict))):
+                    return None
+                body, blocks = _complete_translation(item, tr, title, summary, source_body, source_summary, source_blocks)
+                if not body:
+                    return None
         if untitled:
             blogger = item.get('blogger')
             quote = blogger.get('quote') if isinstance(blogger, dict) else None

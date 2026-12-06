@@ -43,7 +43,7 @@ def test_shared_chinese_gate_legacy_snapshots(case):
     assert (public_item(item) is not None) == case['release']
 
 
-@pytest.mark.parametrize('sample', ['legacy-feed', 'trending', 'tweet', 'blog', 'subscription'])
+@pytest.mark.parametrize('sample', ['legacy-feed', 'trending', 'tweet'])
 def test_incomplete_english_item_appears_only_after_full_translation(tmp_path, monkeypatch, sample):
     from tests.rebang_site_testdata import site_items
 
@@ -56,12 +56,7 @@ def test_incomplete_english_item_appears_only_after_full_translation(tmp_path, m
     else:
         raw = dict(site_items()[-1], lang='en', image=None, summary='English summary',
                    body='The full English post includes some additional facts.')
-        if sample != 'tweet':
-            handle = 'simonw' if sample == 'blog' else 'interconnects'
-            raw.update(id=f'blog-{handle}:article', source_id=f'blog-{handle}', title='English headline',
-                       blogger=dict(raw['blogger'], platform='blog', handle=handle))
-        else:
-            partial['title'] = ''  # X does not provide a separate title.
+        partial['title'] = ''  # X does not provide a separate title.
     raw.update(translated=True, translation=partial)
     native = news('tnews365', 'current', 42)
     archive = tmp_path / 'archive'
@@ -94,6 +89,51 @@ def test_incomplete_english_item_appears_only_after_full_translation(tmp_path, m
         assert source.read_text() == original
         private = read(archive / '2026-11-15.json')['items']
         assert next(row['latest'] for row in private if row['id'] == raw['id']) == raw
+
+
+@pytest.mark.parametrize('sample', ['blog', 'youtube', 'subscription'])
+def test_blog_and_youtube_preview_cards_strip_untranslated_body_and_require_title_summary(tmp_path, monkeypatch, sample):
+    from tests.rebang_site_testdata import site_items
+
+    raw = dict(site_items()[-1], lang='en', image=None, title='English headline',
+               summary='English summary', body='The full English post includes secret untranslated prose.',
+               blocks=[{'type': 'p', 'text': 'Untranslated English block paragraph.'}])
+    if sample == 'youtube':
+        raw.update(id='youtube-UCbfYPyITQ-7l4upoX8nvctg:vid1', source_id='youtube-UCbfYPyITQ-7l4upoX8nvctg',
+                   blogger=dict(raw['blogger'], platform='youtube', handle='UCbfYPyITQ-7l4upoX8nvctg'))
+    else:
+        handle = 'simonw' if sample == 'blog' else 'interconnects'
+        raw.update(id=f'blog-{handle}:article', source_id=f'blog-{handle}',
+                   blogger=dict(raw['blogger'], platform='blog', handle=handle))
+        if sample == 'subscription':
+            raw.update(body='', blocks=[])
+    native = news('tnews365', 'current', 42)
+    archive = tmp_path / 'archive'
+    monkeypatch.setattr(builder, '_run_archive', lambda items, out, report: build_archive(items, out, archive))
+    inp, out = tmp_path / 'in', tmp_path / 'out'
+    inp.mkdir()
+    source = inp / 'input.json'
+    # Missing summary translation -> still blocked.
+    raw.update(translated=True, translation=translation(summary=''))
+    source.write_text(json.dumps(envelope([raw, native])))
+    builder.build(out, inp, now=NOW, web_dir=None, hot_archive_dir=None)
+    assert set(read(out / 'data/id-index.json')) == {native['id']}
+    # Title + summary translated (no tr.body) -> published as preview card with empty body & blocks.
+    raw.update(translated=True, translation=translation())
+    source.write_text(json.dumps(envelope([raw, native])))
+    builder.build(out, inp, now=NOW, web_dir=None, hot_archive_dir=None)
+    data = out / 'data'
+    assert set(read(data / 'id-index.json')) == {native['id'], raw['id']}
+    [published] = read(data / 'bloggers.json')['items']
+    assert published['id'] == raw['id']
+    assert published['title'] == '合成译文标题'
+    assert published['summary'] == '合成译文摘要'
+    assert published['body'] == ''
+    assert published['blocks'] == []
+    assert published['translation']['body'] == ''
+    assert all('secret untranslated prose' not in path.read_text()
+               and 'Untranslated English block' not in path.read_text()
+               for path in data.rglob('*.json'))
 
 
 @pytest.mark.parametrize('case', ['localized-blog-preview', 'pasted-english-article', 'short-blog', 'long-untitled-post'])
