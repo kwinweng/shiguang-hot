@@ -1,6 +1,59 @@
 {
   "hours": [
     {
+      "hour": "2026-12-06 10:00",
+      "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-06",
+          "hot": false,
+          "hour": "2026-12-06 10:00",
+          "id": "ce48e3e2f477752bdf6b",
+          "image": "media/freechinese/113798_1.webp",
+          "link": "https://t.me/freechinese/113798",
+          "source": "freechinese",
+          "source_name": "FREE 中文",
+          "summary": "“我草你的”",
+          "text": "“我草你的”",
+          "time": "2026-12-06T10:33:30+08:00",
+          "title": "“我草你的”",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-06",
+          "hot": false,
+          "hour": "2026-12-06 10:00",
+          "id": "0e3315aff11bac18ee16",
+          "image": "media/zaihuapd/45590_1.webp",
+          "link": "https://t.me/zaihuapd/45590",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "《我的世界》官方宣布，“Deep Freeze”更新将于 12 月 8 日上线，新增冰洞生物群系和冻结僵尸变体“frostbite”，后者会向玩家投掷冰球。冰洞中还有冰锥、冰晶，以及站久了会裂开、让人掉进裂隙的脆冰。\n\n更新同时加入浮冰与雪砖方块、整套方解石方块（含柱子），以及由 Hyper Potions 作曲的新音乐唱片和唱片机播放列表功能：在唱片机上方放置箱子并放入多张唱片，即可连续播放。\n\nMinecraft\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "《我的世界》官方宣布，“Deep Freeze”更新将于 12 月 8 日上线，新增冰洞生物群系和冻结僵尸变体“frostbite”，后者会向玩家投掷冰球。冰洞中还有冰锥、冰晶，以及站久了会裂开、让人掉进裂隙的脆冰。\n\n更新同时加入浮冰与雪砖方块、整套方解石方块（含柱子），以及由 Hyper Potions 作曲的新音乐唱片和唱片机播放列表功能：在唱片机上方放置箱子并放入多张唱片，即可连续播放。\n\nMinecraft\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-06T10:31:46+08:00",
+          "title": "《我的世界》“Deep Freeze”更新定于 12 月 8 日上线",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-06",
+          "hot": false,
+          "hour": "2026-12-06 10:00",
+          "id": "bd8089023ef6ed91c7bc",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33555",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "英国对外情报机构MI6负责人Blaise Metreweli近日在卡塔尔多哈发表讲话时发出警告，称人工智能的快速发展带来了“前所未有的危险”，且这一风险是真实存在的。他呼吁西方国家与中国之间建立人工智能危机热线，以有效应对相关潜在威胁，并敦促各国政府和企业为未来即将发生的重大变革做好准备。\n\n—— 彭博社",
+          "text": "英国对外情报机构MI6负责人Blaise Metreweli近日在卡塔尔多哈发表讲话时发出警告，称人工智能的快速发展带来了“前所未有的危险”，且这一风险是真实存在的。他呼吁西方国家与中国之间建立人工智能危机热线，以有效应对相关潜在威胁，并敦促各国政府和企业为未来即将发生的重大变革做好准备。\n\n—— 彭博社",
+          "time": "2026-12-06T10:24:03+08:00",
+          "title": "军情六处呼吁与中国建立人工智能危机热线以应对“前所未有的危险”",
+          "type": "telegram"
+        }
+      ]
+    },
+    {
       "hour": "2026-12-06 09:00",
       "messages": [
         {
@@ -36503,7 +36556,7 @@
           "hot": false,
           "hour": "2026-11-22 10:00",
           "id": "ae5c819ff63d8c149429",
-          "image": "media/freechinese/113507_1.webp",
+          "image": "",
           "link": "https://t.me/freechinese/113507",
           "source": "freechinese",
           "source_name": "FREE 中文",
@@ -79661,7 +79714,7 @@
         {
           "category": "科技",
           "day": "2026-11-06",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-06 15:00",
           "id": "a99d2b8b31ef91c08891",
           "image": "",
@@ -80678,7 +80731,7 @@
         {
           "category": "财经",
           "day": "2026-11-06",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-06 10:00",
           "id": "848af2a7f060a898e218",
           "image": "",
@@ -80710,7 +80763,7 @@
         {
           "category": "科技",
           "day": "2026-11-06",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-06 10:00",
           "id": "c1b24e4042f381bc171e",
           "image": "",
@@ -164882,6 +164935,54 @@
   ],
   "messages": [
     {
+      "category": "其他",
+      "day": "2026-12-06",
+      "hot": false,
+      "hour": "2026-12-06 10:00",
+      "id": "ce48e3e2f477752bdf6b",
+      "image": "media/freechinese/113798_1.webp",
+      "link": "https://t.me/freechinese/113798",
+      "source": "freechinese",
+      "source_name": "FREE 中文",
+      "summary": "“我草你的”",
+      "text": "“我草你的”",
+      "time": "2026-12-06T10:33:30+08:00",
+      "title": "“我草你的”",
+      "type": "telegram"
+    },
+    {
+      "category": "科技",
+      "day": "2026-12-06",
+      "hot": false,
+      "hour": "2026-12-06 10:00",
+      "id": "0e3315aff11bac18ee16",
+      "image": "media/zaihuapd/45590_1.webp",
+      "link": "https://t.me/zaihuapd/45590",
+      "source": "zaihuapd",
+      "source_name": "在花科技圈",
+      "summary": "《我的世界》官方宣布，“Deep Freeze”更新将于 12 月 8 日上线，新增冰洞生物群系和冻结僵尸变体“frostbite”，后者会向玩家投掷冰球。冰洞中还有冰锥、冰晶，以及站久了会裂开、让人掉进裂隙的脆冰。\n\n更新同时加入浮冰与雪砖方块、整套方解石方块（含柱子），以及由 Hyper Potions 作曲的新音乐唱片和唱片机播放列表功能：在唱片机上方放置箱子并放入多张唱片，即可连续播放。\n\nMinecraft\n\n🌸 科技圈· 茶馆 · 投稿",
+      "text": "《我的世界》官方宣布，“Deep Freeze”更新将于 12 月 8 日上线，新增冰洞生物群系和冻结僵尸变体“frostbite”，后者会向玩家投掷冰球。冰洞中还有冰锥、冰晶，以及站久了会裂开、让人掉进裂隙的脆冰。\n\n更新同时加入浮冰与雪砖方块、整套方解石方块（含柱子），以及由 Hyper Potions 作曲的新音乐唱片和唱片机播放列表功能：在唱片机上方放置箱子并放入多张唱片，即可连续播放。\n\nMinecraft\n\n🌸 科技圈· 茶馆 · 投稿",
+      "time": "2026-12-06T10:31:46+08:00",
+      "title": "《我的世界》“Deep Freeze”更新定于 12 月 8 日上线",
+      "type": "telegram"
+    },
+    {
+      "category": "科技",
+      "day": "2026-12-06",
+      "hot": false,
+      "hour": "2026-12-06 10:00",
+      "id": "bd8089023ef6ed91c7bc",
+      "image": "",
+      "link": "https://t.me/xhqcankao/33555",
+      "source": "xhqcankao",
+      "source_name": "风向旗参考快讯",
+      "summary": "英国对外情报机构MI6负责人Blaise Metreweli近日在卡塔尔多哈发表讲话时发出警告，称人工智能的快速发展带来了“前所未有的危险”，且这一风险是真实存在的。他呼吁西方国家与中国之间建立人工智能危机热线，以有效应对相关潜在威胁，并敦促各国政府和企业为未来即将发生的重大变革做好准备。\n\n—— 彭博社",
+      "text": "英国对外情报机构MI6负责人Blaise Metreweli近日在卡塔尔多哈发表讲话时发出警告，称人工智能的快速发展带来了“前所未有的危险”，且这一风险是真实存在的。他呼吁西方国家与中国之间建立人工智能危机热线，以有效应对相关潜在威胁，并敦促各国政府和企业为未来即将发生的重大变革做好准备。\n\n—— 彭博社",
+      "time": "2026-12-06T10:24:03+08:00",
+      "title": "军情六处呼吁与中国建立人工智能危机热线以应对“前所未有的危险”",
+      "type": "telegram"
+    },
+    {
       "category": "财经",
       "day": "2026-12-06",
       "hot": false,
@@ -199911,7 +200012,7 @@
       "hot": false,
       "hour": "2026-11-22 10:00",
       "id": "ae5c819ff63d8c149429",
-      "image": "media/freechinese/113507_1.webp",
+      "image": "",
       "link": "https://t.me/freechinese/113507",
       "source": "freechinese",
       "source_name": "FREE 中文",
@@ -241364,7 +241465,7 @@
     {
       "category": "科技",
       "day": "2026-11-06",
-      "hot": false,
+      "hot": true,
       "hour": "2026-11-06 15:00",
       "id": "a99d2b8b31ef91c08891",
       "image": "",
@@ -242356,7 +242457,7 @@
     {
       "category": "财经",
       "day": "2026-11-06",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-06 10:00",
       "id": "848af2a7f060a898e218",
       "image": "",
@@ -242388,7 +242489,7 @@
     {
       "category": "科技",
       "day": "2026-11-06",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-06 10:00",
       "id": "c1b24e4042f381bc171e",
       "image": "",
@@ -322947,5 +323048,5 @@
     }
   ],
   "sample": false,
-  "updated": "2026-12-06T10:05:18.301969+08:00"
+  "updated": "2026-12-06T11:05:20.166982+08:00"
 }
