@@ -211,7 +211,7 @@ def _hotsearch_text(text, *, required=False):
 def requires_chinese_release(item):
     """Return True when a news/post item is foreign or untranslated and needs the strict release gate."""
     lang_prefix = (item.get('lang') or '').lower().split('-', 1)[0]
-    if lang_prefix and lang_prefix not in ('zh', 'mul'):
+    if lang_prefix and lang_prefix not in ('zh', 'mul', 'und'):
         return True
     if lang_prefix == 'mul' and item.get('translated') is True:
         return True
@@ -242,6 +242,17 @@ def requires_chinese_release(item):
         keep_summary and any(chinese_text(line) for text in (item.get('body'), *_block_texts(item.get('blocks')))
                              if isinstance(text, str) for line in text.splitlines()))
     return not (keep_title and keep_summary and keep_body)
+
+
+def _has_media(item, blocks):
+    blogger = item.get('blogger')
+    media = blogger.get('media') if isinstance(blogger, dict) else None
+    return bool(
+        (isinstance(item.get('image'), dict) and item['image'].get('url'))
+        or (isinstance(item.get('image_local'), dict) and item['image_local'].get('path'))
+        or (isinstance(media, list) and any(isinstance(m, dict) and m.get('url') for m in media))
+        or any(isinstance(b, dict) and b.get('type') == 'img' and b.get('src') for b in blocks)
+    )
 
 
 def _fields(row, *keys):
@@ -348,13 +359,14 @@ def site_item(item):
             blogger = item.get('blogger')
             quote = blogger.get('quote') if isinstance(blogger, dict) else None
             quote_text = quote.get('text') if isinstance(quote, dict) else None
-            excerpts = (summary, *body.splitlines(), *_block_texts(blocks), quote_text)
+            safe_quote_text = quote_text if chinese_text(quote_text) else None
+            excerpts = (summary, *body.splitlines(), *_block_texts(blocks), safe_quote_text)
             title = next((summary_of(text) for text in excerpts if has_chinese_body(text)), '')
             if not has_chinese_body(summary):
                 summary = title
         if _repo_title(item) and title in (None, '', source_title) and chinese_text(summary):
             title = f'{source_title} · {summary}'
-        if not has_text(title):
+        if not has_text(title) and not (untitled and _has_media(item, blocks)):
             return None
         localized = False
     else:

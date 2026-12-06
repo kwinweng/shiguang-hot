@@ -347,3 +347,40 @@ def test_sitemap_rejects_malformed_base(tmp_path, base):
     with pytest.raises(ValueError, match='public_base'):
         builder._write_exports(tmp_path, [], base)
     assert not list(tmp_path.iterdir())
+
+
+def test_und_quote_and_media_only_posts_remain_public_without_leaking_english(publish):
+    und_quote = post(401, url='https://example.test/x/401', lang='und', title='', summary='', body='', image=None)
+    und_quote['blogger'] = {**und_quote['blogger'], 'media': [],
+                            'quote': {'handle': 'peer', 'text': '转发一条中文引用内容，含 Claude Code 说明。'}}
+
+    und_media = post(402, url='https://example.test/x/402', lang='und', title='', summary='', body='',
+                     image={'url': 'https://img.test/x402.png', 'alt': 'Untranslated English alt text'})
+    und_media['blogger'] = {
+        **und_media['blogger'],
+        'media': [{'type': 'image', 'url': 'https://img.test/x402.png', 'alt': 'Untranslated English media alt'}],
+        'quote': {'handle': 'en', 'text': 'This untranslated English quote must be stripped.'},
+    }
+
+    zh_media = post(403, id='weibo-u1:403', source_id='weibo-u1', url='https://weibo.com/u1/403',
+                    lang='zh', title='', summary='', body='', image={'url': 'https://img.test/wb403.png'})
+    zh_media['blogger'] = {'platform': 'weibo', 'handle': 'u1', 'display_name': '微博博主',
+                           'media': [{'type': 'image', 'url': 'https://img.test/wb403.png'}], 'quote': None}
+
+    und_en_quote = post(404, url='https://example.test/x/404', lang='und', title='', summary='', body='', image=None)
+    und_en_quote['blogger'] = {**und_en_quote['blogger'], 'media': [],
+                               'quote': {'handle': 'en', 'text': 'Only an untranslated English quote here.'}}
+
+    output = publish(und_quote, und_media, zh_media, und_en_quote)
+    assert set(index(output)) == {und_quote['id'], und_media['id'], zh_media['id']}
+    bloggers = {row['id']: row for row in json.loads((output / 'data/bloggers.json').read_text())['items']}
+    assert bloggers[und_quote['id']]['title'] == ''
+    assert bloggers[und_quote['id']]['blogger']['quote']['text'] == '转发一条中文引用内容，含 Claude Code 说明。'
+    assert bloggers[und_media['id']]['title'] == ''
+    assert bloggers[und_media['id']]['blogger']['quote'] is None
+    assert 'alt' not in bloggers[und_media['id']]['image']
+    assert bloggers[zh_media['id']]['title'] == ''
+    assert ElementTree.parse(output / 'rss.xml').getroot().tag == 'rss'
+    exported = public_text(output)
+    assert 'Untranslated English' not in exported
+    assert 'untranslated English quote' not in exported
