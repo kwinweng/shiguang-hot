@@ -138,18 +138,120 @@ def test_distinct_source_titles_do_not_fold_when_their_translations_match(publis
 def test_bracketed_english_cannot_win_url_dedup_and_product_name_is_kept(publish):
     held_title = '发布说明（Stop!）'
     native_title = '苹果为 Apple Watch 推出新功能'
-    held = post(1, title=held_title)
+    held = post(1, title='Synthetic headline', body='The original reports several facts.',
+                lang='en', translated=True, translation=translated(title=held_title))
     ready = post(2, title='Synthetic headline', body='The original reports several facts.',
                  lang='en', translated=True, translation=translated())
     native = news('tnews365', 'current', 3, title=native_title, body='合成完整正文。', web_body_pending=True)
     hot = hotsearch()
-    hot['providers'][0]['items'] += [dict(rank=rank, title=title, url=f'https://example.test/{rank}')
-                                    for rank, title in [(14, held_title), (15, native_title)]]
+    hot['providers'][0]['items'].append(dict(rank=15, title=native_title, url='https://example.test/15'))
     output = publish(held, ready, native, hot=hot)
     assert set(index(output)) == {native['id'], ready['id']}
     public = public_text(output)
     assert held_title not in public
     assert native_title in (output / 'data/hotsearch.json').read_text()
+
+
+def test_native_chinese_news_defaults_are_all_published(publish):
+    cases = [
+        news('tnews365', 'current', 101, title='Claude Code 发布新版本'),
+        news('tnews365', 'current', 102, title='iPhone 17 Pro Max 首发评测'),
+        news('tnews365', 'current', 103, title='Node.js 24 发布'),
+        news('tnews365', 'current', 104, title='美国 U.S. 经济数据'),
+        news('tnews365', 'current', 105, title='苹果发布 Vision Pro 2'),
+        news('tnews365', 'current', 106, title='特斯拉 Model Y 降价'),
+        news('tnews365', 'current', 107, title='GitHub Copilot 新功能'),
+        news('tnews365', 'current', 108, body='合成正文说明。\n频道：@tnews365'),
+        news('tnews365', 'current', 109, body='合成正文说明。\nvia Reuters'),
+        news('tnews365', 'current', 110, body='合成正文说明。\n来源：The Verge'),
+        news('tnews365', 'current', 111, body='合成正文说明。\n#Apple #iPhone'),
+        news('tnews365', 'current', 112, body='新版 VS Code 支持 Copilot Chat。'),
+        news('tnews365', 'current', 113, body='他说："This is great."'),
+        news('tnews365', 'current', 114, title='Node.js 24 安装指南',
+             body='安装命令如下。\nnpm install next',
+             blocks=[{'type': 'p', 'text': '安装命令如下。'},
+                     {'type': 'pre', 'text': 'npm install next && node server.js'}]),
+    ]
+    output = publish(*cases)
+    expected = {item['id'] for item in cases}
+    search = json.loads((output / 'data/search-index.json').read_text())
+    assert set(index(output)) == expected
+    assert {entry['id'] for entry in search['entries']} == expected
+
+
+def test_native_chinese_blogger_posts_with_products_quotes_and_code_remain_public(publish):
+    product_post = post(10, url='https://example.test/post-10', title='',
+                        summary='今天试用了 Claude Code，感觉不错。', body='今天试用了 Claude Code，感觉不错。')
+    code_post = post(11, url='https://example.test/post-11', title='Node.js 24 实践笔记',
+                     summary='新版 VS Code 支持 Copilot Chat。',
+                     body='新版 VS Code 支持 Copilot Chat。\n他说："This is great."',
+                     blocks=[{'type': 'p', 'text': '新版 VS Code 支持 Copilot Chat。'},
+                             {'type': 'pre', 'text': 'const server = createServer((req, res) => res.end("ok"));'}])
+    discussed = post(12, url='https://example.test/post-12', title='Claude Code 体验总结',
+                     summary='分享使用体会。', body='分享使用体会。')
+    discussed['blogger'] = {
+        **discussed['blogger'],
+        'quote': {'handle': 'peer', 'text': '今天试用了 Claude Code，感觉不错。'},
+        'comments': [
+            {'handle': 'cn', 'text': '新版 VS Code 支持 Copilot Chat。'},
+            {'handle': 'en', 'text': 'This entire English comment should still be stripped.'},
+        ],
+    }
+    output = publish(product_post, code_post, discussed)
+    assert set(index(output)) == {product_post['id'], code_post['id'], discussed['id']}
+    bloggers = {row['id']: row for row in json.loads((output / 'data/bloggers.json').read_text())['items']}
+    assert bloggers[discussed['id']]['blogger']['quote']['text'] == '今天试用了 Claude Code，感觉不错。'
+    assert [c['text'] for c in bloggers[discussed['id']]['blogger']['comments']] == ['新版 VS Code 支持 Copilot Chat。']
+    assert 'should still be stripped' not in public_text(output)
+
+
+def test_native_chinese_hotsearch_defaults_remain_public_while_english_prose_is_held(publish):
+    defaults = ['iPhone 17 Pro Max 首发', 'Claude Code 爆火', 'BLACKPINK', 'T1 vs BLG']
+    hot = hotsearch()
+    for offset, title in enumerate(defaults, start=14):
+        hot['providers'][0]['items'].append({'rank': offset, 'title': title, 'url': f'https://example.test/hot/{offset}'})
+    hot['providers'][0]['items'].append({'rank': 20, 'title': 'Keep the original in English',
+                                         'url': 'https://example.test/hot/en'})
+    output = publish(hot=hot)
+    rendered = json.loads((output / 'data/hotsearch.json').read_text())
+    titles = {item['title'] for item in rendered['providers'][0]['items']}
+    assert set(defaults) <= titles
+    assert 'Keep the original in English' not in titles
+
+
+def test_foreign_untranslated_and_partial_translations_remain_blocked(publish):
+    blocked = [
+        news('bbc-world', 'current', 201, title='English headline', summary='English summary',
+             body='Full English article body.', lang='en'),
+        news('tnews365', 'current', 202, title='English TG headline', summary='English TG summary',
+             body='Full English TG body.', lang='en'),
+        post(203, url='https://example.test/b203', title='English post', summary='English summary',
+             body='Full English post body.', lang='en'),
+        post(204, url='https://example.test/b204', title='', summary='English summary without Chinese.',
+             body='', lang='zh'),
+        post(205, url='https://example.test/b205', title='English headline', summary='English summary',
+             body='This article has two English sentences.', lang='en', translated=True,
+             translation=translated(body='第一句译文。This sentence stayed in English.')),
+    ]
+    output = publish(*blocked)
+    assert index(output) == {}
+
+
+def test_published_subscription_preview_has_no_public_body(publish):
+    from rebang.bloggers.subscriptions import translate_preview
+
+    raw = post(301, id='blog-toodaylab:301', source_id='blog-toodaylab',
+               url='https://www.toodaylab.com/posts/301', title='理想生活实验室合成标题',
+               summary='原生中文预览摘要。', body='不应公开的原始正文段落。',
+               blocks=[{'type': 'p', 'text': '不应公开的正文块。'}])
+    raw['blogger'] = {**raw['blogger'], 'platform': 'blog', 'handle': 'toodaylab'}
+    preview = translate_preview(raw, 'native_chinese')
+    output = publish(preview)
+    [published] = json.loads((output / 'data/bloggers.json').read_text())['items']
+    assert published['id'] == raw['id']
+    assert published['body'] == ''
+    assert published['blocks'] == []
+    assert '不应公开' not in public_text(output)
 
 
 @pytest.mark.parametrize('fields', [

@@ -123,17 +123,17 @@ def test_release_checks_full_source_and_real_post_translation(case):
     assert (site_item(raw) is not None) is expected
 
 
-def test_native_telegram_keeps_products_in_chinese_renditions(tmp_path, monkeypatch):
+def test_native_telegram_product_names_and_tags_remain_public(tmp_path, monkeypatch):
     items = [news('zaihuapd', 'tech-ai', index, title=text, summary=text, body=text)
              for index, text in enumerate(('iPhone 17 Pro Max', 'GitHub Copilot Workspace',
-                                           '#OpenAI #GPT5', '苹果发布 VisionPro'))]
+                                           '#OpenAI #GPT5', 'Apple Vision Pro 2 发布'))]
     inp, out, archive = tmp_path / 'in', tmp_path / 'out', tmp_path / 'archive'
     inp.mkdir()
     (inp / 'input.json').write_text(json.dumps(envelope(items)))
     monkeypatch.setattr(builder, '_run_archive', lambda items, dest, report: build_archive(items, dest, archive))
     builder.build(out, inp, now=NOW, web_dir=None, hot_archive_dir=None)
-    assert set(read(out / 'data/id-index.json')) == {items[-1]['id']}
-    assert {entry['title'] for entry in read(out / 'data/search-index.json')['entries']} == {items[-1]['title']}
+    assert set(read(out / 'data/id-index.json')) == {item['id'] for item in items}
+    assert {entry['title'] for entry in read(out / 'data/search-index.json')['entries']} == {item['title'] for item in items}
 
 
 def test_old_merged_reference_does_not_publish_held_item(tmp_path, monkeypatch):
