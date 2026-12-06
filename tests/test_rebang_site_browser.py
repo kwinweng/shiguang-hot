@@ -652,8 +652,8 @@ class SiteBrowserTests(unittest.TestCase):
         self.scroll_to_end('#channelRoot')   # 并入时事的 bbc-world:1 排在时事最后（页 3）
         self.page.locator('.ch-sec[data-ch=current] .feed-row[data-id="bbc-world:1"]').click()
         self.assertIn('机器翻译', self.page.locator('#articleBody').inner_text())
-        self.assertIn('正文待译', self.page.locator('#articleBody').inner_text())
-        self.assertEqual(self.page.locator('#articleBody [data-art-orig]').count(), 0)
+        self.assertIn('合成中文正文', self.page.locator('#articleBody').inner_text())
+        self.assertNotIn('正文待译', self.page.locator('#articleBody').inner_text())
         self.page.locator('#btnBack').click()
         self.page.wait_for_timeout(300)
         self.assertEqual(self.channel_index(), 0, '返回后回到刚才的时事位置')
@@ -1200,15 +1200,14 @@ class SiteBrowserTests(unittest.TestCase):
         self.page.wait_for_timeout(400)
         self.assertEqual(self.page.locator('#channelRoot').get_attribute('data-cur'), 'current')
 
-    def test_web_news_body_does_not_default_to_original_when_translation_is_pending(self):
+    def test_published_web_news_opens_on_full_chinese_translation(self):
         self.open('#/item/bbc-world%3A1')
         body = self.page.locator('#articleBody')
-        body.locator('.art-pending').wait_for()
-        self.assertIn('合成译文摘要', body.inner_text())
+        body.get_by_text('合成中文正文', exact=False).wait_for()
+        self.assertIn('合成译文标题', body.inner_text())
         original = 'This is the original English news article.'
         self.assertNotIn(original, body.inner_text())
-        self.assertIn('正文待译', body.inner_text())
-        self.assertEqual(body.get_by_role('button', name='看原文').count(), 0)
+        self.assertNotIn('正文待译', body.inner_text())
         self.assertNotIn(original, body.inner_html())
 
     def test_search_detail_navigation_crosses_unrendered_batches(self):
