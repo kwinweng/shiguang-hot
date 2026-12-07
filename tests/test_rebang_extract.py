@@ -1,7 +1,7 @@
 """rebang.extract: public page extraction, cache, fallback. No network."""
 import tempfile
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from rebang.extract import apply_extraction, extract_html, is_public_article_url, should_extract
 
@@ -148,3 +148,151 @@ class TelegraphTests(unittest.TestCase):
         self.assertNotIn('extract_url', item)            # 不写进成品
         self.assertNotIn('image', item)                   # 已有本地预览图，不换成外站图
         self.assertNotIn('blocks', plain)
+
+
+def test_paywall_beyond_first_400_chars_is_an_unpublishable_preview():
+    # Mirror real Substack truncated previews (2.6k-4.5k chars) where paywall cues appear well past 400 chars.
+    text = 'The preview reports in considerable detail on recent changes in market liquidity. ' * 40
+    assert len(text) > 3000
+    banner = '<div class="subscribe"><p>Subscribe to continue reading the rest of this article.</p></div>'
+    substack_box = (
+        '<div class="paywall" data-testid="paywall">'
+        '<h2 class="paywall-title">This post is for paid subscribers</h2>'
+        '<p>Already a paid subscriber? Sign in</p></div>'
+    )
+    for marker in (
+        banner,
+        substack_box,
+        '<p>This post is for paid subscribers</p>',
+        '<p>Already a paid subscriber? Sign in</p>',
+        '<p>其余内容仅供付费订阅者阅读。</p>',
+    ):
+        html = f'<html><body><article><p>{text}</p>{marker}</article></body></html>'
+        assert extract_html(html, 'https://example.invalid/preview') is None
+    # Substack post JSON audience=only_paid is rejected even without visible banner text.
+    audience_paid = (
+        '<html><head><script>window._preloads = JSON.parse("{\\"post\\":{\\"audience\\":\\"only_paid\\"}}");</script></head>'
+        f'<body><article><p>{text}</p></article></body></html>'
+    )
+    assert extract_html(audience_paid, 'https://example.invalid/paid-json') is None
+    # Free Substack post (audience=everyone) must pass even if comments are paid-only or footer mentions subscribe.
+    audience_free = (
+        '<html><head><script>window._preloads = JSON.parse('
+        '"{\\"post\\":{\\"audience\\":\\"everyone\\",\\"write_comment_permissions\\":\\"only_paid\\"}}");</script></head>'
+        f'<body><article><p>{text}</p></article><footer>Subscribe to read our newsletter</footer></body></html>'
+    )
+    assert extract_html(audience_free, 'https://example.invalid/free-json')
+    free = f'<article><p>{text}</p></article><footer>Subscribe to read our newsletter</footer>'
+    assert extract_html(free, 'https://example.invalid/free')
+    sibling = f'<main><article><p>{text}</p></article>{banner}</main>'
+    assert extract_html(sibling, 'https://example.invalid/preview') is None
+    sibling_dom = f'<main><article><p>{text}</p></article><div class="paywall"><p>Members only</p></div></main>'
+    assert extract_html(sibling_dom, 'https://example.invalid/preview-dom') is None
+    expanded = '<p>Subscribe to get access to the rest of this post</p>'
+    assert extract_html(f'<article><p>{text}</p>{expanded}</article>', 'https://example.invalid/preview') is None
+    quote = '<blockquote>Subscribe to read the rest of this post</blockquote>'
+    assert extract_html(f'<article><p>{text}</p>{quote}</article>', 'https://example.invalid/free')
+    assert extract_html(f'<article><p>{text} The button says Subscribe to read.</p></article>', TELEGRAPH_URL)
+
+
+def test_old_success_cache_cannot_reintroduce_explicit_paid_preview(tmp_path):
+    from rebang.chinese_news import public_item, site_item
+    from rebang.extract import ExtractCache
+    from tests.rebang_site_testdata import NOW, news
+
+    item = news('chattymoney', 'finance', 1, title='合成财经条目', summary='简短摘要。', body='简短摘要。', lang='zh')
+    cache = ExtractCache(tmp_path / 'pages.json')
+    cache.put(item['url'], {'ok': True, 'body': '合成中文文章。' * 120 + 'Subscribe to continue reading.'})
+    cache.save()
+    apply_extraction([item], tmp_path, now=NOW, fetch=False)
+    assert item['web_body_source'] == 'paid_preview'
+    assert public_item(item) is None
+    assert site_item(item) is None
+    assert cache.get(item['url'])['ok']  # Fixture object is not mutated; persisted copy is invalidated below.
+    assert ExtractCache(tmp_path / 'pages.json').get(item['url'])['error'] == 'paid_preview'
+
+
+def test_finance_long_native_rss_needs_verified_article_before_release(tmp_path):
+    from rebang.chinese_news import public_item, site_item
+    from tests.rebang_site_testdata import NOW, news
+
+    body = '该合成预览解释市场的流动性变化。' * 80
+    item = news('chattymoney', 'finance', 1, title='合成财经稿', summary='合成摘要。', body=body, lang='zh')
+    opts = dict(now=NOW, require_full_sources={'chattymoney'})
+    offline = dict(item)
+    apply_extraction([offline], tmp_path, **opts)
+    assert offline['web_body_source'] == 'unverified_article'
+    assert public_item(offline) is None
+    assert site_item(offline) is None
+    paid = dict(item)
+    page = f'<article><p>{body}</p></article><div>Subscribe to continue reading.</div>'
+    report = apply_extraction([paid], tmp_path, fetch=True, http_get=lambda *_: page, **opts)
+    assert report['fetched'] == 1
+    assert paid['web_body_source'] == 'paid_preview'
+    assert public_item(paid) is None
+    assert site_item(paid) is None
+    full = dict(item, url='https://example.invalid/full')
+    apply_extraction([full], tmp_path, fetch=True, http_get=lambda *_: f'<article><p>{body}</p></article>', **opts)
+    assert full['web_body_source'] == 'article'
+    assert public_item(full) is not None
+    assert site_item(full) is not None
+    cached = dict(item, url=full['url'])
+    apply_extraction([cached], tmp_path, **opts)
+    assert cached['web_body_source'] == 'article'
+    assert public_item(cached) is not None
+    assert site_item(cached) is not None
+
+
+def test_explicit_paywall_survives_native_preview_and_offline_cache(tmp_path):
+    from rebang.chinese_news import public_item, site_item
+    from tests.rebang_site_testdata import NOW, news
+
+    marker = '其余内容仅供付费订阅者阅读。'
+    body = '该合成预览解释市场的流动性变化。' * 40
+    native = news('chattymoney', 'finance', 1, title='合成付费财经稿', summary='合成预告。',
+                  body='合成文章开头。', lang='zh')
+    page = f'<article><p>{body}</p><p>{marker}</p></article>'
+    first = dict(native)
+    apply_extraction([first], tmp_path, now=NOW, fetch=True, http_get=lambda *_: page)
+    assert first['web_body_source'] == 'paid_preview'
+    assert public_item(first) is None
+    assert site_item(first) is None
+    cached = dict(native)
+    apply_extraction([cached], tmp_path, now=NOW, fetch=False)
+    assert public_item(cached) is None
+    assert site_item(cached) is None
+    late = NOW + timedelta(days=2)
+    long_summary = dict(native, summary=body[:500], body=body[:500])
+    ambiguous = '<article><p>' + body[:520] + '</p></article>'
+    apply_extraction([long_summary], tmp_path, now=late, fetch=True, http_get=lambda *_: ambiguous)
+    assert public_item(long_summary) is None
+    assert site_item(long_summary) is None
+    later_cached = dict(native)
+    apply_extraction([later_cached], tmp_path, now=late, fetch=False)
+    assert public_item(later_cached) is None
+    assert site_item(later_cached) is None
+    long_rss = dict(native, url='https://example.invalid/rss-only', body=body * 2 + marker)
+    apply_extraction([long_rss], tmp_path, now=NOW, fetch=False)
+    assert public_item(long_rss) is None
+    assert site_item(long_rss) is None
+
+
+def test_http_request_uses_standard_desktop_user_agent(monkeypatch):
+    import subprocess
+    from shiguang.ingest import http
+
+    seen = {}
+
+    def fake_run(cmd, capture_output=True, pass_fds=()):
+        seen['cmd'] = cmd
+        fd = pass_fds[0]
+        import os
+        os.write(fd, b'HTTP/1.1 200 OK\r\nContent-Type: application/rss+xml\r\n\r\n')
+        return subprocess.CompletedProcess(cmd, 0, stdout=b'<rss/>', stderr=b'')
+
+    monkeypatch.setattr(subprocess, 'run', fake_run)
+    resp = http.request('https://chattymoney.com/feed/')
+    assert resp.status == 200
+    ua_index = seen['cmd'].index('-A') + 1
+    assert seen['cmd'][ua_index] == http.UA
+    assert 'Chrome/' in http.UA and 'AppleWebKit/' in http.UA

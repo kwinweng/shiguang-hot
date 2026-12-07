@@ -694,7 +694,8 @@ def apply_translation(items, translator, cache=None):
     done, changed = 0, False
     for item in items:
         web = is_web_news(item)
-        if item['lang'].startswith('zh') or (web and not needs_translation(item)) or (not web and item['lang'] == 'und'):
+        if (item.get('web_body_source') in ('paid_preview', 'unverified_article') or item['lang'].startswith('zh')
+                or (web and not needs_translation(item)) or (not web and item['lang'] == 'und')):
             continue
         hit = store.get(key(item))
         body = (item.get('body') or '').strip()
@@ -854,9 +855,11 @@ def collect(now, *, fetch=False, db=None, media_root=None, cache=DEFAULT_CACHE, 
         translator = default_translator()
     from rebang.extract import apply_extraction
     extract_cache = Path(cache) / 'extract' if cache else Path(DEFAULT_CACHE) / 'extract'
-    extracted = apply_extraction(items, extract_cache, fetch=fetch, http_get=http_get or default_http_get, now=now)
+    finance_feeds = {cfg['id'] for slug, cfg in by_type.get('feed', ()) if slug == 'finance'}
+    extracted = apply_extraction(items, extract_cache, fetch=fetch, http_get=http_get or default_http_get, now=now,
+                                 require_full_sources=finance_feeds)
     for item in got:
-        if item['source_id'] != 'github-trending':
+        if item['source_id'] != 'github-trending' and item.get('web_body_source') is None:
             # Feed body is a preview in this pipeline; extraction supplies article blocks.
             item['web_body_source'] = 'article' if item.get('blocks') else 'summary' if item.get('body') else 'unknown'
     translated = apply_translation(items, translator, cache)

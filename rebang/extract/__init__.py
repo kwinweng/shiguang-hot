@@ -17,6 +17,7 @@ from bs4 import BeautifulSoup, Comment, NavigableString
 
 from rebang.bloggers.common import blocks_text, html_blocks
 from rebang.cache import save_cache
+from rebang.chinese_news import is_web_news
 
 # 需要登录或明显不是公开文章页的站点：不抓，沿用已有摘要。
 SKIP_HOSTS = frozenset({
@@ -72,7 +73,7 @@ def is_public_article_url(url):
     return True
 
 
-def should_extract(item, url=None):
+def should_extract(item, url=None, *, verify_page=False):
     """只处理公开文章页。已有长正文或公众号/博客 blocks 的不再抓。url：实际要抓的页（TG 条目给 Telegraph 链接）。"""
     if not is_public_article_url(url or item.get('url')):
         return False
@@ -81,7 +82,7 @@ def should_extract(item, url=None):
     if item.get('source_id') == 'github-trending':
         return False
     body = (item.get('body') or '').strip()
-    if len(body) >= HAVE_BODY_CHARS:
+    if not verify_page and len(body) >= HAVE_BODY_CHARS:
         return False
     return True
 
@@ -141,6 +142,23 @@ def _best_root(soup):
     return best or body
 
 
+# Explicit continuation/access language, not generic newsletter signup text.
+_PAID_CONTINUATION = re.compile(
+    r'\bsubscribe to (?:continue reading\b|unlock\b|read(?:[.!]|$| (?:the (?:full|rest)|more)\b)|'
+    r'get access to (?:the (?:full|rest)|this (?:post|article))\b)|'
+    r'(?:keep|continue) reading (?:with|by) (?:a |your )?subscription|'
+    r'(?:this|the full|the rest of this) (?:post|article|content) is (?:only )?for (?:paid|premium) (?:members|subscribers)|'
+    r'\balready a (?:paid|premium) subscriber\s*\?|'
+    r'(?:仅供|仅限)(?:付费|已付费)(?:会员|订阅者)|付费(?:订阅|后)(?:即可|以)?(?:继续)?阅读|订阅后(?:继续)?阅读',
+    re.I,
+)
+_PAYWALL_DOM_SEL = '.paywall, .paywall-title, .paywall-jump, [data-testid="paywall"], [data-component-name="Paywall"]'
+_SUBSTACK_POST_AUDIENCE = re.compile(
+    r'\\?"post\\?"\s*:\s*\{[^{}]{0,500}?\\?"audience\\?"\s*:\s*\\?"([^"\\]+)\\?"'
+)
+_AUDIENCE_ONLY_PAID = re.compile(r'\\?"audience\\?"\s*:\s*\\?"(?:only_paid|founding)\\?"')
+
+
 def _looks_like_gate(soup, text):
     title = (soup.title.get_text(' ', strip=True) if soup.title else '')[:200]
     head = f'{title}\n{text[:400]}'
@@ -150,17 +168,58 @@ def _looks_like_gate(soup, text):
         head, re.I))
 
 
+class _PaidPreview(Exception):
+    pass
+
+
+def _has_paid_cue(text):
+    return bool(_PAID_CONTINUATION.search(WS.sub(' ', text or '')))
+
+
+def _has_paid_audience(soup):
+    for tag in soup.find_all('script'):
+        text = tag.string or tag.get_text() or ''
+        if 'audience' not in text:
+            continue
+        post_match = _SUBSTACK_POST_AUDIENCE.search(text)
+        if post_match:
+            if post_match.group(1) in ('only_paid', 'founding'):
+                return True
+            continue
+        if _AUDIENCE_ONLY_PAID.search(text):
+            return True
+    return False
+
+
 def extract_html(html, url=''):
     """HTML → {body, blocks} 或 None。"""
+    try:
+        return _extract_html(html, url)
+    except _PaidPreview:
+        return None
+
+
+def _extract_html(html, url):
     if not html or not str(html).strip():
         return None
     soup = BeautifulSoup(html, 'lxml')
+    telegraph = is_telegraph_url(url)
+    if not telegraph and _has_paid_audience(soup):
+        raise _PaidPreview
     for tag in soup.find_all(['script', 'style', 'noscript']):
         tag.decompose()
-    telegraph = is_telegraph_url(url)
     root = (soup.select_one('article.tl_article_content, article#_tl_editor') if telegraph else None) or _best_root(soup)
     if root is None:
         return None
+    if not telegraph:
+        # Publishers can render the paywall below <article>, not inside it.
+        # Inspect the full article/main scope while excluding page chrome and quotations.
+        scope = root.find_parent(['main', 'article']) or root.find_parent(attrs={'role': 'main'}) or soup.body or soup
+        probe = BeautifulSoup(str(scope), 'lxml')
+        for tag in probe.select('nav, footer, [role="navigation"], [role="contentinfo"], blockquote, q'):
+            tag.decompose()
+        if probe.select(_PAYWALL_DOM_SEL) or _has_paid_cue(probe.get_text(' ', strip=True)):
+            raise _PaidPreview
     work = BeautifulSoup(str(root), 'lxml')
     _drop_noise(work)
     if telegraph:   # 标题、署名（频道名）详情页已单独显示，不在正文里重复
@@ -238,7 +297,8 @@ def _apply_hit(item, hit):
     return True
 
 
-def apply_extraction(items, cache_dir, *, fetch=False, http_get=None, now=None, limit=MAX_FETCH_PER_RUN):
+def apply_extraction(items, cache_dir, *, fetch=False, http_get=None, now=None, limit=MAX_FETCH_PER_RUN,
+                     require_full_sources=()):
     """给需要全文的条目补 body/blocks。返回统计。"""
     now = now or datetime.now(timezone.utc)
     if now.tzinfo is None:
@@ -249,12 +309,27 @@ def apply_extraction(items, cache_dir, *, fetch=False, http_get=None, now=None, 
     for item in items:
         # extract_url 只给抽取用（TG 消息里的 Telegraph 链接），不写进成品；条目链接仍是原消息
         url = item.pop('extract_url', None) or item.get('url')
-        if not should_extract(item, url):
+        web = is_web_news(item)
+        verify_page = web and item.get('source_id') in require_full_sources
+        if verify_page:
+            item['web_body_source'] = 'unverified_article'
+        if web and any(_has_paid_cue(item.get(field)) for field in ('title', 'summary', 'body')):
+            item['web_body_source'] = 'paid_preview'
+            continue
+        hit = cache.get(url) if url else None
+        if web and hit and hit.get('ok') and not hit.get('paid_checked') and _has_paid_cue(hit.get('body')):
+            hit = {'url': url, 'ok': False, 'error': 'paid_preview', 'fetched_at': iso}
+            cache.put(url, hit)
+        known_paid = bool(hit and hit.get('error') == 'paid_preview')
+        if web and known_paid:
+            item['web_body_source'] = 'paid_preview'
+        if not should_extract(item, url, verify_page=verify_page):
             continue
         report['considered'] += 1
-        hit = cache.get(url)
-        if hit and (hit.get('ok') or _fresh_fail(hit, now)):
+        if hit and ((hit.get('ok') and (not verify_page or hit.get('paid_checked'))) or _fresh_fail(hit, now)):
             if _apply_hit(item, hit):
+                if verify_page:
+                    item['web_body_source'] = 'article'
                 report['from_cache'] += 1
                 report['applied'] += 1
             elif not hit.get('ok'):
@@ -266,7 +341,9 @@ def apply_extraction(items, cache_dir, *, fetch=False, http_get=None, now=None, 
         try:
             raw = http_get(url, now)
             html = raw.decode('utf-8', 'replace') if isinstance(raw, (bytes, bytearray)) else str(raw or '')
-            got = extract_html(html, url)
+            got = _extract_html(html, url)
+        except _PaidPreview:
+            got, err = None, 'paid_preview'
         except Exception as ex:
             got, err = None, type(ex).__name__ + (f': {ex}' if str(ex) else '')
             if len(err) > 200:
@@ -275,12 +352,22 @@ def apply_extraction(items, cache_dir, *, fetch=False, http_get=None, now=None, 
             err = 'too_short' if not got else None
         report['fetched'] += 1
         if got:
-            cache.put(url, {'url': url, 'ok': True, 'body': got['body'], 'blocks': got['blocks'], 'fetched_at': iso})
-            if _apply_hit(item, cache.get(url)):
+            result = {'url': url, 'ok': True, 'body': got['body'], 'blocks': got['blocks'], 'fetched_at': iso,
+                      'paid_checked': web and not is_telegraph_url(url)}
+            if (not verify_page or result['paid_checked']) and _apply_hit(item, result):
+                if verify_page:
+                    item['web_body_source'] = 'article'
+                elif web and known_paid:
+                    item.pop('web_body_source', None)
                 report['applied'] += 1
             else:
+                if known_paid:
+                    result = {'url': url, 'ok': False, 'error': 'paid_preview', 'fetched_at': iso}
                 report['failed'] += 1
+            cache.put(url, result)
         else:
+            if web and (known_paid or err == 'paid_preview'):
+                item['web_body_source'] = err = 'paid_preview'
             cache.put(url, {'url': url, 'ok': False, 'error': err or 'extract_failed', 'fetched_at': iso})
             report['failed'] += 1
     save_cache(cache.save)
