@@ -2327,6 +2327,96 @@ class SiteBrowserTests(unittest.TestCase):
         self.page.keyboard.press('Control+k')
         self.page.wait_for_selector('#search-panel.on')
 
+    def test_touch_targets_44px_and_no_overlap_across_viewports(self):
+        """4 视口（桌面 / 折叠展开 / 常规手机 / 折叠外屏）深浅双模下，热区 ≥44×44px 且相邻零重叠、视觉不撑大。"""
+        check_js = """() => {
+            const visible = el => {
+                if (!el) return false;
+                const r = el.getBoundingClientRect();
+                const cs = getComputedStyle(el);
+                return r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden';
+            };
+            const hitBox = el => {
+                const r = el.getBoundingClientRect();
+                const cs = getComputedStyle(el, '::after');
+                const w = parseFloat(cs.width) || 0;
+                const h = parseFloat(cs.height) || 0;
+                const cx = r.left + r.width / 2;
+                const cy = r.top + r.height / 2;
+                return {
+                    hasAfter: cs.content !== 'none',
+                    bg: cs.backgroundColor,
+                    w, h,
+                    hostW: r.width, hostH: r.height,
+                    left: cx - w / 2, right: cx + w / 2,
+                    top: cy - h / 2, bottom: cy + h / 2,
+                };
+            };
+            const top = ['#healthEntry', '#btnRefresh', '#btnSearch']
+                .map(sel => {
+                    const el = document.querySelector(sel);
+                    return visible(el) ? { sel, ...hitBox(el) } : null;
+                }).filter(Boolean);
+            const tabs = Array.from(document.querySelectorAll('.tabbar button'))
+                .filter(visible)
+                .map((el, i) => ({ sel: `.tabbar button[${i}]`, ...hitBox(el) }));
+            const overlaps = [];
+            const pairCheck = arr => {
+                for (let i = 0; i < arr.length; i++) {
+                    for (let j = i + 1; j < arr.length; j++) {
+                        const ox = Math.min(arr[i].right, arr[j].right) - Math.max(arr[i].left, arr[j].left);
+                        const oy = Math.min(arr[i].bottom, arr[j].bottom) - Math.max(arr[i].top, arr[j].top);
+                        if (ox > 0.5 && oy > 0.5) overlaps.push([arr[i].sel, arr[j].sel, ox, oy]);
+                    }
+                }
+            };
+            const desk = document.querySelector('.desk-nav');
+            const topAll = [...top];
+            if (visible(desk)) {
+                const dr = desk.getBoundingClientRect();
+                topAll.push({ sel: '.desk-nav', left: dr.left, right: dr.right, top: dr.top, bottom: dr.bottom });
+            }
+            pairCheck(topAll);
+            pairCheck(tabs);
+            const pill = document.querySelector('.ch-pill');
+            if (visible(pill)) {
+                const pr = pill.getBoundingClientRect();
+                for (const t of top) {
+                    const ox = Math.min(t.right, pr.right) - Math.max(t.left, pr.left);
+                    const oy = Math.min(t.bottom, pr.bottom) - Math.max(t.top, pr.top);
+                    if (ox > 0.5 && oy > 0.5) overlaps.push([t.sel, '.ch-pill', ox, oy]);
+                }
+            }
+            return {
+                overflowX: document.documentElement.scrollWidth > window.innerWidth,
+                top, tabs, overlaps,
+            };
+        }"""
+        for w, h in ((1280, 800), (669, 840), (390, 844), (390, 660)):
+            for scheme in ('light', 'dark'):
+                with self.subTest(width=w, height=h, scheme=scheme):
+                    self.page.emulate_media(color_scheme=scheme)
+                    self.page.set_viewport_size({'width': w, 'height': h})
+                    self.open()
+                    res = self.page.evaluate(check_js)
+                    self.assertFalse(res['overflowX'], f'{w}×{h} {scheme} 不得横向溢出')
+                    self.assertEqual(res['overlaps'], [], f'{w}×{h} {scheme} 热区存在重叠: {res["overlaps"]}')
+                    self.assertEqual(len(res['top']), 3)
+                    for t in res['top'] + res['tabs']:
+                        self.assertTrue(t['hasAfter'], f'{t["sel"]} 缺少 ::after 触控热区')
+                        self.assertEqual(t['bg'], 'rgba(0, 0, 0, 0)', f'{t["sel"]} ::after 必须透明')
+                        self.assertGreaterEqual(t['w'], 43.9, f'{t["sel"]} 热区宽度不足 44px: {t["w"]}')
+                        self.assertGreaterEqual(t['h'], 43.9, f'{t["sel"]} 热区高度不足 44px: {t["h"]}')
+                    # 确认视觉尺寸未被热区撑大
+                    refresh = next(t for t in res['top'] if t['sel'] == '#btnRefresh')
+                    self.assertAlmostEqual(refresh['hostW'], 32.0, delta=0.5)
+                    self.assertAlmostEqual(refresh['hostH'], 32.0, delta=0.5)
+                    if w < 960:
+                        self.assertEqual(len(res['tabs']), 4)
+                        expected_tab_h = 32.0 if (w <= 480 and h <= 690) else 34.0
+                        for tb in res['tabs']:
+                            self.assertAlmostEqual(tb['hostH'], expected_tab_h, delta=0.5)
+
 
 if __name__ == '__main__':
     unittest.main()
