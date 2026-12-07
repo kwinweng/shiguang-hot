@@ -101,8 +101,9 @@ test('推文卡：没有互动数就不显示，不编数字', () => {
   assert.doesNotMatch(L.tweetCardHTML(post, true), /class="metrics"/);
   assert.doesNotMatch(L.tweetCardHTML(post, false), /class="metrics"/);
   const withM = {...post, blogger: {...post.blogger, metrics: {reply: 0, like: 12000}}};
-  assert.match(L.tweetCardHTML(withM, true), /<span class="metrics"><span class="n">.*1\.2万<\/span><span class="n">.*0<\/span><\/span>/);
-  assert.match(L.tweetCardHTML(withM, false), /class="metrics">.*0<em>回复<\/em><\/span><span>.*1\.2万<em>点赞<\/em><\/span><\/div>/);
+  assert.match(L.tweetCardHTML(withM, true), /<span class="metrics"><span class="n" data-metric="reply"[^>]*>.*0<\/span><span class="n" data-metric="like"[^>]*>.*1\.2万<\/span><\/span>/);
+  assert.doesNotMatch(L.tweetCardHTML(withM, true), /data-metric="repost"/);
+  assert.match(L.tweetCardHTML(withM, false), /class="metrics">.*0<em>回复<\/em><\/span><span data-metric="like">.*1\.2万<em>点赞<\/em><\/span><\/div>/);
   assert.doesNotMatch(L.tweetCardHTML(withM, false), /转发/);
 });
 

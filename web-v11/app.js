@@ -939,7 +939,7 @@
     const rows = list.map((c, i) => {
       const name = (c.display_name || '').trim() || '匿名';
       const reply = c.reply_to || c.reply_text ? `<div class="c-reply">${c.reply_to ? `<b>${L.esc(c.reply_to)}</b>` : ''}${c.reply_text ? `<span>${L.esc(c.reply_text)}</span>` : ''}</div>` : '';
-      const when = c.published_at ? `<span class="meta">${L.esc(L.fmtTime(c.published_at))}</span>` : '';
+      const when = c.published_at ? `<span class="meta">${L.esc(L.fmtListTime(c.published_at))}</span>` : '';
       const link = base && Number.isInteger(c.id) ? ` <a class="meta c-open" href="${L.esc(base)}?comment=${c.id}" target="_blank" rel="noopener">原楼</a>` : '';
       return `<div class="comment${i < list.length - COMMENT_FOLD ? ' c-fold' : ''}"><span class="av letter">${L.esc(name[0])}</span><div class="c-main"><div class="nm c-nm">${L.esc(name)}${c.reply_to ? ' <span class="meta">回复</span>' : ''} ${when}${link}</div>${reply}<div class="t-body">${L.esc(c.text)}</div></div></div>`;
     }).join('');
@@ -1549,6 +1549,14 @@
     if (navigator.share) { try { await navigator.share({title, url}); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
     toast(await copyText(url) ? '已复制这条的链接，可以粘贴分享。' : '没能复制链接，请长按卡片选「复制链接」再试。');
   }
+  function pulseClass(el, cls, ms) {
+    if (!el || REDUCE.matches || !ms) return;
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+    clearTimeout(el._pulseT);
+    el._pulseT = setTimeout(() => el.classList.remove(cls), ms + 30);
+  }
   function toggleFav(it) {
     const F = window.RebangFavorites;
     if (!F || !F.toggle) { toast('收藏功能还没接入。'); return; }
@@ -1557,7 +1565,10 @@
     if (mounted.favorites && mounted.favorites.refresh) mounted.favorites.refresh();
     const btn = $('#articleBody [data-favorite-button]');
     if (btn && articleId === it.id) { btn.classList.toggle('on', res.on); btn.textContent = res.on ? '取消收藏' : '收藏这条'; btn.setAttribute('aria-pressed', String(res.on)); }
-    if (articleId === it.id) syncArtFav();
+    if (articleId === it.id) {
+      syncArtFav();
+      if (res.on) { pulseClass($('#dFav'), 'is-pop', MOTION.base); if (btn) pulseClass(btn, 'is-pop', MOTION.base); }
+    }
     toast(res.on ? '已收藏，只存在这台设备的浏览器里。' : '已取消收藏。');
   }
   function openMenu(card) {
@@ -1798,7 +1809,7 @@
     const view = $('#zoomView'), stage = $('#zoomStage');
     $('#zoomPrev').onclick = ev => { ev.stopPropagation(); zoomGo(zoom.i - 1); };
     $('#zoomNext').onclick = ev => { ev.stopPropagation(); zoomGo(zoom.i + 1); };
-    view.addEventListener('click', ev => { if (ev.target === view || ev.target === stage || ev.target === stage.querySelector('img') && zoom.scale <= 1) { /* tap handled in touchend */ } });
+    view.addEventListener('click', ev => { if (ev.target === view || ev.target === stage) closeZoom(); });
     $('#zoomClose').onclick = ev => { ev.stopPropagation(); closeZoom(); };
     view.addEventListener('touchstart', ev => {
       ev.stopPropagation();
@@ -1869,9 +1880,27 @@
     if (orig) { e.stopPropagation(); const box = $(`[data-orig-box="${CSS.escape(orig.dataset.orig)}"]`); if (box) { const on = box.classList.toggle('on'); orig.textContent = on ? '收起原文' : '看原文'; orig.setAttribute('aria-expanded', String(on)); } return; }
     const titleExpand = t.closest('#blRows [data-title-expand]');
     if (titleExpand) {
+      e.stopPropagation();
       const expanded = titleExpand.getAttribute('aria-expanded') !== 'true';
       titleExpand.setAttribute('aria-expanded', String(expanded));
       titleExpand.textContent = expanded ? '收起标题' : '展开标题';
+      if (expanded) pulseClass(titleExpand.previousElementSibling, 'is-expanding', MOTION.base);
+      return;
+    }
+    const bodyExpand = t.closest('#blRows [data-body-expand]');
+    if (bodyExpand) {
+      e.stopPropagation();
+      const expanded = bodyExpand.getAttribute('aria-expanded') !== 'true';
+      bodyExpand.setAttribute('aria-expanded', String(expanded));
+      bodyExpand.textContent = expanded ? '收起' : '展开全文';
+      if (expanded) pulseClass(bodyExpand.previousElementSibling, 'is-expanding', MOTION.base);
+      return;
+    }
+    const likeEl = t.closest('[data-metric="like"]');
+    if (likeEl) {
+      e.stopPropagation();
+      pulseClass(likeEl, 'is-pop', MOTION.base);
+      toast('站内只读，打开原文即可在原平台点赞。');
       return;
     }
     const dupT = t.closest('[data-dup-toggle]');
@@ -1938,9 +1967,9 @@
     });
     document.addEventListener('keydown', e => {
       if (zoom.open) {
-        if (e.key === 'Escape') closeZoom();
-        else if (e.key === 'ArrowLeft') zoomGo(zoom.i - 1);
-        else if (e.key === 'ArrowRight') zoomGo(zoom.i + 1);
+        if (e.key === 'Escape') { e.preventDefault(); closeZoom(); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); zoomGo(zoom.i - 1); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); zoomGo(zoom.i + 1); }
         return;
       }
       const inField = e.target && (e.target.matches('input,textarea,select') || e.target.isContentEditable);
