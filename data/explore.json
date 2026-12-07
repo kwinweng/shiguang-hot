@@ -1,6 +1,34 @@
 {
   "messages": [
     {
+      "category": "软件与 App",
+      "day": "2026-12-07",
+      "id": "trial-e35d8af6b08e633bf4e0",
+      "image": "",
+      "link": "https://www.appinn.com/openssh-post-quantum-mldsa87/",
+      "section": "play",
+      "source": "appinn",
+      "source_name": "小众软件",
+      "summary": "后量子算法的普及，终于动起来了。 12 月 5 日，OpenSSH 在最近的开发版本代码提交中新增了一种更高安全等级的后量子混合数字签名算法：ML-DSA-87 + ECDSA P-384，以及对应的 SSH 证书类型。 前几天，青小蛙刚刚介绍了如何在 macOS、Windows 中为 SSH 连接",
+      "text": "后量子算法的普及，终于动起来了。 12 月 5 日，OpenSSH 在最近的开发版本代码提交中新增了一种更高安全等级的后量子混合数字签名算法：ML-DSA-87 + ECDSA P-384，以及对应的 SSH 证书类型。 前几天，青小蛙刚刚介绍了如何在 macOS、Windows 中为 SSH 连接",
+      "time": "2026-12-07T05:01:20+00:00",
+      "title": "OpenSSH 新增更强的后量子算法，这次轮到 SSH 密钥了"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2026-12-07",
+      "id": "trial-909e34b18674e8670767",
+      "image": "https://cdn5.telesco.pe/file/j9laJ58tqzHW_WxWcSk-mr9j7doCquYVrD89SVpsrC8ZMuuv4ALanYoSbgyY7hnv2hDcC0pPewMvBMUghg_oRrY2eGOgrt0A5wrrE_mvWmQOGSDMyeLwrRbu02JONqlBOxegpm-MonbFcNZgiYeoXci0WVmWGUC1mnvLoxgFoqSjy1yn56nAETVPkrhajmzZHgrrrPAXcIP0cSzlJumP3Jlvp_06sHG8GRuTEZ4ewpCy6aIlGO89HcJazsIk1uIZrVfJI7wELx6LGhr5U_3dsITBYGqX21kYVW66QsQ-vHNHY-GgsLM98bOFM7XN8FuWoBycoYbij8RPerZRfRfBIw.jpg",
+      "link": "https://t.me/sspai/14948",
+      "section": "play",
+      "source": "sspai",
+      "source_name": "TG 少数派",
+      "summary": "#随机漫步 · 2024-08-02\n2024 年，我是如何使用 Windows PC 的\n作者：CG艺术实验室\n工欲善其事，必先利其器。利用工具想做好一件事，首先要对工具本身足够了解掌握。充分利用计算机自身的特性，再加上保持良好的习惯，最终一定会从日积月累的行动中受益。",
+      "text": "#随机漫步 · 2024-08-02\n2024 年，我是如何使用 Windows PC 的\n作者：CG艺术实验室\n工欲善其事，必先利其器。利用工具想做好一件事，首先要对工具本身足够了解掌握。充分利用计算机自身的特性，再加上保持良好的习惯，最终一定会从日积月累的行动中受益。",
+      "time": "2026-12-07T04:30:40+00:00",
+      "title": "#随机漫步 · 2024-08-02"
+    },
+    {
       "category": "游戏",
       "day": "2026-12-07",
       "id": "trial-8e53f2393c578c25ebfc",
