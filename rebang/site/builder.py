@@ -44,6 +44,7 @@ BANNER_MAX = 5
 BANNER_WINDOW = timedelta(hours=36)  # 「当天最新」：只从本频道最新一条往前 36 小时内挑大图
 BLOGGER_PREVIEW = 10   # 博主页每个平台 / 每个人先放几条，其余进「查看更多」
 HOT_ARCHIVE_DIR = ROOT / 'var' / 'rebang' / 'hotsearch-archive'
+BRIEF_ARCHIVE_DIR = ROOT / 'var' / 'rebang' / 'brief-archive'
 CHANNEL_DESC = {
     'current': '国内外正在发生的事',
     'finance': '市场、公司与宏观经济',
@@ -342,6 +343,16 @@ def build_hot_archive(current, hot_in, data, report, archive_dir, today):
     report['hotsearch_archive'] = {'saved': saved, 'days': [d for d, _ in days]}
 
 
+def build_brief_archive(data, report, archive_dir, today):
+    """写出 data/brief/index.json 与近 7 天通过校验的每日简报；异常时安全降级不阻塞建站。"""
+    try:
+        from rebang.brief import write_brief_site_data
+        summary = write_brief_site_data(data, archive_dir, today=today)
+    except Exception as error:  # noqa: BLE001
+        summary = {'days': [], 'latest_date': None, 'degraded': False, 'error': type(error).__name__}
+    report['brief_archive'] = summary
+
+
 def _resolve_local_path(local):
     """相对 path 按仓库根目录或当前目录解析，避免在别的 worktree 建站时把图丢掉。"""
     raw = Path(str((local or {}).get('path') or ''))
@@ -584,7 +595,7 @@ def _write_exports(out, items, public_base):
 
 
 def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web_dir=WEB_DIR, public_base=None,
-          hot_archive_dir=HOT_ARCHIVE_DIR):
+          hot_archive_dir=HOT_ARCHIVE_DIR, brief_archive_dir=BRIEF_ARCHIVE_DIR):
     """构建到 out（先写临时目录再替换）。返回构建报告 dict。"""
     out = Path(out).resolve()
     now = (now or datetime.now(timezone.utc)).astimezone(BEIJING)
@@ -663,6 +674,8 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
     current_hot = build_hotsearch(hotsearch, report)
     build_hot_archive(current_hot, hotsearch, data, report,
                       None if use_fixture else hot_archive_dir, now.date().isoformat())
+    effective_brief_dir = None if (use_fixture and brief_archive_dir == BRIEF_ARCHIVE_DIR) else brief_archive_dir
+    build_brief_archive(data, report, effective_brief_dir, now.date().isoformat())
     blogger_status = [p for _, e in envelopes for p in (e.get('platforms') or [])]
     # merge_items 已排好全局顺序。只给公开博主副本加序号，不改采集/归档条目。
     feed_posts = [dict(post, feed_order=i) for i, post in enumerate(posts)]
@@ -740,10 +753,12 @@ def main(argv=None):
     parser.add_argument('--public-base', default=None, help='公开站地址（写进 meta.json，私聊稿深链用）')
     parser.add_argument('--now', default=None, help='构建时间（ISO，测试用）')
     parser.add_argument('--hot-archive', default=str(HOT_ARCHIVE_DIR), help='热搜按日归档目录（每天留最后一次成功抓取）')
+    parser.add_argument('--brief-archive', default=str(BRIEF_ARCHIVE_DIR), help='每日简报近 7 天归档目录')
     args = parser.parse_args(argv)
     now = parse_time(args.now) if args.now else None
     report = build(args.out, args.in_dir, now=now, use_fixture=args.fixture, note=args.note,
-                   public_base=args.public_base, hot_archive_dir=args.hot_archive)
+                   public_base=args.public_base, hot_archive_dir=args.hot_archive,
+                   brief_archive_dir=args.brief_archive)
     print(json.dumps(report, ensure_ascii=False, indent=1))
     return 0
 

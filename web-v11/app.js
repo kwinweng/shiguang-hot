@@ -119,7 +119,7 @@
   const Rebang = window.Rebang = Object.assign(pre, {
     register(name, mount) {
       registry[name] = mount;
-      if (booted && name === 'search') mountFeature('search');
+      if (booted && (name === 'search' || name === 'brief')) mountFeature(name);
       if (booted && currentView() === name) mountFeature(name);
     },
   });
@@ -151,9 +151,9 @@
   const ctx = {
     dataBase: DATA,
     get now() { return new Date(); },
-    openItem: (it, {fromSearch = false, searchNav = null} = {}) => {
-      const list = pendingList; pendingList = null;
-      return openItem(it, {list: fromSearch ? null : list, fromSearch, searchNav});
+    openItem: (it, {fromSearch = false, searchNav = null, list = undefined, silentMissing = false} = {}) => {
+      const fallbackList = pendingList; pendingList = null;
+      return openItem(it, {list: fromSearch ? null : (list !== undefined ? list : fallbackList), fromSearch, searchNav, silentMissing});
     },
     cancelSearchOpen: () => {
       if (searchOpenSeq !== openSeq) return;
@@ -167,6 +167,14 @@
     resolveFavorite: findItem,
     searchButton: null,
     canOpenSearch: () => !articleOpen && !zoom.open && !$('#healthView').open,
+    openBrief: (date, opts) => openBrief(date, opts),
+    leaveBrief: (opts) => leaveBrief(opts),
+    setBriefDateHash: (date) => {
+      if (currentView() === 'brief') history.replaceState({brief: true, date: date || null}, '', briefHash(date));
+    },
+    entrySlot: () => $('#briefEntrySlot'),
+    hasLocalItem: (id) => items.has(id),
+    getIdIndex: () => (idIndex ||= getJSON('id-index.json', false, FIND_TIMEOUT, false).catch(() => null)),
   };
 
   async function getJSON(path, fresh, timeoutMs, trackFind, raw = false) {
@@ -241,6 +249,7 @@
     if (v === 'channels') { setTopName(channels()[curCh]?.name || '频道'); syncChBar(); }
     else if (v === 'blogger') setTopName('博主');
     else if (v === 'hot') setTopName('热搜');
+    else if (v === 'brief') setTopName('每日简报');
     else setTopName('收藏');
   }
   function dropOpen() { return $('#drop').classList.contains('on'); }
@@ -253,7 +262,7 @@
   }
   async function openDrop() {
     const v = currentView();
-    if (v === 'favorites') return;
+    if (v === 'favorites' || v === 'brief') return;
     let rows = '', note = '';
     if (v === 'channels') {
       rows = channels().map((c, i) => dropRow(`data-drop-ch="${L.esc(c.slug)}"`, i === curCh, c.name, c.desc, c.total ? `${c.total} 条` : '')).join('');
@@ -462,8 +471,10 @@
     const banner = L.bannerHTML(c.slug, c.banner);
     const hotCard = idx === 0 ? bentoHotCardHTML() : '';
     const topBlock = (banner || hotCard) ? `<div class="bento-top${hotCard && banner ? ' has-hot' : ''}">${banner}${hotCard}</div>` : '';
+    const briefSlot = idx === 0 ? '<div class="brief-entry-slot" id="briefEntrySlot" hidden></div>' : '';
     return `<p class="desc">${L.esc(description)}</p>
       ${unavailableNote(c)}
+      ${briefSlot}
       ${topBlock}
       <div class="feed" data-ch="${c.slug}">${empty}<div class="feed-list">${chunkHTML(st.list.map(L.feedRowHTML))}</div><div class="feed-foot">${feedFooter(c.slug)}</div></div>`;
   }
@@ -491,6 +502,7 @@
     bindLoaders(); bindGestures(); fixBrokenThumbs(root); settleChunks(root); markRead(root);
     if (!root._spy) { root._spy = true; root.addEventListener('scroll', spyChannels, {passive: true}); }
     spyChannels();
+    mounted.brief?.renderEntry?.();
   }
   function hostOf(slug) { return $(`#channelRoot > .ch-sec[data-ch="${slug}"]`); }
   function renderFeed(slug, from) {
@@ -815,12 +827,37 @@
   }
 
   /* ---------- 视图与功能挂载 ---------- */
-  const MOUNT_EL = {favorites: '#view-favorites', search: '#search-panel'};
-  const PLACEHOLDER = {favorites: '收藏功能还没接入。'};
+  const MOUNT_EL = {favorites: '#view-favorites', search: '#search-panel', brief: '#view-brief'};
+  const PLACEHOLDER = {favorites: '收藏功能还没接入。', brief: '每日简报功能还没接入。'};
+  function parseBriefHash(hash) {
+    const m = /^#\/brief(?:\/(\d{4}-\d{2}-\d{2}))?$/.exec(String(hash || ''));
+    return m ? {date: m[1] || null} : null;
+  }
+  function briefHash(date) {
+    return date ? `#/brief/${date}` : '#/brief';
+  }
+  function openBrief(date = null, opts = {}) {
+    openSeq++; navSeq++;
+    const targetDate = date || null;
+    showView('brief');
+    if (!opts.fromPop) {
+      if (opts.replace) history.replaceState({brief: true, date: targetDate}, '', briefHash(targetDate));
+      else history.pushState({brief: true, date: targetDate}, '', briefHash(targetDate));
+    }
+    const handle = mountFeature('brief');
+    if (handle && typeof handle.open === 'function') handle.open(targetDate);
+  }
+  function leaveBrief(opts = {}) {
+    showView('channels');
+    if (!opts.fromPop) {
+      if (history.state && history.state.brief) history.back();
+      else if (parseBriefHash(location.hash)) history.replaceState({home: true}, '', location.pathname + location.search);
+    }
+  }
   function mountFeature(name) {
     const el = $(MOUNT_EL[name]);
     if (!el) return null;
-    if (mounted[name]) { const h = mounted[name]; if (h && typeof h.refresh === 'function') h.refresh(); return h; }
+    if (mounted[name]) { const h = mounted[name]; if (h && typeof h.refresh === 'function' && name !== 'brief') h.refresh(); return h; }
     if (!registry[name]) {
       if (PLACEHOLDER[name] && !el.innerHTML.trim()) el.innerHTML = `<div class="sub"><p class="muted">${PLACEHOLDER[name]}</p></div>`;
       return null;
@@ -831,15 +868,20 @@
   }
   function currentView() { const v = $$('.view').find(el => el.classList.contains('on')); return v ? v.id.replace('view-', '') : 'channels'; }
   function showView(name, keepArticle) {
+    const prev = currentView();
     $$('.view').forEach(v => v.classList.toggle('on', v.id === 'view-' + name));
     $$('.tabbar button').forEach(b => { b.classList.toggle('on', b.dataset.view === name); b.setAttribute('aria-current', b.dataset.view === name ? 'page' : 'false'); });
     $$('.desk-nav button').forEach(b => { b.classList.toggle('on', b.dataset.deskView === name); b.setAttribute('aria-current', b.dataset.deskView === name ? 'page' : 'false'); });
     $('#app').dataset.tab = name;
     closeDrop(); updateTopName();
+    if (prev === 'brief' && name !== 'brief' && !keepArticle && parseBriefHash(location.hash)) {
+      history.replaceState({home: true}, '', location.pathname + location.search);
+    }
     if (name === 'channels') spyChannels();
     if (name === 'blogger') ensureBloggers();
     if (name === 'hot') renderHot();
     if (name === 'favorites') mountFeature(name);
+    if (name === 'brief') mountFeature(name);
     if (!keepArticle) closeArticle();   // 详情没开、还在加载时也要作废在途的打开
   }
 
@@ -1156,8 +1198,8 @@
           history.replaceState({home: true}, '', location.pathname + location.search);
         }
       }
-      toast('这条已经不在最近一次发布的数据里了。');
-      return;
+      if (!opts.silentMissing) toast('这条已经不在最近一次发布的数据里了。');
+      return false;
     }
     if (!opts.keepNav && !opts.fromPop) navList = opts.searchNav || (opts.list ? {ids: opts.list} : null);
     if (ret) returnState = ret;
@@ -1178,6 +1220,7 @@
     renderNav();
     if (opts.replaceHash || (opts.replace && history.state && history.state.article)) history.replaceState({article: id}, '', L.itemHash(id));
     else if (!opts.fromPop) history.pushState({article: id}, '', L.itemHash(id));
+    return true;
   }
   function closeArticle(opts = {}) {
     openSeq++; navSeq++;               // 离开详情：在途的打开（如「下一条」、慢深链）一律作废
@@ -1289,9 +1332,16 @@
     const health = $('#healthView');
     if (health.open) { health.close(); updateHealthFreshness(); }
     const st = e.state || {};
+    const briefRoute = parseBriefHash(location.hash);
     const hashId = !e.state ? L.parseItemHash(location.hash) : null;
     if (st.article) openItem(st.article, {fromPop: true, deepLink: L.parseItemHash(location.hash) === st.article});
-    else if (/^#\/more\//.test(location.hash)) {
+    else if (briefRoute) {
+      const wasArticle = articleOpen;
+      if (articleOpen) closeArticle({fromPop: true});
+      const targetDate = briefRoute.date || st.date || null;
+      if (wasArticle && currentView() === 'brief' && (!targetDate || mounted.brief?.getSelectedDate?.() === targetDate)) return;
+      openBrief(targetDate, {fromPop: true});
+    } else if (/^#\/more\//.test(location.hash)) {
       // 旧「查看更多」链接（例如私聊稿里的）在已开着的页面里点开：跳到长流里那一段
       if (articleOpen) closeArticle({fromPop: true});
       const key = location.hash.slice(7);
@@ -1300,7 +1350,10 @@
     } else if (hashId) {
       // 已开着的页面里再点一次私聊稿链接（只改了 #/item/…）：加载成功后才把历史条目替换成 {article}，失败时保持正文与地址栏一致
       openItem(hashId, {replaceHash: true, deepLink: true});
-    } else if (articleOpen) closeArticle({fromPop: true});
+    } else {
+      if (articleOpen) closeArticle({fromPop: true});
+      if (currentView() === 'brief') showView('channels', true);
+    }
   });
 
   /* ---------- 刷新 ---------- */
@@ -1360,6 +1413,7 @@
       if (epoch !== dataEpoch) return;
       renderChannels();
       if (currentView() === 'hot') renderHot();
+      mounted.brief?.refresh?.(true);
       // 按频道名（slug）而不是下标恢复位置；旧的 world（环球）并入时事
       const idx = channels().findIndex(c => c.slug === (idxSlug === 'world' ? 'current' : idxSlug));
       if (idx > 0 || (idx === 0 && idxSlug === 'world')) jumpChannel(idx);
@@ -1372,6 +1426,7 @@
       idIndex = null;
       if (!hot && !hotRequest) loadCurrentHot(dataEpoch, true, true);
       mounted.favorites?.refresh?.();
+      mounted.brief?.refresh?.(true);
       L.setSourcePlatforms(channels());
       updateHealthFreshness();
       toast('没有新内容，已是最新。' + NOTE);
@@ -1836,8 +1891,11 @@
     bindZoom();
     $('#cardMenu').addEventListener('click', onMenu);
     $('#actSheet').addEventListener('click', onSheet);
-    // 顶栏：点标题开/关下拉（频道 / 平台 / 日期）；点遮罩关
-    $('#chBtn').addEventListener('click', () => { if (dropOpen()) closeDrop(); else openDrop(); });
+    // 顶栏：点标题开/关下拉（频道 / 平台 / 日期）；简报页点品牌返回频道
+    $('#chBtn').addEventListener('click', () => {
+      if (currentView() === 'brief') { leaveBrief(); return; }
+      if (dropOpen()) closeDrop(); else openDrop();
+    });
     $('#dropMask').addEventListener('click', closeDrop);
     $('#dropList').addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
@@ -1881,6 +1939,7 @@
           e.preventDefault();
           mounted.search?.close();
         } else if (articleOpen) closeArticle();
+        else if (currentView() === 'brief') leaveBrief();
       } else if (!inField && articleOpen && !dropOpen() && !$('#actSheet').classList.contains('on') && !$('#cardMenu').classList.contains('on') && !$('#healthView').open && !$('#search-panel').classList.contains('on')) {
         if (e.key === 'ArrowLeft') step(-1);
         else if (e.key === 'ArrowRight') step(1);
@@ -1893,8 +1952,8 @@
     $('#dCmt').onclick = () => { const it = curItem(); if (it) openComments(it); };
     $('#btnArtMore').onclick = () => { const it = curItem(); if (it) openArtMore(it); };
     $('#articleBody').addEventListener('scroll', () => { $('#artBar').classList.toggle('solid', $('#articleBody').scrollTop > 60); }, {passive: true});
-    // 收藏 / 搜索模块自己渲染的列表也标已读
-    if (window.MutationObserver) ['#view-favorites', '#search-panel'].forEach(sel => { const el = $(sel); if (el) new MutationObserver(() => markRead(el)).observe(el, {childList: true, subtree: true}); });
+    // 收藏 / 搜索 / 简报模块自己渲染的列表也标已读
+    if (window.MutationObserver) ['#view-favorites', '#search-panel', '#view-brief'].forEach(sel => { const el = $(sel); if (el) new MutationObserver(() => markRead(el)).observe(el, {childList: true, subtree: true}); });
     // 收藏从 DOM 带上「上一条/下一条」的列表；搜索模块直接提供完整序列。
     document.addEventListener('click', e => {
       const row = e.target.closest('[data-item-id]:not([data-favorite-unavailable])');
@@ -1918,10 +1977,13 @@
     setInterval(updateHealthFreshness, 60_000);
     $('#healthView').addEventListener('cancel', e => { e.preventDefault(); leaveHealth(); });
     const deepHealth = location.hash === HEALTH_HASH;
+    const deepBrief = parseBriefHash(location.hash);
     const deep = L.parseItemHash(location.hash);
     const deepMore = (location.hash.match(/^#\/more\/(.+)$/) || [])[1];
     if (deepHealth && history.state && history.state.health) openHealth(true);
-    else {
+    else if (deepBrief) {
+      if (!history.state || !history.state.brief) history.replaceState({brief: true, date: deepBrief.date}, '', briefHash(deepBrief.date));
+    } else {
       if (!history.state || !history.state.home) history.replaceState({home: true}, '', location.pathname + location.search);
       if (deepHealth) openHealth();
     }
@@ -1944,8 +2006,10 @@
     ctx.searchButton = $('#btnSearch');
     if (registry.search) mountFeature('search');
     else $('#btnSearch').onclick = () => toast('搜索功能还没接入。');
+    if (registry.brief) mountFeature('brief');
     $('#app').removeAttribute('aria-busy');
-    if (deep && openSeq === bootSeq) openItem(deep, {deepLink: true});
+    if (deepBrief && openSeq === bootSeq) openBrief(deepBrief.date, {fromPop: true});
+    else if (deep && openSeq === bootSeq) openItem(deep, {deepLink: true});
     else if (deepMore && openSeq === bootSeq) { try { openMoreLink(decodeURIComponent(deepMore)); } catch (e) { /* 坏链接就留在首页 */ } }
   }
   window.Rebang.openItem = (x) => openItem(x);
