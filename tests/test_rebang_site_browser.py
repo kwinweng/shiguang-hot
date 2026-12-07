@@ -2106,7 +2106,7 @@ class SiteBrowserTests(unittest.TestCase):
     def test_telegram_article_plays_video_opens_photo_and_links_unsupported(self):
         self.open('#/item/tnews365%3A8')
         article = self.page.locator('#articleView.on #articleBody')
-        self.assertEqual(article.get_by_text('在 Telegram 查看无法内播的视频').get_attribute('href'), 'https://t.me/tnews365/8')
+        self.assertEqual(article.get_by_text('在电报查看无法内播的视频').get_attribute('href'), 'https://t.me/tnews365/8')
         article.locator('.media-grid .cell.is-vid').tap()
         video = self.page.locator('#zoomStage video')
         video.evaluate('v => v.play()')

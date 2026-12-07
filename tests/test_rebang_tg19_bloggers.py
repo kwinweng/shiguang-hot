@@ -407,3 +407,255 @@ class TelegramBloggerBrowserTests(unittest.TestCase):
         quoted.locator('.b-title a').click()
         page.wait_for_selector('#articleView.on .tg-detail .q-card')
         self.assertIn('被引用的中文原帖正文内容', page.locator('#articleBody .q-card').inner_text())
+
+
+def test_b1_mixed_chinese_with_untranslated_english_paragraph_blocked_across_tg_x_blog(tmp_path, monkeypatch):
+    zh_lead = '这是一段大约七十个字的中文导语，用来介绍今天科技圈关注的端侧部署架构升级，社区开发者正在广泛测试它在笔记本上的实际吞吐量表现与内存占用情况。'
+    en_para = 'This new local inference engine reduces memory footprint by forty percent while preserving full compatibility with existing tooling.'
+
+    # 1. Telegram：中文 70 字夹一整段 129 字符英文 -> ingest 必判 mul，未译不得外露到 bloggers.json/分页/search-index/rss.xml
+    db = tmp_path / 'tg.db'
+    _make_tg_db(db, [
+        ('zaihuapd', 10, (NOW - timedelta(minutes=20)).isoformat(), f'中文混排英文段测试\n{zh_lead}\n{en_para}'),
+        ('zaihuapd', 11, (NOW - timedelta(minutes=15)).isoformat(), '纯中文对照帖\n这是一条包含短标签与链接的纯中文电报帖。\nhttps://example.test/p\n#AI #Apple\nvia Bloomberg'),
+    ])
+    env_untranslated = collect(NOW, db=db, cache=tmp_path / 'cache1', translator=None, inbox_loader=lambda _: [])
+    by_id = {it['id']: it for it in env_untranslated['items']}
+    assert by_id['zaihuapd:10']['lang'] == 'mul'
+    assert by_id['zaihuapd:11']['lang'] == 'zh'
+    assert requires_chinese_release(by_id['zaihuapd:10']) is True
+    assert requires_chinese_release(by_id['zaihuapd:11']) is False
+
+    # 2. X 与博客同类「中文 70 字 + 英文整段」即使被误标 zh，也必须被闸门拦下，且 bloggers.run 会升级为 mul 送译
+    x_mixed = {
+        'id': 'x-dotey:10', 'kind': 'post', 'channel': None, 'source_id': 'x-dotey', 'source_name': 'X',
+        'title': '', 'summary': f'{zh_lead}\n{en_para}', 'body': f'{zh_lead}\n{en_para}',
+        'url': 'https://x.com/dotey/status/10', 'published_at': (NOW - timedelta(minutes=10)).isoformat(),
+        'fetched_at': NOW.isoformat(), 'lang': 'zh', 'translated': False,
+        'blogger': {'platform': 'x', 'handle': 'dotey', 'display_name': '宝玉', 'avatar': None},
+    }
+    blog_mixed = {
+        'id': 'blog-ruanyf:10', 'kind': 'post', 'channel': None, 'source_id': 'blog-ruanyf', 'source_name': '阮一峰',
+        'title': '工程笔记', 'summary': zh_lead,
+        'body': f'{zh_lead}\n{en_para}',
+        'blocks': [{'type': 'p', 'text': zh_lead}, {'type': 'p', 'text': en_para}],
+        'url': 'https://example.test/blog/10', 'published_at': (NOW - timedelta(minutes=10)).isoformat(),
+        'fetched_at': NOW.isoformat(), 'lang': 'zh', 'translated': False,
+        'blogger': {'platform': 'blog', 'handle': 'ruanyf', 'display_name': '阮一峰', 'avatar': None},
+    }
+    assert requires_chinese_release(x_mixed) is True
+    assert site_item(x_mixed) is None
+    assert requires_chinese_release(blog_mixed) is True
+    assert site_item(blog_mixed) is None
+
+    in_dir = tmp_path / 'in'
+    in_dir.mkdir()
+    (in_dir / 'ingest.json').write_text(json.dumps(env_untranslated, ensure_ascii=False), encoding='utf-8')
+    (in_dir / 'bloggers.json').write_text(json.dumps({
+        'schema': 'rebang.items/1', 'producer': 'bloggers', 'generated_at': NOW.isoformat(),
+        'items': [x_mixed, blog_mixed],
+    }, ensure_ascii=False), encoding='utf-8')
+    out = tmp_path / 'site'
+    archive_dir = tmp_path / 'archive'
+    monkeypatch.setattr(site, '_run_archive',
+                        lambda items, dest, report, *, telegram_posts=None: build_archive(
+                            items, dest, archive_dir=archive_dir, generated_at=NOW, public_telegram=telegram_posts))
+    site.build(out, in_dir, now=NOW, public_base='https://news.example/',
+               hot_archive_dir=tmp_path / 'hot', brief_archive_dir=tmp_path / 'brief')
+
+    id_index = json.loads((out / 'data/id-index.json').read_text(encoding='utf-8'))
+    assert set(id_index) == {'zaihuapd:11'}
+    public_files = list((out / 'data').rglob('*.json')) + [out / 'rss.xml']
+    for path in public_files:
+        assert 'reduces memory footprint by forty percent' not in path.read_text(encoding='utf-8')
+
+
+def test_b2_chinese_native_post_with_short_proper_english_title_and_version_remains_public(tmp_path, monkeypatch):
+    db = tmp_path / 'tg.db'
+    cases = [
+        (1, 'Cloudflare Workers', '边缘计算平台今日推出全新本地调试能力，冷启动耗时显著降低。'),
+        (2, 'Cursor', '代码编辑器上线多文件上下文重构能力，开发者反馈构建效率明显提高。'),
+        (3, 'Claude Code 2.0', '命令行编程助手发布 2.0 正式版，支持更稳定的增量测试与工作区隔离。'),
+        (4, 'Python v3.2', '老版本迁移说明汇总了标准库兼容性细节与升级注意事项。'),
+    ]
+    _make_tg_db(db, [
+        ('zaihuapd', mid, (NOW - timedelta(minutes=mid * 5)).isoformat(), f'{title}\n{body}')
+        for mid, title, body in cases
+    ])
+    env = collect(NOW, db=db, cache=tmp_path / 'cache', translator=None, inbox_loader=lambda _: [])
+    assert validate_items_envelope(env) == []
+    by_id = {it['id']: it for it in env['items']}
+    for mid, title, _ in cases:
+        item = by_id[f'zaihuapd:{mid}']
+        assert item['lang'] == 'zh', (title, item['lang'])
+        assert requires_chinese_release(item) is False, title
+        assert site_item(item) is not None, title
+        # 即使历史快照误标为 mul，native_zh_post 豁免仍放行短专名标题 + 纯中文正文
+        legacy_mul = dict(item, lang='mul', translated=False)
+        assert requires_chinese_release(legacy_mul) is False, title
+        assert site_item(legacy_mul) is not None, title
+
+    in_dir = tmp_path / 'in'
+    in_dir.mkdir()
+    (in_dir / 'ingest.json').write_text(json.dumps(env, ensure_ascii=False), encoding='utf-8')
+    out = tmp_path / 'site'
+    archive_dir = tmp_path / 'archive'
+    monkeypatch.setattr(site, '_run_archive',
+                        lambda items, dest, report, *, telegram_posts=None: build_archive(
+                            items, dest, archive_dir=archive_dir, generated_at=NOW, public_telegram=telegram_posts))
+    site.build(out, in_dir, now=NOW, hot_archive_dir=tmp_path / 'hot', brief_archive_dir=tmp_path / 'brief')
+    assert set(json.loads((out / 'data/id-index.json').read_text(encoding='utf-8'))) == {
+        f'zaihuapd:{mid}' for mid, _, _ in cases
+    }
+
+
+def test_b3_short_english_tg_posts_publish_with_faithful_translation(tmp_path, monkeypatch):
+    single_src = 'OpenAI ships a fast local coding model.'
+    single_zh = 'OpenAI 推出一款高速本地编程模型。'
+    pair_title_src = 'SQLite 3.50 Released'
+    pair_para_src = 'This update brings faster query planning and lower memory usage.'
+    pair_title_zh = 'SQLite 3.50 正式发布'
+    pair_para_zh = '本次更新带来更快的查询规划和更低的内存占用。'
+
+    db = tmp_path / 'tg.db'
+    _make_tg_db(db, [
+        ('reorx_share', 31, (NOW - timedelta(minutes=20)).isoformat(), single_src),
+        ('reorx_share', 32, (NOW - timedelta(minutes=10)).isoformat(), f'{pair_title_src}\n{pair_para_src}'),
+    ])
+    # 未译先拦
+    raw_env = collect(NOW, db=db, cache=tmp_path / 'c1', translator=None, inbox_loader=lambda _: [])
+    assert all(site_item(it) is None for it in raw_env['items'])
+
+    # 忠实译文（不通过改写措辞绕过）：单行标题与正文同一译文；标题+一段正文等于译文标题+\n+译文摘要
+    tr_cache = Cache(tmp_path / 'fc.json')
+    tr_cache.put(single_src, 'en', single_zh, 'test-mt')
+    tr_cache.put(pair_title_src, 'en', pair_title_zh, 'test-mt')
+    tr_cache.put(pair_para_src, 'en', pair_para_zh, 'test-mt')
+    tr_cache.put(f'{pair_title_src}\n{pair_para_src}', 'en', f'{pair_title_zh}\n{pair_para_zh}', 'test-mt')
+    tr = Translator(engine='cache', cache=tr_cache)
+    env = collect(NOW, db=db, cache=tmp_path / 'c2', translator=(tr.translate_detailed, 'cache', tr.save), inbox_loader=lambda _: [])
+    by_id = {it['id']: it for it in env['items']}
+
+    pub_single = site_item(by_id['reorx_share:31'])
+    assert pub_single is not None
+    assert pub_single['title'] == single_zh
+    assert pub_single['body'] == single_zh
+
+    pub_pair = site_item(by_id['reorx_share:32'])
+    assert pub_pair is not None
+    assert pub_pair['title'] == pair_title_zh
+    assert pub_pair['summary'] == pair_para_zh
+    assert pub_pair['body'] == f'{pair_title_zh}\n{pair_para_zh}'
+
+    # 负例：标题+一段如果译文 body 只回显了译文标题、漏掉段落，仍必须拦截
+    truncated_body = dict(by_id['reorx_share:32'],
+                          translation={**by_id['reorx_share:32']['translation'], 'body': pair_title_zh})
+    assert site_item(truncated_body) is None
+
+
+def test_b4_chinese_bare_forward_with_tail_tags_or_attribution_remains_public(tmp_path, monkeypatch):
+    db = tmp_path / 'tg.db'
+    fwd_cases = [
+        (41, '多家芯片制造商上调季度资本开支预期，先进封装产能持续紧张。\nvia Bloomberg'),
+        (42, '新一代端侧推理框架发布，支持在普通消费级设备上离线运行。\n#AI #Apple'),
+        (43, '热门开源终端工具发布重要稳定性更新，修复多处内存泄漏问题。\nGitHub'),
+        (44, '中文导语说明开源生态动态。\nThe maintainers published a detailed migration guide explaining breaking API changes across every module.'),
+    ]
+    _make_tg_db(db, [
+        ('tnews365', mid, (NOW - timedelta(minutes=mid)).isoformat(), text)
+        for mid, text in fwd_cases
+    ])
+    tgmeta_store = {
+        'schema': 'rebang.tgmeta/1',
+        'channels': {},
+        'messages': {
+            f'tnews365/{mid}': {
+                'published_at': (NOW - timedelta(minutes=mid)).isoformat(),
+                'text': text,
+                'forward': {'name': '科技前线', 'url': f'https://t.me/tech/{mid}'},
+            }
+            for mid, text in fwd_cases
+        },
+    }
+    env = collect(NOW, db=db, cache=tmp_path / 'cache', tgmeta=tgmeta_store, translator=None, inbox_loader=lambda _: [])
+    by_id = {it['id']: it for it in env['items']}
+    for mid in (41, 42, 43):
+        item = by_id[f'tnews365:{mid}']
+        assert item['lang'] == 'zh', mid
+        pub = site_item(item)
+        assert pub is not None, mid
+        assert pub['quote'] and pub['quote']['text'] == item['quote']['text']
+    # 含英文整段的裸转发仍判 mul 且未译拦截
+    assert by_id['tnews365:44']['lang'] == 'mul'
+    assert site_item(by_id['tnews365:44']) is None
+
+
+def test_archive_recovery_skips_legacy_records_without_id(tmp_path):
+    archive_dir = tmp_path / 'archive'
+    archive_dir.mkdir()
+    # index.json 已存在但漏记 tnews365:900，强制触发 _recover_missing_telegram_dates 扫盘
+    (archive_dir / 'index.json').write_text(json.dumps({
+        'schema': 'rebang.archive-index/1', 'timezone': 'Asia/Shanghai', 'ids': {},
+    }, ensure_ascii=False), encoding='utf-8')
+    # 历史归档里夹杂无 id / 空 id / 非字典旧记录，同时含一条合法旧电报新闻归档记录
+    (archive_dir / '2026-12-06.json').write_text(json.dumps({
+        'schema': 'rebang.archive-day/1',
+        'date': '2026-12-06',
+        'timezone': 'Asia/Shanghai',
+        'items': [
+            {'title': '历史脏记录无 id'},
+            {'id': '', 'title': '空 id 记录'},
+            'not-a-dict',
+            {'id': 'tnews365:900', 'first': {'id': 'tnews365:900', 'kind': 'news', 'title': '旧归档'},
+             'latest': {'id': 'tnews365:900', 'kind': 'news', 'title': '旧归档'}},
+        ],
+    }, ensure_ascii=False), encoding='utf-8')
+    out = tmp_path / 'site'
+    (out / 'data').mkdir(parents=True)
+    (out / 'data/meta.json').write_text(json.dumps({'publication_id': 'pub-1'}), encoding='utf-8')
+    tg_post = {
+        'id': 'tnews365:900', 'kind': 'post', 'channel': None, 'source_id': 'tnews365', 'source_name': '竹新社',
+        'title': '新版本', 'summary': '新摘要。', 'body': '新正文。', 'url': 'https://t.me/tnews365/900',
+        'published_at': '2026-12-07T09:00:00+08:00', 'lang': 'zh', 'translated': False,
+        'blogger': {'platform': 'telegram', 'handle': 'tnews365', 'display_name': '竹新社', 'avatar': None},
+    }
+    # 不抛错，且旧新闻归档保持冻结不被新版本覆盖
+    build_archive([tg_post], out, archive_dir=archive_dir, generated_at=NOW,
+                  summarize_history=False, public_telegram={'tnews365:900': tg_post})
+    day_doc = json.loads((archive_dir / '2026-12-06.json').read_text(encoding='utf-8'))
+    saved = next(r for r in day_doc['items'] if isinstance(r, dict) and r.get('id') == 'tnews365:900')
+    assert saved['latest']['title'] == '旧归档'
+
+
+def test_b1_bloggers_run_upgrades_mixed_zh_english_x_post_to_mul_and_translates(tmp_path):
+    from rebang.bloggers import run as bloggers_run
+    from rebang.bloggers.common import summary_of
+    zh_lead = '这是一段约七十个字的中文分享，介绍今天我们在端侧部署时遇到的性能瓶颈与缓存设计经验，整理成笔记方便团队成员一起参考与复盘。'
+    en_para = 'This architecture cuts cold start latency in half while keeping deterministic offline builds across all worker nodes.'
+    full = f'{zh_lead}\n{en_para}'
+    zh_full = f'{zh_lead}\n该架构将冷启动延迟减半，同时在所有工作节点上保持确定性的离线构建。'
+    dump_dir = tmp_path / 'x_dump'
+    dump_dir.mkdir()
+    (dump_dir / '_dump.json').write_text(json.dumps({'generated_at': NOW.isoformat()}), encoding='utf-8')
+    (dump_dir / 'posts.json').write_text(json.dumps({
+        'data': [{
+            'id': '999001', 'author_id': 'u1', 'text': full, 'lang': 'zh',
+            'created_at': (NOW - timedelta(minutes=10)).isoformat(),
+            'url': 'https://x.com/dotey/status/999001',
+        }],
+        'includes': {'users': [{'id': 'u1', 'username': 'dotey', 'name': '宝玉'}]},
+    }, ensure_ascii=False), encoding='utf-8')
+    tr_cache = Cache(tmp_path / 'fc.json')
+    tr_cache.put(full, 'mul', zh_full, 'test-mt')
+    tr_cache.put(summary_of(full), 'mul', summary_of(zh_full), 'test-mt')
+    tr = Translator(engine='cache', cache=tr_cache)
+    opts = bloggers_run.Options(x_dump=str(dump_dir), pause=0, translator=tr)
+    env = bloggers_run.run(('x',), http=lambda u: b'', now=NOW, opts=opts, sleep=lambda _: None)
+    [post] = [it for it in env['items'] if it['id'] == 'x-dotey:999001']
+    assert post['lang'] == 'mul'
+    assert post['translated'] is True
+    pub = site_item(post)
+    assert pub is not None
+    assert 'cuts cold start latency in half' not in json.dumps(pub, ensure_ascii=False)
+
+

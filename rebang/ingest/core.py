@@ -14,9 +14,10 @@ from urllib.parse import urljoin, urlsplit
 from zoneinfo import ZoneInfo
 
 from rebang.cache import save_cache
-from rebang.chinese_news import (chinese_text, has_chinese_body, has_text, is_english_dominant, is_web_news, native_body,
-                                native_summary, native_title, needs_translation, usable_article_translation,
-                                web_language)
+from rebang.chinese_news import (chinese_text, has_chinese_body, has_text, has_untranslated_english,
+                                 is_english_dominant, is_short_proper_title, is_web_news, native_body,
+                                 native_summary, native_title, needs_translation, usable_article_translation,
+                                 web_language)
 from rebang.contract import ITEMS_SCHEMA, load_channels, telegram_accounts
 from rebang.contract.schema import is_aware_iso
 from rebang.health_time import observation_time
@@ -123,29 +124,33 @@ def _is_tg_post(item):
 
 def _detect_tg_lang(title, summary, body, quote=None, blocks=None):
     """判定 TG 帖语言：中文原生返回 zh，外文返回 en，中英混排待译返回 mul。"""
-    parts = [title or '', summary or '']
+    body_parts = []
     if blocks:
         for block in blocks:
             if not isinstance(block, dict):
                 continue
             btype = block.get('type')
             if btype in ('p', 'h', 'quote'):
-                parts.append(block.get('text') or '')
+                body_parts.append(block.get('text') or '')
             elif btype in ('ul', 'ol'):
-                parts.extend(block.get('items') or ())
+                body_parts.extend(block.get('items') or ())
     elif body:
-        parts.append(body)
+        body_parts.append(body)
     elif isinstance(quote, dict) and quote.get('kind') == 'forward' and quote.get('text'):
-        parts.append(quote['text'])
-    combined = '\n'.join(p for p in parts if p)
+        body_parts.append(quote['text'])
+    prose_parts = [p for p in (summary or '', *body_parts) if p]
+    all_parts = [p for p in (title or '', *prose_parts) if p]
+    combined = '\n'.join(all_parts)
+    prose_combined = '\n'.join(prose_parts)
+    if any(has_untranslated_english(p) for p in all_parts):
+        return 'mul' if _CJK.search(combined) else 'en'
     if is_english_dominant(combined):
         return 'en'
-    non_zh = any(is_english_dominant(p) for p in parts if p)
-    if non_zh:
-        return 'mul' if _CJK.search(combined) else 'en'
     if has_text(title) and not _CJK.search(_BARE_URL.sub('', title)) and re.search(r'[A-Za-z]', _BARE_URL.sub('', title)):
-        if not (body or blocks) or not _CJK.search(_BARE_URL.sub('', body or '')):
+        if not prose_combined or not _CJK.search(_BARE_URL.sub('', prose_combined)):
             return 'en'
+        if is_short_proper_title(title):
+            return 'zh'
         return 'mul'
     return 'zh'
 

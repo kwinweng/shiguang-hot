@@ -328,15 +328,101 @@ def _prose_texts(blocks, *, captions=False):
             yield block.get('alt')
 
 
-def is_english_dominant(text):
-    """Detect untranslated English prose even when a post mixes a few Chinese tags or is mis-tagged zh."""
-    if not isinstance(text, str):
-        return False
+_VERSION_NUM = re.compile(r'(?<![A-Za-z])v?\d+(?:\.\d+)+[A-Za-z0-9-]*\b', re.I)
+_ATTR_PREFIX = re.compile(r'^\s*(?:[—–\-|•·(\[]\s*)?(?:via|from|by|source|credit|author)\s*[:：]?\s+', re.I)
+_END_ABBREV = re.compile(r'\b(?:Inc|Ltd|Corp|Co|Jr|Sr|Dr|Mr|Ms|U\.S|U\.K)\.$')
+
+
+def _strip_non_prose(text):
     plain = _URL.sub(' ', text)
     plain = _EMAIL.sub(' ', plain)
     plain = _TAG_OR_HANDLE.sub(' ', plain)
     plain = _CLIPPED_URL.sub('', plain)
-    plain = _MODEL_CODE.sub(' ', _CODE_TOKEN.sub(' ', plain))
+    plain = _CITATION.sub(' ', plain)
+    plain = _CODE_TOKEN.sub(' ', plain)
+    plain = _VERSION_NUM.sub(' ', plain)
+    plain = _MODEL_CODE.sub(' ', plain)
+    return plain
+
+
+def is_short_proper_title(title):
+    """Allow short brand/product/tool names (including version numbers like 2.0 / v3.2) as native-Chinese post titles."""
+    if not isinstance(title, str) or not title.strip():
+        return False
+    plain = _strip_non_prose(title).strip()
+    if not plain or _HAN.search(plain):
+        return False
+    if _REPO.fullmatch(title.strip()):
+        return True
+    cleaned = _END_ABBREV.sub('', plain).strip()
+    if any(ch in cleaned for ch in '.!?;,'):
+        return False
+    words = _LATIN_WORD.findall(cleaned)
+    if not (1 <= len(words) <= 5):
+        return False
+    if any(word.casefold() in _EN_CLAUSE_WORDS for word in words):
+        return False
+    if len(words) == 1:
+        return True
+    if len(words) == 2:
+        return any(_has_upper(word) for word in words)
+    return all(_has_upper(word) or word in _TITLE_CONNECTORS for word in words) and _has_upper(words[0]) and _has_upper(words[-1])
+
+
+def _is_short_attribution_line(line):
+    stripped = line.strip()
+    if not _ATTR_PREFIX.match(stripped):
+        return False
+    rest = _ATTR_PREFIX.sub('', stripped).strip(' )]}.,;:')
+    if not rest:
+        return False
+    cleaned = _END_ABBREV.sub('', rest).strip()
+    if any(ch in cleaned for ch in '.!?;,'):
+        return False
+    words = _LATIN_WORD.findall(cleaned)
+    return 1 <= len(words) <= 4 and not any(word.casefold() in _EN_CLAUSE_WORDS for word in words)
+
+
+def has_untranslated_english(text):
+    """Detect untranslated English paragraphs or embedded prose per line, while allowing short tags/attributions/proper names."""
+    if not isinstance(text, str) or not text.strip():
+        return False
+    for raw_line in text.splitlines():
+        line = _strip_non_prose(raw_line)
+        words = _LATIN_WORD.findall(line)
+        if not words:
+            continue
+        han = len(_HAN.findall(line))
+        if han == 0:
+            if _is_short_attribution_line(line) or is_short_proper_title(raw_line):
+                continue
+            return True
+        for match in _LATIN_RUN.finditer(line):
+            run = match.group(0)
+            run_words = _ALPHA_TOKEN.findall(run)
+            if len(run_words) >= 5:
+                return True
+            if len(run_words) >= 4 and (',' in run or not _is_proper_phrase(run_words)):
+                return True
+            if ',' in run and len(run_words) >= 3 and any(word.casefold() in _EN_CLAUSE_WORDS for word in run_words):
+                return True
+        for match in _EN_PUNCT_CLAUSE.finditer(line):
+            punct_words = _ALPHA_TOKEN.findall(match.group(1))
+            if len(punct_words) >= 3 and (any(word.casefold() in _EN_CLAUSE_WORDS for word in punct_words)
+                                          or not _is_proper_phrase(punct_words)):
+                return True
+        if len(words) >= 6 and sum(len(w) for w in words) > han * 4 and bool(_LATIN_PROSE.search(line)):
+            return True
+    return False
+
+
+def is_english_dominant(text):
+    """Detect untranslated English prose (per-paragraph or overall English-only text)."""
+    if not isinstance(text, str):
+        return False
+    if has_untranslated_english(text):
+        return True
+    plain = _strip_non_prose(text)
     words = _LATIN_WORD.findall(plain)
     if not words:
         return False
@@ -347,6 +433,14 @@ def is_english_dominant(text):
     return len(words) >= 6 and letters > han * 4 and bool(_LATIN_PROSE.search(plain))
 
 
+def _native_chinese_prose(text):
+    """Native Chinese prose/quote: contains Chinese and has no untranslated English paragraphs or embedded English sentences."""
+    if not isinstance(text, str):
+        return False
+    plain = _URL.sub('', text)
+    return bool(_HAN.search(plain)) and not has_untranslated_english(text)
+
+
 def public_bio(bio, bio_zh=None):
     """Return Chinese-safe channel bio for profile header; fail closed on untranslated English bios."""
     if isinstance(bio_zh, str) and bio_zh.strip() and public_text(bio_zh):
@@ -355,7 +449,7 @@ def public_bio(bio, bio_zh=None):
         return None
     if is_english_dominant(bio):
         return None
-    return bio.strip() if _native_optional(bio) else None
+    return bio.strip() if _native_chinese_prose(bio) or not any(ch.isalpha() for ch in _URL.sub('', bio)) else None
 
 
 def _is_bare_tg_forward(item, has_body, source_summary):
@@ -369,53 +463,60 @@ def _is_bare_tg_forward(item, has_body, source_summary):
     )
 
 
+def _native_zh_post(item, lang_prefix, plain, source_title, source_summary, quote_text=''):
+    """Return True when a post has a short proper-noun title (e.g. Cloudflare Workers, Claude Code 2.0) + genuine Chinese body."""
+    if item.get('kind') != 'post' or item.get('translated') is True or lang_prefix not in ('zh', 'mul', ''):
+        return False
+    if not is_short_proper_title(source_title):
+        return False
+    prose = plain if has_text(plain) else quote_text
+    if not _native_chinese_prose(prose):
+        return False
+    if has_text(source_summary) and not _native_chinese_prose(source_summary):
+        return False
+    prose_plain = _URL.sub('', prose)
+    return len(_HAN.findall(prose_plain)) > len(_LATIN_WORD.findall(prose_plain))
+
+
 def requires_chinese_release(item):
     """Return True when a news/post item is foreign or untranslated and needs the strict release gate."""
     lang_prefix = (item.get('lang') or '').lower().split('-', 1)[0]
     if lang_prefix and lang_prefix not in ('zh', 'mul', 'und'):
         return True
-    if lang_prefix == 'mul' and (item.get('translated') is True or item.get('kind') == 'post'):
-        return True
     web = is_web_news(item)
+    if lang_prefix == 'mul' and (item.get('translated') is True or (web and True)):
+        return True
     if not web and item.get('kind') != 'post':
         return False
     # Feed posters can derive their language hint from just the headline and excerpt.
     source_blocks = item.get('blocks')
     texts = tuple(_prose_texts(source_blocks) if not web else _block_texts(source_blocks)) or (item.get('body'),)
-    plain = ' '.join(_URL.sub('', text) for text in texts if isinstance(text, str))
+    plain = '\n'.join(_URL.sub('', text) for text in texts if isinstance(text, str))
     if not _HAN.search(plain) and len(_LATIN_WORD.findall(plain)) >= 2:
         return True
     if not web:
-        if is_english_dominant(plain):
-            return True
         source_title = item.get('title') or ''
+        source_summary = item.get('summary') or ''
+        quote = item.get('quote')
+        bare_fwd = isinstance(quote, dict) and quote.get('kind') == 'forward' and not has_text(plain) and not has_text(source_summary)
+        quote_text = (quote.get('text') or '') if bare_fwd else ''
+        if has_untranslated_english(plain):
+            return True
+        if has_untranslated_english(source_summary):
+            return True
+        if bare_fwd and has_text(quote_text) and not _native_chinese_prose(quote_text):
+            return True
         title_plain = _URL.sub('', source_title)
         if has_text(source_title) and not _HAN.search(title_plain) and _LATIN_WORD.search(title_plain):
-            title_words = _LATIN_WORD.findall(title_plain)
-            native_zh_post = (
-                lang_prefix == 'zh'
-                and item.get('translated') is not True
-                and not any(ch in title_plain for ch in '.!?')
-                and len(title_words) <= 5
-                and not any(word.casefold() in _EN_CLAUSE_WORDS for word in title_words)
-                and has_text(plain)
-                and len(_HAN.findall(plain)) > len(_LATIN_WORD.findall(plain))
-                and chinese_text(item.get('summary') or '')
-            )
-            if not native_zh_post:
+            if not _native_zh_post(item, lang_prefix, plain, source_title, source_summary, quote_text):
                 return True
-        elif is_english_dominant(source_title):
+        elif has_untranslated_english(source_title):
             return True
-        source_summary = item.get('summary') or ''
-        if is_english_dominant(source_summary):
+        if lang_prefix == 'mul' and not _native_zh_post(item, lang_prefix, plain, source_title, source_summary, quote_text):
             return True
         if not has_text(plain):
             summary_plain = _URL.sub('', source_summary)
             if not _HAN.search(summary_plain) and len(_LATIN_WORD.findall(summary_plain)) >= 2:
-                return True
-        quote = item.get('quote')
-        if isinstance(quote, dict) and quote.get('kind') == 'forward' and not has_text(plain) and not has_text(source_summary):
-            if is_english_dominant(quote.get('text') or ''):
                 return True
         return False
     # A repository slug is not evidence of a Chinese description.
@@ -448,12 +549,13 @@ def _public_discussion(container, *, strict=True):
     if not isinstance(container, dict):
         return
     check_text = public_text if strict else chinese_text
+    check_quote = public_text if strict else _native_chinese_prose
     check_optional = _public_optional if strict else _native_optional
     quote = container.get('quote')
     if 'quote' in container:
         container['quote'] = (_fields(quote, 'handle', 'text', 'display_name', 'avatar', 'published_at',
                                       'url', 'kind', 'source_name')
-                              if isinstance(quote, dict) and check_text(quote.get('text')) else None)
+                              if isinstance(quote, dict) and check_quote(quote.get('text')) else None)
     if 'comments' in container:
         comments = []
         raw_comments = container['comments'] if isinstance(container['comments'], list) else ()
@@ -478,12 +580,29 @@ def _public_discussion(container, *, strict=True):
 
 
 def _complete_translation(item, tr, title, summary, source_body, source_summary, source_blocks):
+    is_tg = item.get('kind') == 'post' and (item.get('blogger') or {}).get('platform') == 'telegram'
+    cmp_body = _comparison_text(source_body)
+    cmp_src_title = _comparison_text(item.get('title'))
+    cmp_src_summary = _comparison_text(source_summary)
+    short_tg_single = is_tg and bool(cmp_body) and not cmp_src_summary and cmp_body == cmp_src_title
+    short_tg_pair = (is_tg and bool(cmp_body) and bool(cmp_src_summary)
+                     and cmp_body in (cmp_src_title + cmp_src_summary, cmp_src_summary))
+
     def usable(candidate):
         if not public_text(candidate):
             return False
+        cmp_cand = _comparison_text(candidate)
+        if short_tg_single:
+            return cmp_cand != cmp_body
+        if short_tg_pair:
+            if cmp_cand in (cmp_body, cmp_src_title, cmp_src_summary):
+                return False
+            if cmp_src_title and cmp_src_title != cmp_src_summary and cmp_cand == _comparison_text(title):
+                return False
+            return True
         body_is_summary = item['kind'] == 'post' and source_summary == summary_of(source_body)
         if body_is_summary and source_body and summary_of(candidate) == summary:
-            return _comparison_text(candidate) not in {
+            return cmp_cand not in {
                 _comparison_text(value) for value in (source_body, item.get('title'), title, tr.get('title'))}
         return usable_article_translation(item, candidate, title, summary, tr.get('title'), tr.get('summary'))
 
@@ -542,7 +661,7 @@ def site_item(item):
         title, summary, body, blocks = source_title, source_summary, source_body, source_blocks
         if bare_forward:
             q_text = (item.get('quote') or {}).get('text') or ''
-            if has_text(q_text) and not chinese_text(q_text):
+            if has_text(q_text) and not _native_chinese_prose(q_text):
                 return None
         if placeholder:
             if item['kind'] != 'post' or not has_chinese_body(summary):

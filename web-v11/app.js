@@ -934,7 +934,7 @@
     const list = tg.comments || [];
     if (!list.length) return '';
     const total = tg.comments_total && tg.comments_total > list.length ? tg.comments_total : list.length;
-    const note = total > list.length ? `共 ${L.esc(L.fmtN(total))} 条，这里是 Telegram 公开页面上能看到的最近 ${list.length} 条。` : `共 ${list.length} 条，来自 Telegram 公开页面。`;
+    const note = total > list.length ? `共 ${L.esc(L.fmtN(total))} 条，这里是电报公开页面上能看到的最近 ${list.length} 条。` : `共 ${list.length} 条，来自电报公开页面。`;
     const base = (it.url || '').split('?')[0];
     const rows = list.map((c, i) => {
       const name = (c.display_name || '').trim() || '匿名';
@@ -945,7 +945,7 @@
     }).join('');
     const hidden = Math.max(0, list.length - COMMENT_FOLD);
     const more = hidden ? `<button type="button" class="more-btn c-more" data-cmt-more>展开更早的 ${hidden} 条</button>` : '';
-    return `<section class="tg-comments${hidden ? ' folded' : ''}" data-tg-comments><h4>评论楼 <span class="meta">${L.esc(L.fmtN(total))}</span></h4><p class="cmt-note">${note}<a href="${L.esc(it.url)}" target="_blank" rel="noopener">在 Telegram 看全部</a></p>${more}${rows}</section>`;
+    return `<section class="tg-comments${hidden ? ' folded' : ''}" data-tg-comments><h4>评论楼 <span class="meta">${L.esc(L.fmtN(total))}</span></h4><p class="cmt-note">${note}<a href="${L.esc(it.url)}" target="_blank" rel="noopener">在电报看全部</a></p>${more}${rows}</section>`;
   }
   /* 正文页（v16）：大标题 → 作者行（头像 / 名字 / 完整时间）→ 机器翻译标记 + 看原文 → 配图 → 正文（字号可调）→ 引用卡、互动、评论 */
   function artMeta(it) {
@@ -977,7 +977,7 @@
     const cover = it.image && it.image.url ? `<img class="cover" src="${L.esc(it.image.url)}" alt="${L.esc(it.image.alt || '')}" data-zoom="${L.esc(it.image.url)}">` : '';
     const tgMedia = it.tg && it.tg.media;
     const gallery = tgMedia && (tgMedia.length > 1 || tgMedia.some(m => m.type === 'video')) ? L.mediaGrid(tgMedia, it.url) : cover;
-    const media = gallery + (it.tg && it.tg.video_unavailable ? `<p class="muted"><a href="${L.esc(it.url)}" target="_blank" rel="noopener">在 Telegram 查看无法内播的视频</a></p>` : '');
+    const media = gallery + (it.tg && it.tg.video_unavailable ? `<p class="muted"><a href="${L.esc(it.url)}" target="_blank" rel="noopener">在电报查看无法内播的视频</a></p>` : '');
     if (d.bodyPending && !(d.blocks && d.blocks.length) && it.kind !== 'post') {
       // 全文译文没好时，原文照样能看
       const ob = d.orig ? (it.blocks && it.blocks.length ? `<div class="art-blocks">${L.blocksHTML(it.blocks)}</div>` : L.esc(d.orig.body || d.orig.summary || '')) : '';

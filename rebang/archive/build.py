@@ -141,8 +141,10 @@ def _load_id_index(archive_dir: Path) -> dict:
         day = _load_json(path) or {}
         date = day.get('date') or path.stem
         for record in day.get('items') or []:
+            if not isinstance(record, dict):
+                continue
             ident = record.get('id')
-            if ident:
+            if isinstance(ident, str) and ident:
                 rebuilt[ident] = date
     return rebuilt
 
@@ -168,9 +170,11 @@ def _recover_missing_telegram_dates(archive_dir: Path, missing: set[str]) -> dic
         if not isinstance(items, list) or (day.get('date') or path.stem) != path.stem:
             raise ValueError(f'{error}: invalid archive day {path.name}')
         for record in items:
-            ident = record.get('id') if isinstance(record, dict) else None
+            if not isinstance(record, dict):
+                continue
+            ident = record.get('id')
             if not isinstance(ident, str) or not ident:
-                raise ValueError(f'{error}: invalid record in {path.name}')
+                continue
             if ident in missing:
                 if ident in found:
                     raise ValueError(f'{error}: duplicate archive record in {path.name}')
@@ -185,8 +189,10 @@ def _load_day(archive_dir: Path, date: str, cache: dict) -> dict:
             payload = {'schema': ARCHIVE_DAY_SCHEMA, 'date': date, 'timezone': TIMEZONE, 'items': []}
         records = {}
         for record in payload.get('items') or []:
+            if not isinstance(record, dict):
+                continue
             ident = record.get('id')
-            if not ident:
+            if not isinstance(ident, str) or not ident:
                 continue
             first = record.get('first') or record.get('latest') or record
             latest = record.get('latest') or first

@@ -111,7 +111,7 @@ def test_health_omits_raw_errors_configuration_and_input_metadata(health):
         assert value not in text
     rows = {r['id']: r for r in health['sources']}
     tg_accounts = {a['id']: a for a in rows['telegram']['accounts']}
-    assert tg_accounts['tnews365']['reason'] == 'Telegram 本轮采集失败'
+    assert tg_accounts['tnews365']['reason'] == '电报本轮采集失败'
     assert rows['bbc-world']['reason'] == '网络连接失败'
 
 

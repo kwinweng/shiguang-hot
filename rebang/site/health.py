@@ -153,7 +153,7 @@ def _row(source, observed, group, now, visible_count, *, kind):
     elif kind == 'x' and code == 'x_dump_stale':
         status, reason = ('stale', 'X 导出数据超过 36 小时未更新') if overdue else ('failed', REASONS['x_dump_time_invalid'])
     elif tg_failed or raw == 'error' or (kind == 'x' and code == 'x_dump_missing' and last_ok):
-        status, reason = 'failed', reason or ('Telegram 本轮采集失败' if is_tg else '本轮采集失败')
+        status, reason = 'failed', reason or ('电报本轮采集失败' if is_tg else '本轮采集失败')
     elif raw in SUCCESS and invalid_time:
         status, reason = 'failed', '采集时间无效'
     elif raw in SUCCESS and overdue:
