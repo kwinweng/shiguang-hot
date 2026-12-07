@@ -196,13 +196,45 @@ def public_item(item):
     return {**projection, 'lang': web_language(item), 'translated': True, 'translation': localized}
 
 
+_FENCED_CODE = re.compile(r'(?m)^[ \t]*```[^\n]*\n[\s\S]*?^[ \t]*```[ \t]*$')
+_INLINE_CODE = re.compile(r'`[^`\n]+`')
 _EMAIL = re.compile(r'[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+')
-_TAG_OR_HANDLE = re.compile(r'(?<![A-Za-z0-9_])[#@][A-Za-z0-9_]+…*')
+_TAG_OR_HANDLE = re.compile(r'(?<![A-Za-z0-9_])[#@][A-Za-z0-9_][A-Za-z0-9_+-]*…*')
 _CLIPPED_URL = re.compile(rf'(?:^|[{_GATE_SPACE}:：\-~])(?:https?://[^{_GATE_SPACE}]*|https?|htt|ht|h)…+$')
 _CITATION = re.compile(r'\b[A-Z][A-Za-zÀ-ÖØ-öø-ÿ-]*,?\s+et\s+al\.?(?:\s+\d{4})?')
-_CODE_TOKEN = re.compile(r'\b[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+\(\)|\b[A-Za-z0-9_]+\.js\b')
+_DOMAIN_TLD = (
+    r'(?:com|org|net|io|ai|dev|app|co|tv|gg|xyz|edu|gov|info|biz|tech|cloud|sh|ly|cc|im|vc|fm|'
+    r'news|blog|site|page|tools|run|pro|pub|cn|uk|de|jp|fr|ca|au|hk|tw|sg|eu|ch|nl|se|kr|google)'
+)
+_BARE_DOMAIN = re.compile(
+    rf'(?<![A-Za-z0-9_@.-])(?:'
+    rf'(?:[A-Za-z0-9](?:[A-Za-z0-9-]{{0,61}}[A-Za-z0-9])?\.)+{_DOMAIN_TLD}(?:\.[A-Za-z]{{2}})?'
+    rf'|(?:t\.me|youtu\.be|notion\.so)'
+    rf')(?:/[^{_GATE_SPACE}《》「」“”‘’，。、；：！？（）【】<>]*)?(?![A-Za-z0-9])',
+    re.I,
+)
+_FILE_EXT = (
+    r'(?:py|js|ts|tsx|jsx|mjs|cjs|go|rs|java|cpp|hpp|c|h|rb|php|sh|zsh|bash|'
+    r'json|yaml|yml|toml|ini|cfg|conf|md|txt|csv|sql|html|css|scss|xml|svg|png|jpg|jpeg|webp|pdf|lock|plist)'
+)
+_PATH_TOKEN = re.compile(
+    rf'(?<![A-Za-z0-9_.-])(?:'
+    rf'(?:~|\.\.?)/[A-Za-z0-9._~@+-]+(?:/[A-Za-z0-9._~@+-]*)*'
+    rf'|/[A-Za-z0-9._~@+-]+(?:/[A-Za-z0-9._~@+-]+)+'
+    rf'|[A-Za-z]:\\(?:[^{_GATE_SPACE}\\]+\\)*[^{_GATE_SPACE}\\]+'
+    rf'|[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+){{2,}}'
+    rf'|[A-Za-z0-9._-]+/[A-Za-z0-9._-]+\.{_FILE_EXT}\b'
+    rf')'
+)
+_CODE_TOKEN = re.compile(
+    rf'\b[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)+\(\)|\b[A-Za-z0-9_-]+\.{_FILE_EXT}\b',
+    re.I,
+)
 _MODEL_CODE = re.compile(r'(?<![A-Za-z])[A-Za-z]\d+[A-Za-z0-9-]*|\b\d+[A-Za-z]\b')
-_SENTENCE_SPLIT = re.compile(r'[。！？；\n]+')
+_VERSION_NUM = re.compile(r'(?<![A-Za-z])v?\d+(?:\.\d+)+[A-Za-z0-9-]*\b', re.I)
+_ATTR_PREFIX = re.compile(r'^\s*(?:[—–\-|•·(\[]\s*)?(?:via|from|by|source|credit|author)\s*[:：]?\s+', re.I)
+_END_ABBREV = re.compile(r'\b(?:Inc|Ltd|Corp|Co|Jr|Sr|Dr|Mr|Ms|U\.S|U\.K)\.$')
+_INLINE_SENTENCE_SPLIT = re.compile(r'[。！？；]+')
 _BRACKET_GROUP = re.compile(r'[（(\[【《「『]([^）)\]】》」』]+)[）)\]】》」』]')
 _ALPHA_TOKEN = re.compile(r'[A-Za-zÀ-ÖØ-öø-ÿ]{2,}(?:-[A-Za-zÀ-ÖØ-öø-ÿ]{2,})*')
 _LATIN_RUN = re.compile(
@@ -210,6 +242,7 @@ _LATIN_RUN = re.compile(
     rf'(?:[{_GATE_SPACE},]+[A-Za-zÀ-ÖØ-öø-ÿ]{{2,}}(?:-[A-Za-zÀ-ÖØ-öø-ÿ]{{2,}})*)+'
 )
 _EN_PUNCT_CLAUSE = re.compile(rf'([A-Za-zÀ-ÖØ-öø-ÿ]+(?:[{_GATE_SPACE}]+[A-Za-zÀ-ÖØ-öø-ÿ]+)*)\s*[!?]')
+_CONTRACTION = re.compile(r"\b[A-Za-z]+(?:'|’)(?:s|t|re|ve|ll|m|d)\b", re.I)
 _EN_CLAUSE_WORDS = frozenset({
     'is', 'are', 'was', 'were', 'be', 'been', 'being',
     'have', 'has', 'had', 'do', 'does', 'did', 'will', 'would', 'should', 'could', 'can', 'cannot',
@@ -217,7 +250,79 @@ _EN_CLAUSE_WORDS = frozenset({
     'please', 'try', 'again', 'keep', 'stop', 'read', 'click', 'subscribe', 'thank', 'thanks',
     'hello', 'welcome', 'sorry', 'stayed', 'review', 'previous', 'draft', 'sentence', 'english',
 })
-_TITLE_CONNECTORS = frozenset({'of', 'the', 'and', 'for', 'in', 'on', 'at', 'to'})
+_TITLE_FORBIDDEN_WORDS = frozenset({
+    'please', 'try', 'again', 'keep', 'stop', 'click', 'subscribe', 'thank', 'thanks',
+    'hello', 'welcome', 'sorry', 'stayed', 'review', 'previous', 'draft', 'sentence',
+    'english', 'untranslated', 'paragraph', 'remained', 'headline', 'summary', 'coming', 'soon',
+})
+_EN_FUNCTION_WORDS = frozenset({
+    'a', 'an', 'the', 'this', 'that', 'these', 'those', 'some', 'any', 'every', 'each',
+    'many', 'much', 'most', 'more', 'few', 'several', 'all', 'both', 'no', 'another', 'other', 'such',
+    'i', 'you', 'he', 'she', 'it', 'we', 'they', 'me', 'him', 'her', 'us', 'them',
+    'my', 'your', 'his', 'its', 'our', 'their', 'myself', 'yourself', 'itself', 'ourselves', 'themselves',
+    'who', 'whom', 'whose', 'which', 'what', 'there', 'here',
+    'is', 'are', 'was', 'were', 'be', 'been', 'being', 'am',
+    'have', 'has', 'had', 'do', 'does', 'did',
+    'will', 'would', 'shall', 'should', 'can', 'could', 'may', 'might', 'must', 'cannot',
+    'in', 'on', 'at', 'to', 'for', 'of', 'with', 'by', 'from', 'as', 'into', 'about', 'through',
+    'during', 'before', 'after', 'above', 'below', 'between', 'under', 'over', 'against',
+    'without', 'within', 'across', 'around', 'among', 'until', 'since', 'while', 'when', 'where', 'why', 'how',
+    'and', 'or', 'but', 'nor', 'so', 'yet', 'if', 'then', 'than', 'because', 'although', 'though', 'unless', 'whether',
+    'not', 'also', 'just', 'only', 'very', 'still', 'already', 'even', 'now', 'always', 'never', 'often', 'again',
+    'please', 'try', 'keep', 'stop', 'read', 'click', 'subscribe', 'thank', 'thanks',
+    'hello', 'welcome', 'sorry', 'make', 'take', 'give', 'get', 'let', 'see', 'use', 'run',
+    'check', 'review', 'follow', 'learn', 'watch', 'listen', 'join', 'share', 'update', 'coming', 'soon',
+})
+_TITLE_CONNECTORS = frozenset({'of', 'the', 'and', 'for', 'in', 'on', 'at', 'to', 'with', 'by', 'from', 'a', 'an', 'or', 'vs'})
+_UNAMBIGUOUS_CLI_CMDS = frozenset({
+    'npm', 'npx', 'pnpm', 'yarn', 'bun', 'bunx', 'deno', 'node',
+    'pip', 'pip3', 'pipx', 'uv', 'uvx', 'poetry', 'pdm', 'conda', 'mamba', 'python', 'python3', 'pytest', 'ruff', 'mypy',
+    'brew', 'apt', 'apt-get', 'yum', 'dnf', 'pacman', 'apk', 'winget', 'choco', 'scoop', 'nix', 'mise', 'asdf', 'fnm', 'nvm',
+    'cargo', 'rustup', 'rustc', 'gem', 'composer', 'dotnet', 'mvn', 'gradle', 'xcodebuild', 'flutter', 'dart', 'zig', 'cmake', 'ninja', 'gcc', 'clang',
+    'git', 'gh', 'docker', 'docker-compose', 'podman', 'kubectl', 'helm', 'terraform', 'ansible', 'vagrant', 'flyctl', 'vercel', 'wrangler', 'supabase', 'aws', 'gcloud', 'az',
+    'ollama', 'vllm', 'llama-server', 'llama-cli', 'ffmpeg', 'ffprobe', 'yt-dlp', 'sqlite3', 'psql', 'mysql', 'redis-cli', 'mongosh',
+    'curl', 'wget', 'ssh', 'scp', 'rsync', 'tar', 'unzip', 'gzip', 'chmod', 'chown', 'mkdir', 'rm', 'cp', 'mv', 'ln', 'ls', 'cd', 'pwd',
+    'grep', 'rg', 'fd', 'sed', 'awk', 'xargs', 'jq', 'yq', 'systemctl', 'launchctl', 'crontab', 'tmux', 'nvim', 'pbcopy', 'pbpaste',
+    'sudo', 'sh', 'bash', 'zsh',
+})
+_AMBIGUOUS_CLI_CMDS = frozenset({
+    'go', 'make', 'find', 'open', 'code', 'cat', 'head', 'tail', 'echo', 'export', 'source', 'env', 'kill', 'ps', 'top', 'zip', 'tee', 'alias', 'claude', 'codex',
+})
+_AMBIGUOUS_CLI_SUBCMDS = {
+    'go': frozenset({'run', 'build', 'test', 'get', 'mod', 'install', 'fmt', 'vet', 'doc', 'env', 'version'}),
+    'make': frozenset({'all', 'build', 'test', 'install', 'clean', 'dev', 'run', 'check', 'lint', 'dist', 'release'}),
+    'claude': frozenset({'mcp', 'config', 'doctor', 'update', 'install', 'login', 'logout', 'code'}),
+    'codex': frozenset({'exec', 'login', 'logout', 'mcp', 'resume', 'apply', 'review'}),
+}
+_SHELL_PROMPT = re.compile(r'^\s*(?:[$%>]|>>>)\s+')
+_ENV_ASSIGN = re.compile(r'^(?:[A-Za-z_][A-Za-z0-9_]*=\S+\s+)+')
+_CLI_SYNTAX = re.compile(
+    r'(?:^|\s)--?[A-Za-z0-9]|\|\||&&|\s\|\s|>>?|[A-Za-z_][A-Za-z0-9_]*=\S+|(?:^|\s)(?:\.\.?/|~/|/)[A-Za-z0-9._-]+'
+)
+_INLINE_CLI_TOOLS = (
+    r'npm|npx|pnpm|yarn|bun|bunx|deno|pip|pip3|pipx|uv|uvx|poetry|conda|brew|apt-get|apt|cargo|rustup|'
+    r'docker-compose|docker|git|gh|kubectl|helm|ollama|vllm|curl|wget|python3|python|node'
+)
+_INLINE_CLI_STOP = (
+    r'npm|npx|pnpm|yarn|bun|bunx|deno|pip|pip3|pipx|uv|uvx|poetry|conda|brew|apt-get|apt|cargo|rustup|'
+    r'docker-compose|docker|git|gh|kubectl|helm|ollama|vllm|curl|wget|python3|python|node|'
+    r'via|from|by|source|is|are|was|were|be|been|have|has|had|the|this|that|these|those|which|while|because|and|or|but'
+)
+_INLINE_CLI_VERBS = (
+    r'install|uninstall|add|remove|update|upgrade|init|create|run|start|build|test|dev|exec|check|lint|sync|'
+    r'compose|up|down|ps|logs|pull|push|clone|checkout|commit|status|diff|merge|rebase|fetch|branch|tag|stash|reset|'
+    r'get|apply|delete|describe|list|search|info|version|serve|launch|deploy|login|logout|config|doctor|venv|pip|x'
+)
+_INLINE_CLI_ARG = rf'(?:--?[A-Za-z0-9_=-]+|(?!(?:{_INLINE_CLI_STOP})\b)[A-Za-z0-9_@./:+-]+)'
+_INLINE_CLI_CMD = re.compile(
+    rf'(?:(?<=^)|(?<=[{_GATE_SPACE}：:（(「『]))'
+    rf'(?:sudo[{_GATE_SPACE}]+)?'
+    rf'(?:{_INLINE_CLI_TOOLS})'
+    rf'[{_GATE_SPACE}]+(?:--?[A-Za-z0-9_=-]+|(?:{_INLINE_CLI_VERBS})\b)'
+    rf'(?:[{_GATE_SPACE}]+{_INLINE_CLI_ARG}){{0,5}}'
+    rf'(?=$|[{_GATE_SPACE}，。、；：！？）)」』])'
+)
+_LIST_SPLIT = re.compile(r'\s*(?:,|/|·|•|\||;|、|&)\s*')
 
 
 def _has_upper(word):
@@ -241,54 +346,292 @@ def _is_proper_phrase(words):
     return all(_has_upper(word) for word in words)
 
 
-def public_text(text):
-    """Fail closed on English sentences and untranslated prose, while allowing short embedded proper nouns."""
-    if not isinstance(text, str):
-        return False
-    plain = _URL.sub(' / ', text)
-    plain = _EMAIL.sub(' / ', plain)
+def _strip_non_prose(text):
+    plain = _FENCED_CODE.sub('\n', text)
+    plain = _INLINE_CODE.sub(' ', plain)
+    plain = _URL.sub(' ', plain)
+    plain = _EMAIL.sub(' ', plain)
     plain = _TAG_OR_HANDLE.sub(' ', plain)
     plain = _CLIPPED_URL.sub('', plain)
-    plain = _CITATION.sub(' / ', plain)
-    if not _HAN.search(plain):
+    plain = _BARE_DOMAIN.sub(' ', plain)
+    plain = _PATH_TOKEN.sub(' ', plain)
+    plain = _CITATION.sub(' ', plain)
+    plain = _CODE_TOKEN.sub(' ', plain)
+    plain = _VERSION_NUM.sub(' ', plain)
+    plain = _MODEL_CODE.sub(' ', plain)
+    return plain
+
+
+def _is_command_or_code_line(raw_line):
+    """Allow shell/package-manager commands and literal code lines without exempting capitalized English prose."""
+    if not isinstance(raw_line, str):
         return False
-    for line in plain.split('\n'):
-        han_chars = _HAN.findall(line)
-        if _LATIN_WORD.search(line) and not han_chars:
+    s = raw_line.strip()
+    if not s or _HAN.search(s):
+        return False
+    if s.startswith('```'):
+        return True
+    if re.fullmatch(r'(?:export\s+)?[A-Za-z_][A-Za-z0-9_]*=\S+', s):
+        return True
+    prompted = bool(_SHELL_PROMPT.match(s))
+    body = _SHELL_PROMPT.sub('', s)
+    body = _ENV_ASSIGN.sub('', body)
+    if body.startswith('sudo '):
+        body = body[5:].lstrip()
+    tokens = body.split()
+    if not tokens:
+        return False
+    cmd = tokens[0]
+    prose_check = _URL.sub(' ', _BARE_DOMAIN.sub(' ', _PATH_TOKEN.sub(' ', _CODE_TOKEN.sub(' ', body))))
+    ends_sentence = bool(re.search(r'[A-Za-z]{2,}[.!?]["”’)\]]*\s*$', prose_check.strip()))
+    if cmd in _UNAMBIGUOUS_CLI_CMDS:
+        if ends_sentence and not _CLI_SYNTAX.search(body):
+            lower_rest = [w.casefold() for w in _LATIN_WORD.findall(prose_check)[1:]]
+            if any(w in _EN_CLAUSE_WORDS for w in lower_rest):
+                return False
+        return True
+    if cmd in _AMBIGUOUS_CLI_CMDS:
+        if ends_sentence and not _CLI_SYNTAX.search(body):
             return False
-        line_clean = _MODEL_CODE.sub(' / ', _CODE_TOKEN.sub(' / ', line))
-        if len(_ALPHA_TOKEN.findall(line_clean)) > max(3, len(han_chars)):
-            return False
-    for seg in _SENTENCE_SPLIT.split(plain):
-        seg_s = seg.strip()
-        if not seg_s or not _LATIN_WORD.search(seg_s) or _HAN.search(seg_s):
+        if prompted and len(tokens) >= 2:
+            return True
+        if _CLI_SYNTAX.search(body):
+            return True
+        if len(tokens) >= 2 and tokens[1] in _AMBIGUOUS_CLI_SUBCMDS.get(cmd, ()):
+            return True
+        return False
+    if re.match(r'^(?:\.\.?/|~/|/)[A-Za-z0-9._/-]+', cmd):
+        return True
+    if re.match(
+        r'^(?:import\s+.+\s+from\s+|from\s+[A-Za-z0-9_.]+\s+import\s+|def\s+[A-Za-z_][A-Za-z0-9_]*\s*\(|'
+        r'async\s+def\s+|class\s+[A-Za-z_][A-Za-z0-9_]*[\s(:]|(?:const|let|var)\s+[A-Za-z_$][A-Za-z0-9_$]*\s*=|'
+        r'function\s+[A-Za-z_$][A-Za-z0-9_$]*\s*\()',
+        s,
+    ):
+        return True
+    if re.search(r'=>|===|!==|::|</[A-Za-z][^>]*>|\{\s*"[^"]+"\s*:', s) and not ends_sentence:
+        return True
+    if re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+\([^)]*\);?', s):
+        return True
+    return False
+
+
+def is_proper_list(text):
+    """Allow comma/separator lists of proper nouns or technical names (e.g. OpenAI, Anthropic, Google)."""
+    if not isinstance(text, str) or not text.strip() or _HAN.search(text):
+        return False
+    stripped = re.sub(r'^\s*(?:[-*•·]|\d+[.)])\s+', '', text.strip())
+    if not re.search(r'[,/·•|;、&]', stripped):
+        return False
+    cleaned = _END_ABBREV.sub('', _strip_non_prose(stripped)).strip()
+    if re.search(r'[.!?]$', cleaned):
+        return False
+    parts = [p.strip(' ()[]') for p in _LIST_SPLIT.split(stripped)]
+    parts = [p for p in parts if p]
+    if len(parts) < 2:
+        return False
+    upper_items = 0
+    for part in parts:
+        part_clean = _END_ABBREV.sub('', _strip_non_prose(part)).strip()
+        if not part_clean:
+            upper_items += 1
             continue
-        match = re.fullmatch(r'[（(]([^）)]+)[）)]', seg_s)
-        if match and not any(ch in match.group(1) for ch in '!?'):
-            inner = _MODEL_CODE.sub(' ', re.sub(r'^feat\.\s*', '', match.group(1).strip(), flags=re.I))
-            words = _ALPHA_TOKEN.findall(inner)
-            if words and _is_proper_phrase(words):
-                continue
-        return False
-    for match in _BRACKET_GROUP.finditer(plain):
-        inner = match.group(1)
-        if _LATIN_WORD.search(inner) and not _HAN.search(inner):
-            stripped = inner.strip()
-            if any(ch in stripped for ch in '!?') or (
-                    stripped.endswith('.') and not re.search(r'\b(?:Inc|Ltd|Corp|Co|Jr|Sr|Dr|Mr|Ms|U\.S|U\.K)\.$', stripped)):
-                return False
-            inner_clean = _MODEL_CODE.sub(' ', re.sub(r'^feat\.\s*', '', stripped, flags=re.I))
-            words = _ALPHA_TOKEN.findall(inner_clean)
-            if words and not _is_proper_phrase(words):
-                return False
-    check = _MODEL_CODE.sub(' / ', _CODE_TOKEN.sub(' / ', plain))
-    for match in _LATIN_RUN.finditer(check):
-        run = match.group(0)
-        if ',' in run or not _is_proper_phrase(_ALPHA_TOKEN.findall(run)):
+        if any(ch in part_clean for ch in '.!?'):
             return False
-    for match in _EN_PUNCT_CLAUSE.finditer(check):
-        words = _ALPHA_TOKEN.findall(match.group(1))
-        if words and (any(word.casefold() in _EN_CLAUSE_WORDS for word in words) or not _is_proper_phrase(words)):
+        words = _LATIN_WORD.findall(part_clean)
+        if not words:
+            continue
+        if len(words) > 4:
+            return False
+        if any(w.casefold() in _TITLE_FORBIDDEN_WORDS for w in words):
+            return False
+        if len(words) == 1:
+            if words[0].casefold() in _EN_FUNCTION_WORDS:
+                return False
+            if _has_upper(words[0]):
+                upper_items += 1
+        else:
+            if any(w.casefold() in _EN_CLAUSE_WORDS for w in words):
+                return False
+            if not any(_has_upper(w) for w in words):
+                return False
+            if len(words) >= 3 and not all(_has_upper(w) or w.casefold() in _TITLE_CONNECTORS for w in words):
+                return False
+            upper_items += 1
+    return upper_items * 2 >= len(parts) or all(len(_LATIN_WORD.findall(_strip_non_prose(p))) <= 1 for p in parts)
+
+
+def is_short_proper_title(title):
+    """Allow short brand/product/tool/work names (e.g. Claude Code 2.0, Attention Is All You Need)."""
+    if not isinstance(title, str) or not title.strip():
+        return False
+    stripped = title.strip()
+    if _HAN.search(stripped):
+        return False
+    if _REPO.fullmatch(stripped):
+        return True
+    plain = _strip_non_prose(stripped).strip()
+    if not plain:
+        return False
+    cleaned = _END_ABBREV.sub('', plain).strip()
+    if any(ch in cleaned for ch in '.!?;,'):
+        return False
+    words = _LATIN_WORD.findall(cleaned)
+    if not (1 <= len(words) <= 5):
+        return False
+    if any(word.casefold() in _TITLE_FORBIDDEN_WORDS for word in words):
+        return False
+    if len(words) == 1:
+        return words[0].casefold() not in _EN_FUNCTION_WORDS
+    if len(words) == 2:
+        if any(word.casefold() in _EN_CLAUSE_WORDS for word in words):
+            return False
+        return any(_has_upper(word) for word in words)
+    if words[-1].casefold() in _TITLE_CONNECTORS:
+        return False
+    return (
+        _has_upper(words[0])
+        and _has_upper(words[-1])
+        and all(_has_upper(word) or word in _TITLE_CONNECTORS for word in words)
+    )
+
+
+def _is_short_attribution_line(raw_line):
+    if not isinstance(raw_line, str):
+        return False
+    stripped = raw_line.strip()
+    if not _ATTR_PREFIX.match(stripped):
+        return False
+    rest = _ATTR_PREFIX.sub('', stripped).strip(' )]}.,;:')
+    if not rest:
+        return False
+    rest_clean = _strip_non_prose(rest).strip(' )]}.,;:')
+    if not rest_clean:
+        return True
+    cleaned = _END_ABBREV.sub('', rest_clean).strip()
+    if any(ch in cleaned for ch in '.!?;,'):
+        return False
+    words = _LATIN_WORD.findall(cleaned)
+    return 1 <= len(words) <= 5 and not any(word.casefold() in _EN_CLAUSE_WORDS for word in words)
+
+
+def _is_allowed_non_han_line(raw_line):
+    if _is_command_or_code_line(raw_line):
+        return True
+    if _is_short_attribution_line(raw_line):
+        return True
+    if is_proper_list(raw_line):
+        return True
+    if is_short_proper_title(raw_line):
+        return True
+    stripped = _strip_non_prose(raw_line).strip()
+    return not _LATIN_WORD.search(stripped)
+
+
+def _looks_like_english_sentence(raw_line):
+    """Return True only when a non-Han line exhibits English sentence structure rather than labels/code/metadata."""
+    if not isinstance(raw_line, str) or not raw_line.strip():
+        return False
+    clean = _strip_non_prose(raw_line)
+    words = _LATIN_WORD.findall(clean)
+    alpha_words = [w for w in words if len(w) >= 2 or w.lower() in ('a', 'i')]
+    if not alpha_words:
+        return False
+    lower_words = [w.casefold() for w in alpha_words]
+    func_count = sum(1 for w in lower_words if w in _EN_FUNCTION_WORDS)
+    has_clause = any(w in _EN_CLAUSE_WORDS or w in _TITLE_FORBIDDEN_WORDS for w in lower_words)
+    has_contraction = bool(_CONTRACTION.search(clean))
+    stripped_abbrev = _END_ABBREV.sub('', clean).strip()
+    has_sentence_punct = bool(re.search(r'[A-Za-z][.!?]["”’)\]]*\s*$', stripped_abbrev))
+    lowercase_count = sum(1 for w in alpha_words if w.islower())
+
+    if len(alpha_words) == 1:
+        return bool(re.search(r'[A-Za-z]!\s*$', stripped_abbrev)) and has_clause
+    if len(alpha_words) <= 3:
+        if has_sentence_punct and (has_clause or func_count >= 1 or has_contraction or lowercase_count >= 1):
+            return True
+        return has_contraction and func_count >= 1
+    if len(alpha_words) <= 5:
+        if has_clause or has_contraction or func_count >= 2:
+            return True
+        if func_count >= 1 and (has_sentence_punct or lowercase_count >= 2):
+            return True
+        return has_sentence_punct and lowercase_count >= 2
+    return func_count >= 1 or has_clause or has_contraction or lowercase_count >= 3 or has_sentence_punct
+
+
+def _clean_public_line(raw_line):
+    line = _URL.sub(' / ', raw_line)
+    line = _EMAIL.sub(' / ', line)
+    line = _TAG_OR_HANDLE.sub(' ', line)
+    line = _CLIPPED_URL.sub('', line)
+    line = _BARE_DOMAIN.sub(' / ', line)
+    line = _PATH_TOKEN.sub(' / ', line)
+    line = _CITATION.sub(' / ', line)
+    return line
+
+
+def _is_allowed_latin_run(run):
+    if ',' in run:
+        return is_proper_list(run)
+    return _is_proper_phrase(_ALPHA_TOKEN.findall(run)) or is_short_proper_title(run) or _is_short_attribution_line(run)
+
+
+def public_text(text):
+    """Fail closed on English sentences and untranslated prose, while allowing commands/code/domains/proper lists/titles."""
+    if not isinstance(text, str):
+        return False
+    no_code = _FENCED_CODE.sub('\n', text)
+    no_code = _INLINE_CODE.sub(' / ', no_code)
+    raw_lines = no_code.split('\n')
+    cleaned_lines = [_clean_public_line(raw_line) for raw_line in raw_lines]
+    if not any(_HAN.search(line) for line in cleaned_lines):
+        return False
+    for raw_line, line in zip(raw_lines, cleaned_lines):
+        han_chars = _HAN.findall(line)
+        if not han_chars:
+            if _LATIN_WORD.search(line):
+                if _is_allowed_non_han_line(raw_line) or not _looks_like_english_sentence(raw_line):
+                    continue
+                return False
+            continue
+        line_no_cmd = _INLINE_CLI_CMD.sub(' / ', line)
+        line_clean = _MODEL_CODE.sub(' / ', _VERSION_NUM.sub(' / ', _CODE_TOKEN.sub(' / ', line_no_cmd)))
+        for seg in _INLINE_SENTENCE_SPLIT.split(line_no_cmd):
+            seg_s = seg.strip()
+            if not seg_s or not _LATIN_WORD.search(seg_s) or _HAN.search(seg_s):
+                continue
+            match = re.fullmatch(r'[（(]([^）)]+)[）)]', seg_s)
+            if match and not any(ch in match.group(1) for ch in '!?'):
+                inner_raw = re.sub(r'^feat\.\s*', '', match.group(1).strip(), flags=re.I)
+                inner = _MODEL_CODE.sub(' ', _VERSION_NUM.sub(' ', inner_raw))
+                words = _ALPHA_TOKEN.findall(inner)
+                if words and (_is_proper_phrase(words) or is_short_proper_title(inner_raw) or is_proper_list(inner_raw)):
+                    continue
+            if _is_allowed_non_han_line(seg_s):
+                continue
+            return False
+        for match in _BRACKET_GROUP.finditer(line_no_cmd):
+            inner = match.group(1)
+            if _LATIN_WORD.search(inner) and not _HAN.search(inner):
+                stripped = inner.strip()
+                if any(ch in stripped for ch in '!?') or (
+                        stripped.endswith('.') and not _END_ABBREV.search(stripped)):
+                    return False
+                inner_raw = re.sub(r'^feat\.\s*', '', stripped, flags=re.I)
+                inner_clean = _MODEL_CODE.sub(' ', _VERSION_NUM.sub(' ', inner_raw))
+                words = _ALPHA_TOKEN.findall(inner_clean)
+                if words and not (_is_proper_phrase(words) or is_short_proper_title(inner_raw) or is_proper_list(inner_raw)):
+                    return False
+        for match in _LATIN_RUN.finditer(line_clean):
+            if not _is_allowed_latin_run(match.group(0)):
+                return False
+        for match in _EN_PUNCT_CLAUSE.finditer(line_clean):
+            words = _ALPHA_TOKEN.findall(match.group(1))
+            if words and (any(word.casefold() in _EN_CLAUSE_WORDS for word in words) or not _is_proper_phrase(words)):
+                return False
+        residual = _LATIN_RUN.sub(lambda m: ' ' if _is_allowed_latin_run(m.group(0)) else m.group(0), line_clean)
+        if len(_ALPHA_TOKEN.findall(residual)) > max(3, len(han_chars)) and _looks_like_english_sentence(residual):
             return False
     return True
 
@@ -328,77 +671,49 @@ def _prose_texts(blocks, *, captions=False):
             yield block.get('alt')
 
 
-_VERSION_NUM = re.compile(r'(?<![A-Za-z])v?\d+(?:\.\d+)+[A-Za-z0-9-]*\b', re.I)
-_ATTR_PREFIX = re.compile(r'^\s*(?:[—–\-|•·(\[]\s*)?(?:via|from|by|source|credit|author)\s*[:：]?\s+', re.I)
-_END_ABBREV = re.compile(r'\b(?:Inc|Ltd|Corp|Co|Jr|Sr|Dr|Mr|Ms|U\.S|U\.K)\.$')
-
-
-def _strip_non_prose(text):
-    plain = _URL.sub(' ', text)
-    plain = _EMAIL.sub(' ', plain)
-    plain = _TAG_OR_HANDLE.sub(' ', plain)
-    plain = _CLIPPED_URL.sub('', plain)
-    plain = _CITATION.sub(' ', plain)
-    plain = _CODE_TOKEN.sub(' ', plain)
-    plain = _VERSION_NUM.sub(' ', plain)
-    plain = _MODEL_CODE.sub(' ', plain)
-    return plain
-
-
-def is_short_proper_title(title):
-    """Allow short brand/product/tool names (including version numbers like 2.0 / v3.2) as native-Chinese post titles."""
-    if not isinstance(title, str) or not title.strip():
-        return False
-    plain = _strip_non_prose(title).strip()
-    if not plain or _HAN.search(plain):
-        return False
-    if _REPO.fullmatch(title.strip()):
-        return True
-    cleaned = _END_ABBREV.sub('', plain).strip()
-    if any(ch in cleaned for ch in '.!?;,'):
-        return False
-    words = _LATIN_WORD.findall(cleaned)
-    if not (1 <= len(words) <= 5):
-        return False
-    if any(word.casefold() in _EN_CLAUSE_WORDS for word in words):
-        return False
-    if len(words) == 1:
-        return True
-    if len(words) == 2:
-        return any(_has_upper(word) for word in words)
-    return all(_has_upper(word) or word in _TITLE_CONNECTORS for word in words) and _has_upper(words[0]) and _has_upper(words[-1])
-
-
-def _is_short_attribution_line(line):
-    stripped = line.strip()
-    if not _ATTR_PREFIX.match(stripped):
-        return False
-    rest = _ATTR_PREFIX.sub('', stripped).strip(' )]}.,;:')
-    if not rest:
-        return False
-    cleaned = _END_ABBREV.sub('', rest).strip()
-    if any(ch in cleaned for ch in '.!?;,'):
-        return False
-    words = _LATIN_WORD.findall(cleaned)
-    return 1 <= len(words) <= 4 and not any(word.casefold() in _EN_CLAUSE_WORDS for word in words)
+def _prose_only_lines(text):
+    """Return non-code lines excluding allowed non-Han lines and inline CLI commands, for prose-ratio checks."""
+    no_code = _FENCED_CODE.sub('\n', text)
+    no_code = _INLINE_CODE.sub(' ', no_code)
+    kept = []
+    for raw_line in no_code.splitlines():
+        line = _strip_non_prose(raw_line)
+        if not _HAN.search(line) and _is_allowed_non_han_line(raw_line):
+            continue
+        line = _INLINE_CLI_CMD.sub(' ', line)
+        line = _LATIN_RUN.sub(lambda m: ' ' if _is_allowed_latin_run(m.group(0)) else m.group(0), line)
+        kept.append(line)
+    return '\n'.join(kept)
 
 
 def has_untranslated_english(text):
-    """Detect untranslated English paragraphs or embedded prose per line, while allowing short tags/attributions/proper names."""
+    """Detect untranslated English sentences or paragraphs, while allowing commands/code/domains/attributions/proper lists/titles."""
     if not isinstance(text, str) or not text.strip():
         return False
-    for raw_line in text.splitlines():
+    no_code = _FENCED_CODE.sub('\n', text)
+    no_code = _INLINE_CODE.sub(' ', no_code)
+    for raw_line in no_code.splitlines():
         line = _strip_non_prose(raw_line)
         words = _LATIN_WORD.findall(line)
         if not words:
             continue
         han = len(_HAN.findall(line))
         if han == 0:
-            if _is_short_attribution_line(line) or is_short_proper_title(raw_line):
+            if _is_allowed_non_han_line(raw_line):
                 continue
-            return True
-        for match in _LATIN_RUN.finditer(line):
+            if _looks_like_english_sentence(raw_line):
+                return True
+            continue
+        line_no_cmd = _INLINE_CLI_CMD.sub(' ', line)
+        for seg in _INLINE_SENTENCE_SPLIT.split(line_no_cmd):
+            seg_s = seg.strip()
+            if seg_s and not _HAN.search(seg_s) and _LATIN_WORD.search(seg_s):
+                if not _is_allowed_non_han_line(seg_s) and _looks_like_english_sentence(seg_s):
+                    return True
+        for match in _LATIN_RUN.finditer(line_no_cmd):
             run = match.group(0)
+            if (',' in run and is_proper_list(run)) or is_short_proper_title(run) or _is_short_attribution_line(run):
+                continue
             run_words = _ALPHA_TOKEN.findall(run)
             if len(run_words) >= 5:
                 return True
@@ -406,12 +721,14 @@ def has_untranslated_english(text):
                 return True
             if ',' in run and len(run_words) >= 3 and any(word.casefold() in _EN_CLAUSE_WORDS for word in run_words):
                 return True
-        for match in _EN_PUNCT_CLAUSE.finditer(line):
+        for match in _EN_PUNCT_CLAUSE.finditer(line_no_cmd):
             punct_words = _ALPHA_TOKEN.findall(match.group(1))
             if len(punct_words) >= 3 and (any(word.casefold() in _EN_CLAUSE_WORDS for word in punct_words)
                                           or not _is_proper_phrase(punct_words)):
                 return True
-        if len(words) >= 6 and sum(len(w) for w in words) > han * 4 and bool(_LATIN_PROSE.search(line)):
+        residual_text = _LATIN_RUN.sub(lambda m: ' ' if _is_allowed_latin_run(m.group(0)) else m.group(0), line_no_cmd)
+        residual_words = _LATIN_WORD.findall(residual_text)
+        if len(residual_words) >= 6 and sum(len(w) for w in residual_words) > han * 4 and bool(_LATIN_PROSE.search(residual_text)):
             return True
     return False
 
@@ -429,8 +746,10 @@ def is_english_dominant(text):
     han = len(_HAN.findall(plain))
     if han == 0:
         return len(words) >= 2
-    letters = sum(len(w) for w in words)
-    return len(words) >= 6 and letters > han * 4 and bool(_LATIN_PROSE.search(plain))
+    prose = _prose_only_lines(text)
+    prose_words = _LATIN_WORD.findall(prose)
+    letters = sum(len(w) for w in prose_words)
+    return len(prose_words) >= 6 and letters > han * 4 and bool(_LATIN_PROSE.search(prose))
 
 
 def _native_chinese_prose(text):
@@ -467,15 +786,15 @@ def _native_zh_post(item, lang_prefix, plain, source_title, source_summary, quot
     """Return True when a post has a short proper-noun title (e.g. Cloudflare Workers, Claude Code 2.0) + genuine Chinese body."""
     if item.get('kind') != 'post' or item.get('translated') is True or lang_prefix not in ('zh', 'mul', ''):
         return False
-    if not is_short_proper_title(source_title):
+    if not (is_short_proper_title(source_title) or is_proper_list(source_title)):
         return False
     prose = plain if has_text(plain) else quote_text
     if not _native_chinese_prose(prose):
         return False
     if has_text(source_summary) and not _native_chinese_prose(source_summary):
         return False
-    prose_plain = _URL.sub('', prose)
-    return len(_HAN.findall(prose_plain)) > len(_LATIN_WORD.findall(prose_plain))
+    prose_plain = _prose_only_lines(prose)
+    return len(_HAN.findall(_URL.sub('', prose))) > len(_LATIN_WORD.findall(prose_plain))
 
 
 def requires_chinese_release(item):
@@ -682,9 +1001,15 @@ def site_item(item):
             return None
         localized = False
     else:
-        native_title_ready = untitled or public_text(source_title) or _repo_title(item)
+        lang_prefix = (item.get('lang') or '').lower().split('-', 1)[0]
+        mul_proper_title = (
+            item['kind'] == 'post'
+            and lang_prefix == 'mul'
+            and (is_short_proper_title(source_title) or is_proper_list(source_title))
+        )
+        native_title_ready = untitled or public_text(source_title) or _repo_title(item) or mul_proper_title
         native_summary_ready = _public_optional(source_summary)
-        title = source_title if public_text(source_title) else tr.get('title')
+        title = source_title if (public_text(source_title) or mul_proper_title) else tr.get('title')
         summary = source_summary if native_summary_ready else tr.get('summary')
         if not native_summary_ready and not public_text(summary):
             return None
@@ -746,7 +1071,13 @@ def site_item(item):
                 summary = title
         if _repo_title(item) and title in (None, '', source_title) and public_text(summary):
             title = f'{source_title} · {summary}'
-        if not public_text(title):
+        title_ok = public_text(title) or (
+            item['kind'] == 'post'
+            and lang_prefix == 'mul'
+            and (is_short_proper_title(title) or is_proper_list(title))
+            and (public_text(summary) or public_text(body))
+        )
+        if not title_ok:
             return None
         localized = bool(tr) and (not native_title_ready or not native_summary_ready or needs_body)
 

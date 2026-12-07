@@ -15,9 +15,9 @@ from zoneinfo import ZoneInfo
 
 from rebang.cache import save_cache
 from rebang.chinese_news import (chinese_text, has_chinese_body, has_text, has_untranslated_english,
-                                 is_english_dominant, is_short_proper_title, is_web_news, native_body,
-                                 native_summary, native_title, needs_translation, usable_article_translation,
-                                 web_language)
+                                 is_english_dominant, is_proper_list, is_short_proper_title, is_web_news, native_body,
+                                 native_summary, native_title, needs_translation, public_text,
+                                 usable_article_translation, web_language)
 from rebang.contract import ITEMS_SCHEMA, load_channels, telegram_accounts
 from rebang.contract.schema import is_aware_iso
 from rebang.health_time import observation_time
@@ -149,7 +149,7 @@ def _detect_tg_lang(title, summary, body, quote=None, blocks=None):
     if has_text(title) and not _CJK.search(_BARE_URL.sub('', title)) and re.search(r'[A-Za-z]', _BARE_URL.sub('', title)):
         if not prose_combined or not _CJK.search(_BARE_URL.sub('', prose_combined)):
             return 'en'
-        if is_short_proper_title(title):
+        if is_short_proper_title(title) or is_proper_list(title):
             return 'zh'
         return 'mul'
     return 'zh'
@@ -804,6 +804,7 @@ def apply_translation(items, translator, cache=None, sources=None):
         web = is_web_news(item)
         tg_post = _is_tg_post(item)
         strict_zh = web or tg_post
+        zh_check = chinese_text if web else public_text
         if (item.get('web_body_source') in ('paid_preview', 'unverified_article') or item['lang'].startswith('zh')
                 or (web and not needs_translation(item)) or (not web and item['lang'] == 'und')):
             # 中文 TG 帖的英文评论仍尝试补译，避免详情评论楼丢失英文热评
@@ -812,16 +813,22 @@ def apply_translation(items, translator, cache=None, sources=None):
                     ctext = comment.get('text') if isinstance(comment, dict) else None
                     if ctext and not comment.get('text_zh') and is_english_dominant(ctext):
                         res = _translate_one(fn, [ctext], ['comment'])
-                        if res and isinstance(res[0][0], str) and chinese_text(res[0][0]):
+                        if res and isinstance(res[0][0], str) and public_text(res[0][0]):
                             comment['text_zh'] = res[0][0].strip()
             continue
         hit = store.get(key(item))
         body = (item.get('body') or '').strip()
         src_sum = item.get('summary') or ''
         quote_text = ((item.get('quote') or {}).get('text') or '').strip() if isinstance(item.get('quote'), dict) else ''
-        keep_title = strict_zh and native_title(item)
-        keep_summary = strict_zh and native_summary(item)
-        keep_body = strict_zh and native_body(item)
+        keep_title = (native_title(item) if web else (
+            public_text(item.get('title')) or (
+                item.get('lang') == 'mul' and (is_short_proper_title(item.get('title')) or is_proper_list(item.get('title')))
+            )
+        )) if strict_zh else False
+        keep_summary = (native_summary(item) if web else (not has_text(src_sum) or public_text(src_sum))) if strict_zh else False
+        keep_body = (native_body(item) if web else (
+            all(not has_text(t) or public_text(t) for t in (_blocks_texts(item.get('blocks'))[1] if item.get('blocks') else [body]))
+        )) if strict_zh else False
         keep_quote = not quote_text or not is_english_dominant(quote_text)
         article_source = web and item.get('web_body_source') == 'article'
         cached_summary = hit.get('summary') if isinstance(hit, dict) else None
@@ -839,15 +846,18 @@ def apply_translation(items, translator, cache=None, sources=None):
             for field in ('title', 'summary', 'body'):
                 candidate = hit.get(field)
                 usable = (usable_article_translation(item, candidate, hit.get('title'), cached_summary)
-                          if field == 'body' and article_source else chinese_text(candidate))
+                          if field == 'body' and article_source else zh_check(candidate))
                 if (field == 'title' and not keep_title or field == 'summary' and not keep_summary
                         or field == 'body' and body) and not usable:
                     hit.pop(field, None)
             if web and not keep_summary and hit.get('summary_source') != src_sum:
                 hit.pop('summary', None)
-            if hit.get('blocks') and not all(chinese_text(t) for t in _blocks_texts(hit['blocks'])[1]):
-                hit.pop('blocks', None)
-            if hit.get('quote_text') and not chinese_text(hit['quote_text']):
+            if hit.get('blocks'):
+                btexts_hit = _blocks_texts(hit['blocks'])[1]
+                blocks_ok = all(chinese_text(t) for t in btexts_hit) if web else public_text('\n'.join(btexts_hit))
+                if not blocks_ok:
+                    hit.pop('blocks', None)
+            if hit.get('quote_text') and not zh_check(hit['quote_text']):
                 hit.pop('quote_text', None)
         derive_summary = bool(body and src_sum and (src_sum == body or body.startswith(src_sum)))
         missing_body = not keep_body and bool(body) and not (hit and hit.get('body'))
@@ -865,7 +875,7 @@ def apply_translation(items, translator, cache=None, sources=None):
             if result:
                 out, engine = result
                 mapped = {slot: zh for slot, zh in zip(slots, out)
-                          if isinstance(zh, str) and zh.strip() and (not strict_zh or chinese_text(zh))}
+                          if isinstance(zh, str) and zh.strip() and (not strict_zh or zh_check(zh))}
                 title = item['title'] if keep_title else mapped.get('title') or (hit or {}).get('title')
                 summary = mapped.get('summary')
                 if summary is None:
@@ -915,9 +925,9 @@ def apply_translation(items, translator, cache=None, sources=None):
             result = _translate_one(body_fn, texts, [f'web:{kind}' for kind in kinds] if web else kinds) if texts else None
             if result:
                 out, engine = result
-                usable = article_body_check if article_source else chinese_text
+                usable = article_body_check if article_source else zh_check
                 mapped = {slot: zh for slot, zh in zip(slots, out[:len(slots)])
-                          if isinstance(zh, str) and zh.strip() and (not strict_zh or (usable(zh) if slot == 'body' else chinese_text(zh)))}
+                          if isinstance(zh, str) and zh.strip() and (not strict_zh or (usable(zh) if slot == 'body' else zh_check(zh)))}
                 trans_body = mapped.get('body') or hit.get('body')
                 if trans_body:
                     hit['body'] = trans_body
@@ -926,8 +936,13 @@ def apply_translation(items, translator, cache=None, sources=None):
                         hit.pop('summary_pending', None)
                 if mapped.get('quote_text'):
                     hit['quote_text'] = mapped['quote_text']
-                if bkeys and all(isinstance(x, str) and x.strip() and (not strict_zh or chinese_text(x)) for x in out[len(slots):]):
-                    hit['blocks'] = _apply_block_texts(item['blocks'], bkeys, out[len(slots):])
+                if bkeys:
+                    block_out = out[len(slots):]
+                    blocks_ok = all(isinstance(x, str) and x.strip() for x in block_out) and (
+                        not strict_zh or (all(chinese_text(x) for x in block_out) if web else public_text('\n'.join(block_out)))
+                    )
+                    if blocks_ok:
+                        hit['blocks'] = _apply_block_texts(item['blocks'], bkeys, block_out)
                 hit['engine'] = engine or hit.get('engine') or default_engine
                 store[key(item)] = hit
                 changed = True
@@ -936,7 +951,7 @@ def apply_translation(items, translator, cache=None, sources=None):
                 ctext = comment.get('text') if isinstance(comment, dict) else None
                 if ctext and not comment.get('text_zh') and is_english_dominant(ctext):
                     res = _translate_one(fn, [ctext], ['comment'])
-                    if res and isinstance(res[0][0], str) and chinese_text(res[0][0]):
+                    if res and isinstance(res[0][0], str) and public_text(res[0][0]):
                         comment['text_zh'] = res[0][0].strip()
         if not hit or not hit.get('title') or (hit.get('summary') is None and not article_source):
             continue
@@ -962,7 +977,7 @@ def apply_translation(items, translator, cache=None, sources=None):
             bio = row.get('bio')
             if isinstance(bio, str) and bio.strip() and is_english_dominant(bio) and not row.get('bio_zh'):
                 res = _translate_one(fn, [bio], ['summary'])
-                if res and isinstance(res[0][0], str) and chinese_text(res[0][0]):
+                if res and isinstance(res[0][0], str) and public_text(res[0][0]):
                     row['bio_zh'] = res[0][0].strip()
     if changed and store_path:
         save_cache(_write_json, store_path, store)

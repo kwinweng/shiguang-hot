@@ -19,7 +19,8 @@ from PIL import Image
 
 from rebang.archive import build as build_archive
 from rebang.brief import select_candidates
-from rebang.chinese_news import public_bio, requires_chinese_release, site_item
+from rebang.chinese_news import (has_untranslated_english, is_english_dominant, is_proper_list,
+                                 is_short_proper_title, public_bio, public_text, requires_chinese_release, site_item)
 from rebang.contract import load_bloggers, load_channels, telegram_accounts, validate_items_envelope
 from rebang.ingest import collect
 from rebang.site import builder as site
@@ -657,5 +658,298 @@ def test_b1_bloggers_run_upgrades_mixed_zh_english_x_post_to_mul_and_translates(
     pub = site_item(post)
     assert pub is not None
     assert 'cuts cold start latency in half' not in json.dumps(pub, ensure_ascii=False)
+
+
+_SIMPLE_GATE_ALLOWED_SAMPLES = [
+    ('cmd_npm', 'npm install shadcn'),
+    ('cmd_pip', 'pip install -U vllm'),
+    ('cmd_docker', 'docker compose up -d'),
+    ('cmd_git', 'git checkout -b feat/simple-gate'),
+    ('cmd_brew', 'brew install ffmpeg'),
+    ('cmd_curl', 'curl -fsSL https://astral.sh/uv/install.sh | sh'),
+    ('cmd_prompt', '$ uv run --python 3.11 pytest -q'),
+    ('inline_code', '推荐使用 `npm install shadcn` 和 `git status` 检查依赖状态。'),
+    ('fenced_code', '```python\ndef compute_score(items):\n    return {"count": len(items), "ok": True}\n```'),
+    ('posix_path', '/usr/local/bin/python3'),
+    ('rel_path', './scripts/deploy.sh'),
+    ('src_path', 'src/components/Button.tsx'),
+    ('url_line', 'https://example.test/docs/getting-started'),
+    ('bare_domain', 'bloomberg.com'),
+    ('via_domain', 'via cnBeta.COM'),
+    ('via_name', 'via The New York Times'),
+    ('handles_tags', '@openai @anthropic #AI #ClaudeCode #Next-js'),
+    ('proper_list_comma', 'OpenAI, Anthropic, Google'),
+    ('proper_list_slash', 'OpenAI / Anthropic / Google / Meta'),
+    ('proper_list_multiword', 'Claude Code, Cursor, Windsurf, GitHub Copilot'),
+    ('work_title_paper', 'Attention Is All You Need'),
+    ('work_title_version', 'Claude Code 2.0'),
+    ('metadata_spec', 'License: Apache-2.0 / MIT'),
+]
+
+_SIMPLE_GATE_BLOCKED_SENTENCES = [
+    ('b1_long_en_para',
+     'This new local inference engine reduces memory footprint by forty percent while preserving full compatibility with existing tooling.'),
+    ('capitalized_cmd_prose',
+     'Docker is a container platform that makes deployment easy for every team.'),
+    ('lowercase_cmd_prose',
+     'npm is a package manager for JavaScript developers.'),
+    ('ambiguous_cmd_prose',
+     'Make sure you read the migration guide before upgrading.'),
+    ('en_sentence_with_period',
+     'The maintainers published a detailed migration guide explaining breaking API changes across every module.'),
+    ('short_clause_after_zh',
+     '第一句译文。This sentence stayed in English.'),
+    ('try_again_clause',
+     '合成正文介绍了原文事实。Try again.'),
+    ('draft_review_clause',
+     '中文说明。Please Review The Previous Draft.'),
+]
+
+
+@pytest.mark.parametrize(('case_id', 'sample'), _SIMPLE_GATE_ALLOWED_SAMPLES, ids=lambda x: x if isinstance(x, str) else '')
+def test_simple_gate_production_boundary_samples_pass_both_native_and_strict_gates(case_id, sample):
+    from rebang.bloggers.common import summary_of
+
+    text = f'今天整理了端侧部署的常用配置与参考资料。\n{sample}\n以上内容在本地环境实测通过。'
+    collapsed = summary_of(text)
+    assert has_untranslated_english(text) is False, (case_id, text)
+    assert has_untranslated_english(collapsed) is False, (case_id, collapsed)
+    assert is_english_dominant(text) is False, (case_id, text)
+    assert public_text(text) is True, (case_id, text)
+    assert public_text(collapsed) is True, (case_id, collapsed)
+
+
+@pytest.mark.parametrize(('case_id', 'sentence'), _SIMPLE_GATE_BLOCKED_SENTENCES, ids=lambda x: x if isinstance(x, str) else '')
+def test_simple_gate_rejects_english_sentences_and_prose_traps(case_id, sentence):
+    text = f'这是一段中文导语，用于测试简单版翻译闸门对英文句子的拦截能力。\n{sentence}'
+    assert has_untranslated_english(text) is True, (case_id, text)
+    assert public_text(text) is False, (case_id, text)
+
+
+def test_simple_gate_pure_english_and_bracketed_clauses_always_fail_strict_gate():
+    assert is_proper_list('OpenAI, Anthropic, Google') is True
+    assert is_proper_list('First, we test it, then we ship it.') is False
+    assert is_short_proper_title('Attention Is All You Need') is True
+    assert is_short_proper_title('Claude Code 2.0') is True
+    assert is_short_proper_title('Please Review The Previous Draft') is False
+
+    # 括号内作品名放行，括号内英文句子/占位词继续拦截
+    assert public_text('经典论文《Attention Is All You Need》提出 Transformer 架构。') is True
+    assert public_text('支持厂商（OpenAI, Anthropic, Google）均已接入。') is True
+    assert public_text('请阅读《Please Review The Previous Draft》后再修改。') is False
+    assert public_text('中文标题（Coming soon.）') is False
+    assert public_text('发布说明（Stop!）') is False
+
+    # 无汉字纯英文内容永远不能通过严格公开闸门
+    for pure_en in (
+        'OpenAI ships a fast local coding model.',
+        'OpenAI, Anthropic, Google',
+        'Attention Is All You Need',
+        'npm install shadcn',
+        'bloomberg.com',
+        'via cnBeta.COM',
+    ):
+        assert public_text(pure_en) is False, pure_en
+    assert is_english_dominant('OpenAI, Anthropic, Google') is True
+    assert is_english_dominant('Attention Is All You Need') is True
+
+
+def _make_channel_post(channel, ident, *, title, summary, body, blocks=None, lang='zh', translated=False, translation=None):
+    meta = {
+        'telegram': ('zaihuapd', 'zaihuapd', '在花科技圈', f'https://t.me/zaihuapd/{ident}'),
+        'x': ('x-dotey', 'dotey', '宝玉', f'https://x.com/dotey/status/{ident}'),
+        'wechat': ('wechat-MacTalk', 'MacTalk', 'MacTalk（池建强）', f'https://mp.weixin.qq.com/s/{ident}'),
+        'blog': ('blog-ruanyifeng', 'ruanyifeng', '阮一峰', f'https://www.ruanyifeng.com/blog/{ident}.html'),
+        'youtube': ('youtube-UCbfYPyITQ-7l4upoX8nvctg', 'UCbfYPyITQ-7l4upoX8nvctg', 'Two Minute Papers',
+                    f'https://www.youtube.com/watch?v={ident}'),
+    }
+    source_id, handle, display_name, url = meta[channel]
+    item = {
+        'id': f'{source_id}:{ident}',
+        'kind': 'post',
+        'channel': None,
+        'source_id': source_id,
+        'source_name': display_name,
+        'title': title,
+        'summary': summary,
+        'body': body,
+        'url': url,
+        'published_at': (NOW - timedelta(minutes=15)).isoformat(),
+        'fetched_at': NOW.isoformat(),
+        'lang': lang,
+        'translated': translated,
+        'blogger': {'platform': channel, 'handle': handle, 'display_name': display_name, 'avatar': None},
+    }
+    if blocks is not None:
+        item['blocks'] = blocks
+    if translation is not None:
+        item['translation'] = translation
+    return item
+
+
+@pytest.mark.parametrize('channel', ['telegram', 'x', 'wechat', 'blog'])
+@pytest.mark.parametrize(('case_id', 'sample'), _SIMPLE_GATE_ALLOWED_SAMPLES)
+def test_four_channels_native_chinese_posts_allow_commands_code_domains_via_lists_and_titles(
+    tmp_path, channel, case_id, sample,
+):
+    from rebang.bloggers.common import summary_of
+
+    title = '' if channel == 'x' else '端侧开发工具配置实践'
+    body = f'今天整理了一份实用的工程笔记，记录常见命令与参考链接。\n{sample}\n实测可直接复用。'
+    summary = summary_of(body)
+    blocks = (
+        [{'type': 'p', 'text': '今天整理了一份实用的工程笔记，记录常见命令与参考链接。'},
+         {'type': 'p', 'text': sample},
+         {'type': 'p', 'text': '实测可直接复用。'}]
+        if channel in ('wechat', 'blog') else None
+    )
+    if channel == 'telegram':
+        db = tmp_path / f'tg_{case_id}.db'
+        _make_tg_db(db, [('zaihuapd', 500, (NOW - timedelta(minutes=10)).isoformat(), f'{title}\n{body}')])
+        env = collect(NOW, db=db, cache=tmp_path / f'c_{case_id}', translator=None, inbox_loader=lambda _: [])
+        [item] = [it for it in env['items'] if it['id'] == 'zaihuapd:500']
+        assert item['lang'] == 'zh', (channel, case_id, item['lang'])
+    else:
+        item = _make_channel_post(channel, f'allow-{case_id}', title=title, summary=summary, body=body, blocks=blocks, lang='zh')
+
+    assert requires_chinese_release(item) is False, (channel, case_id)
+    pub = site_item(item)
+    assert pub is not None, (channel, case_id)
+    assert pub['translated'] is False
+
+
+@pytest.mark.parametrize('channel', ['telegram', 'x', 'wechat', 'blog'])
+def test_four_channels_b2_work_title_with_chinese_body_remains_public(tmp_path, channel):
+    from rebang.bloggers.common import summary_of
+
+    for idx, work_title in enumerate(('Attention Is All You Need', 'Claude Code 2.0', 'OpenAI, Anthropic, Google'), start=1):
+        body = '这篇文章系统梳理了近期大模型推理引擎与工具链演进，附带常用安装命令：\nnpm install shadcn\nvia cnBeta.COM'
+        summary = summary_of(body)
+        if channel == 'telegram':
+            db = tmp_path / f'tg_title_{idx}.db'
+            _make_tg_db(db, [('zaihuapd', 600 + idx, (NOW - timedelta(minutes=idx)).isoformat(), f'{work_title}\n{body}')])
+            env = collect(NOW, db=db, cache=tmp_path / f'ct_{idx}', translator=None, inbox_loader=lambda _: [])
+            [item] = [it for it in env['items'] if it['id'] == f'zaihuapd:{600 + idx}']
+            assert item['lang'] == 'zh', (work_title, item['lang'])
+        else:
+            title = '' if channel == 'x' else work_title
+            full_body = f'{work_title}\n{body}' if channel == 'x' else body
+            item = _make_channel_post(channel, f'title-{idx}', title=title, summary=summary_of(full_body), body=full_body, lang='zh')
+        assert requires_chinese_release(item) is False, (channel, work_title)
+        assert site_item(item) is not None, (channel, work_title)
+
+
+@pytest.mark.parametrize('channel', ['telegram', 'x', 'wechat', 'blog'])
+def test_four_channels_strict_translation_gate_preserves_commands_code_domains_via_lists_and_titles(tmp_path, channel):
+    from rebang.bloggers.common import summary_of
+
+    en_sentence = 'This new scheduler cuts tail latency in half while keeping deterministic offline builds.'
+    zh_sentence = '这套新调度器将尾延迟减半，同时保持确定性的离线构建。'
+    preserved_block = '\n'.join([
+        'npm install shadcn',
+        'pip install -U vllm',
+        'docker compose up -d',
+        'git clone https://github.com/openai/codex.git',
+        'brew install ffmpeg',
+        'curl -fsSL https://astral.sh/uv/install.sh | sh',
+        '使用 `git status` 检查工作区路径 src/components/Button.tsx',
+        '```bash\ndocker compose up -d\n```',
+        'bloomberg.com',
+        'via cnBeta.COM',
+        '@openai #AI',
+        'OpenAI, Anthropic, Google',
+        'Attention Is All You Need',
+        'Claude Code 2.0',
+    ])
+    src_body = f'中文导语说明今日工程更新。\n{en_sentence}\n{preserved_block}'
+    zh_body = f'中文导语说明今日工程更新。\n{zh_sentence}\n{preserved_block}'
+    title_src = '' if channel == 'x' else 'Claude Code 2.0'
+    src_summary = summary_of(src_body)
+    zh_summary = summary_of(zh_body)
+
+    if channel == 'telegram':
+        db = tmp_path / 'tg_strict.db'
+        raw_text = f'{title_src}\n{src_body}'
+        _make_tg_db(db, [('zaihuapd', 701, (NOW - timedelta(minutes=10)).isoformat(), raw_text)])
+        # 未译先拦
+        raw_env = collect(NOW, db=db, cache=tmp_path / 'c1', translator=None, inbox_loader=lambda _: [])
+        [raw_item] = [it for it in raw_env['items'] if it['id'] == 'zaihuapd:701']
+        assert raw_item['lang'] == 'mul'
+        assert requires_chinese_release(raw_item) is True
+        assert site_item(raw_item) is None
+
+        # 译文只译英文句子，原样保留命令/代码/域名/via/专名名单/作品名 -> 必须一次通过 ingest + site_item 严格闸门
+        tr_cache = Cache(tmp_path / 'fc.json')
+        tr_cache.put(raw_item['summary'], 'en', zh_summary, 'test-mt')
+        tr_cache.put(raw_item['body'], 'en', f'{title_src}\n{zh_body}', 'test-mt')
+        tr = Translator(engine='cache', cache=tr_cache)
+        env = collect(NOW, db=db, cache=tmp_path / 'c2',
+                      translator=(tr.translate_detailed, 'cache', tr.save), inbox_loader=lambda _: [])
+        [item] = [it for it in env['items'] if it['id'] == 'zaihuapd:701']
+        assert item['translated'] is True
+    else:
+        src_blocks = (
+            [{'type': 'p', 'text': '中文导语说明今日工程更新。'},
+             {'type': 'p', 'text': en_sentence},
+             {'type': 'p', 'text': preserved_block}]
+            if channel in ('wechat', 'blog') else None
+        )
+        untranslated = _make_channel_post(
+            channel, 'strict-1', title=title_src, summary=src_summary, body=src_body, blocks=src_blocks, lang='mul',
+        )
+        assert requires_chinese_release(untranslated) is True
+        assert site_item(untranslated) is None
+
+        item = _make_channel_post(
+            channel, 'strict-1', title=title_src, summary=src_summary, body=src_body, blocks=src_blocks, lang='mul',
+            translated=True,
+            translation={
+                'title': title_src if title_src else '',
+                'summary': zh_summary,
+                'body': zh_body,
+                'engine': 'test-mt',
+                'label': '机器翻译',
+            },
+        )
+
+    pub = site_item(item)
+    assert pub is not None, channel
+    dumped = json.dumps(pub, ensure_ascii=False)
+    assert 'cuts tail latency in half' not in dumped
+    assert zh_sentence in dumped
+    for kept in ('npm install shadcn', 'pip install -U vllm', 'docker compose up -d',
+                 'bloomberg.com', 'via cnBeta.COM', 'OpenAI, Anthropic, Google', 'Attention Is All You Need'):
+        assert kept in dumped, (channel, kept)
+
+
+@pytest.mark.parametrize('channel', ['telegram', 'x', 'wechat', 'blog', 'youtube'])
+@pytest.mark.parametrize('lang_hint', ['en', 'zh', 'mul'])
+def test_all_channels_pure_english_and_untranslated_sentences_stay_blocked(channel, lang_hint):
+    from rebang.bloggers.common import summary_of
+
+    # 1. 纯英文帖（无论原始 lang 标为 en/zh/mul）必须 100% 严拦
+    en_title = '' if channel == 'x' else 'OpenAI Releases Fast Local Coding Engine'
+    en_body = 'This local inference engine cuts memory usage in half while keeping full compatibility with existing workflows.'
+    pure_en = _make_channel_post(
+        channel, f'en-{lang_hint}', title=en_title, summary=summary_of(en_body), body=en_body, lang=lang_hint,
+    )
+    assert requires_chinese_release(pure_en) is True, (channel, lang_hint)
+    assert site_item(pure_en) is None, (channel, lang_hint)
+
+    # 2. 中文帖夹带未译英文长句（即使误标 zh）必须 100% 严拦
+    mixed_title = '' if channel == 'x' else '端侧推理架构演进观察'
+    mixed_body = f'这是一段中文背景介绍，说明本地部署架构的优化方向。\n{en_body}'
+    mixed_blocks = (
+        [{'type': 'p', 'text': '这是一段中文背景介绍，说明本地部署架构的优化方向。'},
+         {'type': 'p', 'text': en_body}]
+        if channel in ('wechat', 'blog') else None
+    )
+    mixed = _make_channel_post(
+        channel, f'mixed-{lang_hint}', title=mixed_title, summary=summary_of(mixed_body),
+        body=mixed_body, blocks=mixed_blocks, lang=lang_hint,
+    )
+    assert requires_chinese_release(mixed) is True, (channel, lang_hint)
+    assert site_item(mixed) is None, (channel, lang_hint)
+
 
 
