@@ -38,6 +38,11 @@ step() {  # step <名字> <命令…>：失败只记下，不中断
     printf '== %s %s\n' "$(date '+%F %T')" "$name" >> "$log"
     if "$@" >> "$log" 2>&1; then printf 'ok   %s\n' "$name"; else printf 'FAIL %s (see %s)\n' "$name" "$log"; failed="$failed $name"; fi
 }
+optional_step() {  # 可选降级步骤：失败/超时/缺配置只记日志，绝不写入 failed、绝不阻断 :05 发布
+    name=$1; shift
+    printf '== %s %s\n' "$(date '+%F %T')" "$name" >> "$log"
+    if "$@" >> "$log" 2>&1; then printf 'ok   %s\n' "$name"; else printf 'WARN %s (degraded, see %s)\n' "$name" "$log"; fi
+}
 ingest() {
     out=var/rebang/in/ingest.json
     if [ "$fetch" = 1 ]; then "$PY" -m rebang.ingest --db tg.db --media-root . --out "$out.tmp"; else "$PY" -m rebang.ingest --db tg.db --media-root . --no-fetch --out "$out.tmp"; fi
@@ -55,11 +60,15 @@ bloggers() {
     "$PY" -m rebang.bloggers --out var/rebang/in/bloggers.json --platform "$platforms" \
         --weibo-cookie-file "$weibo_cookie" --weibo-output "$weibo_out" --translate-engine cache
 }
+brief() {
+    "$PY" -m rebang.brief --in var/rebang/in --archive-dir var/rebang/brief-archive \
+        --state-dir var/rebang/brief-state --log var/rebang/logs/brief.jsonl
+}
 build() {
     tmp=site-v11.tmp-$$
     rm -rf "$tmp"
     # step 在 if 里调用本函数，set -e 不生效：每步失败都要显式返回，不能轮换 site-v11
-    "$PY" -m rebang.site --in var/rebang/in --out "$tmp" --hot-archive var/rebang/hotsearch-archive --public-base "$BASE" || { rm -rf "$tmp"; return 1; }
+    "$PY" -m rebang.site --in var/rebang/in --out "$tmp" --hot-archive var/rebang/hotsearch-archive --public-base "$BASE" --brief-archive var/rebang/brief-archive || { rm -rf "$tmp"; return 1; }
     [ -f "$tmp/index.html" ] && [ -f "$tmp/data/meta.json" ] || { rm -rf "$tmp"; return 1; }
     rm -rf site-v11.prev
     # .prev 删不掉时 mv 会把旧站挪进它里面，必须先停
@@ -74,6 +83,9 @@ if [ "$fetch" = 1 ]; then
     step bloggers bloggers
 fi
 step ingest ingest
+if [ "$fetch" = 1 ]; then
+    optional_step brief brief
+fi
 step build build
 printf '{"start": "%s", "end": "%s", "failed": "%s", "log": "%s"}\n' "$start" "$(date '+%F %T %z')" "${failed# }" "$log" > "$status"
 find var/rebang/logs -name 'refresh-*.log' -mtime +7 -delete 2>/dev/null || true
