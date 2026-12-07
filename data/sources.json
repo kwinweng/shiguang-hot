@@ -25731,8 +25731,24 @@
     },
     {
       "id": "tnews365",
-      "last_update": "2026-12-07T18:06:35+08:00",
+      "last_update": "2026-12-08T00:15:08+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-08",
+          "hot": false,
+          "hour": "2026-12-08 00:00",
+          "id": "1d85707557e2f4ff87dd",
+          "image": "",
+          "link": "https://t.me/tnews365/35852",
+          "source": "tnews365",
+          "source_name": "竹新社",
+          "summary": "（CNBC）",
+          "text": "（CNBC）",
+          "time": "2026-12-08T00:15:08+08:00",
+          "title": "SpaceX和特斯拉12月7日称，由于未能就包括估值在内的条款达成一致，双方已终止关于潜在合并的讨论",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-07",
@@ -28631,10 +28647,10 @@
         }
       ],
       "name": "竹新社",
-      "seven_day_count": 18,
+      "seven_day_count": 19,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/tnews365"
     },
