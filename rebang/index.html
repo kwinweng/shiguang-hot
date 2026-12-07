@@ -47,7 +47,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="拾光资讯">
 <meta name="twitter:image" content="https://news.kwinweng.com/og-image.png?v=20261126">
-<link rel="stylesheet" href="app.css?v=a02459ad80d0">
+<link rel="stylesheet" href="app.css?v=dba028e5697b">
 </head>
 <body>
 <div class="app" id="app" data-tab="channels" aria-busy="true">
@@ -96,8 +96,9 @@
         <div id="hotHost"></div>
       </div>
     </section>
-    <!-- 收藏 / 搜索由 web-v11/features/*.js 通过 Rebang.register 接管 -->
+    <!-- 收藏 / 搜索 / 每日简报由 web-v11/features/*.js 通过 Rebang.register 接管 -->
     <section class="view" id="view-favorites"></section>
+    <section class="view" id="view-brief" aria-label="每日简报"></section>
   </div>
   <nav class="tabbar" aria-label="底栏">
     <button class="on" data-view="channels" type="button"><svg class="lucide lucide-newspaper" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18h-5"/><path d="M18 14h-8"/><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2"/><rect width="8" height="4" x="10" y="6" rx="1"/></svg><b>频道</b></button>
@@ -143,9 +144,10 @@
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
-<script src="lib.js?v=83147255ff06"></script>
+<script src="lib.js?v=e4375ef456ca"></script>
 <script src="health.js?v=942eeca5e280"></script>
-<script src="app.js?v=09f51fc8d82c"></script>
+<script src="app.js?v=f8aaf9667376"></script>
+<script src="features/brief.js?v=de680cdaca04"></script>
 <script src="features/favorites.js?v=2d8b4f3b7ac3"></script>
 <script src="features/search.js?v=d08bb9ca2f71"></script>
 </body>
