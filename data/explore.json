@@ -1,6 +1,62 @@
 {
   "messages": [
     {
+      "category": "游戏",
+      "day": "2026-12-07",
+      "id": "trial-720e7906f1dbb9895b7a",
+      "image": "https://image.gcores.com/875f0b2d160ca2da08e7d4e25b0649c0-1600-900.jpg?x-oss-process=image/resize,limit_1,m_fill,w_626,h_292/quality,q_90",
+      "link": "https://www.gcores.com/radios/223223",
+      "section": "play",
+      "source": "gcores",
+      "source_name": "机核",
+      "summary": "【录音笔】是GPASS推出的一档会员专享节目，内容来自机核办公室日程生活和工作中的一些短小记录，每期时长十几分钟左右（大概吧）。内容也许是一些不成体统的碎碎念，也许是一些突然发疯的暴言，还有可能是哪个缺德的把办公室里真实的日常对话（dui ma）偷偷录了下来，总之就连我们自己现在也不知道每期会有哪些人参与，会录些什么。",
+      "text": "【录音笔】是GPASS推出的一档会员专享节目，内容来自机核办公室日程生活和工作中的一些短小记录，每期时长十几分钟左右（大概吧）。内容也许是一些不成体统的碎碎念，也许是一些突然发疯的暴言，还有可能是哪个缺德的把办公室里真实的日常对话（dui ma）偷偷录了下来，总之就连我们自己现在也不知道每期会有哪些人参与，会录些什么。",
+      "time": "2026-12-07T09:00:00+00:00",
+      "title": "读书与闲聊：特里·普拉切特的《给圣诞老人写信的电脑》，录音笔VOL.841"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2026-12-07",
+      "id": "trial-2393ea0efc51a1ea9932",
+      "image": "",
+      "link": "https://www.appinn.com/bilibili-sponsorblock-bilijump-ai-shutdown/",
+      "section": "play",
+      "source": "appinn",
+      "source_name": "小众软件",
+      "summary": "近日，B 站两款可以自动跳过 UP 主恰饭广告的开源浏览器扩展，相继因合规问题删库、下架： 两款工具分别采用用户众包和 AI 自动识别的方式，实现了同一个功能：自动跳过 UP 主植入视频中的商业广告。 B 站空降助手（BilibiliSponsorBlock） 小众软件介绍过这款插件：Bilibil",
+      "text": "近日，B 站两款可以自动跳过 UP 主恰饭广告的开源浏览器扩展，相继因合规问题删库、下架： 两款工具分别采用用户众包和 AI 自动识别的方式，实现了同一个功能：自动跳过 UP 主植入视频中的商业广告。 B 站空降助手（BilibiliSponsorBlock） 小众软件介绍过这款插件：Bilibil",
+      "time": "2026-12-07T08:32:50+00:00",
+      "title": "B 站出手？两款自动跳 UP 主恰饭广告的开源插件删库关停"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2026-12-07",
+      "id": "trial-522373120d8175eb737a",
+      "image": "",
+      "link": "https://www.appinn.com/peanuts-native/",
+      "section": "play",
+      "source": "appinn",
+      "source_name": "小众软件",
+      "summary": "在 S2Arm – 在安卓手机上，原生运行 Switch 游戏的评论中，L 同学推荐了另外一个项目：Peanuts Native，最大区别就是无需电脑，直接在手机上将 Switch 游戏转换成 Android 应用。@Appinn 昨天，小众软件介绍了可以在安卓、iOS、macOS 上原生运行 Sw",
+      "text": "在 S2Arm – 在安卓手机上，原生运行 Switch 游戏的评论中，L 同学推荐了另外一个项目：Peanuts Native，最大区别就是无需电脑，直接在手机上将 Switch 游戏转换成 Android 应用。@Appinn 昨天，小众软件介绍了可以在安卓、iOS、macOS 上原生运行 Sw",
+      "time": "2026-12-07T07:52:24+00:00",
+      "title": "Peanuts Native – 将 Switch 游戏转换成 Android 应用，无需电脑，已适配 153 款游戏"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2026-12-07",
+      "id": "trial-5057a8408d4a65fbf9a9",
+      "image": "https://cdn5.telesco.pe/file/AjS24a5IVg0H1_HXNyVd-AcOzW1mOL09JSdY-hV20LRI0jID3POraAlLCVCGKV21VrrOk6j8TaiwOCl5pg-BZUK_5U_OP6mGoxT4G1P8BqlLs4afsBUTB267PH6x94NGW40GKcnZhSizqcThZmYGGjQx4QoSefCX5_VrYkruXV6Lalj9U8tC_LZxYRPvKcnOTusr44KRrmIODoHxppl8yRYGM-17s3qZH6LSaZPure3xfglytBuRh-6q85DESvWmb4dD7AdKFJRihYmu03tWFb6HsktDoaSkGWDPXcuzW7k3A96KEMOt3WAia66gswg01xSYxIEycgItv2XnK6wHTw.jpg",
+      "link": "https://t.me/sspai/14949",
+      "section": "play",
+      "source": "sspai",
+      "source_name": "TG 少数派",
+      "summary": "#少数派\n工作多年后，还有必要再读一个硕士吗？\n作者：gh445\n我对学生身份的一些想象，背后的代价可能远比我能承受的更大。",
+      "text": "#少数派\n工作多年后，还有必要再读一个硕士吗？\n作者：gh445\n我对学生身份的一些想象，背后的代价可能远比我能承受的更大。",
+      "time": "2026-12-07T07:30:45+00:00",
+      "title": "#少数派"
+    },
+    {
       "category": "3D 打印",
       "day": "2026-12-07",
       "id": "trial-34f16c0e5407fa1fbb12",
@@ -225,6 +281,20 @@
       "title": "西单大悦城 |完美约会《名媛迷案》都市情杀悬疑 | 互动搞笑解压 | 双buff叠满"
     },
     {
+      "category": "游戏",
+      "day": "2026-12-06",
+      "id": "trial-0b0ecbe6c7bb4ba77904",
+      "image": "https://image.gcores.com/a814468e-a6db-4e84-ac25-5da0b9529be5-1800-1800.jpeg?x-oss-process=image/resize,limit_1,m_fill,w_626,h_292/quality,q_90",
+      "link": "https://www.gcores.com/radios/223218",
+      "section": "play",
+      "source": "gcores",
+      "source_name": "机核",
+      "summary": "本期前1个小时，是豆豆、大铁、蛋清，逐个聊聊漫威在复联4之后的作品。 1小时后之后，小胖加入，从一个路人的视角来看漫威这几年的情况。之后我们以此进行了讲解和分析。 以下是录音的AI总结： 1、漫威第四阶段作品质量两极分化，优质剧集成功收束剧情，但部分作品因政治正确与选角争议导致口碑不佳。 2、因管理层动荡及康事件，漫威调整战略，启用毁灭博士重构《复联五》剧情，核心老角色回归，票房预期极高。 3、漫威凭借强调整体连贯性与纠错能力重振旗鼓，而DC因缺乏统一规划与频繁重启陷入困境。",
+      "text": "本期前1个小时，是豆豆、大铁、蛋清，逐个聊聊漫威在复联4之后的作品。 1小时后之后，小胖加入，从一个路人的视角来看漫威这几年的情况。之后我们以此进行了讲解和分析。 以下是录音的AI总结： 1、漫威第四阶段作品质量两极分化，优质剧集成功收束剧情，但部分作品因政治正确与选角争议导致口碑不佳。 2、因管理层动荡及康事件，漫威调整战略，启用毁灭博士重构《复联五》剧情，核心老角色回归，票房预期极高。 3、漫威凭借强调整体连贯性与纠错能力重振旗鼓，而DC因缺乏统一规划与频繁重启陷入困境。",
+      "time": "2026-12-06T16:11:27+00:00",
+      "title": "[297]杂谈回_复联5前细数漫威的罪恶"
+    },
+    {
       "category": "软件与 App",
       "day": "2026-12-06",
       "id": "trial-caf6c87d623d02da5d9e",
@@ -307,6 +377,20 @@
       "text": "The holiday shopping season is here, and Apple Watch is always a popular gift. Apple’s lineup includes the affordable Apple Watch SE 3 and the more advanced Apple Watch Series 12. Here’s how those two Apple Watch models stack up… Apple Watch SE 3 GPS 40mm: from $199 (Reg. $249) Apple Watch SE 3 GPS 44mm: from $229 (Reg. $279) Apple Watch Series 12 GPS 42mm: from $299 (Reg. $399) Apple Watch Series 12 GPS 46mm: from $349 (Reg. $449) more…",
       "time": "2026-12-06T14:17:15+00:00",
       "title": "Apple Watch SE 3 vs Series 12: Which should you buy this holiday season?"
+    },
+    {
+      "category": "游戏",
+      "day": "2026-12-06",
+      "id": "trial-5102f40ffd70541f08b2",
+      "image": "https://image.gcores.com/61b24e43-17c8-4893-89d8-7f2ffcefa81d-1600-1600.png?x-oss-process=image/resize,limit_1,m_fill,w_626,h_292/quality,q_90",
+      "link": "https://www.gcores.com/radios/223217",
+      "section": "play",
+      "source": "gcores",
+      "source_name": "机核",
+      "summary": "今年索尼作为游戏主机公司属实昏招频出，以至于在整理今年大新闻节目素材时候发现能占了很大比例 这么一看，今年属实是索尼迷惑行为频出的一年 于是有了这期2026大事件前哨战——索尼迷惑行为大赏",
+      "text": "今年索尼作为游戏主机公司属实昏招频出，以至于在整理今年大新闻节目素材时候发现能占了很大比例 这么一看，今年属实是索尼迷惑行为频出的一年 于是有了这期2026大事件前哨战——索尼迷惑行为大赏",
+      "time": "2026-12-06T14:09:48+00:00",
+      "title": "Vol.273.索尼的迷惑行为大赏：抛开事实不谈，各位玩家就没有责任吗？"
     },
     {
       "category": "苹果数码",
