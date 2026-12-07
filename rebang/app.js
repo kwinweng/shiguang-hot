@@ -103,11 +103,11 @@
   const NOTE_KEY = 'rebang-v11-note-closed';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  /* 动效令牌：与 app.css 的 --duration-* / --ease-out 一致（docs/rebang-v1/DESIGN-SYSTEM.md）。系统开了「减少动态效果」就全部归零 */
+  /* 动效令牌：与 app.css 的 --duration-* / --ease-out 保持同步（由 tools/lint_repo_rules.py 校验）。系统开了「减少动态效果」就全部归零 */
   const REDUCE = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : {matches: false};
   const MOTION = {
     get fast() { return REDUCE.matches ? 0 : 150; }, get base() { return REDUCE.matches ? 0 : 200; }, get slow() { return REDUCE.matches ? 0 : 300; },
-    ease: 'cubic-bezier(.2,.8,.2,1)',
+    ease: 'cubic-bezier(.22,1,.36,1)',
     tr(prop, ms) { return ms ? `${prop} ${ms}ms ${this.ease}` : 'none'; }
   };
 
@@ -932,7 +932,7 @@
     }
     if (blocks && blocks.length) {
       // 公众号 / 博客 / 抽出的新闻正文：按原文顺序；有译文 blocks 时直接显示中文，原文可展开
-      const origBlocks = d.translated && it.blocks && d.blocks ? `<div class="art-blocks">${L.blocksHTML(it.blocks)}</div>` : '';
+      const origBlocks = d.orig && it.blocks && d.blocks ? `<div class="art-blocks">${L.blocksHTML(it.blocks)}</div>` : '';
       // TG 即时预览文章：预览卡的图就是文章首图，正文里已有，不再单独放封面
       const tgOwn = it.tg && tgMedia && tgMedia.length;
       const lead = it.tg ? (tgOwn ? media : '') : (blocks.some(b => b && b.type === 'img' && !b.missing && it.image && b.src === it.image.url) ? '' : cover);
@@ -943,7 +943,7 @@
     // TG 正文第一行常是「【标题】」，标题已单独显示，正文里不再重复
     const first = text.split('\n')[0].replace(/[【】\s]/g, '');
     if (first && first === d.title.replace(/[【】\s]/g, '')) text = text.slice(text.indexOf('\n') + 1 || text.length).trim();
-    const orig = d.translated ? `<h4>${L.esc(d.orig.title)}</h4>${L.isWebNews(it) && d.orig.blocks?.length
+    const orig = d.orig ? `<h4>${L.esc(d.orig.title)}</h4>${L.isWebNews(it) && d.orig.blocks?.length
       ? `<div class="art-blocks">${L.blocksHTML(d.orig.blocks)}</div>` : L.esc(d.orig.body || d.orig.summary)}` : '';
     const bare = L.isBareForward(it);
     const pending = d.bodyPending ? `<p class="art-pending">${L.esc(L.BODY_PENDING)}</p>` : '';
