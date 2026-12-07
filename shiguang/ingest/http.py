@@ -21,11 +21,17 @@ class Response:
     body: bytes
 
 
+UA = (
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) '
+    'AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+)
+
+
 def request(url, headers=None):
     with tempfile.TemporaryFile() as header_file:
         args = ['curl', '-q', '-sS', '-L', '--max-redirs', '5', '--max-time', '25',
                 '--proto', '=http,https', '--proto-redir', '=http,https',
-                '-A', 'Mozilla/5.0', '-D', '/dev/fd/' + str(header_file.fileno())]
+                '-A', UA, '-D', '/dev/fd/' + str(header_file.fileno())]
         for name, value in (headers or {}).items():
             if '\r' in value or '\n' in value:
                 raise FetchFailure('invalid_validator')

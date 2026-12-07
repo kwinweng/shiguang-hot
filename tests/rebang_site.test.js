@@ -469,3 +469,10 @@ test('new title-only translated post exposes its original title without changing
   }
 
 });
+
+test('站点全文来源集合与频道配置一致（含新财经 6 源）', () => {
+  const {channels} = require('../rebang/contract/channels.json');
+  for (const source of channels.flatMap(channel => channel.sources)) {
+    assert.equal(L.isWebNews({kind: 'news', source_id: source.id}), ['feed', 'page'].includes(source.type), source.id);
+  }
+});

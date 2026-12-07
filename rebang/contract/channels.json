@@ -18,7 +18,13 @@
       {"id": "FinanceNewsDaily", "name": "华尔街见闻·财经时讯", "type": "telegram", "handle": "FinanceNewsDaily", "stability": "mid"},
       {"id": "TimeHorizonX", "name": "Time经济观察", "type": "telegram", "handle": "TimeHorizonX", "stability": "mid"},
       {"id": "HuaErJie1", "name": "华尔街日报", "type": "telegram", "handle": "HuaErJie1", "stability": "mid"},
-      {"id": "pelosi3", "name": "敏感经济信息分享", "type": "telegram", "handle": "pelosi3", "stability": "mid"}
+      {"id": "pelosi3", "name": "敏感经济信息分享", "type": "telegram", "handle": "pelosi3", "stability": "mid"},
+      {"id": "of-dollars-and-data", "name": "Of Dollars And Data", "type": "feed", "url": "https://ofdollarsanddata.com/feed/", "stability": "mid"},
+      {"id": "liberty-street-economics", "name": "Liberty Street Economics", "type": "feed", "url": "https://libertystreeteconomics.newyorkfed.org/feed/", "stability": "mid"},
+      {"id": "conversable-economist", "name": "Conversable Economist", "type": "feed", "url": "https://conversableeconomist.com/feed/", "stability": "mid"},
+      {"id": "chattymoney", "name": "ChattyMoney", "type": "feed", "url": "https://chattymoney.com/feed/", "stability": "mid"},
+      {"id": "pekingnology", "name": "Pekingnology", "type": "feed", "url": "https://www.pekingnology.com/feed", "stability": "mid"},
+      {"id": "net-interest", "name": "Net Interest", "type": "feed", "url": "https://www.netinterest.co/feed", "stability": "mid"}
     ]},
     {"slug": "tech-ai", "name": "科技与 AI", "order": 3, "sources": [
       {"id": "google-blog", "name": "Google Blog", "type": "feed", "url": "https://blog.google/rss/", "stability": "stable"},
