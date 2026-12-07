@@ -6,6 +6,7 @@ from datetime import datetime, timedelta
 from rebang.bloggers import X_STALE_HOURS
 from rebang.contract import HEALTH_SCHEMA, load_bloggers, load_channels
 from rebang.health_time import observation_time
+from rebang.site import telegram
 
 STALE_HOURS = 48
 SUCCESS = ('ok', 'empty', 'cached')
@@ -72,7 +73,8 @@ def _source_tie_break(row, kind):
 def latest_rows(envelopes, key):
     """同一有效 ID 只取最新状态。没有有效 ID 的状态行各自保留。"""
     best, loose = {}, []
-    kinds = {s['id']: s['type'] for c in load_channels()['channels'] for s in c['sources']} if key == 'sources' else {}
+    kinds = ({s['id']: s['type'] for c in load_channels()['channels'] for s in c['sources']}
+             | {sid: 'telegram' for sid in telegram.sources()}) if key == 'sources' else {}
     for order, (filename, envelope) in enumerate(envelopes):
         rows = envelope.get(key) if isinstance(envelope, dict) else None
         if not isinstance(rows, list):
@@ -171,27 +173,40 @@ def _row(source, observed, group, now, visible_count, *, kind):
             'issue_since': _iso(issue_since)}
 
 
-def _platform(config, observed, now, counts):
-    platform_id = config['id']
-    records = {a['handle']: a for a in observed.get('accounts') or [] if isinstance(a, dict) and isinstance(a.get('handle'), str)}
-    accounts = []
-    for account in config['accounts']:
-        handle = account['handle']
-        source = {'id': f'{platform_id}-{handle}', 'name': account['name']}
-        accounts.append(_row(source, records.get(handle, {}), config['name'], now, counts[source['id']],
-                             kind='x' if platform_id == 'x' else 'blogger'))
+def _group(platform_id, name, accounts):
     accounts.sort(key=_sort)
     worst = accounts[0] if accounts else None
     affected = [a for a in accounts if a['status'] != 'ok']
     reasons = {a['reason'] for a in affected}
     reason = f'{len(affected)} 个账号待检查' if len(reasons) > 1 else next(iter(reasons), None)
     run_counts = [a['run_count'] for a in accounts if a['run_count'] is not None]
-    return {'id': platform_id, 'name': config['name'], 'group': '博主', 'accounts': accounts,
+    return {'id': platform_id, 'name': name, 'group': '博主', 'accounts': accounts,
             'status': worst['status'] if worst else 'not_configured',
             'last_ok_at': max((a['last_ok_at'] for a in accounts if a['last_ok_at']), default=None),
             'issue_since': min((a['issue_since'] for a in affected if a['issue_since']), default=None),
             'count': sum(a['count'] for a in accounts), 'run_count': sum(run_counts) if run_counts else None,
             'reason': reason if worst else '尚未配置账号'}
+
+
+def _platform(config, observed, now, counts, *, source_obs=None, window_counts=None):
+    platform_id = config['id']
+    records = {a['handle']: a for a in observed.get('accounts') or [] if isinstance(a, dict) and isinstance(a.get('handle'), str)}
+    accounts = []
+    if platform_id == 'telegram':
+        source_obs = source_obs or {}
+        window_counts = window_counts if window_counts is not None else {}
+        for account in config['accounts']:
+            handle = account['handle']
+            source = {'id': handle, 'name': account['name']}
+            obs = source_obs.get(handle) or records.get(handle, {})
+            accounts.append(_row(source, obs, config['name'], now, window_counts.get(handle, 0), kind='telegram'))
+        return _group(platform_id, config['name'], accounts)
+    for account in config['accounts']:
+        handle = account['handle']
+        source = {'id': f'{platform_id}-{handle}', 'name': account['name']}
+        accounts.append(_row(source, records.get(handle, {}), config['name'], now, counts[source['id']],
+                             kind='x' if platform_id == 'x' else 'blogger'))
+    return _group(platform_id, config['name'], accounts)
 
 
 def build_health(envelopes, items, now):
@@ -202,13 +217,16 @@ def build_health(envelopes, items, now):
                 rows[rid] = observed
     counts = Counter(i['source_id'] for i in items)
     cutoff = now - DISPLAY_WINDOW
+    tg_ids = set(telegram.sources())
     window_counts = Counter(item['source_id'] for item in items
-                            if item['kind'] == 'news'
+                            if (item['kind'] == 'news' or item['source_id'] in tg_ids
+                                or (isinstance(item.get('blogger'), dict) and item['blogger'].get('platform') == 'telegram'))
                             and (published := _time(item.get('published_at'), now)) is not None
                             and published >= cutoff)
     news = [_row(source, observations['sources'].get(source['id'], {}), channel['name'], now, window_counts[source['id']],
                  kind=source['type'])
             for channel in load_channels()['channels'] for source in channel['sources']]
-    platforms = [_platform(platform, observations['platforms'].get(platform['id'], {}), now, counts)
+    platforms = [_platform(platform, observations['platforms'].get(platform['id'], {}), now, counts,
+                           source_obs=observations['sources'], window_counts=window_counts)
                  for platform in load_bloggers()['platforms']]
     return {'schema': HEALTH_SCHEMA, 'generated_at': _iso(now), 'sources': sorted(news + platforms, key=_sort)}

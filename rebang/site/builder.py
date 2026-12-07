@@ -13,6 +13,7 @@
 import argparse
 from collections import defaultdict
 import hashlib
+import inspect
 import json
 import os
 import re
@@ -26,8 +27,9 @@ from urllib.parse import quote, urlsplit
 from xml.etree import ElementTree as ET
 
 from rebang.bloggers.subscriptions import policies, policy_for
-from rebang.chinese_news import site_item
+from rebang.chinese_news import public_bio, site_item
 from rebang.contract import schema
+from rebang.site import telegram
 from rebang.site.dedup import fold
 from rebang.site.health import build_health, latest_rows, telegram_collection_failed
 from rebang.site.highlights import corroborated_ids
@@ -175,22 +177,27 @@ def merge_items(envelopes, report, *, disputed_news=None, unverified_news=None, 
     converted = []
     feed_sources = {s['id'] for channel in schema.load_channels()['channels']
                     for s in channel['sources'] if s['type'] == 'feed'}
+    tg_sources = telegram.sources()
     for name, envelope in envelopes:
         entry = {'file': name, 'producer': envelope.get('producer'), 'generated_at': envelope.get('generated_at'),
                  'items': 0, 'dropped': 0, 'errors': []}
         report['files'].append(entry)
         for index, item in enumerate(envelope.get('items') or []):
             if isinstance(item, dict):
-                channel = item.get('channel')
-                legacy = isinstance(channel, str) and channel in LEGACY_CHANNEL_KEYS
-                internal_status = item.get('kind') == 'news' and 'body_status' in item
-                if legacy or internal_status:
-                    item = item.copy()
-                    if internal_status:
-                        item.pop('body_status')  # 不参与公开校验、版本取舍或归档
-                    if legacy:
-                        item['channel'] = schema.canonical_channel(channel)
-                    converted.append(item)  # 保持副本存活，避免未核实项的 id(item) 被复用
+                if item.get('kind') == 'news' and item.get('source_id') in tg_sources:
+                    item = telegram.as_post(item, tg_sources[item['source_id']])
+                    converted.append(item)
+                else:
+                    channel = item.get('channel')
+                    legacy = isinstance(channel, str) and channel in LEGACY_CHANNEL_KEYS
+                    internal_status = item.get('kind') == 'news' and 'body_status' in item
+                    if legacy or internal_status:
+                        item = item.copy()
+                        if internal_status:
+                            item.pop('body_status')  # 不参与公开校验、版本取舍或归档
+                        if legacy:
+                            item['channel'] = schema.canonical_channel(channel)
+                        converted.append(item)  # 保持副本存活，避免未核实项的 id(item) 被复用
             errors = schema.validate_item(item, f'{name}#{index}')
             if errors:
                 entry['dropped'] += 1
@@ -295,10 +302,72 @@ def blogger_key(handle):
     return 'h-' + hashlib.sha1(str(handle).encode('utf-8')).hexdigest()[:10]
 
 
-def build_bloggers(posts, status=None, preview=BLOGGER_PREVIEW):
+def _telegram_profiles(envelopes, posts, site):
+    """提取电报 19 频道的头像（本地化 webp 优先）与中文安全简介，供个人主页流使用。"""
+    tg_sources = telegram.sources()
+    profiles = {}
+    copied = 0
+    for sid, row in latest_rows(envelopes, 'sources'):
+        if sid not in tg_sources:
+            continue
+        prof = {}
+        rel, n = _copy_local(row.get('avatar_local'), site)
+        if rel:
+            copied += n
+            prof['avatar'] = rel
+        elif isinstance(row.get('avatar'), str) and row['avatar']:
+            prof['avatar'] = row['avatar']
+        bio = public_bio(row.get('bio'), row.get('bio_zh'))
+        if bio:
+            prof['bio'] = bio
+        if prof:
+            profiles[sid] = prof
+    for post in posts:
+        b = post.get('blogger')
+        if not isinstance(b, dict) or b.get('platform') != 'telegram':
+            continue
+        handle = b.get('handle')
+        if handle in tg_sources and b.get('avatar') and not (profiles.get(handle) or {}).get('avatar'):
+            profiles.setdefault(handle, {})['avatar'] = b['avatar']
+    return profiles, copied
+
+
+def _telegram_platform_status(envelopes):
+    tg_sources = telegram.sources()
+    if not tg_sources:
+        return None
+    obs = {sid: row for sid, row in latest_rows(envelopes, 'sources') if sid in tg_sources}
+    if not obs:
+        return None
+    accounts = []
+    for handle, cfg in tg_sources.items():
+        row = obs.get(handle)
+        if not row:
+            continue
+        status = row.get('status')
+        if telegram_collection_failed(row):
+            status = 'login_expired' if status == 'login_expired' else 'error'
+        acc = {'handle': handle, 'name': cfg['name'], 'status': status}
+        for key in ('count', 'last_ok_at'):
+            if key in row and row[key] is not None:
+                acc[key] = row[key]
+        if status == 'error':
+            acc['reason'] = '电报本轮采集失败'
+        accounts.append(acc)
+    if not accounts:
+        return None
+    oks = [a['last_ok_at'] for a in accounts if a.get('last_ok_at')]
+    statuses = {a['status'] for a in accounts}
+    overall = 'ok' if 'ok' in statuses else ('error' if 'error' in statuses else next(iter(statuses), None))
+    return {'id': 'telegram', 'name': '电报', 'status': overall, 'last_ok_at': max(oks) if oks else None,
+            'accounts': accounts}
+
+
+def build_bloggers(posts, status=None, preview=BLOGGER_PREVIEW, *, telegram_profiles=None):
     """status：bloggers 生产者信封里的 platforms[]（每平台/每人 status、reason），有就并进来给前端显示真实空状态。
     返回 (bloggers.json 内容, 分页 {(平台, key): [帖子…]})。bloggers.json 只带每平台、每人最新 preview 条。"""
     status = {p.get('id'): p for p in (status or []) if isinstance(p, dict)}
+    telegram_profiles = telegram_profiles or {}
     platforms, pages, keep = [], {}, set()
     for platform in schema.load_bloggers()['platforms']:
         mine = [p for p in posts if p['blogger']['platform'] == platform['id']]
@@ -312,7 +381,15 @@ def build_bloggers(posts, status=None, preview=BLOGGER_PREVIEW):
             key = blogger_key(a['handle'])
             pages[(platform['id'], key)] = theirs
             keep.update(p['id'] for p in theirs[:preview])
+            extra = {}
+            if platform['id'] == 'telegram':
+                prof = telegram_profiles.get(a['handle']) or {}
+                if prof.get('avatar'):
+                    extra['avatar'] = prof['avatar']
+                if prof.get('bio'):
+                    extra['bio'] = prof['bio']
             accounts.append({**{k: a[k] for k in ('handle', 'name', 'home') if k in a}, 'key': key, 'total': len(theirs),
+                             **extra,
                              **{k: acc_status[a['handle']][k] for k in ('status', 'count', 'error', 'reason', 'last_ok_at')
                                 if k in acc_status.get(a['handle'], {})}})
         platforms.append({
@@ -466,12 +543,13 @@ def source_status(envelopes):
     """按频道列出最新状态中取不到的来源，供公开频道列表使用。"""
     out = {}
     channels = set(schema.channel_slugs())
+    tg_sources = telegram.sources()
     configured = {s['id']: s for c in schema.load_channels()['channels'] for s in c['sources']}
     for sid, source in latest_rows(envelopes, 'sources'):
+        if sid in tg_sources or source.get('type') == 'telegram':
+            continue
         config = configured.get(sid, {})
         status = source['status']
-        if config.get('type', source.get('type')) == 'telegram' and telegram_collection_failed(source):
-            status = 'login_expired' if status == 'login_expired' else 'error'
         if config.get('enabled') is False or status in ('ok', 'empty'):
             continue
         raw_channel = source.get('channel')
@@ -518,7 +596,7 @@ def _inject_static_assets(site):
     index.write_text(html, encoding='utf-8')
 
 
-def _run_archive(items, out_dir, report):
+def _run_archive(items, out_dir, report, *, telegram_posts=None):
     try:
         import importlib
         archive = importlib.import_module('rebang.archive')  # history 分支提供
@@ -529,7 +607,8 @@ def _run_archive(items, out_dir, report):
     if not callable(builder):
         report['archive'] = 'skipped: rebang.archive.build 不存在'
         return
-    builder(items, out_dir, summarize_history=False)
+    options = {'public_telegram': telegram_posts} if telegram_posts else {}
+    builder(items, out_dir, summarize_history=False, **options)
     report['archive'] = 'ok'
 
 
@@ -677,9 +756,14 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
     effective_brief_dir = None if (use_fixture and brief_archive_dir == BRIEF_ARCHIVE_DIR) else brief_archive_dir
     build_brief_archive(data, report, effective_brief_dir, now.date().isoformat())
     blogger_status = [p for _, e in envelopes for p in (e.get('platforms') or [])]
+    tg_status = _telegram_platform_status(envelopes)
+    if tg_status and not any(p.get('id') == 'telegram' for p in blogger_status):
+        blogger_status.append(tg_status)
+    tg_profiles, tg_avatar_copied = _telegram_profiles(envelopes, posts, tmp)
+    report['media_copied'] += tg_avatar_copied
     # merge_items 已排好全局顺序。只给公开博主副本加序号，不改采集/归档条目。
     feed_posts = [dict(post, feed_order=i) for i, post in enumerate(posts)]
-    bloggers, blogger_pages = build_bloggers(feed_posts, blogger_status)
+    bloggers, blogger_pages = build_bloggers(feed_posts, blogger_status, telegram_profiles=tg_profiles)
     # 不只用秒级建站时间认版：同一秒重建、甚至只改深分页正文字段都要能分开。
     digest = hashlib.sha256()
     for part in chain(([PAGE_SIZE, bloggers],), feed_posts):
@@ -733,7 +817,12 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
     }
     _write(data / 'meta.json', meta)
     # Search reads the public detail files; the private archive retains the input rendition.
-    _run_archive([_archive_item(item) for item in items], tmp, report)
+    tg_posts = {post['id']: post for post in posts if (post.get('blogger') or {}).get('platform') == 'telegram'}
+    archive_items = [_archive_item(item) for item in items]
+    if tg_posts and 'telegram_posts' in inspect.signature(_run_archive).parameters:
+        _run_archive(archive_items, tmp, report, telegram_posts=tg_posts)
+    else:
+        _run_archive(archive_items, tmp, report)
     if out.exists():
         shutil.rmtree(out)
     tmp.rename(out)

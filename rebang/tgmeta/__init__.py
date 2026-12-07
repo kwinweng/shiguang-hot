@@ -114,6 +114,61 @@ def _media(msg):
     return items, unavailable
 
 
+def parse_channel_info(html):
+    """从 t.me/s/<频道> 公开页抽取频道头像地址与简介，拿不到的键不写。"""
+    soup = BeautifulSoup(html, 'html.parser')
+    out = {}
+    img = (soup.select_one('.tgme_channel_info_header .tgme_page_photo_image img')
+           or soup.select_one('.tgme_header_link .tgme_page_photo_image img')
+           or soup.select_one('.tgme_page_photo_image img'))
+    avatar = _media_url(img)
+    if not avatar:
+        og = soup.select_one('meta[property="og:image"][content]')
+        cand = (og.get('content') or '').strip() if og else ''
+        if re.match(r'https://[^\s/]+/', cand) and 'telegram.org/img/' not in cand:
+            avatar = cand
+    if avatar:
+        out['avatar'] = avatar
+    desc = soup.select_one('.tgme_channel_info_description')
+    bio = _text(desc)
+    if bio:
+        out['bio'] = bio
+    return out
+
+
+def localize_avatars(store, media_dir=None, get=None):
+    """将 tgmeta.channels 中的频道头像本地化为 webp（复用 rebang.bloggers.media），防外链裂图。"""
+    from rebang.bloggers import media as media_mod
+
+    target_dir = Path(media_dir) if media_dir is not None else media_mod.MEDIA_DIR
+    local_for = media_mod._Local(target_dir, 'telegram', get or media_mod._curl)
+    chans = store.get('channels') or {}
+    keep = set()
+    for info in chans.values():
+        if not isinstance(info, dict):
+            continue
+        url = info.get('avatar')
+        if not isinstance(url, str) or not re.match(r'https?://[^\s/]+/', url):
+            info.pop('avatar_local', None)
+            continue
+        loc = local_for(url)
+        if loc:
+            info['avatar_local'] = loc
+            keep.add(Path(loc['path']).name)
+        else:
+            existing = info.get('avatar_local')
+            if isinstance(existing, dict) and Path(str(existing.get('path') or '')).is_file():
+                keep.add(Path(existing['path']).name)
+            else:
+                info.pop('avatar_local', None)
+    sub = target_dir / 'telegram'
+    if sub.is_dir():
+        for path in sub.glob('*'):
+            if path.is_file() and path.name not in keep:
+                path.unlink(missing_ok=True)
+    return local_for.stats
+
+
 def parse_page(html):
     """t.me/s/<频道> 一页 → {消息号: meta}。meta 见模块说明，拿不到的键不写。"""
     soup = BeautifulSoup(html, 'html.parser')
@@ -260,6 +315,12 @@ def refresh(channels, now=None, store=None, get=_get, days=14, sleep=0.25, log=N
         try:
             while pages < MAX_PAGES:
                 html = get(f'https://t.me/s/{ch}' + (f'?before={before}' if before else ''))
+                if before is None:
+                    profile = parse_channel_info(html)
+                    if profile.get('avatar'):
+                        chans.setdefault(ch, {})['avatar'] = profile['avatar']
+                    if profile.get('bio'):
+                        chans.setdefault(ch, {})['bio'] = profile['bio']
                 page = parse_page(html)
                 pages += 1
                 stats['pages'] += 1

@@ -6,8 +6,8 @@
  "items": [
   {
    "id": "tnews365:1001",
-   "kind": "news",
-   "channel": "current",
+   "kind": "post",
+   "channel": null,
    "source_id": "tnews365",
    "source_name": "竹新社",
    "title": "合成标题一",
@@ -19,7 +19,12 @@
    "fetched_at": "2026-11-15T19:07:00+08:00",
    "lang": "zh",
    "translated": false,
-   "highlight": false
+   "blogger": {
+    "platform": "telegram",
+    "handle": "tnews365",
+    "display_name": "竹新社",
+    "avatar": null
+   }
   },
   {
    "id": "bbc-world:abc123",
@@ -50,8 +55,8 @@
   },
   {
    "id": "tnews365:1301",
-   "kind": "news",
-   "channel": "current",
+   "kind": "post",
+   "channel": null,
    "source_id": "tnews365",
    "source_name": "竹新社",
    "title": "十三日旧闻",
@@ -63,7 +68,12 @@
    "fetched_at": "2026-11-15T19:07:00+08:00",
    "lang": "zh",
    "translated": false,
-   "highlight": false
+   "blogger": {
+    "platform": "telegram",
+    "handle": "tnews365",
+    "display_name": "竹新社",
+    "avatar": null
+   }
   },
   {
    "id": "x-dotey:1",
@@ -96,8 +106,8 @@
  "unpublished": [
   {
    "id": "tnews365:draft",
-   "kind": "news",
-   "channel": "current",
+   "kind": "post",
+   "channel": null,
    "source_id": "tnews365",
    "source_name": "竹新社",
    "title": "未上站草稿不应出现",
@@ -109,7 +119,12 @@
    "fetched_at": "2026-11-15T19:07:00+08:00",
    "lang": "zh",
    "translated": false,
-   "highlight": false
+   "blogger": {
+    "platform": "telegram",
+    "handle": "tnews365",
+    "display_name": "竹新社",
+    "avatar": null
+   }
   }
  ]
 }

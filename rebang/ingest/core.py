@@ -14,10 +14,10 @@ from urllib.parse import urljoin, urlsplit
 from zoneinfo import ZoneInfo
 
 from rebang.cache import save_cache
-from rebang.chinese_news import (chinese_text, has_chinese_body, has_text, is_web_news, native_body,
+from rebang.chinese_news import (chinese_text, has_chinese_body, has_text, is_english_dominant, is_web_news, native_body,
                                 native_summary, native_title, needs_translation, usable_article_translation,
                                 web_language)
-from rebang.contract import ITEMS_SCHEMA, load_channels
+from rebang.contract import ITEMS_SCHEMA, load_channels, telegram_accounts
 from rebang.contract.schema import is_aware_iso
 from rebang.health_time import observation_time
 
@@ -103,6 +103,53 @@ def source_table():
     return table
 
 
+def telegram_sources():
+    """返回 [(None, 来源配置)]，覆盖 bloggers.json 中电报平台全部 19 个频道。"""
+    return [
+        (None, {
+            'id': account['handle'],
+            'handle': account['handle'],
+            'name': account['name'],
+            'type': 'telegram',
+            'home': account.get('home') or f'https://t.me/{account["handle"]}',
+        })
+        for account in telegram_accounts()
+    ]
+
+
+def _is_tg_post(item):
+    return item.get('kind') == 'post' and isinstance(item.get('blogger'), dict) and item['blogger'].get('platform') == 'telegram'
+
+
+def _detect_tg_lang(title, summary, body, quote=None, blocks=None):
+    """判定 TG 帖语言：中文原生返回 zh，外文返回 en，中英混排待译返回 mul。"""
+    parts = [title or '', summary or '']
+    if blocks:
+        for block in blocks:
+            if not isinstance(block, dict):
+                continue
+            btype = block.get('type')
+            if btype in ('p', 'h', 'quote'):
+                parts.append(block.get('text') or '')
+            elif btype in ('ul', 'ol'):
+                parts.extend(block.get('items') or ())
+    elif body:
+        parts.append(body)
+    elif isinstance(quote, dict) and quote.get('kind') == 'forward' and quote.get('text'):
+        parts.append(quote['text'])
+    combined = '\n'.join(p for p in parts if p)
+    if is_english_dominant(combined):
+        return 'en'
+    non_zh = any(is_english_dominant(p) for p in parts if p)
+    if non_zh:
+        return 'mul' if _CJK.search(combined) else 'en'
+    if has_text(title) and not _CJK.search(_BARE_URL.sub('', title)) and re.search(r'[A-Za-z]', _BARE_URL.sub('', title)):
+        if not (body or blocks) or not _CJK.search(_BARE_URL.sub('', body or '')):
+            return 'en'
+        return 'mul'
+    return 'zh'
+
+
 _LEADING_URLS = re.compile(r'^(?:\s*https?://\S+)+\s*')
 _CJK = re.compile(r'[\u3400-\u9fff]')
 
@@ -134,6 +181,44 @@ def _news(source, channel, native_id, title, summary, url, published, now, lang=
             'source_name': source['name'], 'title': title, 'summary': summary, 'url': _http_url(url),
             'image': image, 'published_at': _iso(published), 'fetched_at': _iso(now), 'lang': lang,
             'translated': False, 'body_status': 'unknown'}
+    if body:
+        item['body'] = body
+    if image_local:
+        item['image_local'] = image_local
+    return item
+
+
+def _tg_post(source, native_id, title, summary, url, published, now, lang='zh', body=None, image=None,
+             image_local=None, profile=None):
+    summary = strip_leading_urls(summary)
+    handle = source.get('handle') or source['id']
+    info = profile if isinstance(profile, dict) else {}
+    avatar = info.get('avatar') if isinstance(info.get('avatar'), str) and _valid_http(info['avatar']) else None
+    blogger = {
+        'platform': 'telegram',
+        'handle': handle,
+        'display_name': source['name'],
+        'avatar': avatar,
+    }
+    avatar_local = info.get('avatar_local')
+    if isinstance(avatar_local, dict) and isinstance(avatar_local.get('path'), str) and avatar_local['path']:
+        blogger['avatar_local'] = dict(avatar_local)
+    item = {
+        'id': f"{source['id']}:{native_id}",
+        'kind': 'post',
+        'channel': None,
+        'source_id': source['id'],
+        'source_name': source['name'],
+        'title': title,
+        'summary': summary,
+        'url': _http_url(url),
+        'image': image,
+        'published_at': _iso(published),
+        'fetched_at': _iso(now),
+        'lang': lang,
+        'translated': False,
+        'blogger': blogger,
+    }
     if body:
         item['body'] = body
     if image_local:
@@ -252,11 +337,12 @@ def _telegraph_link(raw):
     return next((u for u in links if isinstance(u, str) and is_telegraph_url(u)), None)
 
 
-def telegram_items(db_path, media_root, sources, now, floor, tgmeta=None):
+def telegram_items(db_path, media_root, sources, now, floor, tgmeta=None, tgmeta_channels=None):
     """sources: [(channel, cfg)]。只读打开，不迁移、不写。tgmeta：rebang.tgmeta 缓存里的 messages（<频道>/<消息号> → meta）。"""
     items, statuses = [], []
     db_path = Path(db_path)
     media_root = Path(media_root) if media_root else db_path.resolve().parent
+    tgmeta_channels = tgmeta_channels if isinstance(tgmeta_channels, dict) else {}
     if not db_path.is_file():
         return [], [_status(cfg, ch, 'error', error='tg.db 不存在') for ch, cfg in sources]
     con = sqlite3.connect(f'file:{db_path.resolve()}?mode=ro', uri=True)
@@ -269,6 +355,7 @@ def telegram_items(db_path, media_root, sources, now, floor, tgmeta=None):
             last_status = {r[0]: (r[1], r[2], r[3]) for r in con.execute('select ch,ok,err,at from status')}
         for channel, cfg in sources:
             handle = cfg.get('handle') or cfg['id']
+            profile = tgmeta_channels.get(handle) if isinstance(tgmeta_channels.get(handle), dict) else {}
             has_template_html = handle == _NYT_HANDLE and 'html' in msg_cols
             cols = ('id,ts,text' + (',images' if has_images else '') + (',links' if 'links' in msg_cols else '')
                     + (',html' if has_template_html else ''))
@@ -298,9 +385,12 @@ def telegram_items(db_path, media_root, sources, now, floor, tgmeta=None):
                         break
                 poster = next((m.get('preview_url') or m['url'] for m in media
                                if m.get('preview_url') or m['type'] == 'image'), None)
-                item = _news(cfg, channel, str(msg_id), title, _plain(rest, SUMMARY_CHARS),
-                             f'https://t.me/{handle}/{msg_id}', published, now, body=body,
-                             image={'url': poster} if poster and not image_local else None, image_local=image_local)
+                plain_sum = _plain(rest, SUMMARY_CHARS)
+                lang = _detect_tg_lang(title, plain_sum, body, quote=quote)
+                item = _tg_post(cfg, str(msg_id), title, plain_sum,
+                                f'https://t.me/{handle}/{msg_id}', published, now, lang=lang, body=body,
+                                image={'url': poster} if poster and not image_local else None,
+                                image_local=image_local, profile=profile)
                 if quote:
                     item['quote'] = quote
                 if tg:
@@ -316,6 +406,12 @@ def telegram_items(db_path, media_root, sources, now, floor, tgmeta=None):
                                  error=(f'上次采集：{err}' if ok == 0 and err else None), fetched_at=at)
             if ok in (0, 1):
                 status_row['collection_ok'] = bool(ok)
+            if isinstance(profile.get('avatar'), str) and _valid_http(profile['avatar']):
+                status_row['avatar'] = profile['avatar']
+            if isinstance(profile.get('avatar_local'), dict) and profile['avatar_local'].get('path'):
+                status_row['avatar_local'] = dict(profile['avatar_local'])
+            if isinstance(profile.get('bio'), str) and profile['bio'].strip():
+                status_row['bio'] = profile['bio'].strip()
             statuses.append(status_row)
     finally:
         con.close()
@@ -667,7 +763,7 @@ def _summary_from_body(body, limit=300):
     return body[:limit].rstrip()
 
 
-def apply_translation(items, translator, cache=None):
+def apply_translation(items, translator, cache=None, sources=None):
     """翻译非中文条目的待译字段（保留已有中文和 GitHub Trending 仓库名）。按条增量：
     已译过的条目（cache/translations.json，按 id+标题+摘要+正文）直接复用；新条目或新抽出的
     正文才调。默认翻译器只查 rebang.translate 缓存，缺的原文进 pending.json，等 Grok 补译后
@@ -677,7 +773,11 @@ def apply_translation(items, translator, cache=None):
     """
     # Reconcile the original language after extraction, even when there is no translator.
     for item in items:
-        item['lang'] = web_language(item)
+        if _is_tg_post(item):
+            item['lang'] = _detect_tg_lang(item.get('title'), item.get('summary'), item.get('body'),
+                                           quote=item.get('quote'), blocks=item.get('blocks'))
+        else:
+            item['lang'] = web_language(item)
         if item['lang'].startswith('zh'):
             if item.get('translated'):
                 item['translated'] = False
@@ -690,19 +790,34 @@ def apply_translation(items, translator, cache=None):
         store = json.loads(store_path.read_text(encoding='utf-8')) if store_path else {}
     except (OSError, ValueError):
         store = {}
-    key = lambda i: _sha(i['id'] + '\n' + i['title'] + '\n' + i['summary'] + '\n' + (i.get('body') or ''))  # noqa: E731
+    def key(i):
+        base = i['id'] + '\n' + i['title'] + '\n' + i['summary'] + '\n' + (i.get('body') or '')
+        qtext = ((i.get('quote') or {}).get('text') or '') if isinstance(i.get('quote'), dict) else ''
+        return _sha(base + '\n' + qtext if qtext else base)
     done, changed = 0, False
     for item in items:
         web = is_web_news(item)
+        tg_post = _is_tg_post(item)
+        strict_zh = web or tg_post
         if (item.get('web_body_source') in ('paid_preview', 'unverified_article') or item['lang'].startswith('zh')
                 or (web and not needs_translation(item)) or (not web and item['lang'] == 'und')):
+            # 中文 TG 帖的英文评论仍尝试补译，避免详情评论楼丢失英文热评
+            if tg_post and isinstance(item.get('tg'), dict):
+                for comment in item['tg'].get('comments') or []:
+                    ctext = comment.get('text') if isinstance(comment, dict) else None
+                    if ctext and not comment.get('text_zh') and is_english_dominant(ctext):
+                        res = _translate_one(fn, [ctext], ['comment'])
+                        if res and isinstance(res[0][0], str) and chinese_text(res[0][0]):
+                            comment['text_zh'] = res[0][0].strip()
             continue
         hit = store.get(key(item))
         body = (item.get('body') or '').strip()
         src_sum = item.get('summary') or ''
-        keep_title = web and native_title(item)
-        keep_summary = web and native_summary(item)
-        keep_body = web and native_body(item)
+        quote_text = ((item.get('quote') or {}).get('text') or '').strip() if isinstance(item.get('quote'), dict) else ''
+        keep_title = strict_zh and native_title(item)
+        keep_summary = strict_zh and native_summary(item)
+        keep_body = strict_zh and native_body(item)
+        keep_quote = not quote_text or not is_english_dominant(quote_text)
         article_source = web and item.get('web_body_source') == 'article'
         cached_summary = hit.get('summary') if isinstance(hit, dict) else None
         if keep_title or keep_summary:
@@ -713,7 +828,7 @@ def apply_translation(items, translator, cache=None):
             if keep_summary:
                 hit['summary'] = src_sum
                 hit.pop('summary_source', None)
-        if web and isinstance(hit, dict):
+        if strict_zh and isinstance(hit, dict):
             # 旧版可能把空摘要/英文回显写成命中。重新查字段缓存，不能永久跳过。
             hit = dict(hit)
             for field in ('title', 'summary', 'body'):
@@ -723,13 +838,16 @@ def apply_translation(items, translator, cache=None):
                 if (field == 'title' and not keep_title or field == 'summary' and not keep_summary
                         or field == 'body' and body) and not usable:
                     hit.pop(field, None)
-            if not keep_summary and hit.get('summary_source') != src_sum:
+            if web and not keep_summary and hit.get('summary_source') != src_sum:
                 hit.pop('summary', None)
             if hit.get('blocks') and not all(chinese_text(t) for t in _blocks_texts(hit['blocks'])[1]):
                 hit.pop('blocks', None)
+            if hit.get('quote_text') and not chinese_text(hit['quote_text']):
+                hit.pop('quote_text', None)
         derive_summary = bool(body and src_sum and (src_sum == body or body.startswith(src_sum)))
         missing_body = not keep_body and bool(body) and not (hit and hit.get('body'))
         missing_blocks = not keep_body and bool(item.get('blocks')) and not (hit and hit.get('blocks'))
+        missing_quote = tg_post and not keep_quote and not (hit and hit.get('quote_text'))
         # 1) 标题和摘要单独翻，不被长正文拖住
         if not hit or not hit.get('title') or hit.get('summary') is None:
             texts, slots, kinds = [], [], []
@@ -742,7 +860,7 @@ def apply_translation(items, translator, cache=None):
             if result:
                 out, engine = result
                 mapped = {slot: zh for slot, zh in zip(slots, out)
-                          if isinstance(zh, str) and zh.strip() and (not web or chinese_text(zh))}
+                          if isinstance(zh, str) and zh.strip() and (not strict_zh or chinese_text(zh))}
                 title = item['title'] if keep_title else mapped.get('title') or (hit or {}).get('title')
                 summary = mapped.get('summary')
                 if summary is None:
@@ -767,12 +885,14 @@ def apply_translation(items, translator, cache=None):
                         prev.pop('summary_pending', None)
                     hit = store[key(item)] = prev
                     changed = True
-        # 2) 正文和 blocks 另一次，缺了也不撤掉已有的标题/摘要
-        if hit and hit.get('title') and (missing_body or missing_blocks):
+        # 2) 正文、blocks 和 TG 引用原帖另一次，缺了也不撤掉已有的标题/摘要
+        if hit and hit.get('title') and (missing_body or missing_blocks or missing_quote):
             texts, slots, kinds = [], [], []
             bkeys, btexts = ([], [])
             if missing_body:
                 texts.append(body); slots.append('body'); kinds.append('article-body' if article_source else 'body')
+            if missing_quote:
+                texts.append(quote_text); slots.append('quote_text'); kinds.append('body')
             if missing_blocks:
                 bkeys, btexts = _blocks_texts(item.get('blocks'))
                 texts.extend(btexts)
@@ -792,21 +912,30 @@ def apply_translation(items, translator, cache=None):
                 out, engine = result
                 usable = article_body_check if article_source else chinese_text
                 mapped = {slot: zh for slot, zh in zip(slots, out[:len(slots)])
-                          if isinstance(zh, str) and zh.strip() and (not web or usable(zh))}
+                          if isinstance(zh, str) and zh.strip() and (not strict_zh or (usable(zh) if slot == 'body' else chinese_text(zh)))}
                 trans_body = mapped.get('body') or hit.get('body')
                 if trans_body:
                     hit['body'] = trans_body
                     if derive_summary and not web:
                         hit['summary'] = _summary_from_body(trans_body)
                         hit.pop('summary_pending', None)
-                if bkeys and all(isinstance(x, str) and x.strip() for x in out[len(slots):]):
+                if mapped.get('quote_text'):
+                    hit['quote_text'] = mapped['quote_text']
+                if bkeys and all(isinstance(x, str) and x.strip() and (not strict_zh or chinese_text(x)) for x in out[len(slots):]):
                     hit['blocks'] = _apply_block_texts(item['blocks'], bkeys, out[len(slots):])
                 hit['engine'] = engine or hit.get('engine') or default_engine
                 store[key(item)] = hit
                 changed = True
+        if tg_post and isinstance(item.get('tg'), dict):
+            for comment in item['tg'].get('comments') or []:
+                ctext = comment.get('text') if isinstance(comment, dict) else None
+                if ctext and not comment.get('text_zh') and is_english_dominant(ctext):
+                    res = _translate_one(fn, [ctext], ['comment'])
+                    if res and isinstance(res[0][0], str) and chinese_text(res[0][0]):
+                        comment['text_zh'] = res[0][0].strip()
         if not hit or not hit.get('title') or (hit.get('summary') is None and not article_source):
             continue
-        if keep_title and (keep_summary or not hit.get('summary')) and not (hit.get('body') or hit.get('blocks')):
+        if keep_title and (keep_summary or not hit.get('summary')) and not (hit.get('body') or hit.get('blocks') or hit.get('quote_text')):
             continue
         item['translated'] = True
         trans = {'title': hit['title'], 'summary': hit.get('summary') or '',
@@ -817,10 +946,19 @@ def apply_translation(items, translator, cache=None):
             trans['body'] = hit['body']
         if hit.get('blocks'):
             trans['blocks'] = hit['blocks']
+        if hit.get('quote_text'):
+            trans['quote_text'] = hit['quote_text']
         if not keep_body and (body or item.get('blocks')) and not hit.get('body') and not hit.get('blocks'):
             trans['body_pending'] = True
         item['translation'] = trans
         done += 1
+    for row in (sources or ()):
+        if isinstance(row, dict) and row.get('type') == 'telegram':
+            bio = row.get('bio')
+            if isinstance(bio, str) and bio.strip() and is_english_dominant(bio) and not row.get('bio_zh'):
+                res = _translate_one(fn, [bio], ['summary'])
+                if res and isinstance(res[0][0], str) and chinese_text(res[0][0]):
+                    row['bio_zh'] = res[0][0].strip()
     if changed and store_path:
         save_cache(_write_json, store_path, store)
     if len(translator) > 2 and callable(translator[2]):
@@ -841,10 +979,26 @@ def collect(now, *, fetch=False, db=None, media_root=None, cache=DEFAULT_CACHE, 
         if cfg.get('enabled', True):
             by_type.setdefault(cfg['type'], []).append((slug, cfg))
     items, statuses = [], []
+    tgmeta_messages, tgmeta_channels = {}, {}
     if isinstance(tgmeta, (str, Path)):
         from rebang.tgmeta import load_store
-        tgmeta = load_store(tgmeta).get('messages', {})
-    got, st = telegram_items(db or ROOT / 'tg.db', media_root, by_type.get('telegram', []), now, floor, tgmeta)
+        tgmeta_store = load_store(tgmeta)
+        tgmeta_messages = tgmeta_store.get('messages', {})
+        tgmeta_channels = tgmeta_store.get('channels', {})
+    elif isinstance(tgmeta, dict):
+        if tgmeta.get('schema') == 'rebang.tgmeta/1' or ('messages' in tgmeta and isinstance(tgmeta.get('messages'), dict)):
+            tgmeta_messages = tgmeta.get('messages', {})
+            tgmeta_channels = tgmeta.get('channels', {}) if isinstance(tgmeta.get('channels'), dict) else {}
+        else:
+            tgmeta_messages = tgmeta
+    tg_sources = by_type.get('telegram', []) + telegram_sources()
+    seen_tg = set()
+    tg_list = []
+    for ch, cfg in tg_sources:
+        if cfg['id'] not in seen_tg:
+            seen_tg.add(cfg['id'])
+            tg_list.append((ch, cfg))
+    got, st = telegram_items(db or ROOT / 'tg.db', media_root, tg_list, now, floor, tgmeta_messages, tgmeta_channels)
     _preserve_tg_success(st, cache, now)
     items += got; statuses += st
     got, st = remote_items(by_type.get('feed', []) + by_type.get('page', []), now, floor, fetch=fetch, cache=cache,
@@ -862,7 +1016,7 @@ def collect(now, *, fetch=False, db=None, media_root=None, cache=DEFAULT_CACHE, 
         if item['source_id'] != 'github-trending' and item.get('web_body_source') is None:
             # Feed body is a preview in this pipeline; extraction supplies article blocks.
             item['web_body_source'] = 'article' if item.get('blocks') else 'summary' if item.get('body') else 'unknown'
-    translated = apply_translation(items, translator, cache)
+    translated = apply_translation(items, translator, cache, sources=statuses)
     unique = {}
     for item in items:
         unique.setdefault(item['id'], item)

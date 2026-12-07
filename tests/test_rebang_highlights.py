@@ -17,8 +17,9 @@ def build(tmp_path, monkeypatch):
     # 每轮都走真实搜索索引构建，归档仅写临时目录。
     from rebang.archive import build as build_archive
 
-    def archive(items, dest, report):
-        build_archive(items, dest, archive_dir=tmp_path / 'archive', generated_at=NOW)
+    def archive(items, dest, report, *, telegram_posts=None):
+        build_archive(items, dest, archive_dir=tmp_path / 'archive', generated_at=NOW,
+                      **({'public_telegram': telegram_posts} if telegram_posts else {}))
 
     monkeypatch.setattr(site, '_run_archive', archive)
 
@@ -74,9 +75,9 @@ def highlighted(data):
 def test_independent_reports_mark_page_banner_and_folded_details(build):
     bbc, mac = reports()
     mac['image'] = img(99)
-    older_copy = news('tnews365', 'current', 3, minutes=20, lang='en', title=bbc['title'],
+    older_copy = news('cna-world', 'current', 3, minutes=20, lang='en', title=bbc['title'],
                       url=bbc['url'] + '?utm_source=tg', body='较早转发的正文。')
-    newer_copy = news('freechinese', 'current', 4, minutes=15, lang='en', title=bbc['title'],
+    newer_copy = news('france24-en', 'current', 4, minutes=15, lang='en', title=bbc['title'],
                       url=bbc['url'], body='折叠详情的正文。', highlight=True, highlight_date='2020-01-01')
     items = [bbc, newer_copy, mac, older_copy]
     data = build(items)
@@ -128,7 +129,7 @@ def test_same_id_publisher_aggregator_and_legacy_issue_supply_no_second_vote(bui
                            url='https://www.bbc.co.uk/news/articles/other')
     aliases = [news(sid, 'current', i, lang='en', title=b['title'], url=b['url'],
                     highlight=True, highlight_date='2026-11-15')
-               for i, sid in enumerate(('tnews365', 'freechinese', 'hot-daily'), 5)]
+               for i, sid in enumerate(('cna-world', 'france24-en', 'hot-daily'), 5)]
     legacy_match = news('hot-daily', 'world', 9, url=a['url'], highlight=True, highlight_date='2026-11-15')
     data = build([a, dict(a), repeated_source, *aliases, legacy_match])
     assert highlighted(data) == set()
@@ -290,10 +291,10 @@ def test_unrecognized_title_and_unparseable_url_do_not_stop_build(build):
 def test_old_curator_mark_preserves_original_primary_and_all_public_routes(build):
     url = 'https://example.com/synthetic-fold'
     shared = {'title': '街道工程工作简报', 'url': url}
-    older = news('tnews365', 'current', 31, minutes=9, **shared)
-    marked = news('freechinese', 'current', 32, minutes=4, image=img(32), **shared)
+    older = news('cna-world', 'current', 31, minutes=9, **shared)
+    marked = news('france24-en', 'current', 32, minutes=4, image=img(32), **shared)
     legacy = news('hot-daily', 'current', 33, minutes=2, highlight=True, highlight_date='2020-01-01', **shared)
-    filler = [news('tnews365', 'current', i, minutes=i, highlight=True, highlight_date='2020-01-01')
+    filler = [news('cna-world', 'current', i, minutes=i, highlight=True, highlight_date='2020-01-01')
               for i in range(40, 72)]
     data = build([older, legacy, marked, *filler])
     assert data['id-index.json'][marked['id']] == 'meta.json'
@@ -310,8 +311,8 @@ def test_old_curator_mark_preserves_original_primary_and_all_public_routes(build
 def test_new_badge_does_not_promote_folded_report(build):
     bbc, mac = reports()
     mac['image'] = img(99)
-    primary = news('tnews365', 'current', 81, minutes=1441, title=bbc['title'], url=bbc['url'])
-    current_copy = news('freechinese', 'current', 82, minutes=5, title=bbc['title'], url=bbc['url'])
+    primary = news('cna-world', 'current', 81, minutes=1441, lang='en', title=bbc['title'], url=bbc['url'])
+    current_copy = news('france24-en', 'current', 82, minutes=5, lang='en', title=bbc['title'], url=bbc['url'])
     data = build([bbc, mac, primary, current_copy])
     assert highlighted(data) == {bbc['id'], mac['id'], current_copy['id']}
     assert data['id-index.json'] == {
@@ -586,12 +587,12 @@ def test_recollection_keeps_legacy_primary_and_detail_routes(build, tmp_path, mo
 
     collected = collect_fold_fixture(tmp_path, core, monkeypatch)
     assert all('highlight' not in item and 'highlight_date' not in item for item in collected)
+    assert all(item['kind'] == 'post' and item['blogger']['platform'] == 'telegram' for item in collected)
     data = build(collected)
     assert data['id-index.json'] == {
-        'freechinese:2': 'channel/current/page-1.json', 'tnews365:1': 'channel/current/merged.json',
+        'freechinese:2': 'bloggers.json', 'tnews365:1': 'bloggers.json',
     }
     resolved = details(data)
-    assert [i['id'] for i in resolved['freechinese:2']['merged']] == ['tnews365:1']
     assert all(i['body'] == next(c['body'] for c in collected if c['id'] == ident) for ident, i in resolved.items())
     assert highlighted(data) == set()
 
@@ -620,21 +621,25 @@ def test_telegram_recollection_distinguishes_capture_time_from_changed_data(buil
     from rebang.tgmeta import merge_meta
 
     published = NOW - timedelta(days=2)
-    old = news('tnews365', 'current', 204, published_at=published.isoformat(), highlight=True,
-               highlight_date=published.date().isoformat(),
-               tg=merge_meta({'views': 10, 'fetched_at': published.isoformat()})['tg'])
-    build([], history=[old])
+    old = {
+        'id': 'tnews365:204', 'kind': 'post', 'channel': None, 'source_id': 'tnews365', 'source_name': '竹新社',
+        'title': '电报合成标题 204', 'summary': '合成摘要，测试用。', 'body': '电报合成正文 204',
+        'url': 'https://t.me/tnews365/204', 'image': None,
+        'published_at': published.isoformat(), 'lang': 'zh', 'translated': False,
+        'blogger': {'platform': 'telegram', 'handle': 'tnews365', 'display_name': '竹新社', 'avatar': None},
+        'tg': merge_meta({'views': 10, 'fetched_at': published.isoformat()})['tg'],
+    }
+    build([old])
     path = tmp_path / 'archive' / f'{published.date()}.json'
     before = path.read_bytes()
-    recapture = {k: v for k, v in old.items() if k not in ('highlight', 'highlight_date')}
-    recapture['tg'] = merge_meta({'views': 10, 'fetched_at': NOW.isoformat()})['tg']
+    recapture = dict(old, tg=merge_meta({'views': 10, 'fetched_at': NOW.isoformat()})['tg'])
     assert not highlighted(build([recapture]))
     assert path.read_bytes() == before
 
-    recapture['tg'] = merge_meta({'views': 11, 'fetched_at': NOW.isoformat()})['tg']
+    recapture = dict(old, tg=merge_meta({'views': 11, 'fetched_at': NOW.isoformat()})['tg'])
     build([recapture])
     record, = json.loads(path.read_bytes())['items']
-    assert record['first'] == old and record['latest'] == recapture
+    assert record['first'] == old and record['latest'] == recapture and record['telegram_mutable'] is True
 
 
 def test_same_id_rebuild_preserves_legacy_history_and_accepts_body_updates(build, tmp_path):

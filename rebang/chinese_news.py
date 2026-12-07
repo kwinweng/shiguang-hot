@@ -314,22 +314,80 @@ def _hotsearch_text(text, *, required=False):
     return bool(_HAN.search(plain)) or not _LATIN_PROSE.search(plain)
 
 
+def _prose_texts(blocks, *, captions=False):
+    """Extract prose text from blocks, excluding literal <pre> code snippets."""
+    for block in blocks if isinstance(blocks, list) else ():
+        if not isinstance(block, dict):
+            continue
+        kind = block.get('type')
+        if kind in ('p', 'h', 'quote'):
+            yield block.get('text')
+        elif kind in ('ul', 'ol') and isinstance(block.get('items'), list):
+            yield from block['items']
+        elif captions and kind == 'img':
+            yield block.get('alt')
+
+
+def is_english_dominant(text):
+    """Detect untranslated English prose even when a post mixes a few Chinese tags or is mis-tagged zh."""
+    if not isinstance(text, str):
+        return False
+    plain = _URL.sub(' ', text)
+    plain = _EMAIL.sub(' ', plain)
+    plain = _TAG_OR_HANDLE.sub(' ', plain)
+    plain = _CLIPPED_URL.sub('', plain)
+    plain = _MODEL_CODE.sub(' ', _CODE_TOKEN.sub(' ', plain))
+    words = _LATIN_WORD.findall(plain)
+    if not words:
+        return False
+    han = len(_HAN.findall(plain))
+    if han == 0:
+        return len(words) >= 2
+    letters = sum(len(w) for w in words)
+    return len(words) >= 6 and letters > han * 4 and bool(_LATIN_PROSE.search(plain))
+
+
+def public_bio(bio, bio_zh=None):
+    """Return Chinese-safe channel bio for profile header; fail closed on untranslated English bios."""
+    if isinstance(bio_zh, str) and bio_zh.strip() and public_text(bio_zh):
+        return bio_zh.strip()
+    if not isinstance(bio, str) or not bio.strip():
+        return None
+    if is_english_dominant(bio):
+        return None
+    return bio.strip() if _native_optional(bio) else None
+
+
+def _is_bare_tg_forward(item, has_body, source_summary):
+    quote = item.get('quote')
+    return (
+        item.get('kind') == 'post'
+        and isinstance(quote, dict)
+        and quote.get('kind') == 'forward'
+        and not has_body
+        and not has_text(source_summary)
+    )
+
+
 def requires_chinese_release(item):
     """Return True when a news/post item is foreign or untranslated and needs the strict release gate."""
     lang_prefix = (item.get('lang') or '').lower().split('-', 1)[0]
     if lang_prefix and lang_prefix not in ('zh', 'mul', 'und'):
         return True
-    if lang_prefix == 'mul' and item.get('translated') is True:
+    if lang_prefix == 'mul' and (item.get('translated') is True or item.get('kind') == 'post'):
         return True
     web = is_web_news(item)
     if not web and item.get('kind') != 'post':
         return False
     # Feed posters can derive their language hint from just the headline and excerpt.
-    texts = tuple(_block_texts(item.get('blocks'))) or (item.get('body'),)
+    source_blocks = item.get('blocks')
+    texts = tuple(_prose_texts(source_blocks) if not web else _block_texts(source_blocks)) or (item.get('body'),)
     plain = ' '.join(_URL.sub('', text) for text in texts if isinstance(text, str))
     if not _HAN.search(plain) and len(_LATIN_WORD.findall(plain)) >= 2:
         return True
     if not web:
+        if is_english_dominant(plain):
+            return True
         source_title = item.get('title') or ''
         title_plain = _URL.sub('', source_title)
         if has_text(source_title) and not _HAN.search(title_plain) and _LATIN_WORD.search(title_plain):
@@ -346,9 +404,18 @@ def requires_chinese_release(item):
             )
             if not native_zh_post:
                 return True
+        elif is_english_dominant(source_title):
+            return True
+        source_summary = item.get('summary') or ''
+        if is_english_dominant(source_summary):
+            return True
         if not has_text(plain):
-            summary_plain = _URL.sub('', item.get('summary') or '')
+            summary_plain = _URL.sub('', source_summary)
             if not _HAN.search(summary_plain) and len(_LATIN_WORD.findall(summary_plain)) >= 2:
+                return True
+        quote = item.get('quote')
+        if isinstance(quote, dict) and quote.get('kind') == 'forward' and not has_text(plain) and not has_text(source_summary):
+            if is_english_dominant(quote.get('text') or ''):
                 return True
         return False
     # A repository slug is not evidence of a Chinese description.
@@ -468,9 +535,15 @@ def site_item(item):
     placeholder = source_body.strip() == '正文待译'
     body_parts = [source_body if not placeholder else '', *_block_texts(source_blocks)]
     has_body = any(has_text(text) for text in body_parts)
+    bare_forward = _is_bare_tg_forward(item, has_body, source_summary)
+    translated_quote_text = None
     strict = requires_chinese_release(item)
     if not strict:
         title, summary, body, blocks = source_title, source_summary, source_body, source_blocks
+        if bare_forward:
+            q_text = (item.get('quote') or {}).get('text') or ''
+            if has_text(q_text) and not chinese_text(q_text):
+                return None
         if placeholder:
             if item['kind'] != 'post' or not has_chinese_body(summary):
                 return None
@@ -502,7 +575,21 @@ def site_item(item):
         pending = item.get('web_body_pending') is True or tr.get('body_pending') is True
         native_body_ready = all(_public_optional(text) for text in body_parts)
         preview_card = _is_preview_post(item) and not pending and not placeholder and (bool(tr) or not has_body)
-        if preview_card:
+        if bare_forward:
+            if pending or placeholder:
+                return None
+            q_text = (item.get('quote') or {}).get('text') or ''
+            native_quote_ready = _public_optional(q_text)
+            if native_quote_ready:
+                translated_quote_text = q_text
+            else:
+                cand_quote = tr.get('quote_text') or tr.get('body') or ''
+                if not public_text(cand_quote) or _comparison_text(cand_quote) == _comparison_text(q_text):
+                    return None
+                translated_quote_text = cand_quote
+            body, blocks = '', []
+            needs_body = not native_quote_ready
+        elif preview_card:
             has_tr_body = has_text(tr.get('body')) or bool(tr.get('blocks'))
             if not has_body or not native_body_ready:
                 if has_body and has_tr_body:
@@ -580,6 +667,13 @@ def site_item(item):
     for image in (out.get('image'), out.get('image_local'), *out['blocks']):
         if isinstance(image, dict) and not alt_ok(image.get('alt')):
             image.pop('alt', None)
+    if isinstance(out.get('quote'), dict):
+        if translated_quote_text is not None:
+            out['quote']['text'] = translated_quote_text
+        elif isinstance(tr.get('quote_text'), str) and public_text(tr['quote_text']):
+            out['quote']['text'] = tr['quote_text']
     for container in (out, out.get('blogger'), out.get('tg')):
         _public_discussion(container, strict=strict)
+    if bare_forward and not (isinstance(out.get('quote'), dict) and out['quote'].get('text')):
+        return None
     return out

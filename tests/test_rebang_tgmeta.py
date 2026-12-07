@@ -81,9 +81,10 @@ class MergeTests(unittest.TestCase):
         self.assertEqual(merge_meta(meta)['tg']['comments_total'], 12)
 
     def test_schema_accepts_quote_tg_and_rejects_bad(self):
-        item = {'id': 'tnews365:1', 'kind': 'news', 'channel': 'current', 'source_id': 'tnews365', 'source_name': '竹新社',
+        item = {'id': 'tnews365:1', 'kind': 'post', 'channel': None, 'source_id': 'tnews365', 'source_name': '竹新社',
                 'title': 't', 'summary': '', 'url': 'https://t.me/tnews365/1', 'published_at': '2026-11-15T10:00:00+08:00',
-                'lang': 'zh', 'quote': {'kind': 'forward', 'source_name': 'x', 'url': 'https://t.me/x/1', 'text': 'y'},
+                'lang': 'zh', 'blogger': {'platform': 'telegram', 'handle': 'tnews365', 'display_name': '竹新社', 'avatar': None},
+                'quote': {'kind': 'forward', 'source_name': 'x', 'url': 'https://t.me/x/1', 'text': 'y'},
                 'tg': {'views': 3, 'views_label': '3', 'reactions': [{'emoji': '👍', 'count': 2, 'label': '2'}],
                        'comments_total': 1, 'comments': [{'display_name': 'a', 'text': 'b'}]}}
         self.assertEqual(validate_item(item), [])

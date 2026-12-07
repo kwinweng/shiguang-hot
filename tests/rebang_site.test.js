@@ -476,3 +476,30 @@ test('站点全文来源集合与频道配置一致（含新财经 6 源）', ()
     assert.equal(L.isWebNews({kind: 'news', source_id: source.id}), ['feed', 'page'].includes(source.type), source.id);
   }
 });
+
+test('电报博主：平台纯中文「电报」、呼吸卡与保护布局分流、头像字母兜底与互动渲染', () => {
+  assert.equal(L.bloggerPlatformLabel('telegram', '电报'), '电报');
+  const tgBase = {
+    id: 'tnews365:101', kind: 'post', channel: null, source_id: 'tnews365', source_name: '竹新社',
+    title: '普通电报快讯标题', summary: '普通电报快讯摘要内容。', body: '普通电报快讯正文内容。',
+    url: 'https://t.me/tnews365/101', published_at: '2026-12-07T08:00:00+08:00', lang: 'zh', translated: false,
+    blogger: {platform: 'telegram', handle: 'tnews365', display_name: '竹新社', avatar: null},
+    tg: {views: 12300, views_label: '12.3K', reactions: [{emoji: '👍', count: 42, label: '42'}], comments_total: 5},
+  };
+  const ordinary = L.postRowHTML(tgBase, '电报');
+  assert.match(ordinary, /class="tweet brow[^"]*breathing-card[^"]*tg-post"/);
+  assert.match(ordinary, /<span class="bl-platform">电报<\/span>/);
+  assert.match(ordinary, /<span class="bl-avatar bl-letter"[^>]*>竹<\/span>/);
+  assert.match(ordinary, /12\.3K/);
+  assert.match(ordinary, /👍/);
+  // 带引用、裸转发或无法内播视频走保护布局（不加 breathing-card）
+  const quoted = L.postRowHTML({...tgBase, quote: {kind: 'reply', source_name: '原频道', url: 'https://t.me/a/1', text: '被引用原帖内容。'}}, '电报');
+  assert.doesNotMatch(quoted, /breathing-card/);
+  assert.match(quoted, /class="q-card"/);
+  const bareFwd = L.postRowHTML({...tgBase, title: '转发原文', summary: '', body: '', quote: {kind: 'forward', source_name: '原频道', url: 'https://t.me/a/2', text: '转发来的中文原帖内容。'}}, '电报');
+  assert.doesNotMatch(bareFwd, /breathing-card/);
+  assert.match(bareFwd, /<div class="fwd-tag"><a[^>]*>转发<\/a><\/div>/);
+  const videoUnavail = L.postRowHTML({...tgBase, tg: {...tgBase.tg, video_unavailable: true}}, '电报');
+  assert.doesNotMatch(videoUnavail, /breathing-card/);
+  assert.match(videoUnavail, /视频 · 前往电报观看/);
+});

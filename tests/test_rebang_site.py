@@ -70,11 +70,11 @@ class SiteBuildTests(unittest.TestCase):
         self.assertTrue(meta['fixture'])
         self.assertEqual([c['slug'] for c in meta['channels']], schema.channel_slugs())
         self.assertTrue((out / 'index.html').exists() and (out / 'app.js').exists() and (out / 'lib.js').exists())
-        # 频道首页 A2：平台图标按配置的来源类型标；id 带 rss 字样的 Telegram 来源也算 Telegram
+        # 频道首页 A2：平台图标按配置的来源类型标；电报迁入博主后 telegram.svg 仍供博主页复用
         platforms = {k: v for c in meta['channels'] for k, v in c['source_platforms'].items()}
         config = {s['id']: s['type'] for c in schema.load_channels()['channels'] for s in c['sources']}
         self.assertEqual(platforms, config)
-        self.assertEqual(platforms.get('shuangyunews_rss'), 'telegram')
+        self.assertNotIn('shuangyunews_rss', platforms)
         self.assertTrue((out / 'icons' / 'telegram.svg').exists() and (out / 'icons' / 'blog.svg').exists())
 
     def test_brand_icons_copied_and_head_tags_present(self):
@@ -143,20 +143,25 @@ class SiteBuildTests(unittest.TestCase):
         self.assertFalse(banner_ids & feed_ids, 'banner 条目不在信息流里重复')
         self.assertEqual(self.read(out, 'channel/finance/page-1.json')['total'], 3)
         index = self.read(out, 'id-index.json')
-        self.assertEqual(index['tnews365:69'], 'channel/current/page-3.json')
-        self.assertEqual(index['tnews365:0'], 'meta.json')
+        self.assertEqual(index['cna-world:69'], 'channel/current/page-3.json')
+        self.assertEqual(index['cna-world:0'], 'meta.json')
+        self.assertEqual(index['tnews365:8'], 'bloggers.json')
         self.assertEqual(index['x-dotey:0'], 'bloggers.json')
         hot = self.read(out, 'hotsearch.json')
         self.assertEqual([p['status'] for p in hot['providers']], ['ok', 'error', 'empty'])
         bloggers = self.read(out, 'bloggers.json')
+        tg = next(p for p in bloggers['platforms'] if p['id'] == 'telegram')
+        self.assertTrue(tg['connected'])
+        self.assertEqual(tg['icon'], 'icons/telegram.svg')
+        self.assertEqual(tg['name'], '电报')
         x = next(p for p in bloggers['platforms'] if p['id'] == 'x')
         self.assertTrue(x['connected'])
         self.assertFalse(next(p for p in bloggers['platforms'] if p['id'] == 'weibo')['connected'])
 
     def test_invalid_items_dropped_and_duplicates_merged(self):
-        good = news('tnews365', 'current', 1)
-        dup_url = news('tnews365', 'current', 2, url=good['url'])
-        wrong_channel = news('tnews365', 'bogus', 3)
+        good = news('cna-world', 'current', 1)
+        dup_url = news('cna-world', 'current', 2, url=good['url'])
+        wrong_channel = news('cna-world', 'bogus', 3)
         hl = news('hot-daily', 'current', 4, url=good['url'], highlight=True, highlight_date='2026-11-15')
         self.write('ingest.json', envelope([good, dup_url, wrong_channel, hl, dict(good)]))
         out, report = self.build()
@@ -164,7 +169,7 @@ class SiteBuildTests(unittest.TestCase):
         self.assertEqual(entry['dropped'], 1)
         items = self.read(out, 'channel/current/page-1.json')['items']
         # 同来源同链接、标题不同：频道内合并只认「同链接且原标题相同、不同来源」，两条都留
-        self.assertEqual(sorted(i['id'] for i in items), ['tnews365:1', 'tnews365:2'])
+        self.assertEqual(sorted(i['id'] for i in items), ['cna-world:1', 'cna-world:2'])
         self.assertFalse(any('highlight' in i for i in items), '旧重点整理稿不能给原条目打标')
         self.assertNotIn('hot-daily:4', self.read(out, 'id-index.json'))
 
@@ -181,28 +186,28 @@ class SiteBuildTests(unittest.TestCase):
         self.assertEqual(hot['providers'][1]['items'], [])
 
     def test_local_images_copied_into_site_media(self):
-        pic = self.dir / 'media' / 'tnews365' / '1_1.webp'
+        pic = self.dir / 'media' / 'cna-world' / '1_1.webp'
         pic.parent.mkdir(parents=True)
         pic.write_bytes(b'RIFFfakewebp')
-        a = news('tnews365', 'current', 1)
-        a['image_local'] = {'path': str(pic), 'rel': 'media/tnews365/1_1.webp', 'width': 1200, 'height': 700}
-        b = news('tnews365', 'current', 2, minutes=1)
+        a = news('cna-world', 'current', 1)
+        a['image_local'] = {'path': str(pic), 'rel': 'media/cna-world/1_1.webp', 'width': 1200, 'height': 700}
+        b = news('cna-world', 'current', 2, minutes=1)
         b['image_local'] = {'path': str(self.dir / 'missing.webp'), 'rel': 'media/x.webp', 'width': 1200, 'height': 700}
-        c = news('tnews365', 'current', 3, minutes=2, image=img(3))
-        c['image_local'] = {'path': str(pic), 'rel': 'media/tnews365/1_1.webp', 'width': 1, 'height': 1}
-        d = news('tnews365', 'current', 4, minutes=3)
+        c = news('cna-world', 'current', 3, minutes=2, image=img(3))
+        c['image_local'] = {'path': str(pic), 'rel': 'media/cna-world/1_1.webp', 'width': 1, 'height': 1}
+        d = news('cna-world', 'current', 4, minutes=3)
         d['image_local'] = {'path': str(pic), 'rel': '../../etc/passwd', 'width': 1, 'height': 1}
         self.write('ingest.json', envelope([a, b, c, d]))
         out, report = self.build()
         self.assertEqual(report['media_copied'], 1)
         self.assertEqual(report['files'][0]['dropped'], 1, '契约拒收带 .. 的 image_local.rel')
-        self.assertEqual((out / 'media/tnews365/1_1.webp').read_bytes(), b'RIFFfakewebp')
+        self.assertEqual((out / 'media/cna-world/1_1.webp').read_bytes(), b'RIFFfakewebp')
         meta = self.read(out, 'meta.json')
         banner = {i['id']: i for i in meta['channels'][0]['banner']}
-        self.assertEqual(banner['tnews365:1']['image'], {'url': 'media/tnews365/1_1.webp', 'width': 1200, 'height': 700})
-        self.assertEqual(banner['tnews365:3']['image']['url'], 'https://img.test/3.png', '已有网络图不被本地图覆盖')
+        self.assertEqual(banner['cna-world:1']['image'], {'url': 'media/cna-world/1_1.webp', 'width': 1200, 'height': 700})
+        self.assertEqual(banner['cna-world:3']['image']['url'], 'https://img.test/3.png', '已有网络图不被本地图覆盖')
         feed = self.read(out, 'channel/current/page-1.json')['items']
-        self.assertIsNone(next(i for i in feed if i['id'] == 'tnews365:2')['image'], '本地文件不在就当无图')
+        self.assertIsNone(next(i for i in feed if i['id'] == 'cna-world:2')['image'], '本地文件不在就当无图')
         self.assertFalse(any('image_local' in i for i in feed))
 
     def test_source_status_marks_unavailable_sources_per_channel(self):
@@ -232,14 +237,14 @@ class SiteBuildTests(unittest.TestCase):
         self.assertEqual([s['name'] for s in meta['current']['unavailable']], ['BBC World'])
 
     def test_malformed_channel_value_is_dropped_not_fatal_20261128(self):
-        bad_list, bad_dict = news('tnews365', 'current', 8), news('tnews365', 'current', 9)
+        bad_list, bad_dict = news('cna-world', 'current', 8), news('cna-world', 'current', 9)
         bad_list['channel'], bad_dict['channel'] = [], {}
-        good = news('tnews365', 'current', 10)
+        good = news('cna-world', 'current', 10)
         self.write('ingest.json', envelope([bad_list, bad_dict, good]))
         out, report = self.build()
         entry = next(f for f in report['files'] if f['file'] == 'ingest.json')
         self.assertEqual(entry['dropped'], 2)
-        self.assertIn('tnews365:10', self.read(out, 'id-index.json'))
+        self.assertIn('cna-world:10', self.read(out, 'id-index.json'))
 
     def test_old_digest_kept_when_same_url_feed_item_is_not_publishable_20261128(self):
         # 合并前：中文整理稿在时事、同链接未译好的 BBC 在环球，各自独立。合并后不能两篇都丢。
@@ -393,14 +398,17 @@ class SiteBuildTests(unittest.TestCase):
                             env['generated_at'] = f'2026-11-15T{19 if index == newer else 18}:00:00+08:00'
                             self.write(name, {**env, 'sources': batch})
                         out, _ = self.build()
-                        meta, health = self.read(out, 'meta.json'), self.read(out, 'health.json')
-                        row = next(r for r in health['sources'] if r['id'] == 'tnews365')
+                        meta, health, bloggers = self.read(out, 'meta.json'), self.read(out, 'health.json'), self.read(out, 'bloggers.json')
+                        tg_health = next(r for r in health['sources'] if r['id'] == 'telegram')
+                        row = next(a for a in tg_health['accounts'] if a['id'] == 'tnews365')
                         failing = newer is None or rows[newer] is failed
                         self.assertEqual(row['status'], 'failed' if failing else 'ok')
+                        tg_plat = next(p for p in bloggers['platforms'] if p['id'] == 'telegram')
+                        acc = next(a for a in tg_plat['accounts'] if a['handle'] == 'tnews365')
+                        self.assertEqual(acc['status'], 'error' if failing else 'ok')
                         current = next(c for c in meta['channels'] if c['slug'] == 'current')
-                        self.assertEqual([(r['id'], r['status']) for r in current['unavailable']],
-                                         [('tnews365', 'error')] if failing else [])
-                        self.assertNotIn('synthetic-private-telegram-marker', json.dumps([meta, health]))
+                        self.assertEqual(current['unavailable'], [])
+                        self.assertNotIn('synthetic-private-telegram-marker', json.dumps([meta, health, bloggers]))
 
     def test_empty_source_ids_stay_separate_with_damaged_rows(self):
         rows = [

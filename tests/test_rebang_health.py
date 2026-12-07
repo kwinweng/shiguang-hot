@@ -77,16 +77,20 @@ def test_health_contract_covers_news_channels_and_blogger_platforms(health):
 
 def test_news_health_reuses_latest_run_and_retained_count(health):
     news = {r['id']: r for r in health['sources'] if 'accounts' not in r}
+    tg_plat = next(r for r in health['sources'] if r['id'] == 'telegram')
+    tg = {a['id']: a for a in tg_plat['accounts']}
     old = (NOW - timedelta(days=3)).isoformat()
-    assert (news['tnews365']['status'], news['tnews365']['last_ok_at'], news['tnews365']['count']) == ('failed', old, 24)
+    assert (tg['tnews365']['status'], tg['tnews365']['last_ok_at'], tg['tnews365']['count']) == ('failed', old, 24)
     assert (news['bbc-world']['status'], news['bbc-world']['last_ok_at'], news['bbc-world']['run_count']) == ('failed', old, 0)
     assert (news['guardian-world']['status'], news['guardian-world']['last_ok_at']) == ('disabled', None)
     assert news['guardian-world']['run_count'] is None
     assert (news['cna-world']['status'], news['cna-world']['reason'], news['cna-world']['last_ok_at']) == (
         'failed', '来源拒绝访问', None)
-    assert news['HuaErJie1']['status'] == 'ok'
-    for sid in ('apple-newsroom', 'scitech_fans', 'se7enw'):
-        assert (news[sid]['status'], news[sid]['count'], news[sid]['last_ok_at']) == ('empty', 0, NOW.isoformat())
+    assert tg['HuaErJie1']['status'] == 'ok'
+    assert (news['apple-newsroom']['status'], news['apple-newsroom']['count'], news['apple-newsroom']['last_ok_at']) == (
+        'empty', 0, NOW.isoformat())
+    for sid in ('scitech_fans', 'se7enw'):
+        assert (tg[sid]['status'], tg[sid]['count'], tg[sid]['last_ok_at']) == ('empty', 0, NOW.isoformat())
     assert news['google-blog']['status'] == 'not_configured'
 
 
@@ -106,7 +110,8 @@ def test_health_omits_raw_errors_configuration_and_input_metadata(health):
     for value in ('SEKRIT', 'private.invalid', '/Users/', 'http', 'Cookie', 'detail', 'via'):
         assert value not in text
     rows = {r['id']: r for r in health['sources']}
-    assert rows['tnews365']['reason'] == 'Telegram 本轮采集失败'
+    tg_accounts = {a['id']: a for a in rows['telegram']['accounts']}
+    assert tg_accounts['tnews365']['reason'] == 'Telegram 本轮采集失败'
     assert rows['bbc-world']['reason'] == '网络连接失败'
 
 

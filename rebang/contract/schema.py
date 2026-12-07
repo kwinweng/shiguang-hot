@@ -109,6 +109,14 @@ def load_bloggers():
     return _load('bloggers')
 
 
+def telegram_accounts():
+    """返回 bloggers.json 中电报（telegram）平台配置的全部频道账号。"""
+    for platform in load_bloggers()['platforms']:
+        if platform.get('id') == 'telegram':
+            return list(platform.get('accounts') or ())
+    return []
+
+
 # 2026-11-28 环球并入时事：旧数据（旧采集输入、归档）里的 world 当作 current 读，写出一律是新名。
 LEGACY_CHANNELS = {'world': 'current'}
 
@@ -186,6 +194,10 @@ def _blogger(value, errors, where):
         _str(value, key, errors, f'{where}.blogger')
     if 'avatar' in value and value['avatar'] is not None and not _is_url(value['avatar'], allow_empty=False):
         errors.append(f'{where}: blogger.avatar 必须是 http(s) 或 null')
+    if 'avatar_local' in value and value['avatar_local'] is not None:
+        _image_local(value['avatar_local'], errors, f'{where}.blogger')
+    if 'bio' in value and value['bio'] is not None and not isinstance(value['bio'], str):
+        errors.append(f'{where}: blogger.bio 必须是字符串或 null')
     if 'verified' in value and not isinstance(value['verified'], bool):
         errors.append(f'{where}: blogger.verified 必须是布尔')
     for key, number in (value.get('metrics') or {}).items():
@@ -338,12 +350,12 @@ def validate_item(item, where='item'):
             errors.append(f'{where}: news 不能带 blogger')
         if news_body_status(item) not in NEWS_BODY_STATUSES:
             errors.append(f'{where}: body_status 必须是 {NEWS_BODY_STATUSES}')
-        _news_quote(item.get('quote'), errors, where)
-        _tg(item.get('tg'), errors, where)
     if kind == 'post':
         if item.get('channel') is not None:
             errors.append(f'{where}: 博主帖子不进资讯频道，channel 必须为 null 或不写')
         _blogger(item.get('blogger'), errors, where)
+    _news_quote(item.get('quote'), errors, where)
+    _tg(item.get('tg'), errors, where)
     _blocks(item.get('blocks'), errors, where)
     _image(item.get('image'), errors, where)
     _image_local(item.get('image_local'), errors, where)

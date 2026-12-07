@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo
 
 from PIL import Image
 
-from rebang.contract import load_channels, source_channel, validate_items_envelope
+from rebang.contract import load_channels, source_channel, telegram_accounts, validate_items_envelope
 from rebang.ingest import collect
 from rebang.ingest import __main__ as cli
 from rebang.ingest.core import parse_feed, parse_trending, split_tg_text
@@ -22,7 +22,7 @@ from rebang.ingest.core import parse_feed, parse_trending, split_tg_text
 ROOT = Path(__file__).resolve().parents[1]
 FIX = ROOT / 'tests/fixtures/rebang/ingest'
 NOW = datetime(2026, 11, 15, 12, 0, tzinfo=ZoneInfo('Asia/Shanghai'))
-TG = [s for c in load_channels()['channels'] for s in c['sources'] if s['type'] == 'telegram']
+TG = [{'id': a['handle'], 'handle': a['handle'], 'name': a['name'], 'type': 'telegram'} for a in telegram_accounts()]
 FEEDS = {s['url']: s for c in load_channels()['channels'] for s in c['sources'] if s['type'] in ('feed', 'page')}
 
 
@@ -222,25 +222,40 @@ class IngestTests(unittest.TestCase):
                 saved = json.loads(out.read_text())
                 self.assertTrue(saved['items'])
                 self.assertEqual(validate_items_envelope(saved), [])
-                self.assertEqual({i.get('body_status') for i in saved['items']}, {'unknown'})
+                news_only = [i for i in saved['items'] if i['kind'] == 'news']
+                self.assertTrue(news_only)
+                self.assertEqual({i.get('body_status') for i in news_only}, {'unknown'})
+                tg_posts = [i for i in saved['items'] if i['kind'] == 'post']
+                self.assertTrue(tg_posts)
+                self.assertTrue(all('body_status' not in i and i['blogger']['platform'] == 'telegram' for i in tg_posts))
 
     def test_envelope_valid_and_every_item_in_its_configured_channel(self):
         env = self.run_collect(fetch=True, http_get=fake_http())
         self.assertEqual(validate_items_envelope(env), [])
         news = [i for i in env['items'] if i['kind'] == 'news']
+        posts = [i for i in env['items'] if i['kind'] == 'post']
         for item in news:
             self.assertEqual(item['channel'], source_channel(item['source_id']), item['id'])
         self.assertEqual({i['channel'] for i in news}, {'current', 'finance', 'tech-ai', 'digital', 'tools'})
-        self.assertEqual(len(env['items']), len(news))
+        self.assertTrue(posts)
+        for item in posts:
+            self.assertIsNone(item['channel'])
+            self.assertEqual(item['blogger']['platform'], 'telegram')
+        self.assertEqual(len(env['items']), len(news) + len(posts))
         self.assertFalse({'x', 'world', 'github'} & {s['id'] for s in env['sources']})
 
-    def test_all_18_telegram_sources_reported_and_reorx_excluded(self):
+    def test_all_19_telegram_sources_reported_and_reorx_included_as_blogger(self):
         env = self.run_collect()
         tg_status = [s for s in env['sources'] if s['type'] == 'telegram']
+        self.assertEqual(len(tg_status), 19)
         self.assertEqual(sorted(s['id'] for s in tg_status), sorted(s['id'] for s in TG))
         for s in tg_status:
-            self.assertEqual(s['channel'], source_channel(s['id']))
-        self.assertNotIn('reorx_share', {i['source_id'] for i in env['items']})
+            self.assertIsNone(s['channel'])
+        reorx = [i for i in env['items'] if i['source_id'] == 'reorx_share']
+        self.assertTrue(reorx)
+        self.assertEqual(reorx[0]['kind'], 'post')
+        self.assertIsNone(reorx[0]['channel'])
+        self.assertEqual(reorx[0]['blogger']['platform'], 'telegram')
         hua = next(s for s in tg_status if s['id'] == 'HuaErJie1')
         self.assertEqual((hua['status'], hua['count']), ('empty', 0))
         self.assertIn('页面无消息', hua['error'])

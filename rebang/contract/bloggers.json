@@ -1,7 +1,28 @@
 {
   "schema": "rebang.bloggers/1",
-  "note": "名单以 docs/bloggers-candidates-v2-20261114.md 与 SPEC v0.10 第 7.4 节为准，本期不扩。博主不进 6 个资讯频道。登录类平台抓不到就保持真实空状态，不编帖子。2026-11-25 阿欢确认撤掉没有名单的知乎占位。",
+  "note": "名单以 docs/bloggers-candidates-v2-20261114.md 与 SPEC v0.10 第 7.4 节为准；2026-12-07 阿欢拍板（item 92）：原 18 个 Telegram 频道与 reorx_share 共 19 个频道全量迁入博主「电报」平台（1 频道 = 1 博主）。博主不进 5 个主题新闻频道。登录类平台抓不到就保持真实空状态，不编帖子。2026-11-25 阿欢确认撤掉没有名单的知乎占位。",
   "platforms": [
+    {"id": "telegram", "name": "电报", "method": "public-telegram-channel", "login": false, "note": "2026-12-07 阿欢拍板：18 个原有 TG 频道 + reorx_share 共 19 个频道全部迁入博主（1 频道 = 1 博主），由 rebang.ingest 只读 tg.db + rebang.tgmeta 产出并经统一中文公开出版闸门上架。", "accounts": [
+      {"handle": "tnews365", "name": "竹新社", "home": "https://t.me/tnews365"},
+      {"handle": "myBigCharacterPoster", "name": "我的一张大字报", "home": "https://t.me/myBigCharacterPoster"},
+      {"handle": "freechinese", "name": "FREE 中文", "home": "https://t.me/freechinese"},
+      {"handle": "shuangyunews_rss", "name": "看新闻 学英语 双语新闻", "home": "https://t.me/shuangyunews_rss"},
+      {"handle": "FinanceNewsDaily", "name": "华尔街见闻·财经时讯", "home": "https://t.me/FinanceNewsDaily"},
+      {"handle": "TimeHorizonX", "name": "Time经济观察", "home": "https://t.me/TimeHorizonX"},
+      {"handle": "HuaErJie1", "name": "华尔街日报", "home": "https://t.me/HuaErJie1"},
+      {"handle": "pelosi3", "name": "敏感经济信息分享", "home": "https://t.me/pelosi3"},
+      {"handle": "zaihuapd", "name": "在花科技圈", "home": "https://t.me/zaihuapd"},
+      {"handle": "OneMillion_AI", "name": "动察Beating AI News", "home": "https://t.me/OneMillion_AI"},
+      {"handle": "AwesomeChatGPT", "name": "ChatGPT 精选", "home": "https://t.me/AwesomeChatGPT"},
+      {"handle": "xhqcankao", "name": "风向旗参考快讯", "home": "https://t.me/xhqcankao"},
+      {"handle": "scitech_fans", "name": "科技爱好者周刊", "home": "https://t.me/scitech_fans"},
+      {"handle": "NewlearnerChannel", "name": "Newlearnerの自留地", "home": "https://t.me/NewlearnerChannel"},
+      {"handle": "CE_Observe", "name": "每日消费电子观察", "home": "https://t.me/CE_Observe"},
+      {"handle": "se7enw", "name": "All Is Well", "home": "https://t.me/se7enw"},
+      {"handle": "dps_build", "name": "DPS Build", "home": "https://t.me/dps_build"},
+      {"handle": "yxzbp", "name": "严选君综合福利社", "home": "https://t.me/yxzbp"},
+      {"handle": "reorx_share", "name": "Reorx’s Forge", "home": "https://t.me/reorx_share"}
+    ]},
     {"id": "x", "name": "X", "method": "existing-public-reader", "login": false, "accounts": [
       {"handle": "karpathy", "name": "Andrej Karpathy"}, {"handle": "simonw", "name": "Simon Willison"},
       {"handle": "swyx", "name": "swyx"}, {"handle": "emollick", "name": "Ethan Mollick"},

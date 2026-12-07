@@ -5,15 +5,15 @@
  "note": "合成测试数据，不是真实内容。",
  "items": [
   {
-   "id": "tnews365:1001",
+   "id": "cna-world:1001",
    "kind": "news",
    "channel": "current",
-   "source_id": "tnews365",
-   "source_name": "竹新社",
+   "source_id": "cna-world",
+   "source_name": "CNA International",
    "title": "合成标题一",
    "summary": "合成摘要。",
    "body": "合成正文。",
-   "url": "https://t.me/tnews365/1001",
+   "url": "https://example.com/cna/1001",
    "image": null,
    "published_at": "2026-11-15T19:00:00+08:00",
    "fetched_at": "2026-11-15T19:07:00+08:00",
@@ -86,6 +86,28 @@
     },
     "media": [],
     "quote": null
+   }
+  },
+  {
+   "id": "tnews365:1001",
+   "kind": "post",
+   "channel": null,
+   "source_id": "tnews365",
+   "source_name": "竹新社",
+   "title": "合成电报帖",
+   "summary": "合成电报摘要。",
+   "body": "合成电报正文。",
+   "url": "https://t.me/tnews365/1001",
+   "image": null,
+   "published_at": "2026-11-15T19:00:00+08:00",
+   "fetched_at": "2026-11-15T19:07:00+08:00",
+   "lang": "zh",
+   "translated": false,
+   "blogger": {
+    "platform": "telegram",
+    "handle": "tnews365",
+    "display_name": "竹新社",
+    "avatar": null
    }
   }
  ]

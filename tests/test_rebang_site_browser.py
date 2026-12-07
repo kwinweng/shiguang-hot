@@ -139,7 +139,7 @@ class SiteBrowserTests(unittest.TestCase):
             self.open('#/health')
         dialog = self.page.get_by_role('dialog', name='来源健康')
         dialog.get_by_role('button', name='6 个来源需处理', exact=False).wait_for()
-        self.assertEqual(dialog.locator('.health-name').all_text_contents()[:4], ['微博', '竹新社', 'X', 'BBC World'])
+        self.assertEqual(dialog.locator('.health-name').all_text_contents()[:4], ['微博', '电报', 'X', 'BBC World'])
         self.assertEqual(dialog.locator('.health-age').first.inner_text(), '2 天前')
         self.assertIn('2026年11月13日 15:00', dialog.locator('.health-age').first.get_attribute('title'))
         self.assertLessEqual(dialog.evaluate('e => e.scrollWidth'), 390)
@@ -183,7 +183,7 @@ class SiteBrowserTests(unittest.TestCase):
         self.assertTrue(dialog.get_by_text('检查原始转储', exact=False).is_visible())
         self.assertEqual(dialog.locator('.health-section-head:visible').count(), 0)
         filters.get_by_role('button', name='无新稿 1').tap()
-        self.assertEqual(dialog.locator('.health-name:visible').all_text_contents(), ['科技爱好者周刊'])
+        self.assertEqual(dialog.locator('.health-name:visible').all_text_contents(), ["It's FOSS"])
         self.assertTrue(dialog.get_by_text('最近 14 天没有稿件。').is_visible())
         self.assertEqual(dialog.locator('.health-age:visible').count(), 1)
         self.assertIn('上次成功', dialog.locator('.health-age:visible').get_attribute('title'))
@@ -199,7 +199,7 @@ class SiteBrowserTests(unittest.TestCase):
         self.assertFalse(dialog.locator('[data-health-group="ok"]').evaluate('e => e.open'))
         failed = dialog.locator('[data-health-group="failed"]')
         self.assertTrue(failed.is_visible())
-        failed.locator('summary').tap()
+        failed.locator('summary.health-section-head').tap()
         self.assertFalse(failed.evaluate('e => e.open'))
         self.assertFalse(failed.get_by_text('下轮重试', exact=False).is_visible())
         dialog.get_by_role('button', name='返回').tap()
@@ -272,7 +272,7 @@ class SiteBrowserTests(unittest.TestCase):
         self.open('#/health')
         dialog = self.page.get_by_role('dialog', name='来源健康')
         dialog.get_by_text('部分数据缺损', exact=False).wait_for(timeout=3000)
-        self.assertEqual(dialog.locator('.health-name').all_text_contents()[:4], ['微博', '竹新社', 'X', 'BBC World'])
+        self.assertEqual(dialog.locator('.health-name').all_text_contents()[:4], ['微博', '电报', 'X', 'BBC World'])
         self.assertNotIn('查看 7 个账号', dialog.inner_text())
         self.assertIn('查看 6 个账号', dialog.inner_text())
 
@@ -543,7 +543,7 @@ class SiteBrowserTests(unittest.TestCase):
 
     def test_a2_layout_meta_right_no_clip_no_upscale_no_overflow(self):
         self.open()
-        base = {'kind': 'news', 'channel': 'current', 'source_id': 'tnews365', 'source_name': '竹新社', 'url': 'https://t.me/x/1',
+        base = {'kind': 'news', 'channel': 'current', 'source_id': 'cna-world', 'source_name': 'CNA International', 'url': 'https://example.test/x/1',
                 'published_at': '2026-11-15T11:00:00Z', 'lang': 'zh', 'translated': False}
         self.inject_rows([
             dict(base, id='a2:cover', title='通报', summary='短。', image={'url': 'https://img.test/c.png', 'width': 800, 'height': 450}),
@@ -624,10 +624,10 @@ class SiteBrowserTests(unittest.TestCase):
         self.open()
         page = self.page.locator('.ch-sec[data-ch=current]')
         self.assertEqual(page.locator('.feed-row').count(), 30)
-        # banner 仍只挑合格大图；列表里凡是有图（含短边不够 banner 标准的 tnews365:8）都显示缩略图
+        # banner 仍只挑合格大图；列表里凡是有图（含短边不够 banner 标准的 cna-world:8）都显示缩略图
         self.assertEqual(page.locator('.feed-row:not(.noimg)').count(), 3, '有图的列表项都显示缩略图（含短边 < 240 的）')
-        self.assertEqual(page.locator('.feed-row[data-id="tnews365:8"]:not(.noimg)').count(), 1)
-        self.assertIn('这条没有正文摘要', page.locator('.feed-row[data-id="tnews365:9"]').inner_text(), '无图且无摘要才显示占位句')
+        self.assertEqual(page.locator('.feed-row[data-id="cna-world:8"]:not(.noimg)').count(), 1)
+        self.assertIn('这条没有正文摘要', page.locator('.feed-row[data-id="cna-world:9"]').inner_text(), '无图且无摘要才显示占位句')
         self.assertTrue(self.page.locator('.ch-sec[data-ch=finance]').evaluate('e => e.hidden'), '时事没加载完之前，下一个频道不露出来')
         self.assertTrue(self.scroll_to_end('#channelRoot'))
         self.assertEqual(page.locator('.feed-row').count(), 66)
@@ -721,7 +721,7 @@ class SiteBrowserTests(unittest.TestCase):
 
     def test_narrow_mobile_article_header_keeps_all_three_controls_usable(self):
         self.page.set_viewport_size({'width': 320, 'height': 640})
-        self.open('#/item/tnews365%3A69')
+        self.open('#/item/cna-world%3A69')
         article = self.page.locator('#articleView.on')
         bar = article.locator('#artBar')
         right = 0
@@ -738,7 +738,7 @@ class SiteBrowserTests(unittest.TestCase):
         article.wait_for(state='hidden')
 
     def test_deep_link_opens_item_on_a_later_page(self):
-        self.open('#/item/tnews365%3A69')
+        self.open('#/item/cna-world%3A69')
         self.page.wait_for_selector('#articleView.on')
         self.assertIn('current 合成标题 69', self.page.locator('#articleBody').inner_text())
         self.page.go_back()
@@ -761,7 +761,7 @@ class SiteBrowserTests(unittest.TestCase):
     def test_deep_link_in_already_open_tab(self):
         self.open()
         self.page.locator('#channelRoot').evaluate('e => e.scrollTop = 400')
-        self.page.evaluate("location.hash = '#/item/tnews365%3A69'")
+        self.page.evaluate("location.hash = '#/item/cna-world%3A69'")
         self.page.wait_for_selector('#articleView.on')
         self.assertIn('current 合成标题 69', self.page.locator('#articleBody').inner_text())
         self.page.locator('#btnBack').click()
@@ -855,7 +855,7 @@ class SiteBrowserTests(unittest.TestCase):
         self.page.locator('.tabbar [data-view=channels]').click()
         self.page.locator('.ch-sec[data-ch=current] .feed-row').first.click()
         self.assertEqual(self.page.locator('#articleBody #stub-fav-btn').count(), 1)
-        self.assertEqual(self.page.evaluate('window.__attached'), 'tnews365:5')
+        self.assertEqual(self.page.evaluate('window.__attached'), 'cna-world:5')
         self.page.locator('#btnBack').click()
 
     def test_cached_pre_merge_id_index_still_opens_old_world_article(self):
@@ -1071,14 +1071,14 @@ class SiteBrowserTests(unittest.TestCase):
                 served['n'] += 1
                 data = json.loads((self.out / unquote(url.path).lstrip('/')).read_text(encoding='utf-8'))
                 if missing:
-                    del data['tnews365:69']
+                    del data['cna-world:69']
                 else:
-                    data['tnews365:69'] = 'channel/current/page-1.json'
+                    data['cna-world:69'] = 'channel/current/page-1.json'
                 return route.fulfill(status=200, body=json.dumps(data), content_type='application/json')
             return self.page_route(route)
         self.page.unroute('**/*')
         self.page.route('**/*', patch)
-        self.open('#/item/tnews365%3A69')
+        self.open('#/item/cna-world%3A69')
         self.page.wait_for_selector('#articleView.on')
         self.assertIn('current 合成标题 69', self.page.locator('#articleBody').inner_text())
 
@@ -1128,7 +1128,7 @@ class SiteBrowserTests(unittest.TestCase):
                 return route.fulfill(status=200, content_type='application/json', body=json.dumps({
                     'schema': 'rebang.search-index/1', 'publication_id': real.get('publication_id'),
                     'timezone': 'Asia/Shanghai', 'generated_at': NOW.isoformat(),
-                    'entries': [{'id': 'tnews365:3', 'kind': 'news', 'channel': 'current', 'source_id': 'tnews365',
+                    'entries': [{'id': 'cna-world:3', 'kind': 'news', 'channel': 'current', 'source_id': 'cna-world',
                                  'source_name': '竹新社', 'title': '搜索换版用例', 'summary': '搜索换版用例摘要',
                                  'published_at': NOW.isoformat(), 'lang': 'zh', 'translated': False,
                                  'display_title': '搜索换版用例', 'display_summary': '搜索换版用例摘要', 'image': None}]}))
@@ -1215,7 +1215,7 @@ class SiteBrowserTests(unittest.TestCase):
 
     def test_search_detail_navigation_crosses_unrendered_batches(self):
         meta = json.loads((self.out / 'data/meta.json').read_text())
-        entries = [{'id': f'tnews365:{i}', 'title': f'合成导航 {i}'} for i in range(47)]
+        entries = [{'id': f'cna-world:{i}', 'title': f'合成导航 {i}'} for i in range(47)]
         self.page.route('**/data/search-index.json*', lambda route: route.fulfill(json={
             'schema': 'rebang.search-index/1', 'publication_id': meta['publication_id'],
             'entries': entries[:20] + [entries[19]] + entries[20:],
@@ -1232,7 +1232,7 @@ class SiteBrowserTests(unittest.TestCase):
 
         def check_position(position, index):
             self.page.wait_for_function("p => document.querySelector('.art-nav-pos')?.textContent === p", arg=f'{position} / 47')
-            self.assertTrue(self.page.url.endswith(f'tnews365%3A{index}'), self.page.url)
+            self.assertTrue(self.page.url.endswith(f'cna-world%3A{index}'), self.page.url)
 
         rows.first.click()
         check_position(1, 0)
@@ -1259,7 +1259,7 @@ class SiteBrowserTests(unittest.TestCase):
 
     def test_search_detail_navigation_does_not_reuse_closed_changed_or_old_version_results(self):
         meta = json.loads((self.out / 'data/meta.json').read_text())
-        entries = [{'id': f'tnews365:{i}', 'title': f'合成导航 {"甲" if i == 0 else "乙"}'} for i in range(3)]
+        entries = [{'id': f'cna-world:{i}', 'title': f'合成导航 {"甲" if i == 0 else "乙"}'} for i in range(3)]
         self.page.route('**/data/meta.json*', lambda route: route.fulfill(json=meta))
         self.page.route('**/data/search-index.json*', lambda route: route.fulfill(json={
             'schema': 'rebang.search-index/1', 'publication_id': meta['publication_id'], 'entries': entries,
@@ -1268,7 +1268,7 @@ class SiteBrowserTests(unittest.TestCase):
         self.page.locator('#btnSearch').click()
         query = self.page.locator('#q')
         query.fill('合成导航')
-        first = self.page.locator('[data-search-hit="tnews365:0"]')
+        first = self.page.locator('[data-search-hit="cna-world:0"]')
         nav = self.page.locator('#artNav')
         first.click()
         nav.get_by_text('1 / 3').wait_for()
@@ -1330,7 +1330,7 @@ class SiteBrowserTests(unittest.TestCase):
 
         self.page.route('**/data/meta.json*', lambda route: route.fulfill(json=meta))
         self.page.route('**/data/search-index.json*', serve)
-        self.open('#/item/tnews365%3A3')
+        self.open('#/item/cna-world%3A3')
         self.page.locator('#articleView.on').wait_for()
         self.assertEqual(len(calls), 0, '详情深链不应该预拉搜索索引')
         self.page.locator('#btnBack').click()
@@ -1365,7 +1365,7 @@ class SiteBrowserTests(unittest.TestCase):
             if len(calls) == 1:
                 return route.fulfill(status=503)
             route.fulfill(json={'schema': 'rebang.search-index/1', 'publication_id': meta['publication_id'],
-                                'entries': [{'id': 'tnews365:3', 'title': '合成恢复搜索'}]})
+                                'entries': [{'id': 'cna-world:3', 'title': '合成恢复搜索'}]})
 
         self.page.route('**/data/search-index.json*', serve)
         self.open()
@@ -1373,7 +1373,7 @@ class SiteBrowserTests(unittest.TestCase):
         self.page.locator('#q').fill('合成恢复搜索')
         self.page.locator('[data-search-empty]').wait_for()
         self.page.evaluate("document.querySelector('#btnRefresh').click()")
-        self.page.locator('[data-search-hit="tnews365:3"]').wait_for()
+        self.page.locator('[data-search-hit="cna-world:3"]').wait_for()
         self.assertEqual(len(calls), 2)
 
     def test_search_index_late_old_response_cannot_replace_current_results(self):
@@ -1402,7 +1402,7 @@ class SiteBrowserTests(unittest.TestCase):
                          ['current:1'])
 
     def test_search_and_favorites_require_current_publication(self):
-        removed, held, ready = 'bbc-world:archived-1', 'bbc-world:held-1', 'tnews365:3'
+        removed, held, ready = 'bbc-world:archived-1', 'bbc-world:held-1', 'cna-world:3'
         records = [{'id': ident, 'kind': 'news', 'title': '合成发布样本', 'summary': '旧收藏正文'}
                    for ident in (removed, held, ready)]
         meta = json.loads((self.out / 'data/meta.json').read_text())
@@ -1507,7 +1507,7 @@ class SiteBrowserTests(unittest.TestCase):
 
     def test_refresh_rejects_old_detail_page_and_search_index(self):
         meta = json.loads((self.out / 'data/meta.json').read_text())
-        ready = 'tnews365:3'
+        ready = 'cna-world:3'
         index = {'schema': 'rebang.search-index/1', 'publication_id': meta['publication_id'],
                  'entries': [{'id': ready, 'kind': 'news', 'title': '合成站内搜索'}]}
         self.page.route('**/data/meta.json*', lambda route: route.fulfill(json=meta))
@@ -1958,7 +1958,7 @@ class SiteBrowserTests(unittest.TestCase):
         self.open_blogger()
         self.page.locator('#bloggerList .tweet').first.wait_for()
         with self.page.expect_request('**/data/id-index.json*'):
-            self.page.evaluate("location.hash = '#/item/tnews365%3A69'")
+            self.page.evaluate("location.hash = '#/item/cna-world%3A69'")
         self.page.locator('#platChips [data-plat=weibo]').click()
         self.assertEqual(self.page.locator('#platChips .on').get_attribute('data-plat'), 'weibo')
         held[0].fallback()
@@ -2001,7 +2001,7 @@ class SiteBrowserTests(unittest.TestCase):
         self.open()
         self.page.locator('.tabbar [data-view=blogger]').click()
         self.page.wait_for_selector('#bloggerList [data-end=all]')
-        self.assertEqual(self.page.locator('#bloggerList .tweet').count(), 2)
+        self.assertEqual(self.page.locator('#bloggerList .tweet').count(), 3)
         self.page.locator('#platChips [data-plat=weibo]').click()
         self.assertIn('还没有成功抓取过', self.page.locator('#bloggerList .empty-plat').inner_text())
         self.assertEqual(self.page.locator('#platChips .on').get_attribute('data-plat'), 'weibo')
