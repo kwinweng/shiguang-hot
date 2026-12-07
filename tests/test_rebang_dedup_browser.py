@@ -33,17 +33,17 @@ def snapshot(ident, title):
 
 def dup_items():
     # 只有同链接且原标题相同、不同来源才合并
-    return [news('freechinese', 'current', 901, minutes=0, title='DeepSeek 开放全家桶应用 API 合成测试',
+    return [news('france24-en', 'current', 901, minutes=0, title='DeepSeek 开放全家桶应用 API 合成测试',
                  url=DUP_URL, summary='这条搜索快照的合成摘要', body='被折叠那条的正文', **HL),
-            news('tnews365', 'current', 900, minutes=1, title='DeepSeek 开放全家桶应用 API 合成测试', url=DUP_URL, **HL),
+            news('cna-world', 'current', 900, minutes=1, title='DeepSeek 开放全家桶应用 API 合成测试', url=DUP_URL, **HL),
             # 顶部大图卡上的主条（比时事其它条都新，排在 banner 第 1 屏）
-            news('myBigCharacterPoster', 'current', 961, minutes=-3, title='大图卡折叠测试：谷歌发布新一代开源模型 面向开发者',
+            news('dw-world', 'current', 961, minutes=-3, title='大图卡折叠测试：谷歌发布新一代开源模型 面向开发者',
                  url=HERO_URL, image=img(961)),
-            news('shuangyunews_rss', 'current', 960, minutes=-4, title='大图卡折叠测试：谷歌发布新一代开源模型 面向开发者',
+            news('npr-world', 'current', 960, minutes=-4, title='大图卡折叠测试：谷歌发布新一代开源模型 面向开发者',
                  url=HERO_URL, image=img(960), body='大图卡折叠那条的正文'),
             # 原始链接完全相同、标题不同的两条：不合，两个 id 都要能打开
-            news('myBigCharacterPoster', 'current', 970, minutes=200, title='同链接甲', url=SAME_URL, body='同链接甲的正文'),
-            news('shuangyunews_rss', 'current', 971, minutes=210, title='同链接乙', url=SAME_URL, body='同链接乙的正文')]
+            news('dw-world', 'current', 970, minutes=200, title='同链接甲', url=SAME_URL, body='同链接甲的正文'),
+            news('npr-world', 'current', 971, minutes=210, title='同链接乙', url=SAME_URL, body='同链接乙的正文')]
 
 
 @unittest.skipUnless(sync_playwright, 'Playwright 不可用')
@@ -119,9 +119,9 @@ class DedupBrowserTests(unittest.TestCase):
     def test_folded_sources_expand_in_place_and_open_the_folded_item(self):
         self.page.goto('https://rebang.test/index.html')
         self.page.wait_for_selector('#app:not([aria-busy])')
-        row = self.page.locator('.feed-row[data-id="tnews365:900"]').first
+        row = self.page.locator('.feed-row[data-id="cna-world:900"]').first
         row.scroll_into_view_if_needed()
-        self.assertEqual(self.page.locator('.feed-row[data-id="freechinese:901"]').count(), 0)   # 被折叠，不单独成条
+        self.assertEqual(self.page.locator('.feed-row[data-id="france24-en:901"]').count(), 0)   # 被折叠，不单独成条
         btn = row.locator('.dup-btn')
         self.assertEqual(btn.inner_text(), '另有 1 个来源')
         self.assertFalse(row.locator('.dup-list').is_visible())
@@ -130,9 +130,9 @@ class DedupBrowserTests(unittest.TestCase):
         self.assertTrue(row.locator('.dup-list').is_visible())
         self.assertEqual(btn.get_attribute('aria-expanded'), 'true')
         self.assertFalse(self.page.locator('#articleView').is_visible())          # 展开不打开主条
-        row.locator('.dup-row[data-dup-id="freechinese:901"]').tap()
+        row.locator('.dup-row[data-dup-id="france24-en:901"]').tap()
         self.page.wait_for_selector('#articleView.on')
-        self.assertEqual(self.page.evaluate('location.hash'), '#/item/freechinese%3A901')
+        self.assertEqual(self.page.evaluate('location.hash'), '#/item/france24-en%3A901')
         self.assertIn('DeepSeek', self.page.locator('#articleTitle').inner_text())
 
     def open_home(self):
@@ -150,7 +150,7 @@ class DedupBrowserTests(unittest.TestCase):
 
     def test_hero_card_has_folded_sources_entry(self):
         self.open_home()
-        hero = self.page.locator('.banner-rail .hero[data-id="myBigCharacterPoster:961"]').first
+        hero = self.page.locator('.banner-rail .hero[data-id="dw-world:961"]').first
         hero.scroll_into_view_if_needed()
         btn = hero.locator('.dup-btn')
         self.assertTrue(btn.is_visible())
@@ -160,13 +160,13 @@ class DedupBrowserTests(unittest.TestCase):
         self.assertTrue(hero.locator('.dup-list').is_visible())
         self.assertEqual(btn.get_attribute('aria-expanded'), 'true')
         self.assertFalse(self.page.locator('#articleView').is_visible())          # 展开不打开主条
-        hero.locator('.dup-row[data-dup-id="shuangyunews_rss:960"]').tap()
+        hero.locator('.dup-row[data-dup-id="npr-world:960"]').tap()
         self.page.wait_for_selector('#articleView.on')
         self.assertIn('大图卡折叠那条的正文', self.page.locator('#articleBody').inner_text())
 
     def test_long_press_on_fold_control_does_not_open_card_menu(self):
         self.open_home()
-        row = self.page.locator('.feed-row[data-id="tnews365:900"]').first
+        row = self.page.locator('.feed-row[data-id="cna-world:900"]').first
         row.scroll_into_view_if_needed()
         self.long_press(row.locator('.dup-btn'))
         self.assertFalse(self.page.locator('#cardMenu').evaluate('e => e.classList.contains("on")'))
@@ -175,7 +175,7 @@ class DedupBrowserTests(unittest.TestCase):
 
     def test_fold_control_works_with_keyboard(self):
         self.open_home()
-        row = self.page.locator('.feed-row[data-id="tnews365:900"]').first
+        row = self.page.locator('.feed-row[data-id="cna-world:900"]').first
         row.scroll_into_view_if_needed()
         btn = row.locator('.dup-btn')
         btn.focus()
@@ -183,17 +183,17 @@ class DedupBrowserTests(unittest.TestCase):
         self.page.wait_for_timeout(150)
         self.assertEqual(btn.get_attribute('aria-expanded'), 'true')
         self.page.keyboard.press('Tab')
-        self.assertEqual(self.page.evaluate('document.activeElement.dataset.dupId'), 'freechinese:901')
+        self.assertEqual(self.page.evaluate('document.activeElement.dataset.dupId'), 'france24-en:901')
         self.page.keyboard.press('Enter')
         self.page.wait_for_selector('#articleView.on')
-        self.assertEqual(self.page.evaluate('location.hash'), '#/item/freechinese%3A901')
+        self.assertEqual(self.page.evaluate('location.hash'), '#/item/france24-en%3A901')
 
     def test_cold_start_open_from_snapshot_reads_full_item_from_this_build(self):
         requested = []
         self.page.on('request', lambda r: requested.append(urlsplit(r.url).path))
         self.open_home()
         # 收藏 / 搜索只存了快照（没有正文、没有今日重点标）；打开时应按 id 读本次发布的完整条目
-        snap = snapshot('freechinese:901', 'DeepSeek 开放全家桶应用 API 合成测试')
+        snap = snapshot('france24-en:901', 'DeepSeek 开放全家桶应用 API 合成测试')
         self.page.evaluate('s => window.Rebang.openItem(s)', snap)
         self.page.wait_for_selector('#articleView.on')
         self.assertIn('/data/channel/current/merged.json', requested)
@@ -201,13 +201,13 @@ class DedupBrowserTests(unittest.TestCase):
         self.assertFalse(self.page.locator('#articleBody .hlb').is_visible())  # 旧标不随折叠详情上站
 
     def test_both_ids_with_identical_raw_url_open(self):
-        for ident, body in (('myBigCharacterPoster:970', '同链接甲的正文'), ('shuangyunews_rss:971', '同链接乙的正文')):
+        for ident, body in (('dw-world:970', '同链接甲的正文'), ('npr-world:971', '同链接乙的正文')):
             self.page.goto('https://rebang.test/index.html#/item/' + ident.replace(':', '%3A'))
             self.page.wait_for_selector('#articleView.on')
             self.assertIn(body, self.page.locator('#articleBody').inner_text(), ident)
 
     def test_deep_link_to_a_folded_item_cold_start(self):
-        self.page.goto('https://rebang.test/index.html#/item/freechinese%3A901')
+        self.page.goto('https://rebang.test/index.html#/item/france24-en%3A901')
         self.page.wait_for_selector('#articleView.on')
         self.assertIn('全家桶', self.page.locator('#articleTitle').inner_text())
 
@@ -216,7 +216,7 @@ class DedupBrowserTests(unittest.TestCase):
         self.page.locator('#btnSearch').click()
         self.page.wait_for_selector('#search-panel.on [data-search-input]')
         self.page.locator('[data-search-input]').fill('合成测试')
-        hit = self.page.locator('[data-search-hit="freechinese:901"]')
+        hit = self.page.locator('[data-search-hit="france24-en:901"]')
         hit.wait_for()
         hit.click()                                               # 被折叠的条目：要先异步读 id-index、merged.json
         self.page.wait_for_selector('#articleView.on')
@@ -224,25 +224,25 @@ class DedupBrowserTests(unittest.TestCase):
         self.page.locator('#btnBack').click()
         self.page.wait_for_selector('#search-panel.on')
         self.assertFalse(self.page.locator('#articleView').evaluate('e => e.classList.contains("on")'))
-        self.assertTrue(self.page.locator('[data-search-hit="freechinese:901"]').is_visible())
+        self.assertTrue(self.page.locator('[data-search-hit="france24-en:901"]').is_visible())
         self.assertEqual(self.page.locator('[data-search-input]').input_value(), '合成测试')
 
     def test_later_open_wins_over_slow_earlier_open(self):
         self.open_home()
         self.hold_paths.add('/data/id-index.json')
-        self.page.evaluate("() => { window.Rebang.openItem('freechinese:901'); }")      # A：要读 id-index，被挂起
+        self.page.evaluate("() => { window.Rebang.openItem('france24-en:901'); }")      # A：要读 id-index，被挂起
         self.wait_held()
-        self.page.evaluate("() => { window.Rebang.openItem('myBigCharacterPoster:961'); }")   # B：已在内存
+        self.page.evaluate("() => { window.Rebang.openItem('dw-world:961'); }")   # B：已在内存
         self.page.wait_for_selector('#articleView.on')
         self.release()                                            # A 现在才读完：结果过期，丢弃
         self.page.wait_for_timeout(600)
         self.assertIn('大图卡折叠测试', self.page.locator('#articleTitle').inner_text())
-        self.assertEqual(self.page.evaluate('location.hash'), '#/item/myBigCharacterPoster%3A961')
+        self.assertEqual(self.page.evaluate('location.hash'), '#/item/dw-world%3A961')
 
     def test_hung_index_request_does_not_open_unverified_snapshot(self):
         self.open_home()
         self.hold_paths.add('/data/id-index.json')
-        self.page.evaluate("s => { window.Rebang.openItem(s); }", snapshot('freechinese:901', '快照里的标题 合成测试'))
+        self.page.evaluate("s => { window.Rebang.openItem(s); }", snapshot('france24-en:901', '快照里的标题 合成测试'))
         self.page.wait_for_function("document.querySelector('#toast').textContent.includes('不在最近一次发布')", timeout=9000)
         self.assert_detail_closed()
         self.release()
@@ -255,14 +255,14 @@ class DedupBrowserTests(unittest.TestCase):
         self.page.locator('#btnSearch').click()
         self.page.wait_for_selector('#search-panel.on [data-search-input]')
         self.page.locator('[data-search-input]').fill('合成测试')
-        self.page.locator('[data-search-hit="freechinese:901"]').wait_for()
+        self.page.locator('[data-search-hit="france24-en:901"]').wait_for()
         ids = self.page.evaluate("() => [...document.querySelectorAll('[data-search-hit]')].map(e => e.dataset.searchHit)")
-        self.page.locator('[data-search-hit="tnews365:900"]').click()   # 已在内存：立刻打开
+        self.page.locator('[data-search-hit="cna-world:900"]').click()   # 已在内存：立刻打开
         self.page.wait_for_selector('#articleView.on')
         hash_before = self.page.evaluate('location.hash')
         # 「下一条 / 上一条」指向被折叠的 901：要读 id-index、merged.json，全部挂起
         self.hold_paths.update({'/data/id-index.json', '/data/channel/current/merged.json'})
-        direction = '1' if ids.index('freechinese:901') > ids.index('tnews365:900') else '-1'
+        direction = '1' if ids.index('france24-en:901') > ids.index('cna-world:900') else '-1'
         self.page.locator(f'#artNav [data-nav="{direction}"]').click()
         self.wait_held()
         self.page.locator('#btnBack').click()
@@ -278,7 +278,7 @@ class DedupBrowserTests(unittest.TestCase):
     def test_browser_back_during_slow_deep_link_does_not_open_detail(self):
         self.open_home()
         self.hold_paths.add('/data/id-index.json')
-        self.page.evaluate("() => { location.hash = '#/item/freechinese%3A901'; }")   # 正文还没显示
+        self.page.evaluate("() => { location.hash = '#/item/france24-en%3A901'; }")   # 正文还没显示
         self.wait_held()
         self.page.evaluate('() => history.back()')
         self.page.wait_for_function("() => !location.hash")
@@ -290,7 +290,7 @@ class DedupBrowserTests(unittest.TestCase):
     def test_switching_tab_during_slow_open_does_not_open_detail(self):
         self.open_home()
         self.hold_paths.add('/data/id-index.json')
-        self.page.evaluate("() => { window.Rebang.openItem('freechinese:901'); }")
+        self.page.evaluate("() => { window.Rebang.openItem('france24-en:901'); }")
         self.wait_held()
         self.page.locator('.tabbar button[data-view="hot"]').click()
         self.release()
@@ -301,7 +301,7 @@ class DedupBrowserTests(unittest.TestCase):
     def test_opening_health_cancels_in_flight_detail_open(self):
         self.open_home()
         self.hold_paths.add('/data/id-index.json')
-        self.page.evaluate("() => { window.Rebang.openItem('freechinese:901'); }")
+        self.page.evaluate("() => { window.Rebang.openItem('france24-en:901'); }")
         self.wait_held()
         self.page.locator('#healthEntry').click()
         self.page.wait_for_function("() => document.querySelector('#healthView').open")
@@ -315,9 +315,9 @@ class DedupBrowserTests(unittest.TestCase):
         self.page.locator('#btnSearch').click()
         self.page.wait_for_selector('#search-panel.on [data-search-input]')
         self.page.locator('[data-search-input]').fill('合成测试')
-        self.page.locator('[data-search-hit="freechinese:901"]').wait_for()
+        self.page.locator('[data-search-hit="france24-en:901"]').wait_for()
         self.hold_paths.add('/data/id-index.json')
-        self.page.locator('[data-search-hit="freechinese:901"]').click()
+        self.page.locator('[data-search-hit="france24-en:901"]').click()
         self.wait_held()
         self.page.locator('#btnSearch').click()
         self.page.wait_for_selector('#search-panel.on')
@@ -331,9 +331,9 @@ class DedupBrowserTests(unittest.TestCase):
         self.page.locator('#btnSearch').click()
         search_input = self.page.locator('#search-panel.on [data-search-input]')
         search_input.fill('合成测试')
-        self.page.locator('[data-search-hit="freechinese:901"]').wait_for()
+        self.page.locator('[data-search-hit="france24-en:901"]').wait_for()
         self.hold_paths.add('/data/id-index.json')
-        target = '#/item/freechinese%3A901'
+        target = '#/item/france24-en%3A901'
         self.page.evaluate('(hash) => { location.hash = hash; }', target)
         self.wait_held()
         if action == 'escape':
@@ -370,23 +370,23 @@ class DedupBrowserTests(unittest.TestCase):
         self.page.locator('#btnSearch').click()
         self.page.wait_for_selector('#search-panel.on [data-search-input]')
         self.page.locator('[data-search-input]').fill('合成测试')
-        self.page.locator('[data-search-hit="freechinese:901"]').wait_for()
+        self.page.locator('[data-search-hit="france24-en:901"]').wait_for()
         ids = self.page.evaluate("() => [...document.querySelectorAll('[data-search-hit]')].map(e => e.dataset.searchHit)")
-        self.page.locator('[data-search-hit="tnews365:900"]').click()
+        self.page.locator('[data-search-hit="cna-world:900"]').click()
         self.page.wait_for_selector('#articleView.on')
         # 断网（拦截 id-index 和 merged.json 返回 500），点上一条/下一条不能把搜索快照当正文
         self.page.route('**/data/id-index.json*', lambda route: route.fulfill(status=500, body=''))
         self.page.route('**/data/channel/*/merged.json*', lambda route: route.fulfill(status=500, body=''))
-        direction = '1' if ids.index('freechinese:901') > ids.index('tnews365:900') else '-1'
+        direction = '1' if ids.index('france24-en:901') > ids.index('cna-world:900') else '-1'
         self.page.locator(f'#artNav [data-nav="{direction}"]').click()
         self.page.wait_for_function("document.querySelector('#toast').textContent.includes('不在最近一次发布')")
-        self.assertEqual(self.page.evaluate('location.hash'), '#/item/tnews365%3A900')
+        self.assertEqual(self.page.evaluate('location.hash'), '#/item/cna-world%3A900')
         self.assertNotIn('被折叠那条的正文', self.page.locator('#articleBody').inner_text())
 
     def test_stale_merged_response_after_refresh_does_not_pollute_cache(self):
         self.open_home()
         self.hold_paths.add('/data/channel/current/merged.json')
-        self.page.evaluate("() => { window.Rebang.openItem('freechinese:901'); }")
+        self.page.evaluate("() => { window.Rebang.openItem('france24-en:901'); }")
         self.wait_held()
         # 模拟版本刷新：返回新的 built_at 与新的 merged.json 标题
         self.page.route('**/data/meta.json*', lambda route: route.fulfill(
@@ -405,11 +405,11 @@ class DedupBrowserTests(unittest.TestCase):
             new_merged_hits.append(route.request.url)
             payload = json.loads((self.out / 'data' / 'channel' / 'current' / 'merged.json').read_text(encoding='utf-8'))
             for it in payload['items']:
-                if it['id'] == 'freechinese:901':
+                if it['id'] == 'france24-en:901':
                     it['body'] = '新版正文标记'
             route.fulfill(status=200, content_type='application/json', body=json.dumps(payload))
         self.page.route('**/data/channel/current/merged.json*', serve_new_merged)
-        self.page.evaluate("() => { window.Rebang.openItem('freechinese:901'); }")
+        self.page.evaluate("() => { window.Rebang.openItem('france24-en:901'); }")
         self.page.wait_for_selector('#articleView.on')
         self.assertTrue(new_merged_hits)
         self.assertIn('新版正文标记', self.page.locator('#articleBody').inner_text())
@@ -437,7 +437,7 @@ class DedupBrowserTests(unittest.TestCase):
 
     def test_right_swipe_back_still_closes_if_refresh_runs_during_animation(self):
         self.open_home()
-        self.page.evaluate("() => { window.Rebang.openItem('tnews365:900'); }")
+        self.page.evaluate("() => { window.Rebang.openItem('cna-world:900'); }")
         self.page.wait_for_selector('#articleView.on')
         self._dispatch_right_swipe_back()
         # 动画未结束前触发新版本刷新（会递增 openSeq）：旧正文仍应正常关闭，不能留在屏外
@@ -449,11 +449,11 @@ class DedupBrowserTests(unittest.TestCase):
 
     def test_right_swipe_timer_does_not_close_newly_opened_article(self):
         self.open_home()
-        self.page.evaluate("() => { window.Rebang.openItem('tnews365:900'); }")
+        self.page.evaluate("() => { window.Rebang.openItem('cna-world:900'); }")
         self.page.wait_for_selector('#articleView.on')
         self._dispatch_right_swipe_back()
         # 动画未结束前立刻打开另一篇新正文：旧定时器不能把新正文关掉
-        self.page.evaluate("() => { window.Rebang.openItem('myBigCharacterPoster:961'); }")
+        self.page.evaluate("() => { window.Rebang.openItem('dw-world:961'); }")
         self.page.wait_for_timeout(500)
         self.assertTrue(self.page.locator('#articleView').evaluate('e => e.classList.contains("on")'))
         self.assertIn('大图卡折叠测试', self.page.locator('#articleTitle').inner_text())
@@ -461,11 +461,11 @@ class DedupBrowserTests(unittest.TestCase):
 
     def test_hot_deep_link_cancelled_by_refresh_cleans_up_article_and_hash(self):
         self.open_home()
-        self.page.evaluate("() => { window.Rebang.openItem('tnews365:900'); }")
+        self.page.evaluate("() => { window.Rebang.openItem('cna-world:900'); }")
         self.page.wait_for_selector('#articleView.on')
         self.hold_paths.add('/data/id-index.json')
         # 正文 A 打开时，通过热深链改到 B；B 等待期间触发新版本刷新
-        self.page.evaluate("() => { location.hash = '#/item/freechinese%3A901'; }")
+        self.page.evaluate("() => { location.hash = '#/item/france24-en%3A901'; }")
         self.wait_held()
         self._trigger_version_refresh()
         self.release()
@@ -491,6 +491,16 @@ class DedupBrowserTests(unittest.TestCase):
             return copy
 
         # 场景 1：旧 bloggers.json 晚于新版本刷新返回，不能污染 items 缓存
+        def fulfill_other_seg(built_at):
+            def handler(route):
+                path = urlsplit(route.request.url).path
+                if path == seg_path:
+                    return route.fallback()
+                data = json.loads((self.out / path.lstrip('/')).read_text(encoding='utf-8'))
+                data['built_at'] = built_at
+                return route.fulfill(status=200, content_type='application/json', body=json.dumps(data))
+            return handler
+
         self.open_home()
         self.hold_paths.add('/data/bloggers.json')
         self.page.locator('.tabbar button[data-view="blogger"]').click()
@@ -501,6 +511,7 @@ class DedupBrowserTests(unittest.TestCase):
         self.hold_paths.discard('/data/bloggers.json')
         self.page.route('**/data/bloggers.json*', lambda route: route.fulfill(
             status=200, content_type='application/json', body=json.dumps(fresh_bloggers)))
+        self.page.route('**/data/blogger/*/all/page-1.json*', fulfill_other_seg('2026-11-26T00:00:00+08:00'))
         self.page.route(f'**{seg_path}*', lambda route: route.fulfill(
             status=200, content_type='application/json', body=json.dumps(fresh_seg)))
         self._trigger_version_refresh('2026-11-26T00:00:00+08:00')
@@ -524,17 +535,21 @@ class DedupBrowserTests(unittest.TestCase):
         fresh_seg_v3 = mark_post(seg_payload, '新版博主分页v3', '2026-11-26T02:00:00+08:00')
         fresh_bloggers_v2 = mark_post(bloggers_payload, '新版博主索引v2', '2026-11-26T01:00:00+08:00')
         self.page.unroute('**/data/bloggers.json*')
+        self.page.unroute('**/data/blogger/*/all/page-1.json*')
         self.page.unroute(f'**{seg_path}*')
         self.page.route('**/data/bloggers.json*', lambda route: route.fulfill(
             status=200, content_type='application/json', body=json.dumps(fresh_bloggers_v2)))
+        self.page.route('**/data/blogger/*/all/page-1.json*', fulfill_other_seg('2026-11-26T01:00:00+08:00'))
         self.hold_paths.add(seg_path)
         self._trigger_version_refresh('2026-11-26T01:00:00+08:00')
         self.wait_held()
         # 此时 seg_path (v2) 已发出并挂起；再触发一次 v3 刷新，先让 v3 完成，再放行 v2 的旧分页
         self.hold_paths.discard(seg_path)
         self.page.unroute('**/data/bloggers.json*')
+        self.page.unroute('**/data/blogger/*/all/page-1.json*')
         fresh_index_v3 = mark_post(bloggers_payload, '新版博主索引v3', '2026-11-26T02:00:00+08:00')
         self.page.route('**/data/bloggers.json*', lambda route: route.fulfill(json=fresh_index_v3))
+        self.page.route('**/data/blogger/*/all/page-1.json*', fulfill_other_seg('2026-11-26T02:00:00+08:00'))
         self.page.route(f'**{seg_path}*', lambda route: route.fulfill(
             status=200, content_type='application/json', body=json.dumps(fresh_seg_v3)))
         self._trigger_version_refresh('2026-11-26T02:00:00+08:00')

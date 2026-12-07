@@ -5,8 +5,8 @@ from rebang.contract import load_bloggers, load_channels
 from rebang.site.builder import BEIJING
 
 NOW = datetime(2026, 11, 15, 20, 0, tzinfo=BEIJING)
-TG = {'current': 'tnews365', 'world': 'freechinese', 'finance': 'FinanceNewsDaily', 'tech-ai': 'zaihuapd',
-      'digital': 'CE_Observe', 'tools': 'yxzbp'}
+TG = {'current': 'cna-world', 'world': 'france24-en', 'finance': 'chattymoney', 'tech-ai': 'google-blog',
+      'digital': 'apple-newsroom', 'tools': 'selfhst'}
 
 
 def news(source, channel, n, *, minutes=0, image=None, summary='合成摘要，测试用。', **extra):
@@ -27,16 +27,11 @@ def envelope(items, producer='test'):
 
 
 def site_items():
-    """时事 70 条（7 张合格大图 → banner 5）、并入的原环球 1 条英文译文（时事共 71 条）、财经 0 条图、其余各 3 条，外加 2 条博主帖。"""
+    """时事 70 条（7 张合格大图 → banner 5）、并入的原环球 1 条英文译文（时事共 71 条）、财经 0 条图、其余各 3 条，外加 2 条 X 帖与 1 条电报帖。"""
     items = []
     for n in range(70):
         image = img(n) if n < 7 else (img(n, 200, 100) if n == 8 else None)
-        item = news('tnews365', 'current', n, minutes=n * 5, image=image, summary='' if n == 9 else '合成摘要，测试用。')
-        if n == 8:
-            item.update(url='https://t.me/tnews365/8', tg={'media': [
-                {'type': 'video', 'url': 'https://vid.test/v1.webm', 'preview_url': 'https://img.test/v1.png'},
-                {'type': 'image', 'url': 'https://img.test/p0.png'},
-            ], 'video_unavailable': True})
+        item = news('cna-world', 'current', n, minutes=n * 5, image=image, summary='' if n == 9 else '合成摘要，测试用。')
         items.append(item)
     items.append(news('bbc-world', 'current', 1, minutes=400, title='Synthetic headline', summary='Synthetic summary.',
                       body='This is the original English news article.', lang='en', translated=True,
@@ -46,6 +41,17 @@ def site_items():
     for slug in ('finance', 'tech-ai', 'digital', 'tools'):
         for n in range(3):
             items.append(news(TG[slug], slug, n, minutes=n))
+    items.append({
+        'id': 'tnews365:8', 'kind': 'post', 'channel': None, 'source_id': 'tnews365', 'source_name': '竹新社',
+        'title': '电报合成视频帖', 'summary': '电报合成视频摘要，测试用。', 'body': '电报合成视频正文，测试用。',
+        'url': 'https://t.me/tnews365/8', 'image': img(8, 200, 100),
+        'published_at': (NOW - timedelta(minutes=40)).isoformat(), 'lang': 'zh', 'translated': False,
+        'blogger': {'platform': 'telegram', 'handle': 'tnews365', 'display_name': '竹新社', 'avatar': None},
+        'tg': {'media': [
+            {'type': 'video', 'url': 'https://vid.test/v1.webm', 'preview_url': 'https://img.test/v1.png'},
+            {'type': 'image', 'url': 'https://img.test/p0.png'},
+        ], 'video_unavailable': True},
+    })
     for n, handle in enumerate(('dotey', 'simonw')):
         items.append({'id': f'x-{handle}:{n}', 'kind': 'post', 'channel': None, 'source_id': f'x-{handle}', 'source_name': 'X',
                       'title': '', 'summary': f'合成推文 {n}', 'body': f'合成推文 {n}', 'url': f'https://x.com/{handle}/status/{n}',
@@ -80,11 +86,9 @@ def health_inputs():
     earlier = (NOW - timedelta(hours=53)).isoformat()
     configured = [(s['id'], c['slug']) for c in load_channels()['channels'] for s in c['sources']]
     sources = [{'id': sid, 'status': 'ok', 'count': 14, 'fetched_at': recent} for sid, _ in configured]
-    items = [news(sid, slug, 1000, minutes=15 * 24 * 60 if sid == 'scitech_fans' else 0)
+    items = [news(sid, slug, 1000, minutes=15 * 24 * 60 if sid == 'itsfoss' else 0)
              for sid, slug in configured]
     for row in sources:
-        if row['id'] == 'tnews365':
-            row.update(collection_ok=False, last_ok_at=(NOW - timedelta(hours=29)).isoformat())
         if row['id'] == 'bbc-world':
             row['fetched_at'] = earlier
         if row['id'] == 'selfhst':  # 新加的源还没抓过一轮
@@ -94,6 +98,24 @@ def health_inputs():
         platform_id = platform['id']
         accounts = [{'handle': a['handle'], 'status': 'ok', 'count': 4, 'last_ok_at': recent}
                     for a in platform['accounts']]
+        if platform_id == 'telegram':
+            for account in accounts:
+                handle = account['handle']
+                if handle == 'tnews365':
+                    sources.append({'id': handle, 'type': 'telegram', 'status': 'ok', 'count': 14,
+                                    'fetched_at': recent, 'collection_ok': False,
+                                    'last_ok_at': (NOW - timedelta(hours=29)).isoformat()})
+                else:
+                    sources.append({'id': handle, 'type': 'telegram', 'status': 'ok', 'count': 14,
+                                    'fetched_at': recent})
+                items.append({
+                    'id': f'{handle}:1000', 'kind': 'post', 'channel': None, 'source_id': handle,
+                    'source_name': handle, 'title': f'{handle} 合成电报', 'summary': '合成摘要。', 'body': '合成正文。',
+                    'url': f'https://t.me/{handle}/1000', 'image': None, 'published_at': recent,
+                    'lang': 'zh', 'translated': False,
+                    'blogger': {'platform': 'telegram', 'handle': handle, 'display_name': handle, 'avatar': None},
+                })
+            continue
         if platform_id == 'weibo':
             for account in accounts:
                 account.update(status='login_expired', error='weibo_cookie_expired', last_ok_at=earlier)

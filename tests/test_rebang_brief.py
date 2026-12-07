@@ -103,10 +103,10 @@ def _write_synthetic_inputs(in_dir: Path, *, include_untranslated: bool = False)
     platforms = ['blog', 'youtube', 'x', 'wechat', 'weibo', 'jike', 'blog', 'youtube', 'x', 'wechat']
     posts = [_blogger_post(i, hours_ago=i, platform=platforms[i - 1]) for i in range(1, 11)]
     news = [
-        _channel_news(1, channel='tech-ai', source_id='zaihuapd', source_name='合成科技联播'),
-        _channel_news(2, channel='finance', source_id='FinanceNewsDaily', source_name='合成财经速览'),
-        _channel_news(3, channel='current', source_id='tnews365', source_name='合成国际观察'),
-        _channel_news(4, channel='tools', source_id='dps_build', source_name='合成开源周报'),
+        _channel_news(1, channel='tech-ai', source_id='google-blog', source_name='合成科技联播'),
+        _channel_news(2, channel='finance', source_id='chattymoney', source_name='合成财经速览'),
+        _channel_news(3, channel='current', source_id='cna-world', source_name='合成国际观察'),
+        _channel_news(4, channel='tools', source_id='selfhst', source_name='合成开源周报'),
     ]
     if include_untranslated:
         # 未译英文外媒稿（必须被统一中文出版闸门拦截）

@@ -217,23 +217,23 @@ class SiteFoldTests(unittest.TestCase):
 
     def test_build_writes_primary_with_merged_refs_and_keeps_folded_items_reachable(self):
         url = 'https://news.test/deepseek'
-        items = [item('zaihuapd', 1, 'DeepSeek 开放全家桶应用 API', url=url, minutes=10),
-                 item('xhqcankao', 2, 'DeepSeek 开放全家桶应用 API', url=url, minutes=40),
-                 item('xhqcankao', 3, '一条独立的消息，和别的都不像', minutes=50),
-                 item('tnews365', 4, 'DeepSeek 开放全家桶应用 API', url=url, channel='current')]  # 别的频道不跨频道合并
+        items = [item('google-blog', 1, 'DeepSeek 开放全家桶应用 API', url=url, minutes=10),
+                 item('openai-blog', 2, 'DeepSeek 开放全家桶应用 API', url=url, minutes=40),
+                 item('openai-blog', 3, '一条独立的消息，和别的都不像', minutes=50),
+                 item('cna-world', 4, 'DeepSeek 开放全家桶应用 API', url=url, channel='current')]  # 别的频道不跨频道合并
         data, report = self.build(items)
         page = json.loads((data / 'channel' / 'tech-ai' / 'page-1.json').read_text(encoding='utf-8'))
-        self.assertEqual([i['id'] for i in page['items']], ['xhqcankao:2', 'xhqcankao:3'])
-        self.assertEqual([m['id'] for m in page['items'][0]['merged']], ['zaihuapd:1'])
+        self.assertEqual([i['id'] for i in page['items']], ['openai-blog:2', 'openai-blog:3'])
+        self.assertEqual([m['id'] for m in page['items'][0]['merged']], ['google-blog:1'])
         self.assertNotIn('merged', page['items'][1])
         merged = json.loads((data / 'channel' / 'tech-ai' / 'merged.json').read_text(encoding='utf-8'))
         self.assertEqual(merged['schema'], 'rebang.merged/1')
-        self.assertEqual([i['id'] for i in merged['items']], ['zaihuapd:1'])
+        self.assertEqual([i['id'] for i in merged['items']], ['google-blog:1'])
         self.assertEqual(schema.validate_item(merged['items'][0], 'merged'), [])
         index = json.loads((data / 'id-index.json').read_text(encoding='utf-8'))
-        self.assertEqual(index['zaihuapd:1'], 'channel/tech-ai/merged.json')
-        self.assertEqual(index['xhqcankao:2'], 'channel/tech-ai/page-1.json')
-        self.assertEqual(index['tnews365:4'], 'channel/current/page-1.json')
+        self.assertEqual(index['google-blog:1'], 'channel/tech-ai/merged.json')
+        self.assertEqual(index['openai-blog:2'], 'channel/tech-ai/page-1.json')
+        self.assertEqual(index['cna-world:4'], 'channel/current/page-1.json')
         self.assertFalse((data / 'channel' / 'current' / 'merged.json').exists())
         meta = json.loads((data / 'meta.json').read_text(encoding='utf-8'))
         tech = next(c for c in meta['channels'] if c['slug'] == 'tech-ai')
@@ -243,33 +243,33 @@ class SiteFoldTests(unittest.TestCase):
 
     def test_same_raw_url_keeps_every_news_id_reachable_and_ignores_legacy_mark(self):
         url = 'https://news.test/same-article'
-        items = [item('zaihuapd', 1, '同一篇文章的原标题', url=url, minutes=10, body='甲的正文'),
-                 item('xhqcankao', 2, '同一篇文章的原标题', url=url, minutes=40, body='乙的正文'),
-                 item('zaihuapd', 3, '同一个链接换了标题再发一次', url=url, minutes=5),
+        items = [item('google-blog', 1, '同一篇文章的原标题', url=url, minutes=10, body='甲的正文'),
+                 item('openai-blog', 2, '同一篇文章的原标题', url=url, minutes=40, body='乙的正文'),
+                 item('google-blog', 3, '同一个链接换了标题再发一次', url=url, minutes=5),
                  item('hot-daily', 4, '今日重点', url=url, highlight=True, highlight_date='2026-11-15')]
         seen = []
         with mock.patch.object(site, '_run_archive', lambda its, out, report: seen.extend(i['id'] for i in its)):
             data, _ = self.build(items)
-        self.assertEqual(sorted(seen), ['xhqcankao:2', 'zaihuapd:1', 'zaihuapd:3'])   # 搜索索引收到每个 id
+        self.assertEqual(sorted(seen), ['google-blog:1', 'google-blog:3', 'openai-blog:2'])   # 搜索索引收到每个 id
         index = json.loads((data / 'id-index.json').read_text(encoding='utf-8'))
         self.assertNotIn('hot-daily:4', index)  # 同链接的旧整理稿仍去重
         page = json.loads((data / 'channel' / 'tech-ai' / 'page-1.json').read_text(encoding='utf-8'))
-        # 同链接不同标题不合；同链接同标题的两条合成一组，最早那条（xhqcankao:2）当主条
-        self.assertEqual([i['id'] for i in page['items']], ['zaihuapd:3', 'xhqcankao:2'])
+        # 同链接不同标题不合；同链接同标题的两条合成一组，最早那条（openai-blog:2）当主条
+        self.assertEqual([i['id'] for i in page['items']], ['google-blog:3', 'openai-blog:2'])
         self.assertFalse(any(i.get('highlight') for i in page['items']))
         self.assertNotIn('merged', page['items'][0])
-        self.assertEqual([m['id'] for m in page['items'][1]['merged']], ['zaihuapd:1'])
-        for ident in ('xhqcankao:2', 'zaihuapd:1', 'zaihuapd:3'):                      # 每个 id 都能按 id-index 打开
+        self.assertEqual([m['id'] for m in page['items'][1]['merged']], ['google-blog:1'])
+        for ident in ('openai-blog:2', 'google-blog:1', 'google-blog:3'):                      # 每个 id 都能按 id-index 打开
             payload = json.loads((data / index[ident]).read_text(encoding='utf-8'))
             got = [i for i in payload.get('items', []) if i['id'] == ident]
             self.assertEqual(len(got), 1, ident)
         merged = json.loads((data / 'channel' / 'tech-ai' / 'merged.json').read_text(encoding='utf-8'))
-        self.assertEqual(next(i for i in merged['items'] if i['id'] == 'zaihuapd:1')['body'], '甲的正文')
+        self.assertEqual(next(i for i in merged['items'] if i['id'] == 'google-blog:1')['body'], '甲的正文')
 
     def test_primary_still_validates_as_contract_item(self):
         url = 'https://news.test/deepseek'
-        items = [item('zaihuapd', 1, 'DeepSeek 开放全家桶应用 API', url=url, minutes=10),
-                 item('xhqcankao', 2, 'DeepSeek 开放全家桶应用 API', url=url, minutes=40)]
+        items = [item('google-blog', 1, 'DeepSeek 开放全家桶应用 API', url=url, minutes=10),
+                 item('openai-blog', 2, 'DeepSeek 开放全家桶应用 API', url=url, minutes=40)]
         data, _ = self.build(items)
         page = json.loads((data / 'channel' / 'tech-ai' / 'page-1.json').read_text(encoding='utf-8'))
         self.assertEqual(schema.validate_item(page['items'][0], 'primary'), [])
@@ -278,22 +278,22 @@ class SiteFoldTests(unittest.TestCase):
         u_ff = 'https://news.test/a?x=%FF&utm_source=tg'
         u_fe = 'https://news.test/a?x=%FE&utm_source=tg'
         self.assertNotEqual(dedup.norm_url(u_ff), dedup.norm_url(u_fe))
-        items = [item('zaihuapd', 1, '同标题', url=u_ff, minutes=10),
-                 item('xhqcankao', 2, '同标题', url=u_fe, minutes=15)]
+        items = [item('google-blog', 1, '同标题', url=u_ff, minutes=10),
+                 item('openai-blog', 2, '同标题', url=u_fe, minutes=15)]
         self.assertEqual(len(dedup.cluster(items)), 2)
 
     def test_fold_tie_break_is_independent_of_input_order_with_legacy_marks(self):
         url = 'https://news.test/same-ts'
-        a = item('xhqcankao', 1, '同时间新闻', url=url, minutes=10)
-        b = item('zaihuapd', 2, '同时间新闻', url=url, minutes=10, highlight=True)
+        a = item('google-blog', 1, '同时间新闻', url=url, minutes=10)
+        b = item('openai-blog', 2, '同时间新闻', url=url, minutes=10, highlight=True)
         hl = item('hot-daily', 9, '重点标题', url=url, minutes=10, highlight=True, highlight_date='2026-11-25')
         data1, _ = self.build([a, b, hl])
         data2, _ = self.build([b, a, hl])
         p1 = json.loads((data1 / 'channel' / 'tech-ai' / 'page-1.json').read_text(encoding='utf-8'))
         p2 = json.loads((data2 / 'channel' / 'tech-ai' / 'page-1.json').read_text(encoding='utf-8'))
         self.assertEqual(p1, p2)
-        self.assertEqual([i['id'] for i in p1['items']], ['xhqcankao:1'])
-        self.assertEqual([i['id'] for i in p1['items'][0]['merged']], ['zaihuapd:2'])
+        self.assertEqual([i['id'] for i in p1['items']], ['google-blog:1'])
+        self.assertEqual([i['id'] for i in p1['items'][0]['merged']], ['openai-blog:2'])
         self.assertNotIn('highlight', p1['items'][0])
 
 

@@ -135,7 +135,7 @@ class IncrementalArchiveTests(unittest.TestCase):
                       body='This synthetic story includes more reporting.',
                       translation={**make_item(1)['translation'], 'body': '合成报道正文补充了更多事实。'}),
         ]
-        unpublished = make_item(id='tnews365:9999', title='未上站草稿', summary='不该出现在索引里',
+        unpublished = make_item(4, id='tnews365:9999', title='未上站草稿', summary='不该出现在索引里',
                                 published_at='2026-11-15T10:00:00+08:00')
         self.assertEqual(validate_item(unpublished), [])
         self._build(published)

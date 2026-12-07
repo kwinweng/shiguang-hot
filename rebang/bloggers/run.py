@@ -555,6 +555,9 @@ def run(platform_ids=ALL_PLATFORMS, http=None, now=None, previous=None, opts=Non
             fresh |= is_fresh
         elif is_fresh:
             fresh = True
+            from rebang.chinese_news import requires_chinese_release
+            if item.get('lang', '').startswith('zh') and requires_chinese_release(item):
+                item['lang'] = 'mul'
             # New blog and YouTube cards still submit only title and summary.
             fields = ('title', 'summary') if pid in ('blog', 'youtube') else ('title', 'summary', 'body')
             apply_translation(item, translator, fields)

@@ -54,14 +54,14 @@ def test_finance_channel_has_exact_six_verified_feeds_and_preserves_existing_sou
     assert list(channels) == ['current', 'finance', 'tech-ai', 'digital', 'tools']
     finance_sources = channels['finance']['sources']
     tg_ids = [s['id'] for s in finance_sources if s['type'] == 'telegram']
-    assert tg_ids == ['FinanceNewsDaily', 'TimeHorizonX', 'HuaErJie1', 'pelosi3']
+    assert tg_ids == []
     feeds = {s['id']: (s['name'], s['url']) for s in finance_sources if s['type'] == 'feed'}
     assert feeds == FINANCE_FEEDS
     assert 'noahpinion' not in feeds
     assert 'klement-on-investing' not in feeds
-    # Blogger platform counts remain untouched.
+    # Blogger platform counts include the migrated 19 telegram channels while preserving all other platforms.
     counts = {p['id']: len(p['accounts']) for p in load_bloggers()['platforms']}
-    assert counts == {'x': 16, 'blog': 16, 'jike': 9, 'weibo': 6, 'wechat': 6, 'youtube': 17}
+    assert counts == {'telegram': 19, 'x': 16, 'blog': 16, 'jike': 9, 'weibo': 6, 'wechat': 6, 'youtube': 17}
 
 
 def test_six_finance_feeds_full_pipeline_paywall_translation_site_search_and_push(tmp_path, monkeypatch):

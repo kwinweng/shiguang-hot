@@ -512,6 +512,7 @@
     return `<div class="quote">${author}<div class="t-body">${esc(q.text)}</div></div>`;
   }
   function bloggerPlatformLabel(platform, name) {
+    if (platform === 'telegram') return '电报';
     if (platform === 'x') return '推特';
     if (platform === 'youtube') return '油管';
     return name;
@@ -526,7 +527,10 @@
   }
   function postRowHTML(item, platformName) {
     const b = item.blogger || {};
-    const breathe = breathingCard(b);
+    const telegram = b.platform === 'telegram';
+    const tg = telegram ? item.tg || {} : {};
+    const media = telegram ? (tg.media || []) : b.media;
+    const breathe = breathingCard({...b, media}) && !(telegram && (item.quote || tg.video_unavailable));
     const d = display(item);
     const norm = x => String(x || '').replace(/[\s【】]/g, '');
     let text = cardText(d.summary || d.body || '').replace(/\s+/g, ' ').trim();
@@ -535,7 +539,7 @@
     const link = label => `<a href="${esc(itemHash(item.id))}" data-bl-item>${esc(label)}</a>`;
     const longTitle = breathe && Array.from(d.title).length > 32;
     const expand = longTitle ? '<button type="button" class="title-expand" data-title-expand aria-expanded="false">展开标题</button>' : '';
-    const main = d.title ? `<h3 class="b-title">${link(d.title)}</h3>${expand}${text ? `<p class="b-sum">${esc(text.slice(0, 300))}</p>` : ''}` :
+    const main = telegram && isBareForward(item) ? `<div class="fwd-tag">${link('转发')}</div>` : d.title ? `<h3 class="b-title">${link(d.title)}</h3>${expand}${text ? `<p class="b-sum">${esc(text.slice(0, 300))}</p>` : ''}` :
       `<p class="b-text">${link(text.slice(0, 400) || NO_SUMMARY)}</p>`;
     const m = b.metrics || {};
     const like = Number.isInteger(m.like) ? `<span class="n">${ICO.like}${fmtN(m.like)}</span>` : '';
@@ -543,17 +547,21 @@
     const metrics = like || reply ? `<span class="metrics">${like}${reply}</span>` : '';
     const name = b.display_name || b.handle || item.source_name;
     const profile = b.platform && b.handle ? ` data-plat-of="${esc(b.platform)}" data-person="${esc(b.handle)}"` : '';
-    const av = bloggerAvatar(b.avatar);
+    const av = telegram && !b.avatar ? `<span class="bl-avatar bl-letter" aria-hidden="true">${esc(Array.from(name || '?')[0])}</span>` : bloggerAvatar(b.avatar);
     const face = profile ? `<button type="button" class="bl-face"${profile} aria-label="查看${esc(name)}的帖子">${av}</button>` : av;
     const who = profile ? `<button type="button" class="bl-name"${profile}>${esc(name)}</button>` : `<span class="bl-name">${esc(name)}</span>`;
     const mt = postTranslation(d, `${item.id}-bl`, `<span class="tag mt-badge" title="${esc(d.label)}">译</span>`, item.subscription_preview === true);
-    const grid = mediaGrid(b.media, item.url);
+    const cover = telegram && breathe && item.image?.url ? [{type: 'image', ...item.image}] : [];
+    const grid = mediaGrid(media?.length ? media : cover, item.url);
     const th = grid ? '' : postThumbHTML(item);
-    const label = platformName && bloggerPlatformLabel(b.platform, platformName);
+    const quote = telegram ? quoteCardHTML(item, false) : postQuote(b, true);
+    const engagement = telegram ? tgStatsHTML(item, false) : metrics;
+    const videoNote = tg.video_unavailable ? '<span class="bl-video-note">视频 · 前往电报观看</span>' : '';
+    const label = (telegram || platformName) && bloggerPlatformLabel(b.platform, platformName);
     const when = postTime(item.published_at, fmtWhen);
-    return `<article class="tweet brow${th || grid ? '' : ' noimg'}${breathe ? ' breathing-card' : ''}" data-id="${esc(item.id)}">${face}<div class="b-main">
+    return `<article class="tweet brow${th || grid ? '' : ' noimg'}${breathe ? ' breathing-card' : ''}${telegram ? ' tg-post' : ''}" data-id="${esc(item.id)}">${face}<div class="b-main">
       <div class="bl-who">${who}${b.verified ? `<span class="blue" title="认证">${ICO.check}</span>` : ''}${label ? `<span class="bl-platform">${esc(label)}</span>` : ''}${when ? `<time datetime="${esc(item.published_at)}">${esc(when)}</time>` : ''}<button type="button" class="bl-more" data-bl-menu aria-label="帖子菜单">${icon('ellipsis')}</button></div>
-      <div class="bl-content"><div>${main}</div>${th}</div>${grid}${mt}${postQuote(b, true)}${metrics}</div></article>`;
+      <div class="bl-content"><div>${main}</div>${th}</div>${grid}${videoNote}${mt}${quote}${engagement}</div></article>`;
   }
   /** 详情用完整推文卡。拿不到的互动数不显示。 */
   function tweetCardHTML(item, clamp) {

@@ -58,7 +58,7 @@ def test_incomplete_english_item_appears_only_after_full_translation(tmp_path, m
                    body='The full English post includes some additional facts.')
         partial['title'] = ''  # X does not provide a separate title.
     raw.update(translated=True, translation=partial)
-    native = news('tnews365', 'current', 42)
+    native = news('cna-world', 'current', 42)
     archive = tmp_path / 'archive'
     monkeypatch.setattr(builder, '_run_archive', lambda items, out, report: build_archive(items, out, archive))
     inp, out = tmp_path / 'in', tmp_path / 'out'
@@ -107,7 +107,7 @@ def test_blog_and_youtube_preview_cards_strip_untranslated_body_and_require_titl
                    blogger=dict(raw['blogger'], platform='blog', handle=handle))
         if sample == 'subscription':
             raw.update(body='', blocks=[])
-    native = news('tnews365', 'current', 42)
+    native = news('cna-world', 'current', 42)
     archive = tmp_path / 'archive'
     monkeypatch.setattr(builder, '_run_archive', lambda items, out, report: build_archive(items, out, archive))
     inp, out = tmp_path / 'in', tmp_path / 'out'
@@ -164,16 +164,25 @@ def test_release_checks_full_source_and_real_post_translation(case):
 
 
 def test_native_telegram_product_names_and_tags_remain_public(tmp_path, monkeypatch):
-    items = [news('zaihuapd', 'tech-ai', index, title=text, summary=text, body=text)
-             for index, text in enumerate(('iPhone 17 Pro Max', 'GitHub Copilot Workspace',
-                                           '#OpenAI #GPT5', 'Apple Vision Pro 2 发布'))]
+    # 电报迁入博主后与资讯频道同口径执行英文翻译红线：中文帖含英文专名/标签直接上架，纯英文未译帖拦截待译。
+    items = [
+        news('zaihuapd', 'tech-ai', 0, title='iPhone 17 Pro Max',
+             summary='苹果发布新旗舰机型，屏幕与续航全面升级。', body='苹果发布新旗舰机型，屏幕与续航全面升级。'),
+        news('zaihuapd', 'tech-ai', 1, title='Apple Vision Pro 2 发布',
+             summary='Apple Vision Pro 2 发布，支持新芯片。', body='Apple Vision Pro 2 发布，支持新芯片。'),
+        news('zaihuapd', 'tech-ai', 2, title='#OpenAI #GPT5 发布新能力',
+             summary='#OpenAI #GPT5 今日推出推理模型更新。', body='#OpenAI #GPT5 今日推出推理模型更新。'),
+        news('zaihuapd', 'tech-ai', 3, title='GitHub Copilot Workspace launches new tools',
+             summary='Full untranslated English summary text.', body='Full untranslated English body text.'),
+    ]
     inp, out, archive = tmp_path / 'in', tmp_path / 'out', tmp_path / 'archive'
     inp.mkdir()
     (inp / 'input.json').write_text(json.dumps(envelope(items)))
     monkeypatch.setattr(builder, '_run_archive', lambda items, dest, report: build_archive(items, dest, archive))
     builder.build(out, inp, now=NOW, web_dir=None, hot_archive_dir=None)
-    assert set(read(out / 'data/id-index.json')) == {item['id'] for item in items}
-    assert {entry['title'] for entry in read(out / 'data/search-index.json')['entries']} == {item['title'] for item in items}
+    expected = {'zaihuapd:0', 'zaihuapd:1', 'zaihuapd:2'}
+    assert set(read(out / 'data/id-index.json')) == expected
+    assert {entry['id'] for entry in read(out / 'data/search-index.json')['entries']} == expected
 
 
 def test_old_merged_reference_does_not_publish_held_item(tmp_path, monkeypatch):

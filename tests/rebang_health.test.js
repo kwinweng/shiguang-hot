@@ -64,11 +64,11 @@ test('health omits zero-count filters and keeps unrecognized states visible', ()
 
 test('rows keep exact times and specific reasons without generic failure or empty metadata', () => {
   const last_ok_at = '2026-11-13T14:00:00+08:00';
-  const failed = {...row('failed', '失败源', last_ok_at), last_ok_at, reason: 'Telegram 本轮采集失败'};
+  const failed = {...row('failed', '失败源', last_ok_at), last_ok_at, reason: '电报本轮采集失败'};
   const stale = {...row('stale', '断更源', last_ok_at), last_ok_at, reason: '超过 48 小时未更新采集数据', count: 14};
   const html = H.healthHTML([failed, stale], base);
   assert.match(html, /<time[^>]*title="上次成功 2026年11月13日 14:00（北京时间）"[^>]*>2 天前<\/time>/);
-  assert.doesNotMatch(html, /Telegram 本轮采集失败|最近 0 条/);
+  assert.doesNotMatch(html, /电报本轮采集失败|最近 0 条/);
   assert.match(html, /超过 48 小时未更新采集数据.*最近 14 条/);
 });
 

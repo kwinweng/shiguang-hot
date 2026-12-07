@@ -42,7 +42,7 @@ class NewSourceConfigTests(unittest.TestCase):
 
     def test_current_keeps_bbc_and_guardian_after_chinese_sources(self):
         world = [s['id'] for c in load_channels()['channels'] if c['slug'] == 'current' for s in c['sources']]
-        self.assertEqual(world[4:], ['bbc-world', 'guardian-world', 'cna-world', 'france24-en', 'dw-world', 'npr-world'])
+        self.assertEqual(world, ['bbc-world', 'guardian-world', 'cna-world', 'france24-en', 'dw-world', 'npr-world'])
 
     def test_feed_urls_unique(self):
         urls = [s['url'] for _, s in configured().values() if s['type'] in ('feed', 'page')]
@@ -51,7 +51,7 @@ class NewSourceConfigTests(unittest.TestCase):
     def test_zhihu_blogger_placeholder_removed(self):
         self.assertNotIn('zhihu', [p['id'] for p in load_bloggers()['platforms']])
         from rebang.bloggers.run import ALL_PLATFORMS
-        self.assertEqual(set(ALL_PLATFORMS), {p['id'] for p in load_bloggers()['platforms']})
+        self.assertEqual(set(ALL_PLATFORMS) | {'telegram'}, {p['id'] for p in load_bloggers()['platforms']})
 
 
 class NewSourceFixtureTests(unittest.TestCase):

@@ -25,13 +25,19 @@ class ChannelConfigTests(unittest.TestCase):
         ids = [s['id'] for c in load_channels()['channels'] for s in c['sources']]
         self.assertEqual(len(ids), len(set(ids)))
 
-    def test_eighteen_telegram_channels_all_known_to_existing_ingest(self):
-        tg = [s['id'] for c in load_channels()['channels'] for s in c['sources'] if s['type'] == 'telegram']
-        self.assertEqual(len(tg), 18)
+    def test_nineteen_telegram_channels_migrated_to_bloggers_and_known_to_ingest(self):
+        # 2026-12-07 阿欢拍板（item 92）：原 18 个 TG 频道 + reorx_share 共 19 个全部迁入博主「电报」，不再留在主题频道
+        channel_tg = [s['id'] for c in load_channels()['channels'] for s in c['sources'] if s['type'] == 'telegram']
+        self.assertEqual(channel_tg, [])
+        tg_plat = next(p for p in load_bloggers()['platforms'] if p['id'] == 'telegram')
+        self.assertEqual(tg_plat['name'], '电报')
+        tg = [a['handle'] for a in tg_plat['accounts']]
+        self.assertEqual(len(tg), 19)
+        self.assertEqual(len(tg), len(set(tg)))
         existing = {s['id'] for s in json.loads((ROOT / 'sources.json').read_text(encoding='utf-8'))['sources']
                     if s['type'] == 'telegram'}
         self.assertFalse(set(tg) - existing, '新 TG 源必须先在 sources.json 存在')
-        self.assertNotIn('reorx_share', tg)
+        self.assertIn('reorx_share', tg)
 
     def test_inbox_sources_exist(self):
         existing = {s['id'] for s in json.loads((ROOT / 'sources.json').read_text(encoding='utf-8'))['sources']}
@@ -49,17 +55,16 @@ class ChannelConfigTests(unittest.TestCase):
         self.assertNotIn('尚未最终确认', load_hotsearch()['note'])
 
     def test_world_merged_into_current_20261128(self):
-        # 2026-11-28：环球并入时事；原环球 6 个来源全部在时事，不丢、不重复，不再有 world 频道
+        # 2026-11-28：环球并入时事；2026-12-07 TG 全量迁入博主后，时事保留原环球 6 个官方媒体 RSS，不再有 world 频道
         channels = {c['slug']: [s['id'] for s in c['sources']] for c in load_channels()['channels']}
         self.assertNotIn('world', channels)
-        self.assertEqual(channels['current'], ['tnews365', 'myBigCharacterPoster', 'freechinese', 'shuangyunews_rss',
-                                               'bbc-world', 'guardian-world', 'cna-world', 'france24-en', 'dw-world', 'npr-world'])
+        self.assertEqual(channels['current'], ['bbc-world', 'guardian-world', 'cna-world', 'france24-en', 'dw-world', 'npr-world'])
         self.assertEqual(len(channels['current']), len(set(channels['current'])))
         for sid in ('bbc-world', 'guardian-world', 'cna-world', 'france24-en', 'dw-world', 'npr-world'):
             self.assertEqual(source_channel(sid), 'current')
         self.assertFalse(any(c['name'] == '环球' for c in load_channels()['channels']))
-        self.assertEqual(source_channel('freechinese'), 'current')
-        self.assertEqual(source_channel('shuangyunews_rss'), 'current')
+        self.assertIsNone(source_channel('freechinese'))
+        self.assertIsNone(source_channel('shuangyunews_rss'))
 
     def test_apple_in_digital(self):
         self.assertEqual(source_channel('apple-newsroom'), 'digital')
@@ -88,7 +93,7 @@ class HotsearchConfigTests(unittest.TestCase):
 class BloggerConfigTests(unittest.TestCase):
     def test_counts(self):
         counts = {p['id']: len(p['accounts']) for p in load_bloggers()['platforms']}
-        self.assertEqual(counts, {'x': 16, 'blog': 16, 'jike': 9, 'weibo': 6, 'wechat': 6, 'youtube': 17})
+        self.assertEqual(counts, {'telegram': 19, 'x': 16, 'blog': 16, 'jike': 9, 'weibo': 6, 'wechat': 6, 'youtube': 17})
 
 
 class ItemTests(unittest.TestCase):

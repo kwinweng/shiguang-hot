@@ -141,8 +141,10 @@ def _load_id_index(archive_dir: Path) -> dict:
         day = _load_json(path) or {}
         date = day.get('date') or path.stem
         for record in day.get('items') or []:
+            if not isinstance(record, dict):
+                continue
             ident = record.get('id')
-            if ident:
+            if isinstance(ident, str) and ident:
                 rebuilt[ident] = date
     return rebuilt
 
@@ -153,6 +155,33 @@ def _day_files(archive_dir: Path) -> list[Path]:
     return sorted(path for path in archive_dir.iterdir() if path.is_file() and DAY_NAME.match(path.name))
 
 
+def _recover_missing_telegram_dates(archive_dir: Path, missing: set[str]) -> dict[str, str]:
+    """A day can land before its index entry. Look on disk before treating a Telegram ID as new."""
+    if not missing:
+        return {}
+    found = {}
+    error = 'cannot resolve missing Telegram archive IDs'
+    for path in _day_files(archive_dir):
+        try:
+            day = _load_json(path)
+        except (OSError, ValueError) as exc:
+            raise ValueError(f'{error}: cannot read {path.name}') from exc
+        items = day.get('items') if isinstance(day, dict) else None
+        if not isinstance(items, list) or (day.get('date') or path.stem) != path.stem:
+            raise ValueError(f'{error}: invalid archive day {path.name}')
+        for record in items:
+            if not isinstance(record, dict):
+                continue
+            ident = record.get('id')
+            if not isinstance(ident, str) or not ident:
+                continue
+            if ident in missing:
+                if ident in found:
+                    raise ValueError(f'{error}: duplicate archive record in {path.name}')
+                found[ident] = path.stem
+    return found
+
+
 def _load_day(archive_dir: Path, date: str, cache: dict) -> dict:
     if date not in cache:
         payload = _load_json(_day_path(archive_dir, date))
@@ -160,12 +189,17 @@ def _load_day(archive_dir: Path, date: str, cache: dict) -> dict:
             payload = {'schema': ARCHIVE_DAY_SCHEMA, 'date': date, 'timezone': TIMEZONE, 'items': []}
         records = {}
         for record in payload.get('items') or []:
+            if not isinstance(record, dict):
+                continue
             ident = record.get('id')
-            if not ident:
+            if not isinstance(ident, str) or not ident:
                 continue
             first = record.get('first') or record.get('latest') or record
             latest = record.get('latest') or first
-            records[ident] = {'id': ident, 'first': first, 'latest': latest}
+            entry = {'id': ident, 'first': first, 'latest': latest}
+            if record.get('telegram_mutable') is True:
+                entry['telegram_mutable'] = True
+            records[ident] = entry
         cache[date] = records
     return cache[date]
 
@@ -181,6 +215,10 @@ def _news_content(item):
 def _latest_snapshot(previous, incoming):
     if (incoming.get('kind') == 'news' and previous.get('highlight') is True
             and 'highlight' not in incoming and 'highlight_date' not in incoming
+            and _news_content(previous) == _news_content(incoming)):
+        return previous
+    if (incoming.get('kind') == 'post'
+            and (incoming.get('blogger') or {}).get('platform') == 'telegram'
             and _news_content(previous) == _news_content(incoming)):
         return previous
     return incoming
@@ -233,7 +271,7 @@ def _history_item(record: dict) -> dict:
     return item
 
 
-def build(items, out_dir, archive_dir=None, generated_at=None, *, summarize_history=True):
+def build(items, out_dir, archive_dir=None, generated_at=None, *, summarize_history=True, public_telegram=None):
     """把已上站条目按北京日期合并进归档，并写出 search-index（历史页已去掉，不写 data/history）。
 
     items: 条目列表，或 rebang.items/1 信封。
@@ -241,16 +279,23 @@ def build(items, out_dir, archive_dir=None, generated_at=None, *, summarize_hist
     archive_dir: 默认为仓库 var/rebang/archive/；测试请显式传入。
     summarize_history: 站点构建已有 publication_id 且不使用归档报告时可传 False；
     此时跳过仅为报告而做的历史扫描并返回 None，不影响索引重建和归档增量更新。
-    只增量改动有新条目的日期文件，已有历史全部保留。
+    public_telegram: 迁入博主的电报公开副本（按原 ID）；旧新闻归档记录冻结，新入档记录可更新 latest 但不挪日期。
+    只增量改动有新增或更新条目的日期文件，已有历史全部保留。
     同一 id 保留首次与最新版本。
     """
     archive_dir = Path(archive_dir) if archive_dir is not None else DEFAULT_ARCHIVE_DIR
     out_dir = Path(out_dir)
     incoming = _items_from(items)
+    public_telegram = public_telegram or {}
     generated = _now_iso(generated_at)
+    data_dir = (out_dir / 'data').resolve()
+    meta = _load_json(data_dir / 'meta.json') or {}
+    fixture = meta.get('fixture') is True
     archive_dir.mkdir(parents=True, exist_ok=True)
 
     id_index = _load_id_index(archive_dir)
+    if not fixture and public_telegram:
+        id_index.update(_recover_missing_telegram_dates(archive_dir, public_telegram.keys() - id_index.keys()))
     cache = {}
     dirty = set()
     incoming_ids = set()
@@ -265,19 +310,30 @@ def build(items, out_dir, archive_dir=None, generated_at=None, *, summarize_hist
             continue
         incoming_ids.add(ident)
         old_date = id_index.get(ident)
+        telegram = ident in public_telegram
+        if telegram and fixture:
+            continue
+        if telegram:
+            # 历史迁移前的旧新闻归档冻结；仅本路由新入档的电报条目允许原地更新 latest 且不挪日期。
+            date = old_date or date
+            record = _load_day(archive_dir, date, cache).get(ident)
+            if (old_date or record is not None) and not (record and record.get('telegram_mutable') is True):
+                continue
         if old_date and old_date != date:
             old_records = _load_day(archive_dir, old_date, cache)
             previous = old_records.pop(ident, None)
             dirty.add(old_date)
             first = previous['first'] if previous else item
             records = _load_day(archive_dir, date, cache)
-            records[ident] = {'id': ident, 'first': first, 'latest': item}
+            records[ident] = {**(previous or {}), 'id': ident, 'first': first, 'latest': item}
         else:
             records = _load_day(archive_dir, date, cache)
             if ident in records:
                 records[ident]['latest'] = _latest_snapshot(records[ident]['latest'], item)
             else:
                 records[ident] = {'id': ident, 'first': item, 'latest': item}
+                if telegram:
+                    records[ident]['telegram_mutable'] = True
         id_index[ident] = date
         dirty.add(date)
 
@@ -311,8 +367,6 @@ def build(items, out_dir, archive_dir=None, generated_at=None, *, summarize_hist
     dates = []
     # Site builds stage the public catalog before updating the private archive.
     # Standalone archive callers retain their historical index.
-    data_dir = (out_dir / 'data').resolve()
-    meta = _load_json(data_dir / 'meta.json') or {}
     publication = meta.get('publication_id')
     searchable = []
     if publication:
