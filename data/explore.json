@@ -1,6 +1,20 @@
 {
   "messages": [
     {
+      "category": "3D 打印",
+      "day": "2026-12-07",
+      "id": "trial-34f16c0e5407fa1fbb12",
+      "image": "https://storage.ghost.io/c/8d/d9/8dd9f85b-21c3-4782-bba8-8778cd8f2f93/content/images/2026/12/Designed-Together.png",
+      "link": "https://blog.bambulab.com/designing-together-how-3d-printing-turns-ideas-into-everyday-solutions-at-the-emerging-tech-lab/",
+      "section": "buy",
+      "source": "bambu-lab",
+      "source_name": "拓竹博客",
+      "summary": "Custom 3D-printed devices from the Emerging Tech Lab help Elizabeth and Ray cook, hike, and fish again.",
+      "text": "Custom 3D-printed devices from the Emerging Tech Lab help Elizabeth and Ray cook, hike, and fish again.",
+      "time": "2026-12-07T06:34:24+00:00",
+      "title": "Designing together: how 3D printing turns ideas into everyday solutions at the Emerging Tech Lab"
+    },
+    {
       "category": "看展活动",
       "day": "",
       "id": "trial-d4a5f183bc44c1b962e9",
