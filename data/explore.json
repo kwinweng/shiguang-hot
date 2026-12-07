@@ -1,6 +1,20 @@
 {
   "messages": [
     {
+      "category": "看展活动",
+      "day": "",
+      "id": "trial-d4a5f183bc44c1b962e9",
+      "image": "",
+      "link": "https://www.douban.com/event/37830475/",
+      "section": "play",
+      "source": "douban-events",
+      "source_name": "豆瓣同城·北京本周",
+      "summary": "",
+      "text": "",
+      "time": "",
+      "title": "【万达五棵松脱口秀】爆笑嘻哈笑咖脱口秀|爆笑解压专场|周一至周日持续爆笑| 极致解压|即兴戏剧|喜剧大赛|十二月天天爆笑"
+    },
+    {
       "category": "软件与 App",
       "day": "2026-12-07",
       "id": "trial-e35d8af6b08e633bf4e0",

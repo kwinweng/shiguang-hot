@@ -5014,8 +5014,24 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-07T12:42:01+08:00",
+      "last_update": "2026-12-07T13:36:01+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-07",
+          "hot": false,
+          "hour": "2026-12-07 13:00",
+          "id": "dc07ba3a3cb2875f5fb1",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33568",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "中国公安部网安局周日发文，超过六成受检企业在AI训练数据的来源、标注或使用方面存在问题，另有200余款AI服务未落实网络安全等级保护制度，反映行业合规建设仍有明显短板。\n\n在训练数据管理方面，检查发现，头部大模型厂商将外包数据标注人员的资质审核、培训等完全交由供应商管理，自身既不掌握相关情况，也未作监督。部分企业的安全管理制度也与实际运行情况存在显著落差，包括隐私协议与实际操作不符、未明确告知用户信息采集范围，以及未单独取得用户授权同意等。另有200余款AI服务缺少网络安全等级保护测评、定级或备案证明。\n\n—— 联合早报",
+          "text": "中国公安部网安局周日发文，超过六成受检企业在AI训练数据的来源、标注或使用方面存在问题，另有200余款AI服务未落实网络安全等级保护制度，反映行业合规建设仍有明显短板。\n\n在训练数据管理方面，检查发现，头部大模型厂商将外包数据标注人员的资质审核、培训等完全交由供应商管理，自身既不掌握相关情况，也未作监督。部分企业的安全管理制度也与实际运行情况存在显著落差，包括隐私协议与实际操作不符、未明确告知用户信息采集范围，以及未单独取得用户授权同意等。另有200余款AI服务缺少网络安全等级保护测评、定级或备案证明。\n\n—— 联合早报",
+          "time": "2026-12-07T13:36:01+08:00",
+          "title": "逾六成受检企业AI训练数据存在合规问题",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-07",
@@ -25562,10 +25578,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 145,
+      "seven_day_count": 146,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 8,
+      "today_count": 9,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -28448,8 +28464,56 @@
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-07T12:35:12+08:00",
+      "last_update": "2026-12-07T13:50:05+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-07",
+          "hot": false,
+          "hour": "2026-12-07 13:00",
+          "id": "c03b446bef25f7520387",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497542",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "沪指、深成指午后均跌超1%，创业板指跌超3%，全市场超4200股下跌",
+          "text": "沪指、深成指午后均跌超1%，创业板指跌超3%，全市场超4200股下跌",
+          "time": "2026-12-07T13:50:05+08:00",
+          "title": "沪指、深成指午后均跌超1%，创业板指跌超3%，全市场超4200股下跌",
+          "type": "telegram"
+        },
+        {
+          "category": "财经",
+          "day": "2026-12-07",
+          "hot": false,
+          "hour": "2026-12-07 13:00",
+          "id": "a022f64225bd06dd82a1",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497541",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "台交所加权股价指数收跌5.07%报38886.28点",
+          "text": "台交所加权股价指数收跌5.07%报38886.28点",
+          "time": "2026-12-07T13:40:05+08:00",
+          "title": "台交所加权股价指数收跌5.07%报38886.28点",
+          "type": "telegram"
+        },
+        {
+          "category": "财经",
+          "day": "2026-12-07",
+          "hot": false,
+          "hour": "2026-12-07 13:00",
+          "id": "81d66300cc45f6d8e441",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497540",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "创业板指跌超2%，算力硬件、机器人、化工、半导体等方向跌幅居前，沪深京三市下跌个股近4000只",
+          "text": "创业板指跌超2%，算力硬件、机器人、化工、半导体等方向跌幅居前，沪深京三市下跌个股近4000只",
+          "time": "2026-12-07T13:05:06+08:00",
+          "title": "创业板指跌超2%，算力硬件、机器人、化工、半导体等方向跌幅居前，沪深京三市下跌个股近4000只",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-07",
@@ -70420,10 +70484,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 212,
+      "seven_day_count": 215,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 18,
+      "today_count": 21,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
@@ -124600,8 +124664,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-07T12:19:00+08:00",
+      "last_update": "2026-12-07T13:38:45+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-07",
+          "hot": false,
+          "hour": "2026-12-07 13:00",
+          "id": "15255dfe2225a9afea52",
+          "image": "media/zaihuapd/45612_1.webp",
+          "link": "https://t.me/zaihuapd/45612",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "🤖 纽约时报评论：RSA 风波是又一场「假 AI 恐慌」，沉默比谣言更伤人\n\n纽约时报文章称，判定最近的 Anthropic RSA 风波是又一轮「假 AI 恐慌」。事情起于传闻：一项还在禁发期内的数学研究，据说能攻破 RSA 加密——银行、医院、通信网络都靠它。周日凌晨，Anthropic 一名安全工程师关联了一个预告「即将发布声明」的站点，风波就此烧起来。\n\n评论的核心观点是：对懂行的人来说，线索早就指向虚惊一场，真正让局面失控的是 Anthropic 的沉默。 公司不解释，政府就接连表态，网上有人呼吁立刻采取极端措施，地方电视台甚至认真讨论「Anthropic 是不是把互联网弄坏了，可能永远坏了」。\n\n评论由此提出两点主张：AI 公司在涉及公共安全的传闻上有说明义务，不该让外界靠猜；监管更不能被一轮又一轮的恐慌推着走，需要的是透明和问责，而不是情绪化立法。文章发出后，Yann LeCun、Steven Pinker 等人转发赞同，也有人反驳，争论集中在 AI 实验室到底该公开到什么程度。\n\n纽约时报\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "🤖 纽约时报评论：RSA 风波是又一场「假 AI 恐慌」，沉默比谣言更伤人\n\n纽约时报文章称，判定最近的 Anthropic RSA 风波是又一轮「假 AI 恐慌」。事情起于传闻：一项还在禁发期内的数学研究，据说能攻破 RSA 加密——银行、医院、通信网络都靠它。周日凌晨，Anthropic 一名安全工程师关联了一个预告「即将发布声明」的站点，风波就此烧起来。\n\n评论的核心观点是：对懂行的人来说，线索早就指向虚惊一场，真正让局面失控的是 Anthropic 的沉默。 公司不解释，政府就接连表态，网上有人呼吁立刻采取极端措施，地方电视台甚至认真讨论「Anthropic 是不是把互联网弄坏了，可能永远坏了」。\n\n评论由此提出两点主张：AI 公司在涉及公共安全的传闻上有说明义务，不该让外界靠猜；监管更不能被一轮又一轮的恐慌推着走，需要的是透明和问责，而不是情绪化立法。文章发出后，Yann LeCun、Steven Pinker 等人转发赞同，也有人反驳，争论集中在 AI 实验室到底该公开到什么程度。\n\n纽约时报\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-07T13:38:45+08:00",
+          "title": "（友情提示：慎点图片，来自原文） 本文作为讨论，下面为文章大概的总结",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-07",
@@ -129200,7 +129280,7 @@
           "hot": false,
           "hour": "2026-11-23 14:00",
           "id": "b2058b998508d8db1f93",
-          "image": "media/zaihuapd/45311_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45311",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -144092,10 +144172,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 143,
+      "seven_day_count": 144,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 6,
+      "today_count": 7,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -149132,8 +149212,24 @@
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-07T11:51:17+08:00",
+      "last_update": "2026-12-07T13:09:58+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-07",
+          "hot": false,
+          "hour": "2026-12-07 13:00",
+          "id": "645290effb5e6903e580",
+          "image": "media/OneMillion_AI/6397_1.webp",
+          "link": "https://t.me/OneMillion_AI/6397",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "谷歌旗下 Antigravity 在桌面端 v2.38.0 上线了上下文可视化面板。负责人 Varun Mohan 发帖说，更大的模型上下文窗口并不代表质量更好，反而可能纯粹多烧额度，但团队还是想把这些数据摊开，提高应用内的透明度。\n\n开启后，对话框右下角会多出一个进度圆环。点开就能看到系统指令、工具清单、对话本身和剩余空间各占多少。\n\n以 Gemini 4 Neon High 为例，上下文上限为 512K token。一条新对话刚起手时，指令与工具已经占了 14.8K，连同 125 token 的对话共占 3%。\n\n目前这个面板已向 Antigravity 个人版开放，但默认处于关闭状态，需要用户手动开启（此前只有命令行版本支持用指令查看）。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "text": "谷歌旗下 Antigravity 在桌面端 v2.38.0 上线了上下文可视化面板。负责人 Varun Mohan 发帖说，更大的模型上下文窗口并不代表质量更好，反而可能纯粹多烧额度，但团队还是想把这些数据摊开，提高应用内的透明度。\n\n开启后，对话框右下角会多出一个进度圆环。点开就能看到系统指令、工具清单、对话本身和剩余空间各占多少。\n\n以 Gemini 4 Neon High 为例，上下文上限为 512K token。一条新对话刚起手时，指令与工具已经占了 14.8K，连同 125 token 的对话共占 3%。\n\n目前这个面板已向 Antigravity 个人版开放，但默认处于关闭状态，需要用户手动开启（此前只有命令行版本支持用指令查看）。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-07T13:09:58+08:00",
+          "title": "Antigravity桌面端上线上下文面板，负责人称更大窗口不等于更高质量",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-07",
@@ -153044,7 +153140,7 @@
           "hot": false,
           "hour": "2026-11-23 13:00",
           "id": "fa180f14ff6958c08dc7",
-          "image": "media/OneMillion_AI/6101_1.webp",
+          "image": "",
           "link": "https://t.me/OneMillion_AI/6101",
           "source": "OneMillion_AI",
           "source_name": "动察Beating AI News",
@@ -162592,10 +162688,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 124,
+      "seven_day_count": 125,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 5,
+      "today_count": 6,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
