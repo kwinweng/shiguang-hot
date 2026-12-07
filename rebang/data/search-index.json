@@ -1,8 +1,8 @@
 {
  "schema": "rebang.search-index/1",
- "publication_id": "106a2a09862d750b1000dd55add31246453051d1ee79a70c782755856330d8ab",
+ "publication_id": "df554f63e733243beafba31c482c2a02ab52287a5e0a2043cd03f15747e15820",
  "timezone": "Asia/Shanghai",
- "generated_at": "2026-12-08T02:12:43+08:00",
+ "generated_at": "2026-12-08T03:11:47+08:00",
  "entries": [
   {
    "id": "github-trending:unslothai/unsloth",
@@ -12,7 +12,7 @@
    "source_name": "GitHub Trending",
    "title": "unslothai/unsloth · 用于运行和训练大语言模型及扩散模型的本地界面。支持GGUF、MLX、Qwen4、DeepSeek-V4.1、MiniMax-H3、Gemma 4、FLUX等。",
    "summary": "用于运行和训练大语言模型及扩散模型的本地界面。支持GGUF、MLX、Qwen4、DeepSeek-V4.1、MiniMax-H3、Gemma 4、FLUX等。",
-   "published_at": "2026-12-08T02:11:45+08:00",
+   "published_at": "2026-12-08T03:11:18+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -31,7 +31,7 @@
    "source_name": "GitHub Trending",
    "title": "tt-a1i/archify · 将任何想法、计划或代码库转化为交互式图表或单页答案：10种图表类型、架构诊断、故事视频和 PR 演示。一个适用于 Claude Code、Codex、Cursor 等的 Agent Skill。",
    "summary": "将任何想法、计划或代码库转化为交互式图表或单页答案：10种图表类型、架构诊断、故事视频和 PR 演示。一个适用于 Claude Code、Codex、Cursor 等的 Agent Skill。",
-   "published_at": "2026-12-08T02:11:45+08:00",
+   "published_at": "2026-12-08T03:11:18+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -50,7 +50,7 @@
    "source_name": "GitHub Trending",
    "title": "thesysdev/openui · 生成式 UI 的开放标准",
    "summary": "生成式 UI 的开放标准",
-   "published_at": "2026-12-08T02:11:45+08:00",
+   "published_at": "2026-12-08T03:11:18+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -69,7 +69,7 @@
    "source_name": "GitHub Trending",
    "title": "magnitudedev/magnitude · 开源推理引擎，将模型分布到你的 GPU、内存和固态硬盘上，使其能在日常的 Mac 和 PC 上运行。支持 Apple Silicon、NVIDIA、AMD、Intel，或仅使用 CPU。",
    "summary": "开源推理引擎，将模型分布到你的 GPU、内存和固态硬盘上，使其能在日常的 Mac 和 PC 上运行。支持 Apple Silicon、NVIDIA、AMD、Intel，或仅使用 CPU。",
-   "published_at": "2026-12-08T02:11:45+08:00",
+   "published_at": "2026-12-08T03:11:18+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -88,7 +88,7 @@
    "source_name": "GitHub Trending",
    "title": "lukasz-madon/awesome-remote-job · 一份精选的优质远程工作与资源清单。灵感来自 https://github.com/vinta/awesome-python",
    "summary": "一份精选的优质远程工作与资源清单。灵感来自 https://github.com/vinta/awesome-python",
-   "published_at": "2026-12-08T02:11:45+08:00",
+   "published_at": "2026-12-08T03:11:18+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -107,7 +107,7 @@
    "source_name": "GitHub Trending",
    "title": "jundot/omlx · 面向 Apple Silicon 的 LLM 推理服务器，支持连续批处理与 SSD 缓存——可从 macOS 菜单栏进行管理",
    "summary": "面向 Apple Silicon 的 LLM 推理服务器，支持连续批处理与 SSD 缓存——可从 macOS 菜单栏进行管理",
-   "published_at": "2026-12-08T02:11:45+08:00",
+   "published_at": "2026-12-08T03:11:18+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -126,7 +126,7 @@
    "source_name": "GitHub Trending",
    "title": "jesdga95/basalt · 针对 NVIDIA Blackwell 优化的本地推理引擎",
    "summary": "针对 NVIDIA Blackwell 优化的本地推理引擎",
-   "published_at": "2026-12-08T02:11:45+08:00",
+   "published_at": "2026-12-08T03:11:18+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -138,25 +138,6 @@
    "original_summary": ""
   },
   {
-   "id": "github-trending:jackwener/OpenCLI",
-   "kind": "news",
-   "channel": "tools",
-   "source_id": "github-trending",
-   "source_name": "GitHub Trending",
-   "title": "jackwener/OpenCLI · 将任何网站变成 CLI，并通过 AI 代理使用你已登录的浏览器。",
-   "summary": "将任何网站变成 CLI，并通过 AI 代理使用你已登录的浏览器。",
-   "published_at": "2026-12-08T02:11:45+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": null,
-   "display_title": "jackwener/OpenCLI · 将任何网站变成 CLI，并通过 AI 代理使用你已登录的浏览器。",
-   "display_summary": "将任何网站变成 CLI，并通过 AI 代理使用你已登录的浏览器。",
-   "translation_title": "jackwener/OpenCLI · 将任何网站变成 CLI，并通过 AI 代理使用你已登录的浏览器。",
-   "translation_summary": "将任何网站变成 CLI，并通过 AI 代理使用你已登录的浏览器。",
-   "original_title": "",
-   "original_summary": ""
-  },
-  {
    "id": "github-trending:flectar/mail",
    "kind": "news",
    "channel": "tools",
@@ -164,7 +145,7 @@
    "source_name": "GitHub Trending",
    "title": "flectar/mail · 从零开始为速度而打造。Flectar Mail提供原生性能、即时启动，空闲时仅占用约20 MB私有内存。",
    "summary": "从零开始为速度而打造。Flectar Mail提供原生性能、即时启动，空闲时仅占用约20 MB私有内存。",
-   "published_at": "2026-12-08T02:11:45+08:00",
+   "published_at": "2026-12-08T03:11:18+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -183,7 +164,7 @@
    "source_name": "GitHub Trending",
    "title": "bitcoin/bitcoin · Bitcoin Core 集成/暂存树",
    "summary": "Bitcoin Core 集成/暂存树",
-   "published_at": "2026-12-08T02:11:45+08:00",
+   "published_at": "2026-12-08T03:11:18+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -202,7 +183,7 @@
    "source_name": "GitHub Trending",
    "title": "avelino/awesome-go · 一份精选的优质 Go 框架、库和软件清单",
    "summary": "一份精选的优质 Go 框架、库和软件清单",
-   "published_at": "2026-12-08T02:11:45+08:00",
+   "published_at": "2026-12-08T03:11:18+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -221,7 +202,7 @@
    "source_name": "GitHub Trending",
    "title": "RinDig/icm-architect · 智能体技能：将任何流程、想法或问题设计成一个ICM工作区（以文件夹结构作为智能体架构），或将现有文件夹重构为这样的工作区",
    "summary": "智能体技能：将任何流程、想法或问题设计成一个ICM工作区（以文件夹结构作为智能体架构），或将现有文件夹重构为这样的工作区",
-   "published_at": "2026-12-08T02:11:45+08:00",
+   "published_at": "2026-12-08T03:11:18+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -240,7 +221,7 @@
    "source_name": "GitHub Trending",
    "title": "Niko1221/Strata · 在任何消费级硬件上运行大型 AI 模型：Windows / Linux / Mac 一键安装。Strata 推理引擎支持所有 Intel、AMD、Nvidia 和 Apple 硬件。",
    "summary": "在任何消费级硬件上运行大型 AI 模型：Windows / Linux / Mac 一键安装。Strata 推理引擎支持所有 Intel、AMD、Nvidia 和 Apple 硬件。",
-   "published_at": "2026-12-08T02:11:45+08:00",
+   "published_at": "2026-12-08T03:11:18+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -259,7 +240,7 @@
    "source_name": "GitHub Trending",
    "title": "Infisical/infisical · Infisical 是一个用于保护机密、证书、访问权限和 AI 智能体的开源平台。",
    "summary": "Infisical 是一个用于保护机密、证书、访问权限和 AI 智能体的开源平台。",
-   "published_at": "2026-12-08T02:11:45+08:00",
+   "published_at": "2026-12-08T03:11:18+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -278,7 +259,7 @@
    "source_name": "GitHub Trending",
    "title": "ChromeDevTools/chrome-devtools-mcp · 面向编码代理的 Chrome DevTools",
    "summary": "面向编码代理的 Chrome DevTools",
-   "published_at": "2026-12-08T02:11:45+08:00",
+   "published_at": "2026-12-08T03:11:18+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -297,7 +278,7 @@
    "source_name": "GitHub Trending",
    "title": "BitterSecurity/Decepticon · 红队自主黑客代理",
    "summary": "红队自主黑客代理",
-   "published_at": "2026-12-08T02:11:45+08:00",
+   "published_at": "2026-12-08T03:11:18+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -305,6 +286,50 @@
    "display_summary": "红队自主黑客代理",
    "translation_title": "BitterSecurity/Decepticon · 红队自主黑客代理",
    "translation_summary": "红队自主黑客代理",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "blog-six-colors:https://sixcolors.com/?p=42619",
+   "kind": "post",
+   "channel": null,
+   "source_id": "blog-six-colors",
+   "source_name": "Six Colors",
+   "title": "无需任何静态画面即可迁移你的 Apple TV",
+   "summary": "“变砖”长期以来一直是电子行业的术语。其起源是一个自然的类比：如果你的设备停止工作且无法恢复，那它和一块砖头没什么两样。…",
+   "published_at": "2026-12-08T02:00:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://i0.wp.com/sixcolors.com/wp-content/uploads/2025/06/glenn-shaferbrown.png?ssl=1&w=1380&quality=90",
+    "width": 1360,
+    "height": 778
+   },
+   "display_title": "无需任何静态画面即可迁移你的 Apple TV",
+   "display_summary": "“变砖”长期以来一直是电子行业的术语。其起源是一个自然的类比：如果你的设备停止工作且无法恢复，那它和一块砖头没什么两样。…",
+   "translation_title": "无需任何静态画面即可迁移你的 Apple TV",
+   "translation_summary": "“变砖”长期以来一直是电子行业的术语。其起源是一个自然的类比：如果你的设备停止工作且无法恢复，那它和一块砖头没什么两样。…",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cmvg2ljp9lrdo#0",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "黄仁勋绯闻延误财务申报，英伟达股价进一步下跌",
+   "summary": "这家芯片制造商表示，这些弱点与黄仁勋的婚外情及其他政策违规行为有关。",
+   "published_at": "2026-12-08T01:49:22+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/cc9e/live/fcdb04b0-f255-11f1-a7b6-7f8dac36caa4.jpg"
+   },
+   "display_title": "黄仁勋绯闻延误财务申报，英伟达股价进一步下跌",
+   "display_summary": "这家芯片制造商表示，这些弱点与黄仁勋的婚外情及其他政策违规行为有关。",
+   "translation_title": "黄仁勋绯闻延误财务申报，英伟达股价进一步下跌",
+   "translation_summary": "这家芯片制造商表示，这些弱点与黄仁勋的婚外情及其他政策违规行为有关。",
    "original_title": "",
    "original_summary": ""
   },
@@ -364,6 +389,48 @@
    "display_summary": "又快到一年的年末，各家品牌的开店节奏仍然没有放下来。在咖啡店这一块，最近也继续有新店在亮相，其中有城市首店，也有品牌首店，或者是有独特的选址和特殊的身份，来看看它们都有着怎样的设计，我们可以得到怎样的体验。 南京首店开启，这会是蓝瓶咖啡快速扩张的开始吗？ 12 月 4 日，Blue Bottle Coffee 蓝瓶咖啡位于南京德基广场一期负一层的新店正式开幕，这是蓝瓶在南京的首家门店。蓝瓶已经有…",
    "translation_title": "",
    "translation_summary": "",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "bbc-world:https://www.bbc.co.uk/news/articles/ckg5r44qr111o#1",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "南非前足球明星在约翰内斯堡被发现遇害",
+   "summary": "姆恩戈梅尼的妻子在无法联系到他后，对他的失踪发出了警报。",
+   "published_at": "2026-12-08T01:16:57+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/5d63/live/99961960-f25c-11f1-96a0-edd3735fea89.jpg"
+   },
+   "display_title": "南非前足球明星在约翰内斯堡被发现遇害",
+   "display_summary": "姆恩戈梅尼的妻子在无法联系到他后，对他的失踪发出了警报。",
+   "translation_title": "南非前足球明星在约翰内斯堡被发现遇害",
+   "translation_summary": "姆恩戈梅尼的妻子在无法联系到他后，对他的失踪发出了警报。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "cna-world:https://www.channelnewsasia.com/world/zelenskyy-russia-ukraine-uk-visit-burnham-weakest-6618186",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "cna-world",
+   "source_name": "CNA International",
+   "title": "泽连斯基称俄罗斯“目前在战场上处于多年来最虚弱的状态”",
+   "summary": "乌克兰总统弗拉基米尔·泽连斯基在对英国进行突访期间发表了上述言论，此行旨在“加强”与伦敦的合作。",
+   "published_at": "2026-12-08T00:39:26+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://dam.mediacorp.sg/image/upload/s--AUtzWcQZ--/f_auto,q_auto/c_fill,g_auto,h_468,w_830/v1/mediacorp/cna/image/2026/12/08/afp_20261207_d9qj4ac_v1_midres_britainukrainediplomacy.jpg?itok=DNOHL8w0"
+   },
+   "display_title": "泽连斯基称俄罗斯“目前在战场上处于多年来最虚弱的状态”",
+   "display_summary": "乌克兰总统弗拉基米尔·泽连斯基在对英国进行突访期间发表了上述言论，此行旨在“加强”与伦敦的合作。",
+   "translation_title": "泽连斯基称俄罗斯“目前在战场上处于多年来最虚弱的状态”",
+   "translation_summary": "乌克兰总统弗拉基米尔·泽连斯基在对英国进行突访期间发表了上述言论，此行旨在“加强”与伦敦的合作。",
    "original_title": "",
    "original_summary": ""
   },
@@ -429,6 +496,27 @@
    "display_summary": "人工智能正重塑美国科技行业的工作节奏，却未如预期般减轻员工负担。TechEquity 最新发布的报告指出，在受访的美国在职科技从业者中，高达 78% 的人表示 AI 增加了工作压力。由于企业普遍提高了对效率的期望，71% 的受访者反映项目交付周期被迫缩短，59% 的人感到实际工作量变大；与此同时，76% 的在职者担忧 AI 将动摇自身的工作保障。 本次调查共访问 373 名科技从业者，其中约三分之一已被裁员。在被裁群体中，47% 的人认为企业对 AI 所谓前景的追捧促成了裁员。而在求职端，81% 的失业受访者称，曾在应聘过程中遭遇 AI 筛选或简历被系统自动拒绝。 Theregister 🌸…",
    "translation_title": "",
    "translation_summary": "",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "dw-world:80161468",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "dw-world",
+   "source_name": "DW World",
+   "title": "俾路支武装活动会损害巴基斯坦的吸引外资努力吗？",
+   "summary": "巴基斯坦当局希望吸引更多投资者参与采矿和基础设施项目，但最近发生的一起武装分子袭击事件严峻地提醒了人们安全风险的存在。",
+   "published_at": "2026-12-07T23:54:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://static.dw.com/image/62562102_605.jpg"
+   },
+   "display_title": "俾路支武装活动会损害巴基斯坦的吸引外资努力吗？",
+   "display_summary": "巴基斯坦当局希望吸引更多投资者参与采矿和基础设施项目，但最近发生的一起武装分子袭击事件严峻地提醒了人们安全风险的存在。",
+   "translation_title": "俾路支武装活动会损害巴基斯坦的吸引外资努力吗？",
+   "translation_summary": "巴基斯坦当局希望吸引更多投资者参与采矿和基础设施项目，但最近发生的一起武装分子袭击事件严峻地提醒了人们安全风险的存在。",
    "original_title": "",
    "original_summary": ""
   },
@@ -803,6 +891,27 @@
    "original_summary": ""
   },
   {
+   "id": "npr-world:https://www.npr.org/2026/12/07/g-s1-157819/malaysia-deports-1-450-myanmar-nationals-including-children-despite-safety-fears",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "npr-world",
+   "source_name": "NPR World",
+   "title": "马来西亚驱逐1450名缅甸公民，包括儿童，尽管存在安全担忧",
+   "summary": "马来西亚内政部表示，此举旨在解决拘留中心过度拥挤的问题并降低成本。联合国和人权组织批评了这一决定，理由是缅甸的安全担忧。",
+   "published_at": "2026-12-07T21:51:42+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://npr.brightspotcdn.com/dims3/default/strip/false/crop/5000x3333+0+0/resize/1100/quality/50/format/webp/?url=https%3A%2F%2Fnpr-production-npr.s3.us-east-1.amazonaws.com%2Fbrightspot%2Fc1%2F90%2F46f727e84f2d91705e5cd83f868f%2Fap26341078283525.jpg"
+   },
+   "display_title": "马来西亚驱逐1450名缅甸公民，包括儿童，尽管存在安全担忧",
+   "display_summary": "马来西亚内政部表示，此举旨在解决拘留中心过度拥挤的问题并降低成本。联合国和人权组织批评了这一决定，理由是缅甸的安全担忧。",
+   "translation_title": "马来西亚驱逐1450名缅甸公民，包括儿童，尽管存在安全担忧",
+   "translation_summary": "马来西亚内政部表示，此举旨在解决拘留中心过度拥挤的问题并降低成本。联合国和人权组织批评了这一决定，理由是缅甸的安全担忧。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
    "id": "FinanceNewsDaily:497561",
    "kind": "news",
    "channel": "finance",
@@ -841,6 +950,27 @@
    "original_summary": ""
   },
   {
+   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cmd71jr7p5qzo#0",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "巴黎圣母院大教堂揭幕新彩绘玻璃窗",
+   "summary": "新窗户替换了19世纪60年代的窗户，那些窗户在2019年摧毁大教堂大部分区域的火灾中未受损。",
+   "published_at": "2026-12-07T21:43:25+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/2fcd/live/b184ff50-f243-11f1-9dd6-fbf6818d6ef3.jpg"
+   },
+   "display_title": "巴黎圣母院大教堂揭幕新彩绘玻璃窗",
+   "display_summary": "新窗户替换了19世纪60年代的窗户，那些窗户在2019年摧毁大教堂大部分区域的火灾中未受损。",
+   "translation_title": "巴黎圣母院大教堂揭幕新彩绘玻璃窗",
+   "translation_summary": "新窗户替换了19世纪60年代的窗户，那些窗户在2019年摧毁大教堂大部分区域的火灾中未受损。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
    "id": "FinanceNewsDaily:497560",
    "kind": "news",
    "channel": "finance",
@@ -875,6 +1005,69 @@
    "display_summary": "社交媒体应用 X 已从中国区苹果应用商店App store下架。此前 X 可在中国区正常安装和更新，且能够购买会员。 不过苹果用户依然可以在应用商店通过登录外区AppleID的方式获取该应用。",
    "translation_title": "",
    "translation_summary": "",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "dw-world:80159131",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "dw-world",
+   "source_name": "DW World",
+   "title": "塔利班镇压迫使阿富汗女性从事非正式工作",
+   "summary": "数百万阿富汗女性在塔利班统治下面临日益减少的机会。然而，一些人正通过手工艺品、地毯编织和小本生意来维持生计、养家糊口。",
+   "published_at": "2026-12-07T21:15:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://static.dw.com/image/77332394_605.jpg"
+   },
+   "display_title": "塔利班镇压迫使阿富汗女性从事非正式工作",
+   "display_summary": "数百万阿富汗女性在塔利班统治下面临日益减少的机会。然而，一些人正通过手工艺品、地毯编织和小本生意来维持生计、养家糊口。",
+   "translation_title": "塔利班镇压迫使阿富汗女性从事非正式工作",
+   "translation_summary": "数百万阿富汗女性在塔利班统治下面临日益减少的机会。然而，一些人正通过手工艺品、地毯编织和小本生意来维持生计、养家糊口。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "bbc-world:https://www.bbc.co.uk/news/articles/c6n839em4570o#0",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "艾森科特的计划可能让他成为以色列下一任总理——但这是一场赌博",
+   "summary": "分裂的议会必须在未来七天内通过一场不稳定的信任投票，批准加迪·艾森科特的新政府。",
+   "published_at": "2026-12-07T21:10:26+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/0262/live/bc554ac0-f239-11f1-a094-5fdc692f3e33.jpg"
+   },
+   "display_title": "艾森科特的计划可能让他成为以色列下一任总理——但这是一场赌博",
+   "display_summary": "分裂的议会必须在未来七天内通过一场不稳定的信任投票，批准加迪·艾森科特的新政府。",
+   "translation_title": "艾森科特的计划可能让他成为以色列下一任总理——但这是一场赌博",
+   "translation_summary": "分裂的议会必须在未来七天内通过一场不稳定的信任投票，批准加迪·艾森科特的新政府。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "dw-world:80158989",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "dw-world",
+   "source_name": "DW World",
+   "title": "德中外交因贸易紧张与对俄支持问题陷入僵局",
+   "summary": "德国外长正在访问北京，贸易失衡、稀土准入以及中国对俄罗斯的支持成为议程的主要议题。",
+   "published_at": "2026-12-07T21:09:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://static.dw.com/image/80155006_605.jpg"
+   },
+   "display_title": "德中外交因贸易紧张与对俄支持问题陷入僵局",
+   "display_summary": "德国外长正在访问北京，贸易失衡、稀土准入以及中国对俄罗斯的支持成为议程的主要议题。",
+   "translation_title": "德中外交因贸易紧张与对俄支持问题陷入僵局",
+   "translation_summary": "德国外长正在访问北京，贸易失衡、稀土准入以及中国对俄罗斯的支持成为议程的主要议题。",
    "original_title": "",
    "original_summary": ""
   },
@@ -1240,6 +1433,48 @@
    "original_summary": ""
   },
   {
+   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cjx2rvdd3w3yo#1",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "德国“白虎”网络性侵者被判九年以上监禁",
+   "summary": "被告在网上被指控多项罪行，包括胁迫一名13岁少年在直播中自杀。",
+   "published_at": "2026-12-07T19:52:38+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/661f/live/aa428600-ab5d-11f0-b0f1-8b73bbc9408d.jpg"
+   },
+   "display_title": "德国“白虎”网络性侵者被判九年以上监禁",
+   "display_summary": "被告在网上被指控多项罪行，包括胁迫一名13岁少年在直播中自杀。",
+   "translation_title": "德国“白虎”网络性侵者被判九年以上监禁",
+   "translation_summary": "被告在网上被指控多项罪行，包括胁迫一名13岁少年在直播中自杀。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "bbc-world:https://www.bbc.co.uk/news/videos/cwy7r1y5k0vvo#2",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "一年后，澳大利亚青少年如何看待社交媒体禁令？",
+   "summary": "BBC 采访了悉尼和布里斯班的青少年，了解在16岁以下社交媒体禁令实施一年后，他们认为该禁令是否奏效。",
+   "published_at": "2026-12-07T19:51:28+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/cbe3/live/39db7d00-f205-11f1-99b6-a35a62fa4264.jpg"
+   },
+   "display_title": "一年后，澳大利亚青少年如何看待社交媒体禁令？",
+   "display_summary": "BBC 采访了悉尼和布里斯班的青少年，了解在16岁以下社交媒体禁令实施一年后，他们认为该禁令是否奏效。",
+   "translation_title": "一年后，澳大利亚青少年如何看待社交媒体禁令？",
+   "translation_summary": "BBC 采访了悉尼和布里斯班的青少年，了解在16岁以下社交媒体禁令实施一年后，他们认为该禁令是否奏效。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
    "id": "FinanceNewsDaily:497558",
    "kind": "news",
    "channel": "finance",
@@ -1278,6 +1513,27 @@
    "original_summary": ""
   },
   {
+   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cmz9d05ypvzqo#1",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "失踪12年的MH370航班搜寻工作重启，家属仍抱有希望",
+   "summary": "马来西亚航空公司的客机于 2014 年失踪，引发了航空史上规模最大的搜索行动之一。",
+   "published_at": "2026-12-07T19:28:46+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/8c3d/live/d0809f00-f1de-11f1-be28-a7c392c6bd17.jpg"
+   },
+   "display_title": "失踪12年的MH370航班搜寻工作重启，家属仍抱有希望",
+   "display_summary": "马来西亚航空公司的客机于 2014 年失踪，引发了航空史上规模最大的搜索行动之一。",
+   "translation_title": "失踪12年的MH370航班搜寻工作重启，家属仍抱有希望",
+   "translation_summary": "马来西亚航空公司的客机于 2014 年失踪，引发了航空史上规模最大的搜索行动之一。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
    "id": "weibo-1560906700:5373570769488833",
    "kind": "post",
    "channel": null,
@@ -1301,6 +1557,48 @@
    "original_summary": ""
   },
   {
+   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cqvg20m43ld3o#1",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "最后几位二战纳瓦霍密码译员之一去世",
+   "summary": "托马斯·贝盖是数百名纳瓦霍人之一，他们用自己的语言创建并部署了一种日本人无法破解的密码。",
+   "published_at": "2026-12-07T19:16:10+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/4846/live/16c41320-f220-11f1-805c-8fbfca3a3de6.jpg"
+   },
+   "display_title": "最后几位二战纳瓦霍密码译员之一去世",
+   "display_summary": "托马斯·贝盖是数百名纳瓦霍人之一，他们用自己的语言创建并部署了一种日本人无法破解的密码。",
+   "translation_title": "最后几位二战纳瓦霍密码译员之一去世",
+   "translation_summary": "托马斯·贝盖是数百名纳瓦霍人之一，他们用自己的语言创建并部署了一种日本人无法破解的密码。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "bbc-world:https://www.bbc.co.uk/news/articles/c60rkxvdvp54o#1",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "巴基斯坦指责印度间谍机构策划铜矿袭击",
+   "summary": "印度否认参与此次造成八人死亡的袭击，称相关说法“毫无根据”。",
+   "published_at": "2026-12-07T19:11:22+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/31e9/live/f1f6ef50-f200-11f1-a167-498c6a0dbb76.jpg"
+   },
+   "display_title": "巴基斯坦指责印度间谍机构策划铜矿袭击",
+   "display_summary": "印度否认参与此次造成八人死亡的袭击，称相关说法“毫无根据”。",
+   "translation_title": "巴基斯坦指责印度间谍机构策划铜矿袭击",
+   "translation_summary": "印度否认参与此次造成八人死亡的袭击，称相关说法“毫无根据”。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
    "id": "zaihuapd:45618",
    "kind": "news",
    "channel": "tech-ai",
@@ -1320,6 +1618,27 @@
    "display_summary": "12 月 7 日，安全公司 FearsOff 联合创始人兼 CTO Kirill Firsov 与研究人员 h4x0r_dz 披露，Telegram 存在一项高危远程代码执行（RCE）漏洞。攻击者可发送特制音频消息，在用户点击播放后执行恶意代码，甚至窃取设备数据。演示视频中，macOS 版 Telegram 播放音频后直接启动了系统计算器，以验证代码执行能力。 研究人员称，该漏洞影响 iOS、Android 及桌面端，Telegram 安全团队已确认发布修复补丁。漏洞可能与开源多媒体处理库 FFmpeg 有关，研究过程中还使用了 AI Agent 辅助漏洞挖掘。目前具体漏洞成因、受影响版本范围…",
    "translation_title": "",
    "translation_summary": "",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "dw-world:80143413",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "dw-world",
+   "source_name": "DW World",
+   "title": "阿萨德下台两年后的叙利亚：有进展，但障碍依然存在",
+   "summary": "阿萨德独裁统治结束两年后，叙利亚新领导层获得了国际认可和重建援助。但在国内，安全、司法、政治和人权方面的问题依然存在。",
+   "published_at": "2026-12-07T19:07:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://static.dw.com/image/80069783_605.jpg"
+   },
+   "display_title": "阿萨德下台两年后的叙利亚：有进展，但障碍依然存在",
+   "display_summary": "阿萨德独裁统治结束两年后，叙利亚新领导层获得了国际认可和重建援助。但在国内，安全、司法、政治和人权方面的问题依然存在。",
+   "translation_title": "阿萨德下台两年后的叙利亚：有进展，但障碍依然存在",
+   "translation_summary": "阿萨德独裁统治结束两年后，叙利亚新领导层获得了国际认可和重建援助。但在国内，安全、司法、政治和人权方面的问题依然存在。",
    "original_title": "",
    "original_summary": ""
   },
@@ -1442,6 +1761,48 @@
    "display_summary": "如果你现在用 AI Agent 写代码、做产品，依然停留在“把 90 天的活压缩到 30 天”，那你可能根本没摸到今天模型真正的能力上限，甚至正在用最快的速度制造“规模化垃圾”。 这是 Addy Osmani（ Anthropic Claude Code 核心团队成员）最新发表的长文《Your Ambition is your Agent's Bottleneck》（你的野心，才是你的 Agent…",
    "translation_title": "",
    "translation_summary": "",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cje39dnq1lplo#1",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "美军称霍尔木兹附近被击落的战斗机系“友军误击”事件",
+   "summary": "这架F-16战斗机被另一架美国飞机意外瞄准后，飞行员弹射逃生，并被一艘无人机船救起。",
+   "published_at": "2026-12-07T18:49:32+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/e679/live/351d9be0-f1ba-11f1-99a1-253766e7ad8b.jpg"
+   },
+   "display_title": "美军称霍尔木兹附近被击落的战斗机系“友军误击”事件",
+   "display_summary": "这架F-16战斗机被另一架美国飞机意外瞄准后，飞行员弹射逃生，并被一艘无人机船救起。",
+   "translation_title": "美军称霍尔木兹附近被击落的战斗机系“友军误击”事件",
+   "translation_summary": "这架F-16战斗机被另一架美国飞机意外瞄准后，飞行员弹射逃生，并被一艘无人机船救起。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "bbc-world:https://www.bbc.co.uk/news/articles/c60mdjxzvrero#1",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "OpenAI老板称美国政府希望就安全风险与AI公司加强联系",
+   "summary": "此番言论是在 OpenAI 和 Anthropic 发表声明称其 AI 模型发现安全系统存在漏洞之后作出的。",
+   "published_at": "2026-12-07T18:47:52+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/1f7a/live/3e0916c0-f229-11f1-9783-c7064e7ae82a.jpg"
+   },
+   "display_title": "OpenAI老板称美国政府希望就安全风险与AI公司加强联系",
+   "display_summary": "此番言论是在 OpenAI 和 Anthropic 发表声明称其 AI 模型发现安全系统存在漏洞之后作出的。",
+   "translation_title": "OpenAI老板称美国政府希望就安全风险与AI公司加强联系",
+   "translation_summary": "此番言论是在 OpenAI 和 Anthropic 发表声明称其 AI 模型发现安全系统存在漏洞之后作出的。",
    "original_title": "",
    "original_summary": ""
   },
@@ -1917,6 +2278,27 @@
    "display_summary": "马斯克透露，眼下外界给他们开出的大型高速互联 GPU 集群租金高得让人咋舌，连他自己都觉得「几乎有点过分」。 两天前他刚提到，SpaceX 看到的行情冷热分化，降价的只是 5000 卡以下、对网速不敏感的零散小集群，能跑大模型训练的大型集群租金其实在大幅上涨。 这次他转发了英伟达早期投资人、对冲基金 Atreides Management 创始人 Gavin Baker 的分析，用来解释大型集群为何这么值钱。Gavin Baker 贴出 Anthropic 与 OpenAI 近日公开的预训练损失曲线，两家未发布的内部模型损失值还在加速下降（数值越低说明底座越强）。这说明砸钱训模型依然划算，花钱…",
    "translation_title": "",
    "translation_summary": "",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "bbc-world:https://www.bbc.co.uk/news/articles/c57427wxm38go#3",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "飞机停飞、债务攀升：印度香料航空能否重返蓝天？",
+   "summary": "在亏损加剧和航班屡次取消的情况下，香料航空自12月5日起停飞六天。",
+   "published_at": "2026-12-07T17:15:47+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/98cf/live/73635570-f219-11f1-805c-8fbfca3a3de6.jpg"
+   },
+   "display_title": "飞机停飞、债务攀升：印度香料航空能否重返蓝天？",
+   "display_summary": "在亏损加剧和航班屡次取消的情况下，香料航空自12月5日起停飞六天。",
+   "translation_title": "飞机停飞、债务攀升：印度香料航空能否重返蓝天？",
+   "translation_summary": "在亏损加剧和航班屡次取消的情况下，香料航空自12月5日起停飞六天。",
    "original_title": "",
    "original_summary": ""
   },
@@ -3588,6 +3970,27 @@
    "original_summary": ""
   },
   {
+   "id": "cna-world:https://www.channelnewsasia.com/business/us-stocks-begin-23-hour-trading-6608686",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "cna-world",
+   "source_name": "CNA International",
+   "title": "美股开启23小时交易，华尔街进入新时代",
+   "summary": "市场参与者表示，交易时间从此前每天16小时（包括盘前和盘后时段）延长，很可能预示着全球将转向全天候、每周7天、每天24小时的股票交易。",
+   "published_at": "2026-12-07T10:41:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://dam.mediacorp.sg/image/upload/s--UrgL_QgU--/fl_relative,g_south_east,l_mediacorp:cna:watermark:2024-04:reuters_1,w_0.1/f_auto,q_auto/c_fill,g_auto,h_468,w_830/v1/one-cms/core/2026-11-23T224454Z_2_LYNXNPEMAM0M9_RTROPTP_3_USA-STOCKS-CLOSE.JPG?itok=4zX8IzWA"
+   },
+   "display_title": "美股开启23小时交易，华尔街进入新时代",
+   "display_summary": "市场参与者表示，交易时间从此前每天16小时（包括盘前和盘后时段）延长，很可能预示着全球将转向全天候、每周7天、每天24小时的股票交易。",
+   "translation_title": "美股开启23小时交易，华尔街进入新时代",
+   "translation_summary": "市场参与者表示，交易时间从此前每天16小时（包括盘前和盘后时段）延长，很可能预示着全球将转向全天候、每周7天、每天24小时的股票交易。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
    "id": "weibo-5700099573:5373438393059810",
    "kind": "post",
    "channel": null,
@@ -3802,6 +4205,27 @@
    "original_summary": ""
   },
   {
+   "id": "cna-world:https://www.channelnewsasia.com/business/australia-woolworths-customer-data-published-online-cyber-attack-6608581",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "cna-world",
+   "source_name": "CNA International",
+   "title": "澳大利亚伍尔沃斯称网络攻击后有客户数据样本被发布到网上",
+   "summary": "网络攻击和勒索软件事件正日益扰乱世界各地的公司，黑客窃取敏感数据并造成运营中断。",
+   "published_at": "2026-12-07T09:46:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://dam.mediacorp.sg/image/upload/s--3xJYO7Vt--/fl_relative,g_south_east,l_mediacorp:cna:watermark:2024-04:reuters_1,w_0.1/f_auto,q_auto/c_fill,g_auto,h_468,w_830/v1/one-cms/core/2026-12-07T014623Z_1_LYNXMPEMB6036_RTROPTP_3_WOOLWORTHS-GROUP-CYBER.JPG?itok=OTsWJYu-"
+   },
+   "display_title": "澳大利亚伍尔沃斯称网络攻击后有客户数据样本被发布到网上",
+   "display_summary": "网络攻击和勒索软件事件正日益扰乱世界各地的公司，黑客窃取敏感数据并造成运营中断。",
+   "translation_title": "澳大利亚伍尔沃斯称网络攻击后有客户数据样本被发布到网上",
+   "translation_summary": "网络攻击和勒索软件事件正日益扰乱世界各地的公司，黑客窃取敏感数据并造成运营中断。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
    "id": "freechinese:113808",
    "kind": "news",
    "channel": "current",
@@ -3882,6 +4306,48 @@
    "display_summary": "两名知情人士对路透社称，美国国家安全局（NSA）正考虑限制 AI 公司的密码学研究，包括要求研究人员持安全许可，并让 NSA 优先查看 AI 破解密码的重大发现。谷歌、OpenAI 和 Anthropic 已应 NSA 要求暂停此类研究。 若要求安全许可，这将是 1990 年代以来美国最严格的密码技术限制。OpenAI 和 Anthropic 周六称，放缓正当研究无法阻止对手取得类似发现。 路透社 🌸 科技圈· 茶馆 · 投稿",
    "translation_title": "",
    "translation_summary": "",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "macrumors:https://www.macrumors.com/2026/12/06/apple-not-fundamentally-rebuilding-ios/",
+   "kind": "news",
+   "channel": "digital",
+   "source_id": "macrumors",
+   "source_name": "MacRumors",
+   "title": "克雷格·费德里吉对“从根本上重建 iOS”曾“表示反对”",
+   "summary": "据彭博社的Mark Gurman称，苹果今年开始讨论“如何应对新兴的AI智能体世界”。然而，Gurman在今天发布的《Power On》时事通讯中表示，苹果软件工程主管Craig Federighi“在内部反对从根本上重建……的想法”。",
+   "published_at": "2026-12-07T09:20:18+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://images.macrumors.com/article-new/2026/12/iOS-27-on-iPhones.jpg"
+   },
+   "display_title": "克雷格·费德里吉对“从根本上重建 iOS”曾“表示反对”",
+   "display_summary": "据彭博社的Mark Gurman称，苹果今年开始讨论“如何应对新兴的AI智能体世界”。然而，Gurman在今天发布的《Power On》时事通讯中表示，苹果软件工程主管Craig Federighi“在内部反对从根本上重建……的想法”。",
+   "translation_title": "克雷格·费德里吉对“从根本上重建 iOS”曾“表示反对”",
+   "translation_summary": "据彭博社的Mark Gurman称，苹果今年开始讨论“如何应对新兴的AI智能体世界”。然而，Gurman在今天发布的《Power On》时事通讯中表示，苹果软件工程主管Craig Federighi“在内部反对从根本上重建……的想法”。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cq39g790rmngo#3",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "新剧情线与霍格沃茨新角落——《哈利·波特》演员谈新电视节目",
+   "summary": "BBC 在片场与新哈利·波特电视剧的明星们坐下来交谈。",
+   "published_at": "2026-12-07T09:20:04+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/e99b/live/c909f320-f21a-11f1-99a1-253766e7ad8b.jpg"
+   },
+   "display_title": "新剧情线与霍格沃茨新角落——《哈利·波特》演员谈新电视节目",
+   "display_summary": "BBC 在片场与新哈利·波特电视剧的明星们坐下来交谈。",
+   "translation_title": "新剧情线与霍格沃茨新角落——《哈利·波特》演员谈新电视节目",
+   "translation_summary": "BBC 在片场与新哈利·波特电视剧的明星们坐下来交谈。",
    "original_title": "",
    "original_summary": ""
   },
@@ -4303,6 +4769,27 @@
    "original_summary": ""
   },
   {
+   "id": "bbc-world:https://www.bbc.co.uk/news/videos/cmx2rveez66ko#2",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "艾森科特要成为以色列下一任总理，还面临哪些障碍？",
+   "summary": "加迪·艾森科特告诉以色列总统伊萨克·赫尔佐格，他已准备好组建政府。BBC的Jon Donnison解释了仍存在哪些障碍。",
+   "published_at": "2026-12-07T06:51:59+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/7db6/live/b28a6dc0-f209-11f1-a094-5fdc692f3e33.png"
+   },
+   "display_title": "艾森科特要成为以色列下一任总理，还面临哪些障碍？",
+   "display_summary": "加迪·艾森科特告诉以色列总统伊萨克·赫尔佐格，他已准备好组建政府。BBC的Jon Donnison解释了仍存在哪些障碍。",
+   "translation_title": "艾森科特要成为以色列下一任总理，还面临哪些障碍？",
+   "translation_summary": "加迪·艾森科特告诉以色列总统伊萨克·赫尔佐格，他已准备好组建政府。BBC的Jon Donnison解释了仍存在哪些障碍。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
    "id": "FinanceNewsDaily:497525",
    "kind": "news",
    "channel": "finance",
@@ -4495,6 +4982,48 @@
    "original_summary": ""
   },
   {
+   "id": "bbc-world:https://www.bbc.co.uk/news/videos/cq8j4k87k0l2o#2",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "观看：龙卷风袭击美国南部各州造成的破坏",
+   "summary": "据报道，得克萨斯州、阿肯色州、路易斯安那州和密西西比州出现了多起龙卷风。",
+   "published_at": "2026-12-07T05:27:27+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/febd/live/bc624050-f1bb-11f1-a094-5fdc692f3e33.jpg"
+   },
+   "display_title": "观看：龙卷风袭击美国南部各州造成的破坏",
+   "display_summary": "据报道，得克萨斯州、阿肯色州、路易斯安那州和密西西比州出现了多起龙卷风。",
+   "translation_title": "观看：龙卷风袭击美国南部各州造成的破坏",
+   "translation_summary": "据报道，得克萨斯州、阿肯色州、路易斯安那州和密西西比州出现了多起龙卷风。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "cna-world:https://www.channelnewsasia.com/world/american-f16-jet-brought-down-strait-hormuz-6608216",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "cna-world",
+   "source_name": "CNA International",
+   "title": "美军称又一架美国飞机在霍尔木兹海峡附近击落美国F-16战机",
+   "summary": "",
+   "published_at": "2026-12-07T05:15:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://dam.mediacorp.sg/image/upload/s--n0yPKmAA--/f_auto,q_auto/c_fill,g_auto,h_468,w_830/v1/mediacorp/cna/image/2026/12/07/afp_20261111_d74x72h_v1_highres_cyprusdefencesecurity.jpg?itok=HK217lii"
+   },
+   "display_title": "美军称又一架美国飞机在霍尔木兹海峡附近击落美国F-16战机",
+   "display_summary": "",
+   "translation_title": "美军称又一架美国飞机在霍尔木兹海峡附近击落美国F-16战机",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
    "id": "youtube-UCBJycsmduvYEL83R_U4JriQ:m4sSThxGQL4",
    "kind": "post",
    "channel": null,
@@ -4514,6 +5043,237 @@
    "display_summary": "Moto Signature 27出人意料地堪称今年最好的手机之一。在Best Buy完成你最后的节日购物，请访问https://creatorlink.shop/4jXyrqT（联盟链接）摩托罗拉…",
    "translation_title": "摩托罗拉……回来了？",
    "translation_summary": "Moto Signature 27出人意料地堪称今年最好的手机之一。在Best Buy完成你最后的节日购物，请访问https://creatorlink.shop/4jXyrqT（联盟链接）摩托罗拉…",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "npr-world:https://www.npr.org/2026/12/06/nx-s1-6064107/israel-new-prime-minister-eisenkot",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "npr-world",
+   "source_name": "NPR World",
+   "title": "加迪·艾森科特将出任以色列下一任总理。以下是需要了解的内容",
+   "summary": "以色列反对党领袖加迪·艾森科特表示，他已获得足够支持组建联合政府，为议会投票铺平道路，届时他将成为以色列第15任总理。",
+   "published_at": "2026-12-07T04:46:57+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://npr.brightspotcdn.com/dims3/default/strip/false/crop/8640x5760+0+0/resize/1100/quality/50/format/webp/?url=https%3A%2F%2Fnpr-production-npr.s3.us-east-1.amazonaws.com%2Fbrightspot%2Fcd%2F7c%2F8b6e09f44b40a7df369c45eca911%2Fap26314454336678.jpg"
+   },
+   "display_title": "加迪·艾森科特将出任以色列下一任总理。以下是需要了解的内容",
+   "display_summary": "以色列反对党领袖加迪·艾森科特表示，他已获得足够支持组建联合政府，为议会投票铺平道路，届时他将成为以色列第15任总理。",
+   "translation_title": "加迪·艾森科特将出任以色列下一任总理。以下是需要了解的内容",
+   "translation_summary": "以色列反对党领袖加迪·艾森科特表示，他已获得足够支持组建联合政府，为议会投票铺平道路，届时他将成为以色列第15任总理。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "cna-world:https://www.channelnewsasia.com/world/gadi-eisonkot-new-government-unseat-netanyahu-6608166",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "cna-world",
+   "source_name": "CNA International",
+   "title": "以色列的艾森科特宣布组建新政府，势将取代内塔尼亚胡",
+   "summary": "以色列前军方负责人加迪·艾森科特押注自己能够组建少数派政府，仅依靠其中右翼政党“亚沙尔”及盟友赢得的47个席位。",
+   "published_at": "2026-12-07T03:35:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://dam.mediacorp.sg/image/upload/s--I58oOdBN--/c_crop,h_1125,w_2000,x_0,y_210/fl_relative,g_south_east,l_mediacorp:cna:watermark:2024-04:reuters_1,w_0.1/f_auto,q_auto/c_fill,g_auto,h_468,w_830/v1/mediacorp/cna/image/2026/12/07/gadi_eisenkot_israel.jpg?itok=kX6arcCS"
+   },
+   "display_title": "以色列的艾森科特宣布组建新政府，势将取代内塔尼亚胡",
+   "display_summary": "以色列前军方负责人加迪·艾森科特押注自己能够组建少数派政府，仅依靠其中右翼政党“亚沙尔”及盟友赢得的47个席位。",
+   "translation_title": "以色列的艾森科特宣布组建新政府，势将取代内塔尼亚胡",
+   "translation_summary": "以色列前军方负责人加迪·艾森科特押注自己能够组建少数派政府，仅依靠其中右翼政党“亚沙尔”及盟友赢得的47个席位。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "cna-world:https://www.channelnewsasia.com/world/volodymyr-zelenskyy-vist-uk-andy-burnham-6608131",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "cna-world",
+   "source_name": "CNA International",
+   "title": "泽连斯基访问英国，旨在“加强”合作",
+   "summary": "",
+   "published_at": "2026-12-07T03:19:44+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://dam.mediacorp.sg/image/upload/s--XXjceJvE--/f_auto,q_auto/c_fill,g_auto,h_468,w_830/v1/mediacorp/cna/image/2026/12/07/afp_20261014_d3ar89y_v1_highres_britainukraineconflictdiplomacy.jpg?itok=1ph0R3di"
+   },
+   "display_title": "泽连斯基访问英国，旨在“加强”合作",
+   "display_summary": "",
+   "translation_title": "泽连斯基访问英国，旨在“加强”合作",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cxq6ejrddn1vo#1",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "冈比亚总统在激烈选举中赢得第三个任期",
+   "summary": "结果显示，阿达马·巴罗以微弱优势击败其主要对手、前副总统乌赛努·达尔博。",
+   "published_at": "2026-12-07T02:53:33+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/f076/live/6c6ddc00-f19b-11f1-83d1-754153def42c.jpg"
+   },
+   "display_title": "冈比亚总统在激烈选举中赢得第三个任期",
+   "display_summary": "结果显示，阿达马·巴罗以微弱优势击败其主要对手、前副总统乌赛努·达尔博。",
+   "translation_title": "冈比亚总统在激烈选举中赢得第三个任期",
+   "translation_summary": "结果显示，阿达马·巴罗以微弱优势击败其主要对手、前副总统乌赛努·达尔博。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "cna-world:https://www.channelnewsasia.com/sport/manchester-city-financial-fair-play-appeal-6608101",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "cna-world",
+   "source_name": "CNA International",
+   "title": "曼城上诉裁决定于2027年，英超公布完整判决",
+   "summary": "曼城将面临严厉制裁，除非他们推翻有关其利用“虚假”合同操纵财务超过12亿美元的裁决。",
+   "published_at": "2026-12-07T02:53:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://dam.mediacorp.sg/image/upload/s--UhO1ZKJz--/c_crop,h_449,w_799,x_1,y_68/fl_relative,g_south_east,l_mediacorp:cna:watermark:2024-04:reuters_1,w_0.1/f_auto,q_auto/c_fill,g_auto,h_468,w_830/v1/one-cms/core/2026-12-06T142236Z_1_LYNXMPEMB508Y_RTROPTP_3_SOCCER-ENGLAND-MCI-BHA.JPG?itok=4-d9E4Lp"
+   },
+   "display_title": "曼城上诉裁决定于2027年，英超公布完整判决",
+   "display_summary": "曼城将面临严厉制裁，除非他们推翻有关其利用“虚假”合同操纵财务超过12亿美元的裁决。",
+   "translation_title": "曼城上诉裁决定于2027年，英超公布完整判决",
+   "translation_summary": "曼城将面临严厉制裁，除非他们推翻有关其利用“虚假”合同操纵财务超过12亿美元的裁决。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "cna-world:https://www.channelnewsasia.com/world/saudi-arabia-houthi-strike-skyscraper-riyadh-6608086",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "cna-world",
+   "source_name": "CNA International",
+   "title": "胡塞武装袭击沙特首都中心的一座摩天大楼",
+   "summary": "沙特当局和联军表示，也门胡塞武装用无人机袭击了利雅得的费萨尔iah大厦，造成损坏但无人员伤亡。",
+   "published_at": "2026-12-07T02:19:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://dam.mediacorp.sg/image/upload/s--irFCkFe0--/c_crop,h_1125,w_1999,x_1,y_207/f_auto,q_auto/c_fill,g_auto,h_468,w_830/v1/mediacorp/cna/image/2026/12/07/afp_20170607_pc2te_v1_highres_saudidailylife.jpg?itok=_odEqRg2"
+   },
+   "display_title": "胡塞武装袭击沙特首都中心的一座摩天大楼",
+   "display_summary": "沙特当局和联军表示，也门胡塞武装用无人机袭击了利雅得的费萨尔iah大厦，造成损坏但无人员伤亡。",
+   "translation_title": "胡塞武装袭击沙特首都中心的一座摩天大楼",
+   "translation_summary": "沙特当局和联军表示，也门胡塞武装用无人机袭击了利雅得的费萨尔iah大厦，造成损坏但无人员伤亡。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "bbc-world:https://www.bbc.co.uk/news/articles/c804w3w6el56o#1",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "民主党参议院领袖查克·舒默将不会在2028年寻求连任",
+   "summary": "即将上任的参议院多数党领袖于 1974 年首次当选公职，他表示“这里就是我交接接力棒的地方”。",
+   "published_at": "2026-12-07T02:02:44+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/9d75/live/ac9cdcb0-f1b2-11f1-99a1-253766e7ad8b.jpg"
+   },
+   "display_title": "民主党参议院领袖查克·舒默将不会在2028年寻求连任",
+   "display_summary": "即将上任的参议院多数党领袖于 1974 年首次当选公职，他表示“这里就是我交接接力棒的地方”。",
+   "translation_title": "民主党参议院领袖查克·舒默将不会在2028年寻求连任",
+   "translation_summary": "即将上任的参议院多数党领袖于 1974 年首次当选公职，他表示“这里就是我交接接力棒的地方”。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "cna-world:https://www.channelnewsasia.com/world/france-teen-right-vote-election-protest-6608071",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "cna-world",
+   "source_name": "CNA International",
+   "title": "法国青少年要求 16 岁获得投票权",
+   "summary": "法国总理塞巴斯蒂安·勒科尔尼称这场辩论“崇高”。",
+   "published_at": "2026-12-07T01:56:07+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://dam.mediacorp.sg/image/upload/s--bW9lhz2n--/fl_relative,g_south_east,l_mediacorp:cna:watermark:2024-04:reuters_1,w_0.1/f_auto,q_auto/c_fill,g_auto,h_468,w_830/v1/one-cms/core/2026-12-03T103721Z_2_LYNXMPEMB20U4_RTROPTP_3_BUSINESS-AI-MACRON.JPG?itok=B7txLn_w"
+   },
+   "display_title": "法国青少年要求 16 岁获得投票权",
+   "display_summary": "法国总理塞巴斯蒂安·勒科尔尼称这场辩论“崇高”。",
+   "translation_title": "法国青少年要求 16 岁获得投票权",
+   "translation_summary": "法国总理塞巴斯蒂安·勒科尔尼称这场辩论“崇高”。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "cna-world:https://www.channelnewsasia.com/world/uk-migration-small-boats-record-6608031",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "cna-world",
+   "source_name": "CNA International",
+   "title": "官方数据：2026 年单日创纪录，823 名移民乘小船抵达英国",
+   "summary": "入境人数仍比2025年下降超过三分之一，2026年迄今已有25,109人完成了这段艰险的渡海旅程。",
+   "published_at": "2026-12-07T01:15:32+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://dam.mediacorp.sg/image/upload/s--aGq3whu5--/fl_relative,g_south_east,l_one-cms:core:watermark:ap_data-1,w_0.1/f_auto,q_auto/c_fill,g_auto,h_468,w_830/v1/one-cms/core/britain_migration_99708.jpg?itok=n2k3MDmk"
+   },
+   "display_title": "官方数据：2026 年单日创纪录，823 名移民乘小船抵达英国",
+   "display_summary": "入境人数仍比2025年下降超过三分之一，2026年迄今已有25,109人完成了这段艰险的渡海旅程。",
+   "translation_title": "官方数据：2026 年单日创纪录，823 名移民乘小船抵达英国",
+   "translation_summary": "入境人数仍比2025年下降超过三分之一，2026年迄今已有25,109人完成了这段艰险的渡海旅程。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "npr-world:https://www.npr.org/2026/12/06/g-s1-157736/skyscraper-saudi-arabia-capital-iran-backed-houthis",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "npr-world",
+   "source_name": "NPR World",
+   "title": "沙特阿拉伯首都一栋摩天大楼遭伊朗支持的胡塞武装声称发动的袭击击中",
+   "summary": "沙特阿拉伯首都的一栋摩天大楼周日遭到驻扎在邻国也门的伊朗支持的胡塞武装袭击，这是叛军近期在伊朗战争最新战线上的又一次高调袭击。",
+   "published_at": "2026-12-07T01:13:38+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://npr.brightspotcdn.com/dims3/default/strip/false/crop/2500x1666+0+0/resize/1100/quality/50/format/webp/?url=https%3A%2F%2Fnpr-production-npr.s3.us-east-1.amazonaws.com%2Fbrightspot%2F97%2F55%2F0e1f00e24e7d958922104540c7bb%2Fap26340598133361.jpg"
+   },
+   "display_title": "沙特阿拉伯首都一栋摩天大楼遭伊朗支持的胡塞武装声称发动的袭击击中",
+   "display_summary": "沙特阿拉伯首都的一栋摩天大楼周日遭到驻扎在邻国也门的伊朗支持的胡塞武装袭击，这是叛军近期在伊朗战争最新战线上的又一次高调袭击。",
+   "translation_title": "沙特阿拉伯首都一栋摩天大楼遭伊朗支持的胡塞武装声称发动的袭击击中",
+   "translation_summary": "沙特阿拉伯首都的一栋摩天大楼周日遭到驻扎在邻国也门的伊朗支持的胡塞武装袭击，这是叛军近期在伊朗战争最新战线上的又一次高调袭击。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "cna-world:https://www.channelnewsasia.com/world/iran-women-motorbike-licence-hijab-legal-6608001",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "cna-world",
+   "source_name": "CNA International",
+   "title": "伊朗称女性可以考取摩托车驾照，但必须佩戴头巾",
+   "summary": "这一变化出台之前，驾照仅向男性发放，使女性处于法律灰色地带，她们即使没有过错也往往要为事故承担责任。",
+   "published_at": "2026-12-07T00:22:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://dam.mediacorp.sg/image/upload/s--jqtw24FH--/c_crop,h_449,w_799,x_1,y_66/fl_relative,g_south_east,l_mediacorp:cna:watermark:2024-04:reuters_1,w_0.1/f_auto,q_auto/c_fill,g_auto,h_468,w_830/v1/one-cms/core/2026-12-06T135659Z_1_LYNXMPEMB508M_RTROPTP_3_IRAN-WOMEN-MOTORCYCLE.JPG?itok=ZpEi7bOy"
+   },
+   "display_title": "伊朗称女性可以考取摩托车驾照，但必须佩戴头巾",
+   "display_summary": "这一变化出台之前，驾照仅向男性发放，使女性处于法律灰色地带，她们即使没有过错也往往要为事故承担责任。",
+   "translation_title": "伊朗称女性可以考取摩托车驾照，但必须佩戴头巾",
+   "translation_summary": "这一变化出台之前，驾照仅向男性发放，使女性处于法律灰色地带，她们即使没有过错也往往要为事故承担责任。",
    "original_title": "",
    "original_summary": ""
   },
@@ -4590,6 +5350,27 @@
    "display_summary": "美东时间今晚（6日）9点，也就是北京时间明天（7日）上午10点， #美国 #纳斯达克 交易所将正式启动每周五个交易日、每天23小时的交易机制，也就是通宵交易模式。意味着全球不同时区的投资者有更长时间参与美股市场交易。此前，纳斯达克的常规交易时段为美东时间上午9点半至下午4点，算上盘前和盘后交易，纳斯达克一天可以交易16小时。按照新安排，美东时间晚上8点盘后交易结束，晚上9点开启隔夜交易，持续至次日凌晨3点55分。由此，纳斯达克进入每周五天、每天近23小时的交易模式。 按冬令时换算，纳斯达克首个隔夜交易时段从北京时间12月7日上午10点持续到下午4点55分，与A股上午10点至11点半、下午1点至…",
    "translation_title": "",
    "translation_summary": "",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "npr-world:https://www.npr.org/2026/12/06/nx-s1-6067055/israeli-strike-kills-hamas-military-chief-in-gaza",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "npr-world",
+   "source_name": "NPR World",
+   "title": "以色列空袭击毙加沙哈马斯军事首领",
+   "summary": "此次袭击发生之际，特朗普政府的和平委员会正试图推进一项计划，让哈马斯解除武装、以色列军队撤出该地区。",
+   "published_at": "2026-12-06T22:55:35+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://npr.brightspotcdn.com/dims3/default/strip/false/crop/6720x4480+0+0/resize/1100/quality/50/format/webp/?url=https%3A%2F%2Fnpr-production-npr.s3.us-east-1.amazonaws.com%2Fbrightspot%2F2b%2F2e%2Fd92930f34e16bc136ee849a9e837%2Fimg-1180.JPG"
+   },
+   "display_title": "以色列空袭击毙加沙哈马斯军事首领",
+   "display_summary": "此次袭击发生之际，特朗普政府的和平委员会正试图推进一项计划，让哈马斯解除武装、以色列军队撤出该地区。",
+   "translation_title": "以色列空袭击毙加沙哈马斯军事首领",
+   "translation_summary": "此次袭击发生之际，特朗普政府的和平委员会正试图推进一项计划，让哈马斯解除武装、以色列军队撤出该地区。",
    "original_title": "",
    "original_summary": ""
   },
@@ -4842,6 +5623,27 @@
    "display_summary": "SK 海力士决定明年暂停生产其于 2023 年率先实现全球量产的 24 GB LPDDR5X 移动内存。受 DRAM 价格持续上涨影响，智能手机厂商的内存采购成本大幅攀升，已普遍放弃推出高价位 24 GB 内存机型，转而采用 12 GB 至 16 GB 主流配置。 SK 海力士方面表示，移动端 24 GB 封装产品将按客户需求灵活供应，只要客户有订单便可随时恢复量产。不过业内分析认为，当前内存涨价已严重挤压手机厂商利润空间，短期内重启该规格大规模量产的难度较大。 每日经济新闻 🌸 科技圈· 茶馆 · 投稿",
    "translation_title": "",
    "translation_summary": "",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "bbc-world:https://www.bbc.co.uk/news/videos/c893rw3wkpwxo#2",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "邦迪海滩枪击案一周年，澳大利亚举行纪念",
+   "summary": "在犹太教光明节期间，数千人聚集在悉尼邦迪海滩。",
+   "published_at": "2026-12-06T21:04:25+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/6e2d/live/0d7dc120-f17c-11f1-99b6-a35a62fa4264.jpg"
+   },
+   "display_title": "邦迪海滩枪击案一周年，澳大利亚举行纪念",
+   "display_summary": "在犹太教光明节期间，数千人聚集在悉尼邦迪海滩。",
+   "translation_title": "邦迪海滩枪击案一周年，澳大利亚举行纪念",
+   "translation_summary": "在犹太教光明节期间，数千人聚集在悉尼邦迪海滩。",
    "original_title": "",
    "original_summary": ""
   },
@@ -5630,6 +6432,27 @@
    "original_summary": ""
   },
   {
+   "id": "npr-world:https://www.npr.org/2026/12/06/g-s1-157722/fire-breaks-out-in-chinese-traffic-tunnel-killing-26",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "npr-world",
+   "source_name": "NPR World",
+   "title": "中国一交通隧道发生火灾，致 26 人死亡",
+   "summary": "中国官方媒体报道，中国东南部一条隧道内一辆卡车起火，困住其他车辆，并导致一辆长途巴士上26名乘客死亡",
+   "published_at": "2026-12-06T17:20:25+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://npr.brightspotcdn.com/dims3/default/strip/false/crop/3444x2296+0+0/resize/1100/quality/50/format/webp/?url=https%3A%2F%2Fnpr-production-npr.s3.us-east-1.amazonaws.com%2Fbrightspot%2Fe6%2Fe8%2Fb447aa4548c781eb79e51c77af74%2Fap26339326546461.jpg"
+   },
+   "display_title": "中国一交通隧道发生火灾，致 26 人死亡",
+   "display_summary": "中国官方媒体报道，中国东南部一条隧道内一辆卡车起火，困住其他车辆，并导致一辆长途巴士上26名乘客死亡",
+   "translation_title": "中国一交通隧道发生火灾，致 26 人死亡",
+   "translation_summary": "中国官方媒体报道，中国东南部一条隧道内一辆卡车起火，困住其他车辆，并导致一辆长途巴士上26名乘客死亡",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
    "id": "x-op7418:2129505681489461264",
    "kind": "post",
    "channel": null,
@@ -5877,6 +6700,27 @@
    "display_summary": "12 月 6 日，经历股价的起伏波动后，MiniMax CEO 闫俊杰复盘了过去一年的表现。在今日 MiniMax2026 伙伴日上，闫俊杰表示，他把过去一年比作一部短剧：年初做出最早的智能体模型，研发一度遇到困难、历经挑战，直到做出 M4 推出后受到外界好评：「路还很长，希望后面有机会和大家一起经历更多。」 谈及 M3 推出后不及预期的原因，闫俊杰认为核心症结在于：当时公司里只有一个部门在做大模型，「既然我们是大模型公司，就应该是整个公司来做这件事。」此后，MiniMax 对组织、技术和基础设施进行针对性重构，让全公司围绕同一个目标运转——把智能推向更前沿，在过去 5 个月，内部唯一在做的就…",
    "translation_title": "",
    "translation_summary": "",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "npr-world:https://www.npr.org/2026/12/06/g-s1-157719/pakistan-accuses-indian-spy-agency-of-orchestrating-deadly-mine-attack",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "npr-world",
+   "source_name": "NPR World",
+   "title": "巴基斯坦指控印度间谍机构策划致命地雷袭击",
+   "summary": "加拿大矿业公司巴里克在武装分子杀害八名人质（包括一名澳大利亚人和两名南非人）后，暂停了其在巴基斯坦的雷科迪克铜金项目运营",
+   "published_at": "2026-12-06T16:53:14+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://npr.brightspotcdn.com/dims3/default/strip/false/crop/3547x2364+0+0/resize/1100/quality/50/format/webp/?url=https%3A%2F%2Fnpr-production-npr.s3.us-east-1.amazonaws.com%2Fbrightspot%2Ff3%2F3a%2Ffd451eab4565afab28d61068fe83%2Fap26340224314247.jpg"
+   },
+   "display_title": "巴基斯坦指控印度间谍机构策划致命地雷袭击",
+   "display_summary": "加拿大矿业公司巴里克在武装分子杀害八名人质（包括一名澳大利亚人和两名南非人）后，暂停了其在巴基斯坦的雷科迪克铜金项目运营",
+   "translation_title": "巴基斯坦指控印度间谍机构策划致命地雷袭击",
+   "translation_summary": "加拿大矿业公司巴里克在武装分子杀害八名人质（包括一名澳大利亚人和两名南非人）后，暂停了其在巴基斯坦的雷科迪克铜金项目运营",
    "original_title": "",
    "original_summary": ""
   },
@@ -6536,6 +7380,48 @@
    "original_summary": ""
   },
   {
+   "id": "dw-world:80150799",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "dw-world",
+   "source_name": "DW World",
+   "title": "德国正拼命寻找其未来的战斗机",
+   "summary": "德国军方需要一款新型战斗机。由于今年早些时候与法国联合开发一款战斗机的计划告吹，德国一直在寻找替代方案。但时间紧迫，代价高昂。",
+   "published_at": "2026-12-06T14:10:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://static.dw.com/image/77483852_605.jpg"
+   },
+   "display_title": "德国正拼命寻找其未来的战斗机",
+   "display_summary": "德国军方需要一款新型战斗机。由于今年早些时候与法国联合开发一款战斗机的计划告吹，德国一直在寻找替代方案。但时间紧迫，代价高昂。",
+   "translation_title": "德国正拼命寻找其未来的战斗机",
+   "translation_summary": "德国军方需要一款新型战斗机。由于今年早些时候与法国联合开发一款战斗机的计划告吹，德国一直在寻找替代方案。但时间紧迫，代价高昂。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "dw-world:80147951",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "dw-world",
+   "source_name": "DW World",
+   "title": "巴罗在冈比亚总统选举中寻求第三个任期",
+   "summary": "民调显示，现任总统阿达马·巴罗有望第三次赢得选举，尽管选民对通货膨胀和该国不稳定的电力供应日益担忧。",
+   "published_at": "2026-12-06T13:56:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://static.dw.com/image/80148011_605.jpg"
+   },
+   "display_title": "巴罗在冈比亚总统选举中寻求第三个任期",
+   "display_summary": "民调显示，现任总统阿达马·巴罗有望第三次赢得选举，尽管选民对通货膨胀和该国不稳定的电力供应日益担忧。",
+   "translation_title": "巴罗在冈比亚总统选举中寻求第三个任期",
+   "translation_summary": "民调显示，现任总统阿达马·巴罗有望第三次赢得选举，尽管选民对通货膨胀和该国不稳定的电力供应日益担忧。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
    "id": "OneMillion_AI:6387",
    "kind": "news",
    "channel": "tech-ai",
@@ -6969,6 +7855,27 @@
    "original_summary": ""
   },
   {
+   "id": "cna-world:https://www.channelnewsasia.com/asia/malaysia-qatar-seeking-expand-defence-cooperation-6607461",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "cna-world",
+   "source_name": "CNA International",
+   "title": "马来西亚、卡塔尔寻求扩大防务合作",
+   "summary": "马来西亚副总理艾哈迈德·扎希德·哈米迪表示，合作领域将包括技术、培训和制造业，并提议明年在吉隆坡举行联合防务合作委员会首次会议。",
+   "published_at": "2026-12-06T11:50:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://dam.mediacorp.sg/image/upload/s--347neXor--/fl_relative,g_south_east,l_mediacorp:cna:watermark:2021-08:cna,w_0.1/f_auto,q_auto/c_fill,g_auto,h_468,w_830/v1/mediacorp/cna/image/2026/01/17/fdz_3115.jpg?itok=02yD4fIk"
+   },
+   "display_title": "马来西亚、卡塔尔寻求扩大防务合作",
+   "display_summary": "马来西亚副总理艾哈迈德·扎希德·哈米迪表示，合作领域将包括技术、培训和制造业，并提议明年在吉隆坡举行联合防务合作委员会首次会议。",
+   "translation_title": "马来西亚、卡塔尔寻求扩大防务合作",
+   "translation_summary": "马来西亚副总理艾哈迈德·扎希德·哈米迪表示，合作领域将包括技术、培训和制造业，并提议明年在吉隆坡举行联合防务合作委员会首次会议。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
    "id": "weibo-1560906700:5373092248945378",
    "kind": "post",
    "channel": null,
@@ -7106,6 +8013,27 @@
    "original_summary": ""
   },
   {
+   "id": "bbc-world:https://www.bbc.co.uk/news/videos/cm93rw6rx0pqo#2",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "BBC 采访目睹胡德堡行刑队处决的记者",
+   "summary": "尼达尔·哈桑已被美国军方行刑队处决，17年前他在得克萨斯州胡德堡陆军基地杀害了13名手无寸铁的人员。",
+   "published_at": "2026-12-06T10:39:16+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/0404/live/58bda5e0-f11f-11f1-99b6-a35a62fa4264.jpg"
+   },
+   "display_title": "BBC 采访目睹胡德堡行刑队处决的记者",
+   "display_summary": "尼达尔·哈桑已被美国军方行刑队处决，17年前他在得克萨斯州胡德堡陆军基地杀害了13名手无寸铁的人员。",
+   "translation_title": "BBC 采访目睹胡德堡行刑队处决的记者",
+   "translation_summary": "尼达尔·哈桑已被美国军方行刑队处决，17年前他在得克萨斯州胡德堡陆军基地杀害了13名手无寸铁的人员。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
    "id": "x-emollick:2129404126593482997",
    "kind": "post",
    "channel": null,
@@ -7207,6 +8135,27 @@
    "display_summary": "《我的世界》官方宣布，“Deep Freeze”更新将于 12 月 8 日上线，新增冰洞生物群系和冻结僵尸变体“frostbite”，后者会向玩家投掷冰球。冰洞中还有冰锥、冰晶，以及站久了会裂开、让人掉进裂隙的脆冰。 更新同时加入浮冰与雪砖方块、整套方解石方块（含柱子），以及由 Hyper Potions 作曲的新音乐唱片和唱片机播放列表功能：在唱片机上方放置箱子并放入多张唱片，即可连续播放。 Minecraft 🌸 科技圈· 茶馆 · 投稿",
    "translation_title": "",
    "translation_summary": "",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "cna-world:https://www.channelnewsasia.com/world/russia-unlikely-weigh-deal-end-ukraine-war-until-spring-cia-chief-says-6607396",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "cna-world",
+   "source_name": "CNA International",
+   "title": "中情局局长称俄罗斯在春季前不太可能考虑结束乌克兰战争的协议",
+   "summary": "中央情报局局长约翰·拉特克利夫表示，克里姆林宫准备战斗整个冬季，而乌克兰则坚守阵地。",
+   "published_at": "2026-12-06T10:27:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://dam.mediacorp.sg/image/upload/s--DGw9TVq---/fl_relative,g_south_east,l_mediacorp:cna:watermark:2024-04:reuters_1,w_0.1/f_auto,q_auto/c_fill,g_auto,h_468,w_830/v1/one-cms/core/2026-12-06T020715Z_1_LYNXMPEMB500Y_RTROPTP_3_USA-DEFENSE.JPG?itok=BGm-vY74"
+   },
+   "display_title": "中情局局长称俄罗斯在春季前不太可能考虑结束乌克兰战争的协议",
+   "display_summary": "中央情报局局长约翰·拉特克利夫表示，克里姆林宫准备战斗整个冬季，而乌克兰则坚守阵地。",
+   "translation_title": "中情局局长称俄罗斯在春季前不太可能考虑结束乌克兰战争的协议",
+   "translation_summary": "中央情报局局长约翰·拉特克利夫表示，克里姆林宫准备战斗整个冬季，而乌克兰则坚守阵地。",
    "original_title": "",
    "original_summary": ""
   },
@@ -7682,6 +8631,27 @@
    "original_summary": ""
   },
   {
+   "id": "cna-world:https://www.channelnewsasia.com/commentary/health-tracker-sleep-wearable-what-important-6604726",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "cna-world",
+   "source_name": "CNA International",
+   "title": "评论：我在可穿戴设备上追踪的健康指标——以及我谨慎对待的那些指标",
+   "summary": "这位健康研究人员表示，健康追踪器的最大价值不在于诊断疾病或将个人健康简化为单一指标。",
+   "published_at": "2026-12-06T06:00:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://dam.mediacorp.sg/image/upload/s--1FgwgwOP--/f_auto,q_auto/c_fill,g_auto,h_468,w_830/person-checking-fitness-tracker_0.jpg?itok=Ya7fUtsF"
+   },
+   "display_title": "评论：我在可穿戴设备上追踪的健康指标——以及我谨慎对待的那些指标",
+   "display_summary": "这位健康研究人员表示，健康追踪器的最大价值不在于诊断疾病或将个人健康简化为单一指标。",
+   "translation_title": "评论：我在可穿戴设备上追踪的健康指标——以及我谨慎对待的那些指标",
+   "translation_summary": "这位健康研究人员表示，健康追踪器的最大价值不在于诊断疾病或将个人健康简化为单一指标。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
    "id": "x-dotey:2129327785533444505",
    "kind": "post",
    "channel": null,
@@ -7779,6 +8749,27 @@
    "display_summary": "@wfouaaad 是的，如果你访问这个网址 URL（?ref=main 获取最新开发版本，&root=1 以 root 身份登录以获取 CSV 导入功能）https://t.co/y6g9iQMxYm",
    "translation_title": "@wfouaaad 是的，如果你访问这个网址 URL（?ref=main 获取最新开发版本，&root=1 以 root 身份登录以获取 CSV 导入功能）https://t.co/y6g9iQMxYm",
    "translation_summary": "@wfouaaad 是的，如果你访问这个网址 URL（?ref=main 获取最新开发版本，&root=1 以 root 身份登录以获取 CSV 导入功能）https://t.co/y6g9iQMxYm",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "dw-world:80147501",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "dw-world",
+   "source_name": "DW World",
+   "title": "巴基斯坦：矿场袭击致8人死亡，其中包括3名外国公民",
+   "summary": "武装分子占领俾路支省一个采矿项目，造成五名巴基斯坦人、一名澳大利亚人和两名南非人死亡。一名巴基斯坦士兵也在交火中丧生，安全部队击毙了全部七名枪手。",
+   "published_at": "2026-12-06T04:01:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://static.dw.com/image/76301867_605.jpg"
+   },
+   "display_title": "巴基斯坦：矿场袭击致8人死亡，其中包括3名外国公民",
+   "display_summary": "武装分子占领俾路支省一个采矿项目，造成五名巴基斯坦人、一名澳大利亚人和两名南非人死亡。一名巴基斯坦士兵也在交火中丧生，安全部队击毙了全部七名枪手。",
+   "translation_title": "巴基斯坦：矿场袭击致8人死亡，其中包括3名外国公民",
+   "translation_summary": "武装分子占领俾路支省一个采矿项目，造成五名巴基斯坦人、一名澳大利亚人和两名南非人死亡。一名巴基斯坦士兵也在交火中丧生，安全部队击毙了全部七名枪手。",
    "original_title": "",
    "original_summary": ""
   },
@@ -8101,6 +9092,27 @@
    "original_summary": ""
   },
   {
+   "id": "dw-world:80135231",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "dw-world",
+   "source_name": "DW World",
+   "title": "亚美尼亚的平等法草案让酷儿公民心存疑虑",
+   "summary": "亚美尼亚的平等法草案首次纳入性取向。虽然总理帕希尼扬表示该法旨在遏制向欧盟的庇护申请，但亚美尼亚酷儿群体警告说，若不执行，几乎不会有任何改变。",
+   "published_at": "2026-12-05T22:44:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://static.dw.com/image/66520525_605.jpg"
+   },
+   "display_title": "亚美尼亚的平等法草案让酷儿公民心存疑虑",
+   "display_summary": "亚美尼亚的平等法草案首次纳入性取向。虽然总理帕希尼扬表示该法旨在遏制向欧盟的庇护申请，但亚美尼亚酷儿群体警告说，若不执行，几乎不会有任何改变。",
+   "translation_title": "亚美尼亚的平等法草案让酷儿公民心存疑虑",
+   "translation_summary": "亚美尼亚的平等法草案首次纳入性取向。虽然总理帕希尼扬表示该法旨在遏制向欧盟的庇护申请，但亚美尼亚酷儿群体警告说，若不执行，几乎不会有任何改变。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
    "id": "pelosi3:30695",
    "kind": "news",
    "channel": "finance",
@@ -8282,6 +9294,27 @@
    "display_summary": "俄罗斯对扎波罗热市艺术家广场发动了一次蓄意、卑劣、残暴且极其冷血的袭击。俄军将一架无人机直接飞向了圣诞树旁的人群。 截至目前，已有5人报告受伤，其中包括两名儿童：一名两岁的女童，以及她还不到一岁的弟弟。目前，两名孩子均已被送往医院，医护人员正在为他们提供必要的医疗救治。",
    "translation_title": "",
    "translation_summary": "",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "dw-world:80149332",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "dw-world",
+   "source_name": "DW World",
+   "title": "英国情报负责人警告：须对 AI 武器威胁“立即行动”",
+   "summary": "军情六处负责人布莱斯·梅特雷韦利在卡塔尔的一个安全论坛上表示，世界应预料到“前方将是一段广泛而复杂的网络混乱时期”。",
+   "published_at": "2026-12-05T21:45:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://static.dw.com/image/80149608_605.jpg"
+   },
+   "display_title": "英国情报负责人警告：须对 AI 武器威胁“立即行动”",
+   "display_summary": "军情六处负责人布莱斯·梅特雷韦利在卡塔尔的一个安全论坛上表示，世界应预料到“前方将是一段广泛而复杂的网络混乱时期”。",
+   "translation_title": "英国情报负责人警告：须对 AI 武器威胁“立即行动”",
+   "translation_summary": "军情六处负责人布莱斯·梅特雷韦利在卡塔尔的一个安全论坛上表示，世界应预料到“前方将是一段广泛而复杂的网络混乱时期”。",
    "original_title": "",
    "original_summary": ""
   },
@@ -9060,6 +10093,27 @@
    "original_summary": ""
   },
   {
+   "id": "itsfoss:6b1289ff75d50d00016c5f9b",
+   "kind": "news",
+   "channel": "tools",
+   "source_id": "itsfoss",
+   "source_name": "It's FOSS",
+   "title": "这家英国公司让我们看到了面向创客的开源GPS手表的希望",
+   "summary": "GPS手表公司Una表示，人们想要构建自己的软件，并已将手表的kernel、SDK和硬件文件放到GitHub上。",
+   "published_at": "2026-12-05T15:24:49+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://itsfoss.com/content/images/2026/12/una-kernel-featured.webp"
+   },
+   "display_title": "这家英国公司让我们看到了面向创客的开源GPS手表的希望",
+   "display_summary": "GPS手表公司Una表示，人们想要构建自己的软件，并已将手表的kernel、SDK和硬件文件放到GitHub上。",
+   "translation_title": "这家英国公司让我们看到了面向创客的开源GPS手表的希望",
+   "translation_summary": "GPS手表公司Una表示，人们想要构建自己的软件，并已将手表的kernel、SDK和硬件文件放到GitHub上。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
    "id": "zaihuapd:45580",
    "kind": "news",
    "channel": "tech-ai",
@@ -9117,6 +10171,27 @@
    "display_summary": "两个处理伤口小经验： ① 前几天开快递的时候，手指被划开了表皮。 以前的经验就是把划破的小表皮扯下来，然后贴个创可贴等待愈合。但前阵子看小红书发现建议不要做撕扯动作，而是把那块小皮贴合回伤口，愈合更快。于是就这样操作了。 果然两天伤口就完全恢复，最后表皮那个位置还是会脱落，但新长出来的皮肤恢复很快。 ② 打磨扭蛋模型时，手指扎了小刺。 肉眼几乎看不见小刺，但一碰那个位置就会有刺痛胀痛感，按照脑瓜里…",
    "translation_title": "",
    "translation_summary": "",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "dw-world:80147589",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "dw-world",
+   "source_name": "DW World",
+   "title": "美国：特朗普任命联合国大使迈克·沃尔兹为新闻秘书",
+   "summary": "前国家安全顾问迈克·沃尔兹被任命为新的白宫发言人。美国总统称这是“世界上任何地方最负盛名的职位之一”。",
+   "published_at": "2026-12-05T14:25:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://static.dw.com/image/79790095_605.jpg"
+   },
+   "display_title": "美国：特朗普任命联合国大使迈克·沃尔兹为新闻秘书",
+   "display_summary": "前国家安全顾问迈克·沃尔兹被任命为新的白宫发言人。美国总统称这是“世界上任何地方最负盛名的职位之一”。",
+   "translation_title": "美国：特朗普任命联合国大使迈克·沃尔兹为新闻秘书",
+   "translation_summary": "前国家安全顾问迈克·沃尔兹被任命为新的白宫发言人。美国总统称这是“世界上任何地方最负盛名的职位之一”。",
    "original_title": "",
    "original_summary": ""
   },
@@ -10907,6 +11982,27 @@
    "original_summary": ""
   },
   {
+   "id": "conversable-economist:https://conversableeconomist.com/?p=26128",
+   "kind": "news",
+   "channel": "finance",
+   "source_id": "conversable-economist",
+   "source_name": "Conversable Economist",
+   "title": "算法定价：三个问题",
+   "summary": "在某些方面，越来越多根据算法定价的企业，其行为方式并没有本质上的不同。在前算法时代，企业通过考察经济状况、目标买家群体以及竞争对手企业的价格来设定（或调整）价格……",
+   "published_at": "2026-12-05T02:46:02+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://secure.gravatar.com/avatar/6544b01d18fd8dbcebcf4d51bb37d76987f2432e0ef04785566c214648307e3c?s=60&d=identicon&r=g"
+   },
+   "display_title": "算法定价：三个问题",
+   "display_summary": "在某些方面，越来越多根据算法定价的企业，其行为方式并没有本质上的不同。在前算法时代，企业通过考察经济状况、目标买家群体以及竞争对手企业的价格来设定（或调整）价格……",
+   "translation_title": "算法定价：三个问题",
+   "translation_summary": "在某些方面，越来越多根据算法定价的企业，其行为方式并没有本质上的不同。在前算法时代，企业通过考察经济状况、目标买家群体以及竞争对手企业的价格来设定（或调整）价格……",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
    "id": "blog-latent-space:urn:latent-space:post:pod_ep_01a2423f-00a7-7042-b956-6713ad184f55",
    "kind": "post",
    "channel": null,
@@ -11162,6 +12258,27 @@
    "display_summary": "@CetinkayaM95929 我建议通过将CSP注入meta HTML标签来运行它们，这样你根本不必检查外部请求，因为它们会被自动阻止 https://t.co/9GXQ2sp38d",
    "translation_title": "@CetinkayaM95929 我建议通过将CSP注入meta HTML标签来运行它们，这样你根本不必检查外部请求，因为它们会被自动阻止 https://t.co/9GXQ2sp38d",
    "translation_summary": "@CetinkayaM95929 我建议通过将CSP注入meta HTML标签来运行它们，这样你根本不必检查外部请求，因为它们会被自动阻止 https://t.co/9GXQ2sp38d",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "android-authority:https://www.androidauthority.com/samsung-galaxy-a18-5g-colors-leak-3743063/",
+   "kind": "news",
+   "channel": "digital",
+   "source_id": "android-authority",
+   "source_name": "Android Authority",
+   "title": "三星 Galaxy A18 5G 或以三种熟悉配色首次亮相",
+   "summary": "这款平价手机预计下个月发布。",
+   "published_at": "2026-12-05T00:45:19+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://secure.gravatar.com/avatar/de57d49533224884cb44d9482c8cffb377003b5789e35d5b5af1b172e306e276?s=96&d=mm&r=g"
+   },
+   "display_title": "三星 Galaxy A18 5G 或以三种熟悉配色首次亮相",
+   "display_summary": "这款平价手机预计下个月发布。",
+   "translation_title": "三星 Galaxy A18 5G 或以三种熟悉配色首次亮相",
+   "translation_summary": "这款平价手机预计下个月发布。",
    "original_title": "",
    "original_summary": ""
   },
@@ -11453,27 +12570,6 @@
    "display_summary": "“别担心他。他看起来不太正经，但他是跟我一起的。” ——杰西卡对伦敦一家高档珠宝店的员工说",
    "translation_title": "“别担心他。他看起来不太正经，但他是跟我一起的。” ——杰西卡对伦敦一家高档珠宝店的员工说",
    "translation_summary": "“别担心他。他看起来不太正经，但他是跟我一起的。” ——杰西卡对伦敦一家高档珠宝店的员工说",
-   "original_title": "",
-   "original_summary": ""
-  },
-  {
-   "id": "blog-hyperallergic:6b0f50a6c675bb000150839e",
-   "kind": "post",
-   "channel": null,
-   "source_id": "blog-hyperallergic",
-   "source_name": "Hyperallergic",
-   "title": "画架前的视角：黛比·劳森",
-   "summary": "“我在不同的工作之间来回切换——制模、打磨、铺设带图案的地毯块。”",
-   "published_at": "2026-12-04T23:53:02+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://storage.ghost.io/c/51/f8/51f871d8-b6be-4a73-b958-0ca4fff0110a/content/images/2026/12/studio-2---Talena-Mascali.jpg"
-   },
-   "display_title": "画架前的视角：黛比·劳森",
-   "display_summary": "“我在不同的工作之间来回切换——制模、打磨、铺设带图案的地毯块。”",
-   "translation_title": "画架前的视角：黛比·劳森",
-   "translation_summary": "“我在不同的工作之间来回切换——制模、打磨、铺设带图案的地毯块。”",
    "original_title": "",
    "original_summary": ""
   },
@@ -12362,6 +13458,27 @@
    "original_summary": ""
   },
   {
+   "id": "pekingnology:https://www.pekingnology.com/p/how-chinese-commentators-view-the",
+   "kind": "news",
+   "channel": "finance",
+   "source_id": "pekingnology",
+   "source_name": "Pekingnology",
+   "title": "中国评论人士如何看待美国国会就黄仁勋的质询",
+   "summary": "来自中国记者、评论员和舆论人物的六种视角，解读议员对英伟达首席执行官的质询。",
+   "published_at": "2026-12-04T18:46:02+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://substackcdn.com/image/fetch/$s_!UNux!,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F2106b353-2bb3-4177-b421-5210d44452ef_2000x1334.webp"
+   },
+   "display_title": "中国评论人士如何看待美国国会就黄仁勋的质询",
+   "display_summary": "来自中国记者、评论员和舆论人物的六种视角，解读议员对英伟达首席执行官的质询。",
+   "translation_title": "中国评论人士如何看待美国国会就黄仁勋的质询",
+   "translation_summary": "来自中国记者、评论员和舆论人物的六种视角，解读议员对英伟达首席执行官的质询。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
    "id": "xhqcankao:33540",
    "kind": "news",
    "channel": "tech-ai",
@@ -12789,6 +13906,27 @@
    "display_summary": "月之暗面 12 月 3 日晚发布 Kimi Code 2.9.0，正式接入终端恢复协议 OSC 7577。电脑或终端重启后，原本跑着 Kimi Code 的窗口会自动回到原工作目录、接续上次对话，不用手动翻找会话 ID 重连。 这项协议由 Ghostty 作者的新终端 Rex 和 Herdr 在 11 月 26 日联合推出，Kimi 团队当天就提交代码、次日合并，一周内便发进正式版。此前 Kimi Code 已在 10 月底接入状态协议 OSC 7501，能让终端直接显示自己是在干活、等确认还是已完成。两项叠加，它是目前国产大厂开源 Coding Agent 中唯一在正式版全部接齐的产品。 对…",
    "translation_title": "",
    "translation_summary": "",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "itsfoss:6b0fcad7a56cc40001cd5953",
+   "kind": "news",
+   "channel": "tools",
+   "source_id": "itsfoss",
+   "source_name": "It's FOSS",
+   "title": "AI智能体需要一个围绕它们设计的操作系统",
+   "summary": "openEuler正将自己定位为“智能体操作系统”，这是一个围绕智能体如何执行、复用上下文以及从错误中恢复来构建的操作系统，而非围绕传统应用程序如何运行。",
+   "published_at": "2026-12-04T16:20:39+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://itsfoss.com/content/images/2026/12/agentic-os.webp"
+   },
+   "display_title": "AI智能体需要一个围绕它们设计的操作系统",
+   "display_summary": "openEuler正将自己定位为“智能体操作系统”，这是一个围绕智能体如何执行、复用上下文以及从错误中恢复来构建的操作系统，而非围绕传统应用程序如何运行。",
+   "translation_title": "AI智能体需要一个围绕它们设计的操作系统",
+   "translation_summary": "openEuler正将自己定位为“智能体操作系统”，这是一个围绕智能体如何执行、复用上下文以及从错误中恢复来构建的操作系统，而非围绕传统应用程序如何运行。",
    "original_title": "",
    "original_summary": ""
   },
@@ -15319,6 +16457,27 @@
    "original_summary": ""
   },
   {
+   "id": "openai-blog:https://openai.com/business/customer-stories/sierra-internal-ai-codex",
+   "kind": "news",
+   "channel": "tech-ai",
+   "source_id": "openai-blog",
+   "source_name": "OpenAI Blog",
+   "title": "Sierra 借助 Codex 两天完成三个月的工作",
+   "summary": "Sierra使用Codex构建并扩展一个内部AI平台，帮助员工查找答案、准备会议、交付代码等。",
+   "published_at": "2026-12-04T08:00:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://images.ctfassets.net/kftzwdyauwt9/7hFHaiuRbzcpJRR9SP9ojI/7ea7e178330cd87d5cd1b00891151ed5/oai_braintrust_1x1.png?w=3840&q=90&fm=webp"
+   },
+   "display_title": "Sierra 借助 Codex 两天完成三个月的工作",
+   "display_summary": "Sierra使用Codex构建并扩展一个内部AI平台，帮助员工查找答案、准备会议、交付代码等。",
+   "translation_title": "Sierra 借助 Codex 两天完成三个月的工作",
+   "translation_summary": "Sierra使用Codex构建并扩展一个内部AI平台，帮助员工查找答案、准备会议、交付代码等。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
    "id": "blog-simonw:https://simonwillison.net/2026/Dec/3/creating-tables-and-data-entry/",
    "kind": "post",
    "channel": null,
@@ -15589,6 +16748,27 @@
    "display_summary": "@pitdesi 你是说有人冒充你，还是说你收到过从这个地址发来的邮件？",
    "translation_title": "@pitdesi 你是说有人冒充你，还是说你收到过从这个地址发来的邮件？",
    "translation_summary": "@pitdesi 你是说有人冒充你，还是说你收到过从这个地址发来的邮件？",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "conversable-economist:https://conversableeconomist.com/?p=25165",
+   "kind": "news",
+   "channel": "finance",
+   "source_id": "conversable-economist",
+   "source_name": "Conversable Economist",
+   "title": "又一条关于全民基本收入的令人沮丧的证据",
+   "summary": "很难收集关于全民基本收入可能影响的证据，因为这一术语的含义并不完全明确。例如，全民基本收入是否意味着每个成年人都会获得相同的款项？如果是这样，代价将十分高昂。大约有2.7亿成年人……C……",
+   "published_at": "2026-12-04T05:17:35+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://secure.gravatar.com/avatar/6544b01d18fd8dbcebcf4d51bb37d76987f2432e0ef04785566c214648307e3c?s=60&d=identicon&r=g"
+   },
+   "display_title": "又一条关于全民基本收入的令人沮丧的证据",
+   "display_summary": "很难收集关于全民基本收入可能影响的证据，因为这一术语的含义并不完全明确。例如，全民基本收入是否意味着每个成年人都会获得相同的款项？如果是这样，代价将十分高昂。大约有2.7亿成年人……C……",
+   "translation_title": "又一条关于全民基本收入的令人沮丧的证据",
+   "translation_summary": "很难收集关于全民基本收入可能影响的证据，因为这一术语的含义并不完全明确。例如，全民基本收入是否意味着每个成年人都会获得相同的款项？如果是这样，代价将十分高昂。大约有2.7亿成年人……C……",
    "original_title": "",
    "original_summary": ""
   },
@@ -16186,6 +17366,48 @@
    "display_summary": "日本Rapidus周四表示，由于AI技术的进步促使潜在客户提出技术要求更高的规格，公司已将部分尖端芯片原定的量产启动时间推迟至截至2029年3月的财年，甚至更晚。 Rapidus 成立于 2022 年，已获得日本政府 150 亿美元的资金支持，但尚未开始商业化生产。随着AI热潮推动市场需求增长，该公司计划在日本北部北海道岛生产2nm芯片。 Rapidus原计划开发一套工艺设计套件，以满足所有客户的需求，但现在决定改为分阶段推进生产。该公司发言人表示，部分芯片将在截至2028年3月的财年内投产，其他芯片则需要更长时间。 —— 凤凰网科技、路透社",
    "translation_title": "",
    "translation_summary": "",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "openai-blog:https://openai.com/business/customer-stories/intuit",
+   "kind": "news",
+   "channel": "tech-ai",
+   "source_id": "openai-blog",
+   "source_name": "OpenAI Blog",
+   "title": "Intuit 与 OpenAI 打造 NightFalcon 以保障复杂工作流程",
+   "summary": "NightFalcon将Intuit的业务背景与OpenAI的网络能力相结合，以自动化调查并指导修复。",
+   "published_at": "2026-12-03T22:00:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://images.ctfassets.net/kftzwdyauwt9/7mfDJaGQCldY0Jgf79EXQK/7b6185f4288b3428e6540950c59f1857/ifood-customer-story-card.png?w=3840&q=90&fm=webp"
+   },
+   "display_title": "Intuit 与 OpenAI 打造 NightFalcon 以保障复杂工作流程",
+   "display_summary": "NightFalcon将Intuit的业务背景与OpenAI的网络能力相结合，以自动化调查并指导修复。",
+   "translation_title": "Intuit 与 OpenAI 打造 NightFalcon 以保障复杂工作流程",
+   "translation_summary": "NightFalcon将Intuit的业务背景与OpenAI的网络能力相结合，以自动化调查并指导修复。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "google-blog:https://blog.google/innovation-and-ai/products/gemini-app/holiday-trends-tips-prompts-2026/",
+   "kind": "news",
+   "channel": "tech-ai",
+   "source_id": "google-blog",
+   "source_name": "Google Blog",
+   "title": "3 个 Gemini 假日趋势——以及可尝试的提示词",
+   "summary": "看看 Gemini 趋势揭示了关于 2026 年节日礼品购物、旅行计划和厨房换新的哪些信息——以及可以尝试的提示词。",
+   "published_at": "2026-12-03T22:00:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/Gemini_Holiday_Trends.max-600x600.format-webp.webp"
+   },
+   "display_title": "3 个 Gemini 假日趋势——以及可尝试的提示词",
+   "display_summary": "看看 Gemini 趋势揭示了关于 2026 年节日礼品购物、旅行计划和厨房换新的哪些信息——以及可以尝试的提示词。",
+   "translation_title": "3 个 Gemini 假日趋势——以及可尝试的提示词",
+   "translation_summary": "看看 Gemini 趋势揭示了关于 2026 年节日礼品购物、旅行计划和厨房换新的哪些信息——以及可以尝试的提示词。",
    "original_title": "",
    "original_summary": ""
   },
@@ -17371,6 +18593,27 @@
    "display_summary": "",
    "translation_title": "",
    "translation_summary": "",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "pekingnology:https://www.pekingnology.com/p/henry-huiyao-wang-the-case-for-a",
+   "kind": "news",
+   "channel": "finance",
+   "source_id": "pekingnology",
+   "source_name": "Pekingnology",
+   "title": "王辉耀：关于在迈阿密G20峰会上举行五方峰会的理由",
+   "summary": "CCG 主席表示：“汇聚五个安理会常任理事国的领导人，为将联合国改革成为促进和平的有意义力量提供了机会。”",
+   "published_at": "2026-12-03T17:36:54+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://substackcdn.com/image/fetch/$s_!57zj!,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F7d4c8a5b-072d-4dfa-bb97-705365a5217d_1948x848.png"
+   },
+   "display_title": "王辉耀：关于在迈阿密G20峰会上举行五方峰会的理由",
+   "display_summary": "CCG 主席表示：“汇聚五个安理会常任理事国的领导人，为将联合国改革成为促进和平的有意义力量提供了机会。”",
+   "translation_title": "王辉耀：关于在迈阿密G20峰会上举行五方峰会的理由",
+   "translation_summary": "CCG 主席表示：“汇聚五个安理会常任理事国的领导人，为将联合国改革成为促进和平的有意义力量提供了机会。”",
    "original_title": "",
    "original_summary": ""
   },
@@ -19342,6 +20585,27 @@
    "original_summary": ""
   },
   {
+   "id": "blog-latent-space:urn:latent-space:post:pod_ep_01a239ac-d265-7dba-9dc4-f3661d10ee19",
+   "kind": "post",
+   "channel": null,
+   "source_id": "blog-latent-space",
+   "source_name": "Latent Space",
+   "title": "🔬 为什么大语言模型可能先掌握科学方法，再掌握生物学 — Sri Kosuri，Octant",
+   "summary": "人工智能能否在理解细胞内部发生什么之前，就擅长选择下一个实验？Octant 联合创始人兼首席执行官 Sri Kosuri 与 Brandon Anderson 和 RJ Honicky 一起解释他为何认为……",
+   "published_at": "2026-12-03T10:15:24+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://i.ytimg.com/vi/lOqm7UGEbwo/maxresdefault.jpg"
+   },
+   "display_title": "🔬 为什么大语言模型可能先掌握科学方法，再掌握生物学 — Sri Kosuri，Octant",
+   "display_summary": "人工智能能否在理解细胞内部发生什么之前，就擅长选择下一个实验？Octant 联合创始人兼首席执行官 Sri Kosuri 与 Brandon Anderson 和 RJ Honicky 一起解释他为何认为……",
+   "translation_title": "🔬 为什么大语言模型可能先掌握科学方法，再掌握生物学 — Sri Kosuri，Octant",
+   "translation_summary": "人工智能能否在理解细胞内部发生什么之前，就擅长选择下一个实验？Octant 联合创始人兼首席执行官 Sri Kosuri 与 Brandon Anderson 和 RJ Honicky 一起解释他为何认为……",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
    "id": "TimeHorizonX:2030",
    "kind": "news",
    "channel": "finance",
@@ -20430,6 +21694,27 @@
    "original_summary": ""
   },
   {
+   "id": "google-blog:https://blog.google/innovation-and-ai/infrastructure-and-cloud/global-network/columbia-county-georgia/",
+   "kind": "news",
+   "channel": "tech-ai",
+   "source_id": "google-blog",
+   "source_name": "Google Blog",
+   "title": "我们宣布在佐治亚州哥伦比亚县进行新的能源、基础设施和社区投资。",
+   "summary": "谷歌正在佐治亚州投资170亿美元建设新的数据中心园区。了解该项目如何创造数千个就业岗位并为当地能源项目提供资金。",
+   "published_at": "2026-12-03T00:00:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/691A1676.max-600x600.format-webp.webp"
+   },
+   "display_title": "我们宣布在佐治亚州哥伦比亚县进行新的能源、基础设施和社区投资。",
+   "display_summary": "谷歌正在佐治亚州投资170亿美元建设新的数据中心园区。了解该项目如何创造数千个就业岗位并为当地能源项目提供资金。",
+   "translation_title": "我们宣布在佐治亚州哥伦比亚县进行新的能源、基础设施和社区投资。",
+   "translation_summary": "谷歌正在佐治亚州投资170亿美元建设新的数据中心园区。了解该项目如何创造数千个就业岗位并为当地能源项目提供资金。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
    "id": "FinanceNewsDaily:497394",
    "kind": "news",
    "channel": "finance",
@@ -21047,6 +22332,27 @@
    "display_summary": "",
    "translation_title": "",
    "translation_summary": "",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "net-interest:https://www.netinterest.co/p/bye-bye-buffett",
+   "kind": "news",
+   "channel": "finance",
+   "source_id": "net-interest",
+   "source_name": "Net Interest",
+   "title": "再见，巴菲特",
+   "summary": "我最精彩的巴菲特片段回顾",
+   "published_at": "2026-12-02T19:34:54+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://substackcdn.com/image/fetch/$s_!agh8!,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fbucketeer-e05bbc84-baa3-437e-9518-adb32be77984.s3.amazonaws.com%2Fpublic%2Fimages%2F61335cef-e099-4917-938c-8667e4caacec_744x400.jpeg"
+   },
+   "display_title": "再见，巴菲特",
+   "display_summary": "我最精彩的巴菲特片段回顾",
+   "translation_title": "再见，巴菲特",
+   "translation_summary": "我最精彩的巴菲特片段回顾",
    "original_title": "",
    "original_summary": ""
   },
@@ -23614,6 +24920,27 @@
    "original_summary": ""
   },
   {
+   "id": "openai-blog:https://openai.com/index/expanding-our-salesforce-partnership",
+   "kind": "news",
+   "channel": "tech-ai",
+   "source_id": "openai-blog",
+   "source_name": "OpenAI Blog",
+   "title": "OpenAI与Salesforce扩大合作，将Salesforce工作流引入ChatGPT和dots",
+   "summary": "OpenAI和Salesforce扩大合作，通过更新后的插件将销售、营销和收入运营工作流引入ChatGPT和dots。",
+   "published_at": "2026-12-02T09:05:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://images.ctfassets.net/kftzwdyauwt9/1DVDSBI8O2Y05Yv20X7ej7/313cbfc8f72d2a083190a20a0a6a4dda/openai-and-aws-expand-partnership-at-re-invent-cover.png?w=3840&q=90&fm=webp"
+   },
+   "display_title": "OpenAI与Salesforce扩大合作，将Salesforce工作流引入ChatGPT和dots",
+   "display_summary": "OpenAI和Salesforce扩大合作，通过更新后的插件将销售、营销和收入运营工作流引入ChatGPT和dots。",
+   "translation_title": "OpenAI与Salesforce扩大合作，将Salesforce工作流引入ChatGPT和dots",
+   "translation_summary": "OpenAI和Salesforce扩大合作，通过更新后的插件将销售、营销和收入运营工作流引入ChatGPT和dots。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
    "id": "xhqcankao:33462",
    "kind": "news",
    "channel": "tech-ai",
@@ -23835,6 +25162,69 @@
    "display_summary": "美国国会工作人员将一摞披萨送进了黄仁勋的闭门听证会，议员们仍在对黄仁勋进行问询，截至发稿该听证会已进行约十个小时。据悉该听证会还可能会持续约1-2个小时。",
    "translation_title": "",
    "translation_summary": "",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "blog-latent-space:urn:latent-space:post:post_c1027357-56fc-4820-93a7-9446c52eafdc",
+   "kind": "post",
+   "channel": null,
+   "source_id": "blog-latent-space",
+   "source_name": "Latent Space",
+   "title": "[AINews] 亚马逊 Ergo 1.1T-A55B：美国新的开放权重领先者……击败 Thinky？",
+   "summary": "2026年12月1日——亚马逊，开放前沿实验室？",
+   "published_at": "2026-12-02T08:02:51+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://media.beehiiv.com/cdn-cgi/image/fit=scale-down,format=auto,onerror=redirect,quality=80/uploads/asset/file/dd73d675-6a10-4c04-a1b1-e7c6fe6dcfda/image.png?t=1796169532"
+   },
+   "display_title": "[AINews] 亚马逊 Ergo 1.1T-A55B：美国新的开放权重领先者……击败 Thinky？",
+   "display_summary": "2026年12月1日——亚马逊，开放前沿实验室？",
+   "translation_title": "[AINews] 亚马逊 Ergo 1.1T-A55B：美国新的开放权重领先者……击败 Thinky？",
+   "translation_summary": "2026年12月1日——亚马逊，开放前沿实验室？",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "openai-blog:https://openai.com/business/customer-stories/momentic",
+   "kind": "news",
+   "channel": "tech-ai",
+   "source_id": "openai-blog",
+   "source_name": "OpenAI Blog",
+   "title": "Momentic构建随产品变化而调整的软件测试",
+   "summary": "Momentic 的智能体使用 GPT-6.2 Sol 和 GPT-6 Luna 测试工作流程、对应用进行缺陷排查、诊断故障等，从而让工程师腾出精力专注于构建。",
+   "published_at": "2026-12-02T08:00:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://images.ctfassets.net/kftzwdyauwt9/5Iyi9OkFyMFbaBotaPGNin/831aeaf6475ec50c2143d46768411a5e/momentic-quiet-repeat-card.png?w=3840&q=90&fm=webp"
+   },
+   "display_title": "Momentic构建随产品变化而调整的软件测试",
+   "display_summary": "Momentic 的智能体使用 GPT-6.2 Sol 和 GPT-6 Luna 测试工作流程、对应用进行缺陷排查、诊断故障等，从而让工程师腾出精力专注于构建。",
+   "translation_title": "Momentic构建随产品变化而调整的软件测试",
+   "translation_summary": "Momentic 的智能体使用 GPT-6.2 Sol 和 GPT-6 Luna 测试工作流程、对应用进行缺陷排查、诊断故障等，从而让工程师腾出精力专注于构建。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "openai-blog:https://openai.com/business/customer-stories/godaddy",
+   "kind": "news",
+   "channel": "tech-ai",
+   "source_id": "openai-blog",
+   "source_name": "OpenAI Blog",
+   "title": "GoDaddy如何将OpenAI Daybreak融入日常安全工作",
+   "summary": "GoDaddy 使用 OpenAI Daybreak 来加速代码审查和漏洞分类、加强红队演练，并将安全测试融入产品开发。",
+   "published_at": "2026-12-02T08:00:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://images.ctfassets.net/kftzwdyauwt9/1P20n8fwC9VPtZMwIo7LvQ/ac2c0e5498ae97ff69542779cf204e7d/sophos-cover-hero.png?w=3840&q=90&fm=webp"
+   },
+   "display_title": "GoDaddy如何将OpenAI Daybreak融入日常安全工作",
+   "display_summary": "GoDaddy 使用 OpenAI Daybreak 来加速代码审查和漏洞分类、加强红队演练，并将安全测试融入产品开发。",
+   "translation_title": "GoDaddy如何将OpenAI Daybreak融入日常安全工作",
+   "translation_summary": "GoDaddy 使用 OpenAI Daybreak 来加速代码审查和漏洞分类、加强红队演练，并将安全测试融入产品开发。",
    "original_title": "",
    "original_summary": ""
   },
@@ -26386,6 +27776,27 @@
    "display_summary": "‎https://www.landian.news/~",
    "translation_title": "",
    "translation_summary": "",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "of-dollars-and-data:https://ofdollarsanddata.com/?p=34294",
+   "kind": "news",
+   "channel": "finance",
+   "source_id": "of-dollars-and-data",
+   "source_name": "Of Dollars And Data",
+   "title": "什么收入水平算富有？[2025年最新数据]",
+   "summary": "你是否曾想过，真正富有意味着什么？是某个特定的薪水？特定数量的资产？某种特定的生活方式？这个问题的答案是主观的，取决于你的年龄、教育水平和居住地。例如，年收入 10 万美元的人可能被认……",
+   "published_at": "2026-12-01T16:15:33+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://ofdollarsanddata.com/wp-content/uploads/2026/11/income_thresholds_pct_change_2022_2025.jpeg"
+   },
+   "display_title": "什么收入水平算富有？[2025年最新数据]",
+   "display_summary": "你是否曾想过，真正富有意味着什么？是某个特定的薪水？特定数量的资产？某种特定的生活方式？这个问题的答案是主观的，取决于你的年龄、教育水平和居住地。例如，年收入 10 万美元的人可能被认……",
+   "translation_title": "什么收入水平算富有？[2025年最新数据]",
+   "translation_summary": "你是否曾想过，真正富有意味着什么？是某个特定的薪水？特定数量的资产？某种特定的生活方式？这个问题的答案是主观的，取决于你的年龄、教育水平和居住地。例如，年收入 10 万美元的人可能被认……",
    "original_title": "",
    "original_summary": ""
   },
@@ -29371,6 +30782,27 @@
    "original_summary": ""
   },
   {
+   "id": "conversable-economist:https://conversableeconomist.com/?p=26198",
+   "kind": "news",
+   "channel": "finance",
+   "source_id": "conversable-economist",
+   "source_name": "Conversable Economist",
+   "title": "贸易失衡与全球金融：四大问题",
+   "summary": "如果你在闲暇时思考国际贸易和金融体系，就像人们常做的那样，你可能会围绕四个关键问题来梳理思路：1）全球贸易失衡，尤其是中国巨额贸易顺差和美国巨额贸易逆差；2）是否……",
+   "published_at": "2026-12-01T00:00:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://secure.gravatar.com/avatar/6544b01d18fd8dbcebcf4d51bb37d76987f2432e0ef04785566c214648307e3c?s=60&d=identicon&r=g"
+   },
+   "display_title": "贸易失衡与全球金融：四大问题",
+   "display_summary": "如果你在闲暇时思考国际贸易和金融体系，就像人们常做的那样，你可能会围绕四个关键问题来梳理思路：1）全球贸易失衡，尤其是中国巨额贸易顺差和美国巨额贸易逆差；2）是否……",
+   "translation_title": "贸易失衡与全球金融：四大问题",
+   "translation_summary": "如果你在闲暇时思考国际贸易和金融体系，就像人们常做的那样，你可能会围绕四个关键问题来梳理思路：1）全球贸易失衡，尤其是中国巨额贸易顺差和美国巨额贸易逆差；2）是否……",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
    "id": "xhqcankao:33422",
    "kind": "news",
    "channel": "tech-ai",
@@ -29775,6 +31207,27 @@
    "display_summary": "11 月 30 日，经动察 Beating 联系本人证实，月之暗面（Kimi）前开发者关系负责人小岛（AKA 岛娘，唐飞虎）确认跳槽至 Anthropic，具体岗位暂未透露。 据悉，唐飞虎曾于 Kimi 担任高级研发工程师，从事大模型相关研发，后转任开发者关系负责人，负责 Kimi 的对外社区与生态工作。 信源 动察 Beating 频道 · 动察 Beating 交流群",
    "translation_title": "",
    "translation_summary": "",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "blog-macstories:https://www.macstories.net/?p=199663",
+   "kind": "post",
+   "channel": null,
+   "source_id": "blog-macstories",
+   "source_name": "MacStories",
+   "title": "Apple 推出全新产品系列，纪念 (RED) 合作 20 周年",
+   "summary": "苹果宣布推出新的 (RED) 系列，以纪念世界艾滋病日以及苹果 20 年来为支持终结艾滋病所做的筹款努力。苹果 CEO 约翰·特努斯如是说：过去二十年来，Ap…",
+   "published_at": "2026-11-30T21:53:11+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://cdn.macstories.net/images/uploads/2026/11/30/apple-red-product-lineup-1796046240657-80d77761ea.jpg"
+   },
+   "display_title": "Apple 推出全新产品系列，纪念 (RED) 合作 20 周年",
+   "display_summary": "苹果宣布推出新的 (RED) 系列，以纪念世界艾滋病日以及苹果 20 年来为支持终结艾滋病所做的筹款努力。苹果 CEO 约翰·特努斯如是说：过去二十年来，Ap…",
+   "translation_title": "Apple 推出全新产品系列，纪念 (RED) 合作 20 周年",
+   "translation_summary": "苹果宣布推出新的 (RED) 系列，以纪念世界艾滋病日以及苹果 20 年来为支持终结艾滋病所做的筹款努力。苹果 CEO 约翰·特努斯如是说：过去二十年来，Ap…",
    "original_title": "",
    "original_summary": ""
   },
@@ -36322,6 +37775,27 @@
    "original_summary": ""
   },
   {
+   "id": "conversable-economist:https://conversableeconomist.com/?p=26051",
+   "kind": "news",
+   "channel": "finance",
+   "source_id": "conversable-economist",
+   "source_name": "Conversable Economist",
+   "title": "克兰茨伯格技术定律",
+   "summary": "四十年前的1986年，历史学家梅尔文·克兰兹伯格（1917-1995）发表了其作为技术史学会（SHOT）会长的演讲，演讲标题颇为不谦虚：“技术与历史：克兰兹伯格定律”（《技术与文化》，1986年7月，27:3，第544-560页）。他说：我……",
+   "published_at": "2026-11-28T00:00:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://secure.gravatar.com/avatar/6544b01d18fd8dbcebcf4d51bb37d76987f2432e0ef04785566c214648307e3c?s=60&d=identicon&r=g"
+   },
+   "display_title": "克兰茨伯格技术定律",
+   "display_summary": "四十年前的1986年，历史学家梅尔文·克兰兹伯格（1917-1995）发表了其作为技术史学会（SHOT）会长的演讲，演讲标题颇为不谦虚：“技术与历史：克兰兹伯格定律”（《技术与文化》，1986年7月，27:3，第544-560页）。他说：我……",
+   "translation_title": "克兰茨伯格技术定律",
+   "translation_summary": "四十年前的1986年，历史学家梅尔文·克兰兹伯格（1917-1995）发表了其作为技术史学会（SHOT）会长的演讲，演讲标题颇为不谦虚：“技术与历史：克兰兹伯格定律”（《技术与文化》，1986年7月，27:3，第544-560页）。他说：我……",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
    "id": "zaihuapd:45411",
    "kind": "news",
    "channel": "tech-ai",
@@ -40100,6 +41574,27 @@
    "original_summary": ""
   },
   {
+   "id": "conversable-economist:https://conversableeconomist.com/?p=26089",
+   "kind": "news",
+   "channel": "finance",
+   "source_id": "conversable-economist",
+   "source_name": "Conversable Economist",
+   "title": "感恩节：需求与起源",
+   "summary": "我们生活在一个格外强调评价和评判他人的时代，无论对象是政客、企业、亿万富翁、人工智能、历史人物、管理者、有线电视公司、咖啡师、恋人、父母还是孩子。我们许多人——包括我自己——都觉得关注别人如何……更容易。",
+   "published_at": "2026-11-27T00:00:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://secure.gravatar.com/avatar/6544b01d18fd8dbcebcf4d51bb37d76987f2432e0ef04785566c214648307e3c?s=60&d=identicon&r=g"
+   },
+   "display_title": "感恩节：需求与起源",
+   "display_summary": "我们生活在一个格外强调评价和评判他人的时代，无论对象是政客、企业、亿万富翁、人工智能、历史人物、管理者、有线电视公司、咖啡师、恋人、父母还是孩子。我们许多人——包括我自己——都觉得关注别人如何……更容易。",
+   "translation_title": "感恩节：需求与起源",
+   "translation_summary": "我们生活在一个格外强调评价和评判他人的时代，无论对象是政客、企业、亿万富翁、人工智能、历史人物、管理者、有线电视公司、咖啡师、恋人、父母还是孩子。我们许多人——包括我自己——都觉得关注别人如何……更容易。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
    "id": "FinanceNewsDaily:497189",
    "kind": "news",
    "channel": "finance",
@@ -43710,6 +45205,27 @@
    "original_summary": ""
   },
   {
+   "id": "conversable-economist:https://conversableeconomist.com/?p=26106",
+   "kind": "news",
+   "channel": "finance",
+   "source_id": "conversable-economist",
+   "source_name": "Conversable Economist",
+   "title": "拉尔斯·彼得·汉森访谈：不确定性下的决策",
+   "summary": "蒂姆·萨布利克在《专访拉尔斯·彼得·汉森》中提问，副标题为《论不确定性下的决策、行为建模与政策选择》（《经济焦点》：里士满联邦储备银行，2026年第四季度）。汉森与尤金·F·法马和……共同分享了2013年诺贝尔经济学奖",
+   "published_at": "2026-11-26T03:28:21+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://secure.gravatar.com/avatar/6544b01d18fd8dbcebcf4d51bb37d76987f2432e0ef04785566c214648307e3c?s=60&d=identicon&r=g"
+   },
+   "display_title": "拉尔斯·彼得·汉森访谈：不确定性下的决策",
+   "display_summary": "蒂姆·萨布利克在《专访拉尔斯·彼得·汉森》中提问，副标题为《论不确定性下的决策、行为建模与政策选择》（《经济焦点》：里士满联邦储备银行，2026年第四季度）。汉森与尤金·F·法马和……共同分享了2013年诺贝尔经济学奖",
+   "translation_title": "拉尔斯·彼得·汉森访谈：不确定性下的决策",
+   "translation_summary": "蒂姆·萨布利克在《专访拉尔斯·彼得·汉森》中提问，副标题为《论不确定性下的决策、行为建模与政策选择》（《经济焦点》：里士满联邦储备银行，2026年第四季度）。汉森与尤金·F·法马和……共同分享了2013年诺贝尔经济学奖",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
    "id": "FinanceNewsDaily:497148",
    "kind": "news",
    "channel": "finance",
@@ -43805,6 +45321,27 @@
    "display_summary": "事发时，两人正在为船只加油和补给。 与国民代表大会结盟的“国民军”控制着该国的东部和南部，和俄罗斯关系密切。用于乌克兰无人机发射的利比亚西部则由民族统一政府及支持的武装团体控制。 乌克兰据报在西方认可的秘密协议下在利比亚西部行动，但民族统一政府否认与乌克兰达成协议，强调利比亚领土不能当作实施敌对行动的跳板。 （新华社，美联社）",
    "translation_title": "",
    "translation_summary": "",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "pekingnology:https://www.pekingnology.com/p/a-chinese-tech-reporters-shrug-over",
+   "kind": "news",
+   "channel": "finance",
+   "source_id": "pekingnology",
+   "source_name": "Pekingnology",
+   "title": "一位中国科技记者对黄仁勋风波的耸耸肩",
+   "summary": "前硅谷记者陈杜评论了黄仁勋为何行事像个“中国大叔”，以及为何间谍指控在中国人听来站不住脚。",
+   "published_at": "2026-11-25T23:44:26+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://substackcdn.com/image/fetch/$s_!NNpc!,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fce5e617e-6dbf-46d2-a30f-d5af635ccc73_1242x1664.png"
+   },
+   "display_title": "一位中国科技记者对黄仁勋风波的耸耸肩",
+   "display_summary": "前硅谷记者陈杜评论了黄仁勋为何行事像个“中国大叔”，以及为何间谍指控在中国人听来站不住脚。",
+   "translation_title": "一位中国科技记者对黄仁勋风波的耸耸肩",
+   "translation_summary": "前硅谷记者陈杜评论了黄仁勋为何行事像个“中国大叔”，以及为何间谍指控在中国人听来站不住脚。",
    "original_title": "",
    "original_summary": ""
   },
@@ -47599,6 +49136,27 @@
    "original_summary": ""
   },
   {
+   "id": "conversable-economist:https://conversableeconomist.com/?p=25975",
+   "kind": "news",
+   "channel": "finance",
+   "source_id": "conversable-economist",
+   "source_name": "Conversable Economist",
+   "title": "全球办公与第三次大解绑",
+   "summary": "所有贸易都可以被描述为一种“解绑”形式——也就是说，企业或个人不是从头开始自己制造一切，而是从他人那里购买某些商品或服务。理查德·鲍德温将过去约150年的国际贸易描述为涉及三大类“……",
+   "published_at": "2026-11-25T00:00:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://secure.gravatar.com/avatar/6544b01d18fd8dbcebcf4d51bb37d76987f2432e0ef04785566c214648307e3c?s=60&d=identicon&r=g"
+   },
+   "display_title": "全球办公与第三次大解绑",
+   "display_summary": "所有贸易都可以被描述为一种“解绑”形式——也就是说，企业或个人不是从头开始自己制造一切，而是从他人那里购买某些商品或服务。理查德·鲍德温将过去约150年的国际贸易描述为涉及三大类“……",
+   "translation_title": "全球办公与第三次大解绑",
+   "translation_summary": "所有贸易都可以被描述为一种“解绑”形式——也就是说，企业或个人不是从头开始自己制造一切，而是从他人那里购买某些商品或服务。理查德·鲍德温将过去约150年的国际贸易描述为涉及三大类“……",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
    "id": "myBigCharacterPoster:1337",
    "kind": "news",
    "channel": "current",
@@ -47637,6 +49195,27 @@
    "display_summary": "Engadget 称看到的 CAD 文件显示，iPhone Air 2 与 iPhone 18 的相机凸起由 3.45 mm 增至 3.8 mm。iPhone Air 2 后置两颗摄像头横向并排，机身厚度仍为 5.6 mm；标准版 iPhone 18 外观较 iPhone 17 无明显变化。 两款机型预计 2027 年初与 iPhone 18e 一同发布。分析师 Jeff Pu 预测，iPhone Air 2 或加入 4800 万像素超广角摄像头，并搭载 A20 Pro 芯片、C2 调制解调器和 N2 无线芯片。 MacRumors 🌸 科技圈· 茶馆 · 投稿",
    "translation_title": "",
    "translation_summary": "",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "pekingnology:https://www.pekingnology.com/p/cf40-research-chinas-real-estate",
+   "kind": "news",
+   "channel": "finance",
+   "source_id": "pekingnology",
+   "source_name": "Pekingnology",
+   "title": "CF40研究：中国房地产调整可能接近尾声——其外部盈余可能停止扩大",
+   "summary": "领先的经济智库认为制造业将出现市场驱动的调整，并看到一种新的高科技增长模式，但该模式尚未将生产率提升转化为家庭支出。",
+   "published_at": "2026-11-24T23:40:24+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://substackcdn.com/image/fetch/$s_!CrMb!,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fe649c08e-e317-4a3f-a561-fa20bfbde1cd_1050x1466.png"
+   },
+   "display_title": "CF40研究：中国房地产调整可能接近尾声——其外部盈余可能停止扩大",
+   "display_summary": "领先的经济智库认为制造业将出现市场驱动的调整，并看到一种新的高科技增长模式，但该模式尚未将生产率提升转化为家庭支出。",
+   "translation_title": "CF40研究：中国房地产调整可能接近尾声——其外部盈余可能停止扩大",
+   "translation_summary": "领先的经济智库认为制造业将出现市场驱动的调整，并看到一种新的高科技增长模式，但该模式尚未将生产率提升转化为家庭支出。",
    "original_title": "",
    "original_summary": ""
   },
@@ -48225,6 +49804,25 @@
    "display_summary": "🌃 自留地晚报 【11.24】 1️⃣ Anthropic 宣布推出 Claude Ship Beta 测试版，AI 智能体可自动完成代码审查、修复和批准，含 Code Review、PR Steward、Claude Approvals 三项功能 2️⃣ 郭明錤 表示，黄仁勋复职消除英伟达策略与供应链不确定性，但出口管制、合规成本、调查压力及先进封装良率等瓶颈仍在 3️⃣ Arm 宣布 CEO 雷内・哈斯续约至 2033 年，并将自 2026 年 12 月 1 日起兼任软银集团副董事长 4️⃣ Bloomberg 报道称，亚马逊以约 75 亿美元收购 AI 初创公司 Decart 的优化技术…",
    "translation_title": "",
    "translation_summary": "",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "of-dollars-and-data:https://ofdollarsanddata.com/?p=34780",
+   "kind": "news",
+   "channel": "finance",
+   "source_id": "of-dollars-and-data",
+   "source_name": "Of Dollars And Data",
+   "title": "永远租房更好吗？",
+   "summary": "随着美国名义房价接近历史高点，且30年期固定利率抵押贷款超过7%，许多潜在购房者都在纠结：我该买房还是继续租房？我知道这一点，因为我自己就是其中一员。早在2024年，我就对买房与租房进行了测算，并得出结论：我将“继续……",
+   "published_at": "2026-11-24T20:45:40+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": null,
+   "display_title": "永远租房更好吗？",
+   "display_summary": "随着美国名义房价接近历史高点，且30年期固定利率抵押贷款超过7%，许多潜在购房者都在纠结：我该买房还是继续租房？我知道这一点，因为我自己就是其中一员。早在2024年，我就对买房与租房进行了测算，并得出结论：我将“继续……",
+   "translation_title": "永远租房更好吗？",
+   "translation_summary": "随着美国名义房价接近历史高点，且30年期固定利率抵押贷款超过7%，许多潜在购房者都在纠结：我该买房还是继续租房？我知道这一点，因为我自己就是其中一员。早在2024年，我就对买房与租房进行了测算，并得出结论：我将“继续……",
    "original_title": "",
    "original_summary": ""
   },
@@ -51715,44 +53313,6 @@
    "original_summary": ""
   },
   {
-   "id": "OneMillion_AI:6113",
-   "kind": "news",
-   "channel": "tech-ai",
-   "source_id": "OneMillion_AI",
-   "source_name": "动察Beating AI News",
-   "title": "黄仁勋：再次担任英伟达CEO，我会做得更好",
-   "summary": "11 月 24 日，黄仁勋表示，「再次担任英伟达 CEO，我会做得更好。」 此前员工视频显示，黄仁勋重返英伟达总部，受到员工们的热烈欢迎。黄仁勋说，「感谢员工给予我『第二次机会』」，自己会成为一个更加优秀的 CEO。 信源 动察 Beating 频道 · 动察 Beating 交流群",
-   "published_at": "2026-11-24T03:05:08+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "黄仁勋：再次担任英伟达CEO，我会做得更好",
-   "display_summary": "11 月 24 日，黄仁勋表示，「再次担任英伟达 CEO，我会做得更好。」 此前员工视频显示，黄仁勋重返英伟达总部，受到员工们的热烈欢迎。黄仁勋说，「感谢员工给予我『第二次机会』」，自己会成为一个更加优秀的 CEO。 信源 动察 Beating 频道 · 动察 Beating 交流群",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": ""
-  },
-  {
-   "id": "FinanceNewsDaily:497023",
-   "kind": "news",
-   "channel": "finance",
-   "source_id": "FinanceNewsDaily",
-   "source_name": "华尔街见闻·财经时讯",
-   "title": "报道：员工视频显示， #黄仁勋 重返 #英伟达 总部，说自己会成为一个更好的CEO。",
-   "summary": "",
-   "published_at": "2026-11-24T02:45:03+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "报道：员工视频显示， #黄仁勋 重返 #英伟达 总部，说自己会成为一个更好的CEO。",
-   "display_summary": "",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": ""
-  },
-  {
    "id": "weibo-5700099573:5368567659765853",
    "kind": "post",
    "channel": null,
@@ -54466,6 +56026,29 @@
    "display_summary": "在我的 Patreon 上获取独家内容和视频抢先看：https://patreon.com/ryangeorge 周边：https://ryan-george.dashery.com/ 商业咨询：ryan@28thave.com 视觉素材来源……",
    "translation_title": "请去摸摸草",
    "translation_summary": "在我的 Patreon 上获取独家内容和视频抢先看：https://patreon.com/ryangeorge 周边：https://ryan-george.dashery.com/ 商业咨询：ryan@28thave.com 视觉素材来源……",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "youtube-UCO2x-p9gg9TLKneXlibGR7w:Aea2DUX4fsQ",
+   "kind": "post",
+   "channel": null,
+   "source_id": "youtube-UCO2x-p9gg9TLKneXlibGR7w",
+   "source_name": "Snazzy Labs",
+   "title": "开源正在击败付费Mac应用",
+   "summary": "并非所有开源、免费的 Mac 应用都好……但这些确实很棒！今天就试用 Make 的 Maia，首月免费！https://www.make.com/en/maia?&promo=snazzylabs&utm_source=youtube&utm_medium=i…",
+   "published_at": "2026-10-02T08:21:54+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://i.ytimg.com/vi/Aea2DUX4fsQ/hqdefault.jpg",
+    "width": 480,
+    "height": 360
+   },
+   "display_title": "开源正在击败付费Mac应用",
+   "display_summary": "并非所有开源、免费的 Mac 应用都好……但这些确实很棒！今天就试用 Make 的 Maia，首月免费！https://www.make.com/en/maia?&promo=snazzylabs&utm_source=youtube&utm_medium=i…",
+   "translation_title": "开源正在击败付费Mac应用",
+   "translation_summary": "并非所有开源、免费的 Mac 应用都好……但这些确实很棒！今天就试用 Make 的 Maia，首月免费！https://www.make.com/en/maia?&promo=snazzylabs&utm_source=youtube&utm_medium=i…",
    "original_title": "",
    "original_summary": ""
   },
