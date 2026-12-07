@@ -148,6 +148,8 @@ def public_item(item):
     """Project Chinese web news using the A-331 body gate for foreign-language articles."""
     if not is_web_news(item):
         return item
+    if item.get('web_body_source') in ('paid_preview', 'unverified_article'):
+        return None
     raw = item.get('translation')
     tr = raw if item.get('translated') is True and isinstance(raw, dict) else {}
     keep_title, keep_summary = native_title(item), native_summary(item)
@@ -444,6 +446,8 @@ def site_item(item):
         keys = ('title', 'summary', 'url', 'rank', 'pinned', 'hot_score', 'image', 'hot_label')
         return {key: item[key] for key in keys if key in item
                 and (key != 'hot_label' or _hotsearch_text(item[key]))}
+    if item.get('web_body_source') in ('paid_preview', 'unverified_article'):
+        return None
     source_title = item.get('title')
     source_summary = item.get('summary')
     source_body = item.get('body')

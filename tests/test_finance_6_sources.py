@@ -1,0 +1,281 @@
+"""Synthetic end-to-end regression suite for the 6 live-verified finance feeds (e653).
+
+No network access, no real tg.db, no secrets. Covers:
+- Channel & blogger configuration preservation (exact 6 approved feeds; excludes unreachable Noahpinion/Klement).
+- Full-page verification (including Of Dollars And Data whose RSS description exceeds HAVE_BODY_CHARS).
+- Full-scope Substack/HTML paywall rejection (paid preview 2.6k-4.5k chars rejected; free fulltext accepted).
+- Unified Chinese public publication gate (untranslated/partial English held; proper-noun Chinese released; native zh released).
+- Static site build (channel/finance/page-1.json, id-index.json), search-index.json, rss.xml, and push loader.
+"""
+from __future__ import annotations
+
+import json
+from datetime import timedelta
+from importlib import import_module
+
+from rebang.chinese_news import needs_translation, public_item, site_item
+from rebang.contract import load_bloggers, load_channels, validate_items_envelope
+from rebang.ingest.core import collect
+from rebang.push.load import load_published_items
+from rebang.site import builder
+from tests.rebang_site_testdata import NOW
+
+FINANCE_FEEDS = {
+    'of-dollars-and-data': ('Of Dollars And Data', 'https://ofdollarsanddata.com/feed/'),
+    'liberty-street-economics': ('Liberty Street Economics', 'https://libertystreeteconomics.newyorkfed.org/feed/'),
+    'conversable-economist': ('Conversable Economist', 'https://conversableeconomist.com/feed/'),
+    'chattymoney': ('ChattyMoney', 'https://chattymoney.com/feed/'),
+    'pekingnology': ('Pekingnology', 'https://www.pekingnology.com/feed'),
+    'net-interest': ('Net Interest', 'https://www.netinterest.co/feed'),
+}
+EN_FINANCE_FEEDS = set(FINANCE_FEEDS) - {'chattymoney'}
+
+
+def _rss(title, entries):
+    items = []
+    for entry in entries:
+        items.append(
+            f'<item><title>{entry["title"]}</title>'
+            f'<link>{entry["url"]}</link>'
+            f'<guid>{entry["guid"]}</guid>'
+            f'<pubDate>{entry["pubDate"]}</pubDate>'
+            f'<description><![CDATA[{entry["desc"]}]]></description></item>'
+        )
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        f'<rss version="2.0"><channel><title>{title}</title>'
+        + ''.join(items)
+        + '</channel></rss>'
+    ).encode('utf-8')
+
+
+def test_finance_channel_has_exact_six_verified_feeds_and_preserves_existing_sources():
+    channels = {row['slug']: row for row in load_channels()['channels']}
+    assert list(channels) == ['current', 'finance', 'tech-ai', 'digital', 'tools']
+    finance_sources = channels['finance']['sources']
+    tg_ids = [s['id'] for s in finance_sources if s['type'] == 'telegram']
+    assert tg_ids == ['FinanceNewsDaily', 'TimeHorizonX', 'HuaErJie1', 'pelosi3']
+    feeds = {s['id']: (s['name'], s['url']) for s in finance_sources if s['type'] == 'feed'}
+    assert feeds == FINANCE_FEEDS
+    assert 'noahpinion' not in feeds
+    assert 'klement-on-investing' not in feeds
+    # Blogger platform counts remain untouched.
+    counts = {p['id']: len(p['accounts']) for p in load_bloggers()['platforms']}
+    assert counts == {'x': 16, 'blog': 16, 'jike': 9, 'weibo': 6, 'wechat': 6, 'youtube': 17}
+
+
+def test_six_finance_feeds_full_pipeline_paywall_translation_site_search_and_push(tmp_path, monkeypatch):
+    archive_mod = import_module('rebang.archive.build')
+    monkeypatch.setattr(archive_mod, 'DEFAULT_ARCHIVE_DIR', tmp_path / 'private-archive')
+
+    pub = 'Sun, 15 Nov 2026 10:00:00 +0000'
+    long_rss_excerpt = ('This RSS excerpt is deliberately longer than eight hundred characters to simulate '
+                        'a truncated WordPress feed preview that still requires full page verification. ' * 16).strip()
+    assert len(long_rss_excerpt) > 1200
+
+    # Synthetic article HTML bodies for all 6 sources + 1 paid Substack preview on Net Interest.
+    odad_url = 'https://ofdollarsanddata.com/synthetic-wealth-study/'
+    lse_url = 'https://libertystreeteconomics.newyorkfed.org/2026/11/synthetic-bond-market/'
+    conv_url = 'https://conversableeconomist.com/2026/11/synthetic-pricing-notes/'
+    chatty_url = 'https://chattymoney.com/synthetic-tax-guide/'
+    pek_url = 'https://www.pekingnology.com/p/synthetic-industrial-policy'
+    net_free_url = 'https://www.netinterest.co/p/synthetic-buffett-retrospective'
+    net_paid_url = 'https://www.netinterest.co/p/synthetic-paid-banks-note'
+
+    odad_body = ('Synthetic wealth analysis examining household net worth distributions and real wages. ' * 28).strip()
+    lse_body = ('Synthetic Federal Reserve research examining corporate bond issuance and bank credit growth. ' * 24).strip()
+    conv_body = ('Synthetic economics essay exploring algorithmic pricing and market competition dynamics. ' * 24).strip()
+    chatty_body = ('这篇合成中文财经全文系统梳理了美股指数基金配置、税务抵扣与现金流规划的完整步骤。' * 24).strip()
+    pek_body = ('Synthetic policy analysis reviewing technology investment and domestic demand subsidies. ' * 24).strip()
+    net_free_body = ('Synthetic financial history tracing Berkshire Hathaway capital allocation over six decades. ' * 28).strip()
+    net_paid_preview = ('Synthetic banking preview discussing cyber resilience across global clearing networks. ' * 42).strip()
+    assert 3000 <= len(net_paid_preview) <= 4500
+
+    http_responses = {
+        'https://ofdollarsanddata.com/feed/': _rss('Of Dollars And Data', [{
+            'title': 'Synthetic Wealth Thresholds', 'url': odad_url, 'guid': 'odad-1',
+            'pubDate': pub, 'desc': long_rss_excerpt,
+        }]),
+        'https://libertystreeteconomics.newyorkfed.org/feed/': _rss('Liberty Street Economics', [{
+            'title': 'Synthetic Corporate Bond Growth', 'url': lse_url, 'guid': 'lse-1',
+            'pubDate': pub, 'desc': 'Short Fed research teaser.',
+        }]),
+        'https://conversableeconomist.com/feed/': _rss('Conversable Economist', [{
+            'title': 'Synthetic Algorithmic Pricing', 'url': conv_url, 'guid': 'conv-1',
+            'pubDate': pub, 'desc': 'Short economics blog teaser.',
+        }]),
+        'https://chattymoney.com/feed/': _rss('ChattyMoney', [{
+            'title': '合成年度税务与401(k)清单', 'url': chatty_url, 'guid': 'chatty-1',
+            'pubDate': pub, 'desc': '这是一段简短的中文财经摘要。',
+        }]),
+        'https://www.pekingnology.com/feed': _rss('Pekingnology', [{
+            'title': 'Synthetic Policy Review', 'url': pek_url, 'guid': 'pek-1',
+            'pubDate': pub, 'desc': 'Short policy newsletter teaser.',
+        }]),
+        'https://www.netinterest.co/feed': _rss('Net Interest', [
+            {
+                'title': 'Synthetic Paid Preview', 'url': net_paid_url, 'guid': 'net-paid',
+                'pubDate': pub, 'desc': 'Short paid teaser.',
+            },
+            {
+                'title': 'Synthetic Free Retrospective', 'url': net_free_url, 'guid': 'net-free',
+                'pubDate': pub, 'desc': 'Short free teaser.',
+            },
+        ]),
+        odad_url: f'<html><body><article><p>{odad_body}</p></article></body></html>'.encode('utf-8'),
+        lse_url: f'<html><body><article><p>{lse_body}</p></article></body></html>'.encode('utf-8'),
+        conv_url: f'<html><body><article><p>{conv_body}</p></article></body></html>'.encode('utf-8'),
+        chatty_url: f'<html><body><article><p>{chatty_body}</p></article></body></html>'.encode('utf-8'),
+        pek_url: (
+            '<html><head><script>window._preloads = JSON.parse("{\\"post\\":{\\"audience\\":\\"everyone\\"}}");</script></head>'
+            f'<body><article><p>{pek_body}</p></article></body></html>'
+        ).encode('utf-8'),
+        net_free_url: (
+            '<html><head><script>window._preloads = JSON.parse("{\\"post\\":{\\"audience\\":\\"everyone\\"}}");</script></head>'
+            f'<body><article><p>{net_free_body}</p></article></body></html>'
+        ).encode('utf-8'),
+        net_paid_url: (
+            '<html><head><script>window._preloads = JSON.parse("{\\"post\\":{\\"audience\\":\\"only_paid\\"}}");</script></head>'
+            f'<body><main><article><p>{net_paid_preview}</p></article>'
+            '<div class="paywall" data-testid="paywall">'
+            '<h2 class="paywall-title">This post is for paid subscribers</h2>'
+            '<p>Already a paid subscriber? Sign in</p></div></main></body></html>'
+        ).encode('utf-8'),
+    }
+
+    fetched_urls = []
+
+    def fake_http_get(url, _now):
+        fetched_urls.append(url)
+        if url in http_responses:
+            return http_responses[url]
+        raise OSError('offline')
+
+    # Phase 1: Collect with empty translation cache -> paid preview rejected, untranslated English held, native zh ready.
+    seen_translation_inputs = []
+
+    def empty_translator(texts, _src='en', _kinds=None):
+        seen_translation_inputs.extend(texts)
+        return None
+
+    env1 = collect(
+        NOW, fetch=True, db=tmp_path / 'missing-tg.db', cache=tmp_path / 'cache1',
+        http_get=fake_http_get, inbox_loader=lambda *_: [],
+        translator=(empty_translator, 'synthetic'),
+    )
+    assert validate_items_envelope(env1) == []
+    # Verify Of Dollars And Data forced full-page fetch despite long RSS excerpt (> HAVE_BODY_CHARS).
+    assert odad_url in fetched_urls
+    by_id1 = {item['id']: item for item in env1['items']}
+    assert by_id1['of-dollars-and-data:odad-1']['web_body_source'] == 'article'
+    assert 'Synthetic wealth analysis' in by_id1['of-dollars-and-data:odad-1']['body']
+    assert by_id1['net-interest:net-paid']['web_body_source'] == 'paid_preview'
+    assert by_id1['net-interest:net-free']['web_body_source'] == 'article'
+    assert by_id1['chattymoney:chatty-1']['web_body_source'] == 'article'
+    assert not needs_translation(by_id1['chattymoney:chatty-1'])
+    # Paid preview must NEVER be sent to translator.
+    assert all('Synthetic Paid Preview' not in text and 'clearing networks' not in text for text in seen_translation_inputs)
+    assert public_item(by_id1['net-interest:net-paid']) is None
+    assert site_item(by_id1['net-interest:net-paid']) is None
+
+    in1, out1 = tmp_path / 'in1', tmp_path / 'out1'
+    in1.mkdir()
+    (in1 / 'ingest.json').write_text(json.dumps(env1, ensure_ascii=False), encoding='utf-8')
+    builder.build(out1, in1, now=NOW, web_dir=None, hot_archive_dir=None, public_base='https://news.example.test/')
+    idx1 = json.loads((out1 / 'data/id-index.json').read_text(encoding='utf-8'))
+    search1 = json.loads((out1 / 'data/search-index.json').read_text(encoding='utf-8'))
+    pushed1 = {item['id'] for item in load_published_items(out1, now=NOW, archive_dir=tmp_path / 'private-archive')}
+    # Only native Chinese ChattyMoney is public; all 5 untranslated English articles + paid preview are withheld.
+    assert set(idx1) == {'chattymoney:chatty-1'}
+    assert {e['id'] for e in search1['entries']} == {'chattymoney:chatty-1'}
+    assert pushed1 == {'chattymoney:chatty-1'}
+
+    # Phase 2: Partial translation (leaked English sentence in body) must STILL be blocked across site/search/push.
+    partial_map = {
+        'Synthetic Wealth Thresholds': '合成财富门槛分析',
+        'Synthetic Corporate Bond Growth': '合成企业债增长研究',
+        'Synthetic Algorithmic Pricing': '合成算法定价观察',
+        'Synthetic Policy Review': '合成产业政策观察',
+        'Synthetic Free Retrospective': '合成巴菲特回顾长文',
+        'Short Fed research teaser.': '美联储研究简短摘要。',
+        'Short economics blog teaser.': '经济学博客简短摘要。',
+        'Short policy newsletter teaser.': '政策简报简短摘要。',
+        'Short free teaser.': '免费长文简短摘要。',
+        by_id1['of-dollars-and-data:odad-1']['summary']: '财富门槛研究摘要。',
+        by_id1['of-dollars-and-data:odad-1']['body']: '第一段中文分析。This sentence stayed untranslated in English.',
+    }
+
+    def partial_translator(texts, _src='en', _kinds=None):
+        out = [partial_map.get(t) for t in texts]
+        return (out, 'synthetic') if any(out) else None
+
+    env2 = collect(
+        NOW + timedelta(minutes=1), fetch=False, db=tmp_path / 'missing-tg.db', cache=tmp_path / 'cache1',
+        http_get=fake_http_get, inbox_loader=lambda *_: [],
+        translator=(partial_translator, 'synthetic'),
+    )
+    in2, out2 = tmp_path / 'in2', tmp_path / 'out2'
+    in2.mkdir()
+    (in2 / 'ingest.json').write_text(json.dumps(env2, ensure_ascii=False), encoding='utf-8')
+    builder.build(out2, in2, now=NOW + timedelta(minutes=1), web_dir=None, hot_archive_dir=None,
+                  public_base='https://news.example.test/')
+    idx2 = json.loads((out2 / 'data/id-index.json').read_text(encoding='utf-8'))
+    assert set(idx2) == {'chattymoney:chatty-1'}
+
+    # Phase 3: Complete Chinese translations (including proper nouns like Fed, S&P 500, ETF, Warren Buffett) ->
+    # all 6 verified sources appear in finance channel, search index, rss, and push; paid preview stays blocked.
+    full_map = {
+        **partial_map,
+        by_id1['of-dollars-and-data:odad-1']['body']: '这篇合成全文用 S&P 500 与美国家庭资产数据拆解了不同收入分层的真实门槛，并给出长期复利测算。',
+        by_id1['liberty-street-economics:lse-1']['body']: '这篇合成全文基于 Fed 债券市场统计，对比了企业债扩张周期与传统银行信贷增速的结构变化。',
+        by_id1['conversable-economist:conv-1']['body']: '这篇合成全文讨论了算法定价在零售与航空领域的三项竞争机制，以及反垄断监管的实证观察。',
+        by_id1['pekingnology:pek-1']['body']: '这篇合成全文梳理了国内科技投资与消费补贴政策的传导路径，并汇总了多位研究者的公开观点。',
+        by_id1['net-interest:net-free']['body']: '这篇合成全文回顾了 Warren Buffett 执掌 Berkshire Hathaway 六十年的资本配置与 ETF 基准表现。',
+    }
+
+    def full_translator(texts, _src='en', _kinds=None):
+        out = [full_map.get(t) for t in texts]
+        return (out, 'synthetic') if any(out) else None
+
+    env3 = collect(
+        NOW + timedelta(minutes=2), fetch=False, db=tmp_path / 'missing-tg.db', cache=tmp_path / 'cache1',
+        http_get=fake_http_get, inbox_loader=lambda *_: [],
+        translator=(full_translator, 'synthetic'),
+    )
+    assert validate_items_envelope(env3) == []
+    in3, out3 = tmp_path / 'in3', tmp_path / 'out3'
+    in3.mkdir()
+    (in3 / 'ingest.json').write_text(json.dumps(env3, ensure_ascii=False), encoding='utf-8')
+    builder.build(out3, in3, now=NOW + timedelta(minutes=2), web_dir=None, hot_archive_dir=None,
+                  public_base='https://news.example.test/')
+
+    expected_ids = {
+        'of-dollars-and-data:odad-1',
+        'liberty-street-economics:lse-1',
+        'conversable-economist:conv-1',
+        'chattymoney:chatty-1',
+        'pekingnology:pek-1',
+        'net-interest:net-free',
+    }
+    idx3 = json.loads((out3 / 'data/id-index.json').read_text(encoding='utf-8'))
+    assert set(idx3) == expected_ids
+    assert 'net-interest:net-paid' not in idx3
+
+    finance_page = json.loads((out3 / 'data/channel/finance/page-1.json').read_text(encoding='utf-8'))
+    finance_items = {row['id']: row for row in finance_page['items']}
+    assert set(finance_items) == expected_ids
+    for sid in FINANCE_FEEDS:
+        matched = [row for row in finance_items.values() if row['source_id'] == sid]
+        assert len(matched) == 1, sid
+        assert matched[0]['chinese_release'] is True
+        assert matched[0]['body'].strip() and len(matched[0]['body']) >= 35
+        assert matched[0]['translated'] is (sid in EN_FINANCE_FEEDS)
+
+    search3 = json.loads((out3 / 'data/search-index.json').read_text(encoding='utf-8'))
+    assert {e['id'] for e in search3['entries']} == expected_ids
+    rss_text = (out3 / 'rss.xml').read_text(encoding='utf-8')
+    assert 'Synthetic Paid Preview' not in rss_text
+    assert 'This post is for paid subscribers' not in rss_text
+    pushed3 = {item['id'] for item in load_published_items(out3, now=NOW + timedelta(minutes=2),
+                                                           archive_dir=tmp_path / 'private-archive')}
+    assert pushed3 == expected_ids
