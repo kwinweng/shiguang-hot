@@ -1,6 +1,62 @@
 {
   "messages": [
     {
+      "category": "观星",
+      "day": "2026-12-07",
+      "id": "trial-ff24f96b86e59d98bc5b",
+      "image": "",
+      "link": "https://earthsky.org/earth/the-tarsier-looks-like-a-little-visitor-from-outer-space/",
+      "section": "play",
+      "source": "earthsky",
+      "source_name": "EarthSky",
+      "summary": "Big eyes, gravity-defying leaps and secret ultrasonic conversations: the tarsier is one tiny primate with seriously out-of-this-world talents. The post The tarsier looks like a little visitor from outer space first appeared on EarthSky .",
+      "text": "Big eyes, gravity-defying leaps and secret ultrasonic conversations: the tarsier is one tiny primate with seriously out-of-this-world talents. The post The tarsier looks like a little visitor from outer space first appeared on EarthSky .",
+      "time": "2026-12-07T18:00:00+00:00",
+      "title": "The tarsier looks like a little visitor from outer space"
+    },
+    {
+      "category": "苹果数码",
+      "day": "2026-12-07",
+      "id": "trial-3b4a893f945c8a9fda2c",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/07/Granola-Apple-Watch.webp?w=1600",
+      "link": "https://9to5mac.com/2026/12/07/apple-watch-keeps-getting-smarter-with-six-popular-app-launches/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "Since summer, Apple Watch ( currently on sale from $199) has picked up new ways to talk to AI assistants, capture meeting notes, and keep up with connections. These six app launches show how Apple Watch keeps getting smarter. Which are you using already? more…",
+      "text": "Since summer, Apple Watch ( currently on sale from $199) has picked up new ways to talk to AI assistants, capture meeting notes, and keep up with connections. These six app launches show how Apple Watch keeps getting smarter. Which are you using already? more…",
+      "time": "2026-12-07T17:50:30+00:00",
+      "title": "Apple Watch keeps getting smarter with six popular app launches"
+    },
+    {
+      "category": "影视",
+      "day": "2026-12-07",
+      "id": "trial-506de27b1636e037acb6",
+      "image": "https://www.whats-on-netflix.com/wp-content/uploads/2026/12/Arctic-netflix.jpg",
+      "link": "https://www.whats-on-netflix.com/news/north-of-north-star-anna-lambe-to-narrate-new-netflix-nature-series-arctic-releasing-in-january-2027/",
+      "section": "play",
+      "source": "whats-on-netflix",
+      "source_name": "What's on Netflix",
+      "summary": "The four-part nature documentary comes from the creators of 'Our Planet' and 'The Dinosaurs'.",
+      "text": "The four-part nature documentary comes from the creators of 'Our Planet' and 'The Dinosaurs'.",
+      "time": "2026-12-07T17:24:14+00:00",
+      "title": "‘North of North’ Star Anna Lambe to Narrate New Netflix Nature Series ‘Arctic’ Releasing in January 2027"
+    },
+    {
+      "category": "影视",
+      "day": "2026-12-07",
+      "id": "trial-eaec55db17d1d9056db2",
+      "image": "https://www.whats-on-netflix.com/wp-content/uploads/2026/12/netflix-2027-kids-family-announcements.jpg",
+      "link": "https://www.whats-on-netflix.com/coming-soon/netflix-kids-family-2027-slate-sing-steps/",
+      "section": "play",
+      "source": "whats-on-netflix",
+      "source_name": "What's on Netflix",
+      "summary": "Netflix has previewed some its massive 2027 kids' lineup, including a date for 'Motel Transylvania' and a title for Rich Moore's new animated feature.",
+      "text": "Netflix has previewed some its massive 2027 kids' lineup, including a date for 'Motel Transylvania' and a title for Rich Moore's new animated feature.",
+      "time": "2026-12-07T17:00:59+00:00",
+      "title": "Netflix Previews 2027 Family Slate With Renewals for Puffin Rock & Gabby’s Dollhouse Universe + First Looks & Release Dates"
+    },
+    {
       "category": "影视",
       "day": "2026-12-07",
       "id": "trial-4356aed88a41c7214758",
