@@ -512,13 +512,38 @@
     const original = d.orig.body || d.orig.summary || (preview ? d.orig.title : '');
     return `<div class="t-tools">${badge}<button type="button" class="orig-btn" aria-expanded="false" data-orig="${esc(key)}">看原文</button></div><div class="orig" data-orig-box="${esc(key)}">${esc(original)}</div>`;
   }
+  function safeHttpUrl(u) {
+    return typeof u === 'string' && /^https?:\/\//i.test(u.trim()) ? u.trim() : '';
+  }
+  function quoteAvatar(src, name) {
+    if (src) return `<img class="q-av" src="${esc(src)}" alt="" loading="lazy">`;
+    const ch = Array.from(String(name || '?').trim())[0] || '?';
+    return `<span class="q-av q-av-letter" aria-hidden="true">${esc(ch)}</span>`;
+  }
+  function isBloggerForward(b) {
+    return !!(b && b.quote && b.quote.kind === 'forward');
+  }
   function postQuote(b, compact = false) {
     const q = b.quote;
     if (!q) return '';
-    const who = esc(q.display_name || q.handle);
+    const name = q.display_name || q.handle || '';
+    const who = esc(name);
     const meta = [atHandle(b.platform, q.handle), q.published_at ? esc(compact ? fmtListTime(q.published_at) : fmtFull(q.published_at)) : ''].filter(Boolean).join(' · ');
-    const author = compact ? `<div class="nm">${who}${meta ? ` <span class="meta">${meta}</span>` : ''}</div>` : `<div class="hd">${avatar(q.avatar, 'av')}<div><div class="nm">${who}</div><div class="meta">${meta}</div></div></div>`;
-    return `<div class="quote">${author}<div class="t-body">${esc(q.text)}</div></div>`;
+    const qAv = quoteAvatar(q.avatar, name);
+    const author = compact
+      ? `<div class="q-hd">${qAv}<div class="nm">${who}${meta ? ` <span class="meta">${meta}</span>` : ''}</div></div>`
+      : `<div class="hd">${qAv}<div><div class="nm">${who}</div>${meta ? `<div class="meta">${meta}</div>` : ''}</div></div>`;
+    const origin = safeHttpUrl(q.url);
+    if (q.translation_pending === true) {
+      const open = origin ? `<a class="q-open-inline" href="${esc(origin)}" target="_blank" rel="noopener" data-quote-link>打开原帖 ›</a>` : '';
+      return `<div class="quote is-pending">${author}<div class="q-pending"><span>原帖翻译中</span>${open}</div></div>`;
+    }
+    const text = q.text_zh || q.text || '';
+    const mt = q.text_zh ? '<span class="tag mt-badge" title="机器翻译">译</span>' : '';
+    const body = text ? `<div class="t-body">${esc(text)}</div>` : '';
+    const grid = mediaGrid(q.media, origin);
+    const open = !compact && origin ? `<a class="q-open" href="${esc(origin)}" target="_blank" rel="noopener" data-quote-link>打开原帖 ›</a>` : '';
+    return `<div class="quote${q.kind === 'forward' ? ' is-fwd' : ''}">${author}${mt}${body}${grid}${open}</div>`;
   }
   function bloggerPlatformLabel(platform, name) {
     if (platform === 'telegram') return '电报';
@@ -551,7 +576,8 @@
     const expand = longTitle ? '<button type="button" class="title-expand" data-title-expand aria-expanded="false">展开标题</button>' : '';
     const longBody = breathe && Array.from(text).length > 140;
     const bodyExpand = longBody ? '<button type="button" class="body-expand" data-body-expand aria-expanded="false">展开全文</button>' : '';
-    const main = telegram && isBareForward(item) ? `<div class="fwd-tag">${link('转发')}</div>` : d.title
+    const bareBloggerFwd = !telegram && isBloggerForward(b);
+    const main = (telegram && isBareForward(item)) || bareBloggerFwd ? `<div class="fwd-tag">${link('转发')}</div>` : d.title
       ? `<h3 class="b-title">${link(d.title)}</h3>${expand}${text ? `<p class="b-sum">${esc(longBody ? text : text.slice(0, 300))}</p>${bodyExpand}` : ''}`
       : `<p class="b-text">${link((longBody ? text : text.slice(0, 400)) || NO_SUMMARY)}</p>${bodyExpand}`;
     const m = b.metrics || {};
@@ -568,13 +594,14 @@
     const mt = postTranslation(d, `${item.id}-bl`, `<span class="tag mt-badge" title="${esc(d.label)}">译</span>`, item.subscription_preview === true);
     const cover = telegram && breathe && item.image?.url ? [{type: 'image', ...item.image}] : [];
     const grid = mediaGrid(media?.length ? media : cover, item.url);
-    const th = grid ? '' : postThumbHTML(item);
+    const hasQuoteMedia = !!(b.quote && Array.isArray(b.quote.media) && b.quote.media.length);
+    const th = (grid || hasQuoteMedia) ? '' : postThumbHTML(item);
     const quote = telegram ? quoteCardHTML(item, false) : postQuote(b, true);
     const engagement = telegram ? tgStatsHTML(item, false) : metrics;
     const videoNote = tg.video_unavailable ? '<span class="bl-video-note">视频 · 前往电报观看</span>' : '';
     const label = (telegram || platformName) && bloggerPlatformLabel(b.platform, platformName);
     const when = postTime(item.published_at, fmtWhen);
-    return `<article class="tweet brow${th || grid ? '' : ' noimg'}${breathe ? ' breathing-card' : ''}${telegram ? ' tg-post' : ''}" data-id="${esc(item.id)}">${face}<div class="b-main">
+    return `<article class="tweet brow${th || grid || hasQuoteMedia ? '' : ' noimg'}${breathe ? ' breathing-card' : ''}${telegram ? ' tg-post' : ''}" data-id="${esc(item.id)}">${face}<div class="b-main">
       <div class="bl-who">${who}${b.verified ? `<span class="blue" title="认证">${ICO.check}</span>` : ''}${label ? `<span class="bl-platform">${esc(label)}</span>` : ''}${when ? `<time datetime="${esc(item.published_at)}">${esc(when)}</time>` : ''}<button type="button" class="bl-more" data-bl-menu aria-label="帖子菜单">${icon('ellipsis')}</button></div>
       <div class="bl-content"><div>${main}</div>${th}</div>${grid}${videoNote}${mt}${quote}${engagement}</div></article>`;
   }
@@ -583,7 +610,8 @@
     if (clamp) return postRowHTML(item);
     const b = item.blogger || {};
     const d = display(item);
-    const text = d.body || d.summary;
+    const bareFwd = isBloggerForward(b);
+    const text = bareFwd ? '' : (d.body || d.summary);
     const tools = postTranslation(d, `${item.id}-d`, `<span class="t-badge">${esc(d.label)}</span>`, item.subscription_preview === true);
     const quote = postQuote(b);
     const cm = xCommentsHTML(item, false);
@@ -591,9 +619,10 @@
     const metric = (k) => (hasMetric(m[k]) ? `<span data-metric="${k}">${ICO[k]}${fmtN(m[k])}<em>${({reply: '回复', repost: '转发', like: '点赞'})[k]}</em></span>` : '');
     const metrics = ['reply', 'repost', 'like'].some(k => hasMetric(m[k])) ? `<div class="metrics">${metric('reply')}${metric('repost')}${metric('like')}</div>` : '';
     const extra = ['view', 'bookmark', 'quote'].filter(k => Number.isInteger(m[k]) && m[k]).map(k => ({view: '浏览 ', bookmark: '收藏 ', quote: '引用 '}[k] + fmtN(m[k])));
-    const title = d.title ? `<div class="b-title">${esc(d.title)}</div>` : '';
+    const title = !bareFwd && d.title ? `<div class="b-title">${esc(d.title)}</div>` : '';
+    const bodyEl = bareFwd ? '<div class="fwd-tag">转发</div>' : (text ? `<div class="t-body">${esc(text)}</div>` : '');
     const when = postTime(item.published_at, fmtFull);
-    return `<article class="tweet${breathingCard(b) ? ' breathing-detail' : ''}" data-id="${esc(item.id)}"><div class="hd">${avatar(b.avatar)}<div style="flex:1;min-width:0"><div class="nm">${esc(b.display_name || b.handle)} ${b.verified ? `<span class="blue" title="认证">${ICO.check}</span>` : ''}</div><div class="meta">${[atHandle(b.platform, b.handle), esc(when)].filter(Boolean).join(' · ')}</div></div></div>${title}<div class="t-body">${esc(text)}</div>${tools}${mediaGrid(b.media, item.url)}${quote}${metrics}${extra.length ? `<div class="detail-meta">${extra.map(esc).join(' · ')}</div>` : ''}${cm}</article>`;
+    return `<article class="tweet${breathingCard(b) ? ' breathing-detail' : ''}" data-id="${esc(item.id)}"><div class="hd">${avatar(b.avatar)}<div style="flex:1;min-width:0"><div class="nm">${esc(b.display_name || b.handle)} ${b.verified ? `<span class="blue" title="认证">${ICO.check}</span>` : ''}</div><div class="meta">${[atHandle(b.platform, b.handle), esc(when)].filter(Boolean).join(' · ')}</div></div></div>${title}${bodyEl}${tools}${mediaGrid(b.media, item.url)}${quote}${metrics}${extra.length ? `<div class="detail-meta">${extra.map(esc).join(' · ')}</div>` : ''}${cm}</article>`;
   }
   /** 历史/收藏/搜索通用行 */
   function rowHTML(item) {
@@ -637,7 +666,7 @@
   }
 
   const Lib = {TZ, NO_SUMMARY, NO_BODY, BODY_PENDING, HOT_FAIL, esc, beijingDate, fmtTime, fmtListTime, fmtWhen, fmtFull, dayLabel, fmtDay, fmtRefreshed, fmtN, display, articleBlocks, isWebNews, thumbOk, coverOk, excerpt, setSourcePlatforms,
-    tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, blocksHTML, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, bloggerPlatformLabel, comparePosts, xCommentsHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry};
+    tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, isBloggerForward, postQuote, blocksHTML, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, bloggerPlatformLabel, comparePosts, xCommentsHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry};
   if (typeof module !== 'undefined' && module.exports) module.exports = Lib;
   else root.RebangLib = Lib;
 })(typeof window !== 'undefined' ? window : globalThis);

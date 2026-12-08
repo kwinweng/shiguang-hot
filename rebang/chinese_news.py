@@ -5,7 +5,7 @@ from functools import lru_cache
 
 from rebang.bloggers.common import summary_of
 from rebang.contract import load_bloggers, load_channels
-from rebang.contract.schema import valid_body_blocks
+from rebang.contract.schema import MEDIA_TYPES, _is_url, valid_body_blocks
 
 # Keep the character classes in sync with the browser gate in web-v11/lib.js.
 _GATE_SPACE = r'\t-\r\x1c-\x20\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff'
@@ -849,13 +849,35 @@ def requires_chinese_release(item):
     return not (keep_title and keep_summary and keep_body)
 
 
+def text_gate_state(text, *, strict=True):
+    """Unified tri-state gate shared by translation dispatch and public release.
+
+    Returns:
+      - 'no_translate': empty or non-empty text with no alphabetic letters outside URLs (emoji, digits, pure URLs)
+      - 'chinese': passes Chinese release check (public_text when strict, _native_chinese_prose when relaxed)
+      - 'translate': contains foreign / untranslated prose and needs translation before public release
+    """
+    if not isinstance(text, str) or not text.strip():
+        return 'no_translate'
+    stripped = _URL.sub('', text)
+    if not any(ch.isalpha() for ch in stripped):
+        return 'no_translate'
+    check = public_text if strict else _native_chinese_prose
+    if check(text):
+        return 'chinese'
+    return 'translate'
+
+
 def _has_media(item, blocks):
     blogger = item.get('blogger')
     media = blogger.get('media') if isinstance(blogger, dict) else None
+    quote = blogger.get('quote') if isinstance(blogger, dict) else None
+    q_media = quote.get('media') if isinstance(quote, dict) else None
     return bool(
         (isinstance(item.get('image'), dict) and item['image'].get('url'))
         or (isinstance(item.get('image_local'), dict) and item['image_local'].get('path'))
         or (isinstance(media, list) and any(isinstance(m, dict) and m.get('url') for m in media))
+        or (isinstance(q_media, list) and any(isinstance(m, dict) and m.get('url') for m in q_media))
         or any(isinstance(b, dict) and b.get('type') == 'img' and b.get('src') for b in blocks)
     )
 
@@ -864,7 +886,104 @@ def _fields(row, *keys):
     return {key: row[key] for key in keys if key in row}
 
 
-def _public_discussion(container, *, strict=True):
+def _valid_local_ref(value):
+    if not isinstance(value, dict) or not isinstance(value.get('path'), str) or not value['path']:
+        return False
+    rel = value.get('rel')
+    if rel is not None and (not isinstance(rel, str) or rel.startswith('/') or '..' in rel.split('/')):
+        return False
+    for dim in ('width', 'height'):
+        if dim in value and not (isinstance(value[dim], int) and not isinstance(value[dim], bool) and value[dim] > 0):
+            return False
+    return True
+
+
+def _safe_media_url(value):
+    if not isinstance(value, str) or not value:
+        return False
+    if _is_url(value, allow_empty=False):
+        return True
+    if (value.startswith('media/') and '..' not in value.split('/')
+            and not any(c == '\\' or c.isspace() or ord(c) < 32 or ord(c) == 127 for c in value)):
+        return True
+    return False
+
+
+def _clean_media_list(raw_media):
+    if not isinstance(raw_media, list):
+        return []
+    out = []
+    for row in raw_media:
+        if not isinstance(row, dict):
+            continue
+        if row.get('type') not in MEDIA_TYPES or not _safe_media_url(row.get('url')):
+            continue
+        entry = _fields(row, 'type', 'url', 'preview_url', 'duration_ms', 'width', 'height', 'local', 'preview_local')
+        if 'preview_url' in entry and not _safe_media_url(entry['preview_url']):
+            entry.pop('preview_url', None)
+        if 'local' in entry and not _valid_local_ref(entry['local']):
+            entry.pop('local', None)
+        if 'preview_local' in entry and not _valid_local_ref(entry['preview_local']):
+            entry.pop('preview_local', None)
+        out.append(entry)
+    return out
+
+
+def _clean_quote_meta(quote):
+    out = {}
+    if isinstance(quote.get('handle'), str) and quote['handle']:
+        out['handle'] = quote['handle']
+    if isinstance(quote.get('display_name'), str) and quote['display_name']:
+        out['display_name'] = quote['display_name']
+    if _safe_media_url(quote.get('avatar')):
+        out['avatar'] = quote['avatar']
+    if _valid_local_ref(quote.get('avatar_local')):
+        out['avatar_local'] = deepcopy(quote['avatar_local'])
+    if isinstance(quote.get('published_at'), str) and quote['published_at']:
+        out['published_at'] = quote['published_at']
+    elif 'published_at' in quote and quote['published_at'] is None:
+        out['published_at'] = None
+    if _is_url(quote.get('url'), allow_empty=False):
+        out['url'] = quote['url']
+    if quote.get('kind') == 'forward':
+        out['kind'] = 'forward'
+    return out
+
+
+def _resolve_blogger_quote(quote, *, has_comment):
+    """Resolve blogger.quote via the unified tri-state gate (zero untranslated English leaks)."""
+    if not isinstance(quote, dict):
+        return 'none', '', None
+    is_forward = quote.get('kind') == 'forward'
+    raw_text = quote.get('text')
+    text_zh = quote.get('text_zh')
+    meta = _clean_quote_meta(quote)
+    media = _clean_media_list(quote.get('media'))
+
+    if isinstance(text_zh, str) and text_zh.strip() and public_text(text_zh):
+        zh = text_zh.strip()
+        pub = {**meta, 'text': zh, 'text_zh': zh}
+        if media:
+            pub['media'] = media
+        return 'ready_translated', zh, pub
+
+    if isinstance(raw_text, str) and raw_text.strip():
+        state = text_gate_state(raw_text, strict=True)
+        if state in ('no_translate', 'chinese'):
+            pub = {**meta, 'text': raw_text}
+            if media:
+                pub['media'] = media
+            return ('ready_passthrough' if state == 'no_translate' else 'ready_native'), raw_text, pub
+
+    if is_forward:
+        return 'block_item', '', None
+    if has_comment:
+        pub = {**meta, 'text': '', 'translation_pending': True}
+        return 'pending_placeholder', '', pub
+    return 'strip', '', None
+
+
+def _public_discussion(container, *, strict=True, blogger_quote=None, replace_quote=False):
     if not isinstance(container, dict):
         return
     check_text = public_text if strict else chinese_text
@@ -872,9 +991,12 @@ def _public_discussion(container, *, strict=True):
     check_optional = _public_optional if strict else _native_optional
     quote = container.get('quote')
     if 'quote' in container:
-        container['quote'] = (_fields(quote, 'handle', 'text', 'display_name', 'avatar', 'published_at',
-                                      'url', 'kind', 'source_name')
-                              if isinstance(quote, dict) and check_quote(quote.get('text')) else None)
+        if replace_quote:
+            container['quote'] = blogger_quote
+        else:
+            container['quote'] = (_fields(quote, 'handle', 'text', 'display_name', 'avatar', 'published_at',
+                                          'url', 'kind', 'source_name')
+                                  if isinstance(quote, dict) and check_quote(quote.get('text')) else None)
     if 'comments' in container:
         comments = []
         raw_comments = container['comments'] if isinstance(container['comments'], list) else ()
@@ -893,9 +1015,7 @@ def _public_discussion(container, *, strict=True):
             comments.append(comment)
         container['comments'] = comments
     if 'media' in container:
-        container['media'] = [_fields(row, 'type', 'url', 'preview_url', 'duration_ms', 'width', 'height',
-                                     'local', 'preview_local') for row in (container['media'] or [])
-                              if isinstance(row, dict)]
+        container['media'] = _clean_media_list(container['media'])
 
 
 def _complete_translation(item, tr, title, summary, source_body, source_summary, source_blocks):
@@ -974,6 +1094,13 @@ def site_item(item):
     body_parts = [source_body if not placeholder else '', *_block_texts(source_blocks)]
     has_body = any(has_text(text) for text in body_parts)
     bare_forward = _is_bare_tg_forward(item, has_body, source_summary)
+    raw_blogger = item.get('blogger') if item['kind'] == 'post' and isinstance(item.get('blogger'), dict) else None
+    raw_bquote = raw_blogger.get('quote') if raw_blogger is not None else None
+    has_blogger_comment = has_text(source_title) or has_text(source_summary) or has_body
+    bq_status, bq_text, bq_public = _resolve_blogger_quote(raw_bquote, has_comment=has_blogger_comment)
+    if bq_status == 'block_item':
+        return None
+    bare_blogger_forward = isinstance(raw_bquote, dict) and raw_bquote.get('kind') == 'forward' and not has_body and not has_text(source_summary)
     translated_quote_text = None
     strict = requires_chinese_release(item)
     if not strict:
@@ -987,12 +1114,15 @@ def site_item(item):
                 return None
             body = ''
         if untitled:
-            blogger = item.get('blogger')
-            quote = blogger.get('quote') if isinstance(blogger, dict) else None
-            quote_text = quote.get('text') if isinstance(quote, dict) else None
-            safe_quote_text = quote_text if chinese_text(quote_text) else None
+            safe_quote_text = bq_text if bq_status in ('ready_translated', 'ready_native') else None
             excerpts = (summary, *body.splitlines(), *_block_texts(blocks), safe_quote_text)
             title = next((summary_of(text) for text in excerpts if has_chinese_body(text)), '')
+            if not title:
+                title = next(
+                    (summary_of(text) for text in (summary, *body.splitlines(), bq_text if bq_status == 'ready_passthrough' else None)
+                     if isinstance(text, str) and text.strip() and text_gate_state(text, strict=True) == 'no_translate'),
+                    '',
+                )
             if not has_chinese_body(summary):
                 summary = title
         if _repo_title(item) and title in (None, '', source_title) and chinese_text(summary):
@@ -1033,6 +1163,11 @@ def site_item(item):
                 translated_quote_text = cand_quote
             body, blocks = '', []
             needs_body = not native_quote_ready
+        elif bare_blogger_forward:
+            if pending or placeholder:
+                return None
+            body, blocks = '', []
+            needs_body = False
         elif preview_card:
             has_tr_body = has_text(tr.get('body')) or bool(tr.get('blocks'))
             if not has_body or not native_body_ready:
@@ -1062,20 +1197,24 @@ def site_item(item):
                 if not body:
                     return None
         if untitled:
-            blogger = item.get('blogger')
-            quote = blogger.get('quote') if isinstance(blogger, dict) else None
-            quote_text = quote.get('text') if isinstance(quote, dict) else None
-            excerpts = (summary, *body.splitlines(), *_block_texts(blocks), quote_text)
+            safe_quote_text = bq_text if bq_status in ('ready_translated', 'ready_native') else None
+            excerpts = (summary, *body.splitlines(), *_block_texts(blocks), safe_quote_text)
             title = next((summary_of(text) for text in excerpts if public_text(text)), '')
+            if not title and bq_status == 'ready_passthrough' and bq_text:
+                title = summary_of(bq_text)
             if not public_text(summary):
                 summary = title
         if _repo_title(item) and title in (None, '', source_title) and public_text(summary):
             title = f'{source_title} · {summary}'
-        title_ok = public_text(title) or (
-            item['kind'] == 'post'
-            and lang_prefix == 'mul'
-            and (is_short_proper_title(title) or is_proper_list(title))
-            and (public_text(summary) or public_text(body))
+        title_ok = (
+            public_text(title)
+            or (bare_blogger_forward and bq_status == 'ready_passthrough' and has_text(title))
+            or (
+                item['kind'] == 'post'
+                and lang_prefix == 'mul'
+                and (is_short_proper_title(title) or is_proper_list(title))
+                and (public_text(summary) or public_text(body))
+            )
         )
         if not title_ok:
             return None
@@ -1122,8 +1261,9 @@ def site_item(item):
             out['quote']['text'] = translated_quote_text
         elif isinstance(tr.get('quote_text'), str) and public_text(tr['quote_text']):
             out['quote']['text'] = tr['quote_text']
-    for container in (out, out.get('blogger'), out.get('tg')):
-        _public_discussion(container, strict=strict)
+    _public_discussion(out, strict=strict)
+    _public_discussion(out.get('blogger'), strict=strict, blogger_quote=bq_public, replace_quote=True)
+    _public_discussion(out.get('tg'), strict=strict)
     if bare_forward and not (isinstance(out.get('quote'), dict) and out['quote'].get('text')):
         return None
     return out

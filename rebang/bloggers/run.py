@@ -16,7 +16,8 @@ from . import youtube as yt_mod
 from . import weread as weread_mod
 from . import x as x_mod
 from .x_inbox import read_inbox
-from .common import apply_translation, detect_lang, iso, parse_time, summary_of, translate_comments
+from .common import (apply_translation, detect_lang, iso, parse_time, quote_translation_input, summary_of,
+                     translate_comments, translate_quote)
 from .feed import FeedError, feed_posts
 from .subscriptions import policies, policy_for, translate_preview
 
@@ -186,8 +187,8 @@ def _platform_wechat(platform, http, fetched_at, opts, sleep):
     return rows, items
 
 
-def _platform_weibo(platform, http, fetched_at, opts, sleep):
-    """weibo.com ajax + 副号 Cookie。Cookie 失效：本平台全部标 login_expired（后面的号不再请求），沿用上次内容。"""
+def _platform_weibo(platform, http, fetched_at, opts, sleep, now=None):
+    """weibo.com ajax + 副号 Cookie。仅 mymblog 可判全平台 login_expired；原帖 longtext 共享本轮全局预算与熔断。"""
     if not weibo_mod.cookie_configured(opts.weibo_cookie_file):
         return [_account(platform, a, 'not_configured', error='weibo_cookie_unset')[0] for a in platform['accounts']], []
     try:
@@ -199,6 +200,7 @@ def _platform_weibo(platform, http, fetched_at, opts, sleep):
     cache_path = out_dir / weibo_mod.CACHE_NAME if out_dir else None
     cache = weibo_mod.load_cache(cache_path) if cache_path else {}
     pause = max(opts.pause, weibo_mod.PAUSE)
+    quote_budget = weibo_mod.QuoteLongtextBudget()
     rows, items, expired = [], [], False
     for index, account in enumerate(platform['accounts']):
         if expired:
@@ -208,7 +210,8 @@ def _platform_weibo(platform, http, fetched_at, opts, sleep):
             sleep(pause)
         try:
             posts, cache = weibo_mod.fetch_account(account, cookie, get=get, sleep=sleep, cache=cache,
-                                                   limit=opts.limit, raw_dir=out_dir, pause=pause)
+                                                   limit=opts.limit, raw_dir=out_dir, pause=pause,
+                                                   quote_budget=quote_budget, now=now)
             got = weibo_mod.map_posts(posts, platform, account, fetched_at, cache, opts.limit)
         except weibo_mod.WeiboError as exc:
             if exc.code == 'login_expired':
@@ -434,6 +437,14 @@ def _backfill_cached_translation(item, cache):
             translation.setdefault('label', MT_LABEL)
             item = dict(item, translated=True, translation=translation)
 
+    quote = blogger.get('quote')
+    q_text, q_lang = quote_translation_input(quote)
+    if q_text:
+        q_hit = cache.get(q_text, q_lang)
+        if q_hit:
+            blogger = dict(blogger, quote=dict(quote, text_zh=q_hit['zh'].strip()))
+            item = dict(item, blogger=blogger)
+
     comments = blogger.get('comments') or []
     updated = None
     for index, comment in enumerate(comments):
@@ -488,11 +499,13 @@ def run(platform_ids=ALL_PLATFORMS, http=None, now=None, previous=None, opts=Non
             else:
                 rows, got = _platform_x(platform, http, fetched_at, opts, sleep, now)
                 got = _keep_recent(pid, rows, got, prev_items, opts.limit)
+        elif pid == 'weibo':
+            rows, got = _platform_weibo(platform, http, fetched_at, opts, sleep, now=now)
+            weibo_attempted = any(row['status'] != 'not_configured' for row in rows)
+            got = _keep_recent(pid, rows, got, prev_items, opts.limit)
         else:
             rows, got = handler(platform, http, fetched_at, opts, sleep)
-            if pid == 'weibo':
-                weibo_attempted = any(row['status'] != 'not_configured' for row in rows)
-            if pid in ('youtube', 'wechat', 'weibo'):   # 微博只取第一页；YouTube 公开页一轮只补得出几条；公众号 cover 兜底每次只有最新一篇：上次的留着
+            if pid in ('youtube', 'wechat'):   # YouTube 公开页一轮只补得出几条；公众号 cover 兜底每次只有最新一篇：上次的留着
                 got = _keep_recent(pid, rows, got, prev_items, opts.limit)
         got_by_source = {}
         for item in got:
@@ -561,6 +574,7 @@ def run(platform_ids=ALL_PLATFORMS, http=None, now=None, previous=None, opts=Non
             # New blog and YouTube cards still submit only title and summary.
             fields = ('title', 'summary') if pid in ('blog', 'youtube') else ('title', 'summary', 'body')
             apply_translation(item, translator, fields)
+            translate_quote(item, translator)
             translate_comments(item, translator)
         elif cache is not None:
             items[index] = _backfill_cached_translation(item, cache)

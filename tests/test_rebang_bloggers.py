@@ -585,11 +585,14 @@ def test_weibo_real_sample_mapping():
     many = by['RrxEwgT4C']['blogger']['media']
     assert len(many) == 12 and all(m['type'] == 'image' and m.get('width') for m in many)
     rep = by['RrEZhkirq']
-    v = rep['blogger']['media'][0]
-    assert v['type'] == 'video' and v['url'].startswith('https://f.video.weibocdn.com/') and v['preview_url'].startswith('https://')
-    assert v['duration_ms'] == 9000 and rep['image']['url'] == v['preview_url']
+    # 外层镜像视频与原帖 page_info 视频 host+path 相同已去重，原帖视频归位到 quote.media，缩略图兜底仍保留
+    assert rep['blogger']['media'] == []
     q = rep['blogger']['quote']
     assert q['handle'].isdigit() and q['display_name'] and q['text'] and q['url'].startswith('https://weibo.com/') and rep['body'] == '这是为啥'
+    assert q['avatar'].startswith('https://') and '?' not in q['avatar'] and 'verified' not in q and 'kind' not in q
+    v = q['media'][0]
+    assert v['type'] == 'video' and v['url'].startswith('https://f.video.weibocdn.com/') and v['preview_url'].startswith('https://')
+    assert v['duration_ms'] == 9000 and rep['image']['url'] == v['preview_url']
     assert not any('\u200b' in i['body'] for i in items)
 
 
@@ -601,8 +604,8 @@ def test_weibo_run_reads_cookie_only_for_requests_and_never_outputs_it(tmp_path,
     assert validate_items_envelope(env) == []
     wb = next(p for p in env['platforms'] if p['id'] == 'weibo')
     assert wb['status'] == 'ok' and len(wb['accounts']) == 6 and {a['status'] for a in wb['accounts']} == {'ok'}
-    # 6 个号各 1 次列表；两条长文各取一次（第二个号起命中缓存，空长文也缓存）；karminski 用配置里的数字 uid
-    assert sum('/mymblog?' in u for u in get.calls) == 6 and sum('/longtext?' in u for u in get.calls) == 2
+    # 6 个号各 1 次列表；两条主帖长文 + 一条转发原帖长文各取一次（第二个号起命中缓存，空长文也缓存）；karminski 用配置里的数字 uid
+    assert sum('/mymblog?' in u for u in get.calls) == 6 and sum('/longtext?' in u for u in get.calls) == 3
     assert any('uid=2169039837&' in u for u in get.calls) and not any('linfcstmr' in u for u in get.calls)
     assert slept and min(slept) >= 3.0   # 请求之间至少隔 3 秒
     out = tmp_path / 'wb-out'

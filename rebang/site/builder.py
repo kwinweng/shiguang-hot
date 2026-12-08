@@ -463,13 +463,11 @@ def _copy_local(local, site):
     return rel, 1
 
 
-def _localize_blogger_media(blogger, site):
-    """微博：media[i].local（图）/ preview_local（视频封面）/ avatar_local（头像）→ 站内副本。
-    没有本地副本的保持原地址（前端加载失败时按已有逻辑处理）。返回复制张数。"""
-    if not isinstance(blogger, dict):
-        return 0
+def _localize_media_entries(media_list, site):
     copied = 0
-    for m in blogger.get('media') or []:
+    for m in media_list or []:
+        if not isinstance(m, dict):
+            continue
         for key, field in (('local', 'url'), ('preview_local', 'preview_url')):
             local = m.pop(key, None)
             rel, n = _copy_local(local, site)
@@ -481,10 +479,29 @@ def _localize_blogger_media(blogger, site):
                 for dim in ('width', 'height'):
                     if field == 'url' and isinstance(local.get(dim), int) and local[dim] > 0:
                         m[dim] = local[dim]
+    return copied
+
+
+def _localize_blogger_media(blogger, site):
+    """微博：media[i].local（图）/ preview_local（视频封面）/ avatar_local（头像）及 quote.avatar_local / quote.media[*] → 站内副本。
+    没有本地副本的保持原地址（微博 quote 头像若未本地化且指向 sinaimg.cn 则剥离，交前端降级首字圆标防 403）。返回复制张数。"""
+    if not isinstance(blogger, dict):
+        return 0
+    copied = _localize_media_entries(blogger.get('media'), site)
     rel, n = _copy_local(blogger.pop('avatar_local', None), site)
     if rel:
         copied += n
         blogger['avatar'] = rel
+    quote = blogger.get('quote')
+    if isinstance(quote, dict):
+        if isinstance(quote.get('media'), list):
+            copied += _localize_media_entries(quote['media'], site)
+        q_rel, q_n = _copy_local(quote.pop('avatar_local', None), site)
+        if q_rel:
+            copied += q_n
+            quote['avatar'] = q_rel
+        elif blogger.get('platform') == 'weibo' and 'sinaimg.cn' in str(quote.get('avatar') or ''):
+            quote.pop('avatar', None)
     return copied
 
 

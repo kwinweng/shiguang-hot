@@ -263,7 +263,7 @@ def _curl_post_json(url, body, headers):
 
 
 PENDING_LIMIT = 150  # 例程单轮建议上限
-_KIND_RANK = {'title': 0, 'summary': 1, 'preview': 1, 'comment': 3, 'body': 4, 'block': 4, 'subscription-low': 5}
+_KIND_RANK = {'title': 0, 'summary': 1, 'preview': 1, 'quote': 2, 'comment': 3, 'body': 4, 'block': 4, 'subscription-low': 5}
 
 
 def pending_rank(key, rec):
