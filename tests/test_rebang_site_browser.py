@@ -490,23 +490,26 @@ class SiteBrowserTests(unittest.TestCase):
         self.open()
         row = self.page.locator('.ch-sec[data-ch=current] .feed-row.cover').first
         row.wait_for()
-        # v17 Bento 手机端：紧凑左文右图卡片；点图进正文不直接放大
+        # 方案 M 款 1 单列卡：左 40px 频道徽标 + 右主栏，大图在标题下方齐左；点图进正文不直接放大
         box = row.locator('.thumb').bounding_box()
-        self.assertGreater(box['x'], row.locator('h3').bounding_box()['x'], 'v17 手机端：紧凑卡片缩略图在右侧')
+        h3_box = row.locator('h3').bounding_box()
+        self.assertAlmostEqual(box['x'], h3_box['x'], delta=4, msg='方案 M 单列卡：配图与正文严格齐左')
+        self.assertGreater(box['y'], h3_box['y'], '方案 M 单列卡：大图在标题下方')
         sum_el = row.locator('.sum')
         self.assertEqual(sum_el.count(), 1, '有图的行照样渲染摘要')
+        self.assertTrue(sum_el.is_visible(), '方案 M 单列卡：有图行也显示摘要')
         row.locator('.thumb img').click()
         self.page.locator('#articleBody').wait_for()
         self.assertFalse(self.page.evaluate('!!document.querySelector("#zoomStage") && getComputedStyle(document.querySelector("#zoomStage")).display !== "none" && document.querySelector("#zoomStage").offsetHeight > 0'), '点列表大图进详情，不直接放大')
         self.page.locator('#btnBack').click()
-        # 平板/桌面端 Bento 画廊：图在标题上方并带来源磨砂角标，无图纯文字卡仍显示摘要
+        # 平板/桌面端统一居中 620px 单列流：配图与正文齐左，无图纯文字卡继续显示摘要
         self.page.set_viewport_size({'width': 744, 'height': 1133})
         self.page.wait_for_timeout(120)
         box_tab = row.locator('.thumb').bounding_box()
-        self.assertLess(box_tab['y'], row.locator('h3').bounding_box()['y'], '平板/桌面 Bento：大图在标题上方')
-        self.assertTrue(row.locator('.thumb-src').is_visible(), '平板/桌面 Bento：图内左下显示来源磨砂标')
+        self.assertAlmostEqual(box_tab['x'], row.locator('h3').bounding_box()['x'], delta=4)
+        self.assertLessEqual(row.bounding_box()['width'], 622)
         noimg_sum = self.page.locator('.ch-sec[data-ch=current] .feed-row.noimg .sum').first
-        self.assertTrue(noimg_sum.is_visible(), '平板/桌面 Bento：无图卡片继续显示摘要')
+        self.assertTrue(noimg_sum.is_visible(), '平板/桌面单列卡：无图卡片继续显示摘要')
 
     def test_list_word_count_matches_pending_article_at_narrow_width(self):
         def with_pending_article(route):
@@ -708,7 +711,8 @@ class SiteBrowserTests(unittest.TestCase):
                     hot = page.locator('[data-desk-view="hot"]').bounding_box()
                     x = hot['x'] + hot['width'] / 2
                     bounds = article.bounding_box()
-                    self.assertGreater(x, bounds['x'] + bounds['width'])
+                    self.assertTrue(x < bounds['x'] or x > bounds['x'] + bounds['width'],
+                                    f'桌面左轨按钮应位于详情弹窗外侧: x={x}, bounds={bounds}')
                     page.mouse.click(x, hot['y'] + hot['height'] / 2)
                     self.assertEqual(page.locator('#app').get_attribute('data-tab'), 'channels')
                 else:
@@ -1625,7 +1629,7 @@ class SiteBrowserTests(unittest.TestCase):
         self.open_blogger()
         first = self.page.locator('#bloggerList .tweet').first
         first.wait_for()
-        for theme, bg in [('light', 'rgb(244, 247, 251)'), ('dark', 'rgb(11, 18, 28)')]:
+        for theme, bg in [('light', 'rgba(242, 244, 247, 0.88)'), ('dark', 'rgba(11, 13, 18, 0.88)')]:
             self.page.emulate_media(color_scheme=theme)
             self.assertEqual(self.page.locator('#platChips').evaluate('e => getComputedStyle(e).backgroundColor'), bg)
             self.assertEqual(self.page.locator('#view-blogger .sub').evaluate('e => [e.clientWidth, e.scrollWidth]'), [390, 390])
@@ -2141,9 +2145,14 @@ class SiteBrowserTests(unittest.TestCase):
         self.open()
         self.page.locator('.tabbar [data-view=blogger]').click()
         self.page.wait_for_selector('#bloggerList .tweet')
-        stray = self.page.evaluate("[...document.querySelectorAll('svg')].filter(s => !s.classList.contains('lucide')).map(s => s.outerHTML.slice(0, 80))")
+        stray = self.page.evaluate("[...document.querySelectorAll('svg')].filter(s => !s.classList.contains('lucide') && !s.classList.contains('ch-ico')).map(s => s.outerHTML.slice(0, 80))")
         self.assertEqual(stray, [])
         self.assertGreater(self.page.locator('svg.lucide').count(), 10)
+        self.assertGreater(self.page.locator('svg.ch-ico').count(), 5)
+        bad_ch = self.page.evaluate("""() => [...document.querySelectorAll('svg.ch-ico')]
+            .filter(s => s.getAttribute('viewBox') !== '0 0 20 20' || /#[0-9a-fA-F]{3,8}/.test(s.outerHTML))
+            .map(s => s.outerHTML.slice(0, 80))""")
+        self.assertEqual(bad_ch, [])
 
     def test_refresh_icon_does_not_spin_backwards(self):
         self.open()
@@ -2294,28 +2303,35 @@ class SiteBrowserTests(unittest.TestCase):
             self.assertEqual(self.page.locator('#channelRoot').get_attribute('data-cur'), 'finance')
             self.assertEqual(self.page.locator('#chBar .ch-pill.on').get_attribute('data-ch-pill'), 'finance')
             self.assertLessEqual(self.page.evaluate('document.documentElement.scrollWidth'), w)
-        # 2. iPhone Duo 展开竖屏（669×902）与 iPad mini 竖屏（744×1133）：解除 480px 上限并切换为 2 列 Bento + 并排此刻热搜
+        # 2. iPhone Duo 展开竖屏（669×902）与 iPad mini 竖屏（744×1133）：方案 M 全站居中 620px 单列流
         for w, h in ((669, 902), (744, 1133)):
             self.page.set_viewport_size({'width': w, 'height': h})
             self.open()
             self.assertGreaterEqual(self.page.locator('#app').bounding_box()['width'], w - 1)
             self.assertTrue(self.page.locator('.ch-sec[data-ch=current] .bento-hot').is_visible())
             cols = self.page.locator('.ch-sec[data-ch=current] .feed-list .chunk').first.evaluate(
-                'e => getComputedStyle(e).gridTemplateColumns.split(" ").length'
+                'e => getComputedStyle(e).gridTemplateColumns.split(" ").filter(Boolean).length'
             )
-            self.assertEqual(cols, 2, f'{w}×{h} 应为 2 列 Bento')
+            self.assertEqual(cols, 1, f'{w}×{h} 应为居中 620px 单列流')
+            first_row = self.page.locator('.ch-sec[data-ch=current] .feed-row').first.bounding_box()
+            self.assertLessEqual(first_row['width'], 622)
+            self.assertLessEqual(abs((first_row['x'] + first_row['width'] / 2) - w / 2), 12)
             self.assertLessEqual(self.page.evaluate('document.documentElement.scrollWidth'), w)
-        # 3. 桌面端（1440×900）：单行悬浮玻璃顶栏 + 2:1 焦点与此刻热搜 + 3 列 Bento 画廊 + 零底栏遮挡 + 快捷键
+        # 3. 桌面端（1440×900）：左 68px 悬浮图标轨 + 居中 620px 单列新闻流 + 零底栏遮挡 + 快捷键
         self.page.set_viewport_size({'width': 1440, 'height': 900})
         self.open()
         self.assertGreaterEqual(self.page.locator('#app').bounding_box()['width'], 1438)
+        self.assertTrue(self.page.locator('.desk-rail').is_visible())
         self.assertTrue(self.page.locator('.desk-nav').is_visible())
-        self.assertFalse(self.page.locator('.tabbar').is_visible(), '桌面端导航收进顶部悬浮胶囊，底部无遮挡')
+        self.assertFalse(self.page.locator('.tabbar').is_visible(), '桌面端导航收进左 68px 悬浮图标轨，底部无遮挡')
         self.assertTrue(self.page.locator('.ch-sec[data-ch=current] .bento-hot').is_visible())
         cols = self.page.locator('.ch-sec[data-ch=current] .feed-list .chunk').first.evaluate(
-            'e => getComputedStyle(e).gridTemplateColumns.split(" ").length'
+            'e => getComputedStyle(e).gridTemplateColumns.split(" ").filter(Boolean).length'
         )
-        self.assertEqual(cols, 3, '桌面宽屏应为 3 列 Bento')
+        self.assertEqual(cols, 1, '桌面宽屏新闻频道应统一收拢至居中 620px 单列流')
+        first_desk_row = self.page.locator('.ch-sec[data-ch=current] .feed-row').first.bounding_box()
+        self.assertLessEqual(first_desk_row['width'], 622)
+        self.assertLessEqual(abs((first_desk_row['x'] + first_desk_row['width'] / 2) - 720), 12)
         self.page.locator('.ch-sec[data-ch=current] [data-go-hot]').click()
         self.assertTrue(self.page.locator('#view-hot').evaluate('e => e.classList.contains("on")'))
         self.page.locator('.desk-nav [data-desk-view=channels]').click()
@@ -2407,15 +2423,15 @@ class SiteBrowserTests(unittest.TestCase):
                         self.assertEqual(t['bg'], 'rgba(0, 0, 0, 0)', f'{t["sel"]} ::after 必须透明')
                         self.assertGreaterEqual(t['w'], 43.9, f'{t["sel"]} 热区宽度不足 44px: {t["w"]}')
                         self.assertGreaterEqual(t['h'], 43.9, f'{t["sel"]} 热区高度不足 44px: {t["h"]}')
-                    # 确认视觉尺寸未被热区撑大
+                    # 确认视觉尺寸符合方案 M 规范（桌面左轨 44×44，手机/平板顶栏 32×32 + 4 格底栏 ≥44px）
                     refresh = next(t for t in res['top'] if t['sel'] == '#btnRefresh')
-                    self.assertAlmostEqual(refresh['hostW'], 32.0, delta=0.5)
-                    self.assertAlmostEqual(refresh['hostH'], 32.0, delta=0.5)
+                    expected_refresh = 44.0 if w >= 960 else 32.0
+                    self.assertAlmostEqual(refresh['hostW'], expected_refresh, delta=0.5)
+                    self.assertAlmostEqual(refresh['hostH'], expected_refresh, delta=0.5)
                     if w < 960:
                         self.assertEqual(len(res['tabs']), 4)
-                        expected_tab_h = 32.0 if (w <= 480 and h <= 690) else 34.0
                         for tb in res['tabs']:
-                            self.assertAlmostEqual(tb['hostH'], expected_tab_h, delta=0.5)
+                            self.assertGreaterEqual(tb['hostH'], 44.0)
 
 
 if __name__ == '__main__':

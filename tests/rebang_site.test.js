@@ -382,9 +382,9 @@ test('A2：短摘要整段显示，不限两行；长摘要按句子收住接「
 test('A2：来源前的平台图标只按配置的来源类型标，不从 id 猜；浏览、评论数不进列表', () => {
   L.setSourcePlatforms([{source_platforms: {tnews365: 'telegram', shuangyunews_rss: 'telegram', 'github-blog': 'feed', 'github-trending': 'page'}}]);
   try {
-    assert.match(L.feedRowHTML(base), /<img class="plat" src="icons\/telegram.svg" alt="Telegram"[^>]*><span class="src">竹新社<\/span>/);
+    assert.match(L.feedRowHTML(base), /<svg class="ch-ico plat"[^>]*data-ch-icon="telegram"[^>]*data-src="icons\/telegram.svg"[^>]*>[\s\S]*?<\/svg><span class="src">竹新社<\/span>/);
     assert.match(L.feedRowHTML({...base, source_id: 'shuangyunews_rss'}), /icons\/telegram.svg/, 'id 带 rss 字样也按配置算 Telegram');
-    assert.match(L.feedRowHTML({...base, source_id: 'github-blog'}), /icons\/blog.svg" alt="RSS"/);
+    assert.match(L.feedRowHTML({...base, source_id: 'github-blog'}), /data-ch-icon="blog"[^>]*data-src="icons\/blog.svg"[^>]*data-plat-label="RSS"/);
     assert.doesNotMatch(L.feedRowHTML({...base, source_id: 'github-trending'}), /class="plat"/);
     assert.doesNotMatch(L.feedRowHTML({...base, source_id: 'unknown'}), /class="plat"/);
     const row = L.feedRowHTML({...base, tg: {views: 20200, views_label: '20.2K', comments_total: 5}});

@@ -242,7 +242,10 @@
   function renderChBar() {
     const bar = $('#chBar'); if (!bar) return;
     const cs = channels();
-    bar.innerHTML = cs.map((c, i) => `<button type="button" class="ch-pill${i === curCh ? ' on' : ''}" data-ch-pill="${L.esc(c.slug)}" aria-current="${i === curCh ? 'true' : 'false'}">${L.esc(c.name)}</button>`).join('');
+    bar.innerHTML = cs.map((c, i) => {
+      const ck = L.channelIconKey(c.slug);
+      return `<button type="button" class="ch-pill${i === curCh ? ' on' : ''}" data-ch-pill="${L.esc(c.slug)}" data-ch="${L.esc(ck)}" aria-current="${i === curCh ? 'true' : 'false'}">${L.channelIcon(ck)}<span>${L.esc(c.name)}</span></button>`;
+    }).join('');
   }
   function updateTopName() {
     const v = currentView();
@@ -499,7 +502,7 @@
     root.innerHTML = channels().map((c, i) => `<section class="ch-sec" data-ch="${c.slug}" data-i="${i}">${channelInner(c, i)}</section>`).join('');
     renderChBar();
     applyMode(); gateChannels();
-    bindLoaders(); bindGestures(); fixBrokenThumbs(root); settleChunks(root); markRead(root);
+    bindLoaders(); bindGestures(); fixBrokenThumbs(root); settleChunks(root); markRead(root); syncCardFavs(root);
     if (!root._spy) { root._spy = true; root.addEventListener('scroll', spyChannels, {passive: true}); }
     spyChannels();
     mounted.brief?.renderEntry?.();
@@ -513,7 +516,7 @@
       host.querySelector('.feed-foot').innerHTML = feedFooter(slug);
       gateChannels();
     });
-    fixBrokenThumbs(list); settleChunks(list); markRead(list);
+    fixBrokenThumbs(list); settleChunks(list); markRead(list); syncCardFavs(list);
     repin(); observeSentinels();
   }
   function fixBrokenThumbs(scope) {
@@ -574,7 +577,7 @@
   }
 
   /* ---------- 博主（一条长流：平台按顶部图标从左到右；点某个人 = 这个平台按人分段，从这个人开始） ---------- */
-  function platIcon(p) { return `<img class="plat-ico" src="${L.esc(p.icon || `icons/${p.id}.svg`)}" alt="" width="22" height="22">`; }
+  function platIcon(p) { return L.channelIcon(p.id, 'plat-ico', `data-src="${L.esc(p.icon || `icons/${p.id}.svg`)}"`); }
   function platOf(id) { return bloggers?.platforms.find(p => p.id === id); }
   function bloggerFilters() {
     return [{id: 'all', name: '全部'}, ...(bloggers?.platforms || []).map(p => ({...p, name: L.bloggerPlatformLabel(p.id, p.name)}))];
@@ -631,7 +634,7 @@
       const batch = remember(rows.slice(i, i + BL_BATCH));
       box.insertAdjacentHTML('beforeend', chunkHTML(batch.map(it => L.postRowHTML(it, platOf(it.blogger.platform)?.name))));
       const chunk = box.lastElementChild;
-      fixBrokenThumbs(chunk); markRead(chunk);
+      fixBrokenThumbs(chunk); markRead(chunk); syncCardFavs(chunk);
     }
     settleChunks(box);
   }
@@ -640,7 +643,8 @@
     const chips = $('#platChips'), chipX = chips.scrollLeft;
     chips.innerHTML = bloggerFilters().map(p => {
       const on = p.id === plat;
-      return `<button type="button" class="bl-chip${on ? ' on' : ''}" data-plat="${L.esc(p.id)}" aria-pressed="${on}">${p.icon ? platIcon(p) : ''}${L.esc(p.name)}</button>`;
+      const ck = p.id === 'all' ? 'all' : L.channelIconKey(p.id);
+      return `<button type="button" class="bl-chip${on ? ' on' : ''}" data-plat="${L.esc(p.id)}" data-ch="${L.esc(ck)}" aria-pressed="${on}">${p.icon ? platIcon(p) : ''}${L.esc(p.name)}</button>`;
     }).join('');
     chips.scrollLeft = chipX;
     const selected = chips.querySelector('.on');
@@ -659,10 +663,11 @@
       const acc = feed.account;
       const name = b?.display_name || acc?.name || person;
       const avSrc = b?.avatar || acc?.avatar || null;
-      const av = plat === 'telegram' && !avSrc
+      const av = !avSrc
         ? `<span class="bl-avatar bl-letter" aria-hidden="true">${L.esc(Array.from(name || '?')[0])}</span>`
         : L.bloggerAvatar(avSrc);
       const bio = acc?.bio ? `<p class="bl-bio">${L.esc(acc.bio)}</p>` : '';
+      profile.dataset.avTone = L.avatarTone(name);
       profile.innerHTML = `<button type="button" class="icon-btn" data-bl-back aria-label="返回博主列表">${L.icon('chevron-left')}</button>${av}<div class="bl-profile-info"><h2>${L.esc(name)}</h2><div class="meta">${L.esc(L.bloggerPlatformLabel(p.id, p.name))}</div>${bio}</div>`;
     } else profile.innerHTML = '';
     $('#blRows').replaceChildren();
@@ -956,7 +961,7 @@
     const av = isPost && b.avatar ? `<img class="av" src="${L.esc(b.avatar)}" alt="">` : `<span class="av letter${telegram ? ' tg-letter' : ''}">${L.esc(Array.from(name || '?')[0])}</span>`;
     const p = isPost ? platOf(b.platform) : null;
     const sub = (telegram ? ['电报', L.fmtFull(it.published_at)] : [L.fmtFull(it.published_at), p?.name]).filter(Boolean).join(' · ');
-    return `<div class="d-meta">${av}<div class="d-who"><div class="nm">${L.esc(name)}</div><div class="tm">${L.esc(sub)}</div></div>${it.highlight ? '<span class="mt-badge hlb">今日重点</span>' : ''}</div>`;
+    return `<div class="d-meta" data-av-tone="${L.avatarTone(name)}">${av}<div class="d-who"><div class="nm">${L.esc(name)}</div><div class="tm">${L.esc(sub)}</div></div>${it.highlight ? '<span class="mt-badge hlb">今日重点</span>' : ''}</div>`;
   }
   function paras(text) { return String(text || '').split(/\n+/).map(x => x.trim()).filter(Boolean).map(x => `<p>${L.esc(x)}</p>`).join(''); }
   function mtRow(d, origHTML) {
@@ -1557,12 +1562,26 @@
     clearTimeout(el._pulseT);
     el._pulseT = setTimeout(() => el.classList.remove(cls), ms + 30);
   }
+  function syncCardFavs(scope) {
+    const F = window.RebangFavorites;
+    if (!F || !F.isFavorite) return;
+    $$('[data-card-fav]', scope || document).forEach(btn => {
+      const card = btn.closest('[data-id]');
+      const id = card && card.dataset.id;
+      const on = Boolean(id && F.isFavorite(id));
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-pressed', String(on));
+      btn.setAttribute('aria-label', on ? '取消收藏' : '收藏');
+      btn.innerHTML = L.icon(on ? 'bookmark-check' : 'bookmark');
+    });
+  }
   function toggleFav(it) {
     const F = window.RebangFavorites;
     if (!F || !F.toggle) { toast('收藏功能还没接入。'); return; }
     const full = items.get(it.id) || it;
     const res = F.toggle(full);
     if (mounted.favorites && mounted.favorites.refresh) mounted.favorites.refresh();
+    syncCardFavs();
     const btn = $('#articleBody [data-favorite-button]');
     if (btn && articleId === it.id) { btn.classList.toggle('on', res.on); btn.textContent = res.on ? '取消收藏' : '收藏这条'; btn.setAttribute('aria-pressed', String(res.on)); }
     if (articleId === it.id) {
@@ -1602,8 +1621,8 @@
     if (e.touches.length !== 1) { g = null; return; }
     const t = e.touches[0], target = e.target;
     const inArticle = !!target.closest('#articleView');
-    // 「另有 N 个来源」折叠控件不算卡片：按住它不弹卡片菜单
-    const card = !inArticle && !target.closest('[data-dup], #bloggerList button') ? target.closest(CARD_SEL) : null;
+    // 「另有 N 个来源」折叠控件与互动栏按钮不算卡片长按区域：按住不弹卡片菜单
+    const card = !inArticle && !target.closest('[data-dup], #bloggerList button, .act-bar button') ? target.closest(CARD_SEL) : null;
     g = {x0: t.clientX, y0: t.clientY, x: t.clientX, y: t.clientY, t0: performance.now(), axis: null, target, card,
       inArticle, edge: inArticle && t.clientX <= EDGE, hscroll: !!target.closest(HSCROLL_SEL),
       lrChannels: !!target.closest('.feed-root.lr'), scroller: target.closest(SCROLLER_SEL), kind: null, long: null};
@@ -1896,6 +1915,20 @@
       if (expanded) pulseClass(bodyExpand.previousElementSibling, 'is-expanding', MOTION.base);
       return;
     }
+    const cardFav = t.closest('[data-card-fav]');
+    if (cardFav) {
+      e.stopPropagation();
+      const it = cardItem(cardFav.closest('[data-id]'));
+      if (it) toggleFav(it);
+      return;
+    }
+    const cardShare = t.closest('[data-card-share]');
+    if (cardShare) {
+      e.stopPropagation();
+      const it = cardItem(cardShare.closest('[data-id]'));
+      if (it) shareItem(it);
+      return;
+    }
     const likeEl = t.closest('[data-metric="like"]');
     if (likeEl) {
       e.stopPropagation();
@@ -1933,7 +1966,12 @@
 
   async function boot() {
     $$('.tabbar button').forEach(b => b.addEventListener('click', () => onTab(b.dataset.view)));
-    $$('.desk-nav button').forEach(b => b.addEventListener('click', () => onTab(b.dataset.deskView)));
+    $$('.desk-nav button').forEach(b => b.addEventListener('click', () => {
+      if (b.dataset.deskView === 'brief') { openBrief(); return; }
+      onTab(b.dataset.deskView);
+    }));
+    const railBrand = $('#railBrand');
+    if (railBrand) railBrand.addEventListener('click', () => onTab('channels'));
     bindTouch();
     bindZoom();
     $('#cardMenu').addEventListener('click', onMenu);
