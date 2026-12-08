@@ -1,6 +1,62 @@
 {
   "messages": [
     {
+      "category": "软件与 App",
+      "day": "2026-12-08",
+      "id": "trial-53356d382294bb3cd327",
+      "image": "https://cdn5.telesco.pe/file/pShksprjL4e9p8I5TGLzReug8xeXtJh6IrjMZH467agANaqVi9Ry3xYfLbW-WNPl8NJ_sQpbuLXp2ssc1WGaLT1YifZdmUamfmXPb5oJRj0-NBmQ_PZi-07nUpBARzPyInl6541N9my5GYqAOLuJyMSKtcw7axqynov9VY__I-bThnEzvi9G3SxmKl7SCRYzGYYHE9PwYs5zShng9D7pFE3aOHu4f-IP8_xg5valiiKY7MV0MtspVhVTfZveWWpemQaugJns6IVYRoAseO3nmrLMUJnM4GhytC_fqpG7hjNckD7VUkdM_xPZTQubPXv3oceUrpHHJpcs09CFG3dy-w.jpg",
+      "link": "https://t.me/sspai/14958",
+      "section": "play",
+      "source": "sspai",
+      "source_name": "TG 少数派",
+      "summary": "#少数派\n社区速递 169｜派友十一月买了什么好东西与《GTA 6》首发投票\n作者：Matrix机器人\n• 热议｜Er0Chang：搬离了住了快 10 年的公寓，用了一周的时间把新家收拾出来了。\n• 热议｜少数派 37484764：35+ 的年龄，是健哥的听友，想学吉他很久了。\n• 热议｜mmttyyuu：陪孩子逛了几次爬宠馆，孩子有了养爬宠的想法。",
+      "text": "#少数派\n社区速递 169｜派友十一月买了什么好东西与《GTA 6》首发投票\n作者：Matrix机器人\n• 热议｜Er0Chang：搬离了住了快 10 年的公寓，用了一周的时间把新家收拾出来了。\n• 热议｜少数派 37484764：35+ 的年龄，是健哥的听友，想学吉他很久了。\n• 热议｜mmttyyuu：陪孩子逛了几次爬宠馆，孩子有了养爬宠的想法。",
+      "time": "2026-12-08T09:01:00+00:00",
+      "title": "#少数派"
+    },
+    {
+      "category": "游戏",
+      "day": "2026-12-08",
+      "id": "trial-f69860e30db8269afeee",
+      "image": "https://image.gcores.com/03f2fef7d08bdd4dcb1c0eb1a2a661f6-1600-900.jpg?x-oss-process=image/resize,limit_1,m_fill,w_626,h_292/quality,q_90",
+      "link": "https://www.gcores.com/radios/223273",
+      "section": "play",
+      "source": "gcores",
+      "source_name": "机核",
+      "summary": "【录音笔】是GPASS推出的一档会员专享节目，内容来自机核办公室日程生活和工作中的一些短小记录，每期时长十几分钟左右（大概吧）。内容也许是一些不成体统的碎碎念，也许是一些突然发疯的暴言，还有可能是哪个缺德的把办公室里真实的日常对话（dui ma）偷偷录了下来，总之就连我们自己现在也不知道每期会有哪些人参与，会录些什么。",
+      "text": "【录音笔】是GPASS推出的一档会员专享节目，内容来自机核办公室日程生活和工作中的一些短小记录，每期时长十几分钟左右（大概吧）。内容也许是一些不成体统的碎碎念，也许是一些突然发疯的暴言，还有可能是哪个缺德的把办公室里真实的日常对话（dui ma）偷偷录了下来，总之就连我们自己现在也不知道每期会有哪些人参与，会录些什么。",
+      "time": "2026-12-08T09:00:00+00:00",
+      "title": "随机叙事，胡说乱讲，录音笔VOL.842"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2026-12-08",
+      "id": "trial-1ac58b7eaf30c8234a1c",
+      "image": "",
+      "link": "https://www.appinn.com/ffmpeg-rce-2612/",
+      "section": "play",
+      "source": "appinn",
+      "source_name": "小众软件",
+      "summary": "在 Telegram 里点了一下播放音频，Mac 的计算器运行了。 这是安全研究人员 Kirill Firsov 在 12 月 7 日放出的一段演示： 视频里，他打开 Telegram 的「已保存的消息」，点了一条音频的播放按钮。几秒后，左下角蹦出一个计算器。 弹个计算器有什么大不了？ 问题在于，点",
+      "text": "在 Telegram 里点了一下播放音频，Mac 的计算器运行了。 这是安全研究人员 Kirill Firsov 在 12 月 7 日放出的一段演示： 视频里，他打开 Telegram 的「已保存的消息」，点了一条音频的播放按钮。几秒后，左下角蹦出一个计算器。 弹个计算器有什么大不了？ 问题在于，点",
+      "time": "2026-12-08T08:48:39+00:00",
+      "title": "FFmpeg 漏洞让远程攻击具象化：点一下语音，运行了计算器｜已修复"
+    },
+    {
+      "category": "游戏",
+      "day": "2026-12-08",
+      "id": "trial-5c68510e92db650f8671",
+      "image": "https://image.gcores.com/a991a116fe1f2190a7bcd89602b91a8e-800-450.webp?x-oss-process=image/resize,limit_1,m_fill,w_626,h_292/quality,q_90",
+      "link": "https://www.gcores.com/articles/223270",
+      "section": "play",
+      "source": "gcores",
+      "source_name": "机核",
+      "summary": "Key 母公司 VISUAL ARTS 今日发布公告称，麻枝准因咽癌逝世，终年52岁。 麻枝准今年初春起感到喉咙不适，入夏后肿胀与疼痛愈发明显。他本人在考虑病情和治疗预期后，决定不接受积极治疗，以缓和治疗为主，以便保留体力坚持创作直至最后一刻。据悉，葬礼已按逝者及家属意愿仅由近亲参加，告别会计划日后举行。",
+      "text": "Key 母公司 VISUAL ARTS 今日发布公告称，麻枝准因咽癌逝世，终年52岁。 麻枝准今年初春起感到喉咙不适，入夏后肿胀与疼痛愈发明显。他本人在考虑病情和治疗预期后，决定不接受积极治疗，以缓和治疗为主，以便保留体力坚持创作直至最后一刻。据悉，葬礼已按逝者及家属意愿仅由近亲参加，告别会计划日后举行。",
+      "time": "2026-12-08T08:10:55+00:00",
+      "title": "麻枝准因咽癌逝世，终年52岁"
+    },
+    {
       "category": "游戏",
       "day": "2026-12-08",
       "id": "trial-3a2cb1ed5fa11c6141ac",
