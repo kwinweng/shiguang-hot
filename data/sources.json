@@ -14907,7 +14907,7 @@
         {
           "category": "科技",
           "day": "2026-11-09",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-09 06:00",
           "id": "77344ef36d1a6be9f4a4",
           "image": "",
@@ -29232,8 +29232,24 @@
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-09T01:15:06+08:00",
+      "last_update": "2026-12-09T05:10:06+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-09",
+          "hot": false,
+          "hour": "2026-12-09 05:00",
+          "id": "bbdbd1cbadcfe26b46a5",
+          "image": "media/FinanceNewsDaily/497605_1.webp",
+          "link": "https://t.me/FinanceNewsDaily/497605",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "第四财季调整后每股收益（EPS）为4.42美元，上年同期2.90美元。\n\n维持全年营收预期在111亿-112亿美元不变，分析师预期109.6亿美元。\n\n维持全年调整后EPS预期在19.04-19.12美元不变，分析师预期18.80美元。\n\n预计第一财季营收28.3亿-28.8亿美元，分析师预期26.4亿美元。\n\n预计第一财季调整后EPS为5.24-5.30美元，分析师预期4.47美元。\n\nSNPS盘后涨8.28%。",
+          "text": "第四财季调整后每股收益（EPS）为4.42美元，上年同期2.90美元。\n\n维持全年营收预期在111亿-112亿美元不变，分析师预期109.6亿美元。\n\n维持全年调整后EPS预期在19.04-19.12美元不变，分析师预期18.80美元。\n\n预计第一财季营收28.3亿-28.8亿美元，分析师预期26.4亿美元。\n\n预计第一财季调整后EPS为5.24-5.30美元，分析师预期4.47美元。\n\nSNPS盘后涨8.28%。",
+          "time": "2026-12-09T05:10:06+08:00",
+          "title": "新思科技（SNPS）第四财季营收26.1亿美元，同比增长16%",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-09",
@@ -48309,7 +48325,7 @@
         {
           "category": "科技",
           "day": "2026-11-09",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-09 07:00",
           "id": "751d6cfca937d6e2e8ff",
           "image": "",
@@ -72212,10 +72228,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 201,
+      "seven_day_count": 202,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 2,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
@@ -137709,7 +137725,7 @@
         {
           "category": "科技",
           "day": "2026-11-09",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-09 05:00",
           "id": "c537d3934a5a00caa5ac",
           "image": "",
