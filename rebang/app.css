@@ -1261,6 +1261,28 @@ html,body{background-color:var(--bg)}
 }
 
 /* ======================================================================
+   电报（Telegram）博主页单列流、个人主页简介与详情卡：复用已有语义令牌
+   ====================================================================== */
+.tg-post .bl-letter,#blProfile .bl-letter,.tg-detail .tg-letter{display:grid;place-items:center;background:var(--primary);color:var(--primary-foreground,#fff);font-weight:700}
+#blProfile .bl-profile-info{min-width:0;flex:1}
+#blProfile .bl-bio{margin:4px 0 0;font-size:13px;line-height:1.5;color:var(--ink-soft);overflow-wrap:anywhere;white-space:pre-line}
+.tg-post .bl-video-note{display:inline-flex;align-items:center;margin-top:6px;padding:2px 8px;border-radius:var(--radius-full);background:var(--muted);color:var(--ink-soft);font-size:12px;font-weight:500}
+.tg-post.breathing-card .tg-stats{padding-top:8px;margin:0;border-top:1px solid var(--line)}
+.tg-post .tg-stats .tv,.tg-detail .tg-stats .tv{order:-2;margin-left:0}
+.tg-post .tg-stats .tc,.tg-detail .tg-stats .tc{order:-1}
+.tg-post .tg-stats .rx{padding:0 6px;border-radius:var(--radius-full);background:var(--muted)}
+#articleBody .tg-detail .art-title{margin:12px 0;font-size:calc(var(--rfs) + 4px);line-height:1.35}
+#articleBody .tg-detail .art-text{font-size:calc(var(--rfs) - 2px);line-height:1.65}
+#articleBody .tg-detail .tg-letter{background:var(--primary);color:var(--primary-foreground,#fff)}
+.tg-detail .cover{aspect-ratio:4/3;margin:0 0 12px}
+.article-bar .back:has(#tgBackText:not([hidden])){width:auto;gap:5px;padding:0 10px;border-radius:20px;font-size:14px;white-space:nowrap}
+.tg-detail + .tg-comments{max-width:640px;margin-inline:auto;padding:0 14px 12px;background:var(--card-glass);border:1px solid var(--border);border-radius:18px}
+@media (min-width:600px){
+  #bloggerList[data-plat="telegram"] #blRows .chunk{grid-template-columns:minmax(0,640px);justify-content:center}
+  #view-blogger[data-plat="telegram"] #blProfile{max-width:680px}
+}
+
+/* ======================================================================
    每日简报（#/brief + 首屏 .brief-entry 呼吸入口卡）：100% 复用 v17 语义令牌，零新增变量
    ====================================================================== */
 .brief-entry-slot[hidden]{display:none}
