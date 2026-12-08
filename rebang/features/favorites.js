@@ -7,7 +7,8 @@
  */
 const STORAGE_KEY = 'rebang.favorites.v1';
 const DEVICE_NOTE = '点卡片右下角收藏按钮，或在正文里点底部书签即可收藏。记录只存在这台设备的浏览器里，换手机或清理数据会消失。';
-const EMPTY_TEXT = '还没有收藏。点卡片右下角收藏按钮，或在正文里点底部书签即可收藏。收藏只存在这台设备的浏览器里，换手机或清理数据会消失。';
+const EMPTY_TITLE = '还没有收藏';
+const EMPTY_TEXT = '点卡片右下角收藏按钮就能收藏。记录只存在这台设备的浏览器里，清理数据会消失。';
 
 function defaultStorage() {
   if (typeof localStorage !== 'undefined') return localStorage;
@@ -153,9 +154,11 @@ function rowHTML(item, available = true) {
 function renderList(el, items, row, shown) {
   const listEl = el.querySelector('[data-favorites-list]');
   const footEl = el.querySelector('[data-favorites-foot]');
+  // 空的时候说明写在空状态里，顶部那句先收起，同一件事只说一遍
+  el.querySelector('[data-favorites-note]').hidden = !items.length;
   if (!items.length) {
     el.dataset.favoritesEmpty = 'true';
-    listEl.innerHTML = `<p class="muted" data-favorites-empty>${esc(EMPTY_TEXT)}</p>`;
+    listEl.innerHTML = `<div class="fav-empty" data-favorites-empty><strong>${esc(EMPTY_TITLE)}</strong><p>${esc(EMPTY_TEXT)}</p><button type="button" data-favorites-browse>去频道看看</button></div>`;
     if (footEl) footEl.innerHTML = '';
     return 0;
   }
@@ -255,6 +258,7 @@ function mount(el, ctx) {
     if (typeof ctx?.onFavoritesChange === 'function') ctx.onFavoritesChange(items, on);
   }
   el.querySelector('[data-favorites-list]').addEventListener('click', (event) => {
+    if (event.target.closest('[data-favorites-browse]')) { ctx?.showChannels?.(); return; }
     const row = event.target.closest('[data-item-id]');
     if (!row) return;
     if (row.hasAttribute('data-favorite-unavailable')) {
@@ -278,7 +282,7 @@ function mount(el, ctx) {
 }
 
 const api = {
-  STORAGE_KEY, DEVICE_NOTE, EMPTY_TEXT, snapshot, load, save, list, isFavorite, add, remove, toggle,
+  STORAGE_KEY, DEVICE_NOTE, EMPTY_TITLE, EMPTY_TEXT, snapshot, load, save, list, isFavorite, add, remove, toggle,
   attachButton, mount, displayTitle,
 };
 
