@@ -24,7 +24,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from .. import private_file
-from .common import BODY_CHARS, clip, detect_lang, iso, normalize_text, source_id, summary_of
+from .common import BODY_CHARS, clip, detect_lang, html_to_text, iso, normalize_text, source_id, summary_of
 
 DEFAULT_COOKIE = Path(os.environ.get("REBANG_WEIBO_COOKIE")
                       or Path(private_file.default_home()) / ".config" / "rebang" / "weibo-cookie.txt")
@@ -37,6 +37,13 @@ QUOTE_LONGTEXT_LIMIT = 10
 LONGTEXT_FAIL_TTL = 6 * 3600
 CACHE_NAME = 'longtext-cache.json'
 CACHE_KEEP = 400
+COMMENTS_CACHE_NAME = 'comments-cache.json'
+COMMENTS_CACHE_KEEP = 400
+COMMENTS_TTL = 6 * 3600
+COMMENTS_WINDOW = 48 * 3600
+COMMENTS_PER_ACCOUNT = 2
+COMMENTS_GLOBAL_LIMIT = 6
+COMMENTS_MAX = 10
 _ZW = re.compile(r'[\u200b\u200c\u200d\ufeff]')
 _VIDEO_KEYS = ('mp4_720p_mp4', 'mp4_hd_url', 'stream_url_hd', 'mp4_sd_url', 'stream_url')
 _PURE_FORWARD_TEXTS = frozenset({'', '转发微博', 'repost'})
@@ -53,6 +60,20 @@ class QuoteLongtextBudget:
     @property
     def available(self):
         return not self.aborted and self.used < self.limit
+
+
+class CommentsBudget:
+    """单轮微博热评 buildComments 补抓的全局预算与熔断状态（跨账号共享）。"""
+
+    def __init__(self, global_limit=COMMENTS_GLOBAL_LIMIT, per_account=COMMENTS_PER_ACCOUNT):
+        self.global_limit = max(0, int(global_limit))
+        self.per_account = max(0, int(per_account))
+        self.used = 0
+        self.aborted = False
+
+    @property
+    def available(self):
+        return not self.aborted and self.used < self.global_limit
 
 
 class WeiboError(Exception):
@@ -270,9 +291,71 @@ def _quote(rt, longtext=None):
     return q
 
 
-def map_posts(posts, platform, account, fetched_at, longtext=None, limit=10):
-    """mymblog 的 data.list → 博主条目（按发布时间倒序取 limit 条）。longtext: {mblogid: 全文 | 冷却记录}。"""
+def _sanitize_cached_comments(rows, limit=COMMENTS_MAX):
+    if not isinstance(rows, list):
+        return []
+    out = []
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        handle = row.get('handle')
+        text = row.get('text')
+        if not (isinstance(handle, str) and handle.strip() and isinstance(text, str) and text.strip()):
+            continue
+        entry = {'handle': handle.strip(), 'text': clip(text.strip(), BODY_CHARS)}
+        if isinstance(row.get('id'), str) and row['id'].strip():
+            entry['id'] = row['id'].strip()
+        if isinstance(row.get('display_name'), str) and row['display_name'].strip():
+            entry['display_name'] = row['display_name'].strip()
+        like = _int(row.get('like'))
+        if like is not None:
+            entry['like'] = like
+        if isinstance(row.get('published_at'), str) and row['published_at'].strip():
+            entry['published_at'] = row['published_at'].strip()
+        out.append(entry)
+        if len(out) >= limit:
+            break
+    return out
+
+
+def parse_comments(payload, limit=COMMENTS_MAX):
+    """解析 buildComments 回包：优先 text_raw、忽略楼中楼与防盗链头像、按 like_counts 降序稳定排序后截断 [:limit]。"""
+    if not isinstance(payload, dict) or not isinstance(payload.get('data'), list):
+        return []
+    out = []
+    for row in payload['data']:
+        if not isinstance(row, dict):
+            continue
+        raw = row.get('text_raw')
+        text = _clean(raw) if isinstance(raw, str) and raw.strip() else ''
+        if not text and isinstance(row.get('text'), str):
+            text = _clean(html_to_text(row['text']))
+        user = row.get('user') if isinstance(row.get('user'), dict) else {}
+        handle = str(user.get('idstr') or user.get('id') or '').strip()
+        if not (handle and text):
+            continue
+        entry = {'handle': handle, 'text': clip(text, BODY_CHARS)}
+        cid = str(row.get('idstr') or row.get('id') or '').strip()
+        if cid:
+            entry['id'] = cid
+        display_name = _clean(user.get('screen_name') or '')
+        if display_name:
+            entry['display_name'] = display_name
+        like = _int(row.get('like_counts'))
+        if like is not None:
+            entry['like'] = like
+        moment = parse_time(row.get('created_at'))
+        if moment:
+            entry['published_at'] = iso(moment)
+        out.append(entry)
+    out.sort(key=lambda c: c.get('like') if isinstance(c.get('like'), int) else -1, reverse=True)
+    return out[:max(0, int(limit))]
+
+
+def map_posts(posts, platform, account, fetched_at, longtext=None, limit=10, comments=None):
+    """mymblog 的 data.list → 博主条目（按发布时间倒序取 limit 条）。longtext: {mblogid: 全文 | 冷却记录}；comments: {idstr: {fetched_at, comments}}。"""
     longtext = longtext or {}
+    comments = comments or {}
     sid = source_id(platform['id'], account['handle'])
     items = []
     for w in posts or []:
@@ -310,6 +393,12 @@ def map_posts(posts, platform, account, fetched_at, longtext=None, limit=10):
                                      ('repost', _int(w.get('reposts_count')))) if v is not None}
         if metrics:
             blogger['metrics'] = metrics
+        post_id = str(w.get('idstr') or w.get('id') or '').strip()
+        raw_cmt = comments.get(post_id) if post_id else None
+        cmt_rows = raw_cmt.get('comments') if isinstance(raw_cmt, dict) else (raw_cmt if isinstance(raw_cmt, list) else None)
+        post_comments = [dict(c) for c in _sanitize_cached_comments(cmt_rows)] if cmt_rows else []
+        if post_comments:
+            blogger['comments'] = post_comments
         all_media = media + ((quote or {}).get('media') or [])
         first = next((m for m in all_media if m['type'] == 'image'), None) or next((m for m in all_media if m.get('preview_url')), None)
         image = None
@@ -403,6 +492,80 @@ def fetch_account(account, cookie, get=http_json, sleep=None, cache=None, limit=
     return posts, cache
 
 
+def _comments_cache_fresh(cache, post_id, now_ts):
+    entry = cache.get(post_id)
+    if not isinstance(entry, dict):
+        return False
+    fetched_at = entry.get('fetched_at')
+    if isinstance(fetched_at, (int, float)) and not isinstance(fetched_at, bool):
+        return 0 <= (now_ts - fetched_at) < COMMENTS_TTL
+    return False
+
+
+def fetch_comments(posts, account, cookie, get=http_json, sleep=None, cache=None, budget=None,
+                   limit=10, pause=PAUSE, now=None):
+    """按保守预算补抓单个账号近期帖子的微博热评（buildComments）。
+
+    错误绝对隔离：遇 ok≠1 / 403 / 非 JSON / 限流 / 网络 / 畸形回包等任何异常，绝不抛 login_expired、
+    绝不影响主帖或后续账号；仅中止本轮热评补抓，并对该帖记录 fetched_at 6h 冷却。"""
+    cache = cache if cache is not None else {}
+    budget = budget if budget is not None else CommentsBudget()
+    if not budget.available or budget.per_account <= 0:
+        return cache
+    now_ts = _now_ts(now)
+    step_pause = max(pause, PAUSE)
+    fallback_uid = str(account.get('uid') or account.get('handle') or '').strip()
+    recent = sorted(
+        (w for w in (posts or []) if isinstance(w, dict) and parse_time(w.get('created_at'))),
+        key=lambda w: parse_time(w['created_at']),
+        reverse=True,
+    )[:limit]
+    acct_used = 0
+    for w in recent:
+        if not budget.available or acct_used >= budget.per_account:
+            break
+        post_id = str(w.get('idstr') or w.get('id') or '').strip()
+        if not post_id.isdigit():
+            continue
+        if not (_int(w.get('comments_count')) or 0):
+            continue
+        moment = parse_time(w.get('created_at'))
+        age = now_ts - moment.timestamp()
+        if age < -300 or age > COMMENTS_WINDOW:
+            continue
+        if _comments_cache_fresh(cache, post_id, now_ts):
+            continue
+        user = w.get('user') if isinstance(w.get('user'), dict) else {}
+        post_uid = str(user.get('idstr') or user.get('id') or fallback_uid).strip()
+        if not post_uid.isdigit():
+            continue
+        if sleep:
+            sleep(step_pause)
+        budget.used += 1
+        acct_used += 1
+        url = (
+            f'{BASE}/ajax/statuses/buildComments?flow=0&is_reload=1&id={post_id}'
+            f'&is_show_bulletin=2&is_mix=0&count={COMMENTS_MAX}&uid={post_uid}&fetch_level=0&locale=zh-CN'
+        )
+        try:
+            payload = check(get(url, cookie))
+            if not isinstance(payload.get('data'), list):
+                raise WeiboError('bad_comments_payload')
+            parsed = parse_comments(payload, limit=COMMENTS_MAX)
+            cache[post_id] = {'fetched_at': int(now_ts), 'comments': parsed}
+        except (WeiboError, Exception):
+            prev = cache.get(post_id)
+            prev_comments = (
+                _sanitize_cached_comments(prev.get('comments'))
+                if isinstance(prev, dict) and isinstance(prev.get('comments'), list)
+                else []
+            )
+            cache[post_id] = {'fetched_at': int(now_ts), 'comments': prev_comments}
+            budget.aborted = True
+            break
+    return cache
+
+
 def load_cache(path):
     try:
         data = json.loads(Path(path).read_text(encoding='utf-8'))
@@ -431,6 +594,39 @@ def save_json(path, data):
 
 def save_cache(path, cache):
     keep = dict(list(cache.items())[-CACHE_KEEP:])
+    save_json(path, keep)
+
+
+def load_comments_cache(path):
+    try:
+        data = json.loads(Path(path).read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    out = {}
+    for k, v in data.items():
+        if not isinstance(k, str) or not k.strip() or not isinstance(v, dict):
+            continue
+        fetched_at = v.get('fetched_at')
+        if not (isinstance(fetched_at, (int, float)) and not isinstance(fetched_at, bool)):
+            continue
+        rows = v.get('comments')
+        if not isinstance(rows, list):
+            continue
+        out[k.strip()] = {'fetched_at': int(fetched_at), 'comments': _sanitize_cached_comments(rows)}
+    return out
+
+
+def save_comments_cache(path, cache):
+    ordered = sorted(
+        ((k, v) for k, v in cache.items() if isinstance(k, str) and isinstance(v, dict)
+         and isinstance(v.get('fetched_at'), (int, float)) and not isinstance(v.get('fetched_at'), bool)
+         and isinstance(v.get('comments'), list)),
+        key=lambda kv: kv[1]['fetched_at'],
+    )[-COMMENTS_CACHE_KEEP:]
+    keep = {k: {'fetched_at': int(v['fetched_at']), 'comments': _sanitize_cached_comments(v['comments'])}
+            for k, v in ordered}
     save_json(path, keep)
 
 
