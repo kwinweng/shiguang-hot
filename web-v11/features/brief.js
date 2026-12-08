@@ -218,6 +218,12 @@ function initialOf(name) {
   const s = String(name || '').trim();
   return s ? [...s][0] : '简';
 }
+function avatarTone(name) {
+  const s = String(name || '');
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return String((h % 6) + 1);
+}
 
 function briefHTML(index, doc, selectedDate, opts = {}) {
   const today = (index && index.today) || '';
@@ -288,7 +294,7 @@ function briefHTML(index, doc, selectedDate, opts = {}) {
             const actionIcon = local || !isSafeUrl(item.url) ? SVG_CHEVRON : SVG_EXT;
             return `<button type="button" class="brief-card" data-brief-item="${esc(item.item_id)}" data-item-id="${esc(item.item_id)}"${isSafeUrl(item.url) ? ` data-brief-url="${esc(item.url)}"` : ''}>
               <div class="brief-who">
-                <div class="brief-author">
+                <div class="brief-author" data-av-tone="${avatarTone(item.author)}">
                   <span class="avatar" aria-hidden="true">${esc(initialOf(item.author))}</span>
                   <span class="author-name">${esc(item.author)}</span>
                   <span class="plat-pill">${esc(item.platform)}</span>

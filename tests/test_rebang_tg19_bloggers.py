@@ -366,7 +366,8 @@ class TelegramBloggerBrowserTests(unittest.TestCase):
         # 1. 顶部筛选胶囊与下拉菜单均有「电报」+ telegram.svg，且纯中文无英文（04-chinese-labels）
         tg_chip = page.locator('#platChips .bl-chip[data-plat="telegram"]')
         self.assertEqual(tg_chip.inner_text().strip(), '电报')
-        self.assertEqual(tg_chip.locator('img.plat-ico').get_attribute('src'), 'icons/telegram.svg')
+        self.assertEqual(tg_chip.locator('svg.plat-ico').get_attribute('data-ch-icon'), 'telegram')
+        self.assertEqual(tg_chip.locator('svg.plat-ico').get_attribute('data-src'), 'icons/telegram.svg')
 
         labels = page.evaluate("() => Array.from(document.querySelectorAll('#platChips .bl-chip, #blRows .bl-platform'), n => n.textContent.trim())")
         self.assertIn('电报', labels)
@@ -375,7 +376,8 @@ class TelegramBloggerBrowserTests(unittest.TestCase):
         page.locator('#chBtn').click()
         drop_tg = page.locator('#dropList button[data-drop-plat="telegram"]')
         self.assertEqual(drop_tg.locator('.dn').inner_text().strip(), '电报')
-        self.assertEqual(drop_tg.locator('img.plat-ico').get_attribute('src'), 'icons/telegram.svg')
+        self.assertEqual(drop_tg.locator('svg.plat-ico').get_attribute('data-ch-icon'), 'telegram')
+        self.assertEqual(drop_tg.locator('svg.plat-ico').get_attribute('data-src'), 'icons/telegram.svg')
         drop_tg.click()
 
         # 2. 卡片样式分流：普通帖走呼吸卡，引用帖走保护布局；简介不出现在列表卡片上

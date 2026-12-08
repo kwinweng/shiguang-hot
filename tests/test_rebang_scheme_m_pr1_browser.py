@@ -1,0 +1,196 @@
+"""PR-1 浏览器端到端契约测试：方案 M + 款 1 温润浮卡 × 全站 620px 单列 × 13 渠道图标 × 44px 热区与互动栏。"""
+from __future__ import annotations
+
+import json
+import mimetypes
+import tempfile
+import unittest
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+from unittest import mock
+
+from playwright.sync_api import sync_playwright
+
+from rebang.site import builder
+
+ROOT = Path(__file__).resolve().parents[1]
+NOW = datetime(2026, 12, 8, 2, 30, tzinfo=timezone.utc)
+
+
+def _item(
+    item_id: str,
+    *,
+    kind: str = 'news',
+    channel: str | None = 'current',
+    source_id: str = 'bbc-world',
+    source_name: str = 'BBC World',
+    title: str = '合成新闻标题',
+    summary: str = '合成中文新闻摘要内容。',
+    blogger: dict | None = None,
+    tg: dict | None = None,
+    translated: bool = False,
+) -> dict:
+    row = {
+        'id': item_id,
+        'kind': kind,
+        'channel': channel,
+        'source_id': source_id,
+        'source_name': source_name,
+        'title': title,
+        'summary': summary,
+        'body': summary,
+        'url': f'https://example.test/{item_id.replace(":", "/")}',
+        'published_at': '2026-12-08T01:45:00Z',
+        'fetched_at': NOW.isoformat(),
+        'lang': 'zh',
+        'translated': translated,
+    }
+    if blogger is not None:
+        row['blogger'] = blogger
+    if tg is not None:
+        row['tg'] = tg
+    return row
+
+
+class SchemeMPr1BrowserTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        root = Path(cls.tmp.name)
+        in_dir = root / 'in'
+        in_dir.mkdir(parents=True)
+        cls.out = root / 'site'
+        news_items = [
+            _item('bbc-world:sm1', channel='current', source_id='bbc-world', source_name='BBC World', title='全球电网储能新规划'),
+            _item('of-dollars-and-data:sm2', channel='finance', source_id='of-dollars-and-data', source_name='Of Dollars And Data', title='现金流再平衡观察'),
+            _item('openai-blog:sm3', channel='tech-ai', source_id='openai-blog', source_name='OpenAI Blog', title='端侧推理延迟突破'),
+            _item('apple-newsroom:sm4', channel='digital', source_id='apple-newsroom', source_name='Apple Newsroom', title='低反镀膜实测进展'),
+            _item('github-trending:sm5', channel='tools', source_id='github-trending', source_name='GitHub Trending', title='local/reader-kit'),
+        ]
+        blogger_items = [
+            _item(
+                'zaihuapd:sm-tg', kind='post', channel=None, source_id='zaihuapd', source_name='在花科技圈',
+                title='电报呼吸卡标题', summary='电报正文内容。',
+                blogger={'platform': 'telegram', 'handle': 'zaihuapd', 'display_name': '在花科技圈', 'avatar': None},
+                tg={'views': 12300, 'views_label': '12.3K', 'comments_total': 12,
+                    'reactions': [{'emoji': '👍', 'count': 66, 'label': '66'}]},
+            ),
+            _item(
+                'weibo-sm:pending', kind='post', channel=None, source_id='weibo-sm', source_name='陈栖迟',
+                title='', summary='博主中文点评，下方演示原帖翻译中骨架。', translated=False,
+                blogger={
+                    'platform': 'weibo', 'handle': '1560906700', 'display_name': '陈栖迟', 'avatar': None,
+                    'metrics': {'reply': 8, 'repost': 12, 'like': 45},
+                    'quote': {
+                        'handle': '90001', 'display_name': 'VectorCore', 'published_at': '2026-12-08T00:30:00Z',
+                        'url': 'https://weibo.com/90001/en',
+                        'text': 'Untranslated English architecture thread waiting for Chinese translation.',
+                    },
+                },
+            ),
+        ]
+        (in_dir / 'ingest.json').write_text(json.dumps({
+            'schema': 'rebang.items/1', 'producer': 'ingest', 'generated_at': NOW.isoformat(), 'items': news_items,
+        }, ensure_ascii=False), encoding='utf-8')
+        (in_dir / 'bloggers.json').write_text(json.dumps({
+            'schema': 'rebang.items/1', 'producer': 'bloggers', 'generated_at': NOW.isoformat(), 'items': blogger_items,
+        }, ensure_ascii=False), encoding='utf-8')
+        with mock.patch.object(builder, '_run_archive', lambda items, out_dir, report: None):
+            builder.build(cls.out, in_dir, now=NOW, hot_archive_dir=root / 'hot', brief_archive_dir=root / 'brief')
+        cls.pw = sync_playwright().start()
+        cls.browser = cls.pw.chromium.launch()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.pw.stop()
+        cls.tmp.cleanup()
+
+    def _open(self, w: int, h: int, *, scheme: str = 'light'):
+        ctx = self.browser.new_context(viewport={'width': w, 'height': h}, color_scheme=scheme)
+        self.addCleanup(ctx.close)
+        page = ctx.new_page()
+        page.set_default_timeout(4000)
+        errors = []
+        page.on('pageerror', lambda e: errors.append(str(e)))
+        self.addCleanup(lambda: self.assertEqual(errors, []))
+
+        def serve(route):
+            url = urlsplit(route.request.url)
+            if url.netloc != 'rebang.test':
+                return route.abort()
+            path = self.out / (unquote(url.path).lstrip('/') or 'index.html')
+            route.fulfill(
+                status=200 if path.is_file() else 404,
+                body=path.read_bytes() if path.is_file() else b'missing',
+                content_type=mimetypes.guess_type(str(path))[0] or 'application/octet-stream',
+            )
+
+        page.route('**/*', serve)
+        page.goto('https://rebang.test/index.html')
+        page.wait_for_selector('#app:not([aria-busy])')
+        return page
+
+    def test_four_viewports_single_column_news_blogger_rail_and_dual_theme(self):
+        for w, h in ((1280, 800), (669, 840), (956, 440), (390, 844)):
+            for scheme in ('light', 'dark'):
+                with self.subTest(w=w, h=h, scheme=scheme):
+                    page = self._open(w, h, scheme=scheme)
+                    self.assertLessEqual(page.evaluate('document.documentElement.scrollWidth'), w)
+                    # 背景画布与款 1 卡片颜色符合双模令牌
+                    bg = page.evaluate('getComputedStyle(document.body).backgroundColor')
+                    card_bg = page.locator('.feed-row').first.evaluate('e => getComputedStyle(e).backgroundColor')
+                    self.assertEqual(bg, 'rgb(242, 244, 247)' if scheme == 'light' else 'rgb(11, 13, 18)')
+                    self.assertEqual(card_bg, 'rgb(255, 255, 255)' if scheme == 'light' else 'rgb(21, 24, 33)')
+                    # 全站含 1280 宽屏新闻频道统一居中 620px 单列
+                    row_box = page.locator('.ch-sec[data-ch=current] .feed-row').first.bounding_box()
+                    self.assertLessEqual(row_box['width'], 622)
+                    if w >= 669:
+                        self.assertLessEqual(abs((row_box['x'] + row_box['width'] / 2) - w / 2), 12)
+                    if w >= 960:
+                        self.assertTrue(page.locator('#deskRail').is_visible())
+                        self.assertAlmostEqual(page.locator('#deskRail').bounding_box()['width'], 68.0, delta=1.0)
+                    else:
+                        self.assertTrue(page.locator('.tabbar').is_visible())
+                        self.assertEqual(page.locator('.tabbar button').count(), 4)
+
+    def test_channel_pills_card_fav_share_44px_targets_and_pending_skeleton(self):
+        page = self._open(1280, 800, scheme='light')
+        # 5 个新闻频道胶囊均带 20×20 currentColor SVG 图标，未选中为中性灰、选中唤醒低饱和频道色
+        pills = page.locator('#chBar .ch-pill')
+        self.assertEqual(pills.count(), 5)
+        self.assertEqual(pills.nth(0).locator('svg.ch-ico').get_attribute('viewBox'), '0 0 20 20')
+        active_color = pills.nth(0).evaluate('e => getComputedStyle(e).color')
+        quiet_color = pills.nth(1).evaluate('e => getComputedStyle(e).color')
+        self.assertNotEqual(active_color, quiet_color)
+
+        # 新闻卡互动栏收藏按钮 44×44px 伪元素热区、切换状态不进详情、零「看原文」按钮
+        first_card = page.locator('.ch-sec[data-ch=current] .feed-row').first
+        self.assertNotIn('看原文', first_card.locator('.act-bar').inner_text())
+        fav_btn = first_card.locator('[data-card-fav]')
+        hit = fav_btn.evaluate("""el => {
+            const cs = getComputedStyle(el, '::after');
+            return {w: parseFloat(cs.width), h: parseFloat(cs.height)};
+        }""")
+        self.assertGreaterEqual(hit['w'], 43.9)
+        self.assertGreaterEqual(hit['h'], 43.9)
+        fav_btn.click()
+        self.assertEqual(fav_btn.get_attribute('aria-pressed'), 'true')
+        self.assertEqual(page.locator('#articleView.on').count(), 0)
+
+        # 切换到博主页：唯一 16px 微角标 + 莫兰迪首字头像 + 精瘦 25px 电报表情条 + 1B-1 原帖翻译中骨架
+        page.locator('.desk-nav [data-desk-view="blogger"]').click()
+        tg = page.locator('#blRows article[data-id="zaihuapd:sm-tg"]')
+        tg.wait_for()
+        self.assertEqual(tg.locator('.ch-badge svg.ch-ico').count(), 1)
+        self.assertEqual(tg.locator('.bl-who svg.ch-ico').count(), 0, '头行绝不重复堆叠 Logo')
+        self.assertEqual(tg.locator('.tg-stats .rx').first.bounding_box()['height'], 25.0)
+        pending = page.locator('#blRows article[data-id="weibo-sm:pending"]')
+        self.assertEqual(pending.locator('.quote.is-pending .skel-line').count(), 2)
+        self.assertIn('原帖翻译中', pending.locator('.quote.is-pending').inner_text())
+
+
+if __name__ == '__main__':
+    unittest.main()
