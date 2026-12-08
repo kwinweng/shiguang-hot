@@ -153,3 +153,48 @@ test('极端样本：超长标题 / 超长来源名不撑破眉标，译文未�
   const esc = L.feedRowHTML({...SAMPLES.noImageNoSummary, source_name: '<img src=x onerror=alert(1)>', title: '<script>x</script>'});
   assert.doesNotMatch(esc, /<img src=x|<script>/);
 });
+
+test('来源微标：同频道同首字的来源颜色不同，同一来源颜色固定且与配置顺序无关', () => {
+  const channels = [
+    {slug: 'current', source_platforms: {'bbc-world': 'feed', 'guardian-world': 'feed', 'cna-world': 'feed', 'france24-en': 'feed', 'dw-world': 'feed', 'npr-world': 'feed'}},
+    {slug: 'finance', source_platforms: {'of-dollars-and-data': 'feed', 'liberty-street-economics': 'feed', 'conversable-economist': 'feed', chattymoney: 'feed', pekingnology: 'feed', 'net-interest': 'feed'}},
+    {slug: 'tech-ai', source_platforms: {'google-blog': 'feed', 'openai-blog': 'feed', 'github-blog': 'feed'}},
+    {slug: 'digital', source_platforms: {'apple-newsroom': 'feed', 'android-authority': 'feed', macrumors: 'feed'}},
+    {slug: 'tools', source_platforms: {'github-trending': 'page', selfhst: 'feed', itsfoss: 'feed'}},
+  ];
+  const tones = list => Object.fromEntries(list.flatMap(c => Object.keys(c.source_platforms)).map(id => [id, L.sourceTone({source_id: id, source_name: id})]));
+  try {
+    L.setSourcePlatforms(channels);
+    const first = tones(channels);
+    for (const c of channels) {
+      const ids = Object.keys(c.source_platforms);
+      assert.equal(new Set(ids.map(id => first[id])).size, ids.length, `${c.slug} 有来源重色`);
+    }
+    const reversed = channels.map(c => ({...c, source_platforms: Object.fromEntries(Object.entries(c.source_platforms).reverse())}));
+    L.setSourcePlatforms(reversed);
+    assert.deepEqual(tones(channels), first);
+    // 超过 6 个来源：允许重色，不能死循环
+    L.setSourcePlatforms([{slug: 'x', source_platforms: Object.fromEntries(Array.from({length: 9}, (_, i) => [`s${i}`, 'feed']))}]);
+    assert.match(L.sourceTone({source_id: 's8', source_name: 's8'}), /^[1-6]$/);
+  } finally { L.setSourcePlatforms([]); }
+});
+
+test('热评标签与品牌标：不用荧光黄，深浅两色文字对比度 ≥ 4.5；左轨品牌标不铺选中底色', () => {
+  assert.doesNotMatch(css, /#FFE411|#F7D23E;--signal/i);
+  const lum = hex => hex.match(/\w\w/g).map(x => parseInt(x, 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+    .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const pairs = [...css.matchAll(/--signal-bg:#(\w{6});--signal-ink:#(\w{6})/g)];
+  assert.equal(pairs.length, 2);
+  for (const [, bg, ink] of pairs) {
+    const [hi, lo] = [lum(bg), lum(ink)].sort((a, b) => b - a);
+    assert.ok((hi + 0.05) / (lo + 0.05) >= 4.5, `${bg}/${ink}`);
+  }
+  assert.match(css, /\.rail-logo\{[^}]*background:none/);
+});
+
+test('热评条：抓到的少于原帖总数时写「原帖 N 条」，齐了才写「查看全部」', () => {
+  const post = SAMPLES.whiteMultiImageWeibo;
+  assert.match(L.postRowHTML(post, '微博'), /原帖 48 条评论/);
+  const full = {...post, blogger: {...post.blogger, metrics: {reply: 1}}};
+  assert.match(L.postRowHTML(full, '微博'), /查看全部 1 条评论/);
+});

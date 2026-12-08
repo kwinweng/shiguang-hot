@@ -355,15 +355,16 @@ test('A2：够大的新闻配图放标题上方，视频只标「视频」不自
   assert.doesNotMatch(big, /<video|autoplay/);
   assert.match(big, /<p class="sum">摘要<\/p>/, '有图时摘要照样显示');
   const unknown = L.feedRowHTML({...base, image: {url: 'media/b.webp'}});
-  assert.match(unknown, /feed-row cover/);
-  assert.doesNotMatch(unknown, /aspect-ratio|vid-badge/);
+  // 尺寸未知：先放右侧小图，量到真实宽度够大才排大图，不把小图拉大
+  assert.doesNotMatch(unknown, /feed-row cover|aspect-ratio|vid-badge/);
   const icon = L.feedRowHTML({...base, image: {url: 'https://i/logo.png', width: 64, height: 64}});
   assert.doesNotMatch(icon, /feed-row cover/);
-  assert.ok(icon.indexOf('class="f-main"') < icon.indexOf('class="thumb"'), '小图仍在右边');
-  assert.equal(L.coverOk({url: 'a', width: 180, height: 320}), true, '竖版视频封面');
+  assert.ok(icon.indexOf('class="f-main"') < icon.indexOf('class="thumb tiny"'), '小图仍在右边');
+  assert.equal(L.coverOk({url: 'a', width: 180, height: 320}), false, '窄竖图铺满会拉大，放右侧');
   assert.equal(L.coverOk({url: 'a', width: 299, height: 299}), false);
   assert.equal(L.coverOk({url: 'a', width: 640, height: 149}), false, '细长横条');
-  assert.equal(L.coverOk({url: 'a', width: 300, height: 150}), true);
+  assert.equal(L.coverOk({url: 'a', width: 579, height: 400}), false);
+  assert.equal(L.coverOk({url: 'a', width: 580, height: 150}), true);
   assert.equal(L.coverOk(null), false);
 });
 
@@ -389,12 +390,13 @@ test('A2：短摘要整段显示，不限两行；长摘要按句子收住接「
 test('A2：来源前的平台图标只按配置的来源类型标，不从 id 猜；浏览、评论数不进列表', () => {
   L.setSourcePlatforms([{source_platforms: {tnews365: 'telegram', shuangyunews_rss: 'telegram', 'github-blog': 'feed', 'github-trending': 'page'}}]);
   try {
-    assert.match(L.feedRowHTML(base), /<span class="src-mark" data-ch="telegram"><svg class="ch-ico plat"[^>]*data-ch-icon="telegram"[^>]*data-src="icons\/telegram.svg"[^>]*>[\s\S]*?<\/svg><\/span><span class="src">竹新社<\/span>/);
+    // 来源一律用首字微标区分；平台类型（只认配置）写进微标的悬停提示
+    assert.match(L.feedRowHTML(base), /<span class="src-mark" data-av-tone="[1-6]" title="电报" aria-hidden="true">竹<\/span><span class="src">竹新社<\/span>/);
     assert.match(L.feedRowHTML({...base, source_id: 'unknown'}), /<span class="src-mark" data-av-tone="[1-6]" aria-hidden="true">竹<\/span>/, '未配置平台的来源用莫兰迪首字微标');
-    assert.match(L.feedRowHTML({...base, source_id: 'shuangyunews_rss'}), /icons\/telegram.svg/, 'id 带 rss 字样也按配置算 Telegram');
-    assert.match(L.feedRowHTML({...base, source_id: 'github-blog'}), /data-ch-icon="blog"[^>]*data-src="icons\/blog.svg"[^>]*data-plat-label="RSS"/);
-    assert.doesNotMatch(L.feedRowHTML({...base, source_id: 'github-trending'}), /class="plat"/);
-    assert.doesNotMatch(L.feedRowHTML({...base, source_id: 'unknown'}), /class="plat"/);
+    assert.match(L.feedRowHTML({...base, source_id: 'shuangyunews_rss'}), /class="src-mark"[^>]* title="电报"/, 'id 带 rss 字样也按配置算 Telegram');
+    assert.match(L.feedRowHTML({...base, source_id: 'github-blog'}), /class="src-mark"[^>]* title="RSS"/);
+    assert.doesNotMatch(L.feedRowHTML({...base, source_id: 'github-trending'}), /class="src-mark"[^>]* title=/);
+    assert.doesNotMatch(L.feedRowHTML({...base, source_id: 'unknown'}), /class="src-mark"[^>]* title=/);
     const row = L.feedRowHTML({...base, tg: {views: 20200, views_label: '20.2K', comments_total: 5}});
     assert.doesNotMatch(row, /20\.2K|评论 5/);
     assert.match(row, /<span class="when">11月15日 19:00<\/span><\/div>/, '时间放在最后（靠右）');

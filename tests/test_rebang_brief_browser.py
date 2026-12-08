@@ -258,6 +258,10 @@ class DailyBriefBrowserTests(unittest.TestCase):
         page.wait_for_selector('#view-brief.on .overview-card')
         self.assertIn('2026-12-04', page.locator('#ovText').inner_text())
         self.assertTrue(page.locator('#top').is_visible())
+        # 简报吸顶头只盖主列，不横穿、不遮住左轨
+        rail, head = page.locator('#top').bounding_box(), page.locator('.brief-top').bounding_box()
+        self.assertGreaterEqual(head['x'], rail['x'] + rail['width'])
+        self.assertLessEqual(head['width'], 620.5)
         self.assertTrue(page.locator('.desk-nav [data-desk-view="brief"]').evaluate("e => e.classList.contains('on')"))
         self.assertLessEqual(page.locator('#view-brief .brief-main').evaluate('e => e.getBoundingClientRect().width'), 781)
 

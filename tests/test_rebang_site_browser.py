@@ -568,11 +568,67 @@ class SiteBrowserTests(unittest.TestCase):
         sum_box = long_row.locator('.sum').bounding_box()
         self.assertLessEqual(sum_box['x'] + sum_box['width'], long_row.bounding_box()['x'] + long_row.bounding_box()['width'] + 1)
         self.assertLessEqual(long_row.locator('.sum').evaluate('e => e.scrollWidth - e.clientWidth'), 1, '连续长串换行，不溢出')
-        plat = cover.locator('.f-meta .plat').first
-        self.assertEqual(plat.evaluate('i => getComputedStyle(i).borderRadius'), '50%', '渠道平台图标为圆形')
+        self.assertEqual(cover.locator('.f-meta .src-mark').inner_text(), 'C', '来源首字微标')
         bar = self.page.locator('.tabbar').bounding_box()
         self.assertTrue(bar['x'] >= 0 and bar['x'] + bar['width'] <= 320, '底栏悬浮胶囊居中落在视口内')
         self.assertGreaterEqual(self.page.locator('#channelRoot').evaluate('e => parseFloat(getComputedStyle(e).paddingBottom)'), 60, '滚动区底部留出悬浮底栏安全余量')
+
+    def test_unsized_images_use_measured_pixels_and_never_shift_visible_cards(self):
+        """数据不带宽高：按量到的真实像素选大图 / 右侧小图；加载慢的图到了以后，视口里的卡片不动。"""
+        def svg(w, h):
+            return f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}"><rect width="100%" height="100%" fill="teal"/></svg>'
+        sizes = {'big': (830, 468), 'low': (240, 135), 'avatar': (60, 60), 'slow': (1200, 675)}
+        kinds = ['big', 'low', 'avatar', 'slow'] + ['big', 'low'] * 13
+
+        for width, height in ((1280, 900), (390, 844)):
+            with self.subTest(width=width):
+                held = []
+
+                def patch(route):
+                    url = urlsplit(route.request.url)
+                    if url.netloc == 'size.test':
+                        kind = url.path.strip('/').split('-')[0]
+                        if kind == 'slow' and not held_open['go']:
+                            held.append(route)
+                            return None
+                        return route.fulfill(status=200, body=svg(*sizes[kind]), content_type='image/svg+xml')
+                    if url.netloc == 'rebang.test' and url.path.endswith('/channel/current/page-1.json'):
+                        data = json.loads((self.out / unquote(url.path).lstrip('/')).read_text(encoding='utf-8'))
+                        for n, item in enumerate(data['items']):
+                            item.pop('tg', None)
+                            item['image'] = {'url': f'https://size.test/{kinds[n % len(kinds)]}-{n}'}
+                        return route.fulfill(status=200, body=json.dumps(data), content_type='application/json')
+                    return self.page_route(route)
+
+                held_open = {'go': False}
+                ctx = self.browser.new_context(viewport={'width': width, 'height': height})
+                self.addCleanup(ctx.close)
+                page = ctx.new_page()
+                page.on('pageerror', lambda e: self.errors.append(str(e)))
+                page.route('**/*', patch)
+                page.goto('https://rebang.test/index.html')
+                page.wait_for_selector('#app:not([aria-busy])')
+                page.evaluate("document.querySelectorAll('.banner-wrap').forEach(e => e.remove())")
+                page.wait_for_timeout(400)
+                rows = page.locator('.ch-sec[data-ch=current] .feed-row')
+                self.assertIn('cover', rows.nth(0).get_attribute('class').split(), '首屏大图渲染前已量好')
+                self.assertNotIn('cover', rows.nth(1).get_attribute('class').split(), '240px 缩略图不铺满')
+                self.assertIn('tiny', rows.nth(2).locator('.thumb').get_attribute('class').split())
+                self.assertNotIn('cover', rows.nth(3).get_attribute('class').split(), '没量到先放小图')
+                self.assertLessEqual(rows.nth(0).locator('.thumb').bounding_box()['height'], 240.5)
+                rows.nth(3).evaluate("e => e.scrollIntoView({block: 'center'})")
+                page.wait_for_timeout(200)
+                tops = "[...document.querySelectorAll('.ch-sec[data-ch=current] .feed-row')].slice(0, 5).map(e => Math.round(e.getBoundingClientRect().top))"
+                before = page.evaluate(tops)
+                held_open['go'] = True
+                self.assertTrue(held)
+                for route in held:
+                    route.fulfill(status=200, body=svg(*sizes['slow']), content_type='image/svg+xml')
+                page.wait_for_timeout(400)
+                self.assertEqual(page.evaluate(tops), before, '图到了以后视口里的卡片不跳')
+                upscaled = page.evaluate("""[...document.querySelectorAll('.ch-sec[data-ch=current] .feed-row .thumb img')].filter(i => i.naturalWidth
+                  && getComputedStyle(i).objectFit !== 'scale-down' && i.clientWidth > i.naturalWidth).length""")
+                self.assertEqual(upscaled, 0, '没有图片被拉大')
 
     def test_a2_rss_cover_with_text_blocks_still_zoomable_in_article(self):
         """列表点大图进详情；正文 blocks 里没有图时，详情要补上封面，否则就再也放大不了。"""
@@ -582,7 +638,7 @@ class SiteBrowserTests(unittest.TestCase):
                 data = json.loads((self.out / unquote(url.path).lstrip('/')).read_text(encoding='utf-8'))
                 first = data['items'][0]
                 first.pop('tg', None); first.pop('quote', None)
-                first['image'] = {'url': 'https://img.test/rss.png', 'width': 400, 'height': 200}
+                first['image'] = {'url': 'https://img.test/rss.png', 'width': 800, 'height': 400}
                 first['blocks'] = [{'type': 'p', 'text': '只有文字的正文。'}]
                 return route.fulfill(status=200, body=json.dumps(data), content_type='application/json')
             return self.page_route(route)
@@ -608,7 +664,7 @@ class SiteBrowserTests(unittest.TestCase):
                         data = json.loads((self.out / unquote(url.path).lstrip('/')).read_text(encoding='utf-8'))
                         first = data['items'][0]
                         first.pop('tg', None); first.pop('quote', None)
-                        first['image'] = {'url': 'https://img.test/rss.png', 'width': 400, 'height': 200}
+                        first['image'] = {'url': 'https://img.test/rss.png', 'width': 800, 'height': 400}
                         first['blocks'] = blocks
                         return route.fulfill(status=200, body=json.dumps(data), content_type='application/json')
                     return self.page_route(route)

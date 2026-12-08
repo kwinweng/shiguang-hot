@@ -213,7 +213,7 @@ class Feed1B2BrowserTests(unittest.TestCase):
                 hot_txt = hot_bar.inner_text()
                 self.assertIn('女鬼直播，在线刷纸火箭', hot_txt)
                 self.assertIn('147 赞', hot_txt)
-                self.assertIn('查看全部 67 条评论', hot_txt)
+                self.assertIn('原帖 67 条评论', hot_txt)
                 self.assertNotIn('@90000000', hot_txt)
 
                 # 2. 点击热评条打开桌面右侧 420px 评论抽屉
@@ -234,7 +234,8 @@ class Feed1B2BrowserTests(unittest.TestCase):
                 self.assertEqual(page.locator('#actSheet .cmts .comment .av.letter[data-av-tone]').count(), 10)
                 self.assertEqual(page.locator('#actSheet .cmts .comment img').count(), 0)
                 # 抽屉头部显示真实总评论数 67 条
-                self.assertIn('67 条', page.locator('#actSheet .drawer-head').inner_text())
+                shown = page.locator('#actSheet .comment').count()
+                self.assertIn(f'显示 {shown} 条 · 原帖共 67 条', page.locator('#actSheet .drawer-head').inner_text())
                 page.keyboard.press('Escape')
                 page.wait_for_selector('#actSheet.on', state='detached')
 

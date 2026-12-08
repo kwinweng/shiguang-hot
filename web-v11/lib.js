@@ -175,13 +175,23 @@
   function thumbOk(image) {
     return !!(image && image.url);
   }
-  /** 频道首页 A2：大图只给够大的新闻配图；已知宽高且偏小的（头像、站点图标一类）留在右侧小图，不放大。 */
-  const COVER_MIN_LONG = 300, COVER_MIN_SHORT = 150;   // 竖版视频封面常见 180×320，也算大图
+  /** 图片真实像素：数据里带宽高就用；没带的用浏览器量到的（app.js 量完记进来）。不从图片地址里猜，地址里的数字常和实际不符。 */
+  const measuredSizes = new Map();
+  function rememberImageSize(url, w, h) { if (url && w > 0 && h > 0) measuredSizes.set(url, [w, h]); }
+  function imageSize(image) {
+    const w = Number(image && image.width), h = Number(image && image.height);
+    return w > 0 && h > 0 ? [w, h] : (image && measuredSizes.get(image.url)) || null;
+  }
+  /** 大图只给真实宽度铺得满 620px 主列（内容宽 578px）的配图；偏小的、还不知道尺寸的放右侧小图，不放大。 */
+  const COVER_MIN_W = 580, COVER_MIN_H = 150, THUMB_W = 104, THUMB_H = 76;
   function coverOk(image) {
-    if (!thumbOk(image)) return false;
-    const w = Number(image.width), h = Number(image.height);
-    if (!(w > 0 && h > 0)) return true;          // 宽高未知：按大图排，图本身用原比例
-    return Math.max(w, h) >= COVER_MIN_LONG && Math.min(w, h) >= COVER_MIN_SHORT;
+    const size = thumbOk(image) && imageSize(image);
+    return !!size && size[0] >= COVER_MIN_W && size[1] >= COVER_MIN_H;
+  }
+  /** 比右侧小图框还小（头像、图标）：按原大小居中，不拉大 */
+  function tinyImage(image) {
+    const size = imageSize(image);
+    return !!size && (size[0] < THUMB_W || size[1] < THUMB_H);
   }
   /** 全 13 渠道统一 20×20 纯 currentColor 矢量核（8 博主平台 + 5 新闻频道，与 web-v11/icons/*.svg 一一对应） */
   const CHANNEL_SVGS = {
@@ -225,11 +235,27 @@
     return String((h % 6) + 1);
   }
   /** 来源平台：只认频道配置里的来源类型（建站写进 meta），不从来源 id 猜。 */
-  const PLATFORM = {telegram: {icon: 'icons/telegram.svg', key: 'telegram', label: '电报'}, feed: {icon: 'icons/blog.svg', key: 'blog', label: 'RSS'}};
+  const PLATFORM = {telegram: {label: '电报'}, feed: {label: 'RSS'}};
   const DEFAULT_CHANNEL_NAMES = {current: '时事', finance: '财经', 'tech-ai': '科技与 AI', digital: '数码', tools: '工具与项目'};
   let sourcePlatforms = {};
   let channelNames = {...DEFAULT_CHANNEL_NAMES};
+  let sourceTones = {};
+  /** 来源首字微标的颜色：同一来源固定；同频道 6 个来源以内互不重色（Google / GitHub、Apple / Android 首字相同也分得开） */
+  function assignSourceTones(channels) {
+    sourceTones = {};
+    (channels || []).forEach(c => {
+      const ids = Object.keys(c && c.source_platforms || {}).sort();
+      const used = new Set(ids.map(id => sourceTones[id]).filter(Boolean));
+      ids.filter(id => !sourceTones[id]).forEach(id => {
+        let tone = Number(avatarTone(id));
+        if (used.size < 6) while (used.has(String(tone))) tone = tone % 6 + 1;
+        used.add(sourceTones[id] = String(tone));
+      });
+    });
+  }
+  function sourceTone(item) { return sourceTones[item.source_id] || avatarTone(item.source_name); }
   function setSourcePlatforms(channels) {
+    assignSourceTones(channels);
     sourcePlatforms = {};
     channelNames = {...DEFAULT_CHANNEL_NAMES};
     (channels || []).forEach(c => {
@@ -329,14 +355,12 @@
     }
     return `<span class="word-count">${count === null ? '无正文' : `${count} 字`}</span>`;
   }
-  /** 新闻卡顶部通栏眉标：20px 来源微标（已知平台用平台图标，否则 6 组莫兰迪首字）+ 来源名 + 译/重点 ｜ 右对齐时间。
+  /** 新闻卡顶部通栏眉标：20px 来源首字微标（6 组莫兰迪色；平台类型只写进悬停提示）+ 来源名 + 译/重点 ｜ 右对齐时间。
    *  浏览、评论数只在详情里看；译文未好时整行下方补一行字数说明。 */
   function metaLine(item, d) {
     const p = platformOf(item);
     const name = String(item.source_name || '');
-    const mark = p
-      ? `<span class="src-mark" data-ch="${esc(p.key)}">${channelIcon(p.key, 'plat', `data-src="${esc(p.icon)}" data-plat-label="${esc(p.label)}"`)}</span>`
-      : `<span class="src-mark" data-av-tone="${avatarTone(name)}" aria-hidden="true">${esc(Array.from(name.trim())[0] || '·')}</span>`;
+    const mark = `<span class="src-mark" data-av-tone="${sourceTone(item)}"${p ? ` title="${esc(p.label)}"` : ''} aria-hidden="true">${esc((Array.from(name.trim())[0] || '·').toUpperCase())}</span>`;
     const hl = item.highlight ? '<span class="tag hl">重点</span>' : '';
     const mt = d.translated ? `<span class="tag mt-badge" title="${esc(d.label)}">译</span>` : '';
     // 字数单独跟在眉标后面：普通字数只给读屏和详情对照，不占眉标；译文未好的说明在眉标下方单独一行
@@ -402,14 +426,14 @@
       const tg = item.tg || {}, media = Array.isArray(tg.media) ? tg.media : [];
       const video = !!(tg.video_unavailable || media.some(m => m && m.type === 'video'));
       const badge = video ? '<span class="vid-badge">视频</span>' : '';
-      const im = item.image, w = Number(im.width), h = Number(im.height), sized = w > 0 && h > 0;
-      const img = `<img src="${esc(im.url)}" alt=""${sized ? ` width="${w}" height="${h}"` : ''} loading="lazy" decoding="async" data-zoom="${esc(im.url)}">`;
+      const im = item.image, size = imageSize(im);
+      const img = `<img src="${esc(im.url)}" alt=""${size ? ` width="${size[0]}" height="${size[1]}"` : ''} loading="lazy" decoding="async" data-zoom="${esc(im.url)}">`;
       if (coverOk(im)) {
         // 大图放在标题与摘要下方：全宽、限高 240px、居中圆角；视频只标出来，不自动播
-        const ratio = sized ? ` style="aspect-ratio:${w}/${h}"` : '';
+        const ratio = ` style="aspect-ratio:${size[0]}/${size[1]}"`;
         return `<article class="feed-row cover" data-id="${esc(item.id)}" data-ch="${esc(chKey)}">${head}<div class="f-main">${body}</div><div class="thumb${video ? ' video' : ''}"${ratio}>${img}${badge}</div>${footBar}</article>`;
       }
-      return `<article class="feed-row" data-id="${esc(item.id)}" data-ch="${esc(chKey)}">${head}<div class="f-body"><div class="f-main">${body}</div><div class="thumb${video ? ' video' : ''}">${img}${badge}</div></div>${footBar}</article>`;
+      return `<article class="feed-row" data-id="${esc(item.id)}" data-ch="${esc(chKey)}">${head}<div class="f-body"><div class="f-main">${body}</div><div class="thumb${video ? ' video' : ''}${tinyImage(im) ? ' tiny' : ''}">${img}${badge}</div></div>${footBar}</article>`;
     }
     return `<article class="feed-row noimg" data-id="${esc(item.id)}" data-ch="${esc(chKey)}">${head}<div class="f-main">${body}</div>${footBar}</article>`;
   }
@@ -553,7 +577,7 @@
     const b = item.blogger || {};
     const comments = (b.comments || []).slice(0, 10);
     if (!comments.length) return '';
-    return `<div class="comments">${inSheet ? '' : `<h4>热门回复 <span class="meta">${comments.length}</span></h4>`}<p class="cmt-note">按点赞排序，最多 10 条。完整讨论请打开原文。</p>${comments.map((c, idx) => {
+    return `<div class="comments">${inSheet ? '' : `<h4>热门回复 <span class="meta">${comments.length}</span></h4>`}<p class="cmt-note">按点赞排序，最多 10 条${b.platform === 'weibo' ? '，不含楼中楼回复' : ''}。完整讨论请打开原文。</p>${comments.map((c, idx) => {
       const text = c.text_zh || c.text;
       const isHot = c.is_hot === true || ((inSheet || b.platform === 'weibo') && idx === 0 && Number.isInteger(c.like) && c.like > 0);
       const hotTag = isHot ? '<span class="hc-tag">热评</span>' : '';
@@ -588,7 +612,9 @@
     const tgTotal = Math.max(Number(tg.comments_total) || 0, (tg.comments || []).length);
     const bTotal = Math.max(Number(b.metrics && b.metrics.reply) || 0, bComments.length);
     const total = tgTotal || bTotal || 0;
-    const more = total > 0 ? `查看全部 ${esc(fmtN(total))} 条评论 ›` : '查看评论 ›';
+    // 平台总数比抓到的多时，写明这是原帖的数，不说「查看全部」
+    const listed = (tg.comments || []).length || bComments.length;
+    const more = total > 0 ? `${listed >= total ? '查看全部' : '原帖'} ${esc(fmtN(total))} 条评论 ›` : '查看评论 ›';
     return `<button type="button" class="hot-cmt" data-open-comments aria-label="查看评论"><span class="hc-top"><span class="hc-left"><span class="hc-tag">热评</span><span class="hc-who">${esc(who)}</span>${like}</span><span class="hc-more">${more}</span></span><span class="hc-body">${esc(text)}</span></button>`;
   }
   /** 博主列表里文章类帖子的封面缩略图（放在右边）；带媒体的帖子改在正文下面用 mediaGrid 多格显示（样页 A） */
@@ -789,7 +815,7 @@
     return safeBot === null ? null : {appH: null, safeBot};
   }
 
-  const Lib = {TZ, NO_SUMMARY, NO_BODY, BODY_PENDING, HOT_FAIL, esc, beijingDate, fmtTime, fmtListTime, fmtWhen, fmtFull, dayLabel, fmtDay, fmtRefreshed, fmtN, display, articleBlocks, isWebNews, thumbOk, coverOk, excerpt, setSourcePlatforms,
+  const Lib = {TZ, NO_SUMMARY, NO_BODY, BODY_PENDING, HOT_FAIL, esc, beijingDate, fmtTime, fmtListTime, fmtWhen, fmtFull, dayLabel, fmtDay, fmtRefreshed, fmtN, display, articleBlocks, isWebNews, thumbOk, coverOk, tinyImage, imageSize, rememberImageSize, sourceTone, excerpt, setSourcePlatforms,
     CHANNEL_SVGS, channelIconKey, channelIcon, avatarTone,
     tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, isBloggerForward, postQuote, blocksHTML, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, bloggerPlatformLabel, comparePosts, xCommentsHTML, hotCommentHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry};
   if (typeof module !== 'undefined' && module.exports) module.exports = Lib;

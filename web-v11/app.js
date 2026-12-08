@@ -446,6 +446,7 @@
     });
     hot = null;
     await Promise.all([...channels().map(c => loadPage(c.slug)), loadCurrentHot(epoch, fresh)]);
+    if (epoch === dataEpoch) await measureFirstScreen();
   }
   const FIND_TIMEOUT = 5000;   // 详情按 id 读 id-index / merged.json 的限时
   async function findItem(id) {
@@ -615,6 +616,7 @@
     bindLoaders(); bindGestures(); fixBrokenThumbs(root); settleChunks(root); markRead(root); syncCardFavs(root);
     if (!root._spy) { root._spy = true; root.addEventListener('scroll', spyChannels, {passive: true}); }
     spyChannels();
+    measureHiddenChannels();
     mounted.brief?.renderEntry?.();
   }
   function hostOf(slug) { return $(`#channelRoot > .ch-sec[data-ch="${slug}"]`); }
@@ -629,9 +631,61 @@
     fixBrokenThumbs(list); settleChunks(list); markRead(list); syncCardFavs(list);
     repin(); observeSentinels();
   }
+  /* 配图真实尺寸：数据没带宽高时由浏览器量，量到的记在本机。首屏几张在渲染前先量（限时），量不到就放小图；
+     后面的图加载后发现够大，只在卡片还没进视口（或整段没显示）时换成大图，读者眼前的内容不跳 */
+  const SIZE_KEY = 'rebang-v11-img-sizes', SIZE_KEEP = 300, PROBE_N = 4, PROBE_MS = 900;
+  let sizeRows = [], sizeSave = 0;
+  try { sizeRows = JSON.parse(localStorage.getItem(SIZE_KEY) || '[]').filter(Array.isArray); } catch (e) { sizeRows = []; }
+  sizeRows.forEach(r => L.rememberImageSize(...r));
+  function noteSize(url, w, h) {
+    if (!(w > 0 && h > 0) || L.imageSize({url})) return;
+    L.rememberImageSize(url, w, h);
+    sizeRows.push([url, w, h]); sizeRows = sizeRows.slice(-SIZE_KEEP);
+    clearTimeout(sizeSave);
+    sizeSave = setTimeout(() => { try { localStorage.setItem(SIZE_KEY, JSON.stringify(sizeRows)); } catch (e) { /* 隐私模式 */ } }, 500);
+  }
+  function measureImage(url) {
+    return new Promise(done => {
+      const im = new Image();
+      const end = () => { clearInterval(poll); noteSize(url, im.naturalWidth, im.naturalHeight); done(); };
+      const poll = setInterval(() => { if (im.naturalWidth) end(); }, 40);   // 图头到了就有尺寸，不必等整张下完
+      im.onload = im.onerror = end;
+      im.src = url;
+    });
+  }
+  function measureFirst(slug) {
+    const urls = ch[slug].list.slice(0, PROBE_N).map(it => it.image).filter(im => L.thumbOk(im) && !L.imageSize(im)).map(im => im.url);
+    return Promise.all(urls.map(measureImage));
+  }
+  async function measureFirstScreen() {
+    const slug = channels()[0]?.slug;
+    if (slug) await Promise.race([measureFirst(slug), new Promise(r => setTimeout(r, PROBE_MS))]);
+  }
+  function measureHiddenChannels() {
+    channels().slice(1).forEach(c => measureFirst(c.slug).then(() => $$('.feed-row', hostOf(c.slug) || document.createElement('div')).slice(0, PROBE_N).forEach(promoteRow)));
+  }
+  function promoteRow(row) {
+    const it = items.get(row.dataset.id);
+    if (!it || row.matches('.cover, .noimg') || !L.coverOk(it.image)) return;
+    if (!row.closest('[hidden]') && row.getBoundingClientRect().top < $('#channelRoot').getBoundingClientRect().bottom) return;
+    const box = document.createElement('div');
+    box.innerHTML = L.feedRowHTML(it);
+    fixBrokenThumbs(box); markRead(box); syncCardFavs(box);
+    row.replaceWith(box.firstElementChild);
+  }
+  function thumbLoaded(img) {
+    const row = img.closest('.feed-row'); if (!row) return;
+    const url = img.dataset.zoom;
+    noteSize(url, img.naturalWidth, img.naturalHeight);
+    if (row.matches('.cover')) return;
+    img.closest('.thumb').classList.toggle('tiny', L.tinyImage({url, width: img.naturalWidth, height: img.naturalHeight}));
+    promoteRow(row);
+  }
   function fixBrokenThumbs(scope) {
     $$('.feed-row .thumb img, .brow .thumb img', scope).forEach(img => {
       if (img._bound) return; img._bound = true;
+      if (img.complete && img.naturalWidth) thumbLoaded(img);
+      else img.addEventListener('load', () => thumbLoaded(img), {once: true});
       img.addEventListener('error', () => { const row = img.closest('.feed-row, .brow'), th = img.closest('.thumb'); if (th) th.remove(); if (row) { row.classList.add('noimg'); row.classList.remove('cover'); } }, {once: true});
     });
   }
@@ -1089,7 +1143,7 @@
     const av = isPost && b.avatar ? `<img class="av" src="${L.esc(b.avatar)}" alt="">` : `<span class="av letter${telegram ? ' tg-letter' : ''}">${L.esc(Array.from(name || '?')[0])}</span>`;
     const p = isPost ? platOf(b.platform) : null;
     const sub = (telegram ? ['电报', L.fmtFull(it.published_at)] : [L.fmtFull(it.published_at), p?.name]).filter(Boolean).join(' · ');
-    return `<div class="d-meta" data-av-tone="${L.avatarTone(name)}">${av}<div class="d-who"><div class="nm">${L.esc(name)}</div><div class="tm">${L.esc(sub)}</div></div>${it.highlight ? '<span class="mt-badge hlb">今日重点</span>' : ''}</div>`;
+    return `<div class="d-meta" data-av-tone="${isPost ? L.avatarTone(name) : L.sourceTone(it)}">${av}<div class="d-who"><div class="nm">${L.esc(name)}</div><div class="tm">${L.esc(sub)}</div></div>${it.highlight ? '<span class="mt-badge hlb">今日重点</span>' : ''}</div>`;
   }
   function paras(text) { return String(text || '').split(/\n+/).map(x => x.trim()).filter(Boolean).map(x => `<p>${L.esc(x)}</p>`).join(''); }
   function mtRow(d, origHTML) {
@@ -1183,6 +1237,9 @@
   function openComments(it, opener) {
     const tg = it.tg || {}, b = it.blogger || {};
     const n = cmtCount(it);
+    // 标题里的数和下面列出的一致；原帖总数更多（楼中楼、没抓到的）时两个数都写明
+    const listed = (tg.comments || []).length || Math.min((b.comments || []).length, 10) || (b.hot_comment && (b.hot_comment.text_zh || b.hot_comment.text) ? 1 : 0);
+    const countText = !n ? '' : listed === n ? `${L.fmtN(n)} 条` : listed ? `显示 ${listed} 条 · 原帖共 ${L.fmtN(n)} 条` : `原帖共 ${L.fmtN(n)} 条`;
     let body;
     if ((tg.comments || []).length) body = commentsHTML(it).replace(' folded', '').replace(/<button type="button" class="more-btn c-more" data-cmt-more>[^<]*<\/button>/, '');
     else if ((b.comments || []).length) body = L.xCommentsHTML(it, true);
@@ -1198,7 +1255,7 @@
     const who = (it.kind === 'post' ? (b.display_name || b.handle) : it.source_name) || '';
     const ttlKind = (tg.comments || []).length ? '电报评论' : ((b.comments || []).length || b.hot_comment) ? '热门回复' : '评论';
     const ttl = who ? `${who} · ${ttlKind}` : ttlKind;
-    openSheet(`<div class="sh-title drawer-head"><div class="drawer-head-l"><span>${L.esc(ttl)}</span>${n ? `<small>${L.esc(L.fmtN(n))} 条</small>` : ''}</div><button type="button" class="drawer-close" data-act="x" aria-label="关闭评论抽屉">${L.icon('x')}</button></div><div class="cmts">${body}</div>`, {half: true, drawer: true, label: ttl, opener});
+    openSheet(`<div class="sh-title drawer-head"><div class="drawer-head-l"><span>${L.esc(ttl)}</span>${countText ? `<small>${L.esc(countText)}</small>` : ''}</div><button type="button" class="drawer-close" data-act="x" aria-label="关闭评论抽屉">${L.icon('x')}</button></div><div class="cmts">${body}</div>`, {half: true, drawer: true, label: ttl, opener});
   }
   function openShare(it) {
     openSheet(`<div class="sh-title">分享<small>${L.esc(it.source_name || ((it.blogger || {}).display_name) || '')}</small></div><div class="share-grid">

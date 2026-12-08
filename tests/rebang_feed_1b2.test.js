@@ -94,7 +94,7 @@ test('1B-2 hotCommentHTML 接通微博带赞热评（无需 is_hot），X 保持
   assert.match(row, /<span class="hc-tag">热评<\/span>/);
   assert.match(row, /评论用户1/);
   assert.match(row, /147 赞/);
-  assert.match(row, /查看全部 67 条评论 ›/);
+  assert.match(row, /原帖 67 条评论 ›/);
   assert.match(row, /女鬼直播，在线刷纸火箭/);
   assert.doesNotMatch(row, /@9000000001/);
 
