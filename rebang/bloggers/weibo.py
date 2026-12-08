@@ -33,10 +33,26 @@ BASE = 'https://weibo.com'
 UA = ('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) '
       'Chrome/130.0.0.0 Safari/537.36')
 PAUSE = 3.0
+QUOTE_LONGTEXT_LIMIT = 10
+LONGTEXT_FAIL_TTL = 6 * 3600
 CACHE_NAME = 'longtext-cache.json'
 CACHE_KEEP = 400
 _ZW = re.compile(r'[\u200b\u200c\u200d\ufeff]')
 _VIDEO_KEYS = ('mp4_720p_mp4', 'mp4_hd_url', 'stream_url_hd', 'mp4_sd_url', 'stream_url')
+_PURE_FORWARD_TEXTS = frozenset({'', '转发微博', 'repost'})
+
+
+class QuoteLongtextBudget:
+    """单轮微博原帖 longtext 补抓的全局预算与熔断状态（跨账号共享）。"""
+
+    def __init__(self, limit=QUOTE_LONGTEXT_LIMIT):
+        self.limit = max(0, int(limit))
+        self.used = 0
+        self.aborted = False
+
+    @property
+    def available(self):
+        return not self.aborted and self.used < self.limit
 
 
 class WeiboError(Exception):
@@ -202,7 +218,15 @@ def _video(page_info):
     return entry
 
 
-def media_of(w):
+def _url_host_path(url):
+    if not isinstance(url, str):
+        return None
+    parts = urlsplit(url)
+    host = (parts.hostname or '').lower()
+    return (host, parts.path) if host else None
+
+
+def media_of(w, *, drop_video_host_path=None):
     out = []
     infos = w.get('pic_infos') or {}
     for pid in w.get('pic_ids') or list(infos):
@@ -214,7 +238,7 @@ def media_of(w):
         if m:
             out.append(m)
     v = _video(w.get('page_info'))
-    if v:
+    if v and not (drop_video_host_path and _url_host_path(v['url']) == drop_video_host_path):
         out.append(v)
     seen, unique = set(), []
     for m in out:
@@ -224,19 +248,30 @@ def media_of(w):
     return unique
 
 
-def _quote(rt):
-    user = (rt or {}).get('user') or {}
-    text = _clean(rt.get('text_raw') if rt else '')
-    if not (rt and user.get('screen_name') and user.get('idstr') and text and rt.get('mblogid')):
-        return None   # 原帖被删 / 拿不全：不画引用框
+def _quote(rt, longtext=None):
+    if not isinstance(rt, dict):
+        return None
+    user = rt.get('user') or {}
+    rt_mid = rt.get('mblogid')
+    raw_lt = (longtext or {}).get(rt_mid) if rt_mid else None
+    full = raw_lt if isinstance(raw_lt, str) and raw_lt else ''
+    text = _clean(full or rt.get('text_raw') or '')
+    if not (user.get('screen_name') and user.get('idstr') and text and rt_mid):
+        return None   # 原帖被删 / 无正文 / 拿不全：不画引用框（无正文原帖的媒体继续放外层）
     moment = parse_time(rt.get('created_at'))
-    q = {'handle': user['idstr'], 'display_name': user['screen_name'], 'text': text,
-         'url': f'{BASE}/{user["idstr"]}/{rt["mblogid"]}', 'published_at': iso(moment) if moment else None}
-    return q   # 不带原帖作者头像：sinaimg 拒绝外站引用，只给博主本人头像存本地副本
+    q = {'handle': str(user['idstr']), 'display_name': user['screen_name'], 'text': clip(text, BODY_CHARS),
+         'url': f'{BASE}/{user["idstr"]}/{rt_mid}', 'published_at': iso(moment) if moment else None}
+    q_avatar = _avatar(user)
+    if q_avatar:
+        q['avatar'] = q_avatar
+    q_media = media_of(rt)
+    if q_media:
+        q['media'] = q_media
+    return q
 
 
 def map_posts(posts, platform, account, fetched_at, longtext=None, limit=10):
-    """mymblog 的 data.list → 博主条目（按发布时间倒序取 limit 条）。longtext: {mblogid: 全文}。"""
+    """mymblog 的 data.list → 博主条目（按发布时间倒序取 limit 条）。longtext: {mblogid: 全文 | 冷却记录}。"""
     longtext = longtext or {}
     sid = source_id(platform['id'], account['handle'])
     items = []
@@ -247,12 +282,20 @@ def map_posts(posts, platform, account, fetched_at, longtext=None, limit=10):
         uid = str(user.get('idstr') or user.get('id') or account.get('uid') or account['handle'])
         if not moment or not mblogid:   # isAd 在自己主页上多是作者推广自己的文章，不是第三方广告，不过滤
             continue
-        text = _clean(longtext.get(mblogid) or w.get('text_raw') or '')
+        raw_lt = longtext.get(mblogid)
+        own_full = raw_lt if isinstance(raw_lt, str) and raw_lt else ''
+        text = _clean(own_full or w.get('text_raw') or '')
         rt = w.get('retweeted_status')
-        quote = _quote(rt) if rt else None
-        media = media_of(w)
-        if not media and rt:
-            media = media_of(rt)   # 纯转发图片帖：图挂在原帖上，跟微博里一样展示出来
+        quote = _quote(rt, longtext) if rt else None
+        if quote is not None and text.casefold() in _PURE_FORWARD_TEXTS:
+            quote['kind'] = 'forward'
+            text = ''
+        # 仅在存在原帖时比对外层与原帖 page_info 视频（去协议与 query 后 host+path 相同则删外层镜像），绝不动博主自配 pic_infos
+        rt_video = _video(rt.get('page_info')) if (quote is not None and isinstance(rt, dict)) else None
+        drop_video = _url_host_path(rt_video['url']) if rt_video else None
+        media = media_of(w, drop_video_host_path=drop_video)
+        if not media and rt and quote is None:
+            media = media_of(rt)   # 无正文原帖的媒体继续放外层
         if not (text or media or quote):
             continue
         name = user.get('screen_name') or account['name']
@@ -267,7 +310,8 @@ def map_posts(posts, platform, account, fetched_at, longtext=None, limit=10):
                                      ('repost', _int(w.get('reposts_count')))) if v is not None}
         if metrics:
             blogger['metrics'] = metrics
-        first = next((m for m in media if m['type'] == 'image'), None) or next((m for m in media if m.get('preview_url')), None)
+        all_media = media + ((quote or {}).get('media') or [])
+        first = next((m for m in all_media if m['type'] == 'image'), None) or next((m for m in all_media if m.get('preview_url')), None)
         image = None
         if first:
             image = {'url': first.get('preview_url') or first['url']}
@@ -293,29 +337,69 @@ def account_uid(account):
     return uid
 
 
-def fetch_account(account, cookie, get=http_json, sleep=None, cache=None, limit=10, raw_dir=None, pause=PAUSE):
-    """取一个账号的第一页 + 需要的长文。返回 (posts, longtext 映射)。登录失效直接往上抛。"""
+def _now_ts(now=None):
+    if now is None:
+        return time.time()
+    if isinstance(now, datetime):
+        return now.timestamp()
+    return float(now)
+
+
+def _cache_has_fresh(cache, mid, now_ts):
+    if mid not in cache:
+        return False
+    entry = cache[mid]
+    if isinstance(entry, str):
+        return True
+    if isinstance(entry, dict):
+        failed_at = entry.get('failed_at')
+        if isinstance(failed_at, (int, float)) and not isinstance(failed_at, bool):
+            return 0 <= (now_ts - failed_at) < LONGTEXT_FAIL_TTL
+    return False
+
+
+def fetch_account(account, cookie, get=http_json, sleep=None, cache=None, limit=10, raw_dir=None, pause=PAUSE,
+                  quote_budget=None, now=None):
+    """取一个账号的第一页 + 需要的长文（含原帖长文限额补抓）。
+
+    仅 mymblog 可判定全平台 login_expired；任何 longtext 错误（含 ok≠1 / 403 / 非 JSON / 限流 / 网络）
+    均记录失败冷却、绝不抛 login_expired、绝不影响主帖；原帖 longtext 出错时中止本轮其余原帖长文补抓。"""
     uid = account_uid(account)
     data = check(get(f'{BASE}/ajax/statuses/mymblog?uid={uid}&page=1&feature=0', cookie))
     posts = (data.get('data') or {}).get('list') or []
     if raw_dir:
         save_json(Path(raw_dir) / f'raw-{uid}.json', data)
     cache = cache if cache is not None else {}
+    now_ts = _now_ts(now)
+    step_pause = max(pause, PAUSE)
+    quote_budget = quote_budget if quote_budget is not None else QuoteLongtextBudget()
     recent = sorted((w for w in posts if parse_time(w.get('created_at'))), key=lambda w: parse_time(w['created_at']), reverse=True)[:limit]
     for w in recent:
         mid = w.get('mblogid')
-        if not (w.get('isLongText') and mid) or mid in cache:
-            continue
-        if sleep:
-            sleep(pause)
-        try:
-            lt = check(get(f'{BASE}/ajax/statuses/longtext?id={mid}', cookie))
-        except WeiboError as exc:
-            if exc.code == 'login_expired':
-                raise
-            continue   # 长文取不到就用列表里的截断正文，下轮再试
-        # 空串也记下：接口说没有长文就不再每轮重问，正文用列表里的 text_raw
-        cache[mid] = ((lt.get('data') or {}).get('longTextContent') or '').strip()
+        if w.get('isLongText') and isinstance(mid, str) and mid and not _cache_has_fresh(cache, mid, now_ts):
+            if sleep:
+                sleep(step_pause)
+            try:
+                lt = check(get(f'{BASE}/ajax/statuses/longtext?id={mid}', cookie))
+                # 空串也记下：接口说没有长文就不再每轮重问，正文用列表里的 text_raw
+                cache[mid] = ((lt.get('data') or {}).get('longTextContent') or '').strip()
+            except (WeiboError, Exception):
+                cache[mid] = {'failed_at': int(now_ts)}
+        rt = w.get('retweeted_status')
+        rt_user = rt.get('user') if isinstance(rt, dict) else None
+        rt_mid = rt.get('mblogid') if isinstance(rt, dict) else None
+        if (isinstance(rt, dict) and rt.get('isLongText') and isinstance(rt_mid, str) and rt_mid
+                and isinstance(rt_user, dict) and rt_user.get('screen_name') and rt_user.get('idstr')
+                and quote_budget.available and not _cache_has_fresh(cache, rt_mid, now_ts)):
+            if sleep:
+                sleep(step_pause)
+            quote_budget.used += 1
+            try:
+                lt = check(get(f'{BASE}/ajax/statuses/longtext?id={rt_mid}', cookie))
+                cache[rt_mid] = ((lt.get('data') or {}).get('longTextContent') or '').strip()
+            except (WeiboError, Exception):
+                cache[rt_mid] = {'failed_at': int(now_ts)}
+                quote_budget.aborted = True
     return posts, cache
 
 
@@ -324,7 +408,17 @@ def load_cache(path):
         data = json.loads(Path(path).read_text(encoding='utf-8'))
     except (OSError, ValueError):
         return {}
-    return {k: v for k, v in data.items() if isinstance(k, str) and isinstance(v, str)} if isinstance(data, dict) else {}
+    if not isinstance(data, dict):
+        return {}
+    out = {}
+    for k, v in data.items():
+        if not isinstance(k, str):
+            continue
+        if isinstance(v, str):
+            out[k] = v
+        elif isinstance(v, dict) and isinstance(v.get('failed_at'), (int, float)) and not isinstance(v.get('failed_at'), bool):
+            out[k] = {'failed_at': int(v['failed_at'])}
+    return out
 
 
 def save_json(path, data):

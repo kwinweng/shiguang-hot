@@ -111,19 +111,19 @@ def _weibo_get(url):
 
 def localize_weibo(items, media_dir=MEDIA_DIR, get=_weibo_get):
     """微博帖子：图片 → media[i].local；视频/GIF 封面 → media[i].preview_local；头像 → blogger.avatar_local；
-    列表缩略图用第一张本地图（item.image_local）。原始 url 保留（契约要求 http(s)），建站时改写成站内地址。"""
+    转发原帖同步覆盖 quote.avatar_local 与 quote.media[*]；
+    列表缩略图用第一张本地图（item.image_local，含 quote.media 兜底）。原始 url 保留（契约要求 http(s)），建站时改写成站内地址。"""
     local_for = _Local(media_dir, 'weibo', get)
 
     def fresh(loc):
         return loc if isinstance(loc, dict) and Path(loc.get('path', '')).is_file() else None
 
-    for item in items:
-        b = item.get('blogger') or {}
-        if b.get('platform') != 'weibo':
-            continue
-        first = None
-        for m in b.get('media') or []:
-            if m.get('type') == 'image':
+    def localize_list(media_list):
+        first_loc = None
+        for m in media_list or []:
+            if not isinstance(m, dict):
+                continue
+            if m.get('type') == 'image' and m.get('url'):
                 loc = fresh(m.get('local')) or local_for(m['url'])
                 m.pop('local', None)
                 if loc:
@@ -135,12 +135,28 @@ def localize_weibo(items, media_dir=MEDIA_DIR, get=_weibo_get):
                     m['preview_local'] = loc
             else:
                 loc = None
-            first = first or loc
+            first_loc = first_loc or loc
+        return first_loc
+
+    for item in items:
+        b = item.get('blogger') or {}
+        if b.get('platform') != 'weibo':
+            continue
+        first = localize_list(b.get('media'))
         if b.get('avatar'):
             loc = fresh(b.get('avatar_local')) or local_for(b['avatar'])
             b.pop('avatar_local', None)
             if loc:
                 b['avatar_local'] = loc
+        q = b.get('quote')
+        if isinstance(q, dict):
+            q_first = localize_list(q.get('media'))
+            first = first or q_first
+            if q.get('avatar'):
+                loc = fresh(q.get('avatar_local')) or local_for(q['avatar'])
+                q.pop('avatar_local', None)
+                if loc:
+                    q['avatar_local'] = loc
         first = fresh(item.get('image_local')) or first
         item.pop('image_local', None)
         if first:
@@ -155,7 +171,11 @@ def prune(items, media_dir=MEDIA_DIR, platform='wechat'):
     for item in items:
         b = item.get('blogger') or {}
         locs = [block.get('local') for block in item.get('blocks') or []] + [item.get('image_local'), b.get('avatar_local')]
-        locs += [m.get(k) for m in b.get('media') or [] for k in ('local', 'preview_local')]
+        locs += [m.get(k) for m in b.get('media') or [] if isinstance(m, dict) for k in ('local', 'preview_local')]
+        q = b.get('quote')
+        if isinstance(q, dict):
+            locs.append(q.get('avatar_local'))
+            locs += [m.get(k) for m in q.get('media') or [] if isinstance(m, dict) for k in ('local', 'preview_local')]
         keep.update(Path(loc['path']).name for loc in locs if isinstance(loc, dict) and loc.get('path'))
     removed = 0
     for path in (Path(media_dir) / platform).glob('*'):

@@ -189,6 +189,45 @@ def apply_translation(item, translator, fields=('title', 'summary', 'body')):
     return item
 
 
+def quote_translation_input(quote):
+    """Return (clipped_text, src_lang) when blogger.quote needs translation, else (None, None).
+
+    Shares the exact tri-state gate with chinese_news and uses BODY_CHARS clipping so
+    translate_quote() and _backfill_cached_translation() always hit the same cache key.
+    """
+    if not isinstance(quote, dict):
+        return None, None
+    raw = quote.get('text')
+    if not isinstance(raw, str) or not raw.strip() or quote.get('text_zh'):
+        return None, None
+    text = clip(raw, BODY_CHARS)
+    from rebang.chinese_news import text_gate_state
+    if text_gate_state(text, strict=True) != 'translate':
+        return None, None
+    lang = detect_lang(text)
+    src_lang = 'mul' if lang.startswith('zh') else lang
+    return text, src_lang
+
+
+def translate_quote(item, translator):
+    """非中文/含未译外文的 blogger.quote 译成中文，原文留在 text，译文存 text_zh。无需翻译或已是中文不动。"""
+    if translator is None:
+        return
+    quote = (item.get('blogger') or {}).get('quote')
+    text, src_lang = quote_translation_input(quote)
+    if not text:
+        return
+    try:
+        result = translator.translate_detailed([text], src_lang, ['quote'])
+    except TypeError:
+        result = translator.translate_detailed([text], src_lang)
+    if result is None:
+        return
+    texts, _engine = result
+    if texts and isinstance(texts[0], str) and texts[0].strip():
+        quote['text_zh'] = texts[0].strip()
+
+
 def translate_comments(item, translator):
     """英文回复译成中文，原文留在 text，译文放 text_zh。失败只保留原文，不编。中文回复不动。"""
     if translator is None:
