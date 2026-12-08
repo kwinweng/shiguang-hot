@@ -58,7 +58,7 @@ test('PR-2 评论触发入口与 1B-2 热评高亮条契约：显式热评展示
   assert.match(rowHot, /<span class="hc-tag">热评<\/span>/);
   assert.match(rowHot, /知微见著/);
   assert.match(rowHot, /186 赞/);
-  assert.match(rowHot, /查看全部 48 条评论/);
+  assert.match(rowHot, /原帖 48 条评论/);
   assert.match(rowHot, /data-metric="reply"[^>]*data-open-comments/);
   assert.match(rowHot, /data-metric="like"[^>]*aria-pressed="false"/);
 

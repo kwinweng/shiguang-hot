@@ -112,8 +112,10 @@ class SiteBrowserTests(unittest.TestCase):
         return self.page.locator('#channelRoot').evaluate("e => [...e.querySelectorAll(':scope > .ch-sec')].findIndex(s => s.dataset.ch === e.dataset.cur)")
 
     def section_top(self, slug):
+        # 方案 M：频道胶囊条吸顶在 #channelRoot 里，段落开头对齐到胶囊条下沿（扣掉胶囊条高度）
         return self.page.evaluate(f"""(() => {{ const r = document.querySelector('#channelRoot'), s = r.querySelector('.ch-sec[data-ch="{slug}"]');
-          return Math.round(s.getBoundingClientRect().top - r.getBoundingClientRect().top); }})()""")
+          const bar = document.querySelector('#chBar');
+          return Math.round(s.getBoundingClientRect().top - r.getBoundingClientRect().top - (bar ? bar.offsetHeight : 0)); }})()""")
 
     def scroll_to_end(self, sel, rounds=60):
         for _ in range(rounds):
@@ -147,7 +149,7 @@ class SiteBrowserTests(unittest.TestCase):
         self.assertTrue(dialog.locator('.health-accounts[open] .health-account').first.is_visible())
         dialog.get_by_role('button', name='返回').click()
         dialog.wait_for(state='hidden')
-        self.assertEqual(self.page.locator('.tabbar button').count(), 4)
+        self.assertEqual(self.page.locator('.tabbar button').count(), 5)
         self.assertEqual(urlsplit(self.page.url).fragment, '')
         self.page.go_forward()
         dialog.wait_for()
@@ -162,7 +164,7 @@ class SiteBrowserTests(unittest.TestCase):
         self.assertTrue(entry.is_visible())
         self.assertEqual(entry.get_attribute('href'), '#/health')
         self.assertFalse(any('/data/health.json' in url for url in requested))
-        self.assertEqual(self.page.locator('.tabbar button').count(), 4)
+        self.assertEqual(self.page.locator('.tabbar button').count(), 5)
         entry.tap()
         dialog = self.page.get_by_role('dialog', name='来源健康')
         filters = dialog.get_by_role('group', name='按来源状态筛选')
@@ -434,27 +436,23 @@ class SiteBrowserTests(unittest.TestCase):
         self.assertEqual(self.page.locator('#chBar .ch-pill.on').inner_text(), '财经')
         self.assertEqual(self.page.get_by_role('option', name='环球', exact=False).count(), 0, '环球频道已并入时事')
         self.assertEqual(self.page.locator('.see-more, [data-see], #moreView').count(), 0, '「查看更多」入口和整页都去掉了')
-        self.assertEqual([t.strip() for t in self.page.locator('.tabbar button').all_inner_texts()], ['频道', '博主', '热搜', '收藏'])
+        self.assertEqual([t.strip() for t in self.page.locator('.tabbar button').all_inner_texts()], ['频道', '博主', '简报', '热搜', '收藏'])
         self.assertEqual(self.page.locator('#view-history').count(), 0, '历史页已改为热搜页')
         for mount in ('#view-hot', '#view-favorites', '#search-panel'):
             self.assertEqual(self.page.locator(mount).count(), 1)
 
     def test_channel_title_shrinks_on_scroll_and_remains_interactive(self):
+        # 方案 M：44px 单行顶栏不再随滚动缩字号（频道名在频道页是读屏文字），滚动后标题仍可交互
         self.open()
-        title = self.page.locator('#chName')
-        from playwright.sync_api import expect
-
-        expect(title).to_have_css('font-size', '20px')
         root = self.page.locator('#channelRoot')
         root.evaluate('el => el.scrollTop = 240')
-        expect(title).to_have_css('font-size', '18px')
+        self.assertEqual(self.page.locator('.top').evaluate('e => e.getBoundingClientRect().height'), 44)
         self.assertEqual(self.page.locator('#chName').inner_text(), '时事')
         self.page.locator('#chBtn').tap()
         self.assertEqual(self.page.locator('#chBtn').get_attribute('aria-expanded'), 'true')
         self.page.keyboard.press('Escape')
         self.assertEqual(self.page.locator('#chBtn').get_attribute('aria-expanded'), 'false')
         root.evaluate('el => el.scrollTop = 0')
-        expect(title).to_have_css('font-size', '20px')
 
     def test_swipe_changes_channel_but_banner_swipe_does_not(self):
         self.open()
@@ -570,11 +568,67 @@ class SiteBrowserTests(unittest.TestCase):
         sum_box = long_row.locator('.sum').bounding_box()
         self.assertLessEqual(sum_box['x'] + sum_box['width'], long_row.bounding_box()['x'] + long_row.bounding_box()['width'] + 1)
         self.assertLessEqual(long_row.locator('.sum').evaluate('e => e.scrollWidth - e.clientWidth'), 1, '连续长串换行，不溢出')
-        plat = cover.locator('.f-meta .plat').first
-        self.assertEqual(plat.evaluate('i => getComputedStyle(i).borderRadius'), '50%', '渠道平台图标为圆形')
+        self.assertEqual(cover.locator('.f-meta .src-mark').inner_text(), 'C', '来源首字微标')
         bar = self.page.locator('.tabbar').bounding_box()
         self.assertTrue(bar['x'] >= 0 and bar['x'] + bar['width'] <= 320, '底栏悬浮胶囊居中落在视口内')
         self.assertGreaterEqual(self.page.locator('#channelRoot').evaluate('e => parseFloat(getComputedStyle(e).paddingBottom)'), 60, '滚动区底部留出悬浮底栏安全余量')
+
+    def test_unsized_images_use_measured_pixels_and_never_shift_visible_cards(self):
+        """数据不带宽高：按量到的真实像素选大图 / 右侧小图；加载慢的图到了以后，视口里的卡片不动。"""
+        def svg(w, h):
+            return f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}"><rect width="100%" height="100%" fill="teal"/></svg>'
+        sizes = {'big': (830, 468), 'low': (240, 135), 'avatar': (60, 60), 'slow': (1200, 675)}
+        kinds = ['big', 'low', 'avatar', 'slow'] + ['big', 'low'] * 13
+
+        for width, height in ((1280, 900), (390, 844)):
+            with self.subTest(width=width):
+                held = []
+
+                def patch(route):
+                    url = urlsplit(route.request.url)
+                    if url.netloc == 'size.test':
+                        kind = url.path.strip('/').split('-')[0]
+                        if kind == 'slow' and not held_open['go']:
+                            held.append(route)
+                            return None
+                        return route.fulfill(status=200, body=svg(*sizes[kind]), content_type='image/svg+xml')
+                    if url.netloc == 'rebang.test' and url.path.endswith('/channel/current/page-1.json'):
+                        data = json.loads((self.out / unquote(url.path).lstrip('/')).read_text(encoding='utf-8'))
+                        for n, item in enumerate(data['items']):
+                            item.pop('tg', None)
+                            item['image'] = {'url': f'https://size.test/{kinds[n % len(kinds)]}-{n}'}
+                        return route.fulfill(status=200, body=json.dumps(data), content_type='application/json')
+                    return self.page_route(route)
+
+                held_open = {'go': False}
+                ctx = self.browser.new_context(viewport={'width': width, 'height': height})
+                self.addCleanup(ctx.close)
+                page = ctx.new_page()
+                page.on('pageerror', lambda e: self.errors.append(str(e)))
+                page.route('**/*', patch)
+                page.goto('https://rebang.test/index.html')
+                page.wait_for_selector('#app:not([aria-busy])')
+                page.evaluate("document.querySelectorAll('.banner-wrap').forEach(e => e.remove())")
+                page.wait_for_timeout(400)
+                rows = page.locator('.ch-sec[data-ch=current] .feed-row')
+                self.assertIn('cover', rows.nth(0).get_attribute('class').split(), '首屏大图渲染前已量好')
+                self.assertNotIn('cover', rows.nth(1).get_attribute('class').split(), '240px 缩略图不铺满')
+                self.assertIn('tiny', rows.nth(2).locator('.thumb').get_attribute('class').split())
+                self.assertNotIn('cover', rows.nth(3).get_attribute('class').split(), '没量到先放小图')
+                self.assertLessEqual(rows.nth(0).locator('.thumb').bounding_box()['height'], (200.5 if width >= 600 else 160.5), '大图限高：桌面 200 / 手机 160')
+                rows.nth(3).evaluate("e => e.scrollIntoView({block: 'center'})")
+                page.wait_for_timeout(200)
+                tops = "[...document.querySelectorAll('.ch-sec[data-ch=current] .feed-row')].slice(0, 5).map(e => Math.round(e.getBoundingClientRect().top))"
+                before = page.evaluate(tops)
+                held_open['go'] = True
+                self.assertTrue(held)
+                for route in held:
+                    route.fulfill(status=200, body=svg(*sizes['slow']), content_type='image/svg+xml')
+                page.wait_for_timeout(400)
+                self.assertEqual(page.evaluate(tops), before, '图到了以后视口里的卡片不跳')
+                upscaled = page.evaluate("""[...document.querySelectorAll('.ch-sec[data-ch=current] .feed-row .thumb img')].filter(i => i.naturalWidth
+                  && getComputedStyle(i).objectFit !== 'scale-down' && i.clientWidth > i.naturalWidth).length""")
+                self.assertEqual(upscaled, 0, '没有图片被拉大')
 
     def test_a2_rss_cover_with_text_blocks_still_zoomable_in_article(self):
         """列表点大图进详情；正文 blocks 里没有图时，详情要补上封面，否则就再也放大不了。"""
@@ -584,7 +638,7 @@ class SiteBrowserTests(unittest.TestCase):
                 data = json.loads((self.out / unquote(url.path).lstrip('/')).read_text(encoding='utf-8'))
                 first = data['items'][0]
                 first.pop('tg', None); first.pop('quote', None)
-                first['image'] = {'url': 'https://img.test/rss.png', 'width': 400, 'height': 200}
+                first['image'] = {'url': 'https://img.test/rss.png', 'width': 800, 'height': 400}
                 first['blocks'] = [{'type': 'p', 'text': '只有文字的正文。'}]
                 return route.fulfill(status=200, body=json.dumps(data), content_type='application/json')
             return self.page_route(route)
@@ -610,7 +664,7 @@ class SiteBrowserTests(unittest.TestCase):
                         data = json.loads((self.out / unquote(url.path).lstrip('/')).read_text(encoding='utf-8'))
                         first = data['items'][0]
                         first.pop('tg', None); first.pop('quote', None)
-                        first['image'] = {'url': 'https://img.test/rss.png', 'width': 400, 'height': 200}
+                        first['image'] = {'url': 'https://img.test/rss.png', 'width': 800, 'height': 400}
                         first['blocks'] = blocks
                         return route.fulfill(status=200, body=json.dumps(data), content_type='application/json')
                     return self.page_route(route)
@@ -1629,17 +1683,20 @@ class SiteBrowserTests(unittest.TestCase):
         self.open_blogger()
         first = self.page.locator('#bloggerList .tweet').first
         first.wait_for()
-        for theme, bg in [('light', 'rgba(242, 244, 247, 0.88)'), ('dark', 'rgba(11, 13, 18, 0.88)')]:
+        for theme, bg in [('light', 'rgba(245, 245, 247, 0.88)'), ('dark', 'rgba(11, 13, 18, 0.88)')]:
             self.page.emulate_media(color_scheme=theme)
             self.assertEqual(self.page.locator('#platChips').evaluate('e => getComputedStyle(e).backgroundColor'), bg)
             self.assertEqual(self.page.locator('#view-blogger .sub').evaluate('e => [e.clientWidth, e.scrollWidth]'), [390, 390])
-            self.assertLess(first.locator('.bl-avatar').bounding_box()['x'], first.locator('.b-main').bounding_box()['x'])
+            # 选项 A：手机端头像进头行（32px 眉标），正文与配图全宽，从头像左缘起排
+            av = first.locator('.bl-avatar').bounding_box()
+            self.assertAlmostEqual(av['width'], 32.0, delta=0.5)
+            self.assertLess(av['y'] + av['height'], first.locator('.bl-content').bounding_box()['y'] + 1)
+            self.assertAlmostEqual(first.locator('.bl-content').bounding_box()['x'], av['x'], delta=1.0)
             self.assertTrue(self.page.locator('.tabbar').is_visible())
-        translated = first.locator('[data-orig]')
-        self.assertEqual(translated.inner_text(), '看原文')
-        translated.tap()
-        self.assertEqual(translated.get_attribute('aria-expanded'), 'true')
-        self.assertTrue(first.get_by_text('Original text', exact=True).is_visible())
+        # 列表卡只标「译」，不再挂「看原文」；原文对照留在详情页
+        self.assertEqual(first.locator('[data-orig]').count(), 0)
+        self.assertEqual(first.locator('.bl-who-r .mt-badge').inner_text(), '译')
+        self.assertNotIn('Original text', first.inner_text())
         self.assertIn('合成引用', first.inner_text())
         first.locator('[data-bl-menu]').tap()
         self.assertTrue(self.page.locator('#cardMenu.on').is_visible())
@@ -2067,7 +2124,8 @@ class SiteBrowserTests(unittest.TestCase):
         self.assertEqual(card.locator('.thumb').count(), 0)
         self.assertEqual(grid.locator('.cell').count(), 3)
         self.assertLess(card.locator('.b-text').bounding_box()['y'], grid.bounding_box()['y'], '媒体在正文下面')
-        self.assertLessEqual(grid.bounding_box()['width'], 300, '多格紧凑')
+        self.assertLessEqual(grid.bounding_box()['width'], card.bounding_box()['width'] - 28, '多格在卡片内容宽度内排布')
+        self.assertEqual(grid.evaluate("g => getComputedStyle(g).gridTemplateColumns.split(' ').length"), 3, '三格一行紧凑排布')
         grid.locator('.cell').nth(1).tap()
         self.page.wait_for_selector('#zoomView.on #zoomStage video')
         self.assertEqual(urlsplit(self.page.url).fragment, '', '点媒体不进正文')
@@ -2258,23 +2316,22 @@ class SiteBrowserTests(unittest.TestCase):
                 toggle.click()
                 self.assertEqual(toggle.get_attribute('aria-expanded'), 'false')
 
-    def test_bento_full_hot_link_restores_current_provider(self):
+    def test_channel_first_screen_has_no_hot_block_and_rail_keeps_hot_state(self):
+        # 方案 M 差距 2：频道首屏 100% 还给新闻流，不再有首屏热搜导流块；热搜只走左轨 / 底栏专属入口，往返保留所选榜单
         self.page.set_viewport_size({'width': 1440, 'height': 900})
         day = (NOW - timedelta(days=1)).date().isoformat()
         self.page.route('**/data/hotsearch/index.json*', lambda route: route.fulfill(json={'dates': [{'date': day}]}))
         self.page.route(f'**/data/hotsearch/{day}.json*', lambda route: route.fulfill(json=hotsearch()))
         self.open()
+        self.assertEqual(self.page.locator('.bento-hot, [data-go-hot]').count(), 0)
+        first = self.page.locator('#channelRoot .ch-sec[data-ch=current] > :not(.desc):not([hidden])').first
+        self.assertTrue(first.evaluate("e => e.matches('.banner-wrap, .feed, .note')"), '首屏第一块就是新闻内容')
         self.page.locator('.desk-nav [data-desk-view=hot]').click()
         self.page.locator('#view-hot [data-hot=zhihu]').click()
-        previous = self.page.locator('#view-hot [data-hot-day]:not([data-hot-day=""])').first
-        previous.wait_for()
-        previous.click()
-        self.page.wait_for_selector('#view-hot:not([data-hot-day=now])')
         self.page.locator('.desk-nav [data-desk-view=channels]').click()
-        self.page.locator('.ch-sec[data-ch=current] [data-go-hot]').click()
+        self.page.locator('.desk-nav [data-desk-view=hot]').click()
         self.page.wait_for_selector('#view-hot.on')
-        self.assertEqual(self.page.locator('#view-hot').get_attribute('data-hot-day'), 'now')
-        self.assertEqual(self.page.locator('#view-hot [data-hot].on').get_attribute('data-hot'), 'baidu')
+        self.assertEqual(self.page.locator('#view-hot [data-hot].on').get_attribute('data-hot'), 'zhihu')
 
     def test_bento_hero_keeps_expanded_source_names_visible(self):
         self.open()
@@ -2308,7 +2365,7 @@ class SiteBrowserTests(unittest.TestCase):
             self.page.set_viewport_size({'width': w, 'height': h})
             self.open()
             self.assertGreaterEqual(self.page.locator('#app').bounding_box()['width'], w - 1)
-            self.assertTrue(self.page.locator('.ch-sec[data-ch=current] .bento-hot').is_visible())
+            self.assertEqual(self.page.locator('.bento-hot').count(), 0, '首屏不再有热搜块')
             cols = self.page.locator('.ch-sec[data-ch=current] .feed-list .chunk').first.evaluate(
                 'e => getComputedStyle(e).gridTemplateColumns.split(" ").filter(Boolean).length'
             )
@@ -2321,18 +2378,22 @@ class SiteBrowserTests(unittest.TestCase):
         self.page.set_viewport_size({'width': 1440, 'height': 900})
         self.open()
         self.assertGreaterEqual(self.page.locator('#app').bounding_box()['width'], 1438)
-        self.assertTrue(self.page.locator('.desk-rail').is_visible())
+        self.assertTrue(self.page.locator('#top').is_visible())
+        self.assertAlmostEqual(self.page.locator('#top').bounding_box()['width'], 68.0, delta=1.0)
         self.assertTrue(self.page.locator('.desk-nav').is_visible())
         self.assertFalse(self.page.locator('.tabbar').is_visible(), '桌面端导航收进左 68px 悬浮图标轨，底部无遮挡')
-        self.assertTrue(self.page.locator('.ch-sec[data-ch=current] .bento-hot').is_visible())
+        self.assertEqual(self.page.locator('.bento-hot').count(), 0, '首屏不再有热搜块')
         cols = self.page.locator('.ch-sec[data-ch=current] .feed-list .chunk').first.evaluate(
             'e => getComputedStyle(e).gridTemplateColumns.split(" ").filter(Boolean).length'
         )
         self.assertEqual(cols, 1, '桌面宽屏新闻频道应统一收拢至居中 620px 单列流')
         first_desk_row = self.page.locator('.ch-sec[data-ch=current] .feed-row').first.bounding_box()
         self.assertLessEqual(first_desk_row['width'], 622)
-        self.assertLessEqual(abs((first_desk_row['x'] + first_desk_row['width'] / 2) - 720), 12)
-        self.page.locator('.ch-sec[data-ch=current] [data-go-hot]').click()
+        # 方案 M 外壳：「68px 左轨 + 16px + 620px 主列」作为一组居中，主列中心在视口中心右侧 42px
+        self.assertLessEqual(abs((first_desk_row['x'] + first_desk_row['width'] / 2) - (720 + 42)), 2)
+        rail = self.page.locator('#top').bounding_box()
+        self.assertAlmostEqual(first_desk_row['x'] - (rail['x'] + rail['width']), 16.0, delta=1.0)
+        self.page.locator('.desk-nav [data-desk-view=hot]').click()
         self.assertTrue(self.page.locator('#view-hot').evaluate('e => e.classList.contains("on")'))
         self.page.locator('.desk-nav [data-desk-view=channels]').click()
         self.page.locator('.ch-sec[data-ch=current] .feed-row').first.click()
@@ -2423,13 +2484,13 @@ class SiteBrowserTests(unittest.TestCase):
                         self.assertEqual(t['bg'], 'rgba(0, 0, 0, 0)', f'{t["sel"]} ::after 必须透明')
                         self.assertGreaterEqual(t['w'], 43.9, f'{t["sel"]} 热区宽度不足 44px: {t["w"]}')
                         self.assertGreaterEqual(t['h'], 43.9, f'{t["sel"]} 热区高度不足 44px: {t["h"]}')
-                    # 确认视觉尺寸符合方案 M 规范（桌面左轨 44×44，手机/平板顶栏 32×32 + 4 格底栏 ≥44px）
+                    # 确认视觉尺寸符合方案 M 规范（桌面左轨 44×44，手机/平板顶栏 32×32 + 5 项底栏 ≥44px）
                     refresh = next(t for t in res['top'] if t['sel'] == '#btnRefresh')
                     expected_refresh = 44.0 if w >= 960 else 32.0
                     self.assertAlmostEqual(refresh['hostW'], expected_refresh, delta=0.5)
                     self.assertAlmostEqual(refresh['hostH'], expected_refresh, delta=0.5)
                     if w < 960:
-                        self.assertEqual(len(res['tabs']), 4)
+                        self.assertEqual(len(res['tabs']), 5)
                         for tb in res['tabs']:
                             self.assertGreaterEqual(tb['hostH'], 44.0)
 

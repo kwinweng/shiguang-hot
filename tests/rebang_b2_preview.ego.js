@@ -164,19 +164,14 @@ await check('01-breathing-layout', async () => {
   await shot('01-breathing-detail');
   await back();
 });
-await check('02-expand-title', async () => {
+await check('02-full-title', async () => {
+  // 方案 M 清场重构：卡片标题整句直出，不再挂「展开标题」按钮
   const title = `${row('x:2')} .b-title`;
-  const toggle = `${row('x:2')} [data-title-expand]`;
   const clipped = () => page.evaluate(s => document.querySelector(s).scrollHeight > document.querySelector(s).clientHeight, title);
-  assert.equal(await clipped(), true);
-  await click(toggle);
-  assert.equal(await attr(toggle, 'aria-expanded'), 'true');
+  assert.equal(await markup(`${row('x:2')} [data-title-expand]`), null);
   assert.equal(await text(title), config.title);
   assert.equal(await clipped(), false);
-  assert.equal(await markup('#articleView.on'), null);
-  await shot('02-expanded-title');
-  await click(toggle);
-  assert.equal(await clipped(), true);
+  await shot('02-full-title');
 });
 await check('03-landscape-safe-area', async () => {
   await size(956, 440);

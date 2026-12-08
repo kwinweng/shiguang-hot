@@ -36,17 +36,21 @@ test('13 渠道 SVG 资产全部齐全、统一 20×20 视口、纯 currentColor
 test('方案 M + 款 1 双模令牌、620px 单列新闻/博主、左 68px 悬浮轨、13 渠道与 6 组莫兰迪头像色盘契约', () => {
   // theme-color 同步更新
   assert.match(html, /<meta name="theme-color" content="#0B0D12" media="\(prefers-color-scheme: dark\)">/);
-  assert.match(html, /<meta name="theme-color" content="#F2F4F7" media="\(prefers-color-scheme: light\)">/);
-  // 桌面左 68px 图标轨含 5 主入口，手机端保持 4 格底栏
-  assert.match(html, /<aside class="desk-rail" id="deskRail"/);
+  assert.match(html, /<meta name="theme-color" content="#F5F5F7" media="\(prefers-color-scheme: light\)">/);
+  // 外壳只有一个导航容器：手机 44px 单行顶栏 / 桌面 68px 左轨（5 主入口）；手机底栏同步 5 项含「简报」
+  assert.match(html, /<header class="top" id="top">\s*<button type="button" class="rail-logo"/);
+  assert.doesNotMatch(html, /nav-shell|navShell|desk-rail/, '不再有全宽 nav-shell 横线和第二个 fixed 左轨');
   assert.equal((html.match(/data-desk-view="/g) || []).length, 5);
-  assert.equal((html.match(/data-view="/g) || []).length, 4);
+  assert.equal((html.match(/data-view="/g) || []).length, 5);
+  assert.match(html, /<button data-view="brief" type="button">[\s\S]*?<b>简报<\/b><\/button>/);
+  // 频道胶囊条在频道滚动容器里吸顶，不再挂在全宽顶栏上
+  assert.match(html, /<div id="channelRoot" class="feed-root"><nav class="chips ch-bar" id="chBar"/);
 
   // 双模画布与款 1 温润浮卡核心令牌
   assert.match(css, /--background:#0B0D12/);
   assert.match(css, /--card:#151821/);
   assert.match(css, /--primary:#4DA3FF/);
-  assert.match(css, /--background:#F2F4F7/);
+  assert.match(css, /--background:#F5F5F7/);
   assert.match(css, /--card:#FFFFFF/);
   assert.match(css, /--primary:#1868DB/);
   assert.match(css, /--col-max:620px/);
@@ -65,7 +69,8 @@ test('方案 M + 款 1 双模令牌、620px 单列新闻/博主、左 68px 悬�
 
   // 全站含桌面宽屏新闻频道统一居中 620px 单列流，彻底取消 2/3 列 Bento 网格
   assert.doesNotMatch(css, /\.feed-list \.chunk\{[^}]*repeat\([23],/);
-  assert.match(css, /\.desk-rail\{[^}]*width:68px/);
+  assert.match(css, /@media \(min-width:960px\)\{\s*\.top\{position:fixed;top:16px;left:calc\(50% - 352px\);width:68px/);
+  assert.doesNotMatch(css, /top:338px|\.nav-shell|\.bento-hot/, '不再有两段 fixed 硬拼左轨或首屏热搜块');
   assert.match(css, /\.act-btn::after,\.act-bar \.metrics \.n::after\{[^}]*width:max\(100%,44px\)[^}]*height:max\(100%,44px\)/);
   assert.doesNotMatch(css, /transition\s*:\s*all\b/i, '严禁使用 transition: all');
 });
@@ -78,7 +83,9 @@ test('款 1 新闻频道单列卡与博主卡 DOM 契约：单 Logo、莫兰迪�
     chinese_release: true,
   };
   const newsRow = L.feedRowHTML(newsItem);
-  assert.match(newsRow, /class="news-av" data-ch="ai"/);
+  // 选项 A：顶部通栏眉标（20px 首字微标 + 来源名 + 译 | 时间），没有左侧 40px 频道徽标列
+  assert.doesNotMatch(newsRow, /news-av/);
+  assert.match(newsRow, /<div class="f-meta"><span class="src-mark" data-av-tone="[1-6]" aria-hidden="true">O<\/span><span class="src">OpenAI Blog<\/span><span class="tag mt-badge"[^>]*>译<\/span><span class="when">/);
   assert.match(newsRow, /class="topic-chip" data-ch="ai"><span class="hash"[^>]*>#<\/span>科技与 AI<\/span>/);
   assert.match(newsRow, /data-card-fav/);
   assert.match(newsRow, /data-card-share/);

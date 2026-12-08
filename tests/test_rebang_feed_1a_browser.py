@@ -378,7 +378,9 @@ class Feed1ABrowserTests(unittest.TestCase):
                 for b in boxes:
                     self.assertLessEqual(b['width'], 642, f'{w}×{h} 卡片超宽: {b}')
                     if w >= 669:
-                        center_diff = abs((b['left'] + b['right']) / 2 - w / 2)
+                        # 方案 M 外壳：桌面（≥960）「左轨 + 主列」整组居中，主列中心在视口中心右侧 42px
+                        center = w / 2 + (42 if w >= 960 else 0)
+                        center_diff = abs((b['left'] + b['right']) / 2 - center)
                         self.assertLessEqual(center_diff, 12, f'{w}×{h} 卡片未居中: {b}')
 
                 # 3. 单张 400×1600 超高竖图受高度上限约束，不霸占整屏

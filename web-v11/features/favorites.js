@@ -203,8 +203,8 @@ function mount(el, ctx) {
   const openItem = (ctx && ctx.openItem) || function () {};
   el.innerHTML = `
     <div class="rebang-favorites sub">
-      <h2 class="ch" style="margin:0 0 8px">收藏</h2>
-      <p class="desc" data-favorites-note style="margin:0 0 14px">${esc(DEVICE_NOTE)}</p>
+      <h2 class="ch">收藏</h2>
+      <p class="desc" data-favorites-note>${esc(DEVICE_NOTE)}</p>
       <div class="list" data-favorites-list></div>
       <div data-favorites-foot></div>
     </div>`;
