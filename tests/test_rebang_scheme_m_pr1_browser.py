@@ -142,19 +142,24 @@ class SchemeMPr1BrowserTests(unittest.TestCase):
                     # 背景画布与款 1 卡片颜色符合双模令牌
                     bg = page.evaluate('getComputedStyle(document.body).backgroundColor')
                     card_bg = page.locator('.feed-row').first.evaluate('e => getComputedStyle(e).backgroundColor')
-                    self.assertEqual(bg, 'rgb(242, 244, 247)' if scheme == 'light' else 'rgb(11, 13, 18)')
+                    self.assertEqual(bg, 'rgb(245, 245, 247)' if scheme == 'light' else 'rgb(11, 13, 18)')
                     self.assertEqual(card_bg, 'rgb(255, 255, 255)' if scheme == 'light' else 'rgb(21, 24, 33)')
                     # 全站含 1280 宽屏新闻频道统一居中 620px 单列
                     row_box = page.locator('.ch-sec[data-ch=current] .feed-row').first.bounding_box()
                     self.assertLessEqual(row_box['width'], 622)
                     if w >= 669:
-                        self.assertLessEqual(abs((row_box['x'] + row_box['width'] / 2) - w / 2), 12)
+                        center = w / 2 + (42 if w >= 960 else 0)
+                        self.assertLessEqual(abs((row_box['x'] + row_box['width'] / 2) - center), 12)
                     if w >= 960:
-                        self.assertTrue(page.locator('#deskRail').is_visible())
-                        self.assertAlmostEqual(page.locator('#deskRail').bounding_box()['width'], 68.0, delta=1.0)
+                        # 同一个 #top 在桌面变成 68px 左轨，与主列间距 16px，不再有全宽 nav-shell 横线
+                        rail = page.locator('#top').bounding_box()
+                        self.assertAlmostEqual(rail['width'], 68.0, delta=1.0)
+                        self.assertAlmostEqual(row_box['x'] - (rail['x'] + rail['width']), 16.0, delta=1.0)
+                        self.assertEqual(page.locator('.nav-shell').count(), 0)
                     else:
                         self.assertTrue(page.locator('.tabbar').is_visible())
-                        self.assertEqual(page.locator('.tabbar button').count(), 4)
+                        self.assertEqual(page.locator('.tabbar button').count(), 5)
+                        self.assertLessEqual(page.locator('#top').bounding_box()['height'], 44.5)
 
     def test_channel_pills_card_fav_share_44px_targets_and_pending_skeleton(self):
         page = self._open(1280, 800, scheme='light')

@@ -202,15 +202,18 @@ class DailyBriefBrowserTests(unittest.TestCase):
         page.wait_for_selector('#app:not([aria-busy])')
         page.wait_for_selector('#briefEntry')
 
-        # 严格保持 4 个底栏 Tab，不扩充第 5 个 Tab
-        self.assertEqual(page.locator('.tabbar button').count(), 4)
+        # 方案 M 差距 8：手机底栏同步 5 项（频道 / 博主 / 简报 / 热搜 / 收藏），与桌面左轨同一组入口
+        self.assertEqual(page.locator('.tabbar button').count(), 5)
+        self.assertEqual(page.locator('.tabbar [data-view="brief"]').inner_text().strip(), '简报')
         self.assertIn('2026-12-07', page.locator('#briefEntry').inner_text())
 
-        # 点击入口卡进入 #/brief，移动端隐藏底栏
+        # 点击入口卡进入 #/brief；简报现在是底栏一项：底栏保留且「简报」高亮，简报页用自带返回头（隐藏 44px 顶栏）
         page.locator('#briefEntry').click()
         page.wait_for_selector('#view-brief.on .overview-card')
         self.assertEqual(urlsplit(page.url).fragment, '/brief')
-        self.assertFalse(page.locator('.tabbar').is_visible())
+        self.assertTrue(page.locator('.tabbar').is_visible())
+        self.assertEqual(page.locator('.tabbar button.on').get_attribute('data-view'), 'brief')
+        self.assertFalse(page.locator('#top').is_visible())
         self.assertEqual(page.locator('#view-brief .brief-card').count(), 8)
         self.assertEqual(page.locator('#view-brief .channel-row').count(), 3)
         self.assertEqual(page.locator('#briefDates .chip').count(), 7)
@@ -254,7 +257,8 @@ class DailyBriefBrowserTests(unittest.TestCase):
         page.goto('https://rebang.test/index.html#/brief/2026-12-04')
         page.wait_for_selector('#view-brief.on .overview-card')
         self.assertIn('2026-12-04', page.locator('#ovText').inner_text())
-        self.assertTrue(page.locator('#navShell').is_visible())
+        self.assertTrue(page.locator('#top').is_visible())
+        self.assertTrue(page.locator('.desk-nav [data-desk-view="brief"]').evaluate("e => e.classList.contains('on')"))
         self.assertLessEqual(page.locator('#view-brief .brief-main').evaluate('e => e.getBoundingClientRect().width'), 781)
 
     def test_missing_brief_index_degrades_silently_on_home(self):

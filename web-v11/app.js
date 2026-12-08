@@ -120,12 +120,23 @@
     const list = focusablesIn(root);
     if (!list.length) { e.preventDefault(); return; }
     const first = list[0], last = list[list.length - 1];
-    if (e.shiftKey && (document.activeElement === first || !root.contains(document.activeElement))) {
+    // 焦点停在面板自身（tabindex=-1 承接的程序聚焦）也算「在外面」：Tab 进第一个，Shift+Tab 进最后一个
+    const outside = document.activeElement === root || !root.contains(document.activeElement);
+    if (e.shiftKey && (document.activeElement === first || outside)) {
       e.preventDefault(); last.focus({preventScroll: true});
-    } else if (!e.shiftKey && (document.activeElement === last || !root.contains(document.activeElement))) {
+    } else if (!e.shiftKey && (document.activeElement === last || outside)) {
       e.preventDefault(); first.focus({preventScroll: true});
     }
   }
+  /* 区分键盘聚焦与程序聚焦：最近一次输入是指针（鼠标 / 触摸）时，弹层打开、关闭后程序挪动的焦点不画焦点环；
+     一按 Tab / 方向键就恢复键盘焦点环（html.pointer-nav 由 app.css 读取） */
+  (function trackInputModality() {
+    const de = document.documentElement;
+    document.addEventListener('pointerdown', () => de.classList.add('pointer-nav'), {capture: true, passive: true});
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Tab' || e.key.startsWith('Arrow') || e.key === 'Enter' || e.key === ' ') de.classList.remove('pointer-nav');
+    }, {capture: true});
+  })();
   function restoreFocus(el) {
     if (el && el.isConnected && typeof el.focus === 'function') {
       try { el.focus({preventScroll: true}); } catch (e) {}
@@ -325,6 +336,7 @@
     el.textContent = name;
     if (!REDUCE.matches && el.animate) el.animate([{opacity: 0.2}, {opacity: 1}], {duration: MOTION.base, easing: MOTION.ease});
   }
+  /* 频道胶囊条：选中态只靠「静默柔灰 → 渠道柔色胶囊」表达，胶囊下不画滑动蓝线（蓝线只留给纯文字分段 Tab） */
   function syncChBar(immediate = false) {
     const bar = $('#chBar'); if (!bar) return;
     const slug = channels()[curCh]?.slug || '';
@@ -335,19 +347,23 @@
       b.setAttribute('aria-current', on ? 'true' : 'false');
       if (on) active = b;
     });
-    moveTabIndicator(bar, active, immediate);
-    if (active && active.scrollIntoView) active.scrollIntoView({behavior: REDUCE.matches ? 'auto' : 'smooth', inline: 'center', block: 'nearest'});
+    // 只横向滚动胶囊条本身，不牵动外层纵向滚动容器
+    if (active && bar.scrollWidth > bar.clientWidth) {
+      const left = active.offsetLeft - (bar.clientWidth - active.offsetWidth) / 2;
+      bar.scrollTo({left: Math.max(0, left), behavior: immediate || REDUCE.matches ? 'auto' : 'smooth'});
+    }
   }
   function renderChBar() {
     const bar = $('#chBar'); if (!bar) return;
     const cs = channels();
-    bar._indReady = false;
     bar.innerHTML = cs.map((c, i) => {
       const ck = L.channelIconKey(c.slug);
       return `<button type="button" class="ch-pill${i === curCh ? ' on' : ''}" data-ch-pill="${L.esc(c.slug)}" data-ch="${L.esc(ck)}" aria-current="${i === curCh ? 'true' : 'false'}">${L.channelIcon(ck)}<span>${L.esc(c.name)}</span></button>`;
-    }).join('') + '<span class="tab-indicator" id="chBarInd" data-tab-indicator aria-hidden="true"></span>';
+    }).join('');
     requestAnimationFrame(() => syncChBar(true));
   }
+  /** 频道胶囊条吸顶在频道滚动容器里：对齐段落、判断当前段时要扣掉它的高度 */
+  function chStickyH() { return $('#chBar')?.offsetHeight || 0; }
   function updateTopName() {
     const v = currentView();
     if (v === 'channels') { setTopName(channels()[curCh]?.name || '频道'); syncChBar(); }
@@ -558,28 +574,17 @@
     const cs = channels(), i = cs.findIndex(c => c.slug === slug);
     return chainFoot(cs[i + 1] && cs[i + 1].name);
   }
-  function bentoHotCardHTML() {
-    const providers = (hot && hot.providers) || [];
-    const active = providers.find(p => p.status === 'ok' && (p.items || []).length);
-    if (!active) return '';
-    const rows = active.items.slice(0, 3).map((e, idx) =>
-      `<li><a href="${L.esc(e.url)}" target="_blank" rel="noopener"><b class="bento-rk${idx < 3 ? ' hi' : ''}">${L.esc(e.rank || idx + 1)}</b><span class="bento-ht">${L.esc(e.title)}</span></a></li>`
-    ).join('');
-    const names = providers.map(p => L.hotShort(p.name)).filter(Boolean).join(' · ');
-    return `<aside class="bento-hot" aria-label="此刻热搜"><div class="bento-hot-hd"><span class="bento-hot-badge">此刻热搜</span><span class="bento-hot-sub">${L.esc(names || '实时热搜')}</span></div><ol class="bento-hot-list">${rows}</ol><button type="button" class="bento-hot-more" data-go-hot="${L.esc(active.id)}">查看完整榜单 →</button></aside>`;
-  }
+  // 频道首屏 100% 还给新闻流：不再在首屏放热搜导流块（热搜走左轨 / 底栏专属入口）
   function channelInner(c, idx) {
     const st = ch[c.slug];
     const empty = !c.banner.length && !st.total ? '<p class="muted">这一频道暂时还没有内容。</p>' : '';
     const description = [c.desc, `${c.total ?? st.total} 条`].filter(Boolean).join(' · ');
     const banner = L.bannerHTML(c.slug, c.banner);
-    const hotCard = idx === 0 ? bentoHotCardHTML() : '';
-    const topBlock = (banner || hotCard) ? `<div class="bento-top${hotCard && banner ? ' has-hot' : ''}">${banner}${hotCard}</div>` : '';
     const briefSlot = idx === 0 ? '<div class="brief-entry-slot" id="briefEntrySlot" hidden></div>' : '';
     return `<p class="desc">${L.esc(description)}</p>
       ${unavailableNote(c)}
       ${briefSlot}
-      ${topBlock}
+      ${banner}
       <div class="feed" data-ch="${c.slug}">${empty}<div class="feed-list">${chunkHTML(st.list.map(L.feedRowHTML))}</div><div class="feed-foot">${feedFooter(c.slug)}</div></div>`;
   }
   const chRevealed = new Set();
@@ -600,7 +605,11 @@
   function renderChannels() {
     const root = $('#channelRoot');
     root.className = 'feed-root';
-    root.innerHTML = channels().map((c, i) => `<section class="ch-sec" data-ch="${c.slug}" data-i="${i}">${channelInner(c, i)}</section>`).join('');
+    // 胶囊条是频道滚动容器的第一个孩子（吸顶），重绘段落时留着它
+    const bar = $('#chBar');
+    $$('#channelRoot > :not(#chBar)').forEach(el => el.remove());
+    root.insertAdjacentHTML('beforeend', channels().map((c, i) => `<section class="ch-sec" data-ch="${c.slug}" data-i="${i}">${channelInner(c, i)}</section>`).join(''));
+    if (bar && root.firstElementChild !== bar) root.prepend(bar);
     renderChBar();
     applyMode(); gateChannels();
     bindLoaders(); bindGestures(); fixBrokenThumbs(root); settleChunks(root); markRead(root); syncCardFavs(root);
@@ -612,7 +621,7 @@
   function renderFeed(slug, from) {
     const host = hostOf(slug); if (!host) return;
     const list = host.querySelector('.feed-list');
-    keepPlace($('#channelRoot'), host, 0, () => {
+    keepPlace($('#channelRoot'), host, chStickyH(), () => {
       list.insertAdjacentHTML('beforeend', chunkHTML(ch[slug].list.slice(from).map(L.feedRowHTML)));
       host.querySelector('.feed-foot').innerHTML = feedFooter(slug);
       gateChannels();
@@ -635,7 +644,7 @@
   let chObs = null;
   function bindLoaders() {
     if (chObs) chObs.disconnect();
-    chObs = makeLoader($('#channelRoot'), el => { if (el.dataset.ch) loadMore(el.dataset.ch); });
+    chObs = makeLoader($('#channelRoot'), el => { if (el.dataset.ch) loadMore(el.dataset.ch); }, chStickyH);
     observeSentinels();
   }
   function observeSentinels() { if (chObs) $$('#channelRoot .sentinel').forEach(el => { if (!el._obs) { el._obs = true; chObs.observe(el); } }); }
@@ -647,7 +656,7 @@
       spyRaf = 0;
       const root = $('#channelRoot');
       if (currentView() !== 'channels') return;
-      const top = root.getBoundingClientRect().top;
+      const top = root.getBoundingClientRect().top + chStickyH();
       const sections = chSections();
       if (!(pin && pin.scroller === root && performance.now() < pin.until)) {
         let at = 0;
@@ -670,10 +679,10 @@
     if (i < 0 || i >= cs.length) { toast(i < 0 ? '已经是第一个频道。' : '已经是最后一个频道。'); return false; }
     chRevealed.add(cs[i].slug); gateChannels();
     const sec = hostOf(cs[i].slug);
-    pinTo(root, sec, 0);
+    pinTo(root, sec, chStickyH());
     curCh = i; root.dataset.cur = cs[i].slug;
     updateTopName(); spyChannels();
-    slideIn(root, dir);
+    slideIn(sec, dir);
     return true;
   }
 
@@ -752,7 +761,6 @@
     if (selected && selected.offsetLeft + selected.offsetWidth > chips.scrollLeft + chips.clientWidth) {
       chips.scrollLeft = selected.offsetLeft - 12;
     } else if (selected && selected.offsetLeft < chips.scrollLeft) chips.scrollLeft = selected.offsetLeft - 12;
-    requestAnimationFrame(() => moveTabIndicator(chips, selected, !chips._indReady));
     const feed = blFeed = bloggerFeed();
     $('#view-blogger').dataset.plat = plat;
     $('#bloggerList').dataset.plat = plat;
@@ -1010,7 +1018,7 @@
       history.replaceState({home: true}, '', location.pathname + location.search);
     }
     if (name === 'channels') { spyChannels(); syncCardFavs(); requestAnimationFrame(() => syncChBar(true)); }
-    if (name === 'blogger') { ensureBloggers(); syncCardFavs(); requestAnimationFrame(() => moveTabIndicator($('#platChips'), $('#platChips .on'), true)); }
+    if (name === 'blogger') { ensureBloggers(); syncCardFavs(); }
     if (name === 'hot') renderHot();
     if (name === 'favorites') mountFeature(name);
     if (name === 'brief') mountFeature(name);
@@ -1158,8 +1166,8 @@
     sh.classList.add('on'); sh.setAttribute('aria-hidden', 'false');
     $('#actBody').scrollTop = 0;
     syncModalScrollLock();
-    const target = focusablesIn(box)[0] || box;
-    try { target.focus({preventScroll: true}); } catch (e) {}
+    // 程序聚焦落在 tabindex=-1 的面板上，不把焦点环直接套在 ✕ 上；按 Tab 即进入面板内第一个控件
+    try { box.focus({preventScroll: true}); } catch (e) {}
   }
   function closeSheet(opts = {}) {
     const sh = $('#actSheet');
@@ -1764,8 +1772,7 @@
     box.tabIndex = -1;
     menu._item = full; menu.setAttribute('aria-modal', 'true'); menu.classList.add('on'); menu.setAttribute('aria-hidden', 'false');
     syncModalScrollLock();
-    const target = focusablesIn(box)[0] || box;
-    try { target.focus({preventScroll: true}); } catch (e) {}
+    try { box.focus({preventScroll: true}); } catch (e) {}
   }
   function closeMenu(opts = {}) {
     const m = $('#cardMenu');
@@ -1788,7 +1795,7 @@
     else if (act === 'copy') toast(await copyText(linkOf(it)) ? '链接已复制。' : '没能复制链接。');
     else if (act === 'open' && it.url) window.open(it.url, '_blank', 'noopener');
   }
-  function setPtr(show, txt, spin) { const ptr = $('#ptr'); ptr.style.top = $('.top').offsetHeight + 'px'; ptr.hidden = !show; ptr.classList.toggle('show', !!show); ptr.classList.toggle('spin', !!spin); if (txt) ptr.querySelector('.ptr-txt').textContent = txt; }
+  function setPtr(show, txt, spin) { const ptr = $('#ptr'); ptr.style.top = Math.max(0, $('.views').getBoundingClientRect().top) + 'px'; ptr.hidden = !show; ptr.classList.toggle('show', !!show); ptr.classList.toggle('spin', !!spin); if (txt) ptr.querySelector('.ptr-txt').textContent = txt; }
   function onTouchStart(e) {
     if (zoom.open || e.target.closest('#zoomView')) { g = null; return; }
     if (e.touches.length !== 1) { g = null; return; }
@@ -2089,13 +2096,6 @@
     const hotA = t.closest('.hot-list a'); if (hotA) { const li = hotA.closest('li'); if (li && li.dataset.hid) setRead(li.dataset.hid); return; }
     const orig = t.closest('[data-orig]');
     if (orig) { e.stopPropagation(); const box = $(`[data-orig-box="${CSS.escape(orig.dataset.orig)}"]`); if (box) { const on = box.classList.toggle('on'); orig.textContent = on ? '收起原文' : '看原文'; orig.setAttribute('aria-expanded', String(on)); } return; }
-    const titleExpand = t.closest('#blRows [data-title-expand]');
-    if (titleExpand) {
-      e.stopPropagation();
-      const expanded = titleExpand.getAttribute('aria-expanded') !== 'true';
-      animateExpand(titleExpand.previousElementSibling, titleExpand, expanded, '展开标题', '收起标题');
-      return;
-    }
     const bodyExpand = t.closest('#blRows [data-body-expand]');
     if (bodyExpand) {
       e.stopPropagation();
@@ -2143,8 +2143,6 @@
     if (artOrig) { const box = $('[data-art-orig-box]'); const on = box.classList.toggle('on'); artOrig.textContent = on ? '收起原文' : '看原文'; return; }
     const tab = t.closest('[data-hot]');
     if (tab) { hotActive = tab.dataset.hot; renderHotBody(); return; }
-    const goHot = t.closest('[data-go-hot]');
-    if (goHot) { hotDay = null; hotActive = goHot.dataset.goHot; showView('hot'); return; }
     const day = t.closest('[data-hot-day]');
     if (day) { pickHotDay(day.dataset.hotDay); return; }
     const r = t.closest('[data-retry]'); if (r) { ch[r.dataset.retry].error = null; loadMore(r.dataset.retry); return; }
@@ -2162,7 +2160,11 @@
   }
 
   async function boot() {
-    $$('.tabbar button').forEach(b => b.addEventListener('click', () => onTab(b.dataset.view)));
+    // 手机底栏 5 项（频道 / 博主 / 简报 / 热搜 / 收藏），与桌面左轨同一组入口
+    $$('.tabbar button').forEach(b => b.addEventListener('click', () => {
+      if (b.dataset.view === 'brief' && currentView() !== 'brief') { openBrief(); return; }
+      onTab(b.dataset.view);
+    }));
     $$('.desk-nav button').forEach(b => b.addEventListener('click', () => {
       if (b.dataset.deskView === 'brief') { openBrief(); return; }
       onTab(b.dataset.deskView);
@@ -2198,7 +2200,7 @@
       if (i < 0) return;
       showView('channels');
       if (i !== curCh) jumpChannel(i, i > curCh ? 1 : -1);
-      else { const sec = hostOf(b.dataset.chPill); if (sec) pinTo($('#channelRoot'), sec, 0); }
+      else { const sec = hostOf(b.dataset.chPill); if (sec) pinTo($('#channelRoot'), sec, chStickyH()); }
     });
     document.addEventListener('keydown', e => {
       if (zoom.open) {
@@ -2246,7 +2248,6 @@
       resizeIndRaf = requestAnimationFrame(() => {
         resizeIndRaf = 0;
         syncChBar(true);
-        moveTabIndicator($('#platChips'), $('#platChips .on'), true);
         const ht = $('#hotHost .hot-tabs');
         if (ht) moveTabIndicator(ht, ht.querySelector('.on'), true);
       });

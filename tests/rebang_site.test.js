@@ -10,7 +10,8 @@ test('无图卡片：标题 + 摘要 + 来源时间；没有摘要如实说明',
   const html = L.feedRowHTML({...base, image: null});
   assert.match(html, /class="feed-row noimg"/);
   assert.match(html, /<h3>标题<\/h3><p class="sum">摘要<\/p>/);
-  assert.match(html, /竹新社<\/span><span class="word-count">4 字<\/span><span class="when">11月15日 19:00<\/span>/);
+  // 方案 M 眉标：来源名与时间同在顶部单行眉标里，字数紧跟在眉标后（列表里不占眉标）
+  assert.match(html, /竹新社<\/span><span class="when">11月15日 19:00<\/span><\/div><span class="word-count">4 字<\/span>/);
   assert.match(L.feedRowHTML({...base, summary: ''}), /<p class="sum none">这条没有正文摘要。<\/p>/);
   assert.doesNotMatch(L.feedRowHTML({...base, summary: '', image: {url: 'https://i/a.jpg', width: 200, height: 100}}), /这条没有正文摘要/);
 });
@@ -70,9 +71,12 @@ test('译文优先并标「机器翻译」，原文保留可展开', () => {
     translation: {title: '你好', summary: '世界', engine: 't', label: '机器翻译'}};
   const d = L.display(it);
   assert.deepEqual([d.title, d.summary, d.translated, d.orig.title], ['你好', '世界', true, 'Hello']);
-  assert.match(L.feedRowHTML(it), /<h3>你好<\/h3>.*<span class="tag mt-badge" title="机器翻译">译<\/span>/);
+  // 方案 M：「译」标在顶部眉标 / 头行里（标题之前），译文标题照样优先
+  assert.match(L.feedRowHTML(it), /<span class="tag mt-badge" title="机器翻译">译<\/span>.*<h3>你好<\/h3>/);
+  assert.doesNotMatch(L.feedRowHTML(it), /Hello/, '列表卡不露原文标题');
   const post = {...it, kind: 'post', blogger: {platform: 'x', handle: 'a', display_name: 'A', media: [], quote: null}};
-  assert.match(L.tweetCardHTML(post, true), /<h3 class="b-title">.*你好<\/a><\/h3>.*<span class="tag mt-badge" title="机器翻译">译<\/span>/s);
+  assert.match(L.tweetCardHTML(post, true), /<span class="tag mt-badge" title="机器翻译">译<\/span>.*<h3 class="b-title">.*你好<\/a><\/h3>/s);
+  assert.doesNotMatch(L.tweetCardHTML(post, true), /看原文|data-orig/, '列表卡不再挂「看原文」，原文对照只在详情');
   const card = L.tweetCardHTML(post, false);
   assert.match(card, /<span class="t-badge">机器翻译<\/span><button type="button" class="orig-btn"/);
   assert.match(card, /<div class="orig" [^>]*>World<\/div>/);
@@ -205,7 +209,9 @@ test('v13 TG 互动：只显示页面上抓到的表情/浏览/评论数，没�
   assert.ok(card.indexOf('👍') < card.indexOf('😁'), '按数量从多到少');
   assert.match(card, /\+1<\/span>/);
   assert.match(card, /20\.2K/);
-  assert.match(card, /评论 12 条/);
+  // 列表卡评论入口唯一归口底部互动栏，表情条里不再重复评论数；详情（full）照常列出
+  assert.doesNotMatch(card, /评论 12 条|data-open-comments/);
+  assert.match(L.tgStatsHTML(it, true), /评论 12 条/);
   assert.equal(L.tgStatsHTML({}, true), '');
   assert.equal(L.tgStatsHTML({tg: {}}, true), '');
 });
@@ -343,7 +349,8 @@ test('博主合流沿用建站顺序，不把同一毫秒内不同微秒当成�
 test('A2：够大的新闻配图放标题上方，视频只标「视频」不自动播；偏小的图（头像、图标一类）不放大', () => {
   const big = L.feedRowHTML({...base, image: {url: 'media/a.webp', width: 1280, height: 720}, tg: {media: [{type: 'video'}]}});
   assert.match(big, /<article class="feed-row cover"/);
-  assert.ok(big.indexOf('class="thumb video"') < big.indexOf('<h3>'), '图在标题上方');
+  // 方案 M 选项 A：眉标 → 全宽标题与摘要 → 限高 240px 的大图
+  assert.ok(big.indexOf('class="f-meta"') < big.indexOf('<h3>') && big.indexOf('<h3>') < big.indexOf('class="thumb video"'), '眉标在上、大图在标题与摘要下方');
   assert.match(big, /<span class="vid-badge">视频<\/span>/);
   assert.doesNotMatch(big, /<video|autoplay/);
   assert.match(big, /<p class="sum">摘要<\/p>/, '有图时摘要照样显示');
@@ -382,7 +389,8 @@ test('A2：短摘要整段显示，不限两行；长摘要按句子收住接「
 test('A2：来源前的平台图标只按配置的来源类型标，不从 id 猜；浏览、评论数不进列表', () => {
   L.setSourcePlatforms([{source_platforms: {tnews365: 'telegram', shuangyunews_rss: 'telegram', 'github-blog': 'feed', 'github-trending': 'page'}}]);
   try {
-    assert.match(L.feedRowHTML(base), /<svg class="ch-ico plat"[^>]*data-ch-icon="telegram"[^>]*data-src="icons\/telegram.svg"[^>]*>[\s\S]*?<\/svg><span class="src">竹新社<\/span>/);
+    assert.match(L.feedRowHTML(base), /<span class="src-mark" data-ch="telegram"><svg class="ch-ico plat"[^>]*data-ch-icon="telegram"[^>]*data-src="icons\/telegram.svg"[^>]*>[\s\S]*?<\/svg><\/span><span class="src">竹新社<\/span>/);
+    assert.match(L.feedRowHTML({...base, source_id: 'unknown'}), /<span class="src-mark" data-av-tone="[1-6]" aria-hidden="true">竹<\/span>/, '未配置平台的来源用莫兰迪首字微标');
     assert.match(L.feedRowHTML({...base, source_id: 'shuangyunews_rss'}), /icons\/telegram.svg/, 'id 带 rss 字样也按配置算 Telegram');
     assert.match(L.feedRowHTML({...base, source_id: 'github-blog'}), /data-ch-icon="blog"[^>]*data-src="icons\/blog.svg"[^>]*data-plat-label="RSS"/);
     assert.doesNotMatch(L.feedRowHTML({...base, source_id: 'github-trending'}), /class="plat"/);
@@ -461,9 +469,10 @@ test('new title-only translated post exposes its original title without changing
 
   const scoped = {...post, subscription_preview: true};
 
+  // 方案 M：列表卡不再挂「看原文」（只标「译」），订阅预览的原文标题在详情里照样能展开
+  assert.match(L.tweetCardHTML(scoped), /data-orig-box="[^"]+">Original headline<\/div>/);
+  assert.match(L.postRowHTML(scoped), /<span class="tag mt-badge"[^>]*>译<\/span>/);
   for (const render of [L.postRowHTML, L.tweetCardHTML]) {
-
-    assert.match(render(scoped), /data-orig-box="[^"]+">Original headline<\/div>/);
 
     assert.doesNotMatch(render(post), /Original headline/);
 

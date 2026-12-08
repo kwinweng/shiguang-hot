@@ -204,16 +204,23 @@ class SchemeMPr2BrowserTests(unittest.TestCase):
 
     def test_sliding_tab_indicator_and_favorites_tab_sync_and_copy(self):
         page = self._open(1280, 800, scheme='light')
-        # 1. 顶部频道分段 Tab 滑动指示条跟随激活频道平滑移动
-        ind = page.locator('#chBar .tab-indicator')
-        ind.wait_for(state='attached')
-        x_before = ind.evaluate('el => el.getBoundingClientRect().x')
-        w_before = ind.evaluate('el => el.getBoundingClientRect().width')
-        self.assertGreater(w_before, 15)
+        # 1. 方案 M 差距 3：胶囊筛选条只靠柔色胶囊表达选中，胶囊下不画蓝色滑动下划线；
+        #    滑动下划线只留给纯文字分段 Tab（热搜「百度 / 知乎 / B站」），并跟随激活项移动
+        self.assertEqual(page.locator('#chBar .tab-indicator').count(), 0)
         page.locator('#chBar [data-ch-pill="tech-ai"]').click()
         page.wait_for_timeout(280)
-        x_after = ind.evaluate('el => el.getBoundingClientRect().x')
-        self.assertGreater(x_after, x_before + 40)
+        on = page.locator('#chBar .ch-pill.on')
+        self.assertEqual(on.get_attribute('data-ch-pill'), 'tech-ai')
+        self.assertNotEqual(on.evaluate('e => getComputedStyle(e).backgroundColor'), 'rgb(255, 255, 255)')
+        page.locator('.desk-nav [data-desk-view="hot"]').click()
+        ind = page.locator('#hotHost .hot-tabs .tab-indicator')
+        ind.wait_for(state='attached')
+        x_before = ind.evaluate('el => el.getBoundingClientRect().x')
+        self.assertGreater(ind.evaluate('el => el.getBoundingClientRect().width'), 15)
+        page.locator('#hotHost .hot-tabs button').nth(1).click()
+        page.wait_for_timeout(280)
+        x_after = page.locator('#hotHost .hot-tabs .tab-indicator').evaluate('el => el.getBoundingClientRect().x')
+        self.assertGreater(x_after, x_before + 20)
 
         # 2. 空收藏页文案准确提及卡片右下角收藏按钮
         page.locator('.desk-nav [data-desk-view="favorites"]').click()
@@ -285,7 +292,11 @@ class SchemeMPr2BrowserTests(unittest.TestCase):
         close_box = close_btn.bounding_box()
         self.assertGreaterEqual(close_box['width'], 44.0)
         self.assertGreaterEqual(close_box['height'], 44.0)
+        # 方案 M 差距 7：程序聚焦落在 tabindex=-1 的抽屉面板上，不把焦点环套在 ✕ 上；键盘 Tab 一步进到 ✕
+        self.assertTrue(page.locator('#actSheet .box').evaluate('el => el === document.activeElement'))
+        page.keyboard.press('Tab')
         self.assertTrue(close_btn.evaluate('el => el === document.activeElement'))
+        self.assertTrue(close_btn.evaluate("el => el.matches(':focus-visible')"), '键盘 Tab 时仍显示焦点环')
         # ESC 关闭并恢复焦点与滚动
         page.keyboard.press('Escape')
         page.wait_for_selector('#actSheet.on', state='detached')
@@ -351,7 +362,7 @@ class SchemeMPr2BrowserTests(unittest.TestCase):
         page = self._open(1280, 800, scheme='light', reduced_motion='reduce')
         tokens = page.evaluate("""() => {
             const cs = getComputedStyle(document.documentElement);
-            const ind = document.querySelector('#chBar .tab-indicator');
+            const ind = document.querySelector('#chBar .ch-pill');
             const sh = document.querySelector('#actSheet');
             const box = document.querySelector('#actSheet .box');
             return {

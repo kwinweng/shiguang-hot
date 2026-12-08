@@ -7,12 +7,12 @@ const post = {
   summary: '合成摘要', published_at: '2026-12-05T09:08:00Z', blogger: {platform: 'x', handle: 'fixture'},
 };
 
-test('普通博主帖使用呼吸卡片，长标题另有展开按钮且原详情链接保留', () => {
+test('普通博主帖使用呼吸卡片，长标题整句直出（不再挂「展开标题」）且原详情链接保留', () => {
   const row = L.postRowHTML(post, 'X');
   assert.match(row, /class="[^"\n]*\bbreathing-card\b/);
   assert.match(row, /<a href="[^"]+" data-bl-item>/);
-  assert.match(row, /<button[^>]+data-title-expand[^>]+aria-expanded="false"[^>]*>展开标题<\/button>/);
-  assert.doesNotMatch(L.postRowHTML({...post, title: '短标题'}, 'X'), /data-title-expand/);
+  assert.ok(row.includes(post.title), '长标题全文都在卡片里');
+  assert.doesNotMatch(row, /data-title-expand|展开标题/);
   assert.match(L.tweetCardHTML(post), /class="tweet breathing-detail"/);
 });
 
