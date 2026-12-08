@@ -29232,8 +29232,24 @@
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-08T23:50:10+08:00",
+      "last_update": "2026-12-09T01:15:06+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-09",
+          "hot": false,
+          "hour": "2026-12-09 01:00",
+          "id": "9b9a99a9eaf79ceffec7",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497604",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "预计将因裁员大约7500人而计提大约35亿欧元。",
+          "text": "预计将因裁员大约7500人而计提大约35亿欧元。",
+          "time": "2026-12-09T01:15:06+08:00",
+          "title": "德国大众汽车预计2026财年销售收入大约3100亿欧元，之前预计3150亿欧元左右",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-08",
@@ -72196,10 +72212,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 200,
+      "seven_day_count": 201,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
@@ -127816,8 +127832,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-08T23:24:34+08:00",
+      "last_update": "2026-12-09T01:06:44+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-09",
+          "hot": false,
+          "hour": "2026-12-09 01:00",
+          "id": "eee61639a3e31ce0612d",
+          "image": "media/zaihuapd/45647_1.webp",
+          "link": "https://t.me/zaihuapd/45647",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "Google DeepMind 发布 Nano Banana 2.1 图像模型 Google DeepMind 发布图像模型 Nano Banana 2.1，属 Gemini 3 系列，基于 Gemini 3.6 Flash。它支持文本和图像输入，上下文窗口最高 1M，可输出 4K 图像与 64K 文本，擅长海报文字渲染、图像生成与编辑。 官方模型卡同时列出已知局限：小字号文字渲染易模糊、角色一致性不总是完美、偶有左右等空间定位混淆，知识截止日期为 2026 年 3 月。 Google DeepMind…",
+          "text": "Google DeepMind 发布 Nano Banana 2.1 图像模型 Google DeepMind 发布图像模型 Nano Banana 2.1，属 Gemini 3 系列，基于 Gemini 3.6 Flash。它支持文本和图像输入，上下文窗口最高 1M，可输出 4K 图像与 64K 文本，擅长海报文字渲染、图像生成与编辑。 官方模型卡同时列出已知局限：小字号文字渲染易模糊、角色一致性不总是完美、偶有左右等空间定位混淆，知识截止日期为 2026 年 3 月。 Google DeepMind…",
+          "time": "2026-12-09T01:06:44+08:00",
+          "title": "Google DeepMind 发布 Nano Banana 2.1 图像模型 Google DeepMind 发布图像模型 Nano Banana 2.1，属 Gemin…",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-08",
@@ -147868,10 +147900,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 125,
+      "seven_day_count": 126,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -153057,7 +153089,7 @@
         {
           "category": "科技",
           "day": "2026-12-08",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-08 20:00",
           "id": "4bdcbc7e8d8f63fa0b96",
           "image": "",
