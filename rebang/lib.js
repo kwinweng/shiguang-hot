@@ -183,12 +183,59 @@
     if (!(w > 0 && h > 0)) return true;          // 宽高未知：按大图排，图本身用原比例
     return Math.max(w, h) >= COVER_MIN_LONG && Math.min(w, h) >= COVER_MIN_SHORT;
   }
+  /** 全 13 渠道统一 20×20 纯 currentColor 矢量核（8 博主平台 + 5 新闻频道，与 web-v11/icons/*.svg 一一对应） */
+  const CHANNEL_SVGS = {
+    telegram: '<path fill="currentColor" d="M16.4 4.3c.3-.1.6.2.5.5l-2.1 10.1c-.1.5-.6.7-1 .4l-3-2.2-1.5 1.4c-.2.2-.6.1-.6-.3l.2-2.6 4.9-4.4c.2-.2 0-.4-.2-.3l-6 3.8-2.6-.8c-.5-.2-.5-.8 0-1l11.4-4.6z"/>',
+    x: '<path fill="currentColor" d="M11.1 9.1 15.8 4h-1.3l-4 4.4L7.3 4H4l4.9 6.6L4 16h1.3l4.3-4.7L13 16h3.3l-5.2-6.9zm-1.6 1.8-.6-.8L5.7 5h1.9l3.1 4.1.6.8 3.6 4.9h-1.9l-3.5-4.7z"/>',
+    weibo: '<path fill="currentColor" d="M9.1 14.8c-2.9.2-5.3-1-5.4-2.8-.1-1.3.9-2.8 2.6-3.9 1.6-1 3.1-1.2 3.7-.4.2.3.2.7 0 1.2.9-.3 1.9-.2 2.4.2.4.3.5.7.3 1.1.9.3 1.5 1 1.5 1.8 0 1.6-2.2 2.7-5.1 2.8zm-.7-3.9c-1.1.2-1.9.9-1.8 1.6.1.7 1 1.1 2.1.9 1.1-.2 1.9-.9 1.8-1.6-.1-.7-1-1.1-2.1-.9z"/><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M12.7 6.7c1.6.2 2.8 1.4 3 3m-2.7-5c2.7.3 4.8 2.4 5 5.1"/>',
+    jike: '<path fill="currentColor" d="M12.6 4h2.5v7.4c0 2.7-1.9 4.6-4.8 4.6-2.2 0-3.8-1.1-4.5-2.8l2.2-1c.4.9 1.2 1.4 2.2 1.4 1.4 0 2.4-.9 2.4-2.4V4z"/><circle cx="7.4" cy="7.2" r="1.5" fill="currentColor"/>',
+    wechat: '<path fill="currentColor" d="M8.5 5C5.6 5 3.3 6.9 3.3 9.3c0 1.3.7 2.5 1.9 3.3l-.5 1.5 1.7-.9c.7.2 1.4.3 2.1.3h.4c-.2-.5-.3-1-.3-1.6 0-2.3 2.1-4.1 4.7-4.1h.3C13.1 6.1 11 5 8.5 5zm-1.7 3a.7.7 0 1 1 0 1.4.7.7 0 0 1 0-1.4zm3.3 0a.7.7 0 1 1 0 1.4.7.7 0 0 1 0-1.4z"/><path fill="currentColor" d="M13.3 8.8c-2.2 0-3.9 1.4-3.9 3.2s1.7 3.2 3.9 3.2c.5 0 1-.1 1.4-.2l1.3.7-.3-1.2c.9-.6 1.5-1.5 1.5-2.5 0-1.8-1.7-3.2-3.9-3.2zm-1.2 2.4a.6.6 0 1 1 0 1.2.6.6 0 0 1 0-1.2zm2.4 0a.6.6 0 1 1 0 1.2.6.6 0 0 1 0-1.2z"/>',
+    youtube: '<path fill="currentColor" d="M16.5 6.8c-.2-.7-.7-1.2-1.4-1.4C13.9 5.1 10 5.1 10 5.1s-3.9 0-5.1.3c-.7.2-1.2.7-1.4 1.4-.3 1.2-.3 3.2-.3 3.2s0 2 .3 3.2c.2.7.7 1.2 1.4 1.4 1.2.3 5.1.3 5.1.3s3.9 0 5.1-.3c.7-.2 1.2-.7 1.4-1.4.3-1.2.3-3.2.3-3.2s0-2-.3-3.2zM8.6 12.2V7.8l3.8 2.2-3.8 2.2z"/>',
+    blog: '<circle cx="5.8" cy="14.2" r="1.5" fill="currentColor"/><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" d="M4.6 9.8a5.6 5.6 0 0 1 5.6 5.6M4.6 5.4a10 10 0 0 1 10 10"/>',
+    zhihu: '<path fill="currentColor" d="M4.5 5.2h4.7v1.5H7.6v2.1h2v1.5H7.5c-.2 1.5-.8 3-2.2 4.3l-1.1-1.1c1-.9 1.5-2 1.7-3.2H4.3V8.8H6V6.7H4.5V5.2zm6.1.3h5.1v8.7h-1.8l-1.3 1-.3-1h-1.7V5.5zm1.5 1.5v5.7h2.1V7h-2.1z"/>',
+    news: '<circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="1.75"/><path fill="none" stroke="currentColor" stroke-width="1.55" d="M4.3 10h11.4M10 4c1.7 1.6 2.6 3.7 2.6 6S11.7 14.4 10 16c-1.7-1.6-2.6-3.7-2.6-6S8.3 5.6 10 4z"/>',
+    finance: '<path fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" d="M4.5 14.5 8.2 10.6l2.6 2.2 4.7-5.8M12.4 7h3.1v3.1"/>',
+    ai: '<path fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" d="M10 3.8 11.7 8.3 16.2 10l-4.5 1.7L10 16.2l-1.7-4.5L3.8 10l4.5-1.7L10 3.8z"/>',
+    gadgets: '<rect x="6" y="3.8" width="8" height="12.4" rx="2" fill="none" stroke="currentColor" stroke-width="1.75"/><path fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" d="M9 13.8h2"/>',
+    tools: '<path fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" d="m7.2 6.8-3 3.2 3 3.2m5.6-6.4 3 3.2-3 3.2M11 5.6 9 14.4"/>',
+  };
+  const CHANNEL_KEY_MAP = {
+    current: 'news', world: 'news', news: 'news',
+    finance: 'finance',
+    'tech-ai': 'ai', ai: 'ai',
+    digital: 'gadgets', gadgets: 'gadgets',
+    tools: 'tools',
+    feed: 'blog', rss: 'blog',
+  };
+  function channelIconKey(id) {
+    const raw = String(id || '').trim().toLowerCase();
+    if (CHANNEL_SVGS[raw]) return raw;
+    return CHANNEL_KEY_MAP[raw] || 'tools';
+  }
+  function channelIcon(id, cls = '', attrs = '') {
+    const key = channelIconKey(id);
+    const classes = cls ? `ch-ico ${cls}` : 'ch-ico';
+    return `<svg class="${esc(classes)}" viewBox="0 0 20 20" data-ch-icon="${esc(key)}"${attrs ? ' ' + attrs : ''} aria-hidden="true">${CHANNEL_SVGS[key]}</svg>`;
+  }
+  /** 6 组莫兰迪低饱和首字头像色盘（确定性哈希 1..6） */
+  function avatarTone(name) {
+    const s = String(name || '');
+    let h = 0;
+    for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    return String((h % 6) + 1);
+  }
   /** 来源平台：只认频道配置里的来源类型（建站写进 meta），不从来源 id 猜。 */
-  const PLATFORM = {telegram: {icon: 'icons/telegram.svg', label: 'Telegram'}, feed: {icon: 'icons/blog.svg', label: 'RSS'}};
+  const PLATFORM = {telegram: {icon: 'icons/telegram.svg', key: 'telegram', label: '电报'}, feed: {icon: 'icons/blog.svg', key: 'blog', label: 'RSS'}};
+  const DEFAULT_CHANNEL_NAMES = {current: '时事', finance: '财经', 'tech-ai': '科技与 AI', digital: '数码', tools: '工具与项目'};
   let sourcePlatforms = {};
+  let channelNames = {...DEFAULT_CHANNEL_NAMES};
   function setSourcePlatforms(channels) {
     sourcePlatforms = {};
-    (channels || []).forEach(c => Object.entries(c && c.source_platforms || {}).forEach(([id, type]) => { sourcePlatforms[id] = type; }));
+    channelNames = {...DEFAULT_CHANNEL_NAMES};
+    (channels || []).forEach(c => {
+      if (c && c.slug && c.name) channelNames[c.slug] = c.name;
+      Object.entries(c && c.source_platforms || {}).forEach(([id, type]) => { sourcePlatforms[id] = type; });
+    });
   }
   function platformOf(item) { return PLATFORM[sourcePlatforms[item.source_id]] || null; }
   /** 列表摘要（A2）：短的整段显示；长的按句子取一个读得通的开头，后面接「继续读」；和标题完全一样才不显示。
@@ -285,7 +332,7 @@
   /** 列表元信息：平台、来源、标签、字数和时间。浏览、评论数只在详情里看。 */
   function metaLine(item, d) {
     const p = platformOf(item);
-    const logo = p ? `<img class="plat" src="${esc(p.icon)}" alt="${esc(p.label)}" title="${esc(p.label)}" width="16" height="16">` : '';
+    const logo = p ? channelIcon(p.key, 'plat', `data-src="${esc(p.icon)}" data-plat-label="${esc(p.label)}"`) : '';
     const hl = item.highlight ? '<span class="tag hl">重点</span>' : '';
     const mt = d.translated ? `<span class="tag mt-badge" title="${esc(d.label)}">译</span>` : '';
     return `<div class="f-meta">${logo}<span class="src">${esc(item.source_name)}</span>${mt}${hl}${wordCountHTML(item, d)}<span class="when">${esc(fmtWhen(item.published_at))}</span></div>`;
@@ -298,7 +345,7 @@
     const parts = show.map(r => `<span class="rx" title="${esc(r.emoji)} ${esc(r.label || r.count)}">${esc(r.emoji)}<b>${esc(r.label || fmtN(r.count))}</b></span>`);
     if (!full && rs.length > 3) parts.push(`<span class="rx more">+${rs.length - 3}</span>`);
     const views = tg.views != null ? `<span class="tv" aria-label="浏览 ${esc(tg.views_label || tg.views)}">${icon('eye')}${esc(tg.views_label || fmtN(tg.views))}</span>` : '';
-    const cmt = tg.comments_total ? `<span class="tc" aria-label="评论 ${tg.comments_total} 条">${ICO.reply}${esc(fmtN(tg.comments_total))}</span>` : '';
+    const cmt = tg.comments_total ? `<span class="tc"${full ? '' : ' role="button" tabindex="0" data-open-comments'} aria-label="评论 ${tg.comments_total} 条">${ICO.reply}${esc(fmtN(tg.comments_total))}</span>` : '';
     if (!parts.length && !views && !cmt) return '';
     return `<div class="tg-stats${full ? ' full' : ''}">${parts.join('')}${views}${cmt}</div>`;
   }
@@ -324,8 +371,16 @@
     return `<div class="dup" data-dup><button type="button" class="dup-btn" data-dup-toggle aria-expanded="false">${label}</button><div class="dup-list" hidden>${rows}</div></div>`;
   }
   function isBareForward(item) { return !!(item.quote && item.quote.kind === 'forward' && !String(item.summary || '').trim() && !String(item.body || '').trim()); }
+  function cardActionButtonsHTML() {
+    return `<div class="act-group-r"><button type="button" class="act-btn act-fav" data-card-fav aria-label="收藏" aria-pressed="false">${icon('bookmark')}</button><button type="button" class="act-btn act-share" data-card-share aria-label="分享">${icon('share')}</button></div>`;
+  }
   function feedRowHTML(item) {
     const d = display(item);
+    const chSlug = item.channel || '';
+    const chKey = channelIconKey(chSlug || 'news');
+    const chLabel = channelNames[chSlug] || '';
+    const newsAv = `<div class="news-av" data-ch="${esc(chKey)}" aria-hidden="true">${channelIcon(chKey)}</div>`;
+    const footBar = `<div class="act-bar card-act-bar">${chLabel ? `<span class="topic-chip" data-ch="${esc(chKey)}"><span class="hash" aria-hidden="true">#</span>${esc(chLabel)}</span>` : '<span></span>'}${cardActionButtonsHTML()}</div>`;
     let body;
     if (isBareForward(item)) {
       body = `<div class="fwd-tag">转发</div>${quoteCardHTML(item, false)}${metaLine(item, d)}${dupHTML(item)}`;
@@ -346,11 +401,11 @@
         // A2：新闻配图、视频封面放在标题上方，保留原比例；视频只标出来，不自动播
         const ratio = sized ? ` style="aspect-ratio:${w}/${h}"` : '';
         const srcTag = item.source_name ? `<span class="thumb-src" aria-hidden="true">${esc(item.source_name)}</span>` : '';
-        return `<article class="feed-row cover" data-id="${esc(item.id)}"><div class="thumb${video ? ' video' : ''}"${ratio}>${img}${badge}${srcTag}</div><div class="f-main">${body}</div></article>`;
+        return `<article class="feed-row cover" data-id="${esc(item.id)}" data-ch="${esc(chKey)}">${newsAv}<div class="thumb${video ? ' video' : ''}"${ratio}>${img}${badge}${srcTag}</div><div class="f-main">${body}</div>${footBar}</article>`;
       }
-      return `<article class="feed-row" data-id="${esc(item.id)}"><div class="f-main">${body}</div><div class="thumb${video ? ' video' : ''}">${img}${badge}</div></article>`;
+      return `<article class="feed-row" data-id="${esc(item.id)}" data-ch="${esc(chKey)}">${newsAv}<div class="f-main">${body}</div><div class="thumb${video ? ' video' : ''}">${img}${badge}</div>${footBar}</article>`;
     }
-    return `<article class="feed-row noimg" data-id="${esc(item.id)}">${body}</article>`;
+    return `<article class="feed-row noimg" data-id="${esc(item.id)}" data-ch="${esc(chKey)}">${newsAv}<div class="f-main">${body}</div>${footBar}</article>`;
   }
   /** 正文块（公众号/博客）：严格按原文顺序；没存下的公众号图如实说，不顶替 */
   function blocksHTML(blocks) {
@@ -410,7 +465,7 @@
         (active.items.length > limit ? `<button type="button" class="hot-more" data-hot-more="${expanded ? 0 : 1}">${expanded ? '收起' : `展开全部 ${active.items.length} 条`}</button>` : '');
     }
     const note = opts.note != null ? opts.note : (active.fetched_at ? `${hotShort(active.name)} · 抓取于 ${fmtWhen(active.fetched_at)}` : '');
-    return `<section class="hot" aria-label="热搜"><div class="hot-top">${opts.dates || ''}<div class="hot-tabs" role="tablist">${tabs}</div></div>${note ? `<p class="hot-note">${esc(note)}</p>` : ''}${body}</section>`;
+    return `<section class="hot" aria-label="热搜"><div class="hot-top">${opts.dates || ''}<div class="hot-tabs" role="tablist">${tabs}<span class="tab-indicator" data-tab-indicator aria-hidden="true"></span></div></div>${note ? `<p class="hot-note">${esc(note)}</p>` : ''}${body}</section>`;
   }
   /** 全站唯一图标集：Lucide（ISC，v1.73.0 原样路径，见 LICENSES/lucide.txt 与 docs/rebang-v1/DESIGN-SYSTEM.md）。
    *  不引运行时依赖；index.html 里的静态图标用同一份路径。 */
@@ -475,8 +530,11 @@
       return `<div class="cell${vid ? ' is-vid' : ''}">${img}${mark}${i === show.length - 1 && extra ? `<div class="more-ph">+${extra}</div>` : ''}</div>`;
     }).join('') + '</div>';
   }
-  function avatar(src, cls = '') {
-    return src ? `<img class="${cls}" src="${esc(src)}" alt="">` : `<span class="av ${cls}"></span>`;
+  function avatar(src, cls = '', name = '') {
+    if (src) return `<img class="${cls}" src="${esc(src)}" alt="">`;
+    const who = String(name || '').trim();
+    if (!who) return `<span class="av ${cls}"></span>`;
+    return `<span class="av letter${cls && cls !== 'av' ? ' ' + cls : ''}" data-av-tone="${avatarTone(who)}" aria-hidden="true">${esc(Array.from(who)[0])}</span>`;
   }
   /** 「@账号」只给 X、微博这类账号名可读的平台；即刻的账号是 UUID，YouTube 是频道 id，微博的纯数字 uid 也不显示 */
   function atHandle(platform, handle) {
@@ -484,17 +542,44 @@
     if (platform === 'weibo' && /^\d+$/.test(String(handle))) return '';
     return '@' + esc(handle);
   }
-  /** X / 微博等的「热门回复」（详情页和评论半屏共用）。按点赞排序，最多 10 条；没有就不出 */
+  /** X / 微博等的「热门回复」（详情页和评论抽屉共用）。按点赞排序，最多 10 条；没有就不出 */
   function xCommentsHTML(item, inSheet) {
     const b = item.blogger || {};
     const comments = (b.comments || []).slice(0, 10);
     if (!comments.length) return '';
-    return `<div class="comments">${inSheet ? '' : `<h4>热门回复 <span class="meta">${comments.length}</span></h4>`}<p class="cmt-note">按点赞排序，最多 10 条。完整讨论请打开原文。</p>${comments.map(c => {
+    return `<div class="comments">${inSheet ? '' : `<h4>热门回复 <span class="meta">${comments.length}</span></h4>`}<p class="cmt-note">按点赞排序，最多 10 条。完整讨论请打开原文。</p>${comments.map((c, idx) => {
       const text = c.text_zh || c.text;
+      const isHot = c.is_hot === true || (inSheet && idx === 0 && Number.isInteger(c.like) && c.like > 0);
+      const hotTag = isHot ? '<span class="hc-tag">热评</span>' : '';
       const like = Number.isInteger(c.like) ? `<span class="meta c-like">${ICO.like}${esc(fmtN(c.like))}</span>` : '';
       const mt = c.text_zh ? '<span class="mt-badge">机器翻译</span>' : '';
-      return `<div class="comment">${avatar(c.avatar, 'av')}<div class="c-main"><div class="nm c-nm">${esc(c.display_name || c.handle)} <span class="meta">@${esc(c.handle)}${c.published_at ? ' · ' + esc(fmtListTime(c.published_at)) : ''}</span>${like}${mt}</div><div class="t-body">${esc(text)}</div></div></div>`;
+      const handleMeta = c.handle ? `@${esc(c.handle)}` : '';
+      const meta = [handleMeta, c.published_at ? esc(fmtListTime(c.published_at)) : ''].filter(Boolean).join(' · ');
+      const cName = c.display_name || c.author || c.handle || '';
+      return `<div class="comment${isHot ? ' is-hot' : ''}">${avatar(c.avatar, 'av', cName)}<div class="c-main"><div class="nm c-nm">${hotTag}${esc(cName)}${meta ? ` <span class="meta">${meta}</span>` : ''}${like}${mt}</div><div class="t-body">${esc(text)}</div></div></div>`;
     }).join('')}</div>`;
+  }
+  /** 1B-2 微博热评高亮条基础样式：显式 hot_comment / is_hot，或微博平台带点赞的精选热评，兼容无评论诚实降级 */
+  function hotCommentHTML(item) {
+    const b = item.blogger || {}, tg = item.tg || {};
+    const bComments = Array.isArray(b.comments) ? b.comments : [];
+    const weiboTop = b.platform === 'weibo'
+      ? bComments.filter(c => c && Number.isInteger(c.like) && c.like > 0 && (c.text_zh || c.text))
+          .sort((x, y) => y.like - x.like)[0] || null
+      : null;
+    const hot = b.hot_comment ||
+      bComments.find(c => c && c.is_hot === true) ||
+      weiboTop ||
+      tg.hot_comment ||
+      (Array.isArray(tg.comments) ? tg.comments.find(c => c && c.is_hot === true) : null);
+    if (!hot) return '';
+    const text = String(hot.text_zh || hot.text || '').trim();
+    if (!text) return '';
+    const who = hot.display_name || hot.author || hot.handle || '热门评论';
+    const like = Number.isInteger(hot.like) && hot.like > 0 ? `<span class="hc-like">· ${esc(fmtN(hot.like))} 赞</span>` : '';
+    const total = tg.comments_total || (tg.comments || []).length || (b.metrics && b.metrics.reply) || (b.comments || []).length || 0;
+    const more = total > 0 ? `查看全部 ${esc(fmtN(total))} 条评论 ›` : '查看评论 ›';
+    return `<button type="button" class="hot-cmt" data-open-comments aria-label="查看评论"><span class="hc-top"><span class="hc-left"><span class="hc-tag">热评</span><span class="hc-who">${esc(who)}</span>${like}</span><span class="hc-more">${more}</span></span><span class="hc-body">${esc(text)}</span></button>`;
   }
   /** 博主列表里文章类帖子的封面缩略图（放在右边）；带媒体的帖子改在正文下面用 mediaGrid 多格显示（样页 A） */
   function postThumbHTML(item) {
@@ -528,15 +613,16 @@
     if (!q) return '';
     const name = q.display_name || q.handle || '';
     const who = esc(name);
+    const tone = avatarTone(name);
     const meta = [atHandle(b.platform, q.handle), q.published_at ? esc(compact ? fmtListTime(q.published_at) : fmtFull(q.published_at)) : ''].filter(Boolean).join(' · ');
     const qAv = quoteAvatar(q.avatar, name);
     const author = compact
-      ? `<div class="q-hd">${qAv}<div class="nm">${who}${meta ? ` <span class="meta">${meta}</span>` : ''}</div></div>`
-      : `<div class="hd">${qAv}<div><div class="nm">${who}</div>${meta ? `<div class="meta">${meta}</div>` : ''}</div></div>`;
+      ? `<div class="q-hd" data-av-tone="${tone}">${qAv}<div class="nm">${who}${meta ? ` <span class="meta">${meta}</span>` : ''}</div></div>`
+      : `<div class="hd" data-av-tone="${tone}">${qAv}<div><div class="nm">${who}</div>${meta ? `<div class="meta">${meta}</div>` : ''}</div></div>`;
     const origin = safeHttpUrl(q.url);
     if (q.translation_pending === true) {
       const open = origin ? `<a class="q-open-inline" href="${esc(origin)}" target="_blank" rel="noopener" data-quote-link>打开原帖 ›</a>` : '';
-      return `<div class="quote is-pending">${author}<div class="q-pending"><span>原帖翻译中</span>${open}</div></div>`;
+      return `<div class="quote is-pending">${author}<div class="q-pending"><div class="skel-lines" aria-hidden="true"><span class="skel-line w90"></span><span class="skel-line w65"></span></div><div class="skel-foot"><span>原帖翻译中</span>${open}</div></div></div>`;
     }
     const text = q.text_zh || q.text || '';
     const mt = q.text_zh ? '<span class="tag mt-badge" title="机器翻译">译</span>' : '';
@@ -583,27 +669,43 @@
     const m = b.metrics || {};
     const metricItems = [['reply', '回复'], ['repost', '转发'], ['like', '点赞']]
       .filter(([k]) => hasMetric(m[k]))
-      .map(([k, lbl]) => `<span class="n" data-metric="${k}" aria-label="${lbl} ${esc(fmtN(m[k]))}">${ICO[k]}${fmtN(m[k])}</span>`)
+      .map(([k, lbl]) => {
+        const interactive = k === 'reply' || k === 'like' ? ' role="button" tabindex="0"' : '';
+        const extra = k === 'reply' ? ' data-open-comments' : (k === 'like' ? ' aria-pressed="false"' : '');
+        return `<span class="n" data-metric="${k}"${interactive}${extra} aria-label="${lbl} ${esc(fmtN(m[k]))}">${ICO[k]}${fmtN(m[k])}</span>`;
+      })
       .join('');
     const metrics = metricItems ? `<span class="metrics">${metricItems}</span>` : '';
     const name = b.display_name || b.handle || item.source_name;
+    const tone = avatarTone(name);
+    const platKey = b.platform ? channelIconKey(b.platform) : '';
     const profile = b.platform && b.handle ? ` data-plat-of="${esc(b.platform)}" data-person="${esc(b.handle)}"` : '';
-    const av = telegram && !b.avatar ? `<span class="bl-avatar bl-letter" aria-hidden="true">${esc(Array.from(name || '?')[0])}</span>` : bloggerAvatar(b.avatar);
-    const face = profile ? `<button type="button" class="bl-face"${profile} aria-label="查看${esc(name)}的帖子">${av}</button>` : av;
+    const av = !b.avatar ? `<span class="bl-avatar bl-letter" aria-hidden="true">${esc(Array.from(name || '?')[0])}</span>` : bloggerAvatar(b.avatar);
+    const faceInner = profile ? `<button type="button" class="bl-face"${profile} aria-label="查看${esc(name)}的帖子">${av}</button>` : av;
+    const badge = platKey ? `<span class="ch-badge" aria-hidden="true">${channelIcon(platKey)}</span>` : '';
+    const face = `<div class="av-wrap"${platKey ? ` data-ch="${esc(platKey)}"` : ''} data-av-tone="${tone}">${faceInner}${badge}</div>`;
     const who = profile ? `<button type="button" class="bl-name"${profile}>${esc(name)}</button>` : `<span class="bl-name">${esc(name)}</span>`;
-    const mt = postTranslation(d, `${item.id}-bl`, `<span class="tag mt-badge" title="${esc(d.label)}">译</span>`, item.subscription_preview === true);
+    const headMt = d.translated && !d.orig ? `<span class="tag mt-badge" title="${esc(d.label)}">译</span>` : '';
+    const mt = d.orig ? postTranslation(d, `${item.id}-bl`, `<span class="tag mt-badge" title="${esc(d.label)}">译</span>`, item.subscription_preview === true) : '';
     const cover = telegram && breathe && item.image?.url ? [{type: 'image', ...item.image}] : [];
     const grid = mediaGrid(media?.length ? media : cover, item.url);
     const hasQuoteMedia = !!(b.quote && Array.isArray(b.quote.media) && b.quote.media.length);
     const th = (grid || hasQuoteMedia) ? '' : postThumbHTML(item);
     const quote = telegram ? quoteCardHTML(item, false) : postQuote(b, true);
-    const engagement = telegram ? tgStatsHTML(item, false) : metrics;
+    const tgStats = telegram ? tgStatsHTML(item, false) : '';
+    const hotCmt = hotCommentHTML(item);
+    const tgCmt = tg.comments_total || (tg.comments || []).length || 0;
+    const tgReplyBtn = `<button type="button" class="act-btn act-reply" data-open-comments aria-label="${tgCmt ? `评论 ${esc(fmtN(tgCmt))} 条` : '查看评论'}">${ICO.reply}${tgCmt ? `<span>${esc(fmtN(tgCmt))}</span>` : ''}</button>`;
+    const extraReplyBtn = !telegram && !hasMetric(m.reply) && ((b.comments || []).length || b.hot_comment)
+      ? `<button type="button" class="act-btn act-reply" data-open-comments aria-label="查看评论">${ICO.reply}${(b.comments || []).length ? `<span>${esc(fmtN(b.comments.length))}</span>` : ''}</button>`
+      : '';
+    const actBar = `<div class="act-bar">${telegram ? `<div class="act-group-l">${tgReplyBtn}</div>` : `<div class="act-group-l">${metrics}${extraReplyBtn}</div>`}${cardActionButtonsHTML()}</div>`;
     const videoNote = tg.video_unavailable ? '<span class="bl-video-note">视频 · 前往电报观看</span>' : '';
     const label = (telegram || platformName) && bloggerPlatformLabel(b.platform, platformName);
     const when = postTime(item.published_at, fmtWhen);
-    return `<article class="tweet brow${th || grid || hasQuoteMedia ? '' : ' noimg'}${breathe ? ' breathing-card' : ''}${telegram ? ' tg-post' : ''}" data-id="${esc(item.id)}">${face}<div class="b-main">
-      <div class="bl-who">${who}${b.verified ? `<span class="blue" title="认证">${ICO.check}</span>` : ''}${label ? `<span class="bl-platform">${esc(label)}</span>` : ''}${when ? `<time datetime="${esc(item.published_at)}">${esc(when)}</time>` : ''}<button type="button" class="bl-more" data-bl-menu aria-label="帖子菜单">${icon('ellipsis')}</button></div>
-      <div class="bl-content"><div>${main}</div>${th}</div>${grid}${videoNote}${mt}${quote}${engagement}</div></article>`;
+    return `<article class="tweet brow${th || grid || hasQuoteMedia ? '' : ' noimg'}${breathe ? ' breathing-card' : ''}${telegram ? ' tg-post' : ''}" data-id="${esc(item.id)}"${platKey ? ` data-ch="${esc(platKey)}"` : ''}>${face}<div class="b-main">
+      <div class="bl-who"><div class="bl-who-l"><span class="bl-who-name">${who}${b.verified ? `<span class="blue" title="认证">${ICO.check}</span>` : ''}</span>${label ? `<span class="bl-platform">${esc(label)}</span>` : ''}</div><div class="bl-who-r">${headMt}${when ? `<time datetime="${esc(item.published_at)}">${esc(when)}</time>` : ''}<button type="button" class="bl-more" data-bl-menu aria-label="帖子菜单">${icon('ellipsis')}</button></div></div>
+      <div class="bl-content"><div>${main}</div>${th}</div>${grid}${videoNote}${mt}${quote}${tgStats}${hotCmt}${actBar}</div></article>`;
   }
   /** 详情用完整推文卡。拿不到的互动数不显示。 */
   function tweetCardHTML(item, clamp) {
@@ -666,7 +768,8 @@
   }
 
   const Lib = {TZ, NO_SUMMARY, NO_BODY, BODY_PENDING, HOT_FAIL, esc, beijingDate, fmtTime, fmtListTime, fmtWhen, fmtFull, dayLabel, fmtDay, fmtRefreshed, fmtN, display, articleBlocks, isWebNews, thumbOk, coverOk, excerpt, setSourcePlatforms,
-    tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, isBloggerForward, postQuote, blocksHTML, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, bloggerPlatformLabel, comparePosts, xCommentsHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry};
+    CHANNEL_SVGS, channelIconKey, channelIcon, avatarTone,
+    tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, isBloggerForward, postQuote, blocksHTML, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, bloggerPlatformLabel, comparePosts, xCommentsHTML, hotCommentHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry};
   if (typeof module !== 'undefined' && module.exports) module.exports = Lib;
   else root.RebangLib = Lib;
 })(typeof window !== 'undefined' ? window : globalThis);
