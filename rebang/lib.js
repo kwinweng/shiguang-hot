@@ -549,13 +549,14 @@
     if (!comments.length) return '';
     return `<div class="comments">${inSheet ? '' : `<h4>热门回复 <span class="meta">${comments.length}</span></h4>`}<p class="cmt-note">按点赞排序，最多 10 条。完整讨论请打开原文。</p>${comments.map((c, idx) => {
       const text = c.text_zh || c.text;
-      const isHot = c.is_hot === true || (inSheet && idx === 0 && Number.isInteger(c.like) && c.like > 0);
+      const isHot = c.is_hot === true || ((inSheet || b.platform === 'weibo') && idx === 0 && Number.isInteger(c.like) && c.like > 0);
       const hotTag = isHot ? '<span class="hc-tag">热评</span>' : '';
-      const like = Number.isInteger(c.like) ? `<span class="meta c-like">${ICO.like}${esc(fmtN(c.like))}</span>` : '';
+      const like = Number.isInteger(c.like) && c.like > 0 ? `<span class="meta c-like">${ICO.like}${esc(fmtN(c.like))}</span>` : '';
       const mt = c.text_zh ? '<span class="mt-badge">机器翻译</span>' : '';
-      const handleMeta = c.handle ? `@${esc(c.handle)}` : '';
+      const handleMeta = atHandle(b.platform, c.handle);
       const meta = [handleMeta, c.published_at ? esc(fmtListTime(c.published_at)) : ''].filter(Boolean).join(' · ');
-      const cName = c.display_name || c.author || c.handle || '';
+      const safeHandle = b.platform === 'weibo' && /^\d+$/.test(String(c.handle || '')) ? '微博用户' : c.handle;
+      const cName = c.display_name || c.author || safeHandle || '';
       return `<div class="comment${isHot ? ' is-hot' : ''}">${avatar(c.avatar, 'av', cName)}<div class="c-main"><div class="nm c-nm">${hotTag}${esc(cName)}${meta ? ` <span class="meta">${meta}</span>` : ''}${like}${mt}</div><div class="t-body">${esc(text)}</div></div></div>`;
     }).join('')}</div>`;
   }
@@ -575,9 +576,12 @@
     if (!hot) return '';
     const text = String(hot.text_zh || hot.text || '').trim();
     if (!text) return '';
-    const who = hot.display_name || hot.author || hot.handle || '热门评论';
+    const safeHandle = b.platform === 'weibo' && /^\d+$/.test(String(hot.handle || '')) ? '' : hot.handle;
+    const who = hot.display_name || hot.author || safeHandle || '热门评论';
     const like = Number.isInteger(hot.like) && hot.like > 0 ? `<span class="hc-like">· ${esc(fmtN(hot.like))} 赞</span>` : '';
-    const total = tg.comments_total || (tg.comments || []).length || (b.metrics && b.metrics.reply) || (b.comments || []).length || 0;
+    const tgTotal = Math.max(Number(tg.comments_total) || 0, (tg.comments || []).length);
+    const bTotal = Math.max(Number(b.metrics && b.metrics.reply) || 0, bComments.length);
+    const total = tgTotal || bTotal || 0;
     const more = total > 0 ? `查看全部 ${esc(fmtN(total))} 条评论 ›` : '查看评论 ›';
     return `<button type="button" class="hot-cmt" data-open-comments aria-label="查看评论"><span class="hc-top"><span class="hc-left"><span class="hc-tag">热评</span><span class="hc-who">${esc(who)}</span>${like}</span><span class="hc-more">${more}</span></span><span class="hc-body">${esc(text)}</span></button>`;
   }
@@ -655,6 +659,17 @@
     const d = display(item);
     const norm = x => String(x || '').replace(/[\s【】]/g, '');
     let text = cardText(d.summary || d.body || '').replace(/\s+/g, ' ').trim();
+    const bareBloggerFwd = !telegram && isBloggerForward(b);
+    if (!telegram && b.quote && !bareBloggerFwd) {
+      const qText = cardText(b.quote.text_zh || b.quote.text || '').replace(/\s+/g, ' ').trim();
+      const nText = norm(text), nQuote = norm(qText);
+      const dupQuote = Boolean(nText && nQuote && (nText === nQuote || (text.endsWith('…') && nQuote.startsWith(norm(text.slice(0, -1))))));
+      if (dupQuote) {
+        const bodyText = cardText(d.body || '').replace(/\s+/g, ' ').trim();
+        const nBody = norm(bodyText);
+        text = bodyText && nBody !== nQuote ? bodyText : '';
+      }
+    }
     if (d.title && text && norm(text).startsWith(norm(d.title))) text = text.slice(d.title.length).trim();
     if (d.title && norm(text) === norm(d.title)) text = '';
     const link = label => `<a href="${esc(itemHash(item.id))}" data-bl-item>${esc(label)}</a>`;
@@ -662,10 +677,10 @@
     const expand = longTitle ? '<button type="button" class="title-expand" data-title-expand aria-expanded="false">展开标题</button>' : '';
     const longBody = breathe && Array.from(text).length > 140;
     const bodyExpand = longBody ? '<button type="button" class="body-expand" data-body-expand aria-expanded="false">展开全文</button>' : '';
-    const bareBloggerFwd = !telegram && isBloggerForward(b);
     const main = (telegram && isBareForward(item)) || bareBloggerFwd ? `<div class="fwd-tag">${link('转发')}</div>` : d.title
       ? `<h3 class="b-title">${link(d.title)}</h3>${expand}${text ? `<p class="b-sum">${esc(longBody ? text : text.slice(0, 300))}</p>${bodyExpand}` : ''}`
-      : `<p class="b-text">${link((longBody ? text : text.slice(0, 400)) || NO_SUMMARY)}</p>${bodyExpand}`;
+      : text ? `<p class="b-text">${link(longBody ? text : text.slice(0, 400))}</p>${bodyExpand}`
+      : (b.quote ? '' : `<p class="b-text">${link(NO_SUMMARY)}</p>`);
     const m = b.metrics || {};
     const metricItems = [['reply', '回复'], ['repost', '转发'], ['like', '点赞']]
       .filter(([k]) => hasMetric(m[k]))
