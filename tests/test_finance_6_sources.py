@@ -279,3 +279,140 @@ def test_six_finance_feeds_full_pipeline_paywall_translation_site_search_and_pus
     pushed3 = {item['id'] for item in load_published_items(out3, now=NOW + timedelta(minutes=2),
                                                            archive_dir=tmp_path / 'private-archive')}
     assert pushed3 == expected_ids
+
+
+def test_liberty_street_bibtex_and_chattymoney_wordpress_rss_end_to_end(tmp_path, monkeypatch):
+    from rebang.chinese_news import public_text
+
+    archive_mod = import_module('rebang.archive.build')
+    monkeypatch.setattr(archive_mod, 'DEFAULT_ARCHIVE_DIR', tmp_path / 'private-archive')
+
+    pub = 'Sun, 15 Nov 2026 10:00:00 +0000'
+    lse_url = 'https://libertystreeteconomics.newyorkfed.org/2026/11/synthetic-bibtex-post/'
+    chatty_url = 'https://chattymoney.com/synthetic-wp-footer/'
+    odad_url = 'https://ofdollarsanddata.com/synthetic-en-wp-footer/'
+
+    lse_prose = ('Synthetic Federal Reserve analysis examining corporate bond yields, bank lending spreads, and liquidity cycles. ' * 24).strip()
+    lse_bibtex = (
+        '@article{BoyarchenkoElias2026,\n'
+        '  author = {Boyarchenko, Nina and Elias, Leonardo},\n'
+        '  title = {{Corporate} {Bond} {Yields} and {Bank} {Credit}},\n'
+        '  journal = {Liberty Street Economics},\n'
+        '  publisher = {Federal Reserve Bank of New York},\n'
+        '  year = {2026},\n'
+        '  month = {November},\n'
+        '  url = {https://libertystreeteconomics.newyorkfed.org/2026/11/synthetic-bibtex-post/}\n'
+        '}'
+    )
+    chatty_body = ('这篇合成全中文财经文章系统梳理了美股指数基金配置、税务抵扣与现金流管理的完整实操步骤。' * 24).strip()
+    odad_body = ('Synthetic English wealth study analyzing savings rates and equity returns over fifty years. ' * 24).strip()
+
+    http_responses = {
+        'https://libertystreeteconomics.newyorkfed.org/feed/': _rss('Liberty Street Economics', [{
+            'title': 'Synthetic Bond Spreads', 'url': lse_url, 'guid': 'lse-bib',
+            'pubDate': pub, 'desc': 'Short Fed research teaser.',
+        }]),
+        'https://chattymoney.com/feed/': _rss('ChattyMoney', [{
+            'title': '合成401(k)与VOO税务指南', 'url': chatty_url, 'guid': 'chatty-wp',
+            'pubDate': pub,
+            'desc': (
+                '<p>这是一段纯中文财经摘要，拆解美股账户税务优化。</p>'
+                '<p>The post <a href="https://chattymoney.com/synthetic-wp-footer/">'
+                '合成401(k)与VOO税务指南</a> appeared first on '
+                '<a href="https://chattymoney.com">ChattyMoney</a>.</p>'
+            ),
+        }]),
+        'https://ofdollarsanddata.com/feed/': _rss('Of Dollars And Data', [{
+            'title': 'Synthetic Savings Rates', 'url': odad_url, 'guid': 'odad-wp',
+            'pubDate': pub,
+            'desc': (
+                '<p>The post explores household savings rates across generations.</p>'
+                '<p>The post <a href="https://ofdollarsanddata.com/synthetic-en-wp-footer/">'
+                'Synthetic Savings Rates</a> appeared first on '
+                '<a href="https://ofdollarsanddata.com">Of Dollars And Data</a>.</p>'
+            ),
+        }]),
+        lse_url: (
+            f'<html><body><article><p>{lse_prose}</p>'
+            f'<h3>How to cite this post:</h3><pre>{lse_bibtex}</pre>'
+            '</article></body></html>'
+        ).encode('utf-8'),
+        chatty_url: f'<html><body><article><p>{chatty_body}</p></article></body></html>'.encode('utf-8'),
+        odad_url: f'<html><body><article><p>{odad_body}</p></article></body></html>'.encode('utf-8'),
+    }
+
+    def fake_http_get(url, _now):
+        if url in http_responses:
+            return http_responses[url]
+        raise OSError('offline')
+
+    # Translator mimics DeepSeek: keeps code-like @article verbatim if present, translates clean prose to Chinese.
+    def realistic_translator(texts, _src='en', _kinds=None):
+        translated = []
+        for text in texts:
+            if text == 'Synthetic Bond Spreads':
+                translated.append('合成企业债利差研究')
+            elif text == 'Short Fed research teaser.':
+                translated.append('美联储研究简短摘要。')
+            elif 'corporate bond yields' in text:
+                if '@article{' in text:
+                    translated.append('这篇合成中文长文分析了企业债收益率与银行信贷利差。\n\n' + lse_bibtex)
+                else:
+                    translated.append('这篇合成中文长文系统分析了企业债收益率、银行信贷利差与流动性周期的变化规律。')
+            else:
+                translated.append(None)
+        return (translated, 'synthetic') if any(translated) else None
+
+    env = collect(
+        NOW, fetch=True, db=tmp_path / 'missing-tg.db', cache=tmp_path / 'cache',
+        http_get=fake_http_get, inbox_loader=lambda *_: [],
+        translator=(realistic_translator, 'synthetic'),
+    )
+    by_id = {item['id']: item for item in env['items']}
+
+    # ChattyMoney Chinese article: footer stripped -> lang=zh (not mul), no translation needed, passes public_text.
+    cm = by_id['chattymoney:chatty-wp']
+    assert cm['lang'] == 'zh'
+    assert 'appeared first on' not in cm['summary'].lower()
+    assert not needs_translation(cm)
+    assert public_text(cm['summary'])
+
+    # Normal English article with WordPress RSS footer: NEVER misclassified as zh; untranslated -> stays blocked.
+    odad = by_id['of-dollars-and-data:odad-wp']
+    assert odad['lang'] == 'en'
+    assert 'appeared first on' not in odad['summary'].lower()
+    assert 'The post explores household savings rates' in odad['summary']
+    assert needs_translation(odad)
+
+    # Liberty Street Economics: BibTeX stripped at extraction -> clean Chinese translation passes public_text gate.
+    lse = by_id['liberty-street-economics:lse-bib']
+    assert '@article' not in lse['body']
+    assert 'BoyarchenkoElias2026' not in lse['body']
+    assert lse['translated'] is True
+    assert public_text(lse['translation']['body'])
+
+    in_dir, out_dir = tmp_path / 'in', tmp_path / 'out'
+    in_dir.mkdir()
+    (in_dir / 'ingest.json').write_text(json.dumps(env, ensure_ascii=False), encoding='utf-8')
+    builder.build(out_dir, in_dir, now=NOW, web_dir=None, hot_archive_dir=None,
+                  public_base='https://news.example.test/')
+    idx = json.loads((out_dir / 'data/id-index.json').read_text(encoding='utf-8'))
+    assert set(idx) == {'chattymoney:chatty-wp', 'liberty-street-economics:lse-bib'}
+    assert 'of-dollars-and-data:odad-wp' not in idx
+
+    # Cached RSS entry containing stale WordPress footer is also cleaned when fetch=False.
+    cache_file = tmp_path / 'cache' / 'chattymoney.json'
+    cached_payload = json.loads(cache_file.read_text(encoding='utf-8'))
+    cached_payload['entries'][0]['summary'] = (
+        '这是缓存里的纯中文摘要。 The post 旧缓存中文标题 appeared first on ChattyMoney .'
+    )
+    cache_file.write_text(json.dumps(cached_payload, ensure_ascii=False), encoding='utf-8')
+    env_cached = collect(
+        NOW + timedelta(minutes=1), fetch=False, db=tmp_path / 'missing-tg.db', cache=tmp_path / 'cache',
+        http_get=fake_http_get, inbox_loader=lambda *_: [],
+        translator=(realistic_translator, 'synthetic'),
+    )
+    cm_cached = {item['id']: item for item in env_cached['items']}['chattymoney:chatty-wp']
+    assert cm_cached['lang'] == 'zh'
+    assert 'appeared first on' not in cm_cached['summary'].lower()
+    assert public_text(cm_cached['summary'])

@@ -691,7 +691,8 @@ def _write_exports(out, items, public_base):
 
 
 def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web_dir=WEB_DIR, public_base=None,
-          hot_archive_dir=HOT_ARCHIVE_DIR, brief_archive_dir=BRIEF_ARCHIVE_DIR):
+          hot_archive_dir=HOT_ARCHIVE_DIR, brief_archive_dir=BRIEF_ARCHIVE_DIR,
+          translate_store_path=None, translate_log_path=None):
     """构建到 out（先写临时目录再替换）。返回构建报告 dict。"""
     out = Path(out).resolve()
     now = (now or datetime.now(timezone.utc)).astimezone(BEIJING)
@@ -809,7 +810,20 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
         id_index[item['id']] = 'bloggers.json'
     _write(data / 'id-index.json', id_index)
     _write_exports(tmp, (public_by_id[ident] for ident in id_index), public_base)
-    health = build_health(envelopes, items, now)
+    var_dir = Path(in_dir).resolve().parent
+    effective_store = translate_store_path if translate_store_path is not None else (
+        None if report['fallback_fixture'] else var_dir / 'translate-private' / 'requests.sqlite3'
+    )
+    effective_log = translate_log_path if translate_log_path is not None else (
+        None if report['fallback_fixture'] else var_dir / 'logs' / 'translate.log'
+    )
+    health = build_health(
+        envelopes,
+        items,
+        now,
+        translate_store_path=effective_store,
+        translate_log_path=effective_log,
+    )
     _write(data / 'health.json', health)
     input_times = [parse_time(e.get('generated_at')) for _, e in envelopes]
     input_times.append(schema.hotsearch_beijing_time(current_hot['generated_at']))
@@ -860,11 +874,15 @@ def main(argv=None):
     parser.add_argument('--now', default=None, help='构建时间（ISO，测试用）')
     parser.add_argument('--hot-archive', default=str(HOT_ARCHIVE_DIR), help='热搜按日归档目录（每天留最后一次成功抓取）')
     parser.add_argument('--brief-archive', default=str(BRIEF_ARCHIVE_DIR), help='每日简报近 7 天归档目录')
+    parser.add_argument('--translate-store', default=None, help='只读检查的私有翻译请求库路径（默认取 --in 上级目录下的 translate-private/requests.sqlite3）')
+    parser.add_argument('--translate-log', default=None, help='只读检查的翻译日志路径（默认取 --in 上级目录下的 logs/translate.log）')
     args = parser.parse_args(argv)
     now = parse_time(args.now) if args.now else None
     report = build(args.out, args.in_dir, now=now, use_fixture=args.fixture, note=args.note,
                    public_base=args.public_base, hot_archive_dir=args.hot_archive,
-                   brief_archive_dir=args.brief_archive)
+                   brief_archive_dir=args.brief_archive,
+                   translate_store_path=args.translate_store,
+                   translate_log_path=args.translate_log)
     print(json.dumps(report, ensure_ascii=False, indent=1))
     return 0
 

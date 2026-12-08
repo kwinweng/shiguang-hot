@@ -5,7 +5,7 @@ from datetime import datetime
 from pathlib import Path
 
 from shiguang.enrich.hot import hot_stream
-from shiguang.ingest.web import parse
+from shiguang.ingest.web import parse, strip_wordpress_rss_footer
 from shiguang.model import BEIJING, from_entry
 from shiguang.site import render
 
@@ -64,6 +64,44 @@ class FeedParseTests(unittest.TestCase):
         self.assertEqual(video['images'], ['https://i.ytimg.com/vi/abc/hqdefault.jpg'])
         item = from_entry(dict(video, source='yt', ts=video['ts'].isoformat()), dict(id='yt', name='YouTube'))
         self.assertEqual((item.day, item.filter_key, item.title), ('2026-10-17', 'yt', 'A video'))
+
+    def test_wordpress_rss_footer_stripping_and_boundaries(self):
+        wp_rss = (
+            '<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>ChattyMoney</title>'
+            '<item><title>2026年美股401(k)税务清单</title><link>https://chattymoney.com/tax/</link>'
+            '<guid>cm-1</guid><pubDate>Sun, 15 Nov 2026 10:00:00 +0000</pubDate>'
+            '<description><![CDATA[<p>这篇中文文章拆解了美股 401(k) 与 ETF 税务抵扣细节。</p>'
+            '<p>The post <a href="https://chattymoney.com/tax/">2026年美股401(k)与S&amp;P 500税务清单</a> '
+            'appeared first on <a href="https://chattymoney.com">ChattyMoney</a>.</p>]]></description></item>'
+            '<item><title>Household Wealth Study</title><link>https://ofdollarsanddata.com/wealth/</link>'
+            '<guid>od-1</guid><pubDate>Sun, 15 Nov 2026 09:00:00 +0000</pubDate>'
+            '<description><![CDATA[<p>The post explains household wealth across decades.</p>'
+            '<p>The post <a href="https://ofdollarsanddata.com/wealth/">Household Wealth Study</a> '
+            'appeared first on <a href="https://ofdollarsanddata.com">Of Dollars And Data</a>.</p>]]></description></item>'
+            '</channel></rss>'
+        ).encode('utf-8')
+        entries = parse(wp_rss)
+        by_id = {e['id']: e for e in entries}
+        self.assertEqual(by_id['cm-1']['body'], '这篇中文文章拆解了美股 401(k) 与 ETF 税务抵扣细节。')
+        self.assertEqual(by_id['od-1']['body'], 'The post explains household wealth across decades.')
+
+        # Mixed punctuation, no-space boundary, "first appeared on", and "Read the rest of this entry »".
+        self.assertEqual(
+            strip_wordpress_rss_footer(
+                '美股指数基金配置清单。Read the rest of this entry » '
+                'The post S&P 500 定投策略 first appeared on ChattyMoney.com.'
+            ),
+            '美股指数基金配置清单。',
+        )
+        # Normal prose and paywall cues must remain untouched.
+        self.assertEqual(
+            strip_wordpress_rss_footer('The post appeared first on the forum before edits.'),
+            'The post appeared first on the forum before edits.',
+        )
+        self.assertEqual(
+            strip_wordpress_rss_footer('Preview text. Subscribe to continue reading.'),
+            'Preview text. Subscribe to continue reading.',
+        )
 
 
 class HotStreamTests(unittest.TestCase):

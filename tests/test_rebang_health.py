@@ -189,3 +189,118 @@ def test_ingest_ignores_extreme_and_future_telegram_success_times(tmp_path):
         con.execute('update status set at=?', (NOW.isoformat(),))
     result = collect(NOW, **options)
     assert next(r for r in result['sources'] if r['id'] == 'tnews365')['last_ok_at'] == NOW.isoformat()
+
+
+def test_translation_health_normal_consecutive_failures_and_missing_store(tmp_path):
+    from rebang.site.health import build_health, check_translation_health
+
+    store = tmp_path / 'translate-private' / 'requests.sqlite3'
+    log = tmp_path / 'logs' / 'translate.log'
+
+    # 1) Missing store (read-only check must NOT create store or directory).
+    missing = check_translation_health(store_path=store, log_path=log)
+    assert missing['status'] == 'alert'
+    assert missing['alert'] is True
+    assert missing['request_store_present'] is False
+    assert missing['log_present'] is False
+    assert missing['alerts'] == ['request_store_missing']
+    assert '缺失' in missing['reason']
+    assert not store.exists()
+    assert not store.parent.exists()
+
+    # Symlink to a file is rejected by RequestStore fail-closed lstat, so it also alerts missing.
+    target = tmp_path / 'real.sqlite3'
+    target.write_bytes(b'placeholder')
+    store.parent.mkdir(parents=True)
+    store.symlink_to(target)
+    sym_res = check_translation_health(store_path=store, log_path=log)
+    assert sym_res['status'] == 'alert'
+    assert sym_res['request_store_present'] is False
+    assert 'request_store_missing' in sym_res['alerts']
+    store.unlink()
+
+    # 2) Normal state: regular store file + recovered translate.log (historical failures followed by ok run).
+    store.write_bytes(b'placeholder')
+    log.parent.mkdir(parents=True)
+    log.write_text(
+        '{"error": "private request store unavailable"}\n'
+        '{"error": "private request store unavailable"}\n'
+        '{"model": "deepseek-flash", "selected": 4, "done": 4, "stopped": null, "errors": {}}\n'
+        '[2026-12-08 03:20:00] exit=0\n',
+        encoding='utf-8',
+    )
+    ok_res = check_translation_health(store_path=store, log_path=log)
+    assert ok_res == {
+        'status': 'ok',
+        'alert': False,
+        'alerts': [],
+        'reason': None,
+        'request_store_present': True,
+        'log_present': True,
+        'consecutive_exit_2': 0,
+        'store_unavailable_count': 0,
+    }
+
+    # Single non-store transient exit 2 stays ok (< threshold=2).
+    log.write_text(
+        '{"model": "deepseek-flash", "selected": 2, "done": 2, "stopped": null, "errors": {}}\n'
+        '{"model": "deepseek-flash", "selected": 2, "done": 0, "stopped": null, "errors": {"http 503": 1}}\n'
+        '[2026-12-08 04:00:00] exit=2\n',
+        encoding='utf-8',
+    )
+    single_blip = check_translation_health(store_path=store, log_path=log)
+    assert single_blip['status'] == 'ok'
+    assert single_blip['alert'] is False
+    assert single_blip['consecutive_exit_2'] == 1
+    assert single_blip['store_unavailable_count'] == 0
+
+    # 3) Consecutive exit-2 + private request store unavailable (interleaved exit-3 lock must not reset streak).
+    log.write_text(
+        '{"model": "deepseek-flash", "selected": 1, "done": 1, "stopped": null, "errors": {}}\n'
+        '{"error": "private request store unavailable"}\n'
+        '[2026-12-08 04:20:00] exit=2\n'
+        '{"error": "another translate run holds /Users/private/.translate.lock"}\n'
+        '{"error": "private request store unavailable"}\n'
+        '[2026-12-08 04:40:00] exit=2\n'
+        '{"error": "private request store unavailable"}\n',
+        encoding='utf-8',
+    )
+    alert_res = check_translation_health(store_path=store, log_path=log)
+    assert alert_res['status'] == 'alert'
+    assert alert_res['alert'] is True
+    assert alert_res['request_store_present'] is True
+    assert alert_res['consecutive_exit_2'] == 3
+    assert alert_res['store_unavailable_count'] == 3
+    assert alert_res['alerts'] == ['private_request_store_unavailable', 'consecutive_exit_2']
+    assert '不可用' in alert_res['reason'] and '退出码 2' in alert_res['reason']
+    # No path or raw log line leakage into public health output.
+    serialized = json.dumps(alert_res, ensure_ascii=False)
+    for forbidden in ('/Users/', str(tmp_path), 'requests.sqlite3', '.translate.lock', 'http'):
+        assert forbidden not in serialized
+
+    # Consecutive non-store exit 2 (shell + JSON summary) also triggers alert.
+    log.write_text(
+        '{"model": "deepseek-flash", "selected": 5, "done": 0, "stopped": "consecutive failures", "errors": {"http 502": 6}}\n'
+        '2026-12-08 05:00:00 translate failed rc=2\n'
+        '2026-12-08 05:20:00 translate failed exit code 2\n',
+        encoding='utf-8',
+    )
+    exit2_only = check_translation_health(store_path=store, log_path=log)
+    assert exit2_only['status'] == 'alert'
+    assert exit2_only['alerts'] == ['consecutive_exit_2']
+    assert exit2_only['consecutive_exit_2'] == 2
+    assert exit2_only['store_unavailable_count'] == 0
+
+    # End-to-end builder.build() surfaces health['translation'] from in_dir's sibling var dir.
+    in_dir = tmp_path / 'in'
+    in_dir.mkdir()
+    (in_dir / 'ingest.json').write_text(json.dumps(envelope([], 'ingest')), encoding='utf-8')
+    out_dir = tmp_path / 'site-out'
+    builder.build(out_dir, in_dir, now=NOW, web_dir=None, hot_archive_dir=None)
+    built_health = json.loads((out_dir / 'data/health.json').read_text(encoding='utf-8'))
+    assert built_health['translation']['status'] == 'alert'
+    assert built_health['translation']['alerts'] == ['consecutive_exit_2']
+    assert str(tmp_path) not in json.dumps(built_health, ensure_ascii=False)
+    # Direct build_health() with no translate paths keeps backward-compatible shape.
+    direct = build_health([], [], NOW)
+    assert 'translation' not in direct

@@ -1,7 +1,10 @@
 """Project collection snapshots into public, allowlisted diagnostics."""
 import json
+import re
+import stat
 from collections import Counter
 from datetime import datetime, timedelta
+from pathlib import Path
 
 from rebang.bloggers import X_STALE_HOURS
 from rebang.contract import HEALTH_SCHEMA, load_bloggers, load_channels
@@ -209,7 +212,141 @@ def _platform(config, observed, now, counts, *, source_obs=None, window_counts=N
     return _group(platform_id, config['name'], accounts)
 
 
-def build_health(envelopes, items, now):
+_TRANSLATE_LOG_TAIL_BYTES = 65536
+_STORE_UNAVAILABLE_TEXT = 'private request store unavailable'
+_TRANSLATE_EXIT_RE = re.compile(
+    r'(?:\b(?:exit(?:\s+code|\s+status)?|rc|status|returned|exited(?:\s+with(?:\s+code|\s+status)?)?)\s*[:= ]\s*(\d+)'
+    r'|退出码\s*[:：=]?\s*(\d+))',
+    re.I,
+)
+
+
+def _is_regular_file(path):
+    if not path:
+        return False
+    try:
+        return stat.S_ISREG(Path(path).lstat().st_mode)
+    except OSError:
+        return False
+
+
+def _read_log_tail(path, max_bytes=_TRANSLATE_LOG_TAIL_BYTES):
+    if not path:
+        return False, ''
+    try:
+        target = Path(path)
+        info = target.lstat()
+        if not stat.S_ISREG(info.st_mode):
+            return False, ''
+        with target.open('rb') as handle:
+            start = max(0, info.st_size - max_bytes)
+            if start:
+                handle.seek(start)
+            raw = handle.read(max_bytes)
+        if start:
+            _, _, raw = raw.partition(b'\n')
+        return True, raw.decode('utf-8', errors='replace')
+    except OSError:
+        return False, ''
+
+
+def check_translation_health(store_path=None, log_path=None, *, consecutive_threshold=2):
+    """Read-only silent-failure check for translate request store and translate.log.
+
+    Never creates, opens, or repairs the SQLite store, and emits only allowlisted
+    fields without paths, URLs, or raw log lines.
+    """
+    request_store_present = _is_regular_file(store_path) if store_path is not None else None
+    log_present, log_text = _read_log_tail(log_path) if log_path is not None else (False, '')
+    consecutive_exit_2 = 0
+    store_unavailable_count = 0
+    last_event = None
+    for raw_line in log_text.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        if line.startswith('{') and line.endswith('}'):
+            try:
+                obj = json.loads(line)
+            except ValueError:
+                obj = None
+            if isinstance(obj, dict):
+                if 'error' in obj:
+                    err = str(obj.get('error') or '').lower()
+                    if _STORE_UNAVAILABLE_TEXT in err:
+                        consecutive_exit_2 += 1
+                        store_unavailable_count += 1
+                        last_event = 'json_exit2'
+                    continue
+                if 'done' in obj and 'selected' in obj:
+                    errors_map = obj.get('errors') if isinstance(obj.get('errors'), dict) else {}
+                    has_store_err = any(_STORE_UNAVAILABLE_TEXT in str(k).lower() for k in errors_map)
+                    done = obj.get('done')
+                    selected = obj.get('selected')
+                    stopped = obj.get('stopped')
+                    is_exit_2 = (
+                        has_store_err
+                        or stopped == 'consecutive failures'
+                        or (done == 0 and isinstance(selected, int) and not isinstance(selected, bool) and selected > 0)
+                    )
+                    if is_exit_2:
+                        consecutive_exit_2 += 1
+                        if has_store_err:
+                            store_unavailable_count += 1
+                        last_event = 'json_exit2'
+                    else:
+                        consecutive_exit_2 = 0
+                        store_unavailable_count = 0
+                        last_event = 'ok'
+                    continue
+        has_store_err = _STORE_UNAVAILABLE_TEXT in line.lower()
+        exit_match = _TRANSLATE_EXIT_RE.search(line)
+        exit_code = int(exit_match.group(1) or exit_match.group(2)) if exit_match else None
+        if exit_code == 0 and not has_store_err:
+            consecutive_exit_2 = 0
+            store_unavailable_count = 0
+            last_event = 'ok'
+        elif has_store_err:
+            consecutive_exit_2 += 1
+            store_unavailable_count += 1
+            last_event = 'other_exit2'
+        elif exit_code == 2:
+            if last_event == 'json_exit2':
+                # Paired wrapper exit line for the immediately preceding JSON error/summary run.
+                last_event = 'other_exit2'
+            else:
+                consecutive_exit_2 += 1
+                last_event = 'other_exit2'
+        else:
+            last_event = None
+
+    alerts = []
+    reasons = []
+    if request_store_present is False:
+        alerts.append('request_store_missing')
+        reasons.append('翻译私有请求库文件缺失')
+    if store_unavailable_count > 0:
+        alerts.append('private_request_store_unavailable')
+        reasons.append(
+            f'翻译日志连续出现私有请求库不可用（{store_unavailable_count} 次）'
+            if store_unavailable_count > 1 else '翻译日志出现私有请求库不可用'
+        )
+    if consecutive_exit_2 >= consecutive_threshold:
+        alerts.append('consecutive_exit_2')
+        reasons.append(f'翻译连续退出码 2（{consecutive_exit_2} 次）')
+    return {
+        'status': 'alert' if alerts else 'ok',
+        'alert': bool(alerts),
+        'alerts': alerts,
+        'reason': '；'.join(reasons) if reasons else None,
+        'request_store_present': request_store_present,
+        'log_present': log_present,
+        'consecutive_exit_2': consecutive_exit_2,
+        'store_unavailable_count': store_unavailable_count,
+    }
+
+
+def build_health(envelopes, items, now, *, translate_store_path=None, translate_log_path=None):
     observations = {'sources': {}, 'platforms': {}}
     for key, rows in observations.items():
         for rid, observed in latest_rows(envelopes, key):
@@ -229,4 +366,10 @@ def build_health(envelopes, items, now):
     platforms = [_platform(platform, observations['platforms'].get(platform['id'], {}), now, counts,
                            source_obs=observations['sources'], window_counts=window_counts)
                  for platform in load_bloggers()['platforms']]
-    return {'schema': HEALTH_SCHEMA, 'generated_at': _iso(now), 'sources': sorted(news + platforms, key=_sort)}
+    payload = {'schema': HEALTH_SCHEMA, 'generated_at': _iso(now), 'sources': sorted(news + platforms, key=_sort)}
+    if translate_store_path is not None or translate_log_path is not None:
+        payload['translation'] = check_translation_health(
+            store_path=translate_store_path,
+            log_path=translate_log_path,
+        )
+    return payload
