@@ -17,7 +17,7 @@ from bs4 import BeautifulSoup, Comment, NavigableString
 
 from rebang.bloggers.common import blocks_text, html_blocks
 from rebang.cache import save_cache
-from rebang.chinese_news import is_web_news
+from rebang.chinese_news import is_web_news, strip_liberty_citation
 from shiguang.ingest.web import strip_wordpress_rss_footer
 
 # 需要登录或明显不是公开文章页的站点：不抓，沿用已有摘要。
@@ -542,6 +542,10 @@ def _extract_html(html, url):
     target = work.body or work
     blocks = html_blocks(str(target), base_url=url)
     blocks, _ = _clean_extracted_blocks(blocks)
+    if urlsplit(url or '').hostname == 'libertystreeteconomics.newyorkfed.org':
+        # 只清新抓的页面；已缓存的正文不动，否则译文缓存键会变、整篇要重新付费翻译（旧译文由 site_item 清）。
+        blocks = [{**b, 'text': strip_liberty_citation(b['text'])} if b['type'] == 'p' else b for b in blocks]
+        blocks = [b for b in blocks if b['type'] != 'p' or b['text']]
     # 去掉极小的追踪图后若几乎没字，失败
     body = blocks_text(blocks).strip()
     if len(body) < MIN_BODY_CHARS:
