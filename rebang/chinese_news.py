@@ -96,10 +96,15 @@ def native_summary(item):
 
 # Sources written in Chinese by their author. Only these may keep bracketed English term glosses.
 _NATIVE_CHINESE_SOURCES = frozenset({'chattymoney'})
-# 中文（money market fund） or （中文，restricted stock units）: exactly three lowercase ASCII words that
-# fill the rest of a bracket attached to Chinese. One- and two-word glosses already pass chinese_text.
+# Exact terms allowed as a gloss: 中文（money market fund） or （中文，restricted stock units）.
+# 新术语须人工确认是术语、不是句子后，再往这里加一行；不要改成按词数或大小写猜。
+_NATIVE_GLOSS_TERMS = (
+    'money market account',
+    'money market fund',
+    'restricted stock units',
+)
 _TERM_GLOSS = re.compile(
-    r'(?:(?<=[㐀-鿿])[（(]|[（(][㐀-鿿]+[，,] ?)[a-z]{2,}(?:[ -][a-z]{2,}){2}[）)]')
+    r'(?:(?<=[㐀-鿿])[（(]|[（(][㐀-鿿]+[，,] ?)(?:' + '|'.join(map(re.escape, _NATIVE_GLOSS_TERMS)) + r')[）)]')
 _CHINESE_SENTENCE = re.compile(r'[^。！？]*[。！？]?')
 _OTHER_SCRIPT = re.compile(r'[\u0370-\u1dff\u3040-\u30ff\uac00-\ud7af]{2,}')
 _MAX_GLOSSES_PER_SENTENCE = 2
@@ -107,7 +112,7 @@ _MIN_HAN_PER_LATIN_WORD = 2
 
 
 def _glossed_chinese_line(line):
-    """Chinese line whose only extra English is term glosses, each inside a finished, mostly Chinese sentence."""
+    """Chinese line whose only extra English is listed term glosses, each inside a finished, mostly Chinese sentence."""
     plain = _URL.sub('', line)
     for sentence in _CHINESE_SENTENCE.findall(plain):
         glosses = len(_TERM_GLOSS.findall(sentence))

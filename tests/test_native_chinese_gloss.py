@@ -80,7 +80,7 @@ BLOCKED = {
 
 
 @pytest.mark.parametrize('text', BLOCKED.values(), ids=BLOCKED.keys())
-@pytest.mark.parametrize('kind', ['p', 'quote', 'h', 'ul', 'alt'])
+@pytest.mark.parametrize('kind', ['p', 'quote', 'h', 'pre', 'ul', 'alt'])
 def test_everything_else_stays_blocked(text, kind):
     block = ({'type': 'ul', 'items': ['第一条是中文。', text]} if kind == 'ul'
              else {'type': 'img', 'src': 'https://example.invalid/a.png', 'alt': text} if kind == 'alt'
@@ -90,6 +90,39 @@ def test_everything_else_stays_blocked(text, kind):
     assert site_item(item) is None
     if kind == 'p':
         assert native_body({**item, 'blocks': None}) is False
+
+
+DECISION = '我们今天讨论央行刚刚公布的利率决定（{}）和它的影响。'
+UNLISTED_GLOSSES = {
+    # PR #174 review R1: three lowercase words are not evidence of a term.
+    'sentence': DECISION.format('you should sell'),
+    'imperative': DECISION.format('please read more'),
+    'headline in lowercase': DECISION.format('rates rose sharply'),
+    'sentence over two glosses': '美国央行昨天（the fed has）突然宣布一项令人非常意外的决定（cut interest rates），所有人都感到非常意外和不安。',
+    'german': DECISION.format('die zinsen steigen'),
+    # Only the exact listed term may fill the bracket.
+    'unlisted term': DECISION.format('adjusted gross income'),
+    'words before term': DECISION.format('buy money market fund'),
+    'words after term': DECISION.format('money market fund yields rose'),
+    'sentence after term': DECISION.format('money market fund, you should sell'),
+    'listed term beside sentence': '钱市基金（money market fund）是一种常见的产品（you should sell），大家可以先了解一下再决定。',
+}
+
+
+@pytest.mark.parametrize('text', UNLISTED_GLOSSES.values(), ids=UNLISTED_GLOSSES.keys())
+@pytest.mark.parametrize('kind', ['p', 'h', 'quote', 'pre', 'ul', 'ol', 'plain'])
+def test_only_listed_terms_count_as_glosses(text, kind):
+    # No other blocked or glossed text in the article: the sample alone must keep it off the site.
+    block = {'type': kind, 'items': ['第一条是中文。', text]} if kind in ('ul', 'ol') else {'type': kind, 'text': text}
+    if kind == 'h':
+        block['level'] = 2
+    item = article(block if kind != 'plain' else text)
+    if kind == 'plain':
+        item = {**item, 'lang': 'zh', 'blocks': None, 'body': f'{LEAD}\n{text}\n这是中文结语。'}
+        item['lang'] = web_language(item)
+    assert native_body(item) is False
+    assert item['lang'] == 'mul'
+    assert site_item(item) is None
 
 
 def test_adjacent_english_and_chinese_blocks_are_not_treated_as_a_pair():
