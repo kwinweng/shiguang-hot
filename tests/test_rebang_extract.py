@@ -296,3 +296,125 @@ def test_http_request_uses_standard_desktop_user_agent(monkeypatch):
     ua_index = seen['cmd'].index('-A') + 1
     assert seen['cmd'][ua_index] == http.UA
     assert 'Chrome/' in http.UA and 'AppleWebKit/' in http.UA
+
+
+def test_strip_trailing_bibtex_nested_braces_and_multi_block_while_preserving_tech_code():
+    lead = 'Synthetic Federal Reserve research examining corporate bond spreads and bank credit supply. ' * 8
+    bibtex_nested = (
+        '@article{BoyarchenkoElias2026,\n'
+        '  author = {Boyarchenko, Nina and M{\\"u}ller, Hans},\n'
+        '  title = {{Corporate} {Bond} {Issuance} and {U.S.} {Bank} {Credit}},\n'
+        '  journal = {Liberty Street Economics},\n'
+        '  publisher = {Federal Reserve Bank of New York},\n'
+        '  year = {2026},\n'
+        '  month = {November},\n'
+        '  note = {See \\{Section 2\\} for details},\n'
+        '  url = {https://libertystreeteconomics.newyorkfed.org/2026/11/synthetic-bond/}\n'
+        '}'
+    )
+    # 1) Single <pre> BibTeX with nested braces + "How to cite this post:" + Fed disclaimer.
+    html_pre = (
+        f'<html><body><article><p>{lead}</p>'
+        '<h3>How to cite this post:</h3>'
+        '<p>Nina Boyarchenko and Hans Muller, "Corporate Bond Issuance," Liberty Street Economics, November 2026.</p>'
+        '<p>BibTeX:</p>'
+        f'<pre>{bibtex_nested}</pre>'
+        '<p>Copy BibTeX</p>'
+        '<p>Disclaimer: The views expressed in this post are those of the authors and do not necessarily reflect the position of the Federal Reserve Bank of New York.</p>'
+        '</article></body></html>'
+    )
+    got_pre = extract_html(html_pre, 'https://libertystreeteconomics.newyorkfed.org/2026/11/synthetic-bond/')
+    assert got_pre is not None
+    assert 'BoyarchenkoElias2026' not in got_pre['body']
+    assert '@article' not in got_pre['body']
+    assert 'BibTeX:' not in got_pre['body']
+    assert 'Copy BibTeX' not in got_pre['body']
+    assert 'corporate bond spreads' in got_pre['body']
+    assert 'Disclaimer:' in got_pre['body']
+    assert all('@article' not in (b.get('text') or '') for b in got_pre['blocks'])
+
+    # 2) Multi-<p> split BibTeX at the very end + orphaned "How to cite this post:" heading.
+    split_ps = ''.join(f'<p>{line}</p>' for line in bibtex_nested.splitlines())
+    html_split = (
+        f'<html><body><article><p>{lead}</p><hr>'
+        '<h3>How to cite this post:</h3>'
+        f'{split_ps}</article></body></html>'
+    )
+    got_split = extract_html(html_split, 'https://libertystreeteconomics.newyorkfed.org/2026/11/synthetic-split/')
+    assert got_split is not None
+    assert '@article' not in got_split['body']
+    assert 'How to cite this post' not in got_split['body']
+    assert 'corporate bond spreads' in got_split['body']
+    assert got_split['blocks'][-1]['type'] != 'hr'
+
+    # 3) Normal technical blog code blocks (Python @dataclass, CSS @media, JS) MUST NOT be stripped.
+    tech_body = 'Synthetic engineering post explaining how Python dataclasses and CSS media queries interact in UI builders. ' * 6
+    py_code = '@dataclass\nclass Config:\n    host: str = "localhost"\n    port: int = 8080'
+    css_code = '@media (max-width: 768px) {\n  .card { padding: 12px; }\n}'
+    html_tech = (
+        f'<html><body><article><p>{tech_body}</p>'
+        f'<pre>{py_code}</pre><pre>{css_code}</pre></article></body></html>'
+    )
+    got_tech = extract_html(html_tech, 'https://github.blog/engineering/synthetic-code/')
+    assert got_tech is not None
+    assert '@dataclass' in got_tech['body']
+    assert '@media (max-width: 768px)' in got_tech['body']
+
+    # 4) BibTeX tutorial example in the MIDDLE of a tech blog (substantial non-disclaimer prose follows) MUST remain.
+    tutorial_after = 'After saving that snippet to references.bib, run pdflatex followed by bibtex to compile your bibliography cleanly across chapters. ' * 10
+    html_mid = (
+        f'<html><body><article><p>{tech_body}</p>'
+        f'<pre>{bibtex_nested}</pre>'
+        f'<p>{tutorial_after}</p></article></body></html>'
+    )
+    got_mid = extract_html(html_mid, 'https://example.invalid/latex-tutorial/')
+    assert got_mid is not None
+    assert '@article{BoyarchenkoElias2026,' in got_mid['body']
+    assert 'pdflatex followed by bibtex' in got_mid['body']
+
+    # 5) Unclosed/malformed @article block at the tail MUST NOT swallow valid prose or crash.
+    html_broken = (
+        f'<html><body><article><p>{lead}</p>'
+        '<pre>@article{BrokenKey,\n  author = {Unclosed Author,\n  title = {Missing brace</pre>'
+        '</article></body></html>'
+    )
+    got_broken = extract_html(html_broken, 'https://example.invalid/broken-bibtex/')
+    assert got_broken is not None
+    assert 'corporate bond spreads' in got_broken['body']
+    assert '@article{BrokenKey' in got_broken['body']
+
+
+def test_cached_extract_hit_strips_stale_bibtex_tail(tmp_path):
+    from rebang.extract import ExtractCache
+    from tests.rebang_site_testdata import NOW, news
+
+    lead = 'Synthetic Federal Reserve research examining corporate bond spreads and liquidity. ' * 10
+    bibtex = (
+        '@article{BoyarchenkoElias2026,\n'
+        '  author = {Boyarchenko, Nina},\n'
+        '  title = {{Corporate} Bond Market},\n'
+        '  journal = {Liberty Street Economics},\n'
+        '  year = {2026}\n'
+        '}'
+    )
+    item = news('liberty-street-economics', 'finance', 9, title='Synthetic Bond Study',
+                summary='Short teaser.', body='Short teaser.', lang='en')
+    cache = ExtractCache(tmp_path / 'pages.json')
+    cache.put(item['url'], {
+        'url': item['url'],
+        'ok': True,
+        'paid_checked': True,
+        'body': f'{lead}\n\nHow to cite this post:\n\n{bibtex}',
+        'blocks': [
+            {'type': 'p', 'text': lead},
+            {'type': 'h', 'level': 3, 'text': 'How to cite this post:'},
+            {'type': 'pre', 'text': bibtex},
+        ],
+    })
+    cache.save()
+    report = apply_extraction([item], tmp_path, fetch=False, now=NOW, require_full_sources={'liberty-street-economics'})
+    assert report['from_cache'] == 1
+    assert '@article' not in item['body']
+    assert 'How to cite this post' not in item['body']
+    assert 'corporate bond spreads' in item['body']
+    assert len(item['blocks']) == 1

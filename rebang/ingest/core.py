@@ -21,6 +21,7 @@ from rebang.chinese_news import (chinese_text, has_chinese_body, has_text, has_u
 from rebang.contract import ITEMS_SCHEMA, load_channels, telegram_accounts
 from rebang.contract.schema import is_aware_iso
 from rebang.health_time import observation_time
+from shiguang.ingest.web import strip_wordpress_rss_footer
 
 ROOT = Path(__file__).resolve().parents[2]
 BEIJING = ZoneInfo('Asia/Shanghai')
@@ -607,6 +608,8 @@ def remote_items(sources, now, floor, *, fetch, cache, http_get):
             # 缓存里的链接不再补全（旧缓存没存基准地址）：不合格就置空，条目保留
             link = _resolve_link(e.get('url'), None)
             full = _plain(e.get('summary'))
+            if cfg['type'] == 'feed':
+                full = strip_wordpress_rss_footer(full)
             meta = e.get('meta') or ''
             if cfg['type'] == 'page':
                 lang = guess_lang(full)  # Trending 的 title 是仓库名

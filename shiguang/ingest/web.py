@@ -18,10 +18,55 @@ NS = {'atom': 'http://www.w3.org/2005/Atom', 'media': 'http://search.yahoo.com/m
 KEEP = 50   # newest entries taken from one fetch
 
 
+_WP_RSS_TAIL_ON = re.compile(
+    r'\s+(?:appeared\s+first|first\s+appeared)\s+on\s+(?P<site>[^\n!?。！？；;]{1,80}?)\s*\.?\s*$',
+    re.I,
+)
+_WP_RSS_LEAD = re.compile(
+    r'(?:^|(?<=[\s。！？；：…\]）】.!?,]))(?:The|This)\s+(?:post|article)\s+',
+    re.I,
+)
+_WP_RSS_MORE_TAIL = re.compile(
+    r'(^|[\s。！？；：…\]）】])(?:Read\s+the\s+rest\s+of\s+this\s+(?:entry|post|article)(?:\s*[»→…\.]{0,3})?'
+    r'|(?:Continue\s+reading|Read\s+more)\s*[»→])\s*$',
+    re.I,
+)
+
+
+def strip_wordpress_rss_footer(text):
+    """Strip trailing WordPress/Yoast RSS English boilerplate without touching normal prose."""
+    if not isinstance(text, str) or not text:
+        return '' if text is None else text
+    out = text.rstrip()
+    m = _WP_RSS_TAIL_ON.search(out)
+    if m:
+        site = m.group('site').strip()
+        if site and '. ' not in site and len(site.split()) <= 8:
+            line_start = out.rfind('\n', 0, m.start()) + 1
+            prefix = out[line_start:m.start()]
+            leads = list(_WP_RSS_LEAD.finditer(prefix))
+            if leads:
+                lead = leads[-1]
+                title = prefix[lead.end():].strip()
+                if title and len(title) <= 300:
+                    out = out[:line_start + lead.start()].rstrip()
+    more = _WP_RSS_MORE_TAIL.search(out)
+    if more:
+        out = (out[:more.start()] + more.group(1)).rstrip()
+    return out
+
+
 def _text(markup):
     """Plain text of an HTML fragment, whitespace collapsed, capped."""
     text = BeautifulSoup(markup or '', 'html.parser').get_text(' ')
     return re.sub(r'\s+', ' ', text).strip()[:2000]
+
+
+def _feed_body(markup):
+    """Plain text of an RSS/Atom description with WordPress boilerplate stripped before capping."""
+    text = BeautifulSoup(markup or '', 'html.parser').get_text(' ')
+    text = re.sub(r'\s+', ' ', text).strip()
+    return strip_wordpress_rss_footer(text)[:2000]
 
 
 def _when(value, *, require_timezone=False):
@@ -76,7 +121,7 @@ def parse(xml, *, with_publication=False):
             published = e.findtext('atom:published', '', NS)
             entries.append(dict(id=e.findtext('atom:id', '', NS) or link, url=link,
                                 ts=_when(published or e.findtext('atom:updated', '', NS)),
-                                title=_text(e.findtext('atom:title', '', NS)), body=_text(summary),
+                                title=_text(e.findtext('atom:title', '', NS)), body=_feed_body(summary),
                                 images=[image] if image else []))
             if with_publication:
                 entries[-1]['published_at_verified'] = _when(published, require_timezone=True) is not None
@@ -88,7 +133,7 @@ def parse(xml, *, with_publication=False):
             image = _first_img(description)
             entries.append(dict(id=link or e.get('{%s}about' % NS['rdf'], ''), url=link,
                                 ts=_when(e.findtext('dc:date', '', NS)),
-                                title=_text(e.findtext('rss:title', '', NS)), body=_text(description),
+                                title=_text(e.findtext('rss:title', '', NS)), body=_feed_body(description),
                                 images=[image] if image else []))
     else:
         for e in root.iter('item'):
@@ -99,7 +144,7 @@ def parse(xml, *, with_publication=False):
             link = e.findtext('link', '').strip()
             published = e.findtext('pubDate', '')
             entries.append(dict(id=e.findtext('guid', '').strip() or link, url=link, ts=_when(published),
-                                title=_text(e.findtext('title', '')), body=_text(description),
+                                title=_text(e.findtext('title', '')), body=_feed_body(description),
                                 images=[image] if image else []))
             if with_publication:
                 entries[-1]['published_at_verified'] = _when(published, require_timezone=True) is not None

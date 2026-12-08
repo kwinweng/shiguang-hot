@@ -18,6 +18,7 @@ from bs4 import BeautifulSoup, Comment, NavigableString
 from rebang.bloggers.common import blocks_text, html_blocks
 from rebang.cache import save_cache
 from rebang.chinese_news import is_web_news
+from shiguang.ingest.web import strip_wordpress_rss_footer
 
 # 需要登录或明显不是公开文章页的站点：不抓，沿用已有摘要。
 SKIP_HOSTS = frozenset({
@@ -158,6 +159,259 @@ _SUBSTACK_POST_AUDIENCE = re.compile(
 )
 _AUDIENCE_ONLY_PAID = re.compile(r'\\?"audience\\?"\s*:\s*\\?"(?:only_paid|founding)\\?"')
 
+_BIBTEX_TYPES = frozenset({
+    'article', 'book', 'booklet', 'conference', 'inbook', 'incollection',
+    'inproceedings', 'manual', 'mastersthesis', 'misc', 'phdthesis',
+    'proceedings', 'techreport', 'unpublished', 'online',
+})
+_BIBTEX_FIELDS = frozenset({
+    'author', 'title', 'journal', 'journaltitle', 'year', 'month', 'date',
+    'publisher', 'url', 'urldate', 'volume', 'number', 'pages', 'doi',
+    'booktitle', 'institution', 'organization', 'school', 'howpublished',
+    'note', 'editor', 'series', 'edition', 'address', 'issn', 'isbn', 'type',
+})
+_BIBTEX_START = re.compile(r'(?:^|\n)[ \t]*@([A-Za-z]+)\s*\{')
+_BIBTEX_KEY_RE = re.compile(r'\s*([^,\s{}]+)\s*,')
+_BIBTEX_FIELD_RE = re.compile(r'\s*([A-Za-z][A-Za-z0-9_-]*)\s*=\s*(.+?)\s*\Z', re.S)
+_BIBTEX_VALUE_ATOM = r'(?:[0-9]+|[A-Za-z][A-Za-z0-9_-]*|\{[\s\S]*\}|"(?:[^"\\]|\\.)*")'
+_BIBTEX_VALUE_RE = re.compile(rf'{_BIBTEX_VALUE_ATOM}(?:\s*#\s*{_BIBTEX_VALUE_ATOM})*\Z')
+_BIBTEX_CITE_HEADING = re.compile(
+    r'^(?:how to cite(?: this (?:post|article|paper))?|cite this (?:post|article|paper)|'
+    r'bibtex(?:\s+citation)?|citation)\s*:?\s*$',
+    re.I,
+)
+_BIBTEX_COPY_TAIL = re.compile(r'^(?:copy(?:\s+(?:bibtex|citation))?|download\s+bibtex)\s*$', re.I)
+_TRAILING_DISCLAIMER = re.compile(
+    r'\b(?:disclaimer|views expressed|do not necessarily reflect|federal reserve|related reading)\b',
+    re.I,
+)
+
+
+def _split_bibtex_fields(body):
+    parts, start, depth, in_quote, escaped = [], 0, 0, False, False
+    for i, ch in enumerate(body):
+        if escaped:
+            escaped = False
+            continue
+        if ch == '\\':
+            escaped = True
+            continue
+        if depth == 0 and ch == '"':
+            in_quote = not in_quote
+            continue
+        if not in_quote:
+            if ch == '{':
+                depth += 1
+            elif ch == '}':
+                depth -= 1
+                if depth < 0:
+                    return None
+            elif ch == ',' and depth == 0:
+                parts.append(body[start:i])
+                start = i + 1
+    if depth != 0 or in_quote:
+        return None
+    parts.append(body[start:])
+    return parts
+
+
+def _parse_bibtex_entry(text, brace_pos):
+    """Return exclusive end index of a balanced, valid BibTeX entry starting at brace_pos, else None."""
+    depth, in_quote, escaped, end = 0, False, False, None
+    for i in range(brace_pos, len(text)):
+        ch = text[i]
+        if escaped:
+            escaped = False
+            continue
+        if ch == '\\':
+            escaped = True
+            continue
+        if depth == 1 and ch == '"':
+            in_quote = not in_quote
+            continue
+        if not in_quote:
+            if ch == '{':
+                depth += 1
+            elif ch == '}':
+                depth -= 1
+                if depth == 0:
+                    end = i + 1
+                    break
+    if end is None:
+        return None
+    inner = text[brace_pos + 1:end - 1]
+    key_match = _BIBTEX_KEY_RE.match(inner)
+    if not key_match:
+        return None
+    segments = _split_bibtex_fields(inner[key_match.end():])
+    if segments is None:
+        return None
+    fields = set()
+    for seg in segments:
+        if not seg.strip():
+            continue
+        fm = _BIBTEX_FIELD_RE.match(seg)
+        if not fm:
+            return None
+        name, val = fm.group(1).lower(), fm.group(2).strip()
+        if not _BIBTEX_VALUE_RE.fullmatch(val):
+            return None
+        fields.add(name)
+    return end if len(fields & _BIBTEX_FIELDS) >= 2 else None
+
+
+def _strip_trivial_copy_lines(text):
+    lines = [line for line in (text or '').splitlines() if line.strip() and not _BIBTEX_COPY_TAIL.match(line.strip())]
+    return '\n'.join(lines).strip()
+
+
+def _is_tail_bibtex(trailing_text, *, preceded_by_cite_heading=False):
+    tail = _strip_trivial_copy_lines(trailing_text)
+    if not tail:
+        return True
+    if len(tail) <= 1000 and (preceded_by_cite_heading or _TRAILING_DISCLAIMER.search(tail)):
+        return True
+    return False
+
+
+def _strip_preceding_cite_line(prefix):
+    lines = prefix.rstrip().splitlines()
+    while lines and _BIBTEX_CITE_HEADING.match(lines[-1].strip()):
+        lines.pop()
+    return '\n'.join(lines).rstrip()
+
+
+def strip_trailing_bibtex(text):
+    """Strip a trailing academic BibTeX citation block (with nested braces) while preserving normal code."""
+    if not isinstance(text, str) or '@' not in text:
+        return text
+    matches = list(_BIBTEX_START.finditer(text))
+    for match in reversed(matches):
+        if match.group(1).lower() not in _BIBTEX_TYPES:
+            continue
+        brace_pos = match.end() - 1
+        end = _parse_bibtex_entry(text, brace_pos)
+        if end is None:
+            continue
+        entry_start = match.start() + (1 if text[match.start():match.start() + 1] == '\n' else 0)
+        prefix = text[:entry_start]
+        suffix = text[end:]
+        prev_lines = [line.strip() for line in prefix.splitlines() if line.strip()]
+        preceded = any(_BIBTEX_CITE_HEADING.match(line) for line in prev_lines[-2:])
+        if not _is_tail_bibtex(suffix, preceded_by_cite_heading=preceded):
+            continue
+        cleaned_prefix = _strip_preceding_cite_line(prefix)
+        cleaned_suffix = _strip_trivial_copy_lines(suffix)
+        if cleaned_prefix and cleaned_suffix:
+            return f'{cleaned_prefix}\n\n{cleaned_suffix}'
+        return cleaned_prefix or cleaned_suffix
+    return text
+
+
+def _clean_extracted_blocks(blocks):
+    """Remove trailing WordPress RSS footers and academic BibTeX citation blocks. Returns (blocks, changed)."""
+    if not blocks:
+        return blocks, False
+    out = [dict(b) for b in blocks]
+    changed = False
+
+    # 1) Strip trailing WordPress RSS boilerplate from the final paragraph block if present.
+    for idx in range(len(out) - 1, -1, -1):
+        if out[idx].get('type') == 'hr':
+            continue
+        if out[idx].get('type') == 'p' and isinstance(out[idx].get('text'), str):
+            cleaned = strip_wordpress_rss_footer(out[idx]['text'])
+            if cleaned != out[idx]['text']:
+                changed = True
+                if cleaned:
+                    out[idx]['text'] = cleaned
+                else:
+                    out.pop(idx)
+        break
+
+    # 2) Strip trailing academic BibTeX block(s) — single block or split across consecutive text blocks.
+    text_types = ('p', 'pre', 'quote')
+    for start in range(len(out) - 1, -1, -1):
+        block = out[start]
+        if block.get('type') not in text_types:
+            continue
+        raw_text = block.get('text') or ''
+        if '@' not in raw_text:
+            continue
+        found = None
+        for match in reversed(list(_BIBTEX_START.finditer(raw_text))):
+            if match.group(1).lower() not in _BIBTEX_TYPES:
+                continue
+            entry_start = match.start() + (1 if raw_text[match.start():match.start() + 1] == '\n' else 0)
+            brace_pos = match.end() - 1
+            end = _parse_bibtex_entry(raw_text, brace_pos)
+            if end is not None:
+                found = (start, start, entry_start, end, raw_text[:entry_start], raw_text[end:])
+                break
+            # Check if the BibTeX entry spans consecutive text blocks (e.g., line-per-<p>).
+            joined = raw_text
+            for stop in range(start + 1, min(len(out), start + 25)):
+                if out[stop].get('type') not in text_types:
+                    break
+                part = out[stop].get('text') or ''
+                joined = joined + '\n' + part
+                end = _parse_bibtex_entry(joined, brace_pos)
+                if end is not None:
+                    found = (start, stop, entry_start, end, raw_text[:entry_start], joined[end:])
+                    break
+            if found is not None:
+                break
+        if found is None:
+            continue
+        b_start, b_stop, _e_start, _e_end, prefix_in_block, suffix_in_block = found
+        trailing_blocks_text = blocks_text(out[b_stop + 1:])
+        trailing_combined = '\n'.join(part for part in (suffix_in_block.strip(), trailing_blocks_text.strip()) if part)
+        prev_in_block = [line.strip() for line in prefix_in_block.splitlines() if line.strip()]
+        preceded = bool(prev_in_block and _BIBTEX_CITE_HEADING.match(prev_in_block[-1]))
+        if not preceded and not prev_in_block:
+            for prev_idx in range(b_start - 1, max(-1, b_start - 3), -1):
+                prev_b = out[prev_idx]
+                if prev_b.get('type') in ('p', 'h') and _BIBTEX_CITE_HEADING.match((prev_b.get('text') or '').strip()):
+                    preceded = True
+                    break
+        if not _is_tail_bibtex(trailing_combined, preceded_by_cite_heading=preceded):
+            continue
+        # Apply removal: keep non-empty prefix/suffix around the BibTeX span.
+        replacement = []
+        cleaned_prefix = _strip_preceding_cite_line(prefix_in_block)
+        if cleaned_prefix:
+            replacement.append({**out[b_start], 'text': cleaned_prefix})
+        cleaned_suffix = _strip_trivial_copy_lines(suffix_in_block)
+        if cleaned_suffix:
+            replacement.append({**out[b_stop], 'text': cleaned_suffix})
+        head = out[:b_start]
+        tail = out[b_stop + 1:]
+        # Remove immediately orphaned bare citation heading (e.g., "How to cite this post:" or "BibTeX:").
+        if not cleaned_prefix:
+            while head and head[-1].get('type') in ('p', 'h') and _BIBTEX_CITE_HEADING.match((head[-1].get('text') or '').strip()):
+                head.pop()
+        # Remove trivial "Copy BibTeX" button block immediately after the BibTeX entry.
+        while tail and tail[0].get('type') == 'p' and _BIBTEX_COPY_TAIL.match((tail[0].get('text') or '').strip()):
+            tail.pop(0)
+        # Drop trailing horizontal rules left stranded at the very end.
+        merged = head + replacement + tail
+        while merged and merged[-1].get('type') == 'hr':
+            merged.pop()
+        out = merged
+        changed = True
+        break
+
+    return out, changed
+
+
+def clean_extracted_text(text):
+    """Strip trailing WordPress RSS boilerplate and academic BibTeX citation blocks from plain text."""
+    if not isinstance(text, str) or not text:
+        return '' if text is None else text
+    cleaned = strip_wordpress_rss_footer(text)
+    cleaned = strip_trailing_bibtex(cleaned)
+    return cleaned.strip()
+
 
 def _looks_like_gate(soup, text):
     title = (soup.title.get_text(' ', strip=True) if soup.title else '')[:200]
@@ -227,6 +481,7 @@ def _extract_html(html, url):
             tag.decompose()
     target = work.body or work
     blocks = html_blocks(str(target), base_url=url)
+    blocks, _ = _clean_extracted_blocks(blocks)
     # 去掉极小的追踪图后若几乎没字，失败
     body = blocks_text(blocks).strip()
     if len(body) < MIN_BODY_CHARS:
@@ -279,15 +534,24 @@ def _fresh_fail(entry, now):
 def _apply_hit(item, hit):
     if not hit or not hit.get('ok'):
         return False
-    body = (hit.get('body') or '').strip()
+    blocks = hit.get('blocks')
+    if blocks:
+        cleaned_blocks, changed = _clean_extracted_blocks(blocks)
+        if changed:
+            blocks = cleaned_blocks
+            body = blocks_text(blocks).strip()
+        else:
+            body = (hit.get('body') or '').strip()
+    else:
+        body = clean_extracted_text((hit.get('body') or '').strip())
     summary = (item.get('summary') or '').strip()
     if len(body) < MIN_BODY_CHARS or len(body) < len(summary) + MIN_GAIN_CHARS:
         return False
     item['body'] = body
-    if hit.get('blocks'):
-        item['blocks'] = hit['blocks']
+    if blocks:
+        item['blocks'] = blocks
         if not item.get('image') and not item.get('image_local'):   # TG 已缓存的本地预览图优先
-            img = next((b for b in hit['blocks'] if b.get('type') == 'img' and b.get('src')), None)
+            img = next((b for b in blocks if b.get('type') == 'img' and b.get('src')), None)
             if img:
                 image = {'url': img['src']}
                 for dim in ('width', 'height'):
