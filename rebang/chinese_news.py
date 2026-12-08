@@ -93,9 +93,33 @@ def native_summary(item):
     return _all_chinese([item.get('summary')])
 
 
+def _native_body_chunk_ok(text):
+    if not has_text(text):
+        return True
+    if chinese_text(text) or _is_native_passthrough_block(text):
+        return True
+    lines = [line for line in text.splitlines() if has_text(line)]
+    return (
+        len(lines) > 1
+        and any(chinese_text(line) for line in lines)
+        and all(chinese_text(line) or _is_native_passthrough_block(line) for line in lines)
+    )
+
+
 def native_body(item):
     blocks = item.get('blocks')
-    return _all_chinese(_block_texts(blocks, captions=True) if blocks else [item.get('body')])
+    texts = list(_block_texts(blocks, captions=True)) if blocks else [item.get('body')]
+    non_empty = [text for text in texts if has_text(text)]
+    if not non_empty:
+        return True
+    if not all(_native_body_chunk_ok(text) for text in non_empty):
+        return False
+    if all(not any(ch.isalpha() for ch in _URL.sub('', text)) for text in non_empty):
+        return True
+    return any(
+        chinese_text(text) or any(chinese_text(line) for line in text.splitlines() if has_text(line))
+        for text in non_empty
+    )
 
 
 def needs_translation(item):
@@ -558,6 +582,56 @@ def _looks_like_english_sentence(raw_line):
             return True
         return has_sentence_punct and lowercase_count >= 2
     return func_count >= 1 or has_clause or has_contraction or lowercase_count >= 3 or has_sentence_punct
+
+
+_NUMERIC_DOT = re.compile(r'\d+(?:\.\d+)+')
+_NATIVE_TERM_MAX_CHARS = 40
+
+
+def _is_native_passthrough_block(text):
+    """Allow standalone numeric/currency/percentage/symbol/URL cells and ultra-short proper terms inside Chinese bodies.
+
+    Never allows English sentences, clauses, contractions, or multi-line English prose.
+    """
+    if not isinstance(text, str):
+        return False
+    stripped_url = _URL.sub('', text)
+    if not any(ch.isalpha() for ch in stripped_url):
+        return True
+    stripped = text.strip()
+    if not stripped or '\n' in stripped or len(stripped) > _NATIVE_TERM_MAX_CHARS:
+        return False
+    if _HAN.search(stripped):
+        return False
+    if _CONTRACTION.search(stripped) or _looks_like_english_sentence(stripped):
+        return False
+    plain = _strip_non_prose(stripped).strip()
+    if not plain:
+        return True
+    cleaned = _NUMERIC_DOT.sub(' ', _END_ABBREV.sub('', plain)).strip()
+    if any(ch in cleaned for ch in '.!?;,'):
+        return False
+    words = _LATIN_WORD.findall(cleaned)
+    if not words:
+        return True
+    if len(words) > 3:
+        return False
+    if any(w.casefold() in _TITLE_FORBIDDEN_WORDS or w.casefold() in _EN_CLAUSE_WORDS for w in words):
+        return False
+    if len(words) == 1:
+        w = words[0]
+        if len(w) == 1:
+            return w.isupper() or w.casefold() not in _EN_FUNCTION_WORDS
+        return _has_upper(w) and w.casefold() not in _EN_FUNCTION_WORDS
+    if any(len(w) >= 2 and w.casefold() in _EN_FUNCTION_WORDS for w in words):
+        if len(words) == 3 and _has_upper(words[0]) and words[1] in _TITLE_CONNECTORS and _has_upper(words[2]):
+            return not re.search(r'\d', stripped)
+        return False
+    if len(words) == 2:
+        if all(_has_upper(w) for w in words):
+            return True
+        return len(words[0]) == 1 and words[0].isupper() and words[1].islower() and not re.search(r'\d', stripped)
+    return all(_has_upper(w) for w in words) and not re.search(r'\d', stripped)
 
 
 def _clean_public_line(raw_line):

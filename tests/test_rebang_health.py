@@ -304,3 +304,118 @@ def test_translation_health_normal_consecutive_failures_and_missing_store(tmp_pa
     # Direct build_health() with no translate paths keeps backward-compatible shape.
     direct = build_health([], [], NOW)
     assert 'translation' not in direct
+
+
+def test_translation_health_sibling_production_log_http402_env_override_and_no_leak(tmp_path, monkeypatch):
+    from rebang.site.health import check_translation_health
+
+    # Production layout: <publish>/checkout/var/rebang/in + <publish>/log/translate.log
+    publish_root = tmp_path / 'shiguang-news-publish'
+    checkout = publish_root / 'checkout'
+    var_dir = checkout / 'var' / 'rebang'
+    in_dir = var_dir / 'in'
+    in_dir.mkdir(parents=True)
+    (in_dir / 'ingest.json').write_text(json.dumps(envelope([], 'ingest')), encoding='utf-8')
+    store = var_dir / 'translate-private' / 'requests.sqlite3'
+    store.parent.mkdir(parents=True)
+    store.write_bytes(b'placeholder')
+
+    sibling_log = publish_root / 'log' / 'translate.log'
+    sibling_log.parent.mkdir(parents=True)
+    # Simulate 5 consecutive HTTP 402 rounds interleaved with paired exit=2, no-op --segments runs,
+    # and sensitive strings that must NEVER leak into public health.json.
+    secret_token = 'sk-synthetic-secret-token-999888777666'
+    round_lines = []
+    for idx in range(5):
+        round_lines.append(
+            f'[2026-12-08 10:{21 + idx:02d}:05] '
+            + json.dumps({
+                'model': 'deepseek-flash',
+                'selected': 20,
+                'done': 0,
+                'failed': 20,
+                'stopped': 'consecutive failures',
+                'errors': {'http 402': 6},
+                'at': f'2026-12-08T10:{21 + idx:02d}:05+0800',
+            })
+        )
+        round_lines.append(f'[2026-12-08 10:{21 + idx:02d}:05] exit=2 Authorization: Bearer {secret_token} https://api.deepseek.com/v1')
+        # Idle --segments no-op run immediately after must NOT reset the failure streak.
+        round_lines.append(json.dumps({
+            'model': 'deepseek-flash', 'selected': 0, 'done': 0, 'failed': 0, 'stopped': None, 'errors': {},
+        }))
+        round_lines.append(f'[2026-12-08 10:{21 + idx:02d}:06] exit=0')
+    sibling_log.write_text('\n'.join(round_lines) + '\n', encoding='utf-8')
+    monkeypatch.delenv('REBANG_TRANSLATE_LOG', raising=False)
+
+    out_dir = tmp_path / 'site-prod-layout'
+    builder.build(out_dir, in_dir, now=NOW, web_dir=None, hot_archive_dir=None)
+    health_data = json.loads((out_dir / 'data/health.json').read_text(encoding='utf-8'))
+    tr = health_data['translation']
+    assert tr['status'] == 'alert'
+    assert tr['alert'] is True
+    assert tr['request_store_present'] is True
+    assert tr['log_present'] is True
+    assert tr['consecutive_exit_2'] == 5
+    assert tr['store_unavailable_count'] == 0
+    assert tr['alerts'] == ['consecutive_exit_2', 'upstream_402']
+    assert '退出码 2（5 次）' in tr['reason'] and '402（5 次）' in tr['reason']
+    serialized = json.dumps(health_data, ensure_ascii=False)
+    for forbidden in (secret_token, str(publish_root), 'shiguang-news-publish', 'translate.log', 'deepseek', 'http', 'Bearer'):
+        assert forbidden not in serialized
+
+    # Verify REBANG_TRANSLATE_LOG takes precedence over sibling ../log/translate.log.
+    override_log = tmp_path / 'override.log'
+    override_log.write_text(
+        '{"error": "private request store unavailable"}\n'
+        '{"error": "private request store unavailable"}\n',
+        encoding='utf-8',
+    )
+    monkeypatch.setenv('REBANG_TRANSLATE_LOG', str(override_log))
+    out_env = tmp_path / 'site-env-override'
+    builder.build(out_env, in_dir, now=NOW, web_dir=None, hot_archive_dir=None)
+    tr_env = json.loads((out_env / 'data/health.json').read_text(encoding='utf-8'))['translation']
+    assert tr_env['status'] == 'alert'
+    assert tr_env['log_present'] is True
+    assert tr_env['store_unavailable_count'] == 2
+    assert tr_env['consecutive_exit_2'] == 2
+    assert tr_env['alerts'] == ['private_request_store_unavailable', 'consecutive_exit_2']
+    assert str(override_log) not in json.dumps(tr_env, ensure_ascii=False)
+
+    # Explicit translate_log_path argument takes precedence over REBANG_TRANSLATE_LOG; recovery clears alerts.
+    recovered_log = tmp_path / 'recovered.log'
+    recovered_log.write_text(
+        '{"selected": 10, "done": 0, "failed": 10, "stopped": "consecutive failures", "errors": {"http 402": 6}}\n'
+        '{"selected": 10, "done": 0, "failed": 10, "stopped": "consecutive failures", "errors": {"http 402": 6}}\n'
+        '{"selected": 4, "done": 4, "failed": 0, "stopped": null, "errors": {}}\n',
+        encoding='utf-8',
+    )
+    out_explicit = tmp_path / 'site-explicit'
+    builder.build(out_explicit, in_dir, now=NOW, web_dir=None, hot_archive_dir=None, translate_log_path=recovered_log)
+    tr_ok = json.loads((out_explicit / 'data/health.json').read_text(encoding='utf-8'))['translation']
+    assert tr_ok['status'] == 'ok'
+    assert tr_ok['alert'] is False
+    assert tr_ok['alerts'] == []
+    assert tr_ok['consecutive_exit_2'] == 0
+
+    # done=0 with failed>0 (even without selected key) triggers consecutive_exit_2 alert.
+    failed_only = tmp_path / 'failed-only.log'
+    failed_only.write_text(
+        '{"done": 0, "failed": 3, "errors": {"network TimeoutError": 3}}\n'
+        '{"done": 0, "failed": 2, "errors": {"network TimeoutError": 2}}\n',
+        encoding='utf-8',
+    )
+    tr_failed = check_translation_health(store_path=store, log_path=failed_only)
+    assert tr_failed['status'] == 'alert'
+    assert tr_failed['alerts'] == ['consecutive_exit_2']
+    assert tr_failed['consecutive_exit_2'] == 2
+
+    # Symlink log is rejected fail-closed (log_present=False).
+    sym_log = tmp_path / 'symlink-translate.log'
+    sym_log.symlink_to(sibling_log)
+    monkeypatch.setenv('REBANG_TRANSLATE_LOG', str(sym_log))
+    out_sym = tmp_path / 'site-sym'
+    builder.build(out_sym, in_dir, now=NOW, web_dir=None, hot_archive_dir=None)
+    tr_sym = json.loads((out_sym / 'data/health.json').read_text(encoding='utf-8'))['translation']
+    assert tr_sym['log_present'] is False
+    assert tr_sym['alert'] is False

@@ -31,7 +31,7 @@ from rebang.chinese_news import public_bio, site_item
 from rebang.contract import schema
 from rebang.site import telegram
 from rebang.site.dedup import fold
-from rebang.site.health import build_health, latest_rows, telegram_collection_failed
+from rebang.site.health import _is_regular_file, build_health, latest_rows, telegram_collection_failed
 from rebang.site.highlights import corroborated_ids
 from rebang.site.legacy_bbc import resolution as legacy_bbc_resolution
 
@@ -690,6 +690,32 @@ def _write_exports(out, items, public_base):
     ET.ElementTree(sitemap).write(out / 'sitemap.xml', encoding='utf-8', xml_declaration=True)
 
 
+def _resolve_translate_log_path(in_dir, translate_log_path, *, fallback_fixture, root=ROOT):
+    """Resolve translate.log read-only: explicit arg > REBANG_TRANSLATE_LOG > var/logs > sibling ../log."""
+    if translate_log_path is not None:
+        return Path(translate_log_path)
+    if fallback_fixture:
+        return None
+    env_log = (os.environ.get('REBANG_TRANSLATE_LOG') or '').strip()
+    if env_log:
+        return Path(env_log)
+    in_path = Path(in_dir).resolve()
+    var_dir = in_path.parent
+    primary = var_dir / 'logs' / 'translate.log'
+    candidates = [primary]
+    if var_dir.name == 'rebang' and var_dir.parent.name == 'var':
+        candidates.append(var_dir.parent.parent.parent / 'log' / 'translate.log')
+    resolved_root = Path(root).resolve()
+    if in_path.is_relative_to(resolved_root):
+        parent_log = resolved_root.parent / 'log' / 'translate.log'
+        if parent_log not in candidates:
+            candidates.append(parent_log)
+    for candidate in candidates:
+        if _is_regular_file(candidate):
+            return candidate
+    return primary
+
+
 def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web_dir=WEB_DIR, public_base=None,
           hot_archive_dir=HOT_ARCHIVE_DIR, brief_archive_dir=BRIEF_ARCHIVE_DIR,
           translate_store_path=None, translate_log_path=None):
@@ -814,8 +840,10 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
     effective_store = translate_store_path if translate_store_path is not None else (
         None if report['fallback_fixture'] else var_dir / 'translate-private' / 'requests.sqlite3'
     )
-    effective_log = translate_log_path if translate_log_path is not None else (
-        None if report['fallback_fixture'] else var_dir / 'logs' / 'translate.log'
+    effective_log = _resolve_translate_log_path(
+        in_dir,
+        translate_log_path,
+        fallback_fixture=report['fallback_fixture'],
     )
     health = build_health(
         envelopes,
@@ -875,7 +903,7 @@ def main(argv=None):
     parser.add_argument('--hot-archive', default=str(HOT_ARCHIVE_DIR), help='热搜按日归档目录（每天留最后一次成功抓取）')
     parser.add_argument('--brief-archive', default=str(BRIEF_ARCHIVE_DIR), help='每日简报近 7 天归档目录')
     parser.add_argument('--translate-store', default=None, help='只读检查的私有翻译请求库路径（默认取 --in 上级目录下的 translate-private/requests.sqlite3）')
-    parser.add_argument('--translate-log', default=None, help='只读检查的翻译日志路径（默认取 --in 上级目录下的 logs/translate.log）')
+    parser.add_argument('--translate-log', default=None, help='只读检查的翻译日志路径（优先环境变量 REBANG_TRANSLATE_LOG，否则依次探测 --in 上级 logs/translate.log 与父级 ../log/translate.log）')
     args = parser.parse_args(argv)
     now = parse_time(args.now) if args.now else None
     report = build(args.out, args.in_dir, now=now, use_fixture=args.fixture, note=args.note,

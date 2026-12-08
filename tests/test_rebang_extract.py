@@ -418,3 +418,54 @@ def test_cached_extract_hit_strips_stale_bibtex_tail(tmp_path):
     assert 'How to cite this post' not in item['body']
     assert 'corporate bond spreads' in item['body']
     assert len(item['blocks']) == 1
+
+
+def test_bibtex_value_validator_linear_time_on_malformed_hash_concatenation():
+    import time
+    from rebang.extract import _is_valid_bibtex_value, strip_trailing_bibtex
+
+    # Valid BibTeX values including '#' string concatenation, nested braces, escapes, numbers, macros.
+    assert _is_valid_bibtex_value('{Boyarchenko, Nina and M{\\"u}ller, Hans}') is True
+    assert _is_valid_bibtex_value('{See \\{Section 2\\} for details}') is True
+    assert _is_valid_bibtex_value('2026') is True
+    assert _is_valid_bibtex_value('nov # " 2026"') is True
+    assert _is_valid_bibtex_value('{Part 1} # { and } # {Part 2}') is True
+
+    # Malformed values (unclosed, dangling '#', adjacent braces without '#', non-ASCII macro).
+    assert _is_valid_bibtex_value('') is False
+    assert _is_valid_bibtex_value('{a} {b}') is False
+    assert _is_valid_bibtex_value('{unclosed') is False
+    assert _is_valid_bibtex_value('"unclosed') is False
+    assert _is_valid_bibtex_value('{a} # ') is False
+
+    # Red-team ReDoS guard: 25+ '#' concatenated malformed segments must finish well under 10ms.
+    malformed_val = ' # '.join('{a}' for _ in range(30)) + ' !'
+    lead = 'Synthetic Federal Reserve research examining corporate bond spreads and liquidity. ' * 6
+    malformed_entry = (
+        f'{lead}\n\n@article{{StressKey2026,\n'
+        f'  author = {malformed_val},\n'
+        f'  title = {{Synthetic Title}},\n'
+        f'  year = {{2026}}\n'
+        f'}}'
+    )
+    t0 = time.perf_counter()
+    assert _is_valid_bibtex_value(malformed_val) is False
+    cleaned = strip_trailing_bibtex(malformed_entry)
+    elapsed_ms = (time.perf_counter() - t0) * 1000.0
+    assert elapsed_ms < 10.0, f'BibTeX validation took {elapsed_ms:.2f}ms (expected <10ms)'
+    # Malformed entry is rejected cleanly and does not swallow article prose.
+    assert cleaned == malformed_entry
+
+    # Valid '#' concatenation in a trailing BibTeX block is still stripped cleanly.
+    valid_concat_entry = (
+        f'{lead}\n\nHow to cite this post:\n\n@article{{ConcatKey2026,\n'
+        '  author = {Smith, Jane} # { and } # {Doe, John},\n'
+        '  title = {Macro Liquidity Notes},\n'
+        '  month = nov # " 2026",\n'
+        '  year = 2026\n'
+        '}'
+    )
+    stripped = strip_trailing_bibtex(valid_concat_entry)
+    assert '@article' not in stripped
+    assert 'How to cite this post' not in stripped
+    assert 'corporate bond spreads' in stripped
