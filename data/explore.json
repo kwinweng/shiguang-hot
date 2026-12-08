@@ -1,6 +1,20 @@
 {
   "messages": [
     {
+      "category": "3D 打印",
+      "day": "2026-12-08",
+      "id": "trial-61925a2768f540b42044",
+      "image": "https://storage.ghost.io/c/8d/d9/8dd9f85b-21c3-4782-bba8-8778cd8f2f93/content/images/2026/12/Enabling-Hope.png",
+      "link": "https://blog.bambulab.com/enabling-hope-9000-miles-away/",
+      "section": "buy",
+      "source": "bambu-lab",
+      "source_name": "拓竹博客",
+      "summary": "A boy in Uganda, a California teenager, and the 3D-printed arm that connected them",
+      "text": "A boy in Uganda, a California teenager, and the 3D-printed arm that connected them",
+      "time": "2026-12-08T06:35:54+00:00",
+      "title": "Enabling hope 9000 miles away"
+    },
+    {
       "category": "游戏",
       "day": "2026-12-08",
       "id": "trial-946603710b33688c6e97",
