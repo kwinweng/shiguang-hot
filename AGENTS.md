@@ -5,6 +5,7 @@
   - `tg.db` 禁碰（不读/写/复制/覆盖生产库，不改 `refs.json` 或清 `HALT`）。
   - A-29 换版须在 `:15–:35` 窗口走双锁，见 [MAC-PUBLISH.md](docs/rebang-v1/MAC-PUBLISH.md)。
   - 严守 `release-selection` / `--code-sha` 红线：换版与回退严格绑定已审 SHA，不自动拉代码。
+- 做界面前先读 `docs/DESIGN.md`。
 - 禁止直推 `main` 或使用 `--no-verify`。
 - 离线验收（不联网、不改已跟踪文件）：
   - `uv run --python 3.11 --with-requirements requirements-test.txt python tools/lint_repo_rules.py`

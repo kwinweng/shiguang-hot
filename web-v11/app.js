@@ -274,6 +274,7 @@
     searchVersion: () => JSON.stringify([meta?.publication_id, meta?.built_at, meta?.blogger_revision]),
     resolveFavorite: findItem,
     onFavoritesChange: () => { syncCardFavs(); if (articleOpen) syncArtFav(); },
+    showChannels: () => showView('channels'),
     searchButton: null,
     canOpenSearch: () => !articleOpen && !zoom.open && !$('#healthView').open && !$('#actSheet')?.classList.contains('on'),
     openBrief: (date, opts) => openBrief(date, opts),

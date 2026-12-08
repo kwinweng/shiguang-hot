@@ -224,9 +224,9 @@ class SchemeMPr2BrowserTests(unittest.TestCase):
 
         # 2. 空收藏页文案准确提及卡片右下角收藏按钮
         page.locator('.desk-nav [data-desk-view="favorites"]').click()
-        empty_txt = page.locator('p[data-favorites-empty]').inner_text()
+        empty_txt = page.locator('.fav-empty[data-favorites-empty]').inner_text()
         self.assertIn('卡片右下角收藏按钮', empty_txt)
-        self.assertIn('卡片右下角收藏按钮', page.locator('[data-favorites-note]').inner_text())
+        self.assertFalse(page.locator('[data-favorites-note]').is_visible(), '空态时同一段说明只出现一次')
 
         # 3. 回到频道页收藏卡片 -> 收藏页打开正文取消收藏 -> 切回频道页列表卡片收藏态实时同步
         page.locator('.desk-nav [data-desk-view="channels"]').click()
@@ -242,6 +242,7 @@ class SchemeMPr2BrowserTests(unittest.TestCase):
 
         # 切到「收藏」Tab，点进条目取消收藏，关正文再切回「频道」Tab
         page.locator('.desk-nav [data-desk-view="favorites"]').click()
+        self.assertIn('卡片右下角收藏按钮', page.locator('[data-favorites-note]').inner_text())
         page.locator('[data-favorites-list] [data-item-id]').first.click()
         page.wait_for_selector('#articleView.on')
         page.locator('#dFav').click()
