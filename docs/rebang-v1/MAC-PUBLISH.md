@@ -40,32 +40,217 @@
 
 ## 手动换代码版本
 
-本节恢复 A-29 的持锁无损换版。只在测试全过、独立复核通过、目标已合入远端 `main` 且本次获准时执行；只操作同一个已存在的发布任务。全程不读库内容、不复制或改写 `tg.db`，不改 `.git/mac-publish/refs.json`，不清 `HALT`，不强推，也不手动补跑发布。
+线上真实机制（2026-12-08 在 Mini 上只读核实）：
 
-1. **使用发布器的同一把锁。** 在 Mini 的专用发布工作区、避开 `:00–:10`，执行 `sudo flock -n -E 75 .git/mac-publish/lock zsh -f`。退出码 75 表示未拿到锁，此时什么都不改。以下各步（包括出错时的恢复）都在同一个持锁 shell 中逐条执行；Git 命令由 plist 的 `UserName` 专用发布账号运行。换版后核对任务已正确装回才退出 shell。
-2. **确认原状和目标。** 工作区必须是 detached HEAD；记录 HEAD、`launchctl print` 的已加载 `--code-sha`、磁盘原 plist 的 `--code-sha` 和公网发布包的 `source_commit`，四者一致才记为 `OLD_SHA`。获取远端 `main`，确认 `TARGET` 是其中一个可解析的完整提交。换版前一并保存 `OLD_SHA`、本次 `TARGET` 和两者的对应关系，供回退核对。不得有其它写入者、挂起推送或 `HALT`。`refs.json` 必须是可读的非符号链接普通文件，且只记录 `refs/heads/main`、`refs/heads/gh-pages`，两者都是完整可解析的本地提交。核对远端 `gh-pages` 与记录一致；远端 `main` 与记录一致，或是 `tg.db` 树条目（模式、类型、blob）未变的正常后继。缺记录或无法核对就停，不让发布器重新初始化检查点。
-3. **确认不会触碰数据。** 核对工作树和索引没有其它变更（只允许未暂存的 `tg.db`），`git ls-files --others --exclude-standard` 必须没有输出（发布器会拒绝任何未忽略的未跟踪文件）；已忽略文件不得与目标跟踪路径冲突。确认 `OLD_SHA` 和 `TARGET` 的树中 `tg.db` 都是仓库根目录的普通文件；生产路径也是非符号链接的普通文件，没有 `tg.db-journal`、`tg.db-wal` 或 `tg.db-shm`。只记录 `tg.db` 的 inode、大小和修改时间（`stat -f '%i %z %m' tg.db`），另记 `refs.json` 的指纹，供对照。
-4. **先保存原 plist，再暂卸现有任务。** 对照当前已加载的标签和 plist 路径（通常为 `system/local.shiguang.news-publish`、`/Library/LaunchDaemons/local.shiguang.news-publish.plist`）。先把原 plist 备份到权限受限的目录，确认备份与原件一致且 `--code-sha` 等于 `OLD_SHA`；备份或核对失败就停止，不暂卸任务。再用 `launchctl bootout "$LABEL"` 暂卸任务，以 `launchctl print "$LABEL"` 确认确实未加载，方可换代码。如果暂卸或核对出错，按[切换中失败的回退步骤](#回退)确认任务状态并恢复，不开始换代码。
-5. **只换代码、HEAD 和索引。** 以下两条在专用工作区根目录以发布账号执行；两条都通过才继续。不要使用 `reset --hard` 或强制检出。
+- `system/local.shiguang.news-publish` 每小时 `:05` 以 `kwin` 运行 `/Library/ShiguangNewsPublish/news-release-entry.py`（下称门禁），plist 里没有 `--code-sha`。
+- 版本由 `/Users/kwin/projects/shiguang-news-publish/release-selection/code-sha` 决定（0600，40 位 SHA 加换行）。门禁要求同级 `checkout` 的 detached HEAD 与它相等、没有 `HALT`、目标在 `main` 上且 `News release validation` 为绿，再把它作为 `--code-sha` 传给 `tools/mac_publish.sh`。
+- 所以换版只改两处：`checkout` 里的代码和 `code-sha`。**全程用 `kwin`，不用 root，不改 plist，不 `bootout`/`bootstrap`/`kickstart`。**
+- 同时持有三把锁：`release-selection/lock`（门禁）、`checkout/.git/mac-publish/lock`（发布器）、`checkout/var/rebang/translate/.translate.lock`（每小时 `:20`、`:50` 的翻译任务，也从 `checkout` 运行代码）。
 
-   ```sh
-   git restore --source="$TARGET" --staged --worktree -- . ':(top,exclude)tg.db'
-   git reset --mixed --no-refresh "$TARGET"
-   ```
+只在独立复核通过、目标已合入 `main`、该提交的 `News release validation` 为绿且本次获准时执行。不复制或改写 `tg.db`，不改 `refs.json`，不清 `HALT`，不手动补跑发布。脚本对 `tg.db` 只 `stat`；门禁自带的 `git status` 仍会由 Git 比较它，与每轮发布相同。
 
-   核对 HEAD 等于 `TARGET`、无暂存改动、仅 `tg.db` 可有未暂存差异；核对数据库的文件类型、inode、大小和修改时间、SQLite 旁路文件不存在、`refs.json` 指纹和 `HALT` 原状都未变。
-6. **同步 `--code-sha` 再装回。** 把原 plist 的 `--code-sha` 值改为同一个 `TARGET`，不改变其它参数和触发配置。用 `plutil -lint` 检查并核对值，用 `launchctl bootstrap system "$PLIST"` 装回原任务。用 `launchctl print "$LABEL"` 查看真实加载的参数，确认是 `TARGET` 后才释放锁。只等下一次定时轮次自然运行，然后做[上线只读健康检查](#上线只读健康检查)。
+**1. 核对任务仍是上述机制**（只读）。`program` 须为 `/Library/ShiguangNewsPublish/news-release-entry.py`，`username` 须为 `kwin`，`state` 须为 `not running`。前两项不同就停，先更新本手册：
+
+```sh
+launchctl print system/local.shiguang.news-publish | grep -E '^.(program|username|state) ='
+```
+
+**2. 生成切换脚本**（换版和回退共用；核对直接调用线上门禁自己的函数）：
+
+```sh
+SWITCH=$(mktemp -d)/switch.py
+cat > "$SWITCH" <<'PY'
+import contextlib, fcntl, importlib.util, json, os, pwd, re, signal, stat, sys, tempfile, time
+from pathlib import Path
+
+ENTRY = '/Library/ShiguangNewsPublish/news-release-entry.py'
+spec = importlib.util.spec_from_file_location('gate', ENTRY)
+gate = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(gate)
+git, require, CO, STATE = gate.git, gate.require, gate.CHECKOUT, gate.STATE
+REFS, REQ, LAST = CO / '.git/mac-publish/refs.json', CO / 'var/rebang/translate-private/requests.sqlite3', STATE / 'last-switch'
+MAIN, PAGES = 'refs/heads/main', 'refs/heads/gh-pages'
+owner = pwd.getpwnam('kwin').pw_uid
+
+def window():
+    require(15 <= time.localtime().tm_min <= 35, 'outside the :15-:35 window')
+
+@contextlib.contextmanager
+def lock(path):
+    fd = os.open(path, os.O_RDWR | os.O_NOFOLLOW | os.O_CLOEXEC)  # never creates the file
+    try:
+        info = os.fstat(fd)
+        require(stat.S_ISREG(info.st_mode) and info.st_uid == owner, f'unsafe lock file: {path}')
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise gate.Locked from None
+        yield
+    finally:
+        os.close(fd)
+
+def data():
+    """What must not change. tg.db is only stat'ed here."""
+    db, req = (CO / 'tg.db').lstat(), REQ.lstat()
+    require(stat.S_ISREG(db.st_mode) and not any(os.path.lexists(f'{CO}/tg.db{s}') for s in ('-journal', '-wal', '-shm')),
+            'tg.db is not a plain file at rest')
+    require(stat.S_ISREG(req.st_mode) and stat.S_IMODE(req.st_mode) == 0o600, 'requests.sqlite3 is not a 0600 file')
+    require(stat.S_ISREG(REFS.lstat().st_mode), 'refs.json is not a regular file')
+    return (db.st_ino, db.st_size, db.st_mtime_ns), req.st_ino, REFS.read_bytes()
+
+def write(path, text):
+    fd, temp = tempfile.mkstemp(dir=STATE)  # 0600
+    try:
+        with os.fdopen(fd, 'w') as stream:
+            stream.write(text)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temp, path)
+    finally:
+        if os.path.lexists(temp):
+            os.unlink(temp)
+
+def set_code(sha):
+    git('restore', f'--source={sha}', '--staged', '--worktree', '--', '.', ':(top,exclude)tg.db')
+    git('reset', '--mixed', '--no-refresh', sha)
+
+def check(sha, before):
+    gate.verify_checkout(sha)
+    require(gate.read_target(owner) == sha, 'code-sha differs from HEAD')
+    require(data() == before, 'tg.db, requests.sqlite3 or refs.json changed')
+
+def say(text):
+    with contextlib.suppress(OSError):  # a closed terminal must not stop the recovery
+        os.write(2, (text + '\n').encode())
+
+def interrupted(number, _):
+    raise InterruptedError(f'signal {number}')
+
+def main(mode, target):
+    require(os.geteuid() == owner, 'run as kwin, not root')
+    require(mode in ('switch', 'rollback') and gate.SHA.fullmatch(target), 'usage: switch|rollback FULL_SHA')
+    window()
+    with gate.hold_lock(owner), lock(CO / '.git/mac-publish/lock'), lock(CO / 'var/rebang/translate/.translate.lock'):
+        # Read-only checks first: a refusal up to "fetch" leaves every file as it was.
+        old = gate.read_target(owner)
+        require(old != target, 'current version already equals the target')
+        before = data()
+        check(old, before)
+        last = LAST.read_text() if os.path.lexists(LAST) else None
+        if mode == 'rollback':
+            require(last == f'switch {target} {old}\n', 'last-switch does not allow this rollback: ' + repr(last))
+        refs = json.loads(before[2])
+        require(set(refs) == {MAIN, PAGES} and gate.api('/git/ref/heads/gh-pages')['object']['sha'] == refs[PAGES],
+                'remote gh-pages differs from refs.json')
+        live = json.loads(gate.git_bytes('show', f'{refs[PAGES]}:build-info.json'))['source_commit']
+        require(live == old or (mode == 'rollback' and live == target), f'published source_commit is {live}')
+
+        gate.verify_main(target)  # fetches main
+        tip = git('rev-parse', 'FETCH_HEAD')
+        git('merge-base', '--is-ancestor', refs[MAIN], tip)
+        entries = [git('ls-tree', '--full-tree', sha, '--', 'tg.db') for sha in (refs[MAIN], tip, target)]
+        require(entries[0] == entries[1] and entries[2].startswith('100644 blob '), 'unexpected tg.db entry in Git')
+        if mode == 'switch':
+            git('merge-base', '--is-ancestor', old, target)
+        run_id, check_id = gate.verify_checks(target)
+        added = gate.git_bytes('diff', '--name-only', '--no-renames', '--diff-filter=A', '-z', old, target).split(b'\0')
+        require(not any(p and os.path.lexists(os.path.join(os.fsencode(CO), p)) for p in added),
+                'a local ignored file is in the way of a new tracked file')
+        window()
+        check(old, before)
+        print(f'PRECHECK_OK OLD_SHA={old} TARGET={target} workflow_run={run_id} check_run={check_id}', flush=True)
+
+        signals = (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)
+        for number in signals:
+            signal.signal(number, interrupted)
+        try:
+            write(LAST, f'{mode} {old} {target}\n')
+            set_code(target)
+            write(STATE / 'code-sha', target + '\n')
+            check(target, before)
+            for number in signals:
+                signal.signal(number, signal.SIG_IGN)
+        except BaseException as error:
+            for number in signals:
+                signal.signal(number, signal.SIG_IGN)
+            say(f'FAILED: {repr(error)}; restoring {old}')
+            try:
+                set_code(old)
+                if gate.read_target(owner) != old:
+                    write(STATE / 'code-sha', old + '\n')
+                if last is not None:
+                    write(LAST, last)
+                elif os.path.lexists(LAST):
+                    LAST.unlink()
+                check(old, before)
+            except BaseException as second:
+                say(f'FREEZE: {repr(second)}; keep everything as is and report')
+                return 3
+            say(f'RECOVERED HEAD=code-sha={old}')
+            return 2
+        say(f'{mode.upper()}_OK HEAD=code-sha={target}; previous={old}')
+        return 0
+
+try:
+    sys.exit(main(*sys.argv[1:]))
+except gate.Locked:
+    print('LOCKED: publish or translate is running; nothing changed', file=sys.stderr)
+    sys.exit(75)
+except Exception as error:
+    print(f'REFUSED: {error}; version unchanged', file=sys.stderr)
+    sys.exit(1)
+PY
+```
+
+**3. 换版**（`:15–:35` 内）：
+
+```sh
+TARGET=<获批的 40 位合并提交 SHA>
+/usr/bin/python3 -I "$SWITCH" switch "$TARGET"; echo "rc=$?"
+```
+
+脚本在锁内实录 `OLD_SHA`，并把 `switch OLD_SHA TARGET` 写入 `release-selection/last-switch`（0600）供回退使用。把输出的两个 SHA 记进回报。
+
+| 退出码 | 含义 | 怎么办 |
+| --- | --- | --- |
+| 0 | `SWITCH_OK` / `ROLLBACK_OK` | 等下一个 `:05` 自然发布，做[健康检查](#上线只读健康检查) |
+| 75 | 锁被占，零改动 | 发布常跑到 `:20` 前后，翻译 `:20` 启动；窗口内稍后重试，不要删锁文件 |
+| 1 | 预检拒绝，代码和 `code-sha` 都没动 | 按提示处理；有 `HALT`、版本不一致时停下报告，不自行修 |
+| 2 | 中途失败，代码和 `code-sha` 已恢复为 `OLD_SHA` | 报告原因，查清前不重试 |
+| 3 | `FREEZE`，恢复也没能核实 | 保留现场，「🙋等阿欢」 |
+
+若进程被强杀或断电，没有输出结果，也按 `FREEZE` 处理：代码与 `code-sha` 不一致时，门禁会拒绝发布。
 
 ## 回退
 
-- **切换过程中失败：** 留在原持锁 shell，核对 detached HEAD、磁盘 plist、已加载参数（或已确认暂卸）与刚才执行到的步骤相符。出现记录的 `OLD_SHA` 和本次 `TARGET` 以外的版本，或任务状态不明，立即冻结。如果已经尝试装回，先在锁内确认状态；只在可安全确认的情况下把同一任务暂卸并核实。任务停稳后，用第 5 步（把 `TARGET` 设为 `OLD_SHA`）恢复除 `tg.db` 外的工作树、索引和 detached HEAD，即便 HEAD 没变也要恢复可能部分写入的代码。放回原 plist；先按第 5–6 步核对数据库元数据、检查点、HEAD 和磁盘 plist，再装回原任务。只有核实实际加载的 `--code-sha` 为 `OLD_SHA` 后才释放锁。
-- **上线后健康检查失败：** 立即报告，按换版第 1 步取得同一把锁。使用换版前保存的两个完整 SHA 和原 plist 备份。回退时，第 2 步的版本核对改用以下条件：detached HEAD 和已加载的 `--code-sha` 均须等于本次 `TARGET`，磁盘 plist 的 `--code-sha` 也须等于 `TARGET`，原备份须对应 `OLD_SHA`。公网 `source_commit` 可为 `OLD_SHA` 或本次 `TARGET`；其它值或无法核实就冻结。公网仍为旧版时即可在锁内回退，无须等待新版先发布。
-- 两种允许的公网状态都须通过第 2 步其余检查，包括无其它写入者、挂起推送或 `HALT`，检查点与远端 ref 可核对。按第 3 步记录本次回退开始时的数据库元数据和检查点指纹，核对数据路径与工作树。保留换版前的 `OLD_SHA` 原 plist 备份，不用本次磁盘 plist 覆盖它；核验原备份后，再按第 4 步的 `bootout` 和 `print` 暂卸并确认任务停稳。第 5 步两条命令的目标均使用已记录的 `OLD_SHA`。核对同一步的全部数据不变量，恢复原 plist，再按第 6 步检查并装回任务，确认 HEAD 和实际加载参数都为 `OLD_SHA` 后释放锁。等原定时任务自然发布，再核验 `OLD_SHA`。不回灌数据，不重置远端引用。
-- 拿不到锁、终端断开后状态不明、出现 `HALT`、检查点变化或无法确认未碰数据时，保留现场，立即用「🙋等阿欢」报告。健康检查失败最多回退一次；回退失败或回退后核验仍失败时不重复尝试。
+- **换版中途失败**：脚本已在锁内自动恢复，见上表退出码 2、3。
+- **上线后健康检查失败**：立即报告，在 `:15–:35` 内重做第 1、2 步，然后执行下面的命令。不必等新版先发布；公网包是 `OLD_SHA` 或 `TARGET` 都可以回退。
+
+  ```sh
+  cat /Users/kwin/projects/shiguang-news-publish/release-selection/last-switch
+  OLD_SHA=<上一行输出 switch OLD_SHA TARGET 的第二列，须与换版时的回报一致>
+  /usr/bin/python3 -I "$SWITCH" rollback "$OLD_SHA"; echo "rc=$?"
+  ```
+
+  只能退回最近一次换版前的版本，且只能退一次。只回代码，不回灌数据，不重置远端引用。然后等下一个 `:05` 自然发布，按 `OLD_SHA` 做健康检查。
+- 回退失败，或回退后健康检查仍失败：不重复尝试，保留现场，「🙋等阿欢」。
 
 ## 上线只读健康检查
 
-等待现有定时发布和接收流程完成。确认该轮 `published main=…` 和发布校验成功、公网首页正常；查看同一 `gh-pages` 提交的 `build-info.json`，其 `source_commit` 必须等于切换后的目标（回退时是 `OLD_SHA`），且公网 `data/meta.json` 与这个提交的 `rebang/data/meta.json` 逐字节一致。只读核验，不写数据、不重启、不读凭据。未核实不报已上线或已恢复；把核验结果和合并提交号回报给小玉米。
+等换版后的下一个 `:05` 轮次跑完（通常 `:20` 前后），再等接收端同步公网（通常 `:40` 前后）。公网没有 `build-info.json`（404），版本要看 `gh-pages` 根目录的那一份；发布工作区不更新 `origin/gh-pages`，所以按远端 SHA 取：
+
+```sh
+BASE=/Users/kwin/projects/shiguang-news-publish
+grep -E '^(A-61 verified|published main=)' "$BASE/log/publish.log" | tail -2
+tail -3 "$BASE/log/publish.err.log" | cut -c1-200
+PAGES=$(git ls-remote https://github.com/kwinweng/shiguang-hot.git refs/heads/gh-pages | cut -f1); echo "gh-pages=$PAGES"
+git -C "$BASE/checkout" show "${PAGES}:build-info.json" | grep -E 'source_commit|built_at'
+curl -fsS https://news.kwinweng.com/data/meta.json | cmp - <(git -C "$BASE/checkout" show "${PAGES}:rebang/data/meta.json") && echo META_MATCH
+curl -sS -o /dev/null -w 'home=%{http_code}\n' https://news.kwinweng.com/
+ls "$BASE/checkout/.git/mac-publish/HALT" 2>/dev/null || echo NO_HALT
+```
+
+通过条件：`A-61 verified sha=` 和 `source_commit` 都等于本次目标（回退时为 `OLD_SHA`），`published main=… gh-pages=` 等于 `$PAGES`，`built_at` 晚于换版时间，并出现 `META_MATCH`、`home=200`、`NO_HALT`。只有 `META_MATCH` 没出现时，是接收端还没同步（约每 20 分钟一次，见 `deploy/news-sync.timer`），通常到 `:45` 前后再查；到下一个 `:05` 仍不匹配，发布器会拒绝该轮，立即报告。只读核验，不写数据、不重启、不读凭据。未核实不报已上线或已恢复；把结果和合并提交号回报给小玉米。
 
 ## 贴给 Mini 本机 T3 的切换指令（获批后才执行）
 
