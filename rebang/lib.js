@@ -32,17 +32,26 @@
     const p = parts(d);
     return `${p.month}月${p.day}日 ${p.hour}:${p.minute}`;
   }
+  /** 列表绝对时间（北京时间）：当年省略年份「11月15日 20:42」，跨年自动补齐「2025年12月31日 23:59」 */
+  function fmtListTime(v, now) {
+    const d = toDate(v); if (!d) return '';
+    const ref = now ? toDate(now) : new Date();
+    if (!ref) return fmtFull(d);
+    return parts(d).year === parts(ref).year ? fmtTime(d) : fmtFull(d);
+  }
   /** 顶栏「刷新于」：同一天只写时间（日期左上角已经写了），跨天才带日期 */
   function fmtRefreshed(v, now) {
     const d = toDate(v); if (!d) return '';
     const p = parts(d);
     return beijingDate(d) === beijingDate(now || new Date()) ? `${p.hour}:${p.minute}` : `${p.month}月${p.day}日 ${p.hour}:${p.minute}`;
   }
-  /** 列表里的时间（v16）：1 小时内「N 分钟前」，24 小时内「N 小时前」，再早写「11月15日 20:42」 */
+  /** 列表里的时间（v16）：1 小时内「N 分钟前」，24 小时内「N 小时前」，再早当年写「11月15日 20:42」、跨年写「2025年12月31日 23:59」 */
   function fmtWhen(v, now) {
     const d = toDate(v); if (!d) return '';
-    const m = Math.floor(((now ? toDate(now) : new Date()) - d) / 60000);
-    if (m < 0 || m >= 24 * 60) return fmtTime(d);
+    const ref = now ? toDate(now) : new Date();
+    if (!ref) return fmtFull(d);
+    const m = Math.floor((ref - d) / 60000);
+    if (m < 0 || m >= 24 * 60) return fmtListTime(d, ref);
     if (m < 1) return '刚刚';
     if (m < 60) return m + ' 分钟前';
     return Math.floor(m / 60) + ' 小时前';
@@ -443,15 +452,15 @@
     if (!Number.isFinite(t) || t <= 0) return '';
     return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
   }
-  /** 推文媒体九宫格。视频/GIF 显示封面 + 播放标；data-media-list 带完整媒体清单（类型、地址、封面），
-   *  点开后在全屏查看里直接播放；data-origin 是原帖链接，播放失败时给用户兜底 */
+  /** 推文媒体九宫格（最多直接排布 9 格，超 9 张在第 9 格标 +N）。视频/GIF 显示封面 + 播放标；
+   *  data-media-list 带完整媒体清单（类型、地址、封面），点开后在全屏查看器里可全量左右翻看与播放；data-origin 是原帖链接。 */
   function mediaGrid(media, origin) {
     if (!media || !media.length) return '';
     const list = media.filter(m => m && (m.url || m.preview_url));
     if (!list.length) return '';
-    const show = list.slice(0, 4);
-    const extra = list.length > 4 ? list.length - 4 : 0;
-    const n = list.length >= 5 ? 5 : show.length;
+    const show = list.slice(0, 9);
+    const extra = list.length > 9 ? list.length - 9 : 0;
+    const n = show.length;
     const all = list.map(m => m.preview_url || m.url);
     const items = list.map(m => {
       const vid = (m.type === 'video' || m.type === 'gif' || m.type === 'youtube') && m.url;
@@ -484,7 +493,7 @@
       const text = c.text_zh || c.text;
       const like = Number.isInteger(c.like) ? `<span class="meta c-like">${ICO.like}${esc(fmtN(c.like))}</span>` : '';
       const mt = c.text_zh ? '<span class="mt-badge">机器翻译</span>' : '';
-      return `<div class="comment">${avatar(c.avatar, 'av')}<div class="c-main"><div class="nm c-nm">${esc(c.display_name || c.handle)} <span class="meta">@${esc(c.handle)}${c.published_at ? ' · ' + esc(fmtTime(c.published_at)) : ''}</span>${like}${mt}</div><div class="t-body">${esc(text)}</div></div></div>`;
+      return `<div class="comment">${avatar(c.avatar, 'av')}<div class="c-main"><div class="nm c-nm">${esc(c.display_name || c.handle)} <span class="meta">@${esc(c.handle)}${c.published_at ? ' · ' + esc(fmtListTime(c.published_at)) : ''}</span>${like}${mt}</div><div class="t-body">${esc(text)}</div></div></div>`;
     }).join('')}</div>`;
   }
   /** 博主列表里文章类帖子的封面缩略图（放在右边）；带媒体的帖子改在正文下面用 mediaGrid 多格显示（样页 A） */
@@ -503,13 +512,38 @@
     const original = d.orig.body || d.orig.summary || (preview ? d.orig.title : '');
     return `<div class="t-tools">${badge}<button type="button" class="orig-btn" aria-expanded="false" data-orig="${esc(key)}">看原文</button></div><div class="orig" data-orig-box="${esc(key)}">${esc(original)}</div>`;
   }
+  function safeHttpUrl(u) {
+    return typeof u === 'string' && /^https?:\/\//i.test(u.trim()) ? u.trim() : '';
+  }
+  function quoteAvatar(src, name) {
+    if (src) return `<img class="q-av" src="${esc(src)}" alt="" loading="lazy">`;
+    const ch = Array.from(String(name || '?').trim())[0] || '?';
+    return `<span class="q-av q-av-letter" aria-hidden="true">${esc(ch)}</span>`;
+  }
+  function isBloggerForward(b) {
+    return !!(b && b.quote && b.quote.kind === 'forward');
+  }
   function postQuote(b, compact = false) {
     const q = b.quote;
     if (!q) return '';
-    const who = esc(q.display_name || q.handle);
-    const meta = [atHandle(b.platform, q.handle), q.published_at ? esc(fmtTime(q.published_at)) : ''].filter(Boolean).join(' · ');
-    const author = compact ? `<div class="nm">${who}${meta ? ` <span class="meta">${meta}</span>` : ''}</div>` : `<div class="hd">${avatar(q.avatar, 'av')}<div><div class="nm">${who}</div><div class="meta">${meta}</div></div></div>`;
-    return `<div class="quote">${author}<div class="t-body">${esc(q.text)}</div></div>`;
+    const name = q.display_name || q.handle || '';
+    const who = esc(name);
+    const meta = [atHandle(b.platform, q.handle), q.published_at ? esc(compact ? fmtListTime(q.published_at) : fmtFull(q.published_at)) : ''].filter(Boolean).join(' · ');
+    const qAv = quoteAvatar(q.avatar, name);
+    const author = compact
+      ? `<div class="q-hd">${qAv}<div class="nm">${who}${meta ? ` <span class="meta">${meta}</span>` : ''}</div></div>`
+      : `<div class="hd">${qAv}<div><div class="nm">${who}</div>${meta ? `<div class="meta">${meta}</div>` : ''}</div></div>`;
+    const origin = safeHttpUrl(q.url);
+    if (q.translation_pending === true) {
+      const open = origin ? `<a class="q-open-inline" href="${esc(origin)}" target="_blank" rel="noopener" data-quote-link>打开原帖 ›</a>` : '';
+      return `<div class="quote is-pending">${author}<div class="q-pending"><span>原帖翻译中</span>${open}</div></div>`;
+    }
+    const text = q.text_zh || q.text || '';
+    const mt = q.text_zh ? '<span class="tag mt-badge" title="机器翻译">译</span>' : '';
+    const body = text ? `<div class="t-body">${esc(text)}</div>` : '';
+    const grid = mediaGrid(q.media, origin);
+    const open = !compact && origin ? `<a class="q-open" href="${esc(origin)}" target="_blank" rel="noopener" data-quote-link>打开原帖 ›</a>` : '';
+    return `<div class="quote${q.kind === 'forward' ? ' is-fwd' : ''}">${author}${mt}${body}${grid}${open}</div>`;
   }
   function bloggerPlatformLabel(platform, name) {
     if (platform === 'telegram') return '电报';
@@ -525,6 +559,7 @@
   function postTime(value, format) {
     return typeof value === 'string' && value.trim() ? format(value) : '';
   }
+  function hasMetric(v) { return Number.isInteger(v) && v >= 0; }
   function postRowHTML(item, platformName) {
     const b = item.blogger || {};
     const telegram = b.platform === 'telegram';
@@ -539,12 +574,18 @@
     const link = label => `<a href="${esc(itemHash(item.id))}" data-bl-item>${esc(label)}</a>`;
     const longTitle = breathe && Array.from(d.title).length > 32;
     const expand = longTitle ? '<button type="button" class="title-expand" data-title-expand aria-expanded="false">展开标题</button>' : '';
-    const main = telegram && isBareForward(item) ? `<div class="fwd-tag">${link('转发')}</div>` : d.title ? `<h3 class="b-title">${link(d.title)}</h3>${expand}${text ? `<p class="b-sum">${esc(text.slice(0, 300))}</p>` : ''}` :
-      `<p class="b-text">${link(text.slice(0, 400) || NO_SUMMARY)}</p>`;
+    const longBody = breathe && Array.from(text).length > 140;
+    const bodyExpand = longBody ? '<button type="button" class="body-expand" data-body-expand aria-expanded="false">展开全文</button>' : '';
+    const bareBloggerFwd = !telegram && isBloggerForward(b);
+    const main = (telegram && isBareForward(item)) || bareBloggerFwd ? `<div class="fwd-tag">${link('转发')}</div>` : d.title
+      ? `<h3 class="b-title">${link(d.title)}</h3>${expand}${text ? `<p class="b-sum">${esc(longBody ? text : text.slice(0, 300))}</p>${bodyExpand}` : ''}`
+      : `<p class="b-text">${link((longBody ? text : text.slice(0, 400)) || NO_SUMMARY)}</p>${bodyExpand}`;
     const m = b.metrics || {};
-    const like = Number.isInteger(m.like) ? `<span class="n">${ICO.like}${fmtN(m.like)}</span>` : '';
-    const reply = Number.isInteger(m.reply) ? `<span class="n">${ICO.reply}${fmtN(m.reply)}</span>` : '';
-    const metrics = like || reply ? `<span class="metrics">${like}${reply}</span>` : '';
+    const metricItems = [['reply', '回复'], ['repost', '转发'], ['like', '点赞']]
+      .filter(([k]) => hasMetric(m[k]))
+      .map(([k, lbl]) => `<span class="n" data-metric="${k}" aria-label="${lbl} ${esc(fmtN(m[k]))}">${ICO[k]}${fmtN(m[k])}</span>`)
+      .join('');
+    const metrics = metricItems ? `<span class="metrics">${metricItems}</span>` : '';
     const name = b.display_name || b.handle || item.source_name;
     const profile = b.platform && b.handle ? ` data-plat-of="${esc(b.platform)}" data-person="${esc(b.handle)}"` : '';
     const av = telegram && !b.avatar ? `<span class="bl-avatar bl-letter" aria-hidden="true">${esc(Array.from(name || '?')[0])}</span>` : bloggerAvatar(b.avatar);
@@ -553,13 +594,14 @@
     const mt = postTranslation(d, `${item.id}-bl`, `<span class="tag mt-badge" title="${esc(d.label)}">译</span>`, item.subscription_preview === true);
     const cover = telegram && breathe && item.image?.url ? [{type: 'image', ...item.image}] : [];
     const grid = mediaGrid(media?.length ? media : cover, item.url);
-    const th = grid ? '' : postThumbHTML(item);
+    const hasQuoteMedia = !!(b.quote && Array.isArray(b.quote.media) && b.quote.media.length);
+    const th = (grid || hasQuoteMedia) ? '' : postThumbHTML(item);
     const quote = telegram ? quoteCardHTML(item, false) : postQuote(b, true);
     const engagement = telegram ? tgStatsHTML(item, false) : metrics;
     const videoNote = tg.video_unavailable ? '<span class="bl-video-note">视频 · 前往电报观看</span>' : '';
     const label = (telegram || platformName) && bloggerPlatformLabel(b.platform, platformName);
     const when = postTime(item.published_at, fmtWhen);
-    return `<article class="tweet brow${th || grid ? '' : ' noimg'}${breathe ? ' breathing-card' : ''}${telegram ? ' tg-post' : ''}" data-id="${esc(item.id)}">${face}<div class="b-main">
+    return `<article class="tweet brow${th || grid || hasQuoteMedia ? '' : ' noimg'}${breathe ? ' breathing-card' : ''}${telegram ? ' tg-post' : ''}" data-id="${esc(item.id)}">${face}<div class="b-main">
       <div class="bl-who">${who}${b.verified ? `<span class="blue" title="认证">${ICO.check}</span>` : ''}${label ? `<span class="bl-platform">${esc(label)}</span>` : ''}${when ? `<time datetime="${esc(item.published_at)}">${esc(when)}</time>` : ''}<button type="button" class="bl-more" data-bl-menu aria-label="帖子菜单">${icon('ellipsis')}</button></div>
       <div class="bl-content"><div>${main}</div>${th}</div>${grid}${videoNote}${mt}${quote}${engagement}</div></article>`;
   }
@@ -568,17 +610,19 @@
     if (clamp) return postRowHTML(item);
     const b = item.blogger || {};
     const d = display(item);
-    const text = d.body || d.summary;
+    const bareFwd = isBloggerForward(b);
+    const text = bareFwd ? '' : (d.body || d.summary);
     const tools = postTranslation(d, `${item.id}-d`, `<span class="t-badge">${esc(d.label)}</span>`, item.subscription_preview === true);
     const quote = postQuote(b);
     const cm = xCommentsHTML(item, false);
     const m = b.metrics || {};
-    const metric = (k) => (Number.isInteger(m[k]) ? `<span>${ICO[k]}${fmtN(m[k])}<em>${({reply: '回复', repost: '转发', like: '点赞'})[k]}</em></span>` : '');
-    const metrics = ['reply', 'repost', 'like'].some(k => Number.isInteger(m[k])) ? `<div class="metrics">${metric('reply')}${metric('repost')}${metric('like')}</div>` : '';
+    const metric = (k) => (hasMetric(m[k]) ? `<span data-metric="${k}">${ICO[k]}${fmtN(m[k])}<em>${({reply: '回复', repost: '转发', like: '点赞'})[k]}</em></span>` : '');
+    const metrics = ['reply', 'repost', 'like'].some(k => hasMetric(m[k])) ? `<div class="metrics">${metric('reply')}${metric('repost')}${metric('like')}</div>` : '';
     const extra = ['view', 'bookmark', 'quote'].filter(k => Number.isInteger(m[k]) && m[k]).map(k => ({view: '浏览 ', bookmark: '收藏 ', quote: '引用 '}[k] + fmtN(m[k])));
-    const title = d.title ? `<div class="b-title">${esc(d.title)}</div>` : '';
-    const when = postTime(item.published_at, fmtTime);
-    return `<article class="tweet${breathingCard(b) ? ' breathing-detail' : ''}" data-id="${esc(item.id)}"><div class="hd">${avatar(b.avatar)}<div style="flex:1;min-width:0"><div class="nm">${esc(b.display_name || b.handle)} ${b.verified ? `<span class="blue" title="认证">${ICO.check}</span>` : ''}</div><div class="meta">${[atHandle(b.platform, b.handle), esc(when)].filter(Boolean).join(' · ')}</div></div></div>${title}<div class="t-body">${esc(text)}</div>${tools}${mediaGrid(b.media, item.url)}${quote}${metrics}${extra.length ? `<div class="detail-meta">${extra.map(esc).join(' · ')}</div>` : ''}${cm}</article>`;
+    const title = !bareFwd && d.title ? `<div class="b-title">${esc(d.title)}</div>` : '';
+    const bodyEl = bareFwd ? '<div class="fwd-tag">转发</div>' : (text ? `<div class="t-body">${esc(text)}</div>` : '');
+    const when = postTime(item.published_at, fmtFull);
+    return `<article class="tweet${breathingCard(b) ? ' breathing-detail' : ''}" data-id="${esc(item.id)}"><div class="hd">${avatar(b.avatar)}<div style="flex:1;min-width:0"><div class="nm">${esc(b.display_name || b.handle)} ${b.verified ? `<span class="blue" title="认证">${ICO.check}</span>` : ''}</div><div class="meta">${[atHandle(b.platform, b.handle), esc(when)].filter(Boolean).join(' · ')}</div></div></div>${title}${bodyEl}${tools}${mediaGrid(b.media, item.url)}${quote}${metrics}${extra.length ? `<div class="detail-meta">${extra.map(esc).join(' · ')}</div>` : ''}${cm}</article>`;
   }
   /** 历史/收藏/搜索通用行 */
   function rowHTML(item) {
@@ -587,7 +631,7 @@
     const img = real || (item.blogger && item.blogger.avatar) || '';
     const who = item.kind === 'post' ? (item.blogger.display_name || item.blogger.handle) : item.source_name;
     const title = d.title || d.summary;
-    return `<article class="row-item${img ? '' : ' noimg'}" data-id="${esc(item.id)}">${img ? `<img src="${esc(img)}" alt="" loading="lazy"${real ? ` data-zoom="${esc(real)}"` : ''}>` : ''}<div><div class="src">${esc(who)} · ${esc(fmtTime(item.published_at))}</div><h3>${esc(title)}</h3></div></article>`;
+    return `<article class="row-item${img ? '' : ' noimg'}" data-id="${esc(item.id)}">${img ? `<img src="${esc(img)}" alt="" loading="lazy"${real ? ` data-zoom="${esc(real)}"` : ''}>` : ''}<div><div class="src">${esc(who)} · ${esc(fmtListTime(item.published_at))}</div><h3>${esc(title)}</h3></div></article>`;
   }
   /** 深链：#/item/<urlencoded id>（push-0830 私聊稿）与旧式 #item-<id> */
   function parseItemHash(hash) {
@@ -621,8 +665,8 @@
     return safeBot === null ? null : {appH: null, safeBot};
   }
 
-  const Lib = {TZ, NO_SUMMARY, NO_BODY, BODY_PENDING, HOT_FAIL, esc, beijingDate, fmtTime, fmtWhen, fmtFull, dayLabel, fmtDay, fmtRefreshed, fmtN, display, articleBlocks, isWebNews, thumbOk, coverOk, excerpt, setSourcePlatforms,
-    tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, blocksHTML, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, bloggerPlatformLabel, comparePosts, xCommentsHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry};
+  const Lib = {TZ, NO_SUMMARY, NO_BODY, BODY_PENDING, HOT_FAIL, esc, beijingDate, fmtTime, fmtListTime, fmtWhen, fmtFull, dayLabel, fmtDay, fmtRefreshed, fmtN, display, articleBlocks, isWebNews, thumbOk, coverOk, excerpt, setSourcePlatforms,
+    tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, isBloggerForward, postQuote, blocksHTML, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, bloggerPlatformLabel, comparePosts, xCommentsHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry};
   if (typeof module !== 'undefined' && module.exports) module.exports = Lib;
   else root.RebangLib = Lib;
 })(typeof window !== 'undefined' ? window : globalThis);
