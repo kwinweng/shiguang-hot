@@ -615,7 +615,7 @@ class SiteBrowserTests(unittest.TestCase):
                 self.assertNotIn('cover', rows.nth(1).get_attribute('class').split(), '240px 缩略图不铺满')
                 self.assertIn('tiny', rows.nth(2).locator('.thumb').get_attribute('class').split())
                 self.assertNotIn('cover', rows.nth(3).get_attribute('class').split(), '没量到先放小图')
-                self.assertLessEqual(rows.nth(0).locator('.thumb').bounding_box()['height'], 240.5)
+                self.assertLessEqual(rows.nth(0).locator('.thumb').bounding_box()['height'], (200.5 if width >= 600 else 160.5), '大图限高：桌面 200 / 手机 160')
                 rows.nth(3).evaluate("e => e.scrollIntoView({block: 'center'})")
                 page.wait_for_timeout(200)
                 tops = "[...document.querySelectorAll('.ch-sec[data-ch=current] .feed-row')].slice(0, 5).map(e => Math.round(e.getBoundingClientRect().top))"

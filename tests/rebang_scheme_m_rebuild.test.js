@@ -198,3 +198,9 @@ test('热评条：抓到的少于原帖总数时写「原帖 N 条」，齐了�
   const full = {...post, blogger: {...post.blogger, metrics: {reply: 1}}};
   assert.match(L.postRowHTML(full, '微博'), /查看全部 1 条评论/);
 });
+
+test('新闻大图限高：桌面 200px、手机 160px（阿欢 item 117 e1674）', () => {
+  assert.match(css, /\.feed-row\.cover \.thumb\{width:100%;max-height:200px;/);
+  assert.match(css, /@media \(width < 600px\)\{\s*\.feed-row\.cover \.thumb\{max-height:160px\}/);
+  assert.doesNotMatch(css, /max-height:240px/);
+});

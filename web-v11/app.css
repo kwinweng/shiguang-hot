@@ -268,7 +268,7 @@ html.app-fullscreen .app{bottom:auto;height:var(--app-h)}
 .feed-row .sum{margin:6px 0 0;font-size:14.8px;line-height:1.65;color:var(--foreground-soft);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .feed-row .sum.none{-webkit-line-clamp:1;font-size:var(--text-sm2);color:var(--muted-foreground-2)}
 .feed-row .sum .more{font-size:12.5px;font-weight:500;color:var(--muted-foreground);white-space:nowrap}
-/* 小图放右侧 104×76；大图全宽、限高 240px、居中圆角；每格内描边防白底图融进白卡 */
+/* 小图放右侧 104×76；大图全宽、限高 200px（手机 160px）、居中圆角；每格内描边防白底图融进白卡 */
 .f-body{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:14px;align-items:start}
 .feed-row.noimg .f-body{display:block}
 .thumb{position:relative;overflow:hidden;background:var(--muted);border:1px solid var(--media-line)}
@@ -276,7 +276,7 @@ html.app-fullscreen .app{bottom:auto;height:var(--app-h)}
 .f-body .thumb{width:104px;height:76px;border-radius:11px;margin-top:2px}
 /* 比小图框还小的图（头像、图标、小视频封面）按原大小居中，不放大 */
 .f-body .thumb.tiny img{object-fit:scale-down}
-.feed-row.cover .thumb{width:100%;max-height:240px;margin-top:10px;border-radius:12px}
+.feed-row.cover .thumb{width:100%;max-height:200px;margin-top:10px;border-radius:12px}
 .feed-row.cover .thumb img{position:absolute;inset:0}
 .feed-row .thumb.video{background:var(--media-dark)}
 .vid-badge{position:absolute;left:6px;top:6px;padding:1px 6px;border-radius:6px;background:var(--media-badge-bg);color:var(--on-media);font-size:var(--text-2xs);font-weight:600;line-height:1.5;pointer-events:none}
@@ -782,6 +782,7 @@ html.app-fullscreen .health-view{bottom:auto;height:var(--app-h)}
 }
 /* 档 2：手机（<600px）——新闻 / 博主卡统一「顶部 32px 头像眉标 + 全宽正文与配图」，释放左侧头像列 */
 @media (width < 600px){
+  .feed-row.cover .thumb{max-height:160px}
   .tweet.brow{grid-template-columns:32px minmax(0,1fr);column-gap:10px;padding:14px 15px 6px}
   .brow .av-wrap{width:32px;height:32px}
   .brow .b-main{display:contents}

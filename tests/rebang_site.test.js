@@ -349,7 +349,7 @@ test('博主合流沿用建站顺序，不把同一毫秒内不同微秒当成�
 test('A2：够大的新闻配图放标题上方，视频只标「视频」不自动播；偏小的图（头像、图标一类）不放大', () => {
   const big = L.feedRowHTML({...base, image: {url: 'media/a.webp', width: 1280, height: 720}, tg: {media: [{type: 'video'}]}});
   assert.match(big, /<article class="feed-row cover"/);
-  // 方案 M 选项 A：眉标 → 全宽标题与摘要 → 限高 240px 的大图
+  // 方案 M 选项 A：眉标 → 全宽标题与摘要 → 限高 200px 的大图
   assert.ok(big.indexOf('class="f-meta"') < big.indexOf('<h3>') && big.indexOf('<h3>') < big.indexOf('class="thumb video"'), '眉标在上、大图在标题与摘要下方');
   assert.match(big, /<span class="vid-badge">视频<\/span>/);
   assert.doesNotMatch(big, /<video|autoplay/);
