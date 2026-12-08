@@ -94,11 +94,42 @@ def native_summary(item):
     return _all_chinese([item.get('summary')])
 
 
-def _native_body_chunk_ok(text):
+# Sources written in Chinese by their author. Only these may keep bracketed English term glosses.
+_NATIVE_CHINESE_SOURCES = frozenset({'chattymoney'})
+# Exact terms allowed as a gloss: 中文（money market fund） or （中文，restricted stock units）.
+# 新术语须人工确认是术语、不是句子后，再往这里加一行；不要改成按词数或大小写猜。
+_NATIVE_GLOSS_TERMS = (
+    'money market account',
+    'money market fund',
+    'restricted stock units',
+)
+_TERM_GLOSS = re.compile(
+    r'(?:(?<=[㐀-鿿])[（(]|[（(][㐀-鿿]+[，,] ?)(?:' + '|'.join(map(re.escape, _NATIVE_GLOSS_TERMS)) + r')[）)]')
+_CHINESE_SENTENCE = re.compile(r'[^。！？]*[。！？]?')
+_OTHER_SCRIPT = re.compile(r'[\u0370-\u1dff\u3040-\u30ff\uac00-\ud7af]{2,}')
+_MAX_GLOSSES_PER_SENTENCE = 2
+_MIN_HAN_PER_LATIN_WORD = 2
+
+
+def _glossed_chinese_line(line):
+    """Chinese line whose only extra English is listed term glosses, each inside a finished, mostly Chinese sentence."""
+    plain = _URL.sub('', line)
+    for sentence in _CHINESE_SENTENCE.findall(plain):
+        glosses = len(_TERM_GLOSS.findall(sentence))
+        if glosses and (sentence[-1] not in '。！？' or glosses > _MAX_GLOSSES_PER_SENTENCE
+                        or len(_HAN.findall(sentence)) < _MIN_HAN_PER_LATIN_WORD * len(_LATIN_WORD.findall(sentence))):
+            return False
+    return chinese_text(_TERM_GLOSS.sub('（）', plain))
+
+
+def _native_body_chunk_ok(text, *, native_source=False):
     if not has_text(text):
         return True
     lines = [line for line in text.splitlines() if has_text(line)]
-    return bool(lines) and all(chinese_text(line) or _is_native_passthrough_block(line) for line in lines)
+    if native_source and any(_OTHER_SCRIPT.search(_URL.sub('', line)) for line in lines):
+        return False
+    return bool(lines) and all(chinese_text(line) or _is_native_passthrough_block(line)
+                               or (native_source and _glossed_chinese_line(line)) for line in lines)
 
 
 def native_body(item):
@@ -107,7 +138,8 @@ def native_body(item):
     non_empty = [text for text in texts if has_text(text)]
     if not non_empty:
         return True
-    if not all(_native_body_chunk_ok(text) for text in non_empty):
+    native_source = item.get('source_id') in _NATIVE_CHINESE_SOURCES
+    if not all(_native_body_chunk_ok(text, native_source=native_source) for text in non_empty):
         return False
     if all(not any(ch.isalpha() for ch in _URL.sub('', text)) for text in non_empty):
         return True
@@ -213,6 +245,23 @@ def public_item(item):
         localized['body_pending'] = True
         projection['web_body_pending'] = True
     return {**projection, 'lang': web_language(item), 'translated': True, 'translation': localized}
+
+
+# Liberty Street's own footer: heading, one citation line ending in its DOI, then the "BibTeX: View" link.
+# The heading may be translated; the other two lines must match the publisher's format exactly.
+_LIBERTY_CITATION = re.compile(
+    r'(?:^|\n)[ \t]*(?:How to cite this post|如何引用[^\n。：:]{1,8})[ \t]*[:：]?[ \t]*\n\s*'
+    r'[^\n“”]{1,300}“[^\n“”]{1,300}”[ \t]*Federal Reserve Bank of New York[ \t]+Liberty Street Economics,[ \t]*'
+    r'[A-Z][a-z]+ \d{1,2}, \d{4},[ \t]*https://doi\.org/10\.59576/lse\.\d{8}[a-z]?[ \t]*\n\s*'
+    r'BibTeX:[ \t]*View[ \t]*\|?[ \t]*(?=\n|\Z)')
+
+
+def strip_liberty_citation(text):
+    """Drop the Liberty Street "How to cite" footer from source or translated text; otherwise return it unchanged."""
+    if not isinstance(text, str) or 'BibTeX:' not in text:
+        return text
+    cleaned, count = _LIBERTY_CITATION.subn('', text)
+    return re.sub(r'\n{3,}', '\n\n', cleaned).strip() if count else text
 
 
 _FENCED_CODE = re.compile(r'(?m)^[ \t]*```[^\n]*\n[\s\S]*?^[ \t]*```[ \t]*$')
@@ -1175,6 +1224,8 @@ def site_item(item):
         return None
     tr = item.get('translation') if item.get('translated') is True else None
     tr = tr if isinstance(tr, dict) else {}
+    if item.get('source_id') == 'liberty-street-economics' and tr.get('body'):
+        tr = {**tr, 'body': strip_liberty_citation(tr['body'])}
     untitled = not source_title and item['kind'] == 'post'
     web = is_web_news(item)
     placeholder = source_body.strip() == '正文待译'
