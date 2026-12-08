@@ -13,6 +13,9 @@
 在同一事务内验证状态、领取整批；提交后直接发送，不再做独立验票。
 提交前已回填的条目不发；提交后的回填只使迟到回包失效，不保证取消外部发送。
 提交至发送之间若进程崩溃，无法证明未发出，保留领取记录，不自动重发。
+服务端明确拒绝（401/402/429，未翻译也未计费）的条目记为 failed，下一轮可再次领取；
+同时立即停止本轮派发，所以余额长期不足时每轮最多空发 --threads 个请求。
+其余失败记为 unknown，可能已计费或重发无用，不自动重发。
 退出码：0 正常（含没有待译）；2 有待译但无进展（保留 pending）；3 锁被占用；4 配置缺失。
 最后一行打印 JSON 摘要：done / failed / remaining / secs / requests / prompt_tokens / completion_tokens 等。
 """
@@ -62,6 +65,10 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 OPENER = urllib.request.build_opener(NoRedirect)
 
+# 鉴权失败、余额不足、限流：服务端在推理前就拒绝，没有译文也不计费，且与条目内容无关。
+# 400/413/422 重发同样会失败；408/5xx、跳转和未列出的状态码不能证明没有处理过。
+REFUSED_HTTP = frozenset({401, 402, 429})
+
 
 class CallError(RuntimeError):
     """一次请求失败；usage 为服务端已返回的用量（没有回包时为空）。"""
@@ -69,6 +76,10 @@ class CallError(RuntimeError):
     def __init__(self, msg, usage=None):
         super().__init__(msg)
         self.usage = usage or {}
+
+
+class RequestRefused(CallError):
+    """The server refused the request before translating or billing it."""
 
 
 class PartialCallError(CallError):
@@ -122,7 +133,7 @@ class DeepSeek:
             with OPENER.open(req, timeout=self.timeout) as resp:
                 reply = json.loads(resp.read())
         except urllib.error.HTTPError as e:
-            raise CallError('http %s' % e.code) from None
+            raise (RequestRefused if e.code in REFUSED_HTTP else CallError)('http %s' % e.code) from None
         except Exception as e:  # noqa: BLE001
             raise CallError('network %s' % type(e).__name__) from None
         usage = (reply.get('usage') if isinstance(reply, dict) else None) or {}
@@ -169,8 +180,8 @@ def row_request_key(row):
     return request_key(row['src'], row.get('src_lang', 'en'), TARGET)
 
 
-def translate_batch(store, rows, send, *, missing_rows=None, claim_retry=None):
-    """Send only newly claimed rows; report settled truncation gaps from a first attempt."""
+def translate_batch(store, rows, send, *, missing_rows=None, claim_retry=None, refused_rows=None):
+    """Send only newly claimed rows; report settled truncation gaps and refusals."""
     try:
         keys = [row_request_key(row) for row in rows]
         tickets = ([claim.ticket for claim in store.claim_batch(keys)]
@@ -182,7 +193,7 @@ def translate_batch(store, rows, send, *, missing_rows=None, claim_retry=None):
         return [], [], None
 
     missing_slots = ()
-    sent = True
+    sent, unresolved = True, 'unknown'
     try:
         try:
             translations, usage = send([row['src'] for row, _ in claimed])
@@ -202,6 +213,8 @@ def translate_batch(store, rows, send, *, missing_rows=None, claim_retry=None):
     except Exception as exc:  # An indeterminate failure does not authorize a retry.
         translations, usage = [None] * len(claimed), getattr(exc, 'usage', None)
         err = str(exc) if isinstance(exc, CallError) else type(exc).__name__
+        if isinstance(exc, RequestRefused):
+            unresolved = 'failed'
 
     outcomes = []
     for (_, ticket), zh in zip(claimed, translations):
@@ -213,12 +226,14 @@ def translate_batch(store, rows, send, *, missing_rows=None, claim_retry=None):
                 outcomes.append((ticket, 'unknown', None))
                 err = 'invalid translation encoding'
                 continue
-        outcomes.append((ticket, 'unknown' if zh is None else 'completed', zh))
+        outcomes.append((ticket, unresolved if zh is None else 'completed', zh))
     usages = [usage] if sent else []
     try:
         accepted = store.finish_batch(outcomes)
     except StoreUnavailable:
         return [(row, None) for row, _ in claimed], usages, 'private request result was not saved'
+    if refused_rows is not None and unresolved == 'failed':
+        refused_rows.extend(row for (row, _), saved in zip(claimed, accepted) if saved)
     # An all-unknown reply (including empty length replies) is not a partial success.
     if missing_slots and any(saved and outcome[1] == 'completed'
                              for saved, outcome in zip(accepted, outcomes)):
@@ -295,7 +310,7 @@ def main(argv=None):
         pending, total_pending = list_pending(cache), len(cache.pending)
         if pending:
             try:
-                eligible = store.unclaimed_keys(row_request_key(row) for row in pending)
+                eligible = store.claimable_keys(row_request_key(row) for row in pending)
             except StoreUnavailable:
                 die(2, 'private request store unavailable')
             pending = [row for row in pending if row_request_key(row) in eligible]
@@ -304,6 +319,7 @@ def main(argv=None):
     stats = {'done': 0, 'requests': 0, 'prompt_tokens': 0, 'completion_tokens': 0,
              'cache_hit_tokens': 0, 'reasoning_tokens': 0}
     failed_rows = {}  # Unresolved rows in first-failure order, not failed attempts.
+    refused = 0  # Rows the server refused; the next run may claim them again.
     consecutive = 0
     stopped = None
 
@@ -332,14 +348,15 @@ def main(argv=None):
             return store.claim_retry_batch(keys)
 
     def work(batch, retry):
-        missing_rows = []
+        missing_rows, refused_rows = [], []
         opts = {'claim_retry': claim_retry} if retry else {'missing_rows': missing_rows}
+        opts['refused_rows'] = refused_rows
         send = partial(client.call, retry_deadline=deadline) if retry else client.call
         if args.segments:
             result = translate_segments(store, send, rows=batch, **opts)
         else:
             result = translate_batch(store, batch, send, **opts)
-        return *result, missing_rows, retry
+        return *result, missing_rows, refused_rows, retry
 
     todo = list(batches(rows, args.batch_items, args.batch_chars))
     errors = {}
@@ -362,7 +379,8 @@ def main(argv=None):
         while running:
             fut = next(as_completed(running))
             running.discard(fut)
-            res, usages, err, missing_rows, retry = fut.result()
+            res, usages, err, missing_rows, refused_rows, retry = fut.result()
+            refused += len(refused_rows)
             for u in usages:
                 add_usage(u)
             for row, zh in res:  # 只在主线程写缓存
@@ -380,6 +398,9 @@ def main(argv=None):
                     consecutive += 1
                     if consecutive >= args.max_consecutive_fail:
                         stopped = 'consecutive failures'
+                    elif refused_rows and not stopped:
+                        # The cause is the account, not these rows: more sends would be refused too.
+                        stopped = 'request refused'
                 elif not retry or usages:
                     # A refused retry sent nothing and is not a successful request.
                     consecutive = 0
@@ -401,7 +422,7 @@ def main(argv=None):
     summary = {
         'model': model, 'effort': args.effort, 'pending_before': total_pending, 'selected': len(rows),
         **stats, 'remaining': remaining, 'secs': round(time.time() - t0, 1),
-        'stopped': stopped, 'errors': errors, 'failed': len(failed_rows),
+        'stopped': stopped, 'errors': errors, 'failed': len(failed_rows), 'refused': refused,
         'failed_keys': list(failed_rows)[:20] if cache is not None else [],
         'at': time.strftime('%Y-%m-%dT%H:%M:%S%z'),
     }
@@ -412,7 +433,7 @@ def main(argv=None):
     except OSError:
         pass
     print(json.dumps(summary, ensure_ascii=False))
-    if stopped == 'consecutive failures' or (stats['done'] == 0 and rows):
+    if stopped in ('consecutive failures', 'request refused') or (stats['done'] == 0 and rows):
         return 2
     return 0
 

@@ -24,7 +24,10 @@ def _claim(path, ready, start, results):
     results.put(store.claim(request_key(*KEY)))
 
 
-def test_one_committed_claim_across_spawned_processes(store):
+@pytest.mark.parametrize('refused_before', [False, True])
+def test_one_committed_claim_across_spawned_processes(store, refused_before):
+    if refused_before:
+        assert store.finish(store.claim(request_key(*KEY)).ticket, 'failed')
     ctx = multiprocessing.get_context('spawn')
     ready, results = ctx.Queue(), ctx.Queue()
     start = ctx.Event()
@@ -148,14 +151,13 @@ def test_explicit_creation_cannot_replace_existing_state(store):
     assert store.state(key).version == ticket.version
 
 
-@pytest.mark.parametrize('terminal', ['unknown', 'failed'])
-def test_terminal_state_cannot_be_reclaimed_after_reopen(store, terminal):
+def test_unknown_cannot_be_reclaimed_after_reopen(store):
     key = request_key(*KEY)
     ticket = store.claim(key).ticket
-    assert store.finish(ticket, terminal)
+    assert store.finish(ticket, 'unknown')
     reopened = RequestStore(store.path)
     claim = reopened.claim(key)
-    assert claim.state.status == terminal
+    assert claim.state.status == 'unknown'
     assert claim.state.version == ticket.version + 1
     assert claim.ticket is None
     assert not reopened.finish(ticket, 'completed', '迟到回包')

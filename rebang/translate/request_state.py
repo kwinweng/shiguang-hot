@@ -4,6 +4,13 @@ Provision once with create() in a dedicated private directory outside build inpu
 and outputs. Opening an existing store never creates or repairs it. The seal
 checks for accidental damage, not replacement with an intact older snapshot;
 never roll this store back independently of the requests sent through it.
+
+'failed' means the server refused the request before translating or billing it, so
+the row may be claimed again. 'unknown' may have been billed and is never reclaimed.
+Versions only grow, and version % 4 records the attempt without a schema change:
+1 = first attempt in progress, 2 = it settled, 3 = its one truncation retry in
+progress, 0 = that retry settled. Reclaiming a failed row adds 3 to return to the
+refused attempt (2 -> 5, 4 -> 7), so a refusal neither spends nor renews the retry.
 """
 
 import hashlib
@@ -192,12 +199,12 @@ class RequestStore:
             return self._segment(db, key)
 
     def pending_segments(self) -> list[Segment]:
-        """Snapshot unclaimed input in key order; callers still need a claim ticket."""
+        """Snapshot claimable input in key order; callers still need a claim ticket."""
         with self._transaction(require_queue=True) as db:
             return [Segment(*row) for row in db.execute('''
                 SELECT s.key, s.text, s.source, s.target
                 FROM segments AS s
-                WHERE NOT EXISTS (SELECT 1 FROM requests AS r WHERE r.key = s.key)
+                WHERE NOT EXISTS (SELECT 1 FROM requests AS r WHERE r.key = s.key AND r.status != 'failed')
                 ORDER BY s.key
             ''')]
 
@@ -212,7 +219,7 @@ class RequestStore:
             return self._state(db, key)
 
     def claim(self, key: str) -> Claim:
-        """Return a send ticket only for a first claim that has committed."""
+        """Return a send ticket only for a committed claim of a new or refused request."""
         return self.claim_batch([key])[0]
 
     def claim_batch(self, keys) -> list[Claim]:
@@ -221,37 +228,61 @@ class RequestStore:
         with self._transaction(write=True) as db:
             for key in keys:
                 current = self._state(db, key)
-                if current is not None:
+                if current is not None and current.status != 'failed':
                     claims.append(Claim(current))
                     continue
-                ticket = ClaimTicket(key, 1, secrets.token_hex(16))
-                db.execute("INSERT INTO requests (key, version, status, nonce) VALUES (?, ?, 'in_progress', ?)",
-                           (ticket.key, ticket.version, ticket.nonce))
+                version = 1 if current is None else current.version + 3  # See the module docstring.
+                ticket = ClaimTicket(key, version, secrets.token_hex(16))
+                db.execute('''
+                    INSERT INTO requests (key, version, status, nonce) VALUES (?, ?, 'in_progress', ?)
+                    ON CONFLICT(key) DO UPDATE
+                    SET version = excluded.version, status = excluded.status, nonce = excluded.nonce
+                ''', (ticket.key, ticket.version, ticket.nonce))
                 claims.append(Claim(RequestState('in_progress', ticket.version), ticket))
         return claims
 
     def claim_retry_batch(self, keys) -> list[ClaimTicket | None]:
         """Consume retry permission for missing slots confirmed by the live runner.
 
-        Version 1 is the first claim, 2 its initial settlement. The committed
-        transition to 3 consumes the permission even if dispatch never returns.
+        Only a settled first attempt qualifies (version % 4 = 2). The committed
+        transition consumes the permission even if dispatch never returns.
         The store does not infer that an arbitrary unknown came from truncation.
         """
         tickets = []
         with self._transaction(write=True) as db:
             for key in keys:
-                ticket = ClaimTicket(key, 3, secrets.token_hex(16))
+                nonce = secrets.token_hex(16)
                 changed = db.execute('''
-                    UPDATE requests SET version = ?, status = 'in_progress', nonce = ?
-                    WHERE key = ? AND version = 2 AND status = 'unknown'
-                ''', (ticket.version, ticket.nonce, key)).rowcount
-                tickets.append(ticket if changed else None)
+                    UPDATE requests SET version = version + 1, status = 'in_progress', nonce = ?
+                    WHERE key = ? AND version % 4 = 2 AND status = 'unknown'
+                ''', (nonce, key)).rowcount
+                tickets.append(ClaimTicket(key, self._state(db, key).version, nonce) if changed else None)
         return tickets
 
-    def unclaimed_keys(self, keys) -> set[str]:
-        """Select candidates from a read snapshot; this does not grant send rights."""
+    def claimable_keys(self, keys) -> set[str]:
+        """Select new or refused requests from a read snapshot; this does not grant send rights."""
         with self._transaction() as db:
-            return {key for key in keys if self._state(db, key) is None}
+            states = {key: self._state(db, key) for key in keys}
+        return {key for key, state in states.items() if state is None or state.status == 'failed'}
+
+    def legacy_unknown_keys(self, keys) -> set[str]:
+        """Select first attempts an older runner settled as unknown, whatever the reason."""
+        with self._transaction() as db:
+            return {key for key in keys if self._state(db, key) == RequestState('unknown', 2)}
+
+    def mark_refused(self, keys) -> None:
+        """Let first attempts that a trusted caller proved were refused be claimed again.
+
+        All or nothing: one row in any other state rolls back the whole call.
+        """
+        with self._transaction(write=True) as db:
+            for key in keys:
+                # Adding 4 keeps version % 4, so the next claim is a first attempt.
+                if db.execute('''
+                    UPDATE requests SET version = version + 4, status = 'failed'
+                    WHERE key = ? AND version = 2 AND status = 'unknown'
+                ''', (key,)).rowcount != 1:
+                    raise StoreUnavailable('Request is not an unresolved first attempt')
 
     def finish(self, ticket: ClaimTicket, status: str, translation: str | None = None) -> bool:
         """Settle the current claim. False means the ticket is no longer valid."""

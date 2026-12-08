@@ -90,10 +90,11 @@ def test_pending_is_derived_from_the_shared_request_state(store, outcome, regist
         assert store.finish(ticket, outcome, '合成译文' if outcome == 'completed' else None)
     reopened = RequestStore(store.path)
     entry = reopened.register_segment(TEXT, 'en', 'zh')
-    assert reopened.pending_segments() == []
+    refused = outcome == 'failed'  # Nothing was translated or billed, so it stays pending.
+    assert reopened.pending_segments() == ([entry] if refused else [])
     assert reopened.segment(key) == entry
-    assert reopened.claim(key).ticket is None
     assert reopened.state(key).status == outcome
+    assert (reopened.claim(key).ticket is not None) == refused
 
 
 @pytest.mark.parametrize('damage', ['delete', 'text', 'drop'])

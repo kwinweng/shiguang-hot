@@ -401,8 +401,8 @@ def test_failure_insert_second_claim_rolls_back_first(tmp_path, monkeypatch, pri
     assert all(store.state(entry.key) is None for entry in entries)
 
 
-@pytest.mark.parametrize('status', ['in_progress', 'unknown', 'failed', 'completed'])
-def test_ordinary_limit_counts_only_unclaimed_rows(configured, monkeypatch, capsys, tmp_path, status):
+@pytest.mark.parametrize('status', ['in_progress', 'unknown', 'completed'])
+def test_ordinary_limit_counts_only_claimable_rows(configured, monkeypatch, capsys, tmp_path, status):
     rows = ordinary_rows(configured, ('One', 'en'), ('Longer text', 'en'))
     configured.save()
     store = RequestStore(tmp_path / 'var/rebang/translate-private/requests.sqlite3')
