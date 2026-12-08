@@ -1,6 +1,27 @@
 {
   "hours": [
     {
+      "hour": "2026-12-09 00:00",
+      "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-09",
+          "hot": false,
+          "hour": "2026-12-09 00:00",
+          "id": "7748323b2bd014f188e7",
+          "image": "",
+          "link": "https://t.me/reorx_share/7290",
+          "source": "reorx_share",
+          "source_name": "Reorx’s Forge",
+          "summary": "听一曲《鸟之诗》悼念麻枝准，唉",
+          "text": "听一曲《鸟之诗》悼念麻枝准，唉",
+          "time": "2026-12-09T00:09:25+08:00",
+          "title": "听一曲《鸟之诗》悼念麻枝准，唉",
+          "type": "telegram"
+        }
+      ]
+    },
+    {
       "hour": "2026-12-08 23:00",
       "messages": [
         {
@@ -35859,7 +35880,7 @@
           "hot": false,
           "hour": "2026-11-25 01:00",
           "id": "d11b5df4741524d3a9a1",
-          "image": "media/FinanceNewsDaily/497087_1.webp",
+          "image": "",
           "link": "https://t.me/FinanceNewsDaily/497087",
           "source": "FinanceNewsDaily",
           "source_name": "华尔街见闻·财经时讯",
@@ -171622,6 +171643,22 @@
   "messages": [
     {
       "category": "其他",
+      "day": "2026-12-09",
+      "hot": false,
+      "hour": "2026-12-09 00:00",
+      "id": "7748323b2bd014f188e7",
+      "image": "",
+      "link": "https://t.me/reorx_share/7290",
+      "source": "reorx_share",
+      "source_name": "Reorx’s Forge",
+      "summary": "听一曲《鸟之诗》悼念麻枝准，唉",
+      "text": "听一曲《鸟之诗》悼念麻枝准，唉",
+      "time": "2026-12-09T00:09:25+08:00",
+      "title": "听一曲《鸟之诗》悼念麻枝准，唉",
+      "type": "telegram"
+    },
+    {
+      "category": "其他",
       "day": "2026-12-08",
       "hot": false,
       "hour": "2026-12-08 23:00",
@@ -206026,7 +206063,7 @@
       "hot": false,
       "hour": "2026-11-25 01:00",
       "id": "d11b5df4741524d3a9a1",
-      "image": "media/FinanceNewsDaily/497087_1.webp",
+      "image": "",
       "link": "https://t.me/FinanceNewsDaily/497087",
       "source": "FinanceNewsDaily",
       "source_name": "华尔街见闻·财经时讯",
@@ -336150,5 +336187,5 @@
     }
   ],
   "sample": false,
-  "updated": "2026-12-09T00:05:18.038574+08:00"
+  "updated": "2026-12-09T01:05:15.355884+08:00"
 }
