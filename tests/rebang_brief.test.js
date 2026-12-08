@@ -109,7 +109,7 @@ test('resolveDisplayDate 在今日缺档时自动回落最近一期并标记降�
 test('entryHTML 与 briefHTML 正常态、降级态及防 XSS/危险 URL 校验', () => {
   const normal = Brief.entryHTML(SAMPLE_INDEX);
   assert.match(normal, /class="brief-entry"/);
-  assert.match(normal, /2 分钟速览 →/);
+  assert.match(normal, />2 分钟读完</);
   assert.match(normal, /订阅博主 8 条/);
 
   const degradedHtml = Brief.entryHTML({
@@ -120,7 +120,7 @@ test('entryHTML 与 briefHTML 正常态、降级态及防 XSS/危险 URL 校验'
   });
   assert.match(degradedHtml, /brief-entry is-degraded/);
   assert.match(degradedHtml, /今日暂未生成/);
-  assert.match(degradedHtml, /看上期 →/);
+  assert.match(degradedHtml, />看上期</);
 
   assert.equal(Brief.isSafeUrl('https://example.test/a'), true);
   assert.equal(Brief.isSafeUrl('javascript:alert(1)'), false);
@@ -185,7 +185,7 @@ test('mount 支持静默降级（404 不报错）、openItem 优先调用与失�
 
   await liveApi.open(null);
   assert.match(el.innerHTML, /AI 与工程实践/);
-  assert.match(el.innerHTML, /重点频道补位/);
+  assert.match(el.innerHTML, /频道要闻/);
 
   // 模拟点击站内存在的博主条目
   await handlers.click({
@@ -211,4 +211,36 @@ test('mount 支持静默降级（404 不报错）、openItem 优先调用与失�
   assert.equal(opened.length, 2);
   assert.equal(opened[1].id, 'tnews365:1001');
   assert.match(toasts[0], /原文链接/);
+});
+
+const OLD_COPY = /站内详情|原链直达|补位|频道重点速览|独立紧凑列表|整点管线|避免漏看大事|优先取自你订阅|返回频道流|今日总览|✦|→/;
+
+test('设计底线：简报正常态与空态不再出现旧文案，频道要闻没有编号', () => {
+  const html = Brief.briefHTML(SAMPLE_INDEX, SAMPLE_DOC, '2026-12-07');
+  assert.doesNotMatch(html, OLD_COPY);
+  assert.doesNotMatch(html, /channel-num|channel-go|>01</);
+  assert.match(html, /id="ovDateLabel">2026年12月7日 · 星期一</);
+  assert.match(html, /每天早上更新，可回看最近 7 天/);
+  assert.match(html, /data-brief-back>返回频道</);
+  assert.doesNotMatch(Brief.briefHTML(SAMPLE_INDEX, null, null), OLD_COPY);
+  assert.doesNotMatch(Brief.entryHTML(SAMPLE_INDEX), OLD_COPY);
+  assert.doesNotMatch(Brief.entryHTML({ ...SAMPLE_INDEX, degraded: true, latest: SAMPLE_INDEX.dates[1] }), OLD_COPY);
+});
+
+test('设计底线：只有会跳外站的条目提示「打开原文」', () => {
+  const render = (hasLocal, url) => Brief.briefHTML(SAMPLE_INDEX, {
+    ...SAMPLE_DOC, groups: [{ ...SAMPLE_DOC.groups[0], items: [{ ...SAMPLE_DOC.groups[0].items[0], url }] }],
+  }, '2026-12-07', { hasLocal: () => hasLocal });
+  assert.doesNotMatch(render(true, 'https://example.test/a'), /brief-action-hint/);
+  assert.match(render(false, 'https://example.test/a'), /brief-action-hint"><span>打开原文</);
+  assert.doesNotMatch(render(false, 'javascript:alert(1)'), /brief-action-hint|javascript:/);
+});
+
+test('设计底线：没有条目的主题和空简报不留空卡', () => {
+  const some = Brief.briefHTML(SAMPLE_INDEX, { ...SAMPLE_DOC, groups: [{ id: 'none', name: '空主题', items: [] }, { id: 'bad', name: '缺字段' }, ...SAMPLE_DOC.groups] }, '2026-12-07');
+  assert.equal(some.match(/class="brief-cards"/g).length, 1);
+  assert.doesNotMatch(some, /空主题|缺字段/);
+  const none = Brief.briefHTML(SAMPLE_INDEX, { ...SAMPLE_DOC, groups: [], channels: [] }, '2026-12-07');
+  assert.match(none, /overview-card/);
+  assert.doesNotMatch(none, /brief-cards|channel-list|tier-head|overview-topics/);
 });

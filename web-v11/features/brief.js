@@ -183,11 +183,11 @@ function entryHTML(index) {
           <span class="brief-badge">每日简报</span>
           <span class="brief-entry-date">今日暂未生成 · 最近一期 ${esc(formatSlashDate(latest.date))}</span>
         </span>
-        <span class="brief-entry-cta">看上期 →</span>
+        <span class="brief-entry-cta">看上期</span>
       </div>
       <div class="brief-entry-body">
         <p class="brief-entry-lead">暂未生成今日简报，主站照常每小时更新；点此回看 ${esc(formatMonthDay(latest.date))} 简报及近 7 天归档。</p>
-        <div class="brief-entry-meta"><span>最近一期：订阅博主 ${bloggerCount} 条</span><span class="sep">·</span><span>频道补位 ${channelCount} 条</span></div>
+        <div class="brief-entry-meta"><span>最近一期：订阅博主 ${bloggerCount} 条</span><span class="sep">·</span><span>频道要闻 ${channelCount} 条</span></div>
       </div>
     </button>`;
   }
@@ -198,7 +198,7 @@ function entryHTML(index) {
         <span class="brief-badge">每日简报</span>
         <span class="brief-entry-date">${esc(formatShortDate(latest.date))}</span>
       </span>
-      <span class="brief-entry-cta">${readMins} 分钟速览 →</span>
+      <span class="brief-entry-cta">${readMins} 分钟读完</span>
     </div>
     <div class="brief-entry-body">
       <p class="brief-entry-lead">${esc(latest.short_lead || '')}</p>
@@ -209,9 +209,6 @@ function entryHTML(index) {
 
 const SVG_BACK = '<svg class="lucide lucide-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>';
 const SVG_CLOCK = '<svg class="lucide lucide-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
-const SVG_MOON = '<svg class="lucide lucide-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
-const SVG_SUN = '<svg class="lucide lucide-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/></svg>';
-const SVG_CHEVRON = '<svg class="lucide lucide-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
 const SVG_EXT = '<svg class="lucide lucide-external-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>';
 
 function initialOf(name) {
@@ -251,10 +248,11 @@ function briefHTML(index, doc, selectedDate, opts = {}) {
     bodyHTML = `<div class="brief-empty" role="status" data-brief-empty>
       <strong>暂时没有可展示的每日简报</strong>
       <p>主站频道与博主流照常每小时更新不受影响，稍后可再来看看。</p>
-      <button type="button" class="brief-foot-btn" data-brief-back>返回频道流继续浏览</button>
+      <button type="button" class="brief-foot-btn" data-brief-back>返回频道</button>
     </div>`;
   } else {
-    const bloggerCount = doc.groups.reduce((n, g) => n + ((g && Array.isArray(g.items)) ? g.items.length : 0), 0);
+    // 没有条目的主题不渲染，免得留下一张空卡
+    const groups = doc.groups.filter((g) => g && Array.isArray(g.items) && g.items.length);
     const channelCount = doc.channels.length;
     const degradedBanner = degraded
       ? `<div class="brief-degraded" id="briefDegraded" role="status">
@@ -275,11 +273,11 @@ function briefHTML(index, doc, selectedDate, opts = {}) {
         : '';
 
     const topicJumps = [
-      ...doc.groups.map((g) => `<button type="button" class="topic-jump" data-brief-jump="brief-topic-${esc(g.id)}">${esc(g.name)} <span>${g.items.length}</span></button>`),
-      ...(channelCount ? [`<button type="button" class="topic-jump is-channel" data-brief-jump="briefChannelAnchor">重点频道补位 <span>${channelCount}</span></button>`] : []),
+      ...groups.map((g) => `<button type="button" class="topic-jump" data-brief-jump="brief-topic-${esc(g.id)}">${esc(g.name)} <span>${g.items.length}</span></button>`),
+      ...(channelCount ? [`<button type="button" class="topic-jump is-channel" data-brief-jump="briefChannelAnchor">频道要闻 <span>${channelCount}</span></button>`] : []),
     ].join('');
 
-    const groupsHTML = doc.groups.map((g) => `
+    const groupsHTML = groups.map((g) => `
       <section class="topic-section" id="brief-topic-${esc(g.id)}">
         <div class="topic-bar">
           <h3>${esc(g.name)}</h3>
@@ -290,8 +288,7 @@ function briefHTML(index, doc, selectedDate, opts = {}) {
           ${g.items.map((item) => {
             const local = hasLocal(item.item_id);
             const tLabel = formatItemTime(item.published_at, doc.date);
-            const actionLabel = local || !isSafeUrl(item.url) ? '站内详情' : '原链直达';
-            const actionIcon = local || !isSafeUrl(item.url) ? SVG_CHEVRON : SVG_EXT;
+            const outHint = !local && isSafeUrl(item.url) ? `<span class="brief-action-hint"><span>打开原文</span>${SVG_EXT}</span>` : '';
             return `<button type="button" class="brief-card" data-brief-item="${esc(item.item_id)}" data-item-id="${esc(item.item_id)}"${isSafeUrl(item.url) ? ` data-brief-url="${esc(item.url)}"` : ''}>
               <div class="brief-who">
                 <div class="brief-author" data-av-tone="${avatarTone(item.author)}">
@@ -300,10 +297,7 @@ function briefHTML(index, doc, selectedDate, opts = {}) {
                   <span class="plat-pill">${esc(item.platform)}</span>
                   ${tLabel ? `<span class="brief-time">${esc(tLabel)}</span>` : ''}
                 </div>
-                <span class="brief-action-hint">
-                  <span>${actionLabel}</span>
-                  ${actionIcon}
-                </span>
+                ${outHint}
               </div>
               <h4 class="brief-item-title">${esc(item.title_zh)}</h4>
               <p class="brief-item-sum">${esc(item.summary_zh)}</p>
@@ -314,54 +308,38 @@ function briefHTML(index, doc, selectedDate, opts = {}) {
 
     const channelSection = channelCount ? `
       <div class="tier-head" id="briefChannelAnchor">
-        <span class="tier-title is-channel">重点频道补位</span>
-        <span class="tier-desc">2–3 条重要大事件 · 避免漏看大事</span>
+        <span class="tier-title">频道要闻</span>
       </div>
-      <section class="channel-wrap" aria-label="重点频道大事件补位">
-        <div class="channel-wrap-hd">
-          <span class="channel-badge">${SVG_SUN}<span>频道重点速览</span></span>
-          <span class="channel-sub">共 ${channelCount} 条 · 独立紧凑列表</span>
-        </div>
-        <div class="channel-list" id="briefChannelList">
-          ${doc.channels.map((ch, idx) => {
-            const num = String(idx + 1).padStart(2, '0');
-            const tLabel = formatItemTime(ch.published_at, doc.date);
-            const srcLabel = [ch.source_name || ch.author, tLabel].filter(Boolean).join(' · ');
-            return `<button type="button" class="channel-row" data-brief-item="${esc(ch.item_id)}" data-item-id="${esc(ch.item_id)}"${isSafeUrl(ch.url) ? ` data-brief-url="${esc(ch.url)}"` : ''}>
-              <span class="channel-num">${num}</span>
-              <span class="channel-body">
-                <span class="channel-meta">
-                  <span class="ch-tag">${esc(ch.channel || ch.platform)}</span>
-                  <span class="channel-src">${esc(srcLabel)}</span>
-                </span>
-                <span class="channel-title">${esc(ch.title_zh)}</span>
-                <span class="channel-sum">${esc(ch.summary_zh)}</span>
-              </span>
-              <span class="channel-go" aria-hidden="true">${SVG_CHEVRON}</span>
-            </button>`;
-          }).join('')}
-        </div>
+      <section class="channel-list" id="briefChannelList" aria-label="频道要闻">
+        ${doc.channels.map((ch) => {
+          const tLabel = formatItemTime(ch.published_at, doc.date);
+          const srcLabel = [ch.source_name || ch.author, tLabel].filter(Boolean).join(' · ');
+          return `<button type="button" class="channel-row" data-brief-item="${esc(ch.item_id)}" data-item-id="${esc(ch.item_id)}"${isSafeUrl(ch.url) ? ` data-brief-url="${esc(ch.url)}"` : ''}>
+            <span class="channel-meta">
+              <span class="ch-tag">${esc(ch.channel || ch.platform)}</span>
+              <span class="channel-src">${esc(srcLabel)}</span>
+            </span>
+            <span class="channel-title">${esc(ch.title_zh)}</span>
+            <span class="channel-sum">${esc(ch.summary_zh)}</span>
+          </button>`;
+        }).join('')}
       </section>` : '';
 
     bodyHTML = `
       ${degradedBanner}
-      <section class="overview-card" aria-label="今日总览">
-        <div class="overview-hd">
-          <span class="overview-kicker">${SVG_MOON}<span id="ovDateLabel">${esc(formatFullDate(doc.date))} · 今日总览</span></span>
-          <span class="overview-counts" id="ovCounts"><b>订阅博主 ${bloggerCount} 条</b> · 频道补位 ${channelCount} 条</span>
-        </div>
+      <section class="overview-card" aria-label="总览">
+        <p class="overview-date" id="ovDateLabel">${esc(formatFullDate(doc.date))}</p>
         <p class="overview-body" id="ovText">${esc(doc.overview)}</p>
         ${topicJumps ? `<div class="overview-topics" id="ovTopics">${topicJumps}</div>` : ''}
       </section>
-      ${bloggerCount ? `<div class="tier-head">
+      ${groups.length ? `<div class="tier-head">
         <span class="tier-title">订阅博主精选</span>
-        <span class="tier-desc">优先取自你订阅的长文与视频 · 全部已译中文</span>
       </div>
       <div class="brief-groups" id="briefGroups">${groupsHTML}</div>` : ''}
       ${channelSection}
       <footer class="brief-foot">
-        <span>全部条目均来自站内已公开中文已译内容 · 保留近 7 天归档 · 每日清晨随整点管线自动生成</span>
-        <button type="button" class="brief-foot-btn" id="briefBackToChannels" data-brief-back>返回频道流继续浏览</button>
+        <span>每天早上更新，可回看最近 7 天</span>
+        <button type="button" class="brief-foot-btn" id="briefBackToChannels" data-brief-back>返回频道</button>
       </footer>`;
   }
 
