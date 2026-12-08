@@ -172,9 +172,7 @@ _BIBTEX_FIELDS = frozenset({
 })
 _BIBTEX_START = re.compile(r'(?:^|\n)[ \t]*@([A-Za-z]+)\s*\{')
 _BIBTEX_KEY_RE = re.compile(r'\s*([^,\s{}]+)\s*,')
-_BIBTEX_FIELD_RE = re.compile(r'\s*([A-Za-z][A-Za-z0-9_-]*)\s*=\s*(.+?)\s*\Z', re.S)
-_BIBTEX_VALUE_ATOM = r'(?:[0-9]+|[A-Za-z][A-Za-z0-9_-]*|\{[\s\S]*\}|"(?:[^"\\]|\\.)*")'
-_BIBTEX_VALUE_RE = re.compile(rf'{_BIBTEX_VALUE_ATOM}(?:\s*#\s*{_BIBTEX_VALUE_ATOM})*\Z')
+_BIBTEX_FIELD_RE = re.compile(r'\s*([A-Za-z][A-Za-z0-9_-]*)\s*=\s*(\S[\s\S]*)\Z')
 _BIBTEX_CITE_HEADING = re.compile(
     r'^(?:how to cite(?: this (?:post|article|paper))?|cite this (?:post|article|paper)|'
     r'bibtex(?:\s+citation)?|citation)\s*:?\s*$',
@@ -185,6 +183,68 @@ _TRAILING_DISCLAIMER = re.compile(
     r'\b(?:disclaimer|views expressed|do not necessarily reflect|federal reserve|related reading)\b',
     re.I,
 )
+
+
+def _is_valid_bibtex_value(val):
+    """Linear-time O(n) BibTeX field value validator (atoms joined by '#'), preventing regex backtracking."""
+    n = len(val)
+    i = 0
+    while True:
+        while i < n and val[i].isspace():
+            i += 1
+        if i >= n:
+            return False
+        ch = val[i]
+        if ch == '{':
+            depth = 1
+            i += 1
+            escaped = False
+            while i < n and depth > 0:
+                c = val[i]
+                if escaped:
+                    escaped = False
+                elif c == '\\':
+                    escaped = True
+                elif c == '{':
+                    depth += 1
+                elif c == '}':
+                    depth -= 1
+                i += 1
+            if depth != 0 or escaped:
+                return False
+        elif ch == '"':
+            i += 1
+            escaped = False
+            closed = False
+            while i < n:
+                c = val[i]
+                if escaped:
+                    escaped = False
+                elif c == '\\':
+                    escaped = True
+                elif c == '"':
+                    closed = True
+                    i += 1
+                    break
+                i += 1
+            if not closed:
+                return False
+        elif ch.isascii() and ch.isdigit():
+            while i < n and val[i].isascii() and val[i].isdigit():
+                i += 1
+        elif ch.isascii() and ch.isalpha():
+            i += 1
+            while i < n and val[i].isascii() and (val[i].isalnum() or val[i] in '_-'):
+                i += 1
+        else:
+            return False
+        while i < n and val[i].isspace():
+            i += 1
+        if i == n:
+            return True
+        if val[i] != '#':
+            return False
+        i += 1
 
 
 def _split_bibtex_fields(body):
@@ -254,7 +314,7 @@ def _parse_bibtex_entry(text, brace_pos):
         if not fm:
             return None
         name, val = fm.group(1).lower(), fm.group(2).strip()
-        if not _BIBTEX_VALUE_RE.fullmatch(val):
+        if not _is_valid_bibtex_value(val):
             return None
         fields.add(name)
     return end if len(fields & _BIBTEX_FIELDS) >= 2 else None

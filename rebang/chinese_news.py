@@ -1,5 +1,6 @@
 """Chinese-first public projection for official web news; never mutate source snapshots."""
 import re
+import unicodedata
 from copy import deepcopy
 from functools import lru_cache
 
@@ -93,9 +94,27 @@ def native_summary(item):
     return _all_chinese([item.get('summary')])
 
 
+def _native_body_chunk_ok(text):
+    if not has_text(text):
+        return True
+    lines = [line for line in text.splitlines() if has_text(line)]
+    return bool(lines) and all(chinese_text(line) or _is_native_passthrough_block(line) for line in lines)
+
+
 def native_body(item):
     blocks = item.get('blocks')
-    return _all_chinese(_block_texts(blocks, captions=True) if blocks else [item.get('body')])
+    texts = list(_block_texts(blocks, captions=True)) if blocks else [item.get('body')]
+    non_empty = [text for text in texts if has_text(text)]
+    if not non_empty:
+        return True
+    if not all(_native_body_chunk_ok(text) for text in non_empty):
+        return False
+    if all(not any(ch.isalpha() for ch in _URL.sub('', text)) for text in non_empty):
+        return True
+    return any(
+        chinese_text(text) or any(chinese_text(line) for line in text.splitlines() if has_text(line))
+        for text in non_empty
+    )
 
 
 def needs_translation(item):
@@ -558,6 +577,66 @@ def _looks_like_english_sentence(raw_line):
             return True
         return has_sentence_punct and lowercase_count >= 2
     return func_count >= 1 or has_clause or has_contraction or lowercase_count >= 3 or has_sentence_punct
+
+
+_GATE_SPACE_RE = re.compile(rf'[{_GATE_SPACE}]+')
+_NATIVE_TICKER_RE = re.compile(r'^[A-Z]{2,4}$')
+_NATIVE_PASSTHROUGH_TERMS = frozenset({
+    'i bond',
+    'i bonds',
+    'i-bond',
+    'i-bonds',
+    'series i',
+    'series i bond',
+    'series i bonds',
+    'series ee',
+    's&p 500',
+    's&p500',
+    '401(k)',
+    '403(b)',
+    '457(b)',
+    'roth ira',
+    'traditional ira',
+    'ira',
+    'hsa',
+    'fsa',
+    'cd',
+    'cds',
+    'etf',
+    'etfs',
+    'reit',
+    'reits',
+    't-bill',
+    't-bills',
+    'n/a',
+    'tbd',
+    'apy',
+    'apr',
+    'ytd',
+    'yoy',
+    'mom',
+    'cpi',
+    'pce',
+    'gdp',
+    'fed',
+})
+
+
+def _is_native_passthrough_block(text):
+    """Allow only standalone non-alphabetic cells, explicit finance terms, or single 2-4 letter uppercase tickers."""
+    if not isinstance(text, str):
+        return False
+    stripped_url = _URL.sub('', text)
+    normalized = _GATE_SPACE_RE.sub(' ', stripped_url).strip()
+    if not normalized:
+        return False
+    if not any(ch.isalpha() for ch in normalized):
+        return any(ch.isdigit() or unicodedata.category(ch)[0] in ('N', 'P', 'S') for ch in normalized)
+    if len(stripped_url.splitlines()) > 1 or not normalized.isascii():
+        return False
+    if normalized.casefold() in _NATIVE_PASSTHROUGH_TERMS:
+        return True
+    return bool(_NATIVE_TICKER_RE.fullmatch(normalized))
 
 
 def _clean_public_line(raw_line):

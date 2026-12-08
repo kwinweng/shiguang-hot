@@ -214,11 +214,33 @@ def _platform(config, observed, now, counts, *, source_obs=None, window_counts=N
 
 _TRANSLATE_LOG_TAIL_BYTES = 65536
 _STORE_UNAVAILABLE_TEXT = 'private request store unavailable'
+_HTTP_402_RE = re.compile(r'\bhttp(?:\s+error)?\s*[:=]?\s*402\b', re.I)
 _TRANSLATE_EXIT_RE = re.compile(
     r'(?:\b(?:exit(?:\s+code|\s+status)?|rc|status|returned|exited(?:\s+with(?:\s+code|\s+status)?)?)\s*[:= ]\s*(\d+)'
     r'|退出码\s*[:：=]?\s*(\d+))',
     re.I,
 )
+
+
+def _pos_int(value):
+    return isinstance(value, int) and not isinstance(value, bool) and value > 0
+
+
+def _extract_json_object(line):
+    if not line.endswith('}'):
+        return None
+    if line.startswith('{'):
+        candidate = line
+    else:
+        brace = line.find('{')
+        if brace <= 0:
+            return None
+        candidate = line[brace:]
+    try:
+        obj = json.loads(candidate)
+    except ValueError:
+        return None
+    return obj if isinstance(obj, dict) else None
 
 
 def _is_regular_file(path):
@@ -260,56 +282,91 @@ def check_translation_health(store_path=None, log_path=None, *, consecutive_thre
     log_present, log_text = _read_log_tail(log_path) if log_path is not None else (False, '')
     consecutive_exit_2 = 0
     store_unavailable_count = 0
+    http_402_count = 0
     last_event = None
+    last_json_had_402 = False
     for raw_line in log_text.splitlines():
         line = raw_line.strip()
         if not line:
             continue
-        if line.startswith('{') and line.endswith('}'):
-            try:
-                obj = json.loads(line)
-            except ValueError:
-                obj = None
-            if isinstance(obj, dict):
-                if 'error' in obj:
-                    err = str(obj.get('error') or '').lower()
-                    if _STORE_UNAVAILABLE_TEXT in err:
-                        consecutive_exit_2 += 1
+        obj = _extract_json_object(line)
+        if obj is not None:
+            if 'error' in obj:
+                err = str(obj.get('error') or '').lower()
+                if _STORE_UNAVAILABLE_TEXT in err:
+                    consecutive_exit_2 += 1
+                    store_unavailable_count += 1
+                    last_event = 'json_exit2'
+                    last_json_had_402 = False
+                elif _HTTP_402_RE.search(err):
+                    consecutive_exit_2 += 1
+                    http_402_count += 1
+                    last_event = 'json_exit2'
+                    last_json_had_402 = True
+                else:
+                    last_event = None
+                    last_json_had_402 = False
+                continue
+            if 'done' in obj and any(key in obj for key in ('selected', 'failed', 'errors', 'stopped')):
+                errors_map = obj.get('errors') if isinstance(obj.get('errors'), dict) else {}
+                has_store_err = any(_STORE_UNAVAILABLE_TEXT in str(k).lower() for k in errors_map)
+                has_http_402 = any(_HTTP_402_RE.search(str(k)) for k in errors_map)
+                done = obj.get('done')
+                selected = obj.get('selected')
+                failed = obj.get('failed')
+                stopped = obj.get('stopped')
+                is_exit_2 = (
+                    has_store_err
+                    or has_http_402
+                    or stopped == 'consecutive failures'
+                    or (done == 0 and (_pos_int(selected) or _pos_int(failed)))
+                )
+                if is_exit_2:
+                    consecutive_exit_2 += 1
+                    if has_store_err:
                         store_unavailable_count += 1
-                        last_event = 'json_exit2'
-                    continue
-                if 'done' in obj and 'selected' in obj:
-                    errors_map = obj.get('errors') if isinstance(obj.get('errors'), dict) else {}
-                    has_store_err = any(_STORE_UNAVAILABLE_TEXT in str(k).lower() for k in errors_map)
-                    done = obj.get('done')
-                    selected = obj.get('selected')
-                    stopped = obj.get('stopped')
-                    is_exit_2 = (
-                        has_store_err
-                        or stopped == 'consecutive failures'
-                        or (done == 0 and isinstance(selected, int) and not isinstance(selected, bool) and selected > 0)
-                    )
-                    if is_exit_2:
-                        consecutive_exit_2 += 1
-                        if has_store_err:
-                            store_unavailable_count += 1
-                        last_event = 'json_exit2'
-                    else:
-                        consecutive_exit_2 = 0
-                        store_unavailable_count = 0
-                        last_event = 'ok'
-                    continue
+                    if has_http_402:
+                        http_402_count += 1
+                    last_event = 'json_exit2'
+                    last_json_had_402 = has_http_402
+                elif _pos_int(done):
+                    consecutive_exit_2 = 0
+                    store_unavailable_count = 0
+                    http_402_count = 0
+                    last_event = 'ok'
+                    last_json_had_402 = False
+                else:
+                    last_event = 'json_noop'
+                    last_json_had_402 = False
+                continue
         has_store_err = _STORE_UNAVAILABLE_TEXT in line.lower()
+        has_http_402 = bool(_HTTP_402_RE.search(line))
         exit_match = _TRANSLATE_EXIT_RE.search(line)
         exit_code = int(exit_match.group(1) or exit_match.group(2)) if exit_match else None
-        if exit_code == 0 and not has_store_err:
-            consecutive_exit_2 = 0
-            store_unavailable_count = 0
-            last_event = 'ok'
+        if exit_code == 0 and not has_store_err and not has_http_402:
+            if last_event == 'json_noop':
+                last_event = None
+            else:
+                consecutive_exit_2 = 0
+                store_unavailable_count = 0
+                http_402_count = 0
+                last_event = 'ok'
+            last_json_had_402 = False
         elif has_store_err:
             consecutive_exit_2 += 1
             store_unavailable_count += 1
             last_event = 'other_exit2'
+            last_json_had_402 = False
+        elif has_http_402:
+            if last_event == 'json_exit2':
+                if not last_json_had_402:
+                    http_402_count += 1
+                last_event = 'other_exit2'
+            else:
+                consecutive_exit_2 += 1
+                http_402_count += 1
+                last_event = 'other_exit2'
+            last_json_had_402 = False
         elif exit_code == 2:
             if last_event == 'json_exit2':
                 # Paired wrapper exit line for the immediately preceding JSON error/summary run.
@@ -317,8 +374,10 @@ def check_translation_health(store_path=None, log_path=None, *, consecutive_thre
             else:
                 consecutive_exit_2 += 1
                 last_event = 'other_exit2'
+            last_json_had_402 = False
         else:
             last_event = None
+            last_json_had_402 = False
 
     alerts = []
     reasons = []
@@ -334,6 +393,9 @@ def check_translation_health(store_path=None, log_path=None, *, consecutive_thre
     if consecutive_exit_2 >= consecutive_threshold:
         alerts.append('consecutive_exit_2')
         reasons.append(f'翻译连续退出码 2（{consecutive_exit_2} 次）')
+    if http_402_count >= consecutive_threshold:
+        alerts.append('upstream_402')
+        reasons.append(f'翻译接口连续返回 402（{http_402_count} 次）')
     return {
         'status': 'alert' if alerts else 'ok',
         'alert': bool(alerts),

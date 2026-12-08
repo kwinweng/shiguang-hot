@@ -416,3 +416,215 @@ def test_liberty_street_bibtex_and_chattymoney_wordpress_rss_end_to_end(tmp_path
     assert cm_cached['lang'] == 'zh'
     assert 'appeared first on' not in cm_cached['summary'].lower()
     assert public_text(cm_cached['summary'])
+
+
+def test_chattymoney_numeric_and_short_term_blocks_pass_while_english_sentences_stay_blocked(tmp_path, monkeypatch):
+    from rebang.chinese_news import native_body, web_language
+    from tests.rebang_site_testdata import news
+
+    archive_mod = import_module('rebang.archive.build')
+    monkeypatch.setattr(archive_mod, 'DEFAULT_ARCHIVE_DIR', tmp_path / 'private-archive')
+
+    pub = 'Sun, 15 Nov 2026 10:00:00 +0000'
+    chatty_url = 'https://chattymoney.com/synthetic-ibond-table/'
+    chatty_lead = (
+        '这篇合成全中文财经文章系统对比美国储蓄国债、美股宽基指数与退休账户的复合收益、年度限额及税后表现，'
+        '帮助家庭在通胀周期里稳健规划美元资产与现金流。'
+    ) * 4
+    chatty_tail = (
+        '综合以上表格各项指标可见，结合个人边际税率与资金使用期限分散配置，可以显著降低组合波动并提升长期复利效率。'
+        '文章同时整理了常见申购窗口与赎回扣息规则供核对参考。'
+    ) * 4
+    chatty_html = (
+        '<html><body><article>'
+        f'<p>{chatty_lead}</p>'
+        '<table>'
+        '<thead><tr><th>资产类别</th><th>复合利率</th><th>年度限额</th><th>代码</th></tr></thead>'
+        '<tbody>'
+        '<tr><td>I bond</td><td>4.40%</td><td>$10,000</td><td>Series I</td></tr>'
+        '<tr><td>美股大盘</td><td>10.20%</td><td>2,200</td><td>S&amp;P 500</td></tr>'
+        '<tr><td>宽基指数</td><td>0.03%</td><td>N/A</td><td>VOO</td></tr>'
+        '<tr><td>退休账户</td><td>—</td><td>$23,500</td><td>401(k)</td></tr>'
+        '<tr><td>免税账户</td><td>+0.50%</td><td>$7,000</td><td>Roth IRA</td></tr>'
+        '</tbody></table>'
+        f'<p>{chatty_tail}</p>'
+        '</article></body></html>'
+    ).encode('utf-8')
+
+    http_responses = {
+        'https://chattymoney.com/feed/': _rss('ChattyMoney', [{
+            'title': '2026年I bond利率与401(k)配置实操',
+            'url': chatty_url,
+            'guid': 'chatty-ibond-table',
+            'pubDate': pub,
+            'desc': (
+                '<p>这是一段纯中文摘要，对比 I bond 4.40% 收益率与主流账户配置。</p>'
+                '<p>The post <a href="https://chattymoney.com/synthetic-ibond-table/">'
+                '2026年I bond利率与401(k)配置实操</a> appeared first on '
+                '<a href="https://chattymoney.com">ChattyMoney</a>.</p>'
+            ),
+        }]),
+        chatty_url: chatty_html,
+    }
+
+    def fake_http_get(url, _now):
+        if url in http_responses:
+            return http_responses[url]
+        raise OSError('offline')
+
+    seen_translation_inputs = []
+
+    def failing_translator(texts, _src='en', _kinds=None):
+        seen_translation_inputs.extend(texts)
+        return None
+
+    env = collect(
+        NOW, fetch=True, db=tmp_path / 'missing-tg.db', cache=tmp_path / 'cache',
+        http_get=fake_http_get, inbox_loader=lambda *_: [],
+        translator=(failing_translator, 'synthetic'),
+    )
+    by_id = {item['id']: item for item in env['items']}
+    cm = by_id['chattymoney:chatty-ibond-table']
+    assert cm['lang'] == 'zh'
+    assert cm['web_body_source'] == 'article'
+    assert native_body(cm) is True
+    assert needs_translation(cm) is False
+    assert seen_translation_inputs == []
+    assert any(b.get('text') == '4.40%' for b in cm['blocks'])
+    assert any(b.get('text') == '2,200' for b in cm['blocks'])
+    assert any(b.get('text') == 'I bond' for b in cm['blocks'])
+
+    in_dir, out_dir = tmp_path / 'in', tmp_path / 'out'
+    in_dir.mkdir()
+    (in_dir / 'ingest.json').write_text(json.dumps(env, ensure_ascii=False), encoding='utf-8')
+    builder.build(out_dir, in_dir, now=NOW, web_dir=None, hot_archive_dir=None,
+                  public_base='https://news.example.test/')
+    idx = json.loads((out_dir / 'data/id-index.json').read_text(encoding='utf-8'))
+    assert set(idx) == {'chattymoney:chatty-ibond-table'}
+    page = json.loads((out_dir / 'data/channel/finance/page-1.json').read_text(encoding='utf-8'))
+    assert page['items'][0]['translated'] is False
+    assert page['items'][0]['chinese_release'] is True
+
+    # Multi-line plain body and block-level positive whitelist regression (finance terms, tickers, numerics).
+    positive_passthrough_samples = [
+        'I bond',
+        'Series I',
+        'S&P 500',
+        '401(k)',
+        'Roth IRA',
+        'N/A',
+        'VOO',
+        'TIPS',
+        '4.40%',
+        '$10,000',
+        '2026-05',
+        '—',
+    ]
+    for idx_pos, ok_cell in enumerate(positive_passthrough_samples, 1):
+        ok_blocks = news(
+            'chattymoney', 'finance', 20 + idx_pos, lang='zh',
+            title='美债与通胀保值债券笔记', summary='拆解最新利率变化。',
+            body=f'本文整理美国储蓄国债最新利率数据。\n{ok_cell}\n适合稳健型长期持有。',
+            blocks=[
+                {'type': 'p', 'text': '本文整理美国储蓄国债最新利率数据。'},
+                {'type': 'p', 'text': ok_cell},
+                {'type': 'p', 'text': '适合稳健型长期持有。'},
+            ],
+            web_body_source='article',
+        )
+        assert native_body(ok_blocks) is True, ok_cell
+        assert needs_translation(ok_blocks) is False, ok_cell
+        assert web_language(ok_blocks) == 'zh', ok_cell
+
+        ok_plain = dict(ok_blocks)
+        ok_plain.pop('blocks')
+        assert native_body(ok_plain) is True, ok_cell
+        assert needs_translation(ok_plain) is False, ok_cell
+
+    # Empty, whitespace-only, and invisible-format strings must never be treated as passthrough cells.
+    from rebang.chinese_news import _is_native_passthrough_block
+    for empty_case in ('', '   ', '\t\n', '\u200b'):
+        assert _is_native_passthrough_block(empty_case) is False, repr(empty_case)
+
+    # Red-team adversarial foreign/English samples MUST be 100% intercepted in both blocks and plain-text multiline.
+    adversarial_english_blocks = [
+        'Yields Rose 4.40%',
+        'YIELDS ROSE 4.40%',
+        'Stocks Plunge 5%',
+        'Inflation Cools 3%',
+        'I sold',
+        'I bought',
+        'I disagree',
+        'Fed Cuts Rates',
+        'Markets Crashed Today',
+        'Доходность выросла 4.40%',
+        'BREAKING',
+        'CRASH',
+        'Yields rose 4.40% after the Fed spoke.',
+        'I bond rates hit 2,200 basis points.',
+        'Buy I bonds now because inflation is rising.',
+        'Inflation rose 4.40%',
+        'Rates fell 2,200',
+        'I paid $2,200',
+        'I earned 4.40%',
+        'The Federal Reserve held rates steady at 4.40%.',
+        'Subscribe to continue reading',
+        'Fed cuts rates',
+        'Markets crashed',
+        'Check out our latest guide on I bonds',
+    ]
+    for idx_case, bad_block in enumerate(adversarial_english_blocks, 1):
+        mixed = news(
+            'chattymoney', 'finance', 100 + idx_case, lang='zh',
+            title='美债观察', summary='中文摘要。',
+            body=f'这是一段中文导语。\n{bad_block}\n这是一段中文结语。',
+            blocks=[
+                {'type': 'p', 'text': '这是一段中文导语。'},
+                {'type': 'p', 'text': '4.40%'},
+                {'type': 'p', 'text': bad_block},
+                {'type': 'p', 'text': '这是一段中文结语。'},
+            ],
+            web_body_source='article',
+        )
+        assert native_body(mixed) is False, bad_block
+        assert needs_translation(mixed) is True, bad_block
+        assert web_language(mixed) == 'mul', bad_block
+        mixed['lang'] = web_language(mixed)
+        assert site_item(mixed) is None, bad_block
+
+        # Same adversarial sentence inside plain multi-line body (without blocks) must also be blocked.
+        plain_bad = dict(mixed)
+        plain_bad.pop('blocks')
+        plain_bad['lang'] = 'zh'
+        assert native_body(plain_bad) is False, bad_block
+        assert needs_translation(plain_bad) is True, bad_block
+        assert web_language(plain_bad) == 'mul', bad_block
+
+    # Zero-Chinese body containing only short English terms + numbers must NEVER pass native_body.
+    no_han_terms = news(
+        'chattymoney', 'finance', 201, lang='zh',
+        title='美债观察', summary='中文摘要。',
+        body='I bond\n4.40%\nRoth IRA',
+        blocks=[
+            {'type': 'p', 'text': 'I bond'},
+            {'type': 'p', 'text': '4.40%'},
+            {'type': 'p', 'text': 'Roth IRA'},
+        ],
+        web_body_source='article',
+    )
+    assert native_body(no_han_terms) is False
+    assert needs_translation(no_han_terms) is True
+
+    # Untranslated English sentence inside img alt must also fail native_body.
+    bad_alt = news(
+        'chattymoney', 'finance', 202, lang='zh',
+        title='美债观察', summary='中文摘要。',
+        body='中文正文段落。',
+        blocks=[
+            {'type': 'p', 'text': '中文正文段落。'},
+            {'type': 'img', 'src': 'https://example.invalid/chart.png', 'alt': 'Yields rose 4.40% after the Fed spoke.'},
+        ],
+        web_body_source='article',
+    )
+    assert native_body(bad_alt) is False
+    assert needs_translation(bad_alt) is True
