@@ -1005,11 +1005,19 @@ def _public_discussion(container, *, strict=True, blogger_quote=None, replace_qu
                 continue
             comment = _fields(row, 'id', 'handle', 'text', 'display_name', 'avatar', 'published_at', 'url',
                               'like', 'reply_to', 'reply_to_id', 'reply_text')
+            if comment.get('avatar') is not None and not _safe_media_url(comment['avatar']):
+                comment.pop('avatar', None)
+            if 'url' in comment and not _is_url(comment['url'], allow_empty=False):
+                comment.pop('url', None)
             translated = row.get('text_zh', '')
-            if public_text(translated):
-                comment['text'] = comment['text_zh'] = translated
-            elif not check_text(comment.get('text')):
-                continue
+            if isinstance(translated, str) and translated.strip() and public_text(translated):
+                comment['text'] = comment['text_zh'] = translated.strip()
+            else:
+                raw_text = comment.get('text')
+                if not isinstance(raw_text, str) or not raw_text.strip():
+                    continue
+                if text_gate_state(raw_text, strict=True) == 'translate':
+                    continue
             if not check_optional(comment.get('reply_text')):
                 comment.pop('reply_text', None)
             comments.append(comment)
@@ -1124,7 +1132,12 @@ def site_item(item):
                     '',
                 )
             if not has_chinese_body(summary):
-                summary = title
+                if has_text(summary) and text_gate_state(summary, strict=True) == 'no_translate':
+                    pass
+                elif has_text(body) and text_gate_state(body, strict=True) == 'no_translate':
+                    summary = summary_of(body)
+                else:
+                    summary = title
         if _repo_title(item) and title in (None, '', source_title) and chinese_text(summary):
             title = f'{source_title} · {summary}'
         if not has_text(title) and not (untitled and _has_media(item, blocks)):
@@ -1203,7 +1216,12 @@ def site_item(item):
             if not title and bq_status == 'ready_passthrough' and bq_text:
                 title = summary_of(bq_text)
             if not public_text(summary):
-                summary = title
+                if has_text(summary) and text_gate_state(summary, strict=True) == 'no_translate':
+                    pass
+                elif has_text(body) and text_gate_state(body, strict=True) == 'no_translate':
+                    summary = summary_of(body)
+                else:
+                    summary = title
         if _repo_title(item) and title in (None, '', source_title) and public_text(summary):
             title = f'{source_title} · {summary}'
         title_ok = (

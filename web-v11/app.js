@@ -1135,7 +1135,9 @@
   /** 评论数：TG 评论总数 / 抓到的评论 / X 回复数；都没有就 0（按钮上只写「评论」） */
   function cmtCount(it) {
     const tg = it.tg || {}, b = it.blogger || {};
-    return tg.comments_total || (tg.comments || []).length || (b.comments || []).length || ((b.metrics || {}).reply) || 0;
+    return Math.max(Number(tg.comments_total) || 0, (tg.comments || []).length)
+      || Math.max(Number(b.metrics && b.metrics.reply) || 0, (b.comments || []).length)
+      || 0;
   }
 
   /* ---------- 底部半屏 / 桌面右侧 420px 评论抽屉（v16 + 方案 M PR-2） ---------- */
@@ -1178,9 +1180,10 @@
     else if ((b.comments || []).length) body = L.xCommentsHTML(it, true);
     else if (b.hot_comment && (b.hot_comment.text_zh || b.hot_comment.text)) {
       const hc = b.hot_comment;
-      const who = hc.display_name || hc.author || hc.handle || '热门评论';
-      const like = Number.isInteger(hc.like) ? `<span class="meta c-like">${L.ICO.like}${L.esc(L.fmtN(hc.like))}</span>` : '';
-      body = `<div class="comments"><p class="cmt-note">精选热评。完整讨论请打开原文。</p><div class="comment is-hot"><span class="av letter">${L.esc(Array.from(who)[0] || '热')}</span><div class="c-main"><div class="nm c-nm"><span class="hc-tag">热评</span>${L.esc(who)}${like}</div><div class="t-body">${L.esc(hc.text_zh || hc.text)}</div></div></div></div>`;
+      const safeHandle = b.platform === 'weibo' && /^\d+$/.test(String(hc.handle || '')) ? '' : hc.handle;
+      const who = hc.display_name || hc.author || safeHandle || '热门评论';
+      const like = Number.isInteger(hc.like) && hc.like > 0 ? `<span class="meta c-like">${L.ICO.like}${L.esc(L.fmtN(hc.like))}</span>` : '';
+      body = `<div class="comments"><p class="cmt-note">精选热评。完整讨论请打开原文。</p><div class="comment is-hot"><span class="av letter" data-av-tone="${L.avatarTone(who)}" aria-hidden="true">${L.esc(Array.from(who)[0] || '热')}</span><div class="c-main"><div class="nm c-nm"><span class="hc-tag">热评</span>${L.esc(who)}${like}</div><div class="t-body">${L.esc(hc.text_zh || hc.text)}</div></div></div></div>`;
     } else {
       body = `<div class="empty-cmt">暂时没有抓到公开评论。${it.url ? `<a class="d-link" href="${L.esc(it.url)}" target="_blank" rel="noopener">到原文看讨论 ›</a>` : ''}</div>`;
     }

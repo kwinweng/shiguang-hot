@@ -228,24 +228,44 @@ def translate_quote(item, translator):
         quote['text_zh'] = texts[0].strip()
 
 
+def comment_translation_input(comment):
+    """Return (clipped_text, src_lang) when a blogger comment needs translation, else (None, None).
+
+    Shares the exact tri-state gate with chinese_news and uses BODY_CHARS clipping so
+    translate_comments() and _backfill_cached_translation() always hit the same cache key.
+    """
+    if not isinstance(comment, dict):
+        return None, None
+    raw = comment.get('text')
+    if not isinstance(raw, str) or not raw.strip() or comment.get('text_zh'):
+        return None, None
+    text = clip(raw, BODY_CHARS)
+    from rebang.chinese_news import text_gate_state
+    if text_gate_state(text, strict=True) != 'translate':
+        return None, None
+    lang = detect_lang(text)
+    src_lang = 'mul' if lang.startswith('zh') else lang
+    return text, src_lang
+
+
 def translate_comments(item, translator):
-    """英文回复译成中文，原文留在 text，译文放 text_zh。失败只保留原文，不编。中文回复不动。"""
+    """需译回复逐条译成中文，原文留在 text，译文放 text_zh。逐条回填，绝不因 1 条未译导致整批已译热评拿不到译文。"""
     if translator is None:
         return
     comments = (item.get('blogger') or {}).get('comments') or []
-    want = [c for c in comments if c.get('text') and detect_lang(c['text']) == 'en' and not c.get('text_zh')]
-    if not want:
-        return
-    try:
-        result = translator.translate_detailed([c['text'] for c in want], 'en', ['comment'] * len(want))
-    except TypeError:
-        result = translator.translate_detailed([c['text'] for c in want], 'en')
-    if result is None:
-        return
-    texts, _engine = result
-    for c, zh in zip(want, texts):
-        if isinstance(zh, str) and zh.strip():
-            c['text_zh'] = zh.strip()
+    for c in comments:
+        text, src_lang = comment_translation_input(c)
+        if not text:
+            continue
+        try:
+            result = translator.translate_detailed([text], src_lang, ['comment'])
+        except TypeError:
+            result = translator.translate_detailed([text], src_lang)
+        if result is None:
+            continue
+        texts, _engine = result
+        if texts and isinstance(texts[0], str) and texts[0].strip():
+            c['text_zh'] = texts[0].strip()
 
 
 # ---------- 按原文顺序的正文块（公众号 / 博客文章页忠实还原：段落、标题、图片、引用、列表） ----------

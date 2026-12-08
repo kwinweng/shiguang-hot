@@ -16,8 +16,8 @@ from . import youtube as yt_mod
 from . import weread as weread_mod
 from . import x as x_mod
 from .x_inbox import read_inbox
-from .common import (apply_translation, detect_lang, iso, parse_time, quote_translation_input, summary_of,
-                     translate_comments, translate_quote)
+from .common import (apply_translation, comment_translation_input, detect_lang, iso, parse_time,
+                     quote_translation_input, summary_of, translate_comments, translate_quote)
 from .feed import FeedError, feed_posts
 from .subscriptions import policies, policy_for, translate_preview
 
@@ -199,8 +199,11 @@ def _platform_weibo(platform, http, fetched_at, opts, sleep, now=None):
     out_dir = Path(opts.weibo_output) if opts.weibo_output else None
     cache_path = out_dir / weibo_mod.CACHE_NAME if out_dir else None
     cache = weibo_mod.load_cache(cache_path) if cache_path else {}
+    comments_cache_path = out_dir / weibo_mod.COMMENTS_CACHE_NAME if out_dir else None
+    comments_cache = weibo_mod.load_comments_cache(comments_cache_path) if comments_cache_path else {}
     pause = max(opts.pause, weibo_mod.PAUSE)
     quote_budget = weibo_mod.QuoteLongtextBudget()
+    comments_budget = weibo_mod.CommentsBudget()
     rows, items, expired = [], [], False
     for index, account in enumerate(platform['accounts']):
         if expired:
@@ -212,7 +215,9 @@ def _platform_weibo(platform, http, fetched_at, opts, sleep, now=None):
             posts, cache = weibo_mod.fetch_account(account, cookie, get=get, sleep=sleep, cache=cache,
                                                    limit=opts.limit, raw_dir=out_dir, pause=pause,
                                                    quote_budget=quote_budget, now=now)
-            got = weibo_mod.map_posts(posts, platform, account, fetched_at, cache, opts.limit)
+            weibo_mod.fetch_comments(posts, account, cookie, get=get, sleep=sleep, cache=comments_cache,
+                                     budget=comments_budget, limit=opts.limit, pause=pause, now=now)
+            got = weibo_mod.map_posts(posts, platform, account, fetched_at, cache, opts.limit, comments=comments_cache)
         except weibo_mod.WeiboError as exc:
             if exc.code == 'login_expired':
                 expired = True
@@ -232,6 +237,11 @@ def _platform_weibo(platform, http, fetched_at, opts, sleep, now=None):
     if cache_path:
         try:
             weibo_mod.save_cache(cache_path, cache)
+        except OSError:
+            pass
+    if comments_cache_path and (comments_cache or comments_cache_path.exists()):
+        try:
+            weibo_mod.save_comments_cache(comments_cache_path, comments_cache)
         except OSError:
             pass
     return rows, items
@@ -448,10 +458,10 @@ def _backfill_cached_translation(item, cache):
     comments = blogger.get('comments') or []
     updated = None
     for index, comment in enumerate(comments):
-        text = comment.get('text')
-        if not text or comment.get('text_zh') or detect_lang(text) != 'en':
+        c_text, c_lang = comment_translation_input(comment)
+        if not c_text:
             continue
-        hit = cache.get(text, 'en')
+        hit = cache.get(c_text, c_lang)
         if hit:
             if updated is None:
                 updated = list(comments)
