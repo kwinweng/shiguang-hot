@@ -2297,7 +2297,9 @@
     const bootSeq = openSeq;
     // 冷启动不用浏览器缓存的旧 meta（合并前的旧版还有「环球」）
     try { await loadAll(await getJSON('meta.json', true), false); } catch (e) {
-      $('#channelRoot').innerHTML = `<p class="muted" style="padding:16px">数据没加载出来（${L.esc(e.message)}）。稍后点右上角刷新再试。</p>`;
+      // 只替换段落区，保留吸顶胶囊条节点（之后刷新成功还要用它）
+      $$('#channelRoot > :not(#chBar)').forEach(el => el.remove());
+      $('#channelRoot').insertAdjacentHTML('beforeend', `<p class="muted" style="padding:16px">数据没加载出来（${L.esc(e.message)}）。稍后点右上角刷新再试。</p>`);
       $('#app').removeAttribute('aria-busy'); return;
     }
     stampRefresh(new Date(builtAtMs()));
