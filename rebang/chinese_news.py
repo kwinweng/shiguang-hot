@@ -1,5 +1,6 @@
 """Chinese-first public projection for official web news; never mutate source snapshots."""
 import re
+import unicodedata
 from copy import deepcopy
 from functools import lru_cache
 
@@ -96,14 +97,8 @@ def native_summary(item):
 def _native_body_chunk_ok(text):
     if not has_text(text):
         return True
-    if chinese_text(text) or _is_native_passthrough_block(text):
-        return True
     lines = [line for line in text.splitlines() if has_text(line)]
-    return (
-        len(lines) > 1
-        and any(chinese_text(line) for line in lines)
-        and all(chinese_text(line) or _is_native_passthrough_block(line) for line in lines)
-    )
+    return bool(lines) and all(chinese_text(line) or _is_native_passthrough_block(line) for line in lines)
 
 
 def native_body(item):
@@ -584,54 +579,64 @@ def _looks_like_english_sentence(raw_line):
     return func_count >= 1 or has_clause or has_contraction or lowercase_count >= 3 or has_sentence_punct
 
 
-_NUMERIC_DOT = re.compile(r'\d+(?:\.\d+)+')
-_NATIVE_TERM_MAX_CHARS = 40
+_GATE_SPACE_RE = re.compile(rf'[{_GATE_SPACE}]+')
+_NATIVE_TICKER_RE = re.compile(r'^[A-Z]{2,4}$')
+_NATIVE_PASSTHROUGH_TERMS = frozenset({
+    'i bond',
+    'i bonds',
+    'i-bond',
+    'i-bonds',
+    'series i',
+    'series i bond',
+    'series i bonds',
+    'series ee',
+    's&p 500',
+    's&p500',
+    '401(k)',
+    '403(b)',
+    '457(b)',
+    'roth ira',
+    'traditional ira',
+    'ira',
+    'hsa',
+    'fsa',
+    'cd',
+    'cds',
+    'etf',
+    'etfs',
+    'reit',
+    'reits',
+    't-bill',
+    't-bills',
+    'n/a',
+    'tbd',
+    'apy',
+    'apr',
+    'ytd',
+    'yoy',
+    'mom',
+    'cpi',
+    'pce',
+    'gdp',
+    'fed',
+})
 
 
 def _is_native_passthrough_block(text):
-    """Allow standalone numeric/currency/percentage/symbol/URL cells and ultra-short proper terms inside Chinese bodies.
-
-    Never allows English sentences, clauses, contractions, or multi-line English prose.
-    """
+    """Allow only standalone non-alphabetic cells, explicit finance terms, or single 2-4 letter uppercase tickers."""
     if not isinstance(text, str):
         return False
     stripped_url = _URL.sub('', text)
-    if not any(ch.isalpha() for ch in stripped_url):
+    normalized = _GATE_SPACE_RE.sub(' ', stripped_url).strip()
+    if not normalized:
+        return False
+    if not any(ch.isalpha() for ch in normalized):
+        return any(ch.isdigit() or unicodedata.category(ch)[0] in ('N', 'P', 'S') for ch in normalized)
+    if len(stripped_url.splitlines()) > 1 or not normalized.isascii():
+        return False
+    if normalized.casefold() in _NATIVE_PASSTHROUGH_TERMS:
         return True
-    stripped = text.strip()
-    if not stripped or '\n' in stripped or len(stripped) > _NATIVE_TERM_MAX_CHARS:
-        return False
-    if _HAN.search(stripped):
-        return False
-    if _CONTRACTION.search(stripped) or _looks_like_english_sentence(stripped):
-        return False
-    plain = _strip_non_prose(stripped).strip()
-    if not plain:
-        return True
-    cleaned = _NUMERIC_DOT.sub(' ', _END_ABBREV.sub('', plain)).strip()
-    if any(ch in cleaned for ch in '.!?;,'):
-        return False
-    words = _LATIN_WORD.findall(cleaned)
-    if not words:
-        return True
-    if len(words) > 3:
-        return False
-    if any(w.casefold() in _TITLE_FORBIDDEN_WORDS or w.casefold() in _EN_CLAUSE_WORDS for w in words):
-        return False
-    if len(words) == 1:
-        w = words[0]
-        if len(w) == 1:
-            return w.isupper() or w.casefold() not in _EN_FUNCTION_WORDS
-        return _has_upper(w) and w.casefold() not in _EN_FUNCTION_WORDS
-    if any(len(w) >= 2 and w.casefold() in _EN_FUNCTION_WORDS for w in words):
-        if len(words) == 3 and _has_upper(words[0]) and words[1] in _TITLE_CONNECTORS and _has_upper(words[2]):
-            return not re.search(r'\d', stripped)
-        return False
-    if len(words) == 2:
-        if all(_has_upper(w) for w in words):
-            return True
-        return len(words[0]) == 1 and words[0].isupper() and words[1].islower() and not re.search(r'\d', stripped)
-    return all(_has_upper(w) for w in words) and not re.search(r'\d', stripped)
+    return bool(_NATIVE_TICKER_RE.fullmatch(normalized))
 
 
 def _clean_public_line(raw_line):

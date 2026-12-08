@@ -505,18 +505,61 @@ def test_chattymoney_numeric_and_short_term_blocks_pass_while_english_sentences_
     assert page['items'][0]['translated'] is False
     assert page['items'][0]['chinese_release'] is True
 
-    # Multi-line plain body (without blocks) with numeric/short-term lines also passes native_body.
-    plain_zh = news(
-        'chattymoney', 'finance', 20, lang='zh',
-        title='美债与通胀保值债券笔记', summary='拆解最新利率变化。',
-        body='本文整理美国储蓄国债最新利率数据。\n4.40%\n2,200\nI bond\n适合稳健型长期持有。',
-        web_body_source='article',
-    )
-    assert native_body(plain_zh) is True
-    assert needs_translation(plain_zh) is False
+    # Multi-line plain body and block-level positive whitelist regression (finance terms, tickers, numerics).
+    positive_passthrough_samples = [
+        'I bond',
+        'Series I',
+        'S&P 500',
+        '401(k)',
+        'Roth IRA',
+        'N/A',
+        'VOO',
+        'TIPS',
+        '4.40%',
+        '$10,000',
+        '2026-05',
+        '—',
+    ]
+    for idx_pos, ok_cell in enumerate(positive_passthrough_samples, 1):
+        ok_blocks = news(
+            'chattymoney', 'finance', 20 + idx_pos, lang='zh',
+            title='美债与通胀保值债券笔记', summary='拆解最新利率变化。',
+            body=f'本文整理美国储蓄国债最新利率数据。\n{ok_cell}\n适合稳健型长期持有。',
+            blocks=[
+                {'type': 'p', 'text': '本文整理美国储蓄国债最新利率数据。'},
+                {'type': 'p', 'text': ok_cell},
+                {'type': 'p', 'text': '适合稳健型长期持有。'},
+            ],
+            web_body_source='article',
+        )
+        assert native_body(ok_blocks) is True, ok_cell
+        assert needs_translation(ok_blocks) is False, ok_cell
+        assert web_language(ok_blocks) == 'zh', ok_cell
 
-    # Red-team adversarial English samples MUST be 100% intercepted (never treated as native Chinese).
+        ok_plain = dict(ok_blocks)
+        ok_plain.pop('blocks')
+        assert native_body(ok_plain) is True, ok_cell
+        assert needs_translation(ok_plain) is False, ok_cell
+
+    # Empty, whitespace-only, and invisible-format strings must never be treated as passthrough cells.
+    from rebang.chinese_news import _is_native_passthrough_block
+    for empty_case in ('', '   ', '\t\n', '\u200b'):
+        assert _is_native_passthrough_block(empty_case) is False, repr(empty_case)
+
+    # Red-team adversarial foreign/English samples MUST be 100% intercepted in both blocks and plain-text multiline.
     adversarial_english_blocks = [
+        'Yields Rose 4.40%',
+        'YIELDS ROSE 4.40%',
+        'Stocks Plunge 5%',
+        'Inflation Cools 3%',
+        'I sold',
+        'I bought',
+        'I disagree',
+        'Fed Cuts Rates',
+        'Markets Crashed Today',
+        'Доходность выросла 4.40%',
+        'BREAKING',
+        'CRASH',
         'Yields rose 4.40% after the Fed spoke.',
         'I bond rates hit 2,200 basis points.',
         'Buy I bonds now because inflation is rising.',
@@ -555,6 +598,7 @@ def test_chattymoney_numeric_and_short_term_blocks_pass_while_english_sentences_
         plain_bad['lang'] = 'zh'
         assert native_body(plain_bad) is False, bad_block
         assert needs_translation(plain_bad) is True, bad_block
+        assert web_language(plain_bad) == 'mul', bad_block
 
     # Zero-Chinese body containing only short English terms + numbers must NEVER pass native_body.
     no_han_terms = news(
