@@ -2159,7 +2159,7 @@ class SiteBrowserTests(unittest.TestCase):
         svg = self.page.locator('#btnRefresh svg')
         self.assertEqual(svg.evaluate('e => getComputedStyle(e).transitionDuration'), '0s')   # 平时没有过渡：去掉 .spin 不会倒转
         self.page.locator('#btnRefresh').click()
-        self.assertEqual(svg.evaluate('e => getComputedStyle(e).transitionDuration'), '0.3s')
+        self.assertEqual(svg.evaluate('e => getComputedStyle(e).transitionDuration'), '0.28s')
 
     def test_reduced_motion_zeroes_durations(self):
         ctx = self.browser.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, reduced_motion='reduce')

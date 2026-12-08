@@ -6,8 +6,8 @@
  * 约定：window.Rebang.register('favorites', mount)；详情页调用 attachButton(slot, item, ctx)。
  */
 const STORAGE_KEY = 'rebang.favorites.v1';
-const DEVICE_NOTE = '在正文里点「收藏这条」，或在列表里长按卡片选「收藏」。记录只存在这台设备的浏览器里，换手机或清理数据会消失。';
-const EMPTY_TEXT = '还没有收藏。打开一篇正文点「收藏这条」，或在列表里长按卡片选「收藏」。收藏只存在这台设备的浏览器里，换手机或清理数据会消失。';
+const DEVICE_NOTE = '点卡片右下角收藏按钮，或在正文里点底部书签即可收藏。记录只存在这台设备的浏览器里，换手机或清理数据会消失。';
+const EMPTY_TEXT = '还没有收藏。点卡片右下角收藏按钮，或在正文里点底部书签即可收藏。收藏只存在这台设备的浏览器里，换手机或清理数据会消失。';
 
 function defaultStorage() {
   if (typeof localStorage !== 'undefined') return localStorage;
@@ -250,13 +250,17 @@ function mount(el, ctx) {
     watch();
     return items;
   }
+  function notifyChange(items, on) {
+    refresh();
+    if (typeof ctx?.onFavoritesChange === 'function') ctx.onFavoritesChange(items, on);
+  }
   el.querySelector('[data-favorites-list]').addEventListener('click', (event) => {
     const row = event.target.closest('[data-item-id]');
     if (!row) return;
     if (row.hasAttribute('data-favorite-unavailable')) {
       if (event.target.closest('[data-remove-favorite]')) {
-        remove(row.dataset.itemId, storage);
-        refresh();
+        const next = remove(row.dataset.itemId, storage);
+        notifyChange(next, false);
       }
       return;
     }
@@ -266,11 +270,11 @@ function mount(el, ctx) {
   refresh();
   if (ctx) ctx.onChange = (function (prev) {
     return function () {
-      refresh();
+      notifyChange.apply(this, arguments);
       if (typeof prev === 'function') prev.apply(this, arguments);
     };
   }(ctx.onChange));
-  return { refresh, attachButton: (host, item) => attachButton(host, item, { storage, onChange: refresh, toast: ctx && ctx.toast }) };
+  return { refresh, attachButton: (host, item) => attachButton(host, item, { storage, onChange: notifyChange, toast: ctx && ctx.toast }) };
 }
 
 const api = {
