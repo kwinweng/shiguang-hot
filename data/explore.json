@@ -1,6 +1,62 @@
 {
   "messages": [
     {
+      "category": "观星",
+      "day": "2026-12-08",
+      "id": "trial-3af06057cc1cdace30df",
+      "image": "",
+      "link": "https://earthsky.org/clusters-nebulae-galaxies/orion-nebula-jewel-in-orions-sword/",
+      "section": "play",
+      "source": "earthsky",
+      "source_name": "EarthSky",
+      "summary": "You can see the Orion Nebula as a fuzzy spot in the sky using just your eyes. It's really a vast cloud in space where new stars are forming. Learn more.",
+      "text": "You can see the Orion Nebula as a fuzzy spot in the sky using just your eyes. It's really a vast cloud in space where new stars are forming. Learn more.",
+      "time": "2026-12-08T11:02:00+00:00",
+      "title": "The Orion Nebula (M42) is a starry nursery"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2026-12-08",
+      "id": "trial-ac8324eee9f5b7474e4a",
+      "image": "",
+      "link": "https://t.me/Apps_Share/1865",
+      "section": "play",
+      "source": "Apps_Share",
+      "source_name": "iOS 限免 & 降价",
+      "summary": "#互推\n\n【小说分享】日更100 刺猬猫菠萝包起点飞卢小说有声书txt分享\n【软件分享】DouHub | 软件模块分享\n【苹果限免】 App Store 限免应用 & ...\n【二次元美图】「DuLaDuLaの二次元图书馆」(二次元美图分享）\n【网络分享】Appinn Feed｜小众软件\n【资源分享】浅秋分享社 | 破解软件 |游戏分享\n【频道推荐】Naruto 频道推荐 👍👍👍\n【小说分享】Lemaned的宝藏书屋（轻小说书库）\n【软件资讯】iOS限免&降价\n\nPowered by @Summer_Clear_Sky_Bot",
+      "text": "#互推\n\n【小说分享】日更100 刺猬猫菠萝包起点飞卢小说有声书txt分享\n【软件分享】DouHub | 软件模块分享\n【苹果限免】 App Store 限免应用 & ...\n【二次元美图】「DuLaDuLaの二次元图书馆」(二次元美图分享）\n【网络分享】Appinn Feed｜小众软件\n【资源分享】浅秋分享社 | 破解软件 |游戏分享\n【频道推荐】Naruto 频道推荐 👍👍👍\n【小说分享】Lemaned的宝藏书屋（轻小说书库）\n【软件资讯】iOS限免&降价\n\nPowered by @Summer_Clear_Sky_Bot",
+      "time": "2026-12-08T11:00:11+00:00",
+      "title": "#互推"
+    },
+    {
+      "category": "苹果数码",
+      "day": "2026-12-08",
+      "id": "trial-3bc6fcdcd8b94509cae8",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/06/apple-at-work-27.jpg?quality=82&strip=all&w=1600",
+      "link": "https://9to5mac.com/2026/12/08/apple-work-podcast-hexnodes-apu-pavithran-on-trusting-ai-agents-to-run-it/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "Apple @ Work is exclusively brought to you by Mosyle , the only Apple Unified Platform. Mosyle is the only solution that integrates in a single professional-grade platform all the solutions necessary to seamlessly and automatically deploy, manage & protect Apple devices at work. Over 45,000 organizations trust Mosyle to make millions of Apple devices work-ready with no effort and at an affordable cost. Request your EXTENDED TRIAL today and understand why Mosyle is everything you need to work wit",
+      "text": "Apple @ Work is exclusively brought to you by Mosyle , the only Apple Unified Platform. Mosyle is the only solution that integrates in a single professional-grade platform all the solutions necessary to seamlessly and automatically deploy, manage & protect Apple devices at work. Over 45,000 organizations trust Mosyle to make millions of Apple devices work-ready with no effort and at an affordable cost. Request your EXTENDED TRIAL today and understand why Mosyle is everything you need to work wit",
+      "time": "2026-12-08T11:00:00+00:00",
+      "title": "Apple @ Work Podcast: Hexnode’s Apu Pavithran on trusting AI agents to run IT"
+    },
+    {
+      "category": "影视",
+      "day": "2026-12-08",
+      "id": "trial-90ff0118b937e9f89ca3",
+      "image": "https://www.whats-on-netflix.com/wp-content/uploads/2026/08/love-bait-netflix-sbs-k-drama-netflix-preview.jpg",
+      "link": "https://www.whats-on-netflix.com/news/k-dramas/woo-do-hwan-chae-soo-bin-netflix-romance-thriller-love-bait/",
+      "section": "play",
+      "source": "whats-on-netflix",
+      "source_name": "What's on Netflix",
+      "summary": "Woo Do Hwan and Chae Soo Bin are teaming up for a dark new psychological romance-thriller heading to Netflix in May 2027.",
+      "text": "Woo Do Hwan and Chae Soo Bin are teaming up for a dark new psychological romance-thriller heading to Netflix in May 2027.",
+      "time": "2026-12-08T09:56:22+00:00",
+      "title": "‘Love Bait’ Netflix K-Drama: Everything We Know About the Upcoming Romance Thriller"
+    },
+    {
       "category": "游戏",
       "day": "2026-12-08",
       "id": "trial-c8f0d9d831007218d713",
