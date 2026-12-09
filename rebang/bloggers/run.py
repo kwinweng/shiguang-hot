@@ -146,6 +146,15 @@ def _platform_wechat(platform, http, fetched_at, opts, sleep):
             session = weread_mod.load_session(session_path)
         except Exception:   # 不在、目录不可进入、不安全或内容不对（含 `[]`/`null`）：当未配置，不能让整轮停掉
             session = None
+    renew = None
+    if session is not None:
+        # 采集前续期一次（锁内重读、成功原子回写）；失败照旧用原会话，到期照旧标 login_expired，不让整轮失败
+        try:
+            renewed, renew = weread_mod.refresh_session(session_path, session=session,
+                                                        renew=getattr(opts, 'weread_renew', None))
+            session = renewed or session
+        except Exception:
+            renew = 'renew_failed'
     books = weread_mod.load_books(getattr(opts, 'weread_books', None) or weread_mod.BOOKS_CACHE) if session else {}
     get = getattr(opts, 'weread_get', None) or weread_mod.http_json
     expired = False
@@ -156,7 +165,9 @@ def _platform_wechat(platform, http, fetched_at, opts, sleep):
             rows.append(_account(platform, account, 'not_configured', error='wechat_weread_qr')[0])
             continue
         if expired:
-            rows.append(_account(platform, account, 'login_expired', error='wechat_weread_expired')[0])
+            row = _account(platform, account, 'login_expired', error='wechat_weread_expired')[0]
+            row['renew'] = renew
+            rows.append(row)
             continue
         sleep(max(opts.pause, 2.0))   # 微信读书有频率限制，号与号之间至少隔 2 秒
         try:
@@ -165,7 +176,9 @@ def _platform_wechat(platform, http, fetched_at, opts, sleep):
         except weread_mod.WereadError as exc:
             if exc.code == 'login_expired':
                 expired = True
-                rows.append(_account(platform, account, 'login_expired', error='wechat_weread_expired')[0])
+                row = _account(platform, account, 'login_expired', error='wechat_weread_expired')[0]
+                row['renew'] = renew     # 只有短状态码（no_rt / renew_<码>），便于看为什么没续上
+                rows.append(row)
             elif exc.code == 'book_not_found':
                 rows.append(_account(platform, account, 'error', error='wechat_book_not_found')[0])
             else:
@@ -178,6 +191,7 @@ def _platform_wechat(platform, http, fetched_at, opts, sleep):
             continue
         row, got = _account(platform, account, 'ok' if posts else 'empty', posts)
         row['via'] = via
+        row['renew'] = renew
         rows.append(row)
         items += got
     if session is not None:
