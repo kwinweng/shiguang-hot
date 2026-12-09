@@ -5014,8 +5014,40 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-09T12:02:24+08:00",
+      "last_update": "2026-12-09T13:01:07+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-09",
+          "hot": false,
+          "hour": "2026-12-09 13:00",
+          "id": "db25a0b29f0feb3005b9",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33624",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "多位知情人士透露，大众汽车集团管理层对于是否将其在中国开发的低成本软件引入欧洲市场存在分歧。大众乘用车品牌负责人施文韬希望扩大使用与小鹏汽车共同开发的中国电子电气架构（CEA）。此举预计可节省 40 亿欧元至 50 亿欧元。该提议引发了大众董事会内部的 “权力斗争”。施文韬和大众中国业务负责人贝瑞德支持更广泛地采用中国技术，而大众CEO奥博穆则被认为对此持怀疑态度。奥迪CEO高德诺则支持 Rivian的方案。Rivian的软件开发成本约为每小时280美元，至少是德国开发成本的两倍。相比之下，中国的软件开发成本约为每小时55美元至77美元。但将中国开发软件引入欧洲，可能会带来监管、物流和地缘政治方面风险。\n\n—— 凤凰网科技、路透社",
+          "text": "多位知情人士透露，大众汽车集团管理层对于是否将其在中国开发的低成本软件引入欧洲市场存在分歧。大众乘用车品牌负责人施文韬希望扩大使用与小鹏汽车共同开发的中国电子电气架构（CEA）。此举预计可节省 40 亿欧元至 50 亿欧元。该提议引发了大众董事会内部的 “权力斗争”。施文韬和大众中国业务负责人贝瑞德支持更广泛地采用中国技术，而大众CEO奥博穆则被认为对此持怀疑态度。奥迪CEO高德诺则支持 Rivian的方案。Rivian的软件开发成本约为每小时280美元，至少是德国开发成本的两倍。相比之下，中国的软件开发成本约为每小时55美元至77美元。但将中国开发软件引入欧洲，可能会带来监管、物流和地缘政治方面风险。\n\n—— 凤凰网科技、路透社",
+          "time": "2026-12-09T13:01:07+08:00",
+          "title": "大众董事会就在欧洲使用中国软件产生分歧",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-09",
+          "hot": false,
+          "hour": "2026-12-09 12:00",
+          "id": "70a5cb0ce5614b556292",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33623",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "美国司法部起诉三人，指他们涉嫌利用空壳公司和假服务器规避出口管制，把搭载英伟达先进AI芯片的服务器转运中国。美国司法部周二公布更新后的起诉书，首次点名52岁的中国公民邵书伟（音译），指他协调把英伟达GPU运往中国，并利用旗下公司充当掩护，隐瞒服务器实际是替超速国际及中国客户订购。这起案件最初于今年三月提出。\n\n美国司法部长说，邵书伟目前在逃，他拥有和经营多家公司，其中一家公司为中国导弹和雷达系统开发零部件。另外两名被告此前已遭起诉，包括71岁的美国公民廖益贤（音译）、53岁的台湾公民张瑞沧（音译）。廖益贤目前等候审讯，张瑞沧则仍然在逃。\n\n—— 联合早报、华尔街日报",
+          "text": "美国司法部起诉三人，指他们涉嫌利用空壳公司和假服务器规避出口管制，把搭载英伟达先进AI芯片的服务器转运中国。美国司法部周二公布更新后的起诉书，首次点名52岁的中国公民邵书伟（音译），指他协调把英伟达GPU运往中国，并利用旗下公司充当掩护，隐瞒服务器实际是替超速国际及中国客户订购。这起案件最初于今年三月提出。\n\n美国司法部长说，邵书伟目前在逃，他拥有和经营多家公司，其中一家公司为中国导弹和雷达系统开发零部件。另外两名被告此前已遭起诉，包括71岁的美国公民廖益贤（音译）、53岁的台湾公民张瑞沧（音译）。廖益贤目前等候审讯，张瑞沧则仍然在逃。\n\n—— 联合早报、华尔街日报",
+          "time": "2026-12-09T12:34:59+08:00",
+          "title": "美司法部起诉三人走私英伟达AI芯片到中国",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-09",
@@ -14827,7 +14859,7 @@
         {
           "category": "科技",
           "day": "2026-11-10",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-10 06:00",
           "id": "bf8b6fb6ef3586eb94b8",
           "image": "",
@@ -14955,7 +14987,7 @@
         {
           "category": "科技",
           "day": "2026-11-09",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-09 12:00",
           "id": "ff9e5180ebf5306ddaaf",
           "image": "",
@@ -26442,10 +26474,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 139,
+      "seven_day_count": 141,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 11,
+      "today_count": 13,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -29424,8 +29456,40 @@
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-09T11:45:06+08:00",
+      "last_update": "2026-12-09T12:35:08+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-09",
+          "hot": false,
+          "hour": "2026-12-09 12:00",
+          "id": "66dadbcb9f09043276fa",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497620",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "创业板指半日跌1.81%，全市场下跌个股超4800只。\n\n恒指半日跌近1%，恒生科技指数跌1.4%，中际旭创跌超7%，立讯精密跌超6%。\n\n中国11月CPI同比增长0.6%，PPI同比增长5.3%。\n\n特朗普助手Harp向美联储理事会成员发送电邮，要求降息。\n\n新加坡交易所计划推出亚洲首个预测市场。\n\n新西兰联储将基准利率上调25基点至3%，符合预期。\n\n阿里巴巴 成立企业AI事业部，整合千问办公、钉钉、Qoder、瓴羊团队。",
+          "text": "创业板指半日跌1.81%，全市场下跌个股超4800只。\n\n恒指半日跌近1%，恒生科技指数跌1.4%，中际旭创跌超7%，立讯精密跌超6%。\n\n中国11月CPI同比增长0.6%，PPI同比增长5.3%。\n\n特朗普助手Harp向美联储理事会成员发送电邮，要求降息。\n\n新加坡交易所计划推出亚洲首个预测市场。\n\n新西兰联储将基准利率上调25基点至3%，符合预期。\n\n阿里巴巴 成立企业AI事业部，整合千问办公、钉钉、Qoder、瓴羊团队。",
+          "time": "2026-12-09T12:35:08+08:00",
+          "title": "早间要闻汇总",
+          "type": "telegram"
+        },
+        {
+          "category": "国际",
+          "day": "2026-12-09",
+          "hot": false,
+          "hour": "2026-12-09 12:00",
+          "id": "1f1ead150bf752898115",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497619",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "① 可能发布中国11月M2等货币供应，1-11月社会融资规模增量、新增人民币贷；\n\n② 17:10欧洲央行行长拉加德在英国金融时报一场活动上讲话；\n\n③ 20:55 欧洲央行首席经济学家Lane在英国伦敦讲话；\n\n④ 22:40 欧洲央行管委Sleijpen讲话；\n\n⑤ 22:45加拿大央行公布利率决议；\n\n⑥ 23:00美国11月成屋销售总数年化，美众院情报委员会拟举行涉密听证，致函要求黄仁勋出席；\n\n⑦ 23:30 美国能源信息署（EIA）发布政府版原油库存周报，加拿大央行行长Macklem、高级副行长Rogers召开货币政策新闻发布会；\n\n⑧ 次日02:00 欧洲央行管委兼德国央行行长Nagel参与银行业协会领域的一场讨论；\n\n⑨ 次日03:00美联储发布FOMC联邦基金利率和经济预期概要（SEP）；\n\n⑩ 次日03:30 美联储主席沃什举行新闻发布会；\n\n⑪美股盘后 博通、Adobe发布业绩报告；\n\n⑫ 次日05:30巴西央行公布利率决议；\n\n微信小程序搜索“见闻历”，了解更多。",
+          "text": "① 可能发布中国11月M2等货币供应，1-11月社会融资规模增量、新增人民币贷；\n\n② 17:10欧洲央行行长拉加德在英国金融时报一场活动上讲话；\n\n③ 20:55 欧洲央行首席经济学家Lane在英国伦敦讲话；\n\n④ 22:40 欧洲央行管委Sleijpen讲话；\n\n⑤ 22:45加拿大央行公布利率决议；\n\n⑥ 23:00美国11月成屋销售总数年化，美众院情报委员会拟举行涉密听证，致函要求黄仁勋出席；\n\n⑦ 23:30 美国能源信息署（EIA）发布政府版原油库存周报，加拿大央行行长Macklem、高级副行长Rogers召开货币政策新闻发布会；\n\n⑧ 次日02:00 欧洲央行管委兼德国央行行长Nagel参与银行业协会领域的一场讨论；\n\n⑨ 次日03:00美联储发布FOMC联邦基金利率和经济预期概要（SEP）；\n\n⑩ 次日03:30 美联储主席沃什举行新闻发布会；\n\n⑪美股盘后 博通、Adobe发布业绩报告；\n\n⑫ 次日05:30巴西央行公布利率决议；\n\n微信小程序搜索“见闻历”，了解更多。",
+          "time": "2026-12-09T12:35:03+08:00",
+          "title": "提醒：日内请重点关注（以下均为北京时间）",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-09",
@@ -72596,10 +72660,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 213,
+      "seven_day_count": 215,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 13,
+      "today_count": 15,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
@@ -89551,7 +89615,7 @@
         {
           "category": "国际",
           "day": "2026-11-09",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-09 12:00",
           "id": "293637fa6ffec56aad27",
           "image": "",
@@ -99559,8 +99623,24 @@
     },
     {
       "id": "TimeHorizonX",
-      "last_update": "2026-12-09T09:23:06+08:00",
+      "last_update": "2026-12-09T12:21:10+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-09",
+          "hot": false,
+          "hour": "2026-12-09 12:00",
+          "id": "3d616054d8e97264c614",
+          "image": "media/TimeHorizonX/2046_1.webp",
+          "link": "https://t.me/TimeHorizonX/2046",
+          "source": "TimeHorizonX",
+          "source_name": "Time经济观察",
+          "summary": "去年12月这个剪刀差还是-2.7，此后一路由负转正，而且主要是PPI涨到了5.3%，CPI却只有0.6%，下游还是跟不动上游的涨价。",
+          "text": "去年12月这个剪刀差还是-2.7，此后一路由负转正，而且主要是PPI涨到了5.3%，CPI却只有0.6%，下游还是跟不动上游的涨价。",
+          "time": "2026-12-09T12:21:10+08:00",
+          "title": "11月PPI与CPI的同比剪刀差为4.7个百分点，比10月略有收窄，但依然是2022年4月以来的次高",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-09",
@@ -102123,10 +102203,10 @@
         }
       ],
       "name": "Time经济观察",
-      "seven_day_count": 14,
+      "seven_day_count": 15,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 2,
       "type": "telegram",
       "url": "https://t.me/TimeHorizonX"
     },
@@ -102217,7 +102297,7 @@
         {
           "category": "财经",
           "day": "2026-12-09",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-09 11:00",
           "id": "4767eba068f816834bc0",
           "image": "",
@@ -110329,7 +110409,7 @@
         {
           "category": "科技",
           "day": "2026-11-09",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-09 19:00",
           "id": "37e8167d603447e45dab",
           "image": "",
@@ -125118,8 +125198,88 @@
     },
     {
       "id": "shuangyunews_rss",
-      "last_update": "2026-12-09T09:55:43+08:00",
+      "last_update": "2026-12-09T12:57:51+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-09",
+          "hot": false,
+          "hour": "2026-12-09 12:00",
+          "id": "2b52eae295691ec0f576",
+          "image": "",
+          "link": "https://t.me/shuangyunews_rss/16464",
+          "source": "shuangyunews_rss",
+          "source_name": "看新闻 学英语 双语新闻",
+          "summary": "情报显示Megaspeed多名高管与中国国安部有联系\nTelegraph | 原文链接 | 频道大全",
+          "text": "情报显示Megaspeed多名高管与中国国安部有联系\nTelegraph | 原文链接 | 频道大全",
+          "time": "2026-12-09T12:57:51+08:00",
+          "title": "纽约时报双语版",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-09",
+          "hot": false,
+          "hour": "2026-12-09 12:00",
+          "id": "e00ba2e70cd358e794a5",
+          "image": "",
+          "link": "https://t.me/shuangyunews_rss/16463",
+          "source": "shuangyunews_rss",
+          "source_name": "看新闻 学英语 双语新闻",
+          "summary": "检方指控Megaspeed参与将英伟达芯片转移至中国\nTelegraph | 原文链接 | 频道大全",
+          "text": "检方指控Megaspeed参与将英伟达芯片转移至中国\nTelegraph | 原文链接 | 频道大全",
+          "time": "2026-12-09T12:57:50+08:00",
+          "title": "纽约时报双语版",
+          "type": "telegram"
+        },
+        {
+          "category": "国际",
+          "day": "2026-12-09",
+          "hot": false,
+          "hour": "2026-12-09 12:00",
+          "id": "b90c32d35288638b8f53",
+          "image": "",
+          "link": "https://t.me/shuangyunews_rss/16462",
+          "source": "shuangyunews_rss",
+          "source_name": "看新闻 学英语 双语新闻",
+          "summary": "波兰总理访华，向北京强调俄罗斯威胁\nTelegraph | 原文链接 | 频道大全",
+          "text": "波兰总理访华，向北京强调俄罗斯威胁\nTelegraph | 原文链接 | 频道大全",
+          "time": "2026-12-09T12:57:50+08:00",
+          "title": "纽约时报双语版",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-09",
+          "hot": false,
+          "hour": "2026-12-09 12:00",
+          "id": "ab90649f7ee7a7df51da",
+          "image": "",
+          "link": "https://t.me/shuangyunews_rss/16461",
+          "source": "shuangyunews_rss",
+          "source_name": "看新闻 学英语 双语新闻",
+          "summary": "“试验三十三号”卫星面纱揭开，凸显中国太空技术进展\nTelegraph | 原文链接 | 频道大全",
+          "text": "“试验三十三号”卫星面纱揭开，凸显中国太空技术进展\nTelegraph | 原文链接 | 频道大全",
+          "time": "2026-12-09T12:57:49+08:00",
+          "title": "纽约时报双语版",
+          "type": "telegram"
+        },
+        {
+          "category": "其他",
+          "day": "2026-12-09",
+          "hot": false,
+          "hour": "2026-12-09 12:00",
+          "id": "e674ea2e25b12df15483",
+          "image": "",
+          "link": "https://t.me/shuangyunews_rss/16460",
+          "source": "shuangyunews_rss",
+          "source_name": "看新闻 学英语 双语新闻",
+          "summary": "华裔厨师遇袭身亡，愤怒与不安笼罩纽约亚裔社区\nTelegraph | 原文链接 | 频道大全",
+          "text": "华裔厨师遇袭身亡，愤怒与不安笼罩纽约亚裔社区\nTelegraph | 原文链接 | 频道大全",
+          "time": "2026-12-09T12:57:48+08:00",
+          "title": "纽约时报双语版",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-09",
@@ -128546,10 +128706,10 @@
         }
       ],
       "name": "看新闻 学英语 双语新闻",
-      "seven_day_count": 30,
+      "seven_day_count": 35,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 7,
       "type": "telegram",
       "url": "https://t.me/shuangyunews_rss"
     },
@@ -128632,8 +128792,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-09T11:41:03+08:00",
+      "last_update": "2026-12-09T12:11:03+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-09",
+          "hot": false,
+          "hour": "2026-12-09 12:00",
+          "id": "3b9acb0e444fadf2bfa4",
+          "image": "media/zaihuapd/45655_1.webp",
+          "link": "https://t.me/zaihuapd/45655",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "OpenRouter 年度 AI 报告称，2026 年 11 月最后一个完整周，平台处理了 250 万亿个 token，2025 年 12 月 1 日当周为 5.4 万亿个。\n\n报告称，智能体是用量增长的首要原因：11 月智能体 API 密钥发送的 token 占比为 79%，2025 年 12 月为 19%。开放权重模型的 token 份额从 2025 年 12 月 1 日当周的 31%升至 11 月 23 日当周的 78%。\n\nOpenRouter\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "OpenRouter 年度 AI 报告称，2026 年 11 月最后一个完整周，平台处理了 250 万亿个 token，2025 年 12 月 1 日当周为 5.4 万亿个。\n\n报告称，智能体是用量增长的首要原因：11 月智能体 API 密钥发送的 token 占比为 79%，2025 年 12 月为 19%。开放权重模型的 token 份额从 2025 年 12 月 1 日当周的 31%升至 11 月 23 日当周的 78%。\n\nOpenRouter\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-09T12:11:03+08:00",
+          "title": "OpenRouter 报告称 11 月末单周处理 250 万亿 token，智能体占比升至 79%",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-09",
@@ -148796,10 +148972,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 132,
+      "seven_day_count": 133,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 7,
+      "today_count": 8,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -154012,8 +154188,24 @@
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-09T12:05:12+08:00",
+      "last_update": "2026-12-09T12:18:53+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-09",
+          "hot": false,
+          "hour": "2026-12-09 12:00",
+          "id": "e3c23ef2bcf4e4bf1a6b",
+          "image": "",
+          "link": "https://t.me/OneMillion_AI/6464",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "12 月 9 日，SemiAnalysis 在最新报告中大幅下调了 2028 年全球（不含中国）AI 算力部署预期，理由是 AI 实验室新增收入增速持续放缓，已难以支撑此前高强度的基础设施扩张计划。\n\n报告预计，2028 年新增 AI 算力部署将由此前的 50.5GW 下调至 38GW，合计削减约 12.5GW，降幅约 25%。对应的加速器相关资本开支预测从 7580 亿美元下调至 5900 亿美元，较其对 2027 年 7260 亿美元的预测低约 19%。SemiAnalysis 称，若 AI 服务收入增长未重新加速，2029 年和 2030 年的需求预测也可能继续被下调。\n\nSemiAnalysis 测算，AI 实验室的净新增年化经常性收入（NNARR）已从二季度的 350 亿美元降至三季度的 330 亿美元，四季度或进一步回落至 200 亿至 250 亿美元。报告认为，AI 编程市场趋于饱和，尽管 token 消耗量仍在上升，但价格下降正在削弱新增收入，模型能力提升也不再稳定转化为更高的商业回报。\n\n按公司划分，报告将 OpenAI 相关算力需求下调 6GW，包括 2GW 英伟达",
+          "text": "12 月 9 日，SemiAnalysis 在最新报告中大幅下调了 2028 年全球（不含中国）AI 算力部署预期，理由是 AI 实验室新增收入增速持续放缓，已难以支撑此前高强度的基础设施扩张计划。\n\n报告预计，2028 年新增 AI 算力部署将由此前的 50.5GW 下调至 38GW，合计削减约 12.5GW，降幅约 25%。对应的加速器相关资本开支预测从 7580 亿美元下调至 5900 亿美元，较其对 2027 年 7260 亿美元的预测低约 19%。SemiAnalysis 称，若 AI 服务收入增长未重新加速，2029 年和 2030 年的需求预测也可能继续被下调。\n\nSemiAnalysis 测算，AI 实验室的净新增年化经常性收入（NNARR）已从二季度的 350 亿美元降至三季度的 330 亿美元，四季度或进一步回落至 200 亿至 250 亿美元。报告认为，AI 编程市场趋于饱和，尽管 token 消耗量仍在上升，但价格下降正在削弱新增收入，模型能力提升也不再稳定转化为更高的商业回报。\n\n按公司划分，报告将 OpenAI 相关算力需求下调 6GW，包括 2GW 英伟达 GPU、1GW TPU、1GW Trainium 及 2GW 定制 ASIC；Meta 需求下调 2GW，主要涉及英伟达，并削减部分 AMD 及自研 MTIA 部署；Google 直接需求下调约 1GW，其余 3.5GW 削减则来自 neocloud 及其他行业买家。\n\n报告尤其对 OpenAI 的财务可持续性表示担忧，称若其经营趋势未出现明显改善，到 2028 年可能面临偿付能力压力，届时或不只减少采购，还可能成为算力净卖方。不过，SemiAnalysis 也指出，若 OpenAI 推出显著更强的模型并重新获得市场份额，相关前景可能逆转。\n\n相比之下，…\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-09T12:18:53+08:00",
+          "title": "SemiAnalysis大幅下调2028年AI算力需求预测：OpenAI被削6GW，Meta资本开支或降四成",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-09",
@@ -154065,7 +154257,7 @@
         {
           "category": "科技",
           "day": "2026-12-09",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-09 10:00",
           "id": "bd99192bf498179cce37",
           "image": "media/OneMillion_AI/6459_1.webp",
@@ -158132,7 +158324,7 @@
           "hot": false,
           "hour": "2026-11-25 12:00",
           "id": "c04e4e31aba1e502bf0e",
-          "image": "media/OneMillion_AI/6136_1.webp",
+          "image": "",
           "link": "https://t.me/OneMillion_AI/6136",
           "source": "OneMillion_AI",
           "source_name": "动察Beating AI News",
@@ -162929,7 +163121,7 @@
         {
           "category": "科技",
           "day": "2026-11-10",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-10 04:00",
           "id": "7debf16b17e501239fc6",
           "image": "",
@@ -163057,7 +163249,7 @@
         {
           "category": "财经",
           "day": "2026-11-09",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-09 16:00",
           "id": "5250b000c40395508ade",
           "image": "",
@@ -163089,7 +163281,7 @@
         {
           "category": "科技",
           "day": "2026-11-09",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-09 15:00",
           "id": "3e005207b89c1dd364d7",
           "image": "",
@@ -168208,10 +168400,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 104,
+      "seven_day_count": 105,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 9,
+      "today_count": 10,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
@@ -169614,7 +169806,7 @@
         {
           "category": "科技",
           "day": "2026-11-10",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-10 09:00",
           "id": "5b7a77878555b4d0804a",
           "image": "",
@@ -169630,7 +169822,7 @@
         {
           "category": "财经",
           "day": "2026-11-10",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-10 09:00",
           "id": "8994a19bfda5494cb68e",
           "image": "",
