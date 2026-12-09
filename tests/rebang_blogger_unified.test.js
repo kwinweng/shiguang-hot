@@ -34,6 +34,18 @@ test('回复样式是「回复 @某人」+ 原帖摘要；只有账号没有摘�
   assert.doesNotMatch(bare, /原帖没有文字|打开原帖/);
 });
 
+test('收件包 v2 的 blogger.reply_to 带已译摘要：先「回复 @某人」+ 摘要，再引用框；列表卡也出摘要', () => {
+  const it = post('x', {}, {
+    reply_to: {handle: 'other', text: '已译摘要', text_zh: '已译摘要', url: 'https://x.com/other/status/8'},
+    quote: {handle: 'orig', display_name: '原作者', text: '被引用的原帖', url: 'https://x.com/orig/status/9'},
+  });
+  const detail = L.postDetailHTML(it);
+  assert.match(detail, /回复<\/span><div class="nm">@other<\/div><\/div><span class="tag mt-badge" title="机器翻译">译<\/span><div class="t-body">已译摘要/);
+  assert.ok(detail.indexOf('data-ref="reply"') < detail.indexOf('data-ref="quote"'));
+  assert.deepEqual(hrefs(detail).filter(h => h.includes('/status/')), ['https://x.com/other/status/8', 'https://x.com/orig/status/9']);
+  assert.match(L.postRowHTML(it, '平台'), /data-ref="reply"[^]*已译摘要/);
+});
+
 test('即刻引用只有主页地址时写「看 TA 的主页」，有原帖地址才写「打开原帖」', () => {
   const html = url => L.postDetailHTML(post('jike', {}, {quote: {handle: 'u', display_name: '日央', text: '原帖', url}}));
   assert.match(html('https://m.okjike.com/users/bd1b8fa8'), /看 TA 的主页 ›/);

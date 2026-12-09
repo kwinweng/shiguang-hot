@@ -210,10 +210,16 @@ def quote_translation_input(quote):
 
 
 def translate_quote(item, translator):
-    """非中文/含未译外文的 blogger.quote 译成中文，原文留在 text，译文存 text_zh。无需翻译或已是中文不动。"""
+    """非中文/含未译外文的 blogger.quote 与 blogger.reply_to 摘要译成中文，原文留在 text，译文存 text_zh。
+    无需翻译或已是中文不动。回复摘要和引用共用同一道闸门与缓存键。"""
     if translator is None:
         return
-    quote = (item.get('blogger') or {}).get('quote')
+    blogger = item.get('blogger') or {}
+    for key in ('quote', 'reply_to'):
+        _translate_ref(blogger.get(key), translator)
+
+
+def _translate_ref(quote, translator):
     text, src_lang = quote_translation_input(quote)
     if not text:
         return

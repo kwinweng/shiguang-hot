@@ -1111,6 +1111,21 @@ def _resolve_blogger_quote(quote, *, has_comment):
     return 'strip', '', None
 
 
+def _resolve_blogger_reply(reply):
+    """blogger.reply_to: always keep 「回复 @handle」; show the summary only when it is ready Chinese or needs no translation."""
+    if not isinstance(reply, dict) or not isinstance(reply.get('handle'), str) or not reply['handle']:
+        return None
+    out = {'handle': reply['handle']}
+    text_zh, raw = reply.get('text_zh'), reply.get('text')
+    if isinstance(text_zh, str) and text_zh.strip() and public_text(text_zh):
+        out['text'] = out['text_zh'] = text_zh.strip()
+    elif isinstance(raw, str) and raw.strip() and text_gate_state(raw, strict=True) in ('no_translate', 'chinese'):
+        out['text'] = raw
+    if _is_url(reply.get('url'), allow_empty=False):
+        out['url'] = reply['url']
+    return out
+
+
 def _public_discussion(container, *, strict=True, blogger_quote=None, replace_quote=False):
     if not isinstance(container, dict):
         return
@@ -1407,13 +1422,19 @@ def site_item(item):
                               'engine': tr.get('engine', ''), 'label': '机器翻译'}
     if isinstance(out.get('blogger'), dict):
         out['blogger'] = _fields(out['blogger'], 'platform', 'handle', 'display_name', 'avatar', 'avatar_local',
-                                 'verified', 'metrics', 'media', 'quote', 'comments', 'forward_chain')
+                                 'verified', 'metrics', 'media', 'quote', 'reply_to', 'comments', 'forward_chain')
         if 'forward_chain' in out['blogger']:
             chain = _public_forward_chain(out['blogger']['forward_chain'], strict=strict)
             if chain:
                 out['blogger']['forward_chain'] = chain
             else:
                 out['blogger'].pop('forward_chain')
+        if 'reply_to' in out['blogger']:
+            reply = _resolve_blogger_reply(out['blogger']['reply_to'])
+            if reply is None:
+                del out['blogger']['reply_to']
+            else:
+                out['blogger']['reply_to'] = reply
     if isinstance(out.get('tg'), dict):
         out['tg'] = _fields(out['tg'], 'views', 'views_label', 'reactions', 'comments_total', 'comments',
                             'media', 'video_unavailable', 'fetched_at')

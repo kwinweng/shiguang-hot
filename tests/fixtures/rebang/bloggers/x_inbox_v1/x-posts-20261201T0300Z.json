@@ -1,0 +1,88 @@
+{
+ "schema_version": 1,
+ "generated_at": "2026-12-01T03:10:00Z",
+ "checked_handles": [
+  "karpathy",
+  "simonw",
+  "swyx",
+  "emollick",
+  "AndrewYNg",
+  "sama",
+  "lennysan",
+  "paulg",
+  "levelsio",
+  "dotey",
+  "op7418",
+  "vista8",
+  "Gorden_Sun",
+  "tualatrix",
+  "lxfater",
+  "turingou"
+ ],
+ "failed_handles": [],
+ "posts": [
+  {
+   "handle": "karpathy",
+   "id": "101",
+   "published_at": "2026-12-01T02:10:00Z",
+   "text": "Plain synthetic English post with a trailing link https://t.co/AbC123",
+   "url": "https://x.com/karpathy/status/101",
+   "image_urls": []
+  },
+  {
+   "handle": "karpathy",
+   "id": "102",
+   "published_at": "2026-12-01T02:20:00.123Z",
+   "text": "带图的合成中文帖 https://t.co/Img999",
+   "url": "https://x.com/karpathy/status/102",
+   "image_urls": [
+    "https://pbs.twimg.com/media/SYNTHETIC1.jpg"
+   ]
+  },
+  {
+   "handle": "simonw",
+   "id": "201",
+   "published_at": "2026-12-01T02:00:00Z",
+   "text": "",
+   "url": "https://x.com/simonw/status/201",
+   "image_urls": [
+    "https://pbs.twimg.com/media/SYNTHETIC2.jpg",
+    "https://pbs.twimg.com/media/SYNTHETIC3.jpg"
+   ]
+  },
+  {
+   "handle": "simonw",
+   "id": "202",
+   "published_at": "2026-12-01T02:00:00Z",
+   "text": "   \n",
+   "url": "https://x.com/simonw/status/202",
+   "image_urls": []
+  },
+  {
+   "handle": "dotey",
+   "id": "301",
+   "published_at": "2026-12-01T01:00:00+00:00",
+   "text": "&lt;转义&gt; 合成 t.co/abc https://t.co/abc https://t.co/abcd 结尾",
+   "url": "https://x.com/dotey/status/301",
+   "image_urls": []
+  },
+  {
+   "handle": "sama",
+   "id": "401",
+   "published_at": "2026-12-01T02:00:00Z",
+   "text": "‍",
+   "url": "https://x.com/sama/status/401",
+   "image_urls": [
+    "https://pbs.twimg.com/media/SYNTHETIC4.jpg"
+   ]
+  },
+  {
+   "handle": "levelsio",
+   "id": "501",
+   "published_at": "2026-12-01T02:00:00Z",
+   "text": "@someone a synthetic reply-shaped post",
+   "url": "https://x.com/levelsio/status/501",
+   "image_urls": []
+  }
+ ]
+}

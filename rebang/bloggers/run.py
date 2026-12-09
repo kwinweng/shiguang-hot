@@ -447,13 +447,14 @@ def _backfill_cached_translation(item, cache):
             translation.setdefault('label', MT_LABEL)
             item = dict(item, translated=True, translation=translation)
 
-    quote = blogger.get('quote')
-    q_text, q_lang = quote_translation_input(quote)
-    if q_text:
-        q_hit = cache.get(q_text, q_lang)
-        if q_hit:
-            blogger = dict(blogger, quote=dict(quote, text_zh=q_hit['zh'].strip()))
-            item = dict(item, blogger=blogger)
+    for key in ('quote', 'reply_to'):
+        quote = blogger.get(key)
+        q_text, q_lang = quote_translation_input(quote)
+        if q_text:
+            q_hit = cache.get(q_text, q_lang)
+            if q_hit:
+                blogger = dict(blogger, **{key: dict(quote, text_zh=q_hit['zh'].strip())})
+                item = dict(item, blogger=blogger)
 
     comments = blogger.get('comments') or []
     updated = None

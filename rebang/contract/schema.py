@@ -213,6 +213,15 @@ def _blogger(value, errors, where):
     # forward_chain：可选。微博正文里「回复@某人:」前缀和 //@ 转发链拆出来的纯文本（每段一行），正文只留博主自己的话。
     if 'forward_chain' in value and value['forward_chain'] is not None and not isinstance(value['forward_chain'], str):
         errors.append(f'{where}: blogger.forward_chain 必须是字符串或 null')
+    if 'reply_to' in value:
+        reply = value['reply_to']
+        if not (isinstance(reply, dict) and isinstance(reply.get('handle'), str) and _X_HANDLE.fullmatch(reply['handle'])):
+            errors.append(f'{where}: blogger.reply_to 可选；带的话必须是对象且 handle 合法（[A-Za-z0-9_]{{1,15}}），没有就不写')
+        else:
+            if 'text' in reply and not isinstance(reply['text'], str):
+                errors.append(f'{where}: blogger.reply_to.text 必须是字符串')
+            if 'url' in reply and not _is_url(reply['url'], allow_empty=False):
+                errors.append(f'{where}: blogger.reply_to.url 必须是 http(s)')
     comments = value.get('comments')
     if comments is not None:
         if not isinstance(comments, list):
@@ -239,6 +248,7 @@ def _image_local(value, errors, where):
 
 
 QUOTE_KINDS = ('reply', 'forward')
+_X_HANDLE = re.compile(r'[A-Za-z0-9_]{1,15}')
 BLOCK_TYPES = ('p', 'h', 'quote', 'ul', 'ol', 'img', 'pre', 'hr')
 
 

@@ -373,7 +373,8 @@ def x_posts(dump, platform, fetched_at, limit=10, *, prepared_text=False):
                     continue
                 media_list = _media(p, media)
                 display = text if prepared_text else display_post_text(text, media_list or p.get('referenced_tweets'))
-                if not display and not media_list and not p.get('referenced_tweets'):
+                # Prepared inbox text was already judged eligible together with its cleaned quote/media.
+                if not prepared_text and not display and not media_list and not p.get('referenced_tweets'):
                     continue
                 sid = source_id(platform['id'], handle)
                 blogger = {
