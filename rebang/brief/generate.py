@@ -71,7 +71,9 @@ SYSTEM_PROMPT = (
     '只输出严格合法的 JSON 对象，不要输出任何额外解释或 Markdown。\n'
     '硬性要求：\n'
     '1. 只能引用候选列表里真实存在的 item_id：groups 里的 items 只能引用 bloggers 候选的 item_id；'
-    'channels 只能引用 channels 候选的 item_id；严禁编造、改写或重复任何 item_id。\n'
+    'channels 只能引用 channels 候选的 item_id；严禁编造、改写或重复任何 item_id。'
+    'bloggers 里含电报平台的新闻类博主（如竹新社），其条目即使是新闻也只能放进 groups，'
+    '绝不能拿来填 channels；channels 不够时宁可少选，也不要跨列表借用。\n'
     '2. 数量要求：当 bloggers 候选不少于 6 条时选 6-9 条（按 2-4 个中文主题分组放进 groups）；'
     '当 channels 候选不少于 2 条时选 2-3 条大事件补位放进 channels；总数控制在 8-12 条。'
     '若候选数量不足上述下限，则按候选实际数量尽量精选。\n'
@@ -555,8 +557,16 @@ def validate_model_output(
     date_str: str,
     generated_at: str,
     model: str = MODEL,
+    dropped: list[str] | None = None,
 ) -> dict[str, Any]:
-    """严格校验模型输出并回填候选池权威元数据，杜绝幻觉 ID、外链篡改与未译外文泄露。"""
+    """严格校验模型输出并回填候选池权威元数据，杜绝幻觉 ID、外链篡改与未译外文泄露。
+
+    唯一的宽容口径：条目真实存在于候选池、只是被放错栏位（博主条目放进 channels，
+    或频道条目放进 groups）时，只丢弃这一条并记入 ``dropped``，不整份作废；
+    丢弃后仍须满足原有名额校验。幻觉 ID、重复 ID、中文闸门不过仍整份拒绝。
+    """
+    if dropped is None:
+        dropped = []
     parsed = _extract_json_object(raw)
     blogger_map = {c['item_id']: c for c in blogger_candidates}
     channel_map = {c['item_id']: c for c in channel_candidates}
@@ -606,6 +616,9 @@ def validate_model_output(
             if not isinstance(entry, dict):
                 raise BriefValidationError('blogger item must be an object')
             item_id = _clean_text(entry.get('item_id'))
+            if item_id in channel_map and item_id not in blogger_map:
+                dropped.append(item_id)
+                continue
             if not item_id or item_id not in blogger_map:
                 raise BriefValidationError(f'unknown or non-blogger item_id: {item_id!r}')
             if item_id in seen_ids:
@@ -630,7 +643,8 @@ def validate_model_output(
                 'url': cand.get('url', ''),
             })
             blogger_count += 1
-        groups.append({'id': slug, 'name': name, 'items': group_items})
+        if group_items:
+            groups.append({'id': slug, 'name': name, 'items': group_items})
 
     raw_channels = parsed.get('channels')
     if not isinstance(raw_channels, list):
@@ -641,6 +655,9 @@ def validate_model_output(
         if not isinstance(entry, dict):
             raise BriefValidationError('channel item must be an object')
         item_id = _clean_text(entry.get('item_id'))
+        if item_id in blogger_map and item_id not in channel_map:
+            dropped.append(item_id)
+            continue
         if not item_id or item_id not in channel_map:
             raise BriefValidationError(f'unknown or non-channel item_id: {item_id!r}')
         if item_id in seen_ids:
@@ -1052,6 +1069,7 @@ def generate_brief(
 
         payload = _build_user_payload(today, bloggers, channels)
         usage: dict[str, Any] = {}
+        dropped: list[str] = []
         try:
             if caller is not None:
                 raw_reply, usage = caller(payload, max(MIN_TIMEOUT, min(MAX_TIMEOUT, int(timeout))))
@@ -1064,6 +1082,7 @@ def generate_brief(
                 date_str=today,
                 generated_at=now_bj.isoformat(timespec='seconds'),
                 model=model,
+                dropped=dropped,
             )
             _write_json_atomic(day_path, doc)
             removed = prune_archive(archive, today, keep_days=keep_days)
@@ -1083,6 +1102,7 @@ def generate_brief(
                 None,
                 **_brief_meta(doc),
                 pruned=removed,
+                dropped_misplaced=dropped,
                 usage=usage if isinstance(usage, dict) else {},
                 **cand_stats,
             )
@@ -1097,6 +1117,12 @@ def generate_brief(
                     'reason': reason,
                 },
             )
-            return finish('degraded', reason, usage=usage if isinstance(usage, dict) else {}, **cand_stats)
+            return finish(
+                'degraded',
+                reason,
+                dropped_misplaced=dropped,
+                usage=usage if isinstance(usage, dict) else {},
+                **cand_stats,
+            )
     finally:
         lock_file.close()

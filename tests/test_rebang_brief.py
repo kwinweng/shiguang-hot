@@ -408,11 +408,16 @@ def test_hallucinated_item_id_and_english_leak_are_rejected_fail_closed(tmp_path
     with pytest.raises(BriefValidationError, match='unknown or non-blogger item_id'):
         validate_model_output(hallucinated, bloggers, channels, date_str='2026-12-07', generated_at=NOW.isoformat())
 
-    # 2. 模型把频道 ID 塞进博主分组
+    # 2. 模型把真实频道 ID 塞进博主分组：只丢这一条，不整份作废（名额仍须达标）
     cross_type = _valid_mock_reply(payload)
     cross_type['groups'][0]['items'][0]['item_id'] = channels[0]['item_id']
-    with pytest.raises(BriefValidationError, match='unknown or non-blogger item_id'):
-        validate_model_output(cross_type, bloggers, channels, date_str='2026-12-07', generated_at=NOW.isoformat())
+    dropped: list[str] = []
+    doc = validate_model_output(
+        cross_type, bloggers, channels, date_str='2026-12-07', generated_at=NOW.isoformat(), dropped=dropped,
+    )
+    assert dropped == [channels[0]['item_id']]
+    assert sum(len(g['items']) for g in doc['groups']) == 7
+    assert all(it['source_type'] == 'blogger' for g in doc['groups'] for it in g['items'])
 
     # 3. 模型在摘要中泄露未译英文整句
     en_leak = _valid_mock_reply(payload)
@@ -431,6 +436,143 @@ def test_hallucinated_item_id_and_english_leak_are_rejected_fail_closed(tmp_path
     dup['groups'][0]['items'][1]['item_id'] = dup['groups'][0]['items'][0]['item_id']
     with pytest.raises(BriefValidationError, match='duplicate item_id'):
         validate_model_output(dup, bloggers, channels, date_str='2026-12-07', generated_at=NOW.isoformat())
+
+
+def _write_tnews_inputs(in_dir: Path):
+    """接近 2026-12-09 12:12 那轮：电报博主竹新社（12-07 迁入博主）与普通博主、频道并存。"""
+    _write_synthetic_inputs(in_dir)
+    bloggers_path = in_dir / 'bloggers.json'
+    env = json.loads(bloggers_path.read_text(encoding='utf-8'))
+    tnews = _blogger_post(
+        35854,
+        hours_ago=1,
+        platform='telegram',
+        author='竹新社',
+        title='竹新社快讯：多国央行宣布联合下调基准利率以稳定市场',
+        summary='竹新社报道，多国央行今日联合宣布下调基准利率，以应对近期市场波动。',
+        body='竹新社报道，多国央行今日联合宣布下调基准利率，以应对近期市场波动，市场反应积极。',
+        url='https://t.me/tnews365/35854',
+    )
+    tnews['id'] = 'tnews365:35854'
+    tnews['source_id'] = 'tnews365'
+    tnews['blogger']['handle'] = 'tnews365'
+    env['items'].append(tnews)
+    bloggers_path.write_text(json.dumps(env, ensure_ascii=False), encoding='utf-8')
+
+
+def _tnews_reply(payload, *, n_channels):
+    """模型把竹新社（博主）条目拿去补 channels 位，复现 12:12 的输出形态。"""
+    reply = _valid_mock_reply({**payload, 'bloggers': [b for b in payload['bloggers'] if b['item_id'] != 'tnews365:35854']})
+    reply['channels'] = reply['channels'][:n_channels - 1] + [{
+        'item_id': 'tnews365:35854',
+        'title_zh': '多国央行联合下调基准利率',
+        'summary_zh': '多国央行联合降息以稳定市场情绪，后续关注通胀数据。',
+    }]
+    return reply
+
+
+def test_tnews_blogger_item_in_channels_is_dropped_not_whole_brief(tmp_path):
+    in_dir = tmp_path / 'in'
+    _write_tnews_inputs(in_dir)
+    bloggers, channels, _ = select_candidates(in_dir, now=NOW)
+    blogger_ids = {b['item_id'] for b in bloggers}
+    channel_ids = {c['item_id'] for c in channels}
+    # 根因核对：竹新社是 kind=post 的电报博主，只进博主候选，从不进频道候选
+    assert 'tnews365:35854' in blogger_ids
+    assert 'tnews365:35854' not in channel_ids
+    assert '竹新社' in brief_gen.SYSTEM_PROMPT and '绝不能拿来填 channels' in brief_gen.SYSTEM_PROMPT
+
+    log_path = tmp_path / 'brief.jsonl'
+    res = generate_brief(
+        in_dir=in_dir,
+        archive_dir=tmp_path / 'archive',
+        state_dir=tmp_path / 'state',
+        log_path=log_path,
+        now=NOW,
+        caller=lambda payload, timeout: (_tnews_reply(payload, n_channels=3), {}),
+    )
+    assert res['status'] == 'ok', res
+    assert res['dropped_misplaced'] == ['tnews365:35854']
+    assert res['channel_count'] == 2
+    saved = json.loads((tmp_path / 'archive' / '2026-12-07.json').read_text(encoding='utf-8'))
+    published = {it['item_id'] for g in saved['groups'] for it in g['items']} | {c['item_id'] for c in saved['channels']}
+    assert 'tnews365:35854' not in published
+    assert all(c['source_type'] == 'channel' for c in saved['channels'])
+    logged = json.loads(log_path.read_text(encoding='utf-8').splitlines()[-1])
+    assert logged['dropped_misplaced'] == ['tnews365:35854']
+
+
+def test_tnews_misplaced_still_respects_channel_quota(tmp_path):
+    # 名额规则不变：丢掉错位条目后频道只剩 1 条，仍按原口径降级，并记下丢了哪条
+    in_dir = tmp_path / 'in'
+    _write_tnews_inputs(in_dir)
+    res = generate_brief(
+        in_dir=in_dir,
+        archive_dir=tmp_path / 'archive',
+        state_dir=tmp_path / 'state',
+        log_path=tmp_path / 'brief.jsonl',
+        now=NOW,
+        caller=lambda payload, timeout: (_tnews_reply(payload, n_channels=2), {}),
+    )
+    assert res['status'] == 'degraded'
+    assert res['reason'] == 'channel count 1 outside [2, 3]'
+    assert res['dropped_misplaced'] == ['tnews365:35854']
+    assert not (tmp_path / 'archive' / '2026-12-07.json').exists()
+
+
+def test_misplaced_drop_edge_cases(tmp_path):
+    in_dir = tmp_path / 'in'
+    _write_tnews_inputs(in_dir)
+    bloggers, channels, _ = select_candidates(in_dir, now=NOW)
+    payload = brief_gen._build_user_payload('2026-12-07', bloggers, channels)
+
+    def run(reply):
+        dropped: list[str] = []
+        doc = validate_model_output(reply, bloggers, channels, date_str='2026-12-07', generated_at=NOW.isoformat(), dropped=dropped)
+        return doc, dropped
+
+    # a. 整组都是错位的频道条目：该组整体去掉，其余组名额足够仍通过
+    reply = _valid_mock_reply(payload)
+    reply['groups'].append({'id': 'misfit', 'name': '错位分组', 'items': [
+        {'item_id': channels[3]['item_id'], 'title_zh': '错位频道条目', 'summary_zh': '被模型放进博主分组的频道条目。'},
+    ]})
+    doc, dropped = run(reply)
+    assert dropped == [channels[3]['item_id']]
+    assert [g['id'] for g in doc['groups']] == ['ai-eng', 'product-life']
+
+    # b. 博主条目已正确放进 groups，又在 channels 重复出现：只丢 channels 那份，不报重复
+    reply = _valid_mock_reply(payload)
+    used = reply['groups'][0]['items'][0]['item_id']
+    reply['channels'].append({'item_id': used, 'title_zh': '重复借用', 'summary_zh': '博主条目被重复借去补频道位。'})
+    doc, dropped = run(reply)
+    assert dropped == [used]
+    assert len(doc['channels']) == 3
+
+    # c. 候选池外的幻觉 ID 仍整份拒绝（不因宽容口径放行）
+    reply = _valid_mock_reply(payload)
+    reply['channels'][0]['item_id'] = 'tnews365:99999999'
+    with pytest.raises(BriefValidationError, match='unknown or non-channel item_id'):
+        run(reply)
+
+    # d. 空 item_id 仍整份拒绝
+    reply = _valid_mock_reply(payload)
+    reply['channels'][0]['item_id'] = '   '
+    with pytest.raises(BriefValidationError, match='unknown or non-channel item_id'):
+        run(reply)
+
+    # e. 博主位因丢弃跌破下限（6 条）时仍按原名额口径拒绝
+    reply = _valid_mock_reply(payload)
+    for it in reply['groups'][0]['items'][:3]:
+        it['item_id'] = channels[3]['item_id']
+    with pytest.raises(BriefValidationError, match='blogger count 5 outside'):
+        run(reply)
+
+    # f. 错位条目的中文闸门不过也只是丢弃，不影响其余条目
+    reply = _valid_mock_reply(payload)
+    reply['channels'][2] = {'item_id': 'tnews365:35854', 'title_zh': 'Untranslated English headline here', 'summary_zh': 'English only.'}
+    doc, dropped = run(reply)
+    assert dropped == ['tnews365:35854']
+    assert len(doc['channels']) == 2
 
 
 def test_seven_day_rolling_archive_pruning_and_degraded_index(tmp_path):
