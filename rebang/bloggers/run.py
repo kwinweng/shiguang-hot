@@ -150,8 +150,10 @@ def _platform_wechat(platform, http, fetched_at, opts, sleep):
     if session is not None:
         # 采集前续期一次（锁内重读、成功原子回写）；失败照旧用原会话，到期照旧标 login_expired，不让整轮失败
         try:
-            renewed, renew = weread_mod.refresh_session(session_path, session=session,
-                                                        renew=getattr(opts, 'weread_renew', None))
+            get_for_verify = getattr(opts, 'weread_get', None) or weread_mod.http_json
+            renewed, renew = weread_mod.refresh_session(
+                session_path, session=session, renew=getattr(opts, 'weread_renew', None),
+                verify=lambda s: weread_mod.confirm_user(s, get=get_for_verify))
             session = renewed or session
         except Exception:
             renew = 'renew_failed'
