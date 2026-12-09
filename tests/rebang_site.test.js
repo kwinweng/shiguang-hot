@@ -193,14 +193,14 @@ test('v13 TG 引用：频道自己的话在上，原帖在引用卡里；转发�
   const base = {id: 'demo:1', kind: 'news', source_id: 'demo', source_name: '演示', url: 'https://t.me/demo/1', published_at: '2026-11-15T10:00:00+08:00', lang: 'zh'};
   const reply = L.feedRowHTML({...base, title: '频道的话', summary: '频道的评论', body: '频道的话\n频道的评论', quote: {kind: 'reply', source_name: '原频道', url: 'https://t.me/o/9', text: '原帖原文'}});
   assert.ok(reply.indexOf('频道的话') < reply.indexOf('原帖原文'));
-  assert.match(reply, /class="q-card"/);
+  assert.match(reply, /class="quote" data-ref="reply".*回复<\/span>.*原频道/);
   assert.doesNotMatch(reply, /fwd-tag/);
   const fwd = L.feedRowHTML({...base, title: '原帖原文', summary: '', quote: {kind: 'forward', source_name: '别的频道', url: 'https://t.me/o/9', text: '原帖原文'}});
   assert.match(fwd, /<div class="fwd-tag">转发<\/div>/);
-  assert.match(fwd, /转发自<\/span>别的频道/);
+  assert.match(fwd, /class="quote is-fwd" data-ref="forward".*转发<\/span>.*别的频道/);
   assert.doesNotMatch(fwd, /<h3>/);
   const detail = L.quoteCardHTML({...base, quote: {kind: 'forward', source_name: '别的频道', url: 'https://t.me/o/9', text: 'x'}}, true);
-  assert.match(detail, /<a class="q-card fwd" href="https:\/\/t.me\/o\/9"/, '详情里引用卡点开原帖');
+  assert.match(detail, /<a class="q-open" href="https:\/\/t.me\/o\/9"[^>]*>打开原帖 ›/, '详情里引用卡点开原帖');
 });
 
 test('v13 TG 互动：只显示页面上抓到的表情/浏览/评论数，没有就不显示', () => {
@@ -507,7 +507,7 @@ test('电报博主：平台纯中文「电报」、呼吸卡与保护布局分�
   // 带引用、裸转发或无法内播视频走保护布局（不加 breathing-card）
   const quoted = L.postRowHTML({...tgBase, quote: {kind: 'reply', source_name: '原频道', url: 'https://t.me/a/1', text: '被引用原帖内容。'}}, '电报');
   assert.doesNotMatch(quoted, /breathing-card/);
-  assert.match(quoted, /class="q-card"/);
+  assert.match(quoted, /class="quote" data-ref="reply"/);
   const bareFwd = L.postRowHTML({...tgBase, title: '转发原文', summary: '', body: '', quote: {kind: 'forward', source_name: '原频道', url: 'https://t.me/a/2', text: '转发来的中文原帖内容。'}}, '电报');
   assert.doesNotMatch(bareFwd, /breathing-card/);
   assert.match(bareFwd, /<div class="fwd-tag"><a[^>]*>转发<\/a><\/div>/);
