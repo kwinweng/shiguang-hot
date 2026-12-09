@@ -210,6 +210,9 @@ def _blogger(value, errors, where):
     if quote is not None and not (isinstance(quote, dict) and quote.get('text') and quote.get('handle')):
         errors.append(f'{where}: blogger.quote 只有拿到完整引用（handle+text）才写，否则为 null')
     # quote 允许附带 display_name/avatar/published_at/url/media 等字段，不校验多出来的键
+    # forward_chain：可选。微博正文里「回复@某人:」前缀和 //@ 转发链拆出来的纯文本（每段一行），正文只留博主自己的话。
+    if 'forward_chain' in value and value['forward_chain'] is not None and not isinstance(value['forward_chain'], str):
+        errors.append(f'{where}: blogger.forward_chain 必须是字符串或 null')
     comments = value.get('comments')
     if comments is not None:
         if not isinstance(comments, list):

@@ -199,6 +199,119 @@ def _clean(text):
     return normalize_text(_ZW.sub('', text or ''))
 
 
+# 常见微博表情代码 → emoji；不在表里的原样保留（不猜）。
+EMOTICONS = {
+    '笑cry': '😂', '允悲': '🥲', '哈哈': '😄', '嘻嘻': '😁', '微笑': '🙂', '可爱': '😊', '太开心': '😆',
+    '偷笑': '🤭', '笑而不语': '😏', '坏笑': '😏', '害羞': '☺️', '爱你': '😍', '好喜欢': '😍', '亲亲': '😘',
+    '憧憬': '🤩', '抱抱': '🤗', '心': '❤️', '伤心': '💔', '泪': '😢', '悲伤': '😢', '委屈': '🥺', '可怜': '🥺',
+    '失望': '😞', 'doge': '🐶', '二哈': '🐶', '喵喵': '🐱', '思考': '🤔', '疑问': '❓', '费解': '😕', '汗': '😓',
+    '黑线': '😑', '怒': '😠', '抓狂': '😫', '哼': '😤', '鄙视': '😒', '白眼': '🙄', '衰': '😩', '晕': '😵',
+    '吃惊': '😮', '酷': '😎', '吐': '🤮', '困': '😪', '哈欠': '🥱', '睡': '😴', '生病': '🤒', '钱': '🤑',
+    '馋嘴': '🤤', '舔屏': '🤤', '嘘': '🤫', '闭嘴': '🤐', '拜拜': '👋', '摊手': '🤷', '吃瓜': '🍉',
+    '鼓掌': '👏', '赞': '👍', 'good': '👍', '弱': '👎', 'ok': '👌', '耶': '✌️', '拳头': '👊', '握手': '🤝',
+    '作揖': '🙏', '加油': '💪', '给力': '💪', '围观': '👀', '蜡烛': '🕯️', '蛋糕': '🎂', '礼物': '🎁',
+    '鲜花': '💐', '太阳': '☀️', '月亮': '🌙', '干杯': '🍻', '音乐': '🎵', '话筒': '🎤', 'awsl': '🥰',
+}
+_EMOTICON = re.compile(r'\[([^\[\]\n]{1,8})\]')
+
+
+def emoticons(text):
+    return _EMOTICON.sub(lambda m: EMOTICONS.get(m.group(1), m.group(0)), text or '')
+
+
+# 正文里第一个 //@某人: 起是转发链；开头的「回复@某人:」是回复前缀。都不是博主这次说的话。
+# 前面是 ':' 的不算（http://@… 一类地址），名字要跟着冒号，避免把正文里偶然的 // 切掉。
+_CHAIN = re.compile(r'(?<!:)//@[^\s:：/@]{1,30}[:：]')
+_REPLY_PREFIX = re.compile(r'^回复@[^\s:：/@]{1,30}[:：]')
+
+
+def split_forward_chain(text):
+    """(博主自己的话, 转发链纯文本)。拆不出来就 (原文, '')；不丢字，只是换位置。"""
+    text = text or ''
+    prefix = ''
+    m = _REPLY_PREFIX.match(text)
+    if m:
+        prefix, text = m.group(0), text[m.end():]
+    m = _CHAIN.search(text)
+    own, chain = (text[:m.start()], text[m.start():]) if m else (text, '')
+    # 每段 //@ 单独一行，前端折叠时好读
+    segments = [seg.strip() for seg in re.split(r'(?<!:)(?=//@[^\s:：/@]{1,30}[:：])', chain) if seg.strip()]
+    lines = ([prefix] if prefix else []) + segments
+    return _clean(own), _clean('\n'.join(lines))
+
+
+_TCN = re.compile(r'https?://t\.cn/([A-Za-z0-9]+)')
+
+
+def _tcn_token(url):
+    m = _TCN.fullmatch(url.strip()) if isinstance(url, str) else None
+    return m.group(1) if m else None
+
+
+def _web_url(url):
+    if not isinstance(url, str):
+        return None
+    url = url.strip()
+    if not url.startswith(('http://', 'https://')) or any(ch.isspace() for ch in url) or _tcn_token(url):
+        return None
+    return url
+
+
+def _shown_cards(w, quote_shown):
+    """已经在卡片里显示的东西（视频 / 引用原帖），它们的 t.cn 在正文里是重复的。返回 (短链 token 集, page_id 集, 原帖标识集)。"""
+    tokens, pages, rt_ids = set(), set(), set()
+    infos = [w.get('page_info')] + [it.get('data') for it in (w.get('mix_media_info') or {}).get('items') or []
+                                    if isinstance(it, dict) and it.get('type') == 'video']
+    for info in infos:
+        if isinstance(info, dict) and _video(info):
+            token = _tcn_token(info.get('short_url'))
+            if token:
+                tokens.add(token)
+            if info.get('page_id'):
+                pages.add(str(info['page_id']))
+    rt = w.get('retweeted_status')
+    if quote_shown and isinstance(rt, dict):
+        rt_ids = {str(v) for v in (rt.get('mblogid'), rt.get('idstr'), rt.get('mid')) if v}
+    return tokens, pages, rt_ids
+
+
+def expand_short_links(text, w, quote_shown=False):
+    """t.cn → url_struct 里的真实地址；指向已显示的视频或引用原帖的 t.cn 直接删掉；查不到的原样保留。"""
+    if not text or 't.cn/' not in text:
+        return text or ''
+    tokens, pages, rt_ids = _shown_cards(w, quote_shown)
+    drop, real = set(), {}
+    for entry in w.get('url_struct') or []:
+        if not isinstance(entry, dict):
+            continue
+        token = _tcn_token(entry.get('short_url'))
+        if not token:
+            continue
+        long_url = _web_url(entry.get('long_url')) or _web_url(entry.get('ori_url'))
+        page_id = str(entry.get('page_id') or '')
+        if token in tokens or (page_id and page_id in pages):
+            drop.add(token)
+        elif rt_ids and long_url and any(rid in long_url for rid in rt_ids):
+            drop.add(token)
+        elif long_url:
+            real[token] = long_url
+    drop |= tokens
+
+    def swap(m):
+        token = m.group(1)
+        if token in drop:
+            return ''
+        return real.get(token, m.group(0))
+
+    return _TCN.sub(swap, text)
+
+
+def _post_text(raw, w, quote_shown=False):
+    """一段微博正文：短链展开 → 表情 → 空白整理。"""
+    # 先换表情再展开短链：展开后的真实网址里的 [..] 不能被当成表情改掉
+    return _clean(expand_short_links(emoticons(_ZW.sub('', raw or '')), w, quote_shown))
+
+
 def _int(value):
     return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else None
 
@@ -276,7 +389,9 @@ def _quote(rt, longtext=None):
     rt_mid = rt.get('mblogid')
     raw_lt = (longtext or {}).get(rt_mid) if rt_mid else None
     full = raw_lt if isinstance(raw_lt, str) and raw_lt else ''
-    text = _clean(full or rt.get('text_raw') or '')
+    raw_text = full or rt.get('text_raw') or ''
+    # 原帖正文只有视频短链时，删完是空的；引用框（作者、原帖链接、视频归属）不能因此消失，回退到原文
+    text = _post_text(raw_text, rt) or _clean(emoticons(raw_text))
     if not (user.get('screen_name') and user.get('idstr') and text and rt_mid):
         return None   # 原帖被删 / 无正文 / 拿不全：不画引用框（无正文原帖的媒体继续放外层）
     moment = parse_time(rt.get('created_at'))
@@ -327,9 +442,9 @@ def parse_comments(payload, limit=COMMENTS_MAX):
         if not isinstance(row, dict):
             continue
         raw = row.get('text_raw')
-        text = _clean(raw) if isinstance(raw, str) and raw.strip() else ''
+        text = _post_text(raw, row) if isinstance(raw, str) and raw.strip() else ''
         if not text and isinstance(row.get('text'), str):
-            text = _clean(html_to_text(row['text']))
+            text = _clean(emoticons(html_to_text(row['text'])))
         user = row.get('user') if isinstance(row.get('user'), dict) else {}
         handle = str(user.get('idstr') or user.get('id') or '').strip()
         if not (handle and text):
@@ -367,9 +482,12 @@ def map_posts(posts, platform, account, fetched_at, longtext=None, limit=10, com
             continue
         raw_lt = longtext.get(mblogid)
         own_full = raw_lt if isinstance(raw_lt, str) and raw_lt else ''
-        text = _clean(own_full or w.get('text_raw') or '')
         rt = w.get('retweeted_status')
         quote = _quote(rt, longtext) if rt else None
+        full_text = _post_text(own_full or w.get('text_raw') or '', w, quote_shown=quote is not None)
+        text, chain = split_forward_chain(full_text)
+        if not text and quote is None:
+            text, chain = full_text, ''   # 原帖没了：转发链是唯一能看的内容，留在正文里不拆
         if quote is not None and text.casefold() in _PURE_FORWARD_TEXTS:
             quote['kind'] = 'forward'
             text = ''
@@ -384,6 +502,8 @@ def map_posts(posts, platform, account, fetched_at, longtext=None, limit=10, com
         name = user.get('screen_name') or account['name']
         # handle 必须是名单里的 handle（建站按它把帖子归到人）；数字 uid 前端不显示「@」
         blogger = {'platform': platform['id'], 'handle': account['handle'], 'display_name': name, 'media': media, 'quote': quote}
+        if chain:
+            blogger['forward_chain'] = clip(chain, BODY_CHARS)
         avatar = _avatar(user)
         if avatar:
             blogger['avatar'] = avatar

@@ -1154,6 +1154,26 @@ def _public_discussion(container, *, strict=True, blogger_quote=None, replace_qu
         container['media'] = _clean_media_list(container['media'])
 
 
+_CHAIN_HEAD = re.compile(r'^(?://@|回复@)[^\s:：/@]{1,30}[:：]\s*')
+
+
+def _public_forward_chain(chain, *, strict):
+    """微博转发链按行（每段 //@某人: 或 回复@某人:）判定：昵称不参与判定，段内容和正文用同一道翻译闸门；
+    没过的段不显示，过了的段照常上架。链没有翻译步骤，所以不能整条一刀切，也不额外放宽。"""
+    if not isinstance(chain, str):
+        return ''
+    check = _public_optional if strict else _native_optional
+    kept = []
+    for line in chain.split('\n'):
+        if not line.strip():
+            continue
+        head = _CHAIN_HEAD.match(line)
+        content = line[head.end():] if head else line
+        if check(content):
+            kept.append(line)
+    return '\n'.join(kept)
+
+
 def _complete_translation(item, tr, title, summary, source_body, source_summary, source_blocks):
     is_tg = item.get('kind') == 'post' and (item.get('blogger') or {}).get('platform') == 'telegram'
     cmp_body = _comparison_text(source_body)
@@ -1376,8 +1396,10 @@ def site_item(item):
     if item['kind'] == 'post':
         if 'body_status' in item:  # Legacy blogger metadata, not a news body status or visible text.
             out['body_status'] = deepcopy(item['body_status'])
-        if not source_title and not localized:
-            title = ''  # A native untitled post keeps the text-led card layout.
+        if not source_title:
+            # An untitled post keeps the text-led card layout, translated or not; the synthesized
+            # title above only feeds the release gate and must not reach the page.
+            title = ''
     out.update(title=title, summary=summary, body=body, blocks=deepcopy(blocks), lang='zh',
                translated=localized, chinese_release=True)
     if localized:
@@ -1385,7 +1407,13 @@ def site_item(item):
                               'engine': tr.get('engine', ''), 'label': '机器翻译'}
     if isinstance(out.get('blogger'), dict):
         out['blogger'] = _fields(out['blogger'], 'platform', 'handle', 'display_name', 'avatar', 'avatar_local',
-                                 'verified', 'metrics', 'media', 'quote', 'comments')
+                                 'verified', 'metrics', 'media', 'quote', 'comments', 'forward_chain')
+        if 'forward_chain' in out['blogger']:
+            chain = _public_forward_chain(out['blogger']['forward_chain'], strict=strict)
+            if chain:
+                out['blogger']['forward_chain'] = chain
+            else:
+                out['blogger'].pop('forward_chain')
     if isinstance(out.get('tg'), dict):
         out['tg'] = _fields(out['tg'], 'views', 'views_label', 'reactions', 'comments_total', 'comments',
                             'media', 'video_unavailable', 'fetched_at')

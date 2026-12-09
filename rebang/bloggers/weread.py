@@ -30,7 +30,9 @@ from pathlib import Path
 from urllib.parse import quote, urlencode
 
 from .. import private_file
-from .common import detect_lang, iso, normalize_text, source_id, summary_of
+from bs4 import BeautifulSoup
+
+from .common import BODY_CHARS, blocks_text, clip, detect_lang, html_blocks, iso, normalize_text, source_id, summary_of
 
 BASE = 'https://weread.qq.com'
 UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36'
@@ -329,6 +331,18 @@ def content_meta(html):
     return out
 
 
+def content_blocks(html):
+    """/web/mp/content 的 HTML（公众号文章页）→ (正文块, 纯文本)。只取 #js_content 正文容器；找不到就都空，不猜。"""
+    if not html or 'js_content' not in html:
+        return [], ''
+    node = BeautifulSoup(html, 'html.parser').find(id='js_content')
+    if node is None:
+        return [], ''
+    # 不用 wechat=True：那是去 Wechat2RSS 加的头和封面，#js_content 里没有，开了会误删以「原创」开头或带日期的真实首段
+    blocks = html_blocks(node.decode_contents(), 'https://mp.weixin.qq.com/')
+    return blocks, (blocks_text(blocks) if blocks else '')
+
+
 def article_rows(data):
     """/web/mp/articles 的回包 → [{review_id, title, published(epoch), cover, summary, url}]"""
     rows = []
@@ -356,7 +370,7 @@ def _to_posts(rows, account, platform, fetched_at):
         item = {
             'id': f'{sid}:{row["review_id"]}',
             'kind': 'post', 'channel': None, 'source_id': sid, 'source_name': account['name'],
-            'title': row['title'], 'summary': summary_of(row['summary']), 'body': row['summary'],
+            'title': row['title'], 'summary': summary_of(row['summary']), 'body': clip(row['summary'], BODY_CHARS),
             'url': row['url'] or short_url(row['review_id']),
             'image': {'url': row['cover']} if row['cover'] else None,
             'published_at': iso(moment), 'fetched_at': fetched_at,
@@ -367,6 +381,8 @@ def _to_posts(rows, account, platform, fetched_at):
         }
         if row.get('avatar'):
             item['blogger']['avatar'] = row['avatar']
+        if row.get('blocks'):
+            item['blocks'] = row['blocks']
         out.append(item)
     return out
 
@@ -394,6 +410,12 @@ def wechat_posts(account, platform, fetched_at, session, get=http_json, get_text
         if not meta.get('published'):
             raise WereadError('content_time_missing')
         row['published'] = meta['published']
+        # 这一页已经读回来了：顺手存正文块，摘要取正文前段（不多发请求）
+        blocks, text = content_blocks(html)
+        if text:
+            row['summary'] = text
+        if blocks and (len(blocks) > 1 or blocks[0]['type'] != 'p'):
+            row['blocks'] = blocks
         rows = [row]
     posts = _to_posts(rows, account, platform, fetched_at)[:limit]
     return posts, via

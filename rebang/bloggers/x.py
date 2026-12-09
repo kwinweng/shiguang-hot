@@ -244,8 +244,11 @@ def _full_text(post):
     return normalize_post_text(text)
 
 
+_PLACEHOLDER_CHARS = re.compile('[￼�]')   # 对象占位符 / 替换字符：发件端残留，不是正文
+
+
 def normalize_post_text(text):
-    return normalize_text(html.unescape(text)) if _nonempty(text) else ''
+    return normalize_text(_PLACEHOLDER_CHARS.sub('', html.unescape(text))) if _nonempty(text) else ''
 
 
 def _avatar(user):
