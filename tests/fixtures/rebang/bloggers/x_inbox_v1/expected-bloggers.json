@@ -1,0 +1,336 @@
+{
+ "generated_at": "2026-12-01T11:50:00+08:00",
+ "items": [
+  {
+   "blogger": {
+    "display_name": "Andrej Karpathy",
+    "handle": "karpathy",
+    "media": [
+     {
+      "type": "image",
+      "url": "https://pbs.twimg.com/media/SYNTHETIC1.jpg"
+     }
+    ],
+    "platform": "x",
+    "quote": null
+   },
+   "body": "带图的合成中文帖",
+   "channel": null,
+   "fetched_at": "2026-12-01T11:50:00+08:00",
+   "id": "x-karpathy:102",
+   "image": {
+    "url": "https://pbs.twimg.com/media/SYNTHETIC1.jpg"
+   },
+   "kind": "post",
+   "lang": "zh",
+   "published_at": "2026-12-01T10:20:00+08:00",
+   "source_id": "x-karpathy",
+   "source_name": "Andrej Karpathy",
+   "summary": "带图的合成中文帖",
+   "title": "",
+   "translated": false,
+   "url": "https://x.com/karpathy/status/102",
+   "x_package_at": "2026-12-01T03:10:00+00:00",
+   "x_published_at": "2026-12-01T02:20:00.123000+00:00"
+  },
+  {
+   "blogger": {
+    "display_name": "Andrej Karpathy",
+    "handle": "karpathy",
+    "media": [],
+    "platform": "x",
+    "quote": null
+   },
+   "body": "Plain synthetic English post with a trailing link https://t.co/AbC123",
+   "channel": null,
+   "fetched_at": "2026-12-01T11:50:00+08:00",
+   "id": "x-karpathy:101",
+   "image": null,
+   "kind": "post",
+   "lang": "en",
+   "published_at": "2026-12-01T10:10:00+08:00",
+   "source_id": "x-karpathy",
+   "source_name": "Andrej Karpathy",
+   "summary": "Plain synthetic English post with a trailing link https://t.co/AbC123",
+   "title": "",
+   "translated": false,
+   "url": "https://x.com/karpathy/status/101",
+   "x_package_at": "2026-12-01T03:10:00+00:00",
+   "x_published_at": "2026-12-01T02:10:00+00:00"
+  },
+  {
+   "blogger": {
+    "display_name": "Simon Willison",
+    "handle": "simonw",
+    "media": [
+     {
+      "type": "image",
+      "url": "https://pbs.twimg.com/media/SYNTHETIC2.jpg"
+     },
+     {
+      "type": "image",
+      "url": "https://pbs.twimg.com/media/SYNTHETIC3.jpg"
+     }
+    ],
+    "platform": "x",
+    "quote": null
+   },
+   "body": "",
+   "channel": null,
+   "fetched_at": "2026-12-01T11:50:00+08:00",
+   "id": "x-simonw:201",
+   "image": {
+    "url": "https://pbs.twimg.com/media/SYNTHETIC2.jpg"
+   },
+   "kind": "post",
+   "lang": "und",
+   "published_at": "2026-12-01T10:00:00+08:00",
+   "source_id": "x-simonw",
+   "source_name": "Simon Willison",
+   "summary": "",
+   "title": "",
+   "translated": false,
+   "url": "https://x.com/simonw/status/201",
+   "x_package_at": "2026-12-01T03:10:00+00:00",
+   "x_published_at": "2026-12-01T02:00:00+00:00"
+  },
+  {
+   "blogger": {
+    "display_name": "Sam Altman",
+    "handle": "sama",
+    "media": [
+     {
+      "type": "image",
+      "url": "https://pbs.twimg.com/media/SYNTHETIC4.jpg"
+     }
+    ],
+    "platform": "x",
+    "quote": null
+   },
+   "body": "",
+   "channel": null,
+   "fetched_at": "2026-12-01T11:50:00+08:00",
+   "id": "x-sama:401",
+   "image": {
+    "url": "https://pbs.twimg.com/media/SYNTHETIC4.jpg"
+   },
+   "kind": "post",
+   "lang": "und",
+   "published_at": "2026-12-01T10:00:00+08:00",
+   "source_id": "x-sama",
+   "source_name": "Sam Altman",
+   "summary": "",
+   "title": "",
+   "translated": false,
+   "url": "https://x.com/sama/status/401",
+   "x_package_at": "2026-12-01T03:10:00+00:00",
+   "x_published_at": "2026-12-01T02:00:00+00:00"
+  },
+  {
+   "blogger": {
+    "display_name": "Pieter Levels",
+    "handle": "levelsio",
+    "media": [],
+    "platform": "x",
+    "quote": null
+   },
+   "body": "@someone a synthetic reply-shaped post",
+   "channel": null,
+   "fetched_at": "2026-12-01T11:50:00+08:00",
+   "id": "x-levelsio:501",
+   "image": null,
+   "kind": "post",
+   "lang": "en",
+   "published_at": "2026-12-01T10:00:00+08:00",
+   "source_id": "x-levelsio",
+   "source_name": "Pieter Levels",
+   "summary": "@someone a synthetic reply-shaped post",
+   "title": "",
+   "translated": false,
+   "url": "https://x.com/levelsio/status/501",
+   "x_package_at": "2026-12-01T03:10:00+00:00",
+   "x_published_at": "2026-12-01T02:00:00+00:00"
+  },
+  {
+   "blogger": {
+    "display_name": "宝玉",
+    "handle": "dotey",
+    "media": [],
+    "platform": "x",
+    "quote": null
+   },
+   "body": "<转义> 合成 t.co/abc https://t.co/abc https://t.co/abcd 结尾",
+   "channel": null,
+   "fetched_at": "2026-12-01T11:50:00+08:00",
+   "id": "x-dotey:301",
+   "image": null,
+   "kind": "post",
+   "lang": "zh",
+   "published_at": "2026-12-01T09:00:00+08:00",
+   "source_id": "x-dotey",
+   "source_name": "宝玉",
+   "summary": "<转义> 合成 t.co/abc https://t.co/abc https://t.co/abcd 结尾",
+   "title": "",
+   "translated": false,
+   "url": "https://x.com/dotey/status/301",
+   "x_package_at": "2026-12-01T03:10:00+00:00",
+   "x_published_at": "2026-12-01T01:00:00+00:00"
+  }
+ ],
+ "platforms": [
+  {
+   "accounts": [
+    {
+     "count": 2,
+     "dump_at": "2026-12-01T11:10:00+08:00",
+     "handle": "karpathy",
+     "last_ok_at": "2026-12-01T11:10:00+08:00",
+     "name": "Andrej Karpathy",
+     "new": 2,
+     "status": "ok"
+    },
+    {
+     "count": 1,
+     "dump_at": "2026-12-01T11:10:00+08:00",
+     "handle": "simonw",
+     "last_ok_at": "2026-12-01T11:10:00+08:00",
+     "name": "Simon Willison",
+     "new": 1,
+     "status": "ok"
+    },
+    {
+     "count": 0,
+     "dump_at": "2026-12-01T11:10:00+08:00",
+     "handle": "swyx",
+     "last_ok_at": "2026-12-01T11:10:00+08:00",
+     "name": "swyx",
+     "new": 0,
+     "status": "empty"
+    },
+    {
+     "count": 0,
+     "dump_at": "2026-12-01T11:10:00+08:00",
+     "handle": "emollick",
+     "last_ok_at": "2026-12-01T11:10:00+08:00",
+     "name": "Ethan Mollick",
+     "new": 0,
+     "status": "empty"
+    },
+    {
+     "count": 0,
+     "dump_at": "2026-12-01T11:10:00+08:00",
+     "handle": "AndrewYNg",
+     "last_ok_at": "2026-12-01T11:10:00+08:00",
+     "name": "Andrew Ng",
+     "new": 0,
+     "status": "empty"
+    },
+    {
+     "count": 1,
+     "dump_at": "2026-12-01T11:10:00+08:00",
+     "handle": "sama",
+     "last_ok_at": "2026-12-01T11:10:00+08:00",
+     "name": "Sam Altman",
+     "new": 1,
+     "status": "ok"
+    },
+    {
+     "count": 0,
+     "dump_at": "2026-12-01T11:10:00+08:00",
+     "handle": "lennysan",
+     "last_ok_at": "2026-12-01T11:10:00+08:00",
+     "name": "Lenny Rachitsky",
+     "new": 0,
+     "status": "empty"
+    },
+    {
+     "count": 0,
+     "dump_at": "2026-12-01T11:10:00+08:00",
+     "handle": "paulg",
+     "last_ok_at": "2026-12-01T11:10:00+08:00",
+     "name": "Paul Graham",
+     "new": 0,
+     "status": "empty"
+    },
+    {
+     "count": 1,
+     "dump_at": "2026-12-01T11:10:00+08:00",
+     "handle": "levelsio",
+     "last_ok_at": "2026-12-01T11:10:00+08:00",
+     "name": "Pieter Levels",
+     "new": 1,
+     "status": "ok"
+    },
+    {
+     "count": 1,
+     "dump_at": "2026-12-01T11:10:00+08:00",
+     "handle": "dotey",
+     "last_ok_at": "2026-12-01T11:10:00+08:00",
+     "name": "宝玉",
+     "new": 1,
+     "status": "ok"
+    },
+    {
+     "count": 0,
+     "dump_at": "2026-12-01T11:10:00+08:00",
+     "handle": "op7418",
+     "last_ok_at": "2026-12-01T11:10:00+08:00",
+     "name": "歸藏",
+     "new": 0,
+     "status": "empty"
+    },
+    {
+     "count": 0,
+     "dump_at": "2026-12-01T11:10:00+08:00",
+     "handle": "vista8",
+     "last_ok_at": "2026-12-01T11:10:00+08:00",
+     "name": "向阳乔木",
+     "new": 0,
+     "status": "empty"
+    },
+    {
+     "count": 0,
+     "dump_at": "2026-12-01T11:10:00+08:00",
+     "handle": "Gorden_Sun",
+     "last_ok_at": "2026-12-01T11:10:00+08:00",
+     "name": "Gorden Sun",
+     "new": 0,
+     "status": "empty"
+    },
+    {
+     "count": 0,
+     "dump_at": "2026-12-01T11:10:00+08:00",
+     "handle": "tualatrix",
+     "last_ok_at": "2026-12-01T11:10:00+08:00",
+     "name": "图拉鼎",
+     "new": 0,
+     "status": "empty"
+    },
+    {
+     "count": 0,
+     "dump_at": "2026-12-01T11:10:00+08:00",
+     "handle": "lxfater",
+     "last_ok_at": "2026-12-01T11:10:00+08:00",
+     "name": "铁锤人",
+     "new": 0,
+     "status": "empty"
+    },
+    {
+     "count": 0,
+     "dump_at": "2026-12-01T11:10:00+08:00",
+     "handle": "turingou",
+     "last_ok_at": "2026-12-01T11:10:00+08:00",
+     "name": "郭宇",
+     "new": 0,
+     "status": "empty"
+    }
+   ],
+   "id": "x",
+   "last_ok_at": "2026-12-01T11:10:00+08:00",
+   "name": "X",
+   "status": "ok"
+  }
+ ],
+ "producer": "bloggers",
+ "schema": "rebang.items/1"
+}

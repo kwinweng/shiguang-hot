@@ -67,6 +67,13 @@ class BloggerQuote(TypedDict):
     url: NotRequired[str]
 
 
+class BloggerReplyTo(TypedDict):
+    handle: str
+    text: NotRequired[str]
+    text_zh: NotRequired[str]
+    url: NotRequired[str]
+
+
 class BloggerComment(TypedDict):
     handle: str
     text: str
@@ -87,6 +94,7 @@ class BloggerPayload(TypedDict):
     metrics: NotRequired[dict[MetricKey, int]]
     media: NotRequired[list[BloggerMedia]]
     quote: NotRequired[BloggerQuote | None]
+    reply_to: NotRequired[BloggerReplyTo]
     comments: NotRequired[list[BloggerComment]]
 
 
