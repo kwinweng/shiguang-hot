@@ -142,7 +142,7 @@ class SchemeMPr1BrowserTests(unittest.TestCase):
                     # 背景画布与款 1 卡片颜色符合双模令牌
                     bg = page.evaluate('getComputedStyle(document.body).backgroundColor')
                     card_bg = page.locator('.feed-row').first.evaluate('e => getComputedStyle(e).backgroundColor')
-                    self.assertEqual(bg, 'rgb(245, 245, 247)' if scheme == 'light' else 'rgb(11, 13, 18)')
+                    self.assertEqual(bg, 'rgb(244, 245, 247)' if scheme == 'light' else 'rgb(11, 13, 18)')
                     self.assertEqual(card_bg, 'rgb(255, 255, 255)' if scheme == 'light' else 'rgb(21, 24, 33)')
                     # 全站含 1280 宽屏新闻频道统一居中 620px 单列
                     row_box = page.locator('.ch-sec[data-ch=current] .feed-row').first.bounding_box()
@@ -163,13 +163,15 @@ class SchemeMPr1BrowserTests(unittest.TestCase):
 
     def test_channel_pills_card_fav_share_44px_targets_and_pending_skeleton(self):
         page = self._open(1280, 800, scheme='light')
-        # 5 个新闻频道胶囊均带 20×20 currentColor SVG 图标，未选中为中性灰、选中唤醒低饱和频道色
+        # 5 个新闻频道胶囊均带 24347 currentColor 图标（17px），未选中为中性灰、选中 = 墨色实心（D 方案）
         pills = page.locator('#chBar .ch-pill')
         self.assertEqual(pills.count(), 5)
-        self.assertEqual(pills.nth(0).locator('svg.ch-ico').get_attribute('viewBox'), '0 0 20 20')
-        active_color = pills.nth(0).evaluate('e => getComputedStyle(e).color')
+        self.assertEqual(pills.nth(0).locator('svg.ch-ico').get_attribute('viewBox'), '0 0 1024 1024')
+        self.assertEqual(pills.nth(0).locator('svg.ch-ico').evaluate('e => e.getBoundingClientRect().width'), 17)
+        active = pills.nth(0).evaluate('e => [getComputedStyle(e).color, getComputedStyle(e).backgroundColor]')
         quiet_color = pills.nth(1).evaluate('e => getComputedStyle(e).color')
-        self.assertNotEqual(active_color, quiet_color)
+        self.assertEqual(active, ['rgb(255, 255, 255)', 'rgb(20, 22, 26)'], '浅色下选中 = --ink 实心 + --on-ink 字')
+        self.assertNotEqual(active[0], quiet_color)
 
         # 新闻卡互动栏收藏按钮 44×44px 伪元素热区、切换状态不进详情、零「看原文」按钮
         first_card = page.locator('.ch-sec[data-ch=current] .feed-row').first
@@ -185,12 +187,12 @@ class SchemeMPr1BrowserTests(unittest.TestCase):
         self.assertEqual(fav_btn.get_attribute('aria-pressed'), 'true')
         self.assertEqual(page.locator('#articleView.on').count(), 0)
 
-        # 切换到博主页：唯一 16px 微角标 + 莫兰迪首字头像 + 精瘦 25px 电报表情条 + 1B-1 原帖翻译中骨架
+        # 切换到博主页：唯一 18px 平台角标 + 品牌蓝首字头像 + 精瘦 25px 电报表情条 + 1B-1 原帖翻译中骨架
         page.locator('.desk-nav [data-desk-view="blogger"]').click()
         tg = page.locator('#blRows article[data-id="zaihuapd:sm-tg"]')
         tg.wait_for()
-        self.assertEqual(tg.locator('.ch-badge svg.ch-ico').count(), 1)
-        self.assertEqual(tg.locator('.bl-who svg.ch-ico').count(), 0, '头行绝不重复堆叠 Logo')
+        self.assertEqual(tg.locator('.pl.ch-badge[data-pl=telegram] svg').count(), 1)
+        self.assertEqual(tg.locator('.bl-who .pl').count(), 0, '头行绝不重复堆叠 Logo')
         self.assertEqual(tg.locator('.tg-stats .rx').first.bounding_box()['height'], 25.0)
         pending = page.locator('#blRows article[data-id="weibo-sm:pending"]')
         self.assertEqual(pending.locator('.quote.is-pending .skel-line').count(), 2)

@@ -36,8 +36,9 @@ AUDIT = '''() => {
     const b = e.getBoundingClientRect();
     if (b.width < 3 || b.height < 3 || b.bottom < 0 || b.top > innerHeight || b.right < 0 || b.left > innerWidth) continue;
     n++;
-    const cs = getComputedStyle(e), size = parseFloat(cs.fontSize), badge = e.matches('.tabbar b, .src-mark, .q-av-letter, .health-entry-count');
-    if (size < (e.matches('.q-av-letter') ? 10 : badge ? 11 : 13)) small.push([e.className || e.tagName, size, text.slice(0, 12)]);
+    // D 方案：最小 13px，只有底栏文字和「译」角标允许 11（DESIGN.md 第 3 节）
+    const cs = getComputedStyle(e), size = parseFloat(cs.fontSize), badge = e.matches('.tabbar b, .mt-badge');
+    if (size < (badge ? 11 : 13)) small.push([e.className || e.tagName, size, text.slice(0, 12)]);
     const layers = []; let skip = false;
     for (let x = e; x; x = x.parentElement) { const q = getComputedStyle(x); if (q.backgroundImage !== 'none') skip = true; const p = px(q.backgroundColor); layers.push(p); if (p[3] > .99) break; }
     if (skip || e.closest('.hero, .banner-wrap')) continue;

@@ -1,0 +1,132 @@
+{
+ "telegram": {
+  "label": "电报",
+  "iconfont_id": 41639925,
+  "tile_scale": 0.62,
+  "light": {
+   "bg": "#1B8FCB",
+   "fg": "#FFFFFF"
+  },
+  "dark": {
+   "bg": "#1B8FCB",
+   "fg": "#FFFFFF"
+  }
+ },
+ "x": {
+  "label": "推特",
+  "iconfont_id": 40402530,
+  "tile_scale": 0.56,
+  "light": {
+   "bg": "#14161A",
+   "fg": "#FFFFFF"
+  },
+  "dark": {
+   "bg": "#F3F5F8",
+   "fg": "#14161A"
+  }
+ },
+ "blog": {
+  "label": "博客",
+  "iconfont_id": 12579457,
+  "tile_scale": 0.5,
+  "light": {
+   "bg": "#D4660A",
+   "fg": "#FFFFFF"
+  },
+  "dark": {
+   "bg": "#D4660A",
+   "fg": "#FFFFFF"
+  }
+ },
+ "jike": {
+  "label": "即刻",
+  "iconfont_id": 9615206,
+  "tile_scale": 0.64,
+  "light": {
+   "bg": "#FFE411",
+   "fg": "#14161A"
+  },
+  "dark": {
+   "bg": "#FFE411",
+   "fg": "#14161A"
+  }
+ },
+ "weibo": {
+  "label": "微博",
+  "iconfont_id": 1048896,
+  "tile_scale": 0.72,
+  "light": {
+   "bg": "#E0162B",
+   "fg": "#FFFFFF"
+  },
+  "dark": {
+   "bg": "#E0162B",
+   "fg": "#FFFFFF"
+  }
+ },
+ "wechat": {
+  "label": "公众号",
+  "iconfont_id": 1366146,
+  "tile_scale": 0.74,
+  "light": {
+   "bg": "#069B4D",
+   "fg": "#FFFFFF"
+  },
+  "dark": {
+   "bg": "#069B4D",
+   "fg": "#FFFFFF"
+  }
+ },
+ "youtube": {
+  "label": "油管",
+  "iconfont_id": 12579595,
+  "tile_scale": 0.7,
+  "light": {
+   "bg": "#F00000",
+   "fg": "#FFFFFF"
+  },
+  "dark": {
+   "bg": "#F00000",
+   "fg": "#FFFFFF"
+  }
+ },
+ "baidu": {
+  "label": "百度",
+  "iconfont_id": 3868336,
+  "tile_scale": 0.68,
+  "light": {
+   "bg": "#2932E1",
+   "fg": "#FFFFFF"
+  },
+  "dark": {
+   "bg": "#4650F0",
+   "fg": "#FFFFFF"
+  }
+ },
+ "zhihu": {
+  "label": "知乎",
+  "iconfont_id": 34655417,
+  "tile_scale": 0.62,
+  "light": {
+   "bg": "#1267E8",
+   "fg": "#FFFFFF"
+  },
+  "dark": {
+   "bg": "#1772F6",
+   "fg": "#FFFFFF"
+  }
+ },
+ "bilibili": {
+  "label": "B 站",
+  "iconfont_id": 39248991,
+  "tile_scale": 0.66,
+  "light": {
+   "bg": "#E0467A",
+   "fg": "#FFFFFF"
+  },
+  "dark": {
+   "bg": "#E0467A",
+   "fg": "#FFFFFF"
+  }
+ }
+}

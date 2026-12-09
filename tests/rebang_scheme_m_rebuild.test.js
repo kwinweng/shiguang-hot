@@ -114,7 +114,7 @@ test('差距 6：白底多图每格内描边 + 5px 间距；零互动短帖紧�
   assert.match(css, /--media-line:rgba\(15,23,42,\.07\)/);
   assert.match(css, /--media-line:rgba\(255,255,255,\.08\)/);
   assert.match(css, /\.act-bar\.slim\{margin-top:6px;min-height:30px\}/);
-  assert.match(css, /\.brow \.b-title\{margin:0 0 6px;font-size:16px;line-height:1\.44;font-weight:600/);
+  assert.match(css, /\.brow \.b-title\{margin:0 0 6px;font-size:17px;line-height:25px;font-weight:700/, 'D 方案：卡片标题 17/25/700');
   const shortX = L.postRowHTML(SAMPLES.oneLineX, 'X');
   assert.match(shortX, /class="act-bar slim"/);
   assert.doesNotMatch(shortX, /class="metrics"/);
@@ -127,8 +127,8 @@ test('差距 6：白底多图每格内描边 + 5px 间距；零互动短帖紧�
   assert.doesNotMatch(zero, /class="rx"/);
 });
 
-test('差距 7：画布微暖、少蓝；评论抽屉「原楼」并入灰色元信息行', () => {
-  assert.match(css, /--background:#F5F5F7/);
+test('差距 7：D 方案画布 #F4F5F7 / #0B0D12；评论抽屉「原楼」并入灰色元信息行', () => {
+  assert.match(css, /--background:#F4F5F7/);
   assert.match(css, /--background:#0B0D12/);
   assert.match(css, /\.comment \.c-open\{color:var\(--muted-foreground-2\)/);
   assert.match(css, /\.feed-row \.sum \.more\{[^}]*color:var\(--muted-foreground\)/);

@@ -1683,7 +1683,7 @@ class SiteBrowserTests(unittest.TestCase):
         self.open_blogger()
         first = self.page.locator('#bloggerList .tweet').first
         first.wait_for()
-        for theme, bg in [('light', 'rgba(245, 245, 247, 0.88)'), ('dark', 'rgba(11, 13, 18, 0.88)')]:
+        for theme, bg in [('light', 'rgba(244, 245, 247, 0.92)'), ('dark', 'rgba(11, 13, 18, 0.92)')]:
             self.page.emulate_media(color_scheme=theme)
             self.assertEqual(self.page.locator('#platChips').evaluate('e => getComputedStyle(e).backgroundColor'), bg)
             self.assertEqual(self.page.locator('#view-blogger .sub').evaluate('e => [e.clientWidth, e.scrollWidth]'), [390, 390])
@@ -2103,7 +2103,7 @@ class SiteBrowserTests(unittest.TestCase):
         self.page.locator('.tabbar [data-view=blogger]').click()
         x = self.page.locator('#platChips [data-plat=x]')
         x.click()
-        on = x.locator('.plat-ico')
+        on = x.locator('.pl.plat-ico')
         ring = on.evaluate("e => { const s = getComputedStyle(e); return [s.borderTopWidth, s.borderTopStyle, s.outlineStyle, s.boxShadow]; }")
         self.assertTrue(ring[0] == '0px' or ring[1] == 'none', ring)
         self.assertEqual(ring[2], 'none', ring)
@@ -2199,18 +2199,21 @@ class SiteBrowserTests(unittest.TestCase):
         self.assertTrue(self.page.locator('#view-channels').is_visible())
         self.assertEqual(current.evaluate('e => e.scrollTop'), before)
 
-    def test_one_icon_set_lucide_everywhere(self):
+    def test_one_icon_set_iconfont_everywhere(self):
+        # D 方案：功能图标只用 iconfont 24347（svg.ico，1024 网格，currentColor）；平台标志只走平台图标组件（.pl 色块）
         self.open()
         self.page.locator('.tabbar [data-view=blogger]').click()
         self.page.wait_for_selector('#bloggerList .tweet')
-        stray = self.page.evaluate("[...document.querySelectorAll('svg')].filter(s => !s.classList.contains('lucide') && !s.classList.contains('ch-ico')).map(s => s.outerHTML.slice(0, 80))")
+        stray = self.page.evaluate("[...document.querySelectorAll('svg')].filter(s => !s.classList.contains('ico') && !s.parentElement.classList.contains('pl')).map(s => s.outerHTML.slice(0, 80))")
         self.assertEqual(stray, [])
-        self.assertGreater(self.page.locator('svg.lucide').count(), 10)
-        self.assertGreater(self.page.locator('svg.ch-ico').count(), 5)
-        bad_ch = self.page.evaluate("""() => [...document.querySelectorAll('svg.ch-ico')]
-            .filter(s => s.getAttribute('viewBox') !== '0 0 20 20' || /#[0-9a-fA-F]{3,8}/.test(s.outerHTML))
+        self.assertEqual(self.page.locator('svg.lucide, [class*=lucide]').count(), 0)
+        self.assertGreater(self.page.locator('svg.ico').count(), 10)
+        self.assertGreater(self.page.locator('svg.ch-ico').count(), 4)
+        self.assertGreater(self.page.locator('#platChips .pl').count(), 1)
+        bad = self.page.evaluate("""() => [...document.querySelectorAll('svg.ico')]
+            .filter(s => s.getAttribute('viewBox') !== '0 0 1024 1024' || s.getAttribute('fill') !== 'currentColor' || /#[0-9a-fA-F]{3,8}/.test(s.outerHTML))
             .map(s => s.outerHTML.slice(0, 80))""")
-        self.assertEqual(bad_ch, [])
+        self.assertEqual(bad, [])
 
     def test_refresh_icon_does_not_spin_backwards(self):
         self.open()
@@ -2484,9 +2487,9 @@ class SiteBrowserTests(unittest.TestCase):
                         self.assertEqual(t['bg'], 'rgba(0, 0, 0, 0)', f'{t["sel"]} ::after 必须透明')
                         self.assertGreaterEqual(t['w'], 43.9, f'{t["sel"]} 热区宽度不足 44px: {t["w"]}')
                         self.assertGreaterEqual(t['h'], 43.9, f'{t["sel"]} 热区高度不足 44px: {t["h"]}')
-                    # 确认视觉尺寸符合方案 M 规范（桌面左轨 44×44，手机/平板顶栏 32×32 + 5 项底栏 ≥44px）
+                    # 确认视觉尺寸符合 DESIGN.md 第 5 节（桌面左轨 44×44，手机/平板顶栏 36×36 + 5 项底栏 ≥44px）
                     refresh = next(t for t in res['top'] if t['sel'] == '#btnRefresh')
-                    expected_refresh = 44.0 if w >= 960 else 32.0
+                    expected_refresh = 44.0 if w >= 960 else 36.0
                     self.assertAlmostEqual(refresh['hostW'], expected_refresh, delta=0.5)
                     self.assertAlmostEqual(refresh['hostH'], expected_refresh, delta=0.5)
                     if w < 960:
