@@ -211,15 +211,12 @@ const SVG_BACK = '<svg class="lucide lucide-arrow-left" viewBox="0 0 24 24" fill
 const SVG_CLOCK = '<svg class="lucide lucide-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
 const SVG_EXT = '<svg class="lucide lucide-external-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>';
 
-function initialOf(name) {
-  const s = String(name || '').trim();
-  return s ? [...s][0] : '简';
-}
-function avatarTone(name) {
-  const s = String(name || '');
-  let h = 0;
-  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
-  return String((h % 6) + 1);
+/** 头像和平台徽标用博主列表同一个组件；头像取本地原帖，还没加载到就先用首字头像 */
+const Lib = () => (typeof module !== 'undefined' && module.exports ? require('../lib.js') : window.RebangLib);
+function briefFaceHTML(item, localItem) {
+  const post = typeof localItem === 'function' ? localItem(item.item_id) : null;
+  const b = (post && post.blogger) || {};
+  return Lib().bloggerFaceHTML({ name: item.author, avatar: b.avatar, platform: item.platform_id || b.platform });
 }
 
 function briefHTML(index, doc, selectedDate, opts = {}) {
@@ -291,10 +288,10 @@ function briefHTML(index, doc, selectedDate, opts = {}) {
             const outHint = !local && isSafeUrl(item.url) ? `<span class="brief-action-hint"><span>打开原文</span>${SVG_EXT}</span>` : '';
             return `<button type="button" class="brief-card" data-brief-item="${esc(item.item_id)}" data-item-id="${esc(item.item_id)}"${isSafeUrl(item.url) ? ` data-brief-url="${esc(item.url)}"` : ''}>
               <div class="brief-who">
-                <div class="brief-author" data-av-tone="${avatarTone(item.author)}">
-                  <span class="avatar" aria-hidden="true">${esc(initialOf(item.author))}</span>
+                <div class="brief-author">
+                  ${briefFaceHTML(item, opts.localItem)}
                   <span class="author-name">${esc(item.author)}</span>
-                  <span class="plat-pill">${esc(item.platform)}</span>
+                  <span class="bl-platform">${esc(item.platform)}</span>
                   ${tLabel ? `<span class="brief-time">${esc(tLabel)}</span>` : ''}
                 </div>
                 ${outHint}
@@ -454,7 +451,23 @@ function mount(el, ctx) {
       degraded: degradedState,
       unavailableRequested: unavailableRequestedState,
       hasLocal,
+      localItem: ctx && ctx.localItem,
       ...opts,
+    });
+    if (doc) fillFaces(doc);
+  }
+
+  /** 博主数据还没加载时，后台取一次，回来只换头像，不重画整页 */
+  async function fillFaces(doc) {
+    if (!ctx || typeof ctx.loadBloggers !== 'function' || typeof ctx.localItem !== 'function') return;
+    const items = doc.groups.flatMap((g) => (g && Array.isArray(g.items) ? g.items : []));
+    if (!items.some((it) => !ctx.localItem(it.item_id))) return;
+    try { await ctx.loadBloggers(); } catch (e) { return; }
+    const byId = new Map(items.map((it) => [it.item_id, it]));
+    el.querySelectorAll('.brief-card').forEach((card) => {
+      const item = byId.get(card.dataset.itemId);
+      const face = card.querySelector('.av-wrap');
+      if (item && face && ctx.localItem(item.item_id)?.blogger?.avatar) face.outerHTML = briefFaceHTML(item, ctx.localItem);
     });
   }
 
