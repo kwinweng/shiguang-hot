@@ -275,17 +275,58 @@ def test_r1_b1_quote_with_text_and_video_link_still_drops_link():
 
 
 @pytest.mark.parametrize('raw, want', [
-    ('说得对//@bob:good', '//@bob:good'),
+    # 简单版：每段和正文同一道翻译闸门，没过的段不显示；中文段不被连带删除；昵称不参与判定
+    ('说得对//@bob:good', None),
     ('说得对//@bob:[赞]', '//@bob:👍'),
-    ('同意//@keso:iPhone 17 Pro Max 不错//@bob:OK', '//@keso:iPhone 17 Pro Max 不错\n//@bob:OK'),
-    ('回复@alice:嗯//@alice:lol 😂', '回复@alice:\n//@alice:lol 😂'),
+    ('同意//@keso:iPhone 17 Pro Max 不错//@bob:OK', '//@keso:iPhone 17 Pro Max 不错'),
+    ('回复@alice:嗯//@alice:lol 😂', '回复@alice:'),
     ('好//@甲:中文的话//@someone:This is a long untranslated English sentence about things.', '//@甲:中文的话'),
-    ('好//@bob:https://example.com/a/very/long/path/with/many/words/in/it', '//@bob:https://example.com/a/very/long/path/with/many/words/in/it'),
+    ('好//@bob:https://example.com/a/very/long/path/with/many/words/in/it',
+     '//@bob:https://example.com/a/very/long/path/with/many/words/in/it'),
+    ('好//@bob:This is fine//@甲:中文段', '//@甲:中文段'),
+    ('说得对//@甲:中文段//@bob:Это очень хорошая статья, всем советую прочитать', '//@甲:中文段'),
+    ('说得对//@甲:中文段//@bob:هذه مقالة جيدة جدا أنصح الجميع بقراءتها', '//@甲:中文段'),
+    ('说得对//@甲:中文段//@bob:정말 좋은 글입니다 모두에게 추천합니다', '//@甲:中文段'),
+    ('说得对//@甲:中文段//@bob:ありがとうございます、みんなにおすすめします', '//@甲:中文段'),
+    ('说得对//@bob:Это хорошо', None),
 ])
 def test_r1_b2_chain_judged_per_segment_without_nicknames(raw, want):
     item, = _map(_wb(raw, retweeted_status=_rt()))
     out = site_item(item)
-    assert out is not None and out['blogger'].get('forward_chain') == want
+    assert out is not None and out['body'] == raw.split('//@', 1)[0].removeprefix('回复@alice:')
+    assert out['blogger'].get('forward_chain') == want
+
+
+def test_r2_chain_segment_uses_same_gate_as_body():
+    from rebang.chinese_news import _native_optional, _public_optional
+    # 含汉字的日文句子正文闸门本来就放行（与 main 一致），转发链跟正文同口径
+    for text in ('good', 'OK', 'This is fine', 'Это очень хорошая статья', '정말 좋은 글입니다', '中文段', '👍',
+                 'ありがとうございます', 'これはとても良い記事です'):
+        item, = _map(_wb('说得对//@bob:' + text, retweeted_status=_rt()))
+        kept = 'forward_chain' in site_item(item)['blogger']
+        assert kept == (_public_optional(text) and _native_optional(text)), text
+
+
+# N1：模块级 _LATIN_WORD 含重音字母，上架结果与 main（7acd5cab）一致
+@pytest.mark.parametrize('text, published', [
+    ('今天去买了 Pokémon 卡牌，很开心。', True),
+    ('我们在 São Paulo 开了一个会。', True),
+    ('这款 Hermès 包很贵。', True),
+    ('Müller 教授发表了新论文。', True),
+    ('José García 获得冠军。', True),
+    ('Élysée 宫发布声明。', True),
+    ('É ótimo', False),
+    ('café à Paris', False),
+    ('Un café à Paris est très agréable ce matin.', False),
+])
+@pytest.mark.parametrize('titled', [False, True])
+def test_r2_n1_accented_latin_gate_unchanged(text, published, titled):
+    from rebang import chinese_news
+    from tests.rebang_site_testdata import site_items
+    assert chinese_news._LATIN_WORD.fullmatch('Pokémon') and chinese_news._LATIN_WORD.fullmatch('ÉøÿÀ')
+    raw = dict(site_items()[-1], title=text if titled else '', lang='zh', body=text)
+    raw['summary'] = summary_of(text)
+    assert (site_item(raw) is not None) is published
 
 
 def test_r1_emoticon_inside_expanded_url_untouched():

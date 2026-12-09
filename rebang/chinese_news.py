@@ -1155,12 +1155,11 @@ def _public_discussion(container, *, strict=True, blogger_quote=None, replace_qu
 
 
 _CHAIN_HEAD = re.compile(r'^(?://@|回复@)[^\s:：/@]{1,30}[:：]\s*')
-_LATIN_WORD = re.compile(r'[A-Za-z]+')
 
 
 def _public_forward_chain(chain, *, strict):
-    """微博转发链按行（每段 //@某人: 或 回复@某人:）判定：昵称不参与判定；短词（≤3 个拉丁词）、纯表情放行；
-    只去掉真正未译的外文长句那一段，其余段照常上架。链没有翻译步骤，所以不能整条一刀切。"""
+    """微博转发链按行（每段 //@某人: 或 回复@某人:）判定：昵称不参与判定，段内容和正文用同一道翻译闸门；
+    没过的段不显示，过了的段照常上架。链没有翻译步骤，所以不能整条一刀切，也不额外放宽。"""
     if not isinstance(chain, str):
         return ''
     check = _public_optional if strict else _native_optional
@@ -1170,7 +1169,7 @@ def _public_forward_chain(chain, *, strict):
             continue
         head = _CHAIN_HEAD.match(line)
         content = line[head.end():] if head else line
-        if check(content) or len(_LATIN_WORD.findall(_URL.sub('', content))) <= 3:
+        if check(content):
             kept.append(line)
     return '\n'.join(kept)
 
