@@ -1402,6 +1402,9 @@ def site_item(item):
         if not title_ok:
             return None
         localized = bool(tr) and (not native_title_ready or not native_summary_ready or needs_body)
+        # 无标题帖的 title 只是闸门用的摘录，不会发出去，不参与比对
+        if localized and (untitled or title == source_title) and summary == source_summary and body == source_body and blocks == source_blocks:
+            localized = False   # 发出去的就是原文（没用上任何译文）：不标「译」
 
     if web and not has_body:
         blocks = []  # Image/divider-only extraction is not a public article body.

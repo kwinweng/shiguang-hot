@@ -83,7 +83,8 @@ def test_parse_real_sanitized_fixtures_truncation_sort_and_no_avatar():
         assert c['handle'].isdigit()
         assert c['published_at'].endswith('+08:00')
     assert parsed[0]['text'] == '女鬼直播，在线刷纸火箭'
-    assert parsed[4]['text'] == '请问怎么判断这是AI[求饶]'
+    # [求饶] 不在表情表里，但 HTML 版正文是 <img alt="[求饶]">（确认是表情）：删掉，不留代码
+    assert parsed[4]['text'] == '请问怎么判断这是AI'
 
     # 空评论回包（缺少 filter_group 字段）安全返回 []
     assert 'filter_group' not in empty
