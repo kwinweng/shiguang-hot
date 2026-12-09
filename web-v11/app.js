@@ -337,6 +337,8 @@
   function setTopName(name) {
     const el = $('#chName'); if (!el || el.textContent === name) return;
     el.textContent = name;
+    // 数黑体子集外的字：整段回退系统粗体，不混排
+    el.classList.toggle('sh', L.shuheiOk(name)); el.classList.toggle('sh-off', !L.shuheiOk(name));
     if (!REDUCE.matches && el.animate) el.animate([{opacity: 0.2}, {opacity: 1}], {duration: MOTION.base, easing: MOTION.ease});
   }
   /* 频道胶囊条：选中态只靠「静默柔灰 → 渠道柔色胶囊」表达，胶囊下不画滑动蓝线（蓝线只留给纯文字分段 Tab） */
@@ -393,7 +395,7 @@
     } else if (v === 'blogger') {
       await ensureBloggers();
       if (currentView() !== v) return;
-      rows = bloggerFilters().map(p => dropRow(`data-drop-plat="${L.esc(p.id)}"`, p.id === plat, p.name, '', '', p.icon ? platIcon(p) : '')).join('');
+      rows = bloggerFilters().map(p => dropRow(`data-drop-plat="${L.esc(p.id)}"`, p.id === plat, p.name, '', '', platIcon(p))).join('');
     } else if (v === 'hot') {
       rows = hotDayChips().map(c => dropRow(`data-hot-day="${c.date || ''}"`, (c.date || null) === hotDay, c.label, c.date ? '那天最后一次抓到的榜单' : '现在的热搜', '')).join('');
     }
@@ -744,7 +746,7 @@
   }
 
   /* ---------- 博主（一条长流：平台按顶部图标从左到右；点某个人 = 这个平台按人分段，从这个人开始） ---------- */
-  function platIcon(p) { return L.channelIcon(p.id, 'plat-ico', `data-src="${L.esc(p.icon || `icons/${p.id}.svg`)}"`); }
+  function platIcon(p) { return L.platformIcon(p.id, 20, 'tile', 'plat-ico'); }
   function platOf(id) { return bloggers?.platforms.find(p => p.id === id); }
   function bloggerFilters() {
     return [{id: 'all', name: '全部'}, ...(bloggers?.platforms || []).map(p => ({...p, name: L.bloggerPlatformLabel(p.id, p.name)}))];
@@ -810,9 +812,9 @@
     const chips = $('#platChips'), chipX = chips.scrollLeft;
     chips.innerHTML = bloggerFilters().map(p => {
       const on = p.id === plat;
-      const ck = p.id === 'all' ? 'all' : L.channelIconKey(p.id);
+      const ck = p.id === 'all' ? 'all' : (L.platformKey(p.id) || p.id);
       const stale = L.platformStaleNote(p);
-      return `<button type="button" class="bl-chip${on ? ' on' : ''}" data-plat="${L.esc(p.id)}" data-ch="${L.esc(ck)}" aria-pressed="${on}">${p.icon ? platIcon(p) : ''}${L.esc(p.name)}${stale ? `<small class="bl-stale">${L.esc(stale)}</small>` : ''}</button>`;
+      return `<button type="button" class="bl-chip${on ? ' on' : ''}" data-plat="${L.esc(p.id)}" data-ch="${L.esc(ck)}" aria-pressed="${on}">${platIcon(p)}${L.esc(p.name)}${stale ? `<small class="bl-stale">${L.esc(stale)}</small>` : ''}</button>`;
     }).join('');
     chips.scrollLeft = chipX;
     const selected = chips.querySelector('.on');
@@ -836,7 +838,7 @@
         : L.bloggerAvatar(avSrc);
       const bio = acc?.bio ? `<p class="bl-bio">${L.esc(acc.bio)}</p>` : '';
       profile.dataset.avTone = L.avatarTone(name);
-      profile.innerHTML = `<button type="button" class="icon-btn" data-bl-back aria-label="返回博主列表">${L.icon('chevron-left')}</button>${av}<div class="bl-profile-info"><h2>${L.esc(name)}</h2><div class="meta">${L.esc(L.bloggerPlatformLabel(p.id, p.name))}</div>${bio}</div>`;
+      profile.innerHTML = `<button type="button" class="icon-btn" data-bl-back aria-label="返回博主列表">${L.icon('back')}</button>${av}<div class="bl-profile-info"><h2>${L.esc(name)}</h2><div class="meta">${L.esc(L.bloggerPlatformLabel(p.id, p.name))}</div>${bio}</div>`;
     } else profile.innerHTML = '';
     $('#blRows').replaceChildren();
     appendBlRows(feed.rows);
@@ -1151,7 +1153,7 @@
   }
   function artActions(it) {
     const slot = '<div class="fav-slot" data-fav-slot></div>';
-    const open = it.url ? `<a class="primary d-src" href="${L.esc(it.url)}" target="_blank" rel="noopener">${L.icon('external-link')}${it.blogger?.platform === 'telegram' ? '在电报看全部' : '打开原文'}</a>` : '';
+    const open = it.url ? `<a class="primary d-src" href="${L.esc(it.url)}" target="_blank" rel="noopener">${L.icon('link')}${it.blogger?.platform === 'telegram' ? '在电报看全部' : '打开原文'}</a>` : '';
     return `<div class="actions">${slot}${open}</div>`;
   }
   function articleHTML(it) {
@@ -1250,12 +1252,12 @@
     const who = (it.kind === 'post' ? (b.display_name || b.handle) : it.source_name) || '';
     const ttlKind = (tg.comments || []).length ? '电报评论' : ((b.comments || []).length || b.hot_comment) ? '热门回复' : '评论';
     const ttl = who ? `${who} · ${ttlKind}` : ttlKind;
-    openSheet(`<div class="sh-title drawer-head"><div class="drawer-head-l"><span>${L.esc(ttl)}</span>${countText ? `<small>${L.esc(countText)}</small>` : ''}</div><button type="button" class="drawer-close" data-act="x" aria-label="关闭评论抽屉">${L.icon('x')}</button></div><div class="cmts">${body}</div>`, {half: true, drawer: true, label: ttl, opener});
+    openSheet(`<div class="sh-title drawer-head"><div class="drawer-head-l"><span>${L.esc(ttl)}</span>${countText ? `<small>${L.esc(countText)}</small>` : ''}</div><button type="button" class="drawer-close" data-act="x" aria-label="关闭评论抽屉">${L.icon('close')}</button></div><div class="cmts">${body}</div>`, {half: true, drawer: true, label: ttl, opener});
   }
   function openShare(it) {
     openSheet(`<div class="sh-title">分享<small>${L.esc(it.source_name || ((it.blogger || {}).display_name) || '')}</small></div><div class="share-grid">
-      <button type="button" data-act="sys"><span>${L.icon('share')}</span>系统分享</button><button type="button" data-act="copy"><span>${L.icon('link')}</span>复制链接</button>
-      <button type="button" data-act="text"><span>${L.icon('copy')}</span>复制标题</button>${it.url ? `<button type="button" data-act="open"><span>${L.icon('external-link')}</span>打开原文</button>` : ''}</div><button type="button" class="sh-cancel" data-act="x">取消</button>`);
+      <button type="button" data-act="sys"><span>${L.icon('share')}</span>系统分享</button><button type="button" data-act="copy"><span>${L.icon('ulink')}</span>复制链接</button>
+      <button type="button" data-act="text"><span>${L.icon('copy')}</span>复制标题</button>${it.url ? `<button type="button" data-act="open"><span>${L.icon('link')}</span>打开原文</button>` : ''}</div><button type="button" class="sh-cancel" data-act="x">取消</button>`);
   }
   const FONT_KEY = 'rebang-v11-font', FONT_DEF = 18;
   function setFont(v) {
@@ -1273,7 +1275,7 @@
     $('#fontRange').oninput = e => { $('#fontV').textContent = setFont(e.target.value) + 'px'; };
   }
   function openArtMore(it) {
-    openSheet(`<div class="menu-list"><button type="button" data-act="font">${L.icon('a-large-small')}字号</button><button type="button" data-act="copy">${L.icon('link')}复制链接</button>${it.url ? `<button type="button" data-act="open">${L.icon('external-link')}打开原文</button>` : ''}</div><button type="button" class="sh-cancel" data-act="x">取消</button>`, {cls: it.kind === 'post' ? 'article-more' : ''});
+    openSheet(`<div class="menu-list"><button type="button" data-act="font"><span class="aa" aria-hidden="true">Aa</span>字号</button><button type="button" data-act="copy">${L.icon('ulink')}复制链接</button>${it.url ? `<button type="button" data-act="open">${L.icon('link')}打开原文</button>` : ''}</div><button type="button" class="sh-cancel" data-act="x">取消</button>`, {cls: it.kind === 'post' ? 'article-more' : ''});
   }
   async function onSheet(e) {
     const sh = $('#actSheet');
@@ -1294,7 +1296,7 @@
     const F = window.RebangFavorites, btn = $('#dFav');
     const on = !!(articleId && F && F.isFavorite && F.isFavorite(articleId));
     btn.classList.toggle('faved', on); btn.setAttribute('aria-pressed', String(on)); btn.setAttribute('aria-label', on ? '取消收藏' : '收藏');
-    btn.innerHTML = L.icon(on ? 'bookmark-check' : 'bookmark');
+    btn.innerHTML = L.icon('fav');
   }
   function attachFav(slot, it) {
     const handle = mounted.favorites || (registry.favorites && mountFeature('favorites'));
@@ -1315,9 +1317,9 @@
   function navHTML() {
     const at = navList ? navList.ids.indexOf(articleId) : -1;
     const prev = at > 0, next = at >= 0 && at < navList.ids.length - 1;
-    return `<button type="button" class="art-nav-btn" data-nav="-1" aria-label="上一条"${prev ? '' : ' disabled'}>${L.icon('chevron-left')}</button>` +
+    return `<button type="button" class="art-nav-btn" data-nav="-1" aria-label="上一条"${prev ? '' : ' disabled'}>${L.icon('left')}</button>` +
       (at >= 0 ? `<span class="art-nav-pos">${at + 1} / ${navList.ids.length}</span>` : '') +
-      `<button type="button" class="art-nav-btn" data-nav="1" aria-label="下一条"${next ? '' : ' disabled'}>${L.icon('chevron-right')}</button>`;
+      `<button type="button" class="art-nav-btn" data-nav="1" aria-label="下一条"${next ? '' : ' disabled'}>${L.icon('right')}</button>`;
   }
   function renderNav() {
     if (navList?.isCurrent && !navList.isCurrent()) navList = null;
@@ -1785,7 +1787,7 @@
       btn.classList.toggle('on', on);
       btn.setAttribute('aria-pressed', String(on));
       btn.setAttribute('aria-label', on ? '取消收藏' : '收藏');
-      btn.innerHTML = L.icon(on ? 'bookmark-check' : 'bookmark');
+      btn.innerHTML = L.icon('fav');
     });
   }
   function toggleFav(it) {
@@ -1819,8 +1821,8 @@
     const prev = L.display(full).title || full.title || String(L.display(full).summary || '').slice(0, 90);
     const box = menu.querySelector('.box');
     box.innerHTML = `<div class="handle"></div>${prev ? `<div class="menu-ttl">${L.esc(prev)}</div>` : ''}
-      <div class="menu-list"><button type="button" data-menu="fav" class="${on ? 'red' : ''}">${L.icon(on ? 'bookmark-check' : 'bookmark')}<span>${on ? '取消收藏' : '收藏'}</span></button><button type="button" data-menu="share">${L.icon('share')}<span>分享</span></button>
-      <button type="button" data-menu="copy">${L.icon('link')}<span>复制链接</span></button>${full.url ? `<button type="button" data-menu="open">${L.icon('external-link')}<span>打开原文</span></button>` : ''}</div><button type="button" data-menu="cancel" class="cancel sh-cancel">取消</button>`;
+      <div class="menu-list"><button type="button" data-menu="fav" class="${on ? 'red' : ''}">${L.icon('fav')}<span>${on ? '取消收藏' : '收藏'}</span></button><button type="button" data-menu="share">${L.icon('share')}<span>分享</span></button>
+      <button type="button" data-menu="copy">${L.icon('ulink')}<span>复制链接</span></button>${full.url ? `<button type="button" data-menu="open">${L.icon('link')}<span>打开原文</span></button>` : ''}</div><button type="button" data-menu="cancel" class="cancel sh-cancel">取消</button>`;
     box.tabIndex = -1;
     menu._item = full; menu.setAttribute('aria-modal', 'true'); menu.classList.add('on'); menu.setAttribute('aria-hidden', 'false');
     syncModalScrollLock();

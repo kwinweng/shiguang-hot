@@ -207,9 +207,11 @@ function entryHTML(index) {
   </button>`;
 }
 
-const SVG_BACK = '<svg class="lucide lucide-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>';
-const SVG_CLOCK = '<svg class="lucide lucide-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
-const SVG_EXT = '<svg class="lucide lucide-external-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>';
+// 功能图标统一走 lib.js 的 icon()（iconfont 24347）；浏览器里 lib.js 先加载，Node 测试里按路径引入
+const IconLib = (typeof globalThis !== 'undefined' && globalThis.RebangLib) || (typeof require === 'function' ? require('../lib.js') : null);
+const SVG_BACK = IconLib ? IconLib.icon('back') : '';
+const SVG_CLOCK = IconLib ? IconLib.icon('history') : '';
+const SVG_EXT = IconLib ? IconLib.icon('link') : '';
 
 /** 头像和平台徽标用博主列表同一个组件；头像取本地原帖，还没加载到就先用首字头像 */
 const Lib = () => (typeof module !== 'undefined' && module.exports ? require('../lib.js') : window.RebangLib);
@@ -347,7 +349,7 @@ function briefHTML(index, doc, selectedDate, opts = {}) {
           <div class="brief-head-row">
             <button type="button" class="brief-back" id="briefBack" data-brief-back>${SVG_BACK}<span>频道</span></button>
             <div class="brief-title-wrap">
-              <h2>每日简报</h2>
+              <h2 class="sh">每日简报</h2>
               <span class="brief-stamp" id="briefStamp">${esc(stamp)}</span>
             </div>
           </div>

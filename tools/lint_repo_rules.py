@@ -211,19 +211,25 @@ def check_index_html_invariants(root: Path) -> list[str]:
     return errors
 
 
-def check_lucide_svg_invariants(root: Path) -> list[str]:
+def check_icon_invariants(root: Path) -> list[str]:
+    """功能图标只用 iconfont 24347（lib.js icon()）：web-v11 里不再出现 Lucide，icon() 输出 1024 网格 + currentColor。"""
     errors: list[str] = []
-    html_path = root / 'web-v11/index.html'
+    web = root / 'web-v11'
+    for path in sorted(web.rglob('*')):
+        if path.is_file() and path.suffix in ('.html', '.js', '.css', '.svg', '.json'):
+            if 'lucide' in path.read_text(encoding='utf-8', errors='ignore').lower():
+                errors.append(f'icons: Lucide reference left in {path.relative_to(root).as_posix()}')
+    html_path = web / 'index.html'
     if html_path.is_file():
         html = html_path.read_text(encoding='utf-8')
-        for idx, tag in enumerate(re.findall(r'<svg\b[^>]*class="[^"]*\blucide\b[^"]*"[^>]*>', html)):
-            if 'viewBox="0 0 24 24"' not in tag or 'stroke="currentColor"' not in tag:
-                errors.append(f'lucide: index.html svg[{idx}] must have viewBox="0 0 24 24" and stroke="currentColor"')
-    lib_path = root / 'web-v11/lib.js'
+        for idx, tag in enumerate(re.findall(r'<svg\b[^>]*class="[^"]*\bico\b[^"]*"[^>]*>', html)):
+            if 'viewBox="0 0 1024 1024"' not in tag or 'fill="currentColor"' not in tag:
+                errors.append(f'icons: index.html svg.ico[{idx}] must have viewBox="0 0 1024 1024" and fill="currentColor"')
+    lib_path = web / 'lib.js'
     if lib_path.is_file():
         lib = lib_path.read_text(encoding='utf-8')
-        if 'viewBox="0 0 24 24"' not in lib or 'stroke="currentColor"' not in lib:
-            errors.append('lucide: web-v11/lib.js icon() helper must emit viewBox="0 0 24 24" and stroke="currentColor"')
+        if 'viewBox="0 0 1024 1024" fill="currentColor"' not in lib:
+            errors.append('icons: web-v11/lib.js icon() helper must emit viewBox="0 0 1024 1024" fill="currentColor"')
     return errors
 
 
@@ -360,7 +366,7 @@ def lint_repo(root: Path = ROOT, *, check_docs: bool = True, max_agents_bytes: i
     errors.extend(check_motion_tokens_synced(root))
     errors.extend(check_css_view_and_motion_invariants(root))
     errors.extend(check_index_html_invariants(root))
-    errors.extend(check_lucide_svg_invariants(root))
+    errors.extend(check_icon_invariants(root))
     errors.extend(check_contract_and_types_sync(root))
     errors.extend(check_publisher_entry_guards(root))
     if check_docs:

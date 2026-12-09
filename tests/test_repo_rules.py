@@ -127,6 +127,19 @@ class RepoRulesRejectionTests(unittest.TestCase):
             errors = linter.check_css_view_and_motion_invariants(root)
             self.assertTrue(any('.hot-tabs' in e for e in errors))
 
+    def test_rejects_lucide_leftovers_and_off_grid_icons(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'web-v11/features').mkdir(parents=True)
+            (root / 'web-v11/index.html').write_text(
+                '<svg class="ico ico-search" viewBox="0 0 24 24" fill="none" stroke="currentColor"></svg>', encoding='utf-8')
+            (root / 'web-v11/lib.js').write_text('const x = 1;\n', encoding='utf-8')
+            (root / 'web-v11/features/brief.js').write_text("const SVG = '<svg class=\"Lucide-clock\">';\n", encoding='utf-8')
+            errors = linter.check_icon_invariants(root)
+            self.assertTrue(any('features/brief.js' in e for e in errors), errors)
+            self.assertTrue(any('svg.ico[0]' in e for e in errors), errors)
+            self.assertTrue(any('icon() helper' in e for e in errors), errors)
+
     def test_rejects_hotsearch_provider_missing_stability_or_duplicate_order(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
