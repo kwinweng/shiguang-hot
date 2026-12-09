@@ -155,6 +155,10 @@ def _translate_fields(translator, item, keys, kinds, lang):
     return mapped, engine
 
 
+def _same_text(a, b):
+    return isinstance(a, str) and isinstance(b, str) and re.sub(r'\s+', '', a) == re.sub(r'\s+', '', b)
+
+
 def apply_translation(item, translator, fields=('title', 'summary', 'body')):
     """非中文条目入库时翻译。标题和摘要有译文就先写上，不必等正文；失败的字段不编。"""
     item['translated'] = False
@@ -177,6 +181,10 @@ def apply_translation(item, translator, fields=('title', 'summary', 'body')):
     elif 'body' in present:
         translation['body_pending'] = True
     if not any(translation.get(k) for k in ('title', 'summary', 'body')):
+        return item
+    # 「译文」和原文一字不差（只差空白）：不是翻译，是原文本来就是中文或引擎没翻；不标已翻译
+    done = [k for k in ('title', 'summary', 'body') if k in mapped or (k == 'body' and body_map.get('body'))]
+    if done and all(_same_text(translation[k], item.get(k)) for k in done):
         return item
     if not translation.get('title'):
         translation['title'] = item.get('title') or ''

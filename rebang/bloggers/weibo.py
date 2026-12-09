@@ -21,7 +21,7 @@ import urllib.error
 import urllib.request
 from datetime import datetime
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 from .. import private_file
 from .common import BODY_CHARS, clip, detect_lang, html_to_text, iso, normalize_text, source_id, summary_of
@@ -211,12 +211,56 @@ EMOTICONS = {
     '鼓掌': '👏', '赞': '👍', 'good': '👍', '弱': '👎', 'ok': '👌', '耶': '✌️', '拳头': '👊', '握手': '🤝',
     '作揖': '🙏', '加油': '💪', '给力': '💪', '围观': '👀', '蜡烛': '🕯️', '蛋糕': '🎂', '礼物': '🎁',
     '鲜花': '💐', '太阳': '☀️', '月亮': '🌙', '干杯': '🍻', '音乐': '🎵', '话筒': '🎤', 'awsl': '🥰',
+    '泪奔': '😭', '笑哈哈': '😆', '捂脸': '🤦', '尴尬': '😅', '捂嘴哭': '🥹', '咖啡': '☕', '柯基': '🐶', '许愿星': '🌠',
 }
+# 确认是微博表情、但没有合适 emoji 的：直接删掉（活动 / 运营类表情居多）。
+EMOTICON_DROP = frozenset({'并不简单', '开学季', '不愧是你', '宏观警示', '污'})
 _EMOTICON = re.compile(r'\[([^\[\]\n]{1,8})\]')
+# 网址整段跳过（里面的 [..] 不是表情）；t.cn 短链只占自己的 token，后面紧跟的表情照样换
+# 网址只认可打印 ASCII（不含空白、引号、尖括号）：正文里紧跟网址的中文、emoji 和表情代码不算进网址
+# 方括号只有后面还接着网址字符时才算网址的一部分（?f[ok]=1），网址末尾紧跟的 [允悲] / [doge] 是表情
+_URL_CH = r'[!#-&(-;=?-Z^-~]'
+_URL_PATTERN = r'https?://(?:' + _URL_CH + r'|\[' + _URL_CH + r'{0,8}\](?=' + _URL_CH + r'))+'
+_URL_IN_TEXT = re.compile(_URL_PATTERN)
+_EMOTICON_OR_URL = re.compile(r'(https?://t\.cn/[A-Za-z0-9]+|' + _URL_PATTERN + r')|\[([^\[\]\n]{1,8})\]')
+# 微博 HTML 版正文里表情是 <img alt="[并不简单]" …>：这是「确实是表情」的证据，表里没有也能删
+_HTML_EMOTICON = re.compile(r'<img\b[^>]*?\balt=["\']?\[([^\[\]<>"\'\n]{1,8})\]', re.I)
 
 
-def emoticons(text):
-    return _EMOTICON.sub(lambda m: EMOTICONS.get(m.group(1), m.group(0)), text or '')
+def html_emoticons(html):
+    """HTML 正文里以 <img alt="[..]"> 出现的表情代码集合。"""
+    return frozenset(_HTML_EMOTICON.findall(html)) if isinstance(html, str) and '<img' in html.lower() else frozenset()
+
+
+def emoticons(text, proven=frozenset()):
+    """表里有的换 emoji；确认是表情（EMOTICON_DROP 或 HTML 里出现过）但表里没有的删掉；其余 [..]（编号、书名）原样保留。"""
+    def swap(m):
+        if m.group(1):
+            return m.group(1)
+        code = m.group(2)
+        if code in EMOTICONS:
+            return EMOTICONS[code]
+        return '' if code in EMOTICON_DROP or code in proven else m.group(0)
+    return _EMOTICON_OR_URL.sub(swap, text or '')
+
+
+# 广告 / 曝光追踪参数（如评论配图链接上的 mark_id=999_reallog_mark_ad…）：去掉参数，链接本身保留
+_TRACKING_KEYS = frozenset({'mark_id'})
+
+
+def strip_tracking(text):
+    def fix(m):
+        url = m.group(0)
+        if '?' not in url:
+            return url
+        head, _, rest = url.partition('?')
+        query, hash_, frag = rest.partition('#')
+        kept = [p for p in query.split('&') if p and not (
+            p.split('=', 1)[0].lower() in _TRACKING_KEYS or 'mark_ad' in unquote(p).lower())]
+        if len(kept) == len([p for p in query.split('&') if p]):
+            return url
+        return head + ('?' + '&'.join(kept) if kept else '') + hash_ + frag
+    return _URL_IN_TEXT.sub(fix, text or '') if text and 'http' in text else (text or '')
 
 
 # 正文里第一个 //@某人: 起是转发链；开头的「回复@某人:」是回复前缀。都不是博主这次说的话。
@@ -307,9 +351,21 @@ def expand_short_links(text, w, quote_shown=False):
 
 
 def _post_text(raw, w, quote_shown=False):
-    """一段微博正文：短链展开 → 表情 → 空白整理。"""
+    """一段微博正文（帖子 / 引用原帖 / 热评共用）：表情 → 短链展开 → 去追踪参数 → 空白整理。"""
     # 先换表情再展开短链：展开后的真实网址里的 [..] 不能被当成表情改掉
-    return _clean(expand_short_links(emoticons(_ZW.sub('', raw or '')), w, quote_shown))
+    proven = html_emoticons(w.get('text')) if isinstance(w, dict) else frozenset()
+    text = expand_short_links(emoticons(_ZW.sub('', raw or ''), proven), w, quote_shown)
+    return _clean(strip_tracking(text))
+
+
+def comment_text(text):
+    """热评正文：转发链（//@某人:…）是被转的原话，不是评论者自己说的，去掉；只剩转发链的评论返回空串。
+    同一套表情 / 追踪参数清洗，可重复调用（发布时会对旧缓存再洗一遍）。"""
+    text = strip_tracking(emoticons(_ZW.sub('', text or '')))
+    m = _CHAIN.search(text)
+    if m:
+        text = text[:m.start()]
+    return _clean(text)
 
 
 def _int(value):
@@ -382,7 +438,7 @@ def media_of(w, *, drop_video_host_path=None):
     return unique
 
 
-def _quote(rt, longtext=None):
+def _quote(rt, longtext=None, outer=None):
     if not isinstance(rt, dict):
         return None
     user = rt.get('user') or {}
@@ -390,8 +446,11 @@ def _quote(rt, longtext=None):
     raw_lt = (longtext or {}).get(rt_mid) if rt_mid else None
     full = raw_lt if isinstance(raw_lt, str) and raw_lt else ''
     raw_text = full or rt.get('text_raw') or ''
+    # 原帖自己的 url_struct 可能不全，外层帖的也拿来查（只用于展开，视频 / 引用判定仍按原帖自己的卡片）
+    outer_struct = (outer or {}).get('url_struct') if isinstance(outer, dict) else None
+    lookup = {**rt, 'url_struct': list(rt.get('url_struct') or []) + list(outer_struct or [])} if outer_struct else rt
     # 原帖正文只有视频短链时，删完是空的；引用框（作者、原帖链接、视频归属）不能因此消失，回退到原文
-    text = _post_text(raw_text, rt) or _clean(emoticons(raw_text))
+    text = _post_text(raw_text, lookup) or _clean(emoticons(raw_text))
     if not (user.get('screen_name') and user.get('idstr') and text and rt_mid):
         return None   # 原帖被删 / 无正文 / 拿不全：不画引用框（无正文原帖的媒体继续放外层）
     moment = parse_time(rt.get('created_at'))
@@ -442,9 +501,9 @@ def parse_comments(payload, limit=COMMENTS_MAX):
         if not isinstance(row, dict):
             continue
         raw = row.get('text_raw')
-        text = _post_text(raw, row) if isinstance(raw, str) and raw.strip() else ''
+        text = comment_text(_post_text(raw, row)) if isinstance(raw, str) and raw.strip() else ''
         if not text and isinstance(row.get('text'), str):
-            text = _clean(emoticons(html_to_text(row['text'])))
+            text = comment_text(emoticons(html_to_text(row['text']), html_emoticons(row['text'])))
         user = row.get('user') if isinstance(row.get('user'), dict) else {}
         handle = str(user.get('idstr') or user.get('id') or '').strip()
         if not (handle and text):
@@ -483,7 +542,7 @@ def map_posts(posts, platform, account, fetched_at, longtext=None, limit=10, com
         raw_lt = longtext.get(mblogid)
         own_full = raw_lt if isinstance(raw_lt, str) and raw_lt else ''
         rt = w.get('retweeted_status')
-        quote = _quote(rt, longtext) if rt else None
+        quote = _quote(rt, longtext, outer=w) if rt else None
         full_text = _post_text(own_full or w.get('text_raw') or '', w, quote_shown=quote is not None)
         text, chain = split_forward_chain(full_text)
         if not text and quote is None:
@@ -516,7 +575,12 @@ def map_posts(posts, platform, account, fetched_at, longtext=None, limit=10, com
         post_id = str(w.get('idstr') or w.get('id') or '').strip()
         raw_cmt = comments.get(post_id) if post_id else None
         cmt_rows = raw_cmt.get('comments') if isinstance(raw_cmt, dict) else (raw_cmt if isinstance(raw_cmt, list) else None)
-        post_comments = [dict(c) for c in _sanitize_cached_comments(cmt_rows)] if cmt_rows else []
+        # 缓存里的热评可能是旧版清洗写的：发布前按同一套规则再洗一遍，洗空（只剩转发链）的不出
+        post_comments = []
+        for c in _sanitize_cached_comments(cmt_rows) if cmt_rows else []:
+            cleaned = comment_text(c['text'])
+            if cleaned:
+                post_comments.append(dict(c, text=clip(cleaned, BODY_CHARS)))
         if post_comments:
             blogger['comments'] = post_comments
         all_media = media + ((quote or {}).get('media') or [])

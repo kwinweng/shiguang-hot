@@ -632,7 +632,7 @@
       const meta = [handleMeta, c.published_at ? esc(fmtListTime(c.published_at)) : ''].filter(Boolean).join(' · ');
       const safeHandle = b.platform === 'weibo' && /^\d+$/.test(String(c.handle || '')) ? '微博用户' : c.handle;
       const cName = c.display_name || c.author || safeHandle || '';
-      return `<div class="comment${isHot ? ' is-hot' : ''}">${avatar(c.avatar, 'av', cName)}<div class="c-main"><div class="nm c-nm">${hotTag}${esc(cName)}${meta ? ` <span class="meta">${meta}</span>` : ''}${like}${mt}</div><div class="t-body">${esc(text)}</div></div></div>`;
+      return `<div class="comment${isHot ? ' is-hot' : ''}">${avatar(c.avatar, 'av', cName)}<div class="c-main"><div class="nm c-nm">${hotTag}${esc(cName)}${meta ? ` <span class="meta">${meta}</span>` : ''}${like}${mt}</div><div class="t-body">${linkify(text)}</div></div></div>`;
     }).join('')}</div>`;
   }
   /** 1B-2 微博热评高亮条基础样式：显式 hot_comment / is_hot，或微博平台带点赞的精选热评，兼容无评论诚实降级 */
