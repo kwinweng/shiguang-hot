@@ -1,6 +1,48 @@
 {
   "messages": [
     {
+      "category": "观星",
+      "day": "2026-12-09",
+      "id": "trial-f62cedfe67c5dc8921fa",
+      "image": "",
+      "link": "https://earthsky.org/space/black-holes-revealing-secrets-of-the-universe/",
+      "section": "play",
+      "source": "earthsky",
+      "source_name": "EarthSky",
+      "summary": "Gravitational waves from hundreds of black holes reveal how they form and evolve, from massive star collapses to successive mergers.",
+      "text": "Gravitational waves from hundreds of black holes reveal how they form and evolve, from massive star collapses to successive mergers.",
+      "time": "2026-12-09T12:06:00+00:00",
+      "title": "Hundreds of black holes are revealing secrets of the universe"
+    },
+    {
+      "category": "苹果数码",
+      "day": "2026-12-09",
+      "id": "trial-75d69e29ecb30b7050b0",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/12/NASA-Roman-Vision-Pro-personal-Environment-Carina.png?w=1600",
+      "link": "https://9to5mac.com/2026/12/09/nasa-roman-vision-pro-environments-visionos-27/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "Earlier this week, we shared NASA’s beautiful new Roman telescope images as wallpapers for iPhone, iPad, and Mac . Apple Vision Pro owners have another great use for them: creating your own Environments in visionOS 27. I’ve been trying this with the new images, and it works incredibly well. Here’s how to bring a little more of the universe into your Vision Pro. more…",
+      "text": "Earlier this week, we shared NASA’s beautiful new Roman telescope images as wallpapers for iPhone, iPad, and Mac . Apple Vision Pro owners have another great use for them: creating your own Environments in visionOS 27. I’ve been trying this with the new images, and it works incredibly well. Here’s how to bring a little more of the universe into your Vision Pro. more…",
+      "time": "2026-12-09T12:00:00+00:00",
+      "title": "Turn NASA’s stunning Roman images into your own Vision Pro Environments"
+    },
+    {
+      "category": "观星",
+      "day": "2026-12-09",
+      "id": "trial-1b8a3a9f0d15be970bfc",
+      "image": "",
+      "link": "https://earthsky.org/clusters-nebulae-galaxies/what-are-messier-objects/",
+      "section": "play",
+      "source": "earthsky",
+      "source_name": "EarthSky",
+      "summary": "What are Messier objects? They're a list of 110 star clusters, nebulae and galaxies, compiled by comet-hunter Charles Messier in the 1700s.",
+      "text": "What are Messier objects? They're a list of 110 star clusters, nebulae and galaxies, compiled by comet-hunter Charles Messier in the 1700s.",
+      "time": "2026-12-09T12:00:00+00:00",
+      "title": "Messier objects are fuzzy patches in the night sky"
+    },
+    {
       "category": "游戏",
       "day": "2026-12-09",
       "id": "trial-e6b489919dc0cf550eb4",
