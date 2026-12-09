@@ -379,16 +379,6 @@
     if (!parts.length && !views && !cmt) return '';
     return `<div class="tg-stats${full ? ' full' : ''}">${parts.join('')}${views}${cmt}</div>`;
   }
-  /** TG 引用/转发卡：频道自己的话在上，原帖在卡里；转发且频道没写话 → 卡上方标「转发」。
-      列表里整张卡点开详情；详情里引用卡是链接，点开 Telegram 原帖。 */
-  function quoteCardHTML(item, inDetail) {
-    const q = item.quote; if (!q) return '';
-    const fwd = q.kind === 'forward';
-    const head = `<div class="q-src"><span class="q-kind">${fwd ? '转发自' : '引用'}</span>${esc(q.source_name || '原帖')}</div>`;
-    const text = q.text ? `<p class="q-text${inDetail ? '' : ' clamp'}">${esc(q.text)}</p>` : '<p class="q-text none">原帖没有文字（可能只有图片或视频）。</p>';
-    if (inDetail && q.url) return `<a class="q-card${fwd ? ' fwd' : ''}" href="${esc(q.url)}" target="_blank" rel="noopener" data-quote-link>${head}${text}<span class="q-open">打开原帖 ›</span></a>`;
-    return `<div class="q-card${fwd ? ' fwd' : ''}">${head}${text}</div>`;
-  }
   /** 同类事件合并（第 5 步）：主条下折叠「另有 N 个来源」，点开列出其它来源，点某一条打开它的详情 */
   function dupHTML(item) {
     const list = Array.isArray(item.merged) ? item.merged.filter(m => m && m.id &&
@@ -438,14 +428,16 @@
     return `<article class="feed-row noimg" data-id="${esc(item.id)}" data-ch="${esc(chKey)}">${head}<div class="f-main">${body}</div>${footBar}</article>`;
   }
   /** 正文块（公众号/博客）：严格按原文顺序；没存下的公众号图如实说，不顶替 */
-  function blocksHTML(blocks) {
+  function blocksHTML(blocks, links = false) {
+    const txt = links ? linkify : esc;
     return (blocks || []).map(b => {
-      if (b.type === 'p') return `<p class="b-p">${esc(b.text)}</p>`;
+      if (!b) return '';
+      if (b.type === 'p') return `<p class="b-p">${txt(b.text)}</p>`;
       if (b.type === 'h') return `<h4 class="b-h l${esc(b.level || 2)}">${esc(b.text)}</h4>`;
-      if (b.type === 'quote') return `<blockquote class="b-q">${esc(b.text)}</blockquote>`;
+      if (b.type === 'quote') return `<blockquote class="b-q">${txt(b.text)}</blockquote>`;
       if (b.type === 'pre') return `<pre class="b-pre">${esc(b.text)}</pre>`;
       if (b.type === 'hr') return '<hr class="b-hr">';
-      if (b.type === 'ul' || b.type === 'ol') return `<${b.type} class="b-list">${b.items.map(t => `<li>${esc(t)}</li>`).join('')}</${b.type}>`;
+      if (b.type === 'ul' || b.type === 'ol') return `<${b.type} class="b-list">${(b.items || []).map(t => `<li>${txt(t)}</li>`).join('')}</${b.type}>`;
       if (b.type === 'img') {
         if (b.missing) return '<div class="b-img-missing" data-img-missing>这张图没存下来，点下方「打开原文」看。</div>';
         const dims = b.width && b.height ? ` width="${esc(b.width)}" height="${esc(b.height)}"` : '';
@@ -565,9 +557,9 @@
     if (!who) return `<span class="av ${cls}"></span>`;
     return `<span class="av letter${cls && cls !== 'av' ? ' ' + cls : ''}" data-av-tone="${avatarTone(who)}" aria-hidden="true">${esc(Array.from(who)[0])}</span>`;
   }
-  /** 「@账号」只给 X、微博这类账号名可读的平台；即刻的账号是 UUID，YouTube 是频道 id，微博的纯数字 uid 也不显示 */
+  /** 「@账号」只给 X、微博这类账号名可读的平台；即刻的账号是 UUID，YouTube 是频道 id，博客是站内 slug，微博的纯数字 uid 也不显示 */
   function atHandle(platform, handle) {
-    if (!handle || !['x', 'weibo', 'blog'].includes(platform || 'x')) return '';
+    if (!handle || !['x', 'weibo'].includes(platform || 'x')) return '';
     if (platform === 'weibo' && /^\d+$/.test(String(handle))) return '';
     return '@' + esc(handle);
   }
@@ -626,14 +618,36 @@
   function bloggerAvatar(src) {
     return src ? `<img class="bl-avatar" src="${esc(src)}" alt="" loading="lazy">` : '<span class="bl-avatar" aria-hidden="true"></span>';
   }
-  function postTranslation(d, key, badge, preview = false) {
-    if (!d.translated) return '';
-    if (!d.orig) return `<div class="t-tools">${badge}</div>`;
-    const original = d.orig.body || d.orig.summary || (preview ? d.orig.title : '');
-    return `<div class="t-tools">${badge}<button type="button" class="orig-btn" aria-expanded="false" data-orig="${esc(key)}">看原文</button></div><div class="orig" data-orig-box="${esc(key)}">${esc(original)}</div>`;
-  }
+  /** 只认带主机名的 http/https 地址；javascript:、data:、相对路径一律返回空串 */
   function safeHttpUrl(u) {
-    return typeof u === 'string' && /^https?:\/\//i.test(u.trim()) ? u.trim() : '';
+    if (typeof u !== 'string') return '';
+    const s = u.trim();
+    return /^https?:\/\/[^\s/?#\\]+[^\s]*$/i.test(s) ? s : '';
+  }
+  /** 正文链接化：只把 http/https 地址做成链接，其余文字（含 javascript: 之类）一律转义成纯文本。
+   *  链接尾部的英文标点、多出来的右括号不算进地址；汉字、中文标点和不可见控制符本来就不进地址。 */
+  const LINK_URL = new RegExp(`https?://[^${GATE_SPACE}<>"'\`《》「」“”‘’，。、；：！？（）【】…㐀-鿿\\u200b-\\u200f\\u202a-\\u202e\\u2066-\\u2069]+`, 'gi');
+  const count = (s, ch) => s.split(ch).length - 1;
+  function trimUrl(url) {
+    let u = url;
+    for (;;) {
+      const last = u.slice(-1);
+      const pair = {')': '(', ']': '[', '}': '{'}[last];
+      if (/[.,;:!?'"…*]/.test(last) || (pair && count(u, last) > count(u, pair))) u = u.slice(0, -1);
+      else return u;
+    }
+  }
+  function linkify(text) {
+    const s = typeof text === 'string' ? text : '';
+    let out = '', last = 0;
+    for (const m of s.matchAll(LINK_URL)) {
+      const url = trimUrl(m[0]);
+      const href = safeHttpUrl(url);
+      out += esc(s.slice(last, m.index));
+      out += href ? `<a class="t-link" href="${esc(href)}" target="_blank" rel="noopener noreferrer nofollow">${esc(url)}</a>` : esc(url);
+      last = m.index + url.length;
+    }
+    return out + esc(s.slice(last));
   }
   function quoteAvatar(src, name) {
     if (src) return `<img class="q-av" src="${esc(src)}" alt="" loading="lazy">`;
@@ -643,38 +657,117 @@
   function isBloggerForward(b) {
     return !!(b && b.quote && b.quote.kind === 'forward');
   }
-  function postQuote(b, compact = false) {
-    const q = b.quote;
-    if (!q) return '';
-    const name = q.display_name || q.handle || '';
-    const who = esc(name);
-    const tone = avatarTone(name);
-    const meta = [atHandle(b.platform, q.handle), q.published_at ? esc(compact ? fmtListTime(q.published_at) : fmtFull(q.published_at)) : ''].filter(Boolean).join(' · ');
-    const qAv = quoteAvatar(q.avatar, name);
-    const author = compact
-      ? `<div class="q-hd" data-av-tone="${tone}">${qAv}<div class="nm">${who}${meta ? ` <span class="meta">${meta}</span>` : ''}</div></div>`
-      : `<div class="hd" data-av-tone="${tone}">${qAv}<div><div class="nm">${who}</div>${meta ? `<div class="meta">${meta}</div>` : ''}</div></div>`;
-    const origin = safeHttpUrl(q.url);
-    if (q.translation_pending === true) {
-      const open = origin ? `<a class="q-open-inline" href="${esc(origin)}" target="_blank" rel="noopener" data-quote-link>打开原帖 ›</a>` : '';
-      return `<div class="quote is-pending">${author}<div class="q-pending"><div class="skel-lines" aria-hidden="true"><span class="skel-line w90"></span><span class="skel-line w65"></span></div><div class="skel-foot"><span>原帖翻译中</span>${open}</div></div></div>`;
+  /** 统一引用结构（前端兼容层，不改后端契约）：
+   *  blogger.quote（推特 / 微博 / 即刻）、电报的 item.quote、以及预留的 blogger.reply_to（收件包 v2）
+   *  都转成 {kind: quote|forward|reply, name, handle, avatar, text, text_zh, url, published_at, media, …}。
+   *  被引用帖里再套的引用（quote.quote）不展开，只显示一层。 */
+  const REF_KIND = {forward: '转发', reply: '回复', quote: '引用'};
+  function refKind(k) { return k === 'forward' || k === 'reply' ? k : 'quote'; }
+  function refFromBlogger(q, platform) {
+    if (!q || typeof q !== 'object') return null;
+    return {kind: refKind(q.kind), name: q.display_name || q.name || q.handle || '', handle: q.handle || '', platform,
+      avatar: q.avatar || null, text: q.text || '', text_zh: q.text_zh || '', url: q.url, published_at: q.published_at,
+      media: Array.isArray(q.media) ? q.media : [], pending: q.translation_pending === true};
+  }
+  function refsOf(item) {
+    const b = item.blogger || {};
+    const out = [];
+    const reply = refFromBlogger(b.reply_to, b.platform);
+    if (reply) out.push({...reply, kind: 'reply'});
+    if (b.quote) out.push(refFromBlogger(b.quote, b.platform));
+    else if (item.quote && typeof item.quote === 'object') {
+      const q = item.quote;
+      out.push({kind: refKind(q.kind), name: q.source_name || q.display_name || '', handle: '', platform: b.platform || 'telegram',
+        avatar: q.avatar || null, text: q.text || '', text_zh: '', url: q.url, published_at: q.published_at, media: [], pending: false});
     }
-    const text = q.text_zh || q.text || '';
-    const mt = q.text_zh ? '<span class="tag mt-badge" title="机器翻译">译</span>' : '';
-    const body = text ? `<div class="t-body">${esc(text)}</div>` : '';
-    const grid = mediaGrid(q.media, origin);
-    const open = !compact && origin ? `<a class="q-open" href="${esc(origin)}" target="_blank" rel="noopener" data-quote-link>打开原帖 ›</a>` : '';
-    return `<div class="quote${q.kind === 'forward' ? ' is-fwd' : ''}">${author}${mt}${body}${grid}${open}</div>`;
+    return out;
+  }
+  /** 即刻的 RSS 只给被转发人的主页，没有原帖地址：按钮老实写「看 TA 的主页」 */
+  function isProfileUrl(url) { return /^https?:\/\/[^/]+\/(?:users|u)\/[^/?#]+\/?(?:[?#].*)?$/i.test(url); }
+  /** 唯一的引用卡组件：按 kind 显示「引用 / 转发 / 回复」。回复的头部是「回复 @某人」，不放头像。
+   *  compact = 列表卡：正文截行、不链接化、不出打开按钮（「原帖翻译中」除外）。 */
+  function refCardHTML(ref, compact = false) {
+    if (!ref) return '';
+    const reply = ref.kind === 'reply';
+    const name = ref.name || '原帖';
+    const at = atHandle(ref.platform, ref.handle);
+    const when = postTime(ref.published_at, compact ? fmtListTime : fmtFull);
+    const meta = [reply ? '' : at, esc(when)].filter(Boolean).join(' · ');
+    const head = `<div class="q-hd" data-av-tone="${avatarTone(name)}"><span class="q-kind">${REF_KIND[ref.kind]}</span>${reply ? '' : quoteAvatar(ref.avatar, name)}<div class="nm">${reply && at ? at : esc(name)}${meta ? ` <span class="meta">${meta}</span>` : ''}</div></div>`;
+    const origin = safeHttpUrl(ref.url);
+    const open = cls => origin ? `<a class="${cls}" href="${esc(origin)}" target="_blank" rel="noopener" data-quote-link>${isProfileUrl(origin) ? '看 TA 的主页' : '打开原帖'} ›</a>` : '';
+    if (ref.pending) {
+      return `<div class="quote is-pending" data-ref="${ref.kind}">${head}<div class="q-pending"><div class="skel-lines" aria-hidden="true"><span class="skel-line w90"></span><span class="skel-line w65"></span></div><div class="skel-foot"><span>原帖翻译中</span>${open('q-open-inline')}</div></div></div>`;
+    }
+    const text = ref.text_zh || ref.text;
+    const mt = ref.text_zh ? '<span class="tag mt-badge" title="机器翻译">译</span>' : '';
+    const body = text ? `<div class="t-body">${compact ? esc(text) : linkify(text)}</div>`
+      : reply || ref.media.length ? '' : '<div class="t-body none">原帖没有文字（可能只有图片或视频）。</div>';
+    return `<div class="quote${ref.kind === 'forward' ? ' is-fwd' : ''}" data-ref="${ref.kind}">${head}${mt}${body}${mediaGrid(ref.media, origin)}${compact ? '' : open('q-open')}</div>`;
+  }
+  function refsHTML(item, compact = false) { return refsOf(item).map(r => refCardHTML(r, compact)).join(''); }
+  /** 旧入口保留给调用方和测试：推特 / 微博 / 即刻的 blogger.quote */
+  function postQuote(b, compact = false) { return refsHTML({blogger: b}, compact); }
+  /** 旧入口：电报和频道新闻的 item.quote，同样走统一组件 */
+  function quoteCardHTML(item, inDetail) {
+    if (!item || !item.quote) return '';
+    return refsHTML({quote: item.quote, blogger: {platform: (item.blogger && item.blogger.platform) || 'telegram'}}, !inDetail);
+  }
+  /** 微博正文里拆出来的「回复@ / //@」转发链（后端可选字段 blogger.forward_chain，每段一行）：折叠成小字；没有就不出 */
+  function forwardChainHTML(b) {
+    const chain = b && typeof b.forward_chain === 'string' ? b.forward_chain.trim() : '';
+    if (!chain) return '';
+    const lines = chain.split('\n').map(x => x.trim()).filter(Boolean);
+    return `<details class="fwd-chain"><summary>转发链 · ${lines.length} 段</summary>${lines.map(x => `<p>${linkify(x)}</p>`).join('')}</details>`;
+  }
+  /** 标题和正文去重（列表和详情共用）。
+   *  推特 / 微博 / 即刻本来没有标题：标题只是正文开头时不出标题，只出正文。
+   *  其余平台：正文就是标题 → 不重复正文；正文以标题这一句开头 → 正文去掉这一句；标题只是半句时两边都不动。
+   *  电报的截断标题（末尾带省略号）也按「正文开头」处理。 */
+  const UNTITLED = new Set(['x', 'weibo', 'jike']);
+  const norm = x => String(x || '').replace(/[\s【】]/g, '');
+  function splitTitleText(title, text, platform) {
+    const t = norm(title), x = norm(text);
+    if (!t || !x) return {title, text};
+    const stem = t.replace(/(?:…|\.{3})$/, '');
+    if ((UNTITLED.has(platform) || (platform === 'telegram' && stem !== t)) && stem && x.startsWith(stem)) return {title: '', text};
+    if (x === t) return {title, text: ''};
+    if (!x.startsWith(t)) return {title, text};
+    let i = 0, seen = 0;
+    while (seen < t.length) { if (!/[\s【】]/.test(text[i])) seen++; i++; }
+    if (!/[。！？!?…]/.test(text[i - 1]) && !/[\s。！？!?…】]/.test(text[i])) return {title, text};
+    return {title, text: text.slice(i).replace(/^[\s。！？!?…】]+/, '')};
+  }
+  /** 显示名：没有昵称时只用读得懂的账号名，否则用来源名（即刻账号是 UUID） */
+  function bloggerName(item) {
+    const b = item.blogger || {};
+    return String(b.display_name || '').trim() || (atHandle(b.platform, b.handle) && b.handle) || item.source_name || b.handle || '';
+  }
+  /** 博主头像 + 右下角平台徽标（列表卡、简报卡共用）。没头像用首字头像；profile = 点头像进个人流的 data 属性 */
+  function bloggerFaceHTML({name, avatar: src, platform, profile = ''} = {}) {
+    const who = String(name || '').trim();
+    const platKey = platform ? channelIconKey(platform) : '';
+    const av = src ? bloggerAvatar(src) : `<span class="bl-avatar bl-letter" aria-hidden="true">${esc(Array.from(who || '?')[0])}</span>`;
+    const inner = profile ? `<button type="button" class="bl-face"${profile} aria-label="查看${esc(who)}的帖子">${av}</button>` : av;
+    const badge = platKey ? `<span class="ch-badge" aria-hidden="true">${channelIcon(platKey)}</span>` : '';
+    return `<div class="av-wrap"${platKey ? ` data-ch="${esc(platKey)}"` : ''} data-av-tone="${avatarTone(who)}">${inner}${badge}</div>`;
+  }
+  /** 平台筛选条小字：健康数据显示停更（status 不是 ok/empty）且上次成功不是今天 → 「停更于 MM-DD」。
+   *  当天偶发一轮失败不算停更；从没成功过的没有日期可写，也不显示 */
+  function platformStaleNote(p, now = new Date()) {
+    if (!p || !p.status || ['ok', 'empty'].includes(p.status)) return '';
+    const day = p.last_ok_at ? beijingDate(p.last_ok_at) : '';
+    return day && day !== beijingDate(now) ? `停更于 ${day.slice(5)}` : '';
   }
   function bloggerPlatformLabel(platform, name) {
     if (platform === 'telegram') return '电报';
     if (platform === 'x') return '推特';
     if (platform === 'youtube') return '油管';
-    return name;
+    return name || {weibo: '微博', jike: '即刻', wechat: '公众号', blog: '博客', zhihu: '知乎'}[platform] || '';
   }
   // 不重新解释转发、引用或视频帖：整张卡继续用原布局和控件。
   function breathingCard(b) {
-    return !b.quote && b.platform !== 'youtube' &&
+    return !b.quote && !b.reply_to && b.platform !== 'youtube' &&
       !(b.media || []).some(m => m && /^(video|gif|youtube)$/.test(m.type));
   }
   function postTime(value, format) {
@@ -688,7 +781,6 @@
     const media = telegram ? (tg.media || []) : b.media;
     const breathe = breathingCard({...b, media}) && !(telegram && (item.quote || tg.video_unavailable));
     const d = display(item);
-    const norm = x => String(x || '').replace(/[\s【】]/g, '');
     let text = cardText(d.summary || d.body || '').replace(/\s+/g, ' ').trim();
     const bareBloggerFwd = !telegram && isBloggerForward(b);
     if (!telegram && b.quote && !bareBloggerFwd) {
@@ -701,16 +793,17 @@
         text = bodyText && nBody !== nQuote ? bodyText : '';
       }
     }
-    if (d.title && text && norm(text).startsWith(norm(d.title))) text = text.slice(d.title.length).trim();
-    if (d.title && norm(text) === norm(d.title)) text = '';
+    const split = splitTitleText(d.title, text, b.platform);
+    const title = split.title;
+    text = split.text;
     const link = label => `<a href="${esc(itemHash(item.id))}" data-bl-item>${esc(label)}</a>`;
     // 标题整句直出（不再折叠、不再挂「展开标题」）；只有长正文保留「展开全文」
     const longBody = breathe && Array.from(text).length > 140;
     const bodyExpand = longBody ? '<button type="button" class="body-expand" data-body-expand aria-expanded="false">展开全文</button>' : '';
-    const main = (telegram && isBareForward(item)) || bareBloggerFwd ? `<div class="fwd-tag">${link('转发')}</div>` : d.title
-      ? `<h3 class="b-title">${link(d.title)}</h3>${text ? `<p class="b-sum">${esc(longBody ? text : text.slice(0, 300))}</p>${bodyExpand}` : ''}`
+    const main = (telegram && isBareForward(item)) || bareBloggerFwd ? `<div class="fwd-tag">${link('转发')}</div>` : title
+      ? `<h3 class="b-title">${link(title)}</h3>${text ? `<p class="b-sum">${esc(longBody ? text : text.slice(0, 300))}</p>${bodyExpand}` : ''}`
       : text ? `<p class="b-text">${link(longBody ? text : text.slice(0, 400))}</p>${bodyExpand}`
-      : (b.quote ? '' : `<p class="b-text">${link(NO_SUMMARY)}</p>`);
+      : (b.quote || b.reply_to ? '' : `<p class="b-text">${link(NO_SUMMARY)}</p>`);
     const m = b.metrics || {};
     const metricItems = [['reply', '回复'], ['repost', '转发'], ['like', '点赞']]
       .filter(([k]) => hasMetric(m[k]))
@@ -721,14 +814,10 @@
       })
       .join('');
     const metrics = metricItems ? `<span class="metrics">${metricItems}</span>` : '';
-    const name = b.display_name || b.handle || item.source_name;
-    const tone = avatarTone(name);
+    const name = bloggerName(item);
     const platKey = b.platform ? channelIconKey(b.platform) : '';
     const profile = b.platform && b.handle ? ` data-plat-of="${esc(b.platform)}" data-person="${esc(b.handle)}"` : '';
-    const av = !b.avatar ? `<span class="bl-avatar bl-letter" aria-hidden="true">${esc(Array.from(name || '?')[0])}</span>` : bloggerAvatar(b.avatar);
-    const faceInner = profile ? `<button type="button" class="bl-face"${profile} aria-label="查看${esc(name)}的帖子">${av}</button>` : av;
-    const badge = platKey ? `<span class="ch-badge" aria-hidden="true">${channelIcon(platKey)}</span>` : '';
-    const face = `<div class="av-wrap"${platKey ? ` data-ch="${esc(platKey)}"` : ''} data-av-tone="${tone}">${faceInner}${badge}</div>`;
+    const face = bloggerFaceHTML({name, avatar: b.avatar, platform: b.platform, profile});
     const who = profile ? `<button type="button" class="bl-name"${profile}>${esc(name)}</button>` : `<span class="bl-name">${esc(name)}</span>`;
     // 列表卡只在头行标「译」；原文对照留在详情页，卡片不再挂「看原文」
     const headMt = d.translated ? `<span class="tag mt-badge" title="${esc(d.label)}">译</span>` : '';
@@ -736,7 +825,7 @@
     const grid = mediaGrid(media?.length ? media : cover, item.url);
     const hasQuoteMedia = !!(b.quote && Array.isArray(b.quote.media) && b.quote.media.length);
     const th = (grid || hasQuoteMedia) ? '' : postThumbHTML(item);
-    const quote = telegram ? quoteCardHTML(item, false) : postQuote(b, true);
+    const quote = refsHTML(item, true);
     const tgStats = telegram ? tgStatsHTML(item, false) : '';
     const hotCmt = hotCommentHTML(item);
     const tgCmt = tg.comments_total || (tg.comments || []).length || 0;
@@ -754,25 +843,71 @@
       <div class="bl-who"><div class="bl-who-l"><span class="bl-who-name">${who}${b.verified ? `<span class="blue" title="认证">${ICO.check}</span>` : ''}</span>${label ? `<span class="bl-platform">${esc(label)}</span>` : ''}</div><div class="bl-who-r">${headMt}${when ? `<time datetime="${esc(item.published_at)}">${esc(when)}</time>` : ''}<button type="button" class="bl-more" data-bl-menu aria-label="帖子菜单">${icon('ellipsis')}</button></div></div>
       <div class="bl-content"><div>${main}</div>${th}</div>${grid}${videoNote}${quote}${tgStats}${hotCmt}${actBar}</div></article>`;
   }
-  /** 详情用完整推文卡。拿不到的互动数不显示。 */
-  function tweetCardHTML(item, clamp) {
-    if (clamp) return postRowHTML(item);
-    const b = item.blogger || {};
-    const d = display(item);
-    const bareFwd = isBloggerForward(b);
-    const text = bareFwd ? '' : (d.body || d.summary);
-    const tools = postTranslation(d, `${item.id}-d`, `<span class="t-badge">${esc(d.label)}</span>`, item.subscription_preview === true);
-    const quote = postQuote(b);
-    const cm = xCommentsHTML(item, false);
-    const m = b.metrics || {};
-    const metric = (k) => (hasMetric(m[k]) ? `<span data-metric="${k}">${ICO[k]}${fmtN(m[k])}<em>${({reply: '回复', repost: '转发', like: '点赞'})[k]}</em></span>` : '');
-    const metrics = ['reply', 'repost', 'like'].some(k => hasMetric(m[k])) ? `<div class="metrics">${metric('reply')}${metric('repost')}${metric('like')}</div>` : '';
-    const extra = ['view', 'bookmark', 'quote'].filter(k => Number.isInteger(m[k]) && m[k]).map(k => ({view: '浏览 ', bookmark: '收藏 ', quote: '引用 '}[k] + fmtN(m[k])));
-    const title = !bareFwd && d.title ? `<div class="b-title">${esc(d.title)}</div>` : '';
-    const bodyEl = bareFwd ? '<div class="fwd-tag">转发</div>' : (text ? `<div class="t-body">${esc(text)}</div>` : '');
-    const when = postTime(item.published_at, fmtFull);
-    return `<article class="tweet${breathingCard(b) ? ' breathing-detail' : ''}" data-id="${esc(item.id)}"><div class="hd">${avatar(b.avatar)}<div style="flex:1;min-width:0"><div class="nm">${esc(b.display_name || b.handle)} ${b.verified ? `<span class="blue" title="认证">${ICO.check}</span>` : ''}</div><div class="meta">${[atHandle(b.platform, b.handle), esc(when)].filter(Boolean).join(' · ')}</div></div></div>${title}${bodyEl}${tools}${mediaGrid(b.media, item.url)}${quote}${metrics}${extra.length ? `<div class="detail-meta">${extra.map(esc).join(' · ')}</div>` : ''}${cm}</article>`;
+  /** 详情插槽 · 媒体：推特等用 blogger.media，电报用 tg.media；文章类和电报没有媒体时用封面（正文块里已有同一张就不放） */
+  function detailMediaHTML(item, blocks) {
+    const b = item.blogger || {}, tg = item.tg || {};
+    const telegram = b.platform === 'telegram';
+    const im = item.image && item.image.url ? item.image : null;
+    const inBlocks = im && blocks.some(x => x && x.type === 'img' && !x.missing && x.src === im.url);
+    const cover = im && !inBlocks ? `<img class="cover" src="${esc(im.url)}" alt="${esc(im.alt || '')}" data-zoom="${esc(im.url)}">` : '';
+    if (!telegram) return mediaGrid(b.media, item.url) || (['wechat', 'blog'].includes(b.platform) ? cover : '');
+    const media = Array.isArray(tg.media) ? tg.media : [];
+    const gallery = media.length > 1 || media.some(m => m && m.type === 'video') ? mediaGrid(media, item.url) : cover;
+    const url = safeHttpUrl(item.url);
+    const note = tg.video_unavailable && url ? `<p class="muted"><a href="${esc(url)}" target="_blank" rel="noopener">在电报查看无法内播的视频</a></p>` : '';
+    // 电报即时预览文章：预览卡的图就是文章首图，正文里已有，不再单独放封面
+    return (blocks.length && !media.length ? '' : gallery) + note;
   }
+  /** 详情插槽 · 互动：电报是表情 / 浏览 / 评论数，其余是回复 / 转发 / 点赞；拿不到的不显示 */
+  function detailStatsHTML(item) {
+    const b = item.blogger || {};
+    if (b.platform === 'telegram') return tgStatsHTML(item, true);
+    const m = b.metrics || {};
+    const main = [['reply', '回复'], ['repost', '转发'], ['like', '点赞']].filter(([k]) => hasMetric(m[k]))
+      .map(([k, label]) => `<span data-metric="${k}">${ICO[k]}${fmtN(m[k])}<em>${label}</em></span>`).join('');
+    const extra = [['view', '浏览'], ['bookmark', '收藏'], ['quote', '引用']].filter(([k]) => Number.isInteger(m[k]) && m[k])
+      .map(([k, label]) => `${label} ${fmtN(m[k])}`).join(' · ');
+    return `${main ? `<div class="metrics">${main}</div>` : ''}${extra ? `<div class="detail-meta">${esc(extra)}</div>` : ''}`;
+  }
+  function detailOriginalHTML(item, d) {
+    if (!d.translated || !d.orig) return '';
+    const o = d.orig, key = esc(`${item.id}-d`);
+    const text = o.blocks && o.blocks.length ? `<div class="art-blocks">${blocksHTML(o.blocks, true)}</div>`
+      : linkify(o.body || o.summary || (item.subscription_preview === true ? o.title : ''));
+    if (!text) return '';
+    return `<div class="t-tools"><span class="t-badge">${esc(d.label)}</span><button type="button" class="orig-btn" aria-expanded="false" data-orig="${key}">看原文</button></div><div class="orig" data-orig-box="${key}">${text}</div>`;
+  }
+  /** 博主详情唯一骨架（全平台）：头部 → 标题 → 正文或正文块 → 转发链 → 媒体 → 引用 → 互动 → 评论。
+   *  渠道差异只在插槽里；有正文块的长文把封面放在正文前。opts.comments = 电报评论楼（app.js 渲染）。 */
+  function postDetailHTML(item, opts = {}) {
+    const b = item.blogger || {};
+    const telegram = b.platform === 'telegram';
+    const d = display(item);
+    let blocks = (articleBlocks(item, d) || []).filter(Boolean);
+    const bareFwd = !blocks.length && (telegram ? isBareForward(item) : isBloggerForward(b));
+    const raw = blocks.length || bareFwd ? '' : String(d.body || d.summary || '').trim();
+    const {title, text} = splitTitleText(d.title, raw, b.platform);
+    if (title && blocks.length && ['p', 'h'].includes(blocks[0].type) && norm(blocks[0].text) === norm(title)) blocks = blocks.slice(1);
+    const refs = refsHTML(item);
+    const media = detailMediaHTML(item, blocks);
+    const name = bloggerName(item);
+    const meta = [esc(bloggerPlatformLabel(b.platform, opts.platformName)), atHandle(b.platform, b.handle), esc(postTime(item.published_at, fmtFull))].filter(Boolean).join(' · ');
+    const badges = `${d.translated ? `<span class="tag mt-badge" title="${esc(d.label)}">译</span>` : ''}${item.highlight ? '<span class="mt-badge hlb">今日重点</span>' : ''}`;
+    const head = `<div class="hd">${avatar(b.avatar, 'av', name || '?')}<div class="d-who"><div class="nm">${esc(name)} ${b.verified ? `<span class="blue" title="认证">${ICO.check}</span>` : ''}</div><div class="meta">${meta}</div></div>${badges}</div>`;
+    const titleEl = !bareFwd && title ? `<h3 class="b-title">${esc(title)}</h3>` : '';
+    const pending = d.bodyPending && !blocks.length ? `<p class="art-pending">${esc(BODY_PENDING)}</p>` : '';
+    // 没正文就如实说；只有图、视频或引用的短帖不用说
+    const needsBody = telegram || ['wechat', 'blog'].includes(b.platform) || !media;
+    const body = bareFwd ? '<div class="fwd-tag">转发</div>'
+      : blocks.length ? `<div class="art-blocks" data-blocks>${blocksHTML(blocks, true)}</div>`
+      : text ? `<div class="t-body">${linkify(text)}</div>`
+      : !raw && !refs && needsBody ? `<div class="t-body none">${esc(NO_BODY)}</div>` : '';
+    const content = blocks.length ? media + body + forwardChainHTML(b) : body + forwardChainHTML(b) + media;
+    const comments = telegram ? opts.comments || '' : xCommentsHTML(item, false);
+    return `<article class="tweet breathing-detail${telegram ? ' tg-detail' : ''}" data-id="${esc(item.id)}">${head}${titleEl}${detailOriginalHTML(item, d)}${pending}${content}${refs}${detailStatsHTML(item)}${comments}</article>`;
+  }
+  /** clamp = 列表卡；否则是详情 */
+  function tweetCardHTML(item, clamp) { return clamp ? postRowHTML(item) : postDetailHTML(item); }
   /** 历史/收藏/搜索通用行 */
   function rowHTML(item) {
     const d = display(item);
@@ -816,7 +951,7 @@
 
   const Lib = {TZ, NO_SUMMARY, NO_BODY, BODY_PENDING, HOT_FAIL, esc, beijingDate, fmtTime, fmtListTime, fmtWhen, fmtFull, dayLabel, fmtDay, fmtRefreshed, fmtN, display, articleBlocks, isWebNews, thumbOk, coverOk, tinyImage, imageSize, rememberImageSize, sourceTone, excerpt, setSourcePlatforms,
     CHANNEL_SVGS, channelIconKey, channelIcon, avatarTone,
-    tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, isBloggerForward, postQuote, blocksHTML, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, bloggerPlatformLabel, comparePosts, xCommentsHTML, hotCommentHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry};
+    tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, isBloggerForward, postQuote, refsHTML, linkify, safeHttpUrl, splitTitleText, forwardChainHTML, bloggerFaceHTML, platformStaleNote, postDetailHTML, blocksHTML, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, bloggerPlatformLabel, comparePosts, xCommentsHTML, hotCommentHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry};
   if (typeof module !== 'undefined' && module.exports) module.exports = Lib;
   else root.RebangLib = Lib;
 })(typeof window !== 'undefined' ? window : globalThis);

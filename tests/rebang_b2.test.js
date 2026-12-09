@@ -26,12 +26,12 @@ test('缺原帖时间时不渲染列表日期或详情里的假时间', () => {
   for (const value of [null, undefined, '', false, 'invalid']) {
     const item = {...post, published_at: value};
     assert.doesNotMatch(L.postRowHTML(item, 'X'), /<time\b/);
-    assert.match(L.tweetCardHTML(item), /class="meta">@fixture<\/div>/);
+    assert.match(L.tweetCardHTML(item), /class="meta">推特 · @fixture<\/div>/);
   }
   assert.match(L.postRowHTML(post, 'X'), /<time datetime="2026-12-05T09:08:00Z">[^<]+<\/time>/);
 });
 
-test('有引用、显式转发或视频的卡片保留旧卡片内容与布局入口', () => {
+test('有引用、显式转发或视频的列表卡保留旧布局；详情统一用一套骨架', () => {
   for (const extra of [
     {quote: {text: '旧微博引用格式'}},
     {quote: {kind: 'repost', text: '纯转发'}},
@@ -43,6 +43,6 @@ test('有引用、显式转发或视频的卡片保留旧卡片内容与布局�
   ]) {
     const item = {...post, blogger: {...post.blogger, ...extra}};
     assert.doesNotMatch(L.postRowHTML(item, 'X'), /breathing-card|data-title-expand/);
-    assert.doesNotMatch(L.tweetCardHTML(item), /breathing-detail/);
+    assert.match(L.tweetCardHTML(item), /class="tweet breathing-detail"/);
   }
 });

@@ -284,6 +284,8 @@
     },
     entrySlot: () => $('#briefEntrySlot'),
     hasLocalItem: (id) => items.has(id),
+    localItem: (id) => items.get(id) || null,
+    loadBloggers: () => ensureBloggers(),
     getIdIndex: () => (idIndex ||= getJSON('id-index.json', false, FIND_TIMEOUT, false).catch(() => null)),
   };
 
@@ -809,7 +811,8 @@
     chips.innerHTML = bloggerFilters().map(p => {
       const on = p.id === plat;
       const ck = p.id === 'all' ? 'all' : L.channelIconKey(p.id);
-      return `<button type="button" class="bl-chip${on ? ' on' : ''}" data-plat="${L.esc(p.id)}" data-ch="${L.esc(ck)}" aria-pressed="${on}">${p.icon ? platIcon(p) : ''}${L.esc(p.name)}</button>`;
+      const stale = L.platformStaleNote(p);
+      return `<button type="button" class="bl-chip${on ? ' on' : ''}" data-plat="${L.esc(p.id)}" data-ch="${L.esc(ck)}" aria-pressed="${on}">${p.icon ? platIcon(p) : ''}${L.esc(p.name)}${stale ? `<small class="bl-stale">${L.esc(stale)}</small>` : ''}</button>`;
     }).join('');
     chips.scrollLeft = chipX;
     const selected = chips.querySelector('.on');
@@ -1135,16 +1138,11 @@
     const more = hidden ? `<button type="button" class="more-btn c-more" data-cmt-more>展开更早的 ${hidden} 条</button>` : '';
     return `<section class="tg-comments${hidden ? ' folded' : ''}" data-tg-comments><h4>评论楼 <span class="meta">${L.esc(L.fmtN(total))}</span></h4><p class="cmt-note">${note}<a href="${L.esc(it.url)}" target="_blank" rel="noopener">在电报看全部</a></p>${more}${rows}</section>`;
   }
-  /* 正文页（v16）：大标题 → 作者行（头像 / 名字 / 完整时间）→ 机器翻译标记 + 看原文 → 配图 → 正文（字号可调）→ 引用卡、互动、评论 */
+  /* 新闻正文页（v16）：大标题 → 来源行（首字 / 名字 / 完整时间）→ 机器翻译标记 + 看原文 → 配图 → 正文（字号可调）→ 引用卡、互动、评论。
+     博主帖子全平台走 L.postDetailHTML 一套骨架。 */
   function artMeta(it) {
-    const b = it.blogger || {};
-    const isPost = it.kind === 'post';
-    const name = (isPost && (b.display_name || b.handle)) || it.source_name || '';
-    const telegram = b.platform === 'telegram';
-    const av = isPost && b.avatar ? `<img class="av" src="${L.esc(b.avatar)}" alt="">` : `<span class="av letter${telegram ? ' tg-letter' : ''}">${L.esc(Array.from(name || '?')[0])}</span>`;
-    const p = isPost ? platOf(b.platform) : null;
-    const sub = (telegram ? ['电报', L.fmtFull(it.published_at)] : [L.fmtFull(it.published_at), p?.name]).filter(Boolean).join(' · ');
-    return `<div class="d-meta" data-av-tone="${isPost ? L.avatarTone(name) : L.sourceTone(it)}">${av}<div class="d-who"><div class="nm">${L.esc(name)}</div><div class="tm">${L.esc(sub)}</div></div>${it.highlight ? '<span class="mt-badge hlb">今日重点</span>' : ''}</div>`;
+    const name = it.source_name || '';
+    return `<div class="d-meta" data-av-tone="${L.sourceTone(it)}"><span class="av letter">${L.esc(Array.from(name || '?')[0])}</span><div class="d-who"><div class="nm">${L.esc(name)}</div><div class="tm">${L.esc(L.fmtFull(it.published_at))}</div></div>${it.highlight ? '<span class="mt-badge hlb">今日重点</span>' : ''}</div>`;
   }
   function paras(text) { return String(text || '').split(/\n+/).map(x => x.trim()).filter(Boolean).map(x => `<p>${L.esc(x)}</p>`).join(''); }
   function mtRow(d, origHTML) {
@@ -1157,42 +1155,38 @@
     return `<div class="actions">${slot}${open}</div>`;
   }
   function articleHTML(it) {
+    if (it.kind === 'post') return `${L.postDetailHTML(it, {platformName: platOf(it.blogger?.platform)?.name, comments: commentsHTML(it)})}${artActions(it)}`;
     const d = L.display(it);
     const blocks = L.articleBlocks(it, d);
-    const telegram = it.blogger?.platform === 'telegram';
-    const tgDetail = (content, stats = '') => `<div class="breathing-detail tg-detail">${artMeta(it)}${content}${stats}</div>${commentsHTML(it)}${artActions(it)}`;
     const title = d.title ? `<h3 class="art-title">${L.esc(d.title)}</h3>` : '';
     const cover = it.image && it.image.url ? `<img class="cover" src="${L.esc(it.image.url)}" alt="${L.esc(it.image.alt || '')}" data-zoom="${L.esc(it.image.url)}">` : '';
     const tgMedia = it.tg && it.tg.media;
     const gallery = tgMedia && (tgMedia.length > 1 || tgMedia.some(m => m.type === 'video')) ? L.mediaGrid(tgMedia, it.url) : cover;
     const media = gallery + (it.tg && it.tg.video_unavailable ? `<p class="muted"><a href="${L.esc(it.url)}" target="_blank" rel="noopener">在电报查看无法内播的视频</a></p>` : '');
-    if (d.bodyPending && !(d.blocks && d.blocks.length) && it.kind !== 'post') {
+    if (d.bodyPending && !(d.blocks && d.blocks.length)) {
       // 全文译文没好时，原文照样能看
       const ob = d.orig ? (it.blocks && it.blocks.length ? `<div class="art-blocks">${L.blocksHTML(it.blocks)}</div>` : L.esc(d.orig.body || d.orig.summary || '')) : '';
       return `${title}${artMeta(it)}${mtRow(d, ob ? `<h4>${L.esc(d.orig.title || '')}</h4>${ob}` : '')}${media}<p class="art-pending">${L.esc(d.bodyWithheld ? '正文待译' : L.BODY_PENDING)}</p>${d.summary ? `<div class="art-text">${paras(d.summary)}</div>` : ''}${artActions(it)}`;
     }
     if (blocks && blocks.length) {
-      // 公众号 / 博客 / 抽出的新闻正文：按原文顺序；有译文 blocks 时直接显示中文，原文可展开
+      // 抽出的新闻正文：按原文顺序；有译文 blocks 时直接显示中文，原文可展开
       const origBlocks = d.orig && it.blocks && d.blocks ? `<div class="art-blocks">${L.blocksHTML(it.blocks)}</div>` : '';
       // TG 即时预览文章：预览卡的图就是文章首图，正文里已有，不再单独放封面
       const tgOwn = it.tg && tgMedia && tgMedia.length;
       const lead = it.tg ? (tgOwn ? media : '') : (blocks.some(b => b && b.type === 'img' && !b.missing && it.image && b.src === it.image.url) ? '' : cover);
       const content = `${mtRow(d, origBlocks)}${lead}<div class="art-blocks" data-blocks>${L.blocksHTML(blocks)}</div>`;
-      if (telegram) return tgDetail(`${title}${content}${L.quoteCardHTML(it, true)}`, L.tgStatsHTML(it, true));
       return `${title}${artMeta(it)}${content}${artActions(it)}`;
     }
-    if (it.kind === 'post' && !telegram) return `${L.tweetCardHTML(it, false)}${artActions(it)}`;
     let text = (d.body || d.summary || '').trim();
     // TG 正文第一行常是「【标题】」，标题已单独显示，正文里不再重复
     const first = text.split('\n')[0].replace(/[【】\s]/g, '');
     if (first && first === d.title.replace(/[【】\s]/g, '')) text = text.slice(text.indexOf('\n') + 1 || text.length).trim();
-    const orig = d.orig ? `<h4>${L.esc(d.orig.title)}</h4>${(telegram || L.isWebNews(it)) && d.orig.blocks?.length
+    const orig = d.orig ? `<h4>${L.esc(d.orig.title)}</h4>${L.isWebNews(it) && d.orig.blocks?.length
       ? `<div class="art-blocks">${L.blocksHTML(d.orig.blocks)}</div>` : L.esc(d.orig.body || d.orig.summary)}` : '';
     const bare = L.isBareForward(it);
     const pending = d.bodyPending ? `<p class="art-pending">${L.esc(L.BODY_PENDING)}</p>` : '';
     const main = bare ? '<div class="fwd-tag">转发</div>' :
       `${pending}${text || !it.quote ? `<div class="art-text${text ? '' : ' none'}">${text ? paras(text) : `<p>${L.esc(L.NO_BODY)}</p>`}</div>` : ''}`;
-    if (telegram) return tgDetail(`${bare ? '' : title}${mtRow(d, orig)}${main}${media}${L.quoteCardHTML(it, true)}`, L.tgStatsHTML(it, true));
     return `${bare ? '' : title}${artMeta(it)}${mtRow(d, orig)}${media}${main}${L.quoteCardHTML(it, true)}${L.tgStatsHTML(it, true)}${commentsHTML(it)}${artActions(it)}`;
   }
   /** 评论数：TG 评论总数 / 抓到的评论 / X 回复数；都没有就 0（按钮上只写「评论」） */
