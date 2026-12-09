@@ -14939,7 +14939,7 @@
         {
           "category": "科技",
           "day": "2026-11-10",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-10 06:00",
           "id": "bf8b6fb6ef3586eb94b8",
           "image": "",
@@ -29536,8 +29536,24 @@
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-09T16:00:11+08:00",
+      "last_update": "2026-12-09T17:00:16+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-09",
+          "hot": false,
+          "hour": "2026-12-09 17:00",
+          "id": "a9a1ee518585540bdcec",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497623",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "国轩高科公告，公司全资子公司合肥国轩高科动力能源有限公司拟与由中国东方资产管理股份有限公司、中国信达资产管理股份有限公司等共同合资设立的有限合伙企业签署增资协议，合肥国轩与投资人计划通过现金和实物出资方式共同对合肥国轩电池技术有限公司进行增资，增资金额合计不超过62.81亿元，其中合肥国轩拟增资不超过37.81亿元，投资人拟增资不超过25亿元。本次增资完成后，合肥国轩将持有标的公司约70.03%的股权，投资人将持有约29.97%的股权，标的公司仍是公司控股子公司。",
+          "text": "国轩高科公告，公司全资子公司合肥国轩高科动力能源有限公司拟与由中国东方资产管理股份有限公司、中国信达资产管理股份有限公司等共同合资设立的有限合伙企业签署增资协议，合肥国轩与投资人计划通过现金和实物出资方式共同对合肥国轩电池技术有限公司进行增资，增资金额合计不超过62.81亿元，其中合肥国轩拟增资不超过37.81亿元，投资人拟增资不超过25亿元。本次增资完成后，合肥国轩将持有标的公司约70.03%的股权，投资人将持有约29.97%的股权，标的公司仍是公司控股子公司。",
+          "time": "2026-12-09T17:00:16+08:00",
+          "title": "国轩高科：全资子公司拟增资扩股引入战投，增资合计不超62.81亿元",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-09",
@@ -48469,7 +48485,7 @@
         {
           "category": "科技",
           "day": "2026-11-09",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-09 16:00",
           "id": "902e80c2d6db61dd36d6",
           "image": "",
@@ -72772,17 +72788,33 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 217,
+      "seven_day_count": 218,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 17,
+      "today_count": 18,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
     {
       "id": "CE_Observe",
-      "last_update": "2026-12-09T16:02:02+08:00",
+      "last_update": "2026-12-09T16:16:27+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-09",
+          "hot": false,
+          "hour": "2026-12-09 16:00",
+          "id": "6e6d735dea35933f670d",
+          "image": "media/CE_Observe/44908_1.webp",
+          "link": "https://t.me/CE_Observe/44908",
+          "source": "CE_Observe",
+          "source_name": "每日消费电子观察",
+          "summary": "不会又是计划性报废吧？",
+          "text": "不会又是计划性报废吧？",
+          "time": "2026-12-09T16:16:27+08:00",
+          "title": "不少用户反映 Pixel Watch 2 心率检测功能失灵，距离谷歌结束软件支持不足2个月",
+          "type": "telegram"
+        },
         {
           "category": "数码",
           "day": "2026-12-09",
@@ -82593,10 +82625,10 @@
         }
       ],
       "name": "每日消费电子观察",
-      "seven_day_count": 57,
+      "seven_day_count": 58,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 11,
+      "today_count": 12,
       "type": "telegram",
       "url": "https://t.me/CE_Observe"
     },
@@ -102532,8 +102564,40 @@
     },
     {
       "id": "pelosi3",
-      "last_update": "2026-12-09T13:57:00+08:00",
+      "last_update": "2026-12-09T16:38:57+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-09",
+          "hot": false,
+          "hour": "2026-12-09 16:00",
+          "id": "7361e16f41480a520481",
+          "image": "",
+          "link": "https://t.me/pelosi3/30759",
+          "source": "pelosi3",
+          "source_name": "敏感经济信息分享",
+          "summary": "12月9日，外交部发言人毛宁主持例行记者会。在回答有关人工智能相关问题时，毛宁表示，我们坚决反对美国国会借《国防授权法案》夹带涉华消极内容，将经贸科技问题政治化、工具化、武器化，干扰破坏正常的科技交流合作，不符合任何一方的利益。",
+          "text": "12月9日，外交部发言人毛宁主持例行记者会。在回答有关人工智能相关问题时，毛宁表示，我们坚决反对美国国会借《国防授权法案》夹带涉华消极内容，将经贸科技问题政治化、工具化、武器化，干扰破坏正常的科技交流合作，不符合任何一方的利益。",
+          "time": "2026-12-09T16:38:57+08:00",
+          "title": "外交部：坚决反对美国国会借《国防授权法案》夹带涉华消极内容",
+          "type": "telegram"
+        },
+        {
+          "category": "财经",
+          "day": "2026-12-09",
+          "hot": false,
+          "hour": "2026-12-09 16:00",
+          "id": "8aad069cea5c1e760d82",
+          "image": "",
+          "link": "https://t.me/pelosi3/30758",
+          "source": "pelosi3",
+          "source_name": "敏感经济信息分享",
+          "summary": "Pathstone首席投资策略师Michael McGowan表示，美联储此次会议若释放意外信号，更可能偏向鹰派，而非鸽派。他表示，有三种情况可能表明美联储立场更加强硬：美联储主席沃什在政策前瞻指引中释放鹰派信号；利率点阵图显示的进一步紧缩幅度超过市场预期；或有官员对加息50个基点表示异议。他指出：“上述任何一种情况都可能引发市场负面反应。”McGowan表示，更大的风险在于，尽管这并非Pathstone的基准预期，但美联储可能认为通胀向2%的目标回落速度不够快，因此愿意进一步加息，以更大力度放缓经济增长，从而完成通胀回归2%目标的最后阶段",
+          "text": "Pathstone首席投资策略师Michael McGowan表示，美联储此次会议若释放意外信号，更可能偏向鹰派，而非鸽派。他表示，有三种情况可能表明美联储立场更加强硬：美联储主席沃什在政策前瞻指引中释放鹰派信号；利率点阵图显示的进一步紧缩幅度超过市场预期；或有官员对加息50个基点表示异议。他指出：“上述任何一种情况都可能引发市场负面反应。”McGowan表示，更大的风险在于，尽管这并非Pathstone的基准预期，但美联储可能认为通胀向2%的目标回落速度不够快，因此愿意进一步加息，以更大力度放缓经济增长，从而完成通胀回归2%目标的最后阶段",
+          "time": "2026-12-09T16:37:31+08:00",
+          "title": "分析师：美联储若有意外之举，偏向“鹰派”的可能性更大",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-09",
@@ -110793,7 +110857,7 @@
         {
           "category": "科技",
           "day": "2026-11-09",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-09 19:00",
           "id": "37e8167d603447e45dab",
           "image": "",
@@ -110873,7 +110937,7 @@
         {
           "category": "国际",
           "day": "2026-11-09",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-09 17:00",
           "id": "8415db677f10eacd900c",
           "image": "",
@@ -118392,10 +118456,10 @@
         }
       ],
       "name": "敏感经济信息分享",
-      "seven_day_count": 115,
+      "seven_day_count": 117,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 13,
+      "today_count": 15,
       "type": "telegram",
       "url": "https://t.me/pelosi3"
     },
@@ -129208,8 +129272,40 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-09T15:40:43+08:00",
+      "last_update": "2026-12-09T17:03:20+08:00",
       "messages": [
+        {
+          "category": "数码",
+          "day": "2026-12-09",
+          "hot": false,
+          "hour": "2026-12-09 17:00",
+          "id": "f1819f6ae8917fb606bf",
+          "image": "",
+          "link": "https://t.me/zaihuapd/45663",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "有用户独立逆向分析后称，安卓虚拟定位工具 Fake Location 的 1.5.2 版内置了一段隐藏代码。不论是 Google Play 上架版还是官网版，只要服务器返回特定指令，应用就会在后台直接执行系统命令（shell），全程没有任何提示。它还会从远端下载代码并在运行时加载，这部分代码没有数字签名校验。\n\n这款工具主打 Root 模式，很多用户给它开了永久 Root 权限，一旦服务器被滥用，手机可能被远程接管。分析者称目前只确认客户端存在这一机制，没有发现实际下发恶意指令的记录，建议已安装的用户撤销 Root 授权并卸载。\n\nvia Urokes\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "有用户独立逆向分析后称，安卓虚拟定位工具 Fake Location 的 1.5.2 版内置了一段隐藏代码。不论是 Google Play 上架版还是官网版，只要服务器返回特定指令，应用就会在后台直接执行系统命令（shell），全程没有任何提示。它还会从远端下载代码并在运行时加载，这部分代码没有数字签名校验。\n\n这款工具主打 Root 模式，很多用户给它开了永久 Root 权限，一旦服务器被滥用，手机可能被远程接管。分析者称目前只确认客户端存在这一机制，没有发现实际下发恶意指令的记录，建议已安装的用户撤销 Root 授权并卸载。\n\nvia Urokes\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-09T17:03:20+08:00",
+          "title": "安卓虚拟定位工具 Fake Location 被指暗藏远程执行命令后门",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-09",
+          "hot": false,
+          "hour": "2026-12-09 16:00",
+          "id": "35640f22ec34fd3a56cb",
+          "image": "",
+          "link": "https://t.me/zaihuapd/45662",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "Anthropic 今年至少九次向旧金山警方报告针对高管和员工的威胁，其中五起出现在与 Claude 或客户支持的对话中，都提供了用户身份信息。\n\n7 月 29 日，一名用户称将用 C4 炸药炸旧金山总部，Anthropic 次日报警；分析师不认为是真实威胁，当天办公室关闭。8 月另一用户称瞄准 CEO 阿莫迪，后称是玩笑。\n\n奇客 Solidot\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "Anthropic 今年至少九次向旧金山警方报告针对高管和员工的威胁，其中五起出现在与 Claude 或客户支持的对话中，都提供了用户身份信息。\n\n7 月 29 日，一名用户称将用 C4 炸药炸旧金山总部，Anthropic 次日报警；分析师不认为是真实威胁，当天办公室关闭。8 月另一用户称瞄准 CEO 阿莫迪，后称是玩笑。\n\n奇客 Solidot\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-09T16:20:01+08:00",
+          "title": "Anthropic 今年至少九次就针对高管和员工的威胁报警，五起出自与 Claude 的对话",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-09",
@@ -138909,7 +139005,7 @@
         {
           "category": "科技",
           "day": "2026-11-10",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-10 03:00",
           "id": "d758c81cdab6878aca49",
           "image": "",
@@ -139069,7 +139165,7 @@
         {
           "category": "科技",
           "day": "2026-11-09",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-09 16:00",
           "id": "5236e1961b63b2de5264",
           "image": "",
@@ -149468,10 +149564,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 138,
+      "seven_day_count": 140,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 13,
+      "today_count": 15,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -154684,8 +154780,56 @@
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-09T15:59:23+08:00",
+      "last_update": "2026-12-09T17:02:48+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-09",
+          "hot": false,
+          "hour": "2026-12-09 17:00",
+          "id": "8e1059e3b57a40e632cf",
+          "image": "media/OneMillion_AI/6478_1.webp",
+          "link": "https://t.me/OneMillion_AI/6478",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "韩国 AI 公司 Upstage 推出紧凑型推理模型 Solar Mini 4.5。它总参数 34B、每次仅激活 3B，在 Artificial Analysis 智能指数 v5.0.2 中拿到 24.45 分，创下韩国 AI 实验室在该榜的最高纪录。\n\n这一成绩比 Upstage 自家前代旗舰 Solar Pro 4（14 分）高出 10 分，在总参数 150B 以下的模型里紧咬阿里的 Qwen4 35B A3B（高推理档 25 分），也大幅超过英伟达 120B 参数的 Nemotron 3.5 Super VL（14 分）。\n\n多步智能体和办公文档是它涨分最猛的板块。在 Artificial Analysis 跨应用测试 AutomationBench-AA 上，它拿到 63.7%，比 Solar Pro 4（14%）大涨近 50 个百分点，超过 Qwen4 35B A3B（57.9%）。在官方 5 款模型的 26 项对比里，它拿下 18 项第一，文档问答 OfficeQA Pro（69.9）和终端编程 Terminal-Bench 2.1（82.4）均胜过 Qwen4，但在 De",
+          "text": "韩国 AI 公司 Upstage 推出紧凑型推理模型 Solar Mini 4.5。它总参数 34B、每次仅激活 3B，在 Artificial Analysis 智能指数 v5.0.2 中拿到 24.45 分，创下韩国 AI 实验室在该榜的最高纪录。\n\n这一成绩比 Upstage 自家前代旗舰 Solar Pro 4（14 分）高出 10 分，在总参数 150B 以下的模型里紧咬阿里的 Qwen4 35B A3B（高推理档 25 分），也大幅超过英伟达 120B 参数的 Nemotron 3.5 Super VL（14 分）。\n\n多步智能体和办公文档是它涨分最猛的板块。在 Artificial Analysis 跨应用测试 AutomationBench-AA 上，它拿到 63.7%，比 Solar Pro 4（14%）大涨近 50 个百分点，超过 Qwen4 35B A3B（57.9%）。在官方 5 款模型的 26 项对比里，它拿下 18 项第一，文档问答 OfficeQA Pro（69.9）和终端编程 Terminal-Bench 2.1（82.4）均胜过 Qwen4，但在 DeepSWE 和 SWE-bench Pro 等软件工程榜上仍落后于对方。\n\n面对长文档场景，Solar Mini 4.5 采用自研线性与稀疏混合注意力，显著减少长文本计算开销，将百万 Token 首字延迟降低 42%，单张 B200 实测生成速度约为同体量模型的 1.5 倍。\n\nArtificial Analysis 实测也显示它做题时输出偏长，单道综合题平均生成 19.5 万个 Token（含推理过程），虽然比 Solar Pro 4（31.1 万）少了 38%，仍是同价位中位数（8.14 万）的两倍以上，单题平均耗时 12.5 分钟、花费约 1.02 美元。知识幻觉几乎没改观，AA-Omniscience 幻觉率为 20%，与 Solar Pro 4 的 21% 接近。\n\nSolar Mini 4.5 托管 API 支持 512K 上下文，标准定价每百万 Token 输入 0.10 美元、输出 0.40 美元，12 月 15 日（UTC）前在 Upstage Console 和 OpenRouter 限时一折。Upstage 仅在 GitHub 开源了底层注意力内核代码，模型权重并未公开，目前只能通过 API 调用或联系企业私有部署。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-09T17:02:48+08:00",
+          "title": "新「韩模之光」竟是34B小模型？Upstage推出Solar Mini 4.5，跑分紧咬Qwen4 35B但未开源",
+          "type": "telegram"
+        },
+        {
+          "category": "财经",
+          "day": "2026-12-09",
+          "hot": false,
+          "hour": "2026-12-09 16:00",
+          "id": "ad95656e85e51acc1516",
+          "image": "media/OneMillion_AI/6476_1.webp",
+          "link": "https://t.me/OneMillion_AI/6476",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "AI 公司 NeoCognition 提出了一种让 AI 边干活边持续学习的新方法，叫「符号世界模型（SWM）」。\n\n大模型不用重新训练，AI 干活时自己把操作写成脚本，顺手记下软件界面和公司规矩。在模拟会计岗位的自测里，小模型 DeepSeek V4.1 Flash 用上后成功率达到 86%，每单只要 0.14 美元，几乎追平靠记笔记干活的 Claude Opus 5.5（88%、12.29 美元），成本只有约 1/90。\n\n平时让 AI 学干活，常见做法是记 Markdown 笔记或写 Skills。文档越攒越厚，AI 每次接活都得重读一遍、现想现点，越用越慢越贵。SWM 直接把做对的步骤写成脚本，记清软件按钮在哪、老板怎么审批；下次来同类账单直接跑脚本，被打回再改。Odoo 财务软件演示里，AI 第 1 单摸索 74 步还漏了签字，第 5 单已经 17 次全跑脚本，一次过审。\n\n比起微调和强化学习，这套做法也划算得多。真实上班不像打游戏，账单不能无限读档重来。连续处理 100 张模拟账单时，本地能跑的 Qwen 3.8 27B 单靠记笔记成功率是 0%，花 312 美元边做边攒 ",
+          "text": "AI 公司 NeoCognition 提出了一种让 AI 边干活边持续学习的新方法，叫「符号世界模型（SWM）」。\n\n大模型不用重新训练，AI 干活时自己把操作写成脚本，顺手记下软件界面和公司规矩。在模拟会计岗位的自测里，小模型 DeepSeek V4.1 Flash 用上后成功率达到 86%，每单只要 0.14 美元，几乎追平靠记笔记干活的 Claude Opus 5.5（88%、12.29 美元），成本只有约 1/90。\n\n平时让 AI 学干活，常见做法是记 Markdown 笔记或写 Skills。文档越攒越厚，AI 每次接活都得重读一遍、现想现点，越用越慢越贵。SWM 直接把做对的步骤写成脚本，记清软件按钮在哪、老板怎么审批；下次来同类账单直接跑脚本，被打回再改。Odoo 财务软件演示里，AI 第 1 单摸索 74 步还漏了签字，第 5 单已经 17 次全跑脚本，一次过审。\n\n比起微调和强化学习，这套做法也划算得多。真实上班不像打游戏，账单不能无限读档重来。连续处理 100 张模拟账单时，本地能跑的 Qwen 3.8 27B 单靠记笔记成功率是 0%，花 312 美元边做边攒 SWM 后升到 80%；给微调喂专家记录、给强化学习专门搭能反复读档试错的环境并砸下 6,820 美元，成功率仍只有 11% 及以下。\n\n这和 xAI 的 Grok Bot 工程负责人 Lauren Tan 一直推的做法很像。从早年在内部框架 Dune 禁止写代码注释，到近来呼吁删掉多余的 AGENTS.md 和文字 Skills，她的核心意思都是少靠文档叮嘱 AI 临场发挥，反复踩坑的地方直接写成测试和代码检查兜底。程序员能改自家源码加护栏，会计改不了现成的财务软件，SWM 干脆让 AI 在外面自己写脚本。\n\n这些文件全留在模型外面，团队能随时查错，以后换底层模型也能直接带走。NeoCognition 目前尚未开源这套方案。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-09T16:39:03+08:00",
+          "title": "Skills的下一步是自动写脚本？新方法自测让小模型以约1/90成本追平Opus 5.5",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-09",
+          "hot": false,
+          "hour": "2026-12-09 16:00",
+          "id": "6cd5f03f114dfd6617c0",
+          "image": "",
+          "link": "https://t.me/OneMillion_AI/6474",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "OpenAI 前首席运营官 Brad Lightcap 正为新公司 Exponential Technologies 洽谈约 3 亿美元融资，估值约 13 亿美元。彭博社援引知情人士称，本轮融资拟由 Thrive Capital 领投，OpenAI 旗下创业基金和 Iconiq 也计划跟投。\n\nExponential Technologies 主攻数据中心的能源与电力供应，由 Lightcap 与前 OpenAI 员工 Philip Bogdanov 共同推进，两人此前曾在 OpenAI 特殊项目部门共事。\n\nLightcap 于 2018 年加入 OpenAI，今年 8 月离职创业。此前他曾公开强调，美国能源供应受限是扩建关键 AI 基础设施的一大瓶颈，如今离职不到四个月，便直接做起了数据中心供电。\n\n领投方 Thrive Capital 一直是 OpenAI 的重要投资方，OpenAI 也是这家机构最大的一笔投资。今年 2 月，Thrive 刚募集 100 亿美元新资金，创下史上最大基金规模，用于加大对 AI 创业公司的押注。与多数风投相比，Thrive 出手并不频繁，合伙人 Ka",
+          "text": "OpenAI 前首席运营官 Brad Lightcap 正为新公司 Exponential Technologies 洽谈约 3 亿美元融资，估值约 13 亿美元。彭博社援引知情人士称，本轮融资拟由 Thrive Capital 领投，OpenAI 旗下创业基金和 Iconiq 也计划跟投。\n\nExponential Technologies 主攻数据中心的能源与电力供应，由 Lightcap 与前 OpenAI 员工 Philip Bogdanov 共同推进，两人此前曾在 OpenAI 特殊项目部门共事。\n\nLightcap 于 2018 年加入 OpenAI，今年 8 月离职创业。此前他曾公开强调，美国能源供应受限是扩建关键 AI 基础设施的一大瓶颈，如今离职不到四个月，便直接做起了数据中心供电。\n\n领投方 Thrive Capital 一直是 OpenAI 的重要投资方，OpenAI 也是这家机构最大的一笔投资。今年 2 月，Thrive 刚募集 100 亿美元新资金，创下史上最大基金规模，用于加大对 AI 创业公司的押注。与多数风投相比，Thrive 出手并不频繁，合伙人 Kareem Zaki 此前接受彭博社采访时曾说，做大基金规模就是为了每年能成为十来家优秀公司最重要的合作伙伴。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-09T16:11:56+08:00",
+          "title": "离职OpenAI不到四个月，前COO做数据中心供电传获Thrive与OpenAI创业基金押注",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-09",
@@ -158820,7 +158964,7 @@
           "hot": false,
           "hour": "2026-11-25 16:00",
           "id": "e5e3bdc63fd6e76e9310",
-          "image": "media/OneMillion_AI/6146_1.webp",
+          "image": "",
           "link": "https://t.me/OneMillion_AI/6146",
           "source": "OneMillion_AI",
           "source_name": "动察Beating AI News",
@@ -158836,7 +158980,7 @@
           "hot": false,
           "hour": "2026-11-25 16:00",
           "id": "7fad3420e9477b9ee09d",
-          "image": "media/OneMillion_AI/6145_1.webp",
+          "image": "",
           "link": "https://t.me/OneMillion_AI/6145",
           "source": "OneMillion_AI",
           "source_name": "动察Beating AI News",
@@ -163841,7 +163985,7 @@
         {
           "category": "科技",
           "day": "2026-11-09",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-09 17:00",
           "id": "8aea82ba0401161c780d",
           "image": "",
@@ -163857,7 +164001,7 @@
         {
           "category": "财经",
           "day": "2026-11-09",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-09 16:00",
           "id": "5250b000c40395508ade",
           "image": "",
@@ -169008,10 +169152,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 112,
+      "seven_day_count": 115,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 17,
+      "today_count": 20,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
