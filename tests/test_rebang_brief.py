@@ -5,8 +5,10 @@ import io
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
+import sys
 import urllib.error
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -577,6 +579,111 @@ exit 0
     assert result.returncode == 0, result.stdout + result.stderr
     assert 'WARN brief (degraded' in result.stdout
     assert (tmp_path / 'site-v11/index.html').read_text(encoding='utf-8') == 'ok'
+
+
+FAKE_KEY = 'synthetic-brief-key-for-tests'
+# 真 rebang.brief CLI，只把 HTTP 出口换成合成回复并记下收到的 Authorization。
+BRIEF_DRIVER = '''
+import io, json, sys
+from pathlib import Path
+sys.path[:0] = [str(Path.cwd()), sys.argv.pop(1)]
+from test_rebang_brief import NOW, _valid_mock_reply
+from rebang.brief import __main__ as cli, generate
+
+def fake_open(request, timeout):
+    Path('authorization').write_text(request.get_header('Authorization'))
+    payload = json.loads(json.loads(request.data)['messages'][1]['content'])
+    content = json.dumps(_valid_mock_reply(payload))
+    return io.BytesIO(json.dumps({'choices': [{'finish_reason': 'stop', 'message': {'content': content}}]}).encode())
+
+generate.OPENER.open = fake_open
+sys.exit(cli.main([*sys.argv[1:], '--now', NOW.isoformat()]))
+'''
+
+
+@pytest.mark.parametrize('content, mode, dir_mode, expected, rejected', [
+    (FAKE_KEY, 0o600, 0o700, FAKE_KEY, None),
+    (FAKE_KEY + '\n', 0o600, 0o700, FAKE_KEY, None),
+    (f' \t\r\n{FAKE_KEY} \r\n\n', 0o400, 0o700, FAKE_KEY, None),
+    ('$(touch pwned)`touch pwned`"\'* \\n', 0o600, 0o700, '$(touch pwned)`touch pwned`"\'* \\n', None),
+    (None, None, 0o700, None, 'unreadable'),
+    ('', 0o600, 0o700, None, None),
+    (' \r\n\t\n', 0o600, 0o700, None, None),
+    (FAKE_KEY, 0o000, 0o700, None, 'unreadable'),
+    (FAKE_KEY, 0o644, 0o700, None, 'file_mode'),
+    (FAKE_KEY, 0o600, 0o755, None, 'directory_mode'),
+    ('symlink', None, 0o700, None, 'unreadable'),
+    (b'\xff\xfe' + FAKE_KEY.encode(), 0o600, 0o700, None, 'not_utf8'),
+], ids=['plain', 'newline', 'whitespace', 'shell-metacharacters', 'missing', 'empty', 'blank', 'unreadable',
+        'shared-file', 'shared-dir', 'symlink', 'not-utf8'])
+def test_refresh_brief_key_file(tmp_path, content, mode, dir_mode, expected, rejected):
+    """真跑 refresh.sh 与真 rebang.brief（合成输入、假 HTTP 出口）；HOME 是临时目录，绝不读真实 key。"""
+    path = '/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin'
+    if not shutil.which('flock', path=path):
+        pytest.skip('flock not installed')
+    if mode == 0 and os.geteuid() == 0:
+        pytest.skip('root can read any file')
+    tmp_path = tmp_path.resolve()
+    checkout, home = tmp_path / 'checkout', tmp_path / 'home'
+    (checkout / 'tools').mkdir(parents=True)
+    shutil.copy2(ROOT / 'tools/rebang_refresh.sh', checkout / 'tools/rebang_refresh.sh')
+    (checkout / 'rebang').symlink_to(ROOT / 'rebang')
+    (home / '.config/rebang').mkdir(parents=True)
+    key_file = home / '.config/rebang/deepseek-api-key'
+    if content == 'symlink':
+        (tmp_path / 'elsewhere').write_text(FAKE_KEY)
+        (tmp_path / 'elsewhere').chmod(0o600)
+        key_file.symlink_to(tmp_path / 'elsewhere')
+    elif content is not None:
+        key_file.write_bytes(content if isinstance(content, bytes) else content.encode())
+        key_file.chmod(mode)
+    key_file.parent.chmod(dir_mode)
+    _write_synthetic_inputs(checkout / 'var/rebang/in')
+    (checkout / 'tools/brief_driver.py').write_text(BRIEF_DRIVER, encoding='utf-8')
+    # 每一步记下自己环境里的 key；只有读 key 的 -c 和 rebang.brief 真跑。
+    fake_py = checkout / 'tools/fake-py'
+    fake_py.write_text(f'''#!/bin/sh
+real={shlex.quote(sys.executable)}
+case "$1" in -c) exec "$real" "$@" ;; esac
+printf '%s' "${{REBANG_TRANSLATE_API_KEY-unset}}" > "seen-$2"
+printf '%s\\n' "$*" >> args
+case "$2" in
+    rebang.brief) shift 2; exec "$real" tools/brief_driver.py {shlex.quote(str(ROOT / 'tests'))} "$@" ;;
+    rebang.ingest) cp var/rebang/in/ingest.json var/rebang/in/ingest.json.tmp ;;
+    rebang.site) mkdir -p "$6/data"; printf ok > "$6/index.html"; printf '{{}}' > "$6/data/meta.json" ;;
+esac
+''', encoding='utf-8')
+    fake_py.chmod(0o755)
+
+    result = subprocess.run(['sh', 'tools/rebang_refresh.sh', '--no-publish'], cwd=checkout,
+                            env={'PATH': path, 'HOME': str(home), 'BOX_PYTHON': str(fake_py)},
+                            capture_output=True, text=True)
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert 'ok   brief' in result.stdout and 'ok   build' in result.stdout
+    assert (checkout / 'seen-rebang.brief').read_text() == (expected or '')
+    for step in ('rebang.tgmeta', 'rebang.bloggers', 'rebang.ingest', 'rebang.site'):
+        assert (checkout / f'seen-{step}').read_text() == 'unset'
+    record = json.loads((checkout / 'var/rebang/logs/brief.jsonl').read_text(encoding='utf-8'))
+    today = NOW.date().isoformat()
+    archived = checkout / f'var/rebang/brief-archive/{today}.json'
+    claimed = checkout / f'var/rebang/brief-state/{today}.state.json'
+    if expected:
+        assert (record['status'], record['reason']) == ('ok', None)
+        assert (checkout / 'authorization').read_text() == f'Bearer {expected}'
+        assert archived.is_file() and claimed.is_file()
+    else:
+        assert (record['status'], record['reason']) == ('degraded', 'api_key_missing')
+        assert not (checkout / 'authorization').exists()
+        assert not archived.exists() and not claimed.exists()  # 不占当日名额，补好 key 后下一轮还能生成
+    assert not (checkout / 'pwned').exists()
+    logs = ''.join(p.read_text(encoding='utf-8') for p in (checkout / 'var/rebang/logs').iterdir())
+    if rejected:
+        assert f'brief key file rejected: {rejected}\n' in logs
+    else:
+        assert 'rejected' not in logs
+    public = logs + result.stdout + result.stderr + (checkout / 'args').read_text()
+    assert FAKE_KEY not in public and 'pwned' not in public
 
 
 def test_app_css_brief_section_adds_zero_new_css_variables():
