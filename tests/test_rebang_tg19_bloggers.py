@@ -408,8 +408,8 @@ class TelegramBloggerBrowserTests(unittest.TestCase):
         page.locator('#btnBack').click()
 
         quoted.locator('.b-title a').click()
-        page.wait_for_selector('#articleView.on .tg-detail .q-card')
-        self.assertIn('被引用的中文原帖正文内容', page.locator('#articleBody .q-card').inner_text())
+        page.wait_for_selector('#articleView.on .tg-detail .quote')
+        self.assertIn('被引用的中文原帖正文内容', page.locator('#articleBody .quote').inner_text())
 
 
 def test_b1_mixed_chinese_with_untranslated_english_paragraph_blocked_across_tg_x_blog(tmp_path, monkeypatch):
