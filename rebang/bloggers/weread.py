@@ -5,7 +5,9 @@
     1. GET  /api/auth/getLoginUid            → uid
     2. 二维码内容 = https://weread.qq.com/web/confirm?uid=<uid>（用微信扫，或在微信里打开这个链接）
     3. GET  /api/auth/getLoginInfo?uid=…    长轮询，扫码确认后返回 webLoginVid + accessToken
-    4. 存成会话文件（默认 ~/.config/rebang/weread-session.json，权限 0600，仓库外），只写 vid/skey 和时间。
+    4. 存成会话文件（默认 ~/.config/rebang/weread-session.json，权限 0600，仓库外），写 vid/skey、续期令牌 rt（回包的 refreshToken，有才写）和时间。
+续期：网页会话约 1.5–2 小时被服务端过期。每轮采集前 refresh_session 调一次 POST /web/login/renewal（Cookie 带 wr_rt），
+  拿到新 wr_skey 就原子回写同一个会话文件；失败照旧用原会话，到期照旧记 login_expired。没有 rt 的旧文件不续期、照旧可用。
   需要验证码（NEED_OTP）时命令会提示，用 `login --uid <同一个 uid> --otp <手机上显示的码>` 接着等。
 
 读取：优先 GET /web/mp/articles?bookId=MP_WXS_…&offset=0（列表）。2026-11-16 实测新鲜会话上这个接口仍回 -2041（不是登录失效，/api/userInfo 与 /api/mp/cover 都正常），所以失败时改走 /api/mp/cover（最新一篇：标题、封面、reviewId）再读 /web/mp/content 补发布时间和原文链接。
@@ -55,9 +57,14 @@ class WereadError(Exception):
 
 # ---------- 会话 ----------
 
+def _now_iso():
+    return datetime.now(timezone.utc).isoformat(timespec='seconds')
+
+
 def load_session(path=DEFAULT_SESSION):
     """安全打开（见 rebang/private_file.py）并校验：必须是 JSON 对象，vid/skey 是非空的安全字符串。
-    任何不合格（权限、软链接、`[]`、`null`、缺字段……）都只抛 WereadError，编排层当作未配置。"""
+    任何不合格（权限、软链接、`[]`、`null`、缺字段……）都只抛 WereadError，编排层当作未配置。
+    续期令牌 rt 可选：旧格式文件没有它照旧可用（到期就报失效）；rt 不是安全字符串就当没有，不报错。"""
     try:
         data = json.loads(private_file.read_private(path))
     except private_file.PrivateFileError:
@@ -67,17 +74,24 @@ def load_session(path=DEFAULT_SESSION):
     if not isinstance(data, dict) or not all(isinstance(data.get(k), str) and _TOKEN.fullmatch(data[k])
                                              for k in ('vid', 'skey')):
         raise WereadError('session_incomplete')
+    if 'rt' in data and not (isinstance(data['rt'], str) and _TOKEN.fullmatch(data['rt'])):
+        data.pop('rt')
     return data
 
 
-def save_session(vid, skey, path=DEFAULT_SESSION):
-    """独占创建同目录随机名 0600 临时文件，写完 fsync 再原子改名；目录链有软链接或共享权限就拒绝。"""
+def save_session(vid, skey, path=DEFAULT_SESSION, rt=None, saved_at=None, renewed_at=None):
+    """独占创建同目录随机名 0600 临时文件，写完 fsync 再原子改名；目录链有软链接或共享权限就拒绝。
+    rt（getLoginInfo 回包的 refreshToken）合格才写；不合格就只存 vid/skey（等同旧格式，不报错）。"""
     vid, skey = str(vid), str(skey)
     if not (_TOKEN.fullmatch(vid) and _TOKEN.fullmatch(skey)):
         raise WereadError('session_incomplete')
-    body = json.dumps({'vid': vid, 'skey': skey, 'saved_at': datetime.now(timezone.utc).isoformat(timespec='seconds')})
+    record = {'vid': vid, 'skey': skey, 'saved_at': saved_at if isinstance(saved_at, str) else _now_iso()}
+    if isinstance(rt, str) and _TOKEN.fullmatch(rt):
+        record['rt'] = rt
+    if isinstance(renewed_at, str):
+        record['renewed_at'] = renewed_at
     try:
-        private_file.write_private(path, body)
+        private_file.write_private(path, json.dumps(record))
     except private_file.PrivateFileError as exc:
         raise WereadError(f'session_save_{exc.code}') from None
 
@@ -88,15 +102,21 @@ def _looks_like_login(location):
     return 'login' in location.lower()
 
 
-def _curl(url, session, timeout, accept, extra=(), run=None):
+def _curl(url, session, timeout, accept, extra=(), run=None, with_rt=False):
     """一次请求，curl 不跟跳转（不开 location，加 globoff 关掉 URL 展开）。返回 (body, http_code, 跳转目标)。
-    URL 不是固定站点下的安全地址就不发请求。"""
+    URL 不是固定站点下的安全地址就不发请求。续期令牌 wr_rt 只在续期请求（with_rt）里带。"""
     if not isinstance(url, str) or not _SAFE_URL.fullmatch(url):
         raise WereadError('bad_url')
     config = [f'url = "{url}"', 'globoff', f'user-agent = "{UA}"', f'header = "Accept: {accept}"',
               f'header = "Referer: {BASE}/"', f'max-time = {int(timeout)}', 'silent', 'proto = "=https"', *extra]
     if session:
-        config.append(f'cookie = "wr_vid={session["vid"]}; wr_skey={session["skey"]}"')
+        for key in ('vid', 'skey', *(('rt',) if with_rt else ())):
+            if not (isinstance(session.get(key), str) and _TOKEN.fullmatch(session[key])):
+                raise WereadError('session_incomplete')     # 不合格的值绝不写进 curl 配置
+        cookie = f'wr_vid={session["vid"]}; wr_skey={session["skey"]}'
+        if with_rt:
+            cookie += f'; wr_rt={session["rt"]}'
+        config.append(f'cookie = "{cookie}"')
     try:
         r = (run or subprocess.run)(['curl', '-q', '-K', '-', '-w', '\n%{http_code} %{redirect_url}'],
                                     input='\n'.join(config) + '\n', capture_output=True, text=True,
@@ -147,9 +167,9 @@ def _check_api_error(data):
                     raise WereadError(code)
 
 
-def _fetch(url, session, timeout, accept, extra=(), run=None):
+def _fetch(url, session, timeout, accept, extra=(), run=None, with_rt=False):
     """只认 2xx。任何 3xx 都不跟（登录页跳转 = 会话失效），401/403 = 会话失效，其它非 2xx = http_<码>。"""
-    body, code, location = _curl(url, session, timeout, accept, extra, run=run)
+    body, code, location = _curl(url, session, timeout, accept, extra, run=run, with_rt=with_rt)
     if code.startswith('3'):
         raise WereadError('login_expired' if _looks_like_login(location) else 'redirect_blocked')
     if code in AUTH_FAILED:
@@ -183,6 +203,154 @@ def http_text(url, session=None, timeout=40, run=None):
         if isinstance(data, dict):
             _check_api_error(data)
     return body
+
+
+# ---------- 续期 ----------
+
+RENEW_URL = f'{BASE}/web/login/renewal'
+RENEW_BODY = '{"rq":"%2Fweb%2Fbook%2Fread"}'
+RENEW_FRESH_SECONDS = 600     # 别的轮刚续过（10 分钟内）就直接用它写回的会话，不重复续
+RENEW_LOCK_WAIT = 30
+
+
+def _split_head(raw):
+    """curl include 模式的输出 → (响应头行列表, 正文)。跳过 1xx 中间响应；没有响应头就当续期失败。"""
+    rest = raw
+    while rest.startswith('HTTP/'):
+        for sep in ('\r\n\r\n', '\n\n'):
+            if sep in rest:
+                head, _, rest = rest.partition(sep)
+                break
+        else:
+            head, rest = rest, ''
+        lines = head.replace('\r\n', '\n').split('\n')
+        status = lines[0].split()
+        if len(status) > 1 and status[1].startswith('1'):
+            continue
+        return lines[1:], rest
+    raise WereadError('renew_no_headers')
+
+
+def _set_cookies(lines):
+    """Set-Cookie 里的 name=value（只取第一个分号前）。同名多次以最后一次为准。不打印任何值。"""
+    out = {}
+    for line in lines:
+        name, sep, value = line.partition(':')
+        if sep and name.strip().lower() == 'set-cookie':
+            pair = value.strip().split(';', 1)[0]
+            key, eq, val = pair.partition('=')
+            if eq:
+                out[key.strip()] = val.strip()
+    return out
+
+
+def renew_session(session, run=None, timeout=25):
+    """调网页端续期接口：POST /web/login/renewal，Cookie 带 wr_vid/wr_skey/wr_rt（只走标准输入）。
+    成功 = 回包没有非 0 errCode，且 Set-Cookie（或回包 accessToken）给了合格的新 wr_skey；wr_rt 有新值就一并换。
+    返回新会话 dict（不落盘）；任何失败抛 WereadError，调用方照旧用原会话。"""
+    if not (isinstance(session, dict) and isinstance(session.get('rt'), str) and _TOKEN.fullmatch(session['rt'])):
+        raise WereadError('renew_no_rt')
+    escaped = RENEW_BODY.replace('\\', '\\\\').replace('"', '\\"')
+    extra = ('include', 'request = "POST"', 'header = "Content-Type: application/json;charset=UTF-8"',
+             f'data-raw = "{escaped}"')
+    raw, _ = _fetch(RENEW_URL, session, timeout, 'application/json, text/plain, */*', extra, run=run, with_rt=True)
+    headers, body = _split_head(raw)
+    data = None
+    if body.strip():
+        try:
+            data = json.loads(body)
+        except (ValueError, RecursionError):
+            data = None
+    if isinstance(data, dict):
+        _check_api_error(data)
+    cookies = _set_cookies(headers)
+    skey = cookies.get('wr_skey') or (data.get('accessToken') if isinstance(data, dict) else None)
+    if not (isinstance(skey, str) and _TOKEN.fullmatch(skey)):
+        raise WereadError('renew_no_token')
+    vid = cookies.get('wr_vid') or session['vid']
+    if vid != session['vid']:
+        raise WereadError('renew_other_user')
+    rt = cookies.get('wr_rt') or (data.get('refreshToken') if isinstance(data, dict) else None)
+    if not (isinstance(rt, str) and _TOKEN.fullmatch(rt)):
+        rt = session['rt']
+    return {**session, 'skey': skey, 'rt': rt}
+
+
+def _recent(stamp, now, seconds):
+    try:
+        when = datetime.fromisoformat(stamp)
+    except (TypeError, ValueError):
+        return False
+    if when.tzinfo is None:
+        return False
+    return 0 <= (now - when).total_seconds() < seconds
+
+
+def _lock_dir(fd, wait, sleep, clock):
+    import fcntl
+    deadline = clock() + wait
+    while True:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return True
+        except BlockingIOError:
+            if clock() >= deadline:
+                return False
+            sleep(0.2)
+        except OSError:
+            return False
+
+
+def refresh_session(path=DEFAULT_SESSION, session=None, renew=None, now=None, fresh=RENEW_FRESH_SECONDS,
+                    wait=RENEW_LOCK_WAIT, sleep=time.sleep, clock=time.monotonic):
+    """采集前续期一次，永不抛错，返回 (这一轮用的会话, 状态码)。状态码只含短代码，不含任何会话内容：
+      no_rt         旧格式文件（没有续期令牌）：照旧用原会话，到期就报失效
+      fresh         别的轮 fresh 秒内刚续过：直接用它写回的会话
+      renewed       续期成功并原子回写（0600、同目录临时文件改名，见 private_file.write_private）
+      renewed_unsaved  续期成功但回写失败：这一轮用新会话，文件保持原样（不留半截文件）
+      renew_<码>    续期失败（网络、接口错误、没给新令牌……）或锁/重读失败：照旧用原会话
+    并发：对会话所在私有目录加 flock 排他锁，锁内重读文件再决定续不续，两轮不会拿同一个旧令牌各续各的、互相覆盖。"""
+    if session is None:
+        try:
+            session = load_session(path)
+        except WereadError as exc:
+            return None, exc.code
+    if not session.get('rt'):
+        return session, 'no_rt'
+    now = now or datetime.now(timezone.utc)
+    try:
+        folder = private_file.open_private_dir(Path(path).parent)
+    except private_file.PrivateFileError:
+        return session, 'renew_lock_unsafe'
+    try:
+        if not _lock_dir(folder, wait, sleep, clock):
+            return session, 'renew_lock_busy'
+        try:
+            current = load_session(path)
+        except WereadError:
+            return session, 'renew_reread_failed'
+        if current.get('rt') and _recent(current.get('renewed_at'), now, fresh):
+            return current, 'fresh'
+        if not current.get('rt'):
+            return current, 'no_rt'
+        try:
+            new = (renew or renew_session)(current)
+        except WereadError as exc:
+            code = exc.code if exc.code.startswith('renew_') else f'renew_{exc.code}'
+            return current, code
+        except Exception:
+            return current, 'renew_failed'
+        if not (isinstance(new, dict) and all(isinstance(new.get(k), str) and _TOKEN.fullmatch(new[k])
+                                              for k in ('vid', 'skey'))) or new['vid'] != current['vid']:
+            return current, 'renew_failed'
+        try:
+            save_session(new['vid'], new['skey'], path, rt=new.get('rt'), saved_at=current.get('saved_at'),
+                         renewed_at=now.isoformat(timespec='seconds'))
+        except WereadError:
+            return new, 'renewed_unsaved'
+        return new, 'renewed'
+    finally:
+        os.close(folder)    # 关描述符即释放 flock
 
 
 # ---------- 登录 ----------
@@ -234,7 +402,8 @@ def login(qr_png=None, wait=600, uid=None, otp='', session_path=DEFAULT_SESSION,
                 continue      # 长轮询超时：接着等
             raise
         if info.get('accessToken') and info.get('webLoginVid'):
-            save_session(info['webLoginVid'], info['accessToken'], session_path)
+            # refreshToken 是续期令牌（网页版前端 handleLoginSuccess 收的同名字段），有就一并存；没有就是旧格式
+            save_session(info['webLoginVid'], info['accessToken'], session_path, rt=info.get('refreshToken'))
             log(json.dumps({'step': 'done', 'session': str(session_path)}, ensure_ascii=False))
             return True
         code = info.get('logicCode')
