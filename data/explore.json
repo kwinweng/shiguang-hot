@@ -1,6 +1,62 @@
 {
   "messages": [
     {
+      "category": "3D 打印",
+      "day": "2026-12-09",
+      "id": "trial-d306e132a0624224a041",
+      "image": "https://storage.ghost.io/c/8d/d9/8dd9f85b-21c3-4782-bba8-8778cd8f2f93/content/images/2026/12/CS-01.jpg",
+      "link": "https://blog.bambulab.com/start-small-how-ussa-design-created-a-3d-printed-storage-system-that-grows-with-the-workshop/",
+      "section": "buy",
+      "source": "bambu-lab",
+      "source_name": "拓竹博客",
+      "summary": "A modular approach to workshop organization, combining desktop 3D printing, practical design and storage",
+      "text": "A modular approach to workshop organization, combining desktop 3D printing, practical design and storage",
+      "time": "2026-12-09T09:32:28+00:00",
+      "title": "Start small: how USSA Design created a 3D-printed storage system that grows with the workshop"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2026-12-09",
+      "id": "trial-70941e393b11621021b3",
+      "image": "https://cdn5.telesco.pe/file/tm6hSosYOcc9buUcOZ6f4QUOZnfeZlTgmYjBx43KXf_SJeiXuiMP4ZcIAs1zFIVxtaFwcpFVymmKtajhse8edY9BZ4dvZeZVKmt53_xOB32WyWbJs2-7h8e8gTLe8wSBA2FxE4OYZffWF0N-A1_ApyARc65wcvbFwgKF2Y09K9TV5la4BpO8KXAKqB_SLhW1w28u1Fz6M3ExaWSxX8e6I8WJ9jvPRKz6jeifYz_kHLnzD0RmtW9sSsmc_r0e3GjdKVoIy2BZ3V7WvPAfWW43vVK6DVliwurBByDIutiS9PhT_LnvCOYQAhthR92YFTiNFrObZsZvtra8wFdZFOd3WA.jpg",
+      "link": "https://t.me/sspai/14964",
+      "section": "play",
+      "source": "sspai",
+      "source_name": "TG 少数派",
+      "summary": "#少数派\n大公司怎么用 Mac？聊聊我们在 Apple at Work 看到的新玩法\n作者：waychane\n在近期举行的一场AppleatWork活动上，咖啡品牌三顿半向我们讲起了一件看似简单的事：在品牌发起的回收咖啡空罐的长期计划「返航计划」中，如何数清从用户手中回收上来的咖啡空罐。不过，三顿半的咖啡空罐 ...",
+      "text": "#少数派\n大公司怎么用 Mac？聊聊我们在 Apple at Work 看到的新玩法\n作者：waychane\n在近期举行的一场AppleatWork活动上，咖啡品牌三顿半向我们讲起了一件看似简单的事：在品牌发起的回收咖啡空罐的长期计划「返航计划」中，如何数清从用户手中回收上来的咖啡空罐。不过，三顿半的咖啡空罐 ...",
+      "time": "2026-12-09T09:30:55+00:00",
+      "title": "#少数派"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2026-12-09",
+      "id": "trial-2d2c638c23beed763a18",
+      "image": "https://cdn5.telesco.pe/file/r-STUV4KiHFgMUqrCjjj_6ebsHam51hRsw5O9JjIWmUfHy_31q_O9juW1jhCRXMnIj5Ynl5t71zXu2XQzuAO_oLpgNFj2aLqZzvXl9r2CexRUPv8LAuJ61ra2h-tUlgCHSXPFbGhFcu1q0ZT2b3JouBN8mfx_3ZVYxBNgRJ_DyYv81ZyLMSxbwzcna26GE2U1ccFuZJe1dPXFEcA25aYF0ORhhSDfWtbLFT8GU8hhly0wNyi6R6t-DEHfMX7pguu1VlG0TXpJRxymKVJE30JK02bliiO0NAsHr16nMh6ipdbislz_qoHBs4NllUau6-IAbdvvcTHWGqcQaSkv8SkMQ.jpg",
+      "link": "https://t.me/Apps_Share/1873",
+      "section": "play",
+      "source": "Apps_Share",
+      "source_name": "iOS 限免 & 降价",
+      "summary": "标签： 免费应用、摄影与录像、工具\n\n备注： iOS≥17.0，0天未更\n\n推荐： by @NOBODYXxxxx，即将收费，作者正在改价，收之前看清价格\n\n链接： 今日第6款软件 下载链接\n\n群组： @Appshare_Group · 投稿",
+      "text": "标签： 免费应用、摄影与录像、工具\n\n备注： iOS≥17.0，0天未更\n\n推荐： by @NOBODYXxxxx，即将收费，作者正在改价，收之前看清价格\n\n链接： 今日第6款软件 下载链接\n\n群组： @Appshare_Group · 投稿",
+      "time": "2026-12-09T09:19:45+00:00",
+      "title": "标签： 免费应用、摄影与录像、工具"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2026-12-09",
+      "id": "trial-c464d87bd40a7a118e71",
+      "image": "https://cdn5.telesco.pe/file/HxiWdZhLCzZNY8jRqWIq3bMO5rn_6QqKjgfy51pCGoBqFI6ZdoHzto8R4alJcMe6Byjv_XgXgpA4Zm9Hrtwzrhyb5osvirMRr9WL7JR2gmHSiDEt31s_JDEqJWTbbDKgSwCB93Zv3rAg9ldFLOoYzlSqBhs47HFdRv97epM1g1aPHjtUEsLzs0W6YCzwZtyGPQ1arxO7VGE-M-z_oBQLiofs6buLzLDYfzoOqysrCZnbQuVBHZoLQUVV0wLknZbXTcinjmvWAqZPIIj0P41XVMFUfbttvAFjRqLRIF2DdY7ZYcKpRzmBB37UDPyLA1Cf4ZSLsccBLQedXmjWh9qVwQ.jpg",
+      "link": "https://t.me/Apps_Share/1872",
+      "section": "play",
+      "source": "Apps_Share",
+      "source_name": "iOS 限免 & 降价",
+      "summary": "标签： 内测分享、短视频、影音娱乐、视频播放\n\n备注： TestFlight常会限制加入名额，请尽快加入\n\n推荐： by @tligerrmu\n\n链接： 今日第5款软件 下载链接\n\n群组： @Appshare_Group · 投稿",
+      "text": "标签： 内测分享、短视频、影音娱乐、视频播放\n\n备注： TestFlight常会限制加入名额，请尽快加入\n\n推荐： by @tligerrmu\n\n链接： 今日第5款软件 下载链接\n\n群组： @Appshare_Group · 投稿",
+      "time": "2026-12-09T09:09:07+00:00",
+      "title": "标签： 内测分享、短视频、影音娱乐、视频播放"
+    },
+    {
       "category": "游戏",
       "day": "2026-12-09",
       "id": "trial-b8ddef61d95edbaf47c5",
