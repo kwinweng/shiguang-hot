@@ -3,8 +3,9 @@
 只打包 docs/DESIGN.md 第 3 节列出的字：页面标题、空状态标题、搜索页分区标题、数字 0–9 和「月周一二三四五六日」。
 字表同时写进 web-v11/lib.js 的 SHUHEI_CHARS，网页据此判断标题能不能整段用数黑体。
 
+字体源文件 AlimamaShuHeiTi-Bold.woff2 在设计侧，不进仓库，用参数传入。
 用法（需要 fonttools 和 brotli，只在换字表时跑一次）：
-    uv run --python 3.11 --with fonttools --with brotli python tools/build_shuhei_subset.py
+    uv run --python 3.11 --with fonttools --with brotli python tools/build_shuhei_subset.py /path/to/AlimamaShuHeiTi-Bold.woff2
 """
 from __future__ import annotations
 
@@ -13,7 +14,6 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / 'docs/design/news-d/assets/fonts/AlimamaShuHeiTi-Bold.woff2'
 OUT = ROOT / 'web-v11/fonts/shuhei.woff2'
 LIB = ROOT / 'web-v11/lib.js'
 MAX_BYTES = 40 * 1024
@@ -48,7 +48,10 @@ def main() -> int:
     options.name_IDs = [0, 1, 2, 3, 4, 5, 6]
     options.notdef_outline = True
     options.hinting = False
-    font = subset.load_font(str(SOURCE), options)
+    if len(sys.argv) != 2:
+        print('用法：build_shuhei_subset.py <AlimamaShuHeiTi-Bold.woff2>', file=sys.stderr)
+        return 2
+    font = subset.load_font(sys.argv[1], options)
     sub = subset.Subsetter(options)
     sub.populate(text=chars)
     sub.subset(font)

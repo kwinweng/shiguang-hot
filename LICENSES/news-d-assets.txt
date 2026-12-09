@@ -1,0 +1,7 @@
+拾光资讯 D「醒目饱满」视觉素材来源
+
+- 功能图标：iconfont（阿里巴巴矢量图标库）24347「综合粗线性 icon」，按库内序号导出，见 docs/DESIGN.md 第 4 节和 docs/design/news-d/icon-map.json。
+- 平台图标：iconfont 上单独挑选的 10 个平台标志，每个图标的 iconfont id 见 docs/DESIGN.md 4.1 和 docs/design/news-d/assets/platforms/platform-icons.json。
+- 空状态插画：iconfont 31828「(一)常见_空状态_缺省页插画」。
+- 字体：阿里妈妈数黑体（AlimamaShuHeiTi-Bold），网页只打包子集 web-v11/fonts/shuhei.woff2。
+- 拾光系列不商用，素材按非商用使用。

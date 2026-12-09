@@ -68,7 +68,7 @@
   --destructive:#B92B2B;--destructive-bg:rgba(185,43,43,.10);--destructive-ring:rgba(185,43,43,.16);
   --warning:#8F5C08;--warning-bg:rgba(143,92,8,.10);
   --ok:#197A46;--ok-bg:rgba(25,122,70,.10);--ok-ring:rgba(25,122,70,.16);
-  --overlay:rgba(245,245,247,.97);--dim:rgba(11,13,18,.38);--press:rgba(15,23,42,.05);
+  --overlay:rgba(244,245,247,.97);--dim:rgba(11,13,18,.38);--press:rgba(15,23,42,.05);
   --toast-bg:#14161A;--toast-fg:#FFFFFF;
   --shadow-float:0 16px 40px rgba(15,23,42,.13);
   --shadow-card:0 1px 2px rgba(15,23,42,.04),0 4px 12px rgba(15,23,42,.04);
