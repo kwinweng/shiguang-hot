@@ -129,8 +129,9 @@ function register(name, mountFn) {
   root.Rebang._queue.push([name, mountFn]);
 }
 
-const PAGE = 30;          // 一直往下刷：每次多放 30 条，到底写「内容已结束」
-const ENDED = '内容已结束';
+// lib.js 没加载（独立测试页）时也能显示到底提示
+const endHint = () => (L ? L.endHintHTML('favorites') : '<div class="end-hint end-all" data-end="favorites"><span>没有更多了</span></div>');
+const PAGE = 30;          // 一直往下刷：每次多放 30 条，到底写「没有更多了」
 
 function rowHTML(item, available = true) {
     if (!available) {
@@ -158,14 +159,16 @@ function renderList(el, items, row, shown) {
   el.querySelector('[data-favorites-note]').hidden = !items.length;
   if (!items.length) {
     el.dataset.favoritesEmpty = 'true';
-    listEl.innerHTML = `<div class="fav-empty" data-favorites-empty><strong>${esc(EMPTY_TITLE)}</strong><p>${esc(EMPTY_TEXT)}</p><button type="button" data-favorites-browse>去频道看看</button></div>`;
+    const browse = '<button type="button" class="btn-pri" data-favorites-browse>去看看频道</button>';
+    listEl.innerHTML = L ? L.emptyStateHTML('fav', EMPTY_TITLE, EMPTY_TEXT, browse, 'data-favorites-empty')
+      : `<div class="empty-state" data-favorites-empty><h3>${esc(EMPTY_TITLE)}</h3><p>${esc(EMPTY_TEXT)}</p>${browse}</div>`;
     if (footEl) footEl.innerHTML = '';
     return 0;
   }
   el.dataset.favoritesEmpty = 'false';
   const n = Math.min(items.length, Math.max(PAGE, shown || 0));
   listEl.innerHTML = items.slice(0, n).map(row).join('');
-  if (footEl) footEl.innerHTML = n < items.length ? '<div class="sentinel" data-favorites-more></div><div class="load-hint">正在加载…</div>' : `<div class="end-hint end-all" data-end="favorites">${ENDED}</div>`;
+  if (footEl) footEl.innerHTML = n < items.length ? '<div class="sentinel" data-favorites-more></div><div class="load-hint">正在加载…</div>' : endHint();
   return n;
 }
 
@@ -240,7 +243,7 @@ function mount(el, ctx) {
       listEl.insertAdjacentHTML('beforeend', items.slice(shown, n).map(row).join(''));
       shown = n;
       checkRows();
-      el.querySelector('[data-favorites-foot]').innerHTML = n < items.length ? '<div class="sentinel" data-favorites-more></div><div class="load-hint">正在加载…</div>' : `<div class="end-hint end-all" data-end="favorites">${ENDED}</div>`;
+      el.querySelector('[data-favorites-foot]').innerHTML = n < items.length ? '<div class="sentinel" data-favorites-more></div><div class="load-hint">正在加载…</div>' : endHint();
       watch();
     }), { root: scroller, rootMargin: '0px 0px 800px 0px', threshold: 0 });
     obs.observe(s);

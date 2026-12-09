@@ -1,5 +1,5 @@
 """frontend-v11：手机尺寸（390×844）浏览器实测，离线、合成数据。
-覆盖：频道一条长流（一直往下刷、「下一个：…」接下一段、到底「内容已结束」、吸顶标题跟着当前段）、
+覆盖：频道一条长流（一直往下刷、「下一个：…」接下一段、到底「没有更多了」、吸顶标题跟着当前段）、
 左右换频道（真触摸滑动，跳到下一频道开头）、banner 内横滑不换频道、两种翻法切换并记住、热搜分家与失败态、
 卡片没有横滑动作只有长按菜单（频道/博主/收藏/热搜）、整页正文 + 返回原位置（页面返回与系统返回）、
 #/item/<id> 深链、旧 #/more/ 链接跳到长流里那一段、底栏、功能模块注册与收藏槽。"""
@@ -479,7 +479,7 @@ class SiteBrowserTests(unittest.TestCase):
         hot.wait_for()
         self.assertEqual(hot.locator('[role=tab] b').all_inner_texts(), ['百度', '知乎', 'B站'])
         self.assertEqual(hot.locator('.hot-list li').count(), 12, '热搜页直接列全部')
-        self.assertEqual(self.page.locator('#hotHost [data-end=hot]').inner_text(), '内容已结束')
+        self.assertEqual(self.page.locator('#hotHost [data-end=hot]').inner_text(), '没有更多了')  # DESIGN 第 6 节列表到底
         self.assertEqual(self.page.locator('#hotDates .chip').all_inner_texts(), ['今天'])
         hot.locator('[data-hot=zhihu]').click()
         self.assertIn('暂时取不到', self.page.locator('#view-hot .hot-empty').inner_text())
@@ -692,7 +692,7 @@ class SiteBrowserTests(unittest.TestCase):
         names = self.page.locator('#channelRoot > .ch-sec').evaluate_all('es => es.map(e => [e.dataset.ch, e.hidden, e.querySelector(".feed-foot").innerText.trim()])')
         self.assertEqual([n[0] for n in names], ['current', 'finance', 'tech-ai', 'digital', 'tools'])
         self.assertTrue(all(not n[1] for n in names), names)
-        self.assertEqual([n[2] for n in names][1:], ['下一个：科技与 AI', '下一个：数码', '下一个：工具与项目', '内容已结束'])
+        self.assertEqual([n[2] for n in names][1:], ['下一个：科技与 AI', '下一个：数码', '下一个：工具与项目', '没有更多了'])
         self.assertEqual(self.channel_index(), 4, '到底时吸顶标题是最后一个频道')
         self.assertEqual(self.page.locator('#channelRoot [data-end=all]').count(), 1)
 
@@ -788,7 +788,8 @@ class SiteBrowserTests(unittest.TestCase):
             self.assertTrue(button.is_visible(), name)
             bounds = button.bounding_box()
             self.assertGreaterEqual(bounds['x'], right)
-            self.assertGreaterEqual(bounds['width'], 40)
+            self.assertGreaterEqual(bounds['width'], 36)  # DESIGN 第 5 节：顶栏按钮 36×36，热区补到 44
+            self.assertGreaterEqual(button.evaluate("e => parseFloat(getComputedStyle(e, '::after').width)"), 44)
             right = bounds['x'] + bounds['width']
             self.assertLessEqual(right, 320)
         bar.get_by_role('button', name='关闭详情').tap()
@@ -900,7 +901,7 @@ class SiteBrowserTests(unittest.TestCase):
             self.page.locator('#view-favorites .rebang-favorites').evaluate('e => e.scrollTop = e.scrollHeight')
             self.page.wait_for_timeout(150)
         self.assertEqual(rows.count(), 75)
-        self.assertEqual(self.page.locator('#view-favorites [data-end=favorites]').inner_text(), '内容已结束')
+        self.assertEqual(self.page.locator('#view-favorites [data-end=favorites]').inner_text(), '没有更多了')
 
     def test_feature_queue_ctx_and_favorite_slot_only_in_article(self):
         self.stub_features = True
@@ -1687,9 +1688,9 @@ class SiteBrowserTests(unittest.TestCase):
             self.page.emulate_media(color_scheme=theme)
             self.assertEqual(self.page.locator('#platChips').evaluate('e => getComputedStyle(e).backgroundColor'), bg)
             self.assertEqual(self.page.locator('#view-blogger .sub').evaluate('e => [e.clientWidth, e.scrollWidth]'), [390, 390])
-            # 选项 A：手机端头像进头行（32px 眉标），正文与配图全宽，从头像左缘起排
+            # 手机端头像进头行（D 方案头像 40），正文与配图全宽，从头像左缘起排
             av = first.locator('.bl-avatar').bounding_box()
-            self.assertAlmostEqual(av['width'], 32.0, delta=0.5)
+            self.assertAlmostEqual(av['width'], 40.0, delta=0.5)
             self.assertLess(av['y'] + av['height'], first.locator('.bl-content').bounding_box()['y'] + 1)
             self.assertAlmostEqual(first.locator('.bl-content').bounding_box()['x'], av['x'], delta=1.0)
             self.assertTrue(self.page.locator('.tabbar').is_visible())

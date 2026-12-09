@@ -71,6 +71,25 @@ function displaySummary(entry) {
   return entry.translation_summary || entry.summary || '';
 }
 
+/** 命中词品牌蓝加粗：先转义，再按不分大小写的原文位置包 <mark>，不改动文字本身 */
+function highlight(text, query) {
+  const raw = String(text || '');
+  const needle = normalize(query).trim();
+  if (!needle) return esc(raw);
+  const lower = raw.toLowerCase();
+  let out = '', at = 0;
+  for (let i = lower.indexOf(needle); i >= 0; i = lower.indexOf(needle, at)) {
+    out += esc(raw.slice(at, i)) + `<mark>${esc(raw.slice(i, i + needle.length))}</mark>`;
+    at = i + needle.length;
+  }
+  return out + esc(raw.slice(at));
+}
+
+function sourceLine(entry) {
+  const when = L && entry.published_at ? L.fmtWhen(entry.published_at) : '';
+  return [entry.source_name, when].filter(Boolean).join(' · ');
+}
+
 function imageUrl(entry) {
   if (entry.image && typeof entry.image === 'object') return entry.image.url || '';
   return typeof entry.image === 'string' ? entry.image : '';
@@ -124,6 +143,7 @@ function mount(el, ctx) {
   const moreBtn = el.querySelector('[data-search-more]');
   let hits = [];
   let shown = 0;
+  let shownQuery = '';
 
   function appendBatch() {
     if (shown >= hits.length) return;
@@ -131,12 +151,13 @@ function mount(el, ctx) {
     listEl.insertAdjacentHTML('beforeend', hits.slice(shown, next).map((entry) => {
       const img = imageUrl(entry);
       const summary = displaySummary(entry);
-      return `<article class="row-item${img ? '' : ' noimg'}" data-item-id="${esc(entry.id)}" data-search-hit="${esc(entry.id)}" role="button" tabindex="0">
+      // 结果卡：16/600 标题，命中词品牌蓝加粗，下面一行「来源 · 时间」（DESIGN 第 5 节）
+      return `<article class="row-item search-hit${img ? '' : ' noimg'}" data-item-id="${esc(entry.id)}" data-search-hit="${esc(entry.id)}" role="button" tabindex="0">
         ${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async">` : ''}
         <div>
-          <div class="src">${esc(entry.source_name || '')}</div>
-          <h3>${esc(displayTitle(entry))}</h3>
-          ${summary ? `<p class="excerpt">${esc(summary)}</p>` : ''}
+          <h3>${highlight(displayTitle(entry), shownQuery)}</h3>
+          ${summary ? `<p class="excerpt">${highlight(summary, shownQuery)}</p>` : ''}
+          <div class="src">${esc(sourceLine(entry))}</div>
         </div>
       </article>`;
     }).join(''));
@@ -149,6 +170,7 @@ function mount(el, ctx) {
   function render(query, results, loading = false) {
     hits = results;
     shown = 0;
+    shownQuery = query;
     moreBtn.hidden = true;
     el.dataset.searchQuery = query;
     el.dataset.searchCount = String(hits.length);
@@ -157,9 +179,12 @@ function mount(el, ctx) {
     } else if (loading) {
       listEl.innerHTML = '<p class="muted" data-search-loading>正在加载搜索索引…</p>';
     } else if (!hits.length) {
-      listEl.innerHTML = `<p class="muted" data-search-empty>没有找到「${esc(query)}」。</p>`;
+      const empty = L ? L.emptyStateHTML('search', '没找到相关内容', '换个关键词，或者缩短一点再试。',
+        '<button type="button" class="btn-sec" data-search-clear>清空重新搜</button>', 'data-search-empty') : '';
+      listEl.innerHTML = `<p class="sr-only" role="status">没有找到「${esc(query)}」。</p>${empty}`;
     } else {
-      listEl.innerHTML = '';
+      // 分区标题：数黑体 15「找到 N 条」，N 品牌蓝
+      listEl.innerHTML = `<div class="search-sect"><h2 class="sh" data-search-count>找到 <b>${hits.length}</b> 条</h2><span class="rule" aria-hidden="true"></span></div>`;
       appendBatch();
     }
     listEl.parentElement.scrollTop = 0;
@@ -202,6 +227,7 @@ function mount(el, ctx) {
   closeBtn.addEventListener('click', close);
   moreBtn.addEventListener('click', appendBatch);
   listEl.addEventListener('click', (event) => {
+    if (event.target.closest('[data-search-clear]')) { input.value = ''; run(); input.focus(); return; }
     const row = event.target.closest('[data-item-id]');
     if (!row) return;
     const item = entries.find((it) => it.id === row.getAttribute('data-item-id'));
@@ -250,7 +276,7 @@ function mount(el, ctx) {
   };
 }
 
-const api = { match, search, fieldsOf, normalize, mount, loadIndex, HINT, PLACEHOLDER, displayTitle };
+const api = { match, search, fieldsOf, normalize, mount, loadIndex, HINT, PLACEHOLDER, displayTitle, highlight };
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = api;

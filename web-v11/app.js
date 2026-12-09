@@ -502,12 +502,11 @@
 
   /* ---------- 一直往下刷（2026-11-16 22:3x 阿欢）----------
      频道区、博主区各是一条不断的长流：每一段（一个频道 / 一个平台 / 一个博主）滑到底自动加载下一批；
-     这一段全部加载完，出一条「下一个：<名字>」细分隔，紧接着就是下一段，顺序同顶部从左到右；最后一段刷完写「内容已结束」。
+     这一段全部加载完，出一条「下一个：<名字>」细分隔，紧接着就是下一段，顺序同顶部从左到右；最后一段刷完写「没有更多了」。
      频道区和博主区不串。段落顺序靠「闸门」保证：第 i 段只有在第 i-1 段可见且已加载完（或被左右滑 / 点图标直接跳到）时才显示，
      所以下一段永远接在上一段真正的末尾，不会出现在还没加载完的上一段中间。
      平滑：每批 30 条包成一个 .chunk，插进去先正常排版一帧，再加 content-visibility:auto（浏览器记住真实高度，离屏的批不再参与绘制），
      往回滚不会因为估算高度不准而跳。加载只在「哨兵从下方进入视口 1200px 内」时触发，视口上方的段落不会偷偷加载把内容往下推。 */
-  const ENDED = '内容已结束';
   function chunkHTML(rows) { return rows.length ? `<div class="chunk">${rows.join('')}</div>` : ''; }
   function settleChunks(scope) {
     const fresh = $$('.chunk:not(.cv)', scope).filter(el => !el.closest('[hidden]'));   // 还没显示的段落先不加，等它显示、排过版再加
@@ -515,7 +514,7 @@
     requestAnimationFrame(() => requestAnimationFrame(() => fresh.forEach(el => el.classList.add('cv'))));
   }
   function chainFoot(nextName) {
-    return nextName ? `<div class="next-div" data-next-div><span>下一个：<b>${L.esc(nextName)}</b></span></div>` : `<div class="end-hint end-all" data-end="all"><span>${ENDED}</span></div>`;
+    return nextName ? `<div class="next-div" data-next-div><span>下一个：<b>${L.esc(nextName)}</b></span></div>` : L.endHintHTML('all');
   }
   /** 段落闸门：返回每段是否显示。exhausted(i)：第 i 段已经全部加载完；revealed(i)：被直接跳到过 */
   function gateList(n, exhausted, revealed) {
@@ -972,7 +971,7 @@
     const act = (payload.providers || []).find(p => p.id === hotActive) || payload.providers.find(p => p.status === 'ok') || payload.providers[0];
     const note = hotDay && payload.generated_at ? `这是 ${L.fmtDay(hotDay + 'T12:00:00+08:00')} 最后一次抓到的榜单（${L.fmtTime(payload.generated_at)}）` :
       (act && act.status === 'ok' && (act.fetched_at || payload.generated_at) ? `${L.hotShort(act.name)} · 抓取于 ${L.fmtWhen(act.fetched_at || payload.generated_at)}` : '');
-    const end = act && act.status === 'ok' && (act.items || []).length ? `<div class="end-hint end-all" data-end="hot"><span>${ENDED}</span></div>` : '';
+    const end = act && act.status === 'ok' && (act.items || []).length ? L.endHintHTML('hot') : '';
     const prevHotInd = host.querySelector('.hot-tabs')?._lastInd || host._lastHotInd || null;
     host.innerHTML = `${L.hotsearchHTML(payload, hotActive, false, 1000, {dates: hotDatesHTML(), note})}${end}`;
     $$('.hot-list li', host).forEach(li => { const a = li.querySelector('a'); if (a) li.dataset.hid = hotIdOf(a.href); });
@@ -1443,6 +1442,8 @@
     const tgBack = $('#tgBackText');
     if (tgBack) tgBack.hidden = !backToTelegram;
     $('#articleTitle').textContent = it.kind === 'post' ? ((it.blogger && it.blogger.display_name) || '帖子') : (L.display(it).title || '正文');
+    // 顶栏中间写频道名；博主帖写平台名（DESIGN 第 5 节）
+    $('#artCh').textContent = it.kind === 'post' ? L.bloggerPlatformLabel(it.blogger?.platform, platOf(it.blogger?.platform)?.name || '') || '' : L.channelName(it.channel);
     const body = $('#articleBody');
     body.innerHTML = articleHTML(it);
     const slot = body.querySelector('[data-fav-slot]');
@@ -1509,7 +1510,7 @@
       const state = snapshotState;
       const stamp = $('#healthStamp');
       stamp.textContent = state === 'unknown' ? '数据时间未知' :
-        `${state === 'stale' ? '数据已过期 · ' : ''}数据更新于 ${L.fmtFull(timestamp)}（北京时间）`;
+        `${state === 'stale' ? '数据已过期 · ' : ''}数据更新于 ${L.fmtFull(timestamp)}（北京时间）${Array.isArray(healthSnapshot.sources) ? ` · 共 ${healthSnapshot.sources.length} 个来源` : ''}`;
       stamp.hidden = false;
       const overview = $('#healthBody .health-overview[data-healthy-count]');
       if (overview) {
@@ -1641,7 +1642,7 @@
         artItem = null;
         articleGen++;
         closeSheet();
-        $('#articleTitle').textContent = '正在加载…';
+        $('#articleTitle').textContent = '正在加载…'; $('#artCh').textContent = '';
         $('#articleBody').replaceChildren();
       }
       const loading = loadAll(fresh, true);
@@ -2353,7 +2354,12 @@
     try { await loadAll(await getJSON('meta.json', true), false); } catch (e) {
       // 只替换段落区，保留吸顶胶囊条节点（之后刷新成功还要用它）
       $$('#channelRoot > :not(#chBar)').forEach(el => el.remove());
-      $('#channelRoot').insertAdjacentHTML('beforeend', `<p class="muted" style="padding:16px">数据没加载出来（${L.esc(e.message)}）。稍后点右上角刷新再试。</p>`);
+      // 首次加载失败（DESIGN 第 6 节）：浏览器离线显示「网络断开了」，否则「没加载出来」；两个按钮都只是重新拉一遍数据，和右上角刷新一样
+      const offline = navigator.onLine === false;
+      $('#channelRoot').insertAdjacentHTML('beforeend', offline
+        ? L.emptyStateHTML('offline', '网络断开了', '连上网后点下面的按钮重新加载。', '<button type="button" class="btn-pri" data-boot-retry>重新连接</button>', `title="${L.esc(e.message)}"`)
+        : L.emptyStateHTML('error', '没加载出来', '稍后再试；一直不行就去来源健康看看。', '<button type="button" class="btn-pri" data-boot-retry>重试</button>', `title="${L.esc(e.message)}"`));
+      $('#channelRoot [data-boot-retry]').onclick = doRefresh;
       $('#app').removeAttribute('aria-busy'); return;
     }
     stampRefresh(new Date(builtAtMs()));

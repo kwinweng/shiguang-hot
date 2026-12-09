@@ -2,7 +2,8 @@
 (function (root) {
   'use strict';
   const node = typeof module !== 'undefined' && module.exports;
-  const {esc, fmtFull} = node ? require('./lib.js') : root.RebangLib;
+  const Lib = node ? require('./lib.js') : root.RebangLib;
+  const {esc, fmtFull} = Lib;
   const LABELS = {ok: '正常', failed: '失败', login_expired: '登录失效', stale: '断更', empty: '无新稿',
     not_configured: '未配置', unknown: '状态未知', disabled: '已停用'};
   const ORDER = ['login_expired', 'failed', 'stale', 'empty', 'not_configured', 'unknown', 'disabled', 'ok'];
@@ -20,6 +21,21 @@
     login_expired: ['登录已失效，需要重新登录', '微博需要重新登录', '微信读书需要重新登录'],
     not_configured: ['尚未配置账号'],
   };
+  // 三块统计和状态方块（DESIGN 第 5 节）：需处理 = 失败 + 登录失效，变慢 = 断更，正常 = 正常；
+  // 其余 4 种不计入统计，方块用中性灰底 + 时间图标。每种归类的图标形状都不同，不只靠颜色区分。
+  const TONE = {login_expired: 'bad', failed: 'bad', stale: 'warn', ok: 'ok'};
+  const TONE_ICON = {bad: 'fail', warn: 'warn', ok: 'ok', other: 'history'};
+  const toneOf = status => TONE[status] || 'other';
+  function statusMark(status) {
+    const tone = toneOf(status);
+    return `<span class="health-mark" data-tone="${tone}" aria-hidden="true">${Lib.icon(TONE_ICON[tone])}</span>`;
+  }
+  function statsHTML(groups) {
+    const n = keys => keys.reduce((sum, k) => sum + (groups[k]?.length || 0), 0);
+    const cells = [['ok', '正常', n(['ok'])], ['warn', '变慢', n(['stale'])], ['bad', '需处理', n(['login_expired', 'failed'])]];
+    return `<div class="health-stats" role="group" aria-label="来源状态统计">${cells.map(([tone, label, count]) =>
+      `<div class="health-stat" data-tone="${tone}"><b class="sh">${count}</b><span>${label}</span></div>`).join('')}</div>`;
+  }
   const STALE_SNAPSHOT_MS = 3 * 60 * 60 * 1000; // 每小时发布，给连续延迟留出余量
   // 只认带时区的 ISO 时间；缺时区的字符串各浏览器解读不一，按未知处理。
   // 日期还要逐项核对：2 月 30 日这类不存在的日子，Date.parse 会悄悄挪到下个月。
@@ -83,8 +99,10 @@
     if (row.reason && !REPEATED_REASONS[status]?.includes(row.reason)) meta.push(esc(row.reason));
     if (isCount(row.run_count)) meta.push(`本轮 ${row.run_count} 条`);
     if (isCount(row.count) && (row.count > 0 || isCount(row.run_count))) meta.push(`最近 ${row.count} 条`);
+    // 行数据带平台（博主平台行）时，原因前放 14 的单色平台图标；没有就不放
+    const plat = !account && Lib.platformKey && Lib.platformKey(row.id) ? Lib.platformIcon(row.id, 14, 'mono') : '';
     return `<div class="health-row-head"><div><b class="${name}">${esc(row.name)}</b>${tag}</div>${rowTime(row, now)}</div>
-      ${meta.length ? `<p class="health-meta">${meta.join(' · ')}</p>` : ''}`;
+      ${meta.length || plat ? `<p class="health-meta">${plat}${meta.join(' · ')}</p>` : ''}`;
   }
 
   function section(status, rows, initial) {
@@ -106,7 +124,7 @@
           const accounts = Array.isArray(row.accounts) ? row.accounts.map(a => render(a, true)).filter(Boolean) : [];
           const details = accounts.length ? `<details class="health-accounts"><summary>查看 ${accounts.length} 个账号</summary>
             <ul>${Object.values(healthSections(accounts)).flat().map(a => a.html).join('')}</ul></details>` : '';
-          return {...row, html: `<li class="health-row">${body}${details}</li>`};
+          return {...row, html: `<li class="health-row">${statusMark(statusKey(row.status))}<div class="health-row-main">${body}${details}</div></li>`};
         }
       } catch { /* 不让单条展示数据阻断整个看板。 */ }
       damaged = true;
@@ -123,7 +141,7 @@
     const summary = issues
       ? `<button type="button" data-health-filter="issues" aria-pressed="true"><b>${issues} 个来源需处理</b> · ${good} 正常</button>`
       : !good ? '<b>暂无启用的来源</b>' : stale || warning ? `<b>${good} 个可用来源记录为正常</b>` : `<b>${good} 个来源全部正常</b>`;
-    return `<div class="health-controls">
+    return `${statsHTML(groups)}<div class="health-controls">
       ${warning}
       <p class="health-overview" data-overview="${stale || warning ? 'warning' : initial}"${!issues && good ? ` data-healthy-count="${good}"` : ''}>${summary}</p>
       <div class="health-filters" role="group" aria-label="按来源状态筛选">${Object.entries(groups).map(([status, sources]) =>
@@ -133,7 +151,7 @@
     ${Object.entries(groups).map(([status, sources]) => section(status, sources, initial)).join('')}`;
   }
 
-  const api = {healthSections, elapsed, snapshotFreshness, healthHTML, timeMs: date};
+  const api = {healthSections, elapsed, snapshotFreshness, healthHTML, statsHTML, toneOf, timeMs: date};
   if (node) module.exports = api;
   else root.RebangHealth = api;
 })(typeof window !== 'undefined' ? window : globalThis);

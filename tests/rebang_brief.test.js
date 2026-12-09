@@ -219,7 +219,8 @@ test('设计底线：简报正常态与空态不再出现旧文案，频道要�
   const html = Brief.briefHTML(SAMPLE_INDEX, SAMPLE_DOC, '2026-12-07');
   assert.doesNotMatch(html, OLD_COPY);
   assert.doesNotMatch(html, /channel-num|channel-go|>01</);
-  assert.match(html, /id="ovDateLabel">2026年12月7日 · 星期一</);
+  assert.match(html, /id="ovDateLabel"><span class="sr-only">2026年12月7日 · 星期一<\/span>/, '完整日期留给读屏');
+  assert.match(html, /<span class="ov-day sh" aria-hidden="true">07<\/span>/, 'D 方案：数黑体 44 日号');
   assert.match(html, /每天早上更新，可回看最近 7 天/);
   assert.match(html, /data-brief-back>返回频道</);
   assert.doesNotMatch(Brief.briefHTML(SAMPLE_INDEX, null, null), OLD_COPY);
