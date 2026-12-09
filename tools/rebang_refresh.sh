@@ -1,5 +1,5 @@
 #!/bin/sh
-# 拾光资讯 v11 定时刷新（不需要任何 token / 模型）：
+# 拾光资讯 v11 定时刷新（只有可选的每日简报用模型 key，没有则降级）：
 #   t.me 附加信息 → TG/RSS/官方源入库 → 热搜 + 按日归档 → 博主（博客、公众号、即刻、YouTube；微博未配置时只记录状态；X 只读 var/rebang/x-dump 里已有的转储）
 #   → 翻译缓存回填（入库时自动查 var/rebang/translate/cache.json）→ 建站 site-v11/
 # 幂等、加锁，可每 30 分钟跑一次。任何一步失败：保留上一份数据继续往下走；建站失败则不替换 site-v11。发布由 Mini 负责。
@@ -61,7 +61,18 @@ bloggers() {
         --weibo-cookie-file "$weibo_cookie" --weibo-output "$weibo_out" --translate-engine cache
 }
 brief() {
-    "$PY" -m rebang.brief --in var/rebang/in --archive-dir var/rebang/brief-archive \
+    # 与本机翻译任务读同一个 key 文件、用同一套私有文件校验；key 只进简报进程的环境，不进参数、日志和其他步骤。
+    # 文件缺失、为空或不合规时保持原环境（发布器里没有 key），由 rebang.brief 记 api_key_missing 降级。
+    brief_key=$("$PY" -c '
+import sys
+from rebang.private_file import PrivateFileError, read_private
+try:
+    print(read_private(sys.argv[1]).strip())
+except PrivateFileError as exc:
+    sys.exit(f"brief key file rejected: {exc.code}")
+' "${HOME:-}/.config/rebang/deepseek-api-key") || brief_key=''
+    REBANG_TRANSLATE_API_KEY=${brief_key:-${REBANG_TRANSLATE_API_KEY-}} \
+        "$PY" -m rebang.brief --in var/rebang/in --archive-dir var/rebang/brief-archive \
         --state-dir var/rebang/brief-state --log var/rebang/logs/brief.jsonl
 }
 build() {
