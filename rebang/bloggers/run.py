@@ -297,6 +297,9 @@ def _platform_x_inbox(platform, fetched_at, opts, now, prev_items):
     rows, items = [], []
     for account in platform['accounts']:
         handle = account['handle']
+        if not error and handle not in checked:
+            # 过渡期：最新合格包还是旧 16 号名单，新号尚未接入，不出行也不算失败（同 main 输出）。
+            continue
         got = posts.get(handle, [])
         if error or not checked[handle]:
             code = error or 'x_dump_error'

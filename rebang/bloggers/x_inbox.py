@@ -250,7 +250,7 @@ def _expand_links(text, links):
     return SHORT_LINK.sub(lambda m: links.get(m.group(0), m.group(0)), text) if links else text
 
 
-def _read_package(directory, name, hour, handles):
+def _read_package(directory, name, hour, handles, rosters):
     flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
     fd = os.open(name, flags, dir_fd=directory)
     with os.fdopen(fd, 'rb') as stream:
@@ -276,7 +276,8 @@ def _read_package(directory, name, hour, handles):
             if handle is None or handle in observed:
                 raise ValueError('unknown or repeated handle')
             observed[handle] = key == 'checked_handles'
-    if len(observed) != len(handles):
+    # checked ∪ failed must equal one whole roster exactly (the full list, or the transitional legacy list).
+    if set(observed) not in rosters:
         raise ValueError('incomplete handle coverage')
     rows = batch.get('posts')
     if not isinstance(rows, list):
@@ -318,7 +319,7 @@ def _read_package(directory, name, hour, handles):
     return stamp, observed, posts
 
 
-def _packages(path, now, handles):
+def _packages(path, now, handles, rosters):
     """Yield fully checked packages from newest hour to oldest, with failure codes."""
     try:
         directory = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
@@ -335,7 +336,7 @@ def _packages(path, now, handles):
         while hour >= oldest:
             name = hour.strftime('x-posts-%Y%m%dT%H00Z.json')
             try:
-                made, checked, rows = _read_package(directory, name, hour, handles)
+                made, checked, rows = _read_package(directory, name, hour, handles, rosters)
                 if made < now - AGE:
                     yield made, {}, {}, 'x_dump_stale'
                 elif made <= now + CLOCK_SKEW:
@@ -395,6 +396,9 @@ def read_inbox(path, platform, now, fetched_at, limit, cached):
     """Validate whole packages, select globally by native ID, then rank per author."""
     now = now.astimezone(timezone.utc)
     handles = {a['handle'].lower(): a['handle'] for a in platform['accounts']}
+    rosters = [frozenset(handles.values())]
+    if platform.get('inbox_legacy_handles') is not None:
+        rosters.append(frozenset(handles[h.lower()] for h in platform['inbox_legacy_handles']))
     remaining_cache = _index_cache(cached, handles)
     stamp, stale_stamp, observed, reason = None, None, {}, 'x_dump_missing'
     successes, seen = {}, set()
@@ -404,7 +408,7 @@ def read_inbox(path, platform, now, fetched_at, limit, cached):
         for handle, candidates in winners.items():
             winners[handle] = nlargest(limit, candidates, key=lambda entry: entry[1].order_key(entry[0]))
 
-    for made, checked, rows, error in _packages(path, now, handles):
+    for made, checked, rows, error in _packages(path, now, handles, rosters):
         if error == 'x_dump_stale':
             if reason == 'x_dump_missing':
                 stale_stamp, reason = made, error
