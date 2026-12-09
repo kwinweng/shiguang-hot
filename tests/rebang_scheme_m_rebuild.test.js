@@ -109,11 +109,11 @@ test('差距 5：电报卡评论数只出现一次（底部互动栏），无「
 });
 
 test('差距 6：白底多图每格内描边 + 5px 间距；零互动短帖紧凑尾行；标题与正文 6px', () => {
-  assert.match(css, /\.media-grid\{margin-top:10px;display:grid;gap:5px\}/);
-  assert.match(css, /\.media-grid \.cell\{[^}]*border-radius:10px;border:1px solid var\(--media-line\)/);
+  assert.match(css, /\.media-grid\{margin-top:10px;display:grid;gap:6px\}/, 'D 方案：多图间距 6');
+  assert.match(css, /\.media-grid \.cell\{[^}]*border-radius:12px;border:1px solid var\(--media-line\)/, 'D 方案：多图圆角 12');
   assert.match(css, /--media-line:rgba\(15,23,42,\.07\)/);
   assert.match(css, /--media-line:rgba\(255,255,255,\.08\)/);
-  assert.match(css, /\.act-bar\.slim\{margin-top:6px;min-height:30px\}/);
+  assert.match(css, /\.act-bar\.slim\{margin-top:10px;min-height:30px\}/, 'D 方案：卡片底部一行与正文间距 10');
   assert.match(css, /\.brow \.b-title\{margin:0 0 6px;font-size:17px;line-height:25px;font-weight:700/, 'D 方案：卡片标题 17/25/700');
   const shortX = L.postRowHTML(SAMPLES.oneLineX, 'X');
   assert.match(shortX, /class="act-bar slim"/);

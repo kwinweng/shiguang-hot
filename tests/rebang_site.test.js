@@ -123,8 +123,8 @@ test('热搜块：分家 tab，默认第一家成功的，前 10 条 + 展开', 
   assert.match(html, /data-hot="baidu" aria-selected="true" class="on"/);
   assert.equal((html.match(/<li>/g) || []).length, 10);
   assert.match(html, /<span class="rk pin-rk" aria-label="置顶"><svg class="ico ico-top"[^]*?<\/svg><\/span><span class="t">置顶条<\/span><span class="lbl pin">置顶<\/span>/);
-  assert.match(html, /<span class="rk hi">2<\/span>/);
-  assert.match(html, /<span class="rk">4<\/span>/);
+  assert.match(html, /<span class="rk sh hi">2<\/span>/, 'D 方案：数黑体排名，前三品牌蓝');
+  assert.match(html, /<span class="rk sh">4<\/span>/);
   assert.match(html, /<b>百度<\/b><small>12 条<\/small>/);
   assert.match(html, /data-hot="baidu"[^>]*><span class="pl pl-tile" data-pl="baidu" style="width:18px;height:18px;[^"]*" aria-hidden="true"><svg [^>]*><g /, '热搜平台切换：名字前放 18 的平台色块');
   for (const id of ['zhihu', 'bilibili']) assert.match(html, new RegExp(`data-pl="${id}"`));

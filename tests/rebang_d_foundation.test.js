@@ -186,14 +186,14 @@ test('全站没有 Lucide；除 app.css 令牌、平台图标配置和 theme-col
 
 test('字号：网页里没有 12px 及以下的字（只有底栏文字和「译」角标可用 11）；卡片标题 17/700、摘要 14', () => {
   const small = [];
-  for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+  for (const m of css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     for (const f of m[2].matchAll(/font-size:(\d+(?:\.\d+)?)px/g)) {
       if (Number(f[1]) < 13) small.push(`${m[1].trim()} ${f[1]}`);
     }
   }
-  assert.deepEqual(small, ['.tabbar button b 11']);
+  assert.deepEqual(small.sort(), ['.tabbar button b 11', '.tag.mt-badge 11']);
   assert.match(css, /\.feed-row h3\{margin:0;font-size:17px;line-height:25px;font-weight:700;/);
-  assert.match(css, /\.feed-row \.sum\{margin:6px 0 0;font-size:14px;line-height:22px;/);
+  assert.match(css, /\.feed-row \.sum\{margin:4px 0 0;font-size:14px;line-height:22px;[^}]*-webkit-line-clamp:2;/, '摘要 14/22，最多 2 行');
   assert.match(css, /\.brow \.b-title\{margin:0 0 6px;font-size:17px;line-height:25px;font-weight:700;/);
   assert.match(css, /\.f-meta\{[^}]*font-size:13px/);
 });

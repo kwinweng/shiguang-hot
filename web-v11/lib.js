@@ -253,6 +253,19 @@
     return `<span class="pl pl-${shape}${cls ? ' ' + esc(cls) : ''}" data-pl="${key}" style="width:${n}px;height:${n}px${vars}" aria-hidden="true">` +
       `<svg viewBox="0 0 24 24" fill="currentColor" style="width:${fill}%;height:${fill}%">${p.svg}</svg></span>`;
   }
+  /** 空状态（DESIGN 第 6 节）：31828 灰白插画 210（暗色由 CSS 反相）、数黑体 20 标题（字库外整段系统粗体）、14 两行说明、最多一个按钮。
+   *  kind：fav / search / offline / error；button 是已经拼好的按钮 HTML。 */
+  const EMPTY_ART = {fav: 'empty', search: 'search', offline: 'offline', error: 'error'};
+  function emptyStateHTML(kind, title, text, button = '', attrs = '') {
+    const art = Object.prototype.hasOwnProperty.call(EMPTY_ART, kind) ? EMPTY_ART[kind] : 'empty';
+    return `<div class="empty-state" data-empty="${esc(kind)}"${attrs ? ' ' + attrs : ''}><img class="empty-art" src="empty/${art}.png" alt="" width="210" height="210" decoding="async">` +
+      `<h3 class="${shClass(title)}">${esc(title)}</h3><p>${esc(text)}</p>${button}</div>`;
+  }
+  /** 列表到底：插画缩小版 120 + 一行「没有更多了」，不放按钮 */
+  const LIST_END = '没有更多了';
+  function endHintHTML(where) {
+    return `<div class="end-hint end-all" data-end="${esc(where)}"><img class="end-art" src="empty/end.png" alt="" width="120" height="120" decoding="async"><span>${LIST_END}</span></div>`;
+  }
   /** 数黑体子集里的字（tools/build_shuhei_subset.py 生成字体时会核对这一行）。 */
   const SHUHEI_CHARS = '0123456789一三主了二五健光六关内出到加博周四容康开找报拾搜收断日最月有条来每没源热相简络网藏讯资载过近还';
   /** 标题能不能整段用数黑体：有一个字不在子集里，整段回退系统粗体，不在一个词里混排两种字体。 */
@@ -288,6 +301,8 @@
     });
   }
   function sourceTone(item) { return sourceTones[item.source_id] || avatarTone(item.source_name); }
+  /** 频道显示名（文章详情顶栏用）；不认识的频道返回空串 */
+  function channelName(slug) { return Object.prototype.hasOwnProperty.call(channelNames, slug) ? channelNames[slug] : ''; }
   function setSourcePlatforms(channels) {
     assignSourceTones(channels);
     sourcePlatforms = {};
@@ -516,7 +531,7 @@
       body = `<p class="hot-empty" data-state="${esc(active.status)}">${esc(active.name)}${HOT_FAIL}</p>`;
     } else {
       const rows = expanded ? active.items : active.items.slice(0, limit);
-      body = `<ol class="hot-list">${rows.map(e => `<li><a href="${esc(e.url)}" target="_blank" rel="noopener"><span class="rk${e.pinned ? ' pin-rk' : (Number(e.rank) <= 3 ? ' hi' : '')}"${e.pinned ? ' aria-label="置顶"' : ''}>${e.pinned ? icon('top') : esc(e.rank)}</span><span class="t">${esc(e.title)}</span>${hotLabel(e)}</a></li>`).join('')}</ol>` +
+      body = `<ol class="hot-list">${rows.map(e => `<li><a href="${esc(e.url)}" target="_blank" rel="noopener"><span class="rk${e.pinned ? ' pin-rk' : ` ${shClass(String(e.rank))}${Number(e.rank) <= 3 ? ' hi' : ''}`}"${e.pinned ? ' aria-label="置顶"' : ''}>${e.pinned ? icon('top') : esc(e.rank)}</span><span class="t">${esc(e.title)}</span>${hotLabel(e)}</a></li>`).join('')}</ol>` +
         (active.items.length > limit ? `<button type="button" class="hot-more" data-hot-more="${expanded ? 0 : 1}">${expanded ? '收起' : `展开全部 ${active.items.length} 条`}</button>` : '');
     }
     const note = opts.note != null ? opts.note : (active.fetched_at ? `${hotShort(active.name)} · 抓取于 ${fmtWhen(active.fetched_at)}` : '');
@@ -1006,7 +1021,7 @@
 
   const Lib = {TZ, NO_SUMMARY, NO_BODY, BODY_PENDING, HOT_FAIL, esc, beijingDate, fmtTime, fmtListTime, fmtWhen, fmtFull, dayLabel, fmtDay, fmtRefreshed, fmtN, display, articleBlocks, isWebNews, thumbOk, coverOk, tinyImage, imageSize, rememberImageSize, sourceTone, excerpt, setSourcePlatforms,
     CHANNEL_ICONS, channelIconKey, channelIcon, PLATFORM_ICONS, platformKey, platformIcon, SHUHEI_CHARS, shuheiOk, shClass, ICON_PATHS, avatarTone,
-    tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, isBloggerForward, postQuote, refsHTML, linkify, safeHttpUrl, splitTitleText, forwardChainHTML, bloggerFaceHTML, platformStaleNote, postDetailHTML, blocksHTML, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, bloggerPlatformLabel, comparePosts, xCommentsHTML, hotCommentHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry};
+    tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, isBloggerForward, postQuote, refsHTML, linkify, safeHttpUrl, splitTitleText, forwardChainHTML, bloggerFaceHTML, platformStaleNote, postDetailHTML, blocksHTML, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, bloggerPlatformLabel, channelName, emptyStateHTML, endHintHTML, LIST_END, comparePosts, xCommentsHTML, hotCommentHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry};
   if (typeof module !== 'undefined' && module.exports) module.exports = Lib;
   else root.RebangLib = Lib;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -224,7 +224,7 @@ class SchemeMPr2BrowserTests(unittest.TestCase):
 
         # 2. 空收藏页文案准确提及卡片右下角收藏按钮
         page.locator('.desk-nav [data-desk-view="favorites"]').click()
-        empty_txt = page.locator('.fav-empty[data-favorites-empty]').inner_text()
+        empty_txt = page.locator('.empty-state[data-favorites-empty]').inner_text()
         self.assertIn('卡片右下角收藏按钮', empty_txt)
         self.assertFalse(page.locator('[data-favorites-note]').is_visible(), '空态时同一段说明只出现一次')
 
