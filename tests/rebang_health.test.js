@@ -41,7 +41,7 @@ test('health counts each source once and shows fixed recovery advice by group', 
   const rows = ['login_expired', 'failed', 'stale', 'not_configured', 'ok'].map(status => row(status, status));
   rows[0].accounts = [row('ok', '健康账号'), row('login_expired', '失效账号')];
   const html = H.healthHTML(rows, base);
-  assert.match(html, /4 个来源需处理.*1 正常/);
+  assert.match(html, /4 个来源不正常.*1 正常/);
   assert.match(html, /data-health-filter="issues" aria-pressed="true"/);
   assert.doesNotMatch(html, /data-health-filter="all"/);
   for (const [status, label] of Object.entries({ok: '正常', failed: '失败', login_expired: '登录失效', stale: '断更', not_configured: '未配置'})) {
@@ -78,7 +78,7 @@ test('health skips malformed sources and accounts while showing one warning', ()
     ...row('stale', '有效平台'), accounts: [null, false, row('stale', '有效账号'), {}],
   }, {...row('failed', '另一平台'), accounts: 'bad'}];
   const html = H.healthHTML(rows, base);
-  assert.match(html, /2 个来源需处理.*1 正常/);
+  assert.match(html, /2 个来源不正常.*1 正常/);
   assert.match(html, /查看 1 个账号/);
   assert.match(html, /有效账号/);
   assert.match(html, /另一平台/);

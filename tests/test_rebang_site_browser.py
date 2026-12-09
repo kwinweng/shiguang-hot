@@ -140,7 +140,7 @@ class SiteBrowserTests(unittest.TestCase):
         with self.page.expect_request('**/data/health.json*'):
             self.open('#/health')
         dialog = self.page.get_by_role('dialog', name='来源健康')
-        dialog.get_by_role('button', name='6 个来源需处理', exact=False).wait_for()
+        dialog.get_by_role('button', name='6 个来源不正常', exact=False).wait_for()
         self.assertEqual(dialog.locator('.health-name').all_text_contents()[:4], ['微博', '电报', 'X', 'BBC World'])
         self.assertEqual(dialog.locator('.health-age').first.inner_text(), '2 天前')
         self.assertIn('2026年11月13日 15:00', dialog.locator('.health-age').first.get_attribute('title'))
@@ -160,7 +160,7 @@ class SiteBrowserTests(unittest.TestCase):
         requested = []
         self.page.on('request', lambda request: requested.append(request.url))
         self.open()
-        entry = self.page.get_by_role('link', name='来源状态，6 个来源需处理')
+        entry = self.page.get_by_role('link', name='来源状态，6 个来源不正常')
         self.assertTrue(entry.is_visible())
         self.assertEqual(entry.get_attribute('href'), '#/health')
         self.assertFalse(any('/data/health.json' in url for url in requested))
@@ -174,7 +174,7 @@ class SiteBrowserTests(unittest.TestCase):
         total = len(snapshot['sources'])
         self.assertEqual(filters.get_by_role('button').all_text_contents(),
                          ['登录失效 1', '失败 1', '断更 2', '无新稿 1', '未配置 1', '已停用 1', f'正常 {total - 7}'])
-        self.assertEqual(dialog.locator('.health-overview').inner_text(), f'6 个来源需处理 · {total - 7} 正常')
+        self.assertEqual(dialog.locator('.health-overview').inner_text(), f'6 个来源不正常 · {total - 7} 正常')
         overview = dialog.locator('.health-overview button')
         self.assertEqual(overview.get_attribute('aria-pressed'), 'true')
         self.assertFalse(dialog.locator('[data-health-group="ok"]').evaluate('e => e.open'))

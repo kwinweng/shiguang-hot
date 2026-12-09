@@ -136,10 +136,11 @@
     const groups = healthSections(rows);
     const good = groups.ok?.length || 0;
     const disabled = groups.disabled?.length || 0;
+    // 摘要行按「正常、已停用以外」计数，和统计块的「需处理」（失败 + 登录失效）口径不同，所以用「不正常」，不在同一页出现两个口径的「需处理」
     const issues = rows.length - good - disabled;
     const initial = issues ? 'issues' : good ? 'ok' : 'disabled';
     const summary = issues
-      ? `<button type="button" data-health-filter="issues" aria-pressed="true"><b>${issues} 个来源需处理</b> · ${good} 正常</button>`
+      ? `<button type="button" data-health-filter="issues" aria-pressed="true"><b>${issues} 个来源不正常</b> · ${good} 正常</button>`
       : !good ? '<b>暂无启用的来源</b>' : stale || warning ? `<b>${good} 个可用来源记录为正常</b>` : `<b>${good} 个来源全部正常</b>`;
     return `${statsHTML(groups)}<div class="health-controls">
       ${warning}

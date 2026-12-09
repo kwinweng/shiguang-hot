@@ -1502,7 +1502,7 @@
       count.textContent = warning || (needsAttention ? issues : '');
       count.hidden = !needsAttention;
       if (warning) entry.setAttribute('aria-label', `来源状态，${warning}`);
-      else if (known) entry.setAttribute('aria-label', needsAttention ? `来源状态，${issues} 个来源需处理` : '来源状态，全部健康');
+      else if (known) entry.setAttribute('aria-label', needsAttention ? `来源状态，${issues} 个来源不正常` : '来源状态，全部健康');
       else entry.removeAttribute('aria-label');
     }
     if (openSnapshot) {

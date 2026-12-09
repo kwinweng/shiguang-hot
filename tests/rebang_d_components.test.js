@@ -59,3 +59,12 @@ test('收藏选中态：卡片 34×30 圆角 10、浮条 40×40 圆角 12，都�
   assert.match(css, /\.d-bar button\.faved\{width:40px;padding:0;color:var\(--primary\);background:var\(--accent\)\}/);
   assert.match(css, /\.d-bar button\{[^}]*height:40px;[^}]*border-radius:12px/);
 });
+
+test('来源健康：同一页只出现一个口径的「需处理」（统计块），摘要行写「不正常」', () => {
+  const rows = ['failed', 'stale', 'empty', 'not_configured', 'ok'].map((status, i) => ({id: `s${i}`, name: `来源 ${i}`, status}));
+  const html = H.healthHTML(rows, Date.parse('2026-12-08T02:30:00Z'));
+  const text = html.replace(/<[^>]+>/g, ' ');
+  assert.equal((text.match(/需处理/g) || []).length, 1, text);
+  assert.match(html, /<b class="sh">1<\/b><span>需处理<\/span>/);
+  assert.match(html, /<b>4 个来源不正常<\/b> · 1 正常/);
+});
