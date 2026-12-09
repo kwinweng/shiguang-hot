@@ -308,7 +308,8 @@ def expand_short_links(text, w, quote_shown=False):
 
 def _post_text(raw, w, quote_shown=False):
     """一段微博正文：短链展开 → 表情 → 空白整理。"""
-    return _clean(emoticons(expand_short_links(_ZW.sub('', raw or ''), w, quote_shown)))
+    # 先换表情再展开短链：展开后的真实网址里的 [..] 不能被当成表情改掉
+    return _clean(expand_short_links(emoticons(_ZW.sub('', raw or '')), w, quote_shown))
 
 
 def _int(value):
@@ -388,7 +389,9 @@ def _quote(rt, longtext=None):
     rt_mid = rt.get('mblogid')
     raw_lt = (longtext or {}).get(rt_mid) if rt_mid else None
     full = raw_lt if isinstance(raw_lt, str) and raw_lt else ''
-    text = _post_text(full or rt.get('text_raw') or '', rt)
+    raw_text = full or rt.get('text_raw') or ''
+    # 原帖正文只有视频短链时，删完是空的；引用框（作者、原帖链接、视频归属）不能因此消失，回退到原文
+    text = _post_text(raw_text, rt) or _clean(emoticons(raw_text))
     if not (user.get('screen_name') and user.get('idstr') and text and rt_mid):
         return None   # 原帖被删 / 无正文 / 拿不全：不画引用框（无正文原帖的媒体继续放外层）
     moment = parse_time(rt.get('created_at'))

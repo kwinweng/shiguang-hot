@@ -338,7 +338,8 @@ def content_blocks(html):
     node = BeautifulSoup(html, 'html.parser').find(id='js_content')
     if node is None:
         return [], ''
-    blocks = html_blocks(node.decode_contents(), 'https://mp.weixin.qq.com/', wechat=True)
+    # 不用 wechat=True：那是去 Wechat2RSS 加的头和封面，#js_content 里没有，开了会误删以「原创」开头或带日期的真实首段
+    blocks = html_blocks(node.decode_contents(), 'https://mp.weixin.qq.com/')
     return blocks, (blocks_text(blocks) if blocks else '')
 
 

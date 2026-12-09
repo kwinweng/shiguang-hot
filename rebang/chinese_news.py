@@ -1154,6 +1154,27 @@ def _public_discussion(container, *, strict=True, blogger_quote=None, replace_qu
         container['media'] = _clean_media_list(container['media'])
 
 
+_CHAIN_HEAD = re.compile(r'^(?://@|回复@)[^\s:：/@]{1,30}[:：]\s*')
+_LATIN_WORD = re.compile(r'[A-Za-z]+')
+
+
+def _public_forward_chain(chain, *, strict):
+    """微博转发链按行（每段 //@某人: 或 回复@某人:）判定：昵称不参与判定；短词（≤3 个拉丁词）、纯表情放行；
+    只去掉真正未译的外文长句那一段，其余段照常上架。链没有翻译步骤，所以不能整条一刀切。"""
+    if not isinstance(chain, str):
+        return ''
+    check = _public_optional if strict else _native_optional
+    kept = []
+    for line in chain.split('\n'):
+        if not line.strip():
+            continue
+        head = _CHAIN_HEAD.match(line)
+        content = line[head.end():] if head else line
+        if check(content) or len(_LATIN_WORD.findall(_URL.sub('', content))) <= 3:
+            kept.append(line)
+    return '\n'.join(kept)
+
+
 def _complete_translation(item, tr, title, summary, source_body, source_summary, source_blocks):
     is_tg = item.get('kind') == 'post' and (item.get('blogger') or {}).get('platform') == 'telegram'
     cmp_body = _comparison_text(source_body)
@@ -1388,10 +1409,12 @@ def site_item(item):
     if isinstance(out.get('blogger'), dict):
         out['blogger'] = _fields(out['blogger'], 'platform', 'handle', 'display_name', 'avatar', 'avatar_local',
                                  'verified', 'metrics', 'media', 'quote', 'comments', 'forward_chain')
-        chain = out['blogger'].get('forward_chain')
-        if 'forward_chain' in out['blogger'] and not (
-                isinstance(chain, str) and chain.strip() and (_public_optional if strict else _native_optional)(chain)):
-            out['blogger'].pop('forward_chain')
+        if 'forward_chain' in out['blogger']:
+            chain = _public_forward_chain(out['blogger']['forward_chain'], strict=strict)
+            if chain:
+                out['blogger']['forward_chain'] = chain
+            else:
+                out['blogger'].pop('forward_chain')
     if isinstance(out.get('tg'), dict):
         out['tg'] = _fields(out['tg'], 'views', 'views_label', 'reactions', 'comments_total', 'comments',
                             'media', 'video_unavailable', 'fetched_at')

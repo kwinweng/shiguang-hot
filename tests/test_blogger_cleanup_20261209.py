@@ -248,3 +248,65 @@ def test_g2_single_paragraph_body_stays_plain_text():
     posts, _ = weread.wechat_posts(_wechat_account(), _platform('wechat'), NOW.isoformat(), {'vid': '1', 'skey': 'k'},
                                    get=_cover_get, get_text=lambda url, session=None: html)
     assert posts[0]['body'] == '只有一段。' and 'blocks' not in posts[0]
+
+
+# ---------- R1 复核修复 ----------
+
+@pytest.mark.parametrize('outer', ['转发微博', '太好看了', ''])
+def test_r1_b1_quote_whose_text_is_only_video_link_keeps_quote(outer):
+    rt = _rt('http://t.cn/VIDEO01', page_info=VIDEO_PAGE,
+             url_struct=[{'short_url': 'http://t.cn/VIDEO01', 'page_id': '1034:77', 'long_url': 'https://video.weibo.com/x'}])
+    item, = _map(_wb(outer, retweeted_status=rt))
+    q = item['blogger']['quote']
+    assert q is not None and q['handle'] == '2222' and q['display_name'] == '原作者'
+    assert q['url'] == 'https://weibo.com/2222/RtOrig1' and q['text']
+    assert q['media'][0]['type'] == 'video' and item['blogger']['media'] == []
+    if outer in ('转发微博', ''):
+        assert q['kind'] == 'forward' and item['body'] == ''
+    else:
+        assert 'kind' not in q and item['body'] == '太好看了'
+    assert validate_item(item) == []
+
+
+def test_r1_b1_quote_with_text_and_video_link_still_drops_link():
+    rt = _rt('原帖说明 http://t.cn/VIDEO01', page_info=VIDEO_PAGE)
+    item, = _map(_wb('看看', retweeted_status=rt))
+    assert item['blogger']['quote']['text'] == '原帖说明'
+
+
+@pytest.mark.parametrize('raw, want', [
+    ('说得对//@bob:good', '//@bob:good'),
+    ('说得对//@bob:[赞]', '//@bob:👍'),
+    ('同意//@keso:iPhone 17 Pro Max 不错//@bob:OK', '//@keso:iPhone 17 Pro Max 不错\n//@bob:OK'),
+    ('回复@alice:嗯//@alice:lol 😂', '回复@alice:\n//@alice:lol 😂'),
+    ('好//@甲:中文的话//@someone:This is a long untranslated English sentence about things.', '//@甲:中文的话'),
+    ('好//@bob:https://example.com/a/very/long/path/with/many/words/in/it', '//@bob:https://example.com/a/very/long/path/with/many/words/in/it'),
+])
+def test_r1_b2_chain_judged_per_segment_without_nicknames(raw, want):
+    item, = _map(_wb(raw, retweeted_status=_rt()))
+    out = site_item(item)
+    assert out is not None and out['blogger'].get('forward_chain') == want
+
+
+def test_r1_emoticon_inside_expanded_url_untouched():
+    w = _wb('链接 http://t.cn/ART002 [ok]',
+            url_struct=[{'short_url': 'http://t.cn/ART002', 'long_url': 'https://e.com/?f[ok]=1'}])
+    item, = _map(w)
+    assert item['body'] == '链接 https://e.com/?f[ok]=1 👌'
+
+
+@pytest.mark.parametrize('first', ['原创不易，先说结论：能用。', '2026-12-08 这天发生了一件事。'])
+def test_r1_weread_keeps_real_first_paragraph(first):
+    html = (f"<div id=js_content><p>{first}</p><p><img data-src='https://mmbiz.qpic.cn/a/0'></p>"
+            "</div><script>ori_create_time: '1765195200'</script>")
+    posts, _ = weread.wechat_posts(_wechat_account(), _platform('wechat'), NOW.isoformat(), {'vid': '1', 'skey': 'k'},
+                                   get=_cover_get, get_text=lambda url, session=None: html)
+    post, = posts
+    assert post['body'] == first and [b['type'] for b in post['blocks']] == ['p', 'img']
+
+
+def test_r1_weread_single_original_paragraph_not_emptied():
+    html = "<div id=js_content><p>原创：只有这一段。</p></div><script>ori_create_time: '1765195200'</script>"
+    posts, _ = weread.wechat_posts(_wechat_account(), _platform('wechat'), NOW.isoformat(), {'vid': '1', 'skey': 'k'},
+                                   get=_cover_get, get_text=lambda url, session=None: html)
+    assert posts[0]['body'] == '原创：只有这一段。'
