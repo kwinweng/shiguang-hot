@@ -1376,8 +1376,10 @@ def site_item(item):
     if item['kind'] == 'post':
         if 'body_status' in item:  # Legacy blogger metadata, not a news body status or visible text.
             out['body_status'] = deepcopy(item['body_status'])
-        if not source_title and not localized:
-            title = ''  # A native untitled post keeps the text-led card layout.
+        if not source_title:
+            # An untitled post keeps the text-led card layout, translated or not; the synthesized
+            # title above only feeds the release gate and must not reach the page.
+            title = ''
     out.update(title=title, summary=summary, body=body, blocks=deepcopy(blocks), lang='zh',
                translated=localized, chinese_release=True)
     if localized:
@@ -1385,7 +1387,11 @@ def site_item(item):
                               'engine': tr.get('engine', ''), 'label': '机器翻译'}
     if isinstance(out.get('blogger'), dict):
         out['blogger'] = _fields(out['blogger'], 'platform', 'handle', 'display_name', 'avatar', 'avatar_local',
-                                 'verified', 'metrics', 'media', 'quote', 'comments')
+                                 'verified', 'metrics', 'media', 'quote', 'comments', 'forward_chain')
+        chain = out['blogger'].get('forward_chain')
+        if 'forward_chain' in out['blogger'] and not (
+                isinstance(chain, str) and chain.strip() and (_public_optional if strict else _native_optional)(chain)):
+            out['blogger'].pop('forward_chain')
     if isinstance(out.get('tg'), dict):
         out['tg'] = _fields(out['tg'], 'views', 'views_label', 'reactions', 'comments_total', 'comments',
                             'media', 'video_unavailable', 'fetched_at')
