@@ -94,7 +94,23 @@ def _load(name):
     config = json.loads((HERE / f'{name}.json').read_text(encoding='utf-8'))
     if name == 'channels':
         _validate_source_list(config)
+    if name == 'bloggers':
+        _prepare_bloggers(config)
     return config
+
+
+def _prepare_bloggers(config):
+    """没核实过显示名的账号只写 handle：显示名回退为 handle 本身，不编名字。
+    X 的 inbox_legacy_handles（过渡期旧收件包名单）必须是 accounts 的子集，按小写比较。"""
+    for platform in config['platforms']:
+        for account in platform['accounts']:
+            account.setdefault('name', account['handle'])
+        legacy = platform.get('inbox_legacy_handles')
+        if legacy is not None:
+            known = {a['handle'].lower() for a in platform['accounts']}
+            lowered = [h.lower() for h in legacy]
+            if len(set(lowered)) != len(lowered) or not set(lowered) <= known:
+                raise ContractError(f'{platform["id"]}.inbox_legacy_handles 必须是 accounts 的子集且不重复')
 
 
 def load_channels():

@@ -23,7 +23,7 @@
       {"handle": "yxzbp", "name": "严选君综合福利社", "home": "https://t.me/yxzbp"},
       {"handle": "reorx_share", "name": "Reorx’s Forge", "home": "https://t.me/reorx_share"}
     ]},
-    {"id": "x", "name": "X", "method": "existing-public-reader", "login": false, "accounts": [
+    {"id": "x", "name": "X", "method": "existing-public-reader", "login": false, "note": "2026-12-09 阿欢同意收件包从 16 个号扩到 62 个（含 7 个不确定的号）。新增账号只写 handle，显示名回退为 handle，不编名字。inbox_legacy_handles 是过渡期兼容的旧 16 号名单：收件包 checked∪failed 完全等于全部账号或这 16 个之一都算合格；上游切到 62 个后另开单删除。", "accounts": [
       {"handle": "karpathy", "name": "Andrej Karpathy"}, {"handle": "simonw", "name": "Simon Willison"},
       {"handle": "swyx", "name": "swyx"}, {"handle": "emollick", "name": "Ethan Mollick"},
       {"handle": "AndrewYNg", "name": "Andrew Ng"}, {"handle": "sama", "name": "Sam Altman"},
@@ -31,7 +31,22 @@
       {"handle": "levelsio", "name": "Pieter Levels"}, {"handle": "dotey", "name": "宝玉"},
       {"handle": "op7418", "name": "歸藏"}, {"handle": "vista8", "name": "向阳乔木"},
       {"handle": "Gorden_Sun", "name": "Gorden Sun"}, {"handle": "tualatrix", "name": "图拉鼎"},
-      {"handle": "lxfater", "name": "铁锤人"}, {"handle": "turingou", "name": "郭宇"}
+      {"handle": "lxfater", "name": "铁锤人"}, {"handle": "turingou", "name": "郭宇"},
+      {"handle": "Khazix0918"}, {"handle": "yetone"}, {"handle": "waylybaye"}, {"handle": "Saccc_c"},
+      {"handle": "Pluvio9yte"}, {"handle": "HiTw93"}, {"handle": "gkxspace"}, {"handle": "lifesinger"},
+      {"handle": "Barret_China"}, {"handle": "canghe"}, {"handle": "lijigang"}, {"handle": "FuSheng_0306"},
+      {"handle": "oran_ge"}, {"handle": "chunxiangai"}, {"handle": "AlchainHust"}, {"handle": "AI_Jasonyu"},
+      {"handle": "huangyun_122"}, {"handle": "CuiMao"}, {"handle": "xiaohu"}, {"handle": "liyue_ai"},
+      {"handle": "AYi_AInotes"}, {"handle": "dontbesilent"}, {"handle": "yihui_indie"}, {"handle": "fankaishuoai"},
+      {"handle": "miles_mazy"}, {"handle": "MaxForAI"}, {"handle": "howie_serious"}, {"handle": "turingbook"},
+      {"handle": "bozhou_ai"}, {"handle": "PandaTalk8"}, {"handle": "yangyi"}, {"handle": "berryxia"},
+      {"handle": "jinchenma_ai"}, {"handle": "wadezone"}, {"handle": "ZHO_ZHO_ZHO"}, {"handle": "wshuyi"},
+      {"handle": "0xlangeai"}, {"handle": "gengdaJ"}, {"handle": "luoleiorg"}, {"handle": "tianyi"},
+      {"handle": "starzq"}, {"handle": "tspy"}, {"handle": "ma_zhenyuan"}, {"handle": "Eejoylove"},
+      {"handle": "rwayne"}, {"handle": "xingjia520"}
+    ], "inbox_legacy_handles": [
+      "karpathy", "simonw", "swyx", "emollick", "AndrewYNg", "sama", "lennysan", "paulg",
+      "levelsio", "dotey", "op7418", "vista8", "Gorden_Sun", "tualatrix", "lxfater", "turingou"
     ]},
     {"id": "blog", "name": "博客", "method": "official-feed", "login": false, "accounts": [
       {"handle": "ruanyifeng", "name": "阮一峰", "home": "https://www.ruanyifeng.com/blog/", "feed": "https://www.ruanyifeng.com/blog/atom.xml"},

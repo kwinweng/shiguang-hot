@@ -93,7 +93,7 @@ class HotsearchConfigTests(unittest.TestCase):
 class BloggerConfigTests(unittest.TestCase):
     def test_counts(self):
         counts = {p['id']: len(p['accounts']) for p in load_bloggers()['platforms']}
-        self.assertEqual(counts, {'telegram': 19, 'x': 16, 'blog': 16, 'jike': 9, 'weibo': 6, 'wechat': 6, 'youtube': 17})
+        self.assertEqual(counts, {'telegram': 19, 'x': 62, 'blog': 16, 'jike': 9, 'weibo': 6, 'wechat': 6, 'youtube': 17})
 
 
 class ItemTests(unittest.TestCase):

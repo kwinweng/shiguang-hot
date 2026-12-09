@@ -207,6 +207,6 @@ def test_daring_fireball_malformed_link_does_not_drop_valid_http_article():
     assert [i['title'] for i in feed_posts(combined, p, a, NOW.isoformat())] == ['Editorial']
 
 
-@pytest.mark.parametrize('platform,expected', [('blog', 16), ('youtube', 17), ('x', 16)])
+@pytest.mark.parametrize('platform,expected', [('blog', 16), ('youtube', 17), ('x', 62)])
 def test_news_subscription_totals(platform, expected):
     assert len(next(p['accounts'] for p in load_bloggers()['platforms'] if p['id'] == platform)) == expected
