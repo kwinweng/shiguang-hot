@@ -195,4 +195,6 @@ def test_pull_plist_runs_at_55_after_box_and_before_publish():
     assert data['Label'] == 'local.shiguang.x-inbox-pull'
     assert data['StartCalendarInterval'] == {'Minute': 55}
     assert data['ProgramArguments'][0] == '/bin/sh'
-    assert 'UserName' not in data  # user LaunchAgent, runs as kwin
+    # LaunchDaemon as kwin: a GUI LaunchAgent is denied /Volumes/kwin_SSD by TCC.
+    assert data['UserName'] == 'kwin'
+    assert data['RunAtLoad'] is True
