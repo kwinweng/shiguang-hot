@@ -18,6 +18,7 @@ from bs4 import BeautifulSoup, Comment, NavigableString
 from rebang.bloggers.common import blocks_text, html_blocks
 from rebang.cache import save_cache
 from rebang.chinese_news import is_web_news, strip_liberty_citation
+from rebang.contract.schema import valid_body_blocks
 from shiguang.ingest.web import strip_wordpress_rss_footer
 
 # 需要登录或明显不是公开文章页的站点：不抓，沿用已有摘要。
@@ -646,7 +647,10 @@ def _fresh_fail(entry, now):
 def _apply_hit(item, hit):
     if not hit or not hit.get('ok'):
         return False
+    web = is_web_news(item)
     blocks = hit.get('blocks')
+    if web and not valid_body_blocks(blocks):
+        blocks = None
     if blocks:
         cleaned_blocks, changed = _clean_extracted_blocks(blocks)
         if changed:
@@ -654,12 +658,18 @@ def _apply_hit(item, hit):
             body = blocks_text(blocks).strip()
         else:
             body = (hit.get('body') or '').strip()
+            if web and body != blocks_text(blocks).strip():
+                blocks = None
     else:
         body = clean_extracted_text((hit.get('body') or '').strip())
     summary = (item.get('summary') or '').strip()
     if len(body) < MIN_BODY_CHARS or len(body) < len(summary) + MIN_GAIN_CHARS:
         return False
     item['body'] = body
+    if web and not blocks:
+        item.pop('blocks', None)
+        if hit.get('paid_checked'):
+            item['web_body_source'] = 'article'
     if blocks:
         item['blocks'] = blocks
         if not item.get('image') and not item.get('image_local'):   # TG 已缓存的本地预览图优先

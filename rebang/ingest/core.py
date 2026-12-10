@@ -14,12 +14,13 @@ from urllib.parse import urljoin, urlsplit
 from zoneinfo import ZoneInfo
 
 from rebang.cache import save_cache
-from rebang.chinese_news import (chinese_text, has_chinese_body, has_text, has_untranslated_english,
+from rebang.chinese_news import (article_blocks_binding, bound_article_blocks, chinese_text, has_chinese_body,
+                                 has_text, has_untranslated_english,
                                  is_english_dominant, is_proper_list, is_short_proper_title, is_web_news, native_body,
                                  native_summary, native_title, needs_translation, public_text,
                                  usable_article_translation, web_language)
 from rebang.contract import ITEMS_SCHEMA, load_channels, telegram_accounts
-from rebang.contract.schema import is_aware_iso
+from rebang.contract.schema import is_aware_iso, valid_body_blocks
 from rebang.health_time import observation_time
 from shiguang.ingest.web import strip_wordpress_rss_footer
 
@@ -834,6 +835,7 @@ def apply_translation(items, translator, cache=None, sources=None):
         )) if strict_zh else False
         keep_quote = not quote_text or not is_english_dominant(quote_text)
         article_source = web and item.get('web_body_source') == 'article'
+        source_blocks = item.get('blocks')
         cached_summary = hit.get('summary') if isinstance(hit, dict) else None
         if keep_title or keep_summary:
             hit = dict(hit or {})
@@ -855,6 +857,9 @@ def apply_translation(items, translator, cache=None, sources=None):
                     hit.pop(field, None)
             if web and not keep_summary and hit.get('summary_source') != src_sum:
                 hit.pop('summary', None)
+            if hit.get('blocks') and web and not bound_article_blocks(item, hit):
+                hit.pop('blocks', None)
+                hit.pop('blocks_source', None)
             if hit.get('blocks'):
                 btexts_hit = _blocks_texts(hit['blocks'])[1]
                 blocks_ok = all(chinese_text(t) for t in btexts_hit) if web else public_text('\n'.join(btexts_hit))
@@ -864,7 +869,8 @@ def apply_translation(items, translator, cache=None, sources=None):
                 hit.pop('quote_text', None)
         derive_summary = bool(body and src_sum and (src_sum == body or body.startswith(src_sum)))
         missing_body = not keep_body and bool(body) and not (hit and hit.get('body'))
-        missing_blocks = not keep_body and bool(item.get('blocks')) and not (hit and hit.get('blocks'))
+        missing_blocks = bool(source_blocks) and not keep_body and not (hit and hit.get('blocks')) and (
+            not web or valid_body_blocks(source_blocks))
         missing_quote = tg_post and not keep_quote and not (hit and hit.get('quote_text'))
         # 1) 标题和摘要单独翻，不被长正文拖住
         if not hit or not hit.get('title') or hit.get('summary') is None:
@@ -945,7 +951,9 @@ def apply_translation(items, translator, cache=None, sources=None):
                         not strict_zh or (all(chinese_text(x) for x in block_out) if web else public_text('\n'.join(block_out)))
                     )
                     if blocks_ok:
-                        hit['blocks'] = _apply_block_texts(item['blocks'], bkeys, block_out)
+                        hit['blocks'] = _apply_block_texts(source_blocks, bkeys, block_out)
+                        if web:
+                            hit['blocks_source'] = article_blocks_binding(source_blocks, hit['blocks'])
                 hit['engine'] = engine or hit.get('engine') or default_engine
                 store[key(item)] = hit
                 changed = True
@@ -969,6 +977,8 @@ def apply_translation(items, translator, cache=None, sources=None):
             trans['body'] = hit['body']
         if hit.get('blocks'):
             trans['blocks'] = hit['blocks']
+            if web:
+                trans['blocks_source'] = hit['blocks_source']
         if hit.get('quote_text'):
             trans['quote_text'] = hit['quote_text']
         if not keep_body and (body or item.get('blocks')) and not hit.get('body') and not hit.get('blocks'):
