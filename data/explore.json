@@ -1,6 +1,20 @@
 {
   "messages": [
     {
+      "category": "软件与 App",
+      "day": "2026-12-10",
+      "id": "trial-f7b4c8f7a53232592cd3",
+      "image": "",
+      "link": "https://www.appinn.com/reims-vgpu/",
+      "section": "play",
+      "source": "appinn",
+      "source_name": "小众软件",
+      "summary": "在普通电脑上，也能体验使用显卡加速的流畅 macOS 系统了。 Reims vGPU 是一款开源工具，可以在 Windows、Linux 以及搭载 M 系列芯片的苹果电脑上运行 macOS 虚拟机，并直接利用电脑的显卡进行硬件加速，让虚拟机中的 macOS 运行得更加流畅。 此前，青小蛙介绍过一款可",
+      "text": "在普通电脑上，也能体验使用显卡加速的流畅 macOS 系统了。 Reims vGPU 是一款开源工具，可以在 Windows、Linux 以及搭载 M 系列芯片的苹果电脑上运行 macOS 虚拟机，并直接利用电脑的显卡进行硬件加速，让虚拟机中的 macOS 运行得更加流畅。 此前，青小蛙介绍过一款可",
+      "time": "2026-12-10T09:31:33+00:00",
+      "title": "Reims vGPU：让普通 PC 运行 macOS 虚拟机，支持显卡加速"
+    },
+    {
       "category": "看展活动",
       "day": "",
       "id": "trial-a74f208178bb4831836e",
