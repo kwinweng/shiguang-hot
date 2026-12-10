@@ -1,10 +1,12 @@
 """Chinese-first public projection for official web news; never mutate source snapshots."""
+import hashlib
+import json
 import re
 import unicodedata
 from copy import deepcopy
 from functools import lru_cache
 
-from rebang.bloggers.common import summary_of
+from rebang.bloggers.common import blocks_text, summary_of
 from rebang.contract import load_bloggers, load_channels
 from rebang.contract.schema import MEDIA_TYPES, _is_url, valid_body_blocks
 
@@ -189,10 +191,64 @@ def usable_article_translation(item, text, title, *summaries):
     return bool(_HAN.search(comparison))
 
 
+def _article_block_layout(blocks, *, include_text):
+    layout = []
+    for block in blocks:
+        fields = dict(block)
+        # Local image derivatives can be attached independently of the source rendition.
+        fields.pop('local', None)
+        if not include_text:
+            if block['type'] in ('p', 'h', 'quote', 'pre'):
+                fields['text'] = None
+            elif block['type'] in ('ul', 'ol'):
+                fields['items'] = [None] * len(block['items'])
+        layout.append(fields)
+    return layout
+
+
+def _verified_article_blocks(item):
+    blocks = item.get('blocks')
+    body = item.get('body')
+    if (item.get('web_body_source') == 'article' and blocks and valid_body_blocks(blocks)
+            and isinstance(body, str) and body.strip() == blocks_text(blocks).strip()):
+        return blocks
+    return []
+
+
+def article_blocks_binding(item, translated):
+    source = _verified_article_blocks(item)
+    if not source or not translated or not valid_body_blocks(translated):
+        return None
+    if _article_block_layout(source, include_text=False) != _article_block_layout(translated, include_text=False):
+        return None
+    pair = [_article_block_layout(blocks, include_text=True) for blocks in (source, translated)]
+    payload = json.dumps(pair, sort_keys=True, ensure_ascii=False)
+    return hashlib.sha256(payload.encode()).hexdigest()
+
+
+def _bound_article_blocks(item, translation):
+    binding = translation.get('blocks_source')
+    blocks = translation.get('blocks')
+    if not binding or binding != article_blocks_binding(item, blocks):
+        return []
+    return _article_block_layout(blocks, include_text=True)
+
+
 def _translated_body(item, tr, title, summary):
-    blocks = '\n'.join(text for text in _block_texts(tr.get('blocks')) if isinstance(text, str))
-    return next((text for text in (tr.get('body'), blocks)
-                 if usable_article_translation(item, text, title, summary, tr.get('summary'))), '')
+    plain = tr.get('body')
+    blocks = _bound_article_blocks(item, tr)
+    if usable_article_translation(item, plain, title, summary, tr.get('summary')):
+        if plain.strip() != blocks_text(blocks).strip():
+            return plain, []
+        body = plain
+    elif blocks and usable_article_translation(item, blocks_text(blocks), title, summary, tr.get('summary')):
+        body = blocks_text(blocks)
+    else:
+        return '', []
+    for block in blocks:
+        if block['type'] == 'img' and not _all_chinese((block.get('alt'),)):
+            block.pop('alt', None)
+    return body, blocks
 
 
 def public_item(item):
@@ -201,6 +257,7 @@ def public_item(item):
         return item
     if item.get('web_body_source') in ('paid_preview', 'unverified_article'):
         return None
+    item = {**item, 'blocks': _verified_article_blocks(item)}
     raw = item.get('translation')
     tr = raw if item.get('translated') is True and isinstance(raw, dict) else {}
     keep_title, keep_summary = native_title(item), native_summary(item)
@@ -212,15 +269,18 @@ def public_item(item):
     texts = (item.get('body'), *_block_texts(item.get('blocks'), captions=True))
     source = item.get('web_body_source')
     projection = {key: value for key, value in item.items() if key not in ('web_body_pending', 'web_body_source')}
-    native_article = keep_title and (native_body(item) or (
+    native_prose = native_body(item)
+    native_article = keep_title and (native_prose or (
         keep_summary and any(chinese_text(line) for text in (item.get('body'), *_block_texts(item.get('blocks')))
                              if isinstance(text, str) for line in text.splitlines())))
     if source is not None and not native_article:
-        body = _translated_body(item, tr, title, summary) if source == 'article' else ''
+        body, blocks = _translated_body(item, tr, title, summary) if source == 'article' else ('', [])
         if not body:
             return None
         localized = {key: tr[key] for key in ('engine', 'label') if key in tr}
         localized.update(title=title, summary=summary, body=body)
+        if blocks:
+            localized['blocks'] = blocks
         if not keep_summary and translated_summary:
             localized['summary_source'] = item.get('summary')
         return {**projection, 'body': '', 'blocks': [], 'summary': item['summary'] if translated_summary else summary,
@@ -228,9 +288,9 @@ def public_item(item):
 
     if not keep_summary and not translated_summary:
         return None
-    # Native Chinese and legacy previews retain their previous projection.
-    pending = any(isinstance(text, str) and _NON_SPACE.search(text) for text in texts)
-    if item.get('blocks'):
+    blocks = _verified_article_blocks(item) if native_article and native_prose else []
+    pending = not blocks and any(isinstance(text, str) and _NON_SPACE.search(text) for text in texts)
+    if item.get('blocks') and not blocks:
         projection['blocks'] = []
     if pending:
         projection.update(body='', blocks=[], web_body_pending=True)
@@ -1216,12 +1276,19 @@ def _complete_translation(item, tr, title, summary, source_body, source_summary,
                 _comparison_text(value) for value in (source_body, item.get('title'), title, tr.get('title'))}
         return usable_article_translation(item, candidate, title, summary, tr.get('title'), tr.get('summary'))
 
+    plain = tr.get('body')
+    if is_web_news(item):
+        blocks = _bound_article_blocks(item, tr)
+        text = blocks_text(blocks)
+        if usable(plain):
+            return plain, blocks if plain.strip() == text.strip() else []
+        return (text, blocks) if usable(text) else ('', [])
+
     layout = tr.get('blocks') or []
     source_parts = tuple(t for t in _block_texts(source_blocks) if has_text(t)) or tuple(
         line for line in source_body.splitlines() if has_text(line))
     layout_parts = tuple(t for t in _block_texts(layout) if has_text(t)) if valid_body_blocks(layout) else ()
     layout_text = '\n'.join(layout_parts) if len(layout_parts) >= len(source_parts) else ''
-    plain = tr.get('body')
     if usable(plain):
         # A shorter layout must not override a good plain-text body in the browser.
         matching_layout = usable(layout_text) and _comparison_text(plain) == _comparison_text(layout_text)
@@ -1244,6 +1311,16 @@ def site_item(item):
                 and (key != 'hot_label' or _hotsearch_text(item[key]))}
     if item.get('web_body_source') in ('paid_preview', 'unverified_article'):
         return None
+    raw_blocks = item.get('blocks')
+    if raw_blocks is not None and not isinstance(raw_blocks, list):
+        return None
+    raw_blocks = raw_blocks or []
+    web = is_web_news(item)
+    discarded_layout = False
+    if web:
+        verified = _verified_article_blocks(item)
+        discarded_layout = bool(raw_blocks) and not verified
+        item = {**item, 'blocks': verified}
     source_title = item.get('title')
     source_summary = item.get('summary')
     source_body = item.get('body')
@@ -1252,17 +1329,12 @@ def site_item(item):
     source_title = source_title or ''
     source_summary = source_summary or ''
     source_body = source_body or ''
-    source_blocks = item.get('blocks')
-    if source_blocks is None:
-        source_blocks = []
-    elif not isinstance(source_blocks, list):
-        return None
+    source_blocks = item.get('blocks') or []
     tr = item.get('translation') if item.get('translated') is True else None
     tr = tr if isinstance(tr, dict) else {}
     if item.get('source_id') == 'liberty-street-economics' and tr.get('body'):
         tr = {**tr, 'body': strip_liberty_citation(tr['body'])}
     untitled = not source_title and item['kind'] == 'post'
-    web = is_web_news(item)
     placeholder = source_body.strip() == '正文待译'
     body_parts = [source_body if not placeholder else '', *_block_texts(source_blocks)]
     has_body = any(has_text(text) for text in body_parts)
@@ -1275,7 +1347,8 @@ def site_item(item):
         return None
     bare_blogger_forward = isinstance(raw_bquote, dict) and raw_bquote.get('kind') == 'forward' and not has_body and not has_text(source_summary)
     translated_quote_text = None
-    strict = requires_chinese_release(item)
+    plain_native = not discarded_layout or native_body(item)
+    strict = not plain_native or requires_chinese_release(item)
     if not strict:
         title, summary, body, blocks = source_title, source_summary, source_body, source_blocks
         if bare_forward:
@@ -1325,7 +1398,7 @@ def site_item(item):
             return None
         summary = summary or ''
         pending = item.get('web_body_pending') is True or tr.get('body_pending') is True
-        native_body_ready = all(_public_optional(text) for text in body_parts)
+        native_body_ready = plain_native and all(_public_optional(text) for text in body_parts)
         preview_card = _is_preview_post(item) and not pending and not placeholder and (bool(tr) or not has_body)
         if bare_forward:
             if pending or placeholder:
@@ -1369,7 +1442,7 @@ def site_item(item):
             body, blocks = source_body, source_blocks
             if needs_body:
                 if pending or (web and item.get('web_body_source') != 'article' and any(
-                        block.get('local') for block in source_blocks if isinstance(block, dict))):
+                        block.get('local') for block in raw_blocks if isinstance(block, dict))):
                     return None
                 body, blocks = _complete_translation(item, tr, title, summary, source_body, source_summary, source_blocks)
                 if not body:
@@ -1407,7 +1480,7 @@ def site_item(item):
             localized = False   # 发出去的就是原文（没用上任何译文）：不标「译」
 
     if web and not has_body:
-        blocks = []  # Image/divider-only extraction is not a public article body.
+        blocks = []
     keep = ('id', 'kind', 'channel', 'source_id', 'source_name', 'url', 'published_at', 'fetched_at',
             'image', 'image_local', 'blogger', 'tg', 'quote', 'fold_preferred', 'highlight', 'highlight_date')
     out = {key: deepcopy(item[key]) for key in keep if key in item}
