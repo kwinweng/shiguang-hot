@@ -1014,12 +1014,14 @@
   function standaloneGeometry(m) {
     if (!m || !m.standalone || !m.ios) return null;
     const portrait = m.innerH >= m.innerW;
-    /* 整屏高度依次看：screen（iPhone 一直准）→ outerWidth/outerHeight → CSS 大视口 100lvh。
-       2026-12-10 折叠屏内屏（626×890 竖屏）主屏幕 app 底栏下空一大条：视口高度报短，而 screen 尺寸和窗口宽对不上，
-       原来只认 screen，于是放弃补高。现在三个来源里取宽度对得上的最大值；都对不上仍不猜。 */
+    // screen 比窗口宽时可能正在分屏。outer 和 lvh 也能来自分屏窗口，不能推翻这个信号。
+    const screenW = portrait ? Math.min(m.screenW, m.screenH) : Math.max(m.screenW, m.screenH);
+    if (screenW > m.innerW + 2) return null;
+    // 折叠屏可能报出更窄的外屏。在这种情况下，仍可参考匹配窗口宽度的 outer 或竖屏 lvh。
+    // 若分屏也提供相同的尺寸，现有浏览器信号无法区分这两种情况。
     const lvh = portrait && m.lvh > 0 ? m.lvh : 0;
     const fullH = Math.max(fullHeightFrom(m.screenW, m.screenH, m, portrait), fullHeightFrom(m.outerW, m.outerH, m, portrait), lvh);
-    if (!fullH) return null;                                             // iPad 分屏/窗口：不是整屏，不猜
+    if (!fullH) return null;
     const homeBar = portrait && fullH >= 812;                            // 全面屏 iPhone 竖屏才有 Home 条
     const safeBot = m.insetBottom > 0 ? null : (homeBar ? 20 : null);    // env() 错报 0（iOS 26.1 回归 / 27 新装图标）→ 至少留 20px
     const gap = Math.round(fullH - m.innerH);

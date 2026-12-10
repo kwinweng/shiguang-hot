@@ -562,6 +562,7 @@ html.app-fullscreen .app{bottom:auto;height:var(--app-h)}
 #cardMenu.is-pop.on{background:var(--dim)}
 #cardMenu.is-pop .box{--pop-ox:50%;--pop-oy:0px;position:absolute;left:0;top:0;width:min(280px,calc(100% - 24px));max-width:none;max-height:calc(100% - 24px);padding:6px 0 8px;border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow-float);opacity:0;transform:scale(.96);transform-origin:var(--pop-ox) var(--pop-oy);transition:transform var(--duration-base) var(--ease-out),opacity var(--duration-base) var(--ease-out)}
 #cardMenu.is-pop.on .box{opacity:1;transform:none}
+#cardMenu.is-pop .box > *{flex-shrink:0}
 #cardMenu.is-pop .handle{display:none}
 #cardMenu.is-pop .menu-list button{height:46px}
 .menu-list{padding:0 12px}

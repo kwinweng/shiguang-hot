@@ -70,7 +70,8 @@ class PortraitSettingsBrowserTests(unittest.TestCase):
         cls.browser = cls.pw.chromium.launch()
         cls.addClassCleanup(cls.browser.close)
 
-    def _open(self, width, height, *, scheme='light', health=None, standalone=None, mode=None, unavailable=None, path='index.html'):
+    def _open(self, width, height, *, scheme='light', health=None, standalone=None, mode=None, unavailable=None,
+              path='index.html', delayed_snapshot=None):
         mobile = width < 960
         ctx = self.browser.new_context(viewport={'width': width, 'height': height}, color_scheme=scheme,
                                        is_mobile=mobile, has_touch=mobile, timezone_id='Asia/Shanghai')
@@ -81,6 +82,14 @@ class PortraitSettingsBrowserTests(unittest.TestCase):
         if mode:
             ctx.add_init_script(f"localStorage.setItem('rebang-v11-mode', {json.dumps(mode)});")
         page = ctx.new_page()
+        if delayed_snapshot:
+            page.add_init_script(f"""const originalFetch = window.fetch;
+                const gate = new Promise(resolve => {{ window.releaseSnapshot = resolve; }});
+                window.fetch = async (...args) => {{
+                    const response = await originalFetch(...args);
+                    if (new URL(args[0], location.href).pathname === '/data/{delayed_snapshot}.json') await gate;
+                    return response;
+                }};""")
         page.set_default_timeout(5000)
         page.clock.set_fixed_time(NOW)
         errors = []
@@ -108,7 +117,8 @@ class PortraitSettingsBrowserTests(unittest.TestCase):
 
         ctx.route('**/*', serve)
         page.goto(f'https://rebang.test/{path}')
-        page.wait_for_selector('#app:not([aria-busy])')
+        if delayed_snapshot != 'meta':
+            page.wait_for_selector('#app:not([aria-busy])')
         return page
 
     def _rect(self, page, sel):
@@ -165,6 +175,26 @@ class PortraitSettingsBrowserTests(unittest.TestCase):
         box = self._rect(page, '#cardMenu .box')
         self.assertLess(box['b'], y, '放不下就翻到手指上面')
         self.assertGreaterEqual(box['t'], 11)
+
+    def test_long_press_menu_shrinks_then_grows_with_viewport(self):
+        page = self._open(626, 890)
+        page.locator('.feed-row').nth(3).scroll_into_view_if_needed()
+        self._long_press(page, 300, self._rect(page, '.tabbar')['t'] - 20)
+        cancel = page.locator('#cardMenu [data-menu=cancel]')
+        for height in (200, 329):
+            page.set_viewport_size({'width': 626, 'height': height})
+            page.add_style_tag(content=f'body > div[style*="safe-area-inset-top"] {{padding-top: 24px !important; padding-bottom: {height // 10}px !important}}')
+            page.wait_for_function("(h) => document.querySelector('#cardMenu .box').style.maxHeight === h", arg=f'{height - 48 - height // 10}px')
+            box = self._rect(page, '#cardMenu .box')
+            self.assertGreaterEqual(box['t'], 35)
+            self.assertLessEqual(box['b'], height - 11 - height // 10)
+            cancel.scroll_into_view_if_needed()
+            button = cancel.bounding_box()
+            self.assertGreaterEqual(button['height'], 44)
+            self.assertGreaterEqual(button['y'], box['t'])
+            self.assertLessEqual(button['y'] + button['height'], box['b'])
+        cancel.tap()
+        page.wait_for_selector('#cardMenu:not(.on)', state='attached')
 
     # ---------- 3–7. 顶栏收敛 ----------
     def test_title_has_no_dropdown_but_keeps_diag_long_press(self):
@@ -265,6 +295,33 @@ class PortraitSettingsBrowserTests(unittest.TestCase):
         self.assertEqual(page.evaluate('location.hash'), '#/subscriptions')
         page.keyboard.press('Escape')
         page.wait_for_selector('#healthView:not([open])', state='attached')
+
+    def test_health_deep_link_merges_both_snapshot_orders(self):
+        unavailable = [{'id': 'bbc-world', 'name': '备用名称'},
+                       {'id': 'not-in-health', 'name': '只在频道里的来源'},
+                       {'name': '没有 ID 的来源'}]
+        for delayed in ('meta', 'health'):
+            with self.subTest(delayed=delayed):
+                health = WITH_BLOGGERS if delayed == 'meta' else _health([])
+                page = self._open(626, 890, health=health, unavailable=unavailable,
+                                  path='index.html#/health', delayed_snapshot=delayed)
+                sources = page.locator('[data-sub-group=sources] .sub-row')
+                if delayed == 'meta':
+                    sources.filter(has_text='bbc-world').wait_for()
+                    self.assertEqual(sources.count(), 1)
+                else:
+                    self.assertIn('正在加载', page.locator('#healthBody').inner_text())
+                page.evaluate('releaseSnapshot()')
+                only_meta = sources.filter(has_text='只在频道里的来源')
+                only_meta.wait_for()
+                self.assertEqual(sources.count(), 3)
+                for name in ('只在频道里的来源', '没有 ID 的来源'):
+                    row = sources.filter(has_text=name)
+                    self.assertIn('时事', row.inner_text())
+                    self.assertEqual(row.get_attribute('data-status'), 'unavailable')
+                matched_name = 'bbc-world' if delayed == 'meta' else '备用名称'
+                self.assertEqual(sources.filter(has_text=matched_name).get_attribute('data-status'), 'unavailable')
+                self.assertIn('3 个来源', page.locator('#healthStamp').inner_text())
 
 
 if __name__ == '__main__':

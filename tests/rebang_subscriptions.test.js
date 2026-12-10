@@ -79,6 +79,21 @@ test('每行写上次更新时间：相对时间 + 精确北京时间；时间�
   assert.match(html, /还没更新过/);
 });
 
+test('坏来源、平台、账号和 unavailable ID 不吞掉有效行', () => {
+  const id = {toString: null, valueOf: null};
+  const rows = [src('bad', 'ok', {id}), src(42, 'ok'), plat(id, '合成平台', [
+    acct(id, '坏账号', 'ok'), acct('valid', '有效账号', 'ok'),
+  ])];
+  const unavailable = [{id, name: '坏 unavailable'}, 42, {name: '只有名字', channel: '财经'}];
+  const result = H.subscriptionRows(rows, unavailable);
+  assert.deepEqual(result.sources.map(r => [r.id, r.name, r.status]), [['42', '42', 'unavailable'], ['', '只有名字', 'unavailable']]);
+  assert.deepEqual(result.bloggers.map(r => [r.name, r.platform.label]), [['有效账号', '合成平台']]);
+  const html = H.subscriptionsHTML(rows, NOW, {unavailable});
+  assert.match(html, /部分数据缺损/);
+  assert.match(html, /财经/);
+  assert.doesNotMatch(html, /坏账号|坏 unavailable/);
+});
+
 test('折叠屏内屏主屏幕 app：screen 尺寸对不上窗口时，用 outer 尺寸或 100lvh 把外壳补到整屏', () => {
   const fold = {standalone: true, ios: true, insetTop: 74, insetBottom: 24, innerW: 626, innerH: 792};
   assert.deepEqual(L.standaloneGeometry({...fold, screenW: 626, screenH: 890}), {appH: 890, safeBot: null});
@@ -95,4 +110,10 @@ test('折叠屏内屏主屏幕 app：screen 尺寸对不上窗口时，用 outer
 test('齿轮图标来自 24347（iconfont 16322536），1024 网格 + currentColor', () => {
   const svg = L.icon('settings');
   assert.match(svg, /^<svg class="ico ico-settings" viewBox="0 0 1024 1024" fill="currentColor" aria-hidden="true"><path d="M547\.4 926\.1h-67\.2/);
+});
+
+test('iPad 分屏的 100lvh 和 outer 尺寸不能当作整屏证据', () => {
+  const split = {standalone: true, ios: true, insetTop: 24, insetBottom: 0, screenW: 834, screenH: 1194,
+    innerW: 626, innerH: 792, outerH: 890, lvh: 890};
+  for (const outerW of [900, 626]) assert.equal(L.standaloneGeometry({...split, outerW}), null);
 });

@@ -39,8 +39,16 @@
     return m;
   }
   fitStandalone();
-  ['resize', 'orientationchange', 'pageshow'].forEach(ev => window.addEventListener(ev, () => setTimeout(fitStandalone, 60)));
-  if (window.visualViewport) visualViewport.addEventListener('resize', () => setTimeout(fitStandalone, 60));
+  let viewportTimer;
+  function scheduleViewportFit() {
+    clearTimeout(viewportTimer);
+    viewportTimer = setTimeout(() => {
+      fitStandalone();
+      if (document.getElementById('cardMenu')?.classList.contains('on')) placeMenu();
+    }, 60);
+  }
+  ['resize', 'orientationchange', 'pageshow'].forEach(ev => window.addEventListener(ev, scheduleViewportFit));
+  if (window.visualViewport) visualViewport.addEventListener('resize', scheduleViewportFit);
 
   /* ---------- 诊断浮层：长按左上角标题 1 秒开/关（记在本机），或网址带 ?diag=1。主屏幕 app 打开时网址参数会丢，所以要长按 ---------- */
   const DIAG_KEY = 'rebang-v11-diag';
@@ -425,7 +433,7 @@
     meta = snapshot;
     mounted.search?.refresh?.();
     L.setSourcePlatforms(channels());
-    updateHealthFreshness();
+    paintSubscriptions();
     channels().forEach(c => {
       c.banner = remember(c.banner);
       ch[c.slug] = {list: [], page: 0, pages: c.pages || 1, total: c.feed_total || 0, loading: false, error: null};
@@ -1456,7 +1464,21 @@
   const SETTINGS_HASH = '#/settings', SUBS_HASH = '#/subscriptions', HEALTH_HASH = '#/health';
   function panelOfHash(h) { return h === SETTINGS_HASH ? 'settings' : (h === SUBS_HASH || h === HEALTH_HASH) ? 'subs' : null; }
   let healthLoad = 0, healthSnapshot = null;
-  function unavailableIds() { return channels().flatMap(c => Array.isArray(c.unavailable) ? c.unavailable : []); }
+  function paintSubscriptions() {
+    const dialog = $('#healthView');
+    if (!healthSnapshot || !dialog.open || dialog.dataset.page !== 'subs') return;
+    const now = Date.now();
+    const H = window.RebangHealth;
+    const unavailable = channels().flatMap(c => Array.isArray(c.unavailable) ? c.unavailable.map(entry => ({
+      id: entry && typeof entry === 'object' ? entry.id : entry,
+      name: entry?.name, channel: c.name,
+    })) : []);
+    const {sources, generated_at} = healthSnapshot;
+    const rows = H.subscriptionRows(sources, unavailable);
+    $('#healthBody').innerHTML = H.subscriptionGroupsHTML(rows, now, H.snapshotFreshness(generated_at, now) !== 'fresh');
+    healthSnapshot.counts = {sources: rows.sources.length, bloggers: rows.bloggers.length};
+    updateHealthFreshness();
+  }
   function updateHealthFreshness() {
     const dialog = $('#healthView');
     if (!healthSnapshot || !dialog.open || dialog.dataset.page !== 'subs') return;
@@ -1487,13 +1509,8 @@
       const data = await getJSON('health.json', true);
       if (load !== healthLoad || !dialog.open || dialog.dataset.page !== 'subs') return;
       if (data.schema !== 'rebang.source-health/1' || !Array.isArray(data.sources)) throw new Error('Invalid health snapshot');
-      const now = Date.now();
-      const H = window.RebangHealth;
-      const unavailable = unavailableIds();
-      body.innerHTML = H.subscriptionsHTML(data.sources, now, {unavailable, stale: H.snapshotFreshness(data.generated_at, now) !== 'fresh'});
-      const rows = H.subscriptionRows(data.sources, unavailable);
-      healthSnapshot = {...data, counts: {sources: rows.sources.length, bloggers: rows.bloggers.length}};
-      updateHealthFreshness();
+      healthSnapshot = data;
+      paintSubscriptions();
     } catch (e) {
       if (load === healthLoad && dialog.open) body.innerHTML = '<p class="muted" role="status">订阅状态暂时加载不出来。</p>';
     }
@@ -1617,7 +1634,7 @@
       mounted.favorites?.refresh?.();
       mounted.brief?.refresh?.(true);
       L.setSourcePlatforms(channels());
-      updateHealthFreshness();
+      paintSubscriptions();
       toast('没有新内容，已是最新。' + NOTE);
     }
     hidePtr();
@@ -1770,7 +1787,9 @@
     const r = menu.getBoundingClientRect(), env = insetProbe();
     env.bottom = Math.max(env.bottom, parseFloat(document.documentElement.style.getPropertyValue('--safe-bot')) || 0);   // env() 报 0 时 fitStandalone 补的值
     const W = r.width, H = r.height;
-    const w = box.offsetWidth, h = Math.min(box.offsetHeight, H - 2 * MENU_EDGE);
+    const maxHeight = Math.max(0, Math.floor(H - 2 * MENU_EDGE - env.top - env.bottom));
+    box.style.maxHeight = maxHeight + 'px';
+    const w = box.offsetWidth, h = box.offsetHeight;
     const minTop = MENU_EDGE + env.top, maxTop = Math.max(minTop, H - MENU_EDGE - env.bottom - h);
     const minLeft = MENU_EDGE, maxLeft = Math.max(minLeft, W - MENU_EDGE - w);
     let ax = W / 2, below = H / 2 - h / 2, above = below + h, viaPoint = false;
@@ -1785,7 +1804,6 @@
     top = Math.min(Math.max(top, minTop), maxTop);
     const left = Math.min(Math.max(ax - w / 2, minLeft), maxLeft);
     box.style.left = Math.round(left) + 'px'; box.style.top = Math.round(top) + 'px';
-    box.style.maxHeight = Math.round(H - 2 * MENU_EDGE - env.top - env.bottom) + 'px';
     box.style.setProperty('--pop-ox', Math.round(Math.min(Math.max(ax - left, 0), w)) + 'px');
     box.style.setProperty('--pop-oy', top >= below - 1 ? '0px' : Math.round(h) + 'px');
   }
@@ -2267,7 +2285,6 @@
       resizeIndRaf = requestAnimationFrame(() => {
         resizeIndRaf = 0;
         syncChBar(true);
-        if ($('#cardMenu').classList.contains('on')) placeMenu();
         const ht = $('#hotHost .hot-tabs');
         if (ht) moveTabIndicator(ht, ht.querySelector('.on'), true);
       });
