@@ -16,6 +16,8 @@
     probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)';
     document.body.appendChild(probe);
     const cs = getComputedStyle(probe), r = {top: parseFloat(cs.paddingTop) || 0, bottom: parseFloat(cs.paddingBottom) || 0};
+    probe.style.padding = '0'; probe.style.height = '100lvh';   // 大视口高度；不支持 lvh 的老系统量出 0
+    r.lvh = probe.getBoundingClientRect().height || 0;
     probe.remove();
     return r;
   }
@@ -26,7 +28,8 @@
     const env = insetProbe(), fake = window.__rebangTestInsets;   // 只给验收脚本模拟真机安全区用（模拟器里 env() 恒为 0）
     const m = {standalone, ios: typeof navigator.standalone === 'boolean', insetTop: fake ? fake.top : env.top,
       insetBottom: fake ? fake.bottom : env.bottom, screenW: screen.width, screenH: screen.height,
-      innerW: window.innerWidth, innerH: window.innerHeight};
+      innerW: window.innerWidth, innerH: window.innerHeight, outerW: window.outerWidth, outerH: window.outerHeight, lvh: env.lvh};
+    if (window.__rebangTestScreen) Object.assign(m, window.__rebangTestScreen);   // 只给验收脚本模拟真机屏幕尺寸用
     const g = L.standaloneGeometry(m);
     if (g && g.appH) { de.style.setProperty('--app-h', g.appH + 'px'); de.classList.add('app-fullscreen'); }
     else { de.style.removeProperty('--app-h'); de.classList.remove('app-fullscreen'); }
@@ -36,8 +39,16 @@
     return m;
   }
   fitStandalone();
-  ['resize', 'orientationchange', 'pageshow'].forEach(ev => window.addEventListener(ev, () => setTimeout(fitStandalone, 60)));
-  if (window.visualViewport) visualViewport.addEventListener('resize', () => setTimeout(fitStandalone, 60));
+  let viewportTimer;
+  function scheduleViewportFit() {
+    clearTimeout(viewportTimer);
+    viewportTimer = setTimeout(() => {
+      fitStandalone();
+      if (document.getElementById('cardMenu')?.classList.contains('on')) placeMenu();
+    }, 60);
+  }
+  ['resize', 'orientationchange', 'pageshow'].forEach(ev => window.addEventListener(ev, scheduleViewportFit));
+  if (window.visualViewport) visualViewport.addEventListener('resize', scheduleViewportFit);
 
   /* ---------- 诊断浮层：长按左上角标题 1 秒开/关（记在本机），或网址带 ?diag=1。主屏幕 app 打开时网址参数会丢，所以要长按 ---------- */
   const DIAG_KEY = 'rebang-v11-diag';
@@ -49,7 +60,7 @@
     return {
       standalone: m.standalone, navStandalone: navigator.standalone,
       displayMode: ['standalone', 'fullscreen', 'minimal-ui', 'browser'].find(d => mq(`(display-mode: ${d})`)) || '?',
-      innerH: innerHeight, innerW: innerWidth, outerH: outerHeight, screen: `${screen.width}x${screen.height}`,
+      innerH: innerHeight, innerW: innerWidth, outerH: outerHeight, outerW: outerWidth, lvh: Math.round(env.lvh), screen: `${screen.width}x${screen.height}`,
       vvH: vv ? Math.round(vv.height) : null, vvTop: vv ? Math.round(vv.offsetTop) : null, docClientH: de.clientHeight,
       safeTop: env.top, safeBot: env.bottom, geom: m.geom, appH: de.style.getPropertyValue('--app-h') || null,
       tabbar: rect('.tabbar'), tabbarPadBot: bar ? getComputedStyle(bar).paddingBottom : null,
@@ -62,7 +73,7 @@
     if (!box) {
       box = document.createElement('div');
       box.id = 'diagBox';
-      box.innerHTML = '<a href="#/health">来源健康</a><pre></pre>';
+      box.innerHTML = '<a href="#/subscriptions">订阅管理</a><pre></pre>';
       box.querySelector('a').addEventListener('click', e => { e.preventDefault(); openHealth(); });
       document.body.appendChild(box);
     }
@@ -243,7 +254,9 @@
   let bloggers = null;
   let plat = 'all';
   let person = null;
-  let mode = localStorage.getItem(MKEY) === 'ud' ? 'ud' : 'lr';
+  // 2026-12-10 阿欢：去掉「左右滑换频道 / 只上下刷」开关，固定为左右滑换频道 + 刷到底接下一个频道；旧设置一并清掉
+  const mode = 'lr';
+  try { localStorage.removeItem(MKEY); } catch (e) { /* 隐私模式 */ }
   const items = new Map();        // id → 完整条目
   const ch = {};                  // slug → {list, page, pages, total, loading, error}
   let articleOpen = false, articleId = null, returnState = null;
@@ -282,7 +295,7 @@
     setBriefDateHash: (date) => {
       if (currentView() === 'brief') history.replaceState({brief: true, date: date || null}, '', briefHash(date));
     },
-    entrySlot: () => $('#briefEntrySlot'),
+    entrySlot: () => null,   // 2026-12-10 阿欢：首页不再放「每日简报」横条，底栏「简报」入口保留
     hasLocalItem: (id) => items.has(id),
     localItem: (id) => items.get(id) || null,
     loadBloggers: () => ensureBloggers(),
@@ -358,12 +371,15 @@
       bar.scrollTo({left: Math.max(0, left), behavior: immediate || REDUCE.matches ? 'auto' : 'smooth'});
     }
   }
+  function chTotal(c) { const n = Number(c && c.total); return Number.isInteger(n) && n >= 0 ? n : null; }
   function renderChBar() {
     const bar = $('#chBar'); if (!bar) return;
     const cs = channels();
     bar.innerHTML = cs.map((c, i) => {
       const ck = L.channelIconKey(c.slug);
-      return `<button type="button" class="ch-pill${i === curCh ? ' on' : ''}" data-ch-pill="${L.esc(c.slug)}" data-ch="${L.esc(ck)}" aria-current="${i === curCh ? 'true' : 'false'}">${L.channelIcon(ck)}<span>${L.esc(c.name)}</span></button>`;
+      // 2026-12-10 阿欢：胶囊上写频道总条数（原下拉里的「N 条」），不做未读数；数据里没有总数就不写
+      const n = chTotal(c);
+      return `<button type="button" class="ch-pill${i === curCh ? ' on' : ''}" data-ch-pill="${L.esc(c.slug)}" data-ch="${L.esc(ck)}" aria-current="${i === curCh ? 'true' : 'false'}"${n === null ? '' : ` aria-label="${L.esc(c.name)}，${n} 条"`}>${L.channelIcon(ck)}<span>${L.esc(c.name)}</span>${n === null ? '' : `<span class="ch-n" aria-hidden="true">${n}</span>`}</button>`;
     }).join('');
     requestAnimationFrame(() => syncChBar(true));
   }
@@ -376,33 +392,6 @@
     else if (v === 'hot') setTopName('热搜');
     else if (v === 'brief') setTopName('每日简报');
     else setTopName('收藏');
-  }
-  function dropOpen() { return $('#drop').classList.contains('on'); }
-  function closeDrop() {
-    $('#drop').classList.remove('on'); $('#dropMask').classList.remove('on');
-    $('#drop').setAttribute('aria-hidden', 'true'); $('#chBtn').classList.remove('open'); $('#chBtn').setAttribute('aria-expanded', 'false');
-  }
-  function dropRow(attr, on, name, desc, count, ico) {
-    return `<button type="button" ${attr} class="${on ? 'on' : ''}" role="option" aria-selected="${on}">${ico || ''}<div class="dt"><div class="dn">${L.esc(name)}</div>${desc ? `<div class="dd">${L.esc(desc)}</div>` : ''}</div>${count ? `<span class="dc">${L.esc(count)}</span>` : ''}${on ? `<span class="ck">${L.ICO.check}</span>` : ''}</button>`;
-  }
-  async function openDrop() {
-    const v = currentView();
-    if (v === 'favorites' || v === 'brief') return;
-    let rows = '', note = '';
-    if (v === 'channels') {
-      rows = channels().map((c, i) => dropRow(`data-drop-ch="${L.esc(c.slug)}"`, i === curCh, c.name, c.desc, c.total ? `${c.total} 条` : '')).join('');
-      note = mode === 'lr' ? '左右滑动也能换频道；一直往下刷会自动接到下一个频道。' : '一直往下刷会自动接到下一个频道。';
-    } else if (v === 'blogger') {
-      await ensureBloggers();
-      if (currentView() !== v) return;
-      rows = bloggerFilters().map(p => dropRow(`data-drop-plat="${L.esc(p.id)}"`, p.id === plat, p.name, '', '', platIcon(p))).join('');
-    } else if (v === 'hot') {
-      rows = hotDayChips().map(c => dropRow(`data-hot-day="${c.date || ''}"`, (c.date || null) === hotDay, c.label, c.date ? '那天最后一次抓到的榜单' : '现在的热搜', '')).join('');
-    }
-    $('#dropList').innerHTML = rows;
-    $('#dropNote').textContent = note; $('#dropNote').hidden = !note;
-    $('#drop').classList.add('on'); $('#dropMask').classList.add('on'); $('#drop').setAttribute('aria-hidden', 'false');
-    $('#chBtn').classList.add('open'); $('#chBtn').setAttribute('aria-expanded', 'true');
   }
 
   /* ---------- 数据 ---------- */
@@ -444,7 +433,7 @@
     meta = snapshot;
     mounted.search?.refresh?.();
     L.setSourcePlatforms(channels());
-    updateHealthFreshness();
+    paintSubscriptions();
     channels().forEach(c => {
       c.banner = remember(c.banner);
       ch[c.slug] = {list: [], page: 0, pages: c.pages || 1, total: c.feed_total || 0, loading: false, error: null};
@@ -566,11 +555,6 @@
   }
 
   /* ---------- 频道渲染 ---------- */
-  function unavailableNote(c) {
-    const bad = c.unavailable || [];
-    if (!bad.length) return '';
-    return `<div class="note">暂时取不到：${bad.map(s => L.esc(s.name || s.id)).join('、')}。抓到之前先空着。</div>`;
-  }
   function chExhausted(slug) { const st = ch[slug]; return !st.error && !st.loading && st.page >= st.pages; }
   function feedFooter(slug) {
     const st = ch[slug];
@@ -585,10 +569,7 @@
     const empty = !c.banner.length && !st.total ? '<p class="muted">这一频道暂时还没有内容。</p>' : '';
     const description = [c.desc, `${c.total ?? st.total} 条`].filter(Boolean).join(' · ');
     const banner = L.bannerHTML(c.slug, c.banner);
-    const briefSlot = idx === 0 ? '<div class="brief-entry-slot" id="briefEntrySlot" hidden></div>' : '';
     return `<p class="desc">${L.esc(description)}</p>
-      ${unavailableNote(c)}
-      ${briefSlot}
       ${banner}
       <div class="feed" data-ch="${c.slug}">${empty}<div class="feed-list">${chunkHTML(st.list.map(L.feedRowHTML))}</div><div class="feed-foot">${feedFooter(c.slug)}</div></div>`;
   }
@@ -600,10 +581,6 @@
     chSections().forEach((sec, i) => { if (sec.hidden === vis[i]) { sec.hidden = !vis[i]; if (vis[i]) settleChunks(sec); } });
   }
   function applyMode() {
-    $('#modeLR').classList.toggle('on', mode === 'lr');
-    $('#modeUD').classList.toggle('on', mode === 'ud');
-    $('#modeLR').setAttribute('aria-pressed', String(mode === 'lr'));
-    $('#modeUD').setAttribute('aria-pressed', String(mode === 'ud'));
     const root = $('#channelRoot');
     root.classList.toggle('lr', mode === 'lr'); root.classList.toggle('ud', mode === 'ud');
   }
@@ -1073,7 +1050,7 @@
     $$('.tabbar button').forEach(b => { b.classList.toggle('on', b.dataset.view === name); b.setAttribute('aria-current', b.dataset.view === name ? 'page' : 'false'); });
     $$('.desk-nav button').forEach(b => { b.classList.toggle('on', b.dataset.deskView === name); b.setAttribute('aria-current', b.dataset.deskView === name ? 'page' : 'false'); });
     $('#app').dataset.tab = name;
-    closeDrop(); updateTopName();
+    updateTopName();
     if (prev === 'brief' && name !== 'brief' && !keepArticle && parseBriefHash(location.hash)) {
       history.replaceState({home: true}, '', location.pathname + location.search);
     }
@@ -1204,7 +1181,6 @@
   function openSheet(html, opts = {}) {
     if (zoom.open) closeZoom({restoreFocus: false});
     if ($('#cardMenu')?.classList.contains('on')) closeMenu({restoreFocus: false});
-    if (dropOpen()) closeDrop();
     const sh = $('#actSheet');
     if (!sh.classList.contains('on')) sheetOpener = opts.opener || document.activeElement;
     sh.classList.toggle('is-drawer', Boolean(opts.drawer));
@@ -1482,95 +1458,92 @@
       else if (L.parseItemHash(location.hash)) history.replaceState({home: true}, '', location.pathname + location.search);
     }
   }
-  const HEALTH_HASH = '#/health';
+  /* ---------- 设置 / 订阅管理（2026-12-10 阿欢）----------
+     顶栏齿轮 → 设置页（目前只有「订阅管理」一项）→ 订阅管理（只读）。旧的来源健康入口 #/health 指到订阅管理。
+     两页共用一个对话框：#/settings、#/subscriptions 各占一条历史记录，返回键一层层退。 */
+  const SETTINGS_HASH = '#/settings', SUBS_HASH = '#/subscriptions', HEALTH_HASH = '#/health';
+  function panelOfHash(h) { return h === SETTINGS_HASH ? 'settings' : (h === SUBS_HASH || h === HEALTH_HASH) ? 'subs' : null; }
   let healthLoad = 0, healthSnapshot = null;
-  function updateHealthFreshness() {
-    const now = Date.now();
-    const freshness = window.RebangHealth.snapshotFreshness;
-    const warningFor = state => state === 'unknown' ? '数据时间未知' : state === 'stale' ? '数据已过期' : '';
-    const openSnapshot = healthSnapshot && $('#healthView').open;
-    const snapshotState = openSnapshot ? freshness(healthSnapshot.generated_at, now) : null;
-    if (meta) {
-      const entry = $('#healthEntry');
-      const count = entry.querySelector('.health-entry-count');
-      const {total, issues} = meta.health_summary || {};
-      const known = Number.isInteger(total) && Number.isInteger(issues) && total > 0 && issues >= 0 && issues <= total;
-      const state = freshness(meta.built_at, now);
-      const warning = warningFor(state) || warningFor(snapshotState);
-      const needsAttention = Boolean(warning) || (known && issues > 0);
-      entry.classList.toggle('has-issues', needsAttention);
-      entry.classList.toggle('is-warn', Boolean(warning));
-      count.textContent = warning || (needsAttention ? issues : '');
-      count.hidden = !needsAttention;
-      if (warning) entry.setAttribute('aria-label', `来源状态，${warning}`);
-      else if (known) entry.setAttribute('aria-label', needsAttention ? `来源状态，${issues} 个来源不正常` : '来源状态，全部健康');
-      else entry.removeAttribute('aria-label');
-    }
-    if (openSnapshot) {
-      const timestamp = healthSnapshot.generated_at;
-      const state = snapshotState;
-      const stamp = $('#healthStamp');
-      stamp.textContent = state === 'unknown' ? '数据时间未知' :
-        `${state === 'stale' ? '数据已过期 · ' : ''}数据更新于 ${L.fmtFull(timestamp)}（北京时间）${Array.isArray(healthSnapshot.sources) ? ` · 共 ${healthSnapshot.sources.length} 个来源` : ''}`;
-      stamp.hidden = false;
-      const overview = $('#healthBody .health-overview[data-healthy-count]');
-      if (overview) {
-        const warning = state !== 'fresh' || Boolean($('#healthBody .health-data-warning'));
-        overview.dataset.overview = warning ? 'warning' : 'ok';
-        overview.firstElementChild.textContent = `${overview.dataset.healthyCount} 个${warning ? '可用来源记录为正常' : '来源全部正常'}`;
-      }
-    }
-  }
-  function filterHealth(event) {
-    event.target.closest('.health-age')?.focus();
-    const selected = event.target.closest('[data-health-filter]');
-    if (!selected) return;
-    const body = event.currentTarget;
-    const status = selected.dataset.healthFilter;
-    if (selected.getAttribute('aria-pressed') === 'true') return;
-    const showIssues = status === 'issues';
-    $$('[data-health-filter]', body).forEach(button => button.setAttribute('aria-pressed', button === selected));
-    $$('[data-health-group]', body).forEach(group => {
-      group.hidden = !showIssues && group.dataset.healthGroup !== status;
-      group.querySelector('summary').hidden = !showIssues;
-      group.open = !showIssues || group.dataset.healthGroup !== 'ok';
-    });
-    body.scrollTop = 0;
-  }
-  async function openHealth(fromPop = false) {
-    openSeq++; navSeq++;
+  function paintSubscriptions() {
     const dialog = $('#healthView');
-    if (dialog.open) return;
-    if (!fromPop) history.pushState({health: true}, '', HEALTH_HASH);
-    const body = $('#healthBody'), stamp = $('#healthStamp');
+    if (!healthSnapshot || !dialog.open || dialog.dataset.page !== 'subs') return;
+    const now = Date.now();
+    const H = window.RebangHealth;
+    const unavailable = channels().flatMap(c => Array.isArray(c.unavailable) ? c.unavailable.map(entry => ({
+      id: entry && typeof entry === 'object' ? entry.id : entry,
+      name: entry?.name, channel: c.name,
+    })) : []);
+    const {sources, generated_at} = healthSnapshot;
+    const rows = H.subscriptionRows(sources, unavailable);
+    $('#healthBody').innerHTML = H.subscriptionGroupsHTML(rows, now, H.snapshotFreshness(generated_at, now) !== 'fresh');
+    healthSnapshot.counts = {sources: rows.sources.length, bloggers: rows.bloggers.length};
+    updateHealthFreshness();
+  }
+  function updateHealthFreshness() {
+    const dialog = $('#healthView');
+    if (!healthSnapshot || !dialog.open || dialog.dataset.page !== 'subs') return;
+    const now = Date.now();
+    const state = window.RebangHealth.snapshotFreshness(healthSnapshot.generated_at, now);
+    const stamp = $('#healthStamp');
+    const {sources, bloggers} = healthSnapshot.counts;
+    stamp.textContent = (state === 'unknown' ? '检查时间未知' :
+      `${state === 'stale' ? '数据已过期 · ' : ''}检查于 ${L.fmtFull(healthSnapshot.generated_at)}`) + ` · ${sources} 个来源 · ${bloggers} 个博主`;
+    stamp.hidden = false;
+  }
+  function setPanelTitle(text) {
+    const h = $('#healthTitle');
+    h.textContent = text;
+    h.className = L.shuheiOk(text) ? 'sh' : 'sh-off';
+  }
+  function settingsHTML() {
+    return `<ul class="health-rows settings-list"><li><button type="button" class="settings-row" data-open-subs>
+      <span class="settings-row-main"><b>订阅管理</b><span>订阅的来源和博主，各自现在能不能取到</span></span>${L.icon('right')}</button></li></ul>`;
+  }
+  async function renderSubs() {
+    const body = $('#healthBody'), stamp = $('#healthStamp'), dialog = $('#healthView');
     const load = ++healthLoad;
     healthSnapshot = null;
     stamp.hidden = true;
-    body.innerHTML = '<p class="muted" role="status">正在加载来源健康…</p>';
-    dialog.showModal();
-    body.scrollTop = 0;
+    body.innerHTML = '<p class="muted" role="status">正在加载订阅状态…</p>';
     try {
       const data = await getJSON('health.json', true);
-      if (load !== healthLoad || !dialog.open) return;
+      if (load !== healthLoad || !dialog.open || dialog.dataset.page !== 'subs') return;
       if (data.schema !== 'rebang.source-health/1' || !Array.isArray(data.sources)) throw new Error('Invalid health snapshot');
-      const now = Date.now();
-      body.innerHTML = window.RebangHealth.healthHTML(data.sources, now,
-        window.RebangHealth.snapshotFreshness(data.generated_at, now) !== 'fresh');
       healthSnapshot = data;
-      updateHealthFreshness();
+      paintSubscriptions();
     } catch (e) {
-      if (load === healthLoad && dialog.open) body.innerHTML = '<p class="muted" role="status">健康数据暂时加载不出来。</p>';
+      if (load === healthLoad && dialog.open) body.innerHTML = '<p class="muted" role="status">订阅状态暂时加载不出来。</p>';
     }
   }
+  /** 打开设置面板的某一页。fromPop：浏览器前进后退触发，不再写历史 */
+  function openPanel(page, fromPop = false) {
+    openSeq++; navSeq++;
+    const dialog = $('#healthView');
+    if (!fromPop) history.pushState({panel: page}, '', page === 'subs' ? SUBS_HASH : SETTINGS_HASH);
+    else if (location.hash === HEALTH_HASH) history.replaceState({...(history.state || {}), panel: 'subs'}, '', SUBS_HASH);   // 旧入口改指订阅管理
+    if (dialog.open && dialog.dataset.page === page) return;
+    dialog.dataset.page = page;
+    if (!dialog.open) dialog.showModal();
+    const body = $('#healthBody');
+    body.scrollTop = 0;
+    if (page === 'subs') { setPanelTitle('订阅管理'); renderSubs(); }
+    else { ++healthLoad; healthSnapshot = null; setPanelTitle('设置'); $('#healthStamp').hidden = true; body.innerHTML = settingsHTML(); }
+  }
+  function openHealth() { openPanel('subs'); }
+  function closePanel() {
+    const dialog = $('#healthView');
+    if (dialog.open) dialog.close();
+    ++healthLoad; healthSnapshot = null;
+  }
   function leaveHealth() {
-    if (history.state && history.state.health) history.back();
-    else location.hash = '';
+    if (history.state && history.state.panel) history.back();
+    else { closePanel(); history.replaceState({home: true}, '', location.pathname + location.search); }
   }
   window.addEventListener('popstate', e => {
     openSeq++; navSeq++;               // 浏览器前进/后退：先作废在途的详情打开；要打开详情的分支下面会重新开
-    if (location.hash === HEALTH_HASH) { openHealth(true); return; }
-    const health = $('#healthView');
-    if (health.open) { health.close(); updateHealthFreshness(); }
+    const panel = panelOfHash(location.hash);
+    if (panel) { openPanel(panel, true); return; }
+    if ($('#healthView').open) closePanel();
     const st = e.state || {};
     const briefRoute = parseBriefHash(location.hash);
     const hashId = !e.state ? L.parseItemHash(location.hash) : null;
@@ -1597,12 +1570,6 @@
   });
 
   /* ---------- 刷新 ---------- */
-  // meta.built_at 统一在这里校验：坏值、缺时区都当作未知，不交给 new Date()。
-  function builtAtMs() { return meta ? window.RebangHealth.timeMs(meta.built_at) : NaN; }
-  function stampRefresh(d) {
-    const ms = d instanceof Date ? d.getTime() : NaN;
-    $('#refreshed').textContent = Number.isFinite(ms) ? `刷新于 ${L.fmtRefreshed(d)}` : '刷新时间未知';
-  }
   let refreshSeq = 0;
   function canRefresh() { return !$('#app').hasAttribute('aria-busy'); }
   async function doRefresh() {
@@ -1617,7 +1584,6 @@
       return;
     }
     if (seq !== refreshSeq) return;  // 更早发起的检查不能倒写 meta，也不能重置新列表
-    stampRefresh(new Date());
     const changed = !meta || fresh.publication_id !== meta.publication_id || fresh.built_at !== meta.built_at || fresh.blogger_revision !== meta.blogger_revision;
     const recover = currentView() === 'blogger' && (!bloggers || blFeed?.stale || blFeed?.error);
     if (changed || recover) {
@@ -1668,7 +1634,7 @@
       mounted.favorites?.refresh?.();
       mounted.brief?.refresh?.(true);
       L.setSourcePlatforms(channels());
-      updateHealthFreshness();
+      paintSubscriptions();
       toast('没有新内容，已是最新。' + NOTE);
     }
     hidePtr();
@@ -1810,8 +1776,38 @@
     }
     toast(res.on ? '已收藏，只存在这台设备的浏览器里。' : '已取消收藏。');
   }
-  let menuOpener = null;
-  function openMenu(card, opener) {
+  let menuOpener = null, menuAnchor = null;
+  /* 长按菜单贴着手指出（2026-12-10 阿欢：竖屏时菜单跑到别处）。原来是底部弹层 / ≥768 居中对话框，和长按位置无关；
+     底部弹层又跟着外壳底边走，外壳高度报短时整块浮在半空。现在按长按点（没有点就用打开它的按钮）放，
+     放不下就翻到上面，再夹进去掉安全区后的屏幕范围里。坐标全部相对 #cardMenu 自身（它铺满外壳）。 */
+  const MENU_GAP = 12, MENU_EDGE = 12;
+  function placeMenu() {
+    const menu = $('#cardMenu'), box = menu && menu.querySelector('.box');
+    if (!box || !menu.classList.contains('is-pop')) return;
+    const r = menu.getBoundingClientRect(), env = insetProbe();
+    env.bottom = Math.max(env.bottom, parseFloat(document.documentElement.style.getPropertyValue('--safe-bot')) || 0);   // env() 报 0 时 fitStandalone 补的值
+    const W = r.width, H = r.height;
+    const maxHeight = Math.max(0, Math.floor(H - 2 * MENU_EDGE - env.top - env.bottom));
+    box.style.maxHeight = maxHeight + 'px';
+    const w = box.offsetWidth, h = box.offsetHeight;
+    const minTop = MENU_EDGE + env.top, maxTop = Math.max(minTop, H - MENU_EDGE - env.bottom - h);
+    const minLeft = MENU_EDGE, maxLeft = Math.max(minLeft, W - MENU_EDGE - w);
+    let ax = W / 2, below = H / 2 - h / 2, above = below + h, viaPoint = false;
+    if (menuAnchor && menuAnchor.point) {
+      ax = menuAnchor.point.x - r.left; const y = menuAnchor.point.y - r.top;
+      below = y + MENU_GAP; above = y - MENU_GAP - h; viaPoint = true;
+    } else if (menuAnchor && menuAnchor.el && menuAnchor.el.isConnected) {
+      const b = menuAnchor.el.getBoundingClientRect();
+      ax = b.left + b.width / 2 - r.left; below = b.bottom - r.top + 6; above = b.top - r.top - 6 - h; viaPoint = true;
+    }
+    let top = viaPoint ? (below <= maxTop ? below : above >= minTop ? above : below) : below;
+    top = Math.min(Math.max(top, minTop), maxTop);
+    const left = Math.min(Math.max(ax - w / 2, minLeft), maxLeft);
+    box.style.left = Math.round(left) + 'px'; box.style.top = Math.round(top) + 'px';
+    box.style.setProperty('--pop-ox', Math.round(Math.min(Math.max(ax - left, 0), w)) + 'px');
+    box.style.setProperty('--pop-oy', top >= below - 1 ? '0px' : Math.round(h) + 'px');
+  }
+  function openMenu(card, opener, point) {
     const it = cardItem(card); if (!it) return;
     if (zoom.open) closeZoom({restoreFocus: false});
     if ($('#actSheet')?.classList.contains('on')) closeSheet({restoreFocus: false});
@@ -1826,6 +1822,9 @@
       <div class="menu-list"><button type="button" data-menu="fav" class="${on ? 'red' : ''}">${L.icon('fav')}<span>${on ? '取消收藏' : '收藏'}</span></button><button type="button" data-menu="share">${L.icon('share')}<span>分享</span></button>
       <button type="button" data-menu="copy">${L.icon('ulink')}<span>复制链接</span></button>${full.url ? `<button type="button" data-menu="open">${L.icon('link')}<span>打开原文</span></button>` : ''}</div><button type="button" data-menu="cancel" class="cancel sh-cancel">取消</button>`;
     box.tabIndex = -1;
+    menuAnchor = {point: point || null, el: point ? null : (opener && opener !== document.body ? opener : card)};
+    menu.classList.add('is-pop');
+    placeMenu();
     menu._item = full; menu.setAttribute('aria-modal', 'true'); menu.classList.add('on'); menu.setAttribute('aria-hidden', 'false');
     syncModalScrollLock();
     try { box.focus({preventScroll: true}); } catch (e) {}
@@ -1833,7 +1832,7 @@
   function closeMenu(opts = {}) {
     const m = $('#cardMenu');
     if (!m.classList.contains('on')) return;
-    m.classList.remove('on'); m.setAttribute('aria-hidden', 'true'); m._item = null;
+    m.classList.remove('on'); m.setAttribute('aria-hidden', 'true'); m._item = null; menuAnchor = null;
     syncModalScrollLock();
     const back = menuOpener;
     menuOpener = null;
@@ -1862,7 +1861,7 @@
     g = {x0: t.clientX, y0: t.clientY, x: t.clientX, y: t.clientY, t0: performance.now(), axis: null, target, card,
       inArticle, edge: inArticle && t.clientX <= EDGE, hscroll: !!target.closest(HSCROLL_SEL),
       lrChannels: !!target.closest('.feed-root.lr'), scroller: target.closest(SCROLLER_SEL), kind: null, long: null};
-    if (card) g.long = setTimeout(() => { if (g && !g.axis) { g.kind = 'menu'; suppressClickUntil = performance.now() + 60000; if (navigator.vibrate) navigator.vibrate(10); card.classList.add('press'); setTimeout(() => card.classList.remove('press'), MOTION.slow); openMenu(card); } }, LONG_MS);
+    if (card) g.long = setTimeout(() => { if (g && !g.axis) { g.kind = 'menu'; suppressClickUntil = performance.now() + 60000; if (navigator.vibrate) navigator.vibrate(10); card.classList.add('press'); setTimeout(() => card.classList.remove('press'), MOTION.slow); openMenu(card, null, {x: g.x, y: g.y}); } }, LONG_MS);
   }
   function onTouchMove(e) {
     if (!g) return;
@@ -2042,7 +2041,6 @@
   function openZoom(el) {
     if ($('#actSheet')?.classList.contains('on')) closeSheet({restoreFocus: false});
     if ($('#cardMenu')?.classList.contains('on')) closeMenu({restoreFocus: false});
-    if (dropOpen()) closeDrop();
     const got = zoomUrlsFrom(el);
     zoom.items = got.items; zoom.urls = got.items.map(m => m.src); zoom.i = got.i; zoom.origin = got.origin;
     zoom.opener = document.activeElement && document.activeElement !== document.body ? document.activeElement : el;
@@ -2231,23 +2229,7 @@
     bindZoom();
     $('#cardMenu').addEventListener('click', onMenu);
     $('#actSheet').addEventListener('click', onSheet);
-    // 顶栏：点标题开/关下拉（频道 / 平台 / 日期）；简报页点品牌返回频道
-    $('#chBtn').addEventListener('click', () => {
-      if (currentView() === 'brief') { leaveBrief(); return; }
-      if (dropOpen()) closeDrop(); else openDrop();
-    });
-    $('#dropMask').addEventListener('click', closeDrop);
-    $('#dropList').addEventListener('click', e => {
-      const b = e.target.closest('button'); if (!b) return;
-      closeDrop();
-      if (b.dataset.dropCh != null) {  // 按频道名找：菜单打开后数据刷新过，下标可能已经变了
-        const want = b.dataset.dropCh === 'world' ? 'current' : b.dataset.dropCh;
-        const i = channels().findIndex(c => c.slug === want);
-        showView('channels'); if (i >= 0) jumpChannel(i);
-      }
-      else if (b.dataset.dropPlat) pickPlat(b.dataset.dropPlat);
-      else if (b.dataset.hotDay != null) pickHotDay(b.dataset.hotDay);
-    });
+    // 顶栏标题不再开下拉（2026-12-10 阿欢）；长按 1 秒开/关诊断仍在（见 bindDiagLongPress）
     // 顶部横滑频道胶囊：点击直切目标频道
     const chBar = $('#chBar');
     if (chBar) chBar.addEventListener('click', e => {
@@ -2285,15 +2267,14 @@
       }
       if (e.key === 'Escape') {
         if ($('#healthView').open) return;
-        if (dropOpen()) closeDrop();
-        else if ($('#actSheet').classList.contains('on')) closeSheet();
+        if ($('#actSheet').classList.contains('on')) closeSheet();
         else if ($('#cardMenu').classList.contains('on')) closeMenu();
         else if ($('#search-panel').classList.contains('on')) {
           e.preventDefault();
           mounted.search?.close();
         } else if (articleOpen) closeArticle();
         else if (currentView() === 'brief') leaveBrief();
-      } else if (!inField && articleOpen && !dropOpen() && !$('#actSheet').classList.contains('on') && !$('#cardMenu').classList.contains('on') && !$('#healthView').open && !$('#search-panel').classList.contains('on')) {
+      } else if (!inField && articleOpen && !$('#actSheet').classList.contains('on') && !$('#cardMenu').classList.contains('on') && !$('#healthView').open && !$('#search-panel').classList.contains('on')) {
         if (e.key === 'ArrowLeft') step(-1);
         else if (e.key === 'ArrowRight') step(1);
       }
@@ -2323,32 +2304,32 @@
       if (row && performance.now() >= suppressClickUntil) pendingList = row.closest('#search-panel') ? null : listContext(row);
       else if (row) { e.preventDefault(); e.stopImmediatePropagation(); }
     }, true);
-    // 两种翻法共用同一条长流，只是「左右」多了横滑换频道；切换不重建，位置不动
-    $('#modeLR').onclick = () => { if (mode !== 'lr') { mode = 'lr'; localStorage.setItem(MKEY, mode); applyMode(); } closeDrop(); };
-    $('#modeUD').onclick = () => { if (mode !== 'ud') { mode = 'ud'; localStorage.setItem(MKEY, mode); applyMode(); } closeDrop(); };
     $('#btnRefresh').onclick = doRefresh;
     $('#btnBack').onclick = $('#btnArtClose').onclick = $('#articleBackdrop').onclick = () => closeArticle();
     document.querySelector('.app').addEventListener('click', onClick);
-    $('#healthEntry').addEventListener('click', e => {
+    $('#settingsEntry').addEventListener('click', e => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
-      openHealth();
+      openPanel('settings');
     });
-    $('#healthBody').addEventListener('click', filterHealth);
+    $('#healthBody').addEventListener('click', e => {
+      e.target.closest('.health-age')?.focus();
+      if (e.target.closest('[data-open-subs]')) openPanel('subs');
+    });
     $('#healthBack').onclick = leaveHealth;
     document.addEventListener('visibilitychange', () => { if (!document.hidden) updateHealthFreshness(); });
     setInterval(updateHealthFreshness, 60_000);
     $('#healthView').addEventListener('cancel', e => { e.preventDefault(); leaveHealth(); });
-    const deepHealth = location.hash === HEALTH_HASH;
+    const deepPanel = panelOfHash(location.hash);
     const deepBrief = parseBriefHash(location.hash);
     const deep = L.parseItemHash(location.hash);
     const deepMore = (location.hash.match(/^#\/more\/(.+)$/) || [])[1];
-    if (deepHealth && history.state && history.state.health) openHealth(true);
+    if (deepPanel && history.state && history.state.panel) openPanel(deepPanel, true);
     else if (deepBrief) {
       if (!history.state || !history.state.brief) history.replaceState({brief: true, date: deepBrief.date}, '', briefHash(deepBrief.date));
     } else {
       if (!history.state || !history.state.home) history.replaceState({home: true}, '', location.pathname + location.search);
-      if (deepHealth) openHealth();
+      if (deepPanel) openPanel(deepPanel);
     }
     const bootSeq = openSeq;
     // 冷启动不用浏览器缓存的旧 meta（合并前的旧版还有「环球」）
@@ -2359,11 +2340,10 @@
       const offline = navigator.onLine === false;
       $('#channelRoot').insertAdjacentHTML('beforeend', offline
         ? L.emptyStateHTML('offline', '网络断开了', '连上网后点下面的按钮重新加载。', '<button type="button" class="btn-pri" data-boot-retry>重新连接</button>', `title="${L.esc(e.message)}"`)
-        : L.emptyStateHTML('error', '没加载出来', '稍后再试；一直不行就去来源健康看看。', '<button type="button" class="btn-pri" data-boot-retry>重试</button>', `title="${L.esc(e.message)}"`));
+        : L.emptyStateHTML('error', '没加载出来', '稍后再试；一直不行就去「设置 → 订阅管理」看看。', '<button type="button" class="btn-pri" data-boot-retry>重试</button>', `title="${L.esc(e.message)}"`));
       $('#channelRoot [data-boot-retry]').onclick = doRefresh;
       $('#app').removeAttribute('aria-busy'); return;
     }
-    stampRefresh(new Date(builtAtMs()));
     const note = meta.note || (meta.fixture ? '这是用测试样例数据构建的页面，不是真实内容。' : '');
     if (note && sessionStorage.getItem(NOTE_KEY) !== note) {
       const box = $('#previewNote'); box.querySelector('span').textContent = note; box.hidden = false;
