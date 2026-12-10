@@ -1,6 +1,20 @@
 {
   "messages": [
     {
+      "category": "影视",
+      "day": "2026-12-10",
+      "id": "trial-0570dfe1e6935b94fad2",
+      "image": "https://www.whats-on-netflix.com/wp-content/uploads/2026/12/lee-jung-jae-cast-in-netflix-live-action-k-drama.jpg",
+      "link": "https://www.whats-on-netflix.com/news/k-dramas/squid-game-lee-jung-jae-solo-leveling-netflix-cast/",
+      "section": "play",
+      "source": "whats-on-netflix",
+      "source_name": "What's on Netflix",
+      "summary": "The live-action adaptation of Chugong's hit web novel continues to build its stacked cast with a major guest appearance from 'Squid Game' lead Lee Jung Jae.",
+      "text": "The live-action adaptation of Chugong's hit web novel continues to build its stacked cast with a major guest appearance from 'Squid Game' lead Lee Jung Jae.",
+      "time": "2026-12-10T10:09:44+00:00",
+      "title": "Netflix’s ‘Solo Leveling’ Casts Lee Jung Jae as Sung Il Hwan"
+    },
+    {
       "category": "软件与 App",
       "day": "2026-12-10",
       "id": "trial-f7b4c8f7a53232592cd3",
@@ -13,6 +27,20 @@
       "text": "在普通电脑上，也能体验使用显卡加速的流畅 macOS 系统了。 Reims vGPU 是一款开源工具，可以在 Windows、Linux 以及搭载 M 系列芯片的苹果电脑上运行 macOS 虚拟机，并直接利用电脑的显卡进行硬件加速，让虚拟机中的 macOS 运行得更加流畅。 此前，青小蛙介绍过一款可",
       "time": "2026-12-10T09:31:33+00:00",
       "title": "Reims vGPU：让普通 PC 运行 macOS 虚拟机，支持显卡加速"
+    },
+    {
+      "category": "影视",
+      "day": "2026-12-10",
+      "id": "trial-174452a9005d15135cc4",
+      "image": "https://www.whats-on-netflix.com/wp-content/uploads/2026/12/black-doves-renewed-for-season-3.jpg",
+      "link": "https://www.whats-on-netflix.com/news/black-doves-season-3-renewed-netflix/",
+      "section": "play",
+      "source": "whats-on-netflix",
+      "source_name": "What's on Netflix",
+      "summary": "Keira Knightley, Ben Whishaw and Sarah Lancashire's spy thriller is coming back for more after a slow-burn second season won over audiences.",
+      "text": "Keira Knightley, Ben Whishaw and Sarah Lancashire's spy thriller is coming back for more after a slow-burn second season won over audiences.",
+      "time": "2026-12-10T09:30:31+00:00",
+      "title": "‘Black Doves’ Renewed for Season 3 at Netflix"
     },
     {
       "category": "看展活动",
