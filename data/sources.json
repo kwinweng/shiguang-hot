@@ -5014,8 +5014,40 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-10T11:04:57+08:00",
+      "last_update": "2026-12-10T12:05:00+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-10",
+          "hot": false,
+          "hour": "2026-12-10 12:00",
+          "id": "f93d5ec1209ce059437b",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33649",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "谷歌公司于12月9日启动了一项试点计划，允许用户通过 Google AI Ultra 订阅服务，在第三方编程工具或智能体中使用 Gemini 4 模型。该计划为期30天，持续至2027年1月9日。通常情况下，即便用户已经订阅了 Google AI 服务，若要在第三方工具中使用Gemini，用户需要准备一个Gemini API密钥，并支付额外费用。此次推出的试点计划，正是为了解决这一不便之处。已批准的相关工具包括：Amp，fx from Vercel，Hermes Agent，omp，OpenClaw，OpenCode，Pi。在试点期间， Google AI Ultra 订阅用户将获得这些外部工具专用的额外月度使用额度。在此额度范围内，Google 不会收取额外费用。\n\n—— Google 博客",
+          "text": "谷歌公司于12月9日启动了一项试点计划，允许用户通过 Google AI Ultra 订阅服务，在第三方编程工具或智能体中使用 Gemini 4 模型。该计划为期30天，持续至2027年1月9日。通常情况下，即便用户已经订阅了 Google AI 服务，若要在第三方工具中使用Gemini，用户需要准备一个Gemini API密钥，并支付额外费用。此次推出的试点计划，正是为了解决这一不便之处。已批准的相关工具包括：Amp，fx from Vercel，Hermes Agent，omp，OpenClaw，OpenCode，Pi。在试点期间， Google AI Ultra 订阅用户将获得这些外部工具专用的额外月度使用额度。在此额度范围内，Google 不会收取额外费用。\n\n—— Google 博客",
+          "time": "2026-12-10T12:05:00+08:00",
+          "title": "Google AI 订阅服务现已允许第三方智能体使用 Gemini 4",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-10",
+          "hot": false,
+          "hour": "2026-12-10 11:00",
+          "id": "55028d814f7817bd8081",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33648",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "当地时间12月8日，特斯拉及SpaceX的CEO埃隆·马斯克，在社交平台X上引用转发了一则帖文。该帖文援引美国能源部下属的能源信息署和中国国家能源局的数据，对比了今年前9个月中美两国的光伏装机情况。\n\n马斯克在配文中写道：“中国真的了不起！我们需要在美国的许多领域加把劲，其中太阳能尤为关键。”\n\n帖文数据显示，2026年1月至9月，中国新增光伏装机约110吉瓦，美国约22.2吉瓦，中国接近美国的5倍。累计装机方面，截至2026年9月末，中国约为1310吉瓦，美国为233.3吉瓦，中国约为美国的5.6倍。\n\n—— 财联社",
+          "text": "当地时间12月8日，特斯拉及SpaceX的CEO埃隆·马斯克，在社交平台X上引用转发了一则帖文。该帖文援引美国能源部下属的能源信息署和中国国家能源局的数据，对比了今年前9个月中美两国的光伏装机情况。\n\n马斯克在配文中写道：“中国真的了不起！我们需要在美国的许多领域加把劲，其中太阳能尤为关键。”\n\n帖文数据显示，2026年1月至9月，中国新增光伏装机约110吉瓦，美国约22.2吉瓦，中国接近美国的5倍。累计装机方面，截至2026年9月末，中国约为1310吉瓦，美国为233.3吉瓦，中国约为美国的5.6倍。\n\n—— 财联社",
+          "time": "2026-12-10T11:31:15+08:00",
+          "title": "马斯克赞中国光伏“了不起” 并表示特斯拉与SpaceX正各自冲刺百吉瓦光伏产能",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-10",
@@ -26842,10 +26874,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 131,
+      "seven_day_count": 133,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 9,
+      "today_count": 11,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -29840,8 +29872,40 @@
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-10T11:00:06+08:00",
+      "last_update": "2026-12-10T11:35:08+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-10",
+          "hot": false,
+          "hour": "2026-12-10 11:00",
+          "id": "a8b6e0075943add8ee5d",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497669",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "深证成指早盘收报10917.48点，涨2.34%。\n\n创业板指早盘收报2379.98点，涨3.28%。\n\n沪深300早盘收报4047.35点，涨1.29%。\n\n科创50早盘收报1438.33点，涨4.15%。\n\n中证500早盘收报6657.52点，涨2.52%。\n\n中证1000早盘收报6263.18点，涨2.41%。",
+          "text": "深证成指早盘收报10917.48点，涨2.34%。\n\n创业板指早盘收报2379.98点，涨3.28%。\n\n沪深300早盘收报4047.35点，涨1.29%。\n\n科创50早盘收报1438.33点，涨4.15%。\n\n中证500早盘收报6657.52点，涨2.52%。\n\n中证1000早盘收报6263.18点，涨2.41%。",
+          "time": "2026-12-10T11:35:08+08:00",
+          "title": "上证指数 早盘收报3673.08点，涨1.05%",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-10",
+          "hot": false,
+          "hour": "2026-12-10 11:00",
+          "id": "457d880594b8e7b132df",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497668",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "1、市场早间高开高走，创业板指涨超3%，科创50涨超4%。半导体芯片股大幅走强，托伦斯、臻宝科技、北方华创、先导基电等多股涨停。以旅游、白酒为首的消费股集体拉升，西安饮食4连板，桂林旅游、酒鬼酒、舍得酒业等涨停。算力硬件股反弹，中京电子、快克智能、安孚科技等涨停。个股呈现普涨态势，沪深京三市超5000股飘红，上午半天成交1.1万亿。午间收盘沪指涨1.05%，深成指涨2.34%，创业板涨3.28%。\n2、板块概念方面，半导体芯片、大消费、算力硬件等板块领涨；仅银行板块小幅下跌；\n3、两市共4760只个股上涨，58只个股涨停；387只个股下跌，6只个股跌停；20只股票炸板，炸板率26%。",
+          "text": "1、市场早间高开高走，创业板指涨超3%，科创50涨超4%。半导体芯片股大幅走强，托伦斯、臻宝科技、北方华创、先导基电等多股涨停。以旅游、白酒为首的消费股集体拉升，西安饮食4连板，桂林旅游、酒鬼酒、舍得酒业等涨停。算力硬件股反弹，中京电子、快克智能、安孚科技等涨停。个股呈现普涨态势，沪深京三市超5000股飘红，上午半天成交1.1万亿。午间收盘沪指涨1.05%，深成指涨2.34%，创业板涨3.28%。\n2、板块概念方面，半导体芯片、大消费、算力硬件等板块领涨；仅银行板块小幅下跌；\n3、两市共4760只个股上涨，58只个股涨停；387只个股下跌，6只个股跌停；20只股票炸板，炸板率26%。",
+          "time": "2026-12-10T11:35:03+08:00",
+          "title": "12月10日午间收评：创业板指半日涨超3%，半导体、大消费板块集体走强",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-10",
@@ -73764,10 +73828,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 223,
+      "seven_day_count": 225,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 31,
+      "today_count": 33,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
@@ -101679,7 +101743,7 @@
           "hot": false,
           "hour": "2026-11-26 11:00",
           "id": "757202a434b9bf976d70",
-          "image": "media/TimeHorizonX/2012_1.webp",
+          "image": "",
           "link": "https://t.me/TimeHorizonX/2012",
           "source": "TimeHorizonX",
           "source_name": "Time经济观察",
@@ -103748,8 +103812,24 @@
     },
     {
       "id": "pelosi3",
-      "last_update": "2026-12-10T08:03:15+08:00",
+      "last_update": "2026-12-10T11:17:28+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-10",
+          "hot": false,
+          "hour": "2026-12-10 11:00",
+          "id": "d5079bd8809a08c77a1e",
+          "image": "",
+          "link": "https://t.me/pelosi3/30765",
+          "source": "pelosi3",
+          "source_name": "敏感经济信息分享",
+          "summary": "美国国会民主党人计划成立一个人工智能特别联合委员会。密歇根州民主党籍参议员埃莉萨·斯洛特金周三晚间在社交平台上发文，宣布民主党参议员已采取相关行动。她表示：“通过此次投票，我们向美国民众发出了一个强烈信号：我们听到了他们的迫切呼声，他们要求政府为人工智能制定切实有效的监管框架，以保护美国经济和国家安全。我感谢同事们投下赞成票，并期待在明年1月初争取参议院共和党人和众议院的支持。”民主党人将于明年1月起掌控国会两院，并计划在明年年初推动新委员会正式成立。",
+          "text": "美国国会民主党人计划成立一个人工智能特别联合委员会。密歇根州民主党籍参议员埃莉萨·斯洛特金周三晚间在社交平台上发文，宣布民主党参议员已采取相关行动。她表示：“通过此次投票，我们向美国民众发出了一个强烈信号：我们听到了他们的迫切呼声，他们要求政府为人工智能制定切实有效的监管框架，以保护美国经济和国家安全。我感谢同事们投下赞成票，并期待在明年1月初争取参议院共和党人和众议院的支持。”民主党人将于明年1月起掌控国会两院，并计划在明年年初推动新委员会正式成立。",
+          "time": "2026-12-10T11:17:28+08:00",
+          "title": "美国民主党计划成立AI特别委员会，拟加强行业监管",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-10",
@@ -119720,10 +119800,10 @@
         }
       ],
       "name": "敏感经济信息分享",
-      "seven_day_count": 90,
+      "seven_day_count": 91,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 5,
+      "today_count": 6,
       "type": "telegram",
       "url": "https://t.me/pelosi3"
     },
@@ -130568,8 +130648,40 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-10T11:00:04+08:00",
+      "last_update": "2026-12-10T12:02:01+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-10",
+          "hot": false,
+          "hour": "2026-12-10 12:00",
+          "id": "3e98e85a49237361b351",
+          "image": "media/zaihuapd/45679_1.webp",
+          "link": "https://t.me/zaihuapd/45679",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "12 月 10 日，Muse 在 X 发文称，公司已进入香港市场，用户可通过 muse.ai 下载应用。Muse 没有公布相关服务细节或定价。\n\nMuse\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "12 月 10 日，Muse 在 X 发文称，公司已进入香港市场，用户可通过 muse.ai 下载应用。Muse 没有公布相关服务细节或定价。\n\nMuse\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-10T12:02:01+08:00",
+          "title": "🤖 Muse 宣布进入香港市场",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-10",
+          "hot": false,
+          "hour": "2026-12-10 11:00",
+          "id": "4b214f21906212ee9996",
+          "image": "media/zaihuapd/45678_1.webp",
+          "link": "https://t.me/zaihuapd/45678",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "另一名用户该模型能力提升很大，并给出验证方法：不联网询问 Anthropic 上市日期，GLM 5.2 发布日期等问题，再让 6.2 Astra/Sol 依次作答。 X（1 | 2）, LinuxDo 免责声明：本文所述内容仅为对第三方用户未经独立核实的信息及主观测试结果的转述，不代表对 GPT-6.3 系列的真实性、存在性、灰度测试状态、模…",
+          "text": "另一名用户该模型能力提升很大，并给出验证方法：不联网询问 Anthropic 上市日期，GLM 5.2 发布日期等问题，再让 6.2 Astra/Sol 依次作答。 X（1 | 2）, LinuxDo 免责声明：本文所述内容仅为对第三方用户未经独立核实的信息及主观测试结果的转述，不代表对 GPT-6.3 系列的真实性、存在性、灰度测试状态、模…",
+          "time": "2026-12-10T11:30:01+08:00",
+          "title": "🤖 爆料：疑似GPT-6.3 系列灰度测试 有用户发现，OpenAI 的 GPT-6.3 Astra/Sol 疑似灰测，3D 场景的人物建模和服装细节较为细致",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-10",
@@ -140381,7 +140493,7 @@
         {
           "category": "财经",
           "day": "2026-11-10",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-10 14:00",
           "id": "73e8ba34e5e6ca7a0c11",
           "image": "",
@@ -151068,10 +151180,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 124,
+      "seven_day_count": 126,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 6,
+      "today_count": 8,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -151250,8 +151362,24 @@
     },
     {
       "id": "NewlearnerChannel",
-      "last_update": "2026-12-10T08:59:01+08:00",
+      "last_update": "2026-12-10T11:59:01+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-10",
+          "hot": false,
+          "hour": "2026-12-10 11:00",
+          "id": "421da46e3a1c75f84cae",
+          "image": "media/NewlearnerChannel/16230_1.webp",
+          "link": "https://t.me/NewlearnerChannel/16230",
+          "source": "NewlearnerChannel",
+          "source_name": "Newlearnerの自留地",
+          "summary": "📩 接读者来稿，TA 向我们介绍了自己开发的 iOS 中文输入法\n\n⌨️ Lokey：纯离线、不联网的 iOS 原生手感中文输入法\n\n🔗：App Store | Web\n\nLokey 是一款由独立开发者（Erision-CN、Camlo、AppleFlow 作者）打造的纯离线 iOS 中文输入法，近日刚通过纯离线免 ICP 备案申诉，现已正式上架国区及全球 App Store\n\n👉 Features\n\n• 零联网可自查：主 App 和键盘扩展二进制中均不含网络框架与 Socket 符号，键盘进程也不读取剪贴板；开发者在 GitHub 公开了权限清单、隐私清单及 otool / nm 校验脚本，支持自行核验\n\n• 1 : 1 贴近苹果原生手感：保留系统原装键位比例与液态玻璃视觉，支持26键全拼（含常用词组一笔滑行）、九宫格9键、小鹤/自然码/微软双拼、单手/折叠屏分拆布局以及OpenCC词级简繁转换\n\n• 大词库与 Rime 生态兼容：词库采用只读 mmap 挂载不撑爆键盘内存，支持离线导入 55 万词白霜词库包、个人 Rime 词表，以及通过系统「文件」与 Mac 端鼠须管双向合并 c",
+          "text": "📩 接读者来稿，TA 向我们介绍了自己开发的 iOS 中文输入法\n\n⌨️ Lokey：纯离线、不联网的 iOS 原生手感中文输入法\n\n🔗：App Store | Web\n\nLokey 是一款由独立开发者（Erision-CN、Camlo、AppleFlow 作者）打造的纯离线 iOS 中文输入法，近日刚通过纯离线免 ICP 备案申诉，现已正式上架国区及全球 App Store\n\n👉 Features\n\n• 零联网可自查：主 App 和键盘扩展二进制中均不含网络框架与 Socket 符号，键盘进程也不读取剪贴板；开发者在 GitHub 公开了权限清单、隐私清单及 otool / nm 校验脚本，支持自行核验\n\n• 1 : 1 贴近苹果原生手感：保留系统原装键位比例与液态玻璃视觉，支持26键全拼（含常用词组一笔滑行）、九宫格9键、小鹤/自然码/微软双拼、单手/折叠屏分拆布局以及OpenCC词级简繁转换\n\n• 大词库与 Rime 生态兼容：词库采用只读 mmap 挂载不撑爆键盘内存，支持离线导入 55 万词白霜词库包、个人 Rime 词表，以及通过系统「文件」与 Mac 端鼠须管双向合并 custom_phrase.txt\n\n• 定价克制：26 键、滑行、九宫格、三种双拼、内置词库、盲打纠错和简繁转换全部免费，无广告无订阅；仅设一次性买断的 Lokey Pro，用于解锁外挂大词库包、Rime 导入备份和 26 键盲打热区自适应\n\n👨🏻‍💻 开发者的话\n\n平时重度依赖苹果原生键盘的手感，但系统自带太健忘，大厂输入法又总担心隐私，索性自己写了一个纯离线、不联网的版本。我不想把输入法做成大而全的工具箱，剪贴板、语音、广告这些都不碰，只想踏踏实实把不联网和打字手感这两件事做到位\n\n📘 关联阅读：\n\n1️⃣ LockIME：可以锁定键盘输入源的 macOS 工具\n2️⃣ Type4Me：AI 驱动的 macOS 语音输入法\n3️⃣ Input Source Pro 正式开源，助你自动切换 macOS 输入法\n4️⃣ oh-my-rime: RIME 输入法的快速配置包\n\n频道：@NewlearnerChannel",
+          "time": "2026-12-10T11:59:01+08:00",
+          "title": "APPiOSKeyboards",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-10",
@@ -151994,7 +152122,7 @@
           "hot": false,
           "hour": "2026-11-26 11:00",
           "id": "a7ce2f6b62a74924dd9a",
-          "image": "media/NewlearnerChannel/16178_1.webp",
+          "image": "",
           "link": "https://t.me/NewlearnerChannel/16178",
           "source": "NewlearnerChannel",
           "source_name": "Newlearnerの自留地",
@@ -154198,10 +154326,10 @@
         }
       ],
       "name": "Newlearnerの自留地",
-      "seven_day_count": 20,
+      "seven_day_count": 21,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 2,
       "type": "telegram",
       "url": "https://t.me/NewlearnerChannel"
     },
@@ -156364,8 +156492,24 @@
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-10T11:00:01+08:00",
+      "last_update": "2026-12-10T11:34:42+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-10",
+          "hot": false,
+          "hour": "2026-12-10 11:00",
+          "id": "97689f784b63dacb5ed0",
+          "image": "",
+          "link": "https://t.me/OneMillion_AI/6501",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "环球音乐版权、Concord 和 ABKCO 三家音乐出版商于 12 月 4 日向美国加州北区联邦法院提交 113 页新起诉书，要求追究 Anthropic CEO Dario Amodei 个人的直接版权侵权责任。诉状引述 11 月 2 日的诉讼书面答复称，Dario Amodei 和联合创始人 Benjamin Mann 都承认，两人讨论过通过 BT 种子获取盗版书库 LibGen，且 Dario Amodei 批准了通过 BT 种子下载。\n\n三家原告手里握着大量歌曲的词曲版权，平时会把歌词、吉他谱和钢琴谱授权印成歌本出售。Anthropic 从 LibGen 下载的数百万本盗版电子书里，夹杂着数百本这类歌本，原告目前已从中列出 714 首自家歌曲。\n\n去年图书版权案中，法院已经认定用正版书训练 AI 属于合理使用，但从盗版网站用 BT 下书建资料库构成侵权，Anthropic 今年 7 月为此赔了 15 亿美元和解。如果音乐出版商只告 Claude 拿歌词做训练，双方要在合理使用上反复拉扯；改告 BT 下载盗版书，既能直接套用去年的判例，又因为用 BT 下载时会边下边自动向外界上",
+          "text": "环球音乐版权、Concord 和 ABKCO 三家音乐出版商于 12 月 4 日向美国加州北区联邦法院提交 113 页新起诉书，要求追究 Anthropic CEO Dario Amodei 个人的直接版权侵权责任。诉状引述 11 月 2 日的诉讼书面答复称，Dario Amodei 和联合创始人 Benjamin Mann 都承认，两人讨论过通过 BT 种子获取盗版书库 LibGen，且 Dario Amodei 批准了通过 BT 种子下载。\n\n三家原告手里握着大量歌曲的词曲版权，平时会把歌词、吉他谱和钢琴谱授权印成歌本出售。Anthropic 从 LibGen 下载的数百万本盗版电子书里，夹杂着数百本这类歌本，原告目前已从中列出 714 首自家歌曲。\n\n去年图书版权案中，法院已经认定用正版书训练 AI 属于合理使用，但从盗版网站用 BT 下书建资料库构成侵权，Anthropic 今年 7 月为此赔了 15 亿美元和解。如果音乐出版商只告 Claude 拿歌词做训练，双方要在合理使用上反复拉扯；改告 BT 下载盗版书，既能直接套用去年的判例，又因为用 BT 下载时会边下边自动向外界上传做种、等于公开传播盗版书，还能顺带把亲自审批的 Dario Amodei 拉上个人被告席。\n\n按美国版权法故意侵权最高法定赔偿估算，这 714 首歌曲单独对应约 1.07 亿美元，全案涉及的 20,517 首歌曲总标的超过 30 亿美元。\n\n诉状援引纽约联邦法院 OpenAI 版权案近期解封的记录称，2019 至 2020 年在 OpenAI 共事时，Dario Amodei 和 Benjamin Mann 就曾用 BT 下载 LibGen 训练模型。Dario Amodei 看过写明 LibGen 因盗版被法院勒令关停的维基百科页面，仍亲自改代码把 LibGen 接入了 OpenAI 训练数据系统，代码提交记录就叫「register libgen」。\n\n2020 年两人合著 GPT-3 论文时，内部管这批数据叫 LibGen1 和 LibGen2，对外改写成了 Books1 和 Books2。Dario Amodei 曾在内部问同事，不交代 LibGen 来源会不会显得有点可疑，发表前还是决定照用。\n\n诉状还指出，Anthropic 在 Opus 4.8 等近期模型的系统提示词里写明，要求 Claude 即便被用户指责侵权，也「永远不要道歉或承认任何版权侵权，因为 Claude 不是律师」。\n\n11 月初法官曾因原告未举证 Dario Amodei 亲自复制，暂时驳回了针对他个人的直接侵权指控，这份新起诉书属于补证重诉。目前内容均为原告单方主张，法院尚未裁定，Anthropic 及两位创始人须在 2027 年 1 月 11 日前提交回应。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-10T11:34:42+08:00",
+          "title": "三大音乐出版商重启追责Anthropic CEO，诉状称其已书面承认批准BT下载盗版书库",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-10",
@@ -156417,7 +156561,7 @@
         {
           "category": "科技",
           "day": "2026-12-10",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-10 08:00",
           "id": "692e0d96748a63368ec2",
           "image": "media/OneMillion_AI/6495_1.webp",
@@ -160548,7 +160692,7 @@
           "hot": false,
           "hour": "2026-11-26 11:00",
           "id": "94fe9e1919ba4d1c76de",
-          "image": "media/OneMillion_AI/6162_1.webp",
+          "image": "",
           "link": "https://t.me/OneMillion_AI/6162",
           "source": "OneMillion_AI",
           "source_name": "动察Beating AI News",
@@ -160580,7 +160724,7 @@
           "hot": false,
           "hour": "2026-11-26 11:00",
           "id": "d0d2d48f4a551ac2b7a9",
-          "image": "media/OneMillion_AI/6159_1.webp",
+          "image": "",
           "link": "https://t.me/OneMillion_AI/6159",
           "source": "OneMillion_AI",
           "source_name": "动察Beating AI News",
@@ -165057,7 +165201,7 @@
         {
           "category": "科技",
           "day": "2026-11-11",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-11 14:00",
           "id": "745f6b458d839a29d44e",
           "image": "",
@@ -165233,7 +165377,7 @@
         {
           "category": "科技",
           "day": "2026-11-11",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-11 08:00",
           "id": "226dd88f901d244906d8",
           "image": "",
@@ -165249,7 +165393,7 @@
         {
           "category": "财经",
           "day": "2026-11-11",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-11 08:00",
           "id": "a66be8bc917f75de9bb5",
           "image": "",
@@ -165281,7 +165425,7 @@
         {
           "category": "财经",
           "day": "2026-11-11",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-11 00:00",
           "id": "1e26a5507bf35c850834",
           "image": "",
@@ -165585,7 +165729,7 @@
         {
           "category": "财经",
           "day": "2026-11-10",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-10 12:00",
           "id": "506cfba4a471124a2b56",
           "image": "",
@@ -165617,7 +165761,7 @@
         {
           "category": "财经",
           "day": "2026-11-10",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-10 11:00",
           "id": "40bd121415c935b04ba2",
           "image": "",
@@ -170976,10 +171120,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 110,
+      "seven_day_count": 111,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 6,
+      "today_count": 7,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
@@ -171553,7 +171697,7 @@
           "hot": false,
           "hour": "2026-11-26 11:00",
           "id": "21b31d72452a6246771b",
-          "image": "media/reorx_share/7257_1.webp",
+          "image": "",
           "link": "https://t.me/reorx_share/7257",
           "source": "reorx_share",
           "source_name": "Reorx’s Forge",
