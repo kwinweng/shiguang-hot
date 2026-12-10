@@ -644,7 +644,7 @@ def _fresh_fail(entry, now):
     return (now - when).total_seconds() < FAIL_TTL_HOURS * 3600
 
 
-def _apply_hit(item, hit):
+def _apply_hit(item, hit, *, require_blocks=False):
     if not hit or not hit.get('ok'):
         return False
     web = is_web_news(item)
@@ -659,14 +659,16 @@ def _apply_hit(item, hit):
             body = blocks_text(blocks).strip()
     else:
         body = clean_extracted_text(body)
+    # The paywall check only establishes access. Full-article sources also
+    # need source blocks that match the cached body.
+    if require_blocks and not blocks:
+        return False
     summary = (item.get('summary') or '').strip()
     if len(body) < MIN_BODY_CHARS or len(body) < len(summary) + MIN_GAIN_CHARS:
         return False
     item['body'] = body
     if web and not blocks:
         item.pop('blocks', None)
-        if hit.get('paid_checked'):
-            item['web_body_source'] = 'article'
     if blocks:
         item['blocks'] = blocks
         if not item.get('image') and not item.get('image_local'):   # TG 已缓存的本地预览图优先
@@ -710,14 +712,17 @@ def apply_extraction(items, cache_dir, *, fetch=False, http_get=None, now=None, 
             continue
         report['considered'] += 1
         if hit and ((hit.get('ok') and (not verify_page or hit.get('paid_checked'))) or _fresh_fail(hit, now)):
-            if _apply_hit(item, hit):
+            if _apply_hit(item, hit, require_blocks=verify_page):
                 if verify_page:
                     item['web_body_source'] = 'article'
                 report['from_cache'] += 1
                 report['applied'] += 1
+                continue
             elif not hit.get('ok'):
                 report['failed'] += 1
-            continue
+                continue
+            if not verify_page:
+                continue
         if not fetch or http_get is None or report['fetched'] >= limit:
             report['skipped'] += 1
             continue
@@ -737,7 +742,7 @@ def apply_extraction(items, cache_dir, *, fetch=False, http_get=None, now=None, 
         if got:
             result = {'url': url, 'ok': True, 'body': got['body'], 'blocks': got['blocks'], 'fetched_at': iso,
                       'paid_checked': web and not is_telegraph_url(url)}
-            if (not verify_page or result['paid_checked']) and _apply_hit(item, result):
+            if (not verify_page or result['paid_checked']) and _apply_hit(item, result, require_blocks=verify_page):
                 if verify_page:
                     item['web_body_source'] = 'article'
                 elif web and known_paid:

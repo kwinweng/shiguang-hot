@@ -6,7 +6,8 @@ import pytest
 
 from rebang.chinese_news import public_item, site_item
 from rebang.extract import ExtractCache, apply_extraction, extract_html
-from rebang.ingest.core import apply_translation
+from rebang.ingest.core import apply_translation, collect, source_table
+from rebang.push.load import load_published_items
 from rebang.site.builder import build
 from tests.rebang_site_testdata import NOW, envelope, news
 
@@ -85,7 +86,7 @@ def test_web_article_layout_requires_current_source(variant, tmp_path, translate
 def test_body_only_extraction_cache_clears_stale_blocks(tmp_path, cached_blocks):
     url = 'https://www.bbc.com/news/synthetic'
     item = news('bbc-world', 'current', 1, url=url, title='中文标题', summary='中文预览。',
-                blocks=[{'type': 'p', 'text': '旧版正文。'}])
+                blocks=[{'type': 'p', 'text': '旧版正文。'}], web_body_source='article')
     cache = ExtractCache(tmp_path / 'pages.json')
     body = '这是另行验证过的新版本正文。' * 50
     cache.put(url, {'ok': True, 'body': body, 'paid_checked': True, 'blocks': cached_blocks})
@@ -94,6 +95,50 @@ def test_body_only_extraction_cache_clears_stale_blocks(tmp_path, cached_blocks)
     assert 'blocks' not in item
     assert item['web_body_source'] == 'article'
     assert site_item(item)['body'] == public_item(item)['body'] == body
+
+
+@pytest.mark.parametrize('source_id, classification', [
+    ('bbc-world', 'summary'),
+    ('liberty-street-economics', 'unverified_article'),
+])
+@pytest.mark.parametrize('cached_blocks', [None, [{'type': 'p', 'text': 'An unrelated article.'}]])
+def test_collected_old_preview_cache_cannot_publish(tmp_path, source_id, classification, cached_blocks):
+    feed = source_table()[source_id][1]['url']
+    url = 'https://example.test/synthetic-preview'
+    rss = f"""<rss><channel><item><guid>old-preview</guid>
+    <title>English preview title</title><description>Brief preview.</description>
+    <link>{url}</link><pubDate>Sun, 15 Nov 2026 08:00:00 GMT</pubDate>
+    </item></channel></rss>"""
+    cache_dir = tmp_path / 'cache'
+    cache = ExtractCache(cache_dir / 'extract/pages.json')
+    cache.put(url, {'ok': True, 'body': LEAD.strip(), 'paid_checked': True, 'blocks': cached_blocks})
+    cache.save()
+
+    def http_get(request_url, now):
+        if request_url == feed:
+            return rss.encode()
+        raise OSError('offline fixture')
+
+    def translator(texts, *_):
+        translations = {'English preview title': '译文预告标题', 'Brief preview.': '译文预告摘要。',
+                        LEAD.strip(): '这份译文涉及多个合成事实，看起来像完整的文章正文。'}
+        return [translations.get(text) for text in texts]
+
+    result = collect(NOW, fetch=True, db=tmp_path / 'missing.db', cache=cache_dir,
+                     http_get=http_get, inbox_loader=lambda: [], translator=(translator, 'test'))
+    item = next(item for item in result['items'] if item['source_id'] == source_id)
+    assert item['web_body_source'] == classification
+    if classification == 'summary':
+        assert item['translation']['body'] == translator([LEAD.strip()])[0]
+    assert site_item(item) is public_item(item) is None
+    inbox, out = tmp_path / 'in', tmp_path / 'site'
+    inbox.mkdir()
+    (inbox / 'ingest.json').write_text(json.dumps(result))
+    build(out, inbox, now=NOW, web_dir=None, hot_archive_dir=tmp_path / 'hot')
+    assert item['id'] not in json.loads((out / 'data/id-index.json').read_text())
+    search = json.loads((out / 'data/search-index.json').read_text())
+    assert item['id'] not in {entry['id'] for entry in search['entries']}
+    assert item['id'] not in {row['id'] for row in load_published_items(out, now=NOW, archive_dir=tmp_path / 'archive')}
 
 
 def test_public_json_and_detail_dom_keep_source_order(tmp_path, translated_article):
