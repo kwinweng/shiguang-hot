@@ -172,13 +172,109 @@ def test_setup_forced_commands_and_retention():
     assert '-m 2750 "$INBOX"' in text
 
 
-def test_pull_skips_when_destination_missing_without_creating_it(tmp_path):
-    dest = tmp_path / 'not-mounted' / 'x-inbox'
+COPY = ROOT / 'tools' / 'x_inbox_copy.py'
+
+
+def copy(stage, dest, *extra):
+    return subprocess.run([sys.executable, '-I', str(COPY), str(stage), str(dest), *extra],
+                          capture_output=True, env={'PATH': '/usr/bin:/bin'}, timeout=30)
+
+
+@pytest.fixture
+def stage_dest(tmp_path):
+    stage, dest = tmp_path / 'stage', tmp_path / 'x-inbox'
+    stage.mkdir()
+    dest.mkdir()
+    return stage, dest
+
+
+def test_copy_adds_only_missing_packages_and_never_overwrites(stage_dest):
+    stage, dest = stage_dest
+    (stage / NAME).write_bytes(BODY)
+    os.utime(stage / NAME, (1_700_000_000, 1_700_000_000))
+    other = 'x-posts-20261210T0800Z.json'
+    (stage / other).write_bytes(b'{"from": "do"}')
+    (dest / other).write_bytes(b'LOCAL-ORIGINAL')
+    res = copy(stage, dest)
+    assert res.returncode == 0, res.stderr
+    assert res.stdout == b'new=1 failed=0 total=2\n'
+    assert (dest / NAME).read_bytes() == BODY
+    assert (dest / other).read_bytes() == b'LOCAL-ORIGINAL'
+    assert stat.S_IMODE((dest / NAME).stat().st_mode) == 0o644
+    assert int((dest / NAME).stat().st_mtime) == 1_700_000_000
+    assert listing(dest) == sorted([NAME, other])  # no temp leftovers
+    again = copy(stage, dest)
+    assert again.returncode == 0 and again.stdout == b'new=0 failed=0 total=2\n'
+
+
+def test_copy_ignores_other_names_dotfiles_and_subdirectories(stage_dest):
+    stage, dest = stage_dest
+    for name in ('.x-posts-20261210T0700Z.json.123.tmp', 'notes.txt', 'x-posts-20261210T0730Z.json',
+                 'x-posts-20261210T0700Z.json.tmp'):
+        (stage / name).write_bytes(BODY)
+    res = copy(stage, dest)
+    assert res.returncode == 0, res.stderr
+    assert listing(dest) == []
+    (stage / 'x-posts-20261210T0900Z.json').mkdir()  # rsync never makes one; if it exists, fail loudly
+    res = copy(stage, dest)
+    assert res.returncode == 1 and b'new=0 failed=1' in res.stdout
+    assert listing(dest) == []
+
+
+def test_copy_refuses_symlinks_empty_and_oversized(stage_dest, tmp_path):
+    stage, dest = stage_dest
+    secret = tmp_path / 'secret'
+    secret.write_bytes(b'not a package')
+    (stage / 'x-posts-20261210T0100Z.json').symlink_to(secret)
+    (stage / 'x-posts-20261210T0200Z.json').write_bytes(b'')
+    (stage / 'x-posts-20261210T0300Z.json').write_bytes(b'a' * (5 * 1024 * 1024 + 1))
+    (stage / 'x-posts-20261210T0400Z.json').write_bytes(b'a' * (5 * 1024 * 1024))
+    res = copy(stage, dest)
+    assert res.returncode == 1
+    assert b'new=1 failed=3' in res.stdout
+    assert listing(dest) == ['x-posts-20261210T0400Z.json']
+
+
+def test_copy_dry_run_writes_nothing(stage_dest):
+    stage, dest = stage_dest
+    (stage / NAME).write_bytes(BODY)
+    res = copy(stage, dest, '--dry-run')
+    assert res.returncode == 0
+    assert f'would copy {NAME}'.encode() in res.stdout
+    assert listing(dest) == []
+
+
+def test_copy_skips_missing_or_symlinked_destination_without_creating_it(stage_dest, tmp_path):
+    stage, dest = stage_dest
+    (stage / NAME).write_bytes(BODY)
+    missing = tmp_path / 'not-mounted' / 'x-inbox'
+    res = copy(stage, missing)
+    assert res.returncode == 0 and b'skip' in res.stderr
+    assert not missing.parent.exists()
+    link = tmp_path / 'link'
+    link.symlink_to(dest)
+    res = copy(stage, link)
+    assert res.returncode == 0 and b'skip' in res.stderr
+    assert listing(dest) == []
+
+
+def test_pull_fails_fast_without_key_and_touches_nothing(tmp_path):
+    dest = tmp_path / 'x-inbox'
+    dest.mkdir()
     res = subprocess.run(['/bin/sh', str(PULL), '--dest', str(dest)], capture_output=True,
                          env={'PATH': '/usr/bin:/bin', 'HOME': str(tmp_path)}, timeout=30)
-    assert res.returncode == 0
-    assert b'skip' in res.stderr
-    assert not dest.parent.exists()
+    assert res.returncode == 1
+    assert b'key not readable' in res.stderr
+    assert listing(dest) == []
+    assert not (tmp_path / 'projects').exists()
+
+
+def test_pull_stages_off_the_ssd_and_copies_with_venv_python():
+    text = PULL.read_text(encoding='utf-8')
+    assert 'STAGE=${X_INBOX_PULL_STAGE:-$BASE/x-inbox-stage}' in text
+    assert '"$REMOTE:./" "$STAGE/"' in text  # rsync never writes the SSD inbox
+    assert 'PYTHON=${X_INBOX_PULL_PYTHON:-$BASE/venv/bin/python3}' in text
+    assert 'find "$STAGE" -maxdepth 1' in text and 'find "$DEST"' not in text
 
 
 def test_pull_never_deletes_or_overwrites_flags():
