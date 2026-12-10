@@ -482,7 +482,10 @@
     return (blocks || []).map(b => {
       if (!b) return '';
       if (b.type === 'p') return `<p class="b-p">${txt(b.text)}</p>`;
-      if (b.type === 'h') return `<h4 class="b-h l${esc(b.level || 2)}">${esc(b.text)}</h4>`;
+      if (b.type === 'h') {
+        const level = Number.isInteger(b.level) && b.level >= 1 && b.level <= 6 ? b.level : 2;
+        return `<h${level} class="b-h l${level}">${esc(b.text)}</h${level}>`;
+      }
       if (b.type === 'quote') return `<blockquote class="b-q">${txt(b.text)}</blockquote>`;
       if (b.type === 'pre') return `<pre class="b-pre">${esc(b.text)}</pre>`;
       if (b.type === 'hr') return '<hr class="b-hr">';
