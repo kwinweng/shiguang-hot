@@ -199,22 +199,22 @@ class DComponentsBrowserTests(unittest.TestCase):
         rows = [{'id': f's{i}', 'name': f'来源 {i}', 'status': 'ok', 'group': '时事'} for i in range(5)]
         health = {'schema': 'rebang.source-health/1', 'generated_at': NOW.isoformat(), 'sources': rows}
         page = self._open(390, health=health)
-        self.assertTrue(page.locator('.health-entry-count').evaluate('e => e.hidden'), '全部正常不显示数字胶囊')
-        page.locator('#healthEntry').click()
+        self.assertEqual(page.locator('#settingsEntry').inner_text().strip(), '', '顶栏只有齿轮，不显示数字')
+        page.locator('#settingsEntry').click()
+        page.locator('[data-open-subs]').click()
         page.locator('#healthBody .health-stats').wait_for()
         stats = page.locator('.health-stat').evaluate_all('els => els.map(e => [e.dataset.tone, e.querySelector("b").textContent])')
         self.assertEqual(stats, [['ok', '5'], ['warn', '0'], ['bad', '0']])
-        marks = page.locator('.health-row .health-mark').evaluate_all('els => els.map(e => [e.dataset.tone, e.querySelector("svg").getAttribute("class")])')
+        marks = page.locator('.sub-row .health-mark').evaluate_all('els => els.map(e => [e.dataset.tone, e.querySelector("svg").getAttribute("class")])')
         self.assertEqual({tuple(m) for m in marks}, {('ok', 'ico ico-ok')})
 
     def test_health_tones_have_distinct_shapes(self):
         rows = [{'id': 'a', 'name': 'A', 'status': 'failed'}, {'id': 'b', 'name': 'B', 'status': 'stale'},
                 {'id': 'c', 'name': 'C', 'status': 'empty'}, {'id': 'd', 'name': 'D', 'status': 'ok'}]
         page = self._open(1440, health={'schema': 'rebang.source-health/1', 'generated_at': NOW.isoformat(), 'sources': rows})
-        page.locator('#healthEntry').click()
+        page.locator('#settingsEntry').click()
+        page.locator('[data-open-subs]').click()
         page.locator('#healthBody .health-stats').wait_for()
-        page.locator('[data-health-filter="ok"]').click()
-        page.locator('[data-health-filter="issues"]').click()
         icons = page.evaluate('''() => [...document.querySelectorAll('#healthBody .health-mark')].map(e => [e.dataset.tone, e.querySelector('svg').getAttribute('class')])''')
         self.assertEqual(icons, [['bad', 'ico ico-fail'], ['warn', 'ico ico-warn'], ['other', 'ico ico-history'], ['ok', 'ico ico-ok']],
                          '排序：需处理 → 变慢 → 其他 → 正常，每类图标形状不同')

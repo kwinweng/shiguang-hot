@@ -205,7 +205,7 @@ class DesignBaselineBrowserTests(unittest.TestCase):
         for width in (390, 1440):
             with self.subTest(width=width):
                 page = self._open(width)
-                self.assertIn('2 分钟读完', page.locator('#briefEntry').inner_text())
+                self.assertEqual(page.locator('#briefEntry').count(), 0)   # 2026-12-10：首页不放简报横条
                 self._tab(page, 'brief')
                 view = page.locator('#view-brief')
                 view.locator('.overview-card').wait_for()
