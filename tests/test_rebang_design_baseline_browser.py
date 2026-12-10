@@ -300,7 +300,9 @@ class DesignBaselineBrowserTests(unittest.TestCase):
         page = self._open(390)
         self._tab(page, 'blogger')
         bar = page.locator('.hot-cmt')
-        bar.wait_for()
+        # .cv 启用内容可见性优化时，浏览器可能短暂跳过已插入的子树。
+        page.wait_for_function("""() => document.querySelector('#blRows .chunk.cv .hot-cmt .hc-tag')
+            ?.checkVisibility({contentVisibilityAuto: true, visibilityProperty: true})""")
         self.assertEqual(bar.count(), 1, '没有热评的帖子不出热评条')
         sides = 'e => { const s = getComputedStyle(e); return ["Top","Right","Bottom","Left"].map(d => s[`border${d}Width`] + s[`border${d}Color`]); }'
         self.assertEqual(len(set(bar.evaluate(sides))), 1)
