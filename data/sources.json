@@ -5014,8 +5014,40 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-10T19:03:32+08:00",
+      "last_update": "2026-12-10T20:02:04+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-10",
+          "hot": false,
+          "hour": "2026-12-10 20:00",
+          "id": "6adaf893d411f358625c",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33665",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "受亏损扩大、公众对 AI 抵触加剧影响，OpenAI 内外部人士正设想“后奥特曼时代”。对手 Anthropic 已抢占付费企业编程市场主导权并于上月率先上市；OpenAI 虽计划数月内 IPO，但奥特曼曾称对担任上市公司 CEO“毫无兴趣”。有接近 OpenAI 管理层的风险投资人直言“萨姆已不再被信任”，认为公司若想重塑信任，需要“一张新面孔”以及能够全身心投入的“创始人能量”。布罗克曼曾在 2023 年底的董事会风波中力挺奥特曼并一度同进退，如今在公司内部被认为处于接掌大权的有利位置。不过，OpenAI 内部对两人的关系及权力格局看法不一。内部人士吐槽，奥特曼常常畅谈宏大叙事，却导致销售团队在推广时连自家究竟在卖什么产品都难以向客户解释清楚。\n\n—— Futurism ，金融时报",
+          "text": "受亏损扩大、公众对 AI 抵触加剧影响，OpenAI 内外部人士正设想“后奥特曼时代”。对手 Anthropic 已抢占付费企业编程市场主导权并于上月率先上市；OpenAI 虽计划数月内 IPO，但奥特曼曾称对担任上市公司 CEO“毫无兴趣”。有接近 OpenAI 管理层的风险投资人直言“萨姆已不再被信任”，认为公司若想重塑信任，需要“一张新面孔”以及能够全身心投入的“创始人能量”。布罗克曼曾在 2023 年底的董事会风波中力挺奥特曼并一度同进退，如今在公司内部被认为处于接掌大权的有利位置。不过，OpenAI 内部对两人的关系及权力格局看法不一。内部人士吐槽，奥特曼常常畅谈宏大叙事，却导致销售团队在推广时连自家究竟在卖什么产品都难以向客户解释清楚。\n\n—— Futurism ，金融时报",
+          "time": "2026-12-10T20:02:04+08:00",
+          "title": "若奥特曼离任，总裁布罗克曼或成 OpenAI 掌门人",
+          "type": "telegram"
+        },
+        {
+          "category": "国际",
+          "day": "2026-12-10",
+          "hot": false,
+          "hour": "2026-12-10 19:00",
+          "id": "58d6ea3f2bb00319d8b9",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33664",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "美国民主党众议员和美国共和党众议员提出名为TRACE的法案，该法案要求托管部分强大AI模型、智能体和网络工具的平台，必须核验用户身份并登记上传者和下载者。\n\n该提案点名英伟达旗下的 Hugging Face 和微软旗下的 GitHub，称此举旨在帮助追踪利用相关工具实施网络攻击的人员。早前微软刚向美国政府提议扩大对高风险AI能力和先进算力使用者的身份核验。\n\n这项提议法案被称为是 AI 开源领域的 KYC (了解你的客户)，法案主要要求平台了解模型上传者和下载者的身份，称这有助于调查网络攻击并追究相关法律责任。\n\n—— 蓝点网、Semafor",
+          "text": "美国民主党众议员和美国共和党众议员提出名为TRACE的法案，该法案要求托管部分强大AI模型、智能体和网络工具的平台，必须核验用户身份并登记上传者和下载者。\n\n该提案点名英伟达旗下的 Hugging Face 和微软旗下的 GitHub，称此举旨在帮助追踪利用相关工具实施网络攻击的人员。早前微软刚向美国政府提议扩大对高风险AI能力和先进算力使用者的身份核验。\n\n这项提议法案被称为是 AI 开源领域的 KYC (了解你的客户)，法案主要要求平台了解模型上传者和下载者的身份，称这有助于调查网络攻击并追究相关法律责任。\n\n—— 蓝点网、Semafor",
+          "time": "2026-12-10T19:34:01+08:00",
+          "title": "美国议员提案要求开源AI平台核验用户身份 实名制后才能下载开源模型",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-10",
@@ -5067,7 +5099,7 @@
         {
           "category": "财经",
           "day": "2026-12-10",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-10 17:00",
           "id": "a2aa0ba73bd0f4c74d42",
           "image": "",
@@ -15179,7 +15211,7 @@
         {
           "category": "科技",
           "day": "2026-11-10",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-10 19:00",
           "id": "eb563495297c0ee77b57",
           "image": "",
@@ -27098,10 +27130,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 147,
+      "seven_day_count": 149,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 25,
+      "today_count": 27,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -30112,8 +30144,24 @@
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-10T18:20:05+08:00",
+      "last_update": "2026-12-10T19:20:07+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-10",
+          "hot": false,
+          "hour": "2026-12-10 19:00",
+          "id": "2d9bc02cba2db031c6f1",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497692",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "百度集团在港交所公告，董事会已批准宣派首次现金股息，总额约1.5亿美元，每股普通股0.055美元、每股美国存托股0.440美元，以美元支付。记录日期为2026年12月31日，普通股及美国存托股股息预期分别于2027年1月29日及2027年2月3日或前后派付。截至公告日已购回并尚待注销的1702.6032万股A类普通股无权收取股息。",
+          "text": "百度集团在港交所公告，董事会已批准宣派首次现金股息，总额约1.5亿美元，每股普通股0.055美元、每股美国存托股0.440美元，以美元支付。记录日期为2026年12月31日，普通股及美国存托股股息预期分别于2027年1月29日及2027年2月3日或前后派付。截至公告日已购回并尚待注销的1702.6032万股A类普通股无权收取股息。",
+          "time": "2026-12-10T19:20:07+08:00",
+          "title": "百度集团：首次派息约1.5亿美元，每股普通股0.055美元",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-10",
@@ -48661,7 +48709,7 @@
         {
           "category": "财经",
           "day": "2026-11-11",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-11 15:00",
           "id": "fb76966da701f590d9c2",
           "image": "",
@@ -48821,7 +48869,7 @@
         {
           "category": "财经",
           "day": "2026-11-11",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-11 08:00",
           "id": "7c6c8c6e99d137250d1a",
           "image": "",
@@ -49029,7 +49077,7 @@
         {
           "category": "财经",
           "day": "2026-11-10",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-10 23:00",
           "id": "3eaa5f20f7be648bfada",
           "image": "",
@@ -49269,7 +49317,7 @@
         {
           "category": "财经",
           "day": "2026-11-10",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-10 19:00",
           "id": "3bf87647e1c199c4380c",
           "image": "",
@@ -74420,10 +74468,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 247,
+      "seven_day_count": 248,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 55,
+      "today_count": 56,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
@@ -104612,8 +104660,40 @@
     },
     {
       "id": "pelosi3",
-      "last_update": "2026-12-10T13:52:47+08:00",
+      "last_update": "2026-12-10T19:42:19+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-10",
+          "hot": false,
+          "hour": "2026-12-10 19:00",
+          "id": "377ac2e57ab513efef4b",
+          "image": "",
+          "link": "https://t.me/pelosi3/30770",
+          "source": "pelosi3",
+          "source_name": "敏感经济信息分享",
+          "summary": "彭博在下午披露称，伦敦的云算力公司 Nscale，因融资出现问题，叫停了给 Anthropic 建的数据中心，而云公司 Nscale 自己，也面临现金流吃紧。\n\n包括这条推的博主 Smoke，也觉得数据中心融资凉了。\n\n然后马斯克直接说，如果连 Meta 这种靠广告赚得盆满钵满，现金流非常好的巨头，现在借钱建数据中心都开始变难，那其他既没有投资信用评级，又没有别的主业收入公司，基本以后别指望靠融资借到钱。\n\n而此前马斯克也是市场上，最先站出来发声认为，接下来市场债务融资，将变得及其困难的人。",
+          "text": "彭博在下午披露称，伦敦的云算力公司 Nscale，因融资出现问题，叫停了给 Anthropic 建的数据中心，而云公司 Nscale 自己，也面临现金流吃紧。\n\n包括这条推的博主 Smoke，也觉得数据中心融资凉了。\n\n然后马斯克直接说，如果连 Meta 这种靠广告赚得盆满钵满，现金流非常好的巨头，现在借钱建数据中心都开始变难，那其他既没有投资信用评级，又没有别的主业收入公司，基本以后别指望靠融资借到钱。\n\n而此前马斯克也是市场上，最先站出来发声认为，接下来市场债务融资，将变得及其困难的人。",
+          "time": "2026-12-10T19:42:19+08:00",
+          "title": "马斯克再给市场上的钱荒情况，泼了盆冷水",
+          "type": "telegram"
+        },
+        {
+          "category": "财经",
+          "day": "2026-12-10",
+          "hot": false,
+          "hour": "2026-12-10 19:00",
+          "id": "7ad73c32ca83eb3999f7",
+          "image": "media/pelosi3/30769_1.webp",
+          "link": "https://t.me/pelosi3/30769",
+          "source": "pelosi3",
+          "source_name": "敏感经济信息分享",
+          "summary": "2026年中央经济工作会议几大块\n\n存在问题：去年承认存在问题，今年没表述存在问题\n\n突出位置：扩大内需战略、就业优先战略。\n（间接承认问题）\n\n财政政策：更加积极有效（去年：更加积极）\n货币政策：适度宽松（去年：一样）\n就业政策：强化就业优先\n\n重点工作：去年8项，今年6项，虽然名义上是6项，但是其实后面还跟了两项没有给序号的，所以还是8项。\n\n我把2025、2026、2027三年的重点工作都画出来图了放在下面了。",
+          "text": "2026年中央经济工作会议几大块\n\n存在问题：去年承认存在问题，今年没表述存在问题\n\n突出位置：扩大内需战略、就业优先战略。\n（间接承认问题）\n\n财政政策：更加积极有效（去年：更加积极）\n货币政策：适度宽松（去年：一样）\n就业政策：强化就业优先\n\n重点工作：去年8项，今年6项，虽然名义上是6项，但是其实后面还跟了两项没有给序号的，所以还是8项。\n\n我把2025、2026、2027三年的重点工作都画出来图了放在下面了。",
+          "time": "2026-12-10T19:38:18+08:00",
+          "title": "比想象中快，今儿就开完了",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-10",
@@ -120632,10 +120712,10 @@
         }
       ],
       "name": "敏感经济信息分享",
-      "seven_day_count": 93,
+      "seven_day_count": 95,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 8,
+      "today_count": 10,
       "type": "telegram",
       "url": "https://t.me/pelosi3"
     },
@@ -131576,8 +131656,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-10T18:49:52+08:00",
+      "last_update": "2026-12-10T19:45:00+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-10",
+          "hot": false,
+          "hour": "2026-12-10 19:00",
+          "id": "42439a4d1b408d3e0218",
+          "image": "media/zaihuapd/45694_1.webp",
+          "link": "https://t.me/zaihuapd/45694",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "《牛津英语词典》2026 年 12 月首次收录 people mountain people sea（人山人海），释义为中文语境中指极其庞大或密集的人群。\n\n词典学者曾泰元说，它不是独立条目，而是收在 people 词条下。OED 为这条短语收了 3 条书证，跨度近 40 年，最早见于 1984 年《北美评论》，最晚为 2023 年 5 月的推文。\n\n澎湃新闻\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "《牛津英语词典》2026 年 12 月首次收录 people mountain people sea（人山人海），释义为中文语境中指极其庞大或密集的人群。\n\n词典学者曾泰元说，它不是独立条目，而是收在 people 词条下。OED 为这条短语收了 3 条书证，跨度近 40 年，最早见于 1984 年《北美评论》，最晚为 2023 年 5 月的推文。\n\n澎湃新闻\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-10T19:45:00+08:00",
+          "title": "《牛津英语词典》首次收录“人山人海”英译",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-10",
@@ -136336,7 +136432,7 @@
           "hot": false,
           "hour": "2026-11-26 19:00",
           "id": "534c11eabd7891ef3fee",
-          "image": "media/zaihuapd/45385_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45385",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -152300,10 +152396,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 138,
+      "seven_day_count": 139,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 20,
+      "today_count": 21,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -157628,8 +157724,24 @@
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-10T19:03:29+08:00",
+      "last_update": "2026-12-10T19:10:09+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-10",
+          "hot": false,
+          "hour": "2026-12-10 19:00",
+          "id": "236ab479e6365535794f",
+          "image": "",
+          "link": "https://t.me/OneMillion_AI/6527",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "Anthropic 在 Claude Tag 和 Claude Managed Agents 中推出开放授权标准 Workload Authorization Grant（简称 WAG）。这套基于 OAuth 的标准由 Anthropic 发起，联合 OpenAI 及身份安全厂商 Okta、Ping Identity、Defakto 的工程师共同起草，让企业里的每个 Agent 都能凭独立身份接入外部系统。\n\nWAG 用平台按需签发的短期凭证，取代了团队常用的共享静态密钥。业务系统只需提前认准 Agent 平台或身份服务商的签名，以后再添新 Agent 不用逐个建号。每次调接口前，平台会给单个 Agent 现签一张带专属编号的短期凭证，在 Claude Managed Agents 里有效期最长 45 秒；业务系统验明来源后，再按自家规则放行临时访问权限。这样每笔操作都能追到具体 Agent，停掉其中一个也不会影响其他任务。\n\n监控和分析平台 Datadog、PostHog 的 MCP 服务器，以及 Defakto 已支持 WAG，Okta 正在开发中，美国医疗连锁巨头 CVS Hea",
+          "text": "Anthropic 在 Claude Tag 和 Claude Managed Agents 中推出开放授权标准 Workload Authorization Grant（简称 WAG）。这套基于 OAuth 的标准由 Anthropic 发起，联合 OpenAI 及身份安全厂商 Okta、Ping Identity、Defakto 的工程师共同起草，让企业里的每个 Agent 都能凭独立身份接入外部系统。\n\nWAG 用平台按需签发的短期凭证，取代了团队常用的共享静态密钥。业务系统只需提前认准 Agent 平台或身份服务商的签名，以后再添新 Agent 不用逐个建号。每次调接口前，平台会给单个 Agent 现签一张带专属编号的短期凭证，在 Claude Managed Agents 里有效期最长 45 秒；业务系统验明来源后，再按自家规则放行临时访问权限。这样每笔操作都能追到具体 Agent，停掉其中一个也不会影响其他任务。\n\n监控和分析平台 Datadog、PostHog 的 MCP 服务器，以及 Defakto 已支持 WAG，Okta 正在开发中，美国医疗连锁巨头 CVS Health 也已用它连接内部 MCP 服务器。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-10T19:10:09+08:00",
+          "title": "Anthropic联合OpenAI等推出Agent开放授权标准WAG，用短期独立凭证替代共享密钥",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-10",
@@ -157809,7 +157921,7 @@
         {
           "category": "国际",
           "day": "2026-12-10",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-10 15:00",
           "id": "46eaf20cb1b118938e12",
           "image": "",
@@ -161892,7 +162004,7 @@
           "hot": false,
           "hour": "2026-11-26 19:00",
           "id": "43f7330051f8d0b56180",
-          "image": "media/OneMillion_AI/6178_1.webp",
+          "image": "",
           "link": "https://t.me/OneMillion_AI/6178",
           "source": "OneMillion_AI",
           "source_name": "动察Beating AI News",
@@ -172544,10 +172656,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 129,
+      "seven_day_count": 130,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 25,
+      "today_count": 26,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
