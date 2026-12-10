@@ -8,6 +8,7 @@ from functools import lru_cache
 
 from rebang.bloggers.common import blocks_text, summary_of
 from rebang.contract import load_bloggers, load_channels
+from rebang.contract.finance_table import SOURCE as FINANCE_TABLE_SOURCE, table_texts, valid_finance_table
 from rebang.contract.schema import MEDIA_TYPES, _is_url, valid_body_blocks
 
 # Keep the character classes in sync with the browser gate in web-v11/lib.js.
@@ -62,12 +63,14 @@ def chinese_text(text):
     )
 
 
-def _block_texts(blocks, *, captions=False):
+def _block_texts(blocks, *, captions=False, finance_tables=False):
     for block in blocks if isinstance(blocks, list) else ():
         if not isinstance(block, dict):
             continue
         kind = block.get('type')
-        if kind in ('p', 'h', 'quote', 'pre'):
+        if finance_tables and valid_finance_table(block):
+            yield from table_texts(block['table'])
+        elif kind in ('p', 'h', 'quote', 'pre'):
             yield block.get('text')
         elif kind in ('ul', 'ol') and isinstance(block.get('items'), list):
             yield from block['items']
@@ -136,7 +139,8 @@ def _native_body_chunk_ok(text, *, native_source=False):
 
 def native_body(item):
     blocks = item.get('blocks')
-    texts = list(_block_texts(blocks, captions=True)) if blocks else [item.get('body')]
+    finance_tables = item.get('source_id') == FINANCE_TABLE_SOURCE
+    texts = _block_texts(blocks, captions=True, finance_tables=finance_tables) if blocks else [item.get('body')]
     non_empty = [text for text in texts if has_text(text)]
     if not non_empty:
         return True
@@ -209,15 +213,27 @@ def _article_block_layout(blocks, *, include_text):
 def _verified_article_blocks(item):
     blocks = item.get('blocks')
     body = item.get('body')
-    if (item.get('web_body_source') == 'article' and blocks and valid_body_blocks(blocks)
-            and isinstance(body, str) and body.strip() == blocks_text(blocks).strip()):
+    if item.get('web_body_source') != 'article' or not isinstance(blocks, list) or not blocks:
+        return []
+    # The legacy text is an independent rendition. A damaged or out-of-scope
+    # extension must not make the complete text block disappear.
+    blocks = [{k: v for k, v in b.items() if k != 'table'}
+              if isinstance(b, dict) and 'table' in b and not valid_finance_table(b) else b for b in blocks]
+    if not (valid_body_blocks(blocks) and isinstance(body, str) and body.strip() == blocks_text(blocks).strip()):
+        return []
+    if not any('table' in b for b in blocks):
         return blocks
-    return []
+    if (item.get('source_id') == FINANCE_TABLE_SOURCE and native_title(item) and native_summary(item)
+            and native_body({**item, 'blocks': blocks})):
+        return blocks
+    return [{k: v for k, v in b.items() if k != 'table'} for b in blocks]
 
 
 def article_blocks_binding(item, translated):
     source = _verified_article_blocks(item)
     if not source or not translated or not valid_body_blocks(translated):
+        return None
+    if any('table' in block for block in (*source, *translated)):
         return None
     if _article_block_layout(source, include_text=False) != _article_block_layout(translated, include_text=False):
         return None
@@ -1491,7 +1507,7 @@ def site_item(item):
             # An untitled post keeps the text-led card layout, translated or not; the synthesized
             # title above only feeds the release gate and must not reach the page.
             title = ''
-    out.update(title=title, summary=summary, body=body, blocks=deepcopy(blocks), lang='zh',
+    out.update(title=title, summary=summary, body=body, lang='zh',
                translated=localized, chinese_release=True)
     if localized:
         out['translation'] = {'title': title, 'summary': summary, 'body': body,
@@ -1516,11 +1532,16 @@ def site_item(item):
                             'media', 'video_unavailable', 'fetched_at')
     source_locals = {b['src']: b['local'] for b in source_blocks
                      if isinstance(b, dict) and b.get('type') == 'img' and isinstance(b.get('local'), dict)}
-    out['blocks'] = [_fields(block, 'type', 'text', 'level', 'items', 'src', 'width', 'height', 'alt', 'missing')
-                     for block in out['blocks'] if isinstance(block, dict)]
-    for block in out['blocks']:
+    out['blocks'] = []
+    for block in blocks:
+        if not isinstance(block, dict):
+            continue
+        public_block = deepcopy(_fields(block, 'type', 'text', 'level', 'items', 'src', 'width', 'height', 'alt', 'missing'))
+        if web and not localized and valid_finance_table(block):
+            public_block['table'] = deepcopy(block['table'])
         if block.get('type') == 'img' and block.get('src') in source_locals:
-            block['local'] = deepcopy(source_locals[block['src']])
+            public_block['local'] = deepcopy(source_locals[block['src']])
+        out['blocks'].append(public_block)
     for key, fields in (('image', ('url', 'width', 'height', 'alt')),
                         ('image_local', ('path', 'rel', 'width', 'height', 'alt'))):
         if isinstance(out.get(key), dict):

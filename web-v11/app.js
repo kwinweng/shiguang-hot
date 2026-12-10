@@ -1176,7 +1176,9 @@
       // TG 即时预览文章：预览卡的图就是文章首图，正文里已有，不再单独放封面
       const tgOwn = it.tg && tgMedia && tgMedia.length;
       const lead = it.tg ? (tgOwn ? media : '') : (blocks.some(b => b && b.type === 'img' && !b.missing && it.image && b.src === it.image.url) ? '' : cover);
-      const content = `${mtRow(d, origBlocks)}${lead}<div class="art-blocks" data-blocks>${L.blocksHTML(blocks)}</div>`;
+      const financeTables = it.kind === 'news' && it.source_id === 'chattymoney'
+        && it.chinese_release === true && !d.translated;
+      const content = `${mtRow(d, origBlocks)}${lead}<div class="art-blocks" data-blocks>${L.blocksHTML(blocks, false, financeTables)}</div>`;
       return `${title}${artMeta(it)}${content}${artActions(it)}`;
     }
     let text = (d.body || d.summary || '').trim();
