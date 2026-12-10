@@ -302,7 +302,7 @@ class DesignBaselineBrowserTests(unittest.TestCase):
         bar = page.locator('.hot-cmt')
         # .cv 启用内容可见性优化时，浏览器可能短暂跳过已插入的子树。
         page.wait_for_function("""() => document.querySelector('#blRows .chunk.cv .hot-cmt .hc-tag')
-            ?.checkVisibility({contentVisibilityAuto: true, visibilityProperty: true})""")
+            ?.checkVisibility({contentVisibilityAuto: true, visibilityProperty: true, opacityProperty: true})""")
         self.assertEqual(bar.count(), 1, '没有热评的帖子不出热评条')
         sides = 'e => { const s = getComputedStyle(e); return ["Top","Right","Bottom","Left"].map(d => s[`border${d}Width`] + s[`border${d}Color`]); }'
         self.assertEqual(len(set(bar.evaluate(sides))), 1)
