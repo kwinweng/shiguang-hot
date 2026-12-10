@@ -104,6 +104,53 @@ def _drop_noise(soup):
             tag.decompose()
 
 
+# The CNA article can carry page widgets alongside the reporting and within its
+# text container. Keep the hero, inline figures and source credit in place.
+_CNA_WIDGETS = (
+    'section.block-ad-entity',
+    'section.block--type-subscription-cta-block',
+    'section.block-field-blocktaxonomy-termcategoryfield-newsletter',
+    'section.cia-widget-block-grid',
+    'section.block-mc-fast-button',
+    'div.google-preferred__button-wrapper',
+    'div.article__read-full-story-wrapper',
+    'div.fast-button__wrapper',
+    '.block-field-blocknodearticlefield-content div.in-article-games',
+    '.block-field-blocknodearticlefield-content div.referenced-card',
+)
+
+
+def _drop_chattymoney_widgets(main):
+    for related in main.select(':scope > .entry-content.wp-block-post-content > h2.wp-block-heading + ul.cm-related'):
+        heading = related.find_previous_sibling()
+        marker = next((node for node in heading.previous_siblings if str(node).strip()), None)
+        if isinstance(marker, Comment) and marker.strip() == 'cm-related:start':
+            heading.decompose()
+            related.decompose()
+    for title in main.select(':scope > h1.wp-block-post-title'):
+        title.decompose()
+    # Drop the promotional profile only when the same author has a byline.
+    byline = main.select_one(':scope > .cm-meta > span:not(.cm-mini)')
+    profile = main.select_one(':scope > .cm-authorbox')
+    name = profile.select_one(':scope > div > b') if profile else None
+    if byline and name and byline.get_text(strip=True) == name.get_text(strip=True):
+        profile.decompose()
+
+
+def _drop_publisher_widgets(work, url):
+    host = urlsplit(url).hostname
+    if host in ('channelnewsasia.com', 'www.channelnewsasia.com'):
+        article = work.select_one('body > article.node--article-content')
+        if article:
+            for widget in article.select(', '.join(_CNA_WIDGETS)):
+                if not widget.decomposed:
+                    widget.decompose()
+    elif host in ('chattymoney.com', 'www.chattymoney.com'):
+        main = work.select_one('body > main.cm-single:has(> .entry-content.wp-block-post-content)')
+        if main:
+            _drop_chattymoney_widgets(main)
+
+
 def _text_len(node):
     return len(WS.sub(' ', node.get_text(' ', strip=True))) if node else 0
 
@@ -535,6 +582,7 @@ def _extract_html(html, url):
         if probe.select(_PAYWALL_DOM_SEL) or _has_paid_cue(probe.get_text(' ', strip=True)):
             raise _PaidPreview
     work = BeautifulSoup(str(root), 'lxml')
+    _drop_publisher_widgets(work, url or '')
     _drop_noise(work)
     if telegraph:   # 标题、署名（频道名）详情页已单独显示，不在正文里重复
         for tag in work.find_all(['h1', 'address']):
