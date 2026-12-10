@@ -993,13 +993,14 @@
     }
     markRead(host);
   }
+  // 注意：不要在 #view-hot 这类外层容器上挂 data-hot-day——点击委托按 closest('[data-hot-day]') 找日期，
+  // 外层带了它，点热搜页任何空白处都会被当成「选了某天」（2026-12-10 线上「这天没有存下热搜」）。
   async function renderHot() {
     await ensureHotIndex();
-    $('#view-hot').dataset.hotDay = hotDay || 'now';
     renderHotBody();
   }
   async function pickHotDay(day) {
-    hotDay = day || null;
+    hotDay = /^\d{4}-\d{2}-\d{2}$/.test(day || '') ? day : null;  // 只认 YYYY-MM-DD，其余一律回到「今天」
     renderHot();
     if (hotDay && hotDays[hotDay] === undefined) {
       try { hotDays[hotDay] = await getJSON(`hotsearch/${hotDay}.json`); } catch (e) { hotDays[hotDay] = null; }
@@ -2198,7 +2199,7 @@
     if (artOrig) { const box = $('[data-art-orig-box]'); const on = box.classList.toggle('on'); artOrig.textContent = on ? '收起原文' : '看原文'; return; }
     const tab = t.closest('[data-hot]');
     if (tab) { hotActive = tab.dataset.hot; renderHotBody(); return; }
-    const day = t.closest('[data-hot-day]');
+    const day = t.closest('#hotDates [data-hot-day]');
     if (day) { pickHotDay(day.dataset.hotDay); return; }
     const r = t.closest('[data-retry]'); if (r) { ch[r.dataset.retry].error = null; loadMore(r.dataset.retry); return; }
     if (t.closest('[data-bl-refresh]')) { doRefresh(); return; }
