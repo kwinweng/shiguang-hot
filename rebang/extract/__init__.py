@@ -18,7 +18,7 @@ from bs4 import BeautifulSoup, Comment, NavigableString
 from rebang.bloggers.common import blocks_text, html_blocks
 from rebang.cache import save_cache
 from rebang.chinese_news import is_web_news, strip_liberty_citation
-from rebang.contract.finance_table import SOURCE as FINANCE_TABLE_SOURCE
+from rebang.contract.finance_table import SOURCE as FINANCE_TABLE_SOURCE, without_invalid_table_metadata
 from rebang.extract.finance_table import parse_finance_table
 from shiguang.ingest.web import strip_wordpress_rss_footer
 
@@ -651,7 +651,7 @@ def _fresh_fail(entry, now):
 def _apply_hit(item, hit):
     if not hit or not hit.get('ok'):
         return False
-    blocks = hit.get('blocks')
+    blocks = without_invalid_table_metadata(hit.get('blocks'))
     if blocks:
         cleaned_blocks, changed = _clean_extracted_blocks(blocks)
         if changed:

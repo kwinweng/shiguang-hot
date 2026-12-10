@@ -1,3 +1,4 @@
+import json
 from copy import deepcopy
 
 import pytest
@@ -5,7 +6,8 @@ import pytest
 from rebang.chinese_news import public_item, site_item
 from rebang.contract import validate_item
 from rebang.extract import apply_extraction, extract_html
-from tests.rebang_site_testdata import NOW, news
+from rebang.site.builder import build
+from tests.rebang_site_testdata import NOW, envelope, news
 
 
 URL = 'https://chattymoney.com/synthetic-table'
@@ -58,7 +60,7 @@ def test_simple_footer_and_caption_follow_rows_in_source_order():
 
 
 @pytest.mark.parametrize('variant', ['colspan', 'ragged', 'other-source', 'language', 'unverified', 'tampered', 'over-limit'])
-def test_unsupported_table_metadata_does_not_replace_complete_text(variant):
+def test_unsupported_table_metadata_does_not_replace_complete_text(variant, tmp_path):
     table = TABLE
     if variant == 'colspan':
         table = table.replace('<td></td>', '<td colspan="2"></td>')
@@ -88,6 +90,16 @@ def test_unsupported_table_metadata_does_not_replace_complete_text(variant):
         assert 'NT$ 1,200 元' in site['body'] and '注：四舍五入。' in site['body']
     else:
         assert variant == 'language'
+    if variant == 'tampered':
+        inbox = tmp_path / 'in'
+        inbox.mkdir()
+        (inbox / 'ingest.json').write_text(json.dumps(envelope([item])), encoding='utf-8')
+        out = tmp_path / 'out'
+        build(out, inbox, now=NOW, web_dir=None, hot_archive_dir=None, brief_archive_dir=None)
+        data = out / 'data'
+        index = json.loads((data / 'id-index.json').read_text(encoding='utf-8'))
+        published, = json.loads((data / index[item['id']]).read_text(encoding='utf-8'))['items']
+        assert published['body'] == item['body'] and not metadata(published)
 
 
 def test_finance_extraction_checks_paid_page_and_reuses_verified_cache(tmp_path):

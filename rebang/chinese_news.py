@@ -8,7 +8,9 @@ from functools import lru_cache
 
 from rebang.bloggers.common import blocks_text, summary_of
 from rebang.contract import load_bloggers, load_channels
-from rebang.contract.finance_table import SOURCE as FINANCE_TABLE_SOURCE, table_texts, valid_finance_table
+from rebang.contract.finance_table import (
+    SOURCE as FINANCE_TABLE_SOURCE, table_texts, valid_finance_table, without_invalid_table_metadata,
+)
 from rebang.contract.schema import MEDIA_TYPES, _is_url, valid_body_blocks
 
 # Keep the character classes in sync with the browser gate in web-v11/lib.js.
@@ -217,8 +219,7 @@ def _verified_article_blocks(item):
         return []
     # The legacy text is an independent rendition. A damaged or out-of-scope
     # extension must not make the complete text block disappear.
-    blocks = [{k: v for k, v in b.items() if k != 'table'}
-              if isinstance(b, dict) and 'table' in b and not valid_finance_table(b) else b for b in blocks]
+    blocks = without_invalid_table_metadata(blocks)
     if not (valid_body_blocks(blocks) and isinstance(body, str) and body.strip() == blocks_text(blocks).strip()):
         return []
     if not any('table' in b for b in blocks):

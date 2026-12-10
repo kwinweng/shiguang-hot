@@ -50,3 +50,16 @@ def valid_finance_table(block):
             return False
     fallback = table_fallback(table)
     return len(fallback) <= MAX_TABLE_TEXT and block.get('text') == fallback
+
+
+def without_invalid_table_metadata(blocks):
+    """Drop damaged extensions, leaving the original text for the regular body gate."""
+    if not isinstance(blocks, list):
+        return blocks
+    clean = None
+    for index, block in enumerate(blocks):
+        if isinstance(block, dict) and 'table' in block and not valid_finance_table(block):
+            if clean is None:
+                clean = blocks.copy()
+            clean[index] = {key: value for key, value in block.items() if key != 'table'}
+    return blocks if clean is None else clean
