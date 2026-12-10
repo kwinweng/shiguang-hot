@@ -15243,7 +15243,7 @@
         {
           "category": "科技",
           "day": "2026-11-11",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-11 08:00",
           "id": "421b522b8e475f175504",
           "image": "",
@@ -27226,17 +27226,33 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 155,
+      "seven_day_count": 127,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 33,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
     {
       "id": "tnews365",
-      "last_update": "2026-12-10T22:39:41+08:00",
+      "last_update": "2026-12-10T23:41:25+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-10",
+          "hot": false,
+          "hour": "2026-12-10 23:00",
+          "id": "6feea5dba9f7f899752e",
+          "image": "",
+          "link": "https://t.me/tnews365/35860",
+          "source": "tnews365",
+          "source_name": "竹新社",
+          "summary": "无人机偏离目标后坠毁在附近一所民宅，造成一死一伤。\n德拉埃斯普列亚把此次袭击归咎于从哥伦比亚革命武装力量分裂出来的一个派别，后者受化名伊万·莫尔迪斯科的该国头号通缉犯指挥。德拉埃斯普列亚还宣布向当地派出军队。\n（新华社）",
+          "text": "无人机偏离目标后坠毁在附近一所民宅，造成一死一伤。\n德拉埃斯普列亚把此次袭击归咎于从哥伦比亚革命武装力量分裂出来的一个派别，后者受化名伊万·莫尔迪斯科的该国头号通缉犯指挥。德拉埃斯普列亚还宣布向当地派出军队。\n（新华社）",
+          "time": "2026-12-10T23:41:25+08:00",
+          "title": "哥伦比亚总统阿韦拉多·德拉埃斯普列亚12月9日乘坐直升机到纳里尼奥省首府帕斯托市视察时，险遭无人机暗杀",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-10",
@@ -30247,17 +30263,65 @@
         }
       ],
       "name": "竹新社",
-      "seven_day_count": 19,
+      "seven_day_count": 18,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/tnews365"
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-10T22:25:05+08:00",
+      "last_update": "2026-12-10T23:49:00+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-10",
+          "hot": false,
+          "hour": "2026-12-10 23:00",
+          "id": "4e0bd7cef2ecbe5e15a4",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497702",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "谷歌公司推出智能眼镜，现已发售",
+          "text": "谷歌公司推出智能眼镜，现已发售",
+          "time": "2026-12-10T23:49:00+08:00",
+          "title": "谷歌公司推出智能眼镜，现已发售",
+          "type": "telegram"
+        },
+        {
+          "category": "财经",
+          "day": "2026-12-10",
+          "hot": false,
+          "hour": "2026-12-10 23:00",
+          "id": "7a22f0cd8ba6693311d2",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497701",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "12月10日，中华人民共和国国际贸易谈判代表（正部长级）兼商务部副部长李成钢在国新办新闻发布会上表示，世贸组织规则允许成员运用补贴作为产业政策发展经济，补贴不是“原罪”。",
+          "text": "12月10日，中华人民共和国国际贸易谈判代表（正部长级）兼商务部副部长李成钢在国新办新闻发布会上表示，世贸组织规则允许成员运用补贴作为产业政策发展经济，补贴不是“原罪”。",
+          "time": "2026-12-10T23:48:44+08:00",
+          "title": "李成钢：中国产业竞争力不是靠补贴补出来的 而是基于中国市场比较优势干出来的",
+          "type": "telegram"
+        },
+        {
+          "category": "财经",
+          "day": "2026-12-10",
+          "hot": false,
+          "hour": "2026-12-10 23:00",
+          "id": "473178b054ec64b97d17",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497700",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "道指狂泄超千点，跌幅扩大至2%，标普跌约1.5%，纳指跌1.2%，半导体指数跌2.3%",
+          "text": "道指狂泄超千点，跌幅扩大至2%，标普跌约1.5%，纳指跌1.2%，半导体指数跌2.3%",
+          "time": "2026-12-10T23:30:05+08:00",
+          "title": "道指狂泄超千点，跌幅扩大至2%，标普跌约1.5%，纳指跌1.2%，半导体指数跌2.3%",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-10",
@@ -48917,7 +48981,7 @@
         {
           "category": "财经",
           "day": "2026-11-11",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-11 15:00",
           "id": "fb76966da701f590d9c2",
           "image": "",
@@ -49285,7 +49349,7 @@
         {
           "category": "财经",
           "day": "2026-11-10",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-10 23:00",
           "id": "3eaa5f20f7be648bfada",
           "image": "",
@@ -74676,10 +74740,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 254,
+      "seven_day_count": 201,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 62,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
@@ -84721,17 +84785,33 @@
         }
       ],
       "name": "每日消费电子观察",
-      "seven_day_count": 61,
+      "seven_day_count": 57,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 8,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/CE_Observe"
     },
     {
       "id": "freechinese",
-      "last_update": "2026-12-10T16:11:38+08:00",
+      "last_update": "2026-12-10T23:09:51+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-10",
+          "hot": false,
+          "hour": "2026-12-10 23:00",
+          "id": "37f3b4207fe72cbfa05e",
+          "image": "media/freechinese/113894_1.webp",
+          "link": "https://t.me/freechinese/113894",
+          "source": "freechinese",
+          "source_name": "FREE 中文",
+          "summary": "藏族女人",
+          "text": "藏族女人",
+          "time": "2026-12-10T23:09:51+08:00",
+          "title": "藏族女人",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-10",
@@ -102254,10 +102334,10 @@
         }
       ],
       "name": "FREE 中文",
-      "seven_day_count": 102,
+      "seven_day_count": 83,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 8,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/freechinese"
     },
@@ -104907,10 +104987,10 @@
         }
       ],
       "name": "Time经济观察",
-      "seven_day_count": 15,
+      "seven_day_count": 12,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 3,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/TimeHorizonX"
     },
@@ -121032,10 +121112,10 @@
         }
       ],
       "name": "敏感经济信息分享",
-      "seven_day_count": 99,
+      "seven_day_count": 84,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 14,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/pelosi3"
     },
@@ -131890,10 +131970,10 @@
         }
       ],
       "name": "看新闻 学英语 双语新闻",
-      "seven_day_count": 39,
+      "seven_day_count": 32,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 8,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/shuangyunews_rss"
     },
@@ -131976,8 +132056,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-10T23:04:12+08:00",
+      "last_update": "2026-12-10T23:53:59+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-10",
+          "hot": false,
+          "hour": "2026-12-10 23:00",
+          "id": "461f7889c6e43da2852f",
+          "image": "",
+          "link": "https://t.me/zaihuapd/45701",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "中国存储芯片大厂长江存储科技（YMTC）计划在武汉新建四座工厂。\n\n多名知情人士称，新工厂将自 2027 年起陆续建成，总数增至第 7 工厂。长江存储是中国最大的 NAND 型闪存企业。报道称，该公司一旦增产，铠侠控股等多家厂商可能受到存储价格下跌的影响。\n\n時事エクイティ\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "中国存储芯片大厂长江存储科技（YMTC）计划在武汉新建四座工厂。\n\n多名知情人士称，新工厂将自 2027 年起陆续建成，总数增至第 7 工厂。长江存储是中国最大的 NAND 型闪存企业。报道称，该公司一旦增产，铠侠控股等多家厂商可能受到存储价格下跌的影响。\n\n時事エクイティ\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-10T23:53:59+08:00",
+          "title": "长江存储计划在武汉新建 4 座工厂，最多增至第 7 工厂",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-10",
@@ -141917,7 +142013,7 @@
         {
           "category": "科技",
           "day": "2026-11-10",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-10 23:00",
           "id": "91cbdf925e28e6b4461f",
           "image": "",
@@ -141933,7 +142029,7 @@
         {
           "category": "科技",
           "day": "2026-11-10",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-10 23:00",
           "id": "e924787f64f5417f9b9b",
           "image": "",
@@ -152812,10 +152908,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 145,
+      "seven_day_count": 127,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 27,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -155990,10 +156086,10 @@
         }
       ],
       "name": "Newlearnerの自留地",
-      "seven_day_count": 23,
+      "seven_day_count": 19,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 4,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/NewlearnerChannel"
     },
@@ -158147,10 +158243,10 @@
         }
       ],
       "name": "严选君综合福利社",
-      "seven_day_count": 7,
+      "seven_day_count": 6,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/yxzbp"
     },
@@ -167201,7 +167297,7 @@
         {
           "category": "科技",
           "day": "2026-11-11",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-11 14:00",
           "id": "745f6b458d839a29d44e",
           "image": "",
@@ -167281,7 +167377,7 @@
         {
           "category": "国际",
           "day": "2026-11-11",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-11 11:00",
           "id": "7ab2cfb6c34e662c9b9c",
           "image": "",
@@ -167425,7 +167521,7 @@
         {
           "category": "财经",
           "day": "2026-11-11",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-11 00:00",
           "id": "1e26a5507bf35c850834",
           "image": "",
@@ -173120,10 +173216,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 132,
+      "seven_day_count": 112,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 28,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
@@ -175533,10 +175629,10 @@
         }
       ],
       "name": "Reorx’s Forge",
-      "seven_day_count": 20,
+      "seven_day_count": 15,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 3,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/reorx_share"
     },
