@@ -14,7 +14,8 @@ from urllib.parse import urljoin, urlsplit
 from zoneinfo import ZoneInfo
 
 from rebang.cache import save_cache
-from rebang.chinese_news import (chinese_text, has_chinese_body, has_text, has_untranslated_english,
+from rebang.chinese_news import (article_blocks_binding, chinese_text, has_chinese_body, has_text,
+                                 has_untranslated_english,
                                  is_english_dominant, is_proper_list, is_short_proper_title, is_web_news, native_body,
                                  native_summary, native_title, needs_translation, public_text,
                                  usable_article_translation, web_language)
@@ -946,6 +947,8 @@ def apply_translation(items, translator, cache=None, sources=None):
                     )
                     if blocks_ok:
                         hit['blocks'] = _apply_block_texts(item['blocks'], bkeys, block_out)
+                        if article_source:
+                            hit['blocks_source'] = article_blocks_binding(item, hit['blocks'])
                 hit['engine'] = engine or hit.get('engine') or default_engine
                 store[key(item)] = hit
                 changed = True
@@ -969,6 +972,8 @@ def apply_translation(items, translator, cache=None, sources=None):
             trans['body'] = hit['body']
         if hit.get('blocks'):
             trans['blocks'] = hit['blocks']
+            if article_source and (binding := hit.get('blocks_source')):
+                trans['blocks_source'] = binding
         if hit.get('quote_text'):
             trans['quote_text'] = hit['quote_text']
         if not keep_body and (body or item.get('blocks')) and not hit.get('body') and not hit.get('blocks'):
