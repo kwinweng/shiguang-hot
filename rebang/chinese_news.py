@@ -1311,11 +1311,15 @@ def site_item(item):
                 and (key != 'hot_label' or _hotsearch_text(item[key]))}
     if item.get('web_body_source') in ('paid_preview', 'unverified_article'):
         return None
+    raw_blocks = item.get('blocks')
+    if raw_blocks is not None and not isinstance(raw_blocks, list):
+        return None
+    raw_blocks = raw_blocks or []
     web = is_web_news(item)
     discarded_layout = False
     if web:
         verified = _verified_article_blocks(item)
-        discarded_layout = bool(item.get('blocks')) and not verified
+        discarded_layout = bool(raw_blocks) and not verified
         item = {**item, 'blocks': verified}
     source_title = item.get('title')
     source_summary = item.get('summary')
@@ -1325,11 +1329,7 @@ def site_item(item):
     source_title = source_title or ''
     source_summary = source_summary or ''
     source_body = source_body or ''
-    source_blocks = item.get('blocks')
-    if source_blocks is None:
-        source_blocks = []
-    elif not isinstance(source_blocks, list):
-        return None
+    source_blocks = item.get('blocks') or []
     tr = item.get('translation') if item.get('translated') is True else None
     tr = tr if isinstance(tr, dict) else {}
     if item.get('source_id') == 'liberty-street-economics' and tr.get('body'):
@@ -1442,7 +1442,7 @@ def site_item(item):
             body, blocks = source_body, source_blocks
             if needs_body:
                 if pending or (web and item.get('web_body_source') != 'article' and any(
-                        block.get('local') for block in source_blocks if isinstance(block, dict))):
+                        block.get('local') for block in raw_blocks if isinstance(block, dict))):
                     return None
                 body, blocks = _complete_translation(item, tr, title, summary, source_body, source_summary, source_blocks)
                 if not body:
