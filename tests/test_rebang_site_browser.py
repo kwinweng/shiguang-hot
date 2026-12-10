@@ -2348,7 +2348,7 @@ class SiteBrowserTests(unittest.TestCase):
                     top: cy - h / 2, bottom: cy + h / 2,
                 };
             };
-            const top = ['#healthEntry', '#btnRefresh', '#btnSearch']
+            const top = ['#settingsEntry', '#btnRefresh', '#btnSearch']
                 .map(sel => {
                     const el = document.querySelector(sel);
                     return visible(el) ? { sel, ...hitBox(el) } : null;
