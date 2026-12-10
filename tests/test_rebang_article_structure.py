@@ -81,13 +81,14 @@ def test_web_article_layout_requires_current_source(variant, tmp_path, translate
         assert site['body'] == push['translation']['body'] == item['translation']['body']
 
 
-def test_body_only_extraction_cache_clears_stale_blocks(tmp_path):
+@pytest.mark.parametrize('cached_blocks', [None, [{'type': 'p', 'text': '旧版缓存正文。'}]])
+def test_body_only_extraction_cache_clears_stale_blocks(tmp_path, cached_blocks):
     url = 'https://www.bbc.com/news/synthetic'
     item = news('bbc-world', 'current', 1, url=url, title='中文标题', summary='中文预览。',
                 blocks=[{'type': 'p', 'text': '旧版正文。'}])
     cache = ExtractCache(tmp_path / 'pages.json')
     body = '这是另行验证过的新版本正文。' * 50
-    cache.put(url, {'ok': True, 'body': body, 'paid_checked': True})
+    cache.put(url, {'ok': True, 'body': body, 'paid_checked': True, 'blocks': cached_blocks})
     cache.save()
     assert apply_extraction([item], tmp_path, now=NOW)['applied'] == 1
     assert 'blocks' not in item

@@ -649,19 +649,16 @@ def _apply_hit(item, hit):
         return False
     web = is_web_news(item)
     blocks = hit.get('blocks')
-    if web and not valid_body_blocks(blocks):
+    body = (hit.get('body') or '').strip()
+    if web and blocks and (not valid_body_blocks(blocks) or body != blocks_text(blocks).strip()):
         blocks = None
     if blocks:
         cleaned_blocks, changed = _clean_extracted_blocks(blocks)
         if changed:
             blocks = cleaned_blocks
             body = blocks_text(blocks).strip()
-        else:
-            body = (hit.get('body') or '').strip()
-            if web and body != blocks_text(blocks).strip():
-                blocks = None
     else:
-        body = clean_extracted_text((hit.get('body') or '').strip())
+        body = clean_extracted_text(body)
     summary = (item.get('summary') or '').strip()
     if len(body) < MIN_BODY_CHARS or len(body) < len(summary) + MIN_GAIN_CHARS:
         return False
