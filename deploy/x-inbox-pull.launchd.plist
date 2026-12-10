@@ -3,10 +3,13 @@
 <!--
   Mac mini LaunchDaemon (runs as kwin, like local.shiguang.news-publish): pull
   X inbox packages from DO at :55 (after the box writes at ~:50, before the :05
-  publish) and once at load/boot to catch up. A GUI LaunchAgent cannot be used:
-  macOS privacy (TCC) denies it access to /Volumes/kwin_SSD ("Operation not permitted").
+  publish) and once at load/boot to catch up. macOS privacy (TCC) refuses /bin/sh,
+  find and rsync access to /Volumes/kwin_SSD from launchd jobs, so the script
+  rsyncs into a stage dir on the internal disk and copies onto the SSD with the
+  publish venv's Python, which TCC already allows (the :05 publish relies on it).
   Install (needs sudo once):
     install -m 0755 tools/x_inbox_pull.sh ~/projects/shiguang-news-publish/x-inbox-pull.sh
+    install -m 0644 tools/x_inbox_copy.py ~/projects/shiguang-news-publish/x_inbox_copy.py
     sudo install -o root -g wheel -m 0644 deploy/x-inbox-pull.launchd.plist /Library/LaunchDaemons/local.shiguang.x-inbox-pull.plist
     sudo launchctl bootstrap system /Library/LaunchDaemons/local.shiguang.x-inbox-pull.plist
   Check:

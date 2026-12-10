@@ -12,8 +12,11 @@
 | DO `/var/lib/xinbox-ro/.ssh/authorized_keys` | root 所有；`restrict,command="/usr/bin/rrsync -ro /srv/shiguang-data/x-inbox"` + mini 拉取公钥 |
 | DO `/etc/cron.d/shiguang-x-inbox-retention` | 每天 03:17 UTC 以 `xinbox` 身份删 30 天前的包、1 天前残留的 `.x-posts-*.tmp` |
 | mini `~/.ssh/shiguang_xinbox_ro_do` | 只读拉取私钥（公钥见 [`deploy/x-inbox-keys/`](../../deploy/x-inbox-keys/)） |
-| mini `~/projects/shiguang-news-publish/x-inbox-pull.sh` | [`tools/x_inbox_pull.sh`](../../tools/x_inbox_pull.sh) 的安装副本 |
-| mini `/Library/LaunchDaemons/local.shiguang.x-inbox-pull.plist` | [`deploy/x-inbox-pull.launchd.plist`](../../deploy/x-inbox-pull.launchd.plist)，以 `kwin` 身份 `:55` + 加载/开机时各跑一次。不能用用户级 LaunchAgent：macOS 隐私保护（TCC）不让它读 `/Volumes/kwin_SSD`（12-10 实装时报 `Operation not permitted`） |
+| mini `~/projects/shiguang-news-publish/x-inbox-pull.sh`、`x_inbox_copy.py` | [`tools/x_inbox_pull.sh`](../../tools/x_inbox_pull.sh)、[`tools/x_inbox_copy.py`](../../tools/x_inbox_copy.py) 的安装副本 |
+| mini `~/projects/shiguang-news-publish/x-inbox-stage/` | 内置盘上的 DO 镜像（rsync 目标），保留 40 天 |
+| mini `/Library/LaunchDaemons/local.shiguang.x-inbox-pull.plist` | [`deploy/x-inbox-pull.launchd.plist`](../../deploy/x-inbox-pull.launchd.plist)，以 `kwin` 身份 `:55` + 加载/开机时各跑一次。不能用用户级 LaunchAgent。 |
+
+**macOS 隐私保护（TCC）**：launchd 任务里 `/bin/sh`、`find`、`rsync` 访问 `/Volumes/kwin_SSD` 都报 `Operation not permitted`（12-10 两次实装都踩到），只有发布 venv 的 Python（uv `cpython-3.11.15`）被放行，`:05` 发布读收件箱靠的也是它。所以拉取分两步：rsync 先拉到内置盘的 `x-inbox-stage/`，再由 venv Python 跑 `x_inbox_copy.py` 拷进 SSD。将来换 venv 的 Python 版本时，发布和拉取会一起受影响，要一起验。
 
 两个用户的 shell 是 `/bin/sh`（sshd 要靠它跑强制命令），密码字段为 `*`（不能用密码登录，全局也已 `PasswordAuthentication no`）；`restrict` 禁掉 PTY 和各种转发。没有改 `sshd_config`、`shiguang-read` 或其他服务。
 
@@ -39,7 +42,11 @@ ssh -i <key> xinbox@159.65.11.18 "x-posts-YYYYMMDDTHH00Z.json <sha256>" < 文件
 
 ## 拉取
 
-`rsync -rt --ignore-existing`，只收 `x-posts-*.json`，排除点文件和子目录，不删、不覆盖。目标目录不存在（SSD 没挂）就记一行 `skip` 正常退出，绝不自建目录。日志：`~/projects/shiguang-news-publish/log/x-inbox-pull{,.err}.log`，失败不报警，`:05` 发布不依赖它。
+1. `rsync -rt --ignore-existing` 从 DO 拉到 `x-inbox-stage/`，只收 `x-posts-*.json`，排除点文件和子目录。stage 留 40 天（DO 留 30 天），不会重复下载。
+2. `x_inbox_copy.py` 把 SSD `x-inbox/` 里还没有的包拷过去：先写点开头临时文件，再 `link()` 成正式名，已存在就跳过；不覆盖、不删 `x-inbox/` 里的任何文件；保留原 mtime，权限 `0644`。
+3. SSD 没挂时第 2 步跳过、不建目录，包留在 stage，下一轮补上。rsync 失败也照样跑第 2 步。
+
+日志：`~/projects/shiguang-news-publish/log/x-inbox-pull{,.err}.log`，失败不报警，`:05` 发布不依赖它。
 
 ## 安装（终审通过后）
 
