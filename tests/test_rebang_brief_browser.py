@@ -200,15 +200,16 @@ class DailyBriefBrowserTests(unittest.TestCase):
         page = self._new_page(self.normal_out)
         page.goto('https://rebang.test/index.html')
         page.wait_for_selector('#app:not([aria-busy])')
-        page.wait_for_selector('#briefEntry')
+        page.wait_for_timeout(150)
+        # 2026-12-10 阿欢：首页不再放「每日简报」横条，入口只留底栏「简报」
+        self.assertEqual(page.locator('#briefEntry, #briefEntrySlot').count(), 0)
 
         # 方案 M 差距 8：手机底栏同步 5 项（频道 / 博主 / 简报 / 热搜 / 收藏），与桌面左轨同一组入口
         self.assertEqual(page.locator('.tabbar button').count(), 5)
         self.assertEqual(page.locator('.tabbar [data-view="brief"]').inner_text().strip(), '简报')
-        self.assertIn('2026-12-07', page.locator('#briefEntry').inner_text())
 
-        # 点击入口卡进入 #/brief；简报现在是底栏一项：底栏保留且「简报」高亮，简报页用自带返回头（隐藏 44px 顶栏）
-        page.locator('#briefEntry').click()
+        # 点底栏「简报」进入 #/brief；简报现在是底栏一项：底栏保留且「简报」高亮，简报页用自带返回头（隐藏 44px 顶栏）
+        page.locator('.tabbar [data-view="brief"]').click()
         page.wait_for_selector('#view-brief.on .overview-card')
         self.assertEqual(urlsplit(page.url).fragment, '/brief')
         self.assertTrue(page.locator('.tabbar').is_visible())
@@ -242,11 +243,8 @@ class DailyBriefBrowserTests(unittest.TestCase):
         page = self._new_page(self.degraded_out)
         page.goto('https://rebang.test/index.html')
         page.wait_for_selector('#app:not([aria-busy])')
-        page.wait_for_selector('#briefEntry.is-degraded')
-        self.assertIn('今日暂未生成', page.locator('#briefEntry').inner_text())
-        self.assertIn('看上期', page.locator('#briefEntry').inner_text())
-
-        page.locator('#briefEntry').click()
+        self.assertEqual(page.locator('#briefEntry').count(), 0, '首页不放简报横条（降级也不放）')
+        page.locator('.tabbar [data-view="brief"]').click()
         page.wait_for_selector('#briefDegraded')
         self.assertIn('暂未生成今日（12月7日）简报，当前展示最近一期（12月6日）', page.locator('#briefDegraded').inner_text())
         self.assertIn('2026-12-06', page.locator('#ovText').inner_text())

@@ -178,9 +178,6 @@ class DFoundationBrowserTests(unittest.TestCase):
         self.assertEqual(chip.locator('.pl, svg, img').count(), 0)
         chip.click()
         page.wait_for_selector('#platChips [data-plat=mastodon].on')
-        page.locator('#chBtn').click()
-        drop = page.locator('#dropList [data-drop-plat=mastodon]')
-        self.assertEqual(drop.locator('.pl, svg.plat-ico').count(), 0)
 
     def test_hot_tabs_have_platform_icons(self):
         for scheme in ('dark', 'light'):
@@ -210,17 +207,18 @@ class DFoundationBrowserTests(unittest.TestCase):
         }""", list(topics))
         self.assertEqual(got, [[t, False, True] for t in topics])
 
-    def test_stale_warning_does_not_cover_rail_icon(self):
+    def test_stale_data_shows_only_gear_on_rail(self):
+        # 2026-12-10：左轨不再放「数据已过期」提示和异常数字，只有齿轮「设置」；过期写在订阅管理页里
         page = self._open(1440)
         page.clock.set_fixed_time(datetime(2026, 12, 9, 12, tzinfo=timezone.utc))
         page.reload()
-        page.wait_for_selector('#healthEntry.is-warn')
-        icon = page.locator('.health-entry-ico').bounding_box()
-        text = page.locator('.health-entry-count').bounding_box()
+        page.wait_for_selector('#app:not([aria-busy])')
+        gear = page.locator('#settingsEntry').bounding_box()
         rail = page.locator('#top').bounding_box()
-        self.assertGreaterEqual(text['y'], icon['y'] + icon['height'])
-        self.assertGreaterEqual(text['x'], rail['x'])
-        self.assertLessEqual(text['x'] + text['width'], rail['x'] + rail['width'])
+        self.assertEqual((gear['width'], gear['height']), (44, 44))
+        self.assertGreaterEqual(gear['x'], rail['x'])
+        self.assertLessEqual(gear['x'] + gear['width'], rail['x'] + rail['width'])
+        self.assertNotIn('过期', page.locator('#top').inner_text())
 
     def test_smallest_reading_size_keeps_13px_floor(self):
         page = self._open(390)

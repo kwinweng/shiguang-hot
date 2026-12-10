@@ -55,11 +55,13 @@ test('app.css 业务选择器不含硬编码色值（仅 :root 令牌块可声�
   assert.deepEqual(leaks, [], `业务选择器存在硬编码颜色:\n${leaks.join('\n')}`);
 });
 
-test('app.css 为 .health-entry / .icon-btn / .tabbar button 提供 ≥44px 透明 ::after 热区且不与 #btnSearch ⌘K 冲突', () => {
-  assert.match(css, /\.health-entry::after,\.icon-btn::after\{[^}]*width:max\(100%,44px\)[^}]*height:max\(100%,44px\)/);
+test('app.css 为 .icon-btn（含齿轮、搜索）/ .tabbar button 提供 ≥44px 透明 ::after 热区；右上角搜索是放大镜，不再写 ⌘K', () => {
+  assert.match(css, /\.icon-btn::after\{[^}]*width:max\(100%,44px\)[^}]*height:max\(100%,44px\)/);
   assert.match(css, /\.tabbar button::after\{[^}]*height:max\(100%,44px\)/);
-  assert.match(css, /#btnSearch::before\{content:"⌘K"/);
-  assert.doesNotMatch(css, /#btnSearch::after\{content:"⌘K"/);
+  // 2026-12-10 阿欢：「⌘K」换成放大镜（快捷键 ⌘K 照常能用），任何宽度都不再藏掉图标
+  assert.doesNotMatch(css, /content:"⌘K"/);
+  assert.doesNotMatch(css, /#btnSearch svg\{display:none\}/);
+  assert.doesNotMatch(css, /health-entry/);
 });
 
 test('app.css 保留全部 6 档响应式断点', () => {

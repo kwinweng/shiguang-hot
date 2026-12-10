@@ -477,8 +477,8 @@ class Feed1ABrowserTests(unittest.TestCase):
             self.assertIn('👍', tg_card.inner_text())
 
             page.locator('.desk-nav [data-desk-view="channels"]').click()
-            page.wait_for_selector('#briefEntry')
-            page.locator('#briefEntry').click()
+            self.assertEqual(page.locator('#briefEntry').count(), 0)   # 2026-12-10：首页不放简报横条，走左轨「每日简报」
+            page.locator('.desk-nav [data-desk-view="brief"]').click()
             page.wait_for_selector('#view-brief.on .overview-card')
             self.assertIn('今日简报概览', page.locator('#view-brief').inner_text())
         finally:

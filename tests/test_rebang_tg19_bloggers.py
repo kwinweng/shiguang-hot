@@ -373,11 +373,7 @@ class TelegramBloggerBrowserTests(unittest.TestCase):
         self.assertIn('电报', labels)
         self.assertTrue(all(not re.search(r'[A-Za-z]', label) for label in labels), labels)
 
-        page.locator('#chBtn').click()
-        drop_tg = page.locator('#dropList button[data-drop-plat="telegram"]')
-        self.assertEqual(drop_tg.locator('.dn').inner_text().strip(), '电报')
-        self.assertEqual(drop_tg.locator('.pl.plat-ico').get_attribute('data-pl'), 'telegram')
-        drop_tg.click()
+        tg_chip.click()   # 2026-12-10：标题下拉去掉，直接点平台芯片
 
         # 2. 卡片样式分流：普通帖走呼吸卡，引用帖走保护布局；简介不出现在列表卡片上
         ordinary = page.locator('#blRows article[data-id="tnews365:101"]')

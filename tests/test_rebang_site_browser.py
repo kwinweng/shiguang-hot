@@ -136,17 +136,31 @@ class SiteBrowserTests(unittest.TestCase):
         cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
         self.page.wait_for_timeout(350)   # 松手后 250ms 内的补发点击会被吞掉
 
+    # 2026-12-10：原「来源健康」页并进「设置 → 订阅管理」（只读）。顶栏红点数字换成齿轮，首页不再提示异常；
+    # 下面的样本把原来针对来源健康页的边界（深链、懒加载、坏数据、时间未知、过期）搬到订阅管理上。
+    RANK = {'login_expired': 0, 'failed': 1, 'unavailable': 1, 'stale': 2, 'empty': 3, 'not_configured': 3, 'unknown': 3, 'disabled': 4, 'ok': 5}
+
+    def subs_dialog(self):
+        dialog = self.page.get_by_role('dialog', name='订阅管理')
+        dialog.locator('.sub-group').first.wait_for(timeout=3000)
+        return dialog
+
     def test_health_deep_link_renders_sorted_sources_at_mobile_width(self):
         with self.page.expect_request('**/data/health.json*'):
             self.open('#/health')
-        dialog = self.page.get_by_role('dialog', name='来源健康')
-        dialog.get_by_role('button', name='6 个来源不正常', exact=False).wait_for()
-        self.assertEqual(dialog.locator('.health-name').all_text_contents()[:4], ['微博', '电报', 'X', 'BBC World'])
-        self.assertEqual(dialog.locator('.health-age').first.inner_text(), '2 天前')
-        self.assertIn('2026年11月13日 15:00', dialog.locator('.health-age').first.get_attribute('title'))
+        dialog = self.subs_dialog()
+        self.assertEqual(urlsplit(self.page.url).fragment, '/subscriptions', '旧入口改指订阅管理')
+        for group in ('sources', 'bloggers'):
+            statuses = dialog.locator(f'[data-sub-group={group}] .sub-row').evaluate_all('rows => rows.map(r => r.dataset.status)')
+            self.assertTrue(statuses)
+            ranks = [self.RANK[s] for s in statuses]
+            self.assertEqual(ranks, sorted(ranks), f'{group}：异常排前面')
+        first_blogger = dialog.locator('[data-sub-group=bloggers] .sub-row').first
+        self.assertIn('登录失效', first_blogger.inner_text())
+        self.assertIn('微博', first_blogger.inner_text())
+        self.assertEqual(first_blogger.locator('.health-age').inner_text(), '2 天前')
+        self.assertIn('2026年11月13日 15:00', first_blogger.locator('.health-age').get_attribute('title'))
         self.assertLessEqual(dialog.evaluate('e => e.scrollWidth'), 390)
-        dialog.get_by_text('查看 6 个账号', exact=True).first.click()
-        self.assertTrue(dialog.locator('.health-accounts[open] .health-account').first.is_visible())
         dialog.get_by_role('button', name='返回').click()
         dialog.wait_for(state='hidden')
         self.assertEqual(self.page.locator('.tabbar button').count(), 5)
@@ -160,56 +174,33 @@ class SiteBrowserTests(unittest.TestCase):
         requested = []
         self.page.on('request', lambda request: requested.append(request.url))
         self.open()
-        entry = self.page.get_by_role('link', name='来源状态，6 个来源不正常')
+        entry = self.page.get_by_role('link', name='设置', exact=True)
         self.assertTrue(entry.is_visible())
-        self.assertEqual(entry.get_attribute('href'), '#/health')
+        self.assertEqual(entry.get_attribute('href'), '#/settings')
+        self.assertEqual(entry.inner_text().strip(), '', '没有红点和数字')
+        self.assertNotIn('暂时取不到', self.page.locator('#channelRoot').inner_text(), '首页不再放异常横条')
         self.assertFalse(any('/data/health.json' in url for url in requested))
-        self.assertEqual(self.page.locator('.tabbar button').count(), 5)
         entry.tap()
-        dialog = self.page.get_by_role('dialog', name='来源健康')
-        filters = dialog.get_by_role('group', name='按来源状态筛选')
-        filters.wait_for()
-        self.assertTrue(filters.evaluate('e => e.scrollWidth === e.clientWidth'))
+        settings = self.page.get_by_role('dialog', name='设置')
+        settings.get_by_role('button', name='订阅管理', exact=False).tap()
+        dialog = self.subs_dialog()
         snapshot = json.loads((self.health_out / 'data/health.json').read_text())
-        total = len(snapshot['sources'])
-        self.assertEqual(filters.get_by_role('button').all_text_contents(),
-                         ['登录失效 1', '失败 1', '断更 2', '无新稿 1', '未配置 1', '已停用 1', f'正常 {total - 7}'])
-        self.assertEqual(dialog.locator('.health-overview').inner_text(), f'6 个来源不正常 · {total - 7} 正常')
-        overview = dialog.locator('.health-overview button')
-        self.assertEqual(overview.get_attribute('aria-pressed'), 'true')
-        self.assertFalse(dialog.locator('[data-health-group="ok"]').evaluate('e => e.open'))
-        self.assertEqual(dialog.locator('details.health-section[open]').count(), 6)
-        filters.get_by_role('button', name='断更 2').tap()
-        self.assertEqual(filters.get_by_role('button', pressed=True).inner_text(), '断更 2')
-        self.assertEqual(dialog.locator('.health-name:visible').all_text_contents(), ['X', 'BBC World'])
-        self.assertTrue(dialog.get_by_text('检查原始转储', exact=False).is_visible())
-        self.assertEqual(dialog.locator('.health-section-head:visible').count(), 0)
-        filters.get_by_role('button', name='无新稿 1').tap()
-        self.assertEqual(dialog.locator('.health-name:visible').all_text_contents(), ["It's FOSS"])
-        self.assertTrue(dialog.get_by_text('最近 14 天没有稿件。').is_visible())
-        self.assertEqual(dialog.locator('.health-age:visible').count(), 1)
-        self.assertIn('上次成功', dialog.locator('.health-age:visible').get_attribute('title'))
-        filters.get_by_role('button', name='已停用 1').tap()
-        self.assertEqual(dialog.locator('.health-name:visible').all_text_contents(), ['卫报 World'])
-        self.assertEqual(dialog.locator('.health-age:visible').count(), 0)
-        filters.get_by_role('button', name='未配置 1').tap()
-        self.assertEqual(dialog.locator('.health-name:visible').all_text_contents(), ['selfh.st'])
-        self.assertTrue(dialog.get_by_text('需要时再接入', exact=False).is_visible())
-        filters.get_by_role('button', name=f'正常 {total - 7}').tap()
-        self.assertEqual(dialog.locator('.health-name:visible').count(), total - 7)
-        overview.tap()
-        self.assertFalse(dialog.locator('[data-health-group="ok"]').evaluate('e => e.open'))
-        failed = dialog.locator('[data-health-group="failed"]')
-        self.assertTrue(failed.is_visible())
-        failed.locator('summary.health-section-head').tap()
-        self.assertFalse(failed.evaluate('e => e.open'))
-        self.assertFalse(failed.get_by_text('下轮重试', exact=False).is_visible())
+        sources = [r for r in snapshot['sources'] if r.get('group') != '博主']
+        accounts = sum(len(r.get('accounts') or [None]) for r in snapshot['sources'] if r.get('group') == '博主')
+        self.assertEqual(dialog.locator('[data-sub-group=sources] .sub-row').count(), len(sources))
+        self.assertEqual(dialog.locator('[data-sub-group=bloggers] .sub-row').count(), accounts)
+        self.assertIn(f'{len(sources)} 个来源 · {accounts} 个博主', dialog.locator('#healthStamp').inner_text())
+        stats = [int(t) for t in dialog.locator('.health-stat b').all_inner_texts()]
+        self.assertEqual(sum(stats) + dialog.locator('.sub-row[data-status=empty], .sub-row[data-status=not_configured], .sub-row[data-status=disabled], .sub-row[data-status=unknown]').count(),
+                         len(sources) + accounts, '统计三块 + 其他状态 = 全部订阅')
         dialog.get_by_role('button', name='返回').tap()
-        dialog.wait_for(state='hidden')
+        settings.wait_for()
+        settings.get_by_role('button', name='返回').tap()
+        settings.wait_for(state='hidden')
         self.assertTrue(entry.is_visible())
 
     def test_health_entry_remains_available_when_summary_is_missing_or_all_healthy(self):
-        for summary in (None, {'total': 8, 'issues': 0}):
+        for summary in (None, {'total': 8, 'issues': 0}, {'total': 8, 'issues': 8}):
             with self.subTest(summary=summary):
                 def serve_meta(route):
                     meta = json.loads((self.health_out / 'data/meta.json').read_text())
@@ -218,65 +209,55 @@ class SiteBrowserTests(unittest.TestCase):
 
                 self.page.route('**/data/meta.json*', serve_meta)
                 self.open()
-                entry = self.page.get_by_role('link', name='来源状态' if summary is None else '来源状态，全部健康', exact=True)
+                entry = self.page.get_by_role('link', name='设置', exact=True)
                 self.assertTrue(entry.is_visible())
-                self.assertNotIn('0', entry.inner_text())
+                self.assertEqual(entry.inner_text().strip(), '')
                 self.page.unroute('**/data/meta.json*', serve_meta)
 
     def test_health_all_normal_shows_only_normal_sources(self):
         snapshot = json.loads((self.health_out / 'data/health.json').read_text())
-        snapshot['sources'] = [row for row in snapshot['sources'] if row['status'] == 'ok']
+        snapshot['sources'] = [row for row in snapshot['sources'] if row['status'] == 'ok' and not row.get('accounts')]
         self.page.route('**/data/health.json*', lambda route: route.fulfill(json=snapshot))
-        self.open('#/health')
-        dialog = self.page.get_by_role('dialog', name='来源健康')
+        self.page.route('**/data/meta.json*', lambda route: route.fulfill(json={**json.loads((self.health_out / 'data/meta.json').read_text()),
+            'channels': [{**c, 'unavailable': []} for c in json.loads((self.health_out / 'data/meta.json').read_text())['channels']]}))
+        self.open('#/subscriptions')
+        dialog = self.subs_dialog()
         total = len(snapshot['sources'])
-        self.assertEqual(dialog.locator('.health-overview').inner_text(), f'{total} 个来源全部正常')
-        filters = dialog.get_by_role('group', name='按来源状态筛选')
-        self.assertEqual(filters.get_by_role('button').all_text_contents(), [f'正常 {total}'])
-        self.assertEqual(filters.get_by_role('button', pressed=True).inner_text(), f'正常 {total}')
-        self.assertEqual(dialog.locator('.health-section-head:visible').count(), 0)
-        self.assertEqual(dialog.locator('.health-name:visible').count(), total)
+        self.assertEqual(dialog.locator('.health-stat[data-tone=ok] b').inner_text(), str(total))
+        self.assertEqual(dialog.locator('.sub-bad').count(), 0)
+        self.assertEqual(dialog.locator('.sub-row[data-status=ok]').count(), total)
+        self.assertIn('还没有订阅博主。', dialog.inner_text())
 
     def test_health_stale_snapshot_uses_wall_clock_in_entry_and_dialog(self):
-        def serve_meta(route):
-            meta = json.loads((self.health_out / 'data/meta.json').read_text())
-            meta['health_summary']['issues'] = 0
-            route.fulfill(json=meta)
-
-        self.page.route('**/data/meta.json*', serve_meta)
         payload = json.loads((self.health_out / 'data/health.json').read_text())
         payload['sources'] = [row for row in payload['sources'] if row['status'] == 'ok']
         self.page.route('**/data/health.json*', lambda route: route.fulfill(json=payload))
-        self.page.clock.set_fixed_time(NOW + timedelta(hours=3))
-        self.open()
-        self.page.get_by_role('link', name='来源状态，全部健康').wait_for()
         self.page.clock.set_fixed_time(NOW + timedelta(hours=4))
         self.open()
-        entry = self.page.get_by_role('link', name='来源状态，数据已过期')
-        entry.wait_for(timeout=3000)
-        self.assertIn('数据已过期', entry.inner_text())
-        self.assertTrue(entry.evaluate('e => e.classList.contains("has-issues")'))
+        entry = self.page.get_by_role('link', name='设置', exact=True)
+        self.assertEqual(entry.inner_text().strip(), '', '过期也不在首页提示')
         entry.tap()
-        dialog = self.page.get_by_role('dialog', name='来源健康')
+        self.page.get_by_role('dialog', name='设置').get_by_role('button', name='订阅管理', exact=False).tap()
+        dialog = self.subs_dialog()
         dialog.get_by_text('数据已过期', exact=False).first.wait_for()
+        self.assertIn('这份状态不是最新的', dialog.inner_text())
         self.assertIn('5 小时前', dialog.inner_text())
-        self.assertNotIn('全部正常', dialog.inner_text())
-        self.assertIn('北京时间', dialog.locator('#healthStamp').inner_text())
 
     def test_health_damaged_snapshot_keeps_visible_rows(self):
         payload = json.loads((self.health_out / 'data/health.json').read_text())
         payload['sources'].append(None)
-        weibo = next(row for row in payload['sources'] if row['id'] == 'weibo')
+        weibo = next(row for row in payload['sources'] if row and row['id'] == 'weibo')
         weibo['accounts'].append(None)
-        x = next(row for row in payload['sources'] if row['id'] == 'x')
+        x = next(row for row in payload['sources'] if row and row['id'] == 'x')
         x['accounts'] = 'damaged'
         self.page.route('**/data/health.json*', lambda route: route.fulfill(json=payload))
         self.open('#/health')
-        dialog = self.page.get_by_role('dialog', name='来源健康')
+        dialog = self.subs_dialog()
         dialog.get_by_text('部分数据缺损', exact=False).wait_for(timeout=3000)
-        self.assertEqual(dialog.locator('.health-name').all_text_contents()[:4], ['微博', '电报', 'X', 'BBC World'])
-        self.assertNotIn('查看 7 个账号', dialog.inner_text())
-        self.assertIn('查看 6 个账号', dialog.inner_text())
+        names = dialog.locator('[data-sub-group=bloggers] .sub-name').all_text_contents()
+        self.assertEqual(sum(1 for r in weibo['accounts'] if r), sum(1 for row in dialog.locator('[data-sub-group=bloggers] .sub-row').all_inner_texts() if '微博' in row))
+        self.assertIn('X', names, 'accounts 坏掉的平台按一整行显示')
+        self.assertIn('BBC World', dialog.locator('[data-sub-group=sources] .sub-name').all_text_contents())
 
     def test_health_exact_time_is_visible_on_focus_and_tap(self):
         self.open('#/health')
@@ -302,62 +283,30 @@ class SiteBrowserTests(unittest.TestCase):
 
     def test_health_open_dashboard_and_entry_age_past_three_hours(self):
         self.page.clock.install(time=NOW)
-        def serve_meta(route):
-            meta = json.loads((self.health_out / 'data/meta.json').read_text())
-            meta['health_summary']['issues'] = 0
-            route.fulfill(json=meta)
-
         snapshot = json.loads((self.health_out / 'data/health.json').read_text())
         snapshot['sources'] = [row for row in snapshot['sources'] if row['status'] == 'ok']
-        self.page.route('**/data/meta.json*', serve_meta)
         self.page.route('**/data/health.json*', lambda route: route.fulfill(json=snapshot))
-        self.open()
-        entry = self.page.locator('#healthEntry')
-        entry.click()
+        self.open('#/subscriptions')
+        self.subs_dialog()
         stamp = self.page.locator('#healthStamp')
-        stamp.wait_for(timeout=2500)
-        self.assertIn('数据更新于', stamp.inner_text())
-        overview = self.page.locator('.health-overview')
-        self.assertIn('全部正常', overview.inner_text())
-        self.assertNotIn('已过期', entry.inner_text())
-        self.page.clock.fast_forward(3 * 3600 * 1000 + 1000)
-        self.page.wait_for_function("document.querySelector('#healthEntry').textContent.includes('已过期')", timeout=2500)
-        self.assertIn('已过期', stamp.inner_text())
-        self.assertNotIn('全部正常', overview.inner_text())
-
-    def test_health_same_build_refresh_and_visibility_recompute_freshness(self):
-        self.open()
-        entry = self.page.locator('#healthEntry')
-        self.assertNotIn('已过期', entry.inner_text())
-        self.page.clock.set_fixed_time(NOW + timedelta(hours=4))
-        self.page.locator('#btnRefresh').click()
-        entry.get_by_text('已过期').wait_for(timeout=2500)
-        self.page.clock.set_fixed_time(NOW)
-        self.page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
-        self.assertNotIn('已过期', entry.inner_text())
+        self.assertIn('检查于', stamp.inner_text())
+        self.assertNotIn('已过期', stamp.inner_text())
+        self.page.clock.fast_forward(3 * 3600 * 1000 + 61000)
+        self.page.wait_for_function("document.querySelector('#healthStamp').textContent.includes('已过期')", timeout=2500)
 
     def test_health_invalid_timestamp_never_claims_everything_is_healthy(self):
-        def serve_meta(route):
-            meta = json.loads((self.health_out / 'data/meta.json').read_text())
-            meta['built_at'] = 'invalid'
-            meta['health_summary'] = {'total': 1, 'issues': 0}
-            route.fulfill(json=meta)
-
         snapshot = json.loads((self.health_out / 'data/health.json').read_text())
         snapshot['generated_at'] = {'toString': None}
         snapshot['sources'] = [row for row in snapshot['sources'] if row['status'] == 'ok']
-        self.page.route('**/data/meta.json*', serve_meta)
         self.page.route('**/data/health.json*', lambda route: route.fulfill(json=snapshot))
-        self.open()
-        entry = self.page.locator('#healthEntry')
-        self.assertIn('时间未知', entry.inner_text())
-        self.assertNotIn('全部健康', entry.get_attribute('aria-label'))
-        entry.click()
-        self.page.locator('#healthStamp').get_by_text('数据时间未知').wait_for(timeout=2500)
-        self.assertNotIn('全部正常', self.page.locator('#healthView').inner_text())
+        self.open('#/subscriptions')
+        dialog = self.subs_dialog()
+        self.page.locator('#healthStamp').get_by_text('检查时间未知', exact=False).wait_for(timeout=2500)
+        self.assertIn('这份状态不是最新的', dialog.inner_text())
+        self.assertNotIn('全部正常', dialog.inner_text())
 
     def test_health_bad_built_at_does_not_break_boot_or_claim_healthy(self):
-        # 坏对象会让 new Date() 抛错；缺时区的字符串不能当作新鲜。
+        # 坏对象会让 new Date() 抛错；缺时区的字符串不能当作新鲜。首页照常出内容，齿轮照常在
         for built_at in ({'toString': None}, '2026-11-15T10:00:00'):
             with self.subTest(built_at=built_at):
                 meta = json.loads((self.health_out / 'data/meta.json').read_text())
@@ -366,10 +315,8 @@ class SiteBrowserTests(unittest.TestCase):
                 self.page.route('**/data/meta.json*', (lambda body: lambda route: route.fulfill(json=body))(meta))
                 self.open()
                 self.assertTrue(self.page.locator('#channelRoot > .ch-sec').count())
-                entry = self.page.locator('#healthEntry')
-                self.assertIn('时间未知', entry.inner_text())
-                self.assertNotIn('全部健康', entry.get_attribute('aria-label') or '')
-                self.assertEqual(self.page.locator('#refreshed').inner_text(), '刷新时间未知')
+                self.assertTrue(self.page.locator('#settingsEntry').is_visible())
+                self.assertEqual(self.page.locator('#refreshed').count(), 0)
 
     def test_health_keeps_valid_rows_when_source_and_account_fields_are_damaged(self):
         snapshot = json.loads((self.health_out / 'data/health.json').read_text())
@@ -378,13 +325,13 @@ class SiteBrowserTests(unittest.TestCase):
         snapshot['sources'].append({'name': '损坏来源', 'status': 'ok', 'group': 1, 'reason': {'toString': None}})
         self.page.route('**/data/health.json*', lambda route: route.fulfill(json=snapshot))
         self.open('#/health')
-        dialog = self.page.locator('#healthView')
+        dialog = self.subs_dialog()
         dialog.get_by_text('部分数据缺损。', exact=True).wait_for(timeout=2500)
         self.assertEqual(dialog.get_by_text('部分数据缺损。', exact=True).count(), 1)
-        self.assertIn(platform['name'], dialog.locator('.health-name').all_text_contents())
-        self.assertIn(platform['accounts'][0]['name'], dialog.locator('.health-account-name').all_text_contents())
-        self.assertNotIn('损坏来源', dialog.locator('.health-name').all_text_contents())
-        self.assertNotIn('损坏账号', dialog.locator('.health-account-name').all_text_contents())
+        names = dialog.locator('.sub-name').all_text_contents()
+        self.assertIn(platform['accounts'][0]['name'], names)
+        self.assertNotIn('损坏来源', names)
+        self.assertNotIn('损坏账号', names)
 
     def test_health_diagnostics_link_is_lazy_and_handles_fetch_failure(self):
         requested = []
@@ -393,48 +340,37 @@ class SiteBrowserTests(unittest.TestCase):
         self.assertFalse(any('/data/health.json' in url for url in requested))
         self.page.route('**/data/health.json*', lambda route: route.fulfill(status=404))
         self.page.locator('#channelRoot').evaluate('el => el.scrollTop = 240')
-        self.page.wait_for_selector('#top.channel-compact')
         title = self.page.locator('#chBtn').bounding_box()
         cdp = self.context.new_cdp_session(self.page)
         cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [
             {'x': title['x'] + title['width'] / 2, 'y': title['y'] + title['height'] / 2}]})
-        link = self.page.get_by_role('link', name='来源健康')
+        link = self.page.get_by_role('link', name='订阅管理')
         self.page.wait_for_timeout(2000)
         link.wait_for()
         cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
-        button = self.page.locator('#chBtn')
-        button.dispatch_event('click', {'detail': 1})
-        self.assertEqual(button.get_attribute('aria-expanded'), 'false')
-        self.page.wait_for_timeout(250)
-        button.tap()
-        self.assertEqual(button.get_attribute('aria-expanded'), 'true')
-        self.page.keyboard.press('Escape')
-        self.assertEqual(button.get_attribute('aria-expanded'), 'false')
+        self.assertEqual(self.page.locator('#chBtn').get_attribute('aria-expanded'), None, '标题不再开下拉')
+        self.assertEqual(self.page.locator('#drop').count(), 0)
         link.click()
-        self.page.get_by_text('健康数据暂时加载不出来。').wait_for()
-        self.assertEqual(urlsplit(self.page.url).fragment, '/health')
+        self.page.get_by_text('订阅状态暂时加载不出来。').wait_for()
+        self.assertEqual(urlsplit(self.page.url).fragment, '/subscriptions')
         self.assertEqual(self.page.locator('meta[name="robots"]').get_attribute('content'), 'noindex,nofollow')
 
 
     def test_channel_title_switcher_and_navigation(self):
         self.open()
-        # v17：顶栏保留「频道名 + 下拉」和横滑频道胶囊，没有旧 logo <img> 和日期；刷新时间收进下拉
+        # 2026-12-10：标题不再开下拉（频道列表、翻法开关、刷新时间都去掉）；胶囊写频道总条数
         self.assertEqual(self.page.get_by_role('heading', name='时事', exact=True).count(), 1)
         self.assertEqual(self.page.locator('#chName').inner_text(), '时事')
-        self.assertEqual(self.page.locator('#chBar .ch-pill.on').inner_text(), '时事')
+        self.assertEqual(self.page.locator('#chBar .ch-pill.on span').first.inner_text(), '时事')
+        self.assertEqual(self.page.locator('#chBar .ch-pill.on .ch-n').inner_text(), '71')
         self.assertEqual(self.page.locator('.ch-sec[data-ch=current] .desc').text_content(), '国内外正在发生的事 · 71 条')
         self.assertEqual(self.page.locator('#when, .logo, .brand img').count(), 0)
         self.page.locator('#chBtn').click()
-        self.assertTrue(self.page.locator('#drop.on').is_visible())
-        self.assertEqual(self.page.locator('#dropList [data-drop-ch]').count(), 5)
-        # v13 第 7 条（阿欢 22:11）：日期只出现一次——同一个北京日只写时间，跨天才带日期。
-        expect = self.page.evaluate("'刷新于 ' + RebangLib.fmtRefreshed('2026-11-15T12:00:00Z', new Date())")
-        self.assertIn(expect, ('刷新于 20:00', '刷新于 11月15日 20:00'))
-        self.assertEqual(self.page.locator('#refreshed').inner_text(), expect)
-        self.page.get_by_role('option', name='财经', exact=False).tap()
+        self.assertEqual(self.page.locator('#drop, #dropList, #refreshed').count(), 0)
+        self.page.locator('#chBar [data-ch-pill=finance]').tap()
         self.assertEqual(self.page.locator('#chName').inner_text(), '财经')
-        self.assertEqual(self.page.locator('#chBar .ch-pill.on').inner_text(), '财经')
-        self.assertEqual(self.page.get_by_role('option', name='环球', exact=False).count(), 0, '环球频道已并入时事')
+        self.assertEqual(self.page.locator('#chBar .ch-pill.on span').first.inner_text(), '财经')
+        self.assertEqual(self.page.locator('#chBar [data-ch-pill=world]').count(), 0, '环球频道已并入时事')
         self.assertEqual(self.page.locator('.see-more, [data-see], #moreView').count(), 0, '「查看更多」入口和整页都去掉了')
         self.assertEqual([t.strip() for t in self.page.locator('.tabbar button').all_inner_texts()], ['频道', '博主', '简报', '热搜', '收藏'])
         self.assertEqual(self.page.locator('#view-history').count(), 0, '历史页已改为热搜页')
@@ -448,10 +384,7 @@ class SiteBrowserTests(unittest.TestCase):
         root.evaluate('el => el.scrollTop = 240')
         self.assertEqual(self.page.locator('.top').evaluate('e => e.getBoundingClientRect().height'), 44)
         self.assertEqual(self.page.locator('#chName').inner_text(), '时事')
-        self.page.locator('#chBtn').tap()
-        self.assertEqual(self.page.locator('#chBtn').get_attribute('aria-expanded'), 'true')
-        self.page.keyboard.press('Escape')
-        self.assertEqual(self.page.locator('#chBtn').get_attribute('aria-expanded'), 'false')
+        self.assertTrue(self.page.locator('#chBar').is_visible(), '滚动后胶囊条仍吸顶可点')
         root.evaluate('el => el.scrollTop = 0')
 
     def test_swipe_changes_channel_but_banner_swipe_does_not(self):
@@ -828,34 +761,18 @@ class SiteBrowserTests(unittest.TestCase):
         self.assertFalse(self.page.locator('#articleView').is_visible())
         self.assertEqual(self.page.locator('#channelRoot').evaluate('e => e.scrollTop'), 400)
 
-    def test_vertical_mode_same_feed_no_swipe_and_remembered(self):
-        self.open()
-        self.page.locator('#chBtn').click()
-        self.page.locator('#modeUD').click()
-        self.assertEqual(self.page.locator('#channelRoot').get_attribute('class'), 'feed-root ud')
-        self.assertEqual(self.page.locator('.ch-sec[data-ch=current] .banner-slide').count(), 5)
-        self.assertEqual(self.page.locator('[data-more]').count(), 0, '没有「继续看」按钮，下滑自动加载')
-        self.swipe(330, 700, 40, 690)
-        self.assertEqual(self.channel_index(), 0, '上下模式横滑不换频道')
-        self.assertTrue(self.scroll_to_end('#channelRoot'))
-        self.assertEqual(self.page.locator('.ch-sec[data-ch=current] .feed-row').count(), 66)
-        self.page.reload()
-        self.page.wait_for_selector('#app:not([aria-busy])')
-        self.assertFalse(self.page.locator('#drop').evaluate('e => e.classList.contains("on")'))
-        self.assertTrue(self.page.locator('#modeUD').evaluate('e => e.classList.contains("on")'))
-
     def test_cards_have_no_swipe_actions_only_long_press_menu(self):
         """2026-11-16 22:47 阿欢：去掉左滑收藏 / 右滑分享；收藏、分享一律长按弹菜单（频道/博主/收藏/热搜一致）"""
         self.open()
-        self.page.locator('#chBtn').click()
-        self.page.locator('#modeUD').click()
-        self.assertFalse(self.page.locator('#drop').evaluate('e => e.classList.contains("on")'), '选完模式下拉自动收起')
         row = self.page.locator('.ch-sec[data-ch=current] .feed-row').nth(1)
         row.scroll_into_view_if_needed()
         box = row.bounding_box()
         y = box['y'] + box['height'] / 2
-        self.swipe(box['x'] + box['width'] - 10, y, box['x'] + 10, y)    # 左滑
-        self.swipe(box['x'] + 10, y, box['x'] + box['width'] - 10, y)    # 右滑
+        # 2026-12-10 起只有「左右滑换频道」一种翻法：卡片上横滑换频道，不收藏也不分享
+        self.swipe(box['x'] + box['width'] - 10, y, box['x'] + 10, y)    # 左滑 → 下一个频道
+        self.swipe(box['x'] + 10, y, box['x'] + box['width'] - 10, y)    # 右滑 → 回到时事
+        self.assertEqual(self.channel_index(), 0)
+        row.scroll_into_view_if_needed()
         self.assertEqual(self.page.evaluate("localStorage.getItem('rebang.favorites.v1')"), None, '横滑不再收藏')
         self.assertEqual(self.page.locator('.swiping, [data-swipe]').count(), 0)
         self.assertFalse(self.page.locator('#cardMenu').evaluate('e => e.classList.contains("on")'))
@@ -1205,20 +1122,18 @@ class SiteBrowserTests(unittest.TestCase):
         state['old'] = False
         self.open()
         self.assertIn('t=', state['meta_urls'][0], '冷启动的 meta 不用浏览器缓存，免得露出旧「环球」')
-        self.page.locator('#chBtn').click()
-        self.assertEqual(self.page.locator('#dropList').get_by_text('环球').count(), 0, '菜单展开时也没有环球')
-        self.assertEqual(self.page.locator('#dropList [data-drop-ch]').evaluate_all('es => es.map(e => e.dataset.dropCh)'),
+        self.assertEqual(self.page.locator('#chBar').get_by_text('环球').count(), 0, '频道胶囊里也没有环球')
+        self.assertEqual(self.page.locator('#chBar [data-ch-pill]').evaluate_all('es => es.map(e => e.dataset.chPill)'),
                          ['current', 'finance', 'tech-ai', 'digital', 'tools'])
 
     def test_menu_opened_before_refresh_still_jumps_to_picked_channel_20261128(self):
         state = self.serve_pre_merge_then_current()
         self.open()
         self.assertEqual(self.page.locator('#channelRoot > .ch-sec').count(), 6)
-        self.page.locator('#chBtn').click()
         state['old'] = False
         self.page.evaluate("document.querySelector('#btnRefresh').click()")
         self.page.wait_for_function("document.querySelectorAll('#channelRoot > .ch-sec').length === 5")
-        self.page.locator('#dropList [data-drop-ch="finance"]').click()
+        self.page.locator('#chBar [data-ch-pill="finance"]').click()   # 2026-12-10 下拉去掉后，刷新后点胶囊照样跳对
         self.page.wait_for_timeout(300)
         self.assertEqual(self.page.locator('#channelRoot').get_attribute('data-cur'), 'finance')
 
@@ -2433,7 +2348,7 @@ class SiteBrowserTests(unittest.TestCase):
                     top: cy - h / 2, bottom: cy + h / 2,
                 };
             };
-            const top = ['#healthEntry', '#btnRefresh', '#btnSearch']
+            const top = ['#settingsEntry', '#btnRefresh', '#btnSearch']
                 .map(sel => {
                     const el = document.querySelector(sel);
                     return visible(el) ? { sel, ...hitBox(el) } : null;

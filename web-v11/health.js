@@ -152,7 +152,113 @@
     ${Object.entries(groups).map(([status, sources]) => section(status, sources, initial)).join('')}`;
   }
 
-  const api = {healthSections, elapsed, snapshotFreshness, healthHTML, statsHTML, toneOf, timeMs: date};
+  /* ---------- 订阅管理（2026-12-10 阿欢）：只读，合并原「来源健康」页和首页「暂时取不到」横条 ----------
+     只用现有 health.json（来源行 + 博主平台行下的 accounts）和 meta.json 里各频道的 unavailable，不加新数据。
+     两组：订阅的来源、订阅的博主。每行：名字、平台（来源写所在频道）、正常或异常、上次更新时间；异常排前面并写原因。 */
+  const SUB_LABELS = {ok: '正常', failed: '暂时取不到', login_expired: '登录失效', stale: '断更', unavailable: '暂时取不到',
+    empty: '无新稿', not_configured: '未配置', unknown: '状态未知', disabled: '已停用'};
+  // 排序：需处理（登录失效、取不到）→ 变慢（断更）→ 其他 → 正常
+  const SUB_RANK = {login_expired: 0, failed: 1, unavailable: 1, stale: 2, empty: 3, not_configured: 3, unknown: 3, disabled: 4, ok: 5};
+  const subTone = status => status === 'unavailable' ? 'bad' : toneOf(status);
+  const isBloggerPlatform = row => row && (row.group === '博主' || Array.isArray(row.accounts));
+
+  /** 订阅状态来自 health.json；用各频道的 unavailable 补充暂时取不到的来源。 */
+  function subscriptionRows(rows, unavailable = []) {
+    const sources = [], bloggers = [];
+    let damaged = false;
+    const onlyUnavailable = [];
+    const away = new Set();
+    const matched = new Set();
+    for (const entry of Array.isArray(unavailable) ? unavailable : []) {
+      const row = scalar(entry) ? {id: entry} : entry;
+      if (!row || typeof row !== 'object' || (row.id != null && !scalar(row.id))) { damaged = true; continue; }
+      const id = row.id == null ? '' : String(row.id);
+      const name = (scalar(row.name) ? String(row.name).trim() : '') || id;
+      if (!name) { damaged = true; continue; }
+      if (id && away.has(id)) continue;
+      if (id) away.add(id);
+      onlyUnavailable.push({id, name, group: row.channel, status: 'unavailable'});
+    }
+    const take = (row, list, platform) => {
+      if (!validRow(row) || (row.id != null && !scalar(row.id))) { damaged = true; return; }
+      const id = row.id == null ? '' : String(row.id);
+      let status = row.status === 'unavailable' ? 'unavailable' : statusKey(row.status);
+      if (list === sources && away.has(id)) {
+        matched.add(id);
+        if (SUB_RANK[status] > SUB_RANK.unavailable) status = 'unavailable';
+      }
+      list.push({id, name: String(row.name).trim(), status, platform,
+        reason: row.reason == null ? '' : String(row.reason), last_ok_at: row.last_ok_at, issue_since: row.issue_since});
+    };
+    const takeSource = row => {
+      const group = scalar(row.group) ? String(row.group) : '';
+      take(row, sources, {id: '', name: group, label: group});
+    };
+    for (const row of Array.isArray(rows) ? rows : []) {
+      if (!row || typeof row !== 'object') { damaged = true; continue; }
+      if (isBloggerPlatform(row)) {
+        if (row.id != null && !scalar(row.id)) damaged = true;
+        const platform = {id: scalar(row.id) ? String(row.id) : '', name: scalar(row.name) ? String(row.name) : ''};
+        platform.label = Lib.bloggerPlatformLabel(Lib.platformKey(platform.id) || platform.id, platform.name);
+        if (row.accounts !== undefined && !Array.isArray(row.accounts)) damaged = true;
+        const accounts = Array.isArray(row.accounts) ? row.accounts : [];
+        if (accounts.length) accounts.forEach(a => take(a, bloggers, platform));
+        else take(row, bloggers, platform);   // 平台没列账号：整行当一个订阅
+      } else {
+        takeSource(row);
+      }
+    }
+    for (const row of onlyUnavailable) if (!matched.has(row.id)) takeSource(row);
+    const order = (a, b) => SUB_RANK[a.status] - SUB_RANK[b.status] || byAge(a.issue_since) - byAge(b.issue_since) ||
+      a.name.localeCompare(b.name, 'zh-CN');
+    sources.sort(order); bloggers.sort(order);
+    return {sources, bloggers, damaged};
+  }
+
+  function subTime(row, now) {
+    const age = elapsed(row.last_ok_at, now);
+    if (!age) return '<span class="sub-age">还没更新过</span>';
+    const exact = `上次更新 ${fmtFull(row.last_ok_at)}（北京时间）`;
+    return `<time class="health-age sub-age" tabindex="0" datetime="${esc(row.last_ok_at)}" aria-label="${esc(exact)}" title="${esc(exact)}">${age}</time>`;
+  }
+
+  function subRowHTML(row, now) {
+    const tone = subTone(row.status);
+    const label = SUB_LABELS[row.status] || SUB_LABELS.unknown;
+    const repeated = REPEATED_REASONS[row.status === 'unavailable' ? 'failed' : row.status] || [];
+    const reason = row.status !== 'ok' && row.reason && row.reason !== label && !repeated.includes(row.reason) ? row.reason : '';
+    const plat = row.platform.id && Lib.platformKey(row.platform.id) ? Lib.platformIcon(row.platform.id, 14, 'mono') : '';
+    const where = row.platform.label ? `<span class="sub-plat">${plat}${esc(row.platform.label)}</span>` : '';
+    return `<li class="sub-row" data-status="${row.status}">${statusMark(row.status === 'unavailable' ? 'failed' : row.status)}
+      <div class="sub-main"><div class="sub-head"><b class="sub-name">${esc(row.name)}</b>${subTime(row, now)}</div>
+      <p class="sub-meta">${where}<span class="sub-status" data-tone="${tone}">${label}</span>${reason ? `<span class="sub-reason">${esc(reason)}</span>` : ''}</p></div></li>`;
+  }
+
+  function subGroupHTML(key, title, rows, now, empty) {
+    const bad = rows.filter(r => subTone(r.status) !== 'ok' && subTone(r.status) !== 'other').length;
+    return `<section class="sub-group" data-sub-group="${key}" aria-labelledby="subg-${key}">
+      <h2 class="sub-group-head" id="subg-${key}">${title} <span class="sub-count">${rows.length}</span>${bad ? `<span class="sub-bad">${bad} 个异常</span>` : ''}</h2>
+      ${rows.length ? `<ul class="health-rows sub-rows">${rows.map(r => subRowHTML(r, now)).join('')}</ul>` : `<p class="sub-empty">${empty}</p>`}</section>`;
+  }
+
+  function subscriptionsHTML(rows, now, {unavailable = [], stale = false} = {}) {
+    return subscriptionGroupsHTML(subscriptionRows(rows, unavailable), now, stale);
+  }
+
+  function subscriptionGroupsHTML({sources, bloggers, damaged}, now, stale) {
+    const all = sources.concat(bloggers);
+    const n = tone => all.filter(r => subTone(r.status) === tone).length;
+    const stats = `<div class="health-stats" role="group" aria-label="订阅状态统计">${[['ok', '正常', n('ok')], ['warn', '变慢', n('warn')], ['bad', '需处理', n('bad')]].map(([tone, label, count]) =>
+      `<div class="health-stat" data-tone="${tone}"><b class="sh">${count}</b><span>${label}</span></div>`).join('')}</div>`;
+    const warn = [damaged ? '部分数据缺损。' : '', stale ? '这份状态不是最新的，可能和现在不一致。' : ''].filter(Boolean)
+      .map(t => `<p class="health-data-warning" role="status">${t}</p>`).join('');
+    return `${stats}${warn}
+      ${subGroupHTML('sources', '订阅的来源', sources, now, '还没有订阅来源。')}
+      ${subGroupHTML('bloggers', '订阅的博主', bloggers, now, '还没有订阅博主。')}`;
+  }
+
+  const api = {healthSections, elapsed, snapshotFreshness, healthHTML, statsHTML, toneOf, timeMs: date,
+    subscriptionRows, subscriptionsHTML, subscriptionGroupsHTML, SUB_LABELS};
   if (node) module.exports = api;
   else root.RebangHealth = api;
 })(typeof window !== 'undefined' ? window : globalThis);

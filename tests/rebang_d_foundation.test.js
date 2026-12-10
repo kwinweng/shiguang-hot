@@ -149,7 +149,8 @@ test('红队：字库外的标题整段回退系统粗体，不混排', () => {
   assert.match(css, /\.sh-off\{font-weight:700\}/);
   // 数黑体不进正文、摘要、按钮：只挂在页面标题上（第二笔再加分区标题、大数字、空状态标题）
   const sh = [...html.matchAll(/<([a-z0-9]+)[^>]*class="(?:[^"]* )?sh(?: [^"]*)?"[^>]*>/g)].map(m => m[0]);
-  assert.equal(sh.length, 2, sh.join('\n'));
+  // 2026-12-10：原「来源健康」标题换成「设置 / 订阅管理」，这两个词不在字库里，由 app.js 按 shClass 整段回退，静态 HTML 只剩品牌名
+  assert.equal(sh.length, 1, sh.join('\n'));
   assert.ok(sh.every(tag => !/^<(button|p|a)\b/.test(tag)));
 });
 

@@ -303,12 +303,12 @@ class DedupBrowserTests(unittest.TestCase):
         self.hold_paths.add('/data/id-index.json')
         self.page.evaluate("() => { window.Rebang.openItem('france24-en:901'); }")
         self.wait_held()
-        self.page.locator('#healthEntry').click()
+        self.page.locator('#settingsEntry').click()   # 2026-12-10：来源健康并进「设置 → 订阅管理」
         self.page.wait_for_function("() => document.querySelector('#healthView').open")
         self.release()
         self.page.wait_for_timeout(600)
         self.assert_detail_closed()
-        self.assertEqual(self.page.evaluate('location.hash'), '#/health')
+        self.assertEqual(self.page.evaluate('location.hash'), '#/settings')
 
     def test_reopening_search_cancels_in_flight_detail_open(self):
         self.open_home()
