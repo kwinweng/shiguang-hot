@@ -30272,8 +30272,24 @@
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-11T02:50:03+08:00",
+      "last_update": "2026-12-11T03:15:05+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-11",
+          "hot": false,
+          "hour": "2026-12-11 03:00",
+          "id": "b436cc6474082c717f24",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497709",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "美国总统特朗普：美联储刚刚导致股市下跌了1500点，相当于2.3万亿美元的市值蒸发。",
+          "text": "美国总统特朗普：美联储刚刚导致股市下跌了1500点，相当于2.3万亿美元的市值蒸发。",
+          "time": "2026-12-11T03:15:05+08:00",
+          "title": "特朗普将股市下跌归咎于美联储",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-11",
@@ -74836,10 +74852,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 207,
+      "seven_day_count": 208,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 6,
+      "today_count": 7,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
