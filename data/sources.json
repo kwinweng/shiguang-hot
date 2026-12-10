@@ -5014,8 +5014,40 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-10T13:02:34+08:00",
+      "last_update": "2026-12-10T14:01:33+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-10",
+          "hot": false,
+          "hour": "2026-12-10 14:00",
+          "id": "c9a103e53cf66bfe280c",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33653",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "OpenAI 周三宣布在其ChatGPT聊天机器人内推出新的干预措施，以更快中断潜在有害互动，包括自动警告、结束对话和限制账户访问。OpenAI表示与Moonshot共同开发了其新干预措施，这是一家开发技术以识别和阻止各种形式的虐待与暴力的公司。\n\nMoonshot召集了威胁评估专家、临床医生以及暴力预防专家，以支持其与OpenAI的合作。“这项干预措施借鉴了我们十多年来与面临暴力风险人群打交道的工作经验，而这样的方法需要经过严格测试。与OpenAI合作使我们有机会不断改进ChatGPT提供帮助的方式和时机，并积累关于前沿实验室如何保障公众更加安全的证据，”Moonshot表示。\n\n—— CNBC",
+          "text": "OpenAI 周三宣布在其ChatGPT聊天机器人内推出新的干预措施，以更快中断潜在有害互动，包括自动警告、结束对话和限制账户访问。OpenAI表示与Moonshot共同开发了其新干预措施，这是一家开发技术以识别和阻止各种形式的虐待与暴力的公司。\n\nMoonshot召集了威胁评估专家、临床医生以及暴力预防专家，以支持其与OpenAI的合作。“这项干预措施借鉴了我们十多年来与面临暴力风险人群打交道的工作经验，而这样的方法需要经过严格测试。与OpenAI合作使我们有机会不断改进ChatGPT提供帮助的方式和时机，并积累关于前沿实验室如何保障公众更加安全的证据，”Moonshot表示。\n\n—— CNBC",
+          "time": "2026-12-10T14:01:33+08:00",
+          "title": "OpenAI 宣布推出ChatGPT干预措施以限制潜在有害情况",
+          "type": "telegram"
+        },
+        {
+          "category": "财经",
+          "day": "2026-12-10",
+          "hot": false,
+          "hour": "2026-12-10 13:00",
+          "id": "cf200e381f36d18cc31a",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33652",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "谷歌公司研究人员发布报告减轻了市场对比特币量子计算脆弱性的担忧，比特币价格周三上涨6.5%至5万美元以上。报告由谷歌量子AI和瑞典KTH皇家理工学院的研究人员发表，指出需13台尚未开发出的并行运行量子计算机才能在21秒内破解私钥。\n\n比特币安全联盟回应称，该论文是理论资源估算，对比特币现状无实质影响。Grayscale Research预计，约三分之一的流通比特币面临潜在量子攻击风险，开发者正计划于2027年1月底前提出抗量子地址格式提案。\n\n—— CNBC",
+          "text": "谷歌公司研究人员发布报告减轻了市场对比特币量子计算脆弱性的担忧，比特币价格周三上涨6.5%至5万美元以上。报告由谷歌量子AI和瑞典KTH皇家理工学院的研究人员发表，指出需13台尚未开发出的并行运行量子计算机才能在21秒内破解私钥。\n\n比特币安全联盟回应称，该论文是理论资源估算，对比特币现状无实质影响。Grayscale Research预计，约三分之一的流通比特币面临潜在量子攻击风险，开发者正计划于2027年1月底前提出抗量子地址格式提案。\n\n—— CNBC",
+          "time": "2026-12-10T13:33:04+08:00",
+          "title": "谷歌发布量子计算报告后比特币价格突破5万美元",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-10",
@@ -5099,7 +5131,7 @@
         {
           "category": "国际",
           "day": "2026-12-10",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-10 10:00",
           "id": "cf922d0055259a24ffdf",
           "image": "",
@@ -15115,7 +15147,7 @@
         {
           "category": "科技",
           "day": "2026-11-10",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-10 13:00",
           "id": "f31897b0f7fe1f33b4ae",
           "image": "",
@@ -26906,10 +26938,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 135,
+      "seven_day_count": 137,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 13,
+      "today_count": 15,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -29904,8 +29936,40 @@
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-10T12:40:10+08:00",
+      "last_update": "2026-12-10T13:50:07+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-10",
+          "hot": false,
+          "hour": "2026-12-10 13:00",
+          "id": "057650862f675b467cb0",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497673",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "（日经新闻）",
+          "text": "（日经新闻）",
+          "time": "2026-12-10T13:50:07+08:00",
+          "title": "日本央行拟在12月会议上将利率上调至1.5%",
+          "type": "telegram"
+        },
+        {
+          "category": "其他",
+          "day": "2026-12-10",
+          "hot": false,
+          "hour": "2026-12-10 13:00",
+          "id": "862da02d9acad9b0d212",
+          "image": "media/FinanceNewsDaily/497672_1.webp",
+          "link": "https://t.me/FinanceNewsDaily/497672",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "台积电：11月销售额5,619.1亿元台币，同比增长63.5％",
+          "text": "台积电：11月销售额5,619.1亿元台币，同比增长63.5％",
+          "time": "2026-12-10T13:35:08+08:00",
+          "title": "台积电：11月销售额5,619.1亿元台币，同比增长63.5％",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-10",
@@ -30421,7 +30485,7 @@
         {
           "category": "财经",
           "day": "2026-12-10",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-10 03:00",
           "id": "40258c5d92be989ab8db",
           "image": "",
@@ -73892,10 +73956,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 227,
+      "seven_day_count": 229,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 35,
+      "today_count": 37,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
@@ -101287,8 +101351,24 @@
     },
     {
       "id": "TimeHorizonX",
-      "last_update": "2026-12-10T09:24:10+08:00",
+      "last_update": "2026-12-10T13:21:06+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-10",
+          "hot": false,
+          "hour": "2026-12-10 13:00",
+          "id": "a4b035722a1ce41f8013",
+          "image": "media/TimeHorizonX/2051_1.webp",
+          "link": "https://t.me/TimeHorizonX/2051",
+          "source": "TimeHorizonX",
+          "source_name": "Time经济观察",
+          "summary": "2019年1月峰值时纳指是+1.26%，标普+1.13%，而现在纳指已经跌到了-0.53%，标普也到了-0.48%，都是2014年以来最低。什么意思？简而言之，现在非农超预期对美股基本已经是利空了，这应该和今年通胀回升后FED转鹰有关，非农强会推高加息预期，对估值反而偏负面。",
+          "text": "2019年1月峰值时纳指是+1.26%，标普+1.13%，而现在纳指已经跌到了-0.53%，标普也到了-0.48%，都是2014年以来最低。什么意思？简而言之，现在非农超预期对美股基本已经是利空了，这应该和今年通胀回升后FED转鹰有关，非农强会推高加息预期，对估值反而偏负面。",
+          "time": "2026-12-10T13:21:06+08:00",
+          "title": "我算了下美股对非农意外的24个月滚动敏感度（非农每超预期10万人，美股当天的平均涨跌幅），如图",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-10",
@@ -103899,17 +103979,49 @@
         }
       ],
       "name": "Time经济观察",
-      "seven_day_count": 13,
+      "seven_day_count": 14,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 2,
       "type": "telegram",
       "url": "https://t.me/TimeHorizonX"
     },
     {
       "id": "pelosi3",
-      "last_update": "2026-12-10T11:17:28+08:00",
+      "last_update": "2026-12-10T13:52:47+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-10",
+          "hot": false,
+          "hour": "2026-12-10 13:00",
+          "id": "35fcb780cbbf3e34c96b",
+          "image": "",
+          "link": "https://t.me/pelosi3/30768",
+          "source": "pelosi3",
+          "source_name": "敏感经济信息分享",
+          "summary": "巴克莱银行表示，在美联储加息并释放进一步收紧货币政策的信号后，该行目前预计美联储将在此前预测的明年1月加息基础上，于明年3月再加息25个基点。巴克莱周三在一份报告中表示，该行预计此后美联储将在较长一段时间内维持利率不变，直至2028年下半年再进行两次降息。",
+          "text": "巴克莱银行表示，在美联储加息并释放进一步收紧货币政策的信号后，该行目前预计美联储将在此前预测的明年1月加息基础上，于明年3月再加息25个基点。巴克莱周三在一份报告中表示，该行预计此后美联储将在较长一段时间内维持利率不变，直至2028年下半年再进行两次降息。",
+          "time": "2026-12-10T13:52:47+08:00",
+          "title": "巴克莱预计美联储加息周期将持续至2027年3月",
+          "type": "telegram"
+        },
+        {
+          "category": "其他",
+          "day": "2026-12-10",
+          "hot": false,
+          "hour": "2026-12-10 13:00",
+          "id": "4490f0233fc945f9489a",
+          "image": "media/pelosi3/30766_1.webp",
+          "link": "https://t.me/pelosi3/30766",
+          "source": "pelosi3",
+          "source_name": "敏感经济信息分享",
+          "summary": "刷新了 GoFundMe 平台在 2026 年的募款记录。\n\n目前家属参与的那场追悼会，是周六 12 月 12 日纽约当地时间下午 4:00 到 5:00。",
+          "text": "刷新了 GoFundMe 平台在 2026 年的募款记录。\n\n目前家属参与的那场追悼会，是周六 12 月 12 日纽约当地时间下午 4:00 到 5:00。",
+          "time": "2026-12-10T13:52:13+08:00",
+          "title": "遭黑人恶意攻击遇害的梁杰财家人，在 GoFundMe 开设的捐款页，募资金额已经突破 1000 万美金，一共有 13.92 万笔捐款",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-10",
@@ -119896,10 +120008,10 @@
         }
       ],
       "name": "敏感经济信息分享",
-      "seven_day_count": 91,
+      "seven_day_count": 93,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 6,
+      "today_count": 8,
       "type": "telegram",
       "url": "https://t.me/pelosi3"
     },
@@ -127086,8 +127198,56 @@
     },
     {
       "id": "shuangyunews_rss",
-      "last_update": "2026-12-10T10:10:53+08:00",
+      "last_update": "2026-12-10T13:12:38+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-10",
+          "hot": false,
+          "hour": "2026-12-10 13:00",
+          "id": "0155d68e6a42842d401a",
+          "image": "",
+          "link": "https://t.me/shuangyunews_rss/16471",
+          "source": "shuangyunews_rss",
+          "source_name": "看新闻 学英语 双语新闻",
+          "summary": "美国众议院通过法案，禁止中国汽车在美国销售\nTelegraph | 原文链接 | 频道大全",
+          "text": "美国众议院通过法案，禁止中国汽车在美国销售\nTelegraph | 原文链接 | 频道大全",
+          "time": "2026-12-10T13:12:38+08:00",
+          "title": "纽约时报双语版",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-10",
+          "hot": false,
+          "hour": "2026-12-10 13:00",
+          "id": "54383cadf7f02f8ee2f8",
+          "image": "",
+          "link": "https://t.me/shuangyunews_rss/16469",
+          "source": "shuangyunews_rss",
+          "source_name": "看新闻 学英语 双语新闻",
+          "summary": "英伟达概述公司面临的一系列新风险\nTelegraph | 原文链接 | 频道大全",
+          "text": "英伟达概述公司面临的一系列新风险\nTelegraph | 原文链接 | 频道大全",
+          "time": "2026-12-10T13:12:37+08:00",
+          "title": "纽约时报双语版",
+          "type": "telegram"
+        },
+        {
+          "category": "其他",
+          "day": "2026-12-10",
+          "hot": false,
+          "hour": "2026-12-10 13:00",
+          "id": "42ccbee20085699bf0e0",
+          "image": "",
+          "link": "https://t.me/shuangyunews_rss/16470",
+          "source": "shuangyunews_rss",
+          "source_name": "看新闻 学英语 双语新闻",
+          "summary": "何为正义？如何应对暴力？粱杰财案引发亚裔思考与辩论\nTelegraph | 原文链接 | 频道大全",
+          "text": "何为正义？如何应对暴力？粱杰财案引发亚裔思考与辩论\nTelegraph | 原文链接 | 频道大全",
+          "time": "2026-12-10T13:12:37+08:00",
+          "title": "纽约时报双语版",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-10",
@@ -130658,10 +130818,10 @@
         }
       ],
       "name": "看新闻 学英语 双语新闻",
-      "seven_day_count": 33,
+      "seven_day_count": 36,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 5,
       "type": "telegram",
       "url": "https://t.me/shuangyunews_rss"
     },
@@ -130744,8 +130904,40 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-10T12:36:00+08:00",
+      "last_update": "2026-12-10T13:47:01+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-10",
+          "hot": false,
+          "hour": "2026-12-10 13:00",
+          "id": "f5a8f7f0520d5a62558e",
+          "image": "media/zaihuapd/45683_1.webp",
+          "link": "https://t.me/zaihuapd/45683",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "Google 发布 2026 年“年度搜索”报告，美国总榜中“FIFA 世界杯”排名第一，其次是 8 月去世的多莉·帕顿，以及尼克斯 12 月 25 日对阵马刺的 NBA 比赛。\n\n人物榜方面，美国搜索量最高的是被绑架的南希·格思里。在全球榜中，巴西的弗拉维奥·博索纳罗是搜索最多的人物，“今日金价”是搜索最多的新闻词。\n\n完整榜单：\n1. Justin Bieber at Coachella 2026\n2. NASA Artemis II Launch & Lunar Flyby\n3. Jimothy the Viral Seattle Raccoon\n4. Golden State Valkyries 2026 WNBA Championship\n5. 2026 U.S. Elections\n6. Severe Coastal Surf\n7. August 2026 Total Solar Eclipse & Danny León’s Skateboarding Stunt\n8. 2026 Cricket Highlights\n9. Alex Honnold Free-Soloing",
+          "text": "Google 发布 2026 年“年度搜索”报告，美国总榜中“FIFA 世界杯”排名第一，其次是 8 月去世的多莉·帕顿，以及尼克斯 12 月 25 日对阵马刺的 NBA 比赛。\n\n人物榜方面，美国搜索量最高的是被绑架的南希·格思里。在全球榜中，巴西的弗拉维奥·博索纳罗是搜索最多的人物，“今日金价”是搜索最多的新闻词。\n\n完整榜单：\n1. Justin Bieber at Coachella 2026\n2. NASA Artemis II Launch & Lunar Flyby\n3. Jimothy the Viral Seattle Raccoon\n4. Golden State Valkyries 2026 WNBA Championship\n5. 2026 U.S. Elections\n6. Severe Coastal Surf\n7. August 2026 Total Solar Eclipse & Danny León’s Skateboarding Stunt\n8. 2026 Cricket Highlights\n9. Alex Honnold Free-Soloing Taipei 101 (Skyscraper Live)\n10. Crowd-Backed Diving Board Leap\n11. New York Knicks 2026 NBA Finals Championship\n12. Altra Ultramarathon Trail Race\n13. 2026 Scripps National Spelling Bee (Shrey Parikh)\n14. Survivor 50: In the Hands of the Fans\n15. 2026 FIFA World Cup\n16. Viral Squishy Toy Trend\n17. Viral Neighborhood Elephant Seal\n18. Punch the Monkey (Ichikawa City Zoo)\n19. 2026 Wildfires (including Andalusia, Spain)\n20. Venezuela Rubble Dog Rescue\n21. Hawaii Disaster Relief\n22. Nepal Flood Rescue (Nepali Army)\n23. Tribute to Dolly Parton\n24. Ilia Malinin’s Backflip at the 2026 Milano Cortina Winter Olympics\n25. Youth BMX Backflip\n26. BTS Arirang World Tour\n27. Louisiana’s First Sickle Cell Gene Therapy Cure (Daniel Cressy)\n28. Festival Wheelchair Crowd-Surfing\n29. A-Lin Performance\n30. Toy Story 5\n31. Beach Marriage Proposal\n32. 2026 BRIT Awards\n33. Buddhist Monks’ Walk for Peace\n34. Costa Rican Red Cross Rescuers\n35. Completion of the Sagrada Família’s Tower of Jesus Christ\n36. SpaceX Starship Booster Catch\n\nUNILAD Tech\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-10T13:47:01+08:00",
+          "title": "Google 发布 2026 年度搜索榜，FIFA 世界杯居美国搜索榜首位",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-10",
+          "hot": false,
+          "hour": "2026-12-10 13:00",
+          "id": "5be5e3981ae4d0ca3888",
+          "image": "",
+          "link": "https://t.me/zaihuapd/45682",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "新功能包括面向高风险用户的锁定模式（Lockdown Mode）和针对特定功能的\"高风险\"标签。 锁定模式专为企业高管和安全团队等高度安全敏感用户设计，通过严格限制 ChatGPT 与外部系统的交互来降低数据泄露风险。该模式下，网页浏览功能仅限于缓存内容，部分功能将被完全禁用。目前该功能已向 ChatGPT Enterprise、ChatGPT…",
+          "text": "新功能包括面向高风险用户的锁定模式（Lockdown Mode）和针对特定功能的\"高风险\"标签。 锁定模式专为企业高管和安全团队等高度安全敏感用户设计，通过严格限制 ChatGPT 与外部系统的交互来降低数据泄露风险。该模式下，网页浏览功能仅限于缓存内容，部分功能将被完全禁用。目前该功能已向 ChatGPT Enterprise、ChatGPT…",
+          "time": "2026-12-10T13:13:01+08:00",
+          "title": "🤖 OpenAI 推出 ChatGPT 锁定模式和风险标签功能 OpenAI 宣布为 ChatGPT 引入两项新的安全保护功能，以应对日益严重的提示注入攻击风险",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-10",
@@ -151292,10 +151484,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 127,
+      "seven_day_count": 129,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 9,
+      "today_count": 11,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -156604,8 +156796,24 @@
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-10T12:57:48+08:00",
+      "last_update": "2026-12-10T13:58:50+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-10",
+          "hot": false,
+          "hour": "2026-12-10 13:00",
+          "id": "8b759ad943d567fdc796",
+          "image": "media/OneMillion_AI/6506_1.webp",
+          "link": "https://t.me/OneMillion_AI/6506",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "OpenAI 公布首份基于真实机房电表和水表记录的能耗报告，测算 2026 年 7 月向 ChatGPT 和 Codex 提一次问究竟用多少水电。结果远低于此前「写一封电邮耗掉一瓶水」的流行说法：一次普通提问（中位数）耗电 0.33 瓦时，约看 15 秒电视，微波炉转 1 分钟的电够问 51 次；机房冷却耗水仅 0.002 毫升，约一粒芝麻大小，一瓶 500 毫升矿泉水够问约 25 万次。\n\n即便不看中位数，把 Codex 改代码、分析实验数据这类重度长任务，以及机房制冷和闲置备用机全部摊进来，单次平均耗电也只有 2.9 瓦时，约看两分多钟电视，微波炉转 1 分钟够问约 6 次。按这一整体构成，10 亿次提问的总耗电不到美国家庭电视机一天用电的 3%。靠软件优化，今年 3 月到 7 月单次平均耗电还降了 27%，机房耗水降了 49%。\n\n耗水算到上游发电厂同样没那么夸张。OpenAI 首次同时公布机房和电厂两笔水账：机房现场冷却平均每次耗水 0.97 毫升，约五分之一茶匙；美国机房上游电厂的发电耗水，单次中位数 0.91 毫升，平均 11 毫升，也就两茶匙出头。\n\n信源\n\n动察 Bea",
+          "text": "OpenAI 公布首份基于真实机房电表和水表记录的能耗报告，测算 2026 年 7 月向 ChatGPT 和 Codex 提一次问究竟用多少水电。结果远低于此前「写一封电邮耗掉一瓶水」的流行说法：一次普通提问（中位数）耗电 0.33 瓦时，约看 15 秒电视，微波炉转 1 分钟的电够问 51 次；机房冷却耗水仅 0.002 毫升，约一粒芝麻大小，一瓶 500 毫升矿泉水够问约 25 万次。\n\n即便不看中位数，把 Codex 改代码、分析实验数据这类重度长任务，以及机房制冷和闲置备用机全部摊进来，单次平均耗电也只有 2.9 瓦时，约看两分多钟电视，微波炉转 1 分钟够问约 6 次。按这一整体构成，10 亿次提问的总耗电不到美国家庭电视机一天用电的 3%。靠软件优化，今年 3 月到 7 月单次平均耗电还降了 27%，机房耗水降了 49%。\n\n耗水算到上游发电厂同样没那么夸张。OpenAI 首次同时公布机房和电厂两笔水账：机房现场冷却平均每次耗水 0.97 毫升，约五分之一茶匙；美国机房上游电厂的发电耗水，单次中位数 0.91 毫升，平均 11 毫升，也就两茶匙出头。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-10T13:58:50+08:00",
+          "title": "OpenAI发布首份AI能耗报告：一瓶500毫升矿泉水够问约25万次",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-10",
@@ -165825,7 +166033,7 @@
         {
           "category": "科技",
           "day": "2026-11-10",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-10 14:00",
           "id": "0bebfb8ca2f92c988745",
           "image": "",
@@ -171264,10 +171472,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 113,
+      "seven_day_count": 114,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 9,
+      "today_count": 10,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
@@ -171809,7 +172017,7 @@
           "hot": false,
           "hour": "2026-11-26 13:00",
           "id": "6fbac7d0ded314af9055",
-          "image": "media/reorx_share/7259_1.webp",
+          "image": "",
           "link": "https://t.me/reorx_share/7259",
           "source": "reorx_share",
           "source_name": "Reorx’s Forge",
