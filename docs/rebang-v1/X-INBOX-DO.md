@@ -13,7 +13,7 @@
 | DO `/etc/cron.d/shiguang-x-inbox-retention` | 每天 03:17 UTC 以 `xinbox` 身份删 30 天前的包、1 天前残留的 `.x-posts-*.tmp` |
 | mini `~/.ssh/shiguang_xinbox_ro_do` | 只读拉取私钥（公钥见 [`deploy/x-inbox-keys/`](../../deploy/x-inbox-keys/)） |
 | mini `~/projects/shiguang-news-publish/x-inbox-pull.sh` | [`tools/x_inbox_pull.sh`](../../tools/x_inbox_pull.sh) 的安装副本 |
-| mini `~/Library/LaunchAgents/local.shiguang.x-inbox-pull.plist` | [`deploy/x-inbox-pull.launchd.plist`](../../deploy/x-inbox-pull.launchd.plist)，`:55` + 登录时各跑一次 |
+| mini `/Library/LaunchDaemons/local.shiguang.x-inbox-pull.plist` | [`deploy/x-inbox-pull.launchd.plist`](../../deploy/x-inbox-pull.launchd.plist)，以 `kwin` 身份 `:55` + 加载/开机时各跑一次。不能用用户级 LaunchAgent：macOS 隐私保护（TCC）不让它读 `/Volumes/kwin_SSD`（12-10 实装时报 `Operation not permitted`） |
 
 两个用户的 shell 是 `/bin/sh`（sshd 要靠它跑强制命令），密码字段为 `*`（不能用密码登录，全局也已 `PasswordAuthentication no`）；`restrict` 禁掉 PTY 和各种转发。没有改 `sshd_config`、`shiguang-read` 或其他服务。
 
@@ -49,9 +49,10 @@ DO（root，在放了 `x-inbox-receive.py`、`x-inbox-do-setup.sh` 和两把公�
 sh x-inbox-do-setup.sh install --writer-key writer-grok-box.pub --reader-key reader-mini.pub
 ```
 
-mini：见 plist 文件头注释（`install` 两个文件 + `launchctl bootstrap gui/$(id -u) ...`）。
+mini：见 plist 文件头注释（拷脚本 + `sudo install` plist 到 `/Library/LaunchDaemons` + `sudo launchctl bootstrap system ...`，需要 sudo 一次）。
 
 ## 回滚
 
 - DO：`sh x-inbox-do-setup.sh rollback`：清空两把钥匙、删 cron；数据和用户保留。不影响直投 mini 的旧方式。
-- mini：`launchctl bootout gui/$(id -u)/local.shiguang.x-inbox-pull` 并删 plist。已拉到 `x-inbox/` 的包不动。
+- mini：`sudo launchctl bootout system/local.shiguang.x-inbox-pull` 并删 plist。已拉到 `x-inbox/` 的包不动。
+- 情报站：切回原来直投 mini 的投递步骤即可，两种方式的包格式和文件名一致，读取端按 post id 去重。

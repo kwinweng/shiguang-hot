@@ -1,20 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
-  Mac mini LaunchAgent: pull X inbox packages from DO at :55 (after the box
-  writes at ~:50, before the :05 publish) and once at login/load to catch up.
-  Install (user kwin, no sudo):
+  Mac mini LaunchDaemon (runs as kwin, like local.shiguang.news-publish): pull
+  X inbox packages from DO at :55 (after the box writes at ~:50, before the :05
+  publish) and once at load/boot to catch up. A GUI LaunchAgent cannot be used:
+  macOS privacy (TCC) denies it access to /Volumes/kwin_SSD ("Operation not permitted").
+  Install (needs sudo once):
     install -m 0755 tools/x_inbox_pull.sh ~/projects/shiguang-news-publish/x-inbox-pull.sh
-    install -m 0644 deploy/x-inbox-pull.launchd.plist ~/Library/LaunchAgents/local.shiguang.x-inbox-pull.plist
-    launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.shiguang.x-inbox-pull.plist
+    sudo install -o root -g wheel -m 0644 deploy/x-inbox-pull.launchd.plist /Library/LaunchDaemons/local.shiguang.x-inbox-pull.plist
+    sudo launchctl bootstrap system /Library/LaunchDaemons/local.shiguang.x-inbox-pull.plist
+  Check:
+    launchctl print system/local.shiguang.x-inbox-pull | grep -E "state|last exit"
+    tail ~/projects/shiguang-news-publish/log/x-inbox-pull.log
   Rollback:
-    launchctl bootout gui/$(id -u)/local.shiguang.x-inbox-pull
-    rm ~/Library/LaunchAgents/local.shiguang.x-inbox-pull.plist
+    sudo launchctl bootout system/local.shiguang.x-inbox-pull
+    sudo rm /Library/LaunchDaemons/local.shiguang.x-inbox-pull.plist
 -->
 <plist version="1.0">
 <dict>
     <key>Label</key>
     <string>local.shiguang.x-inbox-pull</string>
+    <key>UserName</key>
+    <string>kwin</string>
     <key>ProgramArguments</key>
     <array>
         <string>/bin/sh</string>
