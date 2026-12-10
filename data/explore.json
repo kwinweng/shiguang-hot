@@ -1,6 +1,34 @@
 {
   "messages": [
     {
+      "category": "看展活动",
+      "day": "",
+      "id": "trial-a74f208178bb4831836e",
+      "image": "",
+      "link": "https://www.douban.com/event/38223537/",
+      "section": "play",
+      "source": "douban-events",
+      "source_name": "豆瓣同城·北京本周",
+      "summary": "",
+      "text": "",
+      "time": "",
+      "title": "白峰杉 黄灯 林小英 赵晓力：当知识唾手可得，教育还剩什么？"
+    },
+    {
+      "category": "游戏",
+      "day": "2026-12-10",
+      "id": "trial-764dfdc11454a7f1b492",
+      "image": "https://image.gcores.com/221d5aa74e7f1cec488da3a6a62ad707-1600-900.jpg?x-oss-process=image/resize,limit_1,m_fill,w_626,h_292/quality,q_90",
+      "link": "https://www.gcores.com/radios/223349",
+      "section": "play",
+      "source": "gcores",
+      "source_name": "机核",
+      "summary": "【录音笔】是GPASS推出的一档会员专享节目，内容来自机核办公室日程生活和工作中的一些短小记录，每期时长十几分钟左右（大概吧）。内容也许是一些不成体统的碎碎念，也许是一些突然发疯的暴言，还有可能是哪个缺德的把办公室里真实的日常对话（dui ma）偷偷录了下来，总之就连我们自己现在也不知道每期会有哪些人参与，会录些什么。",
+      "text": "【录音笔】是GPASS推出的一档会员专享节目，内容来自机核办公室日程生活和工作中的一些短小记录，每期时长十几分钟左右（大概吧）。内容也许是一些不成体统的碎碎念，也许是一些突然发疯的暴言，还有可能是哪个缺德的把办公室里真实的日常对话（dui ma）偷偷录了下来，总之就连我们自己现在也不知道每期会有哪些人参与，会录些什么。",
+      "time": "2026-12-10T09:00:00+00:00",
+      "title": "想吃好吃的肉夹馍，录音笔VOL.844"
+    },
+    {
       "category": "游戏",
       "day": "2026-12-10",
       "id": "trial-61e9e2c18ddfe8309602",
