@@ -1,5 +1,6 @@
 import json
 from copy import deepcopy
+from importlib import import_module
 
 import pytest
 
@@ -60,7 +61,7 @@ def test_simple_footer_and_caption_follow_rows_in_source_order():
 
 
 @pytest.mark.parametrize('variant', ['colspan', 'ragged', 'other-source', 'language', 'unverified', 'tampered', 'over-limit'])
-def test_unsupported_table_metadata_does_not_replace_complete_text(variant, tmp_path):
+def test_unsupported_table_metadata_does_not_replace_complete_text(variant, tmp_path, monkeypatch):
     table = TABLE
     if variant == 'colspan':
         table = table.replace('<td></td>', '<td colspan="2"></td>')
@@ -95,6 +96,7 @@ def test_unsupported_table_metadata_does_not_replace_complete_text(variant, tmp_
         inbox.mkdir()
         (inbox / 'ingest.json').write_text(json.dumps(envelope([item])), encoding='utf-8')
         out = tmp_path / 'out'
+        monkeypatch.setattr(import_module('rebang.archive.build'), 'DEFAULT_ARCHIVE_DIR', tmp_path / 'archive')
         build(out, inbox, now=NOW, web_dir=None, hot_archive_dir=None, brief_archive_dir=None)
         data = out / 'data'
         index = json.loads((data / 'id-index.json').read_text(encoding='utf-8'))
