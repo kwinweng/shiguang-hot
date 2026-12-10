@@ -235,17 +235,20 @@ def _bound_article_blocks(item, translation):
 
 
 def _translated_body(item, tr, title, summary):
-    blocks = _bound_article_blocks(item, tr)
-    text = '\n'.join(_block_texts(blocks))
     plain = tr.get('body')
-    plain_ok = usable_article_translation(item, plain, title, summary, tr.get('summary'))
-    if blocks and all(chinese_text(t) for t in _block_texts(blocks)) and usable_article_translation(
-            item, text, title, summary, tr.get('summary')):
-        for block in blocks:
-            if block['type'] == 'img' and not _all_chinese((block.get('alt'),)):
-                block.pop('alt', None)
-        return (plain if plain_ok else text), blocks
-    return (plain, []) if plain_ok else ('', [])
+    blocks = _bound_article_blocks(item, tr)
+    if usable_article_translation(item, plain, title, summary, tr.get('summary')):
+        if plain.strip() != blocks_text(blocks).strip():
+            return plain, []
+        body = plain
+    elif blocks and usable_article_translation(item, blocks_text(blocks), title, summary, tr.get('summary')):
+        body = blocks_text(blocks)
+    else:
+        return '', []
+    for block in blocks:
+        if block['type'] == 'img' and not _all_chinese((block.get('alt'),)):
+            block.pop('alt', None)
+    return body, blocks
 
 
 def public_item(item):
@@ -254,6 +257,7 @@ def public_item(item):
         return item
     if item.get('web_body_source') in ('paid_preview', 'unverified_article'):
         return None
+    item = {**item, 'blocks': _verified_article_blocks(item)}
     raw = item.get('translation')
     tr = raw if item.get('translated') is True and isinstance(raw, dict) else {}
     keep_title, keep_summary = native_title(item), native_summary(item)
@@ -1272,16 +1276,22 @@ def _complete_translation(item, tr, title, summary, source_body, source_summary,
                 _comparison_text(value) for value in (source_body, item.get('title'), title, tr.get('title'))}
         return usable_article_translation(item, candidate, title, summary, tr.get('title'), tr.get('summary'))
 
-    web = is_web_news(item)
-    layout = _bound_article_blocks(item, tr) if web else tr.get("blocks") or []
+    plain = tr.get('body')
+    if is_web_news(item):
+        blocks = _bound_article_blocks(item, tr)
+        text = blocks_text(blocks)
+        if usable(plain):
+            return plain, blocks if plain.strip() == text.strip() else []
+        return (text, blocks) if usable(text) else ('', [])
+
+    layout = tr.get('blocks') or []
     source_parts = tuple(t for t in _block_texts(source_blocks) if has_text(t)) or tuple(
         line for line in source_body.splitlines() if has_text(line))
     layout_parts = tuple(t for t in _block_texts(layout) if has_text(t)) if valid_body_blocks(layout) else ()
     layout_text = '\n'.join(layout_parts) if len(layout_parts) >= len(source_parts) else ''
-    plain = tr.get('body')
     if usable(plain):
         # A shorter layout must not override a good plain-text body in the browser.
-        matching_layout = usable(layout_text) and (web or _comparison_text(plain) == _comparison_text(layout_text))
+        matching_layout = usable(layout_text) and _comparison_text(plain) == _comparison_text(layout_text)
         return plain, layout if matching_layout else []
     return (layout_text, layout) if usable(layout_text) else ('', [])
 
@@ -1301,6 +1311,12 @@ def site_item(item):
                 and (key != 'hot_label' or _hotsearch_text(item[key]))}
     if item.get('web_body_source') in ('paid_preview', 'unverified_article'):
         return None
+    web = is_web_news(item)
+    discarded_layout = False
+    if web:
+        verified = _verified_article_blocks(item)
+        discarded_layout = bool(item.get('blocks')) and not verified
+        item = {**item, 'blocks': verified}
     source_title = item.get('title')
     source_summary = item.get('summary')
     source_body = item.get('body')
@@ -1319,7 +1335,6 @@ def site_item(item):
     if item.get('source_id') == 'liberty-street-economics' and tr.get('body'):
         tr = {**tr, 'body': strip_liberty_citation(tr['body'])}
     untitled = not source_title and item['kind'] == 'post'
-    web = is_web_news(item)
     placeholder = source_body.strip() == '正文待译'
     body_parts = [source_body if not placeholder else '', *_block_texts(source_blocks)]
     has_body = any(has_text(text) for text in body_parts)
@@ -1332,7 +1347,8 @@ def site_item(item):
         return None
     bare_blogger_forward = isinstance(raw_bquote, dict) and raw_bquote.get('kind') == 'forward' and not has_body and not has_text(source_summary)
     translated_quote_text = None
-    strict = requires_chinese_release(item)
+    plain_native = not discarded_layout or native_body(item)
+    strict = not plain_native or requires_chinese_release(item)
     if not strict:
         title, summary, body, blocks = source_title, source_summary, source_body, source_blocks
         if bare_forward:
@@ -1382,7 +1398,7 @@ def site_item(item):
             return None
         summary = summary or ''
         pending = item.get('web_body_pending') is True or tr.get('body_pending') is True
-        native_body_ready = all(_public_optional(text) for text in body_parts)
+        native_body_ready = plain_native and all(_public_optional(text) for text in body_parts)
         preview_card = _is_preview_post(item) and not pending and not placeholder and (bool(tr) or not has_body)
         if bare_forward:
             if pending or placeholder:
@@ -1463,7 +1479,7 @@ def site_item(item):
         if localized and (untitled or title == source_title) and summary == source_summary and body == source_body and blocks == source_blocks:
             localized = False   # 发出去的就是原文（没用上任何译文）：不标「译」
 
-    if web and (not has_body or blocks is source_blocks and not _verified_article_blocks(item)):
+    if web and not has_body:
         blocks = []
     keep = ('id', 'kind', 'channel', 'source_id', 'source_name', 'url', 'published_at', 'fetched_at',
             'image', 'image_local', 'blogger', 'tg', 'quote', 'fold_preferred', 'highlight', 'highlight_date')

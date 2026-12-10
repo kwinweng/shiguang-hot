@@ -9,7 +9,7 @@ from rebang.extract import ExtractCache, apply_extraction, extract_html
 from rebang.ingest.core import apply_translation, collect, source_table
 from rebang.push.load import load_published_items
 from rebang.site.builder import build
-from tests.rebang_site_testdata import NOW, envelope, news
+from tests.rebang_site_testdata import NOW, news
 
 LEAD = 'The published report describes several synthetic facts about the subject. ' * 12
 HTML = f'<article><p>{LEAD}</p><h3>Findings</h3><img src="/chart.png"><ol><li>First fact</li></ol></article>'
@@ -137,19 +137,67 @@ def test_collected_old_preview_cache_cannot_publish(tmp_path):
     assert item['id'] not in {row['id'] for row in load_published_items(out, now=NOW, archive_dir=tmp_path / 'archive')}
 
 
-def test_public_json_and_detail_dom_keep_source_order(tmp_path, translated_article):
+@pytest.mark.parametrize('case', ['matching', 'omitted-condition', 'stale-chinese-layout'])
+def test_collected_article_public_json_and_detail(tmp_path, case):
     playwright = pytest.importorskip('playwright.sync_api')
-    item, _ = translated_article
+    source_id = 'bbc-world'
+    feed = source_table()[source_id][1]['url']
+    url = 'https://example.test/synthetic-article'
+    title, summary = ('中文报道标题', '中文报道摘要。') if case == 'stale-chinese-layout' else (
+        'English headline', 'English summary')
+    rss = f"""<rss><channel><item><guid>article-test</guid><title>{title}</title>
+    <description>{summary}</description><link>{url}</link>
+    <pubDate>Sun, 15 Nov 2026 08:00:00 GMT</pubDate></item></channel></rss>"""
+    cache_dir = tmp_path / 'cache'
+    if case == 'stale-chinese-layout':
+        cache = ExtractCache(cache_dir / 'extract/pages.json')
+        cache.put(url, {'ok': True, 'body': LEAD.strip(), 'paid_checked': True,
+                        'blocks': [{'type': 'p', 'text': '这是另一版本缓存的中文报道正文。'}]})
+        cache.save()
+
+    def http_get(request_url, now):
+        if request_url == feed:
+            return rss.encode()
+        if request_url == url and case != 'stale-chinese-layout':
+            return HTML.encode()
+        raise OSError('offline fixture')
+
+    section = '正文开头说明了合成事实。'
+    complete = '\n\n'.join((section, '调查结果', '1. 第一项事实来自公开报告。'))
+    if case == 'omitted-condition':
+        complete += '\n\n只有通过审核的申请才适用这项安排。'
+    source_text = extract_html(HTML, url)['body']
+    values = {title: '合成报道标题', summary: '合成报道摘要。', source_text: complete,
+              LEAD.strip(): section, 'Findings': '调查结果', 'First fact': '第一项事实来自公开报告。'}
+
+    def translator(texts, *_):
+        return [None if case == 'stale-chinese-layout' else values.get(text) for text in texts]
+
+    result = collect(NOW, fetch=True, db=tmp_path / 'missing.db', cache=cache_dir,
+                     http_get=http_get, inbox_loader=lambda: [], translator=(translator, 'test'))
+    item = next(item for item in result['items'] if item['source_id'] == source_id)
     inbox, out = tmp_path / 'in', tmp_path / 'site'
     inbox.mkdir()
-    (inbox / 'fixture.json').write_text(json.dumps(envelope([item])))
+    (inbox / 'ingest.json').write_text(json.dumps(result))
     build(out, inbox, now=NOW, hot_archive_dir=tmp_path / 'hot')
     index = json.loads((out / 'data/id-index.json').read_text())
-    page_data = json.loads((out / 'data' / index[item['id']]).read_text())
-    public = next(row for row in page_data['items'] if row['id'] == item['id'])
-    assert [b['type'] for b in public['blocks']] == ['p', 'h', 'img', 'ol']
-    assert 'blocks_source' not in json.dumps(public)
-    assert 'English headline' not in json.dumps(public)
+    push = public_item(item)
+    if case == 'stale-chinese-layout':
+        assert item['web_body_source'] == 'article' and item['blocks']
+        assert push is None
+        assert item['id'] not in index
+        assert item['id'] not in {r['id'] for r in load_published_items(out, now=NOW,
+                                                                      archive_dir=tmp_path / 'archive')}
+    else:
+        page_data = json.loads((out / 'data' / index[item['id']]).read_text())
+        public = next(row for row in page_data['items'] if row['id'] == item['id'])
+        assert item['translation']['blocks_source']
+        expected_types = ['p', 'h', 'img', 'ol'] if case == 'matching' else []
+        assert [b['type'] for b in public['blocks']] == expected_types
+        assert public['body'] == push['translation']['body'] == complete
+        assert public['blocks'] == push['translation'].get('blocks', [])
+        assert 'blocks_source' not in json.dumps(public)
+        assert 'English headline' not in json.dumps(public)
 
     def serve(route):
         url = urlsplit(route.request.url)
@@ -165,13 +213,23 @@ def test_public_json_and_detail_dom_keep_source_order(tmp_path, translated_artic
             page = browser.new_page(viewport={'width': width, 'height': height})
             page.route('**/*', serve)
             page.goto('https://rebang.test/#/item/' + quote(item['id'], safe=':'))
+            if case == 'stale-chinese-layout':
+                page.get_by_text('这条已经不在最近一次发布的数据里了。').wait_for()
+                assert page.locator('#articleView.on').count() == 0
+                page.close()
+                continue
             blocks = page.locator('#articleBody [data-blocks]')
+            if case == 'omitted-condition':
+                page.locator('#articleBody').get_by_text('只有通过审核的申请才适用这项安排。').wait_for()
+                assert blocks.count() == 0
+                page.close()
+                continue
             blocks.wait_for()
             assert blocks.locator(':scope > *').evaluate_all('(nodes) => nodes.map(n => n.tagName)') == [
                 'P', 'H3', 'FIGURE', 'OL',
             ]
             assert blocks.get_by_role('heading', level=3).inner_text() == '调查结果'
-            assert blocks.locator('figure img').get_attribute('src') == 'https://www.bbc.com/chart.png'
+            assert blocks.locator('figure img').get_attribute('src') == 'https://example.test/chart.png'
             assert blocks.locator('ol li').all_text_contents() == ['第一项事实来自公开报告。']
             page.screenshot(path=str(tmp_path / f'article-{width}.png'))
             page.close()
