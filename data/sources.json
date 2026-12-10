@@ -5014,8 +5014,40 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-10T08:02:20+08:00",
+      "last_update": "2026-12-10T08:55:19+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-10",
+          "hot": false,
+          "hour": "2026-12-10 08:00",
+          "id": "9141124e2ccb6fdbf90f",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33643",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "苹果公司公布2026年美国App Store年度下载榜单，OpenAI旗下ChatGPT连续第二年成为美国下载量最高的免费iPhone应用，谷歌旗下Gemini则从2025年的第十名大幅跃升至第二名。随着ChatGPT和Gemini占据前两名，在免费iPhon 应用下载榜上，AI聊天机器人如今已超越了 TikTok、WhatsApp、Instagram 和 Threads 等社交媒体应用。\n\n苹果公司还发布了iPhone和iPad上最热门的付费应用以及最受欢迎的免费和付费游戏排行榜。VPN与代理客户端Shadowrocket荣登 iPhone 付费应用榜首，而《我的世界》则位居 iPhone 付费游戏榜首。\n\n—— Techcrunch",
+          "text": "苹果公司公布2026年美国App Store年度下载榜单，OpenAI旗下ChatGPT连续第二年成为美国下载量最高的免费iPhone应用，谷歌旗下Gemini则从2025年的第十名大幅跃升至第二名。随着ChatGPT和Gemini占据前两名，在免费iPhon 应用下载榜上，AI聊天机器人如今已超越了 TikTok、WhatsApp、Instagram 和 Threads 等社交媒体应用。\n\n苹果公司还发布了iPhone和iPad上最热门的付费应用以及最受欢迎的免费和付费游戏排行榜。VPN与代理客户端Shadowrocket荣登 iPhone 付费应用榜首，而《我的世界》则位居 iPhone 付费游戏榜首。\n\n—— Techcrunch",
+          "time": "2026-12-10T08:55:19+08:00",
+          "title": "ChatGPT蝉联美国iPhone年度免费应用下载榜冠军",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-10",
+          "hot": false,
+          "hour": "2026-12-10 08:00",
+          "id": "668c365a16106bd6b6e9",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33642",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "OpenAI发布了一份关于AI能耗与水资源消耗的研究报告，披露了ChatGPT和Codex处理用户请求所需的电力、水资源以及产生的碳排放。研究显示，一次典型的AI请求耗电0.33瓦时，相当于电视运行15秒的用电量，数据中心直接耗水量为0.002毫升。\n\n不过，随着任务复杂程度的提升，AI消耗的资源也会大幅增加。研究显示，单次请求的平均耗电量达到2.9瓦时，约为中位数的8.8倍；数据中心直接耗水量平均为0.97毫升，而第90百分位请求的直接耗水量达到1毫升，是中位数的500倍。OpenAI指出，普通用户的简单问答与重度用户的复杂编程、科研分析等任务存在显著差异。\n\n—— 凤凰网科技、OpenAI研究报告",
+          "text": "OpenAI发布了一份关于AI能耗与水资源消耗的研究报告，披露了ChatGPT和Codex处理用户请求所需的电力、水资源以及产生的碳排放。研究显示，一次典型的AI请求耗电0.33瓦时，相当于电视运行15秒的用电量，数据中心直接耗水量为0.002毫升。\n\n不过，随着任务复杂程度的提升，AI消耗的资源也会大幅增加。研究显示，单次请求的平均耗电量达到2.9瓦时，约为中位数的8.8倍；数据中心直接耗水量平均为0.97毫升，而第90百分位请求的直接耗水量达到1毫升，是中位数的500倍。OpenAI指出，普通用户的简单问答与重度用户的复杂编程、科研分析等任务存在显著差异。\n\n—— 凤凰网科技、OpenAI研究报告",
+          "time": "2026-12-10T08:32:02+08:00",
+          "title": "OpenAI公布AI能耗与水资源消耗研究报告",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-10",
@@ -15035,7 +15067,7 @@
         {
           "category": "科技",
           "day": "2026-11-10",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-10 10:00",
           "id": "3b8530d87f545d943470",
           "image": "",
@@ -15083,7 +15115,7 @@
         {
           "category": "科技",
           "day": "2026-11-10",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-10 08:00",
           "id": "f57f2ae89498c1f9f14c",
           "image": "",
@@ -26746,10 +26778,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 125,
+      "seven_day_count": 127,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 3,
+      "today_count": 5,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -29744,8 +29776,24 @@
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-10T07:55:07+08:00",
+      "last_update": "2026-12-10T08:10:04+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-10",
+          "hot": false,
+          "hour": "2026-12-10 08:00",
+          "id": "ac5dce36752013d231cf",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497660",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "美国参议院周三未能推进一项旨在避免本周末政府停摆的年底一揽子临时拨款法案。一项程序性投票未能达到推进该一揽子计划所需的60票门槛。该法案原计划为联邦机构提供资金直至3月19日，并涵盖农业、国防及其他领域的重大政策法案。参议院民主党人正与白宫进行谈判，把限制美国对伊朗采取军事行动作为为政府提供资金的条件。",
+          "text": "美国参议院周三未能推进一项旨在避免本周末政府停摆的年底一揽子临时拨款法案。一项程序性投票未能达到推进该一揽子计划所需的60票门槛。该法案原计划为联邦机构提供资金直至3月19日，并涵盖农业、国防及其他领域的重大政策法案。参议院民主党人正与白宫进行谈判，把限制美国对伊朗采取军事行动作为为政府提供资金的条件。",
+          "time": "2026-12-10T08:10:04+08:00",
+          "title": "美国参议院未能推进旨在避免政府停摆的拨款法案",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-10",
@@ -48789,7 +48837,7 @@
         {
           "category": "财经",
           "day": "2026-11-10",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-10 09:00",
           "id": "2832813140f08cddcedd",
           "image": "",
@@ -73540,10 +73588,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 215,
+      "seven_day_count": 216,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 23,
+      "today_count": 24,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
@@ -101439,7 +101487,7 @@
           "hot": false,
           "hour": "2026-11-26 08:00",
           "id": "f8d95610321c1692766e",
-          "image": "media/TimeHorizonX/2010_1.webp",
+          "image": "",
           "link": "https://t.me/TimeHorizonX/2010",
           "source": "TimeHorizonX",
           "source_name": "Time经济观察",
@@ -130264,8 +130312,40 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-10T00:02:02+08:00",
+      "last_update": "2026-12-10T09:05:08+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-10",
+          "hot": false,
+          "hour": "2026-12-10 09:00",
+          "id": "a253dad3f04f9aa88935",
+          "image": "",
+          "link": "https://t.me/zaihuapd/45674",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "​12 月 9 日，英伟达向美国证券交易委员会补交此前延期的季度报告（Form 10-Q），披露内部调查发现财务报告内控存在重大缺陷，但未导致过往财报错报。\n\n同日提交的另一份监管文件显示，首席执行官黄仁勋的年度基本薪资将由 150 万美元降至 1 美元，期限至 2028 财年结束，期间不再获得任何额外的现金或股权激励。该方案由董事会薪酬委员会制定并获黄仁勋同意；此前其在 11 月 11 日辞职时放弃了约 1.89 亿美元的未归属股权奖励，后于 11 月 23 日复任总裁兼首席执行官。\n\nReuters\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "​12 月 9 日，英伟达向美国证券交易委员会补交此前延期的季度报告（Form 10-Q），披露内部调查发现财务报告内控存在重大缺陷，但未导致过往财报错报。\n\n同日提交的另一份监管文件显示，首席执行官黄仁勋的年度基本薪资将由 150 万美元降至 1 美元，期限至 2028 财年结束，期间不再获得任何额外的现金或股权激励。该方案由董事会薪酬委员会制定并获黄仁勋同意；此前其在 11 月 11 日辞职时放弃了约 1.89 亿美元的未归属股权奖励，后于 11 月 23 日复任总裁兼首席执行官。\n\nReuters\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-10T09:05:08+08:00",
+          "title": "英伟达补交 10-Q 季报，并将黄仁勋基本年薪降至 1 美元",
+          "type": "telegram"
+        },
+        {
+          "category": "财经",
+          "day": "2026-12-10",
+          "hot": false,
+          "hour": "2026-12-10 08:00",
+          "id": "f32879b51ac0e82aa66b",
+          "image": "",
+          "link": "https://t.me/zaihuapd/45673",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "美联储 12 月 9 日以 12 比 0 的投票结果，将联邦基金利率目标区间上调 25 个基点至 4%至 4.25%。声明称，通胀仍然偏高，此次加息有助于通胀及时回到 2%的目标。\n\n路透社称，这次决定没有采纳特朗普总统的降息呼吁。新预测显示，美联储 2027 年至少还将加息 50 个基点，18 名官员中有 8 人预计当年会第三次加息。美联储主席沃什说，第四季度美国经济增长看起来相当强劲。\n\nFederal Reserve Board | 路透社\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "美联储 12 月 9 日以 12 比 0 的投票结果，将联邦基金利率目标区间上调 25 个基点至 4%至 4.25%。声明称，通胀仍然偏高，此次加息有助于通胀及时回到 2%的目标。\n\n路透社称，这次决定没有采纳特朗普总统的降息呼吁。新预测显示，美联储 2027 年至少还将加息 50 个基点，18 名官员中有 8 人预计当年会第三次加息。美联储主席沃什说，第四季度美国经济增长看起来相当强劲。\n\nFederal Reserve Board | 路透社\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-10T08:21:54+08:00",
+          "title": "美联储一致加息 25 个基点，利率区间升至 4% 至 4.25%",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-10",
@@ -130285,7 +130365,7 @@
         {
           "category": "国际",
           "day": "2026-12-09",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-09 23:00",
           "id": "4b27b27b8bc12ecfa631",
           "image": "",
@@ -140077,7 +140157,7 @@
         {
           "category": "财经",
           "day": "2026-11-10",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-10 09:00",
           "id": "20ce79ded0650b511cda",
           "image": "",
@@ -140093,7 +140173,7 @@
         {
           "category": "国际",
           "day": "2026-11-10",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-10 08:00",
           "id": "affe48c052fa9d03f93b",
           "image": "",
@@ -150684,10 +150764,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 119,
+      "seven_day_count": 121,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 3,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -150866,8 +150946,24 @@
     },
     {
       "id": "NewlearnerChannel",
-      "last_update": "2026-12-09T20:59:01+08:00",
+      "last_update": "2026-12-10T08:59:01+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-10",
+          "hot": false,
+          "hour": "2026-12-10 08:00",
+          "id": "2e3673d661b1873ac98f",
+          "image": "media/NewlearnerChannel/16229_1.webp",
+          "link": "https://t.me/NewlearnerChannel/16229",
+          "source": "NewlearnerChannel",
+          "source_name": "Newlearnerの自留地",
+          "summary": "☀️ 自留地早报【12.10】\n\n1⃣️ WSJ ：苹果就 18.4 亿欧元欧盟反垄断罚款上诉，法院开庭审理，涉及 App Store 音乐流媒体规则\n\n2⃣️ Github ：谷歌开源 Rust 形式化验证工具 Anneal，尝试用数学证明代码内存安全\n\n3⃣️ Nature ：日本国立材料科学研究所（NIMS）的研究人员利用机器学习，从 480 种可能的工艺组合中，筛选出适用于 60TB 级大容量硬盘的磁性介质制备方案\n\n4️⃣ 文远知行WeRide ：文远知行发布新一代世界模型 WeRide GENESIS 2.0，自动驾驶研发效率大幅提升\n\n5⃣️ 腾讯混元 ：腾讯混元 3D 发布智能拓扑模型 Hy3D PolyGen 3.0，旗舰版与快速版（Hy3D PolyGen 3.0 flash）同步上线，最快 15 秒即可生成高质量的原生四边面中低模\n\n6⃣️ Omdia ：2026 年第三季度，全球可穿戴腕带设备出货量同比增长 2.9%，达到 5,620 万台，华为小米苹果排名前三\n\n7️⃣ Bloomberg ：Spotify 宣布将裁员约 5%，关闭荷兰办公室并集中研发团队\n\n",
+          "text": "☀️ 自留地早报【12.10】\n\n1⃣️ WSJ ：苹果就 18.4 亿欧元欧盟反垄断罚款上诉，法院开庭审理，涉及 App Store 音乐流媒体规则\n\n2⃣️ Github ：谷歌开源 Rust 形式化验证工具 Anneal，尝试用数学证明代码内存安全\n\n3⃣️ Nature ：日本国立材料科学研究所（NIMS）的研究人员利用机器学习，从 480 种可能的工艺组合中，筛选出适用于 60TB 级大容量硬盘的磁性介质制备方案\n\n4️⃣ 文远知行WeRide ：文远知行发布新一代世界模型 WeRide GENESIS 2.0，自动驾驶研发效率大幅提升\n\n5⃣️ 腾讯混元 ：腾讯混元 3D 发布智能拓扑模型 Hy3D PolyGen 3.0，旗舰版与快速版（Hy3D PolyGen 3.0 flash）同步上线，最快 15 秒即可生成高质量的原生四边面中低模\n\n6⃣️ Omdia ：2026 年第三季度，全球可穿戴腕带设备出货量同比增长 2.9%，达到 5,620 万台，华为小米苹果排名前三\n\n7️⃣ Bloomberg ：Spotify 宣布将裁员约 5%，关闭荷兰办公室并集中研发团队\n\n频道：@NewlearnerChannel",
+          "time": "2026-12-10T08:59:01+08:00",
+          "title": "News",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-09",
@@ -151610,7 +151706,7 @@
           "hot": false,
           "hour": "2026-11-26 08:00",
           "id": "e82cbd4c82e66e17f600",
-          "image": "media/NewlearnerChannel/16177_1.webp",
+          "image": "",
           "link": "https://t.me/NewlearnerChannel/16177",
           "source": "NewlearnerChannel",
           "source_name": "Newlearnerの自留地",
@@ -153798,10 +153894,10 @@
         }
       ],
       "name": "Newlearnerの自留地",
-      "seven_day_count": 19,
+      "seven_day_count": 20,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/NewlearnerChannel"
     },
@@ -155964,12 +156060,44 @@
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-10T07:50:39+08:00",
+      "last_update": "2026-12-10T08:37:29+08:00",
       "messages": [
         {
           "category": "科技",
           "day": "2026-12-10",
           "hot": false,
+          "hour": "2026-12-10 08:00",
+          "id": "692e0d96748a63368ec2",
+          "image": "media/OneMillion_AI/6495_1.webp",
+          "link": "https://t.me/OneMillion_AI/6495",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "Google 宣布启动一项为期 30 天的试点，即日起至 2027 年 1 月 9 日，个人 Google AI Ultra 订阅用户可直接在 7 款官方白名单的第三方编程工具和智能体中调用 Gemini 4 系列模型，包括 Amp、Vercel 旗下 fx、Hermes Agent、omp、OpenClaw、OpenCode 和 Pi。\n\n用户在工具的模型设置里选择 Google AI Ultra 方案并通过浏览器登录授权即可，但每 7 天需要重新授权一次。接入后可调用 Gemini 4 Neon、Gemini 4 Carbon、Gemini 4 Hydrogen 和 Gemini 3.5 Flash-Lite 四款模型。\n\n这次试点为第三方工具单独划出了一笔月度额度，7 款工具和 4 款模型共用，不会扣减 Google Antigravity、Gemini 应用或 Google AI Studio 的原有额度。不过 Google AI Studio 产品负责人 Logan Kilpatrick 承认，给第三方工具的只是「一小笔月度额度」，重度使用 Gemini 4 Neon 最划算",
+          "text": "Google 宣布启动一项为期 30 天的试点，即日起至 2027 年 1 月 9 日，个人 Google AI Ultra 订阅用户可直接在 7 款官方白名单的第三方编程工具和智能体中调用 Gemini 4 系列模型，包括 Amp、Vercel 旗下 fx、Hermes Agent、omp、OpenClaw、OpenCode 和 Pi。\n\n用户在工具的模型设置里选择 Google AI Ultra 方案并通过浏览器登录授权即可，但每 7 天需要重新授权一次。接入后可调用 Gemini 4 Neon、Gemini 4 Carbon、Gemini 4 Hydrogen 和 Gemini 3.5 Flash-Lite 四款模型。\n\n这次试点为第三方工具单独划出了一笔月度额度，7 款工具和 4 款模型共用，不会扣减 Google Antigravity、Gemini 应用或 Google AI Studio 的原有额度。不过 Google AI Studio 产品负责人 Logan Kilpatrick 承认，给第三方工具的只是「一小笔月度额度」，重度使用 Gemini 4 Neon 最划算的依然是每周额度更高的 Antigravity。\n\n试点资格卡得较严，仅面向使用个人 Gmail 账号的 AI Ultra 个人订阅者和家庭组付费管理员，家庭共享成员、Google AI Pro 和 Plus 订阅，以及 Workspace、教育版和商业版账号均不在范围内。\n\nGoogle 官方文档写明，在第三方工具里通过 AI Ultra 订阅发起的请求，按 Gemini API 未付费服务条款处理，用户的提示词、代码上下文、工具调用记录和回复内容都可能被记录，并用于改进和训练 Google 的产品与模型。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-10T08:37:29+08:00",
+          "title": "Google放行OpenCode、Hermes Agent等7款工具直连AI Ultra，限30天且代码可能用于训练",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-10",
+          "hot": false,
+          "hour": "2026-12-10 08:00",
+          "id": "9450164c0ac6a8ed314f",
+          "image": "",
+          "link": "https://t.me/OneMillion_AI/6493",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "谷歌宣布，在 Workspace 中推出 Gemini 智能体，以及面向特定职能、角色或持续项目的专用智能体 minis。minis 既可以仅供个人使用，也可以作为团队共享的同事型智能体。\n\n谷歌表示，个人 minis 以用户本人的 Workspace 身份运行，只能访问用户授权的工具和文件，未经明确批准不能对外发送信息。团队 minis 拥有独立的 Workspace 账号、电子邮箱、云盘、日历和云端计算机，初始不访问用户的私人数据。谷歌称，minis 将以预览形式推出，并从团队 minis 开始，个人 minis 将在随后数周分批跟进。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "text": "谷歌宣布，在 Workspace 中推出 Gemini 智能体，以及面向特定职能、角色或持续项目的专用智能体 minis。minis 既可以仅供个人使用，也可以作为团队共享的同事型智能体。\n\n谷歌表示，个人 minis 以用户本人的 Workspace 身份运行，只能访问用户授权的工具和文件，未经明确批准不能对外发送信息。团队 minis 拥有独立的 Workspace 账号、电子邮箱、云盘、日历和云端计算机，初始不访问用户的私人数据。谷歌称，minis 将以预览形式推出，并从团队 minis 开始，个人 minis 将在随后数周分批跟进。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-10T08:24:45+08:00",
+          "title": "谷歌推出Gemini minis：团队版率先进入预览，个人版将在随后数周分批推出",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-10",
+          "hot": true,
           "hour": "2026-12-10 07:00",
           "id": "871d62e9c2bb5b6cf150",
           "image": "",
@@ -165153,7 +165281,7 @@
         {
           "category": "国际",
           "day": "2026-11-10",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-10 09:00",
           "id": "6daabd4bb8798d535f8f",
           "image": "",
@@ -165185,7 +165313,7 @@
         {
           "category": "科技",
           "day": "2026-11-10",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-10 08:00",
           "id": "6c86d30d52bd15097dd7",
           "image": "",
@@ -165201,7 +165329,7 @@
         {
           "category": "科技",
           "day": "2026-11-10",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-10 08:00",
           "id": "9e81425b82ff07c884e7",
           "image": "",
@@ -170496,10 +170624,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 105,
+      "seven_day_count": 107,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 3,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
@@ -171950,7 +172078,7 @@
         {
           "category": "财经",
           "day": "2026-11-10",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-10 09:00",
           "id": "8994a19bfda5494cb68e",
           "image": "",

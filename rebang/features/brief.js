@@ -58,6 +58,19 @@ function formatChipLabel(dateStr, todayStr) {
   return short;
 }
 
+/** 摘要卡大日期（DESIGN 第 5 节）：数黑体 44 日号 +「12 月 · 周二」+「06:00 生成 · 3 个主题 · 11 条」。
+ *  「12 月」「周二」分开放进数黑体，中间的「·」用系统字，不在一个词里混排两种字体。生成时间取不到就不写第三行。 */
+function overviewDateHTML(doc, topics, count) {
+  const p = parseDateParts(doc && doc.date);
+  if (!p) return `<p class="overview-date" id="ovDateLabel">${esc(formatFullDate(doc && doc.date))}</p>`;
+  const bp = beijingParts(doc.generated_at);
+  const meta = bp ? `<span class="ov-meta">${esc(`${bp.hm} 生成 · ${topics} 个主题 · ${count} 条`)}</span>` : '';
+  return `<div class="overview-date" id="ovDateLabel"><span class="sr-only">${esc(formatFullDate(doc.date))}</span>
+          <span class="ov-day sh" aria-hidden="true">${String(p.d).padStart(2, '0')}</span>
+          <span class="ov-side"><span class="ov-month" aria-hidden="true"><span class="sh">${p.m} 月</span> · <span class="sh">${WEEK_SHORT[p.dow]}</span></span>${meta}</span>
+        </div>`;
+}
+
 function formatFullDate(dateStr) {
   const p = parseDateParts(dateStr);
   if (!p) return String(dateStr || '');
@@ -238,7 +251,6 @@ function briefHTML(index, doc, selectedDate, opts = {}) {
     return `<button type="button" role="tab" class="chip${on ? ' on' : ''}${!d.has_data ? ' empty' : ''}" data-brief-date="${esc(d.date)}"${!d.has_data ? ' disabled' : ''} aria-selected="${on}">${dot}${esc(label)}</button>`;
   }).join('')}</div>` : '';
 
-  const stamp = validBriefDoc(doc) ? formatGenStamp(doc, today) : '';
 
   let bodyHTML = '';
   if (loading) {
@@ -327,7 +339,7 @@ function briefHTML(index, doc, selectedDate, opts = {}) {
     bodyHTML = `
       ${degradedBanner}
       <section class="overview-card" aria-label="总览">
-        <p class="overview-date" id="ovDateLabel">${esc(formatFullDate(doc.date))}</p>
+        ${overviewDateHTML(doc, groups.length, groups.reduce((n, g) => n + g.items.length, 0) + channelCount)}
         <p class="overview-body" id="ovText">${esc(doc.overview)}</p>
         ${topicJumps ? `<div class="overview-topics" id="ovTopics">${topicJumps}</div>` : ''}
       </section>
@@ -347,10 +359,9 @@ function briefHTML(index, doc, selectedDate, opts = {}) {
       <div class="brief-top">
         <div class="brief-top-inner">
           <div class="brief-head-row">
-            <button type="button" class="brief-back" id="briefBack" data-brief-back>${SVG_BACK}<span>频道</span></button>
+            <button type="button" class="brief-back" id="briefBack" data-brief-back aria-label="返回频道">${SVG_BACK}</button>
             <div class="brief-title-wrap">
               <h2 class="sh">每日简报</h2>
-              <span class="brief-stamp" id="briefStamp">${esc(stamp)}</span>
             </div>
           </div>
           ${datesBar}
