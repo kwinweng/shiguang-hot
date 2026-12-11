@@ -30720,8 +30720,24 @@
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-12T02:00:08+08:00",
+      "last_update": "2026-12-12T02:25:05+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-12",
+          "hot": false,
+          "hour": "2026-12-12 02:00",
+          "id": "abb2840987fa54cf2127",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497779",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "KWEB涨4.1%，CQQQ涨3.3%。",
+          "text": "KWEB涨4.1%，CQQQ涨3.3%。",
+          "time": "2026-12-12T02:25:05+08:00",
+          "title": "纳斯达克金龙中国指数涨超4%，爱奇艺涨16.04%，JDZG涨15.93%，乐信涨14.78%，360数科涨12.89%，新氧涨11.42%，百度涨7%，网易涨3%",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-12",
@@ -76404,10 +76420,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 260,
+      "seven_day_count": 261,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 3,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
@@ -107209,7 +107225,7 @@
         {
           "category": "科技",
           "day": "2026-12-11",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-11 21:00",
           "id": "b86ccb3480f954af9d27",
           "image": "media/pelosi3/30799_1.webp",
@@ -134760,8 +134776,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-12T00:30:47+08:00",
+      "last_update": "2026-12-12T03:04:01+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-12",
+          "hot": false,
+          "hour": "2026-12-12 03:00",
+          "id": "de556dffd660ba7af667",
+          "image": "media/zaihuapd/45724_1.webp",
+          "link": "https://t.me/zaihuapd/45724",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "OpenAI 发布旗舰模型 GPT-6.3 Astra，当天起向 ChatGPT 和 Codex 的 Plus、Pro、Business、Edu、Enterprise 用户及 API 开放，API 价格不变，每百万 token 输入 8 美元、输出 40 美元。\n\n新模型首次可直接理解音频和视频。Plus、Pro、Business 用户用量提高到上一代的 3 倍，API 速度提升 25%。新增持久模式（Persistent mode），模型可以在一个请求上独立工作数小时甚至一天以上，不断质疑假设、从失败中学习。24 小时限时下，数学研究难题得分从 67.3% 提到 78.5%，写高性能 AI 硬件内核的 KernelGen 从 60.8% 提到 76.5%\n\nOpenAI\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "OpenAI 发布旗舰模型 GPT-6.3 Astra，当天起向 ChatGPT 和 Codex 的 Plus、Pro、Business、Edu、Enterprise 用户及 API 开放，API 价格不变，每百万 token 输入 8 美元、输出 40 美元。\n\n新模型首次可直接理解音频和视频。Plus、Pro、Business 用户用量提高到上一代的 3 倍，API 速度提升 25%。新增持久模式（Persistent mode），模型可以在一个请求上独立工作数小时甚至一天以上，不断质疑假设、从失败中学习。24 小时限时下，数学研究难题得分从 67.3% 提到 78.5%，写高性能 AI 硬件内核的 KernelGen 从 60.8% 提到 76.5%\n\nOpenAI\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-12T03:04:01+08:00",
+          "title": "🤖 OpenAI 发布旗舰模型 GPT-6.3 Astra，首次原生理解音视频，API 价格不变",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-12",
@@ -155948,10 +155980,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 129,
+      "seven_day_count": 130,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 2,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -159199,8 +159231,40 @@
     },
     {
       "id": "yxzbp",
-      "last_update": "2026-12-12T00:34:16+08:00",
+      "last_update": "2026-12-12T02:19:15+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-12",
+          "hot": false,
+          "hour": "2026-12-12 02:00",
+          "id": "9a18f8060292e27405de",
+          "image": "",
+          "link": "https://t.me/yxzbp/10340",
+          "source": "yxzbp",
+          "source_name": "严选君综合福利社",
+          "summary": "● 奇点 - 破解软件/资源分享\n● 严选君综合福利社\n● TG宝藏频道\n● 𝕎𝔼电报频道精选推荐\n● 资源分享客栈-Applnn\n● 书屋 电子书 📚 𝑻𝑮𝒆𝑩𝒐𝒐𝒌\n● 影视软件 电视 TVBox\n\n参加互推: @pindaohutui123bot",
+          "text": "● 奇点 - 破解软件/资源分享\n● 严选君综合福利社\n● TG宝藏频道\n● 𝕎𝔼电报频道精选推荐\n● 资源分享客栈-Applnn\n● 书屋 电子书 📚 𝑻𝑮𝒆𝑩𝒐𝒐𝒌\n● 影视软件 电视 TVBox\n\n参加互推: @pindaohutui123bot",
+          "time": "2026-12-12T02:19:15+08:00",
+          "title": "频道推荐互推",
+          "type": "telegram"
+        },
+        {
+          "category": "财经",
+          "day": "2026-12-12",
+          "hot": false,
+          "hour": "2026-12-12 02:00",
+          "id": "76b45931d9be7deffc57",
+          "image": "media/yxzbp/10339_1.webp",
+          "link": "https://t.me/yxzbp/10339",
+          "source": "yxzbp",
+          "source_name": "严选君综合福利社",
+          "summary": "━━━━━━━━━━━━━━━━━\n💡 亮点：莱斯大学出的免费教科书，比买教材省几千块，还自带练习题和答案！\n\n📖 简介：\nOpenStax 是莱斯大学旗下的非营利项目，提供数十本经过同行评审的大学教材，涵盖微积分、物理、化学、经济学、心理学等热门学科。全部可免费在线看或下载 PDF，无广告无付费墙，部分教材配有习题答案和教师资源。界面支持按学科筛选，适合被教材费宰过的大学生。\n\n🏷️ 标签：免费教材开放教科书大学课程非营利\n\n🔗 👉 点击直达\n━━━━━━━━━━━━━━━━━\n@yxzbpTool",
+          "text": "━━━━━━━━━━━━━━━━━\n💡 亮点：莱斯大学出的免费教科书，比买教材省几千块，还自带练习题和答案！\n\n📖 简介：\nOpenStax 是莱斯大学旗下的非营利项目，提供数十本经过同行评审的大学教材，涵盖微积分、物理、化学、经济学、心理学等热门学科。全部可免费在线看或下载 PDF，无广告无付费墙，部分教材配有习题答案和教师资源。界面支持按学科筛选，适合被教材费宰过的大学生。\n\n🏷️ 标签：免费教材开放教科书大学课程非营利\n\n🔗 👉 点击直达\n━━━━━━━━━━━━━━━━━\n@yxzbpTool",
+          "time": "2026-12-12T02:15:19+08:00",
+          "title": "🚀 OpenStax",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-12",
@@ -161475,10 +161539,10 @@
         }
       ],
       "name": "严选君综合福利社",
-      "seven_day_count": 13,
+      "seven_day_count": 15,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 4,
+      "today_count": 6,
       "type": "telegram",
       "url": "https://t.me/yxzbp"
     },
