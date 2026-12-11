@@ -490,9 +490,10 @@ def test_chattymoney_numeric_and_short_term_blocks_pass_while_english_sentences_
     assert native_body(cm) is True
     assert needs_translation(cm) is False
     assert seen_translation_inputs == []
-    assert any(b.get('text') == '4.40%' for b in cm['blocks'])
-    assert any(b.get('text') == '2,200' for b in cm['blocks'])
-    assert any(b.get('text') == 'I bond' for b in cm['blocks'])
+    table_block, = (b for b in cm['blocks'] if 'table' in b)
+    table = table_block['table']
+    assert table['rows'][0][:2] == [{'text': 'I bond', 'header': False}, {'text': '4.40%', 'header': False}]
+    assert table['rows'][1][2] == {'text': '2,200', 'header': False}
 
     in_dir, out_dir = tmp_path / 'in', tmp_path / 'out'
     in_dir.mkdir()
@@ -504,6 +505,7 @@ def test_chattymoney_numeric_and_short_term_blocks_pass_while_english_sentences_
     page = json.loads((out_dir / 'data/channel/finance/page-1.json').read_text(encoding='utf-8'))
     assert page['items'][0]['translated'] is False
     assert page['items'][0]['chinese_release'] is True
+    assert table_block in page['items'][0]['blocks']
 
     # Multi-line plain body and block-level positive whitelist regression (finance terms, tickers, numerics).
     positive_passthrough_samples = [

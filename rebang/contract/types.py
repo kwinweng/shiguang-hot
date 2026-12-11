@@ -28,6 +28,18 @@ class LocalImageRef(TypedDict):
     alt: NotRequired[str]
 
 
+class FinanceCell(TypedDict):
+    text: str
+    header: bool
+
+
+class FinanceTable(TypedDict):
+    caption: str
+    columns: list[str]
+    rows: list[list[FinanceCell]]
+    note: str
+
+
 class ContentBlock(TypedDict):
     type: BlockType
     text: NotRequired[str]
@@ -39,6 +51,7 @@ class ContentBlock(TypedDict):
     alt: NotRequired[str]
     local: NotRequired[LocalImageRef]
     missing: NotRequired[bool]
+    table: NotRequired[FinanceTable]
 
 
 class TranslationPayload(TypedDict):

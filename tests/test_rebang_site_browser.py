@@ -16,6 +16,7 @@ from urllib.parse import quote, unquote, urlsplit
 
 from rebang.site import builder as site
 from tests.rebang_site_testdata import NOW, envelope, health_inputs, hotsearch, site_items
+from tests.test_rebang_finance_tables import TABLE, article
 
 try:
     from playwright.sync_api import sync_playwright
@@ -665,6 +666,69 @@ class SiteBrowserTests(unittest.TestCase):
         self.page.wait_for_timeout(300)
         self.assertFalse(self.page.locator('#articleView').is_visible())
         self.assertEqual((self.channel_index(), current.evaluate('e => e.scrollTop')), (0, before))
+
+    def test_finance_table_touch_scroll_keeps_article_navigation(self):
+        extra_headers = '<th>一月</th><th>二月</th><th>三月</th>'
+        extra_cells = '<td>10 元</td><td>20 元</td><td>30 元</td>'
+        wide_html = TABLE.replace('<th>备注</th>', '<th>备注</th>' + extra_headers)
+        for cell in ('<td></td>', '<td>待结算</td>'):
+            wide_html = wide_html.replace(cell + '</tr>', cell + extra_cells + '</tr>')
+        wide = article(wide_html)
+        narrow = article(url=wide['url'] + '-narrow')
+        narrow.update(id='chattymoney:2', title='窄表合成报道',
+                      published_at=(NOW - timedelta(minutes=5)).isoformat())
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            inbox = root / 'in'
+            inbox.mkdir()
+            (inbox / 'ingest.json').write_text(json.dumps(envelope([wide, narrow])), encoding='utf-8')
+            self.out = root / 'site'
+            with mock.patch.object(site, '_run_archive'):
+                site.build(self.out, inbox, now=NOW, hot_archive_dir=None, brief_archive_dir=None)
+            self.open()
+            self.page.locator('.feed-row[data-id="chattymoney:1"]').click()
+            box = self.page.locator('.b-table-scroll')
+            body = self.page.locator('#articleBody')
+            table_hash = '#/item/chattymoney%3A1'
+            narrow_hash = '#/item/chattymoney%3A2'
+
+            def table_y():
+                box.evaluate('e => e.scrollIntoView({block: "center"})')
+                bounds = box.bounding_box()
+                return bounds['y'] + bounds['height'] / 2
+
+            y = table_y()
+            self.assertGreater(box.evaluate('e => e.scrollWidth - e.clientWidth'), 0)
+            self.swipe(330, y, 55, y)
+            self.assertEqual(self.page.evaluate('location.hash'), table_hash)
+            self.assertGreater(box.evaluate('e => e.scrollLeft'), 0)
+            if not box.evaluate('e => e.scrollLeft + e.clientWidth >= e.scrollWidth - 1'):
+                self.swipe(330, y, 55, y)
+            self.assertTrue(box.evaluate('''e => [...e.querySelectorAll('tbody tr')].every(row =>
+                row.lastElementChild.getBoundingClientRect().right <= e.getBoundingClientRect().right + 1)'''))
+            self.assertEqual(self.page.evaluate('document.documentElement.scrollWidth'), 390)
+
+            at_right = box.evaluate('e => e.scrollLeft')
+            self.swipe(55, y, 330, y)
+            self.assertLess(box.evaluate('e => e.scrollLeft'), at_right)
+            self.assertEqual(self.page.evaluate('location.hash'), table_hash)
+
+            before = body.evaluate('e => e.scrollTop')
+            self.swipe(190, y, 190, y + 145)
+            self.assertLess(body.evaluate('e => e.scrollTop'), before)
+            self.assertEqual(self.page.evaluate('location.hash'), table_hash)
+
+            body.evaluate('e => e.scrollTop = 0')
+            self.swipe(330, 270, 55, 270)
+            self.page.wait_for_function('hash => location.hash === hash', arg=narrow_hash)
+            self.assertEqual(box.evaluate('e => e.scrollWidth - e.clientWidth'), 0)
+            y = table_y()
+            self.swipe(55, y, 330, y)
+            self.page.wait_for_function('hash => location.hash === hash', arg=table_hash)
+
+            y = table_y()
+            self.swipe(20, y, 200, y)
+            self.page.locator('#articleView').wait_for(state='hidden')
 
     def test_desktop_article_dismissal_returns_to_the_same_list_position(self):
         desktop = self.browser.new_context(viewport={'width': 1440, 'height': 900})
