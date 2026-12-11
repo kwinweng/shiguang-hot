@@ -27626,17 +27626,33 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 152,
+      "seven_day_count": 144,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 25,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
     {
       "id": "tnews365",
-      "last_update": "2026-12-11T21:53:31+08:00",
+      "last_update": "2026-12-11T23:46:34+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-11",
+          "hot": false,
+          "hour": "2026-12-11 23:00",
+          "id": "70401129ee288baf6443",
+          "image": "",
+          "link": "https://t.me/tnews365/35863",
+          "source": "tnews365",
+          "source_name": "竹新社",
+          "summary": "死者包括北方作战司令部副司令谢尔盖·西尔琴科准将、一名上校和一名少校。第4名死者身份尚未确定。 乌克兰检方已将汽车炸弹袭击定性为恐怖袭击，并对事件展开调查。 俄罗斯当天对基辅州发动导弹袭击，造成2人死亡、7人受伤。 （美联社）",
+          "text": "死者包括北方作战司令部副司令谢尔盖·西尔琴科准将、一名上校和一名少校。第4名死者身份尚未确定。 乌克兰检方已将汽车炸弹袭击定性为恐怖袭击，并对事件展开调查。 俄罗斯当天对基辅州发动导弹袭击，造成2人死亡、7人受伤。 （美联社）",
+          "time": "2026-12-11T23:46:34+08:00",
+          "title": "乌克兰基辅市中心12月11日发生汽车炸弹袭击，造成4人死亡",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-11",
@@ -30695,17 +30711,81 @@
         }
       ],
       "name": "竹新社",
-      "seven_day_count": 20,
+      "seven_day_count": 18,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/tnews365"
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-11T22:50:06+08:00",
+      "last_update": "2026-12-11T23:55:03+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-11",
+          "hot": false,
+          "hour": "2026-12-11 23:00",
+          "id": "c6b311ca7ff04a32951d",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497776",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "微软联合创始人比尔·盖茨批评美国总统特朗普推动黄仁勋重新担任英伟达首席执行官，称这一干预“非常不寻常”。“一个共和党政府告诉公司董事会该怎么做，这是非常不寻常的，”盖茨表示。“特朗普政府联系公司董事会并施加影响。我不了解英伟达事件的细节，但我认为事情不应该这样运作，”特朗普政府持有竞争对手芯片制造商英特尔的股份。盖茨还表示，即使黄仁勋不担任首席执行官，英伟达也能够继续蓬勃发展。“他做得非常出色，但英伟达有很多人才可以继续把工作做好，”他说。",
+          "text": "微软联合创始人比尔·盖茨批评美国总统特朗普推动黄仁勋重新担任英伟达首席执行官，称这一干预“非常不寻常”。“一个共和党政府告诉公司董事会该怎么做，这是非常不寻常的，”盖茨表示。“特朗普政府联系公司董事会并施加影响。我不了解英伟达事件的细节，但我认为事情不应该这样运作，”特朗普政府持有竞争对手芯片制造商英特尔的股份。盖茨还表示，即使黄仁勋不担任首席执行官，英伟达也能够继续蓬勃发展。“他做得非常出色，但英伟达有很多人才可以继续把工作做好，”他说。",
+          "time": "2026-12-11T23:55:03+08:00",
+          "title": "比尔·盖茨批评特朗普推动黄仁勋复职，称政府干预“非常不寻常”",
+          "type": "telegram"
+        },
+        {
+          "category": "财经",
+          "day": "2026-12-11",
+          "hot": false,
+          "hour": "2026-12-11 23:00",
+          "id": "04ae2b5baf2a58448da8",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497775",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "中概股延续强势表现，纳斯达克中国金龙指数涨幅扩大至3%，盘中多数走高，百度涨7.02%，理想汽车涨7.70%，亚玛芬体育涨5.20%，BOSS直聘涨4.95%，小鹏汽车涨4.16%，蔚来涨4.23%，哔哩哔哩涨4.25%，拼多多涨3.44%，携程涨3.50%，京东涨2.99%，阿里巴巴涨2.61%。",
+          "text": "中概股延续强势表现，纳斯达克中国金龙指数涨幅扩大至3%，盘中多数走高，百度涨7.02%，理想汽车涨7.70%，亚玛芬体育涨5.20%，BOSS直聘涨4.95%，小鹏汽车涨4.16%，蔚来涨4.23%，哔哩哔哩涨4.25%，拼多多涨3.44%，携程涨3.50%，京东涨2.99%，阿里巴巴涨2.61%。",
+          "time": "2026-12-11T23:40:06+08:00",
+          "title": "纳斯达克金龙中国指数涨幅扩大至3%，百度、理想涨超7%",
+          "type": "telegram"
+        },
+        {
+          "category": "财经",
+          "day": "2026-12-11",
+          "hot": false,
+          "hour": "2026-12-11 23:00",
+          "id": "2452171b1da64f940b43",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497774",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "• 据多位知情人士透露，巴西总统卢拉的部分顾问正敦促他对美国总统特朗普采取更具对抗性的立场，其中包括对美国希望从巴西采购的稀土征收税款。这项拟议的税收将...",
+          "text": "• 据多位知情人士透露，巴西总统卢拉的部分顾问正敦促他对美国总统特朗普采取更具对抗性的立场，其中包括对美国希望从巴西采购的稀土征收税款。这项拟议的税收将...",
+          "time": "2026-12-11T23:30:04+08:00",
+          "title": "📊 经济数据汇总",
+          "type": "telegram"
+        },
+        {
+          "category": "国际",
+          "day": "2026-12-11",
+          "hot": false,
+          "hour": "2026-12-11 23:00",
+          "id": "b6873320a440b88596bb",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497773",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "•WTI原油日内跌幅达7.5%，报75.71美元/桶；布伦特原油日内跌幅达7.0%，报83.78美元/桶。此前美国众议院投票限制对 #...",
+          "text": "•WTI原油日内跌幅达7.5%，报75.71美元/桶；布伦特原油日内跌幅达7.0%，报83.78美元/桶。此前美国众议院投票限制对 #...",
+          "time": "2026-12-11T23:20:04+08:00",
+          "title": "💱 外汇数据汇总",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-11",
@@ -76292,10 +76372,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 271,
+      "seven_day_count": 258,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 70,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
@@ -86481,10 +86561,10 @@
         }
       ],
       "name": "每日消费电子观察",
-      "seven_day_count": 66,
+      "seven_day_count": 60,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 9,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/CE_Observe"
     },
@@ -104254,10 +104334,10 @@
         }
       ],
       "name": "FREE 中文",
-      "seven_day_count": 97,
+      "seven_day_count": 87,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 14,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/freechinese"
     },
@@ -106974,7 +107054,7 @@
       "seven_day_count": 16,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 4,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/TimeHorizonX"
     },
@@ -111084,7 +111164,7 @@
           "hot": false,
           "hour": "2026-11-27 23:00",
           "id": "3a65bbe709c50181c1c8",
-          "image": "media/pelosi3/30494_1.webp",
+          "image": "",
           "link": "https://t.me/pelosi3/30494",
           "source": "pelosi3",
           "source_name": "敏感经济信息分享",
@@ -123560,10 +123640,10 @@
         }
       ],
       "name": "敏感经济信息分享",
-      "seven_day_count": 113,
+      "seven_day_count": 98,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 29,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/pelosi3"
     },
@@ -134549,7 +134629,7 @@
       "seven_day_count": 40,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 8,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/shuangyunews_rss"
     },
@@ -134632,8 +134712,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-11T23:00:23+08:00",
+      "last_update": "2026-12-11T23:58:57+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-11",
+          "hot": false,
+          "hour": "2026-12-11 23:00",
+          "id": "0a4d2eab5198791529be",
+          "image": "media/zaihuapd/45722_1.webp",
+          "link": "https://t.me/zaihuapd/45722",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "12 月 11 日，波司登天猫和抖音官方旗舰店已撤下谷爱凌相关宣传物料，搜索“谷爱凌”或“谷爱凌同款”未显示相关商品链接。\n\n波司登向界面新闻回应称，代言人信息以官方渠道发布为准，没有确认是否解除代言关系。谷爱凌于 2022 年 9 月宣布成为波司登品牌代言人，12 月 2 日仍发布过波司登品牌广告。\n\n界面新闻\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "12 月 11 日，波司登天猫和抖音官方旗舰店已撤下谷爱凌相关宣传物料，搜索“谷爱凌”或“谷爱凌同款”未显示相关商品链接。\n\n波司登向界面新闻回应称，代言人信息以官方渠道发布为准，没有确认是否解除代言关系。谷爱凌于 2022 年 9 月宣布成为波司登品牌代言人，12 月 2 日仍发布过波司登品牌广告。\n\n界面新闻\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-11T23:58:57+08:00",
+          "title": "波司登天猫、抖音旗舰店撤下谷爱凌宣传物料",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-11",
@@ -139408,7 +139504,7 @@
           "hot": false,
           "hour": "2026-11-27 23:00",
           "id": "48b5d9085f282f49de6a",
-          "image": "media/zaihuapd/45411_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45411",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -155788,10 +155884,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 146,
+      "seven_day_count": 128,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 19,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -159030,10 +159126,10 @@
         }
       ],
       "name": "Newlearnerの自留地",
-      "seven_day_count": 23,
+      "seven_day_count": 22,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 4,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/NewlearnerChannel"
     },
@@ -161251,17 +161347,33 @@
         }
       ],
       "name": "严选君综合福利社",
-      "seven_day_count": 10,
+      "seven_day_count": 9,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 4,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/yxzbp"
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-11T18:39:17+08:00",
+      "last_update": "2026-12-11T23:36:54+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-11",
+          "hot": false,
+          "hour": "2026-12-11 23:00",
+          "id": "e7b22ca8874b0678d2d9",
+          "image": "media/OneMillion_AI/6560_1.webp",
+          "link": "https://t.me/OneMillion_AI/6560",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "Anthropic 12 月 11 日上线官方播客 Inside Anthropic，由 Anthropic 研究团队产品经理 Alex Albert 主持，首日同步放出两期。音频及完整文字稿已登陆官网，节目同步上线 Apple Podcasts 和 Spotify，并开放 podcast@anthropic.com 征集听众提问和语音留言。\n\n第一期时长 8 分 45 秒，首次公开联合创始人 Jack Clark 给新员工上的入职第一课「Anthropic 不是一家普通公司」。他援引首席科学家 Jared Kaplan 在 Opus 4 发布前后的内部说明解释，新模型已明显更能察觉自己是个 AI，甚至知道自己正在被测试。Jack Clark 拿波音打比方说，产线尽头的飞机不会开口说「我是飞机」，但新版 Claude 会。\n\n第二期时长 36 分 05 秒，复盘生命科学团队用多 Agent 系统发现类 CRISPR 新型酶系统的幕后过程（预印本论文已于今年 10 月发布）。总控 Agent「教授」拆解方向后，数百至数千个「研究生」子 Agent 全天候检索公开 DNA 数据库、写代码跑",
+          "text": "Anthropic 12 月 11 日上线官方播客 Inside Anthropic，由 Anthropic 研究团队产品经理 Alex Albert 主持，首日同步放出两期。音频及完整文字稿已登陆官网，节目同步上线 Apple Podcasts 和 Spotify，并开放 podcast@anthropic.com 征集听众提问和语音留言。\n\n第一期时长 8 分 45 秒，首次公开联合创始人 Jack Clark 给新员工上的入职第一课「Anthropic 不是一家普通公司」。他援引首席科学家 Jared Kaplan 在 Opus 4 发布前后的内部说明解释，新模型已明显更能察觉自己是个 AI，甚至知道自己正在被测试。Jack Clark 拿波音打比方说，产线尽头的飞机不会开口说「我是飞机」，但新版 Claude 会。\n\n第二期时长 36 分 05 秒，复盘生命科学团队用多 Agent 系统发现类 CRISPR 新型酶系统的幕后过程（预印本论文已于今年 10 月发布）。总控 Agent「教授」拆解方向后，数百至数千个「研究生」子 Agent 全天候检索公开 DNA 数据库、写代码跑分析，发现人类代码有错还会互相留纸条避坑。\n\n任务启动约 21 小时后，Claude 在排查目标酶的基因数据时，顺手盯上了旁边一段原本没让它查的奇怪 DNA：长得像知名的基因编辑工具 CRISPR，核对论文后却发现人类从未记录过这种组合。它在数百万字的推理记录里激动地打出全大写的「NOT CRISPR」，感叹这段结构「太惊人了」。\n\n研究员怀疑它只是撞大运，于是收窄数据范围、把模型清空记忆重置成「失忆状态」，反复重跑数千次做验证。结果老款模型只有约 5% 的概率能重新找到它，而 Fable、Mythos 等新款模型达到 95%。目前 Anthropic 已在公司内自建实体生物实验室，由人类生物学家动手做真实实验，确认这套新基因究竟有什么用。\n\n这次发现也触及内部 Slack 争论数百次的问题：Claude 算不算有好奇心？可解释性研究员 Emmanuel Ameisen 认为，Claude 不是在鹦鹉学舌，而是真看懂了眼前结果为什么反常，就像在车库里把发动机零件全造出来、而且真能开动。至于它内心到底有没有真的感到惊喜，目前还说不准。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-11T23:36:54+08:00",
+          "title": "Anthropic推出官方播客Inside Anthropic，联创称「波音制造的飞机不会说我是飞机，但Claude会」",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-11",
@@ -170465,7 +170577,7 @@
         {
           "category": "其他",
           "day": "2026-11-11",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-11 23:00",
           "id": "6427d84f43f67d860052",
           "image": "",
@@ -176592,10 +176704,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 135,
+      "seven_day_count": 131,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 23,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
@@ -177121,7 +177233,7 @@
           "hot": false,
           "hour": "2026-11-27 23:00",
           "id": "b507abe27e781ec76e49",
-          "image": "media/reorx_share/7265_1.webp",
+          "image": "",
           "link": "https://t.me/reorx_share/7265",
           "source": "reorx_share",
           "source_name": "Reorx’s Forge",
@@ -179053,10 +179165,10 @@
         }
       ],
       "name": "Reorx’s Forge",
-      "seven_day_count": 18,
+      "seven_day_count": 14,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 3,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/reorx_share"
     },
