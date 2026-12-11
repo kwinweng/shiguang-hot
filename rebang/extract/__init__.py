@@ -18,6 +18,8 @@ from bs4 import BeautifulSoup, Comment, NavigableString
 from rebang.bloggers.common import blocks_text, html_blocks
 from rebang.cache import save_cache
 from rebang.chinese_news import is_web_news, strip_liberty_citation
+from rebang.contract.finance_table import SOURCE as FINANCE_TABLE_SOURCE, without_invalid_table_metadata
+from rebang.extract.finance_table import parse_finance_table
 from shiguang.ingest.web import strip_wordpress_rss_footer
 
 # 需要登录或明显不是公开文章页的站点：不抓，沿用已有摘要。
@@ -88,7 +90,7 @@ def should_extract(item, url=None, *, verify_page=False):
     return True
 
 
-def _drop_noise(soup):
+def _drop_noise(soup, *, finance_tables=False):
     for tag in soup.find_all(['script', 'style', 'noscript', 'iframe', 'svg', 'form', 'button',
                               'input', 'textarea', 'select', 'nav', 'footer', 'aside', 'header']):
         tag.decompose()
@@ -96,6 +98,8 @@ def _drop_noise(soup):
         c.extract()
     for tag in list(soup.find_all(True)):
         if getattr(tag, 'decomposed', False) or tag.attrs is None:
+            continue
+        if finance_tables and (tag.name in ('table', 'figcaption') or tag.find_parent('table')):
             continue
         classes = ' '.join(tag.get('class') or [])
         tid = tag.get('id') or ''
@@ -440,7 +444,7 @@ def _clean_extracted_blocks(blocks):
     text_types = ('p', 'pre', 'quote')
     for start in range(len(out) - 1, -1, -1):
         block = out[start]
-        if block.get('type') not in text_types:
+        if 'table' in block or block.get('type') not in text_types:
             continue
         raw_text = block.get('text') or ''
         if '@' not in raw_text:
@@ -458,7 +462,7 @@ def _clean_extracted_blocks(blocks):
             # Check if the BibTeX entry spans consecutive text blocks (e.g., line-per-<p>).
             joined = raw_text
             for stop in range(start + 1, min(len(out), start + 25)):
-                if out[stop].get('type') not in text_types:
+                if 'table' in out[stop] or out[stop].get('type') not in text_types:
                     break
                 part = out[stop].get('text') or ''
                 joined = joined + '\n' + part
@@ -560,7 +564,7 @@ def extract_html(html, url=''):
         return None
 
 
-def _extract_html(html, url):
+def _extract_html(html, url, *, finance_tables=True):
     if not html or not str(html).strip():
         return None
     soup = BeautifulSoup(html, 'lxml')
@@ -583,12 +587,13 @@ def _extract_html(html, url):
             raise _PaidPreview
     work = BeautifulSoup(str(root), 'lxml')
     _drop_publisher_widgets(work, url or '')
-    _drop_noise(work)
+    use_tables = finance_tables and urlsplit(url).hostname in ('chattymoney.com', 'www.chattymoney.com')
+    _drop_noise(work, finance_tables=use_tables)
     if telegraph:   # 标题、署名（频道名）详情页已单独显示，不在正文里重复
         for tag in work.find_all(['h1', 'address']):
             tag.decompose()
     target = work.body or work
-    blocks = html_blocks(str(target), base_url=url)
+    blocks = html_blocks(str(target), base_url=url, parse_table=parse_finance_table if use_tables else None)
     blocks, _ = _clean_extracted_blocks(blocks)
     if urlsplit(url or '').hostname == 'libertystreeteconomics.newyorkfed.org':
         # 只清新抓的页面；已缓存的正文不动，否则译文缓存键会变、整篇要重新付费翻译（旧译文由 site_item 清）。
@@ -646,7 +651,7 @@ def _fresh_fail(entry, now):
 def _apply_hit(item, hit):
     if not hit or not hit.get('ok'):
         return False
-    blocks = hit.get('blocks')
+    blocks = without_invalid_table_metadata(hit.get('blocks'))
     if blocks:
         cleaned_blocks, changed = _clean_extracted_blocks(blocks)
         if changed:
@@ -717,7 +722,7 @@ def apply_extraction(items, cache_dir, *, fetch=False, http_get=None, now=None, 
         try:
             raw = http_get(url, now)
             html = raw.decode('utf-8', 'replace') if isinstance(raw, (bytes, bytearray)) else str(raw or '')
-            got = _extract_html(html, url)
+            got = _extract_html(html, url, finance_tables=verify_page and item.get('source_id') == FINANCE_TABLE_SOURCE)
         except _PaidPreview:
             got, err = None, 'paid_preview'
         except Exception as ex:

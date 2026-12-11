@@ -29,6 +29,7 @@ from xml.etree import ElementTree as ET
 from rebang.bloggers.subscriptions import policies, policy_for
 from rebang.chinese_news import public_bio, site_item
 from rebang.contract import schema
+from rebang.contract.finance_table import without_invalid_table_metadata
 from rebang.site import telegram
 from rebang.site.dedup import fold
 from rebang.site.health import _is_regular_file, build_health, latest_rows, telegram_collection_failed
@@ -198,6 +199,11 @@ def merge_items(envelopes, report, *, disputed_news=None, unverified_news=None, 
                         if legacy:
                             item['channel'] = schema.canonical_channel(channel)
                         converted.append(item)  # 保持副本存活，避免未核实项的 id(item) 被复用
+                blocks = item.get('blocks')
+                clean_blocks = without_invalid_table_metadata(blocks)
+                if clean_blocks is not blocks:
+                    item = {**item, 'blocks': clean_blocks}
+                    converted.append(item)
             errors = schema.validate_item(item, f'{name}#{index}')
             if errors:
                 entry['dropped'] += 1

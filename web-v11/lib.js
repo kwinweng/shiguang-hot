@@ -476,10 +476,37 @@
     }
     return `<article class="feed-row noimg" data-id="${esc(item.id)}" data-ch="${esc(chKey)}">${head}<div class="f-main">${body}</div>${footBar}</article>`;
   }
+  function financeTableHTML(table, index) {
+    if (!table) return '';
+    const {caption, columns, rows, note} = table;
+    if (typeof caption !== 'string' || typeof note !== 'string' ||
+        !Array.isArray(columns) || columns.length < 2 || !columns.every(t => typeof t === 'string') ||
+        !Array.isArray(rows) || !rows.length || !rows.every(row =>
+          Array.isArray(row) && row.length === columns.length && row.every(cell =>
+            cell && typeof cell.text === 'string' && typeof cell.header === 'boolean'))) return '';
+    const id = `b-table-${index}`;
+    const captionHTML = caption ? `<caption>${esc(caption)}</caption>` : '';
+    const heads = columns.map((text, col) => `<th id="${id}-c${col}" scope="col">${esc(text)}</th>`).join('');
+    const body = rows.map((row, rowIndex) => {
+      const rowId = `${id}-r${rowIndex}`;
+      const rowHeaders = row.flatMap((cell, col) => cell.header ? [`${rowId}-c${col}`] : []);
+      const cells = row.map((cell, col) => {
+        const text = esc(cell.text);
+        if (cell.header) return `<th id="${rowId}-c${col}" scope="row" headers="${id}-c${col}">${text}</th>`;
+        return `<td headers="${[`${id}-c${col}`, ...rowHeaders].join(' ')}">${text}</td>`;
+      }).join('');
+      return `<tr>${cells}</tr>`;
+    }).join('');
+    const noteId = `${id}-note`;
+    const description = note ? ` aria-describedby="${noteId}"` : '';
+    const footnote = note ? `<figcaption id="${noteId}">${esc(note)}</figcaption>` : '';
+    return `<figure class="b-table"><div class="b-table-scroll" role="region" aria-label="${esc(caption || '财经表格')}" tabindex="0"><table${description}>${captionHTML}<thead><tr>${heads}</tr></thead><tbody>${body}</tbody></table></div>${footnote}</figure>`;
+  }
+
   /** 正文块（公众号/博客）：严格按原文顺序；没存下的公众号图如实说，不顶替 */
-  function blocksHTML(blocks, links = false) {
+  function blocksHTML(blocks, links = false, financeTables = false) {
     const txt = links ? linkify : esc;
-    return (blocks || []).map(b => {
+    return (blocks || []).map((b, index) => {
       if (!b) return '';
       if (b.type === 'p') return `<p class="b-p">${txt(b.text)}</p>`;
       if (b.type === 'h') {
@@ -487,7 +514,10 @@
         return `<h${level} class="b-h l${level}">${esc(b.text)}</h${level}>`;
       }
       if (b.type === 'quote') return `<blockquote class="b-q">${txt(b.text)}</blockquote>`;
-      if (b.type === 'pre') return `<pre class="b-pre">${esc(b.text)}</pre>`;
+      if (b.type === 'pre') {
+        const table = financeTables ? financeTableHTML(b.table, index) : '';
+        return table || `<pre class="b-pre">${esc(b.text)}</pre>`;
+      }
       if (b.type === 'hr') return '<hr class="b-hr">';
       if (b.type === 'ul' || b.type === 'ol') return `<${b.type} class="b-list">${(b.items || []).map(t => `<li>${txt(t)}</li>`).join('')}</${b.type}>`;
       if (b.type === 'img') {

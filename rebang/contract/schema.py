@@ -7,6 +7,8 @@ from ipaddress import ip_address
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from .finance_table import valid_finance_table
+
 HERE = Path(__file__).resolve().parent
 ITEMS_SCHEMA = 'rebang.items/1'
 HOTSEARCH_SCHEMA = 'rebang.hotsearch/1'
@@ -328,6 +330,8 @@ def _blocks(value, errors, where):
             ok = isinstance(b.get('items'), list) and all(isinstance(x, str) for x in b['items']) and bool(b['items'])
         elif ok and t == 'img':
             ok = _is_url(b.get('src', ''), allow_empty=False)
+        if ok and 'table' in b:
+            ok = valid_finance_table(b)
         if not ok:
             errors.append(f'{where}: blocks[{i}] 不合格（type∈{BLOCK_TYPES}）')
 

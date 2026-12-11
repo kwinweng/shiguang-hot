@@ -491,6 +491,14 @@ html.app-fullscreen .app{bottom:auto;height:var(--app-h)}
 .art-blocks .b-q{margin:0 0 12px;padding:2px 0 2px 14px;border-left:3px solid var(--border-strong);white-space:pre-wrap;color:var(--foreground-soft)}
 .art-blocks .b-list{margin:0 0 12px;padding-left:22px}.art-blocks .b-list li{margin:0 0 4px}
 .art-blocks .b-pre{margin:0 0 12px;padding:12px;background:var(--muted);border-radius:var(--radius-md);overflow-x:auto;font-size:var(--text-base);line-height:1.6;white-space:pre}
+.art-blocks .b-table{margin:0 0 1.05em;max-inline-size:100%;font-variant-numeric:tabular-nums}
+.b-table-scroll{max-inline-size:100%;overflow-x:auto;overscroll-behavior-x:contain}
+.b-table-scroll:focus-visible{outline:2px solid var(--foreground);outline-offset:-2px}
+.b-table table{border-collapse:collapse;min-inline-size:100%;font-size:var(--text-base);line-height:1.55}
+.b-table caption{text-align:start;font-weight:700;padding-block-end:.45em}
+.b-table :is(th,td){border:1px solid var(--border);padding:.45em .65em;text-align:start;vertical-align:top;min-inline-size:7rem;max-inline-size:18rem;overflow-wrap:anywhere}
+.b-table th{background:var(--muted)}
+.b-table figcaption{margin-block-start:.45em;color:var(--foreground-soft);font-size:var(--text-base);white-space:pre-line}
 .art-blocks .b-hr{border:0;border-top:1px solid var(--border);margin:16px 0}
 .art-blocks .b-img{margin:0 0 12px}.art-blocks .b-img img{width:100%;height:auto;display:block;border-radius:14px;background:var(--muted-strong);filter:var(--img-filter)}
 .b-img-missing{margin:0 0 12px;padding:14px;border:1px dashed var(--border-strong);border-radius:var(--radius-sm);color:var(--muted-foreground);font-size:var(--text-sm);text-align:center}
