@@ -1859,10 +1859,12 @@
     if (e.touches.length !== 1) { g = null; return; }
     const t = e.touches[0], target = e.target;
     const inArticle = !!target.closest('#articleView');
+    const tableScroll = inArticle && target.closest('.b-table-scroll');
     // 「另有 N 个来源」折叠控件与互动栏按钮不算卡片长按区域：按住不弹卡片菜单
     const card = !inArticle && !target.closest('[data-dup], #bloggerList button, .act-bar button') ? target.closest(CARD_SEL) : null;
     g = {x0: t.clientX, y0: t.clientY, x: t.clientX, y: t.clientY, t0: performance.now(), axis: null, target, card,
-      inArticle, edge: inArticle && t.clientX <= EDGE, hscroll: !!target.closest(HSCROLL_SEL),
+      inArticle, edge: inArticle && t.clientX <= EDGE,
+      hscroll: !!target.closest(HSCROLL_SEL) || !!(tableScroll && tableScroll.scrollWidth > tableScroll.clientWidth),
       lrChannels: !!target.closest('.feed-root.lr'), scroller: target.closest(SCROLLER_SEL), kind: null, long: null};
     if (card) g.long = setTimeout(() => { if (g && !g.axis) { g.kind = 'menu'; suppressClickUntil = performance.now() + 60000; if (navigator.vibrate) navigator.vibrate(10); card.classList.add('press'); setTimeout(() => card.classList.remove('press'), MOTION.slow); openMenu(card); } }, LONG_MS);
   }
