@@ -1,6 +1,80 @@
 {
   "hours": [
     {
+      "hour": "2026-12-12 05:00",
+      "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-12",
+          "hot": false,
+          "hour": "2026-12-12 05:00",
+          "id": "cfc30b03b195f1921441",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497786",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "戴尔科技收跌9%，最近两天累计下跌15%",
+          "text": "戴尔科技收跌9%，最近两天累计下跌15%",
+          "time": "2026-12-12T05:05:10+08:00",
+          "title": "戴尔科技收跌9%，最近两天累计下跌15%",
+          "type": "telegram"
+        },
+        {
+          "category": "财经",
+          "day": "2026-12-12",
+          "hot": false,
+          "hour": "2026-12-12 05:00",
+          "id": "b1d9a34a2ba17b10fcb1",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497785",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "热门中概股里，美团初步收涨8.9%，理想涨8%，百度涨7%，蔚来涨6.6%，拼多多涨4.7%，小鹏涨4.3%，比亚迪涨3.9%，网易涨3.1%，阿里巴巴涨2.3%，小米涨2%，腾讯涨1.8%。\n\nETF中，KWEB出殡收涨3.4%，CQQQ涨约3%。",
+          "text": "热门中概股里，美团初步收涨8.9%，理想涨8%，百度涨7%，蔚来涨6.6%，拼多多涨4.7%，小鹏涨4.3%，比亚迪涨3.9%，网易涨3.1%，阿里巴巴涨2.3%，小米涨2%，腾讯涨1.8%。\n\nETF中，KWEB出殡收涨3.4%，CQQQ涨约3%。",
+          "time": "2026-12-12T05:05:05+08:00",
+          "title": "纳斯达克金龙中国指数初步收涨3%，本周累涨4.7%",
+          "type": "telegram"
+        }
+      ]
+    },
+    {
+      "hour": "2026-12-12 04:00",
+      "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-12",
+          "hot": false,
+          "hour": "2026-12-12 04:00",
+          "id": "c9a2d0d658f4efbcf1bf",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497784",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "马斯克在社交平台上转发风险投资机构的帖子并表示，未来两至三年内，AI智能体消耗的Token（词元）数量将达到人类用户的1000倍。帖子此前援引OpenRouter平台数据称，今年2月，AI智能体的Token消耗量已超过人类用户，成为AI最大的用户群体，目前其Token消耗量已接近人类用户的10倍。",
+          "text": "马斯克在社交平台上转发风险投资机构的帖子并表示，未来两至三年内，AI智能体消耗的Token（词元）数量将达到人类用户的1000倍。帖子此前援引OpenRouter平台数据称，今年2月，AI智能体的Token消耗量已超过人类用户，成为AI最大的用户群体，目前其Token消耗量已接近人类用户的10倍。",
+          "time": "2026-12-12T04:20:03+08:00",
+          "title": "马斯克：未来两至三年内，AI智能体消耗的Token数量将达到人类用户的1000倍",
+          "type": "telegram"
+        },
+        {
+          "category": "财经",
+          "day": "2026-12-12",
+          "hot": false,
+          "hour": "2026-12-12 04:00",
+          "id": "f517206ece5dd6346c9f",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497783",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "至少还需加息2-3次。",
+          "text": "至少还需加息2-3次。",
+          "time": "2026-12-12T04:05:06+08:00",
+          "title": "美联储理事库克：FOMC迄今的加息“还不够”",
+          "type": "telegram"
+        }
+      ]
+    },
+    {
       "hour": "2026-12-12 03:00",
       "messages": [
         {
@@ -182067,6 +182141,70 @@
   ],
   "messages": [
     {
+      "category": "科技",
+      "day": "2026-12-12",
+      "hot": false,
+      "hour": "2026-12-12 05:00",
+      "id": "cfc30b03b195f1921441",
+      "image": "",
+      "link": "https://t.me/FinanceNewsDaily/497786",
+      "source": "FinanceNewsDaily",
+      "source_name": "华尔街见闻·财经时讯",
+      "summary": "戴尔科技收跌9%，最近两天累计下跌15%",
+      "text": "戴尔科技收跌9%，最近两天累计下跌15%",
+      "time": "2026-12-12T05:05:10+08:00",
+      "title": "戴尔科技收跌9%，最近两天累计下跌15%",
+      "type": "telegram"
+    },
+    {
+      "category": "财经",
+      "day": "2026-12-12",
+      "hot": false,
+      "hour": "2026-12-12 05:00",
+      "id": "b1d9a34a2ba17b10fcb1",
+      "image": "",
+      "link": "https://t.me/FinanceNewsDaily/497785",
+      "source": "FinanceNewsDaily",
+      "source_name": "华尔街见闻·财经时讯",
+      "summary": "热门中概股里，美团初步收涨8.9%，理想涨8%，百度涨7%，蔚来涨6.6%，拼多多涨4.7%，小鹏涨4.3%，比亚迪涨3.9%，网易涨3.1%，阿里巴巴涨2.3%，小米涨2%，腾讯涨1.8%。\n\nETF中，KWEB出殡收涨3.4%，CQQQ涨约3%。",
+      "text": "热门中概股里，美团初步收涨8.9%，理想涨8%，百度涨7%，蔚来涨6.6%，拼多多涨4.7%，小鹏涨4.3%，比亚迪涨3.9%，网易涨3.1%，阿里巴巴涨2.3%，小米涨2%，腾讯涨1.8%。\n\nETF中，KWEB出殡收涨3.4%，CQQQ涨约3%。",
+      "time": "2026-12-12T05:05:05+08:00",
+      "title": "纳斯达克金龙中国指数初步收涨3%，本周累涨4.7%",
+      "type": "telegram"
+    },
+    {
+      "category": "科技",
+      "day": "2026-12-12",
+      "hot": false,
+      "hour": "2026-12-12 04:00",
+      "id": "c9a2d0d658f4efbcf1bf",
+      "image": "",
+      "link": "https://t.me/FinanceNewsDaily/497784",
+      "source": "FinanceNewsDaily",
+      "source_name": "华尔街见闻·财经时讯",
+      "summary": "马斯克在社交平台上转发风险投资机构的帖子并表示，未来两至三年内，AI智能体消耗的Token（词元）数量将达到人类用户的1000倍。帖子此前援引OpenRouter平台数据称，今年2月，AI智能体的Token消耗量已超过人类用户，成为AI最大的用户群体，目前其Token消耗量已接近人类用户的10倍。",
+      "text": "马斯克在社交平台上转发风险投资机构的帖子并表示，未来两至三年内，AI智能体消耗的Token（词元）数量将达到人类用户的1000倍。帖子此前援引OpenRouter平台数据称，今年2月，AI智能体的Token消耗量已超过人类用户，成为AI最大的用户群体，目前其Token消耗量已接近人类用户的10倍。",
+      "time": "2026-12-12T04:20:03+08:00",
+      "title": "马斯克：未来两至三年内，AI智能体消耗的Token数量将达到人类用户的1000倍",
+      "type": "telegram"
+    },
+    {
+      "category": "财经",
+      "day": "2026-12-12",
+      "hot": false,
+      "hour": "2026-12-12 04:00",
+      "id": "f517206ece5dd6346c9f",
+      "image": "",
+      "link": "https://t.me/FinanceNewsDaily/497783",
+      "source": "FinanceNewsDaily",
+      "source_name": "华尔街见闻·财经时讯",
+      "summary": "至少还需加息2-3次。",
+      "text": "至少还需加息2-3次。",
+      "time": "2026-12-12T04:05:06+08:00",
+      "title": "美联储理事库克：FOMC迄今的加息“还不够”",
+      "type": "telegram"
+    },
+    {
       "category": "财经",
       "day": "2026-12-12",
       "hot": false,
@@ -356692,5 +356830,5 @@
     }
   ],
   "sample": false,
-  "updated": "2026-12-12T04:05:18.046125+08:00"
+  "updated": "2026-12-12T05:05:20.874610+08:00"
 }
