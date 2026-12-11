@@ -1859,7 +1859,7 @@
     // 「另有 N 个来源」折叠控件与互动栏按钮不算卡片长按区域：按住不弹卡片菜单
     const card = !inArticle && !target.closest('[data-dup], #bloggerList button, .act-bar button') ? target.closest(CARD_SEL) : null;
     const bloggerPlat = !person && t.clientX > EDGE && t.clientX < window.innerWidth - EDGE &&
-      target.closest('#bloggerList') && !target.closest('.media-grid') ? plat : null;
+      target.closest('#view-blogger .sub') && !target.closest('.media-grid') ? plat : null;
     g = {x0: t.clientX, y0: t.clientY, x: t.clientX, y: t.clientY, t0: performance.now(), axis: null, target, card,
       inArticle, edge: inArticle && t.clientX <= EDGE, hscroll: !!target.closest(HSCROLL_SEL), bloggerPlat,
       lrChannels: !!target.closest('.feed-root.lr'), scroller: target.closest(SCROLLER_SEL), kind: null, long: null};

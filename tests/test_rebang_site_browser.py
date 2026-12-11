@@ -1610,6 +1610,38 @@ class SiteBrowserTests(unittest.TestCase):
                 self.assertEqual(self.blogger_ids(), clicked_ids)
                 self.assertFalse(self.page.locator('#articleView').is_visible())
 
+    def test_blogger_swipe_traverses_empty_platform_in_both_directions(self):
+        self.use_blogger_fixture(self.blogger_fixture(platform_counts=[
+            ('telegram', '电报', 6), ('x', 'X', 0), ('blog', '博客', 6),
+        ]))
+        self.open_blogger()
+        for start, end, x0, x1 in [('telegram', 'blog', 322, 63), ('blog', 'telegram', 63, 322)]:
+            with self.subTest(start=start):
+                self.select_blogger_platform(start)
+                self.swipe(x0, 180, x1, 180)
+                self.assert_blogger_platform('x')
+                self.assertTrue(self.page.locator('#bloggerList .empty-plat').is_visible())
+                self.assertEqual(self.blogger_ids(), [])
+                self.assertTrue(self.page.evaluate(
+                    'x => document.elementFromPoint(x, 435).matches("#view-blogger .sub")', x0))
+                self.swipe(x0, 435, x1, 435)
+                self.assert_blogger_platform(end)
+                self.assertEqual(self.blogger_ids(), [f'{end}:{n:02}' for n in range(6)])
+
+    def test_blogger_platform_chips_scroll_without_switching_platform(self):
+        self.use_blogger_fixture(self.blogger_fixture(platform_counts=[
+            ('telegram', '电报', 6), ('x', 'X', 6), ('blog', '博客', 6), ('jike', '即刻', 0),
+            ('weibo', '微博', 0), ('wechat', '公众号', 0), ('youtube', '油管', 0),
+        ]))
+        self.open_blogger()
+        self.select_blogger_platform('x')
+        chips = self.page.locator('#platChips')
+        before = chips.evaluate('e => e.scrollLeft')
+        y = chips.evaluate('e => e.getBoundingClientRect().top + e.clientHeight / 2')
+        self.swipe(322, y, 63, y)
+        self.assertGreater(chips.evaluate('e => e.scrollLeft'), before)
+        self.assert_blogger_platform('x')
+
     def test_blogger_swipe_stops_at_first_and_last_chip(self):
         self.open_blogger_swipe_fixture()
         self.page.locator('#platChips [data-plat=all]').click()
