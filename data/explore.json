@@ -1,6 +1,62 @@
 {
   "messages": [
     {
+      "category": "软件与 App",
+      "day": "2026-12-11",
+      "id": "trial-21eddeb5eda324e0dbb5",
+      "image": "https://cdn5.telesco.pe/file/SPq8Ia_S-DLJzeX0eTG0XS7STf3c2EMUOLqx7q0b7OvCseVx4R6tFGI3iNvmcVAVvTQ6SKGHFVeFeMHKmUfkIcaMg4RAeB-TNRbk5cAUHxQyyjaDMGZExSfcG6koUfr_c2O5t4gjr0F3LWLAqTrBWI1fNNp-kVuJKOIV46QF4LM9PYqyiJVz2kh-oYK7x38o8jwkyfg1CNxZwsQp0h_CZqNJwKJuxpMZYj0q1rJkqd6LdaDrLuCQ9S9F28ky8tVY3D-6MUuz3Q0CjpyCdW57D3MTGpMUEc6AsLx6GkSLouf4pC0xaQoz8Nzg90cSMm9DDQC4IpTq-T8zPoh7hqzntw.jpg",
+      "link": "https://t.me/sspai/14976",
+      "section": "play",
+      "source": "sspai",
+      "source_name": "TG 少数派",
+      "summary": "#去年今日 · 2025-12-14\n那究竟什么是 Material 3 Expressive？以 Android 16 正式版为例\n作者：克莱德\n大部分人对 Material 3 的认知依然停留在 Material You「壁纸取色」上，那究竟什么是 Material 3 Expressive？我们在 Android 16 正式版的视觉翻新细节里找一找。",
+      "text": "#去年今日 · 2025-12-14\n那究竟什么是 Material 3 Expressive？以 Android 16 正式版为例\n作者：克莱德\n大部分人对 Material 3 的认知依然停留在 Material You「壁纸取色」上，那究竟什么是 Material 3 Expressive？我们在 Android 16 正式版的视觉翻新细节里找一找。",
+      "time": "2026-12-11T12:31:35+00:00",
+      "title": "#去年今日 · 2025-12-14"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2026-12-11",
+      "id": "trial-b38d2fdeb9f8c17bfb69",
+      "image": "https://cdn5.telesco.pe/file/Vy-29ytZPmoQYIBJWvO1t15WCFy6D5oXb0rpKXbX8ooSGjAHL7TPivgERa9yoqYISaZu9jqzCDtI8vhqPTje0fDs-iA-ItdrVCkv1w39kmoGc_SVOTq7VDlb7Fe1dDkW_1SKrWeGhyoy1A1u-cleNK4QqTeG4UZVulNNJB39zkD_0AdRz43WDLF6CswqITExFCgJfaybQsp7uV78K61sKFmfPMxYchIpTbHUCmrAgV4_dJDYbVn9ZBHGgEm2txsHU2tNAprI048pLT4DubtQj0Z4Iq-79y8RxFymbF344dSr8-6gcIsC9W2ihT7FZgAjEEJsIytoCoJsH_2GH00v0A.jpg",
+      "link": "https://t.me/Apps_Share/1883",
+      "section": "play",
+      "source": "Apps_Share",
+      "source_name": "iOS 限免 & 降价",
+      "summary": "标签： 内测分享、人工智能、聊天助手、效率工具\n\n备注： TestFlight常会限制加入名额，请尽快加入\n\n推荐： by @Hellowoead\n\n链接： 今日第6款软件 下载链接\n\n群组： @Appshare_Group · 投稿",
+      "text": "标签： 内测分享、人工智能、聊天助手、效率工具\n\n备注： TestFlight常会限制加入名额，请尽快加入\n\n推荐： by @Hellowoead\n\n链接： 今日第6款软件 下载链接\n\n群组： @Appshare_Group · 投稿",
+      "time": "2026-12-11T12:21:13+00:00",
+      "title": "标签： 内测分享、人工智能、聊天助手、效率工具"
+    },
+    {
+      "category": "观星",
+      "day": "2026-12-11",
+      "id": "trial-d497ce2ebe2112cb121b",
+      "image": "",
+      "link": "https://earthsky.org/space/mars-odyssey-mission-ends/",
+      "section": "play",
+      "source": "earthsky",
+      "source_name": "EarthSky",
+      "summary": "NASA's Mars Odyssey has been orbiting the red planet for 25 years. On December 7, NASA sent a message to the orbiter to end the mission.",
+      "text": "NASA's Mars Odyssey has been orbiting the red planet for 25 years. On December 7, NASA sent a message to the orbiter to end the mission.",
+      "time": "2026-12-11T12:21:00+00:00",
+      "title": "NASA’s Mars Odyssey mission ends after 25 years"
+    },
+    {
+      "category": "观星",
+      "day": "2026-12-11",
+      "id": "trial-a7a92f2651d686355b76",
+      "image": "",
+      "link": "https://earthsky.org/earth/twin-cyclones-churn-equator-kaani-bertrand/",
+      "section": "play",
+      "source": "earthsky",
+      "source_name": "EarthSky",
+      "summary": "Twin cyclones are churning on either side of the equator. Kaani and Bertrand are unusually close to the equator. Kaani has made landfall in the Maldives.",
+      "text": "Twin cyclones are churning on either side of the equator. Kaani and Bertrand are unusually close to the equator. Kaani has made landfall in the Maldives.",
+      "time": "2026-12-11T12:07:00+00:00",
+      "title": "Twin cyclones churn on either side of the equator in rare event"
+    },
+    {
       "category": "游戏",
       "day": "2026-12-11",
       "id": "trial-c57c02cf9c0b88511556",
