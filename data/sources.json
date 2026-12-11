@@ -5014,8 +5014,24 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-11T20:06:01+08:00",
+      "last_update": "2026-12-12T06:54:45+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-12",
+          "hot": false,
+          "hour": "2026-12-12 06:00",
+          "id": "a7b1448471a0fb6e05ff",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33697",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "OpenAI公司发布新的Astra AI模型GPT-6.3 Astra。GPT-6.3 Astra自今日起在API上线，每百万词元价格与GPT-6.2 Astra持平。\n\nOpenAI首席执行官Sam Altman在记者吹风会上表示，GPT-6.3 Astra旨在更好地处理代码编写、视觉设计项目及专业工作。\n\n它的设计也更加注重使用经济性，并能够生成视频和音频。“这是一个能完成多种不同任务的模型”。\n\n—— 财联社、OpenAI",
+          "text": "OpenAI公司发布新的Astra AI模型GPT-6.3 Astra。GPT-6.3 Astra自今日起在API上线，每百万词元价格与GPT-6.2 Astra持平。\n\nOpenAI首席执行官Sam Altman在记者吹风会上表示，GPT-6.3 Astra旨在更好地处理代码编写、视觉设计项目及专业工作。\n\n它的设计也更加注重使用经济性，并能够生成视频和音频。“这是一个能完成多种不同任务的模型”。\n\n—— 财联社、OpenAI",
+          "time": "2026-12-12T06:54:45+08:00",
+          "title": "OpenAI发布新的Astra AI模型GPT-6.3 Astra",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-11",
@@ -15019,7 +15035,7 @@
         {
           "category": "科技",
           "day": "2026-11-12",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-12 13:00",
           "id": "c02bc4ed51758d7c349d",
           "image": "",
@@ -15195,7 +15211,7 @@
         {
           "category": "科技",
           "day": "2026-11-12",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-12 06:00",
           "id": "7b93db46cf3fde253c70",
           "image": "",
@@ -27626,10 +27642,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 144,
+      "seven_day_count": 145,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -30720,8 +30736,40 @@
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-12T05:05:10+08:00",
+      "last_update": "2026-12-12T06:10:06+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-12",
+          "hot": false,
+          "hour": "2026-12-12 06:00",
+          "id": "eeedbd4a9ae037d605ad",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497788",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "12月11日，美国马里兰州州长韦斯·摩尔宣布该州进入紧急状态，以应对近期政府机构遭到的网络攻击。马里兰州也成为美国首个因政府机构遭受网络攻击而进入紧急状态的州。目前，美国已有十多个州的失业救济系统或支付系统受到影响。马里兰州的失业保险门户网站已被关闭。据悉，有关部门已对此事展开调查。（央视）",
+          "text": "12月11日，美国马里兰州州长韦斯·摩尔宣布该州进入紧急状态，以应对近期政府机构遭到的网络攻击。马里兰州也成为美国首个因政府机构遭受网络攻击而进入紧急状态的州。目前，美国已有十多个州的失业救济系统或支付系统受到影响。马里兰州的失业保险门户网站已被关闭。据悉，有关部门已对此事展开调查。（央视）",
+          "time": "2026-12-12T06:10:06+08:00",
+          "title": "政府机构遭网络攻击，美国马里兰州进入紧急状态",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-12",
+          "hot": false,
+          "hour": "2026-12-12 06:00",
+          "id": "f3835d7a3f7a8719945e",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497787",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "报道：OpenAI着眼于2027年年初IPO",
+          "text": "报道：OpenAI着眼于2027年年初IPO",
+          "time": "2026-12-12T06:05:06+08:00",
+          "title": "报道：OpenAI着眼于2027年年初IPO",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-12",
@@ -30821,7 +30869,7 @@
         {
           "category": "科技",
           "day": "2026-12-12",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-12 03:00",
           "id": "c48d31211c007cd58626",
           "image": "",
@@ -76532,10 +76580,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 268,
+      "seven_day_count": 270,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 10,
+      "today_count": 12,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
@@ -90210,7 +90258,7 @@
           "hot": false,
           "hour": "2026-11-28 06:00",
           "id": "75ba730aee9d99896c7c",
-          "image": "media/freechinese/113619_1.webp",
+          "image": "",
           "link": "https://t.me/freechinese/113619",
           "source": "freechinese",
           "source_name": "FREE 中文",
@@ -115161,7 +115209,7 @@
         {
           "category": "国际",
           "day": "2026-11-12",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-12 15:00",
           "id": "1f0b5bcebf16c23ffd45",
           "image": "",
@@ -115305,7 +115353,7 @@
         {
           "category": "国际",
           "day": "2026-11-12",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-12 08:00",
           "id": "67e408931f293196eb2e",
           "image": "",
