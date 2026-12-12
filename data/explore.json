@@ -1,6 +1,48 @@
 {
   "messages": [
     {
+      "category": "看展活动",
+      "day": "",
+      "id": "trial-d1bc1cee16ffe9d955f9",
+      "image": "",
+      "link": "https://www.douban.com/event/38176954/",
+      "section": "play",
+      "source": "douban-events",
+      "source_name": "豆瓣同城·北京本周",
+      "summary": "",
+      "text": "",
+      "time": "",
+      "title": "【明星场】开心麻花爆笑奇谈大戏《开心聊斋·三生PLUS》"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2026-12-12",
+      "id": "trial-ff8a7f3967da63d3753a",
+      "image": "https://cdn5.telesco.pe/file/PpvBo-hnyQFhrF989UHa4ESPBtmBY6BPLmESKgpAdJ3chBiTfLAUL1ETBY9rjNT4y6Iag1RRJ3AjJK3Pe7_pZ8PYaBmaLQFLbNRpOP1l-TnsfUNuahtPBtKNhcZbTS_E9Z3Egw1cXAcjhi8LHq5WoZCcohdEMsHzjB4qpedFDLCSUm6kNIBPYo5F2oFRk1z1AwjhyUXuliGeJg8x8sNdgALrahx3SakXYHBXk3Xr_gJSxKziyB2gIRvASGI0RRzPfXXmGOiRr5tJWPZDUL-Zn1v4KCK4b0MxdXjJcxnPZ2IHVG_kgRwZgP2gDADYPSr8QkGWMGyD_XBLW7Kb-_xXRQ.jpg",
+      "link": "https://t.me/Apps_Share/1894",
+      "section": "play",
+      "source": "Apps_Share",
+      "source_name": "iOS 限免 & 降价",
+      "summary": "标签： 内购限免、娱乐、工具\n\n备注： iOS≥17.0，2天未更\n\n推荐： by @lockcp\n\n链接： 今日第10款软件 下载链接\n\n群组： @Appshare_Group · 投稿",
+      "text": "标签： 内购限免、娱乐、工具\n\n备注： iOS≥17.0，2天未更\n\n推荐： by @lockcp\n\n链接： 今日第10款软件 下载链接\n\n群组： @Appshare_Group · 投稿",
+      "time": "2026-12-12T11:31:51+00:00",
+      "title": "标签： 内购限免、娱乐、工具"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2026-12-12",
+      "id": "trial-4ca6bf9e1449b53119f6",
+      "image": "https://cdn5.telesco.pe/file/nQHJC1GgzarQUYQyrtndcHarnKg7wzPavM1eR8skRIbModzm0wrbT7EDhpWO0mc-yNrrfaYKp8hn83N6AFWtuyd-oXhKdpzOxWrZWnr_S0zP1-VH8w7aZm_e_wvZfekggapw33_F8WcfZiLMBanESp9Ln_N7DOiDmtACUIrChn-bkIzcdED0ig16iJJDoMPC0THAv9_EiFt8dWZTvMHCfMfA4ae39TaSgiecThwFMGQwA4sb-sdhX2v49KZXLoLfNxF6OOzMwocD-Jtn3OjjAT0gOvft76wmFuUxQuZxR0kWOvHxuPVoTx_IRQm2TtFzgwk4uYsqnt59CVZI8UpVmA.jpg",
+      "link": "https://t.me/Apps_Share/1893",
+      "section": "play",
+      "source": "Apps_Share",
+      "source_name": "iOS 限免 & 降价",
+      "summary": "标签： 内购兑换、效率、工具\n\n备注： iOS≥27.0，1天未更\n\n推荐： 点此兑换，界面语言暂未支持中文\n\n链接： 今日第9款软件 下载链接\n\n群组： @Appshare_Group · 投稿",
+      "text": "标签： 内购兑换、效率、工具\n\n备注： iOS≥27.0，1天未更\n\n推荐： 点此兑换，界面语言暂未支持中文\n\n链接： 今日第9款软件 下载链接\n\n群组： @Appshare_Group · 投稿",
+      "time": "2026-12-12T11:08:08+00:00",
+      "title": "标签： 内购兑换、效率、工具"
+    },
+    {
       "category": "游戏",
       "day": "2026-12-12",
       "id": "trial-a1d252c9a1fcfc5754dd",
