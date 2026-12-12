@@ -1,6 +1,48 @@
 {
   "messages": [
     {
+      "category": "看展活动",
+      "day": "",
+      "id": "trial-ebf821479470e2d9fcdc",
+      "image": "",
+      "link": "https://www.douban.com/event/38227793/",
+      "section": "play",
+      "source": "douban-events",
+      "source_name": "豆瓣同城·北京本周",
+      "summary": "",
+      "text": "",
+      "time": "",
+      "title": "动画《三体短篇集：平行之境》超前观影会+主创映后"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2026-12-12",
+      "id": "trial-d62e40d32e5a503faa50",
+      "image": "https://cdn5.telesco.pe/file/cX3QrX93YVQSp7ym5YBk7UNqDhWTWiSWlpL9QqGE_9XjDY-XsL_sA-nqKNFvu6GtHrEPbABgVrJai2s9KGdEV_PLEHeXf6gc2qOl7IC6KcWrsug3WjhoNQC-MjnpY_KGvjuMZlVmMM53IZGEW1oo5l4SuFQST0GG7THS-JmOyaKf0Js3UJWQgVs8FhKT2qTbqVwvIRrg0l5ULPeWWaRa-Sn4uoHzb0SR0ggVRU5bCBdFbAsi-lhSyI9qHBf76UIVGFtYhycGXZmEqTkK7MFpWLO2QDba3zERFp1xD2ZspVEt5cWysauuE6yO4-YWZ7oVlTJg1Xt61rh7thkVSKNJCA.jpg",
+      "link": "https://t.me/sspai/14977",
+      "section": "play",
+      "source": "sspai",
+      "source_name": "TG 少数派",
+      "summary": "#随机漫步 · 2024-02-01\n当《原神》不再启动：聊聊我的二次元游戏观察与思考\n作者：divingdove\n如何评价《原神》？我不得不考虑很多角度、很多标准，对言语一再地斟酌，如今我只能说，它仍然是一款优秀的游戏，并且呈现出了现象级的影响力。如何评价现今手游的一系列商法，我想要痛斥，但到头来不过叹一句可惜。",
+      "text": "#随机漫步 · 2024-02-01\n当《原神》不再启动：聊聊我的二次元游戏观察与思考\n作者：divingdove\n如何评价《原神》？我不得不考虑很多角度、很多标准，对言语一再地斟酌，如今我只能说，它仍然是一款优秀的游戏，并且呈现出了现象级的影响力。如何评价现今手游的一系列商法，我想要痛斥，但到头来不过叹一句可惜。",
+      "time": "2026-12-12T04:30:51+00:00",
+      "title": "#随机漫步 · 2024-02-01"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2026-12-12",
+      "id": "trial-31d0aca7379b13092cc8",
+      "image": "https://cdn5.telesco.pe/file/szpQeXL8TPbFmP5Jfl3491CJCGAfB6XZm-FvIAxvtTQ9l_GyqG3KfEYm390GCTjq35XW5HMMS2xnwUzLxSRP2CUj_vnWg3RCqHGcmbOLJpzW5VmEJ_JABZBL75LQzzUG4jFSFoHdn7HTLnijHR5n4IWxtpfBp5BkXtIiK_IORsccECamV3Xo_hNIfuDM481yXMajtSOiQ22jdW3LJQZbEsg9wWCcz-HYMkj4C6B0mVNwS0Pek10RULPmXGbI8OYzlrQu5qF2AxaoJ_MoRQzgnAFzLtaDfJ0u3B1ZfyZJ5EGcIEB4LfKXr-9Azupa1rlOsTAXrsX8DrYynDA_RGzvew.jpg",
+      "link": "https://t.me/Apps_Share/1890",
+      "section": "play",
+      "source": "Apps_Share",
+      "source_name": "iOS 限免 & 降价",
+      "summary": "标签： 内测分享、远程控制、智能助手、效率工具\n\n备注： TestFlight常会限制加入名额，请尽快加入\n\n链接： 今日第6款软件 下载链接\n\n群组： @Appshare_Group · 投稿",
+      "text": "标签： 内测分享、远程控制、智能助手、效率工具\n\n备注： TestFlight常会限制加入名额，请尽快加入\n\n链接： 今日第6款软件 下载链接\n\n群组： @Appshare_Group · 投稿",
+      "time": "2026-12-12T04:14:19+00:00",
+      "title": "标签： 内测分享、远程控制、智能助手、效率工具"
+    },
+    {
       "category": "软件与 App",
       "day": "2026-12-12",
       "id": "trial-122512dc498fd3b9e465",
