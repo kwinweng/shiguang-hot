@@ -97,14 +97,14 @@ class SiteBrowserTests(unittest.TestCase):
         self.page.wait_for_selector('#app:not([aria-busy])')
         self.page.wait_for_timeout(150)
 
-    def swipe(self, x0, y0, x1, y1, steps=8):
+    def swipe(self, x0, y0, x1, y1, steps=8, *, cancel=False):
         cdp = self.context.new_cdp_session(self.page)
         cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x0, 'y': y0}]})
         for i in range(1, steps + 1):
             cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [
                 {'x': x0 + (x1 - x0) * i / steps, 'y': y0 + (y1 - y0) * i / steps}]})
             self.page.wait_for_timeout(16)
-        cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+        cdp.send('Input.dispatchTouchEvent', {'type': 'touchCancel' if cancel else 'touchEnd', 'touchPoints': []})
         self.page.wait_for_timeout(500)
 
     def channel_index(self):
@@ -1577,12 +1577,13 @@ class SiteBrowserTests(unittest.TestCase):
         """与 rebang.site.builder.merge_items 相同：先按 id 升序，再稳定地按发布时间倒序。"""
         return sorted(sorted(rows, key=lambda r: str(r['id'])), key=site._sort_key, reverse=True)
 
-    def blogger_fixture(self, x_count=34, weibo_count=34, same_time=False, built_at=None):
-        """发布格式的合成分页（发布端排序、site.paginate 切页），两个平台同名同 handle，含跨页重复。"""
+    def blogger_fixture(self, x_count=34, weibo_count=34, same_time=False, built_at=None, *, platform_counts=None):
+        """发布格式的合成分页（发布端排序、site.paginate 切页），各平台同名同 handle，含跨页重复。"""
         built_at = built_at or self.built_at()
         paths = {}
         platforms, preview, ids = [], [], {}
-        for platform, name, count, offset in [('x', 'X', x_count, 0), ('weibo', '微博', weibo_count, 1)]:
+        counts = platform_counts or [('x', 'X', x_count), ('weibo', '微博', weibo_count)]
+        for offset, (platform, name, count) in enumerate(counts):
             rows = []
             for n in range(count):
                 handle = 'other' if n == 4 else 'shared'
@@ -1639,6 +1640,146 @@ class SiteBrowserTests(unittest.TestCase):
 
     def blogger_ids(self):
         return self.page.locator('#bloggerList .tweet').evaluate_all('es => es.map(e => e.dataset.id)')
+
+    def open_blogger_swipe_fixture(self):
+        data = self.blogger_fixture(platform_counts=[('telegram', '电报', 6), ('x', 'X', 18), ('blog', '博客', 6)])
+        data['blogger/x/all/page-1.json']['items'][0]['blogger']['media'] = [
+            {'type': 'image', 'url': f'https://img.test/p{n}.png'} for n in range(2)
+        ]
+        self.use_blogger_fixture(data)
+        self.open_blogger()
+        self.select_blogger_platform('x')
+
+    def select_blogger_platform(self, platform):
+        self.page.locator(f'#platChips [data-plat={platform}]').click()
+        self.page.locator(f'#bloggerList .tweet[data-id="{platform}:00"]').wait_for()
+
+    def assert_blogger_platform(self, platform):
+        chip = self.page.locator('#platChips [aria-pressed=true]')
+        self.assertEqual(chip.count(), 1)
+        self.assertEqual(chip.get_attribute('data-plat'), platform)
+        self.assertIn('on', chip.get_attribute('class').split())
+        self.assertEqual(self.page.locator('#bloggerList').get_attribute('data-plat'), platform)
+
+    def test_blogger_swipe_selects_one_neighbor_and_matches_click(self):
+        self.open_blogger_swipe_fixture()
+        for platform, x0, x1 in [('blog', 340, 44), ('telegram', 44, 340)]:
+            with self.subTest(platform=platform):
+                self.select_blogger_platform(platform)
+                clicked_ids = self.blogger_ids()
+                self.assertEqual(clicked_ids, [f'{platform}:{n:02}' for n in range(6)])
+                self.select_blogger_platform('x')
+                self.swipe(x0, 180, x1, 180)
+                self.assert_blogger_platform(platform)
+                self.assertEqual(self.blogger_ids(), clicked_ids)
+                self.assertFalse(self.page.locator('#articleView').is_visible())
+
+    def test_blogger_swipe_traverses_empty_platform_in_both_directions(self):
+        self.use_blogger_fixture(self.blogger_fixture(platform_counts=[
+            ('telegram', '电报', 6), ('x', 'X', 0), ('blog', '博客', 6),
+        ]))
+        self.open_blogger()
+        for start, end, x0, x1 in [('telegram', 'blog', 322, 63), ('blog', 'telegram', 63, 322)]:
+            with self.subTest(start=start):
+                self.select_blogger_platform(start)
+                self.swipe(x0, 180, x1, 180)
+                self.assert_blogger_platform('x')
+                self.assertTrue(self.page.locator('#bloggerList .empty-plat').is_visible())
+                self.assertEqual(self.blogger_ids(), [])
+                self.assertTrue(self.page.evaluate(
+                    'x => document.elementFromPoint(x, 435).matches("#view-blogger .sub")', x0))
+                self.swipe(x0, 435, x1, 435)
+                self.assert_blogger_platform(end)
+                self.assertEqual(self.blogger_ids(), [f'{end}:{n:02}' for n in range(6)])
+
+    def test_blogger_platform_chips_scroll_without_switching_platform(self):
+        self.use_blogger_fixture(self.blogger_fixture(platform_counts=[
+            ('telegram', '电报', 6), ('x', 'X', 6), ('blog', '博客', 6), ('jike', '即刻', 0),
+            ('weibo', '微博', 0), ('wechat', '公众号', 0), ('youtube', '油管', 0),
+        ]))
+        self.open_blogger()
+        self.select_blogger_platform('x')
+        chips = self.page.locator('#platChips')
+        before = chips.evaluate('e => e.scrollLeft')
+        y = chips.evaluate('e => e.getBoundingClientRect().top + e.clientHeight / 2')
+        self.swipe(322, y, 63, y)
+        self.assertGreater(chips.evaluate('e => e.scrollLeft'), before)
+        self.assert_blogger_platform('x')
+
+    def test_blogger_swipe_stops_at_first_and_last_chip(self):
+        self.open_blogger_swipe_fixture()
+        self.page.locator('#platChips [data-plat=all]').click()
+        self.page.locator('#bloggerList .tweet').first.wait_for()
+        self.swipe(45, 180, 340, 180)
+        self.assert_blogger_platform('all')
+        self.select_blogger_platform('blog')
+        self.swipe(340, 180, 45, 180)
+        self.assert_blogger_platform('blog')
+
+    def test_blogger_steep_diagonal_swipe_still_scrolls_the_list(self):
+        self.open_blogger_swipe_fixture()
+        self.swipe(225, 565, 115, 235)
+        self.assert_blogger_platform('x')
+        self.assertGreater(self.page.locator('#view-blogger .sub').evaluate('e => e.scrollTop'), 0)
+
+    def test_blogger_short_or_cancelled_swipe_does_not_select(self):
+        self.open_blogger_swipe_fixture()
+        self.swipe(225, 180, 170, 180)
+        self.assert_blogger_platform('x')
+        self.swipe(225, 180, 85, 180, cancel=True)
+        self.assert_blogger_platform('x')
+        self.assertFalse(self.page.locator('#articleView').is_visible())
+
+    def test_blogger_long_press_still_opens_card_menu(self):
+        self.open_blogger_swipe_fixture()
+        self.long_press(self.page.locator('#bloggerList .tweet .b-text').first)
+        self.assertTrue(self.page.locator('#cardMenu.on').is_visible())
+        self.assert_blogger_platform('x')
+
+    def test_blogger_gallery_keeps_its_own_swipe(self):
+        self.open_blogger_swipe_fixture()
+        cell = self.page.locator('#bloggerList .media-grid .cell').first
+        box = cell.bounding_box()
+        y = box['y'] + box['height'] / 2
+        self.swipe(box['x'] + 30, y, 300, y)
+        self.assert_blogger_platform('x')
+        cell.tap()
+        self.page.locator('#zoomView.on').wait_for()
+        self.assertEqual(self.page.locator('#zoomCount').inner_text(), '1 / 2')
+        self.swipe(300, 400, 80, 400)
+        self.assertEqual(self.page.locator('#zoomCount').inner_text(), '2 / 2')
+        self.assert_blogger_platform('x')
+
+    def test_blogger_platform_swipe_leaves_screen_edge_touch_unclaimed(self):
+        self.open_blogger_swipe_fixture()
+        self.page.evaluate("""window.edgeMoves = [];
+            window.addEventListener('touchmove', e => window.edgeMoves.push(e.defaultPrevented));""")
+        for x0, x1 in [(12, 250), (378, 140)]:
+            self.swipe(x0, 180, x1, 180)
+            self.assert_blogger_platform('x')
+        moves = self.page.evaluate('window.edgeMoves')
+        self.assertTrue(moves)
+        self.assertFalse(any(moves))
+
+    def test_blogger_account_and_article_back_keep_the_platform(self):
+        self.open_blogger_swipe_fixture()
+        self.swipe(320, 180, 70, 180)
+        self.assert_blogger_platform('blog')
+        first = self.page.locator('#bloggerList .tweet[data-id="blog:00"]')
+        first.locator('.bl-name').tap()
+        profile = self.page.locator('#blProfile')
+        profile.get_by_text('shared', exact=True).wait_for()
+        self.swipe(80, 255, 310, 255)
+        self.assertTrue(profile.is_visible())
+        self.assert_blogger_platform('blog')
+        first.locator('[data-bl-item]').tap()
+        self.page.locator('#articleView.on').wait_for()
+        self.swipe(12, 300, 230, 300)
+        self.page.locator('#articleView').wait_for(state='hidden')
+        self.assertTrue(profile.is_visible())
+        self.page.locator('[data-bl-back]').tap()
+        self.assertFalse(profile.is_visible())
+        self.assert_blogger_platform('blog')
 
     def test_blogger_all_merges_pages_in_stable_order_without_repeats(self):
         data = self.blogger_fixture()

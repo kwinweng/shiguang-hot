@@ -1701,8 +1701,8 @@
        1. 详情页：从屏幕左边缘 24px 内开始往右滑 → 返回；其余横滑 → 上一条 / 下一条（详情页里没有频道和 banner 横滑）。
        2. banner 区域里横滑 → 只翻 banner（bindHSwipe，换频道不接手）。
        3. 横向可滚的条（平台图标、日期、人物、热搜 tab）→ 原生横滚，谁也不接手。
-       4. 「左右」模式的频道长流 → 横滑只换频道（跳到上一个/下一个频道的开头）；「上下」模式横滑什么也不做。
-       5. 卡片没有横滑动作（2026-11-16 22:47 阿欢：去掉左滑收藏/右滑分享）。收藏、分享等一律长按卡片弹菜单，频道/博主/收藏/热搜/搜索结果都一样。
+       4. 频道长流、博主平台列表 → 横滑只切到相邻频道或平台。博主列表给屏幕边缘、配图和个人页保留原手势。
+       5. 收藏、分享等一律长按卡片弹菜单，频道/博主/收藏/热搜/搜索结果都一样。
        6. 竖向：列表已在最顶上且往下拉 → 下拉刷新；否则正常滚动。
        7. 长按卡片 0.5 秒且手指几乎没动（< 8px）→ 卡片菜单（收藏/分享/复制链接/打开原文）；之后的点击不再打开详情。
        8. 底栏同一个按钮 0.35 秒内点两下 → 当前页回到顶部（点一下照常切页）。 */
@@ -1861,9 +1861,12 @@
     const tableScroll = inArticle && target.closest('.b-table-scroll');
     // 「另有 N 个来源」折叠控件与互动栏按钮不算卡片长按区域：按住不弹卡片菜单
     const card = !inArticle && !target.closest('[data-dup], #bloggerList button, .act-bar button') ? target.closest(CARD_SEL) : null;
+    const bloggerPlat = !person && t.clientX > EDGE && t.clientX < window.innerWidth - EDGE &&
+      target.closest('#view-blogger .sub') && !target.closest('.media-grid') ? plat : null;
     g = {x0: t.clientX, y0: t.clientY, x: t.clientX, y: t.clientY, t0: performance.now(), axis: null, target, card,
       inArticle, edge: inArticle && t.clientX <= EDGE,
       hscroll: !!target.closest(HSCROLL_SEL) || !!(tableScroll && tableScroll.scrollWidth > tableScroll.clientWidth),
+      bloggerPlat,
       lrChannels: !!target.closest('.feed-root.lr'), scroller: target.closest(SCROLLER_SEL), kind: null, long: null};
     if (card) g.long = setTimeout(() => { if (g && !g.axis) { g.kind = 'menu'; suppressClickUntil = performance.now() + 60000; if (navigator.vibrate) navigator.vibrate(10); card.classList.add('press'); setTimeout(() => card.classList.remove('press'), MOTION.slow); openMenu(card, null, {x: g.x, y: g.y}); } }, LONG_MS);
   }
@@ -1879,7 +1882,8 @@
       if (g.axis === 'x') {
         if (g.inArticle) g.kind = g.edge && dx > 0 ? 'back' : (g.hscroll ? null : 'step');                       // 规则 1
         else if (g.hscroll) g.kind = null;                                                                         // 规则 2–3
-        else if (g.lrChannels) g.kind = 'chswipe';                                                                 // 规则 4（规则 5：卡片不接横滑）
+        else if (g.lrChannels) g.kind = 'chswipe';                                                                 // 规则 4
+        else if (g.bloggerPlat) g.kind = 'blswipe';
       } else if (dy > 0 && g.scroller && g.scroller.scrollTop <= 0 && !g.inArticle && canRefresh()) {
         g.kind = 'pull';  // 首屏还在加载时，不提示用户松开刷新
       }
@@ -1893,7 +1897,7 @@
       setPtr(true, g.pull > PULL_GO ? '松开刷新' : '下拉刷新', false);
     }
   }
-  function onTouchEnd() {
+  function onTouchEnd(e) {
     if (!g) return;
     clearTimeout(g.long);
     const s0 = g; g = null;
@@ -1923,6 +1927,14 @@
       root.style.transition = MOTION.tr('transform', MOTION.fast); root.style.transform = '';
       setTimeout(() => { root.style.transition = ''; }, MOTION.fast + 10);
       if (Math.abs(dx) >= CH_SWIPE) jumpChannel(curCh + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+    } else if (s0.kind === 'blswipe') {
+      if (e.type === 'touchcancel' || currentView() !== 'blogger' || articleOpen || person || plat !== s0.bloggerPlat) return;
+      suppressClickUntil = performance.now() + 300;
+      if (Math.abs(dx) < CH_SWIPE) return;
+      const filters = bloggerFilters();
+      const i = filters.findIndex(p => p.id === plat);
+      const next = filters[i + (dx < 0 ? 1 : -1)];
+      if (i >= 0 && next) pickPlat(next.id);
     } else if (s0.kind === 'pull') {
       const el = s0.scroller; const go = (s0.pull || 0) > PULL_GO;
       el.style.transition = MOTION.tr('transform', MOTION.slow); el.style.transform = 'translateY(0)';
