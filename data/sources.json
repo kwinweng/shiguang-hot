@@ -27651,8 +27651,24 @@
     },
     {
       "id": "tnews365",
-      "last_update": "2026-12-11T23:46:34+08:00",
+      "last_update": "2026-12-12T09:55:03+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-12",
+          "hot": false,
+          "hour": "2026-12-12 09:00",
+          "id": "e8e9bc15c059d74c6ba6",
+          "image": "",
+          "link": "https://t.me/tnews365/35864",
+          "source": "tnews365",
+          "source_name": "竹新社",
+          "summary": "枪手被一名持枪路人击毙。警方认为此事是针对穆斯林社区的袭击。\n（ABC）",
+          "text": "枪手被一名持枪路人击毙。警方认为此事是针对穆斯林社区的袭击。\n（ABC）",
+          "time": "2026-12-12T09:55:03+08:00",
+          "title": "美国威斯康星州密尔沃基市一个伊斯兰中心12月11日下午发生枪击事件，造成1人死亡、1人受伤",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-11",
@@ -30727,10 +30743,10 @@
         }
       ],
       "name": "竹新社",
-      "seven_day_count": 18,
+      "seven_day_count": 19,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/tnews365"
     },
@@ -80882,7 +80898,7 @@
         {
           "category": "科技",
           "day": "2026-11-12",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-12 15:00",
           "id": "94cdf1cf57150680c19b",
           "image": "",
@@ -90242,7 +90258,7 @@
           "hot": false,
           "hour": "2026-11-28 09:00",
           "id": "765a148e10d042dae228",
-          "image": "media/freechinese/113620_1.webp",
+          "image": "",
           "link": "https://t.me/freechinese/113620",
           "source": "freechinese",
           "source_name": "FREE 中文",
@@ -111372,7 +111388,7 @@
           "hot": false,
           "hour": "2026-11-28 10:00",
           "id": "46625db74be1607c7919",
-          "image": "media/pelosi3/30498_1.webp",
+          "image": "",
           "link": "https://t.me/pelosi3/30498",
           "source": "pelosi3",
           "source_name": "敏感经济信息分享",
@@ -134936,8 +134952,40 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-12T03:04:01+08:00",
+      "last_update": "2026-12-12T10:04:45+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-12",
+          "hot": false,
+          "hour": "2026-12-12 10:00",
+          "id": "ab69baa9d4dc368a0d65",
+          "image": "media/zaihuapd/45726_1.webp",
+          "link": "https://t.me/zaihuapd/45726",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "OpenFreeMap 于 12 月 10 日称，自 2024 年 9 月收到首笔一次性赞助以来，GitHub Sponsors 将约 5400 美元赞助款计为手续费。个人赞助逾 4200 美元，分文未到账；一笔 1000 美元的机构赞助仅到账 60 美元，恰好等于手续费。\n\nOpenFreeMap 已提交支持工单，并建议用户在问题解决前改用月度赞助。\n\nHyperknot\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "OpenFreeMap 于 12 月 10 日称，自 2024 年 9 月收到首笔一次性赞助以来，GitHub Sponsors 将约 5400 美元赞助款计为手续费。个人赞助逾 4200 美元，分文未到账；一笔 1000 美元的机构赞助仅到账 60 美元，恰好等于手续费。\n\nOpenFreeMap 已提交支持工单，并建议用户在问题解决前改用月度赞助。\n\nHyperknot\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-12T10:04:45+08:00",
+          "title": "OpenFreeMap 称 GitHub 搞反赞助分成比例抽走大头",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-12",
+          "hot": false,
+          "hour": "2026-12-12 09:00",
+          "id": "ac30d8cfb7503ae3d2e6",
+          "image": "media/zaihuapd/45725_1.webp",
+          "link": "https://t.me/zaihuapd/45725",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "🍏 iOS 27.2 沙盒逃逸漏洞被公开（含 27.3 beta） forcequitOS 于 11 月 8 日发布零日沙盒逃逸 PoC worse_query，支持 iOS 26.0–26.7.2 及 27.2（含 27.3 beta），可访问系统路径并修改应用数据。该漏洞为 bad_query 继任者，需配置 App Group，作者强调仅供开发研究，与越狱无关。 虽然已提交苹果审核，但尚未封堵。社区迅速跟进，出现 GestaltX 等基于此的工具。请用户注意安全风险。 @forcequitOS…",
+          "text": "🍏 iOS 27.2 沙盒逃逸漏洞被公开（含 27.3 beta） forcequitOS 于 11 月 8 日发布零日沙盒逃逸 PoC worse_query，支持 iOS 26.0–26.7.2 及 27.2（含 27.3 beta），可访问系统路径并修改应用数据。该漏洞为 bad_query 继任者，需配置 App Group，作者强调仅供开发研究，与越狱无关。 虽然已提交苹果审核，但尚未封堵。社区迅速跟进，出现 GestaltX 等基于此的工具。请用户注意安全风险。 @forcequitOS…",
+          "time": "2026-12-12T09:13:38+08:00",
+          "title": "🍏 iOS 27.2 沙盒逃逸漏洞被公开（含 27.3 beta） forcequitOS 于 11 月 8 日发布零日沙盒逃逸 PoC worse_query，支持 iO…",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-12",
@@ -156140,10 +156188,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 130,
+      "seven_day_count": 132,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 4,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -161740,8 +161788,24 @@
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-12T09:00:04+08:00",
+      "last_update": "2026-12-12T09:32:16+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-12",
+          "hot": false,
+          "hour": "2026-12-12 09:00",
+          "id": "317d53cf53e56ce6e51d",
+          "image": "media/OneMillion_AI/6567_1.webp",
+          "link": "https://t.me/OneMillion_AI/6567",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "Meta 首席 AI 官 Alexandr Wang 公布个人 AI Agent 评测基准 PSIVal，检验 AI 在数周到数月里替人办事的能力。首批自测了 5 款 Muse 模型，最强的 Muse Wonder Full 在 37 个场景中平均通过率只有 27.6%。按官方标价算，它跑完一轮平均要花 23 美元。\n\n传统评测大多让环境保持静止，丢单道题目看结果。PSIVal 换成了持续运转的模拟世界，涵盖管 3 个月少儿足球队、跨城照看老人和冬天控温等日常事务。时间会随推理照常推进，亲友和机构按各自作息行动，连线下对话的新情况也不会主动告知 Agent。\n\n拉长时间线后，模型最大的短板是不稳定。统一用 256K 上下文、每题跑 5 轮，Muse Wonder Full 在 51.4% 的场景里至少过 1 次。但 5 轮全过的只有 5.4%，单轮最长会把上下文撑满 38 次，早先的细节很容易漏掉。\n\nMeta 称，模型查资料和算账很少出错，真正丢分的是日常判断力。常见失误包括把沉默当同意、提前花光预算、漏看旧消息间接泄露隐私，或提过一次待办就忘了跟进。反复追问打扰用户也会扣分。\n\n评",
+          "text": "Meta 首席 AI 官 Alexandr Wang 公布个人 AI Agent 评测基准 PSIVal，检验 AI 在数周到数月里替人办事的能力。首批自测了 5 款 Muse 模型，最强的 Muse Wonder Full 在 37 个场景中平均通过率只有 27.6%。按官方标价算，它跑完一轮平均要花 23 美元。\n\n传统评测大多让环境保持静止，丢单道题目看结果。PSIVal 换成了持续运转的模拟世界，涵盖管 3 个月少儿足球队、跨城照看老人和冬天控温等日常事务。时间会随推理照常推进，亲友和机构按各自作息行动，连线下对话的新情况也不会主动告知 Agent。\n\n拉长时间线后，模型最大的短板是不稳定。统一用 256K 上下文、每题跑 5 轮，Muse Wonder Full 在 51.4% 的场景里至少过 1 次。但 5 轮全过的只有 5.4%，单轮最长会把上下文撑满 38 次，早先的细节很容易漏掉。\n\nMeta 称，模型查资料和算账很少出错，真正丢分的是日常判断力。常见失误包括把沉默当同意、提前花光预算、漏看旧消息间接泄露隐私，或提过一次待办就忘了跟进。反复追问打扰用户也会扣分。\n\n评测还设了每周 5 到 25 美元的算力限额，用光后 Agent 停摆到下周，模拟世界照常运转。冬季控温测试里，Muse Spark 1.3 每周初高频调温，很快烧光额度导致室温失控。更大的 Muse Wonder 吃亏一次后，会主动放宽温控区间、减少巡检来省算力。\n\n为防后训练摸透考题套路，Meta 将 PSIVal 的场景、评分器和日志全部封闭保存。连自家模型训练团队和内部 Agent 都不准接触这套题库。目前首批数据只测了 Meta 自家模型，尚未接入外部竞品。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-12T09:32:16+08:00",
+          "title": "Meta发布个人Agent长周期评测，最强自研模型自测通过率仅27.6%",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-12",
@@ -171041,7 +171105,7 @@
         {
           "category": "科技",
           "day": "2026-11-12",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-12 09:00",
           "id": "f4b0190de875f98070b4",
           "image": "",
@@ -177184,10 +177248,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 137,
+      "seven_day_count": 138,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 6,
+      "today_count": 7,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
@@ -179856,8 +179920,24 @@
     },
     {
       "id": "AwesomeChatGPT",
-      "last_update": "2026-12-06T11:18:00+08:00",
+      "last_update": "2026-12-12T09:24:28+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-12",
+          "hot": false,
+          "hour": "2026-12-12 09:00",
+          "id": "e9a4525c161754895a74",
+          "image": "media/AwesomeChatGPT/3281_1.webp",
+          "link": "https://t.me/AwesomeChatGPT/3281",
+          "source": "AwesomeChatGPT",
+          "source_name": "ChatGPT 精选",
+          "summary": "OpenAI 正式发布新一代旗舰模型 GPT-6.3 Astra，在编程、视觉设计及专业工作等领域实现多项升级。\n\n额度与定价\n\nGPT-6.3 Astra即日起在 ChatGPT 和 Codex 中向付费用户逐步开放，其中 Plus、Pro 和 Business 用户的使用额度增至上一代的 3 倍。\n\nAPI 定价保持不变，标准模式和Fast模式的速度均提升 25%。\n\n原生音视频理解能力\n\nGPT-6.3 Astra 首次具备原生音视频理解能力，可直接识别说话者的语气变化、背景声音及视频中的细微动作，并理解声音与画面之间的关联。\n\n在官方演示中，该模型仅凭一段由 AI 生成的单机位网球比赛视频，便能结合击球声和球员动作，重建网球的三维运动轨迹。\n\nOpenAI 还在 Codex 和 Responses API 中引入了全新的“持续模式”，允许模型独立执行复杂任务数小时，部分任务甚至可持续超过 24 小时。\n\n测试与得分\n\n据官方公布的内部测试结果，在一组高难度数学研究问题上，GPT-6.3 Astra 在持续模式（persistent mode）下的得分达到 78.5%，高于最高推",
+          "text": "OpenAI 正式发布新一代旗舰模型 GPT-6.3 Astra，在编程、视觉设计及专业工作等领域实现多项升级。\n\n额度与定价\n\nGPT-6.3 Astra即日起在 ChatGPT 和 Codex 中向付费用户逐步开放，其中 Plus、Pro 和 Business 用户的使用额度增至上一代的 3 倍。\n\nAPI 定价保持不变，标准模式和Fast模式的速度均提升 25%。\n\n原生音视频理解能力\n\nGPT-6.3 Astra 首次具备原生音视频理解能力，可直接识别说话者的语气变化、背景声音及视频中的细微动作，并理解声音与画面之间的关联。\n\n在官方演示中，该模型仅凭一段由 AI 生成的单机位网球比赛视频，便能结合击球声和球员动作，重建网球的三维运动轨迹。\n\nOpenAI 还在 Codex 和 Responses API 中引入了全新的“持续模式”，允许模型独立执行复杂任务数小时，部分任务甚至可持续超过 24 小时。\n\n测试与得分\n\n据官方公布的内部测试结果，在一组高难度数学研究问题上，GPT-6.3 Astra 在持续模式（persistent mode）下的得分达到 78.5%，高于最高推理强度（Max）模式下的 67.3%。\n\nvia 匿名\n\n🗒 标签:OpenAI\n📢 频道: @GodlyNews1\n🤖 投稿: @GodlyNewsBot",
+          "time": "2026-12-12T09:24:28+08:00",
+          "title": "OpenAI 发布 GPT-6.3 Astra，首次支持原生音视频理解，新增持续推理强度，单次任务可持续超 24 小时",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-06",
@@ -179896,7 +179976,7 @@
           "hot": true,
           "hour": "2026-11-28 09:00",
           "id": "bd31bb00236a7676370f",
-          "image": "media/AwesomeChatGPT/3278_1.webp",
+          "image": "",
           "link": "https://t.me/AwesomeChatGPT/3278",
           "source": "AwesomeChatGPT",
           "source_name": "ChatGPT 精选",
@@ -180052,10 +180132,10 @@
         }
       ],
       "name": "ChatGPT 精选",
-      "seven_day_count": 1,
+      "seven_day_count": 2,
       "stale_hours": 24.0,
-      "status": "stale",
-      "today_count": 0,
+      "status": "ok",
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/AwesomeChatGPT"
     }
