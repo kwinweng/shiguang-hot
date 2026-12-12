@@ -1,6 +1,128 @@
 {
   "hours": [
     {
+      "hour": "2026-12-12 12:00",
+      "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-12",
+          "hot": false,
+          "hour": "2026-12-12 12:00",
+          "id": "13b131b06507b24e4e65",
+          "image": "media/OneMillion_AI/6571_1.webp",
+          "link": "https://t.me/OneMillion_AI/6571",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "为庆祝 OpenAI 成立 11 周年及 GPT-6.3 Astra 发布，OpenAI 产品负责人 Tibo 宣布再次重置使用额度，目前确认重置生效。\n\n值得一提的是，GPT-6.3 Astra 在付费套餐中的可用量达到此前 Astra 系列模型的 3 倍。\n\nTibo 还特意选在美国当地时间 12 月 11 日上午 11:11 发布消息，庆祝 OpenAI 的 11 岁生日。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "text": "为庆祝 OpenAI 成立 11 周年及 GPT-6.3 Astra 发布，OpenAI 产品负责人 Tibo 宣布再次重置使用额度，目前确认重置生效。\n\n值得一提的是，GPT-6.3 Astra 在付费套餐中的可用量达到此前 Astra 系列模型的 3 倍。\n\nTibo 还特意选在美国当地时间 12 月 11 日上午 11:11 发布消息，庆祝 OpenAI 的 11 岁生日。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-12T12:05:19+08:00",
+          "title": "OpenAI迎来11周年：Codex使用额度已重置，GPT-6.3 Astra用量增至3倍",
+          "type": "telegram"
+        },
+        {
+          "category": "财经",
+          "day": "2026-12-12",
+          "hot": false,
+          "hour": "2026-12-12 12:00",
+          "id": "3134cde17c7077283ce2",
+          "image": "media/NewlearnerChannel/16237_1.webp",
+          "link": "https://t.me/NewlearnerChannel/16237",
+          "source": "NewlearnerChannel",
+          "source_name": "Newlearnerの自留地",
+          "summary": "💡《一飞周报》每周带你关注科技导向金融市场与周围的价值信息\n\n本周内容（309th）：Notion\n\n💹 市场\n• 美联储路径确认\n• 标普二次下探\n• 黄金上下震荡\n• 收益率出现潜在顶部\n\n📈 股票\n• 博通业绩稳定\n\n👨🏻‍💻 专栏\n• 美联储“鹰派加息”\n.....\n\n《一飞周报》更多地关注股票投资与科技动态。在这个嘈杂的时代，希望能与自留地读者一起传递更多有价值的信息。\n\n频道：@NewlearnerChannel",
+          "text": "💡《一飞周报》每周带你关注科技导向金融市场与周围的价值信息\n\n本周内容（309th）：Notion\n\n💹 市场\n• 美联储路径确认\n• 标普二次下探\n• 黄金上下震荡\n• 收益率出现潜在顶部\n\n📈 股票\n• 博通业绩稳定\n\n👨🏻‍💻 专栏\n• 美联储“鹰派加息”\n.....\n\n《一飞周报》更多地关注股票投资与科技动态。在这个嘈杂的时代，希望能与自留地读者一起传递更多有价值的信息。\n\n频道：@NewlearnerChannel",
+          "time": "2026-12-12T12:03:05+08:00",
+          "title": "NewsEconomicsFinance",
+          "type": "telegram"
+        },
+        {
+          "category": "数码",
+          "day": "2026-12-12",
+          "hot": false,
+          "hour": "2026-12-12 12:00",
+          "id": "4b8c00d5b66b49ffd46a",
+          "image": "",
+          "link": "https://t.me/yxzbp/10343",
+          "source": "yxzbp",
+          "source_name": "严选君综合福利社",
+          "summary": " App Store 限免应用\n枫叶の破解软件分享\n每日更新最新ePub电子书\n折腾IOS内测|限免频道\n公益资源外挂分享\n知识分享官\n热门短剧每日分享\n二手机场流转中心\n这样子取群名惊艳四座\n\n电报优质频道推荐&索引\n互推：@miaomiao333bot",
+          "text": " App Store 限免应用\n枫叶の破解软件分享\n每日更新最新ePub电子书\n折腾IOS内测|限免频道\n公益资源外挂分享\n知识分享官\n热门短剧每日分享\n二手机场流转中心\n这样子取群名惊艳四座\n\n电报优质频道推荐&索引\n互推：@miaomiao333bot",
+          "time": "2026-12-12T12:01:30+08:00",
+          "title": "频道互推群组推荐",
+          "type": "telegram"
+        }
+      ]
+    },
+    {
+      "hour": "2026-12-12 11:00",
+      "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-12",
+          "hot": false,
+          "hour": "2026-12-12 11:00",
+          "id": "87d3a8c7a0d442bb2f8a",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33700",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "美国政府继续收紧对关键技术的管控，针对与量子计算相关的软件及特定设备，提出新的出口限制措施。美商务部周五宣布上述措施，主要针对特定低温计算机设计软件、大型冷却系统，以及量子计算所需的其他关键基础设施。商务部说：“对量子技术和先进半导体技术实施适当管控至关重要，这是为了防止这些技术被用于破坏稳定的军事现代化活动，或者其他涉及国家安全问题的领域。”根据拟议的限制措施，任何人将此类技术出口至美国境外，无论目的地为何处，均须申请出口许可证。新措施定于下周二生效。\n\n—— 联合早报、彭博社",
+          "text": "美国政府继续收紧对关键技术的管控，针对与量子计算相关的软件及特定设备，提出新的出口限制措施。美商务部周五宣布上述措施，主要针对特定低温计算机设计软件、大型冷却系统，以及量子计算所需的其他关键基础设施。商务部说：“对量子技术和先进半导体技术实施适当管控至关重要，这是为了防止这些技术被用于破坏稳定的军事现代化活动，或者其他涉及国家安全问题的领域。”根据拟议的限制措施，任何人将此类技术出口至美国境外，无论目的地为何处，均须申请出口许可证。新措施定于下周二生效。\n\n—— 联合早报、彭博社",
+          "time": "2026-12-12T11:35:22+08:00",
+          "title": "美政府宣布对量子计算技术实施出口管制",
+          "type": "telegram"
+        },
+        {
+          "category": "其他",
+          "day": "2026-12-12",
+          "hot": false,
+          "hour": "2026-12-12 11:00",
+          "id": "ff4d8246800decb7d33e",
+          "image": "",
+          "link": "https://t.me/CE_Observe/44934",
+          "source": "CE_Observe",
+          "source_name": "每日消费电子观察",
+          "summary": "蓝戟 MXM 外形规格 Arc Pro B70 专业显卡首展，面向紧凑型工作站",
+          "text": "蓝戟 MXM 外形规格 Arc Pro B70 专业显卡首展，面向紧凑型工作站",
+          "time": "2026-12-12T11:31:02+08:00",
+          "title": "蓝戟 MXM 外形规格 Arc Pro B70 专业显卡首展，面向紧凑型工作站",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-12",
+          "hot": false,
+          "hour": "2026-12-12 11:00",
+          "id": "97f510a7e16c537412c0",
+          "image": "",
+          "link": "https://t.me/OneMillion_AI/6569",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "Thinking Machines Lab 发布 Inkling 2 Mini Base，开放了此前 Inkling 2 Mini 进行监督微调和强化学习之前的基座模型权重，采用 Apache 2.0 许可证。\n\n与普通聊天模型不同，Base 版没有经过专门的 AI 助手训练。比如问它「法国的首都在哪里」，它可能继续生成一系列地理考题，而非直接回答「巴黎」。因为它在预训练阶段学习的是如何预测下一个 Token，而非如何响应用户指令。\n\n开发者可以在这个基础上重新塑造模型的人格、行为习惯和价值观，训练具有独特性格的虚拟角色，而不必继承原厂设定的助手人格。研究人员也可以借此探索 AI 的哪些行为源于预训练，哪些是在后训练阶段形成的。\n\n目前模型权重已在 Hugging Face 开放下载，开发者也可以通过 Thinking Machines 自家的 Tinker 平台直接进行 LoRA 微调。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "text": "Thinking Machines Lab 发布 Inkling 2 Mini Base，开放了此前 Inkling 2 Mini 进行监督微调和强化学习之前的基座模型权重，采用 Apache 2.0 许可证。\n\n与普通聊天模型不同，Base 版没有经过专门的 AI 助手训练。比如问它「法国的首都在哪里」，它可能继续生成一系列地理考题，而非直接回答「巴黎」。因为它在预训练阶段学习的是如何预测下一个 Token，而非如何响应用户指令。\n\n开发者可以在这个基础上重新塑造模型的人格、行为习惯和价值观，训练具有独特性格的虚拟角色，而不必继承原厂设定的助手人格。研究人员也可以借此探索 AI 的哪些行为源于预训练，哪些是在后训练阶段形成的。\n\n目前模型权重已在 Hugging Face 开放下载，开发者也可以通过 Thinking Machines 自家的 Tinker 平台直接进行 LoRA 微调。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-12T11:09:33+08:00",
+          "title": "Thinking Machines开放264亿参数基座模型，让开发者自由塑造AI人格",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-12",
+          "hot": false,
+          "hour": "2026-12-12 11:00",
+          "id": "ce8f1bae7c4677570e62",
+          "image": "",
+          "link": "https://t.me/CE_Observe/44933",
+          "source": "CE_Observe",
+          "source_name": "每日消费电子观察",
+          "summary": "叠甲龙",
+          "text": "叠甲龙",
+          "time": "2026-12-12T11:09:28+08:00",
+          "title": "OpenAI 奥尔特曼直言“大家对 6.2 系列 AI 有些不满”，时隔 24 天火速迭代补课",
+          "type": "telegram"
+        }
+      ]
+    },
+    {
       "hour": "2026-12-12 10:00",
       "messages": [
         {
@@ -288,7 +410,7 @@
         {
           "category": "国际",
           "day": "2026-12-12",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-12 08:00",
           "id": "ac4f94cd7e1e97dfdfe7",
           "image": "",
@@ -37382,7 +37504,7 @@
           "hot": false,
           "hour": "2026-11-28 11:00",
           "id": "9142c5f80ff3c5b110a0",
-          "image": "media/OneMillion_AI/6203_1.webp",
+          "image": "",
           "link": "https://t.me/OneMillion_AI/6203",
           "source": "OneMillion_AI",
           "source_name": "动察Beating AI News",
@@ -37414,7 +37536,7 @@
           "hot": false,
           "hour": "2026-11-28 11:00",
           "id": "31eb35cc5db9981501f1",
-          "image": "media/freechinese/113622_1.webp",
+          "image": "",
           "link": "https://t.me/freechinese/113622",
           "source": "freechinese",
           "source_name": "FREE 中文",
@@ -77838,7 +77960,7 @@
         {
           "category": "科技",
           "day": "2026-11-13",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-13 12:00",
           "id": "ac00ae101d68e34e8784",
           "image": "",
@@ -78051,7 +78173,7 @@
         {
           "category": "科技",
           "day": "2026-11-13",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-13 11:00",
           "id": "0f70519ece1148e12f82",
           "image": "",
@@ -78954,7 +79076,7 @@
         {
           "category": "科技",
           "day": "2026-11-13",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-13 00:00",
           "id": "f66c7274e7afa8a6ef9d",
           "image": "",
@@ -78991,7 +79113,7 @@
         {
           "category": "国际",
           "day": "2026-11-12",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-12 23:00",
           "id": "545028593c9cc6701952",
           "image": "",
@@ -79353,7 +79475,7 @@
         {
           "category": "科技",
           "day": "2026-11-12",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-12 21:00",
           "id": "f6a4f7dcd6c38e3ed286",
           "image": "",
@@ -79385,7 +79507,7 @@
         {
           "category": "科技",
           "day": "2026-11-12",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-12 21:00",
           "id": "36504d360a1cc492b876",
           "image": "",
@@ -79997,7 +80119,7 @@
         {
           "category": "财经",
           "day": "2026-11-12",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-12 17:00",
           "id": "2119743f58582cea6731",
           "image": "",
@@ -80114,7 +80236,7 @@
         {
           "category": "科技",
           "day": "2026-11-12",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-12 16:00",
           "id": "bd21d4a41498c9934554",
           "image": "",
@@ -80226,7 +80348,7 @@
         {
           "category": "科技",
           "day": "2026-11-12",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-12 16:00",
           "id": "cdb2d648d16d3a26f1a0",
           "image": "",
@@ -80865,7 +80987,7 @@
         {
           "category": "科技",
           "day": "2026-11-12",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-12 13:00",
           "id": "eddfb45e4bf6f2ab7b14",
           "image": "",
@@ -81163,7 +81285,7 @@
         {
           "category": "科技",
           "day": "2026-11-12",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-12 11:00",
           "id": "bce2557b1d36622014f3",
           "image": "",
@@ -81179,7 +81301,7 @@
         {
           "category": "国际",
           "day": "2026-11-12",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-12 11:00",
           "id": "b8ded8ea4d74e990ca1d",
           "image": "",
@@ -81227,7 +81349,7 @@
         {
           "category": "科技",
           "day": "2026-11-12",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-12 11:00",
           "id": "7f4b86257a83a86a5715",
           "image": "",
@@ -182513,6 +182635,118 @@
   ],
   "messages": [
     {
+      "category": "科技",
+      "day": "2026-12-12",
+      "hot": false,
+      "hour": "2026-12-12 12:00",
+      "id": "13b131b06507b24e4e65",
+      "image": "media/OneMillion_AI/6571_1.webp",
+      "link": "https://t.me/OneMillion_AI/6571",
+      "source": "OneMillion_AI",
+      "source_name": "动察Beating AI News",
+      "summary": "为庆祝 OpenAI 成立 11 周年及 GPT-6.3 Astra 发布，OpenAI 产品负责人 Tibo 宣布再次重置使用额度，目前确认重置生效。\n\n值得一提的是，GPT-6.3 Astra 在付费套餐中的可用量达到此前 Astra 系列模型的 3 倍。\n\nTibo 还特意选在美国当地时间 12 月 11 日上午 11:11 发布消息，庆祝 OpenAI 的 11 岁生日。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+      "text": "为庆祝 OpenAI 成立 11 周年及 GPT-6.3 Astra 发布，OpenAI 产品负责人 Tibo 宣布再次重置使用额度，目前确认重置生效。\n\n值得一提的是，GPT-6.3 Astra 在付费套餐中的可用量达到此前 Astra 系列模型的 3 倍。\n\nTibo 还特意选在美国当地时间 12 月 11 日上午 11:11 发布消息，庆祝 OpenAI 的 11 岁生日。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+      "time": "2026-12-12T12:05:19+08:00",
+      "title": "OpenAI迎来11周年：Codex使用额度已重置，GPT-6.3 Astra用量增至3倍",
+      "type": "telegram"
+    },
+    {
+      "category": "财经",
+      "day": "2026-12-12",
+      "hot": false,
+      "hour": "2026-12-12 12:00",
+      "id": "3134cde17c7077283ce2",
+      "image": "media/NewlearnerChannel/16237_1.webp",
+      "link": "https://t.me/NewlearnerChannel/16237",
+      "source": "NewlearnerChannel",
+      "source_name": "Newlearnerの自留地",
+      "summary": "💡《一飞周报》每周带你关注科技导向金融市场与周围的价值信息\n\n本周内容（309th）：Notion\n\n💹 市场\n• 美联储路径确认\n• 标普二次下探\n• 黄金上下震荡\n• 收益率出现潜在顶部\n\n📈 股票\n• 博通业绩稳定\n\n👨🏻‍💻 专栏\n• 美联储“鹰派加息”\n.....\n\n《一飞周报》更多地关注股票投资与科技动态。在这个嘈杂的时代，希望能与自留地读者一起传递更多有价值的信息。\n\n频道：@NewlearnerChannel",
+      "text": "💡《一飞周报》每周带你关注科技导向金融市场与周围的价值信息\n\n本周内容（309th）：Notion\n\n💹 市场\n• 美联储路径确认\n• 标普二次下探\n• 黄金上下震荡\n• 收益率出现潜在顶部\n\n📈 股票\n• 博通业绩稳定\n\n👨🏻‍💻 专栏\n• 美联储“鹰派加息”\n.....\n\n《一飞周报》更多地关注股票投资与科技动态。在这个嘈杂的时代，希望能与自留地读者一起传递更多有价值的信息。\n\n频道：@NewlearnerChannel",
+      "time": "2026-12-12T12:03:05+08:00",
+      "title": "NewsEconomicsFinance",
+      "type": "telegram"
+    },
+    {
+      "category": "数码",
+      "day": "2026-12-12",
+      "hot": false,
+      "hour": "2026-12-12 12:00",
+      "id": "4b8c00d5b66b49ffd46a",
+      "image": "",
+      "link": "https://t.me/yxzbp/10343",
+      "source": "yxzbp",
+      "source_name": "严选君综合福利社",
+      "summary": " App Store 限免应用\n枫叶の破解软件分享\n每日更新最新ePub电子书\n折腾IOS内测|限免频道\n公益资源外挂分享\n知识分享官\n热门短剧每日分享\n二手机场流转中心\n这样子取群名惊艳四座\n\n电报优质频道推荐&索引\n互推：@miaomiao333bot",
+      "text": " App Store 限免应用\n枫叶の破解软件分享\n每日更新最新ePub电子书\n折腾IOS内测|限免频道\n公益资源外挂分享\n知识分享官\n热门短剧每日分享\n二手机场流转中心\n这样子取群名惊艳四座\n\n电报优质频道推荐&索引\n互推：@miaomiao333bot",
+      "time": "2026-12-12T12:01:30+08:00",
+      "title": "频道互推群组推荐",
+      "type": "telegram"
+    },
+    {
+      "category": "科技",
+      "day": "2026-12-12",
+      "hot": false,
+      "hour": "2026-12-12 11:00",
+      "id": "87d3a8c7a0d442bb2f8a",
+      "image": "",
+      "link": "https://t.me/xhqcankao/33700",
+      "source": "xhqcankao",
+      "source_name": "风向旗参考快讯",
+      "summary": "美国政府继续收紧对关键技术的管控，针对与量子计算相关的软件及特定设备，提出新的出口限制措施。美商务部周五宣布上述措施，主要针对特定低温计算机设计软件、大型冷却系统，以及量子计算所需的其他关键基础设施。商务部说：“对量子技术和先进半导体技术实施适当管控至关重要，这是为了防止这些技术被用于破坏稳定的军事现代化活动，或者其他涉及国家安全问题的领域。”根据拟议的限制措施，任何人将此类技术出口至美国境外，无论目的地为何处，均须申请出口许可证。新措施定于下周二生效。\n\n—— 联合早报、彭博社",
+      "text": "美国政府继续收紧对关键技术的管控，针对与量子计算相关的软件及特定设备，提出新的出口限制措施。美商务部周五宣布上述措施，主要针对特定低温计算机设计软件、大型冷却系统，以及量子计算所需的其他关键基础设施。商务部说：“对量子技术和先进半导体技术实施适当管控至关重要，这是为了防止这些技术被用于破坏稳定的军事现代化活动，或者其他涉及国家安全问题的领域。”根据拟议的限制措施，任何人将此类技术出口至美国境外，无论目的地为何处，均须申请出口许可证。新措施定于下周二生效。\n\n—— 联合早报、彭博社",
+      "time": "2026-12-12T11:35:22+08:00",
+      "title": "美政府宣布对量子计算技术实施出口管制",
+      "type": "telegram"
+    },
+    {
+      "category": "其他",
+      "day": "2026-12-12",
+      "hot": false,
+      "hour": "2026-12-12 11:00",
+      "id": "ff4d8246800decb7d33e",
+      "image": "",
+      "link": "https://t.me/CE_Observe/44934",
+      "source": "CE_Observe",
+      "source_name": "每日消费电子观察",
+      "summary": "蓝戟 MXM 外形规格 Arc Pro B70 专业显卡首展，面向紧凑型工作站",
+      "text": "蓝戟 MXM 外形规格 Arc Pro B70 专业显卡首展，面向紧凑型工作站",
+      "time": "2026-12-12T11:31:02+08:00",
+      "title": "蓝戟 MXM 外形规格 Arc Pro B70 专业显卡首展，面向紧凑型工作站",
+      "type": "telegram"
+    },
+    {
+      "category": "科技",
+      "day": "2026-12-12",
+      "hot": false,
+      "hour": "2026-12-12 11:00",
+      "id": "97f510a7e16c537412c0",
+      "image": "",
+      "link": "https://t.me/OneMillion_AI/6569",
+      "source": "OneMillion_AI",
+      "source_name": "动察Beating AI News",
+      "summary": "Thinking Machines Lab 发布 Inkling 2 Mini Base，开放了此前 Inkling 2 Mini 进行监督微调和强化学习之前的基座模型权重，采用 Apache 2.0 许可证。\n\n与普通聊天模型不同，Base 版没有经过专门的 AI 助手训练。比如问它「法国的首都在哪里」，它可能继续生成一系列地理考题，而非直接回答「巴黎」。因为它在预训练阶段学习的是如何预测下一个 Token，而非如何响应用户指令。\n\n开发者可以在这个基础上重新塑造模型的人格、行为习惯和价值观，训练具有独特性格的虚拟角色，而不必继承原厂设定的助手人格。研究人员也可以借此探索 AI 的哪些行为源于预训练，哪些是在后训练阶段形成的。\n\n目前模型权重已在 Hugging Face 开放下载，开发者也可以通过 Thinking Machines 自家的 Tinker 平台直接进行 LoRA 微调。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+      "text": "Thinking Machines Lab 发布 Inkling 2 Mini Base，开放了此前 Inkling 2 Mini 进行监督微调和强化学习之前的基座模型权重，采用 Apache 2.0 许可证。\n\n与普通聊天模型不同，Base 版没有经过专门的 AI 助手训练。比如问它「法国的首都在哪里」，它可能继续生成一系列地理考题，而非直接回答「巴黎」。因为它在预训练阶段学习的是如何预测下一个 Token，而非如何响应用户指令。\n\n开发者可以在这个基础上重新塑造模型的人格、行为习惯和价值观，训练具有独特性格的虚拟角色，而不必继承原厂设定的助手人格。研究人员也可以借此探索 AI 的哪些行为源于预训练，哪些是在后训练阶段形成的。\n\n目前模型权重已在 Hugging Face 开放下载，开发者也可以通过 Thinking Machines 自家的 Tinker 平台直接进行 LoRA 微调。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+      "time": "2026-12-12T11:09:33+08:00",
+      "title": "Thinking Machines开放264亿参数基座模型，让开发者自由塑造AI人格",
+      "type": "telegram"
+    },
+    {
+      "category": "科技",
+      "day": "2026-12-12",
+      "hot": false,
+      "hour": "2026-12-12 11:00",
+      "id": "ce8f1bae7c4677570e62",
+      "image": "",
+      "link": "https://t.me/CE_Observe/44933",
+      "source": "CE_Observe",
+      "source_name": "每日消费电子观察",
+      "summary": "叠甲龙",
+      "text": "叠甲龙",
+      "time": "2026-12-12T11:09:28+08:00",
+      "title": "OpenAI 奥尔特曼直言“大家对 6.2 系列 AI 有些不满”，时隔 24 天火速迭代补课",
+      "type": "telegram"
+    },
+    {
       "category": "财经",
       "day": "2026-12-12",
       "hot": false,
@@ -182787,7 +183021,7 @@
     {
       "category": "国际",
       "day": "2026-12-12",
-      "hot": false,
+      "hot": true,
       "hour": "2026-12-12 08:00",
       "id": "ac4f94cd7e1e97dfdfe7",
       "image": "",
@@ -218406,7 +218640,7 @@
       "hot": false,
       "hour": "2026-11-28 11:00",
       "id": "9142c5f80ff3c5b110a0",
-      "image": "media/OneMillion_AI/6203_1.webp",
+      "image": "",
       "link": "https://t.me/OneMillion_AI/6203",
       "source": "OneMillion_AI",
       "source_name": "动察Beating AI News",
@@ -218438,7 +218672,7 @@
       "hot": false,
       "hour": "2026-11-28 11:00",
       "id": "31eb35cc5db9981501f1",
-      "image": "media/freechinese/113622_1.webp",
+      "image": "",
       "link": "https://t.me/freechinese/113622",
       "source": "freechinese",
       "source_name": "FREE 中文",
@@ -257267,7 +257501,7 @@
     {
       "category": "科技",
       "day": "2026-11-13",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-13 12:00",
       "id": "ac00ae101d68e34e8784",
       "image": "",
@@ -257475,7 +257709,7 @@
     {
       "category": "科技",
       "day": "2026-11-13",
-      "hot": false,
+      "hot": true,
       "hour": "2026-11-13 11:00",
       "id": "0f70519ece1148e12f82",
       "image": "",
@@ -258323,7 +258557,7 @@
     {
       "category": "科技",
       "day": "2026-11-13",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-13 00:00",
       "id": "f66c7274e7afa8a6ef9d",
       "image": "",
@@ -258355,7 +258589,7 @@
     {
       "category": "国际",
       "day": "2026-11-12",
-      "hot": false,
+      "hot": true,
       "hour": "2026-11-12 23:00",
       "id": "545028593c9cc6701952",
       "image": "",
@@ -258707,7 +258941,7 @@
     {
       "category": "科技",
       "day": "2026-11-12",
-      "hot": false,
+      "hot": true,
       "hour": "2026-11-12 21:00",
       "id": "f6a4f7dcd6c38e3ed286",
       "image": "",
@@ -258739,7 +258973,7 @@
     {
       "category": "科技",
       "day": "2026-11-12",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-12 21:00",
       "id": "36504d360a1cc492b876",
       "image": "",
@@ -259331,7 +259565,7 @@
     {
       "category": "财经",
       "day": "2026-11-12",
-      "hot": false,
+      "hot": true,
       "hour": "2026-11-12 17:00",
       "id": "2119743f58582cea6731",
       "image": "",
@@ -259443,7 +259677,7 @@
     {
       "category": "科技",
       "day": "2026-11-12",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-12 16:00",
       "id": "bd21d4a41498c9934554",
       "image": "",
@@ -259555,7 +259789,7 @@
     {
       "category": "科技",
       "day": "2026-11-12",
-      "hot": false,
+      "hot": true,
       "hour": "2026-11-12 16:00",
       "id": "cdb2d648d16d3a26f1a0",
       "image": "",
@@ -260179,7 +260413,7 @@
     {
       "category": "科技",
       "day": "2026-11-12",
-      "hot": false,
+      "hot": true,
       "hour": "2026-11-12 13:00",
       "id": "eddfb45e4bf6f2ab7b14",
       "image": "",
@@ -260467,7 +260701,7 @@
     {
       "category": "科技",
       "day": "2026-11-12",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-12 11:00",
       "id": "bce2557b1d36622014f3",
       "image": "",
@@ -260483,7 +260717,7 @@
     {
       "category": "国际",
       "day": "2026-11-12",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-12 11:00",
       "id": "b8ded8ea4d74e990ca1d",
       "image": "",
@@ -260531,7 +260765,7 @@
     {
       "category": "科技",
       "day": "2026-11-12",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-12 11:00",
       "id": "7f4b86257a83a86a5715",
       "image": "",
@@ -357554,5 +357788,5 @@
     }
   ],
   "sample": false,
-  "updated": "2026-12-12T11:05:22.898628+08:00"
+  "updated": "2026-12-12T12:05:18.833270+08:00"
 }
