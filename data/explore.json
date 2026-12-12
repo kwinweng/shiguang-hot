@@ -1,6 +1,48 @@
 {
   "messages": [
     {
+      "category": "看展活动",
+      "day": "",
+      "id": "trial-5b973e228909289b6aa5",
+      "image": "",
+      "link": "https://www.douban.com/event/38211982/",
+      "section": "play",
+      "source": "douban-events",
+      "source_name": "豆瓣同城·北京本周",
+      "summary": "",
+      "text": "",
+      "time": "",
+      "title": "爆笑反转沉浸式互动剧《戏楼Ⅱ》"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2026-12-12",
+      "id": "trial-a97397209c618c9bbb78",
+      "image": "",
+      "link": "https://www.appinn.com/tencent-cloud-261212/",
+      "section": "play",
+      "source": "appinn",
+      "source_name": "小众软件",
+      "summary": "腾讯云开启了 12.12 秒杀狂欢活动，价格给力，.xyz 域名免费、轻量应用服务器 58 元/年起。部分产品需要蹲点抢购，大多数可以直接购买。 活动地址 腾讯云 12.12 秒杀狂欢 应该有返利，链接来自腾讯云后台生成 截止 2026年12月31日 23:59:59 .xyz 域名免费 .xyz",
+      "text": "腾讯云开启了 12.12 秒杀狂欢活动，价格给力，.xyz 域名免费、轻量应用服务器 58 元/年起。部分产品需要蹲点抢购，大多数可以直接购买。 活动地址 腾讯云 12.12 秒杀狂欢 应该有返利，链接来自腾讯云后台生成 截止 2026年12月31日 23:59:59 .xyz 域名免费 .xyz",
+      "time": "2026-12-12T08:55:11+00:00",
+      "title": "腾讯云双 12 秒杀：.xyz 域名免费，轻量应用服务器 58 元/年起"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2026-12-12",
+      "id": "trial-4883360a53e296de39c8",
+      "image": "",
+      "link": "https://www.appinn.com/eggs-261211/",
+      "section": "play",
+      "source": "appinn",
+      "source_name": "小众软件",
+      "summary": "本周赛博领鸡蛋 Epic 送出 2 款游戏：电脑端可领取《碧海黑帆 / Skull and Bones Deluxe Edition》；手机端可领取《Horn》。 注意：碧海黑帆锁区，Horn 的 iOS 版本锁区。 《碧海黑帆 / Skull and Bones Deluxe Edition》｜锁",
+      "text": "本周赛博领鸡蛋 Epic 送出 2 款游戏：电脑端可领取《碧海黑帆 / Skull and Bones Deluxe Edition》；手机端可领取《Horn》。 注意：碧海黑帆锁区，Horn 的 iOS 版本锁区。 《碧海黑帆 / Skull and Bones Deluxe Edition》｜锁",
+      "time": "2026-12-12T08:33:50+00:00",
+      "title": "本周赛博领鸡蛋（12.11~12.17）：《碧海黑帆》《Horn》｜锁区"
+    },
+    {
       "category": "软件与 App",
       "day": "2026-12-12",
       "id": "trial-891bf83ffa1bf39ba277",
