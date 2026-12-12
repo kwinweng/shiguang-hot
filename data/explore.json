@@ -1,6 +1,34 @@
 {
   "messages": [
     {
+      "category": "苹果数码",
+      "day": "2026-12-12",
+      "id": "trial-cc9afb033e3a38dafac4",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/10/ultra-4-siri-modular-apple-watch.webp?w=1600",
+      "link": "https://9to5mac.com/2026/12/12/new-apple-watch-apps-december-2026/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "December isn’t even halfway over, and Apple Watch ( currently on sale from $179) has already picked up three popular apps this month. more…",
+      "text": "December isn’t even halfway over, and Apple Watch ( currently on sale from $179) has already picked up three popular apps this month. more…",
+      "time": "2026-12-12T16:02:49+00:00",
+      "title": "Apple Watch keeps getting smarter with three December app launches"
+    },
+    {
+      "category": "苹果数码",
+      "day": "2026-12-12",
+      "id": "trial-12e84e6a8f2c21955e63",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/10/claude-duet.jpg?quality=82&strip=all&w=1600",
+      "link": "https://9to5mac.com/2026/12/12/carplay-now-has-two-different-claude-apps/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "Anthropic now has two iPhone apps that work with Apple CarPlay. more…",
+      "text": "Anthropic now has two iPhone apps that work with Apple CarPlay. more…",
+      "time": "2026-12-12T15:27:06+00:00",
+      "title": "CarPlay now has two different Claude apps"
+    },
+    {
       "category": "游戏",
       "day": "2026-12-12",
       "id": "trial-a445c8ba73b3bb8699c9",
@@ -13,6 +41,20 @@
       "text": "本期时间轴制作：佟和 本期要闻： TGA公布奖项结果，GTA6独揽包括年度游戏在内的7项大奖，《影之刃零》夺得最佳动作游戏，颁奖典礼公布《生化奇兵 永昼》、《深渊传说 重响》、《丧尸围城：大清算》、《不义联盟3》、《装甲核心：囚徒守夜》等众多新作，《星球大战：旧共和国武士 重制版》、《巫师4》、《最终幻想7启示录》、《地铁2039》、《黄昏血族》、《大迁离》、《犹大》、《生化危机 维罗妮卡》等游戏放出全新预告。",
       "time": "2026-12-12T15:00:00+00:00",
       "title": "高朋满座，核周报 12.12"
+    },
+    {
+      "category": "影视",
+      "day": "2026-12-12",
+      "id": "trial-9e3d120cad785648dfeb",
+      "image": "https://www.whats-on-netflix.com/wp-content/uploads/2026/12/proxies-review.jpg",
+      "link": "https://www.whats-on-netflix.com/what-to-watch/proxies-netflix-movie-review/",
+      "section": "play",
+      "source": "whats-on-netflix",
+      "source_name": "What's on Netflix",
+      "summary": "Oriol Paulo is back on Netflix with a new twist-filled mystery, but does 'Proxies' capture the magic of his previous hits?",
+      "text": "Oriol Paulo is back on Netflix with a new twist-filled mystery, but does 'Proxies' capture the magic of his previous hits?",
+      "time": "2026-12-12T14:44:20+00:00",
+      "title": "‘Proxies’ Netflix Movie Review: Oriol Paulo Returns with a Tense Spanish Thriller"
     },
     {
       "category": "软件与 App",

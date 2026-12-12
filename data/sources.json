@@ -14907,7 +14907,7 @@
         {
           "category": "科技",
           "day": "2026-11-13",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-13 09:00",
           "id": "589512ae70b312827620",
           "image": "",
@@ -14987,7 +14987,7 @@
         {
           "category": "科技",
           "day": "2026-11-13",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-13 07:00",
           "id": "2cc26ddaad9d43a624c8",
           "image": "",
@@ -15003,7 +15003,7 @@
         {
           "category": "国际",
           "day": "2026-11-13",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-13 06:00",
           "id": "34ef44872be60eb76df2",
           "image": "",
@@ -27754,17 +27754,49 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 152,
+      "seven_day_count": 145,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 8,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
     {
       "id": "tnews365",
-      "last_update": "2026-12-12T18:26:26+08:00",
+      "last_update": "2026-12-12T23:37:35+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-12",
+          "hot": false,
+          "hour": "2026-12-12 23:00",
+          "id": "722e1b68f94a2a73c7c7",
+          "image": "",
+          "link": "https://t.me/tnews365/35871",
+          "source": "tnews365",
+          "source_name": "竹新社",
+          "summary": "地区官员表示，这很可能是一次无人机袭击。沙特主导联军称，袭击未造成人员伤亡。胡塞武装5日曾威胁要袭击该建筑。 （美联社）",
+          "text": "地区官员表示，这很可能是一次无人机袭击。沙特主导联军称，袭击未造成人员伤亡。胡塞武装5日曾威胁要袭击该建筑。 （美联社）",
+          "time": "2026-12-12T23:37:35+08:00",
+          "title": "胡塞武装12月6日袭击了沙特阿拉伯首都利雅得的标志性建筑费萨利亚塔",
+          "type": "telegram"
+        },
+        {
+          "category": "国际",
+          "day": "2026-12-12",
+          "hot": false,
+          "hour": "2026-12-12 23:00",
+          "id": "da1a3652a15d8172831a",
+          "image": "media/tnews365/35870_1.webp",
+          "link": "https://t.me/tnews365/35870",
+          "source": "tnews365",
+          "source_name": "竹新社",
+          "summary": "比利时是欧盟债务最重的国家之一。德韦弗和其他联合执政的政党本周就预算谈判陷入僵局。\n（美联社）",
+          "text": "比利时是欧盟债务最重的国家之一。德韦弗和其他联合执政的政党本周就预算谈判陷入僵局。\n（美联社）",
+          "time": "2026-12-12T23:13:03+08:00",
+          "title": "比利时首相巴尔特·德韦弗12月12日在预算谈判破裂后递交辞呈，后续将以看守身份执政",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-12",
@@ -30887,10 +30919,10 @@
         }
       ],
       "name": "竹新社",
-      "seven_day_count": 21,
+      "seven_day_count": 22,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 3,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/tnews365"
     },
@@ -49829,7 +49861,7 @@
         {
           "category": "国际",
           "day": "2026-11-12",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-12 23:00",
           "id": "9655de6fd359a589c4c2",
           "image": "",
@@ -49845,7 +49877,7 @@
         {
           "category": "科技",
           "day": "2026-11-12",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-12 23:00",
           "id": "7eb13fe241a55efb2252",
           "image": "",
@@ -76836,10 +76868,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 276,
+      "seven_day_count": 266,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 18,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
@@ -87105,10 +87137,10 @@
         }
       ],
       "name": "每日消费电子观察",
-      "seven_day_count": 65,
+      "seven_day_count": 64,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 5,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/CE_Observe"
     },
@@ -104958,10 +104990,10 @@
         }
       ],
       "name": "FREE 中文",
-      "seven_day_count": 92,
+      "seven_day_count": 85,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 5,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/freechinese"
     },
@@ -124440,10 +124472,10 @@
         }
       ],
       "name": "敏感经济信息分享",
-      "seven_day_count": 109,
+      "seven_day_count": 101,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 11,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/pelosi3"
     },
@@ -135512,8 +135544,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-12T21:39:45+08:00",
+      "last_update": "2026-12-12T23:44:28+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-12",
+          "hot": false,
+          "hour": "2026-12-12 23:00",
+          "id": "57052e3848a34c4d0035",
+          "image": "",
+          "link": "https://t.me/zaihuapd/45736",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "安全研究人员 Mohammed al-Ramadany 12 月 12 日称，他在 GL.iNet GL-MT6000 路由器上测试发现，利用联发科 mt_wifi 驱动漏洞，无需密码即可接入 WPA2 或 WPA3 网络。\n\n他还称，攻击者可恢复 WPA3 会话密钥或在认证前触发路由器重启。他检查过的固件都未修复上述漏洞。\n\noss-security\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "安全研究人员 Mohammed al-Ramadany 12 月 12 日称，他在 GL.iNet GL-MT6000 路由器上测试发现，利用联发科 mt_wifi 驱动漏洞，无需密码即可接入 WPA2 或 WPA3 网络。\n\n他还称，攻击者可恢复 WPA3 会话密钥或在认证前触发路由器重启。他检查过的固件都未修复上述漏洞。\n\noss-security\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-12T23:44:28+08:00",
+          "title": "研究人员称可利用联发科 Wi-Fi 驱动漏洞绕过 WPA2 和 WPA3 认证",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-12",
@@ -140320,7 +140368,7 @@
           "hot": false,
           "hour": "2026-11-28 23:00",
           "id": "539cff32481430c1e28e",
-          "image": "media/zaihuapd/45423_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45423",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -145197,7 +145245,7 @@
         {
           "category": "科技",
           "day": "2026-11-13",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-13 12:00",
           "id": "ac00ae101d68e34e8784",
           "image": "",
@@ -145325,7 +145373,7 @@
         {
           "category": "科技",
           "day": "2026-11-13",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-13 00:00",
           "id": "f66c7274e7afa8a6ef9d",
           "image": "",
@@ -156892,10 +156940,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 141,
+      "seven_day_count": 125,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 13,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -160150,10 +160198,10 @@
         }
       ],
       "name": "Newlearnerの自留地",
-      "seven_day_count": 23,
+      "seven_day_count": 22,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/NewlearnerChannel"
     },
@@ -162518,14 +162566,30 @@
       "seven_day_count": 18,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 9,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/yxzbp"
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-12T23:01:01+08:00",
+      "last_update": "2026-12-12T23:07:01+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-12",
+          "hot": false,
+          "hour": "2026-12-12 23:00",
+          "id": "6b53fc26ca16934503f4",
+          "image": "media/OneMillion_AI/6578_1.webp",
+          "link": "https://t.me/OneMillion_AI/6578",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "AI 音乐公司 ACE Studio 今日开源面向个人电脑的本地音乐生成模型 ACE Music v1 Flash。上个月发布的云端版 ACE Music v1 在 Artificial Analysis 的人声音乐盲测榜上超过 Suno v6 排到第一。\n\n输入一段描述和可选歌词，新模型单次最长可生成 10 分钟立体声歌曲，支持 30 种语言演唱或纯音乐。它还能先写出纯文本的 ABC 乐谱，等用户改完旋律和弦再合成音频，也支持老歌翻唱，或从指定秒数往后重新生成。\n\n模型支持边写边播，配 8 GB 显存独显的电脑和苹果芯片 Mac 都能跑硬件加速，无独显也能用纯 CPU 运行。官方实测在 RTX 5090 上 4.4 秒即可出声，约 24 秒写完一首 3 分钟整曲。换成 8 GB 显存的 RTX 5060 笔记本，写完 3 分钟歌曲也只需约 103 秒。\n\n模型写歌分成两步：前一个是基于阿里 Qwen3.5-2B 改造的小模型，负责写旋律与编曲；后一个音频模型负责合成人声与伴奏。为塞进小显存，团队没把模型做大，而是让编曲模型把核心计算原地多算一遍，不占额外显存也能把曲子写细。\n\n在评测",
+          "text": "AI 音乐公司 ACE Studio 今日开源面向个人电脑的本地音乐生成模型 ACE Music v1 Flash。上个月发布的云端版 ACE Music v1 在 Artificial Analysis 的人声音乐盲测榜上超过 Suno v6 排到第一。\n\n输入一段描述和可选歌词，新模型单次最长可生成 10 分钟立体声歌曲，支持 30 种语言演唱或纯音乐。它还能先写出纯文本的 ABC 乐谱，等用户改完旋律和弦再合成音频，也支持老歌翻唱，或从指定秒数往后重新生成。\n\n模型支持边写边播，配 8 GB 显存独显的电脑和苹果芯片 Mac 都能跑硬件加速，无独显也能用纯 CPU 运行。官方实测在 RTX 5090 上 4.4 秒即可出声，约 24 秒写完一首 3 分钟整曲。换成 8 GB 显存的 RTX 5060 笔记本，写完 3 分钟歌曲也只需约 103 秒。\n\n模型写歌分成两步：前一个是基于阿里 Qwen3.5-2B 改造的小模型，负责写旋律与编曲；后一个音频模型负责合成人声与伴奏。为塞进小显存，团队没把模型做大，而是让编曲模型把核心计算原地多算一遍，不占额外显存也能把曲子写细。\n\n在评测音质与提示词契合度的 WildSongBench 基准上，官方自测其综合得分为 83.28。该成绩超过开源模型 YuE2（81.19）与同批测试的闭源 Suno v6（82.54），仅次于闭源 Mureka 9（83.94）。\n\n官方同步放出桌面端与命令行工具，代码按 Apache 2.0 开源，模型权重采用自定义社区协议。近 12 个月营收超 50 万美元的企业，须在 90 天缓冲期后另签商业授权。就算营收未超线，未经授权也不能拿它对外开办写歌网站或音乐生成 API（嵌入游戏、剪辑软件除外），且禁用于训练其他 AI 模型。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-12T23:07:01+08:00",
+          "title": "盲测超Suno v6后，ACE Studio开放本地音乐模型ACE Music v1 Flash",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-12",
@@ -178096,10 +178160,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 145,
+      "seven_day_count": 138,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 14,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
@@ -180573,10 +180637,10 @@
         }
       ],
       "name": "Reorx’s Forge",
-      "seven_day_count": 15,
+      "seven_day_count": 14,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/reorx_share"
     },
@@ -180996,10 +181060,10 @@
         }
       ],
       "name": "ChatGPT 精选",
-      "seven_day_count": 2,
+      "seven_day_count": 1,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/AwesomeChatGPT"
     }
