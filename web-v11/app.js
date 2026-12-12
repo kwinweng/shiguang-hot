@@ -461,6 +461,7 @@
     // 页面可能缓存着合并前（环球还在）的旧索引或旧分页：第一次没找到就重取一份新索引再试一次
     for (let attempt = 0; attempt < 2; attempt++) {
       let fetchedIndex = false;
+      const version = blVersion || meta;
       const request = idIndex ||= getJSON('id-index.json', true, FIND_TIMEOUT, true);
       try {
         const idx = await request;
@@ -470,7 +471,7 @@
         // 合并前的旧索引指向已取消的环球目录：不去读那份旧分页（可能卡住或是旧译文），直接重取新索引
         if (typeof file === 'string' && !file.startsWith('channel/world/')) {
           const bloggerFile = file === 'bloggers.json' || file.startsWith('blogger/');
-          const version = blVersion || meta;
+          if (bloggerFile && version !== (blVersion || meta)) return null;
           const data = bloggerFile
             ? await readBloggerJSON(file, epoch, FIND_TIMEOUT, true)
             : file === 'meta.json' ? meta : await readPublicationJSON(file, epoch, epoch > 0 || attempt > 0, FIND_TIMEOUT);
@@ -764,9 +765,9 @@
     if (error instanceof StaleBuild) return 'stale';
     return navigator.onLine === false ? 'offline' : 'error';
   }
-  function blErrorHTML(failure, retryPage = false) {
+  function blErrorHTML(failure, retryLoad = false) {
     const message = {stale: '博主数据版本不一致。', offline: '网络断开了。', error: '没加载出来。'}[failure];
-    const retry = retryPage ? '<button type="button" data-bl-retry>再试一次</button>' : '';
+    const retry = retryLoad ? '<button type="button" data-bl-retry>再试一次</button>' : '';
     return `<div class="load-err" role="status">${message}${retry}<button type="button" data-bl-refresh>刷新列表</button></div>`;
   }
   function updateBlFoot(feed) {
@@ -774,7 +775,7 @@
     blObs?.disconnect();
     if (blRequest) foot.innerHTML = blLoading;
     else if (feed.stale && !blRecoveryUsed && currentView() === 'blogger') loadBloggerIndex(true);
-    else if (blFailure) foot.innerHTML = blErrorHTML(blFailure);
+    else if (blFailure) foot.innerHTML = blErrorHTML(blFailure, blFailure !== 'stale');
     else if (feed.stale || feed.error) foot.innerHTML = blErrorHTML(feed.stale ? 'stale' : feed.error, !feed.stale);
     else if (feed.streams.some(s => s.queue.length || pendingBlPage(s))) {
       foot.innerHTML = '<div class="sentinel"></div><div class="load-hint" role="status">正在加载…</div>';
@@ -834,12 +835,15 @@
     $('#view-blogger .sub').scrollTop = scrollTop;
   }
   class StaleBuild extends Error {}
+  function validBloggerVersion(doc) {
+    return typeof doc?.blogger_revision === 'string' && doc.blogger_revision &&
+      Number.isFinite(window.RebangHealth.timeMs(doc.built_at));
+  }
   // 索引、列表页、正文查找走同一道检查。在建立流或记入 items 之前认版；不明就停下。
   async function readBloggerJSON(path, epoch, timeoutMs, trackFind, snapshot = blVersion || meta, fresh = blFresh || epoch > 0) {
+    if (!validBloggerVersion(snapshot)) throw new Error('Invalid blogger version');
     const data = await getJSON(path, fresh, timeoutMs, trackFind);
-    const versioned = doc => typeof doc?.blogger_revision === 'string' && doc.blogger_revision &&
-      typeof doc.built_at === 'string' && doc.built_at;
-    if (epoch !== dataEpoch || !versioned(snapshot) || !versioned(data)) throw new Error('Invalid blogger version');
+    if (epoch !== dataEpoch || !validBloggerVersion(data)) throw new Error('Invalid blogger version');
     if (data.blogger_revision !== snapshot.blogger_revision || data.built_at !== snapshot.built_at) throw new StaleBuild();
     return data;
   }
@@ -918,15 +922,15 @@
     if (!meta || blRequest) return blRequest;
     const epoch = dataEpoch;
     // One cache-bypassing attempt per visit, shared by the active filters and account.
-    if (refresh) blRecoveryUsed = true;
+    if (refresh && !manual) blRecoveryUsed = true;
     blFailure = null;
     blObs?.disconnect();
     $('#blFoot').innerHTML = blLoading;
     const previous = blVersion || meta;
     async function fetchIndex(fresh) {
-      const snapshot = fresh ? await getJSON('meta.json', true, FIND_TIMEOUT) : meta;
+      const snapshot = fresh ? await getJSON('meta.json', true, FIND_TIMEOUT) : previous;
       if (epoch !== dataEpoch) return null;
-      const data = await readBloggerJSON('bloggers.json', epoch, FIND_TIMEOUT, false, snapshot, fresh || epoch > 0);
+      const data = await readBloggerJSON('bloggers.json', epoch, FIND_TIMEOUT, false, snapshot, fresh || manual || epoch > 0);
       if (!Array.isArray(data.platforms) || !Array.isArray(data.items)) throw new Error('Invalid blogger index');
       return {snapshot, data};
     }
@@ -935,14 +939,14 @@
       try {
         try { result = await fetchIndex(refresh); }
         catch (e) {
-          if (!(e instanceof StaleBuild) || epoch !== dataEpoch || blRecoveryUsed || currentView() !== 'blogger') throw e;
+          if (!(e instanceof StaleBuild) || epoch !== dataEpoch || refresh || blRecoveryUsed || currentView() !== 'blogger') throw e;
           blRecoveryUsed = refresh = true;
           result = await fetchIndex(true);
         }
       } catch (e) {
         if (epoch === dataEpoch) {
           blFailure = bloggerFailure(e);
-          $('#blFoot').innerHTML = blErrorHTML(blFailure);
+          $('#blFoot').innerHTML = blErrorHTML(blFailure, blFailure !== 'stale');
         }
       } finally {
         if (epoch === dataEpoch) blRequest = null;
@@ -953,9 +957,9 @@
       const scrollTop = changed ? 0 : $('#view-blogger .sub').scrollTop;
       const resume = !changed && refresh && blFeed?.stale ? blFeed : null;
       if (changed) {
-        // Only evict posts remembered by the old blogger index and feeds.
-        for (const it of bloggers?.items || []) items.delete(it.id);
-        for (const feed of bloggerFeeds.values()) for (const it of feed.rows) items.delete(it.id);
+        // Direct detail lookups can cache posts from pages the list never rendered.
+        for (const [id, it] of items) if (it.kind === 'post') items.delete(id);
+        idIndex = null;
         bloggerFeeds.clear();
         if (blProfileBack) blProfileBack.scrollTop = 0;
       } else if (refresh) {
@@ -966,7 +970,7 @@
         }
       }
       if (changed || !blVersion) blVersion = snapshot;
-      blFresh = refresh;
+      blFresh = refresh || blFresh;
       bloggers = data;
       remember(bloggers.items);
       if (plat !== 'all' && !platOf(plat)) { plat = 'all'; person = null; blProfileBack = null; }
@@ -2281,7 +2285,7 @@
     if (day) { pickHotDay(day.dataset.hotDay); return; }
     const r = t.closest('[data-retry]'); if (r) { ch[r.dataset.retry].error = null; loadMore(r.dataset.retry); return; }
     if (t.closest('[data-bl-refresh]')) { loadBloggerIndex(true, true); return; }
-    if (t.closest('[data-bl-retry]')) { loadSeg(blFeed); return; }
+    if (t.closest('[data-bl-retry]')) { if (blFailure) loadBloggerIndex(false, true); else loadSeg(blFeed); return; }
     if (t.closest('[data-bl-back]')) { leaveBlProfile(); return; }
     const bm = t.closest('[data-bl-menu]'); if (bm) { openMenu(bm.closest('.tweet'), bm); return; }
     const pl = t.closest('#platChips [data-plat]'); if (pl) { pickPlat(pl.dataset.plat); return; }

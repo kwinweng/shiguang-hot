@@ -1992,6 +1992,88 @@ class SiteBrowserTests(unittest.TestCase):
         self.page.locator('#blFoot [data-end=all], #blFoot .load-err').wait_for(timeout=3000)
         self.assertEqual(self.blogger_ids(), ['weibo:00', 'weibo:01'])
 
+    def test_blogger_recovery_reopens_unrendered_deep_link_from_new_package(self):
+        self.check_blogger_detail_across_recovery(hold_first=False)
+
+    def test_blogger_recovery_rejects_late_old_detail_page(self):
+        self.check_blogger_detail_across_recovery(hold_first=True)
+
+    def check_blogger_detail_across_recovery(self, *, hold_first):
+        old = self.blogger_fixture(3, 40)
+        new = self.blogger_fixture(3, 40, built_at=(NOW + timedelta(hours=1)).isoformat())
+        item_id = 'weibo:37'
+        deep_link = '#/item/weibo%3A37'
+        detail = old['id-index.json'][item_id]
+        self.assertEqual(detail, 'blogger/weibo/all/page-2.json')
+        for label, package in [('A', old), ('B', new)]:
+            row = next(row for row in package[detail]['items'] if row['id'] == item_id)
+            row['body'] = f'{label} 包正文 {item_id}'
+        data, held, requests = dict(old), [], []
+
+        def record(route, key):
+            requests.append((key, urlsplit(route.request.url).query))
+            if hold_first and key == detail and not held:
+                held.append(route)
+                return True
+
+        self.use_blogger_fixture(data, record)
+        body = self.page.locator('#articleBody')
+        if hold_first:
+            self.open()
+            with self.page.expect_request(f'**/{detail}'):
+                self.page.evaluate('hash => location.hash = hash', deep_link)
+        else:
+            self.open(deep_link)
+            body.get_by_text(f'A 包正文 {item_id}', exact=True).wait_for(timeout=3000)
+            self.page.locator('#btnBack').tap()
+            self.page.locator('#articleView').wait_for(state='hidden')
+        channel_item = self.page.evaluate("Rebang.ctx.localItem('cna-world:0')")
+        self.assertEqual(channel_item['kind'], 'news')
+        data.update(new)
+        self.page.locator('.tabbar [data-view=blogger]').tap()
+        self.select_blogger_platform('x')
+        self.assertNotIn(item_id, self.blogger_ids())
+        self.assertEqual(sum(key == 'meta.json' for key, _ in requests), 2)
+        self.assertEqual(self.page.evaluate("Rebang.ctx.localItem('cna-world:0')"), channel_item)
+        if hold_first:
+            with self.page.expect_response(f'**/{detail}'):
+                held[0].fulfill(json=old[detail])
+            self.page.wait_for_load_state('networkidle')
+            self.assertIsNone(self.page.evaluate('id => Rebang.ctx.localItem(id)', item_id))
+            self.assertTrue(self.page.locator('#articleView').is_hidden())
+            self.page.evaluate("history.replaceState({home: true}, '', location.pathname)")
+        self.page.evaluate('hash => location.hash = hash', deep_link)
+        self.page.locator('#articleView.on').wait_for(timeout=3000)
+        self.assertIn(f'B 包正文 {item_id}', body.inner_text(), requests)
+        self.assertEqual([bool(query) for key, query in requests if key == detail], [False, True])
+        self.assertEqual(sum(key == 'id-index.json' for key, _ in requests), 2)
+
+    def test_blogger_invalid_built_at_can_retry_then_recover_once(self):
+        old = self.blogger_fixture(3, 0)
+        new = self.blogger_fixture(3, 0, built_at=(NOW + timedelta(hours=1)).isoformat())
+        data = {**old, 'bloggers.json': dict(old['bloggers.json'], built_at='not-a-timestamp')}
+        requests = []
+
+        def record(route, key):
+            if key in ('meta.json', 'bloggers.json'):
+                requests.append((key, bool(urlsplit(route.request.url).query)))
+
+        self.use_blogger_fixture(data, record)
+        self.open_blogger()
+        foot = self.page.locator('#blFoot')
+        foot.locator('.load-err').wait_for(timeout=3000)
+        self.assertIn('没加载出来。', foot.inner_text(), requests)
+        self.assertEqual(requests, [('meta.json', True), ('bloggers.json', False)])
+        foot.locator('[data-bl-retry]').tap()
+        foot.locator('.load-err').wait_for(timeout=3000)
+        self.assertEqual(requests, [('meta.json', True), ('bloggers.json', False), ('bloggers.json', True)])
+        data.update(new)
+        foot.locator('[data-bl-retry]').tap()
+        foot.locator('[data-end=all]').wait_for(timeout=3000)
+        self.assertEqual(requests, [('meta.json', True), ('bloggers.json', False), ('bloggers.json', True),
+                                    ('bloggers.json', True), ('meta.json', True), ('bloggers.json', True)])
+        self.assertEqual(self.blogger_ids(), ['x:00', 'x:01', 'x:02'])
+
     def test_blogger_old_home_recovers_once_then_opens_new_platforms_and_account(self):
         platforms = [('weibo', '微博', 3), ('wechat', '公众号', 3), ('youtube', '油管', 3)]
         old = self.blogger_fixture(platform_counts=platforms)
