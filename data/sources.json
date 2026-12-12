@@ -15035,7 +15035,7 @@
         {
           "category": "国际",
           "day": "2026-11-12",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-12 22:00",
           "id": "ed4b2155246965805a7e",
           "image": "",
@@ -30896,8 +30896,24 @@
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-12T21:01:13+08:00",
+      "last_update": "2026-12-12T21:35:07+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-12",
+          "hot": false,
+          "hour": "2026-12-12 21:00",
+          "id": "3aa56234bfcda24cb9dd",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497794",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "12月11日，财政部党组书记、部长蓝佛安主持召开党组会议，传达学习中央经济工作会议精神，研究财政部门贯彻落实工作。会议强调，按照中央经济工作会议精神，明年要实施更加积极有效的财政政策，保持适当的财政赤字、债务规模和财政支出强度。发行超长期特别国债，支持“两重”建设、“两新”工作等。安排地方政府专项债券，用于项目建设、补充政府性基金财力、清理政府拖欠企业账款。优化财政支出结构、强化精准投放，更加注重惠民生、促消费、增后劲。加强财政政策与金融等其他政策协调配合，优化财政金融协同促内需政策。",
+          "text": "12月11日，财政部党组书记、部长蓝佛安主持召开党组会议，传达学习中央经济工作会议精神，研究财政部门贯彻落实工作。会议强调，按照中央经济工作会议精神，明年要实施更加积极有效的财政政策，保持适当的财政赤字、债务规模和财政支出强度。发行超长期特别国债，支持“两重”建设、“两新”工作等。安排地方政府专项债券，用于项目建设、补充政府性基金财力、清理政府拖欠企业账款。优化财政支出结构、强化精准投放，更加注重惠民生、促消费、增后劲。加强财政政策与金融等其他政策协调配合，优化财政金融协同促内需政策。",
+          "time": "2026-12-12T21:35:07+08:00",
+          "title": "财政部：要实施更加积极有效的财政政策，更加注重惠民生、促消费、增后劲",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-12",
@@ -49813,7 +49829,7 @@
         {
           "category": "国际",
           "day": "2026-11-12",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-12 23:00",
           "id": "9655de6fd359a589c4c2",
           "image": "",
@@ -49957,7 +49973,7 @@
         {
           "category": "科技",
           "day": "2026-11-12",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-12 21:00",
           "id": "36504d360a1cc492b876",
           "image": "",
@@ -50037,7 +50053,7 @@
         {
           "category": "国际",
           "day": "2026-11-12",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-12 21:00",
           "id": "bd82b9ef044725f81437",
           "image": "",
@@ -76820,10 +76836,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 275,
+      "seven_day_count": 276,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 17,
+      "today_count": 18,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
@@ -94063,7 +94079,7 @@
         {
           "category": "科技",
           "day": "2026-11-12",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-12 22:00",
           "id": "575486ceda5eb2b84aef",
           "image": "",
@@ -115609,7 +115625,7 @@
         {
           "category": "国际",
           "day": "2026-11-13",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-13 07:00",
           "id": "29bbd0280027c3b242b3",
           "image": "",
@@ -135464,8 +135480,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-12T19:16:38+08:00",
+      "last_update": "2026-12-12T21:39:45+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-12",
+          "hot": false,
+          "hour": "2026-12-12 21:00",
+          "id": "053e1c0b85ce5b1ec2a2",
+          "image": "",
+          "link": "https://t.me/zaihuapd/45735",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "Mozilla 通报日本 CA 运营商 SECOM Trust Systems 的部分签发环境以启动时间作为随机数生成器的种子来生成证书序列号，导致序列号不够随机、可被复现。\n\n问题由第三方研究者发现，Mozilla 于 2026 年 10 月 30 日在 bugzilla 通报；SECOM 于 11 月 5 日更换生成器并移除时间依赖种子，此后签发的证书不受影响。截至 11 月 30 日，仍有 143,179 张受影响证书有效。\n\nMozilla\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "Mozilla 通报日本 CA 运营商 SECOM Trust Systems 的部分签发环境以启动时间作为随机数生成器的种子来生成证书序列号，导致序列号不够随机、可被复现。\n\n问题由第三方研究者发现，Mozilla 于 2026 年 10 月 30 日在 bugzilla 通报；SECOM 于 11 月 5 日更换生成器并移除时间依赖种子，此后签发的证书不受影响。截至 11 月 30 日，仍有 143,179 张受影响证书有效。\n\nMozilla\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-12T21:39:45+08:00",
+          "title": "日本 CA 证书颁发机构签发缺陷证书，101 万张证书受影响",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-12",
@@ -135517,7 +135549,7 @@
         {
           "category": "科技",
           "day": "2026-12-12",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-12 15:00",
           "id": "d144ad412fb41a5bf465",
           "image": "",
@@ -145277,7 +145309,7 @@
         {
           "category": "科技",
           "day": "2026-11-12",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-12 21:00",
           "id": "f6a4f7dcd6c38e3ed286",
           "image": "",
@@ -156828,10 +156860,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 140,
+      "seven_day_count": 141,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 12,
+      "today_count": 13,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -162460,8 +162492,24 @@
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-12T14:59:55+08:00",
+      "last_update": "2026-12-12T22:04:26+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-12",
+          "hot": false,
+          "hour": "2026-12-12 22:00",
+          "id": "f2dddba21c6b00ef2100",
+          "image": "",
+          "link": "https://t.me/OneMillion_AI/6575",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "开源 AI 硬件设计工具 Backplane 对比了 GPT-6.3 Astra、Gemini 4 Neon 和 Claude Fable 5.2。测试要求三款模型从电路到外壳，独立设计一款纽扣电池供电的钥匙扣二氧化碳传感器。三者均交出通过软件基础检查的 4 层板与外壳方案，但 Astra 在简洁度、耗时和 Token 效率上明显领先。\n\n三款模型都选了同款二氧化碳传感器，但只有 Astra 采用自带射频认证的无线模块，并由纽扣电池直接供电。这省去了外置升降压电路和大量外围器件，整板仅用 15 个元器件和 64 条走线。Neon 和 Fable 5.2 则分别用了 45 个和 37 个元器件，走线达到 227 条和 172 条。\n\n从启动到完工，Astra 耗时 30 分 24 秒。这不到 Neon（1 小时 8 分）的一半，也不到 Fable 5.2（2 小时 14 分）的四分之一。计入缓存读写后，Astra 消耗约 2057 万 Token，不到 Neon 的一半，约为 Fable 5.2 的三分之一。\n\nBackplane 称，Astra 用 3D 工具 SolidCraft 画",
+          "text": "开源 AI 硬件设计工具 Backplane 对比了 GPT-6.3 Astra、Gemini 4 Neon 和 Claude Fable 5.2。测试要求三款模型从电路到外壳，独立设计一款纽扣电池供电的钥匙扣二氧化碳传感器。三者均交出通过软件基础检查的 4 层板与外壳方案，但 Astra 在简洁度、耗时和 Token 效率上明显领先。\n\n三款模型都选了同款二氧化碳传感器，但只有 Astra 采用自带射频认证的无线模块，并由纽扣电池直接供电。这省去了外置升降压电路和大量外围器件，整板仅用 15 个元器件和 64 条走线。Neon 和 Fable 5.2 则分别用了 45 个和 37 个元器件，走线达到 227 条和 172 条。\n\n从启动到完工，Astra 耗时 30 分 24 秒。这不到 Neon（1 小时 8 分）的一半，也不到 Fable 5.2（2 小时 14 分）的四分之一。计入缓存读写后，Astra 消耗约 2057 万 Token，不到 Neon 的一半，约为 Fable 5.2 的三分之一。\n\nBackplane 称，Astra 用 3D 工具 SolidCraft 画出的外壳观感最好，配有卡扣、螺丝和更规整的透气格栅。不过单看体形，Fable 5.2 做出的电路板和外壳最紧凑，长宽厚三项尺寸均小于 Astra。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-12T22:04:26+08:00",
+          "title": "AI硬件设计对比：GPT-6.3 Astra约半小时出完电路和外壳，耗时与Token均不到Gemini 4 Neon一半",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-12",
@@ -178000,10 +178048,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 143,
+      "seven_day_count": 144,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 12,
+      "today_count": 13,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
