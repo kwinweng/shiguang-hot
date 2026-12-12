@@ -2,8 +2,8 @@
   "schema": "shiguang.build/1",
   "source_commit": "c85f0160fe60f5c6c8ed9dcc53876902f7ea1e69",
   "public_feeds_tree": "01634c37e63396b7a3ea7a244cf230652ed1f16d",
-  "database_sha256": "92a836ae418d253103bf2d4937a811b400db6da4dc30f69e5cc7746698f0b08e",
-  "built_at": "2026-12-11T23:15:00.902125+00:00",
+  "database_sha256": "1745b359d40e0869dc648d556efb8e5fd868327df3766c1e04730b6d8cf5eca8",
+  "built_at": "2026-12-12T00:16:56.445603+00:00",
   "event": "local",
   "run_id": null
 }
