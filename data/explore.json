@@ -1,6 +1,48 @@
 {
   "messages": [
     {
+      "category": "看展活动",
+      "day": "",
+      "id": "trial-8197b3765760294e6be1",
+      "image": "",
+      "link": "https://www.douban.com/event/38221469/",
+      "section": "play",
+      "source": "douban-events",
+      "source_name": "豆瓣同城·北京本周",
+      "summary": "",
+      "text": "",
+      "time": "",
+      "title": "史诗终章，先睹为快！年末科幻巨制《沙丘3》北京CINITY超前免费观影"
+    },
+    {
+      "category": "影视",
+      "day": "2026-12-12",
+      "id": "trial-1994a69fef569e667fb9",
+      "image": "https://www.whats-on-netflix.com/wp-content/uploads/2026/12/Jake-Szymanski-Interview-Bad-Day-Netflix-1.jpg",
+      "link": "https://www.whats-on-netflix.com/interviews/bad-day-director-jake-szymanski-on-making-netflixs-cameron-diaz-comedy-a-ticking-clock-thriller/",
+      "section": "play",
+      "source": "whats-on-netflix",
+      "source_name": "What's on Netflix",
+      "summary": "The Jury Duty director talks Falling Down, Cameron Diaz's comedic timing, and the on-set discovery behind John Higgins' nepo-baby cop.",
+      "text": "The Jury Duty director talks Falling Down, Cameron Diaz's comedic timing, and the on-set discovery behind John Higgins' nepo-baby cop.",
+      "time": "2026-12-12T00:05:20+00:00",
+      "title": "‘Bad Day’ Director Jake Szymanski on Making Netflix’s Cameron Diaz Comedy a Ticking-Clock Thriller"
+    },
+    {
+      "category": "影视",
+      "day": "2026-12-11",
+      "id": "trial-e02d5bea6425621cfbbf",
+      "image": "https://www.whats-on-netflix.com/wp-content/uploads/2026/12/sadie-sink-in-spider-man-brand-new-day-best-new-movies-netflix.jpg",
+      "link": "https://www.whats-on-netflix.com/what-to-watch/9-best-new-movies-on-netflix-in-december-2026/",
+      "section": "play",
+      "source": "whats-on-netflix",
+      "source_name": "What's on Netflix",
+      "summary": "From David Fincher and Quentin Tarantino’s Cliff Booth sequel to Brad Bird’s Ray Gunn and Spider-Man: Brand New Day, these are the movies you can't miss on Netflix this month.",
+      "text": "From David Fincher and Quentin Tarantino’s Cliff Booth sequel to Brad Bird’s Ray Gunn and Spider-Man: Brand New Day, these are the movies you can't miss on Netflix this month.",
+      "time": "2026-12-11T23:30:57+00:00",
+      "title": "9 Best New Movies on Netflix in December 2026"
+    },
+    {
       "category": "游戏",
       "day": "2026-12-11",
       "id": "trial-24caf533edc0f7a2bcd8",

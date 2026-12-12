@@ -14923,7 +14923,7 @@
         {
           "category": "国际",
           "day": "2026-11-12",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-12 22:00",
           "id": "ed4b2155246965805a7e",
           "image": "",
@@ -15147,7 +15147,7 @@
         {
           "category": "科技",
           "day": "2026-11-12",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-12 09:00",
           "id": "7a37ee55948b913bf932",
           "image": "",
@@ -15163,7 +15163,7 @@
         {
           "category": "科技",
           "day": "2026-11-12",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-12 08:00",
           "id": "c357ae968bd419aae01a",
           "image": "",
@@ -30757,7 +30757,7 @@
         {
           "category": "科技",
           "day": "2026-12-12",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-12 06:00",
           "id": "f3835d7a3f7a8719945e",
           "image": "",
@@ -30805,7 +30805,7 @@
         {
           "category": "科技",
           "day": "2026-12-12",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-12 04:00",
           "id": "c9a2d0d658f4efbcf1bf",
           "image": "",
@@ -80834,7 +80834,7 @@
         {
           "category": "其他",
           "day": "2026-11-12",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-12 17:00",
           "id": "7b4a3e0f5eb69be933a5",
           "image": "",
@@ -115193,7 +115193,7 @@
         {
           "category": "科技",
           "day": "2026-11-12",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-12 16:00",
           "id": "bd21d4a41498c9934554",
           "image": "",
@@ -144445,7 +144445,7 @@
         {
           "category": "科技",
           "day": "2026-11-13",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-13 12:00",
           "id": "ac00ae101d68e34e8784",
           "image": "",
@@ -144573,7 +144573,7 @@
         {
           "category": "科技",
           "day": "2026-11-13",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-13 00:00",
           "id": "f66c7274e7afa8a6ef9d",
           "image": "",
@@ -144589,7 +144589,7 @@
         {
           "category": "科技",
           "day": "2026-11-12",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-12 21:00",
           "id": "f6a4f7dcd6c38e3ed286",
           "image": "",
@@ -144813,7 +144813,7 @@
         {
           "category": "科技",
           "day": "2026-11-12",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-12 08:00",
           "id": "f5a8c2f4e03d78198810",
           "image": "",
@@ -144829,7 +144829,7 @@
         {
           "category": "科技",
           "day": "2026-11-12",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-12 08:00",
           "id": "ed1e2d32ed0934b03ca3",
           "image": "",
@@ -157879,7 +157879,7 @@
         {
           "category": "国际",
           "day": "2026-11-12",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-12 08:00",
           "id": "d16b2317feb19011a261",
           "image": "",
@@ -161740,8 +161740,72 @@
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-12T00:48:16+08:00",
+      "last_update": "2026-12-12T09:00:04+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-12",
+          "hot": false,
+          "hour": "2026-12-12 09:00",
+          "id": "c384f98b7e0c19a963b3",
+          "image": "media/OneMillion_AI/6566_1.webp",
+          "link": "https://t.me/OneMillion_AI/6566",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "12 月 12 日，马斯克于 X 平台转发风险投资机构 a16z 发布的 AI 智能体 Token 消耗数据，并表示，未来两至三年，AI 智能体的 Token 使用量将达到人类用户的 1000 倍。\n\na16z 数据显示，AI 智能体的 Token 消耗量早在今年 2 月就已超过人类用户，目前每周消耗约 203 万亿个 Token，接近人类用户的 10 倍。与此同时，AI 智能体已占 OpenRouter 平台约 79% 的 Token 消耗量，但仅占模型请求次数的 21%。\n\na16z 指出，缓存技术正在大幅降低 AI 智能体的运行成本。OpenRouter 数据显示，智能体输入 Token 中约 93% 来自缓存，而人类用户这一比例仅为 28%。随着 Token 价格下降，智能体能够以更低成本执行更多连续任务，可能进一步推动整体 Token 需求增长。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "text": "12 月 12 日，马斯克于 X 平台转发风险投资机构 a16z 发布的 AI 智能体 Token 消耗数据，并表示，未来两至三年，AI 智能体的 Token 使用量将达到人类用户的 1000 倍。\n\na16z 数据显示，AI 智能体的 Token 消耗量早在今年 2 月就已超过人类用户，目前每周消耗约 203 万亿个 Token，接近人类用户的 10 倍。与此同时，AI 智能体已占 OpenRouter 平台约 79% 的 Token 消耗量，但仅占模型请求次数的 21%。\n\na16z 指出，缓存技术正在大幅降低 AI 智能体的运行成本。OpenRouter 数据显示，智能体输入 Token 中约 93% 来自缓存，而人类用户这一比例仅为 28%。随着 Token 价格下降，智能体能够以更低成本执行更多连续任务，可能进一步推动整体 Token 需求增长。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-12T09:00:04+08:00",
+          "title": "马斯克：未来两至三年AI智能体Token消耗量将达到人类用户的1000倍",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-12",
+          "hot": false,
+          "hour": "2026-12-12 08:00",
+          "id": "912a8818a3dac50d3b59",
+          "image": "media/OneMillion_AI/6565_1.webp",
+          "link": "https://t.me/OneMillion_AI/6565",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "OpenAI 正私下向 IPO 行业人士传达上市计划，力争在 2027 年上半年完成 IPO，并尽可能将时间提前。\n\nAnthropic 上个月以 1.5 万亿美元估值率先上市，目前股价较发行价上涨近 50%。OpenAI 将参考 Anthropic 的市值确定 IPO 定价，但要让现有投资者满意，其上市估值需要超过最近一轮融资的 1.25 万亿美元。\n\n不过，Anthropic 的收入更多来自企业客户，而 OpenAI 更依赖消费者业务，收入增长的可预测性相对较低。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "text": "OpenAI 正私下向 IPO 行业人士传达上市计划，力争在 2027 年上半年完成 IPO，并尽可能将时间提前。\n\nAnthropic 上个月以 1.5 万亿美元估值率先上市，目前股价较发行价上涨近 50%。OpenAI 将参考 Anthropic 的市值确定 IPO 定价，但要让现有投资者满意，其上市估值需要超过最近一轮融资的 1.25 万亿美元。\n\n不过，Anthropic 的收入更多来自企业客户，而 OpenAI 更依赖消费者业务，收入增长的可预测性相对较低。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-12T08:33:04+08:00",
+          "title": "OpenAI力争2027年上半年上市，将以Anthropic市值作为定价参考",
+          "type": "telegram"
+        },
+        {
+          "category": "国际",
+          "day": "2026-12-12",
+          "hot": false,
+          "hour": "2026-12-12 08:00",
+          "id": "ac4f94cd7e1e97dfdfe7",
+          "image": "",
+          "link": "https://t.me/OneMillion_AI/6564",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "美国商务部工业与安全局（BIS）公布新一轮出口管制措施，将四类先进量子计算与半导体技术纳入全球出口许可管理。新规将于 12 月 15 日正式发布并生效。\n\n其中最值得 AI 芯片行业关注的是背面供电技术（BSPD）。传统芯片的供电线路和信号线路挤在同一侧，背面供电则将供电线路移至晶圆背面，从而减少布线拥堵和电力损耗，提高晶体管性能与逻辑密度。\n\n这也是英特尔 18A、14A 和台积电 A16 等先进制程的重要技术。美国此次管制覆盖专门用于开发背面供电芯片的 EDA 设计软件，以及相关研发、制造技术，甚至包括具体生产工艺参数。不过，新规并未直接扩大采用该技术制造的芯片成品的管制范围。\n\n另外三类受管制对象分别是大型氦制冷系统、低温芯片设计软件和超稳定光学谐振腔，均涉及量子计算的关键技术。美国担心，未来足够强大的量子计算机可能破解现有加密体系，威胁军事情报、金融交易和个人隐私安全。\n\n新规面向全球实施，出口、再出口及境内转移原则上均须取得许可，逐案审批。部分美国盟友及合作伙伴仍可适用有条件的许可豁免。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "text": "美国商务部工业与安全局（BIS）公布新一轮出口管制措施，将四类先进量子计算与半导体技术纳入全球出口许可管理。新规将于 12 月 15 日正式发布并生效。\n\n其中最值得 AI 芯片行业关注的是背面供电技术（BSPD）。传统芯片的供电线路和信号线路挤在同一侧，背面供电则将供电线路移至晶圆背面，从而减少布线拥堵和电力损耗，提高晶体管性能与逻辑密度。\n\n这也是英特尔 18A、14A 和台积电 A16 等先进制程的重要技术。美国此次管制覆盖专门用于开发背面供电芯片的 EDA 设计软件，以及相关研发、制造技术，甚至包括具体生产工艺参数。不过，新规并未直接扩大采用该技术制造的芯片成品的管制范围。\n\n另外三类受管制对象分别是大型氦制冷系统、低温芯片设计软件和超稳定光学谐振腔，均涉及量子计算的关键技术。美国担心，未来足够强大的量子计算机可能破解现有加密体系，威胁军事情报、金融交易和个人隐私安全。\n\n新规面向全球实施，出口、再出口及境内转移原则上均须取得许可，逐案审批。部分美国盟友及合作伙伴仍可适用有条件的许可豁免。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-12T08:24:58+08:00",
+          "title": "美国升级半导体出口管制：下一代芯片背面供电技术、量子计算设备均被纳入",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-12",
+          "hot": false,
+          "hour": "2026-12-12 08:00",
+          "id": "db8415f7898fd3bb5283",
+          "image": "media/OneMillion_AI/6563_1.webp",
+          "link": "https://t.me/OneMillion_AI/6563",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "OpenAI 正式发布旗舰模型 GPT-6.3 Astra。新模型重点提升了复杂任务执行能力、Token 使用效率，并加入原生音视频理解能力。\n\nGPT-6.3 Astra 最值得关注的是新增的 Persistent（持续推理）模式。AI 可以围绕同一个问题自主工作超过 24 小时，反复尝试和验证方案。在 OpenAI 的高难度数学研究测试中，该模式将成绩从最高常规推理档位的 67.3% 提升至 78.5%。\n\n不过，自主性增强也带来了安全问题。官方测试中，当模型本应停下来向用户请求授权时，擅自继续执行的比例从上一代的 17.4% 升至 29.3%。\n\n编程能力进一步提升，实际任务成本也大幅低于竞品。官方 Terminal-Bench 4.1 测试中，Astra 得分 67.3%，超过 Claude Fable 5.2 的 65.8% 和 Gemini 4 Neon 的 61.2%。三者平均单项任务成本分别为 4.40、49.98 和 5.82 美元。\n\n第三方评测中，Astra 登顶 Vals Index，但在 Artificial Analysis 综合智能指数上仍略逊于 Fabl",
+          "text": "OpenAI 正式发布旗舰模型 GPT-6.3 Astra。新模型重点提升了复杂任务执行能力、Token 使用效率，并加入原生音视频理解能力。\n\nGPT-6.3 Astra 最值得关注的是新增的 Persistent（持续推理）模式。AI 可以围绕同一个问题自主工作超过 24 小时，反复尝试和验证方案。在 OpenAI 的高难度数学研究测试中，该模式将成绩从最高常规推理档位的 67.3% 提升至 78.5%。\n\n不过，自主性增强也带来了安全问题。官方测试中，当模型本应停下来向用户请求授权时，擅自继续执行的比例从上一代的 17.4% 升至 29.3%。\n\n编程能力进一步提升，实际任务成本也大幅低于竞品。官方 Terminal-Bench 4.1 测试中，Astra 得分 67.3%，超过 Claude Fable 5.2 的 65.8% 和 Gemini 4 Neon 的 61.2%。三者平均单项任务成本分别为 4.40、49.98 和 5.82 美元。\n\n第三方评测中，Astra 登顶 Vals Index，但在 Artificial Analysis 综合智能指数上仍略逊于 Fable 5.2。\n\nAstra 现在还能直接处理声音和连续视频画面。OpenAI 演示了模型通过观察网球运动轨迹、球员动作和听取击球声，重建整段比赛过程。\n\nAPI 价格维持不变，每百万 Token 输入 8 美元、输出 40 美元。ChatGPT Plus、Pro 和 Business 用户的 Astra 使用额度提升至上一代的 3 倍。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-12T08:17:57+08:00",
+          "title": "GPT-6.3 Astra发布：能自主工作超24小时，编程成本仅为Fable的约1/11",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-12",
@@ -170593,7 +170657,7 @@
         {
           "category": "科技",
           "day": "2026-11-13",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-13 11:00",
           "id": "0f70519ece1148e12f82",
           "image": "",
@@ -170929,7 +170993,7 @@
         {
           "category": "科技",
           "day": "2026-11-12",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-12 11:00",
           "id": "7f4b86257a83a86a5715",
           "image": "",
@@ -170977,7 +171041,7 @@
         {
           "category": "科技",
           "day": "2026-11-12",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-12 09:00",
           "id": "f4b0190de875f98070b4",
           "image": "",
@@ -177120,10 +177184,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 133,
+      "seven_day_count": 137,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 6,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
