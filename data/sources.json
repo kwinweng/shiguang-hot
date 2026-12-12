@@ -90338,7 +90338,7 @@
           "hot": false,
           "hour": "2026-11-28 17:00",
           "id": "f2981861da44ff44f014",
-          "image": "media/freechinese/113630_1.webp",
+          "image": "",
           "link": "https://t.me/freechinese/113630",
           "source": "freechinese",
           "source_name": "FREE 中文",
@@ -107533,7 +107533,7 @@
       "name": "Time经济观察",
       "seven_day_count": 16,
       "stale_hours": 24.0,
-      "status": "ok",
+      "status": "stale",
       "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/TimeHorizonX"
@@ -135256,8 +135256,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-12T15:37:59+08:00",
+      "last_update": "2026-12-12T17:07:19+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-12",
+          "hot": false,
+          "hour": "2026-12-12 17:00",
+          "id": "b52e734b88844994cd75",
+          "image": "",
+          "link": "https://t.me/zaihuapd/45732",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "🤖 DeepSeek 开源华为昇腾平台生产级推理代码 DeepSeek 开源面向华为昇腾平台的 DeepInfer 生产级推理代码，优化涵盖核心算子、通信与内存管理、推理流程及任务调度。该系统已承接 DeepSeek V4.1 Flash 的大规模线上流量。 在昇腾 950DT-PC16 UBL128 机型上，模型线上平均输入长度为 98K Tokens，P50 首字时延为 277 ms，单流输出速度达 138 Tokens/s。按闲时价格折算，单卡每小时收入为 118 元。 DeepSeek 🌸…",
+          "text": "🤖 DeepSeek 开源华为昇腾平台生产级推理代码 DeepSeek 开源面向华为昇腾平台的 DeepInfer 生产级推理代码，优化涵盖核心算子、通信与内存管理、推理流程及任务调度。该系统已承接 DeepSeek V4.1 Flash 的大规模线上流量。 在昇腾 950DT-PC16 UBL128 机型上，模型线上平均输入长度为 98K Tokens，P50 首字时延为 277 ms，单流输出速度达 138 Tokens/s。按闲时价格折算，单卡每小时收入为 118 元。 DeepSeek 🌸…",
+          "time": "2026-12-12T17:07:19+08:00",
+          "title": "🤖 DeepSeek 开源华为昇腾平台生产级推理代码 DeepSeek 开源面向华为昇腾平台的 DeepInfer 生产级推理代码，优化涵盖核心算子、通信与内存管理、推理流…",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-12",
@@ -156572,10 +156588,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 137,
+      "seven_day_count": 138,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 9,
+      "today_count": 10,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -162225,7 +162241,7 @@
         {
           "category": "科技",
           "day": "2026-12-12",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-12 13:00",
           "id": "e4f29b4d1490067a6551",
           "image": "",
