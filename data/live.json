@@ -1,8 +1,61 @@
 {
   "hours": [
     {
+      "hour": "2026-12-12 23:00",
+      "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-12",
+          "hot": false,
+          "hour": "2026-12-12 23:00",
+          "id": "b79f98cf111726da07df",
+          "image": "",
+          "link": "https://t.me/freechinese/113921",
+          "source": "freechinese",
+          "source_name": "FREE 中文",
+          "summary": "爆炸被记录为里氏2.8级地震。 据报道，首次爆炸发生在“干燥车间，并引发了连锁反应”。",
+          "text": "爆炸被记录为里氏2.8级地震。 据报道，首次爆炸发生在“干燥车间，并引发了连锁反应”。",
+          "time": "2026-12-12T23:04:33+08:00",
+          "title": "塞尔维亚炸药厂爆炸致消防员死亡，受伤人数升至700人",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-12",
+          "hot": false,
+          "hour": "2026-12-12 23:00",
+          "id": "23f68aa1792749e536be",
+          "image": "media/OneMillion_AI/6577_1.webp",
+          "link": "https://t.me/OneMillion_AI/6577",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "开源团队 Ephemeral AI Lab 今天发布面向编程 Agent 的文件系统 LayerFS 2.0。多路 Agent 并行改同一项目时，Git 分支不管依赖包和编译缓存，每开一路要么重装重编，要么复制多份撑爆硬盘。\n\nLayerFS 把源码、依赖包和编译产物统一切成去重数据块存进数据库。Agent 跑命令前不用拷文件，直接挂载出带齐依赖和编译缓存的可写目录，每次改文件或跑命令都自动存成可回退快照，用完即销毁临时工作区。\n\n1.0 版仅支持单机 SQLite，2.0 版新增 PostgreSQL 共享存储，让不同电脑上的 Agent 共用同一份项目历史。每次工具调用执行完自动落库，同分支其他 Agent 立刻可见。两路同时改撞同一文件会在落库时报错拦截，依赖版本锁文件和编译缓存可设为直接保留最新修改。\n\n新版不再局限于 Docker，支持在 macOS 与 Linux 宿主机上免虚拟机直接挂载，也能按需调用本地轻量虚拟机。2.0 版还补上无用历史空间回收，支持把本地 SQLite 库备份到 Cloudflare R2 或 MinIO。\n\n以官方自测的 Rust 项目为例，单份编",
+          "text": "开源团队 Ephemeral AI Lab 今天发布面向编程 Agent 的文件系统 LayerFS 2.0。多路 Agent 并行改同一项目时，Git 分支不管依赖包和编译缓存，每开一路要么重装重编，要么复制多份撑爆硬盘。\n\nLayerFS 把源码、依赖包和编译产物统一切成去重数据块存进数据库。Agent 跑命令前不用拷文件，直接挂载出带齐依赖和编译缓存的可写目录，每次改文件或跑命令都自动存成可回退快照，用完即销毁临时工作区。\n\n1.0 版仅支持单机 SQLite，2.0 版新增 PostgreSQL 共享存储，让不同电脑上的 Agent 共用同一份项目历史。每次工具调用执行完自动落库，同分支其他 Agent 立刻可见。两路同时改撞同一文件会在落库时报错拦截，依赖版本锁文件和编译缓存可设为直接保留最新修改。\n\n新版不再局限于 Docker，支持在 macOS 与 Linux 宿主机上免虚拟机直接挂载，也能按需调用本地轻量虚拟机。2.0 版还补上无用历史空间回收，支持把本地 SQLite 库备份到 Cloudflare R2 或 MinIO。\n\n以官方自测的 Rust 项目为例，单份编译缓存就达 30 GB 至 60 GB，平时多开几个并行工作区就会塞满硬盘。用 LayerFS 挂载现成编译底座后，新分支不用从零重编，小改重编一次仅多占 58 MB 至 88 MB，留存 46 个历史编译版本合计占 97 GB。单机存满 1000 个分支时，新挂载耗时 51.1 毫秒。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-12T23:01:01+08:00",
+          "title": "LayerFS 2.0开源：把Agent每次工具调用存成快照，自测千分支工作区51.1毫秒挂载",
+          "type": "telegram"
+        }
+      ]
+    },
+    {
       "hour": "2026-12-12 22:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-12",
+          "hot": false,
+          "hour": "2026-12-12 22:00",
+          "id": "6ba0018f7e341c930a87",
+          "image": "",
+          "link": "https://t.me/CE_Observe/44936",
+          "source": "CE_Observe",
+          "source_name": "每日消费电子观察",
+          "summary": "好杀，早该突突这群傻鱼了",
+          "text": "好杀，早该突突这群傻鱼了",
+          "time": "2026-12-12T22:46:39+08:00",
+          "title": "B站公布“AI 大肥鱼”智能体账号治理公告：已处置约 400 万 + 评论、2 万个账号被禁言",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-12",
@@ -37425,7 +37478,7 @@
           "hot": false,
           "hour": "2026-11-28 22:00",
           "id": "092e064435c0dee2491e",
-          "image": "media/TimeHorizonX/2020_1.webp",
+          "image": "",
           "link": "https://t.me/TimeHorizonX/2020",
           "source": "TimeHorizonX",
           "source_name": "Time经济观察",
@@ -37441,7 +37494,7 @@
           "hot": false,
           "hour": "2026-11-28 22:00",
           "id": "5f3e6510341c8d279656",
-          "image": "media/TimeHorizonX/2019_1.webp",
+          "image": "",
           "link": "https://t.me/TimeHorizonX/2019",
           "source": "TimeHorizonX",
           "source_name": "Time经济观察",
@@ -37457,7 +37510,7 @@
           "hot": false,
           "hour": "2026-11-28 22:00",
           "id": "74abd118c09b7e86ccf7",
-          "image": "media/tnews365/35814_1.webp",
+          "image": "",
           "link": "https://t.me/tnews365/35814",
           "source": "tnews365",
           "source_name": "竹新社",
@@ -78757,7 +78810,7 @@
         {
           "category": "科技",
           "day": "2026-11-13",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-13 11:00",
           "id": "0f70519ece1148e12f82",
           "image": "",
@@ -79369,7 +79422,7 @@
         {
           "category": "科技",
           "day": "2026-11-13",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-13 07:00",
           "id": "2cc26ddaad9d43a624c8",
           "image": "",
@@ -79390,7 +79443,7 @@
         {
           "category": "国际",
           "day": "2026-11-13",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-13 06:00",
           "id": "34ef44872be60eb76df2",
           "image": "",
@@ -79522,7 +79575,7 @@
         {
           "category": "国际",
           "day": "2026-11-13",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-13 02:00",
           "id": "6c0d07d3374deff2b732",
           "image": "",
@@ -79729,7 +79782,7 @@
         {
           "category": "科技",
           "day": "2026-11-12",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-12 23:00",
           "id": "7eb13fe241a55efb2252",
           "image": "",
@@ -79926,7 +79979,7 @@
         {
           "category": "科技",
           "day": "2026-11-12",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-12 22:00",
           "id": "575486ceda5eb2b84aef",
           "image": "",
@@ -183219,6 +183272,54 @@
   ],
   "messages": [
     {
+      "category": "其他",
+      "day": "2026-12-12",
+      "hot": false,
+      "hour": "2026-12-12 23:00",
+      "id": "b79f98cf111726da07df",
+      "image": "",
+      "link": "https://t.me/freechinese/113921",
+      "source": "freechinese",
+      "source_name": "FREE 中文",
+      "summary": "爆炸被记录为里氏2.8级地震。 据报道，首次爆炸发生在“干燥车间，并引发了连锁反应”。",
+      "text": "爆炸被记录为里氏2.8级地震。 据报道，首次爆炸发生在“干燥车间，并引发了连锁反应”。",
+      "time": "2026-12-12T23:04:33+08:00",
+      "title": "塞尔维亚炸药厂爆炸致消防员死亡，受伤人数升至700人",
+      "type": "telegram"
+    },
+    {
+      "category": "科技",
+      "day": "2026-12-12",
+      "hot": false,
+      "hour": "2026-12-12 23:00",
+      "id": "23f68aa1792749e536be",
+      "image": "media/OneMillion_AI/6577_1.webp",
+      "link": "https://t.me/OneMillion_AI/6577",
+      "source": "OneMillion_AI",
+      "source_name": "动察Beating AI News",
+      "summary": "开源团队 Ephemeral AI Lab 今天发布面向编程 Agent 的文件系统 LayerFS 2.0。多路 Agent 并行改同一项目时，Git 分支不管依赖包和编译缓存，每开一路要么重装重编，要么复制多份撑爆硬盘。\n\nLayerFS 把源码、依赖包和编译产物统一切成去重数据块存进数据库。Agent 跑命令前不用拷文件，直接挂载出带齐依赖和编译缓存的可写目录，每次改文件或跑命令都自动存成可回退快照，用完即销毁临时工作区。\n\n1.0 版仅支持单机 SQLite，2.0 版新增 PostgreSQL 共享存储，让不同电脑上的 Agent 共用同一份项目历史。每次工具调用执行完自动落库，同分支其他 Agent 立刻可见。两路同时改撞同一文件会在落库时报错拦截，依赖版本锁文件和编译缓存可设为直接保留最新修改。\n\n新版不再局限于 Docker，支持在 macOS 与 Linux 宿主机上免虚拟机直接挂载，也能按需调用本地轻量虚拟机。2.0 版还补上无用历史空间回收，支持把本地 SQLite 库备份到 Cloudflare R2 或 MinIO。\n\n以官方自测的 Rust 项目为例，单份编",
+      "text": "开源团队 Ephemeral AI Lab 今天发布面向编程 Agent 的文件系统 LayerFS 2.0。多路 Agent 并行改同一项目时，Git 分支不管依赖包和编译缓存，每开一路要么重装重编，要么复制多份撑爆硬盘。\n\nLayerFS 把源码、依赖包和编译产物统一切成去重数据块存进数据库。Agent 跑命令前不用拷文件，直接挂载出带齐依赖和编译缓存的可写目录，每次改文件或跑命令都自动存成可回退快照，用完即销毁临时工作区。\n\n1.0 版仅支持单机 SQLite，2.0 版新增 PostgreSQL 共享存储，让不同电脑上的 Agent 共用同一份项目历史。每次工具调用执行完自动落库，同分支其他 Agent 立刻可见。两路同时改撞同一文件会在落库时报错拦截，依赖版本锁文件和编译缓存可设为直接保留最新修改。\n\n新版不再局限于 Docker，支持在 macOS 与 Linux 宿主机上免虚拟机直接挂载，也能按需调用本地轻量虚拟机。2.0 版还补上无用历史空间回收，支持把本地 SQLite 库备份到 Cloudflare R2 或 MinIO。\n\n以官方自测的 Rust 项目为例，单份编译缓存就达 30 GB 至 60 GB，平时多开几个并行工作区就会塞满硬盘。用 LayerFS 挂载现成编译底座后，新分支不用从零重编，小改重编一次仅多占 58 MB 至 88 MB，留存 46 个历史编译版本合计占 97 GB。单机存满 1000 个分支时，新挂载耗时 51.1 毫秒。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+      "time": "2026-12-12T23:01:01+08:00",
+      "title": "LayerFS 2.0开源：把Agent每次工具调用存成快照，自测千分支工作区51.1毫秒挂载",
+      "type": "telegram"
+    },
+    {
+      "category": "科技",
+      "day": "2026-12-12",
+      "hot": false,
+      "hour": "2026-12-12 22:00",
+      "id": "6ba0018f7e341c930a87",
+      "image": "",
+      "link": "https://t.me/CE_Observe/44936",
+      "source": "CE_Observe",
+      "source_name": "每日消费电子观察",
+      "summary": "好杀，早该突突这群傻鱼了",
+      "text": "好杀，早该突突这群傻鱼了",
+      "time": "2026-12-12T22:46:39+08:00",
+      "title": "B站公布“AI 大肥鱼”智能体账号治理公告：已处置约 400 万 + 评论、2 万个账号被禁言",
+      "type": "telegram"
+    },
+    {
       "category": "科技",
       "day": "2026-12-12",
       "hot": false,
@@ -219160,7 +219261,7 @@
       "hot": false,
       "hour": "2026-11-28 22:00",
       "id": "092e064435c0dee2491e",
-      "image": "media/TimeHorizonX/2020_1.webp",
+      "image": "",
       "link": "https://t.me/TimeHorizonX/2020",
       "source": "TimeHorizonX",
       "source_name": "Time经济观察",
@@ -219176,7 +219277,7 @@
       "hot": false,
       "hour": "2026-11-28 22:00",
       "id": "5f3e6510341c8d279656",
-      "image": "media/TimeHorizonX/2019_1.webp",
+      "image": "",
       "link": "https://t.me/TimeHorizonX/2019",
       "source": "TimeHorizonX",
       "source_name": "Time经济观察",
@@ -219192,7 +219293,7 @@
       "hot": false,
       "hour": "2026-11-28 22:00",
       "id": "74abd118c09b7e86ccf7",
-      "image": "media/tnews365/35814_1.webp",
+      "image": "",
       "link": "https://t.me/tnews365/35814",
       "source": "tnews365",
       "source_name": "竹新社",
@@ -258837,7 +258938,7 @@
     {
       "category": "科技",
       "day": "2026-11-13",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-13 11:00",
       "id": "0f70519ece1148e12f82",
       "image": "",
@@ -259429,7 +259530,7 @@
     {
       "category": "科技",
       "day": "2026-11-13",
-      "hot": false,
+      "hot": true,
       "hour": "2026-11-13 07:00",
       "id": "2cc26ddaad9d43a624c8",
       "image": "",
@@ -259445,7 +259546,7 @@
     {
       "category": "国际",
       "day": "2026-11-13",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-13 06:00",
       "id": "34ef44872be60eb76df2",
       "image": "",
@@ -259557,7 +259658,7 @@
     {
       "category": "国际",
       "day": "2026-11-13",
-      "hot": false,
+      "hot": true,
       "hour": "2026-11-13 02:00",
       "id": "6c0d07d3374deff2b732",
       "image": "",
@@ -259749,7 +259850,7 @@
     {
       "category": "科技",
       "day": "2026-11-12",
-      "hot": false,
+      "hot": true,
       "hour": "2026-11-12 23:00",
       "id": "7eb13fe241a55efb2252",
       "image": "",
@@ -259941,7 +260042,7 @@
     {
       "category": "科技",
       "day": "2026-11-12",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-12 22:00",
       "id": "575486ceda5eb2b84aef",
       "image": "",
@@ -358916,5 +359017,5 @@
     }
   ],
   "sample": false,
-  "updated": "2026-12-12T22:05:23.872754+08:00"
+  "updated": "2026-12-12T23:05:24.062662+08:00"
 }
