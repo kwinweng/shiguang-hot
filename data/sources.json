@@ -14987,7 +14987,7 @@
         {
           "category": "科技",
           "day": "2026-11-13",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-13 07:00",
           "id": "2cc26ddaad9d43a624c8",
           "image": "",
@@ -15003,7 +15003,7 @@
         {
           "category": "国际",
           "day": "2026-11-13",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-13 06:00",
           "id": "34ef44872be60eb76df2",
           "image": "",
@@ -140352,7 +140352,7 @@
           "hot": true,
           "hour": "2026-11-29 00:00",
           "id": "8616e390088d81b7ced0",
-          "image": "media/zaihuapd/45424_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45424",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -145245,7 +145245,7 @@
         {
           "category": "科技",
           "day": "2026-11-13",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-13 12:00",
           "id": "ac00ae101d68e34e8784",
           "image": "",
@@ -145373,7 +145373,7 @@
         {
           "category": "科技",
           "day": "2026-11-13",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-13 00:00",
           "id": "f66c7274e7afa8a6ef9d",
           "image": "",
@@ -158631,7 +158631,7 @@
         {
           "category": "财经",
           "day": "2026-11-13",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-13 08:00",
           "id": "2b77060f09c577a07d39",
           "image": "",
@@ -160207,8 +160207,24 @@
     },
     {
       "id": "yxzbp",
-      "last_update": "2026-12-12T12:01:30+08:00",
+      "last_update": "2026-12-13T00:57:02+08:00",
       "messages": [
+        {
+          "category": "数码",
+          "day": "2026-12-13",
+          "hot": false,
+          "hour": "2026-12-13 00:00",
+          "id": "cf1bfe0f31b3cfda93b2",
+          "image": "media/yxzbp/10344_1.webp",
+          "link": "https://t.me/yxzbp/10344",
+          "source": "yxzbp",
+          "source_name": "严选君综合福利社",
+          "summary": "━━━━━━━━━━━━━━━━━\n💡 亮点：贪吃蛇卷土重来，宿舍混战谁先变胖！\n\n📖 简介：\n一款浏览器直接开玩的多人贪吃蛇大乱斗，控制小虫吃食物变长，绕圈圈死对手就能抢夺它的身体。操作简单一学就会，但走位、包夹、卡位全是心机，一局几分钟，室友几个人同时上线甚至能互相围堵，宿舍里能笑成一团。手机和电脑都能玩，支持自定义皮肤。\n\n🏷️ 标签：联机游戏贪吃蛇休闲竞技\n\n🔗 👉 点击直达\n━━━━━━━━━━━━━━━━━\n@yxzbpTool",
+          "text": "━━━━━━━━━━━━━━━━━\n💡 亮点：贪吃蛇卷土重来，宿舍混战谁先变胖！\n\n📖 简介：\n一款浏览器直接开玩的多人贪吃蛇大乱斗，控制小虫吃食物变长，绕圈圈死对手就能抢夺它的身体。操作简单一学就会，但走位、包夹、卡位全是心机，一局几分钟，室友几个人同时上线甚至能互相围堵，宿舍里能笑成一团。手机和电脑都能玩，支持自定义皮肤。\n\n🏷️ 标签：联机游戏贪吃蛇休闲竞技\n\n🔗 👉 点击直达\n━━━━━━━━━━━━━━━━━\n@yxzbpTool",
+          "time": "2026-12-13T00:57:02+08:00",
+          "title": "🚀 Worms Zone",
+          "type": "telegram"
+        },
         {
           "category": "数码",
           "day": "2026-12-12",
@@ -162563,10 +162579,10 @@
         }
       ],
       "name": "严选君综合福利社",
-      "seven_day_count": 18,
+      "seven_day_count": 19,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/yxzbp"
     },
@@ -171553,7 +171569,7 @@
         {
           "category": "国际",
           "day": "2026-11-13",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-13 14:00",
           "id": "01a00cba7f75b2e1a0f1",
           "image": "",
