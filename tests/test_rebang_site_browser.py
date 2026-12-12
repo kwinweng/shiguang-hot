@@ -1992,6 +1992,168 @@ class SiteBrowserTests(unittest.TestCase):
         self.page.locator('#blFoot [data-end=all], #blFoot .load-err').wait_for(timeout=3000)
         self.assertEqual(self.blogger_ids(), ['weibo:00', 'weibo:01'])
 
+    def test_blogger_old_home_recovers_once_then_opens_new_platforms_and_account(self):
+        platforms = [('weibo', '微博', 3), ('wechat', '公众号', 3), ('youtube', '油管', 3)]
+        old = self.blogger_fixture(platform_counts=platforms)
+        new = self.blogger_fixture(platform_counts=platforms, built_at=(NOW + timedelta(hours=1)).isoformat())
+        new['meta.json']['publication_id'] = 'synthetic-publication-b'
+        for doc in new.values():
+            for row in doc.get('items', []):
+                row['summary'] = 'B 包帖子'
+        data, requested = dict(old), []
+
+        def record(route, key):
+            requested.append((key, urlsplit(route.request.url).query))
+
+        self.use_blogger_fixture(data, record)
+        self.open()
+        origin = self.page.evaluate('performance.timeOrigin')
+        data.update(new)
+        self.page.locator('.tabbar [data-view=blogger]').tap()
+        for platform, _name, _count in platforms:
+            self.select_blogger_platform(platform)
+            self.assert_blogger_platform(platform)
+            self.assertIn('B 包帖子', self.page.locator('#blRows .tweet').nth(1).inner_text())
+        self.page.locator('#blRows .bl-name').first.tap()
+        self.page.locator('#blProfile h2').wait_for()
+        self.page.locator('#blFoot [data-end=all]').wait_for()
+        self.assertTrue(any(key == 'blogger/youtube/h-shared/page-1.json' and query for key, query in requested))
+        self.page.locator('[data-bl-back]').tap()
+        self.assert_blogger_platform('youtube')
+        self.assertEqual(self.page.evaluate('performance.timeOrigin'), origin)
+        self.assertEqual(sum(key == 'meta.json' for key, _ in requested), 2)
+        self.assertEqual([bool(query) for key, query in requested if key == 'bloggers.json'], [False, True])
+
+    def test_blogger_recovery_respects_account_back_platform_and_late_page(self):
+        platforms = [('x', 'X', 4), ('weibo', '微博', 4), ('youtube', '油管', 4)]
+        old = self.blogger_fixture(platform_counts=platforms)
+        new = self.blogger_fixture(platform_counts=platforms, built_at=(NOW + timedelta(hours=1)).isoformat())
+        for doc in new.values():
+            for row in doc.get('items', []):
+                row['summary'] = 'B 包帖子'
+        data, account_page, recovery_meta = dict(old), [], []
+        request_count = 0
+
+        def hold(route, key):
+            nonlocal request_count
+            if key == 'meta.json':
+                request_count += 1
+                if request_count == 2:
+                    recovery_meta.append(route)
+                    return True
+            if key == 'blogger/x/h-shared/page-1.json':
+                account_page.append(route)
+                return True
+
+        self.use_blogger_fixture(data, hold)
+        self.open_blogger()
+        self.select_blogger_platform('x')
+        with self.page.expect_request('**/blogger/x/h-shared/page-1.json'):
+            self.page.locator('#blRows .bl-name').first.tap()
+        self.page.locator('[data-bl-back]').tap()
+        data.update(new)
+        with self.page.expect_request('**/meta.json?*'):
+            self.page.locator('#platChips [data-plat=weibo]').tap()
+        self.page.locator('#platChips [data-plat=x]').tap()
+        self.page.locator('#blRows .bl-name').first.tap()
+        self.page.locator('[data-bl-back]').tap()
+        self.page.locator('#platChips [data-plat=youtube]').tap()
+        self.page.locator('.tabbar [data-view=channels]').tap()
+        self.page.locator('.tabbar [data-view=blogger]').tap()
+        recovery_meta[0].fulfill(json=new['meta.json'])
+        self.page.get_by_text('B 包帖子', exact=True).first.wait_for()
+        account_page[0].fulfill(json=old['blogger/x/h-shared/page-1.json'])
+        self.page.wait_for_load_state('networkidle')
+        self.assert_blogger_platform('youtube')
+        self.assertTrue(self.page.locator('#blProfile').is_hidden())
+        self.assertEqual(self.blogger_ids(), [f'youtube:{i:02}' for i in range(4)])
+        self.assertEqual(request_count, 2)
+
+    def test_blogger_recovery_reloads_the_selected_account(self):
+        old = self.blogger_fixture(3, 0)
+        new = self.blogger_fixture(3, 0, built_at=(NOW + timedelta(hours=1)).isoformat())
+        data = dict(old)
+        self.use_blogger_fixture(data)
+        self.open_blogger()
+        self.select_blogger_platform('x')
+        data.update(new)
+        key = 'blogger/x/h-shared/page-1.json'
+        with self.page.expect_request(f'**/{key}?*'):
+            self.page.locator('#blRows .bl-name').first.tap()
+        self.page.locator('#blFoot [data-end=all]').wait_for()
+        self.assertEqual(self.page.locator('#blProfile h2').inner_text(), 'shared')
+        self.assert_blogger_platform('x')
+        self.page.locator('[data-bl-back]').tap()
+        self.assertTrue(self.page.locator('#blProfile').is_hidden())
+
+    def test_blogger_persistent_mismatch_stops_then_manual_refresh_shows_real_empty(self):
+        old = self.blogger_fixture(0, 2)
+        new = self.blogger_fixture(0, 2, built_at=(NOW + timedelta(hours=1)).isoformat())
+        data, requested = dict(old), []
+
+        def record(route, key):
+            requested.append(key)
+
+        self.use_blogger_fixture(data, record)
+        self.open()
+        data['meta.json'] = new['meta.json']
+        data['blogger/weibo/all/page-1.json'] = new['blogger/weibo/all/page-1.json']
+        self.page.locator('.tabbar [data-view=blogger]').tap()
+        foot = self.page.locator('#blFoot')
+        foot.get_by_text('博主数据版本不一致。', exact=False).wait_for()
+        self.page.locator('#platChips [data-plat=weibo]').tap()
+        self.page.locator('#platChips [data-plat=x]').tap()
+        self.page.wait_for_load_state('networkidle')
+        self.assertEqual(requested.count('meta.json'), 2)
+        self.assertTrue(foot.locator('.empty-plat').is_hidden())
+        data.update(new)
+        foot.locator('[data-bl-refresh]').tap()
+        foot.locator('.empty-plat').wait_for()
+        self.assert_blogger_platform('x')
+        self.assertEqual(self.blogger_ids(), [])
+        self.assertEqual(requested.count('meta.json'), 3)
+
+    def test_blogger_offline_after_confirmed_mismatch_can_manually_recover(self):
+        data = self.blogger_fixture(3, 0)
+        new = self.blogger_fixture(3, 0, built_at=(NOW + timedelta(hours=1)).isoformat())
+        self.page.add_init_script("Object.defineProperty(navigator, 'onLine', {get: () => !window.testOffline})")
+        requested = []
+
+        def offline(route, key):
+            requested.append(key)
+            if key == 'meta.json' and requested.count(key) == 2:
+                self.page.evaluate('window.testOffline = true')
+                route.abort('internetdisconnected')
+                return True
+
+        self.use_blogger_fixture(data, offline)
+        self.open()
+        data.update(new)
+        self.page.locator('.tabbar [data-view=blogger]').tap()
+        foot = self.page.locator('#blFoot')
+        foot.get_by_text('网络断开了。', exact=False).wait_for()
+        self.assertEqual(requested.count('meta.json'), 2)
+        self.assertTrue(foot.locator('.empty-plat').is_hidden())
+        self.page.evaluate('window.testOffline = false')
+        foot.locator('[data-bl-refresh]').tap()
+        foot.locator('[data-end=all]').wait_for()
+        self.assertEqual(self.blogger_ids(), ['x:00', 'x:01', 'x:02'])
+        self.assertEqual(requested.count('meta.json'), 3)
+
+    def test_blogger_unversioned_index_does_not_trigger_recovery(self):
+        data = self.blogger_fixture(3, 0)
+        del data['bloggers.json']['blogger_revision']
+        requested = []
+
+        def record(route, key):
+            requested.append(key)
+
+        self.use_blogger_fixture(data, record)
+        self.open_blogger()
+        self.page.locator('#blFoot').get_by_text('没加载出来。', exact=False).wait_for()
+        self.assertEqual(requested.count('meta.json'), 1)
+        self.assertEqual(requested.count('bloggers.json'), 1)
+
     def test_blogger_pull_during_boot_does_not_leave_refreshing(self):
         meta = json.loads((self.out / 'data/meta.json').read_text())
         held = []
