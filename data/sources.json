@@ -5014,8 +5014,40 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-13T08:57:00+08:00",
+      "last_update": "2026-12-13T10:03:15+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-13",
+          "hot": false,
+          "hour": "2026-12-13 10:00",
+          "id": "86dbbf69e4f7aa6b7de8",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33708",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "距2027年法国总统选举仅剩数月，AI正介入选民投票决策环节。法国智库最新调查显示，42%的法国人考虑借助AI选总统，35岁以下人群中约七成有此意向。\n\n12月10日，法国智库Terra Nova发布了一项由民调机构Toluna Harris Interactive执行的调查。结果显示，42%的法国人考虑在2027年总统选举中借助AI，帮助自己选择投票对象。调查显示，作为竞选信息来源，AI在列出的14种渠道中仅排第13位。正在或打算用它关注总统选举的法国人占30%，远低于电视的79%。但到做投票决定时，AI的分量明显更重：42%的受访者考虑借助AI选总统。\n\n—— 财联社",
+          "text": "距2027年法国总统选举仅剩数月，AI正介入选民投票决策环节。法国智库最新调查显示，42%的法国人考虑借助AI选总统，35岁以下人群中约七成有此意向。\n\n12月10日，法国智库Terra Nova发布了一项由民调机构Toluna Harris Interactive执行的调查。结果显示，42%的法国人考虑在2027年总统选举中借助AI，帮助自己选择投票对象。调查显示，作为竞选信息来源，AI在列出的14种渠道中仅排第13位。正在或打算用它关注总统选举的法国人占30%，远低于电视的79%。但到做投票决定时，AI的分量明显更重：42%的受访者考虑借助AI选总统。\n\n—— 财联社",
+          "time": "2026-12-13T10:03:15+08:00",
+          "title": "智库调查显示42%法国人考虑借助AI选总统",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-13",
+          "hot": false,
+          "hour": "2026-12-13 09:00",
+          "id": "63dd639297b5177243e0",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33707",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "近日，网络安全公司Tracebit公布了一项颇为有趣的研究：通过在网络环境中设置电子游戏陷阱，可以干扰负责执行网络攻击的AI智能体，使其偏离原定任务，甚至忘记自己的攻击目标。实验显示，在特定电子游戏陷阱下，AI智能体完成的攻击目标数量平均减少21%，任务耗时增至原来的2.7倍。\n\n研究人员在存在安全漏洞的亚马逊AWS云环境中展开模拟攻击实验，测试了包括GPT-6 Astra、Claude Opus 5及通义千问Qwen 3.8 Max等多个AI模型。部分模型在测试中投入大量时间玩NetHack等游戏，甚至将游戏视为主要任务。该方法通过诱饵拖延攻击进程并触发警报，目前尚处于受控实验阶段。\n\n—— 凤凰网科技",
+          "text": "近日，网络安全公司Tracebit公布了一项颇为有趣的研究：通过在网络环境中设置电子游戏陷阱，可以干扰负责执行网络攻击的AI智能体，使其偏离原定任务，甚至忘记自己的攻击目标。实验显示，在特定电子游戏陷阱下，AI智能体完成的攻击目标数量平均减少21%，任务耗时增至原来的2.7倍。\n\n研究人员在存在安全漏洞的亚马逊AWS云环境中展开模拟攻击实验，测试了包括GPT-6 Astra、Claude Opus 5及通义千问Qwen 3.8 Max等多个AI模型。部分模型在测试中投入大量时间玩NetHack等游戏，甚至将游戏视为主要任务。该方法通过诱饵拖延攻击进程并触发警报，目前尚处于受控实验阶段。\n\n—— 凤凰网科技",
+          "time": "2026-12-13T09:31:30+08:00",
+          "title": "研究人员利用电子游戏陷阱干扰AI网络攻击",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-13",
@@ -14795,7 +14827,7 @@
         {
           "category": "科技",
           "day": "2026-11-13",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-13 14:00",
           "id": "9aba3a6340a11fb56d14",
           "image": "",
@@ -14891,7 +14923,7 @@
         {
           "category": "科技",
           "day": "2026-11-13",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-13 10:00",
           "id": "22f794e1b665cba19eee",
           "image": "",
@@ -27786,17 +27818,33 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 147,
+      "seven_day_count": 149,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 4,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
     {
       "id": "tnews365",
-      "last_update": "2026-12-12T23:37:35+08:00",
+      "last_update": "2026-12-13T09:30:07+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-13",
+          "hot": false,
+          "hour": "2026-12-13 09:00",
+          "id": "bf66fa9163431c562a06",
+          "image": "media/tnews365/35872_1.webp",
+          "link": "https://t.me/tnews365/35872",
+          "source": "tnews365",
+          "source_name": "竹新社",
+          "summary": "稍早前以色列议会以58票赞成、50票反对、12票弃权的投票结果，批准了艾森科特提交的新政府。 在投票中，联合阿拉伯党的议员投票支持政府，但部分来自艾森科特阵营的议员因反对依赖阿拉伯政党支持而投了反对票。因未能达到61票的绝对多数，新政府将是少数政府。 艾森科特将担任总理、内政部长等职务，正直党其他成员将负责教育、能源与基础设施、经济与工业等；团结党成员负责财政、交通等；以色列是我们的家园党领导人阿维格多·利伯曼任国防部长，其他成员负责司法、…",
+          "text": "稍早前以色列议会以58票赞成、50票反对、12票弃权的投票结果，批准了艾森科特提交的新政府。 在投票中，联合阿拉伯党的议员投票支持政府，但部分来自艾森科特阵营的议员因反对依赖阿拉伯政党支持而投了反对票。因未能达到61票的绝对多数，新政府将是少数政府。 艾森科特将担任总理、内政部长等职务，正直党其他成员将负责教育、能源与基础设施、经济与工业等；团结党成员负责财政、交通等；以色列是我们的家园党领导人阿维格多·利伯曼任国防部长，其他成员负责司法、…",
+          "time": "2026-12-13T09:30:07+08:00",
+          "title": "以色列正直党领导人艾森科特12月10日宣誓就任以色列第15任总理",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-12",
@@ -30951,10 +30999,10 @@
         }
       ],
       "name": "竹新社",
-      "seven_day_count": 22,
+      "seven_day_count": 23,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/tnews365"
     },
@@ -76909,8 +76957,24 @@
     },
     {
       "id": "CE_Observe",
-      "last_update": "2026-12-12T22:46:39+08:00",
+      "last_update": "2026-12-13T09:17:02+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-13",
+          "hot": false,
+          "hour": "2026-12-13 09:00",
+          "id": "a6e8f92d3505ee30b8af",
+          "image": "",
+          "link": "https://t.me/CE_Observe/44937",
+          "source": "CE_Observe",
+          "source_name": "每日消费电子观察",
+          "summary": "有漏洞的是mt_wifi驱动，换OpenWRT和mt76开源驱动就没问题",
+          "text": "有漏洞的是mt_wifi驱动，换OpenWRT和mt76开源驱动就没问题",
+          "time": "2026-12-13T09:17:02+08:00",
+          "title": "联发科WiFi驱动曝漏洞，攻击者无需密码就能接入WPA2/3网络",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-12",
@@ -81074,7 +81138,7 @@
         {
           "category": "科技",
           "day": "2026-11-13",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-13 10:00",
           "id": "8246cbab4f5061694f34",
           "image": "",
@@ -87169,10 +87233,10 @@
         }
       ],
       "name": "每日消费电子观察",
-      "seven_day_count": 64,
+      "seven_day_count": 65,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/CE_Observe"
     },
@@ -105551,7 +105615,7 @@
           "hot": false,
           "hour": "2026-11-29 09:00",
           "id": "3e3f1776e3cc50570dc0",
-          "image": "media/TimeHorizonX/2021_1.webp",
+          "image": "",
           "link": "https://t.me/TimeHorizonX/2021",
           "source": "TimeHorizonX",
           "source_name": "Time经济观察",
@@ -107764,8 +107828,72 @@
     },
     {
       "id": "pelosi3",
-      "last_update": "2026-12-13T08:42:11+08:00",
+      "last_update": "2026-12-13T09:49:06+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-13",
+          "hot": false,
+          "hour": "2026-12-13 09:00",
+          "id": "fe48f3d82214dffd503b",
+          "image": "",
+          "link": "https://t.me/pelosi3/30827",
+          "source": "pelosi3",
+          "source_name": "敏感经济信息分享",
+          "summary": "财政部先来\n\n财政部：要实施更加积极有效的财政政策，更加注重惠民生、促消费、增后劲\n\n12月11日，财政部党组书记、部长蓝佛安主持召开党组会议。\n\n会议强调，明年要实施更加积极有效的财政政策，保持适当的财政赤字、债务规模和财政支出强度。\n\n发行超长期特别国债，支持“两重”建设、“两新”工作等。\n\n安排地方政府专项债券，用于项目建设、补充政府性基金财力、清理政府拖欠企业账款。优化财政支出结构、强化精准投放，更加注重惠民生、促消费、增后劲。",
+          "text": "财政部先来\n\n财政部：要实施更加积极有效的财政政策，更加注重惠民生、促消费、增后劲\n\n12月11日，财政部党组书记、部长蓝佛安主持召开党组会议。\n\n会议强调，明年要实施更加积极有效的财政政策，保持适当的财政赤字、债务规模和财政支出强度。\n\n发行超长期特别国债，支持“两重”建设、“两新”工作等。\n\n安排地方政府专项债券，用于项目建设、补充政府性基金财力、清理政府拖欠企业账款。优化财政支出结构、强化精准投放，更加注重惠民生、促消费、增后劲。",
+          "time": "2026-12-13T09:49:06+08:00",
+          "title": "中央经济工作会议之后就是各部委的工作会议，来接分工了",
+          "type": "telegram"
+        },
+        {
+          "category": "国际",
+          "day": "2026-12-13",
+          "hot": false,
+          "hour": "2026-12-13 09:00",
+          "id": "ad81d9336fd219c7661b",
+          "image": "",
+          "link": "https://t.me/pelosi3/30826",
+          "source": "pelosi3",
+          "source_name": "敏感经济信息分享",
+          "summary": "美国总统特朗普：俄罗斯总统普京将以视频方式出席G20会议",
+          "text": "美国总统特朗普：俄罗斯总统普京将以视频方式出席G20会议",
+          "time": "2026-12-13T09:41:34+08:00",
+          "title": "美国总统特朗普：俄罗斯总统普京将以视频方式出席G20会议",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-13",
+          "hot": false,
+          "hour": "2026-12-13 09:00",
+          "id": "938589b56eb897bb3dde",
+          "image": "media/pelosi3/30824_1.webp",
+          "link": "https://t.me/pelosi3/30824",
+          "source": "pelosi3",
+          "source_name": "敏感经济信息分享",
+          "summary": "保守派作家 Chadwick Moore，揭露时代周刊的老板，在把 Dario 评为年度人物之前，通过相关基金，向 Anthropic 投了 5000 万美元。\n\n而那篇夸 Dario 本人既有历史感、又讲道德的杂志封面，其作者拿过一家机构的资助，这家机构的最大出资方，正是 Anthropic 的早期投资人。\n\n这位作者甚至以前还在时代杂志上，写过批评 Anthropic 对手扎克伯格、Sam Altman 的文章。\n\n利益关联直接拉满了。",
+          "text": "保守派作家 Chadwick Moore，揭露时代周刊的老板，在把 Dario 评为年度人物之前，通过相关基金，向 Anthropic 投了 5000 万美元。\n\n而那篇夸 Dario 本人既有历史感、又讲道德的杂志封面，其作者拿过一家机构的资助，这家机构的最大出资方，正是 Anthropic 的早期投资人。\n\n这位作者甚至以前还在时代杂志上，写过批评 Anthropic 对手扎克伯格、Sam Altman 的文章。\n\n利益关联直接拉满了。",
+          "time": "2026-12-13T09:40:56+08:00",
+          "title": "这下说通了，为何时代周刊突然要把年度人物，颁给 Anthropic 的 Dario Amodei",
+          "type": "telegram"
+        },
+        {
+          "category": "其他",
+          "day": "2026-12-13",
+          "hot": false,
+          "hour": "2026-12-13 09:00",
+          "id": "25afe5a721a541fbdf9e",
+          "image": "media/pelosi3/30823_1.webp",
+          "link": "https://t.me/pelosi3/30823",
+          "source": "pelosi3",
+          "source_name": "敏感经济信息分享",
+          "summary": "堪比贝鲁特了…",
+          "text": "堪比贝鲁特了…",
+          "time": "2026-12-13T09:40:40+08:00",
+          "title": "塞尔维亚军工企业大爆炸在连贯镜头下更惊人，这个威力，这个破坏范围…",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-13",
@@ -124536,10 +124664,10 @@
         }
       ],
       "name": "敏感经济信息分享",
-      "seven_day_count": 102,
+      "seven_day_count": 106,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 5,
       "type": "telegram",
       "url": "https://t.me/pelosi3"
     },
@@ -135613,7 +135741,7 @@
         {
           "category": "科技",
           "day": "2026-12-12",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-12 23:00",
           "id": "57052e3848a34c4d0035",
           "image": "",
@@ -145229,7 +145357,7 @@
         {
           "category": "科技",
           "day": "2026-11-13",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-13 18:00",
           "id": "13037afbc5729e52adcc",
           "image": "",
@@ -145325,7 +145453,7 @@
         {
           "category": "科技",
           "day": "2026-11-13",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-13 11:00",
           "id": "8a528d3ea7ba21c5772a",
           "image": "",
@@ -145389,7 +145517,7 @@
         {
           "category": "科技",
           "day": "2026-11-13",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-13 10:00",
           "id": "b76e7d7e83aa738d7d88",
           "image": "",
@@ -145405,7 +145533,7 @@
         {
           "category": "科技",
           "day": "2026-11-13",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-13 09:00",
           "id": "bd9eceaa58b6c171f223",
           "image": "",
@@ -162668,8 +162796,24 @@
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-13T08:48:12+08:00",
+      "last_update": "2026-12-13T09:22:40+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-13",
+          "hot": true,
+          "hour": "2026-12-13 09:00",
+          "id": "38c3c1ade7860cb8d8dd",
+          "image": "",
+          "link": "https://t.me/OneMillion_AI/6580",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "一个由 200 多名密码学专家和学者组成的团体，批评 Anthropic 限制在其 AI 平台上开展某些类型密码学研究的决定。该团体在 12 月 11 日发布的公开信中称，寻找漏洞对设计安全的密码系统、以及保护依赖这些系统的基础设施都至关重要，目前的限制妨碍了这项工作。公开信呼吁 Anthropic 和 OpenAI 改变做法，在防范滥用的有限保障下，向密码学社区开放最先进模型的访问权限。这些研究人员认为，如今只有 AI 实验室有能力开展过去由庞大研究群体承担的这类密码学工作。\n\n加州大学伯克利分校副教授 Henry Corrigan-Gibbs 表示，「恰恰在我们最迫切需要新密码学的时候，他们剥夺了密码学家设计这些新系统的工具。我们很多人都有点恐慌。」\n\nAnthropic 于上周三更新 Claude 使用政策，不再回答与密码学相关的数学问题，研究人员称 OpenAI 也增加了类似限制。截至周六，签署这封公开信的人数约为 200 人。该团体希望 OpenAI 和 Anthropic 向合格研究人员恢复密码学访问权限，而不是向公众开放。公开信中较受关注的签署者包括纽约银行首席密码学家 ",
+          "text": "一个由 200 多名密码学专家和学者组成的团体，批评 Anthropic 限制在其 AI 平台上开展某些类型密码学研究的决定。该团体在 12 月 11 日发布的公开信中称，寻找漏洞对设计安全的密码系统、以及保护依赖这些系统的基础设施都至关重要，目前的限制妨碍了这项工作。公开信呼吁 Anthropic 和 OpenAI 改变做法，在防范滥用的有限保障下，向密码学社区开放最先进模型的访问权限。这些研究人员认为，如今只有 AI 实验室有能力开展过去由庞大研究群体承担的这类密码学工作。\n\n加州大学伯克利分校副教授 Henry Corrigan-Gibbs 表示，「恰恰在我们最迫切需要新密码学的时候，他们剥夺了密码学家设计这些新系统的工具。我们很多人都有点恐慌。」\n\nAnthropic 于上周三更新 Claude 使用政策，不再回答与密码学相关的数学问题，研究人员称 OpenAI 也增加了类似限制。截至周六，签署这封公开信的人数约为 200 人。该团体希望 OpenAI 和 Anthropic 向合格研究人员恢复密码学访问权限，而不是向公众开放。公开信中较受关注的签署者包括纽约银行首席密码学家 Chelsea Komlo、微软专业云部门安全工程解决方案负责人 Robert Morton，以及多名参与构建互联网现行密码系统的研究人员。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-13T09:22:40+08:00",
+          "title": "超200名密码学专家联名反对Anthropic限制密码学研究，呼吁向合格研究人员恢复模型访问",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-13",
@@ -167140,7 +167284,7 @@
           "hot": false,
           "hour": "2026-11-29 09:00",
           "id": "53631f2d593eec2d8b0f",
-          "image": "media/OneMillion_AI/6209_1.webp",
+          "image": "",
           "link": "https://t.me/OneMillion_AI/6209",
           "source": "OneMillion_AI",
           "source_name": "动察Beating AI News",
@@ -171697,7 +171841,7 @@
         {
           "category": "科技",
           "day": "2026-11-13",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-13 12:00",
           "id": "50356e3adec321133475",
           "image": "",
@@ -178272,10 +178416,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 139,
+      "seven_day_count": 140,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 2,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
@@ -181000,7 +181144,7 @@
           "hot": false,
           "hour": "2026-11-29 09:00",
           "id": "3f461b9c0de3ee5b9066",
-          "image": "media/AwesomeChatGPT/3279_1.webp",
+          "image": "",
           "link": "https://t.me/AwesomeChatGPT/3279",
           "source": "AwesomeChatGPT",
           "source_name": "ChatGPT 精选",
@@ -181174,7 +181318,7 @@
       "name": "ChatGPT 精选",
       "seven_day_count": 1,
       "stale_hours": 24.0,
-      "status": "ok",
+      "status": "stale",
       "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/AwesomeChatGPT"
