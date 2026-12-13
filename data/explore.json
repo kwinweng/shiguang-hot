@@ -1,6 +1,20 @@
 {
   "messages": [
     {
+      "category": "软件与 App",
+      "day": "2026-12-13",
+      "id": "trial-e48b8e34058ad491310c",
+      "image": "",
+      "link": "https://www.appinn.com/pwa-cross-site-install/",
+      "section": "play",
+      "source": "appinn",
+      "source_name": "小众软件",
+      "summary": "2026 年 12 月 10 日，微软发文介绍了与谷歌合作开发的 Web Install API。从桌面版 Chrome 158、Edge 158 开始，第三方网站也可以直接发起 PWA 应用的安装。 简单来说，以后任何网站都可以成为一个 PWA 应用商店。 什么是 PWA？ PWA（Progres",
+      "text": "2026 年 12 月 10 日，微软发文介绍了与谷歌合作开发的 Web Install API。从桌面版 Chrome 158、Edge 158 开始，第三方网站也可以直接发起 PWA 应用的安装。 简单来说，以后任何网站都可以成为一个 PWA 应用商店。 什么是 PWA？ PWA（Progres",
+      "time": "2026-12-13T13:19:24+00:00",
+      "title": "微软联合谷歌，为 Edge 和 Chrome 开放 PWA 跨站安装：第三方应用商店成为可能"
+    },
+    {
       "category": "观星",
       "day": "2026-12-13",
       "id": "trial-e6ee3893fc5404442cb4",
