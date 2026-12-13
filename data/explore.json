@@ -3,6 +3,20 @@
     {
       "category": "软件与 App",
       "day": "2026-12-13",
+      "id": "trial-d4adba7438537a3d1b27",
+      "image": "",
+      "link": "https://www.appinn.com/strata-0-2-30/",
+      "section": "play",
+      "source": "appinn",
+      "source_name": "小众软件",
+      "summary": "青小蛙在今天 Strata 0.2.30 更新后，准备试试 Qwen4-35B-A3B 的新量化模型时，突然发现下载地址居然变成了 cdn-lfs-cn-1.modelscope.cn，并且多线程下载，速度直接跑满带宽，起飞啦。@Appinn 好家伙，Strata 已经支持魔搭社区（ModelSco",
+      "text": "青小蛙在今天 Strata 0.2.30 更新后，准备试试 Qwen4-35B-A3B 的新量化模型时，突然发现下载地址居然变成了 cdn-lfs-cn-1.modelscope.cn，并且多线程下载，速度直接跑满带宽，起飞啦。@Appinn 好家伙，Strata 已经支持魔搭社区（ModelSco",
+      "time": "2026-12-13T07:28:36+00:00",
+      "title": "Strata 0.2.30 更新：支持魔搭社区国内下载源，下载大模型时无需代理，速度起飞"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2026-12-13",
       "id": "trial-bea236cb444ee87fa3e7",
       "image": "https://cdn5.telesco.pe/file/DIZZdrOn0q4Ckg6zgI55HP-VQApZSHMWjaZlssopoBNDz4bpjYAmbjYREWRJBRTlzV-ir3_J-fa0c6-v6Z1vtVpxjL_VrLbQlSgbCScDbXtXHLOyUQfYBRD6YzbIfsUf08h48p22xA7tthMHHg-URR5uER5KpoNcaBtErjW9mjiQP6QcNKqVh4-qUF1MC52-iqnvVBO0rTQB6MCxrIJCk16iHPjUGAkSQQrQzNj0eZDcA1GMkCXDumYNj3JlleRMqc6eosjHh2i5XlmfOytE4-vYL_ZTdE1aTz4wYrEWnhLWVphLDi2T4sczyojE6kFd9HKZ6SrYn3Grw3qiuMj3IA.jpg",
       "link": "https://t.me/sspai/14982",
