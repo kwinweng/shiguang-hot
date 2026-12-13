@@ -5014,8 +5014,24 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-13T13:09:59+08:00",
+      "last_update": "2026-12-13T14:26:11+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-13",
+          "hot": false,
+          "hour": "2026-12-13 14:00",
+          "id": "254a5dc64161216d6266",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33713",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "美东时间周五，马斯克在 X 平台发文称，未来2至3年内，AI智能体消耗的token量将达到人类用户的1000倍。他引用了a16z基于OpenRouter数据制作的图表：截至11月30日，AI智能体类API密钥每周消耗token规模达203万亿，而人类用户仅为24.4万亿。\n\n按当前数据计算，AI智能体token消耗量大约为人类的8.3倍。这意味着要兑现马斯克的预测，二者之间的差距还需要再扩大约 120 倍。不过，马斯克并未给出支撑该判断的配套数据，仅仅是做出预测。a16z发表该图表并配文：“今年2月，AI智能体超越人类，成为AI最大使用方，目前其消耗 token 量已接近人类的10倍。”\n\n—— 财联社",
+          "text": "美东时间周五，马斯克在 X 平台发文称，未来2至3年内，AI智能体消耗的token量将达到人类用户的1000倍。他引用了a16z基于OpenRouter数据制作的图表：截至11月30日，AI智能体类API密钥每周消耗token规模达203万亿，而人类用户仅为24.4万亿。\n\n按当前数据计算，AI智能体token消耗量大约为人类的8.3倍。这意味着要兑现马斯克的预测，二者之间的差距还需要再扩大约 120 倍。不过，马斯克并未给出支撑该判断的配套数据，仅仅是做出预测。a16z发表该图表并配文：“今年2月，AI智能体超越人类，成为AI最大使用方，目前其消耗 token 量已接近人类的10倍。”\n\n—— 财联社",
+          "time": "2026-12-13T14:26:11+08:00",
+          "title": "AI智能体算力需求狂飙！马斯克：两三年后消耗token将达到人类千倍",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-13",
@@ -5083,7 +5099,7 @@
         {
           "category": "国际",
           "day": "2026-12-13",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-13 10:00",
           "id": "86dbbf69e4f7aa6b7de8",
           "image": "",
@@ -5099,7 +5115,7 @@
         {
           "category": "科技",
           "day": "2026-12-13",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-13 09:00",
           "id": "63dd639297b5177243e0",
           "image": "",
@@ -14891,7 +14907,7 @@
         {
           "category": "科技",
           "day": "2026-11-13",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-13 14:00",
           "id": "9aba3a6340a11fb56d14",
           "image": "",
@@ -27882,10 +27898,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 153,
+      "seven_day_count": 154,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 8,
+      "today_count": 9,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -87354,8 +87370,24 @@
     },
     {
       "id": "freechinese",
-      "last_update": "2026-12-13T13:34:41+08:00",
+      "last_update": "2026-12-13T14:33:37+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-13",
+          "hot": false,
+          "hour": "2026-12-13 14:00",
+          "id": "0bb5192c9a47b92c2e8a",
+          "image": "media/freechinese/113929_1.webp",
+          "link": "https://t.me/freechinese/113929",
+          "source": "freechinese",
+          "source_name": "FREE 中文",
+          "summary": "环卫工人登上军舰，与官兵粤语交流",
+          "text": "环卫工人登上军舰，与官兵粤语交流",
+          "time": "2026-12-13T14:33:37+08:00",
+          "title": "环卫工人登上军舰，与官兵粤语交流",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-13",
@@ -94271,7 +94303,7 @@
         {
           "category": "科技",
           "day": "2026-11-13",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-13 16:00",
           "id": "53e6bfb8340fdebecb8a",
           "image": "",
@@ -105278,10 +105310,10 @@
         }
       ],
       "name": "FREE 中文",
-      "seven_day_count": 90,
+      "seven_day_count": 91,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 5,
+      "today_count": 6,
       "type": "telegram",
       "url": "https://t.me/freechinese"
     },
@@ -135960,8 +135992,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-13T11:36:10+08:00",
+      "last_update": "2026-12-13T14:21:01+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-13",
+          "hot": false,
+          "hour": "2026-12-13 14:00",
+          "id": "9e6cbca4bdb15628dedb",
+          "image": "media/zaihuapd/45740_1.webp",
+          "link": "https://t.me/zaihuapd/45740",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "OpenAI 向《财富》确认，不会按原计划在 2026 年公布与 Jony Ive 合作开发的首款消费硬件，要到 2027 年才会揭晓。该设备预计 2027 年才开售，OpenAI 没有说明推迟原因。\n\nCEO 奥尔特曼 12 月 11 日称，希望媒体不要报道可能出现的泄露信息。OpenAI 正与苹果就商业秘密诉讼交锋，Meta 本月已开卖售价 299 美元的 Muse Charm。\n\nFortune\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "OpenAI 向《财富》确认，不会按原计划在 2026 年公布与 Jony Ive 合作开发的首款消费硬件，要到 2027 年才会揭晓。该设备预计 2027 年才开售，OpenAI 没有说明推迟原因。\n\nCEO 奥尔特曼 12 月 11 日称，希望媒体不要报道可能出现的泄露信息。OpenAI 正与苹果就商业秘密诉讼交锋，Meta 本月已开卖售价 299 美元的 Muse Charm。\n\nFortune\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-13T14:21:01+08:00",
+          "title": "OpenAI 确认不会在 2026 年公布首款硬件设备，推迟到 2027 年",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-13",
@@ -140704,7 +140752,7 @@
           "hot": false,
           "hour": "2026-11-29 14:00",
           "id": "b303faa73d4dbf929db1",
-          "image": "media/zaihuapd/45431_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45431",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -145693,7 +145741,7 @@
         {
           "category": "科技",
           "day": "2026-11-13",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-13 14:00",
           "id": "27bb1e4541146bd8f434",
           "image": "",
@@ -157404,10 +157452,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 128,
+      "seven_day_count": 129,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 3,
+      "today_count": 4,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -172113,7 +172161,7 @@
         {
           "category": "国际",
           "day": "2026-11-13",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-13 14:00",
           "id": "01a00cba7f75b2e1a0f1",
           "image": "",
