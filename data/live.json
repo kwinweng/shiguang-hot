@@ -4,6 +4,38 @@
       "hour": "2026-12-13 16:00",
       "messages": [
         {
+          "category": "财经",
+          "day": "2026-12-13",
+          "hot": false,
+          "hour": "2026-12-13 16:00",
+          "id": "983ea6b2bd62aeec9bef",
+          "image": "media/TimeHorizonX/2059_1.webp",
+          "link": "https://t.me/TimeHorizonX/2059",
+          "source": "TimeHorizonX",
+          "source_name": "Time经济观察",
+          "summary": "城投在化债，居民部门在化债，房企也在化债，当年是扛鼎竞赛，现在是化债竞赛",
+          "text": "城投在化债，居民部门在化债，房企也在化债，当年是扛鼎竞赛，现在是化债竞赛",
+          "time": "2026-12-13T16:28:41+08:00",
+          "title": "城投在化债，居民部门在化债，房企也在化债，当年是扛鼎竞赛，现在是化债竞赛",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-13",
+          "hot": false,
+          "hour": "2026-12-13 16:00",
+          "id": "39088a083485b5bdff19",
+          "image": "media/zaihuapd/45742_1.webp",
+          "link": "https://t.me/zaihuapd/45742",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "12 月 13 日，MiniMax 在 M Plan 订阅套餐中上线自行部署的 DeepSeek Flash 模型，用户可在 MiniMax Code 和其他智能体工具中调用。\n\nMiniMax 称，在常见基础研发任务中，由 M4 负责规划和把关、DeepSeek Flash 执行检索、编码和测试，效果接近 M4 单独运行，Token 成本降低 72%。\n\nMiniMax 稀宇科技\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "12 月 13 日，MiniMax 在 M Plan 订阅套餐中上线自行部署的 DeepSeek Flash 模型，用户可在 MiniMax Code 和其他智能体工具中调用。\n\nMiniMax 称，在常见基础研发任务中，由 M4 负责规划和把关、DeepSeek Flash 执行检索、编码和测试，效果接近 M4 单独运行，Token 成本降低 72%。\n\nMiniMax 稀宇科技\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-13T16:25:23+08:00",
+          "title": "MiniMax 的 M Plan 订阅套餐新增 DeepSeek Flash 模型",
+          "type": "telegram"
+        },
+        {
           "category": "科技",
           "day": "2026-12-13",
           "hot": false,
@@ -37601,7 +37633,7 @@
           "hot": false,
           "hour": "2026-11-29 16:00",
           "id": "5455d1cc2dc3a2487b9b",
-          "image": "media/pelosi3/30515_1.webp",
+          "image": "",
           "link": "https://t.me/pelosi3/30515",
           "source": "pelosi3",
           "source_name": "敏感经济信息分享",
@@ -37649,7 +37681,7 @@
           "hot": false,
           "hour": "2026-11-29 16:00",
           "id": "ab05f6236db8ac866e5c",
-          "image": "media/freechinese/113649_1.webp",
+          "image": "",
           "link": "https://t.me/freechinese/113649",
           "source": "freechinese",
           "source_name": "FREE 中文",
@@ -77951,7 +77983,7 @@
         {
           "category": "科技",
           "day": "2026-11-13",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-13 22:00",
           "id": "2239b12fdf172e083f46",
           "image": "",
@@ -78206,7 +78238,7 @@
         {
           "category": "科技",
           "day": "2026-11-13",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-13 19:00",
           "id": "ba9d9ec175004c4188c2",
           "image": "",
@@ -78520,7 +78552,7 @@
         {
           "category": "科技",
           "day": "2026-11-13",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-13 17:00",
           "id": "2158aa46064942407d4f",
           "image": "",
@@ -78536,7 +78568,7 @@
         {
           "category": "其他",
           "day": "2026-11-13",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-13 17:00",
           "id": "f9791c8c2944573a7e3a",
           "image": "",
@@ -78765,7 +78797,7 @@
         {
           "category": "科技",
           "day": "2026-11-13",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-13 16:00",
           "id": "53e6bfb8340fdebecb8a",
           "image": "",
@@ -78781,7 +78813,7 @@
         {
           "category": "财经",
           "day": "2026-11-13",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-13 16:00",
           "id": "fdb9eb28803722ac22a9",
           "image": "",
@@ -78813,7 +78845,7 @@
         {
           "category": "财经",
           "day": "2026-11-13",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-13 16:00",
           "id": "763d1e840b5b7f2cc4cd",
           "image": "",
@@ -184068,6 +184100,38 @@
   ],
   "messages": [
     {
+      "category": "财经",
+      "day": "2026-12-13",
+      "hot": false,
+      "hour": "2026-12-13 16:00",
+      "id": "983ea6b2bd62aeec9bef",
+      "image": "media/TimeHorizonX/2059_1.webp",
+      "link": "https://t.me/TimeHorizonX/2059",
+      "source": "TimeHorizonX",
+      "source_name": "Time经济观察",
+      "summary": "城投在化债，居民部门在化债，房企也在化债，当年是扛鼎竞赛，现在是化债竞赛",
+      "text": "城投在化债，居民部门在化债，房企也在化债，当年是扛鼎竞赛，现在是化债竞赛",
+      "time": "2026-12-13T16:28:41+08:00",
+      "title": "城投在化债，居民部门在化债，房企也在化债，当年是扛鼎竞赛，现在是化债竞赛",
+      "type": "telegram"
+    },
+    {
+      "category": "科技",
+      "day": "2026-12-13",
+      "hot": false,
+      "hour": "2026-12-13 16:00",
+      "id": "39088a083485b5bdff19",
+      "image": "media/zaihuapd/45742_1.webp",
+      "link": "https://t.me/zaihuapd/45742",
+      "source": "zaihuapd",
+      "source_name": "在花科技圈",
+      "summary": "12 月 13 日，MiniMax 在 M Plan 订阅套餐中上线自行部署的 DeepSeek Flash 模型，用户可在 MiniMax Code 和其他智能体工具中调用。\n\nMiniMax 称，在常见基础研发任务中，由 M4 负责规划和把关、DeepSeek Flash 执行检索、编码和测试，效果接近 M4 单独运行，Token 成本降低 72%。\n\nMiniMax 稀宇科技\n\n🌸 科技圈· 茶馆 · 投稿",
+      "text": "12 月 13 日，MiniMax 在 M Plan 订阅套餐中上线自行部署的 DeepSeek Flash 模型，用户可在 MiniMax Code 和其他智能体工具中调用。\n\nMiniMax 称，在常见基础研发任务中，由 M4 负责规划和把关、DeepSeek Flash 执行检索、编码和测试，效果接近 M4 单独运行，Token 成本降低 72%。\n\nMiniMax 稀宇科技\n\n🌸 科技圈· 茶馆 · 投稿",
+      "time": "2026-12-13T16:25:23+08:00",
+      "title": "MiniMax 的 M Plan 订阅套餐新增 DeepSeek Flash 模型",
+      "type": "telegram"
+    },
+    {
       "category": "科技",
       "day": "2026-12-13",
       "hot": false,
@@ -220185,7 +220249,7 @@
       "hot": false,
       "hour": "2026-11-29 16:00",
       "id": "5455d1cc2dc3a2487b9b",
-      "image": "media/pelosi3/30515_1.webp",
+      "image": "",
       "link": "https://t.me/pelosi3/30515",
       "source": "pelosi3",
       "source_name": "敏感经济信息分享",
@@ -220233,7 +220297,7 @@
       "hot": false,
       "hour": "2026-11-29 16:00",
       "id": "ab05f6236db8ac866e5c",
-      "image": "media/freechinese/113649_1.webp",
+      "image": "",
       "link": "https://t.me/freechinese/113649",
       "source": "freechinese",
       "source_name": "FREE 中文",
@@ -258870,7 +258934,7 @@
     {
       "category": "科技",
       "day": "2026-11-13",
-      "hot": false,
+      "hot": true,
       "hour": "2026-11-13 22:00",
       "id": "2239b12fdf172e083f46",
       "image": "",
@@ -259110,7 +259174,7 @@
     {
       "category": "科技",
       "day": "2026-11-13",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-13 19:00",
       "id": "ba9d9ec175004c4188c2",
       "image": "",
@@ -259414,7 +259478,7 @@
     {
       "category": "科技",
       "day": "2026-11-13",
-      "hot": false,
+      "hot": true,
       "hour": "2026-11-13 17:00",
       "id": "2158aa46064942407d4f",
       "image": "",
@@ -259430,7 +259494,7 @@
     {
       "category": "其他",
       "day": "2026-11-13",
-      "hot": false,
+      "hot": true,
       "hour": "2026-11-13 17:00",
       "id": "f9791c8c2944573a7e3a",
       "image": "",
@@ -259654,7 +259718,7 @@
     {
       "category": "科技",
       "day": "2026-11-13",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-13 16:00",
       "id": "53e6bfb8340fdebecb8a",
       "image": "",
@@ -259670,7 +259734,7 @@
     {
       "category": "财经",
       "day": "2026-11-13",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-13 16:00",
       "id": "fdb9eb28803722ac22a9",
       "image": "",
@@ -259702,7 +259766,7 @@
     {
       "category": "财经",
       "day": "2026-11-13",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-13 16:00",
       "id": "763d1e840b5b7f2cc4cd",
       "image": "",
@@ -360549,5 +360613,5 @@
     }
   ],
   "sample": false,
-  "updated": "2026-12-13T16:05:20.315988+08:00"
+  "updated": "2026-12-13T17:05:19.253428+08:00"
 }
