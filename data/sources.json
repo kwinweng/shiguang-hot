@@ -5014,8 +5014,24 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-13T14:26:11+08:00",
+      "last_update": "2026-12-13T17:44:03+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-13",
+          "hot": false,
+          "hour": "2026-12-13 17:00",
+          "id": "41d48f1298a93d3a9dd9",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33714",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "安全研究员Mohammed al-Ramadany近日发现联发科闭源Wi-Fi驱动程序mt_wifi存在严重漏洞，攻击者无需密码即可接入部分受影响路由器。该漏洞影响GL.iNet、华硕、小米、TP-Link及Cudy等品牌产品，并适用于WPA3/WPA2协议。研究员已公布漏洞细节及可用的攻击代码，且能在约10秒内从捕获的登录信息中恢复WPA3会话密钥。目前受检固件均未修复这些漏洞，研究员建议用户切换至开源 OpenWrt 驱动。Wi-Fi 7路由器因登录处理机制不同，预计不受此影响。\n\n—— sysxplore on X",
+          "text": "安全研究员Mohammed al-Ramadany近日发现联发科闭源Wi-Fi驱动程序mt_wifi存在严重漏洞，攻击者无需密码即可接入部分受影响路由器。该漏洞影响GL.iNet、华硕、小米、TP-Link及Cudy等品牌产品，并适用于WPA3/WPA2协议。研究员已公布漏洞细节及可用的攻击代码，且能在约10秒内从捕获的登录信息中恢复WPA3会话密钥。目前受检固件均未修复这些漏洞，研究员建议用户切换至开源 OpenWrt 驱动。Wi-Fi 7路由器因登录处理机制不同，预计不受此影响。\n\n—— sysxplore on X",
+          "time": "2026-12-13T17:44:03+08:00",
+          "title": "联发科Wi-Fi驱动程序存在严重漏洞，多品牌路由器面临免密连接风险",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-13",
@@ -14795,7 +14811,7 @@
         {
           "category": "其他",
           "day": "2026-11-13",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-13 17:00",
           "id": "ae247b9d92ac7e0b6b21",
           "image": "",
@@ -27898,10 +27914,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 154,
+      "seven_day_count": 155,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 9,
+      "today_count": 10,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -49589,7 +49605,7 @@
         {
           "category": "其他",
           "day": "2026-11-13",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-13 17:00",
           "id": "f9791c8c2944573a7e3a",
           "image": "",
@@ -87370,8 +87386,56 @@
     },
     {
       "id": "freechinese",
-      "last_update": "2026-12-13T14:33:37+08:00",
+      "last_update": "2026-12-13T17:30:31+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-13",
+          "hot": false,
+          "hour": "2026-12-13 17:00",
+          "id": "ccd60b0c0f3b1df0a141",
+          "image": "",
+          "link": "https://t.me/freechinese/113933",
+          "source": "freechinese",
+          "source_name": "FREE 中文",
+          "summary": "法国国民议会已通过一项法案，规定婚姻并不要求配偶发生性关系。这项提案获得420名议员支持，1人弃权。一旦该法案最终获得通过，这项规定将在婚礼仪式上被宣读。\n\n推动这项立法的起因，是一名法国女性因拒绝与丈夫发生性关系，被法院判定为离婚的唯一过错方。2025年1月，欧洲人权法院裁定，该判决侵犯了她的隐私权。\n\n该法案目前等待参议院最终批准，审议定于12月17日进行。",
+          "text": "法国国民议会已通过一项法案，规定婚姻并不要求配偶发生性关系。这项提案获得420名议员支持，1人弃权。一旦该法案最终获得通过，这项规定将在婚礼仪式上被宣读。\n\n推动这项立法的起因，是一名法国女性因拒绝与丈夫发生性关系，被法院判定为离婚的唯一过错方。2025年1月，欧洲人权法院裁定，该判决侵犯了她的隐私权。\n\n该法案目前等待参议院最终批准，审议定于12月17日进行。",
+          "time": "2026-12-13T17:30:31+08:00",
+          "title": "法国拟废除“夫妻性义务”概念",
+          "type": "telegram"
+        },
+        {
+          "category": "国际",
+          "day": "2026-12-13",
+          "hot": false,
+          "hour": "2026-12-13 17:00",
+          "id": "06a590702f0e3814498c",
+          "image": "media/freechinese/113931_1.webp",
+          "link": "https://t.me/freechinese/113931",
+          "source": "freechinese",
+          "source_name": "FREE 中文",
+          "summary": "面对质疑，他回应了一句：“善意不分国界。”\n\nX JAPAN成员YOSHIKI在12月9日（当地时间）于纽约卡内基音乐厅举行的首届全球社会影响力奖颁奖典礼上荣获“年度人道主义奖”。在颁奖典礼上，他宣布已向亚裔美国人基金会（TAAF）捐赠10万美元(约 67 万人民币）。\n\n全程用英语发表了获奖感言，向在纽约及世界各地（包括日本）发生的悲剧中失去亲人的家庭表示慰问，并呼吁超越种族和国籍的团结与和平。",
+          "text": "面对质疑，他回应了一句：“善意不分国界。”\n\nX JAPAN成员YOSHIKI在12月9日（当地时间）于纽约卡内基音乐厅举行的首届全球社会影响力奖颁奖典礼上荣获“年度人道主义奖”。在颁奖典礼上，他宣布已向亚裔美国人基金会（TAAF）捐赠10万美元(约 67 万人民币）。\n\n全程用英语发表了获奖感言，向在纽约及世界各地（包括日本）发生的悲剧中失去亲人的家庭表示慰问，并呼吁超越种族和国籍的团结与和平。",
+          "time": "2026-12-13T17:28:10+08:00",
+          "title": "日本音乐家 YOSHIKI 为纽约惨死的梁文杰捐 10 万美金",
+          "type": "telegram"
+        },
+        {
+          "category": "其他",
+          "day": "2026-12-13",
+          "hot": false,
+          "hour": "2026-12-13 17:00",
+          "id": "e977bae09cc8473312ce",
+          "image": "media/freechinese/113930_1.webp",
+          "link": "https://t.me/freechinese/113930",
+          "source": "freechinese",
+          "source_name": "FREE 中文",
+          "summary": "网友：放心，还会跌的。",
+          "text": "网友：放心，还会跌的。",
+          "time": "2026-12-13T17:17:39+08:00",
+          "title": "奥迪A4L跌到19.5万",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-13",
@@ -105310,10 +105374,10 @@
         }
       ],
       "name": "FREE 中文",
-      "seven_day_count": 91,
+      "seven_day_count": 94,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 6,
+      "today_count": 9,
       "type": "telegram",
       "url": "https://t.me/freechinese"
     },
@@ -108068,8 +108132,24 @@
     },
     {
       "id": "pelosi3",
-      "last_update": "2026-12-13T15:59:08+08:00",
+      "last_update": "2026-12-13T17:09:37+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-13",
+          "hot": false,
+          "hour": "2026-12-13 17:00",
+          "id": "0d49461b19c306af0768",
+          "image": "media/pelosi3/30833_1.webp",
+          "link": "https://t.me/pelosi3/30833",
+          "source": "pelosi3",
+          "source_name": "敏感经济信息分享",
+          "summary": "近日，黑龙江省伊春市汤旺县2025年统计公报引发网友关注。\n数据显示，2025年末，汤旺县户籍人口约4.4万人，全年仅出生67人，死亡631人，死亡人数是出生人数的9.4倍，人口自然减少564人。\n财政方面，该县全年一般公共预算收入仅4071万元，支出却超过15亿元，支出规模约为收入的37倍，收支差额需要通过上级转移支付等其他财政资金来源弥补。",
+          "text": "近日，黑龙江省伊春市汤旺县2025年统计公报引发网友关注。\n数据显示，2025年末，汤旺县户籍人口约4.4万人，全年仅出生67人，死亡631人，死亡人数是出生人数的9.4倍，人口自然减少564人。\n财政方面，该县全年一般公共预算收入仅4071万元，支出却超过15亿元，支出规模约为收入的37倍，收支差额需要通过上级转移支付等其他财政资金来源弥补。",
+          "time": "2026-12-13T17:09:37+08:00",
+          "title": "黑龙江一县全年仅出生67人，死亡631人，财政支出是收入的近37倍",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-13",
@@ -124968,10 +125048,10 @@
         }
       ],
       "name": "敏感经济信息分享",
-      "seven_day_count": 110,
+      "seven_day_count": 111,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 9,
+      "today_count": 10,
       "type": "telegram",
       "url": "https://t.me/pelosi3"
     },
@@ -136040,8 +136120,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-13T16:25:23+08:00",
+      "last_update": "2026-12-13T17:10:23+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-13",
+          "hot": false,
+          "hour": "2026-12-13 17:00",
+          "id": "f2773dd3c637f4a62a4a",
+          "image": "media/zaihuapd/45743_1.webp",
+          "link": "https://t.me/zaihuapd/45743",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "华为面向 HarmonyOS PC 开放应用包本地安装能力。用户将系统升级至 HarmonyOS 7.0.0.130 SP9 或更高版本，并将应用市场更新至最新版本后，即可在系统设置「隐私和安全 > 高级」中开启「允许来自非应用市场的应用」，安装本地 .app 格式的鸿蒙电脑应用。\n\n目前，该功能仅支持由华为开发者联盟认证的开发者使用 DeveloperID 证书签名的应用。DeveloperID 证书仍处于受限开放阶段，有意体验的开发者可通过 HarmonyOS 开发者中心官方邮箱提出申请。\n\nvia 群友\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "华为面向 HarmonyOS PC 开放应用包本地安装能力。用户将系统升级至 HarmonyOS 7.0.0.130 SP9 或更高版本，并将应用市场更新至最新版本后，即可在系统设置「隐私和安全 > 高级」中开启「允许来自非应用市场的应用」，安装本地 .app 格式的鸿蒙电脑应用。\n\n目前，该功能仅支持由华为开发者联盟认证的开发者使用 DeveloperID 证书签名的应用。DeveloperID 证书仍处于受限开放阶段，有意体验的开发者可通过 HarmonyOS 开发者中心官方邮箱提出申请。\n\nvia 群友\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-13T17:10:23+08:00",
+          "title": "HarmonyOS PC 有限开放侧载能力，应用须通过 DeveloperID 证书签名",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-13",
@@ -145709,7 +145805,7 @@
         {
           "category": "科技",
           "day": "2026-11-13",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-13 20:00",
           "id": "0666523ae3d5ecbf49f5",
           "image": "",
@@ -157532,10 +157628,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 131,
+      "seven_day_count": 132,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 6,
+      "today_count": 7,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -157714,8 +157810,24 @@
     },
     {
       "id": "NewlearnerChannel",
-      "last_update": "2026-12-12T12:03:05+08:00",
+      "last_update": "2026-12-13T17:59:01+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-13",
+          "hot": false,
+          "hour": "2026-12-13 17:00",
+          "id": "14a98fa0cf20cca42dbf",
+          "image": "media/NewlearnerChannel/16238_1.webp",
+          "link": "https://t.me/NewlearnerChannel/16238",
+          "source": "NewlearnerChannel",
+          "source_name": "Newlearnerの自留地",
+          "summary": "✈️ 【12.13 更新】 自留地导航页\n\n📩 投稿 & 编辑申请：@newlearner_pm_bot\n\n👀 本周盘点：\n\n• 潮流周刊（第293期） - 西溪水杉\n• Python 潮流周刊第 178 期\n• App Store 最佳榜单出炉：2026 Apple 获奖应用 / 游戏一览\n• 2027 年年历个人向推荐\n• 白鸟社：安静看漫、追番与读轻小说的小站\n• Lokey：纯离线、不联网的 iOS 原生手感中文输入法\n• 2026 在日本，我的年度好物分享\n• 2026 年我买到的 36 件好东西 & 24 款常用 Mac 软件\n\n🎬 流媒体周报：年底影视颁奖 / 提名季重磅来袭，各家影视年度盘点出炉，《哈利波特与魔法石》《蓝眼武士 2》《蜘蛛侠：超越宇宙》预告释出等\n\n🎮 游戏周报：Markon Review Express Weekly38\n\n🌧 自上周降温以来，逐渐有了冬天的体感，但依然延续了今年「一到周末就下雨」的魔咒。冬天是一个特别适合室内活动的季节，终结一年没看完的电影、没通关的游戏、没完成的大小事，然后把照片、文字、回忆整理、打印、归档，再期盼新一年的到来\n\n✉",
+          "text": "✈️ 【12.13 更新】 自留地导航页\n\n📩 投稿 & 编辑申请：@newlearner_pm_bot\n\n👀 本周盘点：\n\n• 潮流周刊（第293期） - 西溪水杉\n• Python 潮流周刊第 178 期\n• App Store 最佳榜单出炉：2026 Apple 获奖应用 / 游戏一览\n• 2027 年年历个人向推荐\n• 白鸟社：安静看漫、追番与读轻小说的小站\n• Lokey：纯离线、不联网的 iOS 原生手感中文输入法\n• 2026 在日本，我的年度好物分享\n• 2026 年我买到的 36 件好东西 & 24 款常用 Mac 软件\n\n🎬 流媒体周报：年底影视颁奖 / 提名季重磅来袭，各家影视年度盘点出炉，《哈利波特与魔法石》《蓝眼武士 2》《蜘蛛侠：超越宇宙》预告释出等\n\n🎮 游戏周报：Markon Review Express Weekly38\n\n🌧 自上周降温以来，逐渐有了冬天的体感，但依然延续了今年「一到周末就下雨」的魔咒。冬天是一个特别适合室内活动的季节，终结一年没看完的电影、没通关的游戏、没完成的大小事，然后把照片、文字、回忆整理、打印、归档，再期盼新一年的到来\n\n✉️ 这一年对 Vibe Coding 的野蛮发展怀有一个较为开放的态度，我始终相信把工具交到某些有想法的人手中，会诞生出许多让人眼前一亮的作品。借着这股东风，频道也收到了许多观众的投稿，大家都迫不及待分享和宣传自己的新作品\n\n从下半年开始，我们对投稿的处理从「编辑体验」转向了「开发者自荐」，鼓励大家自己编辑推送聊聊为什么要做这个产品、它有什么特别之处。但随着投稿的爆满，我们也看到大家对于「变现」的迫切。这当然能够理解，毕竟投入了许多真金白银的 token 以及时间，为什么不想着把它们卖个好价钱呢？\n\n不过，这其中就有一些产品存在与已有综合水平较高的商业竞品定位 / 功能高度重合、Vibe 仿制门槛低，以及定价过高的问题（由于数量较多，恕不一一回复）。Vibe Coding 做一个供自己玩的「客制化」软件当然没有问题，但如果想要好好做商业和市场，一开始的定位和功能、创意设计是极为重要的\n\n频道如果变成了一些初创 Vibe Coding 产品的 Playground，显然和我们人工优选的初衷相违背。因而通过本周推送告知各位读者，自留地将怀着谨慎的态度对来稿进行筛选。针对那些没有符合频道要求的来稿，我们将不再一一回复原因，请见谅！\n\n🤖 过了一周之后，Telegram macOS 端依然没有修复「无法显示自留地长推送」的问题，各位 macOS 读者可移步手机端查看我们的内容或选择降级版本。对于新添加的功能「News」，我认为它通过算法打破了 Telegram 频道之间内容流通不畅，只能通过某些搜索入口、口口相传才能被了解的局面，整体来讲还是不错的\n\n频道：@NewlearnerChannel",
+          "time": "2026-12-13T17:59:01+08:00",
+          "title": "telegramBlogChannel",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-12",
@@ -158458,7 +158570,7 @@
           "hot": true,
           "hour": "2026-11-29 17:00",
           "id": "fd67ac81ad30b53be04a",
-          "image": "media/NewlearnerChannel/16186_1.webp",
+          "image": "",
           "link": "https://t.me/NewlearnerChannel/16186",
           "source": "NewlearnerChannel",
           "source_name": "Newlearnerの自留地",
@@ -160790,10 +160902,10 @@
         }
       ],
       "name": "Newlearnerの自留地",
-      "seven_day_count": 22,
+      "seven_day_count": 23,
       "stale_hours": 24.0,
-      "status": "stale",
-      "today_count": 0,
+      "status": "ok",
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/NewlearnerChannel"
     },
@@ -162068,7 +162180,7 @@
         {
           "category": "其他",
           "day": "2026-11-13",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-13 17:00",
           "id": "132ed8e2c527eea5685b",
           "image": "",
@@ -163228,8 +163340,24 @@
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-13T16:00:36+08:00",
+      "last_update": "2026-12-13T17:49:40+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-13",
+          "hot": false,
+          "hour": "2026-12-13 17:00",
+          "id": "6eb48b8be40f94f73663",
+          "image": "",
+          "link": "https://t.me/OneMillion_AI/6582",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "前白宫人工智能与加密货币专员、现任美国总统科学技术顾问委员会联合主席 David Sacks 在最新一期 All-In 播客中公开指责 Anthropic 正通过巨额游说资金实施「监管俘获」，试图利用严苛的合规要求打压竞争对手及开源 AI 生态。\n\nSacks 表示，Anthropic 在华盛顿的游说支出远超其他任何公司，其 CEO Dario Amodei 已建立起前所未有的跨党派影响力网络。该公司及其捐赠者不仅通过 Tarbell 奖学金等方式影响新闻界，还系统性地招募了前拜登政府的 AI 政策核心幕僚，随后又将游说目标转向共和党工作人员。\n\n在监管门槛方面，Anthropic 支持的监管框架将覆盖训练算力超过 10²⁵ 次浮点运算，且所属公司 AI 相关年收入超过 5 亿美元或 AI 研发支出超过 10 亿美元的模型及企业。相比之下，加州 SB 53 法案的算力门槛为 10²⁶，目前市场上已出现首个 10²⁷ 级别的模型。\n\nSacks 认为，Anthropic 深知自己作为美国仅有的五家前沿模型公司之一，必然面临监管，因此其策略并非减轻自身监管负担，而是通过降低算力门槛，将初创",
+          "text": "前白宫人工智能与加密货币专员、现任美国总统科学技术顾问委员会联合主席 David Sacks 在最新一期 All-In 播客中公开指责 Anthropic 正通过巨额游说资金实施「监管俘获」，试图利用严苛的合规要求打压竞争对手及开源 AI 生态。\n\nSacks 表示，Anthropic 在华盛顿的游说支出远超其他任何公司，其 CEO Dario Amodei 已建立起前所未有的跨党派影响力网络。该公司及其捐赠者不仅通过 Tarbell 奖学金等方式影响新闻界，还系统性地招募了前拜登政府的 AI 政策核心幕僚，随后又将游说目标转向共和党工作人员。\n\n在监管门槛方面，Anthropic 支持的监管框架将覆盖训练算力超过 10²⁵ 次浮点运算，且所属公司 AI 相关年收入超过 5 亿美元或 AI 研发支出超过 10 亿美元的模型及企业。相比之下，加州 SB 53 法案的算力门槛为 10²⁶，目前市场上已出现首个 10²⁷ 级别的模型。\n\nSacks 认为，Anthropic 深知自己作为美国仅有的五家前沿模型公司之一，必然面临监管，因此其策略并非减轻自身监管负担，而是通过降低算力门槛，将初创企业及小型实验室纳入严苛的合规体系。尽管 Amodei 此前撰文反驳称相关监管主要针对前沿 AI 公司，但 Sacks 认为这一说法毫无诚意。\n\n播客联合主持人 Jason Calacanis 也指出，Anthropic 正试图利用恐慌情绪压制开源模型，以防止其在技术上实现赶超。\n\n此外，Sacks 将未来三个月定义为决定美国 AI 监管格局的「决战期」。微软总裁 Brad Smith 本周已表示，将推动美国国会在 2027 年上半年通过全面的 AI 安全立法。投资人 Chamath Palihapitiya 预计，相关法案可能在明年夏季前提交至特朗普的办公桌。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-13T17:49:40+08:00",
+          "title": "前白宫AI沙皇炮轰Anthropic：已「俘获」华盛顿，试图通过监管打压竞争对手及开源AI生态",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-13",
@@ -172161,7 +172289,7 @@
         {
           "category": "科技",
           "day": "2026-11-13",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-13 17:00",
           "id": "2158aa46064942407d4f",
           "image": "",
@@ -178864,10 +178992,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 141,
+      "seven_day_count": 142,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 3,
+      "today_count": 4,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
