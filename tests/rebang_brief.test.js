@@ -245,3 +245,35 @@ test('设计底线：没有条目的主题和空简报不留空卡', () => {
   assert.match(none, /overview-card/);
   assert.doesNotMatch(none, /brief-cards|channel-list|tier-head|overview-topics/);
 });
+
+test('主题按实际栏高限位，详情按同日首卡位置恢复，缺卡限幅', async () => {
+  let click, snapshot;
+  const rect = top => ({getBoundingClientRect: () => ({top})});
+  const card = {...rect(220), dataset: {briefItem: 'blog-a:1'}, getAttribute: () => 'blog-a:1'};
+  const sub = {...rect(20), scrollHeight: 1400, clientHeight: 600, scrollTop: 0,
+    scrollTo({top}) { this.scrollTop = top; }, querySelectorAll: () => [card]};
+  const nodes = {'.brief-sub': sub, '.brief-top': {getBoundingClientRect: () => ({bottom: 143})}, '#topic': rect(630)};
+  const api = Brief.mount({
+    classList: {contains: () => true}, addEventListener(_, fn) { click = fn; },
+    querySelector: key => nodes[key],
+  }, {
+    fetch: async url => ({ok: true, json: async () => url.includes('index.json') ? SAMPLE_INDEX : SAMPLE_DOC}),
+    openItem: async (_, opts) => { snapshot = opts.briefCard; return true; },
+  });
+  await api.ready;
+  await api.open();
+  const hit = (key, node) => click({target: {closest: selector => selector === key ? node : null}});
+  await hit('[data-brief-jump]', {getAttribute: () => 'topic'});
+  assert.equal(sub.scrollTop, 477);
+  await hit('[data-brief-item]', card);
+  assert.deepEqual(snapshot, {date: SAMPLE_INDEX.today, id: 'blog-a:1', y: 200, top: 477});
+  card.getBoundingClientRect = () => ({top: 277});
+  api.restore(snapshot);
+  assert.equal(sub.scrollTop, 534);
+  sub.querySelectorAll = () => [];
+  sub.scrollHeight = 700;
+  api.restore({...snapshot, date: '2026-12-06'});
+  assert.equal(sub.scrollTop, 534);
+  api.restore(snapshot);
+  assert.equal(sub.scrollTop, 100);
+});

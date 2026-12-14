@@ -117,3 +117,23 @@ test('iPad 分屏的 100lvh 和 outer 尺寸不能当作整屏证据', () => {
     innerW: 626, innerH: 792, outerH: 890, lvh: 890};
   for (const outerW of [900, 626]) assert.equal(L.standaloneGeometry({...split, outerW}), null);
 });
+
+test('名称查找只过滤公开显示名，保留原分组、顺序和异常状态', () => {
+  const rows = H.subscriptionRows([
+    src('internal-only', 'failed', {name: 'OpenNews 科技', reason: '模拟故障'}),
+    src('b', 'ok', {name: '科技早报'}),
+    plat('weibo', '微博', [acct('c', 'OpenLab', 'ok')]),
+  ]);
+  const list = term => H.subscriptionListHTML(rows, NOW, term);
+  const original = list('');
+  const matched = list('　opEN ');
+  assert.match(matched, /OpenNews 科技.*模拟故障.*订阅的博主.*OpenLab/s);
+  assert.doesNotMatch(matched, /科技早报/);
+  assert.match(list('科技'), /OpenNews 科技.*科技早报/s);
+  for (const term of ['微博', '模拟故障', 'internal-only', '<script>', '时事']) {
+    assert.match(list(term), /没找到.*清除/);
+    assert.doesNotMatch(list(term), /sub-row|<script>/);
+  }
+  assert.equal(list('　 '), original);
+  assert.equal(list(''), original);
+});
