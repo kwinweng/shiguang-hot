@@ -64,6 +64,10 @@
       {"handle": "nasa-apod", "name": "NASA APOD", "home": "https://science.nasa.gov/", "feed": "https://science.nasa.gov/feed/apod-basic/", "preview_policy": "standard"},
       {"handle": "hyperallergic", "name": "Hyperallergic", "home": "https://hyperallergic.com/", "feed": "https://hyperallergic.com/latest/rss/", "preview_policy": "standard"},
       {"handle": "prusa-blog", "name": "Prusa Blog", "home": "https://blog.prusa3d.com/", "feed": "https://blog.prusa3d.com/feed/", "preview_policy": "feed_summary"},
+      {"handle": "codingnow", "name": "云风", "home": "https://blog.codingnow.com/", "feed": "https://blog.codingnow.com/atom.xml", "preview_policy": "feed_summary"},
+      {"handle": "1q43", "name": "虹线", "home": "https://1q43.blog/", "feed": "https://1q43.blog/feed/", "preview_policy": "feed_summary"},
+      {"handle": "biaodianfu", "name": "标点符", "home": "https://www.biaodianfu.com/", "feed": "https://www.biaodianfu.com/feed/", "preview_policy": "feed_summary"},
+      {"handle": "sean-goedecke", "name": "Sean Goedecke", "home": "https://www.seangoedecke.com/", "feed": "https://www.seangoedecke.com/rss.xml", "preview_policy": "feed_summary"},
       {"handle": "toodaylab", "name": "理想生活实验室", "home": "https://www.toodaylab.com/", "feed": "https://www.toodaylab.com/feed", "preview_policy": "native_chinese", "retry_feed": true}
     ]},
     {"id": "jike", "name": "即刻", "method": "public-rsshub-no-login", "login": false, "note": "公共 RSSHub 实例的即刻用户路由，不登录（2026-11-16 阿欢：先试 RSSHub 等公开方式）；实例按顺序轮换，全挂才算失败", "rsshub_mirrors": ["https://rsshub.ktachibana.party", "https://rsshub.liumingye.cn", "https://rsshub.cups.moe", "https://rsshub.rssforever.com"], "accounts": [

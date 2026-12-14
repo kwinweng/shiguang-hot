@@ -1,7 +1,12 @@
 """RSS 2.0 / Atom 订阅源 → 博主帖子条目。博客、Wechat2RSS（夕小瑶）、自建 RSSHub（即刻）共用。"""
 import re
 import xml.etree.ElementTree as ET
+from html import escape
+from urllib.parse import urljoin, urlsplit
 
+from bs4 import BeautifulSoup
+
+from rebang.contract.schema import _is_url
 from .common import (BODY_CHARS, blocks_text, clip, detect_lang, html_blocks, html_images, html_to_text, iso,
                      native_id, parse_time, source_id, summary_of, unwrap_image_url)
 
@@ -22,12 +27,65 @@ def _text(el):
     return (el.text or '').strip() if el is not None else ''
 
 
-def parse_feed(body):
+_TEXT_PREVIEWS = {'codingnow', '1q43', 'biaodianfu', 'sean-goedecke'}
+_XML_BASE = '{http://www.w3.org/XML/1998/namespace}base'
+
+
+def _preview_link(feed, nodes, href):
+    """Use the subscription URI and inherited xml:base, never the home page."""
+    href = href.strip()
+    if not href or href.startswith('#'):
+        return ''
+    try:
+        base = feed
+        # An absolute URI is independent of inherited base declarations.
+        bases = [] if urlsplit(href).scheme else [node.get(_XML_BASE, '') for node in nodes]
+        for ref in bases + [href]:
+            if not ref:
+                continue
+            if re.search(r'[\s\\\x00-\x1f\x7f]|%(?![0-9A-Fa-f]{2})', ref):
+                return ''
+            parts = urlsplit(ref)
+            if parts.scheme:
+                # urlsplit lowercases the scheme. Keep the original suffix byte-for-byte.
+                base = parts.scheme + ref[len(parts.scheme):]
+            elif (ref.startswith('//') and not parts.hostname) or ':' in parts.path.split('/')[0]:
+                return ''
+            else:
+                base = urljoin(base, ref)
+            if not _is_url(base, allow_empty=False):
+                return ''
+        return base
+    except ValueError:
+        return ''
+
+
+def _preview_summary(node):
+    if node is None:
+        return ''
+    if node.tag == ATOM + 'summary' and node.get('type', 'text').strip().lower() not in ('html', 'xhtml'):
+        # Atom defaults to plain text. Protect literal markup through the HTML text extractor.
+        return escape(_text(node), quote=False)
+    if len(node):
+        for child in node.iter():
+            child.tag = child.tag.removeprefix('{http://www.w3.org/1999/xhtml}')
+        html = (node.text or '') + ''.join(ET.tostring(c, encoding='unicode', method='html') for c in node)
+    else:
+        html = _text(node)
+    soup = BeautifulSoup(html, 'html.parser')
+    for tag in soup.select('img, picture, video, audio, iframe, svg, object, embed, figcaption, '
+                           '.wp-caption-text, .wp-element-caption, .wp-caption-dd'):
+        tag.decompose()
+    return str(soup)
+
+
+def parse_feed(body, *, preview_feed=None):
     """返回 [{guid, title, url, published, html, summary_html, enclosure}]；不是订阅源抛 FeedError。"""
     try:
         root = ET.fromstring(body)
     except ET.ParseError:
         raise FeedError('not_xml') from None
+    summary = _preview_summary if preview_feed else _text
     entries = []
     if root.tag == ATOM + 'feed':
         for e in root.findall(ATOM + 'entry'):
@@ -35,6 +93,10 @@ def parse_feed(body):
             for l in e.findall(ATOM + 'link'):
                 if l.get('rel', 'alternate') == 'alternate' and l.get('href'):
                     link = l.get('href')
+                    if preview_feed:
+                        link = _preview_link(preview_feed, (root, e, l), link)
+                        if not link:
+                            continue
                     break
             entries.append({
                 'guid': _text(e.find(ATOM + 'id')),
@@ -42,7 +104,7 @@ def parse_feed(body):
                 'url': link,
                 'published': _text(e.find(ATOM + 'published')) or _text(e.find(ATOM + 'updated')),
                 'html': _text(e.find(ATOM + 'content')),
-                'summary_html': _text(e.find(ATOM + 'summary')),
+                'summary_html': summary(e.find(ATOM + 'summary')),
                 'enclosure': None,
             })
         return entries
@@ -50,6 +112,10 @@ def parse_feed(body):
     if root.tag != 'rss' or channel is None:
         raise FeedError('not_feed')
     for it in channel.findall('item'):
+        link_node = it.find('link')
+        link = _text(link_node)
+        if preview_feed and link:
+            link = _preview_link(preview_feed, (root, channel, it, link_node), link)
         enclosure = None
         enc = it.find('enclosure')
         if enc is not None and (enc.get('type') or '').startswith('image/') and enc.get('url'):
@@ -62,10 +128,10 @@ def parse_feed(body):
         entries.append({
             'guid': _text(it.find('guid')),
             'title': html_to_text(_text(it.find('title'))),
-            'url': _text(it.find('link')),
+            'url': link,
             'published': _text(it.find('pubDate')) or _text(it.find('{http://purl.org/dc/elements/1.1/}date')),
             'html': _text(it.find(CONTENT)),
-            'summary_html': _text(it.find('description')),
+            'summary_html': summary(it.find('description')),
             'enclosure': enclosure,
         })
     return entries
@@ -90,9 +156,12 @@ def feed_posts(body, platform, account, fetched_at, limit=10):
     sid = source_id(platform['id'], handle)
     policy = account.get("preview_policy")
     out = []
-    for entry in parse_feed(body):
+    text_only = platform['id'] == 'blog' and policy == 'feed_summary' and handle in _TEXT_PREVIEWS
+    for entry in parse_feed(body, preview_feed=account['feed'] if text_only else None):
         moment = parse_time(entry['published'])
         url = entry['url'] if entry['url'].startswith(('http://', 'https://')) else ''
+        if text_only and not url:
+            continue
         if moment is None or not (entry['title'] or entry['html'] or entry['summary_html']):
             continue
         if policy == 'editorials' and not editorial_url(url):
@@ -105,8 +174,8 @@ def feed_posts(body, platform, account, fetched_at, limit=10):
         if wechat and not blocks:
             body_text = _strip_wechat_header(body_text)
         summary_text = html_to_text(entry['summary_html']) if entry['summary_html'] and platform['id'] != 'wechat' else body_text
-        images = html_images(html, url or account.get('home', ''))
-        if entry['enclosure'] and entry['enclosure'] not in [m['url'] for m in images]:
+        images = [] if text_only else html_images(html, url or account.get('home', ''))
+        if not text_only and entry['enclosure'] and entry['enclosure'] not in [m['url'] for m in images]:
             images.insert(0, {'url': entry['enclosure']})
         if wechat:
             images = [dict(m, url=unwrap_image_url(m['url'])) for m in images]
@@ -133,6 +202,8 @@ def feed_posts(body, platform, account, fetched_at, limit=10):
                 'quote': None,
             },
         }
+        if text_only:
+            del item['image'], item['blogger']['media']
         if blocks and (len(blocks) > 1 or blocks[0]['type'] != 'p'):
             item['blocks'] = blocks
         out.append((moment, excerpt(item) if policy else item))
