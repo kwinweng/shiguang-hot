@@ -345,6 +345,12 @@
     try { localStorage.setItem(READ_KEY, JSON.stringify([...readSet].slice(-2000))); } catch (e) { /* 隐私模式 */ }
     setTimeout(() => $$(`[data-id="${CSS.escape(id)}"], [data-item-id="${CSS.escape(id)}"], .hot-list li[data-hid="${CSS.escape(id)}"]`).forEach(el => { if (!el.closest('#articleBody')) el.classList.add('read'); }), MOTION.slow);
   }
+  function saveRecentItem(it, opts = {}) {
+    if (!it || opts.refreshing) return;
+    const res = L.recordRecent(it, {previewOnly: Boolean(opts.previewOnly)});
+    if (!res.ok) toast('没有保存成功');
+    else mounted.search?.syncRecent?.();
+  }
 
   /* ---------- 顶栏（v16）：左上角是当前频道/平台名 + 下拉箭头，没有 logo ---------- */
   function setTopName(name) {
@@ -2121,6 +2127,7 @@
     initArticleReadPos(body, id, {fromStep: Boolean(opts.fromStep)});
     const n = cmtCount(it); $('#dCmtN').textContent = n ? L.fmtN(n) : '评论';
     syncArtFav(); setRead(id);
+    if (!opts.refreshing) saveRecentItem(it);
     renderNav();
     queueNextFirstImagePrefetch(body, articleGen);
     if (opts.replaceHash || (opts.replace && history.state && history.state.article)) history.replaceState({article: id}, '', L.itemHash(id));
@@ -3010,6 +3017,18 @@
     const bm = t.closest('[data-bl-menu]'); if (bm) { openMenu(bm.closest('.tweet'), bm); return; }
     const pl = t.closest('#platChips [data-plat]'); if (pl) { pickPlat(pl.dataset.plat); return; }
     const pe = t.closest('#bloggerList [data-person]'); if (pe) { pickPerson(pe.dataset.platOf, pe.dataset.person); return; }
+    const previewLink = t.closest('.brow .bl-platform a.q-open');
+    if (previewLink) {
+      if (!e.button) {
+        const previewCard = previewLink.closest('.brow[data-id]');
+        const previewIt = previewCard ? cardItem(previewCard) : null;
+        if (previewIt && L.isPreviewBlog(previewIt)) {
+          setRead(previewIt.id);
+          saveRecentItem(previewIt, {previewOnly: true});
+        }
+      }
+      return;
+    }
     const blLink = t.closest('[data-bl-item]');
     if (blLink && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) e.preventDefault();
     else if (t.closest('a,button')) return;

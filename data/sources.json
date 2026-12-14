@@ -31488,8 +31488,56 @@
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-15T01:00:07+08:00",
+      "last_update": "2026-12-15T01:20:04+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-15",
+          "hot": false,
+          "hour": "2026-12-15 01:00",
+          "id": "36ec267acbe2a4cdefb2",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497844",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "报道：伊朗军方称第六艘油轮在霍尔木兹海峡起火",
+          "text": "报道：伊朗军方称第六艘油轮在霍尔木兹海峡起火",
+          "time": "2026-12-15T01:20:04+08:00",
+          "title": "报道：伊朗军方称第六艘油轮在霍尔木兹海峡起火",
+          "type": "telegram"
+        },
+        {
+          "category": "国际",
+          "day": "2026-12-15",
+          "hot": false,
+          "hour": "2026-12-15 01:00",
+          "id": "c032945c1e43f1a25122",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497843",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "美国战略石油储备（SPR）创历史新低，上周减少大约400万桶，至2.631亿桶",
+          "text": "美国战略石油储备（SPR）创历史新低，上周减少大约400万桶，至2.631亿桶",
+          "time": "2026-12-15T01:10:07+08:00",
+          "title": "美国战略石油储备（SPR）创历史新低，上周减少大约400万桶，至2.631亿桶",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-15",
+          "hot": true,
+          "hour": "2026-12-15 01:00",
+          "id": "1e77e706de693d0c0153",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497842",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "谷歌推出Gemini人工智能代理，与Meta和OpenAI展开竞争",
+          "text": "谷歌推出Gemini人工智能代理，与Meta和OpenAI展开竞争",
+          "time": "2026-12-15T01:05:06+08:00",
+          "title": "谷歌推出Gemini人工智能代理，与Meta和OpenAI展开竞争",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-15",
@@ -78180,10 +78228,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 233,
+      "seven_day_count": 236,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 3,
+      "today_count": 6,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
@@ -138296,8 +138344,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-15T00:18:05+08:00",
+      "last_update": "2026-12-15T01:26:34+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-15",
+          "hot": false,
+          "hour": "2026-12-15 01:00",
+          "id": "5d9b74b7f5095ff3da1e",
+          "image": "media/zaihuapd/45770_1.webp",
+          "link": "https://t.me/zaihuapd/45770",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "🤖 谷歌搜索开始在全球向订阅用户推送 Gemini 4 Neon 12 月 4 日，谷歌宣布在搜索的 AI 模式中，开始向全球 Google AI Pro 和 Ultra 订阅用户推送 Gemini 4 Neon。订阅用户可在模型下拉菜单中选择该模型，用于处理较复杂、需要多步分析的问题。 Google",
+          "text": "🤖 谷歌搜索开始在全球向订阅用户推送 Gemini 4 Neon 12 月 4 日，谷歌宣布在搜索的 AI 模式中，开始向全球 Google AI Pro 和 Ultra 订阅用户推送 Gemini 4 Neon。订阅用户可在模型下拉菜单中选择该模型，用于处理较复杂、需要多步分析的问题。 Google",
+          "time": "2026-12-15T01:26:34+08:00",
+          "title": "🤖 谷歌搜索开始在全球向订阅用户推送 Gemini 4 Neon 12 月 4 日，谷歌宣布在搜索的 AI 模式中，开始向全球 Google AI Pro 和 Ultra …",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-15",
@@ -160172,10 +160236,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 114,
+      "seven_day_count": 115,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 2,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -165980,8 +166044,24 @@
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-14T23:10:37+08:00",
+      "last_update": "2026-12-15T01:13:17+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-15",
+          "hot": false,
+          "hour": "2026-12-15 01:00",
+          "id": "fa648f2b71789f6c0cdf",
+          "image": "",
+          "link": "https://t.me/OneMillion_AI/6613",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "12 月 15 日，Gemini 官方在社交媒体上发文宣布推出全新个人版 AI 代理，将其定位为个人化、主动且强大的助手，并整合为单一连续对话体验。\n\n官方介绍称，无论用户是通过打字还是语音交流，都可以在同一对话中自由切换、快速提问、接续之前内容，并直接交办任务。界面会实时显示代理在后台工作或等待进一步输入的视觉提示，让交互更加自然流畅。\n\n官方表示，这一更新还带来主动协助能力。代理会提供定制化的早晨简报，并对紧急更新和未完成事项发出安静提醒，帮助用户避免遗漏重要事项。用户可以同时交办多项任务，例如寻找优惠、致电本地商家或使用 Google Pay 完成结账，并随时查看实时进度、随时介入调整。Gemini Live 功能也得到增强，支持免提对话，用户可通过摄像头或屏幕分享将眼前内容转化为文档或表格，挂断后任务仍可继续执行；该能力在 70 余种语言和方言中免费开放。代理原生连接用户的 Gmail 和 Google 日历，无需通过第三方应用中转。\n\n此次个人版代理免费向符合条件的用户开放，自 12 月 14 日起在美国、加拿大、澳大利亚和韩国逐步上线，覆盖 Android、iOS、网页、m",
+          "text": "12 月 15 日，Gemini 官方在社交媒体上发文宣布推出全新个人版 AI 代理，将其定位为个人化、主动且强大的助手，并整合为单一连续对话体验。\n\n官方介绍称，无论用户是通过打字还是语音交流，都可以在同一对话中自由切换、快速提问、接续之前内容，并直接交办任务。界面会实时显示代理在后台工作或等待进一步输入的视觉提示，让交互更加自然流畅。\n\n官方表示，这一更新还带来主动协助能力。代理会提供定制化的早晨简报，并对紧急更新和未完成事项发出安静提醒，帮助用户避免遗漏重要事项。用户可以同时交办多项任务，例如寻找优惠、致电本地商家或使用 Google Pay 完成结账，并随时查看实时进度、随时介入调整。Gemini Live 功能也得到增强，支持免提对话，用户可通过摄像头或屏幕分享将眼前内容转化为文档或表格，挂断后任务仍可继续执行；该能力在 70 余种语言和方言中免费开放。代理原生连接用户的 Gmail 和 Google 日历，无需通过第三方应用中转。\n\n此次个人版代理免费向符合条件的用户开放，自 12 月 14 日起在美国、加拿大、澳大利亚和韩国逐步上线，覆盖 Android、iOS、网页、macOS 和 Windows 平台。Gemini Live 的代理能力则在 Android 和 iOS 上向 190 余个国家推广。用户可通过左侧菜单新增的「Agent」标签页直接体验。谷歌强调，原有专注型对话、Notebooks 等功能保持不变，未来 Chat 与 Tasks 模式将进一步融合，减少手动切换的需要。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-15T01:13:17+08:00",
+          "title": "谷歌推出个人版Gemini AI代理：连续对话、主动协助，与Meta、OpenAI竞逐代理赛道",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-14",
@@ -182080,10 +182160,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 128,
+      "seven_day_count": 129,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },

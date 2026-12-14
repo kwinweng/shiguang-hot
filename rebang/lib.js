@@ -727,6 +727,20 @@
     const s = u.trim();
     return /^https?:\/\/[^\s/?#\\]+[^\s]*$/i.test(s) ? s : '';
   }
+  /** 严格外部链接校验（预览卡、最近看过写盘与渲染共用）：拒绝凭据、反斜杠、控制字符、非 http/https、空主机与 0 端口 */
+  function strictHttpUrl(u) {
+    if (typeof u !== 'string') return '';
+    const url = safeHttpUrl(u);
+    if (!url || url !== u || /[\\\x00-\x1f\x7f]/.test(url)) return '';
+    const auth = url.slice(url.indexOf('://') + 3).split(/[/?#]/, 1)[0];
+    if (!auth || auth.includes('@')) return '';
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
+      if (!parsed.hostname || parsed.username || parsed.password || parsed.port === '0') return '';
+      return url;
+    } catch { return ''; }
+  }
   /** 正文链接化：只把 http/https 地址做成链接，其余文字（含 javascript: 之类）一律转义成纯文本。
    *  链接尾部的英文标点、多出来的右括号不算进地址；汉字、中文标点和不可见控制符本来就不进地址。 */
   const LINK_URL = new RegExp(`https?://[^${GATE_SPACE}<>"'\`《》「」“”‘’，。、；：！？（）【】…㐀-鿿\\u200b-\\u200f\\u202a-\\u202e\\u2066-\\u2069]+`, 'gi');
@@ -879,15 +893,22 @@
   }
   function hasMetric(v) { return Number.isInteger(v) && v >= 0; }
   const PREVIEW_BLOGS = new Set(['codingnow', '1q43', 'biaodianfu', 'sean-goedecke']);
+  const PREVIEW_BLOG_SOURCE_IDS = new Set([...PREVIEW_BLOGS].map(h => `blog-${h}`));
+  /** 单一 4 家仅预览博客判定：严格要求 kind==='post' 且 blog 平台且 handle 在名单（或快照完整 source_id==='blog-<handle>'），不误含 prusa-blog */
+  function isPreviewBlog(item) {
+    if (!item || typeof item !== 'object' || item.kind !== 'post') return false;
+    const b = item.blogger && typeof item.blogger === 'object' ? item.blogger : null;
+    const platform = b ? b.platform : item.platform;
+    if (platform !== 'blog') return false;
+    if (b && typeof b.handle === 'string') return PREVIEW_BLOGS.has(b.handle);
+    if (typeof item.handle === 'string') return PREVIEW_BLOGS.has(item.handle);
+    return typeof item.source_id === 'string' && PREVIEW_BLOG_SOURCE_IDS.has(item.source_id);
+  }
   function previewSource(item, b) {
-    if (item.kind !== 'post' || b.platform !== 'blog' || !PREVIEW_BLOGS.has(b.handle)) return '';
+    if (!isPreviewBlog(b ? {...item, blogger: b} : item)) return '';
     const tag = '<span class="tag">仅预览</span>';
-    const url = item.chinese_release === true && safeHttpUrl(item.url);
-    if (!url || url !== item.url || /[\\\x00-\x1f\x7f]/.test(url)) return tag;
-    try {
-      const parsed = new URL(url);
-      if (parsed.username || parsed.password || parsed.port === '0') return tag;
-    } catch { return tag; }
+    const url = item.chinese_release === true ? strictHttpUrl(item.url) : '';
+    if (!url) return tag;
     return tag + ' <a class="q-open" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">读原文</a>';
   }
   function postRowHTML(item, platformName) {
@@ -1408,10 +1429,336 @@
     return Math.max(0, Math.min(hi, raw));
   }
 
+  /* ---------- 最近看过纯函数（item:259 PR-1：本机最多 50 篇，零网络上传） ---------- */
+  const RECENT_KEY = 'rebang_recent_v1';
+  const RECENT_MAX_ENTRIES = 50;
+  const RECENT_TITLE_MAX = 160;
+  const RECENT_TITLE_CAP = 320;
+  const RECENT_META_CAP = 200;
+
+  function isValidRecentId(id) {
+    return typeof id === 'string' && id.trim().length > 0 && id.length <= 512 && !FORBIDDEN_POS_KEYS.has(id);
+  }
+  function isRecentEligible(item) {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return false;
+    if (!isValidRecentId(item.id) || item.id.startsWith('hot-')) return false;
+    if (item.hot) return false;
+    if (item.kind !== 'news' && item.kind !== 'post') return false;
+    return !display(item).held;
+  }
+  function clipChars(text, maxLen) {
+    const chars = Array.from(String(text || ''));
+    if (chars.length <= maxLen) return chars.join('');
+    if (maxLen <= 1) return chars.slice(0, maxLen).join('');
+    return chars.slice(0, maxLen - 1).join('').trimEnd() + '…';
+  }
+  /** 无标题博主帖兜底：取已过中文闸门的摘要首段并截断至 <=160 字，绝不取正文/HTML/未译原稿 */
+  function recentFallbackTitle(summary, maxLen = RECENT_TITLE_MAX) {
+    if (typeof summary !== 'string') return '';
+    const paras = summary.split(/\r?\n+/).map(p => cardText(p).replace(/\s+/g, ' ').trim()).filter(Boolean);
+    if (!paras.length) return '';
+    return clipChars(paras[0], maxLen);
+  }
+  function recentTitleOf(item, d) {
+    const shown = d || display(item);
+    const title = typeof shown.title === 'string' ? shown.title.replace(/\s+/g, ' ').trim() : '';
+    if (title) return clipChars(title, RECENT_TITLE_CAP);
+    const fromSummary = recentFallbackTitle(shown.summary, RECENT_TITLE_MAX);
+    if (fromSummary) return fromSummary;
+    const src = typeof item.source_name === 'string' ? item.source_name.replace(/\s+/g, ' ').trim() : '';
+    if (src) return clipChars(src, RECENT_TITLE_CAP);
+    return item.kind === 'post' ? clipChars(bloggerName(item).replace(/\s+/g, ' ').trim(), RECENT_TITLE_CAP) : '';
+  }
+  function recentSafeUrlFor(item, previewOnly) {
+    if (previewOnly && item.chinese_release !== true) return '';
+    return strictHttpUrl(item.url);
+  }
+  function buildRecentRecord(item, opts = {}) {
+    if (!isRecentEligible(item)) return null;
+    const d = display(item);
+    const previewOnly = Boolean(opts.previewOnly || isPreviewBlog(item));
+    const ts = opts.now !== undefined ? Number(opts.now) : Date.now();
+    if (!Number.isFinite(ts) || ts < 0) return null;
+    const b = item.blogger && typeof item.blogger === 'object' ? item.blogger : null;
+    const sourceName = typeof item.source_name === 'string' && item.source_name.trim()
+      ? item.source_name.trim()
+      : (item.kind === 'post' ? bloggerName(item).trim() : '');
+    return sanitizeRecentEntry({
+      id: item.id,
+      kind: item.kind,
+      title: recentTitleOf(item, d),
+      source_id: typeof item.source_id === 'string' ? item.source_id.trim() : '',
+      source_name: sourceName,
+      channel: item.kind === 'news' && typeof item.channel === 'string' ? item.channel.trim() : '',
+      platform: item.kind === 'post' ? String((b && b.platform) || item.platform || '').trim() : '',
+      published_at: typeof item.published_at === 'string' ? item.published_at.trim() : '',
+      url: recentSafeUrlFor(item, previewOnly),
+      preview_only: previewOnly,
+      viewed_at: Math.floor(ts),
+    });
+  }
+  function sanitizeRecentEntry(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    if (!isValidRecentId(raw.id) || raw.id.startsWith('hot-')) return null;
+    if (raw.kind !== 'news' && raw.kind !== 'post') return null;
+    if (typeof raw.viewed_at !== 'number' || !Number.isFinite(raw.viewed_at) || raw.viewed_at < 0) return null;
+    const str = (v, cap) => (typeof v === 'string' ? clipChars(v.replace(/\s+/g, ' ').trim(), cap) : '');
+    const rawStr = (v, cap) => (typeof v === 'string' ? v.trim().slice(0, cap) : '');
+    const rec = {
+      id: raw.id,
+      kind: raw.kind,
+      title: str(raw.title, RECENT_TITLE_CAP),
+      source_id: rawStr(raw.source_id, RECENT_META_CAP),
+      source_name: str(raw.source_name, RECENT_META_CAP),
+      channel: raw.kind === 'news' ? rawStr(raw.channel, 100) : '',
+      platform: raw.kind === 'post' ? rawStr(raw.platform, 64) : '',
+      published_at: rawStr(raw.published_at, 64),
+      url: strictHttpUrl(raw.url),
+      preview_only: raw.preview_only === true,
+      viewed_at: Math.floor(raw.viewed_at),
+    };
+    if (!rec.title && rec.source_name) rec.title = rec.source_name;
+    return rec;
+  }
+  function normalizeRecentList(rawList, maxEntries = RECENT_MAX_ENTRIES) {
+    const cap = Number.isInteger(maxEntries) && maxEntries > 0 ? maxEntries : RECENT_MAX_ENTRIES;
+    if (!Array.isArray(rawList)) return [];
+    const cleaned = [];
+    for (let i = 0; i < rawList.length; i++) {
+      const entry = sanitizeRecentEntry(rawList[i]);
+      if (entry) cleaned.push({entry, order: i});
+    }
+    cleaned.sort((a, b) => (b.entry.viewed_at - a.entry.viewed_at) || (a.order - b.order));
+    const seen = new Set();
+    const out = [];
+    for (const row of cleaned) {
+      if (seen.has(row.entry.id)) continue;
+      seen.add(row.entry.id);
+      out.push(row.entry);
+      if (out.length >= cap) break;
+    }
+    return out;
+  }
+  function parseRecentList(rawJson, maxEntries = RECENT_MAX_ENTRIES) {
+    if (typeof rawJson !== 'string' || !rawJson.trim()) return [];
+    try {
+      const parsed = JSON.parse(rawJson);
+      return Array.isArray(parsed) ? normalizeRecentList(parsed, maxEntries) : [];
+    } catch { return []; }
+  }
+  function serializeRecentList(list, maxEntries = RECENT_MAX_ENTRIES) {
+    try {
+      return JSON.stringify(normalizeRecentList(list, maxEntries));
+    } catch { return '[]'; }
+  }
+  function upsertRecentList(list, item, opts = {}) {
+    const cap = Number.isInteger(opts.maxEntries) && opts.maxEntries > 0 ? opts.maxEntries : RECENT_MAX_ENTRIES;
+    const base = normalizeRecentList(list, cap);
+    let maxTs = 0;
+    for (const r of base) {
+      if (r.viewed_at > maxTs) maxTs = r.viewed_at;
+    }
+    const ts = opts.now !== undefined ? opts.now : Math.max(Date.now(), maxTs + 1);
+    const rec = buildRecentRecord(item, {now: ts, previewOnly: opts.previewOnly});
+    if (!rec) return base;
+    return normalizeRecentList([rec, ...base.filter(r => r.id !== rec.id)], cap);
+  }
+  function removeRecentItem(list, id) {
+    const base = normalizeRecentList(list, RECENT_MAX_ENTRIES);
+    if (!isValidRecentId(id)) return base;
+    return base.filter(r => r.id !== id);
+  }
+  function clearRecentList() { return []; }
+  function resolveRecentStorage(storage) {
+    if (storage !== undefined) return storage;
+    try { return typeof localStorage !== 'undefined' ? localStorage : null; } catch { return null; }
+  }
+  function loadRecent(storage) {
+    const st = resolveRecentStorage(storage);
+    if (!st || typeof st.getItem !== 'function') return [];
+    try { return parseRecentList(st.getItem(RECENT_KEY), RECENT_MAX_ENTRIES); } catch { return []; }
+  }
+  /** 跨标签安全写入：每次均先重读当前存储再合并落盘，写盘异常不抛错并返回 {ok:false} */
+  function recordRecent(item, opts = {}, storage) {
+    const st = resolveRecentStorage(storage);
+    const cur = loadRecent(st);
+    if (!isRecentEligible(item)) return {ok: true, saved: false, list: cur};
+    const next = upsertRecentList(cur, item, opts);
+    if (!st || typeof st.setItem !== 'function') return {ok: false, saved: false, list: cur};
+    try {
+      st.setItem(RECENT_KEY, serializeRecentList(next, RECENT_MAX_ENTRIES));
+      return {ok: true, saved: true, list: next};
+    } catch (error) {
+      return {ok: false, saved: false, list: cur, error};
+    }
+  }
+  function deleteRecent(id, storage) {
+    const st = resolveRecentStorage(storage);
+    const cur = loadRecent(st);
+    const next = removeRecentItem(cur, id);
+    if (!st || typeof st.setItem !== 'function') return {ok: false, list: cur};
+    try {
+      st.setItem(RECENT_KEY, serializeRecentList(next, RECENT_MAX_ENTRIES));
+      return {ok: true, list: next};
+    } catch (error) {
+      return {ok: false, list: cur, error};
+    }
+  }
+  function clearRecent(storage) {
+    const st = resolveRecentStorage(storage);
+    const cur = loadRecent(st);
+    if (!st || typeof st.setItem !== 'function') return {ok: false, list: cur};
+    try {
+      st.setItem(RECENT_KEY, '[]');
+      return {ok: true, list: []};
+    } catch (error) {
+      return {ok: false, list: cur, error};
+    }
+  }
+
+  /* ---------- 搜索组合筛选纯函数（item:259 PR-2：100% 纯前端平台归类 + 固定 UTC+8 北京日期） ---------- */
+  const BEIJING_OFFSET_MS = 8 * 3600 * 1000;
+  const ISO_DATE_TZ_RE = /^(\d{4})-(\d{2})-(\d{2})(?:[T\s]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)?(?:[Zz]|[+-]\d{2}:?\d{2})$/;
+  const SEARCH_CHANNEL_SCOPES = [
+    {value: 'news:current', slug: 'current', label: '时事'},
+    {value: 'news:finance', slug: 'finance', label: '财经'},
+    {value: 'news:tech-ai', slug: 'tech-ai', label: '科技与 AI'},
+    {value: 'news:digital', slug: 'digital', label: '数码'},
+    {value: 'news:tools', slug: 'tools', label: '工具与项目'},
+  ];
+  const SEARCH_CHANNEL_SET = new Set(SEARCH_CHANNEL_SCOPES.map(s => s.slug));
+  const SEARCH_PLATFORM_SCOPES = [
+    {value: 'post:telegram', platform: 'telegram', label: '电报'},
+    {value: 'post:x', platform: 'x', label: '推特'},
+    {value: 'post:blog', platform: 'blog', label: '博客'},
+    {value: 'post:jike', platform: 'jike', label: '即刻'},
+    {value: 'post:weibo', platform: 'weibo', label: '微博'},
+    {value: 'post:wechat', platform: 'wechat', label: '公众号'},
+    {value: 'post:youtube', platform: 'youtube', label: '油管'},
+  ];
+  const SEARCH_PLATFORM_SET = new Set(SEARCH_PLATFORM_SCOPES.map(s => s.platform));
+  const SEARCH_DATE_OPTIONS = [
+    {value: 'all', label: '全部日期'},
+    {value: 'today', label: '今天'},
+    {value: '7d', label: '近 7 天'},
+    {value: '30d', label: '近 30 天'},
+  ];
+  const POST_SOURCE_PREFIXES = [
+    ['blog-', 'blog'],
+    ['x-', 'x'],
+    ['weibo-', 'weibo'],
+    ['jike-', 'jike'],
+    ['wechat-', 'wechat'],
+    ['youtube-', 'youtube'],
+    ['yt-', 'youtube'],
+    ['telegram-', 'telegram'],
+    ['tg-', 'telegram'],
+  ];
+
+  /** 纯前端博主平台归类：非电报前缀映射对应平台，其余裸 source_id（含 19 个无前缀电报频道）一律归 telegram */
+  function inferPostPlatform(sourceIdOrEntry) {
+    let sid = '';
+    let explicit = '';
+    if (typeof sourceIdOrEntry === 'string') {
+      sid = sourceIdOrEntry.trim();
+    } else if (sourceIdOrEntry && typeof sourceIdOrEntry === 'object') {
+      if (sourceIdOrEntry.kind && sourceIdOrEntry.kind !== 'post') return '';
+      if (typeof sourceIdOrEntry.source_id === 'string') sid = sourceIdOrEntry.source_id.trim();
+      const b = sourceIdOrEntry.blogger && typeof sourceIdOrEntry.blogger === 'object' ? sourceIdOrEntry.blogger : null;
+      const rawPlat = (b && typeof b.platform === 'string' ? b.platform : (typeof sourceIdOrEntry.platform === 'string' ? sourceIdOrEntry.platform : '')).trim().toLowerCase();
+      if (SEARCH_PLATFORM_SET.has(rawPlat)) explicit = rawPlat;
+    }
+    if (sid) {
+      const lower = sid.toLowerCase();
+      for (let i = 0; i < POST_SOURCE_PREFIXES.length; i++) {
+        const prefix = POST_SOURCE_PREFIXES[i][0];
+        if (lower.startsWith(prefix) && sid.length > prefix.length) return POST_SOURCE_PREFIXES[i][1];
+      }
+      return 'telegram';
+    }
+    return explicit;
+  }
+
+  /** 统一搜索范围键：新闻 -> news:<channel>，博主 -> post:<platform>，其它返回空串 */
+  function searchScopeOf(entry) {
+    if (!entry || typeof entry !== 'object') return '';
+    if (entry.kind === 'news') {
+      const raw = String(entry.channel || '').trim().toLowerCase();
+      const slug = raw === 'world' ? 'current' : raw;
+      return SEARCH_CHANNEL_SET.has(slug) ? `news:${slug}` : '';
+    }
+    if (entry.kind === 'post') {
+      const plat = inferPostPlatform(entry);
+      return plat ? `post:${plat}` : '';
+    }
+    return '';
+  }
+
+  /** 严格解析带时区 ISO 字符串 / Date / 有限毫秒时间戳为 UTC epoch ms（不依赖本地时区） */
+  function parseUtcMs(v) {
+    if (v instanceof Date) {
+      const ms = v.getTime();
+      return Number.isFinite(ms) ? ms : NaN;
+    }
+    if (typeof v === 'number') return Number.isFinite(v) ? v : NaN;
+    if (typeof v !== 'string') return NaN;
+    const s = v.trim();
+    if (!s) return NaN;
+    const m = ISO_DATE_TZ_RE.exec(s);
+    if (!m) return NaN;
+    const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+    if (mo < 1 || mo > 12 || d < 1 || d > new Date(Date.UTC(y, mo, 0)).getUTCDate()) return NaN;
+    const ms = Date.parse(s);
+    return Number.isFinite(ms) ? ms : NaN;
+  }
+
+  /** 按固定 UTC+8 偏移计算北京日期键 YYYY-MM-DD（无 Intl.DateTimeFormat，非法或缺失返回空串） */
+  function beijingDateKey(v) {
+    const ms = parseUtcMs(v);
+    if (!Number.isFinite(ms)) return '';
+    const d = new Date(ms + BEIJING_OFFSET_MS);
+    const y = d.getUTCFullYear();
+    const mo = String(d.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(d.getUTCDate()).padStart(2, '0');
+    return `${y}-${mo}-${day}`;
+  }
+
+  function shiftBeijingDateKey(dateKey, deltaDays) {
+    if (typeof dateKey !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return '';
+    const [y, mo, d] = dateKey.split('-').map(Number);
+    const shifted = new Date(Date.UTC(y, mo - 1, d + deltaDays));
+    const sy = shifted.getUTCFullYear();
+    const sm = String(shifted.getUTCMonth() + 1).padStart(2, '0');
+    const sd = String(shifted.getUTCDate()).padStart(2, '0');
+    return `${sy}-${sm}-${sd}`;
+  }
+
+  /** 计算当前北京日期下的筛选闭区间 [min, max]（含今天）；每次动态重算不缓存 */
+  function beijingDateRangeBounds(range, now) {
+    if (!range || range === 'all') return null;
+    const ref = now === undefined || now === null ? Date.now() : (typeof now === 'function' ? now() : now);
+    const today = beijingDateKey(ref);
+    if (!today) return null;
+    if (range === 'today') return {min: today, max: today};
+    if (range === '7d') return {min: shiftBeijingDateKey(today, -6), max: today};
+    if (range === '30d') return {min: shiftBeijingDateKey(today, -29), max: today};
+    return null;
+  }
+
+  function matchesBeijingDateRange(dateKey, range, now) {
+    if (!range || range === 'all') return true;
+    if (typeof dateKey !== 'string' || !dateKey) return false;
+    const bounds = beijingDateRangeBounds(range, now);
+    if (!bounds) return false;
+    return dateKey >= bounds.min && dateKey <= bounds.max;
+  }
+
   const Lib = {TZ, NO_SUMMARY, NO_BODY, BODY_PENDING, HOT_FAIL, esc, beijingDate, fmtTime, fmtListTime, fmtWhen, fmtFull, dayLabel, fmtDay, fmtRefreshed, fmtN, display, articleBlocks, isWebNews, thumbOk, coverOk, tinyImage, imageSize, rememberImageSize, sourceTone, excerpt, setSourcePlatforms,
     CHANNEL_ICONS, channelIconKey, channelIcon, PLATFORM_ICONS, platformKey, platformIcon, SHUHEI_CHARS, shuheiOk, shClass, ICON_PATHS, avatarTone,
-    tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, isBloggerForward, postQuote, refsHTML, linkify, safeHttpUrl, splitTitleText, forwardChainHTML, bloggerFaceHTML, platformStaleNote, postDetailHTML, blocksHTML, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, bloggerPlatformLabel, channelName, emptyStateHTML, endHintHTML, LIST_END, comparePosts, xCommentsHTML, hotCommentHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry, firstDetailImageUrl, postDetailMediaPlan, newsDetailMediaPlan, filterBlogDetailMedia, isPrefetchableImageUrl, visibleLength, TOC_MIN_CHARS, TOC_MIN_HEADINGS, buildTocEntries, calcTocScrollTop, resolveActiveTocIndex,
-    READ_POS_KEY, READ_POS_MAX_ENTRIES, READ_POS_DONE_RATIO, READ_POS_DONE_MARGIN_PX, READ_POS_TOP_THRESHOLD_PX, READ_POS_MIN_OVERFLOW_PX, READ_POS_MAX_OFFSET_ABS, evaluateReadProgress, sanitizeReadPosEntry, parseReadPosMap, serializeReadPosMap, upsertReadPos, deleteReadPos, findFirstVisibleBlockAnchor, calcRestoreScrollTop};
+    tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, isBloggerForward, postQuote, refsHTML, linkify, safeHttpUrl, strictHttpUrl, PREVIEW_BLOGS, isPreviewBlog, splitTitleText, forwardChainHTML, bloggerFaceHTML, platformStaleNote, postDetailHTML, blocksHTML, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, bloggerPlatformLabel, channelName, emptyStateHTML, endHintHTML, LIST_END, comparePosts, xCommentsHTML, hotCommentHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry, firstDetailImageUrl, postDetailMediaPlan, newsDetailMediaPlan, filterBlogDetailMedia, isPrefetchableImageUrl, visibleLength, TOC_MIN_CHARS, TOC_MIN_HEADINGS, buildTocEntries, calcTocScrollTop, resolveActiveTocIndex,
+    READ_POS_KEY, READ_POS_MAX_ENTRIES, READ_POS_DONE_RATIO, READ_POS_DONE_MARGIN_PX, READ_POS_TOP_THRESHOLD_PX, READ_POS_MIN_OVERFLOW_PX, READ_POS_MAX_OFFSET_ABS, evaluateReadProgress, sanitizeReadPosEntry, parseReadPosMap, serializeReadPosMap, upsertReadPos, deleteReadPos, findFirstVisibleBlockAnchor, calcRestoreScrollTop,
+    RECENT_KEY, RECENT_MAX_ENTRIES, RECENT_TITLE_MAX, isValidRecentId, isRecentEligible, recentFallbackTitle, recentTitleOf, buildRecentRecord, sanitizeRecentEntry, normalizeRecentList, parseRecentList, serializeRecentList, upsertRecentList, removeRecentItem, clearRecentList, loadRecent, recordRecent, deleteRecent, clearRecent,
+    BEIJING_OFFSET_MS, SEARCH_CHANNEL_SCOPES, SEARCH_PLATFORM_SCOPES, SEARCH_DATE_OPTIONS, inferPostPlatform, searchScopeOf, parseUtcMs, beijingDateKey, shiftBeijingDateKey, beijingDateRangeBounds, matchesBeijingDateRange};
   if (typeof module !== 'undefined' && module.exports) module.exports = Lib;
   else root.RebangLib = Lib;
 })(typeof window !== 'undefined' ? window : globalThis);
