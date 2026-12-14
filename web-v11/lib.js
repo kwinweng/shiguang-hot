@@ -1616,11 +1616,149 @@
     }
   }
 
+  /* ---------- 搜索组合筛选纯函数（item:259 PR-2：100% 纯前端平台归类 + 固定 UTC+8 北京日期） ---------- */
+  const BEIJING_OFFSET_MS = 8 * 3600 * 1000;
+  const ISO_DATE_TZ_RE = /^(\d{4})-(\d{2})-(\d{2})(?:[T\s]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)?(?:[Zz]|[+-]\d{2}:?\d{2})$/;
+  const SEARCH_CHANNEL_SCOPES = [
+    {value: 'news:current', slug: 'current', label: '时事'},
+    {value: 'news:finance', slug: 'finance', label: '财经'},
+    {value: 'news:tech-ai', slug: 'tech-ai', label: '科技与 AI'},
+    {value: 'news:digital', slug: 'digital', label: '数码'},
+    {value: 'news:tools', slug: 'tools', label: '工具与项目'},
+  ];
+  const SEARCH_CHANNEL_SET = new Set(SEARCH_CHANNEL_SCOPES.map(s => s.slug));
+  const SEARCH_PLATFORM_SCOPES = [
+    {value: 'post:telegram', platform: 'telegram', label: '电报'},
+    {value: 'post:x', platform: 'x', label: '推特'},
+    {value: 'post:blog', platform: 'blog', label: '博客'},
+    {value: 'post:jike', platform: 'jike', label: '即刻'},
+    {value: 'post:weibo', platform: 'weibo', label: '微博'},
+    {value: 'post:wechat', platform: 'wechat', label: '公众号'},
+    {value: 'post:youtube', platform: 'youtube', label: '油管'},
+  ];
+  const SEARCH_PLATFORM_SET = new Set(SEARCH_PLATFORM_SCOPES.map(s => s.platform));
+  const SEARCH_DATE_OPTIONS = [
+    {value: 'all', label: '全部日期'},
+    {value: 'today', label: '今天'},
+    {value: '7d', label: '近 7 天'},
+    {value: '30d', label: '近 30 天'},
+  ];
+  const POST_SOURCE_PREFIXES = [
+    ['blog-', 'blog'],
+    ['x-', 'x'],
+    ['weibo-', 'weibo'],
+    ['jike-', 'jike'],
+    ['wechat-', 'wechat'],
+    ['youtube-', 'youtube'],
+    ['yt-', 'youtube'],
+    ['telegram-', 'telegram'],
+    ['tg-', 'telegram'],
+  ];
+
+  /** 纯前端博主平台归类：非电报前缀映射对应平台，其余裸 source_id（含 19 个无前缀电报频道）一律归 telegram */
+  function inferPostPlatform(sourceIdOrEntry) {
+    let sid = '';
+    let explicit = '';
+    if (typeof sourceIdOrEntry === 'string') {
+      sid = sourceIdOrEntry.trim();
+    } else if (sourceIdOrEntry && typeof sourceIdOrEntry === 'object') {
+      if (sourceIdOrEntry.kind && sourceIdOrEntry.kind !== 'post') return '';
+      if (typeof sourceIdOrEntry.source_id === 'string') sid = sourceIdOrEntry.source_id.trim();
+      const b = sourceIdOrEntry.blogger && typeof sourceIdOrEntry.blogger === 'object' ? sourceIdOrEntry.blogger : null;
+      const rawPlat = (b && typeof b.platform === 'string' ? b.platform : (typeof sourceIdOrEntry.platform === 'string' ? sourceIdOrEntry.platform : '')).trim().toLowerCase();
+      if (SEARCH_PLATFORM_SET.has(rawPlat)) explicit = rawPlat;
+    }
+    if (sid) {
+      const lower = sid.toLowerCase();
+      for (let i = 0; i < POST_SOURCE_PREFIXES.length; i++) {
+        const prefix = POST_SOURCE_PREFIXES[i][0];
+        if (lower.startsWith(prefix) && sid.length > prefix.length) return POST_SOURCE_PREFIXES[i][1];
+      }
+      return 'telegram';
+    }
+    return explicit;
+  }
+
+  /** 统一搜索范围键：新闻 -> news:<channel>，博主 -> post:<platform>，其它返回空串 */
+  function searchScopeOf(entry) {
+    if (!entry || typeof entry !== 'object') return '';
+    if (entry.kind === 'news') {
+      const raw = String(entry.channel || '').trim().toLowerCase();
+      const slug = raw === 'world' ? 'current' : raw;
+      return SEARCH_CHANNEL_SET.has(slug) ? `news:${slug}` : '';
+    }
+    if (entry.kind === 'post') {
+      const plat = inferPostPlatform(entry);
+      return plat ? `post:${plat}` : '';
+    }
+    return '';
+  }
+
+  /** 严格解析带时区 ISO 字符串 / Date / 有限毫秒时间戳为 UTC epoch ms（不依赖本地时区） */
+  function parseUtcMs(v) {
+    if (v instanceof Date) {
+      const ms = v.getTime();
+      return Number.isFinite(ms) ? ms : NaN;
+    }
+    if (typeof v === 'number') return Number.isFinite(v) ? v : NaN;
+    if (typeof v !== 'string') return NaN;
+    const s = v.trim();
+    if (!s) return NaN;
+    const m = ISO_DATE_TZ_RE.exec(s);
+    if (!m) return NaN;
+    const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+    if (mo < 1 || mo > 12 || d < 1 || d > new Date(Date.UTC(y, mo, 0)).getUTCDate()) return NaN;
+    const ms = Date.parse(s);
+    return Number.isFinite(ms) ? ms : NaN;
+  }
+
+  /** 按固定 UTC+8 偏移计算北京日期键 YYYY-MM-DD（无 Intl.DateTimeFormat，非法或缺失返回空串） */
+  function beijingDateKey(v) {
+    const ms = parseUtcMs(v);
+    if (!Number.isFinite(ms)) return '';
+    const d = new Date(ms + BEIJING_OFFSET_MS);
+    const y = d.getUTCFullYear();
+    const mo = String(d.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(d.getUTCDate()).padStart(2, '0');
+    return `${y}-${mo}-${day}`;
+  }
+
+  function shiftBeijingDateKey(dateKey, deltaDays) {
+    if (typeof dateKey !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return '';
+    const [y, mo, d] = dateKey.split('-').map(Number);
+    const shifted = new Date(Date.UTC(y, mo - 1, d + deltaDays));
+    const sy = shifted.getUTCFullYear();
+    const sm = String(shifted.getUTCMonth() + 1).padStart(2, '0');
+    const sd = String(shifted.getUTCDate()).padStart(2, '0');
+    return `${sy}-${sm}-${sd}`;
+  }
+
+  /** 计算当前北京日期下的筛选闭区间 [min, max]（含今天）；每次动态重算不缓存 */
+  function beijingDateRangeBounds(range, now) {
+    if (!range || range === 'all') return null;
+    const ref = now === undefined || now === null ? Date.now() : (typeof now === 'function' ? now() : now);
+    const today = beijingDateKey(ref);
+    if (!today) return null;
+    if (range === 'today') return {min: today, max: today};
+    if (range === '7d') return {min: shiftBeijingDateKey(today, -6), max: today};
+    if (range === '30d') return {min: shiftBeijingDateKey(today, -29), max: today};
+    return null;
+  }
+
+  function matchesBeijingDateRange(dateKey, range, now) {
+    if (!range || range === 'all') return true;
+    if (typeof dateKey !== 'string' || !dateKey) return false;
+    const bounds = beijingDateRangeBounds(range, now);
+    if (!bounds) return false;
+    return dateKey >= bounds.min && dateKey <= bounds.max;
+  }
+
   const Lib = {TZ, NO_SUMMARY, NO_BODY, BODY_PENDING, HOT_FAIL, esc, beijingDate, fmtTime, fmtListTime, fmtWhen, fmtFull, dayLabel, fmtDay, fmtRefreshed, fmtN, display, articleBlocks, isWebNews, thumbOk, coverOk, tinyImage, imageSize, rememberImageSize, sourceTone, excerpt, setSourcePlatforms,
     CHANNEL_ICONS, channelIconKey, channelIcon, PLATFORM_ICONS, platformKey, platformIcon, SHUHEI_CHARS, shuheiOk, shClass, ICON_PATHS, avatarTone,
     tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, isBloggerForward, postQuote, refsHTML, linkify, safeHttpUrl, strictHttpUrl, PREVIEW_BLOGS, isPreviewBlog, splitTitleText, forwardChainHTML, bloggerFaceHTML, platformStaleNote, postDetailHTML, blocksHTML, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, bloggerPlatformLabel, channelName, emptyStateHTML, endHintHTML, LIST_END, comparePosts, xCommentsHTML, hotCommentHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry, firstDetailImageUrl, postDetailMediaPlan, newsDetailMediaPlan, filterBlogDetailMedia, isPrefetchableImageUrl, visibleLength, TOC_MIN_CHARS, TOC_MIN_HEADINGS, buildTocEntries, calcTocScrollTop, resolveActiveTocIndex,
     READ_POS_KEY, READ_POS_MAX_ENTRIES, READ_POS_DONE_RATIO, READ_POS_DONE_MARGIN_PX, READ_POS_TOP_THRESHOLD_PX, READ_POS_MIN_OVERFLOW_PX, READ_POS_MAX_OFFSET_ABS, evaluateReadProgress, sanitizeReadPosEntry, parseReadPosMap, serializeReadPosMap, upsertReadPos, deleteReadPos, findFirstVisibleBlockAnchor, calcRestoreScrollTop,
-    RECENT_KEY, RECENT_MAX_ENTRIES, RECENT_TITLE_MAX, isValidRecentId, isRecentEligible, recentFallbackTitle, recentTitleOf, buildRecentRecord, sanitizeRecentEntry, normalizeRecentList, parseRecentList, serializeRecentList, upsertRecentList, removeRecentItem, clearRecentList, loadRecent, recordRecent, deleteRecent, clearRecent};
+    RECENT_KEY, RECENT_MAX_ENTRIES, RECENT_TITLE_MAX, isValidRecentId, isRecentEligible, recentFallbackTitle, recentTitleOf, buildRecentRecord, sanitizeRecentEntry, normalizeRecentList, parseRecentList, serializeRecentList, upsertRecentList, removeRecentItem, clearRecentList, loadRecent, recordRecent, deleteRecent, clearRecent,
+    BEIJING_OFFSET_MS, SEARCH_CHANNEL_SCOPES, SEARCH_PLATFORM_SCOPES, SEARCH_DATE_OPTIONS, inferPostPlatform, searchScopeOf, parseUtcMs, beijingDateKey, shiftBeijingDateKey, beijingDateRangeBounds, matchesBeijingDateRange};
   if (typeof module !== 'undefined' && module.exports) module.exports = Lib;
   else root.RebangLib = Lib;
 })(typeof window !== 'undefined' ? window : globalThis);
