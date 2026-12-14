@@ -322,10 +322,15 @@ class DesignBaselineBrowserTests(unittest.TestCase):
         page.locator('#articleBody').evaluate('e => { e.scrollTop = 200; }')
         self.assertLessEqual(pos.bounding_box()['width'], 1)
         self.assertIn('inset(50%)', self._css(pos, 'clipPath'))
-        # 工具条正上方一整行都是正文
+        # 实底托盘正上方一整行都是正文，且 .d-bar 下方由 .d-dock 封死无正文透出
         self.assertTrue(page.evaluate('''() => {
-          const y = document.querySelector('.d-bar').getBoundingClientRect().top - 12;
-          return [60, 130, 195, 260, 330].every(x => document.elementFromPoint(x, y).closest('#articleBody'));
+          const dock = document.querySelector('#dDock').getBoundingClientRect();
+          const bar = document.querySelector('.d-bar').getBoundingClientRect();
+          const aboveY = dock.top - 12;
+          const belowY = Math.min(dock.bottom - 2, bar.bottom + 4);
+          const aboveOk = [60, 130, 195, 260, 330].every(x => document.elementFromPoint(x, aboveY)?.closest('#articleBody'));
+          const belowOk = [60, 130, 195, 260, 330].every(x => !document.elementFromPoint(x, belowY)?.closest('#articleBody'));
+          return aboveOk && belowOk;
         }'''))
         before = pos.text_content()
         page.locator('.art-nav-btn[data-nav="1"]').click()

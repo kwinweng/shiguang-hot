@@ -960,20 +960,101 @@
       <div class="bl-who"><div class="bl-who-l"><span class="bl-who-name">${who}${b.verified ? `<span class="blue" title="认证">${ICO.check}</span>` : ''}</span>${source ? `<span class="bl-platform">${source}</span>` : ''}</div><div class="bl-who-r">${headMt}${when ? `<time datetime="${esc(item.published_at)}">${esc(when)}</time>` : ''}<button type="button" class="bl-more" data-bl-menu aria-label="帖子菜单">${icon('more')}</button></div></div>
       <div class="bl-content"><div>${main}</div>${th}</div>${grid}${videoNote}${quote}${tgStats}${hotCmt}${actBar}</div></article>`;
   }
+  function firstMediaImageUrl(media) {
+    if (!Array.isArray(media)) return '';
+    for (const m of media) {
+      if (!m || !(m.url || m.preview_url)) continue;
+      const vid = (m.type === 'video' || m.type === 'gif' || m.type === 'youtube') && m.url;
+      if (vid && !m.preview_url) continue;
+      return m.preview_url || m.url;
+    }
+    return '';
+  }
+  function firstBlockImageUrl(blocks) {
+    if (!Array.isArray(blocks)) return '';
+    for (const b of blocks) {
+      if (b && b.type === 'img' && !b.missing && b.src) return b.src;
+    }
+    return '';
+  }
+  function hasImageInBlocks(blocks, url) {
+    return !!(url && Array.isArray(blocks) && blocks.some(x => x && x.type === 'img' && !x.missing && x.src === url));
+  }
+  function hasMediaItems(media) {
+    return Array.isArray(media) && media.some(m => m && (m.url || m.preview_url));
+  }
+  /** 预取图片地址校验：仅允许 http/https 或站内相对路径（拒绝 javascript:/data:/blob:/协议相对 //） */
+  function isPrefetchableImageUrl(u) {
+    if (typeof u !== 'string') return false;
+    const s = u.trim();
+    if (!s || s.startsWith('//')) return false;
+    if (safeHttpUrl(s)) return true;
+    return /^[^:\s]+$/.test(s);
+  }
+  /** 博主详情媒体决策：detailMediaHTML 与 firstDetailImageUrl 同源共用 */
+  function postDetailMediaPlan(item, blocks) {
+    const b = item.blogger || {}, tg = item.tg || {};
+    const telegram = b.platform === 'telegram';
+    const im = item.image && item.image.url ? item.image : null;
+    const cover = im && !hasImageInBlocks(blocks, im.url) ? im : null;
+    if (!telegram) {
+      if (hasMediaItems(b.media)) return {kind: 'grid', media: b.media, cover: null};
+      if (['wechat', 'blog'].includes(b.platform) && cover) return {kind: 'cover', media: null, cover};
+      return {kind: 'none', media: null, cover: null};
+    }
+    const media = Array.isArray(tg.media) ? tg.media : [];
+    if (blocks.length && !media.length) return {kind: 'none', media: null, cover: null};
+    if (media.length > 1 || media.some(m => m && m.type === 'video')) return {kind: 'grid', media, cover: null};
+    return cover ? {kind: 'cover', media: null, cover} : {kind: 'none', media: null, cover: null};
+  }
+  /** 新闻详情主图决策：articleHTML 与 firstDetailImageUrl 同源共用 */
+  function newsDetailMediaPlan(item, d, blocks) {
+    const im = item.image && item.image.url ? item.image : null;
+    const tgMedia = item.tg && item.tg.media;
+    const useGallery = !!(tgMedia && (tgMedia.length > 1 || tgMedia.some(m => m && m.type === 'video')));
+    const base = useGallery ? {kind: 'grid', media: tgMedia, cover: null}
+      : (im ? {kind: 'cover', media: null, cover: im} : {kind: 'none', media: null, cover: null});
+    if (d.bodyPending && !(d.blocks && d.blocks.length)) return base;
+    if (blocks && blocks.length) {
+      if (item.tg) return (tgMedia && tgMedia.length) ? base : {kind: 'none', media: null, cover: null};
+      return im && !hasImageInBlocks(blocks, im.url) ? {kind: 'cover', media: null, cover: im} : {kind: 'none', media: null, cover: null};
+    }
+    return base;
+  }
+  /** 解析文章详情实际渲染的第 1 张正文/封面图 URL（与渲染完全同源） */
+  function firstDetailImageUrl(item) {
+    if (!item || typeof item !== 'object') return '';
+    const d = display(item);
+    if (d.held) return '';
+    if (item.kind === 'post') {
+      const b = item.blogger || {};
+      const telegram = b.platform === 'telegram';
+      let blocks = (articleBlocks(item, d) || []).filter(Boolean);
+      const bareFwd = !blocks.length && (telegram ? isBareForward(item) : isBloggerForward(b));
+      const raw = blocks.length || bareFwd ? '' : String(d.body || d.summary || '').trim();
+      const {title} = splitTitleText(d.title, raw, b.platform);
+      if (title && blocks.length && ['p', 'h'].includes(blocks[0].type) && norm(blocks[0].text) === norm(title)) blocks = blocks.slice(1);
+      const plan = postDetailMediaPlan(item, blocks);
+      const mediaUrl = plan.kind === 'grid' ? firstMediaImageUrl(plan.media) : plan.kind === 'cover' ? plan.cover.url : '';
+      return mediaUrl || firstBlockImageUrl(blocks);
+    }
+    const blocks = (articleBlocks(item, d) || []).filter(Boolean);
+    const plan = newsDetailMediaPlan(item, d, blocks);
+    const mediaUrl = plan.kind === 'grid' ? firstMediaImageUrl(plan.media) : plan.kind === 'cover' ? plan.cover.url : '';
+    if (d.bodyPending && !(d.blocks && d.blocks.length)) return mediaUrl;
+    return mediaUrl || firstBlockImageUrl(blocks);
+  }
   /** 详情插槽 · 媒体：推特等用 blogger.media，电报用 tg.media；文章类和电报没有媒体时用封面（正文块里已有同一张就不放） */
   function detailMediaHTML(item, blocks) {
     const b = item.blogger || {}, tg = item.tg || {};
     const telegram = b.platform === 'telegram';
-    const im = item.image && item.image.url ? item.image : null;
-    const inBlocks = im && blocks.some(x => x && x.type === 'img' && !x.missing && x.src === im.url);
-    const cover = im && !inBlocks ? `<img class="cover" src="${esc(im.url)}" alt="${esc(im.alt || '')}" data-zoom="${esc(im.url)}">` : '';
-    if (!telegram) return mediaGrid(b.media, item.url) || (['wechat', 'blog'].includes(b.platform) ? cover : '');
-    const media = Array.isArray(tg.media) ? tg.media : [];
-    const gallery = media.length > 1 || media.some(m => m && m.type === 'video') ? mediaGrid(media, item.url) : cover;
+    const plan = postDetailMediaPlan(item, blocks);
+    const gallery = plan.kind === 'grid' ? mediaGrid(plan.media, item.url)
+      : plan.kind === 'cover' ? `<img class="cover art-cover" src="${esc(plan.cover.url)}" alt="${esc(plan.cover.alt || '')}" data-zoom="${esc(plan.cover.url)}">` : '';
+    if (!telegram) return gallery;
     const url = safeHttpUrl(item.url);
     const note = tg.video_unavailable && url ? `<p class="muted"><a href="${esc(url)}" target="_blank" rel="noopener">在电报查看无法内播的视频</a></p>` : '';
-    // 电报即时预览文章：预览卡的图就是文章首图，正文里已有，不再单独放封面
-    return (blocks.length && !media.length ? '' : gallery) + note;
+    return gallery + note;
   }
   /** 详情插槽 · 互动：电报是表情 / 浏览 / 评论数，其余是回复 / 转发 / 点赞；拿不到的不显示 */
   function detailStatsHTML(item) {
@@ -1079,7 +1160,7 @@
 
   const Lib = {TZ, NO_SUMMARY, NO_BODY, BODY_PENDING, HOT_FAIL, esc, beijingDate, fmtTime, fmtListTime, fmtWhen, fmtFull, dayLabel, fmtDay, fmtRefreshed, fmtN, display, articleBlocks, isWebNews, thumbOk, coverOk, tinyImage, imageSize, rememberImageSize, sourceTone, excerpt, setSourcePlatforms,
     CHANNEL_ICONS, channelIconKey, channelIcon, PLATFORM_ICONS, platformKey, platformIcon, SHUHEI_CHARS, shuheiOk, shClass, ICON_PATHS, avatarTone,
-    tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, isBloggerForward, postQuote, refsHTML, linkify, safeHttpUrl, splitTitleText, forwardChainHTML, bloggerFaceHTML, platformStaleNote, postDetailHTML, blocksHTML, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, bloggerPlatformLabel, channelName, emptyStateHTML, endHintHTML, LIST_END, comparePosts, xCommentsHTML, hotCommentHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry};
+    tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, isBloggerForward, postQuote, refsHTML, linkify, safeHttpUrl, splitTitleText, forwardChainHTML, bloggerFaceHTML, platformStaleNote, postDetailHTML, blocksHTML, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, bloggerPlatformLabel, channelName, emptyStateHTML, endHintHTML, LIST_END, comparePosts, xCommentsHTML, hotCommentHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry, firstDetailImageUrl, postDetailMediaPlan, newsDetailMediaPlan, isPrefetchableImageUrl};
   if (typeof module !== 'undefined' && module.exports) module.exports = Lib;
   else root.RebangLib = Lib;
 })(typeof window !== 'undefined' ? window : globalThis);
