@@ -373,7 +373,7 @@
   }
   // JS 的 \s 不含 Unicode White_Space 中的 U+0085（NEL）。
   const COUNT_SPACE = /[\s\u0085]/g;
-  function visibleLength(text) { return [...text.replace(COUNT_SPACE, '')].length; }
+  function visibleLength(text) { return [...String(text == null ? '' : text).replace(COUNT_SPACE, '')].length; }
   function articleLength(title, parts) {
     const texts = parts.filter(text => typeof text === 'string' && /[^\s\u0085]/.test(text));
     if (!texts.length) return null;
@@ -960,20 +960,134 @@
       <div class="bl-who"><div class="bl-who-l"><span class="bl-who-name">${who}${b.verified ? `<span class="blue" title="认证">${ICO.check}</span>` : ''}</span>${source ? `<span class="bl-platform">${source}</span>` : ''}</div><div class="bl-who-r">${headMt}${when ? `<time datetime="${esc(item.published_at)}">${esc(when)}</time>` : ''}<button type="button" class="bl-more" data-bl-menu aria-label="帖子菜单">${icon('more')}</button></div></div>
       <div class="bl-content"><div>${main}</div>${th}</div>${grid}${videoNote}${quote}${tgStats}${hotCmt}${actBar}</div></article>`;
   }
+  function isPlayableMedia(m) {
+    return !!(m && (m.type === 'video' || m.type === 'gif' || m.type === 'youtube') && m.url);
+  }
+  function firstMediaImageUrl(media) {
+    if (!Array.isArray(media)) return '';
+    for (const m of media) {
+      if (!m || !(m.url || m.preview_url)) continue;
+      if (isPlayableMedia(m) && !m.preview_url) continue;
+      return m.preview_url || m.url;
+    }
+    return '';
+  }
+  function firstBlockImageUrl(blocks) {
+    if (!Array.isArray(blocks)) return '';
+    for (const b of blocks) {
+      if (b && b.type === 'img' && !b.missing && b.src) return b.src;
+    }
+    return '';
+  }
+  function blockImageUrls(blocks) {
+    const urls = new Set();
+    if (!Array.isArray(blocks)) return urls;
+    for (const b of blocks) {
+      if (b && b.type === 'img' && !b.missing && typeof b.src === 'string' && b.src) urls.add(b.src);
+    }
+    return urls;
+  }
+  function hasImageInBlocks(blocks, url) {
+    return !!(url && blockImageUrls(blocks).has(url));
+  }
+  function hasMediaItems(media) {
+    return Array.isArray(media) && media.some(m => m && (m.url || m.preview_url));
+  }
+  /** 仅博客详情顶部宫格逐张精确过滤：仅当 url 或 preview_url 与主正文 blocks 中有效 img.src 完全一致时移除，零启发式 */
+  function filterBlogDetailMedia(media, blocks) {
+    if (!Array.isArray(media)) return [];
+    const blockImgs = blockImageUrls(blocks);
+    return media.filter(m => {
+      if (!m || !(m.url || m.preview_url)) return false;
+      if (isPlayableMedia(m)) return true;
+      if (typeof m.url === 'string' && blockImgs.has(m.url)) return false;
+      if (typeof m.preview_url === 'string' && blockImgs.has(m.preview_url)) return false;
+      return true;
+    });
+  }
+  /** 预取图片地址校验：仅允许 http/https 或站内相对路径（拒绝 javascript:/data:/blob:/协议相对 //） */
+  function isPrefetchableImageUrl(u) {
+    if (typeof u !== 'string') return false;
+    const s = u.trim();
+    if (!s || s.startsWith('//')) return false;
+    if (safeHttpUrl(s)) return true;
+    return /^[^:\s]+$/.test(s);
+  }
+  /** 博主详情媒体决策：detailMediaHTML 与 firstDetailImageUrl 同源共用 */
+  function postDetailMediaPlan(item, blocks) {
+    const b = item.blogger || {}, tg = item.tg || {};
+    const telegram = b.platform === 'telegram';
+    const im = item.image && item.image.url ? item.image : null;
+    const cover = im && !hasImageInBlocks(blocks, im.url) ? im : null;
+    if (!telegram) {
+      if (hasMediaItems(b.media)) {
+        if (b.platform === 'blog') {
+          const remaining = filterBlogDetailMedia(b.media, blocks);
+          if (!remaining.length) return {kind: 'none', media: null, cover: null};
+          if (remaining.length === 1 && !isPlayableMedia(remaining[0])) {
+            const single = remaining[0];
+            return {kind: 'cover', media: null, cover: {url: single.preview_url || single.url, alt: single.alt || ''}};
+          }
+          return {kind: 'grid', media: remaining, cover: null};
+        }
+        return {kind: 'grid', media: b.media, cover: null};
+      }
+      if (['wechat', 'blog'].includes(b.platform) && cover) return {kind: 'cover', media: null, cover};
+      return {kind: 'none', media: null, cover: null};
+    }
+    const media = Array.isArray(tg.media) ? tg.media : [];
+    if (blocks && blocks.length && !media.length) return {kind: 'none', media: null, cover: null};
+    if (media.length > 1 || media.some(m => m && m.type === 'video')) return {kind: 'grid', media, cover: null};
+    return cover ? {kind: 'cover', media: null, cover} : {kind: 'none', media: null, cover: null};
+  }
+  /** 新闻详情主图决策：articleHTML 与 firstDetailImageUrl 同源共用 */
+  function newsDetailMediaPlan(item, d, blocks) {
+    const im = item.image && item.image.url ? item.image : null;
+    const tgMedia = item.tg && item.tg.media;
+    const useGallery = !!(tgMedia && (tgMedia.length > 1 || tgMedia.some(m => m && m.type === 'video')));
+    const base = useGallery ? {kind: 'grid', media: tgMedia, cover: null}
+      : (im ? {kind: 'cover', media: null, cover: im} : {kind: 'none', media: null, cover: null});
+    if (d.bodyPending && !(d.blocks && d.blocks.length)) return base;
+    if (blocks && blocks.length) {
+      if (item.tg) return (tgMedia && tgMedia.length) ? base : {kind: 'none', media: null, cover: null};
+      return im && !hasImageInBlocks(blocks, im.url) ? {kind: 'cover', media: null, cover: im} : {kind: 'none', media: null, cover: null};
+    }
+    return base;
+  }
+  /** 解析文章详情实际渲染的第 1 张正文/封面图 URL（与渲染完全同源） */
+  function firstDetailImageUrl(item) {
+    if (!item || typeof item !== 'object') return '';
+    const d = display(item);
+    if (d.held) return '';
+    if (item.kind === 'post') {
+      const b = item.blogger || {};
+      const telegram = b.platform === 'telegram';
+      let blocks = (articleBlocks(item, d) || []).filter(Boolean);
+      const bareFwd = !blocks.length && (telegram ? isBareForward(item) : isBloggerForward(b));
+      const raw = blocks.length || bareFwd ? '' : String(d.body || d.summary || '').trim();
+      const {title} = splitTitleText(d.title, raw, b.platform);
+      if (title && blocks.length && ['p', 'h'].includes(blocks[0].type) && norm(blocks[0].text) === norm(title)) blocks = blocks.slice(1);
+      const plan = postDetailMediaPlan(item, blocks);
+      const mediaUrl = plan.kind === 'grid' ? firstMediaImageUrl(plan.media) : plan.kind === 'cover' ? plan.cover.url : '';
+      return mediaUrl || firstBlockImageUrl(blocks);
+    }
+    const blocks = (articleBlocks(item, d) || []).filter(Boolean);
+    const plan = newsDetailMediaPlan(item, d, blocks);
+    const mediaUrl = plan.kind === 'grid' ? firstMediaImageUrl(plan.media) : plan.kind === 'cover' ? plan.cover.url : '';
+    if (d.bodyPending && !(d.blocks && d.blocks.length)) return mediaUrl;
+    return mediaUrl || firstBlockImageUrl(blocks);
+  }
   /** 详情插槽 · 媒体：推特等用 blogger.media，电报用 tg.media；文章类和电报没有媒体时用封面（正文块里已有同一张就不放） */
   function detailMediaHTML(item, blocks) {
     const b = item.blogger || {}, tg = item.tg || {};
     const telegram = b.platform === 'telegram';
-    const im = item.image && item.image.url ? item.image : null;
-    const inBlocks = im && blocks.some(x => x && x.type === 'img' && !x.missing && x.src === im.url);
-    const cover = im && !inBlocks ? `<img class="cover" src="${esc(im.url)}" alt="${esc(im.alt || '')}" data-zoom="${esc(im.url)}">` : '';
-    if (!telegram) return mediaGrid(b.media, item.url) || (['wechat', 'blog'].includes(b.platform) ? cover : '');
-    const media = Array.isArray(tg.media) ? tg.media : [];
-    const gallery = media.length > 1 || media.some(m => m && m.type === 'video') ? mediaGrid(media, item.url) : cover;
+    const plan = postDetailMediaPlan(item, blocks);
+    const gallery = plan.kind === 'grid' ? mediaGrid(plan.media, item.url)
+      : plan.kind === 'cover' ? `<img class="cover art-cover" src="${esc(plan.cover.url)}" alt="${esc(plan.cover.alt || '')}" data-zoom="${esc(plan.cover.url)}">` : '';
+    if (!telegram) return gallery;
     const url = safeHttpUrl(item.url);
     const note = tg.video_unavailable && url ? `<p class="muted"><a href="${esc(url)}" target="_blank" rel="noopener">在电报查看无法内播的视频</a></p>` : '';
-    // 电报即时预览文章：预览卡的图就是文章首图，正文里已有，不再单独放封面
-    return (blocks.length && !media.length ? '' : gallery) + note;
+    return gallery + note;
   }
   /** 详情插槽 · 互动：电报是表情 / 浏览 / 评论数，其余是回复 / 转发 / 点赞；拿不到的不显示 */
   function detailStatsHTML(item) {
@@ -1077,9 +1191,227 @@
     return safeBot === null ? null : {appH: null, safeBot};
   }
 
+  const TOC_MIN_CHARS = 1500;
+  const TOC_MIN_HEADINGS = 2;
+  /** 长文目录资格与规范化条目（纯函数，无 DOM 依赖）：
+   *  仅当主正文可见字数 >= 1500 且非空 h2/h3 标题 >= 2 时返回规范化数组，不依赖 id 属性。 */
+  function buildTocEntries(bodyText, rawHeadings) {
+    if (visibleLength(bodyText) < TOC_MIN_CHARS || !Array.isArray(rawHeadings)) return [];
+    const entries = [];
+    for (const h of rawHeadings) {
+      if (!h) continue;
+      const tag = String(h.tagName || h.tag || '').toUpperCase();
+      const level = h.level === 2 || h.level === 3 ? h.level : (tag === 'H2' ? 2 : tag === 'H3' ? 3 : 0);
+      if (level !== 2 && level !== 3) continue;
+      const raw = h.text != null ? h.text : (h.textContent != null ? h.textContent : '');
+      const text = String(raw).replace(/\s+/g, ' ').trim();
+      if (!text) continue;
+      entries.push({index: entries.length, level, text, el: h.el || (h.nodeType ? h : null)});
+    }
+    return entries.length >= TOC_MIN_HEADINGS ? entries : [];
+  }
+  /** 实时计算点击目录项后 #articleBody 的目标 scrollTop（扣掉 #artBar 底边高度与留白，不缓存坐标） */
+  function calcTocScrollTop({scrollTop = 0, headingTop = 0, bodyTop = 0, barBottom = 0, gap = 10, maxScroll = Infinity} = {}) {
+    const topEdge = Math.max(Number(bodyTop) || 0, Number(barBottom) || 0);
+    const raw = Math.round((Number(scrollTop) || 0) + (Number(headingTop) || 0) - topEdge - (Number(gap) || 0));
+    const hi = Number.isFinite(maxScroll) ? Math.max(0, maxScroll) : Infinity;
+    return Math.max(0, Math.min(hi, raw));
+  }
+  /** 根据实时标题视口坐标计算当前阅读章节下标 */
+  function resolveActiveTocIndex(headingTops, {topEdge = 0, threshold = 32, atBottom = false} = {}) {
+    if (!Array.isArray(headingTops) || !headingTops.length) return -1;
+    if (atBottom) return headingTops.length - 1;
+    const line = (Number(topEdge) || 0) + (Number(threshold) || 0);
+    let active = 0;
+    for (let i = 0; i < headingTops.length; i++) {
+      if (Number(headingTops[i]) <= line) active = i;
+    }
+    return active;
+  }
+
+  /* ---------- 篇内块级阅读位置记忆纯函数（PR-B3：本机跨进程 LRU <=20，零 DOM 依赖） ---------- */
+  const READ_POS_KEY = 'rebang_read_pos_v1';
+  const READ_POS_MAX_ENTRIES = 20;
+  const READ_POS_DONE_RATIO = 0.95;
+  const READ_POS_DONE_MARGIN_PX = 24;
+  const READ_POS_TOP_THRESHOLD_PX = 20;
+  const READ_POS_MIN_OVERFLOW_PX = 40;
+  const READ_POS_MAX_OFFSET_ABS = 4000;
+  const FORBIDDEN_POS_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+  function isValidReadPosId(id) {
+    return typeof id === 'string' && id.trim().length > 0 && id.length <= 512 && !FORBIDDEN_POS_KEYS.has(id);
+  }
+  function clampReadPosOffset(v) {
+    return Math.max(-READ_POS_MAX_OFFSET_ABS, Math.min(READ_POS_MAX_OFFSET_ABS, Math.round(v)));
+  }
+  /** 进度与有效性判定：>=95%（或距底 <=24px）视为读完；<=20px 或短文（<=clientHeight+40）不写并清除旧记录 */
+  function evaluateReadProgress({scrollTop = 0, clientHeight = 0, scrollHeight = 0} = {}) {
+    const top = Math.max(0, Number(scrollTop) || 0);
+    const ch = Math.max(0, Number(clientHeight) || 0);
+    const sh = Math.max(0, Number(scrollHeight) || 0);
+    const shortArticle = sh <= 0 || ch <= 0 || sh <= ch + READ_POS_MIN_OVERFLOW_PX;
+    const nearTop = top <= READ_POS_TOP_THRESHOLD_PX;
+    const ratio = sh > 0 ? Math.min(1, (top + ch) / sh) : 0;
+    const remaining = Math.max(0, sh - (top + ch));
+    const finished = !shortArticle && (ratio >= READ_POS_DONE_RATIO || remaining <= READ_POS_DONE_MARGIN_PX);
+    return {
+      shortArticle,
+      nearTop,
+      finished,
+      ratio,
+      remaining,
+      shouldSave: !shortArticle && !nearTop && !finished,
+      shouldClear: shortArticle || nearTop || finished,
+    };
+  }
+  /** 单条阅读位置记录规范化与字段强校验（非法字段静默丢弃，防脏数据崩溃） */
+  function sanitizeReadPosEntry(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    let updatedAt = 0;
+    if (raw.updatedAt !== undefined) {
+      if (typeof raw.updatedAt !== 'number' || !Number.isFinite(raw.updatedAt) || raw.updatedAt < 0) return null;
+      updatedAt = Math.floor(raw.updatedAt);
+    }
+    const kind = raw.kind === undefined ? 'block' : raw.kind;
+    if (kind === 'scroll') {
+      if (typeof raw.scrollTop !== 'number' || !Number.isFinite(raw.scrollTop)) return null;
+      const scrollTop = Math.round(raw.scrollTop);
+      if (scrollTop <= READ_POS_TOP_THRESHOLD_PX || scrollTop > 1e7) return null;
+      return {kind: 'scroll', scrollTop, updatedAt};
+    }
+    if (kind === 'block') {
+      if (typeof raw.blockIndex !== 'number' || !Number.isInteger(raw.blockIndex) || raw.blockIndex < 0 || raw.blockIndex >= 100000) return null;
+      if (typeof raw.offsetPx !== 'number' || !Number.isFinite(raw.offsetPx)) return null;
+      const source = raw.source === undefined ? 'blocks' : raw.source;
+      if (source !== 'blocks' && source !== 'p') return null;
+      return {
+        kind: 'block',
+        source,
+        blockIndex: raw.blockIndex,
+        offsetPx: clampReadPosOffset(raw.offsetPx),
+        updatedAt,
+      };
+    }
+    return null;
+  }
+  function pruneReadPosMap(map, maxEntries = READ_POS_MAX_ENTRIES) {
+    const cap = Number.isInteger(maxEntries) && maxEntries > 0 ? maxEntries : READ_POS_MAX_ENTRIES;
+    const rows = [];
+    if (map && typeof map === 'object' && !Array.isArray(map)) {
+      const keys = Object.keys(map);
+      for (let i = 0; i < keys.length; i++) {
+        const id = keys[i];
+        if (!isValidReadPosId(id)) continue;
+        const clean = sanitizeReadPosEntry(map[id]);
+        if (clean) rows.push({id, entry: clean, order: i});
+      }
+    }
+    if (rows.length > cap) {
+      rows.sort((a, b) => (b.entry.updatedAt - a.entry.updatedAt) || (b.order - a.order));
+      rows.length = cap;
+      rows.sort((a, b) => (a.entry.updatedAt - b.entry.updatedAt) || (a.order - b.order));
+    }
+    const out = {};
+    for (const r of rows) out[r.id] = r.entry;
+    return out;
+  }
+  /** 安全解析 localStorage JSON（100% try/catch，损坏/非对象/脏字段静默降级为空映射） */
+  function parseReadPosMap(rawJson, maxEntries = READ_POS_MAX_ENTRIES) {
+    if (typeof rawJson !== 'string' || !rawJson.trim()) return {};
+    try {
+      const parsed = JSON.parse(rawJson);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+      return pruneReadPosMap(parsed, maxEntries);
+    } catch (e) {
+      return {};
+    }
+  }
+  function serializeReadPosMap(map, maxEntries = READ_POS_MAX_ENTRIES) {
+    try {
+      return JSON.stringify(pruneReadPosMap(map, maxEntries));
+    } catch (e) {
+      return '{}';
+    }
+  }
+  /** 不可变 LRU 写入：更新 updatedAt 并将当前文章置为最新，超出 maxEntries 自动淘汰最旧记录 */
+  function upsertReadPos(map, id, entry, opts = {}) {
+    const cap = Number.isInteger(opts.maxEntries) && opts.maxEntries > 0 ? opts.maxEntries : READ_POS_MAX_ENTRIES;
+    const base = pruneReadPosMap(map, cap);
+    if (!isValidReadPosId(id) || !entry || typeof entry !== 'object') return base;
+    let maxTs = 0;
+    for (const k of Object.keys(base)) {
+      if (base[k].updatedAt > maxTs) maxTs = base[k].updatedAt;
+    }
+    const ts = entry.updatedAt !== undefined ? entry.updatedAt
+      : (opts.now !== undefined ? opts.now : Math.max(Date.now(), maxTs + 1));
+    const clean = sanitizeReadPosEntry({...entry, updatedAt: ts});
+    if (!clean) return base;
+    const next = {};
+    for (const k of Object.keys(base)) {
+      if (k !== id) next[k] = base[k];
+    }
+    next[id] = clean;
+    return pruneReadPosMap(next, cap);
+  }
+  function deleteReadPos(map, id) {
+    const base = pruneReadPosMap(map, READ_POS_MAX_ENTRIES);
+    if (!isValidReadPosId(id) || !own(base, id)) return base;
+    const next = {};
+    for (const k of Object.keys(base)) {
+      if (k !== id) next[k] = base[k];
+    }
+    return next;
+  }
+  /** 在主正文子块视口矩形列表中定位顶部第一个可见块序号与相对 #articleBody 顶沿的偏移量 */
+  function findFirstVisibleBlockAnchor(blockRects, bodyTop, {source = 'blocks', minVisiblePx = 1} = {}) {
+    if (!Array.isArray(blockRects) || !blockRects.length) return null;
+    const topEdge = Number(bodyTop) || 0;
+    const minVis = Math.max(0, Number(minVisiblePx) || 0);
+    const src = source === 'p' ? 'p' : 'blocks';
+    for (let i = 0; i < blockRects.length; i++) {
+      const r = blockRects[i];
+      if (!r) continue;
+      const top = Number(r.top);
+      const bottom = Number(r.bottom);
+      const height = r.height !== undefined ? Number(r.height) : (bottom - top);
+      if (!Number.isFinite(top) || !Number.isFinite(bottom)) continue;
+      if (height <= 0 && bottom <= top) continue;
+      if (bottom > topEdge + minVis) {
+        return {
+          kind: 'block',
+          source: src,
+          blockIndex: i,
+          offsetPx: clampReadPosOffset(top - topEdge),
+        };
+      }
+    }
+    return null;
+  }
+  /** 根据块级锚点与实时视口坐标计算恢复后的目标 scrollTop（钳位在 [0, maxScroll]，兼容 Aa 调字号重排） */
+  function calcRestoreScrollTop(entry, {scrollTop = 0, bodyTop = 0, blockRect = null, maxScroll = Infinity} = {}) {
+    const clean = sanitizeReadPosEntry(entry);
+    if (!clean) return null;
+    const hi = Number.isFinite(maxScroll) ? Math.max(0, Math.round(maxScroll)) : Infinity;
+    if (clean.kind === 'scroll') {
+      return Math.max(0, Math.min(hi, clean.scrollTop));
+    }
+    if (!blockRect || typeof blockRect.top !== 'number' || !Number.isFinite(blockRect.top)) return null;
+    const blockHeight = Number.isFinite(blockRect.height)
+      ? Math.max(0, blockRect.height)
+      : (Number.isFinite(blockRect.bottom) ? Math.max(0, blockRect.bottom - blockRect.top) : 0);
+    let effectiveOffset = clean.offsetPx;
+    if (effectiveOffset < 0 && blockHeight > 0 && -effectiveOffset >= blockHeight - 4) {
+      effectiveOffset = -Math.max(0, Math.round(blockHeight - Math.min(24, Math.floor(blockHeight / 2))));
+    }
+    const raw = Math.round((Number(scrollTop) || 0) + (blockRect.top - (Number(bodyTop) || 0)) - effectiveOffset);
+    return Math.max(0, Math.min(hi, raw));
+  }
+
   const Lib = {TZ, NO_SUMMARY, NO_BODY, BODY_PENDING, HOT_FAIL, esc, beijingDate, fmtTime, fmtListTime, fmtWhen, fmtFull, dayLabel, fmtDay, fmtRefreshed, fmtN, display, articleBlocks, isWebNews, thumbOk, coverOk, tinyImage, imageSize, rememberImageSize, sourceTone, excerpt, setSourcePlatforms,
     CHANNEL_ICONS, channelIconKey, channelIcon, PLATFORM_ICONS, platformKey, platformIcon, SHUHEI_CHARS, shuheiOk, shClass, ICON_PATHS, avatarTone,
-    tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, isBloggerForward, postQuote, refsHTML, linkify, safeHttpUrl, splitTitleText, forwardChainHTML, bloggerFaceHTML, platformStaleNote, postDetailHTML, blocksHTML, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, bloggerPlatformLabel, channelName, emptyStateHTML, endHintHTML, LIST_END, comparePosts, xCommentsHTML, hotCommentHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry};
+    tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, isBloggerForward, postQuote, refsHTML, linkify, safeHttpUrl, splitTitleText, forwardChainHTML, bloggerFaceHTML, platformStaleNote, postDetailHTML, blocksHTML, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, bloggerPlatformLabel, channelName, emptyStateHTML, endHintHTML, LIST_END, comparePosts, xCommentsHTML, hotCommentHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry, firstDetailImageUrl, postDetailMediaPlan, newsDetailMediaPlan, filterBlogDetailMedia, isPrefetchableImageUrl, visibleLength, TOC_MIN_CHARS, TOC_MIN_HEADINGS, buildTocEntries, calcTocScrollTop, resolveActiveTocIndex,
+    READ_POS_KEY, READ_POS_MAX_ENTRIES, READ_POS_DONE_RATIO, READ_POS_DONE_MARGIN_PX, READ_POS_TOP_THRESHOLD_PX, READ_POS_MIN_OVERFLOW_PX, READ_POS_MAX_OFFSET_ABS, evaluateReadProgress, sanitizeReadPosEntry, parseReadPosMap, serializeReadPosMap, upsertReadPos, deleteReadPos, findFirstVisibleBlockAnchor, calcRestoreScrollTop};
   if (typeof module !== 'undefined' && module.exports) module.exports = Lib;
   else root.RebangLib = Lib;
 })(typeof window !== 'undefined' ? window : globalThis);
