@@ -31488,8 +31488,40 @@
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-15T01:20:04+08:00",
+      "last_update": "2026-12-15T04:00:13+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-15",
+          "hot": false,
+          "hour": "2026-12-15 04:00",
+          "id": "a63bbbefc96fb0d26bef",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497846",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "据知情人士透露，英伟达CEO黄仁勋预计将出席周一的G20领导人晚宴。（彭博）",
+          "text": "据知情人士透露，英伟达CEO黄仁勋预计将出席周一的G20领导人晚宴。（彭博）",
+          "time": "2026-12-15T04:00:13+08:00",
+          "title": "报道：黄仁勋打算出席特朗普的G20峰会晚宴",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-15",
+          "hot": true,
+          "hour": "2026-12-15 03:00",
+          "id": "06308b27b733ce862a7e",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497845",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "OpenAI将允许用户以人类语速通过语音操控电脑。\n\n推出Skydive计算机使用界面；向欧洲经济区/英国/瑞士以外的ChatGPTPro用户及所有商业高级用户逐步推出Skydive。",
+          "text": "OpenAI将允许用户以人类语速通过语音操控电脑。\n\n推出Skydive计算机使用界面；向欧洲经济区/英国/瑞士以外的ChatGPTPro用户及所有商业高级用户逐步推出Skydive。",
+          "time": "2026-12-15T03:10:06+08:00",
+          "title": "OpenAI推出Skydive计算机使用界面",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-15",
@@ -78228,10 +78260,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 236,
+      "seven_day_count": 238,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 6,
+      "today_count": 8,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
@@ -138344,8 +138376,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-15T01:26:34+08:00",
+      "last_update": "2026-12-15T03:11:10+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-15",
+          "hot": false,
+          "hour": "2026-12-15 03:00",
+          "id": "f609fd2b103c8562a679",
+          "image": "media/zaihuapd/45771_1.webp",
+          "link": "https://t.me/zaihuapd/45771",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "OpenAI 正在向 ChatGPT macOS 桌面应用推送名为 Skydive 的升级，称其可代用户操作电脑，点击应用、编辑文件并在浏览器中工作，速度可达此前能力的 17 倍。该功能基于 GPT-6.1 Terra 模型，可接收屏幕实时视频并处理语音，在 OSWorld 2.1 评测中完成任务约需 2 分钟，旧方案为 11 分钟。\n\nSkydive 会以屏幕叠加文字、绘图和标注提示操作，执行发消息或永久删除文件等动作前会请求许可；OpenAI 称其捕获的图像、视频和音频不会被存储或保留，但若安全机制标记风险，可能保存交互转录或操作记录。该功能面向所有 Pro 用户（欧洲经济区、瑞士和英国除外）及商业高级版用户推出。\n\nThe Verge\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "OpenAI 正在向 ChatGPT macOS 桌面应用推送名为 Skydive 的升级，称其可代用户操作电脑，点击应用、编辑文件并在浏览器中工作，速度可达此前能力的 17 倍。该功能基于 GPT-6.1 Terra 模型，可接收屏幕实时视频并处理语音，在 OSWorld 2.1 评测中完成任务约需 2 分钟，旧方案为 11 分钟。\n\nSkydive 会以屏幕叠加文字、绘图和标注提示操作，执行发消息或永久删除文件等动作前会请求许可；OpenAI 称其捕获的图像、视频和音频不会被存储或保留，但若安全机制标记风险，可能保存交互转录或操作记录。该功能面向所有 Pro 用户（欧洲经济区、瑞士和英国除外）及商业高级版用户推出。\n\nThe Verge\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-15T03:11:10+08:00",
+          "title": "OpenAI 推出 Skydive，称 ChatGPT 操控电脑速度提升至 17 倍",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-15",
@@ -160236,10 +160284,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 115,
+      "seven_day_count": 116,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 3,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
