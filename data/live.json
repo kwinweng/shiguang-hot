@@ -4,6 +4,38 @@
       "hour": "2026-12-15 04:00",
       "messages": [
         {
+          "category": "财经",
+          "day": "2026-12-15",
+          "hot": false,
+          "hour": "2026-12-15 04:00",
+          "id": "d9b6b7f70c86fc739d48",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497848",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "• 【美国与越南签署贸易协议】美东时间12月14日，美国总统特朗普与越南国家主席苏林签署贸易协议。（央视）",
+          "text": "• 【美国与越南签署贸易协议】美东时间12月14日，美国总统特朗普与越南国家主席苏林签署贸易协议。（央视）",
+          "time": "2026-12-15T04:55:04+08:00",
+          "title": "📊 经济数据汇总",
+          "type": "telegram"
+        },
+        {
+          "category": "财经",
+          "day": "2026-12-15",
+          "hot": false,
+          "hour": "2026-12-15 04:00",
+          "id": "49c7cf7d8e9836ea9d75",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497847",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "• 在美上市越南ETF涨幅收窄至将近0.2%，刷新日低至15.91美元。",
+          "text": "• 在美上市越南ETF涨幅收窄至将近0.2%，刷新日低至15.91美元。",
+          "time": "2026-12-15T04:45:04+08:00",
+          "title": "📊 经济数据汇总",
+          "type": "telegram"
+        },
+        {
           "category": "国际",
           "day": "2026-12-15",
           "hot": false,
@@ -187701,6 +187733,38 @@
   ],
   "messages": [
     {
+      "category": "财经",
+      "day": "2026-12-15",
+      "hot": false,
+      "hour": "2026-12-15 04:00",
+      "id": "d9b6b7f70c86fc739d48",
+      "image": "",
+      "link": "https://t.me/FinanceNewsDaily/497848",
+      "source": "FinanceNewsDaily",
+      "source_name": "华尔街见闻·财经时讯",
+      "summary": "• 【美国与越南签署贸易协议】美东时间12月14日，美国总统特朗普与越南国家主席苏林签署贸易协议。（央视）",
+      "text": "• 【美国与越南签署贸易协议】美东时间12月14日，美国总统特朗普与越南国家主席苏林签署贸易协议。（央视）",
+      "time": "2026-12-15T04:55:04+08:00",
+      "title": "📊 经济数据汇总",
+      "type": "telegram"
+    },
+    {
+      "category": "财经",
+      "day": "2026-12-15",
+      "hot": false,
+      "hour": "2026-12-15 04:00",
+      "id": "49c7cf7d8e9836ea9d75",
+      "image": "",
+      "link": "https://t.me/FinanceNewsDaily/497847",
+      "source": "FinanceNewsDaily",
+      "source_name": "华尔街见闻·财经时讯",
+      "summary": "• 在美上市越南ETF涨幅收窄至将近0.2%，刷新日低至15.91美元。",
+      "text": "• 在美上市越南ETF涨幅收窄至将近0.2%，刷新日低至15.91美元。",
+      "time": "2026-12-15T04:45:04+08:00",
+      "title": "📊 经济数据汇总",
+      "type": "telegram"
+    },
+    {
       "category": "国际",
       "day": "2026-12-15",
       "hot": false,
@@ -367670,5 +367734,5 @@
     }
   ],
   "sample": false,
-  "updated": "2026-12-15T04:05:18.486210+08:00"
+  "updated": "2026-12-15T05:05:18.982038+08:00"
 }
