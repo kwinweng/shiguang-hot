@@ -199,3 +199,30 @@ test('搜索结果的图片标记为懒加载', async () => {
   await api.ready;
   assert.match(list.innerHTML, /<img\b[^>]*loading="lazy"/);
 });
+
+test('搜索空态展示最近看过时兼容假面板且不复用 data-search-hit / data-item-id', async () => {
+  const storage = memoryStorage({
+    rebang_recent_v1: JSON.stringify([
+      {
+        id: zhItem.id,
+        kind: 'news',
+        title: zhItem.title,
+        source_id: zhItem.source_id,
+        source_name: zhItem.source_name,
+        channel: zhItem.channel,
+        platform: '',
+        published_at: zhItem.published_at,
+        url: zhItem.url,
+        preview_only: false,
+        viewed_at: 1700000000000,
+      },
+    ]),
+  });
+  const {el, list} = searchPanel();
+  const api = Search.mount(el, {entries: searchEntries, storage});
+  api.open();
+  await api.ready;
+  assert.match(list.innerHTML, /data-recent-section/);
+  assert.match(list.innerHTML, /合成标题一/);
+  assert.doesNotMatch(list.innerHTML, /data-search-hit=|data-item-id=/);
+});

@@ -126,7 +126,9 @@ async function loadIndex(ctx) {
 function mount(el, ctx) {
   if (!el) return { query: async () => [] };
   const openItem = (ctx && ctx.openItem) || function () {};
+  const storage = ctx && Object.prototype.hasOwnProperty.call(ctx, 'storage') ? ctx.storage : undefined;
   let entries = [];
+  let entryIds = new Set();
   el.classList.add('overlay', 'rebang-search');
   el.innerHTML = `
     <div class="search-bar">
@@ -144,6 +146,93 @@ function mount(el, ctx) {
   let hits = [];
   let shown = 0;
   let shownQuery = '';
+  let index = null;
+
+  function recentStateOf(id) {
+    if (!index || index.loading || !index.loaded) return 'unknown';
+    return entryIds.has(id) ? 'live' : 'archived';
+  }
+
+  function recentMetaLine(rec) {
+    const when = L && (rec.viewed_at || rec.published_at) ? L.fmtWhen(rec.viewed_at || rec.published_at, ctx?.now) : '';
+    return [rec.source_name, when].filter(Boolean).join(' · ');
+  }
+
+  function recentRowHTML(rec, state) {
+    const safeUrl = L ? L.strictHttpUrl(rec.url) : '';
+    const previewOnly = Boolean(rec.preview_only || (L && L.isPreviewBlog(rec)));
+    const archived = state === 'archived';
+    const unavail = archived && !safeUrl;
+    const showExt = Boolean(safeUrl && (archived || previewOnly));
+    const extLabel = archived ? '打开原文' : '读原文';
+    const titleText = rec.title || rec.source_name || rec.id;
+    const metaText = recentMetaLine(rec);
+    return `<div class="recent-row${archived ? ' is-archived' : ''}${unavail ? ' is-unavail' : ''}" data-recent-row="${esc(rec.id)}" data-recent-state="${esc(state)}" data-recent-preview="${previewOnly ? '1' : '0'}" data-recent-has-url="${safeUrl ? '1' : '0'}">` +
+      `<button type="button" class="recent-open" data-recent-open="${esc(rec.id)}"${archived ? ' aria-disabled="true"' : ''}>` +
+        `<span class="recent-title">${esc(titleText)}</span>` +
+        `<span class="recent-meta">` +
+          `${metaText ? `<span class="recent-src">${esc(metaText)}</span>` : ''}` +
+          `${previewOnly ? '<span class="tag recent-tag">仅预览</span>' : ''}` +
+          `<span class="tag recent-arch-tag" data-recent-archived-tag${archived ? '' : ' hidden'}>已归档</span>` +
+          `<span class="recent-unavail" data-recent-unavail${unavail ? '' : ' hidden'}>链接不可用</span>` +
+        `</span>` +
+      `</button>` +
+      `<div class="recent-acts">` +
+        `${safeUrl ? `<a class="recent-ext" data-recent-ext href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer"${showExt ? '' : ' hidden'}>${extLabel}</a>` : ''}` +
+        `<button type="button" class="recent-del" data-recent-del="${esc(rec.id)}" aria-label="从最近看过删除：${esc(titleText)}">${L ? L.icon('close') : '×'}</button>` +
+      `</div>` +
+    `</div>`;
+  }
+
+  function renderRecent(records, {preserveScroll = false} = {}) {
+    const prevScroll = preserveScroll && listEl.parentElement ? listEl.parentElement.scrollTop : 0;
+    const maxN = L ? L.RECENT_MAX_ENTRIES : 50;
+    if (!records.length) {
+      listEl.innerHTML = `<div class="recent-empty" data-recent-empty><p class="muted" data-search-hint>${esc(HINT)}</p><p class="recent-empty-note">打开文章或博主帖后会记在这里（最多 ${maxN} 篇，只存本机）。</p></div>`;
+    } else {
+      const titleCls = L ? L.shClass('最近看过') : 'sh-off';
+      listEl.innerHTML = `<section class="recent-sec" data-recent-section aria-label="最近看过">` +
+        `<div class="recent-head">` +
+          `<div class="recent-head-l">${L ? L.icon('history', '', 'recent-ico') : ''}<h2 class="${titleCls}" data-recent-title>最近看过</h2><span class="recent-cnt" data-recent-count>（${records.length}/${maxN}）</span></div>` +
+          `<button type="button" class="recent-clear" data-recent-clear aria-label="清空最近看过">${L ? L.icon('clear') : ''}<span>清空</span></button>` +
+        `</div>` +
+        `<div class="recent-list" data-recent-list>${records.map((rec) => recentRowHTML(rec, recentStateOf(rec.id))).join('')}</div>` +
+      `</section>`;
+    }
+    if (listEl.parentElement) listEl.parentElement.scrollTop = preserveScroll ? prevScroll : 0;
+  }
+
+  /** 索引异步加载完成时原地 patch 在架/已归档标记：绝不重建列表、不归零滚动条、不抢走焦点 */
+  function patchRecentAvailability() {
+    if (input.value.trim()) return;
+    if (typeof listEl.querySelectorAll !== 'function') return;
+    const rows = listEl.querySelectorAll('[data-recent-row]');
+    for (const row of rows) {
+      const id = row.getAttribute('data-recent-row');
+      const state = recentStateOf(id);
+      const archived = state === 'archived';
+      const hasUrl = row.getAttribute('data-recent-has-url') === '1';
+      const previewOnly = row.getAttribute('data-recent-preview') === '1';
+      const unavail = archived && !hasUrl;
+      row.setAttribute('data-recent-state', state);
+      row.classList.toggle('is-archived', archived);
+      row.classList.toggle('is-unavail', unavail);
+      const openBtn = row.querySelector('[data-recent-open]');
+      if (openBtn) {
+        if (archived) openBtn.setAttribute('aria-disabled', 'true');
+        else openBtn.removeAttribute('aria-disabled');
+      }
+      const archTag = row.querySelector('[data-recent-archived-tag]');
+      if (archTag) archTag.hidden = !archived;
+      const unavailEl = row.querySelector('[data-recent-unavail]');
+      if (unavailEl) unavailEl.hidden = !unavail;
+      const extLink = row.querySelector('[data-recent-ext]');
+      if (extLink) {
+        extLink.hidden = !(hasUrl && (archived || previewOnly));
+        extLink.textContent = archived ? '打开原文' : '读原文';
+      }
+    }
+  }
 
   function appendBatch() {
     if (shown >= hits.length) return;
@@ -175,7 +264,9 @@ function mount(el, ctx) {
     el.dataset.searchQuery = query;
     el.dataset.searchCount = String(hits.length);
     if (!query) {
-      listEl.innerHTML = `<p class="muted" data-search-hint>${esc(HINT)}</p>`;
+      const recent = L ? L.loadRecent(storage) : [];
+      renderRecent(recent);
+      return hits;
     } else if (loading) {
       listEl.innerHTML = '<p class="muted" data-search-loading>正在加载搜索索引…</p>';
     } else if (!hits.length) {
@@ -191,8 +282,6 @@ function mount(el, ctx) {
     return hits;
   }
 
-  let index = null;
-
   function run() {
     const query = input.value.trim();
     // 索引下载完成后会自动按当前输入重新搜索。
@@ -201,15 +290,21 @@ function mount(el, ctx) {
 
   const canOpen = () => typeof ctx?.canOpenSearch !== 'function' || ctx.canOpenSearch();
 
+  function focusInputIfUnfocused() {
+    if (!el.classList.contains('on') || !canOpen()) return;
+    if (typeof document !== 'undefined' && document.activeElement && typeof el.contains === 'function' && el.contains(document.activeElement)) return;
+    input.focus();
+  }
+
   function open() {
     if (!canOpen()) return;
-    if (el.classList.contains('on')) { ensureIndex(); input.focus(); return; }
+    if (el.classList.contains('on')) { ensureIndex(); focusInputIfUnfocused(); return; }
     ctx?.cancelSearchOpen?.();
     el.classList.add('on');
     input.value = '';
-    ensureIndex();
     render('', []);
-    setTimeout(() => { if (el.classList.contains('on') && canOpen()) input.focus(); }, 50);
+    ensureIndex();
+    setTimeout(focusInputIfUnfocused, 50);
   }
 
   function close() {
@@ -217,6 +312,12 @@ function mount(el, ctx) {
     el.classList.remove('on');
     input.value = '';
     render('', []);
+  }
+
+  function syncRecent() {
+    if (!el.classList.contains('on') || input.value.trim()) return;
+    const recent = L ? L.loadRecent(storage) : [];
+    renderRecent(recent, {preserveScroll: true});
   }
 
   input.addEventListener('input', () => {
@@ -228,6 +329,50 @@ function mount(el, ctx) {
   moreBtn.addEventListener('click', appendBatch);
   listEl.addEventListener('click', (event) => {
     if (event.target.closest('[data-search-clear]')) { input.value = ''; run(); input.focus(); return; }
+    const clearRecentBtn = event.target.closest('[data-recent-clear]');
+    if (clearRecentBtn) {
+      if (!L) return;
+      const res = L.clearRecent(storage);
+      if (!res.ok) {
+        ctx?.toast?.('没有保存成功');
+        return;
+      }
+      renderRecent([], {preserveScroll: false});
+      input.focus();
+      return;
+    }
+    const delRecentBtn = event.target.closest('[data-recent-del]');
+    if (delRecentBtn) {
+      if (!L) return;
+      const id = delRecentBtn.getAttribute('data-recent-del');
+      const allDel = typeof listEl.querySelectorAll === 'function' ? [...listEl.querySelectorAll('[data-recent-del]')] : [];
+      const prevIdx = allDel.indexOf(delRecentBtn);
+      const res = L.deleteRecent(id, storage);
+      if (!res.ok) {
+        ctx?.toast?.('没有保存成功');
+        return;
+      }
+      renderRecent(res.list, {preserveScroll: true});
+      if (!res.list.length) {
+        input.focus();
+      } else if (typeof listEl.querySelectorAll === 'function') {
+        const nextBtns = listEl.querySelectorAll('[data-recent-del]');
+        const target = nextBtns[Math.min(Math.max(0, prevIdx), nextBtns.length - 1)];
+        target?.focus?.();
+      }
+      return;
+    }
+    if (event.target.closest('[data-recent-ext]')) return;
+    const recentOpen = event.target.closest('[data-recent-open]');
+    if (recentOpen) {
+      if (recentOpen.getAttribute('aria-disabled') === 'true' || recentOpen.disabled) return;
+      const id = recentOpen.getAttribute('data-recent-open');
+      if (!id) return;
+      // 沿用 search.js 原顺序：先 openItem(id, {fromSearch: true}) 再移除 .on，绝不先调 close()
+      openItem(id, {fromSearch: true});
+      el.classList.remove('on');
+      return;
+    }
     const row = event.target.closest('[data-item-id]');
     if (!row) return;
     const item = entries.find((it) => it.id === row.getAttribute('data-item-id'));
@@ -253,13 +398,17 @@ function mount(el, ctx) {
 
     const current = index = {version, loading: true, loaded: false};
     entries = [];
-    run();
+    entryIds = new Set();
+    if (input.value.trim()) run();
+    else patchRecentAvailability();
     current.ready = readIndex(ctx, publication).then(list => list?.map(webSnapshot)).catch(() => null).then(list => {
       if (index !== current) return [];
       current.loading = false;
       current.loaded = list != null;  // 合法空索引也算已加载；失败和错版可以重试
       entries = list ?? [];
-      run();
+      entryIds = new Set(entries.filter((entry) => entry && entry.id && !webCard(entry)?.held).map((entry) => entry.id));
+      if (input.value.trim()) run();
+      else patchRecentAvailability();
       return entries;
     });
     return current.ready;
@@ -267,7 +416,7 @@ function mount(el, ctx) {
 
   render('', []);
   return {
-    open, close, run,
+    open, close, run, syncRecent, patchRecentAvailability,
     refresh: () => index ? ensureIndex() : Promise.resolve([]),
     query: (text) => { input.value = text; if (input.value.trim()) ensureIndex(); return run(); },
     getItem: (id) => entries.find((it) => it.id === id) || null,
