@@ -1229,9 +1229,189 @@
     return active;
   }
 
+  /* ---------- 篇内块级阅读位置记忆纯函数（PR-B3：本机跨进程 LRU <=20，零 DOM 依赖） ---------- */
+  const READ_POS_KEY = 'rebang_read_pos_v1';
+  const READ_POS_MAX_ENTRIES = 20;
+  const READ_POS_DONE_RATIO = 0.95;
+  const READ_POS_DONE_MARGIN_PX = 24;
+  const READ_POS_TOP_THRESHOLD_PX = 20;
+  const READ_POS_MIN_OVERFLOW_PX = 40;
+  const READ_POS_MAX_OFFSET_ABS = 4000;
+  const FORBIDDEN_POS_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+  function isValidReadPosId(id) {
+    return typeof id === 'string' && id.trim().length > 0 && id.length <= 512 && !FORBIDDEN_POS_KEYS.has(id);
+  }
+  function clampReadPosOffset(v) {
+    return Math.max(-READ_POS_MAX_OFFSET_ABS, Math.min(READ_POS_MAX_OFFSET_ABS, Math.round(v)));
+  }
+  /** 进度与有效性判定：>=95%（或距底 <=24px）视为读完；<=20px 或短文（<=clientHeight+40）不写并清除旧记录 */
+  function evaluateReadProgress({scrollTop = 0, clientHeight = 0, scrollHeight = 0} = {}) {
+    const top = Math.max(0, Number(scrollTop) || 0);
+    const ch = Math.max(0, Number(clientHeight) || 0);
+    const sh = Math.max(0, Number(scrollHeight) || 0);
+    const shortArticle = sh <= 0 || ch <= 0 || sh <= ch + READ_POS_MIN_OVERFLOW_PX;
+    const nearTop = top <= READ_POS_TOP_THRESHOLD_PX;
+    const ratio = sh > 0 ? Math.min(1, (top + ch) / sh) : 0;
+    const remaining = Math.max(0, sh - (top + ch));
+    const finished = !shortArticle && (ratio >= READ_POS_DONE_RATIO || remaining <= READ_POS_DONE_MARGIN_PX);
+    return {
+      shortArticle,
+      nearTop,
+      finished,
+      ratio,
+      remaining,
+      shouldSave: !shortArticle && !nearTop && !finished,
+      shouldClear: shortArticle || nearTop || finished,
+    };
+  }
+  /** 单条阅读位置记录规范化与字段强校验（非法字段静默丢弃，防脏数据崩溃） */
+  function sanitizeReadPosEntry(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    let updatedAt = 0;
+    if (raw.updatedAt !== undefined) {
+      if (typeof raw.updatedAt !== 'number' || !Number.isFinite(raw.updatedAt) || raw.updatedAt < 0) return null;
+      updatedAt = Math.floor(raw.updatedAt);
+    }
+    const kind = raw.kind === undefined ? 'block' : raw.kind;
+    if (kind === 'scroll') {
+      if (typeof raw.scrollTop !== 'number' || !Number.isFinite(raw.scrollTop)) return null;
+      const scrollTop = Math.round(raw.scrollTop);
+      if (scrollTop <= READ_POS_TOP_THRESHOLD_PX || scrollTop > 1e7) return null;
+      return {kind: 'scroll', scrollTop, updatedAt};
+    }
+    if (kind === 'block') {
+      if (typeof raw.blockIndex !== 'number' || !Number.isInteger(raw.blockIndex) || raw.blockIndex < 0 || raw.blockIndex >= 100000) return null;
+      if (typeof raw.offsetPx !== 'number' || !Number.isFinite(raw.offsetPx)) return null;
+      const source = raw.source === undefined ? 'blocks' : raw.source;
+      if (source !== 'blocks' && source !== 'p') return null;
+      return {
+        kind: 'block',
+        source,
+        blockIndex: raw.blockIndex,
+        offsetPx: clampReadPosOffset(raw.offsetPx),
+        updatedAt,
+      };
+    }
+    return null;
+  }
+  function pruneReadPosMap(map, maxEntries = READ_POS_MAX_ENTRIES) {
+    const cap = Number.isInteger(maxEntries) && maxEntries > 0 ? maxEntries : READ_POS_MAX_ENTRIES;
+    const rows = [];
+    if (map && typeof map === 'object' && !Array.isArray(map)) {
+      const keys = Object.keys(map);
+      for (let i = 0; i < keys.length; i++) {
+        const id = keys[i];
+        if (!isValidReadPosId(id)) continue;
+        const clean = sanitizeReadPosEntry(map[id]);
+        if (clean) rows.push({id, entry: clean, order: i});
+      }
+    }
+    if (rows.length > cap) {
+      rows.sort((a, b) => (b.entry.updatedAt - a.entry.updatedAt) || (b.order - a.order));
+      rows.length = cap;
+      rows.sort((a, b) => (a.entry.updatedAt - b.entry.updatedAt) || (a.order - b.order));
+    }
+    const out = {};
+    for (const r of rows) out[r.id] = r.entry;
+    return out;
+  }
+  /** 安全解析 localStorage JSON（100% try/catch，损坏/非对象/脏字段静默降级为空映射） */
+  function parseReadPosMap(rawJson, maxEntries = READ_POS_MAX_ENTRIES) {
+    if (typeof rawJson !== 'string' || !rawJson.trim()) return {};
+    try {
+      const parsed = JSON.parse(rawJson);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+      return pruneReadPosMap(parsed, maxEntries);
+    } catch (e) {
+      return {};
+    }
+  }
+  function serializeReadPosMap(map, maxEntries = READ_POS_MAX_ENTRIES) {
+    try {
+      return JSON.stringify(pruneReadPosMap(map, maxEntries));
+    } catch (e) {
+      return '{}';
+    }
+  }
+  /** 不可变 LRU 写入：更新 updatedAt 并将当前文章置为最新，超出 maxEntries 自动淘汰最旧记录 */
+  function upsertReadPos(map, id, entry, opts = {}) {
+    const cap = Number.isInteger(opts.maxEntries) && opts.maxEntries > 0 ? opts.maxEntries : READ_POS_MAX_ENTRIES;
+    const base = pruneReadPosMap(map, cap);
+    if (!isValidReadPosId(id) || !entry || typeof entry !== 'object') return base;
+    let maxTs = 0;
+    for (const k of Object.keys(base)) {
+      if (base[k].updatedAt > maxTs) maxTs = base[k].updatedAt;
+    }
+    const ts = entry.updatedAt !== undefined ? entry.updatedAt
+      : (opts.now !== undefined ? opts.now : Math.max(Date.now(), maxTs + 1));
+    const clean = sanitizeReadPosEntry({...entry, updatedAt: ts});
+    if (!clean) return base;
+    const next = {};
+    for (const k of Object.keys(base)) {
+      if (k !== id) next[k] = base[k];
+    }
+    next[id] = clean;
+    return pruneReadPosMap(next, cap);
+  }
+  function deleteReadPos(map, id) {
+    const base = pruneReadPosMap(map, READ_POS_MAX_ENTRIES);
+    if (!isValidReadPosId(id) || !own(base, id)) return base;
+    const next = {};
+    for (const k of Object.keys(base)) {
+      if (k !== id) next[k] = base[k];
+    }
+    return next;
+  }
+  /** 在主正文子块视口矩形列表中定位顶部第一个可见块序号与相对 #articleBody 顶沿的偏移量 */
+  function findFirstVisibleBlockAnchor(blockRects, bodyTop, {source = 'blocks', minVisiblePx = 1} = {}) {
+    if (!Array.isArray(blockRects) || !blockRects.length) return null;
+    const topEdge = Number(bodyTop) || 0;
+    const minVis = Math.max(0, Number(minVisiblePx) || 0);
+    const src = source === 'p' ? 'p' : 'blocks';
+    for (let i = 0; i < blockRects.length; i++) {
+      const r = blockRects[i];
+      if (!r) continue;
+      const top = Number(r.top);
+      const bottom = Number(r.bottom);
+      const height = r.height !== undefined ? Number(r.height) : (bottom - top);
+      if (!Number.isFinite(top) || !Number.isFinite(bottom)) continue;
+      if (height <= 0 && bottom <= top) continue;
+      if (bottom > topEdge + minVis) {
+        return {
+          kind: 'block',
+          source: src,
+          blockIndex: i,
+          offsetPx: clampReadPosOffset(top - topEdge),
+        };
+      }
+    }
+    return null;
+  }
+  /** 根据块级锚点与实时视口坐标计算恢复后的目标 scrollTop（钳位在 [0, maxScroll]，兼容 Aa 调字号重排） */
+  function calcRestoreScrollTop(entry, {scrollTop = 0, bodyTop = 0, blockRect = null, maxScroll = Infinity} = {}) {
+    const clean = sanitizeReadPosEntry(entry);
+    if (!clean) return null;
+    const hi = Number.isFinite(maxScroll) ? Math.max(0, Math.round(maxScroll)) : Infinity;
+    if (clean.kind === 'scroll') {
+      return Math.max(0, Math.min(hi, clean.scrollTop));
+    }
+    if (!blockRect || typeof blockRect.top !== 'number' || !Number.isFinite(blockRect.top)) return null;
+    const blockHeight = Number.isFinite(blockRect.height)
+      ? Math.max(0, blockRect.height)
+      : (Number.isFinite(blockRect.bottom) ? Math.max(0, blockRect.bottom - blockRect.top) : 0);
+    let effectiveOffset = clean.offsetPx;
+    if (effectiveOffset < 0 && blockHeight > 0 && -effectiveOffset >= blockHeight - 4) {
+      effectiveOffset = -Math.max(0, Math.round(blockHeight - Math.min(24, Math.floor(blockHeight / 2))));
+    }
+    const raw = Math.round((Number(scrollTop) || 0) + (blockRect.top - (Number(bodyTop) || 0)) - effectiveOffset);
+    return Math.max(0, Math.min(hi, raw));
+  }
+
   const Lib = {TZ, NO_SUMMARY, NO_BODY, BODY_PENDING, HOT_FAIL, esc, beijingDate, fmtTime, fmtListTime, fmtWhen, fmtFull, dayLabel, fmtDay, fmtRefreshed, fmtN, display, articleBlocks, isWebNews, thumbOk, coverOk, tinyImage, imageSize, rememberImageSize, sourceTone, excerpt, setSourcePlatforms,
     CHANNEL_ICONS, channelIconKey, channelIcon, PLATFORM_ICONS, platformKey, platformIcon, SHUHEI_CHARS, shuheiOk, shClass, ICON_PATHS, avatarTone,
-    tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, isBloggerForward, postQuote, refsHTML, linkify, safeHttpUrl, splitTitleText, forwardChainHTML, bloggerFaceHTML, platformStaleNote, postDetailHTML, blocksHTML, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, bloggerPlatformLabel, channelName, emptyStateHTML, endHintHTML, LIST_END, comparePosts, xCommentsHTML, hotCommentHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry, firstDetailImageUrl, postDetailMediaPlan, newsDetailMediaPlan, filterBlogDetailMedia, isPrefetchableImageUrl, visibleLength, TOC_MIN_CHARS, TOC_MIN_HEADINGS, buildTocEntries, calcTocScrollTop, resolveActiveTocIndex};
+    tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, isBloggerForward, postQuote, refsHTML, linkify, safeHttpUrl, splitTitleText, forwardChainHTML, bloggerFaceHTML, platformStaleNote, postDetailHTML, blocksHTML, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, bloggerPlatformLabel, channelName, emptyStateHTML, endHintHTML, LIST_END, comparePosts, xCommentsHTML, hotCommentHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry, firstDetailImageUrl, postDetailMediaPlan, newsDetailMediaPlan, filterBlogDetailMedia, isPrefetchableImageUrl, visibleLength, TOC_MIN_CHARS, TOC_MIN_HEADINGS, buildTocEntries, calcTocScrollTop, resolveActiveTocIndex,
+    READ_POS_KEY, READ_POS_MAX_ENTRIES, READ_POS_DONE_RATIO, READ_POS_DONE_MARGIN_PX, READ_POS_TOP_THRESHOLD_PX, READ_POS_MIN_OVERFLOW_PX, READ_POS_MAX_OFFSET_ABS, evaluateReadProgress, sanitizeReadPosEntry, parseReadPosMap, serializeReadPosMap, upsertReadPos, deleteReadPos, findFirstVisibleBlockAnchor, calcRestoreScrollTop};
   if (typeof module !== 'undefined' && module.exports) module.exports = Lib;
   else root.RebangLib = Lib;
 })(typeof window !== 'undefined' ? window : globalThis);
