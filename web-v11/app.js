@@ -2307,7 +2307,74 @@
    * 视频用原生 <video controls playsinline>，不自动出声；GIF 静音循环；离开当前一项就暂停；
    * 播放出错保留封面，并给出原帖链接。 */
   const zoom = {items: [], urls: [], i: 0, open: false, scale: 1, tx: 0, ty: 0, start: null, origin: '', opener: null};
+  const ARTICLE_ZOOM_EXCLUDE_SEL = '.art-orig, .orig, .quote, .hd, .d-meta, .q-hd, .comment';
+  function isHiddenBrokenArticleImg(img) {
+    if (!img) return true;
+    if (img.hidden) return true;
+    if (img.closest('.b-img.is-broken')) return true;
+    const next = img.nextElementSibling;
+    if (next && next.classList && next.classList.contains('img-fallback')) return true;
+    return false;
+  }
+  /** 详情页灯箱全文 1 / N 串联：按 DOM 顺序汇总主正文、顶部宫格与 cover，精确 URL 去重，排除原稿/引用/破图隐藏项 */
+  function articleZoomUrlsFrom(articleBody, el) {
+    const items = [];
+    const seen = new Map();
+    let origin = '';
+    let activeIndex = -1;
+    const clickedGrid = el.closest('[data-media-list]');
+    const clickedGridIdx = clickedGrid ? Number(el.dataset.mediaI) : -1;
+    articleBody.querySelectorAll('.media-grid[data-media-list], img[data-zoom]').forEach(node => {
+      if (node.closest(ARTICLE_ZOOM_EXCLUDE_SEL)) return;
+      if (node.matches('.media-grid[data-media-list]')) {
+        let gridItems = [];
+        try {
+          gridItems = JSON.parse(node.dataset.mediaList)
+            .map(m => ({type: m.t, src: m.u, poster: m.p || ''}))
+            .filter(m => m.src);
+        } catch (e) { gridItems = []; }
+        if (!origin && node.dataset.origin) origin = node.dataset.origin;
+        gridItems.forEach((m, gi) => {
+          if (m.type === 'image') {
+            const cellEl = node.querySelector(`[data-media-i="${gi}"]`);
+            if (cellEl && cellEl.tagName === 'IMG' && isHiddenBrokenArticleImg(cellEl)) return;
+          }
+          const key = `${m.type}:${m.src}`;
+          if (!seen.has(key)) {
+            seen.set(key, items.length);
+            items.push(m);
+          }
+          if (clickedGrid === node && gi === clickedGridIdx) {
+            activeIndex = seen.get(key);
+            if (node.dataset.origin) origin = node.dataset.origin;
+          }
+        });
+        return;
+      }
+      if (node.closest('.media-grid[data-media-list]')) return;
+      if (isHiddenBrokenArticleImg(node)) return;
+      const u = node.dataset.zoom || node.getAttribute('src') || node.currentSrc || node.src;
+      if (!u) return;
+      const key = `image:${u}`;
+      if (!seen.has(key)) {
+        seen.set(key, items.length);
+        items.push({type: 'image', src: u});
+      }
+      if (node === el) activeIndex = seen.get(key);
+    });
+    if (activeIndex < 0) {
+      const cur = el.dataset.zoom || el.getAttribute('src') || el.currentSrc || el.src;
+      if (cur && seen.has(`image:${cur}`)) activeIndex = seen.get(`image:${cur}`);
+      else if (items.length) activeIndex = 0;
+      else if (cur && !isHiddenBrokenArticleImg(el)) return {items: [{type: 'image', src: cur}], i: 0, origin};
+    }
+    return {items, i: Math.max(0, activeIndex), origin};
+  }
   function zoomUrlsFrom(el) {
+    const articleBody = el.closest('#articleBody');
+    if (articleBody && !el.closest('.art-orig, .orig, .quote')) {
+      return articleZoomUrlsFrom(articleBody, el);
+    }
     const mgrid = el.closest('[data-media-list]');
     if (mgrid) {
       let items = [];
@@ -2324,10 +2391,10 @@
       const i = Math.max(0, urls.indexOf(el.dataset.zoom || el.src));
       return asImages(urls, i < 0 ? 0 : i);
     }
-    const scope = el.closest('.article-body, .tweet, .feed-row, .hero, .row-item, .more-body, .art-orig') || document;
+    const scope = el.closest('.art-orig, .orig, .quote, .article-body, .tweet, .feed-row, .hero, .row-item, .more-body') || document;
     const urls = [];
-    scope.querySelectorAll('img[data-zoom]').forEach(x => { const u = x.dataset.zoom || x.currentSrc || x.src; if (u && !urls.includes(u)) urls.push(u); });
-    const cur = el.dataset.zoom || el.currentSrc || el.src;
+    scope.querySelectorAll('img[data-zoom]').forEach(x => { const u = x.dataset.zoom || x.getAttribute('src') || x.currentSrc || x.src; if (u && !urls.includes(u)) urls.push(u); });
+    const cur = el.dataset.zoom || el.getAttribute('src') || el.currentSrc || el.src;
     const i = Math.max(0, urls.indexOf(cur));
     return asImages(urls.length ? urls : [cur], i < 0 ? 0 : i);
   }
@@ -2385,6 +2452,7 @@
     if ($('#actSheet')?.classList.contains('on')) closeSheet({restoreFocus: false});
     if ($('#cardMenu')?.classList.contains('on')) closeMenu({restoreFocus: false});
     const got = zoomUrlsFrom(el);
+    if (!got.items.length) return;
     zoom.items = got.items; zoom.urls = got.items.map(m => m.src); zoom.i = got.i; zoom.origin = got.origin;
     zoom.opener = document.activeElement && document.activeElement !== document.body ? document.activeElement : el;
     zoom.open = true; zoom.scale = 1; zoom.tx = 0; zoom.ty = 0;
@@ -2487,7 +2555,7 @@
       const mel = cell && cell.querySelector('[data-media-i]');
       if (mel) { e.preventDefault(); e.stopPropagation(); openZoom(mel); return; }
       const img = zhit.matches && zhit.matches('img') ? zhit : zhit.querySelector('img[data-zoom], img');
-      if (img && (img.dataset.zoom || img.src)) { e.preventDefault(); e.stopPropagation(); openZoom(img); return; }
+      if (img && !img.hidden && (img.dataset.zoom || img.getAttribute('src'))) { e.preventDefault(); e.stopPropagation(); openZoom(img); return; }
     }
     const nav = t.closest('[data-nav]'); if (nav) { step(Number(nav.dataset.nav)); return; }
     const hotA = t.closest('.hot-list a'); if (hotA) { const li = hotA.closest('li'); if (li && li.dataset.hid) setRead(li.dataset.hid); return; }
