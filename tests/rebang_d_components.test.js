@@ -53,11 +53,15 @@ test('空状态与列表到底：插画只用仓库里压缩过的 5 张，到�
   assert.match(css, /--ill-filter:invert\(\.9\) hue-rotate\(180deg\) brightness\(1\.05\) contrast\(\.9\);/);
 });
 
-test('收藏选中态：卡片 34×30 圆角 10、浮条 40×40 圆角 12，都是品牌蓝 + 品牌蓝浅底', () => {
+test('收藏选中态与 6 钮底栏实底托盘：卡片 34×30 圆角 10、底栏高 52 圆角 16、收藏 40×40 圆角 12', () => {
   assert.match(css, /\.act-group-r \.act-btn\{width:34px;min-width:34px;height:30px;padding:0;border-radius:10px\}/);
   assert.match(css, /\.act-btn\.act-fav\.on,\.act-btn\.act-fav\.on:hover\{color:var\(--primary\);background:var\(--accent\)/);
+  assert.match(css, /\.d-dock\{flex:none;[^}]*background:var\(--bg-surface\);border-top:1px solid var\(--border-soft\)/);
+  assert.match(css, /\.d-bar\{[^}]*max-width:556px;height:52px;[^}]*border-radius:16px/);
   assert.match(css, /\.d-bar button\.faved\{width:40px;padding:0;color:var\(--primary\);background:var\(--accent\)\}/);
   assert.match(css, /\.d-bar button\{[^}]*height:40px;[^}]*border-radius:12px/);
+  assert.match(css, /\.img-fallback\{[^}]*height:172px;[^}]*border-radius:14px/);
+  assert.match(css, /\.img-fallback\{height:184px\}/);
 });
 
 test('来源健康：同一页只出现一个口径的「需处理」（统计块），摘要行写「不正常」', () => {

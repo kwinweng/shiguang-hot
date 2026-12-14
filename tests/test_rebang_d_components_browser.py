@@ -174,19 +174,28 @@ class DComponentsBrowserTests(unittest.TestCase):
                     page = self._open(width)
                     page.evaluate(f"document.documentElement.style.setProperty('--rfs', '{size}px')")
                     page.locator('.feed-row h3', has_text='合成新闻 4').click()
-                    page.wait_for_selector('#articleView.on #artNav:not([hidden]) .art-nav-btn')
+                    page.wait_for_selector('#articleView.on #dBar #artNav:not([hidden]) .art-nav-btn')
                     page.locator('#articleBody').evaluate('e => { e.scrollTop = e.scrollHeight; }')
                     page.wait_for_timeout(100)
                     got = page.evaluate('''() => {
+                      const body = document.querySelector('#articleBody').getBoundingClientRect();
                       const ps = [...document.querySelectorAll('#articleBody p, #articleBody .d-src')].filter(e => e.offsetParent);
                       const last = ps[ps.length - 1].getBoundingClientRect().bottom;
-                      const nav = document.querySelector('#artNav .art-nav-btn').getBoundingClientRect();
+                      const dock = document.querySelector('#dDock').getBoundingClientRect();
                       const bar = document.querySelector('#dBar').getBoundingClientRect();
-                      return {last, navTop: nav.top, barTop: bar.top, gap: bar.top - nav.bottom, navW: nav.width};
+                      const nav = document.querySelector('#dBar #artNav .art-nav-btn').getBoundingClientRect();
+                      const barStyle = getComputedStyle(document.querySelector('#dBar'));
+                      return {
+                        last, bodyBottom: body.bottom, dockTop: dock.top, barTop: bar.top, barBottom: bar.bottom,
+                        barH: Math.round(bar.height), barRadius: barStyle.borderTopLeftRadius,
+                        navInBar: nav.top >= bar.top && nav.bottom <= bar.bottom && nav.left >= bar.left && nav.right <= bar.right,
+                      };
                     }''')
-                    self.assertLessEqual(got['last'], got['navTop'], '最后一行在上一条/下一条按钮之上')
-                    self.assertAlmostEqual(got['gap'], 8, delta=0.5)
-                    self.assertEqual(got['navW'], 40)
+                    self.assertLessEqual(got['bodyBottom'], got['dockTop'] + 0.5, '正文滚区完全落在实底托盘上方')
+                    self.assertLessEqual(got['last'], got['dockTop'], '最后一行在实底托盘与 6 钮底栏之上')
+                    self.assertTrue(got['navInBar'], '上下篇翻篇钮已并入 .d-bar 内部')
+                    self.assertEqual(got['barH'], 52)
+                    self.assertEqual(got['barRadius'], '16px')
 
     def test_zero_hot_items_has_no_list_or_end(self):
         page = self._open(390)

@@ -1203,7 +1203,8 @@
   }
   function artActions(it) {
     const slot = '<div class="fav-slot" data-fav-slot></div>';
-    const open = it.url ? `<a class="primary d-src" href="${L.esc(it.url)}" target="_blank" rel="noopener">${L.icon('link')}${it.blogger?.platform === 'telegram' ? '在电报看全部' : '打开原文'}</a>` : '';
+    const safeUrl = L.safeHttpUrl(it && it.url);
+    const open = safeUrl ? `<a class="primary d-src" href="${L.esc(safeUrl)}" target="_blank" rel="noopener noreferrer">${L.icon('link')}${it.blogger?.platform === 'telegram' ? '在电报看全部' : '打开原文'}</a>` : '';
     return `<div class="actions">${slot}${open}</div>`;
   }
   function articleHTML(it) {
@@ -1211,10 +1212,11 @@
     const d = L.display(it);
     const blocks = L.articleBlocks(it, d);
     const title = d.title ? `<h3 class="art-title">${L.esc(d.title)}</h3>` : '';
-    const cover = it.image && it.image.url ? `<img class="cover" src="${L.esc(it.image.url)}" alt="${L.esc(it.image.alt || '')}" data-zoom="${L.esc(it.image.url)}">` : '';
-    const tgMedia = it.tg && it.tg.media;
-    const gallery = tgMedia && (tgMedia.length > 1 || tgMedia.some(m => m.type === 'video')) ? L.mediaGrid(tgMedia, it.url) : cover;
-    const media = gallery + (it.tg && it.tg.video_unavailable ? `<p class="muted"><a href="${L.esc(it.url)}" target="_blank" rel="noopener">在电报查看无法内播的视频</a></p>` : '');
+    const plan = L.newsDetailMediaPlan(it, d, blocks);
+    const gallery = plan.kind === 'grid' ? L.mediaGrid(plan.media, it.url)
+      : plan.kind === 'cover' ? `<img class="cover art-cover" src="${L.esc(plan.cover.url)}" alt="${L.esc(plan.cover.alt || '')}" data-zoom="${L.esc(plan.cover.url)}">` : '';
+    const videoNote = it.tg && it.tg.video_unavailable ? `<p class="muted"><a href="${L.esc(it.url)}" target="_blank" rel="noopener">在电报查看无法内播的视频</a></p>` : '';
+    const media = gallery + videoNote;
     if (d.bodyPending && !(d.blocks && d.blocks.length)) {
       // 全文译文没好时，原文照样能看
       const ob = d.orig ? (it.blocks && it.blocks.length ? `<div class="art-blocks">${L.blocksHTML(it.blocks)}</div>` : L.esc(d.orig.body || d.orig.summary || '')) : '';
@@ -1224,8 +1226,8 @@
       // 抽出的新闻正文：按原文顺序；有译文 blocks 时直接显示中文，原文可展开
       const origBlocks = d.orig && it.blocks && d.blocks ? `<div class="art-blocks">${L.blocksHTML(it.blocks)}</div>` : '';
       // TG 即时预览文章：预览卡的图就是文章首图，正文里已有，不再单独放封面
-      const tgOwn = it.tg && tgMedia && tgMedia.length;
-      const lead = it.tg ? (tgOwn ? media : '') : (blocks.some(b => b && b.type === 'img' && !b.missing && it.image && b.src === it.image.url) ? '' : cover);
+      const tgOwn = !!(it.tg && it.tg.media && it.tg.media.length);
+      const lead = it.tg ? (tgOwn ? media : '') : gallery;
       const financeTables = it.kind === 'news' && it.source_id === 'chattymoney'
         && it.chinese_release === true && !d.translated;
       const content = `${mtRow(d, origBlocks)}${lead}<div class="art-blocks" data-blocks>${L.blocksHTML(blocks, false, financeTables)}</div>`;
@@ -1375,8 +1377,229 @@
   function renderNav() {
     if (navList?.isCurrent && !navList.isCurrent()) navList = null;
     const el = $('#artNav');
-    el.hidden = !(navList && navList.ids.includes(articleId));
-    el.innerHTML = el.hidden ? '' : navHTML();
+    const sep = $('#dBarSep');
+    const hide = !(navList && navList.ids.includes(articleId));
+    el.hidden = hide;
+    if (sep) sep.hidden = hide;
+    el.innerHTML = hide ? '' : navHTML();
+  }
+  /* ---------- 详情破图定高占位与安全手动重试（纯 DOM 构建，不拼接 innerHTML，不暴露原图 URL） ---------- */
+  const MAX_IMG_RETRIES = 2;
+  function createIconSvg(name, cls = '') {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('class', `ico ico-${name}${cls ? ' ' + cls : ''}`);
+    svg.setAttribute('viewBox', '0 0 1024 1024');
+    svg.setAttribute('fill', 'currentColor');
+    svg.setAttribute('aria-hidden', 'true');
+    const raw = (L.ICON_PATHS && L.ICON_PATHS[name]) || '';
+    for (const m of raw.matchAll(/d="([^"]+)"/g)) {
+      const p = document.createElementNS(ns, 'path');
+      p.setAttribute('d', m[1]);
+      svg.appendChild(p);
+    }
+    return svg;
+  }
+  function bindArticleBrokenImages(body, it, gen) {
+    const safeOrigin = L.safeHttpUrl(it && it.url);
+    const imgs = $$('.b-img img, img.art-cover, img.cover', body).filter(img => !img.closest('.art-orig, .orig, .media-grid, .hd, .d-meta, .q-hd, .comment'));
+    imgs.forEach(img => {
+      if (img._brokenBound) return;
+      img._brokenBound = true;
+      const origSrc = img.getAttribute('src') || '';
+      if (!origSrc) return;
+      const state = {retries: 0, retrying: false, fallback: null, origSrc, gen};
+      const isCover = img.classList.contains('art-cover') || img.classList.contains('cover');
+
+      const ensureFallback = () => {
+        if (state.fallback && state.fallback.isConnected) return state.fallback;
+        const box = document.createElement('div');
+        box.className = 'img-fallback' + (isCover ? ' is-cover' : '');
+        box.setAttribute('role', 'status');
+        box.setAttribute('data-img-fallback', '1');
+        box.appendChild(createIconSvg('warn', 'img-fallback-ico'));
+        const title = document.createElement('p');
+        title.className = 'img-fallback-title';
+        box.appendChild(title);
+        const desc = document.createElement('p');
+        desc.className = 'img-fallback-desc';
+        box.appendChild(desc);
+        const act = document.createElement('div');
+        act.className = 'img-fallback-act';
+        box.appendChild(act);
+        img.insertAdjacentElement('afterend', box);
+        state.fallback = box;
+        return box;
+      };
+
+      const renderFallback = () => {
+        const box = ensureFallback();
+        const title = box.querySelector('.img-fallback-title');
+        const desc = box.querySelector('.img-fallback-desc');
+        const act = box.querySelector('.img-fallback-act');
+        act.replaceChildren();
+        if (state.retrying) {
+          title.textContent = '正在重新加载图片…';
+          desc.textContent = `第 ${state.retries} 次重试`;
+          desc.hidden = false;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'img-fallback-btn';
+          btn.setAttribute('data-img-retry', '1');
+          btn.disabled = true;
+          btn.appendChild(createIconSvg('refresh'));
+          const span = document.createElement('span');
+          span.textContent = '重试中…';
+          btn.appendChild(span);
+          act.appendChild(btn);
+          return;
+        }
+        if (state.retries >= MAX_IMG_RETRIES) {
+          title.textContent = '图片仍无法加载 · 已重试 2 次';
+          desc.textContent = '';
+          desc.hidden = true;
+          if (safeOrigin) {
+            const link = document.createElement('a');
+            link.className = 'img-fallback-link';
+            link.setAttribute('href', safeOrigin);
+            link.setAttribute('target', '_blank');
+            link.setAttribute('rel', 'noopener noreferrer');
+            link.textContent = '打开原文查看';
+            act.appendChild(link);
+          }
+          act.hidden = !act.childElementCount;
+          return;
+        }
+        title.textContent = '图片暂时加载失败';
+        desc.textContent = state.retries === 0 ? '可手动重试（最多 2 次）' : `还可手动重试 ${MAX_IMG_RETRIES - state.retries} 次`;
+        desc.hidden = false;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'img-fallback-btn';
+        btn.setAttribute('data-img-retry', '1');
+        btn.appendChild(createIconSvg('refresh'));
+        const span = document.createElement('span');
+        span.textContent = '点击重试';
+        btn.appendChild(span);
+        btn.addEventListener('click', ev => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          if (state.retrying || state.retries >= MAX_IMG_RETRIES || !img.isConnected) return;
+          if (!articleOpen || state.gen !== articleGen) return;
+          state.retrying = true;
+          state.retries += 1;
+          renderFallback();
+          img.removeAttribute('src');
+          requestAnimationFrame(() => {
+            if (!img.isConnected || !articleOpen || state.gen !== articleGen) return;
+            img.loading = 'eager';
+            img.setAttribute('src', state.origSrc);
+          });
+        });
+        act.appendChild(btn);
+        act.hidden = false;
+      };
+
+      const onError = () => {
+        if (!img.isConnected || !img.getAttribute('src')) return;
+        state.retrying = false;
+        img.hidden = true;
+        if (img.parentElement && img.parentElement.classList.contains('b-img')) img.parentElement.classList.add('is-broken');
+        renderFallback();
+      };
+
+      const onLoad = () => {
+        if (!img.isConnected || !img.getAttribute('src') || img.naturalWidth === 0) return;
+        state.retrying = false;
+        img.hidden = false;
+        if (img.parentElement && img.parentElement.classList.contains('b-img')) img.parentElement.classList.remove('is-broken');
+        if (state.fallback) { state.fallback.remove(); state.fallback = null; }
+      };
+
+      img.addEventListener('error', onError);
+      img.addEventListener('load', onLoad);
+      if (img.complete && img.naturalWidth === 0) onError();
+    });
+  }
+
+  /* ---------- 相邻下一篇 1 张首图空闲预取（仅内存 items，不拉 JSON，尊重 saveData，切篇/关闭立即作废） ---------- */
+  const prefetchedUrls = new Set();
+  const prefetchingUrls = new Set();
+  let prefetchRaf = 0, prefetchIdle = 0, prefetchTimer = 0, prefetchImgClean = null;
+  function cancelNextPrefetch() {
+    if (prefetchRaf) { cancelAnimationFrame(prefetchRaf); prefetchRaf = 0; }
+    if (prefetchIdle && typeof window.cancelIdleCallback === 'function') { window.cancelIdleCallback(prefetchIdle); prefetchIdle = 0; }
+    if (prefetchTimer) { clearTimeout(prefetchTimer); prefetchTimer = 0; }
+    if (prefetchImgClean) { prefetchImgClean(); prefetchImgClean = null; }
+  }
+  function isSaveDataOn() {
+    return !!(navigator.connection && navigator.connection.saveData === true);
+  }
+  function findFirstContentImg(body) {
+    const imgs = $$('img.art-cover, img.cover, .media-grid img, .b-img img', body);
+    return imgs.find(img => !img.closest('.art-orig, .orig, .hd, .d-meta, .q-hd, .comment')) || null;
+  }
+  function prefetchNextFirstImage(gen) {
+    if (!articleOpen || gen !== articleGen || isSaveDataOn()) return;
+    if (!navList || !Array.isArray(navList.ids)) return;
+    if (typeof navList.isCurrent === 'function' && !navList.isCurrent()) return;
+    const at = navList.ids.indexOf(articleId);
+    const nextId = at >= 0 ? navList.ids[at + 1] : null;
+    if (!nextId || !items.has(nextId)) return;
+    const nextIt = items.get(nextId);
+    if (!nextIt || L.display(nextIt).held) return;
+    const url = L.firstDetailImageUrl(nextIt);
+    if (!url || !L.isPrefetchableImageUrl(url) || prefetchedUrls.has(url) || prefetchingUrls.has(url)) return;
+    const im = new Image();
+    im.decoding = 'async';
+    if ('fetchPriority' in im) im.fetchPriority = 'low';
+    prefetchingUrls.add(url);
+    im.addEventListener('load', () => {
+      prefetchingUrls.delete(url);
+      if (prefetchedUrls.size >= 200) prefetchedUrls.delete(prefetchedUrls.values().next().value);
+      prefetchedUrls.add(url);
+    }, {once: true});
+    im.addEventListener('error', () => {
+      prefetchingUrls.delete(url);
+    }, {once: true});
+    im.src = url;
+  }
+  function scheduleIdlePrefetch(gen) {
+    if (!articleOpen || gen !== articleGen || isSaveDataOn()) return;
+    if (prefetchRaf || prefetchIdle || prefetchTimer) return;
+    prefetchRaf = requestAnimationFrame(() => {
+      prefetchRaf = 0;
+      if (!articleOpen || gen !== articleGen || isSaveDataOn()) return;
+      const run = () => {
+        prefetchIdle = 0; prefetchTimer = 0;
+        if (!articleOpen || gen !== articleGen) return;
+        prefetchNextFirstImage(gen);
+      };
+      if (typeof window.requestIdleCallback === 'function') {
+        prefetchIdle = window.requestIdleCallback(run, {timeout: 1500});
+      } else {
+        prefetchTimer = setTimeout(run, 200);
+      }
+    });
+  }
+  function queueNextFirstImagePrefetch(body, gen) {
+    cancelNextPrefetch();
+    if (!articleOpen || gen !== articleGen || isSaveDataOn()) return;
+    const firstImg = findFirstContentImg(body);
+    if (!firstImg || firstImg.complete) {
+      scheduleIdlePrefetch(gen);
+      return;
+    }
+    const done = () => {
+      if (prefetchImgClean) { prefetchImgClean(); prefetchImgClean = null; }
+      scheduleIdlePrefetch(gen);
+    };
+    firstImg.addEventListener('load', done, {once: true});
+    firstImg.addEventListener('error', done, {once: true});
+    prefetchImgClean = () => {
+      firstImg.removeEventListener('load', done);
+      firstImg.removeEventListener('error', done);
+    };
   }
   async function step(dir) {
     if (!navList || !articleOpen) return false;
@@ -1506,9 +1729,11 @@
     body.scrollTop = 0; $('#artBar').classList.remove('solid');
     swipeClosing = false;
     articleOpen = true; articleId = id; artItem = it; articleGen++;
+    bindArticleBrokenImages(body, it, articleGen);
     const n = cmtCount(it); $('#dCmtN').textContent = n ? L.fmtN(n) : '评论';
     syncArtFav(); setRead(id);
     renderNav();
+    queueNextFirstImagePrefetch(body, articleGen);
     if (opts.replaceHash || (opts.replace && history.state && history.state.article)) history.replaceState({article: id}, '', L.itemHash(id));
     else if (!opts.fromPop) history.pushState({article: id}, '', L.itemHash(id));
     return true;
@@ -2255,8 +2480,8 @@
   function onClick(e) {
     const t = e.target;
     if (performance.now() < suppressClickUntil) { e.preventDefault(); e.stopPropagation(); return; }
-    // A2：列表大图点了进详情（详情里的图再点放大），只有右侧小图点了直接放大
-    const zhit = t.closest('.feed-row.cover') ? null : t.closest('img[data-zoom], .media-grid .cell, .thumb .cell, .post-cover, .feed-row .thumb, .brow .thumb, .b-img');
+    // A2：列表大图点了进详情（详情里的图再点放大），只有右侧小图点了直接放大；破图占位与重试按钮不触发灯箱
+    const zhit = (t.closest('.feed-row.cover') || t.closest('.img-fallback, [data-img-retry]') || t.closest('.b-img.is-broken')) ? null : t.closest('img[data-zoom], .media-grid .cell, .thumb .cell, .post-cover, .feed-row .thumb, .brow .thumb, .b-img');
     if (zhit && !zoom.open) {
       const cell = zhit.closest('[data-media-list] .cell') || (zhit.matches('[data-media-list]') ? zhit.querySelector('.cell') : null);
       const mel = cell && cell.querySelector('[data-media-i]');
@@ -2414,8 +2639,12 @@
     $('#dCmt').onclick = () => { const it = curItem(); if (it) openComments(it, $('#dCmt')); };
     $('#btnArtMore').onclick = () => { const it = curItem(); if (it) openArtMore(it); };
     $('#articleBody').addEventListener('scroll', () => { $('#artBar').classList.toggle('solid', $('#articleBody').scrollTop > 60); }, {passive: true});
-    // 收藏 / 搜索 / 简报模块自己渲染的列表也标已读
-    if (window.MutationObserver) ['#view-favorites', '#search-panel', '#view-brief'].forEach(sel => { const el = $(sel); if (el) new MutationObserver(() => markRead(el)).observe(el, {childList: true, subtree: true}); });
+    // 收藏 / 搜索 / 简报模块自己渲染的列表也标已读；监听 #articleView 关闭态立即取消待执行的下一篇首图预取（不改动 closeArticle）
+    if (window.MutationObserver) {
+      ['#view-favorites', '#search-panel', '#view-brief'].forEach(sel => { const el = $(sel); if (el) new MutationObserver(() => markRead(el)).observe(el, {childList: true, subtree: true}); });
+      const avEl = $('#articleView');
+      if (avEl) new MutationObserver(() => { if (!avEl.classList.contains('on')) cancelNextPrefetch(); }).observe(avEl, {attributes: true, attributeFilter: ['class']});
+    }
     // 收藏从 DOM 带上「上一条/下一条」的列表；搜索模块直接提供完整序列。
     document.addEventListener('click', e => {
       const row = e.target.closest('[data-item-id]:not([data-favorite-unavailable])');
