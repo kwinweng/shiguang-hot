@@ -1037,9 +1037,11 @@ def collect(now, *, fetch=False, db=None, media_root=None, cache=DEFAULT_CACHE, 
         translator = default_translator()
     from rebang.extract import apply_extraction
     extract_cache = Path(cache) / 'extract' if cache else Path(DEFAULT_CACHE) / 'extract'
-    finance_feeds = {cfg['id'] for slug, cfg in by_type.get('feed', ()) if slug == 'finance'}
+    # 这些来源的长 RSS 摘要也必须核验文章页。by_type 已排除停用来源。
+    require_full_sources = {cfg['id'] for slug, cfg in by_type.get('feed', ())
+                            if slug == 'finance' or cfg['id'] in {'mit-news-ai', 'ieee-spectrum', 'nasa-earth'}}
     extracted = apply_extraction(items, extract_cache, fetch=fetch, http_get=http_get or default_http_get, now=now,
-                                 require_full_sources=finance_feeds)
+                                 require_full_sources=require_full_sources)
     for item in got:
         if item['source_id'] != 'github-trending' and item.get('web_body_source') is None:
             # Feed body is a preview in this pipeline; extraction supplies article blocks.

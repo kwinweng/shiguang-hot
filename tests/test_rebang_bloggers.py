@@ -376,7 +376,7 @@ def test_full_run_envelope_valid_and_login_platforms_not_configured(tmp_path):
     assert rows.pop('夕小瑶科技说') == 'ok' and set(rows.values()) == {'not_configured'}
     assert {i['source_id'] for i in env['items'] if i['blogger']['platform'] == 'wechat'} == {'wechat-夕小瑶科技说'}
     blog = next(p for p in env['platforms'] if p['id'] == 'blog')
-    assert len(blog['accounts']) == 16
+    assert len(blog['accounts']) == 20
     assert {a['handle'] for a in blog['accounts'] if a['status'] == 'ok'} == set(FEEDS)
 
 

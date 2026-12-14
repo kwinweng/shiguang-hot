@@ -133,8 +133,8 @@ def test_all_thirteen_feed_accounts_have_a_translated_or_native_public_item(tmp_
     monkeypatch.setattr(import_module('rebang.archive.build'), 'DEFAULT_ARCHIVE_DIR', tmp_path / 'archive')
     out = tmp_path / 'site'
     report = builder.build(out, inp, now=NOW, hot_archive_dir=tmp_path / 'hot')
-    assert len(result['items']) == 13
-    assert report['posts'] == 13 and report['archive'] == 'ok'
+    assert len(result['items']) == 17
+    assert report['posts'] == 17 and report['archive'] == 'ok'
     bloggers = json.loads((out / 'data/bloggers.json').read_text())
     items = {i['blogger']['handle']: i for i in bloggers['items']}
     assert items.keys() == {a['handle'] for a in endpoint_accounts.values()} | youtube.keys()
@@ -207,6 +207,6 @@ def test_daring_fireball_malformed_link_does_not_drop_valid_http_article():
     assert [i['title'] for i in feed_posts(combined, p, a, NOW.isoformat())] == ['Editorial']
 
 
-@pytest.mark.parametrize('platform,expected', [('blog', 16), ('youtube', 17), ('x', 62)])
+@pytest.mark.parametrize('platform,expected', [('blog', 20), ('youtube', 17), ('x', 62)])
 def test_news_subscription_totals(platform, expected):
     assert len(next(p['accounts'] for p in load_bloggers()['platforms'] if p['id'] == platform)) == expected
