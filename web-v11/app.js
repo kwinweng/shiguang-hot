@@ -1256,6 +1256,7 @@
   /* ---------- 底部半屏 / 桌面右侧 420px 评论抽屉（v16 + 方案 M PR-2） ---------- */
   let sheetOpener = null;
   function openSheet(html, opts = {}) {
+    closeToc({restoreFocus: false});
     if (zoom.open) closeZoom({restoreFocus: false});
     if ($('#cardMenu')?.classList.contains('on')) closeMenu({restoreFocus: false});
     const sh = $('#actSheet');
@@ -1383,6 +1384,162 @@
     if (sep) sep.hidden = hide;
     el.innerHTML = hide ? '' : navHTML();
   }
+  /* ---------- 长文折叠目录（PR-B2：主正文 >=1500 字 + >=2 非空 h2/h3，右下角 .d-dock 上方 10px，零 id/hash 污染） ---------- */
+  const tocState = {entries: [], open: false, activeIndex: -1, scrollRaf: 0};
+  function syncTocPanelMaxHeight() {
+    const panel = $('#tocPanel'), av = $('#articleView'), bar = $('#artBar'), btn = $('#tocBtn'), list = $('#tocList'), hint = $('#tocHint');
+    if (!panel || !av) return;
+    const avH = av.getBoundingClientRect().height;
+    if (avH > 0) {
+      const cap58 = Math.floor(avH * 0.56);
+      const barBot = bar ? bar.getBoundingClientRect().bottom : 0;
+      const btnTop = btn ? btn.getBoundingClientRect().top : 0;
+      const avail = btnTop > barBot ? Math.floor(btnTop - barBot - 16) : cap58;
+      const maxH = Math.max(160, Math.min(cap58, avail));
+      panel.style.setProperty('--toc-max-h', maxH + 'px');
+    }
+    if (list && hint) {
+      hint.textContent = list.scrollHeight > list.clientHeight + 2 ? '向下滚动查看其余章节' : '点击章节跳转';
+    }
+  }
+  function setTocActiveIndex(idx, {scrollItem = false} = {}) {
+    const total = tocState.entries.length;
+    if (!total || idx < 0 || idx >= total) return;
+    const listEl = $('#tocList');
+    const posEl = $('#tocPos');
+    let activeBtn = null;
+    if (listEl) {
+      $$('[data-toc-i]', listEl).forEach((b, i) => {
+        const on = i === idx;
+        b.classList.toggle('is-active', on);
+        if (on) { b.setAttribute('aria-current', 'location'); activeBtn = b; }
+        else b.removeAttribute('aria-current');
+      });
+    }
+    if (posEl) posEl.textContent = `${idx + 1} / ${total}`;
+    tocState.activeIndex = idx;
+    if (scrollItem && tocState.open && activeBtn && listEl) {
+      const bTop = activeBtn.offsetTop;
+      const bBot = bTop + activeBtn.offsetHeight;
+      if (bTop < listEl.scrollTop + 8) listEl.scrollTop = Math.max(0, bTop - 8);
+      else if (bBot > listEl.scrollTop + listEl.clientHeight - 8) listEl.scrollTop = Math.max(0, bBot - listEl.clientHeight + 8);
+    }
+  }
+  function updateTocActive(scrollItem = false) {
+    if (!tocState.entries.length || !articleOpen) return;
+    const body = $('#articleBody'), bar = $('#artBar');
+    if (!body) return;
+    const bodyR = body.getBoundingClientRect();
+    const barR = bar ? bar.getBoundingClientRect() : bodyR;
+    const topEdge = Math.max(bodyR.top, barR.bottom);
+    const atBottom = body.scrollTop > 0 && body.scrollTop + body.clientHeight >= body.scrollHeight - 4;
+    const tops = tocState.entries.map(e => (e.el && e.el.isConnected ? e.el.getBoundingClientRect().top : Infinity));
+    const idx = L.resolveActiveTocIndex(tops, {topEdge, threshold: 32, atBottom});
+    if (idx >= 0) setTocActiveIndex(idx, {scrollItem});
+  }
+  function scheduleTocScrollSpy() {
+    if (!tocState.entries.length || tocState.scrollRaf) return;
+    tocState.scrollRaf = requestAnimationFrame(() => {
+      tocState.scrollRaf = 0;
+      updateTocActive(false);
+    });
+  }
+  function openToc() {
+    if (!tocState.entries.length || tocState.open) return;
+    if ($('#actSheet')?.classList.contains('on')) closeSheet({restoreFocus: false});
+    if ($('#cardMenu')?.classList.contains('on')) closeMenu({restoreFocus: false});
+    const panel = $('#tocPanel'), btn = $('#tocBtn');
+    if (!panel || !btn) return;
+    tocState.open = true;
+    panel.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+    btn.classList.add('is-open');
+    syncTocPanelMaxHeight();
+    updateTocActive(true);
+    requestAnimationFrame(() => {
+      if (!tocState.open) return;
+      syncTocPanelMaxHeight();
+      setTocActiveIndex(Math.max(0, tocState.activeIndex), {scrollItem: true});
+    });
+    panel.tabIndex = -1;
+    try { panel.focus({preventScroll: true}); } catch (e) {}
+  }
+  function closeToc(opts = {}) {
+    if (!tocState.open) return;
+    const panel = $('#tocPanel'), btn = $('#tocBtn');
+    const fromPanel = Boolean(panel && panel.contains(document.activeElement));
+    tocState.open = false;
+    if (panel) panel.hidden = true;
+    if (btn) {
+      btn.setAttribute('aria-expanded', 'false');
+      btn.classList.remove('is-open');
+    }
+    if (opts.restoreFocus === true || (opts.restoreFocus !== false && fromPanel)) restoreFocus(btn);
+  }
+  function jumpToTocIndex(idx) {
+    const entry = tocState.entries[idx];
+    const body = $('#articleBody'), bar = $('#artBar');
+    if (!entry || !entry.el || !entry.el.isConnected || !body) return;
+    const headingR = entry.el.getBoundingClientRect();
+    const bodyR = body.getBoundingClientRect();
+    const barR = bar ? bar.getBoundingClientRect() : bodyR;
+    const maxScroll = Math.max(0, body.scrollHeight - body.clientHeight);
+    const top = L.calcTocScrollTop({
+      scrollTop: body.scrollTop,
+      headingTop: headingR.top,
+      bodyTop: bodyR.top,
+      barBottom: barR.bottom,
+      gap: 10,
+      maxScroll,
+    });
+    setTocActiveIndex(idx);
+    closeToc({restoreFocus: true});
+    body.scrollTo({top, behavior: REDUCE.matches ? 'auto' : 'smooth'});
+  }
+  function resetArticleToc() {
+    if (tocState.scrollRaf) { cancelAnimationFrame(tocState.scrollRaf); tocState.scrollRaf = 0; }
+    tocState.entries = [];
+    tocState.open = false;
+    tocState.activeIndex = -1;
+    const host = $('#artToc'), panel = $('#tocPanel'), btn = $('#tocBtn'), list = $('#tocList');
+    const btnN = $('#tocBtnN'), totalEl = $('#tocTotal'), posEl = $('#tocPos'), av = $('#articleView');
+    if (panel) { panel.hidden = true; panel.style.removeProperty('--toc-max-h'); }
+    if (btn) { btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-label', '文章目录'); btn.classList.remove('is-open'); }
+    if (list) list.replaceChildren();
+    if (btnN) btnN.textContent = '';
+    if (totalEl) totalEl.textContent = '';
+    if (posEl) posEl.textContent = '';
+    if (host && !host.hidden) host.hidden = true;
+    if (av && av.classList.contains('has-toc')) av.classList.remove('has-toc');
+  }
+  function initArticleToc(body) {
+    resetArticleToc();
+    const host = $('#artToc'), list = $('#tocList'), btn = $('#tocBtn'), btnN = $('#tocBtnN'), totalEl = $('#tocTotal'), av = $('#articleView');
+    if (!body || !host || !list || !btn) return;
+    const mainBlocks = $$('[data-blocks]', body).find(el => !el.closest('.art-orig, .orig, .quote')) || null;
+    if (!mainBlocks) return;
+    const rawHeadings = $$('h2, h3', mainBlocks).filter(el => !el.closest('.art-orig, .orig, .quote'));
+    const entries = L.buildTocEntries(mainBlocks.textContent || '', rawHeadings);
+    if (!entries.length) return;
+    const frag = document.createDocumentFragment();
+    entries.forEach((entry, i) => {
+      const itemBtn = document.createElement('button');
+      itemBtn.type = 'button';
+      itemBtn.className = `toc-item toc-l${entry.level}`;
+      itemBtn.dataset.tocI = String(i);
+      itemBtn.textContent = entry.text;
+      frag.appendChild(itemBtn);
+    });
+    list.replaceChildren(frag);
+    tocState.entries = entries;
+    if (btnN) btnN.textContent = String(entries.length);
+    if (totalEl) totalEl.textContent = `共 ${entries.length} 节`;
+    btn.setAttribute('aria-label', `文章目录，共 ${entries.length} 节`);
+    host.hidden = false;
+    if (av) av.classList.add('has-toc');
+    updateTocActive(false);
+  }
+
   /* ---------- 详情破图定高占位与安全手动重试（纯 DOM 构建，不拼接 innerHTML，不暴露原图 URL） ---------- */
   const MAX_IMG_RETRIES = 2;
   function createIconSvg(name, cls = '') {
@@ -1729,6 +1886,7 @@
     body.scrollTop = 0; $('#artBar').classList.remove('solid');
     swipeClosing = false;
     articleOpen = true; articleId = id; artItem = it; articleGen++;
+    initArticleToc(body);
     bindArticleBrokenImages(body, it, articleGen);
     const n = cmtCount(it); $('#dCmtN').textContent = n ? L.fmtN(n) : '评论';
     syncArtFav(); setRead(id);
@@ -1938,6 +2096,7 @@
         artItem = null;
         articleGen++;
         closeSheet();
+        resetArticleToc();
         $('#articleTitle').textContent = '正在加载…'; $('#artCh').textContent = '';
         $('#articleBody').replaceChildren();
       }
@@ -2138,6 +2297,7 @@
   }
   function openMenu(card, opener, point) {
     const it = cardItem(card); if (!it) return;
+    closeToc({restoreFocus: false});
     if (zoom.open) closeZoom({restoreFocus: false});
     if ($('#actSheet')?.classList.contains('on')) closeSheet({restoreFocus: false});
     const F = window.RebangFavorites;
@@ -2181,7 +2341,7 @@
   }
   function setPtr(show, txt, spin) { const ptr = $('#ptr'); ptr.style.top = Math.max(0, $('.views').getBoundingClientRect().top) + 'px'; ptr.hidden = !show; ptr.classList.toggle('show', !!show); ptr.classList.toggle('spin', !!spin); if (txt) ptr.querySelector('.ptr-txt').textContent = txt; }
   function onTouchStart(e) {
-    if (zoom.open || e.target.closest('#zoomView')) { g = null; return; }
+    if (zoom.open || e.target.closest('#zoomView, #artToc')) { g = null; return; }
     if (e.touches.length !== 1) { g = null; return; }
     const t = e.touches[0], target = e.target;
     const inArticle = !!target.closest('#articleView');
@@ -2449,6 +2609,7 @@
     zoomPaint();
   }
   function openZoom(el) {
+    closeToc({restoreFocus: false});
     if ($('#actSheet')?.classList.contains('on')) closeSheet({restoreFocus: false});
     if ($('#cardMenu')?.classList.contains('on')) closeMenu({restoreFocus: false});
     const got = zoomUrlsFrom(el);
@@ -2663,6 +2824,14 @@
         if (e.key === 'Tab') { trapTab(e, $('#actSheet .box')); return; }
       } else if ($('#cardMenu').classList.contains('on')) {
         if (e.key === 'Tab') { trapTab(e, $('#cardMenu .box')); return; }
+      } else if (tocState.open && !$('#healthView').open) {
+        if (e.key === 'Tab') { trapTab(e, $('#tocPanel')); return; }
+        if (e.key === 'Escape' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          e.stopPropagation();
+          closeToc({restoreFocus: true});
+          return;
+        }
       }
       if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.getAttribute && e.target.getAttribute('role') === 'button' && e.target.tagName !== 'BUTTON' && e.target.tagName !== 'A') {
         if (e.target.matches('[data-metric="like"], [data-open-comments]')) {
@@ -2698,20 +2867,49 @@
         syncChBar(true);
         const ht = $('#hotHost .hot-tabs');
         if (ht) moveTabIndicator(ht, ht.querySelector('.on'), true);
+        if (tocState.open) syncTocPanelMaxHeight();
       });
     }, {passive: true});
-    // 正文底部浮条
+    // 正文底部浮条与长文目录
     $('#dFont').onclick = openFont;
     $('#dFav').onclick = () => { const it = curItem(); if (it) toggleFav(it); };
     $('#dShare').onclick = () => { const it = curItem(); if (it) openShare(it); };
     $('#dCmt').onclick = () => { const it = curItem(); if (it) openComments(it, $('#dCmt')); };
     $('#btnArtMore').onclick = () => { const it = curItem(); if (it) openArtMore(it); };
-    $('#articleBody').addEventListener('scroll', () => { $('#artBar').classList.toggle('solid', $('#articleBody').scrollTop > 60); }, {passive: true});
-    // 收藏 / 搜索 / 简报模块自己渲染的列表也标已读；监听 #articleView 关闭态立即取消待执行的下一篇首图预取（不改动 closeArticle）
+    $('#tocBtn').addEventListener('click', e => {
+      e.stopPropagation();
+      if (tocState.open) closeToc({restoreFocus: true});
+      else openToc();
+    });
+    $('#tocClose').addEventListener('click', e => {
+      e.stopPropagation();
+      closeToc({restoreFocus: true});
+    });
+    $('#tocList').addEventListener('click', e => {
+      const b = e.target.closest('[data-toc-i]');
+      if (!b) return;
+      e.stopPropagation();
+      jumpToTocIndex(Number(b.dataset.tocI));
+    });
+    document.addEventListener('click', e => {
+      if (!tocState.open) return;
+      if (e.target && e.target.closest && e.target.closest('#tocPanel, #tocBtn')) return;
+      closeToc({restoreFocus: false});
+    }, true);
+    $('#articleBody').addEventListener('scroll', () => {
+      $('#artBar').classList.toggle('solid', $('#articleBody').scrollTop > 60);
+      scheduleTocScrollSpy();
+    }, {passive: true});
+    // 收藏 / 搜索 / 简报模块自己渲染的列表也标已读；监听 #articleView 关闭态立即取消预取并收起清理目录（不改动 closeArticle）
     if (window.MutationObserver) {
       ['#view-favorites', '#search-panel', '#view-brief'].forEach(sel => { const el = $(sel); if (el) new MutationObserver(() => markRead(el)).observe(el, {childList: true, subtree: true}); });
       const avEl = $('#articleView');
-      if (avEl) new MutationObserver(() => { if (!avEl.classList.contains('on')) cancelNextPrefetch(); }).observe(avEl, {attributes: true, attributeFilter: ['class']});
+      if (avEl) new MutationObserver(() => {
+        if (!avEl.classList.contains('on')) {
+          cancelNextPrefetch();
+          resetArticleToc();
+        }
+      }).observe(avEl, {attributes: true, attributeFilter: ['class']});
     }
     // 收藏从 DOM 带上「上一条/下一条」的列表；搜索模块直接提供完整序列。
     document.addEventListener('click', e => {

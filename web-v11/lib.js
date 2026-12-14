@@ -373,7 +373,7 @@
   }
   // JS 的 \s 不含 Unicode White_Space 中的 U+0085（NEL）。
   const COUNT_SPACE = /[\s\u0085]/g;
-  function visibleLength(text) { return [...text.replace(COUNT_SPACE, '')].length; }
+  function visibleLength(text) { return [...String(text == null ? '' : text).replace(COUNT_SPACE, '')].length; }
   function articleLength(title, parts) {
     const texts = parts.filter(text => typeof text === 'string' && /[^\s\u0085]/.test(text));
     if (!texts.length) return null;
@@ -1191,9 +1191,47 @@
     return safeBot === null ? null : {appH: null, safeBot};
   }
 
+  const TOC_MIN_CHARS = 1500;
+  const TOC_MIN_HEADINGS = 2;
+  /** 长文目录资格与规范化条目（纯函数，无 DOM 依赖）：
+   *  仅当主正文可见字数 >= 1500 且非空 h2/h3 标题 >= 2 时返回规范化数组，不依赖 id 属性。 */
+  function buildTocEntries(bodyText, rawHeadings) {
+    if (visibleLength(bodyText) < TOC_MIN_CHARS || !Array.isArray(rawHeadings)) return [];
+    const entries = [];
+    for (const h of rawHeadings) {
+      if (!h) continue;
+      const tag = String(h.tagName || h.tag || '').toUpperCase();
+      const level = h.level === 2 || h.level === 3 ? h.level : (tag === 'H2' ? 2 : tag === 'H3' ? 3 : 0);
+      if (level !== 2 && level !== 3) continue;
+      const raw = h.text != null ? h.text : (h.textContent != null ? h.textContent : '');
+      const text = String(raw).replace(/\s+/g, ' ').trim();
+      if (!text) continue;
+      entries.push({index: entries.length, level, text, el: h.el || (h.nodeType ? h : null)});
+    }
+    return entries.length >= TOC_MIN_HEADINGS ? entries : [];
+  }
+  /** 实时计算点击目录项后 #articleBody 的目标 scrollTop（扣掉 #artBar 底边高度与留白，不缓存坐标） */
+  function calcTocScrollTop({scrollTop = 0, headingTop = 0, bodyTop = 0, barBottom = 0, gap = 10, maxScroll = Infinity} = {}) {
+    const topEdge = Math.max(Number(bodyTop) || 0, Number(barBottom) || 0);
+    const raw = Math.round((Number(scrollTop) || 0) + (Number(headingTop) || 0) - topEdge - (Number(gap) || 0));
+    const hi = Number.isFinite(maxScroll) ? Math.max(0, maxScroll) : Infinity;
+    return Math.max(0, Math.min(hi, raw));
+  }
+  /** 根据实时标题视口坐标计算当前阅读章节下标 */
+  function resolveActiveTocIndex(headingTops, {topEdge = 0, threshold = 32, atBottom = false} = {}) {
+    if (!Array.isArray(headingTops) || !headingTops.length) return -1;
+    if (atBottom) return headingTops.length - 1;
+    const line = (Number(topEdge) || 0) + (Number(threshold) || 0);
+    let active = 0;
+    for (let i = 0; i < headingTops.length; i++) {
+      if (Number(headingTops[i]) <= line) active = i;
+    }
+    return active;
+  }
+
   const Lib = {TZ, NO_SUMMARY, NO_BODY, BODY_PENDING, HOT_FAIL, esc, beijingDate, fmtTime, fmtListTime, fmtWhen, fmtFull, dayLabel, fmtDay, fmtRefreshed, fmtN, display, articleBlocks, isWebNews, thumbOk, coverOk, tinyImage, imageSize, rememberImageSize, sourceTone, excerpt, setSourcePlatforms,
     CHANNEL_ICONS, channelIconKey, channelIcon, PLATFORM_ICONS, platformKey, platformIcon, SHUHEI_CHARS, shuheiOk, shClass, ICON_PATHS, avatarTone,
-    tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, isBloggerForward, postQuote, refsHTML, linkify, safeHttpUrl, splitTitleText, forwardChainHTML, bloggerFaceHTML, platformStaleNote, postDetailHTML, blocksHTML, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, bloggerPlatformLabel, channelName, emptyStateHTML, endHintHTML, LIST_END, comparePosts, xCommentsHTML, hotCommentHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry, firstDetailImageUrl, postDetailMediaPlan, newsDetailMediaPlan, filterBlogDetailMedia, isPrefetchableImageUrl};
+    tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, isBloggerForward, postQuote, refsHTML, linkify, safeHttpUrl, splitTitleText, forwardChainHTML, bloggerFaceHTML, platformStaleNote, postDetailHTML, blocksHTML, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, bloggerPlatformLabel, channelName, emptyStateHTML, endHintHTML, LIST_END, comparePosts, xCommentsHTML, hotCommentHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry, firstDetailImageUrl, postDetailMediaPlan, newsDetailMediaPlan, filterBlogDetailMedia, isPrefetchableImageUrl, visibleLength, TOC_MIN_CHARS, TOC_MIN_HEADINGS, buildTocEntries, calcTocScrollTop, resolveActiveTocIndex};
   if (typeof module !== 'undefined' && module.exports) module.exports = Lib;
   else root.RebangLib = Lib;
 })(typeof window !== 'undefined' ? window : globalThis);
