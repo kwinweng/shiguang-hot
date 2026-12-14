@@ -786,6 +786,18 @@ html.app-fullscreen .health-view{bottom:auto;height:var(--app-h)}
 .health-accounts ul{margin-top:var(--space-1);padding:0 var(--space-2);border-left:1px solid var(--border-strong)}
 /* ===== 设置 / 订阅管理（2026-12-10，合并原来源健康页）===== */
 .health-view .health-stats{margin-bottom:var(--space-2)}.health-view .health-data-warning{margin:var(--space-2) 4px 0}
+.health-body .sub-search-bar{padding:var(--space-3) 0 var(--space-2)}
+.sub-filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 var(--space-1)}
+.sub-filter{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:44px;min-height:44px;padding:0 13px;border:1.5px solid var(--border-strong);border-radius:var(--radius-full);background:var(--card);color:var(--foreground-soft);font:inherit;font-size:14px;line-height:20px;font-weight:600;white-space:nowrap;cursor:pointer;transition:background-color var(--dur-fast) var(--ease-out),border-color var(--dur-fast) var(--ease-out),color var(--dur-fast) var(--ease-out)}
+.sub-filter:not([aria-pressed="true"]):hover{color:var(--foreground);background:var(--muted)}
+.sub-filter-count{font-size:13px;line-height:18px;font-weight:700;color:var(--muted-foreground-2);font-variant-numeric:tabular-nums}
+.sub-filter[data-sub-filter="issue"][data-has-issues="true"]:not([aria-pressed="true"]) .sub-filter-count{color:var(--destructive)}
+.sub-filter[data-sub-filter="all"][aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
+.sub-filter[data-sub-filter="all"][aria-pressed="true"] .sub-filter-count{color:inherit;opacity:.78}
+.sub-filter[data-sub-filter="issue"][aria-pressed="true"]{background:var(--destructive-bg);border-color:color-mix(in srgb,var(--destructive) 42%,transparent);color:var(--destructive)}
+.sub-filter[data-sub-filter="issue"][aria-pressed="true"] .sub-filter-count{color:inherit}
+.sub-filter[data-sub-filter="ok"][aria-pressed="true"]{background:var(--ok-bg);border-color:color-mix(in srgb,var(--ok) 42%,transparent);color:var(--ok)}
+.sub-filter[data-sub-filter="ok"][aria-pressed="true"] .sub-filter-count{color:inherit}
 .settings-list{margin-top:var(--space-3);padding:0 6px}
 .settings-row{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 8px;border:0;background:none;color:var(--foreground);font:inherit;text-align:left;cursor:pointer;border-radius:12px}
 .settings-row:hover{background:var(--muted)}
@@ -807,6 +819,11 @@ html.app-fullscreen .health-view{bottom:auto;height:var(--app-h)}
 .sub-status{font-weight:600}
 .sub-status[data-tone="bad"]{color:var(--destructive)}.sub-status[data-tone="warn"]{color:var(--warning)}.sub-status[data-tone="ok"]{color:var(--ok)}
 .sub-empty{margin:0;padding:16px 14px;background:var(--card);border:1px solid var(--card-border);border-radius:18px;font-size:14px;color:var(--muted-foreground)}
+.sub-empty-card{margin-top:16px;padding:24px 16px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;box-shadow:var(--shadow-card)}
+.sub-empty-text{margin:0;font-size:15px;line-height:22px;font-weight:600;color:var(--foreground)}
+.sub-empty-ok .sub-empty-text{color:var(--ok)}
+.sub-empty-reset{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 18px;border:1.5px solid var(--border-strong);border-radius:14px;background:var(--card);color:var(--foreground);font:inherit;font-size:14px;line-height:20px;font-weight:600;cursor:pointer;transition:background-color var(--dur-fast) var(--ease-out),border-color var(--dur-fast) var(--ease-out)}
+.sub-empty-reset:hover{background:var(--muted)}
 
 /* ===== 13. 每日简报（#/brief 详情页 + 首屏 1 行克制柔底入口条）===== */
 .brief-entry{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 12px;border-radius:12px;background:var(--dawn-soft);border:1px solid var(--dawn-border);color:var(--foreground);font:inherit;text-align:left;cursor:pointer;transition:border-color var(--duration-fast) var(--ease-out)}

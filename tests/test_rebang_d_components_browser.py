@@ -211,9 +211,11 @@ class DComponentsBrowserTests(unittest.TestCase):
         self.assertEqual(page.locator('#settingsEntry').inner_text().strip(), '', '顶栏只有齿轮，不显示数字')
         page.locator('#settingsEntry').click()
         page.locator('[data-open-subs]').click()
-        page.locator('#healthBody .health-stats').wait_for()
-        stats = page.locator('.health-stat').evaluate_all('els => els.map(e => [e.dataset.tone, e.querySelector("b").textContent])')
-        self.assertEqual(stats, [['ok', '5'], ['warn', '0'], ['bad', '0']])
+        page.locator('#healthBody .sub-filters').wait_for()
+        pills = page.locator('[data-sub-filter]').evaluate_all(
+            'els => els.map(e => [e.dataset.subFilter, e.querySelector(".sub-filter-count").textContent, e.getAttribute("aria-pressed")])'
+        )
+        self.assertEqual(pills, [['all', '5', 'true'], ['issue', '0', 'false'], ['ok', '5', 'false']])
         marks = page.locator('.sub-row .health-mark').evaluate_all('els => els.map(e => [e.dataset.tone, e.querySelector("svg").getAttribute("class")])')
         self.assertEqual({tuple(m) for m in marks}, {('ok', 'ico ico-ok')})
 
@@ -223,7 +225,7 @@ class DComponentsBrowserTests(unittest.TestCase):
         page = self._open(1440, health={'schema': 'rebang.source-health/1', 'generated_at': NOW.isoformat(), 'sources': rows})
         page.locator('#settingsEntry').click()
         page.locator('[data-open-subs]').click()
-        page.locator('#healthBody .health-stats').wait_for()
+        page.locator('#healthBody .sub-filters').wait_for()
         icons = page.evaluate('''() => [...document.querySelectorAll('#healthBody .health-mark')].map(e => [e.dataset.tone, e.querySelector('svg').getAttribute('class')])''')
         self.assertEqual(icons, [['bad', 'ico ico-fail'], ['warn', 'ico ico-warn'], ['other', 'ico ico-history'], ['ok', 'ico ico-ok']],
                          '排序：需处理 → 变慢 → 其他 → 正常，每类图标形状不同')

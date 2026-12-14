@@ -2166,7 +2166,7 @@
      两页共用一个对话框：#/settings、#/subscriptions 各占一条历史记录，返回键一层层退。 */
   const SETTINGS_HASH = '#/settings', SUBS_HASH = '#/subscriptions', HEALTH_HASH = '#/health';
   function panelOfHash(h) { return h === SETTINGS_HASH ? 'settings' : (h === SUBS_HASH || h === HEALTH_HASH) ? 'subs' : null; }
-  let healthLoad = 0, healthSnapshot = null;
+  let healthLoad = 0, healthSnapshot = null, subFilter = 'all';
   function paintSubscriptions() {
     const dialog = $('#healthView');
     if (!healthSnapshot || !dialog.open || dialog.dataset.page !== 'subs') return;
@@ -2178,19 +2178,60 @@
     })) : []);
     const {sources, generated_at} = healthSnapshot;
     const rows = H.subscriptionRows(sources, unavailable);
-    const query = $('#subQuery')?.value || '';
-    $('#healthBody').innerHTML = H.subscriptionGroupsHTML(rows, now, H.snapshotFreshness(generated_at, now) !== 'fresh');
+    const prevInput = $('#subQuery');
+    const query = prevInput?.value || '';
+    const prevActive = document.activeElement;
+    const hadQueryFocus = !!prevInput && prevActive === prevInput;
+    const prevFilterFocus = prevActive?.dataset?.subFilter ? (H.subFilterKey ? H.subFilterKey(prevActive.dataset.subFilter) : prevActive.dataset.subFilter) : '';
+    const selStart = hadQueryFocus ? prevInput.selectionStart : null;
+    const selEnd = hadQueryFocus ? prevInput.selectionEnd : null;
+    subFilter = H.subFilterKey ? H.subFilterKey(subFilter) : subFilter;
+    $('#healthBody').innerHTML = H.subscriptionGroupsHTML(
+      rows, now, H.snapshotFreshness(generated_at, now) !== 'fresh', {filter: subFilter, query},
+    );
     const input = $('#subQuery');
-    const filter = () => {
-      $('#subResults').innerHTML = H.subscriptionListHTML(rows, now, input.value);
+    const results = $('#subResults');
+    const filters = $('#healthBody').querySelector('.sub-filters');
+    const syncButtons = () => {
+      for (const btn of $('#healthBody').querySelectorAll('[data-sub-filter]')) {
+        btn.setAttribute('aria-pressed', String(btn.dataset.subFilter === subFilter));
+      }
+    };
+    const applyFilter = () => {
+      syncButtons();
+      results.innerHTML = H.subscriptionListHTML(rows, now, input.value, subFilter);
     };
     input.value = query;
-    if (query) filter();
-    input.oninput = event => { if (!event.isComposing) filter(); };
-    input.addEventListener('compositionend', filter);
+    if (hadQueryFocus) {
+      input.focus({preventScroll: true});
+      if (selStart != null && selEnd != null) {
+        try { input.setSelectionRange(selStart, selEnd); } catch { /* ignore */ }
+      }
+    } else if (prevFilterFocus) {
+      $('#healthBody').querySelector(`[data-sub-filter="${prevFilterFocus}"]`)?.focus({preventScroll: true});
+    }
+    input.oninput = event => { if (!event.isComposing) applyFilter(); };
+    input.addEventListener('compositionend', applyFilter);
+    if (filters) {
+      filters.onclick = event => {
+        const btn = event.target.closest('[data-sub-filter]');
+        if (!btn) return;
+        const next = H.subFilterKey ? H.subFilterKey(btn.dataset.subFilter) : btn.dataset.subFilter;
+        if (next === subFilter) return;
+        subFilter = next;
+        applyFilter();
+      };
+    }
+    results.onclick = event => {
+      if (!event.target.closest('[data-sub-reset]')) return;
+      subFilter = 'all';
+      input.value = '';
+      applyFilter();
+      $('#healthBody').querySelector('[data-sub-filter="all"]')?.focus();
+    };
     $('#subClear').onclick = () => {
       input.value = '';
-      filter();
+      applyFilter();
       input.focus();
     };
     healthSnapshot.counts = {sources: rows.sources.length, bloggers: rows.bloggers.length};
@@ -2220,6 +2261,7 @@
     const body = $('#healthBody'), stamp = $('#healthStamp'), dialog = $('#healthView');
     const load = ++healthLoad;
     healthSnapshot = null;
+    subFilter = 'all';
     stamp.hidden = true;
     body.innerHTML = '<p class="muted" role="status">正在加载订阅状态…</p>';
     try {
@@ -2244,14 +2286,14 @@
     const body = $('#healthBody');
     body.scrollTop = 0;
     if (page === 'subs') { setPanelTitle('订阅管理'); renderSubs(); }
-    else { ++healthLoad; healthSnapshot = null; setPanelTitle('设置'); $('#healthStamp').hidden = true; body.innerHTML = settingsHTML(); }
+    else { ++healthLoad; healthSnapshot = null; subFilter = 'all'; setPanelTitle('设置'); $('#healthStamp').hidden = true; body.innerHTML = settingsHTML(); }
   }
   function openHealth() { openPanel('subs'); }
   function closePanel() {
     const dialog = $('#healthView');
     if (dialog.open) dialog.close();
     if (dialog.dataset.page === 'subs') $('#healthBody').replaceChildren();
-    ++healthLoad; healthSnapshot = null;
+    ++healthLoad; healthSnapshot = null; subFilter = 'all';
   }
   function leaveHealth() {
     if (history.state && history.state.panel) history.back();

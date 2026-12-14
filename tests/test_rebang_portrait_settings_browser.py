@@ -283,9 +283,9 @@ class PortraitSettingsBrowserTests(unittest.TestCase):
     def test_all_failing_and_no_bloggers(self):
         page = self._open(626, 890, health=ALL_FAILING, path='index.html#/subscriptions')
         page.wait_for_selector('#healthView[open] .sub-group')
-        self.assertEqual(page.locator('.health-stat[data-tone=bad] b').inner_text(), '2')
-        self.assertEqual(page.locator('.health-stat[data-tone=warn] b').inner_text(), '1')
-        self.assertEqual(page.locator('.health-stat[data-tone=ok] b').inner_text(), '0')
+        self.assertEqual(page.locator('[data-sub-filter=all] .sub-filter-count').inner_text(), '3')
+        self.assertEqual(page.locator('[data-sub-filter=issue] .sub-filter-count').inner_text(), '3')
+        self.assertEqual(page.locator('[data-sub-filter=ok] .sub-filter-count').inner_text(), '0')
         self.assertIn('还没有订阅博主。', page.locator('[data-sub-group=bloggers]').inner_text())
         self.assertIn('网络异常 http_503', page.locator('[data-sub-group=sources]').inner_text())
 

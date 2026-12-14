@@ -191,9 +191,16 @@ class SiteBrowserTests(unittest.TestCase):
         self.assertEqual(dialog.locator('[data-sub-group=sources] .sub-row').count(), len(sources))
         self.assertEqual(dialog.locator('[data-sub-group=bloggers] .sub-row').count(), accounts)
         self.assertIn(f'{len(sources)} 个来源 · {accounts} 个博主', dialog.locator('#healthStamp').inner_text())
-        stats = [int(t) for t in dialog.locator('.health-stat b').all_inner_texts()]
-        self.assertEqual(sum(stats) + dialog.locator('.sub-row[data-status=empty], .sub-row[data-status=not_configured], .sub-row[data-status=disabled], .sub-row[data-status=unknown]').count(),
-                         len(sources) + accounts, '统计三块 + 其他状态 = 全部订阅')
+        self.assertEqual(dialog.locator('.health-stats, [data-health-filter]').count(), 0, '旧统计卡和健康筛选属性不再出现在订阅管理')
+        pills = dialog.locator('[data-sub-filter]').evaluate_all(
+            'els => els.map(e => [e.dataset.subFilter, Number(e.querySelector(".sub-filter-count").textContent), e.getAttribute("aria-pressed")])'
+        )
+        all_rows = dialog.locator('.sub-row').evaluate_all('rows => rows.map(r => r.dataset.status)')
+        issue_total = sum(1 for s in all_rows if s not in ('ok', 'disabled'))
+        ok_total = sum(1 for s in all_rows if s == 'ok')
+        self.assertEqual(pills, [['all', len(sources) + accounts, 'true'], ['issue', issue_total, 'false'], ['ok', ok_total, 'false']])
+        bad_sum = sum(int(t.split()[0]) for t in dialog.locator('.sub-bad').all_inner_texts())
+        self.assertEqual(bad_sum, issue_total, '分组异常计数之和与异常·断更胶囊计数一致')
         dialog.get_by_role('button', name='返回').tap()
         settings.wait_for()
         settings.get_by_role('button', name='返回').tap()
@@ -224,10 +231,20 @@ class SiteBrowserTests(unittest.TestCase):
         self.open('#/subscriptions')
         dialog = self.subs_dialog()
         total = len(snapshot['sources'])
-        self.assertEqual(dialog.locator('.health-stat[data-tone=ok] b').inner_text(), str(total))
+        self.assertEqual(dialog.locator('[data-sub-filter=all] .sub-filter-count').inner_text(), str(total))
+        self.assertEqual(dialog.locator('[data-sub-filter=issue] .sub-filter-count').inner_text(), '0')
+        self.assertEqual(dialog.locator('[data-sub-filter=ok] .sub-filter-count').inner_text(), str(total))
         self.assertEqual(dialog.locator('.sub-bad').count(), 0)
         self.assertEqual(dialog.locator('.sub-row[data-status=ok]').count(), total)
         self.assertIn('还没有订阅博主。', dialog.inner_text())
+        dialog.locator('[data-sub-filter=issue]').click()
+        empty_ok = dialog.locator('[data-sub-empty=no-issues]')
+        empty_ok.wait_for()
+        self.assertIn('当前没有异常或断更的订阅', empty_ok.inner_text())
+        self.assertNotIn('没有匹配', empty_ok.inner_text())
+        dialog.locator('[data-sub-reset]').click()
+        self.assertEqual(dialog.locator('[data-sub-filter=all]').get_attribute('aria-pressed'), 'true')
+        self.assertEqual(dialog.locator('.sub-row[data-status=ok]').count(), total)
 
     def test_health_stale_snapshot_uses_wall_clock_in_entry_and_dialog(self):
         payload = json.loads((self.health_out / 'data/health.json').read_text())
@@ -355,6 +372,150 @@ class SiteBrowserTests(unittest.TestCase):
         self.page.get_by_text('订阅状态暂时加载不出来。').wait_for()
         self.assertEqual(urlsplit(self.page.url).fragment, '/subscriptions')
         self.assertEqual(self.page.locator('meta[name="robots"]').get_attribute('content'), 'noindex,nofollow')
+
+    def test_health_sub_filters_red_team_full_contract(self):
+        """PR-1 红队①-⑧：9 种状态统一口径、低频 ok 博主不误报、disabled 仅全部可见、AND 搜索与刷新保态、双空态、零存储/hash/请求、双宽双模热区≥44与零溢出。"""
+        base_time = NOW - timedelta(hours=2)
+        low_freq_time = NOW - timedelta(days=220)
+        synthetic_health = {
+            'schema': 'rebang.source-health/1',
+            'generated_at': NOW.isoformat(),
+            'sources': [
+                {'id': 'src-ok', 'name': 'Alpha 正常源', 'group': '时事', 'status': 'ok', 'last_ok_at': base_time.isoformat()},
+                {'id': 'guardian-world', 'name': 'Guardian 已停用', 'group': '时事', 'status': 'disabled', 'last_ok_at': base_time.isoformat()},
+                {'id': 'src-login', 'name': 'Alpha 登录失效源', 'group': '时事', 'status': 'login_expired', 'reason': '需要重新认证', 'issue_since': (NOW - timedelta(hours=10)).isoformat(), 'last_ok_at': base_time.isoformat()},
+                {'id': 'src-fail', 'name': 'Beta 失败源', 'group': '财经', 'status': 'failed', 'reason': 'http_503', 'issue_since': (NOW - timedelta(hours=8)).isoformat(), 'last_ok_at': base_time.isoformat()},
+                {'id': 'src-stale', 'name': 'Alpha 断更源', 'group': '科技与 AI', 'status': 'stale', 'reason': '超过 48 小时未更新', 'issue_since': (NOW - timedelta(hours=50)).isoformat(), 'last_ok_at': (NOW - timedelta(hours=50)).isoformat()},
+                {'id': 'src-empty', 'name': 'Gamma 无新稿源', 'group': '数码', 'status': 'empty', 'reason': '14 天无新稿', 'last_ok_at': (NOW - timedelta(days=15)).isoformat()},
+                {'id': 'src-nc', 'name': 'Delta 未配置源', 'group': '工具与项目', 'status': 'not_configured', 'last_ok_at': None},
+                {'id': 'src-unk', 'name': 'Epsilon 未知源', 'group': '时事', 'status': 'future_unknown_state', 'last_ok_at': base_time.isoformat()},
+                {'id': 'blog', 'name': '博客', 'group': '博主', 'status': 'ok', 'accounts': [
+                    {'id': 'blog-lowfreq', 'name': 'Alpha 低频好博主', 'group': '博客', 'status': 'ok', 'last_ok_at': low_freq_time.isoformat()},
+                    {'id': 'blog-stale', 'name': 'Alpha 断更博主', 'group': '博客', 'status': 'stale', 'reason': '超过 48 小时未更新', 'issue_since': (NOW - timedelta(hours=60)).isoformat(), 'last_ok_at': (NOW - timedelta(hours=60)).isoformat()},
+                    {'id': 'blog-disabled', 'name': 'Beta 停用博主', 'group': '博客', 'status': 'disabled', 'last_ok_at': base_time.isoformat()},
+                ]},
+            ],
+        }
+        meta_base = json.loads((self.health_out / 'data/meta.json').read_text(encoding='utf-8'))
+        # 故意注入顶层 31 项口径的 health_summary.issues=31，验证前端绝不使用该口径
+        meta_base['health_summary'] = {'total': 31, 'issues': 31}
+        meta_base['channels'] = [{**c, 'unavailable': [{'id': 'src-unavail', 'name': 'Alpha 暂时取不到源'}] if i == 0 else []}
+                                 for i, c in enumerate(meta_base['channels'])]
+
+        net_requests = []
+        self.page.on('request', lambda req: net_requests.append(req.url))
+        self.page.route('**/data/health.json*', lambda route: route.fulfill(json=synthetic_health))
+        self.page.route('**/data/meta.json*', lambda route: route.fulfill(json=meta_base))
+
+        self.open('#/subscriptions')
+        dialog = self.subs_dialog()
+        self.assertEqual(dialog.locator('.health-stats, [data-health-filter]').count(), 0)
+        group = dialog.locator('.sub-filters[role="group"]')
+        self.assertTrue(group.get_attribute('aria-label'))
+        # 胶囊置于 #subQuery 下方
+        query_box = dialog.locator('#subQuery').bounding_box()
+        filters_box = group.bounding_box()
+        self.assertGreaterEqual(filters_box['y'], query_box['y'] + query_box['height'] - 1)
+
+        # 12 条订阅：8 异常（含 6 异常源 + 1 unavailable + 1 断更博主）、2 正常（含低频 220 天博主）、2 disabled
+        pills = dialog.locator('[data-sub-filter]').evaluate_all(
+            'els => els.map(e => [e.tagName, e.type, e.dataset.subFilter, e.querySelector(".sub-filter-count").textContent, e.getAttribute("aria-pressed")])'
+        )
+        self.assertEqual(pills, [
+            ['BUTTON', 'button', 'all', '12', 'true'],
+            ['BUTTON', 'button', 'issue', '8', 'false'],
+            ['BUTTON', 'button', 'ok', '2', 'false'],
+        ])
+        bad_sum = sum(int(t.split()[0]) for t in dialog.locator('.sub-bad').all_inner_texts())
+        self.assertEqual(bad_sum, 8, '组标题异常总数必须严格等于异常·断更胶囊计数 M=8')
+
+        # 切换到异常·断更前记录网络、storage、hash 基线
+        before_storage = self.page.evaluate('() => ({...localStorage})')
+        before_hash = self.page.evaluate('() => location.hash')
+        req_count_before = len(net_requests)
+
+        # 键盘焦点 + Enter 触发「异常·断更」
+        issue_btn = dialog.locator('[data-sub-filter=issue]')
+        issue_btn.focus()
+        self.page.keyboard.press('Enter')
+        self.assertEqual(issue_btn.get_attribute('aria-pressed'), 'true')
+        self.assertEqual(dialog.locator('[data-sub-filter=all]').get_attribute('aria-pressed'), 'false')
+        issue_names = dialog.locator('.sub-name').all_text_contents()
+        self.assertEqual(len(issue_names), 8)
+        for must_have in ('Alpha 登录失效源', 'Beta 失败源', 'Alpha 暂时取不到源', 'Alpha 断更源',
+                          'Gamma 无新稿源', 'Delta 未配置源', 'Epsilon 未知源', 'Alpha 断更博主'):
+            self.assertIn(must_have, issue_names)
+        for must_exclude in ('Alpha 正常源', 'Alpha 低频好博主', 'Guardian 已停用', 'Beta 停用博主'):
+            self.assertNotIn(must_exclude, issue_names)
+
+        # 切换「正常」：低频 ok 博主在列，disabled 不在列
+        dialog.locator('[data-sub-filter=ok]').click()
+        self.assertEqual(sorted(dialog.locator('.sub-name').all_text_contents()), ['Alpha 低频好博主', 'Alpha 正常源'])
+
+        # 异常·断更 + #subQuery AND 组合，且胶囊数字固定为 12 / 8 / 2 不跳变
+        issue_btn.click()
+        dialog.locator('#subQuery').fill('Alpha')
+        and_names = dialog.locator('.sub-name').all_text_contents()
+        self.assertEqual(sorted(and_names), ['Alpha 断更博主', 'Alpha 断更源', 'Alpha 暂时取不到源', 'Alpha 登录失效源'])
+        self.assertEqual(dialog.locator('[data-sub-filter] .sub-filter-count').all_inner_texts(), ['12', '8', '2'])
+
+        # 零 localStorage 写入、零 hash 变化、零额外网络请求
+        self.assertEqual(self.page.evaluate('() => ({...localStorage})'), before_storage)
+        self.assertEqual(self.page.evaluate('() => location.hash'), before_hash)
+        self.assertEqual(len(net_requests), req_count_before)
+
+        # 触发 doRefresh（点顶栏刷新钮）后，paintSubscriptions() 重绘必须保留当前胶囊态与 #subQuery
+        with self.page.expect_request('**/data/meta.json*'):
+            self.page.evaluate('() => document.querySelector("#btnRefresh").click()')
+        self.page.wait_for_timeout(200)
+        self.assertEqual(dialog.locator('[data-sub-filter=issue]').get_attribute('aria-pressed'), 'true', '刷新后胶囊态不丢')
+        self.assertEqual(dialog.locator('#subQuery').input_value(), 'Alpha', '刷新后搜索词不丢')
+        self.assertEqual(sorted(dialog.locator('.sub-name').all_text_contents()),
+                         ['Alpha 断更博主', 'Alpha 断更源', 'Alpha 暂时取不到源', 'Alpha 登录失效源'])
+
+        # 异常 + 无命中关键词 -> 显示「没有匹配的订阅」+ 一键清空筛选与搜索（热区 >=44x44）
+        dialog.locator('#subQuery').fill('完全不存在的订阅名')
+        empty_nomatch = dialog.locator('[data-sub-empty=no-match]')
+        empty_nomatch.wait_for()
+        self.assertIn('没有匹配的订阅', empty_nomatch.inner_text())
+        self.assertNotIn('当前没有异常或断更的订阅', empty_nomatch.inner_text())
+        reset_box = dialog.locator('[data-sub-reset]').bounding_box()
+        self.assertGreaterEqual(reset_box['width'], 44)
+        self.assertGreaterEqual(reset_box['height'], 44)
+        dialog.locator('[data-sub-reset]').click()
+        self.assertEqual(dialog.locator('[data-sub-filter=all]').get_attribute('aria-pressed'), 'true')
+        self.assertEqual(dialog.locator('#subQuery').input_value(), '')
+        self.assertEqual(dialog.locator('.sub-row').count(), 12)
+
+        # 390x844 与 1440x900 × 深/浅双模：所有胶囊与重置钮热区 >=44x44 且零横向溢出
+        for scheme in ('dark', 'light'):
+            for width, height in ((390, 844), (1440, 900)):
+                with self.subTest(scheme=scheme, width=width):
+                    ctx = self.browser.new_context(viewport={'width': width, 'height': height}, color_scheme=scheme,
+                                                   is_mobile=(width < 960), has_touch=(width < 960))
+                    self.addCleanup(ctx.close)
+                    p = ctx.new_page()
+                    p.clock.set_fixed_time(NOW)
+                    errs = []
+                    p.on('pageerror', lambda e: errs.append(str(e)))
+                    p.route('**/*', self.page_route)
+                    p.route('**/data/health.json*', lambda route: route.fulfill(json=synthetic_health))
+                    p.route('**/data/meta.json*', lambda route: route.fulfill(json=meta_base))
+                    p.goto('https://rebang.test/index.html#/subscriptions')
+                    p.wait_for_selector('#healthView[open] .sub-filters')
+                    body = p.locator('#healthBody')
+                    self.assertLessEqual(body.evaluate('e => e.scrollWidth'), body.evaluate('e => e.clientWidth'))
+                    for sel in ('[data-sub-filter=all]', '[data-sub-filter=issue]', '[data-sub-filter=ok]'):
+                        box = p.locator(sel).bounding_box()
+                        self.assertGreaterEqual(box['width'], 44, f'{scheme} {width} {sel} width')
+                        self.assertGreaterEqual(box['height'], 44, f'{scheme} {width} {sel} height')
+                    p.locator('[data-sub-filter=issue]').click()
+                    p.locator('#subQuery').fill('无命中词')
+                    rbox = p.locator('[data-sub-reset]').bounding_box()
+                    self.assertGreaterEqual(rbox['width'], 44)
+                    self.assertGreaterEqual(rbox['height'], 44)
+                    self.assertLessEqual(body.evaluate('e => e.scrollWidth'), body.evaluate('e => e.clientWidth'))
+                    self.assertEqual(errs, [])
 
 
     def test_channel_title_switcher_and_navigation(self):
