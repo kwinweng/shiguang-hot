@@ -272,9 +272,9 @@
   const ctx = {
     dataBase: DATA,
     get now() { return new Date(); },
-    openItem: (it, {fromSearch = false, searchNav = null, list = undefined, silentMissing = false} = {}) => {
+    openItem: (it, {fromSearch = false, searchNav = null, list = undefined, briefCard, silentMissing = false} = {}) => {
       const fallbackList = pendingList; pendingList = null;
-      return openItem(it, {list: fromSearch ? null : (list !== undefined ? list : fallbackList), fromSearch, searchNav, silentMissing});
+      return openItem(it, {list: fromSearch ? null : (list !== undefined ? list : fallbackList), briefCard, fromSearch, searchNav, silentMissing});
     },
     cancelSearchOpen: () => {
       if (searchOpenSeq !== openSeq) return;
@@ -461,6 +461,7 @@
     // 页面可能缓存着合并前（环球还在）的旧索引或旧分页：第一次没找到就重取一份新索引再试一次
     for (let attempt = 0; attempt < 2; attempt++) {
       let fetchedIndex = false;
+      const version = blVersion || meta;
       const request = idIndex ||= getJSON('id-index.json', true, FIND_TIMEOUT, true);
       try {
         const idx = await request;
@@ -469,10 +470,12 @@
         const file = idx?.[id];
         // 合并前的旧索引指向已取消的环球目录：不去读那份旧分页（可能卡住或是旧译文），直接重取新索引
         if (typeof file === 'string' && !file.startsWith('channel/world/')) {
-          const data = file === 'bloggers.json' || file.startsWith('blogger/')
+          const bloggerFile = file === 'bloggers.json' || file.startsWith('blogger/');
+          if (bloggerFile && version !== (blVersion || meta)) return null;
+          const data = bloggerFile
             ? await readBloggerJSON(file, epoch, FIND_TIMEOUT, true)
             : file === 'meta.json' ? meta : await readPublicationJSON(file, epoch, epoch > 0 || attempt > 0, FIND_TIMEOUT);
-          if (epoch !== dataEpoch) return null;
+          if (epoch !== dataEpoch || (bloggerFile && version !== (blVersion || meta))) return null;
           remember(data.items); remember((data.channels || []).flatMap(c => c.banner || []));
           if (items.get(id)) return items.get(id);
         }
@@ -742,6 +745,8 @@
   const bloggerFeeds = new Map();
   const BL_BATCH = 30;
   let blFeed = null, blObs = null, blRequest = null, blProfileBack = null;
+  let blVersion = null, blFresh = false, blRecoveryUsed = false, blFailure = null;
+  const blLoading = '<div class="load-hint" role="status">正在加载…</div>';
   function bloggerFeed() {
     const key = JSON.stringify([plat, person]);
     if (!bloggerFeeds.has(key)) {
@@ -756,14 +761,22 @@
     return bloggerFeeds.get(key);
   }
   function pendingBlPage(s) { return !s.queue.length && s.page < s.pages; }
-  function blErrorHTML(stale) {
-    const message = stale ? '博主数据版本不一致。' : '没加载出来。<button type="button" data-bl-retry>再试一次</button>';
-    return `<div class="load-err">${message}<button type="button" data-bl-refresh>刷新列表</button></div>`;
+  function bloggerFailure(error) {
+    if (error instanceof StaleBuild) return 'stale';
+    return navigator.onLine === false ? 'offline' : 'error';
+  }
+  function blErrorHTML(failure, retryLoad = false) {
+    const message = {stale: '博主数据版本不一致。', offline: '网络断开了。', error: '没加载出来。'}[failure];
+    const retry = retryLoad ? '<button type="button" data-bl-retry>再试一次</button>' : '';
+    return `<div class="load-err" role="status">${message}${retry}<button type="button" data-bl-refresh>刷新列表</button></div>`;
   }
   function updateBlFoot(feed) {
     const foot = $('#blFoot');
     blObs?.disconnect();
-    if (feed.stale || feed.error) foot.innerHTML = blErrorHTML(feed.stale);
+    if (blRequest) foot.innerHTML = blLoading;
+    else if (feed.stale && !blRecoveryUsed && currentView() === 'blogger') loadBloggerIndex(true);
+    else if (blFailure) foot.innerHTML = blErrorHTML(blFailure, blFailure !== 'stale');
+    else if (feed.stale || feed.error) foot.innerHTML = blErrorHTML(feed.stale ? 'stale' : feed.error, !feed.stale);
     else if (feed.streams.some(s => s.queue.length || pendingBlPage(s))) {
       foot.innerHTML = '<div class="sentinel"></div><div class="load-hint" role="status">正在加载…</div>';
       blObs = makeLoader($('#view-blogger .sub'), el => {
@@ -822,12 +835,16 @@
     $('#view-blogger .sub').scrollTop = scrollTop;
   }
   class StaleBuild extends Error {}
+  function validBloggerVersion(doc) {
+    return typeof doc?.blogger_revision === 'string' && doc.blogger_revision &&
+      Number.isFinite(window.RebangHealth.timeMs(doc.built_at));
+  }
   // 索引、列表页、正文查找走同一道检查。在建立流或记入 items 之前认版；不明就停下。
-  async function readBloggerJSON(path, epoch, timeoutMs, trackFind) {
-    const snapshot = meta;
-    const data = await getJSON(path, epoch > 0, timeoutMs, trackFind);
-    if (epoch !== dataEpoch || !snapshot?.blogger_revision || !snapshot.built_at ||
-        data?.blogger_revision !== snapshot.blogger_revision || data.built_at !== snapshot.built_at) throw new StaleBuild();
+  async function readBloggerJSON(path, epoch, timeoutMs, trackFind, snapshot = blVersion || meta, fresh = blFresh || epoch > 0) {
+    if (!validBloggerVersion(snapshot)) throw new Error('Invalid blogger version');
+    const data = await getJSON(path, fresh, timeoutMs, trackFind);
+    if (epoch !== dataEpoch || !validBloggerVersion(data)) throw new Error('Invalid blogger version');
+    if (data.blogger_revision !== snapshot.blogger_revision || data.built_at !== snapshot.built_at) throw new StaleBuild();
     return data;
   }
   async function loadBlPage(stream, epoch, handle) {
@@ -841,8 +858,8 @@
     stream.queue = page.items.filter(it => it.id && it.blogger?.platform === stream.plat && (!handle || it.blogger.handle === handle));
   }
   async function loadSeg(feed) {
-    if (!feed || feed.loading || feed.stale) return;
-    const epoch = dataEpoch;
+    if (!feed || feed.loading || feed.stale || blRequest || blFailure) return;
+    const epoch = dataEpoch, version = blVersion;
     feed.loading = true; feed.error = false;
     const fresh = [];
     try {
@@ -851,9 +868,10 @@
         const pending = feed.streams.filter(pendingBlPage);
         if (pending.length) {
           const results = await Promise.allSettled(pending.map(s => loadBlPage(s, epoch, feed.person)));
-          if (epoch !== dataEpoch) return;
+          if (epoch !== dataEpoch || version !== blVersion) return;
           if (results.some(r => r.status === 'rejected' && r.reason instanceof StaleBuild)) { feed.stale = true; break; }
-          if (results.some(r => r.status === 'rejected')) { feed.error = true; break; }
+          const failed = results.find(r => r.status === 'rejected');
+          if (failed) { feed.error = bloggerFailure(failed.reason); break; }
           continue;
         }
         const next = feed.streams.reduce((best, s) => s.queue.length && (!best || L.comparePosts(s.queue[0], best.queue[0]) < 0) ? s : best, null);
@@ -866,7 +884,7 @@
     } finally {
       feed.loading = false;
     }
-    if (epoch !== dataEpoch) return;
+    if (epoch !== dataEpoch || version !== blVersion) return;
     feed.rows.push(...fresh);
     if (feed === blFeed) {
       appendBlRows(fresh);
@@ -895,27 +913,72 @@
     $('#platChips .on')?.focus({preventScroll: true});
   }
   async function ensureBloggers() {
-    if (!meta || bloggers) return;
+    if (!meta) return;
+    if (blRequest) return blRequest;
+    if (!bloggers) return loadBloggerIndex();
+    if (blFeed?.stale && currentView() === 'blogger') updateBlFoot(blFeed);
+  }
+  function loadBloggerIndex(refresh = false, manual = false) {
+    if (!meta || blRequest) return blRequest;
     const epoch = dataEpoch;
-    if (blRequest?.epoch === epoch) return blRequest.promise;
-    $('#blFoot').innerHTML = '<div class="load-hint" role="status">正在加载…</div>';
-    const promise = (async () => {
+    // One cache-bypassing attempt per visit, shared by the active filters and account.
+    if (refresh && !manual) blRecoveryUsed = true;
+    blFailure = null;
+    blObs?.disconnect();
+    $('#blFoot').innerHTML = blLoading;
+    const previous = blVersion || meta;
+    async function fetchIndex(fresh) {
+      const snapshot = fresh ? await getJSON('meta.json', true, FIND_TIMEOUT) : previous;
+      if (epoch !== dataEpoch) return null;
+      const data = await readBloggerJSON('bloggers.json', epoch, FIND_TIMEOUT, false, snapshot, fresh || manual || epoch > 0);
+      if (!Array.isArray(data.platforms) || !Array.isArray(data.items)) throw new Error('Invalid blogger index');
+      return {snapshot, data};
+    }
+    blRequest = (async () => {
+      let result;
       try {
-        const data = await readBloggerJSON('bloggers.json', epoch);
-        if (epoch !== dataEpoch) return;
-        if (!Array.isArray(data.platforms) || !Array.isArray(data.items)) throw new Error('Invalid blogger index');
-        bloggers = data;
-        remember(bloggers.items);
-        if (plat !== 'all' && !platOf(plat)) { plat = 'all'; person = null; blProfileBack = null; }
-        renderBloggers();
+        try { result = await fetchIndex(refresh); }
+        catch (e) {
+          if (!(e instanceof StaleBuild) || epoch !== dataEpoch || refresh || blRecoveryUsed || currentView() !== 'blogger') throw e;
+          blRecoveryUsed = refresh = true;
+          result = await fetchIndex(true);
+        }
       } catch (e) {
-        if (epoch === dataEpoch) $('#blFoot').innerHTML = blErrorHTML(e instanceof StaleBuild);
+        if (epoch === dataEpoch) {
+          blFailure = bloggerFailure(e);
+          $('#blFoot').innerHTML = blErrorHTML(blFailure, blFailure !== 'stale');
+        }
       } finally {
-        if (blRequest?.epoch === epoch) blRequest = null;
+        if (epoch === dataEpoch) blRequest = null;
       }
+      if (epoch !== dataEpoch || !result) return;
+      const {snapshot, data} = result;
+      const changed = previous.built_at !== snapshot.built_at || previous.blogger_revision !== snapshot.blogger_revision;
+      const scrollTop = changed ? 0 : $('#view-blogger .sub').scrollTop;
+      const resume = !changed && refresh && blFeed?.stale ? blFeed : null;
+      if (changed) {
+        // Direct detail lookups can cache posts from pages the list never rendered.
+        for (const [id, it] of items) if (it.kind === 'post') items.delete(id);
+        idIndex = null;
+        bloggerFeeds.clear();
+        if (blProfileBack) blProfileBack.scrollTop = 0;
+      } else if (refresh) {
+        // A fresh read of the same version can continue from its verified pages.
+        for (const [key, feed] of bloggerFeeds) {
+          if (feed.loading) bloggerFeeds.delete(key);
+          else feed.stale = feed.error = false;
+        }
+      }
+      if (changed || !blVersion) blVersion = snapshot;
+      blFresh = refresh || blFresh;
+      bloggers = data;
+      remember(bloggers.items);
+      if (plat !== 'all' && !platOf(plat)) { plat = 'all'; person = null; blProfileBack = null; }
+      renderBloggers(scrollTop);
+      if (resume === blFeed && currentView() === 'blogger') loadSeg(blFeed);
+      if (manual && changed && currentView() === 'blogger') toast('有新内容，已更新。');
     })();
-    blRequest = {epoch, promise};
-    return promise;
+    return blRequest;
   }
 
   /* ---------- 热搜（底栏，替换原历史页） ---------- */
@@ -1055,7 +1118,11 @@
       history.replaceState({home: true}, '', location.pathname + location.search);
     }
     if (name === 'channels') { spyChannels(); syncCardFavs(); requestAnimationFrame(() => syncChBar(true)); }
-    if (name === 'blogger') { ensureBloggers(); syncCardFavs(); }
+    if (name === 'blogger') {
+      if (prev !== 'blogger' && !blRequest) blRecoveryUsed = false;
+      ensureBloggers();
+      syncCardFavs();
+    }
     if (name === 'hot') renderHot();
     if (name === 'favorites') mountFeature(name);
     if (name === 'brief') mountFeature(name);
@@ -1063,9 +1130,11 @@
   }
 
   /* ---------- 正文（整页）与返回原位 ---------- */
-  function captureScroll() {
+  let pendingBriefBack = null;
+  function captureScroll(briefCard) {
     const root = $('#channelRoot');
     const st = {view: currentView(), mode, search: $('#search-panel').classList.contains('on')};
+    if (briefCard) st.brief = briefCard;
     st.bannersX = $$('.banner-rail').map(c => c.scrollLeft);
     st.pagerY = root.scrollTop;
     st.epoch = dataEpoch; st.chSlug = channels()[curCh]?.slug;
@@ -1075,6 +1144,10 @@
   }
   function restoreScroll(st) {
     if (!st) return;
+    if (st.brief && currentView() === 'brief') {
+      mounted.brief?.restore?.(st.brief);
+      return;
+    }
     if (st.view && currentView() !== st.view) showView(st.view, true);
     if (st.epoch !== undefined && st.epoch !== dataEpoch && st.view === 'channels') {
       // 看正文时数据换了一版（频道数、条目位置都可能变）：旧像素和轮播下标不可信，回到原来那个频道的开头
@@ -1382,7 +1455,7 @@
     const myNav = ++navSeq;
     searchOpenSeq = opts.fromSearch ? seq : null;
     // 进入 await 之前先记下返回位置：调用方（如搜索）可能紧接着就把自己的层收起来
-    const ret = !opts.fromPop && !(articleOpen && articleId === id) ? (articleOpen ? returnState : captureScroll()) : null;
+    const ret = !opts.fromPop && !(articleOpen && articleId === id) ? (articleOpen ? returnState : captureScroll(opts.briefCard)) : null;
     const epoch = dataEpoch;
     const proof = meta?.legacy_bbc;
     const legacy = opts.deepLink && legacyBbcIds.has(id) && proof?.decisions && Object.prototype.hasOwnProperty.call(proof.decisions, id);
@@ -1443,6 +1516,7 @@
   function closeArticle(opts = {}) {
     openSeq++; navSeq++;               // 离开详情：在途的打开（如「下一条」、慢深链）一律作废
     if (!articleOpen) {
+      if (pendingBriefBack) return;
       if (!opts.fromPop && (L.parseItemHash(location.hash) || (history.state && history.state.article))) {
         history.replaceState({home: true}, '', location.pathname + location.search);
       }
@@ -1454,6 +1528,12 @@
     $('#articleView').classList.remove('on');
     $('#articleView').style.transition = '';
     $('#articleView').style.transform = '';
+    // 两个关闭按钮等回退落定再恢复，避免 popstate 把刚恢复的列表重画。
+    if (!opts.fromPop && returnState?.brief && currentView() === 'brief' && history.state?.article) {
+      pendingBriefBack = returnState;
+      history.back();
+      return;
+    }
     restoreScroll(returnState);
     if (!opts.fromPop) {
       if (history.state && history.state.article) history.back();
@@ -1477,7 +1557,21 @@
     })) : []);
     const {sources, generated_at} = healthSnapshot;
     const rows = H.subscriptionRows(sources, unavailable);
+    const query = $('#subQuery')?.value || '';
     $('#healthBody').innerHTML = H.subscriptionGroupsHTML(rows, now, H.snapshotFreshness(generated_at, now) !== 'fresh');
+    const input = $('#subQuery');
+    const filter = () => {
+      $('#subResults').innerHTML = H.subscriptionListHTML(rows, now, input.value);
+    };
+    input.value = query;
+    if (query) filter();
+    input.oninput = event => { if (!event.isComposing) filter(); };
+    input.addEventListener('compositionend', filter);
+    $('#subClear').onclick = () => {
+      input.value = '';
+      filter();
+      input.focus();
+    };
     healthSnapshot.counts = {sources: rows.sources.length, bloggers: rows.bloggers.length};
     updateHealthFreshness();
   }
@@ -1535,6 +1629,7 @@
   function closePanel() {
     const dialog = $('#healthView');
     if (dialog.open) dialog.close();
+    if (dialog.dataset.page === 'subs') $('#healthBody').replaceChildren();
     ++healthLoad; healthSnapshot = null;
   }
   function leaveHealth() {
@@ -1542,6 +1637,8 @@
     else { closePanel(); history.replaceState({home: true}, '', location.pathname + location.search); }
   }
   window.addEventListener('popstate', e => {
+    const briefBack = pendingBriefBack;
+    pendingBriefBack = null;
     openSeq++; navSeq++;               // 浏览器前进/后退：先作废在途的详情打开；要打开详情的分支下面会重新开
     const panel = panelOfHash(location.hash);
     if (panel) { openPanel(panel, true); return; }
@@ -1554,6 +1651,10 @@
       const wasArticle = articleOpen;
       if (articleOpen) closeArticle({fromPop: true});
       const targetDate = briefRoute.date || st.date || null;
+      if (briefBack && currentView() === 'brief' && (!targetDate || targetDate === briefBack.brief.date)) {
+        restoreScroll(briefBack);
+        return;
+      }
       if (wasArticle && currentView() === 'brief' && (!targetDate || mounted.brief?.getSelectedDate?.() === targetDate)) return;
       openBrief(targetDate, {fromPop: true});
     } else if (/^#\/more\//.test(location.hash)) {
@@ -1587,11 +1688,12 @@
     }
     if (seq !== refreshSeq) return;  // 更早发起的检查不能倒写 meta，也不能重置新列表
     const changed = !meta || fresh.publication_id !== meta.publication_id || fresh.built_at !== meta.built_at || fresh.blogger_revision !== meta.blogger_revision;
-    const recover = currentView() === 'blogger' && (!bloggers || blFeed?.stale || blFeed?.error);
+    const recover = currentView() === 'blogger' && (!bloggers || blFeed?.stale || blFeed?.error || blFailure);
     if (changed || recover) {
       const idxSlug = channels()[curCh]?.slug, epoch = ++dataEpoch;
       openSeq++; abortPendingFinds();
       items.clear(); idIndex = null; bloggers = null; bloggerFeeds.clear(); blFeed = null; blObs?.disconnect();
+      blRequest = blVersion = blFailure = null; blFresh = blRecoveryUsed = false;
       $('#blRows').replaceChildren(); $('#platChips').replaceChildren(); $('#blProfile').hidden = true; $('#blFoot').replaceChildren();
       if (blProfileBack) blProfileBack.scrollTop = 0;
       hotIndex = null; Object.keys(hotDays).forEach(k => delete hotDays[k]);
@@ -2216,8 +2318,8 @@
     const day = t.closest('#hotDates [data-hot-day]');
     if (day) { pickHotDay(day.dataset.hotDay); return; }
     const r = t.closest('[data-retry]'); if (r) { ch[r.dataset.retry].error = null; loadMore(r.dataset.retry); return; }
-    if (t.closest('[data-bl-refresh]')) { doRefresh(); return; }
-    if (t.closest('[data-bl-retry]')) { if (blFeed) loadSeg(blFeed); else ensureBloggers(); return; }
+    if (t.closest('[data-bl-refresh]')) { loadBloggerIndex(true, true); return; }
+    if (t.closest('[data-bl-retry]')) { if (blFailure) loadBloggerIndex(false, true); else loadSeg(blFeed); return; }
     if (t.closest('[data-bl-back]')) { leaveBlProfile(); return; }
     const bm = t.closest('[data-bl-menu]'); if (bm) { openMenu(bm.closest('.tweet'), bm); return; }
     const pl = t.closest('#platChips [data-plat]'); if (pl) { pickPlat(pl.dataset.plat); return; }

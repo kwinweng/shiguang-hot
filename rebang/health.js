@@ -253,12 +253,27 @@
     const warn = [damaged ? '部分数据缺损。' : '', stale ? '这份状态不是最新的，可能和现在不一致。' : ''].filter(Boolean)
       .map(t => `<p class="health-data-warning" role="status">${t}</p>`).join('');
     return `${stats}${warn}
-      ${subGroupHTML('sources', '订阅的来源', sources, now, '还没有订阅来源。')}
-      ${subGroupHTML('bloggers', '订阅的博主', bloggers, now, '还没有订阅博主。')}`;
+      <div class="search-bar">
+        <input id="subQuery" aria-label="搜索来源或博主" placeholder="搜索来源或博主" autocomplete="off" spellcheck="false">
+        <button type="button" class="cancel" id="subClear">清除</button>
+      </div>
+      <div id="subResults">${subscriptionListHTML({sources, bloggers}, now)}</div>`;
+  }
+
+  function subscriptionListHTML({sources, bloggers}, now, query = '') {
+    const term = query.trim().toLowerCase();
+    if (term) {
+      const matches = row => row.name.toLowerCase().includes(term);
+      sources = sources.filter(matches);
+      bloggers = bloggers.filter(matches);
+      if (!sources.length && !bloggers.length) return '<p class="sub-empty" role="status">没找到，请清除搜索内容。</p>';
+    }
+    return subGroupHTML('sources', '订阅的来源', sources, now, term ? '没有匹配的来源。' : '还没有订阅来源。') +
+      subGroupHTML('bloggers', '订阅的博主', bloggers, now, term ? '没有匹配的博主。' : '还没有订阅博主。');
   }
 
   const api = {healthSections, elapsed, snapshotFreshness, healthHTML, statsHTML, toneOf, timeMs: date,
-    subscriptionRows, subscriptionsHTML, subscriptionGroupsHTML, SUB_LABELS};
+    subscriptionRows, subscriptionsHTML, subscriptionGroupsHTML, subscriptionListHTML, SUB_LABELS};
   if (node) module.exports = api;
   else root.RebangHealth = api;
 })(typeof window !== 'undefined' ? window : globalThis);

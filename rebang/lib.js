@@ -87,7 +87,7 @@
   /** 卡片摘要：去掉开头裸露的链接（TG 频道常把原文链接放在第一行），正文页仍显示完整内容 */
   function cardText(t) { return String(t || '').replace(/^(?:\s*https?:\/\/\S+)+\s*/, ''); }
   // Stable source IDs also identify old browser snapshots. Contract parity is tested.
-  const WEB_SOURCES = new Set('bbc-world guardian-world cna-world france24-en dw-world npr-world google-blog openai-blog github-blog apple-newsroom android-authority macrumors github-trending selfhst itsfoss of-dollars-and-data liberty-street-economics conversable-economist chattymoney pekingnology net-interest'.split(' '));
+  const WEB_SOURCES = new Set('bbc-world guardian-world cna-world france24-en dw-world npr-world google-blog openai-blog github-blog apple-newsroom android-authority macrumors github-trending selfhst itsfoss of-dollars-and-data liberty-street-economics conversable-economist chattymoney pekingnology net-interest mit-news-ai ieee-spectrum nasa-earth'.split(' '));
   function isWebNews(item) { return item.kind === 'news' && WEB_SOURCES.has(item.source_id); }
   // Keep the character classes in sync with rebang/chinese_news.py.
   const GATE_SPACE = '\t-\r\x1c-\x20\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff';
@@ -878,6 +878,18 @@
     return typeof value === 'string' && value.trim() ? format(value) : '';
   }
   function hasMetric(v) { return Number.isInteger(v) && v >= 0; }
+  const PREVIEW_BLOGS = new Set(['codingnow', '1q43', 'biaodianfu', 'sean-goedecke']);
+  function previewSource(item, b) {
+    if (item.kind !== 'post' || b.platform !== 'blog' || !PREVIEW_BLOGS.has(b.handle)) return '';
+    const tag = '<span class="tag">仅预览</span>';
+    const url = item.chinese_release === true && safeHttpUrl(item.url);
+    if (!url || url !== item.url || /[\\\x00-\x1f\x7f]/.test(url)) return tag;
+    try {
+      const parsed = new URL(url);
+      if (parsed.username || parsed.password || parsed.port === '0') return tag;
+    } catch { return tag; }
+    return tag + ' <a class="q-open" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">读原文</a>';
+  }
   function postRowHTML(item, platformName) {
     const b = item.blogger || {};
     const telegram = b.platform === 'telegram';
@@ -942,9 +954,10 @@
     const actBar = `<div class="act-bar${slim ? ' slim' : ''}">${telegram ? `<div class="act-group-l">${tgReplyBtn}</div>` : `<div class="act-group-l">${metrics}${extraReplyBtn}</div>`}${cardActionButtonsHTML()}</div>`;
     const videoNote = tg.video_unavailable ? '<span class="bl-video-note">视频 · 前往电报观看</span>' : '';
     const label = (telegram || platformName) && bloggerPlatformLabel(b.platform, platformName);
+    const source = [esc(label), previewSource(item, b)].filter(Boolean).join(' · ');
     const when = postTime(item.published_at, fmtWhen);
     return `<article class="tweet brow${th || grid || hasQuoteMedia ? '' : ' noimg'}${breathe ? ' breathing-card' : ''}${telegram ? ' tg-post' : ''}" data-id="${esc(item.id)}"${platKey ? ` data-ch="${esc(platKey)}"` : ''}>${face}<div class="b-main">
-      <div class="bl-who"><div class="bl-who-l"><span class="bl-who-name">${who}${b.verified ? `<span class="blue" title="认证">${ICO.check}</span>` : ''}</span>${label ? `<span class="bl-platform">${esc(label)}</span>` : ''}</div><div class="bl-who-r">${headMt}${when ? `<time datetime="${esc(item.published_at)}">${esc(when)}</time>` : ''}<button type="button" class="bl-more" data-bl-menu aria-label="帖子菜单">${icon('more')}</button></div></div>
+      <div class="bl-who"><div class="bl-who-l"><span class="bl-who-name">${who}${b.verified ? `<span class="blue" title="认证">${ICO.check}</span>` : ''}</span>${source ? `<span class="bl-platform">${source}</span>` : ''}</div><div class="bl-who-r">${headMt}${when ? `<time datetime="${esc(item.published_at)}">${esc(when)}</time>` : ''}<button type="button" class="bl-more" data-bl-menu aria-label="帖子菜单">${icon('more')}</button></div></div>
       <div class="bl-content"><div>${main}</div>${th}</div>${grid}${videoNote}${quote}${tgStats}${hotCmt}${actBar}</div></article>`;
   }
   /** 详情插槽 · 媒体：推特等用 blogger.media，电报用 tg.media；文章类和电报没有媒体时用封面（正文块里已有同一张就不放） */
