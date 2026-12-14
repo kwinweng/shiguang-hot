@@ -46,6 +46,7 @@ WS = re.compile(r'\s+')
 # 现有正文已经够长就不再联网；抽出的文字至少要比摘要多这么多才替换。
 HAVE_BODY_CHARS = 800
 MIN_BODY_CHARS = 400
+MIN_PROSE_CHARS = 250
 MIN_GAIN_CHARS = 200
 MAX_FETCH_PER_RUN = 40
 FAIL_TTL_HOURS = 24
@@ -141,6 +142,57 @@ def _drop_chattymoney_widgets(main):
         profile.decompose()
 
 
+# IEEE Spectrum (RebelMouse) splits many posts across multiple <article> blocks where
+# article[0] only contains the headline/subheadline/read-time/author-bio/hero-caption chrome
+# and article[1] carries the actual story inside .body-description.
+_IEEE_SPECTRUM_HOSTS = frozenset({'spectrum.ieee.org', 'www.spectrum.ieee.org'})
+_IEEE_SPECTRUM_WIDGETS = (
+    '.around-the-web',
+    '.ieee-inbody-related',
+    '.post-pager',
+    '.js-listicle-pager',
+    '.all-related-sections',
+    '.widget__headline',
+    '.widget__subheadline',
+    '.social-author',
+    '.social-date',
+    '.time-to-read',
+    '.like-button',
+    '.snark-line',
+    '.minibios-group',
+    '.photo-caption',
+    '.photo-credit',
+    '.tags',
+    '.widget__shares',
+    '.share-panel',
+    '[class*="rblad-"]',
+)
+_META_CHROME_RE = re.compile(
+    r'\b(?:subheadline|subtitle|standfirst|dek|byline|author[-_]?bio|minibios?|'
+    r'snark[-_]?line|time[-_]?to[-_]?read|read(?:ing)?[-_]?time|'
+    r'photo[-_]?caption|image[-_]?caption|media[-_]?caption|'
+    r'photo[-_]?credit|image[-_]?credit|media[-_]?photo[-_]?credit)\b',
+    re.I,
+)
+_READ_TIME_RE = re.compile(r'^(?:\d+\s*(?:min(?:ute)?s?\s*read|分钟阅读))$', re.I)
+
+
+def _prepare_ieee_spectrum(work, url=''):
+    for widget in work.select(', '.join(_IEEE_SPECTRUM_WIDGETS)):
+        if not getattr(widget, 'decomposed', False):
+            widget.decompose()
+    for img in work.find_all('img'):
+        if getattr(img, 'decomposed', False):
+            continue
+        runner_src = (img.get('data-runner-src') or '').strip()
+        resolved = urljoin(url, runner_src) if runner_src else ''
+        if urlsplit(resolved).scheme in ('http', 'https'):
+            data_src = (img.get('data-src') or '').strip()
+            src = (img.get('src') or '').strip()
+            if urlsplit(data_src).scheme not in ('http', 'https') and urlsplit(src).scheme not in ('http', 'https'):
+                img['data-src'] = resolved
+
+
 def _drop_publisher_widgets(work, url):
     host = urlsplit(url).hostname
     if host in ('channelnewsasia.com', 'www.channelnewsasia.com'):
@@ -153,6 +205,8 @@ def _drop_publisher_widgets(work, url):
         main = work.select_one('body > main.cm-single:has(> .entry-content.wp-block-post-content)')
         if main:
             _drop_chattymoney_widgets(main)
+    elif host in _IEEE_SPECTRUM_HOSTS:
+        _prepare_ieee_spectrum(work, url)
 
 
 def _text_len(node):
@@ -180,14 +234,36 @@ def _score(node):
     return score
 
 
+def _in_chrome_landmark(node):
+    return any(anc.name in ('nav', 'footer', 'aside', 'header') for anc in node.parents)
+
+
+def _ieee_spectrum_root(soup):
+    candidates = [
+        node for node in soup.select('article .body-description, .body-description')
+        if _text_len(node) >= 200 and _link_density(node) < 0.5 and not _in_chrome_landmark(node)
+    ]
+    if candidates:
+        return max(candidates, key=_score)
+    # RebelMouse article shell with no usable .body-description (e.g. header/bio/caption only).
+    if soup.select_one('article.image-article, .widget__headline, .widget__body, .body-description'):
+        return None
+    return _best_root(soup)
+
+
 def _best_root(soup):
     for sel in CANDIDATE_SEL:
-        for node in soup.select(sel):
-            if _text_len(node) >= 200 and _link_density(node) < 0.5:
-                return node
+        candidates = [
+            node for node in soup.select(sel)
+            if _text_len(node) >= 200 and _link_density(node) < 0.5 and not _in_chrome_landmark(node)
+        ]
+        if candidates:
+            return max(candidates, key=_score)
     body = soup.body or soup
     best, best_score = None, 0
     for node in body.find_all(['div', 'section', 'article']):
+        if _in_chrome_landmark(node):
+            continue
         s = _score(node)
         if s > best_score:
             best, best_score = node, s
@@ -564,30 +640,102 @@ def extract_html(html, url=''):
         return None
 
 
+def _is_meta_chrome_tag(tag):
+    if tag.name in ('h1', 'figcaption'):
+        return True
+    attrs = ' '.join((tag.get('class') or []) + [tag.get('id') or ''])
+    return bool(attrs and _META_CHROME_RE.search(attrs))
+
+
+def _prose_text_len(node):
+    parts = []
+
+    def walk(el):
+        for child in el.children:
+            if isinstance(child, Comment):
+                continue
+            name = getattr(child, 'name', None)
+            if name is None:
+                text = WS.sub(' ', str(child)).strip()
+                if text and not _READ_TIME_RE.match(text):
+                    parts.append(text)
+            elif not _is_meta_chrome_tag(child):
+                walk(child)
+
+    walk(node)
+    return len(' '.join(parts))
+
+
+def _looks_like_read_time_pseudo_blocks(blocks):
+    """Detect header/read-time/bio/hero-caption-only blocks even without DOM class cues."""
+    if not blocks or not any(b.get('type') == 'p' and _READ_TIME_RE.match((b.get('text') or '').strip()) for b in blocks):
+        return False
+    prose_chars = 0
+    hero_img_seen = False
+    hero_caption_skipped = False
+    for b in blocks:
+        btype = b.get('type')
+        if btype == 'img':
+            hero_img_seen = True
+            continue
+        if btype == 'h':
+            continue
+        if btype in ('ul', 'ol'):
+            prose_chars += sum(len(t) for t in b.get('items') or [])
+            continue
+        text = (b.get('text') or '').strip()
+        if not text or _READ_TIME_RE.match(text):
+            continue
+        if hero_img_seen and not hero_caption_skipped:
+            hero_caption_skipped = True
+            continue
+        prose_chars += len(text)
+    return prose_chars < MIN_PROSE_CHARS
+
+
+def _looks_like_pseudo_body(target, blocks):
+    """Reject header/read-time/author-bio/hero-caption shells that lack real article prose."""
+    if _prose_text_len(target) < MIN_PROSE_CHARS:
+        return True
+    return _looks_like_read_time_pseudo_blocks(blocks)
+
+
 def _extract_html(html, url, *, finance_tables=True):
     if not html or not str(html).strip():
         return None
     soup = BeautifulSoup(html, 'lxml')
     telegraph = is_telegraph_url(url)
+    host = urlsplit(url or '').hostname
+    ieee_spectrum = host in _IEEE_SPECTRUM_HOSTS
     if not telegraph and _has_paid_audience(soup):
         raise _PaidPreview
     for tag in soup.find_all(['script', 'style', 'noscript']):
         tag.decompose()
-    root = (soup.select_one('article.tl_article_content, article#_tl_editor') if telegraph else None) or _best_root(soup)
-    if root is None:
-        return None
+    if telegraph:
+        root = soup.select_one('article.tl_article_content, article#_tl_editor') or _best_root(soup)
+    elif ieee_spectrum:
+        root = _ieee_spectrum_root(soup)
+    else:
+        root = _best_root(soup)
     if not telegraph:
         # Publishers can render the paywall below <article>, not inside it.
         # Inspect the full article/main scope while excluding page chrome and quotations.
-        scope = root.find_parent(['main', 'article']) or root.find_parent(attrs={'role': 'main'}) or soup.body or soup
+        if root is None:
+            scope = soup.body or soup
+        elif ieee_spectrum:
+            scope = root.find_parent('main') or root.find_parent(attrs={'role': 'main'}) or soup.body or soup
+        else:
+            scope = root.find_parent(['main', 'article']) or root.find_parent(attrs={'role': 'main'}) or soup.body or soup
         probe = BeautifulSoup(str(scope), 'lxml')
         for tag in probe.select('nav, footer, [role="navigation"], [role="contentinfo"], blockquote, q'):
             tag.decompose()
         if probe.select(_PAYWALL_DOM_SEL) or _has_paid_cue(probe.get_text(' ', strip=True)):
             raise _PaidPreview
+    if root is None:
+        return None
     work = BeautifulSoup(str(root), 'lxml')
     _drop_publisher_widgets(work, url or '')
-    use_tables = finance_tables and urlsplit(url).hostname in ('chattymoney.com', 'www.chattymoney.com')
+    use_tables = finance_tables and host in ('chattymoney.com', 'www.chattymoney.com')
     _drop_noise(work, finance_tables=use_tables)
     if telegraph:   # 标题、署名（频道名）详情页已单独显示，不在正文里重复
         for tag in work.find_all(['h1', 'address']):
@@ -595,13 +743,15 @@ def _extract_html(html, url, *, finance_tables=True):
     target = work.body or work
     blocks = html_blocks(str(target), base_url=url, parse_table=parse_finance_table if use_tables else None)
     blocks, _ = _clean_extracted_blocks(blocks)
-    if urlsplit(url or '').hostname == 'libertystreeteconomics.newyorkfed.org':
+    if host == 'libertystreeteconomics.newyorkfed.org':
         # 只清新抓的页面；已缓存的正文不动，否则译文缓存键会变、整篇要重新付费翻译（旧译文由 site_item 清）。
         blocks = [{**b, 'text': strip_liberty_citation(b['text'])} if b['type'] == 'p' else b for b in blocks]
         blocks = [b for b in blocks if b['type'] != 'p' or b['text']]
     # 去掉极小的追踪图后若几乎没字，失败
     body = blocks_text(blocks).strip()
     if len(body) < MIN_BODY_CHARS:
+        return None
+    if _looks_like_pseudo_body(target, blocks):
         return None
     if _looks_like_gate(soup, body):
         return None
@@ -653,6 +803,8 @@ def _apply_hit(item, hit):
         return False
     blocks = without_invalid_table_metadata(hit.get('blocks'))
     if blocks:
+        if _looks_like_read_time_pseudo_blocks(blocks):
+            return False
         cleaned_blocks, changed = _clean_extracted_blocks(blocks)
         if changed:
             blocks = cleaned_blocks
@@ -698,6 +850,8 @@ def apply_extraction(items, cache_dir, *, fetch=False, http_get=None, now=None, 
             item['web_body_source'] = 'paid_preview'
             continue
         hit = cache.get(url) if url else None
+        if hit and hit.get('ok') and _looks_like_read_time_pseudo_blocks(hit.get('blocks')):
+            hit = None
         if web and hit and hit.get('ok') and not hit.get('paid_checked') and _has_paid_cue(hit.get('body')):
             hit = {'url': url, 'ok': False, 'error': 'paid_preview', 'fetched_at': iso}
             cache.put(url, hit)

@@ -469,3 +469,286 @@ def test_bibtex_value_validator_linear_time_on_malformed_hash_concatenation():
     assert '@article' not in stripped
     assert 'How to cite this post' not in stripped
     assert 'corporate bond spreads' in stripped
+
+
+IEEE_URL = 'https://spectrum.ieee.org/synthetic-grid-story'
+IEEE_P1 = (
+    'Engineers deployed a modular solar microgrid across twelve rural clinics last quarter, '
+    'replacing diesel generators that frequently failed during seasonal supply shortages.'
+)
+IEEE_P2 = (
+    'Field telemetry showed voltage stability stayed within two percent during peak evening demand, '
+    'while battery inverters shifted surplus midday generation to cold-storage units automatically.'
+)
+IEEE_P3 = (
+    'Local technicians trained under the seed program now operate and repair the distribution feeders '
+    'without waiting for imported spare boards or remote contractors.'
+)
+
+IEEE_HEADER_ARTICLE = """
+<article class="clearfix image-article sm-mb-1 quality-HD post-999001">
+  <div class="row px10"><div class="rm-col-center col"><div class="widget__body clearfix">
+    <div class="all-related-sections"><a href="/topic/energy">Energy</a> News</div>
+    <h1 class="widget__headline h1">Modular Microgrids Keep Rural Clinics Running</h1>
+    <div class="widget__subheadline"><p>Seed grants helped local engineers replace unreliable diesel generators</p></div>
+    <div class="social-author clearfix"><a href="/u/alex">Alex Rivera</a></div>
+    <div class="social-date">12 Dec 2026</div>
+    <div class="time-to-read">6 min read</div>
+    <div class="like-button"></div>
+    <div class="snark-line"><div class="minibios-group"><p>Alex Rivera is a contributing editor covering power systems, microgrids, and rural engineering programs.</p></div></div>
+    <div class="widget__media"><img src="https://spectrum.ieee.org/media-library/hero.jpg" alt="Technicians beside solar panels"></div>
+    <div class="photo-caption"><p>Engineers inspect inverter cabinets outside the clinic courtyard after connecting the solar array to the local feeder line during commissioning tests.</p></div>
+    <div class="photo-credit">Grid Labs</div>
+  </div></div></div>
+</article>
+"""
+
+IEEE_BODY_INNER = f"""
+<div class="body-description">
+  <p>{IEEE_P1}</p>
+  <div class="rblad-ieee_in_content"><span>Sponsored slot</span></div>
+  <h2>Grid Stability in Practice</h2>
+  <p>{IEEE_P2}</p>
+  <p class="shortcode-media shortcode-media-rebelmouse-image">
+    <img class="rm-shortcode rm-lazyloadable-image"
+         data-runner-src="https://spectrum.ieee.org/media-library/inverter-rack.jpg?width=980"
+         src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800'%3E%3C/svg%3E"
+         width="1200" height="800" alt="Inverter rack diagram">
+    <span class="media-caption">Battery inverter cabinets installed at the pilot clinic.</span>
+  </p>
+  <p class="ieee-inbody-related">RELATED: Earlier Pilot Tests in Mountain Villages</p>
+  <p>{IEEE_P3}</p>
+  <div class="around-the-web">
+    <div class="from-your-site__headline">From Your Site Articles</div>
+    <div class="around-the-web__headline">Related Articles Around the Web</div>
+    <a href="/other">Another Story</a>
+  </div>
+</div>
+"""
+
+IEEE_SPLIT_HTML = f"""<!doctype html><html><head><title>Modular Microgrids - IEEE Spectrum</title></head><body>
+{IEEE_HEADER_ARTICLE}
+<article class="clearfix image-article sm-mb-1 quality-HD post-999001">
+  <div class="row px10"><div class="rm-col-center col"><div class="widget__body clearfix">
+    <div class="body js-expandable">{IEEE_BODY_INNER}</div>
+    <div class="tags"><a href="/tag/microgrid">microgrid</a> <a href="/tag/energy">energy</a></div>
+  </div></div></div>
+</article>
+<article class="clearfix image-article post-999001">
+  <div class="widget__body"><p>Alex Rivera is a contributing editor covering power systems.</p></div>
+</article>
+<article class="clearfix image-article post-888002">
+  <div class="widget__body"><h3>Unrelated Teaser</h3><p>3 min read</p></div>
+</article>
+</body></html>"""
+
+IEEE_COMBINED_HTML = f"""<!doctype html><html><head><title>Modular Microgrids - IEEE Spectrum</title></head><body>
+<article class="clearfix image-article sm-mb-1 quality-HD post-999001">
+  <div class="row px10"><div class="rm-col-center col"><div class="widget__body clearfix">
+    <h1 class="widget__headline h1">Modular Microgrids Keep Rural Clinics Running</h1>
+    <div class="widget__subheadline"><p>Seed grants helped local engineers replace unreliable diesel generators</p></div>
+    <div class="time-to-read">7 min read</div>
+    <div class="photo-caption"><p>Hero photo caption that belongs to the page header.</p></div>
+    <div class="photo-credit">Grid Labs</div>
+    <div class="body js-expandable">{IEEE_BODY_INNER}</div>
+    <div class="tags"><a href="/tag/microgrid">microgrid</a></div>
+  </div></div></div>
+</article>
+</body></html>"""
+
+
+def test_ieee_spectrum_split_and_combined_articles_extract_clean_body_and_lazy_images():
+    for label, html in (('split', IEEE_SPLIT_HTML), ('combined', IEEE_COMBINED_HTML)):
+        got = extract_html(html, IEEE_URL)
+        assert got is not None, label
+        assert got['blocks'] == [
+            {'type': 'p', 'text': IEEE_P1},
+            {'type': 'h', 'level': 2, 'text': 'Grid Stability in Practice'},
+            {'type': 'p', 'text': IEEE_P2},
+            {'type': 'img', 'src': 'https://spectrum.ieee.org/media-library/inverter-rack.jpg?width=980',
+             'alt': 'Inverter rack diagram'},
+            {'type': 'p', 'text': 'Battery inverter cabinets installed at the pilot clinic.'},
+            {'type': 'p', 'text': IEEE_P3},
+        ], label
+        for noise in (
+            '6 min read', '7 min read', 'Alex Rivera is a contributing editor',
+            'Seed grants helped local engineers', 'Grid Labs', 'Sponsored slot',
+            'RELATED:', 'From Your Site Articles', 'Around the Web', 'Unrelated Teaser',
+        ):
+            assert noise not in got['body'], (label, noise)
+
+
+def test_ieee_spectrum_header_only_and_generic_pseudo_body_are_rejected(tmp_path):
+    from tests.rebang_site_testdata import NOW, news
+
+    # 1) IEEE Spectrum RebelMouse shell with only article[0] (header + read time + author bio + hero caption >500 chars).
+    ieee_shell = f'<!doctype html><html><head><title>Header Only - IEEE Spectrum</title></head><body>{IEEE_HEADER_ARTICLE}</body></html>'
+    assert extract_html(ieee_shell, IEEE_URL) is None
+    item = news('ieee-spectrum', 'tech-ai', 1, url=IEEE_URL, title='Modular Microgrids', summary='Short teaser.', body='Short teaser.', lang='en')
+    apply_extraction([item], tmp_path / 'shell', fetch=True, http_get=lambda *_: ieee_shell, now=NOW,
+                     require_full_sources={'ieee-spectrum'})
+    assert item['web_body_source'] == 'unverified_article'
+
+    # 2) Generic host with semantic/class chrome only (headline + subtitle + read-time + author bio + figcaption >500 chars).
+    class_pseudo = """<!doctype html><html><head><title>Chrome Only</title></head><body><article>
+      <h1>Headline That Sounds Like An Article</h1>
+      <p class="subtitle">A subtitle explaining the announcement in one brief sentence.</p>
+      <span class="read-time">6 min read</span>
+      <div class="author-bio"><p>Sam Taylor writes about energy policy, manufacturing supply chains, and electrical engineering standards.</p></div>
+      <figure><img src="https://example.invalid/hero.jpg"><figcaption>Delegates stand beside the prototype turbine during the opening reception in Geneva while engineers explain the demonstration schedule to visitors.</figcaption></figure>
+      <span class="photo-credit">Archive Photo</span>
+    </article></body></html>"""
+    assert extract_html(class_pseudo, 'https://example.invalid/chrome-only') is None
+
+    # 3) Generic host with bare tags (no CSS classes at all) mirroring header + read-time + author-bio + hero-caption pseudo-body.
+    bare_pseudo = """<!doctype html><html><head><title>Bare Chrome Only</title></head><body><article>
+      <h1>Headline Without Any Body Paragraphs</h1>
+      <p>Apps address issues in agriculture and rural power distribution.</p>
+      <p>6 min read</p>
+      <p>Jordan Lee is a contributing editor covering consumer tech, cybersecurity, and power grids.</p>
+      <img src="https://example.invalid/hero.jpg" alt="ceremony">
+      <p>From left: committee chair, project lead, lead engineer, and program director holding award plaques at the closing ceremony announcing the finalists for the annual challenge.</p>
+      <p>Studio Photo</p>
+    </article></body></html>"""
+    assert extract_html(bare_pseudo, 'https://example.invalid/bare-pseudo') is None
+
+
+def test_ieee_spectrum_paywall_and_login_pages_preserve_strict_gate(tmp_path):
+    from tests.rebang_site_testdata import NOW, news
+
+    # 1) Header-only shell + sibling paywall box -> must classify as paid_preview (not too_short).
+    header_paywall = (
+        f'<!doctype html><html><head><title>Members Story - IEEE Spectrum</title></head><body>'
+        f'{IEEE_HEADER_ARTICLE}'
+        '<div class="paywall"><p>Subscribe to continue reading the rest of this article.</p></div>'
+        '</body></html>'
+    )
+    item1 = news('ieee-spectrum', 'tech-ai', 2, url='https://spectrum.ieee.org/members-only-1',
+                 title='Members Story', summary='Brief.', body='Brief.', lang='en')
+    apply_extraction([item1], tmp_path / 'p1', fetch=True, http_get=lambda *_: header_paywall, now=NOW,
+                     require_full_sources={'ieee-spectrum'})
+    assert item1['web_body_source'] == 'paid_preview'
+
+    # 2) Truncated .body-description + sibling paywall outside <article> -> paid_preview.
+    body_paywall = IEEE_SPLIT_HTML.replace(
+        '</body>',
+        '<div class="member-gate"><p>This article is only for paid subscribers. Already a paid subscriber?</p></div></body>',
+    )
+    item2 = news('ieee-spectrum', 'tech-ai', 3, url='https://spectrum.ieee.org/members-only-2',
+                 title='Members Story 2', summary='Brief.', body='Brief.', lang='en')
+    apply_extraction([item2], tmp_path / 'p2', fetch=True, http_get=lambda *_: body_paywall, now=NOW,
+                     require_full_sources={'ieee-spectrum'})
+    assert item2['web_body_source'] == 'paid_preview'
+
+    # 3) Login wall page -> rejected and kept unverified.
+    login_page = '<!doctype html><html><head><title>Sign in - IEEE Spectrum</title></head><body><article><div class="body-description"><p>Please sign in or create an account to read this IEEE Spectrum article. ' + ('Details follow. ' * 30) + '</p></div></article></body></html>'
+    assert extract_html(login_page, 'https://spectrum.ieee.org/login-gated') is None
+
+
+def test_stale_cached_pseudo_body_is_blocked_offline_and_healed_on_fetch(tmp_path):
+    from rebang.extract import ExtractCache
+    from tests.rebang_site_testdata import NOW, news
+
+    stale_blocks = [
+        {'type': 'h', 'level': 1, 'text': 'Modular Microgrids Keep Rural Clinics Running'},
+        {'type': 'p', 'text': 'Seed grants helped local engineers replace unreliable diesel generators'},
+        {'type': 'p', 'text': '6 min read'},
+        {'type': 'p', 'text': 'Alex Rivera is a contributing editor covering power systems and microgrids.'},
+        {'type': 'img', 'src': 'https://spectrum.ieee.org/media-library/hero.jpg'},
+        {'type': 'p', 'text': 'Engineers inspect inverter cabinets outside the clinic courtyard after connecting the solar array to the local feeder line.'},
+        {'type': 'p', 'text': 'Grid Labs'},
+    ]
+    stale_body = '\n\n'.join(b['text'] for b in stale_blocks if 'text' in b)
+    cache = ExtractCache(tmp_path / 'pages.json')
+    cache.put(IEEE_URL, {'url': IEEE_URL, 'ok': True, 'paid_checked': True, 'body': stale_body, 'blocks': stale_blocks})
+    cache.save()
+
+    # Offline pass must NOT publish stale pseudo-body cache.
+    offline = news('ieee-spectrum', 'tech-ai', 4, url=IEEE_URL, title='Modular Microgrids', summary='Short.', body='Short.', lang='en')
+    apply_extraction([offline], tmp_path, fetch=False, now=NOW, require_full_sources={'ieee-spectrum'})
+    assert offline['web_body_source'] == 'unverified_article'
+    assert '6 min read' not in offline['body']
+
+    # Online pass invalidates stale pseudo-body and fetches full article.
+    online = news('ieee-spectrum', 'tech-ai', 4, url=IEEE_URL, title='Modular Microgrids', summary='Short.', body='Short.', lang='en')
+    rep = apply_extraction([online], tmp_path, fetch=True, http_get=lambda *_: IEEE_SPLIT_HTML, now=NOW,
+                           require_full_sources={'ieee-spectrum'})
+    assert rep['fetched'] == 1 and rep['applied'] == 1
+    assert online['web_body_source'] == 'article'
+    assert IEEE_P1 in online['body'] and IEEE_P3 in online['body']
+    assert '6 min read' not in online['body']
+
+
+def test_multi_article_and_sidebar_landmarks_pick_main_story_not_teaser():
+    real_p1 = 'Researchers measured thermal runaway thresholds across forty lithium-iron-phosphate cells under controlled mechanical compression tests in the laboratory. '
+    real_p2 = 'The measurements showed ceramic separators delayed electrolyte venting by nearly nine minutes compared with uncoated baseline assemblies. '
+    real_p3 = 'Safety engineers said the findings can guide pack spacing rules for commercial grid storage installations without increasing module weight.'
+    html = f"""<!doctype html><html><head><title>Battery Safety Study</title></head><body>
+      <div class="site-shell has-sidebar">
+        <aside>
+          <article class="promo-card"><p>{'Editor pick newsletter digest highlighting weekly laboratory highlights and upcoming webinars. ' * 8}</p></article>
+        </aside>
+        <article class="teaser-card">
+          <h2>Brief Teaser Card</h2>
+          <p>{'A short preview card placed above the story with just enough words to cross two hundred characters in total length. ' * 2}</p>
+        </article>
+        <article class="story-main">
+          <h1>Battery Safety Study</h1>
+          <p>{real_p1}</p>
+          <p>{real_p2}</p>
+          <article class="related-card"><p>Related Story: Another Battery Headline</p></article>
+          <p>{real_p3}</p>
+        </article>
+      </div>
+    </body></html>"""
+    got = extract_html(html, 'https://news.example.invalid/battery-study')
+    assert got is not None
+    assert 'ceramic separators delayed electrolyte venting' in got['body']
+    assert 'Editor pick newsletter digest' not in got['body']
+    assert 'Brief Teaser Card' not in got['body']
+    assert 'Related Story:' not in got['body']
+
+
+def test_ieee_spectrum_lazy_image_rejects_unsafe_schemes_and_trackers():
+    html = f"""<!doctype html><html><head><title>Image Safety - IEEE Spectrum</title></head><body>
+    <article class="image-article"><div class="body-description">
+      <p>{IEEE_P1}</p>
+      <p>{IEEE_P2}</p>
+      <img data-runner-src="javascript:alert(1)" src="data:image/svg+xml,%3Csvg/%3E" width="800" height="600">
+      <img data-runner-src="https://spectrum.ieee.org/pixel.gif" src="data:image/svg+xml,%3Csvg/%3E" width="1" height="1">
+      <img data-runner-src="/media-library/relative-diagram.png" src="data:image/svg+xml,%3Csvg/%3E" width="900" height="500" alt="Relative diagram">
+      <p>{IEEE_P3}</p>
+    </div></article></body></html>"""
+    got = extract_html(html, IEEE_URL)
+    assert got is not None
+    imgs = [b for b in got['blocks'] if b['type'] == 'img']
+    assert imgs == [{'type': 'img', 'src': 'https://spectrum.ieee.org/media-library/relative-diagram.png', 'alt': 'Relative diagram'}]
+
+
+def test_existing_news_sources_and_real_read_time_articles_have_zero_regression():
+    prose_a = 'Scientists analyzed twelve years of satellite observations to quantify how coastal vegetation buffers storm surges along low-lying deltas. '
+    prose_b = 'Independent hydrodynamic models reproduced the measured wave attenuation across every tidal basin included in the multi-agency dataset. '
+    prose_c = 'Planners plan to integrate the open-access coastal elevation maps into municipal flood-insurance updates later this year.'
+    sources = (
+        ('https://news.mit.edu/2026/synthetic-ai-study', 'MIT News'),
+        ('https://science.nasa.gov/earth/earth-observatory/synthetic-delta', 'NASA Earth'),
+        ('https://blog.google/technology/ai/synthetic-update/', 'Google Blog'),
+        ('https://openai.com/index/synthetic-research/', 'OpenAI Blog'),
+        ('https://www.bbc.com/news/articles/synthetic123', 'BBC World'),
+    )
+    for url, label in sources:
+        html = f"""<!doctype html><html><head><title>{label}</title></head><body>
+        <div class="layout has-sidebar">
+          <article>
+            <h1>{label} Synthetic Report</h1>
+            <p>5 min read</p>
+            <figure><img src="https://img.example.invalid/fig.jpg" alt="chart"><figcaption>Coastal survey map.</figcaption></figure>
+            <p>{prose_a}</p>
+            <p>{prose_b}</p>
+            <p>{prose_c}</p>
+          </article>
+        </div></body></html>"""
+        got = extract_html(html, url)
+        assert got is not None, label
+        assert [b['type'] for b in got['blocks']] == ['h', 'p', 'img', 'p', 'p', 'p', 'p'], label
+        assert prose_a.strip() in got['body'] and prose_c in got['body'], label
