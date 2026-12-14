@@ -1758,12 +1758,241 @@
       firstImg.removeEventListener('error', done);
     };
   }
+
+  /* ---------- 篇内块级阅读位置记忆（PR-B3：本机 localStorage 跨进程 LRU <=20，100% try/catch，不碰 closeArticle/popstate） ---------- */
+  const READ_POS_EXCLUDE_SEL = '.art-orig, .orig, .quote, .tg-comments, .comments, .actions, .img-fallback';
+  const readPosState = {
+    activeId: null,
+    pendingAction: null,
+    dirty: false,
+    saveTimer: 0,
+    capturedScrollTop: 0,
+    restoredGuardTop: null,
+    settleClean: null,
+    lastTs: 0,
+  };
+  function safeReadPosLoad() {
+    try {
+      const raw = window.localStorage.getItem(L.READ_POS_KEY);
+      return L.parseReadPosMap(raw, L.READ_POS_MAX_ENTRIES);
+    } catch (e) {
+      return {};
+    }
+  }
+  function safeReadPosWrite(map) {
+    try {
+      const payload = L.serializeReadPosMap(map, L.READ_POS_MAX_ENTRIES);
+      window.localStorage.setItem(L.READ_POS_KEY, payload);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  function readPosNextTs(map) {
+    let maxTs = readPosState.lastTs;
+    if (map && typeof map === 'object') {
+      for (const k of Object.keys(map)) {
+        const t = map[k] && map[k].updatedAt;
+        if (typeof t === 'number' && Number.isFinite(t) && t > maxTs) maxTs = t;
+      }
+    }
+    const next = Math.max(Date.now(), maxTs + 1);
+    readPosState.lastTs = next;
+    return next;
+  }
+  function cancelReadPosSettle() {
+    if (readPosState.settleClean) {
+      readPosState.settleClean();
+      readPosState.settleClean = null;
+    }
+  }
+  function collectArticleContentBlocks(body) {
+    if (!body) return {source: 'scroll', nodes: []};
+    const mainBlocks = $$('[data-blocks]', body).find(el => !el.closest('.art-orig, .orig, .quote')) || null;
+    if (mainBlocks) {
+      const kids = [...mainBlocks.children].filter(el => el && el.nodeType === 1);
+      if (kids.length) return {source: 'blocks', nodes: kids};
+    }
+    const artText = $$('.art-text', body).find(el => !el.closest('.art-orig, .orig, .quote')) || null;
+    const pScope = artText || body;
+    const ps = $$('p', pScope).filter(el => !el.closest(READ_POS_EXCLUDE_SEL) && !el.classList.contains('art-pending') && !el.classList.contains('muted'));
+    if (ps.length) return {source: 'p', nodes: ps};
+    return {source: 'scroll', nodes: []};
+  }
+  function captureArticleReadPos(body) {
+    if (!body || !readPosState.activeId || !articleOpen || articleId !== readPosState.activeId) return;
+    if (body.clientHeight <= 0 || body.scrollHeight <= 0) return;
+    const prog = L.evaluateReadProgress({
+      scrollTop: body.scrollTop,
+      clientHeight: body.clientHeight,
+      scrollHeight: body.scrollHeight,
+    });
+    readPosState.capturedScrollTop = body.scrollTop;
+    if (prog.shouldClear) {
+      readPosState.pendingAction = {type: 'clear', id: readPosState.activeId};
+      readPosState.dirty = true;
+      return;
+    }
+    const collected = collectArticleContentBlocks(body);
+    const bodyR = body.getBoundingClientRect();
+    let entry = null;
+    if (collected.nodes.length) {
+      const rects = collected.nodes.map(el => el.getBoundingClientRect());
+      entry = L.findFirstVisibleBlockAnchor(rects, bodyR.top, {source: collected.source});
+    }
+    if (!entry) entry = {kind: 'scroll', scrollTop: Math.round(body.scrollTop)};
+    readPosState.pendingAction = {type: 'save', id: readPosState.activeId, entry};
+    readPosState.dirty = true;
+  }
+  function scheduleReadPosSave() {
+    if (readPosState.saveTimer) return;
+    readPosState.saveTimer = setTimeout(() => {
+      readPosState.saveTimer = 0;
+      flushArticleReadPos();
+    }, 200);
+  }
+  function onArticleBodyScrollReadPos() {
+    const body = $('#articleBody');
+    if (!body || !readPosState.activeId || !articleOpen || articleId !== readPosState.activeId) return;
+    if (readPosState.restoredGuardTop !== null) {
+      const diff = Math.abs(body.scrollTop - readPosState.restoredGuardTop);
+      readPosState.restoredGuardTop = null;
+      if (diff <= 2) return;
+    }
+    cancelReadPosSettle();
+    captureArticleReadPos(body);
+    if (readPosState.dirty) scheduleReadPosSave();
+  }
+  function flushArticleReadPos({captureIfMoved = false, clearActive = false} = {}) {
+    if (readPosState.saveTimer) {
+      clearTimeout(readPosState.saveTimer);
+      readPosState.saveTimer = 0;
+    }
+    if (captureIfMoved && readPosState.activeId && articleOpen && articleId === readPosState.activeId) {
+      const body = $('#articleBody');
+      if (body && body.clientHeight > 0 && Math.abs(body.scrollTop - readPosState.capturedScrollTop) > 1) {
+        captureArticleReadPos(body);
+      }
+    }
+    if (readPosState.dirty && readPosState.pendingAction) {
+      const act = readPosState.pendingAction;
+      readPosState.dirty = false;
+      readPosState.pendingAction = null;
+      const map = safeReadPosLoad();
+      if (act.type === 'clear') {
+        if (Object.prototype.hasOwnProperty.call(map, act.id)) {
+          safeReadPosWrite(L.deleteReadPos(map, act.id));
+        }
+      } else if (act.type === 'save') {
+        const ts = readPosNextTs(map);
+        const next = L.upsertReadPos(map, act.id, {...act.entry, updatedAt: ts}, {maxEntries: L.READ_POS_MAX_ENTRIES});
+        safeReadPosWrite(next);
+      }
+    }
+    if (clearActive) {
+      cancelReadPosSettle();
+      readPosState.activeId = null;
+      readPosState.pendingAction = null;
+      readPosState.dirty = false;
+      readPosState.restoredGuardTop = null;
+    }
+  }
+  function applyReadPosEntry(body, entry, collected) {
+    if (!body || !entry) return false;
+    const maxScroll = Math.max(0, body.scrollHeight - body.clientHeight);
+    let target = null;
+    if (entry.kind === 'scroll') {
+      target = L.calcRestoreScrollTop(entry, {maxScroll});
+    } else if (entry.kind === 'block' && collected && collected.source === entry.source && entry.blockIndex < collected.nodes.length) {
+      const targetEl = collected.nodes[entry.blockIndex];
+      if (!targetEl || !targetEl.isConnected) return false;
+      const bodyR = body.getBoundingClientRect();
+      const blockR = targetEl.getBoundingClientRect();
+      target = L.calcRestoreScrollTop(entry, {
+        scrollTop: body.scrollTop,
+        bodyTop: bodyR.top,
+        blockRect: blockR,
+        maxScroll,
+      });
+    }
+    if (target === null || target <= 0) return false;
+    body.scrollTop = target;
+    readPosState.capturedScrollTop = body.scrollTop;
+    readPosState.restoredGuardTop = body.scrollTop;
+    $('#artBar').classList.toggle('solid', body.scrollTop > 60);
+    updateTocActive(false);
+    return true;
+  }
+  function initArticleReadPos(body, id, {fromStep = false} = {}) {
+    cancelReadPosSettle();
+    if (readPosState.saveTimer) {
+      clearTimeout(readPosState.saveTimer);
+      readPosState.saveTimer = 0;
+    }
+    readPosState.activeId = id || null;
+    readPosState.pendingAction = null;
+    readPosState.dirty = false;
+    readPosState.capturedScrollTop = body ? body.scrollTop : 0;
+    readPosState.restoredGuardTop = body ? body.scrollTop : null;
+    if (!body || !id) return;
+    const prog = L.evaluateReadProgress({
+      scrollTop: 0,
+      clientHeight: body.clientHeight,
+      scrollHeight: body.scrollHeight,
+    });
+    if (prog.shortArticle) {
+      const map = safeReadPosLoad();
+      if (Object.prototype.hasOwnProperty.call(map, id)) {
+        safeReadPosWrite(L.deleteReadPos(map, id));
+      }
+      return;
+    }
+    if (fromStep) return;
+    const map = safeReadPosLoad();
+    const entry = Object.prototype.hasOwnProperty.call(map, id) ? map[id] : null;
+    if (!entry) return;
+    const collected = collectArticleContentBlocks(body);
+    if (!applyReadPosEntry(body, entry, collected)) return;
+    if (entry.kind === 'block' && collected.nodes[entry.blockIndex]) {
+      const targetEl = collected.nodes[entry.blockIndex];
+      const gen = articleGen;
+      const pendingImgs = $$('img', body).filter(img =>
+        !img.complete &&
+        !img.closest('.art-orig, .orig, .quote') &&
+        ((img.compareDocumentPosition(targetEl) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0),
+      );
+      if (pendingImgs.length) {
+        const av = $('#articleView');
+        const onImg = () => {
+          if (!articleOpen || articleGen !== gen || readPosState.activeId !== id) { cancelReadPosSettle(); return; }
+          applyReadPosEntry(body, entry, collected);
+        };
+        const onUser = () => cancelReadPosSettle();
+        const timer = setTimeout(onUser, 2500);
+        pendingImgs.forEach(img => {
+          img.addEventListener('load', onImg, {once: true});
+          img.addEventListener('error', onImg, {once: true});
+        });
+        ['wheel', 'touchstart', 'pointerdown'].forEach(ev => av?.addEventListener(ev, onUser, {once: true, passive: true}));
+        document.addEventListener('keydown', onUser, {once: true, passive: true});
+        readPosState.settleClean = () => {
+          clearTimeout(timer);
+          pendingImgs.forEach(img => {
+            img.removeEventListener('load', onImg);
+            img.removeEventListener('error', onImg);
+          });
+          ['wheel', 'touchstart', 'pointerdown'].forEach(ev => av?.removeEventListener(ev, onUser));
+          document.removeEventListener('keydown', onUser);
+        };
+      }
+    }
+  }
   async function step(dir) {
     if (!navList || !articleOpen) return false;
     if (navList.isCurrent && !navList.isCurrent()) { renderNav(); return false; }
     const at = navList.ids.indexOf(articleId), to = navList.ids[at + dir];
     if (at < 0 || !to) { toast(dir > 0 ? '已经是这个列表的最后一条。' : '已经是这个列表的第一条。'); return false; }
-    await openItem(to, {replace: true, keepNav: true});
+    await openItem(to, {replace: true, keepNav: true, fromStep: true});
     return true;
   }
   // 作废令牌：每次打开详情、关闭详情（返回按钮、右滑、切页）、来源状态、搜索、浏览器前进后退都递增；
@@ -1877,6 +2106,7 @@
     // 顶栏中间写频道名；博主帖写平台名（DESIGN 第 5 节）
     $('#artCh').textContent = it.kind === 'post' ? L.bloggerPlatformLabel(it.blogger?.platform, platOf(it.blogger?.platform)?.name || '') || '' : L.channelName(it.channel);
     const body = $('#articleBody');
+    if (articleOpen && articleId) flushArticleReadPos({captureIfMoved: true, clearActive: true});
     body.innerHTML = articleHTML(it);
     const slot = body.querySelector('[data-fav-slot]');
     if (slot) attachFav(slot, it);
@@ -1888,6 +2118,7 @@
     articleOpen = true; articleId = id; artItem = it; articleGen++;
     initArticleToc(body);
     bindArticleBrokenImages(body, it, articleGen);
+    initArticleReadPos(body, id, {fromStep: Boolean(opts.fromStep)});
     const n = cmtCount(it); $('#dCmtN').textContent = n ? L.fmtN(n) : '评论';
     syncArtFav(); setRead(id);
     renderNav();
@@ -2093,6 +2324,7 @@
         history.replaceState({home: true}, '', location.pathname + location.search);
       }
       if (reopen) {
+        flushArticleReadPos({captureIfMoved: true, clearActive: true});
         artItem = null;
         articleGen++;
         closeSheet();
@@ -2899,13 +3131,15 @@
     $('#articleBody').addEventListener('scroll', () => {
       $('#artBar').classList.toggle('solid', $('#articleBody').scrollTop > 60);
       scheduleTocScrollSpy();
+      onArticleBodyScrollReadPos();
     }, {passive: true});
-    // 收藏 / 搜索 / 简报模块自己渲染的列表也标已读；监听 #articleView 关闭态立即取消预取并收起清理目录（不改动 closeArticle）
+    // 收藏 / 搜索 / 简报模块自己渲染的列表也标已读；监听 #articleView 关闭态立即落盘阅读位置、取消预取并收起清理目录（不改动 closeArticle）
     if (window.MutationObserver) {
       ['#view-favorites', '#search-panel', '#view-brief'].forEach(sel => { const el = $(sel); if (el) new MutationObserver(() => markRead(el)).observe(el, {childList: true, subtree: true}); });
       const avEl = $('#articleView');
       if (avEl) new MutationObserver(() => {
         if (!avEl.classList.contains('on')) {
+          flushArticleReadPos({clearActive: true});
           cancelNextPrefetch();
           resetArticleToc();
         }
@@ -2930,7 +3164,11 @@
       if (e.target.closest('[data-open-subs]')) openPanel('subs');
     });
     $('#healthBack').onclick = leaveHealth;
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) updateHealthFreshness(); });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) flushArticleReadPos({captureIfMoved: true});
+      else updateHealthFreshness();
+    });
+    window.addEventListener('pagehide', () => flushArticleReadPos({captureIfMoved: true}));
     setInterval(updateHealthFreshness, 60_000);
     $('#healthView').addEventListener('cancel', e => { e.preventDefault(); leaveHealth(); });
     const deepPanel = panelOfHash(location.hash);
