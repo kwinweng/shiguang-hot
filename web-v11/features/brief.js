@@ -484,8 +484,24 @@ function mount(el, ctx) {
     });
   }
 
+  let pendingRestore = null;
+  function restore(snapshot) {
+    if (snapshot.date !== selectedDate || !el.classList.contains('on')) return;
+    const sub = el.querySelector('.brief-sub');
+    if (!sub || el.querySelector('[data-brief-loading]') || !docs.has(selectedDate)) {
+      pendingRestore = snapshot;
+      if (!sub) open(snapshot.date);
+      return;
+    }
+    const card = Array.from(sub.querySelectorAll('[data-brief-item]'))
+      .find(node => node.dataset.briefItem === snapshot.id);
+    const top = card ? sub.scrollTop + card.getBoundingClientRect().top - sub.getBoundingClientRect().top - snapshot.y : snapshot.top;
+    sub.scrollTop = Math.max(0, Math.min(top, sub.scrollHeight - sub.clientHeight));
+  }
+
   async function open(requestedDate = null, opts = {}) {
     const seq = ++loadSeq;
+    if (!requestedDate || requestedDate !== selectedDate || opts.updateHash) pendingRestore = null;
     const fresh = Boolean(opts.fresh);
     if (!index || fresh) {
       paint(null, { loading: true });
@@ -515,7 +531,10 @@ function mount(el, ctx) {
       ctx.setBriefDateHash(hashDate);
     }
     const scroller = el && el.querySelector('.brief-sub');
-    if (scroller) scroller.scrollTop = 0;
+    const snapshot = pendingRestore;
+    pendingRestore = null;
+    if (doc && snapshot?.date === selectedDate) restore(snapshot);
+    else if (scroller) scroller.scrollTop = 0;
     return doc;
   }
 
@@ -549,8 +568,11 @@ function mount(el, ctx) {
       if (jump) {
         const targetId = jump.getAttribute('data-brief-jump');
         const target = targetId && el.querySelector(`#${targetId}`);
-        if (target && typeof target.scrollIntoView === 'function') {
-          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const sub = el.querySelector('.brief-sub');
+        const bar = el.querySelector('.brief-top');
+        if (target && sub && bar) {
+          const top = sub.scrollTop + target.getBoundingClientRect().top - bar.getBoundingClientRect().bottom - 10;
+          sub.scrollTo({ behavior: 'smooth', top: Math.max(0, Math.min(top, sub.scrollHeight - sub.clientHeight)) });
         }
         return;
       }
@@ -563,7 +585,13 @@ function mount(el, ctx) {
         const openItemFn = ctx && ctx.openItem;
         let opened = false;
         if (typeof openItemFn === 'function') {
+          const sub = el.querySelector('.brief-sub');
+          const briefCard = sub && selectedDate ? {
+            date: selectedDate, id: itemId, top: sub.scrollTop,
+            y: card.getBoundingClientRect().top - sub.getBoundingClientRect().top,
+          } : null;
           opened = Boolean(await openItemFn(itemId, {
+            briefCard,
             list: listIds.length > 1 ? listIds : null,
             silentMissing: isSafeUrl(fallbackUrl),
           }));
@@ -591,6 +619,7 @@ function mount(el, ctx) {
     refresh,
     renderEntry,
     getIndex: () => index,
+    restore,
     getSelectedDate: () => selectedDate,
     get ready() { return indexPromise || Promise.resolve(null); },
   };

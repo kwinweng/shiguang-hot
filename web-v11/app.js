@@ -272,9 +272,9 @@
   const ctx = {
     dataBase: DATA,
     get now() { return new Date(); },
-    openItem: (it, {fromSearch = false, searchNav = null, list = undefined, silentMissing = false} = {}) => {
+    openItem: (it, {fromSearch = false, searchNav = null, list = undefined, briefCard, silentMissing = false} = {}) => {
       const fallbackList = pendingList; pendingList = null;
-      return openItem(it, {list: fromSearch ? null : (list !== undefined ? list : fallbackList), fromSearch, searchNav, silentMissing});
+      return openItem(it, {list: fromSearch ? null : (list !== undefined ? list : fallbackList), briefCard, fromSearch, searchNav, silentMissing});
     },
     cancelSearchOpen: () => {
       if (searchOpenSeq !== openSeq) return;
@@ -1130,9 +1130,11 @@
   }
 
   /* ---------- 正文（整页）与返回原位 ---------- */
-  function captureScroll() {
+  let pendingBriefBack = null;
+  function captureScroll(briefCard) {
     const root = $('#channelRoot');
     const st = {view: currentView(), mode, search: $('#search-panel').classList.contains('on')};
+    if (briefCard) st.brief = briefCard;
     st.bannersX = $$('.banner-rail').map(c => c.scrollLeft);
     st.pagerY = root.scrollTop;
     st.epoch = dataEpoch; st.chSlug = channels()[curCh]?.slug;
@@ -1142,6 +1144,10 @@
   }
   function restoreScroll(st) {
     if (!st) return;
+    if (st.brief && currentView() === 'brief') {
+      mounted.brief?.restore?.(st.brief);
+      return;
+    }
     if (st.view && currentView() !== st.view) showView(st.view, true);
     if (st.epoch !== undefined && st.epoch !== dataEpoch && st.view === 'channels') {
       // 看正文时数据换了一版（频道数、条目位置都可能变）：旧像素和轮播下标不可信，回到原来那个频道的开头
@@ -1449,7 +1455,7 @@
     const myNav = ++navSeq;
     searchOpenSeq = opts.fromSearch ? seq : null;
     // 进入 await 之前先记下返回位置：调用方（如搜索）可能紧接着就把自己的层收起来
-    const ret = !opts.fromPop && !(articleOpen && articleId === id) ? (articleOpen ? returnState : captureScroll()) : null;
+    const ret = !opts.fromPop && !(articleOpen && articleId === id) ? (articleOpen ? returnState : captureScroll(opts.briefCard)) : null;
     const epoch = dataEpoch;
     const proof = meta?.legacy_bbc;
     const legacy = opts.deepLink && legacyBbcIds.has(id) && proof?.decisions && Object.prototype.hasOwnProperty.call(proof.decisions, id);
@@ -1510,6 +1516,7 @@
   function closeArticle(opts = {}) {
     openSeq++; navSeq++;               // 离开详情：在途的打开（如「下一条」、慢深链）一律作废
     if (!articleOpen) {
+      if (pendingBriefBack) return;
       if (!opts.fromPop && (L.parseItemHash(location.hash) || (history.state && history.state.article))) {
         history.replaceState({home: true}, '', location.pathname + location.search);
       }
@@ -1521,6 +1528,12 @@
     $('#articleView').classList.remove('on');
     $('#articleView').style.transition = '';
     $('#articleView').style.transform = '';
+    // 两个关闭按钮等回退落定再恢复，避免 popstate 把刚恢复的列表重画。
+    if (!opts.fromPop && returnState?.brief && currentView() === 'brief' && history.state?.article) {
+      pendingBriefBack = returnState;
+      history.back();
+      return;
+    }
     restoreScroll(returnState);
     if (!opts.fromPop) {
       if (history.state && history.state.article) history.back();
@@ -1544,7 +1557,21 @@
     })) : []);
     const {sources, generated_at} = healthSnapshot;
     const rows = H.subscriptionRows(sources, unavailable);
+    const query = $('#subQuery')?.value || '';
     $('#healthBody').innerHTML = H.subscriptionGroupsHTML(rows, now, H.snapshotFreshness(generated_at, now) !== 'fresh');
+    const input = $('#subQuery');
+    const filter = () => {
+      $('#subResults').innerHTML = H.subscriptionListHTML(rows, now, input.value);
+    };
+    input.value = query;
+    if (query) filter();
+    input.oninput = event => { if (!event.isComposing) filter(); };
+    input.addEventListener('compositionend', filter);
+    $('#subClear').onclick = () => {
+      input.value = '';
+      filter();
+      input.focus();
+    };
     healthSnapshot.counts = {sources: rows.sources.length, bloggers: rows.bloggers.length};
     updateHealthFreshness();
   }
@@ -1602,6 +1629,7 @@
   function closePanel() {
     const dialog = $('#healthView');
     if (dialog.open) dialog.close();
+    if (dialog.dataset.page === 'subs') $('#healthBody').replaceChildren();
     ++healthLoad; healthSnapshot = null;
   }
   function leaveHealth() {
@@ -1609,6 +1637,8 @@
     else { closePanel(); history.replaceState({home: true}, '', location.pathname + location.search); }
   }
   window.addEventListener('popstate', e => {
+    const briefBack = pendingBriefBack;
+    pendingBriefBack = null;
     openSeq++; navSeq++;               // 浏览器前进/后退：先作废在途的详情打开；要打开详情的分支下面会重新开
     const panel = panelOfHash(location.hash);
     if (panel) { openPanel(panel, true); return; }
@@ -1621,6 +1651,10 @@
       const wasArticle = articleOpen;
       if (articleOpen) closeArticle({fromPop: true});
       const targetDate = briefRoute.date || st.date || null;
+      if (briefBack && currentView() === 'brief' && (!targetDate || targetDate === briefBack.brief.date)) {
+        restoreScroll(briefBack);
+        return;
+      }
       if (wasArticle && currentView() === 'brief' && (!targetDate || mounted.brief?.getSelectedDate?.() === targetDate)) return;
       openBrief(targetDate, {fromPop: true});
     } else if (/^#\/more\//.test(location.hash)) {
