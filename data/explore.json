@@ -1,6 +1,62 @@
 {
   "messages": [
     {
+      "category": "苹果数码",
+      "day": "2026-12-15",
+      "id": "trial-7e9c3800f482f6c487cb",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/12/selfie-sing-apple-music-ios-27-3.jpg?quality=82&strip=all&w=1600",
+      "link": "https://9to5mac.com/2026/12/15/apple-musics-latest-feature-in-ios-27-3-requires-newer-iphone-model/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "iOS 27.3 launched this week with a pair of Apple Music upgrades , including the new Selfie Sing feature. But as Apple notes in a press release today, Selfie Sing has a fairly strict hardware requirement. more…",
+      "text": "iOS 27.3 launched this week with a pair of Apple Music upgrades , including the new Selfie Sing feature. But as Apple notes in a press release today, Selfie Sing has a fairly strict hardware requirement. more…",
+      "time": "2026-12-15T16:02:24+00:00",
+      "title": "Apple Music’s latest feature in iOS 27.3 requires newer iPhone model"
+    },
+    {
+      "category": "苹果数码",
+      "day": "2026-12-15",
+      "id": "trial-8d28c0aba52d3494ec2b",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/09/health-app-ios-27-2-watchos-27-2.jpg?quality=82&strip=all&w=1600",
+      "link": "https://9to5mac.com/2026/12/15/ios-27-3-adds-all-new-apple-health-app-details-here/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "Apple released iOS 27.3 this week to all users, and it introduces the all-new Health app that was first previewed back in September. Here’s what’s new. more…",
+      "text": "Apple released iOS 27.3 this week to all users, and it introduces the all-new Health app that was first previewed back in September. Here’s what’s new. more…",
+      "time": "2026-12-15T15:46:34+00:00",
+      "title": "iOS 27.3 adds all-new Apple Health app, details here"
+    },
+    {
+      "category": "苹果数码",
+      "day": "2026-12-15",
+      "id": "trial-8af42c04e2bf51962e04",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2025/05/iphone-20th-anniversary.jpg?quality=82&strip=all&w=1600",
+      "link": "https://9to5mac.com/2026/12/15/heres-a-potential-way-to-make-sense-of-the-iphone-20-pro-rumors/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "Confusing and conflicting rumors about the iPhone 20 Pro continue, but one particular post does provide a potential way to make sense of it all. We’ve already pointed to a possible explanation for conflicting reports about timings , and there may now be one for the seemingly unlikely suggestion of four different iPhone 20 Pro models next year … more…",
+      "text": "Confusing and conflicting rumors about the iPhone 20 Pro continue, but one particular post does provide a potential way to make sense of it all. We’ve already pointed to a possible explanation for conflicting reports about timings , and there may now be one for the seemingly unlikely suggestion of four different iPhone 20 Pro models next year … more…",
+      "time": "2026-12-15T15:27:23+00:00",
+      "title": "Here’s a potential way to make sense of the iPhone 20 Pro rumors"
+    },
+    {
+      "category": "苹果数码",
+      "day": "2026-12-15",
+      "id": "trial-6be1efade4af75efaaa4",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/09/siri-ai-app-ios-27-new.jpg?quality=82&strip=all&w=1600",
+      "link": "https://9to5mac.com/2026/12/15/ios-27-3-gives-siri-ai-these-30-new-app-actions-as-revealed-by-apple/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "iOS 27.3 is officially here , with big upgrades for Siri AI including many new actions for Apple apps. Here are 30+ new actions Apple says are now supported. more…",
+      "text": "iOS 27.3 is officially here , with big upgrades for Siri AI including many new actions for Apple apps. Here are 30+ new actions Apple says are now supported. more…",
+      "time": "2026-12-15T15:09:31+00:00",
+      "title": "iOS 27.3 gives Siri AI these 30+ new app actions, as revealed by Apple"
+    },
+    {
       "category": "影视",
       "day": "2026-12-15",
       "id": "trial-2f233d9fbcbba6685dec",

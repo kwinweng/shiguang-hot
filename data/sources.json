@@ -28634,10 +28634,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 148,
+      "seven_day_count": 121,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 27,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -31927,10 +31927,10 @@
         }
       ],
       "name": "竹新社",
-      "seven_day_count": 21,
+      "seven_day_count": 19,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/tnews365"
     },
@@ -79412,10 +79412,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 282,
+      "seven_day_count": 253,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 52,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
@@ -90145,10 +90145,10 @@
         }
       ],
       "name": "每日消费电子观察",
-      "seven_day_count": 68,
+      "seven_day_count": 51,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 17,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/CE_Observe"
     },
@@ -108574,10 +108574,10 @@
         }
       ],
       "name": "FREE 中文",
-      "seven_day_count": 84,
+      "seven_day_count": 64,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 9,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/freechinese"
     },
@@ -111419,10 +111419,10 @@
         }
       ],
       "name": "Time经济观察",
-      "seven_day_count": 18,
+      "seven_day_count": 15,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 3,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/TimeHorizonX"
     },
@@ -129144,10 +129144,10 @@
         }
       ],
       "name": "敏感经济信息分享",
-      "seven_day_count": 129,
+      "seven_day_count": 114,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 22,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/pelosi3"
     },
@@ -140370,10 +140370,10 @@
         }
       ],
       "name": "看新闻 学英语 双语新闻",
-      "seven_day_count": 40,
+      "seven_day_count": 31,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 7,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/shuangyunews_rss"
     },
@@ -140456,8 +140456,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-15T22:40:18+08:00",
+      "last_update": "2026-12-15T23:39:23+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-15",
+          "hot": false,
+          "hour": "2026-12-15 23:00",
+          "id": "d2ab813df062fb632423",
+          "image": "media/zaihuapd/45792_1.webp",
+          "link": "https://t.me/zaihuapd/45792",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "Epic Games 首席运营官 Daniel Vogel 在 X 上称，《GTA 6》的各项内容 AI 都能做到：2 月或 3 月开工，几个月后完成，再花几个月\"打磨乐趣\"，前提是有足够多的 AI 智能体和算力。他还说，Astra 6.3 大幅降低了 3D 内容制作的门槛，美术不必再手工建模。\n\n这番言论随即招致批评。反对者担心，企业会要求美术在同样的工时内产出更多素材，最终做出粗制滥造的\"AI 游戏\"。\n\nTom's Hardware\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "Epic Games 首席运营官 Daniel Vogel 在 X 上称，《GTA 6》的各项内容 AI 都能做到：2 月或 3 月开工，几个月后完成，再花几个月\"打磨乐趣\"，前提是有足够多的 AI 智能体和算力。他还说，Astra 6.3 大幅降低了 3D 内容制作的门槛，美术不必再手工建模。\n\n这番言论随即招致批评。反对者担心，企业会要求美术在同样的工时内产出更多素材，最终做出粗制滥造的\"AI 游戏\"。\n\nTom's Hardware\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-15T23:39:23+08:00",
+          "title": "Epic Games 首席运营官称 AI 数月就能做出《GTA 6》级游戏，遭玩家批评",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-15",
@@ -145040,7 +145056,7 @@
           "hot": false,
           "hour": "2026-12-01 23:00",
           "id": "2a5e5d49d6d5159b82eb",
-          "image": "media/zaihuapd/45492_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45492",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -145056,7 +145072,7 @@
           "hot": false,
           "hour": "2026-12-01 23:00",
           "id": "33353a08904d2f6029cd",
-          "image": "media/zaihuapd/45491_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45491",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -162684,10 +162700,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 136,
+      "seven_day_count": 115,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 23,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -166086,10 +166102,10 @@
         }
       ],
       "name": "Newlearnerの自留地",
-      "seven_day_count": 22,
+      "seven_day_count": 18,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 4,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/NewlearnerChannel"
     },
@@ -168579,10 +168595,10 @@
         }
       ],
       "name": "严选君综合福利社",
-      "seven_day_count": 23,
+      "seven_day_count": 22,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/yxzbp"
     },
@@ -173188,7 +173204,7 @@
           "hot": true,
           "hour": "2026-12-01 23:00",
           "id": "8fcd501712305332544c",
-          "image": "media/OneMillion_AI/6282_1.webp",
+          "image": "",
           "link": "https://t.me/OneMillion_AI/6282",
           "source": "OneMillion_AI",
           "source_name": "动察Beating AI News",
@@ -185168,10 +185184,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 158,
+      "seven_day_count": 129,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 30,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
@@ -187741,10 +187757,10 @@
         }
       ],
       "name": "Reorx’s Forge",
-      "seven_day_count": 19,
+      "seven_day_count": 13,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/reorx_share"
     },
@@ -187933,7 +187949,7 @@
       "seven_day_count": 3,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/dps_build"
     },
