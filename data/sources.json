@@ -5014,8 +5014,24 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-15T15:19:49+08:00",
+      "last_update": "2026-12-15T17:01:40+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-15",
+          "hot": false,
+          "hour": "2026-12-15 17:00",
+          "id": "a5a13bebbfa42b530970",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33751",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "由阿里巴巴高管控制的一家上海公司，曾是与Megaspeed创始人黄乐和邵树伟有关联的公司的算力大客户，而这两人正是英伟达公司芯片流向中国相关调查的核心人物。\n\n据企业数据和政府备案文件，由阿里巴巴高管蒋江伟持股一半的一家公司，曾从邵树伟名下的江苏利通电子股份有限公司租赁服务器，并在一个与Megaspeed有关联的大型数据中心安装了硬件。文件显示，蒋江伟的上海诚信网络科技有限公司在这些组件被限制进入中国之际，成功获得了对包含英伟达上一代Hopper AI芯片的机器的访问权限。\n\n—— 彭博社",
+          "text": "由阿里巴巴高管控制的一家上海公司，曾是与Megaspeed创始人黄乐和邵树伟有关联的公司的算力大客户，而这两人正是英伟达公司芯片流向中国相关调查的核心人物。\n\n据企业数据和政府备案文件，由阿里巴巴高管蒋江伟持股一半的一家公司，曾从邵树伟名下的江苏利通电子股份有限公司租赁服务器，并在一个与Megaspeed有关联的大型数据中心安装了硬件。文件显示，蒋江伟的上海诚信网络科技有限公司在这些组件被限制进入中国之际，成功获得了对包含英伟达上一代Hopper AI芯片的机器的访问权限。\n\n—— 彭博社",
+          "time": "2026-12-15T17:01:40+08:00",
+          "title": "阿里巴巴高管旗下公司曾是涉嫌英伟达走私者的客户",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-15",
@@ -28490,10 +28506,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 139,
+      "seven_day_count": 140,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 18,
+      "today_count": 19,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -31792,8 +31808,40 @@
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-15T15:25:04+08:00",
+      "last_update": "2026-12-15T16:45:06+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-15",
+          "hot": false,
+          "hour": "2026-12-15 16:00",
+          "id": "b37565e2a4fdbce584d1",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497877",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "• 国债现券收益率加速下行，10年期国债活跃券收益率下破1.5%，日内下行1.25bp，报1.4925%。",
+          "text": "• 国债现券收益率加速下行，10年期国债活跃券收益率下破1.5%，日内下行1.25bp，报1.4925%。",
+          "time": "2026-12-15T16:45:06+08:00",
+          "title": "📑 债券数据汇总",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-15",
+          "hot": false,
+          "hour": "2026-12-15 16:00",
+          "id": "7f28e5a2ed8e10356cd0",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497876",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "从国家先进计算产业创新中心了解到，新一代全国产超节点今天发布，将促进我国高端算力供给能力进一步提升，为算力网建设提供技术支撑。\n\n超节点是一种新型算力系统，将众多算力卡连接成一个高效协同的计算整体。新一代全国产超节点，单个机柜可集成192张算力卡，相关性能刷新纪录，直接瞄准人工智能产业发展需要。（央视新闻）",
+          "text": "从国家先进计算产业创新中心了解到，新一代全国产超节点今天发布，将促进我国高端算力供给能力进一步提升，为算力网建设提供技术支撑。\n\n超节点是一种新型算力系统，将众多算力卡连接成一个高效协同的计算整体。新一代全国产超节点，单个机柜可集成192张算力卡，相关性能刷新纪录，直接瞄准人工智能产业发展需要。（央视新闻）",
+          "time": "2026-12-15T16:05:09+08:00",
+          "title": "新一代全国产超节点发布 提升我国算力供给能力",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-15",
@@ -78980,10 +79028,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 264,
+      "seven_day_count": 266,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 34,
+      "today_count": 36,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
@@ -139656,8 +139704,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-15T15:46:49+08:00",
+      "last_update": "2026-12-15T16:35:14+08:00",
       "messages": [
+        {
+          "category": "数码",
+          "day": "2026-12-15",
+          "hot": false,
+          "hour": "2026-12-15 16:00",
+          "id": "2d5f509ebb9c55cd71e8",
+          "image": "",
+          "link": "https://t.me/zaihuapd/45783",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "苹果宣布，12 月 15 日起，香港、台湾和马来西亚的 iCloud+ 订户无需额外付费即可使用 Apple TV、Apple Arcade 和 Apple Music Select 电台。三地 50 GB 套餐月费分别为 8 港元、30 元新台币和 3.90 林吉特。\n\n苹果已在三地停止单独提供 Apple TV 和 Apple Arcade 订阅，原有单独订阅将取消。\n\nApple 香港 | Apple 台灣| Apple Malaysia\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "苹果宣布，12 月 15 日起，香港、台湾和马来西亚的 iCloud+ 订户无需额外付费即可使用 Apple TV、Apple Arcade 和 Apple Music Select 电台。三地 50 GB 套餐月费分别为 8 港元、30 元新台币和 3.90 林吉特。\n\n苹果已在三地停止单独提供 Apple TV 和 Apple Arcade 订阅，原有单独订阅将取消。\n\nApple 香港 | Apple 台灣| Apple Malaysia\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-15T16:35:14+08:00",
+          "title": "🍎 苹果在中国香港、中国台湾和马来西亚将 Apple TV 等三项服务纳入 iCloud+，不额外收费",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-15",
@@ -144272,7 +144336,7 @@
           "hot": false,
           "hour": "2026-12-01 16:00",
           "id": "6f87be5132ac57e73a80",
-          "image": "media/zaihuapd/45481_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45481",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -161740,10 +161804,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 127,
+      "seven_day_count": 128,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 14,
+      "today_count": 15,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -167612,8 +167676,40 @@
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-15T15:39:34+08:00",
+      "last_update": "2026-12-15T16:42:38+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-15",
+          "hot": false,
+          "hour": "2026-12-15 16:00",
+          "id": "093a7a382c35e917f265",
+          "image": "media/OneMillion_AI/6632_1.webp",
+          "link": "https://t.me/OneMillion_AI/6632",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "腾讯混元今天上线 3D 生成模型 Hy3D 3.6 flash，是上月底发布的旗舰模型 Hy3D 3.6 的快速版本。新模型 20 秒即可生成几何模型，生成纹理需要 60 秒，耗时不到标准版的三分之一。以单图或多图生成几何模型为例，调用成本可节省 60%。\n\n提速降价对应的是细节取舍。官方对比展示提到，标准版 Hy3D 3.6 的细节更精细，flash 是在保持整体造型和视觉效果相近的前提下换取速度与低价。腾讯还称，在内部组织、数百位专业 3D 美术师和建模师参与的盲测中，flash 的几何与纹理整体质量优于参测同类模型，但未公布参测对手名单和具体得分。\n\n在实际创作中，标准版继续负责高模精细制作，flash 则瞄准反复试稿、批量生成和对单次成本敏感的场景。具体可用于游戏概念图转白模、3D 打印打样选型、玩家自创道具，以及 AI Agent 边生成边搭场景。\n\n目前，Hy3D 3.6 flash 已上线腾讯云 TokenHub 和腾讯游戏旗下资产生成平台 LAP。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "text": "腾讯混元今天上线 3D 生成模型 Hy3D 3.6 flash，是上月底发布的旗舰模型 Hy3D 3.6 的快速版本。新模型 20 秒即可生成几何模型，生成纹理需要 60 秒，耗时不到标准版的三分之一。以单图或多图生成几何模型为例，调用成本可节省 60%。\n\n提速降价对应的是细节取舍。官方对比展示提到，标准版 Hy3D 3.6 的细节更精细，flash 是在保持整体造型和视觉效果相近的前提下换取速度与低价。腾讯还称，在内部组织、数百位专业 3D 美术师和建模师参与的盲测中，flash 的几何与纹理整体质量优于参测同类模型，但未公布参测对手名单和具体得分。\n\n在实际创作中，标准版继续负责高模精细制作，flash 则瞄准反复试稿、批量生成和对单次成本敏感的场景。具体可用于游戏概念图转白模、3D 打印打样选型、玩家自创道具，以及 AI Agent 边生成边搭场景。\n\n目前，Hy3D 3.6 flash 已上线腾讯云 TokenHub 和腾讯游戏旗下资产生成平台 LAP。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-15T16:42:38+08:00",
+          "title": "腾讯混元上线3D模型Hy3D 3.6 flash：20秒出几何白模，单图调用成本省60%",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-15",
+          "hot": false,
+          "hour": "2026-12-15 16:00",
+          "id": "201ed3b2abebb9347277",
+          "image": "media/OneMillion_AI/6631_1.webp",
+          "link": "https://t.me/OneMillion_AI/6631",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "Politico 和 404 Media 披露的新解封版权诉讼文件显示，Meta 去年启动代号 Project Vellum 的秘密项目，批量买进纸质书、切掉书脊再扫描。Politico 称，所得文本用于训练 Muse Spark 系列模型。\n\nMeta 突然转向原始纸书，正是把去年夏天 Anthropic 版权案的裁决当成了合规指南。联邦法官 William Alsup 当时认定，用盗版书库训练 AI 可能违法，但买纸书扫描供内部训练属于「合理使用」。Meta 去年 10 月的内部幻灯片直白写道：「用盗版网站上的书训练：不行。买一本书、切掉书脊、扫描页面：可以。」\n\n弃用盗版书的代价立竿见影。高管汇报文件显示，剥离盗版书库后，Meta 瞬间失去约 640 万至 650 万份书籍文档，几乎丢光高质量理工科资料。三次内部测试均显示，模型在理工科与推理基准上全面退步，长文本连贯性也随之受损。\n\n为尽快补缺，Meta 优先抢购理工科教材，整个项目一度定下数月内扫完最多 2000 万册的目标。管理层还讨论过在一两周内花 2000 万至 8000 万美元突击买下 100 万册，并筹划在得州建大型",
+          "text": "Politico 和 404 Media 披露的新解封版权诉讼文件显示，Meta 去年启动代号 Project Vellum 的秘密项目，批量买进纸质书、切掉书脊再扫描。Politico 称，所得文本用于训练 Muse Spark 系列模型。\n\nMeta 突然转向原始纸书，正是把去年夏天 Anthropic 版权案的裁决当成了合规指南。联邦法官 William Alsup 当时认定，用盗版书库训练 AI 可能违法，但买纸书扫描供内部训练属于「合理使用」。Meta 去年 10 月的内部幻灯片直白写道：「用盗版网站上的书训练：不行。买一本书、切掉书脊、扫描页面：可以。」\n\n弃用盗版书的代价立竿见影。高管汇报文件显示，剥离盗版书库后，Meta 瞬间失去约 640 万至 650 万份书籍文档，几乎丢光高质量理工科资料。三次内部测试均显示，模型在理工科与推理基准上全面退步，长文本连贯性也随之受损。\n\n为尽快补缺，Meta 优先抢购理工科教材，整个项目一度定下数月内扫完最多 2000 万册的目标。管理层还讨论过在一两周内花 2000 万至 8000 万美元突击买下 100 万册，并筹划在得州建大型扫描基地。不过公开文件只能查到去年 10 月 28 日的实际进度：Meta 当时已买入 239 万册、扫完 120 万册，后续进展至今未公开。\n\n海量扫书很快撞上物理天花板。Meta 内部承认，需求快榨干商业扫书外包产能。备选方案里连收购小型连锁书店、买私人图书馆，以及雇「承包商大军」自建扫描线都写进去了。复盘备忘录更写道，Meta 与外包商包圆了未来两个月的新款扫描仪库存，「已经开始影响全球扫描仪供应」。\n\nMeta 在法院答复中确认，首席产品官 Chris Cox、首席财务官 Susan Li 和首席 AI 官 Alexandr Wang 均参与过决策。原告出版商还指称未解封材料涉及扎克伯格。Meta 发言人拒绝透露预算与现状，只重申法院已在 Anthropic 案中认可合理使用。\n\n除了 Anthropic、亚马逊和 Meta，苹果和 xAI 过去一年也陆续在诉讼中被曝采购纸书训练模型。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-15T16:19:03+08:00",
+          "title": "把Anthropic判例当合规指南，Meta秘密扫书计划曝光：计划扫描2000万册纸书，一度波及全球扫描仪供应",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-15",
@@ -183968,10 +184064,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 144,
+      "seven_day_count": 146,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 16,
+      "today_count": 18,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
