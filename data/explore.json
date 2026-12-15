@@ -1,6 +1,62 @@
 {
   "messages": [
     {
+      "category": "苹果数码",
+      "day": "2026-12-15",
+      "id": "trial-78214eaea72ee56af9c0",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2025/12/Apple-reportedly-broke-the-law-by-ignoring-US-sanctions-on-apps.png?w=1600",
+      "link": "https://9to5mac.com/2026/12/14/report-apples-enforcement-of-eu-sanctions-hits-developers-who-left-russia-years-ago/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "Ars Technica reports that several developers who left Russia years ago have had their Apple Developer accounts suspended as part of the company’s efforts to comply with new European Union sanctions. Here are the details. more…",
+      "text": "Ars Technica reports that several developers who left Russia years ago have had their Apple Developer accounts suspended as part of the company’s efforts to comply with new European Union sanctions. Here are the details. more…",
+      "time": "2026-12-15T03:01:19+00:00",
+      "title": "Report: Apple’s enforcement of EU sanctions hits developers who left Russia years ago"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2026-12-15",
+      "id": "trial-900cc3f10cbe7c07648f",
+      "image": "https://cdn5.telesco.pe/file/lY-bPZKmBpK0Ot1orZuFm0YdzHKXSthPudkklk8_TmQbhqLsq1qqVllDpvUE4G2Gmglck-X6mk9EtBsko9QW2x9lndnLoaB3t2mrUUfPZnuVpgTi3SkW6w6eCyErdKTQf7XJ6XoAM74qVulJZ5TASY9DJ12qZJ_HmZIxiHw1yneUoCKa4MK1XilH9w2-JxMPvKiwSZFroTT44t8BPjBdroBkZTbNdtwEKO6-ByNdCFQAtd-JGMzpVpHFsiGoQZIDYFF9RM0i3w2sKG6dlYxdS_URBbILMttH4T_tKeL6u0PEjm4G5lA6uC0gav7iMwpDJlC4VCNvVWT1unVnqiDEyA.jpg",
+      "link": "https://t.me/sspai/14996",
+      "section": "play",
+      "source": "sspai",
+      "source_name": "TG 少数派",
+      "summary": "#少数派\n国行 Apple 智能正式发布：这些功能已经准备好\n作者：宛潼\niOS 27.3 Beta 带来了姗姗来迟的国行版 Apple 智能，这些细节你值得了解。",
+      "text": "#少数派\n国行 Apple 智能正式发布：这些功能已经准备好\n作者：宛潼\niOS 27.3 Beta 带来了姗姗来迟的国行版 Apple 智能，这些细节你值得了解。",
+      "time": "2026-12-15T03:00:52+00:00",
+      "title": "#少数派"
+    },
+    {
+      "category": "苹果数码",
+      "day": "2026-12-15",
+      "id": "trial-fdc009762c8dcfaa9b69",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/12/iphone-duo-home-screen-us.jpg?quality=82&strip=all&w=1600",
+      "link": "https://9to5mac.com/2026/12/14/there-are-now-more-than-half-a-million-iphone-duo-ready-apps/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "Apple today revealed that the number of apps optimized for the iPhone Duo has surpassed the 500,000 mark. Here are the details. more…",
+      "text": "Apple today revealed that the number of apps optimized for the iPhone Duo has surpassed the 500,000 mark. Here are the details. more…",
+      "time": "2026-12-15T02:30:15+00:00",
+      "title": "There are now more than half a million iPhone Duo-ready apps"
+    },
+    {
+      "category": "苹果数码",
+      "day": "2026-12-15",
+      "id": "trial-6bfe9c8a04b7347a2afd",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2024/06/Apple-doesnt-use-your-data-to-train-Apple-Intelligence.jpg?quality=82&strip=all&w=1500",
+      "link": "https://9to5mac.com/2026/12/14/apple-intelligence-to-get-more-powerful-servers-in-2027-per-report/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "According to Mark Gurman on his Power On newsletter, Apple is planning to upgrade the hardware behind its Private Cloud Compute infrastructure next year, in a move that will enable new and more powerful Apple Intelligence and Siri AI features. Here are the details. more…",
+      "text": "According to Mark Gurman on his Power On newsletter, Apple is planning to upgrade the hardware behind its Private Cloud Compute infrastructure next year, in a move that will enable new and more powerful Apple Intelligence and Siri AI features. Here are the details. more…",
+      "time": "2026-12-15T02:09:36+00:00",
+      "title": "Apple Intelligence to get more powerful servers in 2027, per report"
+    },
+    {
       "category": "游戏",
       "day": "2026-12-15",
       "id": "trial-0d0006dfb749b5b45812",
