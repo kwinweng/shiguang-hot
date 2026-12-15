@@ -5014,8 +5014,40 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-15T08:02:40+08:00",
+      "last_update": "2026-12-15T09:00:18+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-15",
+          "hot": false,
+          "hour": "2026-12-15 09:00",
+          "id": "fafee69ae8a365b1c8c0",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33737",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "不必打字，也不用发出声音，只要无声地做出说话动作，就能把话变成文字。美国旧金山初创企业Tacit正研发这样的耳机，希望让人们在办公室、列车或咖啡馆，也能安静地与AI交流。Tacit联合创办人兼CEO本斯特在视频访问中戴上耳机，无声地说话，屏幕随即显示他要表达的句子。公司称，这是全球首款具备“无声语音”功能的耳机。\n\n这套系统结合无线电感应器与AI模型。耳罩内的微型感应器利用无线电波，捕捉嘴唇、舌头和下颚运动引起的细微变化，再由模型将信号转成文字。本斯特还示范，主要依靠舌头动作，即使不张嘴也能输入信息。\n\n—— 联合早报",
+          "text": "不必打字，也不用发出声音，只要无声地做出说话动作，就能把话变成文字。美国旧金山初创企业Tacit正研发这样的耳机，希望让人们在办公室、列车或咖啡馆，也能安静地与AI交流。Tacit联合创办人兼CEO本斯特在视频访问中戴上耳机，无声地说话，屏幕随即显示他要表达的句子。公司称，这是全球首款具备“无声语音”功能的耳机。\n\n这套系统结合无线电感应器与AI模型。耳罩内的微型感应器利用无线电波，捕捉嘴唇、舌头和下颚运动引起的细微变化，再由模型将信号转成文字。本斯特还示范，主要依靠舌头动作，即使不张嘴也能输入信息。\n\n—— 联合早报",
+          "time": "2026-12-15T09:00:18+08:00",
+          "title": "美国初创研发读唇耳机 不打字不出声与AI“默聊”",
+          "type": "telegram"
+        },
+        {
+          "category": "其他",
+          "day": "2026-12-15",
+          "hot": false,
+          "hour": "2026-12-15 08:00",
+          "id": "0d2dbae5459e56857ead",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33736",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "通过这两家媒体公司于今年早些时候宣布的合作伙伴关系，TikTok内容将于本周晚些时候登陆迪士尼的流媒体服务 Disney+。根据该协议，精选的、由粉丝创作的视频将同时出现在TikTok平台以及该流媒体服务被称为“Verts”的短视频内容信息流中。\n\n迪士尼表示，首批视频将聚焦于即将上映的漫威电影《复仇者联盟：毁灭之日》，该片将于12月18日登陆院线。多年来，媒体公司一直通过直接方式以及创作者合作方式，利用社交媒体平台来营销他们的电影和电视节目。然而，TikTok与迪士尼的合作伙伴关系侧重于那些能够决定一部新电影或新节目成败的影响力人物之间更直接的合作。\n\n—— Techcrunch",
+          "text": "通过这两家媒体公司于今年早些时候宣布的合作伙伴关系，TikTok内容将于本周晚些时候登陆迪士尼的流媒体服务 Disney+。根据该协议，精选的、由粉丝创作的视频将同时出现在TikTok平台以及该流媒体服务被称为“Verts”的短视频内容信息流中。\n\n迪士尼表示，首批视频将聚焦于即将上映的漫威电影《复仇者联盟：毁灭之日》，该片将于12月18日登陆院线。多年来，媒体公司一直通过直接方式以及创作者合作方式，利用社交媒体平台来营销他们的电影和电视节目。然而，TikTok与迪士尼的合作伙伴关系侧重于那些能够决定一部新电影或新节目成败的影响力人物之间更直接的合作。\n\n—— Techcrunch",
+          "time": "2026-12-15T08:34:45+08:00",
+          "title": "流媒体Disney+也可以刷TikTok短视频了",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-15",
@@ -28250,10 +28282,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 124,
+      "seven_day_count": 126,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 3,
+      "today_count": 5,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -31536,8 +31568,56 @@
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-15T07:35:08+08:00",
+      "last_update": "2026-12-15T09:00:08+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-15",
+          "hot": false,
+          "hour": "2026-12-15 09:00",
+          "id": "27b4e76d611ab4cf6fcc",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497860",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "据央视新闻，当地时间12月14日下午，国家主席习近平在迈阿密出席二十国集团峰会期间会见法国总统马克龙。",
+          "text": "据央视新闻，当地时间12月14日下午，国家主席习近平在迈阿密出席二十国集团峰会期间会见法国总统马克龙。",
+          "time": "2026-12-15T09:00:08+08:00",
+          "title": "习近平会见法国总统马克龙",
+          "type": "telegram"
+        },
+        {
+          "category": "财经",
+          "day": "2026-12-15",
+          "hot": false,
+          "hour": "2026-12-15 08:00",
+          "id": "5baf8b84c9debcae5031",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497859",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "据新华社，当地时间12月14日下午，国家主席习近平在迈阿密出席二十国集团峰会期间会见英国首相伯纳姆。习近平指出，相互尊重是大国良性互动的基石。历史经验表明，中英两国在相互尊重基础上推进互利合作最符合双方共同利益。明年是中英建立大使级外交关系55周年，双方要以此为契机，乘势而上，加强战略互信，深化互利合作，密切人文交流，推动中英长期稳定的全面战略伙伴关系不断迈上新台阶。英国是最早同新中国开展贸易的西方大国，两国各领域合作深度互嵌，双方要深化贸易和投资合作，进一步释放金融、生物医药、新能源、人工智能等合作潜力，创造更多增长红利。双方还要加强教育、文化、体育、艺术等合作，鼓励青年交流，激活地方交往，形成更多接地气、惠民生的成果。",
+          "text": "据新华社，当地时间12月14日下午，国家主席习近平在迈阿密出席二十国集团峰会期间会见英国首相伯纳姆。习近平指出，相互尊重是大国良性互动的基石。历史经验表明，中英两国在相互尊重基础上推进互利合作最符合双方共同利益。明年是中英建立大使级外交关系55周年，双方要以此为契机，乘势而上，加强战略互信，深化互利合作，密切人文交流，推动中英长期稳定的全面战略伙伴关系不断迈上新台阶。英国是最早同新中国开展贸易的西方大国，两国各领域合作深度互嵌，双方要深化贸易和投资合作，进一步释放金融、生物医药、新能源、人工智能等合作潜力，创造更多增长红利。双方还要加强教育、文化、体育、艺术等合作，鼓励青年交流，激活地方交往，形成更多接地气、惠民生的成果。",
+          "time": "2026-12-15T08:45:04+08:00",
+          "title": "习近平会见英国首相伯纳姆",
+          "type": "telegram"
+        },
+        {
+          "category": "国际",
+          "day": "2026-12-15",
+          "hot": false,
+          "hour": "2026-12-15 08:00",
+          "id": "192652df8320c9f5ded7",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497858",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "当地时间12月14日晚，国家主席习近平将出席美国总统特朗普夫妇在海湖庄园为G20峰会各代表团团长举行的欢迎晚宴。（央视新闻）",
+          "text": "当地时间12月14日晚，国家主席习近平将出席美国总统特朗普夫妇在海湖庄园为G20峰会各代表团团长举行的欢迎晚宴。（央视新闻）",
+          "time": "2026-12-15T08:35:03+08:00",
+          "title": "习近平将出席二十国集团领导人峰会欢迎晚宴",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-15",
@@ -78452,17 +78532,33 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 247,
+      "seven_day_count": 250,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 17,
+      "today_count": 20,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
     {
       "id": "CE_Observe",
-      "last_update": "2026-12-14T17:53:20+08:00",
+      "last_update": "2026-12-15T08:57:37+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-15",
+          "hot": false,
+          "hour": "2026-12-15 08:00",
+          "id": "a2c335c13693e8bd3936",
+          "image": "",
+          "link": "https://t.me/CE_Observe/44950",
+          "source": "CE_Observe",
+          "source_name": "每日消费电子观察",
+          "summary": "微软Azure存储服务故障持续恢复，约一半受影响虚拟机已恢复",
+          "text": "微软Azure存储服务故障持续恢复，约一半受影响虚拟机已恢复",
+          "time": "2026-12-15T08:57:37+08:00",
+          "title": "微软 Azure 云服务部分存储资源不可用，影响全球广泛区域",
+          "type": "telegram"
+        },
         {
           "category": "数码",
           "day": "2026-12-14",
@@ -80213,7 +80309,7 @@
           "hot": false,
           "hour": "2026-12-01 08:00",
           "id": "9f3a956bca80599c9612",
-          "image": "media/CE_Observe/44838_1.webp",
+          "image": "",
           "link": "https://t.me/CE_Observe/44838",
           "source": "CE_Observe",
           "source_name": "每日消费电子观察",
@@ -88913,10 +89009,10 @@
         }
       ],
       "name": "每日消费电子观察",
-      "seven_day_count": 51,
+      "seven_day_count": 52,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/CE_Observe"
     },
@@ -134638,8 +134734,24 @@
     },
     {
       "id": "shuangyunews_rss",
-      "last_update": "2026-12-14T17:03:09+08:00",
+      "last_update": "2026-12-15T08:20:18+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-15",
+          "hot": false,
+          "hour": "2026-12-15 08:00",
+          "id": "2cb7b63e2cdcc4df227e",
+          "image": "",
+          "link": "https://t.me/shuangyunews_rss/16491",
+          "source": "shuangyunews_rss",
+          "source_name": "看新闻 学英语 双语新闻",
+          "summary": "习近平警告欧洲：缓解贸易紧张局势的方法是加强贸易\nTelegraph | 原文链接 | 频道大全",
+          "text": "习近平警告欧洲：缓解贸易紧张局势的方法是加强贸易\nTelegraph | 原文链接 | 频道大全",
+          "time": "2026-12-15T08:20:18+08:00",
+          "title": "纽约时报双语版",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-14",
@@ -138562,10 +138674,10 @@
         }
       ],
       "name": "看新闻 学英语 双语新闻",
-      "seven_day_count": 33,
+      "seven_day_count": 34,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/shuangyunews_rss"
     },
@@ -160754,8 +160866,24 @@
     },
     {
       "id": "NewlearnerChannel",
-      "last_update": "2026-12-14T20:59:01+08:00",
+      "last_update": "2026-12-15T08:59:01+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-15",
+          "hot": false,
+          "hour": "2026-12-15 08:00",
+          "id": "a6d249c4ed50801bcf2c",
+          "image": "media/NewlearnerChannel/16243_1.webp",
+          "link": "https://t.me/NewlearnerChannel/16243",
+          "source": "NewlearnerChannel",
+          "source_name": "Newlearnerの自留地",
+          "summary": "☀️ 自留地早报【12.15】\n\n1⃣️ Deepseek ：DeepSeek V4.1 Flash-1214 发布，Agent 能力全面提升，强化长程复杂任务执行能力\n\n2⃣️ 腾讯混元 ：腾讯混元发布语音识别模型 Hy ASR 3.0，支持 9 大汉语方言大区的方言识别\n\n3⃣️ 经济日报 ：消息称台积电下季度成熟制程价格涨幅约一成，部分 IC 设计公司为转移成本，也将对客户调价，瑞昱即为代表厂商之一\n\n4️⃣ 中国信通院CAICT ：华为、小米、OPPO、vivo、荣耀、字节、腾讯、百度、淘天、快手等签署自律公约，用户可关闭个性化推荐\n\n5⃣️ 字节跳动Seed ：字节发布 3D 生成大模型 Seed3D 3.0，支持最高 4K 几何分辨率、8K 纹理分辨率\n\n6⃣️ Sedaily ：三星电子将于明年 3 月成为全球首家量产第七代 HBM 产品 HBM4E 的存储半导体企业\n\n7️⃣ vivo ：vivo S70 系列手机正式发布，分为标准版和旗舰版两款机型，国补价 2899 元起。现已开启预售，12 月 18 日正式开售\n\n频道：@NewlearnerChannel",
+          "text": "☀️ 自留地早报【12.15】\n\n1⃣️ Deepseek ：DeepSeek V4.1 Flash-1214 发布，Agent 能力全面提升，强化长程复杂任务执行能力\n\n2⃣️ 腾讯混元 ：腾讯混元发布语音识别模型 Hy ASR 3.0，支持 9 大汉语方言大区的方言识别\n\n3⃣️ 经济日报 ：消息称台积电下季度成熟制程价格涨幅约一成，部分 IC 设计公司为转移成本，也将对客户调价，瑞昱即为代表厂商之一\n\n4️⃣ 中国信通院CAICT ：华为、小米、OPPO、vivo、荣耀、字节、腾讯、百度、淘天、快手等签署自律公约，用户可关闭个性化推荐\n\n5⃣️ 字节跳动Seed ：字节发布 3D 生成大模型 Seed3D 3.0，支持最高 4K 几何分辨率、8K 纹理分辨率\n\n6⃣️ Sedaily ：三星电子将于明年 3 月成为全球首家量产第七代 HBM 产品 HBM4E 的存储半导体企业\n\n7️⃣ vivo ：vivo S70 系列手机正式发布，分为标准版和旗舰版两款机型，国补价 2899 元起。现已开启预售，12 月 18 日正式开售\n\n频道：@NewlearnerChannel",
+          "time": "2026-12-15T08:59:01+08:00",
+          "title": "News",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-14",
@@ -163910,10 +164038,10 @@
         }
       ],
       "name": "Newlearnerの自留地",
-      "seven_day_count": 18,
+      "seven_day_count": 19,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/NewlearnerChannel"
     },
@@ -183121,7 +183249,7 @@
           "hot": false,
           "hour": "2026-12-01 09:00",
           "id": "0efc536cb653616c5f2d",
-          "image": "media/reorx_share/7267_1.webp",
+          "image": "",
           "link": "https://t.me/reorx_share/7267",
           "source": "reorx_share",
           "source_name": "Reorx’s Forge",
