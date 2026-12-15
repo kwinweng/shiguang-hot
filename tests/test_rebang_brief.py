@@ -828,6 +828,406 @@ esac
     assert FAKE_KEY not in public and 'pwned' not in public
 
 
+def _write_overflow_synthetic_inputs(
+    in_dir: Path,
+    *,
+    n_bloggers: int = 12,
+    n_channels: int = 6,
+    base_now: datetime = NOW,
+):
+    """构造足够大的纯合成候选池（默认 12 博主 + 6 频道），用于尾序截断与边界红队测试。"""
+    in_dir.mkdir(parents=True, exist_ok=True)
+    platforms = ['blog', 'youtube', 'x', 'wechat', 'weibo', 'jike']
+    posts = [
+        _blogger_post(
+            i,
+            hours_ago=i,
+            platform=platforms[(i - 1) % len(platforms)],
+            extra={
+                'published_at': (base_now - timedelta(hours=i)).isoformat(),
+                'fetched_at': base_now.isoformat(),
+            },
+        )
+        for i in range(1, n_bloggers + 1)
+    ]
+    channel_specs = [
+        ('tech-ai', 'google-blog', '合成科技联播', '芯片制造工艺实现新突破'),
+        ('finance', 'chattymoney', '合成财经速览', '全球债券市场收益率明显回落'),
+        ('current', 'cna-world', '合成国际观察', '多边气候协议推进碳核算细则'),
+        ('tools', 'selfhst', '合成开源周报', '轻量级容器编排工具发布新版'),
+        ('tech-ai', 'google-blog', '合成科技联播', '开源编译器大幅降低内存开销'),
+        ('finance', 'chattymoney', '合成财经速览', '跨境支付结算系统升级延迟减半'),
+    ]
+    news = [
+        _channel_news(
+            i,
+            channel=channel_specs[(i - 1) % len(channel_specs)][0],
+            source_id=channel_specs[(i - 1) % len(channel_specs)][1],
+            source_name=channel_specs[(i - 1) % len(channel_specs)][2],
+            hours_ago=i,
+            title=f'合成频道第 {i} 条：{channel_specs[(i - 1) % len(channel_specs)][3]}',
+            summary=f'第 {i} 条合成频道重点中文摘要，聚焦{channel_specs[(i - 1) % len(channel_specs)][3]}。',
+            extra={
+                'published_at': (base_now - timedelta(hours=i)).isoformat(),
+                'fetched_at': base_now.isoformat(),
+            },
+        )
+        for i in range(1, n_channels + 1)
+    ]
+    (in_dir / 'bloggers.json').write_text(
+        json.dumps(_envelope(posts, 'bloggers', generated_at=base_now.isoformat()), ensure_ascii=False),
+        encoding='utf-8',
+    )
+    (in_dir / 'ingest.json').write_text(
+        json.dumps(_envelope(news, 'ingest', generated_at=base_now.isoformat()), ensure_ascii=False),
+        encoding='utf-8',
+    )
+    return posts, news
+
+
+def _make_reply_with_counts(payload, group_sizes: list[int], n_channels: int):
+    bloggers = payload['bloggers']
+    channels = payload['channels']
+    assert len(bloggers) >= sum(group_sizes), f'need {sum(group_sizes)} bloggers, got {len(bloggers)}'
+    assert len(channels) >= n_channels, f'need {n_channels} channels, got {len(channels)}'
+    group_meta = [
+        ('ai-eng', 'AI 与工程实践'),
+        ('product-life', '产品与数字生活'),
+        ('dev-tools', '开发工具与效率'),
+        ('industry', '行业观察与思考'),
+    ]
+    groups = []
+    cursor = 0
+    for idx, size in enumerate(group_sizes):
+        gid, gname = group_meta[idx % len(group_meta)]
+        chunk = bloggers[cursor : cursor + size]
+        cursor += size
+        groups.append({
+            'id': gid if idx < len(group_meta) else f'{gid}-{idx + 1}',
+            'name': gname,
+            'items': [
+                {
+                    'item_id': c['item_id'],
+                    'title_zh': f"精炼标题：{c['title'][:24]}",
+                    'summary_zh': f"围绕 {c['author']} 的最新实践，总结了可复用的工程步骤与避坑经验。",
+                }
+                for c in chunk
+            ],
+        })
+    return {
+        'short_lead': '今日订阅博主聚焦端侧推理降本与工程自动化实践，另附重点频道大事件补位。',
+        'overview': (
+            '今天你订阅的工程博主集中讨论了端侧小模型落地与单机自动化维护的实操经验。'
+            '产品与内容创作者则分享了静态化交付与低打扰个人工具的设计取舍。'
+            '重点频道补位涵盖科技基础设施与宏观财经大事件，两分钟即可通览全局。'
+        ),
+        'groups': groups,
+        'channels': [
+            {
+                'item_id': c['item_id'],
+                'title_zh': f"频道重点：{c['title'][:24]}",
+                'summary_zh': f"来自 {c['source_name']} 的重点动态，交代了关键进展与后续观察点。",
+            }
+            for c in channels[:n_channels]
+        ],
+    }
+
+
+@pytest.mark.parametrize(
+    'day, group_sizes, expected_group_sizes, expected_trim_count',
+    [
+        ('2026-12-14', [4, 4, 3], [4, 4, 1], 2),  # 复现 12-14：11 条博主跨 3 组 -> 截断至 9 条
+        ('2026-12-15', [4, 3, 3], [4, 3, 2], 1),  # 复现 12-15：10 条博主跨 3 组 -> 截断至 9 条
+    ],
+    ids=['repro-12-14-11-bloggers', 'repro-12-15-10-bloggers'],
+)
+def test_overflow_bloggers_tail_trimmed_deterministically(tmp_path, day, group_sizes, expected_group_sizes, expected_trim_count):
+    in_dir = tmp_path / 'in'
+    _write_overflow_synthetic_inputs(in_dir, n_bloggers=12, n_channels=5)
+    bloggers, channels, _ = select_candidates(in_dir, now=NOW)
+    payload = brief_gen._build_user_payload(day, bloggers, channels)
+    reply = _make_reply_with_counts(payload, group_sizes, n_channels=3)
+    expected_kept = [b['item_id'] for b in payload['bloggers'][:9]]
+    expected_dropped = [b['item_id'] for b in payload['bloggers'][9 : 9 + expected_trim_count]]
+
+    dropped: list[str] = []
+    doc = validate_model_output(
+        reply,
+        bloggers,
+        channels,
+        date_str=day,
+        generated_at=f'{day}T06:14:00+08:00',
+        dropped=dropped,
+    )
+    assert [len(g['items']) for g in doc['groups']] == expected_group_sizes
+    assert all(g['items'] for g in doc['groups'])
+    assert [it['item_id'] for g in doc['groups'] for it in g['items']] == expected_kept
+    assert dropped == expected_dropped
+    assert len(doc['channels']) == 3
+    # 截断产物须通过文档级二次校验
+    assert validate_brief_document(doc, expected_date=day) == doc
+
+
+@pytest.mark.parametrize('n_channels', [4, 5], ids=['4-channels', '5-channels'])
+def test_overflow_channels_tail_trimmed_and_combined_with_bloggers(tmp_path, n_channels):
+    in_dir = tmp_path / 'in'
+    _write_overflow_synthetic_inputs(in_dir, n_bloggers=12, n_channels=6)
+    bloggers, channels, _ = select_candidates(in_dir, now=NOW)
+    payload = brief_gen._build_user_payload('2026-12-15', bloggers, channels)
+
+    # 仅频道超限（4 / 5 条）-> 尾序截断至 3 条并记录 dropped
+    reply = _make_reply_with_counts(payload, [4, 4], n_channels=n_channels)
+    dropped: list[str] = []
+    doc = validate_model_output(
+        reply, bloggers, channels, date_str='2026-12-15', generated_at='2026-12-15T06:14:00+08:00', dropped=dropped,
+    )
+    assert [c['item_id'] for c in doc['channels']] == [c['item_id'] for c in payload['channels'][:3]]
+    assert dropped == [c['item_id'] for c in payload['channels'][3:n_channels]]
+
+    # 博主 11 条 + 频道 5 条同时超限 -> 分别截断至 9 与 3，总计 12 条
+    both_over = _make_reply_with_counts(payload, [4, 4, 3], n_channels=5)
+    both_dropped: list[str] = []
+    both_doc = validate_model_output(
+        both_over, bloggers, channels, date_str='2026-12-15', generated_at='2026-12-15T06:14:00+08:00', dropped=both_dropped,
+    )
+    assert sum(len(g['items']) for g in both_doc['groups']) == 9
+    assert len(both_doc['channels']) == 3
+    assert both_dropped == (
+        [b['item_id'] for b in payload['bloggers'][9:11]]
+        + [c['item_id'] for c in payload['channels'][3:5]]
+    )
+
+
+def test_tail_trim_removes_emptied_trailing_groups_including_single_remaining_group(tmp_path):
+    in_dir = tmp_path / 'in'
+    _write_overflow_synthetic_inputs(in_dir, n_bloggers=12, n_channels=5)
+    bloggers, channels, _ = select_candidates(in_dir, now=NOW)
+    payload = brief_gen._build_user_payload('2026-12-15', bloggers, channels)
+
+    # a. 4 组 (3+3+3+2=11)：第 4 组整组清空并被干净移除
+    reply_four = _make_reply_with_counts(payload, [3, 3, 3, 2], n_channels=3)
+    dropped_four: list[str] = []
+    doc_four = validate_model_output(
+        reply_four, bloggers, channels, date_str='2026-12-15', generated_at='2026-12-15T06:14:00+08:00', dropped=dropped_four,
+    )
+    assert [g['id'] for g in doc_four['groups']] == ['ai-eng', 'product-life', 'dev-tools']
+    assert [len(g['items']) for g in doc_four['groups']] == [3, 3, 3]
+    assert dropped_four == [b['item_id'] for b in payload['bloggers'][9:11]]
+
+    # b. 首组独揽 9 条 + 组 2 塞 2 条：尾序截断后仅剩 1 组（9 条），符合 validate_brief_document 契约
+    reply_single = _make_reply_with_counts(payload, [9, 2], n_channels=2)
+    dropped_single: list[str] = []
+    doc_single = validate_model_output(
+        reply_single, bloggers, channels, date_str='2026-12-15', generated_at='2026-12-15T06:14:00+08:00', dropped=dropped_single,
+    )
+    assert len(doc_single['groups']) == 1
+    assert doc_single['groups'][0]['id'] == 'ai-eng'
+    assert len(doc_single['groups'][0]['items']) == 9
+    assert dropped_single == [b['item_id'] for b in payload['bloggers'][9:11]]
+    assert validate_brief_document(doc_single, expected_date='2026-12-15') == doc_single
+
+    # c. 首组 10 条 + 组 2 塞 2 条：首组截 1 条、组 2 整组移除，dropped 按原顺序记满 3 条
+    reply_ten_two = _make_reply_with_counts(payload, [10, 2], n_channels=2)
+    dropped_ten_two: list[str] = []
+    doc_ten_two = validate_model_output(
+        reply_ten_two, bloggers, channels, date_str='2026-12-15', generated_at='2026-12-15T06:14:00+08:00', dropped=dropped_ten_two,
+    )
+    assert len(doc_ten_two['groups']) == 1
+    assert len(doc_ten_two['groups'][0]['items']) == 9
+    assert dropped_ten_two == [b['item_id'] for b in payload['bloggers'][9:12]]
+
+
+def test_below_minimum_quota_still_rejected_strictly(tmp_path):
+    in_dir = tmp_path / 'in'
+    _write_overflow_synthetic_inputs(in_dir, n_bloggers=12, n_channels=5)
+    bloggers, channels, _ = select_candidates(in_dir, now=NOW)
+    payload = brief_gen._build_user_payload('2026-12-15', bloggers, channels)
+
+    # 候选充足时仅 5 条博主 (<6) -> 仍严格抛 BriefValidationError
+    too_few_bloggers = _make_reply_with_counts(payload, [3, 2], n_channels=3)
+    with pytest.raises(BriefValidationError, match=r'blogger count 5 outside \[6, 9\]'):
+        validate_model_output(
+            too_few_bloggers, bloggers, channels, date_str='2026-12-15', generated_at='2026-12-15T06:14:00+08:00',
+        )
+
+    # 候选充足时仅 1 条频道 (<2) -> 仍严格抛 BriefValidationError（即便博主超 9 条被截断）
+    too_few_channels = _make_reply_with_counts(payload, [4, 4, 3], n_channels=1)
+    with pytest.raises(BriefValidationError, match=r'channel count 1 outside \[2, 3\]'):
+        validate_model_output(
+            too_few_channels, bloggers, channels, date_str='2026-12-15', generated_at='2026-12-15T06:14:00+08:00',
+        )
+
+
+def test_overflow_items_still_validated_before_trim_fail_closed(tmp_path):
+    """先严校验、后尾序截断：位于第 10/11 位或第 4/5 位的非法项绝不能靠截断逃过拒绝逻辑。"""
+    in_dir = tmp_path / 'in'
+    _write_overflow_synthetic_inputs(in_dir, n_bloggers=12, n_channels=5)
+    bloggers, channels, _ = select_candidates(in_dir, now=NOW)
+    payload = brief_gen._build_user_payload('2026-12-15', bloggers, channels)
+
+    # 1. 第 10 位博主是幻觉 ID -> 整份拒绝
+    bad_id = _make_reply_with_counts(payload, [4, 4, 3], n_channels=3)
+    bad_id['groups'][2]['items'][1]['item_id'] = 'ghost-blogger:99999'
+    with pytest.raises(BriefValidationError, match='unknown or non-blogger item_id'):
+        validate_model_output(bad_id, bloggers, channels, date_str='2026-12-15', generated_at='2026-12-15T06:14:00+08:00')
+
+    # 2. 第 11 位博主摘要泄露未译英文 -> 整份拒绝
+    bad_en_summary = _make_reply_with_counts(payload, [4, 4, 3], n_channels=3)
+    bad_en_summary['groups'][2]['items'][2]['summary_zh'] = 'Untranslated English sentence hiding in the eleventh blogger slot.'
+    with pytest.raises(BriefValidationError, match='blogger summary_zh failed chinese gate'):
+        validate_model_output(bad_en_summary, bloggers, channels, date_str='2026-12-15', generated_at='2026-12-15T06:14:00+08:00')
+
+    # 3. 第 10 位博主标题泄露未译英文 -> 整份拒绝
+    bad_en_title = _make_reply_with_counts(payload, [4, 4, 3], n_channels=3)
+    bad_en_title['groups'][2]['items'][1]['title_zh'] = 'Pure English headline trying to bypass the chinese gate'
+    with pytest.raises(BriefValidationError, match='blogger title_zh failed chinese gate'):
+        validate_model_output(bad_en_title, bloggers, channels, date_str='2026-12-15', generated_at='2026-12-15T06:14:00+08:00')
+
+    # 4. 第 11 位博主与第 1 位重复 ID -> 整份拒绝
+    dup_tail = _make_reply_with_counts(payload, [4, 4, 3], n_channels=3)
+    dup_tail['groups'][2]['items'][2]['item_id'] = dup_tail['groups'][0]['items'][0]['item_id']
+    with pytest.raises(BriefValidationError, match='duplicate item_id'):
+        validate_model_output(dup_tail, bloggers, channels, date_str='2026-12-15', generated_at='2026-12-15T06:14:00+08:00')
+
+    # 5. 第 10/11 位所在尾部新组名未过中文闸门 -> 整份拒绝（即便整组会被截掉）
+    bad_group_name = _make_reply_with_counts(payload, [5, 4, 2], n_channels=3)
+    bad_group_name['groups'][2]['name'] = 'Untranslated English Topic Name'
+    with pytest.raises(BriefValidationError, match='group\\[3\\] name failed chinese gate'):
+        validate_model_output(bad_group_name, bloggers, channels, date_str='2026-12-15', generated_at='2026-12-15T06:14:00+08:00')
+
+    # 6. 第 4 位频道未过中文闸门 -> 整份拒绝
+    bad_ch_tail = _make_reply_with_counts(payload, [4, 4], n_channels=4)
+    bad_ch_tail['channels'][3]['summary_zh'] = 'Untranslated English channel summary in fourth slot.'
+    with pytest.raises(BriefValidationError, match='channel summary_zh failed chinese gate'):
+        validate_model_output(bad_ch_tail, bloggers, channels, date_str='2026-12-15', generated_at='2026-12-15T06:14:00+08:00')
+
+    # 7. 错位条目 + 超限组合：第 2 条为真实频道 ID（先丢弃），剩 10 条合法博主（再尾序截掉第 10 条）
+    mixed = _make_reply_with_counts(payload, [5, 5], n_channels=3)
+    misplaced_ch_id = payload['channels'][4]['item_id']
+    mixed['groups'][0]['items'].insert(1, {
+        'item_id': misplaced_ch_id,
+        'title_zh': '错位频道条目',
+        'summary_zh': '真实频道条目被误放进博主分组。',
+    })
+    dropped: list[str] = []
+    doc = validate_model_output(
+        mixed, bloggers, channels, date_str='2026-12-15', generated_at='2026-12-15T06:14:00+08:00', dropped=dropped,
+    )
+    assert sum(len(g['items']) for g in doc['groups']) == 9
+    assert all(it['source_type'] == 'blogger' for g in doc['groups'] for it in g['items'])
+    assert dropped == [misplaced_ch_id, payload['bloggers'][9]['item_id']]
+
+
+@pytest.mark.parametrize(
+    'group_sizes, n_channels',
+    [([3, 3], 2), ([4, 4], 3), ([5, 4], 2), ([3, 3, 3], 3)],
+    ids=['6b-2c', '8b-3c', '9b-2c', '9b-3c'],
+)
+def test_normal_range_unchanged_and_dropped_empty(tmp_path, group_sizes, n_channels):
+    in_dir = tmp_path / 'in'
+    _write_overflow_synthetic_inputs(in_dir, n_bloggers=12, n_channels=5)
+    bloggers, channels, _ = select_candidates(in_dir, now=NOW)
+    payload = brief_gen._build_user_payload('2026-12-15', bloggers, channels)
+    reply = _make_reply_with_counts(payload, group_sizes, n_channels=n_channels)
+    dropped: list[str] = []
+    doc = validate_model_output(
+        reply, bloggers, channels, date_str='2026-12-15', generated_at='2026-12-15T06:14:00+08:00', dropped=dropped,
+    )
+    assert dropped == []
+    assert [len(g['items']) for g in doc['groups']] == group_sizes
+    assert len(doc['channels']) == n_channels
+    assert [it['item_id'] for g in doc['groups'] for it in g['items']] == [
+        b['item_id'] for b in payload['bloggers'][: sum(group_sizes)]
+    ]
+    assert [c['item_id'] for c in doc['channels']] == [c['item_id'] for c in payload['channels'][:n_channels]]
+
+
+def test_overflow_trim_preserves_daily_once_state_lock_and_zero_retries(tmp_path):
+    in_dir = tmp_path / 'in'
+    day_now = datetime(2026, 12, 15, 6, 14, tzinfo=BEIJING)
+    _write_overflow_synthetic_inputs(in_dir, n_bloggers=12, n_channels=5, base_now=day_now)
+
+    # 场景 1：超限合法输出 -> 单次调用即截断落盘完成，当日后续请求走缓存、0 重试
+    archive_ok = tmp_path / 'archive-ok'
+    state_ok = tmp_path / 'state-ok'
+    log_ok = tmp_path / 'logs' / 'ok.jsonl'
+    ok_calls = 0
+
+    def overflow_ok_caller(payload, timeout):
+        nonlocal ok_calls
+        ok_calls += 1
+        return _make_reply_with_counts(payload, [4, 4, 3], n_channels=4), {'prompt_tokens': 1100, 'completion_tokens': 700}
+
+    res_ok = generate_brief(
+        in_dir=in_dir,
+        archive_dir=archive_ok,
+        state_dir=state_ok,
+        log_path=log_ok,
+        now=day_now,
+        caller=overflow_ok_caller,
+    )
+    assert res_ok['status'] == 'ok', res_ok
+    assert res_ok['blogger_count'] == 9
+    assert res_ok['channel_count'] == 3
+    assert len(res_ok['dropped_misplaced']) == 3  # 2 条超限博主 + 1 条超限频道
+    assert ok_calls == 1
+    state_data = json.loads((state_ok / '2026-12-15.state.json').read_text(encoding='utf-8'))
+    assert state_data['status'] == 'completed'
+    assert state_data['blogger_count'] == 9
+    assert state_data['channel_count'] == 3
+
+    again_ok = generate_brief(
+        in_dir=in_dir,
+        archive_dir=archive_ok,
+        state_dir=state_ok,
+        log_path=log_ok,
+        now=datetime(2026, 12, 15, 7, 5, tzinfo=BEIJING),
+        caller=overflow_ok_caller,
+    )
+    assert again_ok['status'] == 'cached'
+    assert ok_calls == 1
+
+    # 场景 2：超限但尾部含非法英文 -> 单次调用后降级并锁定当日 already_attempted，0 自动重试
+    archive_bad = tmp_path / 'archive-bad'
+    state_bad = tmp_path / 'state-bad'
+    log_bad = tmp_path / 'logs' / 'bad.jsonl'
+    bad_calls = 0
+
+    def overflow_bad_caller(payload, timeout):
+        nonlocal bad_calls
+        bad_calls += 1
+        reply = _make_reply_with_counts(payload, [4, 4, 3], n_channels=3)
+        reply['groups'][2]['items'][2]['summary_zh'] = 'Untranslated English summary in tail item must still fail.'
+        return reply, {'prompt_tokens': 1100, 'completion_tokens': 650}
+
+    res_bad = generate_brief(
+        in_dir=in_dir,
+        archive_dir=archive_bad,
+        state_dir=state_bad,
+        log_path=log_bad,
+        now=day_now,
+        caller=overflow_bad_caller,
+    )
+    assert res_bad['status'] == 'degraded'
+    assert 'failed chinese gate' in res_bad['reason']
+    assert bad_calls == 1
+    assert not (archive_bad / '2026-12-15.json').exists()
+    bad_state = json.loads((state_bad / '2026-12-15.state.json').read_text(encoding='utf-8'))
+    assert bad_state['status'] == 'failed'
+
+    retry_blocked = generate_brief(
+        in_dir=in_dir,
+        archive_dir=archive_bad,
+        state_dir=state_bad,
+        log_path=log_bad,
+        now=datetime(2026, 12, 15, 7, 5, tzinfo=BEIJING),
+        caller=overflow_bad_caller,
+    )
+    assert retry_blocked['status'] == 'skipped'
+    assert retry_blocked['reason'] == 'already_attempted'
+    assert bad_calls == 1
+
+
 def test_app_css_brief_section_adds_zero_new_css_variables():
     css = (ROOT / 'web-v11/app.css').read_text(encoding='utf-8')
     marker = '每日简报（#/brief'
