@@ -1,6 +1,62 @@
 {
   "messages": [
     {
+      "category": "苹果数码",
+      "day": "2026-12-15",
+      "id": "trial-3b1571cf3441ba596b0b",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/12/iOS-27.4-b1.jpg?quality=82&strip=all&w=1600",
+      "link": "https://9to5mac.com/2026/12/15/apple-releases-ios-27-4-beta-1-for-iphone/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "Apple has released the first iOS 27.4 developer beta for iPhone. The new beta comes after the release of iOS 27.3 to everyone. more…",
+      "text": "Apple has released the first iOS 27.4 developer beta for iPhone. The new beta comes after the release of iOS 27.3 to everyone. more…",
+      "time": "2026-12-15T18:06:28+00:00",
+      "title": "Apple releases first iOS 27.4 developer beta for iPhone"
+    },
+    {
+      "category": "苹果数码",
+      "day": "2026-12-15",
+      "id": "trial-f1700ca89533629649bf",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/11/home-ios-27-app-icon.jpg?quality=82&strip=all&w=1600",
+      "link": "https://9to5mac.com/2026/12/15/apple-home-gets-upgraded-in-two-ways-with-ios-27-3/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "iOS 27.3 launched this week with many new features , including two changes that make Apple Home even better. Here’s what’s new. more…",
+      "text": "iOS 27.3 launched this week with many new features , including two changes that make Apple Home even better. Here’s what’s new. more…",
+      "time": "2026-12-15T17:59:48+00:00",
+      "title": "Apple Home gets upgraded in two ways with iOS 27.3"
+    },
+    {
+      "category": "苹果数码",
+      "day": "2026-12-15",
+      "id": "trial-2cc4828723256039daa5",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/12/Gemini-app-Mac-cover.jpg?quality=82&strip=all&w=1560",
+      "link": "https://9to5google.com/2026/12/15/gemini-mac-messages-mail/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "Following yesterday’s Gemini agent announcement, Google is rolling out big updates for the Gemini app on Mac and Windows. more…",
+      "text": "Following yesterday’s Gemini agent announcement, Google is rolling out big updates for the Gemini app on Mac and Windows. more…",
+      "time": "2026-12-15T17:36:59+00:00",
+      "title": "Gemini for Mac gets Messages, Mail, & other Apple integrations as computer use goes free"
+    },
+    {
+      "category": "影视",
+      "day": "2026-12-15",
+      "id": "trial-bba153737dba7ae26ed0",
+      "image": "https://www.whats-on-netflix.com/wp-content/uploads/2026/12/whats-coming-to-netflix-uk-in-january-2027.jpg",
+      "link": "https://www.whats-on-netflix.com/coming-soon/new-on-netflix-uk-january-2027/",
+      "section": "play",
+      "source": "whats-on-netflix",
+      "source_name": "What's on Netflix",
+      "summary": "Your complete guide to the movies and TV shows coming to Netflix UK in January 2027, including new seasons of 'Ginny & Georgia' and '3 Body Problem'.",
+      "text": "Your complete guide to the movies and TV shows coming to Netflix UK in January 2027, including new seasons of 'Ginny & Georgia' and '3 Body Problem'.",
+      "time": "2026-12-15T17:07:03+00:00",
+      "title": "What’s Coming to Netflix UK in January 2027"
+    },
+    {
       "category": "看展活动",
       "day": "",
       "id": "trial-7eab15ddfae0751991e9",
@@ -15,6 +71,20 @@
       "title": "贰佰2026「贰话不说」巡演-北京站"
     },
     {
+      "category": "影视",
+      "day": "2026-12-15",
+      "id": "trial-e586121f574cf745c638",
+      "image": "https://www.whats-on-netflix.com/wp-content/uploads/2026/12/fitness-youtuber-coming-to-netflix.jpg",
+      "link": "https://www.whats-on-netflix.com/news/fitness-youtuber-jesse-james-west-is-making-the-jump-to-netflix/",
+      "section": "play",
+      "source": "whats-on-netflix",
+      "source_name": "What's on Netflix",
+      "summary": "The gym challenge star, who has 11.8 million YouTube subscribers, is the latest creator to bring his videos to Netflix.",
+      "text": "The gym challenge star, who has 11.8 million YouTube subscribers, is the latest creator to bring his videos to Netflix.",
+      "time": "2026-12-15T16:51:20+00:00",
+      "title": "Fitness YouTuber ‘Jesse James West’ Is Making the Jump to Netflix"
+    },
+    {
       "category": "苹果数码",
       "day": "2026-12-15",
       "id": "trial-6e7311b97f92d9f6e308",
@@ -27,6 +97,34 @@
       "text": "Last week, OpenAI made it possible to CC your ChatGPT Dot on an email. This week, your Dot can send the first email and CC you. more…",
       "time": "2026-12-15T16:46:53+00:00",
       "title": "OpenAI updates Dotmail so ChatGPT Dots can email other people for you"
+    },
+    {
+      "category": "影视",
+      "day": "2026-12-15",
+      "id": "trial-8daabefca05f64386e85",
+      "image": "https://www.whats-on-netflix.com/wp-content/uploads/2026/12/Alma-Marian-Sunshine-Girls-Interview.jpg",
+      "link": "https://www.whats-on-netflix.com/interviews/sunshine-girls-alma-marian-interview-season-2-hopes/",
+      "section": "play",
+      "source": "whats-on-netflix",
+      "source_name": "What's on Netflix",
+      "summary": "Alma Marian tells What's on Netflix about playing \"overthinky\" Olivia, bonding instantly with her co-stars, and what she wants to explore in a second season.",
+      "text": "Alma Marian tells What's on Netflix about playing \"overthinky\" Olivia, bonding instantly with her co-stars, and what she wants to explore in a second season.",
+      "time": "2026-12-15T16:36:31+00:00",
+      "title": "‘Sunshine Girls’ Star Alma Marian on Leading Her First Netflix Series and Her Season 2 Hopes"
+    },
+    {
+      "category": "影视",
+      "day": "2026-12-15",
+      "id": "trial-6046a5be9d80f8f48ea9",
+      "image": "https://www.whats-on-netflix.com/wp-content/uploads/2026/12/La-Bola-Production-Story.jpeg",
+      "link": "https://www.whats-on-netflix.com/interviews/how-netflixs-la-bola-negra-pulled-off-its-haunting-saint-sebastian-opening/",
+      "section": "play",
+      "source": "whats-on-netflix",
+      "source_name": "What's on Netflix",
+      "summary": "Production designer Roger Bellés tells What's on Netflix how fake arrows, real village debris, and a flock of sheep brought the film's bombed-out opening to life.",
+      "text": "Production designer Roger Bellés tells What's on Netflix how fake arrows, real village debris, and a flock of sheep brought the film's bombed-out opening to life.",
+      "time": "2026-12-15T16:32:45+00:00",
+      "title": "How Netflix’s ‘La Bola Negra’ Pulled Off Its Haunting Saint Sebastian Opening"
     },
     {
       "category": "苹果数码",
