@@ -31952,8 +31952,40 @@
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-16T03:35:03+08:00",
+      "last_update": "2026-12-16T05:55:08+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-16",
+          "hot": false,
+          "hour": "2026-12-16 05:00",
+          "id": "4e22bc748d3e277391e6",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497896",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "相比Gemini Decision 1，Gemini Decision 2运行速度更快，同时保持相同定价：每百万输入Token收费0.10美元，输出Token免费。该模型在ArtificialAnlys决策指数（Decision Index）上领先，得分提高13分，模型原生支持文本、图像、音频、视频和PDF处理。",
+          "text": "相比Gemini Decision 1，Gemini Decision 2运行速度更快，同时保持相同定价：每百万输入Token收费0.10美元，输出Token免费。该模型在ArtificialAnlys决策指数（Decision Index）上领先，得分提高13分，模型原生支持文本、图像、音频、视频和PDF处理。",
+          "time": "2026-12-16T05:55:08+08:00",
+          "title": "谷歌公司推出前沿决策模型Gemini Decision 2",
+          "type": "telegram"
+        },
+        {
+          "category": "财经",
+          "day": "2026-12-16",
+          "hot": false,
+          "hour": "2026-12-16 05:00",
+          "id": "df5d76401bd6b147cc57",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497895",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "英伟达较收盘历史最高位回撤50%，市值蒸发2.9万亿美元",
+          "text": "英伟达较收盘历史最高位回撤50%，市值蒸发2.9万亿美元",
+          "time": "2026-12-16T05:05:06+08:00",
+          "title": "英伟达较收盘历史最高位回撤50%，市值蒸发2.9万亿美元",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-16",
@@ -79444,10 +79476,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 254,
+      "seven_day_count": 256,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 3,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
