@@ -43,7 +43,19 @@ def dup_items():
                  url=HERO_URL, image=img(960), body='大图卡折叠那条的正文'),
             # 原始链接完全相同、标题不同的两条：不合，两个 id 都要能打开
             news('dw-world', 'current', 970, minutes=200, title='同链接甲', url=SAME_URL, body='同链接甲的正文'),
-            news('npr-world', 'current', 971, minutes=210, title='同链接乙', url=SAME_URL, body='同链接乙的正文')]
+            news('npr-world', 'current', 971, minutes=210, title='同链接乙', url=SAME_URL, body='同链接乙的正文'),
+            # 路径 2（保守跨源同事件折叠）：不同来源、不同链接、不同措辞标题，满足特异锚点与摘要互证
+            news('cna-world', 'current', 980, minutes=3,
+                 title='比利时政府因国家预算谈判失败宣布辞职',
+                 url='https://cna.test/story/belgium-budget-980',
+                 summary='比利时首相在国家预算谈判失败后向国王提交辞呈，王室接受辞呈并指示处理日常事务。',
+                 body='路径二主条完整正文。'),
+            news('bbc-world', 'current', 981, minutes=2,
+                 title='比利时首相因预算谈判失败辞职（合成路径二次条）',
+                 url='https://bbc.test/news/belgium-pm-resigns-981',
+                 summary='比利时首相在围绕国家预算的数月谈判失败后辞职，王室指示看守政府继续履职。',
+                 body='\n\n'.join(f'路径二次条第 {i} 段：比利时预算谈判失败后看守内阁继续处理日常事务，等待组建新政府。' * 3
+                                  for i in range(1, 22)))]
 
 
 @unittest.skipUnless(sync_playwright, 'Playwright 不可用')
@@ -564,6 +576,70 @@ class DedupBrowserTests(unittest.TestCase):
         body_txt2 = self.page.locator('#articleBody').inner_text()
         self.assertIn('新版博主分页v3', body_txt2)
         self.assertNotIn('旧版博主分页脏数据', body_txt2)
+
+    def test_path2_folded_secondary_expand_search_favorite_recent_and_read_pos(self):
+        """PR-2 路径 2 跨源同事件折叠端到端回归：展开、正文、搜索、收藏、最近看过、阅读位置记忆全部完好且零 JS 报错。"""
+        self.open_home()
+        row = self.page.locator('.feed-row[data-id="cna-world:980"]').first
+        row.scroll_into_view_if_needed()
+        self.assertEqual(self.page.locator('.feed-row[data-id="bbc-world:981"]').count(), 0)
+        btn = row.locator('.dup-btn')
+        self.assertEqual(btn.inner_text(), '另有 1 个来源')
+        btn.tap()
+        self.page.wait_for_timeout(200)
+        self.assertTrue(row.locator('.dup-list').is_visible())
+
+        # 1. 从折叠次条点开阅读完整正文
+        row.locator('.dup-row[data-dup-id="bbc-world:981"]').tap()
+        self.page.wait_for_selector('#articleView.on')
+        self.assertEqual(self.page.evaluate('location.hash'), '#/item/bbc-world%3A981')
+        self.assertIn('路径二次条第 1 段', self.page.locator('#articleBody').inner_text())
+
+        # 2. 验证写入「最近看过」(rebang_recent_v1)
+        recent_ids = self.page.evaluate("""() => {
+          const raw = JSON.parse(localStorage.getItem('rebang_recent_v1') || '[]');
+          return Array.isArray(raw) ? raw.map(x => x.id) : [];
+        }""")
+        self.assertIn('bbc-world:981', recent_ids)
+
+        # 3. 收藏次条并校验持久态（点击详情顶栏 #dFav，验证收藏按钮与 localStorage 持久态）
+        fav_btn = self.page.locator('#dFav')
+        fav_btn.wait_for()
+        fav_btn.click()
+        self.page.wait_for_timeout(150)
+        self.assertEqual(fav_btn.get_attribute('aria-pressed'), 'true')
+        fav_saved = self.page.evaluate("""() => Object.keys(localStorage).some(k => {
+          if (!k.includes('fav')) return false;
+          try { return localStorage.getItem(k).includes('bbc-world:981'); } catch { return false; }
+        })""")
+        self.assertTrue(fav_saved)
+
+        # 4. 滚动次条长正文并验证写入阅读位置记忆 (rebang_read_pos_v1)
+        self.page.evaluate("""() => {
+          const body = document.querySelector('#articleBody');
+          body.scrollTop = Math.min(420, Math.floor((body.scrollHeight - body.clientHeight) * 0.45));
+          body.dispatchEvent(new Event('scroll'));
+        }""")
+        self.page.wait_for_function("""() => {
+          try {
+            const store = JSON.parse(localStorage.getItem('rebang_read_pos_v1') || '{}');
+            return Boolean(store && store['bbc-world:981']);
+          } catch { return false; }
+        }""", timeout=3000)
+
+        # 5. 返回并经搜索面板搜到并重新打开该次条
+        self.page.locator('#btnBack').click()
+        self.page.wait_for_timeout(250)
+        self.assert_detail_closed()
+        self.page.locator('#btnSearch').click()
+        self.page.wait_for_selector('#search-panel.on [data-search-input]')
+        self.page.locator('[data-search-input]').fill('合成路径二次条')
+        hit = self.page.locator('[data-search-hit="bbc-world:981"]')
+        hit.wait_for()
+        hit.click()
+        self.page.wait_for_selector('#articleView.on')
+        self.assertIn('路径二次条第 1 段', self.page.locator('#articleBody').inner_text())
+
 
 if __name__ == '__main__':
     unittest.main()

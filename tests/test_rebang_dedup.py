@@ -19,8 +19,8 @@ def item(source, n, title, *, minutes=0, url=None, channel='tech-ai', **extra):
     return it
 
 
-def groups(items):
-    return [[m['id'] for m in g] for g in dedup.cluster(items)]
+def groups(items, **kwargs):
+    return [[m['id'] for m in g] for g in dedup.cluster(items, **kwargs)]
 
 
 class NormUrlTests(unittest.TestCase):
@@ -106,9 +106,18 @@ class ClusterTests(unittest.TestCase):
         a = item('pelosi3', 1, '央行宣布下调存款准备金率 0.25 个百分点', url='https://a.test/1', channel='finance')
         b = item('FinanceNewsDaily', 2, '央行宣布下调存款准备金率 0.25 个百分点', url='https://b.test/2', channel='finance')
         self.assertEqual(len(groups([a, b])), 2)
+        self.assertEqual(len(groups([a, b], channel='finance')), 2)
+        # current 频道满足路径 2 全套条件时允许跨源不同链折叠
+        cur_a = item('cna-world', 11, '央行宣布下调存款准备金率 0.25 个百分点', url='https://a.test/cur1',
+                     channel='current', minutes=10, summary='央行今日宣布下调金融机构存款准备金率 0.25 个百分点。')
+        cur_b = item('bbc-world', 12, '央行宣布下调存款准备金率 0.25 个百分点', url='https://b.test/cur2',
+                     channel='current', minutes=0, summary='央行今日宣布下调金融机构存款准备金率 0.25 个百分点。')
+        self.assertEqual(groups([cur_a, cur_b], channel='current'), [['cna-world:11', 'bbc-world:12']])
+        # 保留「美股盘前实时汇总」不合负例（在非 current 与 current 均被文体否决闸拦截）
         c = item('pelosi3', 3, '美股盘前实时汇总', url='https://a.test/live/1123', channel='finance')
         d = item('FinanceNewsDaily', 4, '美股盘前实时汇总', url='https://b.test/live/1124', channel='finance')
         self.assertEqual(len(groups([c, d])), 2)
+        self.assertEqual(len(groups([c, d], channel='current')), 2)
 
     def test_case_difference_does_not_merge(self):
         url = 'https://news.test/laser'
@@ -295,6 +304,286 @@ class SiteFoldTests(unittest.TestCase):
         self.assertEqual([i['id'] for i in p1['items']], ['google-blog:1'])
         self.assertEqual([i['id'] for i in p1['items'][0]['merged']], ['openai-blog:2'])
         self.assertNotIn('highlight', p1['items'][0])
+
+    def test_current_path2_build_preserves_counts_merged_and_id_index_while_skipping_other_channels(self):
+        # current 频道：异源异链同事件（不同英文原标题，经中文闸门后公开中文一致）触发路径 2 折叠；
+        # 早发空摘要让位给后发非空中文摘要；非 current 频道同标题不同链绝不触发路径 2。
+        cur_early_empty = item(
+            'cna-world', 301, 'Official says Eisenkot expected to meet Trump in Florida',
+            url='https://cna.test/eisenkot-florida', channel='current', minutes=60, lang='en',
+            summary='', body='English report body for Eisenkot Florida visit.',
+            translated=True, translation={
+                'title': '一名官员称，以色列的艾森科特预计本月在佛罗里达与特朗普会面',
+                'summary': '', 'summary_source': '',
+                'body': '这是早发快讯的中文正文。', 'label': '机器翻译', 'engine': 'test',
+            },
+        )
+        cur_later_zh = item(
+            'bbc-world', 302, 'Trump to host Israeli PM in Florida next week',
+            url='https://bbc.test/trump-florida-israeli-pm', channel='current', minutes=10, lang='en',
+            summary='First meeting since forming coalition.', body='BBC English report body for Florida visit.',
+            translated=True, translation={
+                'title': '特朗普下周将在佛罗里达接待以色列新总理艾森科特',
+                'summary': '以色列新总理艾森科特本月将在佛罗里达与特朗普首次会面。',
+                'summary_source': 'First meeting since forming coalition.',
+                'body': '这是后发详细报道的中文正文。', 'label': '机器翻译', 'engine': 'test',
+            },
+        )
+        fin_a = item('chattymoney', 303, '央行宣布下调存款准备金率 0.25 个百分点',
+                     url='https://fin.test/a', channel='finance', minutes=20,
+                     summary='央行宣布下调金融机构存款准备金率 0.25 个百分点。')
+        fin_b = item('net-interest', 304, '央行宣布下调存款准备金率 0.25 个百分点',
+                     url='https://fin.test/b', channel='finance', minutes=10,
+                     summary='央行宣布下调金融机构存款准备金率 0.25 个百分点。')
+
+        data, report = self.build([cur_early_empty, cur_later_zh, fin_a, fin_b])
+        cur_page = json.loads((data / 'channel' / 'current' / 'page-1.json').read_text(encoding='utf-8'))
+        self.assertEqual([i['id'] for i in cur_page['items']], ['bbc-world:302'])
+        self.assertEqual([m['id'] for m in cur_page['items'][0]['merged']], ['cna-world:301'])
+        self.assertTrue(cur_page['items'][0]['merged'][0]['chinese_release'])
+        cur_merged = json.loads((data / 'channel' / 'current' / 'merged.json').read_text(encoding='utf-8'))
+        self.assertEqual([i['id'] for i in cur_merged['items']], ['cna-world:301'])
+        self.assertTrue(cur_merged['items'][0]['chinese_release'])
+        self.assertEqual(cur_merged['items'][0]['body'], '这是早发快讯的中文正文。')
+        self.assertTrue(cur_page['items'][0]['chinese_release'])
+        self.assertEqual(cur_page['items'][0]['body'], '这是后发详细报道的中文正文。')
+        self.assertFalse((data / 'channel' / 'finance' / 'merged.json').exists())
+
+        index = json.loads((data / 'id-index.json').read_text(encoding='utf-8'))
+        self.assertEqual(index['bbc-world:302'], 'channel/current/page-1.json')
+        self.assertEqual(index['cna-world:301'], 'channel/current/merged.json')
+        self.assertEqual(index['chattymoney:303'], 'channel/finance/page-1.json')
+        self.assertEqual(index['net-interest:304'], 'channel/finance/page-1.json')
+
+        meta = json.loads((data / 'meta.json').read_text(encoding='utf-8'))
+        cur_meta = next(c for c in meta['channels'] if c['slug'] == 'current')
+        fin_meta = next(c for c in meta['channels'] if c['slug'] == 'finance')
+        self.assertEqual((cur_meta['total'], cur_meta['merged_total']), (1, 1))
+        self.assertEqual((fin_meta['total'], fin_meta['merged_total']), (2, 0))
+        self.assertEqual(meta['counts']['news'], 4)   # 零硬删
+        self.assertEqual(report['channels']['current']['merged'], 1)
+
+
+class CurrentEventFoldRedTeamTests(unittest.TestCase):
+    """PR-2 路径 2（current 频道保守同题跨源折叠）红队边界回归测试（纯合成样本）。"""
+
+    def cur(self, source, n, title, *, minutes=0, summary='', url=None, **extra):
+        return item(
+            source, n, title,
+            channel='current', minutes=minutes, summary=summary,
+            url=url or f'https://{source}.test/story/{n}',
+            **extra,
+        )
+
+    def test_1_random_input_orders_produce_byte_identical_primary_and_merged(self):
+        import random
+        pool = [
+            self.cur('cna-world', 1, '以色列新政府批准对10月7日失误展开调查', minutes=90,
+                     summary='以色列新政府一致批准对2023年10月7日袭击失误展开独立调查。'),
+            self.cur('npr-world', 2, '以色列新政府启动10月7日袭击独立调查', minutes=60,
+                     summary='以色列新总理艾森科特启动对10月7日袭击失误的独立调查。'),
+            self.cur('bbc-world', 3, '以色列新内阁批准10月7日袭击事件调查', minutes=20,
+                     summary='以色列新内阁批准对2023年10月7日袭击失误开展独立调查。'),
+            self.cur('cna-world', 4, '以色列新政府批准对10月7日失误展开调查（同源再发）', minutes=10,
+                     summary='以色列新政府一致批准对2023年10月7日袭击失误展开独立调查。'),
+            self.cur('dw-world', 5, '微软故障引发混乱后，IndiGo 航班恢复运营', minutes=40,
+                     summary='微软云系统故障造成印度廉价航空 IndiGo 航班停摆数小时后恢复运营。'),
+            self.cur('bbc-world', 6, '微软故障后，印度最大航空 IndiGo 取消多架航班', minutes=50,
+                     summary='微软云系统故障引发印度机场混乱，IndiGo 航班在停摆后逐步恢复。'),
+        ]
+        preferred = {'npr-world:2'}
+        baseline = json.dumps(dedup.fold(pool, channel='current', preferred=preferred), sort_keys=True, ensure_ascii=False)
+        rng = random.Random(20261215)
+        for _ in range(20):
+            shuffled = pool[:]
+            rng.shuffle(shuffled)
+            got = json.dumps(dedup.fold(shuffled, channel='current', preferred=preferred), sort_keys=True, ensure_ascii=False)
+            self.assertEqual(got, baseline)
+
+    def test_2_no_transitive_snowball_when_a_c_do_not_match(self):
+        # A 与 B 匹配、B 与 C 匹配，但 A 与 C 不满足配对条件（且数值冲突/无共同锚点），绝不传递成 3 篇一组
+        a = self.cur('cna-world', 1, '北港风电项目装机容量达 100 mW，进入测试阶段', minutes=60,
+                     summary='北港风电项目完成海上升压站吊装，装机容量 100 mW，进入并网测试阶段。')
+        b = self.cur('bbc-world', 2, '北港风电项目完成吊装并进入并网测试阶段', minutes=30,
+                     summary='北港风电项目完成海上升压站吊装，并进入并网测试阶段，预计下季投产。')
+        c = self.cur('npr-world', 3, '北港风电项目装机容量达 200 mW，进入测试阶段', minutes=10,
+                     summary='北港风电项目完成海上升压站吊装，装机容量 200 mW，进入并网测试阶段。')
+        # 确认两两关系：A-B 合、B-C 合、A-C 不合
+        self.assertEqual(len(groups([a, b], channel='current')), 1)
+        self.assertEqual(len(groups([b, c], channel='current')), 1)
+        self.assertEqual(len(groups([a, c], channel='current')), 2)
+        # 三篇一起输入：绝不成 3 篇一组（A+B 成组，C 独立）
+        got = groups([a, b, c], channel='current')
+        self.assertEqual(sorted(map(len, got)), [1, 2])
+        self.assertIn(['cna-world:1', 'bbc-world:2'], got)
+        self.assertIn(['npr-world:3'], got)
+
+    def test_3_same_source_two_articles_plus_other_source_keeps_duplicate_source_standalone(self):
+        a = self.cur('cna-world', 1, '比利时政府因预算谈判失败而辞职', minutes=60,
+                     summary='比利时国王接受首相因国家预算谈判失败提交的辞呈。')
+        b = self.cur('cna-world', 2, '比利时政府因预算谈判失败辞职后续', minutes=40,
+                     summary='比利时国王接受首相因国家预算谈判失败提交的辞呈，并指示处理日常事务。')
+        c = self.cur('bbc-world', 3, '比利时首相因预算谈判失败辞职', minutes=20,
+                     summary='比利时首相在国家预算谈判失败后向国王提交辞呈。')
+        got = groups([a, b, c], channel='current')
+        self.assertEqual(sorted(map(len, got)), [1, 2])
+        self.assertIn(['cna-world:1', 'bbc-world:3'], got)
+        self.assertIn(['cna-world:2'], got)
+
+    def test_4_preferred_marked_member_always_wins_primary_in_three_way_group(self):
+        # 3 篇组：仅最晚发布的 bbc-world:3 在 preferred 中；cna-world:1 最早且带遗留 highlight 与大图，
+        # npr-world:2 带 fold_preferred；仍必须由 preferred 中的 bbc-world:3 当主条。
+        a = self.cur('cna-world', 1, '加拿大将设立首个对外间谍机构收集外交情报', minutes=90,
+                     summary='加拿大总理表示将建立首个对外间谍机构，收集贸易和外交情报。',
+                     highlight=True, highlight_date='2026-11-15',
+                     image={'url': 'https://img.test/a.png', 'width': 1200, 'height': 675})
+        b = self.cur('npr-world', 2, '加拿大宣布建立首个对外间谍机构收集贸易情报', minutes=45,
+                     summary='加拿大宣布建立首个对外间谍机构，用于收集贸易和外交情报。',
+                     fold_preferred=True)
+        c = self.cur('bbc-world', 3, '卡尼称加拿大悄然建立首个对外间谍机构', minutes=5,
+                     summary='加拿大总理卡尼表示，该国一直悄然建立首个对外间谍机构以收集贸易和外交情报。')
+        got = groups([a, b, c], channel='current', preferred={'bbc-world:3'})
+        self.assertEqual(got, [['bbc-world:3', 'cna-world:1', 'npr-world:2']])
+        # 无 preferred 时，fold_preferred 优先于遗留 highlight
+        got_no_pref = groups([a, b, c], channel='current')
+        self.assertEqual(got_no_pref, [['npr-world:2', 'cna-world:1', 'bbc-world:3']])
+        # 无 preferred 且无 fold_preferred 时，忽略遗留 highlight（最早的 a 胜，而非带 highlight 的后来者）
+        a_plain = dict(a)
+        a_plain.pop('highlight')
+        a_plain.pop('highlight_date')
+        c_legacy_hl = dict(c, highlight=True, highlight_date='2026-11-15')
+        self.assertEqual(groups([a_plain, c_legacy_hl], channel='current'), [['cna-world:1', 'bbc-world:3']])
+
+    def test_5_early_empty_summary_yields_to_later_nonempty_zh_summary_and_image_does_not_steal(self):
+        early_empty = self.cur('cna-world', 1, '一名官员称，以色列的艾森科特本月在佛罗里达与特朗普会面', minutes=120,
+                               summary='', image={'url': 'https://img.test/big.png', 'width': 1200, 'height': 675})
+        later_ascii = self.cur('npr-world', 2, '以色列新总理艾森科特本月在佛罗里达会见特朗普', minutes=60,
+                               summary='   ASCII only summary   ')
+        latest_zh = self.cur('bbc-world', 3, '特朗普下周将在佛罗里达接待以色列新总理艾森科特', minutes=10,
+                             summary='这是以色列新总理艾森科特首次在佛罗里达与特朗普会面。')
+        self.assertEqual(groups([early_empty, later_ascii, latest_zh], channel='current'),
+                         [['bbc-world:3', 'cna-world:1', 'npr-world:2']])
+
+    def test_6_other_four_channels_never_trigger_path2_while_path1_still_works(self):
+        for slug in ('finance', 'tech-ai', 'digital', 'tools'):
+            a = item('src-a', 1, '比利时政府因预算谈判失败而辞职', channel=slug, minutes=30,
+                     url=f'https://a.test/{slug}/1', summary='比利时国王接受首相因预算谈判失败提交的辞呈。')
+            b = item('src-b', 2, '比利时首相因预算谈判失败辞职', channel=slug, minutes=10,
+                     url=f'https://b.test/{slug}/2', summary='比利时首相因预算谈判失败向国王提交辞呈。')
+            self.assertEqual(len(groups([a, b], channel=slug)), 2, slug)
+            # 路径 1 同链同标题在这 4 个频道照常生效
+            same_url = f'https://shared.test/{slug}/exact'
+            p1a = item('src-a', 10, 'Exact Same Headline', channel=slug, minutes=30, url=same_url)
+            p1b = item('src-b', 11, 'Exact Same Headline', channel=slug, minutes=10, url=same_url + '?utm_source=x')
+            self.assertEqual(groups([p1a, p1b], channel=slug), [['src-a:10', 'src-b:11']], slug)
+
+    def test_7_negatives_veto_gate_dates_small_ints_numeric_conflict_span_and_df(self):
+        # (a) G20 普京不同说话人负例
+        g20_a = self.cur('cna-world', 1, '特朗普主办二十国集团峰会，克里姆林宫称普京线上出席“积极”', minutes=20,
+                         summary='')
+        g20_b = self.cur('bbc-world', 2, '伯纳姆表示，如果普京通过视频参加二十国集团峰会，他将点名批评普京', minutes=10,
+                         summary='总理表示，在与俄罗斯总统的任何会晤中，他都将要求立即在乌克兰实现停火。')
+        self.assertEqual(len(groups([g20_a, g20_b], channel='current')), 2)
+
+        # (b) 同国不同事负例
+        il_a = self.cur('cna-world', 3, '以色列新政府批准对国家调查10月7日失误', minutes=30,
+                        summary='这一致批准是在前领导人内塔尼亚胡多年来拒绝设立此类调查之后作出的。')
+        il_b = self.cur('bbc-world', 4, '以色列新领导人尽管语气有所转变，仍重申要摧毁哈马斯', minutes=10,
+                        summary='以色列新领导人发表讲话，强调国防军将继续打击加沙武装组织。')
+        self.assertEqual(len(groups([il_a, il_b], channel='current')), 2)
+
+        # (c) 文体否决词 + Live 词边界（防误伤 Oliver/deliver）+ 疑问句
+        for veto_word in ('独家', '解析', '前瞻', '深度', '评论', '专栏', '图集', '实测', '评测',
+                          '回顾', '直播', '实时', '汇总', '早报', '晚报', '每日', '周报', 'Live',
+                          '如何', '为何', '为什么', '是否应', '吗？', '吗?', '意味着什么'):
+            va = self.cur('cna-world', 10, f'{veto_word}：比利时政府因预算谈判失败而辞职', minutes=20,
+                          summary='比利时政府因预算谈判失败辞职。')
+            vb = self.cur('bbc-world', 11, '比利时首相因预算谈判失败辞职', minutes=10,
+                          summary='比利时首相因预算谈判失败辞职。')
+            self.assertEqual(len(groups([va, vb], channel='current')), 2, veto_word)
+        q_a = self.cur('cna-world', 12, '比利时政府因预算谈判失败辞职？', minutes=20,
+                       summary='比利时政府因预算谈判失败辞职。')
+        q_b = self.cur('bbc-world', 13, '比利时首相因预算谈判失败辞职', minutes=10,
+                       summary='比利时首相因预算谈判失败辞职。')
+        self.assertEqual(len(groups([q_a, q_b], channel='current')), 2)
+        # 词边界：Oliver / deliver 不能被 Live 误伤
+        ok_a = self.cur('cna-world', 14, 'Oliver 船队向港口 deliver 救援物资遭无人机拦截', minutes=20,
+                        summary='Oliver 船队向港口运送救援物资途中遭无人机拦截。')
+        ok_b = self.cur('bbc-world', 15, 'Oliver 船队 deliver 港口救援物资遭无人机拦截', minutes=10,
+                        summary='Oliver 船队向港口运送救援物资途中遭无人机拦截。')
+        self.assertEqual(len(groups([ok_a, ok_b], channel='current')), 1)
+
+        # (d) ±1 天日期、星期词、<=3 位无单位小整数不计入 spec
+        d_a = self.cur('cna-world', 20, '周一11月15日通报 200 例甲事件', minutes=20,
+                       summary='周一11月15日通报 200 例甲事件详情。')
+        d_b = self.cur('bbc-world', 21, '周一11月15日通报 200 例乙事件', minutes=10,
+                       summary='周一11月15日通报 200 例乙事件详情。')
+        self.assertEqual(len(groups([d_a, d_b], channel='current')), 2)
+        # 同理验证昨天 11月14日、明天 11月16日、星期一、礼拜一均不进 spec
+        for dt_txt in ('11月14日', '11月15日', '11月16日', '星期一', '礼拜一'):
+            sp, _ = dedup._extract_features(f'{dt_txt} 42 200', dedup._when(d_a), for_spec=True)
+            self.assertEqual(sp, {}, dt_txt)
+
+        # (e) 同单位明确数值冲突否决（含 SI 大小写 mW vs MW）与等价数值放行（3.5% vs 3.50%）
+        for ta, tb in (
+            ('新型激光器输出功率达 100 mW 打破纪录', '新型激光器输出功率达 200 mW 打破纪录'),
+            ('新型激光器输出功率达 100 mW 打破纪录', '新型激光器输出功率达 100 MW 打破纪录'),
+            ('央行将基准利率下调至 3.5% 应对通胀', '央行将基准利率下调至 4.2% 应对通胀'),
+        ):
+            na = self.cur('cna-world', 30, ta, minutes=20, summary=ta)
+            nb = self.cur('bbc-world', 31, tb, minutes=10, summary=tb)
+            self.assertEqual(len(groups([na, nb], channel='current')), 2, (ta, tb))
+        eq_a = self.cur('cna-world', 32, '央行将基准利率下调至 3.5% 应对通胀', minutes=20,
+                        summary='央行宣布将基准利率下调至 3.5% 以应对通胀放缓。')
+        eq_b = self.cur('bbc-world', 33, '央行将基准利率下调至 3.50% 应对通胀', minutes=10,
+                        summary='央行宣布将基准利率下调至 3.50% 以应对通胀放缓。')
+        self.assertEqual(len(groups([eq_a, eq_b], channel='current')), 1)
+
+        # (f) >24h 跨度不合
+        old_a = self.cur('cna-world', 40, '比利时政府因预算谈判失败而辞职', minutes=25 * 60,
+                         summary='比利时政府因预算谈判失败提交辞呈。')
+        new_b = self.cur('bbc-world', 41, '比利时首相因预算谈判失败辞职', minutes=0,
+                         summary='比利时首相因预算谈判失败提交辞呈。')
+        self.assertEqual(len(groups([old_a, new_b], channel='current')), 2)
+
+        # (g) 高 DF 泛词不撑起 spec（DF >= max(5, ceil(N * 0.15))），同时 3–4 家同报不误杀事件锚点
+        flood = [
+            self.cur('dw-world', 50 + k, f'海湾峰会代表讨论气候议题第{k}场', minutes=k * 10,
+                     summary=f'海湾峰会第{k}场气候议题讨论记录。')
+            for k in range(5)
+        ]
+        pair_a = self.cur('cna-world', 60, '海湾峰会代表就港口安保表态', minutes=5,
+                          summary='海湾峰会代表讨论港口安保合作框架。')
+        pair_b = self.cur('bbc-world', 61, '海湾峰会代表围绕航运税率磋商', minutes=2,
+                          summary='海湾峰会代表讨论航运税率合作框架。')
+        got_df = groups(flood + [pair_a, pair_b], channel='current')
+        self.assertFalse(any({'cna-world:60', 'bbc-world:61'} <= set(g) for g in got_df))
+        # 3 家同报同一新闻（DF = 3 < 5）不能误杀核心事件锚点
+        tri = [
+            self.cur('cna-world', 70, '瑞安航空与 Jet2 遭遇乘客数据泄露', minutes=30,
+                     summary='欧洲廉航瑞安航空与 Jet2 发生乘客数据泄露事件。'),
+            self.cur('bbc-world', 71, '瑞安航空和 Jet2 确认乘客数据泄露', minutes=20,
+                     summary='瑞安航空和 Jet2 确认发生乘客数据泄露事件。'),
+            self.cur('npr-world', 72, '数据泄露波及瑞安航空及 Jet2 乘客', minutes=10,
+                     summary='乘客数据泄露波及瑞安航空及 Jet2 两家航司。'),
+        ]
+        self.assertEqual(len(groups(tri, channel='current')), 1)
+
+        # (h) 严格文本隔离：路径 2 只用公开中文 title + summary[:200]，绝不混用英文 title_key
+        iso_a = self.cur('cna-world', 80, '北港大桥正式通车便利两岸居民', minutes=20,
+                         summary='北港大桥今日正式通车，缩短两岸通勤时间。')
+        iso_b = self.cur('bbc-world', 81, '北港大桥今日正式通车缓解拥堵', minutes=10,
+                         summary='北港大桥今日正式通车，大幅缓解两岸交通拥堵。')
+        got_iso = groups([iso_a, iso_b], channel='current',
+                         title_key=lambda it: 'Completely Different Alpha' if it['id'] == 'cna-world:80' else 'Totally Unrelated Beta')
+        self.assertEqual(got_iso, [['cna-world:80', 'bbc-world:81']])
+        # 反向验证：即使 title_key 完全相同（英文），公开中文截然不同且链接不同时路径 2 也不合
+        iso_c = self.cur('cna-world', 82, '冰岛火山喷发迫使周边居民撤离', minutes=20,
+                         summary='冰岛雷克雅内斯半岛火山喷发，熔岩逼近道路。')
+        iso_d = self.cur('bbc-world', 83, '南极科考站启动冬季补给任务', minutes=10,
+                         summary='破冰船抵达南极科考站完成冬季补给。')
+        got_iso_neg = groups([iso_c, iso_d], channel='current', title_key=lambda _it: 'Identical Raw English Headline')
+        self.assertEqual(len(got_iso_neg), 2)
 
 
 if __name__ == '__main__':

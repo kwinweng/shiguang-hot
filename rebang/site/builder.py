@@ -767,8 +767,13 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
     channels_meta, channel_files = [], {}
     id_index = {}  # 条目 id → 所在数据文件；给 #/item/<id> 深链（8:30 私聊稿）直接打开详情用
     for channel in sorted(schema.load_channels()['channels'], key=lambda c: c['order']):
-        # Keep the old #88 tie-break, then replace the markers only on public copies.
-        mine, folded = fold(news_by_channel[channel['slug']], title_key=lambda item: original_news[item['id']]['title'])
+        # Keep the old #88 tie-break on Path 1; pass channel & corroborated ids for Path 2.
+        mine, folded = fold(
+            news_by_channel[channel['slug']],
+            title_key=lambda item: original_news[item['id']]['title'],
+            channel=channel['slug'],
+            preferred=marked,
+        )
         order_keys = {item['id']: _news_order(original_news[item['id']], now) for item in mine}
         mine = [_public_news(item, marked, day) for item in mine]
         folded = [_public_news(item, marked, day) for item in folded]
