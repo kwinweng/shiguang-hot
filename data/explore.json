@@ -1,6 +1,48 @@
 {
   "messages": [
     {
+      "category": "看展活动",
+      "day": "",
+      "id": "trial-7eab15ddfae0751991e9",
+      "image": "",
+      "link": "https://www.douban.com/event/38228746/",
+      "section": "play",
+      "source": "douban-events",
+      "source_name": "豆瓣同城·北京本周",
+      "summary": "",
+      "text": "",
+      "time": "",
+      "title": "贰佰2026「贰话不说」巡演-北京站"
+    },
+    {
+      "category": "苹果数码",
+      "day": "2026-12-15",
+      "id": "trial-6e7311b97f92d9f6e308",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/12/chatgpt-mail.webp?w=1600",
+      "link": "https://9to5mac.com/2026/12/15/chatgpt-dots-send-emails-on-your-behalf/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "Last week, OpenAI made it possible to CC your ChatGPT Dot on an email. This week, your Dot can send the first email and CC you. more…",
+      "text": "Last week, OpenAI made it possible to CC your ChatGPT Dot on an email. This week, your Dot can send the first email and CC you. more…",
+      "time": "2026-12-15T16:46:53+00:00",
+      "title": "OpenAI updates Dotmail so ChatGPT Dots can email other people for you"
+    },
+    {
+      "category": "苹果数码",
+      "day": "2026-12-15",
+      "id": "trial-a029e34af1f9e5a5b414",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/12/Apple-deals-MacBook-AirPods-watch-bands.jpg?quality=82&strip=all&w=1600",
+      "link": "https://9to5mac.com/2026/12/15/deals-m5-macbook-air-airpods-pro-3-official-watch-bands/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "The clocking is ticking now if you want to land $400 off , and the holiday deals on MacBook Neo starting from $629 . We also have a sizable collection of rare deals on official Apple Watch bands , Apple’s 40W Dynamic Power iPhone Duo fast charger at $29 , and some exclusive discounts for 9to5 readers on Satechi OntheGo MagSafe chargers and more at up to 65% off . Check it all out below. more…",
+      "text": "The clocking is ticking now if you want to land $400 off , and the holiday deals on MacBook Neo starting from $629 . We also have a sizable collection of rare deals on official Apple Watch bands , Apple’s 40W Dynamic Power iPhone Duo fast charger at $29 , and some exclusive discounts for 9to5 readers on Satechi OntheGo MagSafe chargers and more at up to 65% off . Check it all out below. more…",
+      "time": "2026-12-15T16:29:38+00:00",
+      "title": "Deals: M5 MacBook Air $400 off, AirPods Pro 3 $100 off, official Watch bands, chargers, more"
+    },
+    {
       "category": "苹果数码",
       "day": "2026-12-15",
       "id": "trial-7e9c3800f482f6c487cb",
