@@ -1,6 +1,48 @@
 {
   "messages": [
     {
+      "category": "苹果数码",
+      "day": "2026-12-15",
+      "id": "trial-6c5f3460d27134d2316a",
+      "image": "",
+      "link": "https://www.apple.com/newsroom/2026/12/apple-begins-mac-mini-final-assembly-in-houston/",
+      "section": "buy",
+      "source": "apple-newsroom",
+      "source_name": "Apple Newsroom",
+      "summary": "Apple today announced it has begun shipping Mac mini from its Houston facility for the first time, with units reaching U.S. customers next week.",
+      "text": "Apple today announced it has begun shipping Mac mini from its Houston facility for the first time, with units reaching U.S. customers next week.",
+      "time": "2026-12-15T12:00:05.709000+00:00",
+      "title": "Apple begins Mac mini final assembly in Houston"
+    },
+    {
+      "category": "观星",
+      "day": "2026-12-15",
+      "id": "trial-f0cd886c3a95fe173e51",
+      "image": "",
+      "link": "https://earthsky.org/clusters-nebulae-galaxies/triangulum-galaxy-m33-a-binocular-challenge/",
+      "section": "play",
+      "source": "earthsky",
+      "source_name": "EarthSky",
+      "summary": "The Triangulum galaxy, aka M33, is the 2nd closest spiral galaxy to our Milky Way. It's part of our Local Group of galaxy. Yet seeing it is a challenge. Why?",
+      "text": "The Triangulum galaxy, aka M33, is the 2nd closest spiral galaxy to our Milky Way. It's part of our Local Group of galaxy. Yet seeing it is a challenge. Why?",
+      "time": "2026-12-15T12:00:00+00:00",
+      "title": "Meet the Triangulum Galaxy, a member of our Local Group"
+    },
+    {
+      "category": "影视",
+      "day": "2026-12-15",
+      "id": "trial-37e4fc20d2523adfda49",
+      "image": "https://www.whats-on-netflix.com/wp-content/uploads/2026/12/grown-ups-3-everything-we-know.jpg",
+      "link": "https://www.whats-on-netflix.com/news/grown-ups-3-netflix-release-date/",
+      "section": "play",
+      "source": "whats-on-netflix",
+      "source_name": "What's on Netflix",
+      "summary": "Adam Sandler and the gang have wrapped filming on their European adventure, and Netflix is lining up a summer 2027 release.",
+      "text": "Adam Sandler and the gang have wrapped filming on their European adventure, and Netflix is lining up a summer 2027 release.",
+      "time": "2026-12-15T11:30:04+00:00",
+      "title": "‘Grown Ups 3’ Is Coming to Netflix in Summer 2027: Everything We Know"
+    },
+    {
       "category": "影视",
       "day": "2026-12-15",
       "id": "trial-2b799ebd18ce9c18a9dc",
