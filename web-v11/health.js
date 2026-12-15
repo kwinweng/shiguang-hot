@@ -159,6 +159,9 @@
     empty: '无新稿', not_configured: '未配置', unknown: '状态未知', disabled: '已停用'};
   // 排序：需处理（登录失效、取不到）→ 变慢（断更）→ 其他 → 正常
   const SUB_RANK = {login_expired: 0, failed: 1, unavailable: 1, stale: 2, empty: 3, not_configured: 3, unknown: 3, disabled: 4, ok: 5};
+  const SUB_FILTERS = ['all', 'issue', 'ok'];
+  const isIssue = status => status !== 'ok' && status !== 'disabled';
+  const subFilterKey = filter => SUB_FILTERS.includes(filter) ? filter : 'all';
   const subTone = status => status === 'unavailable' ? 'bad' : toneOf(status);
   const isBloggerPlatform = row => row && (row.group === '博主' || Array.isArray(row.accounts));
 
@@ -235,45 +238,84 @@
   }
 
   function subGroupHTML(key, title, rows, now, empty) {
-    const bad = rows.filter(r => subTone(r.status) !== 'ok' && subTone(r.status) !== 'other').length;
+    const bad = rows.filter(r => isIssue(r.status)).length;
     return `<section class="sub-group" data-sub-group="${key}" aria-labelledby="subg-${key}">
       <h2 class="sub-group-head" id="subg-${key}">${title} <span class="sub-count">${rows.length}</span>${bad ? `<span class="sub-bad">${bad} 个异常</span>` : ''}</h2>
       ${rows.length ? `<ul class="health-rows sub-rows">${rows.map(r => subRowHTML(r, now)).join('')}</ul>` : `<p class="sub-empty">${empty}</p>`}</section>`;
   }
 
-  function subscriptionsHTML(rows, now, {unavailable = [], stale = false} = {}) {
-    return subscriptionGroupsHTML(subscriptionRows(rows, unavailable), now, stale);
+  function subscriptionCounts({sources, bloggers}) {
+    const all = sources.concat(bloggers);
+    return {
+      all: all.length,
+      issue: all.filter(r => isIssue(r.status)).length,
+      ok: all.filter(r => r.status === 'ok').length,
+    };
   }
 
-  function subscriptionGroupsHTML({sources, bloggers, damaged}, now, stale) {
-    const all = sources.concat(bloggers);
-    const n = tone => all.filter(r => subTone(r.status) === tone).length;
-    const stats = `<div class="health-stats" role="group" aria-label="订阅状态统计">${[['ok', '正常', n('ok')], ['warn', '变慢', n('warn')], ['bad', '需处理', n('bad')]].map(([tone, label, count]) =>
-      `<div class="health-stat" data-tone="${tone}"><b class="sh">${count}</b><span>${label}</span></div>`).join('')}</div>`;
+  function subFiltersHTML(counts, active = 'all') {
+    const cur = subFilterKey(active);
+    const pills = [
+      ['all', '全部', counts.all],
+      ['issue', '异常·断更', counts.issue],
+      ['ok', '正常', counts.ok],
+    ];
+    return `<div class="sub-filters" role="group" aria-label="按订阅状态筛选">${pills.map(([key, label, count]) =>
+      `<button type="button" class="sub-filter" data-sub-filter="${key}"${key === 'issue' && count > 0 ? ' data-has-issues="true"' : ''} aria-pressed="${key === cur}">${label} <span class="sub-filter-count">${count}</span></button>`
+    ).join('')}</div>`;
+  }
+
+  function subscriptionsHTML(rows, now, {unavailable = [], stale = false, filter = 'all', query = ''} = {}) {
+    return subscriptionGroupsHTML(subscriptionRows(rows, unavailable), now, stale, {filter, query});
+  }
+
+  function subscriptionGroupsHTML({sources, bloggers, damaged}, now, stale, {filter = 'all', query = ''} = {}) {
+    const counts = subscriptionCounts({sources, bloggers});
     const warn = [damaged ? '部分数据缺损。' : '', stale ? '这份状态不是最新的，可能和现在不一致。' : ''].filter(Boolean)
       .map(t => `<p class="health-data-warning" role="status">${t}</p>`).join('');
-    return `${stats}${warn}
-      <div class="search-bar">
+    return `${warn}
+      <div class="search-bar sub-search-bar">
         <input id="subQuery" aria-label="搜索来源或博主" placeholder="搜索来源或博主" autocomplete="off" spellcheck="false">
         <button type="button" class="cancel" id="subClear">清除</button>
       </div>
-      <div id="subResults">${subscriptionListHTML({sources, bloggers}, now)}</div>`;
+      ${subFiltersHTML(counts, filter)}
+      <div id="subResults">${subscriptionListHTML({sources, bloggers}, now, query, filter)}</div>`;
   }
 
-  function subscriptionListHTML({sources, bloggers}, now, query = '') {
-    const term = query.trim().toLowerCase();
-    if (term) {
-      const matches = row => row.name.toLowerCase().includes(term);
-      sources = sources.filter(matches);
-      bloggers = bloggers.filter(matches);
-      if (!sources.length && !bloggers.length) return '<p class="sub-empty" role="status">没找到，请清除搜索内容。</p>';
+  function subscriptionListHTML({sources, bloggers}, now, query = '', filter = 'all') {
+    const mode = subFilterKey(filter);
+    const term = String(query || '').trim().toLowerCase();
+    const matchStatus = mode === 'issue' ? row => isIssue(row.status)
+      : mode === 'ok' ? row => row.status === 'ok'
+      : () => true;
+    const matchTerm = term ? row => row.name.toLowerCase().includes(term) : () => true;
+    const match = row => matchStatus(row) && matchTerm(row);
+    sources = sources.filter(match);
+    bloggers = bloggers.filter(match);
+    if (!sources.length && !bloggers.length) {
+      if (mode === 'issue' && !term) {
+        return `<div class="sub-empty sub-empty-card sub-empty-ok" data-sub-empty="no-issues" role="status">
+          <p class="sub-empty-text">当前没有异常或断更的订阅</p>
+          <button type="button" class="sub-empty-reset" data-sub-reset>显示全部</button>
+        </div>`;
+      }
+      if (mode !== 'all' || term) {
+        return `<div class="sub-empty sub-empty-card sub-empty-nomatch" data-sub-empty="no-match" role="status">
+          <p class="sub-empty-text">没有匹配的订阅</p>
+          <button type="button" class="sub-empty-reset" data-sub-reset>${term ? '清空筛选与搜索' : '显示全部'}</button>
+        </div>`;
+      }
     }
-    return subGroupHTML('sources', '订阅的来源', sources, now, term ? '没有匹配的来源。' : '还没有订阅来源。') +
-      subGroupHTML('bloggers', '订阅的博主', bloggers, now, term ? '没有匹配的博主。' : '还没有订阅博主。');
+    const emptyFor = kind => term ? `没有匹配的${kind}。`
+      : mode === 'issue' ? `没有异常或断更的${kind}。`
+      : mode === 'ok' ? `没有正常的${kind}。`
+      : `还没有订阅${kind}。`;
+    return subGroupHTML('sources', '订阅的来源', sources, now, emptyFor('来源')) +
+      subGroupHTML('bloggers', '订阅的博主', bloggers, now, emptyFor('博主'));
   }
 
   const api = {healthSections, elapsed, snapshotFreshness, healthHTML, statsHTML, toneOf, timeMs: date,
-    subscriptionRows, subscriptionsHTML, subscriptionGroupsHTML, subscriptionListHTML, SUB_LABELS};
+    isIssue, subFilterKey, subscriptionCounts, subscriptionRows, subscriptionsHTML, subscriptionGroupsHTML, subscriptionListHTML, SUB_LABELS};
   if (node) module.exports = api;
   else root.RebangHealth = api;
 })(typeof window !== 'undefined' ? window : globalThis);

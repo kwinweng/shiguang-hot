@@ -23,15 +23,17 @@ test('订阅管理：两组拆分，博主取平台下的账号，平台名用�
   assert.equal(rows.damaged, false);
 });
 
-test('红队：全部来源都失败——异常排前面、统计全进「需处理」、原因写出来', () => {
+test('红队：全部来源都失败——异常排前面、三态胶囊计数一致、原因写出来', () => {
   const rows = [
     src('a', 'failed', {reason: '网络异常 http_503', issue_since: AGO(5)}),
     src('b', 'login_expired', {reason: '登录已失效，需要重新登录', issue_since: AGO(9)}),
     src('c', 'failed', {reason: '本轮采集失败', issue_since: AGO(1)}),
   ];
   const html = H.subscriptionsHTML(rows, NOW);
-  assert.match(html, /data-tone="ok"><b class="sh">0<\/b>/);
-  assert.match(html, /data-tone="bad"><b class="sh">3<\/b>/);
+  assert.doesNotMatch(html, /health-stats|data-health-filter/);
+  assert.match(html, /data-sub-filter="all" aria-pressed="true">全部 <span class="sub-filter-count">3<\/span>/);
+  assert.match(html, /data-sub-filter="issue" data-has-issues="true" aria-pressed="false">异常·断更 <span class="sub-filter-count">3<\/span>/);
+  assert.match(html, /data-sub-filter="ok" aria-pressed="false">正常 <span class="sub-filter-count">0<\/span>/);
   assert.match(html, /3 个异常/);
   const order = [...html.matchAll(/class="sub-name">([^<]+)</g)].map(m => m[1]);
   assert.deepEqual(order, ['b', 'a', 'c'], '登录失效最前，同类按出问题的早晚');
@@ -131,9 +133,111 @@ test('名称查找只过滤公开显示名，保留原分组、顺序和异常�
   assert.doesNotMatch(matched, /科技早报/);
   assert.match(list('科技'), /OpenNews 科技.*科技早报/s);
   for (const term of ['微博', '模拟故障', 'internal-only', '<script>', '时事']) {
-    assert.match(list(term), /没找到.*清除/);
-    assert.doesNotMatch(list(term), /sub-row|<script>/);
+    const empty = list(term);
+    assert.match(empty, /data-sub-empty="no-match"/);
+    assert.match(empty, /没有匹配的订阅/);
+    assert.match(empty, /data-sub-reset/);
+    assert.doesNotMatch(empty, /sub-row|<script>/);
   }
   assert.equal(list('　 '), original);
   assert.equal(list(''), original);
+});
+
+test('红队①②③：9 种状态统一 isIssue 口径，低频 ok 博主不进异常，disabled 仅在全部可见且组异常数严格等于 M', () => {
+  assert.equal(H.isIssue('ok'), false);
+  assert.equal(H.isIssue('disabled'), false);
+  for (const s of ['login_expired', 'failed', 'unavailable', 'stale', 'empty', 'not_configured', 'unknown', '', null, undefined, 'brand_new_status']) {
+    assert.equal(H.isIssue(s), true, `isIssue(${JSON.stringify(s)}) 应为 true`);
+  }
+  const rows = H.subscriptionRows([
+    src('s-ok', 'ok', {name: '正常源'}),
+    src('guardian-world', 'disabled', {name: 'Guardian 已停用'}),
+    src('s-login', 'login_expired', {name: '登录失效源'}),
+    src('s-fail', 'failed', {name: '采集失败源'}),
+    src('s-stale', 'stale', {name: '断更源'}),
+    src('s-empty', 'empty', {name: '十四天无新稿源'}),
+    src('s-nc', 'not_configured', {name: '未配置源'}),
+    src('s-unk', 'weird_status', {name: '未知状态源'}),
+    plat('blog', '博客', [
+      // 低频高质量博主：220 天前发过文，status === 'ok'，绝不进入异常·断更
+      acct('b-lowfreq', '低频好博主', 'ok', {last_ok_at: AGO(220 * 24)}),
+      acct('b-stale', '断更博主', 'stale', {issue_since: AGO(60)}),
+      acct('b-disabled', '停用博主', 'disabled'),
+    ]),
+  ], [{id: 's-unavail', name: '暂时取不到源', channel: '时事'}]);
+
+  const counts = H.subscriptionCounts(rows);
+  // 8 条异常（s-login, s-fail, s-unavail, s-stale, s-empty, s-nc, s-unk, b-stale）+ 2 条正常 + 2 条已停用 = 12
+  assert.deepEqual(counts, {all: 12, issue: 8, ok: 2});
+
+  const fullHtml = H.subscriptionGroupsHTML(rows, NOW, false);
+  assert.match(fullHtml, /role="group" aria-label="按订阅状态筛选"/);
+  assert.doesNotMatch(fullHtml, /data-health-filter|health-stats/);
+  assert.match(fullHtml, /data-sub-filter="all" aria-pressed="true">全部 <span class="sub-filter-count">12<\/span>/);
+  assert.match(fullHtml, /data-sub-filter="issue" data-has-issues="true" aria-pressed="false">异常·断更 <span class="sub-filter-count">8<\/span>/);
+  assert.match(fullHtml, /data-sub-filter="ok" aria-pressed="false">正常 <span class="sub-filter-count">2<\/span>/);
+  const badSum = [...fullHtml.matchAll(/class="sub-bad">(\d+) 个异常/g)].reduce((s, m) => s + Number(m[1]), 0);
+  assert.equal(badSum, counts.issue, '新闻来源组 + 博主组异常数必须严格等于胶囊异常数 M');
+
+  const issueHtml = H.subscriptionListHTML(rows, NOW, '', 'issue');
+  for (const name of ['登录失效源', '采集失败源', '暂时取不到源', '断更源', '十四天无新稿源', '未配置源', '未知状态源', '断更博主']) {
+    assert.ok(issueHtml.includes(name), `异常态应包含 ${name}`);
+  }
+  for (const excluded of ['正常源', '低频好博主', 'Guardian 已停用', '停用博主']) {
+    assert.ok(!issueHtml.includes(excluded), `异常态绝不包含 ${excluded}`);
+  }
+
+  const okHtml = H.subscriptionListHTML(rows, NOW, '', 'ok');
+  assert.ok(okHtml.includes('正常源'));
+  assert.ok(okHtml.includes('低频好博主'));
+  for (const excluded of ['Guardian 已停用', '停用博主', '断更博主', '十四天无新稿源', '未配置源', '未知状态源']) {
+    assert.ok(!okHtml.includes(excluded), `正常态绝不包含 ${excluded}`);
+  }
+
+  const allHtml = H.subscriptionListHTML(rows, NOW, '', 'all');
+  assert.ok(allHtml.includes('Guardian 已停用'));
+  assert.ok(allHtml.includes('停用博主'));
+});
+
+test('红队④⑤⑥⑦：胶囊 + 搜索词 AND 组合、重绘保态且计数固定、双空态区分与位置在搜索框下方', () => {
+  const rows = H.subscriptionRows([
+    src('a', 'failed', {name: 'OpenNews 故障'}),
+    src('b', 'ok', {name: 'OpenNews 正常'}),
+    src('c', 'stale', {name: '科技断更'}),
+    plat('x', 'X', [acct('x1', 'OpenNews 博主异常', 'empty'), acct('x2', 'OpenNews 博主正常', 'ok')]),
+  ]);
+
+  // 胶囊在 #subQuery 搜索框之后渲染，且重绘传 filter+query 时保态不重置、胶囊计数固定全量
+  const html = H.subscriptionGroupsHTML(rows, NOW, false, {filter: 'issue', query: 'opennews'});
+  assert.ok(html.indexOf('id="subQuery"') < html.indexOf('class="sub-filters"'), '胶囊条置于 #subQuery 搜索框下方');
+  assert.match(html, /data-sub-filter="all" aria-pressed="false">全部 <span class="sub-filter-count">5<\/span>/);
+  assert.match(html, /data-sub-filter="issue" data-has-issues="true" aria-pressed="true">异常·断更 <span class="sub-filter-count">3<\/span>/);
+  assert.match(html, /data-sub-filter="ok" aria-pressed="false">正常 <span class="sub-filter-count">2<\/span>/);
+  const shown = [...html.matchAll(/class="sub-name">([^<]+)</g)].map(m => m[1]);
+  assert.deepEqual(shown, ['OpenNews 故障', 'OpenNews 博主异常']);
+
+  // 非法 filter 值回落到 all
+  assert.equal(H.subFilterKey('evil'), 'all');
+
+  // 空态区分 1：选中「异常·断更」且无搜索词、异常数为 0 -> 正向无异常提示，不误报「没有匹配」
+  const allOkRows = H.subscriptionRows([src('ok1', 'ok', {name: '正常源'}), src('off1', 'disabled', {name: '已停用源'})]);
+  const noIssues = H.subscriptionListHTML(allOkRows, NOW, '', 'issue');
+  assert.match(noIssues, /data-sub-empty="no-issues"/);
+  assert.match(noIssues, /当前没有异常或断更的订阅/);
+  assert.doesNotMatch(noIssues, /没有匹配|没找到/);
+  assert.match(noIssues, /data-sub-reset>显示全部<\/button>/);
+
+  // 空态区分 2：选中「异常·断更」+ 无命中搜索词 -> 显示「没有匹配的订阅」+ 一键清空
+  const noMatchWithQuery = H.subscriptionListHTML(rows, NOW, '完全不存在', 'issue');
+  assert.match(noMatchWithQuery, /data-sub-empty="no-match"/);
+  assert.match(noMatchWithQuery, /没有匹配的订阅/);
+  assert.doesNotMatch(noMatchWithQuery, /当前没有异常或断更的订阅/);
+  assert.match(noMatchWithQuery, /data-sub-reset>清空筛选与搜索<\/button>/);
+
+  // 空态区分 3：全异常快照下选「正常」无搜索词 -> 显示「没有匹配的订阅」+ 显示全部
+  const allBadRows = H.subscriptionRows([src('bad1', 'failed', {name: '故障源'})]);
+  const noOk = H.subscriptionListHTML(allBadRows, NOW, '', 'ok');
+  assert.match(noOk, /data-sub-empty="no-match"/);
+  assert.match(noOk, /没有匹配的订阅/);
+  assert.match(noOk, /data-sub-reset>显示全部<\/button>/);
 });
