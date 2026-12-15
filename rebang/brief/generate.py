@@ -561,9 +561,12 @@ def validate_model_output(
 ) -> dict[str, Any]:
     """严格校验模型输出并回填候选池权威元数据，杜绝幻觉 ID、外链篡改与未译外文泄露。
 
-    唯一的宽容口径：条目真实存在于候选池、只是被放错栏位（博主条目放进 channels，
-    或频道条目放进 groups）时，只丢弃这一条并记入 ``dropped``，不整份作废；
-    丢弃后仍须满足原有名额校验。幻觉 ID、重复 ID、中文闸门不过仍整份拒绝。
+    两类确定性宽容口径（均在逐条完成 ID/去重/中文闸门校验后生效）：
+    1. 错位丢弃：条目真实存在于候选池、只是被放错栏位（博主条目放进 channels，
+       或频道条目放进 groups）时，只丢弃这一条并记入 ``dropped``，不整份作废；
+    2. 尾序截断：有效博主数超出 ``max_blogger`` 或有效频道数超出 ``max_channel`` 时，
+       按原顺序保留前上限条、移除被截空的分组，并将截断条目 ID 记入 ``dropped``。
+    丢弃或截断后仍须满足原有名额下限与总条数校验；幻觉 ID、重复 ID、中文闸门不过仍整份拒绝。
     """
     if dropped is None:
         dropped = []
@@ -684,16 +687,39 @@ def validate_model_output(
             'url': cand.get('url', ''),
         })
 
-    channel_count = len(channels)
-    total_count = blogger_count + channel_count
-
     min_blogger = 6 if len(blogger_map) >= 6 else (1 if blogger_map else 0)
     max_blogger = min(9, len(blogger_map))
+    if blogger_count > max_blogger:
+        remaining = max_blogger
+        trimmed_groups: list[dict[str, Any]] = []
+        for grp in groups:
+            items = grp['items']
+            if remaining <= 0:
+                dropped.extend(it['item_id'] for it in items)
+                continue
+            kept = items[:remaining]
+            overflow = items[remaining:]
+            if overflow:
+                dropped.extend(it['item_id'] for it in overflow)
+            if kept:
+                trimmed_groups.append({**grp, 'items': kept})
+                remaining -= len(kept)
+        groups = trimmed_groups
+        blogger_count = sum(len(g['items']) for g in groups)
+
+    channel_count = len(channels)
+    min_channel = 2 if len(channel_map) >= 2 else (1 if channel_map else 0)
+    max_channel = min(3, len(channel_map))
+    if channel_count > max_channel:
+        dropped.extend(it['item_id'] for it in channels[max_channel:])
+        channels = channels[:max_channel]
+        channel_count = len(channels)
+
+    total_count = blogger_count + channel_count
+
     if not (min_blogger <= blogger_count <= max_blogger):
         raise BriefValidationError(f'blogger count {blogger_count} outside [{min_blogger}, {max_blogger}]')
 
-    min_channel = 2 if len(channel_map) >= 2 else (1 if channel_map else 0)
-    max_channel = min(3, len(channel_map))
     if not (min_channel <= channel_count <= max_channel):
         raise BriefValidationError(f'channel count {channel_count} outside [{min_channel}, {max_channel}]')
 
