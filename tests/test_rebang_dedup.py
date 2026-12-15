@@ -455,14 +455,16 @@ class CurrentEventFoldRedTeamTests(unittest.TestCase):
         self.assertEqual(groups([a_plain, c_legacy_hl], channel='current'), [['cna-world:1', 'bbc-world:3']])
 
     def test_5_early_empty_summary_yields_to_later_nonempty_zh_summary_and_image_does_not_steal(self):
-        early_empty = self.cur('cna-world', 1, '一名官员称，以色列的艾森科特本月在佛罗里达与特朗普会面', minutes=120,
+        early_empty = self.cur('cna-world', 1, '一名官员称，以色列的艾森科特预计本月在佛罗里达与特朗普会面', minutes=120,
                                summary='', image={'url': 'https://img.test/big.png', 'width': 1200, 'height': 675})
-        later_ascii = self.cur('npr-world', 2, '以色列新总理艾森科特本月在佛罗里达会见特朗普', minutes=60,
+        later_ascii = self.cur('npr-world', 2, '以色列新总理艾森科特预计本月在佛罗里达会见特朗普', minutes=60,
                                summary='   ASCII only summary   ')
         latest_zh = self.cur('bbc-world', 3, '特朗普下周将在佛罗里达接待以色列新总理艾森科特', minutes=10,
                              summary='这是以色列新总理艾森科特首次在佛罗里达与特朗普会面。')
-        self.assertEqual(groups([early_empty, later_ascii, latest_zh], channel='current'),
-                         [['bbc-world:3', 'cna-world:1', 'npr-world:2']])
+        self.assertEqual(groups([early_empty, latest_zh], channel='current'), [['bbc-world:3', 'cna-world:1']])
+        self.assertEqual(groups([later_ascii, latest_zh], channel='current'), [['bbc-world:3', 'npr-world:2']])
+        # 双方均无有效中文摘要时拒绝路径 2
+        self.assertEqual(len(groups([early_empty, later_ascii], channel='current')), 2)
 
     def test_6_other_four_channels_never_trigger_path2_while_path1_still_works(self):
         for slug in ('finance', 'tech-ai', 'digital', 'tools'):
@@ -584,6 +586,139 @@ class CurrentEventFoldRedTeamTests(unittest.TestCase):
                          summary='破冰船抵达南极科考站完成冬季补给。')
         got_iso_neg = groups([iso_c, iso_d], channel='current', title_key=lambda _it: 'Identical Raw English Headline')
         self.assertEqual(len(got_iso_neg), 2)
+
+    def test_8_r1_five_regression_negatives_from_real_snapshots_never_fold(self):
+        # (1) 选前预告 vs 选举结果（12-08，240816d4a）
+        gambia_pre = self.cur(
+            'dw-world', 801, '巴罗在冈比亚总统选举中寻求第三个任期',
+            url='https://www.dw.com/en/barrow-seeking-third-term-in-gambia-s-presidential-election/a-80147951',
+            published_at='2026-12-06T13:56:00+08:00',
+            summary='民调显示，现任总统阿达马·巴罗有望第三次赢得选举，尽管选民对通货膨胀和该国不稳定的电力供应日益担忧。',
+        )
+        gambia_res = self.cur(
+            'bbc-world', 802, '冈比亚总统在激烈选举中赢得第三个任期',
+            url='https://www.bbc.co.uk/news/articles/cxq6ejrddn1vo',
+            published_at='2026-12-07T02:53:33+08:00',
+            summary='结果显示，阿达马·巴罗以微弱优势击败其主要对手、前副总统乌赛努·达尔博。',
+        )
+        self.assertEqual(len(groups([gambia_pre, gambia_res], channel='current')), 2)
+
+        # (2) 政策预告 vs 落地结果（12-10，839c524da）
+        fed_pre = self.cur(
+            'cna-world', 803, '预计美联储将在对抗持续通胀中加息',
+            url='https://www.channelnewsasia.com/world/federal-reserve-expected-raise-rates-sustained-inflation-6647966',
+            published_at='2026-12-09T15:31:00+08:00',
+            summary='顽固的通胀和强劲的增长使美联储有望在周三将美国利率上调25个基点。',
+        )
+        fed_res = self.cur(
+            'bbc-world', 804, '美联储上调美国利率，并暗示 2027 年可能进一步加息',
+            url='https://www.bbc.co.uk/news/articles/cxlylp5lg25vo',
+            published_at='2026-12-10T05:02:37+08:00',
+            summary='此前，特朗普称较高利率“非常不公平”，并表示较低利率将有助于政府偿还债务。',
+        )
+        self.assertEqual(len(groups([fed_pre, fed_res], channel='current')), 2)
+
+        # (3) 同主题不同事件：罚单 vs 调查报告（12-10，a8dce2f39）
+        tiktok_fine = self.cur(
+            'cna-world', 805, '澳大利亚就社交媒体禁令首次对TikTok开出罚单',
+            url='https://www.channelnewsasia.com/world/australia-fine-tiktok-social-media-ban-6653726',
+            published_at='2026-12-09T19:27:52+08:00',
+            summary='TikTok因未能提供详细说明其遵守澳大利亚青少年社交媒体禁令情况的文件，被处以36.4万澳元（24万美元）罚款。',
+        )
+        tiktok_survey = self.cur(
+            'bbc-world', 806, '调查显示，澳大利亚社交媒体禁令实施后，使用Instagram和TikTok的儿童数量比之前更多',
+            url='https://www.bbc.co.uk/news/articles/c64gn0jqnp09o',
+            published_at='2026-12-10T11:04:24+08:00',
+            summary='报告显示，使用十个平台中八个平台的儿童数量比禁令生效前更多。',
+        )
+        self.assertEqual(len(groups([tiktok_fine, tiktok_survey], channel='current')), 2)
+
+        # (4) 人物特稿 vs 后续事件（12-11 3616e6b2a & 12-12 d5fa8cc79）
+        eisenkot_profile = self.cur(
+            'cna-world', 807, '艾森科特，那位击败内塔尼亚胡的低调以色列前将军',
+            url='https://www.channelnewsasia.com/world/eisenkot-israeli-ex-general-netanyahu-6709876',
+            published_at='2026-12-11T14:25:00+08:00',
+            summary='以色列新任总理加迪·艾森科特承诺修复与世界其他国家的关系，这些关系在本雅明·内塔尼亚胡执政期间严重受损，尤其是在加沙问题上。',
+        )
+        eisenkot_cabinet = self.cur(
+            'bbc-world', 808, '以色列总理加迪·艾森科特罢免内塔尼亚胡后主持首次内阁会议',
+            url='https://www.bbc.co.uk/news/articles/cvj6lg1nk2p2o-cabinet',
+            published_at='2026-12-11T12:22:31+08:00',
+            summary='这位前军方首脑在接替以色列任职时间最长的总理后誓言要“改变国家的方向”，并得到了特朗普的祝贺。',
+        )
+        eisenkot_trump = self.cur(
+            'bbc-world', 809, '特朗普祝贺以色列新总理艾森科特，内塔尼亚胡誓言继续抗争',
+            url='https://www.bbc.co.uk/news/articles/cvj6lg1nk2p2o',
+            published_at='2026-12-11T19:40:39+08:00',
+            summary='美国总统邀请加迪·艾森科特访问白宫，此前新一届以色列政府推翻本雅明·内塔尼亚胡后上台执政。',
+        )
+        self.assertEqual(len(groups([eisenkot_profile, eisenkot_cabinet], channel='current')), 2)
+        self.assertEqual(len(groups([eisenkot_profile, eisenkot_trump], channel='current')), 2)
+
+        # (5) 无摘要场景负例（含预告 vs 动作，及双空无摘要仅共享人名+国名）
+        no_sum_a = self.cur('cna-world', 810, '特朗普称将访问以色列', minutes=20, summary='')
+        no_sum_b = self.cur('bbc-world', 811, '特朗普批评以色列空袭', minutes=10, summary='')
+        self.assertEqual(len(groups([no_sum_a, no_sum_b], channel='current')), 2)
+        no_sum_c = self.cur('cna-world', 812, '特朗普访问以色列', minutes=20, summary='')
+        self.assertEqual(len(groups([no_sum_c, no_sum_b], channel='current')), 2)
+
+        # 额外同步校验：文体否决新增的人物特稿与调查报告信号均生效
+        for genre_word in ('特写', '谁是', '人物：', '研究显示', '报告显示', '数据显示', '民调显示', '统计显示'):
+            ga = self.cur('cna-world', 820, f'{genre_word}比利时政府因预算谈判失败而辞职', minutes=20,
+                          summary='比利时政府因预算谈判失败辞职。')
+            gb = self.cur('bbc-world', 821, '比利时首相因预算谈判失败辞职', minutes=10,
+                          summary='比利时首相因预算谈判失败辞职。')
+            self.assertEqual(len(groups([ga, gb], channel='current')), 2, genre_word)
+
+    def test_9_path1_runs_first_and_cannot_be_split_by_earlier_path2_item(self):
+        # C(npr-world) 最早发布且与 A(cna-world) 满足路径 2；A 与 B(bbc-world) 满足路径 1（同规范链接+同原标题），
+        # 但 C 与 B 不满足路径 2。路径 1 优先成组必须保住 [A, B]，绝不能让 C 拆散路径 1。
+        shared_url = 'https://shared.test/belgium-resign'
+        shared_raw_title = 'Belgium PM resigns after budget talks fail'
+        c_early = self.cur('npr-world', 1, '比利时政府因预算谈判失败辞职，国王接受辞呈', minutes=90,
+                           url='https://npr.test/belgium',
+                           summary='比利时国王接受首相因预算谈判失败提交的辞呈。')
+        a_p1 = self.cur('cna-world', 2, '比利时政府因预算谈判失败辞职，国王接受辞呈', minutes=40,
+                        url=shared_url,
+                        summary='比利时国王接受首相因预算谈判失败提交的辞呈。')
+        b_p1 = self.cur('bbc-world', 3, '完全不同措辞的公开中文标题', minutes=10,
+                        url=shared_url + '?utm_source=rss',
+                        summary='这段摘要完全不与前面重合。')
+        raw_map = {'cna-world:2': shared_raw_title, 'bbc-world:3': shared_raw_title, 'npr-world:1': 'Other raw title'}
+        got = groups([c_early, a_p1, b_p1], channel='current', title_key=lambda it: raw_map[it['id']])
+        self.assertEqual(sorted(map(len, got)), [1, 2])
+        self.assertIn(['cna-world:2', 'bbc-world:3'], got)
+        self.assertIn(['npr-world:1'], got)
+
+    def test_10_extreme_timestamps_do_not_raise_overflow_error(self):
+        extremes = [
+            self.cur('cna-world', 901, '北极航道破冰船完成年度科考任务', published_at='0001-01-01T00:00:00+08:00',
+                     summary='破冰船顺利返回母港并公布海冰观测数据。'),
+            self.cur('bbc-world', 902, '太平洋海底火山监测站启用新型传感器', published_at='9999-12-31T23:59:59+00:00',
+                     summary='海洋地质团队布设深海压力传感器追踪海底活动。'),
+            self.cur('npr-world', 903, '南美高原天文台公布最新射电望远镜图像', published_at='9999-12-31T23:59:59-08:00',
+                     summary='科研团队利用高海拔射电阵列拍摄遥远星系尘埃结构。'),
+        ]
+        # 直接核验极端边界时间在 _adjacent_dates 与 fold 均安全降级不抛 OverflowError
+        for raw_ts in ('0001-01-01T00:00:00+08:00', '9999-12-31T23:59:59+00:00', '9999-12-31T23:59:59-08:00'):
+            dt = dedup._when({'published_at': raw_ts})
+            self.assertIsInstance(dedup._adjacent_dates(dt), frozenset)
+        shown, folded = dedup.fold(extremes, channel='current')
+        self.assertEqual(len(shown), 3)
+        self.assertEqual(folded, [])
+
+    def test_11_non_ascii_digits_redos_guard_completes_under_half_second(self):
+        import time
+        huge_arabic_digits = '٠١٢٣٤٥٦٧٨٩' * 2000  # 20,000 non-ASCII digits
+        a = self.cur('cna-world', 911, f'测试标题 {huge_arabic_digits} 结尾', minutes=20,
+                     summary=f'测试摘要 {huge_arabic_digits} 结尾')
+        b = self.cur('bbc-world', 912, f'测试标题 {huge_arabic_digits} 另一结尾', minutes=10,
+                     summary=f'测试摘要 {huge_arabic_digits} 另一结尾')
+        t0 = time.monotonic()
+        shown, folded = dedup.fold([a, b], channel='current')
+        elapsed = time.monotonic() - t0
+        self.assertLess(elapsed, 0.5, f'Non-ASCII digit input took too long: {elapsed:.3f}s')
+        self.assertEqual(len(shown) + len(folded), 2)
 
 
 if __name__ == '__main__':

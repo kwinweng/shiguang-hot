@@ -36,15 +36,38 @@ BEIJING = timezone(timedelta(hours=8))
 EVENT_FOLD_CHANNELS = frozenset({'current'})
 EVENT_MIN_SHARED_SPEC = 2
 EVENT_JACCARD_THRESHOLD = 0.15
+EVENT_JACCARD_ONE_EMPTY_THRESHOLD = 0.19
+EVENT_TITLE_MAX_CHARS = 300
 EVENT_SUMMARY_CHARS = 200
 
-# 路径 2 文体否决闸：深度/观点/回顾/直播/汇总/设问类标题直接豁免
-_VETO_ZH = (
+# 路径 2 文体否决闸（NFKC 规整后匹配）：深度/观点/人物特稿/调查报告/回顾/直播/汇总/设问类标题直接豁免
+_VETO_ZH = tuple(unicodedata.normalize('NFKC', w) for w in (
     '独家', '解析', '前瞻', '深度', '评论', '专栏', '图集', '实测', '评测',
     '回顾', '直播', '实时', '汇总', '早报', '晚报', '每日', '周报',
     '如何', '为何', '为什么', '是否应', '吗？', '吗?', '意味着什么',
-)
+    '，那位', ',那位', '那位击败', '人物：', '人物:', '特写', '谁是',
+    '调查显示', '研究显示', '报告显示', '数据显示', '民调显示', '统计显示',
+    '需要了解', '目前我们所知', '我们目前所知', '观看：', '观看:',
+))
 _VETO_LIVE_RE = re.compile(r'(?<![A-Za-z0-9])live(?![A-Za-z0-9])', re.I)
+
+# 路径 2 阶段冲突否决：预告/寻求/预期态 vs 已落地/完成结果态绝不合并
+_PHASE_PROSPECTIVE = (
+    '预计', '预期', '料将', '有望', '势将', '或将', '拟将',
+    '寻求', '争取', '角逐', '竞选', '计划', '准备', '打算', '试图',
+    '投票前', '前夕', '将会见', '将访问', '将赴', '将举行', '将召开',
+    '将出席', '将于', '将在', '将出任',
+)
+_PHASE_PROSPECTIVE_RE = re.compile(r'拟[向对设推建于在发启访赴]')
+_PHASE_COMPLETED = (
+    '赢得', '胜出', '当选', '落败', '连任', '上调', '下调', '批准', '通过',
+    '宣布', '签署', '开出', '被罚', '罚款', '辞职', '去世', '逝世', '身亡',
+    '死亡', '击中', '击落', '坠毁', '爆炸', '袭击', '主持', '祝贺', '启动',
+    '实施后', '恢复', '取消', '越狱', '逮捕', '被捕', '指控', '被控', '获释',
+    '裁定', '推翻', '罢免', '取代', '赶下', '安抚', '批评', '谴责', '空袭',
+    '暂停', '受损', '泄露', '返回', '重返', '归来', '掌权', '兼任', '延长',
+    '加征', '誓言', '承诺', '同意', '接受', '确认',
+)
 
 # 中文虚词切分字符（按虚词切段，不跨虚词伪造 2-gram）
 _ZH_SPLIT_CHARS = frozenset(
@@ -73,17 +96,18 @@ _EN_STOP = frozenset({
 
 _ZH_CHAR_RE = re.compile(r'[\u4e00-\u9fff]')
 _WEEKDAY_RE = re.compile(r'(?:星期|礼拜|周)[一二三四五六日天末]')
-_DATE_ZH_RE = re.compile(r'(?<!\d)(\d{1,2})\s*月\s*(\d{1,2})\s*[日号]')
-_DATE_ISO_RE = re.compile(r'(?<!\d)(?:19|20)\d{2}[-/](\d{1,2})[-/](\d{1,2})(?!\d)')
+# 数字正则严格限定 ASCII [0-9]，避免非 ASCII 数字（如阿拉伯-印度数字）触发无意义匹配或回溯
+_DATE_ZH_RE = re.compile(r'(?<![0-9])([0-9]{1,2})\s*月\s*([0-9]{1,2})\s*[日号]')
+_DATE_ISO_RE = re.compile(r'(?<![0-9])(?:19|20)[0-9]{2}[-/]([0-9]{1,2})[-/]([0-9]{1,2})(?![0-9])')
 _EN_TOKEN_RE = re.compile(r'[A-Za-z][A-Za-z0-9._-]*')
 _NUM_UNIT_RE = re.compile(
-    r'(?<![A-Za-z0-9.])(\d+(?:,\d{3})*(?:\.\d+)?)\s*'
+    r'(?<![A-Za-z0-9.])([0-9]+(?:,[0-9]{3})*(?:\.[0-9]+)?)\s*'
     r'(个百分点|百分点|万亿|亿美元|万美元|美元|欧元|英镑|日元|人民币|港元|亿元|万元|亿|万|千|元|'
     r'公里|千米|公斤|千克|小时|分钟|个月|周年|%|％|'
     r'人|名|岁|年|月|周|天|秒|次|倍|家|艘|架|辆|枚|起|项|条|个|座|米|吨|克|升|桶|度|级|届|'
     r'mW|MW|kW|GW|W|GB|TB|MB|KB|GHz|MHz|Hz|km|mm|cm|kg|mg|ms|nm|USD|EUR|GBP|JPY|CNY|bps)(?![A-Za-z0-9])'
 )
-_BARE_NUM_RE = re.compile(r'(?<![A-Za-z0-9.])(\d+(?:,\d{3})*(?:\.\d+)?)(?![A-Za-z0-9.])')
+_BARE_NUM_RE = re.compile(r'(?<![A-Za-z0-9.])([0-9]+(?:,[0-9]{3})*(?:\.[0-9]+)?)(?![A-Za-z0-9.])')
 
 # 同量纲明确数值冲突映射：unit -> (canonical_dimension, Decimal scale)
 _CONFLICT_UNITS = {
@@ -183,7 +207,13 @@ def _when(item):
         moment = datetime.fromisoformat(str(item.get('published_at')).replace('Z', '+00:00'))
     except ValueError:
         return datetime.min.replace(tzinfo=timezone.utc)
-    return moment if moment.tzinfo else moment.replace(tzinfo=timezone.utc)
+    if moment.tzinfo is None:
+        return moment.replace(tzinfo=timezone.utc)
+    try:
+        return moment.astimezone(timezone.utc)
+    except OverflowError:
+        offset = moment.utcoffset() or timedelta(0)
+        return (datetime.min if offset > timedelta(0) else datetime.max).replace(tzinfo=timezone.utc)
 
 
 def _ref(item):
@@ -195,7 +225,7 @@ def _ref(item):
 
 
 def _has_veto(title):
-    text = unicodedata.normalize('NFKC', str(title or '')).strip()
+    text = unicodedata.normalize('NFKC', str(title or '')[:EVENT_TITLE_MAX_CHARS]).strip()
     if not text:
         return True
     if text.endswith(('?', '？')):
@@ -205,8 +235,24 @@ def _has_veto(title):
     return bool(_VETO_LIVE_RE.search(text))
 
 
+def _event_phase(title):
+    """识别标题事件阶段：预告/寻求/预期态('prospective')、已落地结果态('completed')或中性('neutral')。"""
+    text = unicodedata.normalize('NFKC', str(title or '')[:EVENT_TITLE_MAX_CHARS]).strip()
+    has_prosp = any(w in text for w in _PHASE_PROSPECTIVE) or bool(_PHASE_PROSPECTIVE_RE.search(text))
+    has_comp = any(w in text for w in _PHASE_COMPLETED)
+    if has_prosp and not has_comp:
+        return 'prospective'
+    if has_comp and not has_prosp:
+        return 'completed'
+    return 'neutral'
+
+
+def _has_phase_conflict(phase_a, phase_b):
+    return (phase_a == 'prospective' and phase_b == 'completed') or (phase_a == 'completed' and phase_b == 'prospective')
+
+
 def _has_nonempty_zh_summary(item):
-    return bool(_ZH_CHAR_RE.search(str(item.get('summary') or '')))
+    return bool(_ZH_CHAR_RE.search(str(item.get('summary') or '')[:EVENT_SUMMARY_CHARS]))
 
 
 def _adjacent_dates(moment):
@@ -214,9 +260,15 @@ def _adjacent_dates(moment):
         return frozenset()
     out = set()
     for tz in (timezone.utc, BEIJING):
-        day = moment.astimezone(tz).date()
+        try:
+            day = moment.astimezone(tz).date()
+        except OverflowError:
+            continue
         for delta in (-1, 0, 1):
-            cur = day + timedelta(days=delta)
+            try:
+                cur = day + timedelta(days=delta)
+            except OverflowError:
+                continue
             out.add((cur.month, cur.day))
     return frozenset(out)
 
@@ -241,9 +293,9 @@ def _decimal_label(value):
     return text or '0'
 
 
-def _extract_features(text, moment, *, for_spec=False):
+def _extract_features(text, moment, *, for_spec=False, max_chars=EVENT_TITLE_MAX_CHARS + EVENT_SUMMARY_CHARS + 1):
     """提取路径 2 特征（含字符区间，供去重叠独立锚点计数）及带单位数值表。"""
-    cleaned = unicodedata.normalize('NFKC', str(text or ''))
+    cleaned = unicodedata.normalize('NFKC', str(text or '')[:max_chars])
     spans = {}
     unit_nums = {}
     adjacent = _adjacent_dates(moment)
@@ -378,83 +430,108 @@ def cluster(items, *, title_key=lambda item: item.get('title'), channel=None, pr
     urls = [norm_url(it.get('url')) for it in order]
     raw_titles = [norm_title(title_key(it)) for it in order]
 
-    vetos = [False] * count
-    title_spans = [None] * count
-    unit_maps = [None] * count
-    full_keys = [None] * count
-    specs = [frozenset()] * count
+    # 第 1 阶段：先跑路径 1（精确规范链接 + 原标题）成组，避免路径 2 拆散旧版路径 1 同链同原题组
+    path1_groups = []
+    open_by_key = {}
+    for idx in range(count):
+        url, title = urls[idx], raw_titles[idx]
+        if not url or not title:
+            path1_groups.append([idx])
+            continue
+        src = order[idx].get('source_id')
+        for g_idx in open_by_key.setdefault((url, title), []):
+            members = path1_groups[g_idx]
+            if all(order[m].get('source_id') != src for m in members) and times[idx] - times[members[0]] <= WINDOW:
+                members.append(idx)
+                break
+        else:
+            open_by_key[(url, title)].append(len(path1_groups))
+            path1_groups.append([idx])
 
-    if use_event_fold:
+    groups = []  # [([member_idx, ...], used_path2), ...]
+    singletons = []
+    for members in path1_groups:
+        if len(members) > 1 or not use_event_fold:
+            groups.append((members, False))
+        else:
+            singletons.append(members[0])
+
+    # 第 2 阶段：仅对 current 频道未被路径 1 归组的剩余单条跑路径 2（单遍确定性全连接贪心聚类）
+    if use_event_fold and len(singletons) > 1:
+        vetos = [False] * count
+        phases = ['neutral'] * count
+        has_zh_summary = [False] * count
+        title_spans = [None] * count
+        unit_maps = [None] * count
+        full_keys = [None] * count
+        specs = [frozenset()] * count
+
         for idx, it in enumerate(order):
-            pub_title = it.get('title') or ''
+            pub_title = str(it.get('title') or '')[:EVENT_TITLE_MAX_CHARS]
             pub_summary = str(it.get('summary') or '')[:EVENT_SUMMARY_CHARS]
             vetos[idx] = _has_veto(pub_title)
-            spans, units = _extract_features(pub_title, times[idx], for_spec=True)
+            phases[idx] = _event_phase(pub_title)
+            has_zh_summary[idx] = bool(_ZH_CHAR_RE.search(pub_summary))
+            spans, units = _extract_features(pub_title, times[idx], for_spec=True, max_chars=EVENT_TITLE_MAX_CHARS)
             full_spans, _ = _extract_features(f'{pub_title} {pub_summary}', times[idx], for_spec=False)
             title_spans[idx] = spans
             unit_maps[idx] = units
             full_keys[idx] = frozenset(full_spans)
 
-        # 与输入顺序 100% 无关的 ±24h 邻域文档频率过滤：DF >= max(5, ceil(N * 0.15))
-        for idx in range(count):
+        # 全频道 ±24h 邻域文档频率过滤：DF >= max(5, ceil(N * 0.15))（与输入顺序 100% 无关）
+        for idx in singletons:
             moment = times[idx]
             neighbors = [j for j in range(count) if abs(times[j] - moment) <= WINDOW]
             df_limit = max(5, math.ceil(len(neighbors) * 0.15))
             df_counts = Counter(tok for j in neighbors for tok in title_spans[j])
             specs[idx] = frozenset(tok for tok in title_spans[idx] if df_counts[tok] < df_limit)
 
-    def pair_match(a_idx, b_idx):
-        if urls[a_idx] and urls[a_idx] == urls[b_idx] and raw_titles[a_idx] and raw_titles[a_idx] == raw_titles[b_idx]:
-            return 'path1'
-        if not use_event_fold:
-            return None
-        # 同规范链接但原标题不同由路径 1 兜底拒折（防滚动直播页或共享模板译文误折）
-        if urls[a_idx] and urls[a_idx] == urls[b_idx]:
-            return None
-        if vetos[a_idx] or vetos[b_idx]:
-            return None
-        if _has_numeric_conflict(unit_maps[a_idx], unit_maps[b_idx]):
-            return None
-        shared = specs[a_idx] & specs[b_idx]
-        if len(shared) < EVENT_MIN_SHARED_SPEC:
-            return None
-        indep = min(
-            _count_independent_runs(title_spans[a_idx], shared),
-            _count_independent_runs(title_spans[b_idx], shared),
-        )
-        if indep < EVENT_MIN_SHARED_SPEC:
-            return None
-        if _jaccard(full_keys[a_idx], full_keys[b_idx]) < EVENT_JACCARD_THRESHOLD:
-            return None
-        return 'path2'
+        def pair_match_path2(a_idx, b_idx):
+            # 同规范链接但原标题不同由路径 1 兜底拒折（防滚动直播页或共享模板译文误折）
+            if urls[a_idx] and urls[a_idx] == urls[b_idx]:
+                return False
+            if vetos[a_idx] or vetos[b_idx]:
+                return False
+            # 无摘要保护：双方均无有效中文摘要时拒绝路径 2；仅单方有中文摘要时收紧综合 Jaccard 门槛
+            if not has_zh_summary[a_idx] and not has_zh_summary[b_idx]:
+                return False
+            if _has_phase_conflict(phases[a_idx], phases[b_idx]):
+                return False
+            if _has_numeric_conflict(unit_maps[a_idx], unit_maps[b_idx]):
+                return False
+            shared = specs[a_idx] & specs[b_idx]
+            if len(shared) < EVENT_MIN_SHARED_SPEC:
+                return False
+            indep = min(
+                _count_independent_runs(title_spans[a_idx], shared),
+                _count_independent_runs(title_spans[b_idx], shared),
+            )
+            if indep < EVENT_MIN_SHARED_SPEC:
+                return False
+            threshold = (
+                EVENT_JACCARD_THRESHOLD
+                if (has_zh_summary[a_idx] and has_zh_summary[b_idx])
+                else EVENT_JACCARD_ONE_EMPTY_THRESHOLD
+            )
+            return _jaccard(full_keys[a_idx], full_keys[b_idx]) >= threshold
 
-    # 单遍确定性全连接贪心聚类（不做传递闭包、不做事后合并）
-    groups = []  # [([member_idx, ...], used_path2), ...]
-    for idx in range(count):
-        src = order[idx].get('source_id')
-        for g_idx, (members, used_path2) in enumerate(groups):
-            if any(order[m].get('source_id') == src for m in members):
-                continue
-            if times[idx] - times[members[0]] > WINDOW:
-                continue
-            kinds = []
-            matched_all = True
-            for m in members:
-                kind = pair_match(m, idx)
-                if kind is None:
-                    matched_all = False
+        path2_groups = []
+        for idx in singletons:
+            src = order[idx].get('source_id')
+            for members in path2_groups:
+                if any(order[m].get('source_id') == src for m in members):
+                    continue
+                if times[idx] - times[members[0]] > WINDOW:
+                    continue
+                if all(pair_match_path2(m, idx) for m in members):
+                    members.append(idx)
                     break
-                kinds.append(kind)
-            if not matched_all:
-                continue
-            will_use_path2 = used_path2 or ('path2' in kinds)
-            if will_use_path2 and (vetos[idx] or any(vetos[m] for m in members)):
-                continue
-            members.append(idx)
-            if will_use_path2 and not used_path2:
-                groups[g_idx] = (members, True)
-            break
-        else:
+            else:
+                path2_groups.append([idx])
+        for members in path2_groups:
+            groups.append((members, len(members) > 1))
+    elif singletons:
+        for idx in singletons:
             groups.append(([idx], False))
 
     out = []
