@@ -1,6 +1,27 @@
 {
   "hours": [
     {
+      "hour": "2026-12-16 03:00",
+      "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-16",
+          "hot": false,
+          "hour": "2026-12-16 03:00",
+          "id": "88443bcd5c150466828a",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497894",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "•WTI1月原油期货收跌1.44美元，跌幅1.86%，报76.08美元/桶，逼近主力合约8月7日收盘位73.50美元，10月30日还...",
+          "text": "•WTI1月原油期货收跌1.44美元，跌幅1.86%，报76.08美元/桶，逼近主力合约8月7日收盘位73.50美元，10月30日还...",
+          "time": "2026-12-16T03:35:03+08:00",
+          "title": "🛢️ 期货数据汇总",
+          "type": "telegram"
+        }
+      ]
+    },
+    {
       "hour": "2026-12-16 00:00",
       "messages": [
         {
@@ -37106,7 +37127,7 @@
           "hot": false,
           "hour": "2026-12-02 03:00",
           "id": "1ace1bc5759330227125",
-          "image": "media/yxzbp/10319_1.webp",
+          "image": "",
           "link": "https://t.me/yxzbp/10319",
           "source": "yxzbp",
           "source_name": "严选君综合福利社",
@@ -81465,7 +81486,7 @@
         {
           "category": "国际",
           "day": "2026-11-16",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-16 07:00",
           "id": "5d75bfa6050d7fa1df1a",
           "image": "",
@@ -81523,7 +81544,7 @@
         {
           "category": "科技",
           "day": "2026-11-16",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-16 03:00",
           "id": "b06c2c05da5a99516940",
           "image": "",
@@ -190841,6 +190862,22 @@
   ],
   "messages": [
     {
+      "category": "财经",
+      "day": "2026-12-16",
+      "hot": false,
+      "hour": "2026-12-16 03:00",
+      "id": "88443bcd5c150466828a",
+      "image": "",
+      "link": "https://t.me/FinanceNewsDaily/497894",
+      "source": "FinanceNewsDaily",
+      "source_name": "华尔街见闻·财经时讯",
+      "summary": "•WTI1月原油期货收跌1.44美元，跌幅1.86%，报76.08美元/桶，逼近主力合约8月7日收盘位73.50美元，10月30日还...",
+      "text": "•WTI1月原油期货收跌1.44美元，跌幅1.86%，报76.08美元/桶，逼近主力合约8月7日收盘位73.50美元，10月30日还...",
+      "time": "2026-12-16T03:35:03+08:00",
+      "title": "🛢️ 期货数据汇总",
+      "type": "telegram"
+    },
+    {
       "category": "科技",
       "day": "2026-12-16",
       "hot": false,
@@ -226478,7 +226515,7 @@
       "hot": false,
       "hour": "2026-12-02 03:00",
       "id": "1ace1bc5759330227125",
-      "image": "media/yxzbp/10319_1.webp",
+      "image": "",
       "link": "https://t.me/yxzbp/10319",
       "source": "yxzbp",
       "source_name": "严选君综合福利社",
@@ -269147,7 +269184,7 @@
     {
       "category": "国际",
       "day": "2026-11-16",
-      "hot": false,
+      "hot": true,
       "hour": "2026-11-16 07:00",
       "id": "5d75bfa6050d7fa1df1a",
       "image": "",
@@ -269195,7 +269232,7 @@
     {
       "category": "科技",
       "day": "2026-11-16",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-16 03:00",
       "id": "b06c2c05da5a99516940",
       "image": "",
@@ -373850,5 +373887,5 @@
     }
   ],
   "sample": false,
-  "updated": "2026-12-16T03:05:16.081114+08:00"
+  "updated": "2026-12-16T04:05:16.326379+08:00"
 }
