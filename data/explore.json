@@ -3,6 +3,20 @@
     {
       "category": "软件与 App",
       "day": "2026-12-15",
+      "id": "trial-8e4c6e26424df5029a91",
+      "image": "",
+      "link": "https://www.appinn.com/strata-0-2-31/",
+      "section": "play",
+      "source": "appinn",
+      "source_name": "小众软件",
+      "summary": "本地大模型运行工具 Strata 发布了 0.2.31 版本，主要完善了上一版本引入的 Qwen4-35B-A3B v3 模型支持，新增 7 款量化模型，并修复了不少影响使用体验的问题。 此次更新也让 macOS 版本追上了 Windows 和 Linux 版本。 鉴于最新的 Qwen4-35B-A",
+      "text": "本地大模型运行工具 Strata 发布了 0.2.31 版本，主要完善了上一版本引入的 Qwen4-35B-A3B v3 模型支持，新增 7 款量化模型，并修复了不少影响使用体验的问题。 此次更新也让 macOS 版本追上了 Windows 和 Linux 版本。 鉴于最新的 Qwen4-35B-A",
+      "time": "2026-12-15T07:03:06+00:00",
+      "title": "Strata 0.2.31 发布：新增 7 款量化模型，优化模型加载与下载"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2026-12-15",
       "id": "trial-fe92acb7e5eda9565e4f",
       "image": "",
       "link": "https://t.me/sspai/14999",
