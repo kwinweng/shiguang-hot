@@ -613,6 +613,14 @@
     panelOpen: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/>',
     checkAll: '<path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/>',
     menu: '<line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/>',
+    coffee: '<path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/>',
+    arrowRight: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+    maximize: '<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/>',
+    minimize: '<polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" x2="21" y1="10" y2="3"/><line x1="3" x2="10" y1="21" y2="14"/>',
+    keyboard: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="M6 8h.01"/><path d="M10 8h.01"/><path d="M14 8h.01"/><path d="M18 8h.01"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/><path d="M7 16h10"/>',
+    lhCompact: '<line x1="5" x2="19" y1="8" y2="8"/><line x1="5" x2="19" y1="12" y2="12"/><line x1="5" x2="19" y1="16" y2="16"/>',
+    lhNormal: '<line x1="5" x2="19" y1="6" y2="6"/><line x1="5" x2="19" y1="12" y2="12"/><line x1="5" x2="19" y1="18" y2="18"/>',
+    lhLoose: '<line x1="5" x2="19" y1="4" y2="4"/><line x1="5" x2="19" y1="12" y2="12"/><line x1="5" x2="19" y1="20" y2="20"/>',
   };
   function icon(name, attrs = '', cls = '') {
     const paths = own(ICON_PATHS, name) ? ICON_PATHS[name] : '';
@@ -1143,10 +1151,14 @@
     const refs = refsHTML(item);
     const media = detailMediaHTML(item, blocks);
     const name = bloggerName(item);
-    const meta = [esc(bloggerPlatformLabel(b.platform, opts.platformName)), atHandle(b.platform, b.handle), esc(postTime(item.published_at, fmtFull))].filter(Boolean).join(' · ');
+    const pt = postTime(item.published_at, fmtFull);
+    const stats = pt ? readingStats(item, d) : {chars: 0, minutes: 0, text: ''};
+    const meta = [esc(bloggerPlatformLabel(b.platform, opts.platformName)), atHandle(b.platform, b.handle), esc(pt), stats.text ? esc(stats.text) : ''].filter(Boolean).join(' · ');
     const badges = `${d.translated ? `<span class="tag mt-badge" title="${esc(d.label)}">译</span>` : ''}${item.highlight ? '<span class="mt-badge hlb">今日重点</span>' : ''}`;
     const head = `<div class="hd">${avatar(b.avatar, 'av', name || '?')}<div class="d-who"><div class="nm">${esc(name)} ${b.verified ? `<span class="blue" title="认证">${ICO.check}</span>` : ''}</div><div class="meta">${meta}</div></div>${badges}</div>`;
-    const titleEl = !bareFwd && title ? `<h3 class="b-title">${esc(title)}</h3>` : '';
+    const hasPostContent = Boolean(blocks.length || text || raw);
+    const origSub = (!bareFwd && hasPostContent) ? originalSubtitleOf(item, d) : '';
+    const titleEl = !bareFwd && title ? `<h3 class="b-title">${esc(title)}</h3>${origSub ? `<p class="art-sub">${esc(origSub)}</p>` : ''}` : '';
     const pending = d.bodyPending && !blocks.length ? `<p class="art-pending">${esc(BODY_PENDING)}</p>` : '';
     // 没正文就如实说；只有图、视频或引用的短帖不用说
     const needsBody = telegram || ['wechat', 'blog'].includes(b.platform) || !media;
@@ -1759,6 +1771,9 @@
   const READER_FONTS = ['sys', 'sans', 'serif', 'kai'];
   const READER_LINE_HEIGHTS = ['compact', 'normal', 'loose'];
   const READER_COL_WIDTHS = ['narrow', 'normal', 'wide'];
+  const READER_FONT_SIZE_MIN = 15;
+  const READER_FONT_SIZE_MAX = 22;
+  const READER_CHARS_PER_MIN = 400;
   const DEFAULT_READER_PREFS = Object.freeze({
     theme: 'light',
     font: 'sys',
@@ -1766,14 +1781,44 @@
     lineHeight: 'normal',
     colWidth: 'normal',
   });
+  function clampReaderFontSize(v) {
+    const rawSize = Number(v);
+    return Number.isFinite(rawSize)
+      ? Math.max(READER_FONT_SIZE_MIN, Math.min(READER_FONT_SIZE_MAX, Math.round(rawSize)))
+      : DEFAULT_READER_PREFS.fontSize;
+  }
+  function normalizeReaderFont(raw) {
+    if (raw === 'system') return 'sys';
+    return READER_FONTS.includes(raw) ? raw : DEFAULT_READER_PREFS.font;
+  }
+  function normalizeReaderLineHeight(raw) {
+    if (READER_LINE_HEIGHTS.includes(raw)) return raw;
+    const n = Number(raw);
+    if (Number.isFinite(n)) {
+      if (Math.abs(n - 1.6) < 0.02) return 'compact';
+      if (Math.abs(n - 1.85) < 0.02) return 'normal';
+      if (Math.abs(n - 2.05) < 0.02) return 'loose';
+    }
+    return DEFAULT_READER_PREFS.lineHeight;
+  }
+  function normalizeReaderColWidth(raw) {
+    if (READER_COL_WIDTHS.includes(raw)) return raw;
+    const s = typeof raw === 'string' ? raw.replace(/px$/i, '').trim() : raw;
+    const n = Number(s);
+    if (Number.isFinite(n)) {
+      if (n === 580) return 'narrow';
+      if (n === 680) return 'normal';
+      if (n === 780) return 'wide';
+    }
+    return DEFAULT_READER_PREFS.colWidth;
+  }
   function sanitizeReaderPrefs(raw) {
     const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
     const theme = READER_THEMES.includes(src.theme) ? src.theme : DEFAULT_READER_PREFS.theme;
-    const font = READER_FONTS.includes(src.font) ? src.font : DEFAULT_READER_PREFS.font;
-    const rawSize = Number(src.fontSize);
-    const fontSize = Number.isFinite(rawSize) ? Math.max(15, Math.min(22, Math.round(rawSize))) : DEFAULT_READER_PREFS.fontSize;
-    const lineHeight = READER_LINE_HEIGHTS.includes(src.lineHeight) ? src.lineHeight : DEFAULT_READER_PREFS.lineHeight;
-    const colWidth = READER_COL_WIDTHS.includes(src.colWidth) ? src.colWidth : DEFAULT_READER_PREFS.colWidth;
+    const font = normalizeReaderFont(src.font);
+    const fontSize = clampReaderFontSize(src.fontSize);
+    const lineHeight = normalizeReaderLineHeight(src.lineHeight);
+    const colWidth = normalizeReaderColWidth(src.colWidth);
     return {theme, font, fontSize, lineHeight, colWidth};
   }
   function parseReaderPrefs(rawJson) {
@@ -1921,15 +1966,218 @@
     return base.filter(id => !drop.has(id));
   }
 
+  /* ---------- v2 PR-2：书页元信息、原文副标题、复制全文、今日导读与快捷键焦点拦截纯函数 ---------- */
+  function formatNumberComma(n) {
+    const num = Math.max(0, Math.round(Number(n) || 0));
+    return String(num).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function readingStats(item, d) {
+    if (!item || typeof item !== 'object') return {chars: 0, minutes: 0, text: ''};
+    const disp = d || display(item);
+    const pending = disp.bodyPending && !(disp.blocks && disp.blocks.length);
+    const blocks = articleBlocks(item, disp);
+    const rawParts = pending
+      ? [disp.summary]
+      : blocks && blocks.length
+        ? blocks.flatMap(b => blockText(b, false))
+        : [disp.body || disp.summary];
+    let chars = isBareForward(item) && !pending && !(blocks && blocks.length)
+      ? articleLength('', [item.quote && item.quote.text])
+      : articleLength(disp.title || '', rawParts);
+    if (!Number.isFinite(chars) || chars <= 0) return {chars: 0, minutes: 0, text: ''};
+    const minutes = Math.max(1, Math.round(chars / READER_CHARS_PER_MIN));
+    return {chars, minutes, text: `约 ${minutes} 分钟 · ${formatNumberComma(chars)} 字`};
+  }
+  function originalSubtitleOf(item, d) {
+    if (!item || typeof item !== 'object') return '';
+    const disp = d || display(item);
+    if (!disp.translated || !disp.orig || typeof disp.orig.title !== 'string') return '';
+    const origTitle = disp.orig.title.trim();
+    const zhTitle = String(disp.title || '').trim();
+    if (!origTitle) return '';
+    if (zhTitle && plainKey(origTitle) === plainKey(zhTitle)) return '';
+    return origTitle;
+  }
+  function hasStandaloneOriginalBody(item, d) {
+    if (!item || typeof item !== 'object') return false;
+    const disp = d || display(item);
+    if (!disp.translated || !disp.orig) return false;
+    const o = disp.orig;
+    if (Array.isArray(o.blocks) && o.blocks.length > 0) return true;
+    const pending = disp.bodyPending && !(disp.blocks && disp.blocks.length);
+    if (pending && Array.isArray(item.blocks) && item.blocks.length > 0) return true;
+    if (typeof o.body === 'string' && o.body.trim().length > 0) return true;
+    if (typeof o.summary === 'string' && o.summary.trim().length > 0) return true;
+    return false;
+  }
+  function serializeBlocksPlain(blocks) {
+    if (!Array.isArray(blocks) || !blocks.length) return '';
+    const lines = [];
+    for (const b of blocks) {
+      if (!b || typeof b !== 'object') continue;
+      if (b.type === 'h' && b.text) {
+        const lvl = Math.min(4, Math.max(2, Number(b.level) || 2));
+        lines.push(`${'#'.repeat(lvl)} ${String(b.text).trim()}`);
+      } else if (b.type === 'p' && b.text) {
+        lines.push(String(b.text).trim());
+      } else if (b.type === 'quote' && b.text) {
+        lines.push(String(b.text).trim().split('\n').map(l => `> ${l}`).join('\n'));
+      } else if (b.type === 'ul' && Array.isArray(b.items)) {
+        const items = b.items.map(x => String(x || '').trim()).filter(Boolean).map(x => `- ${x}`);
+        if (items.length) lines.push(items.join('\n'));
+      } else if (b.type === 'ol' && Array.isArray(b.items)) {
+        const items = b.items.map(x => String(x || '').trim()).filter(Boolean).map((x, idx) => `${idx + 1}. ${x}`);
+        if (items.length) lines.push(items.join('\n'));
+      } else if (b.type === 'pre' && b.text) {
+        lines.push('```\n' + String(b.text).trim() + '\n```');
+      } else if (b.type === 'hr') {
+        lines.push('---');
+      } else if (b.type === 'img' && b.alt) {
+        lines.push(`[图片：${String(b.alt).trim()}]`);
+      }
+    }
+    return lines.filter(Boolean).join('\n\n');
+  }
+  function formatArticlePlainText(item, d) {
+    if (!item || typeof item !== 'object') return '';
+    const disp = d || display(item);
+    const sections = [];
+    const title = String(disp.title || item.title || '').trim();
+    if (title) sections.push(`# ${title}`);
+    const origSub = originalSubtitleOf(item, disp);
+    if (origSub) sections.push(`> ${origSub}`);
+    const src = item.kind === 'post' ? bloggerName(item) : (item.source_name || '');
+    const when = fmtFull(item.published_at);
+    const metaParts = [];
+    if (src) metaParts.push(`来源：${src}`);
+    if (when) metaParts.push(when);
+    const safeUrl = safeHttpUrl(item.url);
+    const metaLines = [];
+    if (metaParts.length) metaLines.push(metaParts.join(' · '));
+    if (safeUrl) metaLines.push(`原文：${safeUrl}`);
+    if (metaLines.length) sections.push(metaLines.join('\n'));
+    const blocks = articleBlocks(item, disp);
+    let bodyText = '';
+    if (blocks && blocks.length) {
+      bodyText = serializeBlocksPlain(blocks);
+    } else if (isBareForward(item) && item.quote && item.quote.text) {
+      bodyText = String(item.quote.text).trim();
+    } else {
+      bodyText = String(disp.body || disp.summary || '').trim();
+    }
+    if (bodyText) sections.push(bodyText);
+    return sections.filter(Boolean).join('\n\n').trim();
+  }
+  function readerGreeting(now) {
+    const d = toDate(now || new Date()) || new Date();
+    const hour = Number(parts(d).hour);
+    if (hour >= 5 && hour < 12) {
+      return {period: 'morning', heading: '早。先读一篇，再开始今天', sub: '从左侧挑一篇，正文会在这里排成书页。'};
+    }
+    if (hour >= 12 && hour < 18) {
+      return {period: 'afternoon', heading: '午后好。挑一篇慢慢读', sub: '从左侧挑一篇，正文会在这里排成书页。'};
+    }
+    return {period: 'evening', heading: '晚上好。挑一篇收尾今天', sub: '从左侧挑一篇，正文会在这里排成书页。'};
+  }
+  function selectGuideItems({briefDoc = null, briefIndex = null, fallbackItems = [], max = 5} = {}) {
+    const cap = Number.isInteger(max) && max > 0 ? max : 5;
+    const isTodayBrief = Boolean(
+      briefDoc && typeof briefDoc === 'object' && briefDoc.schema === 'rebang.brief/1'
+      && (!briefIndex || !briefIndex.today || !briefDoc.date || briefDoc.date === briefIndex.today)
+    );
+    if (isTodayBrief) {
+      const picked = [];
+      const seen = new Set();
+      const groups = Array.isArray(briefDoc.groups) ? briefDoc.groups : [];
+      for (const g of groups) {
+        const list = g && Array.isArray(g.items) ? g.items : [];
+        for (const it of list) {
+          const id = it && it.item_id;
+          const title = String((it && (it.title_zh || it.title)) || '').trim();
+          if (!id || !title || seen.has(id)) continue;
+          seen.add(id);
+          picked.push({
+            id,
+            title,
+            source: String(it.author || it.source_name || it.platform || '').trim(),
+            published_at: it.published_at || '',
+            url: safeHttpUrl(it.url) || '',
+            fromBrief: true,
+          });
+          if (picked.length >= cap) break;
+        }
+        if (picked.length >= cap) break;
+      }
+      if (picked.length < cap && Array.isArray(briefDoc.channels)) {
+        for (const chItem of briefDoc.channels) {
+          const id = chItem && chItem.item_id;
+          const title = String((chItem && (chItem.title_zh || chItem.title)) || '').trim();
+          if (!id || !title || seen.has(id)) continue;
+          seen.add(id);
+          picked.push({
+            id,
+            title,
+            source: String(chItem.source_name || chItem.author || chItem.channel || '').trim(),
+            published_at: chItem.published_at || '',
+            url: safeHttpUrl(chItem.url) || '',
+            fromBrief: true,
+          });
+          if (picked.length >= cap) break;
+        }
+      }
+      if (picked.length) {
+        return {source: 'brief', date: briefDoc.date || '', items: picked};
+      }
+    }
+    const listOut = [];
+    const seenList = new Set();
+    for (const it of (Array.isArray(fallbackItems) ? fallbackItems : [])) {
+      if (!it || !it.id || seenList.has(it.id)) continue;
+      const disp = display(it);
+      if (disp.held) continue;
+      const title = String(disp.title || it.title || disp.summary || '').trim();
+      if (!title) continue;
+      seenList.add(it.id);
+      listOut.push({
+        id: it.id,
+        title,
+        source: String(it.kind === 'post' ? bloggerName(it) : (it.source_name || channelName(it.channel) || '')).trim(),
+        published_at: it.published_at || '',
+        url: safeHttpUrl(it.url) || '',
+        fromBrief: false,
+      });
+      if (listOut.length >= cap) break;
+    }
+    if (listOut.length) {
+      return {source: 'list', date: '', items: listOut};
+    }
+    return {source: 'empty', date: '', items: []};
+  }
+  function isEditableTarget(target) {
+    if (!target || typeof target !== 'object') return false;
+    const tag = typeof target.tagName === 'string' ? target.tagName.toUpperCase() : '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+    if (target.isContentEditable === true) return true;
+    if (typeof target.getAttribute === 'function') {
+      const ce = target.getAttribute('contenteditable');
+      if (ce !== null && ce.toLowerCase() !== 'false') return true;
+    }
+    if (typeof target.closest === 'function') {
+      if (target.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])')) return true;
+    }
+    return false;
+  }
+
   const Lib = {TZ, NO_SUMMARY, NO_BODY, BODY_PENDING, HOT_FAIL, esc, beijingDate, fmtTime, fmtListTime, fmtWhen, fmtFull, dayLabel, fmtDay, fmtRefreshed, fmtN, display, articleBlocks, isWebNews, thumbOk, coverOk, tinyImage, imageSize, rememberImageSize, sourceTone, excerpt, setSourcePlatforms,
     CHANNEL_ICONS, channelIconKey, channelIcon, PLATFORM_ICONS, platformKey, platformIcon, SHUHEI_CHARS, shuheiOk, shClass, ICON_PATHS, avatarTone,
-    tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, isBloggerForward, postQuote, refsHTML, linkify, safeHttpUrl, strictHttpUrl, PREVIEW_BLOGS, isPreviewBlog, splitTitleText, forwardChainHTML, bloggerFaceHTML, platformStaleNote, postDetailHTML, blocksHTML, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, bloggerPlatformLabel, channelName, emptyStateHTML, endHintHTML, LIST_END, comparePosts, xCommentsHTML, hotCommentHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry, firstDetailImageUrl, postDetailMediaPlan, newsDetailMediaPlan, filterBlogDetailMedia, isPrefetchableImageUrl, visibleLength, TOC_MIN_CHARS, TOC_MIN_HEADINGS, buildTocEntries, calcTocScrollTop, resolveActiveTocIndex,
+    tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, isBloggerForward, postQuote, refsHTML, linkify, safeHttpUrl, strictHttpUrl, PREVIEW_BLOGS, isPreviewBlog, splitTitleText, forwardChainHTML, bloggerName, bloggerFaceHTML, platformStaleNote, postDetailHTML, blocksHTML, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, bloggerPlatformLabel, channelName, emptyStateHTML, endHintHTML, LIST_END, comparePosts, xCommentsHTML, hotCommentHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry, firstDetailImageUrl, postDetailMediaPlan, newsDetailMediaPlan, filterBlogDetailMedia, isPrefetchableImageUrl, visibleLength, TOC_MIN_CHARS, TOC_MIN_HEADINGS, buildTocEntries, calcTocScrollTop, resolveActiveTocIndex,
     READ_POS_KEY, READ_POS_MAX_ENTRIES, READ_POS_DONE_RATIO, READ_POS_DONE_MARGIN_PX, READ_POS_TOP_THRESHOLD_PX, READ_POS_MIN_OVERFLOW_PX, READ_POS_MAX_OFFSET_ABS, evaluateReadProgress, sanitizeReadPosEntry, parseReadPosMap, serializeReadPosMap, upsertReadPos, deleteReadPos, findFirstVisibleBlockAnchor, calcRestoreScrollTop,
     RECENT_KEY, RECENT_MAX_ENTRIES, RECENT_TITLE_MAX, isValidRecentId, isRecentEligible, recentFallbackTitle, recentTitleOf, buildRecentRecord, sanitizeRecentEntry, normalizeRecentList, parseRecentList, serializeRecentList, upsertRecentList, removeRecentItem, clearRecentList, loadRecent, recordRecent, deleteRecent, clearRecent,
     BEIJING_OFFSET_MS, SEARCH_CHANNEL_SCOPES, SEARCH_PLATFORM_SCOPES, SEARCH_DATE_OPTIONS, inferPostPlatform, searchScopeOf, parseUtcMs, beijingDateKey, shiftBeijingDateKey, beijingDateRangeBounds, matchesBeijingDateRange,
-    READER_PREFS_KEY, READER_THEMES, READER_FONTS, READER_LINE_HEIGHTS, READER_COL_WIDTHS, DEFAULT_READER_PREFS, sanitizeReaderPrefs, parseReaderPrefs, loadReaderPrefs, saveReaderPrefs,
+    READER_PREFS_KEY, READER_THEMES, READER_FONTS, READER_LINE_HEIGHTS, READER_COL_WIDTHS, READER_FONT_SIZE_MIN, READER_FONT_SIZE_MAX, READER_CHARS_PER_MIN, DEFAULT_READER_PREFS, clampReaderFontSize, sanitizeReaderPrefs, parseReaderPrefs, loadReaderPrefs, saveReaderPrefs,
     WORKBENCH_KEY, LIST_WIDTH_MIN, LIST_WIDTH_MAX, LIST_WIDTH_DEF, clampListWidth, sanitizeWorkbenchPrefs, loadWorkbenchPrefs, saveWorkbenchPrefs,
-    READ_IDS_KEY, LEGACY_READ_KEY, READ_IDS_MAX, isValidReadId, normalizeReadIds, parseReadIds, loadReadIds, saveReadIds, addReadIds, undoReadIds};
+    READ_IDS_KEY, LEGACY_READ_KEY, READ_IDS_MAX, isValidReadId, normalizeReadIds, parseReadIds, loadReadIds, saveReadIds, addReadIds, undoReadIds,
+    formatNumberComma, readingStats, originalSubtitleOf, hasStandaloneOriginalBody, formatArticlePlainText, readerGreeting, selectGuideItems, isEditableTarget};
   if (typeof module !== 'undefined' && module.exports) module.exports = Lib;
   else root.RebangLib = Lib;
 })(typeof window !== 'undefined' ? window : globalThis);

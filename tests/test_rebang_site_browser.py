@@ -2606,9 +2606,14 @@ class SiteBrowserTests(unittest.TestCase):
         size = lambda: self.page.locator('#articleBody .art-text, #articleBody .t-body').first.evaluate('e => parseFloat(getComputedStyle(e).fontSize)')
         self.assertEqual(size(), 17)
         self.page.locator('#dFont').click()
-        self.page.locator('#fontRange').fill('22')
+        self.page.wait_for_selector('#aaPopover.on #aaFontInc')
+        for _ in range(8):
+            if self.page.locator('#aaFontInc').is_disabled():
+                break
+            self.page.locator('#aaFontInc').click()
         self.assertEqual(size(), 22)
-        self.page.locator('#actSheet [data-act=x]').click()
+        self.page.keyboard.press('Escape')
+        self.page.wait_for_selector('#aaPopover.on', state='detached')
         self.page.locator('#dCmt').click()
         self.assertTrue(self.page.locator('#actSheet.on .act-box.half, #actSheet.on').first.is_visible())
         self.assertEqual(self.page.locator('#actSheet').evaluate('e => e.classList.contains("on")'), True)

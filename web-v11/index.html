@@ -153,11 +153,58 @@
     <div class="article-view" id="articleView">
       <div class="article-bar" id="artBar">
         <button type="button" class="rb back" id="btnBack" aria-label="返回"><svg class="ico ico-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span id="tgBackText" hidden>返回电报</span></button>
+        <button type="button" class="rb art-exit-imm" id="btnExitImmersive" aria-label="退出沉浸阅读" title="退出沉浸阅读（I / Esc）" hidden><svg class="ico ico-minimize" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" x2="21" y1="10" y2="3"/><line x1="3" x2="10" y1="21" y2="14"/></svg><span>退出沉浸</span></button>
         <div class="ttl" id="artCh" aria-hidden="true"></div><h2 class="sr-only" id="articleTitle"></h2>
-        <a class="rb art-orig-link" id="btnArtOrig" href="#" target="_blank" rel="noopener noreferrer" aria-label="打开原网页" title="打开原网页" hidden><svg class="ico ico-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a>
-        <button type="button" class="rb" id="btnArtMore" aria-label="更多"><svg class="ico ico-more" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
-        <button type="button" class="rb" id="btnArtClose" aria-label="关闭详情"><svg class="ico ico-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+        <div class="art-lang-toggle" id="artLangToggle" role="group" aria-label="译文与原文" hidden>
+          <button type="button" class="on" data-lang-mode="zh" aria-pressed="true">中文</button>
+          <button type="button" data-lang-mode="orig" aria-pressed="false">原文</button>
+        </div>
+        <div class="art-bar-acts">
+          <button type="button" class="rb art-fav-btn" id="btnArtFav" aria-label="收藏" aria-pressed="false" title="收藏（S）"><svg class="ico ico-fav" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+          <a class="rb art-orig-link" id="btnArtOrig" href="#" target="_blank" rel="noopener noreferrer" aria-label="打开原网页" title="打开原网页" hidden><svg class="ico ico-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a>
+          <button type="button" class="rb art-aa-btn" id="btnArtAa" aria-label="阅读排版设置" aria-expanded="false" aria-controls="aaPopover" title="阅读排版设置"><span class="aa" aria-hidden="true">Aa</span></button>
+          <button type="button" class="rb" id="btnArtMore" aria-label="更多" aria-expanded="false" aria-controls="artMoreMenu" title="更多操作"><svg class="ico ico-more" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
+          <button type="button" class="rb art-close-btn" id="btnArtClose" aria-label="关闭详情" title="关闭详情"><svg class="ico ico-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+        </div>
       </div>
+      <div class="aa-scrim" id="aaScrim" hidden aria-hidden="true"></div>
+      <div class="aa-popover" id="aaPopover" role="dialog" aria-label="阅读设置" hidden>
+        <div class="aa-head">
+          <strong>阅读设置</strong>
+          <button type="button" class="aa-reset" id="aaReset" data-aa-reset>恢复默认</button>
+        </div>
+        <div class="aa-row aa-themes" role="group" aria-label="主题">
+          <button type="button" class="aa-theme-btn" data-aa-theme="light" aria-pressed="false">浅色</button>
+          <button type="button" class="aa-theme-btn" data-aa-theme="sepia" aria-pressed="false">护眼</button>
+          <button type="button" class="aa-theme-btn" data-aa-theme="dark" aria-pressed="false">深色</button>
+        </div>
+        <div class="aa-row aa-fonts" role="group" aria-label="字体">
+          <button type="button" class="aa-choice f-sys" data-aa-font="sys" aria-pressed="false">系统默认</button>
+          <button type="button" class="aa-choice f-sans" data-aa-font="sans" aria-pressed="false">黑体</button>
+          <button type="button" class="aa-choice f-serif" data-aa-font="serif" aria-pressed="false">宋体</button>
+          <button type="button" class="aa-choice f-kai" data-aa-font="kai" aria-pressed="false">楷体</button>
+        </div>
+        <div class="aa-row aa-split">
+          <div class="aa-stepper" role="group" aria-label="字号调整">
+            <button type="button" id="aaFontDec" data-aa-size="-1" aria-label="减小字号">A−</button>
+            <span class="aa-size-val" id="aaFontVal">17</span>
+            <button type="button" id="aaFontInc" data-aa-size="1" aria-label="增大字号">A+</button>
+          </div>
+          <div class="aa-lh" role="group" aria-label="行距">
+            <button type="button" data-aa-lh="compact" aria-label="紧凑行距 1.60" title="紧凑 1.60" aria-pressed="false"><svg class="ico ico-lhCompact" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" x2="19" y1="8" y2="8"/><line x1="5" x2="19" y1="12" y2="12"/><line x1="5" x2="19" y1="16" y2="16"/></svg></button>
+            <button type="button" data-aa-lh="normal" aria-label="标准行距 1.85" title="标准 1.85" aria-pressed="false"><svg class="ico ico-lhNormal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" x2="19" y1="6" y2="6"/><line x1="5" x2="19" y1="12" y2="12"/><line x1="5" x2="19" y1="18" y2="18"/></svg></button>
+            <button type="button" data-aa-lh="loose" aria-label="宽松行距 2.05" title="宽松 2.05" aria-pressed="false"><svg class="ico ico-lhLoose" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" x2="19" y1="4" y2="4"/><line x1="5" x2="19" y1="12" y2="12"/><line x1="5" x2="19" y1="20" y2="20"/></svg></button>
+          </div>
+        </div>
+        <div class="aa-row aa-widths-row">
+          <div class="aa-widths" role="group" aria-label="栏宽">
+            <button type="button" class="aa-choice" data-aa-width="narrow" aria-pressed="false">窄栏</button>
+            <button type="button" class="aa-choice" data-aa-width="normal" aria-pressed="false">标准栏</button>
+            <button type="button" class="aa-choice" data-aa-width="wide" aria-pressed="false">宽栏</button>
+          </div>
+        </div>
+      </div>
+      <div class="art-more-menu" id="artMoreMenu" role="menu" aria-label="更多操作" hidden></div>
       <div class="article-body" id="articleBody"></div>
       <div class="toc-anchor" id="artToc" hidden>
         <div class="toc-panel" id="tocPanel" role="dialog" aria-label="文章目录" hidden>
@@ -181,7 +228,7 @@
           <nav class="art-nav" id="artNav" aria-label="同一列表里的上一条 / 下一条" hidden></nav>
           <span class="d-bar-sep" id="dBarSep" aria-hidden="true" hidden></span>
           <div class="d-bar-acts">
-            <button type="button" id="dFont" aria-label="字号"><span class="aa" aria-hidden="true">Aa</span></button>
+            <button type="button" id="dFont" aria-label="阅读排版设置" aria-expanded="false" aria-controls="aaPopover"><span class="aa" aria-hidden="true">Aa</span></button>
             <button type="button" id="dFav" aria-label="收藏" aria-pressed="false"><svg class="ico ico-fav" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
             <button type="button" id="dShare" aria-label="分享"><svg class="ico ico-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></svg></button>
             <button type="button" id="dCmt" aria-label="评论"><svg class="ico ico-comment" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg><em id="dCmtN">评论</em></button>
@@ -190,11 +237,26 @@
       </div>
     </div>
     <div class="reader-empty" id="readerEmpty">
-      <div class="reader-empty-inner">
-        <svg class="ico reader-empty-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-        <h2 class="reader-empty-title">从左侧挑一篇，在这里展开书页</h2>
-        <p class="reader-empty-desc" id="readerEmptyDesc">阅读进度与已读状态仅保存在本机浏览器。</p>
-        <button type="button" class="btn-start" id="btnStartReading">开始读第一篇 →</button>
+      <div class="home-empty">
+        <div class="home-hero">
+          <svg class="ico cup-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></svg>
+          <h2 class="reader-empty-title" id="readerEmptyTitle">早。先读一篇，再开始今天</h2>
+          <p class="reader-empty-desc" id="readerEmptyDesc">从左侧挑一篇，正文会在这里排成书页。</p>
+        </div>
+        <div class="digest-head">
+          <div class="digest-head-l">
+            <strong id="readerGuideHeading">今日简报导读</strong>
+            <span id="readerGuideMeta"></span>
+          </div>
+          <button type="button" class="btn-start" id="btnStartReading">开始读第一篇 →</button>
+        </div>
+        <div class="digest-list" id="readerGuideList" role="list" aria-label="今日导读列表"></div>
+        <div class="kbd-sheet" aria-label="键盘快捷键速查">
+          <div class="kbd-pair"><span class="kbd-keys"><kbd>J</kbd><kbd>K</kbd></span><span>下一篇 / 上一篇</span></div>
+          <div class="kbd-pair"><span class="kbd-keys"><kbd>S</kbd></span><span>收藏文章</span></div>
+          <div class="kbd-pair"><span class="kbd-keys"><kbd>I</kbd></span><span>沉浸阅读</span></div>
+          <div class="kbd-pair"><span class="kbd-keys"><kbd>Esc</kbd></span><span>退出 / 收起面板</span></div>
+        </div>
       </div>
     </div>
   </main>

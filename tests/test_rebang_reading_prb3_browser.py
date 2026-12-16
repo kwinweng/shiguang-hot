@@ -340,16 +340,15 @@ class ReadingPrB3BrowserTests(unittest.TestCase):
                 page.locator('#blRows .b-title', has_text='周刊长文 A').click()
                 page.wait_for_selector('#articleView.on #artToc:not([hidden]) #tocBtn')
 
-                # 先设为 16px
+                # 先设为最小档 15px
                 page.locator('#dFont').click()
-                page.wait_for_selector('#actSheet.on #fontRange')
-                page.evaluate('''() => {
-                  const r = document.querySelector('#fontRange');
-                  r.value = '16';
-                  r.dispatchEvent(new Event('input', {bubbles: true}));
-                }''')
-                page.locator('#actSheet [data-act="x"]').click()
-                page.wait_for_selector('#actSheet.on', state='detached')
+                page.wait_for_selector('#aaPopover.on #aaFontDec')
+                for _ in range(8):
+                    if page.locator('#aaFontDec').is_disabled():
+                        break
+                    page.locator('#aaFontDec').click()
+                page.keyboard.press('Escape')
+                page.wait_for_selector('#aaPopover.on', state='detached')
 
                 # 滚动至「三、字号重排与懒加载图」对应标题块（找出其真实 blockIndex 与 TOC 下标）
                 target_meta = page.evaluate('''() => {
@@ -366,16 +365,15 @@ class ReadingPrB3BrowserTests(unittest.TestCase):
                 before = self._first_visible_block_info(page)
                 self.assertEqual(before['index'], target_meta['blockIndex'])
 
-                # 退出再改字号为 26px（或在文内改至 26px 后退出重开），确认重排后总高大幅增大但仍落回同一块
+                # 改字号至最大档 22px 后退出重开，确认重排后总高大幅增大但仍落回同一块
                 page.locator('#dFont').click()
-                page.wait_for_selector('#actSheet.on #fontRange')
-                page.evaluate('''() => {
-                  const r = document.querySelector('#fontRange');
-                  r.value = '26';
-                  r.dispatchEvent(new Event('input', {bubbles: true}));
-                }''')
-                page.locator('#actSheet [data-act="x"]').click()
-                page.wait_for_selector('#actSheet.on', state='detached')
+                page.wait_for_selector('#aaPopover.on #aaFontInc')
+                for _ in range(10):
+                    if page.locator('#aaFontInc').is_disabled():
+                        break
+                    page.locator('#aaFontInc').click()
+                page.keyboard.press('Escape')
+                page.wait_for_selector('#aaPopover.on', state='detached')
                 page.locator('#btnBack').click()
                 page.locator('#articleView').wait_for(state='hidden')
 
