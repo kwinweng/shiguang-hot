@@ -5083,7 +5083,7 @@
         {
           "category": "科技",
           "day": "2026-12-16",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-16 21:00",
           "id": "4c5e9105ffea440ead6e",
           "image": "",
@@ -29162,17 +29162,49 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 154,
+      "seven_day_count": 121,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 33,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
     {
       "id": "tnews365",
-      "last_update": "2026-12-16T13:07:09+08:00",
+      "last_update": "2026-12-16T23:58:03+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-16",
+          "hot": false,
+          "hour": "2026-12-16 23:00",
+          "id": "9b42abee7195f9ed8d0a",
+          "image": "",
+          "link": "https://t.me/tnews365/35883",
+          "source": "tnews365",
+          "source_name": "竹新社",
+          "summary": "声明未透露人员伤亡情况，并对此次误击表示遗憾。\n（美联社）",
+          "text": "声明未透露人员伤亡情况，并对此次误击表示遗憾。\n（美联社）",
+          "time": "2026-12-16T23:58:03+08:00",
+          "title": "以色列国防军12月16日称其在叙利亚南部执行任务期间发射的炮弹无意击中了联合国设施",
+          "type": "telegram"
+        },
+        {
+          "category": "其他",
+          "day": "2026-12-16",
+          "hot": false,
+          "hour": "2026-12-16 23:00",
+          "id": "e344cb499989cb69e314",
+          "image": "",
+          "link": "https://t.me/tnews365/35882",
+          "source": "tnews365",
+          "source_name": "竹新社",
+          "summary": "与原来180英镑的牌照费相比，所有家庭均需缴纳新的费用，无论其是否使用BBC，但老年人等特殊群体可享受优惠。\n此外，政府计划对BBC进行更广泛的改革。政府将不再任命除总裁外的BBC董事会成员；BBC总部将迁出伦敦；BBC iPlayer将能够托管除BBC外其他机构的内容；BBC的公共目标将更新，包括反击虚假信息、促进媒体素养等；BBC须就其重大业务变革征求公众意见。\n（BBC，Sky）",
+          "text": "与原来180英镑的牌照费相比，所有家庭均需缴纳新的费用，无论其是否使用BBC，但老年人等特殊群体可享受优惠。\n此外，政府计划对BBC进行更广泛的改革。政府将不再任命除总裁外的BBC董事会成员；BBC总部将迁出伦敦；BBC iPlayer将能够托管除BBC外其他机构的内容；BBC的公共目标将更新，包括反击虚假信息、促进媒体素养等；BBC须就其重大业务变革征求公众意见。\n（BBC，Sky）",
+          "time": "2026-12-16T23:51:46+08:00",
+          "title": "英国政府12月16日宣布，将从2028年起对每个家庭每年征收150英镑的“国家媒体牌照”费，作为BBC的资金来源",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-16",
@@ -32487,17 +32519,49 @@
         }
       ],
       "name": "竹新社",
-      "seven_day_count": 21,
+      "seven_day_count": 20,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/tnews365"
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-16T22:55:07+08:00",
+      "last_update": "2026-12-16T23:35:06+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-16",
+          "hot": false,
+          "hour": "2026-12-16 23:00",
+          "id": "d1f39ee4e5d568a54147",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497937",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "美国能源信息署（EIA）：美国上周EIA原油库存下降207万桶，彭博用户预计增加72.5万桶、分析师预期增长228.475万桶，之前一周增加236.1万桶",
+          "text": "美国能源信息署（EIA）：美国上周EIA原油库存下降207万桶，彭博用户预计增加72.5万桶、分析师预期增长228.475万桶，之前一周增加236.1万桶",
+          "time": "2026-12-16T23:35:06+08:00",
+          "title": "美国能源信息署（EIA）：美国上周EIA原油库存下降207万桶，彭博用户预计增加72.5万桶、分析师预期增长228.475万桶，之前一周增加236.1万桶",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-16",
+          "hot": false,
+          "hour": "2026-12-16 23:00",
+          "id": "7b50879ab8bfab341cc0",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497936",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "据媒体报道，OpenAI在计划IPO前寻求额外信贷，正面临部分银行的阻力。OpenAI近几周已接洽多家银行，商讨扩大其数十亿美元的循环信贷额度——这是企业在上市前通常用于提供财务灵活性的融资工具。但部分银行对参与任何扩大贷款的计划表达了担忧，因为随着投资者对面临漫长盈利路径的公司的支持变得更加谨慎，银行不愿增加对OpenAI的风险敞口。",
+          "text": "据媒体报道，OpenAI在计划IPO前寻求额外信贷，正面临部分银行的阻力。OpenAI近几周已接洽多家银行，商讨扩大其数十亿美元的循环信贷额度——这是企业在上市前通常用于提供财务灵活性的融资工具。但部分银行对参与任何扩大贷款的计划表达了担忧，因为随着投资者对面临漫长盈利路径的公司的支持变得更加谨慎，银行不愿增加对OpenAI的风险敞口。",
+          "time": "2026-12-16T23:10:06+08:00",
+          "title": "报道：OpenAI寻求额外信贷遭遇银行阻力",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-16",
@@ -32549,7 +32613,7 @@
         {
           "category": "科技",
           "day": "2026-12-16",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-16 22:00",
           "id": "f2175abcd38c80c23f66",
           "image": "media/FinanceNewsDaily/497932_1.webp",
@@ -80612,10 +80676,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 293,
+      "seven_day_count": 230,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 40,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
@@ -91713,10 +91777,10 @@
         }
       ],
       "name": "每日消费电子观察",
-      "seven_day_count": 74,
+      "seven_day_count": 66,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 23,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/CE_Observe"
     },
@@ -110382,10 +110446,10 @@
         }
       ],
       "name": "FREE 中文",
-      "seven_day_count": 79,
+      "seven_day_count": 70,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 15,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/freechinese"
     },
@@ -113275,10 +113339,10 @@
         }
       ],
       "name": "Time经济观察",
-      "seven_day_count": 18,
+      "seven_day_count": 15,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 3,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/TimeHorizonX"
     },
@@ -131224,10 +131288,10 @@
         }
       ],
       "name": "敏感经济信息分享",
-      "seven_day_count": 128,
+      "seven_day_count": 114,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 14,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/pelosi3"
     },
@@ -142546,10 +142610,10 @@
         }
       ],
       "name": "看新闻 学英语 双语新闻",
-      "seven_day_count": 37,
+      "seven_day_count": 29,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 6,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/shuangyunews_rss"
     },
@@ -142632,8 +142696,40 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-16T22:36:58+08:00",
+      "last_update": "2026-12-16T23:33:32+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-16",
+          "hot": false,
+          "hour": "2026-12-16 23:00",
+          "id": "ba5cec17f783eba3dd0c",
+          "image": "",
+          "link": "https://t.me/zaihuapd/45818",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "亚马逊、谷歌、微软和 Meta 的游说者呼吁参议院通过这一禁令，以防止各州制定自己的 AI 立法。该提案已作为特朗普总统预算案的一部分在众议院获得通过，参议院计划本周公布其版本，目标是在 7 月 4 日前通过立法。 批评者认为，这一禁令是科技公司试图巩固其在人工智能领域的主导地位。共和党内部对此提案存在分歧，一些议员担心禁止州监管可能导致社会和经济动荡；支持者则认为，禁令有助于避…",
+          "text": "亚马逊、谷歌、微软和 Meta 的游说者呼吁参议院通过这一禁令，以防止各州制定自己的 AI 立法。该提案已作为特朗普总统预算案的一部分在众议院获得通过，参议院计划本周公布其版本，目标是在 7 月 4 日前通过立法。 批评者认为，这一禁令是科技公司试图巩固其在人工智能领域的主导地位。共和党内部对此提案存在分歧，一些议员担心禁止州监管可能导致社会和经济动荡；支持者则认为，禁令有助于避…",
+          "time": "2026-12-16T23:33:32+08:00",
+          "title": "美科技巨头推动游说阻止各州自定 AI 立法 美国科技巨头正在支持一项游说活动，旨在推动十年内禁止各州对人工智能模型进行监管",
+          "type": "telegram"
+        },
+        {
+          "category": "财经",
+          "day": "2026-12-16",
+          "hot": false,
+          "hour": "2026-12-16 23:00",
+          "id": "1f7ecf52d1bf6943f966",
+          "image": "media/zaihuapd/45817_1.webp",
+          "link": "https://t.me/zaihuapd/45817",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "苹果与美光宣布达成 85 亿美元协议，美光将从 2028 年起在弗吉尼亚州马纳萨斯工厂为苹果生产 LPDDR5X 内存，用于其未来 5G 调制解调器，生产预计持续至下个十年。\n\n这些内存将针对苹果自研蜂窝调制解调器设计，该工厂将成为美国首家以 1-alpha 工艺生产 LPDDR5X 的设施。美光将额外投入至少 10 亿美元扩建工厂，使弗吉尼亚州投资总额超过 35 亿美元，项目预计支持逾 3100 个岗位。\n\nMacRumors\n\nvia LI Tree\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "苹果与美光宣布达成 85 亿美元协议，美光将从 2028 年起在弗吉尼亚州马纳萨斯工厂为苹果生产 LPDDR5X 内存，用于其未来 5G 调制解调器，生产预计持续至下个十年。\n\n这些内存将针对苹果自研蜂窝调制解调器设计，该工厂将成为美国首家以 1-alpha 工艺生产 LPDDR5X 的设施。美光将额外投入至少 10 亿美元扩建工厂，使弗吉尼亚州投资总额超过 35 亿美元，项目预计支持逾 3100 个岗位。\n\nMacRumors\n\nvia LI Tree\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-16T23:15:22+08:00",
+          "title": "苹果与美光达成 85 亿美元协议，将在美生产未来调制解调器内存",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-16",
@@ -147168,7 +147264,7 @@
           "hot": false,
           "hour": "2026-12-02 23:00",
           "id": "b4f2a196b9afc67fd37d",
-          "image": "media/zaihuapd/45519_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45519",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -165212,10 +165308,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 136,
+      "seven_day_count": 110,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 21,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -168678,10 +168774,10 @@
         }
       ],
       "name": "Newlearnerの自留地",
-      "seven_day_count": 22,
+      "seven_day_count": 18,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 4,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/NewlearnerChannel"
     },
@@ -171203,17 +171299,33 @@
         }
       ],
       "name": "严选君综合福利社",
-      "seven_day_count": 24,
+      "seven_day_count": 23,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/yxzbp"
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-16T21:34:54+08:00",
+      "last_update": "2026-12-16T23:07:51+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-16",
+          "hot": false,
+          "hour": "2026-12-16 23:00",
+          "id": "570c32b7630d057c9f8b",
+          "image": "",
+          "link": "https://t.me/OneMillion_AI/6674",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "12 月 16 日，a16z Frontier 发布年度前沿科技趋势展望，汇总团队成员对 2027 年科技发展的 25 项预测，重点涵盖 AI 智能体、企业组织、金融市场、密码学、数学研究及生物计算等领域。\n\n在 AI 智能体方面，a16z 认为，智能体之间将逐步形成专业化分工，并出现匹配任务与智能体能力的劳动力市场，配套发展身份认证、信誉评价、机器间支付及任务质量验证等基础设施。企业也将围绕 AI Token 消耗重新配置资源，逐步形成类似多策略对冲基金的组织模式。\n\n在 AI 与金融市场方面，预测智能体将开始自主协商交易条件，推动电商及双边市场转向智能体驱动的交易机制；可穿戴设备与 AI 结合还将催生「主动式商业」，使 AI 根据用户行为和需求主动推荐甚至购买商品。\n\n在密码学与软件安全方面，a16z 认为，AI 有望推动密码学从依赖数学假设的安全体系走向可证明安全，并促使加密系统采用更灵活的升级机制。同时，AI 将在 2027 年进一步参与软件漏洞修复、形式化验证及底层计算基础设施重构。\n\n其他预测还包括：生物计算将在药物研发领域出现早期商业化应用；AI 开始自主提出数学研究问题",
+          "text": "12 月 16 日，a16z Frontier 发布年度前沿科技趋势展望，汇总团队成员对 2027 年科技发展的 25 项预测，重点涵盖 AI 智能体、企业组织、金融市场、密码学、数学研究及生物计算等领域。\n\n在 AI 智能体方面，a16z 认为，智能体之间将逐步形成专业化分工，并出现匹配任务与智能体能力的劳动力市场，配套发展身份认证、信誉评价、机器间支付及任务质量验证等基础设施。企业也将围绕 AI Token 消耗重新配置资源，逐步形成类似多策略对冲基金的组织模式。\n\n在 AI 与金融市场方面，预测智能体将开始自主协商交易条件，推动电商及双边市场转向智能体驱动的交易机制；可穿戴设备与 AI 结合还将催生「主动式商业」，使 AI 根据用户行为和需求主动推荐甚至购买商品。\n\n在密码学与软件安全方面，a16z 认为，AI 有望推动密码学从依赖数学假设的安全体系走向可证明安全，并促使加密系统采用更灵活的升级机制。同时，AI 将在 2027 年进一步参与软件漏洞修复、形式化验证及底层计算基础设施重构。\n\n其他预测还包括：生物计算将在药物研发领域出现早期商业化应用；AI 开始自主提出数学研究问题并创造新数学成果；AI 辅助创作从「氛围编程」（Vibe Coding）迈向更成熟的「氛围创作」（Vibe Crafting）；基因筛选与胚胎优化技术进一步发展；脑机接口与 AI 结合推动认知能力优化。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-16T23:07:51+08:00",
+          "title": "a16z发布2027年25项前沿科技预测：AI智能体将形成劳动力市场，密码学安全或走向可证明",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-16",
@@ -188208,10 +188320,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 155,
+      "seven_day_count": 128,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 26,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
@@ -190909,10 +191021,10 @@
         }
       ],
       "name": "Reorx’s Forge",
-      "seven_day_count": 21,
+      "seven_day_count": 18,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 8,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/reorx_share"
     },
@@ -191133,7 +191245,7 @@
       "seven_day_count": 5,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/dps_build"
     },
