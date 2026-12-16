@@ -58,16 +58,15 @@ const SAMPLES = {
   },
 };
 
-test('差距 1 / 8：单一导航容器（手机 44px 顶栏 = 桌面 68px 左轨），胶囊条在滚动容器里吸顶；手机底栏 5 项', () => {
+test('差距 1 / 8：三栏工作台骨架与手机 5 项底栏，胶囊条在滚动容器里吸顶', () => {
   assert.doesNotMatch(html, /class="nav-shell"|id="navShell"|class="desk-rail"/);
-  assert.equal(count(html, /<header class="top" id="top">/g), 1);
+  assert.equal(count(html, /<header class="top list-chrome" id="top">/g), 1);
   assert.match(html, /<div id="channelRoot" class="feed-root"><nav class="chips ch-bar" id="chBar"/);
   assert.equal(count(html, /data-view="/g), 5);
   assert.doesNotMatch(css, /top:338px|top:14px;left:max/);
   assert.match(css, /\.ch-bar,#platChips\{position:sticky;top:0/);
-  assert.match(css, /scrollbar-gutter:stable both-edges/, '桌面滚动容器两侧对称留槽，左轨与主列零错位');
   assert.match(css, /--top:44px/);
-  assert.match(css, /@media \(max-width:959px\)\{\s*\.feed-root,\.sub,[^}]*scrollbar-width:none/, '手机端滚动条不穿顶栏');
+  assert.match(css, /@media \(max-width:767px\)\{\s*\.feed-root,\.sub,[^}]*scrollbar-width:none/, '手机端滚动条隐藏');
   assert.match(appJs, /dataset\.view === 'brief' && currentView\(\) !== 'brief'\) \{ openBrief\(\)/);
 });
 
@@ -80,16 +79,15 @@ test('差距 2 / 3：首屏无荧光黄热搜块；胶囊下不画蓝杠（滑�
   assert.match(L.hotsearchHTML({providers: [{id: 'baidu', name: '百度热搜', status: 'ok', items: [{rank: 1, title: 't', url: 'https://a'}]}]}, 'baidu'), /class="hot-tabs"[\s\S]*data-tab-indicator/);
 });
 
-test('差距 4：新闻卡顶部通栏眉标 + 全宽正文，无左侧徽标列；已读不整卡灰化、不插「已读」', () => {
+test('差距 4：新闻无重卡条目（顶部眉标 + 细线分隔 + 去重底栏/#频道药丸；已读去蓝点且标题切 --ink-read）', () => {
   for (const item of [SAMPLES.longTitleNews, SAMPLES.noImageNoSummary, SAMPLES.pendingTranslation]) {
     const row = L.feedRowHTML(item);
-    assert.doesNotMatch(row, /news-av/);
+    assert.doesNotMatch(row, /news-av|topic-chip|card-act-bar/);
     assert.ok(row.indexOf('class="f-meta"') < row.indexOf('<h3>'), '眉标在标题之前');
-    assert.match(row, /class="act-bar card-act-bar slim"/, '新闻卡只留 30px 紧凑尾行');
   }
   assert.doesNotMatch(css, /content:"已读"/);
   assert.doesNotMatch(css, /\.read[^{]*\{[^}]*!important/);
-  assert.match(css, /\.read :is\(h3,\.b-title,\.t,\.brief-item-title,\.channel-title\)\{color:var\(--read-fg\)\}/);
+  assert.match(css, /\.read :is\(h3,\.b-title,\.t,\.brief-item-title,\.channel-title\)\{color:var\(--ink-read\);font-weight:500\}/);
 });
 
 test('差距 5：电报卡评论数只出现一次（底部互动栏），无「看原文」「展开标题」', () => {
@@ -108,13 +106,13 @@ test('差距 5：电报卡评论数只出现一次（底部互动栏），无「
   assert.match(css, /html\.pointer-nav :focus-visible,\[tabindex="-1"\]:focus\{outline:none\}/);
 });
 
-test('差距 6：白底多图每格内描边 + 5px 间距；零互动短帖紧凑尾行；标题与正文 6px', () => {
-  assert.match(css, /\.media-grid\{margin-top:10px;display:grid;gap:6px\}/, 'D 方案：多图间距 6');
-  assert.match(css, /\.media-grid \.cell\{[^}]*border-radius:12px;border:1px solid var\(--media-line\)/, 'D 方案：多图圆角 12');
-  assert.match(css, /--media-line:rgba\(15,23,42,\.07\)/);
+test('差距 6：白底多图每格内描边 + 6px 间距；零互动短帖紧凑尾行；博主流紧凑标题', () => {
+  assert.match(css, /\.media-grid\{margin-top:8px;display:grid;gap:6px\}/);
+  assert.match(css, /\.media-grid \.cell\{[^}]*border-radius:10px;border:1px solid var\(--media-line\)/);
+  assert.match(css, /--media-line:rgba\(24,24,22,\.08\)/);
   assert.match(css, /--media-line:rgba\(255,255,255,\.08\)/);
-  assert.match(css, /\.act-bar\.slim\{margin-top:10px;min-height:30px\}/, 'D 方案：卡片底部一行与正文间距 10');
-  assert.match(css, /\.brow \.b-title\{margin:0 0 6px;font-size:17px;line-height:25px;font-weight:700/, 'D 方案：卡片标题 17/25/700');
+  assert.match(css, /\.act-bar\.slim\{margin-top:6px;min-height:28px\}/);
+  assert.match(css, /\.brow \.b-title\{margin:0 0 3px;font-size:14\.5px;line-height:20\.5px;font-weight:650/);
   const shortX = L.postRowHTML(SAMPLES.oneLineX, 'X');
   assert.match(shortX, /class="act-bar slim"/);
   assert.doesNotMatch(shortX, /class="metrics"/);
@@ -127,12 +125,13 @@ test('差距 6：白底多图每格内描边 + 5px 间距；零互动短帖紧�
   assert.doesNotMatch(zero, /class="rx"/);
 });
 
-test('差距 7：D 方案画布 #F4F5F7 / #0B0D12；评论抽屉「原楼」并入灰色元信息行', () => {
-  assert.match(css, /--background:#F4F5F7/);
-  assert.match(css, /--background:#0B0D12/);
-  assert.match(css, /\.comment \.c-open\{color:var\(--muted-foreground-2\)/);
-  assert.match(css, /\.feed-row \.sum \.more\{[^}]*color:var\(--muted-foreground\)/);
-  assert.match(css, /\.body-expand\{[^}]*color:var\(--foreground-soft\)/);
+test('差距 7：v2 三套纸感画布；评论抽屉「原楼」并入灰色元信息行', () => {
+  assert.match(css, /--list-bg:#FFFFFF/);
+  assert.match(css, /--list-bg:#F4ECD8/);
+  assert.match(css, /--list-bg:#181818/);
+  assert.match(css, /\.comment \.c-open\{color:var\(--ink-muted\)/);
+  assert.match(css, /\.feed-row \.sum \.more\{[^}]*color:var\(--ink-muted\)/);
+  assert.match(css, /\.body-expand\{[^}]*color:var\(--ink-secondary\)/);
 });
 
 test('极端样本：超长标题 / 超长来源名不撑破眉标，译文未好才单独说明，外文原文不泄进列表', () => {
@@ -140,7 +139,7 @@ test('极端样本：超长标题 / 超长来源名不撑破眉标，译文未�
   assert.match(long, /<div class="f-meta"><span class="src-mark" data-av-tone="[1-6]" aria-hidden="true">一<\/span><span class="src">一个名字非常/);
   assert.match(long, /<span class="tag hl">重点<\/span><span class="when">/);
   assert.match(css, /\.f-meta \.src\{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis/);
-  assert.match(css, /\.feed-row h3\{[^}]*-webkit-line-clamp:3/);
+  assert.match(css, /\.feed-row h3\{[^}]*-webkit-line-clamp:2/);
   const pending = L.feedRowHTML(SAMPLES.pendingTranslation);
   assert.match(pending, /<\/div><span class="word-count pending">约 \d+ 字 · 原文约 \d+ 字，译文未好<\/span>/);
   assert.doesNotMatch(pending, /Original English title|Long English article/);
@@ -179,17 +178,17 @@ test('来源微标：同频道同首字的来源颜色不同，同一来源颜�
   } finally { L.setSourcePlatforms([]); }
 });
 
-test('热评标签与品牌标：不用荧光黄，深浅两色文字对比度 ≥ 4.5；左轨品牌标不铺选中底色', () => {
+test('热评标签与品牌标：不用荧光黄，三套主题文字对比度 ≥ 4.5；左栏品牌按钮不铺选中底色', () => {
   assert.doesNotMatch(css, /#FFE411|#F7D23E;--signal/i);
   const lum = hex => hex.match(/\w\w/g).map(x => parseInt(x, 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
     .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
-  const pairs = [...css.matchAll(/--signal-bg:#(\w{6});--signal-ink:#(\w{6})/g)];
-  assert.equal(pairs.length, 2);
+  const pairs = [...css.matchAll(/--signal-bg:#(\w{6});\s*--signal-ink:#(\w{6})/g)];
+  assert.ok(pairs.length >= 3);
   for (const [, bg, ink] of pairs) {
     const [hi, lo] = [lum(bg), lum(ink)].sort((a, b) => b - a);
     assert.ok((hi + 0.05) / (lo + 0.05) >= 4.5, `${bg}/${ink}`);
   }
-  assert.match(css, /\.rail-logo\{[^}]*background:none/);
+  assert.match(css, /\.brand\{[^}]*background:none/);
 });
 
 test('热评条：抓到的少于原帖总数时写「原帖 N 条」，齐了才写「查看全部」', () => {
@@ -199,8 +198,7 @@ test('热评条：抓到的少于原帖总数时写「原帖 N 条」，齐了�
   assert.match(L.postRowHTML(full, '微博'), /查看全部 1 条评论/);
 });
 
-test('新闻大图限高：桌面 200px、手机 160px（阿欢 item 117 e1674）', () => {
-  assert.match(css, /\.feed-row\.cover \.thumb\{width:100%;max-height:200px;/);
-  assert.match(css, /@media \(width < 600px\)\{\s*\.feed-row\.cover \.thumb\{max-height:160px\}/);
-  assert.doesNotMatch(css, /max-height:240px/);
+test('v2 列表配图统一右侧 56×56 小方图（移除 200px 大横图霸屏）', () => {
+  assert.match(css, /\.f-body \.thumb\{width:56px;height:56px;border-radius:8px;/);
+  assert.doesNotMatch(css, /\.feed-row\.cover \.thumb/);
 });

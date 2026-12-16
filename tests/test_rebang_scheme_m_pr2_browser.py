@@ -204,14 +204,12 @@ class SchemeMPr2BrowserTests(unittest.TestCase):
 
     def test_sliding_tab_indicator_and_favorites_tab_sync_and_copy(self):
         page = self._open(1280, 800, scheme='light')
-        # 1. 方案 M 差距 3：胶囊筛选条只靠柔色胶囊表达选中，胶囊下不画蓝色滑动下划线；
-        #    滑动下划线只留给纯文字分段 Tab（热搜「百度 / 知乎 / B站」），并跟随激活项移动
+        # 1. 桌面左栏频道树切换频道；热搜分段 Tab 滑动下划线跟随激活项移动
         self.assertEqual(page.locator('#chBar .tab-indicator').count(), 0)
-        page.locator('#chBar [data-ch-pill="tech-ai"]').click()
-        page.wait_for_timeout(280)
-        on = page.locator('#chBar .ch-pill.on')
-        self.assertEqual(on.get_attribute('data-ch-pill'), 'tech-ai')
-        self.assertNotEqual(on.evaluate('e => getComputedStyle(e).backgroundColor'), 'rgb(255, 255, 255)')
+        page.locator('#navChannelTree [data-nav-ch="tech-ai"]').click()
+        page.wait_for_timeout(200)
+        on = page.locator('#navChannelTree .nav-item.on')
+        self.assertEqual(on.get_attribute('data-nav-ch'), 'tech-ai')
         page.locator('.desk-nav [data-desk-view="hot"]').click()
         ind = page.locator('#hotHost .hot-tabs .tab-indicator')
         ind.wait_for(state='attached')
@@ -222,25 +220,20 @@ class SchemeMPr2BrowserTests(unittest.TestCase):
         x_after = page.locator('#hotHost .hot-tabs .tab-indicator').evaluate('el => el.getBoundingClientRect().x')
         self.assertGreater(x_after, x_before + 20)
 
-        # 2. 空收藏页文案准确提及卡片右下角收藏按钮
+        # 2. 空收藏页文案准确提及收藏说明
         page.locator('.desk-nav [data-desk-view="favorites"]').click()
         empty_txt = page.locator('.empty-state[data-favorites-empty]').inner_text()
         self.assertIn('卡片右下角收藏按钮', empty_txt)
         self.assertFalse(page.locator('[data-favorites-note]').is_visible(), '空态时同一段说明只出现一次')
 
-        # 3. 回到频道页收藏卡片 -> 收藏页打开正文取消收藏 -> 切回频道页列表卡片收藏态实时同步
-        page.locator('.desk-nav [data-desk-view="channels"]').click()
-        page.locator('#chBar [data-ch-pill="current"]').click()
-        fav_btn = page.locator('.ch-sec[data-ch=current] .feed-row').first.locator('[data-card-fav]')
-        fav_btn.click()
-        self.assertEqual(fav_btn.get_attribute('aria-pressed'), 'true')
-        # 收藏书签实心填充
-        self.assertNotEqual(
-            fav_btn.locator('svg path').first.evaluate('el => getComputedStyle(el).fill'),
-            'none',
-        )
+        # 3. 回到频道页打开正文收藏 -> 收藏页取消收藏 -> 切回正文收藏态实时同步
+        page.locator('#navChannelTree [data-nav-ch="current"]').click()
+        page.locator('.ch-sec[data-ch=current] .feed-row').first.click()
+        page.wait_for_selector('#articleView.on')
+        page.locator('#dFav').click()
+        self.assertEqual(page.locator('#dFav').get_attribute('aria-pressed'), 'true')
 
-        # 切到「收藏」Tab，点进条目取消收藏，关正文再切回「频道」Tab
+        # 切到「收藏」Tab，点进条目取消收藏，关正文验证同步
         page.locator('.desk-nav [data-desk-view="favorites"]').click()
         self.assertIn('卡片右下角收藏按钮', page.locator('[data-favorites-note]').inner_text())
         page.locator('[data-favorites-list] [data-item-id]').first.click()
@@ -249,8 +242,10 @@ class SchemeMPr2BrowserTests(unittest.TestCase):
         self.assertEqual(page.locator('#dFav').get_attribute('aria-pressed'), 'false')
         page.keyboard.press('Escape')
         page.wait_for_selector('#articleView.on', state='detached')
-        page.locator('.desk-nav [data-desk-view="channels"]').click()
-        self.assertEqual(fav_btn.get_attribute('aria-pressed'), 'false', '从收藏 Tab 取消收藏后切回列表必须立即同步')
+        page.locator('#navChannelTree [data-nav-ch="current"]').click()
+        page.locator('.ch-sec[data-ch=current] .feed-row').first.click()
+        page.wait_for_selector('#articleView.on')
+        self.assertEqual(page.locator('#dFav').get_attribute('aria-pressed'), 'false', '从收藏 Tab 取消收藏后切回列表必须立即同步')
 
     def test_desktop_420px_comment_drawer_focus_scroll_lock_and_lightbox_mutual_exclusion(self):
         page = self._open(1280, 800, scheme='light')

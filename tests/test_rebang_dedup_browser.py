@@ -150,7 +150,7 @@ class DedupBrowserTests(unittest.TestCase):
 
     def test_hero_card_has_folded_sources_entry(self):
         self.open_home()
-        hero = self.page.locator('.banner-rail .hero[data-id="dw-world:961"]').first
+        hero = self.page.locator('.feed-row[data-id="dw-world:961"]').first
         hero.scroll_into_view_if_needed()
         btn = hero.locator('.dup-btn')
         self.assertTrue(btn.is_visible())

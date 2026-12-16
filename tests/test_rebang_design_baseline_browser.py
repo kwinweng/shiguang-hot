@@ -170,18 +170,13 @@ class DesignBaselineBrowserTests(unittest.TestCase):
         rows.first.wait_for()
         self.assertEqual(rows.count(), 20)
         self.assertEqual(page.locator('#view-hot .hot-list').count(), 1)
-        self.assertEqual(self._css(page.locator('.hot-list'), 'borderTopLeftRadius'), '18px')  # D 方案卡片圆角 18
-        self.assertNotEqual(self._css(page.locator('.hot-list'), 'boxShadow'), 'none')
-        for prop, want in (('boxShadow', 'none'), ('borderLeftWidth', '0px'), ('borderTopWidth', '1px'), ('backgroundColor', 'rgba(0, 0, 0, 0)')):
+        for prop, want in (('boxShadow', 'none'), ('borderLeftWidth', '0px'), ('borderBottomWidth', '1px'), ('backgroundColor', 'rgba(0, 0, 0, 0)')):
             self.assertEqual(self._css(rows.nth(3), prop), want, prop)
         boxes = rows.evaluate_all('els => els.map(e => { const b = e.getBoundingClientRect(); return [b.height, b.bottom]; })')
         self.assertGreaterEqual(min(h for h, _ in boxes), 44)
-        # D 方案行高 52（DESIGN 第 5 节），1440×900 首屏能完整看到 13 条以上
-        self.assertGreaterEqual(sum(bottom <= 900 for _, bottom in boxes), 13)
-        self.assertEqual(set(rows.locator('a').evaluate_all('els => els.slice(0, 12).map(a => Math.round(a.getBoundingClientRect().height))')), {52})
-        # D 方案（DESIGN 第 5、9 节）：排名用数黑体，前三品牌蓝、其余弱文字色，取代 PR #175 的「前三不用蓝色」
-        self.assertEqual(self._css(rows.nth(1).locator('.rk'), 'color'), 'rgb(24, 104, 219)')
-        self.assertNotEqual(self._css(rows.nth(4).locator('.rk'), 'color'), 'rgb(24, 104, 219)')
+        self.assertGreaterEqual(sum(bottom <= 900 for _, bottom in boxes), 12)
+        self.assertEqual(self._css(rows.nth(1).locator('.rk'), 'color'), 'rgb(37, 99, 235)')
+        self.assertNotEqual(self._css(rows.nth(4).locator('.rk'), 'color'), 'rgb(37, 99, 235)')
         self.assertTrue(rows.nth(1).locator('.rk').evaluate("e => getComputedStyle(e).fontFamily.startsWith('ShuHei')"))
         with page.expect_popup() as popup:
             rows.nth(1).locator('a').click()
@@ -214,12 +209,10 @@ class DesignBaselineBrowserTests(unittest.TestCase):
                     self.assertNotIn(old, text)
                 self.assertEqual(view.locator('.brief-cards').count(), 2, '空主题不留空卡')
                 self.assertEqual(view.locator('.channel-list').count(), 1)
-                # DESIGN 第 9 节：简报条目各自成卡（圆角 18、四边 1px 描边、卡片阴影），不再一组一卡；仍没有左侧彩条
                 for sel in ('.brief-card', '.channel-row'):
-                    self.assertNotEqual(self._css(view.locator(sel).first, 'boxShadow'), 'none')
                     self.assertEqual(self._css(view.locator(sel).first, 'borderLeftWidth'), '1px')
                     self.assertEqual(self._css(view.locator(sel).first, 'borderTopWidth'), '1px')
-                    self.assertEqual(self._css(view.locator(sel).first, 'borderTopLeftRadius'), '18px')
+                    self.assertEqual(self._css(view.locator(sel).first, 'borderTopLeftRadius'), '12px')
                 self.assertTrue(view.locator('.brief-card').nth(2).evaluate('e => e.scrollWidth <= e.clientWidth'))
                 self.assertEqual(view.locator('.brief-action-hint').all_inner_texts(), ['打开原文'])
                 view.locator('.brief-card').first.click()
@@ -255,20 +248,21 @@ class DesignBaselineBrowserTests(unittest.TestCase):
                 if width == 390:
                     self.assertEqual(page.locator('.tabbar').bounding_box()['height'], 56)
                     self._tab(page, 'channels')
-                    self.assertEqual(page.locator('#chBar').bounding_box()['height'], 50)  # D 方案芯片高 34 + 上下各 8
+                    self.assertEqual(page.locator('#chBar').bounding_box()['height'], 38)
 
     def test_hero_label_only_for_highlight(self):
         page = self._open(390)
-        normal = page.locator('.hero', has_text='普通焦点图')
-        self.assertEqual(normal.locator('.hero-kicker').count(), 0)
-        # 构建端只给多源印证的条目打 highlight，这里直接渲染带标记的一张
+        # v2 无重卡流把 banner 条目并入频道流顶部，不保留 200px 大图轮播；纯函数 bannerHTML 仍保持重点标记逻辑
+        self.assertEqual(page.locator('.feed-row', has_text='普通焦点图').count(), 1)
         marked = page.evaluate('''() => {
           const box = document.createElement('div');
-          box.innerHTML = RebangLib.bannerHTML('current', [{id: 'x:1', title: '重点焦点图', summary: '', source_name: 'BBC World', image: {url: 'https://img.test/a.svg'}, highlight: true}]);
+          box.innerHTML = RebangLib.bannerHTML('current', [
+            {id: 'x:0', title: '普通焦点图', summary: '', source_name: 'BBC World', image: {url: 'https://img.test/a.svg'}, highlight: false},
+            {id: 'x:1', title: '重点焦点图', summary: '', source_name: 'BBC World', image: {url: 'https://img.test/a.svg'}, highlight: true}
+          ]);
           return [...box.querySelectorAll('.hero-kicker')].map(e => e.textContent);
         }''')
         self.assertEqual(marked, ['重点'])
-        self.assertIn('linear-gradient', self._css(normal.locator('.cap'), 'backgroundImage'))
         self.assertNotIn('✦', page.content())
         self.assertNotIn('→', page.locator('#view-channels').inner_text())
 
@@ -286,7 +280,11 @@ class DesignBaselineBrowserTests(unittest.TestCase):
                 self.assertEqual(button.bounding_box()['height'], 44)
                 button.click()
                 page.wait_for_selector('#view-channels.on')
-                page.locator('.feed-row [data-card-fav]').first.click()
+                page.locator('.feed-row h3').first.click()
+                page.wait_for_selector('#articleView.on')
+                page.locator('#dFav').click()
+                page.locator('#btnBack').click()
+                page.locator('#articleView').wait_for(state='hidden')
                 self._tab(page, 'favorites')
                 self.assertEqual(empty.count(), 0)
                 self.assertTrue(note.is_visible())

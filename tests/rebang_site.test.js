@@ -55,11 +55,12 @@ test('发布投影中的中文译文正文可读，原文字段可以为空', ()
   assert.equal(detail.bodyPending, false);
 });
 
-test('有图卡片：大图在上、小图在右；有地址就显示，不再用短边限制挡住列表图', () => {
-  assert.match(L.feedRowHTML({...base, image: {url: 'https://i/a.jpg', width: 1200, height: 675}}), /class="feed-row cover" .*<div class="thumb" style="aspect-ratio:1200\/675"><img src="https:\/\/i\/a.jpg"/);
-  assert.match(L.feedRowHTML({...base, image: {url: 'https://i/a.jpg', width: 200, height: 100}}), /class="feed-row" .*<div class="thumb"><img src="https:\/\/i\/a.jpg"/);
+test('有图卡片：v2 无重卡流统一放右侧 56×56 小方图；有地址就显示，不再用 200px 大图霸屏', () => {
+  assert.match(L.feedRowHTML({...base, image: {url: 'https://i/a.jpg', width: 1200, height: 675}}), /class="feed-row" .*<div class="f-body">.*<div class="thumb"><img src="https:\/\/i\/a\.jpg"/);
+  assert.doesNotMatch(L.feedRowHTML({...base, image: {url: 'https://i/a.jpg', width: 1200, height: 675}}), /feed-row cover/);
+  assert.match(L.feedRowHTML({...base, image: {url: 'https://i/a.jpg', width: 200, height: 100}}), /class="feed-row" .*<div class="thumb"><img src="https:\/\/i\/a\.jpg"/);
   assert.doesNotMatch(L.feedRowHTML({...base, image: {url: 'https://i/a.jpg', width: 200, height: 100}}), /feed-row noimg/);
-  assert.match(L.feedRowHTML({...base, image: {url: 'media/a.webp'}}), /<img src="media\/a.webp"/);
+  assert.match(L.feedRowHTML({...base, image: {url: 'media/a.webp'}}), /<img src="media\/a\.webp"/);
 });
 
 test('HTML 转义，不让内容注入标签', () => {
@@ -347,17 +348,16 @@ test('博主合流沿用建站顺序，不把同一毫秒内不同微秒当成�
   assert.deepEqual(posts.sort(L.comparePosts).map(x => x.id), ['z', 'a', 'b']);
 });
 
-// 频道首页 A2（2026-11-28 确认）：大图在上、摘要按句收尾、平台图标按配置标
-test('A2：够大的新闻配图放标题上方，视频只标「视频」不自动播；偏小的图（头像、图标一类）不放大', () => {
+// v2 无重卡流（item:677）：有图统一放右侧 56×56 小方图，视频只标「视频」不自动播；偏小的图不放大，coverOk 判定保留
+test('v2 列表配图：统一右侧小方图，视频只标「视频」不自动播；偏小的图不放大，coverOk 判定保留', () => {
   const big = L.feedRowHTML({...base, image: {url: 'media/a.webp', width: 1280, height: 720}, tg: {media: [{type: 'video'}]}});
-  assert.match(big, /<article class="feed-row cover"/);
-  // 方案 M 选项 A：眉标 → 全宽标题与摘要 → 限高 200px 的大图
-  assert.ok(big.indexOf('class="f-meta"') < big.indexOf('<h3>') && big.indexOf('<h3>') < big.indexOf('class="thumb video"'), '眉标在上、大图在标题与摘要下方');
+  assert.match(big, /<article class="feed-row"/);
+  assert.doesNotMatch(big, /feed-row cover/);
+  assert.ok(big.indexOf('class="f-meta"') < big.indexOf('<h3>') && big.indexOf('<h3>') < big.indexOf('class="thumb video"'), '眉标在上、右侧小方图在正文后');
   assert.match(big, /<span class="vid-badge">视频<\/span>/);
   assert.doesNotMatch(big, /<video|autoplay/);
   assert.match(big, /<p class="sum">摘要<\/p>/, '有图时摘要照样显示');
   const unknown = L.feedRowHTML({...base, image: {url: 'media/b.webp'}});
-  // 尺寸未知：先放右侧小图，量到真实宽度够大才排大图，不把小图拉大
   assert.doesNotMatch(unknown, /feed-row cover|aspect-ratio|vid-badge/);
   const icon = L.feedRowHTML({...base, image: {url: 'https://i/logo.png', width: 64, height: 64}});
   assert.doesNotMatch(icon, /feed-row cover/);

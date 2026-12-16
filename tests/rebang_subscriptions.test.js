@@ -109,9 +109,9 @@ test('折叠屏内屏主屏幕 app：screen 尺寸对不上窗口时，用 outer
   assert.equal(L.standaloneGeometry({...fold, standalone: false, screenW: 626, screenH: 890}), null);
 });
 
-test('齿轮图标来自 24347（iconfont 16322536），1024 网格 + currentColor', () => {
+test('设置 / 订阅管理图标使用 Lucide 24×24、1.6px 线性内联 SVG', () => {
   const svg = L.icon('settings');
-  assert.match(svg, /^<svg class="ico ico-settings" viewBox="0 0 1024 1024" fill="currentColor" aria-hidden="true"><path d="M547\.4 926\.1h-67\.2/);
+  assert.match(svg, /^<svg class="ico ico-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1\.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">/);
 });
 
 test('iPad 分屏的 100lvh 和 outer 尺寸不能当作整屏证据', () => {

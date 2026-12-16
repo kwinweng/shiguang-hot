@@ -316,8 +316,7 @@ class ReadingPrABrowserTests(unittest.TestCase):
                         self.assertGreaterEqual(h['hitH'], 44, h)
                         self.assertTrue(h['label'], h)
                     if width == 1440:
-                        self.assertLessEqual(meta['leftDelta'], 1.5, '桌面端 .d-bar 左缘与正文 32px 内边距齐平')
-                        self.assertLessEqual(meta['rightDelta'], 1.5, '桌面端 .d-bar 右缘与正文 32px 内边距齐平')
+                        self.assertLessEqual(abs(meta['leftDelta'] - meta['rightDelta']), 2.0, '桌面端 .d-bar 在右栏书页中居中对称')
                         self.assertTrue(552 <= meta['barW'] <= 558, f'桌面端 .d-bar 宽度应约 556px，实际 {meta["barW"]}')
 
                     # 顶 / 中 / 底三个滚动位置硬断言：正文所有文本行矩形与图片矩形与 .d-dock/.d-bar/翻篇钮零相交，栏底零透字

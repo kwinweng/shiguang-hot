@@ -123,7 +123,7 @@ test('红队 4：静态红线与安全契约（不改 blocksHTML/无标题 id、
   const dockIdx = html.indexOf('id="dDock"');
   assert.ok(bodyIdx > 0 && tocIdx > bodyIdx && dockIdx > tocIdx, '#artToc 位于 #articleBody 与 #dDock 之间');
   assert.match(html, /id="tocBtn"[^>]*aria-expanded="false"[^>]*aria-controls="tocPanel"/);
-  assert.match(html, /id="tocBtn"[\s\S]*?class="ico ico-rows" viewBox="0 0 1024 1024" fill="currentColor"/);
+  assert.match(html, /id="tocBtn"[\s\S]*?class="ico ico-rows" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1\.6"/);
   const tocMarkup = html.slice(tocIdx, dockIdx);
   assert.doesNotMatch(tocMarkup, /<a\b/i, '目录面板严禁使用 <a href="#...">');
 

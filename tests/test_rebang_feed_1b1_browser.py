@@ -267,6 +267,10 @@ class Feed1B1BrowserTests(unittest.TestCase):
         btn = page.locator('.desk-nav [data-desk-view="blogger"]')
         if btn.is_visible():
             btn.click()
+        elif page.locator('#btnExpandNav').is_visible():
+            page.locator('#btnExpandNav').click()
+            btn.wait_for(state='visible')
+            btn.click()
         else:
             page.locator('.tabbar [data-view="blogger"]').click()
         page.wait_for_selector('#blRows article[data-id="weibo-1560906700:pure-fwd"]')
@@ -352,7 +356,7 @@ class Feed1B1BrowserTests(unittest.TestCase):
                     for i in range(1, len(boxes)):
                         self.assertGreaterEqual(boxes[i]['top'], boxes[i - 1]['bottom'] - 1)
                     for b in boxes:
-                        self.assertLessEqual(b['width'], 642)
+                        self.assertLessEqual(b['width'], 425 if w >= 768 else w)
                 finally:
                     ctx.close()
 

@@ -132,12 +132,15 @@ class PortraitSettingsBrowserTests(unittest.TestCase):
         page.wait_for_selector('#cardMenu.on')
         page.wait_for_timeout(300)
 
-    # ---------- 1. 竖屏底栏贴底 ----------
+    # ---------- 1. 手机竖屏底栏贴底（<768px）；平板 ≥768px 走双栏抽屉 ----------
     def test_tabbar_flush_bottom_portrait_sizes(self):
-        for w, h in ((626, 890), (834, 1194), (390, 844)):
+        for w, h in ((626, 890), (390, 844)):
             with self.subTest(size=f'{w}x{h}'):
                 page = self._open(w, h)
                 self.assertEqual(round(self._rect(page, '.tabbar')['b']), h)
+        tablet = self._open(834, 1194)
+        self.assertFalse(tablet.locator('.tabbar').is_visible())
+        self.assertTrue(tablet.locator('#btnExpandNav').is_visible())
 
     def test_foldable_standalone_short_viewport_fills_screen(self):
         page = self._open(626, 792, standalone=FOLD)
@@ -200,13 +203,12 @@ class PortraitSettingsBrowserTests(unittest.TestCase):
     def test_title_has_no_dropdown_but_keeps_diag_long_press(self):
         page = self._open(626, 890)
         self.assertEqual(page.locator('#drop, #dropMask, #modeLR, #modeUD, #refreshed, .chev').count(), 0)
-        self.assertEqual(page.locator('#chBtn').evaluate('e => e.tagName'), 'SPAN')
-        page.locator('#chBtn').tap()
+        page.locator('#chName').tap()
         self.assertEqual(page.locator('[role=listbox]').count(), 0)
-        b = self._rect(page, '#chBtn')
-        page.dispatch_event('#chBtn', 'pointerdown', {'isPrimary': True, 'button': 0, 'clientX': b['l'] + 5, 'clientY': b['t'] + 5})
+        b = self._rect(page, '#chName')
+        page.dispatch_event('#chName', 'pointerdown', {'isPrimary': True, 'button': 0, 'clientX': b['l'] + 5, 'clientY': b['t'] + 5})
         page.wait_for_timeout(1100)
-        page.dispatch_event('#chBtn', 'pointerup', {'isPrimary': True})
+        page.dispatch_event('#chName', 'pointerup', {'isPrimary': True})
         self.assertTrue(page.locator('#diagBox').is_visible(), '长按标题 1 秒仍能开诊断')
         self.assertEqual(page.locator('#diagBox a').get_attribute('href'), '#/subscriptions')
 
@@ -262,11 +264,14 @@ class PortraitSettingsBrowserTests(unittest.TestCase):
             for w, h in ((390, 844), (626, 890), (1280, 800)):
                 with self.subTest(scheme=scheme, width=w):
                     page = self._open(w, h, scheme=scheme, health=WITH_BLOGGERS)
-                    page.locator('#settingsEntry').click()
-                    page.wait_for_selector('#healthView[open][data-page=settings]')
-                    self.assertEqual(page.locator('#healthTitle').inner_text(), '设置')
-                    self.assertTrue(page.evaluate('location.hash') == '#/settings')
-                    page.locator('[data-open-subs]').click()
+                    if w < 768:
+                        page.locator('#settingsEntry').click()
+                        page.wait_for_selector('#healthView[open][data-page=settings]')
+                        self.assertEqual(page.locator('#healthTitle').inner_text(), '设置')
+                        self.assertTrue(page.evaluate('location.hash') == '#/settings')
+                        page.locator('[data-open-subs]').click()
+                    else:
+                        page.locator('#navSubsBtn').click()
                     page.wait_for_selector('.sub-group[data-sub-group=bloggers] .sub-row')
                     self.assertEqual(page.locator('#healthTitle').inner_text(), '订阅管理')
                     bloggers = page.locator('[data-sub-group=bloggers] .sub-row')
@@ -275,8 +280,9 @@ class PortraitSettingsBrowserTests(unittest.TestCase):
                     self.assertIn('微博', bloggers.first.inner_text())
                     body = page.locator('#healthBody')
                     self.assertLessEqual(body.evaluate('e => e.scrollWidth - e.clientWidth'), 0, '超长名字不撑出横向滚动')
-                    page.locator('#healthBack').click()
-                    page.wait_for_selector('#healthView[open][data-page=settings]')
+                    if w < 768:
+                        page.locator('#healthBack').click()
+                        page.wait_for_selector('#healthView[open][data-page=settings]')
                     page.locator('#healthBack').click()
                     page.wait_for_selector('#healthView:not([open])', state='attached')
 

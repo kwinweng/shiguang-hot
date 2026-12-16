@@ -565,7 +565,7 @@ class ReadingPrB2BrowserTests(unittest.TestCase):
                     self.assertTrue(fab_geo['insideAv'], fab_geo)
                     self.assertEqual(fab_geo['expanded'], 'false')
                     if width == 1440:
-                        self.assertTrue(618 <= fab_geo['avWidth'] <= 622, f'桌面弹窗宽应约 620px: {fab_geo}')
+                        self.assertGreaterEqual(fab_geo['avWidth'], 700, f'桌面三栏右栏书页应宽于 700px: {fab_geo}')
 
                     # 展开态几何校验：宽、限高 <= 58%、内部可滚、h3 缩进 > h2、100% 收在弹窗内、三重高亮标记
                     page.locator('#tocBtn').click()
