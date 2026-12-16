@@ -1,6 +1,62 @@
 {
   "messages": [
     {
+      "category": "观星",
+      "day": "2026-12-16",
+      "id": "trial-f1219cee19329a291099",
+      "image": "",
+      "link": "https://earthsky.org/earth/death-valley-lake-manly-dec-2026/",
+      "section": "play",
+      "source": "earthsky",
+      "source_name": "EarthSky",
+      "summary": "On December 1, 2026, Death Valley received nearly a year's worth of rain. That led to the temporary formation of Lake Manly at Badwater Basin.",
+      "text": "On December 1, 2026, Death Valley received nearly a year's worth of rain. That led to the temporary formation of Lake Manly at Badwater Basin.",
+      "time": "2026-12-16T11:03:00+00:00",
+      "title": "Death Valley’s Lake Manly returns after historic rainfall"
+    },
+    {
+      "category": "观星",
+      "day": "2026-12-16",
+      "id": "trial-d5785e70566252d564cc",
+      "image": "",
+      "link": "https://earthsky.org/clusters-nebulae-galaxies/magellanic-clouds-large-small/",
+      "section": "play",
+      "source": "earthsky",
+      "source_name": "EarthSky",
+      "summary": "The Magellanic Clouds are two small galaxies that orbit the Milky Way. Noticeable features of the southern sky, they have been observed for generations.",
+      "text": "The Magellanic Clouds are two small galaxies that orbit the Milky Way. Noticeable features of the southern sky, they have been observed for generations.",
+      "time": "2026-12-16T10:45:00+00:00",
+      "title": "Large and Small Magellanic Clouds shine in southern skies"
+    },
+    {
+      "category": "观星",
+      "day": "2026-12-16",
+      "id": "trial-85e0b3227fa7f03d7a50",
+      "image": "",
+      "link": "https://earthsky.org/astronomy-essentials/star-seasonal-appearance-brightness/",
+      "section": "play",
+      "source": "earthsky",
+      "source_name": "EarthSky",
+      "summary": "In December, January and February, we look away from the Milky Way's cloudy core toward the Orion spiral arm, with stars so bright they capture our attention.",
+      "text": "In December, January and February, we look away from the Milky Way's cloudy core toward the Orion spiral arm, with stars so bright they capture our attention.",
+      "time": "2026-12-16T10:40:00+00:00",
+      "title": "Why are stars so bright on winter nights?"
+    },
+    {
+      "category": "影视",
+      "day": "2026-12-16",
+      "id": "trial-b6290f4a783d7f22e451",
+      "image": "https://www.whats-on-netflix.com/wp-content/uploads/2026/06/men-of-the-harem-bae-suzy-netflix-preview.jpg",
+      "link": "https://www.whats-on-netflix.com/news/k-dramas/men-of-the-harem-netflix-release-date-everything-we-know/",
+      "section": "play",
+      "source": "whats-on-netflix",
+      "source_name": "What's on Netflix",
+      "summary": "Bae Suzy leads an impressive cast in the exciting new historical romance K-drama 'Men of the Harem' scheduled for 2027.",
+      "text": "Bae Suzy leads an impressive cast in the exciting new historical romance K-drama 'Men of the Harem' scheduled for 2027.",
+      "time": "2026-12-16T10:32:04+00:00",
+      "title": "‘Men of the Harem’ on Netflix: Plot, Cast, Filming Status & Expected 2027 Release Window"
+    },
+    {
       "category": "游戏",
       "day": "2026-12-16",
       "id": "trial-4ddc41001553399110ab",
