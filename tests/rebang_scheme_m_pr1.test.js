@@ -1,4 +1,4 @@
-// 拾光资讯 PR-1：方案 M + 款 1「温润浮卡（即刻精装版）」全站骨架 × 13 渠道 Logo 体系 × 核心组件契约测试。
+// 拾光资讯 v2（item:677）：三栏工作台骨架 × 无重卡列表流 × 渠道/平台图标契约测试。
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -11,16 +11,16 @@ const css = fs.readFileSync(path.join(WEB_DIR, 'app.css'), 'utf8');
 const html = fs.readFileSync(path.join(WEB_DIR, 'index.html'), 'utf8');
 
 const DESIGN_ASSETS = path.join(__dirname, '../docs/design/news-d/assets');
-// D 方案：5 个频道换成 24347 功能图标，平台标志换成 4.1 的 10 个（多了百度、B 站）
 const CHANNEL_FILES = {news: 'world', finance: 'fin', ai: 'ai', gadgets: 'digital', tools: 'tools'};
 const PLATFORMS = ['telegram', 'x', 'weibo', 'jike', 'wechat', 'youtube', 'blog', 'zhihu', 'baidu', 'bilibili'];
 
-test('D 方案图标资产：web-v11/icons 与设计素材逐字一致，纯 currentColor，不带硬编码色值', () => {
+test('v2 图标资产：5 频道为 Lucide 24×24 1.6px 线性 SVG，10 平台微标纯 currentColor 无硬编码色值', () => {
   for (const [key, slot] of Object.entries(CHANNEL_FILES)) {
     const svg = fs.readFileSync(path.join(ICONS_DIR, `${key}.svg`), 'utf8');
-    assert.equal(svg, fs.readFileSync(path.join(DESIGN_ASSETS, 'icons', `${slot}.svg`), 'utf8'), `${key}.svg 必须是 24347 的 ${slot}`);
+    assert.match(svg, /viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1\.6" stroke-linecap="round" stroke-linejoin="round"/);
+    assert.doesNotMatch(svg, /#[0-9a-fA-F]{3,8}\b|linearGradient/i);
     assert.equal(L.CHANNEL_ICONS[key], slot);
-    assert.ok(L.channelIcon(key).includes(L.ICON_PATHS[slot]), `频道 ${key} 内联图标必须与 ${slot}.svg 一致`);
+    assert.ok(L.channelIcon(key).includes(L.ICON_PATHS[slot]), `频道 ${key} 内联图标必须与 ${slot} 一致`);
   }
   for (const key of PLATFORMS) {
     const svg = fs.readFileSync(path.join(ICONS_DIR, `${key}.svg`), 'utf8');
@@ -37,38 +37,29 @@ test('D 方案图标资产：web-v11/icons 与设计素材逐字一致，纯 cur
   assert.equal(L.CHANNEL_SVGS, undefined, '旧的 20×20 渠道矢量表已拿掉');
 });
 
-test('D 方案令牌、620px 单列新闻/博主、左 68px 悬浮轨；渠道色与首字色盘停用', () => {
-  // theme-color 跟 D 方案画布
-  assert.match(html, /<meta name="theme-color" content="#0B0D12" media="\(prefers-color-scheme: dark\)">/);
-  assert.match(html, /<meta name="theme-color" content="#F4F5F7" media="\(prefers-color-scheme: light\)">/);
-  // 外壳只有一个导航容器：手机 44px 单行顶栏 / 桌面 68px 左轨（5 主入口）；手机底栏同步 5 项含「简报」
-  assert.match(html, /<header class="top" id="top">\s*<button type="button" class="rail-logo"/);
-  assert.doesNotMatch(html, /nav-shell|navShell|desk-rail/, '不再有全宽 nav-shell 横线和第二个 fixed 左轨');
+test('v2 三套纸感主题令牌、三栏工作台骨架与 44px 热区契约', () => {
+  assert.match(html, /<meta name="theme-color" content="#121212" media="\(prefers-color-scheme: dark\)">/);
+  assert.match(html, /<meta name="theme-color" content="#FFFFFF" media="\(prefers-color-scheme: light\)">/);
+  assert.match(html, /<aside class="pane-nav" id="paneNav"/);
+  assert.match(html, /<section class="pane-list" id="paneList"/);
+  assert.match(html, /<main class="pane-reader" id="readerPane"/);
   assert.equal((html.match(/data-desk-view="/g) || []).length, 5);
   assert.equal((html.match(/data-view="/g) || []).length, 5);
   assert.match(html, /<button data-view="brief" type="button">[\s\S]*?<b>简报<\/b><\/button>/);
-  // 频道胶囊条在频道滚动容器里吸顶，不再挂在全宽顶栏上
   assert.match(html, /<div id="channelRoot" class="feed-root"><nav class="chips ch-bar" id="chBar"/);
 
-  // D 方案核心令牌（DESIGN.md 第 2 节）
-  for (const re of [/--background:#0B0D12/, /--card:#151821/, /--primary:#4DA3FF/, /--ink:#F3F5F8;--on-ink:#0B0D12/,
-    /--background:#F4F5F7/, /--card:#FFFFFF/, /--primary:#1868DB/, /--ink:#14161A;--on-ink:#FFFFFF/,
-    /--destructive-bg:rgba\(242,121,121,\.14\)/, /--destructive-bg:rgba\(185,43,43,\.10\)/, /--col-max:620px/]) assert.match(css, re);
+  for (const re of [/--nav-bg:#F6F6F5/, /--list-bg:#FFFFFF/, /--reader-bg:#FFFFFF/,
+    /--nav-bg:#EDE4CE/, /--list-bg:#F4ECD8/, /--nav-bg:#141414/, /--list-bg:#181818/, /--reader-bg:#121212/,
+    /--wb-nav-w:232px/, /--wb-list-w:344px/]) assert.match(css, re);
 
-  // 渠道色与 6 组首字色盘停用：频道不按颜色区分，来源首字统一「品牌蓝浅底 + 品牌蓝字」
   assert.doesNotMatch(css, /--ch-[a-z]+-(fg|bg)|--av\d-(bg|fg|bd)|--p-fg|--p-bg|\[data-ch="|\[data-av-tone=/);
-  assert.doesNotMatch(css, /lucide|--icon-stroke/i);
-  assert.match(css, /\.src-mark\{[^}]*background:var\(--accent\);color:var\(--primary\)\}/);
-
-  // 全站含桌面宽屏新闻频道统一居中 620px 单列流，彻底取消 2/3 列 Bento 网格
   assert.doesNotMatch(css, /\.feed-list \.chunk\{[^}]*repeat\([23],/);
-  assert.match(css, /@media \(min-width:960px\)\{\s*\.top\{position:fixed;top:16px;left:calc\(50% - 352px\);width:68px/);
-  assert.doesNotMatch(css, /top:338px|\.nav-shell|\.bento-hot/, '不再有两段 fixed 硬拼左轨或首屏热搜块');
+  assert.match(css, /@media \(min-width:1024px\)\{\s*\.app\{grid-template-columns:var\(--wb-nav-w\) var\(--wb-list-w\) minmax\(0,1fr\)\}/);
   assert.match(css, /\.act-btn::after,\.act-bar \.metrics \.n::after\{[^}]*width:max\(100%,44px\)[^}]*height:max\(100%,44px\)/);
   assert.doesNotMatch(css, /transition\s*:\s*all\b/i, '严禁使用 transition: all');
 });
 
-test('款 1 新闻频道单列卡与博主卡 DOM 契约：单 Logo、莫兰迪色盘、无「看原文」互动栏、1B-1 翻译中骨架', () => {
+test('v2 无重卡新闻流与博主卡 DOM 契约：去重底栏/#频道药丸、保留博主翻译中骨架与互动栏', () => {
   const newsItem = {
     id: 'openai-blog:1', kind: 'news', channel: 'tech-ai', source_id: 'openai-blog', source_name: 'OpenAI Blog',
     title: '合成中文标题', summary: '合成中文摘要。', body: '合成中文正文。',
@@ -76,13 +67,8 @@ test('款 1 新闻频道单列卡与博主卡 DOM 契约：单 Logo、莫兰迪�
     chinese_release: true,
   };
   const newsRow = L.feedRowHTML(newsItem);
-  // 选项 A：顶部通栏眉标（20px 首字微标 + 来源名 + 译 | 时间），没有左侧 40px 频道徽标列
-  assert.doesNotMatch(newsRow, /news-av/);
+  assert.doesNotMatch(newsRow, /news-av|topic-chip|card-act-bar|看原文/);
   assert.match(newsRow, /<div class="f-meta"><span class="src-mark" data-av-tone="[1-6]" aria-hidden="true">O<\/span><span class="src">OpenAI Blog<\/span><span class="tag mt-badge"[^>]*>译<\/span><span class="when">/);
-  assert.match(newsRow, /class="topic-chip" data-ch="ai"><span class="hash"[^>]*>#<\/span>科技与 AI<\/span>/);
-  assert.match(newsRow, /data-card-fav/);
-  assert.match(newsRow, /data-card-share/);
-  assert.doesNotMatch(newsRow, /看原文/);
 
   const bloggerPost = {
     id: 'x:scheme-m-1', kind: 'post', channel: null, source_id: 'x-demo', source_name: 'X',

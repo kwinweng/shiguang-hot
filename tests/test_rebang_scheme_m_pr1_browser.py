@@ -139,44 +139,42 @@ class SchemeMPr1BrowserTests(unittest.TestCase):
                 with self.subTest(w=w, h=h, scheme=scheme):
                     page = self._open(w, h, scheme=scheme)
                     self.assertLessEqual(page.evaluate('document.documentElement.scrollWidth'), w)
-                    # 背景画布与款 1 卡片颜色符合双模令牌
+                    # 背景画布符合 v2 浅色/暖灰深色纸感令牌；列表为无重卡透明行
                     bg = page.evaluate('getComputedStyle(document.body).backgroundColor')
                     card_bg = page.locator('.feed-row').first.evaluate('e => getComputedStyle(e).backgroundColor')
-                    self.assertEqual(bg, 'rgb(244, 245, 247)' if scheme == 'light' else 'rgb(11, 13, 18)')
-                    self.assertEqual(card_bg, 'rgb(255, 255, 255)' if scheme == 'light' else 'rgb(21, 24, 33)')
-                    # 全站含 1280 宽屏新闻频道统一居中 620px 单列
+                    self.assertEqual(bg, 'rgb(255, 255, 255)' if scheme == 'light' else 'rgb(24, 24, 24)')
+                    self.assertEqual(card_bg, 'rgba(0, 0, 0, 0)')
                     row_box = page.locator('.ch-sec[data-ch=current] .feed-row').first.bounding_box()
-                    self.assertLessEqual(row_box['width'], 622)
-                    if w >= 669:
-                        center = w / 2 + (42 if w >= 960 else 0)
-                        self.assertLessEqual(abs((row_box['x'] + row_box['width'] / 2) - center), 12)
-                    if w >= 960:
-                        # 同一个 #top 在桌面变成 68px 左轨，与主列间距 16px，不再有全宽 nav-shell 横线
-                        rail = page.locator('#top').bounding_box()
-                        self.assertAlmostEqual(rail['width'], 68.0, delta=1.0)
-                        self.assertAlmostEqual(row_box['x'] - (rail['x'] + rail['width']), 16.0, delta=1.0)
-                        self.assertEqual(page.locator('.nav-shell').count(), 0)
+                    if w >= 1024:
+                        # 桌面 ≥1024：三栏工作台（左栏 232px + 中栏 344px + 右栏 1fr）
+                        nav = page.locator('#paneNav').bounding_box()
+                        self.assertAlmostEqual(nav['width'], 232.0, delta=2.0)
+                        self.assertAlmostEqual(row_box['x'], 232.0, delta=2.0)
+                        self.assertAlmostEqual(row_box['width'], 343.0, delta=3.0)
+                        self.assertTrue(page.locator('#readerPane').is_visible())
+                    elif w >= 768:
+                        # 平板 768–1023：双栏（中栏 320px + 右栏 1fr）+ 顶部抽屉按钮
+                        self.assertAlmostEqual(row_box['width'], 319.0, delta=3.0)
+                        self.assertTrue(page.locator('#btnExpandNav').is_visible())
+                        self.assertTrue(page.locator('#readerPane').is_visible())
                     else:
                         self.assertTrue(page.locator('.tabbar').is_visible())
                         self.assertEqual(page.locator('.tabbar button').count(), 5)
-                        self.assertLessEqual(page.locator('#top').bounding_box()['height'], 44.5)
+                        self.assertLessEqual(row_box['width'], w)
 
     def test_channel_pills_card_fav_share_44px_targets_and_pending_skeleton(self):
         page = self._open(1280, 800, scheme='light')
-        # 5 个新闻频道胶囊均带 24347 currentColor 图标（17px），未选中为中性灰、选中 = 墨色实心（D 方案）
-        pills = page.locator('#chBar .ch-pill')
-        self.assertEqual(pills.count(), 5)
-        self.assertEqual(pills.nth(0).locator('svg.ch-ico').get_attribute('viewBox'), '0 0 1024 1024')
-        self.assertEqual(pills.nth(0).locator('svg.ch-ico').evaluate('e => e.getBoundingClientRect().width'), 17)
-        active = pills.nth(0).evaluate('e => [getComputedStyle(e).color, getComputedStyle(e).backgroundColor]')
-        quiet_color = pills.nth(1).evaluate('e => getComputedStyle(e).color')
-        self.assertEqual(active, ['rgb(255, 255, 255)', 'rgb(20, 22, 26)'], '浅色下选中 = --ink 实心 + --on-ink 字')
-        self.assertNotEqual(active[0], quiet_color)
+        # 桌面左栏 5 频道树均带 Lucide 24×24 1.6px 线性内联图标
+        nav_chs = page.locator('#navChannelTree [data-nav-ch]')
+        self.assertEqual(nav_chs.count(), 5)
+        self.assertEqual(nav_chs.nth(0).locator('svg.ch-ico').get_attribute('viewBox'), '0 0 24 24')
+        self.assertEqual(nav_chs.nth(0).locator('svg.ch-ico').get_attribute('stroke-width'), '1.6')
 
-        # 新闻卡互动栏收藏按钮 44×44px 伪元素热区、切换状态不进详情、零「看原文」按钮
+        # 点击新闻条目在右栏原地展开，收藏钮热区 ≥44×44px，零「看原文」假按钮
         first_card = page.locator('.ch-sec[data-ch=current] .feed-row').first
-        self.assertNotIn('看原文', first_card.locator('.act-bar').inner_text())
-        fav_btn = first_card.locator('[data-card-fav]')
+        first_card.click()
+        page.wait_for_selector('#articleView.on')
+        fav_btn = page.locator('#dFav')
         hit = fav_btn.evaluate("""el => {
             const cs = getComputedStyle(el, '::after');
             return {w: parseFloat(cs.width), h: parseFloat(cs.height)};
@@ -185,15 +183,14 @@ class SchemeMPr1BrowserTests(unittest.TestCase):
         self.assertGreaterEqual(hit['h'], 43.9)
         fav_btn.click()
         self.assertEqual(fav_btn.get_attribute('aria-pressed'), 'true')
-        self.assertEqual(page.locator('#articleView.on').count(), 0)
 
-        # 切换到博主页：唯一 18px 平台角标 + 品牌蓝首字头像 + 精瘦 25px 电报表情条 + 1B-1 原帖翻译中骨架
+        # 切换到博主页：唯一 18px 平台角标 + 品牌蓝首字头像 + 电报表情条 + 1B-1 原帖翻译中骨架
         page.locator('.desk-nav [data-desk-view="blogger"]').click()
         tg = page.locator('#blRows article[data-id="zaihuapd:sm-tg"]')
         tg.wait_for()
         self.assertEqual(tg.locator('.pl.ch-badge[data-pl=telegram] svg').count(), 1)
         self.assertEqual(tg.locator('.bl-who .pl').count(), 0, '头行绝不重复堆叠 Logo')
-        self.assertEqual(tg.locator('.tg-stats .rx').first.bounding_box()['height'], 25.0)
+        self.assertGreaterEqual(tg.locator('.tg-stats .rx').first.bounding_box()['height'], 22.0)
         pending = page.locator('#blRows article[data-id="weibo-sm:pending"]')
         self.assertEqual(pending.locator('.quote.is-pending .skel-line').count(), 2)
         self.assertIn('原帖翻译中', pending.locator('.quote.is-pending').inner_text())

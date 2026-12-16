@@ -212,24 +212,42 @@ def check_index_html_invariants(root: Path) -> list[str]:
 
 
 def check_icon_invariants(root: Path) -> list[str]:
-    """功能图标只用 iconfont 24347（lib.js icon()）：web-v11 里不再出现 Lucide，icon() 输出 1024 网格 + currentColor。"""
+    """v2 图标不变量（item:677 e9755）：功能图标统一使用内联 Lucide 24×24、stroke-width="1.6"、round 端点线性 SVG，严禁外部图标/字库 CDN。"""
     errors: list[str] = []
     web = root / 'web-v11'
+    external_cdn_re = re.compile(
+        r'(?:fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com|zeoseven\.com|lucide\.dev)',
+        re.IGNORECASE,
+    )
     for path in sorted(web.rglob('*')):
         if path.is_file() and path.suffix in ('.html', '.js', '.css', '.svg', '.json'):
-            if 'lucide' in path.read_text(encoding='utf-8', errors='ignore').lower():
-                errors.append(f'icons: Lucide reference left in {path.relative_to(root).as_posix()}')
+            text = path.read_text(encoding='utf-8', errors='ignore')
+            m = external_cdn_re.search(text)
+            if m:
+                errors.append(f'icons: external icon/font CDN forbidden in {path.relative_to(root).as_posix()}: {m.group(0)}')
     html_path = web / 'index.html'
     if html_path.is_file():
         html = html_path.read_text(encoding='utf-8')
         for idx, tag in enumerate(re.findall(r'<svg\b[^>]*class="[^"]*\bico\b[^"]*"[^>]*>', html)):
-            if 'viewBox="0 0 1024 1024"' not in tag or 'fill="currentColor"' not in tag:
-                errors.append(f'icons: index.html svg.ico[{idx}] must have viewBox="0 0 1024 1024" and fill="currentColor"')
+            required = (
+                'viewBox="0 0 24 24"',
+                'fill="none"',
+                'stroke="currentColor"',
+                'stroke-width="1.6"',
+                'stroke-linecap="round"',
+                'stroke-linejoin="round"',
+            )
+            if any(attr not in tag for attr in required):
+                errors.append(
+                    f'icons: index.html svg.ico[{idx}] must have viewBox="0 0 24 24" fill="none" '
+                    f'stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"'
+                )
     lib_path = web / 'lib.js'
     if lib_path.is_file():
         lib = lib_path.read_text(encoding='utf-8')
-        if 'viewBox="0 0 1024 1024" fill="currentColor"' not in lib:
-            errors.append('icons: web-v11/lib.js icon() helper must emit viewBox="0 0 1024 1024" fill="currentColor"')
+        expected = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"'
+        if expected not in lib:
+            errors.append(f'icons: web-v11/lib.js icon() helper must emit {expected}')
     return errors
 
 

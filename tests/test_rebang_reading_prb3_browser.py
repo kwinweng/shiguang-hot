@@ -697,8 +697,8 @@ class ReadingPrB3BrowserTests(unittest.TestCase):
         page.wait_for_selector('#articleView.on #artToc:not([hidden]) #tocBtn')
         self.assertEqual(page.locator('#dBar button').count(), 6, 'PR-A 6 钮底栏零回归')
         self.assertEqual(page.locator('#articleBody .media-grid').count(), 0, 'PR-B1 博客宫格去重零回归')
-        # 滚动到含破图 prb3-fig-2.svg 的位置以触发懒加载 404 -> 定高占位
-        page.locator('#articleBody .b-img img[src*="prb3-fig-2.svg"]').scroll_into_view_if_needed()
+        # 滚动到含破图 prb3-fig-2.svg 的容器（容器恒可见，避免 404 瞬间隐藏 img 导致的竞态）
+        page.locator('#articleBody .b-img:has(img[src*="prb3-fig-2.svg"])').scroll_into_view_if_needed()
         page.wait_for_selector('#articleBody .img-fallback')
         self.assertEqual(page.locator('#articleBody .img-fallback').count(), 1, 'PR-A 破图定高占位零回归')
         # 点正常图 1 -> 灯箱 1 / 1（破图 2 自动排除）

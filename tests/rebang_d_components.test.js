@@ -49,16 +49,16 @@ test('空状态与列表到底：插画只用仓库里压缩过的 5 张，到�
   assert.match(L.emptyStateHTML('x', 'Oops 404', 'x'), /src="empty\/empty\.png"[^]*<h3 class="sh-off">/, '未知种类兜底、字库外标题整段系统粗体');
   assert.equal(L.endHintHTML('all').replace(/<img[^>]*>/, ''), '<div class="end-hint end-all" data-end="all"><span>没有更多了</span></div>');
   assert.deepEqual(fs.readdirSync(path.join(WEB, 'empty')).sort(), ['empty.png', 'end.png', 'error.png', 'offline.png', 'search.png']);
-  assert.match(css, /\.empty-art\{width:210px;height:210px;filter:var\(--ill-filter\)\}/);
+  assert.match(css, /\.empty-art\{width:180px;height:180px;filter:var\(--ill-filter\)\}/);
   assert.match(css, /--ill-filter:invert\(\.9\) hue-rotate\(180deg\) brightness\(1\.05\) contrast\(\.9\);/);
 });
 
-test('收藏选中态与 6 钮底栏实底托盘：卡片 34×30 圆角 10、底栏高 52 圆角 16、收藏 40×40 圆角 12', () => {
-  assert.match(css, /\.act-group-r \.act-btn\{width:34px;min-width:34px;height:30px;padding:0;border-radius:10px\}/);
-  assert.match(css, /\.act-btn\.act-fav\.on,\.act-btn\.act-fav\.on:hover\{color:var\(--primary\);background:var\(--accent\)/);
-  assert.match(css, /\.d-dock\{flex:none;[^}]*background:var\(--bg-surface\);border-top:1px solid var\(--border-soft\)/);
-  assert.match(css, /\.d-bar\{[^}]*max-width:556px;height:52px;[^}]*border-radius:16px/);
-  assert.match(css, /\.d-bar button\.faved\{width:40px;padding:0;color:var\(--primary\);background:var\(--accent\)\}/);
+test('收藏选中态与 6 钮底栏实底托盘：实底 .d-dock + 6 钮 .d-bar + 破图定高占位', () => {
+  assert.match(css, /\.act-group-r \.act-btn\{width:30px;min-width:30px;height:28px;padding:0;border-radius:8px\}/);
+  assert.match(css, /\.act-btn\.act-fav\.on,\.act-btn\.act-fav\.on:hover\{color:var\(--accent\);background:var\(--accent-soft\)/);
+  assert.match(css, /\.d-dock\{flex:none;[^}]*background:var\(--reader-bg\);border-top:1px solid var\(--border-soft\)/);
+  assert.match(css, /\.d-bar\{[^}]*height:52px;[^}]*border-radius:16px/);
+  assert.match(css, /\.d-bar button\.faved\{width:40px;padding:0;color:var\(--accent\);background:var\(--accent-soft\)\}/);
   assert.match(css, /\.d-bar button\{[^}]*height:40px;[^}]*border-radius:12px/);
   assert.match(css, /\.img-fallback\{[^}]*height:172px;[^}]*border-radius:14px/);
   assert.match(css, /\.img-fallback\{height:184px\}/);

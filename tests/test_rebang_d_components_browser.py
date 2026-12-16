@@ -121,33 +121,33 @@ class DComponentsBrowserTests(unittest.TestCase):
             with self.subTest(width=width):
                 page = self._open(width)
                 card = page.locator('.feed-row', has_text='超长标题').first
-                self.assertEqual(card.evaluate('e => getComputedStyle(e).borderTopLeftRadius'), '18px')
+                self.assertEqual(card.evaluate('e => getComputedStyle(e).borderTopLeftRadius'), '0px')
                 h3 = card.locator('h3')
-                self.assertLessEqual(h3.bounding_box()['height'], 25 * 3 + 1, '超长标题最多 3 行')
-                self.assertTrue(h3.evaluate('e => e.scrollHeight > e.clientHeight'), '样本确实超过 3 行')
+                self.assertLessEqual(h3.bounding_box()['height'], 22 * 2 + 2, '超长标题最多 2 行')
+                self.assertTrue(h3.evaluate('e => e.scrollHeight > e.clientHeight'), '样本确实超过 2 行')
                 noimg = page.locator('.feed-row.noimg', has_text='没有图的新闻')
                 self.assertEqual(noimg.locator('.thumb').count(), 0)
                 tall = page.locator('.feed-row', has_text='竖长图新闻').locator('.thumb')
-                self.assertEqual(self.box(tall)[:2], [92, 70], '竖长图也裁进 92×70，不撑高卡片')
-                self.assertEqual(self.box(tall)[2], '12px')
+                self.assertEqual(self.box(tall)[:2], [56, 56], '竖长图裁进右侧 56×56 小方图，不撑高列表')
+                self.assertEqual(self.box(tall)[2], '8px')
                 self.assertLessEqual(page.evaluate('document.documentElement.scrollWidth'), width)
 
     def test_card_favorite_badge_and_label_follow_state(self):
         for scheme in ('light', 'dark'):
             with self.subTest(scheme=scheme):
                 page = self._open(390, scheme=scheme)
-                card = page.locator('.feed-row', has_text='没有图的新闻')
-                fav = card.locator('[data-card-fav]')
+                page.locator('.feed-row h3', has_text='没有图的新闻').click()
+                page.wait_for_selector('#articleView.on')
+                fav = page.locator('#dFav')
                 self.assertEqual(fav.evaluate('e => getComputedStyle(e).backgroundColor'), 'rgba(0, 0, 0, 0)', '没收藏时没有底块')
                 fav.click()
-                page.wait_for_timeout(300)  # 底色有 140ms 过渡
+                page.wait_for_timeout(300)
                 self.assertEqual(fav.get_attribute('aria-pressed'), 'true')
                 self.assertEqual(fav.get_attribute('aria-label'), '取消收藏')
-                self.assertEqual(self.box(fav), [34, 30, '10px'])
+                self.assertEqual(self.box(fav), [40, 40, '12px'])
                 self.assertNotEqual(fav.evaluate('e => getComputedStyle(e).backgroundColor'), 'rgba(0, 0, 0, 0)')
-                self.assertEqual(page.locator('#articleView.on').count(), 0, '点收藏不打开正文')
                 fav.click()
-                page.mouse.move(2, 2)  # 移开指针，排除悬停底色
+                page.mouse.move(2, 2)
                 page.wait_for_timeout(300)
                 self.assertEqual((fav.get_attribute('aria-pressed'), fav.get_attribute('aria-label')), ('false', '收藏'))
                 self.assertEqual(fav.evaluate('e => getComputedStyle(e).backgroundColor'), 'rgba(0, 0, 0, 0)')
@@ -156,7 +156,7 @@ class DComponentsBrowserTests(unittest.TestCase):
         page = self._open(390)
         page.locator('.feed-row h3', has_text='没有图的新闻').click()
         page.wait_for_selector('#articleView.on')
-        self.assertEqual(page.locator('#artCh').inner_text(), '时事', '顶栏中间写频道名')
+        self.assertEqual(page.locator('#artCh').inner_text(), 'BBC World', '顶栏中间写来源名')
         btn = page.locator('#dFav')
         btn.click()
         page.wait_for_timeout(300)
@@ -223,8 +223,7 @@ class DComponentsBrowserTests(unittest.TestCase):
         rows = [{'id': 'a', 'name': 'A', 'status': 'failed'}, {'id': 'b', 'name': 'B', 'status': 'stale'},
                 {'id': 'c', 'name': 'C', 'status': 'empty'}, {'id': 'd', 'name': 'D', 'status': 'ok'}]
         page = self._open(1440, health={'schema': 'rebang.source-health/1', 'generated_at': NOW.isoformat(), 'sources': rows})
-        page.locator('#settingsEntry').click()
-        page.locator('[data-open-subs]').click()
+        page.locator('#navSubsBtn').click()
         page.locator('#healthBody .sub-filters').wait_for()
         icons = page.evaluate('''() => [...document.querySelectorAll('#healthBody .health-mark')].map(e => [e.dataset.tone, e.querySelector('svg').getAttribute('class')])''')
         self.assertEqual(icons, [['bad', 'ico ico-fail'], ['warn', 'ico ico-warn'], ['other', 'ico ico-history'], ['ok', 'ico ico-ok']],

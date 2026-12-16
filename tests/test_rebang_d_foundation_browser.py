@@ -104,26 +104,26 @@ class DFoundationBrowserTests(unittest.TestCase):
         page.wait_for_selector(f'#view-{view}.on')
 
     def test_shuhei_loads_from_build_and_titles_use_it(self):
-        page = self._open(390)
-        self.assertTrue(page.evaluate("document.fonts.load('700 24px ShuHei').then(f => f.length === 1)"))
+        page = self._open(1440)
+        self.assertTrue(page.evaluate("document.fonts.load('700 15px ShuHei').then(f => f.length === 1)"))
         self.assertRegex(page.font_hits[0], r'^fonts/shuhei\.woff2\?v=[0-9a-f]{10}$', '构建产物里带版本号的字体能加载')
         title = page.locator('.brand-site')
         self.assertTrue(title.evaluate("e => getComputedStyle(e).fontFamily.startsWith('ShuHei')"))
-        self.assertEqual(title.evaluate('e => getComputedStyle(e).fontSize'), '24px')
+        self.assertEqual(title.evaluate('e => getComputedStyle(e).fontSize'), '15px')
         # 数黑体不进正文、摘要、按钮
         self.assertEqual(page.locator('.feed-row .sh, button.sh, .sum.sh').count(), 0)
 
     def test_font_failure_falls_back_to_system_bold(self):
         for scheme in ('dark', 'light'):
             with self.subTest(scheme=scheme):
-                page = self._open(390, scheme=scheme, font_ok=False)
+                page = self._open(1440, scheme=scheme, font_ok=False)
                 page.wait_for_function("document.fonts.status === 'loaded'")
-                self.assertFalse(page.evaluate("document.fonts.check('700 24px ShuHei')"))
+                self.assertFalse(page.evaluate("document.fonts.check('700 15px ShuHei')"))
                 title = page.locator('.brand-site')
                 self.assertEqual(title.evaluate('e => getComputedStyle(e).fontWeight'), '700', '断网时标题是系统粗体')
                 box = title.bounding_box()
-                self.assertGreater(box['width'], 60)
-                self.assertGreater(box['height'], 20)
+                self.assertGreater(box['width'], 40)
+                self.assertGreater(box['height'], 16)
                 self.assertTrue(page.font_hits, '字体请求确实被拦下')
 
     def test_out_of_subset_title_is_whole_system_bold(self):
@@ -143,9 +143,9 @@ class DFoundationBrowserTests(unittest.TestCase):
             with self.subTest(width=width):
                 page = self._open(width)
                 h3 = page.locator('.feed-row h3', has_text='超长标题').first
-                self.assertEqual(h3.evaluate('e => getComputedStyle(e).fontWeight'), '700')
-                self.assertEqual(h3.evaluate('e => getComputedStyle(e).fontSize'), '17px')
-                self.assertLessEqual(h3.bounding_box()['height'], 25 * 3 + 1, '最多 3 行')
+                self.assertEqual(h3.evaluate('e => getComputedStyle(e).fontWeight'), '650')
+                self.assertEqual(h3.evaluate('e => getComputedStyle(e).fontSize'), '14.5px')
+                self.assertLessEqual(h3.bounding_box()['height'], 22 * 2 + 2, '最多 2 行')
                 self.assertLessEqual(page.evaluate('document.documentElement.scrollWidth'), width)
 
     def test_selected_chip_inverts_platform_tile(self):
@@ -208,17 +208,17 @@ class DFoundationBrowserTests(unittest.TestCase):
         self.assertEqual(got, [[t, False, True] for t in topics])
 
     def test_stale_data_shows_only_gear_on_rail(self):
-        # 2026-12-10：左轨不再放「数据已过期」提示和异常数字，只有齿轮「设置」；过期写在订阅管理页里
+        # 桌面左栏顶栏保留订阅管理入口（不堆过期异常数字），过期信息留在订阅管理页内
         page = self._open(1440)
         page.clock.set_fixed_time(datetime(2026, 12, 9, 12, tzinfo=timezone.utc))
         page.reload()
         page.wait_for_selector('#app:not([aria-busy])')
-        gear = page.locator('#settingsEntry').bounding_box()
-        rail = page.locator('#top').bounding_box()
-        self.assertEqual((gear['width'], gear['height']), (44, 44))
-        self.assertGreaterEqual(gear['x'], rail['x'])
-        self.assertLessEqual(gear['x'] + gear['width'], rail['x'] + rail['width'])
-        self.assertNotIn('过期', page.locator('#top').inner_text())
+        gear = page.locator('#navSubsBtn').bounding_box()
+        nav = page.locator('#paneNav').bounding_box()
+        self.assertGreaterEqual(gear['width'], 32)
+        self.assertGreaterEqual(gear['x'], nav['x'])
+        self.assertLessEqual(gear['x'] + gear['width'], nav['x'] + nav['width'])
+        self.assertNotIn('过期', page.locator('#paneNav').inner_text())
 
     def test_smallest_reading_size_keeps_13px_floor(self):
         page = self._open(390)
@@ -239,13 +239,14 @@ class DFoundationBrowserTests(unittest.TestCase):
                     on = page.locator(sel)
                     svg = on.locator('svg')
                     box = svg.bounding_box()
-                    self.assertEqual((box['width'], box['height']), (52, 32))
-                    primary = page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--primary').trim()")
-                    rgb = page.evaluate('c => { const d = document.createElement("i"); d.style.color = c; document.body.append(d); const v = getComputedStyle(d).color; d.remove(); return v; }', primary)
-                    self.assertEqual(on.evaluate('e => getComputedStyle(e).color'), rgb)
-                    self.assertNotEqual(svg.evaluate('e => getComputedStyle(e).backgroundColor'), 'rgba(0, 0, 0, 0)')
-                    off = page.locator(sel.replace('.on', ':not(.on)')).first.locator('svg')
-                    self.assertEqual(off.evaluate('e => getComputedStyle(e).backgroundColor'), 'rgba(0, 0, 0, 0)')
+                    want_sz = (20, 20) if width < 768 else (16, 16)
+                    self.assertEqual((round(box['width']), round(box['height'])), want_sz)
+                    if width < 768:
+                        self.assertNotEqual(on.evaluate('e => getComputedStyle(e).color'), page.locator('.tabbar button:not(.on)').first.evaluate('e => getComputedStyle(e).color'))
+                    else:
+                        self.assertNotEqual(on.evaluate('e => getComputedStyle(e).backgroundColor'), 'rgba(0, 0, 0, 0)')
+                        off = page.locator(sel.replace('.on', ':not(.on)')).first
+                        self.assertEqual(off.evaluate('e => getComputedStyle(e).backgroundColor'), 'rgba(0, 0, 0, 0)')
 
 
 if __name__ == '__main__':

@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex,nofollow">
 <!-- X 的视频地址（video.twimg.com）带别站 Referer 会回 403；跨站请求不带 Referer，站内照常 -->
 <meta name="referrer" content="same-origin">
-<meta name="theme-color" content="#0B0D12" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#F4F5F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="application-name" content="拾光资讯">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -51,108 +51,172 @@
 </head>
 <body>
 <div class="app" id="app" data-tab="channels" aria-busy="true">
-  <div class="ptr" id="ptr" hidden><span class="ptr-ico" aria-hidden="true"></span><span class="ptr-txt">下拉刷新</span></div>
-  <!-- 外壳只有一个导航容器：手机端是 44px 单行顶栏（品牌 + 工具），桌面端（≥960px）同一元素变成左侧 68px 悬浮轨
-       （品牌 + 主导航 + 分割线 + 健康 / 刷新 / 搜索），主列吸顶胶囊条在各自滚动容器里，绝不横穿左轨 -->
-  <header class="top" id="top">
-    <button type="button" class="rail-logo" id="railBrand" aria-label="拾光资讯" title="拾光资讯"><span class="dawn-mark" aria-hidden="true"></span></button>
-    <h1 class="top-heading"><span class="brand" id="chBtn"><span class="dawn-mark" aria-hidden="true"></span><span class="brand-site sh" aria-hidden="true">拾光资讯</span><span class="chname sh-off" id="chName">频道</span></span></h1>
-    <nav class="desk-nav" aria-label="主导航">
-      <button class="on" data-desk-view="channels" type="button" aria-label="频道"><svg class="ico ico-channel" viewBox="0 0 1024 1024" fill="currentColor" aria-hidden="true"><path d="M801.2 926.5c-21.4 0-42.8-5.7-62.3-17.1l-118.6-69.3c-10.5-6.2-23.6-6.2-34.1 0l-118.6 69.3c-38.6 22.6-84.9 22.8-123.7 0.5s-62-62.3-62-107V297.4c0-24.7 20-44.8 44.8-44.8 24.7 0 44.8 20 44.8 44.8v505.5c0 17.7 11.9 26.4 17 29.3 5.1 2.9 18.6 8.8 33.9-0.1L541 762.8c38.4-22.5 86.1-22.5 124.6 0l118.6 69.3c15.2 8.9 28.8 3.1 33.9 0.1 5.1-2.9 17-11.7 17-29.3V221.4c0-18.7-15.2-33.8-33.8-33.8H326.7c-24.7 0-44.8-20-44.8-44.8S302 98 326.7 98h474.5c68 0 123.4 55.4 123.4 123.4v581.5c0 44.7-23.2 84.8-62 107-19.3 11.1-40.4 16.6-61.4 16.6z"/><path d="M326.7 475h-179c-24.7 0-44.8-20-44.8-44.8V221.4c0-68 55.4-123.4 123.4-123.4h100.3c24.7 0 44.8 20 44.8 44.8s-20 44.8-44.8 44.8H226.3c-18.7 0-33.8 15.2-33.8 33.8v164.1h134.2c24.7 0 44.8 20 44.8 44.8 0 24.7-20.1 44.7-44.8 44.7zM736 475H467.7c-24.7 0-44.8-20-44.8-44.8 0-24.7 20-44.8 44.8-44.8H736c24.7 0 44.8 20 44.8 44.8 0 24.8-20 44.8-44.8 44.8zM603.2 626.3H467.7c-24.7 0-44.8-20-44.8-44.8s20-44.8 44.8-44.8h135.6c24.7 0 44.8 20 44.8 44.8s-20.1 44.8-44.9 44.8z"/></svg><span class="rail-tip" aria-hidden="true">频道</span></button>
-      <button data-desk-view="blogger" type="button" aria-label="博主"><svg class="ico ico-blogger" viewBox="0 0 1024 1024" fill="currentColor" aria-hidden="true"><path d="M399 516.1c-114.3 0-207.3-93-207.3-207.3 0-114.3 93-207.3 207.3-207.3s207.3 93 207.3 207.3c0 114.3-93 207.3-207.3 207.3z m0-324.7c-64.7 0-117.4 52.7-117.4 117.4S334.3 426.2 399 426.2c64.8 0 117.4-52.7 117.4-117.4S463.7 191.4 399 191.4zM608.2 920.8H189.8c-36.6 0-71.3-15.8-95.3-43.5-24-27.6-34.8-64.2-29.6-100.4l17.2-121c8.8-61.8 62.5-108.4 124.9-108.4h384c62.4 0 116.1 46.6 124.9 108.4l17.2 121c5.1 36.2-5.7 72.8-29.6 100.4-24 27.7-58.7 43.5-95.3 43.5zM206.9 637.4c-17.9 0-33.4 13.4-35.9 31.2l-17.2 121c-2 14.2 4.5 24.2 8.5 28.9 4 4.7 13 12.5 27.4 12.5h418.5c14.4 0 23.3-7.8 27.4-12.5 4-4.7 10.5-14.6 8.5-28.9l-17.2-121c-2.5-17.8-17.9-31.2-35.9-31.2H206.9z m-97.5 145.8h0.2-0.2z"/><path d="M670.2 510.3c-19.7 0-37.8-13.1-43.3-33-6.6-23.9 7.4-48.7 31.4-55.3 50.7-14 86.1-60.5 86.1-113.2 0-55.6-39.5-104-93.8-115-24.3-5-40-28.7-35.1-53 5-24.3 28.6-40 53-35.1 96 19.6 165.7 105 165.7 203.1 0 93-62.6 175.2-152.1 199.8-3.9 1.2-8 1.7-11.9 1.7zM836.2 920.8h-35.9c-24.8 0-44.9-20.1-44.9-44.9 0-24.8 20.1-44.9 44.9-44.9h35.9c14.4 0 23.3-7.8 27.4-12.5 4.1-4.7 10.6-14.6 8.5-28.9l-17.2-121c-2.5-17.8-17.9-31.2-35.9-31.2h-21.6c-24.8 0-44.9-20.1-44.9-44.9s20.1-44.9 44.9-44.9H819c62.4 0 116.1 46.6 124.9 108.4l17.2 121c5.1 36.2-5.7 72.8-29.6 100.4-24 27.6-58.7 43.4-95.3 43.4z"/></svg><span class="rail-tip" aria-hidden="true">博主</span></button>
-      <button data-desk-view="hot" type="button" aria-label="热搜"><svg class="ico ico-hot" viewBox="0 0 1024 1024" fill="currentColor" aria-hidden="true"><path d="M513.8 958.1c-105.5 0-209.8-46.9-278.9-125.3-62.6-71.1-97.9-169.2-96.8-269.2 0.9-87.2 28.1-206.4 101.6-279.2 11.2-11.1 27.4-15.5 42.6-11.5 15.2 3.9 27.3 15.6 31.7 30.7 3.6 12.4 8 24.6 12.5 36.2 8.1-49.2 26.1-101.8 62.1-148.2 65.7-84.5 173.6-127.4 320.9-127.4 18.3-0.3 36.5 12 42.8 30.2 6.2 18 0.3 38-14.8 49.8-11.1 8.8-89.6 74.7-77 166.5 34.6-39 90.6-74.1 176.7-84 24.4-2.9 46.6 14.7 49.5 39.2 1.4 12.3-2.3 24-9.4 33-1 2.5-1.9 5.3-2.7 7.5-1.7 4.7-3.2 8.5-4 10.1-6 12.8-11.2 24.4-13.7 36.5-5 23.9-4.3 51.7 2 82.5 1.2 5.9 2.5 11.7 4 17.5v0.1c2.1 8.3 4.3 16.6 6.5 24.8 6.1 22.8 12.4 46.3 15.7 71.5 22.4 169-98.4 346-269.3 394.6-33 9.4-67.4 14.1-102 14.1zM260.2 411.9c-21.7 48-32.1 105.4-32.6 152.6-0.9 78.2 26.3 154.4 74.5 209.2 52.4 59.5 131.5 95 211.8 95 26.4 0 52.5-3.6 77.6-10.7 129.9-36.9 221.9-170.1 205.1-296.8-2.6-19.4-7.9-39.2-13.5-60.1-2.4-8.8-4.7-17.6-6.9-26.5-1.7-7-3.4-14.1-4.8-21.1-8.5-41.6-9.3-80.5-2.5-115.6-60.9 31.4-67.3 81.9-67.3 82.5-2 18.5-15.3 33.8-33.2 38.4-18 4.6-37-2.3-47.7-17.5-74.7-105.7-56.5-205.5-14.9-277.8-64.8 13.4-113.7 41.1-146.1 82.5-77 98.5-40.7 248.2-40.3 249.7 6 23.9-8.5 48.2-32.4 54.3-19.3 4.9-38.8-3.5-48.9-19.6-1.5-1.3-3.1-2.7-4.7-4-4.8-4.1-9.4-8-13.4-12.7-7.8-9.4-15.4-19.9-23.2-32.2-12.6-19.8-24.6-42.4-36.6-69.2 0.1-0.1 0-0.3 0-0.4z m72.6 105.9z m515-202.4z m0.1 0s-0.1 0 0 0c-0.1 0 0 0 0 0z m0 0z m0.1 0z m0.1 0z m0 0z"/></svg><span class="rail-tip" aria-hidden="true">热搜</span></button>
-      <button data-desk-view="brief" type="button" aria-label="每日简报"><svg class="ico ico-brief" viewBox="0 0 1024 1024" fill="currentColor" aria-hidden="true"><path d="M832.9 435.7H631.3c-69.1 0-125.3-56.2-125.3-125.4V128.8c0-24.7 20-44.8 44.8-44.8s44.8 20.1 44.8 44.8v181.5c0 19.7 16 35.8 35.8 35.8H833c24.7 0 44.8 20.1 44.8 44.8-0.1 24.7-20.1 44.8-44.9 44.8zM671.7 597.9H349.2c-24.7 0-44.8-20.1-44.8-44.8 0-24.7 20.1-44.8 44.8-44.8h322.5c24.7 0 44.8 20.1 44.8 44.8 0 24.7-20.1 44.8-44.8 44.8zM671.7 770.3H349.2c-24.7 0-44.8-20.1-44.8-44.8s20.1-44.8 44.8-44.8h322.5c24.7 0 44.8 20.1 44.8 44.8s-20.1 44.8-44.8 44.8z"/><path d="M793.2 959.7H227.7c-68.9 0-124.9-56-124.9-124.9v-646c0-68.9 56-124.9 124.9-124.9h365.1c30.8 0 60.4 11.3 83.4 31.9l200.3 179.5c26.4 23.7 41.5 57.6 41.5 93v466.5c0 68.9-56 124.9-124.8 124.9zM227.7 153.5c-19.5 0-35.3 15.8-35.3 35.3v646.1c0 19.5 15.8 35.3 35.3 35.3h565.4c19.5 0 35.3-15.8 35.3-35.3V368.3c0-10-4.3-19.6-11.7-26.3L616.4 162.5c-6.5-5.8-14.9-9-23.6-9H227.7z"/></svg><span class="rail-tip" aria-hidden="true">每日简报</span></button>
-      <button data-desk-view="favorites" type="button" aria-label="收藏"><svg class="ico ico-fav" viewBox="0 0 1024 1024" fill="currentColor" aria-hidden="true"><path d="M722 927.3c-14.8 0-29.6-3.6-43.3-10.8l-162-85.2c-2.3-1.2-5.1-1.2-7.4 0l-162 85.2c-31.6 16.6-69.1 13.9-97.9-7.1-28.8-21-43-55.8-36.9-90.9l30.9-180.4c0.5-2.6-0.4-5.2-2.3-7L110 503.3c-25.5-24.9-34.5-61.4-23.5-95.3s39.8-58.2 75-63.3l181.2-26.3c2.6-0.4 4.8-2 5.9-4.3l81-164.1c15.8-32 47.7-51.8 83.4-51.8 35.6 0 67.6 19.9 83.3 51.8l81 164.1c1.2 2.3 3.4 4 6 4.3l181.1 26.3c35.3 5.1 64 29.4 75 63.3s2 70.4-23.5 95.3l-131 127.8c-1.9 1.8-2.7 4.4-2.3 7l30.9 180.4c6 35.1-8.2 70-37 90.9-16.2 11.8-35.3 17.9-54.5 17.9z m-209-182c14.9 0 29.7 3.6 43.3 10.7l162 85.2c1.1 0.6 4.3 2.3 8.3-0.6 2.6-1.9 3.7-4.5 3.1-7.7l-30.9-180.4c-5.2-30.2 4.8-60.9 26.7-82.3l131.1-127.8c2.3-2.3 3-5 2-8.1-1.5-4.7-5.2-5.2-6.4-5.4l-181.1-26.3c-30.3-4.4-56.5-23.4-70-50.9l-81-164.1c-0.5-1.1-2.2-4.4-7.1-4.4-4.9 0-6.6 3.3-7.1 4.4l-81 164.1c-13.5 27.4-39.7 46.5-70 50.8l-181.2 26.3c-3.2 0.5-5.4 2.3-6.4 5.4-1.5 4.7 1.1 7.2 2 8.1l131.1 127.8c21.9 21.4 31.9 52.1 26.7 82.3l-30.9 180.4c-0.2 1.2-0.9 4.8 3.1 7.7 2.6 1.9 5.4 2.1 8.3 0.6l162-85.2c13.7-7 28.5-10.6 43.4-10.6z"/></svg><span class="rail-tip" aria-hidden="true">收藏</span></button>
-    </nav>
-    <div class="rail-sep" aria-hidden="true"></div>
-    <div class="top-act">
-      <a class="icon-btn settings-entry" id="settingsEntry" href="#/settings" aria-label="设置"><svg class="ico ico-settings" viewBox="0 0 1024 1024" fill="currentColor" aria-hidden="true"><path d="M547.4 926.1h-67.2c-44 0-81.9-32.8-88.2-76.3l-3.1-21.2c-0.3-2.2-1.7-3.9-3.8-4.8-2.9-1.2-5.2-1-7 0.3L362 836.3c-35.3 26.6-85.4 23.1-116.7-8.1L198.1 781c-31.2-31.2-34.7-81.4-8.1-116.7l12-15.9c1.3-1.7 1.6-4 0.7-6.1 0-0.1-0.8-2-0.9-2.1-0.8-2-2.6-3.4-4.7-3.7l-19.9-2.8c-43.8-6.1-76.8-44.1-76.8-88.2v-66.8c0-44.2 33-82.1 76.7-88.2l19.7-2.8c2.1-0.3 3.9-1.7 4.7-3.7 0.1-0.2 0.8-1.9 0.8-2 0.9-2.1 0.6-4.4-0.7-6.1l-12.1-16.1c-26.6-35.3-23.1-85.5 8.1-116.7L245 196c31.2-31.2 81.4-34.7 116.6-8.1l16 12.1c1.7 1.3 4 1.5 6.1 0.7 0.1-0.1 1.9-0.8 2-0.8 1.9-0.8 3.3-2.6 3.6-4.7l2.8-20.1c6.1-43.8 44-76.7 88.2-76.7h66.8c44.2 0 82.1 33 88.2 76.7l2.8 20.1c0.3 2.1 1.7 3.9 3.8 4.7 0.1 0.1 1.9 0.8 2 0.8 1.9 0.8 4.2 0.5 5.9-0.7l17.2-12.9c35.1-26.3 85.2-22.7 116.3 8.4l47.5 47.5c31.1 31.1 34.7 81.1 8.4 116.3l-13.1 17.5c-1.3 1.7-1.5 4-0.6 6.1l0.8 2c0.3 0.7 2.1 2.1 4.2 2.4l21.4 3.1c43.5 6.3 76.3 44.2 76.3 88.2v67.2c0 44-32.8 81.9-76.3 88.2l-21.7 3.1c-2.1 0.3-3.9 1.7-4.8 3.8-1.1 2.7-0.9 5 0.4 6.7l13 17.4c26.3 35.2 22.7 85.2-8.4 116.3L783 828.8c-31.1 31.1-81.1 34.7-116.3 8.4l-17.4-13c-1.7-1.3-4-1.5-6.1-0.6-2.8 1.2-4.2 3-4.5 5.1l-3.1 21.2c-6.3 43.4-44.2 76.2-88.2 76.2zM381.9 740.2c11.7 0 23.4 2.3 34.5 6.9 29.4 12.3 50 38.8 54.5 69.6l3.1 21.2c0.4 3.1 3.1 5.4 6.2 5.4h67.2c3.1 0 5.8-2.3 6.2-5.4l3.1-21.3c4.5-30.8 25.1-57.3 53.8-69.3 29.6-12.4 63.2-8.3 88.3 10.4l17.4 13c2.4 1.8 6 1.6 8.2-0.6l47.5-47.5c2.2-2.2 2.4-5.7 0.6-8.2l-13-17.3c-18.8-25.1-22.8-58.7-10.6-87.8 12.2-29.2 38.8-49.8 69.5-54.2L840 552c3.1-0.4 5.4-3.1 5.4-6.2v-67.2c0-3.1-2.3-5.8-5.4-6.2l-21.4-3.1c-30.8-4.5-57.3-25.1-69.3-53.9-12.3-29.4-8.2-63 10.5-88.1l13.1-17.5c1.9-2.5 1.6-6-0.6-8.2L724.9 254c-2.2-2.2-5.8-2.4-8.2-0.6l-17.2 12.9c-25.1 18.8-58.8 22.8-87.7 10.6-30.4-12.6-51.1-39.3-55.4-70.3l-2.8-20.1c-0.4-3.1-3.1-5.4-6.3-5.4h-66.8c-3.1 0-5.8 2.3-6.2 5.4l-2.8 20.1c-4.3 31-25 57.8-54 69.8-30.7 12.9-64.4 8.7-89.5-10.3L312 254c-2.5-1.8-6-1.6-8.2 0.6l-47.2 47.2c-2.2 2.2-2.5 5.8-0.6 8.3l12.1 16c19 25.2 23.2 58.9 11 88-12.6 30.6-39.4 51.4-70.5 55.7l-19.7 2.8c-3.1 0.4-5.4 3.1-5.4 6.2v66.8c0 3.1 2.3 5.8 5.5 6.3l19.9 2.8c31 4.4 57.7 25 69.8 54 13 30.8 8.8 64.5-10.2 89.8l-12 15.9c-1.9 2.5-1.6 6.1 0.6 8.3l47.2 47.2c2.2 2.2 5.8 2.4 8.2 0.6l16.2-12.2c15.2-12 34.1-18.1 53.2-18.1z"/><path d="M514.3 664.2c-83.8 0-152-68.2-152-152.1s68.2-152 152-152 152.1 68.2 152.1 152-68.2 152.1-152.1 152.1z m0-221.3c-38.2 0-69.2 31.1-69.2 69.3s31.1 69.3 69.2 69.3c38.2 0 69.3-31.1 69.3-69.3s-31.1-69.3-69.3-69.3z"/></svg><span class="rail-tip" aria-hidden="true">设置</span></a>
-      <button class="icon-btn refresh-btn" id="btnRefresh" type="button" aria-label="刷新"><svg class="ico ico-refresh" viewBox="0 0 1024 1024" fill="currentColor" aria-hidden="true"><path d="M512.3 878.8c-201.6 0-365.5-164-365.5-365.5 0-24.7 20-44.6 44.6-44.6s44.6 20 44.6 44.6c0 152.3 123.9 276.3 276.3 276.3 86.7 0 166.7-39.5 219.4-108.4 15-19.6 43-23.3 62.6-8.3s23.3 43 8.3 62.6c-69.8 91-175.7 143.3-290.3 143.3zM833.2 557.9c-24.7 0-44.6-20-44.6-44.6 0-152.4-123.9-276.3-276.3-276.3-86.3 0-166 39.2-218.8 107.6-15.1 19.5-43.1 23.1-62.6 8-19.5-15.1-23.1-43.1-8.1-62.6 69.8-90.5 175.4-142.3 289.5-142.3 201.6 0 365.6 164 365.6 365.6-0.1 24.6-20 44.6-44.7 44.6z"/><path d="M833.2 599.6c-11.4 0-22.8-4.4-31.6-13.1l-80.8-80.8c-12.8-12.8-16.6-32-9.7-48.6 6.9-16.7 23.2-27.6 41.2-27.6H914c18.1 0 34.3 10.9 41.2 27.6 6.9 16.7 3.1 35.9-9.7 48.6l-80.8 80.8c-8.7 8.7-20.1 13.1-31.5 13.1zM272.2 598.3H110.5c-18.1 0-34.3-10.9-41.2-27.6-6.9-16.7-3.1-35.9 9.7-48.6l80.8-80.8c8.4-8.4 19.7-13.1 31.6-13.1 11.8 0 23.2 4.7 31.6 13.1l80.8 80.8c12.8 12.8 16.6 32 9.7 48.6s-23.2 27.6-41.3 27.6z"/></svg><span class="rail-tip" aria-hidden="true">刷新</span></button>
-      <button class="icon-btn" id="btnSearch" type="button" aria-label="搜索与最近看过"><svg class="ico ico-search" viewBox="0 0 1024 1024" fill="currentColor" aria-hidden="true"><path d="M475.3 856.9C266 856.9 95.7 686.7 95.7 477.4S266 97.9 475.3 97.9s379.5 170.2 379.5 379.5-170.3 379.5-379.5 379.5z m0-675.9c-163.4 0-296.4 133-296.4 296.4s133 296.4 296.4 296.4c163.4 0 296.4-132.9 296.4-296.4S638.7 181 475.3 181z"/><path d="M475.3 696.1c-120.6 0-218.7-98.1-218.7-218.7 0-23 18.6-41.6 41.6-41.6s41.6 18.6 41.6 41.6c0 74.8 60.8 135.6 135.6 135.6 23 0 41.6 18.6 41.6 41.6-0.2 22.9-18.8 41.5-41.7 41.5zM885.6 919.7c-10.2 0-20.5-3.7-28.5-11.3L695.3 756.2c-16.7-15.7-17.5-42-1.8-58.8 15.8-16.7 42.1-17.5 58.8-1.8l161.9 152.2c16.7 15.7 17.5 42 1.8 58.8-8.3 8.7-19.3 13.1-30.4 13.1z"/></svg><span class="rail-tip" aria-hidden="true">搜索与最近看过</span></button>
+  <div class="nav-backdrop" id="navBackdrop" aria-hidden="true"></div>
+  <!-- 左栏：桌面三栏 232px 可折叠导航树 / 平板 768–1023px 顶部抽屉呼出 -->
+  <aside class="pane-nav" id="paneNav" aria-label="导航与订阅树">
+    <div class="nav-top">
+      <button type="button" class="brand" id="chBtn" aria-label="拾光资讯" title="拾光资讯">
+        <span class="brand-mark" aria-hidden="true">拾</span>
+        <span class="brand-site sh">拾光资讯</span>
+      </button>
+      <div class="nav-tools">
+        <button type="button" class="icon-btn theme-btn" id="btnTheme" aria-label="切换浅色 / 护眼 / 深色主题" title="切换主题（浅色 / 护眼 / 深色）"><svg class="ico ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+        <a class="icon-btn" id="navSubsBtn" href="#/subscriptions" aria-label="订阅管理" title="订阅管理"><svg class="ico ico-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg></a>
+        <button type="button" class="icon-btn" id="btnCollapseNav" aria-label="收起侧栏" title="收起侧栏"><svg class="ico ico-panelLeft" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/></svg></button>
+      </div>
     </div>
-  </header>
-  <div class="preview-note" id="previewNote" hidden><span></span><button type="button" aria-label="关闭说明"><svg class="ico ico-close" viewBox="0 0 1024 1024" fill="currentColor" aria-hidden="true"><path d="M806.2 281.8L281.9 806.2c-17.5 17.5-46 17.5-63.6 0-17.5-17.5-17.5-46 0-63.6l524.3-524.3c17.5-17.5 46-17.5 63.6 0s17.6 46 0 63.5z"/><path d="M806.2 806.2c-17.5 17.5-46 17.5-63.6 0L218.3 281.8c-17.5-17.5-17.5-46 0-63.6s46-17.5 63.6 0l524.3 524.3c17.6 17.7 17.6 46.1 0 63.7z"/></svg></button></div>
-  <div class="views">
-    <section class="view on" id="view-channels"><div id="channelRoot" class="feed-root"><nav class="chips ch-bar" id="chBar" aria-label="频道切换"></nav></div></section>
-    <section class="view" id="view-blogger">
-      <div class="sub">
-        <div class="chips" id="platChips" role="group" aria-label="平台筛选"></div>
-        <header id="blProfile" hidden></header>
-        <div id="bloggerList"><div id="blRows"></div><div class="bl-foot" id="blFoot"></div></div>
+    <div class="nav-scroll">
+      <nav class="desk-nav nav-group" aria-label="主导航">
+        <button class="nav-item on" data-desk-view="channels" type="button" aria-label="全部"><svg class="ico ico-all" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg><span class="txt">全部</span><span class="cnt" id="navAllUnread"></span></button>
+        <button class="nav-item" data-desk-view="blogger" type="button" aria-label="博主"><svg class="ico ico-blogger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="txt">博主</span><span class="cnt" id="navBloggerUnread"></span></button>
+        <button class="nav-item" data-desk-view="brief" type="button" aria-label="每日简报"><svg class="ico ico-brief" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg><span class="txt">每日简报</span><span class="cnt" id="navBriefDate"></span></button>
+        <button class="nav-item" data-desk-view="hot" type="button" aria-label="热搜榜"><svg class="ico ico-hot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><span class="txt">热搜榜</span></button>
+        <button class="nav-item" data-desk-view="favorites" type="button" aria-label="收藏"><svg class="ico ico-fav" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span class="txt">收藏</span><span class="cnt" id="navFavCount"></span></button>
+      </nav>
+      <div class="nav-group" id="navChannelsGroup">
+        <div class="nav-label"><span>频道</span><span id="navChannelTotal">5</span></div>
+        <div id="navChannelTree" role="list"></div>
       </div>
-    </section>
-    <section class="view" id="view-hot">
-      <div class="sub" id="hotSub">
-        <div id="hotHost"></div>
+      <div class="nav-group" id="navBloggersGroup">
+        <div class="nav-label"><span>博主平台</span><span id="navBloggerTotal">7</span></div>
+        <div id="navBloggerTree" role="list"></div>
       </div>
-    </section>
-    <!-- 收藏 / 搜索 / 每日简报由 web-v11/features/*.js 通过 Rebang.register 接管 -->
-    <section class="view" id="view-favorites"></section>
-    <section class="view" id="view-brief" aria-label="每日简报"></section>
-  </div>
-  <nav class="tabbar" aria-label="底栏">
-    <button class="on" data-view="channels" type="button"><svg class="ico ico-channel" viewBox="0 0 1024 1024" fill="currentColor" aria-hidden="true"><path d="M801.2 926.5c-21.4 0-42.8-5.7-62.3-17.1l-118.6-69.3c-10.5-6.2-23.6-6.2-34.1 0l-118.6 69.3c-38.6 22.6-84.9 22.8-123.7 0.5s-62-62.3-62-107V297.4c0-24.7 20-44.8 44.8-44.8 24.7 0 44.8 20 44.8 44.8v505.5c0 17.7 11.9 26.4 17 29.3 5.1 2.9 18.6 8.8 33.9-0.1L541 762.8c38.4-22.5 86.1-22.5 124.6 0l118.6 69.3c15.2 8.9 28.8 3.1 33.9 0.1 5.1-2.9 17-11.7 17-29.3V221.4c0-18.7-15.2-33.8-33.8-33.8H326.7c-24.7 0-44.8-20-44.8-44.8S302 98 326.7 98h474.5c68 0 123.4 55.4 123.4 123.4v581.5c0 44.7-23.2 84.8-62 107-19.3 11.1-40.4 16.6-61.4 16.6z"/><path d="M326.7 475h-179c-24.7 0-44.8-20-44.8-44.8V221.4c0-68 55.4-123.4 123.4-123.4h100.3c24.7 0 44.8 20 44.8 44.8s-20 44.8-44.8 44.8H226.3c-18.7 0-33.8 15.2-33.8 33.8v164.1h134.2c24.7 0 44.8 20 44.8 44.8 0 24.7-20.1 44.7-44.8 44.7zM736 475H467.7c-24.7 0-44.8-20-44.8-44.8 0-24.7 20-44.8 44.8-44.8H736c24.7 0 44.8 20 44.8 44.8 0 24.8-20 44.8-44.8 44.8zM603.2 626.3H467.7c-24.7 0-44.8-20-44.8-44.8s20-44.8 44.8-44.8h135.6c24.7 0 44.8 20 44.8 44.8s-20.1 44.8-44.9 44.8z"/></svg><b>频道</b></button>
-    <button data-view="blogger" type="button"><svg class="ico ico-blogger" viewBox="0 0 1024 1024" fill="currentColor" aria-hidden="true"><path d="M399 516.1c-114.3 0-207.3-93-207.3-207.3 0-114.3 93-207.3 207.3-207.3s207.3 93 207.3 207.3c0 114.3-93 207.3-207.3 207.3z m0-324.7c-64.7 0-117.4 52.7-117.4 117.4S334.3 426.2 399 426.2c64.8 0 117.4-52.7 117.4-117.4S463.7 191.4 399 191.4zM608.2 920.8H189.8c-36.6 0-71.3-15.8-95.3-43.5-24-27.6-34.8-64.2-29.6-100.4l17.2-121c8.8-61.8 62.5-108.4 124.9-108.4h384c62.4 0 116.1 46.6 124.9 108.4l17.2 121c5.1 36.2-5.7 72.8-29.6 100.4-24 27.7-58.7 43.5-95.3 43.5zM206.9 637.4c-17.9 0-33.4 13.4-35.9 31.2l-17.2 121c-2 14.2 4.5 24.2 8.5 28.9 4 4.7 13 12.5 27.4 12.5h418.5c14.4 0 23.3-7.8 27.4-12.5 4-4.7 10.5-14.6 8.5-28.9l-17.2-121c-2.5-17.8-17.9-31.2-35.9-31.2H206.9z m-97.5 145.8h0.2-0.2z"/><path d="M670.2 510.3c-19.7 0-37.8-13.1-43.3-33-6.6-23.9 7.4-48.7 31.4-55.3 50.7-14 86.1-60.5 86.1-113.2 0-55.6-39.5-104-93.8-115-24.3-5-40-28.7-35.1-53 5-24.3 28.6-40 53-35.1 96 19.6 165.7 105 165.7 203.1 0 93-62.6 175.2-152.1 199.8-3.9 1.2-8 1.7-11.9 1.7zM836.2 920.8h-35.9c-24.8 0-44.9-20.1-44.9-44.9 0-24.8 20.1-44.9 44.9-44.9h35.9c14.4 0 23.3-7.8 27.4-12.5 4.1-4.7 10.6-14.6 8.5-28.9l-17.2-121c-2.5-17.8-17.9-31.2-35.9-31.2h-21.6c-24.8 0-44.9-20.1-44.9-44.9s20.1-44.9 44.9-44.9H819c62.4 0 116.1 46.6 124.9 108.4l17.2 121c5.1 36.2-5.7 72.8-29.6 100.4-24 27.6-58.7 43.4-95.3 43.4z"/></svg><b>博主</b></button>
-    <button data-view="brief" type="button"><svg class="ico ico-brief" viewBox="0 0 1024 1024" fill="currentColor" aria-hidden="true"><path d="M832.9 435.7H631.3c-69.1 0-125.3-56.2-125.3-125.4V128.8c0-24.7 20-44.8 44.8-44.8s44.8 20.1 44.8 44.8v181.5c0 19.7 16 35.8 35.8 35.8H833c24.7 0 44.8 20.1 44.8 44.8-0.1 24.7-20.1 44.8-44.9 44.8zM671.7 597.9H349.2c-24.7 0-44.8-20.1-44.8-44.8 0-24.7 20.1-44.8 44.8-44.8h322.5c24.7 0 44.8 20.1 44.8 44.8 0 24.7-20.1 44.8-44.8 44.8zM671.7 770.3H349.2c-24.7 0-44.8-20.1-44.8-44.8s20.1-44.8 44.8-44.8h322.5c24.7 0 44.8 20.1 44.8 44.8s-20.1 44.8-44.8 44.8z"/><path d="M793.2 959.7H227.7c-68.9 0-124.9-56-124.9-124.9v-646c0-68.9 56-124.9 124.9-124.9h365.1c30.8 0 60.4 11.3 83.4 31.9l200.3 179.5c26.4 23.7 41.5 57.6 41.5 93v466.5c0 68.9-56 124.9-124.8 124.9zM227.7 153.5c-19.5 0-35.3 15.8-35.3 35.3v646.1c0 19.5 15.8 35.3 35.3 35.3h565.4c19.5 0 35.3-15.8 35.3-35.3V368.3c0-10-4.3-19.6-11.7-26.3L616.4 162.5c-6.5-5.8-14.9-9-23.6-9H227.7z"/></svg><b>简报</b></button>
-    <button data-view="hot" type="button"><svg class="ico ico-hot" viewBox="0 0 1024 1024" fill="currentColor" aria-hidden="true"><path d="M513.8 958.1c-105.5 0-209.8-46.9-278.9-125.3-62.6-71.1-97.9-169.2-96.8-269.2 0.9-87.2 28.1-206.4 101.6-279.2 11.2-11.1 27.4-15.5 42.6-11.5 15.2 3.9 27.3 15.6 31.7 30.7 3.6 12.4 8 24.6 12.5 36.2 8.1-49.2 26.1-101.8 62.1-148.2 65.7-84.5 173.6-127.4 320.9-127.4 18.3-0.3 36.5 12 42.8 30.2 6.2 18 0.3 38-14.8 49.8-11.1 8.8-89.6 74.7-77 166.5 34.6-39 90.6-74.1 176.7-84 24.4-2.9 46.6 14.7 49.5 39.2 1.4 12.3-2.3 24-9.4 33-1 2.5-1.9 5.3-2.7 7.5-1.7 4.7-3.2 8.5-4 10.1-6 12.8-11.2 24.4-13.7 36.5-5 23.9-4.3 51.7 2 82.5 1.2 5.9 2.5 11.7 4 17.5v0.1c2.1 8.3 4.3 16.6 6.5 24.8 6.1 22.8 12.4 46.3 15.7 71.5 22.4 169-98.4 346-269.3 394.6-33 9.4-67.4 14.1-102 14.1zM260.2 411.9c-21.7 48-32.1 105.4-32.6 152.6-0.9 78.2 26.3 154.4 74.5 209.2 52.4 59.5 131.5 95 211.8 95 26.4 0 52.5-3.6 77.6-10.7 129.9-36.9 221.9-170.1 205.1-296.8-2.6-19.4-7.9-39.2-13.5-60.1-2.4-8.8-4.7-17.6-6.9-26.5-1.7-7-3.4-14.1-4.8-21.1-8.5-41.6-9.3-80.5-2.5-115.6-60.9 31.4-67.3 81.9-67.3 82.5-2 18.5-15.3 33.8-33.2 38.4-18 4.6-37-2.3-47.7-17.5-74.7-105.7-56.5-205.5-14.9-277.8-64.8 13.4-113.7 41.1-146.1 82.5-77 98.5-40.7 248.2-40.3 249.7 6 23.9-8.5 48.2-32.4 54.3-19.3 4.9-38.8-3.5-48.9-19.6-1.5-1.3-3.1-2.7-4.7-4-4.8-4.1-9.4-8-13.4-12.7-7.8-9.4-15.4-19.9-23.2-32.2-12.6-19.8-24.6-42.4-36.6-69.2 0.1-0.1 0-0.3 0-0.4z m72.6 105.9z m515-202.4z m0.1 0s-0.1 0 0 0c-0.1 0 0 0 0 0z m0 0z m0.1 0z m0.1 0z m0 0z"/></svg><b>热搜</b></button>
-    <button data-view="favorites" type="button"><svg class="ico ico-fav" viewBox="0 0 1024 1024" fill="currentColor" aria-hidden="true"><path d="M722 927.3c-14.8 0-29.6-3.6-43.3-10.8l-162-85.2c-2.3-1.2-5.1-1.2-7.4 0l-162 85.2c-31.6 16.6-69.1 13.9-97.9-7.1-28.8-21-43-55.8-36.9-90.9l30.9-180.4c0.5-2.6-0.4-5.2-2.3-7L110 503.3c-25.5-24.9-34.5-61.4-23.5-95.3s39.8-58.2 75-63.3l181.2-26.3c2.6-0.4 4.8-2 5.9-4.3l81-164.1c15.8-32 47.7-51.8 83.4-51.8 35.6 0 67.6 19.9 83.3 51.8l81 164.1c1.2 2.3 3.4 4 6 4.3l181.1 26.3c35.3 5.1 64 29.4 75 63.3s2 70.4-23.5 95.3l-131 127.8c-1.9 1.8-2.7 4.4-2.3 7l30.9 180.4c6 35.1-8.2 70-37 90.9-16.2 11.8-35.3 17.9-54.5 17.9z m-209-182c14.9 0 29.7 3.6 43.3 10.7l162 85.2c1.1 0.6 4.3 2.3 8.3-0.6 2.6-1.9 3.7-4.5 3.1-7.7l-30.9-180.4c-5.2-30.2 4.8-60.9 26.7-82.3l131.1-127.8c2.3-2.3 3-5 2-8.1-1.5-4.7-5.2-5.2-6.4-5.4l-181.1-26.3c-30.3-4.4-56.5-23.4-70-50.9l-81-164.1c-0.5-1.1-2.2-4.4-7.1-4.4-4.9 0-6.6 3.3-7.1 4.4l-81 164.1c-13.5 27.4-39.7 46.5-70 50.8l-181.2 26.3c-3.2 0.5-5.4 2.3-6.4 5.4-1.5 4.7 1.1 7.2 2 8.1l131.1 127.8c21.9 21.4 31.9 52.1 26.7 82.3l-30.9 180.4c-0.2 1.2-0.9 4.8 3.1 7.7 2.6 1.9 5.4 2.1 8.3 0.6l162-85.2c13.7-7 28.5-10.6 43.4-10.6z"/></svg><b>收藏</b></button>
-  </nav>
+    </div>
+    <div class="nav-foot">
+      <a class="nav-foot-link" id="navHealthFoot" href="#/subscriptions">
+        <span class="health-pill"><span class="h-dot" aria-hidden="true"></span><span>订阅管理</span></span>
+        <span class="h-warn" id="navHealthSummary">只读状态</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- 中栏：紧凑无重卡列表流（桌面默认 344px、300–420px 可拖拽；手机单列全宽） -->
+  <section class="pane-list" id="paneList" aria-label="资讯列表">
+    <div class="pane-resizer" id="paneResizer" role="separator" aria-orientation="vertical" aria-label="拖拽调整列表栏宽度" aria-valuemin="300" aria-valuemax="420" aria-valuenow="344" tabindex="0"></div>
+    <div class="ptr" id="ptr" hidden><span class="ptr-ico" aria-hidden="true"></span><span class="ptr-txt">下拉刷新</span></div>
+    <header class="top list-chrome" id="top">
+      <div class="list-head">
+        <div class="list-search-row">
+          <button type="button" class="icon-btn nav-expand-btn" id="btnExpandNav" aria-label="打开导航侧栏" title="打开导航侧栏"><svg class="ico ico-panelOpen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/></svg></button>
+          <button type="button" class="search-trigger" id="btnSearch" aria-label="搜索与最近看过"><svg class="ico ico-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span class="ph">搜索文章、来源、日期…</span></button>
+          <div class="top-act">
+            <button type="button" class="icon-btn theme-mob-btn" id="btnThemeMob" aria-label="切换浅色 / 护眼 / 深色主题" title="切换主题"><svg class="ico ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+            <a class="icon-btn settings-entry" id="settingsEntry" href="#/settings" aria-label="设置"><svg class="ico ico-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg></a>
+          </div>
+        </div>
+        <div class="list-tabs" id="listTabs">
+          <div class="tab-links" role="tablist" aria-label="阅读筛选">
+            <button type="button" class="tab-link active" data-read-filter="all" role="tab" aria-selected="true">最新</button>
+            <button type="button" class="tab-link" data-read-filter="unread" role="tab" aria-selected="false">未读<span class="num" id="unreadTabCount">0</span></button>
+          </div>
+          <div class="list-acts">
+            <button class="icon-btn refresh-btn" id="btnRefresh" type="button" aria-label="刷新" title="刷新"><svg class="ico ico-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button>
+            <button class="icon-btn" id="btnMarkAllRead" type="button" aria-label="全部标为已读" title="全部标为已读"><svg class="ico ico-checkAll" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div class="list-subbar" id="listSubbar">
+        <div class="subbar-l"><h1 class="chname sh-off" id="chName">频道</h1><span class="subbar-stat" id="listStat"></span></div>
+        <span class="subbar-time" id="listUpdated"></span>
+      </div>
+    </header>
+    <div class="preview-note" id="previewNote" hidden><span></span><button type="button" aria-label="关闭说明"><svg class="ico ico-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+    <div class="views">
+      <section class="view on" id="view-channels"><div id="channelRoot" class="feed-root"><nav class="chips ch-bar" id="chBar" aria-label="频道切换"></nav></div></section>
+      <section class="view" id="view-blogger">
+        <div class="sub">
+          <div class="chips" id="platChips" role="group" aria-label="平台筛选"></div>
+          <header id="blProfile" hidden></header>
+          <div id="bloggerList"><div id="blRows"></div><div class="bl-foot" id="blFoot"></div></div>
+        </div>
+      </section>
+      <section class="view" id="view-hot">
+        <div class="sub" id="hotSub">
+          <div id="hotHost"></div>
+        </div>
+      </section>
+      <!-- 收藏 / 搜索 / 每日简报由 web-v11/features/*.js 通过 Rebang.register 接管 -->
+      <section class="view" id="view-favorites"></section>
+      <section class="view" id="view-brief" aria-label="每日简报"></section>
+    </div>
+    <nav class="tabbar" aria-label="底栏">
+      <button class="on" data-view="channels" type="button"><svg class="ico ico-channel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg><b>频道</b></button>
+      <button data-view="blogger" type="button"><svg class="ico ico-blogger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><b>博主</b></button>
+      <button data-view="brief" type="button"><svg class="ico ico-brief" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg><b>简报</b></button>
+      <button data-view="hot" type="button"><svg class="ico ico-hot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><b>热搜</b></button>
+      <button data-view="favorites" type="button"><svg class="ico ico-fav" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><b>收藏</b></button>
+    </nav>
+  </section>
+
+  <!-- 右栏：桌面/平板书页阅读区（原地打开文章，不遮中栏）；手机点击文章时全屏呈现 -->
+  <main class="pane-reader" id="readerPane" aria-label="正文阅读">
+    <div class="article-view" id="articleView">
+      <div class="article-bar" id="artBar">
+        <button type="button" class="rb back" id="btnBack" aria-label="返回"><svg class="ico ico-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span id="tgBackText" hidden>返回电报</span></button>
+        <div class="ttl" id="artCh" aria-hidden="true"></div><h2 class="sr-only" id="articleTitle"></h2>
+        <a class="rb art-orig-link" id="btnArtOrig" href="#" target="_blank" rel="noopener noreferrer" aria-label="打开原网页" title="打开原网页" hidden><svg class="ico ico-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a>
+        <button type="button" class="rb" id="btnArtMore" aria-label="更多"><svg class="ico ico-more" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
+        <button type="button" class="rb" id="btnArtClose" aria-label="关闭详情"><svg class="ico ico-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+      <div class="article-body" id="articleBody"></div>
+      <div class="toc-anchor" id="artToc" hidden>
+        <div class="toc-panel" id="tocPanel" role="dialog" aria-label="文章目录" hidden>
+          <div class="toc-head">
+            <div class="toc-head-l">
+              <span class="toc-title">文章目录</span>
+              <span class="toc-total" id="tocTotal"></span>
+            </div>
+            <button type="button" class="toc-close" id="tocClose" aria-label="关闭目录"><svg class="ico ico-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+          </div>
+          <nav class="toc-list" id="tocList" aria-label="章节列表"></nav>
+          <div class="toc-foot" id="tocFoot">
+            <span class="toc-hint" id="tocHint">点击章节跳转</span>
+            <span class="toc-pos" id="tocPos"></span>
+          </div>
+        </div>
+        <button type="button" class="toc-fab" id="tocBtn" aria-expanded="false" aria-controls="tocPanel" aria-label="文章目录"><svg class="ico ico-rows" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></svg><span class="toc-fab-lbl">目录</span><span class="toc-fab-n" id="tocBtnN"></span></button>
+      </div>
+      <div class="d-dock" id="dDock">
+        <div class="d-bar" id="dBar" role="toolbar" aria-label="正文操作">
+          <nav class="art-nav" id="artNav" aria-label="同一列表里的上一条 / 下一条" hidden></nav>
+          <span class="d-bar-sep" id="dBarSep" aria-hidden="true" hidden></span>
+          <div class="d-bar-acts">
+            <button type="button" id="dFont" aria-label="字号"><span class="aa" aria-hidden="true">Aa</span></button>
+            <button type="button" id="dFav" aria-label="收藏" aria-pressed="false"><svg class="ico ico-fav" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+            <button type="button" id="dShare" aria-label="分享"><svg class="ico ico-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></svg></button>
+            <button type="button" id="dCmt" aria-label="评论"><svg class="ico ico-comment" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg><em id="dCmtN">评论</em></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="reader-empty" id="readerEmpty">
+      <div class="reader-empty-inner">
+        <svg class="ico reader-empty-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        <h2 class="reader-empty-title">从左侧挑一篇，在这里展开书页</h2>
+        <p class="reader-empty-desc" id="readerEmptyDesc">阅读进度与已读状态仅保存在本机浏览器。</p>
+        <button type="button" class="btn-start" id="btnStartReading">开始读第一篇 →</button>
+      </div>
+    </div>
+  </main>
+
+  <div class="article-backdrop" id="articleBackdrop" aria-hidden="true"></div>
   <div class="overlay" id="search-panel" role="dialog" aria-label="搜索与最近看过"></div>
   <dialog class="health-view" id="healthView" aria-labelledby="healthTitle" data-page="settings">
     <header class="health-bar">
-      <button type="button" class="rb" id="healthBack" aria-label="返回"><svg class="ico ico-back" viewBox="0 0 1024 1024" fill="currentColor" aria-hidden="true"><path d="M872.4 556.6s-0.1 0 0 0l-719.9-0.6c-24.6 0-44.6-20-44.6-44.7 0-24.6 20-44.6 44.6-44.6l719.8 0.7c24.6 0 44.6 20 44.6 44.7 0.1 24.6-19.9 44.5-44.5 44.5z"/><path d="M456.8 924.1c-11.4 0-22.8-4.4-31.5-13.1L167.7 653.5c-78.4-78.4-78.4-205.9 0-284.3l257.5-257.5c17.4-17.4 45.7-17.4 63.1 0s17.4 45.7 0 63.1L230.8 432.3c-43.6 43.6-43.6 114.5 0 158.1l257.5 257.5c17.4 17.4 17.4 45.7 0 63.1-8.6 8.7-20.1 13.1-31.5 13.1z"/></svg></button>
+      <button type="button" class="rb" id="healthBack" aria-label="返回"><svg class="ico ico-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></button>
       <div><h1 id="healthTitle" class="sh-off">设置</h1><p id="healthStamp" hidden></p></div>
     </header>
     <div class="health-body" id="healthBody" role="region" aria-labelledby="healthTitle" tabindex="0"></div>
   </dialog>
-  <div class="article-view" id="articleView">
-    <div class="article-bar" id="artBar">
-      <button type="button" class="rb back" id="btnBack" aria-label="返回"><svg class="ico ico-back" viewBox="0 0 1024 1024" fill="currentColor" aria-hidden="true"><path d="M872.4 556.6s-0.1 0 0 0l-719.9-0.6c-24.6 0-44.6-20-44.6-44.7 0-24.6 20-44.6 44.6-44.6l719.8 0.7c24.6 0 44.6 20 44.6 44.7 0.1 24.6-19.9 44.5-44.5 44.5z"/><path d="M456.8 924.1c-11.4 0-22.8-4.4-31.5-13.1L167.7 653.5c-78.4-78.4-78.4-205.9 0-284.3l257.5-257.5c17.4-17.4 45.7-17.4 63.1 0s17.4 45.7 0 63.1L230.8 432.3c-43.6 43.6-43.6 114.5 0 158.1l257.5 257.5c17.4 17.4 17.4 45.7 0 63.1-8.6 8.7-20.1 13.1-31.5 13.1z"/></svg><span id="tgBackText" hidden>返回电报</span></button>
-      <div class="ttl" id="artCh" aria-hidden="true"></div><h2 class="sr-only" id="articleTitle"></h2>
-      <button type="button" class="rb" id="btnArtMore" aria-label="更多"><svg class="ico ico-more" viewBox="0 0 1024 1024" fill="currentColor" aria-hidden="true"><path d="M507.7 512.9m-75.7 0a75.7 75.7 0 1 0 151.4 0 75.7 75.7 0 1 0-151.4 0Z"/><path d="M201.3 512.9m-75.7 0a75.7 75.7 0 1 0 151.4 0 75.7 75.7 0 1 0-151.4 0Z"/><path d="M812.3 512.9m-75.7 0a75.7 75.7 0 1 0 151.4 0 75.7 75.7 0 1 0-151.4 0Z"/></svg></button>
-      <button type="button" class="rb" id="btnArtClose" aria-label="关闭详情"><svg class="ico ico-close" viewBox="0 0 1024 1024" fill="currentColor" aria-hidden="true"><path d="M806.2 281.8L281.9 806.2c-17.5 17.5-46 17.5-63.6 0-17.5-17.5-17.5-46 0-63.6l524.3-524.3c17.5-17.5 46-17.5 63.6 0s17.6 46 0 63.5z"/><path d="M806.2 806.2c-17.5 17.5-46 17.5-63.6 0L218.3 281.8c-17.5-17.5-17.5-46 0-63.6s46-17.5 63.6 0l524.3 524.3c17.6 17.7 17.6 46.1 0 63.7z"/></svg></button>
-    </div>
-    <div class="article-body" id="articleBody"></div>
-    <div class="toc-anchor" id="artToc" hidden>
-      <div class="toc-panel" id="tocPanel" role="dialog" aria-label="文章目录" hidden>
-        <div class="toc-head">
-          <div class="toc-head-l">
-            <span class="toc-title">文章目录</span>
-            <span class="toc-total" id="tocTotal"></span>
-          </div>
-          <button type="button" class="toc-close" id="tocClose" aria-label="关闭目录"><svg class="ico ico-close" viewBox="0 0 1024 1024" fill="currentColor" aria-hidden="true"><path d="M806.2 281.8L281.9 806.2c-17.5 17.5-46 17.5-63.6 0-17.5-17.5-17.5-46 0-63.6l524.3-524.3c17.5-17.5 46-17.5 63.6 0s17.6 46 0 63.5z"/><path d="M806.2 806.2c-17.5 17.5-46 17.5-63.6 0L218.3 281.8c-17.5-17.5-17.5-46 0-63.6s46-17.5 63.6 0l524.3 524.3c17.6 17.7 17.6 46.1 0 63.7z"/></svg></button>
-        </div>
-        <nav class="toc-list" id="tocList" aria-label="章节列表"></nav>
-        <div class="toc-foot" id="tocFoot">
-          <span class="toc-hint" id="tocHint">点击章节跳转</span>
-          <span class="toc-pos" id="tocPos"></span>
-        </div>
-      </div>
-      <button type="button" class="toc-fab" id="tocBtn" aria-expanded="false" aria-controls="tocPanel" aria-label="文章目录"><svg class="ico ico-rows" viewBox="0 0 1024 1024" fill="currentColor" aria-hidden="true"><path d="M881.8 883.1H595c-24.8 0-44.8-20.1-44.8-44.8s20.1-44.8 44.8-44.8h286.8c24.8 0 44.8 20.1 44.8 44.8s-20 44.8-44.8 44.8zM881.8 675.6H595c-24.8 0-44.8-20.1-44.8-44.8 0-24.8 20.1-44.8 44.8-44.8h286.8c24.8 0 44.8 20.1 44.8 44.8 0.1 24.7-20 44.8-44.8 44.8zM354.2 928H231.4c-73.8 0-133.9-60.1-133.9-133.9V674.9c0-73.8 60.1-133.9 133.9-133.9h122.8c73.8 0 133.9 60.1 133.9 133.9V794c0 73.9-60.1 134-133.9 134zM231.4 630.7c-24.4 0-44.2 19.8-44.2 44.2V794c0 24.4 19.8 44.2 44.2 44.2h122.8c24.4 0 44.2-19.8 44.2-44.2V674.9c0-24.4-19.8-44.2-44.2-44.2H231.4zM881.8 440.3H595c-24.8 0-44.8-20.1-44.8-44.8s20.1-44.8 44.8-44.8h286.8c24.8 0 44.8 20.1 44.8 44.8s-20 44.8-44.8 44.8zM881.8 232.8H595c-24.8 0-44.8-20.1-44.8-44.8s20.1-44.8 44.8-44.8h286.8c24.8 0 44.8 20.1 44.8 44.8s-20 44.8-44.8 44.8zM354.2 485.2H231.4c-73.8 0-133.9-60.1-133.9-133.9V232.1c0-73.8 60.1-133.9 133.9-133.9h122.8c73.8 0 133.9 60.1 133.9 133.9v119.1c0 73.9-60.1 134-133.9 134zM231.4 187.9c-24.4 0-44.2 19.8-44.2 44.2v119.1c0 24.4 19.8 44.2 44.2 44.2h122.8c24.4 0 44.2-19.8 44.2-44.2V232.1c0-24.4-19.8-44.2-44.2-44.2H231.4z"/></svg><span class="toc-fab-lbl">目录</span><span class="toc-fab-n" id="tocBtnN"></span></button>
-    </div>
-    <div class="d-dock" id="dDock">
-      <div class="d-bar" id="dBar" role="toolbar" aria-label="正文操作">
-        <nav class="art-nav" id="artNav" aria-label="同一列表里的上一条 / 下一条" hidden></nav>
-        <span class="d-bar-sep" id="dBarSep" aria-hidden="true" hidden></span>
-        <div class="d-bar-acts">
-          <button type="button" id="dFont" aria-label="字号"><span class="aa" aria-hidden="true">Aa</span></button>
-          <button type="button" id="dFav" aria-label="收藏" aria-pressed="false"><svg class="ico ico-fav" viewBox="0 0 1024 1024" fill="currentColor" aria-hidden="true"><path d="M722 927.3c-14.8 0-29.6-3.6-43.3-10.8l-162-85.2c-2.3-1.2-5.1-1.2-7.4 0l-162 85.2c-31.6 16.6-69.1 13.9-97.9-7.1-28.8-21-43-55.8-36.9-90.9l30.9-180.4c0.5-2.6-0.4-5.2-2.3-7L110 503.3c-25.5-24.9-34.5-61.4-23.5-95.3s39.8-58.2 75-63.3l181.2-26.3c2.6-0.4 4.8-2 5.9-4.3l81-164.1c15.8-32 47.7-51.8 83.4-51.8 35.6 0 67.6 19.9 83.3 51.8l81 164.1c1.2 2.3 3.4 4 6 4.3l181.1 26.3c35.3 5.1 64 29.4 75 63.3s2 70.4-23.5 95.3l-131 127.8c-1.9 1.8-2.7 4.4-2.3 7l30.9 180.4c6 35.1-8.2 70-37 90.9-16.2 11.8-35.3 17.9-54.5 17.9z m-209-182c14.9 0 29.7 3.6 43.3 10.7l162 85.2c1.1 0.6 4.3 2.3 8.3-0.6 2.6-1.9 3.7-4.5 3.1-7.7l-30.9-180.4c-5.2-30.2 4.8-60.9 26.7-82.3l131.1-127.8c2.3-2.3 3-5 2-8.1-1.5-4.7-5.2-5.2-6.4-5.4l-181.1-26.3c-30.3-4.4-56.5-23.4-70-50.9l-81-164.1c-0.5-1.1-2.2-4.4-7.1-4.4-4.9 0-6.6 3.3-7.1 4.4l-81 164.1c-13.5 27.4-39.7 46.5-70 50.8l-181.2 26.3c-3.2 0.5-5.4 2.3-6.4 5.4-1.5 4.7 1.1 7.2 2 8.1l131.1 127.8c21.9 21.4 31.9 52.1 26.7 82.3l-30.9 180.4c-0.2 1.2-0.9 4.8 3.1 7.7 2.6 1.9 5.4 2.1 8.3 0.6l162-85.2c13.7-7 28.5-10.6 43.4-10.6z"/></svg></button>
-          <button type="button" id="dShare" aria-label="分享"><svg class="ico ico-share" viewBox="0 0 1024 1024" fill="currentColor" aria-hidden="true"><path d="M744.4 426.6c-90.5 0-164.2-73.7-164.2-164.2 0-90.5 73.7-164.2 164.2-164.2 90.5 0 164.2 73.7 164.2 164.2-0.1 90.5-73.7 164.2-164.2 164.2z m0-245.4c-44.8 0-81.2 36.4-81.2 81.2 0 44.8 36.4 81.2 81.2 81.2s81.2-36.4 81.2-81.2c0-44.8-36.4-81.2-81.2-81.2zM271.2 722.6c-97 0-175.9-78.9-175.9-175.9s78.9-175.9 175.9-175.9 175.9 78.9 175.9 175.9-78.9 175.9-175.9 175.9z m0-268.9c-51.2 0-93 41.7-93 93s41.7 93 93 93 93-41.7 93-93-41.7-93-93-93zM790.9 924.1c-74 0-134.1-60.2-134.1-134.1S717 655.9 790.9 655.9 925 716 925 790s-60.2 134.1-134.1 134.1z m0-185.3c-28.2 0-51.1 22.9-51.1 51.1 0 28.2 23 51.1 51.1 51.1s51.1-22.8 51.1-51-22.9-51.2-51.1-51.2z"/><path d="M380.9 510.4c-13.8 0-27.4-6.9-35.2-19.5-12.1-19.4-6.2-45 13.2-57.2l240.8-150.3c19.4-12.1 45-6.2 57.1 13.2 12.1 19.4 6.2 45-13.2 57.2L402.8 504.1c-6.8 4.3-14.4 6.3-21.9 6.3zM698.2 800.6c-4.6 0-9.3-0.8-14-2.4l-331-118.3c-21.6-7.7-32.8-31.4-25.1-53 7.7-21.6 31.5-32.8 53-25.1l331.1 118.3c21.6 7.7 32.8 31.4 25.1 53-6.1 17-22 27.5-39.1 27.5z"/></svg></button>
-          <button type="button" id="dCmt" aria-label="评论"><svg class="ico ico-comment" viewBox="0 0 1024 1024" fill="currentColor" aria-hidden="true"><path d="M513.7 928.2c-228.2 0-413.9-185.7-413.9-413.9s185.7-413.9 413.9-413.9S927.6 286 927.6 514.3c0 83.6-24.8 163.6-71.9 232.5l27.4 82.3c8.9 26.6 2.2 55.7-17.3 75.8-19.5 20.1-48.4 27.6-75.2 19.6L689.2 889c-54.8 25.7-115.1 39.2-175.5 39.2z m290.9-72.9h0.2-0.2zM513.7 183.1c-182.6 0-331.1 148.6-331.1 331.1s148.6 331.1 331.1 331.1c53.9 0 105.5-12.7 153.4-37.9 10.1-5.3 22.1-6.2 32.9-2.4l99.5 34.7-29-87c-4.3-13-1.9-27.3 6.4-38.2 44.5-58.3 68-127.6 68-200.4 0-182.4-148.6-331-331.2-331z"/><path d="M681.5 465.7H345.9c-22.9 0-41.4-18.5-41.4-41.4s18.5-41.4 41.4-41.4h335.6c22.9 0 41.4 18.5 41.4 41.4s-18.5 41.4-41.4 41.4zM575.5 672.7H345.9c-22.9 0-41.4-18.5-41.4-41.4s18.5-41.4 41.4-41.4h229.6c22.9 0 41.4 18.5 41.4 41.4s-18.5 41.4-41.4 41.4z"/></svg><em id="dCmtN">评论</em></button>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="article-backdrop" id="articleBackdrop" aria-hidden="true"></div>
   <div class="sheet" id="cardMenu" role="dialog" aria-label="卡片菜单" aria-hidden="true"><div class="box menu-box"></div></div>
   <div class="sheet" id="actSheet" role="dialog" aria-label="操作" aria-hidden="true"><div class="box act-box"><div class="handle"></div><div class="act-body" id="actBody"></div></div></div>
   <div class="zoom-view" id="zoomView" hidden role="dialog" aria-label="查看图片和视频" aria-modal="true">
-    <button type="button" class="zoom-close" id="zoomClose" aria-label="关闭"><svg class="ico ico-close" viewBox="0 0 1024 1024" fill="currentColor" aria-hidden="true"><path d="M806.2 281.8L281.9 806.2c-17.5 17.5-46 17.5-63.6 0-17.5-17.5-17.5-46 0-63.6l524.3-524.3c17.5-17.5 46-17.5 63.6 0s17.6 46 0 63.5z"/><path d="M806.2 806.2c-17.5 17.5-46 17.5-63.6 0L218.3 281.8c-17.5-17.5-17.5-46 0-63.6s46-17.5 63.6 0l524.3 524.3c17.6 17.7 17.6 46.1 0 63.7z"/></svg></button>
+    <button type="button" class="zoom-close" id="zoomClose" aria-label="关闭"><svg class="ico ico-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     <div class="zoom-stage" id="zoomStage"></div>
     <div class="zoom-bar">
-      <button type="button" id="zoomPrev" aria-label="上一个"><svg class="ico ico-left" viewBox="0 0 1024 1024" fill="currentColor" aria-hidden="true"><path d="M653.8 840.4c12.1 0 24.2-4.6 33.4-13.8 18.5-18.5 18.5-48.3 0-66.8L437.5 510.1l249.7-249.7c18.5-18.5 18.5-48.3 0-66.8s-48.3-18.5-66.8 0L337.3 476.7c-18.5 18.5-18.5 48.3 0 66.8l283.1 283.1c9.2 9.2 21.3 13.8 33.4 13.8z"/></svg></button>
+      <button type="button" id="zoomPrev" aria-label="上一个"><svg class="ico ico-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
       <span class="zoom-count" id="zoomCount"></span>
-      <button type="button" id="zoomNext" aria-label="下一个"><svg class="ico ico-right" viewBox="0 0 1024 1024" fill="currentColor" aria-hidden="true"><path d="M370.7 840.4c-12.1 0-24.2-4.6-33.4-13.8-18.5-18.5-18.5-48.3 0-66.8L587 510.1 337.3 260.4c-18.5-18.5-18.5-48.3 0-66.8s48.3-18.5 66.8 0l283.1 283.1c18.5 18.5 18.5 48.3 0 66.8L404.1 826.6c-9.2 9.2-21.3 13.8-33.4 13.8z"/></svg></button>
+      <button type="button" id="zoomNext" aria-label="下一个"><svg class="ico ico-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
     </div>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

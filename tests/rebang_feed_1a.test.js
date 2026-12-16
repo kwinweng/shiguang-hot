@@ -134,8 +134,8 @@ test('1A 展开全文与轻量动效契约：支持长正文展开全文、不�
   // 短正文不出展开全文按钮
   assert.doesNotMatch(L.postRowHTML(postBase, 'X'), /data-body-expand/);
 
-  // CSS 契约：单列居中（方案 M 620px）、1-9 图网格、tabular-nums、灯箱 44px 按钮、reduced-motion 归零 transition/animation、看原文无动效
-  assert.match(css, /#blRows \.chunk\{[^}]*grid-template-columns:minmax\(0,620px\);justify-content:center/);
+  // CSS 契约：v2 中栏紧凑博主流、1-9 图网格、tabular-nums、灯箱 44px 按钮、reduced-motion 归零 transition/animation、看原文无动效
+  assert.match(css, /#blRows \.chunk\{padding:0\}/);
   assert.match(css, /\.media-grid\.n2,\.media-grid\.n4\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)\}/);
   assert.match(css, /\.media-grid\.n3,\.media-grid\.n5,\.media-grid\.n6,\.media-grid\.n7,\.media-grid\.n8,\.media-grid\.n9\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)\}/);
   assert.match(css, /\.metrics\{[^}]*font-variant-numeric:tabular-nums/);

@@ -351,6 +351,10 @@ class Feed1ABrowserTests(unittest.TestCase):
         btn = page.locator('.desk-nav [data-desk-view="blogger"]')
         if btn.is_visible():
             btn.click()
+        elif page.locator('#btnExpandNav').is_visible():
+            page.locator('#btnExpandNav').click()
+            btn.wait_for(state='visible')
+            btn.click()
         else:
             page.locator('.tabbar [data-view="blogger"]').click()
         page.wait_for_selector('#blRows article[data-id="x-1a:tall-1"]')
@@ -376,12 +380,8 @@ class Feed1ABrowserTests(unittest.TestCase):
                         f'{w}×{h} 卡片 {boxes[i]["id"]} 与上一张并排成了多列: {boxes[i-1]} vs {boxes[i]}',
                     )
                 for b in boxes:
-                    self.assertLessEqual(b['width'], 642, f'{w}×{h} 卡片超宽: {b}')
-                    if w >= 669:
-                        # 方案 M 外壳：桌面（≥960）「左轨 + 主列」整组居中，主列中心在视口中心右侧 42px
-                        center = w / 2 + (42 if w >= 960 else 0)
-                        center_diff = abs((b['left'] + b['right']) / 2 - center)
-                        self.assertLessEqual(center_diff, 12, f'{w}×{h} 卡片未居中: {b}')
+                    max_w = 425 if w >= 768 else w
+                    self.assertLessEqual(b['width'], max_w, f'{w}×{h} 卡片超宽: {b}')
 
                 # 3. 单张 400×1600 超高竖图受高度上限约束，不霸占整屏
                 tall_card = page.locator('#blRows article[data-id="x-1a:tall-1"]')
