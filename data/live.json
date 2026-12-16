@@ -1,6 +1,27 @@
 {
   "hours": [
     {
+      "hour": "2026-12-17 05:00",
+      "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-17",
+          "hot": false,
+          "hour": "2026-12-17 05:00",
+          "id": "1e3b470ee3fc20fb6236",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497941",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "报道：SpaceX正与博通自研芯片，计划2028年年初完成设计",
+          "text": "报道：SpaceX正与博通自研芯片，计划2028年年初完成设计",
+          "time": "2026-12-17T05:00:03+08:00",
+          "title": "报道：SpaceX正与博通自研芯片，计划2028年年初完成设计",
+          "type": "telegram"
+        }
+      ]
+    },
+    {
       "hour": "2026-12-17 02:00",
       "messages": [
         {
@@ -194316,6 +194337,22 @@
   ],
   "messages": [
     {
+      "category": "科技",
+      "day": "2026-12-17",
+      "hot": false,
+      "hour": "2026-12-17 05:00",
+      "id": "1e3b470ee3fc20fb6236",
+      "image": "",
+      "link": "https://t.me/FinanceNewsDaily/497941",
+      "source": "FinanceNewsDaily",
+      "source_name": "华尔街见闻·财经时讯",
+      "summary": "报道：SpaceX正与博通自研芯片，计划2028年年初完成设计",
+      "text": "报道：SpaceX正与博通自研芯片，计划2028年年初完成设计",
+      "time": "2026-12-17T05:00:03+08:00",
+      "title": "报道：SpaceX正与博通自研芯片，计划2028年年初完成设计",
+      "type": "telegram"
+    },
+    {
       "category": "财经",
       "day": "2026-12-17",
       "hot": false,
@@ -380685,5 +380722,5 @@
     }
   ],
   "sample": false,
-  "updated": "2026-12-17T04:05:15.092551+08:00"
+  "updated": "2026-12-17T05:05:16.988050+08:00"
 }
