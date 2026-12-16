@@ -374,16 +374,15 @@ class ReadingPrB2BrowserTests(unittest.TestCase):
         scroll_dup2 = page.evaluate('document.querySelector("#articleBody").scrollTop')
         self.assertGreater(scroll_dup2, scroll_dup1 + 400, '两个重名标题必须分别跳至不同 DOM 节点')
 
-        # 调大 Aa 至 26px（大幅重排），先滚回顶部，再点第 2 个「核心要点」(index 9)，验证实时重算不被 #artBar 遮挡
+        # 调大 Aa 至最大档 22px（大幅重排），先滚回顶部，再点第 2 个「核心要点」(index 9)，验证实时重算不被 #artBar 遮挡
         page.locator('#dFont').click()
-        page.wait_for_selector('#actSheet.on #fontRange')
-        page.evaluate('''() => {
-          const r = document.querySelector('#fontRange');
-          r.value = '26';
-          r.dispatchEvent(new Event('input', {bubbles: true}));
-        }''')
-        page.locator('#actSheet [data-act="x"]').click()
-        page.wait_for_selector('#actSheet.on', state='detached')
+        page.wait_for_selector('#aaPopover.on #aaFontInc')
+        for _ in range(8):
+            if page.locator('#aaFontInc').is_disabled():
+                break
+            page.locator('#aaFontInc').click()
+        page.keyboard.press('Escape')
+        page.wait_for_selector('#aaPopover.on', state='detached')
         page.evaluate('document.querySelector("#articleBody").scrollTop = 0')
 
         page.locator('#tocBtn').click()
