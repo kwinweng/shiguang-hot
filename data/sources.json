@@ -5014,8 +5014,40 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-16T20:01:25+08:00",
+      "last_update": "2026-12-16T21:02:32+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-16",
+          "hot": false,
+          "hour": "2026-12-16 21:00",
+          "id": "4c5e9105ffea440ead6e",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33788",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "谷歌宣布将更改AI智能体访问 Gmail 和云端硬盘的规则，要求相关工具使用谷歌的模型上下文协议（MCP）服务器并设立30天的数据保留上限。新规定将于2027年2月1日起生效。届时，第三方AI工具需通过谷歌MCP服务器而非直接调用API获取数据，且其获取并处理的 “谷歌技术信息”保留时间不得超过30天。谷歌表示此举旨在帮助企业掌控数据。\n\n此外，从2027年4月1日起，谷歌将对超出免费额度的MCP服务器使用进行收费，免费标准层级每日每个项目限制5000次请求。\n\n—— Android Authority",
+          "text": "谷歌宣布将更改AI智能体访问 Gmail 和云端硬盘的规则，要求相关工具使用谷歌的模型上下文协议（MCP）服务器并设立30天的数据保留上限。新规定将于2027年2月1日起生效。届时，第三方AI工具需通过谷歌MCP服务器而非直接调用API获取数据，且其获取并处理的 “谷歌技术信息”保留时间不得超过30天。谷歌表示此举旨在帮助企业掌控数据。\n\n此外，从2027年4月1日起，谷歌将对超出免费额度的MCP服务器使用进行收费，免费标准层级每日每个项目限制5000次请求。\n\n—— Android Authority",
+          "time": "2026-12-16T21:02:32+08:00",
+          "title": "谷歌要求AI智能体访问Gmail和云端硬盘必须使用MCP服务器",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-16",
+          "hot": false,
+          "hour": "2026-12-16 20:00",
+          "id": "c5c9313a252d6ac29910",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33787",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "近日，多名开发者和安全研究人员在社交平台X上公布了对OpenAI最新AI模型GPT-6.3 Astra的测试结果。即使手机屏幕完全被遮挡，该模型仍能推测出用户输入的密码，还能复原被碎纸机粉碎的文件，甚至从多年前拍摄的视频中推测出画面中未直接展示的手写内容。GPT-6.3 Astra于12月11日正式发布，该模型能够直接理解音频和视频，从背景声音、人物动作等细节中获取信息并进行推理。OpenAI表示已对相关风险进行评估并调整防护措施。目前，上述第三方测试结果尚未经过大规模独立验证，也可能受样本数量、画面质量及实验条件影响。\n\n—— 凤凰网科技",
+          "text": "近日，多名开发者和安全研究人员在社交平台X上公布了对OpenAI最新AI模型GPT-6.3 Astra的测试结果。即使手机屏幕完全被遮挡，该模型仍能推测出用户输入的密码，还能复原被碎纸机粉碎的文件，甚至从多年前拍摄的视频中推测出画面中未直接展示的手写内容。GPT-6.3 Astra于12月11日正式发布，该模型能够直接理解音频和视频，从背景声音、人物动作等细节中获取信息并进行推理。OpenAI表示已对相关风险进行评估并调整防护措施。目前，上述第三方测试结果尚未经过大规模独立验证，也可能受样本数量、画面质量及实验条件影响。\n\n—— 凤凰网科技",
+          "time": "2026-12-16T20:33:43+08:00",
+          "title": "能猜密码、复原碎纸，OpenAI新模型开始挑战人类的隐私防线",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-16",
@@ -29066,10 +29098,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 148,
+      "seven_day_count": 150,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 27,
+      "today_count": 29,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -32400,8 +32432,40 @@
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-16T19:10:10+08:00",
+      "last_update": "2026-12-16T21:01:13+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-16",
+          "hot": false,
+          "hour": "2026-12-16 21:00",
+          "id": "bc4c78841fbc897d641c",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497926",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "🌍 宏观经济\n• 纽约联储威廉姆斯称需继续加息遏制通胀，股市波动反映AI不确定性\n• 高盛将美联储末次加息预期从2027年3月提前至1月，1月加息概率达82%\n• 欧元区12月综合PMI初值51.3创6个月新低，德法同步走弱，法国综合PMI仅46\n• 英国11月CPI同比3.6%低于预期，核心CPI 2.8%\n• 习近平同特朗普会晤并出席晚宴，会见巴西总统卢拉；英国接棒G20轮值主席国\n\n📈 市场行情\n• 美股三大指数集体收跌，道指跌1.62%年内转负，纳指跌0.88%\n• 英伟达较高位回撤50%、市值蒸发2.9万亿美元；特朗普称其下跌损害经济\n• 避险与紧缩共振：现货黄金失守3650美元跌1.46%，WTI原油跌1.86%报76.08美元\n• 美元走强，欧元兑美元跌破1.07，澳元兑美元跌破0.6400\n• A股低开高走，创业板指收涨1.29%，算力硬件、芯片、机器人概念集体走强；港股恒指低开1.44%\n\n🏢 公司动态\n• 字节跳动大模型业务ARR超500亿元，豆包日均Tokens调用突破400万亿\n• 谷歌推出Gemini Decision 2，速度更快且定价不变\n• 中兴通讯拟向",
+          "text": "🌍 宏观经济\n• 纽约联储威廉姆斯称需继续加息遏制通胀，股市波动反映AI不确定性\n• 高盛将美联储末次加息预期从2027年3月提前至1月，1月加息概率达82%\n• 欧元区12月综合PMI初值51.3创6个月新低，德法同步走弱，法国综合PMI仅46\n• 英国11月CPI同比3.6%低于预期，核心CPI 2.8%\n• 习近平同特朗普会晤并出席晚宴，会见巴西总统卢拉；英国接棒G20轮值主席国\n\n📈 市场行情\n• 美股三大指数集体收跌，道指跌1.62%年内转负，纳指跌0.88%\n• 英伟达较高位回撤50%、市值蒸发2.9万亿美元；特朗普称其下跌损害经济\n• 避险与紧缩共振：现货黄金失守3650美元跌1.46%，WTI原油跌1.86%报76.08美元\n• 美元走强，欧元兑美元跌破1.07，澳元兑美元跌破0.6400\n• A股低开高走，创业板指收涨1.29%，算力硬件、芯片、机器人概念集体走强；港股恒指低开1.44%\n\n🏢 公司动态\n• 字节跳动大模型业务ARR超500亿元，豆包日均Tokens调用突破400万亿\n• 谷歌推出Gemini Decision 2，速度更快且定价不变\n• 中兴通讯拟向长鑫香港发行新H股，募资用于算力研发\n• 鸿海子公司斥资273亿台币购买算力丛集及设备；SK海力士、三星亮出下一代存储技术\n• Inditex市值自2017年来首超LVMH，成欧洲最高市值时尚公司\n\n💡 今日洞察\n全球加息预期提前叠加AI估值担忧令英伟达腰斩、道指年内转负，而A股算力与机器人主线逆势走强，资金正从海外AI泡沫向国内产业兑现迁移。\n\n共收录 89 条新闻 | @FinanceNewsDaily",
+          "time": "2026-12-16T21:01:13+08:00",
+          "title": "📰见闻日报· 2026/12/16",
+          "type": "telegram"
+        },
+        {
+          "category": "财经",
+          "day": "2026-12-16",
+          "hot": false,
+          "hour": "2026-12-16 20:00",
+          "id": "653a919dad198241d595",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497925",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "中兴通讯公告称，公司董事会审议通过议案，同意与长鑫存储技术（香港）有限公司签署《认购协议》，根据2025年度股东会授予的一般性授权向其发行147,944,377股新H股，每股面值人民币1元，发行价格为基准价格的95%，发行所得款项净额全部用于加强公司算力产品研发投入。董事会已授权相关人士办理本次发行的全部事宜。",
+          "text": "中兴通讯公告称，公司董事会审议通过议案，同意与长鑫存储技术（香港）有限公司签署《认购协议》，根据2025年度股东会授予的一般性授权向其发行147,944,377股新H股，每股面值人民币1元，发行价格为基准价格的95%，发行所得款项净额全部用于加强公司算力产品研发投入。董事会已授权相关人士办理本次发行的全部事宜。",
+          "time": "2026-12-16T20:45:11+08:00",
+          "title": "中兴通讯：拟向长鑫香港发行新H股 募资用于算力研发",
+          "type": "telegram"
+        },
         {
           "category": "数码",
           "day": "2026-12-16",
@@ -80340,17 +80404,33 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 282,
+      "seven_day_count": 284,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 29,
+      "today_count": 31,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
     {
       "id": "CE_Observe",
-      "last_update": "2026-12-16T17:32:55+08:00",
+      "last_update": "2026-12-16T20:24:30+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-16",
+          "hot": false,
+          "hour": "2026-12-16 20:00",
+          "id": "d773e63fcf88bff32cdc",
+          "image": "media/CE_Observe/44988_1.webp",
+          "link": "https://t.me/CE_Observe/44988",
+          "source": "CE_Observe",
+          "source_name": "每日消费电子观察",
+          "summary": "Nvidia价值1140万美元硬件在加州失窃，货车运送途中神秘失踪",
+          "text": "Nvidia价值1140万美元硬件在加州失窃，货车运送途中神秘失踪",
+          "time": "2026-12-16T20:24:30+08:00",
+          "title": "Nvidia价值1140万美元硬件在加州失窃，货车运送途中神秘失踪",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-16",
@@ -91409,17 +91489,49 @@
         }
       ],
       "name": "每日消费电子观察",
-      "seven_day_count": 72,
+      "seven_day_count": 73,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 21,
+      "today_count": 22,
       "type": "telegram",
       "url": "https://t.me/CE_Observe"
     },
     {
       "id": "freechinese",
-      "last_update": "2026-12-16T19:23:38+08:00",
+      "last_update": "2026-12-16T20:52:10+08:00",
       "messages": [
+        {
+          "category": "数码",
+          "day": "2026-12-16",
+          "hot": false,
+          "hour": "2026-12-16 20:00",
+          "id": "820fa7bc860f54b2818a",
+          "image": "media/freechinese/113982_1.webp",
+          "link": "https://t.me/freechinese/113982",
+          "source": "freechinese",
+          "source_name": "FREE 中文",
+          "summary": "GPT-6.3 Astra 会根据视频猜出你的手机密码，还能预测骰子投出几点",
+          "text": "GPT-6.3 Astra 会根据视频猜出你的手机密码，还能预测骰子投出几点",
+          "time": "2026-12-16T20:52:10+08:00",
+          "title": "GPT-6.3 Astra 会根据视频猜出你的手机密码，还能预测骰子投出几点",
+          "type": "telegram"
+        },
+        {
+          "category": "其他",
+          "day": "2026-12-16",
+          "hot": false,
+          "hour": "2026-12-16 20:00",
+          "id": "5554af85983c4a2d9a34",
+          "image": "media/freechinese/113981_1.webp",
+          "link": "https://t.me/freechinese/113981",
+          "source": "freechinese",
+          "source_name": "FREE 中文",
+          "summary": "在讨论过程中，意大利总理梅洛尼收到了一条短信，随即露出笑容，回头看了一眼，然后开始打字回复。\n\n社交媒体上的网友们已经开始好奇，她究竟在和谁发消息。大家猜猜是谁？",
+          "text": "在讨论过程中，意大利总理梅洛尼收到了一条短信，随即露出笑容，回头看了一眼，然后开始打字回复。\n\n社交媒体上的网友们已经开始好奇，她究竟在和谁发消息。大家猜猜是谁？",
+          "time": "2026-12-16T20:48:17+08:00",
+          "title": "谁让梅洛尼在G20峰会上露出了笑容",
+          "type": "telegram"
+        },
         {
           "category": "数码",
           "day": "2026-12-16",
@@ -94466,7 +94578,7 @@
           "hot": true,
           "hour": "2026-12-02 20:00",
           "id": "045b6037821a8b100793",
-          "image": "media/freechinese/113713_1.webp",
+          "image": "",
           "link": "https://t.me/freechinese/113713",
           "source": "freechinese",
           "source_name": "FREE 中文",
@@ -109982,10 +110094,10 @@
         }
       ],
       "name": "FREE 中文",
-      "seven_day_count": 73,
+      "seven_day_count": 75,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 9,
+      "today_count": 11,
       "type": "telegram",
       "url": "https://t.me/freechinese"
     },
@@ -142232,8 +142344,40 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-16T19:51:00+08:00",
+      "last_update": "2026-12-16T21:05:00+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-16",
+          "hot": false,
+          "hour": "2026-12-16 21:00",
+          "id": "a4298c4cedb39d0523dc",
+          "image": "",
+          "link": "https://t.me/zaihuapd/45813",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "新规明确禁止旅客在境内航班上携带没有3C标识、3C标识不清晰，或属于被召回型号及批次的充电宝。深圳机场已开始执行此项政策，并为旅客提供了相应处置方案：对于不合规的充电宝，旅客除自弃外，也可在航站楼指定柜台免费暂存7天。 以下情况则按原规定执行： （1）民航局本次通知仅针对旅客携带的充电宝产品，对于旅客携带的其他电池或含电池产品，深圳机场按原检查标准和要求执行。 （2）民航局本…",
+          "text": "新规明确禁止旅客在境内航班上携带没有3C标识、3C标识不清晰，或属于被召回型号及批次的充电宝。深圳机场已开始执行此项政策，并为旅客提供了相应处置方案：对于不合规的充电宝，旅客除自弃外，也可在航站楼指定柜台免费暂存7天。 以下情况则按原规定执行： （1）民航局本次通知仅针对旅客携带的充电宝产品，对于旅客携带的其他电池或含电池产品，深圳机场按原检查标准和要求执行。 （2）民航局本…",
+          "time": "2026-12-16T21:05:00+08:00",
+          "title": "民航充电宝新规生效 其他电池或外国充电宝按原规定执行 根据中国民航局通知，自6月28日起，一项关于旅客携带充电宝的新规正式实施",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-16",
+          "hot": false,
+          "hour": "2026-12-16 20:00",
+          "id": "bdbc9f93c6899896a085",
+          "image": "",
+          "link": "https://t.me/zaihuapd/45812",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "OpenAI 在《Enterprise Signals》报告中称，11 月前沿企业每名活跃用户的输出 token 数是普通企业的 8.1 倍，5 月为 4.9 倍。同期，智能体产品占企业输出 token 的比例从 38%升至 76%。\n\n报告称，前沿企业经常使用浏览器或计算机工具的用户占 15%，普通企业为 2%；但插件、技能等四类智能体能力在前沿企业的经常使用率都未过半。\n\nOpenAI\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "OpenAI 在《Enterprise Signals》报告中称，11 月前沿企业每名活跃用户的输出 token 数是普通企业的 8.1 倍，5 月为 4.9 倍。同期，智能体产品占企业输出 token 的比例从 38%升至 76%。\n\n报告称，前沿企业经常使用浏览器或计算机工具的用户占 15%，普通企业为 2%；但插件、技能等四类智能体能力在前沿企业的经常使用率都未过半。\n\nOpenAI\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-16T20:35:00+08:00",
+          "title": "🤖 OpenAI 称前沿企业每名活跃用户输出 token 数是普通企业 8.1 倍，差距半年扩大近三分之二",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-16",
@@ -151949,7 +152093,7 @@
         {
           "category": "数码",
           "day": "2026-11-17",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-17 11:00",
           "id": "9e30b82160e28bc3ffc7",
           "image": "",
@@ -152045,7 +152189,7 @@
         {
           "category": "数码",
           "day": "2026-11-17",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-17 06:00",
           "id": "78f1f147e65389a3d87b",
           "image": "",
@@ -164748,10 +164892,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 132,
+      "seven_day_count": 134,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 17,
+      "today_count": 19,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -164930,8 +165074,24 @@
     },
     {
       "id": "NewlearnerChannel",
-      "last_update": "2026-12-16T18:05:45+08:00",
+      "last_update": "2026-12-16T20:59:01+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-16",
+          "hot": false,
+          "hour": "2026-12-16 20:00",
+          "id": "8abaa312b59a625a419d",
+          "image": "media/NewlearnerChannel/16255_1.webp",
+          "link": "https://t.me/NewlearnerChannel/16255",
+          "source": "NewlearnerChannel",
+          "source_name": "Newlearnerの自留地",
+          "summary": "🌃 自留地晚报 【12.16】\n\n1️⃣ NVIDIA 推出其首款开源决策模型 Nemotron 3.5 Decision，专为简单、重复的任务（如评估决策概率）设计，能以高速、低成本替代传统大语言模型\n\n2️⃣ Google 发布 Gemini Decision 2 前沿决策模型，在多步推理、多语言理解以及原生多模态任务方面，展现出了最显著的提升\n\n3️⃣ OpenAI 宣布，dotmail 迎来功能升级，可以让 ChatGPT dot 可以代表用户主动向他人发送电邮（如餐厅订位）\n\n4️⃣ Reuters 报道称，Omdia 分析指出：DRAM 内存价格将在 2028 年转跌 12%，2029 年再跌 30%\n\n5️⃣ MacRumors 报道称，Apple 将于明年元旦启动 Apple Watch 新年挑战赛，连续 7 天合上三个圆环即可获得奖章（今年是该活动十周年）\n\n6️⃣ Apple 为 Apple Music 推出「自拍自唱」功能，用户可在跟唱部分歌曲时录制自己的表演，并将视频共享给亲朋好友\n\n7️⃣ 荣耀 为 Magic9 系列手机带来新年限定「幸运红」配色，并在全球创",
+          "text": "🌃 自留地晚报 【12.16】\n\n1️⃣ NVIDIA 推出其首款开源决策模型 Nemotron 3.5 Decision，专为简单、重复的任务（如评估决策概率）设计，能以高速、低成本替代传统大语言模型\n\n2️⃣ Google 发布 Gemini Decision 2 前沿决策模型，在多步推理、多语言理解以及原生多模态任务方面，展现出了最显著的提升\n\n3️⃣ OpenAI 宣布，dotmail 迎来功能升级，可以让 ChatGPT dot 可以代表用户主动向他人发送电邮（如餐厅订位）\n\n4️⃣ Reuters 报道称，Omdia 分析指出：DRAM 内存价格将在 2028 年转跌 12%，2029 年再跌 30%\n\n5️⃣ MacRumors 报道称，Apple 将于明年元旦启动 Apple Watch 新年挑战赛，连续 7 天合上三个圆环即可获得奖章（今年是该活动十周年）\n\n6️⃣ Apple 为 Apple Music 推出「自拍自唱」功能，用户可在跟唱部分歌曲时录制自己的表演，并将视频共享给亲朋好友\n\n7️⃣ 荣耀 为 Magic9 系列手机带来新年限定「幸运红」配色，并在全球创作者盛典暨腰果派对宣布与阿莱宣布联合影像实验室\n\n频道：@NewlearnerChannel",
+          "time": "2026-12-16T20:59:01+08:00",
+          "title": "News",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-16",
@@ -165658,7 +165818,7 @@
           "hot": false,
           "hour": "2026-12-02 20:00",
           "id": "8d0902cfeaafbc16a971",
-          "image": "media/NewlearnerChannel/16204_1.webp",
+          "image": "",
           "link": "https://t.me/NewlearnerChannel/16204",
           "source": "NewlearnerChannel",
           "source_name": "Newlearnerの自留地",
@@ -166455,7 +166615,7 @@
         {
           "category": "科技",
           "day": "2026-11-17",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-17 20:00",
           "id": "798d39a2b0641c88f2d7",
           "image": "",
@@ -166503,7 +166663,7 @@
         {
           "category": "国际",
           "day": "2026-11-17",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-17 08:00",
           "id": "ead1731561320555f676",
           "image": "",
@@ -166519,7 +166679,7 @@
         {
           "category": "科技",
           "day": "2026-11-16",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-16 20:00",
           "id": "177da024053837532ea3",
           "image": "",
@@ -168198,10 +168358,10 @@
         }
       ],
       "name": "Newlearnerの自留地",
-      "seven_day_count": 21,
+      "seven_day_count": 22,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 3,
+      "today_count": 4,
       "type": "telegram",
       "url": "https://t.me/NewlearnerChannel"
     },
@@ -171089,7 +171249,7 @@
         {
           "category": "科技",
           "day": "2026-12-16",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-16 10:00",
           "id": "76c03e5d2aa0245fc0b3",
           "image": "media/OneMillion_AI/6648_1.webp",
@@ -180113,7 +180273,7 @@
         {
           "category": "科技",
           "day": "2026-11-17",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-17 12:00",
           "id": "2e35927d1a7b56decdeb",
           "image": "",
@@ -187726,7 +187886,7 @@
         {
           "category": "科技",
           "day": "2026-12-16",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-16 17:00",
           "id": "3bea2b3aa1aa519cf56e",
           "image": "",
