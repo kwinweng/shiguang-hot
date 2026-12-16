@@ -32528,8 +32528,40 @@
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-17T00:05:07+08:00",
+      "last_update": "2026-12-17T02:55:06+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-17",
+          "hot": false,
+          "hour": "2026-12-17 02:00",
+          "id": "2784d37d18eb75a14ead",
+          "image": "media/FinanceNewsDaily/497940_1.webp",
+          "link": "https://t.me/FinanceNewsDaily/497940",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "纳斯达克100指数涨超2%，成分股CoreWeave目前涨10.9%，闪迪涨10.4%，AMD涨9.7%，希捷科技涨9.3%，Lumentum涨6.9%，Nebius集团涨7%，高通张6.7%，英伟达涨3.3%，拼多多跌0.7%，Strategy跌6.2%，Rocket Lab Corp跌6.7%。\n\n标普500指数期货涨1.01%，道琼斯指数期货涨0.42%，纳斯达克指数期货涨1.76%。",
+          "text": "纳斯达克100指数涨超2%，成分股CoreWeave目前涨10.9%，闪迪涨10.4%，AMD涨9.7%，希捷科技涨9.3%，Lumentum涨6.9%，Nebius集团涨7%，高通张6.7%，英伟达涨3.3%，拼多多跌0.7%，Strategy跌6.2%，Rocket Lab Corp跌6.7%。\n\n标普500指数期货涨1.01%，道琼斯指数期货涨0.42%，纳斯达克指数期货涨1.76%。",
+          "time": "2026-12-17T02:55:06+08:00",
+          "title": "纳斯达克100指数涨超2%，成分股CoreWeave目前涨10.9%，闪迪涨10.4%，AMD涨9.7%，希捷科技涨9.3%，Lumentum涨6.9%，Nebius集团涨…",
+          "type": "telegram"
+        },
+        {
+          "category": "数码",
+          "day": "2026-12-17",
+          "hot": false,
+          "hour": "2026-12-17 02:00",
+          "id": "c43f8a5c453cb5ad52a2",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497939",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "苹果公司正在缩减其Vision Pro头显的销售规模，目前消费者已无法通过公司在线商店下单并在美国99%的零售门店提取该设备。苹果已大幅放缓新一代Vision Pro硬件的开发，取消了针对该设备的部分软件项目，并将工程师重新分配至包括智能眼镜和SiriAI助手在内的高优先级产品上。苹果零售店员工表示，库存减少且近期或未来均无补货计划，这表明公司目前打算在耗尽现有库存后便停止销售该头显。",
+          "text": "苹果公司正在缩减其Vision Pro头显的销售规模，目前消费者已无法通过公司在线商店下单并在美国99%的零售门店提取该设备。苹果已大幅放缓新一代Vision Pro硬件的开发，取消了针对该设备的部分软件项目，并将工程师重新分配至包括智能眼镜和SiriAI助手在内的高优先级产品上。苹果零售店员工表示，库存减少且近期或未来均无补货计划，这表明公司目前打算在耗尽现有库存后便停止销售该头显。",
+          "time": "2026-12-17T02:05:06+08:00",
+          "title": "头显需求枯竭后，苹果缩减Vision Pro销售规模，员工说“就像一款死掉的产品”",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-17",
@@ -80692,10 +80724,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 231,
+      "seven_day_count": 233,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 3,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
