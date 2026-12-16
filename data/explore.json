@@ -1,6 +1,20 @@
 {
   "messages": [
     {
+      "category": "苹果数码",
+      "day": "2026-12-16",
+      "id": "trial-30a1850b1e7c7f6b399a",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/12/weather-channel-flights.webp?w=1600",
+      "link": "https://9to5mac.com/2026/12/15/flights-by-the-weather-channel-iphone-ipad/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "Just in time for holiday travel, The Weather Channel has released a new flight tracking app for iPhone and iPad. Flights by The Weather Channel can tell you how likely your flight is to be delayed and why. more…",
+      "text": "Just in time for holiday travel, The Weather Channel has released a new flight tracking app for iPhone and iPad. Flights by The Weather Channel can tell you how likely your flight is to be delayed and why. more…",
+      "time": "2026-12-16T02:58:09+00:00",
+      "title": "The Weather Channel’s new iPhone app can tell you why your flight might be delayed"
+    },
+    {
       "category": "软件与 App",
       "day": "2026-12-16",
       "id": "trial-9622506671cfaf94fa5d",
@@ -1259,6 +1273,20 @@
       "text": "大家好，欢迎光临吉考斯工业！ 今天，我们将再次重返夜之城！作为吉考斯年末的诚意之作，「吉考斯工业 ×赛博朋克：边缘行者2」联名系列现已正式发售。本季产品，我们深入解构动画剧集中的核心角色，提炼其最具代表性的服装语言与人物性格，重塑为兼具辨识度与实穿性的日常单品。作为贯穿全系列的点睛之笔，每一款主题服饰均配备了专属角色光栅魔术贴，希望各位喜欢！ 今晚 19:00 我们将同步在天猫、抖音直播间进行实物讲解，想了解该系列产品的朋友欢迎参与我们的直播互动，期间也有好礼送出！ 「D」机能工装衬衫夹克 <点击购买> 此款工装衬衫夹克以《赛博朋克：边缘行者2》核心角色「D」的经典造型为设计灵感，提取动画人物衣服的部分元素，并对肩线与衣身比例进行了适度改良，弱化了二次元服饰的夸张设计，使这款单品既能作为外搭衬衫叠穿，也可直接作为轻薄机能夹克穿着。 参考动画中「D」的服装设定重塑剪裁，在保留硬朗工装线条的同时优化了日常穿着的贴合度。左胸处口袋采用防水压胶拉链，后背特别加入隐藏式网眼透气结构，提升长时间穿着与户外活动时的干爽度，还原恶土流浪者应对严苛环境的实用主义设计。 后背大面积呈现高密度刺绣「蛇帮（S",
       "time": "2026-12-15T02:00:00+00:00",
       "title": "重返夜之城！「吉考斯工业×赛博朋克：边缘行者2」联名系列正式发售"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2026-12-15",
+      "id": "trial-f733035d4c02a88590c0",
+      "image": "https://cdnfile.sspai.com/2026/12/15/bae52a3355aef080905e312859e4f812.png",
+      "link": "https://sspai.com/post/120725",
+      "section": "play",
+      "source": "sspai-matrix",
+      "source_name": "少数派 Matrix",
+      "summary": "最近，用AMD显卡的朋友，有没有被这个弹窗困扰？ 被A卡伤害N次后，我偏向虎山行，在闲鱼捡回来一片RX6700。 许久未装A卡驱动，装完 v26.6.4 ，老是出现这个弹窗。 刚开始我还老老实实的重启，结果不管重启还是冷启动，开机后弹窗依旧，比L大师、3S0还狗。 仔细看了一下新版驱动，已经把AMD CPU的管理都纳入进来了。A卡驱动可以超频A U？这你受得了么。 Ryzen Master青春版了属于是。 没有办法，只能自己删掉服务。 轻车熟路，我打开了火绒的启动项管理，很顺利的在服务中找到了这个事件管理器， AMD External Events Utility 。 关闭，重启，不起作用。 直接删除。世界清净了。 没有安装火绒的小伙伴，可以这样操作 Win + R ，输入 services.msc 回车。 右侧找到 AMD External Events Utility ，右键点击【属性】，启动类型改为【禁用】，确认 这个服务只负责部分外部事件监听，禁用后完全无影响，显卡功能一切正常。 写完这个帖子后，AMD爆出来了新闻：显卡驱动BUG持续写盘，16个月固态硬盘寿命损坏14% 其根源",
+      "text": "最近，用AMD显卡的朋友，有没有被这个弹窗困扰？ 被A卡伤害N次后，我偏向虎山行，在闲鱼捡回来一片RX6700。 许久未装A卡驱动，装完 v26.6.4 ，老是出现这个弹窗。 刚开始我还老老实实的重启，结果不管重启还是冷启动，开机后弹窗依旧，比L大师、3S0还狗。 仔细看了一下新版驱动，已经把AMD CPU的管理都纳入进来了。A卡驱动可以超频A U？这你受得了么。 Ryzen Master青春版了属于是。 没有办法，只能自己删掉服务。 轻车熟路，我打开了火绒的启动项管理，很顺利的在服务中找到了这个事件管理器， AMD External Events Utility 。 关闭，重启，不起作用。 直接删除。世界清净了。 没有安装火绒的小伙伴，可以这样操作 Win + R ，输入 services.msc 回车。 右侧找到 AMD External Events Utility ，右键点击【属性】，启动类型改为【禁用】，确认 这个服务只负责部分外部事件监听，禁用后完全无影响，显卡功能一切正常。 写完这个帖子后，AMD爆出来了新闻：显卡驱动BUG持续写盘，16个月固态硬盘寿命损坏14% 其根源",
+      "time": "2026-12-15T01:47:41+00:00",
+      "title": "开机弹窗 写废硬盘？AMD显卡驱动问题一分钟解决"
     },
     {
       "category": "游戏",
