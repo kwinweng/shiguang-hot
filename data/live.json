@@ -1,6 +1,43 @@
 {
   "hours": [
     {
+      "hour": "2026-12-18 00:00",
+      "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-18",
+          "hot": false,
+          "hour": "2026-12-18 00:00",
+          "id": "6534d3bf99db0b131961",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/498004",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "美国商务部长卢特尼克正在国会山出席听证会。\n\n“大空头”伯里发帖称已平仓了其持有的英伟达看跌期权，并转而建立看涨头寸，买入期限较长的虚值看涨期权。",
+          "text": "美国商务部长卢特尼克正在国会山出席听证会。\n\n“大空头”伯里发帖称已平仓了其持有的英伟达看跌期权，并转而建立看涨头寸，买入期限较长的虚值看涨期权。",
+          "time": "2026-12-18T00:30:06+08:00",
+          "title": "英伟达日内涨幅扩大至10%",
+          "type": "telegram"
+        },
+        {
+          "category": "其他",
+          "day": "2026-12-18",
+          "hot": false,
+          "hour": "2026-12-18 00:00",
+          "id": "054b6fc2a124fb1b3ccb",
+          "image": "media/TimeHorizonX/2072_1.webp",
+          "link": "https://t.me/TimeHorizonX/2072",
+          "source": "TimeHorizonX",
+          "source_name": "Time经济观察",
+          "summary": "欧元最近下跌速度很快，2010年那波主要是希腊和南欧引燃，下一波如果发生，法国引燃的可能不低",
+          "text": "欧元最近下跌速度很快，2010年那波主要是希腊和南欧引燃，下一波如果发生，法国引燃的可能不低",
+          "time": "2026-12-18T00:07:17+08:00",
+          "title": "欧元最近下跌速度很快，2010年那波主要是希腊和南欧引燃，下一波如果发生，法国引燃的可能不低",
+          "type": "telegram"
+        }
+      ]
+    },
+    {
       "hour": "2026-12-17 23:00",
       "messages": [
         {
@@ -37874,7 +37911,7 @@
           "hot": false,
           "hour": "2026-12-04 00:00",
           "id": "8bf68e01d051f5e459ab",
-          "image": "media/zaihuapd/45550_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45550",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -81978,7 +82015,7 @@
         {
           "category": "科技",
           "day": "2026-11-18",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-18 07:00",
           "id": "9179790e96e9cf890d1f",
           "image": "",
@@ -82079,7 +82116,7 @@
         {
           "category": "科技",
           "day": "2026-11-18",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-18 06:00",
           "id": "dc24eec995457bb579d6",
           "image": "",
@@ -82275,7 +82312,7 @@
         {
           "category": "科技",
           "day": "2026-11-18",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-18 00:00",
           "id": "4b65c1cf79d14e441783",
           "image": "",
@@ -197915,6 +197952,38 @@
   ],
   "messages": [
     {
+      "category": "科技",
+      "day": "2026-12-18",
+      "hot": false,
+      "hour": "2026-12-18 00:00",
+      "id": "6534d3bf99db0b131961",
+      "image": "",
+      "link": "https://t.me/FinanceNewsDaily/498004",
+      "source": "FinanceNewsDaily",
+      "source_name": "华尔街见闻·财经时讯",
+      "summary": "美国商务部长卢特尼克正在国会山出席听证会。\n\n“大空头”伯里发帖称已平仓了其持有的英伟达看跌期权，并转而建立看涨头寸，买入期限较长的虚值看涨期权。",
+      "text": "美国商务部长卢特尼克正在国会山出席听证会。\n\n“大空头”伯里发帖称已平仓了其持有的英伟达看跌期权，并转而建立看涨头寸，买入期限较长的虚值看涨期权。",
+      "time": "2026-12-18T00:30:06+08:00",
+      "title": "英伟达日内涨幅扩大至10%",
+      "type": "telegram"
+    },
+    {
+      "category": "其他",
+      "day": "2026-12-18",
+      "hot": false,
+      "hour": "2026-12-18 00:00",
+      "id": "054b6fc2a124fb1b3ccb",
+      "image": "media/TimeHorizonX/2072_1.webp",
+      "link": "https://t.me/TimeHorizonX/2072",
+      "source": "TimeHorizonX",
+      "source_name": "Time经济观察",
+      "summary": "欧元最近下跌速度很快，2010年那波主要是希腊和南欧引燃，下一波如果发生，法国引燃的可能不低",
+      "text": "欧元最近下跌速度很快，2010年那波主要是希腊和南欧引燃，下一波如果发生，法国引燃的可能不低",
+      "time": "2026-12-18T00:07:17+08:00",
+      "title": "欧元最近下跌速度很快，2010年那波主要是希腊和南欧引燃，下一波如果发生，法国引燃的可能不低",
+      "type": "telegram"
+    },
+    {
       "category": "国际",
       "day": "2026-12-17",
       "hot": false,
@@ -234320,7 +234389,7 @@
       "hot": false,
       "hour": "2026-12-04 00:00",
       "id": "8bf68e01d051f5e459ab",
-      "image": "media/zaihuapd/45550_1.webp",
+      "image": "",
       "link": "https://t.me/zaihuapd/45550",
       "source": "zaihuapd",
       "source_name": "在花科技圈",
@@ -276749,7 +276818,7 @@
     {
       "category": "科技",
       "day": "2026-11-18",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-18 07:00",
       "id": "9179790e96e9cf890d1f",
       "image": "",
@@ -276845,7 +276914,7 @@
     {
       "category": "科技",
       "day": "2026-11-18",
-      "hot": false,
+      "hot": true,
       "hour": "2026-11-18 06:00",
       "id": "dc24eec995457bb579d6",
       "image": "",
@@ -277021,7 +277090,7 @@
     {
       "category": "科技",
       "day": "2026-11-18",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-18 00:00",
       "id": "4b65c1cf79d14e441783",
       "image": "",
@@ -387788,5 +387857,5 @@
     }
   ],
   "sample": false,
-  "updated": "2026-12-18T00:05:18.172475+08:00"
+  "updated": "2026-12-18T01:05:15.373189+08:00"
 }
