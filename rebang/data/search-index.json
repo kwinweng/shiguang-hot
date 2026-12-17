@@ -1,8 +1,8 @@
 {
  "schema": "rebang.search-index/1",
- "publication_id": "259eec125bd81a9c276b8c1a6069a830309d1d5ea2648f9b66fd46678f45d3e3",
+ "publication_id": "de29d4a135fcf7732155e4bf72e0510862dee035cdf705f70f254ec3500c8ccf",
  "timezone": "Asia/Shanghai",
- "generated_at": "2026-12-18T02:19:46+08:00",
+ "generated_at": "2026-12-18T03:20:10+08:00",
  "entries": [
   {
    "id": "github-trending:shanraisshan/claude-code-best-practice",
@@ -12,7 +12,7 @@
    "source_name": "GitHub Trending",
    "title": "shanraisshan/claude-code-best-practice · 从氛围编程到智能体工程——熟能生巧，让 Claude 臻于完美",
    "summary": "从氛围编程到智能体工程——熟能生巧，让 Claude 臻于完美",
-   "published_at": "2026-12-18T02:18:57+08:00",
+   "published_at": "2026-12-18T03:19:01+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -31,7 +31,7 @@
    "source_name": "GitHub Trending",
    "title": "obra/superpowers · 一个行之有效的智能体技能框架与软件开发方法论。",
    "summary": "一个行之有效的智能体技能框架与软件开发方法论。",
-   "published_at": "2026-12-18T02:18:57+08:00",
+   "published_at": "2026-12-18T03:19:01+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -50,7 +50,7 @@
    "source_name": "GitHub Trending",
    "title": "mattpocock/skills · 面向真正工程师的技能。直接来自我的 .agents 目录。",
    "summary": "面向真正工程师的技能。直接来自我的 .agents 目录。",
-   "published_at": "2026-12-18T02:18:57+08:00",
+   "published_at": "2026-12-18T03:19:01+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -69,7 +69,7 @@
    "source_name": "GitHub Trending",
    "title": "google-gemini/gemini-skills · Gemini API、SDK 以及模型/智能体交互的技能",
    "summary": "Gemini API、SDK 以及模型/智能体交互的技能",
-   "published_at": "2026-12-18T02:18:57+08:00",
+   "published_at": "2026-12-18T03:19:01+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -88,7 +88,7 @@
    "source_name": "GitHub Trending",
    "title": "gofiber/fiber · ⚡️ 用 Go 编写的受 Express 启发的 Web 框架",
    "summary": "⚡️ 用 Go 编写的受 Express 启发的 Web 框架",
-   "published_at": "2026-12-18T02:18:57+08:00",
+   "published_at": "2026-12-18T03:19:01+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -107,7 +107,7 @@
    "source_name": "GitHub Trending",
    "title": "danieldaeschle/rusty-teams · 一款快速的原生Microsoft Teams聊天客户端。",
    "summary": "一款快速的原生Microsoft Teams聊天客户端。",
-   "published_at": "2026-12-18T02:18:57+08:00",
+   "published_at": "2026-12-18T03:19:01+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -126,7 +126,7 @@
    "source_name": "GitHub Trending",
    "title": "commaai/openpilot · openpilot 是一个机器人操作系统。目前，它为 300 多款受支持的汽车升级了驾驶辅助系统。",
    "summary": "openpilot 是一个机器人操作系统。目前，它为 300 多款受支持的汽车升级了驾驶辅助系统。",
-   "published_at": "2026-12-18T02:18:57+08:00",
+   "published_at": "2026-12-18T03:19:01+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -145,7 +145,7 @@
    "source_name": "GitHub Trending",
    "title": "aquasecurity/trivy · 在容器、Kubernetes、代码仓库、云等环境中查找漏洞、错误配置、密钥和 SBOM",
    "summary": "在容器、Kubernetes、代码仓库、云等环境中查找漏洞、错误配置、密钥和 SBOM",
-   "published_at": "2026-12-18T02:18:57+08:00",
+   "published_at": "2026-12-18T03:19:01+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -164,7 +164,7 @@
    "source_name": "GitHub Trending",
    "title": "Zaneris/passenger · 一款免费、开源的IDE，适用于Windows、macOS和Linux上的C#和.NET：支持后退调试、热重载、CPU和内存分析器、数据库工具、实时XAML预览、Godot游戏、Aspire和容器，以及你的AI编码代理可以使用的工具。",
    "summary": "一款免费、开源的IDE，适用于Windows、macOS和Linux上的C#和.NET：支持后退调试、热重载、CPU和内存分析器、数据库工具、实时XAML预览、Godot游戏、Aspire和容器，以及你的AI编码代理可以使用的工具。",
-   "published_at": "2026-12-18T02:18:57+08:00",
+   "published_at": "2026-12-18T03:19:01+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -183,7 +183,7 @@
    "source_name": "GitHub Trending",
    "title": "BitterSecurity/Decepticon · 红队自主黑客代理",
    "summary": "红队自主黑客代理",
-   "published_at": "2026-12-18T02:18:57+08:00",
+   "published_at": "2026-12-18T03:19:01+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -191,6 +191,107 @@
    "display_summary": "红队自主黑客代理",
    "translation_title": "BitterSecurity/Decepticon · 红队自主黑客代理",
    "translation_summary": "红队自主黑客代理",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "FinanceNewsDaily:498006",
+   "kind": "post",
+   "channel": null,
+   "source_id": "FinanceNewsDaily",
+   "source_name": "华尔街见闻·财经时讯",
+   "title": "报道： #英伟达 向云服务商提出新的收入分成条款",
+   "summary": "英伟达正在提出一种新的商业模式，根据该模式，该公司将在 #美国 以外保留数据中心服务器的所有权，并与云服务商分享收入。英伟达正寻求云计算公司承诺在未来多年内使用其最新的Vera Rubin 200 #芯片 ，收入分成比例将取决于云服务商向客户收取的价格。英伟达提议提取每小时约5 #美元 的首笔收入，云服务商保留超过该水平至每小时约8美元的收入，超过该费率的额外收入将由英伟达和该公司进行分成。",
+   "published_at": "2026-12-18T02:45:06+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "报道： #英伟达 向云服务商提出新的收入分成条款",
+   "display_summary": "英伟达正在提出一种新的商业模式，根据该模式，该公司将在 #美国 以外保留数据中心服务器的所有权，并与云服务商分享收入。英伟达正寻求云计算公司承诺在未来多年内使用其最新的Vera Rubin 200 #芯片 ，收入分成比例将取决于云服务商向客户收取的价格。英伟达提议提取每小时约5 #美元 的首笔收入，云服务商保留超过该水平至每小时约8美元的收入，超过该费率的额外收入将由英伟达和该公司进行分成。",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "FinanceNewsDaily:498005",
+   "kind": "post",
+   "channel": null,
+   "source_id": "FinanceNewsDaily",
+   "source_name": "华尔街见闻·财经时讯",
+   "title": "# #标普 500 指数 #涨幅 扩大至3%， #纳斯达克 100指数涨4.1%， #半导体 指数涨7.7%，银行指数涨…",
+   "summary": "# #标普 500 指数 #涨幅 扩大至3%， #纳斯达克 100指数涨4.1%， #半导体 指数涨7.7%，银行指数涨2.9%。",
+   "published_at": "2026-12-18T02:25:05+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "# #标普 500 指数 #涨幅 扩大至3%， #纳斯达克 100指数涨4.1%， #半导体 指数涨7.7%，银行指数涨…",
+   "display_summary": "# #标普 500 指数 #涨幅 扩大至3%， #纳斯达克 100指数涨4.1%， #半导体 指数涨7.7%，银行指数涨2.9%。",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cqx2eegnde7zo#1",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "尼日利亚电网崩溃后全国大范围停电",
+   "summary": "两天内接连发生两起崩溃，暴露出该国电力行业长期存在的挑战。",
+   "published_at": "2026-12-18T01:46:04+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/e9e0/live/511ada10-f9e4-11f1-a09e-9fd21af0fd87.jpg"
+   },
+   "display_title": "尼日利亚电网崩溃后全国大范围停电",
+   "display_summary": "两天内接连发生两起崩溃，暴露出该国电力行业长期存在的挑战。",
+   "translation_title": "尼日利亚电网崩溃后全国大范围停电",
+   "translation_summary": "两天内接连发生两起崩溃，暴露出该国电力行业长期存在的挑战。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "blog-hyperallergic:6b23fda080ed030001041185",
+   "kind": "post",
+   "channel": null,
+   "source_id": "blog-hyperallergic",
+   "source_name": "Hyperallergic",
+   "title": "克里斯托弗·布朗获任史密森学会代理秘书长",
+   "summary": "现任国家航空航天博物馆馆长将接替即将退休的史密森学会秘书长朗尼·邦奇三世，直至遴选委员会找到永久人选。",
+   "published_at": "2026-12-18T01:20:04+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://storage.ghost.io/c/51/f8/51f871d8-b6be-4a73-b958-0ca4fff0110a/content/images/2026/12/nasm2017-00527.jpg"
+   },
+   "display_title": "克里斯托弗·布朗获任史密森学会代理秘书长",
+   "display_summary": "现任国家航空航天博物馆馆长将接替即将退休的史密森学会秘书长朗尼·邦奇三世，直至遴选委员会找到永久人选。",
+   "translation_title": "克里斯托弗·布朗获任史密森学会代理秘书长",
+   "translation_summary": "现任国家航空航天博物馆馆长将接替即将退休的史密森学会秘书长朗尼·邦奇三世，直至遴选委员会找到永久人选。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "android-authority:https://www.androidauthority.com/gmail-send-as-3747746/",
+   "kind": "news",
+   "channel": "digital",
+   "source_id": "android-authority",
+   "source_name": "Android Authority",
+   "title": "谷歌放弃关闭 Gmail“以其他地址发送”功能的计划",
+   "summary": "该功能不会像此前宣布的那样在 1 月下线。",
+   "published_at": "2026-12-18T01:15:12+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://secure.gravatar.com/avatar/6fd2c1bc0909db20b789bd00a8260741d02a95e051f35a0d6f0ccc5c90e35c58?s=96&d=mm&r=g"
+   },
+   "display_title": "谷歌放弃关闭 Gmail“以其他地址发送”功能的计划",
+   "display_summary": "该功能不会像此前宣布的那样在 1 月下线。",
+   "translation_title": "谷歌放弃关闭 Gmail“以其他地址发送”功能的计划",
+   "translation_summary": "该功能不会像此前宣布的那样在 1 月下线。",
    "original_title": "",
    "original_summary": ""
   },
@@ -210,6 +311,111 @@
    "display_summary": "",
    "translation_title": "",
    "translation_summary": "",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "android-authority:https://www.androidauthority.com/microsoft-office-2024-professional-plus-deal-3747805/",
+   "kind": "news",
+   "channel": "digital",
+   "source_id": "android-authority",
+   "source_name": "Android Authority",
+   "title": "Microsoft Office 2024 Professional Plus 使用优惠码 GIFT30 可享 84% 折扣",
+   "summary": "在 Tech Deals 使用优惠码 GIFT30，Microsoft Office 2024 Professional Plus 仅售 39.97 美元，为单台 Windows PC 的一次性授权。",
+   "published_at": "2026-12-18T01:11:54+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://secure.gravatar.com/avatar/b27af426fe857d6e9f6e60a83e03ba4ab095d836fbb5f878886563426248f136?s=96&d=mm&r=g"
+   },
+   "display_title": "Microsoft Office 2024 Professional Plus 使用优惠码 GIFT30 可享 84% 折扣",
+   "display_summary": "在 Tech Deals 使用优惠码 GIFT30，Microsoft Office 2024 Professional Plus 仅售 39.97 美元，为单台 Windows PC 的一次性授权。",
+   "translation_title": "Microsoft Office 2024 Professional Plus 使用优惠码 GIFT30 可享 84% 折扣",
+   "translation_summary": "在 Tech Deals 使用优惠码 GIFT30，Microsoft Office 2024 Professional Plus 仅售 39.97 美元，为单台 Windows PC 的一次性授权。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "android-authority:https://www.androidauthority.com/spotify-local-files-cloud-share-rollout-3747731/",
+   "kind": "news",
+   "channel": "digital",
+   "source_id": "android-authority",
+   "source_name": "Android Authority",
+   "title": "Spotify 现可让你与好友分享导入的音乐",
+   "summary": "此次新升级还带来了跨设备收听新导入音频的功能。",
+   "published_at": "2026-12-18T01:04:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://secure.gravatar.com/avatar/de57d49533224884cb44d9482c8cffb377003b5789e35d5b5af1b172e306e276?s=96&d=mm&r=g"
+   },
+   "display_title": "Spotify 现可让你与好友分享导入的音乐",
+   "display_summary": "此次新升级还带来了跨设备收听新导入音频的功能。",
+   "translation_title": "Spotify 现可让你与好友分享导入的音乐",
+   "translation_summary": "此次新升级还带来了跨设备收听新导入音频的功能。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "google-blog:https://blog.google/products-and-platforms/products/search/google-finance-ios-app/",
+   "kind": "news",
+   "channel": "tech-ai",
+   "source_id": "google-blog",
+   "source_name": "Google Blog",
+   "title": "在 iOS 上试用全新的 Google Finance 应用，获取实时市场数据和即时洞察。",
+   "summary": "全新的 Google Finance 应用现已登陆 iOS。借助实时数据追踪投资组合，并即时获取 AI 洞察。立即下载应用。",
+   "published_at": "2026-12-18T01:00:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/Finance_iOSApp_SocialShare_2784.max-600x600.format-webp_7tnTmM5.webp"
+   },
+   "display_title": "在 iOS 上试用全新的 Google Finance 应用，获取实时市场数据和即时洞察。",
+   "display_summary": "全新的 Google Finance 应用现已登陆 iOS。借助实时数据追踪投资组合，并即时获取 AI 洞察。立即下载应用。",
+   "translation_title": "在 iOS 上试用全新的 Google Finance 应用，获取实时市场数据和即时洞察。",
+   "translation_summary": "全新的 Google Finance 应用现已登陆 iOS。借助实时数据追踪投资组合，并即时获取 AI 洞察。立即下载应用。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "google-blog:https://blog.google/products-and-platforms/platforms/google-play/2026-wrapped/",
+   "kind": "news",
+   "channel": "tech-ai",
+   "source_id": "google-blog",
+   "source_name": "Google Blog",
+   "title": "Google Play 在 2026 年推出了更多触达、构建和增长的方式。",
+   "summary": "Google Play 在 2026 年迎来增长，推出了 Play Shorts、Ask Play 等新功能以及新的开发者工具。观看回顾视频了解主要更新。",
+   "published_at": "2026-12-18T01:00:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/Notes_from_Google_Play_social_s.max-600x600.format-webp.webp"
+   },
+   "display_title": "Google Play 在 2026 年推出了更多触达、构建和增长的方式。",
+   "display_summary": "Google Play 在 2026 年迎来增长，推出了 Play Shorts、Ask Play 等新功能以及新的开发者工具。观看回顾视频了解主要更新。",
+   "translation_title": "Google Play 在 2026 年推出了更多触达、构建和增长的方式。",
+   "translation_summary": "Google Play 在 2026 年迎来增长，推出了 Play Shorts、Ask Play 等新功能以及新的开发者工具。观看回顾视频了解主要更新。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "google-blog:https://blog.google/company-news/outreach-and-initiatives/google-org/research-activation-fund/",
+   "kind": "news",
+   "channel": "tech-ai",
+   "source_id": "google-blog",
+   "source_name": "Google Blog",
+   "title": "新基金将帮助科学家验证 AI 生成的想法",
+   "summary": "我们正在设立一项研究激活基金，帮助全球科学家利用 AI 加快拯救生命、改变世界的突破。",
+   "published_at": "2026-12-18T01:00:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/Research_activation_fund_header.max-600x600.format-webp.webp"
+   },
+   "display_title": "新基金将帮助科学家验证 AI 生成的想法",
+   "display_summary": "我们正在设立一项研究激活基金，帮助全球科学家利用 AI 加快拯救生命、改变世界的突破。",
+   "translation_title": "新基金将帮助科学家验证 AI 生成的想法",
+   "translation_summary": "我们正在设立一项研究激活基金，帮助全球科学家利用 AI 加快拯救生命、改变世界的突破。",
    "original_title": "",
    "original_summary": ""
   },
@@ -334,6 +540,27 @@
    "original_summary": ""
   },
   {
+   "id": "android-authority:https://www.androidauthority.com/googlebook-trusted-tester-program-launch-3747750/",
+   "kind": "news",
+   "channel": "digital",
+   "source_id": "android-authority",
+   "source_name": "Android Authority",
+   "title": "谷歌开放报名，在新测试计划中试用未来的 Googlebook 功能",
+   "summary": "想抢先体验即将推出的 Googlebook 功能吗？谷歌的新测试计划现已上线。",
+   "published_at": "2026-12-18T00:34:38+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://secure.gravatar.com/avatar/10cbf47b5cef8d4949e5bdb5bbe6c06cc7e213721d50f8dbbef1b9d4550c726d?s=96&d=mm&r=g"
+   },
+   "display_title": "谷歌开放报名，在新测试计划中试用未来的 Googlebook 功能",
+   "display_summary": "想抢先体验即将推出的 Googlebook 功能吗？谷歌的新测试计划现已上线。",
+   "translation_title": "谷歌开放报名，在新测试计划中试用未来的 Googlebook 功能",
+   "translation_summary": "想抢先体验即将推出的 Googlebook 功能吗？谷歌的新测试计划现已上线。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
    "id": "x-swyx:2133601461502419140",
    "kind": "post",
    "channel": null,
@@ -446,6 +673,27 @@
    "display_summary": "@SUOHA_AI 梭哈哥太不容易了",
    "translation_title": "",
    "translation_summary": "",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "android-authority:https://www.androidauthority.com/samsung-galaxy-magnet-wireless-charger-deal-3747768/",
+   "kind": "news",
+   "channel": "digital",
+   "source_id": "android-authority",
+   "source_name": "Android Authority",
+   "title": "三星 25W Galaxy Magnet 无线充电器优惠 15 美元",
+   "summary": "在亚马逊以 34.99 美元入手三星纤薄 Qi2 磁吸充电器，支持最高 25W 无线充电。",
+   "published_at": "2026-12-18T00:26:40+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://secure.gravatar.com/avatar/b27af426fe857d6e9f6e60a83e03ba4ab095d836fbb5f878886563426248f136?s=96&d=mm&r=g"
+   },
+   "display_title": "三星 25W Galaxy Magnet 无线充电器优惠 15 美元",
+   "display_summary": "在亚马逊以 34.99 美元入手三星纤薄 Qi2 磁吸充电器，支持最高 25W 无线充电。",
+   "translation_title": "三星 25W Galaxy Magnet 无线充电器优惠 15 美元",
+   "translation_summary": "在亚马逊以 34.99 美元入手三星纤薄 Qi2 磁吸充电器，支持最高 25W 无线充电。",
    "original_title": "",
    "original_summary": ""
   },
@@ -3819,7 +4067,7 @@
    "original_summary": ""
   },
   {
-   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cqe8770kw60go#0",
+   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cqe8770kw60go#1",
    "kind": "news",
    "channel": "current",
    "source_id": "bbc-world",
@@ -6889,27 +7137,6 @@
    "original_summary": ""
   },
   {
-   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cme399v0xq9ro#3",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "bbc-world",
-   "source_name": "BBC World",
-   "title": "新的爱泼斯坦法案包含什么内容，特朗普为何试图阻止它？",
-   "summary": "美国议员正力争迫使公开更多与已故性犯罪定罪者爱泼斯坦有关的文件。",
-   "published_at": "2026-12-17T18:59:20+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/053f/live/9edc31c0-fa04-11f1-b462-6bbda1ac84cb.jpg"
-   },
-   "display_title": "新的爱泼斯坦法案包含什么内容，特朗普为何试图阻止它？",
-   "display_summary": "美国议员正力争迫使公开更多与已故性犯罪定罪者爱泼斯坦有关的文件。",
-   "translation_title": "新的爱泼斯坦法案包含什么内容，特朗普为何试图阻止它？",
-   "translation_summary": "美国议员正力争迫使公开更多与已故性犯罪定罪者爱泼斯坦有关的文件。",
-   "original_title": "",
-   "original_summary": ""
-  },
-  {
    "id": "cna-world:https://www.channelnewsasia.com/world/russia-accuses-europe-hybrid-war-ukraine-6722936",
    "kind": "news",
    "channel": "current",
@@ -7491,6 +7718,27 @@
    "display_summary": "火山引擎今日发布 2026 年度成绩单，全年在其平台单家消耗超 1 万亿 Token 的企业突破 500 家，达到去年的 5 倍。官方同时披露，豆包大模型日均调用量超 400 万亿 Token，字节跳动大模型业务年化经常性收入超 500 亿元。 按火山引擎给出的数字，它在中国大模型云服务市场占了 45.1% 份额排第一，超六成中国 500 强都在用它落地企业级 Agent，「豆包工作」AI 同事也进了 2,000 家企业。 大户数量一年增至五倍，源于大模型正从聊天试水转向高频生产。从官方此次晒出的 40 多个落地案例看，算力主要流向三类场景： 1. 写代码成为最耗 Token 的日常场景之一。…",
    "translation_title": "",
    "translation_summary": "",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cwvg229jekv9o#1",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "资深美国参议员米奇·麦康奈尔退出政坛，其肖像画揭幕",
+   "summary": "这位84岁的参议员自1985年以来一直在美国参议院掌握权力，但近年来一直与健康问题作斗争。",
+   "published_at": "2026-12-17T18:12:48+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/ee45/live/ffa83c90-f9f7-11f1-8fa1-a54610e984de.jpg"
+   },
+   "display_title": "资深美国参议员米奇·麦康奈尔退出政坛，其肖像画揭幕",
+   "display_summary": "这位84岁的参议员自1985年以来一直在美国参议院掌握权力，但近年来一直与健康问题作斗争。",
+   "translation_title": "资深美国参议员米奇·麦康奈尔退出政坛，其肖像画揭幕",
+   "translation_summary": "这位84岁的参议员自1985年以来一直在美国参议院掌握权力，但近年来一直与健康问题作斗争。",
    "original_title": "",
    "original_summary": ""
   },
@@ -9563,6 +9811,27 @@
    "display_summary": "中国 #外交部 发言人 #郭嘉昆 17日主持例行记者会。会上，有记者就 #美国 参议院通过法案拟禁止中国汽车输美直至2042年一事提问。郭嘉昆：我们此前已就有关法案阐明立场，中方主管部门也就此作出表态。中方敦促美方尊重市场经济规律，停止泛化国家安全概念，停止将经贸问题政治化、武器化，为中美经贸合作创造良好环境。中方将密切关注事态后续发展，采取措施，坚决维护中国企业正当合法权益。（中新网）",
    "translation_title": "",
    "translation_summary": "",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "cna-world:https://www.channelnewsasia.com/asia/india-coal-mine-blast-death-toll-rises-dozens-trapped-6722036",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "cna-world",
+   "source_name": "CNA International",
+   "title": "印度矿井爆炸致 36 人死亡，约二十多名被困矿工生还希望渺茫",
+   "summary": "如果约 60 名失踪工人无一幸存，这场灾难可能成为印度自 1995 年以来最致命的煤矿事故。",
+   "published_at": "2026-12-17T15:35:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://dam.mediacorp.sg/image/upload/s--mqi2CJeX--/c_crop,h_449,w_799,x_1,y_63/fl_relative,g_south_east,l_mediacorp:cna:watermark:2024-04:reuters_1,w_0.1/f_auto,q_auto/c_fill,g_auto,h_468,w_830/v1/one-cms/core/2026-12-17T041315Z_2_LYNXNPEMBG07U_RTROPTP_3_INDIA-BLAST-MINE.JPG?itok=fROIql6T"
+   },
+   "display_title": "印度矿井爆炸致 36 人死亡，约二十多名被困矿工生还希望渺茫",
+   "display_summary": "如果约 60 名失踪工人无一幸存，这场灾难可能成为印度自 1995 年以来最致命的煤矿事故。",
+   "translation_title": "印度矿井爆炸致 36 人死亡，约二十多名被困矿工生还希望渺茫",
+   "translation_summary": "如果约 60 名失踪工人无一幸存，这场灾难可能成为印度自 1995 年以来最致命的煤矿事故。",
    "original_title": "",
    "original_summary": ""
   },
@@ -13987,27 +14256,6 @@
    "original_summary": ""
   },
   {
-   "id": "android-authority:https://www.androidauthority.com/spotify-local-files-cloud-sharing-3747325/",
-   "kind": "news",
-   "channel": "digital",
-   "source_id": "android-authority",
-   "source_name": "Android Authority",
-   "title": "Spotify 可能很快允许用户跨设备串流自己的内容",
-   "summary": "竞争对手 YouTube Music 和 Apple Music 已经具备这一功能。",
-   "published_at": "2026-12-17T05:04:47+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://secure.gravatar.com/avatar/abcf0d8ed9e15363a846c5c9abfee3f4ff25b4d53060bf3a6b6bea4f42922592?s=96&d=mm&r=g"
-   },
-   "display_title": "Spotify 可能很快允许用户跨设备串流自己的内容",
-   "display_summary": "竞争对手 YouTube Music 和 Apple Music 已经具备这一功能。",
-   "translation_title": "Spotify 可能很快允许用户跨设备串流自己的内容",
-   "translation_summary": "竞争对手 YouTube Music 和 Apple Music 已经具备这一功能。",
-   "original_title": "",
-   "original_summary": ""
-  },
-  {
    "id": "FinanceNewsDaily:497941",
    "kind": "post",
    "channel": null,
@@ -14084,27 +14332,6 @@
    "display_summary": "我在天空中发现了 @LongJourneyVC",
    "translation_title": "",
    "translation_summary": "我在天空中发现了 @LongJourneyVC",
-   "original_title": "",
-   "original_summary": ""
-  },
-  {
-   "id": "cna-world:https://www.channelnewsasia.com/world/us-supreme-court-hear-trump-administration-appeal-his-loss-in-e-jean-carroll-case-6721411",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "cna-world",
-   "source_name": "CNA International",
-   "title": "美国最高法院将审理特朗普政府就其败诉于 E. Jean Carroll 案提出的上诉",
-   "summary": "此案将裁定美国政府能否取代美国总统特朗普成为被告，并承担损害赔偿责任。",
-   "published_at": "2026-12-17T04:38:09+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://dam.mediacorp.sg/image/upload/s--3L6W3nCe--/fl_relative,g_south_east,l_one-cms:core:watermark:ap_data-1,w_0.1/f_auto,q_auto/c_fill,g_auto,h_468,w_830/v1/one-cms/core/Supreme_Court_Trump__19_8.jpg?itok=OnjiDhFN"
-   },
-   "display_title": "美国最高法院将审理特朗普政府就其败诉于 E. Jean Carroll 案提出的上诉",
-   "display_summary": "此案将裁定美国政府能否取代美国总统特朗普成为被告，并承担损害赔偿责任。",
-   "translation_title": "美国最高法院将审理特朗普政府就其败诉于 E. Jean Carroll 案提出的上诉",
-   "translation_summary": "此案将裁定美国政府能否取代美国总统特朗普成为被告，并承担损害赔偿责任。",
    "original_title": "",
    "original_summary": ""
   },
@@ -19825,27 +20052,6 @@
    "original_summary": ""
   },
   {
-   "id": "macrumors:https://www.macrumors.com/2026/12/15/apple-savings-interest-rate-3-75-apy/",
-   "kind": "news",
-   "channel": "digital",
-   "source_id": "macrumors",
-   "source_name": "MacRumors",
-   "title": "苹果储蓄账户利率上调至3.75%年化收益率",
-   "summary": "苹果已将其苹果储蓄账户的利率从3.5%上调至3.75%的年化收益率（APY）。这是自9月利率从3.4%升至3.5%以来的首次上调。与苹果卡一样，苹果储蓄计划由高盛提…",
-   "published_at": "2026-12-16T11:00:46+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://images.macrumors.com/article-new/2026/12/apple-savings-3-75-dec2026.jpg"
-   },
-   "display_title": "苹果储蓄账户利率上调至3.75%年化收益率",
-   "display_summary": "苹果已将其苹果储蓄账户的利率从3.5%上调至3.75%的年化收益率（APY）。这是自9月利率从3.4%升至3.5%以来的首次上调。与苹果卡一样，苹果储蓄计划由高盛提…",
-   "translation_title": "苹果储蓄账户利率上调至3.75%年化收益率",
-   "translation_summary": "苹果已将其苹果储蓄账户的利率从3.5%上调至3.75%的年化收益率（APY）。这是自9月利率从3.4%升至3.5%以来的首次上调。与苹果卡一样，苹果储蓄计划由高盛提…",
-   "original_title": "",
-   "original_summary": ""
-  },
-  {
    "id": "x-yangyi:2133034553317191763",
    "kind": "post",
    "channel": null,
@@ -20679,7 +20885,7 @@
    "lang": "zh",
    "translated": true,
    "image": {
-    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/7fc4/live/ed217350-ee9b-11f1-a094-5fdc692f3e33.jpg"
+    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/030a/live/1be50b50-fa4c-11f1-9e1b-4d8e13ed65dd.jpg"
    },
    "display_title": "他们打造了一个价值2亿美元的移民保释帝国——如今面临令人不安的虐待指控",
    "display_summary": "五名年轻男子站出来，指控一家美国大型移民企业的前所有者实施性侵犯。",
@@ -60585,29 +60791,6 @@
    "original_summary": ""
   },
   {
-   "id": "youtube-UCpnuadQ_w3r6f4Q_NRlqd-w:FXzg5vyGbzY",
-   "kind": "post",
-   "channel": null,
-   "source_id": "youtube-UCpnuadQ_w3r6f4Q_NRlqd-w",
-   "source_name": "Kraig Adams",
-   "title": "我徒步时从不离身的一件装备",
-   "summary": "十次出行，十个水源，一个滤水器。Katadyn BeFree 是我绝不会不带出门的那件装备。滤水器：Katadyn BeFree 1.0L https://www.amazon.com/dp/B0DT9J7MBC?tag=kraigadams0……",
-   "published_at": "2026-12-05T04:00:29+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://i.ytimg.com/vi/FXzg5vyGbzY/hqdefault.jpg",
-    "width": 480,
-    "height": 360
-   },
-   "display_title": "我徒步时从不离身的一件装备",
-   "display_summary": "十次出行，十个水源，一个滤水器。Katadyn BeFree 是我绝不会不带出门的那件装备。滤水器：Katadyn BeFree 1.0L https://www.amazon.com/dp/B0DT9J7MBC?tag=kraigadams0……",
-   "translation_title": "我徒步时从不离身的一件装备",
-   "translation_summary": "十次出行，十个水源，一个滤水器。Katadyn BeFree 是我绝不会不带出门的那件装备。滤水器：Katadyn BeFree 1.0L https://www.amazon.com/dp/B0DT9J7MBC?tag=kraigadams0……",
-   "original_title": "",
-   "original_summary": ""
-  },
-  {
    "id": "blog-macstories:https://www.macstories.net/?p=199721",
    "kind": "post",
    "channel": null,
@@ -64753,27 +64936,6 @@
    "display_summary": "12 月 4 日，英伟达 CEO 黄仁勋周四在参议院听证会上表示，自己并不认为是英伟达 CEO 一职上不可替代的人选。公司董事会高度重视继任计划，但不会指定继承人。随着公司规模不断扩大，英伟达也在持续增加董事会成员。 谈及监管问题，黄仁勋表示，英伟达正在与美国司法部（DOJ）及美国证券交易委员会（SEC）沟通，但他并不了解 SEC 相关讨论的具体细节。他同时强调，白宫并未承诺让其免受 SEC 调查，特朗普与副总统万斯此前与他的通话中也没有提及 SEC 调查一事。 黄仁勋还表示，他不认为英伟达受到质疑，并称自己将带领公司迈向新的高度。 信源 动察 Beating 频道 · 动察 Beating…",
    "translation_title": "",
    "translation_summary": "",
-   "original_title": "",
-   "original_summary": ""
-  },
-  {
-   "id": "ieee-spectrum:https://spectrum.ieee.org/ieee-tryengineering-nslc-partnership",
-   "kind": "news",
-   "channel": "tech-ai",
-   "source_id": "ieee-spectrum",
-   "source_name": "IEEE Spectrum",
-   "title": "新合作助力 IEEE TryEngineering 夏令营拓展",
-   "summary": "“我在工程领域找到了新的热情，并学到了很多新东西，”今年 IEEE TryEngineering 夏令营的一位参与者说道。该夏令营专为 14 至 17 岁的高中生设计，是在大学举办的为期九天的住宿项目，将工程体验与批判性思维相结合……",
-   "published_at": "2026-12-04T03:00:01+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://spectrum.ieee.org/media-library/two-teenage-girls-working-together-while-building-a-tabletop-robot.jpg?id=68822096&width=980"
-   },
-   "display_title": "新合作助力 IEEE TryEngineering 夏令营拓展",
-   "display_summary": "“我在工程领域找到了新的热情，并学到了很多新东西，”今年 IEEE TryEngineering 夏令营的一位参与者说道。该夏令营专为 14 至 17 岁的高中生设计，是在大学举办的为期九天的住宿项目，将工程体验与批判性思维相结合……",
-   "translation_title": "新合作助力 IEEE TryEngineering 夏令营拓展",
-   "translation_summary": "“我在工程领域找到了新的热情，并学到了很多新东西，”今年 IEEE TryEngineering 夏令营的一位参与者说道。该夏令营专为 14 至 17 岁的高中生设计，是在大学举办的为期九天的住宿项目，将工程体验与批判性思维相结合……",
    "original_title": "",
    "original_summary": ""
   },
