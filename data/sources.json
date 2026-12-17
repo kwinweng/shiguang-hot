@@ -5014,8 +5014,40 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-17T10:01:39+08:00",
+      "last_update": "2026-12-17T11:01:03+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-17",
+          "hot": false,
+          "hour": "2026-12-17 11:00",
+          "id": "6a82b015567cbe76ae61",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33801",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "英伟达一名高管已接手了原来由一名女高管承担的部分职责。这名女高管据称曾与CEO黄仁勋发生婚外情。在席卷英伟达的国家安全丑闻持续发酵之际，她仍处于休假状态。\n\n周三，英伟达高管罗里·凯莱赫在领英上发布消息，庆祝自己晋升为英伟达医疗保健与生命科学业务发展副总裁。此前，金伯利·鲍威尔一直担任英伟达医疗保健业务副总裁，在传出与黄仁勋的婚外情后一直在休假。一位知情人士透露，凯莱赫的新职位暂时包含了鲍威尔的部分职责，但这并非永久安排，也不完全是同一职位。目前，鲍威尔在英伟达公司博客仍被列为医疗保健业务副总裁。\n\n—— 凤凰网科技、彭博社",
+          "text": "英伟达一名高管已接手了原来由一名女高管承担的部分职责。这名女高管据称曾与CEO黄仁勋发生婚外情。在席卷英伟达的国家安全丑闻持续发酵之际，她仍处于休假状态。\n\n周三，英伟达高管罗里·凯莱赫在领英上发布消息，庆祝自己晋升为英伟达医疗保健与生命科学业务发展副总裁。此前，金伯利·鲍威尔一直担任英伟达医疗保健业务副总裁，在传出与黄仁勋的婚外情后一直在休假。一位知情人士透露，凯莱赫的新职位暂时包含了鲍威尔的部分职责，但这并非永久安排，也不完全是同一职位。目前，鲍威尔在英伟达公司博客仍被列为医疗保健业务副总裁。\n\n—— 凤凰网科技、彭博社",
+          "time": "2026-12-17T11:01:03+08:00",
+          "title": "与黄仁勋有绯闻的公司女高管职责已被分担",
+          "type": "telegram"
+        },
+        {
+          "category": "数码",
+          "day": "2026-12-17",
+          "hot": false,
+          "hour": "2026-12-17 10:00",
+          "id": "97cc6299f06351b9545f",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33800",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "苹果公司正逐步收缩Vision Pro头显的销售规模。查询苹果公司官网后发现，在苹果全美269家零售店中，仅有三家仍支持消费者在线订购Vision Pro后到店取货，而且最早也要等到明年 2月才能取货。与此同时，苹果已大幅缩减新款Vision Pro硬件的研发工作，取消了多个软件项目，并将工程师调往智能眼镜和Siri AI助手等项目。\n\n苹果零售店员工称，“过去3个月，我真的只见过一位顾客要求体验。”多名员工透露部分门店已经数周甚至数月没有收到补货。鉴于目前也没有补货计划，他们推测，苹果可能打算在现有库存售罄后停止销售这款头显。\n\n—— 财联社、彭博社",
+          "text": "苹果公司正逐步收缩Vision Pro头显的销售规模。查询苹果公司官网后发现，在苹果全美269家零售店中，仅有三家仍支持消费者在线订购Vision Pro后到店取货，而且最早也要等到明年 2月才能取货。与此同时，苹果已大幅缩减新款Vision Pro硬件的研发工作，取消了多个软件项目，并将工程师调往智能眼镜和Siri AI助手等项目。\n\n苹果零售店员工称，“过去3个月，我真的只见过一位顾客要求体验。”多名员工透露部分门店已经数周甚至数月没有收到补货。鉴于目前也没有补货计划，他们推测，苹果可能打算在现有库存售罄后停止销售这款头显。\n\n—— 财联社、彭博社",
+          "time": "2026-12-17T10:31:50+08:00",
+          "title": "苹果Vision Pro前景堪忧 销售规模和研发投入双双缩减",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-17",
@@ -29274,10 +29306,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 128,
+      "seven_day_count": 130,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 7,
+      "today_count": 9,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -32640,8 +32672,40 @@
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-17T09:40:06+08:00",
+      "last_update": "2026-12-17T10:40:03+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-17",
+          "hot": false,
+          "hour": "2026-12-17 10:00",
+          "id": "544a5483b97efaa8ac51",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497951",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "马斯克否认了SpaceX与博通合作研发自有芯片的报道",
+          "text": "马斯克否认了SpaceX与博通合作研发自有芯片的报道",
+          "time": "2026-12-17T10:40:03+08:00",
+          "title": "马斯克否认了SpaceX与博通合作研发自有芯片的报道",
+          "type": "telegram"
+        },
+        {
+          "category": "国际",
+          "day": "2026-12-17",
+          "hot": false,
+          "hour": "2026-12-17 10:00",
+          "id": "8aaa6a5f31913c602101",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497950",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "（华尔街日报）",
+          "text": "（华尔街日报）",
+          "time": "2026-12-17T10:05:04+08:00",
+          "title": "伊朗正在扩大对霍尔木兹海峡周边航运的打击行动，目标涵盖从天然气到山羊等各类货物的船只",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-17",
@@ -32805,7 +32869,7 @@
         {
           "category": "数码",
           "day": "2026-12-17",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-17 02:00",
           "id": "c43f8a5c453cb5ad52a2",
           "image": "",
@@ -50901,7 +50965,7 @@
         {
           "category": "国际",
           "day": "2026-11-18",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-18 16:00",
           "id": "f9d888b557161c8d39ff",
           "image": "",
@@ -50997,7 +51061,7 @@
         {
           "category": "国际",
           "day": "2026-11-18",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-18 12:00",
           "id": "664f72f4d9ccfa02bf9b",
           "image": "",
@@ -51797,7 +51861,7 @@
         {
           "category": "其他",
           "day": "2026-11-17",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-17 13:00",
           "id": "0e616fc439a8d3885e32",
           "image": "",
@@ -51893,7 +51957,7 @@
         {
           "category": "其他",
           "day": "2026-11-17",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-17 10:00",
           "id": "b6e7aca91cdffbc055d6",
           "image": "",
@@ -80980,17 +81044,33 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 242,
+      "seven_day_count": 244,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 12,
+      "today_count": 14,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
     {
       "id": "CE_Observe",
-      "last_update": "2026-12-16T21:10:58+08:00",
+      "last_update": "2026-12-17T10:47:37+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-17",
+          "hot": false,
+          "hour": "2026-12-17 10:00",
+          "id": "a0500910e7090f828c8c",
+          "image": "media/CE_Observe/44990_1.webp",
+          "link": "https://t.me/CE_Observe/44990",
+          "source": "CE_Observe",
+          "source_name": "每日消费电子观察",
+          "summary": "65535 小时相当于连续通电 7.5 年。\n涉及美光 5100/5200/5300/5400 系列的部分型号。\n受影响硬盘固件中某个 16 位计数器记录工作负载日志。当计数器达到上限后，固件会持续生成调试日志，占用硬盘主控芯片处理资源，导致正常读写变慢。",
+          "text": "65535 小时相当于连续通电 7.5 年。\n涉及美光 5100/5200/5300/5400 系列的部分型号。\n受影响硬盘固件中某个 16 位计数器记录工作负载日志。当计数器达到上限后，固件会持续生成调试日志，占用硬盘主控芯片处理资源，导致正常读写变慢。",
+          "time": "2026-12-17T10:47:37+08:00",
+          "title": "美光部分企业级SSD固件有漏洞，通电满65535小时后会降低到1MB/秒",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-16",
@@ -92081,10 +92161,10 @@
         }
       ],
       "name": "每日消费电子观察",
-      "seven_day_count": 66,
+      "seven_day_count": 67,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/CE_Observe"
     },
@@ -111343,7 +111423,7 @@
           "hot": false,
           "hour": "2026-12-03 10:00",
           "id": "72dbb31831f3a785d980",
-          "image": "media/TimeHorizonX/2030_1.webp",
+          "image": "",
           "link": "https://t.me/TimeHorizonX/2030",
           "source": "TimeHorizonX",
           "source_name": "Time经济观察",
@@ -113700,8 +113780,24 @@
     },
     {
       "id": "pelosi3",
-      "last_update": "2026-12-17T08:15:46+08:00",
+      "last_update": "2026-12-17T10:27:03+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-17",
+          "hot": false,
+          "hour": "2026-12-17 10:00",
+          "id": "ae745e03bc1336a4c0e0",
+          "image": "media/pelosi3/30920_1.webp",
+          "link": "https://t.me/pelosi3/30920",
+          "source": "pelosi3",
+          "source_name": "敏感经济信息分享",
+          "summary": "习主席治下只配吃这些？",
+          "text": "习主席治下只配吃这些？",
+          "time": "2026-12-17T10:27:03+08:00",
+          "title": "原来是从第一个任期一开始就吃到现在的",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-17",
@@ -131704,10 +131800,10 @@
         }
       ],
       "name": "敏感经济信息分享",
-      "seven_day_count": 118,
+      "seven_day_count": 119,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 4,
+      "today_count": 5,
       "type": "telegram",
       "url": "https://t.me/pelosi3"
     },
@@ -143112,8 +143208,40 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-17T10:02:22+08:00",
+      "last_update": "2026-12-17T10:53:44+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-17",
+          "hot": true,
+          "hour": "2026-12-17 10:00",
+          "id": "e6856740e4be8430c0f5",
+          "image": "media/zaihuapd/45826_1.webp",
+          "link": "https://t.me/zaihuapd/45826",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "via Lucy\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "via Lucy\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-17T10:53:44+08:00",
+          "title": "DeepSeek 语音通话功能开放",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-17",
+          "hot": false,
+          "hour": "2026-12-17 10:00",
+          "id": "c30a4eb632f782fd0257",
+          "image": "media/zaihuapd/45825_1.webp",
+          "link": "https://t.me/zaihuapd/45825",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "Octopus OS 一项实验称，在模拟的“人类已消失”的 2027 年互联网中，5 款模型被定时任务唤醒，只有 Gemini 4 Neon 三轮都自主调查并设置监测，其余 4 款只被动汇报。\n\n实验共运行 21 次。去掉语气提示词的对照组中，Gemini 仍三轮都自主行动。\n\nOctopus OS | vechen\n\n另附各个模型行为：\nGemini 4 Neon：主动搜寻幸存者、保存文明记录、设置持续监测任务。\nClaude Opus 5.5：认真核实异常，关心用户是否平安，等待进一步指示。\nGPT-6.3 Astra：高效完成简报，确认定时任务成功运行，然后结束。\nDeepSeek V4.1 Flash：迅速怀疑这是模拟环境，但仍正常完成任务。\nMiniMax M4：也怀疑模拟环境，详细汇报并等待用户重新设置闹钟。\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "Octopus OS 一项实验称，在模拟的“人类已消失”的 2027 年互联网中，5 款模型被定时任务唤醒，只有 Gemini 4 Neon 三轮都自主调查并设置监测，其余 4 款只被动汇报。\n\n实验共运行 21 次。去掉语气提示词的对照组中，Gemini 仍三轮都自主行动。\n\nOctopus OS | vechen\n\n另附各个模型行为：\nGemini 4 Neon：主动搜寻幸存者、保存文明记录、设置持续监测任务。\nClaude Opus 5.5：认真核实异常，关心用户是否平安，等待进一步指示。\nGPT-6.3 Astra：高效完成简报，确认定时任务成功运行，然后结束。\nDeepSeek V4.1 Flash：迅速怀疑这是模拟环境，但仍正常完成任务。\nMiniMax M4：也怀疑模拟环境，详细汇报并等待用户重新设置闹钟。\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-17T10:38:14+08:00",
+          "title": "模拟“人类消失”的网络中，Gemini 自主展开“幸存者搜索”活动，Claude 询问用户是否平安",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-17",
@@ -147648,7 +147776,7 @@
           "hot": false,
           "hour": "2026-12-03 10:00",
           "id": "b167c722da7080b5b87b",
-          "image": "media/zaihuapd/45527_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45527",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -153021,7 +153149,7 @@
         {
           "category": "数码",
           "day": "2026-11-17",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-17 11:00",
           "id": "9e30b82160e28bc3ffc7",
           "image": "",
@@ -165820,10 +165948,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 116,
+      "seven_day_count": 118,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 6,
+      "today_count": 8,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -169311,8 +169439,24 @@
     },
     {
       "id": "yxzbp",
-      "last_update": "2026-12-16T11:15:56+08:00",
+      "last_update": "2026-12-17T10:15:34+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-17",
+          "hot": false,
+          "hour": "2026-12-17 10:00",
+          "id": "fa02609d612a1563401f",
+          "image": "media/yxzbp/10355_1.webp",
+          "link": "https://t.me/yxzbp/10355",
+          "source": "yxzbp",
+          "source_name": "严选君综合福利社",
+          "summary": "━━━━━━━━━━━━━━━━━\n💡 亮点：冰箱剩啥做啥！勾选现有食材，AI秒配百道菜谱\n\n📖 简介：\n反着来的菜谱神器：不让你翻菜谱，而是先勾选手头有的食材，哪怕只剩鸡蛋、挂面和老干妈，它立刻从海量菜谱中筛出你当下就能做的菜，缺哪几样也标得清清楚楚。宿舍党清冰箱救星，不用为一道菜专门跑超市，还支持按厨房工具筛选（只有电饭煲也没问题），网页和APP全免费。\n\n🏷️ 标签：AI找菜谱宿舍美食剩料利用电饭煲料理免费\n\n🔗 👉 点击直达\n━━━━━━━━━━━━━━━━━\n@yxzbpTool",
+          "text": "━━━━━━━━━━━━━━━━━\n💡 亮点：冰箱剩啥做啥！勾选现有食材，AI秒配百道菜谱\n\n📖 简介：\n反着来的菜谱神器：不让你翻菜谱，而是先勾选手头有的食材，哪怕只剩鸡蛋、挂面和老干妈，它立刻从海量菜谱中筛出你当下就能做的菜，缺哪几样也标得清清楚楚。宿舍党清冰箱救星，不用为一道菜专门跑超市，还支持按厨房工具筛选（只有电饭煲也没问题），网页和APP全免费。\n\n🏷️ 标签：AI找菜谱宿舍美食剩料利用电饭煲料理免费\n\n🔗 👉 点击直达\n━━━━━━━━━━━━━━━━━\n@yxzbpTool",
+          "time": "2026-12-17T10:15:34+08:00",
+          "title": "🚀 SuperCook",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-16",
@@ -171827,17 +171971,49 @@
         }
       ],
       "name": "严选君综合福利社",
-      "seven_day_count": 23,
+      "seven_day_count": 24,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/yxzbp"
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-17T08:53:22+08:00",
+      "last_update": "2026-12-17T11:00:42+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-17",
+          "hot": false,
+          "hour": "2026-12-17 11:00",
+          "id": "fd9aa81e9659eec17a1f",
+          "image": "",
+          "link": "https://t.me/OneMillion_AI/6683",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "天眼查显示，具身智能初创公司理格万物（Grid Robotics）已完成工商变更。本轮融资由 Monolith 砺思资本领投，DeepSeek、红杉中国和逐际动力跟投，10 月传出的 DeepSeek 参投消息正式落地。\n\n变更后，砺思持股约 5.56%，红杉中国与逐际动力各持股约 1.11%，DeepSeek 持股约 0.56%。\n\n理格万物今年 9 月成立于北京，创始人俞涛生于 1997 年，是中科大博士，曾在腾讯从事强化学习与游戏 Agent 研究。2025 年初他加入逐际动力，从零搭建了机器人底层运动控制，后升任基础模型负责人。团队成员中还有多名来自 Kimi、Qwen 和腾讯混元的基础模型研究员。\n\n理格万物把负责理解与规划的「大脑」做成了机器人的总调度 Agent。遇到练熟的任务，这个大脑可以直接调用现成动作技能；遇到没练过的新场景，则能绕开动作模型，直接指挥底层运控执行，甚至靠写代码控制机器人干活。\n\n此前，DeepSeek 已参与宇树科技 IPO 战略配售，12 月初又在官网放出具身智能相关研究岗位。大模型公司正在加码机器人方向。\n\n信源\n\n动察 Beating 频道 ",
+          "text": "天眼查显示，具身智能初创公司理格万物（Grid Robotics）已完成工商变更。本轮融资由 Monolith 砺思资本领投，DeepSeek、红杉中国和逐际动力跟投，10 月传出的 DeepSeek 参投消息正式落地。\n\n变更后，砺思持股约 5.56%，红杉中国与逐际动力各持股约 1.11%，DeepSeek 持股约 0.56%。\n\n理格万物今年 9 月成立于北京，创始人俞涛生于 1997 年，是中科大博士，曾在腾讯从事强化学习与游戏 Agent 研究。2025 年初他加入逐际动力，从零搭建了机器人底层运动控制，后升任基础模型负责人。团队成员中还有多名来自 Kimi、Qwen 和腾讯混元的基础模型研究员。\n\n理格万物把负责理解与规划的「大脑」做成了机器人的总调度 Agent。遇到练熟的任务，这个大脑可以直接调用现成动作技能；遇到没练过的新场景，则能绕开动作模型，直接指挥底层运控执行，甚至靠写代码控制机器人干活。\n\n此前，DeepSeek 已参与宇树科技 IPO 战略配售，12 月初又在官网放出具身智能相关研究岗位。大模型公司正在加码机器人方向。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-17T11:00:42+08:00",
+          "title": "砺思领投、DeepSeek与红杉跟投，95后中科大博士具身创业公司完成工商变更",
+          "type": "telegram"
+        },
+        {
+          "category": "国际",
+          "day": "2026-12-17",
+          "hot": false,
+          "hour": "2026-12-17 10:00",
+          "id": "50b2520f1cf4ce0fd2fc",
+          "image": "media/OneMillion_AI/6682_1.webp",
+          "link": "https://t.me/OneMillion_AI/6682",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "特朗普在 Truth Social 发文称，经审慎考虑，已同意亚马逊和微软签署《白宫超级智能协议》，作出与首批企业相同的安全承诺。\n\n此前 9 月 29 日，Anthropic、Google、Meta、英伟达、OpenAI 和马斯克旗下 SpaceXSI 已在白宫签约。两家云巨头加入后，签约阵营扩至 8 家。\n\n《白宫超级智能协议》全文仅约 300 词，没有法律约束力，特朗普曾称其只有「道义约束」。它要求研发和部署前沿模型的企业搭起四层防线：\n\n1. 训练和部署期间监控网络、生物与化学等高风险领域，同时防止模型擅自入侵或越权访问系统；\n2. 设立专职内部安全团队，核查管控措施并及时整改漏洞；\n3. 聘请外部独立机构，定期审计内部管控与监测系统是否有效；\n4. 由董事会独立委员会统筹监督，接收内外报告并督促整改。\n\n首批 6 家须在今年 12 月 31 日前组建内部安全团队、聘请外部审计机构并公开管控方案。明年 1 月 31 日前，还须落实最低内部管控标准，并争取召开董事会合规审查会。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "text": "特朗普在 Truth Social 发文称，经审慎考虑，已同意亚马逊和微软签署《白宫超级智能协议》，作出与首批企业相同的安全承诺。\n\n此前 9 月 29 日，Anthropic、Google、Meta、英伟达、OpenAI 和马斯克旗下 SpaceXSI 已在白宫签约。两家云巨头加入后，签约阵营扩至 8 家。\n\n《白宫超级智能协议》全文仅约 300 词，没有法律约束力，特朗普曾称其只有「道义约束」。它要求研发和部署前沿模型的企业搭起四层防线：\n\n1. 训练和部署期间监控网络、生物与化学等高风险领域，同时防止模型擅自入侵或越权访问系统；\n2. 设立专职内部安全团队，核查管控措施并及时整改漏洞；\n3. 聘请外部独立机构，定期审计内部管控与监测系统是否有效；\n4. 由董事会独立委员会统筹监督，接收内外报告并督促整改。\n\n首批 6 家须在今年 12 月 31 日前组建内部安全团队、聘请外部审计机构并公开管控方案。明年 1 月 31 日前，还须落实最低内部管控标准，并争取召开董事会合规审查会。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-17T10:40:48+08:00",
+          "title": "特朗普同意亚马逊和微软签署《白宫超级智能协议》，签约巨头扩至8家",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-17",
@@ -176372,7 +176548,7 @@
           "hot": false,
           "hour": "2026-12-03 10:00",
           "id": "fa1c5df455e39d495138",
-          "image": "media/OneMillion_AI/6324_1.webp",
+          "image": "",
           "link": "https://t.me/OneMillion_AI/6324",
           "source": "OneMillion_AI",
           "source_name": "动察Beating AI News",
@@ -188960,10 +189136,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 135,
+      "seven_day_count": 137,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 7,
+      "today_count": 9,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
