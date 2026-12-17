@@ -220,7 +220,7 @@ function entryHTML(index) {
   </button>`;
 }
 
-// 功能图标统一走 lib.js 的 icon()（iconfont 24347）；浏览器里 lib.js 先加载，Node 测试里按路径引入
+// 功能图标统一走 lib.js 的 icon()（内联 Lucide 线性图标）；浏览器里 lib.js 先加载，Node 测试里按路径引入
 const IconLib = (typeof globalThis !== 'undefined' && globalThis.RebangLib) || (typeof require === 'function' ? require('../lib.js') : null);
 const SVG_BACK = IconLib ? IconLib.icon('back') : '';
 const SVG_CLOCK = IconLib ? IconLib.icon('history') : '';

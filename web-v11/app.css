@@ -503,7 +503,6 @@ html[data-theme="dark"] .bl-chip.on .pl{background:var(--pl-lb);color:var(--pl-l
 .mt-badge{display:inline-flex;align-items:center;height:18px;padding:0 5px;border-radius:4px;font-size:13px;font-weight:600;color:var(--ink-secondary);background:var(--surface-subtle);border:1px solid var(--border-soft)}
 .f-body{display:grid;grid-template-columns:minmax(0,1fr) 56px;gap:10px;align-items:start}
 .feed-row.noimg .f-body{display:block}
-.f-txt{min-width:0}
 .feed-row h3{margin:0;font-size:14.5px;line-height:20.5px;font-weight:650;letter-spacing:-.01em;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .feed-row .sum{margin:3px 0 0;font-size:13px;line-height:18.5px;color:var(--ink-secondary);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .feed-row .sum.none{-webkit-line-clamp:1;font-size:13px;color:var(--ink-muted)}
@@ -514,7 +513,6 @@ html[data-theme="dark"] .bl-chip.on .pl{background:var(--pl-lb);color:var(--pl-l
 .f-body .thumb.tiny img{object-fit:scale-down}
 .feed-row .thumb.video{background:var(--media-dark)}
 .vid-badge{position:absolute;left:4px;top:4px;padding:1px 4px;border-radius:4px;background:var(--media-badge-bg);color:var(--on-media);font-size:11px;font-weight:600;line-height:1.3;pointer-events:none}
-.topic-chip{display:none}
 /* 互动栏（博主流保留；新闻流无重底栏） */
 .act-bar{margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px}
 .act-bar.slim{margin-top:6px;min-height:28px}
@@ -1029,12 +1027,6 @@ html[data-theme="dark"] .bl-chip.on .pl{background:var(--pl-lb);color:var(--pl-l
 .share-grid svg{width:19px;height:19px}
 .empty-cmt{padding:40px 8px;text-align:center;color:var(--ink-secondary);font-size:14px;line-height:1.8}
 .d-link{color:var(--accent);text-decoration:none;font-weight:600;display:block}
-.font-sh{padding:10px 22px 14px}.font-row{display:flex;align-items:center;gap:14px}
-.font-row .a1{font-size:14px;font-weight:600}.font-row .a2{font-size:22px;font-weight:600}.font-row input{flex:1;accent-color:var(--accent);height:30px}
-.font-prev{margin:12px 0 16px;font-size:var(--rfs);line-height:var(--reader-lh);font-family:var(--reader-font);color:var(--ink-body)}
-.font-btns{display:flex;gap:10px}
-.font-btns button{flex:1;height:42px;border:0;border-radius:10px;background:var(--surface-subtle);color:var(--ink);font-weight:600;font-size:14px;cursor:pointer}
-.font-btns button.pri{background:var(--accent);color:var(--primary-foreground)}
 
 /* ===== 11. 全屏图片 / 视频灯箱 ===== */
 .zoom-view{position:fixed;inset:0;z-index:34;display:none;flex-direction:column;background:var(--zoom-bg);color:var(--on-media);touch-action:none}

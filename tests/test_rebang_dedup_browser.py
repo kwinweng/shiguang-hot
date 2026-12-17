@@ -139,14 +139,21 @@ class DedupBrowserTests(unittest.TestCase):
         self.page.goto('https://rebang.test/index.html')
         self.page.wait_for_selector('#app:not([aria-busy])')
 
-    def long_press(self, locator):
+    def long_press(self, locator, *, expect_menu=True):
         box = locator.bounding_box()
         x, y = box['x'] + box['width'] / 2, box['y'] + box['height'] / 2
         cdp = self.context.new_cdp_session(self.page)
-        cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x, 'y': y}]})
-        self.page.wait_for_timeout(650)
-        cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
-        self.page.wait_for_timeout(350)
+        try:
+            cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x, 'y': y}]})
+            if expect_menu:
+                self.page.wait_for_selector('#cardMenu.on')
+            else:
+                self.page.wait_for_timeout(650)
+            cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+        finally:
+            cdp.detach()
+        if expect_menu:
+            self.page.wait_for_selector('#cardMenu.on', state='visible')
 
     def test_hero_card_has_folded_sources_entry(self):
         self.open_home()
@@ -168,9 +175,9 @@ class DedupBrowserTests(unittest.TestCase):
         self.open_home()
         row = self.page.locator('.feed-row[data-id="cna-world:900"]').first
         row.scroll_into_view_if_needed()
-        self.long_press(row.locator('.dup-btn'))
+        self.long_press(row.locator('.dup-btn'), expect_menu=False)
         self.assertFalse(self.page.locator('#cardMenu').evaluate('e => e.classList.contains("on")'))
-        self.long_press(row.locator('h3'))                                            # 卡片本身长按照旧弹菜单
+        self.long_press(row.locator('h3'), expect_menu=True)                          # 卡片本身长按照旧弹菜单
         self.assertTrue(self.page.locator('#cardMenu.on').is_visible())
 
     def test_fold_control_works_with_keyboard(self):

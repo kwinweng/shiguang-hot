@@ -345,6 +345,106 @@ def build_pr2_fixture_site(root: Path, *, with_brief: bool = True) -> Path:
                 ],
             }
     p1_path.write_text(json.dumps(p1, ensure_ascii=False), encoding='utf-8')
+    # 在 tools 频道注入 4 组双语原文边界样本（覆盖 body 无 blocks / blocks:[] / 仅 title / orig.blocks 非空）
+    tools_path = out / 'data/channel/tools/page-1.json'
+    tools_p1 = json.loads(tools_path.read_text(encoding='utf-8'))
+    tools_items = tools_p1.get('items', [])
+    base_ts = (NOW - timedelta(hours=3)).isoformat()
+    tools_items.extend([
+        {
+            'id': 'tg-edge:body-no-blocks',
+            'kind': 'news',
+            'channel': 'tools',
+            'source_id': 'tg-bilingual-demo',
+            'source_name': '双语边界源',
+            'title': 'Body Without Blocks Original',
+            'summary': '',
+            'body': 'Standalone English body text when original blocks array is absent.',
+            'url': 'https://example.test/tools/body-no-blocks',
+            'published_at': base_ts,
+            'fetched_at': NOW.isoformat(),
+            'lang': 'en',
+            'translated': True,
+            'translation': {
+                'title': '边界一：译文走块但原文仅有 body',
+                'summary': '中文摘要一。',
+                'label': '机器翻译',
+                'body': '中文译文正文一。',
+                'blocks': [{'type': 'p', 'text': '中文译文正文一。'}],
+            },
+        },
+        {
+            'id': 'tg-edge:empty-blocks-with-body',
+            'kind': 'news',
+            'channel': 'tools',
+            'source_id': 'tg-bilingual-demo',
+            'source_name': '双语边界源',
+            'title': 'Empty Blocks Array With Body',
+            'summary': '',
+            'body': 'Fallback English body text when original blocks is empty array.',
+            'blocks': [],
+            'url': 'https://example.test/tools/empty-blocks-body',
+            'published_at': base_ts,
+            'fetched_at': NOW.isoformat(),
+            'lang': 'en',
+            'translated': True,
+            'translation': {
+                'title': '边界二：原文 blocks 为空数组但有 body',
+                'summary': '中文摘要二。',
+                'label': '机器翻译',
+                'body': '中文译文正文二。',
+                'blocks': [{'type': 'p', 'text': '中文译文正文二。'}],
+            },
+        },
+        {
+            'id': 'tg-edge:title-only',
+            'kind': 'news',
+            'channel': 'tools',
+            'source_id': 'tg-bilingual-demo',
+            'source_name': '双语边界源',
+            'title': 'Original Title Only No Body',
+            'summary': '',
+            'body': '',
+            'blocks': [],
+            'url': 'https://example.test/tools/title-only',
+            'published_at': base_ts,
+            'fetched_at': NOW.isoformat(),
+            'lang': 'en',
+            'translated': True,
+            'translation': {
+                'title': '边界三：仅有外文标题无原文正文',
+                'summary': '中文摘要三。',
+                'label': '机器翻译',
+                'body': '中文译文正文三。',
+                'blocks': [{'type': 'p', 'text': '中文译文正文三。'}],
+            },
+        },
+        {
+            'id': 'tg-edge:orig-blocks',
+            'kind': 'news',
+            'channel': 'tools',
+            'source_id': 'tg-bilingual-demo',
+            'source_name': '双语边界源',
+            'title': 'Structured Original Blocks',
+            'summary': 'Orig summary',
+            'body': 'Orig body',
+            'blocks': [{'type': 'p', 'text': 'Structured original English block paragraph.'}],
+            'url': 'https://example.test/tools/orig-blocks',
+            'published_at': base_ts,
+            'fetched_at': NOW.isoformat(),
+            'lang': 'en',
+            'translated': True,
+            'translation': {
+                'title': '边界四：原文 blocks 非空',
+                'summary': '中文摘要四。',
+                'label': '机器翻译',
+                'body': '中文译文正文四。',
+                'blocks': [{'type': 'p', 'text': '中文译文正文四。'}],
+            },
+        },
+    ])
+    tools_p1['items'] = tools_items
+    tools_path.write_text(json.dumps(tools_p1, ensure_ascii=False), encoding='utf-8')
     return out
 
 
@@ -829,6 +929,44 @@ class QMReaderPR2BrowserTests(unittest.TestCase):
         # 8. 全程 0 外部字体/CDN 请求 + 0 未捕获异常
         self.assertEqual(external_reqs, [], f'检测到禁止的外部请求: {external_reqs}')
         self.assertEqual(errors, [], f'页面出现未捕获异常: {errors}')
+
+    # 红队 9：#artLangToggle 与 [data-art-orig-box] 双向硬不变量（5 组边界实测）
+    def test_rt9_bilingual_original_toggle_invariants_across_edge_cases(self):
+        page, errors, _ = self._open(1440, 900)
+        # 切到 tools 频道加载 4 组边界双语样本
+        page.locator('#navChannelTree [data-nav-ch="tools"]').click()
+        page.locator('.ch-sec[data-ch="tools"] .feed-row[data-id="tg-edge:body-no-blocks"]').wait_for()
+
+        # 1. d.orig.body 有正文但 it.blocks 缺失 -> #artLangToggle 可见，点「原文」必须展开非空正文
+        for item_id, expected_text in (
+            ('tg-edge:body-no-blocks', 'Standalone English body text when original blocks array is absent.'),
+            ('tg-edge:empty-blocks-with-body', 'Fallback English body text when original blocks is empty array.'),
+            ('tg-edge:orig-blocks', 'Structured original English block paragraph.'),
+        ):
+            with self.subTest(case=item_id):
+                page.locator(f'.ch-sec[data-ch="tools"] .feed-row[data-id="{item_id}"]').click()
+                page.locator('#articleView.on').wait_for()
+                self.assertTrue(page.locator('#artLangToggle').is_visible(), f'{item_id} 应显示中文/原文切换')
+                self.assertEqual(page.locator('#articleBody [data-art-orig]').count(), 1)
+                page.locator('#artLangToggle [data-lang-mode="orig"]').click()
+                box = page.locator('#articleBody [data-art-orig-box].on')
+                self.assertTrue(box.is_visible(), f'{item_id} 点击原文必须展开非空原文框')
+                self.assertIn(expected_text, box.inner_text())
+                self.assertEqual(box.locator('.art-blocks:empty').count(), 0, '绝不出空 .art-blocks 框')
+
+        # 2. d.orig 仅有 title 无正文（且 it.blocks 为 []）-> 严格隐藏 #artLangToggle 且行内绝不矛盾露出看原文按钮
+        page.locator('.ch-sec[data-ch="tools"] .feed-row[data-id="tg-edge:title-only"]').click()
+        page.locator('#articleView.on').wait_for()
+        self.assertTrue(page.locator('#artLangToggle').is_hidden(), '无独立原文正文时 #artLangToggle 必须隐藏')
+        self.assertEqual(page.locator('#articleBody [data-art-orig]').count(), 0, '无独立原文正文时行内不得露出看原文按钮')
+        self.assertEqual(page.locator('#articleBody [data-art-orig-box]').count(), 0)
+
+        # 3. 正常纯中文稿 -> 严格隐藏 #artLangToggle 且无原文框
+        page.locator('.ch-sec[data-ch="tools"] .feed-row[data-id="selfhst:pr2-0"]').click()
+        page.locator('#articleView.on').wait_for()
+        self.assertTrue(page.locator('#artLangToggle').is_hidden(), '纯中文稿 #artLangToggle 必须隐藏')
+        self.assertEqual(page.locator('#articleBody [data-art-orig]').count(), 0)
+        self.assertEqual(errors, [])
 
 
 if __name__ == '__main__':

@@ -126,11 +126,16 @@ class PortraitSettingsBrowserTests(unittest.TestCase):
 
     def _long_press(self, page, x, y):
         cdp = page.context.new_cdp_session(page)
-        cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x, 'y': y}]})
-        page.wait_for_timeout(650)
-        cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
-        page.wait_for_selector('#cardMenu.on')
-        page.wait_for_timeout(300)
+        try:
+            cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x, 'y': y}]})
+            page.wait_for_selector('#cardMenu.on')
+            cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+        finally:
+            cdp.detach()
+        page.wait_for_timeout(280)
+        page.wait_for_function(
+            "() => { const b = document.querySelector('#cardMenu.on .box'); if (!b) return false; const s = getComputedStyle(b); return parseFloat(s.opacity) > 0.99 && s.transform === 'none'; }"
+        )
 
     # ---------- 1. 手机竖屏底栏贴底（<768px）；平板 ≥768px 走双栏抽屉 ----------
     def test_tabbar_flush_bottom_portrait_sizes(self):
@@ -165,8 +170,7 @@ class PortraitSettingsBrowserTests(unittest.TestCase):
                     self.assertLessEqual(gap, 16, f'菜单离手指 {gap}px')
                     self.assertLessEqual(max(box['l'] - x, x - box['r'], 0), 12, '横向盖住手指那一列（贴边时最多让出 12px 页边）')
                     page.locator('#cardMenu [data-menu=cancel]').tap()
-                    page.wait_for_selector('#cardMenu:not(.on)', state='attached')
-                    page.wait_for_timeout(400)   # 等遮罩淡出（280ms）再按下一次
+                    page.wait_for_selector('#cardMenu', state='hidden')
 
     def test_long_press_near_bottom_flips_menu_above(self):
         page = self._open(626, 890)
@@ -197,7 +201,7 @@ class PortraitSettingsBrowserTests(unittest.TestCase):
             self.assertGreaterEqual(button['y'], box['t'])
             self.assertLessEqual(button['y'] + button['height'], box['b'])
         cancel.tap()
-        page.wait_for_selector('#cardMenu:not(.on)', state='attached')
+        page.wait_for_selector('#cardMenu', state='hidden')
 
     # ---------- 3–7. 顶栏收敛 ----------
     def test_title_has_no_dropdown_but_keeps_diag_long_press(self):
@@ -207,7 +211,7 @@ class PortraitSettingsBrowserTests(unittest.TestCase):
         self.assertEqual(page.locator('[role=listbox]').count(), 0)
         b = self._rect(page, '#chName')
         page.dispatch_event('#chName', 'pointerdown', {'isPrimary': True, 'button': 0, 'clientX': b['l'] + 5, 'clientY': b['t'] + 5})
-        page.wait_for_timeout(1100)
+        page.wait_for_selector('#diagBox', state='visible')
         page.dispatch_event('#chName', 'pointerup', {'isPrimary': True})
         self.assertTrue(page.locator('#diagBox').is_visible(), '长按标题 1 秒仍能开诊断')
         self.assertEqual(page.locator('#diagBox a').get_attribute('href'), '#/subscriptions')
@@ -251,11 +255,14 @@ class PortraitSettingsBrowserTests(unittest.TestCase):
         self.assertTrue(page.locator('#channelRoot').evaluate("e => e.classList.contains('lr')"))
         self.assertIsNone(page.evaluate("localStorage.getItem('rebang-v11-mode')"))
         cdp = page.context.new_cdp_session(page)
-        y = self._rect(page, '.feed-row')['t'] + 40
-        cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': 330, 'y': y}]})
-        for x in range(320, 140, -20):
-            cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': x, 'y': y}]})
-        cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+        try:
+            y = self._rect(page, '.feed-row')['t'] + 40
+            cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': 330, 'y': y}]})
+            for x in range(320, 140, -20):
+                cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': x, 'y': y}]})
+            cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+        finally:
+            cdp.detach()
         page.wait_for_function("document.querySelector('.ch-pill.on')?.dataset.chPill !== 'current'")
 
     # ---------- 8. 设置 → 订阅管理 ----------

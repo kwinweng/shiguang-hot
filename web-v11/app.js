@@ -1828,8 +1828,20 @@
     st.searchY = $$('#search-panel .sub').map(s => s.scrollTop);
     return st;
   }
+  let restoreScrollToken = 0;
+  let cancelPendingRestoreScroll = null;
+  function cancelRestoreScroll() {
+    restoreScrollToken++;
+    if (cancelPendingRestoreScroll) {
+      const fn = cancelPendingRestoreScroll;
+      cancelPendingRestoreScroll = null;
+      fn();
+    }
+  }
   function restoreScroll(st) {
+    cancelRestoreScroll();
     if (!st) return;
+    const token = restoreScrollToken;
     if (st.brief && currentView() === 'brief') {
       mounted.brief?.restore?.(st.brief);
       return;
@@ -1839,23 +1851,77 @@
       // 看正文时数据换了一版（频道数、条目位置都可能变）：旧像素和轮播下标不可信，回到原来那个频道的开头
       const want = st.chSlug === 'world' ? 'current' : st.chSlug;
       const i = Math.max(0, channels().findIndex(c => c.slug === want));
-      requestAnimationFrame(() => jumpChannel(i));
+      const rafId = requestAnimationFrame(() => {
+        if (token !== restoreScrollToken) return;
+        cancelPendingRestoreScroll = null;
+        jumpChannel(i);
+      });
+      cancelPendingRestoreScroll = () => cancelAnimationFrame(rafId);
       if (st.search) $('#search-panel').classList.add('on');  // 从搜索结果进来的，搜索层照样回来
       return;
     }
     if (isWideWorkbench() && !st.search && !st.brief && (!st.view || st.view === currentView()) && (st.epoch === undefined || st.epoch === dataEpoch)) {
       return;
     }
+    const lastApplied = new Map();
+    const recordApplied = el => {
+      if (el) lastApplied.set(el, {top: el.scrollTop, left: el.scrollLeft});
+    };
     const apply = () => {
       const root = $('#channelRoot');
-      {
+      if (root) {
         root.scrollTop = st.pagerY || 0;
-        const rails = $$('.banner-rail'); (st.bannersX || []).forEach((x, i) => { if (rails[i]) rails[i].scrollLeft = x; });
+        recordApplied(root);
+        const rails = $$('.banner-rail');
+        (st.bannersX || []).forEach((x, i) => {
+          if (rails[i]) { rails[i].scrollLeft = x; recordApplied(rails[i]); }
+        });
       }
-      const subs = $$('.view.on .sub, .view.on [class*="sub"]'); (st.subY || []).forEach((y, i) => { if (subs[i]) subs[i].scrollTop = y; });
-      if (st.search) { $('#search-panel').classList.add('on'); const ss = $$('#search-panel .sub'); (st.searchY || []).forEach((y, i) => { if (ss[i]) ss[i].scrollTop = y; }); }
+      const subs = $$('.view.on .sub, .view.on [class*="sub"]');
+      (st.subY || []).forEach((y, i) => {
+        if (subs[i]) { subs[i].scrollTop = y; recordApplied(subs[i]); }
+      });
+      if (st.search) {
+        $('#search-panel').classList.add('on');
+        const ss = $$('#search-panel .sub');
+        (st.searchY || []).forEach((y, i) => {
+          if (ss[i]) { ss[i].scrollTop = y; recordApplied(ss[i]); }
+        });
+      }
     };
-    apply(); requestAnimationFrame(() => requestAnimationFrame(apply));
+    apply();
+    let raf1 = 0, raf2 = 0;
+    const onUserScroll = e => {
+      if (e.type === 'scroll' && e.target && lastApplied.has(e.target)) {
+        const prev = lastApplied.get(e.target);
+        lastApplied.delete(e.target);
+        if (Math.abs(e.target.scrollTop - prev.top) <= 1 && Math.abs(e.target.scrollLeft - prev.left) <= 1) return;
+      }
+      cancelRestoreScroll();
+    };
+    const cleanup = () => {
+      if (raf1) { cancelAnimationFrame(raf1); raf1 = 0; }
+      if (raf2) { cancelAnimationFrame(raf2); raf2 = 0; }
+      document.removeEventListener('scroll', onUserScroll, true);
+      document.removeEventListener('wheel', onUserScroll, true);
+      document.removeEventListener('touchstart', onUserScroll, true);
+      lastApplied.clear();
+    };
+    cancelPendingRestoreScroll = cleanup;
+    document.addEventListener('scroll', onUserScroll, {capture: true, passive: true});
+    document.addEventListener('wheel', onUserScroll, {capture: true, passive: true});
+    document.addEventListener('touchstart', onUserScroll, {capture: true, passive: true});
+    raf1 = requestAnimationFrame(() => {
+      raf1 = 0;
+      if (token !== restoreScrollToken) return;
+      raf2 = requestAnimationFrame(() => {
+        raf2 = 0;
+        if (token !== restoreScrollToken) return;
+        cancelPendingRestoreScroll = null;
+        cleanup();
+        apply();
+      });
+    });
   }
   /** TG 评论楼：讨论组公开挂件里能看到的评论，按时间从早到晚；楼中楼显示「回复 某人」和被回复的原话。
    *  先放 COMMENT_FOLD 条，其余点「展开」再显示；没有公开评论就不出这一块，不编。 */
@@ -1912,26 +1978,25 @@
     const media = gallery + videoNote;
     if (d.bodyPending && !(d.blocks && d.blocks.length)) {
       // 全文译文没好时，原文照样能看
-      const ob = d.orig ? (it.blocks && it.blocks.length ? `<div class="art-blocks">${L.blocksHTML(it.blocks)}</div>` : L.esc(d.orig.body || d.orig.summary || '')) : '';
-      return `${title}${artMeta(it, d)}${mtRow(d, ob ? `<h4>${L.esc(d.orig.title || '')}</h4>${ob}` : '')}${media}<p class="art-pending">${L.esc(d.bodyWithheld ? '正文待译' : L.BODY_PENDING)}</p>${d.summary ? `<div class="art-text">${paras(d.summary)}</div>` : ''}${artActions(it)}`;
+      const origHTML = L.articleOriginalHTML(it, d, {includeTitle: true});
+      return `${title}${artMeta(it, d)}${mtRow(d, origHTML)}${media}<p class="art-pending">${L.esc(d.bodyWithheld ? '正文待译' : L.BODY_PENDING)}</p>${d.summary ? `<div class="art-text">${paras(d.summary)}</div>` : ''}${artActions(it)}`;
     }
     if (blocks && blocks.length) {
-      // 抽出的新闻正文：按原文顺序；有译文 blocks 时直接显示中文，原文可展开
-      const origBlocks = d.orig && it.blocks && d.blocks ? `<div class="art-blocks">${L.blocksHTML(it.blocks)}</div>` : '';
+      // 抽出的新闻正文：按原文顺序；有译文 blocks 时直接显示中文，原文可展开（与 hasStandaloneOriginalBody 同源）
+      const origHTML = L.articleOriginalHTML(it, d, {includeTitle: false});
       // TG 即时预览文章：预览卡的图就是文章首图，正文里已有，不再单独放封面
       const tgOwn = !!(it.tg && it.tg.media && it.tg.media.length);
       const lead = it.tg ? (tgOwn ? media : '') : gallery;
       const financeTables = it.kind === 'news' && it.source_id === 'chattymoney'
         && it.chinese_release === true && !d.translated;
-      const content = `${mtRow(d, origBlocks)}${lead}<div class="art-blocks" data-blocks>${L.blocksHTML(blocks, false, financeTables)}</div>`;
+      const content = `${mtRow(d, origHTML)}${lead}<div class="art-blocks" data-blocks>${L.blocksHTML(blocks, false, financeTables)}</div>`;
       return `${title}${artMeta(it, d)}${content}${artActions(it)}`;
     }
     let text = (d.body || d.summary || '').trim();
     // TG 正文第一行常是「【标题】」，标题已单独显示，正文里不再重复
     const first = text.split('\n')[0].replace(/[【】\s]/g, '');
     if (first && first === d.title.replace(/[【】\s]/g, '')) text = text.slice(text.indexOf('\n') + 1 || text.length).trim();
-    const orig = d.orig ? `<h4>${L.esc(d.orig.title)}</h4>${L.isWebNews(it) && d.orig.blocks?.length
-      ? `<div class="art-blocks">${L.blocksHTML(d.orig.blocks)}</div>` : L.esc(d.orig.body || d.orig.summary)}` : '';
+    const orig = L.articleOriginalHTML(it, d, {includeTitle: true});
     const bare = L.isBareForward(it);
     const pending = d.bodyPending ? `<p class="art-pending">${L.esc(L.BODY_PENDING)}</p>` : '';
     const main = bare ? '<div class="fwd-tag">转发</div>' :
@@ -1946,7 +2011,7 @@
       || 0;
   }
 
-  /* ---------- 底部半屏 / 桌面右侧 420px 评论抽屉（v16 + 方案 M PR-2） ---------- */
+  /* ---------- 底部半屏 / 桌面右侧 420px 评论抽屉 ---------- */
   let sheetOpener = null;
   function openSheet(html, opts = {}) {
     closeToc({restoreFocus: false});
