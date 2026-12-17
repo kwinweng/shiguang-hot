@@ -1234,3 +1234,494 @@ def test_app_css_brief_section_adds_zero_new_css_variables():
     assert marker in css
     brief_css = css.split(marker, 1)[1]
     assert not re.search(r'--[a-zA-Z0-9_-]+\s*:', brief_css), '每日简报样式禁止新增 CSS 变量'
+
+
+# ---------- item:692 PR-C 均衡采样与 Prompt 增量规则红队回归测试 ----------
+
+
+def test_prc_round_robin_bloggers_high_freq_x_and_low_freq_platforms_all_enter(tmp_path):
+    """红队①：62 个高频 X 号（最新）与低产公众号/即刻/微博/博客/YouTube/电报同窗，全平台必入池且前排轮询分散。"""
+    in_dir = tmp_path / 'in'
+    in_dir.mkdir()
+    posts = []
+    # 62 个 X 账号各发 3 条极新帖（共 186 条，1-3 小时内）
+    for acc_idx in range(1, 63):
+        for seq in range(1, 4):
+            post_id = acc_idx * 10 + seq
+            posts.append(_blogger_post(
+                post_id,
+                hours_ago=0.5 + (acc_idx * 0.02) + (seq * 0.005),
+                platform='x',
+                author=f'X高频博主{acc_idx}',
+                extra={
+                    'id': f'x-hf_{acc_idx}:{seq}',
+                    'source_id': f'x-hf_{acc_idx}',
+                    'blogger': {'platform': 'x', 'handle': f'hf_{acc_idx}', 'display_name': f'X高频博主{acc_idx}'},
+                },
+            ))
+    # 其余 6 个低产平台各发 2-3 条较早帖（15-24 小时前）
+    low_specs = [
+        ('blog', 3),
+        ('wechat', 2),
+        ('jike', 2),
+        ('weibo', 3),
+        ('youtube', 2),
+        ('telegram', 2),
+    ]
+    seq_no = 5000
+    for plat, count in low_specs:
+        for idx in range(1, count + 1):
+            seq_no += 1
+            posts.append(_blogger_post(
+                seq_no,
+                hours_ago=15 + idx,
+                platform=plat,
+                author=f'{plat}低产博主{idx}',
+                extra={
+                    'id': f'{plat}-lf_{idx}:{seq_no}',
+                    'source_id': f'{plat}-lf_{idx}',
+                    'blogger': {'platform': plat, 'handle': f'lf_{idx}', 'display_name': f'{plat}低产博主{idx}'},
+                },
+            ))
+
+    (in_dir / 'bloggers.json').write_text(json.dumps(_envelope(posts, 'bloggers'), ensure_ascii=False), encoding='utf-8')
+    (in_dir / 'ingest.json').write_text(json.dumps(_envelope([], 'ingest'), ensure_ascii=False), encoding='utf-8')
+
+    bloggers, channels, stats = select_candidates(in_dir, now=NOW)
+    assert channels == []
+    assert len(bloggers) == brief_gen.MAX_BLOGGER_CANDIDATES == 40
+
+    # 所有 7 个有稿平台全部入池，低产平台不被高频 X 淹没
+    plat_counts = stats['blogger_platform_counts']
+    assert set(plat_counts) == {'blog', 'wechat', 'jike', 'weibo', 'youtube', 'telegram', 'x'}
+    assert plat_counts['blog'] == 3
+    assert plat_counts['wechat'] == 2
+    assert plat_counts['jike'] == 2
+    assert plat_counts['weibo'] == 3
+    assert plat_counts['youtube'] == 2
+    assert plat_counts['telegram'] == 2
+
+    # 单账号（platform_id:author）严格 <= 2
+    author_counts: dict[str, int] = {}
+    for rec in bloggers:
+        key = f"{rec['platform_id']}:{rec['author']}"
+        author_counts[key] = author_counts.get(key, 0) + 1
+    assert max(author_counts.values()) <= 2
+
+    # 输出严格保持轮询序，前 7 条覆盖全部 7 个平台，不按时间重排回 X 霸占前排
+    assert [r['platform_id'] for r in bloggers[:7]] == list(brief_gen.BLOGGER_BUCKET_ORDER)
+    assert [r['platform_id'] for r in bloggers[:14]].count('x') == 2
+
+
+def test_prc_channels_single_source_cap_and_round3_floor_stops_at_six(tmp_path):
+    """红队②：高频单源频道封顶 <=2；低产场景第 3 轮仅保底补到 6 条即止，绝不硬凑 25 条。"""
+    # 场景 A：5 频道齐全 + digital 单源高频（20 条）-> 全频道轮询入池，单源严格 <= 2
+    in_full = tmp_path / 'in-full'
+    in_full.mkdir()
+    news_full = []
+    for i in range(1, 21):
+        news_full.append(_channel_news(
+            i,
+            channel='digital',
+            source_id='android-authority',
+            source_name='Android Authority',
+            hours_ago=0.5 + i * 0.1,
+            title=f'数码高频源第 {i} 条：移动端系统底层优化细节',
+            summary=f'第 {i} 条数码高频源完整中文新闻摘要，说明系统底层性能优化与测试数据。',
+        ))
+    other_channels = [
+        ('tech-ai', 'google-blog', '合成科技甲', 3),
+        ('tech-ai', 'openai-blog', '合成科技乙', 3),
+        ('finance', 'chattymoney', '合成财经甲', 3),
+        ('tools', 'selfhst', '合成工具甲', 3),
+        ('current', 'cna-world', '合成时事甲', 3),
+    ]
+    idx = 100
+    for slug, sid, sname, cnt in other_channels:
+        for j in range(cnt):
+            idx += 1
+            news_full.append(_channel_news(
+                idx,
+                channel=slug,
+                source_id=sid,
+                source_name=sname,
+                hours_ago=6 + j,
+            ))
+    (in_full / 'ingest.json').write_text(json.dumps(_envelope(news_full, 'ingest'), ensure_ascii=False), encoding='utf-8')
+    _, picked_full, stats_full = select_candidates(in_full, now=NOW)
+    assert [c['channel_slug'] for c in picked_full[:5]] == list(brief_gen.CHANNEL_BUCKET_ORDER)
+    source_counts: dict[str, int] = {}
+    for c in picked_full:
+        source_counts[c['source_id']] = source_counts.get(c['source_id'], 0) + 1
+    assert source_counts['android-authority'] == 2
+    assert max(source_counts.values()) <= 2
+    assert stats_full['channel_slug_counts']['digital'] == 2
+
+    # 场景 B：低产场景（仅 1 条 tech-ai + 20 条 android-authority）-> 第 3 轮只补到 6 条即止，绝不凑满 25
+    in_sparse = tmp_path / 'in-sparse'
+    in_sparse.mkdir()
+    news_sparse = [
+        _channel_news(1, channel='tech-ai', source_id='google-blog', source_name='合成科技甲', hours_ago=5),
+        *[
+            _channel_news(
+                10 + i,
+                channel='digital',
+                source_id='android-authority',
+                source_name='Android Authority',
+                hours_ago=1 + i * 0.2,
+                title=f'高频数码单源第 {i} 条：终端芯片评测更新',
+                summary=f'第 {i} 条高频数码单源完整中文新闻摘要，介绍评测细节与续航对比。',
+            )
+            for i in range(1, 21)
+        ],
+    ]
+    (in_sparse / 'ingest.json').write_text(json.dumps(_envelope(news_sparse, 'ingest'), ensure_ascii=False), encoding='utf-8')
+    _, picked_sparse, _ = select_candidates(in_sparse, now=NOW)
+    assert len(picked_sparse) == brief_gen.CHANNEL_MIN_FLOOR == 6
+    assert picked_sparse[0]['channel_slug'] == 'tech-ai'
+    assert sum(1 for c in picked_sparse if c['source_id'] == 'android-authority') == 5
+
+    # 场景 C：博主低产场景（1 条 blog + 25 条单账号 X）-> 第 3 轮只补到 12 条即止，绝不凑满 40
+    in_sparse_b = tmp_path / 'in-sparse-b'
+    in_sparse_b.mkdir()
+    posts_sparse = [
+        _blogger_post(1, hours_ago=8, platform='blog', author='低产博客主'),
+        *[
+            _blogger_post(
+                10 + i,
+                hours_ago=1 + i * 0.2,
+                platform='x',
+                author='单高频X号',
+                extra={
+                    'id': f'x-single:{i}',
+                    'source_id': 'x-single',
+                    'blogger': {'platform': 'x', 'handle': 'single', 'display_name': '单高频X号'},
+                },
+            )
+            for i in range(1, 26)
+        ],
+    ]
+    (in_sparse_b / 'bloggers.json').write_text(json.dumps(_envelope(posts_sparse, 'bloggers'), ensure_ascii=False), encoding='utf-8')
+    picked_sparse_b, _, _ = select_candidates(in_sparse_b, now=NOW)
+    assert len(picked_sparse_b) == brief_gen.BLOGGER_MIN_FLOOR == 12
+    assert picked_sparse_b[0]['platform_id'] == 'blog'
+
+
+def test_prc_intra_bucket_corroborated_highlight_takes_precedence_over_newer_non_highlight(tmp_path):
+    """红队③：同频道桶内，时间更早的互证重点条目严格排在时间更新的普通条目之前，且保留时间/ID 确定性排序。"""
+    in_dir = tmp_path / 'in'
+    in_dir.mkdir()
+    same_time = (NOW - timedelta(hours=3)).isoformat()
+    news = [
+        _channel_news(
+            1,
+            channel='tech-ai',
+            source_id='google-blog',
+            source_name='科技源甲',
+            hours_ago=1,
+            title='较新普通科技新闻',
+            summary='这是一条较新但没有互证重点标记的普通科技新闻中文摘要内容。',
+        ),
+        _channel_news(
+            2,
+            channel='tech-ai',
+            source_id='openai-blog',
+            source_name='科技源乙',
+            hours_ago=10,
+            title='较早但有互证重点标记的科技新闻',
+            summary='这是一条发布时间更早但带有互证重点标记的重要科技新闻中文摘要。',
+            extra={'highlight': True},
+        ),
+        _channel_news(
+            3,
+            channel='tech-ai',
+            source_id='mit-news-ai',
+            source_name='科技源丙',
+            title='同时间普通新闻 A',
+            summary='这是同时间发布的普通科技新闻甲，用于校验 item_id 倒序 tie-breaker。',
+            extra={'id': 'mit-news-ai:2001', 'published_at': same_time},
+        ),
+        _channel_news(
+            4,
+            channel='tech-ai',
+            source_id='ieee-spectrum',
+            source_name='科技源丁',
+            title='同时间普通新闻 B',
+            summary='这是同时间发布的普通科技新闻乙，用于校验 item_id 倒序 tie-breaker。',
+            extra={'id': 'ieee-spectrum:2009', 'published_at': same_time},
+        ),
+    ]
+    (in_dir / 'ingest.json').write_text(json.dumps(_envelope(news, 'ingest'), ensure_ascii=False), encoding='utf-8')
+
+    _, picked_channels, _ = select_candidates(in_dir, now=NOW)
+    assert [c['item_id'] for c in picked_channels] == [
+        'openai-blog:1002',   # highlight=True 即使更早仍排桶首
+        'google-blog:1001',   # 次之按时间倒序
+        'mit-news-ai:2001',   # 同时间按 item_id 倒序 ('mit-news-ai:2001' > 'ieee-spectrum:2009')
+        'ieee-spectrum:2009',
+    ]
+
+
+def test_prc_short_snippet_demoted_not_deleted_and_ignores_long_title(tmp_path):
+    """红队④：短 snippet 降权不删除；仅检 snippet（忽略长 title），去 URL/@/emoji 后 <12 排桶尾且低量池全入池。"""
+    # 直接校验有效长度计算：URL / @提及 / emoji / 空白均剥离，紧邻 URL 的中文保留
+    assert brief_gen._effective_snippet_length('好棒 https://t.co/abc www.demo.test @openai 🔥🚀👍') == 2
+    assert brief_gen._effective_snippet_length('https://example.test/x @user_1 😂❤️🇨🇳') == 0
+    assert brief_gen._effective_snippet_length('www.example.test/a这是紧挨链接的中文评论十四字') == 14
+    assert brief_gen._is_short_snippet('12345678901') is True
+    assert brief_gen._is_short_snippet('123456789012') is False
+
+    in_dir = tmp_path / 'in'
+    in_dir.mkdir()
+    posts = [
+        # 极新、标题很长（>25 字），但 snippet 去 URL/@/emoji 后仅 3 字 -> 必须降权排桶尾
+        _blogger_post(
+            1,
+            hours_ago=1,
+            platform='x',
+            author='短摘博主甲',
+            title='这是一条看起来信息量极高的超长派生标题超过二十五个中文字符',
+            summary='太强了 https://example.test/demo @karpathy 🔥🔥🔥',
+            body='太强了 https://example.test/demo @karpathy 🔥🔥🔥',
+        ),
+        # 极新、标题很长，但 summary/body 均无有效中文摘录（纯链接+@+emoji 被 public_text 置空）-> 仅检 snippet，必须降权
+        _blogger_post(
+            2,
+            hours_ago=1.5,
+            platform='x',
+            author='短摘博主乙',
+            title='另一条超长中文标题用于检验绝不能拿标题冒充合格摘录长度',
+            summary='https://example.test/only-link @alice 🚀',
+            body='',
+        ),
+        # 较早，但 snippet 有效长度 >= 12 -> 正常组，必须排在两条短 snippet 前面
+        _blogger_post(
+            3,
+            hours_ago=10,
+            platform='x',
+            author='正常博主丙',
+            title='较早正常帖',
+            summary='这是一条发布时间更早但内容扎实完整的中文工程技术分析摘要。',
+            body='这是一条发布时间更早但内容扎实完整的中文工程技术分析摘要。',
+        ),
+    ]
+    (in_dir / 'bloggers.json').write_text(json.dumps(_envelope(posts, 'bloggers'), ensure_ascii=False), encoding='utf-8')
+    picked, _, _ = select_candidates(in_dir, now=NOW)
+    # 三条全部入池（绝不删除），且正常 snippet 严格排前，两条短 snippet 按时间倒序排桶尾
+    assert [p['item_id'] for p in picked] == [
+        'x-synth_author_3:3',
+        'x-synth_author_1:1',
+        'x-synth_author_2:2',
+    ]
+
+    # 稀疏电报池全部为短 snippet：绝不删除，3 条全部保留
+    in_tg = tmp_path / 'in-tg'
+    in_tg.mkdir()
+    tg_posts = [
+        _blogger_post(
+            i,
+            hours_ago=i,
+            platform='telegram',
+            author=f'电报号{i}',
+            title=f'电报短帖第 {i} 条标题',
+            summary=f'快讯{i} https://t.me/demo/{i} ⚡',
+            body=f'快讯{i} https://t.me/demo/{i} ⚡',
+        )
+        for i in range(1, 4)
+    ]
+    (in_tg / 'bloggers.json').write_text(json.dumps(_envelope(tg_posts, 'bloggers'), ensure_ascii=False), encoding='utf-8')
+    tg_picked, _, _ = select_candidates(in_tg, now=NOW)
+    assert len(tg_picked) == 3
+
+
+def test_prc_unknown_buckets_sorted_lexicographically_and_input_order_invariant(tmp_path):
+    """红队⑤：未知平台/频道按 ID 字典序排在常量末；输入乱序下输出 100% 确定性一致。"""
+    # 核对模块常量完整覆盖现役全部平台与 5 频道
+    from rebang.contract import schema as contract_schema
+
+    active_platforms = {p['id'] for p in contract_schema.load_bloggers()['platforms']}
+    active_channels = {c['slug'] for c in contract_schema.load_channels()['channels']}
+    assert active_platforms.issubset(set(brief_gen.BLOGGER_BUCKET_ORDER))
+    assert active_channels.issubset(set(brief_gen.CHANNEL_BUCKET_ORDER))
+
+    posts = [
+        _blogger_post(1, hours_ago=2, platform='x', author='已知X'),
+        _blogger_post(2, hours_ago=2, platform='weibo', author='已知微博'),
+        _blogger_post(3, hours_ago=2, platform='blog', author='已知Blog'),
+        _blogger_post(4, hours_ago=2, platform='wechat', author='已知公众号'),
+    ]
+    news = [
+        _channel_news(1, channel='current', source_id='cna-world', source_name='时事源', hours_ago=2),
+        _channel_news(2, channel='digital', source_id='macrumors', source_name='数码源', hours_ago=2),
+        _channel_news(3, channel='tech-ai', source_id='google-blog', source_name='科技源', hours_ago=2),
+        _channel_news(4, channel='finance', source_id='chattymoney', source_name='财经源', hours_ago=2),
+    ]
+
+    results = []
+    for variant, (p_list, n_list) in enumerate([
+        (posts, news),
+        (list(reversed(posts)), list(reversed(news))),
+        ([posts[2], posts[0], posts[3], posts[1]], [news[3], news[0], news[2], news[1]]),
+    ]):
+        in_dir = tmp_path / f'v{variant}'
+        in_dir.mkdir()
+        (in_dir / 'bloggers.json').write_text(json.dumps(_envelope(p_list, 'bloggers'), ensure_ascii=False), encoding='utf-8')
+        (in_dir / 'ingest.json').write_text(json.dumps(_envelope(n_list, 'ingest'), ensure_ascii=False), encoding='utf-8')
+        b_out, c_out, _ = select_candidates(in_dir, now=NOW)
+        results.append(([b['platform_id'] for b in b_out], [b['item_id'] for b in b_out],
+                        [c['channel_slug'] for c in c_out], [c['item_id'] for c in c_out]))
+
+    assert results[0] == results[1] == results[2]
+    assert results[0][0] == ['blog', 'wechat', 'weibo', 'x']
+    assert results[0][2] == ['tech-ai', 'finance', 'digital', 'current']
+
+    # 未知 platform_id / channel_slug 直接验证采样器：按 ID 字典序排在固定常量末尾且输入乱序无关
+    t = NOW - timedelta(hours=2)
+    b_records = [
+        {'item_id': 'pz:1', 'platform_id': 'z_plat', 'author': 'Z', 'snippet': '这是一条未知平台博主的完整中文摘要内容。', '_moment': t},
+        {'item_id': 'pa:1', 'platform_id': 'a_plat', 'author': 'A', 'snippet': '这是一条未知平台博主的完整中文摘要内容。', '_moment': t},
+        {'item_id': 'px:1', 'platform_id': 'x', 'author': 'X', 'snippet': '这是一条已知平台博主的完整中文摘要内容。', '_moment': t},
+        {'item_id': 'pb:1', 'platform_id': 'blog', 'author': 'B', 'snippet': '这是一条已知平台博主的完整中文摘要内容。', '_moment': t},
+        {'item_id': 'pm:1', 'platform_id': 'm_plat', 'author': 'M', 'snippet': '这是一条未知平台博主的完整中文摘要内容。', '_moment': t},
+    ]
+    b_variants = []
+    for perm in (b_records, list(reversed(b_records)), [b_records[2], b_records[0], b_records[4], b_records[1], b_records[3]]):
+        sampled = brief_gen._sample_round_robin(
+            perm,
+            bucket_key_fn=lambda r: r['platform_id'],
+            entity_key_fn=lambda r: f"{r['platform_id']}:{r['author']}",
+            bucket_order=brief_gen.BLOGGER_BUCKET_ORDER,
+            max_total=brief_gen.MAX_BLOGGER_CANDIDATES,
+            round1_per_bucket=brief_gen.BLOGGER_ROUND1_PER_BUCKET,
+            per_entity_cap=brief_gen.MAX_BLOGGER_PER_AUTHOR,
+            round3_floor=brief_gen.BLOGGER_MIN_FLOOR,
+        )
+        b_variants.append([r['platform_id'] for r in sampled])
+    assert b_variants[0] == b_variants[1] == b_variants[2] == ['blog', 'x', 'a_plat', 'm_plat', 'z_plat']
+
+    ch_records = [
+        {'item_id': 'sz:1', 'channel_slug': 'z-chan', 'source_id': 'sz', 'snippet': '这是一条未知频道的完整中文摘要内容。', '_moment': t},
+        {'item_id': 'sa:1', 'channel_slug': 'a-chan', 'source_id': 'sa', 'snippet': '这是一条未知频道的完整中文摘要内容。', '_moment': t},
+        {'item_id': 'cur:1', 'channel_slug': 'current', 'source_id': 'cna-world', 'snippet': '这是一条时事频道的完整中文摘要内容。', '_moment': t},
+        {'item_id': 'tech:1', 'channel_slug': 'tech-ai', 'source_id': 'google-blog', 'snippet': '这是一条科技频道的完整中文摘要内容。', '_moment': t},
+        {'item_id': 'sm:1', 'channel_slug': 'm-chan', 'source_id': 'sm', 'snippet': '这是一条未知频道的完整中文摘要内容。', '_moment': t},
+    ]
+    ch_variants = []
+    for perm in (ch_records, list(reversed(ch_records)), [ch_records[2], ch_records[0], ch_records[4], ch_records[1], ch_records[3]]):
+        sampled = brief_gen._sample_round_robin(
+            perm,
+            bucket_key_fn=lambda r: r['channel_slug'],
+            entity_key_fn=lambda r: r['source_id'],
+            bucket_order=brief_gen.CHANNEL_BUCKET_ORDER,
+            max_total=brief_gen.MAX_CHANNEL_CANDIDATES,
+            round1_per_bucket=brief_gen.CHANNEL_ROUND1_PER_BUCKET,
+            per_entity_cap=brief_gen.MAX_CHANNEL_PER_SOURCE,
+            round3_floor=brief_gen.CHANNEL_MIN_FLOOR,
+        )
+        ch_variants.append([r['channel_slug'] for r in sampled])
+    assert ch_variants[0] == ch_variants[1] == ch_variants[2] == ['tech-ai', 'current', 'a-chan', 'm-chan', 'z-chan']
+
+
+def test_prc_prompt_keeps_legacy_anchors_and_adds_four_editorial_rules():
+    """红队⑥：Prompt 保持 deepseek-flash、竹新社/绝不能拿来填 channels，并包含新增 4 条编辑纪律要点。"""
+    assert MODEL == 'deepseek-flash'
+    assert brief_gen.MODEL == 'deepseek-flash'
+    prompt = brief_gen.SYSTEM_PROMPT
+    assert '竹新社' in prompt
+    assert '绝不能拿来填 channels' in prompt
+    # 规则 1：平台与频道分散
+    assert '不同平台' in prompt and '不同频道' in prompt and '时事频道最多 1 条' in prompt
+    # 规则 2：同事件只选 1 条
+    assert '同事件只选 1 条' in prompt and '信息最完整的 1 条' in prompt
+    # 规则 3：严格忠实单条出处
+    assert '严格忠实单条出处' in prompt and 'title/snippet' in prompt and '张冠李戴' in prompt and 'overview 只概括已选条目' in prompt
+    # 规则 4：自然中文且控长
+    assert '自然中文' in prompt and '40-80 字' in prompt and '不扩写' in prompt and '不编造' in prompt
+
+
+def test_prc_biased_model_output_is_never_rejected_and_overflow_trim_still_works(tmp_path):
+    """红队⑦：程序侧只统计分布、绝不因单平台/单频道偏科拒稿，且 PR #209 尾序截断零回归（零真实 API 调用）。"""
+    in_dir = tmp_path / 'in'
+    in_dir.mkdir()
+    posts = [
+        *[
+            _blogger_post(
+                i,
+                hours_ago=i,
+                platform='x',
+                author=f'X博主{i}',
+                extra={
+                    'id': f'x-b{i}:{i}',
+                    'source_id': f'x-b{i}',
+                    'blogger': {'platform': 'x', 'handle': f'b{i}', 'display_name': f'X博主{i}'},
+                },
+            )
+            for i in range(1, 13)
+        ],
+        _blogger_post(90, hours_ago=1, platform='blog', author='博客主'),
+        _blogger_post(91, hours_ago=1, platform='wechat', author='公众号主'),
+    ]
+    current_sources = ['cna-world', 'bbc-world', 'guardian-world', 'dw-world', 'npr-world']
+    news = [
+        *[
+            _channel_news(
+                i,
+                channel='current',
+                source_id=sid,
+                source_name=f'时事源{i}',
+                hours_ago=i,
+            )
+            for i, sid in enumerate(current_sources, 1)
+        ],
+        _channel_news(90, channel='tech-ai', source_id='google-blog', source_name='科技源', hours_ago=1),
+        _channel_news(91, channel='finance', source_id='chattymoney', source_name='财经源', hours_ago=1),
+    ]
+    (in_dir / 'bloggers.json').write_text(json.dumps(_envelope(posts, 'bloggers'), ensure_ascii=False), encoding='utf-8')
+    (in_dir / 'ingest.json').write_text(json.dumps(_envelope(news, 'ingest'), ensure_ascii=False), encoding='utf-8')
+
+    # 模型刻意只选 X 平台（11 条，触发 PR #209 截断到 9 条）和仅选 current 频道（4 条，触发截断到 3 条）
+    def biased_overflow_caller(payload, timeout):
+        x_only = [b for b in payload['bloggers'] if b['platform'] == 'X']
+        cur_only = [c for c in payload['channels'] if c['channel'] == '时事']
+        assert len(x_only) >= 11 and len(cur_only) >= 4
+        return _make_reply_with_counts({'bloggers': x_only, 'channels': cur_only}, [5, 6], n_channels=4), {
+            'prompt_tokens': 1000,
+            'completion_tokens': 500,
+        }
+
+    res = generate_brief(
+        in_dir=in_dir,
+        archive_dir=tmp_path / 'archive',
+        state_dir=tmp_path / 'state',
+        log_path=tmp_path / 'brief.jsonl',
+        now=NOW,
+        caller=biased_overflow_caller,
+    )
+    assert res['status'] == 'ok', res
+    assert res['blogger_count'] == 9
+    assert res['channel_count'] == 3
+    assert len(res['dropped_misplaced']) == 3  # 2 条超限博主 + 1 条超限频道
+    assert res['selected_blogger_platforms'] == {'x': 9}
+    assert res['selected_channel_slugs'] == {'current': 3}
+    saved = json.loads((tmp_path / 'archive' / '2026-12-07.json').read_text(encoding='utf-8'))
+    assert validate_brief_document(saved, expected_date='2026-12-07') == saved
+
+
+def test_prc_channel_caps_by_source_id_even_when_source_name_collides(tmp_path):
+    """红队⑧：频道按 source_id 封顶 <=2（即使不同 source_id 恰好同名也不误合并）。"""
+    in_dir = tmp_path / 'in'
+    in_dir.mkdir()
+    news = [
+        *[_channel_news(i, channel='tech-ai', source_id='google-blog', source_name='同名快讯', hours_ago=i) for i in range(1, 5)],
+        *[_channel_news(10 + i, channel='tech-ai', source_id='openai-blog', source_name='同名快讯', hours_ago=i) for i in range(1, 5)],
+        *[_channel_news(20 + i, channel='finance', source_id='chattymoney', source_name='财经一', hours_ago=i) for i in range(1, 3)],
+        *[_channel_news(30 + i, channel='tools', source_id='selfhst', source_name='工具一', hours_ago=i) for i in range(1, 3)],
+    ]
+    (in_dir / 'ingest.json').write_text(json.dumps(_envelope(news, 'ingest'), ensure_ascii=False), encoding='utf-8')
+    _, picked, _ = select_candidates(in_dir, now=NOW)
+    by_sid: dict[str, int] = {}
+    for c in picked:
+        by_sid[c['source_id']] = by_sid.get(c['source_id'], 0) + 1
+    assert by_sid['google-blog'] == 2
+    assert by_sid['openai-blog'] == 2
+    assert len(picked) == 8
