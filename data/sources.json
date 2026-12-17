@@ -15387,7 +15387,7 @@
         {
           "category": "科技",
           "day": "2026-11-18",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-18 07:00",
           "id": "73ddd07c92913dd70014",
           "image": "",
@@ -52469,7 +52469,7 @@
         {
           "category": "财经",
           "day": "2026-11-18",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-18 05:00",
           "id": "5ff8517b64ae7f4f955f",
           "image": "",
@@ -82221,8 +82221,24 @@
     },
     {
       "id": "CE_Observe",
-      "last_update": "2026-12-17T21:12:05+08:00",
+      "last_update": "2026-12-18T01:14:45+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-18",
+          "hot": false,
+          "hour": "2026-12-18 01:00",
+          "id": "c8cb7a47073d4144f3ea",
+          "image": "",
+          "link": "https://t.me/CE_Observe/45007",
+          "source": "CE_Observe",
+          "source_name": "每日消费电子观察",
+          "summary": "可以给“大肥鱼”打电话了，DeepSeek 语音聊天功能上线",
+          "text": "可以给“大肥鱼”打电话了，DeepSeek 语音聊天功能上线",
+          "time": "2026-12-18T01:14:45+08:00",
+          "title": "可以给“大肥鱼”打电话了，DeepSeek 语音聊天功能上线",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-17",
@@ -93585,10 +93601,10 @@
         }
       ],
       "name": "每日消费电子观察",
-      "seven_day_count": 74,
+      "seven_day_count": 75,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/CE_Observe"
     },
@@ -155101,7 +155117,7 @@
         {
           "category": "科技",
           "day": "2026-11-18",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-18 01:00",
           "id": "951ba5ec40977c9faa12",
           "image": "",
