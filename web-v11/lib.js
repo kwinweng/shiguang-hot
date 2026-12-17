@@ -1131,9 +1131,13 @@
   }
   function detailOriginalHTML(item, d) {
     const resolved = resolveStandaloneOriginal(item, d, {links: true});
-    if (!resolved) return '';
-    const key = esc(`${item.id}-d`);
-    return `<div class="t-tools"><span class="t-badge">${esc(d.label)}</span><button type="button" class="orig-btn" aria-expanded="false" data-orig="${key}">看原文</button></div><div class="orig" data-orig-box="${key}">${resolved.html}</div>`;
+    if (resolved) {
+      const key = esc(`${item.id}-d`);
+      return `<div class="t-tools"><span class="t-badge">${esc(d.label)}</span><button type="button" class="orig-btn" aria-expanded="false" data-orig="${key}">看原文</button></div><div class="orig" data-orig-box="${key}">${resolved.html}</div>`;
+    }
+    const origRef = itemOrigRef(item);
+    if (!origRef) return '';
+    return `<div class="t-tools">${d.translated ? `<span class="t-badge">${esc(d.label)}</span>` : ''}<button type="button" class="orig-btn" aria-expanded="false" data-art-orig>看原文</button></div><div class="art-orig" data-art-orig-box data-orig-ref="${esc(origRef)}"></div>`;
   }
   /** 博主详情唯一骨架（全平台）：头部 → 标题 → 正文或正文块 → 转发链 → 媒体 → 引用 → 互动 → 评论。
    *  渠道差异只在插槽里；有正文块的长文把封面放在正文前。opts.comments = 电报评论楼（app.js 渲染）。 */
@@ -2038,6 +2042,119 @@
     const heading = opts.includeTitle && resolved.title ? `<h4>${esc(resolved.title)}</h4>` : '';
     return `${heading}${resolved.html}`;
   }
+  const ORIG_REF_RE = /^[0-9a-f]{32}$/;
+  function validOrigRef(ref) {
+    return typeof ref === 'string' && ORIG_REF_RE.test(ref);
+  }
+  function isPreviewOrigExcluded(item) {
+    if (!item || typeof item !== 'object') return false;
+    if (item.preview_policy || item.subscription_preview) return true;
+    if (item.kind === 'post') {
+      const plat = item.blogger && typeof item.blogger === 'object' ? item.blogger.platform : '';
+      if (plat === 'blog' || plat === 'youtube') return true;
+    }
+    return false;
+  }
+  function itemOrigRef(item) {
+    if (!item || typeof item !== 'object' || isPreviewOrigExcluded(item)) return '';
+    return validOrigRef(item.orig_ref) ? item.orig_ref : '';
+  }
+  function hasArticleOriginal(item, d) {
+    if (!item || typeof item !== 'object') return false;
+    if (itemOrigRef(item)) return true;
+    return hasStandaloneOriginalBody(item, d);
+  }
+  /** 与后端 rebang/chinese_news.py `_block_texts(blocks)`（captions=False, finance_tables=False）完全一致的纯文本槽计数。 */
+  function countBlockTextSlots(blocks) {
+    if (!Array.isArray(blocks)) return 0;
+    let total = 0;
+    for (const b of blocks) {
+      if (!b || typeof b !== 'object') continue;
+      if (b.type === 'p' || b.type === 'h' || b.type === 'quote' || b.type === 'pre') {
+        total += 1;
+      } else if ((b.type === 'ul' || b.type === 'ol') && Array.isArray(b.items)) {
+        total += b.items.length;
+      }
+    }
+    return total;
+  }
+  /** 校验按需拉回的 `data/orig/<orig_ref>.json` 并构建纯文本渲染模型（零 URL / 零 HTML / 零图片重复）。 */
+  function buildOrigRenderModel(payload, item, d) {
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+      return {ok: false, reason: 'invalid'};
+    }
+    if (payload.v !== 1) return {ok: false, reason: 'invalid'};
+    if (!item || typeof item !== 'object' || typeof item.id !== 'string' || !item.id || payload.id !== item.id) {
+      return {ok: false, reason: 'invalid'};
+    }
+    if (payload.title !== undefined && typeof payload.title !== 'string') {
+      return {ok: false, reason: 'invalid'};
+    }
+    if (payload.summary !== undefined && typeof payload.summary !== 'string') {
+      return {ok: false, reason: 'invalid'};
+    }
+    const title = typeof payload.title === 'string' ? payload.title.trim() : '';
+    const rawSummary = typeof payload.summary === 'string' ? payload.summary.trim() : '';
+    const summary = rawSummary && (!title || plainKey(rawSummary) !== plainKey(title)) ? rawSummary : '';
+
+    if (Object.prototype.hasOwnProperty.call(payload, 'texts') && payload.texts !== undefined) {
+      if (!Array.isArray(payload.texts) || !payload.texts.length || !payload.texts.every(t => typeof t === 'string')) {
+        return {ok: false, reason: 'invalid'};
+      }
+      const disp = d || display(item);
+      const pubBlocks = articleBlocks(item, disp);
+      if (!Array.isArray(pubBlocks) || !pubBlocks.length) {
+        return {ok: false, reason: 'mismatch'};
+      }
+      const expectedSlots = countBlockTextSlots(pubBlocks);
+      if (expectedSlots !== payload.texts.length) {
+        return {ok: false, reason: 'mismatch'};
+      }
+      const origBlocks = [];
+      let cursor = 0;
+      let hasNonEmptyText = false;
+      for (const b of pubBlocks) {
+        if (!b || typeof b !== 'object') continue;
+        if (b.type === 'p' || b.type === 'quote' || b.type === 'pre') {
+          const text = payload.texts[cursor++];
+          if (text.trim()) hasNonEmptyText = true;
+          origBlocks.push({type: b.type, text});
+        } else if (b.type === 'h') {
+          const text = payload.texts[cursor++];
+          if (text.trim()) hasNonEmptyText = true;
+          const level = Number.isInteger(b.level) && b.level >= 1 && b.level <= 6 ? b.level : 2;
+          origBlocks.push({type: 'h', level, text});
+        } else if ((b.type === 'ul' || b.type === 'ol') && Array.isArray(b.items)) {
+          const items = payload.texts.slice(cursor, cursor + b.items.length);
+          cursor += b.items.length;
+          if (items.some(t => t.trim())) hasNonEmptyText = true;
+          if (items.length) origBlocks.push({type: b.type, items});
+        } else if (b.type === 'hr') {
+          origBlocks.push({type: 'hr'});
+        }
+        // img 块与其他非文本块跳过（不引入外链 URL、不重复出图）
+      }
+      if (!hasNonEmptyText && !title && !summary) {
+        return {ok: false, reason: 'empty'};
+      }
+      return {ok: true, mode: 'texts', title, summary, blocks: origBlocks};
+    }
+
+    if (payload.body !== undefined && typeof payload.body !== 'string') {
+      return {ok: false, reason: 'invalid'};
+    }
+    const rawBody = typeof payload.body === 'string' ? payload.body.trim() : '';
+    if (rawBody) {
+      const paragraphs = rawBody.replace(/\r\n?/g, '\n').split(/\n+/).map(x => x.trim()).filter(Boolean);
+      const distinctSummary = summary && plainKey(summary) !== plainKey(rawBody) ? summary : '';
+      return {ok: true, mode: 'body', title, summary: distinctSummary, paragraphs};
+    }
+
+    if (title || summary) {
+      return {ok: true, mode: 'meta-only', title, summary, note: '仅含原文标题/摘要'};
+    }
+    return {ok: false, reason: 'empty'};
+  }
   function serializeBlocksPlain(blocks) {
     if (!Array.isArray(blocks) || !blocks.length) return '';
     const lines = [];
@@ -2205,7 +2322,7 @@
     READER_PREFS_KEY, READER_THEMES, READER_FONTS, READER_LINE_HEIGHTS, READER_COL_WIDTHS, READER_FONT_SIZE_MIN, READER_FONT_SIZE_MAX, READER_CHARS_PER_MIN, DEFAULT_READER_PREFS, clampReaderFontSize, sanitizeReaderPrefs, parseReaderPrefs, loadReaderPrefs, saveReaderPrefs,
     WORKBENCH_KEY, LIST_WIDTH_MIN, LIST_WIDTH_MAX, LIST_WIDTH_DEF, clampListWidth, sanitizeWorkbenchPrefs, loadWorkbenchPrefs, saveWorkbenchPrefs,
     READ_IDS_KEY, LEGACY_READ_KEY, READ_IDS_MAX, isValidReadId, normalizeReadIds, parseReadIds, loadReadIds, saveReadIds, addReadIds, undoReadIds,
-    formatNumberComma, readingStats, originalSubtitleOf, resolveStandaloneOriginal, hasStandaloneOriginalBody, articleOriginalHTML, formatArticlePlainText, readerGreeting, selectGuideItems, isEditableTarget};
+    formatNumberComma, readingStats, originalSubtitleOf, resolveStandaloneOriginal, hasStandaloneOriginalBody, articleOriginalHTML, ORIG_REF_RE, validOrigRef, itemOrigRef, hasArticleOriginal, countBlockTextSlots, buildOrigRenderModel, formatArticlePlainText, readerGreeting, selectGuideItems, isEditableTarget};
   if (typeof module !== 'undefined' && module.exports) module.exports = Lib;
   else root.RebangLib = Lib;
 })(typeof window !== 'undefined' ? window : globalThis);
