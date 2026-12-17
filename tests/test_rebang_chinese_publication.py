@@ -83,6 +83,16 @@ def test_incomplete_english_item_appears_only_after_full_translation(tmp_path, m
             assert item['translation']['body'] == full
             expected_title = partial['summary'] if sample == 'tweet' else partial['title']
             assert search[raw['id']]['display_title'] == expected_title
+            assert 'orig_ref' not in search[raw['id']]
+            orig_ref = item['orig_ref']
+            orig_file = data / 'orig' / f'{orig_ref}.json'
+            assert orig_file.is_file()
+            assert read(orig_file)['id'] == raw['id']
+            non_orig_blob = '\n'.join(
+                path.read_text(encoding='utf-8') for path in data.rglob('*.json')
+                if not path.is_relative_to(data / 'orig')
+            )
+            assert raw['body'] not in non_orig_blob
         else:
             assert all(raw['id'] not in path.read_text() for path in data.rglob('*.json'))
         assert source.read_text() == original
@@ -130,6 +140,8 @@ def test_blog_and_youtube_preview_cards_strip_untranslated_body_and_require_titl
     assert published['body'] == ''
     assert published['blocks'] == []
     assert published['translation']['body'] == ''
+    assert 'orig_ref' not in published
+    assert not (data / 'orig').exists()
     assert all('secret untranslated prose' not in path.read_text()
                and 'Untranslated English block' not in path.read_text()
                for path in data.rglob('*.json'))

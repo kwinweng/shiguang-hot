@@ -229,8 +229,12 @@ def test_all_channel_english_translation_gate_tg_reorx_x_blog_youtube(tmp_path, 
     assert (out / reorx_acc['avatar']).is_file()
     assert reorx_acc['bio'] == '独立软件工程笔记与人工智能工具分享。'
 
-    # 公开 JSON 零未译英文外露
-    public_blob = '\n'.join(p.read_text(encoding='utf-8') for p in (out / 'data').rglob('*.json'))
+    # 除 data/orig/ 外公开 JSON 零未译英文外露；未译/预览项及英文简介连同 data/orig/ 全树零出现
+    all_public_blob = '\n'.join(p.read_text(encoding='utf-8') for p in (out / 'data').rglob('*.json'))
+    non_orig_blob = '\n'.join(
+        p.read_text(encoding='utf-8') for p in (out / 'data').rglob('*.json')
+        if not p.is_relative_to(out / 'data' / 'orig')
+    )
     for leaked in (
         'Open Source Local AI Stack',
         'Apple Silicon',
@@ -240,7 +244,14 @@ def test_all_channel_english_translation_gate_tg_reorx_x_blog_youtube(tmp_path, 
         'New Physics Simulator Runs Ten Times Faster',
         'Independent software engineering notes',
     ):
-        assert leaked not in public_blob
+        assert leaked not in non_orig_blob
+    for forbidden_everywhere in (
+        'Building small language models',
+        'Detailed untranslated English blog paragraph',
+        'New Physics Simulator Runs Ten Times Faster',
+        'Independent software engineering notes',
+    ):
+        assert forbidden_everywhere not in all_public_blob
 
     # 与每日简报 #/brief 联动：19 个 TG 频道（含 reorx_share）直接进入「订阅博主精选」，不进频道大事件
     brief_bloggers, brief_channels, _ = select_candidates(in_dir, now=NOW)

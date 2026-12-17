@@ -27,7 +27,7 @@ from urllib.parse import quote, urlsplit
 from xml.etree import ElementTree as ET
 
 from rebang.bloggers.subscriptions import policies, policy_for
-from rebang.chinese_news import public_bio, site_item
+from rebang.chinese_news import orig_text_payload, public_bio, site_item
 from rebang.contract import schema
 from rebang.contract.finance_table import without_invalid_table_metadata
 from rebang.site import telegram
@@ -591,6 +591,25 @@ def source_status(envelopes):
     return out
 
 
+def _build_orig_projections(id_index, source_by_id, public_by_id, preview_policies=None):
+    """Build per-item plain-text original files exclusively for eligible translated items in id_index."""
+    orig_refs = {}
+    orig_files = {}
+    for ident in sorted(id_index):
+        payload = orig_text_payload(
+            source_by_id.get(ident),
+            public_by_id.get(ident),
+            preview_policies=preview_policies,
+        )
+        if payload is None:
+            continue
+        canonical = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
+        orig_ref = hashlib.sha256(f'{ident}\0{canonical}'.encode('utf-8')).hexdigest()[:32]
+        orig_refs[ident] = orig_ref
+        orig_files[orig_ref] = canonical
+    return orig_refs, orig_files
+
+
 def _write(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
@@ -832,6 +851,33 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
     # merge_items 已排好全局顺序。只给公开博主副本加序号，不改采集/归档条目。
     feed_posts = [dict(post, feed_order=i) for i, post in enumerate(posts)]
     bloggers, blogger_pages = build_bloggers(feed_posts, blogger_status, telegram_profiles=tg_profiles)
+    blogger_page_entries = []
+    for (platform_id, key), mine in blogger_pages.items():
+        for page in paginate(mine):
+            rel = f'blogger/{platform_id}/{key}/page-{page["page"]}.json'
+            if key == 'all':
+                for item in page['items']:
+                    id_index.setdefault(item['id'], rel)
+            blogger_page_entries.append((rel, platform_id, key, page))
+    for item in bloggers['items']:
+        id_index[item['id']] = 'bloggers.json'
+    source_by_id = {item['id']: item for item in items}
+    orig_refs, orig_files = _build_orig_projections(id_index, source_by_id, public_by_id, policies())
+    if orig_refs:
+        for payload in channel_files.values():
+            for item in payload['items']:
+                ref = orig_refs.get(item['id'])
+                if ref:
+                    item['orig_ref'] = ref
+        for ch_meta in channels_meta:
+            for item in ch_meta['banner']:
+                ref = orig_refs.get(item['id'])
+                if ref:
+                    item['orig_ref'] = ref
+        for item in feed_posts:
+            ref = orig_refs.get(item['id'])
+            if ref:
+                item['orig_ref'] = ref
     # 不只用秒级建站时间认版：同一秒重建、甚至只改深分页正文字段都要能分开。
     digest = hashlib.sha256()
     for part in chain(([PAGE_SIZE, bloggers],), feed_posts):
@@ -848,16 +894,13 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
     _write(data / 'hotsearch.json', {**current_hot, **publication})
     for rel, payload in channel_files.items():
         _write(data / rel, {**payload, **publication})
-    for (platform_id, key), mine in blogger_pages.items():
-        for page in paginate(mine):
-            rel = f'blogger/{platform_id}/{key}/page-{page["page"]}.json'
-            if key == 'all':
-                for item in page['items']:
-                    id_index.setdefault(item['id'], rel)
-            _write(data / rel, {'schema': 'rebang.page/1', 'platform': platform_id, 'key': key, **stamp, **page})
+    for rel, platform_id, key, page in blogger_page_entries:
+        _write(data / rel, {'schema': 'rebang.page/1', 'platform': platform_id, 'key': key, **stamp, **page})
     _write(data / 'bloggers.json', {**bloggers, **stamp})
-    for item in bloggers['items']:
-        id_index[item['id']] = 'bloggers.json'
+    for orig_ref, canonical in sorted(orig_files.items()):
+        path = data / 'orig' / f'{orig_ref}.json'
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(canonical, encoding='utf-8')
     _write(data / 'id-index.json', id_index)
     _write_exports(tmp, (public_by_id[ident] for ident in id_index), public_base)
     var_dir = Path(in_dir).resolve().parent

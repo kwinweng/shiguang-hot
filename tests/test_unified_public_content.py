@@ -44,9 +44,13 @@ def index(output):
     return json.loads((output / 'data/id-index.json').read_text())
 
 
-def public_text(output):
-    return '\n'.join(p.read_text(encoding='utf-8') for p in output.rglob('*')
-                     if p.suffix in {'.json', '.xml'} and p.is_file())
+def public_text(output, *, include_orig=False):
+    orig_dir = output / 'data' / 'orig'
+    return '\n'.join(
+        p.read_text(encoding='utf-8') for p in output.rglob('*')
+        if p.suffix in {'.json', '.xml'} and p.is_file()
+        and (include_orig or not p.is_relative_to(orig_dir))
+    )
 
 
 def test_mixed_original_cannot_displace_a_translated_post_at_same_url(publish):
@@ -58,6 +62,8 @@ def test_mixed_original_cannot_displace_a_translated_post_at_same_url(publish):
     assert set(index(output)) == {ready['id']}
     assert 'Short original' not in public_text(output)
     assert 'The original contains additional facts' not in public_text(output)
+    assert 'Please Review The Previous Draft' not in public_text(output, include_orig=True)
+    assert 'Keep this sentence in English' not in public_text(output, include_orig=True)
 
 
 def test_book_title_punctuation_does_not_exempt_english_or_nested_discussion(publish):
@@ -72,6 +78,7 @@ def test_book_title_punctuation_does_not_exempt_english_or_nested_discussion(pub
     output = publish(mixed, ready)
     assert {ready['id']} <= set(index(output))
     assert marker not in public_text(output)
+    assert f'《{marker}》' not in public_text(output, include_orig=True)
 
 
 def test_native_preview_is_not_blocked_by_unavailable_body(publish):
@@ -426,7 +433,8 @@ def test_foreign_blog_and_youtube_preview_cards_strip_english_body_and_blocks(pu
     assert search_ids == {blog_post['id'], yt_post['id']}
     rss_titles = [node.text for node in ElementTree.parse(output / 'rss.xml').findall('./channel/item/title')]
     assert set(rss_titles) == {'使用 Claude Code 搭建工作流', 'iPhone 17 Pro Max 深度评测！#shorts'}
-    exported = public_text(output)
+    exported = public_text(output, include_orig=True)
+    assert not (output / 'data' / 'orig').exists()
     for secret in ('SECRET_BLOG_BODY_LEAK_MARKER', 'SECRET_BLOG_BLOCK_LEAK_MARKER',
                    'SECRET_YT_BODY_LEAK_MARKER', 'SECRET_YT_BLOCK_LEAK_MARKER',
                    'Building Claude Code Workflows', 'Testing iPhone 17 Pro Max'):
@@ -469,7 +477,8 @@ def test_foreign_preview_policy_cards_publish_without_body_and_leak_zero_english
     for ident in (raw_blog['id'], raw_yt['id']):
         assert bloggers[ident]['body'] == ''
         assert bloggers[ident]['blocks'] == []
-    exported = public_text(output)
+    exported = public_text(output, include_orig=True)
+    assert not (output / 'data' / 'orig').exists()
     for secret in ('SECRET_PREVIEW_POLICY_BODY', 'SECRET_PREVIEW_POLICY_BLOCK', 'SECRET_PREVIEW_YT_BODY',
                    'Inside OpenAI API', 'Dark Matter Explained', 'How new telescopes'):
         assert secret not in exported
@@ -547,7 +556,8 @@ def test_translated_proper_nouns_pass_while_untranslated_clauses_and_non_preview
     ]
     output = publish(*allowed, *blocked)
     assert set(index(output)) == {item['id'] for item in allowed}
-    exported = public_text(output)
+    exported = public_text(output, include_orig=True)
+    assert not (output / 'data' / 'orig').exists()
     for leak in ('Untranslated English Blog Headline', 'This entire sentence stayed in English',
                  'An untranslated whole English paragraph', 'Untranslated English X post',
                  'Full untranslated English article body', 'Coming soon.'):

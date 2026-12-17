@@ -1561,3 +1561,76 @@ def site_item(item):
     if bare_forward and not (isinstance(out.get('quote'), dict) and out['quote'].get('text')):
         return None
     return out
+
+
+def _orig_text_block_shape(blocks):
+    shape = []
+    for block in blocks if isinstance(blocks, list) else ():
+        if not isinstance(block, dict):
+            continue
+        kind = block.get('type')
+        if kind in ('p', 'h', 'quote', 'pre'):
+            shape.append((kind, 1))
+        elif kind in ('ul', 'ol') and isinstance(block.get('items'), list):
+            shape.append((kind, len(block['items'])))
+    return shape
+
+
+def orig_text_payload(source, public, *, preview_policies=None):
+    """Build the plain-text on-demand original payload with strict field-by-field parity.
+
+    Returns None for untranslated items, preview posts, or items without aligned original text.
+    """
+    if not isinstance(source, dict) or not isinstance(public, dict):
+        return None
+    if public.get('translated') is not True:
+        return None
+    item_id = public.get('id')
+    if not isinstance(item_id, str) or not item_id or source.get('id') != item_id:
+        return None
+    if (_is_preview_post(source) or _is_preview_post(public)
+            or source.get('preview_policy') or public.get('preview_policy')
+            or source.get('subscription_preview') or public.get('subscription_preview')):
+        return None
+    if preview_policies:
+        for candidate in (source, public):
+            if candidate.get('kind') == 'post':
+                blogger = candidate.get('blogger') or {}
+                if isinstance(blogger, dict) and preview_policies.get((blogger.get('platform'), blogger.get('handle'))):
+                    return None
+
+    payload = {'v': 1, 'id': item_id}
+    pub_title, src_title = public.get('title'), source.get('title')
+    if isinstance(pub_title, str) and pub_title.strip() and isinstance(src_title, str) and src_title.strip():
+        payload['title'] = src_title
+
+    pub_summary, src_summary = public.get('summary'), source.get('summary')
+    if isinstance(pub_summary, str) and pub_summary.strip() and isinstance(src_summary, str) and src_summary.strip():
+        payload['summary'] = src_summary
+
+    pub_tr = public.get('translation') if isinstance(public.get('translation'), dict) else {}
+    body_pending = public.get('web_body_pending') is True or pub_tr.get('body_pending') is True
+    pub_body = public.get('body')
+    pub_blocks = public.get('blocks')
+    pub_blocks = pub_blocks if isinstance(pub_blocks, list) and len(pub_blocks) > 0 else []
+    pub_has_body = (not body_pending) and isinstance(pub_body, str) and bool(pub_body.strip())
+
+    if pub_has_body:
+        if pub_blocks:
+            pub_texts = list(_block_texts(pub_blocks))
+            src_blocks = (_verified_article_blocks(source) if is_web_news(source)
+                          else (source.get('blocks') if isinstance(source.get('blocks'), list) else []))
+            src_texts = list(_block_texts(src_blocks))
+            if (pub_texts and len(src_texts) == len(pub_texts)
+                    and _orig_text_block_shape(src_blocks) == _orig_text_block_shape(pub_blocks)
+                    and all(isinstance(text, str) for text in src_texts)
+                    and any(text.strip() for text in src_texts)):
+                payload['texts'] = src_texts
+        else:
+            src_body = source.get('body')
+            if isinstance(src_body, str) and src_body.strip() and src_body.strip() != '正文待译':
+                payload['body'] = src_body
+
+    if not any(key in payload for key in ('title', 'summary', 'texts', 'body')):
+        return None
+    return payload
