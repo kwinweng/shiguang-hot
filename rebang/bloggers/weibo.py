@@ -182,9 +182,22 @@ def parse_time(value):
 
 
 def _https(url):
-    if not isinstance(url, str) or not url.startswith(('http://', 'https://')):
+    if not isinstance(url, str):
         return None
-    return 'https://' + url.split('://', 1)[1]
+    url = url.strip()
+    if not url.startswith(('http://', 'https://')):
+        return None
+    if any(c == '\\' or c.isspace() or ord(c) < 32 or ord(c) == 127 for c in url):
+        return None
+    upgraded = 'https://' + url.split('://', 1)[1]
+    try:
+        parts = urlsplit(upgraded)
+        port = parts.port
+    except ValueError:
+        return None
+    if not parts.hostname or parts.username is not None or parts.password is not None or port == 0:
+        return None
+    return upgraded
 
 
 def _avatar(user):
@@ -392,19 +405,32 @@ def _pic(info):
 
 
 def _video(page_info):
-    if not isinstance(page_info, dict) or page_info.get('object_type') != 'video':
+    if not isinstance(page_info, dict):
         return None
-    mi = page_info.get('media_info') or {}
+    obj_type = page_info.get('object_type')
+    card_type = page_info.get('type')
+    is_video_card = (
+        obj_type == 'video'
+        or (card_type == 'video' and obj_type not in ('webpage', 'article'))
+        or obj_type == 'story'
+    )
+    if not is_video_card:
+        return None
+    mi = page_info.get('media_info') if isinstance(page_info.get('media_info'), dict) else {}
     url = next((_https(mi.get(k)) for k in _VIDEO_KEYS if _https(mi.get(k))), None)
-    if not url:
+    raw_cover = page_info.get('page_pic')
+    cover = _https(raw_cover.get('url') if isinstance(raw_cover, dict) else raw_cover)
+    if not url and not cover:
         return None
-    entry = {'type': 'video', 'url': url}
-    cover = page_info.get('page_pic')
-    cover = cover.get('url') if isinstance(cover, dict) else cover
-    if _https(cover):
-        entry['preview_url'] = _https(cover)
-    if isinstance(mi.get('duration'), (int, float)) and mi['duration'] > 0:
-        entry['duration_ms'] = int(mi['duration'] * 1000)
+    if url:
+        entry = {'type': 'video', 'url': url}
+        if cover:
+            entry['preview_url'] = cover
+    else:
+        entry = {'type': 'video', 'url': _https(page_info.get('page_url')) or cover, 'preview_url': cover}
+    duration = mi.get('duration')
+    if isinstance(duration, (int, float)) and not isinstance(duration, bool) and duration > 0:
+        entry['duration_ms'] = int(duration * 1000)
     return entry
 
 
@@ -414,6 +440,18 @@ def _url_host_path(url):
     parts = urlsplit(url)
     host = (parts.hostname or '').lower()
     return (host, parts.path) if host else None
+
+
+def _video_dedup_key(video):
+    if not isinstance(video, dict) or not isinstance(video.get('url'), str):
+        return None
+    parts = urlsplit(video['url'])
+    host = (parts.hostname or '').lower()
+    if not host:
+        return None
+    if (host == 'weibo.com' or host.endswith('.weibo.com') or host == 'm.weibo.cn') and parts.query:
+        return (host, parts.path, parts.query)
+    return (host, parts.path)
 
 
 def media_of(w, *, drop_video_host_path=None):
@@ -428,7 +466,7 @@ def media_of(w, *, drop_video_host_path=None):
         if m:
             out.append(m)
     v = _video(w.get('page_info'))
-    if v and not (drop_video_host_path and _url_host_path(v['url']) == drop_video_host_path):
+    if v and not (drop_video_host_path and (_video_dedup_key(v) == drop_video_host_path or _url_host_path(v['url']) == drop_video_host_path)):
         out.append(v)
     seen, unique = set(), []
     for m in out:
@@ -451,15 +489,15 @@ def _quote(rt, longtext=None, outer=None):
     lookup = {**rt, 'url_struct': list(rt.get('url_struct') or []) + list(outer_struct or [])} if outer_struct else rt
     # 原帖正文只有视频短链时，删完是空的；引用框（作者、原帖链接、视频归属）不能因此消失，回退到原文
     text = _post_text(raw_text, lookup) or _clean(emoticons(raw_text))
-    if not (user.get('screen_name') and user.get('idstr') and text and rt_mid):
-        return None   # 原帖被删 / 无正文 / 拿不全：不画引用框（无正文原帖的媒体继续放外层）
+    q_media = media_of(rt)
+    if not (user.get('screen_name') and user.get('idstr') and rt_mid and (text or q_media)):
+        return None   # 原帖被删 / 无正文且无媒体 / 拿不全：不画引用框
     moment = parse_time(rt.get('created_at'))
-    q = {'handle': str(user['idstr']), 'display_name': user['screen_name'], 'text': clip(text, BODY_CHARS),
+    q = {'handle': str(user['idstr']), 'display_name': user['screen_name'], 'text': clip(text, BODY_CHARS) if text else '',
          'url': f'{BASE}/{user["idstr"]}/{rt_mid}', 'published_at': iso(moment) if moment else None}
     q_avatar = _avatar(user)
     if q_avatar:
         q['avatar'] = q_avatar
-    q_media = media_of(rt)
     if q_media:
         q['media'] = q_media
     return q
@@ -550,9 +588,9 @@ def map_posts(posts, platform, account, fetched_at, longtext=None, limit=10, com
         if quote is not None and text.casefold() in _PURE_FORWARD_TEXTS:
             quote['kind'] = 'forward'
             text = ''
-        # 仅在存在原帖时比对外层与原帖 page_info 视频（去协议与 query 后 host+path 相同则删外层镜像），绝不动博主自配 pic_infos
+        # 仅在存在原帖时比对外层与原帖 page_info 视频（去协议与 query 后 host+path 相同则删外层镜像；page_url 保留 query 防误删不同视频），绝不动博主自配 pic_infos
         rt_video = _video(rt.get('page_info')) if (quote is not None and isinstance(rt, dict)) else None
-        drop_video = _url_host_path(rt_video['url']) if rt_video else None
+        drop_video = _video_dedup_key(rt_video) if rt_video else None
         media = media_of(w, drop_video_host_path=drop_video)
         if not media and rt and quote is None:
             media = media_of(rt)   # 无正文原帖的媒体继续放外层

@@ -201,6 +201,13 @@ def _image(value, errors, where):
             errors.append(f'{where}: image.{dim} 必须是正整数')
 
 
+def _is_media_url(value):
+    if not _is_url(value, allow_empty=False):
+        return False
+    parts = urlsplit(value)
+    return parts.username is None and parts.password is None
+
+
 def _blogger(value, errors, where):
     if not isinstance(value, dict):
         errors.append(f'{where}: post 必须带 blogger 对象')
@@ -225,8 +232,16 @@ def _blogger(value, errors, where):
         if not isinstance(media, dict) or media.get('type') not in MEDIA_TYPES or not _is_url(media.get('url'), allow_empty=False):
             errors.append(f'{where}: blogger.media[{index}] 需 type∈{MEDIA_TYPES} 与 http(s) url')
     quote = value.get('quote')
-    if quote is not None and not (isinstance(quote, dict) and quote.get('text') and quote.get('handle')):
-        errors.append(f'{where}: blogger.quote 只有拿到完整引用（handle+text）才写，否则为 null')
+    if quote is not None:
+        q_media = quote.get('media') if isinstance(quote, dict) else None
+        has_q_media = isinstance(q_media, list) and any(
+            isinstance(m, dict) and m.get('type') in MEDIA_TYPES and _is_media_url(m.get('url'))
+            for m in q_media
+        )
+        valid_q_text = isinstance(quote, dict) and isinstance(quote.get('text'), str)
+        has_q_text = valid_q_text and bool(quote['text'])
+        if not (isinstance(quote, dict) and quote.get('handle') and valid_q_text and (has_q_text or has_q_media)):
+            errors.append(f'{where}: blogger.quote 只有拿到完整引用（handle + text 或有效 media）才写，否则为 null')
     # quote 允许附带 display_name/avatar/published_at/url/media 等字段，不校验多出来的键
     # forward_chain：可选。微博正文里「回复@某人:」前缀和 //@ 转发链拆出来的纯文本（每段一行），正文只留博主自己的话。
     if 'forward_chain' in value and value['forward_chain'] is not None and not isinstance(value['forward_chain'], str):

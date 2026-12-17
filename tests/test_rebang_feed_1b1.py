@@ -258,16 +258,25 @@ def test_media_dedup_pure_forward_and_no_text_rt_fallback():
                         pics=['https://wx2.sinaimg.cn/large/rt1.jpg', 'https://wx2.sinaimg.cn/large/rt2.jpg']),
             created_at='Mon Dec 07 13:00:00 +0800 2026',
         ),
-        # 3) 原帖无正文（仅图片）：quote 为 None，原帖图片留外层
+        # 3) 原帖无正文（仅图片）：item:762 起保留纯媒体引用框，原帖图片归位 quote.media
         _outer_post(
             'NoTextRT',
             text='看图',
             rt=_rt_post('RT_NOTEXT', text='', is_long=False, pics=['https://wx3.sinaimg.cn/large/onlypic.jpg']),
             created_at='Mon Dec 07 12:00:00 +0800 2026',
         ),
+        # 4) 原帖缺作者信息但带图：无法建引用框，媒体兜底留外层
+        _outer_post(
+            'AuthorlessRT',
+            text='原帖作者不可见',
+            rt={'idstr': '9001NOAUTH', 'mblogid': 'RT_NOAUTH', 'created_at': 'Mon Dec 07 10:00:00 +0800 2026',
+                'text_raw': '', 'user': {}, 'pic_ids': ['p0'],
+                'pic_infos': {'p0': {'largest': {'url': 'https://wx3.sinaimg.cn/large/noauth.jpg', 'width': 640, 'height': 480}, 'type': 'pic'}}},
+            created_at='Mon Dec 07 11:00:00 +0800 2026',
+        ),
     ]
     items = weibo_mod.map_posts(posts, plat, acc, NOW.isoformat())
-    assert len(items) == 3 and all(validate_item(it) == [] for it in items)
+    assert len(items) == 4 and all(validate_item(it) == [] for it in items)
     by = {it['url'].rsplit('/', 1)[1]: it for it in items}
 
     # 1) 镜像视频已删，博主自配 pic_infos 100% 保留，原帖视频在 quote.media
@@ -284,10 +293,17 @@ def test_media_dedup_pure_forward_and_no_text_rt_fallback():
     assert len(f['blogger']['quote']['media']) == 2
     assert f['image']['url'] == 'https://wx2.sinaimg.cn/large/rt1.jpg'
 
-    # 3) 无正文原帖：不放宽 schema，quote=None，媒体留外层
+    # 3) 无正文纯图原帖：保留 quote（text='' + media），不把原帖图片误塞到外层
     n = by['NoTextRT']
-    assert n['blogger']['quote'] is None
-    assert [m['url'] for m in n['blogger']['media']] == ['https://wx3.sinaimg.cn/large/onlypic.jpg']
+    assert n['blogger']['media'] == []
+    assert n['blogger']['quote']['text'] == ''
+    assert [m['url'] for m in n['blogger']['quote']['media']] == ['https://wx3.sinaimg.cn/large/onlypic.jpg']
+    assert n['image']['url'] == 'https://wx3.sinaimg.cn/large/onlypic.jpg'
+
+    # 4) 缺作者原帖无法建引用框：媒体仍兜底留外层
+    a = by['AuthorlessRT']
+    assert a['blogger']['quote'] is None
+    assert [m['url'] for m in a['blogger']['media']] == ['https://wx3.sinaimg.cn/large/noauth.jpg']
 
 
 def test_rollback_schema_compatibility_and_bad_optional_fields(tmp_path):
