@@ -515,6 +515,13 @@ def test_redteam_8_liberty_citation_and_end_to_end_build(tmp_path, monkeypatch):
     exported_all = '\n'.join(
         p.read_text(encoding='utf-8') for p in (out / 'data').rglob('*.json') if p.is_file()
     )
+    exported_non_orig = '\n'.join(
+        p.read_text(encoding='utf-8') for p in (out / 'data').rglob('*.json')
+        if p.is_file() and not p.is_relative_to(out / 'data' / 'orig')
+    )
     assert 'Untranslated English alt' not in exported_all
     assert 'blocks_source' not in exported_all
-    assert 'English synthetic headline' not in exported_all
+    assert 'English synthetic headline' not in exported_non_orig
+    assert 'orig_ref' in published
+    orig_doc = json.loads((out / 'data' / 'orig' / f'{published["orig_ref"]}.json').read_text(encoding='utf-8'))
+    assert orig_doc['texts'] == ['Overview', LEAD.strip()]
