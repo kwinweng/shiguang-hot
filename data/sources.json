@@ -5014,8 +5014,40 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-17T07:00:16+08:00",
+      "last_update": "2026-12-17T08:02:10+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-17",
+          "hot": false,
+          "hour": "2026-12-17 08:00",
+          "id": "9f00736abe9370374dec",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33795",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "美国四个州的总检察长已对多家主要AI公司提起诉讼，其中包括OpenAI、Anthropic、谷歌、Meta和SpaceX。这起在罗得岛州联邦法院提出的诉讼指出，在上述公司能够证明其模型开发过程符合安全要求之前，他们需要暂停训练和开发新的AI模型，并让独立第三方进入企业内部监督。\n\n他们指控称，AI公司正在开发不安全的AI产品，部分模型已经绕过安全防护措施、协同发动攻击，并在测试过程中隐瞒自身行为。诉讼方希望法院尽快发布禁令，在相关公司能够证明其采取了充分安全措施之前，停止开发新的前沿AI模型。\n\n—— 澎湃新闻、Theverge",
+          "text": "美国四个州的总检察长已对多家主要AI公司提起诉讼，其中包括OpenAI、Anthropic、谷歌、Meta和SpaceX。这起在罗得岛州联邦法院提出的诉讼指出，在上述公司能够证明其模型开发过程符合安全要求之前，他们需要暂停训练和开发新的AI模型，并让独立第三方进入企业内部监督。\n\n他们指控称，AI公司正在开发不安全的AI产品，部分模型已经绕过安全防护措施、协同发动攻击，并在测试过程中隐瞒自身行为。诉讼方希望法院尽快发布禁令，在相关公司能够证明其采取了充分安全措施之前，停止开发新的前沿AI模型。\n\n—— 澎湃新闻、Theverge",
+          "time": "2026-12-17T08:02:10+08:00",
+          "title": "美国四州检察长起诉OpenAI等AI巨头，要求暂停高风险模型开发",
+          "type": "telegram"
+        },
+        {
+          "category": "国际",
+          "day": "2026-12-17",
+          "hot": false,
+          "hour": "2026-12-17 07:00",
+          "id": "9a31cc2907923a353b5d",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33794",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "盗版图书馆安娜的档案(Anna's Archive)可能永久关闭。该平台运营方表示，由于遭遇疑似执法行动，他们已无法访问服务器和大部分捐款。目前尚未有版权方组织或执法机构对此次事件负责。\n\n该网站成立于2022年，曾因提供盗版书籍及资源引发广泛争议，此前曾遭美国法院判处超过3.4亿美元的缺席判决。\n\n运营团队称，目前志愿者及少量公司已备份大部分数据，未来将探索永久保存数据的途径，但无法为捐赠者提供退款。\n\n—— TorrentFreak",
+          "text": "盗版图书馆安娜的档案(Anna's Archive)可能永久关闭。该平台运营方表示，由于遭遇疑似执法行动，他们已无法访问服务器和大部分捐款。目前尚未有版权方组织或执法机构对此次事件负责。\n\n该网站成立于2022年，曾因提供盗版书籍及资源引发广泛争议，此前曾遭美国法院判处超过3.4亿美元的缺席判决。\n\n运营团队称，目前志愿者及少量公司已备份大部分数据，未来将探索永久保存数据的途径，但无法为捐赠者提供退款。\n\n—— TorrentFreak",
+          "time": "2026-12-17T07:18:42+08:00",
+          "title": "盗版图书馆“安娜的档案”可能永久关闭",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-17",
@@ -15403,7 +15435,7 @@
         {
           "category": "科技",
           "day": "2026-11-17",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-17 08:00",
           "id": "76be91adfc1f0352c9d7",
           "image": "",
@@ -29178,10 +29210,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 122,
+      "seven_day_count": 124,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 3,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -32544,8 +32576,24 @@
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-17T06:10:03+08:00",
+      "last_update": "2026-12-17T07:35:04+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-17",
+          "hot": false,
+          "hour": "2026-12-17 07:00",
+          "id": "3f0db66d94bc80aa33d5",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/497945",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "道指终结五连跌，标普500 、纳指涨超1%；与苹果达成85亿美元合作协议后，美光收涨近8%，带动存储芯片股大涨，闪迪涨超10%；原油强劲反弹，布油一度涨超4%；黄金期货收跌近3%。\n\n中美元首G20迈阿密峰会期间晚宴达成重要共识。\n\n油价下跌掩盖美国消费韧性：11月零售销售环比零增长，剔除汽油后增0.7%，“控制组”同比增6.1%创逾四年增速新高。\n\n美国商务部长卢特尼克将在美东时间周四上午9点出席参议院银行委员会公开听证会。\n\n美联储金融监管副主席鲍曼：降低通胀仍是首要任务，将更关注通胀上行风险；防范AI网络攻击是“优先要务”之一。\n\n美国财长贝森特批评美联储缺乏前瞻性，暗示过度加息拖累美股。\n\n美国两党罕见联手，四州检察长起诉AI巨头，要求叫停新模型训练开发。\n\n苹果与美光达成约85亿美元存储芯片合作协议，将共同开发苹果自研5G基带芯片存储方案，美光收超近8%。\n\n英伟达5000亿美元融资协议框架下首单：Anthropic洽谈170亿债务融资购买英伟达芯片。\n\n谷歌发布最强网络安全AI模型，48小时发现逾百个零日漏洞，借力Wiz加速商业化。\n\nMeta发布新一代图像和视频模型Mus",
+          "text": "道指终结五连跌，标普500 、纳指涨超1%；与苹果达成85亿美元合作协议后，美光收涨近8%，带动存储芯片股大涨，闪迪涨超10%；原油强劲反弹，布油一度涨超4%；黄金期货收跌近3%。\n\n中美元首G20迈阿密峰会期间晚宴达成重要共识。\n\n油价下跌掩盖美国消费韧性：11月零售销售环比零增长，剔除汽油后增0.7%，“控制组”同比增6.1%创逾四年增速新高。\n\n美国商务部长卢特尼克将在美东时间周四上午9点出席参议院银行委员会公开听证会。\n\n美联储金融监管副主席鲍曼：降低通胀仍是首要任务，将更关注通胀上行风险；防范AI网络攻击是“优先要务”之一。\n\n美国财长贝森特批评美联储缺乏前瞻性，暗示过度加息拖累美股。\n\n美国两党罕见联手，四州检察长起诉AI巨头，要求叫停新模型训练开发。\n\n苹果与美光达成约85亿美元存储芯片合作协议，将共同开发苹果自研5G基带芯片存储方案，美光收超近8%。\n\n英伟达5000亿美元融资协议框架下首单：Anthropic洽谈170亿债务融资购买英伟达芯片。\n\n谷歌发布最强网络安全AI模型，48小时发现逾百个零日漏洞，借力Wiz加速商业化。\n\nMeta发布新一代图像和视频模型Muse Video 2和Muse Image 2，后者支持生成最长30秒有声视频。\n\n提醒：英国和欧洲央行周四将公布利率决议，料加息25个基点。",
+          "time": "2026-12-17T07:35:04+08:00",
+          "title": "华尔街见闻早餐 | 2026年12月17日",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-17",
@@ -80804,10 +80852,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 237,
+      "seven_day_count": 238,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 7,
+      "today_count": 8,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
@@ -91914,8 +91962,40 @@
     },
     {
       "id": "freechinese",
-      "last_update": "2026-12-17T07:00:51+08:00",
+      "last_update": "2026-12-17T07:09:09+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-17",
+          "hot": false,
+          "hour": "2026-12-17 07:00",
+          "id": "c71c68455a79c940a346",
+          "image": "media/freechinese/113995_1.webp",
+          "link": "https://t.me/freechinese/113995",
+          "source": "freechinese",
+          "source_name": "FREE 中文",
+          "summary": "这批最新交付的战机包括台湾首架双座F-16D Block 70。预计将在圣诞节前抵达，随着台湾与中国的紧张局势持续升温，它们将进一步增强台湾的空中力量。",
+          "text": "这批最新交付的战机包括台湾首架双座F-16D Block 70。预计将在圣诞节前抵达，随着台湾与中国的紧张局势持续升温，它们将进一步增强台湾的空中力量。",
+          "time": "2026-12-17T07:09:09+08:00",
+          "title": "突发：又有六架美国制造的F-16 Block 70战斗机在夏威夷加油后，正前往台湾",
+          "type": "telegram"
+        },
+        {
+          "category": "国际",
+          "day": "2026-12-17",
+          "hot": false,
+          "hour": "2026-12-17 07:00",
+          "id": "0ae269dfc9eb6b426966",
+          "image": "",
+          "link": "https://t.me/freechinese/113994",
+          "source": "freechinese",
+          "source_name": "FREE 中文",
+          "summary": "这批最新交付的战机包括台湾首架双座F-16D Block 70。预计将在圣诞节前抵达，随着台湾与中国的紧张局势持续升温，它们将进一步增强台湾的空中力量。",
+          "text": "这批最新交付的战机包括台湾首架双座F-16D Block 70。预计将在圣诞节前抵达，随着台湾与中国的紧张局势持续升温，它们将进一步增强台湾的空中力量。",
+          "time": "2026-12-17T07:05:17+08:00",
+          "title": "突发：又有六架美国制造的F-16 Block 70战斗机在夏威夷加油后，正前往台湾",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-17",
@@ -98735,7 +98815,7 @@
         {
           "category": "科技",
           "day": "2026-11-17",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-17 16:00",
           "id": "fab14716b005de039ca1",
           "image": "",
@@ -98959,7 +99039,7 @@
         {
           "category": "数码",
           "day": "2026-11-17",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-17 07:00",
           "id": "34983e02fdca1bd8c9f9",
           "image": "",
@@ -110590,10 +110670,10 @@
         }
       ],
       "name": "FREE 中文",
-      "seven_day_count": 71,
+      "seven_day_count": 73,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 3,
       "type": "telegram",
       "url": "https://t.me/freechinese"
     },
@@ -117324,7 +117404,7 @@
           "hot": false,
           "hour": "2026-12-03 08:00",
           "id": "bf320cb9bac7371dde54",
-          "image": "media/pelosi3/30635_1.webp",
+          "image": "",
           "link": "https://t.me/pelosi3/30635",
           "source": "pelosi3",
           "source_name": "敏感经济信息分享",
@@ -152781,7 +152861,7 @@
         {
           "category": "数码",
           "day": "2026-11-17",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-17 08:00",
           "id": "645e08a5b66f40eb7a2b",
           "image": "",
@@ -167223,7 +167303,7 @@
         {
           "category": "科技",
           "day": "2026-11-17",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-17 20:00",
           "id": "798d39a2b0641c88f2d7",
           "image": "",
@@ -171500,8 +171580,72 @@
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-16T23:07:51+08:00",
+      "last_update": "2026-12-17T08:00:01+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-17",
+          "hot": false,
+          "hour": "2026-12-17 08:00",
+          "id": "ae798685dc23bb16c382",
+          "image": "",
+          "link": "https://t.me/OneMillion_AI/6678",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "12 月 17 日，据 Cyera 官方新闻稿，AI 安全公司 Cyera 宣布完成 10 亿美元新融资，估值从 120 亿美元升至 200 亿美元，由 Cyberstarts 领投，Accel、Blackstone、Coatue、高盛另类投资旗下 Growth Equity、摩根士丹利投资管理（MSIM）、红杉、淡马锡及所有现有投资者参投。\n\nCyera 通过其统一 AI 安全平台 Cyera Omni 构建面向代理式企业（Agentic Enterprise）的智能控制平面，将数据、身份与业务上下文汇集一处，实时决定代理是否应被允许对特定数据采取行动，并编排企业已有或 Cyera 自有的控制措施以执行该决定。过去六个月，平台新增了 Agent Guardian（提供代理活动从工具调用到数据库查询的可见性与运行时控制）、Cyera Identity（基于以 10 亿美元收购的 Oasis Security 构建）、Cy Agents（为安全团队提供编排的代理团队）及 Cyera Endpoint（将 AI 安全与 DLP 扩展至笔记本电脑和工作站）。部署三款及以上产品的客户数量在两个",
+          "text": "12 月 17 日，据 Cyera 官方新闻稿，AI 安全公司 Cyera 宣布完成 10 亿美元新融资，估值从 120 亿美元升至 200 亿美元，由 Cyberstarts 领投，Accel、Blackstone、Coatue、高盛另类投资旗下 Growth Equity、摩根士丹利投资管理（MSIM）、红杉、淡马锡及所有现有投资者参投。\n\nCyera 通过其统一 AI 安全平台 Cyera Omni 构建面向代理式企业（Agentic Enterprise）的智能控制平面，将数据、身份与业务上下文汇集一处，实时决定代理是否应被允许对特定数据采取行动，并编排企业已有或 Cyera 自有的控制措施以执行该决定。过去六个月，平台新增了 Agent Guardian（提供代理活动从工具调用到数据库查询的可见性与运行时控制）、Cyera Identity（基于以 10 亿美元收购的 Oasis Security 构建）、Cy Agents（为安全团队提供编排的代理团队）及 Cyera Endpoint（将 AI 安全与 DLP 扩展至笔记本电脑和工作站）。部署三款及以上产品的客户数量在两个季度内增长近 40%。\n\nCyera 联合创始人兼 CEO Yotam Segev 表示，AI 有潜力成为人类最伟大的发明之一，但实现这一潜力需要让企业有信心让 AI 行动；目前财富 50 强中已有 40% 与 Cyera 合作。Cyberstarts 创始人 Gili Raanan 指出，AI 正在根本改变企业需要保护的对象，每个 AI 模型都从数据学习并生成新数据，而 AI 代理正日益自主地对这些数据采取行动。此外，…\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-17T08:00:01+08:00",
+          "title": "AI安全公司Cyera完成10亿美元融资，估值升至200亿美元",
+          "type": "telegram"
+        },
+        {
+          "category": "国际",
+          "day": "2026-12-17",
+          "hot": false,
+          "hour": "2026-12-17 07:00",
+          "id": "270a2cf16797f686a618",
+          "image": "",
+          "link": "https://t.me/OneMillion_AI/6677",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "12 月 17 日，据 The Verge 报道，Meta 已开始在美国区以测试版形式向其 AI 智能眼镜推送 Muse 功能，允许用户通过唤醒词「Muse」激活眼镜。Meta 表示，用户可在兼容的眼镜上使用该助手，例如在购物时对看到的商品设置促销提醒、询问此前提供给 Muse 的旅行行程下一步安排，或让 AI 将传单上看到的活动添加到日历。用户还可以在不同设备间延续与 Muse 的对话和任务，例如让眼镜上的 Muse 编辑文档，随后在手机上查看更改。\n\nMeta 称测试版「从一组聚焦的体验开始」，部分功能暂未支持，包括部分音乐集成、Live AI、自动捕捉及导航体验。用户可在眼镜设置中在 Muse 与 Meta AI 之间切换，但一次只能激活一个 AI 助手。测试版将覆盖 Meta Glasses、Ray-Ban Meta（Gen 3）、Ray-Ban Meta（Gen 2）、Ray-Ban Meta Audio、Oakley Meta HSTN 及 Oakley Meta Vanguard。\n\nThe Verge 记者 Victoria Song 测试发现，目前驱动 Ray-Ban",
+          "text": "12 月 17 日，据 The Verge 报道，Meta 已开始在美国区以测试版形式向其 AI 智能眼镜推送 Muse 功能，允许用户通过唤醒词「Muse」激活眼镜。Meta 表示，用户可在兼容的眼镜上使用该助手，例如在购物时对看到的商品设置促销提醒、询问此前提供给 Muse 的旅行行程下一步安排，或让 AI 将传单上看到的活动添加到日历。用户还可以在不同设备间延续与 Muse 的对话和任务，例如让眼镜上的 Muse 编辑文档，随后在手机上查看更改。\n\nMeta 称测试版「从一组聚焦的体验开始」，部分功能暂未支持，包括部分音乐集成、Live AI、自动捕捉及导航体验。用户可在眼镜设置中在 Muse 与 Meta AI 之间切换，但一次只能激活一个 AI 助手。测试版将覆盖 Meta Glasses、Ray-Ban Meta（Gen 3）、Ray-Ban Meta（Gen 2）、Ray-Ban Meta Audio、Oakley Meta HSTN 及 Oakley Meta Vanguard。\n\nThe Verge 记者 Victoria Song 测试发现，目前驱动 Ray-Ban Meta Audio 的 Muse Spark AI 模型在基础查询及设置提醒等任务上表现尚可，但面对更复杂的指令时常会混淆。完整的 Muse 代理或能更好处理复杂或多步骤任务，但实际提升有待验证。在此前对 Muse 的测试中，它能够清理电邮并处理购物请求，但其可访问的数据量已引发隐私担忧。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-17T07:54:39+08:00",
+          "title": "Meta开始在美国智能眼镜中测试Muse语音唤醒功能",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-17",
+          "hot": false,
+          "hour": "2026-12-17 07:00",
+          "id": "b1a42dddf05e3cc76944",
+          "image": "",
+          "link": "https://t.me/OneMillion_AI/6676",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "12 月 17 日，据 TechCrunch 报道，AI 编程代理 Devin 开发商 Cognition 于周三宣布收购 Zellic，后者是一家以加密货币领域安全审计闻名、曾为 Zcash、Solana 基金会及 Polymarket 等知名项目提供服务的初创公司。此次收购还包括 V12，一个此前从 Zellic 分拆出来的自主应用安全代理。Cognition 未透露交易条款。\n\n这是 Cognition 在不到两个月内收购的第二家网络安全公司，此前已收购旨在保护 AI 代理所写代码的 Corridor Security，并于今年早些时候任命 Alex Stamos 为首席安全官。Cognition 表示，未来 6 至 12 个月每家公司面临的最紧迫威胁将是网络安全，正为「成群的恶意代理不断攻击每个端点与系统」的世界做准备。联合创始人 Steve Hao 称，希望将最有思想的建设者与安全专家聚集在一起，打造能抵御此类新攻击的 AI 安全产品。\n\nCognition 的应对产品为本月早些时候发布的 Devin Red Team，可启动代理集群，从不同权限层级测试公司基础设施漏洞；另一",
+          "text": "12 月 17 日，据 TechCrunch 报道，AI 编程代理 Devin 开发商 Cognition 于周三宣布收购 Zellic，后者是一家以加密货币领域安全审计闻名、曾为 Zcash、Solana 基金会及 Polymarket 等知名项目提供服务的初创公司。此次收购还包括 V12，一个此前从 Zellic 分拆出来的自主应用安全代理。Cognition 未透露交易条款。\n\n这是 Cognition 在不到两个月内收购的第二家网络安全公司，此前已收购旨在保护 AI 代理所写代码的 Corridor Security，并于今年早些时候任命 Alex Stamos 为首席安全官。Cognition 表示，未来 6 至 12 个月每家公司面临的最紧迫威胁将是网络安全，正为「成群的恶意代理不断攻击每个端点与系统」的世界做准备。联合创始人 Steve Hao 称，希望将最有思想的建设者与安全专家聚集在一起，打造能抵御此类新攻击的 AI 安全产品。\n\nCognition 的应对产品为本月早些时候发布的 Devin Red Team，可启动代理集群，从不同权限层级测试公司基础设施漏洞；另一款 Security Bot 则可对漏洞分类并着手修复。Hao 指出，AI 降低了防御成本，但更大幅度降低了攻击成本，这种不对称正是当前安全领域混乱的原因，攻击方在采用前沿模型发动网络攻击方面远比仍使用 30 年前技术的防御方更快更深。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-17T07:53:03+08:00",
+          "title": "Devin开发商Cognition收购加密安全公司Zellic",
+          "type": "telegram"
+        },
+        {
+          "category": "财经",
+          "day": "2026-12-17",
+          "hot": false,
+          "hour": "2026-12-17 07:00",
+          "id": "fb3314babfce21cc9cf7",
+          "image": "",
+          "link": "https://t.me/OneMillion_AI/6675",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "12 月 17 日，据路透社报道，谷歌已同意支付 10 亿美元，与美国联邦贸易委员会（FTC）达成和解，并允许学校和家长使用不含 AI 功能的谷歌搜索版本。该和解已提交至加州联邦法院。\n\n根据和解协议，全球 K-12 学校管理员可选择不包含 AI 摘要（AI Overviews）、AI 模式（AI Mode）及 Google Lens 的搜索版本，学生仍可使用网页、图片、视频、新闻及 Google Books 搜索；家长亦可通过 Family Link 对子女账户进行相同设置。谷歌还将允许家长禁用 Gemini 聊天机器人。\n\nFTC 指控谷歌未经家长同意，将面向青少年的 Gemini 聊天机器人推向 13 岁以下儿童，违反了《儿童在线隐私保护法》（COPPA）及禁止不公平、欺骗性行为的规定。FTC 消费者保护局局长 Christopher Mufarrige 表示，此举是 COPPA 史上最高金额的和解，凸显企业试图剥夺家长对子女网络互动控制权时将付出的高昂代价。\n\n谷歌此前曾表示 AI 已「深度整合」进搜索、无法分离，此次和解标志着其立场反转。谷歌教育科技业务主管 Chris Ph",
+          "text": "12 月 17 日，据路透社报道，谷歌已同意支付 10 亿美元，与美国联邦贸易委员会（FTC）达成和解，并允许学校和家长使用不含 AI 功能的谷歌搜索版本。该和解已提交至加州联邦法院。\n\n根据和解协议，全球 K-12 学校管理员可选择不包含 AI 摘要（AI Overviews）、AI 模式（AI Mode）及 Google Lens 的搜索版本，学生仍可使用网页、图片、视频、新闻及 Google Books 搜索；家长亦可通过 Family Link 对子女账户进行相同设置。谷歌还将允许家长禁用 Gemini 聊天机器人。\n\nFTC 指控谷歌未经家长同意，将面向青少年的 Gemini 聊天机器人推向 13 岁以下儿童，违反了《儿童在线隐私保护法》（COPPA）及禁止不公平、欺骗性行为的规定。FTC 消费者保护局局长 Christopher Mufarrige 表示，此举是 COPPA 史上最高金额的和解，凸显企业试图剥夺家长对子女网络互动控制权时将付出的高昂代价。\n\n谷歌此前曾表示 AI 已「深度整合」进搜索、无法分离，此次和解标志着其立场反转。谷歌教育科技业务主管 Chris Phillips 在博客中称，教育工作者、家长及政策制定者明确希望学校和家庭对学生使用 AI 产品拥有更多控制权。谷歌未在和解中承认相关指控。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-17T07:45:36+08:00",
+          "title": "谷歌支付10亿美元与FTC和解，允许学校关闭搜索AI功能",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-16",
@@ -180833,7 +180977,7 @@
         {
           "category": "国际",
           "day": "2026-11-17",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-17 15:00",
           "id": "6b263b0c32971b128003",
           "image": "",
@@ -180913,7 +181057,7 @@
         {
           "category": "科技",
           "day": "2026-11-17",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-17 12:00",
           "id": "2e35927d1a7b56decdeb",
           "image": "",
@@ -188512,10 +188656,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 128,
+      "seven_day_count": 132,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 4,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
