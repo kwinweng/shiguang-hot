@@ -1083,7 +1083,8 @@ def generate_brief(
             return finish('degraded', f'candidate_error:{type(exc).__name__}')
 
         if not bloggers and not channels:
-            return finish('skipped', cand_stats.get('reason') or 'no_candidates', **cand_stats)
+            skip_extra = {k: v for k, v in cand_stats.items() if k != 'reason'}
+            return finish('skipped', cand_stats.get('reason') or 'no_candidates', **skip_extra)
 
         claimed = _claim_daily_state(
             state_path,

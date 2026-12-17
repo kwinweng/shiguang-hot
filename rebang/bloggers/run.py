@@ -34,6 +34,8 @@ REASONS = {
     'wechat_weread_qr': '需要微信读书扫码登录，已准备好、等扫码',
     'wechat_weread_expired': '微信读书登录已失效，待重新扫码',
     'wechat_book_not_found': '微信读书里没搜到这个公众号',
+    'wechat_api_error': '微信读书接口返回异常，站上保留上次内容',
+    'wechat_fetch_failed': '微信读书本轮采集失败，站上保留上次内容',
     'x_dump_missing': '这次没有收到 X 博主的原始数据',
     'x_dump_stale': '公开 X 读取数据超过 36 小时未更新',
     'x_dump_error': 'X 导出响应报告错误',
@@ -81,6 +83,32 @@ def _account(platform, account, status, items=(), error=None):
     return row, list(items)
 
 
+TRANSIENT_FEED_ERRORS = ('network', 'timeout')
+RETRY_FEED_BACKOFF_SECONDS = 0.5
+
+
+def _classify_weread_error(code):
+    """按 WereadError 真实错误码分类，不把网络/超时/HTTP 鉴权或接口错误吞并为 parse。"""
+    text = str(code or '').strip()
+    if text == 'network':
+        return 'network'
+    if text in ('timeout', 'network_timeout'):
+        return 'timeout'
+    if text in ('http_401', 'http_403', 'redirect_blocked', 'blocked'):
+        return 'blocked'
+    if text in ('http_429', 'rate_limited'):
+        return 'rate_limited'
+    if text == 'http_5xx' or (text.startswith('http_5') and len(text) == 8 and text[5:].isdigit()):
+        return 'http_5xx'
+    if text == 'http_unknown' or (text.startswith('http_') and text[5:].isdigit()):
+        return 'http_status'
+    if text in ('cover_missing', 'content_time_missing', 'bad_encoding', 'no_headers') or text.endswith(('_not_json', '_not_object')):
+        return 'parse'
+    if text == 'api_error' or text.startswith('api_'):
+        return 'wechat_api_error'
+    return 'wechat_fetch_failed'
+
+
 def _fetch_feeds(platform, accounts, http, fetched_at, opts, url_of, sleep):
     rows, items = [], []
     for index, account in enumerate(accounts):
@@ -90,15 +118,22 @@ def _fetch_feeds(platform, accounts, http, fetched_at, opts, url_of, sleep):
         try:
             try:
                 raw = http(url)
-            except FeedError as exc:
-                if not account.get('retry_feed') or exc.code not in ('network', 'http_5xx'):
+            except (FeedError, TimeoutError, ConnectionError) as exc:
+                code = exc.code if isinstance(exc, FeedError) else ('timeout' if isinstance(exc, TimeoutError) else 'network')
+                retryable = (*TRANSIENT_FEED_ERRORS, 'http_5xx') if account.get('retry_feed') else TRANSIENT_FEED_ERRORS
+                if code not in retryable:
                     raise
-                sleep(max(opts.pause, 1))
+                backoff = max(opts.pause, 1) if account.get('retry_feed') else RETRY_FEED_BACKOFF_SECONDS
+                sleep(backoff)
                 raw = http(url)
             posts = feed_posts(raw, platform, account, fetched_at, opts.limit)
         except FeedError as exc:
             row, got = _account(platform, account, 'login_expired' if exc.code == 'blocked' and platform.get('login') else 'error',
                                 error=exc.code)
+        except TimeoutError:
+            row, got = _account(platform, account, 'error', error='timeout')
+        except ConnectionError:
+            row, got = _account(platform, account, 'error', error='network')
         except Exception:  # 解析器意外：记为 error，不中断其它账号
             row, got = _account(platform, account, 'error', error='parse')
         else:
@@ -184,7 +219,8 @@ def _platform_wechat(platform, http, fetched_at, opts, sleep):
             elif exc.code == 'book_not_found':
                 rows.append(_account(platform, account, 'error', error='wechat_book_not_found')[0])
             else:
-                row = _account(platform, account, 'error', error='parse')[0]
+                error_code = _classify_weread_error(exc.code)
+                row = _account(platform, account, 'error', error=error_code)[0]
                 row['detail'] = exc.code
                 rows.append(row)
             continue

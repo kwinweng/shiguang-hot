@@ -5,7 +5,7 @@ No network access, no real tg.db, no secrets. Covers:
 - Full-page verification (including Of Dollars And Data whose RSS description exceeds HAVE_BODY_CHARS).
 - Full-scope Substack/HTML paywall rejection (paid preview 2.6k-4.5k chars rejected; free fulltext accepted).
 - Unified Chinese public publication gate (untranslated/partial English held; proper-noun Chinese released; native zh released).
-- Static site build (channel/finance/page-1.json, id-index.json), search-index.json, rss.xml, and push loader.
+- Static site build (channel/finance/page-1.json, id-index.json), search-index.json, and rss.xml.
 """
 from __future__ import annotations
 
@@ -16,7 +16,6 @@ from importlib import import_module
 from rebang.chinese_news import needs_translation, public_item, site_item
 from rebang.contract import load_bloggers, load_channels, validate_items_envelope
 from rebang.ingest.core import collect
-from rebang.push.load import load_published_items
 from rebang.site import builder
 from tests.rebang_site_testdata import NOW
 
@@ -184,11 +183,9 @@ def test_six_finance_feeds_full_pipeline_paywall_translation_site_search_and_pus
     builder.build(out1, in1, now=NOW, web_dir=None, hot_archive_dir=None, public_base='https://news.example.test/')
     idx1 = json.loads((out1 / 'data/id-index.json').read_text(encoding='utf-8'))
     search1 = json.loads((out1 / 'data/search-index.json').read_text(encoding='utf-8'))
-    pushed1 = {item['id'] for item in load_published_items(out1, now=NOW, archive_dir=tmp_path / 'private-archive')}
     # Only native Chinese ChattyMoney is public; all 5 untranslated English articles + paid preview are withheld.
     assert set(idx1) == {'chattymoney:chatty-1'}
     assert {e['id'] for e in search1['entries']} == {'chattymoney:chatty-1'}
-    assert pushed1 == {'chattymoney:chatty-1'}
 
     # Phase 2: Partial translation (leaked English sentence in body) must STILL be blocked across site/search/push.
     partial_map = {
@@ -276,9 +273,6 @@ def test_six_finance_feeds_full_pipeline_paywall_translation_site_search_and_pus
     rss_text = (out3 / 'rss.xml').read_text(encoding='utf-8')
     assert 'Synthetic Paid Preview' not in rss_text
     assert 'This post is for paid subscribers' not in rss_text
-    pushed3 = {item['id'] for item in load_published_items(out3, now=NOW + timedelta(minutes=2),
-                                                           archive_dir=tmp_path / 'private-archive')}
-    assert pushed3 == expected_ids
 
 
 def test_liberty_street_bibtex_and_chattymoney_wordpress_rss_end_to_end(tmp_path, monkeypatch):

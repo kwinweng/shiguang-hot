@@ -7,7 +7,6 @@ from rebang.archive import build as build_archive
 from rebang.chinese_news import public_item, site_item
 from rebang.contract import validate_items_envelope
 from rebang.ingest.core import apply_translation, collect, source_table
-from rebang.push.load import load_published_items
 from rebang.site import builder
 from rebang.translate import Cache, Translator
 from tests.rebang_site_testdata import NOW, envelope, img, news
@@ -236,7 +235,6 @@ def test_public_build_holds_untranslated_web_items_including_legacy_search(tmp_p
     assert not published.get('web_body_pending')
     assert published['translation']['body'] == ready['translation']['body']
     assert not published['translation'].get('body_pending')
-    assert {i['id'] for i in load_published_items(out, now=NOW, archive_dir=archive)} == {ready['id']}
     assert any(r['id'] == legacy['id'] for r in read(day)['items'])
 
 
@@ -329,14 +327,6 @@ def test_original_chinese_article_with_english_quote_keeps_legacy_release():
     assert public_item(dict(item, web_body_source='article')) == legacy
 
 
-def test_marked_archive_only_article_is_not_pushed_without_a_public_entry(tmp_path):
-    archive = tmp_path / 'archive'
-    archive.mkdir()
-    item = article(1, web_body_source='article', translated=True, translation=translation(body='合格正文另有事实。'))
-    (archive / '2026-11-15.json').write_text(json.dumps({'items': [item]}))
-    assert not load_published_items(tmp_path / 'absent-site', now=NOW, archive_dir=archive)
-
-
 def test_collected_web_article_becomes_public_when_current_cache_supplies_body(tmp_path, monkeypatch):
     archive = tmp_path / 'archive'
     monkeypatch.setattr(builder, '_run_archive', lambda items, out, report: build_archive(items, out, archive))
@@ -374,7 +364,6 @@ def test_collected_web_article_becomes_public_when_current_cache_supplies_body(t
         data = out / 'data'
         ids = set(read(data / 'id-index.json'))
         assert {entry['id'] for entry in read(data / 'search-index.json')['entries']} == ids
-        assert {item['id'] for item in load_published_items(out, now=NOW, archive_dir=archive)} == ids
         return {item['id']: item for item in result['items']}, ids
 
     items, ids = run(True)
@@ -386,10 +375,9 @@ def test_collected_web_article_becomes_public_when_current_cache_supplies_body(t
     field_cache.put(items[full]['body'], 'en', translated_body, 'test')
     items, ids = run(False)
     assert ids == {full, native}
-    public = {item['id']: item for item in load_published_items(out, now=NOW, archive_dir=archive)}
-    assert public[full]['translation']['body'] == translated_body
-    (out / 'data/id-index.json').unlink()
-    assert {item['id'] for item in load_published_items(out, now=NOW, archive_dir=archive)} == {full, native}
+    index = read(out / 'data/id-index.json')
+    page_items = {row['id']: row for row in read(out / 'data' / index[full])['items']}
+    assert page_items[full]['translation']['body'] == translated_body
 
 
 def test_site_search_contains_only_the_current_release(tmp_path, monkeypatch):

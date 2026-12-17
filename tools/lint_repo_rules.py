@@ -306,24 +306,6 @@ def check_contract_and_types_sync(root: Path) -> list[str]:
                     if not callable(getattr(mod, 'fetch', None)):
                         errors.append(f'contract: hotsearch provider {pid!r} must export callable fetch()')
 
-    push_select = root / 'rebang/push/select.py'
-    if push_select.is_file():
-        tree = ast.parse(push_select.read_text(encoding='utf-8'), filename=str(push_select))
-        max_items = [
-            node.value.value
-            for node in tree.body
-            if isinstance(node, ast.Assign)
-            and any(isinstance(t, ast.Name) and t.id == 'MAX_ITEMS' for t in node.targets)
-            and isinstance(node.value, ast.Constant)
-        ]
-        if not max_items or not isinstance(max_items[0], int) or max_items[0] > 5:
-            errors.append(f'push: MAX_ITEMS in rebang/push/select.py must be <= 5, got {max_items!r}')
-    push_dir = root / 'rebang/push'
-    if push_dir.is_dir():
-        for py in sorted(push_dir.glob('*.py')):
-            text = py.read_text(encoding='utf-8')
-            if re.search(r'\b(urllib\.request\.urlopen|requests\.post|httpx\.post|smtplib)\b', text):
-                errors.append(f'push: live external send forbidden in {py.relative_to(root)} (08:30 push is dry-run only)')
     return errors
 
 
