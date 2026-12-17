@@ -722,6 +722,24 @@ def _resolve_translate_log_path(in_dir, translate_log_path, *, fallback_fixture,
     return primary
 
 
+def _web_copy_ignore(web_root):
+    """排除仅离线制图用的顶层 brand/ 与 icons/src/ 原图目录，保留其余所有运行时静态资源。"""
+    root = Path(web_root).resolve()
+    icons_dir = root / 'icons'
+    base_ignore = shutil.ignore_patterns('*.test.js', '__pycache__')
+
+    def _ignore(directory, names):
+        ignored = set(base_ignore(directory, names))
+        current = Path(directory).resolve()
+        if current == root and 'brand' in names:
+            ignored.add('brand')
+        elif current == icons_dir and 'src' in names:
+            ignored.add('src')
+        return ignored
+
+    return _ignore
+
+
 def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web_dir=WEB_DIR, public_base=None,
           hot_archive_dir=HOT_ARCHIVE_DIR, brief_archive_dir=BRIEF_ARCHIVE_DIR,
           translate_store_path=None, translate_log_path=None):
@@ -739,7 +757,7 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
     if tmp.exists():
         shutil.rmtree(tmp)
     if web_dir and Path(web_dir).is_dir():
-        shutil.copytree(web_dir, tmp, ignore=shutil.ignore_patterns('*.test.js', '__pycache__'))
+        shutil.copytree(web_dir, tmp, ignore=_web_copy_ignore(web_dir))
     else:
         tmp.mkdir(parents=True)
     _inject_static_assets(tmp)

@@ -15,10 +15,12 @@ STALE_HOURS = 48
 SUCCESS = ('ok', 'empty', 'cached')
 UNCONFIGURED = (None, 'not_configured', 'not_fetched')
 PRIORITY = ('login_expired', 'failed', 'stale', 'empty', 'not_configured', 'unknown', 'disabled', 'ok')
+PLATFORM_ISSUE_STATUSES = frozenset(('login_expired', 'failed', 'stale', 'not_configured', 'unknown'))
 DISPLAY_WINDOW = timedelta(days=14)
 REASONS = {
     'blocked': '来源拒绝访问',
     'network': '网络连接失败',
+    'timeout': '网络请求超时',
     'OSError': '网络或本地缓存不可用',
     'http_5xx': '来源服务暂时不可用',
     'http_status': '来源返回异常状态',
@@ -33,6 +35,8 @@ REASONS = {
     'wechat_weread_qr': '微信读书尚未扫码登录',
     'wechat_weread_expired': '微信读书需要重新登录',
     'wechat_book_not_found': '微信读书未找到此公众号',
+    'wechat_api_error': '微信读书接口返回异常',
+    'wechat_fetch_failed': '微信读书本轮采集失败',
     'x_dump_missing': '未收到 X 导出数据',
     'x_dump_error': 'X 导出响应报告错误',
     'x_dump_time_invalid': 'X 导出时间无效或缺失',
@@ -178,17 +182,31 @@ def _row(source, observed, group, now, visible_count, *, kind):
 
 def _group(platform_id, name, accounts):
     accounts.sort(key=_sort)
-    worst = accounts[0] if accounts else None
-    affected = [a for a in accounts if a['status'] != 'ok']
-    reasons = {a['reason'] for a in affected}
-    reason = f'{len(affected)} 个账号待检查' if len(reasons) > 1 else next(iter(reasons), None)
+    real_issues = [a for a in accounts if a['status'] in PLATFORM_ISSUE_STATUSES]
+    enabled = [a for a in accounts if a['status'] != 'disabled']
+    if not accounts:
+        status, affected, reason = 'not_configured', [], '尚未配置账号'
+    elif real_issues:
+        status = real_issues[0]['status']
+        affected = real_issues
+        reasons = {a['reason'] for a in affected}
+        reason = f'{len(affected)} 个账号待检查' if len(reasons) > 1 else next(iter(reasons), None)
+    elif not enabled:
+        status, affected, reason = 'disabled', [], None
+    elif all(a['status'] == 'empty' for a in enabled):
+        status = 'empty'
+        affected = enabled
+        reasons = {a['reason'] for a in affected if a['reason']}
+        reason = f'{len(affected)} 个账号待检查' if len(reasons) > 1 else next(iter(reasons), None)
+    else:
+        status, affected, reason = 'ok', [], None
     run_counts = [a['run_count'] for a in accounts if a['run_count'] is not None]
     return {'id': platform_id, 'name': name, 'group': '博主', 'accounts': accounts,
-            'status': worst['status'] if worst else 'not_configured',
+            'status': status,
             'last_ok_at': max((a['last_ok_at'] for a in accounts if a['last_ok_at']), default=None),
             'issue_since': min((a['issue_since'] for a in affected if a['issue_since']), default=None),
             'count': sum(a['count'] for a in accounts), 'run_count': sum(run_counts) if run_counts else None,
-            'reason': reason if worst else '尚未配置账号'}
+            'reason': reason}
 
 
 def _platform(config, observed, now, counts, *, source_obs=None, window_counts=None):

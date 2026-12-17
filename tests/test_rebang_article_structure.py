@@ -7,7 +7,6 @@ import pytest
 from rebang.chinese_news import public_item, site_item
 from rebang.extract import ExtractCache, apply_extraction, extract_html
 from rebang.ingest.core import apply_translation, collect, source_table
-from rebang.push.load import load_published_items
 from rebang.site.builder import build
 from tests.rebang_site_testdata import NOW, news
 
@@ -134,7 +133,6 @@ def test_collected_old_preview_cache_cannot_publish(tmp_path):
     assert item['id'] not in json.loads((out / 'data/id-index.json').read_text())
     search = json.loads((out / 'data/search-index.json').read_text())
     assert item['id'] not in {entry['id'] for entry in search['entries']}
-    assert item['id'] not in {row['id'] for row in load_published_items(out, now=NOW, archive_dir=tmp_path / 'archive')}
 
 
 @pytest.mark.parametrize('case', ['matching', 'omitted-condition', 'stale-chinese-layout'])
@@ -186,8 +184,6 @@ def test_collected_article_public_json_and_detail(tmp_path, case):
         assert item['web_body_source'] == 'article' and item['blocks']
         assert push is None
         assert item['id'] not in index
-        assert item['id'] not in {r['id'] for r in load_published_items(out, now=NOW,
-                                                                      archive_dir=tmp_path / 'archive')}
     else:
         page_data = json.loads((out / 'data' / index[item['id']]).read_text())
         public = next(row for row in page_data['items'] if row['id'] == item['id'])

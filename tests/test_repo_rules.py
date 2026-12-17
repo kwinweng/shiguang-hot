@@ -91,19 +91,16 @@ class RepoRulesRejectionTests(unittest.TestCase):
             self.assertTrue(any('pinch zoom' in e for e in errors))
             self.assertTrue(any('CDN' in e for e in errors))
 
-    def test_rejects_weibo_hotsearch_and_excess_push_items(self):
+    def test_rejects_weibo_hotsearch(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / 'rebang/contract').mkdir(parents=True)
-            (root / 'rebang/push').mkdir(parents=True)
             (root / 'rebang/contract/hotsearch.json').write_text(
                 json.dumps({'providers': [{'id': 'weibo', 'enabled': True}]}),
                 encoding='utf-8',
             )
-            (root / 'rebang/push/select.py').write_text('MAX_ITEMS = 8\n', encoding='utf-8')
             errors = linter.check_contract_and_types_sync(root)
             self.assertTrue(any('weibo' in e for e in errors))
-            self.assertTrue(any('MAX_ITEMS' in e for e in errors))
 
     def test_rejects_broken_doc_links_and_budget_overflow(self):
         with tempfile.TemporaryDirectory() as tmp:

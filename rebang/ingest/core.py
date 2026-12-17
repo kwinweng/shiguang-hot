@@ -6,6 +6,7 @@ import os
 import re
 import sqlite3
 import sys
+import time
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta
 from functools import partial
@@ -568,17 +569,44 @@ def _preserve_tg_success(rows, cache, now):
         save_cache(_write_json, _cache_path(cache, key), updated)
 
 
-def remote_items(sources, now, floor, *, fetch, cache, http_get):
+RETRY_BACKOFF_SECONDS = 0.5
+TRANSIENT_REMOTE_ERRORS = frozenset(('network', 'timeout'))
+
+
+def _is_transient_remote_error(ex):
+    """仅对瞬时网络连接失败/超时错误重试；严禁对 401/403/404、blocked、login_expired、parse 重试。"""
+    code = getattr(ex, 'code', None)
+    if isinstance(code, str):
+        return code in TRANSIENT_REMOTE_ERRORS
+    return isinstance(ex, (TimeoutError, ConnectionError))
+
+
+def _fetch_remote_once_retry(http_get, url, now, sleep):
+    try:
+        return http_get(url, now)
+    except Exception as ex:
+        if not _is_transient_remote_error(ex):
+            raise
+        sleep(RETRY_BACKOFF_SECONDS)
+        return http_get(url, now)
+
+
+def remote_items(sources, now, floor, *, fetch, cache, http_get, sleep=time.sleep):
     items, statuses = [], []
     for channel, cfg in sources:
         sid, entries, state, error, fetched_at = cfg['id'], None, None, None, None
         cache_warning = None
         if fetch:
             try:
-                raw = http_get(cfg['url'], now)
+                raw = _fetch_remote_once_retry(http_get, cfg['url'], now, sleep)
                 parsed = parse_trending(raw.decode('utf-8', 'replace'), now) if cfg['type'] == 'page' else parse_feed(raw, cfg['url'])
             except Exception as ex:  # 一家失败不影响其它家；错误只记代码，不带响应体
-                code = getattr(ex, 'code', None) or ('invalid_content' if isinstance(ex, (ET.ParseError, ValueError)) else type(ex).__name__)
+                code = getattr(ex, 'code', None) or (
+                    'timeout' if isinstance(ex, TimeoutError)
+                    else 'network' if isinstance(ex, ConnectionError)
+                    else 'invalid_content' if isinstance(ex, (ET.ParseError, ValueError))
+                    else type(ex).__name__
+                )
                 state, error = 'error', str(code)
             else:
                 entries, fetched_at = parsed, _iso(now)
@@ -998,7 +1026,7 @@ def apply_translation(items, translator, cache=None, sources=None):
 # ---------- 入口 ----------
 
 def collect(now, *, fetch=False, db=None, media_root=None, cache=DEFAULT_CACHE, days=14, http_get=None,
-            inbox_loader=None, translator='default', tgmeta=None):
+            inbox_loader=None, translator='default', tgmeta=None, sleep=time.sleep):
     now = _aware(now).astimezone(BEIJING)
     floor = now - timedelta(days=days)
     table = source_table()
@@ -1030,7 +1058,7 @@ def collect(now, *, fetch=False, db=None, media_root=None, cache=DEFAULT_CACHE, 
     _preserve_tg_success(st, cache, now)
     items += got; statuses += st
     got, st = remote_items(by_type.get('feed', []) + by_type.get('page', []), now, floor, fetch=fetch, cache=cache,
-                           http_get=http_get or default_http_get)
+                           http_get=http_get or default_http_get, sleep=sleep)
     items += got; statuses += st
     _remember_fold_preference(items, floor, inbox_loader or default_inbox_loader)
     if translator == 'default':

@@ -139,10 +139,14 @@ def _curl(url, session, timeout, accept, extra=(), run=None, with_rt=False):
         r = (run or subprocess.run)(['curl', '-q', '-K', '-', '-w', '\n%{http_code} %{redirect_url}'],
                                     input='\n'.join(config) + '\n', capture_output=True, text=True,
                                     encoding='utf-8', errors='strict', timeout=timeout + 15)
-    except (OSError, subprocess.TimeoutExpired):
+    except subprocess.TimeoutExpired:
+        raise WereadError('timeout') from None
+    except OSError:
         raise WereadError('network') from None
     except UnicodeDecodeError:
         raise WereadError('bad_encoding') from None
+    if r.returncode == 28:
+        raise WereadError('timeout')
     if r.returncode:
         raise WereadError('network')
     body, _, tail = r.stdout.rpartition('\n')
@@ -475,7 +479,7 @@ def login(qr_png=None, wait=600, uid=None, otp='', session_path=DEFAULT_SESSION,
         try:
             info, cookies = with_cookies(url, timeout=65) if with_cookies else (get(url, timeout=65), {})
         except WereadError as exc:
-            if exc.code == 'network':
+            if exc.code in ('network', 'timeout'):
                 continue      # 长轮询超时：接着等
             raise
         if info.get('accessToken') and info.get('webLoginVid'):
