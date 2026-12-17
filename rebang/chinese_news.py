@@ -254,18 +254,17 @@ def _bound_article_blocks(item, translation):
 def _translated_body(item, tr, title, summary):
     plain = tr.get('body')
     blocks = _bound_article_blocks(item, tr)
-    if usable_article_translation(item, plain, title, summary, tr.get('summary')):
-        if plain.strip() != blocks_text(blocks).strip():
-            return plain, []
-        body = plain
-    elif blocks and usable_article_translation(item, blocks_text(blocks), title, summary, tr.get('summary')):
-        body = blocks_text(blocks)
-    else:
-        return '', []
-    for block in blocks:
-        if block['type'] == 'img' and not _all_chinese((block.get('alt'),)):
-            block.pop('alt', None)
-    return body, blocks
+    text = blocks_text(blocks)
+    if blocks and public_text(text) and usable_article_translation(
+            item, text, title, summary, tr.get('title'), tr.get('summary')):
+        for block in blocks:
+            if block['type'] == 'img' and not _all_chinese((block.get('alt'),)):
+                block.pop('alt', None)
+        return text, blocks
+    if public_text(plain) and usable_article_translation(
+            item, plain, title, summary, tr.get('title'), tr.get('summary')):
+        return plain, []
+    return '', []
 
 
 def public_item(item):
@@ -1297,9 +1296,9 @@ def _complete_translation(item, tr, title, summary, source_body, source_summary,
     if is_web_news(item):
         blocks = _bound_article_blocks(item, tr)
         text = blocks_text(blocks)
-        if usable(plain):
-            return plain, blocks if plain.strip() == text.strip() else []
-        return (text, blocks) if usable(text) else ('', [])
+        if blocks and usable(text):
+            return text, blocks
+        return (plain, []) if usable(plain) else ('', [])
 
     layout = tr.get('blocks') or []
     source_parts = tuple(t for t in _block_texts(source_blocks) if has_text(t)) or tuple(

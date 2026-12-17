@@ -135,7 +135,7 @@ def test_collected_old_preview_cache_cannot_publish(tmp_path):
     assert item['id'] not in {entry['id'] for entry in search['entries']}
 
 
-@pytest.mark.parametrize('case', ['matching', 'omitted-condition', 'stale-chinese-layout'])
+@pytest.mark.parametrize('case', ['matching', 'divergent-body', 'fallback-plain', 'stale-chinese-layout'])
 def test_collected_article_public_json_and_detail(tmp_path, case):
     playwright = pytest.importorskip('playwright.sync_api')
     source_id = 'bbc-world'
@@ -161,12 +161,14 @@ def test_collected_article_public_json_and_detail(tmp_path, case):
         raise OSError('offline fixture')
 
     section = '正文开头说明了合成事实。'
-    complete = '\n\n'.join((section, '调查结果', '1. 第一项事实来自公开报告。'))
-    if case == 'omitted-condition':
-        complete += '\n\n只有通过审核的申请才适用这项安排。'
+    blocks_joined = '\n\n'.join((section, '调查结果', '1. 第一项事实来自公开报告。'))
+    complete = blocks_joined
+    if case in ('divergent-body', 'fallback-plain'):
+        complete = '整篇意译版本说明了合成事实，并指出只有通过审核的申请才适用这项安排。'
     source_text = extract_html(HTML, url)['body']
+    first_fact_zh = 'Untranslated English fact.' if case == 'fallback-plain' else '第一项事实来自公开报告。'
     values = {title: '合成报道标题', summary: '合成报道摘要。', source_text: complete,
-              LEAD.strip(): section, 'Findings': '调查结果', 'First fact': '第一项事实来自公开报告。'}
+              LEAD.strip(): section, 'Findings': '调查结果', 'First fact': first_fact_zh}
 
     def translator(texts, *_):
         return [None if case == 'stale-chinese-layout' else values.get(text) for text in texts]
@@ -187,10 +189,14 @@ def test_collected_article_public_json_and_detail(tmp_path, case):
     else:
         page_data = json.loads((out / 'data' / index[item['id']]).read_text())
         public = next(row for row in page_data['items'] if row['id'] == item['id'])
-        assert item['translation']['blocks_source']
-        expected_types = ['p', 'h', 'img', 'ol'] if case == 'matching' else []
+        if case == 'fallback-plain':
+            assert 'blocks_source' not in item['translation']
+            expected_types, expected_body = [], complete
+        else:
+            assert item['translation']['blocks_source']
+            expected_types, expected_body = ['p', 'h', 'img', 'ol'], blocks_joined
         assert [b['type'] for b in public['blocks']] == expected_types
-        assert public['body'] == push['translation']['body'] == complete
+        assert public['body'] == push['translation']['body'] == expected_body
         assert public['blocks'] == push['translation'].get('blocks', [])
         assert 'blocks_source' not in json.dumps(public)
         assert 'English headline' not in json.dumps(public)
@@ -215,7 +221,7 @@ def test_collected_article_public_json_and_detail(tmp_path, case):
                 page.close()
                 continue
             blocks = page.locator('#articleBody [data-blocks]')
-            if case == 'omitted-condition':
+            if case == 'fallback-plain':
                 page.locator('#articleBody').get_by_text('只有通过审核的申请才适用这项安排。').wait_for()
                 assert blocks.count() == 0
                 page.close()
