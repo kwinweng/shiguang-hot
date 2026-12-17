@@ -127,6 +127,97 @@ test('红队 3：书页阅读时长/字数确定性计算、原文副标题不�
   assert.equal(L.originalSubtitleOf(dupTitle), '');
 });
 
+test('红队 3B：hasStandaloneOriginalBody 与 articleOriginalHTML / postDetailHTML 双向一致（6 组边界）', () => {
+  // 1. d.orig.body 有正文但 it.blocks 缺失（译文走 blocks）：必须显示切换且渲染真实原文正文
+  const bodyNoBlocks = {
+    id: 'tg-bilingual:no-blocks', kind: 'news', channel: 'tools', source_id: 'tg-bilingual-demo', source_name: '双语源',
+    title: 'Body Only Original',
+    summary: '',
+    body: 'Original English full body without blocks array.',
+    url: 'https://example.test/no-blocks', published_at: '2026-12-16T09:00:00Z', lang: 'en', translated: true,
+    translation: {
+      title: '无原文块但有正文',
+      summary: '中文摘要',
+      body: '中文翻译正文。',
+      blocks: [{type: 'p', text: '中文翻译正文段落。'}],
+    },
+  };
+  const d1 = L.display(bodyNoBlocks);
+  assert.equal(L.hasStandaloneOriginalBody(bodyNoBlocks, d1), true);
+  const html1 = L.articleOriginalHTML(bodyNoBlocks, d1);
+  assert.ok(html1.includes('Original English full body without blocks array.'));
+  assert.doesNotMatch(html1, /<div class="art-blocks"><\/div>/);
+
+  // 2. it.blocks 为空数组 []，但 d.orig.body 非空：绝不出空 .art-blocks，回退渲染真实 body
+  const emptyBlocksWithBody = {
+    ...bodyNoBlocks,
+    id: 'tg-bilingual:empty-blocks-body',
+    blocks: [],
+  };
+  const d2 = L.display(emptyBlocksWithBody);
+  assert.equal(L.hasStandaloneOriginalBody(emptyBlocksWithBody, d2), true);
+  const html2 = L.articleOriginalHTML(emptyBlocksWithBody, d2);
+  assert.ok(html2.includes('Original English full body without blocks array.'));
+  assert.doesNotMatch(html2, /<div class="art-blocks"><\/div>/);
+
+  // 3. d.orig 仅有 title（blocks 为空数组、body/summary 为空白）：严格隐藏 #artLangToggle 且行内无空看原文按钮
+  const titleOnlyNews = {
+    id: 'tg-bilingual:title-only', kind: 'news', channel: 'tools', source_id: 'tg-bilingual-demo', source_name: '双语源',
+    title: 'Headline Only Without Body',
+    summary: '   ',
+    body: '   ',
+    blocks: [],
+    url: 'https://example.test/title-only', published_at: '2026-12-16T09:00:00Z', lang: 'en', translated: true,
+    translation: {
+      title: '仅译标题无原文正文',
+      summary: '中文摘要',
+      body: '中文补充正文。',
+      blocks: [{type: 'p', text: '中文补充正文。'}],
+    },
+  };
+  const d3 = L.display(titleOnlyNews);
+  assert.equal(L.hasStandaloneOriginalBody(titleOnlyNews, d3), false);
+  assert.equal(L.articleOriginalHTML(titleOnlyNews, d3, {includeTitle: true}), '');
+  const titleOnlyPost = {
+    kind: 'post', id: 'x-demo:title-only', blogger: {platform: 'x', display_name: 'Demo', handle: 'demo'},
+    title: 'Headline Only Post', summary: '', body: '', blocks: [],
+    translated: true, translation: {title: '仅译标题帖', body: '中文内容'},
+  };
+  assert.equal(L.hasStandaloneOriginalBody(titleOnlyPost), false);
+  assert.doesNotMatch(L.postDetailHTML(titleOnlyPost), /data-orig|看原文/);
+
+  // 4. d.orig.blocks 非空：优先渲染原文块
+  const withOrigBlocks = {
+    ...bodyNoBlocks,
+    id: 'tg-bilingual:orig-blocks',
+    blocks: [{type: 'p', text: 'Structured original block paragraph.'}],
+  };
+  const d4 = L.display(withOrigBlocks);
+  assert.equal(L.hasStandaloneOriginalBody(withOrigBlocks, d4), true);
+  const html4 = L.articleOriginalHTML(withOrigBlocks, d4);
+  assert.match(html4, /<div class="art-blocks">.*Structured original block paragraph\./);
+
+  // 5. d.orig.blocks 缺失、body 为空但 summary 非空：回退渲染 summary
+  const summaryOnly = {
+    ...bodyNoBlocks,
+    id: 'tg-bilingual:summary-only',
+    body: '',
+    summary: 'Original English summary fallback.',
+  };
+  const d5 = L.display(summaryOnly);
+  assert.equal(L.hasStandaloneOriginalBody(summaryOnly, d5), true);
+  assert.ok(L.articleOriginalHTML(summaryOnly, d5).includes('Original English summary fallback.'));
+
+  // 6. 正常纯中文稿：严格隐藏且无原文区
+  const pureZh = {
+    id: 'cna:pure-zh', kind: 'news', channel: 'current', source_id: 'cna-world', source_name: '中央社国际',
+    title: '纯中文原创新闻', body: '纯中文正文内容。', blocks: [{type: 'p', text: '纯中文正文内容。'}],
+    url: 'https://example.test/zh', published_at: '2026-12-16T09:00:00Z', lang: 'zh', translated: false,
+  };
+  assert.equal(L.hasStandaloneOriginalBody(pureZh), false);
+  assert.equal(L.articleOriginalHTML(pureZh, L.display(pureZh), {includeTitle: true}), '');
+});
+
 test('红队 4：复制全文 formatArticlePlainText 生成完整结构化 Markdown 且清洗危险链接', () => {
   const item = {
     id: 'blog:md-1', kind: 'news', channel: 'tech-ai', source_id: 'google-blog', source_name: 'Google 工程',

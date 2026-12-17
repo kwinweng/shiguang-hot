@@ -10,7 +10,7 @@ const ICONS_DIR = path.join(WEB_DIR, 'icons');
 const css = fs.readFileSync(path.join(WEB_DIR, 'app.css'), 'utf8');
 const html = fs.readFileSync(path.join(WEB_DIR, 'index.html'), 'utf8');
 
-const DESIGN_ASSETS = path.join(__dirname, '../docs/design/news-d/assets');
+const DESIGN_ASSETS = path.join(__dirname, '../docs/archive/design-news-d/assets');
 const CHANNEL_FILES = {news: 'world', finance: 'fin', ai: 'ai', gadgets: 'digital', tools: 'tools'};
 const PLATFORMS = ['telegram', 'x', 'weibo', 'jike', 'wechat', 'youtube', 'blog', 'zhihu', 'baidu', 'bilibili'];
 

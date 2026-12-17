@@ -1130,12 +1130,10 @@
     return `${main ? `<div class="metrics">${main}</div>` : ''}${extra ? `<div class="detail-meta">${esc(extra)}</div>` : ''}`;
   }
   function detailOriginalHTML(item, d) {
-    if (!d.translated || !d.orig) return '';
-    const o = d.orig, key = esc(`${item.id}-d`);
-    const text = o.blocks && o.blocks.length ? `<div class="art-blocks">${blocksHTML(o.blocks, true)}</div>`
-      : linkify(o.body || o.summary || (item.subscription_preview === true ? o.title : ''));
-    if (!text) return '';
-    return `<div class="t-tools"><span class="t-badge">${esc(d.label)}</span><button type="button" class="orig-btn" aria-expanded="false" data-orig="${key}">看原文</button></div><div class="orig" data-orig-box="${key}">${text}</div>`;
+    const resolved = resolveStandaloneOriginal(item, d, {links: true});
+    if (!resolved) return '';
+    const key = esc(`${item.id}-d`);
+    return `<div class="t-tools"><span class="t-badge">${esc(d.label)}</span><button type="button" class="orig-btn" aria-expanded="false" data-orig="${key}">看原文</button></div><div class="orig" data-orig-box="${key}">${resolved.html}</div>`;
   }
   /** 博主详情唯一骨架（全平台）：头部 → 标题 → 正文或正文块 → 转发链 → 媒体 → 引用 → 互动 → 评论。
    *  渠道差异只在插槽里；有正文块的长文把封面放在正文前。opts.comments = 电报评论楼（app.js 渲染）。 */
@@ -1998,17 +1996,47 @@
     if (zhTitle && plainKey(origTitle) === plainKey(zhTitle)) return '';
     return origTitle;
   }
-  function hasStandaloneOriginalBody(item, d) {
-    if (!item || typeof item !== 'object') return false;
+  /** 统一判定与解析站内独立原文正文（hasStandaloneOriginalBody / articleOriginalHTML / detailOriginalHTML 唯一源头）。
+   *  回退顺序：d.orig.blocks（非空且渲染非空）→ item.blocks（仅 d.orig 存在且 d.blocks 为独立译文块或 bodyPending，且非空）
+   *  → d.orig.body.trim() → d.orig.summary.trim()（仅 subscription_preview 博主帖保留 o.title 兜底）。 */
+  function resolveStandaloneOriginal(item, d, opts = {}) {
+    if (!item || typeof item !== 'object') return null;
     const disp = d || display(item);
-    if (!disp.translated || !disp.orig) return false;
+    if (!disp || !disp.translated || !disp.orig) return null;
     const o = disp.orig;
-    if (Array.isArray(o.blocks) && o.blocks.length > 0) return true;
+    const links = Boolean(opts.links);
+    const title = typeof o.title === 'string' ? o.title.trim() : '';
+    if (Array.isArray(o.blocks) && o.blocks.length > 0) {
+      const html = blocksHTML(o.blocks, links);
+      if (html) return {kind: 'blocks', html: `<div class="art-blocks">${html}</div>`, title};
+    }
     const pending = disp.bodyPending && !(disp.blocks && disp.blocks.length);
-    if (pending && Array.isArray(item.blocks) && item.blocks.length > 0) return true;
-    if (typeof o.body === 'string' && o.body.trim().length > 0) return true;
-    if (typeof o.summary === 'string' && o.summary.trim().length > 0) return true;
-    return false;
+    const hasIndependentTranslatedBlocks = Array.isArray(disp.blocks) && disp.blocks.length > 0 && item.blocks !== disp.blocks;
+    if ((pending || hasIndependentTranslatedBlocks) && Array.isArray(item.blocks) && item.blocks.length > 0) {
+      const html = blocksHTML(item.blocks, links);
+      if (html) return {kind: 'blocks', html: `<div class="art-blocks">${html}</div>`, title};
+    }
+    const body = typeof o.body === 'string' ? o.body.trim() : '';
+    if (body) {
+      return {kind: 'text', text: body, html: links ? linkify(body) : esc(body), title};
+    }
+    const summary = typeof o.summary === 'string' ? o.summary.trim() : '';
+    if (summary) {
+      return {kind: 'text', text: summary, html: links ? linkify(summary) : esc(summary), title};
+    }
+    if (item.kind === 'post' && item.subscription_preview === true && title) {
+      return {kind: 'text', text: title, html: links ? linkify(title) : esc(title), title};
+    }
+    return null;
+  }
+  function hasStandaloneOriginalBody(item, d) {
+    return resolveStandaloneOriginal(item, d, {links: Boolean(item && item.kind === 'post')}) !== null;
+  }
+  function articleOriginalHTML(item, d, opts = {}) {
+    const resolved = resolveStandaloneOriginal(item, d, {links: false});
+    if (!resolved) return '';
+    const heading = opts.includeTitle && resolved.title ? `<h4>${esc(resolved.title)}</h4>` : '';
+    return `${heading}${resolved.html}`;
   }
   function serializeBlocksPlain(blocks) {
     if (!Array.isArray(blocks) || !blocks.length) return '';
@@ -2177,7 +2205,7 @@
     READER_PREFS_KEY, READER_THEMES, READER_FONTS, READER_LINE_HEIGHTS, READER_COL_WIDTHS, READER_FONT_SIZE_MIN, READER_FONT_SIZE_MAX, READER_CHARS_PER_MIN, DEFAULT_READER_PREFS, clampReaderFontSize, sanitizeReaderPrefs, parseReaderPrefs, loadReaderPrefs, saveReaderPrefs,
     WORKBENCH_KEY, LIST_WIDTH_MIN, LIST_WIDTH_MAX, LIST_WIDTH_DEF, clampListWidth, sanitizeWorkbenchPrefs, loadWorkbenchPrefs, saveWorkbenchPrefs,
     READ_IDS_KEY, LEGACY_READ_KEY, READ_IDS_MAX, isValidReadId, normalizeReadIds, parseReadIds, loadReadIds, saveReadIds, addReadIds, undoReadIds,
-    formatNumberComma, readingStats, originalSubtitleOf, hasStandaloneOriginalBody, formatArticlePlainText, readerGreeting, selectGuideItems, isEditableTarget};
+    formatNumberComma, readingStats, originalSubtitleOf, resolveStandaloneOriginal, hasStandaloneOriginalBody, articleOriginalHTML, formatArticlePlainText, readerGreeting, selectGuideItems, isEditableTarget};
   if (typeof module !== 'undefined' && module.exports) module.exports = Lib;
   else root.RebangLib = Lib;
 })(typeof window !== 'undefined' ? window : globalThis);

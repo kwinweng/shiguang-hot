@@ -385,11 +385,12 @@ class RecentViewedBrowserTests(unittest.TestCase):
         page.locator('#search-panel.on').wait_for()
 
         # 3. 滚动列表 + 聚焦某行按钮 + 标记现有 DOM 节点引用，再释放索引
-        page.evaluate("""() => {
+        page.evaluate("""async () => {
+            await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
             const sub = document.querySelector('#search-panel .sub');
             sub.scrollTop = 220;
             const target = document.querySelector('[data-recent-open="archived:with-url"]');
-            target.focus();
+            target.focus({preventScroll: true});
             window.__recentNodeBefore = document.querySelector('[data-recent-row="archived:with-url"]');
             window.__recentFocusBefore = document.activeElement;
         }""")

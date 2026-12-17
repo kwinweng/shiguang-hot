@@ -10,7 +10,7 @@ const ROOT = path.join(__dirname, '..');
 const WEB = path.join(ROOT, 'web-v11');
 const css = fs.readFileSync(path.join(WEB, 'app.css'), 'utf8');
 const html = fs.readFileSync(path.join(WEB, 'index.html'), 'utf8');
-const platformSpec = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/design/news-d/assets/platforms/platform-icons.json'), 'utf8'));
+const platformSpec = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/archive/design-news-d/assets/platforms/platform-icons.json'), 'utf8'));
 
 function webFiles(dir = WEB) {
   return fs.readdirSync(dir, {withFileTypes: true}).flatMap(e => {
