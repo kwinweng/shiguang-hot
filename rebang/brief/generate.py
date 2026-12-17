@@ -17,6 +17,7 @@ import os
 import re
 import tempfile
 import time
+import unicodedata
 import urllib.error
 import urllib.request
 from datetime import date as Date, datetime, timedelta, timezone
@@ -47,6 +48,13 @@ KEEP_DAYS = 7
 STATE_KEEP_DAYS = 14
 MAX_BLOGGER_CANDIDATES = 40
 MAX_CHANNEL_CANDIDATES = 25
+MAX_BLOGGER_PER_AUTHOR = 2
+MAX_CHANNEL_PER_SOURCE = 2
+BLOGGER_ROUND1_PER_BUCKET = 4
+CHANNEL_ROUND1_PER_BUCKET = 5
+BLOGGER_MIN_FLOOR = 12
+CHANNEL_MIN_FLOOR = 6
+SHORT_SNIPPET_MIN_CHARS = 12
 CANDIDATE_WINDOW_HOURS = 36
 FALLBACK_WINDOW_HOURS = 72
 DAY_FILE_RE = re.compile(r'^(\d{4}-\d{2}-\d{2})\.json$')
@@ -54,6 +62,26 @@ STATE_FILE_RE = re.compile(r'^(\d{4}-\d{2}-\d{2})\.state\.json$')
 ISO_DATE_RE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
 SENTENCE_SPLIT_RE = re.compile(r'[。！？\n]+')
 TOPIC_ID_RE = re.compile(r'[^a-z0-9_-]+')
+SNIPPET_URL_RE = re.compile(r'(?:https?://|www\.)[^\s\u3000-\u9fff\uff00-\uffef]+', re.IGNORECASE)
+SNIPPET_MENTION_RE = re.compile(r'(?<![A-Za-z0-9_])@[\w.\-]+')
+
+# 固定轮询桶顺序（涵盖全部现役平台与 5 频道；未知 ID 按字典序确定性排在末尾）
+BLOGGER_BUCKET_ORDER: tuple[str, ...] = (
+    'blog',
+    'wechat',
+    'jike',
+    'weibo',
+    'youtube',
+    'telegram',
+    'x',
+)
+CHANNEL_BUCKET_ORDER: tuple[str, ...] = (
+    'tech-ai',
+    'finance',
+    'tools',
+    'digital',
+    'current',
+)
 
 PLATFORM_LABELS = {
     'x': 'X',
@@ -80,7 +108,14 @@ SYSTEM_PROMPT = (
     '3. overview 为 3-5 句流畅简体中文总览（每句以「。」结尾）；short_lead 为 1 句 30-60 字简体中文导语。\n'
     '4. 所有输出文本（short_lead、overview、主题名 name、title_zh、summary_zh）必须是简体中文，'
     '严禁出现未翻译的英文整句或大段英文（产品名、机构缩写如 AI、SQLite、GitHub 等专名可按通行习惯保留）。\n'
-    '5. 输出 JSON 结构：\n'
+    '5. 平台与频道分散：bloggers 优先覆盖多个不同平台；channels 选出的 2-3 条须来自不同频道，'
+    '其中时事频道最多 1 条（候选仅含 1 个频道时除外）。\n'
+    '6. 同事件只选 1 条：同一新闻或同一讨论事件只选信息最完整的 1 条，其余不选。\n'
+    '7. 严格忠实单条出处：每条 title_zh 与 summary_zh 只使用该条自身 title/snippet 中的事实，'
+    '绝不把其他条目的事实并入当前条目造成张冠李戴；overview 只概括已选条目。\n'
+    '8. 自然中文且控长：用自然克制的中文新闻编辑语言去译制腔、避开纯情绪娱乐水帖；'
+    '每条 summary_zh 约 40-80 字，原文只有一句时不扩写、不编造。\n'
+    '9. 输出 JSON 结构：\n'
     '{"short_lead":"...",'
     '"overview":"...",'
     '"groups":[{"id":"ai","name":"AI 与工程实践","items":[{"item_id":"...","title_zh":"...","summary_zh":"..."}]}],'
@@ -208,6 +243,40 @@ def _clean_text(value: Any) -> str:
     return re.sub(r'\s+', ' ', value).strip()
 
 
+def _effective_snippet_length(snippet: Any) -> int:
+    """去除 URL、@提及、表情符号与空白后的有效字符数（仅检查 snippet，不看派生 title）。"""
+    if not isinstance(snippet, str) or not snippet:
+        return 0
+    cleaned = SNIPPET_URL_RE.sub('', snippet)
+    cleaned = SNIPPET_MENTION_RE.sub('', cleaned)
+    count = 0
+    for ch in cleaned:
+        if ch.isspace():
+            continue
+        if unicodedata.category(ch) in ('So', 'Sk', 'Cf', 'Cc', 'Mn', 'Me'):
+            continue
+        count += 1
+    return count
+
+
+def _is_short_snippet(snippet: Any) -> bool:
+    return _effective_snippet_length(snippet) < SHORT_SNIPPET_MIN_CHARS
+
+
+def _record_is_short_snippet(rec: dict[str, Any]) -> bool:
+    if '_short_snippet' in rec:
+        return bool(rec['_short_snippet'])
+    return _is_short_snippet(rec.get('snippet'))
+
+
+def _count_by(records: list[dict[str, Any]], key: str) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for rec in records:
+        val = str(rec.get(key) or '')
+        counts[val] = counts.get(val, 0) + 1
+    return dict(sorted(counts.items()))
+
+
 def _candidate_snippet(item: dict[str, Any]) -> str:
     """只从已通过中文出版闸门的公开字段提取简洁中文摘录，严禁混入未译外文。"""
     summary = _clean_text(item.get('summary'))
@@ -266,6 +335,7 @@ def _build_candidate_record(
     snippet = _candidate_snippet(item)
     if snippet and not public_text(snippet):
         snippet = ''
+    short_snippet = _is_short_snippet(snippet)
     url = _safe_url(item.get('url'))
     moment = _candidate_moment(item)
     published_at = moment.astimezone(BEIJING).isoformat(timespec='seconds') if moment else ''
@@ -288,17 +358,20 @@ def _build_candidate_record(
             'snippet': snippet or title,
             'url': url,
             '_moment': moment,
+            '_short_snippet': short_snippet,
         }
     if kind == 'news':
         slug = _clean_text(item.get('channel'))
         ch_name = channel_names.get(slug) or slug or '频道'
-        source_name = _clean_text(item.get('source_name')) or _clean_text(item.get('source_id')) or ch_name
+        source_id = _clean_text(item.get('source_id'))
+        source_name = _clean_text(item.get('source_name')) or source_id or ch_name
         return {
             'item_id': item_id,
             'source_type': 'channel',
             'channel': ch_name,
             'channel_slug': slug,
             'author': source_name,
+            'source_id': source_id or source_name,
             'source_name': source_name,
             'platform': ch_name,
             'published_at': published_at,
@@ -307,6 +380,7 @@ def _build_candidate_record(
             'url': url,
             'highlight': bool(item.get('highlight') or item_id in corroborated),
             '_moment': moment,
+            '_short_snippet': short_snippet,
         }
     return None
 
@@ -314,6 +388,101 @@ def _build_candidate_record(
 def _within_window(records: list[dict[str, Any]], now: datetime, hours: int) -> list[dict[str, Any]]:
     cutoff = now - timedelta(hours=hours)
     return [r for r in records if r['_moment'] is not None and cutoff <= r['_moment'] <= now]
+
+
+def _sample_round_robin(
+    records: list[dict[str, Any]],
+    *,
+    bucket_key_fn: Callable[[dict[str, Any]], str],
+    entity_key_fn: Callable[[dict[str, Any]], str],
+    bucket_order: tuple[str, ...],
+    max_total: int,
+    round1_per_bucket: int,
+    per_entity_cap: int,
+    round3_floor: int,
+) -> list[dict[str, Any]]:
+    """确定性三轮轮询均衡采样，严格保持轮询选出顺序输出。"""
+    if max_total <= 0 or not records:
+        return []
+
+    buckets: dict[str, list[dict[str, Any]]] = {}
+    for rec in records:
+        buckets.setdefault(bucket_key_fn(rec), []).append(rec)
+
+    epoch = datetime.min.replace(tzinfo=timezone.utc)
+    for items in buckets.values():
+        items.sort(
+            key=lambda r: (
+                0 if _record_is_short_snippet(r) else 1,
+                1 if r.get('highlight') else 0,
+                r.get('_moment') or epoch,
+                r.get('item_id') or '',
+            ),
+            reverse=True,
+        )
+
+    known_set = set(bucket_order)
+    ordered_buckets = [b for b in bucket_order if b in buckets] + sorted(
+        b for b in buckets if b not in known_set
+    )
+
+    picked: list[dict[str, Any]] = []
+    picked_ids: set[str] = set()
+    entity_counts: dict[str, int] = {}
+    round1_counts: dict[str, int] = {b: 0 for b in ordered_buckets}
+
+    def pick_from_bucket(bucket: str, *, enforce_entity_cap: bool) -> bool:
+        for rec in buckets[bucket]:
+            iid = rec['item_id']
+            if iid in picked_ids:
+                continue
+            ekey = entity_key_fn(rec)
+            if enforce_entity_cap and entity_counts.get(ekey, 0) >= per_entity_cap:
+                continue
+            picked.append(rec)
+            picked_ids.add(iid)
+            entity_counts[ekey] = entity_counts.get(ekey, 0) + 1
+            return True
+        return False
+
+    # 第 1 轮：按固定桶顺序轮询各取 1 条（遵循单账号/单源封顶与单桶配额，空桶跳过）
+    while len(picked) < max_total:
+        progressed = False
+        for bucket in ordered_buckets:
+            if len(picked) >= max_total:
+                break
+            if round1_counts[bucket] >= round1_per_bucket:
+                continue
+            if pick_from_bucket(bucket, enforce_entity_cap=True):
+                round1_counts[bucket] += 1
+                progressed = True
+        if not progressed:
+            break
+
+    # 第 2 轮：在单账号/单源封顶内按固定桶顺序继续轮询补齐至上限
+    while len(picked) < max_total:
+        progressed = False
+        for bucket in ordered_buckets:
+            if len(picked) >= max_total:
+                break
+            if pick_from_bucket(bucket, enforce_entity_cap=True):
+                progressed = True
+        if not progressed:
+            break
+
+    # 第 3 轮（仅保底防过稀）：仅当低于保底下限时放开单账号/单源封顶，补到下限即止
+    floor_target = min(round3_floor, max_total)
+    while len(picked) < floor_target:
+        progressed = False
+        for bucket in ordered_buckets:
+            if len(picked) >= floor_target:
+                break
+            if pick_from_bucket(bucket, enforce_entity_cap=False):
+                progressed = True
+        if not progressed:
+            break
+
+    return picked
 
 
 def select_candidates(
@@ -384,43 +553,41 @@ def select_candidates(
     if len(channels) < 2 and fallback_window_hours > window_hours:
         channels = _within_window(all_channels, now_bj, fallback_window_hours)
 
-    # 博主优先多样化：先按作者每人最多取 2 条，再按时间倒序补齐到上限
-    bloggers.sort(key=lambda r: (r['_moment'], r['item_id']), reverse=True)
-    picked_bloggers: list[dict[str, Any]] = []
-    overflow_bloggers: list[dict[str, Any]] = []
-    author_counts: dict[str, int] = {}
-    for rec in bloggers:
-        key = f"{rec['platform_id']}:{rec['author']}"
-        if author_counts.get(key, 0) < 2:
-            picked_bloggers.append(rec)
-            author_counts[key] = author_counts.get(key, 0) + 1
-        else:
-            overflow_bloggers.append(rec)
-    picked_bloggers = (picked_bloggers + overflow_bloggers)[:max_bloggers]
+    # 博主与频道均采用确定性三轮轮询均衡采样，严格保持轮询输出序
+    picked_bloggers = _sample_round_robin(
+        bloggers,
+        bucket_key_fn=lambda r: r.get('platform_id') or '',
+        entity_key_fn=lambda r: f"{r.get('platform_id', '')}:{r.get('author', '')}",
+        bucket_order=BLOGGER_BUCKET_ORDER,
+        max_total=max_bloggers,
+        round1_per_bucket=BLOGGER_ROUND1_PER_BUCKET,
+        per_entity_cap=MAX_BLOGGER_PER_AUTHOR,
+        round3_floor=BLOGGER_MIN_FLOOR,
+    )
 
-    # 频道优先互证/今日重点与多频道覆盖
-    channels.sort(key=lambda r: (1 if r.get('highlight') else 0, r['_moment'], r['item_id']), reverse=True)
-    picked_channels: list[dict[str, Any]] = []
-    overflow_channels: list[dict[str, Any]] = []
-    ch_counts: dict[str, int] = {}
-    for rec in channels:
-        slug = rec['channel_slug']
-        if ch_counts.get(slug, 0) < 6:
-            picked_channels.append(rec)
-            ch_counts[slug] = ch_counts.get(slug, 0) + 1
-        else:
-            overflow_channels.append(rec)
-    picked_channels = (picked_channels + overflow_channels)[:max_channels]
+    picked_channels = _sample_round_robin(
+        channels,
+        bucket_key_fn=lambda r: r.get('channel_slug') or '',
+        entity_key_fn=lambda r: r.get('source_id') or r.get('source_name') or r.get('author') or '',
+        bucket_order=CHANNEL_BUCKET_ORDER,
+        max_total=max_channels,
+        round1_per_bucket=CHANNEL_ROUND1_PER_BUCKET,
+        per_entity_cap=MAX_CHANNEL_PER_SOURCE,
+        round3_floor=CHANNEL_MIN_FLOOR,
+    )
 
     # 清理内部排序字段
     for rec in picked_bloggers + picked_channels:
         rec.pop('_moment', None)
+        rec.pop('_short_snippet', None)
 
     stats = {
         'raw_items': len(merged),
         'public_items': len(public_items),
         'blogger_candidates': len(picked_bloggers),
         'channel_candidates': len(picked_channels),
+        'blogger_platform_counts': _count_by(picked_bloggers, 'platform_id'),
+        'channel_slug_counts': _count_by(picked_channels, 'channel_slug'),
     }
     return picked_bloggers, picked_channels, stats
 
@@ -1131,6 +1298,11 @@ def generate_brief(
                 pruned=removed,
                 dropped_misplaced=dropped,
                 usage=usage if isinstance(usage, dict) else {},
+                selected_blogger_platforms=_count_by(
+                    [it for g in doc['groups'] for it in g['items']],
+                    'platform_id',
+                ),
+                selected_channel_slugs=_count_by(doc['channels'], 'channel_slug'),
                 **cand_stats,
             )
         except Exception as exc:  # noqa: BLE001
