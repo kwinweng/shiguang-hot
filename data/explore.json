@@ -1,6 +1,62 @@
 {
   "messages": [
     {
+      "category": "看展活动",
+      "day": "",
+      "id": "trial-b7c4beb4b8407c5de47d",
+      "image": "",
+      "link": "https://www.douban.com/event/38232842/",
+      "section": "play",
+      "source": "douban-events",
+      "source_name": "豆瓣同城·北京本周",
+      "summary": "",
+      "text": "",
+      "time": "",
+      "title": "一个AI算出的理想社会，人类敢要吗？——《泛托邦》新书分享会"
+    },
+    {
+      "category": "游戏",
+      "day": "2026-12-17",
+      "id": "trial-015e5a4c85bf94332fb8",
+      "image": "https://image.gcores.com/32946d1a5afd1bf41a5cab895ee22c16-1600-900.jpg?x-oss-process=image/resize,limit_1,m_fill,w_626,h_292/quality,q_90",
+      "link": "https://www.gcores.com/radios/223429",
+      "section": "play",
+      "source": "gcores",
+      "source_name": "机核",
+      "summary": "本期时间轴制作：猪猪米 我先声明啊，我就玩一遍剧情。",
+      "text": "本期时间轴制作：猪猪米 我先声明啊，我就玩一遍剧情。",
+      "time": "2026-12-17T15:00:00+00:00",
+      "title": "给不爱刷赛季的西蒙安利《流放之路2》，成了！｜《安利之王》第6期"
+    },
+    {
+      "category": "苹果数码",
+      "day": "2026-12-17",
+      "id": "trial-bea70d313b760d68580b",
+      "image": "",
+      "link": "https://www.apple.com/newsroom/2026/12/watch-the-2026-mls-cup-live-on-apple-tv/",
+      "section": "buy",
+      "source": "apple-newsroom",
+      "source_name": "Apple Newsroom",
+      "summary": "On December 18, fans in more than 100 countries and regions can watch the 2026 MLS Cup championship live on Apple TV.",
+      "text": "On December 18, fans in more than 100 countries and regions can watch the 2026 MLS Cup championship live on Apple TV.",
+      "time": "2026-12-17T14:59:13.771000+00:00",
+      "title": "Watch the 2026 MLS Cup live on Apple TV"
+    },
+    {
+      "category": "苹果数码",
+      "day": "2026-12-17",
+      "id": "trial-55ef782817aac6a02a21",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/12/Govee-devices-device-hack.jpg?quality=82&strip=all&w=1500",
+      "link": "https://9to5mac.com/2026/12/17/accidental-hacker-took-over-govee-devices-could-have-controlled-37m-of-them/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "The man who describes himself as an “accidental hacker” after he took control of 7,000 robocleaners while attempting to control his own vacuum cleaner with a PS5 gamepad has now found an even more alarming vulnerability in Govee smart products. Sammy Azdoufal proved the crazy security flaw in the Govee app by demonstrating control over outdoor lights, a smart kettle, a water hose, and more. He said that he could have taken control over all 37 million Govee devices worldwide … more…",
+      "text": "The man who describes himself as an “accidental hacker” after he took control of 7,000 robocleaners while attempting to control his own vacuum cleaner with a PS5 gamepad has now found an even more alarming vulnerability in Govee smart products. Sammy Azdoufal proved the crazy security flaw in the Govee app by demonstrating control over outdoor lights, a smart kettle, a water hose, and more. He said that he could have taken control over all 37 million Govee devices worldwide … more…",
+      "time": "2026-12-17T14:07:34+00:00",
+      "title": "‘Accidental hacker’ took over Govee devices, could have controlled 37M of them"
+    },
+    {
       "category": "游戏",
       "day": "2026-12-17",
       "id": "trial-143a8e5fd66df19209f2",
