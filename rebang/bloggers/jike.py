@@ -9,38 +9,68 @@ import re
 
 from bs4 import BeautifulSoup
 
-from .common import (BODY_CHARS, clip, detect_lang, html_images, html_to_text, iso, native_id, parse_time,
-                     source_id, summary_of)
+from .common import (BODY_CHARS, _safe_http_url, clip, detect_lang, html_images, html_to_text, html_videos, iso,
+                     native_id, parse_time, source_id, summary_of)
 from .feed import FeedError, parse_feed
 
 _TITLE_PREFIX = re.compile(r'^(?:发布了|转发了)\s*[:：]\s*')
 _PLACEHOLDER = '一条动态'
+_MEDIA_LIMIT = 9
 
 
-def _split_quote(html):
-    """description → (自己的话 html, 转发原帖 {handle, display_name, text, url?} 或 None, 原帖里的图)"""
+def _extract_media(html, base_url='https://m.okjike.com/', limit=_MEDIA_LIMIT):
+    """从即刻 HTML 片段提取图片（最多 9 张）与视频（<video>/<source>/poster），各自按 URL 去重。"""
+    out, seen = [], set()
+    for img in html_images(html, base_url, limit=limit):
+        url = sized(img['url'])
+        if url in seen:
+            continue
+        seen.add(url)
+        entry = {'type': 'image', 'url': url}
+        for dim in ('width', 'height'):
+            if img.get(dim):
+                entry[dim] = img[dim]
+        out.append(entry)
+    for video in html_videos(html, base_url, limit=limit):
+        entry = dict(video)
+        if entry.get('preview_url'):
+            sized_preview = sized(entry['preview_url'])
+            if entry['url'] == entry['preview_url']:
+                entry['url'] = sized_preview
+            entry['preview_url'] = sized_preview
+        if entry['url'] in seen:
+            continue
+        seen.add(entry['url'])
+        out.append(entry)
+    return out
+
+
+def _split_quote(html, base_url='https://m.okjike.com/'):
+    """description → (自己的话 html, 转发原帖 {handle, display_name, text, url?, media?} 或 None, 原帖里的媒体)"""
     soup = BeautifulSoup(html or '', 'html.parser')
     box = soup.select_one('div.rsshub-quote')
     if box is None:
         return str(soup), None, []
-    images = html_images(str(box), 'https://m.okjike.com/')
+    quote_media = _extract_media(str(box), base_url)
     link = box.find('a')
     name, url = '', ''
     if link is not None:
         name = link.get_text('', strip=True).lstrip('@')
-        href = link.get('href') or ''
+        href = _safe_http_url(link.get('href') or '')
         url = href if href.startswith('https://') else ''
         link.decompose()
     text = html_to_text(str(box))
     text = re.sub(r'^转发\s*[:：]?\s*', '', text).lstrip(':： ').strip()
     box.decompose()
     quote = None
-    if name and text:
+    if name and (text or quote_media):
         handle = url.rstrip('/').rsplit('/', 1)[-1] if url else name
-        quote = {'handle': handle, 'display_name': name, 'text': clip(text, 1500)}
+        quote = {'handle': handle, 'display_name': name, 'text': clip(text, 1500) if text else ''}
         if url:
             quote['url'] = url
-    return str(soup), quote, images
+        if quote_media:
+            quote['media'] = quote_media
+    return str(soup), quote, quote_media
 
 
 def _avatar(body):
@@ -70,15 +100,25 @@ def jike_posts(body, platform, account, fetched_at, limit=10):
         url = entry['url'] if entry['url'].startswith(('http://', 'https://')) else ''
         if moment is None:
             continue
-        own_html, quote, quote_images = _split_quote(entry['html'] or entry['summary_html'])
+        base_url = url or 'https://m.okjike.com/'
+        own_html, quote, _quote_media = _split_quote(entry['html'] or entry['summary_html'], base_url)
         text = html_to_text(own_html)
-        images = [dict(m, url=sized(m['url'])) for m in (html_images(own_html, url or 'https://m.okjike.com/') or quote_images)]
+        own_media = _extract_media(own_html, base_url)
         if not text and quote is None:
             text = _TITLE_PREFIX.sub('', entry['title'] or '').strip()
-            if text == _PLACEHOLDER and images:   # 只有图：RSSHub 补的占位标题不当正文
+            if text == _PLACEHOLDER and own_media:   # 只有图/视频：RSSHub 补的占位标题不当正文
                 text = ''
-        if not text and quote is None and not images:
+        if not text and quote is None and not own_media:
             continue
+        all_media = own_media + ((quote or {}).get('media') or [])
+        first = next((m for m in all_media if m['type'] == 'image'), None) or next(
+            (m for m in all_media if m.get('preview_url')), None)
+        image = None
+        if first:
+            image = {'url': first.get('preview_url') or first['url']}
+            for dim in ('width', 'height'):
+                if first.get(dim):
+                    image[dim] = first[dim]
         item = {
             'id': f'{sid}:{native_id(entry["guid"], url)}',
             'kind': 'post',
@@ -89,7 +129,7 @@ def jike_posts(body, platform, account, fetched_at, limit=10):
             'summary': summary_of(text or (quote or {}).get('text', '')),
             'body': clip(text, BODY_CHARS),
             'url': url,
-            'image': dict(images[0]) if images else None,
+            'image': image,
             'published_at': iso(moment),
             'fetched_at': fetched_at,
             'lang': detect_lang(text, (quote or {}).get('text', '')[:500]),
@@ -97,7 +137,7 @@ def jike_posts(body, platform, account, fetched_at, limit=10):
                 'platform': platform['id'],
                 'handle': handle,
                 'display_name': account['name'],
-                'media': [{'type': 'image', 'url': m['url']} for m in images],
+                'media': own_media,
                 'quote': quote,
             },
         }

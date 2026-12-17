@@ -11,7 +11,7 @@ import json
 import re
 from pathlib import Path
 
-from .common import BODY_CHARS, clip, detect_lang, iso, normalize_text, parse_time, source_id, summary_of
+from .common import BODY_CHARS, _safe_http_url, clip, detect_lang, iso, normalize_text, parse_time, source_id, summary_of
 
 METRIC_MAP = {
     'reply_count': 'reply', 'retweet_count': 'repost', 'repost_count': 'repost', 'like_count': 'like',
@@ -264,15 +264,16 @@ def _media(post, media):
         m = media.get(key) if isinstance(key, str) else None
         if not m:
             continue
-        if m.get('type') == 'photo' and _nonempty(m.get('url')):
-            entry = {'type': 'image', 'url': m['url']}
-        elif m.get('type') in ('video', 'animated_gif') and _nonempty(m.get('preview_image_url')):
+        if m.get('type') == 'photo' and _safe_http_url(m.get('url')):
+            entry = {'type': 'image', 'url': _safe_http_url(m['url'])}
+        elif m.get('type') in ('video', 'animated_gif') and _safe_http_url(m.get('preview_image_url')):
+            preview = _safe_http_url(m['preview_image_url'])
             mp4 = sorted((v for v in _array(m.get('variants')) if isinstance(v, dict)
-                          and v.get('content_type') == 'video/mp4' and _nonempty(v.get('url'))),
+                          and v.get('content_type') == 'video/mp4' and _safe_http_url(v.get('url'))),
                          key=lambda v: v.get('bit_rate') if isinstance(v.get('bit_rate'), int) else 0)
             entry = {'type': 'video' if m['type'] == 'video' else 'gif',
-                     'url': mp4[-1]['url'] if mp4 else m['preview_image_url'],
-                     'preview_url': m['preview_image_url']}
+                     'url': _safe_http_url(mp4[-1]['url']) if mp4 else preview,
+                     'preview_url': preview}
             if isinstance(m.get('duration_ms'), int):
                 entry['duration_ms'] = m['duration_ms']
         else:
@@ -307,18 +308,26 @@ def _display_name(user, fallback):
     return user['name'] if _nonempty(user.get('name')) else fallback
 
 
-def _quote(post, posts, users):
+def _quote(post, posts, users, media=None):
     for ref in _references(post):
         if ref.get('type') != 'quoted':
             continue
         q = posts.get(ref.get('id'))
         author = _author(q, users)
-        text = _full_text(q) if q else ''
-        if not (q and author.get('username') and text):
+        raw_text = _full_text(q) if q else ''
+        q_media = [
+            {k: v for k, v in m.items() if k in ('type', 'url', 'preview_url', 'duration_ms')}
+            for m in (_media(q, media) if (q and isinstance(media, dict)) else [])
+        ]
+        text = _TCO.sub('', raw_text) if q_media else (_TCO.sub('', raw_text) or raw_text)
+        if not (q and author.get('username') and (text or q_media)):
             return None  # 拿不全就不画引用框
-        return {'handle': author['username'], 'display_name': _display_name(author, author['username']),
-                'text': _TCO.sub('', text) or text, 'url': f'https://x.com/{author["username"]}/status/{q["id"]}',
-                'published_at': _when(q.get('created_at'))}
+        out = {'handle': author['username'], 'display_name': _display_name(author, author['username']),
+               'text': text, 'url': f'https://x.com/{author["username"]}/status/{q["id"]}',
+               'published_at': _when(q.get('created_at'))}
+        if q_media:
+            out['media'] = q_media
+        return out
     return None
 
 
@@ -376,12 +385,13 @@ def x_posts(dump, platform, fetched_at, limit=10, *, prepared_text=False):
                 # Prepared inbox text was already judged eligible together with its cleaned quote/media.
                 if not prepared_text and not display and not media_list and not p.get('referenced_tweets'):
                     continue
+                quote = _quote(p, posts, users, media)
                 sid = source_id(platform['id'], handle)
                 blogger = {
                     'platform': platform['id'], 'handle': user['username'],
                     'display_name': _display_name(user, account['name']),
                     'media': [{k: v for k, v in m.items() if k in ('type', 'url', 'preview_url', 'duration_ms')} for m in media_list],
-                    'quote': _quote(p, posts, users),
+                    'quote': quote,
                 }
                 avatar = _avatar(user)
                 if avatar:
@@ -394,8 +404,9 @@ def x_posts(dump, platform, fetched_at, limit=10, *, prepared_text=False):
                 comments = _comments(p, posts, users)
                 if comments:
                     blogger['comments'] = comments
-                first = next((m for m in media_list if m['type'] == 'image'), None) or \
-                    next((m for m in media_list if m.get('preview_url')), None)
+                all_media = media_list + ((quote or {}).get('media') or [])
+                first = next((m for m in all_media if m['type'] == 'image'), None) or \
+                    next((m for m in all_media if m.get('preview_url')), None)
                 image = None
                 if first:
                     image = {'url': first.get('preview_url') or first['url']}

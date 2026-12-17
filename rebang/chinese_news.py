@@ -5,6 +5,7 @@ import re
 import unicodedata
 from copy import deepcopy
 from functools import lru_cache
+from urllib.parse import urlsplit
 
 from rebang.bloggers.common import blocks_text, summary_of
 from rebang.contract import load_bloggers, load_channels
@@ -1072,17 +1073,19 @@ def text_gate_state(text, *, strict=True):
     return 'translate'
 
 
-def _has_media(item, blocks):
+def _has_media(item, blocks, *, bq_status='none', bq_public=None):
     blogger = item.get('blogger')
-    media = blogger.get('media') if isinstance(blogger, dict) else None
-    quote = blogger.get('quote') if isinstance(blogger, dict) else None
-    q_media = quote.get('media') if isinstance(quote, dict) else None
+    media = _clean_media_list(blogger.get('media')) if isinstance(blogger, dict) else []
+    q_media = (bq_public.get('media') if isinstance(bq_public, dict) else None) if isinstance(blogger, dict) else None
+    has_block_img = any(isinstance(b, dict) and b.get('type') == 'img' and _safe_media_url(b.get('src')) for b in blocks)
+    if isinstance(blogger, dict) and bq_status == 'strip' and not media and not has_block_img:
+        return False
     return bool(
-        (isinstance(item.get('image'), dict) and item['image'].get('url'))
-        or (isinstance(item.get('image_local'), dict) and item['image_local'].get('path'))
-        or (isinstance(media, list) and any(isinstance(m, dict) and m.get('url') for m in media))
-        or (isinstance(q_media, list) and any(isinstance(m, dict) and m.get('url') for m in q_media))
-        or any(isinstance(b, dict) and b.get('type') == 'img' and b.get('src') for b in blocks)
+        (isinstance(item.get('image'), dict) and _safe_media_url(item['image'].get('url')))
+        or _valid_local_ref(item.get('image_local'))
+        or bool(media)
+        or (isinstance(q_media, list) and bool(q_media))
+        or has_block_img
     )
 
 
@@ -1106,7 +1109,8 @@ def _safe_media_url(value):
     if not isinstance(value, str) or not value:
         return False
     if _is_url(value, allow_empty=False):
-        return True
+        parts = urlsplit(value)
+        return parts.username is None and parts.password is None
     if (value.startswith('media/') and '..' not in value.split('/')
             and not any(c == '\\' or c.isspace() or ord(c) < 32 or ord(c) == 127 for c in value)):
         return True
@@ -1178,6 +1182,9 @@ def _resolve_blogger_quote(quote, *, has_comment):
             if media:
                 pub['media'] = media
             return ('ready_passthrough' if state == 'no_translate' else 'ready_native'), raw_text, pub
+    elif (raw_text is None or isinstance(raw_text, str)) and media:
+        pub = {**meta, 'text': '', 'media': media}
+        return 'ready_passthrough', '', pub
 
     if is_forward:
         return 'block_item', '', None
@@ -1394,7 +1401,7 @@ def site_item(item):
                     summary = title
         if _repo_title(item) and title in (None, '', source_title) and chinese_text(summary):
             title = f'{source_title} · {summary}'
-        if not has_text(title) and not (untitled and _has_media(item, blocks)):
+        if not has_text(title) and not (untitled and _has_media(item, blocks, bq_status=bq_status, bq_public=bq_public)):
             return None
         localized = False
     else:
@@ -1480,7 +1487,8 @@ def site_item(item):
             title = f'{source_title} · {summary}'
         title_ok = (
             public_text(title)
-            or (bare_blogger_forward and bq_status == 'ready_passthrough' and has_text(title))
+            or (bare_blogger_forward and bq_status == 'ready_passthrough'
+                and (has_text(title) or bool((bq_public or {}).get('media'))))
             or (
                 item['kind'] == 'post'
                 and lang_prefix == 'mul'

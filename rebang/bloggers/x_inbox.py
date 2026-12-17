@@ -64,11 +64,15 @@ def _invalid_constant(value):
 
 
 def _image_url(value):
-    if not isinstance(value, str) or any(c.isspace() or ord(c) < 32 or c == '\\' for c in value):
+    if _text(value) is None or any(c.isspace() or ord(c) < 32 or ord(c) == 127 or c == '\\' for c in value):
         return False
-    value.encode('utf-8')
-    url = urlsplit(value)
-    return url.scheme == 'https' and bool(url.hostname) and url.username is None and url.port in (None, 443)
+    try:
+        url = urlsplit(value)
+        port = url.port
+    except ValueError:
+        return False
+    return (url.scheme == 'https' and bool(url.hostname)
+            and url.username is None and url.password is None and port in (None, 443))
 
 
 def _text(value):
@@ -108,14 +112,68 @@ def _post_ref(value):
     return pid, handle
 
 
+def _clean_quote_media(value, drop):
+    """Clean optional quote image_urls / media into public media entries."""
+    out, seen = [], set()
+    if 'image_urls' in value and value['image_urls'] is not None:
+        if not isinstance(value['image_urls'], list):
+            drop()
+        else:
+            for url in value['image_urls']:
+                if _image_url(url):
+                    if url not in seen:
+                        seen.add(url)
+                        out.append({'type': 'image', 'url': url})
+                else:
+                    drop()
+    if 'media' in value and value['media'] is not None:
+        if not isinstance(value['media'], list):
+            drop()
+        else:
+            for entry in value['media']:
+                if isinstance(entry, dict) and entry.get('type') in ('image', 'photo'):
+                    url = entry.get('url')
+                    if _image_url(url):
+                        if url not in seen:
+                            seen.add(url)
+                            out.append({'type': 'image', 'url': url})
+                    else:
+                        drop()
+                    continue
+                cleaned = _clean_media(entry, drop)
+                if cleaned is None:
+                    drop()
+                    continue
+                mp4 = (cleaned.get('variants') or [{}])[0].get('url')
+                item_media = {
+                    'type': 'video' if cleaned['type'] == 'video' else 'gif',
+                    'url': mp4 or cleaned['preview_image_url'],
+                    'preview_url': cleaned['preview_image_url'],
+                }
+                if 'duration_ms' in cleaned:
+                    item_media['duration_ms'] = cleaned['duration_ms']
+                if item_media['url'] not in seen:
+                    seen.add(item_media['url'])
+                    out.append(item_media)
+    return out
+
+
 def _clean_quote(value, drop):
-    """One level of quoted post: {handle, display_name, text, url, published_at}; nested quotes are ignored."""
+    """One level of quoted post: {handle, display_name, text, url, published_at, media?}; nested quotes are ignored."""
     ref = _post_ref(value)
-    raw = _text(value.get('text')) if ref else None
-    text = normalize_post_text(raw) if raw is not None else ''
-    text = _TCO.sub('', text) or text
-    if not _has_visible_body(text):
+    if ref is None:
         return None
+    q_media = _clean_quote_media(value, drop)
+    raw = _text(value.get('text'))
+    if 'text' in value and value['text'] is not None and raw is None:
+        drop()
+    text = normalize_post_text(raw) if raw is not None else ''
+    text = _TCO.sub('', text) if q_media else (_TCO.sub('', text) or text)
+    has_text = _has_visible_body(text)
+    if not has_text and not q_media:
+        return None
+    if not has_text:
+        text = ''
     pid, handle = ref
     name = value.get('name')
     if name is not None and (_text(name) is None or not name.strip()):
@@ -127,8 +185,11 @@ def _clean_quote(value, drop):
             published = iso(_utc(value['published_at']))
         except (ValueError, OverflowError):
             drop()
-    return {'handle': handle, 'display_name': name or handle, 'text': text,
-            'url': f'https://x.com/{handle}/status/{pid}', 'published_at': published}
+    out = {'handle': handle, 'display_name': name or handle, 'text': text,
+           'url': f'https://x.com/{handle}/status/{pid}', 'published_at': published}
+    if q_media:
+        out['media'] = q_media
+    return out
 
 
 def _clean_reply(value, drop):
@@ -463,6 +524,12 @@ def read_inbox(path, platform, now, fetched_at, limit, cached):
             # Cleaned v2 fields go straight onto the card; nothing is added to users or raw_posts.
             item['blogger'].update((key, extras[pid][key]) for key in ('avatar', 'verified', 'metrics', 'quote', 'reply_to')
                                    if key in extras[pid])
+            if item.get('image') is None:
+                q_media = (item['blogger'].get('quote') or {}).get('media') or []
+                first = next((m for m in q_media if m.get('type') == 'image'), None) or next(
+                    (m for m in q_media if m.get('preview_url')), None)
+                if first:
+                    item['image'] = {'url': first.get('preview_url') or first['url']}
             cards_by_id[pid] = item
     missing = [pid for candidates in winners.values() for pid, _ in candidates if pid not in cards_by_id]
     if missing:

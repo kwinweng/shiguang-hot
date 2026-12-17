@@ -95,6 +95,27 @@ def detect_lang(*texts):
     return 'zh' if cjk * 4 >= latin else 'en'
 
 
+def _safe_http_url(raw, base_url=''):
+    """仅接受解析后为无凭据、无空白/控制符/反斜杠、端口合法的 http(s) 地址。"""
+    if not isinstance(raw, str):
+        return ''
+    raw = raw.strip()
+    if not raw or any(c == '\\' or c.isspace() or ord(c) < 32 or ord(c) == 127 for c in raw):
+        return ''
+    url = urljoin(base_url, raw)
+    if any(c == '\\' or c.isspace() or ord(c) < 32 or ord(c) == 127 for c in url):
+        return ''
+    try:
+        parts = urlsplit(url)
+        port = parts.port
+    except ValueError:
+        return ''
+    if (parts.scheme not in ('http', 'https') or not parts.hostname
+            or parts.username is not None or parts.password is not None or port == 0):
+        return ''
+    return url
+
+
 def html_images(html, base_url='', limit=4):
     """正文里真实出现的图片（http(s)），跳过 1px 追踪图和 data: 图。"""
     if not html:
@@ -102,9 +123,8 @@ def html_images(html, base_url='', limit=4):
     soup = BeautifulSoup(html, 'html.parser')
     out = []
     for img in soup.find_all('img'):
-        src = img.get('src') or img.get('data-src') or ''
-        src = urljoin(base_url, src.strip()) if src else ''
-        if urlsplit(src).scheme not in ('http', 'https'):
+        src = _safe_http_url(img.get('src') or img.get('data-src') or '', base_url)
+        if not src:
             continue
         dims = {}
         for key in ('width', 'height'):
@@ -115,6 +135,37 @@ def html_images(html, base_url='', limit=4):
             continue
         if src not in [m['url'] for m in out]:
             out.append({'url': src, **dims})
+        if len(out) >= limit:
+            break
+    return out
+
+
+def html_videos(html, base_url='', limit=9):
+    """正文里真实出现的视频（<video>/<source>/poster），严格校验 http(s) 且拒绝凭据与控制符。"""
+    if not html:
+        return []
+    soup = BeautifulSoup(html, 'html.parser')
+    out, seen = [], set()
+    for video in soup.find_all('video'):
+        poster = _safe_http_url(video.get('poster') or '', base_url)
+        src = _safe_http_url(video.get('src') or video.get('data-src') or '', base_url)
+        if not src:
+            for source in video.find_all('source'):
+                cand = _safe_http_url(source.get('src') or source.get('data-src') or '', base_url)
+                if cand:
+                    src = cand
+                    break
+        if src:
+            entry = {'type': 'video', 'url': src}
+            if poster:
+                entry['preview_url'] = poster
+        elif poster:
+            entry = {'type': 'video', 'url': poster, 'preview_url': poster}
+        else:
+            continue
+        if entry['url'] not in seen:
+            seen.add(entry['url'])
+            out.append(entry)
         if len(out) >= limit:
             break
     return out
