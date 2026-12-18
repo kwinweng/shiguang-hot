@@ -5014,8 +5014,40 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-18T11:01:39+08:00",
+      "last_update": "2026-12-18T12:02:51+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-18",
+          "hot": false,
+          "hour": "2026-12-18 12:00",
+          "id": "7d91f3cf04cd8bfad7e3",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33830",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "Anthropic 进一步拓展AI助手Claude的语音交互能力，将语音输入从聊天界面延伸至几乎所有桌面应用，同时推出实时语音翻译功能，大幅扩大语言支持范围。\n\n当地时间周四，Anthropic 推出名为“Quick Write”的桌面语音输入工具，目前以测试版形式集成于Claude桌面应用，用户可通过语音输入文字、编辑文本及起草回复。\n\n与此同时，Anthropic公司将语音转文字功能支持的语言数量从23种增至60种，语音对话模式支持的语言数量从15种增至50种，并允许用户通过语音指令让Claude执行制作幻灯片、更新电子表格等任务。\n\n—— 华尔街见闻、Anthropic",
+          "text": "Anthropic 进一步拓展AI助手Claude的语音交互能力，将语音输入从聊天界面延伸至几乎所有桌面应用，同时推出实时语音翻译功能，大幅扩大语言支持范围。\n\n当地时间周四，Anthropic 推出名为“Quick Write”的桌面语音输入工具，目前以测试版形式集成于Claude桌面应用，用户可通过语音输入文字、编辑文本及起草回复。\n\n与此同时，Anthropic公司将语音转文字功能支持的语言数量从23种增至60种，语音对话模式支持的语言数量从15种增至50种，并允许用户通过语音指令让Claude执行制作幻灯片、更新电子表格等任务。\n\n—— 华尔街见闻、Anthropic",
+          "time": "2026-12-18T12:02:51+08:00",
+          "title": "Anthropic推出跨应用语音输入工具 Claude语音对话扩至50种语言",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-18",
+          "hot": true,
+          "hour": "2026-12-18 11:00",
+          "id": "7677026d20f1b0ff8c1e",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33829",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "法国AI初创公司Mistral于本周四发布了两款新的开放权重模型：Mistral Nano和Mistral Flash 5。科学副总裁Pierre Stock表示，后者与中国AI巨头 DeepSeek 本周早些时候发布的最新模型相当。\n\nStock对记者表示：“这两款模型显著推进了开放权重模型的前沿。就模型规模而言，你获得的智能水平是前所未有的。”\n\nMistral Nano的体积仅为标准前沿模型的十分之一，但其性能却 “明显优于”思维机器实验室的Inkling 2 Small等更大模型，且参数数量仅为其六分之一。他还指出，Mistral Nano在性能方面与Claude Haiku 5.5相当。\n\n—— Techcrunch",
+          "text": "法国AI初创公司Mistral于本周四发布了两款新的开放权重模型：Mistral Nano和Mistral Flash 5。科学副总裁Pierre Stock表示，后者与中国AI巨头 DeepSeek 本周早些时候发布的最新模型相当。\n\nStock对记者表示：“这两款模型显著推进了开放权重模型的前沿。就模型规模而言，你获得的智能水平是前所未有的。”\n\nMistral Nano的体积仅为标准前沿模型的十分之一，但其性能却 “明显优于”思维机器实验室的Inkling 2 Small等更大模型，且参数数量仅为其六分之一。他还指出，Mistral Nano在性能方面与Claude Haiku 5.5相当。\n\n—— Techcrunch",
+          "time": "2026-12-18T11:31:38+08:00",
+          "title": "法国AI企业Mistral推出两款开放权重模型",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-18",
@@ -14107,7 +14139,7 @@
         {
           "category": "科技",
           "day": "2026-11-21",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-21 05:00",
           "id": "c9aae4e44c89383da43b",
           "image": "",
@@ -14683,7 +14715,7 @@
         {
           "category": "科技",
           "day": "2026-11-19",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-19 15:00",
           "id": "7d54908cf82c281a6ded",
           "image": "",
@@ -14955,7 +14987,7 @@
         {
           "category": "科技",
           "day": "2026-11-19",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-19 07:00",
           "id": "eba3be065df2cbb9de8f",
           "image": "",
@@ -15371,7 +15403,7 @@
         {
           "category": "科技",
           "day": "2026-11-18",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-18 11:00",
           "id": "0912f47502a467c55d70",
           "image": "",
@@ -29738,10 +29770,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 132,
+      "seven_day_count": 134,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 9,
+      "today_count": 11,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -33136,8 +33168,40 @@
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-18T11:00:07+08:00",
+      "last_update": "2026-12-18T11:50:06+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-18",
+          "hot": false,
+          "hour": "2026-12-18 11:00",
+          "id": "7ad2cf44cd16b20ac4a0",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/498017",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "据新华社，中央农村工作会议17日至18日在北京召开。会议以习近平新时代中国特色社会主义思想为指导，深入贯彻党的二十大和二十届历次全会精神，全面贯彻习近平总书记关于“三农”工作的重要论述和重要指示精神，落实中央经济工作会议精神，分析当前“三农”工作面临的形势，部署2027年“三农”工作。",
+          "text": "据新华社，中央农村工作会议17日至18日在北京召开。会议以习近平新时代中国特色社会主义思想为指导，深入贯彻党的二十大和二十届历次全会精神，全面贯彻习近平总书记关于“三农”工作的重要论述和重要指示精神，落实中央经济工作会议精神，分析当前“三农”工作面临的形势，部署2027年“三农”工作。",
+          "time": "2026-12-18T11:50:06+08:00",
+          "title": "中央农村工作会议在京召开习近平对做好“三农”工作作出重要指示",
+          "type": "telegram"
+        },
+        {
+          "category": "财经",
+          "day": "2026-12-18",
+          "hot": false,
+          "hour": "2026-12-18 11:00",
+          "id": "2161d4280b7ae461822e",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/498016",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "1、沪指早间红盘震荡，深成指、创业板指高开回落翻绿。海南板块集体走强，海峡股份、海马汽车、海汽集团、海南海药等多股涨停。旅游、零售等消费股活跃，西安饮食、峨眉山A、新华百货、国光连锁等涨停。电力股临近午盘异动，梅雁吉祥、大连热电、华电辽能涨停。下跌方面，地产股集体下挫，金科股份、绿地控股、荣盛发展等跌停。个股涨多跌少，沪深京三市超2800股飘红，上午半天成交8401亿。午间收盘沪指涨0.28%，深成指跌0.11%，创业板跌0.1%。\n2、板块概念方面，海南自贸港、旅游、燃气、电力等板块领涨；房地产、家电、贵金属、光伏设备等板块领跌；\n3、两市共2699只个股上涨，48只个股涨停；2236只个股下跌，14只个股跌停；19只股票炸板，炸板率28%。",
+          "text": "1、沪指早间红盘震荡，深成指、创业板指高开回落翻绿。海南板块集体走强，海峡股份、海马汽车、海汽集团、海南海药等多股涨停。旅游、零售等消费股活跃，西安饮食、峨眉山A、新华百货、国光连锁等涨停。电力股临近午盘异动，梅雁吉祥、大连热电、华电辽能涨停。下跌方面，地产股集体下挫，金科股份、绿地控股、荣盛发展等跌停。个股涨多跌少，沪深京三市超2800股飘红，上午半天成交8401亿。午间收盘沪指涨0.28%，深成指跌0.11%，创业板跌0.1%。\n2、板块概念方面，海南自贸港、旅游、燃气、电力等板块领涨；房地产、家电、贵金属、光伏设备等板块领跌；\n3、两市共2699只个股上涨，48只个股涨停；2236只个股下跌，14只个股跌停；19只股票炸板，炸板率28%。",
+          "time": "2026-12-18T11:35:04+08:00",
+          "title": "12月18日午间收评：沪指半日涨0.28%，海南板块集体走强",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-18",
@@ -50709,7 +50773,7 @@
         {
           "category": "财经",
           "day": "2026-11-20",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-20 08:00",
           "id": "706590f64a6f24429d88",
           "image": "",
@@ -82500,10 +82564,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 232,
+      "seven_day_count": 234,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 10,
+      "today_count": 12,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
@@ -93898,8 +93962,24 @@
     },
     {
       "id": "freechinese",
-      "last_update": "2026-12-18T07:13:12+08:00",
+      "last_update": "2026-12-18T11:30:20+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-18",
+          "hot": false,
+          "hour": "2026-12-18 11:00",
+          "id": "6527cd2a1993e14e9a9a",
+          "image": "media/freechinese/114016_1.webp",
+          "link": "https://t.me/freechinese/114016",
+          "source": "freechinese",
+          "source_name": "FREE 中文",
+          "summary": "近日，湖北一家企业因宣布在全员涨薪的同时实行每周4.5天工作制，并承诺不因人工智能等新技术发展减员而引发关注。\n\n据湖北日报报道，12月17日，位于湖北黄石大冶的劲牌有限公司内部公布总体安排：自2027年1月1日起，全公司同步推行每周4.5天工作制，全员年涨薪6000元，同时承诺人员总量只增不减，不因人工智能等新技术发展而减员。",
+          "text": "近日，湖北一家企业因宣布在全员涨薪的同时实行每周4.5天工作制，并承诺不因人工智能等新技术发展减员而引发关注。\n\n据湖北日报报道，12月17日，位于湖北黄石大冶的劲牌有限公司内部公布总体安排：自2027年1月1日起，全公司同步推行每周4.5天工作制，全员年涨薪6000元，同时承诺人员总量只增不减，不因人工智能等新技术发展而减员。",
+          "time": "2026-12-18T11:30:20+08:00",
+          "title": "承诺不因AI减员！湖北一企业将实行每周4.5天工作制、全员年涨薪6000元",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-18",
@@ -96850,7 +96930,7 @@
           "hot": false,
           "hour": "2026-12-04 11:00",
           "id": "41a1dab954abede5585c",
-          "image": "media/freechinese/113767_1.webp",
+          "image": "",
           "link": "https://t.me/freechinese/113767",
           "source": "freechinese",
           "source_name": "FREE 中文",
@@ -100719,7 +100799,7 @@
         {
           "category": "国际",
           "day": "2026-11-18",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-18 15:00",
           "id": "62636313a2b822a3dae4",
           "image": "",
@@ -112830,17 +112910,33 @@
         }
       ],
       "name": "FREE 中文",
-      "seven_day_count": 73,
+      "seven_day_count": 74,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 3,
       "type": "telegram",
       "url": "https://t.me/freechinese"
     },
     {
       "id": "TimeHorizonX",
-      "last_update": "2026-12-18T08:38:42+08:00",
+      "last_update": "2026-12-18T11:39:39+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-18",
+          "hot": false,
+          "hour": "2026-12-18 11:00",
+          "id": "b12be085a9aa2a5f13e9",
+          "image": "media/TimeHorizonX/2074_1.webp",
+          "link": "https://t.me/TimeHorizonX/2074",
+          "source": "TimeHorizonX",
+          "source_name": "Time经济观察",
+          "summary": "11月京川两地社零增速差距高达17.2个百分点，史诗级",
+          "text": "11月京川两地社零增速差距高达17.2个百分点，史诗级",
+          "time": "2026-12-18T11:39:39+08:00",
+          "title": "11月京川两地社零增速差距高达17.2个百分点，史诗级",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-18",
@@ -115787,10 +115883,10 @@
         }
       ],
       "name": "Time经济观察",
-      "seven_day_count": 15,
+      "seven_day_count": 16,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 3,
       "type": "telegram",
       "url": "https://t.me/TimeHorizonX"
     },
@@ -123561,7 +123657,7 @@
         {
           "category": "财经",
           "day": "2026-11-20",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-20 08:00",
           "id": "b7de5f05ab9c878c61cb",
           "image": "",
@@ -123593,7 +123689,7 @@
         {
           "category": "财经",
           "day": "2026-11-19",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-19 22:00",
           "id": "bbcc518592352fca05c7",
           "image": "",
@@ -123673,7 +123769,7 @@
         {
           "category": "财经",
           "day": "2026-11-19",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-19 20:00",
           "id": "80f9cbda096c9c9492a4",
           "image": "",
@@ -123993,7 +124089,7 @@
         {
           "category": "财经",
           "day": "2026-11-19",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-19 08:00",
           "id": "e5357ea8226df6b8ead1",
           "image": "",
@@ -124185,7 +124281,7 @@
         {
           "category": "科技",
           "day": "2026-11-18",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-18 11:00",
           "id": "94271fe59a1d77fdef57",
           "image": "",
@@ -141294,8 +141390,56 @@
     },
     {
       "id": "shuangyunews_rss",
-      "last_update": "2026-12-17T14:49:31+08:00",
+      "last_update": "2026-12-18T12:02:27+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-18",
+          "hot": false,
+          "hour": "2026-12-18 12:00",
+          "id": "5c3faacad19a12872ec9",
+          "image": "",
+          "link": "https://t.me/shuangyunews_rss/16512",
+          "source": "shuangyunews_rss",
+          "source_name": "看新闻 学英语 双语新闻",
+          "summary": "芯片制造商逃避监管多年，英伟达会是例外吗？\nTelegraph | 原文链接 | 频道大全",
+          "text": "芯片制造商逃避监管多年，英伟达会是例外吗？\nTelegraph | 原文链接 | 频道大全",
+          "time": "2026-12-18T12:02:27+08:00",
+          "title": "纽约时报双语版",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-18",
+          "hot": false,
+          "hour": "2026-12-18 12:00",
+          "id": "cbe0eafa5b8a2f998ffc",
+          "image": "",
+          "link": "https://t.me/shuangyunews_rss/16511",
+          "source": "shuangyunews_rss",
+          "source_name": "看新闻 学英语 双语新闻",
+          "summary": "美商务部长：预计黄乐将因英伟达丑闻被起诉\nTelegraph | 原文链接 | 频道大全",
+          "text": "美商务部长：预计黄乐将因英伟达丑闻被起诉\nTelegraph | 原文链接 | 频道大全",
+          "time": "2026-12-18T12:02:26+08:00",
+          "title": "纽约时报双语版",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-18",
+          "hot": false,
+          "hour": "2026-12-18 12:00",
+          "id": "739b03564a7cd91fbd66",
+          "image": "",
+          "link": "https://t.me/shuangyunews_rss/16510",
+          "source": "shuangyunews_rss",
+          "source_name": "看新闻 学英语 双语新闻",
+          "summary": "卢特尼克在国会接受“拷问”，为芯片被走私至中国辩解\nTelegraph | 原文链接 | 频道大全",
+          "text": "卢特尼克在国会接受“拷问”，为芯片被走私至中国辩解\nTelegraph | 原文链接 | 频道大全",
+          "time": "2026-12-18T12:02:26+08:00",
+          "title": "纽约时报双语版",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-17",
@@ -145522,10 +145666,10 @@
         }
       ],
       "name": "看新闻 学英语 双语新闻",
-      "seven_day_count": 27,
+      "seven_day_count": 30,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 3,
       "type": "telegram",
       "url": "https://t.me/shuangyunews_rss"
     },
@@ -145608,8 +145752,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-18T10:54:52+08:00",
+      "last_update": "2026-12-18T11:24:52+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-18",
+          "hot": false,
+          "hour": "2026-12-18 11:00",
+          "id": "caf1e4c8b3a68abf1418",
+          "image": "media/zaihuapd/45850_1.webp",
+          "link": "https://t.me/zaihuapd/45850",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "Anthropic 公开了 Claude Conjectures 目录，收录数百条由 Claude 智能体分析公开基因组数据得出、尚未经实验证实的生物学猜想，并提供最高 1 亿美元资助。\n\n资助面向学术或非营利机构研究者，每个项目获 12 万美元现金和 10 万美元 Claude 额度，每条猜想资助一项，1 月第一周起审核。\n\nAnthropicAI\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "Anthropic 公开了 Claude Conjectures 目录，收录数百条由 Claude 智能体分析公开基因组数据得出、尚未经实验证实的生物学猜想，并提供最高 1 亿美元资助。\n\n资助面向学术或非营利机构研究者，每个项目获 12 万美元现金和 10 万美元 Claude 额度，每条猜想资助一项，1 月第一周起审核。\n\nAnthropicAI\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-18T11:24:52+08:00",
+          "title": "🤖 Anthropic 公开 Claude Conjectures 生物学猜想目录，提供最高 1 亿美元资助",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-18",
@@ -145661,7 +145821,7 @@
         {
           "category": "其他",
           "day": "2026-12-18",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-18 08:00",
           "id": "d1c494c54cee9b28ef2a",
           "image": "media/zaihuapd/45846_1.webp",
@@ -150096,7 +150256,7 @@
           "hot": false,
           "hour": "2026-12-04 11:00",
           "id": "94a76366f4f638b923fd",
-          "image": "media/zaihuapd/45555_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45555",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -155053,7 +155213,7 @@
         {
           "category": "财经",
           "day": "2026-11-19",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-19 13:00",
           "id": "ecb659fe5516aa013570",
           "image": "",
@@ -155133,7 +155293,7 @@
         {
           "category": "国际",
           "day": "2026-11-19",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-19 10:00",
           "id": "10dc844f6ec22f952922",
           "image": "",
@@ -155389,7 +155549,7 @@
         {
           "category": "科技",
           "day": "2026-11-18",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-18 15:00",
           "id": "4b97775052b887da33d5",
           "image": "",
@@ -155437,7 +155597,7 @@
         {
           "category": "国际",
           "day": "2026-11-18",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-18 13:00",
           "id": "a82f3c47c5f8e3b96e68",
           "image": "",
@@ -155469,7 +155629,7 @@
         {
           "category": "科技",
           "day": "2026-11-18",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-18 11:00",
           "id": "e310f66ee048e6d391d3",
           "image": "",
@@ -168700,10 +168860,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 120,
+      "seven_day_count": 121,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 4,
+      "today_count": 5,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -168882,8 +169042,24 @@
     },
     {
       "id": "NewlearnerChannel",
-      "last_update": "2026-12-18T08:59:01+08:00",
+      "last_update": "2026-12-18T11:59:00+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-18",
+          "hot": false,
+          "hour": "2026-12-18 11:00",
+          "id": "1bfc845049857174948d",
+          "image": "media/NewlearnerChannel/16261_1.webp",
+          "link": "https://t.me/NewlearnerChannel/16261",
+          "source": "NewlearnerChannel",
+          "source_name": "Newlearnerの自留地",
+          "summary": "💬 Markon Review Express Weekly39\n\n这份周报的内容采选自笔者的游戏行业资讯推送频道 Markon Review Express，希望我们认为有趣、有洞见的这些内容能为你提供帮助。\n\n📰 一般资讯\n\n▫️网络安全公司 Tracebit 研究显示，诱导入侵服务器的 AI 玩游戏可以拖慢攻击速度\n\n📊 市场动态\n\n▫️ Steam 2026 年度回顾数据：新游游玩时长占比跌至 10%，八年以上老游戏首超近作\n▫️ 索尼 CEO 十时裕树：PS5 卖得够好，无需“激进”推动世代更替；AI 内容缺乏辨识度，不会依赖\n▫️ 《卫报》：2026 年，游戏颁奖礼终于开始谈政治了吗？\n\n🎙 观点讨论\n\n▫️ GamesIndustry：TGA 展现了一个不敢冒险的游戏行业\n▫️ Unwinnable：高墙背后的世界\n▫️ Aftermath：《未知伤亡》是一部关于疼痛的杰作\n▫️ 为暴力辩护（以及暴力游戏的必要性）\n▫️ 《卫报》：2026 年，游戏颁奖礼终于开始谈政治了吗？\n\n❗️频道最近收到一则独立游戏推荐邀约，特作友情介绍，感兴趣的读者可酌情留意：来自独立开发者 s",
+          "text": "💬 Markon Review Express Weekly39\n\n这份周报的内容采选自笔者的游戏行业资讯推送频道 Markon Review Express，希望我们认为有趣、有洞见的这些内容能为你提供帮助。\n\n📰 一般资讯\n\n▫️网络安全公司 Tracebit 研究显示，诱导入侵服务器的 AI 玩游戏可以拖慢攻击速度\n\n📊 市场动态\n\n▫️ Steam 2026 年度回顾数据：新游游玩时长占比跌至 10%，八年以上老游戏首超近作\n▫️ 索尼 CEO 十时裕树：PS5 卖得够好，无需“激进”推动世代更替；AI 内容缺乏辨识度，不会依赖\n▫️ 《卫报》：2026 年，游戏颁奖礼终于开始谈政治了吗？\n\n🎙 观点讨论\n\n▫️ GamesIndustry：TGA 展现了一个不敢冒险的游戏行业\n▫️ Unwinnable：高墙背后的世界\n▫️ Aftermath：《未知伤亡》是一部关于疼痛的杰作\n▫️ 为暴力辩护（以及暴力游戏的必要性）\n▫️ 《卫报》：2026 年，游戏颁奖礼终于开始谈政治了吗？\n\n❗️频道最近收到一则独立游戏推荐邀约，特作友情介绍，感兴趣的读者可酌情留意：来自独立开发者 saxofon 的《Desktop RPG》。\n\n频道：@NewlearnerChannel",
+          "time": "2026-12-18T11:59:00+08:00",
+          "title": "GamesNews",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-18",
@@ -169594,7 +169770,7 @@
           "hot": false,
           "hour": "2026-12-04 11:00",
           "id": "746b04b8fcc0d6782f82",
-          "image": "media/NewlearnerChannel/16211_1.webp",
+          "image": "",
           "link": "https://t.me/NewlearnerChannel/16211",
           "source": "NewlearnerChannel",
           "source_name": "Newlearnerの自留地",
@@ -170455,7 +170631,7 @@
         {
           "category": "数码",
           "day": "2026-11-18",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-18 17:00",
           "id": "893c791f5fb829d0c1f0",
           "image": "",
@@ -172246,17 +172422,49 @@
         }
       ],
       "name": "Newlearnerの自留地",
-      "seven_day_count": 19,
+      "seven_day_count": 20,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 2,
       "type": "telegram",
       "url": "https://t.me/NewlearnerChannel"
     },
     {
       "id": "yxzbp",
-      "last_update": "2026-12-18T10:15:42+08:00",
+      "last_update": "2026-12-18T12:00:06+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-18",
+          "hot": false,
+          "hour": "2026-12-18 12:00",
+          "id": "c779703a9177cf32f928",
+          "image": "",
+          "link": "https://t.me/yxzbp/10360",
+          "source": "yxzbp",
+          "source_name": "严选君综合福利社",
+          "summary": "● 破解站—破解软件分享频道\n● 独特吧-破解软件游戏资源分享\n● B站充电视频分享\n● 推个鸡场｜优质小而美机场推荐\n● 蜻蜓资源-破解软件VPN\n● 某咕咕机场测评\n● 免费白嫖福利社丨实用软件丨网站推荐丨破解资源\n\n参加互推: @pindaohutui123bot",
+          "text": "● 破解站—破解软件分享频道\n● 独特吧-破解软件游戏资源分享\n● B站充电视频分享\n● 推个鸡场｜优质小而美机场推荐\n● 蜻蜓资源-破解软件VPN\n● 某咕咕机场测评\n● 免费白嫖福利社丨实用软件丨网站推荐丨破解资源\n\n参加互推: @pindaohutui123bot",
+          "time": "2026-12-18T12:00:06+08:00",
+          "title": "频道推荐互推",
+          "type": "telegram"
+        },
+        {
+          "category": "数码",
+          "day": "2026-12-18",
+          "hot": false,
+          "hour": "2026-12-18 11:00",
+          "id": "e30613c7543a8bfb1b16",
+          "image": "media/yxzbp/10359_1.webp",
+          "link": "https://t.me/yxzbp/10359",
+          "source": "yxzbp",
+          "source_name": "严选君综合福利社",
+          "summary": "━━━━━━━━━━━━━━━━━\n💡 亮点：iOS颜值天花板笔记APP，免费版够你写完整个大学\n\n📖 简介：\n苹果App Store编辑精选常客！输入学习/高数就能自动建标签分类，Markdown实时预览边写边排版，勾选清单、插入图片、手绘草图、指纹加密笔记全都安排，打字手感丝滑到上头。上课记笔记、囤灵感、写待办一网打尽，iPhone/iPad/Mac三端都有官方App，免费版核心功能全解锁，只有跨设备同步才要订阅，学生党单机党直接白嫖到底。\n\n🏷️ 标签：iOS笔记效率工具Markdown学生党\n\n🔗 👉 点击直达\n━━━━━━━━━━━━━━━━━\n@yxzbpTool",
+          "text": "━━━━━━━━━━━━━━━━━\n💡 亮点：iOS颜值天花板笔记APP，免费版够你写完整个大学\n\n📖 简介：\n苹果App Store编辑精选常客！输入学习/高数就能自动建标签分类，Markdown实时预览边写边排版，勾选清单、插入图片、手绘草图、指纹加密笔记全都安排，打字手感丝滑到上头。上课记笔记、囤灵感、写待办一网打尽，iPhone/iPad/Mac三端都有官方App，免费版核心功能全解锁，只有跨设备同步才要订阅，学生党单机党直接白嫖到底。\n\n🏷️ 标签：iOS笔记效率工具Markdown学生党\n\n🔗 👉 点击直达\n━━━━━━━━━━━━━━━━━\n@yxzbpTool",
+          "time": "2026-12-18T11:21:30+08:00",
+          "title": "🚀 Bear",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-18",
@@ -174835,17 +175043,49 @@
         }
       ],
       "name": "严选君综合福利社",
-      "seven_day_count": 23,
+      "seven_day_count": 25,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 4,
       "type": "telegram",
       "url": "https://t.me/yxzbp"
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-18T10:49:47+08:00",
+      "last_update": "2026-12-18T11:53:34+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-18",
+          "hot": false,
+          "hour": "2026-12-18 11:00",
+          "id": "6cbd61e1ae8a2154155f",
+          "image": "media/OneMillion_AI/6725_1.webp",
+          "link": "https://t.me/OneMillion_AI/6725",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "法国 AI 公司 Mistral 推出开放权重模型 Mistral 5 系列预览版，包含 Nano 和 Flash 两款。模型由 Mistral 与英伟达联合预训练，再由 Mistral 独立后训练。\n\n两款模型均支持图文输入、100 万 Token 上下文和三档推理强度。Nano 总参数 952 亿、每次推理仅调用 67 亿，单张 H100 或 H200 显卡即可运行。Flash 总参数 4221 亿、每次调用 241 亿，需 8 张 H100 或 2 张 B200 部署。\n\n在 Artificial Analysis 综合智力指数中，两款模型均跻身开源榜前五，Flash 和 Nano 分别拿下 40.4 分和 35.7 分。Flash 基本追平 DeepSeek V4.1 Flash（40.6 分），超过亚马逊 Amazon Ergo（38.0 分）。不过它仍落后于 Kimi K3.1 Pro（46.5 分）。\n\n在 Artificial Analysis 编程 Agent 榜上，Flash 得分 43.1，仍低于 DeepSeek V4.1 Flash 的 49.0。但在网络安全",
+          "text": "法国 AI 公司 Mistral 推出开放权重模型 Mistral 5 系列预览版，包含 Nano 和 Flash 两款。模型由 Mistral 与英伟达联合预训练，再由 Mistral 独立后训练。\n\n两款模型均支持图文输入、100 万 Token 上下文和三档推理强度。Nano 总参数 952 亿、每次推理仅调用 67 亿，单张 H100 或 H200 显卡即可运行。Flash 总参数 4221 亿、每次调用 241 亿，需 8 张 H100 或 2 张 B200 部署。\n\n在 Artificial Analysis 综合智力指数中，两款模型均跻身开源榜前五，Flash 和 Nano 分别拿下 40.4 分和 35.7 分。Flash 基本追平 DeepSeek V4.1 Flash（40.6 分），超过亚马逊 Amazon Ergo（38.0 分）。不过它仍落后于 Kimi K3.1 Pro（46.5 分）。\n\n在 Artificial Analysis 编程 Agent 榜上，Flash 得分 43.1，仍低于 DeepSeek V4.1 Flash 的 49.0。但在网络安全防御指数中，Flash 和 Nano 分别拿到 65 分和 64 分，单卡可跑的 Nano 追平了总参数 2.8 万亿的 Kimi K3.1 Pro。\n\n模型权重已在 Hugging Face 开放下载，并同步上线 Mistral API 和 OpenRouter。预览版 API 定价为 Nano 每百万 Token 输入 0.105 美元、输出 0.30 美元，Flash 输入 0.21 美元、输出 0.60 美元。\n\n两款模型采用修改版 MIT 协议，并非无门槛商用。年营收超 10 亿美元的企业，或拿权重对外提供模型托管服务，都必须向 Mistral 单独购买商业授权。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-18T11:53:34+08:00",
+          "title": "Mistral推出Mistral 5 Nano与Flash预览版：与英伟达联合预训练，百万Token输出最低0.3美元",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-18",
+          "hot": false,
+          "hour": "2026-12-18 11:00",
+          "id": "99a38aab34fd149adf4c",
+          "image": "media/OneMillion_AI/6724_1.webp",
+          "link": "https://t.me/OneMillion_AI/6724",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "计算机视觉平台 Roboflow 开源负责人 Piotr Skalski 放出实测视频。他把金属钥匙的两张照片交给 GPT-6.3 Astra 建模，随后 3D 打印出塑料钥匙并成功拧开锁芯。他感叹自己以后再也不敢往网上发钥匙照片。\n\n视频显示，他在 Codex 桌面端上传了同一把钥匙正反两面的手持近照。他只输入一句英文指令，让 GPT-6.3 Astra 在开源三维软件 Blender 里将其重建成可 3D 打印的模型。模型还原了钥匙柄上的「GJM」压字、杆身两侧的纵向导槽和一侧齿形。随后他用家用 3D 打印机打出绿色塑料钥匙，插进手持的欧标锁芯一拧，中段拨片顺畅转动。\n\n照片里没有放尺子或硬币，不少网友追问模型怎么知道真实尺寸。Piotr Skalski 在评论区回复称，模型认出了钥匙柄上印着的制造商名称。视频中可见柄上的「GJM」压字对应波兰五金品牌，依托标准钥匙胚规格，模型得以推算整把钥匙的真实尺寸。\n\n从演示画面看，这次成功还存在着不少局限性。输入的两张照片清晰平直，钥匙是常见的单侧开齿机械钥匙，开锁测试也在手中拆下的单独锁芯上完成，没有防盗门锁舌的实际阻力。Piotr Sk",
+          "text": "计算机视觉平台 Roboflow 开源负责人 Piotr Skalski 放出实测视频。他把金属钥匙的两张照片交给 GPT-6.3 Astra 建模，随后 3D 打印出塑料钥匙并成功拧开锁芯。他感叹自己以后再也不敢往网上发钥匙照片。\n\n视频显示，他在 Codex 桌面端上传了同一把钥匙正反两面的手持近照。他只输入一句英文指令，让 GPT-6.3 Astra 在开源三维软件 Blender 里将其重建成可 3D 打印的模型。模型还原了钥匙柄上的「GJM」压字、杆身两侧的纵向导槽和一侧齿形。随后他用家用 3D 打印机打出绿色塑料钥匙，插进手持的欧标锁芯一拧，中段拨片顺畅转动。\n\n照片里没有放尺子或硬币，不少网友追问模型怎么知道真实尺寸。Piotr Skalski 在评论区回复称，模型认出了钥匙柄上印着的制造商名称。视频中可见柄上的「GJM」压字对应波兰五金品牌，依托标准钥匙胚规格，模型得以推算整把钥匙的真实尺寸。\n\n从演示画面看，这次成功还存在着不少局限性。输入的两张照片清晰平直，钥匙是常见的单侧开齿机械钥匙，开锁测试也在手中拆下的单独锁芯上完成，没有防盗门锁舌的实际阻力。Piotr Skalski 也未说明是否一次打印成功，或中途调整过几版。\n\n靠照片配钥匙并非新技术，十年前锁匠和开源工具就能凭照片反推常见民用钥匙的齿深。但在 Piotr Skalski 看来，真正被改写的是门槛，过去需要懂锁具规格和三维建模，如今普通人靠一句话提示词加一台 3D 打印机就能上手。普通人的防护意识却不一定能立刻跟得上，就在当天，他公司里还有同事随手把钥匙照片发进了工作群。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-18T11:23:04+08:00",
+          "title": "只拍两张钥匙照片，开发者用GPT-6.3 Astra建模并3D打印出塑料钥匙拧开锁芯",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-18",
@@ -179556,7 +179796,7 @@
           "hot": true,
           "hour": "2026-12-04 11:00",
           "id": "effafd706c041f8e2e78",
-          "image": "media/OneMillion_AI/6360_1.webp",
+          "image": "",
           "link": "https://t.me/OneMillion_AI/6360",
           "source": "OneMillion_AI",
           "source_name": "动察Beating AI News",
@@ -179572,7 +179812,7 @@
           "hot": false,
           "hour": "2026-12-04 11:00",
           "id": "b006c580cf8ec1cfa483",
-          "image": "media/OneMillion_AI/6359_1.webp",
+          "image": "",
           "link": "https://t.me/OneMillion_AI/6359",
           "source": "OneMillion_AI",
           "source_name": "动察Beating AI News",
@@ -179588,7 +179828,7 @@
           "hot": false,
           "hour": "2026-12-04 11:00",
           "id": "16871be2152a647b3fb3",
-          "image": "media/OneMillion_AI/6358_1.webp",
+          "image": "",
           "link": "https://t.me/OneMillion_AI/6358",
           "source": "OneMillion_AI",
           "source_name": "动察Beating AI News",
@@ -183329,7 +183569,7 @@
         {
           "category": "科技",
           "day": "2026-11-20",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-20 23:00",
           "id": "278746ebe796c644230d",
           "image": "",
@@ -183585,7 +183825,7 @@
         {
           "category": "国际",
           "day": "2026-11-20",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-20 11:00",
           "id": "d7348558e9ece6758b0e",
           "image": "",
@@ -184145,7 +184385,7 @@
         {
           "category": "财经",
           "day": "2026-11-19",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-19 08:00",
           "id": "d239a3f38c87fcf2f85c",
           "image": "",
@@ -184225,7 +184465,7 @@
         {
           "category": "科技",
           "day": "2026-11-18",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-18 19:00",
           "id": "74b45f07203e4c17c4f7",
           "image": "",
@@ -184561,7 +184801,7 @@
         {
           "category": "科技",
           "day": "2026-11-18",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-18 11:00",
           "id": "e0b821f875612b11296c",
           "image": "",
@@ -192544,10 +192784,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 147,
+      "seven_day_count": 149,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 4,
+      "today_count": 6,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
