@@ -1,6 +1,62 @@
 {
   "messages": [
     {
+      "category": "影视",
+      "day": "2026-12-18",
+      "id": "trial-899f4c0c0b27bacb3f5e",
+      "image": "https://www.whats-on-netflix.com/wp-content/uploads/2026/12/the-december-breeze-renewed-for-season-2.jpg",
+      "link": "https://www.whats-on-netflix.com/news/the-december-breeze-part-2-netflix-renewal-confirmed/",
+      "section": "play",
+      "source": "whats-on-netflix",
+      "source_name": "What's on Netflix",
+      "summary": "Just two weeks after its global premiere, Netflix has officially confirmed that the hit Colombian period drama 'The December Breeze' will return for Part 2.",
+      "text": "Just two weeks after its global premiere, Netflix has officially confirmed that the hit Colombian period drama 'The December Breeze' will return for Part 2.",
+      "time": "2026-12-18T15:47:54+00:00",
+      "title": "Netflix Period Drama Series ‘The December Breeze’ Renewed for Season 2"
+    },
+    {
+      "category": "苹果数码",
+      "day": "2026-12-18",
+      "id": "trial-f8bd2f3a589721a5723a",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/10/apple-watch-series-12-siri-ai-watchos-27.jpg?quality=82&strip=all&w=1600",
+      "link": "https://9to5mac.com/2026/12/18/watchos-27s-new-siri-ai-is-an-upgrade-but-i-changed-this-one-setting/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "watchOS 27 launched this fall with Siri AI as a major tentpole feature. But for some Apple Watch users, myself included, the update came with one downside: Siri’s voice was on even in Silent Mode. Here’s how to fix that. more…",
+      "text": "watchOS 27 launched this fall with Siri AI as a major tentpole feature. But for some Apple Watch users, myself included, the update came with one downside: Siri’s voice was on even in Silent Mode. Here’s how to fix that. more…",
+      "time": "2026-12-18T15:37:47+00:00",
+      "title": "watchOS 27’s new Siri AI is an upgrade, but I changed this one setting"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2026-12-18",
+      "id": "trial-3be0ec5e95768b29912c",
+      "image": "",
+      "link": "https://www.appinn.com/immich/",
+      "section": "play",
+      "source": "appinn",
+      "source_name": "小众软件",
+      "summary": "2026年12月18日，就在刚刚，开源、自托管照片管理工具 Immich 迎来了 4.0 大版本更新。距离 3.0 发布刚刚过去5个月。 Immich 是目前非常流行的 Google Photos 替代品，可以部署在自己的 NAS、家庭服务器上，实现手机照片自动备份、人脸识别、AI 智能搜索、地图相",
+      "text": "2026年12月18日，就在刚刚，开源、自托管照片管理工具 Immich 迎来了 4.0 大版本更新。距离 3.0 发布刚刚过去5个月。 Immich 是目前非常流行的 Google Photos 替代品，可以部署在自己的 NAS、家庭服务器上，实现手机照片自动备份、人脸识别、AI 智能搜索、地图相",
+      "time": "2026-12-18T15:25:42+00:00",
+      "title": "Immich v4 发布，开源、高性能自托管相册，GitHub 收获 122k 星"
+    },
+    {
+      "category": "苹果数码",
+      "day": "2026-12-18",
+      "id": "trial-a7e51fa21d150bd0ba1e",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/11/app-icons-ios-27-3.jpg?quality=82&strip=all&w=1600",
+      "link": "https://9to5mac.com/2026/12/18/ios-27-3-adds-new-features-in-six-iphone-apps-details-here/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "iOS 27.3 is a big update for new iPhone features, including additions that span six built-in Apple apps. Here’s what’s new. more…",
+      "text": "iOS 27.3 is a big update for new iPhone features, including additions that span six built-in Apple apps. Here’s what’s new. more…",
+      "time": "2026-12-18T15:13:28+00:00",
+      "title": "iOS 27.3 adds new features in six iPhone apps, details here"
+    },
+    {
       "category": "苹果数码",
       "day": "2026-12-18",
       "id": "trial-edfcc3eb974fc88f0f6f",
@@ -55,6 +111,20 @@
       "text": "标签： 内测分享、网络工具、连接诊断、隐私安全\n\n备注： TestFlight常会限制加入名额，请尽快加入\n\n推荐： 新出的代理工具，可以尝试一下，交流群：@getreka_chat\n\n链接： 今日第6款软件 下载链接，mac版本下载\n\n群组： @Appshare_Group · 投稿",
       "time": "2026-12-18T14:38:35+00:00",
       "title": "标签： 内测分享、网络工具、连接诊断、隐私安全"
+    },
+    {
+      "category": "影视",
+      "day": "2026-12-18",
+      "id": "trial-e04e5efc2058424b8691",
+      "image": "https://www.whats-on-netflix.com/wp-content/uploads/2026/12/whats-new-on-netflix-uk-this-week-december-18-2026.jpg",
+      "link": "https://www.whats-on-netflix.com/whats-new/uk/brad-birds-sci-fi-epic-ray-gunn-leads-57-new-titles-on-netflix-uk/",
+      "section": "play",
+      "source": "whats-on-netflix",
+      "source_name": "What's on Netflix",
+      "summary": "Brad Bird's highly anticipated animated feature 'Ray Gunn' and Japan's intense new thriller 'Quiztopia' lead a massive week of new releases on Netflix UK.",
+      "text": "Brad Bird's highly anticipated animated feature 'Ray Gunn' and Japan's intense new thriller 'Quiztopia' lead a massive week of new releases on Netflix UK.",
+      "time": "2026-12-18T14:36:45+00:00",
+      "title": "Brad Bird’s Sci-Fi Epic ‘Ray Gunn’ Leads 57 New Titles on Netflix UK"
     },
     {
       "category": "苹果数码",

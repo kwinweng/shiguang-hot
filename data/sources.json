@@ -29962,10 +29962,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 146,
+      "seven_day_count": 138,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 23,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -33383,17 +33383,33 @@
         }
       ],
       "name": "竹新社",
-      "seven_day_count": 21,
+      "seven_day_count": 16,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/tnews365"
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-18T22:05:09+08:00",
+      "last_update": "2026-12-18T23:10:07+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-18",
+          "hot": false,
+          "hour": "2026-12-18 23:00",
+          "id": "2360778f6a0fae1f0d85",
+          "image": "media/FinanceNewsDaily/498039_1.webp",
+          "link": "https://t.me/FinanceNewsDaily/498039",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "美股费城半导体指数跌超3%，英伟达跌1.75%，博通跌1.27%，美光跌10.18%，英特尔跌4.32%，AMD跌2.80%，高通跌2.16%，台积电跌2.33%，阿斯麦ADR跌0.89%。",
+          "text": "美股费城半导体指数跌超3%，英伟达跌1.75%，博通跌1.27%，美光跌10.18%，英特尔跌4.32%，AMD跌2.80%，高通跌2.16%，台积电跌2.33%，阿斯麦ADR跌0.89%。",
+          "time": "2026-12-18T23:10:07+08:00",
+          "title": "美股费城半导体指数跌超3%，英伟达跌1.75%，博通跌1.27%，美光跌10.18%，英特尔跌4.32%，AMD跌2.80%，高通跌2.16%，台积电跌2.33%，阿斯麦A…",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-18",
@@ -83076,10 +83092,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 252,
+      "seven_day_count": 235,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 30,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
@@ -94721,10 +94737,10 @@
         }
       ],
       "name": "每日消费电子观察",
-      "seven_day_count": 91,
+      "seven_day_count": 86,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 17,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/CE_Observe"
     },
@@ -97634,7 +97650,7 @@
           "hot": false,
           "hour": "2026-12-04 23:00",
           "id": "6364c9cf4a654e71c264",
-          "image": "media/freechinese/113785_1.webp",
+          "image": "",
           "link": "https://t.me/freechinese/113785",
           "source": "freechinese",
           "source_name": "FREE 中文",
@@ -113838,17 +113854,33 @@
         }
       ],
       "name": "FREE 中文",
-      "seven_day_count": 84,
+      "seven_day_count": 79,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 13,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/freechinese"
     },
     {
       "id": "TimeHorizonX",
-      "last_update": "2026-12-18T14:03:23+08:00",
+      "last_update": "2026-12-18T23:10:51+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-18",
+          "hot": false,
+          "hour": "2026-12-18 23:00",
+          "id": "d63483b0bf65a27466db",
+          "image": "media/TimeHorizonX/2076_1.webp",
+          "link": "https://t.me/TimeHorizonX/2076",
+          "source": "TimeHorizonX",
+          "source_name": "Time经济观察",
+          "summary": "对日本出口占中国总出口的比重已经不到4%，回到了1963年的水平，峰值是上世纪80年代中期，走势与双边关系基本也是正相关",
+          "text": "对日本出口占中国总出口的比重已经不到4%，回到了1963年的水平，峰值是上世纪80年代中期，走势与双边关系基本也是正相关",
+          "time": "2026-12-18T23:10:51+08:00",
+          "title": "对日本出口占中国总出口的比重已经不到4%，回到了1963年的水平，峰值是上世纪80年代中期，走势与双边关系基本也是正相关",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-18",
@@ -116827,10 +116859,10 @@
         }
       ],
       "name": "Time经济观察",
-      "seven_day_count": 17,
+      "seven_day_count": 18,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 4,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/TimeHorizonX"
     },
@@ -135368,10 +135400,10 @@
         }
       ],
       "name": "敏感经济信息分享",
-      "seven_day_count": 122,
+      "seven_day_count": 111,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 19,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/pelosi3"
     },
@@ -146869,7 +146901,7 @@
       "seven_day_count": 32,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 5,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/shuangyunews_rss"
     },
@@ -146952,8 +146984,56 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-18T22:24:50+08:00",
+      "last_update": "2026-12-19T00:03:55+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-19",
+          "hot": false,
+          "hour": "2026-12-19 00:00",
+          "id": "7d997131cf8a6a4be180",
+          "image": "media/zaihuapd/45867_1.webp",
+          "link": "https://t.me/zaihuapd/45867",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "OpenAI 发布语音模型 GPT-Live-1.2，ChatGPT 可同时听、说、看，支持摄像头实时视频和手机屏幕共享。Plus、Pro、Business 和 Enterprise 用户默认使用该模型，视频与屏幕共享在 iOS 和 Android 上提供。\n\nFree 和 Go 用户默认使用 GPT-Live-1.2 Quip。开发者可在 API 中使用该模型及视频功能。ChatGPT 新增 15 种语音，总计 41 种。\n\nOpenAI\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "OpenAI 发布语音模型 GPT-Live-1.2，ChatGPT 可同时听、说、看，支持摄像头实时视频和手机屏幕共享。Plus、Pro、Business 和 Enterprise 用户默认使用该模型，视频与屏幕共享在 iOS 和 Android 上提供。\n\nFree 和 Go 用户默认使用 GPT-Live-1.2 Quip。开发者可在 API 中使用该模型及视频功能。ChatGPT 新增 15 种语音，总计 41 种。\n\nOpenAI\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-19T00:03:55+08:00",
+          "title": "🤖 OpenAI 发布 GPT-Live-1.2，ChatGPT 语音支持全双工实时视频",
+          "type": "telegram"
+        },
+        {
+          "category": "财经",
+          "day": "2026-12-18",
+          "hot": false,
+          "hour": "2026-12-18 23:00",
+          "id": "5d21d4777e8d0f980fe0",
+          "image": "media/zaihuapd/45866_1.webp",
+          "link": "https://t.me/zaihuapd/45866",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "谷歌在 Google AI Studio 和 Gemini API 上线 Gemini Helium 模型，免费层和付费层可用。付费标准档每百万 token 输入 1.5 美元、输出 7.5 美元（含思考 token）。\n\n该模型在 Gemini 4 Hydrogen 基础上提升速度和输出效率，上下文窗口为 100 万 token，新增 minimal 思考级别。\n\nAI Studio | AI Studio\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "谷歌在 Google AI Studio 和 Gemini API 上线 Gemini Helium 模型，免费层和付费层可用。付费标准档每百万 token 输入 1.5 美元、输出 7.5 美元（含思考 token）。\n\n该模型在 Gemini 4 Hydrogen 基础上提升速度和输出效率，上下文窗口为 100 万 token，新增 minimal 思考级别。\n\nAI Studio | AI Studio\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-18T23:49:51+08:00",
+          "title": "🤖 Gemini 4 Helium 在 Gemini App 和网页端灰度推送并取代 Hydrogen，API 输入每百万 token 1.5 美元",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-18",
+          "hot": false,
+          "hour": "2026-12-18 23:00",
+          "id": "b97db6dc36898db4dfb1",
+          "image": "media/zaihuapd/45865_1.webp",
+          "link": "https://t.me/zaihuapd/45865",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "🌙 Kimi 将发首款 Flash 模型，完成平头哥等国产芯片推理适配 据《晚点 LatePost》独家报道，月之暗面（Kimi）近期将发布首款轻量级 Flash 模型，目前已有体验版。该模型激活参数仅为旗舰 K3.1 Pro（总参数 2.8 万亿、激活参数 1040 亿）的几分之一，旨在对标 DeepSeek 同类模型的推理速度与低成本，并尽可能保留 K3 的核心能力。 新款 Flash 模型已完成阿里平头哥等国产芯片的推理适配，也可在英伟达 H 系列芯片上高效运行，从而腾出更多 B 系列算力用于训练下一代旗舰模型。…",
+          "text": "🌙 Kimi 将发首款 Flash 模型，完成平头哥等国产芯片推理适配 据《晚点 LatePost》独家报道，月之暗面（Kimi）近期将发布首款轻量级 Flash 模型，目前已有体验版。该模型激活参数仅为旗舰 K3.1 Pro（总参数 2.8 万亿、激活参数 1040 亿）的几分之一，旨在对标 DeepSeek 同类模型的推理速度与低成本，并尽可能保留 K3 的核心能力。 新款 Flash 模型已完成阿里平头哥等国产芯片的推理适配，也可在英伟达 H 系列芯片上高效运行，从而腾出更多 B 系列算力用于训练下一代旗舰模型。…",
+          "time": "2026-12-18T23:25:15+08:00",
+          "title": "🌙 Kimi 将发首款 Flash 模型，完成平头哥等国产芯片推理适配 据《晚点 LatePost》独家报道，月之暗面（Kimi）近期将发布首款轻量级 Flash 模型，目…",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-18",
@@ -170284,10 +170364,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 135,
+      "seven_day_count": 124,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 19,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -173878,10 +173958,10 @@
         }
       ],
       "name": "Newlearnerの自留地",
-      "seven_day_count": 22,
+      "seven_day_count": 21,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 4,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/NewlearnerChannel"
     },
@@ -176499,10 +176579,10 @@
         }
       ],
       "name": "严选君综合福利社",
-      "seven_day_count": 25,
+      "seven_day_count": 16,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 4,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/yxzbp"
     },
@@ -176529,7 +176609,7 @@
         {
           "category": "国际",
           "day": "2026-12-18",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-18 22:00",
           "id": "95564050a76c0eef7c8d",
           "image": "media/OneMillion_AI/6750_1.webp",
@@ -176641,7 +176721,7 @@
         {
           "category": "科技",
           "day": "2026-12-18",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-18 17:00",
           "id": "7dbe876999111f0bd687",
           "image": "media/OneMillion_AI/6739_1.webp",
@@ -194544,17 +194624,33 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 168,
+      "seven_day_count": 153,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 25,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
     {
       "id": "reorx_share",
-      "last_update": "2026-12-18T20:01:53+08:00",
+      "last_update": "2026-12-18T23:59:34+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-18",
+          "hot": false,
+          "hour": "2026-12-18 23:00",
+          "id": "ecdca4ed907f95f95e55",
+          "image": "",
+          "link": "https://t.me/reorx_share/7323",
+          "source": "reorx_share",
+          "source_name": "Reorx’s Forge",
+          "summary": "赶在睡前把 vibench 1.0 发布的工作都做完了，明天公布，先给大家看一下工作报告，所有任务都是在这一个 coordinator 长对话里完成的，跨度两天",
+          "text": "赶在睡前把 vibench 1.0 发布的工作都做完了，明天公布，先给大家看一下工作报告，所有任务都是在这一个 coordinator 长对话里完成的，跨度两天",
+          "time": "2026-12-18T23:59:34+08:00",
+          "title": "赶在睡前把 vibench 1.0 发布的工作都做完了，明天公布，先给大家看一下工作报告，所有任务都是在这一个 coordinator 长对话里完成的，跨度两天",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-18",
@@ -197296,7 +197392,7 @@
       "seven_day_count": 18,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/reorx_share"
     },
@@ -197796,7 +197892,7 @@
         }
       ],
       "name": "ChatGPT 精选",
-      "seven_day_count": 1,
+      "seven_day_count": 0,
       "stale_hours": 24.0,
       "status": "stale",
       "today_count": 0,
