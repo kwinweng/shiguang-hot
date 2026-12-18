@@ -14315,7 +14315,7 @@
         {
           "category": "科技",
           "day": "2026-11-21",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-21 05:00",
           "id": "c9aae4e44c89383da43b",
           "image": "",
@@ -33360,8 +33360,40 @@
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-18T18:45:10+08:00",
+      "last_update": "2026-12-18T19:55:08+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-18",
+          "hot": false,
+          "hour": "2026-12-18 19:00",
+          "id": "286dc1ed391e2e4fd7f8",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/498030",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "（新华社）",
+          "text": "（新华社）",
+          "time": "2026-12-18T19:55:08+08:00",
+          "title": "李强主持召开国务院常务会议，听取公立医院改革工作进展情况汇报，研究预算管理制度改革有关工作，部署防灾减灾救灾和安全生产工作",
+          "type": "telegram"
+        },
+        {
+          "category": "财经",
+          "day": "2026-12-18",
+          "hot": false,
+          "hour": "2026-12-18 19:00",
+          "id": "97e97ce5914a79afb1d2",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/498029",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "12月17日，中国证监会党委书记、主席吴清在北京召开座谈会，与部分上市公司负责人、证券基金机构专家深入交流，听取对当前资本市场和金融形势、深化资本市场投融资综合改革以及做好明年资本市场工作的意见建议。与会专家和企业家对资本市场改革发展稳定工作提出了具体建议，主要包括：持续完善资本市场稳市机制，加强输入性风险防范应对；推动健全各类中长期资金长周期考核机制，更好促进“长钱长投”；鼓励引导上市公司加大分红回购增持力度；持续深化再融资、并购重组改革，加快构建适配科技创新规律的直接融资服务体系；依法从严加强监管，保护中小投资者合法权益；等等。",
+          "text": "12月17日，中国证监会党委书记、主席吴清在北京召开座谈会，与部分上市公司负责人、证券基金机构专家深入交流，听取对当前资本市场和金融形势、深化资本市场投融资综合改革以及做好明年资本市场工作的意见建议。与会专家和企业家对资本市场改革发展稳定工作提出了具体建议，主要包括：持续完善资本市场稳市机制，加强输入性风险防范应对；推动健全各类中长期资金长周期考核机制，更好促进“长钱长投”；鼓励引导上市公司加大分红回购增持力度；持续深化再融资、并购重组改革，加快构建适配科技创新规律的直接融资服务体系；依法从严加强监管，保护中小投资者合法权益；等等。",
+          "time": "2026-12-18T19:10:06+08:00",
+          "title": "证监会：持续完善资本市场稳市机制，加强输入性风险防范应对",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-18",
@@ -51141,7 +51173,7 @@
         {
           "category": "财经",
           "day": "2026-11-20",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-20 08:00",
           "id": "706590f64a6f24429d88",
           "image": "",
@@ -51813,7 +51845,7 @@
         {
           "category": "科技",
           "day": "2026-11-19",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-19 18:00",
           "id": "2ed8840a6b70ceaf4497",
           "image": "",
@@ -82932,10 +82964,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 245,
+      "seven_day_count": 247,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 23,
+      "today_count": 25,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
@@ -83106,7 +83138,7 @@
         {
           "category": "数码",
           "day": "2026-12-18",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-18 12:00",
           "id": "737a520f193fb0d07a90",
           "image": "",
@@ -94506,8 +94538,24 @@
     },
     {
       "id": "freechinese",
-      "last_update": "2026-12-18T17:15:18+08:00",
+      "last_update": "2026-12-18T19:49:45+08:00",
       "messages": [
+        {
+          "category": "数码",
+          "day": "2026-12-18",
+          "hot": false,
+          "hour": "2026-12-18 19:00",
+          "id": "58c8c8ca163d223560c4",
+          "image": "",
+          "link": "https://t.me/freechinese/114025",
+          "source": "freechinese",
+          "source_name": "FREE 中文",
+          "summary": "当地时间 12 月 17 日，苹果更新了 Apple 支持页面，其中 Apple 账户新增针对中国大陆地区的 90 天换区等待限制。\n\n根据苹果官方支持页面，用户若要将 Apple 账户地区切换至中国大陆，需要绑定一个 +86 手机号码并通过短信验证码验证。成功切换后，必须等待 90 天才能再次更改账户所在地区（官方支持人员也无法缩短或跳过等待期）。",
+          "text": "当地时间 12 月 17 日，苹果更新了 Apple 支持页面，其中 Apple 账户新增针对中国大陆地区的 90 天换区等待限制。\n\n根据苹果官方支持页面，用户若要将 Apple 账户地区切换至中国大陆，需要绑定一个 +86 手机号码并通过短信验证码验证。成功切换后，必须等待 90 天才能再次更改账户所在地区（官方支持人员也无法缩短或跳过等待期）。",
+          "time": "2026-12-18T19:49:45+08:00",
+          "title": "苹果收紧 Apple 账户限制：中国大陆需绑定 +86 手机号、新增 90 天换区等待期",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-18",
@@ -113566,10 +113614,10 @@
         }
       ],
       "name": "FREE 中文",
-      "seven_day_count": 81,
+      "seven_day_count": 82,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 10,
+      "today_count": 11,
       "type": "telegram",
       "url": "https://t.me/freechinese"
     },
@@ -116564,8 +116612,24 @@
     },
     {
       "id": "pelosi3",
-      "last_update": "2026-12-18T18:47:41+08:00",
+      "last_update": "2026-12-18T19:13:46+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-18",
+          "hot": false,
+          "hour": "2026-12-18 19:00",
+          "id": "797f3f6f92da77cdc5ca",
+          "image": "",
+          "link": "https://t.me/pelosi3/30951",
+          "source": "pelosi3",
+          "source_name": "敏感经济信息分享",
+          "summary": "核聚变 C 项目总投资约 1000 亿，选址合肥，2027 年开年就要完成科技部最终立项并密集启动招标。不等 BEST 实验堆（2028 年才出阶段性结果）跑完了，直接提前开工抢跑，目标 2033–2034 年完成全部设备交付、冲商业发电，60%–80% 靠自筹和安徽省政府兜底。",
+          "text": "核聚变 C 项目总投资约 1000 亿，选址合肥，2027 年开年就要完成科技部最终立项并密集启动招标。不等 BEST 实验堆（2028 年才出阶段性结果）跑完了，直接提前开工抢跑，目标 2033–2034 年完成全部设备交付、冲商业发电，60%–80% 靠自筹和安徽省政府兜底。",
+          "time": "2026-12-18T19:13:46+08:00",
+          "title": "合肥这帮人，是真的敢押注",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-18",
@@ -124505,7 +124569,7 @@
         {
           "category": "财经",
           "day": "2026-11-20",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-20 08:00",
           "id": "b7de5f05ab9c878c61cb",
           "image": "",
@@ -124537,7 +124601,7 @@
         {
           "category": "财经",
           "day": "2026-11-19",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-19 22:00",
           "id": "bbcc518592352fca05c7",
           "image": "",
@@ -124617,7 +124681,7 @@
         {
           "category": "财经",
           "day": "2026-11-19",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-19 20:00",
           "id": "80f9cbda096c9c9492a4",
           "image": "",
@@ -124937,7 +125001,7 @@
         {
           "category": "财经",
           "day": "2026-11-19",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-19 08:00",
           "id": "e5357ea8226df6b8ead1",
           "image": "",
@@ -135048,10 +135112,10 @@
         }
       ],
       "name": "敏感经济信息分享",
-      "seven_day_count": 119,
+      "seven_day_count": 120,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 16,
+      "today_count": 17,
       "type": "telegram",
       "url": "https://t.me/pelosi3"
     },
@@ -146632,8 +146696,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-18T18:37:12+08:00",
+      "last_update": "2026-12-18T19:28:37+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-18",
+          "hot": false,
+          "hour": "2026-12-18 19:00",
+          "id": "f222b584c0e76ac6fbf1",
+          "image": "",
+          "link": "https://t.me/zaihuapd/45860",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "密码学研究者联名呼吁 🤖 Anthropic 与 🤖 OpenAI 开放模型用于漏洞研究 一批密码学研究者 12 月 11 日发表联名声明，呼吁 Anthropic 和 OpenAI 调整政策，在防范滥用的前提下向密码学界开放前沿模型，用于查找密码算法弱点。两家公司此前称 AI 已暴露部分常用密码学的缺陷，并限制模型用于相关安全研究。研究者说，攻击者可用其他模型寻找同样漏洞，限制防御方反而让攻击者占优。 cryptography-letter.ai 🌸 科技圈· 茶馆 · 投稿",
+          "text": "密码学研究者联名呼吁 🤖 Anthropic 与 🤖 OpenAI 开放模型用于漏洞研究 一批密码学研究者 12 月 11 日发表联名声明，呼吁 Anthropic 和 OpenAI 调整政策，在防范滥用的前提下向密码学界开放前沿模型，用于查找密码算法弱点。两家公司此前称 AI 已暴露部分常用密码学的缺陷，并限制模型用于相关安全研究。研究者说，攻击者可用其他模型寻找同样漏洞，限制防御方反而让攻击者占优。 cryptography-letter.ai 🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-18T19:28:37+08:00",
+          "title": "密码学研究者联名呼吁 🤖 Anthropic 与 🤖 OpenAI 开放模型用于漏洞研究 一批密码学研究者 12 月 11 日发表联名声明，呼吁 Anthropic 和 O…",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-18",
@@ -156413,7 +156493,7 @@
         {
           "category": "科技",
           "day": "2026-11-18",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-18 21:00",
           "id": "f9bbdf6fd5c50046aa03",
           "image": "",
@@ -169884,10 +169964,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 130,
+      "seven_day_count": 131,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 14,
+      "today_count": 15,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -184849,7 +184929,7 @@
         {
           "category": "科技",
           "day": "2026-11-20",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-20 23:00",
           "id": "278746ebe796c644230d",
           "image": "",
@@ -185105,7 +185185,7 @@
         {
           "category": "国际",
           "day": "2026-11-20",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-20 11:00",
           "id": "d7348558e9ece6758b0e",
           "image": "",
@@ -185697,7 +185777,7 @@
         {
           "category": "科技",
           "day": "2026-11-19",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-19 08:00",
           "id": "b670ccad2f89a6ffe906",
           "image": "",
@@ -185729,7 +185809,7 @@
         {
           "category": "科技",
           "day": "2026-11-18",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-18 19:00",
           "id": "217b6973016990b4c19d",
           "image": "",
@@ -185745,7 +185825,7 @@
         {
           "category": "科技",
           "day": "2026-11-18",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-18 19:00",
           "id": "74b45f07203e4c17c4f7",
           "image": "",
@@ -194073,8 +194153,24 @@
     },
     {
       "id": "reorx_share",
-      "last_update": "2026-12-18T16:28:54+08:00",
+      "last_update": "2026-12-18T20:01:53+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-18",
+          "hot": false,
+          "hour": "2026-12-18 20:00",
+          "id": "1439b058442188841ba6",
+          "image": "media/reorx_share/7322_1.webp",
+          "link": "https://t.me/reorx_share/7322",
+          "source": "reorx_share",
+          "source_name": "Reorx’s Forge",
+          "summary": "vibench",
+          "text": "vibench",
+          "time": "2026-12-18T20:01:53+08:00",
+          "title": "让 coordinator 协助分析自己 UI 的性能问题",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-18",
@@ -196797,10 +196893,10 @@
         }
       ],
       "name": "Reorx’s Forge",
-      "seven_day_count": 17,
+      "seven_day_count": 18,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 2,
       "type": "telegram",
       "url": "https://t.me/reorx_share"
     },
