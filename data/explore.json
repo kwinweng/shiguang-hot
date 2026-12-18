@@ -1,6 +1,76 @@
 {
   "messages": [
     {
+      "category": "影视",
+      "day": "2026-12-18",
+      "id": "trial-a34200bd52c0840be927",
+      "image": "https://www.whats-on-netflix.com/wp-content/uploads/2026/12/netflix-oscars-shortlist-2026.jpg",
+      "link": "https://www.whats-on-netflix.com/what-to-watch/every-netflix-movie-on-the-2027-oscar-shortlists-la-bola-negra-leads-14-mentions/",
+      "section": "play",
+      "source": "whats-on-netflix",
+      "source_name": "What's on Netflix",
+      "summary": "La Bola Negra, The Further Mis-Adventures of Cliff Booth, Possible Love, 14th and more are one step closer to Oscar nominations, and seven Netflix animated films are still in the hunt.",
+      "text": "La Bola Negra, The Further Mis-Adventures of Cliff Booth, Possible Love, 14th and more are one step closer to Oscar nominations, and seven Netflix animated films are still in the hunt.",
+      "time": "2026-12-18T18:05:03+00:00",
+      "title": "Every Netflix Movie on the 2027 Oscar Shortlists: ‘La Bola Negra’ Leads 14 Mentions"
+    },
+    {
+      "category": "影视",
+      "day": "2026-12-18",
+      "id": "trial-4e5e3ab28c8841a06780",
+      "image": "https://www.whats-on-netflix.com/wp-content/uploads/2026/12/leanne-not-returning-for-season-3-at-netflix.jpg",
+      "link": "https://www.whats-on-netflix.com/news/leanne-canceled-at-netflix-after-2-seasons-cbs-rescue/",
+      "section": "play",
+      "source": "whats-on-netflix",
+      "source_name": "What's on Netflix",
+      "summary": "There is some hope for the show's future, though. Warner Bros. Television is reportedly trying to move the Chuck Lorre sitcom over to its new corporate sibling.",
+      "text": "There is some hope for the show's future, though. Warner Bros. Television is reportedly trying to move the Chuck Lorre sitcom over to its new corporate sibling.",
+      "time": "2026-12-18T17:43:30+00:00",
+      "title": "‘Leanne’ Not Returning for Season 3 at Netflix"
+    },
+    {
+      "category": "苹果数码",
+      "day": "2026-12-18",
+      "id": "trial-04523c228afad0abcffa",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/08/grokbot.webp?w=1600",
+      "link": "https://9to5mac.com/2026/12/18/grok-bot-apple-carplay/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "Grok Bot now works with Apple CarPlay, a week after launching on Apple Watch . CarPlay support also means Grok Bot will now work with the new Apple HomeView. more…",
+      "text": "Grok Bot now works with Apple CarPlay, a week after launching on Apple Watch . CarPlay support also means Grok Bot will now work with the new Apple HomeView. more…",
+      "time": "2026-12-18T17:27:12+00:00",
+      "title": "Grok Bot comes to CarPlay a week after launching on Apple Watch"
+    },
+    {
+      "category": "苹果数码",
+      "day": "2026-12-18",
+      "id": "trial-80f0f6f2f6d06e5e258e",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/05/apple-tv-logo-ocean-sunset.jpg?quality=82&strip=all&w=1600",
+      "link": "https://9to5mac.com/2026/12/18/apple-tv-changes-release-schedule-next-week-for-three-big-finales/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "Apple TV has three hit shows airing season finales next week, and those new episodes will arrive two days earlier than usual. Here are the details. more…",
+      "text": "Apple TV has three hit shows airing season finales next week, and those new episodes will arrive two days earlier than usual. Here are the details. more…",
+      "time": "2026-12-18T17:23:47+00:00",
+      "title": "Apple TV changes release schedule next week for three big finales"
+    },
+    {
+      "category": "影视",
+      "day": "2026-12-18",
+      "id": "trial-f7297a664a00214ef805",
+      "image": "https://www.whats-on-netflix.com/wp-content/uploads/2026/12/donor-japanese-crime-thriller-february-2027.jpg",
+      "link": "https://www.whats-on-netflix.com/news/japanese-crime-thriller-donor-sets-february-2027-netflix-release-date/",
+      "section": "play",
+      "source": "whats-on-netflix",
+      "source_name": "What's on Netflix",
+      "summary": "Michihito Fujii returns to Netflix with a psychological crime thriller following a compromised detective investigating a series of gruesome mutilations.",
+      "text": "Michihito Fujii returns to Netflix with a psychological crime thriller following a compromised detective investigating a series of gruesome mutilations.",
+      "time": "2026-12-18T17:19:21+00:00",
+      "title": "Japanese Crime Thriller ‘DONOR’ Sets February 2027 Netflix Release Date"
+    },
+    {
       "category": "苹果数码",
       "day": "2026-12-18",
       "id": "trial-a714fdb7b2f9aa6d745d",
@@ -13,6 +83,20 @@
       "text": "9to5Mac Security Bite is exclusively brought to you by Mosyle, the only Apple Unified Platform . Making Apple devices work-ready and enterprise-safe is all we do. Our unique integrated approach to management and security combines state-of-the-art Apple-specific security solutions for fully automated Hardening & Compliance, Next Generation EDR, AI-powered Zero Trust, and exclusive Privilege Management with the most powerful and modern Apple MDM on the market. The result is a totally automated App",
       "time": "2026-12-18T16:44:40+00:00",
       "title": "Security Bite Podcast: Surveillance pricing, holiday scams, and what your data is worth, with Ironwall’s Ron Zayas (Part 2)"
+    },
+    {
+      "category": "影视",
+      "day": "2026-12-18",
+      "id": "trial-1f27376d87ce4487d05e",
+      "image": "https://www.whats-on-netflix.com/wp-content/uploads/2026/12/ray-gunn-costume.jpg",
+      "link": "https://www.whats-on-netflix.com/interviews/ray-gunn-netflix-bogart-inspiration/",
+      "section": "play",
+      "source": "whats-on-netflix",
+      "source_name": "What's on Netflix",
+      "summary": "Costume designer Neysa Bové on the gabardine trench coats, Columbo references and Bakelite radio knobs behind the film's subtle retro-futurism.",
+      "text": "Costume designer Neysa Bové on the gabardine trench coats, Columbo references and Bakelite radio knobs behind the film's subtle retro-futurism.",
+      "time": "2026-12-18T16:35:51+00:00",
+      "title": "How ‘Ray Gunn’s Costume Designer Turned Bogart’s Trench Coat and 1940s Radios Into Brad Bird’s Retro Future"
     },
     {
       "category": "苹果数码",

@@ -4,6 +4,54 @@
       "hour": "2026-12-19 01:00",
       "messages": [
         {
+          "category": "数码",
+          "day": "2026-12-19",
+          "hot": false,
+          "hour": "2026-12-19 01:00",
+          "id": "f460c4c63535aade2936",
+          "image": "media/AwesomeChatGPT/3285_1.webp",
+          "link": "https://t.me/AwesomeChatGPT/3285",
+          "source": "AwesomeChatGPT",
+          "source_name": "ChatGPT 精选",
+          "summary": "GitHub 上发现一个免费开源神器 Mirract，让 Windows 电脑也能直接投屏、操控 iPhone 和 iPad，无需越狱。\n支持 USB 有线和 AirPlay 无线投屏，手机画面、系统声音同步到电脑，还能用鼠标键盘反向操控手机。\n比较牛的是，支持多设备同时投屏、独立窗口、录屏直播、OBS 推流，甚至提供 HTTP API、Python SDK 和 MCP 接口，可以接入 AI Agent 实现自动化操作。\n所有投屏数据本地处理，无需云端中转，支持 Windows 10/11。",
+          "text": "GitHub 上发现一个免费开源神器 Mirract，让 Windows 电脑也能直接投屏、操控 iPhone 和 iPad，无需越狱。\n支持 USB 有线和 AirPlay 无线投屏，手机画面、系统声音同步到电脑，还能用鼠标键盘反向操控手机。\n比较牛的是，支持多设备同时投屏、独立窗口、录屏直播、OBS 推流，甚至提供 HTTP API、Python SDK 和 MCP 接口，可以接入 AI Agent 实现自动化操作。\n所有投屏数据本地处理，无需云端中转，支持 Windows 10/11。",
+          "time": "2026-12-19T01:34:33+08:00",
+          "title": "有人把苹果的「iPhone 镜像」功能搬到 Windows 上了",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-19",
+          "hot": false,
+          "hour": "2026-12-19 01:00",
+          "id": "0a8feed997fd9c186ace",
+          "image": "media/zaihuapd/45870_1.webp",
+          "link": "https://t.me/zaihuapd/45870",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "DeepSeek 开放 deepseek-flash-security 模型的 API 申请，要求企业实缴注册资本原则上不低于 1000 万元，审核通过后缴纳 10 万元保证金。调用价格与 deepseek-flash 相同，单账号总并发上限为 5000。\n\n申请须知称，申请方需说明如何落实实名制；出现账号外借、转售等违规，DeepSeek 有权扣除保证金或撤销许可。模型思维链已加密。\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "DeepSeek 开放 deepseek-flash-security 模型的 API 申请，要求企业实缴注册资本原则上不低于 1000 万元，审核通过后缴纳 10 万元保证金。调用价格与 deepseek-flash 相同，单账号总并发上限为 5000。\n\n申请须知称，申请方需说明如何落实实名制；出现账号外借、转售等违规，DeepSeek 有权扣除保证金或撤销许可。模型思维链已加密。\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-19T01:24:26+08:00",
+          "title": "🤖 DeepSeek 开放 Security 模型 API 申请，要求企业实缴注册资本不低于 1000 万元并缴 10 万元保证金",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-19",
+          "hot": false,
+          "hour": "2026-12-19 01:00",
+          "id": "c04c76924887cf55bae7",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/498042",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "微软计划到明年年底，用所谓”后量子加密”技术为其关键产品和服务加密。此前，公司设定的部署目标年份是2029年。“我们掌握着大量敏感数据，这正是我们如此严肃对待此事、并尽可能抢先布局的原因。”该公司Azure云部门的首席技术官兼副首席信息安全官马克·鲁西诺维奇（Mark Russinovich）表示，“我们认为这是不得不做的、关乎存亡的事情。”\n\n此前，亚马逊公司的云计算部门表示，其目标是到3月底前让自己旗下的服务全部采用后量子技术加密。",
+          "text": "微软计划到明年年底，用所谓”后量子加密”技术为其关键产品和服务加密。此前，公司设定的部署目标年份是2029年。“我们掌握着大量敏感数据，这正是我们如此严肃对待此事、并尽可能抢先布局的原因。”该公司Azure云部门的首席技术官兼副首席信息安全官马克·鲁西诺维奇（Mark Russinovich）表示，“我们认为这是不得不做的、关乎存亡的事情。”\n\n此前，亚马逊公司的云计算部门表示，其目标是到3月底前让自己旗下的服务全部采用后量子技术加密。",
+          "time": "2026-12-19T01:10:06+08:00",
+          "title": "微软加快防范AI辅助黑客攻击的步伐",
+          "type": "telegram"
+        },
+        {
           "category": "科技",
           "day": "2026-12-19",
           "hot": false,
@@ -809,7 +857,7 @@
         {
           "category": "科技",
           "day": "2026-12-18",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-18 18:00",
           "id": "32b3a8d015f31fcd9c35",
           "image": "media/OneMillion_AI/6744_1.webp",
@@ -74014,7 +74062,7 @@
         {
           "category": "科技",
           "day": "2026-11-21",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-21 05:00",
           "id": "c9aae4e44c89383da43b",
           "image": "",
@@ -74551,7 +74599,7 @@
         {
           "category": "科技",
           "day": "2026-11-20",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-20 23:00",
           "id": "278746ebe796c644230d",
           "image": "",
@@ -76483,7 +76531,7 @@
         {
           "category": "国际",
           "day": "2026-11-20",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-20 11:00",
           "id": "d7348558e9ece6758b0e",
           "image": "",
@@ -77202,7 +77250,7 @@
         {
           "category": "财经",
           "day": "2026-11-20",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-20 08:00",
           "id": "b7de5f05ab9c878c61cb",
           "image": "",
@@ -77378,7 +77426,7 @@
         {
           "category": "财经",
           "day": "2026-11-20",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-20 08:00",
           "id": "706590f64a6f24429d88",
           "image": "",
@@ -78047,7 +78095,7 @@
         {
           "category": "财经",
           "day": "2026-11-19",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-19 22:00",
           "id": "bbcc518592352fca05c7",
           "image": "",
@@ -78441,7 +78489,7 @@
         {
           "category": "财经",
           "day": "2026-11-19",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-19 20:00",
           "id": "80f9cbda096c9c9492a4",
           "image": "",
@@ -79698,7 +79746,7 @@
         {
           "category": "科技",
           "day": "2026-11-19",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-19 15:00",
           "id": "7d54908cf82c281a6ded",
           "image": "",
@@ -80300,7 +80348,7 @@
         {
           "category": "财经",
           "day": "2026-11-19",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-19 13:00",
           "id": "ecb659fe5516aa013570",
           "image": "",
@@ -80859,7 +80907,7 @@
         {
           "category": "国际",
           "day": "2026-11-19",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-19 10:00",
           "id": "10dc844f6ec22f952922",
           "image": "",
@@ -81157,7 +81205,7 @@
         {
           "category": "财经",
           "day": "2026-11-19",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-19 08:00",
           "id": "d239a3f38c87fcf2f85c",
           "image": "",
@@ -81301,7 +81349,7 @@
         {
           "category": "财经",
           "day": "2026-11-19",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-19 08:00",
           "id": "e5357ea8226df6b8ead1",
           "image": "",
@@ -81418,7 +81466,7 @@
         {
           "category": "科技",
           "day": "2026-11-19",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-19 07:00",
           "id": "eba3be065df2cbb9de8f",
           "image": "",
@@ -81603,7 +81651,7 @@
         {
           "category": "财经",
           "day": "2026-11-19",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-19 01:00",
           "id": "062ab7502d5d2aa6e3a9",
           "image": "",
@@ -200878,6 +200926,54 @@
   ],
   "messages": [
     {
+      "category": "数码",
+      "day": "2026-12-19",
+      "hot": false,
+      "hour": "2026-12-19 01:00",
+      "id": "f460c4c63535aade2936",
+      "image": "media/AwesomeChatGPT/3285_1.webp",
+      "link": "https://t.me/AwesomeChatGPT/3285",
+      "source": "AwesomeChatGPT",
+      "source_name": "ChatGPT 精选",
+      "summary": "GitHub 上发现一个免费开源神器 Mirract，让 Windows 电脑也能直接投屏、操控 iPhone 和 iPad，无需越狱。\n支持 USB 有线和 AirPlay 无线投屏，手机画面、系统声音同步到电脑，还能用鼠标键盘反向操控手机。\n比较牛的是，支持多设备同时投屏、独立窗口、录屏直播、OBS 推流，甚至提供 HTTP API、Python SDK 和 MCP 接口，可以接入 AI Agent 实现自动化操作。\n所有投屏数据本地处理，无需云端中转，支持 Windows 10/11。",
+      "text": "GitHub 上发现一个免费开源神器 Mirract，让 Windows 电脑也能直接投屏、操控 iPhone 和 iPad，无需越狱。\n支持 USB 有线和 AirPlay 无线投屏，手机画面、系统声音同步到电脑，还能用鼠标键盘反向操控手机。\n比较牛的是，支持多设备同时投屏、独立窗口、录屏直播、OBS 推流，甚至提供 HTTP API、Python SDK 和 MCP 接口，可以接入 AI Agent 实现自动化操作。\n所有投屏数据本地处理，无需云端中转，支持 Windows 10/11。",
+      "time": "2026-12-19T01:34:33+08:00",
+      "title": "有人把苹果的「iPhone 镜像」功能搬到 Windows 上了",
+      "type": "telegram"
+    },
+    {
+      "category": "科技",
+      "day": "2026-12-19",
+      "hot": false,
+      "hour": "2026-12-19 01:00",
+      "id": "0a8feed997fd9c186ace",
+      "image": "media/zaihuapd/45870_1.webp",
+      "link": "https://t.me/zaihuapd/45870",
+      "source": "zaihuapd",
+      "source_name": "在花科技圈",
+      "summary": "DeepSeek 开放 deepseek-flash-security 模型的 API 申请，要求企业实缴注册资本原则上不低于 1000 万元，审核通过后缴纳 10 万元保证金。调用价格与 deepseek-flash 相同，单账号总并发上限为 5000。\n\n申请须知称，申请方需说明如何落实实名制；出现账号外借、转售等违规，DeepSeek 有权扣除保证金或撤销许可。模型思维链已加密。\n\n🌸 科技圈· 茶馆 · 投稿",
+      "text": "DeepSeek 开放 deepseek-flash-security 模型的 API 申请，要求企业实缴注册资本原则上不低于 1000 万元，审核通过后缴纳 10 万元保证金。调用价格与 deepseek-flash 相同，单账号总并发上限为 5000。\n\n申请须知称，申请方需说明如何落实实名制；出现账号外借、转售等违规，DeepSeek 有权扣除保证金或撤销许可。模型思维链已加密。\n\n🌸 科技圈· 茶馆 · 投稿",
+      "time": "2026-12-19T01:24:26+08:00",
+      "title": "🤖 DeepSeek 开放 Security 模型 API 申请，要求企业实缴注册资本不低于 1000 万元并缴 10 万元保证金",
+      "type": "telegram"
+    },
+    {
+      "category": "科技",
+      "day": "2026-12-19",
+      "hot": false,
+      "hour": "2026-12-19 01:00",
+      "id": "c04c76924887cf55bae7",
+      "image": "",
+      "link": "https://t.me/FinanceNewsDaily/498042",
+      "source": "FinanceNewsDaily",
+      "source_name": "华尔街见闻·财经时讯",
+      "summary": "微软计划到明年年底，用所谓”后量子加密”技术为其关键产品和服务加密。此前，公司设定的部署目标年份是2029年。“我们掌握着大量敏感数据，这正是我们如此严肃对待此事、并尽可能抢先布局的原因。”该公司Azure云部门的首席技术官兼副首席信息安全官马克·鲁西诺维奇（Mark Russinovich）表示，“我们认为这是不得不做的、关乎存亡的事情。”\n\n此前，亚马逊公司的云计算部门表示，其目标是到3月底前让自己旗下的服务全部采用后量子技术加密。",
+      "text": "微软计划到明年年底，用所谓”后量子加密”技术为其关键产品和服务加密。此前，公司设定的部署目标年份是2029年。“我们掌握着大量敏感数据，这正是我们如此严肃对待此事、并尽可能抢先布局的原因。”该公司Azure云部门的首席技术官兼副首席信息安全官马克·鲁西诺维奇（Mark Russinovich）表示，“我们认为这是不得不做的、关乎存亡的事情。”\n\n此前，亚马逊公司的云计算部门表示，其目标是到3月底前让自己旗下的服务全部采用后量子技术加密。",
+      "time": "2026-12-19T01:10:06+08:00",
+      "title": "微软加快防范AI辅助黑客攻击的步伐",
+      "type": "telegram"
+    },
+    {
       "category": "科技",
       "day": "2026-12-19",
       "hot": false,
@@ -201648,7 +201744,7 @@
     {
       "category": "科技",
       "day": "2026-12-18",
-      "hot": false,
+      "hot": true,
       "hour": "2026-12-18 18:00",
       "id": "32b3a8d015f31fcd9c35",
       "image": "media/OneMillion_AI/6744_1.webp",
@@ -271968,7 +272064,7 @@
     {
       "category": "科技",
       "day": "2026-11-21",
-      "hot": false,
+      "hot": true,
       "hour": "2026-11-21 05:00",
       "id": "c9aae4e44c89383da43b",
       "image": "",
@@ -272480,7 +272576,7 @@
     {
       "category": "科技",
       "day": "2026-11-20",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-20 23:00",
       "id": "278746ebe796c644230d",
       "image": "",
@@ -274352,7 +274448,7 @@
     {
       "category": "国际",
       "day": "2026-11-20",
-      "hot": false,
+      "hot": true,
       "hour": "2026-11-20 11:00",
       "id": "d7348558e9ece6758b0e",
       "image": "",
@@ -275056,7 +275152,7 @@
     {
       "category": "财经",
       "day": "2026-11-20",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-20 08:00",
       "id": "b7de5f05ab9c878c61cb",
       "image": "",
@@ -275232,7 +275328,7 @@
     {
       "category": "财经",
       "day": "2026-11-20",
-      "hot": false,
+      "hot": true,
       "hour": "2026-11-20 08:00",
       "id": "706590f64a6f24429d88",
       "image": "",
@@ -275856,7 +275952,7 @@
     {
       "category": "财经",
       "day": "2026-11-19",
-      "hot": false,
+      "hot": true,
       "hour": "2026-11-19 22:00",
       "id": "bbcc518592352fca05c7",
       "image": "",
@@ -276240,7 +276336,7 @@
     {
       "category": "财经",
       "day": "2026-11-19",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-19 20:00",
       "id": "80f9cbda096c9c9492a4",
       "image": "",
@@ -277472,7 +277568,7 @@
     {
       "category": "科技",
       "day": "2026-11-19",
-      "hot": false,
+      "hot": true,
       "hour": "2026-11-19 15:00",
       "id": "7d54908cf82c281a6ded",
       "image": "",
@@ -278064,7 +278160,7 @@
     {
       "category": "财经",
       "day": "2026-11-19",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-19 13:00",
       "id": "ecb659fe5516aa013570",
       "image": "",
@@ -278608,7 +278704,7 @@
     {
       "category": "国际",
       "day": "2026-11-19",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-19 10:00",
       "id": "10dc844f6ec22f952922",
       "image": "",
@@ -278896,7 +278992,7 @@
     {
       "category": "财经",
       "day": "2026-11-19",
-      "hot": false,
+      "hot": true,
       "hour": "2026-11-19 08:00",
       "id": "d239a3f38c87fcf2f85c",
       "image": "",
@@ -279040,7 +279136,7 @@
     {
       "category": "财经",
       "day": "2026-11-19",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-19 08:00",
       "id": "e5357ea8226df6b8ead1",
       "image": "",
@@ -279152,7 +279248,7 @@
     {
       "category": "科技",
       "day": "2026-11-19",
-      "hot": false,
+      "hot": true,
       "hour": "2026-11-19 07:00",
       "id": "eba3be065df2cbb9de8f",
       "image": "",
@@ -279312,7 +279408,7 @@
     {
       "category": "财经",
       "day": "2026-11-19",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-19 01:00",
       "id": "062ab7502d5d2aa6e3a9",
       "image": "",
@@ -393599,5 +393695,5 @@
     }
   ],
   "sample": false,
-  "updated": "2026-12-19T01:05:17.954041+08:00"
+  "updated": "2026-12-19T02:05:16.778610+08:00"
 }
