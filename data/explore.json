@@ -1,6 +1,62 @@
 {
   "messages": [
     {
+      "category": "苹果数码",
+      "day": "2026-12-18",
+      "id": "trial-99dfbcc142726da5035f",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2025/10/apple-tv-tvos26-screensaver-01.jpg?quality=82&strip=all&w=1600",
+      "link": "https://9to5mac.com/2026/12/18/apple-tv-has-five-hit-shows-named-tvs-best-of-the-year/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "This week the Television Critics Association named its 20 best TV shows of the year, and Apple TV topped all other streamers and studios with five series making the list. more…",
+      "text": "This week the Television Critics Association named its 20 best TV shows of the year, and Apple TV topped all other streamers and studios with five series making the list. more…",
+      "time": "2026-12-18T19:58:53+00:00",
+      "title": "Apple TV has five hit shows named TV’s best of the year"
+    },
+    {
+      "category": "苹果数码",
+      "day": "2026-12-18",
+      "id": "trial-4f91e79004e7b99e0c73",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/12/channels-7-5-og.webp?w=1600",
+      "link": "https://9to5mac.com/2026/12/18/channels-7-5-dvr-iphone-duo-new-features/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "Channels is a powerful cord-cutting app that lets you watch, record, and organize your TV shows and movies. The Channels team recently announced several updates to the platform, including iPhone Duo optimization and more. more…",
+      "text": "Channels is a powerful cord-cutting app that lets you watch, record, and organize your TV shows and movies. The Channels team recently announced several updates to the platform, including iPhone Duo optimization and more. more…",
+      "time": "2026-12-18T19:45:46+00:00",
+      "title": "Channels cord-cutting app adds iPhone Duo support, much more"
+    },
+    {
+      "category": "苹果数码",
+      "day": "2026-12-18",
+      "id": "trial-3df3e53a71a1d9026bb4",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/12/bradley-1.jpg?quality=82&strip=all&w=1600",
+      "link": "https://9to5mac.com/2026/12/18/onvis-matter-thread-smart-plug-apple-home/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "If you’re looking to kick off your smart home in 2027, don’t start with a smart lock or a thermostat that requires a more complicated installation. Start with an easy-to-install smart plug. The Onvis S4AM is a new Matter over Thread smart plug that turns a lamp, fan, coffee pot, humidifier, etc., into something you can control from Apple Home, and it tracks how much power everything plugged into it is using. more…",
+      "text": "If you’re looking to kick off your smart home in 2027, don’t start with a smart lock or a thermostat that requires a more complicated installation. Start with an easy-to-install smart plug. The Onvis S4AM is a new Matter over Thread smart plug that turns a lamp, fan, coffee pot, humidifier, etc., into something you can control from Apple Home, and it tracks how much power everything plugged into it is using. more…",
+      "time": "2026-12-18T19:36:00+00:00",
+      "title": "HomeKit Weekly: Kick off your smart home in 2027 with the Onvis Matter smart plug"
+    },
+    {
+      "category": "苹果数码",
+      "day": "2026-12-18",
+      "id": "trial-ceb690c7e48ff32d5201",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/12/raycast-agents.jpg?quality=82&strip=all&w=1200",
+      "link": "https://9to5mac.com/2026/12/18/raycast-agents-mac-claude-code-codex/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "Raycast Agents is a new Mac app that lets you switch between Claude Code and Codex without starting a new conversation. The makers of the popular Spotlight alternative have released a separate Mac app for longer tasks. Meanwhile, Raycast for iOS added Clipboard History in the latest update. more…",
+      "text": "Raycast Agents is a new Mac app that lets you switch between Claude Code and Codex without starting a new conversation. The makers of the popular Spotlight alternative have released a separate Mac app for longer tasks. Meanwhile, Raycast for iOS added Clipboard History in the latest update. more…",
+      "time": "2026-12-18T19:24:24+00:00",
+      "title": "Raycast’s new Mac app works with the Claude or ChatGPT subscription you already have"
+    },
+    {
       "category": "软件与 App",
       "day": "2026-12-18",
       "id": "trial-b5d258761b0214586df5",

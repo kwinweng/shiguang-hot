@@ -389,6 +389,7 @@ html.app-fullscreen .app{bottom:auto;height:var(--app-h)}
 
 /* ===== 3. 左栏导航树（移动端隐藏；平板 768–1023 抽屉；桌面 ≥1024 左栏 232px）===== */
 .pane-nav{display:none;flex-direction:column;min-width:0;min-height:0;background:var(--nav-bg);border-right:1px solid var(--border);overflow:hidden}
+.mini-rail{display:none}
 .nav-top{flex:none;height:52px;padding:0 10px 0 14px;display:flex;align-items:center;justify-content:space-between;gap:6px;border-bottom:1px solid var(--border-soft)}
 .brand{height:34px;display:inline-flex;align-items:center;gap:8px;min-width:0;border:0;background:none;padding:0;cursor:pointer;color:var(--ink);-webkit-user-select:none;user-select:none}
 .brand-mark{width:24px;height:24px;border-radius:7px;flex:none;display:grid;place-items:center;background:var(--ink);color:var(--on-ink);font-size:13px;font-weight:700;line-height:1}
@@ -447,7 +448,7 @@ html.app-fullscreen .app{bottom:auto;height:var(--app-h)}
 .list-acts{display:flex;align-items:center;gap:12px;flex:none}
 .list-subbar{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:24px;padding:2px max(12px,var(--safe-right)) 5px max(14px,var(--safe-left));font-size:13px;line-height:18px;color:var(--ink-muted);font-variant-numeric:tabular-nums}
 .subbar-l{display:flex;align-items:baseline;gap:8px;min-width:0}
-.chname{margin:0;font-size:13px;line-height:18px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chname{flex:none;margin:0;font-size:13px;line-height:18px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .subbar-stat{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-muted)}
 .subbar-time{flex:none;white-space:nowrap;color:var(--ink-muted)}
 
@@ -1256,16 +1257,28 @@ html.app-fullscreen .health-view{bottom:auto;height:var(--app-h)}
 @media (min-width:600px){
   .sf-select{font-size:13.5px;padding:0 10px}
 }
-/* 档 4：平板双栏工作台（≥768px：中栏 320px + 右栏 1fr；左栏收进顶部抽屉一键呼出） */
+/* 档 4：中宽屏 / 平板三栏极窄导轨工作台（768–1023px：56px 导轨 + 弹性列表 260–320px + 右栏 1fr；完整源树保留抽屉一键呼出） */
 @media (min-width:768px){
-  .app{display:grid;grid-template-columns:320px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+  .app{display:grid;grid-template-columns:calc(56px + var(--safe-left)) clamp(260px,34vw,320px) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+  .mini-rail{display:flex;flex-direction:column;align-items:center;gap:4px;grid-column:1;grid-row:1;padding:calc(10px + var(--safe-top)) 4px calc(12px + var(--safe-bot)) calc(4px + var(--safe-left));background:var(--nav-bg);border-right:1px solid var(--border);overflow-y:auto;overflow-x:hidden;scrollbar-width:none;z-index:2}
+  .mini-rail::-webkit-scrollbar{display:none}
+  .rail-btn{position:relative;width:48px;min-width:44px;min-height:48px;padding:6px 2px;border:0;border-radius:10px;background:none;color:var(--ink-secondary);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;cursor:pointer;flex:none;transition:background-color var(--duration-fast) var(--ease-out),color var(--duration-fast) var(--ease-out)}
+  .rail-btn svg{width:19px;height:19px;flex:none}
+  .rail-lbl{font-size:11px;line-height:1.15;font-weight:500;letter-spacing:.01em;white-space:nowrap}
+  .rail-btn:hover{background:var(--surface-hover);color:var(--ink)}
+  .rail-btn.on,.rail-btn[aria-current="page"]{background:var(--nav-active);color:var(--accent)}
+  .rail-btn.on .rail-lbl,.rail-btn[aria-current="page"] .rail-lbl{font-weight:650}
+  .rail-btn.rail-subs{margin-top:auto}
   .pane-nav{display:flex;position:fixed;top:0;bottom:0;left:0;width:256px;z-index:24;transform:translateX(-105%);visibility:hidden;pointer-events:none;box-shadow:var(--shadow-float);transition:transform var(--duration-base) var(--ease-out),visibility 0s linear var(--duration-base)}
   .app.is-nav-drawer-open .pane-nav{transform:translateX(0);visibility:visible;pointer-events:auto;transition:transform var(--duration-base) var(--ease-out)}
   .app.is-nav-drawer-open .nav-backdrop{display:block;position:fixed;inset:0;z-index:23;background:var(--dim)}
-  .pane-list{grid-column:1;grid-row:1;border-right:1px solid var(--border);min-width:0}
-  .pane-reader{display:flex;flex-direction:column;grid-column:2;grid-row:1;position:relative;min-width:0;min-height:0;background:var(--reader-bg);overflow:hidden}
+  .pane-list{grid-column:2;grid-row:1;border-right:1px solid var(--border);min-width:0}
+  .pane-reader{display:flex;flex-direction:column;grid-column:3;grid-row:1;position:relative;min-width:0;min-height:0;background:var(--reader-bg);overflow:hidden}
+  .app.is-nav-collapsed{grid-template-columns:clamp(260px,34vw,320px) minmax(0,1fr)}
+  .app.is-nav-collapsed .mini-rail{display:none}
+  .app.is-nav-collapsed .pane-list{grid-column:1;grid-row:1}
+  .app.is-nav-collapsed .pane-reader{grid-column:2;grid-row:1}
   .tabbar{display:none}
-  .ch-bar,#platChips{display:none}
   .icon-btn.nav-expand-btn{display:grid}
   .theme-mob-btn,.settings-entry{display:none}
   .feed-root,.sub{padding:0 0 28px}
@@ -1273,19 +1286,19 @@ html.app-fullscreen .health-view{bottom:auto;height:var(--app-h)}
   .brief-back{display:none}
   /* 右栏原地书页阅读：非居中覆盖弹窗，不遮中栏列表与滚动位 */
   .article-view{position:absolute;inset:0;z-index:4;border-radius:0;border:0;box-shadow:none;background:var(--reader-bg)}
-  .article-bar{height:52px;padding:0 16px}
+  .article-bar{height:52px;padding:0 max(16px,var(--safe-right)) 0 16px}
   .art-fav-btn,.art-aa-btn{display:grid}
   .aa-scrim{display:none!important}
   .aa-popover{left:auto;right:16px;top:52px;bottom:auto;width:320px;border-radius:14px}
-  .article-body{padding:28px 36px 36px}
-  .d-dock{padding:8px 32px 12px}
+  .article-body{padding:28px 36px 56px}
+  .d-dock{padding:8px max(32px,var(--safe-right)) calc(var(--safe-bot) + 12px) 32px}
   .toc-fab,.toc-panel{right:28px}
   .toc-panel{width:320px}
   .img-fallback{height:184px}
   .article-body .cover,.article-body .b-img img{max-height:420px}
-  /* 沉浸阅读模式：隐藏左/中两栏全屏专注书页 */
+  /* 沉浸阅读模式：隐藏左/导轨/中栏全屏专注书页 */
   .app.is-immersive{grid-template-columns:minmax(0,1fr)!important}
-  .app.is-immersive .pane-nav,.app.is-immersive .pane-list,.app.is-immersive .pane-resizer{display:none}
+  .app.is-immersive .pane-nav,.app.is-immersive .mini-rail,.app.is-immersive .pane-list,.app.is-immersive .pane-resizer{display:none}
   .app.is-immersive .pane-reader{grid-column:1;grid-row:1}
   /* 右栏未选文章空态：今日导读 + 快捷键速查 */
   .reader-empty{display:flex;flex:1;min-height:0;overflow-y:auto;justify-content:center;padding:36px 40px 56px;background:var(--reader-bg)}
@@ -1332,19 +1345,24 @@ html.app-fullscreen .health-view{bottom:auto;height:var(--app-h)}
   .toast{bottom:84px}
 }
 /* 档 5：宽平板微调（≥960px） */
+@media (min-width:768px) and (max-width:860px){
+  .subbar-time{display:none}
+}
 @media (min-width:960px){
-  .article-body{padding:32px 44px 40px}
+  .article-body{padding:32px 44px 64px}
 }
 /* 档 6：桌面三栏阅读工作台（≥1024px：左栏 232px 可折叠 + 中栏 300–420px 可拖拽 + 右栏 1fr 书页） */
 @media (min-width:1024px){
   .app{grid-template-columns:var(--wb-nav-w) var(--wb-list-w) minmax(0,1fr)}
+  .mini-rail{display:none}
+  .ch-bar,#platChips{display:none}
   .aa-widths-row{display:block}
   .app.is-nav-collapsed{grid-template-columns:0px var(--wb-list-w) minmax(0,1fr)}
   .pane-nav{position:relative;top:auto;bottom:auto;left:auto;width:auto;z-index:2;transform:none;visibility:visible;pointer-events:auto;box-shadow:none;grid-column:1;grid-row:1;transition:none}
   .app.is-nav-collapsed .pane-nav{border-right:0;visibility:hidden;pointer-events:none}
   .app.is-nav-drawer-open .nav-backdrop{display:none}
-  .pane-list{grid-column:2;grid-row:1}
-  .pane-reader{grid-column:3;grid-row:1}
+  .pane-list,.app.is-nav-collapsed .pane-list{grid-column:2;grid-row:1}
+  .pane-reader,.app.is-nav-collapsed .pane-reader{grid-column:3;grid-row:1}
   .icon-btn.nav-expand-btn{display:none}
   .app.is-nav-collapsed .icon-btn.nav-expand-btn{display:grid}
   .pane-resizer{display:block;position:absolute;top:0;bottom:0;right:-4px;width:8px;z-index:12;cursor:col-resize}
