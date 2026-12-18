@@ -33392,8 +33392,24 @@
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-19T01:10:06+08:00",
+      "last_update": "2026-12-19T04:25:05+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-19",
+          "hot": false,
+          "hour": "2026-12-19 04:00",
+          "id": "d65898b703e2e26efc63",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/498043",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "法国政府采用预算草案，此前总理Lecornu通过了国会的多轮不信任投票",
+          "text": "法国政府采用预算草案，此前总理Lecornu通过了国会的多轮不信任投票",
+          "time": "2026-12-19T04:25:05+08:00",
+          "title": "法国政府采用预算草案，此前总理Lecornu通过了国会的多轮不信任投票",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-19",
@@ -52629,7 +52645,7 @@
         {
           "category": "财经",
           "day": "2026-11-19",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-19 04:00",
           "id": "6a18f1be8b8bfef03229",
           "image": "",
@@ -83140,10 +83156,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 238,
+      "seven_day_count": 239,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 3,
+      "today_count": 4,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },

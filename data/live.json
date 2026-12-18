@@ -1,6 +1,27 @@
 {
   "hours": [
     {
+      "hour": "2026-12-19 04:00",
+      "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-19",
+          "hot": false,
+          "hour": "2026-12-19 04:00",
+          "id": "d65898b703e2e26efc63",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/498043",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "法国政府采用预算草案，此前总理Lecornu通过了国会的多轮不信任投票",
+          "text": "法国政府采用预算草案，此前总理Lecornu通过了国会的多轮不信任投票",
+          "time": "2026-12-19T04:25:05+08:00",
+          "title": "法国政府采用预算草案，此前总理Lecornu通过了国会的多轮不信任投票",
+          "type": "telegram"
+        }
+      ]
+    },
+    {
       "hour": "2026-12-19 01:00",
       "messages": [
         {
@@ -81556,7 +81577,7 @@
         {
           "category": "财经",
           "day": "2026-11-19",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-19 04:00",
           "id": "6a18f1be8b8bfef03229",
           "image": "",
@@ -200926,6 +200947,22 @@
   ],
   "messages": [
     {
+      "category": "其他",
+      "day": "2026-12-19",
+      "hot": false,
+      "hour": "2026-12-19 04:00",
+      "id": "d65898b703e2e26efc63",
+      "image": "",
+      "link": "https://t.me/FinanceNewsDaily/498043",
+      "source": "FinanceNewsDaily",
+      "source_name": "华尔街见闻·财经时讯",
+      "summary": "法国政府采用预算草案，此前总理Lecornu通过了国会的多轮不信任投票",
+      "text": "法国政府采用预算草案，此前总理Lecornu通过了国会的多轮不信任投票",
+      "time": "2026-12-19T04:25:05+08:00",
+      "title": "法国政府采用预算草案，此前总理Lecornu通过了国会的多轮不信任投票",
+      "type": "telegram"
+    },
+    {
       "category": "数码",
       "day": "2026-12-19",
       "hot": false,
@@ -279328,7 +279365,7 @@
     {
       "category": "财经",
       "day": "2026-11-19",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-19 04:00",
       "id": "6a18f1be8b8bfef03229",
       "image": "",
@@ -393695,5 +393732,5 @@
     }
   ],
   "sample": false,
-  "updated": "2026-12-19T04:05:15.417576+08:00"
+  "updated": "2026-12-19T05:05:16.348387+08:00"
 }
