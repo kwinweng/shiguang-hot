@@ -489,9 +489,12 @@ class QMReaderPR1BrowserTests(unittest.TestCase):
         self.assertFalse(page.locator('#app').evaluate('el => el.classList.contains("is-nav-collapsed")'))
         self.assertAlmostEqual(page.locator('#paneNav').bounding_box()['width'], 232, delta=2)
 
-        # 平板 768×1024 双栏 + 顶部抽屉呼出/Esc 收起零断层
+        # 平板 768×1024：56px Mini Rail + 弹性中栏（260–320px）+ 右栏 + 顶部抽屉呼出/Esc 收起零断层
         tab_page, tab_errors, _ = self._open(768, 1024)
-        self.assertAlmostEqual(tab_page.locator('#paneList').bounding_box()['width'], 320, delta=2)
+        self.assertAlmostEqual(tab_page.locator('#miniRail').bounding_box()['width'], 56, delta=2)
+        tab_list_w = tab_page.locator('#paneList').bounding_box()['width']
+        self.assertGreaterEqual(tab_list_w, 259)
+        self.assertLessEqual(tab_list_w, 321)
         self.assertGreater(tab_page.locator('#readerPane').bounding_box()['width'], 400)
         self.assertFalse(tab_page.locator('.desk-nav [data-desk-view="blogger"]').is_visible())
         self.assertTrue(tab_page.locator('#btnExpandNav').is_visible())

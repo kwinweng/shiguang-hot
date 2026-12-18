@@ -90,6 +90,15 @@
     </div>
   </aside>
 
+  <!-- 中宽屏（768–1023px）常驻 56px 极窄图标导轨：一键直达 5 核心入口 -->
+  <nav class="mini-rail" id="miniRail" aria-label="快捷导航">
+    <button type="button" class="rail-btn" data-rail-view="brief" aria-label="简报" aria-current="false"><svg class="ico ico-brief" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg><span class="rail-lbl">简报</span></button>
+    <button type="button" class="rail-btn on" data-rail-view="channels" aria-label="资讯" aria-current="page"><svg class="ico ico-channel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg><span class="rail-lbl">资讯</span></button>
+    <button type="button" class="rail-btn" data-rail-view="blogger" aria-label="博主" aria-current="false"><svg class="ico ico-blogger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="rail-lbl">博主</span></button>
+    <button type="button" class="rail-btn" data-rail-view="favorites" aria-label="收藏" aria-current="false"><svg class="ico ico-fav" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span class="rail-lbl">收藏</span></button>
+    <a class="rail-btn rail-subs" id="railSubsBtn" href="#/subscriptions" data-rail-action="subs" aria-label="订阅" aria-current="false"><svg class="ico ico-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg><span class="rail-lbl">订阅</span></a>
+  </nav>
+
   <!-- 中栏：紧凑无重卡列表流（桌面默认 344px、300–420px 可拖拽；手机单列全宽） -->
   <section class="pane-list" id="paneList" aria-label="资讯列表">
     <div class="pane-resizer" id="paneResizer" role="separator" aria-orientation="vertical" aria-label="拖拽调整列表栏宽度" aria-valuemin="300" aria-valuemax="420" aria-valuenow="344" tabindex="0"></div>
