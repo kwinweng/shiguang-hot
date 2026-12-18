@@ -153,8 +153,10 @@ class SchemeMPr1BrowserTests(unittest.TestCase):
                         self.assertAlmostEqual(row_box['width'], 343.0, delta=3.0)
                         self.assertTrue(page.locator('#readerPane').is_visible())
                     elif w >= 768:
-                        # 平板 768–1023：双栏（中栏 320px + 右栏 1fr）+ 顶部抽屉按钮
-                        self.assertAlmostEqual(row_box['width'], 319.0, delta=3.0)
+                        # 中宽屏 768–1023：56px Mini Rail + 弹性中栏（260–320px）+ 右栏 1fr + 顶部抽屉按钮
+                        self.assertAlmostEqual(page.locator('#miniRail').bounding_box()['width'], 56.0, delta=2.0)
+                        self.assertGreaterEqual(row_box['width'], 258.0)
+                        self.assertLessEqual(row_box['width'], 321.0)
                         self.assertTrue(page.locator('#btnExpandNav').is_visible())
                         self.assertTrue(page.locator('#readerPane').is_visible())
                     else:

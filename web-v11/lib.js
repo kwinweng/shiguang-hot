@@ -2313,6 +2313,43 @@
     return false;
   }
 
+  function articleBelongsToStream(item, target) {
+    if (!item || !target || !target.view) return false;
+    const view = target.view;
+    if (view === 'channels') {
+      if (item.kind === 'post') return false;
+      const targetCh = target.channel === 'world' ? 'current' : (target.channel || '');
+      if (!targetCh) return true;
+      const itemCh = item.channel === 'world' ? 'current' : (item.channel || '');
+      return itemCh === targetCh;
+    }
+    if (view === 'blogger') {
+      if (item.kind !== 'post') return false;
+      const targetPlat = target.platform || 'all';
+      const itemPlat = item.blogger?.platform || '';
+      if (targetPlat !== 'all' && itemPlat !== targetPlat) return false;
+      if (target.person) return (item.blogger?.handle || '') === target.person;
+      return true;
+    }
+    if (view === 'favorites') {
+      if (typeof target.isFavorite === 'boolean') return target.isFavorite;
+      if (target.favoriteIds && typeof target.favoriteIds.has === 'function') {
+        return Boolean(item.id && target.favoriteIds.has(item.id));
+      }
+      if (Array.isArray(target.favoriteIds)) {
+        return Boolean(item.id && target.favoriteIds.includes(item.id));
+      }
+      return false;
+    }
+    return false;
+  }
+  function shouldClearDetailOnStreamSwitch(opts = {}) {
+    const {isSplitPane, articleOpen, item, target, reason = 'user_switch'} = opts || {};
+    if (!isSplitPane || !articleOpen) return false;
+    if (reason === 'refresh' || reason === 'read_filter' || reason === 'mark_read') return false;
+    return !articleBelongsToStream(item, target);
+  }
+
   const Lib = {TZ, NO_SUMMARY, NO_BODY, BODY_PENDING, HOT_FAIL, esc, beijingDate, fmtTime, fmtListTime, fmtWhen, fmtFull, dayLabel, fmtDay, fmtRefreshed, fmtN, display, articleBlocks, isWebNews, thumbOk, coverOk, tinyImage, imageSize, rememberImageSize, sourceTone, excerpt, setSourcePlatforms,
     CHANNEL_ICONS, channelIconKey, channelIcon, PLATFORM_ICONS, platformKey, platformIcon, SHUHEI_CHARS, shuheiOk, shClass, ICON_PATHS, avatarTone,
     tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, isBloggerForward, postQuote, refsHTML, linkify, safeHttpUrl, strictHttpUrl, PREVIEW_BLOGS, isPreviewBlog, splitTitleText, forwardChainHTML, bloggerName, bloggerFaceHTML, platformStaleNote, postDetailHTML, blocksHTML, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, bloggerPlatformLabel, channelName, emptyStateHTML, endHintHTML, LIST_END, comparePosts, xCommentsHTML, hotCommentHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry, firstDetailImageUrl, postDetailMediaPlan, newsDetailMediaPlan, filterBlogDetailMedia, isPrefetchableImageUrl, visibleLength, TOC_MIN_CHARS, TOC_MIN_HEADINGS, buildTocEntries, calcTocScrollTop, resolveActiveTocIndex,
@@ -2322,7 +2359,7 @@
     READER_PREFS_KEY, READER_THEMES, READER_FONTS, READER_LINE_HEIGHTS, READER_COL_WIDTHS, READER_FONT_SIZE_MIN, READER_FONT_SIZE_MAX, READER_CHARS_PER_MIN, DEFAULT_READER_PREFS, clampReaderFontSize, sanitizeReaderPrefs, parseReaderPrefs, loadReaderPrefs, saveReaderPrefs,
     WORKBENCH_KEY, LIST_WIDTH_MIN, LIST_WIDTH_MAX, LIST_WIDTH_DEF, clampListWidth, sanitizeWorkbenchPrefs, loadWorkbenchPrefs, saveWorkbenchPrefs,
     READ_IDS_KEY, LEGACY_READ_KEY, READ_IDS_MAX, isValidReadId, normalizeReadIds, parseReadIds, loadReadIds, saveReadIds, addReadIds, undoReadIds,
-    formatNumberComma, readingStats, originalSubtitleOf, resolveStandaloneOriginal, hasStandaloneOriginalBody, articleOriginalHTML, ORIG_REF_RE, validOrigRef, itemOrigRef, hasArticleOriginal, countBlockTextSlots, buildOrigRenderModel, formatArticlePlainText, readerGreeting, selectGuideItems, isEditableTarget};
+    formatNumberComma, readingStats, originalSubtitleOf, resolveStandaloneOriginal, hasStandaloneOriginalBody, articleOriginalHTML, ORIG_REF_RE, validOrigRef, itemOrigRef, hasArticleOriginal, countBlockTextSlots, buildOrigRenderModel, formatArticlePlainText, readerGreeting, selectGuideItems, isEditableTarget, articleBelongsToStream, shouldClearDetailOnStreamSwitch};
   if (typeof module !== 'undefined' && module.exports) module.exports = Lib;
   else root.RebangLib = Lib;
 })(typeof window !== 'undefined' ? window : globalThis);

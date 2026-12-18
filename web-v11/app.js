@@ -1615,7 +1615,7 @@
       $('#top').classList.toggle('channel-compact', !!section && top - section.getBoundingClientRect().top >= 24);
     });
   }
-  function jumpChannel(i, dir) {
+  function jumpChannel(i, dir, opts = {}) {
     const cs = channels(), root = $('#channelRoot');
     if (i < 0 || i >= cs.length) { toast(i < 0 ? '已经是第一个频道。' : '已经是最后一个频道。'); return false; }
     chRevealed.add(cs[i].slug); gateChannels();
@@ -1623,6 +1623,7 @@
     pinTo(root, sec, chStickyH());
     curCh = i; root.dataset.cur = cs[i].slug;
     updateTopName(); spyChannels();
+    if (opts && opts.userSwitch) syncDetailOnStreamSwitch({view: 'channels', channel: cs[i].slug}, 'user_switch');
     slideIn(sec, dir);
     return true;
   }
@@ -1798,20 +1799,28 @@
       updateBlFoot(feed);
     }
   }
-  function pickPlat(id, scrollTop = 0) {
+  function pickPlat(id, scrollTop = 0, opts = {}) {
     if (id !== 'all' && !platOf(id)) return;
-    if (plat === id && !person) return;
+    if (plat === id && !person) {
+      syncDetailOnStreamSwitch({view: 'blogger', platform: id, person: null}, opts.reason || 'user_switch');
+      return;
+    }
     openSeq++;   // 换筛选：在途的正文打开作废（不动 navSeq，深链的地址栏照常收回）
     plat = id; person = null; blProfileBack = null;
+    syncDetailOnStreamSwitch({view: 'blogger', platform: id, person: null}, opts.reason || 'user_switch');
     renderBloggers(scrollTop);
   }
-  function pickPerson(id, handle) {
+  function pickPerson(id, handle, opts = {}) {
     if (!platOf(id)) return;
-    if (handle == null) { pickPlat(id); return; }
-    if (plat === id && person === handle) return;
+    if (handle == null) { pickPlat(id, 0, opts); return; }
+    if (plat === id && person === handle) {
+      syncDetailOnStreamSwitch({view: 'blogger', platform: id, person: handle}, opts.reason || 'user_switch');
+      return;
+    }
     openSeq++;
     if (!person) blProfileBack = {plat, scrollTop: $('#view-blogger .sub').scrollTop};
     plat = id; person = handle;
+    syncDetailOnStreamSwitch({view: 'blogger', platform: id, person: handle}, opts.reason || 'user_switch');
     renderBloggers();
   }
   function leaveBlProfile() {
@@ -2014,11 +2023,52 @@
     return mounted[name];
   }
   function currentView() { const v = $$('.view').find(el => el.classList.contains('on')); return v ? v.id.replace('view-', '') : 'channels'; }
+  function syncMiniRail(activeView = currentView()) {
+    const dialog = $('#healthView');
+    const subsOpen = Boolean(dialog && dialog.open && dialog.dataset.page === 'subs');
+    $$('#miniRail [data-rail-view]').forEach(b => {
+      const on = !subsOpen && b.dataset.railView === activeView;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-current', on ? 'page' : 'false');
+    });
+    const subsBtn = $('#railSubsBtn');
+    if (subsBtn) {
+      subsBtn.classList.toggle('on', subsOpen);
+      subsBtn.setAttribute('aria-current', subsOpen ? 'page' : 'false');
+    }
+  }
+  function syncDetailOnStreamSwitch(overrides = {}, reason = 'user_switch') {
+    if (!articleOpen) return false;
+    const view = overrides.view !== undefined ? overrides.view : currentView();
+    const channel = overrides.channel !== undefined ? overrides.channel : (channels()[curCh]?.slug || '');
+    const platform = overrides.platform !== undefined ? overrides.platform : plat;
+    const targetPerson = overrides.person !== undefined ? overrides.person : person;
+    const it = artItem || (articleId ? items.get(articleId) : null);
+    const target = {
+      view,
+      channel,
+      platform,
+      person: targetPerson,
+      isFavorite: view === 'favorites' ? safeIsFav(it?.id || articleId) : undefined,
+    };
+    if (L.shouldClearDetailOnStreamSwitch({
+      isSplitPane: isWideWorkbench(),
+      articleOpen,
+      item: it,
+      target,
+      reason,
+    })) {
+      closeArticle({skipRestore: true, replaceHash: true});
+      return true;
+    }
+    return false;
+  }
   function showView(name, keepArticle) {
     const prev = currentView();
     $$('.view').forEach(v => v.classList.toggle('on', v.id === 'view-' + name));
     $$('.tabbar button').forEach(b => { b.classList.toggle('on', b.dataset.view === name); b.setAttribute('aria-current', b.dataset.view === name ? 'page' : 'false'); });
     $$('.desk-nav button').forEach(b => { b.classList.toggle('on', b.dataset.deskView === name); b.setAttribute('aria-current', b.dataset.deskView === name ? 'page' : 'false'); });
+    syncMiniRail(name);
     $('#app').dataset.tab = name;
     setNavDrawer(false);
     updateTopName();
@@ -2036,7 +2086,10 @@
     if (name === 'favorites') mountFeature(name);
     if (name === 'brief') mountFeature(name);
     syncWorkbenchUnread();
-    if (!keepArticle) closeArticle({skipRestore: true});   // 切页关闭正文时不倒回旧视图
+    if (!keepArticle) {
+      if (isWideWorkbench()) syncDetailOnStreamSwitch({view: name}, 'user_switch');
+      else closeArticle({skipRestore: true});   // 切页关闭正文时不倒回旧视图
+    }
   }
 
   /* ---------- 正文（整页）与返回原位 ---------- */
@@ -3185,7 +3238,7 @@
     if (!opts.refreshing) saveRecentItem(it);
     renderNav();
     queueNextFirstImagePrefetch(body, articleGen);
-    if (opts.replaceHash || (opts.replace && history.state && history.state.article)) history.replaceState({article: id}, '', L.itemHash(id));
+    if (opts.replaceHash || (history.state && history.state.article && (opts.replace || history.state.article === id))) history.replaceState({article: id}, '', L.itemHash(id));
     else if (!opts.fromPop) history.pushState({article: id}, '', L.itemHash(id));
     return true;
   }
@@ -3202,6 +3255,7 @@
     resetArticleOrigState();
     syncLangToggleUI(false);
     articleOpen = false; articleId = null; artItem = null; articleGen++;
+    syncSelectedRow(null);
     closeSheet();
     $('#articleView').classList.remove('on');
     $('#articleView').style.transition = '';
@@ -3214,7 +3268,11 @@
     }
     if (!opts.skipRestore) restoreScroll(returnState);
     if (!opts.fromPop) {
-      if (history.state && history.state.article) history.back();
+      if (opts.replaceHash) {
+        if (L.parseItemHash(location.hash) || (history.state && history.state.article)) {
+          history.replaceState({home: true}, '', location.pathname + location.search);
+        }
+      } else if (history.state && history.state.article) history.back();
       else if (L.parseItemHash(location.hash)) history.replaceState({home: true}, '', location.pathname + location.search);
     }
   }
@@ -3344,6 +3402,7 @@
     body.scrollTop = 0;
     if (page === 'subs') { setPanelTitle('订阅管理'); renderSubs(); }
     else { ++healthLoad; healthSnapshot = null; subFilter = 'all'; setPanelTitle('设置'); $('#healthStamp').hidden = true; body.innerHTML = settingsHTML(); }
+    syncMiniRail();
   }
   function openHealth() { openPanel('subs'); }
   function closePanel() {
@@ -3351,6 +3410,7 @@
     if (dialog.open) dialog.close();
     if (dialog.dataset.page === 'subs') $('#healthBody').replaceChildren();
     ++healthLoad; healthSnapshot = null; subFilter = 'all';
+    syncMiniRail();
   }
   function leaveHealth() {
     if (history.state && history.state.panel) history.back();
@@ -4181,6 +4241,18 @@
       if (b.dataset.deskView === 'brief') { openBrief(); return; }
       onTab(b.dataset.deskView);
     }));
+    // 中宽屏 56px 图标导轨 5 入口（简报 / 资讯 / 博主 / 收藏 / 订阅）
+    $$('#miniRail [data-rail-view]').forEach(b => b.addEventListener('click', () => {
+      if (b.dataset.railView === 'brief') { openBrief(); return; }
+      onTab(b.dataset.railView);
+    }));
+    const railSubsBtn = $('#railSubsBtn');
+    if (railSubsBtn) railSubsBtn.addEventListener('click', e => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      setNavDrawer(false);
+      openPanel('subs');
+    });
     // v2 主题快捷切（浅色 / 护眼 / 深色）、左栏折叠/展开与平板抽屉、中栏 300–420px 拖拽调宽、最新/未读切换与全标已读
     ['#btnTheme', '#btnThemeMob'].forEach(sel => { const b = $(sel); if (b) b.addEventListener('click', cycleTheme); });
     const btnCollapseNav = $('#btnCollapseNav');
@@ -4248,11 +4320,21 @@
     if (navChTree) navChTree.addEventListener('click', e => {
       const b = e.target.closest('[data-nav-ch]');
       if (!b) return;
-      const i = channels().findIndex(c => c.slug === b.dataset.navCh);
+      const slug = b.dataset.navCh;
+      const i = channels().findIndex(c => c.slug === slug);
       if (i < 0) return;
-      showView('channels', isWideWorkbench());
-      if (i !== curCh) jumpChannel(i, i > curCh ? 1 : -1);
-      else { const sec = hostOf(b.dataset.navCh); if (sec) pinTo($('#channelRoot'), sec, chStickyH()); }
+      if (isWideWorkbench()) {
+        showView('channels', true);
+        if (i !== curCh) jumpChannel(i, i > curCh ? 1 : -1, {userSwitch: true});
+        else {
+          syncDetailOnStreamSwitch({view: 'channels', channel: slug}, 'user_switch');
+          const sec = hostOf(slug); if (sec) pinTo($('#channelRoot'), sec, chStickyH());
+        }
+      } else {
+        showView('channels');
+        if (i !== curCh) jumpChannel(i, i > curCh ? 1 : -1);
+        else { const sec = hostOf(slug); if (sec) pinTo($('#channelRoot'), sec, chStickyH()); }
+      }
       setNavDrawer(false);
     });
     const navBlTree = $('#navBloggerTree');
@@ -4260,7 +4342,12 @@
       const b = e.target.closest('[data-nav-plat]');
       if (!b) return;
       const targetPlat = b.dataset.navPlat;
-      showView('blogger', isWideWorkbench());
+      if (isWideWorkbench()) {
+        showView('blogger', true);
+        syncDetailOnStreamSwitch({view: 'blogger', platform: targetPlat, person: null}, 'user_switch');
+      } else {
+        showView('blogger');
+      }
       setNavDrawer(false);
       await ensureBloggers();
       if (platOf(targetPlat)) pickPlat(targetPlat);
@@ -4371,11 +4458,21 @@
     const chBar = $('#chBar');
     if (chBar) chBar.addEventListener('click', e => {
       const b = e.target.closest('[data-ch-pill]'); if (!b) return;
-      const i = channels().findIndex(c => c.slug === b.dataset.chPill);
+      const slug = b.dataset.chPill;
+      const i = channels().findIndex(c => c.slug === slug);
       if (i < 0) return;
-      showView('channels');
-      if (i !== curCh) jumpChannel(i, i > curCh ? 1 : -1);
-      else { const sec = hostOf(b.dataset.chPill); if (sec) pinTo($('#channelRoot'), sec, chStickyH()); }
+      if (isWideWorkbench()) {
+        showView('channels', true);
+        if (i !== curCh) jumpChannel(i, i > curCh ? 1 : -1, {userSwitch: true});
+        else {
+          syncDetailOnStreamSwitch({view: 'channels', channel: slug}, 'user_switch');
+          const sec = hostOf(slug); if (sec) pinTo($('#channelRoot'), sec, chStickyH());
+        }
+      } else {
+        showView('channels');
+        if (i !== curCh) jumpChannel(i, i > curCh ? 1 : -1);
+        else { const sec = hostOf(slug); if (sec) pinTo($('#channelRoot'), sec, chStickyH()); }
+      }
     });
     document.addEventListener('keydown', e => {
       // Esc 分层关闭优先级：Aa/更多菜单/弹层 → 灯箱 → 搜索面板 → 长文目录 → 沉浸阅读 → 平板抽屉 → 正文/简报
