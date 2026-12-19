@@ -184,8 +184,10 @@ class Translator:
         languages = [src_lang] * len(texts)
         if self.engine == 'cache' and kinds:
             for i, (text, hit, kind) in enumerate(zip(texts, hits, kinds)):
+                if not (isinstance(kind, str) and kind.startswith('web:')) or kind == 'web:block' or not hit:
+                    continue
                 usable = (article_body_check or has_chinese_body) if kind == 'web:article-body' else chinese_text
-                if isinstance(kind, str) and kind.startswith('web:') and hit and not usable(hit['zh']):
+                if not usable(hit['zh']):
                     # A bounded repair slot leaves the shared entry intact for other producers.
                     # If the replacement is also invalid, don't repeatedly enqueue it.
                     languages[i] = src_lang + '-x-web-repair'

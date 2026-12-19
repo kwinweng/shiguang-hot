@@ -111,8 +111,8 @@ def test_redteam_1_free_translation_divergence_preserves_blocks_and_parity(tmp_p
     assert site2['blocks'] == push2['translation']['blocks'] == site['blocks']
 
 
-# 2. pre 代码块场景 → 平滑回退整篇不丢稿
-def test_redteam_2a_pre_code_block_via_ingest_falls_back_without_holding(tmp_path):
+# 2. pre 代码块场景 → 合法代码跳过送译并保块，含未译英文散文注释则回退整篇不丢稿
+def test_redteam_2a_pre_code_block_via_ingest_preserves_blocks_without_translating_pre(tmp_path):
     url = 'https://www.bbc.com/news/pr2a-pre-ingest'
     code = 'const server = createServer((req, res) => res.end("ok"));'
     html = f'<article><p>{LEAD}</p><pre>{code}</pre><p>The service runs locally.</p></article>'
@@ -126,17 +126,26 @@ def test_redteam_2a_pre_code_block_via_ingest_falls_back_without_holding(tmp_pat
         'English code summary.': '代码部署报道摘要。',
         item['body']: plain_zh,
         LEAD.strip(): '正文开头说明了部署背景与合成事实。',
-        code: code,  # Untranslated code fails chinese_text in ingest block check -> no blocks_source
         'The service runs locally.': '该服务可在本地稳定运行。',
     }
-    assert apply_translation([item], (lambda texts, *_: [mapping[t] for t in texts], 'test'), tmp_path) == 1
-    assert 'blocks_source' not in item['translation']
+    seen_blocks = []
+
+    def fake_translate(texts, lang, kinds=None):
+        for text, kind in zip(texts, kinds or [None] * len(texts)):
+            if kind == 'web:block':
+                seen_blocks.append(text)
+        return [mapping[t] for t in texts]
+
+    assert apply_translation([item], (fake_translate, 'test'), tmp_path) == 1
+    assert code not in seen_blocks
+    assert item['translation']['blocks_source']
 
     site, push = site_item(item), public_item(item)
     assert site is not None and push is not None
-    assert site['blocks'] == []
-    assert 'blocks' not in push['translation']
-    assert site['body'] == push['translation']['body'] == plain_zh
+    assert [b['type'] for b in site['blocks']] == ['p', 'pre', 'p']
+    assert site['blocks'][1] == {'type': 'pre', 'text': code}
+    assert site['blocks'] == push['translation']['blocks']
+    assert site['body'] == push['translation']['body'] == blocks_text(site['blocks'])
 
 
 def test_redteam_2b_pre_block_with_untranslated_english_prose_falls_back_without_holding():
@@ -162,9 +171,9 @@ def test_redteam_2b_pre_block_with_untranslated_english_prose_falls_back_without
     assert 'deployment flow' not in json.dumps(push['translation'], ensure_ascii=False)
 
 
-# 3. 纯英文专名标题 / 纯数字列表 → 平滑回退整篇不丢稿
+# 3. 纯英文专名标题 / 纯数字列表 → 统一按 public_text 放行保块（纯数字跳过送译）
 @pytest.mark.parametrize('variant', ['proper-heading', 'numeric-list'])
-def test_redteam_3a_proper_heading_and_numeric_list_via_ingest_fallback_without_holding(tmp_path, variant):
+def test_redteam_3a_proper_heading_and_numeric_list_via_ingest_preserve_blocks(tmp_path, variant):
     url = f'https://www.bbc.com/news/pr2a-{variant}'
     if variant == 'proper-heading':
         html = f'<article><p>{LEAD}</p><h3>Visual Studio Code</h3><p>Developers adopted the release.</p></article>'
@@ -181,18 +190,26 @@ def test_redteam_3a_proper_heading_and_numeric_list_via_ingest_fallback_without_
         item['body']: plain_zh,
         LEAD.strip(): '正文开头说明了本次更新的核心背景。',
         'Visual Studio Code': 'Visual Studio Code',
-        '2026': '2026',
-        '100%': '100%',
         'Developers adopted the release.': '开发者已开始采用该新版本。',
     }
-    assert apply_translation([item], (lambda texts, *_: [mapping[t] for t in texts], 'test'), tmp_path) == 1
-    assert 'blocks_source' not in item['translation']
+    seen_blocks = []
+
+    def fake_translate(texts, lang, kinds=None):
+        for text, kind in zip(texts, kinds or [None] * len(texts)):
+            if kind == 'web:block':
+                seen_blocks.append(text)
+        return [mapping[t] for t in texts]
+
+    assert apply_translation([item], (fake_translate, 'test'), tmp_path) == 1
+    assert '2026' not in seen_blocks and '100%' not in seen_blocks
+    assert item['translation']['blocks_source']
 
     site, push = site_item(item), public_item(item)
     assert site is not None and push is not None
-    assert site['blocks'] == []
-    assert 'blocks' not in push['translation']
-    assert site['body'] == push['translation']['body'] == plain_zh
+    expected_types = ['p', 'h', 'p'] if variant == 'proper-heading' else ['p', 'ol', 'p']
+    assert [b['type'] for b in site['blocks']] == expected_types
+    assert site['blocks'] == push['translation']['blocks']
+    assert site['body'] == push['translation']['body'] == blocks_text(site['blocks'])
 
 
 def test_redteam_3b_bound_blocks_with_untranslated_english_heading_falls_back_without_holding():
