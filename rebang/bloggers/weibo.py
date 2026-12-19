@@ -19,12 +19,17 @@ import sys
 import time
 import urllib.error
 import urllib.request
+import xml.etree.ElementTree as ET
 from datetime import datetime
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import quote, unquote, urlencode, urlsplit
+
+from bs4 import BeautifulSoup
 
 from .. import private_file
-from .common import BODY_CHARS, clip, detect_lang, html_to_text, iso, normalize_text, source_id, summary_of
+from .common import (BODY_CHARS, clip, detect_lang, html_images, html_to_text, html_videos, iso,
+                     native_id, normalize_text, parse_time as common_parse_time, source_id, summary_of)
+from .feed import FeedError, parse_feed
 
 DEFAULT_COOKIE = Path(os.environ.get("REBANG_WEIBO_COOKIE")
                       or Path(private_file.default_home()) / ".config" / "rebang" / "weibo-cookie.txt")
@@ -32,6 +37,23 @@ DEFAULT_OUTPUT = Path(__file__).resolve().parents[2] / "var" / "rebang" / "weibo
 BASE = 'https://weibo.com'
 UA = ('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) '
       'Chrome/130.0.0.0 Safari/537.36')
+RSSHUB_MIRRORS = (
+    'https://rsshub.ktachibana.party',
+    'https://rsshub.cups.moe',
+)
+RSSHUB_TIMEOUT = 15
+RSSHUB_MAX_BYTES = 5 * 1024 * 1024
+_VISITOR_BASE = 'https://passport.weibo.com'
+_VISITOR_SUB_RE = re.compile(r'"sub"\s*:\s*"([^"\r\n;]+)"')
+_VISITOR_SUBP_RE = re.compile(r'"subp"\s*:\s*"([^"\r\n;]+)"')
+_VISITOR_TID_RE = re.compile(r'"tid"\s*:\s*"([^"\r\n;]+)"')
+_PROFILE_HOSTS = frozenset({'weibo.com', 'www.weibo.com', 'm.weibo.cn', 'weibo.cn'})
+_CUSTOM_HANDLE_RE = re.compile(r'^[A-Za-z0-9_-]{2,64}$')
+_RESERVED_SEGMENTS = frozenset({
+    'u', 'n', 'p', 'ajax', 'login', 'logout', 'detail', 'status', 'profile',
+    'home', 'hot', 'tv', 'ttarticle', 'newlogin', 'signup', 'search', 's',
+})
+_MBLOGID_PATH_RE = re.compile(r'^/(\d+)/([A-Za-z0-9]+)(?:[/?#]|$)')
 PAUSE = 3.0
 QUOTE_LONGTEXT_LIMIT = 10
 LONGTEXT_FAIL_TTL = 6 * 3600
@@ -938,17 +960,358 @@ def read_pbpaste(popen=None, timeout=10):
         raise WeiboError('cookie_unreadable') from None
 
 
+# ---------- Cookie 失效时公共 RSSHub 镜像池降级兜底（绝不传 Cookie，健康仍保持 login_expired） ----------
+
+def rsshub_roots(value=None, platform=None):
+    """微博 RSSHub 镜像池；显式传入 value（逗号分隔或列表）优先，否则优先 ktachibana/cups。"""
+    if value is not None:
+        if isinstance(value, str):
+            raw = [r.strip().rstrip('/') for r in value.split(',') if r.strip()]
+        else:
+            raw = [str(r).strip().rstrip('/') for r in value if str(r).strip()]
+    else:
+        configured = (platform or {}).get('rsshub_mirrors') if isinstance(platform, dict) else None
+        raw = [str(r).strip().rstrip('/') for r in (configured or RSSHUB_MIRRORS) if str(r).strip()]
+    return [r for r in raw if r.startswith(('http://', 'https://'))]
+
+
+def _default_rsshub_http(timeout=RSSHUB_TIMEOUT):
+    def fetch(url):
+        req = urllib.request.Request(url, headers={
+            'User-Agent': UA,
+            'Accept': 'application/rss+xml, application/atom+xml, application/xml;q=0.9, */*;q=0.5',
+        })
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return resp.read(RSSHUB_MAX_BYTES)
+        except urllib.error.HTTPError as exc:
+            raise FeedError('http_5xx' if 500 <= exc.code < 600 else f'http_{exc.code}') from None
+        except TimeoutError:
+            raise FeedError('timeout') from None
+        except (urllib.error.URLError, OSError, ValueError):
+            raise FeedError('network') from None
+    return fetch
+
+
+def fetch_rsshub_account(http, roots, account, start=0, timeout=RSSHUB_TIMEOUT):
+    """按轮转顺序尝试公共 RSSHub 镜像拉取 /weibo/user/<uid>，带超时与非 XML 防护；不带任何 Cookie。"""
+    uid = account_uid(account)
+    if not roots:
+        raise FeedError('no_mirror')
+    fetcher = http or _default_rsshub_http(timeout=timeout)
+    order = roots[start % len(roots):] + roots[:start % len(roots)]
+    last = FeedError('no_mirror')
+    for root in order:
+        url = f'{root}/weibo/user/{uid}'
+        try:
+            body = fetcher(url)
+            parse_feed(body)  # 拒绝 200 HTML 限流/验证页
+            return body, root
+        except FeedError as exc:
+            last = exc
+        except TimeoutError:
+            last = FeedError('timeout')
+        except (ConnectionError, OSError):
+            last = FeedError('network')
+    raise last
+
+
+def _rsshub_channel_avatar(body):
+    try:
+        raw = (ET.fromstring(body).findtext('channel/image/url') or '').strip()
+    except ET.ParseError:
+        return None
+    url = _https(raw)
+    if url and '.sinaimg.cn/' in url:
+        url = url.split('?', 1)[0]
+    return url
+
+
+def _rsshub_media(html_fragment, base_url=BASE + '/', limit=9):
+    out, seen = [], set()
+    for img in html_images(html_fragment, base_url, limit=limit):
+        url = _https(img['url'])
+        if not url or url in seen:
+            continue
+        seen.add(url)
+        entry = {'type': 'image', 'url': url}
+        for dim in ('width', 'height'):
+            if img.get(dim):
+                entry[dim] = img[dim]
+        out.append(entry)
+    for video in html_videos(html_fragment, base_url, limit=limit):
+        url = _https(video.get('url'))
+        if not url or url in seen:
+            continue
+        seen.add(url)
+        entry = {'type': 'video', 'url': url}
+        preview = _https(video.get('preview_url'))
+        if preview:
+            entry['preview_url'] = preview
+        out.append(entry)
+    return out
+
+
+def _rsshub_split_quote(html_fragment, base_url=BASE + '/'):
+    """从 RSSHub 微博 description 提取 <blockquote> 转发原帖，返回 (主帖 html, quote 或 None)。"""
+    soup = BeautifulSoup(html_fragment or '', 'html.parser')
+    box = soup.find('blockquote')
+    if box is None:
+        return str(soup), None
+    q_media = _rsshub_media(str(box), base_url)
+    link = box.find('a')
+    q_name, q_url = '', ''
+    if link is not None:
+        q_name = link.get_text('', strip=True).lstrip('@').strip()
+        href = _https(link.get('href') or '')
+        q_url = href or ''
+        link.decompose()
+    q_raw = html_to_text(str(box))
+    q_raw = re.sub(r'^(?:[-—•]\s*)?转发\s*[:：]?\s*', '', q_raw).lstrip(':： \u2002').strip()
+    q_text = _clean(strip_tracking(emoticons(q_raw)))
+    box.decompose()
+    quote = None
+    if q_name and (q_text or q_media):
+        q_handle = urlsplit(q_url).path.strip('/').rsplit('/', 1)[-1] if q_url else q_name
+        quote = {'handle': q_handle or q_name, 'display_name': q_name, 'text': clip(q_text, BODY_CHARS) if q_text else ''}
+        if q_url:
+            quote['url'] = q_url
+        if q_media:
+            quote['media'] = q_media
+    return str(soup), quote
+
+
+def rsshub_posts(body, platform, account, fetched_at, limit=10):
+    """RSSHub /weibo/user/<uid> XML → 标准微博博主条目（图片保留 sinaimg 原链，由 media.localize_weibo 带 Referer 本地化）。"""
+    uid = account_uid(account)
+    sid = source_id(platform['id'], account['handle'])
+    avatar = _rsshub_channel_avatar(body)
+    items = []
+    for entry in parse_feed(body):
+        moment = common_parse_time(entry.get('published'))
+        if moment is None:
+            continue
+        url = _https(entry.get('url')) or _https(entry.get('guid')) or ''
+        base_url = url or f'{BASE}/u/{uid}'
+        raw_html = entry.get('html') or entry.get('summary_html') or ''
+        own_html, quote = _rsshub_split_quote(raw_html, base_url)
+        own_media = _rsshub_media(own_html, base_url)
+        proven = html_emoticons(own_html)
+        full_text = _clean(strip_tracking(emoticons(html_to_text(own_html), proven)))
+        text, chain = split_forward_chain(full_text)
+        if not text and quote is None:
+            text, chain = full_text, ''
+        if quote is not None and text.casefold() in _PURE_FORWARD_TEXTS:
+            quote['kind'] = 'forward'
+            text = ''
+        if not (text or own_media or quote):
+            continue
+        m = _MBLOGID_PATH_RE.match(urlsplit(url).path) if url else None
+        post_key = m.group(2) if m else native_id(entry.get('guid'), url)
+        blogger = {
+            'platform': platform['id'],
+            'handle': account['handle'],
+            'display_name': account['name'],
+            'media': own_media,
+            'quote': quote,
+        }
+        if chain:
+            blogger['forward_chain'] = clip(chain, BODY_CHARS)
+        if avatar:
+            blogger['avatar'] = avatar
+        all_media = own_media + ((quote or {}).get('media') or [])
+        first = next((item for item in all_media if item['type'] == 'image'), None) or next(
+            (item for item in all_media if item.get('preview_url')), None)
+        image = None
+        if first:
+            image = {'url': first.get('preview_url') or first['url']}
+            for dim in ('width', 'height'):
+                if first.get(dim):
+                    image[dim] = first[dim]
+        items.append((moment, {
+            'id': f'{sid}:{post_key}',
+            'kind': 'post',
+            'channel': None,
+            'source_id': sid,
+            'source_name': account['name'],
+            'title': '',
+            'summary': summary_of(text or (quote or {}).get('text', '')),
+            'body': clip(text, BODY_CHARS),
+            'url': url,
+            'image': image,
+            'published_at': iso(moment),
+            'fetched_at': fetched_at,
+            'lang': detect_lang(text or (quote or {}).get('text', '')) if (text or (quote or {}).get('text')) else 'zh',
+            'blogger': blogger,
+        }))
+    items.sort(key=lambda pair: pair[0], reverse=True)
+    return [it for _, it in items[:limit]]
+
+
+# ---------- 免登访客解析微博主页 URL → 数字 uid 与昵称（只读，绝不读写本地 Cookie） ----------
+
+def parse_profile_url(raw_url):
+    """解析微博主页 URL → ('uid', '<数字>') 或 ('custom', '<个性域名>')。拒绝非微博域名与非法字符。"""
+    url = _https(raw_url)
+    if not url:
+        raise WeiboError('bad_url')
+    parts = urlsplit(url)
+    host = (parts.hostname or '').lower()
+    if host not in _PROFILE_HOSTS:
+        raise WeiboError('unsupported_host')
+    segs = [s for s in parts.path.split('/') if s]
+    if not segs:
+        raise WeiboError('bad_url')
+    if segs[0] in ('u', 'profile') and len(segs) >= 2 and segs[1].isdigit():
+        return 'uid', segs[1]
+    if segs[0].isdigit():
+        return 'uid', segs[0]
+    first = segs[0]
+    if first.lower() not in _RESERVED_SEGMENTS and _CUSTOM_HANDLE_RE.fullmatch(first):
+        return 'custom', first
+    raise WeiboError('bad_url')
+
+
+def _visitor_post(url, form, timeout=15, opener=None):
+    req = urllib.request.Request(
+        url,
+        data=urlencode(form).encode('utf-8'),
+        headers={
+            'User-Agent': UA,
+            'Referer': f'{_VISITOR_BASE}/visitor/visitor',
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+    )
+    try:
+        with (opener or _OPENER).open(req, timeout=timeout) as resp:
+            return resp.read(256 * 1024).decode('utf-8', errors='replace')
+    except RedirectBlocked:
+        raise WeiboError('redirect_blocked') from None
+    except urllib.error.HTTPError as exc:
+        raise WeiboError(f'http_{exc.code}') from None
+    except TimeoutError:
+        raise WeiboError('timeout') from None
+    except (urllib.error.URLError, OSError, ValueError):
+        raise WeiboError('network') from None
+
+
+def _visitor_get(url, timeout=15, opener=None):
+    req = urllib.request.Request(url, headers={
+        'User-Agent': UA,
+        'Referer': f'{_VISITOR_BASE}/visitor/visitor',
+    })
+    try:
+        with (opener or _OPENER).open(req, timeout=timeout) as resp:
+            return resp.read(256 * 1024).decode('utf-8', errors='replace')
+    except RedirectBlocked:
+        raise WeiboError('redirect_blocked') from None
+    except urllib.error.HTTPError as exc:
+        raise WeiboError(f'http_{exc.code}') from None
+    except TimeoutError:
+        raise WeiboError('timeout') from None
+    except (urllib.error.URLError, OSError, ValueError):
+        raise WeiboError('network') from None
+
+
+def _extract_visitor_cookie(text):
+    m_sub = _VISITOR_SUB_RE.search(text or '')
+    if not m_sub:
+        return None
+    sub = m_sub.group(1).strip()
+    m_subp = _VISITOR_SUBP_RE.search(text or '')
+    subp = m_subp.group(1).strip() if m_subp else ''
+    cookie = f'SUB={sub}; SUBP={subp}' if subp else f'SUB={sub}'
+    return clean_cookie(cookie)
+
+
+def fetch_visitor_cookie(timeout=15, opener=None):
+    """通过新浪公开访客端点换取一次性访客 SUB/SUBP（仅驻留内存，绝不落盘、绝不打印）。"""
+    body2 = _visitor_post(f'{_VISITOR_BASE}/visitor/genvisitor2', {
+        'cb': 'visitor_gray_callback',
+        'ver': '20250916',
+        'request_id': 'rebang_resolve',
+        'tid': '',
+        'from': 'weibo',
+        'webdriver': 'false',
+        'rid': '01resolve',
+        'return_url': BASE + '/',
+    }, timeout=timeout, opener=opener)
+    cookie = _extract_visitor_cookie(body2)
+    if cookie:
+        return cookie
+    body1 = _visitor_post(f'{_VISITOR_BASE}/visitor/genvisitor', {
+        'cb': 'gen_callback',
+        'fp': json.dumps({'os': '2', 'browser': 'Chrome130,0,0,0', 'fonts': 'undefined',
+                          'screenInfo': '1440*900*24', 'plugins': ''}),
+    }, timeout=timeout, opener=opener)
+    m_tid = _VISITOR_TID_RE.search(body1 or '')
+    if not m_tid:
+        raise WeiboError('visitor_cookie_failed')
+    inc_url = f'{_VISITOR_BASE}/visitor/visitor?' + urlencode({
+        'a': 'incarnate', 't': m_tid.group(1), 'w': '2', 'c': '095',
+        'gc': '', 'cb': 'cross_domain', 'from': 'weibo', '_rand': '0.123',
+    })
+    body_inc = _visitor_get(inc_url, timeout=timeout, opener=opener)
+    cookie = _extract_visitor_cookie(body_inc)
+    if not cookie:
+        raise WeiboError('visitor_cookie_failed')
+    return cookie
+
+
+def resolve_uid(raw_url, *, get_visitor=None, get_profile=None, timeout=15):
+    """免登访客解析微博主页 URL → 数字 uid 与昵称（只读，不读不写本地 Cookie）。"""
+    kind, ident = parse_profile_url(raw_url)
+    visitor_cookie = (get_visitor or (lambda: fetch_visitor_cookie(timeout=timeout)))()
+    if kind == 'uid':
+        api_url = f'{BASE}/ajax/profile/info?uid={ident}'
+    else:
+        api_url = f'{BASE}/ajax/profile/info?custom={quote(ident, safe="")}'
+    data = check((get_profile or (lambda u, c: http_json(u, c, timeout=timeout)))(api_url, visitor_cookie))
+    user = (data.get('data') or {}).get('user')
+    if not isinstance(user, dict):
+        raise WeiboError('uid_not_found')
+    uid = str(user.get('idstr') or user.get('id') or '').strip()
+    if not uid.isdigit():
+        raise WeiboError('uid_not_found')
+    screen_name = _clean(user.get('screen_name') or '')
+    if kind == 'custom':
+        home = f'{BASE}/{ident}'
+        entry = {'handle': ident, 'uid': uid, 'name': screen_name or ident, 'home': home}
+    else:
+        home = f'{BASE}/u/{uid}'
+        entry = {'handle': uid, 'name': screen_name or uid, 'home': home}
+    return {
+        'ok': True,
+        'kind': kind,
+        'uid': uid,
+        'handle': entry['handle'],
+        'name': screen_name or None,
+        'home': home,
+        'bloggers_entry': entry,
+    }
+
+
 def main(argv=None, stdin=None):
-    """python3 -m rebang.bloggers.weibo save-cookie [--pbpaste]：安全落盘 Cookie。
-    只写账号家目录（pwd）下的固定路径 ~/.config/rebang/weibo-cookie.txt，忽略 HOME 和 REBANG_WEIBO_COOKIE。
-    只能由拥有本 checkout 的非 root 账号运行；超过 64 KiB 或 pbpaste 非零退出在碰目录和旧文件之前就拒绝；
-    写入同目录独占创建的 0600 临时文件后原子改名，输出不含内容。"""
+    """python3 -m rebang.bloggers.weibo save-cookie [--pbpaste] | check | resolve-uid <url>。
+    save-cookie 只写账号家目录（pwd）下的固定路径 ~/.config/rebang/weibo-cookie.txt；
+    resolve-uid 纯只读免登访客反查，不碰本地任何凭据文件。"""
     ap = argparse.ArgumentParser(prog='python3 -m rebang.bloggers.weibo')
     sub = ap.add_subparsers(dest='cmd', required=True)
     sc = sub.add_parser('save-cookie', help='从标准输入或 --pbpaste 读一行 Cookie 值，写到账号家目录下固定的 0600 文件（不打印内容）')
     sc.add_argument('--pbpaste', action='store_true', help='直接调用 macOS pbpaste 读入内存，确认退出码为 0 后才覆盖旧文件')
     sub.add_parser('check', help='只检查固定位置的 Cookie 文件能否被采集器安全读取（不打印内容）')
+    ru = sub.add_parser('resolve-uid', help='免登访客解析微博主页 URL → 数字 idstr、昵称与 bloggers.json 片段（只读，不碰本地 Cookie）')
+    ru.add_argument('url', help='微博主页 URL（支持 /u/<uid> 或个性域名）')
+    ru.add_argument('--timeout', type=int, default=15, help='公开请求超时秒数')
     args = ap.parse_args(argv)
+    if args.cmd == 'resolve-uid':
+        try:
+            result = resolve_uid(args.url, timeout=args.timeout)
+        except WeiboError as exc:
+            print(json.dumps({'ok': False, 'error': exc.code}, ensure_ascii=False))
+            return 1
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return 0
     try:
         cookie_file = str(fixed_cookie_path())
     except (KeyError, OSError):

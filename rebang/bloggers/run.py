@@ -240,7 +240,7 @@ def _platform_wechat(platform, http, fetched_at, opts, sleep):
 
 
 def _platform_weibo(platform, http, fetched_at, opts, sleep, now=None):
-    """weibo.com ajax + 副号 Cookie。仅 mymblog 可判全平台 login_expired；原帖 longtext 共享本轮全局预算与熔断。"""
+    """weibo.com ajax + 副号 Cookie。仅 mymblog 可判全平台 login_expired；失效时自动降级公共 RSSHub 镜像兜底并保持 login_expired 状态。"""
     if not weibo_mod.cookie_configured(opts.weibo_cookie_file):
         return [_account(platform, a, 'not_configured', error='weibo_cookie_unset')[0] for a in platform['accounts']], []
     try:
@@ -248,6 +248,11 @@ def _platform_weibo(platform, http, fetched_at, opts, sleep, now=None):
     except weibo_mod.WeiboError:
         return [_account(platform, a, 'not_configured', error='weibo_cookie_unset')[0] for a in platform['accounts']], []
     get = getattr(opts, 'weibo_get', None) or weibo_mod.http_json
+    rsshub_http = getattr(opts, 'weibo_rsshub_http', None) or http
+    rsshub_override = getattr(opts, 'weibo_rsshub', None)
+    if rsshub_override is None and 'REBANG_WEIBO_RSSHUB' in os.environ:
+        rsshub_override = os.environ.get('REBANG_WEIBO_RSSHUB')
+    roots = weibo_mod.rsshub_roots(rsshub_override, platform)
     out_dir = Path(opts.weibo_output) if opts.weibo_output else None
     cache_path = out_dir / weibo_mod.CACHE_NAME if out_dir else None
     cache = weibo_mod.load_cache(cache_path) if cache_path else {}
@@ -257,9 +262,32 @@ def _platform_weibo(platform, http, fetched_at, opts, sleep, now=None):
     quote_budget = weibo_mod.QuoteLongtextBudget()
     comments_budget = weibo_mod.CommentsBudget()
     rows, items, expired = [], [], False
+
+    def fallback_row(account, idx):
+        row = _account(platform, account, 'login_expired', error='weibo_cookie_expired')[0]
+        if not roots:
+            return row, []
+        try:
+            body, root = weibo_mod.fetch_rsshub_account(rsshub_http, roots, account, start=idx)
+            fb_posts = weibo_mod.rsshub_posts(body, platform, account, fetched_at, opts.limit)
+        except (FeedError, weibo_mod.WeiboError, TimeoutError, ConnectionError, OSError, ValueError):
+            return row, []
+        if not fb_posts:
+            return row, []
+        row['count'] = len(fb_posts)
+        row['run_count'] = len(fb_posts)
+        row['fallback'] = 'rsshub'
+        row['via'] = root.split('://', 1)[-1]
+        row['reason'] = '微博 Cookie 已失效，已降级公共 RSSHub 镜像兜底（待重新登录副号恢复热评与完整采集）'
+        return row, fb_posts
+
     for index, account in enumerate(platform['accounts']):
         if expired:
-            rows.append(_account(platform, account, 'login_expired', error='weibo_cookie_expired')[0])
+            if opts.pause:
+                sleep(opts.pause)
+            row, got = fallback_row(account, index)
+            rows.append(row)
+            items += got
             continue
         if index:
             sleep(pause)
@@ -273,8 +301,10 @@ def _platform_weibo(platform, http, fetched_at, opts, sleep, now=None):
         except weibo_mod.WeiboError as exc:
             if exc.code == 'login_expired':
                 expired = True
-                print('weibo cookie expired: 微博 Cookie 已失效，本轮不更新微博，站上保留上次内容', file=sys.stderr)
-                rows.append(_account(platform, account, 'login_expired', error='weibo_cookie_expired')[0])
+                print('weibo cookie expired: 微博 Cookie 已失效，尝试公共 RSSHub 镜像兜底，健康状态仍保持 login_expired', file=sys.stderr)
+                row, fb_got = fallback_row(account, index)
+                rows.append(row)
+                items += fb_got
             else:
                 row = _account(platform, account, 'error', error='weibo_fetch_failed')[0]
                 row['detail'] = exc.code
@@ -585,9 +615,31 @@ def run(platform_ids=ALL_PLATFORMS, http=None, now=None, previous=None, opts=Non
                 row['last_ok_at'] = fetched_at
             else:
                 row['last_ok_at'] = prev.get('last_ok_at')
+                fresh_fb = got_by_source.get(sid, []) if row.get('fallback') == 'rsshub' else []
                 keep = row['status'] in ('error', 'login_expired') or row.get('error') in ('x_dump_missing', 'weibo_cookie_unset', 'wechat_weread_qr')
                 kept = prev_items.get(sid, []) if keep else []
-                if kept:
+                if fresh_fb:
+                    by_url = {i['url']: i for i in kept if i.get('url')}
+                    fresh_ids = {i['id'] for i in fresh_fb}
+                    merged, used_urls = [], set()
+                    for item in fresh_fb:
+                        u = item.get('url')
+                        existing = by_url.get(u) if u else None
+                        if existing is not None and existing['id'] not in fresh_ids:
+                            merged.append(existing)
+                        else:
+                            merged.append(item)
+                        if u:
+                            used_urls.add(u)
+                    for item in kept:
+                        if item['id'] in fresh_ids or (item.get('url') and item['url'] in used_urls):
+                            continue
+                        merged.append(item)
+                    merged.sort(key=lambda i: i.get('published_at') or '', reverse=True)
+                    merged = merged[:opts.limit]
+                    row['count'] = len(merged)
+                    got_by_source[sid] = merged
+                elif kept:
                     row['stale'] = True  # 站上保留上次成功内容，并按 last_ok_at 标日期
                     row['count'] = len(kept)
                     got_by_source[sid] = kept
@@ -600,6 +652,8 @@ def run(platform_ids=ALL_PLATFORMS, http=None, now=None, previous=None, opts=Non
         reasons = sorted({r['error'] for r in rows if r.get('error') in REASONS})
         if reasons and status != 'ok':
             entry['reason'] = '；'.join(REASONS[r] for r in reasons)
+            if any(r.get('fallback') == 'rsshub' for r in rows):
+                entry['reason'] += '（已降级公共 RSSHub 镜像兜底）'
         platforms.append(entry)
     if 'wechat' in platform_ids and getattr(opts, 'localize_media', False):
         from . import media as media_mod
