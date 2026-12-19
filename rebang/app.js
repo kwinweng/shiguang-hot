@@ -259,6 +259,8 @@
   try { localStorage.removeItem(MKEY); } catch (e) { /* 隐私模式 */ }
   const items = new Map();        // id → 完整条目
   const ch = {};                  // slug → {list, page, pages, total, loading, error}
+  const chGroup = {};             // slug → 当前激活分组 ID（'' 表示全部）
+  const chGroupState = {};        // slug → { [groupId]: {list, seen, page, pages, total, loading, error, loaded} }
   let articleOpen = false, articleId = null, returnState = null;
   let idIndex = null;
   let dataEpoch = 0;
@@ -355,6 +357,29 @@
   bindDiagLongPress(document.querySelector('#chBtn'), () => { const on = !diagOn(); diagSet(on); toast(on ? '诊断已打开（再长按左上角标题关闭）' : '诊断已关闭'); });
   bindDiagLongPress(document.querySelector('#chName'), () => { const on = !diagOn(); diagSet(on); toast(on ? '诊断已打开（再长按标题关闭）' : '诊断已关闭'); });
   function channels() { return (meta && meta.channels) || []; }
+  function channelMetaOf(slug) { return channels().find(c => c.slug === slug) || null; }
+  function channelGroups(slug) { return L.channelGroupsOf ? L.channelGroupsOf(channelMetaOf(slug)) : []; }
+  function activeGroupOf(slug) {
+    if (!slug) return '';
+    return L.activeChannelGroup ? L.activeChannelGroup(channelMetaOf(slug), chGroup[slug] || '') : '';
+  }
+  function ensureGroupState(slug, groupId) {
+    if (!chGroupState[slug]) chGroupState[slug] = {};
+    if (!chGroupState[slug][groupId]) {
+      const gMeta = channelGroups(slug).find(g => g.id === groupId);
+      chGroupState[slug][groupId] = {
+        list: [], seen: new Set(), page: 0, pages: gMeta?.pages || 1,
+        total: gMeta?.count || 0, loading: false, error: null, loaded: false,
+      };
+    }
+    return chGroupState[slug][groupId];
+  }
+  function activeStreamOf(slug, group = activeGroupOf(slug)) {
+    return group ? ensureGroupState(slug, group) : ch[slug];
+  }
+  function channelScrollKey(slug, group = activeGroupOf(slug)) {
+    return group ? `ch:${slug}:g:${group}` : `ch:${slug}`;
+  }
 
   /* ---------- v2 三套纸感主题 + 三栏工作台偏好 + 本机未读闭环（100% try/catch 隐私安全） ---------- */
   const THEME_CYCLE = ['light', 'sepia', 'dark'];
@@ -673,10 +698,35 @@
           el.textContent = b.text;
           wrap.appendChild(el);
         } else if (b.type === 'pre') {
-          const el = document.createElement('pre');
-          el.className = 'b-pre';
-          el.textContent = b.text;
-          wrap.appendChild(el);
+          const codeWrap = document.createElement('div');
+          codeWrap.className = 'b-code';
+          codeWrap.setAttribute('data-code-block', '');
+          const head = document.createElement('div');
+          head.className = 'b-code-head';
+          const lang = L.normalizeCodeLang ? L.normalizeCodeLang(b.lang) : '';
+          if (lang) {
+            const langEl = document.createElement('span');
+            langEl.className = 'b-code-lang';
+            langEl.setAttribute('data-code-lang', lang);
+            langEl.textContent = lang;
+            head.appendChild(langEl);
+          }
+          const copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.className = 'b-code-copy';
+          copyBtn.setAttribute('data-copy-code', '');
+          copyBtn.setAttribute('aria-label', lang ? `复制 ${lang} 代码` : '复制代码');
+          copyBtn.innerHTML = `${L.icon('copy')}<span>复制</span>`;
+          head.appendChild(copyBtn);
+          codeWrap.appendChild(head);
+          const preEl = document.createElement('pre');
+          preEl.className = 'b-pre';
+          if (lang) preEl.setAttribute('data-lang', lang);
+          const codeEl = document.createElement('code');
+          codeEl.textContent = b.text;
+          preEl.appendChild(codeEl);
+          codeWrap.appendChild(preEl);
+          wrap.appendChild(codeWrap);
         } else if (b.type === 'hr') {
           const el = document.createElement('hr');
           el.className = 'b-hr';
@@ -1054,7 +1104,8 @@
     const v = currentView();
     if (v === 'channels') {
       const slug = channels()[curCh]?.slug;
-      return slug && ch[slug] ? ch[slug].list : [];
+      const st = slug ? activeStreamOf(slug) : null;
+      return st ? st.list : [];
     }
     if (v === 'blogger') {
       if (blFeed && blFeed.rows && blFeed.rows.length) return blFeed.rows;
@@ -1291,11 +1342,57 @@
     }).join('');
     requestAnimationFrame(() => syncChBar(true));
   }
-  /** 频道胶囊条吸顶在频道滚动容器里：对齐段落、判断当前段时要扣掉它的高度 */
-  function chStickyH() { return $('#chBar')?.offsetHeight || 0; }
+  function syncChGroupBar(immediate = false) {
+    const bar = $('#chGroupBar'); if (!bar || bar.hidden) return;
+    const slug = channels()[curCh]?.slug || '';
+    const active = activeGroupOf(slug);
+    let activeBtn = null;
+    $$('[data-ch-group]', bar).forEach(b => {
+      const on = (b.dataset.chGroup || '') === active;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (on) activeBtn = b;
+    });
+    if (activeBtn && bar.scrollWidth > bar.clientWidth) {
+      const left = activeBtn.offsetLeft - (bar.clientWidth - activeBtn.offsetWidth) / 2;
+      bar.scrollTo({left: Math.max(0, left), behavior: immediate || REDUCE.matches ? 'auto' : 'smooth'});
+    }
+  }
+  function renderChGroupBar(immediate = false) {
+    const bar = $('#chGroupBar'); if (!bar) return;
+    const cur = channels()[curCh];
+    const groups = cur && L.channelGroupsOf ? L.channelGroupsOf(cur) : [];
+    if (!groups.length) {
+      bar.hidden = true;
+      bar.innerHTML = '';
+      delete bar.dataset.ch;
+      delete bar.dataset.sig;
+      const root = $('#channelRoot');
+      if (root) root.style.scrollPaddingTop = chStickyH() ? `${chStickyH()}px` : '';
+      return;
+    }
+    const active = activeGroupOf(cur.slug);
+    const sig = `${cur.slug}:${groups.map(g => `${g.id}:${g.count}`).join(',')}`;
+    if (bar.dataset.sig !== sig || !bar.childElementCount) {
+      const allBtn = `<button type="button" class="ch-group-pill${!active ? ' on' : ''}" data-ch-group="" aria-pressed="${!active ? 'true' : 'false'}">全部</button>`;
+      const groupBtns = groups.map(g => {
+        const on = active === g.id;
+        return `<button type="button" class="ch-group-pill${on ? ' on' : ''}" data-ch-group="${L.esc(g.id)}" aria-pressed="${on ? 'true' : 'false'}" aria-label="${L.esc(g.name)}，${g.count} 条">${L.esc(g.name)}</button>`;
+      }).join('');
+      bar.innerHTML = allBtn + groupBtns;
+      bar.dataset.ch = cur.slug;
+      bar.dataset.sig = sig;
+    }
+    bar.hidden = false;
+    const root = $('#channelRoot');
+    if (root) root.style.scrollPaddingTop = chStickyH() ? `${chStickyH()}px` : '';
+    requestAnimationFrame(() => syncChGroupBar(immediate));
+  }
+  /** 频道胶囊条（+ 当前频道分组胶囊条）吸顶在频道滚动容器里：对齐段落、判断当前段时要扣掉它们的高度 */
+  function chStickyH() { return ($('#chBar')?.offsetHeight || 0) + ($('#chGroupBar')?.offsetHeight || 0); }
   function updateTopName() {
     const v = currentView();
-    if (v === 'channels') { setTopName(channels()[curCh]?.name || '频道'); syncChBar(); }
+    if (v === 'channels') { setTopName(channels()[curCh]?.name || '频道'); syncChBar(); renderChGroupBar(); }
     else if (v === 'blogger') setTopName(plat === 'all' ? '博主' : (L.bloggerPlatformLabel(plat, platOf(plat)?.name || '') || '博主'));
     else if (v === 'hot') setTopName('热搜');
     else if (v === 'brief') setTopName('每日简报');
@@ -1312,13 +1409,14 @@
     if (epoch !== dataEpoch || !publication || data?.publication_id !== publication) throw new StaleBuild('发布数据版本不一致');
     return data;
   }
-  async function loadPage(slug) {
-    const st = ch[slug];
-    if (st.loading || (st.page >= st.pages && st.page > 0)) return false;
+  async function loadPage(slug, group = '') {
+    const st = activeStreamOf(slug, group);
+    if (!st || st.loading || (st.page >= st.pages && st.page > 0)) return false;
     const epoch = dataEpoch;
     st.loading = true; st.error = null;
     try {
-      const page = await readPublicationJSON(`channel/${slug}/page-${st.page + 1}.json`, epoch, epoch > 0);
+      const path = L.channelPagePath ? L.channelPagePath(slug, st.page + 1, group) : `channel/${slug}/page-${st.page + 1}.json`;
+      const page = await readPublicationJSON(path, epoch, epoch > 0);
       if (epoch !== dataEpoch) return false;
       const seen = st.seen || (st.seen = new Set(st.list.map(x => x.id)));
       for (const it of remember(page.items)) {
@@ -1327,7 +1425,7 @@
           st.list.push(it);
         }
       }
-      st.page = page.page; st.pages = page.pages; st.total = page.total;
+      st.page = page.page; st.pages = page.pages; st.total = page.total; st.loaded = true;
       return true;
     } catch (e) {
       if (epoch === dataEpoch) st.error = String(e.message || e);
@@ -1348,7 +1446,11 @@
     meta = snapshot;
     mounted.search?.refresh?.();
     L.setSourcePlatforms(channels());
+    if (L.setWebSources) L.setWebSources(meta?.web_sources);
+    if (L.setSourceGroups) L.setSourceGroups(meta?.source_groups);
     paintSubscriptions();
+    Object.keys(chGroupState).forEach(k => delete chGroupState[k]);
+    const activeGroupLoads = [];
     channels().forEach(c => {
       c.banner = remember(c.banner);
       const initial = [];
@@ -1359,10 +1461,13 @@
           initial.push(it);
         }
       }
-      ch[c.slug] = {list: initial, seen, page: 0, pages: c.pages || 1, total: c.feed_total || 0, loading: false, error: null};
+      ch[c.slug] = {list: initial, seen, page: 0, pages: c.pages || 1, total: c.feed_total || 0, loading: false, error: null, loaded: false};
+      const validGroup = activeGroupOf(c.slug);
+      chGroup[c.slug] = validGroup;
+      if (validGroup) activeGroupLoads.push(loadPage(c.slug, validGroup));
     });
     hot = null;
-    await Promise.all([...channels().map(c => loadPage(c.slug)), loadCurrentHot(epoch, fresh)]);
+    await Promise.all([...channels().map(c => loadPage(c.slug)), ...activeGroupLoads, loadCurrentHot(epoch, fresh)]);
     if (epoch === dataEpoch) await measureFirstScreen();
   }
   const FIND_TIMEOUT = 5000;   // 详情按 id 读 id-index / merged.json 的限时
@@ -1473,7 +1578,7 @@
     if (!root || !sec || sec.hidden || currentView() !== 'channels') return;
     const rel = -(sec.getBoundingClientRect().top - root.getBoundingClientRect().top - chStickyH());
     const maxRel = Math.max(0, sec.offsetHeight - 80);
-    viewScroll.save(`ch:${slug}`, Math.max(0, Math.min(maxRel, rel)));
+    viewScroll.save(channelScrollKey(slug), Math.max(0, Math.min(maxRel, rel)));
   }
   function saveCurrentViewScroll(viewName) {
     if (viewName === 'channels') { saveCurrentChannelScroll(); return; }
@@ -1503,7 +1608,13 @@
     const targetOffset = Math.max(0, Number(offset) || 0);
     const p = {scroller, el, stickyH, offset: targetOffset, until: performance.now() + 1500, seq, raf1: 0, raf2: 0, timer: 0};
     pin = p;
-    if (!scroller._pinBound) { scroller._pinBound = true; ['touchstart', 'wheel', 'mousedown'].forEach(ev => scroller.addEventListener(ev, clearPin, {passive: true})); }
+    if (!scroller._pinBound) {
+      scroller._pinBound = true;
+      ['touchstart', 'wheel', 'mousedown'].forEach(ev => scroller.addEventListener(ev, e => {
+        if (ev !== 'wheel' && e.target && e.target.closest && e.target.closest('#chBar, #chGroupBar')) return;
+        clearPin();
+      }, {passive: true}));
+    }
     const align = () => {
       if (!pin || pin.seq !== seq || !el.isConnected || el.hidden) return;
       const maxOffset = targetOffset > 0 ? Math.max(0, el.offsetHeight - 80) : 0;
@@ -1529,21 +1640,39 @@
   }
 
   /* ---------- 频道渲染 ---------- */
-  function chExhausted(slug) { const st = ch[slug]; return !st.error && !st.loading && st.page >= st.pages; }
-  function feedFooter(slug) {
-    const st = ch[slug];
-    if (st.error) return `<div class="load-err">没加载出来。<button type="button" data-retry="${slug}">再试一次</button></div>`;
-    if (st.page < st.pages) return `<div class="sentinel" data-ch="${slug}"></div><div class="load-hint" data-load="${slug}">正在加载…</div>`;
+  function chExhausted(slug) {
+    const group = activeGroupOf(slug);
+    const st = activeStreamOf(slug, group);
+    return !st || (!st.error && !st.loading && st.page >= st.pages);
+  }
+  function feedFooter(slug, group = activeGroupOf(slug)) {
+    const st = activeStreamOf(slug, group);
+    if (!st) return '';
+    if (st.error) return `<div class="load-err">没加载出来。<button type="button" data-retry="${L.esc(slug)}"${group ? ` data-retry-group="${L.esc(group)}"` : ''}>再试一次</button></div>`;
+    if (group && !st.loaded && st.loading) return '<div class="load-hint" role="status">正在加载…</div>';
+    if (st.page < st.pages) return `<div class="sentinel" data-ch="${L.esc(slug)}"${group ? ` data-group="${L.esc(group)}"` : ''}></div><div class="load-hint" data-load="${L.esc(slug)}">正在加载…</div>`;
+    if (group) return st.list.length ? L.endHintHTML('all') : '';
     const cs = channels(), i = cs.findIndex(c => c.slug === slug);
     return chainFoot(cs[i + 1] && cs[i + 1].name);
   }
+  const GROUP_EMPTY_HTML = '<div class="group-empty" data-group-empty role="status"><p class="muted">该分组暂无最新内容</p></div>';
   // 频道首屏 100% 还给新闻流：不再在首屏放热搜导流块（热搜走左轨 / 底栏专属入口）
   function channelInner(c, idx) {
-    const st = ch[c.slug];
-    const empty = !st.list.length && !st.total ? '<p class="muted">这一频道暂时还没有内容。</p>' : '';
-    const description = [c.desc, `${c.total ?? st.total} 条`].filter(Boolean).join(' · ');
+    const group = activeGroupOf(c.slug);
+    const st = activeStreamOf(c.slug, group);
+    let empty = '';
+    if (group) {
+      if (st && st.loaded && !st.loading && !st.error && !st.list.length) {
+        empty = GROUP_EMPTY_HTML;
+      }
+    } else if (!st.list.length && !st.total) {
+      empty = '<p class="muted">这一频道暂时还没有内容。</p>';
+    }
+    const gMeta = group ? channelGroups(c.slug).find(g => g.id === group) : null;
+    const totalCount = group ? (gMeta ? gMeta.count : st.total) : (c.total ?? st.total);
+    const description = [c.desc, gMeta?.name, `${totalCount} 条`].filter(Boolean).join(' · ');
     return `<p class="desc">${L.esc(description)}</p>
-      <div class="feed" data-ch="${c.slug}">${empty}<div class="feed-list">${chunkHTML(st.list.map(L.feedRowHTML))}</div><div class="feed-foot">${feedFooter(c.slug)}</div></div>`;
+      <div class="feed" data-ch="${L.esc(c.slug)}"${group ? ` data-group="${L.esc(group)}"` : ''}>${empty}<div class="feed-list">${chunkHTML(st.list.map(L.feedRowHTML))}</div><div class="feed-foot">${feedFooter(c.slug, group)}</div></div>`;
   }
   const chRevealed = new Set();
   function chSections() { return $$('#channelRoot > .ch-sec'); }
@@ -1565,12 +1694,15 @@
   function renderChannels() {
     const root = $('#channelRoot');
     root.className = 'feed-root';
-    // 胶囊条是频道滚动容器的第一个孩子（吸顶），重绘段落时留着它
+    // 胶囊条是频道滚动容器的前两个孩子（吸顶），重绘段落时留着它们
     const bar = $('#chBar');
-    $$('#channelRoot > :not(#chBar)').forEach(el => el.remove());
+    const gBar = $('#chGroupBar');
+    $$('#channelRoot > :not(#chBar):not(#chGroupBar)').forEach(el => el.remove());
     root.insertAdjacentHTML('beforeend', channels().map((c, i) => `<section class="ch-sec" data-ch="${c.slug}" data-i="${i}">${channelInner(c, i)}</section>`).join(''));
-    if (bar && root.firstElementChild !== bar) root.prepend(bar);
+    if (gBar) root.prepend(gBar);
+    if (bar) root.prepend(bar);
     renderChBar();
+    renderChGroupBar(true);
     renderNavTree();
     applyMode(); gateChannels();
     bindLoaders(); bindGestures(); fixBrokenThumbs(root); settleChunks(root); markRead(root); syncCardFavs(root); applyReadFilter(); syncWorkbenchUnread();
@@ -1580,15 +1712,76 @@
     mounted.brief?.renderEntry?.();
   }
   function hostOf(slug) { return $(`#channelRoot > .ch-sec[data-ch="${slug}"]`); }
-  function renderFeed(slug, from) {
+  function renderChannelSection(slug) {
+    const host = hostOf(slug);
+    const c = channelMetaOf(slug);
+    if (!host || !c) return;
+    const idx = channels().findIndex(x => x.slug === slug);
+    host.innerHTML = channelInner(c, idx);
+    fixBrokenThumbs(host); settleChunks(host); markRead(host); syncCardFavs(host); applyReadFilter();
+    syncSelectedRow(articleId); syncWorkbenchUnread(); gateChannels(); observeSentinels();
+  }
+  function resetChannelGroupIfNeeded(slug) {
+    if (!slug || !activeGroupOf(slug)) return;
+    chGroup[slug] = '';
+    renderChannelSection(slug);
+  }
+  async function selectChannelGroup(slug, nextGroup, opts = {}) {
+    const c = channelMetaOf(slug);
+    if (!c) return;
+    const targetGroup = L.activeChannelGroup ? L.activeChannelGroup(c, nextGroup) : '';
+    const prevGroup = activeGroupOf(slug);
+    const root = $('#channelRoot');
+    const sec = hostOf(slug);
+    if (targetGroup === prevGroup && !opts.force) {
+      if (sec) pinTo(root, sec, chStickyH(), 0);
+      return;
+    }
+    if (currentView() === 'channels') saveCurrentChannelScroll();
+    chGroup[slug] = targetGroup;
+    syncChGroupBar();
+    if (!opts.silent) {
+      syncDetailOnStreamSwitch({view: 'channels', channel: slug, group: targetGroup}, 'user_switch');
+    }
+    const st = activeStreamOf(slug, targetGroup);
+    const needsLoad = Boolean(targetGroup && st && !st.loaded && !st.loading);
+    if (needsLoad) st.loading = true;
+    const savedOffset = viewScroll.get(channelScrollKey(slug, targetGroup)) || 0;
+    if (sec) pinTo(root, sec, chStickyH(), savedOffset);
+    renderChannelSection(slug);
+    if (sec) pinTo(root, sec, chStickyH(), savedOffset);
+    if (needsLoad) {
+      st.loading = false;
+      const epoch = dataEpoch;
+      await loadPage(slug, targetGroup);
+      if (epoch !== dataEpoch || activeGroupOf(slug) !== targetGroup) return;
+      renderChannelSection(slug);
+      const nextSec = hostOf(slug);
+      if (nextSec && channels()[curCh]?.slug === slug) {
+        pinTo(root, nextSec, chStickyH(), viewScroll.get(channelScrollKey(slug, targetGroup)) || 0);
+      }
+    }
+  }
+  function renderFeed(slug, from, group = activeGroupOf(slug)) {
+    if (activeGroupOf(slug) !== group) return;
     const host = hostOf(slug); if (!host) return;
+    const st = activeStreamOf(slug, group);
+    if (!st) return;
+    const feedEl = host.querySelector('.feed');
     const list = host.querySelector('.feed-list');
     keepPlace($('#channelRoot'), host, chStickyH(), () => {
-      list.insertAdjacentHTML('beforeend', chunkHTML(ch[slug].list.slice(from).map(L.feedRowHTML)));
-      host.querySelector('.feed-foot').innerHTML = feedFooter(slug);
+      const existingEmpty = host.querySelector('[data-group-empty]');
+      const shouldShowGroupEmpty = Boolean(group && st.loaded && !st.loading && !st.error && !st.list.length);
+      if (shouldShowGroupEmpty) {
+        if (!existingEmpty && feedEl) feedEl.insertAdjacentHTML('afterbegin', GROUP_EMPTY_HTML);
+      } else if (existingEmpty) {
+        existingEmpty.remove();
+      }
+      list.insertAdjacentHTML('beforeend', chunkHTML(st.list.slice(from).map(L.feedRowHTML)));
+      host.querySelector('.feed-foot').innerHTML = feedFooter(slug, group);
       gateChannels();
     });
-    fixBrokenThumbs(list); settleChunks(list); markRead(list); syncCardFavs(list); applyReadFilter(); syncWorkbenchUnread();
+    fixBrokenThumbs(list); settleChunks(list); markRead(list); syncCardFavs(list); applyReadFilter(); syncSelectedRow(articleId); syncWorkbenchUnread();
     repin(); observeSentinels();
   }
   /* 配图真实尺寸：数据没带宽高时由浏览器量，量到的记在本机。首屏几张在渲染前先量（限时），量不到就放小图；
@@ -1655,16 +1848,18 @@
       else img.addEventListener('load', checkWide, {once: true});
     });
   }
-  async function loadMore(slug) {
-    const st = ch[slug];
+  async function loadMore(slug, group = activeGroupOf(slug)) {
+    const st = activeStreamOf(slug, group);
+    if (!st) return;
     const before = st.list.length;
-    if (!(await loadPage(slug)) && !st.error) return;
-    renderFeed(slug, before);
+    if (!(await loadPage(slug, group)) && !st.error) return;
+    if (activeGroupOf(slug) !== group) return;
+    renderFeed(slug, before, group);
   }
   let chObs = null;
   function bindLoaders() {
     if (chObs) chObs.disconnect();
-    chObs = makeLoader($('#channelRoot'), el => { if (el.dataset.ch) loadMore(el.dataset.ch); }, chStickyH);
+    chObs = makeLoader($('#channelRoot'), el => { if (el.dataset.ch) loadMore(el.dataset.ch, el.dataset.group || ''); }, chStickyH);
     observeSentinels();
   }
   function observeSentinels() { if (chObs) $$('#channelRoot .sentinel').forEach(el => { if (!el._obs) { el._obs = true; chObs.observe(el); } }); }
@@ -1685,8 +1880,11 @@
           if (!sec.hidden && (atBottom || sec.getBoundingClientRect().top <= top + 8)) at = i;
         });
         if (at !== curCh || root.dataset.cur === undefined) {
+          const prevSlug = channels()[curCh]?.slug || '';
+          const nextSlug = channels()[at]?.slug || '';
+          if (prevSlug && prevSlug !== nextSlug) resetChannelGroupIfNeeded(prevSlug);
           curCh = at;
-          root.dataset.cur = channels()[at]?.slug || '';
+          root.dataset.cur = nextSlug;
           updateTopName();
         }
       }
@@ -1697,15 +1895,21 @@
   function jumpChannel(i, dir, opts = {}) {
     const cs = channels(), root = $('#channelRoot');
     if (i < 0 || i >= cs.length) { toast(i < 0 ? '已经是第一个频道。' : '已经是最后一个频道。'); return false; }
-    if (i !== curCh && currentView() === 'channels') saveCurrentChannelScroll();
+    const prevSlug = cs[curCh]?.slug || '';
     const targetSlug = cs[i].slug;
+    if (i !== curCh && currentView() === 'channels') saveCurrentChannelScroll();
+    if (i !== curCh) {
+      resetChannelGroupIfNeeded(prevSlug);
+      resetChannelGroupIfNeeded(targetSlug);
+    }
     chRevealed.add(targetSlug); gateChannels();
-    const sec = hostOf(targetSlug);
-    const savedOffset = opts && opts.restoreSaved ? (viewScroll.get(`ch:${targetSlug}`) || 0) : 0;
     curCh = i; root.dataset.cur = targetSlug;
+    renderChGroupBar(true);
+    const sec = hostOf(targetSlug);
+    const savedOffset = opts && opts.restoreSaved ? (viewScroll.get(channelScrollKey(targetSlug)) || 0) : 0;
     pinTo(root, sec, chStickyH(), savedOffset);
     updateTopName(); spyChannels();
-    if (opts && opts.userSwitch) syncDetailOnStreamSwitch({view: 'channels', channel: targetSlug}, 'user_switch');
+    if (opts && opts.userSwitch) syncDetailOnStreamSwitch({view: 'channels', channel: targetSlug, group: activeGroupOf(targetSlug)}, 'user_switch');
     slideIn(sec, dir);
     return true;
   }
@@ -2128,12 +2332,15 @@
     if (!articleOpen) return false;
     const view = overrides.view !== undefined ? overrides.view : currentView();
     const channel = overrides.channel !== undefined ? overrides.channel : (channels()[curCh]?.slug || '');
+    const group = overrides.group !== undefined ? overrides.group : (view === 'channels' ? activeGroupOf(channel) : '');
     const platform = overrides.platform !== undefined ? overrides.platform : plat;
     const targetPerson = overrides.person !== undefined ? overrides.person : person;
     const it = artItem || (articleId ? items.get(articleId) : null);
     const target = {
       view,
       channel,
+      group,
+      sourceGroups: meta?.source_groups,
       platform,
       person: targetPerson,
       isFavorite: view === 'favorites' ? safeIsFav(it?.id || articleId) : undefined,
@@ -4380,6 +4587,31 @@
     if (dupR) { e.stopPropagation(); openItem(dupR.dataset.dupId); return; }
     const cmore = t.closest('[data-cmt-more]');
     if (cmore) { const sec = cmore.closest('[data-tg-comments]'); if (sec) sec.classList.remove('folded'); cmore.remove(); return; }
+    const copyCodeBtn = t.closest('[data-copy-code]');
+    if (copyCodeBtn) {
+      e.stopPropagation();
+      const box = copyCodeBtn.closest('[data-code-block]');
+      const codeEl = box && (box.querySelector('pre.b-pre code') || box.querySelector('pre.b-pre'));
+      const text = codeEl ? codeEl.textContent : '';
+      copyText(text).then(ok => {
+        if (ok) {
+          clearTimeout(copyCodeBtn._copiedT);
+          copyCodeBtn.classList.add('is-copied');
+          const origAria = copyCodeBtn.dataset.origAria || copyCodeBtn.getAttribute('aria-label') || '复制代码';
+          copyCodeBtn.dataset.origAria = origAria;
+          copyCodeBtn.setAttribute('aria-label', '已复制代码');
+          copyCodeBtn.innerHTML = `${L.icon('check')}<span>已复制</span>`;
+          copyCodeBtn._copiedT = setTimeout(() => {
+            copyCodeBtn.classList.remove('is-copied');
+            copyCodeBtn.setAttribute('aria-label', origAria);
+            copyCodeBtn.innerHTML = `${L.icon('copy')}<span>复制</span>`;
+          }, 1800);
+        } else {
+          toast('当前浏览器限制自动复制，请长按代码手动复制。');
+        }
+      });
+      return;
+    }
     const artOrig = t.closest('[data-art-orig]');
     if (artOrig) {
       e.stopPropagation();
@@ -4391,7 +4623,15 @@
     if (tab) { hotActive = tab.dataset.hot; renderHotBody(); return; }
     const day = t.closest('#hotDates [data-hot-day]');
     if (day) { pickHotDay(day.dataset.hotDay); return; }
-    const r = t.closest('[data-retry]'); if (r) { ch[r.dataset.retry].error = null; loadMore(r.dataset.retry); return; }
+    const r = t.closest('[data-retry]');
+    if (r) {
+      const slug = r.dataset.retry;
+      const group = r.dataset.retryGroup || '';
+      const st = activeStreamOf(slug, group);
+      if (st) st.error = null;
+      loadMore(slug, group);
+      return;
+    }
     if (t.closest('[data-bl-refresh]')) { loadBloggerIndex(true, true); return; }
     if (t.closest('[data-bl-retry]')) { if (blFailure) loadBloggerIndex(false, true); else loadSeg(blFeed); return; }
     if (t.closest('[data-bl-back]')) { leaveBlProfile(); return; }
@@ -4515,7 +4755,7 @@
         if (i !== curCh) jumpChannel(i, i > curCh ? 1 : -1, {userSwitch: true, restoreSaved: true});
         else if (!wasChView) {
           const sec = hostOf(slug);
-          if (sec) pinTo($('#channelRoot'), sec, chStickyH(), viewScroll.get(`ch:${slug}`) || 0);
+          if (sec) pinTo($('#channelRoot'), sec, chStickyH(), viewScroll.get(channelScrollKey(slug)) || 0);
         } else {
           syncDetailOnStreamSwitch({view: 'channels', channel: slug}, 'user_switch');
           const sec = hostOf(slug); if (sec) pinTo($('#channelRoot'), sec, chStickyH(), 0);
@@ -4663,6 +4903,13 @@
         if (i !== curCh) jumpChannel(i, i > curCh ? 1 : -1, {restoreSaved: true});
         else { const sec = hostOf(slug); if (sec) pinTo($('#channelRoot'), sec, chStickyH(), 0); }
       }
+    });
+    const chGroupBar = $('#chGroupBar');
+    if (chGroupBar) chGroupBar.addEventListener('click', e => {
+      const b = e.target.closest('[data-ch-group]'); if (!b) return;
+      const slug = channels()[curCh]?.slug || '';
+      if (!slug) return;
+      selectChannelGroup(slug, b.dataset.chGroup || '');
     });
     document.addEventListener('keydown', e => {
       // Esc 分层关闭优先级：Aa/更多菜单/弹层 → 灯箱 → 搜索面板 → 长文目录 → 沉浸阅读 → 平板抽屉 → 正文/简报
