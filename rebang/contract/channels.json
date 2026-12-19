@@ -11,19 +11,19 @@
       {"id": "npr-world", "name": "NPR World", "type": "feed", "url": "https://feeds.npr.org/1004/rss.xml", "stability": "stable"}
     ]},
     {"slug": "finance", "name": "财经", "order": 2, "sources": [
-      {"id": "of-dollars-and-data", "name": "Of Dollars And Data", "type": "feed", "url": "https://ofdollarsanddata.com/feed/", "stability": "mid"},
-      {"id": "liberty-street-economics", "name": "Liberty Street Economics", "type": "feed", "url": "https://libertystreeteconomics.newyorkfed.org/feed/", "stability": "mid"},
-      {"id": "conversable-economist", "name": "Conversable Economist", "type": "feed", "url": "https://conversableeconomist.com/feed/", "stability": "mid"},
-      {"id": "chattymoney", "name": "ChattyMoney", "type": "feed", "url": "https://chattymoney.com/feed/", "stability": "mid"},
-      {"id": "pekingnology", "name": "Pekingnology", "type": "feed", "url": "https://www.pekingnology.com/feed", "stability": "mid"},
-      {"id": "net-interest", "name": "Net Interest", "type": "feed", "url": "https://www.netinterest.co/feed", "stability": "mid"}
+      {"id": "of-dollars-and-data", "name": "Of Dollars And Data", "type": "feed", "url": "https://ofdollarsanddata.com/feed/", "stability": "mid", "adapter_config": {"require_full": true}},
+      {"id": "liberty-street-economics", "name": "Liberty Street Economics", "type": "feed", "url": "https://libertystreeteconomics.newyorkfed.org/feed/", "stability": "mid", "adapter_config": {"require_full": true}},
+      {"id": "conversable-economist", "name": "Conversable Economist", "type": "feed", "url": "https://conversableeconomist.com/feed/", "stability": "mid", "adapter_config": {"require_full": true}},
+      {"id": "chattymoney", "name": "ChattyMoney", "type": "feed", "url": "https://chattymoney.com/feed/", "stability": "mid", "adapter_config": {"require_full": true}},
+      {"id": "pekingnology", "name": "Pekingnology", "type": "feed", "url": "https://www.pekingnology.com/feed", "stability": "mid", "adapter_config": {"require_full": true}},
+      {"id": "net-interest", "name": "Net Interest", "type": "feed", "url": "https://www.netinterest.co/feed", "stability": "mid", "adapter_config": {"require_full": true}}
     ]},
     {"slug": "tech-ai", "name": "科技与 AI", "order": 3, "sources": [
       {"id": "google-blog", "name": "Google Blog", "type": "feed", "url": "https://blog.google/rss/", "stability": "stable"},
       {"id": "openai-blog", "name": "OpenAI Blog", "type": "feed", "url": "https://openai.com/news/rss.xml", "stability": "stable"},
-      {"id": "mit-news-ai", "name": "MIT News 人工智能", "type": "feed", "url": "https://news.mit.edu/rss/topic/artificial-intelligence2", "stability": "mid"},
-      {"id": "ieee-spectrum", "name": "IEEE Spectrum", "type": "feed", "url": "https://spectrum.ieee.org/feeds/feed.rss", "stability": "mid"},
-      {"id": "nasa-earth", "name": "NASA Earth", "type": "feed", "url": "https://www.nasa.gov/earth/feed/", "stability": "mid"},
+      {"id": "mit-news-ai", "name": "MIT News 人工智能", "type": "feed", "url": "https://news.mit.edu/rss/topic/artificial-intelligence2", "stability": "mid", "adapter_config": {"require_full": true}},
+      {"id": "ieee-spectrum", "name": "IEEE Spectrum", "type": "feed", "url": "https://spectrum.ieee.org/feeds/feed.rss", "stability": "mid", "adapter_config": {"require_full": true}},
+      {"id": "nasa-earth", "name": "NASA Earth", "type": "feed", "url": "https://www.nasa.gov/earth/feed/", "stability": "mid", "adapter_config": {"require_full": true}},
       {"id": "github-blog", "name": "GitHub Blog", "type": "feed", "url": "https://github.blog/feed/", "stability": "stable"}
     ]},
     {"slug": "digital", "name": "数码", "order": 4, "sources": [

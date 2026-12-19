@@ -1,7 +1,7 @@
 """统一条目 / 热搜 / 博主卡片的校验。只用标准库，返回错误列表，不抛异常（除 ContractError 便捷包装）。"""
 import json
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from functools import lru_cache
 from ipaddress import ip_address
 from pathlib import Path
@@ -57,6 +57,111 @@ def _source_url(url):
         return False
 
 
+SOURCE_TYPES = ('feed', 'page')
+SOURCE_ADAPTERS = ('rss_atom', 'github_trending', 'html_list', 'sitemap', 'cookbook_registry')
+DISCOVERY_ADAPTERS = frozenset(('html_list', 'sitemap', 'cookbook_registry'))
+SELF_BODIED_ADAPTERS = frozenset()
+SOURCE_GROUPS = ('oss-tools', 'official-blog', 'cookbook')
+LANG_HINTS = ('zh',)
+FALLBACK_DATE_MODES = ('article_meta_or_first_seen', 'first_seen')
+ADAPTER_CONFIG_KEYS = frozenset((
+    'use_content_encoded',
+    'fallback_date',
+    'require_full',
+    'since',
+    'initial_backfill_limit',
+    'max_items_per_run',
+    'url_pattern',
+    'exclude_pattern',
+    'link_selector',
+    'base_url',
+    'registry_url',
+    'render_url_template',
+    'provides_blocks',
+))
+_ISO_DATE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
+_TEMPLATE_TOKEN = re.compile(r'\{([^{}]+)\}')
+_COOKBOOK_TEMPLATE_TOKENS = frozenset(('path', 'path_no_ext', 'path_slug', 'slug'))
+
+
+def source_adapter(source):
+    """Return the effective adapter name for a channels.json source entry."""
+    adapter = source.get('adapter')
+    if adapter:
+        return adapter
+    return 'github_trending' if source.get('type') == 'page' else 'rss_atom'
+
+
+def _https_source_url(url):
+    return _source_url(url) and urlsplit(url).scheme == 'https'
+
+
+def _pos_int(value, *, max_value=100):
+    return isinstance(value, int) and not isinstance(value, bool) and 1 <= value <= max_value
+
+
+def _validate_adapter_config(sid, adapter, cfg, hosts):
+    if not isinstance(cfg, dict):
+        raise ContractError(f'{sid}.adapter_config 必须是对象')
+    unknown = sorted(set(cfg) - ADAPTER_CONFIG_KEYS)
+    if unknown:
+        raise ContractError(f'{sid}.adapter_config 包含未定义字段：{unknown}')
+    for flag in ('use_content_encoded', 'require_full', 'provides_blocks'):
+        if flag in cfg and not isinstance(cfg[flag], bool):
+            raise ContractError(f'{sid}.adapter_config.{flag} 必须是布尔')
+    if 'fallback_date' in cfg and cfg['fallback_date'] not in FALLBACK_DATE_MODES:
+        raise ContractError(f'{sid}.adapter_config.fallback_date 必须是 {FALLBACK_DATE_MODES}')
+    if 'since' in cfg:
+        since = cfg['since']
+        if not isinstance(since, str) or not _ISO_DATE.fullmatch(since):
+            raise ContractError(f'{sid}.adapter_config.since 必须是 YYYY-MM-DD 日期字符串')
+        try:
+            date.fromisoformat(since)
+        except ValueError:
+            raise ContractError(f'{sid}.adapter_config.since 不是合法日历日期：{since!r}') from None
+    for bound in ('initial_backfill_limit', 'max_items_per_run'):
+        if bound in cfg and not _pos_int(cfg[bound]):
+            raise ContractError(f'{sid}.adapter_config.{bound} 必须是 1..100 的整数')
+    for pat_key in ('url_pattern', 'exclude_pattern'):
+        if pat_key in cfg:
+            pat = cfg[pat_key]
+            if not isinstance(pat, str) or not pat.strip():
+                raise ContractError(f'{sid}.adapter_config.{pat_key} 必须是非空正则表达式字符串')
+            try:
+                re.compile(pat)
+            except re.error:
+                raise ContractError(f'{sid}.adapter_config.{pat_key} 正则无效') from None
+    if 'link_selector' in cfg:
+        sel = cfg['link_selector']
+        if not isinstance(sel, str) or not sel.strip():
+            raise ContractError(f'{sid}.adapter_config.link_selector 必须是非空字符串')
+    for url_key in ('base_url', 'registry_url'):
+        if url_key in cfg and not _https_source_url(cfg[url_key]):
+            raise ContractError(f'{sid}.adapter_config.{url_key} 必须是有效 HTTPS 地址')
+    if 'render_url_template' in cfg:
+        tmpl = cfg['render_url_template']
+        if not isinstance(tmpl, str) or not tmpl.startswith('https://') or any(c.isspace() for c in tmpl):
+            raise ContractError(f'{sid}.adapter_config.render_url_template 必须是 HTTPS URL 模板')
+        tokens = _TEMPLATE_TOKEN.findall(tmpl)
+        if not tokens or any(tok not in _COOKBOOK_TEMPLATE_TOKENS for tok in tokens):
+            raise ContractError(
+                f'{sid}.adapter_config.render_url_template 仅允许占位符 {sorted(_COOKBOOK_TEMPLATE_TOKENS)}'
+            )
+        sample_url = _TEMPLATE_TOKEN.sub('sample', tmpl)
+        if not _https_source_url(sample_url):
+            raise ContractError(f'{sid}.adapter_config.render_url_template 不是合法 HTTPS 模板')
+        tmpl_host = (urlsplit(sample_url).hostname or '').lower().removesuffix('.').removeprefix('www.')
+        if hosts:
+            allowed_keys = {h.lower().removesuffix('.').removeprefix('www.') for h in hosts}
+            if tmpl_host not in allowed_keys:
+                raise ContractError(f'{sid}.adapter_config.render_url_template 域名必须命中 article_hosts 白名单')
+    provides_blocks = bool(cfg.get('provides_blocks')) or adapter in SELF_BODIED_ADAPTERS
+    if provides_blocks and cfg.get('require_full') is True:
+        raise ContractError(f'{sid}.adapter_config 冲突：自带正文适配器禁止同时配置 require_full=true')
+    if adapter == 'cookbook_registry' and not cfg.get('render_url_template'):
+        raise ContractError(f'{sid}.adapter_config 缺少 cookbook_registry 必需的 render_url_template')
+
+
 def _validate_source_list(config):
     ids, domains = {}, {}
 
@@ -79,7 +184,15 @@ def _validate_source_list(config):
         for source in channel['sources']:
             sid = source.get('id')
             source_id(sid, 'channels.sources.id')
-            if ('url' in source or source.get('type') in ('feed', 'page')) and not _source_url(source.get('url')):
+            if 'type' in source and source['type'] not in SOURCE_TYPES:
+                raise ContractError(f'{sid}.type 无效：只允许 {SOURCE_TYPES}')
+            if 'adapter' in source and source['adapter'] not in SOURCE_ADAPTERS:
+                raise ContractError(f'{sid}.adapter 无效：只允许 {SOURCE_ADAPTERS}')
+            if 'source_group' in source and source['source_group'] not in SOURCE_GROUPS:
+                raise ContractError(f'{sid}.source_group 无效：只允许 {SOURCE_GROUPS}')
+            if 'lang_hint' in source and source['lang_hint'] not in LANG_HINTS:
+                raise ContractError(f'{sid}.lang_hint 无效：一期仅允许 {LANG_HINTS}')
+            if ('url' in source or source.get('type') in SOURCE_TYPES) and not _source_url(source.get('url')):
                 raise ContractError(f'{sid}.url 无效：应为带有效主机和端口的 HTTP(S) 地址')
             hosts = source.get('article_hosts', [])
             if not isinstance(hosts, list):
@@ -89,6 +202,26 @@ def _validate_source_list(config):
                     raise ContractError(f'{sid}.article_hosts 无效域名：{host!r}')
                 key = host.lower().removesuffix('.').removeprefix('www.')
                 register(domains, key, f'{sid}={host}', 'article_hosts 媒体域名')
+            adapter = source_adapter(source)
+            if adapter in DISCOVERY_ADAPTERS and not hosts:
+                raise ContractError(f'{sid}.article_hosts 不能为空：发现型适配器 {adapter} 必须声明域名白名单')
+            if 'adapter_config' in source or adapter == 'cookbook_registry':
+                _validate_adapter_config(sid, adapter, source.get('adapter_config', {}), hosts)
+            if adapter == 'cookbook_registry':
+                reg_url = (source.get('adapter_config') or {}).get('registry_url') or source.get('url')
+                if not _https_source_url(reg_url):
+                    raise ContractError(f'{sid} cookbook_registry 的 registry_url/url 必须是有效 HTTPS 地址')
+
+
+def require_full_source_ids(config=None):
+    """返回所有已启用且配置了 adapter_config.require_full=true 的来源 ID 集合。"""
+    cfg = load_channels() if config is None else config
+    return {
+        source['id']
+        for channel in cfg['channels']
+        for source in channel['sources']
+        if source.get('enabled', True) and (source.get('adapter_config') or {}).get('require_full') is True
+    }
 
 
 @lru_cache(maxsize=None)
