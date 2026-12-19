@@ -34,8 +34,17 @@ for (const {name, translation, release} of gateCases.snapshots) {
 }
 
 test('frontend gate covers all configured official web sources', () => {
-  for (const c of contract.channels) for (const s of c.sources) {
-    assert.equal(lib.isWebNews({...old, source_id: s.id}), s.type !== 'telegram', s.id);
+  const webIds = contract.channels
+    .flatMap((c) => c.sources)
+    .filter((s) => s.type !== 'telegram')
+    .map((s) => s.id);
+  try {
+    lib.setWebSources(webIds);
+    for (const c of contract.channels) for (const s of c.sources) {
+      assert.equal(lib.isWebNews({...old, source_id: s.id}), s.type !== 'telegram', s.id);
+    }
+  } finally {
+    lib.setWebSources(null);
   }
 });
 

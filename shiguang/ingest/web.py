@@ -4,7 +4,7 @@
 Entries are kept in tg.db (table `entry`) beside the Telegram messages, so they survive between
 hourly runs; each entry's first image is cached under media/<source>/ like Telegram photos.
 """
-import hashlib, json, os, re, subprocess, sys
+import copy, hashlib, json, os, re, subprocess, sys
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta
 from email.utils import parsedate_to_datetime
@@ -109,14 +109,34 @@ def _bounded_raw_html(markup, max_bytes):
     return markup
 
 
+_XHTML_NS = '{http://www.w3.org/1999/xhtml}'
+
+
+def _strip_xhtml_ns(elem):
+    """Return a deep copy of elem with the default XHTML namespace stripped from tags/attrs."""
+    clone = copy.deepcopy(elem)
+    for node in clone.iter():
+        if isinstance(node.tag, str) and node.tag.startswith(_XHTML_NS):
+            node.tag = node.tag[len(_XHTML_NS):]
+        for attr in list(node.attrib):
+            if attr.startswith(_XHTML_NS):
+                node.attrib[attr[len(_XHTML_NS):]] = node.attrib.pop(attr)
+    return clone
+
+
 def _atom_content_markup(entry):
     node = entry.find('atom:content', NS)
     if node is None:
         return ''
+    if len(node):
+        parts = []
+        if node.text:
+            parts.append(node.text)
+        for child in node:
+            parts.append(ET.tostring(_strip_xhtml_ns(child), encoding='unicode', method='html'))
+        return ''.join(parts)
     if (node.text or '').strip():
         return node.text
-    if len(node):
-        return ''.join(ET.tostring(child, encoding='unicode') for child in node)
     return ''
 
 

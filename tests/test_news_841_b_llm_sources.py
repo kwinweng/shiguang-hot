@@ -424,17 +424,20 @@ def test_channels_json_has_12_llm_sources_and_migrated_google_openai():
     assert tools_by_id['openai-blog']['url'] == 'https://openai.com/news/rss.xml'
 
     expected_official = {
-        'google-blog', 'openai-blog', 'claude-dev', 'anthropic-official', 'openai-dev-blog',
-        'google-deepmind', 'google-developers', 'kimi-blog', 'qwen-blog', 'zhipu-research',
+        'google-blog', 'openai-blog', 'claude-dev', 'anthropic-official', 'anthropic-engineering',
+        'openai-dev-blog', 'google-deepmind', 'google-developers', 'kimi-blog', 'qwen-blog', 'zhipu-research',
     }
     expected_cookbook = {'claude-cookbooks', 'openai-cookbook'}
-    expected_oss = {'github-trending', 'selfhst', 'itsfoss'}
+    expected_oss = {'github-trending', 'selfhst', 'itsfoss', 'mcp-blog'}
 
     assert {sid for sid, s in tools_by_id.items() if s.get('source_group') == 'official-blog'} == expected_official
     assert {sid for sid, s in tools_by_id.items() if s.get('source_group') == 'cookbook'} == expected_cookbook
     assert {sid for sid, s in tools_by_id.items() if s.get('source_group') == 'oss-tools'} == expected_oss
 
-    assert zh_hint_source_ids() == frozenset({'openai-dev-blog', 'qwen-blog', 'zhipu-research'})
+    assert zh_hint_source_ids() == frozenset({
+        'openai-dev-blog', 'qwen-blog', 'zhipu-research',
+        'meituan-tech', 'wallstreetcn', 'sspai', 'ifanr', 'bbc-zh', 'dw-zh',
+    })
     assert summary_only_source_ids() == frozenset()
     assert 'qwen-blog' not in require_full_source_ids()
     assert source_adapter(tools_by_id['qwen-blog']) == 'qwen_api'
@@ -867,9 +870,9 @@ def test_b2_daily_brief_balanced_with_15_tools_sources_and_migrated_google_opena
     in_dir = tmp_path / 'in'
     in_dir.mkdir()
     all_items = []
-    # 15 tools sources (3 items each = 45 tools items, including legacy tech-ai channel on google-blog/openai-blog)
+    # 17 tools sources (3 items each = 51 tools items, including legacy tech-ai channel on google-blog/openai-blog)
     tools_sources = [s['id'] for c in load_channels()['channels'] if c['slug'] == 'tools' for s in c['sources']]
-    assert len(tools_sources) == 15
+    assert len(tools_sources) == 17
     for s_idx, sid in enumerate(tools_sources):
         ch = 'tech-ai' if sid in ('google-blog', 'openai-blog') else 'tools'
         wbs = 'article'

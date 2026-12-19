@@ -55,7 +55,11 @@ def test_finance_channel_has_exact_six_verified_feeds_and_preserves_existing_sou
     tg_ids = [s['id'] for s in finance_sources if s['type'] == 'telegram']
     assert tg_ids == []
     feeds = {s['id']: (s['name'], s['url']) for s in finance_sources if s['type'] == 'feed'}
-    assert feeds == FINANCE_FEEDS
+    for sid, expected in FINANCE_FEEDS.items():
+        assert feeds[sid] == expected
+    assert set(feeds) == set(FINANCE_FEEDS) | {
+        'wallstreetcn', 'collabfund', 'apricitas', 'a-wealth-of-common-sense',
+    }
     assert 'noahpinion' not in feeds
     assert 'klement-on-investing' not in feeds
     # Blogger platform counts include the migrated 19 telegram channels while preserving all other platforms.

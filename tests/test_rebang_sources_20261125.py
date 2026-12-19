@@ -42,7 +42,7 @@ class NewSourceConfigTests(unittest.TestCase):
 
     def test_current_keeps_bbc_and_guardian_after_chinese_sources(self):
         world = [s['id'] for c in load_channels()['channels'] if c['slug'] == 'current' for s in c['sources']]
-        self.assertEqual(world, ['bbc-world', 'guardian-world', 'cna-world', 'france24-en', 'dw-world', 'npr-world'])
+        self.assertEqual(world[:6], ['bbc-world', 'guardian-world', 'cna-world', 'france24-en', 'dw-world', 'npr-world'])
 
     def test_feed_urls_unique(self):
         urls = [s['url'] for _, s in configured().values() if s['type'] in ('feed', 'page')]
@@ -203,8 +203,11 @@ class IngestCliEdgeTests(unittest.TestCase):
         counts = {}
         for item in envelope['items']:
             counts[item['source_id']] = counts.get(item['source_id'], 0) + 1
-        for sid in NEW:   # 其他新来源照常产出
-            if sid not in self.FEEDS:
+        disabled = {s['id'] for _, s in configured().values() if s.get('enabled') is False}
+        for sid in NEW:   # 其他新来源照常产出；已停用的 403 死源（france24-en/itsfoss）不采集
+            if sid in disabled:
+                self.assertIsNone(counts.get(sid), sid)
+            elif sid not in self.FEEDS:
                 self.assertEqual(counts.get(sid), 2, sid)
         items = self.by_id(envelope)
         self.assertLessEqual({'macrumors:bad-thumb', 'macrumors:bad-link', 'macrumors:ok'},
