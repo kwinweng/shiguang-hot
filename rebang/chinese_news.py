@@ -1151,12 +1151,227 @@ def requires_chinese_release(item):
     return not (keep_title and keep_summary and keep_body)
 
 
+_GATE_HANDLE = re.compile(r'(?<![A-Za-z0-9_])@[A-Za-z0-9_](?:[A-Za-z0-9_.-]*[A-Za-z0-9_+-])?…*')
+_GATE_TAG_SINGLE = re.compile(r'(?<![A-Za-z0-9_])#([A-Za-z0-9_][A-Za-z0-9_.:/+-]*)#?…*')
+_GATE_WEIBO_TOPIC = re.compile(r'#([^#\n]{1,40})#')
+_GATE_ID_LABEL = re.compile(
+    r'\b(?:ID|UID|MID|PID)\s*[:：#]?\s*(?=[A-Za-z0-9_-]*\d)[A-Za-z0-9][A-Za-z0-9_-]{2,}\b',
+    re.I,
+)
+_GATE_UNIT_SPEC = re.compile(
+    r'(?<![A-Za-z])(\d+(?:\.\d+)?)(?:GB|GiB|MB|MiB|KB|KiB|TB|TiB|kHz|MHz|GHz|Hz|ms|us|ns|px|fps|bps|Mbps|Gbps|tok/s|mAh)\b'
+)
+_GATE_ALNUM_CODE = re.compile(
+    r'\b(?:[A-Za-z][A-Za-z0-9_-]*\d[A-Za-z0-9_-]*(?:\.\d+[A-Za-z0-9_-]*)*|\d+[A-Za-z][A-Za-z0-9_-]*)\b'
+)
+_GATE_CLI_FLAG = re.compile(
+    r'(?:(?<=^)|(?<=[(\[（\s,;：:]))--[A-Za-z][A-Za-z0-9_-]*(?:=[^\s,)）\]]+)?'
+    r'(?:[ \t]+(?:[A-Za-z0-9]+-[A-Za-z0-9-]+|[A-Za-z]*\d[A-Za-z0-9._~+-]*))?'
+)
+_GATE_CALL_EXPR = re.compile(
+    r'\b[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+\(([^()\n.!?]{0,60})\)'
+)
+_GATE_BRAND_TOKEN = re.compile(r'\b(?:[a-z]+[A-Z][A-Za-z]*|[A-Z][a-z]+[A-Z][A-Za-z]*)\b')
+_GATE_STRICT_ATTR_PREFIX = re.compile(r'^\s*(?:[—–\-|•·(\[]\s*)?(?:via|source|credit|author)\s*[:：]?\s+', re.I)
+_GATE_TECH_ACRONYMS = frozenset({
+    'AI', 'AGI', 'LLM', 'LLMS', 'VLM', 'ML', 'DL', 'RL', 'RLHF', 'RAG', 'MCP', 'NLP', 'CV', 'OCR', 'TTS', 'ASR',
+    'GPU', 'GPUS', 'CPU', 'CPUS', 'TPU', 'NPU', 'ASIC', 'FPGA', 'CUDA', 'MPS', 'ROCM', 'SXM', 'PCI', 'PCIE',
+    'RAM', 'VRAM', 'SSD', 'NVME', 'HDD', 'FPS', 'HDR', 'SDR', 'OLED', 'LCD', 'USB', 'HDMI', 'WIFI', 'NFC',
+    'API', 'APIS', 'SDK', 'CLI', 'GUI', 'IDE', 'OSS', 'UI', 'UX', 'OS', 'IOS', 'MACOS', 'LINUX', 'POSIX',
+    'KV', 'MTP', 'OOM', 'GGUF', 'AWQ', 'GPTQ', 'LORA', 'QLORA', 'MOE', 'SFT', 'DPO', 'GRPO',
+    'AAC', 'FLAC', 'WAV', 'OGG', 'SVG', 'PNG', 'JPG', 'JPEG', 'WEBP', 'PDF', 'CSV', 'TSV',
+    'JSON', 'YAML', 'TOML', 'XML', 'HTML', 'CSS', 'SQL', 'HTTP', 'HTTPS', 'SSH', 'TLS', 'SSL', 'DNS', 'VPN', 'CDN',
+    'AWS', 'GCP', 'NPM', 'PYPI', 'UV', 'CI', 'CD', 'PR', 'MR', 'QA', 'RFC', 'SLA', 'SLO',
+    'ETF', 'IPO', 'GDP', 'CPI', 'PCE', 'YOY', 'YTD', 'APY', 'APR', 'CEO', 'CTO', 'CFO',
+})
+_GATE_MODEL_TIERS = frozenset({
+    'Pro', 'Max', 'Ultra', 'Mini', 'Plus', 'Air', 'Studio', 'Nano', 'Lite',
+    'Flash', 'Turbo', 'Spark', 'Astra', 'Neon', 'Opus', 'Sonnet', 'Haiku',
+    'Codex', 'Copilot', 'Preview', 'Alpha', 'Beta', 'RC',
+})
+_GATE_IDENT_WITH_SEP = re.compile(r'^[A-Za-z0-9]+(?:[_/.:+-][A-Za-z0-9]+)+$')
+_GATE_CODE_LINE_SYNTAX = re.compile(
+    r'^(?:export\s+[A-Za-z_][A-Za-z0-9_]*=\S+|'
+    r'(?:import\s+.+\s+from\s+|from\s+[A-Za-z0-9_.]+\s+import\s+|def\s+[A-Za-z_][A-Za-z0-9_]*\s*\(|'
+    r'async\s+def\s+|class\s+[A-Za-z_][A-Za-z0-9_]*[\s(:]|(?:const|let|var)\s+[A-Za-z_$][A-Za-z0-9_$]*\s*=|'
+    r'function\s+[A-Za-z_$][A-Za-z0-9_$]*\s*\(|(?:\.\.?/|~/|/)[A-Za-z0-9._/-]+))|'
+    r'=>|===|!==|::|</[A-Za-z][^>]*>|\{\s*"[^"]+"\s*:|'
+    r'^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+\([^)]*\);?$'
+)
+
+
+def _has_non_latin_alpha(text):
+    return any(ch.isalpha() and not (ch.isascii() or '\u00c0' <= ch <= '\u00ff') for ch in text)
+
+
+def _is_strict_gate_id_token(token):
+    """Return True only for unambiguous code/model/version/CamelCase/tech-acronym tokens (never ordinary English words)."""
+    tok = token.strip('()[]{}.,;:')
+    if not tok:
+        return True
+    if not any(ch.isalpha() for ch in tok):
+        return True
+    if _has_non_latin_alpha(tok):
+        return False
+    if any(ch.isdigit() for ch in tok):
+        return bool(
+            _GATE_ALNUM_CODE.fullmatch(tok)
+            or _VERSION_NUM.fullmatch(tok)
+            or _MODEL_CODE.fullmatch(tok)
+            or _GATE_UNIT_SPEC.fullmatch(tok)
+            or _GATE_IDENT_WITH_SEP.fullmatch(tok)
+        )
+    if _GATE_BRAND_TOKEN.fullmatch(tok):
+        return True
+    if tok in _GATE_TECH_ACRONYMS:
+        return True
+    if '_' in tok or '/' in tok or '::' in tok:
+        return bool(_GATE_IDENT_WITH_SEP.fullmatch(tok))
+    return False
+
+
+def _is_strict_gate_entity_phrase(text):
+    """Return True only when every token is a strict brand/model/version/code/acronym token (plus optional model tier)."""
+    if not isinstance(text, str) or not text.strip() or _HAN.search(text):
+        return False
+    cleaned = text.strip()
+    if any(ch in cleaned for ch in '!?,;') or re.search(r'(?<!\d)\.(?!\d)', cleaned) or _has_non_latin_alpha(cleaned):
+        return False
+    tokens = [tok.strip('()[]{}') for tok in cleaned.split() if tok.strip('()[]{}')]
+    if not (1 <= len(tokens) <= 4):
+        return False
+    has_model_anchor = False
+    tier_count = 0
+    for tok in tokens:
+        if not any(ch.isalpha() for ch in tok):
+            continue
+        if _is_strict_gate_id_token(tok):
+            has_model_anchor = True
+            continue
+        if tok in _GATE_MODEL_TIERS:
+            tier_count += 1
+            continue
+        return False
+    return has_model_anchor and tier_count <= 2
+
+
+def _mask_strict_weibo_topic(match):
+    inner = match.group(1).strip()
+    if not inner or _HAN.search(inner):
+        return match.group(0)
+    if _is_strict_gate_entity_phrase(inner):
+        return ' '
+    return match.group(0)
+
+
+def _mask_strict_single_tag(match):
+    body = match.group(1)
+    if _is_strict_gate_id_token(body):
+        return ' '
+    return match.group(0)
+
+
+def _mask_safe_call_expr(match):
+    args = match.group(1).strip()
+    if not args:
+        return ' '
+    if any(ch in args for ch in '="\':_[]{}'):
+        return ' '
+    words = _ALPHA_TOKEN.findall(args)
+    if (len(words) <= 2
+            and not any(w.casefold() in _EN_CLAUSE_WORDS or w.casefold() in _TITLE_FORBIDDEN_WORDS for w in words)
+            and not _looks_like_english_sentence(args)):
+        return ' '
+    return match.group(0)
+
+
+def _mask_gate_non_prose(text):
+    """Mask unambiguous non-prose Weibo/technical tokens for Chinese text in text_gate_state.
+
+    Never inserts '/' (which could trigger is_proper_list) and never strips arbitrary alphanumeric words
+    from English clauses; unit specs keep their leading number while dropping only the unit suffix.
+    """
+    plain = _FENCED_CODE.sub('\n', text)
+    plain = _INLINE_CODE.sub(' ', plain)
+    plain = _URL.sub(' ', plain)
+    plain = _EMAIL.sub(' ', plain)
+    plain = _GATE_CALL_EXPR.sub(_mask_safe_call_expr, plain)
+    plain = _BARE_DOMAIN.sub(' ', plain)
+    plain = _PATH_TOKEN.sub(' ', plain)
+    plain = _GATE_WEIBO_TOPIC.sub(_mask_strict_weibo_topic, plain)
+    plain = _GATE_TAG_SINGLE.sub(_mask_strict_single_tag, plain)
+    plain = _GATE_HANDLE.sub(' ', plain)
+    plain = _CLIPPED_URL.sub('', plain)
+    plain = _GATE_ID_LABEL.sub(' ', plain)
+    plain = _GATE_CLI_FLAG.sub(' ', plain)
+    plain = _GATE_UNIT_SPEC.sub(r'\1', plain)
+    return plain
+
+
+def _strip_non_han_gate_line(text):
+    """Strip only unambiguous non-Han metadata tokens without calling broad _TAG_OR_HANDLE."""
+    plain = _mask_gate_non_prose(text)
+    plain = _GATE_ALNUM_CODE.sub(' ', plain)
+    plain = _CODE_TOKEN.sub(' ', plain)
+    plain = _VERSION_NUM.sub(' ', plain)
+    plain = _MODEL_CODE.sub(' ', plain)
+    return plain
+
+
+def _is_strict_gate_command_or_code_line(raw_line):
+    """Allow shell/code lines in non-Han path only when backed by explicit CLI/code syntax (never bare English prose)."""
+    if not _is_command_or_code_line(raw_line):
+        return False
+    s = raw_line.strip()
+    if s.startswith('```'):
+        return True
+    if _SHELL_PROMPT.match(s) or _CLI_SYNTAX.search(s):
+        return True
+    if _INLINE_CLI_CMD.fullmatch(s):
+        return True
+    return bool(_GATE_CODE_LINE_SYNTAX.search(s))
+
+
+def _is_non_translate_gate_line(raw_line):
+    """Return True when a non-Han line is purely metadata/ID/@handle/#id-tag#/code/strict brand-model identifier."""
+    if not isinstance(raw_line, str) or not raw_line.strip():
+        return True
+    if _HAN.search(raw_line):
+        return False
+    stripped = _strip_non_han_gate_line(raw_line).strip()
+    if not any(ch.isalpha() for ch in stripped):
+        return True
+    if _has_non_latin_alpha(stripped):
+        return False
+    if _is_strict_gate_command_or_code_line(raw_line):
+        return True
+    if _is_short_attribution_line(raw_line):
+        rest = _ATTR_PREFIX.sub('', raw_line.strip()).strip(' )]}.,;:')
+        rest_clean = _strip_non_han_gate_line(rest).strip(' )]}.,;:')
+        if not any(ch.isalpha() for ch in rest_clean):
+            return True
+        if _GATE_STRICT_ATTR_PREFIX.match(raw_line.strip()) and _is_strict_gate_entity_phrase(rest):
+            return True
+    if is_proper_list(raw_line):
+        list_body = re.sub(r'^\s*(?:[-*•·]|\d+[.)])\s+', '', raw_line.strip())
+        parts = [p.strip(' ()[]') for p in _LIST_SPLIT.split(list_body) if p.strip(' ()[]')]
+        if parts and all(
+            not any(ch.isalpha() for ch in _strip_non_han_gate_line(part)) or _is_strict_gate_entity_phrase(part)
+            for part in parts
+        ):
+            return True
+    if not _is_allowed_non_han_line(raw_line) or _looks_like_english_sentence(raw_line):
+        return False
+    return _is_strict_gate_entity_phrase(raw_line.strip())
+
+
 def text_gate_state(text, *, strict=True):
     """Unified tri-state gate shared by translation dispatch and public release.
 
     Returns:
-      - 'no_translate': empty or non-empty text with no alphabetic letters outside URLs (emoji, digits, pure URLs)
-      - 'chinese': passes Chinese release check (public_text when strict, _native_chinese_prose when relaxed)
+      - 'no_translate': empty, non-alphabetic, or pure non-Han metadata/ID/@handle/#topic#/code/short brand-model name
+      - 'chinese': passes Chinese release check (public_text when strict, _native_chinese_prose when relaxed),
+        including Chinese text whose non-Han fragments are limited to safe Weibo/technical tokens
       - 'translate': contains foreign / untranslated prose and needs translation before public release
     """
     if not isinstance(text, str) or not text.strip():
@@ -1167,6 +1382,16 @@ def text_gate_state(text, *, strict=True):
     check = public_text if strict else _native_chinese_prose
     if check(text):
         return 'chinese'
+    if not _HAN.search(stripped):
+        no_code = _FENCED_CODE.sub('\n', text)
+        lines = [line for line in no_code.splitlines() if line.strip()]
+        if not lines or all(_is_non_translate_gate_line(line) for line in lines):
+            return 'no_translate'
+        return 'translate'
+    if not has_untranslated_english(text):
+        masked = _mask_gate_non_prose(text)
+        if masked != text and check(masked):
+            return 'chinese'
     return 'translate'
 
 
