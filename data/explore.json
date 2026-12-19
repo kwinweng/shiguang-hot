@@ -1,6 +1,34 @@
 {
   "messages": [
     {
+      "category": "看展活动",
+      "day": "",
+      "id": "trial-1189a6b7b3f83198f499",
+      "image": "",
+      "link": "https://www.douban.com/event/38240026/",
+      "section": "play",
+      "source": "douban-events",
+      "source_name": "豆瓣同城·北京本周",
+      "summary": "",
+      "text": "",
+      "time": "",
+      "title": "极温降临，副本开启！首部女频无限流《明日乐园》超前观剧+主创交流"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2026-12-19",
+      "id": "trial-0ea36a39c2a358c0a406",
+      "image": "https://cdn5.telesco.pe/file/Qh5MvJPwCGBzXMQhCtC3ATNRPAboh_eIF5OIPYIRWAxdtmpS_T67zcMGbVl1wWU_9NPxTcC6Wfk_0VrA4Vpgnxu1cRtQrITSmk3hr_UffH774J85zrQEx59v7KuxdIY39AAOcNauQNfUUpbE3P7C9C7hS_GW-xbZuZLt9VvUf74EqIVgoVdzTo-vsVf_-qW7p9fwwCRzsiIJSgX3iLhhU2_VusdIUN1OCncjWeaOGNdCsGr6YEmFFxhJm7KayoihtEemQdNA9uYigJwXsUzpOG1iutcFL0jO0q5szzFfzMwR7BXe4itZfN2wCRYADI6gsNSkTpZwzrrTWKDFEX9frg.jpg",
+      "link": "https://t.me/Apps_Share/1922",
+      "section": "play",
+      "source": "Apps_Share",
+      "source_name": "iOS 限免 & 降价",
+      "summary": "标签： 内购限免、摄影与录像、旅游\n\n备注： iOS≥17.0，0天未更\n\n推荐： by @lessismore1949，除美区外限免(美区等12点看看)\n\n链接： 今日第2款软件 下载链接\n\n群组： @Appshare_Group · 投稿",
+      "text": "标签： 内购限免、摄影与录像、旅游\n\n备注： iOS≥17.0，0天未更\n\n推荐： by @lessismore1949，除美区外限免(美区等12点看看)\n\n链接： 今日第2款软件 下载链接\n\n群组： @Appshare_Group · 投稿",
+      "time": "2026-12-19T00:32:00+00:00",
+      "title": "标签： 内购限免、摄影与录像、旅游"
+    },
+    {
       "category": "苹果数码",
       "day": "2026-12-18",
       "id": "trial-d06ff7b56b52c35cefe2",
