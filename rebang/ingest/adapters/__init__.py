@@ -27,6 +27,13 @@ from .html_list_sitemap import (
     parse_sitemap,
     parse_sitemap_xml,
 )
+from .qwen_api import (
+    QWEN_API_MAX_BYTES,
+    build_qwen_article_url,
+    collect_qwen_api,
+    parse_qwen_articles,
+    validate_qwen_api_url,
+)
 
 SKIP_EXTRACTION_KEY = '_skip_extraction'
 
@@ -54,22 +61,27 @@ __all__ = [
     'BudgetExhausted',
     'DEFAULT_FIRST_SEEN_PATH',
     'FirstSeenStore',
+    'QWEN_API_MAX_BYTES',
     'SELF_BODIED_ADAPTERS',
     'SKIP_EXTRACTION_KEY',
     'apply_discovery_baseline',
     'apply_self_bodied_blocks',
+    'build_qwen_article_url',
     'collect_cookbook_registry',
     'collect_html_list',
+    'collect_qwen_api',
     'collect_sitemap',
     'extract_article_published_at',
     'extract_article_title',
     'is_self_bodied_item',
     'normalize_url',
     'parse_html_list',
+    'parse_qwen_articles',
     'parse_registry_yaml',
     'parse_sitemap',
     'parse_sitemap_xml',
     'parse_timestamp',
     'render_cookbook_url',
     'select_cookbook_entries',
+    'validate_qwen_api_url',
 ]

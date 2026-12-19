@@ -5,7 +5,7 @@ from datetime import date, datetime, timedelta, timezone
 from functools import lru_cache
 from ipaddress import ip_address
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from .finance_table import valid_finance_table
 
@@ -58,9 +58,9 @@ def _source_url(url):
 
 
 SOURCE_TYPES = ('feed', 'page')
-SOURCE_ADAPTERS = ('rss_atom', 'github_trending', 'html_list', 'sitemap', 'cookbook_registry')
+SOURCE_ADAPTERS = ('rss_atom', 'github_trending', 'html_list', 'sitemap', 'cookbook_registry', 'qwen_api')
 DISCOVERY_ADAPTERS = frozenset(('html_list', 'sitemap', 'cookbook_registry'))
-SELF_BODIED_ADAPTERS = frozenset()
+SELF_BODIED_ADAPTERS = frozenset(('qwen_api',))
 SOURCE_GROUPS = ('oss-tools', 'official-blog', 'cookbook')
 LANG_HINTS = ('zh',)
 FALLBACK_DATE_MODES = ('article_meta_or_first_seen', 'first_seen')
@@ -84,6 +84,7 @@ _ISO_DATE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
 _TEMPLATE_TOKEN = re.compile(r'\{([^{}]+)\}')
 _COOKBOOK_TEMPLATE_TOKENS = frozenset(('path', 'path_no_ext', 'path_slug', 'slug'))
 _ALLOWED_COOKBOOK_REGISTRY_HOSTS = frozenset(('raw.githubusercontent.com',))
+_ALLOWED_QWEN_API_HOSTS = frozenset(('qwen.ai',))
 
 
 def source_adapter(source):
@@ -228,9 +229,9 @@ def _validate_source_list(config):
             if not isinstance(hosts, list):
                 raise ContractError(f'{sid}.article_hosts 必须为媒体域名列表')
             adapter = source_adapter(source)
-            if adapter in DISCOVERY_ADAPTERS and not hosts:
-                raise ContractError(f'{sid}.article_hosts 不能为空：发现型适配器 {adapter} 必须声明域名白名单')
-            if 'adapter_config' in source or adapter == 'cookbook_registry':
+            if (adapter in DISCOVERY_ADAPTERS or adapter == 'qwen_api') and not hosts:
+                raise ContractError(f'{sid}.article_hosts 不能为空：适配器 {adapter} 必须声明域名白名单')
+            if 'adapter_config' in source or adapter in ('cookbook_registry', 'qwen_api'):
                 _validate_adapter_config(sid, adapter, source.get('adapter_config', {}), hosts)
             if adapter == 'cookbook_registry':
                 reg_url = (source.get('adapter_config') or {}).get('registry_url') or source.get('url')
@@ -241,6 +242,24 @@ def _validate_source_list(config):
                     raise ContractError(
                         f'{sid} cookbook_registry 的 registry_url 域名仅允许 {sorted(_ALLOWED_COOKBOOK_REGISTRY_HOSTS)}'
                     )
+            if adapter == 'qwen_api':
+                qwen_url = source.get('url')
+                if not _https_source_url(qwen_url):
+                    raise ContractError(f'{sid} qwen_api 的 url 必须是有效 HTTPS 地址')
+                qwen_parts = urlsplit(qwen_url)
+                qwen_host = (qwen_parts.hostname or '').lower().removesuffix('.').removeprefix('www.')
+                if qwen_host not in _ALLOWED_QWEN_API_HOSTS:
+                    raise ContractError(
+                        f'{sid} qwen_api 的 url 域名仅允许 {sorted(_ALLOWED_QWEN_API_HOSTS)}'
+                    )
+                if parse_qs(qwen_parts.query, keep_blank_values=True).get('language') != ['zh-CN']:
+                    raise ContractError(f'{sid} qwen_api 的 url 必须固定 language=zh-CN')
+                host_keys = {
+                    h.lower().removesuffix('.').removeprefix('www.')
+                    for h in hosts if isinstance(h, str)
+                }
+                if 'qwen.ai' not in host_keys:
+                    raise ContractError(f'{sid} qwen_api 的 article_hosts 必须包含 qwen.ai')
             scope = _source_host_scope(source)
             source_domains = {}
             for host in hosts:
