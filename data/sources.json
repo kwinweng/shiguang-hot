@@ -5014,8 +5014,24 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-19T14:40:12+08:00",
+      "last_update": "2026-12-19T15:39:20+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-19",
+          "hot": false,
+          "hour": "2026-12-19 15:00",
+          "id": "e73e9682acd313f2d8ed",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33848",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "Anthropic目前将约74%的算力资源用于模型训练。摩根士丹利预计到2028年该比例进一步升高至80%。并估算谷歌今年仅有约40%的算力被部署到模型训练和研发之中，预计到2028年比例略微升至45%。Meta在2024年大概将80%的算力供给脸书、IG和广告业务。此外，三家公司用于模型训练的算力将从今年年底的约13吉瓦增长到2028年的50吉瓦，但Anthropic届时拥有的19吉瓦算力中有三分之二将来自于谷歌。\n\n这透露出，Anthropic在模型训练方面十分依赖于竞争对手的算力，更加依赖于先进模型的持续更新，一旦无法训练出性能更强大的下一代模型，其业绩可能遭受巨大的打击。\n\n—— 财联社",
+          "text": "Anthropic目前将约74%的算力资源用于模型训练。摩根士丹利预计到2028年该比例进一步升高至80%。并估算谷歌今年仅有约40%的算力被部署到模型训练和研发之中，预计到2028年比例略微升至45%。Meta在2024年大概将80%的算力供给脸书、IG和广告业务。此外，三家公司用于模型训练的算力将从今年年底的约13吉瓦增长到2028年的50吉瓦，但Anthropic届时拥有的19吉瓦算力中有三分之二将来自于谷歌。\n\n这透露出，Anthropic在模型训练方面十分依赖于竞争对手的算力，更加依赖于先进模型的持续更新，一旦无法训练出性能更强大的下一代模型，其业绩可能遭受巨大的打击。\n\n—— 财联社",
+          "time": "2026-12-19T15:39:20+08:00",
+          "title": "大摩：Anthropic与谷歌竞赛 算力先输一筹",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-19",
@@ -14859,7 +14875,7 @@
         {
           "category": "科技",
           "day": "2026-11-19",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-19 19:00",
           "id": "d28896effbce6ad1bc8d",
           "image": "",
@@ -14987,7 +15003,7 @@
         {
           "category": "科技",
           "day": "2026-11-19",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-19 15:00",
           "id": "7d54908cf82c281a6ded",
           "image": "",
@@ -30042,10 +30058,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 143,
+      "seven_day_count": 144,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 5,
+      "today_count": 6,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -31368,7 +31384,7 @@
         {
           "category": "国际",
           "day": "2026-11-19",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-19 23:00",
           "id": "0fc743694cb72c47435d",
           "image": "",
@@ -52437,7 +52453,7 @@
         {
           "category": "财经",
           "day": "2026-11-19",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-19 15:00",
           "id": "64a2c6c55f6d75fa83bd",
           "image": "",
@@ -101679,7 +101695,7 @@
         {
           "category": "财经",
           "day": "2026-11-19",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-19 15:00",
           "id": "96be83f87e76166ef940",
           "image": "",
@@ -125641,7 +125657,7 @@
         {
           "category": "国际",
           "day": "2026-11-19",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-19 16:00",
           "id": "339d7da9fdc50def3a91",
           "image": "",
@@ -152096,7 +152112,7 @@
           "hot": false,
           "hour": "2026-12-05 15:00",
           "id": "74a3d850a400cc95da70",
-          "image": "media/zaihuapd/45581_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45581",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -157357,7 +157373,7 @@
         {
           "category": "科技",
           "day": "2026-11-19",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-19 17:00",
           "id": "349d079ceefb51d5c66f",
           "image": "",
@@ -157373,7 +157389,7 @@
         {
           "category": "科技",
           "day": "2026-11-19",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-19 17:00",
           "id": "3656e969c84b3b8e685a",
           "image": "",
@@ -157389,7 +157405,7 @@
         {
           "category": "数码",
           "day": "2026-11-19",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-19 16:00",
           "id": "4be78605f59bd9e4e4b9",
           "image": "",
@@ -177420,8 +177436,24 @@
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-19T14:57:42+08:00",
+      "last_update": "2026-12-19T16:03:03+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-19",
+          "hot": false,
+          "hour": "2026-12-19 16:00",
+          "id": "1beaab5ce07e815c0e5f",
+          "image": "",
+          "link": "https://t.me/OneMillion_AI/6768",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "大厂开源模型大多只放权重，把后训练配方留作机密。AI 基础设施公司 Prime Intellect 开源纯文本模型 INTELLECT-4，同时把真正值钱的核心训练框架、运行代码和 53 页配方报告一并公开。\n\n团队没做预训练，直接拿 DeepSeek-V4-Flash 旧基座，靠内部流水线合成数据。强化学习在 456 块 B200 上跑了 9.5 天，并发超 2 万个沙箱、试错超 500 万次。官方自测 14 项 Agent 基准，它在 13 项上超过 DeepSeek 7 月原厂版，均分从 48.0% 升至 54.3%。\n\n虽然打不过 DeepSeek 本月刚更的 763B 新一代 V4.1 Flash，它的价值更像开源样板间，证明中小团队照着这套方法，也能把旧基座练超同源原厂版。\n\n配方最关键的一步，是把模型和自研框架 Prime Agent 绑着训练。干活时，模型在常驻 Python 环境写代码调工具、派子 Agent，窗口快满时自己压缩历史。同权重接入 Claude Code 跑终端任务后，工具往返增多，通过率从 71.6% 降至 66.7%，测算成本涨至近 3 倍。\n\n权重",
+          "text": "大厂开源模型大多只放权重，把后训练配方留作机密。AI 基础设施公司 Prime Intellect 开源纯文本模型 INTELLECT-4，同时把真正值钱的核心训练框架、运行代码和 53 页配方报告一并公开。\n\n团队没做预训练，直接拿 DeepSeek-V4-Flash 旧基座，靠内部流水线合成数据。强化学习在 456 块 B200 上跑了 9.5 天，并发超 2 万个沙箱、试错超 500 万次。官方自测 14 项 Agent 基准，它在 13 项上超过 DeepSeek 7 月原厂版，均分从 48.0% 升至 54.3%。\n\n虽然打不过 DeepSeek 本月刚更的 763B 新一代 V4.1 Flash，它的价值更像开源样板间，证明中小团队照着这套方法，也能把旧基座练超同源原厂版。\n\n配方最关键的一步，是把模型和自研框架 Prime Agent 绑着训练。干活时，模型在常驻 Python 环境写代码调工具、派子 Agent，窗口快满时自己压缩历史。同权重接入 Claude Code 跑终端任务后，工具往返增多，通过率从 71.6% 降至 66.7%，测算成本涨至近 3 倍。\n\n权重及核心训练评测代码已上线 Hugging Face 和 GitHub，支持 vLLM 与 OpenRouter。OpenRouter 付费 API 为输入每百万 Token 0.10 美元、输出 0.40 美元。官方同时提供免费档，但明牌收集用户操作轨迹，用来训练下一代 INTELLECT-4.1。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-19T16:03:03+08:00",
+          "title": "拿DeepSeek旧基座与自研框架绑训：Prime Intellect开源INTELLECT-4",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-19",
@@ -177441,7 +177473,7 @@
         {
           "category": "科技",
           "day": "2026-12-19",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-19 12:00",
           "id": "96481f07bae817b0058b",
           "image": "",
@@ -187057,7 +187089,7 @@
         {
           "category": "科技",
           "day": "2026-11-19",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-19 17:00",
           "id": "60ef878b59f9f4464cfe",
           "image": "",
@@ -195680,10 +195712,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 167,
+      "seven_day_count": 168,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 14,
+      "today_count": 15,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
