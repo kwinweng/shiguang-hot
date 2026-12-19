@@ -205,6 +205,7 @@ def collect_sitemap(source: dict, *, fetch_fn, now, first_seen_store: FirstSeenS
                         if not already_known:
                             if unseen_admitted < backfill_limit:
                                 unseen_admitted += 1
+                                row_copy['_backfill_admitted_new'] = True
                             else:
                                 row_copy['_baseline_only_new'] = True
                         all_url_rows.append(row_copy)
@@ -230,6 +231,7 @@ def collect_sitemap(source: dict, *, fetch_fn, now, first_seen_store: FirstSeenS
             'image': None,
             'lastmod': row.get('lastmod'),
             **({'_baseline_only_new': True} if row.get('_baseline_only_new') else {}),
+            **({'_backfill_admitted_new': True} if row.get('_backfill_admitted_new') else {}),
         }
         for row in filtered
     ]
@@ -269,16 +271,21 @@ def _filter_sitemap_urls_with_flags(rows, *, allowed_hosts, url_pattern=None, ex
         if not norm:
             continue
         row_baseline = bool(row.get('_baseline_only_new'))
+        row_backfill = bool(row.get('_backfill_admitted_new'))
         existing = by_norm.get(norm)
         if existing is not None:
             if _lastmod_sort_key(row) > _lastmod_sort_key(existing):
                 existing['lastmod'] = row.get('lastmod')
             if not row_baseline and existing.get('_baseline_only_new'):
                 existing.pop('_baseline_only_new', None)
+            if row_backfill:
+                existing['_backfill_admitted_new'] = True
             continue
         item = {'url': raw_url, 'lastmod': row.get('lastmod')}
         if row_baseline:
             item['_baseline_only_new'] = True
+        if row_backfill:
+            item['_backfill_admitted_new'] = True
         by_norm[norm] = item
     deduped = list(by_norm.values())
     deduped.sort(key=_lastmod_sort_key, reverse=True)

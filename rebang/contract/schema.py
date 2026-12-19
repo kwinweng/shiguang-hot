@@ -61,6 +61,7 @@ SOURCE_TYPES = ('feed', 'page')
 SOURCE_ADAPTERS = ('rss_atom', 'github_trending', 'html_list', 'sitemap', 'cookbook_registry', 'qwen_api')
 DISCOVERY_ADAPTERS = frozenset(('html_list', 'sitemap', 'cookbook_registry'))
 SELF_BODIED_ADAPTERS = frozenset(('qwen_api',))
+BLOCKS_CAPABLE_ADAPTERS = frozenset(('rss_atom', *SELF_BODIED_ADAPTERS))
 SOURCE_GROUPS = ('oss-tools', 'official-blog', 'cookbook')
 LANG_HINTS = ('zh',)
 FALLBACK_DATE_MODES = ('article_meta_or_first_seen', 'first_seen')
@@ -158,6 +159,8 @@ def _validate_adapter_config(sid, adapter, cfg, hosts):
             allowed_keys = {h.lower().removesuffix('.').removeprefix('www.') for h in hosts}
             if tmpl_host not in allowed_keys:
                 raise ContractError(f'{sid}.adapter_config.render_url_template 域名必须命中 article_hosts 白名单')
+    if cfg.get('provides_blocks') is True and adapter not in BLOCKS_CAPABLE_ADAPTERS:
+        raise ContractError(f'{sid}.adapter_config 冲突：适配器 {adapter} 不支持 provides_blocks=true')
     provides_blocks = bool(cfg.get('provides_blocks')) or adapter in SELF_BODIED_ADAPTERS
     if provides_blocks and cfg.get('require_full') is True:
         raise ContractError(f'{sid}.adapter_config 冲突：自带正文适配器禁止同时配置 require_full=true')

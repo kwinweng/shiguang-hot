@@ -248,15 +248,21 @@ class FirstSeenStore:
         rec = self.get_entry(source_id, url)
         return rec.get('first_seen') if rec else None
 
-    def record(self, source_id: str, url: str, seen_at_iso: str, *, baseline_only: bool = False) -> dict:
+    def record(self, source_id: str, url: str, seen_at_iso: str, *, baseline_only: bool = False,
+               backfill_admitted: bool = False) -> dict:
         key = normalize_url(url)
         if not key:
-            return {'first_seen': seen_at_iso, 'baseline_only': bool(baseline_only)}
+            rec = {'first_seen': seen_at_iso, 'baseline_only': bool(baseline_only)}
+            if backfill_admitted:
+                rec['backfill_admitted'] = True
+            return rec
         bucket = self._sources.setdefault(source_id, {})
         existing = bucket.get(key)
         if existing is not None:
             return dict(existing)
         rec = {'first_seen': seen_at_iso, 'baseline_only': bool(baseline_only)}
+        if backfill_admitted:
+            rec['backfill_admitted'] = True
         bucket[key] = rec
         self._dirty = True
         return dict(rec)
@@ -334,6 +340,7 @@ def apply_discovery_baseline(
     for raw in entries or ():
         entry = dict(raw)
         url = entry.get('url') or ''
+        is_backfill_new = bool(entry.pop('_backfill_admitted_new', False))
         ts_from_lastmod = bool(entry.pop('ts_from_lastmod', False))
         if ts_from_lastmod:
             entry['ts'] = None
@@ -366,7 +373,8 @@ def apply_discovery_baseline(
             cached_pub = existing.get('article_published_at')
             if cached_pub:
                 cached_dt = parse_timestamp(cached_pub)
-                if since_dt is not None and cached_dt is not None and cached_dt < since_dt:
+                if (since_dt is not None and cached_dt is not None and cached_dt < since_dt
+                        and not existing.get('backfill_admitted')):
                     continue
                 entry['article_published_at'] = cached_pub
                 entry['article_published_at_verified'] = bool(existing.get('article_published_at_verified'))
@@ -387,7 +395,9 @@ def apply_discovery_baseline(
             if backfill_used < backfill_limit:
                 backfill_used += 1
                 if first_seen_store is not None and url:
-                    rec = first_seen_store.record(source_id, url, now_iso, baseline_only=False)
+                    rec = first_seen_store.record(
+                        source_id, url, now_iso, baseline_only=False, backfill_admitted=True,
+                    )
                     entry['first_seen'] = rec['first_seen']
                 else:
                     entry['first_seen'] = now_iso
@@ -396,7 +406,9 @@ def apply_discovery_baseline(
                 first_seen_store.record(source_id, url, now_iso, baseline_only=True)
         else:
             if first_seen_store is not None and url:
-                rec = first_seen_store.record(source_id, url, now_iso, baseline_only=False)
+                rec = first_seen_store.record(
+                    source_id, url, now_iso, baseline_only=False, backfill_admitted=is_backfill_new,
+                )
                 entry['first_seen'] = rec['first_seen']
             else:
                 entry['first_seen'] = now_iso
