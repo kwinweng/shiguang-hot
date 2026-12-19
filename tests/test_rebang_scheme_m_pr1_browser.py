@@ -176,10 +176,11 @@ class SchemeMPr1BrowserTests(unittest.TestCase):
         first_card = page.locator('.ch-sec[data-ch=current] .feed-row').first
         first_card.click()
         page.wait_for_selector('#articleView.on')
-        fav_btn = page.locator('#dFav')
+        fav_btn = page.locator('#btnArtFav')
         hit = fav_btn.evaluate("""el => {
+            const r = el.getBoundingClientRect();
             const cs = getComputedStyle(el, '::after');
-            return {w: parseFloat(cs.width), h: parseFloat(cs.height)};
+            return {w: Math.max(r.width, parseFloat(cs.width) || 0), h: Math.max(r.height, parseFloat(cs.height) || 0)};
         }""")
         self.assertGreaterEqual(hit['w'], 43.9)
         self.assertGreaterEqual(hit['h'], 43.9)

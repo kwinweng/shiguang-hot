@@ -6,9 +6,9 @@
  * 约定：window.Rebang.register('favorites', mount)；详情页调用 attachButton(slot, item, ctx)。
  */
 const STORAGE_KEY = 'rebang.favorites.v1';
-const DEVICE_NOTE = '点卡片右下角收藏按钮，或在正文里点底部书签即可收藏。记录只存在这台设备的浏览器里，换手机或清理数据会消失。';
+const DEVICE_NOTE = '在阅读页点收藏按钮（或按 S 键），也可长按列表卡片菜单收藏。记录只存在这台设备的浏览器里，换手机或清理数据会消失。';
 const EMPTY_TITLE = '还没有收藏';
-const EMPTY_TEXT = '点卡片右下角收藏按钮就能收藏。记录只存在这台设备的浏览器里，清理数据会消失。';
+const EMPTY_TEXT = '打开任意文章点击收藏按钮（或按 S 键），也可长按列表卡片菜单收藏。记录只存在这台设备的浏览器里，换手机或清理数据会消失。';
 
 function defaultStorage() {
   if (typeof localStorage !== 'undefined') return localStorage;

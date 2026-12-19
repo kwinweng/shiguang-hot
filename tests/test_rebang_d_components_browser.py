@@ -194,7 +194,7 @@ class DComponentsBrowserTests(unittest.TestCase):
                     self.assertLessEqual(got['bodyBottom'], got['dockTop'] + 0.5, '正文滚区完全落在实底托盘上方')
                     self.assertLessEqual(got['last'], got['dockTop'], '最后一行在实底托盘与 6 钮底栏之上')
                     self.assertTrue(got['navInBar'], '上下篇翻篇钮已并入 .d-bar 内部')
-                    self.assertEqual(got['barH'], 52)
+                    self.assertEqual(got['barH'], 46 if width >= 768 else 52)
                     self.assertEqual(got['barRadius'], '16px')
 
     def test_zero_hot_items_has_no_list_or_end(self):

@@ -114,19 +114,21 @@ test('红队 2：博客部分重叠（剩 1 张退化单图 cover / 剩 2 张保
   assert.equal(firstImgSrcFromHTML(htmlTwo), uniq1);
 });
 
-test('红队 3：严格零启发式（查询参数/协议/域名/斜杠差异、纯 enclosure、missing 块均不误删）与 preview_url 精确匹配', () => {
+test('红队 3：CDN 归一化去重安全边界（同源 query/scheme 去重，异域/异路径/missing 块均不误删）与 preview_url 匹配', () => {
   const base = 'https://cdn.example.test/blog/chart.png';
   const queryDiff = 'https://cdn.example.test/blog/chart.png?w=800';
   const schemeDiff = 'http://cdn.example.test/blog/chart.png';
   const hostDiff = 'https://img.example.test/blog/chart.png';
+  const pathDiff = 'https://cdn.example.test/other/chart.png';
   const missingImg = 'https://cdn.example.test/blog/missing-in-body.png';
 
-  const noHeuristics = makeBlogPost(
-    'blog:no-heuristics',
+  const normalized = makeBlogPost(
+    'blog:canonical-boundary',
     [
       {type: 'image', url: queryDiff},
       {type: 'image', url: schemeDiff},
       {type: 'image', url: hostDiff},
+      {type: 'image', url: pathDiff},
       {type: 'image', url: missingImg},
     ],
     [
@@ -134,9 +136,9 @@ test('红队 3：严格零启发式（查询参数/协议/域名/斜杠差异、
       {type: 'img', src: missingImg, missing: true},
     ],
   );
-  const plan = L.postDetailMediaPlan(noHeuristics, noHeuristics.blocks);
+  const plan = L.postDetailMediaPlan(normalized, normalized.blocks);
   assert.equal(plan.kind, 'grid');
-  assert.deepEqual(plan.media.map(m => m.url), [queryDiff, schemeDiff, hostDiff, missingImg]);
+  assert.deepEqual(plan.media.map(m => m.url), [hostDiff, pathDiff, missingImg]);
 
   // 仅 enclosure（无 media 仅 item.image，且未出现在正文）-> 完整保留为单图 cover
   const enclosureOnly = makeBlogPost(

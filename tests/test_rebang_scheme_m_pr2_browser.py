@@ -223,29 +223,29 @@ class SchemeMPr2BrowserTests(unittest.TestCase):
         # 2. 空收藏页文案准确提及收藏说明
         page.locator('.desk-nav [data-desk-view="favorites"]').click()
         empty_txt = page.locator('.empty-state[data-favorites-empty]').inner_text()
-        self.assertIn('卡片右下角收藏按钮', empty_txt)
+        self.assertIn('打开任意文章点击收藏按钮', empty_txt)
         self.assertFalse(page.locator('[data-favorites-note]').is_visible(), '空态时同一段说明只出现一次')
 
         # 3. 回到频道页打开正文收藏 -> 收藏页取消收藏 -> 切回正文收藏态实时同步
         page.locator('#navChannelTree [data-nav-ch="current"]').click()
         page.locator('.ch-sec[data-ch=current] .feed-row').first.click()
         page.wait_for_selector('#articleView.on')
-        page.locator('#dFav').click()
-        self.assertEqual(page.locator('#dFav').get_attribute('aria-pressed'), 'true')
+        page.locator('#btnArtFav').click()
+        self.assertEqual(page.locator('#btnArtFav').get_attribute('aria-pressed'), 'true')
 
         # 切到「收藏」Tab，点进条目取消收藏，关正文验证同步
         page.locator('.desk-nav [data-desk-view="favorites"]').click()
-        self.assertIn('卡片右下角收藏按钮', page.locator('[data-favorites-note]').inner_text())
+        self.assertIn('在阅读页点收藏按钮', page.locator('[data-favorites-note]').inner_text())
         page.locator('[data-favorites-list] [data-item-id]').first.click()
         page.wait_for_selector('#articleView.on')
-        page.locator('#dFav').click()
-        self.assertEqual(page.locator('#dFav').get_attribute('aria-pressed'), 'false')
+        page.locator('#btnArtFav').click()
+        self.assertEqual(page.locator('#btnArtFav').get_attribute('aria-pressed'), 'false')
         page.keyboard.press('Escape')
         page.wait_for_selector('#articleView.on', state='detached')
         page.locator('#navChannelTree [data-nav-ch="current"]').click()
         page.locator('.ch-sec[data-ch=current] .feed-row').first.click()
         page.wait_for_selector('#articleView.on')
-        self.assertEqual(page.locator('#dFav').get_attribute('aria-pressed'), 'false', '从收藏 Tab 取消收藏后切回列表必须立即同步')
+        self.assertEqual(page.locator('#btnArtFav').get_attribute('aria-pressed'), 'false', '从收藏 Tab 取消收藏后切回列表必须立即同步')
 
     def test_desktop_420px_comment_drawer_focus_scroll_lock_and_lightbox_mutual_exclusion(self):
         page = self._open(1280, 800, scheme='light')

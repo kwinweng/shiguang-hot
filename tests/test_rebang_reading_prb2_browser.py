@@ -326,14 +326,14 @@ class ReadingPrB2BrowserTests(unittest.TestCase):
         page = self._open(390)
         self._open_blogger_tab(page)
         page.locator('#blRows .b-title', has_text='科技爱好者周刊（第 423 期）').click()
-        page.wait_for_selector('#articleView.on #artToc:not([hidden]) #tocBtn')
+        page.wait_for_selector('#articleView.on #btnArtToc:not([hidden])')
 
         hash_before = page.evaluate('location.hash')
         hist_before = page.evaluate('history.length')
-        self.assertEqual(page.locator('#tocBtnN').inner_text().strip(), '13')
+        self.assertEqual(page.locator('#artTocN').inner_text().strip(), '13')
 
         # 展开目录校验按钮类型（全为 button 无 a[href]）与两个重名项
-        page.locator('#tocBtn').click()
+        page.locator('#btnArtToc').click()
         page.wait_for_selector('#tocPanel:not([hidden])')
         toc_audit = page.evaluate('''() => {
           const list = document.querySelector('#tocList');
@@ -361,7 +361,7 @@ class ReadingPrB2BrowserTests(unittest.TestCase):
         scroll_dup1 = page.evaluate('document.querySelector("#articleBody").scrollTop')
 
         # 点击第 2 个「核心要点」(index 9) -> 精准滚动到第 2 个 DOM 节点（远大于第 1 个位置）
-        page.locator('#tocBtn').click()
+        page.locator('#btnArtToc').click()
         page.wait_for_selector('#tocPanel:not([hidden])')
         page.locator('#tocList button[data-toc-i="9"]').click()
         page.wait_for_selector('#tocPanel', state='hidden')
@@ -385,7 +385,7 @@ class ReadingPrB2BrowserTests(unittest.TestCase):
         page.wait_for_selector('#aaPopover.on', state='detached')
         page.evaluate('document.querySelector("#articleBody").scrollTop = 0')
 
-        page.locator('#tocBtn').click()
+        page.locator('#btnArtToc').click()
         page.wait_for_selector('#tocPanel:not([hidden])')
         page.locator('#tocList button[data-toc-i="9"]').click()
         page.wait_for_selector('#tocPanel', state='hidden')
@@ -455,7 +455,7 @@ class ReadingPrB2BrowserTests(unittest.TestCase):
         page = self._open(390, page1_mutator=inject_news_orig, blogger_mutator=inject_blog_orig)
         # 3a. 新闻 .art-orig
         page.locator('.feed-row h3', has_text='合成长文新闻：13 节目录与原稿隔离').click()
-        page.wait_for_selector('#articleView.on #artToc:not([hidden]) #tocBtn')
+        page.wait_for_selector('#articleView.on #btnArtToc:not([hidden])')
         page.locator('#articleBody [data-art-orig]').click()
         page.wait_for_selector('#articleBody .art-orig.on h2')
 
@@ -476,7 +476,7 @@ class ReadingPrB2BrowserTests(unittest.TestCase):
         # 3b. 博客 .orig + 注入 .quote 内 [data-blocks] 标题双重隔离验证
         self._open_blogger_tab(page)
         page.locator('#blRows .b-title', has_text='译文博客排除原稿与引用区标题').click()
-        page.wait_for_selector('#articleView.on #artToc:not([hidden]) #tocBtn')
+        page.wait_for_selector('#articleView.on #btnArtToc:not([hidden])')
         page.locator('#articleBody [data-orig]').click()
         page.wait_for_selector('#articleBody .orig.on h2')
         blog_audit = page.evaluate('''() => {
@@ -492,12 +492,12 @@ class ReadingPrB2BrowserTests(unittest.TestCase):
     def test_4_keyboard_escape_arrows_focus_restore_and_outside_click(self):
         page = self._open(1440)
         page.locator('.feed-row h3', has_text='合成长文新闻：13 节目录与原稿隔离').click()
-        page.wait_for_selector('#articleView.on #artToc:not([hidden]) #tocBtn')
+        page.wait_for_selector('#articleView.on #btnArtToc:not([hidden])')
         initial_title = page.locator('#articleBody .art-title').inner_text().strip()
 
         for key in ('Escape', 'ArrowLeft', 'ArrowRight'):
             with self.subTest(key=key):
-                page.locator('#tocBtn').click()
+                page.locator('#btnArtToc').click()
                 page.wait_for_selector('#tocPanel:not([hidden])')
                 page.keyboard.press(key)
                 page.wait_for_selector('#tocPanel', state='hidden')
@@ -509,19 +509,19 @@ class ReadingPrB2BrowserTests(unittest.TestCase):
                 )
                 self.assertEqual(
                     page.evaluate('document.activeElement && document.activeElement.id'),
-                    'tocBtn',
-                    f'按 {key} 关闭目录后焦点必须回到 #tocBtn',
+                    'btnArtToc',
+                    f'按 {key} 关闭目录后焦点必须回到 #btnArtToc',
                 )
 
-        # 点面板内关闭按钮 #tocClose -> 恢复焦点到 #tocBtn
-        page.locator('#tocBtn').click()
+        # 点面板内关闭按钮 #tocClose -> 恢复焦点到 #btnArtToc
+        page.locator('#btnArtToc').click()
         page.wait_for_selector('#tocPanel:not([hidden])')
         page.locator('#tocClose').click()
         page.wait_for_selector('#tocPanel', state='hidden')
-        self.assertEqual(page.evaluate('document.activeElement && document.activeElement.id'), 'tocBtn')
+        self.assertEqual(page.evaluate('document.activeElement && document.activeElement.id'), 'btnArtToc')
 
         # 点面板外正文区域 -> 收起面板，且不关闭详情
-        page.locator('#tocBtn').click()
+        page.locator('#btnArtToc').click()
         page.wait_for_selector('#tocPanel:not([hidden])')
         page.locator('#articleBody .art-title').click()
         page.wait_for_selector('#tocPanel', state='hidden')
@@ -541,40 +541,46 @@ class ReadingPrB2BrowserTests(unittest.TestCase):
                     page = self._open(width, scheme=scheme)
                     self._open_blogger_tab(page)
                     page.locator('#blRows .b-title', has_text='科技爱好者周刊（第 423 期）').click()
-                    page.wait_for_selector('#articleView.on #artToc:not([hidden]) #tocBtn')
+                    page.wait_for_selector('#articleView.on #btnArtToc:not([hidden])')
 
-                    # 折叠态几何校验：浮钮在 .d-dock 上方约 10px，热区 >= 44×44，收在 #articleView 内
+                    # Wave 1 几何校验：目录按钮集成在顶栏 #artBar，与正文区域 0 重叠，旧右下角压字浮球隐藏
                     fab_geo = page.evaluate('''() => {
                       const av = document.querySelector('#articleView').getBoundingClientRect();
-                      const dock = document.querySelector('#dDock').getBoundingClientRect();
-                      const btn = document.querySelector('#tocBtn');
+                      const bar = document.querySelector('#artBar').getBoundingClientRect();
+                      const body = document.querySelector('#articleBody').getBoundingClientRect();
+                      const btn = document.querySelector('#btnArtToc');
                       const r = btn.getBoundingClientRect();
+                      const a = getComputedStyle(btn, '::after');
+                      const fab = document.querySelector('#tocBtn');
+                      const overlapBody = r.right > body.left + 0.5 && r.left < body.right - 0.5 && r.bottom > body.top + 0.5 && r.top < body.bottom - 0.5;
                       return {
-                        gapAboveDock: dock.top - r.bottom,
-                        w: r.width,
-                        h: r.height,
-                        insideAv: r.left >= av.left - 0.5 && r.right <= av.right + 0.5 && r.top >= av.top - 0.5 && r.bottom <= dock.top + 0.5,
+                        hitW: Math.max(r.width, parseFloat(a.width) || 0),
+                        hitH: Math.max(r.height, parseFloat(a.height) || 0),
+                        inArtBar: r.top >= bar.top - 0.5 && r.bottom <= bar.bottom + 0.5 && r.left >= bar.left - 0.5 && r.right <= bar.right + 0.5,
+                        overlapBody,
+                        fabHidden: !fab || getComputedStyle(fab).display === 'none',
                         avWidth: Math.round(av.width),
                         expanded: btn.getAttribute('aria-expanded'),
                       };
                     }''')
-                    self.assertTrue(8.5 <= fab_geo['gapAboveDock'] <= 11.5, f'浮钮应位于 .d-dock 上方约 10px: {fab_geo}')
-                    self.assertGreaterEqual(fab_geo['w'], 44, fab_geo)
-                    self.assertGreaterEqual(fab_geo['h'], 44, fab_geo)
-                    self.assertTrue(fab_geo['insideAv'], fab_geo)
+                    self.assertTrue(fab_geo['inArtBar'], f'目录按钮应位于顶栏内: {fab_geo}')
+                    self.assertFalse(fab_geo['overlapBody'], f'目录按钮绝不得与正文区域重叠: {fab_geo}')
+                    self.assertTrue(fab_geo['fabHidden'], f'旧右下角压字浮球必须隐藏: {fab_geo}')
+                    self.assertGreaterEqual(fab_geo['hitW'], 44, fab_geo)
+                    self.assertGreaterEqual(fab_geo['hitH'], 44, fab_geo)
                     self.assertEqual(fab_geo['expanded'], 'false')
                     if width == 1440:
                         self.assertGreaterEqual(fab_geo['avWidth'], 700, f'桌面三栏右栏书页应宽于 700px: {fab_geo}')
 
                     # 展开态几何校验：宽、限高 <= 58%、内部可滚、h3 缩进 > h2、100% 收在弹窗内、三重高亮标记
-                    page.locator('#tocBtn').click()
+                    page.locator('#btnArtToc').click()
                     page.wait_for_selector('#tocPanel:not([hidden])')
                     page.wait_for_timeout(180)
                     panel_geo = page.evaluate('''() => {
                       const av = document.querySelector('#articleView').getBoundingClientRect();
                       const bar = document.querySelector('#artBar').getBoundingClientRect();
-                      const btn = document.querySelector('#tocBtn');
-                      const btnR = btn.getBoundingClientRect();
+                      const dock = document.querySelector('#dDock').getBoundingClientRect();
+                      const btn = document.querySelector('#btnArtToc');
                       const panel = document.querySelector('#tocPanel');
                       const pR = panel.getBoundingClientRect();
                       const list = document.querySelector('#tocList');
@@ -589,8 +595,8 @@ class ReadingPrB2BrowserTests(unittest.TestCase):
                         avH: av.height,
                         heightRatio: pR.height / av.height,
                         scrollable: list.scrollHeight > list.clientHeight + 2,
-                        aboveFab: pR.bottom <= btnR.top + 0.5,
                         belowArtBar: pR.top >= bar.bottom - 0.5,
+                        aboveDock: dock.height === 0 || pR.bottom <= dock.top + 0.5,
                         insideAv: pR.left >= av.left - 0.5 && pR.right <= av.right + 0.5 && pR.top >= av.top - 0.5 && pR.bottom <= av.bottom + 0.5,
                         l2PadLeft: parseFloat(getComputedStyle(l2).paddingLeft),
                         l3PadLeft: parseFloat(getComputedStyle(l3).paddingLeft),
@@ -606,8 +612,8 @@ class ReadingPrB2BrowserTests(unittest.TestCase):
                         self.assertEqual(panel_geo['panelW'], 320)
                     self.assertLessEqual(panel_geo['heightRatio'], 0.58, f'面板限高须 <= 58%: {panel_geo}')
                     self.assertTrue(panel_geo['scrollable'], f'13 节面板内部必须可纵向滚动: {panel_geo}')
-                    self.assertTrue(panel_geo['aboveFab'], f'面板必须从浮钮上方弹出: {panel_geo}')
-                    self.assertTrue(panel_geo['belowArtBar'], f'面板不得撞顶栏: {panel_geo}')
+                    self.assertTrue(panel_geo['belowArtBar'], f'面板必须位于顶栏下方: {panel_geo}')
+                    self.assertTrue(panel_geo['aboveDock'], f'面板不得撞底栏: {panel_geo}')
                     self.assertTrue(panel_geo['insideAv'], f'面板必须 100% 收在弹窗边界内: {panel_geo}')
                     self.assertGreater(panel_geo['l3PadLeft'], panel_geo['l2PadLeft'], 'h3 须相对 h2 缩进')
                     self.assertEqual(panel_geo['btnExpanded'], 'true')
@@ -636,8 +642,8 @@ class ReadingPrB2BrowserTests(unittest.TestCase):
         page = self._open(390)
         self._open_blogger_tab(page)
         page.locator('#blRows .b-title', has_text='恶意标题文本：textContent 零 XSS 验证').click()
-        page.wait_for_selector('#articleView.on #artToc:not([hidden]) #tocBtn')
-        page.locator('#tocBtn').click()
+        page.wait_for_selector('#articleView.on #btnArtToc:not([hidden])')
+        page.locator('#btnArtToc').click()
         page.wait_for_selector('#tocPanel:not([hidden])')
 
         audit = page.evaluate('''() => {
@@ -659,12 +665,12 @@ class ReadingPrB2BrowserTests(unittest.TestCase):
         self._open_blogger_tab(page)
         # 打开 13 节周刊（同时有顶部 2 图全重叠验证 PR-B1 宫格去重 + 灯箱 1/2）
         page.locator('#blRows .b-title', has_text='科技爱好者周刊（第 423 期）').click()
-        page.wait_for_selector('#articleView.on #artToc:not([hidden]) #tocBtn')
+        page.wait_for_selector('#articleView.on #btnArtToc:not([hidden])')
         self.assertEqual(page.locator('#articleBody .media-grid').count(), 0, 'PR-B1 全重叠宫格去重零回归')
         self.assertEqual(page.locator('#dBar button').count(), 6, 'PR-A 6 钮底栏零回归')
 
         # 展开目录后点正文图 -> 目录自动收起且灯箱正常打开 1 / 2
-        page.locator('#tocBtn').click()
+        page.locator('#btnArtToc').click()
         page.wait_for_selector('#tocPanel:not([hidden])')
         page.locator('#articleBody .b-img img').first.click()
         page.wait_for_selector('#zoomView.on')
@@ -674,23 +680,23 @@ class ReadingPrB2BrowserTests(unittest.TestCase):
         page.wait_for_selector('#zoomView.on', state='detached')
 
         # 展开目录后点下一条切至短文 -> 目录自动收起、清空并隐藏
-        page.locator('#tocBtn').click()
+        page.locator('#btnArtToc').click()
         page.wait_for_selector('#tocPanel:not([hidden])')
         page.locator('#dBar [data-nav="1"]').click()
         page.locator('#articleBody .b-title', has_text='短文多标题').wait_for()
-        self.assertTrue(page.locator('#tocBtn').is_hidden(), '切篇至短文后目录必须隐藏')
+        self.assertTrue(page.locator('#btnArtToc').is_hidden(), '切篇至短文后目录必须隐藏')
         self.assertTrue(page.locator('#artToc').evaluate('e => e.hidden'))
         self.assertTrue(page.locator('#tocPanel').is_hidden())
         self.assertEqual(page.locator('#tocList button').count(), 0)
 
         # 切回长文并展开目录，直接关闭详情 -> MutationObserver 自动收起清理目录
         page.locator('#dBar [data-nav="-1"]').click()
-        page.wait_for_selector('#artToc:not([hidden]) #tocBtn')
-        page.locator('#tocBtn').click()
+        page.wait_for_selector('#btnArtToc:not([hidden])')
+        page.locator('#btnArtToc').click()
         page.wait_for_selector('#tocPanel:not([hidden])')
         page.locator('#btnBack').click()
         page.locator('#articleView').wait_for(state='hidden')
-        self.assertTrue(page.locator('#tocBtn').is_hidden(), '关闭详情后目录必须自动收起隐藏')
+        self.assertTrue(page.locator('#btnArtToc').is_hidden(), '关闭详情后目录必须自动收起隐藏')
         self.assertTrue(page.locator('#artToc').evaluate('e => e.hidden'))
         self.assertTrue(page.locator('#tocPanel').is_hidden())
         self.assertEqual(page.locator('#tocList button').count(), 0)

@@ -90,11 +90,12 @@
     </div>
   </aside>
 
-  <!-- 中宽屏（768–1023px）常驻 56px 极窄图标导轨：一键直达 5 核心入口 -->
+  <!-- 中宽屏（768–1023px）常驻 56px 极窄图标导轨：一键直达 6 核心入口 -->
   <nav class="mini-rail" id="miniRail" aria-label="快捷导航">
     <button type="button" class="rail-btn" data-rail-view="brief" aria-label="简报" aria-current="false"><svg class="ico ico-brief" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg><span class="rail-lbl">简报</span></button>
     <button type="button" class="rail-btn on" data-rail-view="channels" aria-label="资讯" aria-current="page"><svg class="ico ico-channel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg><span class="rail-lbl">资讯</span></button>
     <button type="button" class="rail-btn" data-rail-view="blogger" aria-label="博主" aria-current="false"><svg class="ico ico-blogger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="rail-lbl">博主</span></button>
+    <button type="button" class="rail-btn" data-rail-view="hot" aria-label="热搜榜" aria-current="false"><svg class="ico ico-hot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><span class="rail-lbl">热搜</span></button>
     <button type="button" class="rail-btn" data-rail-view="favorites" aria-label="收藏" aria-current="false"><svg class="ico ico-fav" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span class="rail-lbl">收藏</span></button>
     <a class="rail-btn rail-subs" id="railSubsBtn" href="#/subscriptions" data-rail-action="subs" aria-label="订阅" aria-current="false"><svg class="ico ico-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg><span class="rail-lbl">订阅</span></a>
   </nav>
@@ -169,6 +170,7 @@
           <button type="button" data-lang-mode="orig" aria-pressed="false">原文</button>
         </div>
         <div class="art-bar-acts">
+          <button type="button" class="rb art-toc-btn" id="btnArtToc" aria-label="文章目录" aria-expanded="false" aria-controls="tocPanel" title="文章目录" hidden><svg class="ico ico-rows" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></svg><span class="art-toc-lbl">目录</span><span class="art-toc-n" id="artTocN"></span></button>
           <button type="button" class="rb art-fav-btn" id="btnArtFav" aria-label="收藏" aria-pressed="false" title="收藏（S）"><svg class="ico ico-fav" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
           <a class="rb art-orig-link" id="btnArtOrig" href="#" target="_blank" rel="noopener noreferrer" aria-label="打开原网页" title="打开原网页" hidden><svg class="ico ico-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a>
           <button type="button" class="rb art-aa-btn" id="btnArtAa" aria-label="阅读排版设置" aria-expanded="false" aria-controls="aaPopover" title="阅读排版设置"><span class="aa" aria-hidden="true">Aa</span></button>
@@ -281,9 +283,10 @@
   </dialog>
   <div class="sheet" id="cardMenu" role="dialog" aria-label="卡片菜单" aria-hidden="true"><div class="box menu-box"></div></div>
   <div class="sheet" id="actSheet" role="dialog" aria-label="操作" aria-hidden="true"><div class="box act-box"><div class="handle"></div><div class="act-body" id="actBody"></div></div></div>
-  <div class="zoom-view" id="zoomView" hidden role="dialog" aria-label="查看图片和视频" aria-modal="true">
+  <div class="zoom-view img-lightbox" id="zoomView" hidden role="dialog" aria-label="查看图片和视频" aria-modal="true">
     <button type="button" class="zoom-close" id="zoomClose" aria-label="关闭"><svg class="ico ico-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     <div class="zoom-stage" id="zoomStage"></div>
+    <div class="zoom-caption" id="zoomCaption" hidden></div>
     <div class="zoom-bar">
       <button type="button" id="zoomPrev" aria-label="上一个"><svg class="ico ico-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
       <span class="zoom-count" id="zoomCount"></span>

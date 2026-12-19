@@ -464,8 +464,8 @@ class Feed1ABrowserTests(unittest.TestCase):
             page.locator('#blRows article[data-id="x-1a:tall-1"] .b-text a').click()
             page.wait_for_selector('#articleView.on')
             self.assertIn('2026年1月1日 00:01', page.locator('#articleBody .hd .meta').inner_text())
-            page.locator('#dFav').click()
-            self.assertEqual(page.locator('#dFav').get_attribute('aria-pressed'), 'true')
+            page.locator('#btnArtFav').click()
+            self.assertEqual(page.locator('#btnArtFav').get_attribute('aria-pressed'), 'true')
             page.keyboard.press('Escape')
             page.wait_for_selector('#articleView.on', state='detached')
 

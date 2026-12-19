@@ -496,12 +496,210 @@
     return `<figure class="b-table"><div class="b-table-scroll" role="region" aria-label="${esc(caption || '财经表格')}" tabindex="0"><table${description}>${captionHTML}<thead><tr>${heads}</tr></thead><tbody>${body}</tbody></table></div>${footnote}</figure>`;
   }
 
+  /** 正文展示层无损去噪与降噪样式纯函数（不改底层存储数据，严守防误杀边界）。 */
+  const BREADCRUMB_RE = /^(?:世界|亚洲|中国|国际|商业|财经|科技|数码|政治|社会|体育|文化|娱乐|观点|评论|专题|快讯|新闻|首页|World|Asia|China|Business|Tech|Technology|Science|Politics|Markets|News|Home|Singapore|Europe|US|UK|Africa|Americas|Middle East)$/i;
+  const NOISE_LINE_RE = /^(?:↓\s*下载图片|下载图片|Download image|广告|Advertisement|Sponsored)$/i;
+  const REL_UPDATE_TIME_RE = /^(?:(?:更新于|发布于|编辑于)\s*)?\d+\s*(?:秒|分钟|小时|天)前(?:更新|发布)?$|^(?:刚刚|刚才)更新$|^Updated\s+\d+\s*(?:sec(?:ond)?s?|min(?:ute)?s?|hours?|days?)\s+ago$/i;
+  const BYLINE_PREFIX_RE = /^(?:作者[：:]|文[／/]|撰文[：:]|记者[：:]|编译[：:]|By\s+)/i;
+  const REPORTER_TITLE_RE = /^(?:(?:BBC|CNN|CNA|DW|NPR|路透社|法新社|美联社|中央社)(?:驻[\u4e00-\u9fff]{1,6})?记者|[\u4e00-\u9fffA-Za-z·]{1,10}(?:特派记者|特约记者|驻外记者|记者|通讯员|特派员))$/;
+  const CAPTION_PREFIX_RE = /^(?:图片来源[：:]?|图片说明[：:]?|图源[：:]?|图说[：:]?|摄影[：:]?|资料图[：:]?|示意图[：:]?|图[：:/]|▲\s*|Image source\b|Image caption\b|Photo(?:\s+by)?[：:\s]|Credit[：:\s]|[（(](?:资料照片|资料图|图[：:]|图片|法新社|路透社|美联社|中央社)|【图[：:])/i;
+  const CAPTION_SUFFIX_RE = /(?:[（(](?:资料照|资料照片|资料图|图|法新社|路透社|美联社|中央社|欧新社|新华社)[）)]|\/\s*(?:Reuters|AFP|Getty Images|BBC|AP|CNA))$/i;
+  const RELATED_TOPICS_HEAD_RE = /^(?:相关话题|相关主题|话题标签|Related topics|Topics)$/i;
+  const ORPHAN_MORE_HEAD_RE = /^(?:更多相关报道|更多报道|相关阅读|延伸阅读|More on this story|Related stories|More from .+)$/i;
+
+  function isSubstantiveBlock(b) {
+    if (!b || typeof b !== 'object') return false;
+    if (b.type === 'img') return !b.missing && Boolean(b.src);
+    if (b.type === 'ul' || b.type === 'ol') return Array.isArray(b.items) && b.items.some(t => visibleLength(t) > 0);
+    if (b.type === 'topics') return Array.isArray(b.items) && b.items.length > 0;
+    if (['p', 'h', 'quote', 'pre'].includes(b.type)) return visibleLength(b.text) > 0;
+    return false;
+  }
+
+  function isTitleMatch(text, titleKey) {
+    if (!titleKey) return false;
+    const k = plainKey(text);
+    if (!k) return false;
+    if (k === titleKey) return true;
+    return titleKey.length >= 10 && k.length >= 10 && Math.abs(k.length - titleKey.length) <= 2 && (k.includes(titleKey) || titleKey.includes(k));
+  }
+
+  function isCaptionParagraph(text, prevIsImg) {
+    const trimmed = String(text || '').trim();
+    if (!trimmed) return false;
+    const vlen = visibleLength(trimmed);
+    if (vlen > 120) return false;
+    if (CAPTION_PREFIX_RE.test(trimmed)) return true;
+    if (prevIsImg && vlen <= 90) {
+      if (CAPTION_SUFFIX_RE.test(trimmed)) return true;
+      if (/^(?:Getty Images|Reuters|AFP|AP Photo|BBC|CNA|中央社|法新社|路透社|美联社)\b/i.test(trimmed) && vlen <= 48) return true;
+    }
+    return false;
+  }
+
+  function isLeadingMetaLine(text) {
+    const trimmed = String(text || '').trim();
+    if (!trimmed) return false;
+    const vlen = visibleLength(trimmed);
+    if (vlen > 48) return false;
+    if (BYLINE_PREFIX_RE.test(trimmed)) {
+      // 含多个完整中文句子不视为署名行，避免误伤正文
+      if (/[。！？].+[。！？]/.test(trimmed)) return false;
+      return true;
+    }
+    if (vlen <= 18 && !/[。！？.!?，,]/.test(trimmed) && REPORTER_TITLE_RE.test(trimmed)) return true;
+    return false;
+  }
+
+  function prepareDisplayBlocks(blocks, {title = '', summary = ''} = {}) {
+    if (!Array.isArray(blocks) || !blocks.length) return [];
+    const titleKey = plainKey(title);
+    const summaryKey = plainKey(summary);
+    const raw = blocks.filter(Boolean);
+    if (!raw.length) return [];
+
+    // 预统计真实段落数，严防把唯一正文删空
+    const totalTextBlocks = raw.filter(b => b && ['p', 'quote', 'ul', 'ol', 'pre'].includes(b.type) && isSubstantiveBlock(b)).length;
+    const out = [];
+    let droppedTitle = false;
+    let bodySeen = 0;
+
+    for (let i = 0; i < raw.length; i++) {
+      const b = raw[i];
+      const text = typeof b.text === 'string' ? b.text.trim() : '';
+      const vlen = visibleLength(text);
+
+      // 全局短噪音行（↓ 下载图片 / 广告）
+      if (b.type === 'p' && vlen <= 20 && NOISE_LINE_RE.test(text)) continue;
+
+      // 文首前 4 块重复清洗
+      if (i < 4) {
+        if ((b.type === 'h' || b.type === 'p') && isTitleMatch(text, titleKey)) {
+          droppedTitle = true;
+          continue;
+        }
+        if (bodySeen === 0 && (b.type === 'p' || b.type === 'h') && vlen <= 12 && !/[。！？.!?]/.test(text) && BREADCRUMB_RE.test(text)) {
+          continue;
+        }
+        if (b.type === 'p' && summaryKey && summaryKey.length >= 12 && plainKey(text) === summaryKey && totalTextBlocks >= 2) {
+          // 仅在紧跟重复标题、或后续块仍有相同导语/足够正文时去掉冗余摘要块
+          const hasDupLater = raw.slice(i + 1, i + 5).some(nb => nb && nb.type === 'p' && plainKey(nb.text) === summaryKey);
+          if (droppedTitle || hasDupLater) continue;
+        }
+      }
+
+      // 文首前 6 块过时抓取相对时间与署名降噪
+      if (i < 6 && bodySeen < 2 && b.type === 'p') {
+        if (vlen <= 30 && REL_UPDATE_TIME_RE.test(text)) continue;
+        if (isLeadingMetaLine(text)) {
+          out.push({...b, _role: 'meta'});
+          continue;
+        }
+      }
+
+      // 图注 / 图片来源降噪样式
+      const prev = out.length ? out[out.length - 1] : null;
+      const prevIsImg = Boolean(prev && (prev.type === 'img' || (prev.type === 'p' && prev._role === 'caption')));
+      if (b.type === 'p' && isCaptionParagraph(text, prevIsImg)) {
+        out.push({...b, _role: 'caption'});
+        continue;
+      }
+
+      if (b.type === 'p' && vlen >= 24) bodySeen++;
+      else if (['quote', 'ul', 'ol', 'pre'].includes(b.type) && isSubstantiveBlock(b)) bodySeen++;
+      out.push({...b});
+    }
+
+    // 文末区域（最多回看最后 8 块）：隐藏孤立「更多相关报道」、将「相关话题」芯片化
+    if (out.length >= 2) {
+      // 先去掉末尾孤立「更多相关报道」标题（后无实质内容）
+      while (out.length >= 2) {
+        const last = out[out.length - 1];
+        const ltxt = typeof last.text === 'string' ? last.text.trim() : '';
+        if ((last.type === 'h' || last.type === 'p') && visibleLength(ltxt) <= 32 && ORPHAN_MORE_HEAD_RE.test(ltxt)) {
+          out.pop();
+        } else {
+          break;
+        }
+      }
+      const scanStart = Math.max(1, out.length - 8);
+      for (let i = out.length - 1; i >= scanStart; i--) {
+        const cur = out[i];
+        const ctxt = typeof cur.text === 'string' ? cur.text.trim() : '';
+        if ((cur.type === 'h' || cur.type === 'p') && visibleLength(ctxt) <= 24 && RELATED_TOPICS_HEAD_RE.test(ctxt)) {
+          const tail = out.slice(i + 1);
+          const topics = [];
+          let validTail = tail.length > 0;
+          for (const tb of tail) {
+            if (tb.type === 'ul' || tb.type === 'ol') {
+              const items = (tb.items || []).map(x => String(x || '').replace(/^[·•\-–—#]\s*/, '').trim()).filter(Boolean);
+              if (!items.length || items.some(x => visibleLength(x) > 30)) { validTail = false; break; }
+              topics.push(...items);
+            } else if (tb.type === 'p') {
+              const cleaned = String(tb.text || '').replace(/^[·•\-–—#]\s*/, '').trim();
+              if (!cleaned || visibleLength(cleaned) > 30 || /[。！？]/.test(cleaned)) { validTail = false; break; }
+              topics.push(cleaned);
+            } else {
+              validTail = false;
+              break;
+            }
+          }
+          if (validTail && topics.length) {
+            out.splice(i, out.length - i, {type: 'topics', label: '相关话题', items: topics});
+            break;
+          }
+        }
+      }
+      // 再次剥离紧跟在相关话题之前的孤立「更多相关报道」
+      if (out.length >= 2) {
+        const last = out[out.length - 1];
+        const ltxt = typeof last.text === 'string' ? last.text.trim() : '';
+        if ((last.type === 'h' || last.type === 'p') && visibleLength(ltxt) <= 32 && ORPHAN_MORE_HEAD_RE.test(ltxt)) {
+          out.pop();
+        }
+      }
+    }
+
+    // 最终兜底保护：绝不把整篇正文删空
+    if (!out.some(isSubstantiveBlock)) return raw.map(b => ({...b}));
+    return out;
+  }
+
+  function prepareDisplayParagraphs(text, {title = '', summary = ''} = {}) {
+    const lines = String(text || '').replace(/\r\n?/g, '\n').split(/\n+/).map(x => x.trim()).filter(Boolean);
+    if (!lines.length) return [];
+    const blocks = lines.map(t => ({type: 'p', text: t}));
+    return prepareDisplayBlocks(blocks, {title, summary});
+  }
+
+  function renderDisplayParagraphs(text, {title = '', summary = '', links = false} = {}) {
+    const cleaned = prepareDisplayParagraphs(text, {title, summary});
+    if (!cleaned.length) return '';
+    const txt = links ? linkify : esc;
+    return cleaned.map(b => {
+      if (!b) return '';
+      if (b.type === 'topics' && Array.isArray(b.items) && b.items.length) {
+        return `<div class="b-topics" aria-label="相关话题"><span class="b-topics-lbl">${esc(b.label || '相关话题')}</span>${b.items.map(t => `<span class="b-topic-chip">${esc(t)}</span>`).join('')}</div>`;
+      }
+      if (b.type === 'p') {
+        if (b._role === 'caption') return `<p class="b-caption">${txt(b.text)}</p>`;
+        if (b._role === 'meta') return `<p class="b-meta-line">${txt(b.text)}</p>`;
+        return `<p>${txt(b.text)}</p>`;
+      }
+      return '';
+    }).join('');
+  }
+
   /** 正文块（公众号/博客）：严格按原文顺序；没存下的公众号图如实说，不顶替 */
   function blocksHTML(blocks, links = false, financeTables = false) {
     const txt = links ? linkify : esc;
     return (blocks || []).map((b, index) => {
       if (!b) return '';
-      if (b.type === 'p') return `<p class="b-p">${txt(b.text)}</p>`;
+      if (b.type === 'p') {
+        if (b._role === 'caption') return `<p class="b-caption">${txt(b.text)}</p>`;
+        if (b._role === 'meta') return `<p class="b-meta-line">${txt(b.text)}</p>`;
+        return `<p class="b-p">${txt(b.text)}</p>`;
+      }
       if (b.type === 'h') {
         const level = Number.isInteger(b.level) && b.level >= 1 && b.level <= 6 ? b.level : 2;
         return `<h${level} class="b-h l${level}">${esc(b.text)}</h${level}>`;
@@ -513,6 +711,9 @@
       }
       if (b.type === 'hr') return '<hr class="b-hr">';
       if (b.type === 'ul' || b.type === 'ol') return `<${b.type} class="b-list">${(b.items || []).map(t => `<li>${txt(t)}</li>`).join('')}</${b.type}>`;
+      if (b.type === 'topics' && Array.isArray(b.items) && b.items.length) {
+        return `<div class="b-topics" aria-label="相关话题"><span class="b-topics-lbl">${esc(b.label || '相关话题')}</span>${b.items.map(t => `<span class="b-topic-chip">${esc(t)}</span>`).join('')}</div>`;
+      }
       if (b.type === 'img') {
         if (b.missing) return '<div class="b-img-missing" data-img-missing>这张图没存下来，点下方「打开原文」看。</div>';
         const dims = b.width && b.height ? ` width="${esc(b.width)}" height="${esc(b.height)}"` : '';
@@ -651,14 +852,17 @@
     const all = list.map(m => m.preview_url || m.url);
     const items = list.map(m => {
       const vid = (m.type === 'video' || m.type === 'gif' || m.type === 'youtube') && m.url;
-      return vid ? {t: m.type, u: m.url, p: m.preview_url || ''} : {t: 'image', u: m.preview_url || m.url};
+      const cap = String(m.alt || m.caption || '').trim();
+      const base = vid ? {t: m.type, u: m.url, p: m.preview_url || ''} : {t: 'image', u: m.preview_url || m.url};
+      return cap ? {...base, a: cap} : base;
     });
     return `<div class="media-grid n${n}" data-zoom-list="${esc(all.join('|'))}" data-media-list="${esc(JSON.stringify(items))}"${origin ? ` data-origin="${esc(origin)}"` : ''}>` + show.map((m, i) => {
       const vid = items[i].t !== 'image';
       const src = m.preview_url || m.url;
       const dur = vid && (m.type === 'video' || m.type === 'youtube') ? fmtDur(m.duration_ms) : '';
       const mark = vid ? `<div class="vid-mark" aria-label="${m.type === 'gif' ? '播放动图' : '播放视频'}"><i>${ICO.play}</i>${m.type === 'gif' ? '<span class="vid-dur">GIF</span>' : dur ? `<span class="vid-dur">${esc(dur)}</span>` : ''}</div>` : '';
-      const img = vid && !m.preview_url ? `<video src="${esc(m.url)}#t=0.1" muted playsinline preload="metadata" data-media-i="${i}"></video>` : `<img src="${esc(src)}" alt="" loading="lazy" data-zoom="${esc(src)}" data-media-i="${i}">`;
+      const alt = String(m.alt || m.caption || '').trim();
+      const img = vid && !m.preview_url ? `<video src="${esc(m.url)}#t=0.1" muted playsinline preload="metadata" data-media-i="${i}"></video>` : `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" data-zoom="${esc(src)}" data-media-i="${i}">`;
       return `<div class="cell${vid ? ' is-vid' : ''}">${img}${mark}${i === show.length - 1 && extra ? `<div class="more-ph">+${extra}</div>` : ''}</div>`;
     }).join('') + '</div>';
   }
@@ -885,11 +1089,23 @@
     const day = p.last_ok_at ? beijingDate(p.last_ok_at) : '';
     return day && day !== beijingDate(now) ? `停更于 ${day.slice(5)}` : '';
   }
+  const BLOGGER_PLATFORM_ORDER = ['x', 'telegram', 'weibo', 'jike', 'wechat', 'youtube', 'blog'];
+  function orderBloggerPlatforms(platforms) {
+    if (!Array.isArray(platforms)) return [];
+    const rank = id => {
+      const idx = BLOGGER_PLATFORM_ORDER.indexOf(id);
+      return idx >= 0 ? idx : BLOGGER_PLATFORM_ORDER.length;
+    };
+    return platforms.slice().sort((a, b) => rank(a && a.id) - rank(b && b.id));
+  }
   function bloggerPlatformLabel(platform, name) {
-    if (platform === 'telegram') return '电报';
-    if (platform === 'x') return '推特';
-    if (platform === 'youtube') return '油管';
-    return name || {weibo: '微博', jike: '即刻', wechat: '公众号', blog: '博客', zhihu: '知乎'}[platform] || '';
+    const p = String(platform || '').trim().toLowerCase();
+    const n = String(name || '').trim();
+    const nl = n.toLowerCase();
+    if (p === 'telegram' || nl === 'telegram') return '电报';
+    if (p === 'x' || nl === 'x' || nl === 'twitter') return '推特';
+    if (p === 'youtube' || nl === 'youtube') return '油管';
+    return n || {weibo: '微博', jike: '即刻', wechat: '公众号', blog: '博客', zhihu: '知乎'}[p] || '';
   }
   // 不重新解释转发、引用或视频帖：整张卡继续用原布局和控件。
   function breathingCard(b) {
@@ -911,6 +1127,10 @@
     if (b && typeof b.handle === 'string') return PREVIEW_BLOGS.has(b.handle);
     if (typeof item.handle === 'string') return PREVIEW_BLOGS.has(item.handle);
     return typeof item.source_id === 'string' && PREVIEW_BLOG_SOURCE_IDS.has(item.source_id);
+  }
+  function isPreviewOnlyPost(item) {
+    if (!item || typeof item !== 'object') return false;
+    return isPreviewBlog(item) || item.subscription_preview === true || Boolean(item.preview_policy);
   }
   function previewSource(item, b) {
     if (!isPreviewBlog(b ? {...item, blogger: b} : item)) return '';
@@ -950,8 +1170,10 @@
       : text ? `<p class="b-text">${link(longBody ? text : text.slice(0, 400))}</p>${bodyExpand}`
       : (b.quote || b.reply_to ? '' : `<p class="b-text">${link(NO_SUMMARY)}</p>`);
     const m = b.metrics || {};
-    const metricItems = [['reply', '回复'], ['repost', '转发'], ['like', '点赞']]
-      .filter(([k]) => hasMetric(m[k]))
+    const presentMetricPairs = [['reply', '回复'], ['repost', '转发'], ['like', '点赞']]
+      .filter(([k]) => hasMetric(m[k]));
+    const hideZeroMetrics = presentMetricPairs.length >= 2 && presentMetricPairs.every(([k]) => m[k] === 0);
+    const metricItems = hideZeroMetrics ? '' : presentMetricPairs
       .map(([k, lbl]) => {
         const interactive = k === 'reply' || k === 'like' ? ' role="button" tabindex="0"' : '';
         const extra = k === 'reply' ? ' data-open-comments' : (k === 'like' ? ' aria-pressed="false"' : '');
@@ -1008,29 +1230,147 @@
     }
     return '';
   }
-  function blockImageUrls(blocks) {
-    const urls = new Set();
-    if (!Array.isArray(blocks)) return urls;
-    for (const b of blocks) {
-      if (b && b.type === 'img' && !b.missing && typeof b.src === 'string' && b.src) urls.add(b.src);
+  const UUID_TOKEN_RE = /([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i;
+  const LONG_HEX_TOKEN_RE = /(?:^|[^0-9a-f])([0-9a-f]{24,})(?:[^0-9a-f]|$)/i;
+  const CLOUDINARY_TRANSFORM_RE = /^(?:s--[^/]+--|(?:[a-z]{1,3}_[^/]+))$/i;
+
+  /** CDN 归一化图片键（纯函数，无正则后行断言）：
+   *  剥离 query/hash、解包 Substack/Jetpack 代理、归一化 BBC ichef / CNA Cloudinary 变换段与 WordPress -WxH 尺寸后缀；
+   *  严守安全边界：通用文件名（如裸 image.png / cover.jpg）始终保留完整 host + 规范化路径，绝不跨路径或跨站误判。 */
+  function canonicalImageKey(url, depth = 0) {
+    if (typeof url !== 'string' || depth > 3) return '';
+    const trimmed = url.trim();
+    if (!trimmed) return '';
+    // 先剥离 Substack CDN 代理路径 /image/fetch/<transforms>/https%3A%2F%2F...
+    const substackIdx = trimmed.indexOf('/image/fetch/');
+    if (substackIdx > 0 && /substackcdn\.com/i.test(trimmed.slice(0, substackIdx))) {
+      const rest = trimmed.slice(substackIdx + '/image/fetch/'.length);
+      const httpEnc = rest.search(/https?%3A%2F%2F/i);
+      if (httpEnc >= 0) {
+        try {
+          const decoded = decodeURIComponent(rest.slice(httpEnc));
+          if (/^https?:\/\//i.test(decoded)) return canonicalImageKey(decoded, depth + 1);
+        } catch (e) { /* 编码损坏则按原 URL 处理 */ }
+      }
+      const httpRaw = rest.search(/https?:\/\//i);
+      if (httpRaw >= 0) return canonicalImageKey(rest.slice(httpRaw), depth + 1);
     }
-    return urls;
+    let host = '';
+    let pathname = '';
+    if (/^https?:\/\//i.test(trimmed)) {
+      try {
+        const parsed = new URL(trimmed);
+        host = parsed.hostname.toLowerCase();
+        pathname = parsed.pathname || '';
+      } catch (e) {
+        const noFrag = trimmed.split('#', 1)[0].split('?', 1)[0];
+        return noFrag.toLowerCase();
+      }
+    } else {
+      // 相对路径（站内图）：剥离 query/hash 并去 WordPress -WxH 后缀
+      pathname = trimmed.split('#', 1)[0].split('?', 1)[0];
+      pathname = pathname.replace(/\/{2,}/g, '/').replace(/-\d{2,5}x\d{2,5}(\.[a-z0-9]+)$/i, '$1').replace(/-scaled(\.[a-z0-9]+)$/i, '$1');
+      return pathname;
+    }
+    // WordPress Jetpack Photon 代理：i[0-3].wp.com/<origin-host>/<path>
+    if (/^i[0-3]\.wp\.com$/i.test(host)) {
+      const stripped = pathname.replace(/^\/+/, '');
+      const slash = stripped.indexOf('/');
+      if (slash > 0) {
+        return canonicalImageKey(`https://${stripped.slice(0, slash)}${stripped.slice(slash)}`, depth + 1);
+      }
+    }
+    try { pathname = decodeURIComponent(pathname); } catch (e) { /* 保留原路径 */ }
+    pathname = pathname.replace(/\/{2,}/g, '/');
+    if (pathname.length > 1 && pathname.endsWith('/')) pathname = pathname.slice(0, -1);
+
+    // 1. BBC ichef：统一 /ace/standard/<w>/、/ace/branded_news/<w>/、/ace/ws/<w>/、/news/<w>/ 与结尾 .jpg.webp -> .jpg
+    if (host === 'ichef.bbci.co.uk' || host === 'ichef.bbc.co.uk') {
+      host = 'ichef.bbci.co.uk';
+      pathname = pathname
+        .replace(/^\/(?:ace\/(?:standard|branded_news|ws)|news(?:\/branded_news)?)\/\d+\//i, '/_/')
+        .replace(/\.(jpe?g|png)\.webp$/i, '.$1');
+      return `${host}${pathname.toLowerCase()}`;
+    }
+
+    // 2. Cloudinary / CNA (dam.mediacorp.sg & *.cloudinary.com)：跳过签名与变换段及 /v<n>/
+    const uploadIdx = pathname.indexOf('/image/upload/');
+    if (uploadIdx >= 0) {
+      const after = pathname.slice(uploadIdx + '/image/upload/'.length);
+      const segs = after.split('/').filter(Boolean);
+      let idx = 0;
+      while (idx < segs.length) {
+        const seg = segs[idx];
+        if (seg.includes(',') || CLOUDINARY_TRANSFORM_RE.test(seg)) { idx++; continue; }
+        if (/^v\d+$/i.test(seg)) { idx++; break; }
+        break;
+      }
+      const corePath = '/' + segs.slice(idx).join('/').replace(/-\d{2,5}x\d{2,5}(\.[a-z0-9]+)$/i, '$1').replace(/-scaled(\.[a-z0-9]+)$/i, '$1');
+      const canonHost = (host === 'dam.mediacorp.sg' || host.endsWith('.cloudinary.com')) && /^\/mediacorp\//i.test(corePath)
+        ? 'mediacorp-cloudinary' : host;
+      return `${canonHost}/image/upload${corePath.toLowerCase()}`;
+    }
+
+    // 3. 通用 WordPress / CDN 尺寸后缀归一化（-830x468.jpg / -1024x576.webp / -scaled.jpg）
+    pathname = pathname
+      .replace(/-\d{2,5}x\d{2,5}(\.[a-z0-9]+)$/i, '$1')
+      .replace(/-scaled(\.[a-z0-9]+)$/i, '$1')
+      .replace(/\.(jpe?g|png)\.webp$/i, '.$1');
+
+    // 4. 同 host 唯一 UUID 或长十六进制哈希文件名归一化（通用名如 image.png / cover.jpg 绝不走此分支）
+    const lastSlash = pathname.lastIndexOf('/');
+    const file = lastSlash >= 0 ? pathname.slice(lastSlash + 1) : pathname;
+    const extMatch = file.match(/(\.[a-z0-9]{2,5})$/i);
+    const ext = extMatch ? extMatch[1].toLowerCase() : '';
+    const stem = ext ? file.slice(0, -ext.length) : file;
+    const uuidM = UUID_TOKEN_RE.exec(stem);
+    if (uuidM) return `${host}/__uid__/${uuidM[1].toLowerCase()}${ext}`;
+    const hexM = LONG_HEX_TOKEN_RE.exec(stem);
+    if (hexM) return `${host}/__uid__/${hexM[1].toLowerCase()}${ext}`;
+
+    return `${host}${pathname.toLowerCase()}`;
+  }
+
+  function blockImageKeys(blocks) {
+    const exact = new Set();
+    const canon = new Set();
+    if (!Array.isArray(blocks)) return {exact, canon};
+    for (const b of blocks) {
+      if (b && b.type === 'img' && !b.missing && typeof b.src === 'string' && b.src) {
+        exact.add(b.src);
+        const key = canonicalImageKey(b.src);
+        if (key) canon.add(key);
+      }
+    }
+    return {exact, canon};
+  }
+  function blockImageUrls(blocks) {
+    return blockImageKeys(blocks).exact;
   }
   function hasImageInBlocks(blocks, url) {
-    return !!(url && blockImageUrls(blocks).has(url));
+    if (!url || typeof url !== 'string') return false;
+    const {exact, canon} = blockImageKeys(blocks);
+    if (exact.has(url)) return true;
+    const key = canonicalImageKey(url);
+    return Boolean(key && canon.has(key));
   }
   function hasMediaItems(media) {
     return Array.isArray(media) && media.some(m => m && (m.url || m.preview_url));
   }
-  /** 仅博客详情顶部宫格逐张精确过滤：仅当 url 或 preview_url 与主正文 blocks 中有效 img.src 完全一致时移除，零启发式 */
+  /** 博客详情顶部宫格去重：支持精确 URL 匹配与 CDN 归一化 canonicalImageKey 匹配 */
   function filterBlogDetailMedia(media, blocks) {
     if (!Array.isArray(media)) return [];
-    const blockImgs = blockImageUrls(blocks);
+    const {exact, canon} = blockImageKeys(blocks);
+    const isDup = u => {
+      if (typeof u !== 'string' || !u) return false;
+      if (exact.has(u)) return true;
+      const k = canonicalImageKey(u);
+      return Boolean(k && canon.has(k));
+    };
     return media.filter(m => {
       if (!m || !(m.url || m.preview_url)) return false;
       if (isPlayableMedia(m)) return true;
-      if (typeof m.url === 'string' && blockImgs.has(m.url)) return false;
-      if (typeof m.preview_url === 'string' && blockImgs.has(m.preview_url)) return false;
+      if (isDup(m.url) || isDup(m.preview_url)) return false;
       return true;
     });
   }
@@ -1118,12 +1458,14 @@
     const note = tg.video_unavailable && url ? `<p class="muted"><a href="${esc(url)}" target="_blank" rel="noopener">在电报查看无法内播的视频</a></p>` : '';
     return gallery + note;
   }
-  /** 详情插槽 · 互动：电报是表情 / 浏览 / 评论数，其余是回复 / 转发 / 点赞；拿不到的不显示 */
+  /** 详情插槽 · 互动：电报是表情 / 浏览 / 评论数，其余是回复 / 转发 / 点赞；拿不到的或全零噪音不显示 */
   function detailStatsHTML(item) {
     const b = item.blogger || {};
     if (b.platform === 'telegram') return tgStatsHTML(item, true);
     const m = b.metrics || {};
-    const main = [['reply', '回复'], ['repost', '转发'], ['like', '点赞']].filter(([k]) => hasMetric(m[k]))
+    const present = [['reply', '回复'], ['repost', '转发'], ['like', '点赞']].filter(([k]) => hasMetric(m[k]));
+    const hideZero = present.length >= 2 && present.every(([k]) => m[k] === 0);
+    const main = hideZero ? '' : present
       .map(([k, label]) => `<span data-metric="${k}">${ICO[k]}${fmtN(m[k])}<em>${label}</em></span>`).join('');
     const extra = [['view', '浏览'], ['bookmark', '收藏'], ['quote', '引用']].filter(([k]) => Number.isInteger(m[k]) && m[k])
       .map(([k, label]) => `${label} ${fmtN(m[k])}`).join(' · ');
@@ -1147,9 +1489,11 @@
     const d = display(item);
     let blocks = (articleBlocks(item, d) || []).filter(Boolean);
     const bareFwd = !blocks.length && (telegram ? isBareForward(item) : isBloggerForward(b));
-    const raw = blocks.length || bareFwd ? '' : String(d.body || d.summary || '').trim();
+    if (d.title && blocks.length && ['p', 'h'].includes(blocks[0].type) && norm(blocks[0].text) === norm(d.title)) blocks = blocks.slice(1);
+    const displayBlocks = blocks.length ? prepareDisplayBlocks(blocks, {title: d.title, summary: d.summary}) : [];
+    const blocksMarkup = displayBlocks.length ? blocksHTML(displayBlocks, true) : '';
+    const raw = (blocksMarkup || bareFwd) ? '' : String(d.body || d.summary || (!d.bodyPending && !d.held ? (item.body || item.summary || '') : '')).trim();
     const {title, text} = splitTitleText(d.title, raw, b.platform);
-    if (title && blocks.length && ['p', 'h'].includes(blocks[0].type) && norm(blocks[0].text) === norm(title)) blocks = blocks.slice(1);
     const refs = refsHTML(item);
     const media = detailMediaHTML(item, blocks);
     const name = bloggerName(item);
@@ -1158,19 +1502,19 @@
     const meta = [esc(bloggerPlatformLabel(b.platform, opts.platformName)), atHandle(b.platform, b.handle), esc(pt), stats.text ? esc(stats.text) : ''].filter(Boolean).join(' · ');
     const badges = `${d.translated ? `<span class="tag mt-badge" title="${esc(d.label)}">译</span>` : ''}${item.highlight ? '<span class="mt-badge hlb">今日重点</span>' : ''}`;
     const head = `<div class="hd">${avatar(b.avatar, 'av', name || '?')}<div class="d-who"><div class="nm">${esc(name)} ${b.verified ? `<span class="blue" title="认证">${ICO.check}</span>` : ''}</div><div class="meta">${meta}</div></div>${badges}</div>`;
-    const hasPostContent = Boolean(blocks.length || text || raw);
+    const hasPostContent = Boolean(blocksMarkup || text || raw);
     const origSub = (!bareFwd && hasPostContent) ? originalSubtitleOf(item, d) : '';
     const titleEl = !bareFwd && title ? `<h3 class="b-title">${esc(title)}</h3>${origSub ? `<p class="art-sub">${esc(origSub)}</p>` : ''}` : '';
-    const pending = d.bodyPending && !blocks.length ? `<p class="art-pending">${esc(BODY_PENDING)}</p>` : '';
-    // 没正文就如实说；只有图、视频或引用的短帖不用说
+    const pending = d.bodyPending && !blocksMarkup ? `<p class="art-pending">${esc(BODY_PENDING)}</p>` : '';
+    // 没正文就如实说；只有图、视频或引用的短帖不用说；只要有 blocks / text / raw 任一正文绝不误显 NO_BODY
     const needsBody = telegram || ['wechat', 'blog'].includes(b.platform) || !media;
     const body = bareFwd ? '<div class="fwd-tag">转发</div>'
-      : blocks.length ? `<div class="art-blocks" data-blocks>${blocksHTML(blocks, true)}</div>`
+      : blocksMarkup ? `<div class="art-blocks" data-blocks>${blocksMarkup}</div>`
       : text ? `<div class="t-body">${linkify(text)}</div>`
       : !raw && !refs && needsBody ? `<div class="t-body none">${esc(NO_BODY)}</div>` : '';
-    const content = blocks.length ? media + body + forwardChainHTML(b) : body + forwardChainHTML(b) + media;
+    const content = blocksMarkup ? media + body + forwardChainHTML(b) : body + forwardChainHTML(b) + media;
     const comments = telegram ? opts.comments || '' : xCommentsHTML(item, false);
-    return `<article class="tweet breathing-detail${telegram ? ' tg-detail' : ''}" data-id="${esc(item.id)}">${head}${titleEl}${detailOriginalHTML(item, d)}${pending}${content}${refs}${detailStatsHTML(item)}${comments}</article>`;
+    return `<article class="tweet breathing-detail${telegram ? ' tg-detail' : ''}" data-id="${esc(item.id)}">${head}${titleEl}${detailOriginalHTML(item, d)}<div class="art-body-zh" data-art-zh>${pending}${content}${refs}</div>${detailStatsHTML(item)}${comments}</article>`;
   }
   /** clamp = 列表卡；否则是详情 */
   function tweetCardHTML(item, clamp) { return clamp ? postRowHTML(item) : postDetailHTML(item); }
@@ -2350,16 +2694,34 @@
     return !articleBelongsToStream(item, target);
   }
 
+  function createScrollMemory() {
+    const map = new Map();
+    return {
+      save(key, top) {
+        if (!key) return;
+        const val = Number(top);
+        if (Number.isFinite(val) && val >= 0) map.set(String(key), Math.round(val));
+      },
+      get(key) {
+        if (!key || !map.has(String(key))) return null;
+        return map.get(String(key));
+      },
+      delete(key) { if (key) map.delete(String(key)); },
+      clear() { map.clear(); },
+      get size() { return map.size; },
+    };
+  }
+
   const Lib = {TZ, NO_SUMMARY, NO_BODY, BODY_PENDING, HOT_FAIL, esc, beijingDate, fmtTime, fmtListTime, fmtWhen, fmtFull, dayLabel, fmtDay, fmtRefreshed, fmtN, display, articleBlocks, isWebNews, thumbOk, coverOk, tinyImage, imageSize, rememberImageSize, sourceTone, excerpt, setSourcePlatforms,
     CHANNEL_ICONS, channelIconKey, channelIcon, PLATFORM_ICONS, platformKey, platformIcon, SHUHEI_CHARS, shuheiOk, shClass, ICON_PATHS, avatarTone,
-    tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, isBloggerForward, postQuote, refsHTML, linkify, safeHttpUrl, strictHttpUrl, PREVIEW_BLOGS, isPreviewBlog, splitTitleText, forwardChainHTML, bloggerName, bloggerFaceHTML, platformStaleNote, postDetailHTML, blocksHTML, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, bloggerPlatformLabel, channelName, emptyStateHTML, endHintHTML, LIST_END, comparePosts, xCommentsHTML, hotCommentHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry, firstDetailImageUrl, postDetailMediaPlan, newsDetailMediaPlan, filterBlogDetailMedia, isPrefetchableImageUrl, visibleLength, TOC_MIN_CHARS, TOC_MIN_HEADINGS, buildTocEntries, calcTocScrollTop, resolveActiveTocIndex,
+    tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, isBloggerForward, postQuote, refsHTML, linkify, safeHttpUrl, strictHttpUrl, PREVIEW_BLOGS, isPreviewBlog, isPreviewOnlyPost, splitTitleText, forwardChainHTML, bloggerName, bloggerFaceHTML, platformStaleNote, postDetailHTML, blocksHTML, prepareDisplayBlocks, prepareDisplayParagraphs, renderDisplayParagraphs, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, BLOGGER_PLATFORM_ORDER, orderBloggerPlatforms, bloggerPlatformLabel, channelName, emptyStateHTML, endHintHTML, LIST_END, comparePosts, xCommentsHTML, hotCommentHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry, canonicalImageKey, hasImageInBlocks, firstDetailImageUrl, postDetailMediaPlan, newsDetailMediaPlan, filterBlogDetailMedia, isPrefetchableImageUrl, visibleLength, TOC_MIN_CHARS, TOC_MIN_HEADINGS, buildTocEntries, calcTocScrollTop, resolveActiveTocIndex,
     READ_POS_KEY, READ_POS_MAX_ENTRIES, READ_POS_DONE_RATIO, READ_POS_DONE_MARGIN_PX, READ_POS_TOP_THRESHOLD_PX, READ_POS_MIN_OVERFLOW_PX, READ_POS_MAX_OFFSET_ABS, evaluateReadProgress, sanitizeReadPosEntry, parseReadPosMap, serializeReadPosMap, upsertReadPos, deleteReadPos, findFirstVisibleBlockAnchor, calcRestoreScrollTop,
     RECENT_KEY, RECENT_MAX_ENTRIES, RECENT_TITLE_MAX, isValidRecentId, isRecentEligible, recentFallbackTitle, recentTitleOf, buildRecentRecord, sanitizeRecentEntry, normalizeRecentList, parseRecentList, serializeRecentList, upsertRecentList, removeRecentItem, clearRecentList, loadRecent, recordRecent, deleteRecent, clearRecent,
     BEIJING_OFFSET_MS, SEARCH_CHANNEL_SCOPES, SEARCH_PLATFORM_SCOPES, SEARCH_DATE_OPTIONS, inferPostPlatform, searchScopeOf, parseUtcMs, beijingDateKey, shiftBeijingDateKey, beijingDateRangeBounds, matchesBeijingDateRange,
     READER_PREFS_KEY, READER_THEMES, READER_FONTS, READER_LINE_HEIGHTS, READER_COL_WIDTHS, READER_FONT_SIZE_MIN, READER_FONT_SIZE_MAX, READER_CHARS_PER_MIN, DEFAULT_READER_PREFS, clampReaderFontSize, sanitizeReaderPrefs, parseReaderPrefs, loadReaderPrefs, saveReaderPrefs,
     WORKBENCH_KEY, LIST_WIDTH_MIN, LIST_WIDTH_MAX, LIST_WIDTH_DEF, clampListWidth, sanitizeWorkbenchPrefs, loadWorkbenchPrefs, saveWorkbenchPrefs,
     READ_IDS_KEY, LEGACY_READ_KEY, READ_IDS_MAX, isValidReadId, normalizeReadIds, parseReadIds, loadReadIds, saveReadIds, addReadIds, undoReadIds,
-    formatNumberComma, readingStats, originalSubtitleOf, resolveStandaloneOriginal, hasStandaloneOriginalBody, articleOriginalHTML, ORIG_REF_RE, validOrigRef, itemOrigRef, hasArticleOriginal, countBlockTextSlots, buildOrigRenderModel, formatArticlePlainText, readerGreeting, selectGuideItems, isEditableTarget, articleBelongsToStream, shouldClearDetailOnStreamSwitch};
+    formatNumberComma, readingStats, originalSubtitleOf, resolveStandaloneOriginal, hasStandaloneOriginalBody, articleOriginalHTML, ORIG_REF_RE, validOrigRef, itemOrigRef, hasArticleOriginal, countBlockTextSlots, buildOrigRenderModel, formatArticlePlainText, readerGreeting, selectGuideItems, isEditableTarget, articleBelongsToStream, shouldClearDetailOnStreamSwitch, createScrollMemory};
   if (typeof module !== 'undefined' && module.exports) module.exports = Lib;
   else root.RebangLib = Lib;
 })(typeof window !== 'undefined' ? window : globalThis);

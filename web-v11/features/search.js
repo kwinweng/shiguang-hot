@@ -93,6 +93,30 @@ function prepareEntry(entry) {
   };
 }
 
+function scopeLabelOf(scope) {
+  if (!scope) return '';
+  const all = [
+    ...((L && L.SEARCH_PLATFORM_SCOPES) || [
+      { value: 'post:telegram', label: '电报' },
+      { value: 'post:x', label: '推特' },
+      { value: 'post:blog', label: '博客' },
+      { value: 'post:jike', label: '即刻' },
+      { value: 'post:weibo', label: '微博' },
+      { value: 'post:wechat', label: '公众号' },
+      { value: 'post:youtube', label: '油管' },
+    ]),
+    ...((L && L.SEARCH_CHANNEL_SCOPES) || [
+      { value: 'news:current', label: '时事' },
+      { value: 'news:finance', label: '财经' },
+      { value: 'news:tech-ai', label: '科技与 AI' },
+      { value: 'news:digital', label: '数码' },
+      { value: 'news:tools', label: '工具与项目' },
+    ]),
+  ];
+  const hit = all.find((x) => x.value === scope);
+  return hit ? hit.label : '';
+}
+
 function collectSources(entries, scope) {
   const wantedScope = typeof scope === 'string' ? scope.trim() : '';
   const byId = new Map();
@@ -102,10 +126,21 @@ function collectSources(entries, scope) {
     if (wantedScope && entryScope !== wantedScope) continue;
     const id = entry._sourceKey !== undefined ? entry._sourceKey : entrySourceKey(entry);
     if (!id || byId.has(id)) continue;
-    const label = (typeof entry.source_name === 'string' && entry.source_name.trim()) || id;
-    byId.set(id, { id, label });
+    const baseLabel = (typeof entry.source_name === 'string' && entry.source_name.trim()) || id;
+    byId.set(id, { id, baseLabel, scope: entryScope });
   }
-  return [...byId.values()].sort((a, b) => a.label.localeCompare(b.label, 'zh-CN'));
+  const nameCounts = new Map();
+  for (const s of byId.values()) {
+    const key = s.baseLabel.toLowerCase();
+    nameCounts.set(key, (nameCounts.get(key) || 0) + 1);
+  }
+  return [...byId.values()]
+    .map((s) => {
+      const dup = (nameCounts.get(s.baseLabel.toLowerCase()) || 0) > 1;
+      const suffix = dup ? scopeLabelOf(s.scope) : '';
+      return { id: s.id, label: suffix ? `${s.baseLabel}（${suffix}）` : s.baseLabel };
+    })
+    .sort((a, b) => a.label.localeCompare(b.label, 'zh-CN'));
 }
 
 function search(entries, query, filters, now) {

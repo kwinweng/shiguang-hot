@@ -196,9 +196,18 @@ class SiteBrowserTests(unittest.TestCase):
             'els => els.map(e => [e.dataset.subFilter, Number(e.querySelector(".sub-filter-count").textContent), e.getAttribute("aria-pressed")])'
         )
         all_rows = dialog.locator('.sub-row').evaluate_all('rows => rows.map(r => r.dataset.status)')
-        issue_total = sum(1 for s in all_rows if s not in ('ok', 'disabled'))
+        issue_total = sum(1 for s in all_rows if s not in ('ok', 'empty', 'disabled'))
+        empty_total = sum(1 for s in all_rows if s == 'empty')
         ok_total = sum(1 for s in all_rows if s == 'ok')
-        self.assertEqual(pills, [['all', len(sources) + accounts, 'true'], ['issue', issue_total, 'false'], ['ok', ok_total, 'false']])
+        disabled_total = sum(1 for s in all_rows if s == 'disabled')
+        expected_pills = [['all', len(sources) + accounts, 'true'], ['issue', issue_total, 'false']]
+        if empty_total:
+            expected_pills.append(['empty', empty_total, 'false'])
+        expected_pills.append(['ok', ok_total, 'false'])
+        if disabled_total:
+            expected_pills.append(['disabled', disabled_total, 'false'])
+        self.assertEqual(pills, expected_pills)
+        self.assertEqual(issue_total + empty_total + ok_total + disabled_total, len(sources) + accounts)
         bad_sum = sum(int(t.split()[0]) for t in dialog.locator('.sub-bad').all_inner_texts())
         self.assertEqual(bad_sum, issue_total, '分组异常计数之和与异常·断更胶囊计数一致')
         dialog.get_by_role('button', name='返回').tap()
@@ -417,17 +426,19 @@ class SiteBrowserTests(unittest.TestCase):
         filters_box = group.bounding_box()
         self.assertGreaterEqual(filters_box['y'], query_box['y'] + query_box['height'] - 1)
 
-        # 12 条订阅：8 异常（含 6 异常源 + 1 unavailable + 1 断更博主）、2 正常（含低频 220 天博主）、2 disabled
+        # 12 条订阅：7 真实异常 + 1 无新稿（独立分流）+ 2 正常（含低频 220 天博主）+ 2 disabled（独立分流），全部计数严格等于各分组之和
         pills = dialog.locator('[data-sub-filter]').evaluate_all(
             'els => els.map(e => [e.tagName, e.type, e.dataset.subFilter, e.querySelector(".sub-filter-count").textContent, e.getAttribute("aria-pressed")])'
         )
         self.assertEqual(pills, [
             ['BUTTON', 'button', 'all', '12', 'true'],
-            ['BUTTON', 'button', 'issue', '8', 'false'],
+            ['BUTTON', 'button', 'issue', '7', 'false'],
+            ['BUTTON', 'button', 'empty', '1', 'false'],
             ['BUTTON', 'button', 'ok', '2', 'false'],
+            ['BUTTON', 'button', 'disabled', '2', 'false'],
         ])
         bad_sum = sum(int(t.split()[0]) for t in dialog.locator('.sub-bad').all_inner_texts())
-        self.assertEqual(bad_sum, 8, '组标题异常总数必须严格等于异常·断更胶囊计数 M=8')
+        self.assertEqual(bad_sum, 7, '组标题异常总数必须严格等于异常·断更胶囊计数 M=7')
 
         # 切换到异常·断更前记录网络、storage、hash 基线
         before_storage = self.page.evaluate('() => ({...localStorage})')
@@ -441,23 +452,29 @@ class SiteBrowserTests(unittest.TestCase):
         self.assertEqual(issue_btn.get_attribute('aria-pressed'), 'true')
         self.assertEqual(dialog.locator('[data-sub-filter=all]').get_attribute('aria-pressed'), 'false')
         issue_names = dialog.locator('.sub-name').all_text_contents()
-        self.assertEqual(len(issue_names), 8)
+        self.assertEqual(len(issue_names), 7)
         for must_have in ('Alpha 登录失效源', 'Beta 失败源', 'Alpha 暂时取不到源', 'Alpha 断更源',
-                          'Gamma 无新稿源', 'Delta 未配置源', 'Epsilon 未知源', 'Alpha 断更博主'):
+                          'Delta 未配置源', 'Epsilon 未知源', 'Alpha 断更博主'):
             self.assertIn(must_have, issue_names)
-        for must_exclude in ('Alpha 正常源', 'Alpha 低频好博主', 'Guardian 已停用', 'Beta 停用博主'):
+        for must_exclude in ('Alpha 正常源', 'Alpha 低频好博主', 'Gamma 无新稿源', 'Guardian 已停用', 'Beta 停用博主'):
             self.assertNotIn(must_exclude, issue_names)
+
+        # 切换「无新稿」与「已停用」独立胶囊
+        dialog.locator('[data-sub-filter=empty]').click()
+        self.assertEqual(dialog.locator('.sub-name').all_text_contents(), ['Gamma 无新稿源'])
+        dialog.locator('[data-sub-filter=disabled]').click()
+        self.assertEqual(sorted(dialog.locator('.sub-name').all_text_contents()), ['Beta 停用博主', 'Guardian 已停用'])
 
         # 切换「正常」：低频 ok 博主在列，disabled 不在列
         dialog.locator('[data-sub-filter=ok]').click()
         self.assertEqual(sorted(dialog.locator('.sub-name').all_text_contents()), ['Alpha 低频好博主', 'Alpha 正常源'])
 
-        # 异常·断更 + #subQuery AND 组合，且胶囊数字固定为 12 / 8 / 2 不跳变
+        # 异常·断更 + #subQuery AND 组合，且胶囊数字固定为 12 / 7 / 1 / 2 / 2 不跳变
         issue_btn.click()
         dialog.locator('#subQuery').fill('Alpha')
         and_names = dialog.locator('.sub-name').all_text_contents()
         self.assertEqual(sorted(and_names), ['Alpha 断更博主', 'Alpha 断更源', 'Alpha 暂时取不到源', 'Alpha 登录失效源'])
-        self.assertEqual(dialog.locator('[data-sub-filter] .sub-filter-count').all_inner_texts(), ['12', '8', '2'])
+        self.assertEqual(dialog.locator('[data-sub-filter] .sub-filter-count').all_inner_texts(), ['12', '7', '1', '2', '2'])
 
         # 零 localStorage 写入、零 hash 变化、零额外网络请求
         self.assertEqual(self.page.evaluate('() => ({...localStorage})'), before_storage)
@@ -940,8 +957,10 @@ class SiteBrowserTests(unittest.TestCase):
         self.open('#/item/cna-world%3A69')
         article = self.page.locator('#articleView.on')
         bar = article.locator('#artBar')
+        # 手机竖屏已有 ← 返回键时隐藏右侧冗余 ✕ 关闭键（Wave 1），其余控件热区 >=44px 且零溢出
+        self.assertFalse(bar.locator('#btnArtClose').is_visible(), '手机端顶栏隐藏冗余关闭 X')
         right = 0
-        for name in ('返回', '更多', '关闭详情'):
+        for name in ('返回', '更多'):
             button = bar.get_by_role('button', name=name)
             self.assertTrue(button.is_visible(), name)
             bounds = button.bounding_box()
@@ -950,7 +969,7 @@ class SiteBrowserTests(unittest.TestCase):
             self.assertGreaterEqual(button.evaluate("e => parseFloat(getComputedStyle(e, '::after').width)"), 44)
             right = bounds['x'] + bounds['width']
             self.assertLessEqual(right, 320)
-        bar.get_by_role('button', name='关闭详情').tap()
+        bar.get_by_role('button', name='返回').tap()
         self.page.wait_for_url('https://rebang.test/index.html')
         article.wait_for(state='hidden')
 
@@ -2614,10 +2633,7 @@ class SiteBrowserTests(unittest.TestCase):
         self.assertEqual(size(), 22)
         self.page.keyboard.press('Escape')
         self.page.wait_for_selector('#aaPopover.on', state='detached')
-        self.page.locator('#dCmt').click()
-        self.assertTrue(self.page.locator('#actSheet.on .act-box.half, #actSheet.on').first.is_visible())
-        self.assertEqual(self.page.locator('#actSheet').evaluate('e => e.classList.contains("on")'), True)
-        self.page.keyboard.press('Escape')
+        self.assertTrue(self.page.locator('#dCmt').is_hidden(), '无公开评论文章隐藏空评论按钮')
         self.page.locator('#dShare').click()
         self.assertEqual(self.page.locator('#actSheet [data-act]').all_inner_texts()[:2], ['系统分享', '复制链接'])
         self.page.keyboard.press('Escape')

@@ -274,7 +274,7 @@ class DesignBaselineBrowserTests(unittest.TestCase):
                 view = page.locator('#view-favorites')
                 empty, note = view.locator('[data-favorites-empty]'), view.locator('[data-favorites-note]')
                 self.assertIn('还没有收藏', empty.inner_text())
-                self.assertEqual(view.inner_text().count('点卡片右下角收藏按钮'), 1)
+                self.assertEqual(view.inner_text().count('打开任意文章点击收藏按钮'), 1)
                 self.assertFalse(note.is_visible())
                 button = view.get_by_role('button', name='去看看频道')  # DESIGN 第 6 节按钮文案
                 self.assertEqual(button.bounding_box()['height'], 44)
@@ -282,7 +282,7 @@ class DesignBaselineBrowserTests(unittest.TestCase):
                 page.wait_for_selector('#view-channels.on')
                 page.locator('.feed-row h3').first.click()
                 page.wait_for_selector('#articleView.on')
-                page.locator('#dFav').click()
+                page.locator('#btnArtFav' if width >= 768 else '#dFav').click()
                 page.locator('#btnBack').click()
                 page.locator('#articleView').wait_for(state='hidden')
                 self._tab(page, 'favorites')

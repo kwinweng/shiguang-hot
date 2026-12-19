@@ -435,16 +435,18 @@ class ReadingPrB1BrowserTests(unittest.TestCase):
         page.keyboard.press('Escape')
         page.wait_for_selector('#zoomView.on', state='detached')
 
-    # 红队场景 3：博客参数差异 ?w=800 零启发式保留 + 全文灯箱 1/3（不误删也不误合并不同查询参数）
+    # 红队场景 3：Wave 1 canonicalImageKey 剥离 ?w=800 识别同源重图，仅保留独有 enclosure 图并全文串联灯箱 2 / 2
     def test_3_blog_query_diff_zero_heuristics_preserved(self):
         page = self._open(390)
         self._open_blogger_tab(page)
         page.locator('#blRows .b-title', has_text='博客参数差异与零启发式').click()
-        page.wait_for_selector('#articleView.on #articleBody .media-grid.n2')
-        self.assertEqual(page.locator('#articleBody .media-grid .cell').count(), 2)
+        page.wait_for_selector('#articleView.on #articleBody .art-blocks')
+        # b3-same.svg?w=800 与正文 b3-same.svg 经 canonicalImageKey 去重，仅保留独有 b3-enc.svg 作单图封面
+        self.assertEqual(page.locator('#articleBody .media-grid').count(), 0)
+        self.assertEqual(page.locator('#articleBody img.cover').get_attribute('src'), 'https://img.test/b3-enc.svg')
         page.locator('#articleBody .b-img img').first.click()
         page.wait_for_selector('#zoomView.on')
-        self.assertEqual(page.locator('#zoomCount').inner_text().strip(), '3 / 3')
+        self.assertEqual(page.locator('#zoomCount').inner_text().strip(), '2 / 2')
         self.assertEqual(page.locator('#zoomStage > img').get_attribute('src'), 'https://img.test/b3-same.svg')
         page.keyboard.press('Escape')
         page.wait_for_selector('#zoomView.on', state='detached')
@@ -500,11 +502,14 @@ class ReadingPrB1BrowserTests(unittest.TestCase):
                     }
 
         page = self._open(390, page1_mutator=inject_art_orig, blogger_mutator=inject_blog_orig)
-        # 4a. 新闻 .art-orig（先展开看原文确保原稿图可见，依然不得混入主正文灯箱）
+        # 4a. 新闻 .art-orig（切原文隐藏中文正文，切回中文后点正文图验证原稿图绝不混入主正文灯箱）
         page.locator('.feed-row h3', has_text='合成译文新闻：排除原稿图与灯箱串联').click()
         page.wait_for_selector('#articleView.on #articleBody [data-blocks] .b-img img')
         page.locator('#articleBody [data-art-orig]').click()
         page.wait_for_selector('#articleBody .art-orig.on img')
+        self.assertTrue(page.locator('#articleBody [data-blocks]').is_hidden(), '原文态纯切换隐藏中文正文')
+        page.locator('#articleBody [data-art-orig]').click()
+        page.wait_for_selector('#articleBody [data-blocks] .b-img img')
 
         page.locator('#articleBody [data-blocks] .b-img img').first.click()
         page.wait_for_selector('#zoomView.on')
@@ -524,12 +529,15 @@ class ReadingPrB1BrowserTests(unittest.TestCase):
         page.locator('#btnBack').click()
         page.locator('#articleView').wait_for(state='hidden')
 
-        # 4b. 博客 .orig + .quote（展开看原文后仍绝不混入 b4-orig-hidden.svg 和 b4-quote-only.svg）
+        # 4b. 博客 .orig + .quote（切原文验证纯切换，切回中文后仍绝不混入 b4-orig-hidden.svg 和 b4-quote-only.svg）
         self._open_blogger_tab(page)
         page.locator('#blRows .b-title', has_text='译文博客排除原稿与引用图').click()
         page.wait_for_selector('#articleView.on #articleBody [data-orig]')
         page.locator('#articleBody [data-orig]').click()
         page.wait_for_selector('#articleBody .orig.on img')
+        self.assertTrue(page.locator('#articleBody [data-blocks]').is_hidden(), '博客原文态纯切换隐藏中文正文')
+        page.locator('#articleBody [data-orig]').click()
+        page.wait_for_selector('#articleBody [data-blocks] .b-img img')
         self.assertEqual(page.locator('#articleBody .quote .media-grid img').count(), 1)
 
         page.locator('#articleBody [data-blocks] .b-img img').first.click()

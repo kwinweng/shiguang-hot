@@ -93,16 +93,16 @@ test('红队 3：铁律防误杀边界（doRefresh 静默刷新、未读筛选�
   assert.equal(L.shouldClearDetailOnStreamSwitch(), false);
 });
 
-test('红队 4：index.html 56px Mini Rail 5 入口与 Lucide 1.6px / 无障碍属性契约', () => {
+test('红队 4：index.html 56px Mini Rail 6 入口（含热搜榜）与 Lucide 1.6px / 无障碍属性契约', () => {
   const railMatch = html.match(/<nav class="mini-rail" id="miniRail"[^>]*>([\s\S]*?)<\/nav>/);
   assert.ok(railMatch, '缺少 #miniRail 导航容器');
   const railHtml = railMatch[1];
-  for (const label of ['简报', '资讯', '博主', '收藏', '订阅']) {
-    assert.ok(railHtml.includes(`aria-label="${label}"`), `导轨缺少入口 aria-label="${label}"`);
-    assert.ok(railHtml.includes(`<span class="rail-lbl">${label}</span>`), `导轨缺少入口标签 ${label}`);
+  for (const [aria, lbl] of [['简报', '简报'], ['资讯', '资讯'], ['博主', '博主'], ['热搜榜', '热搜'], ['收藏', '收藏'], ['订阅', '订阅']]) {
+    assert.ok(railHtml.includes(`aria-label="${aria}"`), `导轨缺少入口 aria-label="${aria}"`);
+    assert.ok(railHtml.includes(`<span class="rail-lbl">${lbl}</span>`), `导轨缺少入口标签 ${lbl}`);
   }
   const svgs = railHtml.match(/<svg\b[^>]*>/g) || [];
-  assert.equal(svgs.length, 5, '导轨必须含 5 个内联 Lucide SVG');
+  assert.equal(svgs.length, 6, '导轨必须含 6 个内联 Lucide SVG');
   for (const s of svgs) {
     assert.match(s, /viewBox="0 0 24 24"/);
     assert.match(s, /stroke-width="1\.6"/);
@@ -112,6 +112,7 @@ test('红队 4：index.html 56px Mini Rail 5 入口与 Lucide 1.6px / 无障碍�
   assert.match(railHtml, /data-rail-view="brief"/);
   assert.match(railHtml, /data-rail-view="channels"[^>]*aria-current="page"/);
   assert.match(railHtml, /data-rail-view="blogger"/);
+  assert.match(railHtml, /data-rail-view="hot"/);
   assert.match(railHtml, /data-rail-view="favorites"/);
   assert.match(railHtml, /id="railSubsBtn"[^>]*href="#\/subscriptions"/);
 });
