@@ -27,7 +27,7 @@ from urllib.parse import quote, unquote, urlencode, urlsplit
 from bs4 import BeautifulSoup
 
 from .. import private_file
-from .common import (BODY_CHARS, clip, detect_lang, html_images, html_to_text, html_videos, iso,
+from .common import (BODY_CHARS, _safe_http_url, clip, detect_lang, html_images, html_to_text, html_videos, iso,
                      native_id, normalize_text, parse_time as common_parse_time, source_id, summary_of)
 from .feed import FeedError, parse_feed
 
@@ -962,29 +962,63 @@ def read_pbpaste(popen=None, timeout=10):
 
 # ---------- Cookie 失效时公共 RSSHub 镜像池降级兜底（绝不传 Cookie，健康仍保持 login_expired） ----------
 
+_WEIBO_MEDIA_HOST_SUFFIXES = ('.sinaimg.cn', '.weibocdn.com')
+
+
+def _safe_rsshub_root(raw_url):
+    """仅接受无凭据、无空白/控制符/查询串/片段且端口合法的 http(s) RSSHub 根地址。"""
+    safe = _safe_http_url(raw_url)
+    if not safe:
+        return ''
+    parts = urlsplit(safe)
+    if parts.query or parts.fragment:
+        return ''
+    return safe.rstrip('/')
+
+
 def rsshub_roots(value=None, platform=None):
-    """微博 RSSHub 镜像池；显式传入 value（逗号分隔或列表）优先，否则优先 ktachibana/cups。"""
+    """微博 RSSHub 镜像池；显式传入 value（逗号分隔或列表）优先，否则优先 ktachibana/cups。全部经 _safe_http_url 校验。"""
     if value is not None:
         if isinstance(value, str):
-            raw = [r.strip().rstrip('/') for r in value.split(',') if r.strip()]
+            raw = [r.strip() for r in value.split(',') if r.strip()]
         else:
-            raw = [str(r).strip().rstrip('/') for r in value if str(r).strip()]
+            raw = [str(r).strip() for r in value if str(r).strip()]
     else:
         configured = (platform or {}).get('rsshub_mirrors') if isinstance(platform, dict) else None
-        raw = [str(r).strip().rstrip('/') for r in (configured or RSSHUB_MIRRORS) if str(r).strip()]
-    return [r for r in raw if r.startswith(('http://', 'https://'))]
+        raw = [str(r).strip() for r in (configured or RSSHUB_MIRRORS) if str(r).strip()]
+    out = []
+    for item in raw:
+        safe = _safe_rsshub_root(item)
+        if safe and safe not in out:
+            out.append(safe)
+    return out
 
 
-def _default_rsshub_http(timeout=RSSHUB_TIMEOUT):
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """禁止 RSSHub 公开抓取跟随任何 3xx 重定向，防止跨站或跳向内网地址（SSRF）。"""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+_RSSHUB_NO_REDIRECT_OPENER = urllib.request.build_opener(_NoRedirect)
+
+
+def _default_rsshub_http(timeout=RSSHUB_TIMEOUT, opener=None):
     def fetch(url):
-        req = urllib.request.Request(url, headers={
+        safe = _safe_http_url(url)
+        if not safe:
+            raise FeedError('bad_url')
+        req = urllib.request.Request(safe, headers={
             'User-Agent': UA,
             'Accept': 'application/rss+xml, application/atom+xml, application/xml;q=0.9, */*;q=0.5',
         })
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
+            with (opener or _RSSHUB_NO_REDIRECT_OPENER).open(req, timeout=timeout) as resp:
                 return resp.read(RSSHUB_MAX_BYTES)
         except urllib.error.HTTPError as exc:
+            if exc.code in (301, 302, 303, 307, 308):
+                raise FeedError('redirect_blocked') from None
             raise FeedError('http_5xx' if 500 <= exc.code < 600 else f'http_{exc.code}') from None
         except TimeoutError:
             raise FeedError('timeout') from None
@@ -1016,12 +1050,35 @@ def fetch_rsshub_account(http, roots, account, start=0, timeout=RSSHUB_TIMEOUT):
     raise last
 
 
+def _weibo_media_https(raw):
+    """仅放行微博官方图床/视频 CDN 白名单（*.sinaimg.cn / *.weibocdn.com）的 HTTPS 地址，严防第三方 XML 注入外域/内网 SSRF。"""
+    if not isinstance(raw, str):
+        return None
+    cleaned = raw.strip()
+    if not cleaned.lower().startswith('https://'):
+        return None
+    url = _https(cleaned)
+    if not url:
+        return None
+    try:
+        parts = urlsplit(url)
+        port = parts.port
+    except ValueError:
+        return None
+    host = (parts.hostname or '').lower().rstrip('.')
+    if port not in (None, 443) or not host:
+        return None
+    if not any(host == suffix.lstrip('.') or host.endswith(suffix) for suffix in _WEIBO_MEDIA_HOST_SUFFIXES):
+        return None
+    return url
+
+
 def _rsshub_channel_avatar(body):
     try:
         raw = (ET.fromstring(body).findtext('channel/image/url') or '').strip()
     except ET.ParseError:
         return None
-    url = _https(raw)
+    url = _weibo_media_https(raw)
     if url and '.sinaimg.cn/' in url:
         url = url.split('?', 1)[0]
     return url
@@ -1030,7 +1087,7 @@ def _rsshub_channel_avatar(body):
 def _rsshub_media(html_fragment, base_url=BASE + '/', limit=9):
     out, seen = [], set()
     for img in html_images(html_fragment, base_url, limit=limit):
-        url = _https(img['url'])
+        url = _weibo_media_https(img['url'])
         if not url or url in seen:
             continue
         seen.add(url)
@@ -1040,12 +1097,12 @@ def _rsshub_media(html_fragment, base_url=BASE + '/', limit=9):
                 entry[dim] = img[dim]
         out.append(entry)
     for video in html_videos(html_fragment, base_url, limit=limit):
-        url = _https(video.get('url'))
+        url = _weibo_media_https(video.get('url'))
         if not url or url in seen:
             continue
         seen.add(url)
         entry = {'type': 'video', 'url': url}
-        preview = _https(video.get('preview_url'))
+        preview = _weibo_media_https(video.get('preview_url'))
         if preview:
             entry['preview_url'] = preview
         out.append(entry)

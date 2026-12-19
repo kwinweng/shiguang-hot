@@ -182,14 +182,35 @@ def _is_excluded_default_mirror(url):
     return host in EXCLUDED_DEFAULT_MIRRORS
 
 
+def _safe_rsshub_root(raw_url):
+    """仅接受无凭据、无空白/控制符/查询串/片段且端口合法的 http(s) RSSHub 根地址。"""
+    safe = _safe_http_url(raw_url)
+    if not safe:
+        return ''
+    parts = urlsplit(safe)
+    if parts.query or parts.fragment:
+        return ''
+    return safe.rstrip('/')
+
+
 def roots_of(value, platform=None):
-    """--jike-rsshub / REBANG_JIKE_RSSHUB 可写逗号分隔的多个根地址；没写就用默认公共实例清单（排除已失效超时镜像）。"""
+    """--jike-rsshub / REBANG_JIKE_RSSHUB 可写逗号分隔的多个根地址；没写就用默认公共实例清单（排除已失效超时镜像）。全部经 _safe_http_url 校验。"""
     if value:
-        roots = [r.strip().rstrip('/') for r in str(value).split(',') if r.strip()]
-        return [r for r in roots if r.startswith(('http://', 'https://'))]
+        raw = [r.strip() for r in str(value).split(',') if r.strip()]
+        out = []
+        for item in raw:
+            safe = _safe_rsshub_root(item)
+            if safe and safe not in out:
+                out.append(safe)
+        return out
     configured = (platform or {}).get('rsshub_mirrors') if isinstance(platform, dict) else None
-    raw = [str(r).strip().rstrip('/') for r in (configured or DEFAULT_MIRRORS) if str(r).strip()]
-    return [r for r in raw if r.startswith(('http://', 'https://')) and not _is_excluded_default_mirror(r)]
+    raw = [str(r).strip() for r in (configured or DEFAULT_MIRRORS) if str(r).strip()]
+    out = []
+    for item in raw:
+        safe = _safe_rsshub_root(item)
+        if safe and not _is_excluded_default_mirror(safe) and safe not in out:
+            out.append(safe)
+    return out
 
 
 def fetch_account(http, roots, account, start=0):
@@ -282,7 +303,8 @@ def resolve_uuid(raw_url, *, fetch_hop=None, timeout=15):
     raise FeedError('too_many_redirects')
 
 
-def _default_rsshub_http(timeout=15):
+def _default_rsshub_http(timeout=15, opener=None):
+    """禁止跟随任何 3xx 重定向，防止公开 RSSHub 镜像将请求重定向到跨站或内网地址（SSRF）。"""
     def fetch(url):
         safe = _safe_http_url(url)
         if not safe:
@@ -292,9 +314,11 @@ def _default_rsshub_http(timeout=15):
             'Accept': 'application/rss+xml, application/atom+xml, application/xml;q=0.9, */*;q=0.5',
         })
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
+            with (opener or _NO_REDIRECT_OPENER).open(req, timeout=timeout) as resp:
                 return resp.read(_RESOLVE_MAX_BYTES)
         except urllib.error.HTTPError as exc:
+            if exc.code in (301, 302, 303, 307, 308):
+                raise FeedError('redirect_blocked') from None
             raise FeedError('http_5xx' if 500 <= exc.code < 600 else f'http_{exc.code}') from None
         except TimeoutError:
             raise FeedError('timeout') from None

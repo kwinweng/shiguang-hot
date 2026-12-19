@@ -477,3 +477,196 @@ def test_jike_resolve_extracts_uuid_from_post_html_and_blocks_off_domain_redirec
     with pytest.raises(FeedError) as exc2:
         jike_mod.resolve_uuid('https://evil.example/users/541e16ce-7faa-4476-ba8a-6b6c8971c75b')
     assert exc2.value.code == 'unsupported_host'
+
+
+# ---------- 5. R1 阻断回归与红队单测 ----------
+
+def test_weibo_rsshub_fallback_then_cookie_recovery_dedups_by_url_and_preserves_history(tmp_path):
+    """阻断 1 回归：先 Cookie → 再 RSSHub 降级抓到新帖（mblogid）→ 再 Cookie 恢复抓到同帖（数字 idstr），
+    不产生双份重复、优先保留 Cookie 富数据（metrics/comments），且不挤掉仍在 limit 内的老帖。"""
+    t1 = datetime.fromisoformat('2026-12-20T01:00:00+08:00')
+    t2 = datetime.fromisoformat('2026-12-20T02:00:00+08:00')
+    t3 = datetime.fromisoformat('2026-12-20T03:00:00+08:00')
+
+    # Round 1: Cookie 正常，入库 2 条老帖（limit=3）
+    def round1_get(url, cookie):
+        if '/ajax/statuses/mymblog?' in url:
+            return {'ok': 1, 'data': {'list': [
+                {'idstr': '1002', 'mblogid': 'RwOlder2', 'created_at': 'Sun Dec 20 00:30:00 +0800 2026',
+                 'text_raw': '老帖2', 'user': {'idstr': '1560906700', 'screen_name': '阑夕'}},
+                {'idstr': '1001', 'mblogid': 'RwOlder1', 'created_at': 'Sun Dec 20 00:10:00 +0800 2026',
+                 'text_raw': '老帖1', 'user': {'idstr': '1560906700', 'screen_name': '阑夕'}},
+            ]}}
+        return {'ok': 1, 'data': {}}
+
+    o1 = _weibo_opts(tmp_path, round1_get)
+    o1.limit = 3
+    env1 = runmod.run(('weibo',), http=lambda u: (_ for _ in ()).throw(AssertionError(u)), now=t1, opts=o1, sleep=lambda _: None)
+
+    # Round 2: Cookie 失效 → RSSHub 降级抓到新帖 RwBridge1（id 用 mblogid，URL 带追踪 query 与 http）
+    bridge_xml = b'''<?xml version="1.0" encoding="UTF-8"?>
+    <rss version="2.0"><channel><title>lanxi</title>
+      <item>
+        <title>bridge</title>
+        <description><![CDATA[\xe9\x99\x8d\xe7\xba\xa7\xe6\x9c\x9f\xe6\x8a\x93\xe5\x88\xb0\xe7\x9a\x84\xe6\x96\xb0\xe5\xb8\x96]]></description>
+        <pubDate>Sun, 20 Dec 2026 01:45:00 +0800</pubDate>
+        <guid>https://weibo.com/1560906700/RwBridge1</guid>
+        <link>http://www.weibo.com/1560906700/RwBridge1/?from=rss</link>
+      </item>
+    </channel></rss>'''
+
+    def round2_expired(url, cookie):
+        raise weibo_mod.WeiboError('login_expired')
+
+    o2 = _weibo_opts(tmp_path, round2_expired)
+    o2.limit = 3
+    env2 = runmod.run(('weibo',), http=lambda u: bridge_xml, now=t2, previous=env1, opts=o2, sleep=lambda _: None)
+    lanxi2 = [i for i in env2['items'] if i['source_id'] == 'weibo-1560906700']
+    assert [i['id'] for i in lanxi2] == [
+        'weibo-1560906700:RwBridge1',
+        'weibo-1560906700:1002',
+        'weibo-1560906700:1001',
+    ]
+
+    # Round 3: Cookie 恢复！mymblog 返回同帖 RwBridge1（数字 idstr=9999001，带热评与互动数）
+    def round3_recovered(url, cookie):
+        if '/ajax/statuses/mymblog?' in url:
+            return {'ok': 1, 'data': {'list': [
+                {'idstr': '9999001', 'mblogid': 'RwBridge1', 'created_at': 'Sun Dec 20 01:45:00 +0800 2026',
+                 'text_raw': '恢复后的完整富数据正文', 'attitudes_count': 123, 'comments_count': 9, 'reposts_count': 4,
+                 'user': {'idstr': '1560906700', 'screen_name': '阑夕'}},
+            ]}}
+        if '/ajax/statuses/buildComments?' in url:
+            return {'ok': 1, 'data': [
+                {'idstr': 'c1', 'text_raw': '恢复后的热评', 'like_counts': 50,
+                 'user': {'idstr': '77', 'screen_name': '评论者'}},
+            ]}
+        return {'ok': 1, 'data': {}}
+
+    o3 = _weibo_opts(tmp_path, round3_recovered)
+    o3.limit = 3
+    env3 = runmod.run(('weibo',), http=lambda u: (_ for _ in ()).throw(AssertionError(u)), now=t3, previous=env2, opts=o3, sleep=lambda _: None)
+    assert validate_items_envelope(env3) == []
+    lanxi3 = [i for i in env3['items'] if i['source_id'] == 'weibo-1560906700']
+    # 严格 3 条：RwBridge1 替换为 Cookie 富数据版，老帖 1002 和 1001 完整保留无挤出、无重复
+    assert [i['id'] for i in lanxi3] == [
+        'weibo-1560906700:9999001',
+        'weibo-1560906700:1002',
+        'weibo-1560906700:1001',
+    ]
+    assert lanxi3[0]['body'] == '恢复后的完整富数据正文'
+    assert lanxi3[0]['blogger']['metrics']['like'] == 123
+    assert lanxi3[0]['blogger']['comments'][0]['text'] == '恢复后的热评'
+
+
+def test_rsshub_roots_validate_with_safe_http_url_in_weibo_and_jike():
+    bad_inputs = ','.join([
+        'https://user:pass@rsshub.example',
+        'https://rsshub.example/has space',
+        'ftp://rsshub.example',
+        'javascript:alert(1)',
+        'https://rsshub.example/?query=1',
+        'https://rsshub.example/#frag',
+        'https://rsshub.example:0',
+        'https://rsshub.ktachibana.party/',
+        'http://127.0.0.1:1200/',
+    ])
+    assert weibo_mod.rsshub_roots(bad_inputs) == ['https://rsshub.ktachibana.party', 'http://127.0.0.1:1200']
+    assert jike_mod.roots_of(bad_inputs) == ['https://rsshub.ktachibana.party', 'http://127.0.0.1:1200']
+
+
+def test_default_rsshub_http_blocks_cross_origin_and_internal_redirects():
+    import urllib.error
+
+    # 验证禁重定向 handler 本身绝不跟随任何 3xx
+    assert weibo_mod._NoRedirect().redirect_request(None, None, 302, 'Found', {}, 'http://169.254.169.254/') is None
+    assert jike_mod._NoRedirect().redirect_request(None, None, 302, 'Found', {}, 'http://169.254.169.254/') is None
+
+    class RedirectOpener:
+        def __init__(self, target):
+            self.target = target
+
+        def open(self, req, timeout=0):
+            raise urllib.error.HTTPError(req.full_url, 302, 'Found', {'Location': self.target}, None)
+
+    for target in ('http://169.254.169.254/latest/meta-data/', 'https://evil.example/rss', 'http://127.0.0.1:8080/'):
+        wb_fetch = weibo_mod._default_rsshub_http(opener=RedirectOpener(target))
+        with pytest.raises(FeedError) as wb_exc:
+            wb_fetch('https://rsshub.ktachibana.party/weibo/user/1560906700')
+        assert wb_exc.value.code == 'redirect_blocked'
+
+        jk_fetch = jike_mod._default_rsshub_http(opener=RedirectOpener(target))
+        with pytest.raises(FeedError) as jk_exc:
+            jk_fetch('https://rsshub.ktachibana.party/jike/user/541e16ce-7faa-4476-ba8a-6b6c8971c75b')
+        assert jk_exc.value.code == 'redirect_blocked'
+
+
+def test_weibo_rsshub_media_and_avatar_block_non_weibo_and_internal_urls(tmp_path):
+    """阻断 2 红队：第三方 RSSHub XML 注入内网/任意外域/仿冒域名/非 HTTPS/非 443 端口媒体与头像时，
+    必须全部拦截，严禁流入 media.localize_weibo。"""
+    malicious_xml = b'''<?xml version="1.0" encoding="UTF-8"?>
+    <rss version="2.0"><channel>
+      <title>attacker</title>
+      <image><url>https://169.254.169.254/latest/meta-data/avatar.jpg</url></image>
+      <item>
+        <title>ssrf</title>
+        <description><![CDATA[\xe6\xb5\x8b\xe8\xaf\x95\xe6\xad\xa3\xe6\x96\x87
+          <img src="https://169.254.169.254/secret.png">
+          <img src="https://127.0.0.1/local.jpg">
+          <img src="https://evil.example/track.jpg">
+          <img src="https://evil-sinaimg.cn/fake.jpg">
+          <img src="https://sinaimg.cn.evil.com/fake.jpg">
+          <img src="http://tvax1.sinaimg.cn/mw2000/plaintext.jpg">
+          <img src="https://tvax1.sinaimg.cn:8443/badport.jpg">
+          <img src="https://tvax1.sinaimg.cn/mw2000/allowed_ok.jpg">
+          <video src="https://evil.example/v.mp4" poster="https://127.0.0.1/p.jpg"></video>
+          <video src="https://f.video.weibocdn.com/o0/allowed_v.mp4" poster="https://wx1.sinaimg.cn/large/allowed_poster.jpg"></video>
+          <blockquote> - \xe8\xbd\xac\xe5\x8f\x91 <a href="https://weibo.com/111">@\xe5\x8e\x9f\xe5\x8d\x9a\xe4\xb8\xbb</a>:\xe2\x80\x82\xe5\xbc\x95\xe7\x94\xa8
+            <img src="https://evil.example/quote-ssrf.jpg">
+            <img src="https://wx2.sinaimg.cn/large/allowed_quote.jpg">
+          </blockquote>
+        ]]></description>
+        <pubDate>Sun, 20 Dec 2026 02:30:00 +0800</pubDate>
+        <guid>https://weibo.com/1560906700/RwSsrf1</guid>
+        <link>https://weibo.com/1560906700/RwSsrf1</link>
+      </item>
+    </channel></rss>'''
+
+    items = weibo_mod.rsshub_posts(malicious_xml, _platform('weibo'), {'handle': '1560906700', 'name': '阑夕'}, NOW.isoformat())
+    assert len(items) == 1
+    assert validate_item(items[0]) == []
+    b = items[0]['blogger']
+    assert 'avatar' not in b
+    assert [m['url'] for m in b['media']] == [
+        'https://tvax1.sinaimg.cn/mw2000/allowed_ok.jpg',
+        'https://f.video.weibocdn.com/o0/allowed_v.mp4',
+    ]
+    assert b['media'][1]['preview_url'] == 'https://wx1.sinaimg.cn/large/allowed_poster.jpg'
+    assert [m['url'] for m in b['quote']['media']] == ['https://wx2.sinaimg.cn/large/allowed_quote.jpg']
+
+    # 端到端验证 media.localize_weibo 绝对只收到白名单内的微博官方图床 URL
+    seen_media = []
+    png = _tiny_png_bytes()
+
+    def expired_get(url, cookie):
+        raise weibo_mod.WeiboError('login_expired')
+
+    def track_media_get(url):
+        seen_media.append(url)
+        return png
+
+    env = runmod.run(
+        ('weibo',),
+        http=lambda u: malicious_xml,
+        now=LATER,
+        opts=_weibo_opts(tmp_path, expired_get, localize=True, media_get=track_media_get),
+        sleep=lambda _: None,
+    )
+    assert validate_items_envelope(env) == []
+    assert seen_media
+    assert set(seen_media) == {
+        'https://tvax1.sinaimg.cn/mw2000/allowed_ok.jpg',
+        'https://wx1.sinaimg.cn/large/allowed_poster.jpg',
+        'https://wx2.sinaimg.cn/large/allowed_quote.jpg',
+    }
+

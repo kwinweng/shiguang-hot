@@ -5,6 +5,7 @@ import sys
 import time
 from datetime import timedelta
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from rebang.contract.schema import ITEMS_SCHEMA, MT_LABEL, load_bloggers, validate_items_envelope
 from rebang.health_time import observation_time
@@ -443,9 +444,35 @@ def _platform_x(platform, http, fetched_at, opts, sleep, now):
     return rows, items
 
 
+def _canonical_item_url(url, pid=None):
+    """规范化帖子 URL 用于跨模式（如微博 RSSHub 降级 ↔ Cookie 正常模式）去重；空或非法返回空串。"""
+    if not isinstance(url, str):
+        return ''
+    raw = url.strip()
+    if not raw:
+        return ''
+    try:
+        parts = urlsplit(raw)
+        port = parts.port
+    except ValueError:
+        return raw
+    scheme = (parts.scheme or '').lower()
+    host = (parts.hostname or '').lower().rstrip('.')
+    if scheme not in ('http', 'https') or not host:
+        return raw
+    path = parts.path.rstrip('/') or '/'
+    if pid == 'weibo' and host in ('weibo.com', 'www.weibo.com'):
+        # 微博单帖唯一标识为 /<uid>/<mblogid>，忽略 http/https、www、追踪 query 与 fragment 差异
+        return f'https://weibo.com{path}'
+    default_port = 443 if scheme == 'https' else 80
+    netloc = host if port in (None, default_port) else f'{host}:{port}'
+    query = f'?{parts.query}' if parts.query else ''
+    return f'{scheme}://{netloc}{path}{query}'
+
+
 def _keep_recent(pid, rows, got, prev_items, limit):
-    """X / YouTube：X 的 dump 只搜最近 24 小时：一天没发帖的博主会被刷成空、旧帖从站上消失。
-    这里把上次的帖子并回来（同 id 用新抓的，按发布时间取最新 limit 条），有帖子就是 ok，`new` 记这次 dump 里的新帖数。只对 dump 正常读到的行做（status ok/empty）；stale/错误行由通用逻辑处理。"""
+    """X / YouTube / 微博 / 公众号：把上次的帖子并回来（同 id 或同规范化 url 优先保留本轮新抓的富数据版本，
+    按发布时间取最新 limit 条），有帖子就是 ok，`new` 记这次抓到的新帖数。只对正常读到的行做（status ok/empty）；stale/错误行由通用逻辑处理。"""
     fresh = {}
     for item in got:
         fresh.setdefault(item['source_id'], []).append(item)
@@ -455,7 +482,17 @@ def _keep_recent(pid, rows, got, prev_items, limit):
         mine = fresh.get(sid, [])
         if row['status'] in ('ok', 'empty'):
             ids = {i['id'] for i in mine}
-            old = [i for i in prev_items.get(sid, []) if i['id'] not in ids]
+            seen_urls = {u for i in mine if (u := _canonical_item_url(i.get('url'), pid))}
+            old = []
+            for item in prev_items.get(sid, []):
+                if item['id'] in ids:
+                    continue
+                u = _canonical_item_url(item.get('url'), pid)
+                if u and u in seen_urls:
+                    continue
+                if u:
+                    seen_urls.add(u)
+                old.append(item)
             merged = sorted(mine + old, key=lambda i: i.get('published_at') or '', reverse=True)[:limit]
             row['new'] = len(mine)
             row['count'] = len(merged)
@@ -619,11 +656,11 @@ def run(platform_ids=ALL_PLATFORMS, http=None, now=None, previous=None, opts=Non
                 keep = row['status'] in ('error', 'login_expired') or row.get('error') in ('x_dump_missing', 'weibo_cookie_unset', 'wechat_weread_qr')
                 kept = prev_items.get(sid, []) if keep else []
                 if fresh_fb:
-                    by_url = {i['url']: i for i in kept if i.get('url')}
+                    by_url = {u: i for i in kept if (u := _canonical_item_url(i.get('url'), pid))}
                     fresh_ids = {i['id'] for i in fresh_fb}
                     merged, used_urls = [], set()
                     for item in fresh_fb:
-                        u = item.get('url')
+                        u = _canonical_item_url(item.get('url'), pid)
                         existing = by_url.get(u) if u else None
                         if existing is not None and existing['id'] not in fresh_ids:
                             merged.append(existing)
@@ -632,7 +669,8 @@ def run(platform_ids=ALL_PLATFORMS, http=None, now=None, previous=None, opts=Non
                         if u:
                             used_urls.add(u)
                     for item in kept:
-                        if item['id'] in fresh_ids or (item.get('url') and item['url'] in used_urls):
+                        u = _canonical_item_url(item.get('url'), pid)
+                        if item['id'] in fresh_ids or (u and u in used_urls):
                             continue
                         merged.append(item)
                     merged.sort(key=lambda i: i.get('published_at') or '', reverse=True)
