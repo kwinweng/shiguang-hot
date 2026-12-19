@@ -10,19 +10,23 @@
 - 输出目录（默认 ``var/rebang/weibo-crawler/``，``--weibo-output`` 可改）：放 longtext 缓存和每个账号最近一次原始回包（不含 Cookie）。
 """
 import argparse
+import io
 import json
 import os
 import re
+import secrets
 import selectors
+import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime
 from pathlib import Path
-from urllib.parse import quote, unquote, urlencode, urlsplit
+from urllib.parse import parse_qs, quote, unquote, urlencode, urljoin, urlsplit
 
 from bs4 import BeautifulSoup
 
@@ -1348,9 +1352,425 @@ def resolve_uid(raw_url, *, get_visitor=None, get_profile=None, timeout=15):
     }
 
 
+# ---------- 纯终端扫码登录（复刻 weread.py login，严守 NOT-DOING：绝不做 GUI 弹窗，绝不泄露凭据） ----------
+
+_LOGIN_ALLOWED_HOSTS = frozenset({'login.sina.com.cn', 'passport.weibo.cn', 'weibo.com'})
+_LOGIN_QR_IMAGE_URL = 'https://login.sina.com.cn/sso/qrcode/image?entry=weibo&size=180&callback=STK_1'
+_LOGIN_QR_CHECK_URL = 'https://login.sina.com.cn/sso/qrcode/check'
+_LOGIN_SSO_URL = 'https://login.sina.com.cn/sso/login.php'
+_LOGIN_SCAN_HOST = frozenset({'passport.weibo.cn'})
+_LOGIN_MAX_BYTES = 256 * 1024
+_LOGIN_MAX_REDIRECTS = 3
+_LOGIN_MAX_CROSSDOMAIN = 6
+_LOGIN_MAX_TRANSIENT_ERRORS = 10
+LOGIN_WAIT_SECONDS = 180
+LOGIN_POLL_INTERVAL = 2.0
+LOGIN_VERIFY_UID = '1560906700'
+_LOGIN_TOKEN_RE = re.compile(r'^[A-Za-z0-9._~%+/=-]{6,512}$')
+_COOKIE_NAME_RE = re.compile(r'^[A-Za-z0-9_.-]{1,64}$')
+_COOKIE_VAL_RE = re.compile(r'^[^\x00-\x20\x7f;]{1,4096}$')
+_COOKIE_PRIORITY = ('SUB', 'SUBP', 'ALF', 'SSOLoginState', 'WBPSESS', 'XSRF-TOKEN')
+_JSONP_RE = re.compile(r'^[^{]*(\{.*\})[^}]*$', re.S)
+
+
+def _validate_login_url(raw_url, allowed_hosts=_LOGIN_ALLOWED_HOSTS):
+    """仅允许官方登录域名白名单上的 HTTPS URL（443 端口、无凭据、无空白/控制符）。"""
+    if not isinstance(raw_url, str):
+        raise WeiboError('login_host_blocked')
+    cleaned = raw_url.strip()
+    if (not cleaned or not cleaned.lower().startswith('https://')
+            or any(c == '\\' or c.isspace() or ord(c) < 0x20 or ord(c) == 0x7f for c in cleaned)):
+        raise WeiboError('login_host_blocked')
+    try:
+        parts = urlsplit(cleaned)
+        port = parts.port
+    except ValueError:
+        raise WeiboError('login_host_blocked') from None
+    host = (parts.hostname or '').lower().rstrip('.')
+    if (parts.scheme.lower() != 'https' or host not in allowed_hosts
+            or parts.username is not None or parts.password is not None or port not in (None, 443)):
+        raise WeiboError('login_host_blocked')
+    return cleaned
+
+
+def _is_login_allowed_url(raw_url, allowed_hosts=_LOGIN_ALLOWED_HOSTS):
+    try:
+        _validate_login_url(raw_url, allowed_hosts=allowed_hosts)
+        return True
+    except WeiboError:
+        return False
+
+
+def _parse_set_cookies(headers):
+    """从响应头提取安全的 Set-Cookie 键值对（忽略空值与 deleted；不打印任何值）。"""
+    if headers is None:
+        return {}
+    raw_lines = []
+    if hasattr(headers, 'get_all'):
+        raw_lines = list(headers.get_all('Set-Cookie') or ())
+    elif isinstance(headers, dict):
+        for key, val in headers.items():
+            if str(key).lower() == 'set-cookie':
+                if isinstance(val, (list, tuple)):
+                    raw_lines.extend(str(v) for v in val)
+                else:
+                    raw_lines.append(str(val))
+    elif isinstance(headers, (list, tuple)):
+        for entry in headers:
+            if isinstance(entry, tuple) and len(entry) == 2 and str(entry[0]).lower() == 'set-cookie':
+                raw_lines.append(str(entry[1]))
+            elif isinstance(entry, str):
+                name, sep, value = entry.partition(':')
+                if sep and name.strip().lower() == 'set-cookie':
+                    raw_lines.append(value.strip())
+    out = {}
+    for line in raw_lines:
+        pair = str(line).split(';', 1)[0].strip()
+        name, eq, value = pair.partition('=')
+        name, value = name.strip(), value.strip()
+        if not eq or not value or value.lower() == 'deleted':
+            continue
+        if _COOKIE_NAME_RE.fullmatch(name) and _COOKIE_VAL_RE.fullmatch(value):
+            out[name] = value
+    return out
+
+
+def _parse_jsonp(text):
+    """解析新浪 JSONP/JSON 回包为 dict；异常只抛短错误码，绝不带回包原文。"""
+    if not isinstance(text, str) or not text.strip():
+        raise WeiboError('login_bad_response')
+    m = _JSONP_RE.match(text.strip())
+    if not m:
+        raise WeiboError('login_bad_response')
+    try:
+        data = json.loads(m.group(1))
+    except (ValueError, RecursionError):
+        raise WeiboError('login_bad_response') from None
+    if not isinstance(data, dict):
+        raise WeiboError('login_bad_response')
+    return data
+
+
+def _login_fetch(url, *, referer=BASE + '/', timeout=15, opener=None):
+    """官方登录域白名单内只读请求：手动逐跳校验 3xx（最多 3 跳，跨出白名单立即拦断），收集 Set-Cookie。
+    异常仅返回短代码，绝不携带 URL、qrid、alt、回包或 Cookie。"""
+    current = _validate_login_url(url)
+    cookies = {}
+    client = opener or _RSSHUB_NO_REDIRECT_OPENER
+    for _ in range(_LOGIN_MAX_REDIRECTS + 1):
+        req = urllib.request.Request(current, headers={
+            'User-Agent': UA,
+            'Referer': referer,
+            'Accept': 'application/json, text/plain, */*',
+        })
+        try:
+            with client.open(req, timeout=timeout) as resp:
+                cookies.update(_parse_set_cookies(resp.headers))
+                body = resp.read(_LOGIN_MAX_BYTES).decode('utf-8', errors='replace')
+                return body, cookies
+        except urllib.error.HTTPError as exc:
+            if exc.code in (301, 302, 303, 307, 308):
+                cookies.update(_parse_set_cookies(exc.headers))
+                location = (exc.headers.get('Location') or '').strip() if exc.headers else ''
+                if not location:
+                    raise WeiboError('redirect_blocked') from None
+                next_url = urljoin(current, location)
+                try:
+                    current = _validate_login_url(next_url)
+                except WeiboError:
+                    raise WeiboError('redirect_blocked') from None
+                continue
+            raise WeiboError(f'http_{exc.code}') from None
+        except TimeoutError:
+            raise WeiboError('timeout') from None
+        except (urllib.error.URLError, OSError, ValueError):
+            raise WeiboError('network') from None
+    raise WeiboError('too_many_redirects')
+
+
+def _extract_scan_url(qrid, image_field):
+    """构造或校验扫码目标链接（仅允许 https://passport.weibo.cn/signin/qrcode/scan?...）。"""
+    if isinstance(image_field, str) and image_field.strip():
+        raw_img = image_field.strip()
+        if raw_img.startswith('//'):
+            raw_img = 'https:' + raw_img
+        try:
+            data_vals = parse_qs(urlsplit(raw_img).query).get('data') or []
+        except ValueError:
+            data_vals = []
+        if data_vals and data_vals[0].strip():
+            candidate = _validate_login_url(data_vals[0].strip(), allowed_hosts=_LOGIN_SCAN_HOST)
+            if not urlsplit(candidate).path.startswith('/signin/qrcode/scan'):
+                raise WeiboError('login_host_blocked')
+            return candidate
+    return f'https://passport.weibo.cn/signin/qrcode/scan?{urlencode({"qr": qrid})}'
+
+
+def _write_qr_png(scan_url, png_path):
+    """用 segno 生成二维码 PNG 并通过目录描述符以 0600 原子落盘（不跟软链接、不落共享目录）。"""
+    try:
+        import segno
+    except ImportError:
+        return False
+    buf = io.BytesIO()
+    segno.make(scan_url, error='m').save(buf, kind='png', scale=10, border=3)
+    data = buf.getvalue()
+    target = Path(png_path)
+    folder = private_file.open_private_dir(target.parent)
+    temp = None
+    try:
+        for _ in range(8):
+            cand = f'.{target.name}.{secrets.token_hex(8)}.tmp'
+            try:
+                fd = os.open(cand, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW
+                             | getattr(os, 'O_CLOEXEC', 0), 0o600, dir_fd=folder)
+            except FileExistsError:
+                continue
+            temp = cand
+            break
+        else:
+            raise WeiboError('qr_write_failed')
+        try:
+            os.fchmod(fd, 0o600)
+            view = memoryview(data)
+            while view:
+                view = view[os.write(fd, view):]
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+        os.replace(temp, target.name, src_dir_fd=folder, dst_dir_fd=folder)
+        temp = None
+        return True
+    except OSError:
+        raise WeiboError('qr_write_failed') from None
+    finally:
+        if temp is not None:
+            try:
+                os.unlink(temp, dir_fd=folder)
+            except OSError:
+                pass
+        os.close(folder)
+
+
+def _render_terminal_qr(scan_url, stream):
+    """仅在显式要求终端打印或交互 TTY 下输出二维码方块，不打印原始 scan_url/qrid 文本。"""
+    try:
+        import segno
+    except ImportError:
+        return False
+    segno.make(scan_url, error='m').terminal(out=stream, compact=True)
+    stream.flush()
+    return True
+
+
+def _cookie_pairs(cookie_str):
+    pairs = {}
+    for part in (cookie_str or '').split(';'):
+        name, eq, value = part.strip().partition('=')
+        name, value = name.strip(), value.strip()
+        if eq and name and value:
+            pairs[name] = value
+    return pairs
+
+
+def _format_cookie_header(cookies):
+    """将提取的 Set-Cookie 字典拼成单行 Cookie 头（必须含有效 SUB），并经 clean_cookie 校验。"""
+    sub = cookies.get('SUB')
+    if not isinstance(sub, str) or not sub.strip() or sub.strip().lower() == 'deleted':
+        raise WeiboError('cookie_missing_sub')
+    ordered = [k for k in _COOKIE_PRIORITY if k in cookies]
+    ordered += sorted(k for k in cookies if k not in _COOKIE_PRIORITY)
+    raw = '; '.join(f'{k}={cookies[k]}' for k in ordered)
+    cleaned = clean_cookie(raw)
+    if len((cleaned + '\n').encode('utf-8')) > private_file.MAX_BYTES:
+        raise WeiboError('too_large')
+    return cleaned, sorted(ordered)
+
+
+def verify_cookie(cookie, *, get=None, uid=LOGIN_VERIFY_UID, timeout=15):
+    """落盘前只读校验：确认含有效 SUB 且 weibo.com/ajax/statuses/mymblog 返回 ok=1（非访客态、非 login_expired）。
+    任何失败均抛 WeiboError（不含 Cookie 内容），调用方绝不覆盖已有 Cookie 文件。"""
+    cleaned = clean_cookie(cookie)
+    pairs = _cookie_pairs(cleaned)
+    sub = pairs.get('SUB', '')
+    if not sub or sub.lower() == 'deleted':
+        raise WeiboError('cookie_missing_sub')
+    probe_url = f'{BASE}/ajax/statuses/mymblog?uid={uid}&page=1&feature=0'
+    getter = get or (lambda u, c: http_json(u, c, timeout=timeout))
+    data = check(getter(probe_url, cleaned))
+    if not isinstance((data.get('data') or {}).get('list'), list):
+        raise WeiboError('cookie_unverified')
+    return True
+
+
+def _log_line(line):
+    print(line, flush=True)
+
+
+def login(
+    *,
+    qr_png=None,
+    terminal_qr=False,
+    wait=LOGIN_WAIT_SECONDS,
+    poll_interval=LOGIN_POLL_INTERVAL,
+    cookie_path=None,
+    fetch=None,
+    verify=None,
+    log=_log_line,
+    sleep=time.sleep,
+    clock=time.monotonic,
+    qr_writer=None,
+    terminal_stream=None,
+    timeout=15,
+):
+    """纯终端微博小号扫码登录：
+      1) 获取 qrid 与扫码链接（绝不输出 qrid/scan_url/alt/Cookie 到日志或异常）；
+      2) 轮询 qrcode/check 直到确认拿到 alt、过期、取消或超时；
+      3) 仅在官方白名单域名内换票收集 Set-Cookie（SUB/SUBP/ALF 等）；
+      4) 落盘前先用新 Cookie 做 1 次只读 mymblog 校验，失败绝不覆盖旧文件；
+      5) 校验通过后经 private_file.write_private 原子写入 0600 文件。"""
+    if cookie_path is None:
+        cookie_path = fixed_cookie_path()
+    wait = max(1, min(int(wait), 600))
+    poll_interval = max(0.0, float(poll_interval))
+    timeout = max(1, min(int(timeout), 60))
+    fetcher = fetch or (lambda u: _login_fetch(u, timeout=timeout))
+
+    # ① 获取二维码与 qrid
+    body, _ = fetcher(_LOGIN_QR_IMAGE_URL)
+    qr_resp = _parse_jsonp(body)
+    if str(qr_resp.get('retcode')) != '20000000':
+        raise WeiboError('qr_fetch_failed')
+    qr_data = qr_resp.get('data') if isinstance(qr_resp.get('data'), dict) else {}
+    qrid = str(qr_data.get('qrid') or '').strip()
+    if not _LOGIN_TOKEN_RE.fullmatch(qrid):
+        raise WeiboError('qr_invalid')
+    scan_url = _extract_scan_url(qrid, qr_data.get('image'))
+
+    png_saved = None
+    if qr_png:
+        writer = qr_writer or _write_qr_png
+        if writer(scan_url, qr_png):
+            png_saved = str(qr_png)
+    term_shown = False
+    if terminal_qr:
+        stream = terminal_stream or sys.stdout
+        term_shown = _render_terminal_qr(scan_url, stream)
+    if not png_saved and not term_shown:
+        raise WeiboError('qr_render_unavailable')
+
+    log(json.dumps({
+        'step': 'scan',
+        'qr_png': png_saved,
+        'terminal_qr': term_shown,
+        'wait_seconds': wait,
+        'how': '请用手机微博小号扫描二维码并在手机上确认登录（支持 Ctrl+C 取消）',
+    }, ensure_ascii=False))
+
+    # ② 轮询扫码状态拿 alt
+    deadline = clock() + wait
+    scanned_logged = False
+    transient_errors = 0
+    alt = None
+    while clock() < deadline:
+        check_url = f'{_LOGIN_QR_CHECK_URL}?{urlencode({"entry": "weibo", "qrid": qrid, "callback": "STK_1"})}'
+        try:
+            chk_body, _ = fetcher(check_url)
+            chk = _parse_jsonp(chk_body)
+            transient_errors = 0
+        except WeiboError as exc:
+            if exc.code in ('network', 'timeout'):
+                transient_errors += 1
+                if transient_errors >= _LOGIN_MAX_TRANSIENT_ERRORS:
+                    raise
+                rem = deadline - clock()
+                if rem > 0 and poll_interval > 0:
+                    sleep(min(poll_interval, rem))
+                continue
+            raise
+        retcode = str(chk.get('retcode') or '')
+        if retcode == '50114001':
+            pass  # 未扫码，继续轮询
+        elif retcode == '50114002':
+            if not scanned_logged:
+                scanned_logged = True
+                log(json.dumps({'step': 'scanned', 'how': '已扫码，请在手机上点击确认登录'}, ensure_ascii=False))
+        elif retcode == '20000000':
+            alt_val = str((chk.get('data') or {}).get('alt') or '').strip() if isinstance(chk.get('data'), dict) else ''
+            if not _LOGIN_TOKEN_RE.fullmatch(alt_val):
+                raise WeiboError('login_missing_alt')
+            alt = alt_val
+            break
+        elif retcode == '50114004':
+            log(json.dumps({'step': 'expired', 'how': '二维码已过期，请重新运行 login'}, ensure_ascii=False))
+            return False
+        elif retcode in ('50114003', '50114015'):
+            log(json.dumps({'step': 'cancelled', 'how': '登录已取消，旧 Cookie 未改动'}, ensure_ascii=False))
+            return False
+        else:
+            log(json.dumps({'step': 'failed', 'error': 'qr_check_failed'}, ensure_ascii=False))
+            return False
+        rem = deadline - clock()
+        if rem <= 0:
+            break
+        if poll_interval > 0:
+            sleep(min(poll_interval, rem))
+
+    if not alt:
+        log(json.dumps({'step': 'timeout', 'how': '等待扫码超时，请重新运行 login（旧 Cookie 未改动）'}, ensure_ascii=False))
+        return False
+
+    # ③ 用 alt 向官方 SSO 换票，严格白名单域名内收集 Set-Cookie
+    sso_url = f'{_LOGIN_SSO_URL}?' + urlencode({
+        'entry': 'weibo', 'returntype': 'TEXT', 'crossdomain': '1',
+        'cdult': '3', 'domain': 'weibo.com', 'alt': alt, 'savestate': '30', 'callback': 'STK_1',
+    })
+    sso_body, cookies = fetcher(sso_url)
+    sso = _parse_jsonp(sso_body)
+    if str(sso.get('retcode')) not in ('0', '20000000'):
+        raise WeiboError('sso_login_failed')
+
+    blocked_off_allowlist = False
+    raw_cross = sso.get('crossDomainUrlList')
+    if isinstance(raw_cross, list):
+        for entry in raw_cross[:_LOGIN_MAX_CROSSDOMAIN]:
+            if not isinstance(entry, str) or not entry.strip():
+                continue
+            cand = entry.strip()
+            if not _is_login_allowed_url(cand):
+                blocked_off_allowlist = True
+                continue
+            _, extra_cookies = fetcher(cand)
+            cookies.update(extra_cookies)
+
+    if 'SUB' not in cookies and blocked_off_allowlist:
+        raise WeiboError('login_host_blocked')
+
+    cookie_str, cookie_names = _format_cookie_header(cookies)
+
+    # ④ 落盘前只读校验（确认含有效 SUB 且非 login_expired；失败绝不覆盖旧文件）
+    verifier = verify or (lambda c: verify_cookie(c, timeout=timeout))
+    if not verifier(cookie_str):
+        raise WeiboError('cookie_unverified')
+
+    # ⑤ 校验通过后经 private_file.write_private 原子写入 0600 文件
+    try:
+        private_file.write_private(cookie_path, cookie_str + '\n')
+    except private_file.PrivateFileError as exc:
+        raise WeiboError(f'cookie_save_{exc.code}') from None
+
+    log(json.dumps({
+        'step': 'done',
+        'saved': True,
+        'cookie_file': str(cookie_path),
+        'cookie_names': cookie_names,
+    }, ensure_ascii=False))
+    return True
+
+
 def main(argv=None, stdin=None):
-    """python3 -m rebang.bloggers.weibo save-cookie [--pbpaste] | check | resolve-uid <url>。
-    save-cookie 只写账号家目录（pwd）下的固定路径 ~/.config/rebang/weibo-cookie.txt；
+    """python3 -m rebang.bloggers.weibo save-cookie [--pbpaste] | check | resolve-uid <url> | login。
+    save-cookie / login 只写账号家目录（pwd）下的固定路径 ~/.config/rebang/weibo-cookie.txt；
     resolve-uid 纯只读免登访客反查，不碰本地任何凭据文件。"""
     ap = argparse.ArgumentParser(prog='python3 -m rebang.bloggers.weibo')
     sub = ap.add_subparsers(dest='cmd', required=True)
@@ -1360,6 +1780,12 @@ def main(argv=None, stdin=None):
     ru = sub.add_parser('resolve-uid', help='免登访客解析微博主页 URL → 数字 idstr、昵称与 bloggers.json 片段（只读，不碰本地 Cookie）')
     ru.add_argument('url', help='微博主页 URL（支持 /u/<uid> 或个性域名）')
     ru.add_argument('--timeout', type=int, default=15, help='公开请求超时秒数')
+    lg = sub.add_parser('login', help='纯终端扫码登录微博小号，校验通过后原子落盘 0600 Cookie 文件（不做 GUI 弹窗）')
+    lg.add_argument('--qr-png', default=None, help='二维码 PNG 输出路径（须在本人 0700 目录内）；默认自动创建临时 0700 目录并退出时清理')
+    lg.add_argument('--terminal-qr', action='store_true', help='在终端打印二维码方块（不输出 qrid 文本）')
+    lg.add_argument('--wait', type=int, default=LOGIN_WAIT_SECONDS, help='最多等待扫码秒数（默认 180）')
+    lg.add_argument('--poll', type=float, default=LOGIN_POLL_INTERVAL, help='轮询间隔秒数（默认 2.0）')
+    lg.add_argument('--timeout', type=int, default=15, help='单次官方登录接口请求超时秒数')
     args = ap.parse_args(argv)
     if args.cmd == 'resolve-uid':
         try:
@@ -1372,7 +1798,8 @@ def main(argv=None, stdin=None):
     try:
         cookie_file = str(fixed_cookie_path())
     except (KeyError, OSError):
-        print(json.dumps({'saved' if args.cmd == 'save-cookie' else 'usable': False, 'error': 'no_account_home'}))
+        key = 'saved' if args.cmd in ('save-cookie', 'login') else 'usable'
+        print(json.dumps({key: False, 'error': 'no_account_home'}))
         return 1
     if args.cmd == 'check':
         ok = private_file.check_private(cookie_file)
@@ -1380,8 +1807,38 @@ def main(argv=None, stdin=None):
         return 0 if ok else 1
     problem = private_file.account_problem()
     if problem:
-        print(json.dumps({'saved': False, 'error': problem}))
+        payload = {'step': 'failed', 'error': problem} if args.cmd == 'login' else {'saved': False, 'error': problem}
+        print(json.dumps(payload, ensure_ascii=False))
         return 1
+    if args.cmd == 'login':
+        auto_dir = None
+        qr_png = args.qr_png
+        if not qr_png and not args.terminal_qr:
+            auto_dir = Path(tempfile.mkdtemp(prefix='weibo-qr-'))
+            os.chmod(auto_dir, 0o700)
+            qr_png = str(auto_dir / 'weibo-login-qr.png')
+        try:
+            ok = login(
+                qr_png=qr_png,
+                terminal_qr=args.terminal_qr,
+                wait=args.wait,
+                poll_interval=args.poll,
+                cookie_path=Path(cookie_file),
+                timeout=args.timeout,
+            )
+            return 0 if ok else 1
+        except KeyboardInterrupt:
+            print(json.dumps({'step': 'cancelled', 'how': '已取消，旧 Cookie 未改动'}, ensure_ascii=False))
+            return 130
+        except WeiboError as exc:
+            print(json.dumps({'step': 'failed', 'error': exc.code}, ensure_ascii=False))
+            return 1
+        except private_file.PrivateFileError as exc:
+            print(json.dumps({'step': 'failed', 'error': exc.code}, ensure_ascii=False))
+            return 1
+        finally:
+            if auto_dir is not None:
+                shutil.rmtree(auto_dir, ignore_errors=True)
     try:
         raw_text = read_pbpaste() if args.pbpaste else read_stdin_limited(stdin or sys.stdin)
         value = clean_cookie(raw_text)
