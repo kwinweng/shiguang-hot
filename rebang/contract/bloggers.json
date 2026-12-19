@@ -43,7 +43,11 @@
       {"handle": "jinchenma_ai"}, {"handle": "wadezone"}, {"handle": "ZHO_ZHO_ZHO"}, {"handle": "wshuyi"},
       {"handle": "0xlangeai"}, {"handle": "gengdaJ"}, {"handle": "luoleiorg"}, {"handle": "tianyi"},
       {"handle": "starzq"}, {"handle": "tspy"}, {"handle": "ma_zhenyuan"}, {"handle": "Eejoylove"},
-      {"handle": "rwayne"}, {"handle": "xingjia520"}
+      {"handle": "rwayne"}, {"handle": "xingjia520"},
+      {"handle": "bcherny", "name": "Boris Cherny"}, {"handle": "steipete", "name": "Peter Steinberger"},
+      {"handle": "karrisaarinen", "name": "Karri Saarinen"}, {"handle": "emilkowalski_", "name": "Emil Kowalski"},
+      {"handle": "randyloop", "name": "Randy 卢涛南"}, {"handle": "dylan522p", "name": "Dylan Patel"},
+      {"handle": "charliebilello", "name": "Charlie Bilello"}
     ]},
     {"id": "blog", "name": "博客", "method": "official-feed", "login": false, "accounts": [
       {"handle": "ruanyifeng", "name": "阮一峰", "home": "https://www.ruanyifeng.com/blog/", "feed": "https://www.ruanyifeng.com/blog/atom.xml"},
@@ -65,7 +69,8 @@
       {"handle": "1q43", "name": "虹线", "home": "https://1q43.blog/", "feed": "https://1q43.blog/feed/", "preview_policy": "feed_summary"},
       {"handle": "biaodianfu", "name": "标点符", "home": "https://www.biaodianfu.com/", "feed": "https://www.biaodianfu.com/feed/", "preview_policy": "feed_summary"},
       {"handle": "sean-goedecke", "name": "Sean Goedecke", "home": "https://www.seangoedecke.com/", "feed": "https://www.seangoedecke.com/rss.xml", "preview_policy": "feed_summary"},
-      {"handle": "toodaylab", "name": "理想生活实验室", "home": "https://www.toodaylab.com/", "feed": "https://www.toodaylab.com/feed", "preview_policy": "native_chinese", "retry_feed": true}
+      {"handle": "toodaylab", "name": "理想生活实验室", "home": "https://www.toodaylab.com/", "feed": "https://www.toodaylab.com/feed", "preview_policy": "native_chinese", "retry_feed": true},
+      {"handle": "phodal", "name": "Phodal（黄浩）", "home": "https://www.phodal.com/blog/", "feed": "https://www.phodal.com/blog/feeds/rss/", "preview_policy": "feed_summary"}
     ]},
     {"id": "jike", "name": "即刻", "method": "public-rsshub-no-login", "login": false, "note": "公共 RSSHub 实例的即刻用户路由，不登录（2026-11-16 阿欢：先试 RSSHub 等公开方式）；实例按顺序轮换，全挂才算失败", "rsshub_mirrors": ["https://rsshub.ktachibana.party", "https://rsshub.liumingye.cn", "https://rsshub.cups.moe", "https://rsshub.rssforever.com"], "accounts": [
       {"handle": "7B1385A9-FCC9-4446-B8CE-472EAF6817B2", "name": "少楠Plidezus"},
@@ -76,7 +81,11 @@
       {"handle": "2d619b75-fc6a-4151-8125-156762ab46dc", "name": "王登科"},
       {"handle": "752D3103-1107-43A0-BA49-20EC29D09E36", "name": "李继刚"},
       {"handle": "160F8D03-E580-4799-8D02-B86B1A6FBF64", "name": "范冰_XDash"},
-      {"handle": "83F8C091-4C46-43B7-B7AC-B90CD72255E7", "name": "Barret李靖"}
+      {"handle": "83F8C091-4C46-43B7-B7AC-B90CD72255E7", "name": "Barret李靖"},
+      {"handle": "541e16ce-7faa-4476-ba8a-6b6c8971c75b", "name": "一泽Eze"},
+      {"handle": "E272054E-D904-4F13-A7EC-9ABD2CBF209E", "name": "AI产品黄叔"},
+      {"handle": "EE4FDFBB-C185-4D30-BB81-A0E90E814C26", "name": "庄明浩"},
+      {"handle": "46CC5501-7267-4021-81CC-694FD6C69FB0", "name": "曲凯"}
     ]},
     {"id": "weibo", "name": "微博", "method": "weibo-ajax-secondary-account-cookie", "login": true, "secret": "Cookie 只放仓库外 ~/.config/rebang/weibo-cookie.txt（0600，一行 weibo.com 请求头里的值）；只在发请求时读进内存，不打印、不写日志、不进仓库", "note": "读 weibo.com 桌面版 /ajax/statuses/mymblog（第一页）+ /ajax/statuses/longtext 补长文，请求间隔至少 3 秒；m.weibo.cn 用这份 Cookie 不认登录，所以不用 weibo-crawler。linfcstmr 是个性域名，uid 2169039837 由 /ajax/profile/info?custom=linfcstmr 查得（2026-11-16）", "accounts": [
       {"handle": "linfcstmr", "uid": "2169039837", "name": "karminski-牙医", "home": "https://weibo.com/linfcstmr"},
@@ -84,15 +93,20 @@
       {"handle": "1233486457", "name": "高飞", "home": "https://weibo.com/u/1233486457"},
       {"handle": "1577826897", "name": "Fenng（冯大辉）", "home": "https://weibo.com/u/1577826897"},
       {"handle": "5700099573", "name": "数字生命卡兹克", "home": "https://weibo.com/u/5700099573"},
-      {"handle": "1906286443", "name": "钟文泽", "home": "https://weibo.com/u/1906286443"}
+      {"handle": "1906286443", "name": "钟文泽", "home": "https://weibo.com/u/1906286443"},
+      {"handle": "6424794915", "name": "极客湾Geekerwan", "home": "https://weibo.com/u/6424794915"},
+      {"handle": "1778375693", "name": "肥威", "home": "https://weibo.com/u/1778375693"},
+      {"handle": "1769173661", "name": "付鹏的财经世界", "home": "https://weibo.com/u/1769173661"}
     ]},
-    {"id": "wechat", "name": "公众号", "method": "weread-secondary-account-qr", "login": true, "secret": "会话只存 vid/skey，仓库外 ~/.config/rebang/weread-session.json（0600）；代码不打印", "note": "5 个号的 book_id 由公开 __biz（hellodword/wechat-feeds list.csv）Base64 解码得到，2026-11-16 用 /api/mp/cover 返回的名字核对过。网页搜索搜不到公众号。/web/mp/articles 本会话回 -2041，走 /api/mp/cover + /web/mp/content 兜底（每次最新一篇，上次的留着）。", "accounts": [
-      {"handle": "MacTalk", "name": "MacTalk（池建强）", "book_id": "MP_WXS_2398460220"},
+    {"id": "wechat", "name": "公众号", "method": "weread-secondary-account-qr", "login": true, "secret": "会话只存 vid/skey，仓库外 ~/.config/rebang/weread-session.json（0600）；代码不打印", "note": "2026-12-20 item:851 PR-D：MacTalk/乱翻书/caoz的梦呓/王建硕/Founder Park/晚点LatePost 实测接入 wechat2rss.bestblogs.dev 公开 RSS（与夕小瑶科技说同款 wechat2rss-public-feed，保留原 4 号 book_id 备查）；独立开发变现周刊维持微信读书（/api/mp/cover + /web/mp/content 兜底）。有知有行待补公开文章链接后通过 weread resolve-book 精确反查接入。", "accounts": [
+      {"handle": "MacTalk", "name": "MacTalk（池建强）", "book_id": "MP_WXS_2398460220", "method": "wechat2rss-public-feed", "login": false, "feed": "https://wechat2rss.bestblogs.dev/feed/a657b0a3a865418b8ed7c619214cd4b8c7a28218.xml"},
       {"handle": "独立开发变现周刊", "name": "独立开发变现周刊（凯凯而谈）", "book_id": "MP_WXS_2399377006"},
-      {"handle": "乱翻书", "name": "乱翻书", "book_id": "MP_WXS_2390738373"},
-      {"handle": "caoz的梦呓", "name": "caoz的梦呓", "book_id": "MP_WXS_3242052866"},
+      {"handle": "乱翻书", "name": "乱翻书", "book_id": "MP_WXS_2390738373", "method": "wechat2rss-public-feed", "login": false, "feed": "https://wechat2rss.bestblogs.dev/feed/43e3aa5cabe4ae49ec50410ecefc859d4501aedf.xml"},
+      {"handle": "caoz的梦呓", "name": "caoz的梦呓", "book_id": "MP_WXS_3242052866", "method": "wechat2rss-public-feed", "login": false, "feed": "https://wechat2rss.bestblogs.dev/feed/8e2047ef236238b91abf91562b79ef4a1e7ba39d.xml"},
       {"handle": "夕小瑶科技说", "name": "夕小瑶科技说", "method": "wechat2rss-public-feed", "login": false, "feed": "https://wechat2rss.xlab.app/feed/a1cd365aa14ed7d64cabfc8aa086da40ecaba34d.xml"},
-      {"handle": "王建硕", "name": "王建硕", "book_id": "MP_WXS_2397242840"}
+      {"handle": "王建硕", "name": "王建硕", "book_id": "MP_WXS_2397242840", "method": "wechat2rss-public-feed", "login": false, "feed": "https://wechat2rss.bestblogs.dev/feed/98bc4f50442b51ab17e9e07ff42799377abeabe2.xml"},
+      {"handle": "Founder Park", "name": "Founder Park", "method": "wechat2rss-public-feed", "login": false, "feed": "https://wechat2rss.bestblogs.dev/feed/f940695505f2be1399d23cc98182297cadf6f90d.xml"},
+      {"handle": "晚点LatePost", "name": "晚点LatePost", "method": "wechat2rss-public-feed", "login": false, "feed": "https://wechat2rss.bestblogs.dev/feed/c442206ec9957f3c52f2f40300ca532079538b31.xml"}
     ]},
     {"id": "youtube", "name": "YouTube", "method": "public-channel-feed", "login": false, "note": "官方频道订阅 feeds/videos.xml?channel_id=UC…（不用 API 密钥），失败退到公开频道页；名单 2026-11-16 15:49 阿欢确认候选 13 个全部启用（handle = UC 开头的频道 id），候选说明见 docs/rebang-v1/youtube-candidates.md", "accounts": [
       {"handle": "UCbfYPyITQ-7l4upoX8nvctg", "name": "Two Minute Papers", "home": "https://www.youtube.com/@TwoMinutePapers"},

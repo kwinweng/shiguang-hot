@@ -263,7 +263,7 @@ def test_weibo_login_expired_all_rsshub_mirrors_fail_keeps_previous_stale(tmp_pa
     wb = next(p for p in env['platforms'] if p['id'] == 'weibo')
     assert wb['status'] == 'login_expired'
     assert all(a.get('stale') and 'fallback' not in a for a in wb['accounts'])
-    assert len([i for i in env['items'] if i['blogger']['platform'] == 'weibo']) == 6
+    assert len([i for i in env['items'] if i['blogger']['platform'] == 'weibo']) == len(wb['accounts'])
 
 
 # ---------- 2. 微博免登访客 resolve-uid ----------
