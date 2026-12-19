@@ -43,6 +43,10 @@ def fake_http(fail=()):
     for root in platform('jike')['rsshub_mirrors']:
         for a in platform('jike')['accounts']:
             urls[f'{root}/jike/user/{a["handle"]}'] = 'rss_jike_rsshub.xml'
+    for root in ('https://rsshub.ktachibana.party', 'https://rsshub.cups.moe'):
+        for a in platform('weibo')['accounts']:
+            uid = a.get('uid') or a['handle']
+            fail = (*fail, f'{root}/weibo/user/{uid}')
     for a in platform('youtube')['accounts']:
         urls[f'https://www.youtube.com/feeds/videos.xml?channel_id={a["handle"]}'] = None if a.get('preview_policy') else 'youtube_feed.xml'
     calls = []
@@ -483,7 +487,9 @@ def test_jike_uses_configured_rsshub_route(tmp_path):
 
 
 def test_jike_public_mirrors_rotate_and_fall_back(tmp_path):
-    mirrors = platform('jike')['rsshub_mirrors']
+    from rebang.bloggers import jike as jike_mod
+    mirrors = jike_mod.roots_of(None, platform('jike'))
+    assert all('rsshub.liumingye.cn' not in m for m in mirrors)
     seen = []
     body = (FX / 'rss_jike_rsshub.xml').read_bytes()
 

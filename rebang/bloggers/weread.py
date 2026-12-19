@@ -21,6 +21,8 @@ curl 不跟任何跳转：任何 3xx 都当这次请求失败（跳去登录页�
 错误码：-2010 没登录 / -2012 登录超时 → login_expired，站上保留旧内容。-2041 在列表接口上当「这次列表不可用」处理，改走 cover，不把整次登录判死。
 """
 import argparse
+import base64
+import html as html_lib
 import json
 import re
 import os
@@ -28,9 +30,11 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.error
+import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from urllib.parse import quote, urlencode
+from urllib.parse import parse_qs, quote, urlencode, urlsplit
 
 from .. import private_file
 from bs4 import BeautifulSoup
@@ -685,6 +689,150 @@ def save_books(cache, path=BOOKS_CACHE):
     path.write_text(json.dumps(cache, ensure_ascii=False, indent=1), encoding='utf-8')
 
 
+# ---------- 免登录公开微信文章页解析 book_id（绝不触碰本地会话/Cookie） ----------
+
+_MP_PUBLIC_HOST = 'mp.weixin.qq.com'
+_MP_PUBLIC_MAX_BYTES = 5 * 1024 * 1024
+_MP_BIZ_DIGITS_RE = re.compile(r'^\d{5,20}$')
+_MP_VAR_BIZ_PATTERNS = (
+    re.compile(r'''var\s+biz\s*=\s*(?:["']{2}\s*\|\|\s*)?["']([A-Za-z0-9+/=_-]{6,64})["']'''),
+    re.compile(r'''window\.__biz\s*=\s*["']([A-Za-z0-9+/=_-]{6,64})["']'''),
+    re.compile(r'''__biz=([A-Za-z0-9+/=%_-]{6,80})'''),
+)
+_MP_NICKNAME_PATTERNS = (
+    re.compile(r'''var\s+nickname\s*=\s*htmlDecode\(\s*["']([^"'\n]{1,120})["']\s*\)'''),
+    re.compile(r'''var\s+nickname\s*=\s*["']([^"'\n]{1,120})["']'''),
+    re.compile(r'''<strong\b[^>]*class=["'][^"']*profile_nickname[^"']*["'][^>]*>\s*([^<\n]{1,120}?)\s*</strong>''', re.I),
+    re.compile(r'''id=["']js_name["'][^>]*>\s*([^<\n]{1,120}?)\s*<''', re.I),
+)
+
+
+def validate_mp_article_url(raw_url):
+    """仅接受 https://mp.weixin.qq.com/s... 或 /mp/... 公开文章链接；拒绝凭据、控制符、其他域名。"""
+    if not isinstance(raw_url, str):
+        raise WereadError('bad_url')
+    url = raw_url.strip()
+    if not url or any(c == '\\' or c.isspace() or ord(c) < 32 or ord(c) == 127 for c in url):
+        raise WereadError('bad_url')
+    try:
+        parts = urlsplit(url)
+        port = parts.port
+    except ValueError:
+        raise WereadError('bad_url') from None
+    host = (parts.hostname or '').lower()
+    if (parts.scheme != 'https' or host != _MP_PUBLIC_HOST or port not in (None, 443)
+            or parts.username is not None or parts.password is not None):
+        raise WereadError('bad_url')
+    if not (parts.path == '/s' or parts.path.startswith('/s/') or parts.path.startswith('/mp/')):
+        raise WereadError('bad_url')
+    return url
+
+
+def decode_biz_to_book_id(raw_biz):
+    """Base64 解码公众号 __biz → (标准化 biz, 纯数字 biz_id, MP_WXS_<biz_id>)。"""
+    if not isinstance(raw_biz, str):
+        raise WereadError('invalid_biz')
+    from urllib.parse import unquote
+    cleaned = unquote(raw_biz).strip()
+    if not cleaned or not re.fullmatch(r'[A-Za-z0-9+/=_-]{6,64}', cleaned):
+        raise WereadError('invalid_biz')
+    normalized = cleaned.replace('-', '+').replace('_', '/')
+    padded = normalized + '=' * (-len(normalized) % 4)
+    try:
+        decoded = base64.b64decode(padded, validate=True).decode('ascii')
+    except (ValueError, UnicodeDecodeError):
+        raise WereadError('invalid_biz') from None
+    if not _MP_BIZ_DIGITS_RE.fullmatch(decoded):
+        raise WereadError('invalid_biz')
+    return padded, decoded, f'MP_WXS_{decoded}'
+
+
+def extract_biz_from_url(url):
+    values = parse_qs(urlsplit(url).query).get('__biz') or []
+    return values[0].strip() if values and values[0].strip() else None
+
+
+def extract_biz_and_name_from_html(html):
+    """从公开 mp.weixin.qq.com 文章 HTML 提取 (__biz 原文或 None, 公众号昵称或 None)。"""
+    if not isinstance(html, str) or not html:
+        return None, None
+    biz = None
+    for pat in _MP_VAR_BIZ_PATTERNS:
+        m = pat.search(html)
+        if m:
+            biz = m.group(1).strip()
+            break
+    name = None
+    for pat in _MP_NICKNAME_PATTERNS:
+        m = pat.search(html)
+        if m:
+            candidate = normalize_text(html_lib.unescape(m.group(1)))
+            if candidate:
+                name = candidate
+                break
+    return biz, name
+
+
+class _MpSameHostRedirect(urllib.request.HTTPRedirectHandler):
+    """公开文章页仅跟随 https://mp.weixin.qq.com 同源跳转，且绝不带 Cookie。"""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        try:
+            validate_mp_article_url(newurl)
+        except WereadError:
+            raise urllib.error.URLError('redirect_blocked') from None
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+_MP_PUBLIC_OPENER = urllib.request.build_opener(_MpSameHostRedirect)
+
+
+def fetch_public_mp_article(url, timeout=20, opener=None):
+    """只读请求公开 mp.weixin.qq.com 文章页 HTML（绝不读、绝不传任何本地会话或 Cookie）。"""
+    safe_url = validate_mp_article_url(url)
+    req = urllib.request.Request(safe_url, headers={
+        'User-Agent': UA,
+        'Accept': 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.8',
+    })
+    try:
+        with (opener or _MP_PUBLIC_OPENER).open(req, timeout=timeout) as resp:
+            final_url = resp.geturl()
+            validate_mp_article_url(final_url)
+            raw = resp.read(_MP_PUBLIC_MAX_BYTES)
+    except urllib.error.HTTPError as exc:
+        raise WereadError(f'http_{exc.code}') from None
+    except TimeoutError:
+        raise WereadError('timeout') from None
+    except urllib.error.URLError as exc:
+        if str(exc.reason) == 'redirect_blocked':
+            raise WereadError('redirect_blocked') from None
+        raise WereadError('network') from None
+    except (OSError, ValueError):
+        raise WereadError('network') from None
+    return raw.decode('utf-8', errors='replace')
+
+
+def resolve_book_from_article(raw_url, *, fetch_html=None, timeout=20):
+    """免登录请求公开微信文章页，解析 var biz / __biz 并 Base64 解码输出 MP_WXS_<biz> 与 bloggers.json 片段。"""
+    url = validate_mp_article_url(raw_url)
+    html = (fetch_html or (lambda u: fetch_public_mp_article(u, timeout=timeout)))(url)
+    html_biz, name = extract_biz_and_name_from_html(html)
+    raw_biz = html_biz or extract_biz_from_url(url)
+    if not raw_biz:
+        raise WereadError('biz_not_found')
+    biz, biz_id, book_id = decode_biz_to_book_id(raw_biz)
+    placeholder = name or '<请填公众号名>'
+    return {
+        'ok': True,
+        'url': url,
+        'biz': biz,
+        'biz_id': biz_id,
+        'book_id': book_id,
+        'name': name,
+        'bloggers_entry': {'handle': placeholder, 'name': placeholder, 'book_id': book_id},
+    }
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog='python3 -m rebang.bloggers.weread')
     sub = ap.add_subparsers(dest='cmd', required=True)
@@ -696,7 +844,18 @@ def main(argv=None):
     lg.add_argument('--session', default=str(DEFAULT_SESSION))
     st = sub.add_parser('status', help='只看会话文件在不在、能不能读到书架（不打印内容）')
     st.add_argument('--session', default=str(DEFAULT_SESSION))
+    rb = sub.add_parser('resolve-book', help='免登录解析公开 mp.weixin.qq.com 文章链接 → MP_WXS_<biz> 与 bloggers.json 片段')
+    rb.add_argument('url', help='公开 https://mp.weixin.qq.com/... 文章 URL')
+    rb.add_argument('--timeout', type=int, default=20, help='公开请求超时秒数')
     args = ap.parse_args(argv)
+    if args.cmd == 'resolve-book':
+        try:
+            result = resolve_book_from_article(args.url, timeout=args.timeout)
+        except WereadError as exc:
+            print(json.dumps({'ok': False, 'error': exc.code}, ensure_ascii=False))
+            return 1
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return 0
     if args.cmd == 'login':
         problem = private_file.account_problem()
         if problem:
