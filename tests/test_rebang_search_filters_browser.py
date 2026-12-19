@@ -132,7 +132,7 @@ def _filter_site_items() -> list[dict]:
     # 29 天前（北京 2026-11-16，在近 30 天内）
     items.append(
         news(
-            'google-blog', 'tech-ai', 201,
+            'mit-news-ai', 'tech-ai', 201,
             title='近30天边界内科技 焦点词',
             summary='北京 11 月 16 日处于近 30 天闭区间。',
             body='近30天边界内科技正文。',
@@ -143,7 +143,7 @@ def _filter_site_items() -> list[dict]:
     # 30 天前（北京 2026-11-15，超出近 30 天）
     items.append(
         news(
-            'openai-blog', 'tech-ai', 202,
+            'ieee-spectrum', 'tech-ai', 202,
             title='超30天历史科技新闻',
             summary='北京 11 月 15 日超出近 30 天。',
             body='超30天历史科技正文。',
@@ -432,7 +432,7 @@ class SearchFiltersBrowserTests(unittest.TestCase):
                 page.locator('[data-search-date]').select_option('30d')
                 self.assertEqual(
                     page.locator('[data-search-hit]').evaluate_all('els => els.map(e => e.dataset.searchHit)'),
-                    ['google-blog:201'],
+                    ['mit-news-ai:201'],
                 )
 
     def test_xss_and_regex_metachar_highlight_safety(self):

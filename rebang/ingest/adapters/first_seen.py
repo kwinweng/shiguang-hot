@@ -13,18 +13,16 @@ from zoneinfo import ZoneInfo
 
 from bs4 import BeautifulSoup
 
+from shiguang.ingest.http import BudgetExhausted
+
 ROOT = Path(__file__).resolve().parents[3]
 BEIJING = ZoneInfo('Asia/Shanghai')
 DEFAULT_FIRST_SEEN_PATH = ROOT / 'var' / 'rebang' / 'cache' / 'first_seen.json'
 FIRST_SEEN_SCHEMA = 'rebang.first-seen/1'
+MAX_COMPLETED_SITEMAPS_PER_SOURCE = 200
+MAX_FAILED_SITEMAPS_PER_SOURCE = 200
 _MIN_YEAR = 1970
 _MAX_YEAR = 2100
-
-
-class BudgetExhausted(Exception):
-    """Raised when the per-run time budget for new adapters is exhausted mid-fetch (G3)."""
-
-    code = 'budget_exhausted'
 
 _TRACKING_PARAMS = frozenset((
     'fbclid', 'gclid', 'mc_cid', 'mc_eid', 'ref', 'ref_src', 'spm',
@@ -127,6 +125,8 @@ class FirstSeenStore:
         self.path = target
         self._sources: dict[str, dict[str, dict]] = {}
         self._completed_sitemaps: dict[str, list[str]] = {}
+        self._failed_sitemaps: dict[str, list[str]] = {}
+        self._load_error: OSError | None = None
         self._dirty = False
         self._load()
 
@@ -145,13 +145,22 @@ class FirstSeenStore:
         )
 
     def _load(self) -> None:
-        if not self.path.is_file():
+        try:
+            raw_bytes = self.path.read_bytes()
+        except FileNotFoundError:
+            return
+        except OSError as exc:
+            self._load_error = exc
+            print(
+                f'first_seen: unable to read store {self.path} ({type(exc).__name__}); preserving existing file',
+                file=sys.stderr,
+            )
             return
         try:
-            payload = json.loads(self.path.read_text(encoding='utf-8'))
+            payload = json.loads(raw_bytes.decode('utf-8'))
             if not isinstance(payload, dict) or not isinstance(payload.get('sources'), dict):
                 raise ValueError('invalid first_seen schema')
-        except (OSError, ValueError) as exc:
+        except ValueError as exc:
             self._backup_corrupt(exc)
             return
         raw_sources = payload['sources']
@@ -172,9 +181,16 @@ class FirstSeenStore:
         if isinstance(raw_completed, dict):
             for sid, urls in raw_completed.items():
                 if isinstance(sid, str) and isinstance(urls, list):
-                    cleaned = [u for u in urls if isinstance(u, str) and u]
+                    cleaned = list(dict.fromkeys(u for u in urls if isinstance(u, str) and u))
                     if cleaned:
-                        self._completed_sitemaps[sid] = list(dict.fromkeys(cleaned))
+                        self._completed_sitemaps[sid] = cleaned[-MAX_COMPLETED_SITEMAPS_PER_SOURCE:]
+        raw_failed = payload.get('failed_sitemaps')
+        if isinstance(raw_failed, dict):
+            for sid, urls in raw_failed.items():
+                if isinstance(sid, str) and isinstance(urls, list):
+                    cleaned = list(dict.fromkeys(u for u in urls if isinstance(u, str) and u))
+                    if cleaned:
+                        self._failed_sitemaps[sid] = cleaned[-MAX_FAILED_SITEMAPS_PER_SOURCE:]
 
     def has_source(self, source_id: str) -> bool:
         return bool(self._sources.get(source_id))
@@ -182,12 +198,42 @@ class FirstSeenStore:
     def completed_sitemaps(self, source_id: str) -> set[str]:
         return set(self._completed_sitemaps.get(source_id) or ())
 
+    def failed_sitemaps(self, source_id: str) -> set[str]:
+        return set(self._failed_sitemaps.get(source_id) or ())
+
+    def mark_sitemap_failed(self, source_id: str, sitemap_url: str) -> None:
+        key = normalize_url(sitemap_url)
+        if not key:
+            return
+        existing = self._failed_sitemaps.setdefault(source_id, [])
+        if key not in existing:
+            existing.append(key)
+            if len(existing) > MAX_FAILED_SITEMAPS_PER_SOURCE:
+                del existing[:-MAX_FAILED_SITEMAPS_PER_SOURCE]
+            self._dirty = True
+        elif len(existing) >= MAX_FAILED_SITEMAPS_PER_SOURCE:
+            existing.remove(key)
+            existing.append(key)
+            self._dirty = True
+
     def mark_sitemap_completed(self, source_id: str, sitemap_url: str) -> None:
         key = normalize_url(sitemap_url)
         if not key:
             return
+        failed = self._failed_sitemaps.get(source_id)
+        if failed and key in failed:
+            failed.remove(key)
+            if not failed:
+                self._failed_sitemaps.pop(source_id, None)
+            self._dirty = True
         existing = self._completed_sitemaps.setdefault(source_id, [])
         if key not in existing:
+            existing.append(key)
+            if len(existing) > MAX_COMPLETED_SITEMAPS_PER_SOURCE:
+                del existing[:-MAX_COMPLETED_SITEMAPS_PER_SOURCE]
+            self._dirty = True
+        elif len(existing) >= MAX_COMPLETED_SITEMAPS_PER_SOURCE:
+            existing.remove(key)
             existing.append(key)
             self._dirty = True
 
@@ -238,6 +284,10 @@ class FirstSeenStore:
             self._dirty = True
 
     def save(self) -> None:
+        if self._load_error is not None:
+            raise OSError(
+                f'first_seen: refusing to overwrite unreadable store {self.path}: {type(self._load_error).__name__}'
+            ) from self._load_error
         if not self._dirty:
             return
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -245,6 +295,8 @@ class FirstSeenStore:
         payload: dict = {'schema': FIRST_SEEN_SCHEMA, 'sources': self._sources}
         if self._completed_sitemaps:
             payload['completed_sitemaps'] = self._completed_sitemaps
+        if self._failed_sitemaps:
+            payload['failed_sitemaps'] = self._failed_sitemaps
         tmp.write_text(json.dumps(payload, ensure_ascii=False, sort_keys=True), encoding='utf-8')
         os.replace(tmp, self.path)
         self._dirty = False

@@ -8,7 +8,7 @@ from functools import lru_cache
 from urllib.parse import urlsplit
 
 from rebang.bloggers.common import blocks_text, summary_of
-from rebang.contract import load_bloggers, load_channels
+from rebang.contract import load_bloggers, load_channels, summary_only_source_ids, zh_hint_source_ids
 from rebang.contract.finance_table import (
     SOURCE as FINANCE_TABLE_SOURCE, table_texts, valid_finance_table, without_invalid_table_metadata,
 )
@@ -24,10 +24,46 @@ _LATIN_PROSE = re.compile(rf'(?:^|[^A-Za-z])[A-Za-z]{{2,}}(?:[{_GATE_SPACE}]+[A-
 _REPO = re.compile(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\Z')
 
 
-@lru_cache(maxsize=1)
 def web_sources():
     return frozenset(source['id'] for channel in load_channels()['channels'] for source in channel['sources']
                      if source['type'] in ('feed', 'page'))
+
+
+def zh_hint_sources():
+    """Return enabled channels.json source IDs explicitly configured with lang_hint='zh' (D1)."""
+    return zh_hint_source_ids(load_channels())
+
+
+def summary_only_sources():
+    """Return enabled channels.json source IDs explicitly configured with adapter_config.summary_only=true (D4)."""
+    return summary_only_source_ids(load_channels())
+
+
+def _is_zh_hint_web_news(item):
+    return is_web_news(item) and item.get('source_id') in zh_hint_sources()
+
+
+def _is_summary_only_web_news(item):
+    return (
+        is_web_news(item)
+        and item.get('source_id') in summary_only_sources()
+        and item.get('web_body_source') == 'summary_only'
+    )
+
+
+def _zh_hint_has_chinese_content(item):
+    blocks = item.get('blocks')
+    if isinstance(blocks, list) and blocks:
+        btext = blocks_text(blocks)
+        if has_text(btext) and public_text(btext):
+            return True
+    body = item.get('body')
+    if has_text(body) and public_text(body):
+        return True
+    summary = item.get('summary')
+    if has_text(summary) and public_text(summary):
+        return True
+    return False
 
 
 @lru_cache(maxsize=1)
@@ -95,11 +131,23 @@ def _repo_title(item):
 
 def native_title(item):
     lang = item.get('lang') or ''
-    return _repo_title(item) or ((lang.startswith('zh') or lang == 'mul') and chinese_text(item.get('title')))
+    if _repo_title(item):
+        return True
+    if not (lang.startswith('zh') or lang == 'mul'):
+        return False
+    title = item.get('title')
+    if _is_zh_hint_web_news(item):
+        if public_text(title):
+            return True
+        return (is_short_proper_title(title) or is_proper_list(title)) and _zh_hint_has_chinese_content(item)
+    return chinese_text(title)
 
 
 def native_summary(item):
-    return _all_chinese([item.get('summary')])
+    summary = item.get('summary')
+    if _is_zh_hint_web_news(item):
+        return not has_text(summary) or public_text(summary)
+    return _all_chinese([summary])
 
 
 # Sources written in Chinese by their author. Only these may keep bracketed English term glosses.
@@ -143,6 +191,11 @@ def _native_body_chunk_ok(text, *, native_source=False):
 def native_body(item):
     blocks = item.get('blocks')
     finance_tables = item.get('source_id') == FINANCE_TABLE_SOURCE
+    if _is_zh_hint_web_news(item):
+        body_text = blocks_text(blocks) if blocks else (item.get('body') or '')
+        if not has_text(body_text):
+            return True
+        return public_text(body_text)
     texts = _block_texts(blocks, captions=True, finance_tables=finance_tables) if blocks else [item.get('body')]
     non_empty = [text for text in texts if has_text(text)]
     if not non_empty:
@@ -284,22 +337,46 @@ def public_item(item):
         return item
     if item.get('web_body_source') in ('paid_preview', 'unverified_article'):
         return None
+    if item.get('web_body_source') == 'summary_only' and item.get('source_id') not in summary_only_sources():
+        return None
+    summary_only_news = _is_summary_only_web_news(item)
+    zh_hint = _is_zh_hint_web_news(item)
+    if summary_only_news and not _is_url(item.get('url'), allow_empty=False):
+        return None
     item = {**item, 'blocks': _verified_article_blocks(item)}
     raw = item.get('translation')
     tr = raw if item.get('translated') is True and isinstance(raw, dict) else {}
     keep_title, keep_summary = native_title(item), native_summary(item)
-    if not keep_title and not chinese_text(tr.get('title')):
+    tr_check = public_text if zh_hint else chinese_text
+    if not keep_title and not tr_check(tr.get('title')):
         return None
-    translated_summary = chinese_text(tr.get('summary')) and tr.get('summary_source') == item.get('summary')
+    translated_summary = tr_check(tr.get('summary')) and tr.get('summary_source') == item.get('summary')
     title = item['title'] if keep_title else tr['title']
     summary = (item.get('summary') or '') if keep_summary else tr['summary'] if translated_summary else ''
+    if summary_only_news and not has_text(summary):
+        return None
     texts = (item.get('body'), *_block_texts(item.get('blocks'), captions=True))
     source = item.get('web_body_source')
     projection = {key: value for key, value in item.items() if key not in ('web_body_pending', 'web_body_source')}
     native_prose = native_body(item)
-    native_article = keep_title and (native_prose or (
-        keep_summary and any(chinese_text(line) for text in (item.get('body'), *_block_texts(item.get('blocks')))
-                             if isinstance(text, str) for line in text.splitlines())))
+    if zh_hint:
+        native_article = keep_title and native_prose
+    else:
+        native_article = keep_title and (native_prose or (
+            keep_summary and any(chinese_text(line) for text in (item.get('body'), *_block_texts(item.get('blocks')))
+                                 if isinstance(text, str) for line in text.splitlines())))
+    if summary_only_news:
+        if not keep_summary and not translated_summary:
+            return None
+        projection['blocks'] = []
+        if keep_title and keep_summary:
+            return {**projection, 'translated': False, 'translation': None} if item.get('translated') else projection
+        localized = {key: tr[key] for key in ('engine', 'label') if key in tr}
+        localized.update(title=title, summary=summary)
+        if not keep_summary:
+            localized['summary_source'] = item.get('summary')
+        return {**projection, 'body': '', 'blocks': [], 'summary': item['summary'] if translated_summary else summary,
+                'lang': web_language(item), 'translated': True, 'translation': localized}
     if source is not None and not native_article:
         body, blocks = _translated_body(item, tr, title, summary) if source == 'article' else ('', [])
         if not body:
@@ -316,6 +393,13 @@ def public_item(item):
     if not keep_summary and not translated_summary:
         return None
     blocks = _verified_article_blocks(item) if native_article and native_prose else []
+    if zh_hint and blocks:
+        blocks = [
+            {k: v for k, v in b.items() if not (k == 'alt' and not _public_optional(v))}
+            if isinstance(b, dict) and b.get('type') == 'img' else b
+            for b in blocks
+        ]
+        projection['blocks'] = blocks
     pending = not blocks and any(isinstance(text, str) and _NON_SPACE.search(text) for text in texts)
     if item.get('blocks') and not blocks:
         projection['blocks'] = []
@@ -1058,9 +1142,12 @@ def requires_chinese_release(item):
         return not (native_summary(item) and native_body(item))
     keep_title = native_title(item)
     keep_summary = native_summary(item)
-    keep_body = native_body(item) or (
-        keep_summary and any(chinese_text(line) for text in (item.get('body'), *_block_texts(item.get('blocks')))
-                             if isinstance(text, str) for line in text.splitlines()))
+    if _is_zh_hint_web_news(item):
+        keep_body = native_body(item)
+    else:
+        keep_body = native_body(item) or (
+            keep_summary and any(chinese_text(line) for text in (item.get('body'), *_block_texts(item.get('blocks')))
+                                 if isinstance(text, str) for line in text.splitlines()))
     return not (keep_title and keep_summary and keep_body)
 
 
@@ -1344,6 +1431,12 @@ def site_item(item):
                 and (key != 'hot_label' or _hotsearch_text(item[key]))}
     if item.get('web_body_source') in ('paid_preview', 'unverified_article'):
         return None
+    if item.get('web_body_source') == 'summary_only' and item.get('source_id') not in summary_only_sources():
+        return None
+    summary_only_news = _is_summary_only_web_news(item)
+    zh_hint = _is_zh_hint_web_news(item)
+    if summary_only_news and not _is_url(item.get('url'), allow_empty=False):
+        return None
     raw_blocks = item.get('blocks')
     if raw_blocks is not None and not isinstance(raw_blocks, list):
         return None
@@ -1384,6 +1477,10 @@ def site_item(item):
     strict = not plain_native or requires_chinese_release(item)
     if not strict:
         title, summary, body, blocks = source_title, source_summary, source_body, source_blocks
+        if summary_only_news:
+            if not has_text(summary):
+                return None
+            blocks = []
         if bare_forward:
             q_text = (item.get('quote') or {}).get('text') or ''
             if has_text(q_text) and not _native_chinese_prose(q_text):
@@ -1466,8 +1563,18 @@ def site_item(item):
             else:
                 body, blocks = source_body, source_blocks
             needs_body = not native_body_ready or body != source_body
+        elif summary_only_news:
+            if pending or placeholder or not has_text(summary):
+                return None
+            if not zh_hint:
+                if not native_title_ready and not chinese_text(title):
+                    return None
+                if not native_summary_ready and not chinese_text(summary):
+                    return None
+            body, blocks = '', []
+            needs_body = False
         else:
-            if item.get('web_body_source') in ('summary', 'unknown') or not has_body or placeholder:
+            if item.get('web_body_source') in ('summary', 'summary_only', 'unknown') or not has_body or placeholder:
                 return None
             if native_body_ready and not any(public_text(text) for text in body_parts):
                 return None
@@ -1564,7 +1671,7 @@ def site_item(item):
                         ('image_local', ('path', 'rel', 'width', 'height', 'alt'))):
         if isinstance(out.get(key), dict):
             out[key] = _fields(out[key], *fields)
-    alt_ok = _public_optional if strict else _native_optional
+    alt_ok = _public_optional if (strict or zh_hint) else _native_optional
     for image in (out.get('image'), out.get('image_local'), *out['blocks']):
         if isinstance(image, dict) and not alt_ok(image.get('alt')):
             image.pop('alt', None)
@@ -1607,6 +1714,7 @@ def orig_text_payload(source, public, *, preview_policies=None):
     if not isinstance(item_id, str) or not item_id or source.get('id') != item_id:
         return None
     if (_is_preview_post(source) or _is_preview_post(public)
+            or source.get('web_body_source') == 'summary_only'
             or source.get('preview_policy') or public.get('preview_policy')
             or source.get('subscription_preview') or public.get('subscription_preview')):
         return None

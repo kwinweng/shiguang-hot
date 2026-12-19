@@ -68,6 +68,7 @@ ADAPTER_CONFIG_KEYS = frozenset((
     'use_content_encoded',
     'fallback_date',
     'require_full',
+    'summary_only',
     'since',
     'initial_backfill_limit',
     'max_items_per_run',
@@ -82,6 +83,7 @@ ADAPTER_CONFIG_KEYS = frozenset((
 _ISO_DATE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
 _TEMPLATE_TOKEN = re.compile(r'\{([^{}]+)\}')
 _COOKBOOK_TEMPLATE_TOKENS = frozenset(('path', 'path_no_ext', 'path_slug', 'slug'))
+_ALLOWED_COOKBOOK_REGISTRY_HOSTS = frozenset(('raw.githubusercontent.com',))
 
 
 def source_adapter(source):
@@ -106,7 +108,7 @@ def _validate_adapter_config(sid, adapter, cfg, hosts):
     unknown = sorted(set(cfg) - ADAPTER_CONFIG_KEYS)
     if unknown:
         raise ContractError(f'{sid}.adapter_config 包含未定义字段：{unknown}')
-    for flag in ('use_content_encoded', 'require_full', 'provides_blocks'):
+    for flag in ('use_content_encoded', 'require_full', 'summary_only', 'provides_blocks'):
         if flag in cfg and not isinstance(cfg[flag], bool):
             raise ContractError(f'{sid}.adapter_config.{flag} 必须是布尔')
     if 'fallback_date' in cfg and cfg['fallback_date'] not in FALLBACK_DATE_MODES:
@@ -158,8 +160,24 @@ def _validate_adapter_config(sid, adapter, cfg, hosts):
     provides_blocks = bool(cfg.get('provides_blocks')) or adapter in SELF_BODIED_ADAPTERS
     if provides_blocks and cfg.get('require_full') is True:
         raise ContractError(f'{sid}.adapter_config 冲突：自带正文适配器禁止同时配置 require_full=true')
+    if cfg.get('summary_only') is True and cfg.get('require_full') is True:
+        raise ContractError(f'{sid}.adapter_config 冲突：summary_only=true 与 require_full=true 互斥')
+    if cfg.get('summary_only') is True and provides_blocks:
+        raise ContractError(f'{sid}.adapter_config 冲突：summary_only=true 与 provides_blocks=true 互斥')
     if adapter == 'cookbook_registry' and not cfg.get('render_url_template'):
         raise ContractError(f'{sid}.adapter_config 缺少 cookbook_registry 必需的 render_url_template')
+
+
+def _source_host_scope(source):
+    """Return an explicit path-level scope token for a source, or None when unscoped."""
+    cfg = source.get('adapter_config')
+    if not isinstance(cfg, dict):
+        return None
+    if isinstance(cfg.get('render_url_template'), str) and cfg['render_url_template'].strip():
+        return ('template', cfg['render_url_template'].strip())
+    if isinstance(cfg.get('url_pattern'), str) and cfg['url_pattern'].strip():
+        return ('pattern', cfg['url_pattern'].strip())
+    return None
 
 
 def _validate_source_list(config):
@@ -169,6 +187,18 @@ def _validate_source_list(config):
         if key in seen:
             raise ContractError(f'{field} 重复：{label} 与 {seen[key]}（{key}）')
         seen[key] = label
+
+    def register_host(key, label, scope):
+        existing = domains.get(key)
+        if existing is None:
+            domains[key] = [(label, scope)]
+            return
+        if scope is None:
+            raise ContractError(f'article_hosts 媒体域名 重复：{label} 与 {existing[0][0]}（{key}）')
+        for prev_label, prev_scope in existing:
+            if prev_scope is None or prev_scope == scope:
+                raise ContractError(f'article_hosts 媒体域名 重复：{label} 与 {prev_label}（{key}）')
+        existing.append((label, scope))
 
     def source_id(value, field):
         if not isinstance(value, str) or not re.fullmatch(r'[A-Za-z0-9_-]+', value):
@@ -197,11 +227,6 @@ def _validate_source_list(config):
             hosts = source.get('article_hosts', [])
             if not isinstance(hosts, list):
                 raise ContractError(f'{sid}.article_hosts 必须为媒体域名列表')
-            for host in hosts:
-                if not isinstance(host, str) or not _dns_name(host) or '.' not in host.removesuffix('.'):
-                    raise ContractError(f'{sid}.article_hosts 无效域名：{host!r}')
-                key = host.lower().removesuffix('.').removeprefix('www.')
-                register(domains, key, f'{sid}={host}', 'article_hosts 媒体域名')
             adapter = source_adapter(source)
             if adapter in DISCOVERY_ADAPTERS and not hosts:
                 raise ContractError(f'{sid}.article_hosts 不能为空：发现型适配器 {adapter} 必须声明域名白名单')
@@ -211,6 +236,19 @@ def _validate_source_list(config):
                 reg_url = (source.get('adapter_config') or {}).get('registry_url') or source.get('url')
                 if not _https_source_url(reg_url):
                     raise ContractError(f'{sid} cookbook_registry 的 registry_url/url 必须是有效 HTTPS 地址')
+                reg_host = (urlsplit(reg_url).hostname or '').lower().removesuffix('.').removeprefix('www.')
+                if reg_host not in _ALLOWED_COOKBOOK_REGISTRY_HOSTS:
+                    raise ContractError(
+                        f'{sid} cookbook_registry 的 registry_url 域名仅允许 {sorted(_ALLOWED_COOKBOOK_REGISTRY_HOSTS)}'
+                    )
+            scope = _source_host_scope(source)
+            source_domains = {}
+            for host in hosts:
+                if not isinstance(host, str) or not _dns_name(host) or '.' not in host.removesuffix('.'):
+                    raise ContractError(f'{sid}.article_hosts 无效域名：{host!r}')
+                key = host.lower().removesuffix('.').removeprefix('www.')
+                register(source_domains, key, f'{sid}={host}', 'article_hosts 媒体域名')
+                register_host(key, f'{sid}={host}', scope)
 
 
 def require_full_source_ids(config=None):
@@ -222,6 +260,28 @@ def require_full_source_ids(config=None):
         for source in channel['sources']
         if source.get('enabled', True) and (source.get('adapter_config') or {}).get('require_full') is True
     }
+
+
+def summary_only_source_ids(config=None):
+    """返回所有已启用且配置了 adapter_config.summary_only=true 的来源 ID 白名单集合（D4）。"""
+    cfg = load_channels() if config is None else config
+    return frozenset(
+        source['id']
+        for channel in cfg['channels']
+        for source in channel['sources']
+        if source.get('enabled', True) and (source.get('adapter_config') or {}).get('summary_only') is True
+    )
+
+
+def zh_hint_source_ids(config=None):
+    """返回所有已启用且显式声明 lang_hint='zh' 的原生中文技术官博白名单集合（D1）。"""
+    cfg = load_channels() if config is None else config
+    return frozenset(
+        source['id']
+        for channel in cfg['channels']
+        for source in channel['sources']
+        if source.get('enabled', True) and source.get('lang_hint') == 'zh'
+    )
 
 
 @lru_cache(maxsize=None)

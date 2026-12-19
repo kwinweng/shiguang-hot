@@ -748,12 +748,13 @@ def test_b4_require_full_sources_migration_is_100_percent_equivalent():
         'nasa-earth',
     }
     configured = require_full_source_ids()
-    assert configured == expected_legacy_set
-    # Verify default adapter inference keeps all existing production sources unchanged.
+    assert expected_legacy_set.issubset(configured)
+    # Verify legacy sources without explicit adapter still infer github_trending / rss_atom.
     for ch in load_channels()['channels']:
         for src in ch['sources']:
-            expected_adapter = 'github_trending' if src['type'] == 'page' else 'rss_atom'
-            assert source_adapter(src) == expected_adapter
+            if 'adapter' not in src:
+                expected_adapter = 'github_trending' if src['type'] == 'page' else 'rss_atom'
+                assert source_adapter(src) == expected_adapter
 
 
 def test_b4_self_bodied_adapter_contract_binds_body_and_skips_extraction(tmp_path, monkeypatch):
@@ -1183,7 +1184,8 @@ def test_g4_child_sitemap_failure_and_recovery_never_backfills_history(tmp_path)
     t2 = t1 + timedelta(hours=1)
     t3 = t1 + timedelta(hours=2)
 
-    # T1: child A succeeds, child B fails -> ALL newly discovered URLs recorded as baseline_only (0 admitted!).
+    # T1: child A succeeds, child B fails -> under N1, healthy child A admits its URLs normally,
+    # while failed child B is persisted in failed_sitemaps.
     store1 = FirstSeenStore(store_path)
 
     def fetch_t1(url, **kw):
@@ -1195,8 +1197,11 @@ def test_g4_child_sitemap_failure_and_recovery_never_backfills_history(tmp_path)
 
     out1 = collect_sitemap(source, fetch_fn=fetch_t1, now=t1, first_seen_store=store1)
     store1.save()
-    assert out1 == []
-    assert store1.get_entry('g4-lab', 'https://lab.example.test/news/a-1')['baseline_only'] is True
+    assert [e['url'] for e in out1] == [
+        'https://lab.example.test/news/a-1',
+        'https://lab.example.test/news/a-2',
+    ]
+    assert 'https://lab.example.test/sm-b.xml' in store1.failed_sitemaps('g4-lab')
 
     # T2: child B recovers -> B's historical URLs MUST NOT be admitted (recorded as baseline_only)!
     store2 = FirstSeenStore(store_path)
@@ -1210,9 +1215,13 @@ def test_g4_child_sitemap_failure_and_recovery_never_backfills_history(tmp_path)
 
     out2 = collect_sitemap(source, fetch_fn=fetch_t2, now=t2, first_seen_store=store2)
     store2.save()
-    assert out2 == []
+    assert [e['url'] for e in out2] == [
+        'https://lab.example.test/news/a-1',
+        'https://lab.example.test/news/a-2',
+    ]
     for old_b in ('b-old-1', 'b-old-2', 'b-old-3'):
         assert store2.get_entry('g4-lab', f'https://lab.example.test/news/{old_b}')['baseline_only'] is True
+    assert 'https://lab.example.test/sm-b.xml' not in store2.failed_sitemaps('g4-lab')
 
     # T3: child B publishes a genuinely new article -> admitted with first_seen=T3 while history stays suppressed!
     store3 = FirstSeenStore(store_path)
@@ -1226,8 +1235,11 @@ def test_g4_child_sitemap_failure_and_recovery_never_backfills_history(tmp_path)
 
     out3 = collect_sitemap(source, fetch_fn=fetch_t3, now=t3, first_seen_store=store3)
     store3.save()
-    assert [e['url'] for e in out3] == ['https://lab.example.test/news/b-brand-new']
-    assert out3[0]['first_seen'] == '2026-12-19T12:00:00+08:00'
+    by_url_3 = {e['url']: e for e in out3}
+    assert 'https://lab.example.test/news/b-brand-new' in by_url_3
+    assert by_url_3['https://lab.example.test/news/b-brand-new']['first_seen'] == '2026-12-19T12:00:00+08:00'
+    for old_b in ('b-old-1', 'b-old-2', 'b-old-3'):
+        assert f'https://lab.example.test/news/{old_b}' not in by_url_3
 
 
 def test_o4_first_seen_corrupt_backup_and_pid_atomic_write(tmp_path, capsys, monkeypatch):

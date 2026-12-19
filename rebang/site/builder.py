@@ -43,6 +43,12 @@ WEB_DIR = ROOT / 'web-v11'
 BEIJING = timezone(timedelta(hours=8))
 PAGE_SIZE = 30
 LEGACY_CHANNEL_KEYS = frozenset(schema.LEGACY_CHANNELS)
+# 2026-12-19 item:841-B：google-blog 与 openai-blog 从 tech-ai 迁入 tools；
+# 过渡期旧采集快照或归档里的旧 channel 统一重写为新频道，避免校验丢条。
+SOURCE_CHANNEL_MIGRATIONS = {
+    'google-blog': 'tools',
+    'openai-blog': 'tools',
+}
 BANNER_MAX = 5
 BANNER_WINDOW = timedelta(hours=36)  # 「当天最新」：只从本频道最新一条往前 36 小时内挑大图
 BLOGGER_PREVIEW = 10   # 博主页每个平台 / 每个人先放几条，其余进「查看更多」
@@ -53,7 +59,7 @@ CHANNEL_DESC = {
     'finance': '市场、公司与宏观经济',
     'tech-ai': '科技公司与人工智能动态',
     'digital': '手机、电脑和消费电子',
-    'tools': '好用的开源项目和工具',
+    'tools': '大模型官博、Cookbook 与开源工具',
 }
 
 
@@ -176,8 +182,11 @@ def merge_items(envelopes, report, *, disputed_news=None, unverified_news=None, 
     earlier = defaultdict(list)
     unverified_candidates = set()
     converted = []
-    feed_sources = {s['id'] for channel in schema.load_channels()['channels']
-                    for s in channel['sources'] if s['type'] == 'feed'}
+    feed_sources = {
+        s['id'] for channel in schema.load_channels()['channels']
+        for s in channel['sources']
+        if s['type'] == 'feed' or schema.source_adapter(s) in schema.DISCOVERY_ADAPTERS
+    }
     tg_sources = telegram.sources()
     for name, envelope in envelopes:
         entry = {'file': name, 'producer': envelope.get('producer'), 'generated_at': envelope.get('generated_at'),
@@ -190,14 +199,23 @@ def merge_items(envelopes, report, *, disputed_news=None, unverified_news=None, 
                     converted.append(item)
                 else:
                     channel = item.get('channel')
+                    source_id = item.get('source_id')
+                    migrated_channel = (
+                        SOURCE_CHANNEL_MIGRATIONS.get(source_id)
+                        if item.get('kind') == 'news' and isinstance(source_id, str)
+                        else None
+                    )
                     legacy = isinstance(channel, str) and channel in LEGACY_CHANNEL_KEYS
+                    source_migrated = migrated_channel is not None and channel != migrated_channel
                     internal_status = item.get('kind') == 'news' and 'body_status' in item
-                    if legacy or internal_status:
+                    if legacy or source_migrated or internal_status:
                         item = item.copy()
                         if internal_status:
                             item.pop('body_status')  # 不参与公开校验、版本取舍或归档
                         if legacy:
                             item['channel'] = schema.canonical_channel(channel)
+                        if source_migrated:
+                            item['channel'] = migrated_channel
                         converted.append(item)  # 保持副本存活，避免未核实项的 id(item) 被复用
                 blocks = item.get('blocks')
                 clean_blocks = without_invalid_table_metadata(blocks)
@@ -576,7 +594,9 @@ def source_status(envelopes):
         if config.get('enabled') is False or status in ('ok', 'empty'):
             continue
         raw_channel = source.get('channel')
-        channel = schema.canonical_channel(raw_channel) if isinstance(raw_channel, str) else None
+        channel = SOURCE_CHANNEL_MIGRATIONS.get(sid) or (
+            schema.canonical_channel(raw_channel) if isinstance(raw_channel, str) else None
+        )
         if channel not in channels:
             channel = schema.source_channel(sid)
         name = source.get('name')

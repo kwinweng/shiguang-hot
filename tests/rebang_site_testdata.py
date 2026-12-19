@@ -5,7 +5,7 @@ from rebang.contract import load_bloggers, load_channels
 from rebang.site.builder import BEIJING
 
 NOW = datetime(2026, 11, 15, 20, 0, tzinfo=BEIJING)
-TG = {'current': 'cna-world', 'world': 'france24-en', 'finance': 'chattymoney', 'tech-ai': 'google-blog',
+TG = {'current': 'cna-world', 'world': 'france24-en', 'finance': 'chattymoney', 'tech-ai': 'mit-news-ai',
       'digital': 'apple-newsroom', 'tools': 'selfhst'}
 
 

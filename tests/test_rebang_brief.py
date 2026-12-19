@@ -105,7 +105,7 @@ def _write_synthetic_inputs(in_dir: Path, *, include_untranslated: bool = False)
     platforms = ['blog', 'youtube', 'x', 'wechat', 'weibo', 'jike', 'blog', 'youtube', 'x', 'wechat']
     posts = [_blogger_post(i, hours_ago=i, platform=platforms[i - 1]) for i in range(1, 11)]
     news = [
-        _channel_news(1, channel='tech-ai', source_id='google-blog', source_name='合成科技联播'),
+        _channel_news(1, channel='tech-ai', source_id='mit-news-ai', source_name='合成科技联播'),
         _channel_news(2, channel='finance', source_id='chattymoney', source_name='合成财经速览'),
         _channel_news(3, channel='current', source_id='cna-world', source_name='合成国际观察'),
         _channel_news(4, channel='tools', source_id='selfhst', source_name='合成开源周报'),
@@ -132,7 +132,7 @@ def _write_synthetic_inputs(in_dir: Path, *, include_untranslated: bool = False)
         news.append({
             'id': 'openai-blog:pending-body-88',
             'kind': 'news',
-            'channel': 'tech-ai',
+            'channel': 'tools',
             'source_id': 'openai-blog',
             'source_name': 'OpenAI Blog',
             'title': 'Synthetic English headline awaiting full body translation',
@@ -851,11 +851,11 @@ def _write_overflow_synthetic_inputs(
         for i in range(1, n_bloggers + 1)
     ]
     channel_specs = [
-        ('tech-ai', 'google-blog', '合成科技联播', '芯片制造工艺实现新突破'),
+        ('tech-ai', 'mit-news-ai', '合成科技联播', '芯片制造工艺实现新突破'),
         ('finance', 'chattymoney', '合成财经速览', '全球债券市场收益率明显回落'),
         ('current', 'cna-world', '合成国际观察', '多边气候协议推进碳核算细则'),
         ('tools', 'selfhst', '合成开源周报', '轻量级容器编排工具发布新版'),
-        ('tech-ai', 'google-blog', '合成科技联播', '开源编译器大幅降低内存开销'),
+        ('tech-ai', 'mit-news-ai', '合成科技联播', '开源编译器大幅降低内存开销'),
         ('finance', 'chattymoney', '合成财经速览', '跨境支付结算系统升级延迟减半'),
     ]
     news = [
@@ -1330,8 +1330,8 @@ def test_prc_channels_single_source_cap_and_round3_floor_stops_at_six(tmp_path):
             summary=f'第 {i} 条数码高频源完整中文新闻摘要，说明系统底层性能优化与测试数据。',
         ))
     other_channels = [
-        ('tech-ai', 'google-blog', '合成科技甲', 3),
-        ('tech-ai', 'openai-blog', '合成科技乙', 3),
+        ('tech-ai', 'mit-news-ai', '合成科技甲', 3),
+        ('tech-ai', 'github-blog', '合成科技乙', 3),
         ('finance', 'chattymoney', '合成财经甲', 3),
         ('tools', 'selfhst', '合成工具甲', 3),
         ('current', 'cna-world', '合成时事甲', 3),
@@ -1361,7 +1361,7 @@ def test_prc_channels_single_source_cap_and_round3_floor_stops_at_six(tmp_path):
     in_sparse = tmp_path / 'in-sparse'
     in_sparse.mkdir()
     news_sparse = [
-        _channel_news(1, channel='tech-ai', source_id='google-blog', source_name='合成科技甲', hours_ago=5),
+        _channel_news(1, channel='tech-ai', source_id='mit-news-ai', source_name='合成科技甲', hours_ago=5),
         *[
             _channel_news(
                 10 + i,
@@ -1416,7 +1416,7 @@ def test_prc_intra_bucket_corroborated_highlight_takes_precedence_over_newer_non
         _channel_news(
             1,
             channel='tech-ai',
-            source_id='google-blog',
+            source_id='github-blog',
             source_name='科技源甲',
             hours_ago=1,
             title='较新普通科技新闻',
@@ -1425,7 +1425,7 @@ def test_prc_intra_bucket_corroborated_highlight_takes_precedence_over_newer_non
         _channel_news(
             2,
             channel='tech-ai',
-            source_id='openai-blog',
+            source_id='nasa-earth',
             source_name='科技源乙',
             hours_ago=10,
             title='较早但有互证重点标记的科技新闻',
@@ -1455,8 +1455,8 @@ def test_prc_intra_bucket_corroborated_highlight_takes_precedence_over_newer_non
 
     _, picked_channels, _ = select_candidates(in_dir, now=NOW)
     assert [c['item_id'] for c in picked_channels] == [
-        'openai-blog:1002',   # highlight=True 即使更早仍排桶首
-        'google-blog:1001',   # 次之按时间倒序
+        'nasa-earth:1002',    # highlight=True 即使更早仍排桶首
+        'github-blog:1001',   # 次之按时间倒序
         'mit-news-ai:2001',   # 同时间按 item_id 倒序 ('mit-news-ai:2001' > 'ieee-spectrum:2009')
         'ieee-spectrum:2009',
     ]
@@ -1553,7 +1553,7 @@ def test_prc_unknown_buckets_sorted_lexicographically_and_input_order_invariant(
     news = [
         _channel_news(1, channel='current', source_id='cna-world', source_name='时事源', hours_ago=2),
         _channel_news(2, channel='digital', source_id='macrumors', source_name='数码源', hours_ago=2),
-        _channel_news(3, channel='tech-ai', source_id='google-blog', source_name='科技源', hours_ago=2),
+        _channel_news(3, channel='tech-ai', source_id='mit-news-ai', source_name='科技源', hours_ago=2),
         _channel_news(4, channel='finance', source_id='chattymoney', source_name='财经源', hours_ago=2),
     ]
 
@@ -1603,7 +1603,7 @@ def test_prc_unknown_buckets_sorted_lexicographically_and_input_order_invariant(
         {'item_id': 'sz:1', 'channel_slug': 'z-chan', 'source_id': 'sz', 'snippet': '这是一条未知频道的完整中文摘要内容。', '_moment': t},
         {'item_id': 'sa:1', 'channel_slug': 'a-chan', 'source_id': 'sa', 'snippet': '这是一条未知频道的完整中文摘要内容。', '_moment': t},
         {'item_id': 'cur:1', 'channel_slug': 'current', 'source_id': 'cna-world', 'snippet': '这是一条时事频道的完整中文摘要内容。', '_moment': t},
-        {'item_id': 'tech:1', 'channel_slug': 'tech-ai', 'source_id': 'google-blog', 'snippet': '这是一条科技频道的完整中文摘要内容。', '_moment': t},
+        {'item_id': 'tech:1', 'channel_slug': 'tech-ai', 'source_id': 'mit-news-ai', 'snippet': '这是一条科技频道的完整中文摘要内容。', '_moment': t},
         {'item_id': 'sm:1', 'channel_slug': 'm-chan', 'source_id': 'sm', 'snippet': '这是一条未知频道的完整中文摘要内容。', '_moment': t},
     ]
     ch_variants = []
@@ -1673,7 +1673,7 @@ def test_prc_biased_model_output_is_never_rejected_and_overflow_trim_still_works
             )
             for i, sid in enumerate(current_sources, 1)
         ],
-        _channel_news(90, channel='tech-ai', source_id='google-blog', source_name='科技源', hours_ago=1),
+        _channel_news(90, channel='tech-ai', source_id='mit-news-ai', source_name='科技源', hours_ago=1),
         _channel_news(91, channel='finance', source_id='chattymoney', source_name='财经源', hours_ago=1),
     ]
     (in_dir / 'bloggers.json').write_text(json.dumps(_envelope(posts, 'bloggers'), ensure_ascii=False), encoding='utf-8')
@@ -1712,10 +1712,10 @@ def test_prc_channel_caps_by_source_id_even_when_source_name_collides(tmp_path):
     in_dir = tmp_path / 'in'
     in_dir.mkdir()
     news = [
-        *[_channel_news(i, channel='tech-ai', source_id='google-blog', source_name='同名快讯', hours_ago=i) for i in range(1, 5)],
-        *[_channel_news(10 + i, channel='tech-ai', source_id='openai-blog', source_name='同名快讯', hours_ago=i) for i in range(1, 5)],
+        *[_channel_news(i, channel='tools', source_id='google-blog', source_name='同名快讯', hours_ago=i) for i in range(1, 5)],
+        *[_channel_news(10 + i, channel='tools', source_id='openai-blog', source_name='同名快讯', hours_ago=i) for i in range(1, 5)],
         *[_channel_news(20 + i, channel='finance', source_id='chattymoney', source_name='财经一', hours_ago=i) for i in range(1, 3)],
-        *[_channel_news(30 + i, channel='tools', source_id='selfhst', source_name='工具一', hours_ago=i) for i in range(1, 3)],
+        *[_channel_news(30 + i, channel='tech-ai', source_id='mit-news-ai', source_name='科技一', hours_ago=i) for i in range(1, 3)],
     ]
     (in_dir / 'ingest.json').write_text(json.dumps(_envelope(news, 'ingest'), ensure_ascii=False), encoding='utf-8')
     _, picked, _ = select_candidates(in_dir, now=NOW)

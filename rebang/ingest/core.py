@@ -19,8 +19,8 @@ from rebang.cache import save_cache
 from rebang.chinese_news import (article_blocks_binding, chinese_text, has_chinese_body, has_effective_article_blocks,
                                  has_text, has_untranslated_english,
                                  is_english_dominant, is_proper_list, is_short_proper_title, is_web_news, native_body,
-                                 native_summary, native_title, needs_translation, public_text,
-                                 usable_article_translation, web_language)
+                                 native_summary, native_title, needs_translation, public_text, summary_only_sources,
+                                 usable_article_translation, web_language, zh_hint_sources)
 from rebang.contract import ITEMS_SCHEMA, load_channels, source_adapter, telegram_accounts
 from rebang.contract.schema import is_aware_iso, valid_body_blocks
 from rebang.health_time import observation_time
@@ -449,13 +449,17 @@ def default_http_get(url, now):
     return response.body
 
 
-def default_restricted_http_get(url, now, *, allowed_hosts=None, max_bytes=None, timeout=None):
+def default_restricted_http_get(url, now, *, allowed_hosts=None, max_bytes=None, timeout=None,
+                                deadline=None, monotonic=time.monotonic):
     from shiguang.ingest import http
     kwargs = {'allowed_hosts': allowed_hosts}
     if max_bytes is not None:
         kwargs['max_bytes'] = max_bytes
     if timeout is not None:
         kwargs['timeout'] = timeout
+    if deadline is not None:
+        kwargs['deadline'] = deadline
+        kwargs['monotonic'] = monotonic
     response = http.request_restricted(url, **kwargs)
     http.check(response, now)
     return response.body
@@ -627,7 +631,8 @@ NEW_ADAPTER_BUDGET_SECONDS = 120.0
 LEGACY_ADAPTERS = frozenset(('rss_atom', 'github_trending'))
 
 
-def _make_restricted_fetcher(http_get, restricted_http_get, now, *, budget_check=None):
+def _make_restricted_fetcher(http_get, restricted_http_get, now, *, budget_check=None,
+                             deadline=None, monotonic=time.monotonic):
     from shiguang.ingest import http
 
     if restricted_http_get is not None:
@@ -642,9 +647,10 @@ def _make_restricted_fetcher(http_get, restricted_http_get, now, *, budget_check
             timeout = http.DEFAULT_TIMEOUT_SECONDS
             if budget_check is not None:
                 rem = budget_check()
-                timeout = min(timeout, max(1.0, float(rem)))
+                timeout = min(timeout, float(rem))
             return default_restricted_http_get(
                 url, now, allowed_hosts=allowed_hosts, max_bytes=max_bytes, timeout=timeout,
+                deadline=deadline, monotonic=monotonic,
             )
         return _default_fetch
 
@@ -733,6 +739,8 @@ def remote_items(sources, now, floor, *, fetch, cache, http_get, sleep=time.slee
                     restricted_http_get,
                     now,
                     budget_check=budget_check,
+                    deadline=source_deadline,
+                    monotonic=monotonic,
                 )
                 try:
                     parsed = _fetch_adapter_entries(
@@ -818,6 +826,8 @@ def remote_items(sources, now, floor, *, fetch, cache, http_get, sleep=time.slee
                 lang = guess_lang(full)  # Trending 的 title 是仓库名
                 if not has_text(full) or chinese_text(full):
                     meta = _trending_meta_zh(meta)
+            elif cfg.get('lang_hint') == 'zh':
+                lang = 'zh'
             else:   # 先按标题判断，抽取正文后再检查是否混有待译文本
                 lang = 'zh' if mostly_chinese(title) else FEED_LANG
             body = '\n'.join(filter(None, (full, meta)))
@@ -832,7 +842,10 @@ def remote_items(sources, now, floor, *, fetch, cache, http_get, sleep=time.slee
                 item['feed_attribution'] = e.get('feed_attribution') is not False  # 旧缓存未保留署名信息，不投票
             if fetched_at:
                 item['fetched_at'] = fetched_at
-            if e.get('blocks'):
+            if opts.get('summary_only') is True:
+                item['web_body_source'] = 'summary_only'
+                item[SKIP_EXTRACTION_KEY] = True
+            elif e.get('blocks'):
                 apply_self_bodied_blocks(item, e['blocks'])
             if date_still_pending:
                 item['_needs_date_fallback'] = True
@@ -1038,7 +1051,7 @@ def apply_translation(items, translator, cache=None, sources=None):
         web = is_web_news(item)
         tg_post = _is_tg_post(item)
         strict_zh = web or tg_post
-        zh_check = chinese_text if web else public_text
+        zh_check = public_text if (not web or item.get('source_id') in zh_hint_sources()) else chinese_text
         if (item.get('web_body_source') in ('paid_preview', 'unverified_article') or item['lang'].startswith('zh')
                 or (web and not needs_translation(item)) or (not web and item['lang'] == 'und')):
             # 中文 TG 帖的英文评论仍尝试补译，避免详情评论楼丢失英文热评
@@ -1072,6 +1085,7 @@ def apply_translation(items, translator, cache=None, sources=None):
             keep_body = False
         keep_quote = not quote_text or not is_english_dominant(quote_text)
         article_source = web and item.get('web_body_source') == 'article'
+        summary_only_source = web and item.get('web_body_source') == 'summary_only' and item.get('source_id') in summary_only_sources()
         effective_blocks = has_effective_article_blocks(item) if article_source else bool(item.get('blocks'))
         cached_summary = hit.get('summary') if isinstance(hit, dict) else None
         if keep_title or keep_summary:
@@ -1102,8 +1116,8 @@ def apply_translation(items, translator, cache=None, sources=None):
             if hit.get('quote_text') and not zh_check(hit['quote_text']):
                 hit.pop('quote_text', None)
         derive_summary = bool(body and src_sum and (src_sum == body or body.startswith(src_sum)))
-        missing_body = not keep_body and bool(body) and not (hit and hit.get('body'))
-        missing_blocks = not keep_body and effective_blocks and not (hit and hit.get('blocks'))
+        missing_body = not keep_body and not summary_only_source and bool(body) and not (hit and hit.get('body'))
+        missing_blocks = not keep_body and not summary_only_source and effective_blocks and not (hit and hit.get('blocks'))
         missing_quote = tg_post and not keep_quote and not (hit and hit.get('quote_text'))
         # 1) 标题和摘要单独翻，不被长正文拖住
         if not hit or not hit.get('title') or hit.get('summary') is None:
@@ -1218,7 +1232,7 @@ def apply_translation(items, translator, cache=None, sources=None):
                 trans['blocks_source'] = binding
         if hit.get('quote_text'):
             trans['quote_text'] = hit['quote_text']
-        if not keep_body and (body or effective_blocks) and not hit.get('body') and not hit.get('blocks'):
+        if not keep_body and not summary_only_source and (body or effective_blocks) and not hit.get('body') and not hit.get('blocks'):
             trans['body_pending'] = True
         item['translation'] = trans
         done += 1
