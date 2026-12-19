@@ -1781,7 +1781,7 @@ def main(argv=None, stdin=None):
     ru.add_argument('url', help='微博主页 URL（支持 /u/<uid> 或个性域名）')
     ru.add_argument('--timeout', type=int, default=15, help='公开请求超时秒数')
     lg = sub.add_parser('login', help='纯终端扫码登录微博小号，校验通过后原子落盘 0600 Cookie 文件（不做 GUI 弹窗）')
-    lg.add_argument('--qr-png', default=None, help='二维码 PNG 输出路径（须在本人 0700 目录内）；默认自动创建临时 0700 目录并退出时清理')
+    lg.add_argument('--qr-png', default=None, help='二维码 PNG 输出路径（须在本人 0700 实体目录内，指向软链路径会被安全拒绝）；默认自动创建临时 0700 目录并退出时清理')
     lg.add_argument('--terminal-qr', action='store_true', help='在终端打印二维码方块（不输出 qrid 文本）')
     lg.add_argument('--wait', type=int, default=LOGIN_WAIT_SECONDS, help='最多等待扫码秒数（默认 180）')
     lg.add_argument('--poll', type=float, default=LOGIN_POLL_INTERVAL, help='轮询间隔秒数（默认 2.0）')
@@ -1814,7 +1814,9 @@ def main(argv=None, stdin=None):
         auto_dir = None
         qr_png = args.qr_png
         if not qr_png and not args.terminal_qr:
-            auto_dir = Path(tempfile.mkdtemp(prefix='weibo-qr-'))
+            # macOS 下 tempfile.mkdtemp() 常返回 /var/folders/...（/var 为软链），仅对默认临时目录解析实体路径；
+            # 严禁对用户显式传入的 --qr-png 做 realpath，保持用户路径防软链安全护栏不变。
+            auto_dir = Path(os.path.realpath(tempfile.mkdtemp(prefix='weibo-qr-')))
             os.chmod(auto_dir, 0o700)
             qr_png = str(auto_dir / 'weibo-login-qr.png')
         try:

@@ -7,6 +7,7 @@ import json
 import os
 import stat
 import subprocess
+import tempfile
 import urllib.error
 from pathlib import Path
 import pytest
@@ -499,3 +500,97 @@ def test_cli_login_refuses_when_account_problem(tmp_path, monkeypatch, capsys):
     assert rc == 1
     data = json.loads(capsys.readouterr().out)
     assert data == {'step': 'failed', 'error': 'run_as_root'}
+
+
+def test_cli_login_default_tempdir_with_symlink_succeeds_end_to_end(tmp_path, monkeypatch, capsys):
+    """回归测试：macOS 默认 TMPDIR 含软链（/var -> /private/var）时，main(['login']) 端到端走真实 _write_qr_png 成功落盘。"""
+    real_tmp = _priv_dir(tmp_path, 'real_tmp')
+    symlink_tmp = tmp_path / 'var_symlink'
+    symlink_tmp.symlink_to(real_tmp)
+    cookie_path = _priv_dir(tmp_path, 'rebang') / 'weibo-cookie.txt'
+
+    monkeypatch.setenv('TMPDIR', str(symlink_tmp))
+    monkeypatch.setattr(tempfile, 'tempdir', None)
+    assert Path(tempfile.gettempdir()).is_symlink()
+
+    monkeypatch.setattr(weibo_mod, 'fixed_cookie_path', lambda: cookie_path)
+    monkeypatch.setattr(private_file, 'account_problem', lambda: None)
+    monkeypatch.setattr(weibo_mod.time, 'sleep', lambda _: None)
+
+    qr_seen = {}
+
+    def fake_login_fetch(url, timeout=15):
+        if '/sso/qrcode/image' in url:
+            return _qr_image_body(), {}
+        if '/sso/qrcode/check' in url:
+            # 此时真实 _write_qr_png 已经完成，现场核验临时 PNG 文件权限与实体路径
+            created = list(real_tmp.glob('weibo-qr-*/weibo-login-qr.png'))
+            assert len(created) == 1
+            png = created[0]
+            assert png.read_bytes().startswith(b'\x89PNG\r\n\x1a\n')
+            assert stat.S_IMODE(png.lstat().st_mode) == 0o600
+            assert stat.S_IMODE(png.parent.lstat().st_mode) == 0o700
+            qr_seen['dir'] = png.parent
+            return _check_body(20000000, alt=SYNTH_ALT), {}
+        if '/sso/login.php' in url:
+            return _sso_body(cross_urls=['https://passport.weibo.cn/sso/crossdomain?t=1']), {
+                'SUB': SYNTH_SUB,
+                'SUBP': SYNTH_SUBP,
+            }
+        if 'passport.weibo.cn/sso/crossdomain' in url:
+            return 'ok', {'ALF': SYNTH_ALF}
+        raise AssertionError(f'unexpected url: {url}')
+
+    def fake_http_json(url, cookie, timeout=15):
+        assert '/ajax/statuses/mymblog' in url
+        assert SYNTH_SUB in cookie
+        return {'ok': 1, 'data': {'list': [{'mblogid': 'Q1'}]}}
+
+    monkeypatch.setattr(weibo_mod, '_login_fetch', fake_login_fetch)
+    monkeypatch.setattr(weibo_mod, 'http_json', fake_http_json)
+
+    rc = weibo_mod.main(['login', '--poll', '0'])
+    assert rc == 0
+
+    out = capsys.readouterr()
+    assert out.err == ''
+    _assert_no_secrets(out.out, out.err)
+    events = [json.loads(line) for line in out.out.strip().splitlines()]
+    scan_ev = next(e for e in events if e['step'] == 'scan')
+    done_ev = next(e for e in events if e['step'] == 'done')
+    assert scan_ev['qr_png'].startswith(os.path.realpath(real_tmp))
+    assert str(symlink_tmp) not in scan_ev['qr_png']
+    assert done_ev['saved'] is True
+    assert done_ev['cookie_file'] == str(cookie_path)
+
+    # Cookie 0600 原子落盘成功，自动创建的临时二维码目录退出时已清理
+    assert stat.S_IMODE(cookie_path.lstat().st_mode) == 0o600
+    assert f'SUB={SYNTH_SUB}' in weibo_mod.read_cookie(cookie_path)
+    assert 'dir' in qr_seen and not qr_seen['dir'].exists()
+
+
+def test_cli_login_explicit_symlink_qr_png_is_still_rejected(tmp_path, monkeypatch, capsys):
+    """安全护栏回归：用户显式传入含软链的 --qr-png 绝不做 realpath，必须被 open_private_dir 拒绝且不动旧 Cookie。"""
+    real_dir = _priv_dir(tmp_path, 'real_qr')
+    link_dir = tmp_path / 'link_qr'
+    link_dir.symlink_to(real_dir)
+    cookie_path = _seed_old_cookie(tmp_path)
+
+    monkeypatch.setattr(weibo_mod, 'fixed_cookie_path', lambda: cookie_path)
+    monkeypatch.setattr(private_file, 'account_problem', lambda: None)
+
+    def fake_login_fetch(url, timeout=15):
+        if '/sso/qrcode/image' in url:
+            return _qr_image_body(), {}
+        raise AssertionError(f'should fail while writing qr_png, unexpected url: {url}')
+
+    monkeypatch.setattr(weibo_mod, '_login_fetch', fake_login_fetch)
+
+    rc = weibo_mod.main(['login', '--qr-png', str(link_dir / 'qr.png'), '--poll', '0'])
+    assert rc == 1
+    out = capsys.readouterr()
+    assert out.err == ''
+    _assert_no_secrets(out.out, out.err)
+    assert json.loads(out.out) == {'step': 'failed', 'error': 'unreadable'}
+    assert not (real_dir / 'qr.png').exists()
+    assert weibo_mod.read_cookie(cookie_path) == OLD_COOKIE
