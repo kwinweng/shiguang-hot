@@ -231,6 +231,16 @@ def _verified_article_blocks(item):
     return [{k: v for k, v in b.items() if k != 'table'} for b in blocks]
 
 
+def has_effective_article_blocks(item):
+    """Return True when a web article has verified source blocks without table metadata."""
+    raw = item.get('blocks')
+    if not isinstance(raw, list) or not raw:
+        return False
+    if any(isinstance(block, dict) and 'table' in block for block in raw):
+        return False
+    return bool(_verified_article_blocks(item))
+
+
 def article_blocks_binding(item, translated):
     source = _verified_article_blocks(item)
     if not source or not translated or not valid_body_blocks(translated):

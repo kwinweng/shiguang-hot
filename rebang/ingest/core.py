@@ -14,14 +14,15 @@ from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 from zoneinfo import ZoneInfo
 
+from rebang.bloggers.common import blocks_text
 from rebang.cache import save_cache
-from rebang.chinese_news import (article_blocks_binding, chinese_text, has_chinese_body, has_text,
-                                 has_untranslated_english,
+from rebang.chinese_news import (article_blocks_binding, chinese_text, has_chinese_body, has_effective_article_blocks,
+                                 has_text, has_untranslated_english,
                                  is_english_dominant, is_proper_list, is_short_proper_title, is_web_news, native_body,
                                  native_summary, native_title, needs_translation, public_text,
                                  usable_article_translation, web_language)
 from rebang.contract import ITEMS_SCHEMA, load_channels, telegram_accounts
-from rebang.contract.schema import is_aware_iso
+from rebang.contract.schema import is_aware_iso, valid_body_blocks
 from rebang.health_time import observation_time
 from shiguang.ingest.web import strip_wordpress_rss_footer
 
@@ -767,19 +768,37 @@ def _translate_one(fn, texts, kinds=None):
     return (out, engine) if any_hit else None
 
 
+_BLOCK_URL = re.compile(r'https?://[^\s《》「」“”‘’，。、；：！？（）【】<>]+')
+_BLOCK_LATIN = re.compile(r'[A-Za-zÀ-ÖØ-öø-ÿ]')
+
+
+def _block_needs_translation(text):
+    """Skip pure punctuation/digits/URLs/non-Latin blocks without mutating source blocks."""
+    return isinstance(text, str) and bool(_BLOCK_LATIN.search(_BLOCK_URL.sub('', text)))
+
+
 def _blocks_texts(blocks):
     """抽出 blocks 里待译文本，返回 (定位键, 文本列表)。定位键是 (下标, 'text' 或条目下标)。"""
     keys, texts = [], []
     for i, block in enumerate(blocks or []):
-        if block.get('type') in ('p', 'h', 'quote', 'pre') and block.get('text'):
-            keys.append((i, 'text'))
-            texts.append(block['text'])
-        elif block.get('type') in ('ul', 'ol'):
+        if not isinstance(block, dict):
+            continue
+        btype = block.get('type')
+        if btype in ('p', 'h', 'quote') and block.get('text'):
+            if _block_needs_translation(block['text']):
+                keys.append((i, 'text'))
+                texts.append(block['text'])
+        elif btype in ('ul', 'ol'):
             for j, line in enumerate(block.get('items') or []):
-                if line:
+                if line and _block_needs_translation(line):
                     keys.append((i, j))
                     texts.append(line)
     return keys, texts
+
+
+def _blocks_public_ok(blocks):
+    """Single publication-aligned gate for translated blocks (public_text over full blocks_text)."""
+    return isinstance(blocks, list) and bool(blocks) and valid_body_blocks(blocks) and public_text(blocks_text(blocks))
 
 
 def _apply_block_texts(blocks, keys, texts):
@@ -858,11 +877,19 @@ def apply_translation(items, translator, cache=None, sources=None):
             )
         )) if strict_zh else False
         keep_summary = (native_summary(item) if web else (not has_text(src_sum) or public_text(src_sum))) if strict_zh else False
-        keep_body = (native_body(item) if web else (
-            all(not has_text(t) or public_text(t) for t in (_blocks_texts(item.get('blocks'))[1] if item.get('blocks') else [body]))
-        )) if strict_zh else False
+        if strict_zh:
+            if web:
+                keep_body = native_body(item)
+            elif item.get('blocks') and valid_body_blocks(item['blocks']):
+                raw_btext = blocks_text(item['blocks'])
+                keep_body = not has_text(raw_btext) or public_text(raw_btext)
+            else:
+                keep_body = not has_text(body) or public_text(body)
+        else:
+            keep_body = False
         keep_quote = not quote_text or not is_english_dominant(quote_text)
         article_source = web and item.get('web_body_source') == 'article'
+        effective_blocks = has_effective_article_blocks(item) if article_source else bool(item.get('blocks'))
         cached_summary = hit.get('summary') if isinstance(hit, dict) else None
         if keep_title or keep_summary:
             hit = dict(hit or {})
@@ -885,15 +912,15 @@ def apply_translation(items, translator, cache=None, sources=None):
             if web and not keep_summary and hit.get('summary_source') != src_sum:
                 hit.pop('summary', None)
             if hit.get('blocks'):
-                btexts_hit = _blocks_texts(hit['blocks'])[1]
-                blocks_ok = all(chinese_text(t) for t in btexts_hit) if web else public_text('\n'.join(btexts_hit))
+                blocks_ok = (not article_source or effective_blocks) and _blocks_public_ok(hit['blocks'])
                 if not blocks_ok:
                     hit.pop('blocks', None)
+                    hit.pop('blocks_source', None)
             if hit.get('quote_text') and not zh_check(hit['quote_text']):
                 hit.pop('quote_text', None)
         derive_summary = bool(body and src_sum and (src_sum == body or body.startswith(src_sum)))
         missing_body = not keep_body and bool(body) and not (hit and hit.get('body'))
-        missing_blocks = not keep_body and bool(item.get('blocks')) and not (hit and hit.get('blocks'))
+        missing_blocks = not keep_body and effective_blocks and not (hit and hit.get('blocks'))
         missing_quote = tg_post and not keep_quote and not (hit and hit.get('quote_text'))
         # 1) 标题和摘要单独翻，不被长正文拖住
         if not hit or not hit.get('title') or hit.get('summary') is None:
@@ -970,13 +997,17 @@ def apply_translation(items, translator, cache=None, sources=None):
                     hit['quote_text'] = mapped['quote_text']
                 if bkeys:
                     block_out = out[len(slots):]
-                    blocks_ok = all(isinstance(x, str) and x.strip() for x in block_out) and (
-                        not strict_zh or (all(chinese_text(x) for x in block_out) if web else public_text('\n'.join(block_out)))
-                    )
-                    if blocks_ok:
-                        hit['blocks'] = _apply_block_texts(item['blocks'], bkeys, block_out)
-                        if article_source:
-                            hit['blocks_source'] = article_blocks_binding(item, hit['blocks'])
+                    if len(block_out) == len(bkeys) and all(isinstance(x, str) and x.strip() for x in block_out):
+                        candidate_blocks = _apply_block_texts(item['blocks'], bkeys, block_out)
+                        blocks_ok = (not strict_zh) or _blocks_public_ok(candidate_blocks)
+                        if blocks_ok:
+                            if article_source:
+                                binding = article_blocks_binding(item, candidate_blocks)
+                                if binding:
+                                    hit['blocks'] = candidate_blocks
+                                    hit['blocks_source'] = binding
+                            else:
+                                hit['blocks'] = candidate_blocks
                 hit['engine'] = engine or hit.get('engine') or default_engine
                 store[key(item)] = hit
                 changed = True
@@ -1004,7 +1035,7 @@ def apply_translation(items, translator, cache=None, sources=None):
                 trans['blocks_source'] = binding
         if hit.get('quote_text'):
             trans['quote_text'] = hit['quote_text']
-        if not keep_body and (body or item.get('blocks')) and not hit.get('body') and not hit.get('blocks'):
+        if not keep_body and (body or effective_blocks) and not hit.get('body') and not hit.get('blocks'):
             trans['body_pending'] = True
         item['translation'] = trans
         done += 1
