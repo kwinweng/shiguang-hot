@@ -296,6 +296,42 @@ def test_b1_negative_pure_pre_short_chinese_and_internal_fence_fail_closed():
         {'type': 'p', 'text': ZH_PROSE_P2},
     ]) is False
 
+    # ④c R1 Blocker 1 regression: single <pre> wrapping English news inside ```...``` (would bypass public_text(blocks_text))
+    wrapped_fence_escape = '\n'.join([
+        'x = 1',
+        '```',
+        'OpenAI announced today that its newest reasoning model will be available to developers starting next week.',
+        'The company said the update improves coding accuracy and reduces latency across complex workflows.',
+        '```',
+        'y = 2',
+    ])
+    assert blocks_public_ok([
+        {'type': 'p', 'text': '中文导语。'},
+        {'type': 'pre', 'text': wrapped_fence_escape},
+    ]) is False
+    assert blocks_public_ok([
+        {'type': 'p', 'text': ZH_PROSE_P1},
+        {'type': 'pre', 'text': wrapped_fence_escape},
+        {'type': 'p', 'text': ZH_PROSE_P2},
+    ]) is False
+
+    # ④d R1 Blocker 1 regression: three adjacent <pre> blocks ("x = 1\n```" / English prose / "```\ny = 2")
+    assert blocks_public_ok([
+        {'type': 'p', 'text': ZH_PROSE_P1},
+        {'type': 'pre', 'text': 'x = 1\n```'},
+        {'type': 'pre', 'text': 'OpenAI announced today that its newest reasoning model will be available to developers next week.'},
+        {'type': 'pre', 'text': '```\ny = 2'},
+        {'type': 'p', 'text': ZH_PROSE_P2},
+    ]) is False
+    # Also two <pre> blocks sandwiching an untranslated English <p> block via unclosed fences
+    assert blocks_public_ok([
+        {'type': 'p', 'text': ZH_PROSE_P1},
+        {'type': 'pre', 'text': 'x = 1\n```'},
+        {'type': 'p', 'text': 'OpenAI announced today that its newest reasoning model will be available to developers next week.'},
+        {'type': 'pre', 'text': '```\ny = 2'},
+        {'type': 'p', 'text': ZH_PROSE_P2},
+    ]) is False
+
 
 def test_b1_zero_historical_retranslation_and_binding_invariance(tmp_path):
     no_pre_blocks = [
@@ -376,10 +412,13 @@ def _html_page(title, body_paragraph):
     ('Cache Architecture Notes', 'When designing a low-latency distributed cache, consistency trade-offs matter.'),
     ('Embedded Sensor Primer', 'The microcontroller reads voltage levels from its analog input pin every millisecond.'),
     ('Database Indexing', 'We store the full product catalog in a partitioned PostgreSQL cluster.'),
+    ('Cryptography Basics', 'Every webhook payload includes an HMAC signature header verified before parsing.'),
     ('Passkey 登录实践指南', '本文详细介绍如何在现代 Web 应用中集成 Passkey 登录与无密码认证体验。'),
+    ('企业身份治理', '我们在重构登录系统与账号安全审计链路时，将登录入口统一收敛到了单点网关。'),
     ('AWS Onboarding Walkthrough', 'Follow these steps to create an account in AWS console and configure IAM roles.'),
     ('开发工具上手教程', '开发者完成免费注册后即可在控制台创建沙箱实例并运行离线测试。'),
     ('SSO Architecture', 'This guide explains enterprise single sign-in flows and OAuth token rotation.'),
+    ('Identity Settings', 'Administrators can configure Sign-in options and session timeouts in the console.'),
     ('Debugging Login Latency', 'Our engineering team traced login latency spikes to a cold connection pool.'),
 ])
 def test_b2_normal_articles_not_false_positived_by_login_gate(title, lead):
@@ -396,9 +435,13 @@ def test_b2_normal_articles_not_false_positived_by_login_gate(title, lead):
     ('Subscriber Story', 'Log-in to view the remaining sections of this technical benchmark.'),
     ('Subscriber Story', 'Sign-in to access full research datasets and charts.'),
     ('Subscriber Story', 'Create an account to continue reading unlimited articles this month.'),
+    ('Subscriber Story', 'Create a free account to continue reading our technology coverage.'),
+    ('Subscriber Story', 'Create a free account in seconds to read the full report.'),
     ('Sign in - IEEE Spectrum', 'Please sign in or create an account to read this IEEE Spectrum article.'),
+    ('会员专享报道', '请先登录查看全文，获取完整技术评测数据。'),
     ('会员专享报道', '请登录后阅读全文，解锁完整行业调研数据与专家访谈实录。'),
     ('会员专享报道', '登录即可继续阅读本篇深度分析的剩余章节内容。'),
+    ('会员专享报道', '请先登录解锁完整内容并下载配套代码。'),
     ('会员专享报道', '请注册后查看全文与完整图表数据。'),
     ('会员专享报道', '订阅后阅读全文内容并获取每周专题汇总。'),
     ('会员专享报道', '开通会员即可解锁全站深度专栏与离线下载功能。'),
@@ -421,14 +464,36 @@ def test_b3_gates_remain_strict_for_bare_english_titles():
     assert chinese_text('Kimi K2') is False
     assert public_text('GLM-5V-Turbo') is False
     assert chinese_text('GLM-5V-Turbo') is False
-    assert is_short_proper_web_title('Kimi K2') is True
-    assert is_short_proper_web_title('GLM-5V-Turbo') is True
-    assert is_short_proper_web_title('Kimi K2 Thinking') is True
-    assert is_short_proper_web_title('OpenAI Launches New Agent') is False
-    assert is_short_proper_web_title('OpenAI Launches New Model') is False
-    assert is_short_proper_web_title('How we built an agent') is False
-    assert is_short_proper_web_title('OpenAI Announces Major New Frontier Model') is False
-    assert is_short_proper_web_title('Alpha Beta Gamma Delta Epsilon Zeta') is False
+    # True proper brand/model identifiers with strong structural signals
+    for good_title in (
+        'Kimi K2',
+        'GLM-5V-Turbo',
+        'Qwen3-Max',
+        'Kimi K2 Thinking',
+        'Claude Code 2.0',
+        'DeepSeek',
+        'OpenAI',
+        'ChatGPT',
+    ):
+        assert is_short_proper_web_title(good_title) is True, good_title
+    # Ordinary short English headlines, verb headlines, ALL-CAPS, bare years, clauses, and >=6-word titles -> False
+    for bad_title in (
+        'Breaking News Today',
+        'Stocks Fall Sharply',
+        'Elon Musk Fired',
+        'Market Update',
+        'Big News',
+        'War In Ukraine',
+        'BREAKING NEWS TODAY',
+        '2026 Market Update',
+        'OpenAI Launches New Agent',
+        'OpenAI Launches New Model',
+        'OpenAI Cuts Staff Today',
+        'How we built an agent',
+        'OpenAI Announces Major New Frontier Model',
+        'Alpha Beta Gamma Delta Epsilon Zeta',
+    ):
+        assert is_short_proper_web_title(bad_title) is False, bad_title
 
 
 def test_b3_positive_kimi_short_proper_title_with_summary_unblocks_body_and_composes(tmp_path):
@@ -556,6 +621,12 @@ def test_b3_positive_long_chinese_summary_truncates_cleanly():
 
 
 @pytest.mark.parametrize('bad_title', [
+    'Breaking News Today',
+    'Stocks Fall Sharply',
+    'Elon Musk Fired',
+    'Market Update',
+    'Big News',
+    'War In Ukraine',
     'OpenAI Launches New Agent',
     'OpenAI Launches New Model',
     'How we built an agent',

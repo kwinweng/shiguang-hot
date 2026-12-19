@@ -752,54 +752,61 @@ def is_short_proper_title(title):
     )
 
 
-_WEB_TITLE_VERB_WORDS = frozenset({
-    'launches', 'launch', 'launched', 'launching',
-    'announces', 'announce', 'announced', 'announcing',
-    'introduces', 'introduce', 'introduced', 'introducing',
-    'releases', 'release', 'released', 'releasing',
-    'unveils', 'unveil', 'unveiled', 'unveiling',
-    'reveals', 'reveal', 'revealed', 'revealing',
-    'builds', 'build', 'built', 'building',
-    'ships', 'ship', 'shipped', 'shipping',
-    'updates', 'updated', 'expands', 'expanded',
-    'acquires', 'acquired', 'raises', 'raised',
-    'beats', 'wins', 'won', 'says', 'said',
-    'shows', 'showed', 'adds', 'added', 'brings', 'brought',
-    'opens', 'opened', 'starts', 'started', 'finds', 'found',
-    'reports', 'reported', 'warns', 'warned', 'plans', 'planned',
-    'cuts', 'drops', 'dropped', 'hits', 'turns', 'runs', 'ran',
-    'helps', 'helped', 'pushes', 'shares', 'shared', 'leads', 'led',
-    'supports', 'enables', 'improves', 'improved', 'reduces', 'reduced',
-    'replaces', 'replaced', 'partners', 'invests', 'files', 'sues',
-    'bans', 'blocks', 'fixes', 'fixed', 'creates', 'created', 'creating',
-    'writes', 'wrote', 'reads', 'sends', 'sent', 'offers', 'delivers',
-    'achieves', 'explores', 'explains', 'compares', 'evaluates',
-    'predicts', 'detects', 'generates', 'automates', 'powers', 'drives',
-    'joins', 'joined', 'signs', 'signed', 'backs', 'funds', 'hires',
-    'merges', 'delays', 'cancels', 'becomes', 'became', 'remains',
-    'confirms', 'denies', 'claims', 'faces', 'boosts', 'sparks',
-    'triggers', 'allows', 'prevents', 'protects', 'upgrades',
-    'scaling', 'training', 'teaching', 'learning', 'using', 'making',
-    'designing', 'testing', 'running', 'understanding', 'exploring',
-    'evaluating', 'comparing', 'improving', 'optimizing', 'securing',
-    'deploying', 'measuring', 'rethinking', 'solving',
+_WEB_TITLE_HEADLINE_VERBS = frozenset({
+    'launches', 'launch', 'launched', 'announces', 'announce', 'announced',
+    'introduces', 'introduce', 'introduced', 'releases', 'release', 'released',
+    'unveils', 'unveil', 'unveiled', 'reveals', 'reveal', 'revealed',
+    'builds', 'build', 'built', 'ships', 'ship', 'shipped',
+    'updates', 'updated', 'acquires', 'acquired', 'raises', 'raised',
+    'beats', 'wins', 'won', 'says', 'said', 'warns', 'warned',
+    'reports', 'reported', 'cuts', 'drops', 'dropped', 'falls', 'fall',
+    'sues', 'sued', 'bans', 'banned', 'fired', 'fires',
     'how', 'why', 'what', 'when', 'where', 'who',
 })
+_HYPHEN_IDENT_RE = re.compile(r'^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)+$')
 _SENTENCE_BREAK_RE = re.compile(r'[。！？；\n]+')
 
 
+def _is_strong_proper_token(token):
+    """Return True when a token carries a strong proper-name/model identifier signal
+    (alphanumeric code like K2/Qwen3, dotted version like 2.0, hyphenated identifier like GLM-5V-Turbo,
+    or internal mixed-case like DeepSeek/OpenAI/ChatGPT; excludes bare integers and ALL-CAPS shouting)."""
+    tok = token.strip('()[]{}')
+    if not tok or not tok.isascii():
+        return False
+    has_alpha = any(ch.isalpha() for ch in tok)
+    has_digit = any(ch.isdigit() for ch in tok)
+    if has_alpha and has_digit:
+        return True
+    if has_digit and _VERSION_NUM.fullmatch(tok):
+        return True
+    if '-' in tok and _HYPHEN_IDENT_RE.fullmatch(tok) and has_alpha:
+        return True
+    if has_alpha and any('a' <= ch <= 'z' for ch in tok) and any('A' <= ch <= 'Z' for ch in tok[1:]):
+        return True
+    return False
+
+
 def is_short_proper_web_title(title):
-    """Short brand/model proper title for web news (e.g. Kimi K2, GLM-5V-Turbo), rejecting headline clauses/verbs."""
+    """Short brand/model proper title for web news (e.g. Kimi K2, GLM-5V-Turbo, Qwen3-Max, DeepSeek).
+
+    Requires 1-3 tokens with at least one structural proper-identifier signal (alphanumeric token, dotted version,
+    hyphenated identifier, or internal mixed-case brand token) so ordinary English short headlines
+    (e.g. Breaking News Today, Stocks Fall Sharply, Elon Musk Fired, Market Update, Big News, War In Ukraine)
+    are never misclassified.
+    """
     if not is_short_proper_title(title):
         return False
     stripped = title.strip()
     raw_tokens = stripped.split()
-    if not (1 <= len(raw_tokens) <= 5):
+    if not (1 <= len(raw_tokens) <= 3):
+        return False
+    if not any(_is_strong_proper_token(tok) for tok in raw_tokens):
         return False
     words = _LATIN_WORD.findall(stripped)
     if not words or len(words) > 5:
         return False
-    if any(w.casefold() in _EN_CLAUSE_WORDS or w.casefold() in _WEB_TITLE_VERB_WORDS for w in words):
+    if any(w.casefold() in _EN_CLAUSE_WORDS or w.casefold() in _WEB_TITLE_HEADLINE_VERBS for w in words):
         return False
     return True
 
@@ -1172,23 +1179,30 @@ def _pre_block_ok(text):
 
 
 def blocks_public_ok(blocks):
-    """Publication-aligned gate for blocks: preserve public_text(blocks_text) and enforce anti-bypass guards for fenced <pre>."""
+    """Publication-aligned gate for blocks: always validate every <pre> block first (fail-closed on any ```
+    or disguised English prose before calling public_text), then preserve public_text(blocks_text) or enforce
+    the >=80 Han non-<pre> prose guard for fenced <pre> projection."""
     if not isinstance(blocks, list) or not blocks:
         return False
+    has_pre = _has_pre_block(blocks)
+    if has_pre:
+        for block in blocks:
+            if isinstance(block, dict) and block.get('type') == 'pre':
+                pre_text = block.get('text')
+                if isinstance(pre_text, str) and '```' in pre_text:
+                    return False
+                if not _pre_block_ok(pre_text):
+                    return False
     plain = blocks_text(blocks)
     if public_text(plain):
         return True
-    if not _has_pre_block(blocks):
+    if not has_pre:
         return False
     non_pre_text = blocks_text([b for b in blocks if isinstance(b, dict) and b.get('type') != 'pre'])
     if not public_text(non_pre_text):
         return False
     if len(_HAN.findall(_URL.sub('', _FENCED_CODE.sub('\n', non_pre_text)))) < _PRE_MIN_NON_PRE_HAN:
         return False
-    for block in blocks:
-        if isinstance(block, dict) and block.get('type') == 'pre':
-            if not _pre_block_ok(block.get('text')):
-                return False
     return public_text(blocks_gate_text(blocks))
 
 

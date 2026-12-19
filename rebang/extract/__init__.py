@@ -609,13 +609,14 @@ _GATE_TITLE_RE = re.compile(
 )
 _GATE_PHRASE_RE = re.compile(
     r'(?:'
-    r'\b(?:sign[\s-]?in|log[\s-]?in)(?:\s+or\s+(?:register|sign[\s-]?up|create an account))?\s+to\s+(?:continue|read|view|access|unlock)\b|'
-    r'\bcreate an account(?:\s+or\s+(?:sign[\s-]?in|log[\s-]?in))?\s+to\s+(?:continue|read|view|access|unlock)\b|'
+    r'\b(?:sign[\s-]?in|log[\s-]?in)(?:\s+or\s+(?:register|sign[\s-]?up|create\s+an?\s+(?:free\s+)?account)|\s+to\s+your\s+account)?\s+to\s+(?:continue|read|view|access|unlock)\b|'
+    r'\bcreate\s+an?\s+(?:free\s+)?account[^\n.!?]{0,30}\bto\s+(?:continue|read|view|access|unlock)\b|'
     r'\bsubscribe\s+to\s+(?:continue|read|unlock)\b|'
     r'\bpaywall\b|'
-    r'登录后(?:即可|可|方可|才能)?(?:阅读|查看|继续|解锁)|'
-    r'登录.{0,6}继续(?:阅读|查看|浏览)?|'
-    r'注册后(?:即可|可|方可|才能)?(?:阅读|查看|继续|解锁)|'
+    r'(?:请)?(?:先)?登录(?:账号|账户)?(?:后|再|以)?(?:即可|可|方可|才能)?(?:查看|阅读|浏览|解锁)(?:全文|更多|完整|剩余|本[文篇]|此[文篇])|'
+    r'登录(?:后|以|再)(?:即可|可|方可|才能)?(?:阅读|查看|继续|解锁)|'
+    r'登录(?:即可|才能|方可|以).{0,4}继续|'
+    r'(?:请)?(?:先)?注册(?:后|再|以)?(?:即可|可|方可|才能)?(?:阅读|查看|浏览|继续|解锁)|'
     r'订阅后(?:即可|可|继续)?阅读|'
     r'开通会员'
     r')',
