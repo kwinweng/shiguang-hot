@@ -19,6 +19,12 @@ from rebang.bloggers.common import blocks_text, html_blocks
 from rebang.cache import save_cache
 from rebang.chinese_news import is_web_news, strip_liberty_citation
 from rebang.contract.finance_table import SOURCE as FINANCE_TABLE_SOURCE, without_invalid_table_metadata
+from rebang.extract.cleaners import (
+    CNA_WIDGETS as _CNA_WIDGETS,
+    NOISE_DATA_COMPONENTS as _NOISE_DATA_COMPONENTS,
+    NOISE_DATA_TESTIDS as _NOISE_DATA_TESTIDS,
+    drop_site_noise as _drop_site_noise,
+)
 from rebang.extract.finance_table import parse_finance_table
 from shiguang.ingest.web import strip_wordpress_rss_footer
 
@@ -102,27 +108,27 @@ def _drop_noise(soup, *, finance_tables=False):
             continue
         if finance_tables and (tag.name in ('table', 'figcaption') or tag.find_parent('table')):
             continue
+        if tag.name in ('html', 'body'):
+            continue
+        # W3-4: exact-equality match only on data-component / data-testid (never substring regex
+        # like NAVY, which could drop legitimate prose containers such as text-block / image-block).
+        data_component = tag.get('data-component')
+        if isinstance(data_component, str) and data_component.strip().lower() in _NOISE_DATA_COMPONENTS:
+            tag.decompose()
+            continue
+        data_testid = tag.get('data-testid')
+        if isinstance(data_testid, str) and data_testid.strip().lower() in _NOISE_DATA_TESTIDS:
+            tag.decompose()
+            continue
         classes = ' '.join(tag.get('class') or [])
         tid = tag.get('id') or ''
         role = tag.get('role') or ''
-        if NAVY.search(f'{classes} {tid} {role}') and tag.name not in ('html', 'body'):
+        if NAVY.search(f'{classes} {tid} {role}'):
             tag.decompose()
 
 
-# The CNA article can carry page widgets alongside the reporting and within its
-# text container. Keep the hero, inline figures and source credit in place.
-_CNA_WIDGETS = (
-    'section.block-ad-entity',
-    'section.block--type-subscription-cta-block',
-    'section.block-field-blocktaxonomy-termcategoryfield-newsletter',
-    'section.cia-widget-block-grid',
-    'section.block-mc-fast-button',
-    'div.google-preferred__button-wrapper',
-    'div.article__read-full-story-wrapper',
-    'div.fast-button__wrapper',
-    '.block-field-blocknodearticlefield-content div.in-article-games',
-    '.block-field-blocknodearticlefield-content div.referenced-card',
-)
+# Site-specific widget cleaning for CNA and other item:840 W3b news publishers lives in
+# rebang/extract/cleaners.py (HTML DOM layer only; never rewrites cached blocks).
 
 
 def _drop_chattymoney_widgets(main):
@@ -193,15 +199,11 @@ def _prepare_ieee_spectrum(work, url=''):
                 img['data-src'] = resolved
 
 
-def _drop_publisher_widgets(work, url):
-    host = urlsplit(url).hostname
-    if host in ('channelnewsasia.com', 'www.channelnewsasia.com'):
-        article = work.select_one('body > article.node--article-content')
-        if article:
-            for widget in article.select(', '.join(_CNA_WIDGETS)):
-                if not widget.decomposed:
-                    widget.decompose()
-    elif host in ('chattymoney.com', 'www.chattymoney.com'):
+def _drop_publisher_widgets(work, url, *, title=''):
+    if _drop_site_noise(work, url, title=title):
+        return
+    host = (urlsplit(url).hostname or '').lower()
+    if host in ('chattymoney.com', 'www.chattymoney.com'):
         main = work.select_one('body > main.cm-single:has(> .entry-content.wp-block-post-content)')
         if main:
             _drop_chattymoney_widgets(main)
@@ -733,8 +735,9 @@ def _extract_html(html, url, *, finance_tables=True):
             raise _PaidPreview
     if root is None:
         return None
+    page_title = soup.title.get_text(' ', strip=True) if soup.title else ''
     work = BeautifulSoup(str(root), 'lxml')
-    _drop_publisher_widgets(work, url or '')
+    _drop_publisher_widgets(work, url or '', title=page_title)
     use_tables = finance_tables and host in ('chattymoney.com', 'www.chattymoney.com')
     _drop_noise(work, finance_tables=use_tables)
     if telegraph:   # 标题、署名（频道名）详情页已单独显示，不在正文里重复

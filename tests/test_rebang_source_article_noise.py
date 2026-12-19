@@ -24,7 +24,7 @@ CNA_RECOMMEND = '<div class="referenced-card"><p>Read another story</p><img src=
 CNA_NOISE = (
     'Advertisement', 'Play the daily puzzle', 'Read another story', 'Sign up for newsletters',
     'Download our app', 'Join our channel', 'Week in Review', 'Also worth reading', 'Open FAST',
-    'Back to FAST', 'Add this source on Google', 'Read the full story',
+    'Back to FAST', 'Add this source on Google', 'Read the full story', 'Source: Wire service',
 )
 CNA_HTML = f"""
 <article class="node node--article-content">
@@ -113,7 +113,6 @@ def test_cna_keeps_editorial_blocks_and_images_in_order():
         {'type': 'img', 'src': 'https://www.channelnewsasia.com/report.jpg'},
         {'type': 'p', 'text': 'A map of the two routes. (Photo: News desk)'},
         {'type': 'p', 'text': CNA_TAIL},
-        {'type': 'p', 'text': 'Source: Wire service'},
     ]
     assert result['body'] == blocks_text(result['blocks'])
 
