@@ -22,7 +22,7 @@ from rebang.chinese_news import (article_blocks_binding, blocks_gate_text, block
                                  is_web_news, native_body, native_summary, native_title, needs_translation, public_text,
                                  summary_only_sources, usable_article_translation, web_language, zh_hint_sources)
 from rebang.contract import ITEMS_SCHEMA, load_channels, source_adapter, telegram_accounts
-from rebang.contract.schema import is_aware_iso, valid_body_blocks
+from rebang.contract.schema import _is_url, is_aware_iso, sanitize_http_url, valid_body_blocks
 from rebang.health_time import observation_time
 from rebang.ingest.adapters import (
     BudgetExhausted,
@@ -78,18 +78,14 @@ def _sha(value):
 
 
 def _http_url(url):
-    return url if re.match(r'https?://[^\s/]+', str(url or '')) else ''
+    return sanitize_http_url(url)
 
 
 def _valid_http(url, schemes=('http', 'https')):
-    """与契约 schema._is_url 同一口径（scheme + 主机名），另外挡住 urlsplit 自己会抛错的地址（如坏 IPv6）。"""
-    if not isinstance(url, str) or not url.strip():
+    """与契约 schema._is_url 严格同一口径（含反斜杠/空白/控制符/端口与主机名检查）。"""
+    if not _is_url(url, allow_empty=False):
         return False
-    try:
-        parts = urlsplit(url.strip())
-        return parts.scheme in schemes and bool(parts.netloc) and bool(parts.hostname)
-    except ValueError:
-        return False
+    return urlsplit(url).scheme in schemes
 
 
 def _image_size(path):
@@ -217,7 +213,7 @@ def _tg_post(source, native_id, title, summary, url, published, now, lang='zh', 
     summary = strip_leading_urls(summary)
     handle = source.get('handle') or source['id']
     info = profile if isinstance(profile, dict) else {}
-    avatar = info.get('avatar') if isinstance(info.get('avatar'), str) and _valid_http(info['avatar']) else None
+    avatar = sanitize_http_url(info.get('avatar')) or None
     blogger = {
         'platform': 'telegram',
         'handle': handle,
@@ -409,11 +405,12 @@ def telegram_items(db_path, media_root, sources, now, floor, tgmeta=None, tgmeta
                         break
                 poster = next((m.get('preview_url') or m['url'] for m in media
                                if m.get('preview_url') or m['type'] == 'image'), None)
+                poster_url = sanitize_http_url(poster) if poster else ''
                 plain_sum = _plain(rest, SUMMARY_CHARS)
                 lang = _detect_tg_lang(title, plain_sum, body, quote=quote)
                 item = _tg_post(cfg, str(msg_id), title, plain_sum,
                                 f'https://t.me/{handle}/{msg_id}', published, now, lang=lang, body=body,
-                                image={'url': poster} if poster and not image_local else None,
+                                image={'url': poster_url} if poster_url and not image_local else None,
                                 image_local=image_local, profile=profile)
                 if quote:
                     item['quote'] = quote
@@ -430,8 +427,9 @@ def telegram_items(db_path, media_root, sources, now, floor, tgmeta=None, tgmeta
                                  error=(f'上次采集：{err}' if ok == 0 and err else None), fetched_at=at)
             if ok in (0, 1):
                 status_row['collection_ok'] = bool(ok)
-            if isinstance(profile.get('avatar'), str) and _valid_http(profile['avatar']):
-                status_row['avatar'] = profile['avatar']
+            profile_avatar = sanitize_http_url(profile.get('avatar'))
+            if profile_avatar:
+                status_row['avatar'] = profile_avatar
             if isinstance(profile.get('avatar_local'), dict) and profile['avatar_local'].get('path'):
                 status_row['avatar_local'] = dict(profile['avatar_local'])
             if isinstance(profile.get('bio'), str) and profile['bio'].strip():
@@ -487,31 +485,26 @@ def _atom_link_bases(xml, feed_url):
         return {}
     if root.tag != _ATOM + 'feed':
         return {}
-    feed_base = _join(feed_url, root.get(_XML_BASE)) if root.get(_XML_BASE) else feed_url
+    root_base = (root.get(_XML_BASE) or '').strip()
+    feed_base = _join(feed_url, root_base) if root_base else feed_url
     out = {}
     for entry in root.findall(_ATOM + 'entry'):
-        entry_base = _join(feed_base, entry.get(_XML_BASE)) if entry.get(_XML_BASE) else feed_base
+        eb = (entry.get(_XML_BASE) or '').strip()
+        entry_base = _join(feed_base, eb) if eb else feed_base
         link = next((l for l in entry.findall(_ATOM + 'link') if l.get('rel', 'alternate') == 'alternate'), None)
         if link is None:
             continue
         href = link.get('href') or ''
-        base = _join(entry_base, link.get(_XML_BASE)) if link.get(_XML_BASE) else entry_base
+        lb = (link.get(_XML_BASE) or '').strip()
+        base = _join(entry_base, lb) if lb else entry_base
         out.setdefault((entry.findtext(_ATOM + 'id') or href, href), base)
     return out
 
 
-def _resolve_link(url, base):
-    """条目链接：绝对 http(s) 原样用；不带协议的相对地址用基准地址补全；带协议却不合格（https:///x、
-    javascript: 等）、补全后仍不合格或没有基准就置空。链接坏了只让这条没有原文链接，条目本身保留。"""
-    url = str(url or '').strip()
-    if not url or _valid_http(url):
-        return url
-    try:
-        relative = not urlsplit(url).scheme
-    except ValueError:
-        relative = False
-    joined = _join(base, url) if base and relative else ''
-    return joined if _valid_http(joined) else ''
+def _resolve_link(url, base, *, schemes=('http', 'https')):
+    """条目/图片链接：绝对 http(s) 清洗后用（保留合法中文/含空白符路径的编码修复）；相对地址按基准补全；
+    带非 http(s) 协议（javascript:/data:/mailto: 等）、含控制符/反斜杠、补全后仍不合格或无基准均置空。"""
+    return sanitize_http_url(url, base or '', schemes=schemes)
 
 
 def _extract_feed_blocks(raw_html, *, base_url=''):
@@ -598,15 +591,21 @@ def parse_feed(xml, feed_url=None, *, use_content_encoded=False, fallback_date=N
         base = bases.get((e['id'] or raw, raw), feed_url)
         ts = _iso(e['ts']) if e['ts'] is not None else None
         resolved_url = _resolve_link(raw, base)
+        img_base = resolved_url or base
+        image = next(
+            (img for u in (e.get('images') or []) if (img := _resolve_link(u, img_base, schemes=('https',)))),
+            None,
+        )
         entry = {'id': e['id'] or _sha(raw or e['title']), 'ts': ts, 'title': e['title'] or '',
                  'summary': e['body'] or '', 'url': resolved_url,
-                 'image': next((u for u in e.get('images') or [] if _valid_http(u, ('https',))), None),
+                 'image': image,
                  'published_at_verified': e.get('published_at_verified', False),
                  'feed_attribution': e.get('feed_attribution', True)}
         if e.get('needs_date_fallback'):
             entry['needs_date_fallback'] = True
         if provides_blocks:
-            blocks, paid_preview = _extract_feed_blocks(e.get('raw_html'), base_url=resolved_url)
+            blocks_base = resolved_url or sanitize_http_url(base or '')
+            blocks, paid_preview = _extract_feed_blocks(e.get('raw_html'), base_url=blocks_base)
             if paid_preview:
                 entry['paid_preview'] = True
             elif blocks:
@@ -928,9 +927,10 @@ def remote_items(sources, now, floor, *, fetch, cache, http_get, sleep=time.slee
                 # Fallback when provides_blocks failed validation/cap: keep body at summary length
                 # so regular page extraction can still run instead of getting stuck at >= HAVE_BODY_CHARS.
                 body = _plain(full, SUMMARY_CHARS)
-            # 图片地址坏了（缺主机名等）只丢图、条目保留；旧缓存里的坏图同样在这里挡掉
+            # 图片地址坏了（缺主机名、控制符等）只丢图、条目保留；旧缓存里的坏图同样在这里挡掉
             fresh = published >= now - timedelta(days=MEDIA_DAYS)
-            image = {'url': e['image']} if fresh and _valid_http(e.get('image')) else None
+            img_url = _resolve_link(e.get('image'), None) if fresh else ''
+            image = {'url': img_url} if img_url else None
             native = e['id'] if adapter == 'github_trending' else str(e.get('id') or _sha(e.get('url') or title))
             item = _news(cfg, channel, native, title, _plain(full, SUMMARY_CHARS), link, published, now,
                          lang=lang, body=body, image=image)
@@ -945,7 +945,7 @@ def remote_items(sources, now, floor, *, fetch, cache, http_get, sleep=time.slee
             elif e.get('paid_preview') is True:
                 item['web_body_source'] = 'paid_preview'
                 item[SKIP_EXTRACTION_KEY] = True
-            elif e.get('blocks'):
+            elif e.get('blocks') and valid_body_blocks(e['blocks']):
                 apply_self_bodied_blocks(item, e['blocks'])
             if date_still_pending:
                 item['_needs_date_fallback'] = True

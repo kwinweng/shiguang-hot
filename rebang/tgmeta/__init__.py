@@ -15,6 +15,8 @@ from pathlib import Path
 
 from bs4 import BeautifulSoup
 
+from rebang.contract.schema import sanitize_http_url
+
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_STORE = ROOT / 'var' / 'rebang' / 'cache' / 'tgmeta.json'
 BEIJING = timezone(timedelta(hours=8))
@@ -85,10 +87,10 @@ def _media_url(node):
     if node is None:
         return ''
     match = re.search(r"background-image\s*:\s*url\(\s*(['\"]?)(.*?)\1\s*\)", node.get('style', ''), re.I)
-    url = node.get('src') or (match[2] if match else '')
+    url = (node.get('src') or (match[2] if match else '')).strip()
     if url.startswith('//'):
         url = 'https:' + url
-    return url if re.match(r'https://[^\s/]+/', url) else ''
+    return sanitize_http_url(url, schemes=('https',))
 
 
 def _media(msg):
@@ -124,8 +126,8 @@ def parse_channel_info(html):
     avatar = _media_url(img)
     if not avatar:
         og = soup.select_one('meta[property="og:image"][content]')
-        cand = (og.get('content') or '').strip() if og else ''
-        if re.match(r'https://[^\s/]+/', cand) and 'telegram.org/img/' not in cand:
+        cand = sanitize_http_url(og.get('content') or '', schemes=('https',)) if og else ''
+        if cand and 'telegram.org/img/' not in cand:
             avatar = cand
     if avatar:
         out['avatar'] = avatar
@@ -190,14 +192,14 @@ def parse_page(html):
             if not name:   # 名字为空时用页面上的作者名（如「Linghao Zhang」），仍是 t.me 页面原文
                 author = fwd.select_one('.tgme_widget_message_forwarded_from_author')
                 name = author.get_text(' ', strip=True) if author else ''
-            meta['forward'] = {'name': name, 'url': link['href'] if link and link.get('href', '').startswith('https://') else ''}
+            meta['forward'] = {'name': name, 'url': sanitize_http_url(link.get('href', ''), schemes=('https',)) if link else ''}
         reply = msg.select_one('.tgme_widget_message_reply')
         if reply:
             author = reply.select_one('.tgme_widget_message_author_name')
             meta['reply'] = {
                 'name': author.get_text(' ', strip=True) if author else '',
                 'text': _text(reply.select_one('.js-message_reply_text, .tgme_widget_message_text')),
-                'url': reply.get('href', '') if reply.get('href', '').startswith('https://') else '',
+                'url': sanitize_http_url(reply.get('href', ''), schemes=('https',)),
             }
         reactions = _reactions(msg)
         if reactions:
@@ -397,6 +399,22 @@ def refresh(channels, now=None, store=None, get=_get, days=14, sleep=0.25, log=N
     return store, stats
 
 
+def _sanitize_tg_media(raw_media):
+    out = []
+    for entry in raw_media or ():
+        if not isinstance(entry, dict) or entry.get('type') not in ('image', 'video'):
+            continue
+        url = sanitize_http_url(entry.get('url'))
+        if not url:
+            continue
+        cleaned = {'type': entry['type'], 'url': url}
+        preview = sanitize_http_url(entry.get('preview_url'))
+        if preview:
+            cleaned['preview_url'] = preview
+        out.append(cleaned)
+    return out
+
+
 def merge_meta(meta):
     """tgmeta 一条 → 条目上要加/改的字段：own_text（频道自己的话）、quote、tg。拿不到的不写。"""
     if not meta:
@@ -405,12 +423,20 @@ def merge_meta(meta):
     if meta.get('forward'):
         f = meta['forward']
         # 转发：消息正文就是原帖原文，频道自己没写话
-        out['quote'] = {'kind': 'forward', 'source_name': f.get('name') or '', 'url': f.get('url') or '', 'text': meta.get('text', '')}
+        out['quote'] = {'kind': 'forward', 'source_name': f.get('name') or '',
+                        'url': sanitize_http_url(f.get('url')), 'text': meta.get('text', '')}
         out['own_text'] = ''
     elif meta.get('reply'):
         r = meta['reply']
-        out['quote'] = {'kind': 'reply', 'source_name': r.get('name') or '', 'url': r.get('url') or '', 'text': r.get('text') or ''}
-    tg = {key: meta[key] for key in ('media', 'video_unavailable') if key in meta}
+        out['quote'] = {'kind': 'reply', 'source_name': r.get('name') or '',
+                        'url': sanitize_http_url(r.get('url')), 'text': r.get('text') or ''}
+    tg = {}
+    if 'media' in meta:
+        cleaned_media = _sanitize_tg_media(meta['media'])
+        if cleaned_media:
+            tg['media'] = cleaned_media
+    if 'video_unavailable' in meta:
+        tg['video_unavailable'] = meta['video_unavailable']
     if meta.get('views') is not None:
         tg['views'] = meta['views']
         tg['views_label'] = meta.get('views_label') or str(meta['views'])

@@ -19,6 +19,7 @@ from rebang.bloggers.common import blocks_text, html_blocks
 from rebang.cache import save_cache
 from rebang.chinese_news import is_web_news, strip_liberty_citation
 from rebang.contract.finance_table import SOURCE as FINANCE_TABLE_SOURCE, without_invalid_table_metadata
+from rebang.contract.schema import _is_url
 from rebang.extract.cleaners import (
     CNA_WIDGETS as _CNA_WIDGETS,
     NOISE_DATA_COMPONENTS as _NOISE_DATA_COMPONENTS,
@@ -829,8 +830,14 @@ def _apply_hit(item, hit):
     if blocks:
         if _looks_like_read_time_pseudo_blocks(blocks):
             return False
+        sanitized = [
+            b for b in blocks
+            if not (isinstance(b, dict) and b.get('type') == 'img' and not _is_url(b.get('src', ''), allow_empty=False))
+        ]
+        dropped_bad_img = len(sanitized) != len(blocks)
+        blocks = sanitized
         cleaned_blocks, changed = _clean_extracted_blocks(blocks)
-        if changed:
+        if changed or dropped_bad_img:
             blocks = cleaned_blocks
             body = blocks_text(blocks).strip()
         else:
