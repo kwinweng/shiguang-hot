@@ -338,10 +338,11 @@ class ReadingPrB3BrowserTests(unittest.TestCase):
                 page = self._open(width, scheme=scheme)
                 self._open_blogger_tab(page)
                 page.locator('#blRows .b-title', has_text='周刊长文 A').click()
-                page.wait_for_selector('#articleView.on #artToc:not([hidden]) #tocBtn')
+                page.wait_for_selector('#articleView.on #btnArtToc:not([hidden])')
 
                 # 先设为最小档 15px
-                page.locator('#dFont').click()
+                aa_btn = '#btnArtAa' if width >= 768 else '#dFont'
+                page.locator(aa_btn).click()
                 page.wait_for_selector('#aaPopover.on #aaFontDec')
                 for _ in range(8):
                     if page.locator('#aaFontDec').is_disabled():
@@ -366,7 +367,7 @@ class ReadingPrB3BrowserTests(unittest.TestCase):
                 self.assertEqual(before['index'], target_meta['blockIndex'])
 
                 # 改字号至最大档 22px 后退出重开，确认重排后总高大幅增大但仍落回同一块
-                page.locator('#dFont').click()
+                page.locator(aa_btn).click()
                 page.wait_for_selector('#aaPopover.on #aaFontInc')
                 for _ in range(10):
                     if page.locator('#aaFontInc').is_disabled():
@@ -378,7 +379,7 @@ class ReadingPrB3BrowserTests(unittest.TestCase):
                 page.locator('#articleView').wait_for(state='hidden')
 
                 page.locator('#blRows .b-title', has_text='周刊长文 A').click()
-                page.wait_for_selector('#articleView.on #artToc:not([hidden]) #tocBtn')
+                page.wait_for_selector('#articleView.on #btnArtToc:not([hidden])')
                 page.wait_for_timeout(150)
 
                 after = self._first_visible_block_info(page)
@@ -477,9 +478,10 @@ class ReadingPrB3BrowserTests(unittest.TestCase):
         page.locator('#articleView').wait_for(state='hidden')
         self.assertIn('blog-prb3:1', self._read_store(page) or {})
 
-        # 打开「周刊长文 A」，滚到第 8 块后点底部「下一条」按钮 step(1) 切到「周刊长文 B」
+        # 打开「周刊长文 A」，待首图解码定高后滚到第 8 块再点底部「下一条」按钮 step(1) 切到「周刊长文 B」
         page.locator('#blRows .b-title', has_text='周刊长文 A').click()
         page.wait_for_selector('#articleView.on #articleBody [data-blocks]')
+        page.wait_for_function("() => { const im = document.querySelector('#articleBody .b-img img'); return !im || im.complete; }")
         self._scroll_to_block(page, 8)
         page.locator('#dBar [data-nav="1"]').click()
         page.locator('#articleBody .b-title', has_text='周刊长文 B').wait_for()
@@ -690,10 +692,10 @@ class ReadingPrB3BrowserTests(unittest.TestCase):
         page.locator('#btnBack').click()
         page.locator('#articleView').wait_for(state='hidden')
 
-        # 8c. PR-A（6 钮底栏 + 破图定高占位）/ PR-B1（博客全重叠宫格去重 + 灯箱排除破图）/ PR-B2（右下角目录）全链路零回归
+        # 8c. PR-A（底栏 + 破图定高占位）/ PR-B1（博客全重叠宫格去重 + 灯箱排除破图）/ PR-B2（顶栏目录）全链路零回归
         page.locator('#blRows .b-title', has_text='周刊长文 A').click()
-        page.wait_for_selector('#articleView.on #artToc:not([hidden]) #tocBtn')
-        self.assertEqual(page.locator('#dBar button').count(), 6, 'PR-A 6 钮底栏零回归')
+        page.wait_for_selector('#articleView.on #btnArtToc:not([hidden])')
+        self.assertEqual(page.locator('#dBar button').count(), 6, 'PR-A 6 钮底栏 DOM 零回归')
         self.assertEqual(page.locator('#articleBody .media-grid').count(), 0, 'PR-B1 博客宫格去重零回归')
         # 滚动到含破图 prb3-fig-2.svg 的容器（容器恒可见，避免 404 瞬间隐藏 img 导致的竞态）
         page.locator('#articleBody .b-img:has(img[src*="prb3-fig-2.svg"])').scroll_into_view_if_needed()
@@ -707,7 +709,7 @@ class ReadingPrB3BrowserTests(unittest.TestCase):
         page.keyboard.press('Escape')
         page.wait_for_selector('#zoomView.on', state='detached')
         # 目录跳转正常
-        page.locator('#tocBtn').click()
+        page.locator('#btnArtToc').click()
         page.wait_for_selector('#tocPanel:not([hidden])')
         page.locator('#tocList button[data-toc-i="4"]').click()
         page.wait_for_selector('#tocPanel', state='hidden')

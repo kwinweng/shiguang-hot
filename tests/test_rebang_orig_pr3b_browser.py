@@ -462,9 +462,10 @@ class OnDemandOrigPr3bBrowserTests(unittest.TestCase):
         self.assertEqual(box.locator('.orig-blocks ul li').count(), 2)
         self.assertEqual(box.locator('.orig-blocks ol li').count(), 2)
         self.assertEqual(box.locator('.orig-blocks pre').count(), 1)
-        # 主中文 [data-blocks] 必须完整保留
+        # Wave 1 纯原文切换：主中文 [data-blocks] 视觉隐藏但 DOM 完整保留（切回中文即恢复）
         main_blocks = page.locator('#articleBody > .art-blocks[data-blocks]')
-        self.assertIn('一、架构设计与默认零请求', main_blocks.inner_text())
+        self.assertTrue(main_blocks.is_hidden(), '原文态应隐藏中文正文，不再双倍叠放')
+        self.assertIn('一、架构设计与默认零请求', main_blocks.text_content())
         self.assertEqual(main_blocks.locator('.b-img img').count(), 2)
 
         # 形态 2：无 texts 纯 body（多段换行）
@@ -659,7 +660,7 @@ class OnDemandOrigPr3bBrowserTests(unittest.TestCase):
     def test_rt7_toc_lightbox_and_read_pos_zero_interference(self):
         page, _, _ = self._open(1440, 900)
         page.locator('.feed-row[data-id="bbc-world:pr3b-long-blocks"]').click()
-        page.locator('#articleView.on #artToc:not([hidden]) #tocBtn').wait_for()
+        page.locator('#articleView.on #btnArtToc:not([hidden])').wait_for()
 
         # 先滚动中文长文落盘块级阅读位置
         page.evaluate('() => { const b = document.querySelector("#articleBody"); b.scrollTop = 620; b.dispatchEvent(new Event("scroll")); }')
@@ -686,7 +687,7 @@ class OnDemandOrigPr3bBrowserTests(unittest.TestCase):
         self.assertGreater(restored_top, 550, '切回中文应恢复切原文前的中文阅读位置')
 
         # 长文目录只收录主中文标题，零英文原文标题渗入，跳转正常
-        page.locator('#tocBtn').click()
+        page.locator('#btnArtToc').click()
         page.locator('#tocPanel:not([hidden])').wait_for()
         toc_texts = page.locator('#tocList .toc-item').all_inner_texts()
         self.assertEqual(len(toc_texts), 3)

@@ -256,12 +256,13 @@ class DailyBriefBrowserTests(unittest.TestCase):
         page.wait_for_selector('#view-brief.on .overview-card')
         self.assertIn('2026-12-04', page.locator('#ovText').inner_text())
         self.assertTrue(page.locator('#top').is_visible())
-        # 简报吸顶头位于中栏内，不横穿、不遮住左栏导航树
+        # 桌面端每日简报铺满右主读区（Wave 1），不横穿、不遮住左栏导航树，且无横向溢出
         nav, head = page.locator('#paneNav').bounding_box(), page.locator('.brief-top').bounding_box()
         self.assertGreaterEqual(head['x'], nav['x'] + nav['width'] - 1)
-        self.assertLessEqual(head['width'], 425)
+        self.assertGreaterEqual(head['width'], 600)
+        self.assertLessEqual(head['x'] + head['width'], 1281)
         self.assertTrue(page.locator('.desk-nav [data-desk-view="brief"]').evaluate("e => e.classList.contains('on')"))
-        self.assertLessEqual(page.locator('#view-brief .brief-main').evaluate('e => e.getBoundingClientRect().width'), 781)
+        self.assertLessEqual(page.locator('#view-brief .brief-main').evaluate('e => e.getBoundingClientRect().width'), 861)
 
     def test_missing_brief_index_degrades_silently_on_home(self):
         page = self._new_page(self.normal_out)

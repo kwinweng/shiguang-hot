@@ -101,10 +101,12 @@ test('PR-2 评论触发入口与 1B-2 热评高亮条契约：显式热评展示
   assert.match(L.postRowHTML(tgNoCmt, '电报'), /class="act-btn act-reply" data-open-comments/);
 });
 
-test('PR-1 两项非阻断收口：favorites.js 空态/说明文案提及卡片右下角收藏按钮，且取消收藏触发回调同步', () => {
+test('PR-1 两项非阻断收口：favorites.js 空态/说明文案准确引导（不误导点不存在的卡片右下角星星），且取消收藏触发回调同步', () => {
   assert.equal(Favorites.EMPTY_TITLE, '还没有收藏');
-  assert.match(Favorites.EMPTY_TEXT, /卡片右下角收藏按钮/);
-  assert.match(Favorites.DEVICE_NOTE, /卡片右下角收藏按钮/);
+  assert.doesNotMatch(Favorites.EMPTY_TEXT, /卡片右下角收藏按钮/);
+  assert.doesNotMatch(Favorites.DEVICE_NOTE, /卡片右下角收藏按钮/);
+  assert.match(Favorites.EMPTY_TEXT, /收藏按钮/);
+  assert.match(Favorites.DEVICE_NOTE, /收藏按钮/);
   assert.match(Favorites.DEVICE_NOTE, /换手机或清理数据会消失/);
   assert.match(appJs, /onFavoritesChange:\s*\(\)\s*=>\s*\{\s*syncCardFavs\(\)/);
   assert.match(appJs, /if \(name === 'channels'\) \{[^}]*syncCardFavs\(\)/);

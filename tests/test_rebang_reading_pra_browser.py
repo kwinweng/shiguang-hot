@@ -276,7 +276,7 @@ class ReadingPrABrowserTests(unittest.TestCase):
                       const sep = document.querySelector('#dBarSep');
                       const sepR = sep.getBoundingClientRect();
                       const order = btns.map(b => b.dataset.nav ? `nav:${b.dataset.nav}` : b.id);
-                      const hits = btns.map(b => {
+                      const hits = btns.filter(b => b.offsetParent !== null).map(b => {
                         const r = b.getBoundingClientRect();
                         const a = getComputedStyle(b, '::after');
                         return {
@@ -297,6 +297,7 @@ class ReadingPrABrowserTests(unittest.TestCase):
                         dockSolidBg: getComputedStyle(dock).backgroundColor,
                         dockBorderTop: getComputedStyle(dock).borderTopWidth,
                         hits,
+                        cmtHidden: document.querySelector('#dCmt').hidden,
                         leftDelta: Math.abs(barR.left - contentLeft),
                         rightDelta: Math.abs(barR.right - contentRight),
                         prevDisabled: btns[0].disabled,
@@ -304,20 +305,25 @@ class ReadingPrABrowserTests(unittest.TestCase):
                       };
                     }''')
                     self.assertEqual(meta['order'], ['nav:-1', 'nav:1', 'dFont', 'dFav', 'dShare', 'dCmt'])
-                    self.assertTrue(meta['sepBetweenNavAndFont'], '1px 细竖线位于翻篇钮与 Aa 之间')
-                    self.assertEqual(meta['barH'], 52)
+                    self.assertTrue(meta['cmtHidden'], '无评论文章隐藏空评论按钮')
+                    if width < 768:
+                        self.assertTrue(meta['sepBetweenNavAndFont'], '移动端 1px 细竖线位于翻篇钮与 Aa 之间')
+                        self.assertEqual(meta['barH'], 52)
+                    else:
+                        self.assertEqual(meta['barH'], 46)
                     self.assertEqual(meta['barRadius'], '16px')
                     self.assertEqual(meta['dockBorderTop'], '1px')
                     self.assertNotEqual(meta['dockSolidBg'], 'rgba(0, 0, 0, 0)')
                     self.assertTrue(meta['prevDisabled'], '首篇上一条禁用')
                     self.assertFalse(meta['nextDisabled'], '首篇下一条可用')
+                    self.assertGreaterEqual(len(meta['hits']), 2)
                     for h in meta['hits']:
                         self.assertGreaterEqual(h['hitW'], 44, h)
                         self.assertGreaterEqual(h['hitH'], 44, h)
                         self.assertTrue(h['label'], h)
                     if width == 1440:
                         self.assertLessEqual(abs(meta['leftDelta'] - meta['rightDelta']), 2.0, '桌面端 .d-bar 在右栏书页中居中对称')
-                        self.assertTrue(552 <= meta['barW'] <= 558, f'桌面端 .d-bar 宽度应约 556px，实际 {meta["barW"]}')
+                        self.assertGreaterEqual(meta['barW'], 96, f'桌面端紧凑 .d-bar 宽度异常: {meta["barW"]}')
 
                     # 顶 / 中 / 底三个滚动位置硬断言：正文所有文本行矩形与图片矩形与 .d-dock/.d-bar/翻篇钮零相交，栏底零透字
                     for pos in ('top', 'mid', 'bot'):

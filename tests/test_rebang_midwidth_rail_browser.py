@@ -205,16 +205,22 @@ class MidwidthRailAndPaneSyncBrowserTests(unittest.TestCase):
                 self.assertAlmostEqual(rail_box['width'], 56, delta=2)
 
                 btns = rail.locator('.rail-btn')
-                self.assertEqual(btns.count(), 5)
-                labels = [btns.nth(i).get_attribute('aria-label') for i in range(5)]
-                self.assertEqual(labels, ['简报', '资讯', '博主', '收藏', '订阅'])
-                for i in range(5):
+                self.assertEqual(btns.count(), 6)
+                labels = [btns.nth(i).get_attribute('aria-label') for i in range(6)]
+                self.assertEqual(labels, ['简报', '资讯', '博主', '热搜榜', '收藏', '订阅'])
+                for i in range(6):
                     box = btns.nth(i).bounding_box()
                     self.assertGreaterEqual(box['width'], 44, f'{labels[i]} 宽不足 44px')
                     self.assertGreaterEqual(box['height'], 44, f'{labels[i]} 高不足 44px')
 
                 self.assertEqual(rail.locator('[data-rail-view="channels"]').get_attribute('aria-current'), 'page')
                 self.assertTrue(page.locator('#chBar').is_visible())
+                self.assertLessEqual(page.evaluate('document.documentElement.scrollWidth'), width)
+
+                # 一键切热搜榜：导轨高亮同步、0 横向溢出
+                rail.locator('[data-rail-view="hot"]').click()
+                self.assertEqual(rail.locator('[data-rail-view="hot"]').get_attribute('aria-current'), 'page')
+                self.assertEqual(rail.locator('[data-rail-view="channels"]').get_attribute('aria-current'), 'false')
                 self.assertLessEqual(page.evaluate('document.documentElement.scrollWidth'), width)
 
                 # 一键切博主：#platChips 恢复可见，导轨高亮同步，整页 0 横向溢出

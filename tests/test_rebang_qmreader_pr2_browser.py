@@ -690,16 +690,16 @@ class QMReaderPR2BrowserTests(unittest.TestCase):
     def test_rt3_escape_layered_priority_order(self):
         page, errors, _ = self._open(1440, 900)
         page.locator('.ch-sec[data-ch="current"] .feed-row').first.click()
-        page.locator('#articleView.on #artToc:not([hidden]) #tocBtn').wait_for()
+        page.locator('#articleView.on #btnArtToc:not([hidden])').wait_for()
 
         # 1. 进入沉浸阅读 + 展开长文目录 + 打开 Aa 浮层
         page.keyboard.press('i')
         self.assertTrue(page.locator('#app').evaluate('el => el.classList.contains("is-immersive")'))
-        page.locator('#tocBtn').click()
+        page.locator('#btnArtToc').click()
         page.locator('#tocPanel:not([hidden])').wait_for()
         # 打开 Aa 时会先收起目录，这里我们验证各独立叠加栈的 Esc 顺序：
         # 栈 A：沉浸阅读 + 长文目录 + 搜索（via Cmd/Ctrl+K）
-        page.locator('#tocBtn').click() if page.locator('#tocPanel').is_hidden() else None
+        page.locator('#btnArtToc').click() if page.locator('#tocPanel').is_hidden() else None
         page.locator('#tocPanel:not([hidden])').wait_for()
         # 模拟同时存在：打开搜索（退出沉浸下或快捷键）、灯箱、更多菜单
         # 先验证 沉浸阅读 + 长文目录：Esc 1 关目录（仍沉浸），Esc 2 退沉浸（文章仍开）
@@ -872,7 +872,7 @@ class QMReaderPR2BrowserTests(unittest.TestCase):
         page, errors, external_reqs = self._open(1440, 900)
         # 1. 打开首篇长文：验证标题、原文副标题、真实阅读时长/字数、合法站内中文/原文切换、折叠长文目录
         page.locator('.ch-sec[data-ch="current"] .feed-row').first.click()
-        page.locator('#articleView.on #artToc:not([hidden]) #tocBtn').wait_for()
+        page.locator('#articleView.on #btnArtToc:not([hidden])').wait_for()
         self.assertIn('How Book-Grade Typography Scales', page.locator('#articleBody .art-sub').inner_text())
         self.assertRegex(page.locator('#articleBody .d-meta .tm').inner_text(), r'约 \d+ 分钟 · \d{1,3}(?:,\d{3})* 字')
         self.assertTrue(page.locator('#artLangToggle').is_visible())
@@ -882,7 +882,7 @@ class QMReaderPR2BrowserTests(unittest.TestCase):
         self.assertFalse(page.locator('#articleBody [data-art-orig-box]').evaluate('el => el.classList.contains("on")'))
 
         # 2. 长文目录跳转 + 块级阅读位置记忆落盘与刷新恢复
-        page.locator('#tocBtn').click()
+        page.locator('#btnArtToc').click()
         page.locator('#tocPanel:not([hidden])').wait_for()
         page.locator('#tocList .toc-item').nth(1).click()
         page.locator('#tocPanel').wait_for(state='hidden')

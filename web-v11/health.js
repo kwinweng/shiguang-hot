@@ -10,7 +10,7 @@
   const ADVICE = {
     login_expired: '更新 Cookie 或扫码重新登录。',
     failed: '等下轮重试，若仍失败则检查采集。',
-    stale: '检查来源更新，X 请检查原始转储。',
+    stale: '检查来源更新，推特请检查原始转储。',
     empty: '最近 14 天没有稿件。',
     not_configured: '来源或账号需要时再接入。',
     unknown: '请核对最近一次采集状态。',
@@ -159,8 +159,8 @@
     empty: '无新稿', not_configured: '未配置', unknown: '状态未知', disabled: '已停用'};
   // 排序：需处理（登录失效、取不到）→ 变慢（断更）→ 其他 → 正常
   const SUB_RANK = {login_expired: 0, failed: 1, unavailable: 1, stale: 2, empty: 3, not_configured: 3, unknown: 3, disabled: 4, ok: 5};
-  const SUB_FILTERS = ['all', 'issue', 'ok'];
-  const isIssue = status => status !== 'ok' && status !== 'disabled';
+  const SUB_FILTERS = ['all', 'issue', 'empty', 'ok', 'disabled'];
+  const isIssue = status => status !== 'ok' && status !== 'disabled' && status !== 'empty';
   const subFilterKey = filter => SUB_FILTERS.includes(filter) ? filter : 'all';
   const subTone = status => status === 'unavailable' ? 'bad' : toneOf(status);
   const isBloggerPlatform = row => row && (row.group === '博主' || Array.isArray(row.accounts));
@@ -249,7 +249,9 @@
     return {
       all: all.length,
       issue: all.filter(r => isIssue(r.status)).length,
+      empty: all.filter(r => r.status === 'empty').length,
       ok: all.filter(r => r.status === 'ok').length,
+      disabled: all.filter(r => r.status === 'disabled').length,
     };
   }
 
@@ -258,8 +260,10 @@
     const pills = [
       ['all', '全部', counts.all],
       ['issue', '异常·断更', counts.issue],
-      ['ok', '正常', counts.ok],
     ];
+    if (counts.empty > 0) pills.push(['empty', '无新稿', counts.empty]);
+    pills.push(['ok', '正常', counts.ok]);
+    if (counts.disabled > 0) pills.push(['disabled', '已停用', counts.disabled]);
     return `<div class="sub-filters" role="group" aria-label="按订阅状态筛选">${pills.map(([key, label, count]) =>
       `<button type="button" class="sub-filter" data-sub-filter="${key}"${key === 'issue' && count > 0 ? ' data-has-issues="true"' : ''} aria-pressed="${key === cur}">${label} <span class="sub-filter-count">${count}</span></button>`
     ).join('')}</div>`;
@@ -271,12 +275,13 @@
 
   function subscriptionGroupsHTML({sources, bloggers, damaged}, now, stale, {filter = 'all', query = ''} = {}) {
     const counts = subscriptionCounts({sources, bloggers});
+    const hasQuery = Boolean(String(query || '').trim());
     const warn = [damaged ? '部分数据缺损。' : '', stale ? '这份状态不是最新的，可能和现在不一致。' : ''].filter(Boolean)
       .map(t => `<p class="health-data-warning" role="status">${t}</p>`).join('');
     return `${warn}
       <div class="search-bar sub-search-bar">
         <input id="subQuery" aria-label="搜索来源或博主" placeholder="搜索来源或博主" autocomplete="off" spellcheck="false">
-        <button type="button" class="cancel" id="subClear">清除</button>
+        <button type="button" class="cancel" id="subClear"${hasQuery ? '' : ' hidden'}>清除</button>
       </div>
       ${subFiltersHTML(counts, filter)}
       <div id="subResults">${subscriptionListHTML({sources, bloggers}, now, query, filter)}</div>`;
@@ -286,7 +291,9 @@
     const mode = subFilterKey(filter);
     const term = String(query || '').trim().toLowerCase();
     const matchStatus = mode === 'issue' ? row => isIssue(row.status)
+      : mode === 'empty' ? row => row.status === 'empty'
       : mode === 'ok' ? row => row.status === 'ok'
+      : mode === 'disabled' ? row => row.status === 'disabled'
       : () => true;
     const matchTerm = term ? row => row.name.toLowerCase().includes(term) : () => true;
     const match = row => matchStatus(row) && matchTerm(row);
@@ -308,7 +315,9 @@
     }
     const emptyFor = kind => term ? `没有匹配的${kind}。`
       : mode === 'issue' ? `没有异常或断更的${kind}。`
+      : mode === 'empty' ? `没有无新稿的${kind}。`
       : mode === 'ok' ? `没有正常的${kind}。`
+      : mode === 'disabled' ? `没有已停用的${kind}。`
       : `还没有订阅${kind}。`;
     return subGroupHTML('sources', '订阅的来源', sources, now, emptyFor('来源')) +
       subGroupHTML('bloggers', '订阅的博主', bloggers, now, emptyFor('博主'));
