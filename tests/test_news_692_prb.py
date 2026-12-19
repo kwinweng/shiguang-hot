@@ -237,7 +237,7 @@ def test_weread_error_classification_matrix_and_health_reasons(
     env = blogger_run.run(('wechat',), http=dummy_http, now=NOW, opts=opts, sleep=lambda _: None)
     assert validate_items_envelope(env) == []
     wechat_plat = next(p for p in env['platforms'] if p['id'] == 'wechat')
-    row = next(a for a in wechat_plat['accounts'] if a['handle'] == 'MacTalk')
+    row = next(a for a in wechat_plat['accounts'] if a['handle'] == '独立开发变现周刊')
     assert row['status'] == expected_status
     assert row['error'] == expected_error
     if weread_code not in ('login_expired', 'book_not_found'):
@@ -246,7 +246,7 @@ def test_weread_error_classification_matrix_and_health_reasons(
     snapshot = build_health([('bloggers.json', env)], env['items'], NOW)
     assert snapshot['schema'] == HEALTH_SCHEMA
     h_wechat = next(r for r in snapshot['sources'] if r['id'] == 'wechat')
-    h_row = next(a for a in h_wechat['accounts'] if a['id'] == 'wechat-MacTalk')
+    h_row = next(a for a in h_wechat['accounts'] if a['id'] == 'wechat-独立开发变现周刊')
     assert h_row['status'] == expected_health_status
     assert h_row['reason'] == expected_reason_sub
     # 不向公开 health.json 泄漏 detail 或原始 http 码

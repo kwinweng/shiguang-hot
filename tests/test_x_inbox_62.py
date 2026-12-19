@@ -19,17 +19,19 @@ NOW = datetime(2026, 12, 1, 3, 50, tzinfo=timezone.utc)
 X = next(p for p in load_bloggers()['platforms'] if p['id'] == 'x')
 ALL = [a['handle'] for a in X['accounts']]
 FIRST_16 = ALL[:16]
-NEW = ALL[16:]
+NEW_46 = ALL[16:62]
+ADDED_7 = ['bcherny', 'steipete', 'karrisaarinen', 'emilkowalski_', 'randyloop', 'dylan522p', 'charliebilello']
 FIXTURE = Path(__file__).parent / 'fixtures' / 'rebang' / 'bloggers' / 'x_inbox_v1'
 AVATAR = 'https://pbs.twimg.com/profile_images/1/abc_normal.jpg'
 
-# 上游 downstream-change-62.md 的原样名单（大小写以上游为准）
+# 上游原有 62 号 + item:851 PR-D 新增 7 号 = 69 号名单
 UPSTREAM_62 = '''karpathy simonw swyx emollick AndrewYNg sama lennysan paulg levelsio dotey op7418 vista8 Gorden_Sun
 tualatrix lxfater turingou Khazix0918 yetone waylybaye Saccc_c Pluvio9yte HiTw93 gkxspace lifesinger Barret_China
 canghe lijigang FuSheng_0306 oran_ge chunxiangai AlchainHust AI_Jasonyu huangyun_122 CuiMao xiaohu liyue_ai
 AYi_AInotes dontbesilent yihui_indie fankaishuoai miles_mazy MaxForAI howie_serious turingbook bozhou_ai PandaTalk8
 yangyi berryxia jinchenma_ai wadezone ZHO_ZHO_ZHO wshuyi 0xlangeai gengdaJ luoleiorg tianyi starzq tspy ma_zhenyuan
 Eejoylove rwayne xingjia520'''.split()
+UPSTREAM_69 = UPSTREAM_62 + ADDED_7
 
 
 def post(pid, handle, minute=0, **extra):
@@ -60,17 +62,18 @@ def _patch_x_accounts(monkeypatch, accounts):
 
 
 def test_roster_matches_upstream_list_and_retires_legacy_handles():
-    assert ALL == UPSTREAM_62
-    assert len(ALL) == 62 and len(NEW) == 46
+    assert ALL == UPSTREAM_69
+    assert len(ALL) == 69 and ALL[:62] == UPSTREAM_62 and ALL[62:] == ADDED_7
     assert 'inbox_legacy_handles' not in X
-    # 新号没核实过显示名：回退为 handle，不编名字
-    assert all(a['name'] == a['handle'] for a in X['accounts'] if a['handle'] in NEW)
+    # 46 个历史未核实显示名号回退为 handle；7 个新增号具备实证显示名
+    assert all(a['name'] == a['handle'] for a in X['accounts'] if a['handle'] in NEW_46)
+    assert all(a['name'] and a['name'] != a['handle'] for a in X['accounts'] if a['handle'] in ADDED_7)
 
 
-def test_full_62_package_puts_new_accounts_online(tmp_path):
-    new = NEW[0]
+def test_full_69_package_puts_new_accounts_online(tmp_path):
+    new = NEW_46[0]
     posts = [post('100', new, author={'avatar': AVATAR, 'verified': False}), post('101', 'karpathy')]
-    envelope = collect(tmp_path, UPSTREAM_62, posts)
+    envelope = collect(tmp_path, UPSTREAM_69, posts)
     got = rows(envelope)
     assert list(got) == ALL
     assert got[new]['status'] == 'ok' and got[new]['name'] == new
@@ -84,19 +87,19 @@ def test_full_62_package_puts_new_accounts_online(tmp_path):
 
     site, pages = build_bloggers(envelope['items'], envelope['platforms'])
     x = next(p for p in site['platforms'] if p['id'] == 'x')
-    assert len(x['accounts']) == 62
+    assert len(x['accounts']) == 69
     entry = next(a for a in x['accounts'] if a['handle'] == new)
     assert entry['name'] == new and entry['status'] == 'ok' and entry['total'] == 1
     assert [p['id'] for p in pages[('x', entry['key'])]] == [f'x-{new}:100']
 
     health = build_health([('bloggers.json', envelope)], envelope['items'], NOW)
     hx = next(s for s in health['sources'] if s['id'] == 'x')
-    assert hx['status'] == 'ok' and len(hx['accounts']) == 62
+    assert hx['status'] == 'ok' and len(hx['accounts']) == 69
     assert {a['status'] for a in hx['accounts']} == {'ok'}
 
 
 def test_new_account_keeps_ten_newest_posts(tmp_path):
-    new = NEW[-1]
+    new = NEW_46[-1]
     posts = [post(str(200 + i), new, minute=i) for i in range(12)]
     envelope = collect(tmp_path, ALL, posts)
     assert rows(envelope)[new]['count'] == 10
@@ -105,15 +108,15 @@ def test_new_account_keeps_ten_newest_posts(tmp_path):
 
 
 def test_failed_new_account_only_marks_itself(tmp_path):
-    new = NEW[3]
+    new = NEW_46[3]
     envelope = collect(tmp_path, [h for h in ALL if h != new], [post('1', 'simonw')], failed=[new])
     got = rows(envelope)
     assert got[new]['status'] == 'error' and got[new]['error'] == 'x_dump_error'
     assert got['simonw']['status'] == 'ok'
 
 
-def test_legacy_16_fixture_is_rejected_against_62_roster_after_retiring_legacy():
-    """退役 inbox_legacy_handles 后，16/62（25.8% < 70% 底线）残缺包必须被拒收。"""
+def test_legacy_16_fixture_is_rejected_against_69_roster_after_retiring_legacy():
+    """退役 inbox_legacy_handles 后，16/69（23.2% < 70% 底线）残缺包必须被拒收。"""
     envelope = run(('x',), now=NOW, opts=Options(x_inbox=FIXTURE))
     got = rows(envelope)
     assert list(got) == ALL
@@ -121,32 +124,26 @@ def test_legacy_16_fixture_is_rejected_against_62_roster_after_retiring_legacy()
     assert envelope['items'] == []
 
 
-def test_62_plus_7_unsynced_keeps_62_online_and_marks_7_pending_sync(tmp_path, monkeypatch):
-    """PR-851-B 核心场景：本仓新增 7 个号、上游仍发旧 62 人包 → 62 人照常入库，7 人标 pending_sync，下小时同步后全员上线。"""
-    extra_handles = [f'NewHandle_{i}' for i in range(1, 8)]
-    accounts_69 = list(X['accounts']) + [{'handle': h} for h in extra_handles]
-    cfg_69 = _patch_x_accounts(monkeypatch, accounts_69)
-
-    first = collect(tmp_path, UPSTREAM_62, [post('10', 'karpathy'), post('11', NEW[0])])
+def test_62_plus_7_unsynced_keeps_62_online_and_marks_7_pending_sync(tmp_path):
+    """PR-851-B + PR-851-D 真实上线场景：本仓 69 号、上游仍发旧 62 人包（89.9% >= 70%）→ 62 人照常入库，7 人标 pending_sync，下小时同步后全员上线。"""
+    first = collect(tmp_path, UPSTREAM_62, [post('10', 'karpathy'), post('11', NEW_46[0])])
     got = rows(first)
-    assert list(got) == ALL + extra_handles
+    assert list(got) == UPSTREAM_69
     assert first['platforms'][0]['status'] == 'ok'
-    assert got['karpathy']['status'] == 'ok' and got[NEW[0]]['status'] == 'ok'
-    assert {got[h]['status'] for h in ALL if h not in ('karpathy', NEW[0])} == {'empty'}
-    for h in extra_handles:
+    assert got['karpathy']['status'] == 'ok' and got[NEW_46[0]]['status'] == 'ok'
+    assert {got[h]['status'] for h in UPSTREAM_62 if h not in ('karpathy', NEW_46[0])} == {'empty'}
+    for h in ADDED_7:
         assert got[h]['status'] == 'not_configured'
         assert got[h]['error'] == 'x_handle_pending_sync'
         assert got[h]['count'] == 0
-    assert {i['id'] for i in first['items']} == {'x-karpathy:10', f'x-{NEW[0]}:11'}
+    assert {i['id'] for i in first['items']} == {'x-karpathy:10', f'x-{NEW_46[0]}:11'}
 
     # 健康页明确标出 7 个新号待上游同步，62 个已有号保持 ok
-    import rebang.site.health as health_mod
-    monkeypatch.setattr(health_mod, 'load_bloggers', lambda: cfg_69)
     health = build_health([('bloggers.json', first)], first['items'], NOW)
     hx = next(s for s in health['sources'] if s['id'] == 'x')
     by_id = {a['id']: a for a in hx['accounts']}
-    assert all(by_id[f'x-{h}']['status'] == 'ok' for h in ALL)
-    for h in extra_handles:
+    assert all(by_id[f'x-{h}']['status'] == 'ok' for h in UPSTREAM_62)
+    for h in ADDED_7:
         assert by_id[f'x-{h}']['status'] == 'not_configured'
         assert by_id[f'x-{h}']['reason'] == '待上游采集盒同步名单'
     assert hx['status'] == 'not_configured'
@@ -156,14 +153,14 @@ def test_62_plus_7_unsynced_keeps_62_online_and_marks_7_pending_sync(tmp_path, m
     later = NOW + timedelta(hours=1)
     inbox = tmp_path / 'inbox'
     payload = dict(schema_version=1, generated_at='2026-12-01T04:05:00Z',
-                   checked_handles=ALL + extra_handles, failed_handles=[],
-                   posts=[post('12', extra_handles[0])])
+                   checked_handles=UPSTREAM_69, failed_handles=[],
+                   posts=[post('12', ADDED_7[0])])
     (inbox / 'x-posts-20261201T0400Z.json').write_text(json.dumps(payload), encoding='utf-8')
     second = run(('x',), now=later, previous=first, opts=Options(x_inbox=inbox))
     got2 = rows(second)
-    assert got2[extra_handles[0]]['status'] == 'ok'
-    assert all(got2[h]['status'] in ('ok', 'empty') for h in ALL + extra_handles)
-    assert {i['id'] for i in second['items']} == {'x-karpathy:10', f'x-{NEW[0]}:11', f'x-{extra_handles[0]}:12'}
+    assert got2[ADDED_7[0]]['status'] == 'ok'
+    assert all(got2[h]['status'] in ('ok', 'empty') for h in UPSTREAM_69)
+    assert {i['id'] for i in second['items']} == {'x-karpathy:10', f'x-{NEW_46[0]}:11', f'x-{ADDED_7[0]}:12'}
 
 
 def test_repo_deleted_handles_in_package_ignored_with_stderr_count(tmp_path, monkeypatch, capsys):
@@ -200,16 +197,16 @@ def test_coverage_floor_formula_and_exact_boundary(tmp_path):
     assert min_handle_coverage(5) == 5
     assert min_handle_coverage(0) == 1
 
-    # 刚好 44/62（>= 70% 底线）放行：44 个正常入库，18 个标 pending_sync
-    ok_env = collect(tmp_path / 'at_floor', ALL[:40], [post('401', ALL[0])], failed=ALL[40:44])
+    # 刚好 49/69（>= 70% 底线）放行：49 个正常入库，20 个标 pending_sync
+    ok_env = collect(tmp_path / 'at_floor', ALL[:45], [post('401', ALL[0])], failed=ALL[45:49])
     got_ok = rows(ok_env)
     assert got_ok[ALL[0]]['status'] == 'ok'
-    assert all(got_ok[h]['status'] == 'error' and got_ok[h]['error'] == 'x_dump_error' for h in ALL[40:44])
+    assert all(got_ok[h]['status'] == 'error' and got_ok[h]['error'] == 'x_dump_error' for h in ALL[45:49])
     assert all(got_ok[h]['status'] == 'not_configured' and got_ok[h]['error'] == 'x_handle_pending_sync'
-               for h in ALL[44:])
+               for h in ALL[49:])
 
-    # 43/62（< 70% 底线）仍整包拒收防残缺包
-    bad_env = collect(tmp_path / 'below_floor', ALL[:43], [post('402', ALL[0])])
+    # 48/69（< 70% 底线）仍整包拒收防残缺包
+    bad_env = collect(tmp_path / 'below_floor', ALL[:48], [post('402', ALL[0])])
     got_bad = rows(bad_env)
     assert {r['error'] for r in got_bad.values()} == {'x_inbox_invalid'}
     assert bad_env['items'] == []
@@ -232,9 +229,9 @@ def test_case_and_order_insensitive(tmp_path, checked):
 
 
 @pytest.mark.parametrize('checked,failed,posts', [
-    pytest.param(ALL[:43], [], [], id='below-70pct-43-of-62'),
+    pytest.param(ALL[:48], [], [], id='below-70pct-48-of-69'),
     pytest.param(FIRST_16, [], [], id='below-70pct-legacy-16'),
-    pytest.param([f'unknown_{i}' for i in range(62)], [], [], id='matched-zero-all-unknown'),
+    pytest.param([f'unknown_{i}' for i in range(69)], [], [], id='matched-zero-all-unknown'),
     pytest.param(ALL, ['karpathy'], [], id='checked-failed-overlap'),
     pytest.param(ALL + ['unknown_x'], ['UNKNOWN_X'], [], id='unknown-checked-failed-overlap'),
     pytest.param(ALL + ['KARPATHY'], [], [], id='case-duplicate'),
@@ -296,8 +293,8 @@ def test_build_x_handles_schema_and_zero_private_fields():
     assert set(doc) == {'schema', 'updated_at', 'count', 'handles'}
     assert doc['schema'] == 'rebang.x-handles/1'
     assert doc['updated_at'] == '2026-12-01T11:50:00+08:00'
-    assert doc['count'] == 62
-    assert doc['handles'] == UPSTREAM_62
+    assert doc['count'] == 69
+    assert doc['handles'] == UPSTREAM_69
     assert all(re.fullmatch(r'[A-Za-z0-9_]{1,15}', h) for h in doc['handles'])
 
 
@@ -323,4 +320,4 @@ def test_site_build_exports_public_x_handles_json(tmp_path):
     doc = json.loads(path.read_text(encoding='utf-8'))
     assert doc == build_x_handles(NOW)
     assert set(doc) == {'schema', 'updated_at', 'count', 'handles'}
-    assert doc['count'] == 62 and doc['handles'] == UPSTREAM_62
+    assert doc['count'] == 69 and doc['handles'] == UPSTREAM_69

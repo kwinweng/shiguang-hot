@@ -99,7 +99,35 @@ class HotsearchConfigTests(unittest.TestCase):
 class BloggerConfigTests(unittest.TestCase):
     def test_counts(self):
         counts = {p['id']: len(p['accounts']) for p in load_bloggers()['platforms']}
-        self.assertEqual(counts, {'telegram': 19, 'x': 62, 'blog': 20, 'jike': 9, 'weibo': 6, 'wechat': 6, 'youtube': 17})
+        self.assertEqual(counts, {'telegram': 19, 'x': 69, 'blog': 21, 'jike': 13, 'weibo': 9, 'wechat': 8, 'youtube': 17})
+
+    def test_pr851_d_roster_unique_and_dual_track_valid(self):
+        cfg = load_bloggers()
+        by_id = {p['id']: p for p in cfg['platforms']}
+        self.assertEqual(sum(len(p['accounts']) for p in cfg['platforms']), 156)
+        for p in cfg['platforms']:
+            handles = [a['handle'].lower() for a in p['accounts']]
+            self.assertEqual(len(handles), len(set(handles)), f'duplicate handle in {p["id"]}')
+        wechat_by_handle = {a['handle']: a for a in by_id['wechat']['accounts']}
+        public_feeds = {'MacTalk', '乱翻书', 'caoz的梦呓', '夕小瑶科技说', '王建硕', 'Founder Park', '晚点LatePost'}
+        for handle in public_feeds:
+            acct = wechat_by_handle[handle]
+            self.assertEqual(acct.get('method'), 'wechat2rss-public-feed')
+            self.assertIs(acct.get('login'), False)
+            self.assertTrue(acct.get('feed', '').startswith('https://'))
+        self.assertEqual(wechat_by_handle['独立开发变现周刊'].get('book_id'), 'MP_WXS_2399377006')
+        self.assertNotIn('feed', wechat_by_handle['独立开发变现周刊'])
+        weibo_handles = {a['handle'] for a in by_id['weibo']['accounts']}
+        self.assertTrue({'6424794915', '1778375693', '1769173661'} <= weibo_handles)
+        jike_handles = {a['handle'] for a in by_id['jike']['accounts']}
+        self.assertTrue({
+            '541e16ce-7faa-4476-ba8a-6b6c8971c75b',
+            'E272054E-D904-4F13-A7EC-9ABD2CBF209E',
+            'EE4FDFBB-C185-4D30-BB81-A0E90E814C26',
+            '46CC5501-7267-4021-81CC-694FD6C69FB0',
+        } <= jike_handles)
+        blog_handles = {a['handle'] for a in by_id['blog']['accounts']}
+        self.assertIn('phodal', blog_handles)
 
 
 class ItemTests(unittest.TestCase):

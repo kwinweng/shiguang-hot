@@ -370,17 +370,18 @@ def test_full_run_envelope_valid_and_login_platforms_not_configured(tmp_path):
                       'wechat': 'ok', 'youtube': 'ok'}
     assert not [i for i in env['items'] if i['blogger']['platform'] == 'weibo']
     jike = next(p for p in env['platforms'] if p['id'] == 'jike')
-    assert {a['status'] for a in jike['accounts']} == {'ok'} and len(jike['accounts']) == 9
+    assert {a['status'] for a in jike['accounts']} == {'ok'} and len(jike['accounts']) == 13
     yt = next(p for p in env['platforms'] if p['id'] == 'youtube')
     assert len(yt['accounts']) == 17
     assert sum(a['status'] == 'ok' for a in yt['accounts']) == 13
     assert {a['via'] for a in yt['accounts']} == {'rss'}
     wechat = next(p for p in env['platforms'] if p['id'] == 'wechat')
     rows = {a['handle']: a['status'] for a in wechat['accounts']}
-    assert rows.pop('夕小瑶科技说') == 'ok' and set(rows.values()) == {'not_configured'}
-    assert {i['source_id'] for i in env['items'] if i['blogger']['platform'] == 'wechat'} == {'wechat-夕小瑶科技说'}
+    public_wechat = {a['handle'] for a in platform('wechat')['accounts'] if a.get('feed') and a.get('login') is False}
+    assert all(rows.pop(h) == 'ok' for h in public_wechat) and set(rows.values()) == {'not_configured'}
+    assert {i['source_id'] for i in env['items'] if i['blogger']['platform'] == 'wechat'} == {f'wechat-{h}' for h in public_wechat}
     blog = next(p for p in env['platforms'] if p['id'] == 'blog')
-    assert len(blog['accounts']) == 20
+    assert len(blog['accounts']) == 21
     assert {a['handle'] for a in blog['accounts'] if a['status'] == 'ok'} == set(FEEDS)
 
 
@@ -609,9 +610,9 @@ def test_weibo_run_reads_cookie_only_for_requests_and_never_outputs_it(tmp_path,
     env = runmod.run(('weibo',), http=fake_http(), now=NOW, opts=o, sleep=slept.append)
     assert validate_items_envelope(env) == []
     wb = next(p for p in env['platforms'] if p['id'] == 'weibo')
-    assert wb['status'] == 'ok' and len(wb['accounts']) == 6 and {a['status'] for a in wb['accounts']} == {'ok'}
-    # 6 个号各 1 次列表；两条主帖长文 + 一条转发原帖长文各取一次（第二个号起命中缓存，空长文也缓存）；karminski 用配置里的数字 uid
-    assert sum('/mymblog?' in u for u in get.calls) == 6 and sum('/longtext?' in u for u in get.calls) == 3
+    assert wb['status'] == 'ok' and len(wb['accounts']) == 9 and {a['status'] for a in wb['accounts']} == {'ok'}
+    # 9 个号各 1 次列表；两条主帖长文 + 一条转发原帖长文各取一次（第二个号起命中缓存，空长文也缓存）；karminski 用配置里的数字 uid
+    assert sum('/mymblog?' in u for u in get.calls) == 9 and sum('/longtext?' in u for u in get.calls) == 3
     assert any('uid=2169039837&' in u for u in get.calls) and not any('linfcstmr' in u for u in get.calls)
     assert slept and min(slept) >= 3.0   # 请求之间至少隔 3 秒
     out = tmp_path / 'wb-out'
@@ -626,7 +627,7 @@ def test_weibo_run_reads_cookie_only_for_requests_and_never_outputs_it(tmp_path,
 
 def test_weibo_cookie_expired_keeps_last_good_and_stops_requests(tmp_path, capsys):
     good = runmod.run(('weibo',), http=fake_http(), now=NOW, opts=weibo_opts(tmp_path, weibo_get()), sleep=lambda s: None)
-    assert len([i for i in good['items'] if i['blogger']['platform'] == 'weibo']) == 24
+    assert len([i for i in good['items'] if i['blogger']['platform'] == 'weibo']) == 36
     (tmp_path / 'wb-out' / 'longtext-cache.json').unlink()
     get = weibo_get(expire_after=0)   # 第一次请求就失效（ok!=1 / 跳登录）
     later = datetime.fromisoformat('2026-11-15T21:30:00+08:00')
@@ -638,7 +639,7 @@ def test_weibo_cookie_expired_keeps_last_good_and_stops_requests(tmp_path, capsy
     assert all(a['stale'] and a['last_ok_at'] == good['generated_at'] for a in wb['accounts'])
     assert len(get.calls) == 1   # 失效后不再请求其它号
     kept = [i for i in env['items'] if i['blogger']['platform'] == 'weibo']
-    assert len(kept) == 24 and {i['id'] for i in kept} == {i['id'] for i in good['items']}
+    assert len(kept) == 36 and {i['id'] for i in kept} == {i['id'] for i in good['items']}
     err = capsys.readouterr().err
     assert 'weibo cookie expired' in err and 'FAKE' not in err
 
@@ -1007,10 +1008,10 @@ def test_wechat_weread_articles_mapping(tmp_path):
     assert validate_items_envelope(env) == []
     wechat = next(p for p in env['platforms'] if p['id'] == 'wechat')
     assert {a['status'] for a in wechat['accounts']} == {'ok'}
-    mac = [i for i in env['items'] if i['source_id'] == 'wechat-MacTalk']
-    assert [i['title'] for i in mac] == ['合成样例：最新一篇', '合成样例：第二篇']
-    assert mac[0]['url'] == 'https://mp.weixin.qq.com/s/bbbb' and mac[1]['url'] == 'https://mp.weixin.qq.com/s/aaaa'
-    assert mac[0]['image'] == {'url': 'https://mmbiz.qpic.cn/fake/cover1.jpg'}
+    wr = [i for i in env['items'] if i['source_id'] == 'wechat-独立开发变现周刊']
+    assert [i['title'] for i in wr] == ['合成样例：最新一篇', '合成样例：第二篇']
+    assert wr[0]['url'] == 'https://mp.weixin.qq.com/s/bbbb' and wr[1]['url'] == 'https://mp.weixin.qq.com/s/aaaa'
+    assert wr[0]['image'] == {'url': 'https://mmbiz.qpic.cn/fake/cover1.jpg'}
     assert not [u for u in calls if '/api/store/search' in u]       # book_id 已写在配置里，不再搜
 
 
@@ -1027,7 +1028,8 @@ def test_wechat_weread_expired_marks_rest_and_keeps_old(tmp_path):
     env = runmod.run(('wechat',), http=fake_http(), now=NOW, opts=weread_opts(tmp_path, get), sleep=lambda s: None)
     wechat = next(p for p in env['platforms'] if p['id'] == 'wechat')
     rows = {a['handle']: a for a in wechat['accounts']}
-    assert rows.pop('夕小瑶科技说')['status'] == 'ok'
+    public_wechat = {a['handle'] for a in platform('wechat')['accounts'] if a.get('feed') and a.get('login') is False}
+    assert all(rows.pop(h)['status'] == 'ok' for h in public_wechat)
     assert {r['status'] for r in rows.values()} == {'login_expired'}
 
 
@@ -1037,7 +1039,9 @@ def test_wechat_without_session_stays_not_configured(tmp_path):
     env = runmod.run(('wechat',), http=fake_http(), now=NOW, opts=weread_opts(tmp_path, get, session=False), sleep=lambda s: None)
     wechat = next(p for p in env['platforms'] if p['id'] == 'wechat')
     rows = {a['handle']: (a['status'], a.get('reason')) for a in wechat['accounts']}
-    rows.pop('夕小瑶科技说')
+    public_wechat = {a['handle'] for a in platform('wechat')['accounts'] if a.get('feed') and a.get('login') is False}
+    for h in public_wechat:
+        assert rows.pop(h)[0] == 'ok'
     assert set(rows.values()) == {('not_configured', runmod.REASONS['wechat_weread_qr'])}
 
 
@@ -1191,11 +1195,11 @@ def test_weread_cover_failure_preserves_content_and_last_success(tmp_path, failu
                      opts=config, sleep=lambda s: None)
     assert validate_items_envelope(env) == []
     row = next(a for p in env['platforms'] if p['id'] == 'wechat'
-               for a in p['accounts'] if a['handle'] == 'MacTalk')
+               for a in p['accounts'] if a['handle'] == '独立开发变现周刊')
     assert row['status'] == 'error' and row['detail'] == failure and row['stale'] is True
     assert row['last_ok_at'] == NOW.isoformat()
-    assert [i for i in env['items'] if i['source_id'] == 'wechat-MacTalk'] == [
-        i for i in good['items'] if i['source_id'] == 'wechat-MacTalk']
+    assert [i for i in env['items'] if i['source_id'] == 'wechat-独立开发变现周刊'] == [
+        i for i in good['items'] if i['source_id'] == 'wechat-独立开发变现周刊']
 
 
 def test_weread_content_meta_reads_time_and_url():
@@ -1218,13 +1222,13 @@ def test_wechat_articles_2041_falls_back_to_cover_not_expired(tmp_path):
         if '/web/mp/articles' in url:
             return {'errCode': -2041, 'errMsg': '-2041'}
         if '/api/mp/cover' in url:
-            return {'name': 'MacTalk', 'title': '封面这篇', 'pic': 'https://mmbiz.qpic.cn/fake/c.jpg',
-                    'reviewId': 'MP_WXS_2398460220_TOKEN1'}
+            return {'name': '独立开发变现周刊', 'title': '封面这篇', 'pic': 'https://mmbiz.qpic.cn/fake/c.jpg',
+                    'reviewId': 'MP_WXS_2399377006_TOKEN1'}
         raise AssertionError(url)
 
     def get_text(url, session=None, timeout=40):
         calls.append(url)
-        assert 'reviewId=MP_WXS_2398460220_TOKEN1' in url
+        assert 'reviewId=MP_WXS_2399377006_TOKEN1' in url
         return 'ori_create_time: \'1794495217\'  <meta property="og:url" content="https://mp.weixin.qq.com/s/TOKEN1">'
 
     o = weread_opts(tmp_path, get)
@@ -1232,9 +1236,9 @@ def test_wechat_articles_2041_falls_back_to_cover_not_expired(tmp_path):
     env = runmod.run(('wechat',), http=fake_http(), now=NOW, opts=o, sleep=lambda s: None)
     assert validate_items_envelope(env) == []
     wechat = next(p for p in env['platforms'] if p['id'] == 'wechat')
-    mac = next(a for a in wechat['accounts'] if a['handle'] == 'MacTalk')
-    assert mac['status'] == 'ok' and mac['via'] == 'cover' and mac['count'] >= 1
-    item = next(i for i in env['items'] if i['source_id'] == 'wechat-MacTalk')
+    wr = next(a for a in wechat['accounts'] if a['handle'] == '独立开发变现周刊')
+    assert wr['status'] == 'ok' and wr['via'] == 'cover' and wr['count'] >= 1
+    item = next(i for i in env['items'] if i['source_id'] == 'wechat-独立开发变现周刊')
     assert item['title'] == '封面这篇' and item['url'] == 'https://mp.weixin.qq.com/s/TOKEN1'
     assert item['published_at'].startswith('2026-')
     assert not any('/api/store/search' in u for u in calls)   # book_id 已写在配置里
