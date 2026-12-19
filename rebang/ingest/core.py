@@ -37,6 +37,7 @@ from rebang.ingest.adapters import (
     extract_article_published_at,
     extract_article_title,
     is_self_bodied_item,
+    parse_timestamp,
 )
 from shiguang.ingest.web import strip_wordpress_rss_footer
 
@@ -513,23 +514,103 @@ def _resolve_link(url, base):
     return joined if _valid_http(joined) else ''
 
 
-def parse_feed(xml, feed_url=None, *, use_content_encoded=False, fallback_date=None):
+def _extract_feed_blocks(raw_html, *, base_url=''):
+    """Convert opt-in RSS/Atom raw HTML into cleaned, contract-valid blocks (B6).
+
+    Returns ``(blocks, paid_preview)``. Only returns non-empty ``blocks`` when the content
+    passes contract, paywall, login-gate, and ``MIN_BODY_CHARS`` checks; returns ``([], True)``
+    for paywalled previews, or ``([], False)`` so callers fall back to regular page extraction.
+    """
+    if not isinstance(raw_html, str) or not raw_html.strip():
+        return [], False
+    from bs4 import BeautifulSoup
+    from rebang.bloggers.common import html_blocks
+    from rebang.extract import (
+        MIN_BODY_CHARS,
+        _PAYWALL_DOM_SEL,
+        _clean_extracted_blocks,
+        _has_paid_audience,
+        _has_paid_cue,
+        _looks_like_gate,
+    )
+    soup = BeautifulSoup(raw_html, 'html.parser')
+    if _has_paid_audience(soup):
+        return [], True
+    probe = BeautifulSoup(str(soup), 'html.parser')
+    for tag in probe.select('script, style, noscript, nav, footer, [role="navigation"], [role="contentinfo"], blockquote, q'):
+        tag.decompose()
+    if probe.select(_PAYWALL_DOM_SEL) or _has_paid_cue(probe.get_text(' ', strip=True)):
+        return [], True
+    for tag in soup.select('script, style, noscript, iframe, form, button, nav, footer'):
+        tag.decompose()
+    blocks = html_blocks(str(soup), base_url=base_url)
+    blocks, _ = _clean_extracted_blocks(blocks)
+    if not blocks or not valid_body_blocks(blocks):
+        return [], False
+    non_quote_body = blocks_text([b for b in blocks if b.get('type') != 'quote']).strip()
+    if _has_paid_cue(non_quote_body):
+        return [], True
+    body = blocks_text(blocks).strip()
+    if len(body) < MIN_BODY_CHARS:
+        return [], False
+    if _looks_like_gate(soup, body) or (len(body) > 400 and _looks_like_gate(soup, body[-400:])):
+        return [], False
+    return blocks, False
+
+
+def _cap_feed_entries(entries, max_items):
+    limit = max(0, int(max_items))
+    if len(entries) <= limit:
+        return entries
+    epoch = datetime(1970, 1, 1, tzinfo=BEIJING)
+    indexed = list(enumerate(entries))
+    indexed.sort(
+        key=lambda pair: (
+            parse_timestamp(
+                pair[1].get('ts') or pair[1].get('article_published_at') or pair[1].get('first_seen')
+            ) or epoch,
+            -pair[0],
+        ),
+        reverse=True,
+    )
+    return [entry for _, entry in indexed[:limit]]
+
+
+def parse_feed(xml, feed_url=None, *, use_content_encoded=False, fallback_date=None,
+               provides_blocks=False, since=None, max_items_per_run=None):
     from shiguang.ingest import web
     bases = _atom_link_bases(xml, feed_url)
+    raw_entries = web.parse(
+        xml,
+        with_publication=True,
+        use_content_encoded=use_content_encoded,
+        fallback_date=fallback_date,
+        include_raw_html=bool(provides_blocks),
+    )
+    since_dt = parse_timestamp(since) if since else None
+    if since_dt is not None:
+        raw_entries = [e for e in raw_entries if e['ts'] is None or e['ts'] >= since_dt]
+    if max_items_per_run is not None:
+        raw_entries = raw_entries[:max(0, int(max_items_per_run))]
     out = []
-    for e in web.parse(xml, with_publication=True,
-                       use_content_encoded=use_content_encoded,
-                       fallback_date=fallback_date):
+    for e in raw_entries:
         raw = e['url'] or ''
         base = bases.get((e['id'] or raw, raw), feed_url)
         ts = _iso(e['ts']) if e['ts'] is not None else None
+        resolved_url = _resolve_link(raw, base)
         entry = {'id': e['id'] or _sha(raw or e['title']), 'ts': ts, 'title': e['title'] or '',
-                 'summary': e['body'] or '', 'url': _resolve_link(raw, base),
+                 'summary': e['body'] or '', 'url': resolved_url,
                  'image': next((u for u in e.get('images') or [] if _valid_http(u, ('https',))), None),
                  'published_at_verified': e.get('published_at_verified', False),
                  'feed_attribution': e.get('feed_attribution', True)}
         if e.get('needs_date_fallback'):
             entry['needs_date_fallback'] = True
+        if provides_blocks:
+            blocks, paid_preview = _extract_feed_blocks(e.get('raw_html'), base_url=resolved_url)
+            if paid_preview:
+                entry['paid_preview'] = True
+            elif blocks:
+                entry['blocks'] = blocks
         out.append(entry)
     return out
 
@@ -674,21 +755,29 @@ def _fetch_adapter_entries(cfg, adapter, now, *, http_get, sleep, restricted_fet
         return parse_trending(raw.decode('utf-8', 'replace'), now)
     if adapter == 'rss_atom':
         raw = _fetch_remote_once_retry(http_get, cfg['url'], now, sleep)
+        fallback_date = opts.get('fallback_date')
+        since_opt = opts.get('since')
+        max_items_opt = opts.get('max_items_per_run')
         parsed = parse_feed(
             raw,
             cfg['url'],
             use_content_encoded=bool(opts.get('use_content_encoded')),
-            fallback_date=opts.get('fallback_date'),
+            fallback_date=fallback_date,
+            provides_blocks=bool(opts.get('provides_blocks')),
+            since=None if fallback_date else since_opt,
+            max_items_per_run=None if fallback_date else max_items_opt,
         )
-        if opts.get('fallback_date'):
+        if fallback_date:
             parsed = apply_discovery_baseline(
                 parsed,
                 source_id=cfg['id'],
-                since=opts.get('since'),
+                since=since_opt,
                 initial_backfill_limit=opts.get('initial_backfill_limit', 5),
                 first_seen_store=first_seen_store,
                 now=now,
             )
+            if max_items_opt is not None:
+                parsed = _cap_feed_entries(parsed, max_items_opt)
         return parsed
     if adapter == 'sitemap':
         return collect_sitemap(
@@ -834,6 +923,11 @@ def remote_items(sources, now, floor, *, fetch, cache, http_get, sleep=time.slee
             else:   # 先按标题判断，抽取正文后再检查是否混有待译文本
                 lang = 'zh' if mostly_chinese(title) else FEED_LANG
             body = '\n'.join(filter(None, (full, meta)))
+            if (adapter == 'rss_atom' and opts.get('provides_blocks') is True
+                    and not e.get('blocks') and not e.get('paid_preview')):
+                # Fallback when provides_blocks failed validation/cap: keep body at summary length
+                # so regular page extraction can still run instead of getting stuck at >= HAVE_BODY_CHARS.
+                body = _plain(full, SUMMARY_CHARS)
             # 图片地址坏了（缺主机名等）只丢图、条目保留；旧缓存里的坏图同样在这里挡掉
             fresh = published >= now - timedelta(days=MEDIA_DAYS)
             image = {'url': e['image']} if fresh and _valid_http(e.get('image')) else None
@@ -847,6 +941,9 @@ def remote_items(sources, now, floor, *, fetch, cache, http_get, sleep=time.slee
                 item['fetched_at'] = fetched_at
             if opts.get('summary_only') is True:
                 item['web_body_source'] = 'summary_only'
+                item[SKIP_EXTRACTION_KEY] = True
+            elif e.get('paid_preview') is True:
+                item['web_body_source'] = 'paid_preview'
                 item[SKIP_EXTRACTION_KEY] = True
             elif e.get('blocks'):
                 apply_self_bodied_blocks(item, e['blocks'])

@@ -16,6 +16,7 @@ NS = {'atom': 'http://www.w3.org/2005/Atom', 'media': 'http://search.yahoo.com/m
       'rdf': 'http://www.w3.org/1999/02/22-rdf-syntax-ns#', 'rss': 'http://purl.org/rss/1.0/',
       'dc': 'http://purl.org/dc/elements/1.1/', 'content': 'http://purl.org/rss/1.0/modules/content/'}
 KEEP = 50   # newest entries taken from one fetch
+MAX_RAW_CONTENT_BYTES = 200 * 1024  # 200 KB per-entry raw HTML hard cap when include_raw_html=True
 
 
 _WP_RSS_TAIL_ON = re.compile(
@@ -99,7 +100,28 @@ def _has_credit(element):
     return element is not None and any(child.tag in _CREDIT_TAGS for child in element)
 
 
-def parse(xml, *, with_publication=False, use_content_encoded=False, fallback_date=None):
+def _bounded_raw_html(markup, max_bytes):
+    """Return raw HTML unchanged when non-empty and within the UTF-8 byte cap; else None."""
+    if not isinstance(markup, str) or not markup.strip():
+        return None
+    if len(markup.encode('utf-8')) > max_bytes:
+        return None
+    return markup
+
+
+def _atom_content_markup(entry):
+    node = entry.find('atom:content', NS)
+    if node is None:
+        return ''
+    if (node.text or '').strip():
+        return node.text
+    if len(node):
+        return ''.join(ET.tostring(child, encoding='unicode') for child in node)
+    return ''
+
+
+def parse(xml, *, with_publication=False, use_content_encoded=False, fallback_date=None,
+          include_raw_html=False, max_raw_html_bytes=MAX_RAW_CONTENT_BYTES):
     """Entries of an RSS or Atom document: dict(id, ts, title, body, url, images), newest first.
 
     B1: Never reads RSS 2.0 ``content:encoded`` globally; only uses it when ``use_content_encoded=True``
@@ -107,6 +129,10 @@ def parse(xml, *, with_publication=False, use_content_encoded=False, fallback_da
     B3: When ``fallback_date`` is truthy (e.g. ``'article_meta_or_first_seen'``), entries missing a
     parseable date are retained with ``ts=None`` and ``needs_date_fallback=True`` instead of being
     dropped or stamped with ``now``.
+    B6: When ``include_raw_html=True``, additionally preserves untruncated raw content HTML (preferring
+    ``content:encoded`` / ``atom:content``) up to ``max_raw_html_bytes`` (default 200 KB) under key
+    ``raw_html``; entries exceeding the cap omit ``raw_html``. When ``include_raw_html=False`` (default),
+    behavior and output keys are completely unchanged.
     """
     root = ET.fromstring(xml)
     rdf = root.tag == '{%s}RDF' % NS['rdf']
@@ -121,17 +147,24 @@ def parse(xml, *, with_publication=False, use_content_encoded=False, fallback_da
             link = next((l.get('href') for l in e.findall('atom:link', NS) if l.get('rel', 'alternate') == 'alternate'), '')
             group = e.find('media:group', NS)
             atom_summary = e.findtext('atom:summary', '', NS)
-            atom_content = e.findtext('atom:content', '', NS)
+            atom_content = _atom_content_markup(e) if include_raw_html else e.findtext('atom:content', '', NS)
             summary = (atom_content or atom_summary) if use_content_encoded else (atom_summary or atom_content)
             if group is not None and not summary:
                 summary = group.findtext('media:description', '', NS)
+            raw_html = None
+            if include_raw_html:
+                raw_candidate = atom_content if (atom_content or '').strip() else atom_summary
+                raw_html = _bounded_raw_html(raw_candidate, max_raw_html_bytes)
             thumb = (group.find('media:thumbnail', NS) if group is not None else None)
-            image = thumb.get('url') if thumb is not None else _first_img(summary)
+            image = (thumb.get('url') if thumb is not None else _first_img(summary)) or (_first_img(raw_html) if raw_html else None)
             published = e.findtext('atom:published', '', NS)
-            entries.append(dict(id=e.findtext('atom:id', '', NS) or link, url=link,
-                                ts=_when(published or e.findtext('atom:updated', '', NS)),
-                                title=_text(e.findtext('atom:title', '', NS)), body=_feed_body(summary),
-                                images=[image] if image else []))
+            row = dict(id=e.findtext('atom:id', '', NS) or link, url=link,
+                       ts=_when(published or e.findtext('atom:updated', '', NS)),
+                       title=_text(e.findtext('atom:title', '', NS)), body=_feed_body(summary),
+                       images=[image] if image else [])
+            if raw_html is not None:
+                row['raw_html'] = raw_html
+            entries.append(row)
             if with_publication:
                 entries[-1]['published_at_verified'] = _when(published, require_timezone=True) is not None
                 entries[-1]['feed_attribution'] = inherited_credit or _has_credit(e)
@@ -141,11 +174,18 @@ def parse(xml, *, with_publication=False, use_content_encoded=False, fallback_da
             rss_desc = e.findtext('rss:description', '', NS)
             rss_encoded = e.findtext('content:encoded', '', NS)
             description = (rss_encoded or rss_desc) if use_content_encoded else (rss_desc or rss_encoded)
-            image = _first_img(description)
-            entries.append(dict(id=link or e.get('{%s}about' % NS['rdf'], ''), url=link,
-                                ts=_when(e.findtext('dc:date', '', NS)),
-                                title=_text(e.findtext('rss:title', '', NS)), body=_feed_body(description),
-                                images=[image] if image else []))
+            raw_html = None
+            if include_raw_html:
+                raw_candidate = rss_encoded if (rss_encoded or '').strip() else rss_desc
+                raw_html = _bounded_raw_html(raw_candidate, max_raw_html_bytes)
+            image = _first_img(description) or (_first_img(raw_html) if raw_html else None)
+            row = dict(id=link or e.get('{%s}about' % NS['rdf'], ''), url=link,
+                       ts=_when(e.findtext('dc:date', '', NS)),
+                       title=_text(e.findtext('rss:title', '', NS)), body=_feed_body(description),
+                       images=[image] if image else [])
+            if raw_html is not None:
+                row['raw_html'] = raw_html
+            entries.append(row)
     else:
         for e in root.iter('item'):
             description = e.findtext('description', '')
@@ -156,14 +196,26 @@ def parse(xml, *, with_publication=False, use_content_encoded=False, fallback_da
                 raw_body = description
             else:
                 raw_body = encoded or description
+            raw_html = None
+            if include_raw_html:
+                raw_candidate = encoded if (encoded or '').strip() else description
+                raw_html = _bounded_raw_html(raw_candidate, max_raw_html_bytes)
             enclosure = next((x.get('url') for x in e.findall('enclosure') if (x.get('type') or '').startswith('image/')), None)
             media = e.find('media:content', NS) if e.find('media:content', NS) is not None else e.find('media:thumbnail', NS)
-            image = enclosure or (media.get('url') if media is not None else None) or _first_img(raw_body)
+            image = (
+                enclosure
+                or (media.get('url') if media is not None else None)
+                or _first_img(raw_body)
+                or (_first_img(raw_html) if raw_html else None)
+            )
             link = e.findtext('link', '').strip()
             published = e.findtext('pubDate', '')
-            entries.append(dict(id=e.findtext('guid', '').strip() or link, url=link, ts=_when(published),
-                                title=_text(e.findtext('title', '')), body=_feed_body(raw_body),
-                                images=[image] if image else []))
+            row = dict(id=e.findtext('guid', '').strip() or link, url=link, ts=_when(published),
+                       title=_text(e.findtext('title', '')), body=_feed_body(raw_body),
+                       images=[image] if image else [])
+            if raw_html is not None:
+                row['raw_html'] = raw_html
+            entries.append(row)
             if with_publication:
                 entries[-1]['published_at_verified'] = _when(published, require_timezone=True) is not None
                 entries[-1]['feed_attribution'] = inherited_credit or _has_credit(e)
