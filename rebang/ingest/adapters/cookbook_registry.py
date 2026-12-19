@@ -15,6 +15,8 @@ _TOKEN_RE = re.compile(r'\{(path|path_no_ext|path_slug|slug)\}')
 _EXT_RE = re.compile(r'\.(?:ipynb|mdx?)$', re.I)
 _DISALLOWED_REGISTRY_HOSTS = frozenset(('api.github.com',))
 DEFAULT_MAX_COOKBOOK_ITEMS = 50
+_MAX_QUOTED_LINES = 64
+_MAX_QUOTED_BYTES = 8 * 1024
 
 
 def _strip_inline_comment(text: str) -> str:
@@ -77,14 +79,13 @@ def _parse_scalar(raw: str):
     return text
 
 
-def _is_closed_single_quote(text: str) -> bool:
-    """Return True if a single-quoted YAML scalar starting at index 0 is properly closed."""
-    if not text.startswith("'"):
-        return False
-    i = 1
-    while i < len(text):
+def _scan_single_quote_segment(text: str, start: int = 0) -> bool:
+    """Incrementally scan a single line segment for a closing single quote (O(len(text)))."""
+    i = start
+    n = len(text)
+    while i < n:
         if text[i] == "'":
-            if i + 1 < len(text) and text[i + 1] == "'":
+            if i + 1 < n and text[i + 1] == "'":
                 i += 2
                 continue
             rest = text[i + 1:].strip()
@@ -93,11 +94,11 @@ def _is_closed_single_quote(text: str) -> bool:
     return False
 
 
-def _is_closed_double_quote(text: str) -> bool:
-    if not text.startswith('"'):
-        return False
-    i = 1
-    while i < len(text):
+def _scan_double_quote_segment(text: str, start: int = 0) -> bool:
+    """Incrementally scan a single line segment for a closing double quote (O(len(text)))."""
+    i = start
+    n = len(text)
+    while i < n:
         if text[i] == '\\':
             i += 2
             continue
@@ -106,6 +107,27 @@ def _is_closed_double_quote(text: str) -> bool:
             return not rest or rest.startswith('#')
         i += 1
     return False
+
+
+def _is_closed_single_quote(text: str) -> bool:
+    """Return True if a single-quoted YAML scalar starting at index 0 is properly closed."""
+    return text.startswith("'") and _scan_single_quote_segment(text, 1)
+
+
+def _is_closed_double_quote(text: str) -> bool:
+    return text.startswith('"') and _scan_double_quote_segment(text, 1)
+
+
+def _skip_entry_remainder(lines: list[str], idx: int) -> int:
+    """Advance linearly past remaining indented lines of an invalid top-level YAML entry."""
+    n = len(lines)
+    while idx < n:
+        nxt = lines[idx]
+        s = nxt.strip()
+        if s and _indent_of(nxt) == 0 and (nxt.startswith('- ') or s == '-'):
+            break
+        idx += 1
+    return idx
 
 
 def _indent_of(line: str) -> int:
@@ -157,15 +179,20 @@ def parse_registry_yaml(raw: str | bytes) -> list[dict]:
         if current is None:
             raise ValueError(f'unexpected top-level YAML line {i + 1}')
 
+        if current.get('_invalid'):
+            i = _skip_entry_remainder(lines, i)
+            continue
+
         if indent >= 1:
             i = _parse_field(lines, i, line[indent:], indent, current)
             continue
 
         raise ValueError(f'unsupported top-level YAML line {i + 1}')
 
-    if not items:
+    valid_items = [item for item in items if not item.get('_invalid')]
+    if not valid_items:
         raise ValueError('registry.yaml contains no entries')
-    return items
+    return valid_items
 
 
 def _parse_field(lines: list[str], idx: int, content: str, key_indent: int, target: dict) -> int:
@@ -230,41 +257,55 @@ def _parse_field(lines: list[str], idx: int, content: str, key_indent: int, targ
         target[key] = seq if found_seq else None
         return idx
 
-    # Case 3: Multi-line single-quoted or double-quoted scalar
+    # Case 3: Multi-line single-quoted or double-quoted scalar (incremental O(N) scan with hard caps)
     if raw_val.startswith("'") and not _is_closed_single_quote(raw_val):
         parts = [raw_val]
+        total_bytes = len(raw_val.encode('utf-8'))
+        closed = False
         while idx < n:
             nxt = lines[idx]
+            s = nxt.strip()
             ind = _indent_of(nxt)
-            if nxt.strip() and ind <= key_indent:
+            if s and ind <= key_indent:
                 break
-            parts.append(nxt.strip())
+            total_bytes += len(s.encode('utf-8')) + 1
+            if len(parts) >= _MAX_QUOTED_LINES or total_bytes > _MAX_QUOTED_BYTES:
+                target['_invalid'] = True
+                return _skip_entry_remainder(lines, idx + 1)
+            parts.append(s)
             idx += 1
-            joined = ' '.join(parts)
-            if _is_closed_single_quote(joined):
-                raw_val = joined
+            if _scan_single_quote_segment(s, 0):
+                closed = True
                 break
-        else:
-            raw_val = ' '.join(parts)
-        target[key] = _parse_scalar(raw_val)
+        if not closed:
+            target['_invalid'] = True
+            return _skip_entry_remainder(lines, idx)
+        target[key] = _parse_scalar(' '.join(parts))
         return idx
 
     if raw_val.startswith('"') and not _is_closed_double_quote(raw_val):
         parts = [raw_val]
+        total_bytes = len(raw_val.encode('utf-8'))
+        closed = False
         while idx < n:
             nxt = lines[idx]
+            s = nxt.strip()
             ind = _indent_of(nxt)
-            if nxt.strip() and ind <= key_indent:
+            if s and ind <= key_indent:
                 break
-            parts.append(nxt.strip())
+            total_bytes += len(s.encode('utf-8')) + 1
+            if len(parts) >= _MAX_QUOTED_LINES or total_bytes > _MAX_QUOTED_BYTES:
+                target['_invalid'] = True
+                return _skip_entry_remainder(lines, idx + 1)
+            parts.append(s)
             idx += 1
-            joined = ' '.join(parts)
-            if _is_closed_double_quote(joined):
-                raw_val = joined
+            if _scan_double_quote_segment(s, 0):
+                closed = True
                 break
-        else:
-            raw_val = ' '.join(parts)
-        target[key] = _parse_scalar(raw_val)
+        if not closed:
+            target['_invalid'] = True
+            return _skip_entry_remainder(lines, idx)
+        target[key] = _parse_scalar(' '.join(parts))
         return idx
 
     # Case 4: Single-line quoted scalar (do not swallow continuation lines)

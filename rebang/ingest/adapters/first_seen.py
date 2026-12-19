@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import sys
 from datetime import date, datetime
 from email.utils import parsedate_to_datetime
 from pathlib import Path
@@ -16,6 +17,14 @@ ROOT = Path(__file__).resolve().parents[3]
 BEIJING = ZoneInfo('Asia/Shanghai')
 DEFAULT_FIRST_SEEN_PATH = ROOT / 'var' / 'rebang' / 'cache' / 'first_seen.json'
 FIRST_SEEN_SCHEMA = 'rebang.first-seen/1'
+_MIN_YEAR = 1970
+_MAX_YEAR = 2100
+
+
+class BudgetExhausted(Exception):
+    """Raised when the per-run time budget for new adapters is exhausted mid-fetch (G3)."""
+
+    code = 'budget_exhausted'
 
 _TRACKING_PARAMS = frozenset((
     'fbclid', 'gclid', 'mc_cid', 'mc_eid', 'ref', 'ref_src', 'spm',
@@ -40,7 +49,11 @@ def parse_timestamp(value, *, require_timezone: bool = False) -> datetime | None
     if isinstance(value, datetime):
         if require_timezone and value.tzinfo is None:
             return None
-        return _aware(value).astimezone(BEIJING)
+        try:
+            converted = _aware(value).astimezone(BEIJING)
+        except (ValueError, OverflowError):
+            return None
+        return converted if _MIN_YEAR <= converted.year <= _MAX_YEAR else None
     text = str(value or '').strip()
     if not text:
         return None
@@ -51,17 +64,25 @@ def parse_timestamp(value, *, require_timezone: bool = False) -> datetime | None
             d = date.fromisoformat(text)
         except ValueError:
             return None
+        if not (_MIN_YEAR <= d.year <= _MAX_YEAR):
+            return None
         return datetime(d.year, d.month, d.day, tzinfo=BEIJING)
     try:
         moment = datetime.fromisoformat(text.replace('Z', '+00:00'))
     except ValueError:
         try:
             moment = parsedate_to_datetime(text)
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             return None
     if require_timezone and moment.tzinfo is None:
         return None
-    return _aware(moment).astimezone(BEIJING)
+    if not (_MIN_YEAR <= moment.year <= _MAX_YEAR):
+        return None
+    try:
+        converted = _aware(moment).astimezone(BEIJING)
+    except (ValueError, OverflowError):
+        return None
+    return converted if _MIN_YEAR <= converted.year <= _MAX_YEAR else None
 
 
 def normalize_url(url: str) -> str:
@@ -105,19 +126,35 @@ class FirstSeenStore:
             target = target / 'first_seen.json'
         self.path = target
         self._sources: dict[str, dict[str, dict]] = {}
+        self._completed_sitemaps: dict[str, list[str]] = {}
         self._dirty = False
         self._load()
+
+    def _backup_corrupt(self, reason: Exception) -> None:
+        backup = self.path.with_name(self.path.name + '.corrupt')
+        try:
+            raw = self.path.read_bytes()
+            tmp = self.path.with_name(f'{backup.name}.{os.getpid()}.tmp')
+            tmp.write_bytes(raw)
+            os.replace(tmp, backup)
+        except OSError:
+            pass
+        print(
+            f'first_seen: corrupt store {self.path} backed up to {backup} ({type(reason).__name__})',
+            file=sys.stderr,
+        )
 
     def _load(self) -> None:
         if not self.path.is_file():
             return
         try:
             payload = json.loads(self.path.read_text(encoding='utf-8'))
-        except (OSError, ValueError):
+            if not isinstance(payload, dict) or not isinstance(payload.get('sources'), dict):
+                raise ValueError('invalid first_seen schema')
+        except (OSError, ValueError) as exc:
+            self._backup_corrupt(exc)
             return
-        raw_sources = payload.get('sources') if isinstance(payload, dict) else None
-        if not isinstance(raw_sources, dict):
-            return
+        raw_sources = payload['sources']
         for sid, entries in raw_sources.items():
             if not isinstance(sid, str) or not isinstance(entries, dict):
                 continue
@@ -131,9 +168,28 @@ class FirstSeenStore:
                     bucket[url] = dict(rec)
             if bucket:
                 self._sources[sid] = bucket
+        raw_completed = payload.get('completed_sitemaps')
+        if isinstance(raw_completed, dict):
+            for sid, urls in raw_completed.items():
+                if isinstance(sid, str) and isinstance(urls, list):
+                    cleaned = [u for u in urls if isinstance(u, str) and u]
+                    if cleaned:
+                        self._completed_sitemaps[sid] = list(dict.fromkeys(cleaned))
 
     def has_source(self, source_id: str) -> bool:
         return bool(self._sources.get(source_id))
+
+    def completed_sitemaps(self, source_id: str) -> set[str]:
+        return set(self._completed_sitemaps.get(source_id) or ())
+
+    def mark_sitemap_completed(self, source_id: str, sitemap_url: str) -> None:
+        key = normalize_url(sitemap_url)
+        if not key:
+            return
+        existing = self._completed_sitemaps.setdefault(source_id, [])
+        if key not in existing:
+            existing.append(key)
+            self._dirty = True
 
     def get_entry(self, source_id: str, url: str) -> dict | None:
         key = normalize_url(url)
@@ -185,8 +241,10 @@ class FirstSeenStore:
         if not self._dirty:
             return
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = self.path.with_name(self.path.name + '.tmp')
-        payload = {'schema': FIRST_SEEN_SCHEMA, 'sources': self._sources}
+        tmp = self.path.with_name(f'{self.path.name}.{os.getpid()}.tmp')
+        payload: dict = {'schema': FIRST_SEEN_SCHEMA, 'sources': self._sources}
+        if self._completed_sitemaps:
+            payload['completed_sitemaps'] = self._completed_sitemaps
         tmp.write_text(json.dumps(payload, ensure_ascii=False, sort_keys=True), encoding='utf-8')
         os.replace(tmp, self.path)
         self._dirty = False
@@ -200,6 +258,7 @@ def apply_discovery_baseline(
     first_seen_store: FirstSeenStore | None = None,
     now=None,
     source_id: str = 'default',
+    baseline_only_new: bool = False,
 ):
     """Apply shared B3 discovery baseline rules to undated/discovery entries.
 
@@ -264,6 +323,12 @@ def apply_discovery_baseline(
                 entry['needs_title_fallback'] = False
             entry['first_seen'] = existing['first_seen']
             admitted.append(entry)
+            continue
+
+        force_baseline = baseline_only_new or bool(entry.pop('_baseline_only_new', False))
+        if force_baseline:
+            if first_seen_store is not None and url:
+                first_seen_store.record(source_id, url, now_iso, baseline_only=True)
             continue
 
         if not has_history:

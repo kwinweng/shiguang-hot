@@ -11,6 +11,7 @@ from .cookbook_registry import (
     select_cookbook_entries,
 )
 from .first_seen import (
+    BudgetExhausted,
     DEFAULT_FIRST_SEEN_PATH,
     FirstSeenStore,
     apply_discovery_baseline,
@@ -50,6 +51,7 @@ def is_self_bodied_item(item: dict) -> bool:
 
 
 __all__ = [
+    'BudgetExhausted',
     'DEFAULT_FIRST_SEEN_PATH',
     'FirstSeenStore',
     'SELF_BODIED_ADAPTERS',

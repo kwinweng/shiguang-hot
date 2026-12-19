@@ -19,6 +19,7 @@ import json
 import os
 import subprocess
 import threading
+import time
 from datetime import datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -31,6 +32,7 @@ from rebang.contract import load_channels, require_full_source_ids, schema, sour
 from rebang.extract import HAVE_BODY_CHARS, should_extract
 from rebang.ingest import core
 from rebang.ingest.adapters import (
+    BudgetExhausted,
     FirstSeenStore,
     apply_discovery_baseline,
     apply_self_bodied_blocks,
@@ -42,6 +44,7 @@ from rebang.ingest.adapters import (
     parse_html_list,
     parse_registry_yaml,
     parse_sitemap,
+    parse_timestamp,
     render_cookbook_url,
     select_cookbook_entries,
 )
@@ -698,14 +701,16 @@ def test_new_adapter_120s_budget_exhaustion_skips_and_reuses_cache(tmp_path):
         }),
     ]
 
-    clock_ticks = iter([0.0, 70.0, 70.0, 130.0])  # s1: 70s, s2: 60s -> total 130s >= 120s!
+    clock = [0.0]
     fetched_urls: list[str] = []
 
     def fake_get(url, now):
         fetched_urls.append(url)
         if 'c1.example.test' in url:
+            clock[0] += 70.0
             return b'<a href="/p/1">S1 Post</a>'
         if 'c2.example.test' in url:
+            clock[0] += 60.0  # total 130s >= 120s!
             return b'<a href="/p/2">S2 Post</a>'
         if 'legacy.example.test' in url:
             return (
@@ -719,7 +724,7 @@ def test_new_adapter_120s_budget_exhaustion_skips_and_reuses_cache(tmp_path):
         sources, NOW, NOW - timedelta(days=14),
         fetch=True, cache=cache_dir, http_get=fake_get,
         new_adapter_budget_seconds=120.0,
-        monotonic=lambda: next(clock_ticks),
+        monotonic=lambda: clock[0],
     )
     by_sid = {s['id']: s for s in statuses}
     assert 'https://c3.example.test/blog/' not in fetched_urls
@@ -1000,3 +1005,253 @@ def test_end_to_end_collect_with_sitemap_html_list_and_cookbook_validates_envelo
         assert all(i['web_body_source'] == 'article' for i in cb_items)
     finally:
         schema._load.cache_clear()
+
+
+# ---------------------------------------------------------------------------
+# Claude R1 Hard Gates G1-G4 & O4 Hardening Tests
+# ---------------------------------------------------------------------------
+
+def test_g1_cookbook_yaml_200kb_unclosed_quotes_is_linear_and_bounded():
+    # 200KB unclosed single-quote AND double-quote samples must complete well under 1s (no O(N^2) hang).
+    payload_lines = '\n'.join(f'    word{i:05d} ' + ('a' * 70) for i in range(2500))  # ~210 KB
+    assert len(payload_lines.encode('utf-8')) >= 200 * 1024
+
+    for quote in ("'", '"'):
+        # 1) Standalone malformed entry -> rejects cleanly in < 1s.
+        standalone = f"- title: {quote}unclosed\n{payload_lines}\n  path: examples/bad.ipynb\n  date: '2026-12-19'\n"
+        t0 = time.monotonic()
+        with pytest.raises(ValueError, match='no entries'):
+            parse_registry_yaml(standalone)
+        assert time.monotonic() - t0 < 1.0
+
+        # 2) Valid entries surrounding a 200KB unclosed-quote entry -> drops only the invalid entry, keeps valid ones.
+        mixed = (
+            "- title: Valid Before\n  path: examples/before.ipynb\n  date: '2026-12-18'\n"
+            f"- title: {quote}unclosed\n{payload_lines}\n  path: examples/bad.ipynb\n  date: '2026-12-19'\n"
+            "- title: Valid After\n  path: examples/after.ipynb\n  date: '2026-12-19'\n"
+        )
+        t1 = time.monotonic()
+        parsed = parse_registry_yaml(mixed)
+        assert time.monotonic() - t1 < 1.0
+        assert [e['path'] for e in parsed] == ['examples/before.ipynb', 'examples/after.ipynb']
+
+    # Over-limit (> 64 lines) even if eventually closed -> marked invalid and skipped.
+    over_lines = '\n'.join(f'    line {i}' for i in range(70))
+    too_tall = (
+        "- title: Good Item\n  path: examples/good.ipynb\n  date: '2026-12-19'\n"
+        f"- title: 'start\n{over_lines}\n    end'\n  path: examples/tall.ipynb\n  date: '2026-12-19'\n"
+    )
+    parsed_tall = parse_registry_yaml(too_tall)
+    assert [e['path'] for e in parsed_tall] == ['examples/good.ipynb']
+
+
+def test_g2_parse_timestamp_overflow_and_year_bounds_and_bad_sitemap_lastmod():
+    # Extreme dates that trigger astimezone() OverflowError or fall outside 1970..2100 MUST return None.
+    for bad in (
+        '9999-12-31T23:00:00-05:00',
+        '0001-01-01T00:30:00+05:00',
+        '1969-12-31T23:59:59+00:00',
+        '2101-01-01T00:00:00+00:00',
+        '1969-12-31',
+        '2101-01-01',
+    ):
+        assert parse_timestamp(bad) is None
+    assert parse_timestamp('2026-12-19T12:00:00+08:00') is not None
+
+    # Article meta with overflowing date must cleanly return (None, False) instead of crashing.
+    bad_html = '<meta property="article:published_time" content="9999-12-31T23:00:00-05:00"><p>Body</p>'
+    assert extract_article_published_at(bad_html) == (None, False)
+
+    # Sitemap mixing a bad overflowing lastmod with valid entries must parse cleanly without crashing.
+    mixed_sitemap = b'''<?xml version="1.0" encoding="UTF-8"?>
+    <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+      <url><loc>https://lab.example.test/news/overflow</loc><lastmod>9999-12-31T23:00:00-05:00</lastmod></url>
+      <url><loc>https://lab.example.test/news/underflow</loc><lastmod>0001-01-01T00:30:00+05:00</lastmod></url>
+      <url><loc>https://lab.example.test/news/good</loc><lastmod>2026-12-18T10:00:00Z</lastmod></url>
+    </urlset>'''
+    entries = parse_sitemap(mixed_sitemap, allowed_hosts=['lab.example.test'])
+    assert len(entries) == 3
+    # Valid dated lastmod sorts ahead of invalid/overflowing lastmods.
+    assert entries[0]['url'] == 'https://lab.example.test/news/good'
+
+
+def test_g3_sitemapindex_mid_loop_budget_exhaustion_aborts_and_falls_back_to_cache(tmp_path):
+    cache_dir = tmp_path / 'cache'
+    core._write_json(cache_dir / 'sm-slow.json', {
+        'fetched_at': '2026-12-18T12:00:00+08:00',
+        'url': 'https://slow.example.test/sitemap.xml',
+        'entries': [{
+            'id': 'https://slow.example.test/news/cached-1',
+            'ts': '2026-12-18T12:00:00+08:00',
+            'title': 'Cached Fallback Item',
+            'summary': 'Preserved on mid-source budget exhaustion.',
+            'url': 'https://slow.example.test/news/cached-1',
+            'image': None,
+            'published_at_verified': False,
+        }],
+    })
+
+    sitemap_index = b'''<?xml version="1.0" encoding="UTF-8"?>
+    <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+      <sitemap><loc>https://slow.example.test/sm-1.xml</loc><lastmod>2026-12-19</lastmod></sitemap>
+      <sitemap><loc>https://slow.example.test/sm-2.xml</loc><lastmod>2026-12-18</lastmod></sitemap>
+      <sitemap><loc>https://slow.example.test/sm-3.xml</loc><lastmod>2026-12-17</lastmod></sitemap>
+      <sitemap><loc>https://slow.example.test/sm-4.xml</loc><lastmod>2026-12-16</lastmod></sitemap>
+    </sitemapindex>'''
+
+    clock = [0.0]
+    fetched: list[str] = []
+
+    def slow_get(url, now):
+        fetched.append(url)
+        if url.endswith('/sitemap.xml'):
+            clock[0] += 10.0
+            return sitemap_index
+        if url.endswith('/sm-1.xml'):
+            clock[0] += 60.0
+            return b'<urlset><url><loc>https://slow.example.test/news/1</loc></url></urlset>'
+        if url.endswith('/sm-2.xml'):
+            clock[0] += 55.0  # total 125s > 120s budget!
+            return b'<urlset><url><loc>https://slow.example.test/news/2</loc></url></urlset>'
+        raise AssertionError(f'budget exhausted; must not fetch {url}')
+
+    sources = [
+        ('tools', {
+            'id': 'sm-slow', 'name': 'Slow Sitemap', 'type': 'feed',
+            'url': 'https://slow.example.test/sitemap.xml',
+            'article_hosts': ['slow.example.test'], 'adapter': 'sitemap',
+            'adapter_config': {'url_pattern': r'/news/'},
+        }),
+        ('tools', {
+            'id': 'after-slow', 'name': 'After Slow', 'type': 'feed',
+            'url': 'https://after.example.test/blog/',
+            'article_hosts': ['after.example.test'], 'adapter': 'html_list',
+            'adapter_config': {'link_selector': 'a'},
+        }),
+    ]
+    items, statuses = core.remote_items(
+        sources, NOW, NOW - timedelta(days=14),
+        fetch=True, cache=cache_dir, http_get=slow_get,
+        new_adapter_budget_seconds=120.0,
+        monotonic=lambda: clock[0],
+    )
+    assert fetched == [
+        'https://slow.example.test/sitemap.xml',
+        'https://slow.example.test/sm-1.xml',
+        'https://slow.example.test/sm-2.xml',
+    ]
+    by_sid = {s['id']: s for s in statuses}
+    assert by_sid['sm-slow']['status'] == 'cached'
+    assert by_sid['sm-slow']['budget_skipped'] is True
+    assert by_sid['after-slow']['budget_skipped'] is True
+    assert any(i['id'] == 'sm-slow:https://slow.example.test/news/cached-1' for i in items)
+
+
+def test_g4_child_sitemap_failure_and_recovery_never_backfills_history(tmp_path):
+    sitemap_index = b'''<?xml version="1.0" encoding="UTF-8"?>
+    <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+      <sitemap><loc>https://lab.example.test/sm-a.xml</loc><lastmod>2026-12-19</lastmod></sitemap>
+      <sitemap><loc>https://lab.example.test/sm-b.xml</loc><lastmod>2026-12-18</lastmod></sitemap>
+    </sitemapindex>'''
+    sm_a = b'''<?xml version="1.0" encoding="UTF-8"?>
+    <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+      <url><loc>https://lab.example.test/news/a-1</loc><lastmod>2026-12-19</lastmod></url>
+      <url><loc>https://lab.example.test/news/a-2</loc><lastmod>2026-12-18</lastmod></url>
+    </urlset>'''
+    sm_b_history = b'''<?xml version="1.0" encoding="UTF-8"?>
+    <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+      <url><loc>https://lab.example.test/news/b-old-1</loc><lastmod>2026-10-01</lastmod></url>
+      <url><loc>https://lab.example.test/news/b-old-2</loc><lastmod>2026-09-01</lastmod></url>
+      <url><loc>https://lab.example.test/news/b-old-3</loc><lastmod>2026-08-01</lastmod></url>
+    </urlset>'''
+    sm_b_with_new = b'''<?xml version="1.0" encoding="UTF-8"?>
+    <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+      <url><loc>https://lab.example.test/news/b-brand-new</loc><lastmod>2026-12-19</lastmod></url>
+      <url><loc>https://lab.example.test/news/b-old-1</loc><lastmod>2026-10-01</lastmod></url>
+      <url><loc>https://lab.example.test/news/b-old-2</loc><lastmod>2026-09-01</lastmod></url>
+      <url><loc>https://lab.example.test/news/b-old-3</loc><lastmod>2026-08-01</lastmod></url>
+    </urlset>'''
+
+    source = {
+        'id': 'g4-lab', 'name': 'G4 Lab', 'type': 'feed',
+        'url': 'https://lab.example.test/sitemap.xml',
+        'article_hosts': ['lab.example.test'], 'adapter': 'sitemap',
+        'adapter_config': {'url_pattern': r'/news/', 'initial_backfill_limit': 5, 'max_items_per_run': 5},
+    }
+    store_path = tmp_path / 'first_seen.json'
+    t1 = datetime(2026, 12, 19, 10, 0, 0, tzinfo=BEIJING)
+    t2 = t1 + timedelta(hours=1)
+    t3 = t1 + timedelta(hours=2)
+
+    # T1: child A succeeds, child B fails -> ALL newly discovered URLs recorded as baseline_only (0 admitted!).
+    store1 = FirstSeenStore(store_path)
+
+    def fetch_t1(url, **kw):
+        if url.endswith('/sitemap.xml'):
+            return sitemap_index
+        if url.endswith('/sm-a.xml'):
+            return sm_a
+        raise http.FetchFailure('http_5xx')
+
+    out1 = collect_sitemap(source, fetch_fn=fetch_t1, now=t1, first_seen_store=store1)
+    store1.save()
+    assert out1 == []
+    assert store1.get_entry('g4-lab', 'https://lab.example.test/news/a-1')['baseline_only'] is True
+
+    # T2: child B recovers -> B's historical URLs MUST NOT be admitted (recorded as baseline_only)!
+    store2 = FirstSeenStore(store_path)
+
+    def fetch_t2(url, **kw):
+        if url.endswith('/sitemap.xml'):
+            return sitemap_index
+        if url.endswith('/sm-a.xml'):
+            return sm_a
+        return sm_b_history
+
+    out2 = collect_sitemap(source, fetch_fn=fetch_t2, now=t2, first_seen_store=store2)
+    store2.save()
+    assert out2 == []
+    for old_b in ('b-old-1', 'b-old-2', 'b-old-3'):
+        assert store2.get_entry('g4-lab', f'https://lab.example.test/news/{old_b}')['baseline_only'] is True
+
+    # T3: child B publishes a genuinely new article -> admitted with first_seen=T3 while history stays suppressed!
+    store3 = FirstSeenStore(store_path)
+
+    def fetch_t3(url, **kw):
+        if url.endswith('/sitemap.xml'):
+            return sitemap_index
+        if url.endswith('/sm-a.xml'):
+            return sm_a
+        return sm_b_with_new
+
+    out3 = collect_sitemap(source, fetch_fn=fetch_t3, now=t3, first_seen_store=store3)
+    store3.save()
+    assert [e['url'] for e in out3] == ['https://lab.example.test/news/b-brand-new']
+    assert out3[0]['first_seen'] == '2026-12-19T12:00:00+08:00'
+
+
+def test_o4_first_seen_corrupt_backup_and_pid_atomic_write(tmp_path, capsys, monkeypatch):
+    store_path = tmp_path / 'first_seen.json'
+    store_path.write_text('{corrupt json!!!', encoding='utf-8')
+
+    store = FirstSeenStore(store_path)
+    err = capsys.readouterr().err
+    backup = tmp_path / 'first_seen.json.corrupt'
+    assert backup.is_file()
+    assert backup.read_text(encoding='utf-8') == '{corrupt json!!!'
+    assert 'corrupt store' in err
+
+    # Verify atomic temp filename includes current PID.
+    replaced: list[tuple[Path, Path]] = []
+    real_replace = os.replace
+
+    def spy_replace(src, dst):
+        replaced.append((Path(src), Path(dst)))
+        return real_replace(src, dst)
+
+    monkeypatch.setattr(os, 'replace', spy_replace)
+    store.record('src-a', 'https://a.example.test/1', '2026-12-19T12:00:00+08:00')
+    store.save()
+    assert len(replaced) == 1
+    assert f'.{os.getpid()}.tmp' in replaced[0][0].name
+    assert replaced[0][1] == store_path

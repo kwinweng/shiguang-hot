@@ -25,6 +25,7 @@ from rebang.contract import ITEMS_SCHEMA, load_channels, source_adapter, telegra
 from rebang.contract.schema import is_aware_iso, valid_body_blocks
 from rebang.health_time import observation_time
 from rebang.ingest.adapters import (
+    BudgetExhausted,
     FirstSeenStore,
     SKIP_EXTRACTION_KEY,
     apply_discovery_baseline,
@@ -626,22 +627,30 @@ NEW_ADAPTER_BUDGET_SECONDS = 120.0
 LEGACY_ADAPTERS = frozenset(('rss_atom', 'github_trending'))
 
 
-def _make_restricted_fetcher(http_get, restricted_http_get, now, *, remaining_budget=None):
+def _make_restricted_fetcher(http_get, restricted_http_get, now, *, budget_check=None):
     from shiguang.ingest import http
 
     if restricted_http_get is not None:
-        return restricted_http_get
+        if budget_check is None:
+            return restricted_http_get
+        def _budgeted_custom_restricted(url, *, allowed_hosts=None, max_bytes=http.DEFAULT_MAX_PAGE_BYTES):
+            budget_check()
+            return restricted_http_get(url, allowed_hosts=allowed_hosts, max_bytes=max_bytes)
+        return _budgeted_custom_restricted
     if http_get is default_http_get:
         def _default_fetch(url, *, allowed_hosts=None, max_bytes=http.DEFAULT_MAX_PAGE_BYTES):
             timeout = http.DEFAULT_TIMEOUT_SECONDS
-            if remaining_budget is not None:
-                timeout = min(timeout, max(1.0, float(remaining_budget())))
+            if budget_check is not None:
+                rem = budget_check()
+                timeout = min(timeout, max(1.0, float(rem)))
             return default_restricted_http_get(
                 url, now, allowed_hosts=allowed_hosts, max_bytes=max_bytes, timeout=timeout,
             )
         return _default_fetch
 
     def _wrapped_custom(url, *, allowed_hosts=None, max_bytes=http.DEFAULT_MAX_PAGE_BYTES):
+        if budget_check is not None:
+            budget_check()
         http.validate_public_https_url(url, allowed_hosts=allowed_hosts)
         raw = http_get(url, now)
         if isinstance(raw, (bytes, bytearray)) and len(raw) > max_bytes:
@@ -650,7 +659,8 @@ def _make_restricted_fetcher(http_get, restricted_http_get, now, *, remaining_bu
     return _wrapped_custom
 
 
-def _fetch_adapter_entries(cfg, adapter, now, *, http_get, sleep, restricted_fetch, first_seen_store):
+def _fetch_adapter_entries(cfg, adapter, now, *, http_get, sleep, restricted_fetch, first_seen_store,
+                           budget_check=None):
     opts = cfg.get('adapter_config') or {}
     if adapter == 'github_trending':
         raw = _fetch_remote_once_retry(http_get, cfg['url'], now, sleep)
@@ -674,7 +684,10 @@ def _fetch_adapter_entries(cfg, adapter, now, *, http_get, sleep, restricted_fet
             )
         return parsed
     if adapter == 'sitemap':
-        return collect_sitemap(cfg, fetch_fn=restricted_fetch, now=now, first_seen_store=first_seen_store)
+        return collect_sitemap(
+            cfg, fetch_fn=restricted_fetch, now=now, first_seen_store=first_seen_store,
+            budget_check=budget_check,
+        )
     if adapter == 'html_list':
         return collect_html_list(cfg, fetch_fn=restricted_fetch, now=now, first_seen_store=first_seen_store)
     if adapter == 'cookbook_registry':
@@ -691,7 +704,7 @@ def remote_items(sources, now, floor, *, fetch, cache, http_get, sleep=time.slee
     if store is None and cache is not None:
         store = FirstSeenStore(Path(cache) / 'first_seen.json')
         owns_store = True
-    budget_used = 0.0
+    budget_remaining = float(new_adapter_budget_seconds)
     for channel, cfg in sources:
         sid, entries, state, error, fetched_at = cfg['id'], None, None, None, None
         cache_warning = None
@@ -700,25 +713,40 @@ def remote_items(sources, now, floor, *, fetch, cache, http_get, sleep=time.slee
         opts = cfg.get('adapter_config') or {}
         is_new_adapter = adapter not in LEGACY_ADAPTERS
         if fetch:
-            if is_new_adapter and budget_used >= new_adapter_budget_seconds:
+            if is_new_adapter and budget_remaining <= 0.0:
                 budget_skipped = True
-                print(f'ingest: budget exhausted ({budget_used:.1f}s/{new_adapter_budget_seconds:.1f}s), '
+                print(f'ingest: budget exhausted (0.0s/{new_adapter_budget_seconds:.1f}s), '
                       f'skipping {sid} ({adapter})', file=sys.stderr)
             else:
+                t0 = monotonic() if is_new_adapter else 0.0
+                source_deadline = (t0 + budget_remaining) if is_new_adapter else None
+
+                def _check_budget():
+                    rem = source_deadline - monotonic()
+                    if rem <= 0.0:
+                        raise BudgetExhausted()
+                    return rem
+
+                budget_check = _check_budget if is_new_adapter else None
                 restricted_fetch = _make_restricted_fetcher(
                     http_get,
                     restricted_http_get,
                     now,
-                    remaining_budget=(lambda: max(1.0, new_adapter_budget_seconds - budget_used)) if is_new_adapter else None,
+                    budget_check=budget_check,
                 )
-                t0 = monotonic() if is_new_adapter else 0.0
                 try:
                     parsed = _fetch_adapter_entries(
                         cfg, adapter, now,
                         http_get=http_get, sleep=sleep,
                         restricted_fetch=restricted_fetch,
                         first_seen_store=store,
+                        budget_check=budget_check,
                     )
+                except BudgetExhausted:
+                    budget_skipped = True
+                    budget_remaining = 0.0
+                    print(f'ingest: budget exhausted mid-source ({sid}/{adapter}), '
+                          'falling back to cache', file=sys.stderr)
                 except Exception as ex:  # 一家失败不影响其它家；错误只记代码，不带响应体
                     code = getattr(ex, 'code', None) or (
                         'timeout' if isinstance(ex, TimeoutError)
@@ -734,8 +762,8 @@ def remote_items(sources, now, floor, *, fetch, cache, http_get, sleep=time.slee
                                       {'fetched_at': fetched_at, 'url': cfg['url'], 'entries': entries}):
                         cache_warning = 'write_failed'
                 finally:
-                    if is_new_adapter:
-                        budget_used += max(0.0, monotonic() - t0)
+                    if is_new_adapter and not budget_skipped:
+                        budget_remaining = max(0.0, source_deadline - monotonic())
         if entries is None:
             cached = _read_cache(cache, sid)
             if cached:
