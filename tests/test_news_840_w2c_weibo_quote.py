@@ -55,13 +55,15 @@ def _weibo_quote_item(item_id, body, quote_text, *, kind=None, handle='142101989
     '@karminski',
     '@elonmusk @sama',
     '@zhang_kk.ai',
+    '#AI#',
+    '#LLM#',
+    '#LocalLLaMA#',
     '#DeepSeek#',
-    '#HOW I AI#',
     '#deepseek-v4.1-flash-1214#',
-    '#HOW I AI##deepseek-v4.1-flash-1214#',
-    '#AI for All#',
-    '#DeepSeek V4.1 Flash#',
+    '#AI##LocalLLaMA##deepseek-v4.1-flash-1214#',
     '#GPT-6.3#',
+    '#GPT-6.3 Astra#',
+    '#DeepSeek V4.1 Flash#',
     'ID: RvWQRkX1L',
     'UID: 1421019895',
     'RvWQRkX1L',
@@ -70,29 +72,34 @@ def _weibo_quote_item(item_id, body, quote_text, *, kind=None, handle='142101989
     '48kHz',
     'v0.2.30',
     'DeepSeek-V4.1-Flash-1214',
+    'Qwen3-235B-A22B',
     'Qwen4-35B-A3B',
     'GPT-6.3 Astra',
-    'Claude Code 2.0',
-    'iPhone 17 Pro',
     'M4 Max',
+    'iPhone 17 Pro',
+    'iPhone 17 Pro Max',
+    'MacBook Pro',
     'CUDA 12.9',
     'OpenAI',
     'DeepSeek',
     'ChatGPT',
     'GitHub',
-    'MacBook Pro',
-    'OpenAI, Anthropic, Google',
-    'MP3 / AAC / Ogg / Opus',
-    'Claude Code, Cursor, Windsurf, GitHub Copilot',
+    'LocalLLaMA',
+    'OpenAI, DeepSeek, GitHub',
+    'MP3 / AAC / FLAC / WAV',
+    'GPT-6.3 Astra, Qwen3-235B-A22B',
     'via @OpenAI',
     'via cnBeta.COM',
-    'via The New York Times',
+    'via OpenAI',
     'by @karminski',
     'uv run pytest',
     'pip install -U vllm',
     'git status',
+    'docker compose up -d',
+    'export CUDA_VISIBLE_DEVICES=0',
     '```python\ndef foo():\n    return 1\n```',
-    'GPT-6.3 Astra\nhttps://weibo.com/1421019895/RvVHybTyj\n#HOW I AI#',
+    'GPT-6.3 Astra\nhttps://weibo.com/1421019895/RvVHybTyj\n#AI#',
+    'DeepSeek-V4.1-Flash-1214\n#LocalLLaMA#\nhttps://weibo.com/2169039837/RvWQRkX1L',
 ])
 def test_text_gate_state_allows_non_prose_metadata_handles_tags_and_short_models(sample):
     assert text_gate_state(sample, strict=True) == 'no_translate'
@@ -116,6 +123,95 @@ def test_text_gate_state_allows_chinese_weibo_quotes_with_technical_tokens(sampl
 
 
 @pytest.mark.parametrize('sample', [
+    # === R1 B1 阻断回归：无汉字路径 Title Case 话题 / 普通英文词话题 / 多话题组合 ===
+    '#Breaking News Today#',
+    '#Just Shipped#',
+    '#Big News#',
+    '#Game Over#',
+    '#Happy New Year#',
+    '#Mind Blown#',
+    '#Love It#',
+    '#Breaking News Today# #Just Shipped#',
+    '#Breaking#',
+    '#Amazing#',
+    '#News#',
+    '#Update#',
+    '#Hello#',
+    '#Thanks#',
+    '#Congratulations#',
+    '#Breaking',
+    '#News',
+    '#Amazing',
+    '#BIG#',
+    '#NEW#',
+    '#NEWS#',
+    '#TRUE#',
+    '#LOVE#',
+    '#WINS#',
+    '#EPIC#',
+    '#MOM#',
+    '#FED#',
+    '#HOW I AI#',
+    '#HOW I AI##deepseek-v4.1-flash-1214#',
+    '#AI for All#',
+    '#GPT-5 Launches#',
+    '#OpenAI Wins#',
+    '#iPhone Sucks#',
+    '#AI# #Breaking News Today#',
+    '#DeepSeek# #Big News#',
+    '#2026 Preview#',
+    # === R1 B1 阻断回归：品牌/型号 + 普通英文动词/形容词/名词（2 词、3 词及多行） ===
+    'OpenAI Launches',
+    'OpenAI Wins',
+    'GPT-5 Launches',
+    'GPT-5 Released',
+    'iPhone Sucks',
+    'GPT-5 Launches\nOpenAI Wins',
+    'OpenAI Update',
+    'DeepSeek News',
+    'Apple Fails',
+    'Claude Works',
+    'GPT-5 Amazing',
+    'MacBook Broken',
+    'ChatGPT Down',
+    'GitHub Outage',
+    'CUDA Fast',
+    'M4 Slow',
+    'iPhone 17 Amazing',
+    'GPT-6.3 Broken',
+    '@OpenAI Launches',
+    '@OpenAI Wins',
+    '@OpenAI Pro',
+    '2026-12-14\nGPT-5 Launches',
+    # 孤立档位词 / 裸数字 + 档位词（无品牌或型号锚点）
+    'Pro',
+    'Max',
+    'Ultra',
+    'Flash',
+    'Mini',
+    'Plus',
+    'Preview',
+    'Pro Max',
+    '2026 Preview',
+    '100 Plus',
+    '17 Pro',
+    # 同类列表 / 署名 / 裸 CLI 伪装英文短句边界
+    'OpenAI Launches, Google Wins',
+    'GPT-5 Released, Apple Sucks',
+    'iPhone 17, Totally Broken',
+    'GPT-6.3, 2026 Preview',
+    'via OpenAI Launches',
+    'source: GPT-5 Released',
+    'source: Breaking News',
+    'via The New York Times',
+    'docker launches new feature',
+    'python wins benchmark',
+    'cargo ships delayed',
+    'brew tastes great',
+    'curl hair tutorial',
+    'node runs fast',
+    'sh quiet please',
+    'uv rays hurt skin',
     # 纯英文推文、问句、多段评论
     'We just shipped a new release today.',
     'We just shipped a new release today with 2x faster inference.',
@@ -223,7 +319,7 @@ def test_weibo_chinese_quotes_pass_without_translation_pending_and_stay_symmetri
         (
             'weibo-linfcstmr:5376146213441993',
             '马上会有一大堆国产flash模型要发布，deepseek这下估计都给干懵了......',
-            'DeepSeek-V4.1-Flash-1214\n#HOW I AI#\nhttps://weibo.com/2169039837/RvWQRkX1L',
+            'DeepSeek-V4.1-Flash-1214\n#LocalLLaMA#\nhttps://weibo.com/2169039837/RvWQRkX1L',
         ),
     ]
 
@@ -239,14 +335,22 @@ def test_weibo_chinese_quotes_pass_without_translation_pending_and_stay_symmetri
 
     assert cache.pending == {}
 
-    # 负样本 1：带评论的英文引用 → 入队翻译 + 发布侧标 translation_pending 且不泄露英文原文
-    en_quote = 'We just shipped a new reasoning model with 2x lower latency across benchmarks.'
-    en_item = _weibo_quote_item('weibo-en:1', '这个模型更新值得关注。', en_quote)
-    assert quote_translation_input(en_item['blogger']['quote']) == (en_quote, 'en')
-    pub_en = site_item(en_item)
-    assert pub_en is not None
-    assert pub_en['blogger']['quote'].get('translation_pending') is True
-    assert pub_en['blogger']['quote']['text'] == ''
+    # 负样本 1：带评论的英文引用（含 B1 短标题/话题反例）→ 入队翻译 + 发布侧标 translation_pending 且不泄露原文
+    for en_quote in (
+        'We just shipped a new reasoning model with 2x lower latency across benchmarks.',
+        'OpenAI Launches',
+        'GPT-5 Released',
+        '#Breaking News Today# #Just Shipped#',
+    ):
+        en_item = _weibo_quote_item('weibo-en:1', '这个模型更新值得关注。', en_quote)
+        assert quote_translation_input(en_item['blogger']['quote']) == (en_quote, 'en')
+        pub_en = site_item(en_item)
+        assert pub_en is not None
+        assert pub_en['blogger']['quote'].get('translation_pending') is True
+        assert pub_en['blogger']['quote']['text'] == ''
+        # 纯转发（无评论）→ 整条拦截，绝不漏发纯英文引用上架
+        fwd_en_item = _weibo_quote_item('weibo-fwd-en:1', '', en_quote, kind='forward')
+        assert site_item(fwd_en_item) is None
 
     # 负样本 2：中文夹杂未译英文句子的引用 → 入队 (mul) + 发布侧标 translation_pending
     mixed_quote = '前排围观测试，顺便说一句。Please review the previous draft carefully.'
@@ -257,19 +361,25 @@ def test_weibo_chinese_quotes_pass_without_translation_pending_and_stay_symmetri
     assert pub_mixed['blogger']['quote'].get('translation_pending') is True
     assert pub_mixed['blogger']['quote']['text'] == ''
 
-    # 负样本 3：英文纯转发（无评论）→ 整条拦截，绝不漏发纯英文引用上架
-    fwd_en_item = _weibo_quote_item('weibo-fwd-en:1', '', en_quote, kind='forward')
-    assert site_item(fwd_en_item) is None
-
 
 def test_quote_dispatch_and_release_gate_strict_parity():
     """不变量检查：送译侧 quote_translation_input / comment_translation_input 与发布侧 site_item 共享唯一谓词。"""
     probe_texts = [
         '@karminski',
-        '#HOW I AI##deepseek-v4.1-flash-1214#',
+        '#AI##LocalLLaMA##deepseek-v4.1-flash-1214#',
         'GPT-6.3 Astra',
+        'M4 Max',
+        'Qwen3-235B-A22B',
         'ID: RvWQRkX1L',
         '优先选 DFlash2 (--draft dflash2 --spec 6~8), 提速明显。',
+        '#Breaking News Today#',
+        '#Just Shipped#',
+        '#Breaking#',
+        'OpenAI Launches',
+        'GPT-5 Released',
+        'iPhone Sucks',
+        'GPT-5 Launches\nOpenAI Wins',
+        'OpenAI Launches, Google Wins',
         'We just shipped a new release today.',
         'OpenAI Launches New Model',
         '中文正文。We shipped dflash2 today',
@@ -297,10 +407,11 @@ def test_public_text_news_channel_baseline_unchanged():
     """确保新闻通道底线 public_text 未被放宽：无汉字文本仍 100% 返回 False。"""
     for non_han in (
         '@OpenAI',
-        '#DeepSeek#',
+        '#AI#',
+        '#LocalLLaMA#',
         'GPT-6.3 Astra',
         'DeepSeek-V4.1-Flash-1214',
-        'OpenAI, Anthropic, Google',
+        'OpenAI, DeepSeek, GitHub',
         'uv run pytest',
         'via @OpenAI',
         'We just shipped a new release today.',
