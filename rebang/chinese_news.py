@@ -54,8 +54,7 @@ def _is_summary_only_web_news(item):
 def _zh_hint_has_chinese_content(item):
     blocks = item.get('blocks')
     if isinstance(blocks, list) and blocks:
-        btext = blocks_text(blocks)
-        if has_text(btext) and public_text(btext):
+        if blocks_public_ok(blocks):
             return True
     body = item.get('body')
     if has_text(body) and public_text(body):
@@ -192,7 +191,12 @@ def native_body(item):
     blocks = item.get('blocks')
     finance_tables = item.get('source_id') == FINANCE_TABLE_SOURCE
     if _is_zh_hint_web_news(item):
-        body_text = blocks_text(blocks) if blocks else (item.get('body') or '')
+        if blocks:
+            body_text = blocks_text(blocks)
+            if not has_text(body_text):
+                return True
+            return blocks_public_ok(blocks)
+        body_text = item.get('body') or ''
         if not has_text(body_text):
             return True
         return public_text(body_text)
@@ -319,7 +323,7 @@ def _translated_body(item, tr, title, summary):
     plain = tr.get('body')
     blocks = _bound_article_blocks(item, tr)
     text = blocks_text(blocks)
-    if blocks and public_text(text) and usable_article_translation(
+    if blocks and blocks_public_ok(blocks) and usable_article_translation(
             item, text, title, summary, tr.get('title'), tr.get('summary')):
         for block in blocks:
             if block['type'] == 'img' and not _all_chinese((block.get('alt'),)):
@@ -348,7 +352,8 @@ def public_item(item):
     tr = raw if item.get('translated') is True and isinstance(raw, dict) else {}
     keep_title, keep_summary = native_title(item), native_summary(item)
     tr_check = public_text if zh_hint else chinese_text
-    if not keep_title and not tr_check(tr.get('title')):
+    proper_title_echo = (not keep_title) and is_proper_title_echo(item.get('title'), tr.get('title'))
+    if not keep_title and not tr_check(tr.get('title')) and not proper_title_echo:
         return None
     translated_summary = tr_check(tr.get('summary')) and tr.get('summary_source') == item.get('summary')
     title = item['title'] if keep_title else tr['title']
@@ -368,6 +373,10 @@ def public_item(item):
     if summary_only_news:
         if not keep_summary and not translated_summary:
             return None
+        if proper_title_echo:
+            title = compose_proper_web_title(item['title'], summary=summary)
+            if not public_text(title):
+                return None
         projection['blocks'] = []
         if keep_title and keep_summary:
             return {**projection, 'translated': False, 'translation': None} if item.get('translated') else projection
@@ -381,6 +390,10 @@ def public_item(item):
         body, blocks = _translated_body(item, tr, title, summary) if source == 'article' else ('', [])
         if not body:
             return None
+        if proper_title_echo:
+            title = compose_proper_web_title(item['title'], summary=summary, body=body, blocks=blocks)
+            if not public_text(title):
+                return None
         localized = {key: tr[key] for key in ('engine', 'label') if key in tr}
         localized.update(title=title, summary=summary, body=body)
         if blocks:
@@ -392,6 +405,10 @@ def public_item(item):
 
     if not keep_summary and not translated_summary:
         return None
+    if proper_title_echo:
+        title = compose_proper_web_title(item['title'], summary=summary)
+        if not public_text(title):
+            return None
     blocks = _verified_article_blocks(item) if native_article and native_prose else []
     if zh_hint and blocks:
         blocks = [
@@ -408,7 +425,7 @@ def public_item(item):
     if keep_title and keep_summary:
         return {**projection, 'translated': False, 'translation': None} if item.get('translated') else projection
     localized = {key: tr[key] for key in ('engine', 'label') if key in tr}
-    localized.update(title=item['title'] if keep_title else tr['title'],
+    localized.update(title=title,
                      summary=(item.get('summary') or '') if keep_summary else tr['summary'])
     if not keep_summary:
         localized['summary_source'] = item.get('summary')
@@ -735,6 +752,120 @@ def is_short_proper_title(title):
     )
 
 
+_WEB_TITLE_VERB_WORDS = frozenset({
+    'launches', 'launch', 'launched', 'launching',
+    'announces', 'announce', 'announced', 'announcing',
+    'introduces', 'introduce', 'introduced', 'introducing',
+    'releases', 'release', 'released', 'releasing',
+    'unveils', 'unveil', 'unveiled', 'unveiling',
+    'reveals', 'reveal', 'revealed', 'revealing',
+    'builds', 'build', 'built', 'building',
+    'ships', 'ship', 'shipped', 'shipping',
+    'updates', 'updated', 'expands', 'expanded',
+    'acquires', 'acquired', 'raises', 'raised',
+    'beats', 'wins', 'won', 'says', 'said',
+    'shows', 'showed', 'adds', 'added', 'brings', 'brought',
+    'opens', 'opened', 'starts', 'started', 'finds', 'found',
+    'reports', 'reported', 'warns', 'warned', 'plans', 'planned',
+    'cuts', 'drops', 'dropped', 'hits', 'turns', 'runs', 'ran',
+    'helps', 'helped', 'pushes', 'shares', 'shared', 'leads', 'led',
+    'supports', 'enables', 'improves', 'improved', 'reduces', 'reduced',
+    'replaces', 'replaced', 'partners', 'invests', 'files', 'sues',
+    'bans', 'blocks', 'fixes', 'fixed', 'creates', 'created', 'creating',
+    'writes', 'wrote', 'reads', 'sends', 'sent', 'offers', 'delivers',
+    'achieves', 'explores', 'explains', 'compares', 'evaluates',
+    'predicts', 'detects', 'generates', 'automates', 'powers', 'drives',
+    'joins', 'joined', 'signs', 'signed', 'backs', 'funds', 'hires',
+    'merges', 'delays', 'cancels', 'becomes', 'became', 'remains',
+    'confirms', 'denies', 'claims', 'faces', 'boosts', 'sparks',
+    'triggers', 'allows', 'prevents', 'protects', 'upgrades',
+    'scaling', 'training', 'teaching', 'learning', 'using', 'making',
+    'designing', 'testing', 'running', 'understanding', 'exploring',
+    'evaluating', 'comparing', 'improving', 'optimizing', 'securing',
+    'deploying', 'measuring', 'rethinking', 'solving',
+    'how', 'why', 'what', 'when', 'where', 'who',
+})
+_SENTENCE_BREAK_RE = re.compile(r'[。！？；\n]+')
+
+
+def is_short_proper_web_title(title):
+    """Short brand/model proper title for web news (e.g. Kimi K2, GLM-5V-Turbo), rejecting headline clauses/verbs."""
+    if not is_short_proper_title(title):
+        return False
+    stripped = title.strip()
+    raw_tokens = stripped.split()
+    if not (1 <= len(raw_tokens) <= 5):
+        return False
+    words = _LATIN_WORD.findall(stripped)
+    if not words or len(words) > 5:
+        return False
+    if any(w.casefold() in _EN_CLAUSE_WORDS or w.casefold() in _WEB_TITLE_VERB_WORDS for w in words):
+        return False
+    return True
+
+
+def is_proper_title_echo(orig_title, translated_title):
+    """Return True when orig_title is a short proper web title and translated_title echoes it unchanged."""
+    if not isinstance(orig_title, str) or not isinstance(translated_title, str):
+        return False
+    orig = orig_title.strip()
+    tr = translated_title.strip()
+    if not orig or not tr or orig.casefold() != tr.casefold():
+        return False
+    return is_short_proper_web_title(orig)
+
+
+def _extract_zh_lead_sentence(text, limit=48):
+    """Extract a concise Chinese first sentence/clause suitable for title composition."""
+    if not isinstance(text, str) or not text.strip():
+        return ''
+    cleaned = _FENCED_CODE.sub('\n', text)
+    for raw_part in _SENTENCE_BREAK_RE.split(cleaned):
+        part = _GATE_SPACE_RE.sub(' ', raw_part).strip(' \t\r\n·•-—–:：|()[]（）【】')
+        if not part or not _HAN.search(part):
+            continue
+        if len(part) > limit:
+            cut = part[:limit]
+            clause_idx = max(cut.rfind('，'), cut.rfind('、'), cut.rfind('：'), cut.rfind(','))
+            if clause_idx >= 12:
+                part = cut[:clause_idx].rstrip(' ，、：,')
+            else:
+                while (len(cut) > 12 and cut[-1].isascii() and cut[-1].isalnum()
+                       and part[len(cut)].isascii() and part[len(cut)].isalnum()):
+                    cut = cut[:-1]
+                part = cut.rstrip(' ，、：,-/') + '…'
+        if public_text(part):
+            return part
+    return ''
+
+
+def compose_proper_web_title(orig_title, *, summary='', body='', blocks=None, limit=48):
+    """Compose '<orig_title> · <first Chinese sentence>' for short proper web titles (reusing _repo_title pattern)."""
+    if not is_short_proper_web_title(orig_title):
+        return ''
+    prefix = orig_title.strip()
+    candidates = [summary]
+    if isinstance(blocks, list):
+        for block in blocks:
+            if not isinstance(block, dict):
+                continue
+            btype = block.get('type')
+            if btype in ('p', 'h', 'quote') and isinstance(block.get('text'), str):
+                candidates.append(block['text'])
+            elif btype in ('ul', 'ol') and isinstance(block.get('items'), list):
+                candidates.extend(t for t in block['items'] if isinstance(t, str))
+    if isinstance(body, str) and body:
+        candidates.append(body)
+    for cand in candidates:
+        lead = _extract_zh_lead_sentence(cand, limit=limit)
+        if not lead:
+            continue
+        composed = f'{prefix} · {lead}'
+        if public_text(composed):
+            return composed
+    return ''
+
+
 def _is_short_attribution_line(raw_line):
     if not isinstance(raw_line, str):
         return False
@@ -933,6 +1064,132 @@ def public_text(text):
         if len(_ALPHA_TOKEN.findall(residual)) > max(3, len(han_chars)) and _looks_like_english_sentence(residual):
             return False
     return True
+
+
+_PRE_MIN_NON_PRE_HAN = 80
+_PRE_STRICT_CODE_SYMBOL_RE = re.compile(
+    r'[={}\\`]|=>|->|::|&&|\|\||!=|==|<=|>=|</|/>|<[A-Za-z/!?][^>]*>|\$\(|\$\{|\[[^\]]*["\'=:,]|\]\s*[,;:=)]'
+)
+_PRE_CODE_KW_RE = re.compile(
+    r'^\s*(?:import|from|def|async\s+def|class|return|yield|raise|await|const|let|var|function|export|'
+    r'package|struct|enum|type|interface|pub|fn|SELECT|INSERT|UPDATE|DELETE|CREATE)\b'
+)
+_PRE_COMMENT_PREFIX_RE = re.compile(r'^\s*(?:#+|//|/\*|\*|--)\s*')
+_PRE_IDENT_RE = re.compile(
+    r'\b(?:[a-z][a-z0-9]*_[a-z0-9_]+|[a-z]+[A-Z][A-Za-z0-9]*|[A-Za-z_][A-Za-z0-9_]*\.[A-Za-z_][A-Za-z0-9_]*\(?)\b'
+)
+_PRE_CALL_RE = re.compile(r'\b[A-Za-z_][A-Za-z0-9_]*\([^()\n]*\)')
+_PRE_JSON_KV_RE = re.compile(r'^\s*"[^"\n]{1,80}"\s*:')
+_PRE_FENCE_LINE_RE = re.compile(r'(?m)^[ \t]*```')
+
+
+def blocks_gate_text(blocks):
+    """Gate-only text projection: fence <pre> blocks while keeping all other blocks identical to blocks_text."""
+    out = []
+    for b in blocks or []:
+        if not isinstance(b, dict):
+            continue
+        btype = b.get('type')
+        if btype == 'pre':
+            out.append(f"```\n{b.get('text', '')}\n```")
+        elif btype in ('p', 'h', 'quote'):
+            out.append(b.get('text', ''))
+        elif btype in ('ul', 'ol'):
+            prefix = '• ' if btype == 'ul' else None
+            out.extend((prefix if prefix is not None else f'{i}. ') + t for i, t in enumerate(b.get('items') or [], 1))
+    return '\n\n'.join(out)
+
+
+def _has_pre_block(blocks):
+    return isinstance(blocks, list) and any(isinstance(b, dict) and b.get('type') == 'pre' for b in blocks)
+
+
+_PRE_QUOTED_STR_RE = re.compile(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'')
+
+
+def _is_pre_code_line(line):
+    if not isinstance(line, str):
+        return False
+    s = line.strip()
+    if not s:
+        return False
+    if _PRE_COMMENT_PREFIX_RE.match(s) and not s.startswith('#!'):
+        return False
+    unquoted = _PRE_QUOTED_STR_RE.sub(' "" ', s)
+    unquoted_words = _LATIN_WORD.findall(_URL.sub(' ', unquoted))
+    if len(unquoted_words) >= 8 and _looks_like_english_sentence(unquoted):
+        return False
+    if _is_command_or_code_line(s):
+        return True
+    if _PRE_CODE_KW_RE.match(s) or _PRE_JSON_KV_RE.match(s):
+        return True
+    if _PRE_STRICT_CODE_SYMBOL_RE.search(s):
+        return True
+    if _CLI_SYNTAX.search(s) or _SHELL_PROMPT.match(s):
+        return True
+    if (_PRE_IDENT_RE.search(s) or _PRE_CALL_RE.search(s)) and not _looks_like_english_sentence(s):
+        return True
+    if re.fullmatch(r'[\s{}\[\](),;:"\'`]+', s):
+        return True
+    return False
+
+
+def _is_pre_prose_line(line):
+    if not isinstance(line, str):
+        return False
+    body = _PRE_COMMENT_PREFIX_RE.sub('', line).strip()
+    if not body or _HAN.search(body):
+        return False
+    if _is_pre_code_line(line):
+        return False
+    words = _LATIN_WORD.findall(_URL.sub(' ', body))
+    return len(words) >= 4 and _looks_like_english_sentence(body)
+
+
+def _pre_block_ok(text):
+    """Reject <pre> blocks that disguise untranslated English prose paragraphs as code."""
+    if not isinstance(text, str) or not text.strip():
+        return True
+    lines = [ln for ln in text.splitlines() if ln.strip()]
+    if len(_PRE_FENCE_LINE_RE.findall(text)) >= 2:
+        if any(_is_pre_prose_line(ln) for ln in lines if not _PRE_FENCE_LINE_RE.match(ln)):
+            return False
+    latin_words = _LATIN_WORD.findall(_URL.sub(' ', text))
+    if len(latin_words) < 4:
+        return True
+    code_lines = sum(1 for ln in lines if _is_pre_code_line(ln))
+    prose_lines = sum(1 for ln in lines if _is_pre_prose_line(ln))
+    if prose_lines == 0:
+        return True
+    if code_lines == 0:
+        return False
+    if prose_lines * 2 >= len(lines):
+        return False
+    prose_words = sum(len(_LATIN_WORD.findall(_URL.sub(' ', ln))) for ln in lines if _is_pre_prose_line(ln))
+    if prose_words >= 15 and prose_words * 5 > len(latin_words) * 3:
+        return False
+    return True
+
+
+def blocks_public_ok(blocks):
+    """Publication-aligned gate for blocks: preserve public_text(blocks_text) and enforce anti-bypass guards for fenced <pre>."""
+    if not isinstance(blocks, list) or not blocks:
+        return False
+    plain = blocks_text(blocks)
+    if public_text(plain):
+        return True
+    if not _has_pre_block(blocks):
+        return False
+    non_pre_text = blocks_text([b for b in blocks if isinstance(b, dict) and b.get('type') != 'pre'])
+    if not public_text(non_pre_text):
+        return False
+    if len(_HAN.findall(_URL.sub('', _FENCED_CODE.sub('\n', non_pre_text)))) < _PRE_MIN_NON_PRE_HAN:
+        return False
+    for block in blocks:
+        if isinstance(block, dict) and block.get('type') == 'pre':
+            if not _pre_block_ok(block.get('text')):
+                return False
+    return public_text(blocks_gate_text(blocks))
 
 
 def _public_optional(text):
@@ -1625,7 +1882,7 @@ def _complete_translation(item, tr, title, summary, source_body, source_summary,
     if is_web_news(item):
         blocks = _bound_article_blocks(item, tr)
         text = blocks_text(blocks)
-        if blocks and usable(text):
+        if blocks and blocks_public_ok(blocks) and usable(blocks_gate_text(blocks)):
             return text, blocks
         return (plain, []) if usable(plain) else ('', [])
 
@@ -1753,7 +2010,20 @@ def site_item(item):
             return None
         summary = summary or ''
         pending = item.get('web_body_pending') is True or tr.get('body_pending') is True
-        native_body_ready = plain_native and all(_public_optional(text) for text in body_parts)
+        pre_source_blocks_synced = (
+            bool(source_blocks)
+            and not placeholder
+            and _has_pre_block(source_blocks)
+            and valid_body_blocks(source_blocks)
+            and (not source_body.strip() or source_body.strip() == blocks_text(source_blocks).strip())
+        )
+        if pre_source_blocks_synced:
+            blocks_has_text = has_text(blocks_text(source_blocks))
+            native_body_ready = plain_native and (not blocks_has_text or blocks_public_ok(source_blocks))
+            has_public_source_body = blocks_public_ok(source_blocks)
+        else:
+            native_body_ready = plain_native and all(_public_optional(text) for text in body_parts)
+            has_public_source_body = any(public_text(text) for text in body_parts)
         preview_card = _is_preview_post(item) and not pending and not placeholder and (bool(tr) or not has_body)
         if bare_forward:
             if pending or placeholder:
@@ -1783,7 +2053,7 @@ def site_item(item):
                         return None
                 else:
                     body, blocks = '', []
-            elif not any(public_text(text) for text in body_parts):
+            elif not has_public_source_body:
                 body, blocks = '', []
             else:
                 body, blocks = source_body, source_blocks
@@ -1791,8 +2061,11 @@ def site_item(item):
         elif summary_only_news:
             if pending or placeholder or not has_text(summary):
                 return None
+            proper_echo_summary = web and is_proper_title_echo(source_title, title)
+            if proper_echo_summary:
+                title = compose_proper_web_title(source_title, summary=summary)
             if not zh_hint:
-                if not native_title_ready and not chinese_text(title):
+                if not native_title_ready and not (public_text(title) if proper_echo_summary else chinese_text(title)):
                     return None
                 if not native_summary_ready and not chinese_text(summary):
                     return None
@@ -1801,7 +2074,7 @@ def site_item(item):
         else:
             if item.get('web_body_source') in ('summary', 'summary_only', 'unknown') or not has_body or placeholder:
                 return None
-            if native_body_ready and not any(public_text(text) for text in body_parts):
+            if native_body_ready and not has_public_source_body:
                 return None
             needs_body = not native_body_ready
             body, blocks = source_body, source_blocks
@@ -1827,6 +2100,8 @@ def site_item(item):
                     summary = title
         if _repo_title(item) and title in (None, '', source_title) and public_text(summary):
             title = f'{source_title} · {summary}'
+        if web and is_proper_title_echo(source_title, title):
+            title = compose_proper_web_title(source_title, summary=summary, body=body, blocks=blocks)
         title_ok = (
             public_text(title)
             or (bare_blogger_forward and bq_status == 'ready_passthrough'

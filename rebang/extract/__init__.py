@@ -602,13 +602,33 @@ def clean_extracted_text(text):
     return cleaned.strip()
 
 
+_GATE_TITLE_RE = re.compile(
+    r'^\s*(?:\bsign[\s-]?in\b|\blog[\s-]?in\b)(?:\s*[-|–—:]|\s*$)|'
+    r'^\s*(?:用户|账号)?登录(?:\s*[-|–—:]|\s*$)',
+    re.I,
+)
+_GATE_PHRASE_RE = re.compile(
+    r'(?:'
+    r'\b(?:sign[\s-]?in|log[\s-]?in)(?:\s+or\s+(?:register|sign[\s-]?up|create an account))?\s+to\s+(?:continue|read|view|access|unlock)\b|'
+    r'\bcreate an account(?:\s+or\s+(?:sign[\s-]?in|log[\s-]?in))?\s+to\s+(?:continue|read|view|access|unlock)\b|'
+    r'\bsubscribe\s+to\s+(?:continue|read|unlock)\b|'
+    r'\bpaywall\b|'
+    r'登录后(?:即可|可|方可|才能)?(?:阅读|查看|继续|解锁)|'
+    r'登录.{0,6}继续(?:阅读|查看|浏览)?|'
+    r'注册后(?:即可|可|方可|才能)?(?:阅读|查看|继续|解锁)|'
+    r'订阅后(?:即可|可|继续)?阅读|'
+    r'开通会员'
+    r')',
+    re.I,
+)
+
+
 def _looks_like_gate(soup, text):
     title = (soup.title.get_text(' ', strip=True) if soup.title else '')[:200]
+    if _GATE_TITLE_RE.search(title):
+        return True
     head = f'{title}\n{text[:400]}'
-    return bool(re.search(
-        r'(sign[\s-]?in|log[\s-]?in|subscribe to (continue|read)|create an account|'
-        r'paywall|登录|注册后|订阅后阅读|开通会员)',
-        head, re.I))
+    return bool(_GATE_PHRASE_RE.search(head))
 
 
 class _PaidPreview(Exception):
