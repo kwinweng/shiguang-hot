@@ -87,8 +87,68 @@
   /** 卡片摘要：去掉开头裸露的链接（TG 频道常把原文链接放在第一行），正文页仍显示完整内容 */
   function cardText(t) { return String(t || '').replace(/^(?:\s*https?:\/\/\S+)+\s*/, ''); }
   // Stable source IDs also identify old browser snapshots. Contract parity is tested.
-  const WEB_SOURCES = new Set('bbc-world guardian-world cna-world france24-en dw-world npr-world google-blog openai-blog claude-dev anthropic-official openai-dev-blog google-deepmind google-developers kimi-blog qwen-blog zhipu-research claude-cookbooks openai-cookbook github-blog apple-newsroom android-authority macrumors github-trending selfhst itsfoss of-dollars-and-data liberty-street-economics conversable-economist chattymoney pekingnology net-interest mit-news-ai ieee-spectrum nasa-earth'.split(' '));
-  function isWebNews(item) { return item.kind === 'news' && WEB_SOURCES.has(item.source_id); }
+  const DEFAULT_WEB_SOURCES = Object.freeze('bbc-world guardian-world cna-world france24-en dw-world npr-world google-blog openai-blog claude-dev anthropic-official openai-dev-blog google-deepmind google-developers kimi-blog qwen-blog zhipu-research claude-cookbooks openai-cookbook github-blog apple-newsroom android-authority macrumors github-trending selfhst itsfoss of-dollars-and-data liberty-street-economics conversable-economist chattymoney pekingnology net-interest mit-news-ai ieee-spectrum nasa-earth'.split(' '));
+  let WEB_SOURCES = new Set(DEFAULT_WEB_SOURCES);
+  let SOURCE_GROUPS = Object.create(null);
+  function setWebSources(list, {replace = false} = {}) {
+    const next = replace ? new Set() : new Set(DEFAULT_WEB_SOURCES);
+    if (Array.isArray(list)) {
+      for (const id of list) {
+        if (typeof id === 'string' && id.trim()) next.add(id.trim());
+      }
+    }
+    WEB_SOURCES = next;
+    return WEB_SOURCES;
+  }
+  function getWebSources() { return new Set(WEB_SOURCES); }
+  function setSourceGroups(map) {
+    const next = Object.create(null);
+    if (map && typeof map === 'object' && !Array.isArray(map)) {
+      for (const [sid, gid] of Object.entries(map)) {
+        if (typeof sid === 'string' && sid.trim() && typeof gid === 'string' && gid.trim()) {
+          next[sid.trim()] = gid.trim();
+        }
+      }
+    }
+    SOURCE_GROUPS = next;
+    return SOURCE_GROUPS;
+  }
+  function sourceGroupOf(itemOrId, map) {
+    const sid = typeof itemOrId === 'string' ? itemOrId : (itemOrId && itemOrId.source_id);
+    if (!sid || typeof sid !== 'string') return '';
+    const src = (map && typeof map === 'object' && !Array.isArray(map)) ? map : SOURCE_GROUPS;
+    return typeof src[sid] === 'string' ? src[sid] : '';
+  }
+  const GROUP_ID_RE = /^[a-z0-9][a-z0-9-]{0,47}$/;
+  function channelGroupsOf(chMeta) {
+    const raw = chMeta && Array.isArray(chMeta.groups) ? chMeta.groups : [];
+    const out = [];
+    const seen = new Set();
+    for (const g of raw) {
+      if (!g || typeof g !== 'object') continue;
+      const gid = typeof g.id === 'string' ? g.id.trim() : '';
+      if (!gid || !GROUP_ID_RE.test(gid) || seen.has(gid)) continue;
+      seen.add(gid);
+      const count = Number.isInteger(g.count) && g.count >= 0 ? g.count : 0;
+      const pages = Number.isInteger(g.pages) && g.pages >= 1 ? g.pages : 1;
+      out.push({id: gid, name: String(g.name || gid), count, pages});
+    }
+    return out.length > 1 ? out : [];
+  }
+  function activeChannelGroup(chMeta, groupId) {
+    const gid = typeof groupId === 'string' ? groupId.trim() : '';
+    if (!gid || gid === 'all') return '';
+    return channelGroupsOf(chMeta).some(g => g.id === gid) ? gid : '';
+  }
+  function channelPagePath(slug, page, group = '') {
+    const n = Number.isInteger(page) && page >= 1 ? page : 1;
+    const gid = typeof group === 'string' ? group.trim() : '';
+    if (gid && gid !== 'all' && GROUP_ID_RE.test(gid)) {
+      return `channel/${slug}/g-${gid}/page-${n}.json`;
+    }
+    return `channel/${slug}/page-${n}.json`;
+  }
+  function isWebNews(item) { return Boolean(item) && item.kind === 'news' && WEB_SOURCES.has(item.source_id); }
   // Keep the character classes in sync with rebang/chinese_news.py.
   const GATE_SPACE = '\t-\r\x1c-\x20\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff';
   const GATE_URL = new RegExp(`https?://[^${GATE_SPACE}《》「」“”‘’，。、；：！？（）【】<>]+`, 'g');
@@ -690,6 +750,20 @@
     }).join('');
   }
 
+  function normalizeCodeLang(lang) {
+    if (typeof lang !== 'string') return '';
+    const cleaned = lang.trim().toLowerCase().replace(/^language-/, '');
+    if (!cleaned || cleaned.length > 24) return '';
+    return /^[a-z0-9_+#.-]+$/.test(cleaned) ? cleaned : '';
+  }
+  function preBlockHTML(b) {
+    const lang = normalizeCodeLang(b && b.lang);
+    const codeText = typeof (b && b.text) === 'string' ? b.text : '';
+    const langTag = lang ? `<span class="b-code-lang" data-code-lang="${esc(lang)}">${esc(lang)}</span>` : '';
+    const aria = lang ? `复制 ${lang} 代码` : '复制代码';
+    return `<div class="b-code" data-code-block><div class="b-code-head">${langTag}<button type="button" class="b-code-copy" data-copy-code aria-label="${esc(aria)}">${icon('copy')}<span>复制</span></button></div><pre class="b-pre"${lang ? ` data-lang="${esc(lang)}"` : ''}><code>${esc(codeText)}</code></pre></div>`;
+  }
+
   /** 正文块（公众号/博客）：严格按原文顺序；没存下的公众号图如实说，不顶替 */
   function blocksHTML(blocks, links = false, financeTables = false) {
     const txt = links ? linkify : esc;
@@ -707,7 +781,7 @@
       if (b.type === 'quote') return `<blockquote class="b-q">${txt(b.text)}</blockquote>`;
       if (b.type === 'pre') {
         const table = financeTables ? financeTableHTML(b.table, index) : '';
-        return table || `<pre class="b-pre">${esc(b.text)}</pre>`;
+        return table || preBlockHTML(b);
       }
       if (b.type === 'hr') return '<hr class="b-hr">';
       if (b.type === 'ul' || b.type === 'ol') return `<${b.type} class="b-list">${(b.items || []).map(t => `<li>${txt(t)}</li>`).join('')}</${b.type}>`;
@@ -2665,7 +2739,16 @@
       const targetCh = target.channel === 'world' ? 'current' : (target.channel || '');
       if (!targetCh) return true;
       const itemCh = item.channel === 'world' ? 'current' : (item.channel || '');
-      return itemCh === targetCh;
+      if (itemCh !== targetCh) return false;
+      const targetGroup = typeof target.group === 'string' && target.group.trim() && target.group.trim() !== 'all'
+        ? target.group.trim() : '';
+      if (targetGroup) {
+        const itemGroup = typeof item.source_group === 'string' && item.source_group.trim()
+          ? item.source_group.trim()
+          : sourceGroupOf(item, target.sourceGroups);
+        return itemGroup === targetGroup;
+      }
+      return true;
     }
     if (view === 'blogger') {
       if (item.kind !== 'post') return false;
@@ -2712,7 +2795,7 @@
     };
   }
 
-  const Lib = {TZ, NO_SUMMARY, NO_BODY, BODY_PENDING, HOT_FAIL, esc, beijingDate, fmtTime, fmtListTime, fmtWhen, fmtFull, dayLabel, fmtDay, fmtRefreshed, fmtN, display, articleBlocks, isWebNews, thumbOk, coverOk, tinyImage, imageSize, rememberImageSize, sourceTone, excerpt, setSourcePlatforms,
+  const Lib = {TZ, NO_SUMMARY, NO_BODY, BODY_PENDING, HOT_FAIL, esc, beijingDate, fmtTime, fmtListTime, fmtWhen, fmtFull, dayLabel, fmtDay, fmtRefreshed, fmtN, display, articleBlocks, isWebNews, DEFAULT_WEB_SOURCES, setWebSources, getWebSources, setSourceGroups, sourceGroupOf, channelGroupsOf, activeChannelGroup, channelPagePath, normalizeCodeLang, preBlockHTML, thumbOk, coverOk, tinyImage, imageSize, rememberImageSize, sourceTone, excerpt, setSourcePlatforms,
     CHANNEL_ICONS, channelIconKey, channelIcon, PLATFORM_ICONS, platformKey, platformIcon, SHUHEI_CHARS, shuheiOk, shClass, ICON_PATHS, avatarTone,
     tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, isBloggerForward, postQuote, refsHTML, linkify, safeHttpUrl, strictHttpUrl, PREVIEW_BLOGS, isPreviewBlog, isPreviewOnlyPost, splitTitleText, forwardChainHTML, bloggerName, bloggerFaceHTML, platformStaleNote, postDetailHTML, blocksHTML, prepareDisplayBlocks, prepareDisplayParagraphs, renderDisplayParagraphs, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, BLOGGER_PLATFORM_ORDER, orderBloggerPlatforms, bloggerPlatformLabel, channelName, emptyStateHTML, endHintHTML, LIST_END, comparePosts, xCommentsHTML, hotCommentHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry, canonicalImageKey, hasImageInBlocks, firstDetailImageUrl, postDetailMediaPlan, newsDetailMediaPlan, filterBlogDetailMedia, isPrefetchableImageUrl, visibleLength, TOC_MIN_CHARS, TOC_MIN_HEADINGS, buildTocEntries, calcTocScrollTop, resolveActiveTocIndex,
     READ_POS_KEY, READ_POS_MAX_ENTRIES, READ_POS_DONE_RATIO, READ_POS_DONE_MARGIN_PX, READ_POS_TOP_THRESHOLD_PX, READ_POS_MIN_OVERFLOW_PX, READ_POS_MAX_OFFSET_ABS, evaluateReadProgress, sanitizeReadPosEntry, parseReadPosMap, serializeReadPosMap, upsertReadPos, deleteReadPos, findFirstVisibleBlockAnchor, calcRestoreScrollTop,

@@ -61,6 +61,11 @@ CHANNEL_DESC = {
     'digital': '手机、电脑和消费电子',
     'tools': '大模型官博、Cookbook 与开源工具',
 }
+SOURCE_GROUP_NAMES = {
+    'official-blog': '模型官方',
+    'cookbook': 'Cookbook',
+    'oss-tools': '开源工具',
+}
 
 
 def parse_time(value):
@@ -821,9 +826,22 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
         # Only fold() may create public refs, from items that passed this build's gate.
         news_by_channel[item['channel']].append({k: v for k, v in item.items() if k != 'merged'}
                                                 if 'merged' in item else item)
+    channels_config = sorted(schema.load_channels()['channels'], key=lambda c: c['order'])
+    web_sources = [
+        s['id']
+        for c in channels_config
+        for s in c['sources']
+        if s.get('enabled', True) and s.get('type') in ('feed', 'page')
+    ]
+    source_groups_map = {
+        s['id']: s['source_group']
+        for c in channels_config
+        for s in c['sources']
+        if s.get('source_group')
+    }
     channels_meta, channel_files = [], {}
     id_index = {}  # 条目 id → 所在数据文件；给 #/item/<id> 深链（8:30 私聊稿）直接打开详情用
-    for channel in sorted(schema.load_channels()['channels'], key=lambda c: c['order']):
+    for channel in channels_config:
         # Keep the old #88 tie-break, then replace the markers only on public copies.
         mine, folded = fold(news_by_channel[channel['slug']], title_key=lambda item: original_news[item['id']]['title'])
         order_keys = {item['id']: _news_order(original_news[item['id']], now) for item in mine}
@@ -847,7 +865,32 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
                 id_index[item['id']] = f'channel/{channel["slug"]}/page-{page["page"]}.json'
             channel_files[f'channel/{channel["slug"]}/page-{page["page"]}.json'] = {
                 'schema': 'rebang.page/1', 'channel': channel['slug'], **page}
-        channels_meta.append({
+        # 2026-12-19 item:841-C（D3）：仅对存在 >1 个 source_group 的频道输出独立分组分页 g-<group>/page-N.json
+        ordered_groups = []
+        channel_source_groups = {}
+        for s in channel['sources']:
+            gid = s.get('source_group')
+            if gid:
+                channel_source_groups[s['id']] = gid
+                if s.get('enabled', True) and gid not in ordered_groups:
+                    ordered_groups.append(gid)
+        groups_meta = None
+        if len(ordered_groups) > 1:
+            all_ordered = sorted(mine, key=lambda item: order_keys[item['id']], reverse=True)
+            groups_meta = []
+            for gid in ordered_groups:
+                group_items = [item for item in all_ordered if channel_source_groups.get(item['source_id']) == gid]
+                group_pages = paginate(group_items)
+                for page in group_pages:
+                    channel_files[f'channel/{channel["slug"]}/g-{gid}/page-{page["page"]}.json'] = {
+                        'schema': 'rebang.page/1', 'channel': channel['slug'], 'group': gid, **page}
+                groups_meta.append({
+                    'id': gid,
+                    'name': SOURCE_GROUP_NAMES.get(gid, gid),
+                    'count': len(group_items),
+                    'pages': len(group_pages),
+                })
+        ch_meta_entry = {
             'slug': channel['slug'], 'name': channel['name'], 'order': channel['order'],
             'desc': CHANNEL_DESC.get(channel['slug'], ''),
             'sources': [s['name'] for s in channel['sources']],
@@ -856,7 +899,10 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
             'unavailable': bad_sources.get(channel['slug'], []),
             'total': len(mine), 'feed_total': len(feed), 'merged_total': len(folded), 'pages': len(pages),
             'banner': banner,
-        })
+        }
+        if groups_meta is not None:
+            ch_meta_entry['groups'] = groups_meta
+        channels_meta.append(ch_meta_entry)
     current_hot = build_hotsearch(hotsearch, report)
     build_hot_archive(current_hot, hotsearch, data, report,
                       None if use_fixture else hot_archive_dir, now.date().isoformat())
@@ -959,6 +1005,8 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
             'total': len(health['sources']),
             'issues': sum(row['status'] not in ('ok', 'disabled') for row in health['sources']),
         },
+        'web_sources': web_sources,
+        'source_groups': source_groups_map,
         'channels': channels_meta,
     }
     _write(data / 'meta.json', meta)
