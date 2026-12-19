@@ -234,6 +234,16 @@ function briefFaceHTML(item, localItem) {
   return Lib().bloggerFaceHTML({ name: item.author, avatar: b.avatar, platform: item.platform_id || b.platform });
 }
 
+function briefPlatformLabel(item) {
+  const lib = Lib();
+  const raw = String((item && item.platform) || '').trim();
+  const pid = String((item && item.platform_id) || '').trim();
+  if (lib && typeof lib.bloggerPlatformLabel === 'function') {
+    return lib.bloggerPlatformLabel(pid || (raw.toLowerCase() === 'x' ? 'x' : ''), raw) || raw;
+  }
+  return raw.toLowerCase() === 'x' ? '推特' : raw;
+}
+
 function briefHTML(index, doc, selectedDate, opts = {}) {
   const today = (index && index.today) || '';
   const days = (index && Array.isArray(index.dates) ? index.dates : []);
@@ -305,7 +315,7 @@ function briefHTML(index, doc, selectedDate, opts = {}) {
                 <div class="brief-author">
                   ${briefFaceHTML(item, opts.localItem)}
                   <span class="author-name">${esc(item.author)}</span>
-                  <span class="bl-platform">${esc(item.platform)}</span>
+                  <span class="bl-platform">${esc(briefPlatformLabel(item))}</span>
                   ${tLabel ? `<span class="brief-time">${esc(tLabel)}</span>` : ''}
                 </div>
                 ${outHint}

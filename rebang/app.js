@@ -565,13 +565,14 @@
     if (!moreMenuOpen) moreMenuOpener = opener || document.activeElement;
     const safeUrl = L.safeHttpUrl(it.url);
     const immOn = isImmersive();
+    const showCmt = hasComments(it);
     menu.innerHTML = [
       `<button type="button" class="art-more-item" role="menuitem" data-more-act="copy-full">${L.icon('copy')}<span>复制全文</span></button>`,
       `<button type="button" class="art-more-item" role="menuitem" data-more-act="immersive">${L.icon(immOn ? 'minimize' : 'maximize')}<span>${immOn ? '退出沉浸阅读' : '沉浸阅读'}</span><span class="more-kbd">I</span></button>`,
       `<button type="button" class="art-more-item" role="menuitem" data-more-act="shortcuts">${L.icon('keyboard')}<span>快捷键速查</span></button>`,
       '<div class="art-more-sep" role="separator"></div>',
       `<button type="button" class="art-more-item" role="menuitem" data-more-act="share">${L.icon('share')}<span>分享</span></button>`,
-      `<button type="button" class="art-more-item" role="menuitem" data-more-act="comments">${L.icon('comment')}<span>评论</span></button>`,
+      showCmt ? `<button type="button" class="art-more-item" role="menuitem" data-more-act="comments">${L.icon('comment')}<span>评论</span></button>` : '',
       `<button type="button" class="art-more-item" role="menuitem" data-more-act="copy">${L.icon('ulink')}<span>复制链接</span></button>`,
       safeUrl ? `<button type="button" class="art-more-item" role="menuitem" data-more-act="open">${L.icon('link')}<span>打开原网页</span></button>` : '',
     ].join('');
@@ -608,6 +609,7 @@
     origInFlight = null;
     articleOrigOpen = false;
     zhScrollTopBeforeOrig = null;
+    $('#articleBody')?.classList.remove('is-orig-mode');
   }
   function clearOrigNotice(body) {
     if (!body) return;
@@ -708,24 +710,36 @@
     }
     box.replaceChildren(frag);
   }
+  function syncTocForOrigMode(inOrig) {
+    if (inOrig) closeToc({restoreFocus: false});
+    const hasToc = tocState.entries.length > 0;
+    const host = $('#artToc');
+    const barBtn = $('#btnArtToc');
+    if (host) host.hidden = !hasToc || inOrig;
+    if (barBtn) barBtn.hidden = !hasToc || inOrig;
+  }
   function openOrigBox(body, box, inlineBtn) {
     if (!articleOrigOpen) {
       flushArticleReadPos({captureIfMoved: false});
       zhScrollTopBeforeOrig = body.scrollTop;
       articleOrigOpen = true;
     }
+    body.classList.add('is-orig-mode');
     box.classList.add('on');
     if (inlineBtn) {
-      inlineBtn.textContent = '收起原文';
+      inlineBtn.textContent = '返回中文';
       inlineBtn.setAttribute('aria-expanded', 'true');
       inlineBtn.removeAttribute('aria-busy');
     }
     syncLangToggleUI(true);
-    try { box.scrollIntoView({block: 'nearest'}); } catch (e) {}
+    syncTocForOrigMode(true);
+    body.scrollTop = 0;
+    $('#artBar')?.classList.remove('solid');
   }
   function failOrigLoad(body, message) {
     const box = body && body.querySelector('[data-art-orig-box], [data-orig-box]');
     const inlineBtn = body && body.querySelector('[data-art-orig], [data-orig]');
+    if (body) body.classList.remove('is-orig-mode');
     if (box) box.classList.remove('on');
     if (inlineBtn) {
       inlineBtn.textContent = '看原文';
@@ -735,6 +749,7 @@
     articleOrigOpen = false;
     zhScrollTopBeforeOrig = null;
     syncLangToggleUI(false);
+    syncTocForOrigMode(false);
     showOrigNotice(body, message, {error: true});
   }
   function syncLangToggleUI(showOrig) {
@@ -756,6 +771,7 @@
       origLoadSeq++;
       origInFlight = null;
       clearOrigNotice(body);
+      body.classList.remove('is-orig-mode');
       if (box) box.classList.remove('on');
       if (inlineBtn) {
         inlineBtn.textContent = '看原文';
@@ -774,6 +790,7 @@
         articleOrigOpen = false;
       }
       syncLangToggleUI(false);
+      syncTocForOrigMode(false);
       return;
     }
     if (!articleOpen || !artItem || !box) {
@@ -1118,6 +1135,7 @@
       toast('当前列表没有未读条目。');
       return;
     }
+    const prevReadIds = [...readIds];
     const {nextIds, addedIds} = L.addReadIds(readIds, unreadIds);
     if (!addedIds.length) {
       toast('当前列表没有未读条目。');
@@ -1129,10 +1147,10 @@
     applyReadFilter();
     syncWorkbenchUnread();
     toast(`已将当前视图 ${batch.length} 条标为已读`, {
-      duration: 5000,
+      duration: 6000,
       actionLabel: '撤销',
       onAction: () => {
-        rebuildReadSet(L.undoReadIds(readIds, batch));
+        rebuildReadSet(L.undoReadIds(L.normalizeReadIds(prevReadIds.concat(readIds)), batch));
         markRead();
         applyReadFilter();
         syncWorkbenchUnread();
@@ -1156,9 +1174,10 @@
     }
     const blTree = $('#navBloggerTree');
     if (blTree) {
-      const plats = (bloggers && bloggers.platforms && bloggers.platforms.length)
+      const rawPlats = (bloggers && bloggers.platforms && bloggers.platforms.length)
         ? bloggers.platforms.map(p => ({id: p.id, name: L.bloggerPlatformLabel(p.id, p.name)}))
         : DEFAULT_BLOGGER_PLATS;
+      const plats = L.orderBloggerPlatforms(rawPlats);
       const totalEl = $('#navBloggerTotal');
       if (totalEl) totalEl.textContent = String(plats.length);
       blTree.innerHTML = plats.map(p => {
@@ -1439,22 +1458,70 @@
     mutate();
     if (above) scroller.scrollTop += nxt.getBoundingClientRect().top - before;
   }
-  /** 把 el 滚到 scroller 顶上（扣掉吸顶头的高度） */
-  function scrollToEl(scroller, el, stickyH = 0) {
-    scroller.scrollTop = Math.max(0, scroller.scrollTop + el.getBoundingClientRect().top - scroller.getBoundingClientRect().top - stickyH);
+  /** 把 el 滚到 scroller 顶上（扣掉吸顶头的高度，可带频道内已保存相对偏移） */
+  function scrollToEl(scroller, el, stickyH = 0, offset = 0) {
+    if (!scroller || !el) return;
+    const raw = scroller.scrollTop + el.getBoundingClientRect().top - scroller.getBoundingClientRect().top - stickyH + (Number(offset) || 0);
+    scroller.scrollTop = Math.max(0, raw);
   }
-  /* 跳段（左右滑换频道、点平台图标/人物）后先「钉住」目标段开头 1.5 秒：这期间上面那段如果还在补内容，补完再对齐一次，
-     目标不会被顶下去。手指再碰屏幕就松开，不跟用户抢。 */
-  let pin = null;
-  function pinTo(scroller, el, stickyH) {
-    pin = {scroller, el, stickyH, until: performance.now() + 1500};
-    if (!scroller._pinBound) { scroller._pinBound = true; ['touchstart', 'wheel', 'mousedown'].forEach(ev => scroller.addEventListener(ev, () => { pin = null; }, {passive: true})); }
-    scrollToEl(scroller, el, stickyH);
+  /* 视图与频道滚动位置内存缓存（按 view/channel/platform 键记忆，切回时还原） */
+  const viewScroll = L.createScrollMemory();
+  function saveCurrentChannelScroll() {
+    const root = $('#channelRoot');
+    const slug = channels()[curCh]?.slug;
+    const sec = slug ? hostOf(slug) : null;
+    if (!root || !sec || sec.hidden || currentView() !== 'channels') return;
+    const rel = -(sec.getBoundingClientRect().top - root.getBoundingClientRect().top - chStickyH());
+    const maxRel = Math.max(0, sec.offsetHeight - 80);
+    viewScroll.save(`ch:${slug}`, Math.max(0, Math.min(maxRel, rel)));
+  }
+  function saveCurrentViewScroll(viewName) {
+    if (viewName === 'channels') { saveCurrentChannelScroll(); return; }
+    if (viewName === 'blogger') {
+      const el = $('#view-blogger .sub');
+      if (el) viewScroll.save(`bl:${plat}:${person || ''}`, el.scrollTop);
+      return;
+    }
+    const el = scrollTopOf(viewName);
+    if (el) viewScroll.save(`v:${viewName}`, el.scrollTop);
+  }
+  /* 跳段（左右滑换频道、点平台图标/人物/左栏频道）后先「钉住」目标段开头 1.5 秒，并做两帧排版落定校验：
+     防止上方 .chunk.cv（content-visibility:auto）从估算高度切回真实高度后把视口顶偏到「下一个：…」脚标。 */
+  let pin = null, pinSeq = 0;
+  function clearPin() {
+    if (pin) {
+      if (pin.raf1) cancelAnimationFrame(pin.raf1);
+      if (pin.raf2) cancelAnimationFrame(pin.raf2);
+      if (pin.timer) clearTimeout(pin.timer);
+      pin = null;
+    }
+  }
+  function pinTo(scroller, el, stickyH, offset = 0) {
+    clearPin();
+    if (!scroller || !el) return;
+    const seq = ++pinSeq;
+    const targetOffset = Math.max(0, Number(offset) || 0);
+    const p = {scroller, el, stickyH, offset: targetOffset, until: performance.now() + 1500, seq, raf1: 0, raf2: 0, timer: 0};
+    pin = p;
+    if (!scroller._pinBound) { scroller._pinBound = true; ['touchstart', 'wheel', 'mousedown'].forEach(ev => scroller.addEventListener(ev, clearPin, {passive: true})); }
+    const align = () => {
+      if (!pin || pin.seq !== seq || !el.isConnected || el.hidden) return;
+      const maxOffset = targetOffset > 0 ? Math.max(0, el.offsetHeight - 80) : 0;
+      scrollToEl(scroller, el, stickyH, Math.min(targetOffset, maxOffset));
+    };
+    align();
+    p.raf1 = requestAnimationFrame(() => {
+      p.raf1 = 0;
+      align();
+      p.raf2 = requestAnimationFrame(() => { p.raf2 = 0; align(); });
+    });
+    p.timer = setTimeout(() => { p.timer = 0; align(); }, 120);
   }
   function repin() {
     if (!pin) return;
-    if (performance.now() > pin.until || !pin.el.isConnected) { pin = null; return; }
-    scrollToEl(pin.scroller, pin.el, pin.stickyH);
+    if (performance.now() > pin.until || !pin.el.isConnected) { clearPin(); return; }
+    const maxOffset = pin.offset > 0 ? Math.max(0, pin.el.offsetHeight - 80) : 0;
+    scrollToEl(pin.scroller, pin.el, pin.stickyH, Math.min(pin.offset, maxOffset));
   }
   function slideIn(el, dir) {
     if (!dir || REDUCE.matches || !el.animate) return;
@@ -1483,7 +1550,13 @@
   function gateChannels() {
     const cs = channels();
     const vis = gateList(cs.length, i => chExhausted(cs[i].slug), i => chRevealed.has(cs[i].slug));
-    chSections().forEach((sec, i) => { if (sec.hidden === vis[i]) { sec.hidden = !vis[i]; if (vis[i]) settleChunks(sec); } });
+    const secs = chSections();
+    let lastVis = -1;
+    secs.forEach((sec, i) => {
+      if (sec.hidden === vis[i]) { sec.hidden = !vis[i]; if (vis[i]) settleChunks(sec); }
+      if (vis[i]) lastVis = i;
+    });
+    secs.forEach((sec, i) => sec.classList.toggle('is-last-vis', i === lastVis));
   }
   function applyMode() {
     const root = $('#channelRoot');
@@ -1575,6 +1648,12 @@
       else img.addEventListener('load', () => thumbLoaded(img), {once: true});
       img.addEventListener('error', () => { const row = img.closest('.feed-row, .brow'), th = img.closest('.thumb'); if (th) th.remove(); if (row) { row.classList.add('noimg'); row.classList.remove('cover'); } }, {once: true});
     });
+    $$('.media-grid.n1 .cell:not(.is-vid) img', scope).forEach(img => {
+      if (img._wideBound) return; img._wideBound = true;
+      const checkWide = () => { if (img.naturalHeight > 0 && img.naturalWidth / img.naturalHeight >= 2.2) img.classList.add('is-wide-banner'); };
+      if (img.complete && img.naturalWidth) checkWide();
+      else img.addEventListener('load', checkWide, {once: true});
+    });
   }
   async function loadMore(slug) {
     const st = ch[slug];
@@ -1618,12 +1697,15 @@
   function jumpChannel(i, dir, opts = {}) {
     const cs = channels(), root = $('#channelRoot');
     if (i < 0 || i >= cs.length) { toast(i < 0 ? '已经是第一个频道。' : '已经是最后一个频道。'); return false; }
-    chRevealed.add(cs[i].slug); gateChannels();
-    const sec = hostOf(cs[i].slug);
-    pinTo(root, sec, chStickyH());
-    curCh = i; root.dataset.cur = cs[i].slug;
+    if (i !== curCh && currentView() === 'channels') saveCurrentChannelScroll();
+    const targetSlug = cs[i].slug;
+    chRevealed.add(targetSlug); gateChannels();
+    const sec = hostOf(targetSlug);
+    const savedOffset = opts && opts.restoreSaved ? (viewScroll.get(`ch:${targetSlug}`) || 0) : 0;
+    curCh = i; root.dataset.cur = targetSlug;
+    pinTo(root, sec, chStickyH(), savedOffset);
     updateTopName(); spyChannels();
-    if (opts && opts.userSwitch) syncDetailOnStreamSwitch({view: 'channels', channel: cs[i].slug}, 'user_switch');
+    if (opts && opts.userSwitch) syncDetailOnStreamSwitch({view: 'channels', channel: targetSlug}, 'user_switch');
     slideIn(sec, dir);
     return true;
   }
@@ -1799,16 +1881,21 @@
       updateBlFoot(feed);
     }
   }
-  function pickPlat(id, scrollTop = 0, opts = {}) {
+  function pickPlat(id, scrollTop = null, opts = {}) {
     if (id !== 'all' && !platOf(id)) return;
     if (plat === id && !person) {
       syncDetailOnStreamSwitch({view: 'blogger', platform: id, person: null}, opts.reason || 'user_switch');
       return;
     }
+    if (currentView() === 'blogger') {
+      const el = $('#view-blogger .sub');
+      if (el) viewScroll.save(`bl:${plat}:${person || ''}`, el.scrollTop);
+    }
     openSeq++;   // 换筛选：在途的正文打开作废（不动 navSeq，深链的地址栏照常收回）
     plat = id; person = null; blProfileBack = null;
     syncDetailOnStreamSwitch({view: 'blogger', platform: id, person: null}, opts.reason || 'user_switch');
-    renderBloggers(scrollTop);
+    const nextScroll = typeof scrollTop === 'number' ? scrollTop : (viewScroll.get(`bl:${id}:`) || 0);
+    renderBloggers(nextScroll);
   }
   function pickPerson(id, handle, opts = {}) {
     if (!platOf(id)) return;
@@ -2065,6 +2152,7 @@
   }
   function showView(name, keepArticle) {
     const prev = currentView();
+    if (prev !== name) saveCurrentViewScroll(prev);
     $$('.view').forEach(v => v.classList.toggle('on', v.id === 'view-' + name));
     $$('.tabbar button').forEach(b => { b.classList.toggle('on', b.dataset.view === name); b.setAttribute('aria-current', b.dataset.view === name ? 'page' : 'false'); });
     $$('.desk-nav button').forEach(b => { b.classList.toggle('on', b.dataset.deskView === name); b.setAttribute('aria-current', b.dataset.deskView === name ? 'page' : 'false'); });
@@ -2085,6 +2173,13 @@
     if (name === 'hot') renderHot();
     if (name === 'favorites') mountFeature(name);
     if (name === 'brief') mountFeature(name);
+    if (prev !== name && name !== 'channels' && name !== 'brief') {
+      const saved = name === 'blogger' ? viewScroll.get(`bl:${plat}:${person || ''}`) : viewScroll.get(`v:${name}`);
+      if (saved !== null) {
+        const scroller = scrollTopOf(name);
+        if (scroller) requestAnimationFrame(() => { scroller.scrollTop = saved; });
+      }
+    }
     syncWorkbenchUnread();
     if (!keepArticle) {
       if (isWideWorkbench()) syncDetailOnStreamSwitch({view: name}, 'user_switch');
@@ -2231,7 +2326,10 @@
     const tmParts = [chLabel, L.fmtFull(it.published_at), stats.text].filter(Boolean);
     return `<div class="d-meta" data-av-tone="${L.sourceTone(it)}"><span class="av letter">${L.esc(Array.from(name || '?')[0])}</span><div class="d-who"><div class="nm">${L.esc(name)}</div><div class="tm">${L.esc(tmParts.join(' · '))}</div></div>${it.highlight ? '<span class="mt-badge hlb">今日重点</span>' : ''}</div>`;
   }
-  function paras(text) { return String(text || '').split(/\n+/).map(x => x.trim()).filter(Boolean).map(x => `<p>${L.esc(x)}</p>`).join(''); }
+  function paras(text, opts = {}) {
+    if (L.renderDisplayParagraphs) return L.renderDisplayParagraphs(text, opts);
+    return String(text || '').split(/\n+/).map(x => x.trim()).filter(Boolean).map(x => `<p>${L.esc(x)}</p>`).join('');
+  }
   function mtRow(d, origHTML, origRef = '') {
     const hasOrig = Boolean(origHTML || origRef);
     if (!d.translated && !hasOrig) return '';
@@ -2243,6 +2341,11 @@
         : '';
     return `<div class="mt-row art-tools">${d.translated ? `<span class="mt-badge">${L.esc(d.label)}</span>` : ''}${btn}</div>${box}`;
   }
+  function previewDetailBannerHTML(it) {
+    if (!L.isPreviewOnlyPost || !L.isPreviewOnlyPost(it)) return '';
+    const safeUrl = L.safeHttpUrl(it && it.url);
+    return `<div class="preview-detail-banner" data-preview-banner><span>仅预览 · 去原文读全文</span>${safeUrl ? `<a href="${L.esc(safeUrl)}" target="_blank" rel="noopener noreferrer">打开原文 ↗</a>` : ''}</div>`;
+  }
   function artActions(it) {
     const slot = '<div class="fav-slot" data-fav-slot></div>';
     const safeUrl = L.safeHttpUrl(it && it.url);
@@ -2250,7 +2353,7 @@
     return `<div class="actions">${slot}${open}</div>`;
   }
   function articleHTML(it) {
-    if (it.kind === 'post') return `${L.postDetailHTML(it, {platformName: platOf(it.blogger?.platform)?.name, comments: commentsHTML(it)})}${artActions(it)}`;
+    if (it.kind === 'post') return `${L.postDetailHTML(it, {platformName: platOf(it.blogger?.platform)?.name, comments: commentsHTML(it)})}${previewDetailBannerHTML(it)}${artActions(it)}`;
     const d = L.display(it);
     const blocks = L.articleBlocks(it, d);
     const origSub = L.originalSubtitleOf(it, d);
@@ -2264,10 +2367,10 @@
       // 全文译文没好时，原文照样能看
       const origHTML = L.articleOriginalHTML(it, d, {includeTitle: true});
       const origRef = origHTML ? '' : L.itemOrigRef(it);
-      return `${title}${artMeta(it, d)}${mtRow(d, origHTML, origRef)}${media}<p class="art-pending">${L.esc(d.bodyWithheld ? '正文待译' : L.BODY_PENDING)}</p>${d.summary ? `<div class="art-text">${paras(d.summary)}</div>` : ''}${artActions(it)}`;
+      return `${title}${artMeta(it, d)}${mtRow(d, origHTML, origRef)}<div class="art-body-zh" data-art-zh>${media}<p class="art-pending">${L.esc(d.bodyWithheld ? '正文待译' : L.BODY_PENDING)}</p>${d.summary ? `<div class="art-text">${paras(d.summary, {title: d.title})}</div>` : ''}</div>${artActions(it)}`;
     }
     if (blocks && blocks.length) {
-      // 抽出的新闻正文：按原文顺序；有译文 blocks 时直接显示中文，原文可展开（与 hasArticleOriginal 同源）
+      // 抽出的新闻正文：按原文顺序；展示层无损去噪与降噪样式；有译文 blocks 时直接显示中文，原文可切换
       const origHTML = L.articleOriginalHTML(it, d, {includeTitle: false});
       const origRef = origHTML ? '' : L.itemOrigRef(it);
       // TG 即时预览文章：预览卡的图就是文章首图，正文里已有，不再单独放封面
@@ -2275,20 +2378,23 @@
       const lead = it.tg ? (tgOwn ? media : '') : gallery;
       const financeTables = it.kind === 'news' && it.source_id === 'chattymoney'
         && it.chinese_release === true && !d.translated;
-      const content = `${mtRow(d, origHTML, origRef)}${lead}<div class="art-blocks" data-blocks>${L.blocksHTML(blocks, false, financeTables)}</div>`;
+      const displayBlocks = L.prepareDisplayBlocks ? L.prepareDisplayBlocks(blocks, {title: d.title, summary: d.summary}) : blocks;
+      const leadBox = lead ? `<div class="art-body-zh" data-art-zh>${lead}</div>` : '';
+      const content = `${mtRow(d, origHTML, origRef)}${leadBox}<div class="art-blocks" data-blocks data-art-zh>${L.blocksHTML(displayBlocks, false, financeTables)}</div>`;
       return `${title}${artMeta(it, d)}${content}${artActions(it)}`;
     }
     let text = (d.body || d.summary || '').trim();
     // TG 正文第一行常是「【标题】」，标题已单独显示，正文里不再重复
-    const first = text.split('\n')[0].replace(/[【】\s]/g, '');
-    if (first && first === d.title.replace(/[【】\s]/g, '')) text = text.slice(text.indexOf('\n') + 1 || text.length).trim();
+    const nlIdx = text.indexOf('\n');
+    const first = (nlIdx >= 0 ? text.slice(0, nlIdx) : text).replace(/[【】\s]/g, '');
+    if (first && first === d.title.replace(/[【】\s]/g, '')) text = nlIdx >= 0 ? text.slice(nlIdx + 1).trim() : '';
     const orig = L.articleOriginalHTML(it, d, {includeTitle: true});
     const origRef = orig ? '' : L.itemOrigRef(it);
     const bare = L.isBareForward(it);
     const pending = d.bodyPending ? `<p class="art-pending">${L.esc(L.BODY_PENDING)}</p>` : '';
     const main = bare ? '<div class="fwd-tag">转发</div>' :
-      `${pending}${text || !it.quote ? `<div class="art-text${text ? '' : ' none'}">${text ? paras(text) : `<p>${L.esc(L.NO_BODY)}</p>`}</div>` : ''}`;
-    return `${bare ? '' : title}${artMeta(it, d)}${mtRow(d, orig, origRef)}${media}${main}${L.quoteCardHTML(it, true)}${L.tgStatsHTML(it, true)}${commentsHTML(it)}${artActions(it)}`;
+      `${pending}${text || !it.quote ? `<div class="art-text${text ? '' : ' none'}">${text ? paras(text, {title: d.title, summary: d.summary}) : `<p>${L.esc(L.NO_BODY)}</p>`}</div>` : ''}`;
+    return `${bare ? '' : title}${artMeta(it, d)}${mtRow(d, orig, origRef)}<div class="art-body-zh" data-art-zh>${media}${main}${L.quoteCardHTML(it, true)}${L.tgStatsHTML(it, true)}</div>${commentsHTML(it)}${artActions(it)}`;
   }
   /** 评论数：TG 评论总数 / 抓到的评论 / X 回复数；都没有就 0（按钮上只写「评论」） */
   function cmtCount(it) {
@@ -2296,6 +2402,13 @@
     return Math.max(Number(tg.comments_total) || 0, (tg.comments || []).length)
       || Math.max(Number(b.metrics && b.metrics.reply) || 0, (b.comments || []).length)
       || 0;
+  }
+  function hasComments(it) {
+    if (!it) return false;
+    if (cmtCount(it) > 0) return true;
+    const tg = it.tg || {}, b = it.blogger || {};
+    if ((tg.comments || []).length || (b.comments || []).length) return true;
+    return Boolean(b.hot_comment && (b.hot_comment.text_zh || b.hot_comment.text));
   }
 
   /* ---------- 底部半屏 / 桌面右侧 420px 评论抽屉 ---------- */
@@ -2370,7 +2483,8 @@
   }
   function openArtMore(it) {
     const safeUrl = L.safeHttpUrl(it && it.url);
-    openSheet(`<div class="menu-list"><button type="button" data-act="copy-full">${L.icon('copy')}复制全文</button><button type="button" data-act="font"><span class="aa" aria-hidden="true">Aa</span>阅读设置</button><button type="button" data-act="share">${L.icon('share')}分享</button><button type="button" data-act="comments">${L.icon('comment')}评论</button><button type="button" data-act="copy">${L.icon('ulink')}复制链接</button>${safeUrl ? `<button type="button" data-act="open">${L.icon('link')}打开原网页</button>` : ''}</div><button type="button" class="sh-cancel" data-act="x">取消</button>`, {cls: it.kind === 'post' ? 'article-more' : ''});
+    const cmtItem = hasComments(it) ? `<button type="button" data-act="comments">${L.icon('comment')}评论</button>` : '';
+    openSheet(`<div class="menu-list"><button type="button" data-act="copy-full">${L.icon('copy')}复制全文</button><button type="button" data-act="font"><span class="aa" aria-hidden="true">Aa</span>阅读设置</button><button type="button" data-act="share">${L.icon('share')}分享</button>${cmtItem}<button type="button" data-act="copy">${L.icon('ulink')}复制链接</button>${safeUrl ? `<button type="button" data-act="open">${L.icon('link')}打开原网页</button>` : ''}</div><button type="button" class="sh-cancel" data-act="x">取消</button>`, {cls: it.kind === 'post' ? 'article-more' : ''});
   }
   async function onSheet(e) {
     const sh = $('#actSheet');
@@ -2459,14 +2573,23 @@
     btn.innerHTML = `<div class="nc-main"><div class="nc-kicker"><span>下一篇</span>${source ? `<span>·</span><span>${L.esc(source)}</span>` : ''}</div><div class="nc-title">${L.esc(title)}</div></div><span class="nc-kbd"><kbd>J</kbd><span>连读</span></span>`;
     body.appendChild(btn);
   }
+  function syncDockVisibility() {
+    const dock = $('#dDock');
+    const navEl = $('#artNav');
+    const cmtEl = $('#dCmt');
+    const sep = $('#dBarSep');
+    const hasNav = Boolean(navEl && !navEl.hidden);
+    const hasCmt = Boolean(cmtEl && !cmtEl.hidden);
+    if (sep) sep.hidden = !hasNav || (isWideWorkbench() && !hasCmt);
+    if (dock) dock.classList.toggle('is-empty-desktop', !hasNav && !hasCmt);
+  }
   function renderNav() {
     if (navList?.isCurrent && !navList.isCurrent()) navList = null;
     const el = $('#artNav');
-    const sep = $('#dBarSep');
     const hide = !(navList && navList.ids.includes(articleId));
     el.hidden = hide;
-    if (sep) sep.hidden = hide;
     el.innerHTML = hide ? '' : navHTML();
+    syncDockVisibility();
     renderNextCard();
   }
   /* ---------- 长文折叠目录（PR-B2：主正文 >=1500 字 + >=2 非空 h2/h3，右下角 .d-dock 上方 10px，零 id/hash 污染） ---------- */
@@ -2474,12 +2597,13 @@
   function syncTocPanelMaxHeight() {
     const panel = $('#tocPanel'), av = $('#articleView'), bar = $('#artBar'), btn = $('#tocBtn'), list = $('#tocList'), hint = $('#tocHint');
     if (!panel || !av) return;
-    const avH = av.getBoundingClientRect().height;
+    const avR = av.getBoundingClientRect();
+    const avH = avR.height;
     if (avH > 0) {
       const cap58 = Math.floor(avH * 0.56);
-      const barBot = bar ? bar.getBoundingClientRect().bottom : 0;
-      const btnTop = btn ? btn.getBoundingClientRect().top : 0;
-      const avail = btnTop > barBot ? Math.floor(btnTop - barBot - 16) : cap58;
+      const barBot = bar ? bar.getBoundingClientRect().bottom : avR.top;
+      const btnTop = btn && btn.offsetParent !== null ? btn.getBoundingClientRect().top : 0;
+      const avail = btnTop > barBot ? Math.floor(btnTop - barBot - 16) : Math.floor(avR.bottom - barBot - 24);
       const maxH = Math.max(160, Math.min(cap58, avail));
       panel.style.setProperty('--toc-max-h', maxH + 'px');
     }
@@ -2531,14 +2655,19 @@
   }
   function openToc() {
     if (!tocState.entries.length || tocState.open) return;
+    closeAaPanel({restoreFocus: false});
+    closeArtMoreMenu({restoreFocus: false});
     if ($('#actSheet')?.classList.contains('on')) closeSheet({restoreFocus: false});
     if ($('#cardMenu')?.classList.contains('on')) closeMenu({restoreFocus: false});
-    const panel = $('#tocPanel'), btn = $('#tocBtn');
-    if (!panel || !btn) return;
+    const panel = $('#tocPanel'), btn = $('#tocBtn'), barBtn = $('#btnArtToc');
+    if (!panel || (!btn && !barBtn)) return;
     tocState.open = true;
     panel.hidden = false;
-    btn.setAttribute('aria-expanded', 'true');
-    btn.classList.add('is-open');
+    [btn, barBtn].forEach(b => {
+      if (!b) return;
+      b.setAttribute('aria-expanded', 'true');
+      b.classList.add('is-open');
+    });
     syncTocPanelMaxHeight();
     updateTocActive(true);
     requestAnimationFrame(() => {
@@ -2551,15 +2680,17 @@
   }
   function closeToc(opts = {}) {
     if (!tocState.open) return;
-    const panel = $('#tocPanel'), btn = $('#tocBtn');
+    const panel = $('#tocPanel'), btn = $('#tocBtn'), barBtn = $('#btnArtToc');
     const fromPanel = Boolean(panel && panel.contains(document.activeElement));
     tocState.open = false;
     if (panel) panel.hidden = true;
-    if (btn) {
-      btn.setAttribute('aria-expanded', 'false');
-      btn.classList.remove('is-open');
-    }
-    if (opts.restoreFocus === true || (opts.restoreFocus !== false && fromPanel)) restoreFocus(btn);
+    [btn, barBtn].forEach(b => {
+      if (!b) return;
+      b.setAttribute('aria-expanded', 'false');
+      b.classList.remove('is-open');
+    });
+    const backTarget = barBtn && !barBtn.hidden && barBtn.offsetParent !== null ? barBtn : btn;
+    if (opts.restoreFocus === true || (opts.restoreFocus !== false && fromPanel)) restoreFocus(backTarget);
   }
   function jumpToTocIndex(idx) {
     const entry = tocState.entries[idx];
@@ -2586,12 +2717,19 @@
     tocState.entries = [];
     tocState.open = false;
     tocState.activeIndex = -1;
-    const host = $('#artToc'), panel = $('#tocPanel'), btn = $('#tocBtn'), list = $('#tocList');
-    const btnN = $('#tocBtnN'), totalEl = $('#tocTotal'), posEl = $('#tocPos'), av = $('#articleView');
+    const host = $('#artToc'), panel = $('#tocPanel'), btn = $('#tocBtn'), barBtn = $('#btnArtToc'), list = $('#tocList');
+    const btnN = $('#tocBtnN'), barBtnN = $('#artTocN'), totalEl = $('#tocTotal'), posEl = $('#tocPos'), av = $('#articleView');
     if (panel) { panel.hidden = true; panel.style.removeProperty('--toc-max-h'); }
-    if (btn) { btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-label', '文章目录'); btn.classList.remove('is-open'); }
+    [btn, barBtn].forEach(b => {
+      if (!b) return;
+      b.setAttribute('aria-expanded', 'false');
+      b.setAttribute('aria-label', '文章目录');
+      b.classList.remove('is-open');
+    });
+    if (barBtn && !barBtn.hidden) barBtn.hidden = true;
     if (list) list.replaceChildren();
     if (btnN) btnN.textContent = '';
+    if (barBtnN) barBtnN.textContent = '';
     if (totalEl) totalEl.textContent = '';
     if (posEl) posEl.textContent = '';
     if (host && !host.hidden) host.hidden = true;
@@ -2599,8 +2737,8 @@
   }
   function initArticleToc(body) {
     resetArticleToc();
-    const host = $('#artToc'), list = $('#tocList'), btn = $('#tocBtn'), btnN = $('#tocBtnN'), totalEl = $('#tocTotal'), av = $('#articleView');
-    if (!body || !host || !list || !btn) return;
+    const host = $('#artToc'), list = $('#tocList'), btn = $('#tocBtn'), barBtn = $('#btnArtToc'), btnN = $('#tocBtnN'), barBtnN = $('#artTocN'), totalEl = $('#tocTotal'), av = $('#articleView');
+    if (!body || !host || !list || (!btn && !barBtn)) return;
     const mainBlocks = $$('[data-blocks]', body).find(el => !el.closest('.art-orig, .orig, .quote')) || null;
     if (!mainBlocks) return;
     const rawHeadings = $$('h2, h3', mainBlocks).filter(el => !el.closest('.art-orig, .orig, .quote'));
@@ -2618,8 +2756,13 @@
     list.replaceChildren(frag);
     tocState.entries = entries;
     if (btnN) btnN.textContent = String(entries.length);
+    if (barBtnN) barBtnN.textContent = String(entries.length);
     if (totalEl) totalEl.textContent = `共 ${entries.length} 节`;
-    btn.setAttribute('aria-label', `文章目录，共 ${entries.length} 节`);
+    if (btn) btn.setAttribute('aria-label', `文章目录，共 ${entries.length} 节`);
+    if (barBtn) {
+      barBtn.setAttribute('aria-label', `文章目录，共 ${entries.length} 节`);
+      barBtn.hidden = false;
+    }
     host.hidden = false;
     if (av) av.classList.add('has-toc');
     updateTocActive(false);
@@ -2763,6 +2906,7 @@
         if (!img.isConnected || !img.getAttribute('src') || img.naturalWidth === 0) return;
         state.retrying = false;
         img.hidden = false;
+        if (img.naturalHeight > 0 && img.naturalWidth / img.naturalHeight >= 2.2) img.classList.add('is-wide-banner');
         if (img.parentElement && img.parentElement.classList.contains('b-img')) img.parentElement.classList.remove('is-broken');
         if (state.fallback) { state.fallback.remove(); state.fallback = null; }
       };
@@ -2770,6 +2914,7 @@
       img.addEventListener('error', onError);
       img.addEventListener('load', onLoad);
       if (img.complete && img.naturalWidth === 0) onError();
+      else if (img.complete && img.naturalWidth > 0) onLoad();
     });
   }
 
@@ -3227,13 +3372,17 @@
     const av = $('#articleView');
     av.style.transition = ''; av.style.transform = '';
     av.classList.add('on');
+    $('#app')?.classList.add('is-article-open');
     body.scrollTop = 0; $('#artBar').classList.remove('solid');
     swipeClosing = false;
     articleOpen = true; articleId = id; artItem = it; articleGen++;
     initArticleToc(body);
     bindArticleBrokenImages(body, it, articleGen);
     initArticleReadPos(body, id, {fromStep: Boolean(opts.fromStep)});
-    const n = cmtCount(it); $('#dCmtN').textContent = n ? L.fmtN(n) : '评论';
+    const n = cmtCount(it);
+    const cmtBtn = $('#dCmt');
+    if (cmtBtn) cmtBtn.hidden = !hasComments(it);
+    $('#dCmtN').textContent = n ? L.fmtN(n) : '评论';
     syncArtFav(); syncSelectedRow(id); setRead(id);
     if (!opts.refreshing) saveRecentItem(it);
     renderNav();
@@ -3307,6 +3456,8 @@
     const input = $('#subQuery');
     const results = $('#subResults');
     const filters = $('#healthBody').querySelector('.sub-filters');
+    const clearBtn = $('#subClear');
+    const syncClearBtn = () => { if (clearBtn) clearBtn.hidden = !input.value.trim(); };
     const syncButtons = () => {
       for (const btn of $('#healthBody').querySelectorAll('[data-sub-filter]')) {
         btn.setAttribute('aria-pressed', String(btn.dataset.subFilter === subFilter));
@@ -3314,9 +3465,11 @@
     };
     const applyFilter = () => {
       syncButtons();
+      syncClearBtn();
       results.innerHTML = H.subscriptionListHTML(rows, now, input.value, subFilter);
     };
     input.value = query;
+    syncClearBtn();
     if (hadQueryFocus) {
       input.focus({preventScroll: true});
       if (selStart != null && selEnd != null) {
@@ -3478,6 +3631,7 @@
       if (blProfileBack) blProfileBack.scrollTop = 0;
       hotIndex = null; Object.keys(hotDays).forEach(k => delete hotDays[k]);
       if (changed) {
+        viewScroll.clear();
         pendingList = null;
         navList = null;
         closeMenu();
@@ -3893,7 +4047,26 @@
     if (next && next.classList && next.classList.contains('img-fallback')) return true;
     return false;
   }
-  /** 详情页灯箱全文 1 / N 串联：按 DOM 顺序汇总主正文、顶部宫格与 cover，精确 URL 去重，排除原稿/引用/破图隐藏项 */
+  function imageCaptionOf(imgEl) {
+    if (!imgEl) return '';
+    const fig = imgEl.closest('figure.b-img');
+    if (fig) {
+      const next = fig.nextElementSibling;
+      if (next && next.classList && next.classList.contains('b-caption')) {
+        const cap = (next.textContent || '').trim();
+        if (cap) return cap;
+      }
+      const fc = fig.querySelector('figcaption');
+      if (fc && fc.textContent.trim()) return fc.textContent.trim();
+    }
+    return (imgEl.getAttribute('alt') || '').trim();
+  }
+  function zoomImageDedupKey(type, src) {
+    if (type !== 'image') return `${type}:${src}`;
+    const canon = L.canonicalImageKey ? L.canonicalImageKey(src) : '';
+    return `image:${canon || src}`;
+  }
+  /** 详情页灯箱全文 1 / N 串联：按 DOM 顺序汇总主正文、顶部宫格与 cover，CDN 归一化去重并采集图注，排除原稿/引用/破图隐藏项 */
   function articleZoomUrlsFrom(articleBody, el) {
     const items = [];
     const seen = new Map();
@@ -3907,16 +4080,17 @@
         let gridItems = [];
         try {
           gridItems = JSON.parse(node.dataset.mediaList)
-            .map(m => ({type: m.t, src: m.u, poster: m.p || ''}))
+            .map(m => ({type: m.t, src: m.u, poster: m.p || '', caption: m.a || m.alt || ''}))
             .filter(m => m.src);
         } catch (e) { gridItems = []; }
         if (!origin && node.dataset.origin) origin = node.dataset.origin;
         gridItems.forEach((m, gi) => {
+          const cellEl = node.querySelector(`[data-media-i="${gi}"]`);
           if (m.type === 'image') {
-            const cellEl = node.querySelector(`[data-media-i="${gi}"]`);
             if (cellEl && cellEl.tagName === 'IMG' && isHiddenBrokenArticleImg(cellEl)) return;
+            if (!m.caption && cellEl && cellEl.tagName === 'IMG') m.caption = imageCaptionOf(cellEl);
           }
-          const key = `${m.type}:${m.src}`;
+          const key = zoomImageDedupKey(m.type, m.src);
           if (!seen.has(key)) {
             seen.set(key, items.length);
             items.push(m);
@@ -3932,18 +4106,22 @@
       if (isHiddenBrokenArticleImg(node)) return;
       const u = node.dataset.zoom || node.getAttribute('src') || node.currentSrc || node.src;
       if (!u) return;
-      const key = `image:${u}`;
+      const key = zoomImageDedupKey('image', u);
+      const caption = imageCaptionOf(node);
       if (!seen.has(key)) {
         seen.set(key, items.length);
-        items.push({type: 'image', src: u});
+        items.push({type: 'image', src: u, caption});
+      } else if (caption && !items[seen.get(key)].caption) {
+        items[seen.get(key)].caption = caption;
       }
       if (node === el) activeIndex = seen.get(key);
     });
     if (activeIndex < 0) {
       const cur = el.dataset.zoom || el.getAttribute('src') || el.currentSrc || el.src;
-      if (cur && seen.has(`image:${cur}`)) activeIndex = seen.get(`image:${cur}`);
+      const curKey = cur ? zoomImageDedupKey('image', cur) : '';
+      if (curKey && seen.has(curKey)) activeIndex = seen.get(curKey);
       else if (items.length) activeIndex = 0;
-      else if (cur && !isHiddenBrokenArticleImg(el)) return {items: [{type: 'image', src: cur}], i: 0, origin};
+      else if (cur && !isHiddenBrokenArticleImg(el)) return {items: [{type: 'image', src: cur, caption: imageCaptionOf(el)}], i: 0, origin};
     }
     return {items, i: Math.max(0, activeIndex), origin};
   }
@@ -3955,7 +4133,7 @@
     const mgrid = el.closest('[data-media-list]');
     if (mgrid) {
       let items = [];
-      try { items = JSON.parse(mgrid.dataset.mediaList).map(m => ({type: m.t, src: m.u, poster: m.p || ''})).filter(m => m.src); } catch (e) { items = []; }
+      try { items = JSON.parse(mgrid.dataset.mediaList).map(m => ({type: m.t, src: m.u, poster: m.p || '', caption: m.a || m.alt || ''})).filter(m => m.src); } catch (e) { items = []; }
       if (items.length) {
         const i = Number(el.dataset.mediaI);
         return {items, i: Number.isInteger(i) && i >= 0 && i < items.length ? i : 0, origin: mgrid.dataset.origin || ''};
@@ -4015,7 +4193,13 @@
     } else if (m.type === 'gif') {
       stage.innerHTML = `<div class="zoom-media is-gif"><video src="${L.esc(m.src)}"${poster} autoplay muted loop playsinline preload="auto"></video></div>`;
     } else {
-      stage.innerHTML = `<img src="${L.esc(m.src)}" alt="">`;
+      stage.innerHTML = `<img src="${L.esc(m.src)}" alt="${L.esc(m.caption || '')}">`;
+    }
+    const capEl = $('#zoomCaption');
+    if (capEl) {
+      const cap = m.type === 'image' && m.caption ? String(m.caption).trim() : '';
+      capEl.textContent = cap;
+      capEl.hidden = !cap;
     }
     const v = stage.querySelector('video');
     if (v) {
@@ -4045,6 +4229,8 @@
     zoomStopMedia();
     const view = $('#zoomView'); view.classList.remove('on'); view.hidden = true;
     $('#zoomStage').innerHTML = '';
+    const capEl = $('#zoomCaption');
+    if (capEl) { capEl.textContent = ''; capEl.hidden = true; }
     syncModalScrollLock();
     if (!REDUCE.matches && MOTION.fast > 0) {
       const veil = document.createElement('div');
@@ -4126,8 +4312,8 @@
   function onClick(e) {
     const t = e.target;
     if (performance.now() < suppressClickUntil) { e.preventDefault(); e.stopPropagation(); return; }
-    // A2：列表大图点了进详情（详情里的图再点放大），只有右侧小图点了直接放大；破图占位与重试按钮不触发灯箱
-    const zhit = (t.closest('.feed-row.cover') || t.closest('.img-fallback, [data-img-retry]') || t.closest('.b-img.is-broken')) ? null : t.closest('img[data-zoom], .media-grid .cell, .thumb .cell, .post-cover, .feed-row .thumb, .brow .thumb, .b-img');
+    // A2：列表大图点了进详情（详情里的图再点放大），只有右侧小图和阅读器内容图点了直接放大；链接/按钮/头像/破图占位不触发灯箱
+    const zhit = (t.closest('.feed-row.cover') || t.closest('.img-fallback, [data-img-retry]') || t.closest('.b-img.is-broken') || t.closest('a, button') || t.closest('.hd, .d-meta, .q-hd, .comment')) ? null : t.closest('img[data-zoom], .art-cover, .b-media img, .ref-media img, .media-grid .cell, .thumb .cell, .post-cover, .feed-row .thumb, .brow .thumb, .b-img');
     if (zhit && !zoom.open) {
       const cell = zhit.closest('[data-media-list] .cell') || (zhit.matches('[data-media-list]') ? zhit.querySelector('.cell') : null);
       const mel = cell && cell.querySelector('[data-media-i]');
@@ -4323,17 +4509,21 @@
       const slug = b.dataset.navCh;
       const i = channels().findIndex(c => c.slug === slug);
       if (i < 0) return;
+      const wasChView = currentView() === 'channels';
       if (isWideWorkbench()) {
         showView('channels', true);
-        if (i !== curCh) jumpChannel(i, i > curCh ? 1 : -1, {userSwitch: true});
-        else {
+        if (i !== curCh) jumpChannel(i, i > curCh ? 1 : -1, {userSwitch: true, restoreSaved: true});
+        else if (!wasChView) {
+          const sec = hostOf(slug);
+          if (sec) pinTo($('#channelRoot'), sec, chStickyH(), viewScroll.get(`ch:${slug}`) || 0);
+        } else {
           syncDetailOnStreamSwitch({view: 'channels', channel: slug}, 'user_switch');
-          const sec = hostOf(slug); if (sec) pinTo($('#channelRoot'), sec, chStickyH());
+          const sec = hostOf(slug); if (sec) pinTo($('#channelRoot'), sec, chStickyH(), 0);
         }
       } else {
         showView('channels');
-        if (i !== curCh) jumpChannel(i, i > curCh ? 1 : -1);
-        else { const sec = hostOf(slug); if (sec) pinTo($('#channelRoot'), sec, chStickyH()); }
+        if (i !== curCh) jumpChannel(i, i > curCh ? 1 : -1, {restoreSaved: true});
+        else { const sec = hostOf(slug); if (sec) pinTo($('#channelRoot'), sec, chStickyH(), 0); }
       }
       setNavDrawer(false);
     });
@@ -4463,15 +4653,15 @@
       if (i < 0) return;
       if (isWideWorkbench()) {
         showView('channels', true);
-        if (i !== curCh) jumpChannel(i, i > curCh ? 1 : -1, {userSwitch: true});
+        if (i !== curCh) jumpChannel(i, i > curCh ? 1 : -1, {userSwitch: true, restoreSaved: true});
         else {
           syncDetailOnStreamSwitch({view: 'channels', channel: slug}, 'user_switch');
-          const sec = hostOf(slug); if (sec) pinTo($('#channelRoot'), sec, chStickyH());
+          const sec = hostOf(slug); if (sec) pinTo($('#channelRoot'), sec, chStickyH(), 0);
         }
       } else {
         showView('channels');
-        if (i !== curCh) jumpChannel(i, i > curCh ? 1 : -1);
-        else { const sec = hostOf(slug); if (sec) pinTo($('#channelRoot'), sec, chStickyH()); }
+        if (i !== curCh) jumpChannel(i, i > curCh ? 1 : -1, {restoreSaved: true});
+        else { const sec = hostOf(slug); if (sec) pinTo($('#channelRoot'), sec, chStickyH(), 0); }
       }
     });
     document.addEventListener('keydown', e => {
@@ -4558,6 +4748,7 @@
         if (!isWideWorkbench() && isImmersive()) setImmersive(false, {silent: true});
         if (aaOpen) { const scrim = $('#aaScrim'); if (scrim) scrim.hidden = isWideWorkbench(); }
         applyWorkbenchPrefs();
+        syncDockVisibility();
         const ht = $('#hotHost .hot-tabs');
         if (ht) moveTabIndicator(ht, ht.querySelector('.on'), true);
         if (tocState.open) syncTocPanelMaxHeight();
@@ -4573,11 +4764,14 @@
     $('#dShare').onclick = () => { const it = curItem(); if (it) openShare(it); };
     $('#dCmt').onclick = () => { const it = curItem(); if (it) openComments(it, $('#dCmt')); };
     $('#btnArtMore').onclick = () => { const it = curItem(); if (it) toggleArtMoreMenu(it, $('#btnArtMore')); };
-    $('#tocBtn').addEventListener('click', e => {
+    const toggleTocClick = e => {
       e.stopPropagation();
       if (tocState.open) closeToc({restoreFocus: true});
       else openToc();
-    });
+    };
+    $('#tocBtn').addEventListener('click', toggleTocClick);
+    const btnArtToc = $('#btnArtToc');
+    if (btnArtToc) btnArtToc.addEventListener('click', toggleTocClick);
     $('#tocClose').addEventListener('click', e => {
       e.stopPropagation();
       closeToc({restoreFocus: true});
@@ -4596,7 +4790,7 @@
         closeArtMoreMenu({restoreFocus: false});
       }
       if (!tocState.open) return;
-      if (e.target && e.target.closest && e.target.closest('#tocPanel, #tocBtn')) return;
+      if (e.target && e.target.closest && e.target.closest('#tocPanel, #tocBtn, #btnArtToc')) return;
       closeToc({restoreFocus: false});
     }, true);
     $('#articleBody').addEventListener('scroll', () => {
@@ -4610,6 +4804,7 @@
       const avEl = $('#articleView');
       if (avEl) new MutationObserver(() => {
         if (!avEl.classList.contains('on')) {
+          $('#app')?.classList.remove('is-article-open');
           flushArticleReadPos({clearActive: true});
           cancelNextPrefetch();
           resetArticleToc();
