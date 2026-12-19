@@ -45,8 +45,13 @@ def status(envelope):
 
 # ---------- §6.1 只含旧字段：与改动前的 main 逐字节一致 ----------
 
-def test_legacy_only_package_is_byte_identical_to_main():
-    """expected-bloggers.json 由未改动的 origin/main 代码在同一固定时钟下生成。"""
+def test_legacy_only_package_is_byte_identical_to_main(monkeypatch):
+    """expected-bloggers.json 由未改动的 origin/main 代码在旧 16 号名单同一固定时钟下生成。"""
+    import rebang.bloggers.run as runmod
+    base = load_bloggers()
+    x16 = next(p for p in base['platforms'] if p['id'] == 'x')
+    roster16 = {'platforms': [dict(x16, accounts=list(x16['accounts'][:16]))]}
+    monkeypatch.setattr(runmod, 'load_bloggers', lambda: roster16)
     envelope = run(('x',), now=NOW, opts=Options(x_inbox=FIXTURE))
     got = json.dumps(envelope, ensure_ascii=False, indent=1, sort_keys=True) + '\n'
     assert got == (FIXTURE / 'expected-bloggers.json').read_text(encoding='utf-8')

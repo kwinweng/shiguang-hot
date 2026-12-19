@@ -23,7 +23,7 @@
       {"handle": "yxzbp", "name": "严选君综合福利社", "home": "https://t.me/yxzbp"},
       {"handle": "reorx_share", "name": "Reorx’s Forge", "home": "https://t.me/reorx_share"}
     ]},
-    {"id": "x", "name": "X", "method": "existing-public-reader", "login": false, "note": "2026-12-09 阿欢同意收件包从 16 个号扩到 62 个（含 7 个不确定的号）。新增账号只写 handle，显示名回退为 handle，不编名字。inbox_legacy_handles 是过渡期兼容的旧 16 号名单：收件包 checked∪failed 完全等于全部账号或这 16 个之一都算合格；上游切到 62 个后另开单删除。", "accounts": [
+    {"id": "x", "name": "X", "method": "existing-public-reader", "login": false, "note": "2026-12-09 阿欢同意收件包从 16 个号扩到 62 个（含 7 个不确定的号）。新增账号只写 handle，显示名回退为 handle，不编名字。2026-12-20 item:851 PR-B 退役过渡字段 inbox_legacy_handles，改由 x_inbox 最低覆盖率底线 + data/x-handles.json 单点真源同步。", "accounts": [
       {"handle": "karpathy", "name": "Andrej Karpathy"}, {"handle": "simonw", "name": "Simon Willison"},
       {"handle": "swyx", "name": "swyx"}, {"handle": "emollick", "name": "Ethan Mollick"},
       {"handle": "AndrewYNg", "name": "Andrew Ng"}, {"handle": "sama", "name": "Sam Altman"},
@@ -44,9 +44,6 @@
       {"handle": "0xlangeai"}, {"handle": "gengdaJ"}, {"handle": "luoleiorg"}, {"handle": "tianyi"},
       {"handle": "starzq"}, {"handle": "tspy"}, {"handle": "ma_zhenyuan"}, {"handle": "Eejoylove"},
       {"handle": "rwayne"}, {"handle": "xingjia520"}
-    ], "inbox_legacy_handles": [
-      "karpathy", "simonw", "swyx", "emollick", "AndrewYNg", "sama", "lennysan", "paulg",
-      "levelsio", "dotey", "op7418", "vista8", "Gorden_Sun", "tualatrix", "lxfater", "turingou"
     ]},
     {"id": "blog", "name": "博客", "method": "official-feed", "login": false, "accounts": [
       {"handle": "ruanyifeng", "name": "阮一峰", "home": "https://www.ruanyifeng.com/blog/", "feed": "https://www.ruanyifeng.com/blog/atom.xml"},

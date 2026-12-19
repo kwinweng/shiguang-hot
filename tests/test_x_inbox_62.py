@@ -1,21 +1,25 @@
-"""X 收件包从 16 个号扩到 62 个（过渡期新旧两份名单都认）：只用合成数据。"""
+"""X 收件包 62 号名单、宽容降级 + 最低覆盖底线与公网 x-handles.json 单点真源（item:851 PR-B）：只用合成数据。"""
 import json
+import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
 
+from rebang.bloggers import run as runmod
 from rebang.bloggers.run import Options, run
+from rebang.bloggers.x_inbox import min_handle_coverage
 from rebang.contract import schema
 from rebang.contract.schema import ContractError, load_bloggers, validate_items_envelope
-from rebang.site.builder import build_bloggers
+from rebang.site import builder as site_builder
+from rebang.site.builder import build_bloggers, build_x_handles
 from rebang.site.health import build_health
 
 NOW = datetime(2026, 12, 1, 3, 50, tzinfo=timezone.utc)
 X = next(p for p in load_bloggers()['platforms'] if p['id'] == 'x')
 ALL = [a['handle'] for a in X['accounts']]
-LEGACY = list(X['inbox_legacy_handles'])
-NEW = [h for h in ALL if h not in LEGACY]
+FIRST_16 = ALL[:16]
+NEW = ALL[16:]
 FIXTURE = Path(__file__).parent / 'fixtures' / 'rebang' / 'bloggers' / 'x_inbox_v1'
 AVATAR = 'https://pbs.twimg.com/profile_images/1/abc_normal.jpg'
 
@@ -33,11 +37,11 @@ def post(pid, handle, minute=0, **extra):
                 url=f'https://x.com/{handle}/status/{pid}', image_urls=[], **extra)
 
 
-def collect(tmp_path, checked, posts=(), failed=(), now=NOW, previous=None):
+def collect(tmp_path, checked, posts=(), failed=(), now=NOW, previous=None, **extra_pkg):
     inbox = tmp_path / 'inbox'
-    inbox.mkdir(exist_ok=True)
+    inbox.mkdir(parents=True, exist_ok=True)
     payload = dict(schema_version=1, generated_at='2026-12-01T03:10:00Z', checked_handles=list(checked),
-                   failed_handles=list(failed), posts=list(posts))
+                   failed_handles=list(failed), posts=list(posts), **extra_pkg)
     (inbox / 'x-posts-20261201T0300Z.json').write_text(json.dumps(payload), encoding='utf-8')
     envelope = run(('x',), now=now, previous=previous, opts=Options(x_inbox=inbox))
     assert validate_items_envelope(envelope) == []
@@ -48,9 +52,17 @@ def rows(envelope):
     return {a['handle']: a for a in envelope['platforms'][0]['accounts']}
 
 
-def test_roster_matches_upstream_list_exactly():
+def _patch_x_accounts(monkeypatch, accounts):
+    cfg = {'platforms': [dict(X, accounts=list(accounts))]}
+    schema._prepare_bloggers(cfg)
+    monkeypatch.setattr(runmod, 'load_bloggers', lambda: cfg)
+    return cfg
+
+
+def test_roster_matches_upstream_list_and_retires_legacy_handles():
     assert ALL == UPSTREAM_62
-    assert len(ALL) == 62 and len(NEW) == 46 and LEGACY == ALL[:16]
+    assert len(ALL) == 62 and len(NEW) == 46
+    assert 'inbox_legacy_handles' not in X
     # 新号没核实过显示名：回退为 handle，不编名字
     assert all(a['name'] == a['handle'] for a in X['accounts'] if a['handle'] in NEW)
 
@@ -100,35 +112,107 @@ def test_failed_new_account_only_marks_itself(tmp_path):
     assert got['simonw']['status'] == 'ok'
 
 
-def test_legacy_16_package_still_accepted_and_hides_new_accounts(tmp_path):
-    envelope = collect(tmp_path, LEGACY, [post('1', 'dotey')])
-    got = rows(envelope)
-    assert list(got) == LEGACY
-    assert got['dotey']['status'] == 'ok'
-    # 名单里有 62 个，但最新包只覆盖旧 16 个：新号不出行也不算失败
-    site, _ = build_bloggers(envelope['items'], envelope['platforms'])
-    x = next(p for p in site['platforms'] if p['id'] == 'x')
-    assert not any('status' in a for a in x['accounts'] if a['handle'] in NEW)
-
-
-def test_existing_fixture_output_unchanged():
+def test_legacy_16_fixture_is_rejected_against_62_roster_after_retiring_legacy():
+    """退役 inbox_legacy_handles 后，16/62（25.8% < 70% 底线）残缺包必须被拒收。"""
     envelope = run(('x',), now=NOW, opts=Options(x_inbox=FIXTURE))
-    got = json.dumps(envelope, ensure_ascii=False, indent=1, sort_keys=True) + '\n'
-    assert got == (FIXTURE / 'expected-bloggers.json').read_text(encoding='utf-8')
-
-
-def test_upgrade_from_legacy_to_62_package(tmp_path):
-    first = collect(tmp_path, LEGACY, [post('1', 'dotey')])
-    later = NOW + timedelta(hours=1)
-    inbox = tmp_path / 'inbox'
-    payload = dict(schema_version=1, generated_at='2026-12-01T04:05:00Z', checked_handles=ALL,
-                   failed_handles=[], posts=[post('2', NEW[5])])
-    (inbox / 'x-posts-20261201T0400Z.json').write_text(json.dumps(payload), encoding='utf-8')
-    envelope = run(('x',), now=later, previous=first, opts=Options(x_inbox=inbox))
     got = rows(envelope)
     assert list(got) == ALL
-    assert got[NEW[5]]['status'] == 'ok' and got['dotey']['status'] == 'ok'
-    assert {i['id'] for i in envelope['items']} == {'x-dotey:1', f'x-{NEW[5]}:2'}
+    assert {r['error'] for r in got.values()} == {'x_inbox_invalid'}
+    assert envelope['items'] == []
+
+
+def test_62_plus_7_unsynced_keeps_62_online_and_marks_7_pending_sync(tmp_path, monkeypatch):
+    """PR-851-B 核心场景：本仓新增 7 个号、上游仍发旧 62 人包 → 62 人照常入库，7 人标 pending_sync，下小时同步后全员上线。"""
+    extra_handles = [f'NewHandle_{i}' for i in range(1, 8)]
+    accounts_69 = list(X['accounts']) + [{'handle': h} for h in extra_handles]
+    cfg_69 = _patch_x_accounts(monkeypatch, accounts_69)
+
+    first = collect(tmp_path, UPSTREAM_62, [post('10', 'karpathy'), post('11', NEW[0])])
+    got = rows(first)
+    assert list(got) == ALL + extra_handles
+    assert first['platforms'][0]['status'] == 'ok'
+    assert got['karpathy']['status'] == 'ok' and got[NEW[0]]['status'] == 'ok'
+    assert {got[h]['status'] for h in ALL if h not in ('karpathy', NEW[0])} == {'empty'}
+    for h in extra_handles:
+        assert got[h]['status'] == 'not_configured'
+        assert got[h]['error'] == 'x_handle_pending_sync'
+        assert got[h]['count'] == 0
+    assert {i['id'] for i in first['items']} == {'x-karpathy:10', f'x-{NEW[0]}:11'}
+
+    # 健康页明确标出 7 个新号待上游同步，62 个已有号保持 ok
+    import rebang.site.health as health_mod
+    monkeypatch.setattr(health_mod, 'load_bloggers', lambda: cfg_69)
+    health = build_health([('bloggers.json', first)], first['items'], NOW)
+    hx = next(s for s in health['sources'] if s['id'] == 'x')
+    by_id = {a['id']: a for a in hx['accounts']}
+    assert all(by_id[f'x-{h}']['status'] == 'ok' for h in ALL)
+    for h in extra_handles:
+        assert by_id[f'x-{h}']['status'] == 'not_configured'
+        assert by_id[f'x-{h}']['reason'] == '待上游采集盒同步名单'
+    assert hx['status'] == 'not_configured'
+    assert hx['reason'] == '待上游采集盒同步名单'
+
+    # 下一小时上游同步了 69 人名单 → 7 个新号无缝上线
+    later = NOW + timedelta(hours=1)
+    inbox = tmp_path / 'inbox'
+    payload = dict(schema_version=1, generated_at='2026-12-01T04:05:00Z',
+                   checked_handles=ALL + extra_handles, failed_handles=[],
+                   posts=[post('12', extra_handles[0])])
+    (inbox / 'x-posts-20261201T0400Z.json').write_text(json.dumps(payload), encoding='utf-8')
+    second = run(('x',), now=later, previous=first, opts=Options(x_inbox=inbox))
+    got2 = rows(second)
+    assert got2[extra_handles[0]]['status'] == 'ok'
+    assert all(got2[h]['status'] in ('ok', 'empty') for h in ALL + extra_handles)
+    assert {i['id'] for i in second['items']} == {'x-karpathy:10', f'x-{NEW[0]}:11', f'x-{extra_handles[0]}:12'}
+
+
+def test_repo_deleted_handles_in_package_ignored_with_stderr_count(tmp_path, monkeypatch, capsys):
+    """PR-851-B 双向差集：本仓删号但上游未同步 → 忽略未知 handle 及其 posts、stderr 打一行诊断计次，绝不拒收整包。"""
+    removed = [ALL[-2], ALL[-1]]
+    kept_accounts = [a for a in X['accounts'] if a['handle'] not in removed]
+    _patch_x_accounts(monkeypatch, kept_accounts)
+
+    envelope = collect(
+        tmp_path,
+        checked=ALL,
+        failed=['ghost_failed_1'],
+        posts=[
+            post('301', 'karpathy'),
+            post('302', removed[0]),
+            post('303', removed[1]),
+        ],
+    )
+    got = rows(envelope)
+    assert list(got) == [a['handle'] for a in kept_accounts]
+    assert got['karpathy']['status'] == 'ok'
+    assert envelope['platforms'][0]['status'] == 'ok'
+    assert [i['id'] for i in envelope['items']] == ['x-karpathy:301']
+    err = capsys.readouterr().err
+    assert 'ignored 3 unknown handle(s) and 2 post(s)' in err
+
+
+def test_coverage_floor_formula_and_exact_boundary(tmp_path):
+    """最低覆盖率底线：len(matched) >= min(len(known), max(10, ceil(len(known)*0.7)))。"""
+    assert min_handle_coverage(62) == 44
+    assert min_handle_coverage(69) == 49
+    assert min_handle_coverage(16) == 12
+    assert min_handle_coverage(10) == 10
+    assert min_handle_coverage(5) == 5
+    assert min_handle_coverage(0) == 1
+
+    # 刚好 44/62（>= 70% 底线）放行：44 个正常入库，18 个标 pending_sync
+    ok_env = collect(tmp_path / 'at_floor', ALL[:40], [post('401', ALL[0])], failed=ALL[40:44])
+    got_ok = rows(ok_env)
+    assert got_ok[ALL[0]]['status'] == 'ok'
+    assert all(got_ok[h]['status'] == 'error' and got_ok[h]['error'] == 'x_dump_error' for h in ALL[40:44])
+    assert all(got_ok[h]['status'] == 'not_configured' and got_ok[h]['error'] == 'x_handle_pending_sync'
+               for h in ALL[44:])
+
+    # 43/62（< 70% 底线）仍整包拒收防残缺包
+    bad_env = collect(tmp_path / 'below_floor', ALL[:43], [post('402', ALL[0])])
+    got_bad = rows(bad_env)
+    assert {r['error'] for r in got_bad.values()} == {'x_inbox_invalid'}
+    assert bad_env['items'] == []
 
 
 # ---------- 边界样本 ----------
@@ -136,31 +220,31 @@ def test_upgrade_from_legacy_to_62_package(tmp_path):
 @pytest.mark.parametrize('checked', [
     pytest.param([h.upper() for h in ALL], id='all-upper'),
     pytest.param([h.lower() for h in ALL], id='all-lower'),
-    pytest.param([h.swapcase() for h in LEGACY], id='legacy-swapcase'),
     pytest.param(list(reversed(ALL)), id='reordered'),
 ])
 def test_case_and_order_insensitive(tmp_path, checked):
-    envelope = collect(tmp_path, checked, [post('9', 'HITW93')] if len(checked) == 62 else [])
-    assert envelope['platforms'][0]['status'] in ('ok', 'empty')
+    envelope = collect(tmp_path, checked, [post('9', 'HITW93')])
+    assert envelope['platforms'][0]['status'] == 'ok'
     assert all(r['status'] in ('ok', 'empty') for r in rows(envelope).values())
-    if len(checked) == 62:
-        # 包里作者大小写不同也归到名册里的同一个人，卡片统一用名册写法
-        card = envelope['items'][0]
-        assert card['source_id'] == 'x-HiTw93' and card['url'] == 'https://x.com/HiTw93/status/9'
+    # 包里作者大小写不同也归到名册里的同一个人，卡片统一用名册写法
+    card = envelope['items'][0]
+    assert card['source_id'] == 'x-HiTw93' and card['url'] == 'https://x.com/HiTw93/status/9'
 
 
 @pytest.mark.parametrize('checked,failed,posts', [
-    pytest.param(ALL[:-1], [], [], id='61-missing-one'),
-    pytest.param(ALL + ['someone_else'], [], [], id='63-unknown-extra'),
-    pytest.param(LEGACY + [NEW[0]], [], [], id='legacy-plus-one'),
-    pytest.param(LEGACY[:-1], [], [], id='legacy-minus-one'),
+    pytest.param(ALL[:43], [], [], id='below-70pct-43-of-62'),
+    pytest.param(FIRST_16, [], [], id='below-70pct-legacy-16'),
+    pytest.param([f'unknown_{i}' for i in range(62)], [], [], id='matched-zero-all-unknown'),
     pytest.param(ALL, ['karpathy'], [], id='checked-failed-overlap'),
+    pytest.param(ALL + ['unknown_x'], ['UNKNOWN_X'], [], id='unknown-checked-failed-overlap'),
     pytest.param(ALL + ['KARPATHY'], [], [], id='case-duplicate'),
-    pytest.param(ALL, [], [post('7', 'not_on_roster')], id='unknown-author-post'),
-    pytest.param(LEGACY, [], [post('7', NEW[0])], id='new-author-in-legacy-package'),
+    pytest.param(ALL + ['unknown_x', 'UNKNOWN_X'], [], [], id='unknown-case-duplicate'),
+    pytest.param(ALL + ['bad-handle!'], [], [], id='invalid-handle-syntax'),
+    pytest.param(ALL, [], [post('7', 'not_on_roster')], id='rogue-unchecked-author-post'),
+    pytest.param(ALL, ['unknown_failed'], [post('7', 'unknown_failed')], id='failed-unknown-author-post'),
     pytest.param([], [], [], id='empty-coverage'),
 ])
-def test_bad_coverage_rejects_whole_package(tmp_path, checked, failed, posts):
+def test_bad_coverage_and_hard_structure_rejects_whole_package(tmp_path, checked, failed, posts):
     envelope = collect(tmp_path, checked, posts, failed=failed)
     got = rows(envelope)
     assert list(got) == ALL
@@ -174,14 +258,69 @@ def test_empty_posts_are_success(tmp_path):
     assert {r['status'] for r in rows(envelope).values()} == {'empty'}
 
 
-def test_contract_rejects_bad_legacy_list(monkeypatch):
-    def check(legacy):
-        config = {'platforms': [{'id': 'x', 'accounts': [{'handle': 'Ab'}, {'handle': 'cd', 'name': 'C'}],
-                                 'inbox_legacy_handles': legacy}]}
-        schema._prepare_bloggers(config)
-        return config
-    assert check(['ab'])['platforms'][0]['accounts'][0]['name'] == 'Ab'
+@pytest.mark.parametrize('mutator', [
+    pytest.param('schema_version', id='schema-version-not-1'),
+    pytest.param('time_oob', id='timestamp-out-of-hour'),
+    pytest.param('malformed_json', id='malformed-json'),
+    pytest.param('bad_post_url', id='invalid-post-url'),
+    pytest.param('post_for_unsynced', id='post-from-unsynced-known-handle'),
+])
+def test_hard_structural_guards_remain_strict(tmp_path, mutator):
+    inbox = tmp_path / 'inbox'
+    inbox.mkdir(parents=True, exist_ok=True)
+    path = inbox / 'x-posts-20261201T0300Z.json'
+    if mutator == 'malformed_json':
+        path.write_text('{not valid json', encoding='utf-8')
+    else:
+        payload = dict(schema_version=1, generated_at='2026-12-01T03:10:00Z',
+                       checked_handles=list(ALL), failed_handles=[], posts=[post('501', 'karpathy')])
+        if mutator == 'schema_version':
+            payload['schema_version'] = 2
+        elif mutator == 'time_oob':
+            payload['generated_at'] = '2026-12-01T04:01:00Z'
+        elif mutator == 'bad_post_url':
+            payload['posts'][0]['url'] = 'https://evil.example/karpathy/status/501'
+        elif mutator == 'post_for_unsynced':
+            payload['checked_handles'] = ALL[:-1]
+            payload['posts'] = [post('502', ALL[-1])]
+        path.write_text(json.dumps(payload), encoding='utf-8')
+    envelope = run(('x',), now=NOW, opts=Options(x_inbox=inbox))
+    assert {r['error'] for r in rows(envelope).values()} == {'x_inbox_invalid'}
+    assert envelope['items'] == []
+
+
+# ---------- 公网单点真源 data/x-handles.json ----------
+
+def test_build_x_handles_schema_and_zero_private_fields():
+    doc = build_x_handles(NOW)
+    assert set(doc) == {'schema', 'updated_at', 'count', 'handles'}
+    assert doc['schema'] == 'rebang.x-handles/1'
+    assert doc['updated_at'] == '2026-12-01T11:50:00+08:00'
+    assert doc['count'] == 62
+    assert doc['handles'] == UPSTREAM_62
+    assert all(re.fullmatch(r'[A-Za-z0-9_]{1,15}', h) for h in doc['handles'])
+
+
+@pytest.mark.parametrize('bad_accounts', [
+    pytest.param([{'handle': ''}], id='empty'),
+    pytest.param([{'handle': 'bad-dash'}], id='dash'),
+    pytest.param([{'handle': 'a' * 16}], id='too-long-16'),
+    pytest.param([{'handle': '中文号'}], id='non-ascii'),
+    pytest.param([{'handle': 'has space'}], id='whitespace'),
+    pytest.param([{'handle': 'karpathy'}, {'handle': 'KARPATHY'}], id='case-duplicate'),
+])
+def test_build_x_handles_rejects_invalid_or_duplicate_handles(bad_accounts):
+    cfg = {'platforms': [{'id': 'x', 'accounts': bad_accounts}]}
     with pytest.raises(ContractError):
-        check(['zz'])
-    with pytest.raises(ContractError):
-        check(['Ab', 'AB'])
+        build_x_handles(NOW, config=cfg)
+
+
+def test_site_build_exports_public_x_handles_json(tmp_path):
+    out = tmp_path / 'site-v11'
+    site_builder.build(out, use_fixture=True, now=NOW)
+    path = out / 'data' / 'x-handles.json'
+    assert path.is_file()
+    doc = json.loads(path.read_text(encoding='utf-8'))
+    assert doc == build_x_handles(NOW)
+    assert set(doc) == {'schema', 'updated_at', 'count', 'handles'}
+    assert doc['count'] == 62 and doc['handles'] == UPSTREAM_62
