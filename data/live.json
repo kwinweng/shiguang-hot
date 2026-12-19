@@ -1,6 +1,75 @@
 {
   "hours": [
     {
+      "hour": "2026-12-19 14:00",
+      "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-19",
+          "hot": false,
+          "hour": "2026-12-19 14:00",
+          "id": "1780b62b89f3dae9a6b3",
+          "image": "",
+          "link": "https://t.me/OneMillion_AI/6767",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "12 月 19 日，OpenAI 推出实时桌面操控功能 Skydive 刚过去 4 天，前豆包桌面端负责人齐俊元创办的 Today AI 就端出了同类产品。这款 Mac 语音控屏工具叫 Today HandsFree，现已开启免费内测。\n\n打开后它就缩在 Mac 屏幕顶部，一直盯着画面听你说话，能跨软件替你干活。它不开口跟人对聊，所有回复都用安静的文字气泡弹在屏幕上方。\n\n官方放出的演示里，对着电脑哼两句旋律，它不用搜歌词就能认出歌名，直接切去 YouTube 播放。鼠标在满屏动物插画里圈出目标提问，它看懂所指位置后马上文字作答。\n\n随口念叨明天的安排，它会理出一张待办卡片钉在桌面，再按指令切到 Slack 发出去。让它画自画像时，一开始只画了个卡通机器人，叫它打开摄像头看清长相后，它就在画板上照着重画了一张。\n\n驱动它的是 Today AI 自研的 36B 模型 Today Tango。团队把盯屏幕和干重活拆开了，前台每 400 毫秒扫一眼画面和声音，判断当下该闭嘴、插话还是派活。真正跨软件执行的活异步扔给后台 Agent 去跑，前台不用干等，继续听你说话。\n\n产品目前只支持 Mac",
+          "text": "12 月 19 日，OpenAI 推出实时桌面操控功能 Skydive 刚过去 4 天，前豆包桌面端负责人齐俊元创办的 Today AI 就端出了同类产品。这款 Mac 语音控屏工具叫 Today HandsFree，现已开启免费内测。\n\n打开后它就缩在 Mac 屏幕顶部，一直盯着画面听你说话，能跨软件替你干活。它不开口跟人对聊，所有回复都用安静的文字气泡弹在屏幕上方。\n\n官方放出的演示里，对着电脑哼两句旋律，它不用搜歌词就能认出歌名，直接切去 YouTube 播放。鼠标在满屏动物插画里圈出目标提问，它看懂所指位置后马上文字作答。\n\n随口念叨明天的安排，它会理出一张待办卡片钉在桌面，再按指令切到 Slack 发出去。让它画自画像时，一开始只画了个卡通机器人，叫它打开摄像头看清长相后，它就在画板上照着重画了一张。\n\n驱动它的是 Today AI 自研的 36B 模型 Today Tango。团队把盯屏幕和干重活拆开了，前台每 400 毫秒扫一眼画面和声音，判断当下该闭嘴、插话还是派活。真正跨软件执行的活异步扔给后台 Agent 去跑，前台不用干等，继续听你说话。\n\n产品目前只支持 Mac，需去官网填表排队等批次发码。内测免费，但单枚邀请码激活后只能用 7 天，且仅限开放地区使用。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-19T14:57:42+08:00",
+          "title": "紧跟OpenAI Skydive，齐俊元Today AI开启Mac语音控屏免费内测",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-19",
+          "hot": false,
+          "hour": "2026-12-19 14:00",
+          "id": "b0b868a1266f06aa1732",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33847",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "OpenAI当地时间12月18日正式发布新一代语音模型GPT-Live-1.2，原生支持全双工实时视频（即像真人视频通话一样，能够同时听、说、看），并为ChatGPT新增包括普通话在内的15种音色。OpenAI称，这是其迄今为止最智能、声音最自然的语音模型。\n\n此前，GPT-Live-1引入了全双工音频架构，使AI能够同时听和说。此次GPT-Live-1.2将这一能力扩展至实时视频，在与用户进行语音交流的同时，持续处理来自摄像头或手机共享屏幕的画面，自主判断何时开口，并将更复杂的推理任务交给其他前沿模型处理。\n\n—— 凤凰网科技",
+          "text": "OpenAI当地时间12月18日正式发布新一代语音模型GPT-Live-1.2，原生支持全双工实时视频（即像真人视频通话一样，能够同时听、说、看），并为ChatGPT新增包括普通话在内的15种音色。OpenAI称，这是其迄今为止最智能、声音最自然的语音模型。\n\n此前，GPT-Live-1引入了全双工音频架构，使AI能够同时听和说。此次GPT-Live-1.2将这一能力扩展至实时视频，在与用户进行语音交流的同时，持续处理来自摄像头或手机共享屏幕的画面，自主判断何时开口，并将更复杂的推理任务交给其他前沿模型处理。\n\n—— 凤凰网科技",
+          "time": "2026-12-19T14:40:12+08:00",
+          "title": "OpenAI发布GPT-Live-1.2：支持全双工实时视频，新增普通话音色",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-19",
+          "hot": false,
+          "hour": "2026-12-19 14:00",
+          "id": "466ad36042ced82a5a6e",
+          "image": "media/zaihuapd/45881_1.webp",
+          "link": "https://t.me/zaihuapd/45881",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "🤖 ChatGPT Windows 桌面应用上线 Skydive，Plus 和 Business Standard 用户可限时免费试用每周一小时 ChatGPT 官方账号 12 月 18 日宣布，Skydive 登陆 ChatGPT Windows 桌面应用。 官方称，当天起向 Windows 和 Mac 上的 Plus 与 Business Standard 用户推送限时试用，每周最多 1 小时，免费且不占用套餐用量，截至明年 1 月 2 日。官方没有公布 Skydive 的具体功能。 ChatGPT…",
+          "text": "🤖 ChatGPT Windows 桌面应用上线 Skydive，Plus 和 Business Standard 用户可限时免费试用每周一小时 ChatGPT 官方账号 12 月 18 日宣布，Skydive 登陆 ChatGPT Windows 桌面应用。 官方称，当天起向 Windows 和 Mac 上的 Plus 与 Business Standard 用户推送限时试用，每周最多 1 小时，免费且不占用套餐用量，截至明年 1 月 2 日。官方没有公布 Skydive 的具体功能。 ChatGPT…",
+          "time": "2026-12-19T14:32:18+08:00",
+          "title": "🤖 ChatGPT Windows 桌面应用上线 Skydive，Plus 和 Business Standard 用户可限时免费试用每周一小时 ChatGPT 官方账号 …",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-19",
+          "hot": false,
+          "hour": "2026-12-19 14:00",
+          "id": "8e2c5936f9da2cf80782",
+          "image": "",
+          "link": "https://t.me/zaihuapd/45880",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "腾讯 WorkBuddy 12 月 19 日宣布，内置模型接入阿里最新一代千问大模型 Qwen4-Max。该模型拥有 2.4 万亿参数，具备原生视觉能力，支持百万 token 上下文窗口。\n\n因资源紧张，目前订阅用户优先调用，腾讯称有资源后将逐步向所有用户开放。界面显示，Qwen4-Max 消耗速度为 0.53 倍率。\n\nIT之家\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "腾讯 WorkBuddy 12 月 19 日宣布，内置模型接入阿里最新一代千问大模型 Qwen4-Max。该模型拥有 2.4 万亿参数，具备原生视觉能力，支持百万 token 上下文窗口。\n\n因资源紧张，目前订阅用户优先调用，腾讯称有资源后将逐步向所有用户开放。界面显示，Qwen4-Max 消耗速度为 0.53 倍率。\n\nIT之家\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-19T14:25:29+08:00",
+          "title": "腾讯 WorkBuddy 内置模型接入阿里 Qwen4-Max，订阅用户优先调用",
+          "type": "telegram"
+        }
+      ]
+    },
+    {
       "hour": "2026-12-19 13:00",
       "messages": [
         {
@@ -501,7 +570,7 @@
         {
           "category": "科技",
           "day": "2026-12-19",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-19 10:00",
           "id": "9df14bcc3dc42946ba96",
           "image": "",
@@ -37843,7 +37912,7 @@
           "hot": false,
           "hour": "2026-12-05 14:00",
           "id": "d2cddb4586dded7248e8",
-          "image": "media/freechinese/113792_1.webp",
+          "image": "",
           "link": "https://t.me/freechinese/113792",
           "source": "freechinese",
           "source_name": "FREE 中文",
@@ -78170,7 +78239,7 @@
         {
           "category": "科技",
           "day": "2026-11-20",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-20 09:00",
           "id": "9bac6fad0e7aca33b685",
           "image": "",
@@ -78681,7 +78750,7 @@
         {
           "category": "科技",
           "day": "2026-11-20",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-20 06:00",
           "id": "19f2052a1fb81eb918be",
           "image": "",
@@ -78967,7 +79036,7 @@
         {
           "category": "国际",
           "day": "2026-11-19",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-19 23:00",
           "id": "0fc743694cb72c47435d",
           "image": "",
@@ -79771,7 +79840,7 @@
         {
           "category": "科技",
           "day": "2026-11-19",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-19 19:00",
           "id": "d28896effbce6ad1bc8d",
           "image": "",
@@ -79963,7 +80032,7 @@
         {
           "category": "科技",
           "day": "2026-11-19",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-19 19:00",
           "id": "7357bfb8353444c8eb77",
           "image": "",
@@ -80506,7 +80575,7 @@
         {
           "category": "数码",
           "day": "2026-11-19",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-19 16:00",
           "id": "4be78605f59bd9e4e4b9",
           "image": "",
@@ -80570,7 +80639,7 @@
         {
           "category": "财经",
           "day": "2026-11-19",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-19 16:00",
           "id": "777e1c2a8bd48be1841f",
           "image": "",
@@ -80650,7 +80719,7 @@
         {
           "category": "国际",
           "day": "2026-11-19",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-19 16:00",
           "id": "339d7da9fdc50def3a91",
           "image": "",
@@ -80767,7 +80836,7 @@
         {
           "category": "财经",
           "day": "2026-11-19",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-19 15:00",
           "id": "96be83f87e76166ef940",
           "image": "",
@@ -80783,7 +80852,7 @@
         {
           "category": "财经",
           "day": "2026-11-19",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-19 15:00",
           "id": "64a2c6c55f6d75fa83bd",
           "image": "",
@@ -80943,7 +81012,7 @@
         {
           "category": "国际",
           "day": "2026-11-19",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-19 15:00",
           "id": "338dc5bc1b6dc0ee84cb",
           "image": "",
@@ -80991,7 +81060,7 @@
         {
           "category": "财经",
           "day": "2026-11-19",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-19 15:00",
           "id": "6a7996caf54b663c50f1",
           "image": "",
@@ -81044,7 +81113,7 @@
         {
           "category": "科技",
           "day": "2026-11-19",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-19 14:00",
           "id": "a8c9a1d9f0f956342612",
           "image": "",
@@ -81124,7 +81193,7 @@
         {
           "category": "国际",
           "day": "2026-11-19",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-19 14:00",
           "id": "2096c5748cae7e79532d",
           "image": "",
@@ -81140,7 +81209,7 @@
         {
           "category": "国际",
           "day": "2026-11-19",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-19 14:00",
           "id": "6023d1aa6267271084b0",
           "image": "",
@@ -201982,6 +202051,70 @@
       "category": "科技",
       "day": "2026-12-19",
       "hot": false,
+      "hour": "2026-12-19 14:00",
+      "id": "1780b62b89f3dae9a6b3",
+      "image": "",
+      "link": "https://t.me/OneMillion_AI/6767",
+      "source": "OneMillion_AI",
+      "source_name": "动察Beating AI News",
+      "summary": "12 月 19 日，OpenAI 推出实时桌面操控功能 Skydive 刚过去 4 天，前豆包桌面端负责人齐俊元创办的 Today AI 就端出了同类产品。这款 Mac 语音控屏工具叫 Today HandsFree，现已开启免费内测。\n\n打开后它就缩在 Mac 屏幕顶部，一直盯着画面听你说话，能跨软件替你干活。它不开口跟人对聊，所有回复都用安静的文字气泡弹在屏幕上方。\n\n官方放出的演示里，对着电脑哼两句旋律，它不用搜歌词就能认出歌名，直接切去 YouTube 播放。鼠标在满屏动物插画里圈出目标提问，它看懂所指位置后马上文字作答。\n\n随口念叨明天的安排，它会理出一张待办卡片钉在桌面，再按指令切到 Slack 发出去。让它画自画像时，一开始只画了个卡通机器人，叫它打开摄像头看清长相后，它就在画板上照着重画了一张。\n\n驱动它的是 Today AI 自研的 36B 模型 Today Tango。团队把盯屏幕和干重活拆开了，前台每 400 毫秒扫一眼画面和声音，判断当下该闭嘴、插话还是派活。真正跨软件执行的活异步扔给后台 Agent 去跑，前台不用干等，继续听你说话。\n\n产品目前只支持 Mac",
+      "text": "12 月 19 日，OpenAI 推出实时桌面操控功能 Skydive 刚过去 4 天，前豆包桌面端负责人齐俊元创办的 Today AI 就端出了同类产品。这款 Mac 语音控屏工具叫 Today HandsFree，现已开启免费内测。\n\n打开后它就缩在 Mac 屏幕顶部，一直盯着画面听你说话，能跨软件替你干活。它不开口跟人对聊，所有回复都用安静的文字气泡弹在屏幕上方。\n\n官方放出的演示里，对着电脑哼两句旋律，它不用搜歌词就能认出歌名，直接切去 YouTube 播放。鼠标在满屏动物插画里圈出目标提问，它看懂所指位置后马上文字作答。\n\n随口念叨明天的安排，它会理出一张待办卡片钉在桌面，再按指令切到 Slack 发出去。让它画自画像时，一开始只画了个卡通机器人，叫它打开摄像头看清长相后，它就在画板上照着重画了一张。\n\n驱动它的是 Today AI 自研的 36B 模型 Today Tango。团队把盯屏幕和干重活拆开了，前台每 400 毫秒扫一眼画面和声音，判断当下该闭嘴、插话还是派活。真正跨软件执行的活异步扔给后台 Agent 去跑，前台不用干等，继续听你说话。\n\n产品目前只支持 Mac，需去官网填表排队等批次发码。内测免费，但单枚邀请码激活后只能用 7 天，且仅限开放地区使用。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+      "time": "2026-12-19T14:57:42+08:00",
+      "title": "紧跟OpenAI Skydive，齐俊元Today AI开启Mac语音控屏免费内测",
+      "type": "telegram"
+    },
+    {
+      "category": "科技",
+      "day": "2026-12-19",
+      "hot": false,
+      "hour": "2026-12-19 14:00",
+      "id": "b0b868a1266f06aa1732",
+      "image": "",
+      "link": "https://t.me/xhqcankao/33847",
+      "source": "xhqcankao",
+      "source_name": "风向旗参考快讯",
+      "summary": "OpenAI当地时间12月18日正式发布新一代语音模型GPT-Live-1.2，原生支持全双工实时视频（即像真人视频通话一样，能够同时听、说、看），并为ChatGPT新增包括普通话在内的15种音色。OpenAI称，这是其迄今为止最智能、声音最自然的语音模型。\n\n此前，GPT-Live-1引入了全双工音频架构，使AI能够同时听和说。此次GPT-Live-1.2将这一能力扩展至实时视频，在与用户进行语音交流的同时，持续处理来自摄像头或手机共享屏幕的画面，自主判断何时开口，并将更复杂的推理任务交给其他前沿模型处理。\n\n—— 凤凰网科技",
+      "text": "OpenAI当地时间12月18日正式发布新一代语音模型GPT-Live-1.2，原生支持全双工实时视频（即像真人视频通话一样，能够同时听、说、看），并为ChatGPT新增包括普通话在内的15种音色。OpenAI称，这是其迄今为止最智能、声音最自然的语音模型。\n\n此前，GPT-Live-1引入了全双工音频架构，使AI能够同时听和说。此次GPT-Live-1.2将这一能力扩展至实时视频，在与用户进行语音交流的同时，持续处理来自摄像头或手机共享屏幕的画面，自主判断何时开口，并将更复杂的推理任务交给其他前沿模型处理。\n\n—— 凤凰网科技",
+      "time": "2026-12-19T14:40:12+08:00",
+      "title": "OpenAI发布GPT-Live-1.2：支持全双工实时视频，新增普通话音色",
+      "type": "telegram"
+    },
+    {
+      "category": "科技",
+      "day": "2026-12-19",
+      "hot": false,
+      "hour": "2026-12-19 14:00",
+      "id": "466ad36042ced82a5a6e",
+      "image": "media/zaihuapd/45881_1.webp",
+      "link": "https://t.me/zaihuapd/45881",
+      "source": "zaihuapd",
+      "source_name": "在花科技圈",
+      "summary": "🤖 ChatGPT Windows 桌面应用上线 Skydive，Plus 和 Business Standard 用户可限时免费试用每周一小时 ChatGPT 官方账号 12 月 18 日宣布，Skydive 登陆 ChatGPT Windows 桌面应用。 官方称，当天起向 Windows 和 Mac 上的 Plus 与 Business Standard 用户推送限时试用，每周最多 1 小时，免费且不占用套餐用量，截至明年 1 月 2 日。官方没有公布 Skydive 的具体功能。 ChatGPT…",
+      "text": "🤖 ChatGPT Windows 桌面应用上线 Skydive，Plus 和 Business Standard 用户可限时免费试用每周一小时 ChatGPT 官方账号 12 月 18 日宣布，Skydive 登陆 ChatGPT Windows 桌面应用。 官方称，当天起向 Windows 和 Mac 上的 Plus 与 Business Standard 用户推送限时试用，每周最多 1 小时，免费且不占用套餐用量，截至明年 1 月 2 日。官方没有公布 Skydive 的具体功能。 ChatGPT…",
+      "time": "2026-12-19T14:32:18+08:00",
+      "title": "🤖 ChatGPT Windows 桌面应用上线 Skydive，Plus 和 Business Standard 用户可限时免费试用每周一小时 ChatGPT 官方账号 …",
+      "type": "telegram"
+    },
+    {
+      "category": "科技",
+      "day": "2026-12-19",
+      "hot": false,
+      "hour": "2026-12-19 14:00",
+      "id": "8e2c5936f9da2cf80782",
+      "image": "",
+      "link": "https://t.me/zaihuapd/45880",
+      "source": "zaihuapd",
+      "source_name": "在花科技圈",
+      "summary": "腾讯 WorkBuddy 12 月 19 日宣布，内置模型接入阿里最新一代千问大模型 Qwen4-Max。该模型拥有 2.4 万亿参数，具备原生视觉能力，支持百万 token 上下文窗口。\n\n因资源紧张，目前订阅用户优先调用，腾讯称有资源后将逐步向所有用户开放。界面显示，Qwen4-Max 消耗速度为 0.53 倍率。\n\nIT之家\n\n🌸 科技圈· 茶馆 · 投稿",
+      "text": "腾讯 WorkBuddy 12 月 19 日宣布，内置模型接入阿里最新一代千问大模型 Qwen4-Max。该模型拥有 2.4 万亿参数，具备原生视觉能力，支持百万 token 上下文窗口。\n\n因资源紧张，目前订阅用户优先调用，腾讯称有资源后将逐步向所有用户开放。界面显示，Qwen4-Max 消耗速度为 0.53 倍率。\n\nIT之家\n\n🌸 科技圈· 茶馆 · 投稿",
+      "time": "2026-12-19T14:25:29+08:00",
+      "title": "腾讯 WorkBuddy 内置模型接入阿里 Qwen4-Max，订阅用户优先调用",
+      "type": "telegram"
+    },
+    {
+      "category": "科技",
+      "day": "2026-12-19",
+      "hot": false,
       "hour": "2026-12-19 13:00",
       "id": "22323b447bd8c384fd07",
       "image": "media/zaihuapd/45879_1.webp",
@@ -202461,7 +202594,7 @@
     {
       "category": "科技",
       "day": "2026-12-19",
-      "hot": false,
+      "hot": true,
       "hour": "2026-12-19 10:00",
       "id": "9df14bcc3dc42946ba96",
       "image": "",
@@ -238368,7 +238501,7 @@
       "hot": false,
       "hour": "2026-12-05 14:00",
       "id": "d2cddb4586dded7248e8",
-      "image": "media/freechinese/113792_1.webp",
+      "image": "",
       "link": "https://t.me/freechinese/113792",
       "source": "freechinese",
       "source_name": "FREE 中文",
@@ -277085,7 +277218,7 @@
     {
       "category": "科技",
       "day": "2026-11-20",
-      "hot": false,
+      "hot": true,
       "hour": "2026-11-20 09:00",
       "id": "9bac6fad0e7aca33b685",
       "image": "",
@@ -277581,7 +277714,7 @@
     {
       "category": "科技",
       "day": "2026-11-20",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-20 06:00",
       "id": "19f2052a1fb81eb918be",
       "image": "",
@@ -277837,7 +277970,7 @@
     {
       "category": "国际",
       "day": "2026-11-19",
-      "hot": false,
+      "hot": true,
       "hour": "2026-11-19 23:00",
       "id": "0fc743694cb72c47435d",
       "image": "",
@@ -278621,7 +278754,7 @@
     {
       "category": "科技",
       "day": "2026-11-19",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-19 19:00",
       "id": "d28896effbce6ad1bc8d",
       "image": "",
@@ -278813,7 +278946,7 @@
     {
       "category": "科技",
       "day": "2026-11-19",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-19 19:00",
       "id": "7357bfb8353444c8eb77",
       "image": "",
@@ -279341,7 +279474,7 @@
     {
       "category": "数码",
       "day": "2026-11-19",
-      "hot": false,
+      "hot": true,
       "hour": "2026-11-19 16:00",
       "id": "4be78605f59bd9e4e4b9",
       "image": "",
@@ -279405,7 +279538,7 @@
     {
       "category": "财经",
       "day": "2026-11-19",
-      "hot": false,
+      "hot": true,
       "hour": "2026-11-19 16:00",
       "id": "777e1c2a8bd48be1841f",
       "image": "",
@@ -279485,7 +279618,7 @@
     {
       "category": "国际",
       "day": "2026-11-19",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-19 16:00",
       "id": "339d7da9fdc50def3a91",
       "image": "",
@@ -279597,7 +279730,7 @@
     {
       "category": "财经",
       "day": "2026-11-19",
-      "hot": false,
+      "hot": true,
       "hour": "2026-11-19 15:00",
       "id": "96be83f87e76166ef940",
       "image": "",
@@ -279613,7 +279746,7 @@
     {
       "category": "财经",
       "day": "2026-11-19",
-      "hot": false,
+      "hot": true,
       "hour": "2026-11-19 15:00",
       "id": "64a2c6c55f6d75fa83bd",
       "image": "",
@@ -279773,7 +279906,7 @@
     {
       "category": "国际",
       "day": "2026-11-19",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-19 15:00",
       "id": "338dc5bc1b6dc0ee84cb",
       "image": "",
@@ -279821,7 +279954,7 @@
     {
       "category": "财经",
       "day": "2026-11-19",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-19 15:00",
       "id": "6a7996caf54b663c50f1",
       "image": "",
@@ -279869,7 +280002,7 @@
     {
       "category": "科技",
       "day": "2026-11-19",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-19 14:00",
       "id": "a8c9a1d9f0f956342612",
       "image": "",
@@ -279949,7 +280082,7 @@
     {
       "category": "国际",
       "day": "2026-11-19",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-19 14:00",
       "id": "2096c5748cae7e79532d",
       "image": "",
@@ -279965,7 +280098,7 @@
     {
       "category": "国际",
       "day": "2026-11-19",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-19 14:00",
       "id": "6023d1aa6267271084b0",
       "image": "",
@@ -395756,5 +395889,5 @@
     }
   ],
   "sample": false,
-  "updated": "2026-12-19T14:05:19.703910+08:00"
+  "updated": "2026-12-19T15:05:16.315967+08:00"
 }
