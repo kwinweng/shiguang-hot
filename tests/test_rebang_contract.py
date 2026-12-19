@@ -55,10 +55,16 @@ class ChannelConfigTests(unittest.TestCase):
         self.assertNotIn('尚未最终确认', load_hotsearch()['note'])
 
     def test_world_merged_into_current_20261128(self):
-        # 2026-11-28：环球并入时事；2026-12-07 TG 全量迁入博主后，时事保留原环球 6 个官方媒体 RSS，不再有 world 频道
+        # 2026-11-28：环球并入时事；2026-12-07 TG 全量迁入博主；2026-12-20 item:847 扩展时事精选源，原有 6 源顺序保留在前
         channels = {c['slug']: [s['id'] for s in c['sources']] for c in load_channels()['channels']}
         self.assertNotIn('world', channels)
-        self.assertEqual(channels['current'], ['bbc-world', 'guardian-world', 'cna-world', 'france24-en', 'dw-world', 'npr-world'])
+        self.assertEqual(
+            channels['current'],
+            [
+                'bbc-world', 'guardian-world', 'cna-world', 'france24-en', 'dw-world', 'npr-world',
+                'the-conversation-global', 'propublica', 'bbc-zh', 'dw-zh', 'rest-of-world',
+            ],
+        )
         self.assertEqual(len(channels['current']), len(set(channels['current'])))
         for sid in ('bbc-world', 'guardian-world', 'cna-world', 'france24-en', 'dw-world', 'npr-world'):
             self.assertEqual(source_channel(sid), 'current')
