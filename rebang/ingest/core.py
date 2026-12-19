@@ -32,6 +32,7 @@ from rebang.ingest.adapters import (
     apply_self_bodied_blocks,
     collect_cookbook_registry,
     collect_html_list,
+    collect_qwen_api,
     collect_sitemap,
     extract_article_published_at,
     extract_article_title,
@@ -698,6 +699,8 @@ def _fetch_adapter_entries(cfg, adapter, now, *, http_get, sleep, restricted_fet
         return collect_html_list(cfg, fetch_fn=restricted_fetch, now=now, first_seen_store=first_seen_store)
     if adapter == 'cookbook_registry':
         return collect_cookbook_registry(cfg, fetch_fn=restricted_fetch, now=now)
+    if adapter == 'qwen_api':
+        return collect_qwen_api(cfg, fetch_fn=restricted_fetch, now=now, budget_check=budget_check)
     raise ValueError(f'unsupported adapter: {adapter}')
 
 

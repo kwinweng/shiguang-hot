@@ -435,8 +435,12 @@ def test_channels_json_has_12_llm_sources_and_migrated_google_openai():
     assert {sid for sid, s in tools_by_id.items() if s.get('source_group') == 'oss-tools'} == expected_oss
 
     assert zh_hint_source_ids() == frozenset({'openai-dev-blog', 'qwen-blog', 'zhipu-research'})
-    assert summary_only_source_ids() == frozenset({'qwen-blog'})
+    assert summary_only_source_ids() == frozenset()
     assert 'qwen-blog' not in require_full_source_ids()
+    assert source_adapter(tools_by_id['qwen-blog']) == 'qwen_api'
+    assert tools_by_id['qwen-blog']['adapter_config'].get('provides_blocks') is True
+    assert tools_by_id['qwen-blog']['adapter_config'].get('max_items_per_run') == 5
+    assert 'summary_only' not in tools_by_id['qwen-blog']['adapter_config']
     assert source_adapter(tools_by_id['anthropic-official']) == 'sitemap'
     assert source_adapter(tools_by_id['claude-cookbooks']) == 'cookbook_registry'
     assert source_adapter(tools_by_id['openai-cookbook']) == 'cookbook_registry'
@@ -636,31 +640,49 @@ def test_d1_whitelisted_zh_hint_blog_passes_tech_terms_and_blocks_english_prose(
 
 
 def test_d1_core_remote_items_marks_lang_hint_zh_even_with_english_product_title(tmp_path):
-    rss = (
-        b'<?xml version="1.0" encoding="UTF-8"?>'
-        b'<rss version="2.0"><channel><title>Qwen</title>'
-        b'<item><title>Qwen3-Coder: Agentic Coding</title>'
-        b'<link>https://qwen.ai/blog?id=qwen3-coder</link><guid>q1</guid>'
-        b'<pubDate>Sat, 19 Dec 2026 08:00:00 +0000</pubDate>'
-        b'<description><![CDATA[\xe6\x88\x91\xe4\xbb\xac\xe5\xbc\x80\xe6\xba\x90\xe4\xba\x86 Qwen3-Coder \xe6\xa8\xa1\xe5\x9e\x8b\xef\xbc\x8c\xe6\x94\xaf\xe6\x8c\x81 Agentic Coding \xe4\xb8\x8e OpenAI Function Calling\xe3\x80\x82]]></description>'
-        b'</item></channel></rss>'
+    body_html = (
+        '<article><div class="post-content">'
+        '<p>' + '我们开源了 Qwen3-Coder 模型，支持 Agentic Coding 与 OpenAI Function Calling，并在多文件仓库任务中持续优化。' * 12 + '</p>'
+        '</div></article>'
     )
+    payload = json.dumps({
+        'success': True,
+        'data': {
+            'articles': [{
+                'id': 'uuid-qwen3-coder',
+                'type': 'qwen_ai',
+                'title': 'Qwen3-Coder: Agentic Coding',
+                'path': 'qwen3-coder',
+                'language': 'zh-CN',
+                'content': body_html,
+                'extra': {
+                    'date': '2026-12-19T16:00:00+08:00',
+                    'introduction': '我们开源了 Qwen3-Coder 模型，支持 Agentic Coding 与 OpenAI Function Calling。',
+                },
+            }],
+        },
+    }, ensure_ascii=False).encode('utf-8')
     qwen_cfg = next(s for c in load_channels()['channels'] for s in c['sources'] if s['id'] == 'qwen-blog')
     items, _ = core.remote_items(
         [('tools', qwen_cfg)], NOW, NOW - timedelta(days=14),
         fetch=True, cache=tmp_path / 'cache',
-        http_get=lambda u, _: rss,
+        http_get=lambda u, _: payload,
     )
     assert len(items) == 1
     assert items[0]['lang'] == 'zh'
-    assert items[0]['web_body_source'] == 'summary_only'
+    assert items[0]['web_body_source'] == 'article'
+    assert items[0]['blocks']
+    assert items[0]['id'] == 'qwen-blog:https://qwen.ai/blog?id=qwen3-coder'
+    assert items[0]['url'] == 'https://qwen.ai/blog?id=qwen3-coder'
 
 
 # ---------------------------------------------------------------------------
-# 5. D4 / B7: summary_only whitelist projection (qwen-blog) vs non-whitelisted summary
+# 5. D4 / B7: summary_only whitelist projection vs non-whitelisted summary
 # ---------------------------------------------------------------------------
 
 def test_d4_qwen_summary_only_skips_extraction_and_publishes_while_non_whitelist_blocked(tmp_path, monkeypatch):
+    from rebang import chinese_news as cn_mod
+
     qwen_rss = (
         '<?xml version="1.0" encoding="UTF-8"?>'
         '<rss version="2.0"><channel><title>Qwen</title>'
@@ -671,7 +693,12 @@ def test_d4_qwen_summary_only_skips_extraction_and_publishes_while_non_whitelist
         '</item></channel></rss>'
     ).encode('utf-8')
 
-    qwen_cfg = next(s for c in load_channels()['channels'] for s in c['sources'] if s['id'] == 'qwen-blog')
+    qwen_cfg = {
+        'id': 'qwen-blog', 'name': '通义千问 Qwen', 'type': 'feed', 'adapter': 'rss_atom',
+        'url': 'https://qwen.ai/research/rss?language=zh-CN', 'stability': 'mid',
+        'source_group': 'official-blog', 'lang_hint': 'zh', 'article_hosts': ['qwen.ai'],
+        'adapter_config': {'summary_only': True},
+    }
     fake_channels = {
         'schema': 'rebang.channels/1',
         'channels': [{'slug': 'tools', 'name': '工具与项目', 'order': 1, 'sources': [qwen_cfg]}],
@@ -679,6 +706,7 @@ def test_d4_qwen_summary_only_skips_extraction_and_publishes_while_non_whitelist
         'highlights': {'source_id': 'hot-daily', 'name': '今日重点'},
     }
     monkeypatch.setattr(core, 'load_channels', lambda: fake_channels)
+    monkeypatch.setattr(cn_mod, 'summary_only_sources', lambda: frozenset({'qwen-blog'}))
     monkeypatch.setattr(core, 'telegram_sources', lambda: [])
 
     fetched_urls: list[str] = []
@@ -790,9 +818,8 @@ def test_b2_builder_migrates_legacy_tech_ai_google_openai_without_dropping(tmp_p
             'qwen-blog', 'tools', 'q-1',
             title='Qwen3-Coder：智能体编程发布',
             summary='通义千问开源面向 Agentic Coding 的代码大模型。',
-            body='通义千问开源面向 Agentic Coding 的代码大模型。',
+            blocks=[{'type': 'p', 'text': '通义千问开源面向 Agentic Coding 的代码大模型，完整支持多文件协作与工具调用。'}],
             lang='zh',
-            web_body_source='summary_only',
         ),
         _news_item(
             'anthropic-official', 'tools', 'ant-1',
@@ -845,7 +872,7 @@ def test_b2_daily_brief_balanced_with_15_tools_sources_and_migrated_google_opena
     assert len(tools_sources) == 15
     for s_idx, sid in enumerate(tools_sources):
         ch = 'tech-ai' if sid in ('google-blog', 'openai-blog') else 'tools'
-        wbs = 'summary_only' if sid == 'qwen-blog' else 'article'
+        wbs = 'article'
         for j in range(3):
             all_items.append(_news_item(
                 sid, ch, f'b-{j}',
