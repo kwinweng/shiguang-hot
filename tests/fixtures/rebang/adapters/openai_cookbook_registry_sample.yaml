@@ -1,0 +1,46 @@
+# Sanitized offline fixture modeling real openai/openai-cookbook/registry.yaml syntax
+# Verified SSR URL mapping: https://developers.openai.com/cookbook/{path_no_ext} -> HTTP 200
+
+- title: Audio Understanding Diarization Cookbook
+  path: examples/audio/diarization/audio_understanding_diarization.ipynb
+  slug: audio-understanding-diarization
+  description: Replay unclear speech, compare voices, and check changes to speaker labels against an annotated transcript.
+  date: '2026-12-11'
+  authors:
+    - author-a
+  tags:
+    - audio
+    - evals
+
+- title: Build a voice agent that follows an SOP
+  path: articles/sop_to_voice_agent_builder.md
+  slug: sop-to-voice-agent-builder
+  description: Turn a written SOP into prompts, tools, and checks that keep a voice agent on procedure.
+  date: '2026-11-03'
+  authors:
+    - author-b
+  tags:
+    - audio
+    - agents
+
+- title: >-
+    Function calling for nearby places: Leveraging external APIs and
+    customer profiles
+  path: >-
+    examples/Function_calling_finding_nearby_places.ipynb
+  slug: function-calling-finding-nearby-places
+  description: Use structured tool definitions for location lookups.
+  date: 2023-08-11
+  authors:
+    - author-c
+  tags:
+    - tools
+
+- title: Archived legacy completions guide
+  path: examples/legacy_completions_archived.ipynb
+  slug: legacy-completions-archived
+  description: Deprecated example kept only for historical reference.
+  date: '2026-12-18'
+  archived: true
+  tags:
+    - legacy

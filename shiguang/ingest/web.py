@@ -99,8 +99,15 @@ def _has_credit(element):
     return element is not None and any(child.tag in _CREDIT_TAGS for child in element)
 
 
-def parse(xml, *, with_publication=False):
-    """Entries of an RSS or Atom document: dict(id, ts, title, body, url, images), newest first."""
+def parse(xml, *, with_publication=False, use_content_encoded=False, fallback_date=None):
+    """Entries of an RSS or Atom document: dict(id, ts, title, body, url, images), newest first.
+
+    B1: Never reads RSS 2.0 ``content:encoded`` globally; only uses it when ``use_content_encoded=True``
+    or as a fallback when ``description`` is empty.
+    B3: When ``fallback_date`` is truthy (e.g. ``'article_meta_or_first_seen'``), entries missing a
+    parseable date are retained with ``ts=None`` and ``needs_date_fallback=True`` instead of being
+    dropped or stamped with ``now``.
+    """
     root = ET.fromstring(xml)
     rdf = root.tag == '{%s}RDF' % NS['rdf']
     if (root.tag not in ('rss', '{%s}feed' % NS['atom'], '{%s}RDF' % NS['rdf'])
@@ -113,7 +120,9 @@ def parse(xml, *, with_publication=False):
         for e in root.findall('atom:entry', NS):
             link = next((l.get('href') for l in e.findall('atom:link', NS) if l.get('rel', 'alternate') == 'alternate'), '')
             group = e.find('media:group', NS)
-            summary = e.findtext('atom:summary', '', NS) or e.findtext('atom:content', '', NS)
+            atom_summary = e.findtext('atom:summary', '', NS)
+            atom_content = e.findtext('atom:content', '', NS)
+            summary = (atom_content or atom_summary) if use_content_encoded else (atom_summary or atom_content)
             if group is not None and not summary:
                 summary = group.findtext('media:description', '', NS)
             thumb = (group.find('media:thumbnail', NS) if group is not None else None)
@@ -129,7 +138,9 @@ def parse(xml, *, with_publication=False):
     elif rdf:
         for e in root.findall('rss:item', NS):
             link = e.findtext('rss:link', '', NS).strip()
-            description = e.findtext('rss:description', '', NS) or e.findtext('content:encoded', '', NS)
+            rss_desc = e.findtext('rss:description', '', NS)
+            rss_encoded = e.findtext('content:encoded', '', NS)
+            description = (rss_encoded or rss_desc) if use_content_encoded else (rss_desc or rss_encoded)
             image = _first_img(description)
             entries.append(dict(id=link or e.get('{%s}about' % NS['rdf'], ''), url=link,
                                 ts=_when(e.findtext('dc:date', '', NS)),
@@ -138,17 +149,35 @@ def parse(xml, *, with_publication=False):
     else:
         for e in root.iter('item'):
             description = e.findtext('description', '')
+            encoded = e.findtext('content:encoded', '', NS)
+            if use_content_encoded and (encoded or '').strip():
+                raw_body = encoded
+            elif (description or '').strip():
+                raw_body = description
+            else:
+                raw_body = encoded or description
             enclosure = next((x.get('url') for x in e.findall('enclosure') if (x.get('type') or '').startswith('image/')), None)
             media = e.find('media:content', NS) if e.find('media:content', NS) is not None else e.find('media:thumbnail', NS)
-            image = enclosure or (media.get('url') if media is not None else None) or _first_img(description)
+            image = enclosure or (media.get('url') if media is not None else None) or _first_img(raw_body)
             link = e.findtext('link', '').strip()
             published = e.findtext('pubDate', '')
             entries.append(dict(id=e.findtext('guid', '').strip() or link, url=link, ts=_when(published),
-                                title=_text(e.findtext('title', '')), body=_feed_body(description),
+                                title=_text(e.findtext('title', '')), body=_feed_body(raw_body),
                                 images=[image] if image else []))
             if with_publication:
                 entries[-1]['published_at_verified'] = _when(published, require_timezone=True) is not None
                 entries[-1]['feed_attribution'] = inherited_credit or _has_credit(e)
+    if fallback_date:
+        kept = []
+        for e in entries:
+            if not (e['title'] or e['body']):
+                continue
+            if e['ts'] is None:
+                e['needs_date_fallback'] = True
+            kept.append(e)
+        dated = sorted((e for e in kept if e['ts'] is not None), key=lambda e: e['ts'], reverse=True)
+        undated = [e for e in kept if e['ts'] is None]
+        return (dated + undated)[:KEEP]
     entries = [e for e in entries if e['ts'] and (e['title'] or e['body'])]
     return sorted(entries, key=lambda e: e['ts'], reverse=True)[:KEEP]
 

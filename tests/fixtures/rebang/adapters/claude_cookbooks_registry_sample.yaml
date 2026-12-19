@@ -1,0 +1,35 @@
+# Sanitized offline fixture modeling real anthropics/claude-cookbooks/registry.yaml syntax
+# Verified SSR URL mapping: https://platform.claude.com/cookbook/{path_slug} -> HTTP 200
+
+- title: Build a data analyst agent with Claude Managed Agents
+  description: Build an analyst that turns a CSV into a narrative HTML report with
+    interactive charts, using a sandboxed environment and file mounting.
+  path: managed_agents/data_analyst_agent.ipynb
+  authors:
+  - author-a
+  - author-b
+  date: '2026-12-07'
+  categories:
+  - Claude Managed Agents
+  - Tools
+
+- title: 'Managed Agents tutorial: iterate on a failing test suite'
+  description: 'Entry-point tutorial for Managed Agents: walks through session creation,
+    file mounts, and streaming loops to fix planted bugs.'
+  path: managed_agents/CMA_iterate_fix_failing_tests.ipynb
+  authors:
+  - author-c
+  date: '2026-11-21'
+  categories:
+  - Claude Managed Agents
+  - Tools
+
+- title: Content moderation classification workflow
+  description: Build a multi-stage classifier with evaluation harness and audit logs.
+  path: capabilities/content_moderation/guide.ipynb
+  authors:
+  - author-d
+  date: '2026-10-16'
+  categories:
+  - Capabilities
+  - Evals

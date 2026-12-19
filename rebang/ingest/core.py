@@ -21,9 +21,21 @@ from rebang.chinese_news import (article_blocks_binding, chinese_text, has_chine
                                  is_english_dominant, is_proper_list, is_short_proper_title, is_web_news, native_body,
                                  native_summary, native_title, needs_translation, public_text,
                                  usable_article_translation, web_language)
-from rebang.contract import ITEMS_SCHEMA, load_channels, telegram_accounts
+from rebang.contract import ITEMS_SCHEMA, load_channels, source_adapter, telegram_accounts
 from rebang.contract.schema import is_aware_iso, valid_body_blocks
 from rebang.health_time import observation_time
+from rebang.ingest.adapters import (
+    FirstSeenStore,
+    SKIP_EXTRACTION_KEY,
+    apply_discovery_baseline,
+    apply_self_bodied_blocks,
+    collect_cookbook_registry,
+    collect_html_list,
+    collect_sitemap,
+    extract_article_published_at,
+    extract_article_title,
+    is_self_bodied_item,
+)
 from shiguang.ingest.web import strip_wordpress_rss_footer
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -436,6 +448,18 @@ def default_http_get(url, now):
     return response.body
 
 
+def default_restricted_http_get(url, now, *, allowed_hosts=None, max_bytes=None, timeout=None):
+    from shiguang.ingest import http
+    kwargs = {'allowed_hosts': allowed_hosts}
+    if max_bytes is not None:
+        kwargs['max_bytes'] = max_bytes
+    if timeout is not None:
+        kwargs['timeout'] = timeout
+    response = http.request_restricted(url, **kwargs)
+    http.check(response, now)
+    return response.body
+
+
 _XML_BASE = '{http://www.w3.org/XML/1998/namespace}base'
 _ATOM = '{http://www.w3.org/2005/Atom}'
 
@@ -483,18 +507,24 @@ def _resolve_link(url, base):
     return joined if _valid_http(joined) else ''
 
 
-def parse_feed(xml, feed_url=None):
+def parse_feed(xml, feed_url=None, *, use_content_encoded=False, fallback_date=None):
     from shiguang.ingest import web
     bases = _atom_link_bases(xml, feed_url)
     out = []
-    for e in web.parse(xml, with_publication=True):
+    for e in web.parse(xml, with_publication=True,
+                       use_content_encoded=use_content_encoded,
+                       fallback_date=fallback_date):
         raw = e['url'] or ''
         base = bases.get((e['id'] or raw, raw), feed_url)
-        out.append({'id': e['id'] or _sha(raw or e['title']), 'ts': _iso(e['ts']), 'title': e['title'] or '',
-                    'summary': e['body'] or '', 'url': _resolve_link(raw, base),
-                    'image': next((u for u in e.get('images') or [] if _valid_http(u, ('https',))), None),
-                    'published_at_verified': e.get('published_at_verified', False),
-                    'feed_attribution': e.get('feed_attribution', True)})
+        ts = _iso(e['ts']) if e['ts'] is not None else None
+        entry = {'id': e['id'] or _sha(raw or e['title']), 'ts': ts, 'title': e['title'] or '',
+                 'summary': e['body'] or '', 'url': _resolve_link(raw, base),
+                 'image': next((u for u in e.get('images') or [] if _valid_http(u, ('https',))), None),
+                 'published_at_verified': e.get('published_at_verified', False),
+                 'feed_attribution': e.get('feed_attribution', True)}
+        if e.get('needs_date_fallback'):
+            entry['needs_date_fallback'] = True
+        out.append(entry)
     return out
 
 
@@ -592,29 +622,120 @@ def _fetch_remote_once_retry(http_get, url, now, sleep):
         return http_get(url, now)
 
 
-def remote_items(sources, now, floor, *, fetch, cache, http_get, sleep=time.sleep):
+NEW_ADAPTER_BUDGET_SECONDS = 120.0
+LEGACY_ADAPTERS = frozenset(('rss_atom', 'github_trending'))
+
+
+def _make_restricted_fetcher(http_get, restricted_http_get, now, *, remaining_budget=None):
+    from shiguang.ingest import http
+
+    if restricted_http_get is not None:
+        return restricted_http_get
+    if http_get is default_http_get:
+        def _default_fetch(url, *, allowed_hosts=None, max_bytes=http.DEFAULT_MAX_PAGE_BYTES):
+            timeout = http.DEFAULT_TIMEOUT_SECONDS
+            if remaining_budget is not None:
+                timeout = min(timeout, max(1.0, float(remaining_budget())))
+            return default_restricted_http_get(
+                url, now, allowed_hosts=allowed_hosts, max_bytes=max_bytes, timeout=timeout,
+            )
+        return _default_fetch
+
+    def _wrapped_custom(url, *, allowed_hosts=None, max_bytes=http.DEFAULT_MAX_PAGE_BYTES):
+        http.validate_public_https_url(url, allowed_hosts=allowed_hosts)
+        raw = http_get(url, now)
+        if isinstance(raw, (bytes, bytearray)) and len(raw) > max_bytes:
+            raise http.FetchFailure('response_too_large')
+        return raw
+    return _wrapped_custom
+
+
+def _fetch_adapter_entries(cfg, adapter, now, *, http_get, sleep, restricted_fetch, first_seen_store):
+    opts = cfg.get('adapter_config') or {}
+    if adapter == 'github_trending':
+        raw = _fetch_remote_once_retry(http_get, cfg['url'], now, sleep)
+        return parse_trending(raw.decode('utf-8', 'replace'), now)
+    if adapter == 'rss_atom':
+        raw = _fetch_remote_once_retry(http_get, cfg['url'], now, sleep)
+        parsed = parse_feed(
+            raw,
+            cfg['url'],
+            use_content_encoded=bool(opts.get('use_content_encoded')),
+            fallback_date=opts.get('fallback_date'),
+        )
+        if opts.get('fallback_date'):
+            parsed = apply_discovery_baseline(
+                parsed,
+                source_id=cfg['id'],
+                since=opts.get('since'),
+                initial_backfill_limit=opts.get('initial_backfill_limit', 5),
+                first_seen_store=first_seen_store,
+                now=now,
+            )
+        return parsed
+    if adapter == 'sitemap':
+        return collect_sitemap(cfg, fetch_fn=restricted_fetch, now=now, first_seen_store=first_seen_store)
+    if adapter == 'html_list':
+        return collect_html_list(cfg, fetch_fn=restricted_fetch, now=now, first_seen_store=first_seen_store)
+    if adapter == 'cookbook_registry':
+        return collect_cookbook_registry(cfg, fetch_fn=restricted_fetch, now=now)
+    raise ValueError(f'unsupported adapter: {adapter}')
+
+
+def remote_items(sources, now, floor, *, fetch, cache, http_get, sleep=time.sleep,
+                 restricted_http_get=None, first_seen_store=None,
+                 new_adapter_budget_seconds=NEW_ADAPTER_BUDGET_SECONDS, monotonic=time.monotonic):
     items, statuses = [], []
+    store = first_seen_store
+    owns_store = False
+    if store is None and cache is not None:
+        store = FirstSeenStore(Path(cache) / 'first_seen.json')
+        owns_store = True
+    budget_used = 0.0
     for channel, cfg in sources:
         sid, entries, state, error, fetched_at = cfg['id'], None, None, None, None
         cache_warning = None
+        budget_skipped = False
+        adapter = source_adapter(cfg)
+        opts = cfg.get('adapter_config') or {}
+        is_new_adapter = adapter not in LEGACY_ADAPTERS
         if fetch:
-            try:
-                raw = _fetch_remote_once_retry(http_get, cfg['url'], now, sleep)
-                parsed = parse_trending(raw.decode('utf-8', 'replace'), now) if cfg['type'] == 'page' else parse_feed(raw, cfg['url'])
-            except Exception as ex:  # 一家失败不影响其它家；错误只记代码，不带响应体
-                code = getattr(ex, 'code', None) or (
-                    'timeout' if isinstance(ex, TimeoutError)
-                    else 'network' if isinstance(ex, ConnectionError)
-                    else 'invalid_content' if isinstance(ex, (ET.ParseError, ValueError))
-                    else type(ex).__name__
-                )
-                state, error = 'error', str(code)
+            if is_new_adapter and budget_used >= new_adapter_budget_seconds:
+                budget_skipped = True
+                print(f'ingest: budget exhausted ({budget_used:.1f}s/{new_adapter_budget_seconds:.1f}s), '
+                      f'skipping {sid} ({adapter})', file=sys.stderr)
             else:
-                entries, fetched_at = parsed, _iso(now)
-                state = 'ok' if entries else 'empty'
-                if not save_cache(_write_json, _cache_path(cache, sid),
-                                  {'fetched_at': fetched_at, 'url': cfg['url'], 'entries': entries}):
-                    cache_warning = 'write_failed'
+                restricted_fetch = _make_restricted_fetcher(
+                    http_get,
+                    restricted_http_get,
+                    now,
+                    remaining_budget=(lambda: max(1.0, new_adapter_budget_seconds - budget_used)) if is_new_adapter else None,
+                )
+                t0 = monotonic() if is_new_adapter else 0.0
+                try:
+                    parsed = _fetch_adapter_entries(
+                        cfg, adapter, now,
+                        http_get=http_get, sleep=sleep,
+                        restricted_fetch=restricted_fetch,
+                        first_seen_store=store,
+                    )
+                except Exception as ex:  # 一家失败不影响其它家；错误只记代码，不带响应体
+                    code = getattr(ex, 'code', None) or (
+                        'timeout' if isinstance(ex, TimeoutError)
+                        else 'network' if isinstance(ex, ConnectionError)
+                        else 'invalid_content' if isinstance(ex, (ET.ParseError, ValueError))
+                        else type(ex).__name__
+                    )
+                    state, error = 'error', str(code)
+                else:
+                    entries, fetched_at = parsed, _iso(now)
+                    state = 'ok' if entries else 'empty'
+                    if not save_cache(_write_json, _cache_path(cache, sid),
+                                      {'fetched_at': fetched_at, 'url': cfg['url'], 'entries': entries}):
+                        cache_warning = 'write_failed'
+                finally:
+                    if is_new_adapter:
+                        budget_used += max(0.0, monotonic() - t0)
         if entries is None:
             cached = _read_cache(cache, sid)
             if cached:
@@ -625,23 +746,47 @@ def remote_items(sources, now, floor, *, fetch, cache, http_get, sleep=time.slee
                 state = state or 'not_fetched'
         count = 0
         for e in entries:
-            timestamp = e.get('ts')
-            published = _parse_when(timestamp)
-            verified = (cfg['type'] == 'feed' and e.get('published_at_verified') is True
-                        and is_aware_iso(timestamp) and published is not None)
-            published = published or now
-            if cfg['type'] != 'page' and published < floor:
-                continue
-            title = _plain(e.get('title'))
-            if not title:
-                continue
             # 缓存里的链接不再补全（旧缓存没存基准地址）：不合格就置空，条目保留
             link = _resolve_link(e.get('url'), None)
+            needs_date_fallback = bool(e.get('needs_date_fallback'))
+            needs_title_fallback = bool(e.get('needs_title_fallback'))
+            cached_meta = store.get_entry(sid, link) if (store is not None and link) else None
+            timestamp = e.get('ts')
+            published = _parse_when(timestamp) if timestamp else None
+            verified = (adapter == 'rss_atom' and not needs_date_fallback
+                        and e.get('published_at_verified') is True
+                        and is_aware_iso(timestamp) and published is not None)
+            date_still_pending = False
+            if needs_date_fallback and published is None:
+                article_pub = e.get('article_published_at') or (cached_meta.get('article_published_at') if cached_meta else None)
+                if article_pub:
+                    published = _parse_when(article_pub)
+                    verified = bool(
+                        e.get('article_published_at_verified')
+                        if 'article_published_at_verified' in e
+                        else (cached_meta.get('article_published_at_verified') if cached_meta else False)
+                    )
+                else:
+                    first_seen_ts = e.get('first_seen') or (cached_meta.get('first_seen') if cached_meta else None)
+                    if not first_seen_ts and store is not None and link:
+                        first_seen_ts = store.record(sid, link, _iso(now), baseline_only=False)['first_seen']
+                    published = _parse_when(first_seen_ts)
+                    date_still_pending = opts.get('fallback_date') != 'first_seen'
+            published = published or now
+            if adapter not in ('github_trending', 'cookbook_registry') and published < floor:
+                continue
+            raw_title = e.get('title')
+            if needs_title_fallback and cached_meta and cached_meta.get('article_title'):
+                raw_title = cached_meta['article_title']
+                needs_title_fallback = False
+            title = _plain(raw_title)
+            if not title:
+                continue
             full = _plain(e.get('summary'))
-            if cfg['type'] == 'feed':
+            if adapter == 'rss_atom':
                 full = strip_wordpress_rss_footer(full)
             meta = e.get('meta') or ''
-            if cfg['type'] == 'page':
+            if adapter == 'github_trending':
                 lang = guess_lang(full)  # Trending 的 title 是仓库名
                 if not has_text(full) or chinese_text(full):
                     meta = _trending_meta_zh(meta)
@@ -651,23 +796,33 @@ def remote_items(sources, now, floor, *, fetch, cache, http_get, sleep=time.slee
             # 图片地址坏了（缺主机名等）只丢图、条目保留；旧缓存里的坏图同样在这里挡掉
             fresh = published >= now - timedelta(days=MEDIA_DAYS)
             image = {'url': e['image']} if fresh and _valid_http(e.get('image')) else None
-            native = e['id'] if cfg['type'] == 'page' else str(e.get('id') or _sha(e.get('url') or title))
+            native = e['id'] if adapter == 'github_trending' else str(e.get('id') or _sha(e.get('url') or title))
             item = _news(cfg, channel, native, title, _plain(full, SUMMARY_CHARS), link, published, now,
                          lang=lang, body=body, image=image)
             item['published_at_verified'] = verified
-            if cfg['type'] == 'feed':
+            if adapter == 'rss_atom':
                 item['feed_attribution'] = e.get('feed_attribution') is not False  # 旧缓存未保留署名信息，不投票
             if fetched_at:
                 item['fetched_at'] = fetched_at
+            if e.get('blocks'):
+                apply_self_bodied_blocks(item, e['blocks'])
+            if date_still_pending:
+                item['_needs_date_fallback'] = True
+            if needs_title_fallback:
+                item['_needs_title_fallback'] = True
             items.append(item)
             count += 1
-        run_count = (0 if state == 'error' else count) if fetch else None
+        run_count = (0 if state == 'error' else count) if (fetch and not budget_skipped) else None
         if state in ('ok', 'cached') and not count:
             state = 'empty'
         row = dict(_status(cfg, channel, state, count, error=error, fetched_at=fetched_at), run_count=run_count)
         if cache_warning:
             row['cache_warning'] = cache_warning
+        if budget_skipped:
+            row['budget_skipped'] = True
         statuses.append(row)
+    if owns_store and store is not None:
+        save_cache(store.save)
     return items, statuses
 
 
@@ -1057,7 +1212,9 @@ def apply_translation(items, translator, cache=None, sources=None):
 # ---------- 入口 ----------
 
 def collect(now, *, fetch=False, db=None, media_root=None, cache=DEFAULT_CACHE, days=14, http_get=None,
-            inbox_loader=None, translator='default', tgmeta=None, sleep=time.sleep):
+            inbox_loader=None, translator='default', tgmeta=None, sleep=time.sleep,
+            restricted_http_get=None, new_adapter_budget_seconds=NEW_ADAPTER_BUDGET_SECONDS,
+            monotonic=time.monotonic):
     now = _aware(now).astimezone(BEIJING)
     floor = now - timedelta(days=days)
     table = source_table()
@@ -1088,19 +1245,66 @@ def collect(now, *, fetch=False, db=None, media_root=None, cache=DEFAULT_CACHE, 
     got, st = telegram_items(db or ROOT / 'tg.db', media_root, tg_list, now, floor, tgmeta_messages, tgmeta_channels)
     _preserve_tg_success(st, cache, now)
     items += got; statuses += st
-    got, st = remote_items(by_type.get('feed', []) + by_type.get('page', []), now, floor, fetch=fetch, cache=cache,
-                           http_get=http_get or default_http_get, sleep=sleep)
+    first_seen_store = FirstSeenStore(Path(cache) / 'first_seen.json') if cache else None
+    remote_sources = by_type.get('feed', []) + by_type.get('page', [])
+    effective_http_get = http_get or default_http_get
+    got, st = remote_items(
+        remote_sources, now, floor,
+        fetch=fetch, cache=cache, http_get=effective_http_get, sleep=sleep,
+        restricted_http_get=restricted_http_get,
+        first_seen_store=first_seen_store,
+        new_adapter_budget_seconds=new_adapter_budget_seconds,
+        monotonic=monotonic,
+    )
     items += got; statuses += st
     _remember_fold_preference(items, floor, inbox_loader or default_inbox_loader)
     if translator == 'default':
         translator = default_translator()
     from rebang.extract import apply_extraction
     extract_cache = Path(cache) / 'extract' if cache else Path(DEFAULT_CACHE) / 'extract'
-    # 这些来源的长 RSS 摘要也必须核验文章页。by_type 已排除停用来源。
-    require_full_sources = {cfg['id'] for slug, cfg in by_type.get('feed', ())
-                            if slug == 'finance' or cfg['id'] in {'mit-news-ai', 'ieee-spectrum', 'nasa-earth'}}
-    extracted = apply_extraction(items, extract_cache, fetch=fetch, http_get=http_get or default_http_get, now=now,
+    # B4: 从 channels.json 的 adapter_config.require_full 读取全页核验名单（by_type 已排除停用来源）。
+    require_full_sources = {
+        cfg['id'] for _, cfg in remote_sources
+        if (cfg.get('adapter_config') or {}).get('require_full') is True
+    }
+    fallback_by_url = {}
+    for item in got:
+        if (item.get('_needs_date_fallback') or item.get('_needs_title_fallback')) and item.get('url'):
+            fallback_by_url.setdefault(item['url'], []).append(item)
+    extract_http_get = effective_http_get
+    if fetch and fallback_by_url:
+        def _capturing_http_get(url, req_now):
+            raw = effective_http_get(url, req_now)
+            targets = fallback_by_url.get(url)
+            if targets:
+                html_text = raw.decode('utf-8', 'replace') if isinstance(raw, (bytes, bytearray)) else str(raw or '')
+                meta_pub, meta_verified = extract_article_published_at(html_text)
+                meta_title = extract_article_title(html_text)
+                for target in targets:
+                    if target.get('_needs_date_fallback') and meta_pub:
+                        target['published_at'] = meta_pub
+                        target['published_at_verified'] = meta_verified
+                    if target.get('_needs_title_fallback') and meta_title:
+                        target['title'] = _plain(meta_title)
+                    if first_seen_store is not None:
+                        first_seen_store.set_article_meta(
+                            target['source_id'],
+                            url,
+                            published_at=meta_pub if target.get('_needs_date_fallback') else None,
+                            published_at_verified=meta_verified if (target.get('_needs_date_fallback') and meta_pub) else None,
+                            title=_plain(meta_title) if (target.get('_needs_title_fallback') and meta_title) else None,
+                        )
+            return raw
+        extract_http_get = _capturing_http_get
+    extract_targets = [i for i in items if not is_self_bodied_item(i)]
+    extracted = apply_extraction(extract_targets, extract_cache, fetch=fetch, http_get=extract_http_get, now=now,
                                  require_full_sources=require_full_sources)
+    if first_seen_store is not None:
+        save_cache(first_seen_store.save)
+    for item in items:
+        item.pop('_needs_date_fallback', None)
+        item.pop('_needs_title_fallback', None)
+        item.pop(SKIP_EXTRACTION_KEY, None)
     for item in got:
         if item['source_id'] != 'github-trending' and item.get('web_body_source') is None:
             # Feed body is a preview in this pipeline; extraction supplies article blocks.
