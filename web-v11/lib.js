@@ -87,7 +87,7 @@
   /** 卡片摘要：去掉开头裸露的链接（TG 频道常把原文链接放在第一行），正文页仍显示完整内容 */
   function cardText(t) { return String(t || '').replace(/^(?:\s*https?:\/\/\S+)+\s*/, ''); }
   // Stable source IDs also identify old browser snapshots. Contract parity is tested.
-  const WEB_SOURCES = new Set('bbc-world guardian-world cna-world france24-en dw-world npr-world google-blog openai-blog github-blog apple-newsroom android-authority macrumors github-trending selfhst itsfoss of-dollars-and-data liberty-street-economics conversable-economist chattymoney pekingnology net-interest mit-news-ai ieee-spectrum nasa-earth'.split(' '));
+  const WEB_SOURCES = new Set('bbc-world guardian-world cna-world france24-en dw-world npr-world google-blog openai-blog claude-dev anthropic-official openai-dev-blog google-deepmind google-developers kimi-blog qwen-blog zhipu-research claude-cookbooks openai-cookbook github-blog apple-newsroom android-authority macrumors github-trending selfhst itsfoss of-dollars-and-data liberty-street-economics conversable-economist chattymoney pekingnology net-interest mit-news-ai ieee-spectrum nasa-earth'.split(' '));
   function isWebNews(item) { return item.kind === 'news' && WEB_SOURCES.has(item.source_id); }
   // Keep the character classes in sync with rebang/chinese_news.py.
   const GATE_SPACE = '\t-\r\x1c-\x20\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff';

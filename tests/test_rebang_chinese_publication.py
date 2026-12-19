@@ -497,7 +497,7 @@ def test_mixed_web_items_survive_ingest_contract_and_publish_with_chinese_previe
                  blocks=[{'type': 'p', 'text': 'This report is written in English.'}])
     mixed_summary = dict(article(4), lang='zh', title='中文标题配外文摘要',
                          summary='English report on the Chinese market 中国市场', body='中文正文已经就绪。')
-    english = dict(article(5), source_id='google-blog', channel='tech-ai', id='google-blog:5',
+    english = dict(article(5), source_id='mit-news-ai', channel='tech-ai', id='mit-news-ai:5',
                    summary='已有中文摘要。')
     held = dict(article(6), lang='zh', title='本条摘要尚未就绪', summary='This preview is not translated.', body='')
     items = [repo, native_repo, mixed, mixed_summary, english, held]

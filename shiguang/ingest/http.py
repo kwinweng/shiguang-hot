@@ -4,6 +4,7 @@ import re
 import socket
 import subprocess
 import tempfile
+import time
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
@@ -15,6 +16,12 @@ class FetchFailure(Exception):
         super().__init__(code)  # Never include response bodies, URLs or curl stderr in diagnostics.
         self.code = code
         self.retry_at = retry_at
+
+
+class BudgetExhausted(Exception):
+    """Raised when a per-run monotonic deadline is exhausted (G3/N2)."""
+
+    code = 'budget_exhausted'
 
 
 @dataclass
@@ -33,6 +40,7 @@ DEFAULT_MAX_PAGE_BYTES = 5 * 1024 * 1024
 DEFAULT_MAX_REGISTRY_BYTES = 2 * 1024 * 1024
 DEFAULT_MAX_REDIRS = 5
 DEFAULT_TIMEOUT_SECONDS = 25
+_CURL_OPERATION_TIMEOUT = 28
 _CURL_FILESIZE_EXCEEDED = 63
 _REDIRECT_STATUSES = frozenset((301, 302, 303, 307, 308))
 _DNS_LABEL = re.compile(r'^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$')
@@ -174,12 +182,21 @@ def request(url, headers=None):
     return _parse_response(header_bytes, result.stdout)
 
 
+def _format_curl_timeout(seconds):
+    value = max(0.05, float(seconds))
+    if value >= 1.0 and value.is_integer():
+        return str(int(value))
+    return f'{value:.3f}'.rstrip('0').rstrip('.')
+
+
 def request_restricted(url, headers=None, *, allowed_hosts=None, max_bytes=DEFAULT_MAX_PAGE_BYTES,
-                       max_redirs=DEFAULT_MAX_REDIRS, timeout=DEFAULT_TIMEOUT_SECONDS, check_dns=False):
+                       max_redirs=DEFAULT_MAX_REDIRS, timeout=DEFAULT_TIMEOUT_SECONDS, check_dns=False,
+                       deadline=None, monotonic=time.monotonic):
     """Restricted HTTPS-only fetch for discovery/registry adapters.
 
     Enforces HTTPS-only, no IP literals/private addresses, optional host allowlist across every
-    redirect hop, bounded redirect count (<= 5), and strict response byte cap.
+    redirect hop, bounded redirect count (<= 5), strict response byte cap, and optional per-hop
+    monotonic deadline clamping (N2).
     """
     if isinstance(max_bytes, bool) or not isinstance(max_bytes, int) or max_bytes <= 0:
         raise ValueError('max_bytes must be a positive int')
@@ -187,9 +204,18 @@ def request_restricted(url, headers=None, *, allowed_hosts=None, max_bytes=DEFAU
         raise ValueError('max_redirs must be in 0..5')
     if isinstance(timeout, bool) or not isinstance(timeout, (int, float)) or timeout <= 0:
         raise ValueError('timeout must be positive')
-    timeout_arg = str(max(1, int(timeout)))
+    if deadline is not None and (isinstance(deadline, bool) or not isinstance(deadline, (int, float))):
+        raise ValueError('deadline must be numeric or None')
     current_url = url
     for hop in range(max_redirs + 1):
+        if deadline is not None:
+            remaining = float(deadline) - monotonic()
+            if remaining <= 0.0:
+                raise BudgetExhausted()
+            hop_timeout = min(float(timeout), remaining)
+        else:
+            hop_timeout = float(timeout)
+        timeout_arg = _format_curl_timeout(hop_timeout)
         validate_public_https_url(current_url, allowed_hosts=allowed_hosts)
         if check_dns:
             verify_host_public_ips(urlsplit(current_url).hostname)
@@ -212,6 +238,8 @@ def request_restricted(url, headers=None, *, allowed_hosts=None, max_bytes=DEFAU
                 raise FetchFailure('network') from None
             if result.returncode == _CURL_FILESIZE_EXCEEDED:
                 raise FetchFailure('response_too_large')
+            if result.returncode == _CURL_OPERATION_TIMEOUT and deadline is not None and monotonic() >= float(deadline):
+                raise BudgetExhausted()
             if result.returncode:
                 raise FetchFailure('network')
             header_file.seek(0)

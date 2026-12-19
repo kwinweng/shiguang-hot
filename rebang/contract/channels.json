@@ -1,6 +1,6 @@
 {
   "schema": "rebang.channels/1",
-  "note": "2026-12-07 阿欢拍板（item 92）：原有 18 个 Telegram 频道与 reorx_share 共 19 个频道全量迁入博主页「电报」（见 bloggers.json），5 个主题新闻频道仅保留官方媒体 RSS 与 GitHub Trending（含财经 6 源完整保留）。历史记录：2026-11-28「环球」并入「时事」（旧 world 频道取消）；2026-11-25 加 8 个免登录官方订阅；2026-12-07 财经加 6 个实测全文源。一个来源只进一个频道。",
+  "note": "2026-12-19 阿欢拍板（item 841 / e11911+e11926）：工具与项目（tools）扩展接入首批 10 家大模型官博 + 2 家 Cookbook，原 tech-ai 下 google-blog（切 Google AI 专题 RSS）与 openai-blog 统一迁入 tools。历史记录：2026-12-07 原有 19 个 Telegram 频道迁入博主页「电报」；2026-11-28「环球」并入「时事」；2026-12-07 财经加 6 个实测全文源。一个来源只进一个频道。",
   "channels": [
     {"slug": "current", "name": "时事", "order": 1, "sources": [
       {"id": "bbc-world", "name": "BBC World", "type": "feed", "url": "https://feeds.bbci.co.uk/news/world/rss.xml", "stability": "stable"},
@@ -19,8 +19,6 @@
       {"id": "net-interest", "name": "Net Interest", "type": "feed", "url": "https://www.netinterest.co/feed", "stability": "mid", "adapter_config": {"require_full": true}}
     ]},
     {"slug": "tech-ai", "name": "科技与 AI", "order": 3, "sources": [
-      {"id": "google-blog", "name": "Google Blog", "type": "feed", "url": "https://blog.google/rss/", "stability": "stable"},
-      {"id": "openai-blog", "name": "OpenAI Blog", "type": "feed", "url": "https://openai.com/news/rss.xml", "stability": "stable"},
       {"id": "mit-news-ai", "name": "MIT News 人工智能", "type": "feed", "url": "https://news.mit.edu/rss/topic/artificial-intelligence2", "stability": "mid", "adapter_config": {"require_full": true}},
       {"id": "ieee-spectrum", "name": "IEEE Spectrum", "type": "feed", "url": "https://spectrum.ieee.org/feeds/feed.rss", "stability": "mid", "adapter_config": {"require_full": true}},
       {"id": "nasa-earth", "name": "NASA Earth", "type": "feed", "url": "https://www.nasa.gov/earth/feed/", "stability": "mid", "adapter_config": {"require_full": true}},
@@ -32,9 +30,21 @@
       {"id": "macrumors", "name": "MacRumors", "type": "feed", "url": "https://feeds.macrumors.com/MacRumors-All", "stability": "stable"}
     ]},
     {"slug": "tools", "name": "工具与项目", "order": 5, "sources": [
-      {"id": "github-trending", "name": "GitHub Trending", "type": "page", "url": "https://github.com/trending", "stability": "stable"},
-      {"id": "selfhst", "name": "selfh.st", "type": "feed", "url": "https://selfh.st/rss/", "stability": "stable"},
-      {"id": "itsfoss", "name": "It's FOSS", "type": "feed", "url": "https://itsfoss.com/rss/", "stability": "stable"}
+      {"id": "google-blog", "name": "Google Blog", "type": "feed", "url": "https://blog.google/innovation-and-ai/technology/ai/rss/", "stability": "stable", "source_group": "official-blog", "article_hosts": ["blog.google"]},
+      {"id": "openai-blog", "name": "OpenAI Blog", "type": "feed", "url": "https://openai.com/news/rss.xml", "stability": "stable", "source_group": "official-blog"},
+      {"id": "claude-dev", "name": "Claude Developer Blog", "type": "feed", "adapter": "rss_atom", "url": "https://claude.dev/rss.xml", "stability": "mid", "source_group": "official-blog", "article_hosts": ["claude.dev"], "adapter_config": {"require_full": true}},
+      {"id": "anthropic-official", "name": "Anthropic", "type": "page", "adapter": "sitemap", "url": "https://www.anthropic.com/sitemap.xml", "stability": "mid", "source_group": "official-blog", "article_hosts": ["anthropic.com"], "adapter_config": {"url_pattern": "^https://(www\\.)?anthropic\\.com/(news|research|engineering)/[^/]+", "since": "2026-12-19", "initial_backfill_limit": 5, "max_items_per_run": 5, "require_full": true}},
+      {"id": "openai-dev-blog", "name": "OpenAI 开发者博客", "type": "page", "adapter": "html_list", "url": "https://developers.openai.com/zh-Hans/blog", "stability": "mid", "source_group": "official-blog", "lang_hint": "zh", "article_hosts": ["developers.openai.com"], "adapter_config": {"url_pattern": "^https://developers\\.openai\\.com/zh-Hans/blog/[^/?#]+", "since": "2026-12-19", "initial_backfill_limit": 5, "max_items_per_run": 5, "require_full": true}},
+      {"id": "google-deepmind", "name": "Google DeepMind", "type": "feed", "adapter": "rss_atom", "url": "https://deepmind.google/blog/rss.xml", "stability": "mid", "source_group": "official-blog", "article_hosts": ["deepmind.google"], "adapter_config": {"require_full": true}},
+      {"id": "google-developers", "name": "Google Developers Blog", "type": "feed", "adapter": "rss_atom", "url": "https://developers.googleblog.com/rss/", "stability": "mid", "source_group": "official-blog", "article_hosts": ["developers.googleblog.com"], "adapter_config": {"fallback_date": "article_meta_or_first_seen", "require_full": true}},
+      {"id": "kimi-blog", "name": "Kimi Blog", "type": "page", "adapter": "html_list", "url": "https://www.kimi.com/blog/", "stability": "mid", "source_group": "official-blog", "article_hosts": ["kimi.com"], "adapter_config": {"url_pattern": "^https://(www\\.)?kimi\\.com/(en/|zh/)?blog/[^/?#]+", "since": "2026-12-19", "initial_backfill_limit": 5, "max_items_per_run": 5, "require_full": true}},
+      {"id": "qwen-blog", "name": "通义千问 Qwen", "type": "feed", "adapter": "rss_atom", "url": "https://qwen.ai/research/rss?language=zh-CN", "stability": "mid", "source_group": "official-blog", "lang_hint": "zh", "article_hosts": ["qwen.ai"], "adapter_config": {"summary_only": true}},
+      {"id": "zhipu-research", "name": "智谱研究", "type": "page", "adapter": "html_list", "url": "https://www.zhipuai.cn/zh/research", "stability": "mid", "source_group": "official-blog", "lang_hint": "zh", "article_hosts": ["zhipuai.cn"], "adapter_config": {"url_pattern": "^https://(www\\.)?zhipuai\\.cn/zh/research/[^/?#]+", "since": "2026-12-19", "initial_backfill_limit": 5, "max_items_per_run": 5, "require_full": true}},
+      {"id": "claude-cookbooks", "name": "Claude Cookbooks", "type": "page", "adapter": "cookbook_registry", "url": "https://platform.claude.com/cookbook/", "stability": "mid", "source_group": "cookbook", "article_hosts": ["platform.claude.com"], "adapter_config": {"registry_url": "https://raw.githubusercontent.com/anthropics/claude-cookbooks/main/registry.yaml", "render_url_template": "https://platform.claude.com/cookbook/{path_slug}", "since": "2026-12-19", "initial_backfill_limit": 5, "max_items_per_run": 5}},
+      {"id": "openai-cookbook", "name": "OpenAI Cookbook", "type": "page", "adapter": "cookbook_registry", "url": "https://developers.openai.com/cookbook", "stability": "mid", "source_group": "cookbook", "article_hosts": ["developers.openai.com"], "adapter_config": {"registry_url": "https://raw.githubusercontent.com/openai/openai-cookbook/main/registry.yaml", "render_url_template": "https://developers.openai.com/cookbook/{path_no_ext}", "since": "2026-12-19", "initial_backfill_limit": 5, "max_items_per_run": 5}},
+      {"id": "github-trending", "name": "GitHub Trending", "type": "page", "url": "https://github.com/trending", "stability": "stable", "source_group": "oss-tools"},
+      {"id": "selfhst", "name": "selfh.st", "type": "feed", "url": "https://selfh.st/rss/", "stability": "stable", "source_group": "oss-tools"},
+      {"id": "itsfoss", "name": "It's FOSS", "type": "feed", "url": "https://itsfoss.com/rss/", "stability": "stable", "source_group": "oss-tools"}
     ]}
   ],
   "excluded_sources": ["reorx_share", "mail", "liangjiahepost", "titan_pain"],

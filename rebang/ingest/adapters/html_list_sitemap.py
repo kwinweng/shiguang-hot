@@ -130,9 +130,14 @@ def collect_sitemap(source: dict, *, fetch_fn, now, first_seen_store: FirstSeenS
     """Fetch and parse a sitemap or 1-level sitemapindex with host allowlist and discovery baseline.
 
     G3: Checks ``budget_check()`` before each child sitemap fetch so budget exhaustion aborts immediately.
-    G4: If any child sitemap fails this round, or if a child sitemap is fetched for the first time after
-    the source already has history (e.g. recovering from a prior failure), newly discovered URLs from that
-    partial/recovering set are recorded as ``baseline_only`` rather than backfilled.
+    N1 (replaces over-broad G4):
+      - Tracks ``failed_sitemaps`` per source in ``FirstSeenStore``.
+      - Only a child sitemap previously recorded in ``failed_sitemaps`` suppresses its unseen URLs as
+        ``baseline_only`` upon first recovery (and is then cleared from ``failed_sitemaps``).
+      - Healthy sibling child sitemaps admit new articles normally even if another sibling fails this round.
+      - Brand-new child sitemaps (never failed, never completed) appearing after source history exists
+        admit up to ``initial_backfill_limit`` newest unseen URLs (by ``lastmod`` desc) and record the rest
+        as ``baseline_only``.
     """
     cfg = source.get('adapter_config') or {}
     allowed_hosts = list(source.get('article_hosts') or ())
@@ -145,10 +150,14 @@ def collect_sitemap(source: dict, *, fetch_fn, now, first_seen_store: FirstSeenS
     raw = fetch_fn(source['url'], allowed_hosts=sitemap_hosts, max_bytes=http.DEFAULT_MAX_PAGE_BYTES)
     kind, rows = parse_sitemap_xml(raw)
     all_url_rows: list[dict] = []
-    child_failures = 0
     succeeded_children: list[str] = []
+    failed_children: list[str] = []
+    url_pattern = cfg.get('url_pattern')
+    exclude_pattern = cfg.get('exclude_pattern')
+    backfill_limit = max(0, int(cfg.get('initial_backfill_limit', 5)))
     prior_has_history = first_seen_store.has_source(source['id']) if first_seen_store is not None else False
     prior_completed = first_seen_store.completed_sitemaps(source['id']) if first_seen_store is not None else set()
+    prior_failed = first_seen_store.failed_sitemaps(source['id']) if first_seen_store is not None else set()
 
     if kind == 'urlset':
         all_url_rows = rows
@@ -168,22 +177,45 @@ def collect_sitemap(source: dict, *, fetch_fn, now, first_seen_store: FirstSeenS
                 child_raw = fetch_fn(child_url, allowed_hosts=sitemap_hosts, max_bytes=http.DEFAULT_MAX_PAGE_BYTES)
                 child_kind, child_rows = parse_sitemap_xml(child_raw)
             except (http.FetchFailure, ValueError, ET.ParseError):
-                child_failures += 1
+                failed_children.append(child_url)
                 continue
             if child_kind == 'urlset':
                 succeeded_children.append(child_url)
-                recovering_child = prior_has_history and (child_norm not in prior_completed)
-                for r in child_rows:
-                    row_copy = dict(r)
-                    if recovering_child:
+                recovering_child = child_norm in prior_failed
+                new_child = (not recovering_child) and prior_has_history and (child_norm not in prior_completed)
+                if recovering_child:
+                    for r in child_rows:
+                        row_copy = dict(r)
                         row_copy['_baseline_only_new'] = True
-                    all_url_rows.append(row_copy)
+                        all_url_rows.append(row_copy)
+                elif new_child:
+                    child_filtered = _filter_sitemap_urls_with_flags(
+                        child_rows,
+                        allowed_hosts=allowed_hosts,
+                        url_pattern=url_pattern,
+                        exclude_pattern=exclude_pattern,
+                    )
+                    unseen_admitted = 0
+                    for r in child_filtered:
+                        row_copy = dict(r)
+                        already_known = (
+                            first_seen_store is not None
+                            and first_seen_store.get_entry(source['id'], r['url']) is not None
+                        )
+                        if not already_known:
+                            if unseen_admitted < backfill_limit:
+                                unseen_admitted += 1
+                            else:
+                                row_copy['_baseline_only_new'] = True
+                        all_url_rows.append(row_copy)
+                else:
+                    all_url_rows.extend(dict(r) for r in child_rows)
 
     filtered = _filter_sitemap_urls_with_flags(
         all_url_rows,
         allowed_hosts=allowed_hosts,
-        url_pattern=cfg.get('url_pattern'),
-        exclude_pattern=cfg.get('exclude_pattern'),
+        url_pattern=url_pattern,
+        exclude_pattern=exclude_pattern,
     )
     discovered = [
         {
@@ -205,12 +237,14 @@ def collect_sitemap(source: dict, *, fetch_fn, now, first_seen_store: FirstSeenS
         discovered,
         source_id=source['id'],
         since=cfg.get('since'),
-        initial_backfill_limit=cfg.get('initial_backfill_limit', 5),
+        initial_backfill_limit=backfill_limit,
         first_seen_store=first_seen_store,
         now=now,
-        baseline_only_new=(child_failures > 0),
+        baseline_only_new=False,
     )
     if first_seen_store is not None:
+        for child_url in failed_children:
+            first_seen_store.mark_sitemap_failed(source['id'], child_url)
         for child_url in succeeded_children:
             first_seen_store.mark_sitemap_completed(source['id'], child_url)
     max_items = cfg.get('max_items_per_run', 5)
@@ -220,8 +254,7 @@ def collect_sitemap(source: dict, *, fetch_fn, now, first_seen_store: FirstSeenS
 def _filter_sitemap_urls_with_flags(rows, *, allowed_hosts, url_pattern=None, exclude_pattern=None):
     url_re = re.compile(url_pattern) if isinstance(url_pattern, str) else url_pattern
     excl_re = re.compile(exclude_pattern) if isinstance(exclude_pattern, str) else exclude_pattern
-    deduped: list[dict] = []
-    seen: set[str] = set()
+    by_norm: dict[str, dict] = {}
     for row in rows:
         raw_url = (row.get('url') or '').strip()
         try:
@@ -233,13 +266,21 @@ def _filter_sitemap_urls_with_flags(rows, *, allowed_hosts, url_pattern=None, ex
         if excl_re and excl_re.search(raw_url):
             continue
         norm = normalize_url(raw_url)
-        if not norm or norm in seen:
+        if not norm:
             continue
-        seen.add(norm)
+        row_baseline = bool(row.get('_baseline_only_new'))
+        existing = by_norm.get(norm)
+        if existing is not None:
+            if _lastmod_sort_key(row) > _lastmod_sort_key(existing):
+                existing['lastmod'] = row.get('lastmod')
+            if not row_baseline and existing.get('_baseline_only_new'):
+                existing.pop('_baseline_only_new', None)
+            continue
         item = {'url': raw_url, 'lastmod': row.get('lastmod')}
-        if row.get('_baseline_only_new'):
+        if row_baseline:
             item['_baseline_only_new'] = True
-        deduped.append(item)
+        by_norm[norm] = item
+    deduped = list(by_norm.values())
     deduped.sort(key=_lastmod_sort_key, reverse=True)
     return deduped
 

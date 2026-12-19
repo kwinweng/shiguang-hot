@@ -13,7 +13,7 @@ _BLOCK_HEADER_RE = re.compile(r'^([|>])([+-]?)(?:\s*#.*)?$')
 _ISO_DATE_RE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
 _TOKEN_RE = re.compile(r'\{(path|path_no_ext|path_slug|slug)\}')
 _EXT_RE = re.compile(r'\.(?:ipynb|mdx?)$', re.I)
-_DISALLOWED_REGISTRY_HOSTS = frozenset(('api.github.com',))
+_ALLOWED_REGISTRY_HOSTS = frozenset(('raw.githubusercontent.com',))
 DEFAULT_MAX_COOKBOOK_ITEMS = 50
 _MAX_QUOTED_LINES = 64
 _MAX_QUOTED_BYTES = 8 * 1024
@@ -435,7 +435,7 @@ def collect_cookbook_registry(source: dict, *, fetch_fn, now=None) -> list[dict]
         raise ValueError(f"{source.get('id')}: cookbook_registry requires render_url_template")
     registry_url = cfg.get('registry_url') or source['url']
     reg_host = http.canonical_host(urlsplit(registry_url).hostname or '')
-    if not reg_host or reg_host in _DISALLOWED_REGISTRY_HOSTS:
+    if not reg_host or reg_host not in _ALLOWED_REGISTRY_HOSTS:
         raise http.FetchFailure('host_not_allowed')
 
     raw = fetch_fn(registry_url, allowed_hosts=[reg_host], max_bytes=http.DEFAULT_MAX_REGISTRY_BYTES)
