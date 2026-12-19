@@ -83,10 +83,12 @@ def test_redteam_1_free_translation_divergence_preserves_blocks_and_parity(tmp_p
     }
 
     assert apply_translation([item], (lambda texts, *_: [mapping[t] for t in texts], 'test'), tmp_path) == 1
+    assert 'body' not in item['translation']
     assert item['translation']['blocks_source']
     expected_blocks_body = blocks_text(item['translation']['blocks'])
     assert expected_blocks_body.strip() != plain_free.strip()
 
+    # Blocks-only output (W2b default) publishes full blocks and derives body from blocks.
     original = deepcopy(item)
     site, push = site_item(item), public_item(item)
     assert item == original
@@ -102,10 +104,10 @@ def test_redteam_1_free_translation_divergence_preserves_blocks_and_parity(tmp_p
     assert 'alt' not in site['blocks'][2]
     assert site['blocks'][4] == {'type': 'img', 'src': 'https://www.bbc.com/chart.png', 'alt': '图表说明'}
 
-    # Even when plain body is missing, valid bound blocks still publish identically.
-    blocks_only = deepcopy(item)
-    blocks_only['translation'].pop('body')
-    site2, push2 = site_item(blocks_only), public_item(blocks_only)
+    # Even when a legacy divergent plain body is also present, valid bound blocks still take priority.
+    with_divergent_plain = deepcopy(item)
+    with_divergent_plain['translation']['body'] = plain_free
+    site2, push2 = site_item(with_divergent_plain), public_item(with_divergent_plain)
     assert site2 is not None and push2 is not None
     assert site2['body'] == push2['translation']['body'] == expected_blocks_body
     assert site2['blocks'] == push2['translation']['blocks'] == site['blocks']

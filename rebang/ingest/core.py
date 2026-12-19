@@ -997,6 +997,17 @@ def _blocks_public_ok(blocks):
     return isinstance(blocks, list) and bool(blocks) and valid_body_blocks(blocks) and public_text(blocks_text(blocks))
 
 
+def _blocks_all_cached(fn, btexts):
+    """Return True when fn is the cache-only Translator and every block text is already cached."""
+    from rebang.translate import Translator
+    if getattr(fn, '__func__', None) is not Translator.translate_detailed:
+        return False
+    tr_obj = getattr(fn, '__self__', None)
+    if tr_obj is None or tr_obj.engine != 'cache' or tr_obj.cache is None:
+        return False
+    return all(tr_obj.cache.get(t, 'en') is not None for t in btexts)
+
+
 def _apply_block_texts(blocks, keys, texts):
     import copy
     out = copy.deepcopy(blocks)
@@ -1101,7 +1112,7 @@ def apply_translation(items, translator, cache=None, sources=None):
             hit = dict(hit)
             for field in ('title', 'summary', 'body'):
                 candidate = hit.get(field)
-                usable = (usable_article_translation(item, candidate, hit.get('title'), cached_summary)
+                usable = (public_text(candidate) and usable_article_translation(item, candidate, hit.get('title'), cached_summary)
                           if field == 'body' and article_source else zh_check(candidate))
                 if (field == 'title' and not keep_title or field == 'summary' and not keep_summary
                         or field == 'body' and body) and not usable:
@@ -1109,15 +1120,33 @@ def apply_translation(items, translator, cache=None, sources=None):
             if web and not keep_summary and hit.get('summary_source') != src_sum:
                 hit.pop('summary', None)
             if hit.get('blocks'):
-                blocks_ok = (not article_source or effective_blocks) and _blocks_public_ok(hit['blocks'])
+                blocks_ok = (_blocks_public_ok(hit['blocks'])
+                             and (not article_source or (effective_blocks
+                                  and usable_article_translation(item, blocks_text(hit['blocks']), hit.get('title'), cached_summary))))
                 if not blocks_ok:
                     hit.pop('blocks', None)
                     hit.pop('blocks_source', None)
             if hit.get('quote_text') and not zh_check(hit['quote_text']):
                 hit.pop('quote_text', None)
         derive_summary = bool(body and src_sum and (src_sum == body or body.startswith(src_sum)))
-        missing_body = not keep_body and not summary_only_source and bool(body) and not (hit and hit.get('body'))
-        missing_blocks = not keep_body and not summary_only_source and effective_blocks and not (hit and hit.get('blocks'))
+        article_blocks_only = article_source and effective_blocks
+        blocks_fallback = bool(article_blocks_only and isinstance(hit, dict)
+                               and hit.get('blocks_fallback') and not hit.get('blocks'))
+        has_hit_body = bool(hit and hit.get('body'))
+        has_hit_blocks = bool(hit and hit.get('blocks'))
+        missing_blocks = (not keep_body and not summary_only_source and effective_blocks
+                          and not blocks_fallback and not has_hit_blocks)
+        if missing_blocks and article_blocks_only and has_hit_body:
+            # Legacy body-only hits: reuse zero-cost cached blocks when all are already present,
+            # otherwise never enqueue new block translations.
+            _, cached_btexts = _blocks_texts(item.get('blocks'))
+            if cached_btexts and not _blocks_all_cached(fn, cached_btexts):
+                missing_blocks = False
+        if article_blocks_only:
+            missing_body = (not keep_body and not summary_only_source and bool(body)
+                            and not (has_hit_body or has_hit_blocks) and blocks_fallback)
+        else:
+            missing_body = not keep_body and not summary_only_source and bool(body) and not has_hit_body
         missing_quote = tg_post and not keep_quote and not (hit and hit.get('quote_text'))
         # 1) 标题和摘要单独翻，不被长正文拖住
         if not hit or not hit.get('title') or hit.get('summary') is None:
@@ -1168,17 +1197,23 @@ def apply_translation(items, translator, cache=None, sources=None):
                 bkeys, btexts = _blocks_texts(item.get('blocks'))
                 texts.extend(btexts)
                 kinds.extend(['block'] * len(btexts))
-            def article_body_check(text):
-                return usable_article_translation(item, text, hit.get('title'), hit.get('summary'), cached_summary)
 
-            body_fn = fn
-            if article_source and missing_body:
+            def article_body_check(text):
+                return public_text(text) and usable_article_translation(item, text, hit.get('title'), hit.get('summary'), cached_summary)
+
+            def make_article_body_fn():
                 from rebang.translate import Translator
                 if getattr(fn, '__func__', None) is Translator.translate_detailed:
                     # The retry slot uses current preview metadata, not an obsolete cached rendition.
-                    body_fn = partial(fn, article_body_check=lambda text: usable_article_translation(
+                    return partial(fn, article_body_check=lambda text: usable_article_translation(
                         item, text, hit.get('title'), hit.get('summary')))
+                return fn
+
+            body_fn = make_article_body_fn() if (article_source and missing_body) else fn
             result = _translate_one(body_fn, texts, [f'web:{kind}' for kind in kinds] if web else kinds) if texts else None
+            engine = None
+            hit_changed = False
+            block_out = []
             if result:
                 out, engine = result
                 usable = article_body_check if article_source else zh_check
@@ -1192,19 +1227,43 @@ def apply_translation(items, translator, cache=None, sources=None):
                         hit.pop('summary_pending', None)
                 if mapped.get('quote_text'):
                     hit['quote_text'] = mapped['quote_text']
-                if bkeys:
-                    block_out = out[len(slots):]
-                    if len(block_out) == len(bkeys) and all(isinstance(x, str) and x.strip() for x in block_out):
-                        candidate_blocks = _apply_block_texts(item['blocks'], bkeys, block_out)
-                        blocks_ok = (not strict_zh) or _blocks_public_ok(candidate_blocks)
-                        if blocks_ok:
-                            if article_source:
-                                binding = article_blocks_binding(item, candidate_blocks)
-                                if binding:
-                                    hit['blocks'] = candidate_blocks
-                                    hit['blocks_source'] = binding
-                            else:
-                                hit['blocks'] = candidate_blocks
+                block_out = out[len(slots):] if bkeys else []
+                hit_changed = True
+            if missing_blocks:
+                blocks_all_returned = (not bkeys) or (
+                    result is not None and len(block_out) == len(bkeys)
+                    and all(isinstance(x, str) and x.strip() for x in block_out)
+                )
+                if blocks_all_returned:
+                    candidate_blocks = _apply_block_texts(item['blocks'], bkeys, block_out)
+                    blocks_ok = (not strict_zh) or _blocks_public_ok(candidate_blocks)
+                    if blocks_ok and article_source:
+                        binding = article_blocks_binding(item, candidate_blocks)
+                        if binding and article_body_check(blocks_text(candidate_blocks)):
+                            hit['blocks'] = candidate_blocks
+                            hit['blocks_source'] = binding
+                            hit.pop('blocks_fallback', None)
+                            hit_changed = True
+                        else:
+                            blocks_ok = False
+                    elif blocks_ok:
+                        hit['blocks'] = candidate_blocks
+                        hit_changed = True
+                    if article_blocks_only and not blocks_ok:
+                        hit.pop('blocks', None)
+                        hit.pop('blocks_source', None)
+                        hit['blocks_fallback'] = True
+                        if body and not hit.get('body'):
+                            fb_res = _translate_one(make_article_body_fn(), [body], ['web:article-body'])
+                            if fb_res:
+                                fb_out, fb_engine = fb_res
+                                fb_body = fb_out[0]
+                                if (isinstance(fb_body, str) and fb_body.strip()
+                                        and (not strict_zh or article_body_check(fb_body))):
+                                    hit['body'] = fb_body
+                                engine = fb_engine or engine
+                        hit_changed = True
+            if hit_changed:
                 hit['engine'] = engine or hit.get('engine') or default_engine
                 store[key(item)] = hit
                 changed = True
