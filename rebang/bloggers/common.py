@@ -1,5 +1,6 @@
 """博主条目的公共工具：纯文本化、语言判断、时间、条目组装。只用标准库 + bs4。"""
 import hashlib
+import math
 import re
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
@@ -102,10 +103,10 @@ def _safe_http_url(raw, base_url=''):
     raw = raw.strip()
     if not raw or any(c == '\\' or c.isspace() or ord(c) < 32 or ord(c) == 127 for c in raw):
         return ''
-    url = urljoin(base_url, raw)
-    if any(c == '\\' or c.isspace() or ord(c) < 32 or ord(c) == 127 for c in url):
-        return ''
     try:
+        url = urljoin(base_url, raw)
+        if any(c == '\\' or c.isspace() or ord(c) < 32 or ord(c) == 127 for c in url):
+            return ''
         parts = urlsplit(url)
         port = parts.port
     except ValueError:
@@ -343,22 +344,230 @@ _HEADING = {'h1', 'h2', 'h3', 'h4', 'h5', 'h6'}
 MAX_BLOCKS = 600
 
 
+_IMG_SINGLE_ATTRS = ('data-src', 'data-actualsrc', 'data-original', 'data-lazy-src')
+_IMG_SRCSET_ATTRS = ('data-srcset', 'srcset')
+_MAX_SRCSET_CANDIDATES = 16
+_MAX_PICTURE_SOURCES = 16
+_MAX_SRCSET_WIDTH = 4000
+_MAX_URL_LEN = 4096
+_ASCII_WS = ' \t\n\f\r'
+_WIDTH_DESC_RE = re.compile(r'^\d+w$')
+_DENSITY_DESC_RE = re.compile(r'^(?:\d+(?:\.\d+)?|\.\d+)x$')
+_BLOCKED_SOURCE_TYPES = frozenset({
+    'image/svg+xml',
+    'image/x-icon',
+    'image/vnd.microsoft.icon',
+    'image/ico',
+})
+
+
 def unwrap_image_url(src):
     """Wechat2RSS 的 img-proxy/?u=<原图> 拆回公众号原图地址（img-proxy 在 Cloudflare 后面，手机上常打不开）。"""
     from urllib.parse import parse_qs
-    parts = urlsplit(src)
+    try:
+        parts = urlsplit(src)
+    except ValueError:
+        return src
     if parts.path.rstrip('/').endswith('img-proxy'):
         inner = (parse_qs(parts.query).get('u') or [''])[0]
-        if urlsplit(inner).scheme in ('http', 'https'):
-            return inner
+        safe_inner = _safe_http_url(inner)
+        if safe_inner:
+            return safe_inner
     return src
 
 
-def _img_block(img, base_url):
-    src = (img.get('data-src') or img.get('src') or '').strip()
-    src = urljoin(base_url, src) if src else ''
-    if urlsplit(src).scheme not in ('http', 'https'):
+def _is_allowed_picture_source_type(raw_type):
+    if raw_type is None:
+        return True
+    mime = str(raw_type).split(';', 1)[0].strip().lower()
+    if not mime:
+        return True
+    if not mime.startswith('image/'):
+        return False
+    return mime not in _BLOCKED_SOURCE_TYPES
+
+
+def _is_svg_or_ico_url(url):
+    try:
+        path = urlsplit(url).path.lower()
+    except ValueError:
+        return False
+    return path.endswith('.svg') or path.endswith('.ico')
+
+
+def _iter_srcset_entries(srcset, max_entries=_MAX_SRCSET_CANDIDATES):
+    """按 HTML 标准“URL + 空白 + 描述符”解析 srcset，兼容含逗号的 CDN URL（如 Cloudinary）。"""
+    if not isinstance(srcset, str) or not srcset:
+        return []
+    n = len(srcset)
+    pos = 0
+    entries = []
+    while pos < n and len(entries) < max_entries:
+        while pos < n and (srcset[pos] in _ASCII_WS or srcset[pos] == ','):
+            pos += 1
+        if pos >= n:
+            break
+        start = pos
+        while pos < n and srcset[pos] not in _ASCII_WS:
+            pos += 1
+        raw_url = srcset[start:pos]
+        if raw_url.endswith(','):
+            raw_url = raw_url.rstrip(',')
+            if raw_url:
+                entries.append((raw_url, ''))
+            continue
+        desc_chars = []
+        in_parens = False
+        while pos < n:
+            ch = srcset[pos]
+            pos += 1
+            if in_parens:
+                desc_chars.append(ch)
+                if ch == ')':
+                    in_parens = False
+            elif ch == ',':
+                break
+            else:
+                if ch == '(':
+                    in_parens = True
+                desc_chars.append(ch)
+        descriptor = ''.join(desc_chars).strip(_ASCII_WS)
+        entries.append((raw_url, descriptor))
+    return entries
+
+
+def _parse_srcset_descriptor(desc):
+    """仅接受合法正整数 w 或正浮点 x 描述符，或无描述符；其余畸形值返回 None。"""
+    if not desc:
+        return ('bare', 1.0)
+    if any(ch in _ASCII_WS or ch.isspace() for ch in desc):
         return None
+    if _WIDTH_DESC_RE.match(desc):
+        if len(desc) > 10:
+            return None
+        width = int(desc[:-1])
+        return ('w', width) if width > 0 else None
+    if _DENSITY_DESC_RE.match(desc):
+        if len(desc) > 16:
+            return None
+        try:
+            density = float(desc[:-1])
+        except ValueError:
+            return None
+        return ('x', density) if density > 0 and math.isfinite(density) else None
+    return None
+
+
+def _select_best_w(w_cands):
+    """优先取 ≤ _MAX_SRCSET_WIDTH 的最大宽度候选；若全超限，取最小超限者。"""
+    under = [item for item in w_cands if item[0] <= _MAX_SRCSET_WIDTH]
+    if under:
+        return max(under, key=lambda item: item[0])
+    return min(w_cands, key=lambda item: item[0])
+
+
+def _safe_img_url(raw, base_url=''):
+    if not isinstance(raw, str):
+        return ''
+    cleaned = raw.strip()
+    if not cleaned or len(cleaned) > _MAX_URL_LEN or cleaned.startswith('#') or '<' in cleaned or '>' in cleaned:
+        return ''
+    return _safe_http_url(cleaned, base_url)
+
+
+def _best_srcset_candidate(srcset, base_url='', *, exclude_svg_ico=False):
+    w_cands, x_cands, bare_cands = [], [], []
+    for raw_url, raw_desc in _iter_srcset_entries(srcset, _MAX_SRCSET_CANDIDATES):
+        parsed_desc = _parse_srcset_descriptor(raw_desc)
+        if parsed_desc is None:
+            continue
+        safe = _safe_img_url(raw_url, base_url)
+        if not safe:
+            continue
+        if exclude_svg_ico and _is_svg_or_ico_url(safe):
+            continue
+        kind, value = parsed_desc
+        if kind == 'w':
+            w_cands.append((value, safe))
+        elif kind == 'x':
+            x_cands.append((value, safe))
+        else:
+            bare_cands.append(safe)
+    if w_cands:
+        width, url = _select_best_w(w_cands)
+        return ('w', width, url)
+    if x_cands:
+        pool = list(x_cands)
+        if len(bare_cands) == 1:
+            pool.append((1.0, bare_cands[0]))
+        density, url = max(pool, key=lambda item: item[0])
+        return ('x', density, url)
+    if len(bare_cands) == 1:
+        return ('bare', 1.0, bare_cands[0])
+    return None
+
+
+def _picture_source_url(picture, base_url=''):
+    """从 <picture> 的合法 <source> 子元素中挑选最佳非 svg/ico 图片地址。"""
+    if picture is None:
+        return ''
+    w_results, x_results, bare_results = [], [], []
+    checked = 0
+    for source in picture.find_all('source', recursive=False):
+        if checked >= _MAX_PICTURE_SOURCES:
+            break
+        checked += 1
+        if not _is_allowed_picture_source_type(source.get('type')):
+            continue
+        chosen = None
+        for attr in _IMG_SRCSET_ATTRS:
+            raw = source.get(attr)
+            if isinstance(raw, str) and raw.strip():
+                chosen = _best_srcset_candidate(raw, base_url, exclude_svg_ico=True)
+                if chosen is not None:
+                    break
+        if chosen is None:
+            continue
+        kind, value, url = chosen
+        if kind == 'w':
+            w_results.append((value, url))
+        elif kind == 'x':
+            x_results.append((value, url))
+        else:
+            bare_results.append(url)
+    if w_results:
+        return _select_best_w(w_results)[1]
+    if x_results:
+        pool = list(x_results)
+        if bare_results:
+            pool.append((1.0, bare_results[0]))
+        return max(pool, key=lambda item: item[0])[1]
+    if bare_results:
+        return bare_results[0]
+    return ''
+
+
+def _resolve_img_src(img, base_url='', picture=None):
+    """按安全优先级解析 <img> 最佳合法 http(s) 地址，保持 data-src 最高优先级。"""
+    for attr in _IMG_SINGLE_ATTRS:
+        safe = _safe_img_url(img.get(attr), base_url)
+        if safe:
+            return safe
+    for attr in _IMG_SRCSET_ATTRS:
+        raw = img.get(attr)
+        if isinstance(raw, str) and raw.strip():
+            chosen = _best_srcset_candidate(raw, base_url)
+            if chosen is not None:
+                return chosen[2]
+    pic = picture if picture is not None else img.find_parent('picture')
+    if pic is not None:
+        pic_url = _picture_source_url(pic, base_url)
+        if pic_url:
+            return pic_url
+    return _safe_img_url(img.get('src'), base_url)
+
+
+def _img_block(img, base_url, picture=None):
     dims = {}
     for key in ('width', 'height'):
         raw = str(img.get(key) or '').strip()
@@ -366,7 +575,13 @@ def _img_block(img, base_url):
             dims[key] = int(raw)
     if dims.get('width', 99) <= 2 or dims.get('height', 99) <= 2:
         return None      # 1px 追踪图
-    block = {'type': 'img', 'src': unwrap_image_url(src)}
+    src = _resolve_img_src(img, base_url, picture=picture)
+    if not src:
+        return None
+    src = unwrap_image_url(src)
+    if not _safe_http_url(src):
+        return None
+    block = {'type': 'img', 'src': src}
     ratio = img.get('data-ratio')
     w = img.get('data-w')
     if w and str(w).isdigit():
@@ -375,9 +590,39 @@ def _img_block(img, base_url):
             block['height'] = max(1, round(int(w) * float(ratio)))
         except (TypeError, ValueError):
             pass
-    if img.get('alt') and img.get('alt').strip():
-        block['alt'] = img['alt'].strip()
+    alt = img.get('alt')
+    if isinstance(alt, str) and alt.strip():
+        block['alt'] = alt.strip()
     return block
+
+
+def _picture_block(picture, base_url):
+    imgs = [t for t in picture.find_all('img') if not t.find_parent(_SKIP_TAGS)]
+    if imgs:
+        return _img_block(imgs[0], base_url, picture=picture)
+    src = _picture_source_url(picture, base_url)
+    if not src:
+        return None
+    src = unwrap_image_url(src)
+    if not _safe_http_url(src):
+        return None
+    return {'type': 'img', 'src': src}
+
+
+def _extract_inline_media_blocks(node, base_url):
+    out = []
+    for tag in node.find_all(['picture', 'img']):
+        if tag.find_parent(_SKIP_TAGS):
+            continue
+        if tag.name == 'picture':
+            block = _picture_block(tag, base_url)
+        else:
+            if tag.find_parent('picture') is not None:
+                continue
+            block = _img_block(tag, base_url)
+        if block:
+            out.append(block)
+    return out
 
 
 WECHAT_TAIL = ('跳转微信打开', '阅读原文')
@@ -423,6 +668,11 @@ def html_blocks(html, base_url='', wechat=False, *, parse_table=None):
                     continue
             if name == 'br':
                 buf.append('\n')
+            elif name == 'picture':
+                flush()
+                block = _picture_block(child, base_url)
+                if block:
+                    blocks.append(block)
             elif name == 'img':
                 flush()
                 block = _img_block(child, base_url)
@@ -433,10 +683,7 @@ def html_blocks(html, base_url='', wechat=False, *, parse_table=None):
                 text = inline_text(child)
                 if text:
                     blocks.append({'type': 'h', 'level': int(name[1]), 'text': text})
-                for img in child.find_all('img'):
-                    block = _img_block(img, base_url)
-                    if block:
-                        blocks.append(block)
+                blocks.extend(_extract_inline_media_blocks(child, base_url))
             elif name == 'blockquote':
                 flush()
                 parts = []
@@ -449,20 +696,14 @@ def html_blocks(html, base_url='', wechat=False, *, parse_table=None):
                 text = '\n'.join(parts) if parts else inline_text(child)
                 if text:
                     blocks.append({'type': 'quote', 'text': text})
-                for img in child.find_all('img'):
-                    block = _img_block(img, base_url)
-                    if block:
-                        blocks.append(block)
+                blocks.extend(_extract_inline_media_blocks(child, base_url))
             elif name in ('ul', 'ol'):
                 flush()
                 items = [inline_text(li) for li in child.find_all('li', recursive=False)]
                 items = [t for t in items if t]
                 if items:
                     blocks.append({'type': name, 'items': items})
-                for img in child.find_all('img'):
-                    block = _img_block(img, base_url)
-                    if block:
-                        blocks.append(block)
+                blocks.extend(_extract_inline_media_blocks(child, base_url))
             elif name == 'pre':
                 flush()
                 text = child.get_text('').strip('\n')
