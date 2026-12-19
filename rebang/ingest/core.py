@@ -16,11 +16,11 @@ from zoneinfo import ZoneInfo
 
 from rebang.bloggers.common import blocks_text
 from rebang.cache import save_cache
-from rebang.chinese_news import (article_blocks_binding, chinese_text, has_chinese_body, has_effective_article_blocks,
-                                 has_text, has_untranslated_english,
-                                 is_english_dominant, is_proper_list, is_short_proper_title, is_web_news, native_body,
-                                 native_summary, native_title, needs_translation, public_text, summary_only_sources,
-                                 usable_article_translation, web_language, zh_hint_sources)
+from rebang.chinese_news import (article_blocks_binding, blocks_gate_text, blocks_public_ok, chinese_text,
+                                 has_chinese_body, has_effective_article_blocks, has_text, has_untranslated_english,
+                                 is_english_dominant, is_proper_list, is_proper_title_echo, is_short_proper_title,
+                                 is_web_news, native_body, native_summary, native_title, needs_translation, public_text,
+                                 summary_only_sources, usable_article_translation, web_language, zh_hint_sources)
 from rebang.contract import ITEMS_SCHEMA, load_channels, source_adapter, telegram_accounts
 from rebang.contract.schema import is_aware_iso, valid_body_blocks
 from rebang.health_time import observation_time
@@ -993,8 +993,8 @@ def _blocks_texts(blocks):
 
 
 def _blocks_public_ok(blocks):
-    """Single publication-aligned gate for translated blocks (public_text over full blocks_text)."""
-    return isinstance(blocks, list) and bool(blocks) and valid_body_blocks(blocks) and public_text(blocks_text(blocks))
+    """Single publication-aligned gate for translated blocks (blocks_public_ok over blocks_gate_text)."""
+    return isinstance(blocks, list) and bool(blocks) and valid_body_blocks(blocks) and blocks_public_ok(blocks)
 
 
 def _blocks_all_cached(fn, btexts):
@@ -1089,7 +1089,7 @@ def apply_translation(items, translator, cache=None, sources=None):
                 keep_body = native_body(item)
             elif item.get('blocks') and valid_body_blocks(item['blocks']):
                 raw_btext = blocks_text(item['blocks'])
-                keep_body = not has_text(raw_btext) or public_text(raw_btext)
+                keep_body = not has_text(raw_btext) or blocks_public_ok(item['blocks'])
             else:
                 keep_body = not has_text(body) or public_text(body)
         else:
@@ -1112,8 +1112,12 @@ def apply_translation(items, translator, cache=None, sources=None):
             hit = dict(hit)
             for field in ('title', 'summary', 'body'):
                 candidate = hit.get(field)
-                usable = (public_text(candidate) and usable_article_translation(item, candidate, hit.get('title'), cached_summary)
-                          if field == 'body' and article_source else zh_check(candidate))
+                if field == 'body' and article_source:
+                    usable = public_text(candidate) and usable_article_translation(item, candidate, hit.get('title'), cached_summary)
+                elif field == 'title' and web and is_proper_title_echo(item.get('title'), candidate):
+                    usable = True
+                else:
+                    usable = zh_check(candidate)
                 if (field == 'title' and not keep_title or field == 'summary' and not keep_summary
                         or field == 'body' and body) and not usable:
                     hit.pop(field, None)
@@ -1122,7 +1126,7 @@ def apply_translation(items, translator, cache=None, sources=None):
             if hit.get('blocks'):
                 blocks_ok = (_blocks_public_ok(hit['blocks'])
                              and (not article_source or (effective_blocks
-                                  and usable_article_translation(item, blocks_text(hit['blocks']), hit.get('title'), cached_summary))))
+                                  and usable_article_translation(item, blocks_gate_text(hit['blocks']), hit.get('title'), cached_summary))))
                 if not blocks_ok:
                     hit.pop('blocks', None)
                     hit.pop('blocks_source', None)
@@ -1160,7 +1164,11 @@ def apply_translation(items, translator, cache=None, sources=None):
             if result:
                 out, engine = result
                 mapped = {slot: zh for slot, zh in zip(slots, out)
-                          if isinstance(zh, str) and zh.strip() and (not strict_zh or zh_check(zh))}
+                          if isinstance(zh, str) and zh.strip() and (
+                              not strict_zh
+                              or zh_check(zh)
+                              or (web and slot == 'title' and is_proper_title_echo(item.get('title'), zh))
+                          )}
                 title = item['title'] if keep_title else mapped.get('title') or (hit or {}).get('title')
                 summary = mapped.get('summary')
                 if summary is None:
@@ -1239,7 +1247,7 @@ def apply_translation(items, translator, cache=None, sources=None):
                     blocks_ok = (not strict_zh) or _blocks_public_ok(candidate_blocks)
                     if blocks_ok and article_source:
                         binding = article_blocks_binding(item, candidate_blocks)
-                        if binding and article_body_check(blocks_text(candidate_blocks)):
+                        if binding and article_body_check(blocks_gate_text(candidate_blocks)):
                             hit['blocks'] = candidate_blocks
                             hit['blocks_source'] = binding
                             hit.pop('blocks_fallback', None)

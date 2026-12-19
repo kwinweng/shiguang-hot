@@ -602,13 +602,34 @@ def clean_extracted_text(text):
     return cleaned.strip()
 
 
+_GATE_TITLE_RE = re.compile(
+    r'^\s*(?:\bsign[\s-]?in\b|\blog[\s-]?in\b)(?:\s*[-|–—:]|\s*$)|'
+    r'^\s*(?:用户|账号)?登录(?:\s*[-|–—:]|\s*$)',
+    re.I,
+)
+_GATE_PHRASE_RE = re.compile(
+    r'(?:'
+    r'\b(?:sign[\s-]?in|log[\s-]?in)(?:\s+or\s+(?:register|sign[\s-]?up|create\s+an?\s+(?:free\s+)?account)|\s+to\s+your\s+account)?\s+to\s+(?:continue|read|view|access|unlock)\b|'
+    r'\bcreate\s+an?\s+(?:free\s+)?account[^\n.!?]{0,30}\bto\s+(?:continue|read|view|access|unlock)\b|'
+    r'\bsubscribe\s+to\s+(?:continue|read|unlock)\b|'
+    r'\bpaywall\b|'
+    r'(?:请)?(?:先)?登录(?:账号|账户)?(?:后|再|以)?(?:即可|可|方可|才能)?(?:查看|阅读|浏览|解锁)(?:全文|更多|完整|剩余|本[文篇]|此[文篇])|'
+    r'登录(?:后|以|再)(?:即可|可|方可|才能)?(?:阅读|查看|继续|解锁)|'
+    r'登录(?:即可|才能|方可|以).{0,4}继续|'
+    r'(?:请)?(?:先)?注册(?:后|再|以)?(?:即可|可|方可|才能)?(?:阅读|查看|浏览|继续|解锁)|'
+    r'订阅后(?:即可|可|继续)?阅读|'
+    r'开通会员'
+    r')',
+    re.I,
+)
+
+
 def _looks_like_gate(soup, text):
     title = (soup.title.get_text(' ', strip=True) if soup.title else '')[:200]
+    if _GATE_TITLE_RE.search(title):
+        return True
     head = f'{title}\n{text[:400]}'
-    return bool(re.search(
-        r'(sign[\s-]?in|log[\s-]?in|subscribe to (continue|read)|create an account|'
-        r'paywall|登录|注册后|订阅后阅读|开通会员)',
-        head, re.I))
+    return bool(_GATE_PHRASE_RE.search(head))
 
 
 class _PaidPreview(Exception):
