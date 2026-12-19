@@ -144,13 +144,6 @@
   (function trackInputModality() {
     const de = document.documentElement;
     document.addEventListener('pointerdown', () => de.classList.add('pointer-nav'), {capture: true, passive: true});
-    const chGroupBar = $('#chGroupBar');
-    if (chGroupBar) chGroupBar.addEventListener('click', e => {
-      const b = e.target.closest('[data-ch-group]'); if (!b) return;
-      const slug = channels()[curCh]?.slug || '';
-      if (!slug) return;
-      selectChannelGroup(slug, b.dataset.chGroup || '');
-    });
     document.addEventListener('keydown', e => {
       if (e.key === 'Tab' || e.key.startsWith('Arrow') || e.key === 'Enter' || e.key === ' ') de.classList.remove('pointer-nav');
     }, {capture: true});
@@ -1662,6 +1655,7 @@
     const cs = channels(), i = cs.findIndex(c => c.slug === slug);
     return chainFoot(cs[i + 1] && cs[i + 1].name);
   }
+  const GROUP_EMPTY_HTML = '<div class="group-empty" data-group-empty role="status"><p class="muted">该分组暂无最新内容</p></div>';
   // 频道首屏 100% 还给新闻流：不再在首屏放热搜导流块（热搜走左轨 / 底栏专属入口）
   function channelInner(c, idx) {
     const group = activeGroupOf(c.slug);
@@ -1669,7 +1663,7 @@
     let empty = '';
     if (group) {
       if (st && st.loaded && !st.loading && !st.error && !st.list.length) {
-        empty = '<div class="group-empty" data-group-empty role="status"><p class="muted">该分组暂无最新内容</p></div>';
+        empty = GROUP_EMPTY_HTML;
       }
     } else if (!st.list.length && !st.total) {
       empty = '<p class="muted">这一频道暂时还没有内容。</p>';
@@ -1773,10 +1767,16 @@
     const host = hostOf(slug); if (!host) return;
     const st = activeStreamOf(slug, group);
     if (!st) return;
+    const feedEl = host.querySelector('.feed');
     const list = host.querySelector('.feed-list');
     keepPlace($('#channelRoot'), host, chStickyH(), () => {
       const existingEmpty = host.querySelector('[data-group-empty]');
-      if (existingEmpty && st.list.length) existingEmpty.remove();
+      const shouldShowGroupEmpty = Boolean(group && st.loaded && !st.loading && !st.error && !st.list.length);
+      if (shouldShowGroupEmpty) {
+        if (!existingEmpty && feedEl) feedEl.insertAdjacentHTML('afterbegin', GROUP_EMPTY_HTML);
+      } else if (existingEmpty) {
+        existingEmpty.remove();
+      }
       list.insertAdjacentHTML('beforeend', chunkHTML(st.list.slice(from).map(L.feedRowHTML)));
       host.querySelector('.feed-foot').innerHTML = feedFooter(slug, group);
       gateChannels();

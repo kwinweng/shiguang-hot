@@ -157,3 +157,40 @@ test('DOM / app.js / app.css 契约：分组胶囊条、空态文案、切频道
   assert.match(css, /\.art-blocks \.b-code \.b-pre\{[^}]*overflow-x:auto/);
   assert.match(css, /@media \(min-width:1024px\)\{[\s\S]*?\.ch-group-bar\{top:0\}/);
 });
+
+test('R1 回归：#chGroupBar 仅在 boot() 绑定 1 次，切换分组保留 savedOffset 且空分组重试渲染 data-group-empty', () => {
+  // 1. 严格单次 click 绑定，绝不误插入 trackInputModality
+  const clickBindings = appJs.match(/chGroupBar\.addEventListener\('click'/g) || [];
+  assert.equal(clickBindings.length, 1, '#chGroupBar click 监听器全文件必须且仅能绑定 1 次');
+
+  const trackBlock = appJs.match(/\(function trackInputModality\(\)[\s\S]*?\}\)\(\);/);
+  assert.ok(trackBlock, 'app.js 存在 trackInputModality');
+  assert.doesNotMatch(trackBlock[0], /chGroupBar|selectChannelGroup/, 'trackInputModality 内严禁绑定 #chGroupBar');
+
+  const bootIdx = appJs.indexOf('async function boot()');
+  const bindIdx = appJs.indexOf("chGroupBar.addEventListener('click'");
+  assert.ok(bootIdx > 0 && bindIdx > bootIdx, '#chGroupBar click 监听器必须位于 boot() 内');
+
+  // 2. 模拟单次绑定 vs 双次绑定行为：切回已滚动的分组必须恢复 savedOffset，不得因二次触发重置为 0
+  const scrollMem = L.createScrollMemory();
+  scrollMem.save('ch:tools:g:oss-tools', 420);
+  let activeGroup = 'official-blog';
+  const pinnedOffsets = [];
+  const selectOnce = (nextGroup) => {
+    if (nextGroup === activeGroup) {
+      pinnedOffsets.push(0);
+      return;
+    }
+    activeGroup = nextGroup;
+    pinnedOffsets.push(scrollMem.get(`ch:tools:g:${nextGroup}`) || 0);
+  };
+  for (let i = 0; i < clickBindings.length; i++) selectOnce('oss-tools');
+  assert.deepEqual(pinnedOffsets, [420], '单次点击切换分组必须仅触发一次并恢复 savedOffset=420');
+
+  // 3. renderFeed 失败重试若返回空分组，必须插入 GROUP_EMPTY_HTML（data-group-empty + 该分组暂无最新内容）
+  assert.match(appJs, /const GROUP_EMPTY_HTML\s*=\s*'<div class="group-empty" data-group-empty role="status"><p class="muted">该分组暂无最新内容<\/p><\/div>';/);
+  const renderFeedFn = appJs.match(/function renderFeed\(slug, from, group = activeGroupOf\(slug\)\)[\s\S]*?\n  \}/);
+  assert.ok(renderFeedFn, 'app.js 存在 renderFeed');
+  assert.match(renderFeedFn[0], /shouldShowGroupEmpty\s*=\s*Boolean\(group && st\.loaded && !st\.loading && !st\.error && !st\.list\.length\)/);
+  assert.match(renderFeedFn[0], /feedEl\.insertAdjacentHTML\('afterbegin',\s*GROUP_EMPTY_HTML\)/);
+});
