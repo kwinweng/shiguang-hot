@@ -42,6 +42,7 @@ REASONS = {
     'x_dump_error': 'X 导出响应报告错误',
     'x_dump_time_invalid': 'X 导出时间无效或缺失',
     'x_inbox_invalid': 'X 本地收件包无效或不可读',
+    'x_handle_pending_sync': '该 X 博主已加入名单，待上游采集盒同步',
     'no_accounts': '本期名单为空',
     'youtube_pending_confirm': '频道名单待确认，确认前不抓',
     'youtube_unreachable': 'YouTube 订阅和频道页这次都没取到',
@@ -366,14 +367,15 @@ def _platform_x_inbox(platform, fetched_at, opts, now, prev_items):
     rows, items = [], []
     for account in platform['accounts']:
         handle = account['handle']
-        if not error and handle not in checked:
-            # 过渡期：最新合格包还是旧 16 号名单，新号尚未接入，不出行也不算失败（同 main 输出）。
-            continue
         got = posts.get(handle, [])
-        if error or not checked[handle]:
-            code = error or 'x_dump_error'
+        if error:
+            code = error
             status = 'not_configured' if code == 'x_dump_missing' else 'error'
             row, _ = _account(platform, account, status, error=code)
+        elif handle not in checked:
+            row, _ = _account(platform, account, 'not_configured', error='x_handle_pending_sync')
+        elif not checked[handle]:
+            row, _ = _account(platform, account, 'error', error='x_dump_error')
         else:
             row, _ = _account(platform, account, 'ok' if got else 'empty', got)
         if made is not None:

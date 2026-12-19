@@ -166,7 +166,7 @@ def test_bad_newer_package_does_not_hide_good_older_package(tmp_path, bad):
         elif bad == 'duplicate':
             payload['posts'].append(post())
         elif bad == 'coverage':
-            payload['checked_handles'].pop()
+            payload['checked_handles'] = payload['checked_handles'][:10]
         elif bad == 'url':
             payload['posts'][0]['url'] = 'https://example.invalid/status/123'
         elif bad == 'image':

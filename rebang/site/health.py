@@ -40,6 +40,7 @@ REASONS = {
     'x_dump_missing': '未收到 X 导出数据',
     'x_dump_error': 'X 导出响应报告错误',
     'x_dump_time_invalid': 'X 导出时间无效或缺失',
+    'x_handle_pending_sync': '待上游采集盒同步名单',
     'youtube_unreachable': 'YouTube 订阅和频道页均不可用',
 }
 

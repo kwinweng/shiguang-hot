@@ -375,9 +375,14 @@ def test_05_weibo_pure_media_quote_with_outer_media_publishes_cleanly():
 
 # ---------- ⑥ X：x_inbox.py 与 x.py 透传 quote.image_urls / quote.media + 旧包 100% 兼容 ----------
 
-def test_06_x_inbox_and_x_dump_quote_media_and_legacy_compat(tmp_path):
-    # 1) 旧无媒体收件包 100% 逐字节兼容，零回归
-    legacy_env = runmod.run(('x',), now=X_NOW, opts=runmod.Options(x_inbox=X_FIXTURE))
+def test_06_x_inbox_and_x_dump_quote_media_and_legacy_compat(tmp_path, monkeypatch):
+    # 1) 旧 16 号无媒体收件包 100% 逐字节兼容，零回归
+    base_bloggers = runmod.load_bloggers()
+    x16 = next(p for p in base_bloggers['platforms'] if p['id'] == 'x')
+    roster16 = {'platforms': [dict(x16, accounts=list(x16['accounts'][:16]))]}
+    with monkeypatch.context() as mp:
+        mp.setattr(runmod, 'load_bloggers', lambda: roster16)
+        legacy_env = runmod.run(('x',), now=X_NOW, opts=runmod.Options(x_inbox=X_FIXTURE))
     assert json.dumps(legacy_env, ensure_ascii=False, indent=1, sort_keys=True) + '\n' == (
         X_FIXTURE / 'expected-bloggers.json'
     ).read_text(encoding='utf-8')

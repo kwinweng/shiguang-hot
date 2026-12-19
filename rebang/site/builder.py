@@ -7,6 +7,7 @@
   data/meta.json、data/channel/<slug>/page-<n>.json（每页 30）、data/hotsearch.json（当前热搜）、
   data/hotsearch/index.json + data/hotsearch/<北京日期>.json（底栏「热搜」页按日期回看，每天最后一次成功抓取）、
   data/bloggers.json（平台/名单 + 每平台、每人最新几条）、data/blogger/<平台>/<all|h-xxxx>/page-<n>.json（「查看更多」全量分页）、
+  data/x-handles.json（X 博主公网单点真源名单，供上游采集盒只读同步，零私密字段）、
   data/channel/<slug>/merged.json（频道内跨来源合并后被折叠的条目，深链/搜索仍能打开，见 rebang/site/dedup.py）、
   data/id-index.json，以及 rebang.archive.build(items, out_dir) 产出的 search-index。
 """
@@ -52,6 +53,8 @@ SOURCE_CHANNEL_MIGRATIONS = {
 BANNER_MAX = 5
 BANNER_WINDOW = timedelta(hours=36)  # 「当天最新」：只从本频道最新一条往前 36 小时内挑大图
 BLOGGER_PREVIEW = 10   # 博主页每个平台 / 每个人先放几条，其余进「查看更多」
+X_HANDLES_SCHEMA = 'rebang.x-handles/1'
+_X_HANDLE_RE = re.compile(r'^[A-Za-z0-9_]{1,15}$')
 HOT_ARCHIVE_DIR = ROOT / 'var' / 'rebang' / 'hotsearch-archive'
 BRIEF_ARCHIVE_DIR = ROOT / 'var' / 'rebang' / 'brief-archive'
 CHANNEL_DESC = {
@@ -784,6 +787,28 @@ def _web_copy_ignore(web_root):
     return _ignore
 
 
+def build_x_handles(now, config=None):
+    """导出公网单点真源 X 名单（rebang.x-handles/1）：严格校验 handle 格式与唯一性，零私密字段。"""
+    cfg = schema.load_bloggers() if config is None else config
+    x_platform = next((p for p in (cfg.get('platforms') or ()) if p.get('id') == 'x'), None)
+    handles, seen = [], set()
+    for account in (x_platform.get('accounts') or ()) if isinstance(x_platform, dict) else ():
+        handle = account.get('handle') if isinstance(account, dict) else None
+        if not isinstance(handle, str) or not _X_HANDLE_RE.fullmatch(handle):
+            raise schema.ContractError(f'x-handles 包含无效 handle：{handle!r}')
+        low = handle.lower()
+        if low in seen:
+            raise schema.ContractError(f'x-handles 包含重复 handle：{handle!r}')
+        seen.add(low)
+        handles.append(handle)
+    return {
+        'schema': X_HANDLES_SCHEMA,
+        'updated_at': now.astimezone(BEIJING).isoformat(timespec='seconds'),
+        'count': len(handles),
+        'handles': handles,
+    }
+
+
 def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web_dir=WEB_DIR, public_base=None,
           hot_archive_dir=HOT_ARCHIVE_DIR, brief_archive_dir=BRIEF_ARCHIVE_DIR,
           translate_store_path=None, translate_log_path=None):
@@ -963,6 +988,7 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
     for rel, platform_id, key, page in blogger_page_entries:
         _write(data / rel, {'schema': 'rebang.page/1', 'platform': platform_id, 'key': key, **stamp, **page})
     _write(data / 'bloggers.json', {**bloggers, **stamp})
+    _write(data / 'x-handles.json', build_x_handles(now))
     for orig_ref, canonical in sorted(orig_files.items()):
         path = data / 'orig' / f'{orig_ref}.json'
         path.parent.mkdir(parents=True, exist_ok=True)

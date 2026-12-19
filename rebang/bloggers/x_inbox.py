@@ -1,5 +1,6 @@
 """Read immutable, hourly X deliveries without scanning or writing the inbox."""
 import json
+import math
 import os
 import re
 import stat
@@ -311,7 +312,14 @@ def _expand_links(text, links):
     return SHORT_LINK.sub(lambda m: links.get(m.group(0), m.group(0)), text) if links else text
 
 
-def _read_package(directory, name, hour, handles, rosters):
+def min_handle_coverage(known_count):
+    """Minimum known handles required in a package to guard against truncated dumps."""
+    if known_count <= 0:
+        return 1
+    return min(known_count, max(10, math.ceil(known_count * 0.7)))
+
+
+def _read_package(directory, name, hour, handles):
     flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
     fd = os.open(name, flags, dir_fd=directory)
     with os.fdopen(fd, 'rb') as stream:
@@ -327,28 +335,44 @@ def _read_package(directory, name, hour, handles, rosters):
     stamp = _utc(batch.get('generated_at'))
     if not hour <= stamp < hour + HOUR:
         raise ValueError('timestamp does not match package hour')
+    seen_raw = set()
     observed = {}
+    ignored_checked, ignored_failed = set(), set()
     for key in ('checked_handles', 'failed_handles'):
         values = batch.get(key)
         if not isinstance(values, list):
             raise ValueError('missing handle coverage')
+        is_checked = key == 'checked_handles'
         for value in values:
-            handle = handles.get(value.lower()) if isinstance(value, str) and value.isascii() else None
-            if handle is None or handle in observed:
-                raise ValueError('unknown or repeated handle')
-            observed[handle] = key == 'checked_handles'
-    # checked ∪ failed must equal one whole roster exactly (the full list, or the transitional legacy list).
-    if set(observed) not in rosters:
+            if not isinstance(value, str) or not value.isascii() or not HANDLE.fullmatch(value):
+                raise ValueError('invalid handle')
+            low = value.lower()
+            if low in seen_raw:
+                raise ValueError('repeated handle')
+            seen_raw.add(low)
+            canonical = handles.get(low)
+            if canonical is None:
+                (ignored_checked if is_checked else ignored_failed).add(low)
+            else:
+                observed[canonical] = is_checked
+    # Guard against truncated dumps: require at least min(len(known), max(10, ceil(len(known) * 0.7))) matched handles.
+    if not observed or len(observed) < min_handle_coverage(len(handles)):
         raise ValueError('incomplete handle coverage')
     rows = batch.get('posts')
     if not isinstance(rows, list):
         raise ValueError('missing posts')
-    posts, dropped = {}, 0
+    posts, dropped, ignored_posts = {}, 0, 0
     for row in rows:
         if not isinstance(row, dict):
             raise ValueError('invalid post')
         handle, pid, text, images = (row.get(key) for key in ('handle', 'id', 'text', 'image_urls'))
-        canonical = handles.get(handle.lower()) if isinstance(handle, str) and handle.isascii() else None
+        if not isinstance(handle, str) or not handle.isascii() or not HANDLE.fullmatch(handle):
+            raise ValueError('invalid post')
+        low = handle.lower()
+        if low in ignored_checked:
+            ignored_posts += 1
+            continue
+        canonical = handles.get(low)
         if (not observed.get(canonical) or not isinstance(pid, str) or not POST_ID.fullmatch(pid)
                 or not isinstance(text, str)
                 or not isinstance(images, list) or not all(_image_url(url) for url in images)):
@@ -375,12 +399,18 @@ def _read_package(directory, name, hour, handles, rosters):
         if pid in posts:
             raise ValueError('duplicate post')
         posts[pid] = (canonical, published, text, images, extras)
+    if ignored_checked or ignored_failed or ignored_posts:
+        print(
+            f'x_inbox: {name} ignored {len(ignored_checked) + len(ignored_failed)} unknown handle(s)'
+            f' and {ignored_posts} post(s)',
+            file=sys.stderr,
+        )
     if dropped:
         print(f'x_inbox: {name} dropped {dropped} invalid optional field(s)', file=sys.stderr)
     return stamp, observed, posts
 
 
-def _packages(path, now, handles, rosters):
+def _packages(path, now, handles):
     """Yield fully checked packages from newest hour to oldest, with failure codes."""
     try:
         directory = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
@@ -397,7 +427,7 @@ def _packages(path, now, handles, rosters):
         while hour >= oldest:
             name = hour.strftime('x-posts-%Y%m%dT%H00Z.json')
             try:
-                made, checked, rows = _read_package(directory, name, hour, handles, rosters)
+                made, checked, rows = _read_package(directory, name, hour, handles)
                 if made < now - AGE:
                     yield made, {}, {}, 'x_dump_stale'
                 elif made <= now + CLOCK_SKEW:
@@ -457,9 +487,6 @@ def read_inbox(path, platform, now, fetched_at, limit, cached):
     """Validate whole packages, select globally by native ID, then rank per author."""
     now = now.astimezone(timezone.utc)
     handles = {a['handle'].lower(): a['handle'] for a in platform['accounts']}
-    rosters = [frozenset(handles.values())]
-    if platform.get('inbox_legacy_handles') is not None:
-        rosters.append(frozenset(handles[h.lower()] for h in platform['inbox_legacy_handles']))
     remaining_cache = _index_cache(cached, handles)
     stamp, stale_stamp, observed, reason = None, None, {}, 'x_dump_missing'
     successes, seen = {}, set()
@@ -469,7 +496,7 @@ def read_inbox(path, platform, now, fetched_at, limit, cached):
         for handle, candidates in winners.items():
             winners[handle] = nlargest(limit, candidates, key=lambda entry: entry[1].order_key(entry[0]))
 
-    for made, checked, rows, error in _packages(path, now, handles, rosters):
+    for made, checked, rows, error in _packages(path, now, handles):
         if error == 'x_dump_stale':
             if reason == 'x_dump_missing':
                 stale_stamp, reason = made, error
