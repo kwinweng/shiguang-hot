@@ -154,10 +154,10 @@ def test_bad_session_content_is_only_a_weread_error(folder, content):
 
 
 def wechat_previous():
-    item = {'id': 'wechat-MacTalk:old', 'kind': 'post', 'channel': None, 'source_id': 'wechat-MacTalk',
-            'source_name': 'MacTalk', 'title': '上次的文章', 'summary': '', 'body': '', 'url': 'https://mp.weixin.qq.com/s/OLD',
+    item = {'id': 'wechat-独立开发变现周刊:old', 'kind': 'post', 'channel': None, 'source_id': 'wechat-独立开发变现周刊',
+            'source_name': '独立开发变现周刊', 'title': '上次的文章', 'summary': '', 'body': '', 'url': 'https://mp.weixin.qq.com/s/OLD',
             'image': None, 'published_at': '2026-11-24T00:00:00+00:00', 'fetched_at': '2026-11-24T00:00:00+00:00',
-            'lang': 'zh', 'blogger': {'platform': 'wechat', 'handle': 'MacTalk', 'display_name': 'MacTalk',
+            'lang': 'zh', 'blogger': {'platform': 'wechat', 'handle': '独立开发变现周刊', 'display_name': '独立开发变现周刊',
                                       'media': [], 'quote': None}}
     return item
 
@@ -172,17 +172,17 @@ def test_bad_or_unsafe_session_is_not_configured_and_keeps_wechat_items(folder, 
     o.weread_get = lambda *a, **k: pytest.fail('must not request without a usable session')
     first = runmod.run(('wechat',), http=offline, now=NOW, opts=o, sleep=lambda s: None)
     platform = first['platforms'][0]
-    mac = next(a for a in platform['accounts'] if a['handle'] == 'MacTalk')
-    assert (mac['status'], mac['error']) == ('not_configured', 'wechat_weread_qr')
+    wr = next(a for a in platform['accounts'] if a['handle'] == '独立开发变现周刊')
+    assert (wr['status'], wr['error']) == ('not_configured', 'wechat_weread_qr')
 
     previous = dict(first, items=first['items'] + [wechat_previous()])
     for row in previous['platforms'][0]['accounts']:
-        if row['handle'] == 'MacTalk':
+        if row['handle'] == '独立开发变现周刊':
             row['last_ok_at'] = '2026-11-24T00:00:00+00:00'
     later = runmod.run(('wechat',), http=offline, now=NOW, previous=previous,
                        opts=o, sleep=lambda s: None)
-    assert [i['title'] for i in later['items'] if i['source_id'] == 'wechat-MacTalk'] == ['上次的文章']
-    row = next(a for a in later['platforms'][0]['accounts'] if a['handle'] == 'MacTalk')
+    assert [i['title'] for i in later['items'] if i['source_id'] == 'wechat-独立开发变现周刊'] == ['上次的文章']
+    row = next(a for a in later['platforms'][0]['accounts'] if a['handle'] == '独立开发变现周刊')
     assert row['stale'] is True and row['last_ok_at'] == '2026-11-24T00:00:00+00:00'
 
 
@@ -415,7 +415,7 @@ def wechat_previous_round(tmp_path, folder):
     first = wechat_round(tmp_path / 'first', folder, AnyCurl('500', '{}'))
     previous = dict(first, items=first['items'] + [wechat_previous()])
     for row in previous['platforms'][0]['accounts']:
-        if row['handle'] == 'MacTalk':
+        if row['handle'] == '独立开发变现周刊':
             row.update(status='ok', last_ok_at='2026-11-24T00:00:00+00:00')
             row.pop('error', None)
             row.pop('reason', None)
@@ -446,14 +446,14 @@ def test_weread_failure_keeps_old_items_but_is_not_ok(tmp_path, folder, code, bo
     env = wechat_round(tmp_path, folder, curl, previous=previous)
     assert curl.calls
     platform = env['platforms'][0]
-    mac = next(a for a in platform['accounts'] if a['handle'] == 'MacTalk')
-    assert mac['status'] == status and mac['status'] != 'ok'
-    assert mac['last_ok_at'] == '2026-11-24T00:00:00+00:00'
-    assert mac['stale'] is True
-    assert [i['title'] for i in env['items'] if i['source_id'] == 'wechat-MacTalk'] == ['上次的文章']
+    wr = next(a for a in platform['accounts'] if a['handle'] == '独立开发变现周刊')
+    assert wr['status'] == status and wr['status'] != 'ok'
+    assert wr['last_ok_at'] == '2026-11-24T00:00:00+00:00'
+    assert wr['stale'] is True
+    assert [i['title'] for i in env['items'] if i['source_id'] == 'wechat-独立开发变现周刊'] == ['上次的文章']
     snapshot = build_health([('bloggers.json', env)], env['items'], NOW)
     wechat = next(r for r in snapshot['sources'] if r['id'] == 'wechat')
-    row = next(a for a in wechat['accounts'] if a['id'] == 'wechat-MacTalk')
+    row = next(a for a in wechat['accounts'] if a['id'] == 'wechat-独立开发变现周刊')
     assert row['status'] in ('failed', 'login_expired') and row['last_ok_at'] == '2026-11-24T00:00:00+00:00'
 
 
@@ -474,8 +474,8 @@ def test_session_folder_not_enterable_does_not_crash_the_round(locked, tmp_path)
     o.weread_books = tmp_path / 'books.json'
     o.weread_get = lambda *a, **k: pytest.fail('must not request without a readable session')
     env = runmod.run(('wechat',), http=offline, now=NOW, opts=o, sleep=lambda s: None)
-    mac = next(a for a in env['platforms'][0]['accounts'] if a['handle'] == 'MacTalk')
-    assert (mac['status'], mac['error']) == ('not_configured', 'wechat_weread_qr')
+    wr = next(a for a in env['platforms'][0]['accounts'] if a['handle'] == '独立开发变现周刊')
+    assert (wr['status'], wr['error']) == ('not_configured', 'wechat_weread_qr')
 
 
 @pytest.mark.skipif(os.getuid() == 0, reason='root can enter any folder')
