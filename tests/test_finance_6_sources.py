@@ -383,7 +383,8 @@ def test_liberty_street_bibtex_and_chattymoney_wordpress_rss_end_to_end(tmp_path
     assert '@article' not in lse['body']
     assert 'BoyarchenkoElias2026' not in lse['body']
     assert lse['translated'] is True
-    assert public_text(lse['translation']['body'])
+    lse_pub = public_item(lse)
+    assert lse_pub is not None and public_text(lse_pub['translation']['body'])
 
     in_dir, out_dir = tmp_path / 'in', tmp_path / 'out'
     in_dir.mkdir()

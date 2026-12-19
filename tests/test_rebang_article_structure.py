@@ -29,6 +29,13 @@ def translated_article(tmp_path):
         return [mapping[t] for t in texts]
 
     assert apply_translation([item], (translator, 'test'), tmp_path) == 1
+    # Seed legacy cached plain body alongside translated blocks so binding-mismatch tests verify plain fallback.
+    plain_body = '全文翻译描述了数项可以核对的事实。'
+    path = tmp_path / 'translations.json'
+    store = json.loads(path.read_text())
+    next(iter(store.values()))['body'] = plain_body
+    path.write_text(json.dumps(store))
+    item['translation']['body'] = plain_body
     return item, translator
 
 
