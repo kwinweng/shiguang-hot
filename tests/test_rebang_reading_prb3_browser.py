@@ -478,9 +478,10 @@ class ReadingPrB3BrowserTests(unittest.TestCase):
         page.locator('#articleView').wait_for(state='hidden')
         self.assertIn('blog-prb3:1', self._read_store(page) or {})
 
-        # 打开「周刊长文 A」，滚到第 8 块后点底部「下一条」按钮 step(1) 切到「周刊长文 B」
+        # 打开「周刊长文 A」，待首图解码定高后滚到第 8 块再点底部「下一条」按钮 step(1) 切到「周刊长文 B」
         page.locator('#blRows .b-title', has_text='周刊长文 A').click()
         page.wait_for_selector('#articleView.on #articleBody [data-blocks]')
+        page.wait_for_function("() => { const im = document.querySelector('#articleBody .b-img img'); return !im || im.complete; }")
         self._scroll_to_block(page, 8)
         page.locator('#dBar [data-nav="1"]').click()
         page.locator('#articleBody .b-title', has_text='周刊长文 B').wait_for()
