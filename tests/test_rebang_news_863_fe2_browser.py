@@ -466,7 +466,7 @@ class News863Fe2RhythmTabsBrowserTests(unittest.TestCase):
                 page.locator('#blRhythmTabs [data-rhythm="quick"]').click()
                 anchor = page.locator('#blRows .bl-anchor-line')
                 anchor.wait_for(state='visible')
-                self.assertRegex(anchor.inner_text().strip(), r'^上次看到这里 · \d{2}:\d{2}$')
+                self.assertRegex((anchor.text_content() or '').strip(), r'^上次看到这里 · \d{2}:\d{2}$')
                 # 等两帧让浏览器异步 scroll 事件派发完毕，确认切回快刷瞬间 #blTopBar 未被误隐藏（barTop >= 0）
                 page.evaluate('() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))')
                 self.assertFalse(
