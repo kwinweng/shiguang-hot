@@ -14715,7 +14715,7 @@
         {
           "category": "科技",
           "day": "2026-11-21",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-21 05:00",
           "id": "c9aae4e44c89383da43b",
           "image": "",
@@ -30346,17 +30346,33 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 151,
+      "seven_day_count": 134,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 14,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
     {
       "id": "tnews365",
-      "last_update": "2026-12-20T00:24:11+08:00",
+      "last_update": "2026-12-20T23:30:19+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-20",
+          "hot": false,
+          "hour": "2026-12-20 23:00",
+          "id": "5963e506c85a371c4713",
+          "image": "",
+          "link": "https://t.me/tnews365/35890",
+          "source": "tnews365",
+          "source_name": "竹新社",
+          "summary": "当天早些时候对另一辆巴士的袭击造成5人死亡。 泽连斯基指责俄罗斯不可能误认目标，此次袭击丧心病狂。此外，俄罗斯还在救援工作开展时在附近发动更多空袭。 （美联社）",
+          "text": "当天早些时候对另一辆巴士的袭击造成5人死亡。 泽连斯基指责俄罗斯不可能误认目标，此次袭击丧心病狂。此外，俄罗斯还在救援工作开展时在附近发动更多空袭。 （美联社）",
+          "time": "2026-12-20T23:30:19+08:00",
+          "title": "当地官员称，俄罗斯12月11日袭击扎波罗热市一辆巴士，造成20人死亡、11人受伤",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-20",
@@ -33799,10 +33815,10 @@
         }
       ],
       "name": "竹新社",
-      "seven_day_count": 16,
+      "seven_day_count": 12,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/tnews365"
     },
@@ -51557,7 +51573,7 @@
         {
           "category": "财经",
           "day": "2026-11-20",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-20 23:00",
           "id": "33c02d019aa2f6dd759e",
           "image": "",
@@ -84132,10 +84148,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 272,
+      "seven_day_count": 230,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 21,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
@@ -95873,10 +95889,10 @@
         }
       ],
       "name": "每日消费电子观察",
-      "seven_day_count": 90,
+      "seven_day_count": 80,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 3,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/CE_Observe"
     },
@@ -115262,10 +115278,10 @@
         }
       ],
       "name": "FREE 中文",
-      "seven_day_count": 81,
+      "seven_day_count": 69,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 7,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/freechinese"
     },
@@ -118299,10 +118315,10 @@
         }
       ],
       "name": "Time经济观察",
-      "seven_day_count": 18,
+      "seven_day_count": 15,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/TimeHorizonX"
     },
@@ -126361,7 +126377,7 @@
         {
           "category": "财经",
           "day": "2026-11-21",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-21 08:00",
           "id": "d62a38c666d7e55c762b",
           "image": "",
@@ -137208,10 +137224,10 @@
         }
       ],
       "name": "敏感经济信息分享",
-      "seven_day_count": 119,
+      "seven_day_count": 96,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 10,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/pelosi3"
     },
@@ -148738,7 +148754,7 @@
         }
       ],
       "name": "看新闻 学英语 双语新闻",
-      "seven_day_count": 34,
+      "seven_day_count": 26,
       "stale_hours": 24.0,
       "status": "stale",
       "today_count": 0,
@@ -172748,10 +172764,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 147,
+      "seven_day_count": 129,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 13,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -176374,10 +176390,10 @@
         }
       ],
       "name": "Newlearnerの自留地",
-      "seven_day_count": 22,
+      "seven_day_count": 18,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/NewlearnerChannel"
     },
@@ -179091,10 +179107,10 @@
         }
       ],
       "name": "严选君综合福利社",
-      "seven_day_count": 18,
+      "seven_day_count": 16,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/yxzbp"
     },
@@ -188353,7 +188369,7 @@
         {
           "category": "科技",
           "day": "2026-11-20",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-20 23:00",
           "id": "278746ebe796c644230d",
           "image": "",
@@ -197568,10 +197584,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 175,
+      "seven_day_count": 148,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 8,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
@@ -200365,10 +200381,10 @@
         }
       ],
       "name": "Reorx’s Forge",
-      "seven_day_count": 18,
+      "seven_day_count": 15,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/reorx_share"
     },
@@ -200602,7 +200618,7 @@
         }
       ],
       "name": "DPS Build",
-      "seven_day_count": 6,
+      "seven_day_count": 4,
       "stale_hours": 24.0,
       "status": "stale",
       "today_count": 0,
