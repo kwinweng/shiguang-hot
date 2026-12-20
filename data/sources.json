@@ -148840,8 +148840,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-20T19:48:04+08:00",
+      "last_update": "2026-12-21T00:56:48+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-21",
+          "hot": false,
+          "hour": "2026-12-21 00:00",
+          "id": "2d719bd3454b570a7258",
+          "image": "",
+          "link": "https://t.me/zaihuapd/45903",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "OpenAI 发布研究《Staying in the loop》称在关于自己近期 Codex 会话的测验中，研究人员 43%的情况下表示不知道智能体做了什么。94 名研究员回答 540 道选择题，尝试作答的正确率为 45%。\n\n研究分析了 4 月至 11 月的 15 万个内部上下文窗口。Codex 在最终回答中只提及不到一半的设计决策。OpenAI 称，许多实验风险较低,重要结果会有额外检查。\n\nThe Next Web | OpenAI\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "OpenAI 发布研究《Staying in the loop》称在关于自己近期 Codex 会话的测验中，研究人员 43%的情况下表示不知道智能体做了什么。94 名研究员回答 540 道选择题，尝试作答的正确率为 45%。\n\n研究分析了 4 月至 11 月的 15 万个内部上下文窗口。Codex 在最终回答中只提及不到一半的设计决策。OpenAI 称，许多实验风险较低,重要结果会有额外检查。\n\nThe Next Web | OpenAI\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-21T00:56:48+08:00",
+          "title": "🤖 OpenAI 研究称员工在 Codex 会话测验中，近半数情况下不清楚智能体做了什么",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-20",
@@ -158525,7 +158541,7 @@
         {
           "category": "科技",
           "day": "2026-11-21",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-21 00:00",
           "id": "f7286716f4795decd645",
           "image": "",
@@ -172764,10 +172780,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 129,
+      "seven_day_count": 130,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
