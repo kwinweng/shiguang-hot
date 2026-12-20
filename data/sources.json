@@ -5014,8 +5014,24 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-20T08:03:25+08:00",
+      "last_update": "2026-12-20T08:31:11+08:00",
       "messages": [
+        {
+          "category": "数码",
+          "day": "2026-12-20",
+          "hot": false,
+          "hour": "2026-12-20 08:00",
+          "id": "fc89270e2feabcd97d9f",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33857",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "一项由三星资助的斯坦福医学院研究显示，Galaxy Watch在临床中识别出了94%的中重度睡眠呼吸暂停患者。该项为期12个月的研究涉及152名成年人，所有参与者均为已确诊患者或高风险人群。研究指出，该设备同时标记了约三分之一未达到中重度临床阈值的参与者。三星表示，该功能旨在提醒用户就医，不能替代专业医学诊断。该睡眠呼吸暂停功能已于2024年2月获得美国食品药品监督管理局（FDA）批准，目前可在全球84个国家使用，并已扩展支持Galaxy Ring，近期还增加了呼吸中断严重程度分类功能。\n\n—— Android Authority",
+          "text": "一项由三星资助的斯坦福医学院研究显示，Galaxy Watch在临床中识别出了94%的中重度睡眠呼吸暂停患者。该项为期12个月的研究涉及152名成年人，所有参与者均为已确诊患者或高风险人群。研究指出，该设备同时标记了约三分之一未达到中重度临床阈值的参与者。三星表示，该功能旨在提醒用户就医，不能替代专业医学诊断。该睡眠呼吸暂停功能已于2024年2月获得美国食品药品监督管理局（FDA）批准，目前可在全球84个国家使用，并已扩展支持Galaxy Ring，近期还增加了呼吸中断严重程度分类功能。\n\n—— Android Authority",
+          "time": "2026-12-20T08:31:11+08:00",
+          "title": "三星Galaxy Watch睡眠呼吸暂停监测功能研究结果公布",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-20",
@@ -14843,7 +14859,7 @@
         {
           "category": "数码",
           "day": "2026-11-20",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-20 08:00",
           "id": "0b331727629ac7ee7a87",
           "image": "",
@@ -30186,10 +30202,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 141,
+      "seven_day_count": 142,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 4,
+      "today_count": 5,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -51413,7 +51429,7 @@
         {
           "category": "财经",
           "day": "2026-11-20",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-20 14:00",
           "id": "7fe7ad46d38c54d80444",
           "image": "",
@@ -86117,7 +86133,7 @@
           "hot": true,
           "hour": "2026-12-06 08:00",
           "id": "c457e48c8996ce2b1b88",
-          "image": "media/CE_Observe/44871_1.webp",
+          "image": "",
           "link": "https://t.me/CE_Observe/44871",
           "source": "CE_Observe",
           "source_name": "每日消费电子观察",
@@ -121324,7 +121340,7 @@
           "hot": false,
           "hour": "2026-12-06 08:00",
           "id": "ce2acc456f9f97d9bfb7",
-          "image": "media/pelosi3/30699_1.webp",
+          "image": "",
           "link": "https://t.me/pelosi3/30699",
           "source": "pelosi3",
           "source_name": "敏感经济信息分享",
@@ -125753,7 +125769,7 @@
         {
           "category": "科技",
           "day": "2026-11-20",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-20 11:00",
           "id": "432cdc21ce4b020f10db",
           "image": "",
@@ -125833,7 +125849,7 @@
         {
           "category": "财经",
           "day": "2026-11-20",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-20 08:00",
           "id": "b7de5f05ab9c878c61cb",
           "image": "",
@@ -125849,7 +125865,7 @@
         {
           "category": "国际",
           "day": "2026-11-20",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-20 08:00",
           "id": "cac4ffff3347ecf50be6",
           "image": "",
@@ -157805,7 +157821,7 @@
         {
           "category": "财经",
           "day": "2026-11-20",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-20 09:00",
           "id": "6682d6dba0f92acfc313",
           "image": "",
@@ -157837,7 +157853,7 @@
         {
           "category": "国际",
           "day": "2026-11-20",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-20 09:00",
           "id": "d2740992e244c0e5577d",
           "image": "",
@@ -183108,7 +183124,7 @@
           "hot": false,
           "hour": "2026-12-06 09:00",
           "id": "6af0cfbd091baa33d3f2",
-          "image": "media/OneMillion_AI/6381_1.webp",
+          "image": "",
           "link": "https://t.me/OneMillion_AI/6381",
           "source": "OneMillion_AI",
           "source_name": "动察Beating AI News",
@@ -199782,7 +199798,7 @@
       "name": "ChatGPT 精选",
       "seven_day_count": 7,
       "stale_hours": 24.0,
-      "status": "ok",
+      "status": "stale",
       "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/AwesomeChatGPT"
