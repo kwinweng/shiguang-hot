@@ -992,7 +992,7 @@ class SiteBrowserTests(unittest.TestCase):
         self.assertEqual(self.page.locator('#channelRoot').get_attribute('data-cur'), 'current')
         self.open('#/more/bl%3Ax%3Aall')
         self.page.wait_for_selector('#view-blogger.on #bloggerList .tweet')
-        self.assertEqual(self.page.locator('#platChips .on').get_attribute('data-plat'), 'x')
+        self.assertEqual(self.page.locator('#bloggerList').get_attribute('data-plat'), 'x')
 
     def test_deep_link_in_already_open_tab(self):
         self.open()
@@ -1757,7 +1757,7 @@ class SiteBrowserTests(unittest.TestCase):
         """与 rebang.site.builder.merge_items 相同：先按 id 升序，再稳定地按发布时间倒序。"""
         return sorted(sorted(rows, key=lambda r: str(r['id'])), key=site._sort_key, reverse=True)
 
-    def blogger_fixture(self, x_count=34, weibo_count=34, same_time=False, built_at=None, *, platform_counts=None):
+    def blogger_fixture(self, x_count=34, weibo_count=34, same_time=False, built_at=None, *, platform_counts=None, spread_handles=False):
         """发布格式的合成分页（发布端排序、site.paginate 切页），各平台同名同 handle，含跨页重复。"""
         built_at = built_at or self.built_at()
         paths = {}
@@ -1766,7 +1766,7 @@ class SiteBrowserTests(unittest.TestCase):
         for offset, (platform, name, count) in enumerate(counts):
             rows = []
             for n in range(count):
-                handle = 'other' if n == 4 else 'shared'
+                handle = f'h{n % 3}' if spread_handles else ('other' if n == 4 else 'shared')
                 post_id = f'{platform}:{n:02}'
                 rows.append(dict(id=post_id, kind='post', title='', summary=f'{name} 合成帖子 {n}',
                                  published_at=(NOW if same_time else NOW - timedelta(minutes=2*n + offset if n != 2 else 4)).isoformat(),
@@ -1830,16 +1830,32 @@ class SiteBrowserTests(unittest.TestCase):
         self.open_blogger()
         self.select_blogger_platform('x')
 
+    def expand_blogger_streaks(self):
+        loc = self.page.locator('#blRows [data-streak-toggle][aria-expanded="false"]')
+        if loc.count() == 0:
+            return
+        while loc.count() > 0:
+            loc.first.click()
+        self.page.locator('#view-blogger .sub').evaluate('e => e.scrollTop = 0')
+
+    def click_blogger_platform(self, platform):
+        self.page.locator('#btnBlFilter').click()
+        self.page.locator(f'#actSheet.on [data-filter-plat="{platform}"]').wait_for(state='visible')
+        self.page.locator(f'#actSheet [data-filter-plat="{platform}"]').click()
+        self.page.wait_for_selector('#actSheet.on', state='detached')
+
     def select_blogger_platform(self, platform):
-        self.page.locator(f'#platChips [data-plat={platform}]').click()
+        self.click_blogger_platform(platform)
+        self.page.wait_for_selector('#bloggerList .tweet, #bloggerList .bl-streak-bar')
+        self.expand_blogger_streaks()
         self.page.locator(f'#bloggerList .tweet[data-id="{platform}:00"]').wait_for()
 
     def assert_blogger_platform(self, platform):
-        chip = self.page.locator('#platChips [aria-pressed=true]')
-        self.assertEqual(chip.count(), 1)
-        self.assertEqual(chip.get_attribute('data-plat'), platform)
-        self.assertIn('on', chip.get_attribute('class').split())
         self.assertEqual(self.page.locator('#bloggerList').get_attribute('data-plat'), platform)
+        if platform == 'all' or self.page.locator('#blProfile').is_visible():
+            self.assertTrue(self.page.locator('#blActiveFilter').is_hidden())
+        else:
+            self.assertTrue(self.page.locator('#blActiveFilter').is_visible())
 
     def test_blogger_swipe_selects_one_neighbor_and_matches_click(self):
         self.open_blogger_swipe_fixture()
@@ -1876,23 +1892,25 @@ class SiteBrowserTests(unittest.TestCase):
                 self.assertEqual(self.blogger_ids(), [f'{end}:{n:02}' for n in range(6)])
 
     def test_blogger_platform_chips_scroll_without_switching_platform(self):
+        # Wave 2 废除溢出重灰药丸 #platChips：验证 44px 顶栏零溢出，且打开/关闭筛选抽屉不误切换平台
         self.use_blogger_fixture(self.blogger_fixture(platform_counts=[
             ('telegram', '电报', 6), ('x', 'X', 6), ('blog', '博客', 6), ('jike', '即刻', 0),
             ('weibo', '微博', 0), ('wechat', '公众号', 0), ('youtube', '油管', 0),
         ]))
         self.open_blogger()
         self.select_blogger_platform('x')
-        chips = self.page.locator('#platChips')
-        before = chips.evaluate('e => e.scrollLeft')
-        y = chips.evaluate('e => e.getBoundingClientRect().top + e.clientHeight / 2')
-        self.swipe(322, y, 63, y)
-        self.assertGreater(chips.evaluate('e => e.scrollLeft'), before)
+        self.assertEqual(self.page.locator('.bl-chip').count(), 0)
+        self.assertLessEqual(self.page.locator('#blTopBar').evaluate('e => e.scrollWidth'), 390)
+        self.page.locator('#btnBlFilter').click()
+        self.page.locator('#actSheet.on [data-filter-plat]').first.wait_for(state='visible')
+        self.page.locator('#actSheet [data-act="x"]').click()
+        self.page.wait_for_selector('#actSheet.on', state='detached')
         self.assert_blogger_platform('x')
 
     def test_blogger_swipe_stops_at_first_and_last_chip(self):
         self.open_blogger_swipe_fixture()
-        self.page.locator('#platChips [data-plat=all]').click()
-        self.page.locator('#bloggerList .tweet').first.wait_for()
+        self.click_blogger_platform('all')
+        self.page.locator('#bloggerList .tweet, #bloggerList .bl-streak-bar').first.wait_for()
         self.swipe(45, 180, 340, 180)
         self.assert_blogger_platform('all')
         self.select_blogger_platform('blog')
@@ -1971,7 +1989,7 @@ class SiteBrowserTests(unittest.TestCase):
         self.use_blogger_fixture(data)
         self.open_blogger()
         self.page.locator('#bloggerList .tweet').first.wait_for()
-        self.assertEqual(self.page.locator('#platChips .on').get_attribute('data-plat'), 'all')
+        self.assert_blogger_platform('all')
         # x:02 与 weibo:02 同一时刻：按发布端规则 ID 升序
         self.assertEqual(self.blogger_ids()[:8], ['x:00', 'weibo:00', 'x:01', 'weibo:01', 'weibo:02', 'x:02', 'x:03', 'weibo:03'])
         self.assertTrue(self.scroll_to_end('#view-blogger .sub'))
@@ -1979,8 +1997,8 @@ class SiteBrowserTests(unittest.TestCase):
             [r for k, v in data.items() if k.endswith('/all/page-1.json') or k.endswith('/all/page-2.json') for r in v['items']])]
         ordered = list(dict.fromkeys(ordered))
         self.assertEqual(self.blogger_ids(), ordered)
-        self.page.locator('#platChips [data-plat=weibo]').click()
-        self.page.locator('#bloggerList .tweet').first.wait_for()
+        self.click_blogger_platform('weibo')
+        self.page.locator('#bloggerList .tweet, #bloggerList .bl-streak-bar').first.wait_for()
         self.assertTrue(self.scroll_to_end('#view-blogger .sub'))
         self.assertEqual(self.blogger_ids(), [x for x in ordered if x.startswith('weibo:')])
 
@@ -1991,7 +2009,7 @@ class SiteBrowserTests(unittest.TestCase):
         first.wait_for()
         for theme, bg in [('light', 'rgba(255, 255, 255, 0.94)'), ('dark', 'rgba(24, 24, 24, 0.94)')]:
             self.page.emulate_media(color_scheme=theme)
-            self.assertEqual(self.page.locator('#platChips').evaluate('e => getComputedStyle(e).backgroundColor'), bg)
+            self.assertEqual(self.page.locator('#blTopBar').evaluate('e => getComputedStyle(e).backgroundColor'), bg)
             self.assertEqual(self.page.locator('#view-blogger .sub').evaluate('e => [e.clientWidth, e.scrollWidth]'), [390, 390])
             # 手机端头像进头行（v2.1 动态卡紧凑头像 36px），正文与配图全宽，从头像左缘起排
             av = first.locator('.bl-avatar').bounding_box()
@@ -2014,7 +2032,7 @@ class SiteBrowserTests(unittest.TestCase):
         self.assertTrue(all(x.startswith('x:') for x in self.blogger_ids()))
         self.assertNotIn('x:04', self.blogger_ids())
         self.page.locator('[data-bl-back]').click()
-        self.page.locator('#platChips [data-plat=weibo]').click()
+        self.select_blogger_platform('weibo')
         self.page.locator('#bloggerList .tweet[data-id="weibo:00"] .bl-name').tap()
         self.page.locator('#blProfile').get_by_text('微博', exact=True).wait_for()
         self.assertTrue(self.scroll_to_end('#view-blogger .sub'))
@@ -2037,9 +2055,9 @@ class SiteBrowserTests(unittest.TestCase):
         self.page.locator('#articleView.on').wait_for(state='hidden')
         self.page.wait_for_function('(y) => document.querySelector("#view-blogger .sub").scrollTop === y', arg=before)
         self.assertTrue(self.page.locator('#blProfile').get_by_text('微博', exact=True).is_visible())
-        self.assertEqual(self.page.locator('#platChips .on').get_attribute('data-plat'), 'weibo')
+        self.assertEqual(self.page.locator('#bloggerList').get_attribute('data-plat'), 'weibo')
         self.page.locator('[data-bl-back]').click()
-        self.assertEqual(self.page.locator('#platChips .on').get_attribute('data-plat'), 'weibo')
+        self.assert_blogger_platform('weibo')
         self.open('#/item/weibo%3A31')
         self.page.locator('#articleView.on').wait_for()
         self.assertIn('微博 合成帖子 31', self.page.locator('#articleBody').inner_text())
@@ -2057,13 +2075,13 @@ class SiteBrowserTests(unittest.TestCase):
         self.use_blogger_fixture(data, delay)
         with self.page.expect_request('**/blogger/x/all/page-1.json'):
             self.open_blogger()
-        self.page.locator('#platChips [data-plat=weibo]').click()
-        self.page.locator('#bloggerList .tweet').first.wait_for()
+        self.click_blogger_platform('weibo')
+        self.page.locator('#bloggerList .tweet, #bloggerList .bl-streak-bar').first.wait_for()
         with self.page.expect_response('**/blogger/x/all/page-1.json'):
             pending[0].fulfill(json=data['blogger/x/all/page-1.json'])
         self.assertTrue(self.scroll_to_end('#view-blogger .sub'))
         self.assertEqual(self.blogger_ids(), [f'weibo:{n:02}' for n in range(34)])
-        self.page.locator('#platChips [data-plat=all]').click()
+        self.click_blogger_platform('all')
         self.page.locator('#bloggerList .tweet[data-id="x:00"]').wait_for()
 
     def test_blogger_old_page_cannot_reappear_after_refresh_and_missing_x(self):
@@ -2082,16 +2100,16 @@ class SiteBrowserTests(unittest.TestCase):
         old = data['blogger/x/all/page-1.json']
         newer = (NOW + timedelta(days=1)).isoformat()
         data.update(self.blogger_fixture(x_count=0, weibo_count=3, built_at=newer))
-        self.page.locator('#btnRefresh').click()
+        self.swipe(160, 200, 160, 420)
         self.page.locator('#bloggerList [data-end=all]').wait_for()
         with self.page.expect_response('**/blogger/x/all/page-1.json'):
             pending[0].fulfill(json=old)
         self.page.wait_for_function("document.querySelector('#toast').textContent.includes('已更新')")
         self.assertEqual(self.blogger_ids(), ['weibo:00', 'weibo:01', 'weibo:02'])
-        self.page.locator('#platChips [data-plat=x]').click()
+        self.click_blogger_platform('x')
         self.assertTrue(self.page.locator('#bloggerList .empty-plat').is_visible())
         self.assertEqual(self.blogger_ids(), [])
-        self.page.locator('#platChips [data-plat=all]').click()
+        self.click_blogger_platform('all')
         self.assertEqual(self.blogger_ids(), ['weibo:00', 'weibo:01', 'weibo:02'])
 
     def test_blogger_failed_page_retries_without_skipping_or_repeating_rows(self):
@@ -2129,7 +2147,7 @@ class SiteBrowserTests(unittest.TestCase):
                 r for r in data[f'blogger/x/all/page-{page}.json']['items'] if page == 1 or r['id'] == 'x:30']
         self.use_blogger_fixture(data)
         self.open_blogger()
-        self.page.locator('#bloggerList .tweet').first.wait_for()
+        self.page.locator('#bloggerList .tweet, #bloggerList .bl-streak-bar').first.wait_for()
         self.assertTrue(self.scroll_to_end('#view-blogger .sub'))
         expected = [r['id'] for p in (1, 2) for r in data[f'blogger/x/all/page-{p}.json']['items']]
         self.assertEqual(expected[:2], ['x:00', 'x:01'])
@@ -2190,8 +2208,8 @@ class SiteBrowserTests(unittest.TestCase):
         self.check_blogger_detail_across_recovery(hold_first=True)
 
     def check_blogger_detail_across_recovery(self, *, hold_first):
-        old = self.blogger_fixture(3, 40)
-        new = self.blogger_fixture(3, 40, built_at=(NOW + timedelta(hours=1)).isoformat())
+        old = self.blogger_fixture(3, 40, spread_handles=True)
+        new = self.blogger_fixture(3, 40, built_at=(NOW + timedelta(hours=1)).isoformat(), spread_handles=True)
         item_id = 'weibo:37'
         deep_link = '#/item/weibo%3A37'
         detail = old['id-index.json'][item_id]
@@ -2326,11 +2344,12 @@ class SiteBrowserTests(unittest.TestCase):
         self.page.locator('[data-bl-back]').tap()
         data.update(new)
         with self.page.expect_request('**/meta.json?*'):
-            self.page.locator('#platChips [data-plat=weibo]').tap()
-        self.page.locator('#platChips [data-plat=x]').tap()
+            self.click_blogger_platform('weibo')
+        self.click_blogger_platform('x')
+        self.expand_blogger_streaks()
         self.page.locator('#blRows .bl-name').first.tap()
         self.page.locator('[data-bl-back]').tap()
-        self.page.locator('#platChips [data-plat=youtube]').tap()
+        self.click_blogger_platform('youtube')
         self.page.locator('.tabbar [data-view=channels]').tap()
         self.page.locator('.tabbar [data-view=blogger]').tap()
         recovery_meta[0].fulfill(json=new['meta.json'])
@@ -2374,8 +2393,8 @@ class SiteBrowserTests(unittest.TestCase):
         self.page.locator('.tabbar [data-view=blogger]').tap()
         foot = self.page.locator('#blFoot')
         foot.get_by_text('博主数据版本不一致。', exact=False).wait_for()
-        self.page.locator('#platChips [data-plat=weibo]').tap()
-        self.page.locator('#platChips [data-plat=x]').tap()
+        self.click_blogger_platform('weibo')
+        self.click_blogger_platform('x')
         self.page.wait_for_load_state('networkidle')
         self.assertEqual(requested.count('meta.json'), 2)
         self.assertTrue(foot.locator('.empty-plat').is_hidden())
@@ -2465,7 +2484,7 @@ class SiteBrowserTests(unittest.TestCase):
         foot = self.page.locator('#blFoot')
         foot.locator('.empty-plat, .load-err').wait_for()
         self.assertEqual(foot.locator('.empty-plat').count(), 0, '错版索引不是空平台')
-        self.assertEqual(self.page.locator('#platChips [data-plat]').count(), 0)
+        self.assertEqual(self.page.locator('#blRows .tweet').count(), 0)
         data['bloggers.json'] = current
         foot.locator('[data-bl-refresh]').click()
         foot.locator('[data-end=all]').wait_for()
@@ -2490,8 +2509,8 @@ class SiteBrowserTests(unittest.TestCase):
                 self.assertEqual(urlsplit(self.page.url).fragment, '')
 
     def test_blogger_older_refresh_response_cannot_reauthorize_old_page(self):
-        old = self.blogger_fixture(39, 0)
-        current = self.blogger_fixture(40, 0, built_at=(NOW + timedelta(hours=1)).isoformat())
+        old = self.blogger_fixture(39, 0, spread_handles=True)
+        current = self.blogger_fixture(40, 0, built_at=(NOW + timedelta(hours=1)).isoformat(), spread_handles=True)
         held, requests = [], []
         data = dict(old)
 
@@ -2503,14 +2522,14 @@ class SiteBrowserTests(unittest.TestCase):
 
         self.use_blogger_fixture(data, hold_first_refresh)
         self.open_blogger()
-        self.page.locator('#bloggerList .tweet').first.wait_for()
+        self.page.locator('#bloggerList .tweet, #bloggerList .bl-streak-bar').first.wait_for()
         requests.append(True)
         with self.page.expect_request('**/data/meta.json*'):
-            self.page.locator('#btnRefresh').click()
+            self.swipe(160, 200, 160, 420)
         data.update(current)
-        self.page.locator('#btnRefresh').click()
+        self.swipe(160, 200, 160, 420)
         self.page.wait_for_function("document.querySelector('#toast').textContent.includes('有新内容')")
-        self.page.locator('#bloggerList .tweet').first.wait_for()
+        self.page.locator('#bloggerList .tweet, #bloggerList .bl-streak-bar').first.wait_for()
         with self.page.expect_response('**/data/meta.json*'):
             held[0].fulfill(json=old['meta.json'])
         self.page.wait_for_load_state('networkidle')
@@ -2542,7 +2561,7 @@ class SiteBrowserTests(unittest.TestCase):
 
         self.use_blogger_fixture(data, switch_at_last_page)
         self.open_blogger()
-        self.page.locator('#bloggerList .tweet').first.wait_for()
+        self.page.locator('#bloggerList .tweet, #bloggerList .bl-streak-bar').first.wait_for()
         self.page.locator('#view-blogger .sub').evaluate('e => e.scrollTop = e.scrollHeight')
         foot = self.page.locator('#blFoot')
         foot.locator('.load-err').wait_for()
@@ -2576,13 +2595,13 @@ class SiteBrowserTests(unittest.TestCase):
         self.page.locator('#bloggerList .tweet').first.wait_for()
         with self.page.expect_request('**/data/id-index.json*'):
             self.page.evaluate("location.hash = '#/item/cna-world%3A69'")
-        self.page.locator('#platChips [data-plat=weibo]').click()
-        self.assertEqual(self.page.locator('#platChips .on').get_attribute('data-plat'), 'weibo')
+        self.click_blogger_platform('weibo')
+        self.assert_blogger_platform('weibo')
         held[0].fallback()
         self.page.wait_for_timeout(400)
         self.assertEqual(self.page.locator('#articleView.on').count(), 0, '换了筛选后，慢回来的正文不再打开')
         self.assertEqual(urlsplit(self.page.url).fragment, '')
-        self.assertEqual(self.page.locator('#platChips .on').get_attribute('data-plat'), 'weibo')
+        self.assert_blogger_platform('weibo')
 
     def test_blogger_empty_all_has_no_post_page_requests(self):
         data = self.blogger_fixture(x_count=0, weibo_count=0)
@@ -2599,7 +2618,7 @@ class SiteBrowserTests(unittest.TestCase):
         self.page.locator('.tabbar [data-view=blogger]').click()
         cards = self.page.locator('#bloggerList .tweet')
         cards.first.wait_for()
-        self.page.locator('#platChips [data-plat=weibo]').click()
+        self.click_blogger_platform('weibo')
         self.page.locator('#bloggerList .empty-plat').get_by_text('微博', exact=False).wait_for()
         self.assertEqual(cards.count(), 0)
 
@@ -2618,11 +2637,15 @@ class SiteBrowserTests(unittest.TestCase):
         self.open()
         self.page.locator('.tabbar [data-view=blogger]').click()
         self.page.wait_for_selector('#bloggerList [data-end=all]')
-        self.assertEqual(self.page.locator('#bloggerList .tweet').count(), 3)
-        self.page.locator('#platChips [data-plat=weibo]').click()
+        # 默认落「快刷」节奏 Tab（短社交），切「精读」可见长文；单平台切微博显示诚实空态
+        self.assertGreaterEqual(self.page.locator('#bloggerList .tweet').count(), 1)
+        self.page.locator('#btnBlFilter').click()
+        self.page.locator('#actSheet.on [data-filter-plat="weibo"]').wait_for(state='visible')
+        self.assertEqual(self.page.locator('#actSheet [data-filter-plat="zhihu"]').count(), 0)
+        self.page.locator('#actSheet [data-filter-plat="weibo"]').click()
+        self.page.wait_for_selector('#actSheet.on', state='detached')
         self.assertIn('还没有成功抓取过', self.page.locator('#bloggerList .empty-plat').inner_text())
-        self.assertEqual(self.page.locator('#platChips .on').get_attribute('data-plat'), 'weibo')
-        self.assertEqual(self.page.locator('#platChips [data-plat=zhihu]').count(), 0)
+        self.assert_blogger_platform('weibo')
 
     def test_v16_read_grey_font_sheets_and_no_red_ring(self):
         """2026-11-16 23:43 阿欢批 v16：读过变灰、详情字号可调、评论/分享底部半屏、博主 X 头像不加红圈"""
@@ -2657,16 +2680,18 @@ class SiteBrowserTests(unittest.TestCase):
         self.page.wait_for_selector('#app:not([aria-busy])')
         self.assertTrue(self.page.locator(f'.feed-row[data-id="{rid}"]').evaluate('e => e.classList.contains("read")'), '刷新后仍是已读')
         self.assertEqual(self.page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--rfs').trim()"), '22px', '字号记住')
-        # 博主：选中的 X 平台图标不加红圈
+        # 博主：筛选抽屉里选中的 X 平台图标不加红圈
         self.page.locator('.tabbar [data-view=blogger]').click()
-        x = self.page.locator('#platChips [data-plat=x]')
-        x.click()
+        self.page.locator('#btnBlFilter').click()
+        x = self.page.locator('#actSheet.on [data-filter-plat="x"]')
+        x.wait_for(state='visible')
         on = x.locator('.pl.plat-ico')
         ring = on.evaluate("e => { const s = getComputedStyle(e); return [s.borderTopWidth, s.borderTopStyle, s.outlineStyle, s.boxShadow]; }")
         self.assertTrue(ring[0] == '0px' or ring[1] == 'none', ring)
         self.assertEqual(ring[2], 'none', ring)
         self.assertNotIn('rgb(2', ring[3].replace('rgba(0, 0, 0', ''), ring)
-        self.assertEqual(self.page.locator('#platChips [data-plat=all]').inner_text().strip(), '全部')
+        self.assertEqual(self.page.locator('#actSheet [data-filter-plat="all"]').inner_text().strip(), '全部')
+        self.page.locator('#actSheet [data-act="x"]').click()
 
     def video_state(self):
         return self.page.evaluate('''() => { const v = document.querySelector('#zoomStage video'); if (!v) return null;
@@ -2766,7 +2791,10 @@ class SiteBrowserTests(unittest.TestCase):
         self.assertEqual(stray, [])
         self.assertGreater(self.page.locator('svg.ico').count(), 10)
         self.assertGreater(self.page.locator('svg.ch-ico').count(), 4)
-        self.assertGreater(self.page.locator('#platChips .pl').count(), 1)
+        self.page.locator('#btnBlFilter').click()
+        self.page.locator('#actSheet.on [data-filter-plat]').first.wait_for(state='visible')
+        self.assertGreater(self.page.locator('#actSheet [data-filter-plat] .pl').count(), 1)
+        self.page.locator('#actSheet [data-act="x"]').click()
         bad = self.page.evaluate("""() => [...document.querySelectorAll('svg.ico')]
             .filter(s => s.getAttribute('viewBox') !== '0 0 24 24'
                 || s.getAttribute('fill') !== 'none'

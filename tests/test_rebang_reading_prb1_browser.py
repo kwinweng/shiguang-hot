@@ -328,12 +328,15 @@ class ReadingPrB1BrowserTests(unittest.TestCase):
         page.wait_for_selector('#app:not([aria-busy])')
         return page
 
-    def _open_blogger_tab(self, page):
+    def _open_blogger_tab(self, page, rhythm='read'):
         btn = page.locator('.tabbar [data-view="blogger"]')
         if btn.is_visible():
             btn.click()
         else:
             page.locator('.desk-nav [data-desk-view="blogger"]').click()
+        page.wait_for_selector('#view-blogger.on #blRhythmTabs')
+        if rhythm != 'quick':
+            page.locator(f'#blRhythmTabs [data-rhythm="{rhythm}"]').click()
         page.wait_for_selector('#view-blogger.on #blRows .tweet')
 
     # 红队场景 1：博客全重叠隐藏顶部宫格 + 首图预取同源 + 详情灯箱 1/4 全文串联 + 不增 history
@@ -563,7 +566,7 @@ class ReadingPrB1BrowserTests(unittest.TestCase):
     # 红队场景 5：非博客平台隔离 + 列表卡片外层宫格灯箱零回归 + 详情精确去重串联
     def test_5_non_blog_isolation_and_list_card_lightbox_preserved(self):
         page = self._open(390)
-        self._open_blogger_tab(page)
+        self._open_blogger_tab(page, rhythm='quick')
         wb_card = page.locator('#blRows article[data-id="weibo-prb1:0"]')
         wb_card.scroll_into_view_if_needed()
         # 列表外层宫格仍为 3 图灯箱（1 / 3）

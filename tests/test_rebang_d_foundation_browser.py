@@ -149,22 +149,22 @@ class DFoundationBrowserTests(unittest.TestCase):
                 self.assertLessEqual(page.evaluate('document.documentElement.scrollWidth'), width)
 
     def test_selected_chip_inverts_platform_tile(self):
-        # 浅色下推特是黑色块，选中后芯片变黑，图标换成白色块；深色反过来
-        for scheme, normal, selected in (('light', 'rgb(20, 22, 26)', 'rgb(243, 245, 248)'), ('dark', 'rgb(243, 245, 248)', 'rgb(20, 22, 26)')):
+        # 平台筛选已迁移至筛选抽屉（废除重灰药丸 .bl-chip），检验抽屉内 7 平台色块颜色、单平台激活与头像角标
+        for scheme, normal in (('light', 'rgb(20, 22, 26)'), ('dark', 'rgb(243, 245, 248)')):
             with self.subTest(scheme=scheme):
                 page = self._open(390, scheme=scheme)
                 self._tab(page, 'blogger')
-                tile = page.locator('#platChips [data-plat=x] .pl')
+                page.locator('#btnBlFilter').click()
+                page.wait_for_selector('#actSheet.on [data-filter-plat="x"]')
+                tile = page.locator('#actSheet [data-filter-plat="x"] .pl')
                 self.assertEqual(tile.evaluate('e => getComputedStyle(e).backgroundColor'), normal)
                 self.assertEqual(tile.bounding_box()['width'], 20)
-                page.locator('#platChips [data-plat=x]').click()
-                page.wait_for_selector('#platChips [data-plat=x].on')
-                self.assertEqual(tile.evaluate('e => getComputedStyle(e).backgroundColor'), selected)
-                chip_bg = page.locator('#platChips [data-plat=x]').evaluate('e => getComputedStyle(e).backgroundColor')
-                self.assertNotEqual(chip_bg, selected, '色块和芯片底色分得开')
-                # 7 个平台芯片、头像角标都有图标
-                self.assertEqual(page.locator('#platChips .bl-chip .pl').count(), 7)
-                self.assertEqual(page.locator('#platChips [data-plat=all] .pl').count(), 0, '「全部」不带图标')
+                # 7 个平台按钮均有色块图标，「全部」使用线性图标无 .pl 色块
+                self.assertEqual(page.locator('#actSheet [data-filter-plat] .pl').count(), 7)
+                self.assertEqual(page.locator('#actSheet [data-filter-plat="all"] .pl').count(), 0)
+                page.locator('#actSheet [data-filter-plat="x"]').click()
+                page.wait_for_selector('#blActiveFilter:not([hidden])')
+                self.assertIn('推特', page.locator('#blActiveFilter').inner_text())
                 badge = page.locator('#blRows .ch-badge').first
                 self.assertEqual((badge.bounding_box()['width'], badge.evaluate('e => getComputedStyle(e).borderRadius')), (18, '50%'))
 
@@ -173,11 +173,14 @@ class DFoundationBrowserTests(unittest.TestCase):
                  'status': None, 'reason': None, 'last_ok_at': None, 'accounts': []}
         page = self._open(390, extra_platform=extra)
         self._tab(page, 'blogger')
-        chip = page.locator('#platChips [data-plat=mastodon]')
+        page.locator('#btnBlFilter').click()
+        chip = page.locator('#actSheet [data-filter-plat="mastodon"]')
+        chip.wait_for(state='visible')
         self.assertEqual(chip.inner_text().strip(), '长毛象')
         self.assertEqual(chip.locator('.pl, svg, img').count(), 0)
         chip.click()
-        page.wait_for_selector('#platChips [data-plat=mastodon].on')
+        page.wait_for_selector('#blActiveFilter:not([hidden])')
+        self.assertIn('长毛象', page.locator('#blActiveFilter').inner_text())
 
     def test_hot_tabs_have_platform_icons(self):
         for scheme in ('dark', 'light'):

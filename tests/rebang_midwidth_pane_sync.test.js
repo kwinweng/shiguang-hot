@@ -126,7 +126,7 @@ test('红队 5：app.css 中宽屏导轨三列、横滑条恢复、沉浸/折叠
   assert.match(block768, /\.rail-btn\{[^}]*min-width:44px;min-height:48px/);
   assert.match(block768, /\.app\.is-nav-collapsed \.mini-rail\{display:none\}/);
   assert.match(block768, /\.app\.is-immersive \.pane-nav,\.app\.is-immersive \.mini-rail/);
-  assert.doesNotMatch(block768, /\.ch-bar,#platChips\{display:none\}/, '768–1023px 不得隐藏 .ch-bar 与 #platChips');
+  assert.doesNotMatch(block768, /\.ch-bar\{display:none\}/, '768–1023px 不得隐藏 .ch-bar');
   assert.match(block768, /\.article-bar\{height:52px;padding:0 max\(16px,var\(--safe-right\)\) 0 16px\}/);
   assert.match(block768, /\.article-body\{padding:28px 36px 56px\}/);
 
@@ -134,5 +134,5 @@ test('红队 5：app.css 中宽屏导轨三列、横滑条恢复、沉浸/折叠
   assert.ok(m1024, '缺少 1024px 断点块');
   const block1024 = m1024[1];
   assert.match(block1024, /\.mini-rail\{display:none\}/, '桌面 ≥1024px 隐藏导轨');
-  assert.match(block1024, /\.ch-bar,#platChips\{display:none\}/, '桌面 ≥1024px 继续隐藏横滑条（使用左栏树）');
+  assert.match(block1024, /\.ch-bar\{display:none\}/, '桌面 ≥1024px 继续隐藏频道横滑条（使用左栏树）');
 });

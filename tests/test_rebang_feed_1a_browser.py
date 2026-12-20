@@ -360,6 +360,9 @@ class Feed1ABrowserTests(unittest.TestCase):
         else:
             page.locator('.tabbar [data-view="blogger"]').click()
         page.wait_for_selector('#blRows article[data-id="x-1a:tall-1"]')
+        # 展开同作者连续动态折叠条，确保所有多图样例卡可见以验收网格与单列布局
+        for btn in page.locator('#blRows [data-streak-toggle][aria-expanded="false"]').all():
+            btn.click()
 
     def test_single_column_centered_and_tall_image_capped_across_four_viewports(self):
         for w, h in ((1280, 800), (669, 840), (956, 440), (390, 844)):

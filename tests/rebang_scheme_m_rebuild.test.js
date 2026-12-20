@@ -64,7 +64,8 @@ test('差距 1 / 8：三栏工作台骨架与手机 5 项底栏，胶囊条在�
   assert.match(html, /<div id="channelRoot" class="feed-root"><nav class="chips ch-bar" id="chBar"/);
   assert.equal(count(html, /data-view="/g), 5);
   assert.doesNotMatch(css, /top:338px|top:14px;left:max/);
-  assert.match(css, /\.ch-bar,#platChips\{position:sticky;top:0/);
+  assert.match(css, /\.ch-bar\{position:sticky;top:0/);
+  assert.match(css, /\.bl-topbar\{position:sticky;top:0/);
   assert.match(css, /--top:44px/);
   assert.match(css, /@media \(max-width:767px\)\{\s*\.feed-root,\.sub,[^}]*scrollbar-width:none/, '手机端滚动条隐藏');
   assert.match(appJs, /dataset\.view === 'brief' && currentView\(\) !== 'brief'\) \{ openBrief\(\)/);

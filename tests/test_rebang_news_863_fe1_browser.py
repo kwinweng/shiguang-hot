@@ -369,13 +369,16 @@ class News863Fe1DesignBaseBrowserTests(unittest.TestCase):
                 page.locator('.tabbar button[data-view="blogger"]').click()
                 page.locator('#blRows .tweet.brow').first.wait_for(state='visible')
 
-                # 双端平台顺序统一走 orderBloggerPlatforms（尽管 JSON 刻意倒序）
-                chip_plats = page.evaluate("() => Array.from(document.querySelectorAll('#platChips [data-plat]'), e => e.dataset.plat)")
+                # 双端平台顺序统一走 orderBloggerPlatforms（筛选抽屉内校验，尽管 JSON 刻意倒序）
+                page.locator('#btnBlFilter').click()
+                page.locator('#actSheet.on [data-filter-plat]').first.wait_for(state='visible')
+                chip_plats = page.evaluate("() => Array.from(document.querySelectorAll('#actSheet [data-filter-plat]'), e => e.dataset.filterPlat)")
                 self.assertEqual(chip_plats, ['all', 'x', 'telegram', 'weibo', 'jike', 'wechat', 'youtube', 'blog'])
-
                 # 统计行诚实标示「已加载 X / 共 Y 条」
-                stat_txt = page.locator('#listStat').inner_text().strip()
+                stat_txt = page.locator('#actSheet .drawer-head small').inner_text().strip()
                 self.assertRegex(stat_txt, r'^已加载 \d+ / 共 \d+ 条 · \d+ 未读$')
+                page.locator('#actSheet [data-act="x"]').click()
+                page.wait_for_selector('#actSheet.on', state='detached')
 
                 # 动态卡取消 3 层尾巴，紧凑 1 行灰字互动，高度在合理紧凑范围
                 wb_card = page.locator('#blRows article[data-id="weibo-demo:wb-1"]')
@@ -407,7 +410,8 @@ class News863Fe1DesignBaseBrowserTests(unittest.TestCase):
                 self.assertEqual(short_card.locator('[data-inline-detail]').count(), 0)
 
                 # 切公众号单平台：去掉重复平台小字 + 同篇 3 个异 ID 合并为 1 条 + 1104 字文字墙截断 + 72×72 封面 + 阅读时长
-                page.locator('#platChips [data-plat="wechat"]').click()
+                page.locator('#btnBlFilter').click()
+                page.locator('#actSheet [data-filter-plat="wechat"]').click()
                 page.locator('#blRows article[data-id="wechat-mactalk:MP_WXS_A1"]').wait_for(state='visible')
                 self.assertEqual(page.locator('#blRows .tweet.brow').count(), 1, '同篇 3 个异 ID 必须前端去重为 1 条')
                 wx_card = page.locator('#blRows article[data-id="wechat-mactalk:MP_WXS_A1"]')
@@ -419,8 +423,9 @@ class News863Fe1DesignBaseBrowserTests(unittest.TestCase):
                 self.assertAlmostEqual(cover_box['height'], 72, delta=2)
                 self.assertRegex(wx_card.locator('.bl-read-time').inner_text().strip(), r'^约 \d+ 分钟$')
 
-                # 切油管单平台：16:9 视频卡 + 右下角 18:42 时长角标，列表与详情均不显示阅读时长
-                page.locator('#platChips [data-plat="youtube"]').click()
+                # 切油管单平台（自动落到看片网格）：16:9 视频格 + 右下角 18:42 时长角标，列表与详情均不显示阅读时长
+                page.locator('#btnBlFilter').click()
+                page.locator('#actSheet [data-filter-plat="youtube"]').click()
                 yt_card = page.locator('#blRows article[data-id="yt-karpathy:v1"]')
                 yt_card.wait_for(state='visible')
                 self.assertEqual(yt_card.get_attribute('data-card-kind'), 'video')
@@ -468,12 +473,14 @@ class News863Fe1DesignBaseBrowserTests(unittest.TestCase):
                 self.assertEqual(page.locator('#readerEmpty').get_attribute('data-empty-mode'), 'blogger')
                 self.assertFalse(page.locator('#readerGuideList').is_visible())
 
-                page.locator('#platChips [data-plat="youtube"]').click()
+                # 切看片 Tab：横屏四列 16:9 视频网格，顶栏仍压至 36px
+                self.assertLessEqual(page.locator('#blTopBar').bounding_box()['height'], 38)
+                page.locator('#blRhythmTabs [data-rhythm="video"]').click()
                 yt_card = page.locator('#blRows article[data-id="yt-karpathy:v1"]')
                 yt_card.wait_for(state='visible')
-                thumb_box = yt_card.locator('.bl-video-thumb .cell.is-vid').bounding_box()
-                self.assertAlmostEqual(thumb_box['width'], 160, delta=4)
-                self.assertAlmostEqual(thumb_box['height'], 90, delta=4)
+                thumb_box = yt_card.locator('.cell.is-vid').bounding_box()
+                self.assertGreater(thumb_box['width'], 140)
+                self.assertAlmostEqual(thumb_box['width'] / thumb_box['height'], 16 / 9, delta=0.12)
 
                 self.assertLessEqual(page.evaluate('document.documentElement.scrollWidth'), 844)
                 self.assertEqual(errors, [])

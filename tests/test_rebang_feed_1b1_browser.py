@@ -273,6 +273,9 @@ class Feed1B1BrowserTests(unittest.TestCase):
             btn.click()
         else:
             page.locator('.tabbar [data-view="blogger"]').click()
+        page.wait_for_selector('#view-blogger.on #blRows > *')
+        for toggle in page.locator('#blRows [data-streak-toggle][aria-expanded="false"]').all():
+            toggle.click()
         page.wait_for_selector('#blRows article[data-id="weibo-1560906700:pure-fwd"]')
         return ctx, page
 
