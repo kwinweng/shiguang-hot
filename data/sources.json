@@ -14667,7 +14667,7 @@
         {
           "category": "国际",
           "day": "2026-11-21",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-21 10:00",
           "id": "6ac2a21ae486e7b98531",
           "image": "",
@@ -51365,7 +51365,7 @@
         {
           "category": "国际",
           "day": "2026-11-21",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-21 01:00",
           "id": "eef586f39c7a065671f1",
           "image": "",
