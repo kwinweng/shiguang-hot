@@ -5014,8 +5014,40 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-20T12:02:33+08:00",
+      "last_update": "2026-12-20T13:00:19+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-20",
+          "hot": false,
+          "hour": "2026-12-20 13:00",
+          "id": "d0c42763c80e0ad6af3d",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33863",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "近日，ChatGPT在 X 平台发布推文，宣布扩展 Skydive 语音控制模式，在苹果 macOS 系统之外，现已支持微软 Windows 10以及Windows 11 系统。OpenAI 于 12 月 14 日推出 Skydive 电脑交互体验，在上线初期仅限于苹果 macOS 系统，用户用语音或文字下指令后，它就能在桌面上点击、输入和浏览，速度比 ChatGPT 原有的电脑操作功能快 10 倍以上。\n\nOpenAI此次还临时放宽限制：截至1月2日前，ChatGPT Plus和 Business Standard 套餐的订阅用户，每周可免费试用1小时。\n\n—— IT之家",
+          "text": "近日，ChatGPT在 X 平台发布推文，宣布扩展 Skydive 语音控制模式，在苹果 macOS 系统之外，现已支持微软 Windows 10以及Windows 11 系统。OpenAI 于 12 月 14 日推出 Skydive 电脑交互体验，在上线初期仅限于苹果 macOS 系统，用户用语音或文字下指令后，它就能在桌面上点击、输入和浏览，速度比 ChatGPT 原有的电脑操作功能快 10 倍以上。\n\nOpenAI此次还临时放宽限制：截至1月2日前，ChatGPT Plus和 Business Standard 套餐的订阅用户，每周可免费试用1小时。\n\n—— IT之家",
+          "time": "2026-12-20T13:00:19+08:00",
+          "title": "ChatGPT 语音控电脑功能 Skydive 登陆Windows",
+          "type": "telegram"
+        },
+        {
+          "category": "数码",
+          "day": "2026-12-20",
+          "hot": false,
+          "hour": "2026-12-20 12:00",
+          "id": "aec9992026e103df763b",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33862",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "评测机构Rtings在三星、海信、TCL和LG等多家品牌的电视固件中发现了自身名称，引发对电视厂商可能通过识别测试环境来作弊的质疑。Rtings通过解密固件与反向工程分析发现，LG电视在固件中植入了直方图探测器，专门识别Rtings视频抖动测试画面，从而调整图像处理参数。当Rtings更改测试画面的背景颜色后，LG的优化功能随即失效。\n\n对此，LG回应称，固件中包含的相关代码名是技术开发过程中评估反馈的记录，并非仅为在特定测试中获得优异结果而设计。\n\n—— The Verge",
+          "text": "评测机构Rtings在三星、海信、TCL和LG等多家品牌的电视固件中发现了自身名称，引发对电视厂商可能通过识别测试环境来作弊的质疑。Rtings通过解密固件与反向工程分析发现，LG电视在固件中植入了直方图探测器，专门识别Rtings视频抖动测试画面，从而调整图像处理参数。当Rtings更改测试画面的背景颜色后，LG的优化功能随即失效。\n\n对此，LG回应称，固件中包含的相关代码名是技术开发过程中评估反馈的记录，并非仅为在特定测试中获得优异结果而设计。\n\n—— The Verge",
+          "time": "2026-12-20T12:30:24+08:00",
+          "title": "测评网站Rtings发现LG电视固件中存在针对测试程序的识别代码",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-20",
@@ -30266,10 +30298,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 146,
+      "seven_day_count": 148,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 9,
+      "today_count": 11,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -33728,8 +33760,24 @@
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-20T09:25:05+08:00",
+      "last_update": "2026-12-20T12:05:11+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-20",
+          "hot": false,
+          "hour": "2026-12-20 12:00",
+          "id": "025862b9f88370cdcaec",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/498071",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "第18届中国经济年会（2026—2027）今天在北京举办。中央财办分管日常工作的副主任、中央农办主任韩文秀在年会上表示，要有序化解存量风险，有效防范增量风险，实现高质量发展和高水平安全良性互动。韩文秀介绍，要扎实有序化解地方政府债务风险，对地方政府隐性债务于2028年底之前清零、地方政府融资平台于2027年6月底之前退出都有明确的时间节点要求，要实施好一揽子化债方案，严防新增隐性债务、虚假化债、变相举债，建立健全政府债务管理长效机制。要针对地方政府融资平台退出后转型难的问题，优化完善相关的金融支持政策。（央视新闻）",
+          "text": "第18届中国经济年会（2026—2027）今天在北京举办。中央财办分管日常工作的副主任、中央农办主任韩文秀在年会上表示，要有序化解存量风险，有效防范增量风险，实现高质量发展和高水平安全良性互动。韩文秀介绍，要扎实有序化解地方政府债务风险，对地方政府隐性债务于2028年底之前清零、地方政府融资平台于2027年6月底之前退出都有明确的时间节点要求，要实施好一揽子化债方案，严防新增隐性债务、虚假化债、变相举债，建立健全政府债务管理长效机制。要针对地方政府融资平台退出后转型难的问题，优化完善相关的金融支持政策。（央视新闻）",
+          "time": "2026-12-20T12:05:11+08:00",
+          "title": "韩文秀：要扎实有序化解地方政府债务风险",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-20",
@@ -83860,10 +83908,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 260,
+      "seven_day_count": 261,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 9,
+      "today_count": 10,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
@@ -98498,7 +98546,7 @@
           "hot": false,
           "hour": "2026-12-06 12:00",
           "id": "5243c40146ea727d26bf",
-          "image": "media/freechinese/113799_1.webp",
+          "image": "",
           "link": "https://t.me/freechinese/113799",
           "source": "freechinese",
           "source_name": "FREE 中文",
@@ -126089,7 +126137,7 @@
         {
           "category": "科技",
           "day": "2026-11-20",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-20 12:00",
           "id": "3b38174167c7da903393",
           "image": "",
@@ -148292,7 +148340,7 @@
       "name": "看新闻 学英语 双语新闻",
       "seven_day_count": 34,
       "stale_hours": 24.0,
-      "status": "ok",
+      "status": "stale",
       "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/shuangyunews_rss"
@@ -148376,8 +148424,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-20T11:36:09+08:00",
+      "last_update": "2026-12-20T12:23:34+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-20",
+          "hot": false,
+          "hour": "2026-12-20 12:00",
+          "id": "720be0b68ef00fa85497",
+          "image": "",
+          "link": "https://t.me/zaihuapd/45894",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "彭博记者 Mark Gurman 在 Power On 中称，Siri 已在 iOS 27 实现个性化，但仍缺少主动代为操作的能力；苹果可能最早 2027 年让 Siri 朝智能体方向转变。 为此苹果也在改进内部流程：iOS 28 首个开发周期把常规的四周编码、四周整合，改为六周编码探索加两周收敛，给工程师更多时间创新。 9To5Mac 🌸 科技圈· 茶馆 · 投稿",
+          "text": "彭博记者 Mark Gurman 在 Power On 中称，Siri 已在 iOS 27 实现个性化，但仍缺少主动代为操作的能力；苹果可能最早 2027 年让 Siri 朝智能体方向转变。 为此苹果也在改进内部流程：iOS 28 首个开发周期把常规的四周编码、四周整合，改为六周编码探索加两周收敛，给工程师更多时间创新。 9To5Mac 🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-20T12:23:34+08:00",
+          "title": "🤖 苹果据称最快明年让 Siri 更像智能体 苹果据称最快明年推出更主动的 Siri，让它更像能替用户执行任务的智能体",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-20",
@@ -148429,7 +148493,7 @@
         {
           "category": "科技",
           "day": "2026-12-20",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-20 08:00",
           "id": "5477c11180d49c6f6141",
           "image": "media/zaihuapd/45890_1.webp",
@@ -172156,10 +172220,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 138,
+      "seven_day_count": 139,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 4,
+      "today_count": 5,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -187697,7 +187761,7 @@
         {
           "category": "科技",
           "day": "2026-11-20",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-20 18:00",
           "id": "fdd34697736b921f28f2",
           "image": "",
