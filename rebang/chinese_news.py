@@ -4,6 +4,7 @@ import json
 import re
 import unicodedata
 from copy import deepcopy
+from datetime import datetime, timedelta
 from functools import lru_cache
 from urllib.parse import urlsplit
 
@@ -1751,7 +1752,21 @@ def _clean_quote_meta(quote):
     return out
 
 
-def _resolve_blogger_quote(quote, *, has_comment):
+QUOTE_TRANSLATION_TIMEOUT = timedelta(hours=2)
+_TERMINAL_QUOTE_STATUSES = frozenset(('retry_exhausted', 'unavailable'))
+
+
+def _parse_aware_iso(value):
+    if not isinstance(value, str) or not value.strip():
+        return None
+    try:
+        moment = datetime.fromisoformat(value.strip().replace('Z', '+00:00'))
+    except (ValueError, OverflowError):
+        return None
+    return moment if moment.tzinfo is not None else None
+
+
+def _resolve_blogger_quote(quote, *, has_comment, fetched_at=None, published_at=None, now=None):
     """Resolve blogger.quote via the unified tri-state gate (zero untranslated English leaks)."""
     if not isinstance(quote, dict):
         return 'none', '', None
@@ -1782,7 +1797,16 @@ def _resolve_blogger_quote(quote, *, has_comment):
     if is_forward:
         return 'block_item', '', None
     if has_comment:
-        pub = {**meta, 'text': '', 'translation_pending': True}
+        terminal = quote.get('translation_status')
+        if terminal in _TERMINAL_QUOTE_STATUSES:
+            pub = {**meta, 'text': '', 'translation_status': terminal}
+            return 'unavailable_placeholder', '', pub
+        if now is not None and getattr(now, 'tzinfo', None) is not None:
+            wait_since = _parse_aware_iso(fetched_at) or _parse_aware_iso(published_at)
+            if wait_since is not None and (now - wait_since) > QUOTE_TRANSLATION_TIMEOUT:
+                pub = {**meta, 'text': '', 'translation_status': 'unavailable'}
+                return 'unavailable_placeholder', '', pub
+        pub = {**meta, 'text': '', 'translation_pending': True, 'translation_status': 'pending'}
         return 'pending_placeholder', '', pub
     return 'strip', '', None
 
@@ -1912,7 +1936,7 @@ def _complete_translation(item, tr, title, summary, source_body, source_summary,
     return (layout_text, layout) if usable(layout_text) else ('', [])
 
 
-def site_item(item):
+def site_item(item, *, now=None):
     """The one publication boundary: validate text, then serialize only the Chinese rendition."""
     if not isinstance(item, dict):
         return None
@@ -1964,7 +1988,13 @@ def site_item(item):
     raw_blogger = item.get('blogger') if item['kind'] == 'post' and isinstance(item.get('blogger'), dict) else None
     raw_bquote = raw_blogger.get('quote') if raw_blogger is not None else None
     has_blogger_comment = has_text(source_title) or has_text(source_summary) or has_body
-    bq_status, bq_text, bq_public = _resolve_blogger_quote(raw_bquote, has_comment=has_blogger_comment)
+    bq_status, bq_text, bq_public = _resolve_blogger_quote(
+        raw_bquote,
+        has_comment=has_blogger_comment,
+        fetched_at=item.get('fetched_at'),
+        published_at=item.get('published_at'),
+        now=now,
+    )
     if bq_status == 'block_item':
         return None
     bare_blogger_forward = isinstance(raw_bquote, dict) and raw_bquote.get('kind') == 'forward' and not has_body and not has_text(source_summary)

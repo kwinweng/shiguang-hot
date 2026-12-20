@@ -27,13 +27,17 @@ from pathlib import Path
 from urllib.parse import quote, urlsplit
 from xml.etree import ElementTree as ET
 
+from rebang.bloggers.common import dedupe_wechat_items, normalize_overlong_title
 from rebang.bloggers.subscriptions import policies, policy_for
 from rebang.chinese_news import orig_text_payload, public_bio, site_item
 from rebang.contract import schema
 from rebang.contract.finance_table import without_invalid_table_metadata
 from rebang.site import telegram
 from rebang.site.dedup import fold
-from rebang.site.health import _is_regular_file, build_health, latest_rows, telegram_collection_failed
+from rebang.site.health import (
+    WEIBO_FALLBACK_REASON, _is_regular_file, build_health, latest_rows,
+    telegram_collection_failed, weibo_recent_fallback_active,
+)
 from rebang.site.highlights import corroborated_ids
 from rebang.site.legacy_bbc import resolution as legacy_bbc_resolution
 
@@ -181,7 +185,7 @@ def _source_content(item):
     return {key: value for key, value in item.items() if key not in ('fetched_at', 'translated', 'translation')}
 
 
-def merge_items(envelopes, report, *, disputed_news=None, unverified_news=None, public_by_id=None):
+def merge_items(envelopes, report, *, disputed_news=None, unverified_news=None, public_by_id=None, now=None):
     """校验 + 合并去重。同 id 取 fetched_at 较新的。
     新闻：同链接的不同 id 全部保留（交给 rebang/site/dedup.fold 在频道内折叠，id-index、搜索都能找到每个 id）；
     旧「今日重点」新闻同频道同 url 已有对应条目时仍去重，兼容旧输入的 id-index 行为。
@@ -230,6 +234,10 @@ def merge_items(envelopes, report, *, disputed_news=None, unverified_news=None, 
                 if clean_blocks is not blocks:
                     item = {**item, 'blocks': clean_blocks}
                     converted.append(item)
+                normalized_post = normalize_overlong_title(item)
+                if normalized_post is not item:
+                    item = normalized_post
+                    converted.append(item)
             errors = schema.validate_item(item, f'{name}#{index}')
             if errors:
                 entry['dropped'] += 1
@@ -267,7 +275,7 @@ def merge_items(envelopes, report, *, disputed_news=None, unverified_news=None, 
     preview_policies = policies()
     # Only validated renditions take part in public URL deduplication.
     for item in [i for i in items if i['source_id'] != highlight_src] + [i for i in items if i['source_id'] == highlight_src]:
-        public = site_item(item)
+        public = site_item(item, now=now)
         if public is None and item['id'] in earlier:
             same_source = _source_content(item)
             previous = sorted(earlier[item['id']],
@@ -275,7 +283,7 @@ def merge_items(envelopes, report, *, disputed_news=None, unverified_news=None, 
             for old in previous:
                 if old.get('translated') is not True or _source_content(old) != same_source:
                     continue
-                public = site_item({**item, 'translated': True, 'translation': old['translation']})
+                public = site_item({**item, 'translated': True, 'translation': old['translation']}, now=now)
                 if public is not None:
                     break
         preview = policy_for(item, preview_policies)
@@ -296,6 +304,22 @@ def merge_items(envelopes, report, *, disputed_news=None, unverified_news=None, 
         if public is not None and public_by_id is not None:
             public_by_id[item['id']] = public
         out.append(item)
+    # Historical WeChat snapshots (WeChat2RSS __biz=... + WeRead MP_WXS_...) deduplicate by
+    # same account + normalized title + 24h window, preferring the copy carrying full blocks.
+    publishable_wechat = [
+        item for item in out
+        if item.get('kind') == 'post'
+        and (item.get('blogger') or {}).get('platform') == 'wechat'
+        and (public_by_id is None or item['id'] in public_by_id)
+    ]
+    if len(publishable_wechat) > 1:
+        kept_wechat_ids = {item['id'] for item in dedupe_wechat_items(publishable_wechat)}
+        dropped_wechat_ids = {item['id'] for item in publishable_wechat} - kept_wechat_ids
+        if dropped_wechat_ids:
+            out = [item for item in out if item['id'] not in dropped_wechat_ids]
+            if public_by_id is not None:
+                for ident in dropped_wechat_ids:
+                    public_by_id.pop(ident, None)
     return sorted(sorted(out, key=lambda i: str(i.get('id') or '')), key=_sort_key, reverse=True)
 
 
@@ -395,7 +419,7 @@ def _telegram_platform_status(envelopes):
             'accounts': accounts}
 
 
-def build_bloggers(posts, status=None, preview=BLOGGER_PREVIEW, *, telegram_profiles=None):
+def build_bloggers(posts, status=None, preview=BLOGGER_PREVIEW, *, telegram_profiles=None, now=None):
     """status：bloggers 生产者信封里的 platforms[]（每平台/每人 status、reason），有就并进来给前端显示真实空状态。
     返回 (bloggers.json 内容, 分页 {(平台, key): [帖子…]})。bloggers.json 只带每平台、每人最新 preview 条。"""
     status = {p.get('id'): p for p in (status or []) if isinstance(p, dict)}
@@ -405,6 +429,7 @@ def build_bloggers(posts, status=None, preview=BLOGGER_PREVIEW, *, telegram_prof
         mine = [p for p in posts if p['blogger']['platform'] == platform['id']]
         got = status.get(platform['id'], {})
         acc_status = {a.get('handle'): a for a in got.get('accounts') or [] if isinstance(a, dict)}
+        weibo_fb = platform['id'] == 'weibo' and weibo_recent_fallback_active(got, mine, now)
         pages[(platform['id'], 'all')] = mine
         keep.update(p['id'] for p in mine[:preview])
         accounts = []
@@ -420,16 +445,29 @@ def build_bloggers(posts, status=None, preview=BLOGGER_PREVIEW, *, telegram_prof
                     extra['avatar'] = prof['avatar']
                 if prof.get('bio'):
                     extra['bio'] = prof['bio']
-            accounts.append({**{k: a[k] for k in ('handle', 'name', 'home') if k in a}, 'key': key, 'total': len(theirs),
-                             **extra,
-                             **{k: acc_status[a['handle']][k] for k in ('status', 'count', 'error', 'reason', 'last_ok_at')
-                                if k in acc_status.get(a['handle'], {})}})
-        platforms.append({
+            acc_obs = acc_status.get(a['handle'], {})
+            acc_entry = {**{k: a[k] for k in ('handle', 'name', 'home') if k in a}, 'key': key, 'total': len(theirs),
+                         **extra,
+                         **{k: acc_obs[k] for k in ('status', 'count', 'error', 'reason', 'last_ok_at')
+                            if k in acc_obs}}
+            if weibo_fb and acc_obs.get('status') == 'login_expired' and acc_obs.get('fallback') == 'rsshub':
+                acc_entry['reason'] = WEIBO_FALLBACK_REASON
+                acc_entry['fallback'] = 'rsshub'
+            accounts.append(acc_entry)
+        plat_entry = {
             'id': platform['id'], 'name': platform['name'], 'login': bool(platform.get('login')),
             'icon': f'icons/{platform["id"]}.svg',
             'connected': bool(mine), 'count': len(mine), 'status': got.get('status') or ('ok' if mine else None),
-            'reason': got.get('reason'), 'last_ok_at': got.get('last_ok_at'), 'accounts': accounts,
-        })
+            'reason': WEIBO_FALLBACK_REASON if weibo_fb else got.get('reason'),
+            # When RSSHub fallback has delivered posts within 24h, omit stale cookie last_ok_at on
+            # the public blogger chip payload so the UI does not show contradictory 「停更于 MM-DD」
+            # while health.json retains status='login_expired' + issue_since for BI alerting.
+            'last_ok_at': None if weibo_fb else got.get('last_ok_at'),
+            'accounts': accounts,
+        }
+        if weibo_fb:
+            plat_entry['fallback'] = 'rsshub'
+        platforms.append(plat_entry)
     return ({'schema': 'rebang.site-bloggers/1', 'preview': preview, 'platforms': platforms,
              'items': [p for p in posts if p['id'] in keep]}, pages)
 
@@ -821,7 +859,7 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
     disputed_news, unverified_news = set(), set()
     public_by_id = {}
     items = merge_items(envelopes, report, disputed_news=disputed_news, unverified_news=unverified_news,
-                        public_by_id=public_by_id)
+                        public_by_id=public_by_id, now=now)
     tmp = out.parent / f'{out.name}.tmp-{os.getpid()}'
     if tmp.exists():
         shutil.rmtree(tmp)
@@ -941,7 +979,7 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
     report['media_copied'] += tg_avatar_copied
     # merge_items 已排好全局顺序。只给公开博主副本加序号，不改采集/归档条目。
     feed_posts = [dict(post, feed_order=i) for i, post in enumerate(posts)]
-    bloggers, blogger_pages = build_bloggers(feed_posts, blogger_status, telegram_profiles=tg_profiles)
+    bloggers, blogger_pages = build_bloggers(feed_posts, blogger_status, telegram_profiles=tg_profiles, now=now)
     blogger_page_entries = []
     for (platform_id, key), mine in blogger_pages.items():
         for page in paginate(mine):

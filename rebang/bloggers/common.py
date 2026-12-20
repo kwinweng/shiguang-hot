@@ -2,7 +2,7 @@
 import hashlib
 import math
 import re
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from urllib.parse import urljoin, urlsplit
 from zoneinfo import ZoneInfo
@@ -12,8 +12,15 @@ from bs4 import BeautifulSoup
 BJT = ZoneInfo('Asia/Shanghai')
 SUMMARY_CHARS = 200
 BODY_CHARS = 20000
+MAX_TITLE_CHARS = 120
+TITLE_EXTRACT_CHARS = 80
+WECHAT_DEDUP_WINDOW = timedelta(hours=24)
+QUOTE_REPAIR_SUFFIX = '-x-quote-repair'
 _CJK = re.compile(r'[\u3400-\u9fff\uf900-\ufaff]')
 _LATIN = re.compile(r'[A-Za-z]')
+_ZERO_WIDTH = re.compile(r'[\u200b\u200c\u200d\ufeff]')
+_SENTENCE_END = re.compile(r'(?:[。！？!?；;]|\.(?=\s|$))')
+_CLAUSE_END = re.compile(r'[，,：:—–\-、]')
 
 
 def now_bjt():
@@ -254,19 +261,56 @@ def quote_translation_input(quote):
 
     Shares the exact tri-state gate with chinese_news and uses BODY_CHARS clipping so
     translate_quote() and _backfill_cached_translation() always hit the same cache key.
+    An existing text_zh only satisfies the quote when it passes public_text(); otherwise
+    the quote remains eligible for bounded repair/resolution.
     """
     if not isinstance(quote, dict):
         return None, None
     raw = quote.get('text')
-    if not isinstance(raw, str) or not raw.strip() or quote.get('text_zh'):
+    if not isinstance(raw, str) or not raw.strip():
+        return None, None
+    from rebang.chinese_news import public_text, text_gate_state
+    existing_zh = quote.get('text_zh')
+    if isinstance(existing_zh, str) and existing_zh.strip() and public_text(existing_zh):
         return None, None
     text = clip(raw, BODY_CHARS)
-    from rebang.chinese_news import text_gate_state
     if text_gate_state(text, strict=True) != 'translate':
         return None, None
     lang = detect_lang(text)
     src_lang = 'mul' if lang.startswith('zh') else lang
     return text, src_lang
+
+
+def resolve_cached_quote_translation(quote, cache):
+    """Read-only lookup for blogger.quote / blogger.reply_to against cache + 1-shot repair slot.
+
+    Returns one of:
+      (None, None)                  — quote does not need translation (already valid Chinese / passthrough)
+      ('ready', zh_text)            — valid public_text() Chinese translation found in primary or repair slot
+      ('retry_exhausted', None)     — primary and 1-shot repair both exist in cache yet fail public_text()
+      ('needs_repair', (text, lang))— primary hit failed public_text(); repair slot not yet cached
+      ('needs_primary', (text, lang))— no primary hit in cache yet
+    """
+    if cache is None:
+        return None, None
+    q_text, q_lang = quote_translation_input(quote)
+    if not q_text:
+        return None, None
+    from rebang.chinese_news import public_text
+    primary = cache.get(q_text, q_lang)
+    if primary:
+        zh = primary['zh'].strip()
+        if public_text(zh):
+            return 'ready', zh
+        repair_lang = f'{q_lang}{QUOTE_REPAIR_SUFFIX}'
+        repair = cache.get(q_text, repair_lang)
+        if repair:
+            r_zh = repair['zh'].strip()
+            if public_text(r_zh):
+                return 'ready', r_zh
+            return 'retry_exhausted', None
+        return 'needs_repair', (q_text, repair_lang)
+    return 'needs_primary', (q_text, q_lang)
 
 
 def translate_quote(item, translator):
@@ -280,6 +324,18 @@ def translate_quote(item, translator):
 
 
 def _translate_ref(quote, translator):
+    if getattr(translator, 'engine', None) == 'cache' and getattr(translator, 'cache', None) is not None:
+        state, payload = resolve_cached_quote_translation(quote, translator.cache)
+        if state == 'ready':
+            quote['text_zh'] = payload
+            quote.pop('translation_status', None)
+        elif state == 'retry_exhausted':
+            quote.pop('text_zh', None)
+            quote['translation_status'] = 'retry_exhausted'
+        elif state in ('needs_primary', 'needs_repair'):
+            q_text, q_lang = payload
+            translator.cache.want(q_text, q_lang, kind='quote')
+        return
     text, src_lang = quote_translation_input(quote)
     if not text:
         return
@@ -291,7 +347,11 @@ def _translate_ref(quote, translator):
         return
     texts, _engine = result
     if texts and isinstance(texts[0], str) and texts[0].strip():
-        quote['text_zh'] = texts[0].strip()
+        zh = texts[0].strip()
+        quote['text_zh'] = zh
+        from rebang.chinese_news import public_text
+        if public_text(zh):
+            quote.pop('translation_status', None)
 
 
 def comment_translation_input(comment):
@@ -745,3 +805,184 @@ def blocks_text(blocks):
         elif b['type'] in ('ul', 'ol'):
             out.extend(('• ' if b['type'] == 'ul' else f'{i}. ') + t for i, t in enumerate(b['items'], 1))
     return '\n\n'.join(out)
+
+
+def extract_short_title(text, *, max_chars=TITLE_EXTRACT_CHARS):
+    """Extract a clean headline (<= max_chars) from an overlong title using first line / first sentence."""
+    if not isinstance(text, str):
+        return ''
+    cleaned = text.replace('\r', '').replace('\xa0', ' ')
+    first_line = ''
+    for raw_line in cleaned.split('\n'):
+        line = re.sub(r'[ \t]+', ' ', raw_line).strip()
+        if line:
+            first_line = line
+            break
+    if not first_line:
+        return ''
+    if len(first_line) <= max_chars:
+        return first_line
+    window = first_line[:max_chars]
+    min_sentence = min(8, max_chars // 4)
+    for match in _SENTENCE_END.finditer(window):
+        end = match.end()
+        if end >= min_sentence:
+            cand = window[:end].rstrip('；; ').strip()
+            if cand:
+                return cand
+    # Fallback to clause punctuation in the latter half of the window.
+    clause_min = max(min_sentence, max_chars // 2)
+    last_clause = None
+    for match in _CLAUSE_END.finditer(window[:max_chars - 1]):
+        if match.start() >= clause_min:
+            last_clause = match.start()
+    if last_clause is not None:
+        return window[:last_clause].rstrip() + '…'
+    # Word-boundary fallback for Latin/spaced text; otherwise character clip.
+    cut = first_line[:max_chars - 1]
+    space = cut.rfind(' ')
+    if space >= clause_min:
+        cut = cut[:space]
+    return cut.rstrip() + '…'
+
+
+def _compact_ws(text):
+    return re.sub(r'\s+', '', _ZERO_WIDTH.sub('', str(text or '')))
+
+
+def normalize_overlong_title(item, *, max_title_chars=MAX_TITLE_CHARS, target_chars=TITLE_EXTRACT_CHARS):
+    """Guard against full-body-in-title posts (e.g. WeChat image-text posts > 120 chars).
+
+    Short titles (<= max_title_chars) are returned untouched (same object). Overlong titles
+    extract a <= target_chars headline and preserve the full original text in body/summary/blocks.
+    """
+    if not isinstance(item, dict) or item.get('kind') != 'post':
+        return item
+    raw_title = item.get('title')
+    title_overlong = isinstance(raw_title, str) and len(raw_title.strip()) > max_title_chars
+    tr = item.get('translation') if item.get('translated') is True and isinstance(item.get('translation'), dict) else None
+    tr_title = tr.get('title') if tr else None
+    tr_overlong = isinstance(tr_title, str) and len(tr_title.strip()) > max_title_chars
+    if not title_overlong and not tr_overlong:
+        return item
+
+    out = dict(item)
+    if title_overlong:
+        full_title = normalize_text(raw_title)
+        short_title = extract_short_title(full_title, max_chars=target_chars)
+        out['title'] = short_title
+        norm_full = _compact_ws(full_title)
+        old_body = item.get('body') if isinstance(item.get('body'), str) else ''
+        norm_body = _compact_ws(old_body)
+        if not norm_body or norm_body in norm_full:
+            new_body = clip(full_title, BODY_CHARS)
+        elif norm_full in norm_body:
+            new_body = old_body
+        else:
+            new_body = clip(f'{full_title}\n\n{old_body.strip()}', BODY_CHARS)
+        out['body'] = new_body
+        out['summary'] = summary_of(new_body)
+
+        old_blocks = item.get('blocks')
+        if isinstance(old_blocks, list) and old_blocks:
+            norm_blocks = _compact_ws(blocks_text(old_blocks))
+            if norm_full not in norm_blocks:
+                title_blocks = [
+                    {'type': 'p', 'text': para}
+                    for para in (line.strip() for line in full_title.split('\n'))
+                    if para
+                ]
+                out['blocks'] = (title_blocks + list(old_blocks))[:MAX_BLOCKS]
+
+    if tr_overlong:
+        full_tr = normalize_text(tr_title)
+        new_tr = dict(tr)
+        new_tr['title'] = extract_short_title(full_tr, max_chars=target_chars)
+        norm_tr = _compact_ws(full_tr)
+        old_tr_body = tr.get('body') if isinstance(tr.get('body'), str) else ''
+        norm_tr_body = _compact_ws(old_tr_body)
+        if not norm_tr_body or norm_tr_body in norm_tr:
+            new_tr['body'] = clip(full_tr, BODY_CHARS)
+        elif norm_tr not in norm_tr_body:
+            new_tr['body'] = clip(f'{full_tr}\n\n{old_tr_body.strip()}', BODY_CHARS)
+        new_tr['summary'] = summary_of(new_tr.get('body') or full_tr)
+        out['translation'] = new_tr
+    elif title_overlong and tr is not None and not tr.get('body') and isinstance(tr_title, str) and tr_title.strip():
+        new_tr = dict(tr)
+        new_tr['body'] = tr_title.strip()
+        if not new_tr.get('summary'):
+            new_tr['summary'] = summary_of(new_tr['body'])
+        out['translation'] = new_tr
+    return out
+
+
+def _wechat_norm_title(title):
+    if not isinstance(title, str):
+        return ''
+    cleaned = _ZERO_WIDTH.sub('', title).replace('\xa0', ' ').replace('\u3000', ' ')
+    cleaned = normalize_text(cleaned)
+    if not cleaned:
+        return ''
+    if len(cleaned) > MAX_TITLE_CHARS:
+        cleaned = extract_short_title(cleaned, max_chars=TITLE_EXTRACT_CHARS)
+    return re.sub(r'\s+', ' ', cleaned).strip().casefold()
+
+
+def _wechat_item_rank(item):
+    """Higher tuple wins when deduplicating same-account WeChat articles across WeChat2RSS & WeRead."""
+    blocks = item.get('blocks')
+    has_blocks = int(isinstance(blocks, list) and len(blocks) > 0)
+    b_text_len = len(blocks_text(blocks).strip()) if has_blocks else 0
+    b_count = len(blocks) if has_blocks else 0
+    body_len = len((item.get('body') or '').strip())
+    has_local = int(
+        bool(item.get('image_local'))
+        or any(isinstance(b, dict) and bool(b.get('local')) for b in (blocks or ()))
+    )
+    has_image = int(bool(item.get('image')))
+    blogger = item.get('blogger') if isinstance(item.get('blogger'), dict) else {}
+    matches_name = int(bool(item.get('source_name')) and blogger.get('display_name') == item.get('source_name'))
+    fetched = parse_time(item.get('fetched_at'))
+    fetched_ts = fetched.timestamp() if fetched is not None else float('-inf')
+    return (has_blocks, b_text_len, b_count, body_len, has_local, has_image, matches_name, fetched_ts, str(item.get('id') or ''))
+
+
+def dedupe_wechat_items(items, *, window=WECHAT_DEDUP_WINDOW):
+    """Deduplicate same-account WeChat articles sharing normalized title within `window`.
+
+    Resolves WeChat2RSS (__biz=...) vs WeRead (MP_WXS_...) multi-ID/URL duplicates while
+    strictly preserving distinct articles, cross-account articles, and articles outside `window`.
+    Always prefers the copy carrying full-text `blocks`, independent of input order.
+    """
+    if not items:
+        return []
+    buckets = {}
+    passthrough_indices = set()
+    for idx, item in enumerate(items):
+        blogger = item.get('blogger') if isinstance(item, dict) else None
+        is_wechat = item.get('kind') == 'post' and isinstance(blogger, dict) and blogger.get('platform') == 'wechat'
+        if not is_wechat:
+            passthrough_indices.add(idx)
+            continue
+        sid = item.get('source_id') or f'wechat-{blogger.get("handle") or ""}'
+        ntitle = _wechat_norm_title(item.get('title'))
+        when = parse_time(item.get('published_at'))
+        if not ntitle or when is None:
+            passthrough_indices.add(idx)
+            continue
+        buckets.setdefault((sid, ntitle), []).append((when, str(item.get('id') or ''), idx, item))
+
+    keep_indices = set(passthrough_indices)
+    for entries in buckets.values():
+        entries.sort(key=lambda row: (row[0], row[1]))
+        clusters = []
+        for entry in entries:
+            when = entry[0]
+            if clusters and when - clusters[-1][0][0] <= window:
+                clusters[-1].append(entry)
+            else:
+                clusters.append([entry])
+        for cluster in clusters:
+            winner = max(cluster, key=lambda row: _wechat_item_rank(row[3]))
+            keep_indices.add(winner[2])
+    return [item for idx, item in enumerate(items) if idx in keep_indices]
