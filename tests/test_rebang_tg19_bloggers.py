@@ -372,19 +372,21 @@ class TelegramBloggerBrowserTests(unittest.TestCase):
     def test_telegram_chip_dropdown_labels_profile_bio_and_detail(self):
         page = self._new_page(390, 844)
         page.locator('.tabbar button[data-view="blogger"]').click()
-        page.wait_for_selector('#platChips .bl-chip[data-plat="telegram"]')
+        page.wait_for_selector('#btnBlFilter')
+        page.locator('#btnBlFilter').click()
+        page.wait_for_selector('#actSheet.on [data-filter-plat="telegram"]')
 
-        # 1. 顶部筛选胶囊与下拉菜单均有「电报」+ 电报平台色块，且纯中文无英文（04-chinese-labels）
-        tg_chip = page.locator('#platChips .bl-chip[data-plat="telegram"]')
+        # 1. 筛选抽屉有「电报」+ 电报平台色块，且纯中文无英文（04-chinese-labels）
+        tg_chip = page.locator('#actSheet [data-filter-plat="telegram"]')
         self.assertEqual(tg_chip.inner_text().strip(), '电报')
         self.assertEqual(tg_chip.locator('.pl.plat-ico').get_attribute('data-pl'), 'telegram')
         self.assertEqual(tg_chip.locator('.pl.plat-ico').get_attribute('aria-hidden'), 'true')
 
-        labels = page.evaluate("() => Array.from(document.querySelectorAll('#platChips .bl-chip, #blRows .bl-platform'), n => n.textContent.trim())")
+        labels = page.evaluate("() => Array.from(document.querySelectorAll('#actSheet [data-filter-plat] .bl-f-name, #blRows .bl-platform'), n => n.textContent.trim())")
         self.assertIn('电报', labels)
         self.assertTrue(all(not re.search(r'[A-Za-z]', label) for label in labels), labels)
 
-        tg_chip.click()   # 2026-12-10：标题下拉去掉，直接点平台芯片
+        tg_chip.click()   # 通过平台筛选抽屉切电报单平台视图
 
         # 2. 卡片样式分流：普通帖走呼吸卡，引用帖走保护布局；简介不出现在列表卡片上
         ordinary = page.locator('#blRows article[data-id="tnews365:101"]')

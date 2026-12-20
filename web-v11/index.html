@@ -133,9 +133,24 @@
     <div class="preview-note" id="previewNote" hidden><span></span><button type="button" aria-label="关闭说明"><svg class="ico ico-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
     <div class="views">
       <section class="view on" id="view-channels"><div id="channelRoot" class="feed-root"><nav class="chips ch-bar" id="chBar" aria-label="频道切换"></nav><nav class="chips ch-group-bar" id="chGroupBar" role="group" aria-label="分组筛选" hidden></nav></div></section>
-      <section class="view" id="view-blogger">
-        <div class="sub">
-          <div class="chips" id="platChips" role="group" aria-label="平台筛选"></div>
+      <section class="view" id="view-blogger" data-rhythm="quick">
+        <div class="sub" id="blSub">
+          <header class="bl-topbar" id="blTopBar">
+            <div class="bl-topbar-l">
+              <button type="button" class="icon-btn bl-nav-btn" id="btnBlExpandNav" aria-label="打开导航侧栏" title="打开导航侧栏"><svg class="ico ico-panelOpen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/></svg></button>
+              <div class="bl-rhythm-tabs" id="blRhythmTabs" role="tablist" aria-label="博主阅读节奏">
+                <button type="button" class="bl-rtab active" data-rhythm="quick" role="tab" aria-selected="true">快刷</button>
+                <button type="button" class="bl-rtab" data-rhythm="read" role="tab" aria-selected="false">精读</button>
+                <button type="button" class="bl-rtab" data-rhythm="video" role="tab" aria-selected="false">看片</button>
+              </div>
+            </div>
+            <div class="bl-topbar-r">
+              <button type="button" class="bl-active-filter" id="blActiveFilter" data-bl-clear-plat hidden></button>
+              <button type="button" class="icon-btn bl-filter-btn" id="btnBlFilter" aria-label="平台与内容筛选" aria-haspopup="dialog" aria-expanded="false" title="筛选"><svg class="ico ico-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg><span class="bl-filter-dot" id="blFilterDot" hidden aria-hidden="true"></span></button>
+              <button type="button" class="icon-btn bl-search-btn" id="btnBlSearch" aria-label="搜索与最近看过" title="搜索"><svg class="ico ico-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
+            </div>
+          </header>
+          <div id="blQueueHost"></div>
           <header id="blProfile" hidden></header>
           <div id="bloggerList"><div id="blRows"></div><div class="bl-foot" id="blFoot"></div></div>
         </div>

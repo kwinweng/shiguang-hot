@@ -248,6 +248,8 @@ class ReadingPrB3BrowserTests(unittest.TestCase):
             btn.click()
         else:
             page.locator('.desk-nav [data-desk-view="blogger"]').click()
+        page.wait_for_selector('#view-blogger.on #blRhythmTabs')
+        page.locator('#blRhythmTabs [data-rhythm="read"]').click()
         page.wait_for_selector('#view-blogger.on #blRows .tweet')
 
     def _first_visible_block_info(self, page):
@@ -271,18 +273,18 @@ class ReadingPrB3BrowserTests(unittest.TestCase):
         }''')
 
     def _scroll_to_block(self, page, block_idx: int, extra_offset: int = 0):
-        page.evaluate(
-            '''([idx, extra]) => {
-              const body = document.querySelector('#articleBody');
-              const blocks = [...body.querySelectorAll('[data-blocks] > *')].filter(el => !el.closest('.art-orig, .orig, .quote'));
-              const target = blocks[idx];
-              const bodyR = body.getBoundingClientRect();
-              const r = target.getBoundingClientRect();
-              body.scrollTop = Math.max(0, Math.round(body.scrollTop + (r.top - bodyR.top) + extra));
-              body.dispatchEvent(new Event('scroll'));
-            }''',
-            [block_idx, extra_offset],
-        )
+        align_js = '''([idx, extra]) => {
+          const body = document.querySelector('#articleBody');
+          const blocks = [...body.querySelectorAll('[data-blocks] > *')].filter(el => !el.closest('.art-orig, .orig, .quote'));
+          const target = blocks[idx];
+          const bodyR = body.getBoundingClientRect();
+          const r = target.getBoundingClientRect();
+          body.scrollTop = Math.max(0, Math.round(body.scrollTop + (r.top - bodyR.top) + extra));
+          body.dispatchEvent(new Event('scroll'));
+        }'''
+        page.evaluate(align_js, [block_idx, extra_offset])
+        page.wait_for_timeout(80)
+        page.evaluate(align_js, [block_idx, extra_offset])
         page.wait_for_timeout(60)
 
     def _read_store(self, page):

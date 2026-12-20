@@ -740,9 +740,10 @@ class ReadingPrABrowserTests(unittest.TestCase):
             page.locator('#btnBack').click()
             page.locator('#articleView').wait_for(state='hidden')
 
-        # 切到博主，检查 blog preview_url || url 与 blog 纯 b-img
+        # 切到博主精读，检查 blog preview_url || url 与 blog 纯 b-img
         page.locator('.tabbar [data-view="blogger"]').click()
         page.wait_for_selector('#view-blogger.on')
+        page.locator('#blRhythmTabs [data-rhythm="read"]').click()
         for item_id, title in (('blog-synth:0', '博主长文零'), ('blog-synth:1', '博主长文一')):
             page.locator('#blRows .b-title', has_text=title).click()
             page.wait_for_selector('#articleView.on')

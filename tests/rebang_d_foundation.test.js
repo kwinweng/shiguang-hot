@@ -106,8 +106,7 @@ test('平台图标：10 个平台的配色与 platform-icons.json 一致，图�
   const mono = L.platformIcon('baidu', 14, 'mono');
   assert.match(mono, /^<span class="pl pl-mono" data-pl="baidu" style="width:14px;height:14px" aria-hidden="true"><svg [^>]*style="width:100%;height:100%">/);
   assert.doesNotMatch(mono, /#[0-9A-F]{6}/i);
-  assert.match(css, /\.bl-chip\.on \.pl\{background:var\(--pl-db\);color:var\(--pl-df\)\}/);
-  assert.match(css, /html\[data-theme="dark"\] \.bl-chip\.on \.pl\{background:var\(--pl-lb\);color:var\(--pl-lf\)\}/);
+  assert.doesNotMatch(css, /\.bl-chip\b/, '博主页已废除重灰平台药丸 .bl-chip，改走筛选抽屉');
   assert.match(css, /\.pl-tile\{border-radius:28%\}/);
 });
 

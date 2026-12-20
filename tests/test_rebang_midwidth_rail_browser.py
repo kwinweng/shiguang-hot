@@ -223,10 +223,10 @@ class MidwidthRailAndPaneSyncBrowserTests(unittest.TestCase):
                 self.assertEqual(rail.locator('[data-rail-view="channels"]').get_attribute('aria-current'), 'false')
                 self.assertLessEqual(page.evaluate('document.documentElement.scrollWidth'), width)
 
-                # 一键切博主：#platChips 恢复可见，导轨高亮同步，整页 0 横向溢出
+                # 一键切博主：44px 三节奏顶栏可见，导轨高亮同步，整页 0 横向溢出
                 rail.locator('[data-rail-view="blogger"]').click()
-                page.locator('#platChips .bl-chip').first.wait_for(state='visible')
-                self.assertTrue(page.locator('#platChips').is_visible())
+                page.locator('#blRhythmTabs .bl-rtab').first.wait_for(state='visible')
+                self.assertTrue(page.locator('#blTopBar').is_visible())
                 self.assertEqual(rail.locator('[data-rail-view="blogger"]').get_attribute('aria-current'), 'page')
                 self.assertEqual(rail.locator('[data-rail-view="channels"]').get_attribute('aria-current'), 'false')
                 self.assertLessEqual(page.evaluate('document.documentElement.scrollWidth'), width)
@@ -254,8 +254,10 @@ class MidwidthRailAndPaneSyncBrowserTests(unittest.TestCase):
                 first_blogger_row = page.locator('#blRows .tweet.brow').first
                 self.assertTrue(first_blogger_row.evaluate('el => el.classList.contains("unread")'))
 
-                # 点开博主帖后切回资讯：旧博主帖立刻清回 .reader-empty
-                first_blogger_row.click()
+                # 点开博主精读长帖后切回资讯：旧博主帖立刻清回 .reader-empty
+                page.locator('#blRhythmTabs [data-rhythm="read"]').click()
+                page.locator('#blRows .tweet.brow').first.wait_for(state='visible')
+                page.locator('#blRows .tweet.brow').first.click()
                 page.locator('#articleView.on').wait_for()
                 news_nav = '#miniRail [data-rail-view="channels"]' if width < 1024 else '.desk-nav [data-desk-view="channels"]'
                 page.locator(news_nav).click()
@@ -288,20 +290,23 @@ class MidwidthRailAndPaneSyncBrowserTests(unittest.TestCase):
         self.assertFalse(page.locator('#articleView').evaluate('el => el.classList.contains("on")'))
         self.assertTrue(page.locator('#readerEmpty').is_visible())
 
-        # 2) 跨博主平台：推特 → 电报
+        # 2) 跨博主平台：推特 → 电报（通过平台筛选抽屉切换）
         page.locator('#miniRail [data-rail-view="blogger"]').click()
-        page.locator('#platChips [data-plat="x"]').wait_for(state='visible')
-        page.locator('#platChips [data-plat="x"]').click()
+        page.locator('#btnBlFilter').wait_for(state='visible')
+        page.locator('#btnBlFilter').click()
+        page.locator('#actSheet [data-filter-plat="x"]').click()
         page.locator('#blRows .tweet.brow').first.wait_for(state='visible')
         page.locator('#blRows .tweet.brow').first.click()
         page.locator('#articleView.on').wait_for()
 
-        page.locator('#platChips [data-plat="telegram"]').click()
+        page.locator('#btnBlFilter').click()
+        page.locator('#actSheet [data-filter-plat="telegram"]').click()
         self.assertFalse(page.locator('#articleView').evaluate('el => el.classList.contains("on")'))
         self.assertTrue(page.locator('#readerEmpty').is_visible())
 
         # 3) 指定博主筛选：打开某位推特博主帖后，切另一位推特博主 → 清旧详情
-        page.locator('#platChips [data-plat="x"]').click()
+        page.locator('#btnBlFilter').click()
+        page.locator('#actSheet [data-filter-plat="x"]').click()
         page.locator('#blRows .tweet.brow').first.wait_for(state='visible')
         first_person = page.locator('#blRows .tweet.brow [data-person]').first.get_attribute('data-person')
         page.locator('#blRows .tweet.brow').first.click()

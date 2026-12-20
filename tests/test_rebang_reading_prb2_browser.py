@@ -284,6 +284,8 @@ class ReadingPrB2BrowserTests(unittest.TestCase):
             btn.click()
         else:
             page.locator('.desk-nav [data-desk-view="blogger"]').click()
+        page.wait_for_selector('#view-blogger.on #blRhythmTabs')
+        page.locator('#blRhythmTabs [data-rhythm="read"]').click()
         page.wait_for_selector('#view-blogger.on #blRows .tweet')
 
     # 红队 1：不足 1500 字 / 仅 1 有效 h2（含空白 h2 凑数）/ 无 blocks 长译文 -> 目录完全静默隐藏
