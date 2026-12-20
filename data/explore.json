@@ -1,6 +1,62 @@
 {
   "messages": [
     {
+      "category": "观星",
+      "day": "2026-12-20",
+      "id": "trial-8d21fe40d7db1a884677",
+      "image": "",
+      "link": "https://earthsky.org/space/venus-has-a-new-quasi-moon-2026-lo4/",
+      "section": "play",
+      "source": "earthsky",
+      "source_name": "EarthSky",
+      "summary": "Venus has a new quasi-moon, the asteroid 2026 LO4. This co-orbiting companion is large but was hard to find in the sun’s glare.",
+      "text": "Venus has a new quasi-moon, the asteroid 2026 LO4. This co-orbiting companion is large but was hard to find in the sun’s glare.",
+      "time": "2026-12-20T13:00:00+00:00",
+      "title": "Venus has a new quasi-moon, and it’s a big one"
+    },
+    {
+      "category": "观星",
+      "day": "2026-12-20",
+      "id": "trial-477dc4e6e9cb79dc0dfd",
+      "image": "",
+      "link": "https://earthsky.org/earth/dreaming-of-a-white-christmas-heres-the-likelihood-your-holiday-will-be-snowy/",
+      "section": "play",
+      "source": "earthsky",
+      "source_name": "EarthSky",
+      "summary": "Here in the U.S., we've had less snow on the ground so far this year than usual. Do we still have a shot at a white Christmas? Check out your odds, and some white Christmas history, here.",
+      "text": "Here in the U.S., we've had less snow on the ground so far this year than usual. Do we still have a shot at a white Christmas? Check out your odds, and some white Christmas history, here.",
+      "time": "2026-12-20T12:55:00+00:00",
+      "title": "Dreaming of a white Christmas? What are the odds? Plus white Christmas history"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2026-12-20",
+      "id": "trial-2db37a3df2ddcd6d4bbc",
+      "image": "https://cdn5.telesco.pe/file/UvS0hF5irR8Dupi3Ckggc36ygfOOJcavJowXfVTh48ZJSu-ZS0KYPzDIQDXwJ6hEw8B7Ct9bW3KYaGpVjdnm7IpQ3QWtikUUBDPbRHYhvjEbPHmTCtrKaWsulDHytp0XvDRgI54JOteGQ9NGw33z2Sv2LrGaMiLv2GoZpYEjpVBIbBbj1JlguC2_9L13RQG8tfCfmuNs8ivpr01Y_brgxD51B-meH5c7whrNoTHq-ZwpFF528LitMjWug08XmZgXtElzPc6CSncTL_5jz7wJCbaHIDHa0S8lZmmhm00rF1t9eUQNZyDiigR2qEgG0kZFVnQLlrR8ujJZlVRxTtbGIQ.jpg",
+      "link": "https://t.me/sspai/15031",
+      "section": "play",
+      "source": "sspai",
+      "source_name": "TG 少数派",
+      "summary": "#去年今日 · 2025-12-22\n一日一技 | 达玛卡亚冥想法入门指南\n作者：张奕源Nick\n如果你曾想尝试冥想，却觉得其它方法太过麻烦，那你或许可以试试通过这个方法快速进入冥想的世界。",
+      "text": "#去年今日 · 2025-12-22\n一日一技 | 达玛卡亚冥想法入门指南\n作者：张奕源Nick\n如果你曾想尝试冥想，却觉得其它方法太过麻烦，那你或许可以试试通过这个方法快速进入冥想的世界。",
+      "time": "2026-12-20T12:31:31+00:00",
+      "title": "#去年今日 · 2025-12-22"
+    },
+    {
+      "category": "观星",
+      "day": "2026-12-20",
+      "id": "trial-5e6e850609c775239c67",
+      "image": "",
+      "link": "https://earthsky.org/astronomy-essentials/ursid-meteor-shower-active-around-winter-solstice/",
+      "section": "play",
+      "source": "earthsky",
+      "source_name": "EarthSky",
+      "summary": "The 2026 Ursid meteor shower competes with moonlight and is best seen overnight from the evening of Dec 21 through the dawn of Dec 22, and best before sunrise.",
+      "text": "The 2026 Ursid meteor shower competes with moonlight and is best seen overnight from the evening of Dec 21 through the dawn of Dec 22, and best before sunrise.",
+      "time": "2026-12-20T12:00:00+00:00",
+      "title": "2026 Ursid meteor shower: All you need to know"
+    },
+    {
       "category": "软件与 App",
       "day": "2026-12-20",
       "id": "trial-a960e9e8df320fa6de51",
