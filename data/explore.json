@@ -1,6 +1,34 @@
 {
   "messages": [
     {
+      "category": "影视",
+      "day": "2026-12-19",
+      "id": "trial-976dea9c0012ce98619a",
+      "image": "https://www.whats-on-netflix.com/wp-content/uploads/2026/12/Costume-designer-Neysa-Bove-Ray-Gunn.png",
+      "link": "https://www.whats-on-netflix.com/interviews/ray-gunn-costume-designer-on-channeling-humphrey-bogart-and-dressing-scarlett-johansson-in-22-outfits/",
+      "section": "play",
+      "source": "whats-on-netflix",
+      "source_name": "What's on Netflix",
+      "summary": "Costume designer Neysa Bové breaks down how classic Hollywood, vintage radios, and real 1940s fabrics shaped Brad Bird’s animated Netflix noir.",
+      "text": "Costume designer Neysa Bové breaks down how classic Hollywood, vintage radios, and real 1940s fabrics shaped Brad Bird’s animated Netflix noir.",
+      "time": "2026-12-19T22:19:11+00:00",
+      "title": "‘Ray Gunn’ Costume Designer on Channeling Humphrey Bogart and Dressing Scarlett Johansson in 22 Outfits"
+    },
+    {
+      "category": "苹果数码",
+      "day": "2026-12-19",
+      "id": "trial-5f3d920d0fd42bf8ea75",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/06/Seeing-Siri-AI-in-action-has-me-excited-for-the-future.jpg?quality=82&strip=all&w=1600",
+      "link": "https://9to5mac.com/2026/12/19/apple-siri-ai-agents-on-device/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "Apple’s Siri team is apparently building AI agents designed to run on devices like the iPhone. In a new job listing, Apple says it is “building the next generation of agents and deploying them at the largest customer scale in the world.” more…",
+      "text": "Apple’s Siri team is apparently building AI agents designed to run on devices like the iPhone. In a new job listing, Apple says it is “building the next generation of agents and deploying them at the largest customer scale in the world.” more…",
+      "time": "2026-12-19T22:11:01+00:00",
+      "title": "Apple says its Siri team is building the ‘next generation of agents’"
+    },
+    {
       "category": "苹果数码",
       "day": "2026-12-19",
       "id": "trial-1331704f04fcf2e0de9a",
