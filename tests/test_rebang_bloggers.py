@@ -981,7 +981,7 @@ def test_weread_login_need_otp_stops_with_instruction(tmp_path):
     assert not (tmp_path / 's.json').exists()
 
 
-def weread_opts(tmp_path, get, session=True):
+def weread_opts(tmp_path, get, session=True, get_text=None):
     from rebang.bloggers import weread
     sess = tmp_path / 'weread-session.json'
     if session:
@@ -990,6 +990,7 @@ def weread_opts(tmp_path, get, session=True):
     o.weread_session = str(sess)
     o.weread_books = tmp_path / 'books.json'
     o.weread_get = get
+    o.weread_get_text = get_text or (lambda url, session=None, timeout=40: '')
     return o
 
 

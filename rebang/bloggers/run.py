@@ -174,7 +174,7 @@ def _platform_jike(platform, http, fetched_at, opts, sleep):
     return rows, items
 
 
-def _platform_wechat(platform, http, fetched_at, opts, sleep):
+def _platform_wechat(platform, http, fetched_at, opts, sleep, prev_items=None):
     public = [a for a in platform['accounts'] if a.get('feed') and a.get('login') is False]
     rows, items = _fetch_feeds(platform, public, http, fetched_at, opts, lambda a: a['feed'], sleep)
     session_path = getattr(opts, 'weread_session', None)
@@ -211,8 +211,15 @@ def _platform_wechat(platform, http, fetched_at, opts, sleep):
             continue
         sleep(max(opts.pause, 2.0))   # 微信读书有频率限制，号与号之间至少隔 2 秒
         try:
-            posts, via = weread_mod.wechat_posts(account, platform, fetched_at, session, get=get,
-                                            get_text=getattr(opts, 'weread_get_text', None), limit=opts.limit, cache=books)
+            sid = f'{platform["id"]}-{account["handle"]}'
+            posts, via = weread_mod.wechat_posts(
+                account, platform, fetched_at, session, get=get,
+                get_text=getattr(opts, 'weread_get_text', None), limit=opts.limit, cache=books,
+                previous_items=(prev_items or {}).get(sid),
+                content_budget=getattr(opts, 'weread_content_budget', weread_mod.CONTENT_BACKFILL_LIMIT),
+                pause=max(opts.pause, weread_mod.CONTENT_BACKFILL_PAUSE),
+                sleep=sleep,
+            )
         except weread_mod.WereadError as exc:
             if exc.code == 'login_expired':
                 expired = True
@@ -648,9 +655,12 @@ def run(platform_ids=ALL_PLATFORMS, http=None, now=None, previous=None, opts=Non
             rows, got = _platform_weibo(platform, http, fetched_at, opts, sleep, now=now)
             weibo_attempted = any(row['status'] != 'not_configured' for row in rows)
             got = _keep_recent(pid, rows, got, prev_items, opts.limit)
+        elif pid == 'wechat':
+            rows, got = _platform_wechat(platform, http, fetched_at, opts, sleep, prev_items=prev_items)
+            got = _keep_recent(pid, rows, got, prev_items, opts.limit)
         else:
             rows, got = handler(platform, http, fetched_at, opts, sleep)
-            if pid in ('youtube', 'wechat'):   # YouTube 公开页一轮只补得出几条；公众号 cover 兜底每次只有最新一篇：上次的留着
+            if pid == 'youtube':   # YouTube 公开页一轮只补得出几条：上次的留着
                 got = _keep_recent(pid, rows, got, prev_items, opts.limit)
         got_by_source = {}
         for item in got:
