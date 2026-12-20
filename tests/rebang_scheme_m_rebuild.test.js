@@ -95,7 +95,7 @@ test('差距 5：电报卡评论数只出现一次（底部互动栏），无「
   assert.equal(count(row, /data-open-comments/g), 1);
   assert.match(row, /class="act-btn act-reply" data-open-comments aria-label="评论 12 条">[\s\S]*?<span>12<\/span><\/button>/);
   assert.doesNotMatch(row, /class="tc"/);
-  assert.match(row, /class="tv"[^>]*>[\s\S]*?381<\/span>/, '浏览量弱化收在表情条右端');
+  assert.match(row, /class="bl-inline-views"[^>]*>[\s\S]*?381<\/span>/, '浏览量弱化收在单行互动栏内');
   for (const s of Object.values(SAMPLES)) {
     const out = s.kind === 'post' ? L.postRowHTML(s, s.blogger.platform) : L.feedRowHTML(s);
     assert.doesNotMatch(out, /看原文|展开标题|data-title-expand|orig-btn/);
@@ -118,7 +118,7 @@ test('差距 6：白底多图每格内描边 + 6px 间距；零互动短帖紧�
   assert.doesNotMatch(shortX, /class="metrics"/);
   const white = L.postRowHTML(SAMPLES.whiteMultiImageWeibo, '微博');
   assert.match(white, /class="media-grid n2"/);
-  assert.match(white, /class="hot-cmt" data-open-comments/, '微博热评高亮条照常保留');
+  assert.doesNotMatch(white, /class="hot-cmt"/, 'v2.1 动态卡列表取消 3 层尾巴，热评收进原地展开与评论抽屉');
   assert.match(white, /class="act-bar"><div class="act-group-l"><span class="metrics">/);
   const zero = L.postRowHTML(SAMPLES.zeroInteractionTg, '电报');
   assert.match(zero, /class="act-btn act-reply" data-open-comments aria-label="查看评论">/, '零互动电报仍有诚实评论入口');
@@ -193,9 +193,9 @@ test('热评标签与品牌标：不用荧光黄，三套主题文字对比度 �
 
 test('热评条：抓到的少于原帖总数时写「原帖 N 条」，齐了才写「查看全部」', () => {
   const post = SAMPLES.whiteMultiImageWeibo;
-  assert.match(L.postRowHTML(post, '微博'), /原帖 48 条评论/);
+  assert.match(L.hotCommentHTML(post), /原帖 48 条评论/);
   const full = {...post, blogger: {...post.blogger, metrics: {reply: 1}}};
-  assert.match(L.postRowHTML(full, '微博'), /查看全部 1 条评论/);
+  assert.match(L.hotCommentHTML(full), /查看全部 1 条评论/);
 });
 
 test('v2 列表配图统一右侧 56×56 小方图（移除 200px 大横图霸屏）', () => {

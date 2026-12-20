@@ -111,7 +111,7 @@ test('1A 三项互动数：全有 / 部分有 / 全缺 / 0 vs null/undefined 绝
     assert.doesNotMatch(L.tweetCardHTML(mk(bad), false), /class="metrics"/);
   }
 
-  // TG 帖子继续走 tgStatsHTML（表情 + 浏览 + 评论），不混入空 metrics
+  // TG 帖子列表卡收口为单行灰字互动栏（不堆叠 3 层尾巴），完整表情与浏览在详情/原地展开中保留
   const tgPost = {
     ...postBase,
     id: 'tnews365:9',
@@ -119,10 +119,11 @@ test('1A 三项互动数：全有 / 部分有 / 全缺 / 0 vs null/undefined 绝
     tg: {views: 9800, views_label: '9.8K', reactions: [{emoji: '👍', count: 15, label: '15'}], comments_total: 3},
   };
   const tgHtml = L.postRowHTML(tgPost, '电报');
-  assert.match(tgHtml, /class="tg-stats"/);
+  assert.match(tgHtml, /class="bl-tg-meta"/);
   assert.match(tgHtml, /9\.8K/);
   assert.match(tgHtml, /👍/);
   assert.doesNotMatch(tgHtml, /class="metrics"/);
+  assert.match(L.postInlineDetailHTML(tgPost), /class="tg-stats full"/);
 });
 
 test('1A 展开全文与轻量动效契约：支持长正文展开全文、不做看原文动效、reduced-motion 全关', () => {

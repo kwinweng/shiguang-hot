@@ -401,8 +401,19 @@ class TelegramBloggerBrowserTests(unittest.TestCase):
         self.assertIn('竹新社公开快讯频道简介', page.locator('#blProfile .bl-bio').inner_text())
         page.locator('#blProfile [data-bl-back]').click()
 
-        # 4. 详情页完整保留表情回应、浏览数、引用卡、公开评论楼与「返回电报」
+        # 4. v2.1 详情解耦：短电报帖原地展开完整展示表情回应、浏览数与公开评论楼；直链详情页仍保留 .tg-detail 与「返回电报」
         ordinary.locator('.b-title a').click()
+        ordinary.locator('[data-inline-detail]').wait_for()
+        inline_text = ordinary.locator('[data-inline-detail]').inner_text()
+        self.assertIn('18.5K', inline_text)
+        self.assertIn('👍', inline_text)
+        self.assertIn('评论楼', inline_text)
+        self.assertIn('读者甲', inline_text)
+        self.assertIn('读者乙', inline_text)
+        self.assertFalse(page.locator('#articleView').evaluate('el => el.classList.contains("on")'))
+        ordinary.locator('[data-inline-collapse]').click()
+        # 直链进入详情仍完整保留 .tg-detail 与「返回电报」
+        page.evaluate("() => { location.hash = '#/item/tnews365%3A101'; }")
         page.wait_for_selector('#articleView.on .tg-detail')
         self.assertIn('返回电报', page.locator('#btnBack').inner_text())
         detail_text = page.locator('#articleBody').inner_text()
@@ -414,6 +425,9 @@ class TelegramBloggerBrowserTests(unittest.TestCase):
         page.locator('#btnBack').click()
 
         quoted.locator('.b-title a').click()
+        quoted.locator('[data-inline-detail]').wait_for()
+        self.assertIn('被引用的中文原帖正文内容', quoted.locator('.quote').inner_text())
+        page.evaluate("() => { location.hash = '#/item/reorx_share%3A202'; }")
         page.wait_for_selector('#articleView.on .tg-detail .quote')
         self.assertIn('被引用的中文原帖正文内容', page.locator('#articleBody .quote').inner_text())
 

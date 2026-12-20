@@ -205,19 +205,11 @@ class Feed1B2BrowserTests(unittest.TestCase):
                 page = self._open(1280, 800, scheme=scheme)
                 page.locator('.desk-nav [data-desk-view="blogger"]').click()
 
-                # 1. 微博热评高亮条可见且显示最高赞热评（非未译英文评）
+                # 1. v2.1 动态卡精简为单行灰字互动（不堆叠 .hot-cmt 尾巴）；点击回复按钮打开桌面右侧 420px 评论抽屉
                 wb = page.locator('#blRows article[data-id="weibo-1560906700:5373596746648722"]')
                 wb.wait_for()
-                hot_bar = wb.locator('.hot-cmt')
-                self.assertTrue(hot_bar.is_visible())
-                hot_txt = hot_bar.inner_text()
-                self.assertIn('女鬼直播，在线刷纸火箭', hot_txt)
-                self.assertIn('147 赞', hot_txt)
-                self.assertIn('原帖 67 条评论', hot_txt)
-                self.assertNotIn('@90000000', hot_txt)
-
-                # 2. 点击热评条打开桌面右侧 420px 评论抽屉
-                hot_bar.click()
+                self.assertEqual(wb.locator('.hot-cmt').count(), 0)
+                wb.locator('[data-metric="reply"][data-open-comments]').click()
                 page.wait_for_selector('#actSheet.on.is-drawer .cmt-drawer')
                 page.wait_for_timeout(280)
                 box = page.locator('#actSheet .cmt-drawer').bounding_box()
@@ -262,7 +254,7 @@ class Feed1B2BrowserTests(unittest.TestCase):
                 page.locator('.tabbar [data-view="blogger"]').click()
                 wb = page.locator('#blRows article[data-id="weibo-1560906700:5373596746648722"]')
                 wb.wait_for()
-                wb.locator('.hot-cmt').click()
+                wb.locator('[data-metric="reply"][data-open-comments]').click()
                 page.wait_for_selector('#actSheet.on.is-drawer .cmt-drawer')
                 page.wait_for_timeout(280)
                 box = page.locator('#actSheet .cmt-drawer').bounding_box()

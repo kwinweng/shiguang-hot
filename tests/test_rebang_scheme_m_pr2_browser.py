@@ -271,10 +271,11 @@ class SchemeMPr2BrowserTests(unittest.TestCase):
         self.assertNotEqual(like_btn.locator('svg').evaluate('el => getComputedStyle(el).fill'), 'none')
         self.assertIn('只读', page.locator('#toast').inner_text())
 
-        # 3. 1B-2 热评高亮条点击打开桌面右侧 420px 评论抽屉
-        hot_bar = weibo.locator('.hot-cmt')
-        self.assertTrue(hot_bar.is_visible())
-        hot_bar.click()
+        # 3. v2.1 动态卡取消堆叠 .hot-cmt 尾巴；点击单行互动栏回复入口打开桌面右侧 420px 评论抽屉
+        self.assertEqual(weibo.locator('.hot-cmt').count(), 0)
+        reply_btn = weibo.locator('[data-metric="reply"][data-open-comments]')
+        self.assertTrue(reply_btn.is_visible())
+        reply_btn.click()
         page.wait_for_selector('#actSheet.on.is-drawer .cmt-drawer')
         page.wait_for_timeout(320)
         drawer_box = page.locator('#actSheet .cmt-drawer').bounding_box()
@@ -297,7 +298,7 @@ class SchemeMPr2BrowserTests(unittest.TestCase):
         page.keyboard.press('Escape')
         page.wait_for_selector('#actSheet.on', state='detached')
         self.assertFalse(page.locator('#app').evaluate('el => el.classList.contains("is-scroll-locked")'))
-        self.assertTrue(hot_bar.evaluate('el => el === document.activeElement'))
+        self.assertTrue(reply_btn.evaluate('el => el === document.activeElement'))
 
         # 4. 电报有评论与无评论抽屉（含诚实空态降级）
         tg_card = page.locator('#blRows article[data-id="zaihuapd:p2-tg"]')
@@ -329,7 +330,7 @@ class SchemeMPr2BrowserTests(unittest.TestCase):
         page.keyboard.press('ArrowLeft')
         self.assertEqual(page.locator('#zoomCount').inner_text(), '1 / 3')
         # 互斥校验：灯箱开着时触发评论抽屉不应叠层
-        page.evaluate('document.querySelector("#blRows article[data-id=\\"weibo-p2:hot\\"] .hot-cmt").click()')
+        page.evaluate('document.querySelector("#blRows article[data-id=\\"weibo-p2:hot\\"] [data-open-comments]").click()')
         page.wait_for_selector('#actSheet.on.is-drawer')
         self.assertEqual(page.locator('#zoomView.on').count(), 0, '灯箱与评论抽屉必须互斥不叠层')
         page.keyboard.press('Escape')
@@ -343,7 +344,7 @@ class SchemeMPr2BrowserTests(unittest.TestCase):
                 page.locator('.tabbar [data-view="blogger"]').click()
                 weibo = page.locator('#blRows article[data-id="weibo-p2:hot"]')
                 weibo.wait_for()
-                weibo.locator('.hot-cmt').click()
+                weibo.locator('[data-metric="reply"][data-open-comments]').click()
                 page.wait_for_selector('#actSheet.on.is-drawer .cmt-drawer')
                 page.wait_for_timeout(320)
                 box = page.locator('#actSheet .cmt-drawer').bounding_box()

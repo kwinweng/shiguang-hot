@@ -152,8 +152,15 @@ class SchemeMPr1BrowserTests(unittest.TestCase):
                         self.assertAlmostEqual(row_box['x'], 232.0, delta=2.0)
                         self.assertAlmostEqual(row_box['width'], 343.0, delta=3.0)
                         self.assertTrue(page.locator('#readerPane').is_visible())
+                    elif w >= 768 and h <= 520:
+                        # 横屏手机（orientation:landscape 且 max-height<=520px）：专属双栏断点，禁进平板三栏（隐藏 #miniRail）
+                        self.assertFalse(page.locator('#miniRail').is_visible())
+                        self.assertGreaterEqual(row_box['width'], 280.0)
+                        self.assertLessEqual(row_box['width'], 382.0)
+                        self.assertTrue(page.locator('#btnExpandNav').is_visible())
+                        self.assertTrue(page.locator('#readerPane').is_visible())
                     elif w >= 768:
-                        # 中宽屏 768–1023：56px Mini Rail + 弹性中栏（260–320px）+ 右栏 1fr + 顶部抽屉按钮
+                        # 中宽屏 768–1023（且高度 >520）：56px Mini Rail + 弹性中栏（260–320px）+ 右栏 1fr + 顶部抽屉按钮
                         self.assertAlmostEqual(page.locator('#miniRail').bounding_box()['width'], 56.0, delta=2.0)
                         self.assertGreaterEqual(row_box['width'], 258.0)
                         self.assertLessEqual(row_box['width'], 321.0)
@@ -193,7 +200,11 @@ class SchemeMPr1BrowserTests(unittest.TestCase):
         tg.wait_for()
         self.assertEqual(tg.locator('.pl.ch-badge[data-pl=telegram] svg').count(), 1)
         self.assertEqual(tg.locator('.bl-who .pl').count(), 0, '头行绝不重复堆叠 Logo')
-        self.assertGreaterEqual(tg.locator('.tg-stats .rx').first.bounding_box()['height'], 22.0)
+        # v2.1 动态卡精简为单行灰字互动（.bl-tg-meta），点击短帖原地展开后完整 .tg-stats .rx 照常保留
+        self.assertEqual(tg.locator('.bl-tg-meta').count(), 1)
+        tg.locator('.b-title a').click()
+        tg.locator('[data-inline-detail] .tg-stats .rx').first.wait_for()
+        self.assertGreaterEqual(tg.locator('[data-inline-detail] .tg-stats .rx').first.bounding_box()['height'], 22.0)
         pending = page.locator('#blRows article[data-id="weibo-sm:pending"]')
         self.assertEqual(pending.locator('.quote.is-pending .skel-line').count(), 2)
         self.assertIn('原帖翻译中', pending.locator('.quote.is-pending').inner_text())

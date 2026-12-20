@@ -403,14 +403,14 @@ class QMReaderPR1BrowserTests(unittest.TestCase):
         self.assertEqual(int(page.locator('#unreadTabCount').inner_text().strip()), before_fin - 1)
         self.assertIn(f'{before_fin - 1} 未读', page.locator('#listStat').inner_text())
 
-        # 切到博主 7 平台树中的「推特」，点开一条验证平台角标实时联动
+        # 切到博主 7 平台树中的「推特」，点击短帖原地展开并验证平台角标实时联动
         page.locator('#navBloggerTree [data-nav-plat="x"]').click()
         page.locator('#blRows .tweet.brow').first.wait_for()
         x_cnt = page.locator('#navBloggerTree [data-nav-plat-cnt="x"]')
         before_x = int(x_cnt.inner_text().strip())
         self.assertGreaterEqual(before_x, 2)
         page.locator('#blRows .tweet.brow .b-title').first.click()
-        page.locator('#articleView.on #articleTitle').get_by_text('Andrej Karpathy').wait_for()
+        page.locator('#blRows .tweet.brow.is-inline-expanded [data-inline-detail]').first.wait_for()
         self.assertEqual(int(x_cnt.inner_text().strip()), before_x - 1)
         self.assertEqual(errors, [])
 

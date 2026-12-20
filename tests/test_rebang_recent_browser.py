@@ -211,13 +211,13 @@ class RecentViewedBrowserTests(unittest.TestCase):
         page.locator('#btnBack').click()
         page.wait_for_function("!document.querySelector('#articleView').classList.contains('on')")
 
-        # 2. 切到博主，打开无标题 X 博主帖，验证摘要首段兜底
+        # 2. 切到博主，点击无标题 X 短帖原地展开（不进整页书页阅读器）并同样记入最近看过
         page.locator('.tabbar [data-view="blogger"]').click()
         page.locator('.brow[data-id="x-dotey:101"]').wait_for()
         page.locator('.brow[data-id="x-dotey:101"] [data-bl-item]').first.click()
-        page.locator('#articleView.on').wait_for()
-        page.locator('#btnBack').click()
-        page.wait_for_function("!document.querySelector('#articleView').classList.contains('on')")
+        page.locator('.brow[data-id="x-dotey:101"].is-inline-expanded [data-inline-detail]').wait_for()
+        self.assertFalse(page.locator('#articleView').evaluate('el => el.classList.contains("on")'))
+        page.locator('.brow[data-id="x-dotey:101"] [data-inline-collapse]').click()
 
         # 3. 4 家仅预览博客（codingnow）鼠标点「读原文」；拦截新标签弹窗不离开当前页
         coding_card = page.locator('.brow[data-id="blog-codingnow:201"]')
