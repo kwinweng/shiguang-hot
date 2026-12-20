@@ -310,10 +310,10 @@ def parse_html_list(html: str | bytes, *, base_url: str, allowed_hosts, link_sel
         href = str(anchor.get('href') or '').strip()
         if not href or href.startswith('#'):
             continue
-        full_url = urljoin(base_url, href)
         try:
+            full_url = urljoin(base_url, href)
             http.validate_public_https_url(full_url, allowed_hosts=allowed_hosts)
-        except http.FetchFailure:
+        except (ValueError, http.FetchFailure):
             continue
         if url_re and not url_re.search(full_url):
             continue

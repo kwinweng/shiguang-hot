@@ -6,7 +6,7 @@ from urllib.parse import urljoin, urlsplit
 
 from bs4 import BeautifulSoup
 
-from rebang.contract.schema import _is_url
+from rebang.contract.schema import _is_url, sanitize_http_url
 from .common import (BODY_CHARS, blocks_text, clip, detect_lang, html_blocks, html_images, html_to_text, iso,
                      native_id, parse_time, source_id, summary_of, unwrap_image_url)
 
@@ -159,7 +159,8 @@ def feed_posts(body, platform, account, fetched_at, limit=10):
     text_only = platform['id'] == 'blog' and policy == 'feed_summary' and handle in _TEXT_PREVIEWS
     for entry in parse_feed(body, preview_feed=account['feed'] if text_only else None):
         moment = parse_time(entry['published'])
-        url = entry['url'] if entry['url'].startswith(('http://', 'https://')) else ''
+        base_feed = account.get('feed') or account.get('home') or ''
+        url = entry['url'] if text_only else sanitize_http_url(entry['url'], base_feed)
         if text_only and not url:
             continue
         if moment is None or not (entry['title'] or entry['html'] or entry['summary_html']):
@@ -175,10 +176,15 @@ def feed_posts(body, platform, account, fetched_at, limit=10):
             body_text = _strip_wechat_header(body_text)
         summary_text = html_to_text(entry['summary_html']) if entry['summary_html'] and platform['id'] != 'wechat' else body_text
         images = [] if text_only else html_images(html, url or account.get('home', ''))
-        if not text_only and entry['enclosure'] and entry['enclosure'] not in [m['url'] for m in images]:
-            images.insert(0, {'url': entry['enclosure']})
+        enc_url = sanitize_http_url(entry['enclosure'], url or base_feed) if (not text_only and entry['enclosure']) else ''
+        if enc_url and enc_url not in [m['url'] for m in images]:
+            images.insert(0, {'url': enc_url})
         if wechat:
-            images = [dict(m, url=unwrap_image_url(m['url'])) for m in images]
+            images = [
+                dict(m, url=unwrapped)
+                for m in images
+                if _is_url((unwrapped := unwrap_image_url(m['url'])), allow_empty=False)
+            ]
         item = {
             'id': f'{sid}:{native_id(entry["guid"], url)}',
             'kind': 'post',

@@ -1,11 +1,12 @@
 """统一条目 / 热搜 / 博主卡片的校验。只用标准库，返回错误列表，不抛异常（除 ContractError 便捷包装）。"""
 import json
 import re
+import unicodedata
 from datetime import date, datetime, timedelta, timezone
 from functools import lru_cache
 from ipaddress import ip_address
 from pathlib import Path
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, quote, urljoin, urlsplit, urlunsplit
 
 from .finance_table import valid_finance_table
 
@@ -377,6 +378,92 @@ def _is_url(value, allow_empty=True):
     except ValueError:
         return False
     return parts.scheme in ('http', 'https') and bool(parts.hostname) and port != 0
+
+
+def _has_forbidden_url_chars(value):
+    """Reject backslashes, ASCII control chars, and non-Zs whitespace (CR/LF/TAB/NEL/ZL/ZP)."""
+    return any(
+        c == '\\' or ord(c) < 32 or ord(c) == 127
+        or (c.isspace() and unicodedata.category(c) != 'Zs')
+        for c in value
+    )
+
+
+def _encode_space_separators(text):
+    """Percent-encode Unicode space separators (category Zs, e.g. ASCII space and U+3000)."""
+    if not text or not any(c.isspace() for c in text):
+        return text
+    return ''.join(quote(c, safe='') if unicodedata.category(c) == 'Zs' else c for c in text)
+
+
+def _is_valid_http_url(value, schemes=('http', 'https')):
+    if not _is_url(value, allow_empty=False):
+        return False
+    return urlsplit(value).scheme in schemes
+
+
+def sanitize_http_url(url, base='', *, schemes=('http', 'https')):
+    """Resolve and sanitize a raw URL into a contract-valid http(s) URL, or '' if invalid.
+
+    - Already contract-valid http(s) URLs are returned unchanged (after .strip() and lowercasing
+      only an uppercase HTTP/HTTPS scheme prefix).
+    - Unicode space separators (category Zs, e.g. ' ' and U+3000 fullwidth space) inside
+      path/query/fragment are percent-encoded (%20, %E3%80%80) so valid internationalized feed
+      links (such as DW Chinese RSS slugs) are preserved without relaxing _is_url.
+    - Backslashes, control chars (<32, 127), CR/LF/TAB/line-separators, spaces in scheme/host,
+      non-http(s) schemes (javascript:, data:, mailto:, ftp:, etc.), malformed relative refs
+      (//, ://..., foo:bar), port 0 / invalid ports, and broken IPv6 are rejected -> ''.
+    - Relative or protocol-relative URLs are resolved against ``base`` only when ``base`` is
+      itself a valid http(s) URL; otherwise ''.
+    """
+    if not isinstance(url, str):
+        return ''
+    raw = url.strip()
+    if not raw or raw.startswith('#') or _has_forbidden_url_chars(raw):
+        return ''
+    if raw[:7].lower() == 'http://' or raw[:8].lower() == 'https://':
+        scheme_len = 4 if raw[:5].lower() == 'http:' else 5
+        if raw[:scheme_len] != raw[:scheme_len].lower():
+            raw = raw[:scheme_len].lower() + raw[scheme_len:]
+    if _is_valid_http_url(raw, schemes):
+        return raw
+    try:
+        parts = urlsplit(raw)
+    except ValueError:
+        return ''
+    if parts.scheme:
+        if parts.scheme not in schemes:
+            return ''
+        candidate = urlunsplit((
+            parts.scheme,
+            parts.netloc,
+            _encode_space_separators(parts.path),
+            _encode_space_separators(parts.query),
+            _encode_space_separators(parts.fragment),
+        ))
+        return candidate if _is_valid_http_url(candidate, schemes) else ''
+    if not base:
+        return ''
+    clean_base = sanitize_http_url(base, '', schemes=('http', 'https'))
+    if not clean_base:
+        return ''
+    if raw.startswith('//'):
+        if not parts.hostname:
+            return ''
+    elif ':' in parts.path.split('/', 1)[0]:
+        return ''
+    encoded_ref = urlunsplit((
+        '',
+        parts.netloc,
+        _encode_space_separators(parts.path),
+        _encode_space_separators(parts.query),
+        _encode_space_separators(parts.fragment),
+    ))
+    try:
+        joined = urljoin(clean_base, encoded_ref)
+    except ValueError:
+        return ''
+    return joined if _is_valid_http_url(joined, schemes) else ''
 
 
 def is_aware_iso(value):
