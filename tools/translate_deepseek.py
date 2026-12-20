@@ -47,6 +47,8 @@ from rebang.ai_gateway import (  # noqa: E402
     format_fallback_event,
     opener_for_gateway,
     resolve_gateway_config,
+    sanitize_finish_reason,
+    sanitize_usage,
     strip_deepseek_only_fields,
 )
 from rebang.translate import Cache, list_pending  # noqa: E402
@@ -132,12 +134,12 @@ def die(code, msg):
 
 
 def _parse_chat_reply(reply, payload):
-    usage = (reply.get('usage') if isinstance(reply, dict) else None) or {}
+    usage = sanitize_usage(reply.get('usage') if isinstance(reply, dict) else None)
     try:
         choice = reply['choices'][0]
         finish = choice.get('finish_reason')
         if finish not in (None, 'stop', 'length'):
-            raise CallError('finish %s' % finish, usage)
+            raise CallError('finish %s' % sanitize_finish_reason(finish), usage)
         parsed = parse_reply(choice['message'].get('content'))
     except CallError:
         raise
@@ -408,7 +410,7 @@ def translate_segments(store, send, *, rows=None, **batch_options):
     return [(row, bool(zh)) for row, zh in res], usages, 'private translation failed' if err else None
 
 
-def main(argv=None):
+def main(argv=None, *, allow_loopback=False):
     ap = argparse.ArgumentParser()
     ap.add_argument('--limit', type=int, default=None, help='本轮最多译多少段（默认全部 pending）')
     ap.add_argument('--max-minutes', type=float, default=40)
@@ -433,13 +435,18 @@ def main(argv=None):
             os.environ,
             model_env=ENV_GATEWAY_TRANSLATE_MODEL,
             default_model=DEFAULT_TRANSLATE_MODEL,
+            allow_loopback=allow_loopback,
         )
     except GatewayConfigError as exc:
         die(4, str(exc))
     if model != MODEL:
         die(4, 'model must be exactly %s' % MODEL)  # 不回显输入值，以免误填的密钥被打印
-    parts = urlsplit(url)
-    if parts.scheme != 'https' or not parts.hostname:
+    try:
+        parts = urlsplit(url)
+        hostname = parts.hostname
+    except Exception:  # noqa: BLE001
+        die(4, 'translate url must be https')
+    if parts.scheme != 'https' or not hostname:
         die(4, 'translate url must be https')
     if not key and gw_config is None:
         die(4, 'api key env not set')
@@ -498,7 +505,8 @@ def main(argv=None):
         stats['prompt_tokens'] += num(u.get('prompt_tokens'))
         stats['completion_tokens'] += num(u.get('completion_tokens'))
         stats['cache_hit_tokens'] += num(u.get('prompt_cache_hit_tokens'))
-        stats['reasoning_tokens'] += num(details.get('reasoning_tokens') if isinstance(details, dict) else 0)
+        rt = details.get('reasoning_tokens') if isinstance(details, dict) else u.get('reasoning_tokens')
+        stats['reasoning_tokens'] += num(rt)
 
     retry_gate = Lock()
 

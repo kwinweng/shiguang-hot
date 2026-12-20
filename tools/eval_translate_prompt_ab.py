@@ -47,6 +47,8 @@ from rebang.ai_gateway import (  # noqa: E402
     GatewayConfigError,
     GatewayRedirectError,
     build_gateway_opener,
+    sanitize_finish_reason,
+    sanitize_usage,
     strip_deepseek_only_fields,
     validate_gateway_model,
     validate_gateway_url,
@@ -273,19 +275,20 @@ def validate_official_api_url(url: str) -> str:
     """Enforce exact official DeepSeek HTTPS endpoint; reject any non-official URL."""
     if not isinstance(url, str) or not url or url != url.strip():
         raise SecurityViolationError('API URL must be a clean non-empty string')
-    parts = urlsplit(url)
+    try:
+        parts = urlsplit(url)
+        port = parts.port
+        hostname = parts.hostname
+    except Exception:  # noqa: BLE001
+        raise SecurityViolationError('API URL is invalid') from None
     if parts.scheme != 'https':
         raise SecurityViolationError('API URL scheme must be https')
     if parts.username is not None or parts.password is not None:
         raise SecurityViolationError('API URL must not contain userinfo')
-    if parts.hostname != OFFICIAL_HOST:
+    if hostname != OFFICIAL_HOST:
         raise SecurityViolationError(f'API URL host must be strictly {OFFICIAL_HOST}')
     if parts.netloc not in (OFFICIAL_HOST, f'{OFFICIAL_HOST}:443'):
         raise SecurityViolationError(f'API URL netloc must be strictly {OFFICIAL_HOST}')
-    try:
-        port = parts.port
-    except ValueError:
-        raise SecurityViolationError('API URL has invalid port') from None
     if port not in (None, 443):
         raise SecurityViolationError('API URL port must be empty or 443')
     if parts.path != OFFICIAL_PATH or parts.query or parts.fragment:
@@ -964,13 +967,18 @@ def score_single_response(
             missing_keys.append(s.id)
     json_valid = parsed.state is ReplyState.COMPLETE and not missing_keys
     per_sample_gates, gate_summary = evaluate_gates(sample_tuple, translations)
+    safe_usage: dict[str, Any] = sanitize_usage(usage)
+    if isinstance(usage, Mapping):
+        est_cost = usage.get('estimated_cost_cny')
+        if type(est_cost) in (int, float) and math.isfinite(float(est_cost)) and float(est_cost) >= 0:
+            safe_usage['estimated_cost_cny'] = round(float(est_cost), 6)
     return {
-        'finish_reason': finish_reason,
+        'finish_reason': None if finish_reason is None else sanitize_finish_reason(finish_reason),
         'reply_state': parsed.state.name,
         'json_valid': json_valid,
         'missing_keys': missing_keys,
         'latency_ms': round(float(latency_ms), 2),
-        'usage': usage or {},
+        'usage': safe_usage,
         'translations': translations,
         'gates': per_sample_gates,
         'metrics': gate_summary,
@@ -1141,6 +1149,7 @@ def run_gateway_compare_dry_run(
     *,
     env: Mapping[str, str] | None = None,
     samples: tuple[Sample, ...] = SYNTHETIC_SAMPLES,
+    allow_loopback: bool = False,
 ) -> dict[str, Any]:
     """Offline dry-run validating DeepSeek vs gateway comparison contracts without network calls."""
     environ = os.environ if env is None else env
@@ -1151,7 +1160,7 @@ def run_gateway_compare_dry_run(
     raw_gw_url = environ.get(ENV_GATEWAY_URL) or OFFICIAL_GATEWAY_ORIGIN
     raw_gw_model = environ.get(ENV_GATEWAY_TRANSLATE_MODEL) or DEFAULT_GATEWAY_MODEL
     try:
-        validated_gw_url, is_loopback = validate_gateway_url(raw_gw_url)
+        validated_gw_url, is_loopback = validate_gateway_url(raw_gw_url, allow_loopback=allow_loopback)
         validated_gw_model = validate_gateway_model(raw_gw_model)
     except GatewayConfigError as exc:
         raise SecurityViolationError(str(exc)) from None
@@ -1201,6 +1210,7 @@ def run_gateway_compare(
     samples: tuple[Sample, ...] = SYNTHETIC_SAMPLES,
     repo_root: Path = REPO_ROOT,
     env: Mapping[str, str] | None = None,
+    allow_loopback: bool = False,
 ) -> dict[str, Any]:
     """Compare DeepSeek vs gateway on the same synthetic/public batch (JSON validity, Chinese gates, P95)."""
     environ = os.environ if env is None else env
@@ -1219,7 +1229,7 @@ def run_gateway_compare(
         environ.get(ENV_GATEWAY_TRANSLATE_MODEL) or DEFAULT_GATEWAY_MODEL
     )
     try:
-        validated_gw_url, is_loopback = validate_gateway_url(raw_gw_url)
+        validated_gw_url, is_loopback = validate_gateway_url(raw_gw_url, allow_loopback=allow_loopback)
         validated_gw_model = validate_gateway_model(raw_gw_model)
     except GatewayConfigError as exc:
         raise SecurityViolationError(str(exc)) from None

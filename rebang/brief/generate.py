@@ -39,6 +39,8 @@ from rebang.ai_gateway import (
     format_fallback_event,
     opener_for_gateway,
     resolve_gateway_config,
+    sanitize_finish_reason,
+    sanitize_usage,
     strip_deepseek_only_fields,
 )
 from rebang.chinese_news import public_text
@@ -675,12 +677,12 @@ def _build_user_payload(
 
 
 def _parse_brief_chat_reply(reply: Any) -> tuple[dict[str, Any], dict[str, Any]]:
-    usage = (reply.get('usage') if isinstance(reply, dict) else None) or {}
+    usage = sanitize_usage(reply.get('usage') if isinstance(reply, dict) else None)
     try:
         choice = reply['choices'][0]
         finish = choice.get('finish_reason')
         if finish not in (None, 'stop'):
-            raise BriefError(f'finish {finish}')
+            raise BriefError(f'finish {sanitize_finish_reason(finish)}')
         content = choice['message'].get('content')
     except BriefError:
         raise
@@ -700,8 +702,12 @@ def call_deepseek_flash(
     """调用 DeepSeek Flash（OpenAI 兼容接口），强制 HTTPS、禁重定向、严禁打印密钥。"""
     if model != MODEL:
         raise BriefError(f'model must be exact {MODEL}')
-    parts = urlsplit(url)
-    if parts.scheme != 'https' or not parts.hostname:
+    try:
+        parts = urlsplit(url)
+        hostname = parts.hostname
+    except Exception:  # noqa: BLE001
+        raise BriefError('brief api url must be https') from None
+    if parts.scheme != 'https' or not hostname:
         raise BriefError('brief api url must be https')
     if not api_key:
         raise BriefError('api key env not set')
@@ -1274,6 +1280,7 @@ def generate_brief(
     use_fixture: bool = False,
     env: dict[str, str] | None = None,
     caller: Callable[[dict[str, Any], int], tuple[Any, dict[str, Any]]] | None = None,
+    allow_loopback: bool = False,
 ) -> dict[str, Any]:
     """执行一次每日简报生成（幂等、带锁、安全降级，不抛出未捕获异常阻塞调用方）。"""
     t0 = time.monotonic()
@@ -1328,11 +1335,16 @@ def generate_brief(
                     env,
                     model_env=ENV_GATEWAY_BRIEF_MODEL,
                     default_model=DEFAULT_BRIEF_MODEL,
+                    allow_loopback=allow_loopback,
                 )
             except GatewayConfigError as exc:
                 return finish('degraded', exc.code)
-            parts = urlsplit(url)
-            if (gw_config is None or api_key) and (parts.scheme != 'https' or not parts.hostname):
+            try:
+                parts = urlsplit(url)
+                hostname = parts.hostname
+            except Exception:  # noqa: BLE001
+                return finish('degraded', 'invalid_url')
+            if (gw_config is None or api_key) and (parts.scheme != 'https' or not hostname):
                 return finish('degraded', 'invalid_url')
             if gw_config is None and not api_key:
                 return finish('degraded', 'api_key_missing')
@@ -1421,7 +1433,7 @@ def generate_brief(
                 **_brief_meta(doc),
                 pruned=removed,
                 dropped_misplaced=dropped,
-                usage=usage if isinstance(usage, dict) else {},
+                usage=sanitize_usage(usage),
                 selected_blogger_platforms=_count_by(
                     [it for g in doc['groups'] for it in g['items']],
                     'platform_id',
@@ -1445,7 +1457,7 @@ def generate_brief(
                 'degraded',
                 reason,
                 dropped_misplaced=dropped,
-                usage=usage if isinstance(usage, dict) else {},
+                usage=sanitize_usage(usage),
                 **provider_extra,
                 **cand_stats,
             )

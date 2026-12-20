@@ -132,12 +132,14 @@ def configured_translate(tmp_path, monkeypatch):
     ],
 )
 def test_validate_gateway_url_accepts_official_and_loopback(raw_url, expected_url, expected_loopback):
-    url, is_loopback = gw.validate_gateway_url(raw_url)
-    assert url == expected_url
-    assert is_loopback is expected_loopback
     if expected_loopback:
         with pytest.raises(gw.GatewayConfigError):
-            gw.validate_gateway_url(raw_url, allow_loopback=False)
+            gw.validate_gateway_url(raw_url)
+        url, is_loopback = gw.validate_gateway_url(raw_url, allow_loopback=True)
+    else:
+        url, is_loopback = gw.validate_gateway_url(raw_url)
+    assert url == expected_url
+    assert is_loopback is expected_loopback
 
 
 @pytest.mark.parametrize(
@@ -222,7 +224,7 @@ def test_gateway_loopback_blocks_redirects_and_ignores_proxy_env(configured_tran
         ds_calls = []
         monkeypatch.setattr(runner.OPENER, 'open', lambda req, timeout: ds_calls.append(req))
 
-        rc = runner.main(['--cache', str(configured_translate.path), '--threads', '1'])
+        rc = runner.main(['--cache', str(configured_translate.path), '--threads', '1'], allow_loopback=True)
 
     assert rc == 2
     assert len(srv.requests) == 1
@@ -263,7 +265,7 @@ def test_translate_gateway_success_no_thinking_and_no_deepseek_call(configured_t
         ds_calls = []
         monkeypatch.setattr(runner.OPENER, 'open', lambda req, timeout: ds_calls.append(req))
 
-        rc = runner.main(['--cache', str(configured_translate.path), '--threads', '1'])
+        rc = runner.main(['--cache', str(configured_translate.path), '--threads', '1'], allow_loopback=True)
 
     assert rc == 0
     assert len(srv.requests) == 1
@@ -323,7 +325,7 @@ def test_translate_gateway_429_budget_exceeded_auto_fallback_and_circuit_trip(co
         monkeypatch.setattr(runner.OPENER, 'open', fake_deepseek_open)
 
         # batch-items=1 forces 2 sequential batches -> batch 1 trips budget circuit, batch 2 goes straight to DeepSeek.
-        rc = runner.main(['--cache', str(configured_translate.path), '--threads', '1', '--batch-items', '1'])
+        rc = runner.main(['--cache', str(configured_translate.path), '--threads', '1', '--batch-items', '1'], allow_loopback=True)
 
     assert rc == 0
     assert len(srv.requests) == 1  # 0 gateway retries + circuit tripped after budget 429
@@ -452,7 +454,7 @@ def test_translate_segments_private_queue_gateway_fallback_preserves_isolation(c
         monkeypatch.setenv('REBANG_AI_GATEWAY_URL', srv.base_url)
         monkeypatch.setenv('REBANG_AI_GATEWAY_TOKEN', gw_token)
         monkeypatch.setattr(runner.OPENER, 'open', fake_deepseek_open)
-        rc = runner.main(['--segments', '--cache', str(configured_translate.path), '--threads', '1'])
+        rc = runner.main(['--segments', '--cache', str(configured_translate.path), '--threads', '1'], allow_loopback=True)
 
     assert rc == 0
     assert store.private_result(segment.key) == '私有段回退译文'
@@ -505,6 +507,7 @@ def test_brief_gateway_success_no_thinking_and_daily_lock(tmp_path, monkeypatch,
             log_path=log_path,
             now=NOW,
             env=env,
+            allow_loopback=True,
         )
         # Same day second call must hit cache/lock without calling gateway again.
         res2 = brief_gen.generate_brief(
@@ -514,6 +517,7 @@ def test_brief_gateway_success_no_thinking_and_daily_lock(tmp_path, monkeypatch,
             log_path=log_path,
             now=NOW,
             env=env,
+            allow_loopback=True,
         )
 
     assert res1['status'] == 'ok'
@@ -785,7 +789,7 @@ def test_translate_gateway_429_without_deepseek_key_marks_refused_and_no_leak(co
     with _LoopbackGatewayServer(handle) as srv:
         monkeypatch.setenv('REBANG_AI_GATEWAY_URL', srv.base_url)
         monkeypatch.setenv('REBANG_AI_GATEWAY_TOKEN', gw_token)
-        rc = runner.main(['--cache', str(configured_translate.path), '--threads', '1'])
+        rc = runner.main(['--cache', str(configured_translate.path), '--threads', '1'], allow_loopback=True)
 
     assert rc == 2
     captured = capsys.readouterr()
@@ -825,6 +829,7 @@ def test_brief_gateway_rejects_english_pollution_and_redirects_without_leak(tmp_
                 'REBANG_AI_GATEWAY_TOKEN': gw_token,
                 'REBANG_TRANSLATE_API_KEY': 'sk-ds-should-not-be-called',
             },
+            allow_loopback=True,
         )
     assert res['status'] == 'degraded'
     assert res['reason'] == 'redirect forbidden'
@@ -856,6 +861,7 @@ def test_brief_gateway_rejects_english_pollution_and_redirects_without_leak(tmp_
                 'REBANG_AI_GATEWAY_URL': srv2.base_url,
                 'REBANG_AI_GATEWAY_TOKEN': gw_token,
             },
+            allow_loopback=True,
         )
     assert res2['status'] == 'degraded'
     assert 'chinese gate' in (res2['reason'] or '')
@@ -911,4 +917,313 @@ def test_eval_compare_gateway_blocks_secret_echo_and_redirects(tmp_path):
         )
     assert not (tmp_path / 'echo-gw.json').exists()
     assert not (tmp_path / 'echo-gw.blind.md').exists()
+
+
+# ---------------------------------------------------------------------------
+# 5. GPT R1 Blocker Regressions (B1 zero echo, B2 prod ban loopback, B3 deep JSON)
+# ---------------------------------------------------------------------------
+
+def test_b1_unknown_error_code_finish_reason_usage_and_bad_bracket_url_never_echo(
+    configured_translate, tmp_path, monkeypatch, capsys
+):
+    marker = 'SYN_SECRET_MARK_987654'
+
+    # (a) 429 error.code carrying synthetic secret marker -> dropped (None), zero echo in translate & brief.
+    def handle_429_marker(rec):
+        return 429, {}, {'error': {'code': marker, 'fallback_recommended': True}}
+
+    def fake_ds_translate(req, timeout):
+        return io.BytesIO(json.dumps({
+            'choices': [{'finish_reason': 'stop', 'message': {'content': '{"1":"安全回退"}'}}],
+            'usage': {'prompt_tokens': 9, 'completion_tokens': 4, 'extra_leak': marker},
+        }).encode('utf-8'))
+
+    with _LoopbackGatewayServer(handle_429_marker) as srv:
+        configured_translate.want('Marker test translate', 'en', kind='title')
+        configured_translate.save()
+        monkeypatch.setenv('REBANG_AI_GATEWAY_URL', srv.base_url)
+        monkeypatch.setenv('REBANG_AI_GATEWAY_TOKEN', marker)
+        monkeypatch.setattr(runner.OPENER, 'open', fake_ds_translate)
+        rc = runner.main(['--cache', str(configured_translate.path), '--threads', '1'], allow_loopback=True)
+
+    assert rc == 0
+    captured = capsys.readouterr()
+    usage_log = (tmp_path / 'var/rebang/logs/deepseek-usage.jsonl').read_text(encoding='utf-8')
+    for blob in (captured.out, captured.err, usage_log):
+        assert marker not in blob
+    ev = json.loads(captured.err.strip().splitlines()[-1])
+    assert ev['error_code'] is None
+
+    # (b) 200 response with marker inside finish_reason -> normalized to 'finish unexpected', zero echo in translate.
+    def handle_bad_finish(rec):
+        return 200, {}, {
+            'choices': [{'finish_reason': marker, 'message': {'content': ''}}],
+            'usage': {'prompt_tokens': 5, 'leak': marker},
+        }
+
+    with _LoopbackGatewayServer(handle_bad_finish) as srv2:
+        configured_translate.want('Bad finish item', 'en', kind='title')
+        configured_translate.save()
+        monkeypatch.setenv('REBANG_AI_GATEWAY_URL', srv2.base_url)
+        monkeypatch.setenv('REBANG_AI_GATEWAY_TOKEN', marker)
+        rc2 = runner.main(['--cache', str(configured_translate.path), '--threads', '1'], allow_loopback=True)
+
+    assert rc2 == 2
+    captured2 = capsys.readouterr()
+    usage_log2 = (tmp_path / 'var/rebang/logs/deepseek-usage.jsonl').read_text(encoding='utf-8')
+    for blob in (captured2.out, captured2.err, usage_log2):
+        assert marker not in blob
+    summary2 = json.loads(captured2.out)
+    assert 'finish unexpected' in summary2['errors']
+
+    # (c) Brief: 429 error.code=marker + DeepSeek fallback usage dict with extra string & bool fields -> sanitized.
+    in_dir = tmp_path / 'brief-in'
+    archive_dir = tmp_path / 'brief-archive'
+    state_dir = tmp_path / 'brief-state'
+    brief_log = tmp_path / 'brief.jsonl'
+    _write_synthetic_inputs(in_dir)
+
+    def fake_ds_brief(req, timeout):
+        payload = json.loads(json.loads(req.data.decode('utf-8'))['messages'][1]['content'])
+        content = json.dumps(_valid_mock_reply(payload), ensure_ascii=False)
+        return io.BytesIO(json.dumps({
+            'choices': [{'finish_reason': 'stop', 'message': {'content': content}}],
+            'usage': {
+                'prompt_tokens': 321,
+                'completion_tokens': marker,
+                'debug_secret': marker,
+                'total_tokens': True,
+                'completion_tokens_details': {'reasoning_tokens': 0, 'note': marker},
+            },
+        }).encode('utf-8'))
+
+    monkeypatch.setattr(brief_gen.OPENER, 'open', fake_ds_brief)
+    with _LoopbackGatewayServer(handle_429_marker) as srv3:
+        res = brief_gen.generate_brief(
+            in_dir=in_dir,
+            archive_dir=archive_dir,
+            state_dir=state_dir,
+            log_path=brief_log,
+            now=NOW,
+            env={
+                'REBANG_AI_GATEWAY_URL': srv3.base_url,
+                'REBANG_AI_GATEWAY_TOKEN': marker,
+                'REBANG_TRANSLATE_API_KEY': 'sk-ds-b1-test',
+            },
+            allow_loopback=True,
+        )
+    assert res['status'] == 'ok'
+    assert res['usage'] == {'prompt_tokens': 321, 'reasoning_tokens': 0}
+    assert res['gateway_fallback']['error_code'] is None
+    cap3 = capsys.readouterr()
+    for blob in (
+        cap3.out,
+        cap3.err,
+        json.dumps(res, ensure_ascii=False),
+        brief_log.read_text(encoding='utf-8'),
+        (state_dir / '2026-12-07.state.json').read_text(encoding='utf-8'),
+    ):
+        assert marker not in blob
+
+    # (d) Brief: 200 finish_reason=marker -> 'finish unexpected', zero echo in state/log/stderr/stdout.
+    with _LoopbackGatewayServer(handle_bad_finish) as srv4:
+        res_bad = brief_gen.generate_brief(
+            in_dir=in_dir,
+            archive_dir=archive_dir,
+            state_dir=state_dir,
+            log_path=brief_log,
+            now=NOW,
+            force=True,
+            env={
+                'REBANG_AI_GATEWAY_URL': srv4.base_url,
+                'REBANG_AI_GATEWAY_TOKEN': marker,
+            },
+            allow_loopback=True,
+        )
+    assert res_bad['status'] == 'degraded'
+    assert res_bad['reason'] == 'finish unexpected'
+    cap4 = capsys.readouterr()
+    for blob in (
+        cap4.out,
+        cap4.err,
+        json.dumps(res_bad, ensure_ascii=False),
+        brief_log.read_text(encoding='utf-8'),
+        (state_dir / '2026-12-07.state.json').read_text(encoding='utf-8'),
+    ):
+        assert marker not in blob
+
+    # (e) Malformed IPv6 bracket URL containing marker -> caught cleanly without exception chain or echo.
+    bad_bracket_url = f'https://[{marker}]/v1/chat/completions'
+    with pytest.raises(gw.GatewayConfigError) as exc_info:
+        gw.validate_gateway_url(bad_bracket_url)
+    assert exc_info.value.code == 'invalid_gateway_url'
+    assert exc_info.value.__cause__ is None
+    assert exc_info.value.__suppress_context__ is True
+    assert marker not in str(exc_info.value)
+
+    monkeypatch.setenv('REBANG_AI_GATEWAY_URL', bad_bracket_url)
+    monkeypatch.setenv('REBANG_AI_GATEWAY_TOKEN', marker)
+    with pytest.raises(SystemExit) as stopped:
+        runner.main(['--cache', str(configured_translate.path)])
+    assert stopped.value.code == 4
+    cap5 = capsys.readouterr()
+    assert marker not in cap5.out
+    assert marker not in cap5.err
+
+    res_url = brief_gen.generate_brief(
+        in_dir=in_dir,
+        archive_dir=tmp_path / 'brief-archive-2',
+        state_dir=tmp_path / 'brief-state-2',
+        log_path=tmp_path / 'brief-2.jsonl',
+        now=NOW,
+        env={'REBANG_AI_GATEWAY_URL': bad_bracket_url, 'REBANG_AI_GATEWAY_TOKEN': marker},
+    )
+    assert res_url['status'] == 'degraded'
+    assert res_url['reason'] == 'invalid_gateway_url'
+    assert marker not in json.dumps(res_url, ensure_ascii=False)
+    assert marker not in (tmp_path / 'brief-2.jsonl').read_text(encoding='utf-8')
+
+    rc_eval = ab.main(['--compare-gateway-dry-run'])
+    assert rc_eval == 2
+    cap6 = capsys.readouterr()
+    assert marker not in cap6.out
+    assert marker not in cap6.err
+
+
+def test_b2_production_entrypoints_reject_loopback_before_sending(configured_translate, tmp_path, monkeypatch, capsys):
+    def handle(rec):
+        raise AssertionError('production entrypoint must never send request to loopback')
+
+    with _LoopbackGatewayServer(handle) as srv:
+        loopback_urls = (
+            srv.base_url,
+            f'http://localhost:{srv.port}',
+            f'http://[::1]:{srv.port}',
+        )
+        for lb_url in loopback_urls:
+            # 1) translate_deepseek.py default production entrypoint rejects loopback
+            configured_translate.want('Must not leak to local listener', 'en', kind='title')
+            configured_translate.save()
+            monkeypatch.setenv('REBANG_AI_GATEWAY_URL', lb_url)
+            monkeypatch.setenv('REBANG_AI_GATEWAY_TOKEN', 'gw-prod-secret')
+            with pytest.raises(SystemExit) as stopped:
+                runner.main(['--cache', str(configured_translate.path), '--threads', '1'])
+            assert stopped.value.code == 4
+            assert json.loads(capsys.readouterr().out)['error'] == 'invalid_gateway_url'
+
+            # 2) rebang.brief production entrypoint rejects loopback without consuming daily slot
+            in_dir = tmp_path / 'in-b2'
+            _write_synthetic_inputs(in_dir)
+            state_dir = tmp_path / 'state-b2'
+            rc_brief = brief_cli.main([
+                '--in', str(in_dir),
+                '--archive-dir', str(tmp_path / 'arch-b2'),
+                '--state-dir', str(state_dir),
+                '--log', str(tmp_path / 'brief-b2.jsonl'),
+                '--now', NOW.isoformat(),
+            ])
+            assert rc_brief == 0
+            brief_out = json.loads(capsys.readouterr().out)
+            assert brief_out['status'] == 'degraded'
+            assert brief_out['reason'] == 'invalid_gateway_url'
+            assert not (state_dir / '2026-12-07.state.json').exists()
+
+            # 3) eval_translate_prompt_ab.py --compare-gateway-live rejects loopback before any network call
+            out_eval = tmp_path / 'eval-b2.json'
+            monkeypatch.setenv('DEEPSEEK_API_KEY', 'sk-eval-b2-secret')
+            rc_eval = ab.main(['--compare-gateway-live', '--out', str(out_eval)])
+            assert rc_eval == 2
+            assert not out_eval.exists()
+            capsys.readouterr()
+
+    assert srv.requests == []
+
+
+@pytest.mark.parametrize('status_code', [429, 503])
+def test_b3_deeply_nested_json_error_body_does_not_block_fallback(
+    configured_translate, tmp_path, monkeypatch, capsys, status_code
+):
+    deep_nested = ('[' * 1100 + ']' * 1100).encode('utf-8')
+    assert len(deep_nested) == 2200
+
+    # Unit check on classifier directly
+    http_err = urllib.error.HTTPError(
+        'https://ai-gw.kwinweng.com/v1/chat/completions',
+        status_code,
+        'Error',
+        {},
+        io.BytesIO(deep_nested),
+    )
+    decision = gw.classify_gateway_http_error(http_err)
+    assert decision.should_fallback is True
+    assert decision.http_status == status_code
+    assert decision.error_code is None
+
+    # 1) Translate endpoint: gateway returns 429/503 + 1100-level nested JSON -> DeepSeek called exactly once.
+    def handle_deep(rec):
+        return status_code, {'Content-Type': 'application/json'}, deep_nested
+
+    ds_translate_calls = []
+
+    def fake_ds_translate(req, timeout):
+        ds_translate_calls.append(req.full_url)
+        return io.BytesIO(json.dumps({
+            'choices': [{'finish_reason': 'stop', 'message': {'content': '{"1":"深嵌套回退译文"}'}}],
+            'usage': {'prompt_tokens': 12, 'completion_tokens': 5},
+        }).encode('utf-8'))
+
+    with _LoopbackGatewayServer(handle_deep) as srv_t:
+        configured_translate.want('Deep nested fallback test', 'en', kind='title')
+        configured_translate.save()
+        monkeypatch.setenv('REBANG_AI_GATEWAY_URL', srv_t.base_url)
+        monkeypatch.setenv('REBANG_AI_GATEWAY_TOKEN', 'gw-deep-token')
+        monkeypatch.setattr(runner.OPENER, 'open', fake_ds_translate)
+        rc = runner.main(['--cache', str(configured_translate.path), '--threads', '1'], allow_loopback=True)
+
+    assert rc == 0
+    assert len(srv_t.requests) == 1
+    assert len(ds_translate_calls) == 1
+    assert Cache(configured_translate.path).get('Deep nested fallback test', 'en')['zh'] == '深嵌套回退译文'
+    capsys.readouterr()
+
+    # 2) Brief endpoint: gateway returns 429/503 + 1100-level nested JSON -> DeepSeek called exactly once.
+    in_dir = tmp_path / f'in-b3-{status_code}'
+    archive_dir = tmp_path / f'arch-b3-{status_code}'
+    state_dir = tmp_path / f'state-b3-{status_code}'
+    log_path = tmp_path / f'brief-b3-{status_code}.jsonl'
+    _write_synthetic_inputs(in_dir)
+    ds_brief_calls = []
+
+    def fake_ds_brief(req, timeout):
+        ds_brief_calls.append(req.full_url)
+        payload = json.loads(json.loads(req.data.decode('utf-8'))['messages'][1]['content'])
+        content = json.dumps(_valid_mock_reply(payload), ensure_ascii=False)
+        return io.BytesIO(json.dumps({
+            'choices': [{'finish_reason': 'stop', 'message': {'content': content}}],
+            'usage': {'prompt_tokens': 300, 'completion_tokens': 200},
+        }).encode('utf-8'))
+
+    monkeypatch.setattr(brief_gen.OPENER, 'open', fake_ds_brief)
+    with _LoopbackGatewayServer(handle_deep) as srv_b:
+        res = brief_gen.generate_brief(
+            in_dir=in_dir,
+            archive_dir=archive_dir,
+            state_dir=state_dir,
+            log_path=log_path,
+            now=NOW,
+            env={
+                'REBANG_AI_GATEWAY_URL': srv_b.base_url,
+                'REBANG_AI_GATEWAY_TOKEN': 'gw-deep-token',
+                'REBANG_TRANSLATE_API_KEY': 'sk-ds-deep-fallback',
+            },
+            allow_loopback=True,
+        )
+
+    assert res['status'] == 'ok'
+    assert res['provider'] == 'deepseek-fallback'
+    assert len(srv_b.requests) == 1
+    assert len(ds_brief_calls) == 1
+    assert (archive_dir / '2026-12-07.json').is_file()
+    capsys.readouterr()
+
 
