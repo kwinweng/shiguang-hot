@@ -828,6 +828,150 @@ esac
     assert FAKE_KEY not in public and 'pwned' not in public
 
 
+FAKE_GW_TOKEN = 'synthetic-gateway-token-for-brief-tests'
+BRIEF_GATEWAY_DRIVER = '''
+import io, json, sys
+from pathlib import Path
+sys.path[:0] = [str(Path.cwd()), sys.argv.pop(1)]
+from test_rebang_brief import NOW, _valid_mock_reply
+from rebang import ai_gateway
+from rebang.brief import __main__ as cli, generate
+
+def fake_open(provider):
+    def _open(request, timeout):
+        Path('route').write_text(json.dumps({
+            'provider': provider,
+            'url': request.full_url,
+            'authorization': request.get_header('Authorization'),
+            'model': json.loads(request.data)['model'],
+        }), encoding='utf-8')
+        payload = json.loads(json.loads(request.data)['messages'][1]['content'])
+        content = json.dumps(_valid_mock_reply(payload))
+        return io.BytesIO(json.dumps({'choices': [{'finish_reason': 'stop', 'message': {'content': content}}]}).encode())
+    return _open
+
+generate.OPENER.open = fake_open('deepseek')
+ai_gateway.GATEWAY_HTTPS_OPENER.open = fake_open('gateway')
+sys.exit(cli.main([*sys.argv[1:], '--now', NOW.isoformat()]))
+'''
+
+
+@pytest.mark.parametrize('gw_content, gw_mode, expect_gateway, rejected', [
+    (
+        '# comment\n'
+        'REBANG_AI_GATEWAY_URL=https://ai-gw.kwinweng.com\n'
+        f'REBANG_AI_GATEWAY_TOKEN={FAKE_GW_TOKEN}\n'
+        'REBANG_AI_GATEWAY_TRANSLATE_MODEL=3.8-flash\n'
+        'REBANG_AI_GATEWAY_BRIEF_MODEL=3.8-flash\n'
+        'UNRELATED_SECRET=ignored\n',
+        0o600,
+        True,
+        None,
+    ),
+    (
+        'REBANG_AI_GATEWAY_URL=https://ai-gw.kwinweng.com\n'
+        'REBANG_AI_GATEWAY_TOKEN=$(touch pwned)`touch pwned`"\'* \\n\n'
+        'REBANG_AI_GATEWAY_BRIEF_MODEL=3.8-flash\n',
+        0o600,
+        True,
+        None,
+    ),
+    (None, None, False, None),
+    (
+        f'REBANG_AI_GATEWAY_URL=https://ai-gw.kwinweng.com\nREBANG_AI_GATEWAY_TOKEN={FAKE_GW_TOKEN}\n',
+        0o644,
+        False,
+        'file_mode',
+    ),
+    ('symlink', None, False, 'unreadable'),
+    (b'\xff\xfeREBANG_AI_GATEWAY_TOKEN=bad\n', 0o600, False, 'not_utf8'),
+], ids=['valid-0600', 'shell-metacharacters', 'missing-uses-deepseek', 'shared-0644-rejected', 'symlink-rejected', 'not-utf8-rejected'])
+def test_refresh_brief_gateway_env_file(tmp_path, gw_content, gw_mode, expect_gateway, rejected):
+    """rebang_refresh.sh 安全可选加载 ~/.config/rebang/ai-gateway.env（只进简报进程、零回显、缺/非法文件保留 DeepSeek）。"""
+    path = '/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin'
+    if not shutil.which('flock', path=path):
+        pytest.skip('flock not installed')
+    tmp_path = tmp_path.resolve()
+    checkout, home = tmp_path / 'checkout', tmp_path / 'home'
+    (checkout / 'tools').mkdir(parents=True)
+    shutil.copy2(ROOT / 'tools/rebang_refresh.sh', checkout / 'tools/rebang_refresh.sh')
+    (checkout / 'rebang').symlink_to(ROOT / 'rebang')
+    cfg_dir = home / '.config/rebang'
+    cfg_dir.mkdir(parents=True)
+    key_file = cfg_dir / 'deepseek-api-key'
+    key_file.write_text(FAKE_KEY + '\n', encoding='utf-8')
+    key_file.chmod(0o600)
+    gw_file = cfg_dir / 'ai-gateway.env'
+    if gw_content == 'symlink':
+        elsewhere = tmp_path / 'gw-elsewhere.env'
+        elsewhere.write_text(
+            f'REBANG_AI_GATEWAY_URL=https://ai-gw.kwinweng.com\nREBANG_AI_GATEWAY_TOKEN={FAKE_GW_TOKEN}\n',
+            encoding='utf-8',
+        )
+        elsewhere.chmod(0o600)
+        gw_file.symlink_to(elsewhere)
+    elif gw_content is not None:
+        gw_file.write_bytes(gw_content if isinstance(gw_content, bytes) else gw_content.encode('utf-8'))
+        gw_file.chmod(gw_mode)
+    cfg_dir.chmod(0o700)
+
+    _write_synthetic_inputs(checkout / 'var/rebang/in')
+    (checkout / 'tools/brief_gw_driver.py').write_text(BRIEF_GATEWAY_DRIVER, encoding='utf-8')
+    fake_py = checkout / 'tools/fake-py'
+    fake_py.write_text(f'''#!/bin/sh
+real={shlex.quote(sys.executable)}
+case "$1" in -c) exec "$real" "$@" ;; esac
+printf '%s|%s|%s|%s' "${{REBANG_AI_GATEWAY_URL-unset}}" "${{REBANG_AI_GATEWAY_TOKEN-unset}}" "${{REBANG_AI_GATEWAY_BRIEF_MODEL-unset}}" "${{UNRELATED_SECRET-unset}}" > "seen-gw-$2"
+printf '%s\\n' "$*" >> args
+case "$2" in
+    rebang.brief) shift 2; exec "$real" tools/brief_gw_driver.py {shlex.quote(str(ROOT / 'tests'))} "$@" ;;
+    rebang.ingest) cp var/rebang/in/ingest.json var/rebang/in/ingest.json.tmp ;;
+    rebang.site) mkdir -p "$6/data"; printf ok > "$6/index.html"; printf '{{}}' > "$6/data/meta.json" ;;
+esac
+''', encoding='utf-8')
+    fake_py.chmod(0o755)
+
+    result = subprocess.run(
+        ['sh', 'tools/rebang_refresh.sh', '--no-publish'],
+        cwd=checkout,
+        env={'PATH': path, 'HOME': str(home), 'BOX_PYTHON': str(fake_py)},
+        capture_output=True,
+        text=True,
+    )
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert 'ok   brief' in result.stdout and 'ok   build' in result.stdout
+    for step in ('rebang.tgmeta', 'rebang.bloggers', 'rebang.ingest', 'rebang.site'):
+        assert (checkout / f'seen-gw-{step}').read_text(encoding='utf-8') == 'unset|unset|unset|unset'
+    assert not (checkout / 'pwned').exists()
+
+    route = json.loads((checkout / 'route').read_text(encoding='utf-8'))
+    record = json.loads((checkout / 'var/rebang/logs/brief.jsonl').read_text(encoding='utf-8'))
+    assert (record['status'], record['reason']) == ('ok', None)
+    if expect_gateway:
+        assert route['provider'] == 'gateway'
+        assert route['url'] == 'https://ai-gw.kwinweng.com/v1/chat/completions'
+        assert route['model'] == '3.8-flash'
+        assert record['provider'] == 'ai-gateway'
+        assert (checkout / 'seen-gw-rebang.brief').read_text(encoding='utf-8').endswith('|unset')
+        if 'pwned' in str(gw_content):
+            assert route['authorization'] == 'Bearer $(touch pwned)`touch pwned`"\'* \\n'
+        else:
+            assert route['authorization'] == f'Bearer {FAKE_GW_TOKEN}'
+    else:
+        assert route['provider'] == 'deepseek'
+        assert route['model'] == 'deepseek-flash'
+        assert route['authorization'] == f'Bearer {FAKE_KEY}'
+
+    logs = ''.join(p.read_text(encoding='utf-8') for p in (checkout / 'var/rebang/logs').iterdir())
+    if rejected:
+        assert f'brief gateway env file rejected: {rejected}\n' in logs
+    else:
+        assert 'brief gateway env file rejected' not in logs
+    public = logs + result.stdout + result.stderr + (checkout / 'args').read_text(encoding='utf-8')
+    assert FAKE_KEY not in public and FAKE_GW_TOKEN not in public and 'pwned' not in public
+
+
 def _write_overflow_synthetic_inputs(
     in_dir: Path,
     *,
