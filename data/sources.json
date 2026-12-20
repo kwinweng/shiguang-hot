@@ -5014,8 +5014,40 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-20T09:40:58+08:00",
+      "last_update": "2026-12-20T12:02:33+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-20",
+          "hot": false,
+          "hour": "2026-12-20 12:00",
+          "id": "1b70f077992acece5efa",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33861",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "电子前沿基金会（EFF）要求谷歌允许所有用户关闭搜索中的AI功能，并发布了一款名为“Just the Links”的浏览器扩展程序。该插件支持Chrome、Safari、Firefox、Edge等多种浏览器，可移除谷歌和必应搜索中的AI概览，且不收集用户数据。EFF表示，谷歌此前声称AI与搜索深度整合无法分离，但近期在与美国联邦贸易委员会的和解协议中同意向学校提供关闭AI功能的选项，证明了该技术壁垒并非不可逾越。EFF认为，谷歌作为垄断者应为所有用户提供更便捷的控制权限，而非让用户依赖第三方插件。\n\n—— TechCrunch",
+          "text": "电子前沿基金会（EFF）要求谷歌允许所有用户关闭搜索中的AI功能，并发布了一款名为“Just the Links”的浏览器扩展程序。该插件支持Chrome、Safari、Firefox、Edge等多种浏览器，可移除谷歌和必应搜索中的AI概览，且不收集用户数据。EFF表示，谷歌此前声称AI与搜索深度整合无法分离，但近期在与美国联邦贸易委员会的和解协议中同意向学校提供关闭AI功能的选项，证明了该技术壁垒并非不可逾越。EFF认为，谷歌作为垄断者应为所有用户提供更便捷的控制权限，而非让用户依赖第三方插件。\n\n—— TechCrunch",
+          "time": "2026-12-20T12:02:33+08:00",
+          "title": "电子前沿基金会呼吁谷歌允许关闭搜索中的AI",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-20",
+          "hot": false,
+          "hour": "2026-12-20 11:00",
+          "id": "00c3a1cc0df9c79555f3",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33860",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "OpenAI在数学研究仓库中发布了一组与伯奇—斯温纳顿-戴尔猜想（BSD猜想）相关的手稿。根据仓库更新记录，其中一篇手稿声称证明了该猜想的核心秩命题，覆盖有理数域上的所有椭圆曲线。按照仓库介绍，此次新增四篇相关手稿，分别讨论BSD猜想的秩命题及其他数学问题。\n\nBSD猜想是克雷数学研究所设立的七大千禧年难题之一，主要研究椭圆曲线的有理数解与相关数学性质之间的关系。每道千禧年难题设有100万美元奖金。克雷数学研究所目前仍将BSD猜想列为“未解决”。\n\n—— 凤凰网科技",
+          "text": "OpenAI在数学研究仓库中发布了一组与伯奇—斯温纳顿-戴尔猜想（BSD猜想）相关的手稿。根据仓库更新记录，其中一篇手稿声称证明了该猜想的核心秩命题，覆盖有理数域上的所有椭圆曲线。按照仓库介绍，此次新增四篇相关手稿，分别讨论BSD猜想的秩命题及其他数学问题。\n\nBSD猜想是克雷数学研究所设立的七大千禧年难题之一，主要研究椭圆曲线的有理数解与相关数学性质之间的关系。每道千禧年难题设有100万美元奖金。克雷数学研究所目前仍将BSD猜想列为“未解决”。\n\n—— 凤凰网科技",
+          "time": "2026-12-20T11:31:37+08:00",
+          "title": "OpenAI发布BSD猜想手稿 称证明核心秩命题",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-20",
@@ -30234,10 +30266,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 144,
+      "seven_day_count": 146,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 7,
+      "today_count": 9,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -95562,8 +95594,24 @@
     },
     {
       "id": "freechinese",
-      "last_update": "2026-12-20T09:09:06+08:00",
+      "last_update": "2026-12-20T11:17:40+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-20",
+          "hot": false,
+          "hour": "2026-12-20 11:00",
+          "id": "6c3576fc5602934248c7",
+          "image": "",
+          "link": "https://t.me/freechinese/114044",
+          "source": "freechinese",
+          "source_name": "FREE 中文",
+          "summary": "12月20日，2026广州马拉松开跑，朝鲜选手包揽女子组前三名。其中PAK SolGyong（朴雪京），以2小时25分22秒的成绩夺冠。",
+          "text": "12月20日，2026广州马拉松开跑，朝鲜选手包揽女子组前三名。其中PAK SolGyong（朴雪京），以2小时25分22秒的成绩夺冠。",
+          "time": "2026-12-20T11:17:40+08:00",
+          "title": "马拉松，朝鲜选手包揽女子组前三名",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-20",
@@ -114862,10 +114910,10 @@
         }
       ],
       "name": "FREE 中文",
-      "seven_day_count": 76,
+      "seven_day_count": 77,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 3,
       "type": "telegram",
       "url": "https://t.me/freechinese"
     },
@@ -126041,7 +126089,7 @@
         {
           "category": "科技",
           "day": "2026-11-20",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-20 12:00",
           "id": "3b38174167c7da903393",
           "image": "",
@@ -126089,7 +126137,7 @@
         {
           "category": "科技",
           "day": "2026-11-20",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-20 11:00",
           "id": "432cdc21ce4b020f10db",
           "image": "",
@@ -126121,7 +126169,7 @@
         {
           "category": "国际",
           "day": "2026-11-20",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-20 11:00",
           "id": "f5d638e92a1b720f44a4",
           "image": "",
@@ -148328,8 +148376,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-20T11:02:50+08:00",
+      "last_update": "2026-12-20T11:36:09+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-20",
+          "hot": false,
+          "hour": "2026-12-20 11:00",
+          "id": "bc68d3f8fa10f3e6f8b4",
+          "image": "",
+          "link": "https://t.me/zaihuapd/45893",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "埃隆·马斯克（Elon Musk）12 月 19 日在 X 上称，Grok 机器人的使用限额遵循一项原则：要么收入至少做到收支平衡，要么用户允许 Grok 使用其数据进行训练。\n\n马斯克说，既亏钱又不能通过训练改进 Grok，显然不可持续。他没有公布具体的限额数值或实施时间。\n\nElon Musk\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "埃隆·马斯克（Elon Musk）12 月 19 日在 X 上称，Grok 机器人的使用限额遵循一项原则：要么收入至少做到收支平衡，要么用户允许 Grok 使用其数据进行训练。\n\n马斯克说，既亏钱又不能通过训练改进 Grok，显然不可持续。他没有公布具体的限额数值或实施时间。\n\nElon Musk\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-20T11:36:09+08:00",
+          "title": "🤖 马斯克称 Grok 机器人使用限额遵循“收入至少持平或允许用于训练”原则",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-20",
@@ -152912,7 +152976,7 @@
           "hot": false,
           "hour": "2026-12-06 11:00",
           "id": "c63c104321ad4aa0b39b",
-          "image": "media/zaihuapd/45591_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45591",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -172092,10 +172156,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 137,
+      "seven_day_count": 138,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 3,
+      "today_count": 4,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -175704,15 +175768,31 @@
       "name": "Newlearnerの自留地",
       "seven_day_count": 21,
       "stale_hours": 24.0,
-      "status": "ok",
+      "status": "stale",
       "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/NewlearnerChannel"
     },
     {
       "id": "yxzbp",
-      "last_update": "2026-12-20T10:16:59+08:00",
+      "last_update": "2026-12-20T11:15:47+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-20",
+          "hot": false,
+          "hour": "2026-12-20 11:00",
+          "id": "9eda40294552f1378f75",
+          "image": "media/yxzbp/10367_1.webp",
+          "link": "https://t.me/yxzbp/10367",
+          "source": "yxzbp",
+          "source_name": "严选君综合福利社",
+          "summary": "━━━━━━━━━━━━━━━━━\n💡 亮点：一个搜索框搜遍全球 200 万+图标，Material、FontAwesome 全帮你聚合好了\n\n📖 简介：\n开源图标聚合神器！把 150 多套知名图标库（Material Icons、Font Awesome、Tabler、Lucide 等）打包到一个搜索框里，想找什么图标直接搜关键词，比如搜 'rocket' 一次出几百个结果任你挑。点击即复制 SVG 代码，写代码、做 PPT、设计原型都能直接粘贴，还能按图标库、风格筛选。做开发的同学用它配合框架食用更香，从此告别到处翻图标库。\n\n🏷️ 标签：图标开源项目前端开发素材\n\n🔗 👉 点击直达\n━━━━━━━━━━━━━━━━━\n@yxzbpTool",
+          "text": "━━━━━━━━━━━━━━━━━\n💡 亮点：一个搜索框搜遍全球 200 万+图标，Material、FontAwesome 全帮你聚合好了\n\n📖 简介：\n开源图标聚合神器！把 150 多套知名图标库（Material Icons、Font Awesome、Tabler、Lucide 等）打包到一个搜索框里，想找什么图标直接搜关键词，比如搜 'rocket' 一次出几百个结果任你挑。点击即复制 SVG 代码，写代码、做 PPT、设计原型都能直接粘贴，还能按图标库、风格筛选。做开发的同学用它配合框架食用更香，从此告别到处翻图标库。\n\n🏷️ 标签：图标开源项目前端开发素材\n\n🔗 👉 点击直达\n━━━━━━━━━━━━━━━━━\n@yxzbpTool",
+          "time": "2026-12-20T11:15:47+08:00",
+          "title": "🚀 Iconify",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-20",
@@ -178403,17 +178483,33 @@
         }
       ],
       "name": "严选君综合福利社",
-      "seven_day_count": 17,
+      "seven_day_count": 18,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 2,
       "type": "telegram",
       "url": "https://t.me/yxzbp"
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-20T10:19:22+08:00",
+      "last_update": "2026-12-20T11:21:26+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-20",
+          "hot": false,
+          "hour": "2026-12-20 11:00",
+          "id": "a3d6f1e93e58abda3316",
+          "image": "",
+          "link": "https://t.me/OneMillion_AI/6776",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "12 月 20 日，硅谷知名投资人、连续创业者 Elad Gil 近日发布博文《AI 10X in 2027》。他判断，AI 能力在指数增长，但人类对 AI 的认知和应用还停留在线性速度，这道落差到 2027 年只会更宽。按他的估计，前沿 AI 实验室领先旧金山湾区其他 AI 公司约半年，旧金山湾区 AI 公司又领先其他科技公司约半年，而科技行业整体比普通大众早至少一年。金钱正在直接转化为智能，买 Token 就能驱动智能体完成人类团队才能完成的工作，大规模资本将在更多行业加速聚合与扩张。\n\nElad Gil 提出，同样生活在 2027 年的人类，实际上可能处于三个完全不同的技术现实：\n\n· 99% 的人使用 ChatGPT 或 Claude 写电邮、做 PPT，会谈起 AI 的能力，但工作方式没有发生根本变化。\n\n· 1% 的人全面进入 AI 原生工作方式，指挥智能体团队开发软件、研究药物、解决数学难题，整个工作流程已经重构。\n\n· 0.0001% 的人在少数顶级 AI 实验室内部，提前使用尚未公开的前沿模型，率先攻克数学定理、合成新分子，比任何人都早一步看到 AI 的天花板在哪里。",
+          "text": "12 月 20 日，硅谷知名投资人、连续创业者 Elad Gil 近日发布博文《AI 10X in 2027》。他判断，AI 能力在指数增长，但人类对 AI 的认知和应用还停留在线性速度，这道落差到 2027 年只会更宽。按他的估计，前沿 AI 实验室领先旧金山湾区其他 AI 公司约半年，旧金山湾区 AI 公司又领先其他科技公司约半年，而科技行业整体比普通大众早至少一年。金钱正在直接转化为智能，买 Token 就能驱动智能体完成人类团队才能完成的工作，大规模资本将在更多行业加速聚合与扩张。\n\nElad Gil 提出，同样生活在 2027 年的人类，实际上可能处于三个完全不同的技术现实：\n\n· 99% 的人使用 ChatGPT 或 Claude 写电邮、做 PPT，会谈起 AI 的能力，但工作方式没有发生根本变化。\n\n· 1% 的人全面进入 AI 原生工作方式，指挥智能体团队开发软件、研究药物、解决数学难题，整个工作流程已经重构。\n\n· 0.0001% 的人在少数顶级 AI 实验室内部，提前使用尚未公开的前沿模型，率先攻克数学定理、合成新分子，比任何人都早一步看到 AI 的天花板在哪里。\n\n对于上述观点，多数 AI 行业领头人表示赞同。马斯克简短回应表示，「听起来差不多」。李飞飞发文称「每一位教育者都应该读这篇文章」。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-20T11:21:26+08:00",
+          "title": "硅谷知名投资人展望2027：AI将划分人类鸿沟，仅1%的人全面进入AI原生工作方式",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-20",
@@ -187825,7 +187921,7 @@
         {
           "category": "科技",
           "day": "2026-11-20",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-20 11:00",
           "id": "d2948dce524e0ae66039",
           "image": "",
@@ -196768,10 +196864,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 168,
+      "seven_day_count": 169,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 2,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
@@ -200008,7 +200104,7 @@
           "hot": false,
           "hour": "2026-12-06 11:00",
           "id": "71c72df17c76979cd231",
-          "image": "media/AwesomeChatGPT/3280_1.webp",
+          "image": "",
           "link": "https://t.me/AwesomeChatGPT/3280",
           "source": "AwesomeChatGPT",
           "source_name": "ChatGPT 精选",
