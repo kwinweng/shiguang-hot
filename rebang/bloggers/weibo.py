@@ -19,7 +19,6 @@ import selectors
 import shutil
 import subprocess
 import sys
-import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -1354,10 +1353,12 @@ def resolve_uid(raw_url, *, get_visitor=None, get_profile=None, timeout=15):
 
 # ---------- 纯终端扫码登录（复刻 weread.py login，严守 NOT-DOING：绝不做 GUI 弹窗，绝不泄露凭据） ----------
 
-_LOGIN_ALLOWED_HOSTS = frozenset({'login.sina.com.cn', 'passport.weibo.cn', 'weibo.com'})
+_LOGIN_ALLOWED_HOSTS = frozenset({'login.sina.com.cn', 'passport.weibo.cn', 'passport.weibo.com', 'weibo.com'})
+_LOGIN_WEIBO_COM_HOSTS = frozenset({'passport.weibo.com', 'weibo.com'})
 _LOGIN_QR_IMAGE_URL = 'https://login.sina.com.cn/sso/qrcode/image?entry=weibo&size=180&callback=STK_1'
 _LOGIN_QR_CHECK_URL = 'https://login.sina.com.cn/sso/qrcode/check'
 _LOGIN_SSO_URL = 'https://login.sina.com.cn/sso/login.php'
+_LOGIN_WBSSO_URL = 'https://passport.weibo.com/wbsso/login'
 _LOGIN_SCAN_HOST = frozenset({'passport.weibo.cn'})
 _LOGIN_MAX_BYTES = 256 * 1024
 _LOGIN_MAX_REDIRECTS = 3
@@ -1402,7 +1403,7 @@ def _is_login_allowed_url(raw_url, allowed_hosts=_LOGIN_ALLOWED_HOSTS):
 
 
 def _parse_set_cookies(headers):
-    """从响应头提取安全的 Set-Cookie 键值对（忽略空值与 deleted；不打印任何值）。"""
+    """从响应头提取安全的 Set-Cookie 键值对（忽略空值、deleted 与 Max-Age<=0；不打印任何值）。"""
     if headers is None:
         return {}
     raw_lines = []
@@ -1425,10 +1426,23 @@ def _parse_set_cookies(headers):
                     raw_lines.append(value.strip())
     out = {}
     for line in raw_lines:
-        pair = str(line).split(';', 1)[0].strip()
+        parts = [p.strip() for p in str(line).split(';')]
+        pair = parts[0] if parts else ''
         name, eq, value = pair.partition('=')
         name, value = name.strip(), value.strip()
         if not eq or not value or value.lower() == 'deleted':
+            continue
+        expired = False
+        for attr in parts[1:]:
+            akey, aeq, aval = attr.partition('=')
+            if aeq and akey.strip().lower() == 'max-age':
+                try:
+                    if int(aval.strip()) <= 0:
+                        expired = True
+                        break
+                except ValueError:
+                    pass
+        if expired:
             continue
         if _COOKIE_NAME_RE.fullmatch(name) and _COOKIE_VAL_RE.fullmatch(value):
             out[name] = value
@@ -1504,6 +1518,39 @@ def _extract_scan_url(qrid, image_field):
                 raise WeiboError('login_host_blocked')
             return candidate
     return f'https://passport.weibo.cn/signin/qrcode/scan?{urlencode({"qr": qrid})}'
+
+
+def _create_default_qr_dir(cookie_path):
+    """在本人私有父目录（如 ~/.config/rebang）下原子创建唯一 0700 临时子目录，
+    避开 macOS 共享临时父目录触发的 directory_shared，绝不跟软链接，绝不读写同级 weibo-cookie.txt。"""
+    parent = Path(cookie_path).parent
+    parents, name = private_file._split(parent)
+    parent_fd = private_file._walk(parents + [name], create=True)
+    try:
+        for _ in range(8):
+            sub = f'weibo-qr-{secrets.token_hex(8)}'
+            try:
+                os.mkdir(sub, 0o700, dir_fd=parent_fd)
+            except FileExistsError:
+                continue
+            try:
+                child_fd = os.open(sub, private_file._DIR_FLAGS, dir_fd=parent_fd)
+                try:
+                    os.fchmod(child_fd, 0o700)
+                finally:
+                    os.close(child_fd)
+            except OSError:
+                try:
+                    os.rmdir(sub, dir_fd=parent_fd)
+                except OSError:
+                    pass
+                raise
+            return parent / sub
+    except OSError:
+        raise WeiboError('qr_dir_failed') from None
+    finally:
+        os.close(parent_fd)
+    raise WeiboError('qr_dir_failed')
 
 
 def _write_qr_png(scan_url, png_path):
@@ -1725,23 +1772,70 @@ def login(
         'entry': 'weibo', 'returntype': 'TEXT', 'crossdomain': '1',
         'cdult': '3', 'domain': 'weibo.com', 'alt': alt, 'savestate': '30', 'callback': 'STK_1',
     })
-    sso_body, cookies = fetcher(sso_url)
+    sso_body, sso_cookies = fetcher(sso_url)
     sso = _parse_jsonp(sso_body)
     if str(sso.get('retcode')) not in ('0', '20000000'):
         raise WeiboError('sso_login_failed')
 
     blocked_off_allowlist = False
     raw_cross = sso.get('crossDomainUrlList')
+    if not isinstance(raw_cross, list):
+        raw_cross = sso.get('arrURL')
+    weibo_cross = []
+    other_cross = []
     if isinstance(raw_cross, list):
-        for entry in raw_cross[:_LOGIN_MAX_CROSSDOMAIN]:
+        for entry in raw_cross[:32]:
             if not isinstance(entry, str) or not entry.strip():
                 continue
             cand = entry.strip()
             if not _is_login_allowed_url(cand):
                 blocked_off_allowlist = True
                 continue
+            host = (urlsplit(cand).hostname or '').lower().rstrip('.')
+            if host in _LOGIN_WEIBO_COM_HOSTS:
+                if cand not in weibo_cross:
+                    weibo_cross.append(cand)
+            elif cand not in other_cross:
+                other_cross.append(cand)
+
+    if not weibo_cross:
+        raw_ticket = str(sso.get('ticket') or '').strip()
+        if _LOGIN_TOKEN_RE.fullmatch(raw_ticket):
+            weibo_cross.append(f'{_LOGIN_WBSSO_URL}?' + urlencode({
+                'action': 'login', 'returntype': 'TEXT', 'ticket': raw_ticket,
+                'ssosavestate': str(int(time.time()) + 30 * 86400),
+            }))
+
+    other_cookies = dict(sso_cookies)
+    weibo_cookies = {}
+    cross_fetched = 0
+    for cand in weibo_cross:
+        if cross_fetched >= _LOGIN_MAX_CROSSDOMAIN:
+            break
+        cross_fetched += 1
+        _, extra_cookies = fetcher(cand)
+        weibo_cookies.update(extra_cookies)
+    for cand in other_cross:
+        if cross_fetched >= _LOGIN_MAX_CROSSDOMAIN:
+            break
+        cross_fetched += 1
+        try:
             _, extra_cookies = fetcher(cand)
-            cookies.update(extra_cookies)
+        except WeiboError as exc:
+            if exc.code in ('redirect_blocked', 'login_host_blocked') or 'SUB' not in weibo_cookies:
+                raise
+            continue
+        other_cookies.update(extra_cookies)
+
+    if 'SUB' in weibo_cookies:
+        # 仅保留 passport.weibo.com / weibo.com 下发的 .weibo.com 会话 Cookie，
+        # 避免 login.sina.com.cn (.sina.com.cn) 或 passport.weibo.cn (.weibo.cn) 的同名 SUB/SUBP 覆盖。
+        cookies = dict(weibo_cookies)
+        if 'ALF' not in cookies and 'ALF' in other_cookies:
+            cookies['ALF'] = other_cookies['ALF']
+    else:
+        cookies = dict(other_cookies)
+        cookies.update(weibo_cookies)
 
     if 'SUB' not in cookies and blocked_off_allowlist:
         raise WeiboError('login_host_blocked')
@@ -1781,7 +1875,7 @@ def main(argv=None, stdin=None):
     ru.add_argument('url', help='微博主页 URL（支持 /u/<uid> 或个性域名）')
     ru.add_argument('--timeout', type=int, default=15, help='公开请求超时秒数')
     lg = sub.add_parser('login', help='纯终端扫码登录微博小号，校验通过后原子落盘 0600 Cookie 文件（不做 GUI 弹窗）')
-    lg.add_argument('--qr-png', default=None, help='二维码 PNG 输出路径（须在本人 0700 实体目录内，指向软链路径会被安全拒绝）；默认自动创建临时 0700 目录并退出时清理')
+    lg.add_argument('--qr-png', default=None, help='二维码 PNG 输出路径（须在本人 0700 实体目录内，指向软链路径会被安全拒绝）；默认在账号私有配置目录下自动创建临时 0700 子目录并退出时清理')
     lg.add_argument('--terminal-qr', action='store_true', help='在终端打印二维码方块（不输出 qrid 文本）')
     lg.add_argument('--wait', type=int, default=LOGIN_WAIT_SECONDS, help='最多等待扫码秒数（默认 180）')
     lg.add_argument('--poll', type=float, default=LOGIN_POLL_INTERVAL, help='轮询间隔秒数（默认 2.0）')
@@ -1813,13 +1907,12 @@ def main(argv=None, stdin=None):
     if args.cmd == 'login':
         auto_dir = None
         qr_png = args.qr_png
-        if not qr_png and not args.terminal_qr:
-            # macOS 下 tempfile.mkdtemp() 常返回 /var/folders/...（/var 为软链），仅对默认临时目录解析实体路径；
-            # 严禁对用户显式传入的 --qr-png 做 realpath，保持用户路径防软链安全护栏不变。
-            auto_dir = Path(os.path.realpath(tempfile.mkdtemp(prefix='weibo-qr-')))
-            os.chmod(auto_dir, 0o700)
-            qr_png = str(auto_dir / 'weibo-login-qr.png')
         try:
+            if not qr_png and not args.terminal_qr:
+                # 在本人私有父目录（~/.config/rebang）下创建临时 0700 子目录，避开共享系统临时目录；
+                # 严禁对用户显式传入的 --qr-png 放宽任何校验，也不触碰同级 weibo-cookie.txt。
+                auto_dir = _create_default_qr_dir(cookie_file)
+                qr_png = str(auto_dir / 'weibo-login-qr.png')
             ok = login(
                 qr_png=qr_png,
                 terminal_qr=args.terminal_qr,
