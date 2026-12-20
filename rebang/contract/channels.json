@@ -11,8 +11,8 @@
       {"id": "npr-world", "name": "NPR World", "type": "feed", "url": "https://feeds.npr.org/1004/rss.xml", "stability": "stable"},
       {"id": "the-conversation-global", "name": "The Conversation Global", "type": "feed", "adapter": "rss_atom", "url": "https://theconversation.com/global/articles.atom", "stability": "mid", "adapter_config": {"provides_blocks": true, "since": "2026-12-19", "initial_backfill_limit": 2, "max_items_per_run": 2}},
       {"id": "propublica", "name": "ProPublica", "type": "feed", "adapter": "rss_atom", "url": "https://www.propublica.org/feeds/propublica/main", "stability": "mid", "adapter_config": {"provides_blocks": true, "since": "2026-12-19", "initial_backfill_limit": 2, "max_items_per_run": 2}},
-      {"id": "bbc-zh", "name": "BBC 中文", "type": "feed", "adapter": "rss_atom", "url": "https://feeds.bbci.co.uk/zhongwen/simp/rss.xml", "stability": "stable", "lang_hint": "zh", "adapter_config": {"max_items_per_run": 5}},
-      {"id": "dw-zh", "name": "德国之声中文", "type": "feed", "adapter": "rss_atom", "url": "https://rss.dw.com/xml/rss-chi-all", "stability": "stable", "lang_hint": "zh", "adapter_config": {"max_items_per_run": 5}},
+      {"id": "bbc-zh", "name": "BBC 中文", "type": "feed", "adapter": "rss_atom", "url": "https://feeds.bbci.co.uk/zhongwen/simp/rss.xml", "stability": "stable", "lang_hint": "zh", "adapter_config": {"require_full": true, "max_items_per_run": 5}},
+      {"id": "dw-zh", "name": "德国之声中文", "type": "feed", "adapter": "rss_atom", "url": "https://rss.dw.com/xml/rss-chi-all", "stability": "stable", "lang_hint": "zh", "adapter_config": {"require_full": true, "max_items_per_run": 5}},
       {"id": "rest-of-world", "name": "Rest of World", "type": "feed", "adapter": "rss_atom", "url": "https://restofworld.org/feed/latest/", "stability": "mid", "adapter_config": {"require_full": true, "since": "2026-12-19", "initial_backfill_limit": 2, "max_items_per_run": 2}}
     ]},
     {"slug": "finance", "name": "财经", "order": 2, "sources": [
@@ -39,7 +39,7 @@
     {"slug": "digital", "name": "数码", "order": 4, "sources": [
       {"id": "apple-newsroom", "name": "Apple Newsroom", "type": "feed", "url": "https://www.apple.com/newsroom/rss-feed.rss", "stability": "stable"},
       {"id": "android-authority", "name": "Android Authority", "type": "feed", "url": "https://www.androidauthority.com/feed/", "stability": "stable"},
-      {"id": "macrumors", "name": "MacRumors", "type": "feed", "url": "https://feeds.macrumors.com/MacRumors-All", "stability": "stable"},
+      {"id": "macrumors", "name": "MacRumors", "type": "feed", "url": "https://feeds.macrumors.com/MacRumors-All", "stability": "stable", "adapter_config": {"provides_blocks": true}},
       {"id": "ifanr", "name": "爱范儿", "type": "feed", "adapter": "rss_atom", "url": "https://www.ifanr.com/feed", "stability": "mid", "lang_hint": "zh", "adapter_config": {"provides_blocks": true}},
       {"id": "chips-and-cheese", "name": "Chips and Cheese", "type": "feed", "adapter": "rss_atom", "url": "https://chipsandcheese.com/feed/", "stability": "mid", "adapter_config": {"provides_blocks": true, "since": "2026-12-19", "initial_backfill_limit": 2, "max_items_per_run": 2}},
       {"id": "sspai", "name": "少数派", "type": "feed", "adapter": "rss_atom", "url": "https://sspai.com/feed", "stability": "mid", "lang_hint": "zh", "adapter_config": {"require_full": true, "max_items_per_run": 5}},

@@ -895,7 +895,7 @@ def _clean_android_authority(work, title: str = '') -> None:
 
 
 # ---------------------------------------------------------------------------
-# 7. DW World (dw.com)
+# 7. DW World / DW 中文 (dw.com)
 # ---------------------------------------------------------------------------
 
 _DW_AD_EXACT_RE = re.compile(r'^(?:Advertisement|广告|Anzeige)$', re.I)
@@ -904,6 +904,14 @@ _DW_ORIG_LANG_RE = re.compile(
     r'本文最初以[\u4e00-\u9fff]{1,8}撰写[。.]?)$',
     re.I,
 )
+_DW_DATA_URL_RE = re.compile(r'^https://static\.dw\.com/image/(\d{1,12})_\$\{formatId\}\.jpg$')
+_DW_SHORT_LINK_RE = re.compile(r'^https?://p\.dw\.com/p/[A-Za-z0-9_-]{3,20}/?$', re.I)
+_DW_GOOGLE_PREF_RE = re.compile(r'^将德国之声设置为\s*Google\s*的首选消息源[。.]?$', re.I)
+_DW_ZH_SOCIAL_RE = re.compile(
+    r'^(?:DW|德国之声)中文有\s*(?:Instagram|Facebook|YouTube|X|Threads)[！!].{0,120}$',
+    re.I,
+)
+_DW_ZH_COPYRIGHT_RE = re.compile(r'^©?\s*(?:\d{4}\s*年)?\s*德国之声版权声明\s*[：:]')
 _DW_WIDGET_SELECTORS = (
     '.advertisement',
     '.ad-container',
@@ -918,19 +926,42 @@ _DW_WIDGET_SELECTORS = (
 )
 
 
+def _expand_dw_lazy_images(work) -> None:
+    """Safely expand DW template lazy-load <img data-url="https://static.dw.com/image/<id>_${formatId}.jpg">."""
+    for img in list(work.find_all('img')):
+        if _is_decomposed(img):
+            continue
+        data_url = (img.get('data-url') or '').strip()
+        if not data_url:
+            continue
+        match = _DW_DATA_URL_RE.fullmatch(data_url)
+        if not match:
+            continue
+        has_existing = any(
+            (img.get(attr) or '').strip().startswith(('http://', 'https://'))
+            for attr in ('data-src', 'data-actualsrc', 'data-original', 'data-lazy-src', 'srcset', 'data-srcset', 'src')
+        )
+        if not has_existing:
+            img['src'] = f'https://static.dw.com/image/{match.group(1)}_605.jpg'
+
+
 def _clean_dw(work, title: str = '') -> None:
+    _expand_dw_lazy_images(work)
     _decompose_all(work, work, _DW_WIDGET_SELECTORS, guard=lambda n: not _is_substantive_prose(n))
 
-    # Remove exact-text `Advertisement` / `广告` placeholder nodes (never matching prose containing the word).
+    # Remove exact-text `Advertisement` / `广告`, standalone DW short links (`https://p.dw.com/p/...`),
+    # and Google preferred-source promo banners (never touching prose containing those words).
     for el in list(work.find_all(['div', 'section', 'p', 'span', 'aside'])):
         if _is_decomposed(el) or _is_protected_root(el, work):
             continue
-        if el.find(['img', 'figure', 'h2', 'h3', 'blockquote']):
+        if el.find(['img', 'figure', 'h2', 'h3', 'blockquote', 'p']):
             continue
-        if _DW_AD_EXACT_RE.match(_norm_text(el)):
+        txt = _norm_text(el)
+        if _DW_AD_EXACT_RE.match(txt) or _DW_SHORT_LINK_RE.match(txt) or _DW_GOOGLE_PREF_RE.match(txt):
             _decompose(el, work)
 
-    # Remove trailing "This article was originally written in German." notice at the very tail.
+    # Remove trailing notices at the very tail: original-language notice, DW Chinese social promo,
+    # and DW Chinese copyright disclaimer (never stripping mid-article prose).
     for el in reversed(list(work.find_all(['p', 'div', 'span', 'em', 'i']))):
         if _is_decomposed(el) or _is_protected_root(el, work):
             continue
@@ -939,7 +970,13 @@ def _clean_dw(work, title: str = '') -> None:
         if _has_prose_after(el):
             continue
         txt = _norm_text(el)
-        if txt and len(txt) <= 220 and _DW_ORIG_LANG_RE.match(txt):
+        if not txt or len(txt) > 260:
+            continue
+        if (
+            (len(txt) <= 220 and _DW_ORIG_LANG_RE.match(txt))
+            or _DW_ZH_SOCIAL_RE.match(txt)
+            or _DW_ZH_COPYRIGHT_RE.match(txt)
+        ):
             _decompose(el, work)
 
 

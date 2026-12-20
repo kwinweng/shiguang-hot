@@ -83,7 +83,10 @@ class ScienceFeeds(unittest.TestCase):
             with self.subTest(mode=mode), tempfile.TemporaryDirectory() as tmp:
                 for expected in (3, 0):
                     items, calls = collect(Path(tmp), mode=mode)
-                    self.assertEqual(len(calls), expected)
+                    # Transient TimeoutError retries once per URL on initial fetch, then stays cached (0 calls).
+                    expected_calls = expected * 2 if mode == 'failure' else expected
+                    self.assertEqual(len(calls), expected_calls)
+                    self.assertEqual(len(set(calls)), expected)
                     self.assertEqual(len(items), 3)
                     for item in items:
                         self.assertEqual(bool(site_item(item)), mode == 'full')
@@ -102,8 +105,12 @@ class ScienceFeeds(unittest.TestCase):
     def test_existing_feeds(self):
         with tempfile.TemporaryDirectory() as tmp:
             items, calls = collect(Path(tmp), ('google-blog', 'of-dollars-and-data'))
-            self.assertEqual(calls, ['https://example.org/article/of-dollars-and-data/0'])
-            self.assertEqual({i['source_id'] for i in items if site_item(i)}, {'of-dollars-and-data'})
+            # Both web news sources lack RSS blocks, so should_extract() extracts both even at >= HAVE_BODY_CHARS.
+            self.assertEqual(set(calls), {
+                'https://example.org/article/of-dollars-and-data/0',
+                'https://example.org/article/google-blog/0',
+            })
+            self.assertEqual({i['source_id'] for i in items if site_item(i)}, {'of-dollars-and-data', 'google-blog'})
 
     def test_shared_url_and_unchecked_cache(self):
         with tempfile.TemporaryDirectory() as tmp:

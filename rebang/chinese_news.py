@@ -2002,6 +2002,8 @@ def site_item(item, *, now=None):
     plain_native = not discarded_layout or native_body(item)
     strict = not plain_native or requires_chinese_release(item)
     if not strict:
+        if web and item.get('web_body_source') == 'summary':
+            return None
         title, summary, body, blocks = source_title, source_summary, source_body, source_blocks
         if summary_only_news:
             if not has_text(summary):
@@ -2229,6 +2231,18 @@ def site_item(item, *, now=None):
     _public_discussion(out.get('tg'), strict=strict)
     if bare_forward and not (isinstance(out.get('quote'), dict) and out['quote'].get('text')):
         return None
+    blogger_out = out.get('blogger')
+    if (
+        item['kind'] == 'post'
+        and isinstance(blogger_out, dict)
+        and blogger_out.get('platform') == 'blog'
+        and (
+            item.get('subscription_preview') is True
+            or ('blog', blogger_out.get('handle')) in _preview_accounts()
+            or (not has_text(body) and not out['blocks'])
+        )
+    ):
+        out['subscription_preview'] = True
     return out
 
 

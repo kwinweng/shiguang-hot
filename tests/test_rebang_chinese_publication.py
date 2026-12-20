@@ -345,14 +345,16 @@ def test_collected_web_article_becomes_public_when_current_cache_supplies_body(t
     source = source_table()['bbc-world'][1]['url']
     lead = 'A short preview of events.'
     body = 'The agency described its new mission and published a timetable for all planned events. ' * 8
+    native_body = '中文原稿正文详细说明了本次任务的推进安排与关键时间节点，并补充了多方核验后的背景信息与公开资料。' * 5
     full_url = 'https://example.test/full'
+    native_url = 'https://example.test/native'
     date = 'Sun, 15 Nov 2026 08:00:00 GMT'
     rss = ('<rss><channel>' + ''.join(
         f'<item><guid>{key}</guid><title>{title}</title><description>{summary}</description>'
         f'<link>{url}</link><pubDate>{date}</pubDate></item>'
         for key, title, summary, url in [('full', 'English headline', lead, full_url),
             ('preview', 'English teaser', lead, 'https://example.test/preview'),
-            ('native', '中文原稿标题', '中文原稿摘要。', 'https://example.test/native')]) + '</channel></rss>').encode()
+            ('native', '中文原稿标题', '中文原稿摘要。', native_url)]) + '</channel></rss>').encode()
     cache, inp, out = tmp_path / 'cache', tmp_path / 'incoming', tmp_path / 'site'
     inp.mkdir()
     field_cache = Cache(tmp_path / 'field-cache.json')
@@ -365,6 +367,8 @@ def test_collected_web_article_becomes_public_when_current_cache_supplies_body(t
             return rss
         if url == full_url:
             return f'<article><p>{body}</p></article>'.encode()
+        if url == native_url:
+            return f'<article><p>{native_body}</p></article>'.encode()
         raise OSError('offline fixture')
 
     def run(fetch):
