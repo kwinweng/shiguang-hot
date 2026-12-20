@@ -14747,7 +14747,7 @@
         {
           "category": "科技",
           "day": "2026-11-20",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-20 15:00",
           "id": "8323bc07d7045c1b56ed",
           "image": "",
@@ -95658,8 +95658,40 @@
     },
     {
       "id": "freechinese",
-      "last_update": "2026-12-20T14:17:03+08:00",
+      "last_update": "2026-12-20T15:13:28+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-20",
+          "hot": false,
+          "hour": "2026-12-20 15:00",
+          "id": "8ba9c9f68255b3d3f58c",
+          "image": "media/freechinese/114047_1.webp",
+          "link": "https://t.me/freechinese/114047",
+          "source": "freechinese",
+          "source_name": "FREE 中文",
+          "summary": "逐帧追踪眼球运动。",
+          "text": "逐帧追踪眼球运动。",
+          "time": "2026-12-20T15:13:28+08:00",
+          "title": "GPT-6.3 Astra 捕捉到吉米·法伦在自己的喜剧脱口秀节目中采访西德妮·斯威尼时，偷偷瞄了一眼她的乳沟",
+          "type": "telegram"
+        },
+        {
+          "category": "其他",
+          "day": "2026-12-20",
+          "hot": false,
+          "hour": "2026-12-20 15:00",
+          "id": "92a3ab52e03b6c385f91",
+          "image": "media/freechinese/114046_1.webp",
+          "link": "https://t.me/freechinese/114046",
+          "source": "freechinese",
+          "source_name": "FREE 中文",
+          "summary": "[图片]",
+          "text": "[图片]",
+          "time": "2026-12-20T15:11:42+08:00",
+          "title": "[图片]",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-20",
@@ -114990,10 +115022,10 @@
         }
       ],
       "name": "FREE 中文",
-      "seven_day_count": 78,
+      "seven_day_count": 80,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 4,
+      "today_count": 6,
       "type": "telegram",
       "url": "https://t.me/freechinese"
     },
@@ -126105,7 +126137,7 @@
         {
           "category": "国际",
           "day": "2026-11-20",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-20 16:00",
           "id": "f3da58876a3660de1237",
           "image": "",
@@ -148472,8 +148504,40 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-20T14:23:11+08:00",
+      "last_update": "2026-12-20T15:22:17+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-20",
+          "hot": false,
+          "hour": "2026-12-20 15:00",
+          "id": "b21225ced5bbc281e565",
+          "image": "",
+          "link": "https://t.me/zaihuapd/45897",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "这些代码大部分是华为开发的，还有一部分是开源之后生态合作伙伴做的。但这个投入对国家是非常值得的，所有的智能终端、机器设备可以用一套操作系统解决。 新浪科技 via Tossed Maybe 🍀频道 🍵茶馆 📮投稿",
+          "text": "这些代码大部分是华为开发的，还有一部分是开源之后生态合作伙伴做的。但这个投入对国家是非常值得的，所有的智能终端、机器设备可以用一套操作系统解决。 新浪科技 via Tossed Maybe 🍀频道 🍵茶馆 📮投稿",
+          "time": "2026-12-20T15:22:17+08:00",
+          "title": "鸿蒙系统研发费用达几百亿 余承东表示，鸿蒙系统的研发费用非常高，每年投入超过1万多人，持续了六年，研发费用是几百亿，非常巨大，代码1.3亿行",
+          "type": "telegram"
+        },
+        {
+          "category": "国际",
+          "day": "2026-12-20",
+          "hot": false,
+          "hour": "2026-12-20 15:00",
+          "id": "a1daf6e37577b34d062c",
+          "image": "",
+          "link": "https://t.me/zaihuapd/45896",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "《大西洋月刊》12 月 19 日刊文，作者 Rakesh Kumar 与库普乾（Charles Kupchan）称，美国对华 AI 芯片出口管制没有奏效，反而在反噬。\n\n作者认为，黄仁勋风波掀起的管制热潮押注卡住最先进芯片就能决定中美谁赢下主导权，但芯片流量减少既没拖慢中国的技术进步，也没保住美国的 AI 领先优势。\n\nThe Atlantic\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "《大西洋月刊》12 月 19 日刊文，作者 Rakesh Kumar 与库普乾（Charles Kupchan）称，美国对华 AI 芯片出口管制没有奏效，反而在反噬。\n\n作者认为，黄仁勋风波掀起的管制热潮押注卡住最先进芯片就能决定中美谁赢下主导权，但芯片流量减少既没拖慢中国的技术进步，也没保住美国的 AI 领先优势。\n\nThe Atlantic\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-20T15:08:14+08:00",
+          "title": "美国对华 AI 芯片管制被指失灵反噬：没拖慢中国，美国的 AI 领先也没保住",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-20",
@@ -153056,7 +153120,7 @@
           "hot": true,
           "hour": "2026-12-06 15:00",
           "id": "276b86b0b26cf639694f",
-          "image": "media/zaihuapd/45595_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45595",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -158237,7 +158301,7 @@
         {
           "category": "国际",
           "day": "2026-11-20",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-20 15:00",
           "id": "e4609fb68aae1376a519",
           "image": "",
@@ -172284,10 +172348,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 140,
+      "seven_day_count": 142,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 6,
+      "today_count": 8,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -178620,8 +178684,24 @@
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-20T14:49:17+08:00",
+      "last_update": "2026-12-20T15:46:56+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-20",
+          "hot": false,
+          "hour": "2026-12-20 15:00",
+          "id": "92c1e0795a3b3b2725cd",
+          "image": "media/OneMillion_AI/6782_1.webp",
+          "link": "https://t.me/OneMillion_AI/6782",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "Anthropic 昨天宣布，从下一代 Claude Opus 开始，将默认拦下外部用户所有尺寸的大语言模型预训练研究，但自家内部研究模型不受限制。\n\n马斯克最先跑到 Anthropic 联创 Sam McCandlish 原帖下开炮。他说这类限制过去的误伤面一直太广，连毫无竞争关系的活都遭殃。Epic Games CEO Tim Sweeney 就曾因做数学研究被封号。\n\n分布式推理公司 Exo Labs 联创 Alex Cheema 则直接喊出「该去 Claude 化了」，图灵奖得主 Yann LeCun 当晚转发附和，社交平台随即掀起一阵退订抵制潮。\n\n早期投过 Mistral、Reflection 等多家模型实验室的 AI 风投 Conviction 创始人 Sarah Guo 也站出来补刀。她讽刺《纽约时报》《华尔街日报》忙着连发第 30 篇黄仁勋私生活八卦，却漏掉了 Anthropic 趁周五下班前偷偷「过河拆桥」、只许自家内部用 AI 搞研发的大动作。\n\n今天上午，英伟达 AI 官方账号亲自下场，发帖说「试图限制研究让我们很困惑」，还配上了一段黄仁勋的受访视频。黄仁勋在片",
+          "text": "Anthropic 昨天宣布，从下一代 Claude Opus 开始，将默认拦下外部用户所有尺寸的大语言模型预训练研究，但自家内部研究模型不受限制。\n\n马斯克最先跑到 Anthropic 联创 Sam McCandlish 原帖下开炮。他说这类限制过去的误伤面一直太广，连毫无竞争关系的活都遭殃。Epic Games CEO Tim Sweeney 就曾因做数学研究被封号。\n\n分布式推理公司 Exo Labs 联创 Alex Cheema 则直接喊出「该去 Claude 化了」，图灵奖得主 Yann LeCun 当晚转发附和，社交平台随即掀起一阵退订抵制潮。\n\n早期投过 Mistral、Reflection 等多家模型实验室的 AI 风投 Conviction 创始人 Sarah Guo 也站出来补刀。她讽刺《纽约时报》《华尔街日报》忙着连发第 30 篇黄仁勋私生活八卦，却漏掉了 Anthropic 趁周五下班前偷偷「过河拆桥」、只许自家内部用 AI 搞研发的大动作。\n\n今天上午，英伟达 AI 官方账号亲自下场，发帖说「试图限制研究让我们很困惑」，还配上了一段黄仁勋的受访视频。黄仁勋在片中说，如果所有东西都做成闭源，外人就很难继续做研究和创新。\n\n马斯克前一天的担忧也在今天得到应验。新规发出才 24 小时，就有开发者拿 Opus 5.5 审查本地推理引擎的 AMD 显卡代码。结果模型一行还没读，第一轮就直接触发安全拦截，团队干脆换用 Gemini 把活干完了。\n\n开发者社区从昨晚开始反击。开发机构 The Shop 在 GitHub 上线了「MIT + NO CLAUDE」协议，免费向 OpenAI、Google 和所有人开放授权，唯独把 Anthropic 踢了出去。从员工写代码、做商业产品，到爬虫抓数据、喂模型和跑评测，Anthropic 一律不准碰。\n\n不到 24 小时，已有 736 个公开仓库采用这套协议。虽然主流基础库眼下尚未松动，但只要有一两个核心 Python 底层库跟着切过去，Anthropic 从内部工程到商业产品都将被迫禁用这些工具，甚至可能被整个开源供应链隔离在外。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-20T15:46:56+08:00",
+          "title": "Anthropic封禁外部大模型研究引众怒：英伟达发黄仁勋视频暗讽，开源圈掀起去Claude化",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-20",
@@ -178673,7 +178753,7 @@
         {
           "category": "科技",
           "day": "2026-12-20",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-20 13:00",
           "id": "728bbba4a4d9957dbc26",
           "image": "media/OneMillion_AI/6777_1.webp",
@@ -197056,10 +197136,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 173,
+      "seven_day_count": 174,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 6,
+      "today_count": 7,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
