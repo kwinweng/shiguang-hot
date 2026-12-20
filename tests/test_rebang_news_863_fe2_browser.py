@@ -346,6 +346,42 @@ class News863Fe2RhythmTabsBrowserTests(unittest.TestCase):
         page.locator('.ch-sec[data-ch="current"] .feed-row').first.wait_for(timeout=10000)
         return page, errors
 
+    def _assert_no_rect_overlap(self, a: dict, b: dict, label: str):
+        overlap_x = min(a['x'] + a['width'], b['x'] + b['width']) - max(a['x'], b['x'])
+        overlap_y = min(a['y'] + a['height'], b['y'] + b['height']) - max(a['y'], b['y'])
+        self.assertFalse(
+            overlap_x > 0 and overlap_y > 0,
+            f'{label} 发生重叠: a={a} vs b={b} (overlap={overlap_x:.1f}x{overlap_y:.1f})',
+        )
+
+    def _assert_broken_video_tile_geometry(self, page, grid, viewport_label: str):
+        ok_cell = grid.locator('article[data-id="yt-karpathy:v0"] .cell.is-vid')
+        broken_vid = grid.locator('article[data-id="yt-karpathy:v4"]')
+        broken_vid.scroll_into_view_if_needed()
+        broken_vid.locator('.cell.is-broken .media-fallback').wait_for(state='visible', timeout=5000)
+        ok_box = ok_cell.bounding_box()
+        brk_box = broken_vid.locator('.cell.is-broken').bounding_box()
+        self.assertIsNotNone(ok_box)
+        self.assertIsNotNone(brk_box)
+        self.assertAlmostEqual(
+            brk_box['width'], ok_box['width'], delta=2.0,
+            msg=f'{viewport_label} 破图视频格缩水: broken={brk_box} vs normal={ok_box}',
+        )
+        self.assertAlmostEqual(
+            brk_box['height'], ok_box['height'], delta=2.0,
+            msg=f'{viewport_label} 破图视频格高度不齐: broken={brk_box} vs normal={ok_box}',
+        )
+        self.assertAlmostEqual(brk_box['width'] / brk_box['height'], 16 / 9, delta=0.12)
+        dur_box = broken_vid.locator('.vid-dur').bounding_box()
+        open_box = broken_vid.locator('.media-open').bounding_box()
+        retry_box = broken_vid.locator('.media-retry').bounding_box()
+        self.assertIsNotNone(dur_box)
+        self.assertIsNotNone(open_box)
+        self.assertIsNotNone(retry_box)
+        self._assert_no_rect_overlap(open_box, dur_box, f'{viewport_label} .media-open 与 .vid-dur')
+        self._assert_no_rect_overlap(retry_box, dur_box, f'{viewport_label} .media-retry 与 .vid-dur')
+        self.assertLessEqual(open_box['y'] + open_box['height'], brk_box['y'] + brk_box['height'] + 1)
+
     def test_1_mobile_390x844_light_dark_rhythm_tabs_denoise_hide_on_scroll_and_anchors(self):
         for scheme in ('light', 'dark'):
             with self.subTest(scheme=scheme):
@@ -424,13 +460,34 @@ class News863Fe2RhythmTabsBrowserTests(unittest.TestCase):
                   sub.dispatchEvent(new Event('scroll'));
                 }''')
                 page.wait_for_function("() => !document.querySelector('#blTopBar').classList.contains('is-bar-hidden')")
-                # 切精读再回快刷，应渲染「上次看到这里 · HH:MM」蓝线锚点
+                # 切精读再回快刷（恢复 scrollTop>0），应渲染蓝线锚点且 #blTopBar 保持 100% 可见（绝不误触 is-bar-hidden）
                 page.locator('#blRhythmTabs [data-rhythm="read"]').click()
                 page.locator('#blQueueBar').wait_for(state='visible')
                 page.locator('#blRhythmTabs [data-rhythm="quick"]').click()
                 anchor = page.locator('#blRows .bl-anchor-line')
                 anchor.wait_for(state='visible')
                 self.assertRegex(anchor.inner_text().strip(), r'^上次看到这里 · \d{2}:\d{2}$')
+                # 等两帧让浏览器异步 scroll 事件派发完毕，确认切回快刷瞬间 #blTopBar 未被误隐藏（barTop >= 0）
+                page.evaluate('() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))')
+                self.assertFalse(
+                    page.locator('#blTopBar').evaluate('el => el.classList.contains("is-bar-hidden")'),
+                    '精读切回快刷恢复 scrollTop 不得误触发顶栏隐藏',
+                )
+                bar_box = page.locator('#blTopBar').bounding_box()
+                self.assertGreaterEqual(bar_box['y'], -0.5, f'精读切回快刷后 #blTopBar 被隐藏: {bar_box}')
+                # 用户随后主动下滚仍正常收起顶栏，回滑再出现
+                page.evaluate('''() => {
+                  const sub = document.querySelector('#blSub');
+                  sub.scrollTop = sub.scrollTop + 140;
+                  sub.dispatchEvent(new Event('scroll'));
+                }''')
+                page.wait_for_function("() => document.querySelector('#blTopBar').classList.contains('is-bar-hidden')")
+                page.evaluate('''() => {
+                  const sub = document.querySelector('#blSub');
+                  sub.scrollTop = Math.max(0, sub.scrollTop - 80);
+                  sub.dispatchEvent(new Event('scroll'));
+                }''')
+                page.wait_for_function("() => !document.querySelector('#blTopBar').classList.contains('is-bar-hidden')")
 
                 # 6) 精读 Tab：今日队列进度条 + 公众号/博客/>800字长微博分流进精读 + 书页阅读器更新已读进度
                 page.locator('#blRhythmTabs [data-rhythm="read"]').click()
@@ -454,11 +511,7 @@ class News863Fe2RhythmTabsBrowserTests(unittest.TestCase):
                 self.assertEqual(cols, 2, '手机看片必须为双列网格')
                 first_vid = grid.locator('article[data-id="yt-karpathy:v0"]')
                 self.assertEqual(first_vid.locator('.vid-dur').inner_text().strip(), '18:42')
-                broken_vid = grid.locator('article[data-id="yt-karpathy:v4"]')
-                broken_vid.scroll_into_view_if_needed()
-                broken_vid.locator('.cell.is-broken .media-fallback').wait_for(state='visible', timeout=5000)
-                broken_box = broken_vid.locator('.cell.is-broken').bounding_box()
-                self.assertGreater(broken_box['height'], 70, '视频破图降级格不得塌成细线')
+                self._assert_broken_video_tile_geometry(page, grid, f'390x844-{scheme}')
                 first_vid.scroll_into_view_if_needed()
                 first_vid.locator('.b-title a').click()
                 page.locator('#articleView.on [data-vid-embed="youtube"] iframe').wait_for(state='visible')
@@ -488,6 +541,8 @@ class News863Fe2RhythmTabsBrowserTests(unittest.TestCase):
                 grid.wait_for(state='visible')
                 cols = grid.evaluate('el => getComputedStyle(el).gridTemplateColumns.split(" ").filter(Boolean).length')
                 self.assertEqual(cols, 4, '横屏手机看片必须为 4 列网格')
+                self._assert_broken_video_tile_geometry(page, grid, f'844x390-{scheme}')
+                grid.locator('article[data-id="yt-karpathy:v0"]').scroll_into_view_if_needed()
                 grid.locator('article[data-id="yt-karpathy:v0"] .b-title a').click()
                 page.locator('#articleView.on [data-vid-embed="youtube"] iframe').wait_for(state='visible')
                 self.assertLessEqual(page.evaluate('document.documentElement.scrollWidth'), 844)
@@ -509,6 +564,8 @@ class News863Fe2RhythmTabsBrowserTests(unittest.TestCase):
                 grid.wait_for(state='visible')
                 wide_cols = grid.evaluate('el => getComputedStyle(el).gridTemplateColumns.split(" ").filter(Boolean).length')
                 self.assertGreaterEqual(wide_cols, 4, f'桌面看片宽网格应 >=4 列，实测 {wide_cols}')
+                self._assert_broken_video_tile_geometry(page, grid, f'1440x900-{scheme}')
+                grid.locator('article[data-id="yt-karpathy:v0"]').scroll_into_view_if_needed()
                 grid.locator('article[data-id="yt-karpathy:v0"] .b-title a').click()
                 page.locator('#articleView.on [data-vid-embed="youtube"] iframe').wait_for(state='visible')
                 self.assertLessEqual(page.evaluate('document.documentElement.scrollWidth'), 1440)

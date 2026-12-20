@@ -693,31 +693,6 @@ html.app-fullscreen .app{bottom:auto;height:var(--app-h)}
 .bl-streak-chev{flex:none;font-size:15px;line-height:1;color:var(--ink-muted);transition:transform var(--duration-fast) var(--ease-out)}
 .bl-streak.is-open .bl-streak-chev{transform:rotate(90deg)}
 .bl-streak-items{border-top:1px solid var(--border-soft)}
-
-/* 看片视频网格（手机双列 / 横屏四列 / 桌面宽网格）+ 观看进度红条 + 详情内嵌播放器 */
-.bl-video-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:10px 12px 16px}
-.tweet.brow.bl-vid-tile{display:flex;flex-direction:column;gap:6px;padding:0;border-bottom:0;border-radius:10px;background:transparent}
-.tweet.brow.bl-vid-tile.unread::before,.tweet.brow.bl-vid-tile.is-selected::after{display:none}
-.tweet.brow.bl-vid-tile.is-selected{box-shadow:0 0 0 2px var(--accent);background:var(--item-active)}
-.bl-vid-grid-media{margin-top:0}
-.bl-vid-grid-media .cell.is-vid{aspect-ratio:16/9;min-height:0;max-height:none;border-radius:8px}
-.bl-vid-grid-media .cell.is-vid.is-broken{min-height:0;aspect-ratio:16/9}
-.bl-vid-grid-media .media-fallback{gap:4px;padding:6px 8px 18px;font-size:11.5px}
-.bl-vid-grid-media .media-fb-acts{gap:6px}
-.bl-vid-grid-media .media-retry,.bl-vid-grid-media .media-open{min-height:22px;padding:0 8px;font-size:11px}
-.bl-vid-grid-media .vid-mark i{width:30px;height:30px}
-.bl-vid-prog{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--media-scrim-40);z-index:3;pointer-events:none}
-.bl-vid-prog span{display:block;height:100%;background:var(--like)}
-.bl-vid-tile-body{display:flex;flex-direction:column;gap:3px;min-width:0;padding:0 2px 2px}
-.bl-vid-tile .b-title{margin:0;font-size:13px;line-height:18px;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.bl-vid-tile .b-title a{color:inherit;text-decoration:none}
-.bl-vid-tile.is-watched .b-title{color:var(--ink-read);font-weight:500}
-.bl-vid-tile-meta{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink-muted);min-width:0;font-variant-numeric:tabular-nums}
-.bl-vid-ch{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;font-size:inherit;font-weight:500;color:var(--ink-secondary);text-align:left}
-.bl-vid-embed{margin:10px 0 12px}
-.bl-vid-frame-wrap{position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:var(--media-black);border:1px solid var(--media-line)}
-.bl-vid-frame{width:100%;height:100%;border:0;display:block}
-.bl-vid-embed-note{margin:6px 0 0;font-size:12px;line-height:1.5;color:var(--ink-muted)}
 .brow.is-inline-expanded{background:var(--surface-subtle)}
 .brow.is-inline-expanded .bl-content{display:none}
 .bl-inline-detail{margin-top:4px;padding-top:6px;border-top:1px solid var(--border-soft);display:flex;flex-direction:column;gap:8px}
@@ -779,6 +754,31 @@ html.app-fullscreen .app{bottom:auto;height:var(--app-h)}
 .brow .thumb .vid-mark i{width:26px;height:26px}
 .vid-dur,.brow .thumb .cnt{position:absolute;right:5px;bottom:5px;padding:1px 5px;border-radius:5px;background:var(--media-badge-bg);color:var(--on-media);font-size:11px;font-weight:600;font-style:normal;font-variant-numeric:tabular-nums}
 .more-ph{position:absolute;inset:0;background:var(--media-scrim);color:var(--on-media);font-size:16px;font-weight:700;display:grid;place-items:center;pointer-events:none}
+
+/* 看片视频网格（置于 .media-grid 之后保证级联优先级：手机双列 / 横屏四列 / 桌面宽网格，破图格 100% 占满 16:9 且避让 .vid-dur） */
+.bl-video-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:10px 12px 16px}
+.tweet.brow.bl-vid-tile{display:flex;flex-direction:column;gap:6px;padding:0;border-bottom:0;border-radius:10px;background:transparent;min-width:0}
+.tweet.brow.bl-vid-tile.unread::before,.tweet.brow.bl-vid-tile.is-selected::after{display:none}
+.tweet.brow.bl-vid-tile.is-selected{box-shadow:0 0 0 2px var(--accent);background:var(--item-active)}
+.media-grid.bl-vid-grid-media{width:100%;grid-template-columns:minmax(0,1fr);margin-top:0}
+.media-grid.bl-vid-grid-media .cell.is-vid,.media-grid.bl-vid-grid-media .cell.is-vid.is-broken{width:100%;aspect-ratio:16/9;min-height:0;max-height:none;border-radius:8px;box-sizing:border-box}
+.media-grid.bl-vid-grid-media .cell.is-vid.is-broken{display:flex;align-items:flex-start;justify-content:center}
+.media-grid.bl-vid-grid-media .media-fallback{width:100%;gap:5px;padding:10px 6px 26px;font-size:11.5px;line-height:1.25;box-sizing:border-box}
+.media-grid.bl-vid-grid-media .media-fb-acts{gap:6px;flex-wrap:nowrap}
+.media-grid.bl-vid-grid-media .media-retry,.media-grid.bl-vid-grid-media .media-open{min-height:24px;padding:0 8px;font-size:11px;white-space:nowrap}
+.media-grid.bl-vid-grid-media .vid-mark i{width:30px;height:30px}
+.bl-vid-prog{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--media-scrim-40);z-index:3;pointer-events:none}
+.bl-vid-prog span{display:block;height:100%;background:var(--like)}
+.bl-vid-tile-body{display:flex;flex-direction:column;gap:3px;min-width:0;padding:0 2px 2px}
+.bl-vid-tile .b-title{margin:0;font-size:13px;line-height:18px;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bl-vid-tile .b-title a{color:inherit;text-decoration:none}
+.bl-vid-tile.is-watched .b-title{color:var(--ink-read);font-weight:500}
+.bl-vid-tile-meta{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink-muted);min-width:0;font-variant-numeric:tabular-nums}
+.bl-vid-ch{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;font-size:inherit;font-weight:500;color:var(--ink-secondary);text-align:left}
+.bl-vid-embed{margin:10px 0 12px}
+.bl-vid-frame-wrap{position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:var(--media-black);border:1px solid var(--media-line)}
+.bl-vid-frame{width:100%;height:100%;border:0;display:block}
+.bl-vid-embed-note{margin:6px 0 0;font-size:12px;line-height:1.5;color:var(--ink-muted)}
 .quote{display:block;margin-top:8px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-subtle);color:inherit;text-decoration:none;transition:border-color var(--duration-fast) var(--ease-out)}
 .quote:hover{border-color:var(--border-strong)}
 .quote .q-hd{display:flex;align-items:center;gap:6px;min-width:0}

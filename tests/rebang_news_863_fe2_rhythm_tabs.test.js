@@ -231,5 +231,10 @@ test('FE2-6 结构与样式契约：44px 下划线顶栏、废除 .bl-chip、横
   assert.match(css, /\.bl-video-grid\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
   assert.match(css, /grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
   assert.match(css, /\.bl-vid-prog span\{[^}]*background:var\(--like\)/);
+  assert.ok(
+    css.indexOf('.media-grid.bl-vid-grid-media') > css.indexOf('.media-grid .cell.is-broken'),
+    '.media-grid.bl-vid-grid-media 必须声明在通用 .media-grid .cell.is-broken 之后，避免破图格缩水或被覆盖',
+  );
+  assert.match(appJs, /function syncBloggerScrollPos\(/);
   assert.match(appJs, /function bindBloggerScroll\(\)/);
 });

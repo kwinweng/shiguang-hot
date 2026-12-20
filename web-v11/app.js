@@ -2129,6 +2129,23 @@
   let blRhythm = 'quick', blShowAtReplies = false, blHiddenAtReplies = 0;
   let blQuickAnchor = L.loadQuickAnchor(), blVideoWatch = L.loadVideoWatchMap();
   const blExpandedDigests = new Set(), blExpandedStreaks = new Set(), blExpandedInline = new Set();
+  const blScrollCtl = {lastTop: 0, accumDown: 0, accumUp: 0, anchorTimer: 0};
+  function syncBloggerScrollPos(scrollTop) {
+    const sub = $('#blSub') || $('#view-blogger .sub');
+    const bar = $('#blTopBar');
+    const target = Math.max(0, Number(scrollTop) || 0);
+    clearTimeout(blScrollCtl.anchorTimer);
+    blScrollCtl.anchorTimer = 0;
+    blScrollCtl.accumDown = 0;
+    blScrollCtl.accumUp = 0;
+    if (sub) {
+      sub.scrollTop = target;
+      blScrollCtl.lastTop = sub.scrollTop;
+    } else {
+      blScrollCtl.lastTop = target;
+    }
+    bar?.classList.remove('is-bar-hidden');
+  }
   const blLoading = '<div class="load-hint" role="status">正在加载…</div>';
   function bloggerFeed() {
     const key = JSON.stringify([blRhythm, plat, person]);
@@ -2371,8 +2388,7 @@
     } else profile.innerHTML = '';
     renderBloggerRows(feed);
     updateBlFoot(feed);
-    const subEl = $('#view-blogger .sub');
-    if (subEl) subEl.scrollTop = scrollTop;
+    syncBloggerScrollPos(scrollTop);
     renderNavTree();
     updateTopName();
   }
@@ -2757,7 +2773,10 @@
       const saved = name === 'blogger' ? viewScroll.get(`bl:${blRhythm}:${plat}:${person || ''}`) : viewScroll.get(`v:${name}`);
       if (saved !== null) {
         const scroller = scrollTopOf(name);
-        if (scroller) requestAnimationFrame(() => { scroller.scrollTop = saved; });
+        if (scroller) requestAnimationFrame(() => {
+          if (name === 'blogger') syncBloggerScrollPos(saved);
+          else scroller.scrollTop = saved;
+        });
       }
     }
     syncWorkbenchUnread();
@@ -2830,8 +2849,13 @@
         });
       }
       const subs = $$('.view.on .sub, .view.on [class*="sub"]');
+      const blSubEl = $('#blSub') || $('#view-blogger .sub');
       (st.subY || []).forEach((y, i) => {
-        if (subs[i]) { subs[i].scrollTop = y; recordApplied(subs[i]); }
+        if (subs[i]) {
+          if (subs[i] === blSubEl) syncBloggerScrollPos(y);
+          else subs[i].scrollTop = y;
+          recordApplied(subs[i]);
+        }
       });
       if (st.search) {
         $('#search-panel').classList.add('on');
@@ -5178,7 +5202,7 @@
     const bar = $('#blTopBar');
     if (!sub || !bar || sub._blScrollBound) return;
     sub._blScrollBound = true;
-    let lastTop = 0, accumDown = 0, accumUp = 0, anchorTimer = 0;
+    blScrollCtl.lastTop = sub.scrollTop;
     const captureQuickAnchor = () => {
       if (currentView() !== 'blogger' || blRhythm !== 'quick' || plat !== 'all' || person || sub.scrollTop <= 30) return;
       const topEdge = sub.getBoundingClientRect().top + (bar.offsetHeight || 44);
@@ -5196,30 +5220,30 @@
       const maxSt = Math.max(0, sub.scrollHeight - sub.clientHeight);
       if (st <= 0) {
         bar.classList.remove('is-bar-hidden');
-        accumDown = 0;
-        accumUp = 0;
-        lastTop = 0;
+        blScrollCtl.accumDown = 0;
+        blScrollCtl.accumUp = 0;
+        blScrollCtl.lastTop = 0;
         return;
       }
       // 忽略 iOS 底部橡皮筋回弹抖动
       if (maxSt > 0 && st >= maxSt - 8) {
-        lastTop = st;
+        blScrollCtl.lastTop = st;
         return;
       }
-      const dy = st - lastTop;
-      lastTop = st;
+      const dy = st - blScrollCtl.lastTop;
+      blScrollCtl.lastTop = st;
       if (dy > 0) {
-        accumDown += dy;
-        accumUp = 0;
-        if (st > 48 && accumDown >= 16 && !articleOpen && !person) bar.classList.add('is-bar-hidden');
+        blScrollCtl.accumDown += dy;
+        blScrollCtl.accumUp = 0;
+        if (st > 48 && blScrollCtl.accumDown >= 16 && !articleOpen && !person) bar.classList.add('is-bar-hidden');
       } else if (dy < 0) {
-        accumUp += -dy;
-        accumDown = 0;
-        if (st <= 12 || accumUp >= 12) bar.classList.remove('is-bar-hidden');
+        blScrollCtl.accumUp += -dy;
+        blScrollCtl.accumDown = 0;
+        if (st <= 12 || blScrollCtl.accumUp >= 12) bar.classList.remove('is-bar-hidden');
       }
       if (blRhythm === 'quick' && plat === 'all' && !person && st > 30) {
-        clearTimeout(anchorTimer);
-        anchorTimer = setTimeout(captureQuickAnchor, 280);
+        clearTimeout(blScrollCtl.anchorTimer);
+        blScrollCtl.anchorTimer = setTimeout(captureQuickAnchor, 280);
       }
     }, {passive: true});
   }
