@@ -9,6 +9,7 @@ import hashlib
 import json
 import os
 import re
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
@@ -22,6 +23,7 @@ from rebang.contract.finance_table import SOURCE as FINANCE_TABLE_SOURCE, withou
 from rebang.contract.schema import _is_url
 from rebang.extract.cleaners import (
     CNA_WIDGETS as _CNA_WIDGETS,
+    DW_HOSTS as _DW_HOSTS,
     NOISE_DATA_COMPONENTS as _NOISE_DATA_COMPONENTS,
     NOISE_DATA_TESTIDS as _NOISE_DATA_TESTIDS,
     drop_site_noise as _drop_site_noise,
@@ -55,8 +57,64 @@ HAVE_BODY_CHARS = 800
 MIN_BODY_CHARS = 400
 MIN_PROSE_CHARS = 250
 MIN_GAIN_CHARS = 200
+CJK_THRESHOLD_CHARS = 80
+CJK_MIN_BODY_CHARS = 180
+CJK_MIN_PROSE_CHARS = 120
+CJK_MIN_GAIN_CHARS = 100
 MAX_FETCH_PER_RUN = 40
 FAIL_TTL_HOURS = 24
+TRANSIENT_FAIL_TTL_HOURS = 2
+TRANSIENT_RETRY_BACKOFF_SECONDS = 0.5
+DW_EXTRACT_VERSION = 2
+
+_CJK_RE = re.compile(r'[\u3400-\u9fff]')
+_TRANSIENT_ERROR_CODES = frozenset({'network', 'timeout'})
+_TRANSIENT_ERROR_STRINGS = frozenset({
+    'network', 'timeout', 'FetchFailure: network', 'FetchFailure: timeout',
+})
+_TRANSIENT_ERROR_PREFIXES = ('TimeoutError', 'ConnectionError', 'URLError')
+
+
+def _is_cjk_body(text):
+    return isinstance(text, str) and len(_CJK_RE.findall(text)) >= CJK_THRESHOLD_CHARS
+
+
+def _body_thresholds(text):
+    if _is_cjk_body(text):
+        return CJK_MIN_BODY_CHARS, CJK_MIN_PROSE_CHARS, CJK_MIN_GAIN_CHARS
+    return MIN_BODY_CHARS, MIN_PROSE_CHARS, MIN_GAIN_CHARS
+
+
+def _is_transient_extract_error(ex):
+    code = getattr(ex, 'code', None)
+    if isinstance(code, str):
+        return code in _TRANSIENT_ERROR_CODES
+    return isinstance(ex, (TimeoutError, ConnectionError))
+
+
+def _is_transient_cached_error(entry):
+    if not isinstance(entry, dict):
+        return False
+    if entry.get('transient') is True:
+        return True
+    err = str(entry.get('error') or '').strip()
+    return err in _TRANSIENT_ERROR_STRINGS or err.startswith(_TRANSIENT_ERROR_PREFIXES)
+
+
+def _host_extract_version(url):
+    host = (urlsplit(url or '').hostname or '').lower()
+    return DW_EXTRACT_VERSION if host in _DW_HOSTS else 0
+
+
+def _needs_host_refresh(url, hit):
+    req_ver = _host_extract_version(url)
+    if not req_ver or not isinstance(hit, dict) or not hit.get('ok'):
+        return False
+    try:
+        cached_ver = int(hit.get('extract_version') or 0)
+    except (TypeError, ValueError):
+        cached_ver = 0
+    return cached_ver < req_ver
 
 
 # Telegram 的「即时预览」文章页：频道消息本身只有标题和链接，正文在这里。
@@ -94,7 +152,8 @@ def should_extract(item, url=None, *, verify_page=False):
         return False
     body = (item.get('body') or '').strip()
     if not verify_page and len(body) >= HAVE_BODY_CHARS:
-        return False
+        if not (is_web_news(item) and not item.get('blocks') and item.get('web_body_source') != 'summary_only'):
+            return False
     return True
 
 
@@ -690,7 +749,7 @@ def _prose_text_len(node):
     return len(' '.join(parts))
 
 
-def _looks_like_read_time_pseudo_blocks(blocks):
+def _looks_like_read_time_pseudo_blocks(blocks, *, min_prose=MIN_PROSE_CHARS):
     """Detect header/read-time/bio/hero-caption-only blocks even without DOM class cues."""
     if not blocks or not any(b.get('type') == 'p' and _READ_TIME_RE.match((b.get('text') or '').strip()) for b in blocks):
         return False
@@ -714,14 +773,14 @@ def _looks_like_read_time_pseudo_blocks(blocks):
             hero_caption_skipped = True
             continue
         prose_chars += len(text)
-    return prose_chars < MIN_PROSE_CHARS
+    return prose_chars < min_prose
 
 
-def _looks_like_pseudo_body(target, blocks):
+def _looks_like_pseudo_body(target, blocks, *, min_prose=MIN_PROSE_CHARS):
     """Reject header/read-time/author-bio/hero-caption shells that lack real article prose."""
-    if _prose_text_len(target) < MIN_PROSE_CHARS:
+    if _prose_text_len(target) < min_prose:
         return True
-    return _looks_like_read_time_pseudo_blocks(blocks)
+    return _looks_like_read_time_pseudo_blocks(blocks, min_prose=min_prose)
 
 
 def _extract_html(html, url, *, finance_tables=True):
@@ -774,9 +833,10 @@ def _extract_html(html, url, *, finance_tables=True):
         blocks = [b for b in blocks if b['type'] != 'p' or b['text']]
     # 去掉极小的追踪图后若几乎没字，失败
     body = blocks_text(blocks).strip()
-    if len(body) < MIN_BODY_CHARS:
+    min_body, min_prose, _ = _body_thresholds(body)
+    if len(body) < min_body:
         return None
-    if _looks_like_pseudo_body(target, blocks):
+    if _looks_like_pseudo_body(target, blocks, min_prose=min_prose):
         return None
     if _looks_like_gate(soup, body):
         return None
@@ -820,7 +880,8 @@ def _fresh_fail(entry, now):
         return True
     if when.tzinfo is None:
         when = when.replace(tzinfo=timezone.utc)
-    return (now - when).total_seconds() < FAIL_TTL_HOURS * 3600
+    ttl_hours = TRANSIENT_FAIL_TTL_HOURS if _is_transient_cached_error(entry) else FAIL_TTL_HOURS
+    return (now - when).total_seconds() < ttl_hours * 3600
 
 
 def _apply_hit(item, hit):
@@ -828,8 +889,6 @@ def _apply_hit(item, hit):
         return False
     blocks = without_invalid_table_metadata(hit.get('blocks'))
     if blocks:
-        if _looks_like_read_time_pseudo_blocks(blocks):
-            return False
         sanitized = [
             b for b in blocks
             if not (isinstance(b, dict) and b.get('type') == 'img' and not _is_url(b.get('src', ''), allow_empty=False))
@@ -844,8 +903,11 @@ def _apply_hit(item, hit):
             body = (hit.get('body') or '').strip()
     else:
         body = clean_extracted_text((hit.get('body') or '').strip())
+    min_body, min_prose, min_gain = _body_thresholds(body)
+    if blocks and _looks_like_read_time_pseudo_blocks(blocks, min_prose=min_prose):
+        return False
     summary = (item.get('summary') or '').strip()
-    if len(body) < MIN_BODY_CHARS or len(body) < len(summary) + MIN_GAIN_CHARS:
+    if len(body) < min_body or len(body) < len(summary) + min_gain:
         return False
     item['body'] = body
     if blocks:
@@ -862,7 +924,7 @@ def _apply_hit(item, hit):
 
 
 def apply_extraction(items, cache_dir, *, fetch=False, http_get=None, now=None, limit=MAX_FETCH_PER_RUN,
-                     require_full_sources=()):
+                     require_full_sources=(), sleep=time.sleep):
     """给需要全文的条目补 body/blocks。返回统计。"""
     now = now or datetime.now(timezone.utc)
     if now.tzinfo is None:
@@ -881,8 +943,10 @@ def apply_extraction(items, cache_dir, *, fetch=False, http_get=None, now=None, 
             item['web_body_source'] = 'paid_preview'
             continue
         hit = cache.get(url) if url else None
-        if hit and hit.get('ok') and _looks_like_read_time_pseudo_blocks(hit.get('blocks')):
-            hit = None
+        if hit and hit.get('ok'):
+            _, hit_min_prose, _ = _body_thresholds(hit.get('body') or '')
+            if _looks_like_read_time_pseudo_blocks(hit.get('blocks'), min_prose=hit_min_prose):
+                hit = None
         if web and hit and hit.get('ok') and not hit.get('paid_checked') and _has_paid_cue(hit.get('body')):
             hit = {'url': url, 'ok': False, 'error': 'paid_preview', 'fetched_at': iso}
             cache.put(url, hit)
@@ -892,7 +956,9 @@ def apply_extraction(items, cache_dir, *, fetch=False, http_get=None, now=None, 
         if not should_extract(item, url, verify_page=verify_page):
             continue
         report['considered'] += 1
-        if hit and ((hit.get('ok') and (not verify_page or hit.get('paid_checked'))) or _fresh_fail(hit, now)):
+        needs_refresh = _needs_host_refresh(url, hit)
+        can_refresh = needs_refresh and fetch and http_get is not None and report['fetched'] < limit
+        if hit and not can_refresh and ((hit.get('ok') and (not verify_page or hit.get('paid_checked'))) or _fresh_fail(hit, now)):
             if _apply_hit(item, hit):
                 if verify_page:
                     item['web_body_source'] = 'article'
@@ -904,13 +970,22 @@ def apply_extraction(items, cache_dir, *, fetch=False, http_get=None, now=None, 
         if not fetch or http_get is None or report['fetched'] >= limit:
             report['skipped'] += 1
             continue
+        is_transient = False
         try:
-            raw = http_get(url, now)
+            try:
+                raw = http_get(url, now)
+            except Exception as ex:
+                if _is_transient_extract_error(ex):
+                    sleep(TRANSIENT_RETRY_BACKOFF_SECONDS)
+                    raw = http_get(url, now)
+                else:
+                    raise
             html = raw.decode('utf-8', 'replace') if isinstance(raw, (bytes, bytearray)) else str(raw or '')
             got = _extract_html(html, url, finance_tables=verify_page and item.get('source_id') == FINANCE_TABLE_SOURCE)
         except _PaidPreview:
             got, err = None, 'paid_preview'
         except Exception as ex:
+            is_transient = _is_transient_extract_error(ex)
             got, err = None, type(ex).__name__ + (f': {ex}' if str(ex) else '')
             if len(err) > 200:
                 err = err[:200]
@@ -920,6 +995,9 @@ def apply_extraction(items, cache_dir, *, fetch=False, http_get=None, now=None, 
         if got:
             result = {'url': url, 'ok': True, 'body': got['body'], 'blocks': got['blocks'], 'fetched_at': iso,
                       'paid_checked': web and not is_telegraph_url(url)}
+            req_ver = _host_extract_version(url)
+            if req_ver:
+                result['extract_version'] = req_ver
             if (not verify_page or result['paid_checked']) and _apply_hit(item, result):
                 if verify_page:
                     item['web_body_source'] = 'article'
@@ -934,7 +1012,18 @@ def apply_extraction(items, cache_dir, *, fetch=False, http_get=None, now=None, 
         else:
             if web and (known_paid or err == 'paid_preview'):
                 item['web_body_source'] = err = 'paid_preview'
-            cache.put(url, {'url': url, 'ok': False, 'error': err or 'extract_failed', 'fetched_at': iso})
+            if can_refresh and is_transient and hit and hit.get('ok') and (not verify_page or hit.get('paid_checked')):
+                # Preserve existing verified DW cache on transient refresh hiccup rather than downgrading it.
+                if _apply_hit(item, hit):
+                    if verify_page:
+                        item['web_body_source'] = 'article'
+                    report['from_cache'] += 1
+                    report['applied'] += 1
+                    continue
+            fail_entry = {'url': url, 'ok': False, 'error': err or 'extract_failed', 'fetched_at': iso}
+            if is_transient and err != 'paid_preview':
+                fail_entry['transient'] = True
+            cache.put(url, fail_entry)
             report['failed'] += 1
     save_cache(cache.save)
     return report
