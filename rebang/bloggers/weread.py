@@ -39,7 +39,8 @@ from urllib.parse import parse_qs, quote, urlencode, urlsplit
 from .. import private_file
 from bs4 import BeautifulSoup
 
-from .common import BODY_CHARS, blocks_text, clip, detect_lang, html_blocks, iso, normalize_text, source_id, summary_of
+from .common import (BODY_CHARS, blocks_text, clip, detect_lang, html_blocks, iso, normalize_overlong_title,
+                     normalize_text, source_id, summary_of)
 
 BASE = 'https://weread.qq.com'
 UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36'
@@ -638,7 +639,7 @@ def _to_posts(rows, account, platform, fetched_at):
             item['blogger']['avatar'] = row['avatar']
         if row.get('blocks'):
             item['blocks'] = row['blocks']
-        out.append(item)
+        out.append(normalize_overlong_title(item))
     return out
 
 

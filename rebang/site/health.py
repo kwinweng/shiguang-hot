@@ -12,6 +12,8 @@ from rebang.health_time import observation_time
 from rebang.site import telegram
 
 STALE_HOURS = 48
+WEIBO_FALLBACK_WINDOW = timedelta(hours=24)
+WEIBO_FALLBACK_REASON = 'Cookie 已过期 · 当前由公开源兜底，无热评'
 SUCCESS = ('ok', 'empty', 'cached')
 UNCONFIGURED = (None, 'not_configured', 'not_fetched')
 PRIORITY = ('login_expired', 'failed', 'stale', 'empty', 'not_configured', 'unknown', 'disabled', 'ok')
@@ -124,7 +126,35 @@ def _sort(row):
     return (PRIORITY.index(row['status']), row['issue_since'] is None, row['issue_since'] or '')
 
 
-def _row(source, observed, group, now, visible_count, *, kind):
+def _weibo_has_recent_posts(items, now):
+    if now is None:
+        return False
+    cutoff = now - WEIBO_FALLBACK_WINDOW
+    for item in items or ():
+        if not isinstance(item, dict):
+            continue
+        blogger = item.get('blogger')
+        if not (isinstance(blogger, dict) and blogger.get('platform') == 'weibo'):
+            continue
+        published = _time(item.get('published_at'), now)
+        if published is not None and published >= cutoff:
+            return True
+    return False
+
+
+def weibo_recent_fallback_active(observed, items, now):
+    """True when weibo is in login_expired state while RSSHub fallback produced posts within 24h."""
+    if not isinstance(observed, dict) or now is None:
+        return False
+    accounts = [a for a in observed.get('accounts') or () if isinstance(a, dict)]
+    has_rsshub_expired = (
+        (observed.get('status') == 'login_expired' and observed.get('fallback') == 'rsshub')
+        or any(a.get('status') == 'login_expired' and a.get('fallback') == 'rsshub' for a in accounts)
+    )
+    return has_rsshub_expired and _weibo_has_recent_posts(items, now)
+
+
+def _row(source, observed, group, now, visible_count, *, kind, fallback_reason=None):
     if source.get('enabled') is False:
         return {'id': source['id'], 'name': source['name'], 'group': group, 'status': 'disabled',
                 'last_ok_at': None, 'count': 0, 'run_count': None, 'reason': None, 'issue_since': None}
@@ -157,7 +187,7 @@ def _row(source, observed, group, now, visible_count, *, kind):
         run_count = _count(observed.get('run_count', inferred))
     overdue = freshness_at is not None and now - freshness_at > timedelta(hours=max_age)
     if raw == 'login_expired':
-        status, reason = 'login_expired', reason or '登录已失效，需要重新登录'
+        status, reason = 'login_expired', fallback_reason or reason or '登录已失效，需要重新登录'
     elif kind == 'x' and code == 'x_dump_stale':
         status, reason = ('stale', 'X 导出数据超过 36 小时未更新') if overdue else ('failed', REASONS['x_dump_time_invalid'])
     elif tg_failed or raw == 'error' or (kind == 'x' and code == 'x_dump_missing' and last_ok):
@@ -210,7 +240,7 @@ def _group(platform_id, name, accounts):
             'reason': reason}
 
 
-def _platform(config, observed, now, counts, *, source_obs=None, window_counts=None):
+def _platform(config, observed, now, counts, *, source_obs=None, window_counts=None, weibo_recent_24h=False):
     platform_id = config['id']
     records = {a['handle']: a for a in observed.get('accounts') or [] if isinstance(a, dict) and isinstance(a.get('handle'), str)}
     accounts = []
@@ -223,12 +253,26 @@ def _platform(config, observed, now, counts, *, source_obs=None, window_counts=N
             obs = source_obs.get(handle) or records.get(handle, {})
             accounts.append(_row(source, obs, config['name'], now, window_counts.get(handle, 0), kind='telegram'))
         return _group(platform_id, config['name'], accounts)
+    weibo_fallback = (
+        platform_id == 'weibo'
+        and weibo_recent_24h
+        and any(rec.get('status') == 'login_expired' and rec.get('fallback') == 'rsshub' for rec in records.values())
+    )
     for account in config['accounts']:
         handle = account['handle']
         source = {'id': f'{platform_id}-{handle}', 'name': account['name']}
-        accounts.append(_row(source, records.get(handle, {}), config['name'], now, counts[source['id']],
-                             kind='x' if platform_id == 'x' else 'blogger'))
-    return _group(platform_id, config['name'], accounts)
+        rec = records.get(handle, {})
+        fb_reason = (
+            WEIBO_FALLBACK_REASON
+            if weibo_fallback and rec.get('status') == 'login_expired' and rec.get('fallback') == 'rsshub'
+            else None
+        )
+        accounts.append(_row(source, rec, config['name'], now, counts[source['id']],
+                             kind='x' if platform_id == 'x' else 'blogger', fallback_reason=fb_reason))
+    grouped = _group(platform_id, config['name'], accounts)
+    if weibo_fallback and grouped['status'] == 'login_expired':
+        grouped['reason'] = WEIBO_FALLBACK_REASON
+    return grouped
 
 
 _TRANSLATE_LOG_TAIL_BYTES = 65536
@@ -441,11 +485,13 @@ def build_health(envelopes, items, now, *, translate_store_path=None, translate_
                                 or (isinstance(item.get('blogger'), dict) and item['blogger'].get('platform') == 'telegram'))
                             and (published := _time(item.get('published_at'), now)) is not None
                             and published >= cutoff)
+    weibo_recent_24h = _weibo_has_recent_posts(items, now)
     news = [_row(source, observations['sources'].get(source['id'], {}), channel['name'], now, window_counts[source['id']],
                  kind=source['type'])
             for channel in load_channels()['channels'] for source in channel['sources']]
     platforms = [_platform(platform, observations['platforms'].get(platform['id'], {}), now, counts,
-                           source_obs=observations['sources'], window_counts=window_counts)
+                           source_obs=observations['sources'], window_counts=window_counts,
+                           weibo_recent_24h=weibo_recent_24h)
                  for platform in load_bloggers()['platforms']]
     payload = {'schema': HEALTH_SCHEMA, 'generated_at': _iso(now), 'sources': sorted(news + platforms, key=_sort)}
     if translate_store_path is not None or translate_log_path is not None:

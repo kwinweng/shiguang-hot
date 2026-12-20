@@ -17,8 +17,9 @@ from . import youtube as yt_mod
 from . import weread as weread_mod
 from . import x as x_mod
 from .x_inbox import read_inbox
-from .common import (apply_translation, comment_translation_input, detect_lang, iso, parse_time,
-                     quote_translation_input, summary_of, translate_comments, translate_quote)
+from .common import (apply_translation, comment_translation_input, dedupe_wechat_items, detect_lang, iso,
+                     normalize_overlong_title, parse_time, quote_translation_input, resolve_cached_quote_translation,
+                     summary_of, translate_comments, translate_quote)
 from .feed import FeedError, feed_posts
 from .subscriptions import policies, policy_for, translate_preview
 
@@ -474,14 +475,15 @@ def _canonical_item_url(url, pid=None):
 
 def _keep_recent(pid, rows, got, prev_items, limit):
     """X / YouTube / 微博 / 公众号：把上次的帖子并回来（同 id 或同规范化 url 优先保留本轮新抓的富数据版本，
-    按发布时间取最新 limit 条），有帖子就是 ok，`new` 记这次抓到的新帖数。只对正常读到的行做（status ok/empty）；stale/错误行由通用逻辑处理。"""
+    公众号额外按同账号规范化标题 + 24h 时间窗去重并优先保留含全文 blocks 的版本，按发布时间取最新 limit 条），
+    有帖子就是 ok，`new` 记这次抓到的新帖数。只对正常读到的行做（status ok/empty）；stale/错误行由通用逻辑处理。"""
     fresh = {}
     for item in got:
         fresh.setdefault(item['source_id'], []).append(item)
     out = []
     for row in rows:
         sid = f'{pid}-{row["handle"]}'
-        mine = fresh.get(sid, [])
+        mine = [normalize_overlong_title(item) for item in fresh.get(sid, [])]
         if row['status'] in ('ok', 'empty'):
             ids = {i['id'] for i in mine}
             seen_urls = {u for i in mine if (u := _canonical_item_url(i.get('url'), pid))}
@@ -494,8 +496,11 @@ def _keep_recent(pid, rows, got, prev_items, limit):
                     continue
                 if u:
                     seen_urls.add(u)
-                old.append(item)
-            merged = sorted(mine + old, key=lambda i: i.get('published_at') or '', reverse=True)[:limit]
+                old.append(normalize_overlong_title(item))
+            combined = mine + old
+            if pid == 'wechat':
+                combined = dedupe_wechat_items(combined)
+            merged = sorted(combined, key=lambda i: i.get('published_at') or '', reverse=True)[:limit]
             row['new'] = len(mine)
             row['count'] = len(merged)
             row['status'] = 'ok' if merged else 'empty'
@@ -573,12 +578,17 @@ def _backfill_cached_translation(item, cache):
 
     for key in ('quote', 'reply_to'):
         quote = blogger.get(key)
-        q_text, q_lang = quote_translation_input(quote)
-        if q_text:
-            q_hit = cache.get(q_text, q_lang)
-            if q_hit:
-                blogger = dict(blogger, **{key: dict(quote, text_zh=q_hit['zh'].strip())})
-                item = dict(item, blogger=blogger)
+        state, payload = resolve_cached_quote_translation(quote, cache)
+        if state == 'ready':
+            updated_quote = dict(quote, text_zh=payload)
+            updated_quote.pop('translation_status', None)
+            blogger = dict(blogger, **{key: updated_quote})
+            item = dict(item, blogger=blogger)
+        elif state == 'retry_exhausted':
+            updated_quote = dict(quote, translation_status='retry_exhausted')
+            updated_quote.pop('text_zh', None)
+            blogger = dict(blogger, **{key: updated_quote})
+            item = dict(item, blogger=blogger)
 
     comments = blogger.get('comments') or []
     updated = None
@@ -680,6 +690,9 @@ def run(platform_ids=ALL_PLATFORMS, http=None, now=None, previous=None, opts=Non
                     row['count'] = len(merged)
                     got_by_source[sid] = merged
                 elif kept:
+                    kept = [normalize_overlong_title(item) for item in kept]
+                    if pid == 'wechat':
+                        kept = dedupe_wechat_items(kept)
                     row['stale'] = True  # 站上保留上次成功内容，并按 last_ok_at 标日期
                     row['count'] = len(kept)
                     got_by_source[sid] = kept
@@ -715,7 +728,9 @@ def run(platform_ids=ALL_PLATFORMS, http=None, now=None, previous=None, opts=Non
     # with the previous snapshot, including when both runs have the same fetched_at.
     previous_bloggers = {id(item['blogger']) for cards in prev_items.values() for item in cards}
     fresh = False
+    queue_dirty = False
     preview_policies = policies(config)
+    from rebang.translate import text_key as translate_text_key
     for index, item in enumerate(items):
         blogger = item['blogger']
         pid = blogger['platform']
@@ -737,14 +752,25 @@ def run(platform_ids=ALL_PLATFORMS, http=None, now=None, previous=None, opts=Non
             translate_quote(item, translator)
             translate_comments(item, translator)
         elif cache is not None:
-            items[index] = _backfill_cached_translation(item, cache)
-    if translator is not None and fresh:
+            updated_item = _backfill_cached_translation(item, cache)
+            items[index] = updated_item
+            if getattr(translator, 'engine', None) == 'cache':
+                updated_blogger = updated_item['blogger']
+                for key in ('quote', 'reply_to'):
+                    state, payload = resolve_cached_quote_translation(updated_blogger.get(key), cache)
+                    if state in ('needs_primary', 'needs_repair'):
+                        q_text, q_lang = payload
+                        if translate_text_key(q_text, q_lang) not in cache.pending:
+                            cache.want(q_text, q_lang, kind='quote')
+                            queue_dirty = True
+    if translator is not None and (fresh or queue_dirty):
         translator.save()
     seen, unique = set(), []
     for item in items:
         if item['id'] not in seen:
             seen.add(item['id'])
-            unique.append(item)
+            unique.append(normalize_overlong_title(item))
+    unique = dedupe_wechat_items(unique)
     envelope = {'schema': ITEMS_SCHEMA, 'producer': PRODUCER, 'generated_at': fetched_at,
                 'platforms': platforms, 'items': unique}
     return envelope

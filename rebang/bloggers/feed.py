@@ -8,7 +8,7 @@ from bs4 import BeautifulSoup
 
 from rebang.contract.schema import _is_url, sanitize_http_url
 from .common import (BODY_CHARS, blocks_text, clip, detect_lang, html_blocks, html_images, html_to_text, iso,
-                     native_id, parse_time, source_id, summary_of, unwrap_image_url)
+                     native_id, normalize_overlong_title, parse_time, source_id, summary_of, unwrap_image_url)
 
 from .subscriptions import editorial_url, excerpt
 
@@ -212,6 +212,7 @@ def feed_posts(body, platform, account, fetched_at, limit=10):
             del item['image'], item['blogger']['media']
         if blocks and (len(blocks) > 1 or blocks[0]['type'] != 'p'):
             item['blocks'] = blocks
+        item = normalize_overlong_title(item)
         out.append((moment, excerpt(item) if policy else item))
     out.sort(key=lambda pair: pair[0], reverse=True)
     return [item for _, item in out[:limit]]
