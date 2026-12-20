@@ -26,17 +26,33 @@ import random
 import re
 import secrets
 import sys
+import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Mapping, Sequence
 from urllib.parse import urlsplit
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from rebang.ai_gateway import (  # noqa: E402
+    DEFAULT_TRANSLATE_MODEL as DEFAULT_GATEWAY_MODEL,
+    ENV_GATEWAY_TOKEN,
+    ENV_GATEWAY_TRANSLATE_MODEL,
+    ENV_GATEWAY_URL,
+    OFFICIAL_GATEWAY_ORIGIN,
+    GatewayConfigError,
+    GatewayRedirectError,
+    build_gateway_opener,
+    sanitize_finish_reason,
+    sanitize_usage,
+    strip_deepseek_only_fields,
+    validate_gateway_model,
+    validate_gateway_url,
+)
 from rebang.bloggers.subscriptions import _usable_translation  # noqa: E402
 from rebang.chinese_news import chinese_text, public_text  # noqa: E402
 from rebang.translate.reply import ReplyState, parse_reply  # noqa: E402
@@ -48,6 +64,7 @@ OFFICIAL_PATH = '/chat/completions'
 MODEL = 'deepseek-flash'
 MAX_AUTO_RETRIES = 0
 MAX_REQUESTS = 2
+MAX_COMPARE_REPEATS = 5
 MAX_TOKENS_PER_REQUEST = 4096
 MAX_TOTAL_TOKENS = 30_000
 MAX_TOTAL_COST_CNY = 2.0
@@ -258,19 +275,20 @@ def validate_official_api_url(url: str) -> str:
     """Enforce exact official DeepSeek HTTPS endpoint; reject any non-official URL."""
     if not isinstance(url, str) or not url or url != url.strip():
         raise SecurityViolationError('API URL must be a clean non-empty string')
-    parts = urlsplit(url)
+    try:
+        parts = urlsplit(url)
+        port = parts.port
+        hostname = parts.hostname
+    except Exception:  # noqa: BLE001
+        raise SecurityViolationError('API URL is invalid') from None
     if parts.scheme != 'https':
         raise SecurityViolationError('API URL scheme must be https')
     if parts.username is not None or parts.password is not None:
         raise SecurityViolationError('API URL must not contain userinfo')
-    if parts.hostname != OFFICIAL_HOST:
+    if hostname != OFFICIAL_HOST:
         raise SecurityViolationError(f'API URL host must be strictly {OFFICIAL_HOST}')
     if parts.netloc not in (OFFICIAL_HOST, f'{OFFICIAL_HOST}:443'):
         raise SecurityViolationError(f'API URL netloc must be strictly {OFFICIAL_HOST}')
-    try:
-        port = parts.port
-    except ValueError:
-        raise SecurityViolationError('API URL has invalid port') from None
     if port not in (None, 443):
         raise SecurityViolationError('API URL port must be empty or 443')
     if parts.path != OFFICIAL_PATH or parts.query or parts.fragment:
@@ -397,12 +415,17 @@ class BudgetTracker:
         self,
         *,
         max_requests: int = MAX_REQUESTS,
+        max_requests_limit: int = MAX_REQUESTS,
         max_total_tokens: int = MAX_TOTAL_TOKENS,
         max_total_cost_cny: float = MAX_TOTAL_COST_CNY,
     ) -> None:
         max_tokens, max_cost = validate_budget_caps(max_total_tokens, max_total_cost_cny)
-        if isinstance(max_requests, bool) or not isinstance(max_requests, int) or not (1 <= max_requests <= MAX_REQUESTS):
-            raise SecurityViolationError(f'max_requests must be in [1, {MAX_REQUESTS}]')
+        if (
+            isinstance(max_requests, bool)
+            or not isinstance(max_requests, int)
+            or not (1 <= max_requests <= max_requests_limit)
+        ):
+            raise SecurityViolationError(f'max_requests must be in [1, {max_requests_limit}]')
         self.max_requests = max_requests
         self.max_total_tokens = max_tokens
         self.max_total_cost_cny = max_cost
@@ -885,6 +908,444 @@ def run_live_eval(
     }
 
 
+def compute_p95_ms(latencies_ms: Sequence[float]) -> float:
+    """Compute nearest-rank P95 latency in milliseconds."""
+    values = sorted(float(v) for v in latencies_ms if isinstance(v, (int, float)) and math.isfinite(float(v)) and v >= 0)
+    if not values:
+        return 0.0
+    idx = max(0, math.ceil(0.95 * len(values)) - 1)
+    return round(values[idx], 2)
+
+
+def build_gateway_request_body(
+    system_prompt: str,
+    samples: tuple[Sample, ...] = SYNTHETIC_SAMPLES,
+    *,
+    model: str = DEFAULT_GATEWAY_MODEL,
+) -> dict[str, Any]:
+    """Build gateway chat/completions request body without DeepSeek-only thinking field."""
+    try:
+        validated_model = validate_gateway_model(model)
+    except GatewayConfigError as exc:
+        raise SecurityViolationError(str(exc)) from None
+    payload = {s.id: s.text for s in samples}
+    user_json = json.dumps(payload, ensure_ascii=False)
+    n_chars = sum(len(s.text) for s in samples)
+    max_tokens = min(MAX_TOKENS_PER_REQUEST, max(2048, n_chars * 2 + 1024))
+    return strip_deepseek_only_fields({
+        'model': validated_model,
+        'messages': [
+            {'role': 'system', 'content': system_prompt},
+            {'role': 'user', 'content': user_json},
+        ],
+        'response_format': {'type': 'json_object'},
+        'max_tokens': max_tokens,
+        'temperature': 0.2,
+        'stream': False,
+    })
+
+
+def score_single_response(
+    samples: Sequence[Sample],
+    raw_content: Any,
+    *,
+    latency_ms: float,
+    finish_reason: Any = 'stop',
+    usage: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Score one model response on JSON validity, Chinese publication gates, and latency."""
+    sample_tuple = tuple(samples)
+    parsed = parse_reply(raw_content)
+    translations: dict[str, str | None] = {}
+    missing_keys: list[str] = []
+    for s in sample_tuple:
+        val = parsed.slots.get(s.id) if parsed.slots else None
+        if isinstance(val, str) and val.strip():
+            translations[s.id] = val.strip()
+        else:
+            translations[s.id] = None
+            missing_keys.append(s.id)
+    json_valid = parsed.state is ReplyState.COMPLETE and not missing_keys
+    per_sample_gates, gate_summary = evaluate_gates(sample_tuple, translations)
+    safe_usage: dict[str, Any] = sanitize_usage(usage)
+    if isinstance(usage, Mapping):
+        est_cost = usage.get('estimated_cost_cny')
+        if type(est_cost) in (int, float) and math.isfinite(float(est_cost)) and float(est_cost) >= 0:
+            safe_usage['estimated_cost_cny'] = round(float(est_cost), 6)
+    return {
+        'finish_reason': None if finish_reason is None else sanitize_finish_reason(finish_reason),
+        'reply_state': parsed.state.name,
+        'json_valid': json_valid,
+        'missing_keys': missing_keys,
+        'latency_ms': round(float(latency_ms), 2),
+        'usage': safe_usage,
+        'translations': translations,
+        'gates': per_sample_gates,
+        'metrics': gate_summary,
+    }
+
+
+def summarize_provider_runs(runs: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """Aggregate JSON validity rate, Chinese publication gate pass rate, and P95 latency."""
+    total_runs = len(runs)
+    latencies = [round(float(r.get('latency_ms', 0.0)), 2) for r in runs]
+    valid_runs = sum(1 for r in runs if r.get('json_valid') is True)
+    total_samples = sum(int(r.get('metrics', {}).get('total_samples', 0)) for r in runs)
+    present_samples = sum(int(r.get('metrics', {}).get('json_complete_count', 0)) for r in runs)
+    ch_passed = sum(int(r.get('metrics', {}).get('chinese_text_passed', 0)) for r in runs)
+    pub_passed = sum(int(r.get('metrics', {}).get('public_text_passed', 0)) for r in runs)
+    usable_passed = sum(int(r.get('metrics', {}).get('usable_translation_passed', 0)) for r in runs)
+    all_passed = sum(int(r.get('metrics', {}).get('all_gates_passed', 0)) for r in runs)
+    nl_passed = sum(int(r.get('metrics', {}).get('newline_preserved_count', 0)) for r in runs)
+
+    def rate(num: int, den: int) -> float:
+        return round(num / den, 4) if den else 0.0
+
+    return {
+        'runs_count': total_runs,
+        'json_valid_count': valid_runs,
+        'json_valid_rate': rate(valid_runs, total_runs),
+        'total_samples': total_samples,
+        'sample_json_complete_rate': rate(present_samples, total_samples),
+        'chinese_text_pass_rate': rate(ch_passed, total_samples),
+        'public_text_pass_rate': rate(pub_passed, total_samples),
+        'usable_translation_pass_rate': rate(usable_passed, total_samples),
+        'chinese_gate_pass_rate': rate(all_passed, total_samples),
+        'newline_preserved_rate': rate(nl_passed, total_samples),
+        'p95_latency_ms': compute_p95_ms(latencies),
+        'avg_latency_ms': round(sum(latencies) / len(latencies), 2) if latencies else 0.0,
+        'min_latency_ms': min(latencies) if latencies else 0.0,
+        'max_latency_ms': max(latencies) if latencies else 0.0,
+        'latencies_ms': latencies,
+    }
+
+
+def compare_offline_outputs(
+    samples: Sequence[Sample],
+    deepseek_responses: Sequence[Mapping[str, Any]],
+    gateway_responses: Sequence[Mapping[str, Any]],
+) -> dict[str, Any]:
+    """Pure offline comparison of recorded DeepSeek vs gateway outputs on the same sample batch."""
+    sample_tuple = tuple(samples)
+    if not sample_tuple:
+        raise SecurityViolationError('samples must be non-empty')
+    ds_runs = [
+        score_single_response(
+            sample_tuple,
+            item.get('content'),
+            latency_ms=float(item.get('latency_ms', 0.0)),
+            finish_reason=item.get('finish_reason', 'stop'),
+            usage=item.get('usage') if isinstance(item.get('usage'), dict) else {},
+        )
+        for item in deepseek_responses
+    ]
+    gw_runs = [
+        score_single_response(
+            sample_tuple,
+            item.get('content'),
+            latency_ms=float(item.get('latency_ms', 0.0)),
+            finish_reason=item.get('finish_reason', 'stop'),
+            usage=item.get('usage') if isinstance(item.get('usage'), dict) else {},
+        )
+        for item in gateway_responses
+    ]
+    ds_summary = summarize_provider_runs(ds_runs)
+    gw_summary = summarize_provider_runs(gw_runs)
+    return {
+        'sample_count': len(sample_tuple),
+        'deepseek': {'summary': ds_summary, 'runs': ds_runs},
+        'gateway': {'summary': gw_summary, 'runs': gw_runs},
+        'delta': {
+            'json_valid_rate': round(gw_summary['json_valid_rate'] - ds_summary['json_valid_rate'], 4),
+            'chinese_gate_pass_rate': round(
+                gw_summary['chinese_gate_pass_rate'] - ds_summary['chinese_gate_pass_rate'], 4
+            ),
+            'p95_latency_ms': round(gw_summary['p95_latency_ms'] - ds_summary['p95_latency_ms'], 2),
+        },
+    }
+
+
+def _call_compare_endpoint(
+    label: str,
+    *,
+    api_url: str,
+    body: dict[str, Any],
+    token: str,
+    samples: tuple[Sample, ...],
+    opener: Any,
+    timeout: int = REQUEST_TIMEOUT_SECONDS,
+    budget: BudgetTracker | None = None,
+) -> dict[str, Any]:
+    est_prompt_tokens = estimate_tokens(body['messages'][0]['content']) + estimate_tokens(body['messages'][1]['content'])
+    if budget is not None:
+        budget.reserve_before_request(est_prompt_tokens, body['max_tokens'])
+
+    req = urllib.request.Request(
+        api_url,
+        data=json.dumps(body, ensure_ascii=False).encode('utf-8'),
+        method='POST',
+        headers={
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token,
+        },
+    )
+    t0 = time.perf_counter()
+    try:
+        with opener.open(req, timeout=timeout) as resp:
+            raw_bytes = resp.read(MAX_RESPONSE_BYTES + 1)
+    except (RedirectForbiddenError, GatewayRedirectError) as exc:
+        raise RedirectForbiddenError(str(exc)) from None
+    except urllib.error.HTTPError as exc:
+        if exc.code in (301, 302, 303, 307, 308):
+            raise RedirectForbiddenError(f'HTTP redirect {exc.code} is strictly forbidden') from None
+        raise LiveEvalError(f'{label}: HTTP {exc.code} (0 automatic retries)') from None
+    except Exception as exc:  # noqa: BLE001
+        raise LiveEvalError(redact_secret(f'{label}: transport {type(exc).__name__} (0 automatic retries)', token)) from None
+    latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+
+    if len(raw_bytes) > MAX_RESPONSE_BYTES:
+        raise LiveEvalError(f'{label}: response exceeded {MAX_RESPONSE_BYTES} bytes cap (0 automatic retries)')
+    try:
+        reply = json.loads(raw_bytes.decode('utf-8'))
+    except Exception as exc:  # noqa: BLE001
+        raise LiveEvalError(f'{label}: invalid JSON response ({type(exc).__name__}, 0 automatic retries)') from None
+    if not isinstance(reply, dict):
+        raise LiveEvalError(f'{label}: API response must be a JSON object')
+
+    try:
+        choice = reply['choices'][0]
+        finish_reason = choice.get('finish_reason')
+        raw_content = choice['message'].get('content')
+    except Exception as exc:  # noqa: BLE001
+        raise LiveEvalError(f'{label}: malformed choices payload ({type(exc).__name__})') from None
+
+    fallback_completion = estimate_tokens(raw_content) if isinstance(raw_content, str) else 0
+    if budget is not None:
+        req_usage = budget.record_after_request(
+            reply.get('usage'),
+            fallback_prompt_tokens=est_prompt_tokens,
+            fallback_completion_tokens=fallback_completion,
+        )
+    else:
+        raw_u = reply.get('usage') if isinstance(reply.get('usage'), dict) else {}
+        req_usage = {
+            'prompt_tokens': _nonneg_int(raw_u.get('prompt_tokens'), est_prompt_tokens),
+            'completion_tokens': _nonneg_int(raw_u.get('completion_tokens'), fallback_completion),
+        }
+
+    scored = score_single_response(
+        samples,
+        raw_content,
+        latency_ms=latency_ms,
+        finish_reason=finish_reason,
+        usage=req_usage,
+    )
+    scored['label'] = label
+    scored['model'] = body['model']
+    return scored
+
+
+def run_gateway_compare_dry_run(
+    *,
+    env: Mapping[str, str] | None = None,
+    samples: tuple[Sample, ...] = SYNTHETIC_SAMPLES,
+    allow_loopback: bool = False,
+) -> dict[str, Any]:
+    """Offline dry-run validating DeepSeek vs gateway comparison contracts without network calls."""
+    environ = os.environ if env is None else env
+    genre_counts = validate_samples(samples)
+    validated_ds_url = validate_official_api_url(OFFICIAL_API_URL)
+    validated_ds_model = validate_model(MODEL)
+
+    raw_gw_url = environ.get(ENV_GATEWAY_URL) or OFFICIAL_GATEWAY_ORIGIN
+    raw_gw_model = environ.get(ENV_GATEWAY_TRANSLATE_MODEL) or DEFAULT_GATEWAY_MODEL
+    try:
+        validated_gw_url, is_loopback = validate_gateway_url(raw_gw_url, allow_loopback=allow_loopback)
+        validated_gw_model = validate_gateway_model(raw_gw_model)
+    except GatewayConfigError as exc:
+        raise SecurityViolationError(str(exc)) from None
+
+    ds_body = build_request_body(NEW_SYSTEM, samples, model=validated_ds_model)
+    gw_body = build_gateway_request_body(NEW_SYSTEM, samples, model=validated_gw_model)
+    if 'thinking' not in ds_body or 'thinking' in gw_body:
+        raise SecurityViolationError('thinking field contract violated between deepseek and gateway payloads')
+
+    gw_opener = build_gateway_opener(allow_http=is_loopback)
+    if any(isinstance(h, urllib.request.ProxyHandler) for h in gw_opener.handlers):
+        raise SecurityViolationError('gateway opener must disable proxies')
+
+    return {
+        'mode': 'compare-gateway-dry-run',
+        'network_calls': 0,
+        'sample_count': len(samples),
+        'genre_counts': genre_counts,
+        'max_auto_retries': MAX_AUTO_RETRIES,
+        'redirect_forbidden': True,
+        'env_proxy_disabled': True,
+        'deepseek': {
+            'api_url': validated_ds_url,
+            'model': validated_ds_model,
+            'has_thinking_field': 'thinking' in ds_body,
+        },
+        'gateway': {
+            'api_url': validated_gw_url,
+            'model': validated_gw_model,
+            'is_loopback': is_loopback,
+            'has_thinking_field': 'thinking' in gw_body,
+        },
+    }
+
+
+def run_gateway_compare(
+    out_path: str | Path,
+    *,
+    repeats: int = 1,
+    seed: int | None = None,
+    deepseek_api_key: str | None = None,
+    gateway_url: str | None = None,
+    gateway_token: str | None = None,
+    gateway_model: str | None = None,
+    deepseek_opener: Any = None,
+    gateway_opener: Any = None,
+    samples: tuple[Sample, ...] = SYNTHETIC_SAMPLES,
+    repo_root: Path = REPO_ROOT,
+    env: Mapping[str, str] | None = None,
+    allow_loopback: bool = False,
+) -> dict[str, Any]:
+    """Compare DeepSeek vs gateway on the same synthetic/public batch (JSON validity, Chinese gates, P95)."""
+    environ = os.environ if env is None else env
+    if isinstance(repeats, bool) or not isinstance(repeats, int) or not (1 <= repeats <= MAX_COMPARE_REPEATS):
+        raise SecurityViolationError(f'repeats must be in [1, {MAX_COMPARE_REPEATS}]')
+    if samples is SYNTHETIC_SAMPLES:
+        validate_samples(samples)
+    elif not samples:
+        raise SecurityViolationError('samples must be non-empty')
+
+    validated_ds_url = validate_official_api_url(OFFICIAL_API_URL)
+    validated_ds_model = validate_model(MODEL)
+
+    raw_gw_url = gateway_url if gateway_url is not None else environ.get(ENV_GATEWAY_URL, '')
+    raw_gw_model = gateway_model if gateway_model is not None else (
+        environ.get(ENV_GATEWAY_TRANSLATE_MODEL) or DEFAULT_GATEWAY_MODEL
+    )
+    try:
+        validated_gw_url, is_loopback = validate_gateway_url(raw_gw_url, allow_loopback=allow_loopback)
+        validated_gw_model = validate_gateway_model(raw_gw_model)
+    except GatewayConfigError as exc:
+        raise SecurityViolationError(str(exc)) from None
+
+    report_path = validate_output_path(out_path, repo_root=repo_root)
+    blind_path = validate_output_path(derive_blind_sheet_path(report_path), repo_root=repo_root)
+    if blind_path == report_path:
+        raise SecurityViolationError('blind sheet path must be distinct from report path')
+
+    ds_secret = deepseek_api_key if deepseek_api_key is not None else environ.get('DEEPSEEK_API_KEY', '')
+    if not isinstance(ds_secret, str) or not ds_secret.strip():
+        raise SecurityViolationError('DEEPSEEK_API_KEY environment variable is required for --compare-gateway-live')
+    gw_secret = gateway_token if gateway_token is not None else environ.get(ENV_GATEWAY_TOKEN, '')
+    if not isinstance(gw_secret, str) or not gw_secret.strip():
+        raise SecurityViolationError('REBANG_AI_GATEWAY_TOKEN environment variable is required for --compare-gateway-live')
+
+    ds_body = build_request_body(NEW_SYSTEM, samples, model=validated_ds_model)
+    gw_body = build_gateway_request_body(NEW_SYSTEM, samples, model=validated_gw_model)
+    ds_active_opener = deepseek_opener if deepseek_opener is not None else build_safe_opener()
+    gw_active_opener = gateway_opener if gateway_opener is not None else build_gateway_opener(allow_http=is_loopback)
+
+    ds_budget = BudgetTracker(
+        max_requests=repeats,
+        max_requests_limit=MAX_COMPARE_REPEATS,
+        max_total_tokens=MAX_TOTAL_TOKENS,
+        max_total_cost_cny=MAX_TOTAL_COST_CNY,
+    )
+
+    ds_runs: list[dict[str, Any]] = []
+    gw_runs: list[dict[str, Any]] = []
+    for idx in range(repeats):
+        ds_runs.append(_call_compare_endpoint(
+            f'deepseek#{idx + 1}',
+            api_url=validated_ds_url,
+            body=ds_body,
+            token=ds_secret.strip(),
+            samples=tuple(samples),
+            opener=ds_active_opener,
+            budget=ds_budget,
+        ))
+        gw_runs.append(_call_compare_endpoint(
+            f'gateway#{idx + 1}',
+            api_url=validated_gw_url,
+            body=gw_body,
+            token=gw_secret.strip(),
+            samples=tuple(samples),
+            opener=gw_active_opener,
+            budget=None,
+        ))
+
+    ds_summary = summarize_provider_runs(ds_runs)
+    gw_summary = summarize_provider_runs(gw_runs)
+
+    actual_seed, blind_items, blind_key, blind_markdown = build_blind_review(
+        tuple(samples),
+        ds_runs[0]['translations'],
+        gw_runs[0]['translations'],
+        seed=seed,
+    )
+    delta = {
+        'json_valid_rate': round(gw_summary['json_valid_rate'] - ds_summary['json_valid_rate'], 4),
+        'chinese_gate_pass_rate': round(
+            gw_summary['chinese_gate_pass_rate'] - ds_summary['chinese_gate_pass_rate'], 4
+        ),
+        'p95_latency_ms': round(gw_summary['p95_latency_ms'] - ds_summary['p95_latency_ms'], 2),
+    }
+
+    report = {
+        'meta': {
+            'mode': 'compare-gateway-live',
+            'deepseek_url': validated_ds_url,
+            'deepseek_model': validated_ds_model,
+            'gateway_url': validated_gw_url,
+            'gateway_model': validated_gw_model,
+            'repeats': repeats,
+            'max_auto_retries': MAX_AUTO_RETRIES,
+            'sample_count': len(samples),
+            'seed': actual_seed,
+            'blind_sheet_path': str(blind_path),
+        },
+        'deepseek_budget': ds_budget.snapshot(),
+        'deepseek': {'summary': ds_summary, 'runs': ds_runs},
+        'gateway': {'summary': gw_summary, 'runs': gw_runs},
+        'delta': delta,
+        'blind_key': {
+            sid: {
+                'A': 'gateway' if mapping['A'] == 'new' else 'deepseek',
+                'B': 'gateway' if mapping['B'] == 'new' else 'deepseek',
+            }
+            for sid, mapping in blind_key.items()
+        },
+        'blind_items': blind_items,
+    }
+
+    report_json = json.dumps(report, ensure_ascii=False, indent=2) + '\n'
+    for secret in (ds_secret.strip(), gw_secret.strip()):
+        if secret in report_json or secret in blind_markdown:
+            raise SecurityViolationError('refusing to write output containing API secret')
+
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.write_text(report_json, encoding='utf-8')
+    blind_path.write_text(blind_markdown, encoding='utf-8')
+
+    return {
+        'mode': 'compare-gateway-live',
+        'report_path': str(report_path),
+        'blind_sheet_path': str(blind_path),
+        'seed': actual_seed,
+        'repeats': repeats,
+        'deepseek_budget': ds_budget.snapshot(),
+        'deepseek_summary': ds_summary,
+        'gateway_summary': gw_summary,
+        'delta': delta,
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description='Synthetic A/B prompt evaluation for tools/translate_deepseek.py (hard-locked to official DeepSeek Flash).'
@@ -892,26 +1353,49 @@ def main(argv: list[str] | None = None) -> int:
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument('--dry-run', action='store_true', help='Offline validation of samples, security locks, and budget.')
     mode.add_argument('--run-live', action='store_true', help='Run 2 live requests (old vs new) and write report + blind sheet.')
-    parser.add_argument('--out', default=None, help='Explicit JSON report output path (required for --run-live; must be outside repo).')
+    mode.add_argument('--compare-gateway-dry-run', action='store_true', help='Offline validation of DeepSeek vs gateway comparison locks.')
+    mode.add_argument('--compare-gateway-live', action='store_true', help='Compare DeepSeek vs gateway on the same synthetic batch.')
+    parser.add_argument('--out', default=None, help='Explicit JSON report output path (required for live modes; must be outside repo).')
     parser.add_argument('--seed', type=int, default=None, help='Optional RNG seed for reproducible A/B blind shuffling.')
+    parser.add_argument('--repeats', type=int, default=1, help='Number of repeated runs (1-5) for --compare-gateway-live P95 measurement.')
     args = parser.parse_args(argv)
 
-    secret_hint = os.environ.get('DEEPSEEK_API_KEY') if args.run_live else None
+    secret_hints = [
+        s for s in (
+            os.environ.get('DEEPSEEK_API_KEY') if (args.run_live or args.compare_gateway_live) else None,
+            os.environ.get(ENV_GATEWAY_TOKEN) if args.compare_gateway_live else None,
+        )
+        if s
+    ]
     try:
         if args.dry_run:
             if args.out is not None:
                 raise SecurityViolationError('--out cannot be combined with --dry-run')
             summary = run_dry_run()
+        elif args.compare_gateway_dry_run:
+            if args.out is not None:
+                raise SecurityViolationError('--out cannot be combined with --compare-gateway-dry-run')
+            summary = run_gateway_compare_dry_run()
+        elif args.compare_gateway_live:
+            if not args.out:
+                raise SecurityViolationError('--out <path> is required when using --compare-gateway-live')
+            summary = run_gateway_compare(args.out, repeats=args.repeats, seed=args.seed)
         else:
             if not args.out:
                 raise SecurityViolationError('--out <path> is required when using --run-live')
             summary = run_live_eval(args.out, seed=args.seed)
     except (SecurityViolationError, BudgetExceededError, RedirectForbiddenError) as exc:
-        msg = redact_secret(str(exc), secret_hint)
+        msg = str(exc)
+        for hint in secret_hints:
+            msg = redact_secret(msg, hint)
+        msg = redact_secret(msg)
         print(json.dumps({'error': msg, 'type': type(exc).__name__}, ensure_ascii=False), file=sys.stderr)
         return 2
     except LiveEvalError as exc:
-        msg = redact_secret(str(exc), secret_hint)
+        msg = str(exc)
+        for hint in secret_hints:
+            msg = redact_secret(msg, hint)
+        msg = redact_secret(msg)
         print(json.dumps({'error': msg, 'type': type(exc).__name__}, ensure_ascii=False), file=sys.stderr)
         return 1
 
