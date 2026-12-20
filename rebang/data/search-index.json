@@ -1,8 +1,8 @@
 {
  "schema": "rebang.search-index/1",
- "publication_id": "aa1c007d998f2f01936dab220c28d0e444ef056b79f38df3248fb597da698ba8",
+ "publication_id": "e269edfd9dc6eaee4e2614d1b1bc2db3b2ad350f898427dd7adcf4b9fae5d883",
  "timezone": "Asia/Shanghai",
- "generated_at": "2026-12-20T13:22:32+08:00",
+ "generated_at": "2026-12-20T14:21:50+08:00",
  "entries": [
   {
    "id": "github-trending:sickn33/agentic-awesome-skills",
@@ -12,7 +12,7 @@
    "source_name": "GitHub Trending",
    "title": "sickn33/agentic-awesome-skills · 3,823+ 个可复用的 AI 智能体技能，适用于 Claude Code、Codex、Cursor 和 Gemini CLI。AAS Core 新增本地目录发现、智能体自主选择和方案预览功能。提供 CLI、MCP 和插件。",
    "summary": "3,823+ 个可复用的 AI 智能体技能，适用于 Claude Code、Codex、Cursor 和 Gemini CLI。AAS Core 新增本地目录发现、智能体自主选择和方案预览功能。提供 CLI、MCP 和插件。",
-   "published_at": "2026-12-20T13:21:09+08:00",
+   "published_at": "2026-12-20T14:20:06+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -31,7 +31,7 @@
    "source_name": "GitHub Trending",
    "title": "seemoo-lab/openhaystack · 今天就打造你自己的“AirTags”🏷！这是一个通过苹果庞大的“查找”网络追踪个人蓝牙设备的框架。",
    "summary": "今天就打造你自己的“AirTags”🏷！这是一个通过苹果庞大的“查找”网络追踪个人蓝牙设备的框架。",
-   "published_at": "2026-12-20T13:21:09+08:00",
+   "published_at": "2026-12-20T14:20:06+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -50,7 +50,7 @@
    "source_name": "GitHub Trending",
    "title": "mattpocock/skills · 面向真正工程师的技能。直接来自我的 .agents 目录。",
    "summary": "面向真正工程师的技能。直接来自我的 .agents 目录。",
-   "published_at": "2026-12-20T13:21:09+08:00",
+   "published_at": "2026-12-20T14:20:06+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -69,7 +69,7 @@
    "source_name": "GitHub Trending",
    "title": "immich-app/immich · 高性能自托管照片和视频管理解决方案。",
    "summary": "高性能自托管照片和视频管理解决方案。",
-   "published_at": "2026-12-20T13:21:09+08:00",
+   "published_at": "2026-12-20T14:20:06+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -88,7 +88,7 @@
    "source_name": "GitHub Trending",
    "title": "google/GNM · 一个由参数化人体模型和感知技术栈组成的开放生态系统，从 GNM Head 开始。",
    "summary": "一个由参数化人体模型和感知技术栈组成的开放生态系统，从 GNM Head 开始。",
-   "published_at": "2026-12-20T13:21:09+08:00",
+   "published_at": "2026-12-20T14:20:06+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -107,7 +107,7 @@
    "source_name": "GitHub Trending",
    "title": "google-gemini/gemini-skills · Gemini API、SDK 以及模型/智能体交互的技能",
    "summary": "Gemini API、SDK 以及模型/智能体交互的技能",
-   "published_at": "2026-12-20T13:21:09+08:00",
+   "published_at": "2026-12-20T14:20:06+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -126,7 +126,7 @@
    "source_name": "GitHub Trending",
    "title": "fastrepl/anarlog · 面向私密会议的开源、本地优先 AI 记事本。无需机器人、本地 SQLite、自带密钥，是 Granola 的原生 Rust/GPUI 替代方案。",
    "summary": "面向私密会议的开源、本地优先 AI 记事本。无需机器人、本地 SQLite、自带密钥，是 Granola 的原生 Rust/GPUI 替代方案。",
-   "published_at": "2026-12-20T13:21:09+08:00",
+   "published_at": "2026-12-20T14:20:06+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -145,7 +145,7 @@
    "source_name": "GitHub Trending",
    "title": "commaai/openpilot · openpilot 是一个机器人操作系统。目前，它为 300 多款受支持的汽车升级了驾驶辅助系统。",
    "summary": "openpilot 是一个机器人操作系统。目前，它为 300 多款受支持的汽车升级了驾驶辅助系统。",
-   "published_at": "2026-12-20T13:21:09+08:00",
+   "published_at": "2026-12-20T14:20:06+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -164,7 +164,7 @@
    "source_name": "GitHub Trending",
    "title": "antirez/ds4 · 适用于 Metal、CUDA 和 ROCm 的 DeepSeek 4 Flash 与 PRO 本地推理引擎",
    "summary": "适用于 Metal、CUDA 和 ROCm 的 DeepSeek 4 Flash 与 PRO 本地推理引擎",
-   "published_at": "2026-12-20T13:21:09+08:00",
+   "published_at": "2026-12-20T14:20:06+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -183,7 +183,7 @@
    "source_name": "GitHub Trending",
    "title": "NVIDIA/physicsnemo · PhysicsNeMo 是一个开源框架，用于研究、实现、训练和部署最先进的物理 AI 模型",
    "summary": "PhysicsNeMo 是一个开源框架，用于研究、实现、训练和部署最先进的物理 AI 模型",
-   "published_at": "2026-12-20T13:21:09+08:00",
+   "published_at": "2026-12-20T14:20:06+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -202,7 +202,7 @@
    "source_name": "GitHub Trending",
    "title": "Leonxlnx/cinetic · 由你的编程智能体执导、从代码生成的电影感发布影片与动态设计。",
    "summary": "由你的编程智能体执导、从代码生成的电影感发布影片与动态设计。",
-   "published_at": "2026-12-20T13:21:09+08:00",
+   "published_at": "2026-12-20T14:20:06+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -221,7 +221,7 @@
    "source_name": "GitHub Trending",
    "title": "HiveForensics-AI/knolo-core · AI 智能体用来彼此共享知识的开放框架。将知识打包成可移植、可验证的知识镜像，通过摘要固定，借助 MCP 在本地挂载，并证明使用了哪些内容。本地优先、确定性、无需向量数据库。",
    "summary": "AI 智能体用来彼此共享知识的开放框架。将知识打包成可移植、可验证的知识镜像，通过摘要固定，借助 MCP 在本地挂载，并证明使用了哪些内容。本地优先、确定性、无需向量数据库。",
-   "published_at": "2026-12-20T13:21:09+08:00",
+   "published_at": "2026-12-20T14:20:06+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -240,7 +240,7 @@
    "source_name": "GitHub Trending",
    "title": "HKUDS/Vibe-Trading · “Vibe-Trading：你的个人交易代理”",
    "summary": "“Vibe-Trading：你的个人交易代理”",
-   "published_at": "2026-12-20T13:21:09+08:00",
+   "published_at": "2026-12-20T14:20:06+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -248,6 +248,113 @@
    "display_summary": "“Vibe-Trading：你的个人交易代理”",
    "translation_title": "HKUDS/Vibe-Trading · “Vibe-Trading：你的个人交易代理”",
    "translation_summary": "“Vibe-Trading：你的个人交易代理”",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "TimeHorizonX:2077",
+   "kind": "post",
+   "channel": null,
+   "source_id": "TimeHorizonX",
+   "source_name": "Time经济观察",
+   "title": "各主要经济体最新的30年期国债收益率排名如图，英美法目前都已经站在5%上方。",
+   "summary": "日本前天加息后30年国债收益率也升到了3.95%，已经高过德国，长债定价里依然带着很强的持续通胀预期。中国还在1.98%的低位，和日本超长端也倒挂了近200bp，下游需求偏弱，长端通胀预期一直没起来。",
+   "published_at": "2026-12-20T13:59:02+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "media/TimeHorizonX/2077_1.webp",
+    "width": 660,
+    "height": 800
+   },
+   "display_title": "各主要经济体最新的30年期国债收益率排名如图，英美法目前都已经站在5%上方。",
+   "display_summary": "日本前天加息后30年国债收益率也升到了3.95%，已经高过德国，长债定价里依然带着很强的持续通胀预期。中国还在1.98%的低位，和日本超长端也倒挂了近200bp，下游需求偏弱，长端通胀预期一直没起来。",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "OneMillion_AI:6777",
+   "kind": "post",
+   "channel": null,
+   "source_id": "OneMillion_AI",
+   "source_name": "动察Beating AI News",
+   "title": "GPT-6.3 Astra专治「波塞冬之吻」？888次流体模拟把高水花次数减半",
+   "summary": "博主 noclipepe 让 GPT-6.3 Astra 专门研究「波塞冬之吻」，也就是上厕所时水花反溅的问题。他称模型建出 6 种常见马桶截面、生成 48 种新造型并跑完 888 次流体模拟，选出的方案把高水花次数降低了约 53%。 这套寻优靠 Python 搜索脚本配合 C++ 二维流体求解器自动跑完。程序先测 6 种常见马桶和 24 种随机造型，再挑溅水最轻的前三名做两轮微调、每轮各出 12 种，前后一共试了 54 种内壁形状。最终冠军底部宽 88 毫米，远窄于传统宽底盆的 256 毫米，但往上 40 毫米处就突然向外敞开到 304 毫米。 随后作者拿这个冠军和传统宽底盆，用 120 组…",
+   "published_at": "2026-12-20T13:53:52+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "media/OneMillion_AI/6777_1.webp",
+    "width": 600,
+    "height": 800
+   },
+   "display_title": "GPT-6.3 Astra专治「波塞冬之吻」？888次流体模拟把高水花次数减半",
+   "display_summary": "博主 noclipepe 让 GPT-6.3 Astra 专门研究「波塞冬之吻」，也就是上厕所时水花反溅的问题。他称模型建出 6 种常见马桶截面、生成 48 种新造型并跑完 888 次流体模拟，选出的方案把高水花次数降低了约 53%。 这套寻优靠 Python 搜索脚本配合 C++ 二维流体求解器自动跑完。程序先测 6 种常见马桶和 24 种随机造型，再挑溅水最轻的前三名做两轮微调、每轮各出 12 种，前后一共试了 54 种内壁形状。最终冠军底部宽 88 毫米，远窄于传统宽底盆的 256 毫米，但往上 40 毫米处就突然向外敞开到 304 毫米。 随后作者拿这个冠军和传统宽底盆，用 120 组…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "jike-EE4FDFBB-C185-4D30-BB81-A0E90E814C26:https://m.okjike.com/reposts/6b276b54377d3c8ff95e91d9",
+   "kind": "post",
+   "channel": null,
+   "source_id": "jike-EE4FDFBB-C185-4D30-BB81-A0E90E814C26",
+   "source_name": "庄明浩",
+   "title": "",
+   "summary": "@史炎nacl 老师真好看 🐶",
+   "published_at": "2026-12-20T13:44:52+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://cdnv2.ruguoapp.com/Fi7qWVrUttg4m2AuZ35D_Dy3O9X0v3.jpg?imageMogr2/auto-orient/thumbnail/300x2000%3E/quality/70/interlace/1"
+   },
+   "display_title": "@史炎nacl 老师真好看 🐶",
+   "display_summary": "@史炎nacl 老师真好看 🐶",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "weibo-1577826897:5378195282724187",
+   "kind": "post",
+   "channel": null,
+   "source_id": "weibo-1577826897",
+   "source_name": "Fenng（冯大辉）",
+   "title": "",
+   "summary": "虽然 AI 现在已经很厉害了，但那些说自己烧点钱儿就能写个操作系统出来的人，是不是有点装逼装大发了？自己去深圳华强北市场做个小硬件，连个固件都捯饬不明白，还敢说写个操作系统？弄个纸糊的所谓玩具「系统」，谁敢用？ 操作系统要兼容不同的硬件，要稳定，要安全、要性能……就这几点，就需要无数的时间反复迭代。 有了 AI，更应该敬畏一些规律。AI 变强，我们的认知和能力其实一点没有变强。",
+   "published_at": "2026-12-20T13:39:00+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "虽然 AI 现在已经很厉害了，但那些说自己烧点钱儿就能写个操作系统出来的人，是不是有点装逼装大发了？自己去深圳华强北市场做个小硬件，连个固件都捯饬不明白，还敢说写个操作系统？弄个纸糊的所谓玩具「系统」，谁敢用？ 操作系统要兼容不同的硬件，要稳定，要安全、要性能……就这几点，就需要无数的时间反复迭代。 有了 AI，更应该敬畏一些规律。AI 变强，我们的认知和能力其实一点没有变强。",
+   "display_summary": "虽然 AI 现在已经很厉害了，但那些说自己烧点钱儿就能写个操作系统出来的人，是不是有点装逼装大发了？自己去深圳华强北市场做个小硬件，连个固件都捯饬不明白，还敢说写个操作系统？弄个纸糊的所谓玩具「系统」，谁敢用？ 操作系统要兼容不同的硬件，要稳定，要安全、要性能……就这几点，就需要无数的时间反复迭代。 有了 AI，更应该敬畏一些规律。AI 变强，我们的认知和能力其实一点没有变强。",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "wallstreetcn:https://wallstreetcn.com/articles/3788527",
+   "kind": "news",
+   "channel": "finance",
+   "source_id": "wallstreetcn",
+   "source_name": "华尔街见闻",
+   "title": "全球91%股指触发“超卖”信号，历史反弹率达75%！但美银Hartnett仍不买账，聚焦1月初4大观察日",
+   "summary": "全球股市大面积跌破关键均线触发罕见技术性买入信号，推动基准股指快速反弹。然而，美银策略师Michael Hartnett对本轮上涨的持续性 持怀疑态度 ，指出市场缺乏真正的投资者投降特征， 后续走势将取决于1月初的四个关键数据与事件节点。 美银的全球广度规则于本周二触发逆向买入信号， 全球91%的股指跌破50日和200日移动均线，突破了该指标88%的触发阈值 。信号发出后，标普500指数在随后的三个交易日内上涨5.9%，于周五收于7301点。创纪录的期权到期与养老金调仓放大了这一波段的涨幅。 历史数据显示该信号触发后一个月内股市上涨的概率达75%，Hartnett依然维持 防御性立场 。他评估…",
+   "published_at": "2026-12-20T13:33:23+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://wpimg-wscn.awtmt.com/da04cda5-b831-4aea-aae8-2f99291832eb.png"
+   },
+   "display_title": "全球91%股指触发“超卖”信号，历史反弹率达75%！但美银Hartnett仍不买账，聚焦1月初4大观察日",
+   "display_summary": "全球股市大面积跌破关键均线触发罕见技术性买入信号，推动基准股指快速反弹。然而，美银策略师Michael Hartnett对本轮上涨的持续性 持怀疑态度 ，指出市场缺乏真正的投资者投降特征， 后续走势将取决于1月初的四个关键数据与事件节点。 美银的全球广度规则于本周二触发逆向买入信号， 全球91%的股指跌破50日和200日移动均线，突破了该指标88%的触发阈值 。信号发出后，标普500指数在随后的三个交易日内上涨5.9%，于周五收于7301点。创纪录的期权到期与养老金调仓放大了这一波段的涨幅。 历史数据显示该信号触发后一个月内股市上涨的概率达75%，Hartnett依然维持 防御性立场 。他评估…",
+   "translation_title": "",
+   "translation_summary": "",
    "original_title": "",
    "original_summary": ""
   },
@@ -265,6 +372,29 @@
    "image": null,
    "display_title": "ChatGPT 语音控电脑功能 Skydive 登陆Windows",
    "display_summary": "近日，ChatGPT在 X 平台发布推文，宣布扩展 Skydive 语音控制模式，在苹果 macOS 系统之外，现已支持微软 Windows 10以及Windows 11 系统。OpenAI 于 12 月 14 日推出 Skydive 电脑交互体验，在上线初期仅限于苹果 macOS 系统，用户用语音或文字下指令后，它就能在桌面上点击、输入和浏览，速度比 ChatGPT 原有的电脑操作功能快 10 倍以上。 OpenAI此次还临时放宽限制：截至1月2日前，ChatGPT Plus和 Business Standard 套餐的订阅用户，每周可免费试用1小时。 —— IT之家",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "weibo-1778375693:5378181579408752",
+   "kind": "post",
+   "channel": null,
+   "source_id": "weibo-1778375693",
+   "source_name": "肥威",
+   "title": "",
+   "summary": "旗舰手机Wi-Fi速率测试，左侧外网（宽带是5Gbps上下对等），右侧内网。moto这个按照理论键盘值来说应该是爆杀全场的，但是没跑出来，尤其是上传明显失常。后来这小哥换了个角度又重新测了一次，内网、外网下行都破5000Mbps了，内网跟我测的峰值差不多，外网这速度我就羡慕不来了，尤其是上传😭就这么看，S26 Ultra把这WCN7881优化得还真挺好的。 via.landpet",
+   "published_at": "2026-12-20T12:44:33+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "media/weibo/b99683eb7aa79c48.webp",
+    "width": 1280,
+    "height": 717
+   },
+   "display_title": "旗舰手机Wi-Fi速率测试，左侧外网（宽带是5Gbps上下对等），右侧内网。moto这个按照理论键盘值来说应该是爆杀全场的，但是没跑出来，尤其是上传明显失常。后来这小哥换了个角度又重新测了一次，内网、外网下行都破5000Mbps了，内网跟我测的峰值差不多，外网这速度我就羡慕不来了，尤其是上传😭就这么看，S26 Ultra把这WCN7881优化得还真挺好的。 via.landpet",
+   "display_summary": "旗舰手机Wi-Fi速率测试，左侧外网（宽带是5Gbps上下对等），右侧内网。moto这个按照理论键盘值来说应该是爆杀全场的，但是没跑出来，尤其是上传明显失常。后来这小哥换了个角度又重新测了一次，内网、外网下行都破5000Mbps了，内网跟我测的峰值差不多，外网这速度我就羡慕不来了，尤其是上传😭就这么看，S26 Ultra把这WCN7881优化得还真挺好的。 via.landpet",
    "translation_title": "",
    "translation_summary": "",
    "original_title": "",
@@ -389,23 +519,23 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1233486457:RwNz3DSLX",
+   "id": "weibo-1233486457:5378170259505341",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1233486457",
    "source_name": "高飞",
    "title": "",
-   "summary": "// @LoveAtoms :其实人类也是。就比如说职业数学家脑海里，肯定有很多无法用语言表达的、不同层次的对数学概念和关系的表征/语言，所以他们能够直觉地把握非常复杂的数学结构。而普通人只能艰难地通过数学术语，去低效率地进行数学思考——就类似于用积木的移动，来表达黎曼猜想的证明过程这么糟心。 #关于ai的碎碎念# 视频无法显示，请前往 微博视频 观看。",
+   "summary": "#模型时代# 特斯拉造出了一套机器专属语言，开车只是它顺手解决的1%小问题 才来得及整理，10天前的一期节目《Two Guys, Two Weeks》中，Phil Beisel 与 Cern Basher 对谈，聊到特斯拉为机器发明的一套专属语言，以及开车在这套更大的事情里只占很小一块。以下是核心观点： 1、先把FSD放一边，特斯拉在做的事比自动驾驶大得多。机器不再需要人夹在中间，它们已经有了自己…",
    "published_at": "2026-12-20T11:59:33+08:00",
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/ff733df991187d21.webp",
+    "url": "media/weibo/e4e0077c6cc4509d.webp",
     "width": 640,
     "height": 360
    },
-   "display_title": "// @LoveAtoms :其实人类也是。就比如说职业数学家脑海里，肯定有很多无法用语言表达的、不同层次的对数学概念和关系的表征/语言，所以他们能够直觉地把握非常复杂的数学结构。而普通人只能艰难地通过数学术语，去低效率地进行数学思考——就类似于用积木的移动，来表达黎曼猜想的证明过程这么糟心。 #关于ai的碎碎念# 视频无法显示，请前往 微博视频 观看。",
-   "display_summary": "// @LoveAtoms :其实人类也是。就比如说职业数学家脑海里，肯定有很多无法用语言表达的、不同层次的对数学概念和关系的表征/语言，所以他们能够直觉地把握非常复杂的数学结构。而普通人只能艰难地通过数学术语，去低效率地进行数学思考——就类似于用积木的移动，来表达黎曼猜想的证明过程这么糟心。 #关于ai的碎碎念# 视频无法显示，请前往 微博视频 观看。",
+   "display_title": "#模型时代# 特斯拉造出了一套机器专属语言，开车只是它顺手解决的1%小问题 才来得及整理，10天前的一期节目《Two Guys, Two Weeks》中，Phil Beisel 与 Cern Basher 对谈，聊到特斯拉为机器发明的一套专属语言，以及开车在这套更大的事情里只占很小一块。以下是核心观点： 1、先把FSD放一边，特斯拉在做的事比自动驾驶大得多。机器不再需要人夹在中间，它们已经有了自己…",
+   "display_summary": "#模型时代# 特斯拉造出了一套机器专属语言，开车只是它顺手解决的1%小问题 才来得及整理，10天前的一期节目《Two Guys, Two Weeks》中，Phil Beisel 与 Cern Basher 对谈，聊到特斯拉为机器发明的一套专属语言，以及开车在这套更大的事情里只占很小一块。以下是核心观点： 1、先把FSD放一边，特斯拉在做的事比自动驾驶大得多。机器不再需要人夹在中间，它们已经有了自己…",
    "translation_title": "",
    "translation_summary": "",
    "original_title": "",
@@ -433,7 +563,7 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1233486457:RwNragEdb",
+   "id": "weibo-1233486457:5378165363967825",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1233486457",
@@ -444,9 +574,9 @@
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/ca7a1613d5ad9fd8.webp",
-    "width": 42,
-    "height": 42
+    "url": "media/weibo/e4e0077c6cc4509d.webp",
+    "width": 640,
+    "height": 360
    },
    "display_title": "#模型时代# 特斯拉造出了一套机器专属语言，开车只是它顺手解决的1%小问题 才来得及整理，10天前的一期节目《Two Guys, Two Weeks》中，Phil Beisel 与 Cern Basher 对谈，聊到特斯拉为机器发明的一套专属语言，以及开车在这套更大的事情里只占很小一块。以下是核心观点： 1、先把FSD放一边，特斯拉在做的事比自动驾驶大得多。机器不再需要人夹在中间，它们已经有了自己…",
    "display_summary": "#模型时代# 特斯拉造出了一套机器专属语言，开车只是它顺手解决的1%小问题 才来得及整理，10天前的一期节目《Two Guys, Two Weeks》中，Phil Beisel 与 Cern Basher 对谈，聊到特斯拉为机器发明的一套专属语言，以及开车在这套更大的事情里只占很小一块。以下是核心观点： 1、先把FSD放一边，特斯拉在做的事比自动驾驶大得多。机器不再需要人夹在中间，它们已经有了自己…",
@@ -1181,7 +1311,7 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1778375693:RwN1YwGlq",
+   "id": "weibo-1778375693:5378149747789272",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1778375693",
@@ -1192,7 +1322,7 @@
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/1f9bf229fa48c31a.webp",
+    "url": "media/weibo/64eec03ce57ea1bc.webp",
     "width": 1176,
     "height": 1311
    },
@@ -1480,7 +1610,7 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1233486457:RwMRk6hiT",
+   "id": "weibo-1233486457:5378143141496487",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1233486457",
@@ -1491,9 +1621,9 @@
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/ca7a1613d5ad9fd8.webp",
-    "width": 42,
-    "height": 42
+    "url": "media/weibo/b29a55d8b6a3112c.webp",
+    "width": 640,
+    "height": 360
    },
    "display_title": "#模型时代# 用音乐创造新蛋白质，用蛋白质结构创造新的音乐。 麻省理工学院（MIT）的麦卡菲工程学教授马库斯·J·比勒（Markus J. Buehler）团队的一个研究：让蛋白质和音乐第一次对上话。蛋白质被他称为“生命的语言”，音乐则是人类创造力的一种古老表达。 蛋白质和音乐看起来毫不相干，组织方式却很像。蛋白质是一串氨基酸连成的链，会在空间里折叠成特定形状。音乐是一串音符连成的旋律，几个声部还…",
    "display_summary": "#模型时代# 用音乐创造新蛋白质，用蛋白质结构创造新的音乐。 麻省理工学院（MIT）的麦卡菲工程学教授马库斯·J·比勒（Markus J. Buehler）团队的一个研究：让蛋白质和音乐第一次对上话。蛋白质被他称为“生命的语言”，音乐则是人类创造力的一种古老表达。 蛋白质和音乐看起来毫不相干，组织方式却很像。蛋白质是一串氨基酸连成的链，会在空间里折叠成特定形状。音乐是一串音符连成的旋律，几个声部还…",
@@ -1682,7 +1812,28 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1906286443:RwMMGoeCn",
+   "id": "bbc-world:https://www.bbc.co.uk/news/articles/c8r4g4v691xgo#0",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "塞尔维亚寻求国际协助调查工厂爆炸事件",
+   "summary": "塞尔维亚表示不排除造成16人死亡的爆炸有任何可能原因，同时有说法称美国官员将矛头指向俄罗斯间谍。",
+   "published_at": "2026-12-20T10:00:53+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/7944/live/23d48cf0-fc0e-11f1-857b-116d6e26972c.jpg"
+   },
+   "display_title": "塞尔维亚寻求国际协助调查工厂爆炸事件",
+   "display_summary": "塞尔维亚表示不排除造成16人死亡的爆炸有任何可能原因，同时有说法称美国官员将矛头指向俄罗斯间谍。",
+   "translation_title": "塞尔维亚寻求国际协助调查工厂爆炸事件",
+   "translation_summary": "塞尔维亚表示不排除造成16人死亡的爆炸有任何可能原因，同时有说法称美国官员将矛头指向俄罗斯间谍。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "weibo-1906286443:5378140265776067",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1906286443",
@@ -1693,7 +1844,7 @@
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/56db320a5b714118.webp",
+    "url": "media/weibo/d5f45280e46c1098.webp",
     "width": 1080,
     "height": 1512
    },
@@ -1998,7 +2149,7 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1906286443:RwMB9Bx4s",
+   "id": "weibo-1906286443:5378133118945264",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1906286443",
@@ -2009,7 +2160,7 @@
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/67317b3f0c6682e1.webp",
+    "url": "media/weibo/c249f40a00841c12.webp",
     "width": 1280,
     "height": 1707
    },
@@ -2251,7 +2402,7 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1233486457:RwMvpgYZw",
+   "id": "weibo-1233486457:5378129554047702",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1233486457",
@@ -2262,7 +2413,7 @@
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/f5a116e829759f28.webp",
+    "url": "media/weibo/6637fe70052980b5.webp",
     "width": 1186,
     "height": 1176
    },
@@ -5334,7 +5485,7 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1233486457:RwIMPjklQ",
+   "id": "weibo-1233486457:5377986594606466",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1233486457",
@@ -5345,7 +5496,7 @@
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/5021a06adf898041.webp",
+    "url": "media/weibo/35cf89df9eef9bd9.webp",
     "width": 1196,
     "height": 1530
    },
@@ -6809,7 +6960,7 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1778375693:RwHVBAWzy",
+   "id": "weibo-1778375693:5377953598804964",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1778375693",
@@ -6820,7 +6971,7 @@
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/176c3e52d96c762c.webp",
+    "url": "media/weibo/b1ff09f1956d4422.webp",
     "width": 1280,
     "height": 2781
    },
@@ -7346,23 +7497,23 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1778375693:RwHGUeOnq",
+   "id": "weibo-1778375693:5377944483530244",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1778375693",
    "source_name": "肥威",
    "title": "",
-   "summary": "来都来了，冲啊[流鼻血]",
+   "summary": "来都来了，冲啊",
    "published_at": "2026-12-19T21:02:25+08:00",
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/b5c36eb341f54a0a.webp",
+    "url": "media/weibo/e677b56efa0f3310.webp",
     "width": 1280,
     "height": 2781
    },
-   "display_title": "来都来了，冲啊[流鼻血]",
-   "display_summary": "来都来了，冲啊[流鼻血]",
+   "display_title": "来都来了，冲啊",
+   "display_summary": "来都来了，冲啊",
    "translation_title": "",
    "translation_summary": "",
    "original_title": "",
@@ -7487,7 +7638,7 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1778375693:RwHEKqzjX",
+   "id": "weibo-1778375693:5377943146332305",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1778375693",
@@ -7498,7 +7649,7 @@
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/d7796374040ca0ef.webp",
+    "url": "media/weibo/58a9858c4538e2f5.webp",
     "width": 1280,
     "height": 724
    },
@@ -7550,7 +7701,7 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1560906700:RwHBGsGNB",
+   "id": "weibo-1560906700:5377941246837707",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1560906700",
@@ -7561,7 +7712,7 @@
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/f146ff5ddf1657c0.webp",
+    "url": "media/weibo/7b5b4ac30d6210ae.webp",
     "width": 1280,
     "height": 843
    },
@@ -7902,7 +8053,7 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1778375693:RwHrokK70",
+   "id": "weibo-1778375693:5377934864943818",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1778375693",
@@ -7913,7 +8064,7 @@
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/ba0c1fc2207e98af.webp",
+    "url": "media/weibo/1abf084fda6a984e.webp",
     "width": 1280,
     "height": 976
    },
@@ -8131,7 +8282,7 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1778375693:RwHfMFrAI",
+   "id": "weibo-1778375693:5377927669877512",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1778375693",
@@ -8142,7 +8293,7 @@
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/1dc5f97b042d6799.webp",
+    "url": "media/weibo/a0ecbeb71080faa2.webp",
     "width": 1280,
     "height": 719
    },
@@ -8154,30 +8305,30 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1233486457:RwHfIwc1A",
+   "id": "weibo-1233486457:5377927627672722",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1233486457",
    "source_name": "高飞",
    "title": "",
-   "summary": "这种项目拼起来，真的没办法。// @乌贼评论 : 我原来一天喝两杯，后来听说咖啡和浓茶会导致骨质疏松，现在一天控制在一杯...[流鼻血]// @来去之间 :转发微博 视频无法显示，请前往 微博视频 观看。",
+   "summary": "这种项目拼起来，真的没办法。",
    "published_at": "2026-12-19T19:55:26+08:00",
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/9afc6539b9380368.webp",
+    "url": "media/weibo/1a6ffb5ef0df7e45.webp",
     "width": 480,
     "height": 853
    },
-   "display_title": "这种项目拼起来，真的没办法。// @乌贼评论 : 我原来一天喝两杯，后来听说咖啡和浓茶会导致骨质疏松，现在一天控制在一杯...[流鼻血]// @来去之间 :转发微博 视频无法显示，请前往 微博视频 观看。",
-   "display_summary": "这种项目拼起来，真的没办法。// @乌贼评论 : 我原来一天喝两杯，后来听说咖啡和浓茶会导致骨质疏松，现在一天控制在一杯...[流鼻血]// @来去之间 :转发微博 视频无法显示，请前往 微博视频 观看。",
+   "display_title": "这种项目拼起来，真的没办法。",
+   "display_summary": "这种项目拼起来，真的没办法。",
    "translation_title": "",
    "translation_summary": "",
    "original_title": "",
    "original_summary": ""
   },
   {
-   "id": "weibo-1577826897:RwHfsihe6",
+   "id": "weibo-1577826897:5377927464356126",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1577826897",
@@ -8542,7 +8693,7 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1778375693:RwH1C8u8m",
+   "id": "weibo-1778375693:5377918882022462",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1778375693",
@@ -8780,7 +8931,7 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1769173661:RwGN2g28E",
+   "id": "weibo-1769173661:5377909843821472",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1769173661",
@@ -8790,11 +8941,7 @@
    "published_at": "2026-12-19T18:44:45+08:00",
    "lang": "zh",
    "translated": false,
-   "image": {
-    "url": "media/weibo/fcb428d8384728db.webp",
-    "width": 42,
-    "height": 42
-   },
+   "image": null,
    "display_title": "还迟不迟到呢😄😄哈哈哈成也萧何败也萧何",
    "display_summary": "还迟不迟到呢😄😄哈哈哈成也萧何败也萧何",
    "translation_title": "",
@@ -9106,23 +9253,19 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-5700099573:RwGuRtVXH",
+   "id": "weibo-5700099573:5377898577134321",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-5700099573",
    "source_name": "数字生命卡兹克",
    "title": "",
-   "summary": "AI时代 瘫坐的我们应该站起来还是躺平 数字生命卡兹克的微博直播",
+   "summary": "AI时代 瘫坐的我们应该站起来还是躺平 https://weibo.com/l/wblive/p/show/1022:2321325377886021877782",
    "published_at": "2026-12-19T18:00:00+08:00",
    "lang": "zh",
    "translated": false,
-   "image": {
-    "url": "media/weibo/ca7a1613d5ad9fd8.webp",
-    "width": 42,
-    "height": 42
-   },
-   "display_title": "AI时代 瘫坐的我们应该站起来还是躺平 数字生命卡兹克的微博直播",
-   "display_summary": "AI时代 瘫坐的我们应该站起来还是躺平 数字生命卡兹克的微博直播",
+   "image": null,
+   "display_title": "AI时代 瘫坐的我们应该站起来还是躺平 https://weibo.com/l/wblive/p/show/1022:2321325377886021877782",
+   "display_summary": "AI时代 瘫坐的我们应该站起来还是躺平 https://weibo.com/l/wblive/p/show/1022:2321325377886021877782",
    "translation_title": "",
    "translation_summary": "",
    "original_title": "",
@@ -9346,27 +9489,6 @@
    "display_summary": "@kargnas OpenAI 真正阴险的地方在于他们会搞软封禁，这实际上会让你的模型变笨",
    "translation_title": "",
    "translation_summary": "@kargnas OpenAI 真正阴险的地方在于他们会搞软封禁，这实际上会让你的模型变笨",
-   "original_title": "",
-   "original_summary": ""
-  },
-  {
-   "id": "bbc-zh:https://www.bbc.com/zhongwen/articles/cq62p2533lw4o/trad#0",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "bbc-zh",
-   "source_name": "BBC 中文",
-   "title": "梁傑財紐約舉殯，數百人出席悼念",
-   "summary": "「我們今天站在這裏，不是因為仇恨，而是因為愛。」梁傑財的表弟向出席追悼會的民眾說。在場人士包括移民，以及許多與梁傑財素未謀面的人。",
-   "published_at": "2026-12-19T17:25:34+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://ichef.bbci.co.uk/ace/ws/240/cpsprodpb/81f2/live/8d272180-fb0b-11f1-a65e-c357c97eeb8b.jpg"
-   },
-   "display_title": "梁傑財紐約舉殯，數百人出席悼念",
-   "display_summary": "「我們今天站在這裏，不是因為仇恨，而是因為愛。」梁傑財的表弟向出席追悼會的民眾說。在場人士包括移民，以及許多與梁傑財素未謀面的人。",
-   "translation_title": "梁傑財紐約舉殯，數百人出席悼念",
-   "translation_summary": "「我們今天站在這裏，不是因為仇恨，而是因為愛。」梁傑財的表弟向出席追悼會的民眾說。在場人士包括移民，以及許多與梁傑財素未謀面的人。",
    "original_title": "",
    "original_summary": ""
   },
@@ -9628,7 +9750,7 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1577826897:RwFUuupU2",
+   "id": "weibo-1577826897:5377876027249414",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1577826897",
@@ -9639,7 +9761,7 @@
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/f5b63874dac9d1b9.webp",
+    "url": "media/weibo/7df1dfcad8ae3548.webp",
     "width": 1280,
     "height": 383
    },
@@ -9689,7 +9811,7 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1778375693:RwFRTxkwH",
+   "id": "weibo-1778375693:5377874417943731",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1778375693",
@@ -9700,7 +9822,7 @@
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/982b0a1032166efd.webp",
+    "url": "media/weibo/367d2588f63d2487.webp",
     "width": 1280,
     "height": 957
    },
@@ -9811,23 +9933,23 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1560906700:RwFNVnBh2",
+   "id": "weibo-1560906700:5377871955624828",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1560906700",
    "source_name": "阑夕",
    "title": "",
-   "summary": "啥意思？ 视频无法显示，请前往 微博视频 观看。",
+   "summary": "啥意思？",
    "published_at": "2026-12-19T16:14:12+08:00",
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/ef8af2d663de70a7.webp",
+    "url": "media/weibo/6f9fa8bbe8e1b653.webp",
     "width": 480,
     "height": 853
    },
-   "display_title": "啥意思？ 视频无法显示，请前往 微博视频 观看。",
-   "display_summary": "啥意思？ 视频无法显示，请前往 微博视频 观看。",
+   "display_title": "啥意思？",
+   "display_summary": "啥意思？",
    "translation_title": "",
    "translation_summary": "",
    "original_title": "",
@@ -9904,29 +10026,6 @@
    "image": null,
    "display_title": "拿DeepSeek旧基座与自研框架绑训：Prime Intellect开源INTELLECT-4",
    "display_summary": "大厂开源模型大多只放权重，把后训练配方留作机密。AI 基础设施公司 Prime Intellect 开源纯文本模型 INTELLECT-4，同时把真正值钱的核心训练框架、运行代码和 53 页配方报告一并公开。 团队没做预训练，直接拿 DeepSeek-V4-Flash 旧基座，靠内部流水线合成数据。强化学习在 456 块 B200 上跑了 9.5 天，并发超 2 万个沙箱、试错超 500 万次。官方自测 14 项 Agent 基准，它在 13 项上超过 DeepSeek 7 月原厂版，均分从 48.0% 升至 54.3%。 虽然打不过 DeepSeek 本月刚更的 763B 新一代 V4.1…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": ""
-  },
-  {
-   "id": "youtube-UCg0m_Ah8P_MQbnn77-vYnYw:fdYp5pvn0iA",
-   "kind": "post",
-   "channel": null,
-   "source_id": "youtube-UCg0m_Ah8P_MQbnn77-vYnYw",
-   "source_name": "美食作家王刚",
-   "title": "今天不做宫保鸡丁，买了四个腰子，给四伯爷做一道脆嫩鲜香的宫保腰块！",
-   "summary": "如果想支持我或想看更多多幕后周边和我的生活私照的朋友们可以考虑加入”宽油帮“油管会员，点击订阅按钮旁的加入按钮会弹出详情，会员福利如下： 1. 拥有“宽油帮”成长徽章 2. “宽油”社区动态，独家生活私照和生活分享 3. 拥有更多留言被回复的机会 名词解释： 宽油：大量的油，很多的油 滑锅：冷油下锅，滑过锅底，使锅的温度迅速提高，并产生油膜，防止粘锅 明油：成菜之后淋入一点点葱油，来提高菜品的色泽…",
-   "published_at": "2026-12-19T16:00:22+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://i.ytimg.com/vi/fdYp5pvn0iA/hqdefault.jpg",
-    "width": 480,
-    "height": 360
-   },
-   "display_title": "今天不做宫保鸡丁，买了四个腰子，给四伯爷做一道脆嫩鲜香的宫保腰块！",
-   "display_summary": "如果想支持我或想看更多多幕后周边和我的生活私照的朋友们可以考虑加入”宽油帮“油管会员，点击订阅按钮旁的加入按钮会弹出详情，会员福利如下： 1. 拥有“宽油帮”成长徽章 2. “宽油”社区动态，独家生活私照和生活分享 3. 拥有更多留言被回复的机会 名词解释： 宽油：大量的油，很多的油 滑锅：冷油下锅，滑过锅底，使锅的温度迅速提高，并产生油膜，防止粘锅 明油：成菜之后淋入一点点葱油，来提高菜品的色泽…",
    "translation_title": "",
    "translation_summary": "",
    "original_title": "",
@@ -10013,23 +10112,23 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1778375693:RwFG3AuuM",
+   "id": "weibo-1778375693:5377867078697036",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1778375693",
    "source_name": "肥威",
    "title": "",
-   "summary": "压力不大啊，我现在开着窗，在家穿着短裤呢[流鼻血]",
+   "summary": "压力不大啊，我现在开着窗，在家穿着短裤呢",
    "published_at": "2026-12-19T15:54:49+08:00",
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/28446a0086f736aa.webp",
+    "url": "media/weibo/399a90371bcb5729.webp",
     "width": 932,
     "height": 810
    },
-   "display_title": "压力不大啊，我现在开着窗，在家穿着短裤呢[流鼻血]",
-   "display_summary": "压力不大啊，我现在开着窗，在家穿着短裤呢[流鼻血]",
+   "display_title": "压力不大啊，我现在开着窗，在家穿着短裤呢",
+   "display_summary": "压力不大啊，我现在开着窗，在家穿着短裤呢",
    "translation_title": "",
    "translation_summary": "",
    "original_title": "",
@@ -10156,7 +10255,7 @@
    "original_summary": ""
   },
   {
-   "id": "bbc-world:https://www.bbc.co.uk/news/articles/c60qjqldx1kxo#0",
+   "id": "bbc-world:https://www.bbc.co.uk/news/articles/c60qjqldx1kxo#1",
    "kind": "news",
    "channel": "current",
    "source_id": "bbc-world",
@@ -10301,7 +10400,7 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1577826897:RwFoFAYky",
+   "id": "weibo-1577826897:5377856298811722",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1577826897",
@@ -10398,7 +10497,7 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1577826897:RwFgO5IpA",
+   "id": "weibo-1577826897:5377851421362362",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1577826897",
@@ -10409,7 +10508,7 @@
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/e84fa2b24c6572b4.webp",
+    "url": "media/weibo/f1a364f9a5378bec.webp",
     "width": 1280,
     "height": 720
    },
@@ -10775,29 +10874,6 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1778375693:RwERNiRYS",
-   "kind": "post",
-   "channel": null,
-   "source_id": "weibo-1778375693",
-   "source_name": "肥威",
-   "title": "",
-   "summary": "iQOO/vivo陪伴你几天了？",
-   "published_at": "2026-12-19T13:51:00+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/weibo/73b614be9dae090f.webp",
-    "width": 1280,
-    "height": 1707
-   },
-   "display_title": "iQOO/vivo陪伴你几天了？",
-   "display_summary": "iQOO/vivo陪伴你几天了？",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": ""
-  },
-  {
    "id": "zaihuapd:45879",
    "kind": "post",
    "channel": null,
@@ -10840,46 +10916,46 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1233486457:RwEOsD7x3",
+   "id": "weibo-1233486457:5377833849323749",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1233486457",
    "source_name": "高飞",
    "title": "",
-   "summary": "// @嚼物理的小锺 :哈哈哈好玩// @时蝇喜箭 : @嚼物理的小锺 视频无法显示，请前往 微博视频 观看。",
+   "summary": "最近这类科学家对战的动画视频很火~ 最先火起来的原创者应该是抖上的：物理讲解师 用AI生成这类动画越来越容易了质量还越来越高🐶 #微博视频号续航计划#",
    "published_at": "2026-12-19T13:42:47+08:00",
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/3fd4f1f99c15ac15.webp",
+    "url": "media/weibo/ed3d1cda2aa69e33.webp",
     "width": 644,
     "height": 360
    },
-   "display_title": "// @嚼物理的小锺 :哈哈哈好玩// @时蝇喜箭 : @嚼物理的小锺 视频无法显示，请前往 微博视频 观看。",
-   "display_summary": "// @嚼物理的小锺 :哈哈哈好玩// @时蝇喜箭 : @嚼物理的小锺 视频无法显示，请前往 微博视频 观看。",
+   "display_title": "最近这类科学家对战的动画视频很火~ 最先火起来的原创者应该是抖上的：物理讲解师 用AI生成这类动画越来越容易了质量还越来越高🐶 #微博视频号续航计划#",
+   "display_summary": "最近这类科学家对战的动画视频很火~ 最先火起来的原创者应该是抖上的：物理讲解师 用AI生成这类动画越来越容易了质量还越来越高🐶 #微博视频号续航计划#",
    "translation_title": "",
    "translation_summary": "",
    "original_title": "",
    "original_summary": ""
   },
   {
-   "id": "weibo-1233486457:RwELUqbg0",
+   "id": "weibo-1233486457:5377832266239804",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1233486457",
    "source_name": "高飞",
    "title": "",
-   "summary": "#模型时代# 2027 年 AI 十倍加速 Elad Gil（eladgil）是硅谷最有名、体量最大的独立投资人（Solo GP）之一，也是 AI 圈非常核心的早期捕手，目前运营自己的投资机构 Gil & Co（外界也常叫 Gil Capital）。 他不是纯财务出身，而是典型的科学家加连续创业者转投资人：早年在 MIT 拿到遗传学博士学位，后来在 Google 创立并带过移动团队，第一次创业做了…",
+   "summary": "#模型时代# 2027 年 AI 十倍加速 Elad Gil（eladgil）是硅谷最有名、体量最大的独立投资人（Solo GP）之一，也是 AI 圈非常核心的早期捕手，目前运营自己的投资机构 Gil &amp; Co（外界也常叫 Gil Capital）。 他不是纯财务出身，而是典型的科学家加连续创业者转投资人：早年在 MIT 拿到遗传学博士学位，后来在 Google 创立并带过移动团队，第一次…",
    "published_at": "2026-12-19T13:36:30+08:00",
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/65cf520ff367ab5c.webp",
+    "url": "media/weibo/1e1657e7a3bc9367.webp",
     "width": 1280,
     "height": 2417
    },
-   "display_title": "#模型时代# 2027 年 AI 十倍加速 Elad Gil（eladgil）是硅谷最有名、体量最大的独立投资人（Solo GP）之一，也是 AI 圈非常核心的早期捕手，目前运营自己的投资机构 Gil & Co（外界也常叫 Gil Capital）。 他不是纯财务出身，而是典型的科学家加连续创业者转投资人：早年在 MIT 拿到遗传学博士学位，后来在 Google 创立并带过移动团队，第一次创业做了…",
-   "display_summary": "#模型时代# 2027 年 AI 十倍加速 Elad Gil（eladgil）是硅谷最有名、体量最大的独立投资人（Solo GP）之一，也是 AI 圈非常核心的早期捕手，目前运营自己的投资机构 Gil & Co（外界也常叫 Gil Capital）。 他不是纯财务出身，而是典型的科学家加连续创业者转投资人：早年在 MIT 拿到遗传学博士学位，后来在 Google 创立并带过移动团队，第一次创业做了…",
+   "display_title": "#模型时代# 2027 年 AI 十倍加速 Elad Gil（eladgil）是硅谷最有名、体量最大的独立投资人（Solo GP）之一，也是 AI 圈非常核心的早期捕手，目前运营自己的投资机构 Gil &amp; Co（外界也常叫 Gil Capital）。 他不是纯财务出身，而是典型的科学家加连续创业者转投资人：早年在 MIT 拿到遗传学博士学位，后来在 Google 创立并带过移动团队，第一次…",
+   "display_summary": "#模型时代# 2027 年 AI 十倍加速 Elad Gil（eladgil）是硅谷最有名、体量最大的独立投资人（Solo GP）之一，也是 AI 圈非常核心的早期捕手，目前运营自己的投资机构 Gil &amp; Co（外界也常叫 Gil Capital）。 他不是纯财务出身，而是典型的科学家加连续创业者转投资人：早年在 MIT 拿到遗传学博士学位，后来在 Google 创立并带过移动团队，第一次…",
    "translation_title": "",
    "translation_summary": "",
    "original_title": "",
@@ -11286,6 +11362,27 @@
    "original_summary": ""
   },
   {
+   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cknv4v5pg1leo#1",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "厄尔尼诺加剧严重干旱，斐济延长灾难状态",
+   "summary": "供水也受到威胁，全国超过65%的受监测水源处于危急水平。",
+   "published_at": "2026-12-19T12:47:47+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/9e4d/live/5a9eb7f0-fb51-11f1-99a4-bff8334eb232.jpg"
+   },
+   "display_title": "厄尔尼诺加剧严重干旱，斐济延长灾难状态",
+   "display_summary": "供水也受到威胁，全国超过65%的受监测水源处于危急水平。",
+   "translation_title": "厄尔尼诺加剧严重干旱，斐济延长灾难状态",
+   "translation_summary": "供水也受到威胁，全国超过65%的受监测水源处于危急水平。",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
    "id": "x-oran_ge:2134148078739579014",
    "kind": "post",
    "channel": null,
@@ -11299,6 +11396,29 @@
    "image": null,
    "display_title": "HM 的股价暴跌 原因是数字员工不需要人体工学椅",
    "display_summary": "HM 的股价暴跌 原因是数字员工不需要人体工学椅",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": ""
+  },
+  {
+   "id": "weibo-1233486457:5377814375437514",
+   "kind": "post",
+   "channel": null,
+   "source_id": "weibo-1233486457",
+   "source_name": "高飞",
+   "title": "",
+   "summary": "#流浪地球从2聊到3# 昨晚应微博娱乐老同事邀请去复习了一遍流浪地球2，发现之前并没有对完整剧情有深入理解，印象里只是留下了几个片段。 但是我依稀记得是去看过球2首映礼的，所以回家翻了翻23年1月的微信聊天记录和照片，试图回忆当时我看片时在想什么，怎么就记不住完整剧情了🥲 现在回想，球2电影拍的很好，但我当时属于特别容易一心二用，开车的时候容易想事，看电影也容易想事，所以对球2片段化的记忆也属于正…",
+   "published_at": "2026-12-19T12:25:25+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "media/weibo/73beed7fb6c9f56f.webp",
+    "width": 1280,
+    "height": 960
+   },
+   "display_title": "#流浪地球从2聊到3# 昨晚应微博娱乐老同事邀请去复习了一遍流浪地球2，发现之前并没有对完整剧情有深入理解，印象里只是留下了几个片段。 但是我依稀记得是去看过球2首映礼的，所以回家翻了翻23年1月的微信聊天记录和照片，试图回忆当时我看片时在想什么，怎么就记不住完整剧情了🥲 现在回想，球2电影拍的很好，但我当时属于特别容易一心二用，开车的时候容易想事，看电影也容易想事，所以对球2片段化的记忆也属于正…",
+   "display_summary": "#流浪地球从2聊到3# 昨晚应微博娱乐老同事邀请去复习了一遍流浪地球2，发现之前并没有对完整剧情有深入理解，印象里只是留下了几个片段。 但是我依稀记得是去看过球2首映礼的，所以回家翻了翻23年1月的微信聊天记录和照片，试图回忆当时我看片时在想什么，怎么就记不住完整剧情了🥲 现在回想，球2电影拍的很好，但我当时属于特别容易一心二用，开车的时候容易想事，看电影也容易想事，所以对球2片段化的记忆也属于正…",
    "translation_title": "",
    "translation_summary": "",
    "original_title": "",
@@ -11442,7 +11562,7 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1560906700:RwE9P6mXd",
+   "id": "weibo-1560906700:5377808651518207",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1560906700",
@@ -12983,23 +13103,23 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1233486457:RwCZUAsbX",
+   "id": "weibo-1233486457:5377764068688181",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1233486457",
    "source_name": "高飞",
    "title": "",
-   "summary": "#流浪地球从2聊到3# #跨年电影愿# #我在微博聊电影# #模型时代# 郭帆：为什么东西方对AI的态度不同？我们有5000年文明。《流浪地球3》，有专门要传递给AI听的信息。 写在前边：这是郭导一天内的第八杯咖啡之时，《流浪地球3》交片倒计时38天的交流会记录。 1、昨天去参加了《流浪地球2》微博球粉重映和郭导专场交流会，活动主题叫“从2聊到3”。郭帆是随身拿着一杯黑咖啡意外影院现场亮相（原计划…",
+   "summary": "#流浪地球从2聊到3##跨年电影愿##我在微博聊电影##模型时代# 郭帆：为什么东西方对AI的态度不同？我们有5000年文明。《流浪地球3》，有专门要传递给AI听的信息。 写在前边：这是郭导一天内的第八杯咖啡之时，《流浪地球3》交片倒计时38天的交流会记录。 1、昨天去参加了《流浪地球2》微博球粉重映和郭导专场交流会，活动主题叫“从2聊到3”。郭帆是随身拿着一杯黑咖啡意外影院现场亮相（原计划是连线…",
    "published_at": "2026-12-19T09:05:30+08:00",
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/ca7a1613d5ad9fd8.webp",
-    "width": 42,
-    "height": 42
+    "url": "media/weibo/1a6ffb5ef0df7e45.webp",
+    "width": 480,
+    "height": 853
    },
-   "display_title": "#流浪地球从2聊到3# #跨年电影愿# #我在微博聊电影# #模型时代# 郭帆：为什么东西方对AI的态度不同？我们有5000年文明。《流浪地球3》，有专门要传递给AI听的信息。 写在前边：这是郭导一天内的第八杯咖啡之时，《流浪地球3》交片倒计时38天的交流会记录。 1、昨天去参加了《流浪地球2》微博球粉重映和郭导专场交流会，活动主题叫“从2聊到3”。郭帆是随身拿着一杯黑咖啡意外影院现场亮相（原计划…",
-   "display_summary": "#流浪地球从2聊到3# #跨年电影愿# #我在微博聊电影# #模型时代# 郭帆：为什么东西方对AI的态度不同？我们有5000年文明。《流浪地球3》，有专门要传递给AI听的信息。 写在前边：这是郭导一天内的第八杯咖啡之时，《流浪地球3》交片倒计时38天的交流会记录。 1、昨天去参加了《流浪地球2》微博球粉重映和郭导专场交流会，活动主题叫“从2聊到3”。郭帆是随身拿着一杯黑咖啡意外影院现场亮相（原计划…",
+   "display_title": "#流浪地球从2聊到3##跨年电影愿##我在微博聊电影##模型时代# 郭帆：为什么东西方对AI的态度不同？我们有5000年文明。《流浪地球3》，有专门要传递给AI听的信息。 写在前边：这是郭导一天内的第八杯咖啡之时，《流浪地球3》交片倒计时38天的交流会记录。 1、昨天去参加了《流浪地球2》微博球粉重映和郭导专场交流会，活动主题叫“从2聊到3”。郭帆是随身拿着一杯黑咖啡意外影院现场亮相（原计划是连线…",
+   "display_summary": "#流浪地球从2聊到3##跨年电影愿##我在微博聊电影##模型时代# 郭帆：为什么东西方对AI的态度不同？我们有5000年文明。《流浪地球3》，有专门要传递给AI听的信息。 写在前边：这是郭导一天内的第八杯咖啡之时，《流浪地球3》交片倒计时38天的交流会记录。 1、昨天去参加了《流浪地球2》微博球粉重映和郭导专场交流会，活动主题叫“从2聊到3”。郭帆是随身拿着一杯黑咖啡意外影院现场亮相（原计划是连线…",
    "translation_title": "",
    "translation_summary": "",
    "original_title": "",
@@ -13401,27 +13521,6 @@
    "original_summary": ""
   },
   {
-   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cwkgrrjdgek1o#1",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "bbc-world",
-   "source_name": "BBC World",
-   "title": "美国士兵因就马杜罗下台下注40万美元实施电汇欺诈被判有罪",
-   "summary": "加农·肯·范戴克在另外四项指控上被判无罪，其中包括非法利用机密信息就委内瑞拉领导人被捕一事下注。",
-   "published_at": "2026-12-19T08:12:39+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/66ea/live/651e0590-fb39-11f1-aee0-8b21f96a9291.jpg"
-   },
-   "display_title": "美国士兵因就马杜罗下台下注40万美元实施电汇欺诈被判有罪",
-   "display_summary": "加农·肯·范戴克在另外四项指控上被判无罪，其中包括非法利用机密信息就委内瑞拉领导人被捕一事下注。",
-   "translation_title": "美国士兵因就马杜罗下台下注40万美元实施电汇欺诈被判有罪",
-   "translation_summary": "加农·肯·范戴克在另外四项指控上被判无罪，其中包括非法利用机密信息就委内瑞拉领导人被捕一事下注。",
-   "original_title": "",
-   "original_summary": ""
-  },
-  {
    "id": "x-gengdaJ:2134074285341950463",
    "kind": "post",
    "channel": null,
@@ -13540,29 +13639,6 @@
    "display_summary": "……哎呀，是明天，不是今天！ 至少我把日子搞错了，这样你们还能多一天时间提交",
    "translation_title": "",
    "translation_summary": "……哎呀，是明天，不是今天！ 至少我把日子搞错了，这样你们还能多一天时间提交",
-   "original_title": "",
-   "original_summary": ""
-  },
-  {
-   "id": "weibo-1233486457:RwCkWgZVs",
-   "kind": "post",
-   "channel": null,
-   "source_id": "weibo-1233486457",
-   "source_name": "高飞",
-   "title": "",
-   "summary": "#模型时代# Meta FAIR 和耶路撒冷希伯来大学前几天刚开源了一个很有意思的音乐分轨模型 DeFormer（ICLR 2027）：一次推理，就能把一首立体声成品歌拆成 12 组独立乐器音轨。 跑了一个端到端实测： 以前的分轨模型大多停留在 4 轨：人声、鼓、贝斯，剩下钢琴、吉他、弦乐、管乐会全被塞进一个「其他」轨里，很难做精细后期。DeFormer 的做法是在编码器最深层的潜空间里把音频拆成…",
-   "published_at": "2026-12-19T07:24:34+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/weibo/ca7a1613d5ad9fd8.webp",
-    "width": 42,
-    "height": 42
-   },
-   "display_title": "#模型时代# Meta FAIR 和耶路撒冷希伯来大学前几天刚开源了一个很有意思的音乐分轨模型 DeFormer（ICLR 2027）：一次推理，就能把一首立体声成品歌拆成 12 组独立乐器音轨。 跑了一个端到端实测： 以前的分轨模型大多停留在 4 轨：人声、鼓、贝斯，剩下钢琴、吉他、弦乐、管乐会全被塞进一个「其他」轨里，很难做精细后期。DeFormer 的做法是在编码器最深层的潜空间里把音频拆成…",
-   "display_summary": "#模型时代# Meta FAIR 和耶路撒冷希伯来大学前几天刚开源了一个很有意思的音乐分轨模型 DeFormer（ICLR 2027）：一次推理，就能把一首立体声成品歌拆成 12 组独立乐器音轨。 跑了一个端到端实测： 以前的分轨模型大多停留在 4 轨：人声、鼓、贝斯，剩下钢琴、吉他、弦乐、管乐会全被塞进一个「其他」轨里，很难做精细后期。DeFormer 的做法是在编码器最深层的潜空间里把音频拆成…",
-   "translation_title": "",
-   "translation_summary": "",
    "original_title": "",
    "original_summary": ""
   },
@@ -14429,23 +14505,23 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-linfcstmr:RwApGAu2Y",
+   "id": "weibo-linfcstmr:5377664728695312",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-linfcstmr",
    "source_name": "karminski-牙医",
    "title": "",
-   "summary": "就....这是显存爆了吗? 评论配图",
+   "summary": "就....这是显存爆了吗? https://photo.weibo.com/h5/comment/compic_id/1022:2305972d57efec1d50d32d6ecc168c308ad015",
    "published_at": "2026-12-19T02:30:46+08:00",
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/136344a5a703df03.webp",
-    "width": 42,
-    "height": 42
+    "url": "media/weibo/1495f01b6752ea0b.webp",
+    "width": 1280,
+    "height": 460
    },
-   "display_title": "就....这是显存爆了吗? 评论配图",
-   "display_summary": "就....这是显存爆了吗? 评论配图",
+   "display_title": "就....这是显存爆了吗? https://photo.weibo.com/h5/comment/compic_id/1022:2305972d57efec1d50d32d6ecc168c308ad015",
+   "display_summary": "就....这是显存爆了吗? https://photo.weibo.com/h5/comment/compic_id/1022:2305972d57efec1d50d32d6ecc168c308ad015",
    "translation_title": "",
    "translation_summary": "",
    "original_title": "",
@@ -14475,7 +14551,7 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-linfcstmr:RwAgY8i6y",
+   "id": "weibo-linfcstmr:5377659321976222",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-linfcstmr",
@@ -14486,7 +14562,7 @@
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/0a7fa2968fe55e5f.webp",
+    "url": "media/weibo/1495f01b6752ea0b.webp",
     "width": 1280,
     "height": 460
    },
@@ -15118,7 +15194,7 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-linfcstmr:Rwzwbfj4z",
+   "id": "weibo-linfcstmr:5377630313648239",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-linfcstmr",
@@ -15129,7 +15205,7 @@
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/a576b51379f9314c.webp",
+    "url": "media/weibo/6489e450091bc848.webp",
     "width": 599,
     "height": 772
    },
@@ -15868,7 +15944,7 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1577826897:RwyZufcrt",
+   "id": "weibo-1577826897:5377610043622751",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1577826897",
@@ -17079,7 +17155,7 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1560906700:RwxVmi3PJ",
+   "id": "weibo-1560906700:5377569044304643",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1560906700",
@@ -17090,7 +17166,7 @@
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/7c07f05383480594.webp",
+    "url": "media/weibo/1100491dbd929221.webp",
     "width": 960,
     "height": 2086
    },
@@ -17327,25 +17403,6 @@
    },
    "display_title": "减肥药大战再升级，诺和诺德新一代减肥针获美批准",
    "display_summary": "全球减肥药市场竞争进一步升温，诺和诺德推出新一代减重注射剂，试图重新夺回竞争主动权。 12月18日，据彭博报道， 美国食品药品监督管理局（FDA）已批准诺和诺德旗下cagrisema上市，美国品牌名为Glemway。 这是首款结合GLP-1与amylin 两种激素作用机制的复方疗法，面向希望获得更大幅度减重的患者。针对自费患者，诺和诺德为部分剂量设定了149美元的一次性引入价格，后续剂量为299美元，医保患者的价格尚未披露。 新药上市之际，诺和诺德正面临礼来旗下Zepbound的激烈竞争。此前临床试验显示，Glemway的减重效果不及Zepbound，也未达到诺和诺德最初设定的25%减重目标。…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": ""
-  },
-  {
-   "id": "wallstreetcn:https://wallstreetcn.com/articles/3788451",
-   "kind": "news",
-   "channel": "finance",
-   "source_id": "wallstreetcn",
-   "source_name": "华尔街见闻",
-   "title": "地平线余凯向“算力注水”开炮",
-   "summary": "作者 | 周智宇 12月18日深圳的2026地平线技术生态大会上，地平线创始人兼CEO余凯把矛头指向了芯片圈最常拿来宣传的纸面算力。 “过去智驾芯片多按稠密算力两倍标称，如今部分厂商把等效算力放大到六七倍”，余凯直指等效算力无标准、第三方验不出，正透支信任。其也透露，地平线联合中国汽车芯片标准检测认证联盟承诺改用8bit稠密算力。 按照余凯的说法，大模型上车后，内存带宽、片上调度和视觉延时任一项拖后腿就跑不顺。地平线试图趁份额追近英伟达把比拼拉回工程赛道。 余凯同时也不认可智驾已经够用、接下来只比低价的论调。 眼下城区辅助驾驶平均关键接管里程（MPCI）还在百公里级，离L4十万公里门槛差着千倍…",
-   "published_at": "2026-12-18T19:45:10+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "地平线余凯向“算力注水”开炮",
-   "display_summary": "作者 | 周智宇 12月18日深圳的2026地平线技术生态大会上，地平线创始人兼CEO余凯把矛头指向了芯片圈最常拿来宣传的纸面算力。 “过去智驾芯片多按稠密算力两倍标称，如今部分厂商把等效算力放大到六七倍”，余凯直指等效算力无标准、第三方验不出，正透支信任。其也透露，地平线联合中国汽车芯片标准检测认证联盟承诺改用8bit稠密算力。 按照余凯的说法，大模型上车后，内存带宽、片上调度和视觉延时任一项拖后腿就跑不顺。地平线试图趁份额追近英伟达把比拼拉回工程赛道。 余凯同时也不认可智驾已经够用、接下来只比低价的论调。 眼下城区辅助驾驶平均关键接管里程（MPCI）还在百公里级，离L4十万公里门槛差着千倍…",
    "translation_title": "",
    "translation_summary": "",
    "original_title": "",
@@ -17615,23 +17672,23 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1906286443:RwxsJbkyL",
+   "id": "weibo-1906286443:5377551292700643",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1906286443",
    "source_name": "钟文泽",
    "title": "",
-   "summary": "【 洛杉矶 1 Hotel 酒店开箱：大床房长这样！】 #小泽出去玩# 钟文泽的微博视频 视频无法显示，请前往 微博视频 观看。",
+   "summary": "【 洛杉矶 1 Hotel 酒店开箱：大床房长这样！】 #小泽出去玩#",
    "published_at": "2026-12-18T19:00:01+08:00",
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/ca7a1613d5ad9fd8.webp",
-    "width": 42,
-    "height": 42
+    "url": "media/weibo/7a860df26937aa68.webp",
+    "width": 480,
+    "height": 640
    },
-   "display_title": "【 洛杉矶 1 Hotel 酒店开箱：大床房长这样！】 #小泽出去玩# 钟文泽的微博视频 视频无法显示，请前往 微博视频 观看。",
-   "display_summary": "【 洛杉矶 1 Hotel 酒店开箱：大床房长这样！】 #小泽出去玩# 钟文泽的微博视频 视频无法显示，请前往 微博视频 观看。",
+   "display_title": "【 洛杉矶 1 Hotel 酒店开箱：大床房长这样！】 #小泽出去玩#",
+   "display_summary": "【 洛杉矶 1 Hotel 酒店开箱：大床房长这样！】 #小泽出去玩#",
    "translation_title": "",
    "translation_summary": "",
    "original_title": "",
@@ -18744,7 +18801,7 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1560906700:RwwAr9TMw",
+   "id": "weibo-1560906700:5377517632359380",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1560906700",
@@ -19488,19 +19545,19 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1560906700:RwvUytlKt",
+   "id": "weibo-1560906700:5377491666995117",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1560906700",
    "source_name": "阑夕",
    "title": "",
-   "summary": "// @蘸盐 :原国家质检总局副局长魏传忠。当年是他在国新办主持“毒饺子”事件相关发布会，对外通报阶段性调查判断结果的。后来被查出受贿 1.23 亿，判无期徒刑。但是他这个受贿是多年累计的多项受贿，跟天洋饺子案无关// @又好看又不要脸3 :啊，这么个局长都能受贿一个多亿？// @maske科学 :犯人无期，食品厂倒闭，上千人失业，检疫局的魏局长后来因为受贿1亿多被抓了，就是不知道厂长等高层人员怎…",
+   "summary": "2007年底2008年初，日本多名消费者在食用河北省石家庄天洋食品厂生产的速冻水饺后食物中毒，经检测饺子中存在农药甲胺磷。 中国公安部调查后表示： 每道工序均为集体作业，相互监督，并有实时录像监控，在生产车间很难有人为投毒机会；出口饺子出厂即装入集装箱铅封运输，由日方在日本验收启封，未发现异常， 经过全面、细致的调查、实验，我们认为，投毒发生在我国境内的可能性极小。 公安部物证鉴定中心表示：经测试…",
    "published_at": "2026-12-18T15:03:05+08:00",
    "lang": "zh",
    "translated": false,
    "image": null,
-   "display_title": "// @蘸盐 :原国家质检总局副局长魏传忠。当年是他在国新办主持“毒饺子”事件相关发布会，对外通报阶段性调查判断结果的。后来被查出受贿 1.23 亿，判无期徒刑。但是他这个受贿是多年累计的多项受贿，跟天洋饺子案无关// @又好看又不要脸3 :啊，这么个局长都能受贿一个多亿？// @maske科学 :犯人无期，食品厂倒闭，上千人失业，检疫局的魏局长后来因为受贿1亿多被抓了，就是不知道厂长等高层人员怎…",
-   "display_summary": "// @蘸盐 :原国家质检总局副局长魏传忠。当年是他在国新办主持“毒饺子”事件相关发布会，对外通报阶段性调查判断结果的。后来被查出受贿 1.23 亿，判无期徒刑。但是他这个受贿是多年累计的多项受贿，跟天洋饺子案无关// @又好看又不要脸3 :啊，这么个局长都能受贿一个多亿？// @maske科学 :犯人无期，食品厂倒闭，上千人失业，检疫局的魏局长后来因为受贿1亿多被抓了，就是不知道厂长等高层人员怎…",
+   "display_title": "2007年底2008年初，日本多名消费者在食用河北省石家庄天洋食品厂生产的速冻水饺后食物中毒，经检测饺子中存在农药甲胺磷。 中国公安部调查后表示： 每道工序均为集体作业，相互监督，并有实时录像监控，在生产车间很难有人为投毒机会；出口饺子出厂即装入集装箱铅封运输，由日方在日本验收启封，未发现异常， 经过全面、细致的调查、实验，我们认为，投毒发生在我国境内的可能性极小。 公安部物证鉴定中心表示：经测试…",
+   "display_summary": "2007年底2008年初，日本多名消费者在食用河北省石家庄天洋食品厂生产的速冻水饺后食物中毒，经检测饺子中存在农药甲胺磷。 中国公安部调查后表示： 每道工序均为集体作业，相互监督，并有实时录像监控，在生产车间很难有人为投毒机会；出口饺子出厂即装入集装箱铅封运输，由日方在日本验收启封，未发现异常， 经过全面、细致的调查、实验，我们认为，投毒发生在我国境内的可能性极小。 公安部物证鉴定中心表示：经测试…",
    "translation_title": "",
    "translation_summary": "",
    "original_title": "",
@@ -19995,7 +20052,7 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1906286443:Rwvjawjk3",
+   "id": "weibo-1906286443:5377468487700775",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1906286443",
@@ -20006,7 +20063,7 @@
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/67aef84ac9b5505f.webp",
+    "url": "media/weibo/21fceb1d8d990362.webp",
     "width": 1280,
     "height": 1707
    },
@@ -20792,7 +20849,7 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-5700099573:RwuvaBnjx",
+   "id": "weibo-5700099573:5377437488907759",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-5700099573",
@@ -20803,9 +20860,9 @@
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/fcb428d8384728db.webp",
-    "width": 42,
-    "height": 42
+    "url": "media/weibo/41446d94a308516a.webp",
+    "width": 720,
+    "height": 540
    },
    "display_title": "我也完全没想到，我上周末用GPT-6.3 Astra通过3D建模复刻圆明园的视频，会在网上传播的如此之广... 单视频号，就有近千万的播放...（图1） 我用GPT-6.3 Astra，花了30亿Token，参考了300多份历史资料，试着复原了被毁前的圆明园。 更是登上了微博热搜第一。（图2） 也非常荣幸，被各大媒体报道...真的是诚惶诚恐... 也有非常多的网友，希望我分享工作流，到底是怎么使用…",
    "display_summary": "我也完全没想到，我上周末用GPT-6.3 Astra通过3D建模复刻圆明园的视频，会在网上传播的如此之广... 单视频号，就有近千万的播放...（图1） 我用GPT-6.3 Astra，花了30亿Token，参考了300多份历史资料，试着复原了被毁前的圆明园。 更是登上了微博热搜第一。（图2） 也非常荣幸，被各大媒体报道...真的是诚惶诚恐... 也有非常多的网友，希望我分享工作流，到底是怎么使用…",
@@ -21000,7 +21057,7 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1560906700:RwuhRl9mp",
+   "id": "weibo-1560906700:5377429235040873",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1560906700",
@@ -21011,7 +21068,7 @@
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/e78e7cf5c0275eaf.webp",
+    "url": "media/weibo/aec1b208e5343b45.webp",
     "width": 601,
     "height": 727
    },
@@ -22362,7 +22419,7 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-linfcstmr:RwqmemgYk",
+   "id": "weibo-linfcstmr:5377278185308460",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-linfcstmr",
@@ -22373,7 +22430,7 @@
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/af76099e289820eb.webp",
+    "url": "media/weibo/0b127ff84764bfec.webp",
     "width": 1280,
     "height": 618
    },
@@ -23320,7 +23377,7 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1560906700:Rwp5vscIw",
+   "id": "weibo-1560906700:5377229376722072",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1560906700",
@@ -23339,7 +23396,7 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1577826897:Rwp1CuQsw",
+   "id": "weibo-1577826897:5377226967351496",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1577826897",
@@ -23769,7 +23826,7 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1560906700:RwoG3eVcd",
+   "id": "weibo-1560906700:5377213593556457",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1560906700",
@@ -23780,7 +23837,7 @@
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/5477bf99262ca392.webp",
+    "url": "media/weibo/a14a2de99ad97907.webp",
     "width": 864,
     "height": 1520
    },
@@ -23962,7 +24019,7 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1906286443:RwouSfQtO",
+   "id": "weibo-1906286443:5377206663776656",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1906286443",
@@ -23973,9 +24030,9 @@
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/fcb428d8384728db.webp",
-    "width": 42,
-    "height": 42
+    "url": "media/weibo/fcef257f10442589.webp",
+    "width": 1280,
+    "height": 513
    },
    "display_title": "转发原博 + 关注我，明天晚上抽一个 500 元现金红包。帮大家把一加 Turbo 7 系列的价格打下来！",
    "display_summary": "转发原博 + 关注我，明天晚上抽一个 500 元现金红包。帮大家把一加 Turbo 7 系列的价格打下来！",
@@ -24023,7 +24080,7 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1906286443:RwouvwKPf",
+   "id": "weibo-1906286443:5377206437806497",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1906286443",
@@ -24034,9 +24091,9 @@
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/fcb428d8384728db.webp",
-    "width": 42,
-    "height": 42
+    "url": "media/weibo/fcef257f10442589.webp",
+    "width": 1280,
+    "height": 513
    },
    "display_title": "一加 Turbo 7 系列发布，这次的发力点是 Turbo 这条产品线。 Pro 版不再单纯追求堆性能，而是配备了全新散热方案、游戏185Hz + 全局 165Hz 高刷，还有和 Ace 7 Pro 同款的京东方 X4 屏幕，影像也直接给到 2 亿大底主摄。 能看出一加想做的不只是一台打游戏够用的手机，而是想让不同档位都拥有均衡完整的体验。 标准版则更追求基础体验，一加史上最大万级电池 + 独显芯…",
    "display_summary": "一加 Turbo 7 系列发布，这次的发力点是 Turbo 这条产品线。 Pro 版不再单纯追求堆性能，而是配备了全新散热方案、游戏185Hz + 全局 165Hz 高刷，还有和 Ace 7 Pro 同款的京东方 X4 屏幕，影像也直接给到 2 亿大底主摄。 能看出一加想做的不只是一台打游戏够用的手机，而是想让不同档位都拥有均衡完整的体验。 标准版则更追求基础体验，一加史上最大万级电池 + 独显芯…",
@@ -24406,7 +24463,7 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1906286443:RwnQueLDs",
+   "id": "weibo-1906286443:5377181623519706",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1906286443",
@@ -24417,7 +24474,7 @@
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/966490da1c869c9b.webp",
+    "url": "media/weibo/ce3ed65443569dda.webp",
     "width": 1280,
     "height": 1707
    },
@@ -24681,7 +24738,7 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1560906700:RwnDbwDpj",
+   "id": "weibo-1560906700:5377173377777981",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1560906700",
@@ -24692,7 +24749,7 @@
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/805d094acfbf132b.webp",
+    "url": "media/weibo/bf1dbc4c873c77ad.webp",
     "width": 1080,
     "height": 1080
    },
@@ -25359,29 +25416,6 @@
    "image": null,
    "display_title": "好可爱",
    "display_summary": "好可爱",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": ""
-  },
-  {
-   "id": "youtube-UCg0m_Ah8P_MQbnn77-vYnYw:zO6oq4mEpfM",
-   "kind": "post",
-   "channel": null,
-   "source_id": "youtube-UCg0m_Ah8P_MQbnn77-vYnYw",
-   "source_name": "美食作家王刚",
-   "title": "厨师长教你：老式“糖醋脆皮鱼”，传统四川糖醋味，经典年夜菜",
-   "summary": "如果想支持我或想看更多多幕后周边和我的生活私照的朋友们可以考虑加入”宽油帮“油管会员，点击订阅按钮旁的加入按钮会弹出详情，会员福利如下： 1. 拥有“宽油帮”成长徽章 2. “宽油”社区动态，独家生活私照和生活分享 3. 拥有更多留言被回复的机会 名词解释： 宽油：大量的油，很多的油 滑锅：冷油下锅，滑过锅底，使锅的温度迅速提高，并产生油膜，防止粘锅 明油：成菜之后淋入一点点葱油，来提高菜品的色泽…",
-   "published_at": "2026-12-17T16:00:16+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://i.ytimg.com/vi/zO6oq4mEpfM/hqdefault.jpg",
-    "width": 480,
-    "height": 360
-   },
-   "display_title": "厨师长教你：老式“糖醋脆皮鱼”，传统四川糖醋味，经典年夜菜",
-   "display_summary": "如果想支持我或想看更多多幕后周边和我的生活私照的朋友们可以考虑加入”宽油帮“油管会员，点击订阅按钮旁的加入按钮会弹出详情，会员福利如下： 1. 拥有“宽油帮”成长徽章 2. “宽油”社区动态，独家生活私照和生活分享 3. 拥有更多留言被回复的机会 名词解释： 宽油：大量的油，很多的油 滑锅：冷油下锅，滑过锅底，使锅的温度迅速提高，并产生油膜，防止粘锅 明油：成菜之后淋入一点点葱油，来提高菜品的色泽…",
    "translation_title": "",
    "translation_summary": "",
    "original_title": "",
@@ -26379,7 +26413,7 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1577826897:RwlB6AUL0",
+   "id": "weibo-1577826897:5377095208797986",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1577826897",
@@ -26991,7 +27025,7 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1906286443:Rwl1jaEUV",
+   "id": "weibo-1906286443:5377073012540569",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1906286443",
@@ -27002,7 +27036,7 @@
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/761dac5e447a33c6.webp",
+    "url": "media/weibo/8dae5bbdfa7d3782.webp",
     "width": 1280,
     "height": 1707
    },
@@ -28547,23 +28581,19 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1577826897:Rwgzlt3mZ",
+   "id": "weibo-1577826897:5376901916924469",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1577826897",
    "source_name": "Fenng（冯大辉）",
    "title": "",
-   "summary": "医学专家的科普，误导性最强的就是这种片汤式的科普，「每天吃早餐，三餐规律」，堪称放屁式科普。胆结石常见风险因素包括女性（雌激素会让胆汁胆固醇升高、胆囊收缩减弱）、40 岁以上、家族史、肥胖、快速减重、高热量低纤维饮食，以及糖尿病和代谢综合征。跟吃不吃早饭关系不大，按照这个逻辑的话，不吃晚饭岂不是也有问题？喊着「过午不食」的养生的那些人，胆结石没跑儿了。🐶 网页链接",
+   "summary": "医学专家的科普，误导性最强的就是这种片汤式的科普，「每天吃早餐，三餐规律」，堪称放屁式科普。胆结石常见风险因素包括女性（雌激素会让胆汁胆固醇升高、胆囊收缩减弱）、40 岁以上、家族史、肥胖、快速减重、高热量低纤维饮食，以及糖尿病和代谢综合征。跟吃不吃早饭关系不大，按照这个逻辑的话，不吃晚饭岂不是也有问题？喊着「过午不食」的养生的那些人，胆结石没跑儿了。🐶 https://weibo.com/224…",
    "published_at": "2026-12-16T23:59:38+08:00",
    "lang": "zh",
    "translated": false,
-   "image": {
-    "url": "media/weibo/fcb428d8384728db.webp",
-    "width": 42,
-    "height": 42
-   },
-   "display_title": "医学专家的科普，误导性最强的就是这种片汤式的科普，「每天吃早餐，三餐规律」，堪称放屁式科普。胆结石常见风险因素包括女性（雌激素会让胆汁胆固醇升高、胆囊收缩减弱）、40 岁以上、家族史、肥胖、快速减重、高热量低纤维饮食，以及糖尿病和代谢综合征。跟吃不吃早饭关系不大，按照这个逻辑的话，不吃晚饭岂不是也有问题？喊着「过午不食」的养生的那些人，胆结石没跑儿了。🐶 网页链接",
-   "display_summary": "医学专家的科普，误导性最强的就是这种片汤式的科普，「每天吃早餐，三餐规律」，堪称放屁式科普。胆结石常见风险因素包括女性（雌激素会让胆汁胆固醇升高、胆囊收缩减弱）、40 岁以上、家族史、肥胖、快速减重、高热量低纤维饮食，以及糖尿病和代谢综合征。跟吃不吃早饭关系不大，按照这个逻辑的话，不吃晚饭岂不是也有问题？喊着「过午不食」的养生的那些人，胆结石没跑儿了。🐶 网页链接",
+   "image": null,
+   "display_title": "医学专家的科普，误导性最强的就是这种片汤式的科普，「每天吃早餐，三餐规律」，堪称放屁式科普。胆结石常见风险因素包括女性（雌激素会让胆汁胆固醇升高、胆囊收缩减弱）、40 岁以上、家族史、肥胖、快速减重、高热量低纤维饮食，以及糖尿病和代谢综合征。跟吃不吃早饭关系不大，按照这个逻辑的话，不吃晚饭岂不是也有问题？喊着「过午不食」的养生的那些人，胆结石没跑儿了。🐶 https://weibo.com/224…",
+   "display_summary": "医学专家的科普，误导性最强的就是这种片汤式的科普，「每天吃早餐，三餐规律」，堪称放屁式科普。胆结石常见风险因素包括女性（雌激素会让胆汁胆固醇升高、胆囊收缩减弱）、40 岁以上、家族史、肥胖、快速减重、高热量低纤维饮食，以及糖尿病和代谢综合征。跟吃不吃早饭关系不大，按照这个逻辑的话，不吃晚饭岂不是也有问题？喊着「过午不食」的养生的那些人，胆结石没跑儿了。🐶 https://weibo.com/224…",
    "translation_title": "",
    "translation_summary": "",
    "original_title": "",
@@ -28846,7 +28876,7 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1577826897:Rwg8n1go9",
+   "id": "weibo-1577826897:5376885190301329",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1577826897",
@@ -29019,25 +29049,6 @@
    "image": null,
    "display_title": "Anthropic联合创始人称AI进展太快，圣诞应该睡大觉",
    "display_summary": "Anthropic联合创始人杰克·克拉克预测，明年AI发展带来的变化，体感上将达到今年的十倍。他为那些试图跟上人工智能发展步伐的人提供了一条节日建议：“圣诞期间，好好睡一觉吧。”他认为，已有迹象显示，AI可能像改变编程一样，给科学研究和机器人领域带来变革，创造新的能力，同时产生需要应对的风险。在他看来，AI系统参与前沿科学研究，将推动更多新发现出现。 克拉克还谈到AI的 “递归自我改进”，即AI系统参与研发能力更强的后续系统，并不断重复这一过程。他认为，完全递归自我改进更有可能在2027年具备技术可行性，而非等到2028年。但他强调，技术上可行并不意味着应该实施，人类需要保持对技术的控制。 —…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": ""
-  },
-  {
-   "id": "weibo-1577826897:RwfNgh4sD",
-   "kind": "post",
-   "channel": null,
-   "source_id": "weibo-1577826897",
-   "source_name": "Fenng（冯大辉）",
-   "title": "",
-   "summary": "湖北某县级市融媒体中心，核定事业编制 115 名，2025 年底实有 188 人，其中在编 101 人、长期聘用 11 人、退休 75 人。全年收支总计 1662.74 万元，其中财政拨款 1637.4 万元，占 98.48%。其他收入 25.34 万元，占 1.52%。 🐶 谁说做媒体没出路？你看做融媒体就挺好的。",
-   "published_at": "2026-12-16T22:01:10+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "湖北某县级市融媒体中心，核定事业编制 115 名，2025 年底实有 188 人，其中在编 101 人、长期聘用 11 人、退休 75 人。全年收支总计 1662.74 万元，其中财政拨款 1637.4 万元，占 98.48%。其他收入 25.34 万元，占 1.52%。 🐶 谁说做媒体没出路？你看做融媒体就挺好的。",
-   "display_summary": "湖北某县级市融媒体中心，核定事业编制 115 名，2025 年底实有 188 人，其中在编 101 人、长期聘用 11 人、退休 75 人。全年收支总计 1662.74 万元，其中财政拨款 1637.4 万元，占 98.48%。其他收入 25.34 万元，占 1.52%。 🐶 谁说做媒体没出路？你看做融媒体就挺好的。",
    "translation_title": "",
    "translation_summary": "",
    "original_title": "",
@@ -31259,7 +31270,7 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-6424794915:RwdeQvZcy",
+   "id": "weibo-6424794915:5376773887623430",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-6424794915",
@@ -31270,7 +31281,7 @@
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/6e021e1048e91fe2.webp",
+    "url": "media/weibo/7b8def46181ee857.webp",
     "width": 1280,
     "height": 855
    },
@@ -32800,27 +32811,6 @@
    },
    "display_title": "盲拍视频猜手机密码实测：GPT-6.3 Astra在10次内猜中4段，Gemini仅1段，Claude零命中",
    "display_summary": "AI 评测平台 Intelligence（原 DesignArena）公布了一组手机密码实测。团队录下 5 段完全遮住屏幕、只拍机身背面和手部动作的视频，让 GPT-6.3 Astra 为每段列出最可能的 10 个 4 位数字密码。结果其中 4 段视频的真密码都猜对了，最快一次就中。 从公布的实测视频可以看到，团队在编程工具 Cursor 里调用高推理档位的 GPT-6.3 Astra，画面里的追踪线直接由模型自己输出。面对背对镜头的手机，模型先拿机身侧边或摄像头作参照，再追踪机身旁露出的大拇指动作，或者从手机顶边后方冒出来的手指轮廓起伏。其中一段连手指几乎全被机身挡住，它仍靠按压引发的机身微…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": ""
-  },
-  {
-   "id": "jike-EE4FDFBB-C185-4D30-BB81-A0E90E814C26:https://m.okjike.com/originalPosts/6b21facadad3a5d3991d935f",
-   "kind": "post",
-   "channel": null,
-   "source_id": "jike-EE4FDFBB-C185-4D30-BB81-A0E90E814C26",
-   "source_name": "庄明浩",
-   "title": "",
-   "summary": "英伟达看起来不太能或者不太那么愿意做央行来承担市场流动性兜底的角色了 那么总还是需要有人承担的，要不就真崩了 这不就来了 只不过ant有这个能力吗？ 按照范志毅的说法，他没有这个能力知道吧～～",
-   "published_at": "2026-12-16T10:43:22+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://cdnv2.ruguoapp.com/FtTTABqG9z3sHAOR0t5JZnE291_iv3.png?imageMogr2/meta-keep-list/ZXhpZixVc2VyQ29tbWVudA==/auto-orient/thumbnail/1080x%3E"
-   },
-   "display_title": "英伟达看起来不太能或者不太那么愿意做央行来承担市场流动性兜底的角色了 那么总还是需要有人承担的，要不就真崩了 这不就来了 只不过ant有这个能力吗？ 按照范志毅的说法，他没有这个能力知道吧～～",
-   "display_summary": "英伟达看起来不太能或者不太那么愿意做央行来承担市场流动性兜底的角色了 那么总还是需要有人承担的，要不就真崩了 这不就来了 只不过ant有这个能力吗？ 按照范志毅的说法，他没有这个能力知道吧～～",
    "translation_title": "",
    "translation_summary": "",
    "original_title": "",
@@ -35991,7 +35981,7 @@
    "summary": "本期菜品【干煸牛肉丝】 【主料】 牛里脊（一块） 【辅料】 生姜（一小块） 芹菜（几根） 干辣椒（50克） 菜籽油（100克） 青花椒（几颗） 【调味料】 料酒（10克） 红油豆瓣酱（8克） 食用盐（1克） 味精（2克） 生抽（5克） 白糖（1勺） 辣椒面（3克） 香油（少许） 花椒面（适量） 如果想支持我或想看更多多幕后周边和我的生活私照的朋友们可以考虑加入”宽油帮“油管会员，点击订阅按钮旁的加…",
    "published_at": "2026-12-15T16:00:24+08:00",
    "lang": "zh",
-   "translated": false,
+   "translated": true,
    "image": {
     "url": "https://i.ytimg.com/vi/2QWAC-aWMLg/hqdefault.jpg",
     "width": 480,
@@ -35999,8 +35989,8 @@
    },
    "display_title": "厨师长教你：“干煸牛肉丝”的家常做法，干香麻辣，一口入魂",
    "display_summary": "本期菜品【干煸牛肉丝】 【主料】 牛里脊（一块） 【辅料】 生姜（一小块） 芹菜（几根） 干辣椒（50克） 菜籽油（100克） 青花椒（几颗） 【调味料】 料酒（10克） 红油豆瓣酱（8克） 食用盐（1克） 味精（2克） 生抽（5克） 白糖（1勺） 辣椒面（3克） 香油（少许） 花椒面（适量） 如果想支持我或想看更多多幕后周边和我的生活私照的朋友们可以考虑加入”宽油帮“油管会员，点击订阅按钮旁的加…",
-   "translation_title": "",
-   "translation_summary": "",
+   "translation_title": "厨师长教你：“干煸牛肉丝”的家常做法，干香麻辣，一口入魂",
+   "translation_summary": "本期菜品【干煸牛肉丝】 【主料】 牛里脊（一块） 【辅料】 生姜（一小块） 芹菜（几根） 干辣椒（50克） 菜籽油（100克） 青花椒（几颗） 【调味料】 料酒（10克） 红油豆瓣酱（8克） 食用盐（1克） 味精（2克） 生抽（5克） 白糖（1勺） 辣椒面（3克） 香油（少许） 花椒面（适量） 如果想支持我或想看更多多幕后周边和我的生活私照的朋友们可以考虑加入”宽油帮“油管会员，点击订阅按钮旁的加…",
    "original_title": "",
    "original_summary": ""
   },
@@ -43230,7 +43220,7 @@
    "source_id": "youtube-UCpnuadQ_w3r6f4Q_NRlqd-w",
    "source_name": "Kraig Adams",
    "title": "一只流浪狗跟着我走进了喜马拉雅山",
-   "summary": "用我的免费指南徒步马迪希马尔徒步路线：https://kraigadams.com/projects/mardi-himal/?ref=yt-desc-S03wUl1sz0k 完整故事笔记和幕后花絮：https://kraigadams.com/projects/ghost-story/?…",
+   "summary": "用我的免费指南徒步马迪喜马拉雅线路：https://followthehiker.com/hikes/mardi-himal/kraig-adams?ref=yt-desc-S03wUl1sz0k 交互式GPS地图、免费GPX文件、每日营地、许可证，以及什么…",
    "published_at": "2026-12-14T02:54:35+08:00",
    "lang": "zh",
    "translated": true,
@@ -43240,9 +43230,9 @@
     "height": 360
    },
    "display_title": "一只流浪狗跟着我走进了喜马拉雅山",
-   "display_summary": "用我的免费指南徒步马迪希马尔徒步路线：https://kraigadams.com/projects/mardi-himal/?ref=yt-desc-S03wUl1sz0k 完整故事笔记和幕后花絮：https://kraigadams.com/projects/ghost-story/?…",
+   "display_summary": "用我的免费指南徒步马迪喜马拉雅线路：https://followthehiker.com/hikes/mardi-himal/kraig-adams?ref=yt-desc-S03wUl1sz0k 交互式GPS地图、免费GPX文件、每日营地、许可证，以及什么…",
    "translation_title": "一只流浪狗跟着我走进了喜马拉雅山",
-   "translation_summary": "用我的免费指南徒步马迪希马尔徒步路线：https://kraigadams.com/projects/mardi-himal/?ref=yt-desc-S03wUl1sz0k 完整故事笔记和幕后花絮：https://kraigadams.com/projects/ghost-story/?…",
+   "translation_summary": "用我的免费指南徒步马迪喜马拉雅线路：https://followthehiker.com/hikes/mardi-himal/kraig-adams?ref=yt-desc-S03wUl1sz0k 交互式GPS地图、免费GPX文件、每日营地、许可证，以及什么…",
    "original_title": "",
    "original_summary": ""
   },
@@ -43965,7 +43955,7 @@
    "channel": null,
    "source_id": "youtube-UCg0m_Ah8P_MQbnn77-vYnYw",
    "source_name": "美食作家王刚",
-   "title": "王刚水煮鱼到店指南：地址交通、后厨实拍，还有王刚推荐的点菜指南",
+   "title": "My Restaurant: Chef Wang Gang's Fish Place 王刚水煮鱼到店指南：地址交通、后厨实拍，还有王刚推荐的点菜指南",
    "summary": "如果想支持我或想看更多多幕后周边和我的生活私照的朋友们可以考虑加入”宽油帮“油管会员，点击订阅按钮旁的加入按钮会弹出详情，会员福利如下： 1. 拥有“宽油帮”成长徽章 2. “宽油”社区动态，独家生活私照和生活分享 3. 拥有更多留言被回复的机会 名词解释： 宽油：大量的油，很多的油 滑锅：冷油下锅，滑过锅底，使锅的温度迅速提高，并产生油膜，防止粘锅 明油：成菜之后淋入一点点葱油，来提高菜品的色泽…",
    "published_at": "2026-12-13T16:00:29+08:00",
    "lang": "zh",
@@ -43975,7 +43965,7 @@
     "width": 480,
     "height": 360
    },
-   "display_title": "王刚水煮鱼到店指南：地址交通、后厨实拍，还有王刚推荐的点菜指南",
+   "display_title": "My Restaurant: Chef Wang Gang's Fish Place 王刚水煮鱼到店指南：地址交通、后厨实拍，还有王刚推荐的点菜指南",
    "display_summary": "如果想支持我或想看更多多幕后周边和我的生活私照的朋友们可以考虑加入”宽油帮“油管会员，点击订阅按钮旁的加入按钮会弹出详情，会员福利如下： 1. 拥有“宽油帮”成长徽章 2. “宽油”社区动态，独家生活私照和生活分享 3. 拥有更多留言被回复的机会 名词解释： 宽油：大量的油，很多的油 滑锅：冷油下锅，滑过锅底，使锅的温度迅速提高，并产生油膜，防止粘锅 明油：成菜之后淋入一点点葱油，来提高菜品的色泽…",
    "translation_title": "",
    "translation_summary": "",
@@ -49116,7 +49106,7 @@
    "summary": "如果想支持我或想看更多多幕后周边和我的生活私照的朋友们可以考虑加入”宽油帮“油管会员，点击订阅按钮旁的加入按钮会弹出详情，会员福利如下： 1. 拥有“宽油帮”成长徽章 2. “宽油”社区动态，独家生活私照和生活分享 3. 拥有更多留言被回复的机会 名词解释： 宽油：大量的油，很多的油 滑锅：冷油下锅，滑过锅底，使锅的温度迅速提高，并产生油膜，防止粘锅 明油：成菜之后淋入一点点葱油，来提高菜品的色泽…",
    "published_at": "2026-12-11T16:00:05+08:00",
    "lang": "zh",
-   "translated": false,
+   "translated": true,
    "image": {
     "url": "https://i.ytimg.com/vi/jtuaDFOXqXI/hqdefault.jpg",
     "width": 480,
@@ -49124,8 +49114,8 @@
    },
    "display_title": "厨师长分享：现钓“软烧豆瓣鱼”，不煎不炸的川味家常菜",
    "display_summary": "如果想支持我或想看更多多幕后周边和我的生活私照的朋友们可以考虑加入”宽油帮“油管会员，点击订阅按钮旁的加入按钮会弹出详情，会员福利如下： 1. 拥有“宽油帮”成长徽章 2. “宽油”社区动态，独家生活私照和生活分享 3. 拥有更多留言被回复的机会 名词解释： 宽油：大量的油，很多的油 滑锅：冷油下锅，滑过锅底，使锅的温度迅速提高，并产生油膜，防止粘锅 明油：成菜之后淋入一点点葱油，来提高菜品的色泽…",
-   "translation_title": "",
-   "translation_summary": "",
+   "translation_title": "厨师长分享：现钓“软烧豆瓣鱼”，不煎不炸的川味家常菜",
+   "translation_summary": "如果想支持我或想看更多多幕后周边和我的生活私照的朋友们可以考虑加入”宽油帮“油管会员，点击订阅按钮旁的加入按钮会弹出详情，会员福利如下： 1. 拥有“宽油帮”成长徽章 2. “宽油”社区动态，独家生活私照和生活分享 3. 拥有更多留言被回复的机会 名词解释： 宽油：大量的油，很多的油 滑锅：冷油下锅，滑过锅底，使锅的温度迅速提高，并产生油膜，防止粘锅 明油：成菜之后淋入一点点葱油，来提高菜品的色泽…",
    "original_title": "",
    "original_summary": ""
   },
@@ -54925,27 +54915,6 @@
    "display_summary": "Telegraph | 原文链接 | 频道大全",
    "translation_title": "美国众议院通过法案，禁止中国汽车在美国销售",
    "translation_summary": "Telegraph | 原文链接 | 频道大全",
-   "original_title": "",
-   "original_summary": ""
-  },
-  {
-   "id": "blog-nasa-apod:https://science.nasa.gov/image-article/apod-2026-december-10-toward-the-galactic-center-with-roman/",
-   "kind": "post",
-   "channel": null,
-   "source_id": "blog-nasa-apod",
-   "source_name": "NASA APOD",
-   "title": "与罗曼一同驶向银河系中心",
-   "summary": "说明：这张银河系中心图像的全分辨率版本中有 3 亿颗恒星。这是 NASA 罗曼空间望远镜首批发布的七张图像之一，于本周……",
-   "published_at": "2026-12-10T13:05:00+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/apod/apod/2026/december/STScI-01M91239P2E7R443PXVB8R7Y3H.jpg"
-   },
-   "display_title": "与罗曼一同驶向银河系中心",
-   "display_summary": "说明：这张银河系中心图像的全分辨率版本中有 3 亿颗恒星。这是 NASA 罗曼空间望远镜首批发布的七张图像之一，于本周……",
-   "translation_title": "与罗曼一同驶向银河系中心",
-   "translation_summary": "说明：这张银河系中心图像的全分辨率版本中有 3 亿颗恒星。这是 NASA 罗曼空间望远镜首批发布的七张图像之一，于本周……",
    "original_title": "",
    "original_summary": ""
   },
@@ -62409,7 +62378,7 @@
    "channel": null,
    "source_id": "youtube-UCg0m_Ah8P_MQbnn77-vYnYw",
    "source_name": "美食作家王刚",
-   "title": "厨师长教你：健身餐“清炒鸡胸肉”，怎么炒才能少油还嫩滑",
+   "title": "Chef Wang Teaches You: \"Stir-fried Chicken Breast\" 厨师长教你：健身餐“清炒鸡胸肉”，怎么炒才能少油还嫩滑",
    "summary": "如果想支持我或想看更多多幕后周边和我的生活私照的朋友们可以考虑加入”宽油帮“油管会员，点击订阅按钮旁的加入按钮会弹出详情，会员福利如下： 1. 拥有“宽油帮”成长徽章 2. “宽油”社区动态，独家生活私照和生活分享 3. 拥有更多留言被回复的机会 名词解释： 宽油：大量的油，很多的油 滑锅：冷油下锅，滑过锅底，使锅的温度迅速提高，并产生油膜，防止粘锅 明油：成菜之后淋入一点点葱油，来提高菜品的色泽…",
    "published_at": "2026-12-08T16:00:13+08:00",
    "lang": "zh",
@@ -62419,7 +62388,7 @@
     "width": 480,
     "height": 360
    },
-   "display_title": "厨师长教你：健身餐“清炒鸡胸肉”，怎么炒才能少油还嫩滑",
+   "display_title": "Chef Wang Teaches You: \"Stir-fried Chicken Breast\" 厨师长教你：健身餐“清炒鸡胸肉”，怎么炒才能少油还嫩滑",
    "display_summary": "如果想支持我或想看更多多幕后周边和我的生活私照的朋友们可以考虑加入”宽油帮“油管会员，点击订阅按钮旁的加入按钮会弹出详情，会员福利如下： 1. 拥有“宽油帮”成长徽章 2. “宽油”社区动态，独家生活私照和生活分享 3. 拥有更多留言被回复的机会 名词解释： 宽油：大量的油，很多的油 滑锅：冷油下锅，滑过锅底，使锅的温度迅速提高，并产生油膜，防止粘锅 明油：成菜之后淋入一点点葱油，来提高菜品的色泽…",
    "translation_title": "",
    "translation_summary": "",
@@ -69236,7 +69205,7 @@
    "summary": "如果想支持我或想看更多多幕后周边和我的生活私照的朋友们可以考虑加入”宽油帮“油管会员，点击订阅按钮旁的加入按钮会弹出详情，会员福利如下： 1. 拥有“宽油帮”成长徽章 2. “宽油”社区动态，独家生活私照和生活分享 3. 拥有更多留言被回复的机会 名词解释： 宽油：大量的油，很多的油 滑锅：冷油下锅，滑过锅底，使锅的温度迅速提高，并产生油膜，防止粘锅 明油：成菜之后淋入一点点葱油，来提高菜品的色泽…",
    "published_at": "2026-12-06T15:00:24+08:00",
    "lang": "zh",
-   "translated": false,
+   "translated": true,
    "image": {
     "url": "https://i.ytimg.com/vi/Z_Mvq43spBg/hqdefault.jpg",
     "width": 480,
@@ -69244,8 +69213,8 @@
    },
    "display_title": "厨师长分享：传统老川菜“白油猪肝”，咸鲜香嫩，不柴不腥",
    "display_summary": "如果想支持我或想看更多多幕后周边和我的生活私照的朋友们可以考虑加入”宽油帮“油管会员，点击订阅按钮旁的加入按钮会弹出详情，会员福利如下： 1. 拥有“宽油帮”成长徽章 2. “宽油”社区动态，独家生活私照和生活分享 3. 拥有更多留言被回复的机会 名词解释： 宽油：大量的油，很多的油 滑锅：冷油下锅，滑过锅底，使锅的温度迅速提高，并产生油膜，防止粘锅 明油：成菜之后淋入一点点葱油，来提高菜品的色泽…",
-   "translation_title": "",
-   "translation_summary": "",
+   "translation_title": "厨师长分享：传统老川菜“白油猪肝”，咸鲜香嫩，不柴不腥",
+   "translation_summary": "如果想支持我或想看更多多幕后周边和我的生活私照的朋友们可以考虑加入”宽油帮“油管会员，点击订阅按钮旁的加入按钮会弹出详情，会员福利如下： 1. 拥有“宽油帮”成长徽章 2. “宽油”社区动态，独家生活私照和生活分享 3. 拥有更多留言被回复的机会 名词解释： 宽油：大量的油，很多的油 滑锅：冷油下锅，滑过锅底，使锅的温度迅速提高，并产生油膜，防止粘锅 明油：成菜之后淋入一点点葱油，来提高菜品的色泽…",
    "original_title": "",
    "original_summary": ""
   },
@@ -69263,52 +69232,6 @@
    "image": null,
    "display_title": "报道： #日本 #央行 计划在下一次货币政策会议上将政策利率上调至1.5%",
    "display_summary": "据日本共同社报道，日本央行已告知政府，计划在12月17日至18日举行的下一次货币政策会议上，将政策利率从目前的1.25%上调至1.5%。",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": ""
-  },
-  {
-   "id": "OneMillion_AI:6387",
-   "kind": "post",
-   "channel": null,
-   "source_id": "OneMillion_AI",
-   "source_name": "动察Beating AI News",
-   "title": "27B小模型自测胜过Claude Opus 5.5和Gemini 4，MagicPath推出设计审美模型Juice-1",
-   "summary": "AI 设计工具 MagicPath 创始人 Pietro Schirano 推出了专门面向界面审美的「设计品味模型」Juice-1。这款模型参数量只有 27B，体量小到能放进个人电脑，专治通用大模型做前端页面千篇一律的「AI 模板味」（slop），在官方自测中表现超过 Claude Opus 5.5、GPT-6.2 Astra 和 Gemini 4 Carbon。 Schirano 表示，通用大模型吞进海量数据后容易滑向平庸均值，单靠外挂提示词技能很难根除模板味，必须从训练端教模型像设计师一样做取舍。他强调 Juice-1 是独立训练的真实模型，由自己耗时数月完成，期间把 GPT-6.2 As…",
-   "published_at": "2026-12-06T13:48:19+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/OneMillion_AI/6387_1.webp",
-    "width": 800,
-    "height": 733
-   },
-   "display_title": "27B小模型自测胜过Claude Opus 5.5和Gemini 4，MagicPath推出设计审美模型Juice-1",
-   "display_summary": "AI 设计工具 MagicPath 创始人 Pietro Schirano 推出了专门面向界面审美的「设计品味模型」Juice-1。这款模型参数量只有 27B，体量小到能放进个人电脑，专治通用大模型做前端页面千篇一律的「AI 模板味」（slop），在官方自测中表现超过 Claude Opus 5.5、GPT-6.2 Astra 和 Gemini 4 Carbon。 Schirano 表示，通用大模型吞进海量数据后容易滑向平庸均值，单靠外挂提示词技能很难根除模板味，必须从训练端教模型像设计师一样做取舍。他强调 Juice-1 是独立训练的真实模型，由自己耗时数月完成，期间把 GPT-6.2 As…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": ""
-  },
-  {
-   "id": "zaihuapd:45594",
-   "kind": "post",
-   "channel": null,
-   "source_id": "zaihuapd",
-   "source_name": "在花科技圈",
-   "title": "红果短剧撤下“重生”“穿越”等题材标签",
-   "summary": "12 月 5 日，记者登录红果短剧 App 发现，搜索导航中已不再显示“重生”“穿越”等题材标签，输入关键词仍能搜到部分剧集，但题材分类入口已撤下，“穿书”“马甲”等标签仍在列。 广电总局 12 月 1 日在微短剧专项治理推进会上要求，大幅降低“霸总”“重生”“逆袭”“甜宠”“穿越”等内容占比，不得在导航页和分类中设置同质化关键词。 搜狐网 🌸 科技圈· 茶馆 · 投稿",
-   "published_at": "2026-12-06T13:33:29+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/zaihuapd/45594_1.webp",
-    "width": 800,
-    "height": 683
-   },
-   "display_title": "红果短剧撤下“重生”“穿越”等题材标签",
-   "display_summary": "12 月 5 日，记者登录红果短剧 App 发现，搜索导航中已不再显示“重生”“穿越”等题材标签，输入关键词仍能搜到部分剧集，但题材分类入口已撤下，“穿书”“马甲”等标签仍在列。 广电总局 12 月 1 日在微短剧专项治理推进会上要求，大幅降低“霸总”“重生”“逆袭”“甜宠”“穿越”等内容占比，不得在导航页和分类中设置同质化关键词。 搜狐网 🌸 科技圈· 茶馆 · 投稿",
    "translation_title": "",
    "translation_summary": "",
    "original_title": "",
@@ -69773,20 +69696,20 @@
    "channel": null,
    "source_id": "youtube-UCg0m_Ah8P_MQbnn77-vYnYw",
    "source_name": "美食作家王刚",
-   "title": "回锅肉还有个“亲兄弟”？厨师长教你：“生爆盐煎肉”，简单快手菜",
+   "title": "王厨师教你：“生爆盐煎肉” 回锅肉还有个“亲兄弟”？厨师长教你：“生爆盐煎肉”，简单快手菜",
    "summary": "回锅肉作为四川家常菜更广为人知，但其实它还有一道“姐妹菜”，盐煎肉采用生肉直接下锅煸炒的做法，省去了将肉煮熟的过程，成菜依旧色泽红亮，干香酥嫩 本期菜品【生爆盐煎肉】 【主料】 黑土猪二刀肉（一块） 【辅料】 蒜苗（半斤） 独蒜（一颗） 猪油（适量） 生姜（一小块） 永川豆豉（30克） 郫县豆瓣酱（10克） 四川菜籽油（40克） 【调味料】 食用盐（3克） 味精（3克） 白糖（1克） 生抽酱油（5…",
    "published_at": "2026-12-03T16:00:32+08:00",
    "lang": "zh",
-   "translated": false,
+   "translated": true,
    "image": {
     "url": "https://i.ytimg.com/vi/44VYyR7pLOQ/hqdefault.jpg",
     "width": 480,
     "height": 360
    },
-   "display_title": "回锅肉还有个“亲兄弟”？厨师长教你：“生爆盐煎肉”，简单快手菜",
+   "display_title": "王厨师教你：“生爆盐煎肉” 回锅肉还有个“亲兄弟”？厨师长教你：“生爆盐煎肉”，简单快手菜",
    "display_summary": "回锅肉作为四川家常菜更广为人知，但其实它还有一道“姐妹菜”，盐煎肉采用生肉直接下锅煸炒的做法，省去了将肉煮熟的过程，成菜依旧色泽红亮，干香酥嫩 本期菜品【生爆盐煎肉】 【主料】 黑土猪二刀肉（一块） 【辅料】 蒜苗（半斤） 独蒜（一颗） 猪油（适量） 生姜（一小块） 永川豆豉（30克） 郫县豆瓣酱（10克） 四川菜籽油（40克） 【调味料】 食用盐（3克） 味精（3克） 白糖（1克） 生抽酱油（5…",
-   "translation_title": "",
-   "translation_summary": "",
+   "translation_title": "王厨师教你：“生爆盐煎肉” 回锅肉还有个“亲兄弟”？厨师长教你：“生爆盐煎肉”，简单快手菜",
+   "translation_summary": "回锅肉作为四川家常菜更广为人知，但其实它还有一道“姐妹菜”，盐煎肉采用生肉直接下锅煸炒的做法，省去了将肉煮熟的过程，成菜依旧色泽红亮，干香酥嫩 本期菜品【生爆盐煎肉】 【主料】 黑土猪二刀肉（一块） 【辅料】 蒜苗（半斤） 独蒜（一颗） 猪油（适量） 生姜（一小块） 永川豆豉（30克） 郫县豆瓣酱（10克） 四川菜籽油（40克） 【调味料】 食用盐（3克） 味精（3克） 白糖（1克） 生抽酱油（5…",
    "original_title": "",
    "original_summary": ""
   },
@@ -70222,7 +70145,7 @@
    "summary": "如果想支持我或想看更多多幕后周边和我的生活私照的朋友们可以考虑加入”宽油帮“油管会员，点击订阅按钮旁的加入按钮会弹出详情，会员福利如下： 1. 拥有“宽油帮”成长徽章 2. “宽油”社区动态，独家生活私照和生活分享 3. 拥有更多留言被回复的机会 名词解释： 宽油：大量的油，很多的油 滑锅：冷油下锅，滑过锅底，使锅的温度迅速提高，并产生油膜，防止粘锅 明油：成菜之后淋入一点点葱油，来提高菜品的色泽…",
    "published_at": "2026-11-30T16:00:17+08:00",
    "lang": "zh",
-   "translated": false,
+   "translated": true,
    "image": {
     "url": "https://i.ytimg.com/vi/BS3eTZTuBVs/hqdefault.jpg",
     "width": 480,
@@ -70230,8 +70153,8 @@
    },
    "display_title": "厨师长教你：川菜老味道“家常豆腐”，先炸后烧，咸鲜微辣，色泽红亮",
    "display_summary": "如果想支持我或想看更多多幕后周边和我的生活私照的朋友们可以考虑加入”宽油帮“油管会员，点击订阅按钮旁的加入按钮会弹出详情，会员福利如下： 1. 拥有“宽油帮”成长徽章 2. “宽油”社区动态，独家生活私照和生活分享 3. 拥有更多留言被回复的机会 名词解释： 宽油：大量的油，很多的油 滑锅：冷油下锅，滑过锅底，使锅的温度迅速提高，并产生油膜，防止粘锅 明油：成菜之后淋入一点点葱油，来提高菜品的色泽…",
-   "translation_title": "",
-   "translation_summary": "",
+   "translation_title": "厨师长教你：川菜老味道“家常豆腐”，先炸后烧，咸鲜微辣，色泽红亮",
+   "translation_summary": "如果想支持我或想看更多多幕后周边和我的生活私照的朋友们可以考虑加入”宽油帮“油管会员，点击订阅按钮旁的加入按钮会弹出详情，会员福利如下： 1. 拥有“宽油帮”成长徽章 2. “宽油”社区动态，独家生活私照和生活分享 3. 拥有更多留言被回复的机会 名词解释： 宽油：大量的油，很多的油 滑锅：冷油下锅，滑过锅底，使锅的温度迅速提高，并产生油膜，防止粘锅 明油：成菜之后淋入一点点葱油，来提高菜品的色泽…",
    "original_title": "",
    "original_summary": ""
   },
@@ -70355,20 +70278,20 @@
    "channel": null,
    "source_id": "youtube-UCg0m_Ah8P_MQbnn77-vYnYw",
    "source_name": "美食作家王刚",
-   "title": "厨师长分享：“简化版”冷吃牛肉，风味十足，正宗自贡盐帮味",
+   "title": "王厨师教你：“冷吃牛肉” 厨师长分享：“简化版”冷吃牛肉，风味十足，正宗自贡盐帮味",
    "summary": "虽说是简化版，但依然差不多需要一个小时左右的烹饪时间，但相信我这道菜绝对值得尝试，味道非常醇厚 如果想支持我或想看更多多幕后周边和我的生活私照的朋友们可以考虑加入”宽油帮“油管会员，点击订阅按钮旁的加入按钮会弹出详情，会员福利如下： 1. 拥有“宽油帮”成长徽章 2. “宽油”社区动态，独家生活私照和生活分享 3. 拥有更多留言被回复的机会 名词解释： 宽油：大量的油，很多的油 滑锅：冷油下锅，滑…",
    "published_at": "2026-11-28T15:00:28+08:00",
    "lang": "zh",
-   "translated": false,
+   "translated": true,
    "image": {
     "url": "https://i.ytimg.com/vi/3ojByCJsO8I/hqdefault.jpg",
     "width": 480,
     "height": 360
    },
-   "display_title": "厨师长分享：“简化版”冷吃牛肉，风味十足，正宗自贡盐帮味",
+   "display_title": "王厨师教你：“冷吃牛肉” 厨师长分享：“简化版”冷吃牛肉，风味十足，正宗自贡盐帮味",
    "display_summary": "虽说是简化版，但依然差不多需要一个小时左右的烹饪时间，但相信我这道菜绝对值得尝试，味道非常醇厚 如果想支持我或想看更多多幕后周边和我的生活私照的朋友们可以考虑加入”宽油帮“油管会员，点击订阅按钮旁的加入按钮会弹出详情，会员福利如下： 1. 拥有“宽油帮”成长徽章 2. “宽油”社区动态，独家生活私照和生活分享 3. 拥有更多留言被回复的机会 名词解释： 宽油：大量的油，很多的油 滑锅：冷油下锅，滑…",
-   "translation_title": "",
-   "translation_summary": "",
+   "translation_title": "王厨师教你：“冷吃牛肉” 厨师长分享：“简化版”冷吃牛肉，风味十足，正宗自贡盐帮味",
+   "translation_summary": "虽说是简化版，但依然差不多需要一个小时左右的烹饪时间，但相信我这道菜绝对值得尝试，味道非常醇厚 如果想支持我或想看更多多幕后周边和我的生活私照的朋友们可以考虑加入”宽油帮“油管会员，点击订阅按钮旁的加入按钮会弹出详情，会员福利如下： 1. 拥有“宽油帮”成长徽章 2. “宽油”社区动态，独家生活私照和生活分享 3. 拥有更多留言被回复的机会 名词解释： 宽油：大量的油，很多的油 滑锅：冷油下锅，滑…",
    "original_title": "",
    "original_summary": ""
   },
@@ -71358,7 +71281,7 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1769173661:Rsdux9LCw",
+   "id": "weibo-1769173661:5367250492328008",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1769173661",
@@ -71465,30 +71388,26 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1769173661:Rs4Wiazmz",
+   "id": "weibo-1769173661:5366921742519219",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1769173661",
    "source_name": "付鹏的财经世界",
    "title": "",
-   "summary": "前几年谁花钱，谁fcf下降，谁股价暴涨；今年q2季度开始变成了开始谁花钱，谁fcf转负下降，谁股价跌~ 多想想为啥会在今年发生了这种转变，而不是一味的守着一个死理，市场不是傻子，你困惑一定是你的逻辑存在着明显的短板，多去观察市场传递出来的信息 #微博声浪计划# #听见微博#",
+   "summary": "前几年谁花钱，谁fcf下降，谁股价暴涨；今年q2季度开始变成了开始谁花钱，谁fcf转负下降，谁股价跌~ 多想想为啥会在今年发生了这种转变，而不是一味的守着一个死理，市场不是傻子，你困惑一定是你的逻辑存在着明显的短板，多去观察市场传递出来的信息#微博声浪计划##听见微博#",
    "published_at": "2026-11-19T11:01:59+08:00",
    "lang": "zh",
    "translated": false,
-   "image": {
-    "url": "media/weibo/fcb428d8384728db.webp",
-    "width": 42,
-    "height": 42
-   },
-   "display_title": "前几年谁花钱，谁fcf下降，谁股价暴涨；今年q2季度开始变成了开始谁花钱，谁fcf转负下降，谁股价跌~ 多想想为啥会在今年发生了这种转变，而不是一味的守着一个死理，市场不是傻子，你困惑一定是你的逻辑存在着明显的短板，多去观察市场传递出来的信息 #微博声浪计划# #听见微博#",
-   "display_summary": "前几年谁花钱，谁fcf下降，谁股价暴涨；今年q2季度开始变成了开始谁花钱，谁fcf转负下降，谁股价跌~ 多想想为啥会在今年发生了这种转变，而不是一味的守着一个死理，市场不是傻子，你困惑一定是你的逻辑存在着明显的短板，多去观察市场传递出来的信息 #微博声浪计划# #听见微博#",
+   "image": null,
+   "display_title": "前几年谁花钱，谁fcf下降，谁股价暴涨；今年q2季度开始变成了开始谁花钱，谁fcf转负下降，谁股价跌~ 多想想为啥会在今年发生了这种转变，而不是一味的守着一个死理，市场不是傻子，你困惑一定是你的逻辑存在着明显的短板，多去观察市场传递出来的信息#微博声浪计划##听见微博#",
+   "display_summary": "前几年谁花钱，谁fcf下降，谁股价暴涨；今年q2季度开始变成了开始谁花钱，谁fcf转负下降，谁股价跌~ 多想想为啥会在今年发生了这种转变，而不是一味的守着一个死理，市场不是傻子，你困惑一定是你的逻辑存在着明显的短板，多去观察市场传递出来的信息#微博声浪计划##听见微博#",
    "translation_title": "",
    "translation_summary": "",
    "original_title": "",
    "original_summary": ""
   },
   {
-   "id": "weibo-1769173661:Rs4OmjHxj",
+   "id": "weibo-1769173661:5366916824695589",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1769173661",
@@ -71498,11 +71417,7 @@
    "published_at": "2026-11-19T10:42:25+08:00",
    "lang": "zh",
    "translated": false,
-   "image": {
-    "url": "media/weibo/fcb428d8384728db.webp",
-    "width": 42,
-    "height": 42
-   },
+   "image": null,
    "display_title": "中国互联时期三巨头，又一家fcf大幅度转负，现在越来越多人开始明白fcf有多重要了，q2谷歌第一次转负的时候很多人都还不以为然",
    "display_summary": "中国互联时期三巨头，又一家fcf大幅度转负，现在越来越多人开始明白fcf有多重要了，q2谷歌第一次转负的时候很多人都还不以为然",
    "translation_title": "",
@@ -71632,7 +71547,7 @@
    "source_id": "youtube-UCMiJRAwDNSNzuYeN2uWa0pA",
    "source_name": "Mrwhosetheboss",
    "title": "中国完美汽车的另一面",
-   "summary": "我讨厌我们不能拥有美好的东西 😭 探索 Bambu Lab 的节日促销：https://tidd.ly/495lN2j 事实证明，我已经用 Bambu Lab 3D 打印机解决了大约 60% 的日常小烦恼。顺便说一句，我刚刚…",
+   "summary": "我讨厌我们不能拥有好东西 😭 在 Bambu Lab 的黑五促销期间最多可省 450 美元！https://dada.link/4wcO3o 结果发现，我已经用 Bambu Lab 3D 打印…解决了大约 60% 的日常生活中的小烦恼",
    "published_at": "2026-11-17T19:43:40+08:00",
    "lang": "zh",
    "translated": true,
@@ -71642,9 +71557,9 @@
     "height": 360
    },
    "display_title": "中国完美汽车的另一面",
-   "display_summary": "我讨厌我们不能拥有美好的东西 😭 探索 Bambu Lab 的节日促销：https://tidd.ly/495lN2j 事实证明，我已经用 Bambu Lab 3D 打印机解决了大约 60% 的日常小烦恼。顺便说一句，我刚刚…",
+   "display_summary": "我讨厌我们不能拥有好东西 😭 在 Bambu Lab 的黑五促销期间最多可省 450 美元！https://dada.link/4wcO3o 结果发现，我已经用 Bambu Lab 3D 打印…解决了大约 60% 的日常生活中的小烦恼",
    "translation_title": "中国完美汽车的另一面",
-   "translation_summary": "我讨厌我们不能拥有美好的东西 😭 探索 Bambu Lab 的节日促销：https://tidd.ly/495lN2j 事实证明，我已经用 Bambu Lab 3D 打印机解决了大约 60% 的日常小烦恼。顺便说一句，我刚刚…",
+   "translation_summary": "我讨厌我们不能拥有好东西 😭 在 Bambu Lab 的黑五促销期间最多可省 450 美元！https://dada.link/4wcO3o 结果发现，我已经用 Bambu Lab 3D 打印…解决了大约 60% 的日常生活中的小烦恼",
    "original_title": "",
    "original_summary": ""
   },
@@ -71762,7 +71677,7 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1769173661:Rrs7t6WKD",
+   "id": "weibo-1769173661:5365429511655811",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1769173661",
@@ -71773,7 +71688,7 @@
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/9bd019212b7bb266.webp",
+    "url": "media/weibo/651b40915969f2ab.webp",
     "width": 1280,
     "height": 714
    },
@@ -71785,7 +71700,7 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1769173661:RrrErhreU",
+   "id": "weibo-1769173661:5365411514156288",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1769173661",
@@ -71796,7 +71711,7 @@
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/af79cfaaefc08f9b.webp",
+    "url": "media/weibo/2c5b3419d11129c9.webp",
     "width": 1080,
     "height": 1452
    },
@@ -71808,23 +71723,23 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1769173661:RrpEDejNX",
+   "id": "weibo-1769173661:5365334753412725",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1769173661",
    "source_name": "付鹏的财经世界",
    "title": "",
-   "summary": "支持blg😏😏😏 blg",
+   "summary": "支持blg😏😏😏#blg[超话]#",
    "published_at": "2026-11-15T01:55:51+08:00",
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/0cf354f194e72bd3.webp",
-    "width": 42,
-    "height": 42
+    "url": "media/weibo/e3d9302f13fbd65b.webp",
+    "width": 1063,
+    "height": 1890
    },
-   "display_title": "支持blg😏😏😏 blg",
-   "display_summary": "支持blg😏😏😏 blg",
+   "display_title": "支持blg😏😏😏#blg[超话]#",
+   "display_summary": "支持blg😏😏😏#blg[超话]#",
    "translation_title": "",
    "translation_summary": "",
    "original_title": "",
@@ -71961,7 +71876,7 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1769173661:Rr0Mvt0ut",
+   "id": "weibo-1769173661:5364378636913401",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1769173661",
@@ -71971,11 +71886,7 @@
    "published_at": "2026-11-12T10:36:35+08:00",
    "lang": "zh",
    "translated": false,
-   "image": {
-    "url": "media/weibo/fcb428d8384728db.webp",
-    "width": 42,
-    "height": 42
-   },
+   "image": null,
    "display_title": "ing中",
    "display_summary": "ing中",
    "translation_title": "",
@@ -72229,23 +72140,23 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-1769173661:Rqh1xzXkw",
+   "id": "weibo-1769173661:5362619718569548",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-1769173661",
    "source_name": "付鹏的财经世界",
    "title": "",
-   "summary": "阻尼器最新数据（就是波动率离散度，也就是大权重股的相关性）更新 @见知见识",
+   "summary": "阻尼器最新数据（就是波动率离散度，也就是大权重股的相关性）更新@见知见识",
    "published_at": "2026-11-07T14:07:16+08:00",
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/67d58bbeb3c4b3bf.webp",
+    "url": "media/weibo/536a7623c56e573c.webp",
     "width": 491,
     "height": 368
    },
-   "display_title": "阻尼器最新数据（就是波动率离散度，也就是大权重股的相关性）更新 @见知见识",
-   "display_summary": "阻尼器最新数据（就是波动率离散度，也就是大权重股的相关性）更新 @见知见识",
+   "display_title": "阻尼器最新数据（就是波动率离散度，也就是大权重股的相关性）更新@见知见识",
+   "display_summary": "阻尼器最新数据（就是波动率离散度，也就是大权重股的相关性）更新@见知见识",
    "translation_title": "",
    "translation_summary": "",
    "original_title": "",
@@ -72623,23 +72534,23 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-6424794915:RoLCmB0Nn",
+   "id": "weibo-6424794915:5359029188821197",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-6424794915",
    "source_name": "极客湾Geekerwan",
    "title": "",
-   "summary": "终于来了！2026年旗舰手机芯片谁最强？我们今天凑齐了苹果A20 Pro、高通骁龙8 Elite Extreme Gen6、联发科天玑9600 Pro、小米玄戒O3四大旗舰手机芯片，也一同找来了麒麟9050 Pro和谷歌Tensor G6，赶紧来做一期芯片大横评，好好看一下各家的能效表现！不测不知道，一测吓一跳，今年不仅有遥遥领先的赢家，更有翻车严重的答辩！到底谁好谁拉？一起来看看吧…… #苹果A…",
+   "summary": "终于来了！2026年旗舰手机芯片谁最强？我们今天凑齐了苹果A20 Pro、高通骁龙8 Elite Extreme Gen6、联发科天玑9600 Pro、小米玄戒O3四大旗舰手机芯片，也一同找来了麒麟9050 Pro和谷歌Tensor G6，赶紧来做一期芯片大横评，好好看一下各家的能效表现！不测不知道，一测吓一跳，今年不仅有遥遥领先的赢家，更有翻车严重的答辩！到底谁好谁拉？一起来看看吧……#苹果A2…",
    "published_at": "2026-10-28T16:19:46+08:00",
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/ca7a1613d5ad9fd8.webp",
-    "width": 42,
-    "height": 42
+    "url": "media/weibo/c873552208b8a958.webp",
+    "width": 640,
+    "height": 360
    },
-   "display_title": "终于来了！2026年旗舰手机芯片谁最强？我们今天凑齐了苹果A20 Pro、高通骁龙8 Elite Extreme Gen6、联发科天玑9600 Pro、小米玄戒O3四大旗舰手机芯片，也一同找来了麒麟9050 Pro和谷歌Tensor G6，赶紧来做一期芯片大横评，好好看一下各家的能效表现！不测不知道，一测吓一跳，今年不仅有遥遥领先的赢家，更有翻车严重的答辩！到底谁好谁拉？一起来看看吧…… #苹果A…",
-   "display_summary": "终于来了！2026年旗舰手机芯片谁最强？我们今天凑齐了苹果A20 Pro、高通骁龙8 Elite Extreme Gen6、联发科天玑9600 Pro、小米玄戒O3四大旗舰手机芯片，也一同找来了麒麟9050 Pro和谷歌Tensor G6，赶紧来做一期芯片大横评，好好看一下各家的能效表现！不测不知道，一测吓一跳，今年不仅有遥遥领先的赢家，更有翻车严重的答辩！到底谁好谁拉？一起来看看吧…… #苹果A…",
+   "display_title": "终于来了！2026年旗舰手机芯片谁最强？我们今天凑齐了苹果A20 Pro、高通骁龙8 Elite Extreme Gen6、联发科天玑9600 Pro、小米玄戒O3四大旗舰手机芯片，也一同找来了麒麟9050 Pro和谷歌Tensor G6，赶紧来做一期芯片大横评，好好看一下各家的能效表现！不测不知道，一测吓一跳，今年不仅有遥遥领先的赢家，更有翻车严重的答辩！到底谁好谁拉？一起来看看吧……#苹果A2…",
+   "display_summary": "终于来了！2026年旗舰手机芯片谁最强？我们今天凑齐了苹果A20 Pro、高通骁龙8 Elite Extreme Gen6、联发科天玑9600 Pro、小米玄戒O3四大旗舰手机芯片，也一同找来了麒麟9050 Pro和谷歌Tensor G6，赶紧来做一期芯片大横评，好好看一下各家的能效表现！不测不知道，一测吓一跳，今年不仅有遥遥领先的赢家，更有翻车严重的答辩！到底谁好谁拉？一起来看看吧……#苹果A2…",
    "translation_title": "",
    "translation_summary": "",
    "original_title": "",
@@ -72669,30 +72580,30 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-6424794915:RoIW2a9RQ",
+   "id": "weibo-6424794915:5358926062421214",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-6424794915",
    "source_name": "极客湾Geekerwan",
    "title": "",
-   "summary": "一加Ace 7系列除了我们之前上手体验过的Ace 7 Pro，标准版Ace 7的游戏表现也很强，它共享了和Ace 7 Pro相同的185Hz屏幕和主动散热方案，机身表面温度也控制得不错。我们测下来，在新一代主动散热加持下，一加 Ace 7的性能表现有些惊喜。 #一加游戏横扫全场#",
+   "summary": "一加Ace 7系列除了我们之前上手体验过的Ace 7 Pro，标准版Ace 7的游戏表现也很强，它共享了和Ace 7 Pro相同的185Hz屏幕和主动散热方案，机身表面温度也控制得不错。我们测下来，在新一代主动散热加持下，一加 Ace 7的性能表现有些惊喜。#一加游戏横扫全场#",
    "published_at": "2026-10-28T09:30:00+08:00",
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/9d4cfdd946538c71.webp",
+    "url": "media/weibo/9e0763db813ad0c8.webp",
     "width": 1280,
     "height": 720
    },
-   "display_title": "一加Ace 7系列除了我们之前上手体验过的Ace 7 Pro，标准版Ace 7的游戏表现也很强，它共享了和Ace 7 Pro相同的185Hz屏幕和主动散热方案，机身表面温度也控制得不错。我们测下来，在新一代主动散热加持下，一加 Ace 7的性能表现有些惊喜。 #一加游戏横扫全场#",
-   "display_summary": "一加Ace 7系列除了我们之前上手体验过的Ace 7 Pro，标准版Ace 7的游戏表现也很强，它共享了和Ace 7 Pro相同的185Hz屏幕和主动散热方案，机身表面温度也控制得不错。我们测下来，在新一代主动散热加持下，一加 Ace 7的性能表现有些惊喜。 #一加游戏横扫全场#",
+   "display_title": "一加Ace 7系列除了我们之前上手体验过的Ace 7 Pro，标准版Ace 7的游戏表现也很强，它共享了和Ace 7 Pro相同的185Hz屏幕和主动散热方案，机身表面温度也控制得不错。我们测下来，在新一代主动散热加持下，一加 Ace 7的性能表现有些惊喜。#一加游戏横扫全场#",
+   "display_summary": "一加Ace 7系列除了我们之前上手体验过的Ace 7 Pro，标准版Ace 7的游戏表现也很强，它共享了和Ace 7 Pro相同的185Hz屏幕和主动散热方案，机身表面温度也控制得不错。我们测下来，在新一代主动散热加持下，一加 Ace 7的性能表现有些惊喜。#一加游戏横扫全场#",
    "translation_title": "",
    "translation_summary": "",
    "original_title": "",
    "original_summary": ""
   },
   {
-   "id": "weibo-6424794915:RoBi2lpUj",
+   "id": "weibo-6424794915:5358632185104479",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-6424794915",
@@ -72703,7 +72614,7 @@
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/c9a31485e083c474.webp",
+    "url": "media/weibo/1975857ea2f6b157.webp",
     "width": 1280,
     "height": 853
    },
@@ -72824,23 +72735,23 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-6424794915:RnJp8yYmD",
+   "id": "weibo-6424794915:5356560828335195",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-6424794915",
    "source_name": "极客湾Geekerwan",
    "title": "",
-   "summary": "今天我们拿到了一台散热超顶的新机——搭载骁龙8EE6的荣耀WIN2。这是首台搭载双风扇散热的游戏手机！加了个风扇到底帮助有多大呢？一起来上手体验看看吧…… 极客湾Geekerwan的微博视频 视频无法显示，请前往 微博视频 观看。",
+   "summary": "今天我们拿到了一台散热超顶的新机——搭载骁龙8EE6的荣耀WIN2。这是首台搭载双风扇散热的游戏手机！加了个风扇到底帮助有多大呢？一起来上手体验看看吧……",
    "published_at": "2026-10-21T20:51:24+08:00",
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/ca7a1613d5ad9fd8.webp",
-    "width": 42,
-    "height": 42
+    "url": "media/weibo/b0837ebf7d3100f2.webp",
+    "width": 640,
+    "height": 360
    },
-   "display_title": "今天我们拿到了一台散热超顶的新机——搭载骁龙8EE6的荣耀WIN2。这是首台搭载双风扇散热的游戏手机！加了个风扇到底帮助有多大呢？一起来上手体验看看吧…… 极客湾Geekerwan的微博视频 视频无法显示，请前往 微博视频 观看。",
-   "display_summary": "今天我们拿到了一台散热超顶的新机——搭载骁龙8EE6的荣耀WIN2。这是首台搭载双风扇散热的游戏手机！加了个风扇到底帮助有多大呢？一起来上手体验看看吧…… 极客湾Geekerwan的微博视频 视频无法显示，请前往 微博视频 观看。",
+   "display_title": "今天我们拿到了一台散热超顶的新机——搭载骁龙8EE6的荣耀WIN2。这是首台搭载双风扇散热的游戏手机！加了个风扇到底帮助有多大呢？一起来上手体验看看吧……",
+   "display_summary": "今天我们拿到了一台散热超顶的新机——搭载骁龙8EE6的荣耀WIN2。这是首台搭载双风扇散热的游戏手机！加了个风扇到底帮助有多大呢？一起来上手体验看看吧……",
    "translation_title": "",
    "translation_summary": "",
    "original_title": "",
@@ -72975,30 +72886,30 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-6424794915:RmMRPl3PN",
+   "id": "weibo-6424794915:5354310655019631",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-6424794915",
    "source_name": "极客湾Geekerwan",
    "title": "",
-   "summary": "荣耀WIN2和WIN RT2的续航出炉了，WIN2搭载10100mAh电池，媒体机可以坚持12小时35分钟，而搭载8 Elite Gen5的WIN RT2的媒体机续航则是轻松跑到15小时以上，这个12070mAh的电池还是有点猛的 #荣耀WIN2#",
+   "summary": "荣耀WIN2和WIN RT2的续航出炉了，WIN2搭载10100mAh电池，媒体机可以坚持12小时35分钟，而搭载8 Elite Gen5的WIN RT2的媒体机续航则是轻松跑到15小时以上，这个12070mAh的电池还是有点猛的#荣耀WIN2#",
    "published_at": "2026-10-15T15:50:01+08:00",
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/2c8ad0a22bff7773.webp",
+    "url": "media/weibo/4ae70efc2c6a34e4.webp",
     "width": 1280,
     "height": 720
    },
-   "display_title": "荣耀WIN2和WIN RT2的续航出炉了，WIN2搭载10100mAh电池，媒体机可以坚持12小时35分钟，而搭载8 Elite Gen5的WIN RT2的媒体机续航则是轻松跑到15小时以上，这个12070mAh的电池还是有点猛的 #荣耀WIN2#",
-   "display_summary": "荣耀WIN2和WIN RT2的续航出炉了，WIN2搭载10100mAh电池，媒体机可以坚持12小时35分钟，而搭载8 Elite Gen5的WIN RT2的媒体机续航则是轻松跑到15小时以上，这个12070mAh的电池还是有点猛的 #荣耀WIN2#",
+   "display_title": "荣耀WIN2和WIN RT2的续航出炉了，WIN2搭载10100mAh电池，媒体机可以坚持12小时35分钟，而搭载8 Elite Gen5的WIN RT2的媒体机续航则是轻松跑到15小时以上，这个12070mAh的电池还是有点猛的#荣耀WIN2#",
+   "display_summary": "荣耀WIN2和WIN RT2的续航出炉了，WIN2搭载10100mAh电池，媒体机可以坚持12小时35分钟，而搭载8 Elite Gen5的WIN RT2的媒体机续航则是轻松跑到15小时以上，这个12070mAh的电池还是有点猛的#荣耀WIN2#",
    "translation_title": "",
    "translation_summary": "",
    "original_title": "",
    "original_summary": ""
   },
   {
-   "id": "weibo-6424794915:RmES3kFht",
+   "id": "weibo-6424794915:5354003274925247",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-6424794915",
@@ -73009,7 +72920,7 @@
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/8ccfd77827455769.webp",
+    "url": "media/weibo/ac259fabe89274a9.webp",
     "width": 1280,
     "height": 720
    },
@@ -73333,23 +73244,23 @@
    "original_summary": ""
   },
   {
-   "id": "weibo-6424794915:RiXLa03KL",
+   "id": "weibo-6424794915:5345196240014431",
    "kind": "post",
    "channel": null,
    "source_id": "weibo-6424794915",
    "source_name": "极客湾Geekerwan",
    "title": "",
-   "summary": "是的，我们实测下来，A20 Pro真的很强，甚至可以说是A15以来苹果芯片最给力的一代！iPhone 18 Pro系列的散热更是堪比安卓游戏手机！到底有多强？为什么这么强？今天我们就来深度分析一下…… 极客湾Geekerwan的微博视频 视频无法显示，请前往 微博视频 观看。",
+   "summary": "是的，我们实测下来，A20 Pro真的很强，甚至可以说是A15以来苹果芯片最给力的一代！iPhone 18 Pro系列的散热更是堪比安卓游戏手机！到底有多强？为什么这么强？今天我们就来深度分析一下……",
    "published_at": "2026-09-20T12:12:35+08:00",
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "media/weibo/ca7a1613d5ad9fd8.webp",
-    "width": 42,
-    "height": 42
+    "url": "media/weibo/635346f369cee712.webp",
+    "width": 640,
+    "height": 360
    },
-   "display_title": "是的，我们实测下来，A20 Pro真的很强，甚至可以说是A15以来苹果芯片最给力的一代！iPhone 18 Pro系列的散热更是堪比安卓游戏手机！到底有多强？为什么这么强？今天我们就来深度分析一下…… 极客湾Geekerwan的微博视频 视频无法显示，请前往 微博视频 观看。",
-   "display_summary": "是的，我们实测下来，A20 Pro真的很强，甚至可以说是A15以来苹果芯片最给力的一代！iPhone 18 Pro系列的散热更是堪比安卓游戏手机！到底有多强？为什么这么强？今天我们就来深度分析一下…… 极客湾Geekerwan的微博视频 视频无法显示，请前往 微博视频 观看。",
+   "display_title": "是的，我们实测下来，A20 Pro真的很强，甚至可以说是A15以来苹果芯片最给力的一代！iPhone 18 Pro系列的散热更是堪比安卓游戏手机！到底有多强？为什么这么强？今天我们就来深度分析一下……",
+   "display_summary": "是的，我们实测下来，A20 Pro真的很强，甚至可以说是A15以来苹果芯片最给力的一代！iPhone 18 Pro系列的散热更是堪比安卓游戏手机！到底有多强？为什么这么强？今天我们就来深度分析一下……",
    "translation_title": "",
    "translation_summary": "",
    "original_title": "",

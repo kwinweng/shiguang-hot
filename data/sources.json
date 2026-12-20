@@ -14715,7 +14715,7 @@
         {
           "category": "财经",
           "day": "2026-11-20",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-20 16:00",
           "id": "88cb86a132d8fb5c0813",
           "image": "",
@@ -14795,7 +14795,7 @@
         {
           "category": "科技",
           "day": "2026-11-20",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-20 13:00",
           "id": "8fd9c58e6210fa5aa63d",
           "image": "",
@@ -102207,7 +102207,7 @@
         {
           "category": "财经",
           "day": "2026-11-20",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-20 14:00",
           "id": "1980f3c5300ffeab75de",
           "image": "",
@@ -114967,8 +114967,24 @@
     },
     {
       "id": "TimeHorizonX",
-      "last_update": "2026-12-18T23:10:51+08:00",
+      "last_update": "2026-12-20T13:59:02+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-20",
+          "hot": false,
+          "hour": "2026-12-20 13:00",
+          "id": "dff254e505ec7cef6a98",
+          "image": "media/TimeHorizonX/2077_1.webp",
+          "link": "https://t.me/TimeHorizonX/2077",
+          "source": "TimeHorizonX",
+          "source_name": "Time经济观察",
+          "summary": "日本前天加息后30年国债收益率也升到了3.95%，已经高过德国，长债定价里依然带着很强的持续通胀预期。中国还在1.98%的低位，和日本超长端也倒挂了近200bp，下游需求偏弱，长端通胀预期一直没起来。",
+          "text": "日本前天加息后30年国债收益率也升到了3.95%，已经高过德国，长债定价里依然带着很强的持续通胀预期。中国还在1.98%的低位，和日本超长端也倒挂了近200bp，下游需求偏弱，长端通胀预期一直没起来。",
+          "time": "2026-12-20T13:59:02+08:00",
+          "title": "各主要经济体最新的30年期国债收益率排名如图，英美法目前都已经站在5%上方",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-18",
@@ -117963,10 +117979,10 @@
         }
       ],
       "name": "Time经济观察",
-      "seven_day_count": 16,
+      "seven_day_count": 17,
       "stale_hours": 24.0,
-      "status": "stale",
-      "today_count": 0,
+      "status": "ok",
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/TimeHorizonX"
     },
@@ -153008,7 +153024,7 @@
           "hot": false,
           "hour": "2026-12-06 13:00",
           "id": "4088d32eba376975dee3",
-          "image": "media/zaihuapd/45594_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45594",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -178556,8 +178572,24 @@
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-20T11:21:26+08:00",
+      "last_update": "2026-12-20T13:53:52+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-20",
+          "hot": false,
+          "hour": "2026-12-20 13:00",
+          "id": "728bbba4a4d9957dbc26",
+          "image": "media/OneMillion_AI/6777_1.webp",
+          "link": "https://t.me/OneMillion_AI/6777",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "博主 noclipepe 让 GPT-6.3 Astra 专门研究「波塞冬之吻」，也就是上厕所时水花反溅的问题。他称模型建出 6 种常见马桶截面、生成 48 种新造型并跑完 888 次流体模拟，选出的方案把高水花次数降低了约 53%。\n\n这套寻优靠 Python 搜索脚本配合 C++ 二维流体求解器自动跑完。程序先测 6 种常见马桶和 24 种随机造型，再挑溅水最轻的前三名做两轮微调、每轮各出 12 种，前后一共试了 54 种内壁形状。最终冠军底部宽 88 毫米，远窄于传统宽底盆的 256 毫米，但往上 40 毫米处就突然向外敞开到 304 毫米。\n\n随后作者拿这个冠军和传统宽底盆，用 120 组新的随机落水条件一对一复测。传统宽底盆溅出 17 次高水花（高出水面 97 毫米），新方案降到 8 次，少了一半多。不过按水花中位高度算，新方案只比传统宽底盆低了 4.6%（75.1 对比 78.7 毫米），主要压住了那些窜得特别高的水柱。\n\n目前这套方案还停留在二维模拟，没做过冲水和实物测试。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "text": "博主 noclipepe 让 GPT-6.3 Astra 专门研究「波塞冬之吻」，也就是上厕所时水花反溅的问题。他称模型建出 6 种常见马桶截面、生成 48 种新造型并跑完 888 次流体模拟，选出的方案把高水花次数降低了约 53%。\n\n这套寻优靠 Python 搜索脚本配合 C++ 二维流体求解器自动跑完。程序先测 6 种常见马桶和 24 种随机造型，再挑溅水最轻的前三名做两轮微调、每轮各出 12 种，前后一共试了 54 种内壁形状。最终冠军底部宽 88 毫米，远窄于传统宽底盆的 256 毫米，但往上 40 毫米处就突然向外敞开到 304 毫米。\n\n随后作者拿这个冠军和传统宽底盆，用 120 组新的随机落水条件一对一复测。传统宽底盆溅出 17 次高水花（高出水面 97 毫米），新方案降到 8 次，少了一半多。不过按水花中位高度算，新方案只比传统宽底盆低了 4.6%（75.1 对比 78.7 毫米），主要压住了那些窜得特别高的水柱。\n\n目前这套方案还停留在二维模拟，没做过冲水和实物测试。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-20T13:53:52+08:00",
+          "title": "GPT-6.3 Astra专治「波塞冬之吻」？888次流体模拟把高水花次数减半",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-20",
@@ -183588,7 +183620,7 @@
           "hot": false,
           "hour": "2026-12-06 13:00",
           "id": "aacfc5a1c9beda6b14cc",
-          "image": "media/OneMillion_AI/6387_1.webp",
+          "image": "",
           "link": "https://t.me/OneMillion_AI/6387",
           "source": "OneMillion_AI",
           "source_name": "动察Beating AI News",
@@ -196928,10 +196960,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 169,
+      "seven_day_count": 170,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 3,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
@@ -199964,7 +199996,7 @@
       "name": "DPS Build",
       "seven_day_count": 6,
       "stale_hours": 24.0,
-      "status": "ok",
+      "status": "stale",
       "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/dps_build"
