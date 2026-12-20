@@ -643,7 +643,83 @@ def _to_posts(rows, account, platform, fetched_at):
     return out
 
 
-def wechat_posts(account, platform, fetched_at, session, get=http_json, get_text=None, limit=10, cache=None):
+CONTENT_BACKFILL_LIMIT = 5
+CONTENT_BACKFILL_PAUSE = 1.5
+_CONTENT_ABORT_ERRORS = frozenset({'login_expired', 'http_429', 'rate_limited'})
+
+
+def _existing_blocks_by_review_id(previous_items, sid):
+    """提取历史条目中已有非空 blocks 的 review_id → 历史条目映射。"""
+    known = {}
+    prefix = f'{sid}:'
+    for item in previous_items or ():
+        if not isinstance(item, dict):
+            continue
+        blocks = item.get('blocks')
+        if not (isinstance(blocks, list) and blocks and all(isinstance(b, dict) and b.get('type') for b in blocks)):
+            continue
+        item_id = item.get('id')
+        if not isinstance(item_id, str) or not item_id.startswith(prefix):
+            continue
+        rid = item_id[len(prefix):]
+        if rid and rid not in known:
+            known[rid] = item
+    return known
+
+
+def _backfill_article_blocks(rows, sid, session, text_get, previous_items=None,
+                             content_budget=CONTENT_BACKFILL_LIMIT, pause=CONTENT_BACKFILL_PAUSE,
+                             sleep=time.sleep):
+    """列表模式返回条目缺少 blocks 时，复用 /web/mp/content + content_blocks() 按预算与节流补拉正文块。
+    已存历史 blocks 的 review_id 直接复用历史正文，跳过不重抓；单篇失败保留原 abstract 不拖垮整账号。"""
+    known = _existing_blocks_by_review_id(previous_items, sid)
+    if content_budget is None:
+        budget = CONTENT_BACKFILL_LIMIT
+    elif isinstance(content_budget, bool):
+        budget = 0
+    else:
+        budget = max(0, int(content_budget))
+    wait = 0.0 if (pause is None or isinstance(pause, bool)) else max(0.0, float(pause))
+    used = 0
+    for row in rows:
+        if row.get('blocks'):
+            continue
+        rid = row.get('review_id')
+        if not rid:
+            continue
+        prev = known.get(rid)
+        if prev is not None:
+            row['blocks'] = [dict(b) for b in prev['blocks']]
+            prev_text = prev.get('body') or blocks_text(prev['blocks'])
+            if isinstance(prev_text, str) and prev_text.strip():
+                row['summary'] = prev_text
+            continue
+        if used >= budget:
+            continue
+        if wait > 0:
+            sleep(wait)
+        used += 1
+        try:
+            html = text_get(f'{BASE}/web/mp/content?' + urlencode({'reviewId': rid}), session=session)
+        except WereadError as exc:
+            if exc.code in _CONTENT_ABORT_ERRORS:
+                break
+            continue
+        except Exception:
+            continue
+        try:
+            blocks, text = content_blocks(html)
+        except Exception:
+            continue
+        if text:
+            row['summary'] = text
+        if blocks:
+            row['blocks'] = blocks
+
+
+def wechat_posts(account, platform, fetched_at, session, get=http_json, get_text=None, limit=10, cache=None,
+                 *, previous_items=None, content_budget=CONTENT_BACKFILL_LIMIT, pause=CONTENT_BACKFILL_PAUSE,
+                 sleep=time.sleep):
     book = resolve_book_id(account, session, get=get, cache=cache)
     try:
         data = get(f'{BASE}/web/mp/articles?' + urlencode({'bookId': book, 'offset': 0}), session=session)
@@ -653,7 +729,17 @@ def wechat_posts(account, platform, fetched_at, session, get=http_json, get_text
         data = {}     # 列表接口常回 -2041（不是登录失效）：改走 cover
     rows = article_rows(data if isinstance(data, dict) else {})
     via = 'articles'
-    if not rows:
+    if rows:
+        rows = sorted((r for r in rows if r.get('published')), key=lambda r: r['published'], reverse=True)[:limit]
+        sid = source_id(platform['id'], account['handle'])
+        _backfill_article_blocks(
+            rows, sid, session, get_text or http_text,
+            previous_items=previous_items,
+            content_budget=content_budget,
+            pause=pause,
+            sleep=sleep,
+        )
+    else:
         cover = get(f'{BASE}/api/mp/cover?' + urlencode({'bookId': book}), session=session)
         row = cover_row(cover if isinstance(cover, dict) else {})
         if not row:

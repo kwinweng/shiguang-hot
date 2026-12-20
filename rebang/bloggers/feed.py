@@ -28,6 +28,7 @@ def _text(el):
 
 
 _TEXT_PREVIEWS = {'codingnow', '1q43', 'biaodianfu', 'sean-goedecke'}
+_FEED_SUMMARY_HTML_FALLBACK = frozenset({'sean-goedecke'})
 _XML_BASE = '{http://www.w3.org/XML/1998/namespace}base'
 
 
@@ -60,6 +61,14 @@ def _preview_link(feed, nodes, href):
         return ''
 
 
+def _strip_preview_media(html):
+    soup = BeautifulSoup(html, 'html.parser')
+    for tag in soup.select('img, picture, video, audio, iframe, svg, object, embed, figcaption, '
+                           '.wp-caption-text, .wp-element-caption, .wp-caption-dd'):
+        tag.decompose()
+    return str(soup)
+
+
 def _preview_summary(node):
     if node is None:
         return ''
@@ -72,11 +81,7 @@ def _preview_summary(node):
         html = (node.text or '') + ''.join(ET.tostring(c, encoding='unicode', method='html') for c in node)
     else:
         html = _text(node)
-    soup = BeautifulSoup(html, 'html.parser')
-    for tag in soup.select('img, picture, video, audio, iframe, svg, object, embed, figcaption, '
-                           '.wp-caption-text, .wp-element-caption, .wp-caption-dd'):
-        tag.decompose()
-    return str(soup)
+    return _strip_preview_media(html)
 
 
 def parse_feed(body, *, preview_feed=None):
@@ -167,14 +172,28 @@ def feed_posts(body, platform, account, fetched_at, limit=10):
             continue
         if policy == 'editorials' and not editorial_url(url):
             continue
-        html = entry['summary_html'] if policy == 'feed_summary' else entry['html'] or entry['summary_html']
+        summary_candidate = html_to_text(entry['summary_html']) if entry['summary_html'] else ''
+        use_html_fallback = (
+            policy == 'feed_summary'
+            and handle in _FEED_SUMMARY_HTML_FALLBACK
+            and not summary_candidate
+            and bool(entry['html'])
+        )
         wechat = platform['id'] == 'wechat'
-        # 文章页按原文顺序渲染（段落/标题/图片/引用/列表），不再「整段纯文本 + 前 4 张图拼九宫格」
-        blocks = html_blocks(html, url or account.get('home', ''), wechat=wechat)
-        body_text = blocks_text(blocks) if blocks else html_to_text(html)
-        if wechat and not blocks:
-            body_text = _strip_wechat_header(body_text)
-        summary_text = html_to_text(entry['summary_html']) if entry['summary_html'] and platform['id'] != 'wechat' else body_text
+        if use_html_fallback:
+            fallback_html = _strip_preview_media(entry['html']) if text_only else entry['html']
+            html = ''
+            blocks = []
+            body_text = ''
+            summary_text = html_to_text(fallback_html)
+        else:
+            html = entry['summary_html'] if policy == 'feed_summary' else entry['html'] or entry['summary_html']
+            # 文章页按原文顺序渲染（段落/标题/图片/引用/列表），不再「整段纯文本 + 前 4 张图拼九宫格」
+            blocks = html_blocks(html, url or account.get('home', ''), wechat=wechat)
+            body_text = blocks_text(blocks) if blocks else html_to_text(html)
+            if wechat and not blocks:
+                body_text = _strip_wechat_header(body_text)
+            summary_text = summary_candidate if entry['summary_html'] and platform['id'] != 'wechat' else body_text
         images = [] if text_only else html_images(html, url or account.get('home', ''))
         enc_url = sanitize_http_url(entry['enclosure'], url or base_feed) if (not text_only and entry['enclosure']) else ''
         if enc_url and enc_url not in [m['url'] for m in images]:

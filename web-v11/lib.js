@@ -1210,8 +1210,19 @@
     return typeof item.source_id === 'string' && PREVIEW_BLOG_SOURCE_IDS.has(item.source_id);
   }
   function isPreviewOnlyPost(item) {
-    if (!item || typeof item !== 'object') return false;
-    return isPreviewBlog(item) || item.subscription_preview === true || Boolean(item.preview_policy);
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return false;
+    if (isPreviewBlog(item) || item.subscription_preview === true || Boolean(item.preview_policy)) return true;
+    if (item.kind != null && item.kind !== 'post') return false;
+    const b = item.blogger && typeof item.blogger === 'object' ? item.blogger : null;
+    const platform = b ? b.platform : item.platform;
+    if (platform !== 'blog') return false;
+    const body = typeof item.body === 'string' ? item.body.trim() : '';
+    const trBody = item.translated === true && item.translation && typeof item.translation.body === 'string'
+      ? item.translation.body.trim() : '';
+    const hasBlocks = Array.isArray(item.blocks) && item.blocks.length > 0;
+    const hasTrBlocks = item.translated === true && item.translation && Array.isArray(item.translation.blocks)
+      && item.translation.blocks.length > 0;
+    return !body && !trBody && !hasBlocks && !hasTrBlocks;
   }
   function previewSource(item, b) {
     if (!isPreviewBlog(b ? {...item, blogger: b} : item)) return '';
