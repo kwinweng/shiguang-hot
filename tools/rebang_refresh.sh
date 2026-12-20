@@ -61,8 +61,8 @@ bloggers() {
         --weibo-cookie-file "$weibo_cookie" --weibo-output "$weibo_out" --translate-engine cache
 }
 brief() {
-    # 与本机翻译任务读同一个 key 文件、用同一套私有文件校验；key 只进简报进程的环境，不进参数、日志和其他步骤。
-    # 文件缺失、为空或不合规时保持原环境（发布器里没有 key），由 rebang.brief 记 api_key_missing 降级。
+    # 与本机翻译任务读同一个 key 文件、用同一套私有文件校验；key 与可选网关配置只进简报进程的环境，不进参数、日志和其他步骤。
+    # 文件缺失、为空或不合规时保持原环境（发布器里没有 key），由 rebang.brief 记 api_key_missing 或保留 DeepSeek。
     brief_key=$("$PY" -c '
 import sys
 from rebang.private_file import PrivateFileError, read_private
@@ -71,7 +71,54 @@ try:
 except PrivateFileError as exc:
     sys.exit(f"brief key file rejected: {exc.code}")
 ' "${HOME:-}/.config/rebang/deepseek-api-key") || brief_key=''
+    gw_url='' gw_token='' gw_tr_model='' gw_br_model=''
+    gw_file="${HOME:-}/.config/rebang/ai-gateway.env"
+    if [ -e "$gw_file" ] || [ -L "$gw_file" ]; then
+        gw_lines=$("$PY" -c '
+import sys
+from rebang.private_file import PrivateFileError, read_private
+keys = (
+    "REBANG_AI_GATEWAY_URL",
+    "REBANG_AI_GATEWAY_TOKEN",
+    "REBANG_AI_GATEWAY_TRANSLATE_MODEL",
+    "REBANG_AI_GATEWAY_BRIEF_MODEL",
+)
+try:
+    text = read_private(sys.argv[1])
+except PrivateFileError as exc:
+    sys.exit(f"brief gateway env file rejected: {exc.code}")
+vals = {}
+for raw in text.splitlines():
+    line = raw.strip()
+    if not line or line.startswith("#") or "=" not in line:
+        continue
+    k, v = line.split("=", 1)
+    k, v = k.strip(), v.strip()
+    if k in keys and v:
+        vals[k] = v
+for k in keys:
+    print("v:" + vals.get(k, ""))
+' "$gw_file") || gw_lines=''
+        if [ -n "$gw_lines" ]; then
+            {
+                IFS= read -r gw_url || true
+                IFS= read -r gw_token || true
+                IFS= read -r gw_tr_model || true
+                IFS= read -r gw_br_model || true
+            } <<EOF
+$gw_lines
+EOF
+            gw_url=${gw_url#v:}
+            gw_token=${gw_token#v:}
+            gw_tr_model=${gw_tr_model#v:}
+            gw_br_model=${gw_br_model#v:}
+        fi
+    fi
     REBANG_TRANSLATE_API_KEY=${brief_key:-${REBANG_TRANSLATE_API_KEY-}} \
+    REBANG_AI_GATEWAY_URL=${gw_url:-${REBANG_AI_GATEWAY_URL-}} \
+    REBANG_AI_GATEWAY_TOKEN=${gw_token:-${REBANG_AI_GATEWAY_TOKEN-}} \
+    REBANG_AI_GATEWAY_TRANSLATE_MODEL=${gw_tr_model:-${REBANG_AI_GATEWAY_TRANSLATE_MODEL-}} \
+    REBANG_AI_GATEWAY_BRIEF_MODEL=${gw_br_model:-${REBANG_AI_GATEWAY_BRIEF_MODEL-}} \
         "$PY" -m rebang.brief --in var/rebang/in --archive-dir var/rebang/brief-archive \
         --state-dir var/rebang/brief-state --log var/rebang/logs/brief.jsonl
 }
