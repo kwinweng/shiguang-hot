@@ -1843,12 +1843,14 @@ class SiteBrowserTests(unittest.TestCase):
 
     def test_blogger_swipe_selects_one_neighbor_and_matches_click(self):
         self.open_blogger_swipe_fixture()
-        for platform, x0, x1 in [('blog', 340, 44), ('telegram', 44, 340)]:
+        # 双端统一按 orderBloggerPlatforms 排序：all -> x -> telegram -> blog
+        self.select_blogger_platform('telegram')
+        for platform, x0, x1 in [('blog', 340, 44), ('x', 44, 340)]:
             with self.subTest(platform=platform):
                 self.select_blogger_platform(platform)
                 clicked_ids = self.blogger_ids()
-                self.assertEqual(clicked_ids, [f'{platform}:{n:02}' for n in range(6)])
-                self.select_blogger_platform('x')
+                self.assertEqual(clicked_ids, [f'{platform}:{n:02}' for n in range(len(clicked_ids))])
+                self.select_blogger_platform('telegram')
                 self.swipe(x0, 180, x1, 180)
                 self.assert_blogger_platform(platform)
                 self.assertEqual(self.blogger_ids(), clicked_ids)
@@ -1856,14 +1858,15 @@ class SiteBrowserTests(unittest.TestCase):
 
     def test_blogger_swipe_traverses_empty_platform_in_both_directions(self):
         self.use_blogger_fixture(self.blogger_fixture(platform_counts=[
-            ('telegram', '电报', 6), ('x', 'X', 0), ('blog', '博客', 6),
+            ('x', 'X', 6), ('telegram', '电报', 0), ('blog', '博客', 6),
         ]))
         self.open_blogger()
-        for start, end, x0, x1 in [('telegram', 'blog', 322, 63), ('blog', 'telegram', 63, 322)]:
+        # 排序为 all -> x -> telegram(空) -> blog
+        for start, end, x0, x1 in [('x', 'blog', 322, 63), ('blog', 'x', 63, 322)]:
             with self.subTest(start=start):
                 self.select_blogger_platform(start)
                 self.swipe(x0, 180, x1, 180)
-                self.assert_blogger_platform('x')
+                self.assert_blogger_platform('telegram')
                 self.assertTrue(self.page.locator('#bloggerList .empty-plat').is_visible())
                 self.assertEqual(self.blogger_ids(), [])
                 self.assertTrue(self.page.evaluate(
@@ -1943,6 +1946,8 @@ class SiteBrowserTests(unittest.TestCase):
 
     def test_blogger_account_and_article_back_keep_the_platform(self):
         self.open_blogger_swipe_fixture()
+        # 统一排序 all -> x -> telegram -> blog，先切到 telegram 再左滑进 blog
+        self.select_blogger_platform('telegram')
         self.swipe(320, 180, 70, 180)
         self.assert_blogger_platform('blog')
         first = self.page.locator('#bloggerList .tweet[data-id="blog:00"]')
@@ -1988,9 +1993,9 @@ class SiteBrowserTests(unittest.TestCase):
             self.page.emulate_media(color_scheme=theme)
             self.assertEqual(self.page.locator('#platChips').evaluate('e => getComputedStyle(e).backgroundColor'), bg)
             self.assertEqual(self.page.locator('#view-blogger .sub').evaluate('e => [e.clientWidth, e.scrollWidth]'), [390, 390])
-            # 手机端头像进头行（D 方案头像 40），正文与配图全宽，从头像左缘起排
+            # 手机端头像进头行（v2.1 动态卡紧凑头像 36px），正文与配图全宽，从头像左缘起排
             av = first.locator('.bl-avatar').bounding_box()
-            self.assertAlmostEqual(av['width'], 40.0, delta=0.5)
+            self.assertAlmostEqual(av['width'], 36.0, delta=0.5)
             self.assertLess(av['y'] + av['height'], first.locator('.bl-content').bounding_box()['y'] + 1)
             self.assertAlmostEqual(first.locator('.bl-content').bounding_box()['x'], av['x'], delta=1.0)
             self.assertTrue(self.page.locator('.tabbar').is_visible())
@@ -2019,7 +2024,13 @@ class SiteBrowserTests(unittest.TestCase):
         target.scroll_into_view_if_needed()
         before = scroller.evaluate('e => e.scrollTop')
         self.assertGreater(before, 0)
+        # v2.1 详情解耦：短微博帖点击原地展开，不进整页书页阅读器
         target.tap()
+        self.page.locator('#bloggerList .tweet[data-id="weibo:31"] [data-inline-detail]').wait_for()
+        self.assertFalse(self.page.locator('#articleView').evaluate('e => e.classList.contains("on")'))
+        self.page.locator('#bloggerList .tweet[data-id="weibo:31"] [data-inline-collapse]').click()
+        # 深链进入详情并返回后，仍精确恢复滚动位与个人页/平台选中态
+        self.page.evaluate("() => { location.hash = '#/item/weibo%3A31'; }")
         self.page.locator('#articleView.on').wait_for()
         self.assertEqual(unquote(urlsplit(self.page.url).fragment), '/item/weibo:31')
         self.page.go_back()

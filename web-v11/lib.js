@@ -912,11 +912,17 @@
   function fmtDur(ms) {
     const t = Math.round(Number(ms) / 1000);
     if (!Number.isFinite(t) || t <= 0) return '';
+    if (t >= 3600) {
+      const h = Math.floor(t / 3600);
+      const m = Math.floor((t % 3600) / 60);
+      const s = t % 60;
+      return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
     return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
   }
   /** 推文媒体九宫格（最多直接排布 9 格，超 9 张在第 9 格标 +N）。视频/GIF 显示封面 + 播放标；
    *  data-media-list 带完整媒体清单（类型、地址、封面），点开后在全屏查看器里可全量左右翻看与播放；data-origin 是原帖链接。 */
-  function mediaGrid(media, origin) {
+  function mediaGrid(media, origin, opts = {}) {
     if (!media || !media.length) return '';
     const list = media.filter(m => m && (m.url || m.preview_url));
     if (!list.length) return '';
@@ -930,10 +936,11 @@
       const base = vid ? {t: m.type, u: m.url, p: m.preview_url || ''} : {t: 'image', u: m.preview_url || m.url};
       return cap ? {...base, a: cap} : base;
     });
+    const fallbackDur = opts && opts.duration_ms;
     return `<div class="media-grid n${n}" data-zoom-list="${esc(all.join('|'))}" data-media-list="${esc(JSON.stringify(items))}"${origin ? ` data-origin="${esc(origin)}"` : ''}>` + show.map((m, i) => {
       const vid = items[i].t !== 'image';
       const src = m.preview_url || m.url;
-      const dur = vid && (m.type === 'video' || m.type === 'youtube') ? fmtDur(m.duration_ms) : '';
+      const dur = vid && (m.type === 'video' || m.type === 'youtube') ? fmtDur(m.duration_ms || (i === 0 ? fallbackDur : 0)) : '';
       const mark = vid ? `<div class="vid-mark" aria-label="${m.type === 'gif' ? '播放动图' : '播放视频'}"><i>${ICO.play}</i>${m.type === 'gif' ? '<span class="vid-dur">GIF</span>' : dur ? `<span class="vid-dur">${esc(dur)}</span>` : ''}</div>` : '';
       const alt = String(m.alt || m.caption || '').trim();
       const img = vid && !m.preview_url ? `<video src="${esc(m.url)}#t=0.1" muted playsinline preload="metadata" data-media-i="${i}"></video>` : `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" data-zoom="${esc(src)}" data-media-i="${i}">`;
@@ -1213,12 +1220,158 @@
     if (!url) return tag;
     return tag + ' <a class="q-open" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">读原文</a>';
   }
-  function postRowHTML(item, platformName) {
+  const MAX_SAFE_TITLE_CHARS = 120;
+  const POST_DEDUP_WINDOW_MS = 5 * 60 * 1000;
+  const SHORT_POST_MAX_CHARS = 280;
+  /** 异常超长标题兜底（根治正文灌入 title 导致 863px 文字墙）：超过 120 字时拆出紧凑标题并将余下文本回填正文。 */
+  function guardLongPostTitle(title, text, platform) {
+    const t = String(title || '').trim();
+    const x = String(text || '').trim();
+    const chars = Array.from(t);
+    if (chars.length <= MAX_SAFE_TITLE_CHARS) return {title: t, text: x};
+    if (UNTITLED.has(platform)) return {title: '', text: x || t};
+    let cut = -1;
+    const scanMax = Math.min(100, chars.length);
+    for (let i = 12; i < scanMax; i++) {
+      const ch = chars[i];
+      if (ch === '\n' || ch === '\r') { cut = i; break; }
+      if (/[。！？!?；;]/.test(ch)) { cut = i + 1; break; }
+    }
+    const shortTitle = cut > 0 ? chars.slice(0, cut).join('').trim() : `${chars.slice(0, 80).join('').trim()}…`;
+    const rest = cut > 0 ? chars.slice(cut).join('').trim() : chars.slice(80).join('').trim();
+    return {title: shortTitle, text: x || rest};
+  }
+  function postMediaOf(item) {
+    if (!item || typeof item !== 'object') return [];
+    const b = item.blogger || {};
+    const raw = b.platform === 'telegram' ? (item.tg && item.tg.media) : b.media;
+    return Array.isArray(raw) ? raw : [];
+  }
+  function isVideoPost(item) {
+    if (!item || typeof item !== 'object' || item.kind !== 'post') return false;
+    const b = item.blogger || {};
+    if (b.platform === 'youtube') return true;
+    const media = postMediaOf(item);
+    return media.length === 1 && Boolean(media[0] && (media[0].type === 'youtube' || media[0].type === 'video'));
+  }
+  function bloggerCardKind(item) {
+    if (!item || typeof item !== 'object') return 'feed';
+    if (item.card_kind === 'digest' || (Array.isArray(item.digest_items) && item.digest_items.length > 0)) return 'digest';
+    if (isVideoPost(item)) return 'video';
+    const b = item.blogger || {};
+    const d = display(item);
+    const blocks = articleBlocks(item, d);
+    if (b.platform === 'wechat' || b.platform === 'blog') return 'longform';
+    const media = postMediaOf(item);
+    if (!UNTITLED.has(b.platform) && ((blocks && blocks.length > 0) || (String(d.title || '').trim() && Array.from(String(d.body || d.summary || '').trim()).length >= SHORT_POST_MAX_CHARS)) && media.length <= 1) {
+      return 'longform';
+    }
+    return 'feed';
+  }
+  /** 详情解耦判定：短帖（<280 字且无正文块、非视频、非公众号/博客长文、非待译/仅预览、非按需原文长帖）在列表原地展开全文与评论，不进整页书页阅读器。 */
+  function isShortBloggerPost(item) {
+    if (!item || typeof item !== 'object' || item.kind !== 'post') return false;
+    const d = display(item);
+    if (d.bodyPending || d.held) return false;
+    const blocks = articleBlocks(item, d);
+    if (blocks && blocks.length > 0) return false;
+    if (isVideoPost(item) || isPreviewOnlyPost(item)) return false;
+    if (itemOrigRef(item)) return false;
+    const b = item.blogger || {};
+    if (b.platform === 'wechat' || b.platform === 'blog') return false;
+    const bareFwd = b.platform === 'telegram' ? isBareForward(item) : isBloggerForward(b);
+    if (bareFwd) return false;
+    const full = [String(d.title || '').trim(), String(d.body || d.summary || '').trim()].filter(Boolean).join('\n');
+    return Array.from(full).length < SHORT_POST_MAX_CHARS;
+  }
+  function normDedupText(s) {
+    return String(s || '').toLowerCase().replace(/[\s【】《》「」『』（）()\[\]“”"'‘’：:，,。.！!？?、·\-—_|/]+/g, '');
+  }
+  function normAuthorBase(name) {
+    return String(name || '').replace(/（[^）]*）|\([^)]*\)/g, '').toLowerCase().replace(/\s+/g, '');
+  }
+  function bloggerDedupSignature(item) {
+    const b = item && item.blogger ? item.blogger : {};
+    const d = display(item || {});
+    const ms = Date.parse(item && item.published_at ? item.published_at : '');
+    return {
+      id: String((item && item.id) || ''),
+      platform: String(b.platform || '').toLowerCase(),
+      handle: String(b.handle || '').toLowerCase(),
+      authorBase: normAuthorBase(bloggerName(item || {})),
+      titleKey: normDedupText(d.title || ''),
+      textKey: normDedupText(d.summary || d.body || ''),
+      timeMs: Number.isFinite(ms) ? ms : NaN,
+    };
+  }
+  function createBloggerDedupState() {
+    return {ids: new Set(), byPlat: new Map()};
+  }
+  /** 同篇多 ID 前端渲染保护：规范化标题（≥6 字）+ 同平台 + ±5 分钟 + 同作者/括注变体或公众号异 ID 去重。 */
+  function isDuplicateBloggerPost(item, state) {
+    if (!item || typeof item !== 'object') return false;
+    const st = state || createBloggerDedupState();
+    const sig = bloggerDedupSignature(item);
+    if (sig.id && st.ids.has(sig.id)) return true;
+    const bucket = st.byPlat.get(sig.platform) || [];
+    for (const prev of bucket) {
+      const bothTimes = Number.isFinite(sig.timeMs) && Number.isFinite(prev.timeMs);
+      if (bothTimes && Math.abs(sig.timeMs - prev.timeMs) > POST_DEDUP_WINDOW_MS) continue;
+      const sameAuthor = Boolean(
+        (sig.handle && prev.handle && sig.handle === prev.handle) ||
+        (sig.authorBase && prev.authorBase && (sig.authorBase === prev.authorBase || sig.authorBase.startsWith(prev.authorBase) || prev.authorBase.startsWith(sig.authorBase)))
+      );
+      const authorOk = sameAuthor || sig.platform === 'wechat';
+      if (!authorOk) continue;
+      if (!bothTimes && (!sameAuthor || sig.titleKey.length < 12)) continue;
+      if (sig.titleKey.length >= 6 && prev.titleKey.length >= 6) {
+        if (sig.titleKey === prev.titleKey) return true;
+        if (sig.platform === 'wechat' && sig.titleKey.length >= 12 && prev.titleKey.length >= 12 &&
+            (sig.titleKey.startsWith(prev.titleKey) || prev.titleKey.startsWith(sig.titleKey))) return true;
+      } else if (!sig.titleKey && !prev.titleKey && sameAuthor && sig.textKey.length >= 24 && sig.textKey === prev.textKey) {
+        return true;
+      }
+    }
+    if (sig.id) st.ids.add(sig.id);
+    bucket.push(sig);
+    st.byPlat.set(sig.platform, bucket);
+    return false;
+  }
+  function dedupeBloggerPosts(list, state) {
+    if (!Array.isArray(list)) return [];
+    const st = state || createBloggerDedupState();
+    const out = [];
+    for (const it of list) {
+      if (!isDuplicateBloggerPost(it, st)) out.push(it);
+    }
+    return out;
+  }
+  /** 统计行诚实口径：分页流标「已加载 X / 共 Y 条 · Z 未读」，全量已加载可简写「共 X 篇 · Z 未读」。 */
+  function formatListStat({loaded = 0, total = 0, unread = 0, paginate = false} = {}) {
+    const l = Math.max(0, Math.round(Number(loaded) || 0));
+    const t = Math.max(l, Math.round(Number(total) || 0));
+    const u = Math.max(0, Math.round(Number(unread) || 0));
+    if (!l && !t) return '';
+    if (paginate || t > l) return `已加载 ${l} / 共 ${t} 条 · ${u} 未读`;
+    return `共 ${l} 篇 · ${u} 未读`;
+  }
+  function tgInlineSummaryHTML(item) {
+    const tg = item && item.tg ? item.tg : {};
+    const rx = (tg.reactions || []).filter(r => r && r.emoji && r.count > 0).slice(0, 2)
+      .map(r => `${esc(r.emoji)} ${esc(r.label || fmtN(r.count))}`).join(' · ');
+    const views = tg.views > 0 ? `<span class="bl-inline-views" aria-label="浏览 ${esc(tg.views_label || fmtN(tg.views))}">${icon('eye')}${esc(tg.views_label || fmtN(tg.views))}</span>` : '';
+    const parts = [rx ? `<span class="bl-inline-rx">${rx}</span>` : '', views].filter(Boolean);
+    return parts.length ? `<span class="bl-tg-meta">${parts.join('')}</span>` : '';
+  }
+  function postRowHTML(item, platformName, opts = {}) {
     const b = item.blogger || {};
     const telegram = b.platform === 'telegram';
     const tg = telegram ? item.tg || {} : {};
-    const media = telegram ? (tg.media || []) : b.media;
+    const media = telegram ? (tg.media || []) : (b.media || []);
     const breathe = breathingCard({...b, media}) && !(telegram && (item.quote || tg.video_unavailable));
+    const hidePlatform = Boolean(opts && opts.hidePlatform);
+    const cardKind = bloggerCardKind(item);
+    const shortPost = isShortBloggerPost(item);
     const d = display(item);
     let text = cardText(d.summary || d.body || '').replace(/\s+/g, ' ').trim();
     const bareBloggerFwd = !telegram && isBloggerForward(b);
@@ -1233,16 +1386,30 @@
       }
     }
     const split = splitTitleText(d.title, text, b.platform);
-    const title = split.title;
-    text = split.text;
+    const guarded = guardLongPostTitle(split.title, split.text, b.platform);
+    const title = guarded.title;
+    text = guarded.text;
     const link = label => `<a href="${esc(itemHash(item.id))}" data-bl-item>${esc(label)}</a>`;
-    // 标题整句直出（不再折叠、不再挂「展开标题」）；只有长正文保留「展开全文」
-    const longBody = breathe && Array.from(text).length > 140;
-    const bodyExpand = longBody ? '<button type="button" class="body-expand" data-body-expand aria-expanded="false">展开全文</button>' : '';
-    const main = (telegram && isBareForward(item)) || bareBloggerFwd ? `<div class="fwd-tag">${link('转发')}</div>` : title
-      ? `<h3 class="b-title">${link(title)}</h3>${text ? `<p class="b-sum">${esc(longBody ? text : text.slice(0, 300))}</p>${bodyExpand}` : ''}`
-      : text ? `<p class="b-text">${link(longBody ? text : text.slice(0, 400))}</p>${bodyExpand}`
-      : (b.quote || b.reply_to ? '' : `<p class="b-text">${link(NO_SUMMARY)}</p>`);
+    const name = bloggerName(item);
+    const platKey = platformKey(b.platform);
+    const profile = b.platform && b.handle ? ` data-plat-of="${esc(b.platform)}" data-person="${esc(b.handle)}"` : '';
+    const face = bloggerFaceHTML({name, avatar: b.avatar, platform: b.platform, profile});
+    const who = profile ? `<button type="button" class="bl-name"${profile}>${esc(name)}</button>` : `<span class="bl-name">${esc(name)}</span>`;
+    const headMt = d.translated ? `<span class="tag mt-badge" title="${esc(d.label)}">译</span>` : '';
+    const label = hidePlatform ? '' : ((telegram || platformName) && bloggerPlatformLabel(b.platform, platformName));
+    const source = [esc(label), previewSource(item, b)].filter(Boolean).join(' · ');
+    const when = postTime(item.published_at, fmtWhen);
+    const whoRow = `<div class="bl-who"><div class="bl-who-l"><span class="bl-who-name">${who}${b.verified ? `<span class="blue" title="认证">${ICO.check}</span>` : ''}</span>${source ? `<span class="bl-platform">${source}</span>` : ''}</div><div class="bl-who-r">${headMt}${when ? `<time datetime="${esc(item.published_at)}">${esc(when)}</time>` : ''}<button type="button" class="bl-more" data-bl-menu aria-label="帖子菜单">${icon('more')}</button></div></div>`;
+
+    // 形态 4：快讯聚合卡骨架（第二棒小时聚合启用，第一棒预留渲染模板）
+    if (cardKind === 'digest') {
+      const digestItems = Array.isArray(item.digest_items) ? item.digest_items : [];
+      const shown = digestItems.slice(0, 3);
+      const listHtml = shown.map(x => `<li>${esc(typeof x === 'string' ? x : (x && (x.title || x.summary)) || '')}</li>`).join('');
+      const moreTxt = digestItems.length > 3 ? `<div class="bl-digest-more">展开全部 ${digestItems.length} 条 ›</div>` : '';
+      return `<article class="tweet brow brow-digest noimg" data-id="${esc(item.id)}" data-card-kind="digest"${platKey ? ` data-ch="${esc(platKey)}"` : ''}>${face}<div class="b-main">${whoRow}<div class="bl-content"><div>${title ? `<h3 class="b-title">${link(title)}</h3>` : ''}${listHtml ? `<ul class="bl-digest-list">${listHtml}</ul>` : ''}${moreTxt}</div></div></div></article>`;
+    }
+
     const m = b.metrics || {};
     const presentMetricPairs = [['reply', '回复'], ['repost', '转发'], ['like', '点赞']]
       .filter(([k]) => hasMetric(m[k]));
@@ -1255,35 +1422,80 @@
       })
       .join('');
     const metrics = metricItems ? `<span class="metrics">${metricItems}</span>` : '';
-    const name = bloggerName(item);
-    const platKey = platformKey(b.platform);
-    const profile = b.platform && b.handle ? ` data-plat-of="${esc(b.platform)}" data-person="${esc(b.handle)}"` : '';
-    const face = bloggerFaceHTML({name, avatar: b.avatar, platform: b.platform, profile});
-    const who = profile ? `<button type="button" class="bl-name"${profile}>${esc(name)}</button>` : `<span class="bl-name">${esc(name)}</span>`;
-    // 列表卡只在头行标「译」；原文对照留在详情页，卡片不再挂「看原文」
-    const headMt = d.translated ? `<span class="tag mt-badge" title="${esc(d.label)}">译</span>` : '';
-    const cover = telegram && breathe && item.image?.url ? [{type: 'image', ...item.image}] : [];
-    const grid = mediaGrid(media?.length ? media : cover, item.url);
-    const hasQuoteMedia = !!(b.quote && Array.isArray(b.quote.media) && b.quote.media.length);
-    const th = (grid || hasQuoteMedia) ? '' : postThumbHTML(item);
-    const quote = refsHTML(item, true);
-    const tgStats = telegram ? tgStatsHTML(item, false) : '';
-    const hotCmt = hotCommentHTML(item);
     const tgCmt = tg.comments_total || (tg.comments || []).length || 0;
     const tgReplyBtn = `<button type="button" class="act-btn act-reply" data-open-comments aria-label="${tgCmt ? `评论 ${esc(fmtN(tgCmt))} 条` : '查看评论'}">${ICO.reply}${tgCmt ? `<span>${esc(fmtN(tgCmt))}</span>` : ''}</button>`;
     const extraReplyBtn = !telegram && !hasMetric(m.reply) && ((b.comments || []).length || b.hot_comment)
       ? `<button type="button" class="act-btn act-reply" data-open-comments aria-label="查看评论">${ICO.reply}${(b.comments || []).length ? `<span>${esc(fmtN(b.comments.length))}</span>` : ''}</button>`
       : '';
-    // 没有任何互动数的短帖不硬撑整行空白：改成 30px 紧凑尾行
-    const slim = !telegram && !metrics && !extraReplyBtn;
-    const actBar = `<div class="act-bar${slim ? ' slim' : ''}">${telegram ? `<div class="act-group-l">${tgReplyBtn}</div>` : `<div class="act-group-l">${metrics}${extraReplyBtn}</div>`}${cardActionButtonsHTML()}</div>`;
+
+    // 形态 3：视频卡（16:9 缩略图 + 右下角 duration_ms 时长角标，不显示阅读时长）
+    if (cardKind === 'video') {
+      const vidMedia = media.length
+        ? media.map((itM, idx) => idx === 0 && !itM.preview_url && item.image && item.image.url ? {...itM, preview_url: item.image.url} : itM)
+        : (item.image && item.image.url ? [{type: b.platform === 'youtube' ? 'youtube' : 'video', url: item.url || item.image.url, preview_url: item.image.url, duration_ms: item.duration_ms}] : []);
+      const vidGrid = vidMedia.length ? mediaGrid(vidMedia, item.url, {duration_ms: item.duration_ms})
+        : (() => {
+            const dur = fmtDur(item.duration_ms);
+            const safeUrl = safeHttpUrl(item.url);
+            return `<div class="media-grid n1"><div class="cell is-vid is-broken"><div class="media-fallback"><span>缩略图暂不可用</span>${safeUrl ? `<a href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer">打开原视频 ↗</a>` : ''}</div>${dur ? `<span class="vid-dur">${esc(dur)}</span>` : ''}</div></div>`;
+          })();
+      const vidTitle = title || text || NO_SUMMARY;
+      const vidFootLeft = telegram ? `${tgReplyBtn}${tgInlineSummaryHTML(item)}` : `${metrics}${extraReplyBtn}`;
+      const actBar = `<div class="act-bar${vidFootLeft ? '' : ' slim'}"><div class="act-group-l">${vidFootLeft}</div>${cardActionButtonsHTML()}</div>`;
+      return `<article class="tweet brow brow-video" data-id="${esc(item.id)}" data-card-kind="video"${platKey ? ` data-ch="${esc(platKey)}"` : ''}>${face}<div class="b-main">${whoRow}<div class="bl-video-layout"><div class="bl-video-thumb">${vidGrid}</div><div class="bl-video-meta"><h3 class="b-title">${link(vidTitle)}</h3>${title && text ? `<p class="b-sum">${esc(text.slice(0, 160))}</p>` : ''}</div></div>${actBar}</div></article>`;
+    }
+
+    // 形态 2：长文卡（标题 2 行 + 摘要 2 行 + 右侧 72×72 封面 + 阅读时长）
+    if (cardKind === 'longform') {
+      const coverUrl = (item.image && item.image.url) || firstMediaImageUrl(media) || '';
+      const coverHtml = coverUrl ? `<div class="thumb bl-cover-72"><img src="${esc(coverUrl)}" alt="" loading="lazy" decoding="async" data-zoom="${esc(coverUrl)}"></div>` : '';
+      const stats = readingStats(item, d);
+      const readTimeHtml = stats.minutes > 0 ? `<span class="bl-read-time">约 ${stats.minutes} 分钟</span>` : '';
+      const mainTitle = title || text || NO_SUMMARY;
+      const sumText = title && text ? `<p class="b-sum">${esc(text.slice(0, 220))}</p>` : '';
+      const quote = refsHTML(item, true);
+      const lfLeft = telegram ? `${readTimeHtml}${tgReplyBtn}${tgInlineSummaryHTML(item)}` : `${readTimeHtml}${metrics}${extraReplyBtn}`;
+      const actBar = `<div class="act-bar${lfLeft ? '' : ' slim'}"><div class="act-group-l">${lfLeft}</div>${cardActionButtonsHTML()}</div>`;
+      return `<article class="tweet brow brow-longform${coverHtml ? '' : ' noimg'}${breathe ? ' breathing-card' : ''}${telegram ? ' tg-post' : ''}" data-id="${esc(item.id)}" data-card-kind="longform"${platKey ? ` data-ch="${esc(platKey)}"` : ''}>${face}<div class="b-main">${whoRow}<div class="bl-content bl-longform-body"><div><h3 class="b-title">${link(mainTitle)}</h3>${sumText}</div>${coverHtml}</div>${quote}${actBar}</div></article>`;
+    }
+
+    // 形态 1：动态卡（精简 1 行灰字互动，取消 3 层堆叠尾巴，目标 120–160px）
+    const longBody = breathe && Array.from(text).length > 140;
+    const bodyExpand = longBody ? '<button type="button" class="body-expand" data-body-expand aria-expanded="false">展开全文</button>' : '';
+    const main = (telegram && isBareForward(item)) || bareBloggerFwd ? `<div class="fwd-tag">${link('转发')}</div>` : title
+      ? `<h3 class="b-title">${link(title)}</h3>${text ? `<p class="b-sum">${esc(longBody ? text : text.slice(0, 300))}</p>${bodyExpand}` : ''}`
+      : text ? `<p class="b-text">${link(longBody ? text : text.slice(0, 400))}</p>${bodyExpand}`
+      : (b.quote || b.reply_to ? '' : `<p class="b-text">${link(NO_SUMMARY)}</p>`);
+    const cover = telegram && breathe && item.image?.url ? [{type: 'image', ...item.image}] : [];
+    const grid = mediaGrid(media?.length ? media : cover, item.url);
+    const hasQuoteMedia = !!(b.quote && Array.isArray(b.quote.media) && b.quote.media.length);
+    const th = (grid || hasQuoteMedia) ? '' : postThumbHTML(item);
+    const quote = refsHTML(item, true);
     const videoNote = tg.video_unavailable ? '<span class="bl-video-note">视频 · 前往电报观看</span>' : '';
-    const label = (telegram || platformName) && bloggerPlatformLabel(b.platform, platformName);
-    const source = [esc(label), previewSource(item, b)].filter(Boolean).join(' · ');
-    const when = postTime(item.published_at, fmtWhen);
-    return `<article class="tweet brow${th || grid || hasQuoteMedia ? '' : ' noimg'}${breathe ? ' breathing-card' : ''}${telegram ? ' tg-post' : ''}" data-id="${esc(item.id)}"${platKey ? ` data-ch="${esc(platKey)}"` : ''}>${face}<div class="b-main">
-      <div class="bl-who"><div class="bl-who-l"><span class="bl-who-name">${who}${b.verified ? `<span class="blue" title="认证">${ICO.check}</span>` : ''}</span>${source ? `<span class="bl-platform">${source}</span>` : ''}</div><div class="bl-who-r">${headMt}${when ? `<time datetime="${esc(item.published_at)}">${esc(when)}</time>` : ''}<button type="button" class="bl-more" data-bl-menu aria-label="帖子菜单">${icon('more')}</button></div></div>
-      <div class="bl-content"><div>${main}</div>${th}</div>${grid}${videoNote}${quote}${tgStats}${hotCmt}${actBar}</div></article>`;
+    const tgInline = telegram ? tgInlineSummaryHTML(item) : '';
+    const slim = !telegram && !metrics && !extraReplyBtn;
+    const actBar = `<div class="act-bar${slim ? ' slim' : ''}">${telegram ? `<div class="act-group-l">${tgReplyBtn}${tgInline}</div>` : `<div class="act-group-l">${metrics}${extraReplyBtn}</div>`}${cardActionButtonsHTML()}</div>`;
+    return `<article class="tweet brow brow-feed${th || grid || hasQuoteMedia ? '' : ' noimg'}${breathe ? ' breathing-card' : ''}${telegram ? ' tg-post' : ''}" data-id="${esc(item.id)}" data-card-kind="feed"${shortPost ? ' data-short-post="1" aria-expanded="false"' : ''}${platKey ? ` data-ch="${esc(platKey)}"` : ''}>${face}<div class="b-main">${whoRow}<div class="bl-content"><div>${main}</div>${th}</div>${grid}${videoNote}${quote}${actBar}</div></article>`;
+  }
+  /** 短帖原地展开面板（详情解耦）：原地展示全文链接化正文、原文切换、电报统计、评论与收起/原帖入口，不进整页书页阅读器。 */
+  function postInlineDetailHTML(item, opts = {}) {
+    const b = item.blogger || {};
+    const telegram = b.platform === 'telegram';
+    const d = display(item);
+    const raw = String(d.body || d.summary || (!d.bodyPending && !d.held ? (item.body || item.summary || '') : '')).trim();
+    const split = splitTitleText(d.title, raw, b.platform);
+    const fullText = [split.title, split.text].filter(Boolean).join('\n');
+    const bodyHtml = fullText ? `<div class="bl-inline-body t-body">${linkify(fullText)}</div>` : '';
+    const origHtml = detailOriginalHTML(item, d);
+    const chainHtml = forwardChainHTML(b);
+    const tgStats = telegram ? tgStatsHTML(item, true) : '';
+    const hotCmt = hotCommentHTML(item);
+    const cmts = telegram ? (opts.comments || '') : xCommentsHTML(item, true);
+    const cmtBlock = cmts || hotCmt || '';
+    const safeUrl = safeHttpUrl(item && item.url);
+    const origLink = safeUrl ? `<a class="bl-inline-origin" href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer">${telegram ? '在电报查看 ↗' : '打开原帖 ↗'}</a>` : '';
+    const foot = `<div class="bl-inline-foot"><button type="button" class="bl-inline-collapse" data-inline-collapse>收起</button>${origLink}</div>`;
+    return `<div class="bl-inline-detail" data-inline-detail>${bodyHtml}${origHtml}${chainHtml}${tgStats}${cmtBlock}${foot}</div>`;
   }
   function isPlayableMedia(m) {
     return !!(m && (m.type === 'video' || m.type === 'gif' || m.type === 'youtube') && m.url);
@@ -1567,12 +1779,14 @@
     const displayBlocks = blocks.length ? prepareDisplayBlocks(blocks, {title: d.title, summary: d.summary}) : [];
     const blocksMarkup = displayBlocks.length ? blocksHTML(displayBlocks, true) : '';
     const raw = (blocksMarkup || bareFwd) ? '' : String(d.body || d.summary || (!d.bodyPending && !d.held ? (item.body || item.summary || '') : '')).trim();
-    const {title, text} = splitTitleText(d.title, raw, b.platform);
+    const split = splitTitleText(d.title, raw, b.platform);
+    const {title, text} = blocksMarkup ? split : guardLongPostTitle(split.title, split.text, b.platform);
     const refs = refsHTML(item);
     const media = detailMediaHTML(item, blocks);
     const name = bloggerName(item);
     const pt = postTime(item.published_at, fmtFull);
-    const stats = pt ? readingStats(item, d) : {chars: 0, minutes: 0, text: ''};
+    const hideStats = isVideoPost(item) || isShortBloggerPost(item);
+    const stats = pt && !hideStats ? readingStats(item, d) : {chars: 0, minutes: 0, text: ''};
     const meta = [esc(bloggerPlatformLabel(b.platform, opts.platformName)), atHandle(b.platform, b.handle), esc(pt), stats.text ? esc(stats.text) : ''].filter(Boolean).join(' · ');
     const badges = `${d.translated ? `<span class="tag mt-badge" title="${esc(d.label)}">译</span>` : ''}${item.highlight ? '<span class="mt-badge hlb">今日重点</span>' : ''}`;
     const head = `<div class="hd">${avatar(b.avatar, 'av', name || '?')}<div class="d-who"><div class="nm">${esc(name)} ${b.verified ? `<span class="blue" title="认证">${ICO.check}</span>` : ''}</div><div class="meta">${meta}</div></div>${badges}</div>`;
@@ -2393,6 +2607,7 @@
   }
   function readingStats(item, d) {
     if (!item || typeof item !== 'object') return {chars: 0, minutes: 0, text: ''};
+    if (isVideoPost(item)) return {chars: 0, minutes: 0, text: ''};
     const disp = d || display(item);
     const pending = disp.bodyPending && !(disp.blocks && disp.blocks.length);
     const blocks = articleBlocks(item, disp);
@@ -2698,7 +2913,10 @@
       if (!it || !it.id || seenList.has(it.id)) continue;
       const disp = display(it);
       if (disp.held) continue;
-      const title = String(disp.title || it.title || disp.summary || '').trim();
+      const rawTitle = String(disp.title || it.title || disp.summary || '').trim();
+      const plat = it.blogger && it.blogger.platform;
+      const guarded = guardLongPostTitle(rawTitle, '', plat);
+      const title = guarded.title || rawTitle;
       if (!title) continue;
       seenList.add(it.id);
       listOut.push({
@@ -2797,7 +3015,7 @@
 
   const Lib = {TZ, NO_SUMMARY, NO_BODY, BODY_PENDING, HOT_FAIL, esc, beijingDate, fmtTime, fmtListTime, fmtWhen, fmtFull, dayLabel, fmtDay, fmtRefreshed, fmtN, display, articleBlocks, isWebNews, DEFAULT_WEB_SOURCES, setWebSources, getWebSources, setSourceGroups, sourceGroupOf, channelGroupsOf, activeChannelGroup, channelPagePath, normalizeCodeLang, preBlockHTML, thumbOk, coverOk, tinyImage, imageSize, rememberImageSize, sourceTone, excerpt, setSourcePlatforms,
     CHANNEL_ICONS, channelIconKey, channelIcon, PLATFORM_ICONS, platformKey, platformIcon, SHUHEI_CHARS, shuheiOk, shClass, ICON_PATHS, avatarTone,
-    tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, isBloggerForward, postQuote, refsHTML, linkify, safeHttpUrl, strictHttpUrl, PREVIEW_BLOGS, isPreviewBlog, isPreviewOnlyPost, splitTitleText, forwardChainHTML, bloggerName, bloggerFaceHTML, platformStaleNote, postDetailHTML, blocksHTML, prepareDisplayBlocks, prepareDisplayParagraphs, renderDisplayParagraphs, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, BLOGGER_PLATFORM_ORDER, orderBloggerPlatforms, bloggerPlatformLabel, channelName, emptyStateHTML, endHintHTML, LIST_END, comparePosts, xCommentsHTML, hotCommentHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry, canonicalImageKey, hasImageInBlocks, firstDetailImageUrl, postDetailMediaPlan, newsDetailMediaPlan, filterBlogDetailMedia, isPrefetchableImageUrl, visibleLength, TOC_MIN_CHARS, TOC_MIN_HEADINGS, buildTocEntries, calcTocScrollTop, resolveActiveTocIndex,
+    tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, isBloggerForward, postQuote, refsHTML, linkify, safeHttpUrl, strictHttpUrl, PREVIEW_BLOGS, isPreviewBlog, isPreviewOnlyPost, splitTitleText, guardLongPostTitle, MAX_SAFE_TITLE_CHARS, SHORT_POST_MAX_CHARS, POST_DEDUP_WINDOW_MS, isVideoPost, bloggerCardKind, isShortBloggerPost, bloggerDedupSignature, createBloggerDedupState, isDuplicateBloggerPost, dedupeBloggerPosts, formatListStat, postInlineDetailHTML, forwardChainHTML, bloggerName, bloggerFaceHTML, platformStaleNote, postDetailHTML, blocksHTML, prepareDisplayBlocks, prepareDisplayParagraphs, renderDisplayParagraphs, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, BLOGGER_PLATFORM_ORDER, orderBloggerPlatforms, bloggerPlatformLabel, channelName, emptyStateHTML, endHintHTML, LIST_END, comparePosts, xCommentsHTML, hotCommentHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry, canonicalImageKey, hasImageInBlocks, firstDetailImageUrl, postDetailMediaPlan, newsDetailMediaPlan, filterBlogDetailMedia, isPrefetchableImageUrl, visibleLength, TOC_MIN_CHARS, TOC_MIN_HEADINGS, buildTocEntries, calcTocScrollTop, resolveActiveTocIndex,
     READ_POS_KEY, READ_POS_MAX_ENTRIES, READ_POS_DONE_RATIO, READ_POS_DONE_MARGIN_PX, READ_POS_TOP_THRESHOLD_PX, READ_POS_MIN_OVERFLOW_PX, READ_POS_MAX_OFFSET_ABS, evaluateReadProgress, sanitizeReadPosEntry, parseReadPosMap, serializeReadPosMap, upsertReadPos, deleteReadPos, findFirstVisibleBlockAnchor, calcRestoreScrollTop,
     RECENT_KEY, RECENT_MAX_ENTRIES, RECENT_TITLE_MAX, isValidRecentId, isRecentEligible, recentFallbackTitle, recentTitleOf, buildRecentRecord, sanitizeRecentEntry, normalizeRecentList, parseRecentList, serializeRecentList, upsertRecentList, removeRecentItem, clearRecentList, loadRecent, recordRecent, deleteRecent, clearRecent,
     BEIJING_OFFSET_MS, SEARCH_CHANNEL_SCOPES, SEARCH_PLATFORM_SCOPES, SEARCH_DATE_OPTIONS, inferPostPlatform, searchScopeOf, parseUtcMs, beijingDateKey, shiftBeijingDateKey, beijingDateRangeBounds, matchesBeijingDateRange,

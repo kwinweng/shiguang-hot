@@ -391,6 +391,7 @@ class ReadingPrB1BrowserTests(unittest.TestCase):
         # 2a. 3 重叠 + 1 独有宽图（900×300，比例 3:1）-> 退化单图 cover，保持 3:1 不裁切成 1:1
         page.locator('#blRows .b-title', has_text='博客部分重叠（剩 1 张）').click()
         page.wait_for_selector('#articleView.on #articleBody img.art-cover')
+        page.wait_for_function("() => { const img = document.querySelector('#articleBody img.art-cover'); return Boolean(img && img.complete && img.naturalWidth > 0); }")
         cover_info = page.evaluate('''() => {
           const body = document.querySelector('#articleBody');
           const cover = body.querySelector('img.art-cover');

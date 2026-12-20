@@ -54,13 +54,16 @@ test('PR-2 评论触发入口与 1B-2 热评高亮条契约：显式热评展示
     },
   };
   const rowHot = L.postRowHTML(weiboHot, '微博');
-  assert.match(rowHot, /class="hot-cmt" data-open-comments/);
-  assert.match(rowHot, /<span class="hc-tag">热评<\/span>/);
-  assert.match(rowHot, /知微见著/);
-  assert.match(rowHot, /186 赞/);
-  assert.match(rowHot, /原帖 48 条评论/);
+  // v2.1 动态卡列表收口为 1 行灰字互动（取消 3 层堆叠尾巴）；热评条在 hotCommentHTML 纯函数与原地展开/评论抽屉中保留
+  assert.doesNotMatch(rowHot, /class="hot-cmt"/);
   assert.match(rowHot, /data-metric="reply"[^>]*data-open-comments/);
   assert.match(rowHot, /data-metric="like"[^>]*aria-pressed="false"/);
+  const hotBar = L.hotCommentHTML(weiboHot);
+  assert.match(hotBar, /class="hot-cmt" data-open-comments/);
+  assert.match(hotBar, /<span class="hc-tag">热评<\/span>/);
+  assert.match(hotBar, /知微见著/);
+  assert.match(hotBar, /186 赞/);
+  assert.match(hotBar, /原帖 48 条评论/);
 
   // 普通非 is_hot 评论不在列表卡泄出热评条，遵守既有推文列表契约
   const plainX = {

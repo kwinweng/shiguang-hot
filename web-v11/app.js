@@ -394,8 +394,16 @@
     {id: 'youtube', name: '油管'},
     {id: 'blog', name: '博客'},
   ];
-  function isWideWorkbench() { return window.innerWidth >= 768; }
-  function isDesktopWorkbench() { return window.innerWidth >= 1024; }
+  function isPhoneLandscape() {
+    return Boolean(window.matchMedia && matchMedia('(orientation: landscape) and (max-height: 520px)').matches);
+  }
+  function isTouchDevice() {
+    const coarse = Boolean(window.matchMedia && (matchMedia('(pointer: coarse)').matches || matchMedia('(hover: none)').matches));
+    const fine = Boolean(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches);
+    return coarse || (!fine && typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0);
+  }
+  function isWideWorkbench() { return window.innerWidth >= 768 || isPhoneLandscape(); }
+  function isDesktopWorkbench() { return window.innerWidth >= 1024 && !isPhoneLandscape(); }
   const LINE_HEIGHT_MAP = {compact: '1.6', normal: '1.85', loose: '2.05'};
   const COL_WIDTH_MAP = {narrow: '580px', normal: '680px', wide: '780px'};
   const loadedReader = L.loadReaderPrefs();
@@ -944,29 +952,98 @@
       renderReaderGuide();
     }
   }
+  function bloggerViewTotal(curItems) {
+    const loaded = Array.isArray(curItems) ? curItems.length : 0;
+    if (person) {
+      const accTotal = Number(blFeed?.account?.total);
+      return Number.isInteger(accTotal) && accTotal > loaded ? accTotal : loaded;
+    }
+    const metaTotal = bloggerPlatformUnreadStats(plat).total;
+    return Math.max(loaded, metaTotal);
+  }
   function renderReaderGuide() {
     const listEl = $('#readerGuideList');
     if (!listEl) return;
-    const greet = L.readerGreeting(ctx.now);
+    const v = currentView();
+    const phoneLand = isPhoneLandscape();
+    const emptyEl = $('#readerEmpty');
+    if (emptyEl) {
+      emptyEl.dataset.emptyMode = v === 'blogger' ? 'blogger' : 'channels';
+      emptyEl.dataset.phoneLandscape = phoneLand ? '1' : '0';
+    }
+    const curItems = currentViewItems();
     const titleEl = $('#readerEmptyTitle');
-    if (titleEl) titleEl.textContent = greet.heading;
     const descEl = $('#readerEmptyDesc');
+    const headingEl = $('#readerGuideHeading');
+    const metaEl = $('#readerGuideMeta');
+    const startBtn = $('#btnStartReading');
+    const digestHead = emptyEl?.querySelector('.digest-head');
+
+    if (v === 'blogger' || phoneLand) {
+      if (titleEl) titleEl.textContent = v === 'blogger' ? '挑选一篇开始阅读' : L.readerGreeting(ctx.now).heading;
+      if (descEl) descEl.textContent = v === 'blogger'
+        ? '短帖点击即可原地展开全文与评论，长文与视频会在这里打开。'
+        : '从左侧挑一篇，正文会在这里排成书页。';
+      if (phoneLand) {
+        if (digestHead) digestHead.hidden = true;
+        listEl.hidden = true;
+        listEl.innerHTML = '';
+        listEl.dataset.guideSource = 'landscape';
+        if (startBtn) startBtn.hidden = true;
+        if (metaEl) metaEl.textContent = '';
+        return;
+      }
+      if (digestHead) digestHead.hidden = false;
+      listEl.hidden = false;
+      const preferred = curItems.filter(it => it && !L.isShortBloggerPost(it));
+      const fallback = preferred.length ? preferred : curItems;
+      const guide = L.selectGuideItems({briefDoc: null, briefIndex: null, fallbackItems: fallback, max: 5});
+      if (headingEl) headingEl.textContent = '博主精选';
+      if (metaEl) {
+        const curUnread = curItems.reduce((n, it) => n + (it && it.id && !readSet.has(it.id) ? 1 : 0), 0);
+        metaEl.textContent = curItems.length
+          ? L.formatListStat({loaded: curItems.length, total: bloggerViewTotal(curItems), unread: curUnread, paginate: true})
+          : '';
+      }
+      if (startBtn) startBtn.hidden = guide.items.length === 0;
+      if (!guide.items.length) {
+        listEl.innerHTML = '<p class="digest-empty">当前筛选暂无可打开的长文或视频，点击左侧短帖即可原地展开。</p>';
+        listEl.dataset.guideSource = 'empty';
+        return;
+      }
+      listEl.dataset.guideSource = 'blogger';
+      listEl.innerHTML = guide.items.map(it => {
+        const isRead = readSet.has(it.id);
+        const when = it.published_at ? L.fmtWhen(it.published_at, ctx.now) : '';
+        const metaText = [it.source, when].filter(Boolean).join(' · ');
+        return `<button type="button" class="digest-row${isRead ? ' read' : ' unread'}" role="listitem" data-guide-id="${L.esc(it.id)}"${it.url ? ` data-guide-url="${L.esc(it.url)}"` : ''}>
+          <div class="dg-main">
+            <div class="dg-meta"><span class="dg-dot" aria-hidden="true"></span><span>${L.esc(metaText)}</span></div>
+            <div class="dg-ttl">${L.esc(it.title)}</div>
+          </div>
+          ${L.icon('arrowRight', '', 'dg-arr')}
+        </button>`;
+      }).join('');
+      return;
+    }
+
+    if (digestHead) digestHead.hidden = false;
+    listEl.hidden = false;
+    const greet = L.readerGreeting(ctx.now);
+    if (titleEl) titleEl.textContent = greet.heading;
     if (descEl) descEl.textContent = greet.sub;
 
-    const curItems = currentViewItems();
     const fallback = curItems.length ? curItems : (channels()[0] && ch[channels()[0].slug]?.list) || [...items.values()];
     const guide = L.selectGuideItems({briefDoc: guideBriefDoc, briefIndex: guideBriefIndex, fallbackItems: fallback, max: 5});
-    const headingEl = $('#readerGuideHeading');
     if (headingEl) headingEl.textContent = guide.source === 'brief' ? '今日简报导读' : '今日导读';
 
-    const metaEl = $('#readerGuideMeta');
     if (metaEl) {
       const dateStr = guide.date ? guide.date.slice(5).replace('-', '月') + '日' : (typeof meta?.today === 'string' ? meta.today.slice(5).replace('-', '月') + '日' : '');
       const curUnread = curItems.reduce((n, it) => n + (it && it.id && !readSet.has(it.id) ? 1 : 0), 0);
-      const statStr = curItems.length ? `共 ${curItems.length} 篇 · ${curUnread} 未读` : '';
+      const chMetaTotal = chTotal(channels()[curCh]) || 0;
+      const statStr = curItems.length ? L.formatListStat({loaded: curItems.length, total: chMetaTotal, unread: curUnread, paginate: chMetaTotal > curItems.length}) : '';
       metaEl.textContent = [dateStr, statStr].filter(Boolean).join(' · ');
     }
-    const startBtn = $('#btnStartReading');
     if (startBtn) startBtn.hidden = guide.items.length === 0 && curItems.length === 0;
 
     if (!guide.items.length) {
@@ -1284,8 +1361,15 @@
     if (unreadNumEl) unreadNumEl.textContent = String(curUnread);
     const statEl = $('#listStat');
     if (statEl) {
-      if (v === 'channels' || v === 'blogger') {
-        statEl.textContent = curItems.length ? `共 ${curItems.length} 篇 · ${curUnread} 未读` : '';
+      if (v === 'blogger') {
+        statEl.textContent = curItems.length
+          ? L.formatListStat({loaded: curItems.length, total: bloggerViewTotal(curItems), unread: curUnread, paginate: true})
+          : '';
+      } else if (v === 'channels') {
+        const chMetaTotal = chTotal(channels()[curCh]) || 0;
+        statEl.textContent = curItems.length
+          ? L.formatListStat({loaded: curItems.length, total: chMetaTotal, unread: curUnread, paginate: chMetaTotal > curItems.length})
+          : '';
       } else if (v === 'favorites') {
         statEl.textContent = favCount ? `共 ${favCount} 篇收藏` : '';
       } else {
@@ -1834,6 +1918,41 @@
     img.closest('.thumb').classList.toggle('tiny', L.tinyImage({url, width: img.naturalWidth, height: img.naturalHeight}));
     promoteRow(row);
   }
+  function markMediaCellBroken(cell, img) {
+    if (!cell || !img || cell.classList.contains('is-broken')) return;
+    cell.classList.add('is-broken');
+    cell.classList.remove('is-loaded');
+    img.hidden = true;
+    const isVid = cell.classList.contains('is-vid');
+    const retries = Number(cell.dataset.mediaRetries || 0);
+    const origin = L.safeHttpUrl(cell.closest('[data-origin]')?.dataset.origin || '');
+    const msg = isVid ? '缩略图加载失败' : '图片暂未加载出来';
+    const retryBtn = retries < 2 ? '<button type="button" class="media-retry" data-media-retry>重试</button>' : '';
+    const openLink = origin ? `<a class="media-open" href="${L.esc(origin)}" target="_blank" rel="noopener noreferrer">${isVid ? '打开原视频 ↗' : '打开原帖 ↗'}</a>` : '';
+    let fb = cell.querySelector('.media-fallback');
+    if (!fb) {
+      fb = document.createElement('div');
+      fb.className = 'media-fallback';
+      cell.appendChild(fb);
+    }
+    fb.innerHTML = `<span class="media-fb-msg">${L.esc(msg)}</span><span class="media-fb-acts">${retryBtn}${openLink}</span>`;
+  }
+  function retryMediaCell(cell) {
+    if (!cell) return;
+    const img = cell.querySelector('img');
+    if (!img) return;
+    const retries = Number(cell.dataset.mediaRetries || 0);
+    if (retries >= 2) return;
+    const origSrc = img.dataset.origSrc || img.getAttribute('src') || '';
+    if (!origSrc) return;
+    img.dataset.origSrc = origSrc;
+    cell.dataset.mediaRetries = String(retries + 1);
+    cell.classList.remove('is-broken');
+    cell.querySelector('.media-fallback')?.remove();
+    img.hidden = false;
+    img.src = '';
+    img.src = origSrc;
+  }
   function fixBrokenThumbs(scope) {
     $$('.feed-row .thumb img, .brow .thumb img', scope).forEach(img => {
       if (img._bound) return; img._bound = true;
@@ -1841,11 +1960,21 @@
       else img.addEventListener('load', () => thumbLoaded(img), {once: true});
       img.addEventListener('error', () => { const row = img.closest('.feed-row, .brow'), th = img.closest('.thumb'); if (th) th.remove(); if (row) { row.classList.add('noimg'); row.classList.remove('cover'); } }, {once: true});
     });
-    $$('.media-grid.n1 .cell:not(.is-vid) img', scope).forEach(img => {
-      if (img._wideBound) return; img._wideBound = true;
-      const checkWide = () => { if (img.naturalHeight > 0 && img.naturalWidth / img.naturalHeight >= 2.2) img.classList.add('is-wide-banner'); };
-      if (img.complete && img.naturalWidth) checkWide();
-      else img.addEventListener('load', checkWide, {once: true});
+    $$('.media-grid .cell img', scope).forEach(img => {
+      if (img._gridBound) return; img._gridBound = true;
+      const cell = img.closest('.cell');
+      if (!cell) return;
+      const isSingleImg = Boolean(cell.closest('.media-grid.n1')) && !cell.classList.contains('is-vid');
+      const onLoaded = () => {
+        cell.classList.add('is-loaded');
+        cell.classList.remove('is-broken');
+        cell.querySelector('.media-fallback')?.remove();
+        img.hidden = false;
+        if (isSingleImg && img.naturalHeight > 0 && img.naturalWidth / img.naturalHeight >= 2.2) img.classList.add('is-wide-banner');
+      };
+      if (img.complete && img.naturalWidth > 0) onLoaded();
+      img.addEventListener('load', onLoaded);
+      img.addEventListener('error', () => markMediaCellBroken(cell, img));
     });
   }
   async function loadMore(slug, group = activeGroupOf(slug)) {
@@ -1918,7 +2047,8 @@
   function platIcon(p) { return L.platformIcon(p.id, 20, 'tile', 'plat-ico'); }
   function platOf(id) { return bloggers?.platforms.find(p => p.id === id); }
   function bloggerFilters() {
-    return [{id: 'all', name: '全部'}, ...(bloggers?.platforms || []).map(p => ({...p, name: L.bloggerPlatformLabel(p.id, p.name)}))];
+    const ordered = L.orderBloggerPlatforms(bloggers?.platforms || []);
+    return [{id: 'all', name: '全部'}, ...ordered.map(p => ({...p, name: L.bloggerPlatformLabel(p.id, p.name)}))];
   }
   function emptyText(p, acc) {
     const last = (x) => x && x.last_ok_at ? `上次成功抓取：${L.fmtTime(x.last_ok_at)}。` : '还没有成功抓取过。';
@@ -1946,7 +2076,7 @@
       const streams = platforms.filter(x => account ? account.total : x.count).map(x => ({
         plat: x.id, key: account?.key || 'all', page: 0, pages: 1, queue: [],
       }));
-      bloggerFeeds.set(key, {streams, rows: [], seen: new Set(), account, person, loading: false, error: false});
+      bloggerFeeds.set(key, {streams, rows: [], seen: new Set(), dedup: L.createBloggerDedupState(), account, person, loading: false, error: false});
     }
     return bloggerFeeds.get(key);
   }
@@ -1978,9 +2108,10 @@
   }
   function appendBlRows(rows) {
     const box = $('#blRows');
+    const hidePlatform = plat !== 'all';
     for (let i = 0; i < rows.length; i += BL_BATCH) {
       const batch = remember(rows.slice(i, i + BL_BATCH));
-      box.insertAdjacentHTML('beforeend', chunkHTML(batch.map(it => L.postRowHTML(it, platOf(it.blogger.platform)?.name))));
+      box.insertAdjacentHTML('beforeend', chunkHTML(batch.map(it => L.postRowHTML(it, platOf(it.blogger.platform)?.name, {hidePlatform}))));
       const chunk = box.lastElementChild;
       fixBrokenThumbs(chunk); markRead(chunk); syncCardFavs(chunk);
     }
@@ -2073,6 +2204,7 @@
         const it = next.queue.shift();
         if (feed.seen.has(it.id)) continue;
         feed.seen.add(it.id);
+        if (L.isDuplicateBloggerPost(it, feed.dedup)) continue;
         fresh.push(it);
       }
     } finally {
@@ -2777,7 +2909,8 @@
     btn.id = 'artNextCard';
     btn.dataset.nav = '1';
     btn.setAttribute('aria-label', `下一篇：${title}`);
-    btn.innerHTML = `<div class="nc-main"><div class="nc-kicker"><span>下一篇</span>${source ? `<span>·</span><span>${L.esc(source)}</span>` : ''}</div><div class="nc-title">${L.esc(title)}</div></div><span class="nc-kbd"><kbd>J</kbd><span>连读</span></span>`;
+    const kbdHint = isTouchDevice() ? '' : '<span class="nc-kbd"><kbd>J</kbd><span>连读</span></span>';
+    btn.innerHTML = `<div class="nc-main"><div class="nc-kicker"><span>下一篇</span>${source ? `<span>·</span><span>${L.esc(source)}</span>` : ''}</div><div class="nc-title">${L.esc(title)}</div></div>${kbdHint}`;
     body.appendChild(btn);
   }
   function syncDockVisibility() {
@@ -4515,12 +4648,49 @@
     view.addEventListener('touchcancel', () => { zoom.start = null; if (zoom.scale <= 1) { zoom.tx = 0; zoom.ty = 0; zoomPaint(); } });
   }
 
+  function toggleInlinePostExpand(card, it, force) {
+    if (!card) return;
+    const expanded = card.classList.contains('is-inline-expanded');
+    const next = typeof force === 'boolean' ? force : !expanded;
+    if (!next) {
+      card.classList.remove('is-inline-expanded');
+      card.setAttribute('aria-expanded', 'false');
+      card.querySelector('[data-inline-detail]')?.remove();
+      return;
+    }
+    if (!it) return;
+    const main = card.querySelector('.b-main') || card;
+    if (!card.querySelector('[data-inline-detail]')) {
+      const actBar = main.querySelector('.act-bar');
+      const html = L.postInlineDetailHTML(it, {comments: commentsHTML(it)});
+      if (actBar) actBar.insertAdjacentHTML('beforebegin', html);
+      else main.insertAdjacentHTML('beforeend', html);
+    }
+    card.classList.add('is-inline-expanded');
+    card.setAttribute('aria-expanded', 'true');
+    setRead(it.id);
+    saveRecentItem(it);
+  }
   /* ---------- 事件 ---------- */
   function onClick(e) {
     const t = e.target;
     if (performance.now() < suppressClickUntil) { e.preventDefault(); e.stopPropagation(); return; }
+    const mediaRetry = t.closest('[data-media-retry]');
+    if (mediaRetry) {
+      e.preventDefault();
+      e.stopPropagation();
+      retryMediaCell(mediaRetry.closest('.cell'));
+      return;
+    }
+    const inlineCollapse = t.closest('[data-inline-collapse]');
+    if (inlineCollapse) {
+      e.preventDefault();
+      e.stopPropagation();
+      toggleInlinePostExpand(inlineCollapse.closest('.tweet.brow'), null, false);
+      return;
+    }
     // A2：列表大图点了进详情（详情里的图再点放大），只有右侧小图和阅读器内容图点了直接放大；链接/按钮/头像/破图占位不触发灯箱
-    const zhit = (t.closest('.feed-row.cover') || t.closest('.img-fallback, [data-img-retry]') || t.closest('.b-img.is-broken') || t.closest('a, button') || t.closest('.hd, .d-meta, .q-hd, .comment')) ? null : t.closest('img[data-zoom], .art-cover, .b-media img, .ref-media img, .media-grid .cell, .thumb .cell, .post-cover, .feed-row .thumb, .brow .thumb, .b-img');
+    const zhit = (t.closest('.feed-row.cover') || t.closest('.img-fallback, [data-img-retry], .media-fallback, [data-media-retry]') || t.closest('.b-img.is-broken, .cell.is-broken:not(.is-vid)') || t.closest('a, button') || t.closest('.hd, .d-meta, .q-hd, .comment')) ? null : t.closest('img[data-zoom], .art-cover, .b-media img, .ref-media img, .media-grid .cell, .thumb .cell, .post-cover, .feed-row .thumb, .brow .thumb, .b-img');
     if (zhit && !zoom.open) {
       const cell = zhit.closest('[data-media-list] .cell') || (zhit.matches('[data-media-list]') ? zhit.querySelector('.cell') : null);
       const mel = cell && cell.querySelector('[data-media-i]');
@@ -4654,7 +4824,17 @@
     if (blLink && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) e.preventDefault();
     else if (t.closest('a,button')) return;
     const card = t.closest('[data-id]');
-    if (card && !card.closest('#articleBody')) openItem(card.dataset.id, {list: listContext(card)});
+    if (card && !card.closest('#articleBody')) {
+      if (card.closest('#blRows')) {
+        const it = cardItem(card);
+        if (it && L.isShortBloggerPost(it)) {
+          if (t.closest('[data-inline-detail]') && !blLink) return;
+          toggleInlinePostExpand(card, it);
+          return;
+        }
+      }
+      openItem(card.dataset.id, {list: listContext(card)});
+    }
   }
 
   async function boot() {
@@ -4996,6 +5176,7 @@
         if (aaOpen) { const scrim = $('#aaScrim'); if (scrim) scrim.hidden = isWideWorkbench(); }
         applyWorkbenchPrefs();
         syncDockVisibility();
+        renderReaderGuide();
         const ht = $('#hotHost .hot-tabs');
         if (ht) moveTabIndicator(ht, ht.querySelector('.on'), true);
         if (tocState.open) syncTocPanelMaxHeight();

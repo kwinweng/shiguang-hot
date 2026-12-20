@@ -90,13 +90,17 @@ test('1B-2 hotCommentHTML 接通微博带赞热评（无需 is_hot），X 保持
   };
 
   const row = L.postRowHTML(weiboPost, '微博');
-  assert.match(row, /class="hot-cmt" data-open-comments/);
-  assert.match(row, /<span class="hc-tag">热评<\/span>/);
-  assert.match(row, /评论用户1/);
-  assert.match(row, /147 赞/);
-  assert.match(row, /原帖 67 条评论 ›/);
-  assert.match(row, /女鬼直播，在线刷纸火箭/);
-  assert.doesNotMatch(row, /@9000000001/);
+  // v2.1 组合 A+C：动态列表卡取消 3 层尾巴（不堆叠 .hot-cmt），hotCommentHTML 纯函数与短帖原地展开/评论抽屉照常输出热评
+  assert.doesNotMatch(row, /class="hot-cmt"/);
+  assert.match(row, /data-metric="reply"[^>]*data-open-comments/);
+  const hotBar = L.hotCommentHTML(weiboPost);
+  assert.match(hotBar, /class="hot-cmt" data-open-comments/);
+  assert.match(hotBar, /<span class="hc-tag">热评<\/span>/);
+  assert.match(hotBar, /评论用户1/);
+  assert.match(hotBar, /147 赞/);
+  assert.match(hotBar, /原帖 67 条评论 ›/);
+  assert.match(hotBar, /女鬼直播，在线刷纸火箭/);
+  assert.doesNotMatch(hotBar, /@9000000001/);
 
   // 微博 0 赞评论与 X 平台无 is_hot 评论均不出热评高亮条
   const weiboZero = {
