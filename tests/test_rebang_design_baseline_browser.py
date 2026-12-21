@@ -36,9 +36,9 @@ AUDIT = '''() => {
     const b = e.getBoundingClientRect();
     if (b.width < 3 || b.height < 3 || b.bottom < 0 || b.top > innerHeight || b.right < 0 || b.left > innerWidth) continue;
     n++;
-    // D 方案：最小 13px，只有底栏文字和「译」角标允许 11（DESIGN.md 第 3 节）
-    const cs = getComputedStyle(e), size = parseFloat(cs.fontSize), badge = e.matches('.tabbar b, .mt-badge');
-    if (size < (badge ? 11 : 13)) small.push([e.className || e.tagName, size, text.slice(0, 12)]);
+    // v3.0 瑞士锐报：元信息最小 12px，仅底栏标签和「译」角标允许 11px
+    const cs = getComputedStyle(e), size = parseFloat(cs.fontSize), badge = e.matches('.tabbar b, .mt-badge, .src-mark');
+    if (size < (badge ? 11 : 12)) small.push([e.className || e.tagName, size, text.slice(0, 12)]);
     const layers = []; let skip = false;
     for (let x = e; x; x = x.parentElement) { const q = getComputedStyle(x); if (q.backgroundImage !== 'none') skip = true; const p = px(q.backgroundColor); layers.push(p); if (p[3] > .99) break; }
     if (skip || e.closest('.hero, .banner-wrap')) continue;
@@ -175,8 +175,8 @@ class DesignBaselineBrowserTests(unittest.TestCase):
         boxes = rows.evaluate_all('els => els.map(e => { const b = e.getBoundingClientRect(); return [b.height, b.bottom]; })')
         self.assertGreaterEqual(min(h for h, _ in boxes), 44)
         self.assertGreaterEqual(sum(bottom <= 900 for _, bottom in boxes), 12)
-        self.assertEqual(self._css(rows.nth(1).locator('.rk'), 'color'), 'rgb(37, 99, 235)')
-        self.assertNotEqual(self._css(rows.nth(4).locator('.rk'), 'color'), 'rgb(37, 99, 235)')
+        self.assertEqual(self._css(rows.nth(1).locator('.rk'), 'color'), 'rgb(200, 58, 58)')
+        self.assertNotEqual(self._css(rows.nth(4).locator('.rk'), 'color'), 'rgb(200, 58, 58)')
         self.assertTrue(rows.nth(1).locator('.rk').evaluate("e => getComputedStyle(e).fontFamily.startsWith('ShuHei')"))
         with page.expect_popup() as popup:
             rows.nth(1).locator('a').click()
@@ -210,9 +210,8 @@ class DesignBaselineBrowserTests(unittest.TestCase):
                 self.assertEqual(view.locator('.brief-cards').count(), 2, '空主题不留空卡')
                 self.assertEqual(view.locator('.channel-list').count(), 1)
                 for sel in ('.brief-card', '.channel-row'):
-                    self.assertEqual(self._css(view.locator(sel).first, 'borderLeftWidth'), '1px')
-                    self.assertEqual(self._css(view.locator(sel).first, 'borderTopWidth'), '1px')
-                    self.assertEqual(self._css(view.locator(sel).first, 'borderTopLeftRadius'), '12px')
+                    self.assertEqual(self._css(view.locator(sel).first, 'borderBottomWidth'), '1px')
+                    self.assertEqual(self._css(view.locator(sel).first, 'borderTopLeftRadius'), '0px')
                 self.assertTrue(view.locator('.brief-card').nth(2).evaluate('e => e.scrollWidth <= e.clientWidth'))
                 self.assertEqual(view.locator('.brief-action-hint').all_inner_texts(), ['打开原文'])
                 view.locator('.brief-card').first.click()

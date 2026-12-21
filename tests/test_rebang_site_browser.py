@@ -597,14 +597,14 @@ class SiteBrowserTests(unittest.TestCase):
 
     def test_a2_cover_click_opens_article_and_summary_visible(self):
         self.open()
-        row = self.page.locator('.ch-sec[data-ch=current] .feed-row:not(.noimg)').first
+        row = self.page.locator('.ch-sec[data-ch=current] .feed-row:not(.noimg):not(.is-lead):not(.is-grid-card)').first
         row.wait_for()
-        # v2 无重卡流：右侧 56×56 小方图与正文并排，有图行照样显示摘要
+        # v3 瑞士锐报：常规行右侧 72×72 直角小方图与正文并排，有图行照样显示摘要
         box = row.locator('.thumb').bounding_box()
         h3_box = row.locator('h3').bounding_box()
-        self.assertGreater(box['x'], h3_box['x'], 'v2 列表配图统一在右侧 56×56 小方图')
-        self.assertAlmostEqual(box['width'], 56, delta=2)
-        self.assertAlmostEqual(box['height'], 56, delta=2)
+        self.assertGreater(box['x'], h3_box['x'], 'v3 常规列表配图统一在右侧 72×72 小方图')
+        self.assertAlmostEqual(box['width'], 72, delta=2)
+        self.assertAlmostEqual(box['height'], 72, delta=2)
         sum_el = row.locator('.sum')
         self.assertEqual(sum_el.count(), 1, '有图的行照样渲染摘要')
         self.assertTrue(sum_el.is_visible())
@@ -716,13 +716,13 @@ class SiteBrowserTests(unittest.TestCase):
                 page.evaluate("document.querySelectorAll('.banner-wrap').forEach(e => e.remove())")
                 page.wait_for_timeout(400)
                 rows = page.locator('.ch-sec[data-ch=current] .feed-row')
-                # v2 无重卡流：列表统一右侧 56×56 定高小方图，取消 200px 大横图霸屏，慢图加载不造成视口卡片跳动
+                # v3 瑞士锐报：常规行右侧 72×72 定高直角方图，慢图加载不造成视口卡片跳动
                 p1_row0 = page.locator('.ch-sec[data-ch=current] .feed-row[data-id="cna-world:5"]')
                 p1_row2 = page.locator('.ch-sec[data-ch=current] .feed-row[data-id="cna-world:7"]')
-                self.assertNotIn('cover', p1_row0.get_attribute('class').split(), 'v2 不渲染 200px 大横图卡片')
+                self.assertNotIn('cover', p1_row0.get_attribute('class').split(), 'v3 常规行不渲染 200px 大横图卡片')
                 tbox = p1_row0.locator('.thumb').bounding_box()
-                self.assertAlmostEqual(tbox['width'], 56, delta=2)
-                self.assertAlmostEqual(tbox['height'], 56, delta=2)
+                self.assertAlmostEqual(tbox['width'], 72, delta=2)
+                self.assertAlmostEqual(tbox['height'], 72, delta=2)
                 p1_row2.scroll_into_view_if_needed()
                 p1_row2.locator('.thumb.tiny').wait_for(timeout=3000)
                 self.assertIn('tiny', p1_row2.locator('.thumb').get_attribute('class').split())
@@ -2007,15 +2007,15 @@ class SiteBrowserTests(unittest.TestCase):
         self.open_blogger()
         first = self.page.locator('#bloggerList .tweet').first
         first.wait_for()
-        for theme, bg in [('light', 'rgba(255, 255, 255, 0.94)'), ('dark', 'rgba(24, 24, 24, 0.94)')]:
+        for theme, bg in [('light', 'rgb(255, 255, 255)'), ('dark', 'rgb(11, 13, 16)')]:
             self.page.emulate_media(color_scheme=theme)
             self.assertEqual(self.page.locator('#blTopBar').evaluate('e => getComputedStyle(e).backgroundColor'), bg)
             self.assertEqual(self.page.locator('#view-blogger .sub').evaluate('e => [e.clientWidth, e.scrollWidth]'), [390, 390])
-            # 手机端头像进头行（v2.1 动态卡紧凑头像 36px），正文与配图全宽，从头像左缘起排
+            # v3 瑞士锐报：左列 54px 等宽时间轴 + 28px 直角头像，右列正文与配图齐整对齐
             av = first.locator('.bl-avatar').bounding_box()
-            self.assertAlmostEqual(av['width'], 36.0, delta=0.5)
-            self.assertLess(av['y'] + av['height'], first.locator('.bl-content').bounding_box()['y'] + 1)
-            self.assertAlmostEqual(first.locator('.bl-content').bounding_box()['x'], av['x'], delta=1.0)
+            self.assertAlmostEqual(av['width'], 28.0, delta=0.5)
+            self.assertLess(av['x'] + av['width'], first.locator('.bl-content').bounding_box()['x'] + 1)
+            self.assertTrue(first.locator('.bl-tcol .bl-hm').is_visible())
             self.assertTrue(self.page.locator('.tabbar').is_visible())
         # 列表卡只标「译」，不再挂「看原文」；原文对照留在详情页
         self.assertEqual(first.locator('[data-orig]').count(), 0)

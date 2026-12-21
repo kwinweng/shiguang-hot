@@ -32,6 +32,12 @@
     const p = parts(d);
     return `${p.month}月${p.day}日 ${p.hour}:${p.minute}`;
   }
+  /** 北京时间「HH:MM」（博主页左侧等宽时间轴用） */
+  function fmtHHMM(v) {
+    const d = toDate(v); if (!d) return '';
+    const p = parts(d);
+    return `${p.hour}:${p.minute}`;
+  }
   /** 列表绝对时间（北京时间）：当年省略年份「11月15日 20:42」，跨年自动补齐「2025年12月31日 23:59」 */
   function fmtListTime(v, now) {
     const d = toDate(v); if (!d) return '';
@@ -244,9 +250,16 @@
   }
   /** 大图只给真实宽度铺得满 620px 主列（内容宽 578px）的配图；偏小的、还不知道尺寸的放右侧小图，不放大。 */
   const COVER_MIN_W = 580, COVER_MIN_H = 150, THUMB_W = 104, THUMB_H = 76;
+  const LEAD_MIN_SHORT_EDGE = 240;
   function coverOk(image) {
     const size = thumbOk(image) && imageSize(image);
     return !!size && size[0] >= COVER_MIN_W && size[1] >= COVER_MIN_H;
+  }
+  /** 探针 2 护栏 6：01 头条大图要求短边 ≥ 240px；尺寸已知且短边 < 240px 直接降级纯排版瑞士头条，尺寸未知待 onload 二次校验。 */
+  function leadImageOk(image) {
+    if (!thumbOk(image)) return false;
+    const size = imageSize(image);
+    return !size || Math.min(size[0], size[1]) >= LEAD_MIN_SHORT_EDGE;
   }
   /** 比右侧小图框还小（头像、图标）：按原大小居中，不拉大 */
   function tinyImage(image) {
@@ -503,12 +516,16 @@
   function cardActionButtonsHTML() {
     return `<div class="act-group-r"><button type="button" class="act-btn act-fav" data-card-fav aria-label="收藏" aria-pressed="false">${icon('fav')}</button><button type="button" class="act-btn act-share" data-card-share aria-label="分享">${icon('share')}</button></div>`;
   }
-  function feedRowHTML(item) {
+  function feedRowHTML(item, opts) {
     const d = display(item);
     const chSlug = item.channel || '';
     const chKey = channelIconKey(chSlug || 'news');
-    // v2 极简无重卡流：顶部眉标（来源微标 + 来源名 + 译/重点 | 时间）+ 标题 + 2 行摘要 + 有图时右侧 56×56 圆角 8px 小方图
-    const head = metaLine(item, d);
+    const cfg = opts && typeof opts === 'object' ? opts : null;
+    const rankNum = cfg && Number.isInteger(cfg.rank) && cfg.rank > 0 ? cfg.rank : 0;
+    const rankStr = rankNum ? String(rankNum).padStart(2, '0') : '';
+    const variant = cfg && ['lead', 'card', 'row'].includes(cfg.variant) ? cfg.variant : '';
+    const rawHead = metaLine(item, d);
+    const head = rankStr ? rawHead.replace('<div class="f-meta">', `<div class="f-meta"><span class="sg-no" aria-hidden="true">${rankStr}</span>`) : rawHead;
     let body;
     if (isBareForward(item)) {
       body = `<div class="fwd-tag">转发</div>${quoteCardHTML(item, false)}${dupHTML(item)}`;
@@ -518,16 +535,39 @@
         (item.quote || thumbOk(item.image) || d.summary.trim() ? '' : `<p class="sum none">${NO_SUMMARY}</p>`);
       body = `<h3>${esc(d.title)}</h3>${sum}${quoteCardHTML(item, false)}${dupHTML(item)}`;
     }
+    const varCls = variant === 'lead'
+      ? (leadImageOk(item.image) ? ' is-lead has-lead-img' : ' is-lead lead-typographic')
+      : variant === 'card' ? ' is-grid-card' : variant === 'row' ? ' is-num-row' : '';
+    const rankAttr = rankStr ? ` data-rank="${rankStr}"` : '';
     if (thumbOk(item.image)) {
       // 视频：能内播的是 type video；只有封面时采集端记成 image 并标 video_unavailable，两种都标「视频」
       const tg = item.tg || {}, media = Array.isArray(tg.media) ? tg.media : [];
       const video = !!(tg.video_unavailable || media.some(m => m && m.type === 'video'));
       const badge = video ? '<span class="vid-badge">视频</span>' : '';
       const im = item.image, size = imageSize(im);
-      const img = `<img src="${esc(im.url)}" alt=""${size ? ` width="${size[0]}" height="${size[1]}"` : ''} loading="lazy" decoding="async" data-zoom="${esc(im.url)}">`;
-      return `<article class="feed-row" data-id="${esc(item.id)}" data-ch="${esc(chKey)}">${head}<div class="f-body"><div class="f-main">${body}</div><div class="thumb${video ? ' video' : ''}${tinyImage(im) ? ' tiny' : ''}">${img}${badge}</div></div></article>`;
+      const zoomAttr = variant === 'lead' ? '' : ` data-zoom="${esc(im.url)}"`;
+      const img = `<img src="${esc(im.url)}" alt=""${size ? ` width="${size[0]}" height="${size[1]}"` : ''} loading="lazy" decoding="async"${zoomAttr}>`;
+      return `<article class="feed-row${varCls}" data-id="${esc(item.id)}" data-ch="${esc(chKey)}"${rankAttr}>${head}<div class="f-body"><div class="f-main">${body}</div><div class="thumb${video ? ' video' : ''}${tinyImage(im) ? ' tiny' : ''}">${img}${badge}</div></div></article>`;
     }
-    return `<article class="feed-row noimg" data-id="${esc(item.id)}" data-ch="${esc(chKey)}">${head}<div class="f-main">${body}</div></article>`;
+    return `<article class="feed-row noimg${varCls}" data-id="${esc(item.id)}" data-ch="${esc(chKey)}"${rankAttr}>${head}<div class="f-main">${body}</div></article>`;
+  }
+  /** 瑞士锐报首屏高对比简报黑/浅块（数据来自 brief/index.json 与可选当日 briefDoc） */
+  function swissBriefCardHTML(index, doc) {
+    if (!index || typeof index !== 'object' || index.schema !== 'rebang.brief-index/1' || !index.latest) return '';
+    const latest = index.latest;
+    const lead = String((doc && doc.overview) || latest.short_lead || '').trim();
+    if (!lead) return '';
+    const mins = Number(latest.read_minutes || (doc && doc.read_minutes)) || 3;
+    const dateStr = typeof latest.date === 'string' && latest.date ? fmtDay(latest.date + 'T00:00:00+08:00') : '';
+    const today = typeof index.today === 'string' ? index.today : '';
+    const degraded = Boolean(index.degraded || (today && latest.date && latest.date !== today));
+    const kMeta = [dateStr, `${mins} 分钟`, degraded ? '06:00 后换新' : '今日已更新'].filter(Boolean).join(' · ');
+    const rawGroups = (doc && Array.isArray(doc.groups) && doc.groups.map(g => g && g.name).filter(Boolean))
+      || (Array.isArray(latest.group_names) ? latest.group_names.filter(Boolean) : []);
+    const grid = rawGroups.length
+      ? `<div class="sg-brief-grid">${rawGroups.slice(0, 4).map((g, i) => `<div><i>${String(i + 1).padStart(2, '0')}</i>${esc(g)}</div>`).join('')}</div>`
+      : '';
+    return `<button type="button" class="sg-brief" id="sgBriefBlock" data-sg-brief-open aria-label="阅读每日简报"><div class="sg-brief-k">简报<span>${esc(kMeta)}</span></div><h3 class="sg-brief-lead">${esc(lead)}</h3>${grid}</button>`;
   }
   function financeTableHTML(table, index) {
     if (!table) return '';
@@ -884,6 +924,7 @@
     moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
     sepia: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+    system: '<rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>',
     panelLeft: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/>',
     panelOpen: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/>',
     checkAll: '<path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/>',
@@ -1486,7 +1527,9 @@
     const tgInline = telegram ? tgInlineSummaryHTML(item) : '';
     const slim = !telegram && !metrics && !extraReplyBtn;
     const actBar = `<div class="act-bar${slim ? ' slim' : ''}">${telegram ? `<div class="act-group-l">${tgReplyBtn}${tgInline}</div>` : `<div class="act-group-l">${metrics}${extraReplyBtn}</div>`}${cardActionButtonsHTML()}</div>`;
-    return `<article class="tweet brow brow-feed${th || grid || hasQuoteMedia ? '' : ' noimg'}${breathe ? ' breathing-card' : ''}${telegram ? ' tg-post' : ''}" data-id="${esc(item.id)}" data-card-kind="feed"${shortPost ? ' data-short-post="1" aria-expanded="false"' : ''}${platKey ? ` data-ch="${esc(platKey)}"` : ''}>${face}<div class="b-main">${whoRow}<div class="bl-content"><div>${main}</div>${th}</div>${grid}${videoNote}${quote}${actBar}</div></article>`;
+    const hm = postTime(item.published_at, fmtHHMM);
+    const tcol = `<div class="bl-tcol">${hm ? `<span class="bl-hm">${esc(hm)}</span>` : ''}${face}</div>`;
+    return `<article class="tweet brow brow-feed${th || grid || hasQuoteMedia ? '' : ' noimg'}${breathe ? ' breathing-card' : ''}${telegram ? ' tg-post' : ''}" data-id="${esc(item.id)}" data-card-kind="feed"${shortPost ? ' data-short-post="1" aria-expanded="false"' : ''}${platKey ? ` data-ch="${esc(platKey)}"` : ''}>${tcol}<div class="b-main">${whoRow}<div class="bl-content"><div>${main}</div>${th}</div>${grid}${videoNote}${quote}${actBar}</div></article>`;
   }
   /** 短帖原地展开面板（详情解耦）：原地展示全文链接化正文、原文切换、电报统计、评论与收起/原帖入口，不进整页书页阅读器。 */
   function postInlineDetailHTML(item, opts = {}) {
@@ -2443,9 +2486,10 @@
     return dateKey >= bounds.min && dateKey <= bounds.max;
   }
 
-  /* ---------- v2 阅读偏好（sg_reader_prefs_v1）、工作台布局（sg_workbench_v1）与本机未读闭环（sg_read_ids_v1）纯函数 ---------- */
+  /* ---------- v3.0 瑞士锐报阅读偏好（sg_reader_prefs_v1：浅/深/跟随系统，旧 sepia/暖纸自动平滑映射为 light）---------- */
   const READER_PREFS_KEY = 'sg_reader_prefs_v1';
-  const READER_THEMES = ['light', 'sepia', 'dark'];
+  const READER_THEMES = ['light', 'dark', 'system'];
+  const LEGACY_LIGHT_THEMES = new Set(['sepia', 'warm', 'paper', 'eye', 'eyecare']);
   const READER_FONTS = ['sys', 'sans', 'serif', 'kai'];
   const READER_LINE_HEIGHTS = ['compact', 'normal', 'loose'];
   const READER_COL_WIDTHS = ['narrow', 'normal', 'wide'];
@@ -2459,6 +2503,12 @@
     lineHeight: 'normal',
     colWidth: 'normal',
   });
+  function normalizeReaderTheme(raw) {
+    const key = typeof raw === 'string' ? raw.trim().toLowerCase() : '';
+    if (READER_THEMES.includes(key)) return key;
+    if (LEGACY_LIGHT_THEMES.has(key)) return 'light';
+    return DEFAULT_READER_PREFS.theme;
+  }
   function clampReaderFontSize(v) {
     const rawSize = Number(v);
     return Number.isFinite(rawSize)
@@ -2492,7 +2542,7 @@
   }
   function sanitizeReaderPrefs(raw) {
     const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
-    const theme = READER_THEMES.includes(src.theme) ? src.theme : DEFAULT_READER_PREFS.theme;
+    const theme = normalizeReaderTheme(src.theme);
     const font = normalizeReaderFont(src.font);
     const fontSize = clampReaderFontSize(src.fontSize);
     const lineHeight = normalizeReaderLineHeight(src.lineHeight);
@@ -2506,7 +2556,8 @@
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
         return {prefs: {...DEFAULT_READER_PREFS}, hasExplicitTheme: false};
       }
-      return {prefs: sanitizeReaderPrefs(parsed), hasExplicitTheme: READER_THEMES.includes(parsed.theme)};
+      const rawTheme = typeof parsed.theme === 'string' ? parsed.theme.trim().toLowerCase() : '';
+      return {prefs: sanitizeReaderPrefs(parsed), hasExplicitTheme: READER_THEMES.includes(rawTheme) || LEGACY_LIGHT_THEMES.has(rawTheme)};
     } catch {
       return {prefs: {...DEFAULT_READER_PREFS}, hasExplicitTheme: false};
     }
@@ -3381,7 +3432,7 @@
     };
   }
 
-  const Lib = {TZ, NO_SUMMARY, NO_BODY, BODY_PENDING, HOT_FAIL, esc, beijingDate, fmtTime, fmtListTime, fmtWhen, fmtFull, dayLabel, fmtDay, fmtRefreshed, fmtN, display, articleBlocks, isWebNews, DEFAULT_WEB_SOURCES, setWebSources, getWebSources, setSourceGroups, sourceGroupOf, channelGroupsOf, activeChannelGroup, channelPagePath, normalizeCodeLang, preBlockHTML, thumbOk, coverOk, tinyImage, imageSize, rememberImageSize, sourceTone, excerpt, setSourcePlatforms,
+  const Lib = {TZ, NO_SUMMARY, NO_BODY, BODY_PENDING, HOT_FAIL, esc, beijingDate, fmtTime, fmtHHMM, fmtListTime, fmtWhen, fmtFull, dayLabel, fmtDay, fmtRefreshed, fmtN, display, articleBlocks, isWebNews, DEFAULT_WEB_SOURCES, setWebSources, getWebSources, setSourceGroups, sourceGroupOf, channelGroupsOf, activeChannelGroup, channelPagePath, normalizeCodeLang, preBlockHTML, thumbOk, coverOk, LEAD_MIN_SHORT_EDGE, leadImageOk, tinyImage, imageSize, rememberImageSize, sourceTone, excerpt, setSourcePlatforms, swissBriefCardHTML, LEGACY_LIGHT_THEMES,
     CHANNEL_ICONS, channelIconKey, channelIcon, PLATFORM_ICONS, platformKey, platformIcon, SHUHEI_CHARS, shuheiOk, shClass, ICON_PATHS, avatarTone,
     tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, isBloggerForward, postQuote, refsHTML, linkify, safeHttpUrl, strictHttpUrl, PREVIEW_BLOGS, isPreviewBlog, isPreviewOnlyPost, splitTitleText, guardLongPostTitle, MAX_SAFE_TITLE_CHARS, SHORT_POST_MAX_CHARS, POST_DEDUP_WINDOW_MS, isVideoPost, bloggerCardKind, isShortBloggerPost, bloggerDedupSignature, createBloggerDedupState, isDuplicateBloggerPost, dedupeBloggerPosts, formatListStat, postInlineDetailHTML, forwardChainHTML, bloggerName, bloggerFaceHTML, platformStaleNote, postDetailHTML, blocksHTML, prepareDisplayBlocks, prepareDisplayParagraphs, renderDisplayParagraphs, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, BLOGGER_PLATFORM_ORDER, orderBloggerPlatforms, bloggerPlatformLabel, channelName, emptyStateHTML, endHintHTML, LIST_END, comparePosts, xCommentsHTML, hotCommentHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry, canonicalImageKey, hasImageInBlocks, firstDetailImageUrl, postDetailMediaPlan, newsDetailMediaPlan, filterBlogDetailMedia, isPrefetchableImageUrl, visibleLength, TOC_MIN_CHARS, TOC_MIN_HEADINGS, buildTocEntries, calcTocScrollTop, resolveActiveTocIndex,
     READ_POS_KEY, READ_POS_MAX_ENTRIES, READ_POS_DONE_RATIO, READ_POS_DONE_MARGIN_PX, READ_POS_TOP_THRESHOLD_PX, READ_POS_MIN_OVERFLOW_PX, READ_POS_MAX_OFFSET_ABS, evaluateReadProgress, sanitizeReadPosEntry, parseReadPosMap, serializeReadPosMap, upsertReadPos, deleteReadPos, findFirstVisibleBlockAnchor, calcRestoreScrollTop,

@@ -142,7 +142,7 @@ class SchemeMPr1BrowserTests(unittest.TestCase):
                     # 背景画布符合 v2 浅色/暖灰深色纸感令牌；列表为无重卡透明行
                     bg = page.evaluate('getComputedStyle(document.body).backgroundColor')
                     card_bg = page.locator('.feed-row').first.evaluate('e => getComputedStyle(e).backgroundColor')
-                    self.assertEqual(bg, 'rgb(255, 255, 255)' if scheme == 'light' else 'rgb(24, 24, 24)')
+                    self.assertEqual(bg, 'rgb(255, 255, 255)' if scheme == 'light' else 'rgb(11, 13, 16)')
                     self.assertEqual(card_bg, 'rgba(0, 0, 0, 0)')
                     row_box = page.locator('.ch-sec[data-ch=current] .feed-row').first.bounding_box()
                     if w >= 1024:

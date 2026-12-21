@@ -31,8 +31,6 @@ function resolveToken(map, key, depth = 0) {
 function tokenBlock(theme) {
   const light = readTokenMap(css.match(/:root\{\n  color-scheme:light;([\s\S]*?)\n\}/)[1]);
   if (theme === 'light') return light;
-  const sepia = readTokenMap(css.match(/html\[data-theme="sepia"\]:root\{([\s\S]*?)\n\}/)[1]);
-  if (theme === 'sepia') return {...light, ...sepia};
   const dark = readTokenMap(css.match(/html\[data-theme="dark"\]:root\{([\s\S]*?)\n\}/)[1]);
   return {...light, ...dark};
 }
@@ -48,27 +46,33 @@ function lum(c) { return 0.2126 * ch(c[0]) + 0.7152 * ch(c[1]) + 0.0722 * ch(c[2
 function ch(v) { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }
 function contrast(fg, bg) { const a = lum(fg), b = lum(bg); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); }
 
-test('三套纸感主题令牌按 docs/DESIGN.md v2.0 落盘（浅色默认 / 护眼 Sepia / 暖灰深色，非死黑不发蓝）', () => {
+test('瑞士锐报双主题令牌按 docs/DESIGN.md v3.0 落盘（纯白浅色 / 墨黑深色，零暖黄纸底、零玻璃）', () => {
   const light = tokenBlock('light');
-  assert.equal(light['--nav-bg'], '#F6F6F5');
+  assert.equal(light['--bg'], '#FFFFFF');
+  assert.equal(light['--nav-bg'], '#F7F7F7');
   assert.equal(light['--list-bg'], '#FFFFFF');
   assert.equal(light['--reader-bg'], '#FFFFFF');
-  const sepia = tokenBlock('sepia');
-  assert.equal(sepia['--nav-bg'], '#EDE4CE');
-  assert.equal(sepia['--list-bg'], '#F4ECD8');
-  assert.equal(sepia['--reader-bg'], '#F4ECD8');
+  assert.equal(light['--ink'], '#0A0A0A');
+  assert.equal(light['--ink-secondary'], '#5B616B');
+  assert.equal(light['--accent'], '#C83A3A');
+  assert.equal(light['--line'], '#E3E5E9');
+  assert.doesNotMatch(css, /html\[data-theme="sepia"\]|#F4ECD8|#EDE4CE/i, 'v3.0 彻底移除暖黄纸底');
   const dark = tokenBlock('dark');
-  assert.equal(dark['--nav-bg'], '#141414');
-  assert.equal(dark['--list-bg'], '#181818');
-  assert.equal(dark['--reader-bg'], '#121212');
-  assert.equal(dark['--border'], 'rgba(255,255,255,.08)');
-  for (const t of [light, sepia, dark]) {
+  assert.equal(dark['--bg'], '#0B0D10');
+  assert.equal(dark['--nav-bg'], '#14171D');
+  assert.equal(dark['--list-bg'], '#0B0D10');
+  assert.equal(dark['--reader-bg'], '#0B0D10');
+  assert.equal(dark['--ink'], '#F5F6F8');
+  assert.equal(dark['--ink-secondary'], '#9AA1AD');
+  assert.equal(dark['--accent'], '#FF6A3D');
+  assert.equal(dark['--line'], '#252A33');
+  for (const t of [light, dark]) {
     assert.ok(t['--ink'] && t['--on-ink'] && t['--destructive-bg'] && t['--ink-read']);
   }
 });
 
-test('文字对比度：三套主题（浅色 / 护眼 / 暖灰深色）正文、次文字、弱文字、已读文字与状态色全部 ≥ 4.5:1', () => {
-  for (const theme of ['light', 'sepia', 'dark']) {
+test('文字对比度：瑞士锐报浅色 / 深色双主题正文、次文字、弱文字、已读文字与状态色全部 ≥ 4.5:1', () => {
+  for (const theme of ['light', 'dark']) {
     const t = tokenBlock(theme);
     const surfaces = ['--nav-bg', '--list-bg', '--reader-bg', '--surface-subtle', '--nav-active'].map(k => rgba(resolveToken(t, k)));
     for (const fg of ['--ink', '--ink-body', '--ink-secondary', '--ink-muted', '--ink-read']) {
@@ -192,10 +196,10 @@ test('零外部字库 / 图标 CDN；除 app.css 三套主题令牌、平台图�
   for (const i of htmlColors) assert.match(html.slice(html.lastIndexOf('<', i), i), /<meta name="theme-color" content="$/);
 });
 
-test('v2 列表排版与零 transition:all 契约：标题 2 行截断、摘要 2 行截断、56×56 右侧小方图', () => {
+test('v3.0 瑞士锐报列表排版与零 transition:all 契约：标题 2 行截断、摘要 2 行截断、72×72 直角小方图', () => {
   assert.match(css, /\.feed-row h3\{[^}]*-webkit-line-clamp:2;/);
   assert.match(css, /\.feed-row \.sum\{[^}]*-webkit-line-clamp:2;/);
-  assert.match(css, /\.f-body \.thumb\{width:56px;height:56px;border-radius:8px;/);
+  assert.match(css, /\.f-body \.thumb\{width:72px;height:72px;border-radius:0;/);
   assert.match(css, /\.tabbar button\.on\{color:var\(--accent\)\}/);
   assert.match(css, /\.nav-item\.on\{background:var\(--nav-active\);color:var\(--ink\);font-weight:650\}/);
   assert.doesNotMatch(css, /transition\s*:\s*all\b/);

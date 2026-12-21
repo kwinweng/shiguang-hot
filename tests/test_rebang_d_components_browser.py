@@ -123,13 +123,18 @@ class DComponentsBrowserTests(unittest.TestCase):
                 card = page.locator('.feed-row', has_text='超长标题').first
                 self.assertEqual(card.evaluate('e => getComputedStyle(e).borderTopLeftRadius'), '0px')
                 h3 = card.locator('h3')
-                self.assertLessEqual(h3.bounding_box()['height'], 22 * 2 + 2, '超长标题最多 2 行')
-                self.assertTrue(h3.evaluate('e => e.scrollHeight > e.clientHeight'), '样本确实超过 2 行')
+                is_lead = card.evaluate('e => e.classList.contains("is-lead")')
+                self.assertLessEqual(h3.bounding_box()['height'], (30 * 3 + 2) if is_lead else (22 * 2 + 2), '超长标题受行数上限约束')
+                self.assertTrue(h3.evaluate('e => e.scrollHeight > e.clientHeight'), '样本确实触发省略截断')
                 noimg = page.locator('.feed-row.noimg', has_text='没有图的新闻')
                 self.assertEqual(noimg.locator('.thumb').count(), 0)
-                tall = page.locator('.feed-row', has_text='竖长图新闻').locator('.thumb')
-                self.assertEqual(self.box(tall)[:2], [56, 56], '竖长图裁进右侧 56×56 小方图，不撑高列表')
-                self.assertEqual(self.box(tall)[2], '8px')
+                tall_row = page.locator('.feed-row', has_text='竖长图新闻')
+                if tall_row.locator('.thumb').count() > 0 and tall_row.locator('.thumb').is_visible():
+                    tall = tall_row.locator('.thumb')
+                    self.assertEqual(self.box(tall)[:2], [72, 72], '竖长图裁进右侧 72×72 直角小方图，不撑高列表')
+                    self.assertEqual(self.box(tall)[2], '0px')
+                else:
+                    self.assertLess(tall_row.bounding_box()['height'], 180, '竖长图卡片不撑高列表')
                 self.assertLessEqual(page.evaluate('document.documentElement.scrollWidth'), width)
 
     def test_card_favorite_badge_and_label_follow_state(self):
@@ -144,7 +149,7 @@ class DComponentsBrowserTests(unittest.TestCase):
                 page.wait_for_timeout(300)
                 self.assertEqual(fav.get_attribute('aria-pressed'), 'true')
                 self.assertEqual(fav.get_attribute('aria-label'), '取消收藏')
-                self.assertEqual(self.box(fav), [40, 40, '12px'])
+                self.assertEqual(self.box(fav), [40, 40, '0px'])
                 self.assertNotEqual(fav.evaluate('e => getComputedStyle(e).backgroundColor'), 'rgba(0, 0, 0, 0)')
                 fav.click()
                 page.mouse.move(2, 2)
@@ -161,7 +166,7 @@ class DComponentsBrowserTests(unittest.TestCase):
         btn.click()
         page.wait_for_timeout(300)
         self.assertEqual((btn.get_attribute('aria-pressed'), btn.get_attribute('aria-label')), ('true', '取消收藏'))
-        self.assertEqual(self.box(btn), [40, 40, '12px'])
+        self.assertEqual(self.box(btn), [40, 40, '0px'])
         btn.click()
         page.wait_for_timeout(300)
         self.assertEqual(btn.get_attribute('aria-label'), '收藏')
@@ -195,7 +200,7 @@ class DComponentsBrowserTests(unittest.TestCase):
                     self.assertLessEqual(got['last'], got['dockTop'], '最后一行在实底托盘与 6 钮底栏之上')
                     self.assertTrue(got['navInBar'], '上下篇翻篇钮已并入 .d-bar 内部')
                     self.assertEqual(got['barH'], 46 if width >= 768 else 52)
-                    self.assertEqual(got['barRadius'], '16px')
+                    self.assertEqual(got['barRadius'], '0px')
 
     def test_zero_hot_items_has_no_list_or_end(self):
         page = self._open(390)

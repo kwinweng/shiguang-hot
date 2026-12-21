@@ -127,7 +127,7 @@ test('红队 5：app.css 中宽屏导轨三列、横滑条恢复、沉浸/折叠
   assert.match(block768, /\.app\.is-nav-collapsed \.mini-rail\{display:none\}/);
   assert.match(block768, /\.app\.is-immersive \.pane-nav,\.app\.is-immersive \.mini-rail/);
   assert.doesNotMatch(block768, /\.ch-bar\{display:none\}/, '768–1023px 不得隐藏 .ch-bar');
-  assert.match(block768, /\.article-bar\{height:52px;padding:0 max\(16px,var\(--safe-right\)\) 0 16px\}/);
+  assert.match(block768, /\.article-bar\{height:50px;padding:0 max\(16px,var\(--safe-right\)\) 0 16px\}/);
   assert.match(block768, /\.article-body\{padding:28px 36px 56px\}/);
 
   const m1024 = css.match(/@media \(min-width:1024px\)\{([\s\S]*?)\n\}\n\/\* 横屏矮屏/);

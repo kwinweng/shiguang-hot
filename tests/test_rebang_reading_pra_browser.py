@@ -311,7 +311,7 @@ class ReadingPrABrowserTests(unittest.TestCase):
                         self.assertEqual(meta['barH'], 52)
                     else:
                         self.assertEqual(meta['barH'], 46)
-                    self.assertEqual(meta['barRadius'], '16px')
+                    self.assertEqual(meta['barRadius'], '0px')
                     self.assertEqual(meta['dockBorderTop'], '1px')
                     self.assertNotEqual(meta['dockSolidBg'], 'rgba(0, 0, 0, 0)')
                     self.assertTrue(meta['prevDisabled'], '首篇上一条禁用')
@@ -629,7 +629,7 @@ class ReadingPrABrowserTests(unittest.TestCase):
                 # 定高占位与重试按钮热区 >= 44×44
                 fb_box = bimg_fb.bounding_box()
                 self.assertEqual(round(fb_box['height']), want_h)
-                self.assertEqual(bimg_fb.evaluate('e => getComputedStyle(e).borderTopLeftRadius'), '14px')
+                self.assertEqual(bimg_fb.evaluate('e => getComputedStyle(e).borderTopLeftRadius'), '0px')
                 retry_btn = bimg_fb.locator('[data-img-retry]')
                 btn_box = retry_btn.bounding_box()
                 self.assertGreaterEqual(btn_box['width'], 44)

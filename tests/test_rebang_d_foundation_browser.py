@@ -143,9 +143,9 @@ class DFoundationBrowserTests(unittest.TestCase):
             with self.subTest(width=width):
                 page = self._open(width)
                 h3 = page.locator('.feed-row h3', has_text='超长标题').first
-                self.assertEqual(h3.evaluate('e => getComputedStyle(e).fontWeight'), '650')
-                self.assertEqual(h3.evaluate('e => getComputedStyle(e).fontSize'), '14.5px')
-                self.assertLessEqual(h3.bounding_box()['height'], 22 * 2 + 2, '最多 2 行')
+                self.assertEqual(h3.evaluate('e => getComputedStyle(e).fontWeight'), '600')
+                # 01 头条 lead 22px 最多 3 行，零横向溢出
+                self.assertLessEqual(h3.bounding_box()['height'], 30 * 3 + 4, '头条最多 3 行')
                 self.assertLessEqual(page.evaluate('document.documentElement.scrollWidth'), width)
 
     def test_selected_chip_inverts_platform_tile(self):

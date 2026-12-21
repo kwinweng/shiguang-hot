@@ -288,7 +288,7 @@ class QMReaderPR1BrowserTests(unittest.TestCase):
         """
         page, errors, _ = self._open(1440, 900, init_script=throw_script)
         page.locator('#btnTheme').click()
-        self.assertEqual(page.evaluate('document.documentElement.dataset.theme'), 'sepia')
+        self.assertEqual(page.evaluate('document.documentElement.dataset.theme'), 'dark')
         page.locator('.ch-sec[data-ch="current"] .feed-row').first.click()
         page.locator('#articleView.on').wait_for()
         page.locator('#btnMarkAllRead').click()
@@ -519,11 +519,15 @@ class QMReaderPR1BrowserTests(unittest.TestCase):
         page.locator('#articleView.on').wait_for()
         page.locator('#articleBody .b-p, #articleBody .art-text').first.wait_for()
 
-        theme_order = ['light', 'sepia', 'dark']
+        # v3.0 瑞士锐报：浅色 -> 深色 -> 跟随系统，双模全部文字对比度 ≥ 4.5:1
+        theme_order = ['light', 'dark', 'system']
         for idx, expected_theme in enumerate(theme_order):
             if idx > 0:
                 page.locator('#btnTheme').click()
-                self.assertEqual(page.evaluate('document.documentElement.dataset.theme'), expected_theme)
+                if expected_theme == 'system':
+                    self.assertIsNone(page.evaluate('document.documentElement.dataset.theme ?? null'))
+                else:
+                    self.assertEqual(page.evaluate('document.documentElement.dataset.theme'), expected_theme)
             colors = page.evaluate("""() => {
                 const probe = (fgVar, bgVar) => {
                     const wrap = document.createElement('div');
@@ -558,7 +562,9 @@ class QMReaderPR1BrowserTests(unittest.TestCase):
                     f'主题 {expected_theme} 的 {pair_name} 对比度 {ratio:.2f}:1 < 4.5:1 ({fg_css} on {bg_css})',
                 )
 
-        # 验证主题持久化与 PR-2 预留字段结构完整
+        # 切回深色并验证主题持久化与 PR-2 字段结构完整
+        page.locator('#btnTheme').click()  # system -> light
+        page.locator('#btnTheme').click()  # light -> dark
         saved = page.evaluate("JSON.parse(localStorage.getItem('sg_reader_prefs_v1') || '{}')")
         self.assertEqual(saved.get('theme'), 'dark')
         for key in ('theme', 'font', 'fontSize', 'lineHeight', 'colWidth'):
