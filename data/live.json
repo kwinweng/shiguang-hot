@@ -1,6 +1,64 @@
 {
   "hours": [
     {
+      "hour": "2026-12-22 07:00",
+      "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-22",
+          "hot": false,
+          "hour": "2026-12-22 07:00",
+          "id": "d957f4f86631e2270edc",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33886",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "Sonnet 5.6定价为每百万输入Token 2美元，每百万输出Token 10美元，Opus 5.6定价为每百万输入Token 4美元，每百万输出Token 20美元。据介绍，Claude Opus 5.6相较Claude Opus 5.5有实质性提升，且价格不变。比Opus 5.5更审慎，会深入阅读资料，并做更多工作来核查自己的成果。在视觉与空间感知方面进步尤为明显，在构建模拟与可视化、协助前端网页工作、阅读密集图表与文档、制作3D模型以及自行生成图像和视频方面，都远胜Opus 5.5。Claude Sonnet 5.6的智能水平相较Claude Sonnet 5.5也有大幅提升，在大批量工作中更可靠。\n\n—— 财联社",
+          "text": "Sonnet 5.6定价为每百万输入Token 2美元，每百万输出Token 10美元，Opus 5.6定价为每百万输入Token 4美元，每百万输出Token 20美元。据介绍，Claude Opus 5.6相较Claude Opus 5.5有实质性提升，且价格不变。比Opus 5.5更审慎，会深入阅读资料，并做更多工作来核查自己的成果。在视觉与空间感知方面进步尤为明显，在构建模拟与可视化、协助前端网页工作、阅读密集图表与文档、制作3D模型以及自行生成图像和视频方面，都远胜Opus 5.5。Claude Sonnet 5.6的智能水平相较Claude Sonnet 5.5也有大幅提升，在大批量工作中更可靠。\n\n—— 财联社",
+          "time": "2026-12-22T07:04:18+08:00",
+          "title": "Anthropic推出Claude Opus 5.6和Sonnet 5.6",
+          "type": "telegram"
+        }
+      ]
+    },
+    {
+      "hour": "2026-12-22 06:00",
+      "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-22",
+          "hot": false,
+          "hour": "2026-12-22 06:00",
+          "id": "9aa8c8a81f0405ed7d6f",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/498125",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "① 08:30 澳洲联储发布12月货币政策会议的纪要文件；\n\n② 09:00 GAIC全球人工智能大会深圳峰会举行；\n\n③ 15:00英国三季度GDP终值；\n\n④ 17:00欧洲央行管委kazaks谈论拉脱维亚经济前景；\n\n⑤ 23:00美国12月谘商会消费者信心指数，12月里士满联储制造业指数；\n\n⑥ 次日05:00以色列新总理艾森科特首次会晤美国总统特朗普；\n\n——\n本消息由 ✨✨✨✨✨赞助\n全球领先USDT娱乐平台\n真人｜电子｜彩票｜体育｜捕鱼\n✨官方频道 ：@JUFU\n✨官方飞投 ：@TG3V\n✨官方客服 ：@KF3V\n✨官方网址 ： 3V.COM",
+          "text": "① 08:30 澳洲联储发布12月货币政策会议的纪要文件；\n\n② 09:00 GAIC全球人工智能大会深圳峰会举行；\n\n③ 15:00英国三季度GDP终值；\n\n④ 17:00欧洲央行管委kazaks谈论拉脱维亚经济前景；\n\n⑤ 23:00美国12月谘商会消费者信心指数，12月里士满联储制造业指数；\n\n⑥ 次日05:00以色列新总理艾森科特首次会晤美国总统特朗普；\n\n——\n本消息由 ✨✨✨✨✨赞助\n全球领先USDT娱乐平台\n真人｜电子｜彩票｜体育｜捕鱼\n✨官方频道 ：@JUFU\n✨官方飞投 ：@TG3V\n✨官方客服 ：@KF3V\n✨官方网址 ： 3V.COM",
+          "time": "2026-12-22T06:30:07+08:00",
+          "title": "提醒：日内请重点关注（以下均为北京时间）",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-22",
+          "hot": false,
+          "hour": "2026-12-22 06:00",
+          "id": "ab29a3e48b95f035d81a",
+          "image": "",
+          "link": "https://t.me/zaihuapd/45923",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "Anthropic 发布 Opus 5.6 和 Sonnet 5.6，每百万输入/输出 token 分别收费 4/20 美元和 2/10 美元。Sonnet 5.6 成为 Free 计划默认模型。\n\n生物、网络安全等高风险领域的部分请求会转给早期模型。12 月 21 日至 1 月 3 日，部分付费计划用量上限最高翻倍。\n\nAnthropicAI | Claude\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "Anthropic 发布 Opus 5.6 和 Sonnet 5.6，每百万输入/输出 token 分别收费 4/20 美元和 2/10 美元。Sonnet 5.6 成为 Free 计划默认模型。\n\n生物、网络安全等高风险领域的部分请求会转给早期模型。12 月 21 日至 1 月 3 日，部分付费计划用量上限最高翻倍。\n\nAnthropicAI | Claude\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-22T06:21:33+08:00",
+          "title": "Anthropic 发布 Claude Opus 5.6 和 Sonnet 5.6，价格与上一代相同",
+          "type": "telegram"
+        }
+      ]
+    },
+    {
       "hour": "2026-12-22 05:00",
       "messages": [
         {
@@ -206954,6 +207012,54 @@
   ],
   "messages": [
     {
+      "category": "科技",
+      "day": "2026-12-22",
+      "hot": false,
+      "hour": "2026-12-22 07:00",
+      "id": "d957f4f86631e2270edc",
+      "image": "",
+      "link": "https://t.me/xhqcankao/33886",
+      "source": "xhqcankao",
+      "source_name": "风向旗参考快讯",
+      "summary": "Sonnet 5.6定价为每百万输入Token 2美元，每百万输出Token 10美元，Opus 5.6定价为每百万输入Token 4美元，每百万输出Token 20美元。据介绍，Claude Opus 5.6相较Claude Opus 5.5有实质性提升，且价格不变。比Opus 5.5更审慎，会深入阅读资料，并做更多工作来核查自己的成果。在视觉与空间感知方面进步尤为明显，在构建模拟与可视化、协助前端网页工作、阅读密集图表与文档、制作3D模型以及自行生成图像和视频方面，都远胜Opus 5.5。Claude Sonnet 5.6的智能水平相较Claude Sonnet 5.5也有大幅提升，在大批量工作中更可靠。\n\n—— 财联社",
+      "text": "Sonnet 5.6定价为每百万输入Token 2美元，每百万输出Token 10美元，Opus 5.6定价为每百万输入Token 4美元，每百万输出Token 20美元。据介绍，Claude Opus 5.6相较Claude Opus 5.5有实质性提升，且价格不变。比Opus 5.5更审慎，会深入阅读资料，并做更多工作来核查自己的成果。在视觉与空间感知方面进步尤为明显，在构建模拟与可视化、协助前端网页工作、阅读密集图表与文档、制作3D模型以及自行生成图像和视频方面，都远胜Opus 5.5。Claude Sonnet 5.6的智能水平相较Claude Sonnet 5.5也有大幅提升，在大批量工作中更可靠。\n\n—— 财联社",
+      "time": "2026-12-22T07:04:18+08:00",
+      "title": "Anthropic推出Claude Opus 5.6和Sonnet 5.6",
+      "type": "telegram"
+    },
+    {
+      "category": "国际",
+      "day": "2026-12-22",
+      "hot": false,
+      "hour": "2026-12-22 06:00",
+      "id": "9aa8c8a81f0405ed7d6f",
+      "image": "",
+      "link": "https://t.me/FinanceNewsDaily/498125",
+      "source": "FinanceNewsDaily",
+      "source_name": "华尔街见闻·财经时讯",
+      "summary": "① 08:30 澳洲联储发布12月货币政策会议的纪要文件；\n\n② 09:00 GAIC全球人工智能大会深圳峰会举行；\n\n③ 15:00英国三季度GDP终值；\n\n④ 17:00欧洲央行管委kazaks谈论拉脱维亚经济前景；\n\n⑤ 23:00美国12月谘商会消费者信心指数，12月里士满联储制造业指数；\n\n⑥ 次日05:00以色列新总理艾森科特首次会晤美国总统特朗普；\n\n——\n本消息由 ✨✨✨✨✨赞助\n全球领先USDT娱乐平台\n真人｜电子｜彩票｜体育｜捕鱼\n✨官方频道 ：@JUFU\n✨官方飞投 ：@TG3V\n✨官方客服 ：@KF3V\n✨官方网址 ： 3V.COM",
+      "text": "① 08:30 澳洲联储发布12月货币政策会议的纪要文件；\n\n② 09:00 GAIC全球人工智能大会深圳峰会举行；\n\n③ 15:00英国三季度GDP终值；\n\n④ 17:00欧洲央行管委kazaks谈论拉脱维亚经济前景；\n\n⑤ 23:00美国12月谘商会消费者信心指数，12月里士满联储制造业指数；\n\n⑥ 次日05:00以色列新总理艾森科特首次会晤美国总统特朗普；\n\n——\n本消息由 ✨✨✨✨✨赞助\n全球领先USDT娱乐平台\n真人｜电子｜彩票｜体育｜捕鱼\n✨官方频道 ：@JUFU\n✨官方飞投 ：@TG3V\n✨官方客服 ：@KF3V\n✨官方网址 ： 3V.COM",
+      "time": "2026-12-22T06:30:07+08:00",
+      "title": "提醒：日内请重点关注（以下均为北京时间）",
+      "type": "telegram"
+    },
+    {
+      "category": "科技",
+      "day": "2026-12-22",
+      "hot": false,
+      "hour": "2026-12-22 06:00",
+      "id": "ab29a3e48b95f035d81a",
+      "image": "",
+      "link": "https://t.me/zaihuapd/45923",
+      "source": "zaihuapd",
+      "source_name": "在花科技圈",
+      "summary": "Anthropic 发布 Opus 5.6 和 Sonnet 5.6，每百万输入/输出 token 分别收费 4/20 美元和 2/10 美元。Sonnet 5.6 成为 Free 计划默认模型。\n\n生物、网络安全等高风险领域的部分请求会转给早期模型。12 月 21 日至 1 月 3 日，部分付费计划用量上限最高翻倍。\n\nAnthropicAI | Claude\n\n🌸 科技圈· 茶馆 · 投稿",
+      "text": "Anthropic 发布 Opus 5.6 和 Sonnet 5.6，每百万输入/输出 token 分别收费 4/20 美元和 2/10 美元。Sonnet 5.6 成为 Free 计划默认模型。\n\n生物、网络安全等高风险领域的部分请求会转给早期模型。12 月 21 日至 1 月 3 日，部分付费计划用量上限最高翻倍。\n\nAnthropicAI | Claude\n\n🌸 科技圈· 茶馆 · 投稿",
+      "time": "2026-12-22T06:21:33+08:00",
+      "title": "Anthropic 发布 Claude Opus 5.6 和 Sonnet 5.6，价格与上一代相同",
+      "type": "telegram"
+    },
+    {
       "category": "其他",
       "day": "2026-12-22",
       "hot": false,
@@ -405451,5 +405557,5 @@
     }
   ],
   "sample": false,
-  "updated": "2026-12-22T06:05:13.305791+08:00"
+  "updated": "2026-12-22T07:05:18.796241+08:00"
 }
