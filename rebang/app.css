@@ -435,8 +435,8 @@ html.app-fullscreen .app{bottom:auto;height:var(--app-h)}
 
 /* 手机 5 项实底底栏（2px 粗栏线 + 顶部 6px 信号方块，0 玻璃 0 圆角） */
 .tabbar{position:absolute;left:0;right:0;bottom:0;height:calc(var(--tab) + var(--safe-bot));padding:0 max(4px,var(--safe-right)) var(--safe-bot) max(4px,var(--safe-left));display:grid;grid-template-columns:repeat(5,1fr);align-items:center;background:var(--list-bg);border-top:2px solid var(--rule);backdrop-filter:none;-webkit-backdrop-filter:none;z-index:6}
-.tabbar button{position:relative;border:0;background:none;width:100%;min-height:44px;height:100%;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--ink-secondary);cursor:pointer;transition:color var(--duration-fast) var(--ease-out)}
-.tabbar button::before{content:"";width:6px;height:6px;background:transparent;position:absolute;top:4px;left:50%;transform:translateX(-50%)}
+.tabbar button{position:relative;border:0;background:none;width:100%;min-height:44px;height:100%;padding:6px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--ink-secondary);cursor:pointer;transition:color var(--duration-fast) var(--ease-out)}
+.tabbar button::before{content:"";width:6px;height:6px;background:transparent;position:absolute;top:2px;left:50%;transform:translateX(-50%)}
 .tabbar button::after{content:"";position:absolute;left:0;right:0;top:50%;height:max(100%,44px);transform:translateY(-50%);background:transparent}
 .tabbar svg{width:20px;height:20px}
 .tabbar button b{font-size:11px;font-weight:600;line-height:14px}
@@ -596,16 +596,19 @@ html.app-fullscreen .app{bottom:auto;height:var(--app-h)}
 .feed-row.is-lead .sum{font-size:14.5px;line-height:1.55;-webkit-line-clamp:2}
 
 /* 02..05 两列无图编号文字卡网格 */
-.sg-grid-4{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line)}
+.sg-grid-4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;max-width:100%;border-bottom:1px solid var(--line)}
 .sg-grid-4:not(:has(.feed-row:not([hidden]))){display:none}
-.feed-row.is-grid-card{padding:11px 12px 13px 14px;border-bottom:1px solid var(--line)}
+.feed-row.is-grid-card{min-width:0;max-width:100%;box-sizing:border-box;overflow:hidden;padding:11px 12px 13px 14px;border-bottom:1px solid var(--line)}
 .feed-row.is-grid-card:nth-child(odd){border-right:1px solid var(--line)}
 .feed-row.is-grid-card.unread::before{left:4px;top:14px;width:5px;height:5px}
+.feed-row.is-grid-card .f-meta{min-width:0;max-width:100%;overflow:hidden;gap:5px}
+.feed-row.is-grid-card .f-meta .src{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.feed-row.is-grid-card .f-meta .when{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;padding-left:4px}
 .feed-row.is-grid-card .sg-no{color:var(--accent);font-size:13px;font-weight:700}
 .feed-row.is-grid-card .src-mark{display:none}
-.feed-row.is-grid-card .f-body{display:block}
+.feed-row.is-grid-card .f-body{display:block;min-width:0;max-width:100%}
 .feed-row.is-grid-card .f-body .thumb{display:none}
-.feed-row.is-grid-card h3{font-size:14.5px;line-height:1.38;font-weight:600;-webkit-line-clamp:3}
+.feed-row.is-grid-card h3{min-width:0;max-width:100%;font-size:14.5px;line-height:1.38;font-weight:600;-webkit-line-clamp:3;overflow-wrap:anywhere;word-break:break-word}
 .feed-row.is-grid-card .sum{display:none}
 
 /* 互动栏 */
@@ -702,7 +705,7 @@ html.app-fullscreen .app{bottom:auto;height:var(--app-h)}
 /* 3px 粗栏线电报每小时聚合卡 */
 .tweet.brow.brow-digest{display:block;padding:12px 16px;border-top:3px solid var(--rule);border-bottom:1px solid var(--line);margin-top:8px;cursor:default;background:var(--list-bg)}
 .tweet.brow.brow-digest.unread::before{display:none}
-.bl-digest-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.bl-digest-head{display:flex;align-items:center;justify-content:flex-start;gap:8px;margin-bottom:6px}
 .bl-digest-head-l{display:flex;align-items:center;gap:8px;min-width:0}
 .bl-digest-title{margin:0;font-family:var(--font-display);font-size:15px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
 .bl-digest-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
