@@ -169,10 +169,10 @@ class SwissSignalGridBrowserTests(unittest.TestCase):
 
         news = [
             _news(0, 'current', '01 头条正常大图样本：瑞士锐报头版排版', image={'url': 'https://img.test/lead-big.svg'}),
-            _news(1, 'current', '02 两列文字卡一号样本'),
-            _news(2, 'current', '03 两列文字卡二号样本'),
-            _news(3, 'current', '04 两列文字卡三号样本'),
-            _news(4, 'current', '05 两列文字卡四号样本'),
+            _news(1, 'current', '02 两列文字卡超长中文标题压力样本：我让AI替我打电话发现了什么新趋势'),
+            {**_news(2, 'current', '03 两列文字卡右列超长标题：乌克兰称关键大桥再遭袭击铁路交通已全面中断'), 'id': 'cna-world:ssg-current-2', 'source_id': 'cna-world', 'source_name': 'CNA International'},
+            {**_news(3, 'current', '04 两列文字卡长英文来源名称与译标组合测试：涉嫌密谋袭击极左翼阵营多地响应'), 'id': 'cna-world:ssg-current-3', 'source_id': 'cna-world', 'source_name': 'CNA International'},
+            {**_news(4, 'current', '05 两列文字卡右列超长无断行英文链接测试 swiss-signal-grid-regression-check'), 'id': 'cna-world:ssg-current-4', 'source_id': 'cna-world', 'source_name': 'CNA International'},
             _news(5, 'current', '06 编号列表带图条目', image={'url': 'https://img.test/thumb.svg'}),
             _news(6, 'current', '07 编号列表超长无空格路径样本 github.com/org/super-long-swiss-signal-grid-repository-name-test-123456'),
             # finance 频道头条故意放短边 <240px 小图（96×96），验证自动降级纯排版瑞士头条
@@ -366,6 +366,30 @@ class SwissSignalGridBrowserTests(unittest.TestCase):
                     # 1. 频道主页
                     assert_clean('channels')
                     self.assertGreaterEqual(page.locator('.ch-sec[data-ch="current"] .sg-grid-4 .feed-row.is-grid-card').count(), 4)
+                    # .sg-grid-4 全部 4 张卡及其标题/meta 严格落在卡与网格右边界内，零裁切
+                    grid_geom = page.evaluate("""() => {
+                        const grid = document.querySelector('.ch-sec[data-ch="current"] .sg-grid-4');
+                        if (!grid) return { ok: false, reason: 'missing .sg-grid-4' };
+                        const gr = grid.getBoundingClientRect();
+                        const cards = [...grid.querySelectorAll('.feed-row.is-grid-card')];
+                        const issues = [];
+                        cards.forEach((card, i) => {
+                            const cr = card.getBoundingClientRect();
+                            if (cr.right > gr.right + 1) issues.push(`card[${i}] right ${cr.right} > grid ${gr.right}`);
+                            if (cr.left < gr.left - 1) issues.push(`card[${i}] left ${cr.left} < grid ${gr.left}`);
+                            if (card.scrollWidth > card.clientWidth + 1) issues.push(`card[${i}] scrollWidth ${card.scrollWidth} > clientWidth ${card.clientWidth}`);
+                            const children = [card.querySelector('h3'), card.querySelector('.f-meta'), ...card.querySelectorAll('.f-meta > *')].filter(Boolean);
+                            children.forEach((ch, j) => {
+                                const r = ch.getBoundingClientRect();
+                                if (r.width > 0 && r.right > cr.right + 1) issues.push(`card[${i}] child[${j}] (${ch.className || ch.tagName}) right ${r.right} > card ${cr.right}`);
+                            });
+                            const h3 = card.querySelector('h3');
+                            if (h3 && h3.scrollWidth > h3.clientWidth + 1) issues.push(`card[${i}] h3 scrollWidth ${h3.scrollWidth} > clientWidth ${h3.clientWidth}`);
+                        });
+                        return { count: cards.length, gridRight: gr.right, issues };
+                    }""")
+                    self.assertEqual(grid_geom['count'], 4)
+                    self.assertEqual(grid_geom['issues'], [], f'{width}x{height} {scheme} .sg-grid-4 裁切异常: {grid_geom["issues"]}')
 
                     # 2. 博主页（快刷 / 精读 / 看片）
                     if width >= 1024 and height > 520:
@@ -377,6 +401,24 @@ class SwissSignalGridBrowserTests(unittest.TestCase):
                         page.locator('.tabbar [data-view="blogger"]').click()
                     page.locator('#blTopBar').wait_for(state='visible')
                     page.locator('#blRows .brow-digest').wait_for(state='visible')
+                    digest_align = page.evaluate("""() => {
+                        const hd = document.querySelector('#blRows .bl-digest-head');
+                        const ico = hd.firstElementChild.getBoundingClientRect();
+                        const ttl = hd.querySelector('.bl-digest-title').getBoundingClientRect();
+                        return { jc: getComputedStyle(hd).justifyContent, gap: ttl.left - ico.right };
+                    }""")
+                    self.assertNotEqual(digest_align['jc'], 'space-between', '.bl-digest-head 不得左右撑开')
+                    self.assertLessEqual(digest_align['gap'], 14, f'.bl-digest-head 标题须紧贴图标左对齐，实测间距 {digest_align["gap"]}px')
+                    if width < 768 and height > 520:
+                        tab_gap = page.evaluate("""() => {
+                            const btn = document.querySelector('.tabbar button.on');
+                            const br = btn.getBoundingClientRect();
+                            const svg = btn.querySelector('svg').getBoundingClientRect();
+                            const before = getComputedStyle(btn, '::before');
+                            const sqBottom = br.top + parseFloat(before.top) + parseFloat(before.height);
+                            return svg.top - sqBottom;
+                        }""")
+                        self.assertGreaterEqual(tab_gap, 2.0, f'手机底栏 6px 信号方块与图标需保留呼吸缝，实测 {tab_gap}px')
                     self.assertGreaterEqual(page.locator('#blRows .bl-tcol .bl-hm').count(), 1)
                     more_ph = page.locator('#blRows .more-ph').first
                     more_ph.scroll_into_view_if_needed()
