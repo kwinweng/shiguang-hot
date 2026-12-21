@@ -5067,7 +5067,7 @@
         {
           "category": "科技",
           "day": "2026-12-21",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-21 21:00",
           "id": "62f8b1cdf95b7365c7aa",
           "image": "",
@@ -181372,8 +181372,24 @@
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-21T23:04:32+08:00",
+      "last_update": "2026-12-22T03:45:50+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-22",
+          "hot": false,
+          "hour": "2026-12-22 03:00",
+          "id": "c9e372eb3fa30726b25d",
+          "image": "",
+          "link": "https://t.me/OneMillion_AI/6811",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "12 月 22 日，Anthropic 发布 Claude Opus 5.6 与 Claude Sonnet 5.6 新版本，并推出 Claude 3D Builds 功能，支持设计 3D 对象。\n\n定价方面，Sonnet 5.6 输入价格为每百万 Token 2 美元、输出价格为 10 美元；Opus 5.6 输入价格为 4 美元、输出价格为 20 美元。\n\n此外，Anthropic 为两款新模型实施了更严格的安全防护措施，以防止模型被滥用或推动 AI 能力发展至脱离人类控制的程度。Anthropic 表示，新模型初期采取较为谨慎的运行策略，可能导致部分请求被拦截。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "text": "12 月 22 日，Anthropic 发布 Claude Opus 5.6 与 Claude Sonnet 5.6 新版本，并推出 Claude 3D Builds 功能，支持设计 3D 对象。\n\n定价方面，Sonnet 5.6 输入价格为每百万 Token 2 美元、输出价格为 10 美元；Opus 5.6 输入价格为 4 美元、输出价格为 20 美元。\n\n此外，Anthropic 为两款新模型实施了更严格的安全防护措施，以防止模型被滥用或推动 AI 能力发展至脱离人类控制的程度。Anthropic 表示，新模型初期采取较为谨慎的运行策略，可能导致部分请求被拦截。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-22T03:45:50+08:00",
+          "title": "Anthropic推出Claude Opus 5.6和Sonnet 5.6，并上线Claude 3D Builds功能",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-21",
@@ -200192,10 +200208,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 140,
+      "seven_day_count": 141,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
