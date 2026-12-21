@@ -30650,10 +30650,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 153,
+      "seven_day_count": 126,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 19,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -34151,17 +34151,65 @@
         }
       ],
       "name": "竹新社",
-      "seven_day_count": 14,
+      "seven_day_count": 13,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/tnews365"
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-21T22:02:14+08:00",
+      "last_update": "2026-12-21T23:31:54+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-21",
+          "hot": false,
+          "hour": "2026-12-21 23:00",
+          "id": "344ccfdde412432040c6",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/498123",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "Anthropic跌幅扩大至11%，恐将创美国IPO以来最大单日跌幅",
+          "text": "Anthropic跌幅扩大至11%，恐将创美国IPO以来最大单日跌幅",
+          "time": "2026-12-21T23:31:54+08:00",
+          "title": "Anthropic跌幅扩大至11%，恐将创美国IPO以来最大单日跌幅",
+          "type": "telegram"
+        },
+        {
+          "category": "财经",
+          "day": "2026-12-21",
+          "hot": false,
+          "hour": "2026-12-21 23:00",
+          "id": "df1bfc4e0a6f9a8d3648",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/498122",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "欧元区12月消费者信心指数初值 -16.1，前值 -16.9",
+          "text": "欧元区12月消费者信心指数初值 -16.1，前值 -16.9",
+          "time": "2026-12-21T23:08:31+08:00",
+          "title": "欧元区12月消费者信心指数初值 -16.1，前值 -16.9",
+          "type": "telegram"
+        },
+        {
+          "category": "财经",
+          "day": "2026-12-21",
+          "hot": false,
+          "hour": "2026-12-21 23:00",
+          "id": "bc5cec5e82a4568c2d19",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/498121",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "Anthropic PBC一度跌超9.9%。",
+          "text": "Anthropic PBC一度跌超9.9%。",
+          "time": "2026-12-21T23:08:29+08:00",
+          "title": "纳斯达克100指数转跌，半导体指数跌1.3%",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-21",
@@ -85028,17 +85076,49 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 264,
+      "seven_day_count": 215,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 34,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
     {
       "id": "CE_Observe",
-      "last_update": "2026-12-21T21:51:01+08:00",
+      "last_update": "2026-12-21T23:39:03+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-21",
+          "hot": false,
+          "hour": "2026-12-21 23:00",
+          "id": "2227bfdd49c11b3a2bb2",
+          "image": "media/CE_Observe/45047_1.webp",
+          "link": "https://t.me/CE_Observe/45047",
+          "source": "CE_Observe",
+          "source_name": "每日消费电子观察",
+          "summary": "消息称索尼拟以约 2000 亿日元收购镜头制造商腾龙",
+          "text": "消息称索尼拟以约 2000 亿日元收购镜头制造商腾龙",
+          "time": "2026-12-21T23:39:03+08:00",
+          "title": "消息称索尼拟以约 2000 亿日元收购镜头制造商腾龙",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-21",
+          "hot": false,
+          "hour": "2026-12-21 23:00",
+          "id": "317e131d891eb62ff77e",
+          "image": "",
+          "link": "https://t.me/CE_Observe/45046",
+          "source": "CE_Observe",
+          "source_name": "每日消费电子观察",
+          "summary": "OpenAI 推出 Voyager 项目：向少数企业开放前沿 AI 能力，首款模型 GPT-Ada 覆盖芯片设计、机器人等方向",
+          "text": "OpenAI 推出 Voyager 项目：向少数企业开放前沿 AI 能力，首款模型 GPT-Ada 覆盖芯片设计、机器人等方向",
+          "time": "2026-12-21T23:17:35+08:00",
+          "title": "OpenAI 推出 Voyager 项目：向少数企业开放前沿 AI 能力，首款模型 GPT-Ada 覆盖芯片设计、机器人等方向",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-21",
@@ -97009,10 +97089,10 @@
         }
       ],
       "name": "每日消费电子观察",
-      "seven_day_count": 95,
+      "seven_day_count": 80,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 15,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/CE_Observe"
     },
@@ -116574,10 +116654,10 @@
         }
       ],
       "name": "FREE 中文",
-      "seven_day_count": 80,
+      "seven_day_count": 71,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 11,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/freechinese"
     },
@@ -119643,10 +119723,10 @@
         }
       ],
       "name": "Time经济观察",
-      "seven_day_count": 17,
+      "seven_day_count": 14,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/TimeHorizonX"
     },
@@ -138936,10 +139016,10 @@
         }
       ],
       "name": "敏感经济信息分享",
-      "seven_day_count": 120,
+      "seven_day_count": 98,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 24,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/pelosi3"
     },
@@ -150562,10 +150642,10 @@
         }
       ],
       "name": "看新闻 学英语 双语新闻",
-      "seven_day_count": 32,
+      "seven_day_count": 25,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 6,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/shuangyunews_rss"
     },
@@ -150648,8 +150728,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-21T23:04:48+08:00",
+      "last_update": "2026-12-21T23:45:13+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-21",
+          "hot": false,
+          "hour": "2026-12-21 23:00",
+          "id": "202beb71c804ab859bfd",
+          "image": "media/zaihuapd/45921_1.webp",
+          "link": "https://t.me/zaihuapd/45921",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "Manus 于 12 月 21 日宣布，Muse Video 2 已在 Manus 平台上线。Manus 称，用户可以用它生成高写实视频，具备电影级视觉特效、精确的镜头控制和同步音频，生成后还能交给 Manus 剪辑，细到按节拍卡点。\n\nManus 称，从输入提示词到成片发布都能在同一平台完成。价格和开放范围没有公布。\n\nManus\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "Manus 于 12 月 21 日宣布，Muse Video 2 已在 Manus 平台上线。Manus 称，用户可以用它生成高写实视频，具备电影级视觉特效、精确的镜头控制和同步音频，生成后还能交给 Manus 剪辑，细到按节拍卡点。\n\nManus 称，从输入提示词到成片发布都能在同一平台完成。价格和开放范围没有公布。\n\nManus\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-21T23:45:13+08:00",
+          "title": "Manus 上线视频生成工具 Muse Video 2",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-21",
@@ -155168,7 +155264,7 @@
           "hot": false,
           "hour": "2026-12-07 23:00",
           "id": "2eb8324163a0bf64d68d",
-          "image": "media/zaihuapd/45624_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45624",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -174860,10 +174956,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 147,
+      "seven_day_count": 124,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 18,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -178486,7 +178582,7 @@
         }
       ],
       "name": "Newlearnerの自留地",
-      "seven_day_count": 18,
+      "seven_day_count": 14,
       "stale_hours": 24.0,
       "status": "stale",
       "today_count": 0,
@@ -181235,10 +181331,10 @@
         }
       ],
       "name": "严选君综合福利社",
-      "seven_day_count": 18,
+      "seven_day_count": 16,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/yxzbp"
     },
@@ -200064,17 +200160,33 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 170,
+      "seven_day_count": 140,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 22,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
     {
       "id": "reorx_share",
-      "last_update": "2026-12-21T22:17:15+08:00",
+      "last_update": "2026-12-21T23:57:05+08:00",
       "messages": [
+        {
+          "category": "数码",
+          "day": "2026-12-21",
+          "hot": false,
+          "hour": "2026-12-21 23:00",
+          "id": "82d8cd0fc60301b4a66c",
+          "image": "media/reorx_share/7331_1.webp",
+          "link": "https://t.me/reorx_share/7331",
+          "source": "reorx_share",
+          "source_name": "Reorx’s Forge",
+          "summary": "所有的介绍都在官网里有，本群也写过多次产品相关的思考，不再赘述。现在最希望的是大家能来用一用，提出建议，一起打造一款好用的 agentic coding 工作台。\n\n有几个新的事情要特别说明下：\n\n中转\n\n为了让大家方便体验用手机远程控制的用法，我搭建了一个公开的中转服务器供大家使用。但为了保证服务质量，需要通过准入码加入。准入码填写问卷调查即可获取，人人有份。\n\n讨论社区\n\n一直都是用 telegram 比较多，但 vibench 作为一个相对严肃的软件，还是需要更好的社区管理，因此决定把用户社区放在 discord，我会确保工作时间都在线，欢迎加入，有遇到任何使用问题，或者建议反馈，都可以随时沟通",
+          "text": "所有的介绍都在官网里有，本群也写过多次产品相关的思考，不再赘述。现在最希望的是大家能来用一用，提出建议，一起打造一款好用的 agentic coding 工作台。\n\n有几个新的事情要特别说明下：\n\n中转\n\n为了让大家方便体验用手机远程控制的用法，我搭建了一个公开的中转服务器供大家使用。但为了保证服务质量，需要通过准入码加入。准入码填写问卷调查即可获取，人人有份。\n\n讨论社区\n\n一直都是用 telegram 比较多，但 vibench 作为一个相对严肃的软件，还是需要更好的社区管理，因此决定把用户社区放在 discord，我会确保工作时间都在线，欢迎加入，有遇到任何使用问题，或者建议反馈，都可以随时沟通",
+          "time": "2026-12-21T23:57:05+08:00",
+          "title": "睡前正式向大家公布，Vibench 上线了",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-21",
@@ -202944,7 +203056,7 @@
       "seven_day_count": 20,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 5,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/reorx_share"
     },
@@ -203178,7 +203290,7 @@
         }
       ],
       "name": "DPS Build",
-      "seven_day_count": 4,
+      "seven_day_count": 3,
       "stale_hours": 24.0,
       "status": "stale",
       "today_count": 0,
