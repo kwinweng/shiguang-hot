@@ -119748,8 +119748,24 @@
     },
     {
       "id": "pelosi3",
-      "last_update": "2026-12-21T21:24:11+08:00",
+      "last_update": "2026-12-22T05:23:59+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-22",
+          "hot": false,
+          "hour": "2026-12-22 05:00",
+          "id": "a5353a3ac8092289253d",
+          "image": "media/pelosi3/31011_1.webp",
+          "link": "https://t.me/pelosi3/31011",
+          "source": "pelosi3",
+          "source_name": "敏感经济信息分享",
+          "summary": "都让你们吹了这么多年大基建了，又不愿意交钱，中国人怎么这么没良心啊？不支持我党能行吗？",
+          "text": "都让你们吹了这么多年大基建了，又不愿意交钱，中国人怎么这么没良心啊？不支持我党能行吗？",
+          "time": "2026-12-22T05:23:59+08:00",
+          "title": "这是好事儿啊，怎么一个个都搁这抱怨，中国人不出钱，难不成让政府出钱修地铁吗",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-21",
@@ -139032,10 +139048,10 @@
         }
       ],
       "name": "敏感经济信息分享",
-      "seven_day_count": 98,
+      "seven_day_count": 99,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/pelosi3"
     },
