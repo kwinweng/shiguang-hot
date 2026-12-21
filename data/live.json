@@ -1,8 +1,77 @@
 {
   "hours": [
     {
+      "hour": "2026-12-21 14:00",
+      "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-21",
+          "hot": false,
+          "hour": "2026-12-21 14:00",
+          "id": "08c9310a5c5576c75005",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/498090",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "据报道，韩国市场监管机构负责人表示，韩国股市稳定基金已启动",
+          "text": "据报道，韩国市场监管机构负责人表示，韩国股市稳定基金已启动",
+          "time": "2026-12-21T14:05:09+08:00",
+          "title": "据报道，韩国市场监管机构负责人表示，韩国股市稳定基金已启动",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-21",
+          "hot": false,
+          "hour": "2026-12-21 14:00",
+          "id": "26dc6b7f502171fec9ae",
+          "image": "media/OneMillion_AI/6792_1.webp",
+          "link": "https://t.me/OneMillion_AI/6792",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "模型聚合平台 OpenRouter 最新周榜显示，12 月 14 日开源的 DeepSeek V4.1 Flash 1214 首周跑出 110.1 万亿 Token，直接登顶。榜单前三全被该系列包揽，1214 仅凭这一周就冲上近 30 天总榜第二，接近 Claude Opus 5.5 整月 37.4 万亿的三倍。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "text": "模型聚合平台 OpenRouter 最新周榜显示，12 月 14 日开源的 DeepSeek V4.1 Flash 1214 首周跑出 110.1 万亿 Token，直接登顶。榜单前三全被该系列包揽，1214 仅凭这一周就冲上近 30 天总榜第二，接近 Claude Opus 5.5 整月 37.4 万亿的三倍。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-21T14:00:04+08:00",
+          "title": "DeepSeek包揽OpenRouter周榜前三，V4.1 Flash 1214首周狂跑110万亿Token",
+          "type": "telegram"
+        }
+      ]
+    },
+    {
       "hour": "2026-12-21 13:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-21",
+          "hot": false,
+          "hour": "2026-12-21 13:00",
+          "id": "9f66591c37010947694e",
+          "image": "",
+          "link": "https://t.me/zaihuapd/45910",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "新修订的《上海市出租汽车条例》12 月 20 日起施行，巡游出租车与网约车纳入一体化法治化管理。无证营运、平台违规派单、人车线上线下信息不一致将被处以高额罚款；拒载、议价可罚款并责令暂停营运。\n\n中途甩客、擅自更换营运车辆将直接吊销驾驶员从业资格及车辆运输证件；无证从事网约车平台经营，罚款 50 万至 500 万元；车容车貌不整洁等轻微问题首违不罚。截至 20 日中午，上海交通执法部门已查获出租汽车行业违法违规案件 27 件，其中网约车 20 件。\n\n新华网 | 公共交通服务网\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "新修订的《上海市出租汽车条例》12 月 20 日起施行，巡游出租车与网约车纳入一体化法治化管理。无证营运、平台违规派单、人车线上线下信息不一致将被处以高额罚款；拒载、议价可罚款并责令暂停营运。\n\n中途甩客、擅自更换营运车辆将直接吊销驾驶员从业资格及车辆运输证件；无证从事网约车平台经营，罚款 50 万至 500 万元；车容车貌不整洁等轻微问题首违不罚。截至 20 日中午，上海交通执法部门已查获出租汽车行业违法违规案件 27 件，其中网约车 20 件。\n\n新华网 | 公共交通服务网\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-21T13:53:44+08:00",
+          "title": "上海出租车新规施行：中途甩客将吊销从业资格",
+          "type": "telegram"
+        },
+        {
+          "category": "国际",
+          "day": "2026-12-21",
+          "hot": false,
+          "hour": "2026-12-21 13:00",
+          "id": "a9112366812d108b6156",
+          "image": "",
+          "link": "https://t.me/pelosi3/30993",
+          "source": "pelosi3",
+          "source_name": "敏感经济信息分享",
+          "summary": "这些法案基本上可以简单理解为，进一步限制中国获取先进AI芯片及半导体制造设备。\n有三项核心法案值得拿出来讲一下：\nAI OVERWATCH Act\n加强国会对先进AI芯片出口的监督。以后美国政府想要放宽对华芯片出口限制，国会会有更强的话语权。\nChip Security Act（芯片安全法案）\n要求建立芯片位置验证及追踪机制，防止先进AI芯片通过第三国违规转运。\nMATCH Act\n推动美国盟友实施更加统一的半导体制造设备出口管制，这个主要涉及ASML 的高端光刻机。\n今晚半导体板块的表现拭目以待。",
+          "text": "这些法案基本上可以简单理解为，进一步限制中国获取先进AI芯片及半导体制造设备。\n有三项核心法案值得拿出来讲一下：\nAI OVERWATCH Act\n加强国会对先进AI芯片出口的监督。以后美国政府想要放宽对华芯片出口限制，国会会有更强的话语权。\nChip Security Act（芯片安全法案）\n要求建立芯片位置验证及追踪机制，防止先进AI芯片通过第三国违规转运。\nMATCH Act\n推动美国盟友实施更加统一的半导体制造设备出口管制，这个主要涉及ASML 的高端光刻机。\n今晚半导体板块的表现拭目以待。",
+          "time": "2026-12-21T13:06:12+08:00",
+          "title": "美国参议院一致通过AI芯片出口管制法案，英伟达、ASML 都会受到影响",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-21",
@@ -927,7 +996,7 @@
         {
           "category": "国际",
           "day": "2026-12-21",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-21 08:00",
           "id": "0d2053419fb363694ea0",
           "image": "",
@@ -38136,7 +38205,7 @@
           "hot": false,
           "hour": "2026-12-07 13:00",
           "id": "15255dfe2225a9afea52",
-          "image": "media/zaihuapd/45612_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45612",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -38168,7 +38237,7 @@
           "hot": false,
           "hour": "2026-12-07 13:00",
           "id": "645290effb5e6903e580",
-          "image": "media/OneMillion_AI/6397_1.webp",
+          "image": "",
           "link": "https://t.me/OneMillion_AI/6397",
           "source": "OneMillion_AI",
           "source_name": "动察Beating AI News",
@@ -77670,7 +77739,7 @@
         {
           "category": "财经",
           "day": "2026-11-21",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-21 13:00",
           "id": "48a5bc45c4c72b6dd00c",
           "image": "",
@@ -205129,6 +205198,70 @@
   ],
   "messages": [
     {
+      "category": "财经",
+      "day": "2026-12-21",
+      "hot": false,
+      "hour": "2026-12-21 14:00",
+      "id": "08c9310a5c5576c75005",
+      "image": "",
+      "link": "https://t.me/FinanceNewsDaily/498090",
+      "source": "FinanceNewsDaily",
+      "source_name": "华尔街见闻·财经时讯",
+      "summary": "据报道，韩国市场监管机构负责人表示，韩国股市稳定基金已启动",
+      "text": "据报道，韩国市场监管机构负责人表示，韩国股市稳定基金已启动",
+      "time": "2026-12-21T14:05:09+08:00",
+      "title": "据报道，韩国市场监管机构负责人表示，韩国股市稳定基金已启动",
+      "type": "telegram"
+    },
+    {
+      "category": "科技",
+      "day": "2026-12-21",
+      "hot": false,
+      "hour": "2026-12-21 14:00",
+      "id": "26dc6b7f502171fec9ae",
+      "image": "media/OneMillion_AI/6792_1.webp",
+      "link": "https://t.me/OneMillion_AI/6792",
+      "source": "OneMillion_AI",
+      "source_name": "动察Beating AI News",
+      "summary": "模型聚合平台 OpenRouter 最新周榜显示，12 月 14 日开源的 DeepSeek V4.1 Flash 1214 首周跑出 110.1 万亿 Token，直接登顶。榜单前三全被该系列包揽，1214 仅凭这一周就冲上近 30 天总榜第二，接近 Claude Opus 5.5 整月 37.4 万亿的三倍。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+      "text": "模型聚合平台 OpenRouter 最新周榜显示，12 月 14 日开源的 DeepSeek V4.1 Flash 1214 首周跑出 110.1 万亿 Token，直接登顶。榜单前三全被该系列包揽，1214 仅凭这一周就冲上近 30 天总榜第二，接近 Claude Opus 5.5 整月 37.4 万亿的三倍。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+      "time": "2026-12-21T14:00:04+08:00",
+      "title": "DeepSeek包揽OpenRouter周榜前三，V4.1 Flash 1214首周狂跑110万亿Token",
+      "type": "telegram"
+    },
+    {
+      "category": "科技",
+      "day": "2026-12-21",
+      "hot": false,
+      "hour": "2026-12-21 13:00",
+      "id": "9f66591c37010947694e",
+      "image": "",
+      "link": "https://t.me/zaihuapd/45910",
+      "source": "zaihuapd",
+      "source_name": "在花科技圈",
+      "summary": "新修订的《上海市出租汽车条例》12 月 20 日起施行，巡游出租车与网约车纳入一体化法治化管理。无证营运、平台违规派单、人车线上线下信息不一致将被处以高额罚款；拒载、议价可罚款并责令暂停营运。\n\n中途甩客、擅自更换营运车辆将直接吊销驾驶员从业资格及车辆运输证件；无证从事网约车平台经营，罚款 50 万至 500 万元；车容车貌不整洁等轻微问题首违不罚。截至 20 日中午，上海交通执法部门已查获出租汽车行业违法违规案件 27 件，其中网约车 20 件。\n\n新华网 | 公共交通服务网\n\n🌸 科技圈· 茶馆 · 投稿",
+      "text": "新修订的《上海市出租汽车条例》12 月 20 日起施行，巡游出租车与网约车纳入一体化法治化管理。无证营运、平台违规派单、人车线上线下信息不一致将被处以高额罚款；拒载、议价可罚款并责令暂停营运。\n\n中途甩客、擅自更换营运车辆将直接吊销驾驶员从业资格及车辆运输证件；无证从事网约车平台经营，罚款 50 万至 500 万元；车容车貌不整洁等轻微问题首违不罚。截至 20 日中午，上海交通执法部门已查获出租汽车行业违法违规案件 27 件，其中网约车 20 件。\n\n新华网 | 公共交通服务网\n\n🌸 科技圈· 茶馆 · 投稿",
+      "time": "2026-12-21T13:53:44+08:00",
+      "title": "上海出租车新规施行：中途甩客将吊销从业资格",
+      "type": "telegram"
+    },
+    {
+      "category": "国际",
+      "day": "2026-12-21",
+      "hot": false,
+      "hour": "2026-12-21 13:00",
+      "id": "a9112366812d108b6156",
+      "image": "",
+      "link": "https://t.me/pelosi3/30993",
+      "source": "pelosi3",
+      "source_name": "敏感经济信息分享",
+      "summary": "这些法案基本上可以简单理解为，进一步限制中国获取先进AI芯片及半导体制造设备。\n有三项核心法案值得拿出来讲一下：\nAI OVERWATCH Act\n加强国会对先进AI芯片出口的监督。以后美国政府想要放宽对华芯片出口限制，国会会有更强的话语权。\nChip Security Act（芯片安全法案）\n要求建立芯片位置验证及追踪机制，防止先进AI芯片通过第三国违规转运。\nMATCH Act\n推动美国盟友实施更加统一的半导体制造设备出口管制，这个主要涉及ASML 的高端光刻机。\n今晚半导体板块的表现拭目以待。",
+      "text": "这些法案基本上可以简单理解为，进一步限制中国获取先进AI芯片及半导体制造设备。\n有三项核心法案值得拿出来讲一下：\nAI OVERWATCH Act\n加强国会对先进AI芯片出口的监督。以后美国政府想要放宽对华芯片出口限制，国会会有更强的话语权。\nChip Security Act（芯片安全法案）\n要求建立芯片位置验证及追踪机制，防止先进AI芯片通过第三国违规转运。\nMATCH Act\n推动美国盟友实施更加统一的半导体制造设备出口管制，这个主要涉及ASML 的高端光刻机。\n今晚半导体板块的表现拭目以待。",
+      "time": "2026-12-21T13:06:12+08:00",
+      "title": "美国参议院一致通过AI芯片出口管制法案，英伟达、ASML 都会受到影响",
+      "type": "telegram"
+    },
+    {
       "category": "科技",
       "day": "2026-12-21",
       "hot": false,
@@ -206027,7 +206160,7 @@
     {
       "category": "国际",
       "day": "2026-12-21",
-      "hot": false,
+      "hot": true,
       "hour": "2026-12-21 08:00",
       "id": "0d2053419fb363694ea0",
       "image": "",
@@ -241806,7 +241939,7 @@
       "hot": false,
       "hour": "2026-12-07 13:00",
       "id": "15255dfe2225a9afea52",
-      "image": "media/zaihuapd/45612_1.webp",
+      "image": "",
       "link": "https://t.me/zaihuapd/45612",
       "source": "zaihuapd",
       "source_name": "在花科技圈",
@@ -241838,7 +241971,7 @@
       "hot": false,
       "hour": "2026-12-07 13:00",
       "id": "645290effb5e6903e580",
-      "image": "media/OneMillion_AI/6397_1.webp",
+      "image": "",
       "link": "https://t.me/OneMillion_AI/6397",
       "source": "OneMillion_AI",
       "source_name": "动察Beating AI News",
@@ -279675,7 +279808,7 @@
     {
       "category": "财经",
       "day": "2026-11-21",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-21 13:00",
       "id": "48a5bc45c4c72b6dd00c",
       "image": "",
@@ -401866,5 +401999,5 @@
     }
   ],
   "sample": false,
-  "updated": "2026-12-21T13:05:17.305552+08:00"
+  "updated": "2026-12-21T14:05:14.600296+08:00"
 }
