@@ -1,6 +1,20 @@
 {
   "messages": [
     {
+      "category": "看展活动",
+      "day": "",
+      "id": "trial-4bebc49931986bbb605a",
+      "image": "",
+      "link": "https://www.douban.com/event/38148302/",
+      "section": "play",
+      "source": "douban-events",
+      "source_name": "豆瓣同城·北京本周",
+      "summary": "",
+      "text": "",
+      "time": "",
+      "title": "国家大剧院与中央戏剧学院联合制作原创舞剧《徐霞客》"
+    },
+    {
       "category": "游戏",
       "day": "2026-12-21",
       "id": "trial-8779910d8a5a6e077402",
