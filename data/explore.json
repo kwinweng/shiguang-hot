@@ -1,6 +1,34 @@
 {
   "messages": [
     {
+      "category": "观星",
+      "day": "2026-12-21",
+      "id": "trial-eb0e41cfa8c1f49508b2",
+      "image": "",
+      "link": "https://earthsky.org/astronomy-essentials/everything-you-need-to-know-december-solstice/",
+      "section": "play",
+      "source": "earthsky",
+      "source_name": "EarthSky",
+      "summary": "December solstice is here! Northern Hemisphere gets its shortest day, Southern Hemisphere its longest. Celebrate the seasons!",
+      "text": "December solstice is here! Northern Hemisphere gets its shortest day, Southern Hemisphere its longest. Celebrate the seasons!",
+      "time": "2026-12-21T11:30:00+00:00",
+      "title": "Happy December solstice! Here’s all you need to know"
+    },
+    {
+      "category": "游戏",
+      "day": "2026-12-21",
+      "id": "trial-8ca5c51887a5a6f107cc",
+      "image": "https://image.gcores.com/ff60c95d831c577afc8ee97fab01833a-630-354.webp?x-oss-process=image/resize,limit_1,m_fill,w_626,h_292/quality,q_90",
+      "link": "https://www.gcores.com/articles/223813",
+      "section": "play",
+      "source": "gcores",
+      "source_name": "机核",
+      "summary": "世嘉现正于PlayStation Store及Nintendo eShop举办“SEGA 冬季促销”活动，部分PlayStation 5／PlayStation 4／Nintendo Switch 2／Nintendo Switch 游戏正以限时特惠价回馈玩家。促销将分别于2027年1月8日（PlayStation Store），及2027年1月5日（Nintendo eShop）结束。 部分游戏促销期间不同，详情请查看特设网站： 点我进入 世嘉作品中， 《索尼克赛车 交叉世界：赛季2 数字豪华版》及《索尼克赛车 交叉世界：Nintendo Switch 2 Edition - 赛季2 数字豪华版》 进行7折首促，收录有《索尼克赛车 交叉世界》“季票2”中的各种付费DLC内容。 《人中之龙 极３ / 人中之龙３外传 Dark Ties》 则推出4折特惠，本作包含《人中之龙３》的重制版《人中之龙 极３》与描写原创故事的新作《人中之龙３外传 Dark Ties》。 另外，为纪念系列开发公司双点工作室成立十周年，集合了系列原点作品《双点医院》和全部追加内容的 《双点医院：满血痊愈典藏版》 也",
+      "text": "世嘉现正于PlayStation Store及Nintendo eShop举办“SEGA 冬季促销”活动，部分PlayStation 5／PlayStation 4／Nintendo Switch 2／Nintendo Switch 游戏正以限时特惠价回馈玩家。促销将分别于2027年1月8日（PlayStation Store），及2027年1月5日（Nintendo eShop）结束。 部分游戏促销期间不同，详情请查看特设网站： 点我进入 世嘉作品中， 《索尼克赛车 交叉世界：赛季2 数字豪华版》及《索尼克赛车 交叉世界：Nintendo Switch 2 Edition - 赛季2 数字豪华版》 进行7折首促，收录有《索尼克赛车 交叉世界》“季票2”中的各种付费DLC内容。 《人中之龙 极３ / 人中之龙３外传 Dark Ties》 则推出4折特惠，本作包含《人中之龙３》的重制版《人中之龙 极３》与描写原创故事的新作《人中之龙３外传 Dark Ties》。 另外，为纪念系列开发公司双点工作室成立十周年，集合了系列原点作品《双点医院》和全部追加内容的 《双点医院：满血痊愈典藏版》 也",
+      "time": "2026-12-21T11:16:29+00:00",
+      "title": "主机平台“世嘉冬季促销”现已隆重开幕"
+    },
+    {
       "category": "软件与 App",
       "day": "2026-12-21",
       "id": "trial-e6888471a7f8182ec56b",

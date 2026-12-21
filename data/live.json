@@ -1,8 +1,61 @@
 {
   "hours": [
     {
+      "hour": "2026-12-21 20:00",
+      "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-21",
+          "hot": false,
+          "hour": "2026-12-21 20:00",
+          "id": "8cec08142bedbde48aa2",
+          "image": "",
+          "link": "https://t.me/OneMillion_AI/6807",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "12 月 21 日，DeepSeek 即将在网页和 App 端推出付费功能。不同于主流 AI 助手普遍采用的订阅制，DeepSeek 选择了按量计费。网页和 App 端默认免费。用户用完免费额度后，可自行开启付费功能，在免费和付费模式之间切换。收费标准参考 DeepSeekAPI 的价格。付费用户后续还可获得其他权益。这将是 DeepSeek 成立以来，首次向网页和 App 端的普通用户提供付费服务。此前，DeepSeek 主要通过面向开发者的 API 调用收费。（晚点 LatePost）\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "text": "12 月 21 日，DeepSeek 即将在网页和 App 端推出付费功能。不同于主流 AI 助手普遍采用的订阅制，DeepSeek 选择了按量计费。网页和 App 端默认免费。用户用完免费额度后，可自行开启付费功能，在免费和付费模式之间切换。收费标准参考 DeepSeekAPI 的价格。付费用户后续还可获得其他权益。这将是 DeepSeek 成立以来，首次向网页和 App 端的普通用户提供付费服务。此前，DeepSeek 主要通过面向开发者的 API 调用收费。（晚点 LatePost）\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-21T20:00:47+08:00",
+          "title": "DeepSeek将向普通用户提供付费服务",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-21",
+          "hot": false,
+          "hour": "2026-12-21 20:00",
+          "id": "2ce0366cd4d1cf85b72b",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/498111",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "DeepSeek即将在网页和App端推出付费功能。不同于主流AI助手普遍采用的订阅制，DeepSeek选择了按量计费。网页和App端默认免费。\n\n用户用完免费额度后，可自行开启付费功能，在免费和付费模式之间切换。收费标准参考DeepSeek API的价格。付费用户后续还可获得其他权益。\n\n这将是DeepSeek成立以来，首次向网页和App端的普通用户提供付费服务。此前，DeepSeek主要通过面向开发者的API调用收费。(晚点LatePost)",
+          "text": "DeepSeek即将在网页和App端推出付费功能。不同于主流AI助手普遍采用的订阅制，DeepSeek选择了按量计费。网页和App端默认免费。\n\n用户用完免费额度后，可自行开启付费功能，在免费和付费模式之间切换。收费标准参考DeepSeek API的价格。付费用户后续还可获得其他权益。\n\n这将是DeepSeek成立以来，首次向网页和App端的普通用户提供付费服务。此前，DeepSeek主要通过面向开发者的API调用收费。(晚点LatePost)",
+          "time": "2026-12-21T20:00:07+08:00",
+          "title": "报道：DeepSeek将首次向普通用户收费，但不是包月",
+          "type": "telegram"
+        }
+      ]
+    },
+    {
       "hour": "2026-12-21 19:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-21",
+          "hot": false,
+          "hour": "2026-12-21 19:00",
+          "id": "198e04e9c68a25212fa2",
+          "image": "",
+          "link": "https://t.me/zaihuapd/45914",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "美国参议院 20 日通过新规，禁止参议员与包括实习生、研究员在内的任何参议院工作人员发生性关系，互为夫妻者除外。推动新规的民主党参议员亚当·希夫称，新规旨在防止“欺压性和不正当的行为”。\n\n参议院此前没有这类规定。众议院 2018 年已禁止议员与直接管辖的职员发生性关系，民主党计划明年掌控众议院后将禁令扩大到所有众议院工作人员。\n\n澎湃新闻\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "美国参议院 20 日通过新规，禁止参议员与包括实习生、研究员在内的任何参议院工作人员发生性关系，互为夫妻者除外。推动新规的民主党参议员亚当·希夫称，新规旨在防止“欺压性和不正当的行为”。\n\n参议院此前没有这类规定。众议院 2018 年已禁止议员与直接管辖的职员发生性关系，民主党计划明年掌控众议院后将禁令扩大到所有众议院工作人员。\n\n澎湃新闻\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-21T19:12:16+08:00",
+          "title": "美国参议院通过新规，禁止参议员与参议院工作人员发生性关系",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-21",
@@ -629,7 +682,7 @@
         {
           "category": "国际",
           "day": "2026-12-21",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-21 16:00",
           "id": "74a0a0e6f1b45decbc4b",
           "image": "media/pelosi3/30994_1.webp",
@@ -991,7 +1044,7 @@
         {
           "category": "科技",
           "day": "2026-12-21",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-21 14:00",
           "id": "26dc6b7f502171fec9ae",
           "image": "media/OneMillion_AI/6792_1.webp",
@@ -38120,7 +38173,7 @@
           "hot": false,
           "hour": "2026-12-07 19:00",
           "id": "8622ac7daaa09bb9e5c1",
-          "image": "media/zaihuapd/45618_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45618",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -206167,6 +206220,54 @@
   ],
   "messages": [
     {
+      "category": "科技",
+      "day": "2026-12-21",
+      "hot": false,
+      "hour": "2026-12-21 20:00",
+      "id": "8cec08142bedbde48aa2",
+      "image": "",
+      "link": "https://t.me/OneMillion_AI/6807",
+      "source": "OneMillion_AI",
+      "source_name": "动察Beating AI News",
+      "summary": "12 月 21 日，DeepSeek 即将在网页和 App 端推出付费功能。不同于主流 AI 助手普遍采用的订阅制，DeepSeek 选择了按量计费。网页和 App 端默认免费。用户用完免费额度后，可自行开启付费功能，在免费和付费模式之间切换。收费标准参考 DeepSeekAPI 的价格。付费用户后续还可获得其他权益。这将是 DeepSeek 成立以来，首次向网页和 App 端的普通用户提供付费服务。此前，DeepSeek 主要通过面向开发者的 API 调用收费。（晚点 LatePost）\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+      "text": "12 月 21 日，DeepSeek 即将在网页和 App 端推出付费功能。不同于主流 AI 助手普遍采用的订阅制，DeepSeek 选择了按量计费。网页和 App 端默认免费。用户用完免费额度后，可自行开启付费功能，在免费和付费模式之间切换。收费标准参考 DeepSeekAPI 的价格。付费用户后续还可获得其他权益。这将是 DeepSeek 成立以来，首次向网页和 App 端的普通用户提供付费服务。此前，DeepSeek 主要通过面向开发者的 API 调用收费。（晚点 LatePost）\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+      "time": "2026-12-21T20:00:47+08:00",
+      "title": "DeepSeek将向普通用户提供付费服务",
+      "type": "telegram"
+    },
+    {
+      "category": "科技",
+      "day": "2026-12-21",
+      "hot": false,
+      "hour": "2026-12-21 20:00",
+      "id": "2ce0366cd4d1cf85b72b",
+      "image": "",
+      "link": "https://t.me/FinanceNewsDaily/498111",
+      "source": "FinanceNewsDaily",
+      "source_name": "华尔街见闻·财经时讯",
+      "summary": "DeepSeek即将在网页和App端推出付费功能。不同于主流AI助手普遍采用的订阅制，DeepSeek选择了按量计费。网页和App端默认免费。\n\n用户用完免费额度后，可自行开启付费功能，在免费和付费模式之间切换。收费标准参考DeepSeek API的价格。付费用户后续还可获得其他权益。\n\n这将是DeepSeek成立以来，首次向网页和App端的普通用户提供付费服务。此前，DeepSeek主要通过面向开发者的API调用收费。(晚点LatePost)",
+      "text": "DeepSeek即将在网页和App端推出付费功能。不同于主流AI助手普遍采用的订阅制，DeepSeek选择了按量计费。网页和App端默认免费。\n\n用户用完免费额度后，可自行开启付费功能，在免费和付费模式之间切换。收费标准参考DeepSeek API的价格。付费用户后续还可获得其他权益。\n\n这将是DeepSeek成立以来，首次向网页和App端的普通用户提供付费服务。此前，DeepSeek主要通过面向开发者的API调用收费。(晚点LatePost)",
+      "time": "2026-12-21T20:00:07+08:00",
+      "title": "报道：DeepSeek将首次向普通用户收费，但不是包月",
+      "type": "telegram"
+    },
+    {
+      "category": "国际",
+      "day": "2026-12-21",
+      "hot": false,
+      "hour": "2026-12-21 19:00",
+      "id": "198e04e9c68a25212fa2",
+      "image": "",
+      "link": "https://t.me/zaihuapd/45914",
+      "source": "zaihuapd",
+      "source_name": "在花科技圈",
+      "summary": "美国参议院 20 日通过新规，禁止参议员与包括实习生、研究员在内的任何参议院工作人员发生性关系，互为夫妻者除外。推动新规的民主党参议员亚当·希夫称，新规旨在防止“欺压性和不正当的行为”。\n\n参议院此前没有这类规定。众议院 2018 年已禁止议员与直接管辖的职员发生性关系，民主党计划明年掌控众议院后将禁令扩大到所有众议院工作人员。\n\n澎湃新闻\n\n🌸 科技圈· 茶馆 · 投稿",
+      "text": "美国参议院 20 日通过新规，禁止参议员与包括实习生、研究员在内的任何参议院工作人员发生性关系，互为夫妻者除外。推动新规的民主党参议员亚当·希夫称，新规旨在防止“欺压性和不正当的行为”。\n\n参议院此前没有这类规定。众议院 2018 年已禁止议员与直接管辖的职员发生性关系，民主党计划明年掌控众议院后将禁令扩大到所有众议院工作人员。\n\n澎湃新闻\n\n🌸 科技圈· 茶馆 · 投稿",
+      "time": "2026-12-21T19:12:16+08:00",
+      "title": "美国参议院通过新规，禁止参议员与参议院工作人员发生性关系",
+      "type": "telegram"
+    },
+    {
       "category": "国际",
       "day": "2026-12-21",
       "hot": false,
@@ -206777,7 +206878,7 @@
     {
       "category": "国际",
       "day": "2026-12-21",
-      "hot": false,
+      "hot": true,
       "hour": "2026-12-21 16:00",
       "id": "74a0a0e6f1b45decbc4b",
       "image": "media/pelosi3/30994_1.webp",
@@ -207129,7 +207230,7 @@
     {
       "category": "科技",
       "day": "2026-12-21",
-      "hot": false,
+      "hot": true,
       "hour": "2026-12-21 14:00",
       "id": "26dc6b7f502171fec9ae",
       "image": "media/OneMillion_AI/6792_1.webp",
@@ -242828,7 +242929,7 @@
       "hot": false,
       "hour": "2026-12-07 19:00",
       "id": "8622ac7daaa09bb9e5c1",
-      "image": "media/zaihuapd/45618_1.webp",
+      "image": "",
       "link": "https://t.me/zaihuapd/45618",
       "source": "zaihuapd",
       "source_name": "在花科技圈",
@@ -403912,5 +404013,5 @@
     }
   ],
   "sample": false,
-  "updated": "2026-12-21T19:05:15.998463+08:00"
+  "updated": "2026-12-21T20:05:14.958069+08:00"
 }
