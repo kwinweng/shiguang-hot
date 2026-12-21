@@ -5014,8 +5014,40 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-21T21:50:38+08:00",
+      "last_update": "2026-12-21T22:50:20+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-21",
+          "hot": false,
+          "hour": "2026-12-21 22:00",
+          "id": "4a9185de66e8effd202a",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33885",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "OpenAI与Anthropic正与潜在合作伙伴洽谈付费开放尚未公开发布的前沿AI模型访问权限，部分交易金额可能达到数亿美元，具体条款因合作伙伴及使用场景而异。OpenAI已推出名为Voyager的项目，向经过筛选的少数企业及研究机构开放未公开模型GPT-Ada及其他内部研发模型，应用领域包括芯片设计、AI基础设施和工程等。Anthropic也已向部分重要合作伙伴提供前沿模型的提前访问权限。部分企业担忧，拒绝付费可能使其在与获得先进模型访问权限的竞争对手竞争时处于劣势。与此同时，Anthropic近期收紧Claude在大语言模型预训练研究方面的使用限制，进一步引发企业对先进AI模型访问权限逐渐向少数机构集中的担忧。\n\n—— 财联社、彭博社",
+          "text": "OpenAI与Anthropic正与潜在合作伙伴洽谈付费开放尚未公开发布的前沿AI模型访问权限，部分交易金额可能达到数亿美元，具体条款因合作伙伴及使用场景而异。OpenAI已推出名为Voyager的项目，向经过筛选的少数企业及研究机构开放未公开模型GPT-Ada及其他内部研发模型，应用领域包括芯片设计、AI基础设施和工程等。Anthropic也已向部分重要合作伙伴提供前沿模型的提前访问权限。部分企业担忧，拒绝付费可能使其在与获得先进模型访问权限的竞争对手竞争时处于劣势。与此同时，Anthropic近期收紧Claude在大语言模型预训练研究方面的使用限制，进一步引发企业对先进AI模型访问权限逐渐向少数机构集中的担忧。\n\n—— 财联社、彭博社",
+          "time": "2026-12-21T22:50:20+08:00",
+          "title": "OpenAI与Anthropic拟向企业出售未公开前沿AI模型访问权限",
+          "type": "telegram"
+        },
+        {
+          "category": "国际",
+          "day": "2026-12-21",
+          "hot": false,
+          "hour": "2026-12-21 22:00",
+          "id": "89c384755337f9157b7e",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33884",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "中国电池制造商宁德时代12月17日起诉五角大楼，对美国国防部将其列入中国涉军企业名单的做法提出异议，并请求法院下令将其从该名单中移除。宁德时代在诉状中说，该公司研发民用电池，不向任何军队或任何军事承包商供应产品。该公司还表示，中国政府或中国军方并不直接或间接拥有或控制该公司。据诉状，五角大楼于2025年1月首次将宁德时代列入该名单。宁德时代表示，美国国防部提到的依据包括中国政府授予该公司一家子公司的两个奖项、该公司参与一个联合体，以及该公司与国有石油公司中国石化的关系。宁德时代表示，五角大楼在作出该决定前，没有给予宁德时代回应的机会。\n\n—— 华尔街日报",
+          "text": "中国电池制造商宁德时代12月17日起诉五角大楼，对美国国防部将其列入中国涉军企业名单的做法提出异议，并请求法院下令将其从该名单中移除。宁德时代在诉状中说，该公司研发民用电池，不向任何军队或任何军事承包商供应产品。该公司还表示，中国政府或中国军方并不直接或间接拥有或控制该公司。据诉状，五角大楼于2025年1月首次将宁德时代列入该名单。宁德时代表示，美国国防部提到的依据包括中国政府授予该公司一家子公司的两个奖项、该公司参与一个联合体，以及该公司与国有石油公司中国石化的关系。宁德时代表示，五角大楼在作出该决定前，没有给予宁德时代回应的机会。\n\n—— 华尔街日报",
+          "time": "2026-12-21T22:20:28+08:00",
+          "title": "宁德时代就被认定为中国涉军企业起诉五角大楼",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-21",
@@ -30618,10 +30650,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 151,
+      "seven_day_count": 153,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 17,
+      "today_count": 19,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -42616,7 +42648,7 @@
           "hot": true,
           "hour": "2026-12-07 22:00",
           "id": "da601c00c25b83a57057",
-          "image": "media/FinanceNewsDaily/497565_1.webp",
+          "image": "",
           "link": "https://t.me/FinanceNewsDaily/497565",
           "source": "FinanceNewsDaily",
           "source_name": "华尔街见闻·财经时讯",
@@ -96986,8 +97018,24 @@
     },
     {
       "id": "freechinese",
-      "last_update": "2026-12-21T17:50:05+08:00",
+      "last_update": "2026-12-21T22:13:50+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-21",
+          "hot": false,
+          "hour": "2026-12-21 22:00",
+          "id": "039e1497a33585138226",
+          "image": "media/freechinese/114059_1.webp",
+          "link": "https://t.me/freechinese/114059",
+          "source": "freechinese",
+          "source_name": "FREE 中文",
+          "summary": "在萨瓦卢举行的埃斯波瓦尔足球俱乐部对阵杰法足球俱乐部的比赛第40分钟，一大群蜜蜂突然冲进球场。\n\n球员和裁判纷纷趴倒在草地上，像在玩《鱿鱼游戏》的最后一关一样，爬向更衣室。球迷们惊慌失措，拼命逃命。\n\n蜜蜂：“我们在打防守。”\n球员：“我们都已经不踢球了。”\n\n比赛最终恢复进行，以2比2结束，但显然人类并没有赢。",
+          "text": "在萨瓦卢举行的埃斯波瓦尔足球俱乐部对阵杰法足球俱乐部的比赛第40分钟，一大群蜜蜂突然冲进球场。\n\n球员和裁判纷纷趴倒在草地上，像在玩《鱿鱼游戏》的最后一关一样，爬向更衣室。球迷们惊慌失措，拼命逃命。\n\n蜜蜂：“我们在打防守。”\n球员：“我们都已经不踢球了。”\n\n比赛最终恢复进行，以2比2结束，但显然人类并没有赢。",
+          "time": "2026-12-21T22:13:50+08:00",
+          "title": "🚨🐝 昨天的贝宁：蜜蜂占领了一场足球赛",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-21",
@@ -99650,7 +99698,7 @@
           "hot": false,
           "hour": "2026-12-07 22:00",
           "id": "2c8779caf9089a654595",
-          "image": "media/freechinese/113834_1.webp",
+          "image": "",
           "link": "https://t.me/freechinese/113834",
           "source": "freechinese",
           "source_name": "FREE 中文",
@@ -116526,10 +116574,10 @@
         }
       ],
       "name": "FREE 中文",
-      "seven_day_count": 79,
+      "seven_day_count": 80,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 10,
+      "today_count": 11,
       "type": "telegram",
       "url": "https://t.me/freechinese"
     },
@@ -150600,8 +150648,40 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-21T21:44:36+08:00",
+      "last_update": "2026-12-21T23:04:48+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-21",
+          "hot": false,
+          "hour": "2026-12-21 23:00",
+          "id": "a9983e207c0c4513d0b5",
+          "image": "",
+          "link": "https://t.me/zaihuapd/45920",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "🤖 Anthropic 在 GitHub 开源 Rust 风格语言 Rattle, 目标调试构建比 Rust 快 10 倍 Anthropic 在 GitHub 开源了 Rust 风格的依赖类型语言 Rattle,目前为研究预览版,不维护也不接受贡献,代码采用 Apache 2.0 许可证。 Rattle 主打端到端验证,可一直验证到目标处理器上运行的可执行字节。项目称,目标是调试构建比 Rust 快 10 倍,增量模式下从修改到生成二进制不到 100 毫秒。 GitHub 🌸 科技圈· 茶馆 ·…",
+          "text": "🤖 Anthropic 在 GitHub 开源 Rust 风格语言 Rattle, 目标调试构建比 Rust 快 10 倍 Anthropic 在 GitHub 开源了 Rust 风格的依赖类型语言 Rattle,目前为研究预览版,不维护也不接受贡献,代码采用 Apache 2.0 许可证。 Rattle 主打端到端验证,可一直验证到目标处理器上运行的可执行字节。项目称,目标是调试构建比 Rust 快 10 倍,增量模式下从修改到生成二进制不到 100 毫秒。 GitHub 🌸 科技圈· 茶馆 ·…",
+          "time": "2026-12-21T23:04:48+08:00",
+          "title": "🤖 Anthropic 在 GitHub 开源 Rust 风格语言 Rattle, 目标调试构建比 Rust 快 10 倍 Anthropic 在 GitHub 开源了 R…",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-21",
+          "hot": false,
+          "hour": "2026-12-21 22:00",
+          "id": "da82b798662dbb40b35e",
+          "image": "",
+          "link": "https://t.me/zaihuapd/45919",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "OpenAI 称，通过 Voyager 计划向部分企业和研究机构提供首个模型 GPT-Ada，可生成可编辑的 3D 世界。两周内用它做出《CRITTERZ》改编游戏和 Unreal Engine 原创游戏《Bite Size Town》。\n\nOpenAI 称，一个精细可破碎物体原本需美术师约一周，GPT-Ada 在 Codex 中用 4 小时完成，并将同等细节扩展到另外约 600 个物体。\n\nOpenAI\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "OpenAI 称，通过 Voyager 计划向部分企业和研究机构提供首个模型 GPT-Ada，可生成可编辑的 3D 世界。两周内用它做出《CRITTERZ》改编游戏和 Unreal Engine 原创游戏《Bite Size Town》。\n\nOpenAI 称，一个精细可破碎物体原本需美术师约一周，GPT-Ada 在 Codex 中用 4 小时完成，并将同等细节扩展到另外约 600 个物体。\n\nOpenAI\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-21T22:13:40+08:00",
+          "title": "OpenAI 向部分机构提供 GPT-Ada，称两周内用它做出两款游戏原型",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-21",
@@ -174780,10 +174860,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 145,
+      "seven_day_count": 147,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 16,
+      "today_count": 18,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -179079,7 +179159,7 @@
           "hot": false,
           "hour": "2026-12-07 22:00",
           "id": "ead3ec219699446c38fc",
-          "image": "media/yxzbp/10326_1.webp",
+          "image": "",
           "link": "https://t.me/yxzbp/10326",
           "source": "yxzbp",
           "source_name": "严选君综合福利社",
@@ -181164,8 +181244,40 @@
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-21T21:56:53+08:00",
+      "last_update": "2026-12-21T23:04:32+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-21",
+          "hot": false,
+          "hour": "2026-12-21 23:00",
+          "id": "1851b03c43fa8b84e2d1",
+          "image": "",
+          "link": "https://t.me/OneMillion_AI/6810",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "12 月 21 日，据研究机构 SemiAnalysis 发文，OpenAI 推出 Voyager 计划并开放 GPT-Ada 模型后，该模型在 SemiAnalysis 的 GDPx 基准测试中取得 33.6% 的成绩，创下新高。作为对比，11 月初 Anthropic 的 Claude Opus 5.5 曾以 11.9% 领跑。\n\nSemiAnalysis 指出，GPT-Ada 在多个细分领域表现突出：芯片设计得分 37.1%（暂居榜首），硬件设计得分 56.1%，量化交易得分 76.1%。其中芯片设计分数可能因网络安全防护机制过于严格而有所低估，机构估计若无相关拒绝响应，得分或超过 50%。\n\nOpenAI 此前宣布，Voyager 计划向部分企业和研究机构提供未公开发布的前沿模型访问权限，首个模型为 GPT-Ada。OpenAI 表示，该模型在早期测试中已在芯片设计、内核优化、软件工程、物理工程等领域展现出 transformative 能力。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "text": "12 月 21 日，据研究机构 SemiAnalysis 发文，OpenAI 推出 Voyager 计划并开放 GPT-Ada 模型后，该模型在 SemiAnalysis 的 GDPx 基准测试中取得 33.6% 的成绩，创下新高。作为对比，11 月初 Anthropic 的 Claude Opus 5.5 曾以 11.9% 领跑。\n\nSemiAnalysis 指出，GPT-Ada 在多个细分领域表现突出：芯片设计得分 37.1%（暂居榜首），硬件设计得分 56.1%，量化交易得分 76.1%。其中芯片设计分数可能因网络安全防护机制过于严格而有所低估，机构估计若无相关拒绝响应，得分或超过 50%。\n\nOpenAI 此前宣布，Voyager 计划向部分企业和研究机构提供未公开发布的前沿模型访问权限，首个模型为 GPT-Ada。OpenAI 表示，该模型在早期测试中已在芯片设计、内核优化、软件工程、物理工程等领域展现出 transformative 能力。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-21T23:04:32+08:00",
+          "title": "OpenAI GPT-Ada在GDPx基准中登顶，创下33.6%新纪录，量化交易得分76.1%",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-21",
+          "hot": false,
+          "hour": "2026-12-21 22:00",
+          "id": "fbeeba89e85b001ad4ee",
+          "image": "",
+          "link": "https://t.me/OneMillion_AI/6809",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "12 月 21 日，据亚马逊官方公告，亚马逊与个人 AI 助手 Instinct 达成合作。Instinct 用户寻求购物帮助时，可获得来自亚马逊 Alexa for Shopping 的商品推荐，无需设置或关联亚马逊账户。\n\n该体验通过智能体间对话实现，由亚马逊的 Shopping Model Context Protocol（MCP）支持。Instinct 结合对用户需求与偏好的理解，以及亚马逊数亿商品的选择，帮助用户发现和评估商品。用户可通过对话中的链接跳转至亚马逊 App 或网站，继续使用 Alexa for Shopping 进行详细的产品与价格研究，并在登录亚马逊账户后安全完成购买。\n\nInstinct 用户可直接告知其偏好的购物平台，系统会记住该偏好在当前及未来对话中使用。所有美国 Instinct 用户均可使用该体验，即使没有亚马逊账户。此次合作标志着 Instinct 成为首个获得亚马逊官方购物集成的第三方个人 AI 助手，而此前亚马逊曾屏蔽 Meta 的 Muse 等 AI 代理在其平台购物。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "text": "12 月 21 日，据亚马逊官方公告，亚马逊与个人 AI 助手 Instinct 达成合作。Instinct 用户寻求购物帮助时，可获得来自亚马逊 Alexa for Shopping 的商品推荐，无需设置或关联亚马逊账户。\n\n该体验通过智能体间对话实现，由亚马逊的 Shopping Model Context Protocol（MCP）支持。Instinct 结合对用户需求与偏好的理解，以及亚马逊数亿商品的选择，帮助用户发现和评估商品。用户可通过对话中的链接跳转至亚马逊 App 或网站，继续使用 Alexa for Shopping 进行详细的产品与价格研究，并在登录亚马逊账户后安全完成购买。\n\nInstinct 用户可直接告知其偏好的购物平台，系统会记住该偏好在当前及未来对话中使用。所有美国 Instinct 用户均可使用该体验，即使没有亚马逊账户。此次合作标志着 Instinct 成为首个获得亚马逊官方购物集成的第三方个人 AI 助手，而此前亚马逊曾屏蔽 Meta 的 Muse 等 AI 代理在其平台购物。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-21T22:08:11+08:00",
+          "title": "亚马逊与Instinct达成合作，将在AI推荐中纳入亚马逊商品",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-21",
@@ -190593,7 +190705,7 @@
         {
           "category": "科技",
           "day": "2026-11-21",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-21 22:00",
           "id": "a246ab1e9dd5edf2902d",
           "image": "",
@@ -199952,17 +200064,33 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 168,
+      "seven_day_count": 170,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 20,
+      "today_count": 22,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
     {
       "id": "reorx_share",
-      "last_update": "2026-12-21T18:24:35+08:00",
+      "last_update": "2026-12-21T22:17:15+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-21",
+          "hot": false,
+          "hour": "2026-12-21 22:00",
+          "id": "886865b2cbfbb939adb2",
+          "image": "",
+          "link": "https://t.me/reorx_share/7330",
+          "source": "reorx_share",
+          "source_name": "Reorx’s Forge",
+          "summary": "当然，也可能我们只咸吃萝卜淡操心。\n\nThe future's not ours to see\nQue será, será\n\nAI 让我们有机会跳过许多繁琐的劳动，但那些曾经伴随劳动发生的观察、试错和反思，同样是灵感的来源。\n\n当那 99% 的汗水越来越容易被算力替代，我们又该如何获得下一次灵光一闪所需要的那 1%？",
+          "text": "当然，也可能我们只咸吃萝卜淡操心。\n\nThe future's not ours to see\nQue será, será\n\nAI 让我们有机会跳过许多繁琐的劳动，但那些曾经伴随劳动发生的观察、试错和反思，同样是灵感的来源。\n\n当那 99% 的汗水越来越容易被算力替代，我们又该如何获得下一次灵光一闪所需要的那 1%？",
+          "time": "2026-12-21T22:17:15+08:00",
+          "title": "1% 的灵感是不可再生资源，下一代是否会失去创造力",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-21",
@@ -202813,10 +202941,10 @@
         }
       ],
       "name": "Reorx’s Forge",
-      "seven_day_count": 19,
+      "seven_day_count": 20,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 4,
+      "today_count": 5,
       "type": "telegram",
       "url": "https://t.me/reorx_share"
     },
