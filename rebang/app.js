@@ -369,7 +369,7 @@
       const gMeta = channelGroups(slug).find(g => g.id === groupId);
       chGroupState[slug][groupId] = {
         list: [], seen: new Set(), page: 0, pages: gMeta?.pages || 1,
-        total: gMeta?.count || 0, loading: false, error: null, loaded: false,
+        total: gMeta?.count || 0, loading: false, error: null, stale: false, loaded: false,
       };
     }
     return chGroupState[slug][groupId];
@@ -1591,14 +1591,14 @@
     if (epoch !== dataEpoch || !publication || data?.publication_id !== publication) throw new StaleBuild('发布数据版本不一致');
     return data;
   }
-  async function loadPage(slug, group = '') {
+  async function loadPage(slug, group = '', {fresh = false} = {}) {
     const st = activeStreamOf(slug, group);
     if (!st || st.loading || (st.page >= st.pages && st.page > 0)) return false;
     const epoch = dataEpoch;
-    st.loading = true; st.error = null;
+    st.loading = true; st.error = null; st.stale = false;
     try {
       const path = L.channelPagePath ? L.channelPagePath(slug, st.page + 1, group) : `channel/${slug}/page-${st.page + 1}.json`;
-      const page = await readPublicationJSON(path, epoch, epoch > 0);
+      const page = await readPublicationJSON(path, epoch, fresh || epoch > 0);
       if (epoch !== dataEpoch) return false;
       const seen = st.seen || (st.seen = new Set(st.list.map(x => x.id)));
       for (const it of remember(page.items)) {
@@ -1610,9 +1610,41 @@
       st.page = page.page; st.pages = page.pages; st.total = page.total; st.loaded = true;
       return true;
     } catch (e) {
-      if (epoch === dataEpoch) st.error = String(e.message || e);
+      if (epoch === dataEpoch) {
+        st.stale = e instanceof StaleBuild;
+        st.error = String(e.message || e);
+      }
       return false;
     } finally { if (epoch === dataEpoch) st.loading = false; }
+  }
+  let chRecoveryPromise = null;
+  let chRecoveryEpoch = -1;
+  async function recoverChannelBuild(expectedEpoch, {slug = '', group = '', manual = false} = {}) {
+    if (!meta || expectedEpoch !== dataEpoch) return false;
+    if (!manual && chRecoveryEpoch === expectedEpoch) return false;
+    if (chRecoveryPromise) {
+      await chRecoveryPromise;
+      return dataEpoch !== expectedEpoch;
+    }
+    if (!manual) chRecoveryEpoch = expectedEpoch;
+    const req = (async () => {
+      let fresh;
+      try { fresh = await getJSON('meta.json', true); } catch (e) { return false; }
+      if (expectedEpoch !== dataEpoch) return false;
+      const changed = fresh.publication_id !== meta.publication_id
+        || fresh.built_at !== meta.built_at
+        || fresh.blogger_revision !== meta.blogger_revision;
+      if (!changed) return false;
+      const targetSlug = slug || channels()[curCh]?.slug || '';
+      const targetGroup = group !== undefined ? group : activeGroupOf(targetSlug);
+      if (targetSlug) chGroup[targetSlug] = targetGroup;
+      refreshSeq++;
+      return installFreshPublication(fresh, {changed: true, idxSlug: targetSlug, keepGroup: true});
+    })();
+    chRecoveryPromise = req;
+    try { return await req; } finally {
+      if (chRecoveryPromise === req) chRecoveryPromise = null;
+    }
   }
   function loadCurrentHot(epoch, fresh, repaint = false) {
     const request = readPublicationJSON('hotsearch.json', epoch, fresh).catch(() => null).then(data => {
@@ -1643,7 +1675,7 @@
           initial.push(it);
         }
       }
-      ch[c.slug] = {list: initial, seen, page: 0, pages: c.pages || 1, total: c.feed_total || 0, loading: false, error: null, loaded: false};
+      ch[c.slug] = {list: initial, seen, page: 0, pages: c.pages || 1, total: c.feed_total || 0, loading: false, error: null, stale: false, loaded: false};
       const validGroup = activeGroupOf(c.slug);
       chGroup[c.slug] = validGroup;
       if (validGroup) activeGroupLoads.push(loadPage(c.slug, validGroup));
@@ -1958,6 +1990,9 @@
       st.loading = false;
       const epoch = dataEpoch;
       await loadPage(slug, targetGroup);
+      if (epoch === dataEpoch && st.stale) {
+        if (await recoverChannelBuild(epoch, {slug, group: targetGroup})) return;
+      }
       if (epoch !== dataEpoch || activeGroupOf(slug) !== targetGroup) return;
       renderChannelSection(slug);
       const nextSec = hostOf(slug);
@@ -2104,12 +2139,24 @@
       img.addEventListener('error', () => markMediaCellBroken(cell, img));
     });
   }
-  async function loadMore(slug, group = activeGroupOf(slug)) {
+  async function loadMore(slug, group = activeGroupOf(slug), opts = {}) {
     const st = activeStreamOf(slug, group);
     if (!st) return;
+    const epoch = dataEpoch;
     const before = st.list.length;
-    if (!(await loadPage(slug, group)) && !st.error) return;
-    if (activeGroupOf(slug) !== group) return;
+    const manual = Boolean(opts && opts.manual);
+    let triedRecovery = false;
+    if (manual && st.stale) {
+      triedRecovery = true;
+      if (await recoverChannelBuild(epoch, {slug, group, manual: true})) return;
+    }
+    if (!(await loadPage(slug, group, {fresh: manual}))) {
+      if (epoch === dataEpoch && st.stale && !triedRecovery) {
+        if (await recoverChannelBuild(epoch, {slug, group, manual})) return;
+      }
+      if (epoch !== dataEpoch || !st.error) return;
+    }
+    if (epoch !== dataEpoch || activeGroupOf(slug) !== group) return;
     renderFeed(slug, before, group);
   }
   let chObs = null;
@@ -2154,7 +2201,7 @@
     const prevSlug = cs[curCh]?.slug || '';
     const targetSlug = cs[i].slug;
     if (i !== curCh && currentView() === 'channels') saveCurrentChannelScroll();
-    if (i !== curCh) {
+    if (i !== curCh && !(opts && opts.keepGroup)) {
       resetChannelGroupIfNeeded(prevSlug);
       resetChannelGroupIfNeeded(targetSlug);
     }
@@ -4335,6 +4382,55 @@
   /* ---------- 刷新 ---------- */
   let refreshSeq = 0;
   function canRefresh() { return !$('#app').hasAttribute('aria-busy'); }
+  async function installFreshPublication(fresh, {changed = true, idxSlug = channels()[curCh]?.slug, keepGroup = false} = {}) {
+    const epoch = ++dataEpoch;
+    openSeq++; origLoadSeq++; origInFlight = null; abortPendingFinds();
+    items.clear(); idIndex = null; bloggers = null; bloggerFeeds.clear(); blFeed = null; blObs?.disconnect();
+    blRequest = blVersion = blFailure = null; blFresh = blRecoveryUsed = false;
+    $('#blRows').replaceChildren(); $('#blProfile').hidden = true; $('#blFoot').replaceChildren(); syncBloggerTopBar();
+    if (blProfileBack) blProfileBack.scrollTop = 0;
+    hotIndex = null; Object.keys(hotDays).forEach(k => delete hotDays[k]);
+    if (changed) {
+      viewScroll.clear();
+      pendingList = null;
+      navList = null;
+      closeMenu();
+      if (zoom.open) closeZoom();
+    }
+    const reopen = changed && articleOpen && !swipeClosing && L.parseItemHash(location.hash) === articleId ? articleId : null;
+    if (changed && articleOpen && !reopen && !swipeClosing) {
+      closeArticle({fromPop: true});
+      $('#articleBody').replaceChildren();
+      history.replaceState({home: true}, '', location.pathname + location.search);
+    }
+    if (reopen) {
+      flushArticleReadPos({captureIfMoved: true, clearActive: true});
+      resetArticleOrigState();
+      const lt = $('#artLangToggle');
+      if (lt) { lt.hidden = true; syncLangToggleUI(false); }
+      artItem = null;
+      articleGen++;
+      closeSheet();
+      resetArticleToc();
+      $('#articleTitle').textContent = '正在加载…'; $('#artCh').textContent = '';
+      $('#articleBody').replaceChildren();
+    }
+    const loading = loadAll(fresh, true);
+    mounted.favorites?.refresh?.();
+    if (reopen) await openItem(reopen, {fromPop: true, keepNav: true, deepLink: true, refreshing: true});
+    await loading;  // 只安装刚核对的这一份，不再请求第二份 meta
+    if (epoch !== dataEpoch) return false;
+    renderChannels();
+    if (currentView() === 'hot') renderHot();
+    mounted.brief?.refresh?.(true);
+    loadGuideBrief(true);
+    // 按频道名（slug）而不是下标恢复位置；旧的 world（环球）并入时事
+    const idx = channels().findIndex(c => c.slug === (idxSlug === 'world' ? 'current' : idxSlug));
+    if (idx > 0 || (idx === 0 && idxSlug === 'world')) jumpChannel(idx, 0, {keepGroup});
+    else if (idx === 0 && keepGroup) renderChGroupBar(true);
+    if (currentView() === 'blogger') await ensureBloggers();
+    return epoch === dataEpoch;
+  }
   async function doRefresh() {
     if (!canRefresh()) return;
     const seq = ++refreshSeq;
@@ -4350,52 +4446,8 @@
     const changed = !meta || fresh.publication_id !== meta.publication_id || fresh.built_at !== meta.built_at || fresh.blogger_revision !== meta.blogger_revision;
     const recover = currentView() === 'blogger' && (!bloggers || blFeed?.stale || blFeed?.error || blFailure);
     if (changed || recover) {
-      const idxSlug = channels()[curCh]?.slug, epoch = ++dataEpoch;
-      openSeq++; origLoadSeq++; origInFlight = null; abortPendingFinds();
-      items.clear(); idIndex = null; bloggers = null; bloggerFeeds.clear(); blFeed = null; blObs?.disconnect();
-      blRequest = blVersion = blFailure = null; blFresh = blRecoveryUsed = false;
-      $('#blRows').replaceChildren(); $('#blProfile').hidden = true; $('#blFoot').replaceChildren(); syncBloggerTopBar();
-      if (blProfileBack) blProfileBack.scrollTop = 0;
-      hotIndex = null; Object.keys(hotDays).forEach(k => delete hotDays[k]);
-      if (changed) {
-        viewScroll.clear();
-        pendingList = null;
-        navList = null;
-        closeMenu();
-        if (zoom.open) closeZoom();
-      }
-      const reopen = changed && articleOpen && !swipeClosing && L.parseItemHash(location.hash) === articleId ? articleId : null;
-      if (changed && articleOpen && !reopen && !swipeClosing) {
-        closeArticle({fromPop: true});
-        $('#articleBody').replaceChildren();
-        history.replaceState({home: true}, '', location.pathname + location.search);
-      }
-      if (reopen) {
-        flushArticleReadPos({captureIfMoved: true, clearActive: true});
-        resetArticleOrigState();
-        const lt = $('#artLangToggle');
-        if (lt) { lt.hidden = true; syncLangToggleUI(false); }
-        artItem = null;
-        articleGen++;
-        closeSheet();
-        resetArticleToc();
-        $('#articleTitle').textContent = '正在加载…'; $('#artCh').textContent = '';
-        $('#articleBody').replaceChildren();
-      }
-      const loading = loadAll(fresh, true);
-      mounted.favorites?.refresh?.();
-      if (reopen) await openItem(reopen, {fromPop: true, keepNav: true, deepLink: true, refreshing: true});
-      await loading;  // 只安装刚核对的这一份，不再请求第二份 meta
-      if (epoch !== dataEpoch) return;
-      renderChannels();
-      if (currentView() === 'hot') renderHot();
-      mounted.brief?.refresh?.(true);
-      loadGuideBrief(true);
-      // 按频道名（slug）而不是下标恢复位置；旧的 world（环球）并入时事
-      const idx = channels().findIndex(c => c.slug === (idxSlug === 'world' ? 'current' : idxSlug));
-      if (idx > 0 || (idx === 0 && idxSlug === 'world')) jumpChannel(idx);
-      if (currentView() === 'blogger') await ensureBloggers();
-      if (seq !== refreshSeq) return;
+      const ok = await installFreshPublication(fresh, {changed, idxSlug: channels()[curCh]?.slug, keepGroup: true});
+      if (!ok || seq !== refreshSeq) return;
       toast((changed ? '有新内容，已更新。' : '已重新读取博主列表。') + NOTE);
     } else {
       meta = fresh;
@@ -4406,6 +4458,14 @@
       mounted.brief?.refresh?.(true);
       L.setSourcePlatforms(channels());
       paintSubscriptions();
+      const curSlug = channels()[curCh]?.slug || '';
+      const curGroup = activeGroupOf(curSlug);
+      const curSt = curSlug ? activeStreamOf(curSlug, curGroup) : null;
+      if (curSt && curSt.error) {
+        curSt.error = null;
+        curSt.stale = false;
+        loadMore(curSlug, curGroup, {manual: true});
+      }
       toast('没有新内容，已是最新。' + NOTE);
     }
     hidePtr();
@@ -5234,7 +5294,7 @@
       const group = r.dataset.retryGroup || '';
       const st = activeStreamOf(slug, group);
       if (st) st.error = null;
-      loadMore(slug, group);
+      loadMore(slug, group, {manual: true});
       return;
     }
     if (t.closest('[data-bl-refresh]')) { loadBloggerIndex(true, true); return; }
@@ -5583,7 +5643,7 @@
     const chGroupBar = $('#chGroupBar');
     if (chGroupBar) chGroupBar.addEventListener('click', e => {
       const b = e.target.closest('[data-ch-group]'); if (!b) return;
-      const slug = channels()[curCh]?.slug || '';
+      const slug = chGroupBar.dataset.ch || channels()[curCh]?.slug || '';
       if (!slug) return;
       selectChannelGroup(slug, b.dataset.chGroup || '');
     });
@@ -5780,8 +5840,8 @@
     const bootSeq = openSeq;
     // 冷启动不用浏览器缓存的旧 meta（合并前的旧版还有「环球」）
     try { await loadAll(await getJSON('meta.json', true), false); } catch (e) {
-      // 只替换段落区，保留吸顶胶囊条节点（之后刷新成功还要用它）
-      $$('#channelRoot > :not(#chBar)').forEach(el => el.remove());
+      // 只替换段落区，保留吸顶频道条与分组条节点（之后刷新成功还要用它们）
+      $$('#channelRoot > :not(#chBar):not(#chGroupBar)').forEach(el => el.remove());
       // 首次加载失败（DESIGN 第 6 节）：浏览器离线显示「网络断开了」，否则「没加载出来」；两个按钮都只是重新拉一遍数据，和右上角刷新一样
       const offline = navigator.onLine === false;
       $('#channelRoot').insertAdjacentHTML('beforeend', offline
