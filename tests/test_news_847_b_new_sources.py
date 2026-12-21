@@ -30,7 +30,6 @@ from __future__ import annotations
 import json
 import re
 from datetime import datetime, timedelta
-from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -41,7 +40,6 @@ from rebang.contract import (
     load_bloggers,
     load_channels,
     source_adapter,
-    source_channel,
     validate_items_envelope,
 )
 from rebang.ingest import core

@@ -4,4 +4,5 @@ lxml
 pillow
 playwright
 pytest
+ruff
 segno

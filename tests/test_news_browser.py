@@ -1,5 +1,4 @@
 """Offline browser acceptance. Optional Playwright; no real database or network requests."""
-import json
 import mimetypes
 import os
 import shutil

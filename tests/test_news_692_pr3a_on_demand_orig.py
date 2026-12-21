@@ -12,7 +12,6 @@ import shutil
 import subprocess
 from xml.etree import ElementTree
 
-import pytest
 
 from rebang.bloggers.common import blocks_text
 from rebang.chinese_news import _block_texts, article_blocks_binding, orig_text_payload

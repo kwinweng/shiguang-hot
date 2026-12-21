@@ -21,7 +21,7 @@ from rebang.archive import build as build_archive
 from rebang.brief import select_candidates
 from rebang.chinese_news import (has_untranslated_english, is_english_dominant, is_proper_list,
                                  is_short_proper_title, public_bio, public_text, requires_chinese_release, site_item)
-from rebang.contract import load_bloggers, load_channels, telegram_accounts, validate_items_envelope
+from rebang.contract import telegram_accounts, validate_items_envelope
 from rebang.ingest import collect
 from rebang.site import builder as site
 from rebang.tgmeta import localize_avatars, parse_channel_info, refresh
@@ -848,7 +848,6 @@ def test_four_channels_b2_work_title_with_chinese_body_remains_public(tmp_path, 
 
     for idx, work_title in enumerate(('Attention Is All You Need', 'Claude Code 2.0', 'OpenAI, Anthropic, Google'), start=1):
         body = '这篇文章系统梳理了近期大模型推理引擎与工具链演进，附带常用安装命令：\nnpm install shadcn\nvia cnBeta.COM'
-        summary = summary_of(body)
         if channel == 'telegram':
             db = tmp_path / f'tg_title_{idx}.db'
             _make_tg_db(db, [('zaihuapd', 600 + idx, (NOW - timedelta(minutes=idx)).isoformat(), f'{work_title}\n{body}')])

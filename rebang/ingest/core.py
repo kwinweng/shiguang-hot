@@ -17,7 +17,7 @@ from zoneinfo import ZoneInfo
 from rebang.bloggers.common import blocks_text
 from rebang.cache import save_cache
 from rebang.chinese_news import (article_blocks_binding, blocks_gate_text, blocks_public_ok, chinese_text,
-                                 has_chinese_body, has_effective_article_blocks, has_text, has_untranslated_english,
+                                 has_effective_article_blocks, has_text, has_untranslated_english,
                                  is_english_dominant, is_proper_list, is_proper_title_echo, is_short_proper_title,
                                  is_web_news, native_body, native_summary, native_title, needs_translation, public_text,
                                  summary_only_sources, usable_article_translation, web_language, zh_hint_sources)

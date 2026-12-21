@@ -7,8 +7,9 @@ Usage: scripts/check.sh [--help]
 
 Run offline verification checks for shiguang-hot without network access or secrets:
   1. uv run --offline --python 3.11 --with-requirements requirements-test.txt python tools/lint_repo_rules.py
-  2. uv run --offline --python 3.11 --with-requirements requirements-test.txt python -m pytest -q -rs
-  3. node --test tests/*.test.js
+  2. uv run --offline --python 3.11 --with-requirements requirements-test.txt python -m ruff check --no-cache --select F401,F841,F811 rebang tools tests
+  3. uv run --offline --python 3.11 --with-requirements requirements-test.txt python -m pytest -q -rs
+  4. node --test tests/*.test.js
 
 Also verifies git status and git diff before and after execution to ensure no tracked files are modified.
 EOF
@@ -148,8 +149,11 @@ sys.exit(1)
 PY
 }
 
-run_step "1/3 lint_repo_rules" \
+run_step "1/4 lint_repo_rules" \
   uv run --offline --python 3.11 --with-requirements requirements-test.txt python tools/lint_repo_rules.py
+
+run_step "2/4 ruff_deadcode" \
+  uv run --offline --python 3.11 --with-requirements requirements-test.txt python -m ruff check --no-cache --select F401,F841,F811 rebang tools tests
 
 PW_PIN="$(resolve_playwright_pin)"
 PYTEST_CMD=(uv run --offline --python 3.11 --with-requirements requirements-test.txt)
@@ -158,7 +162,7 @@ if [[ -n "${PW_PIN}" ]]; then
 fi
 PYTEST_CMD+=(python -m pytest -q -rs)
 
-run_step "2/3 pytest" "${PYTEST_CMD[@]}"
+run_step "3/4 pytest" "${PYTEST_CMD[@]}"
 
 shopt -s nullglob
 JS_TESTS=(tests/*.test.js)
@@ -168,7 +172,7 @@ if [[ ${#JS_TESTS[@]} -eq 0 ]]; then
   exit 1
 fi
 
-run_step "3/3 node-test" \
+run_step "4/4 node-test" \
   node --test "${JS_TESTS[@]}"
 
 AFTER_STATUS="$(git status --porcelain)"

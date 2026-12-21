@@ -13,7 +13,6 @@ Covers:
 """
 from __future__ import annotations
 
-import copy
 import gzip
 import json
 import os
@@ -32,7 +31,6 @@ from rebang.contract import load_channels, require_full_source_ids, schema, sour
 from rebang.extract import HAVE_BODY_CHARS, should_extract
 from rebang.ingest import core
 from rebang.ingest.adapters import (
-    BudgetExhausted,
     FirstSeenStore,
     apply_discovery_baseline,
     apply_self_bodied_blocks,

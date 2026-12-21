@@ -22,7 +22,6 @@ from rebang.brief import (
     MODEL,
     BriefValidationError,
     generate_brief,
-    load_archive_days,
     select_candidates,
     validate_brief_document,
     validate_model_output,

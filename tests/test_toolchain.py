@@ -29,7 +29,15 @@ class ToolchainTest(unittest.TestCase):
         self.assertNotIn('--with pytest', self.rules)
         packages = {line.strip() for line in (ROOT / 'requirements-test.txt').read_text(encoding='utf-8').splitlines()
                     if line.strip() and not line.startswith('#')}
-        self.assertLessEqual({'pytest', 'playwright', 'beautifulsoup4', 'lxml', 'pillow', 'segno'}, packages)
+        self.assertLessEqual({'pytest', 'playwright', 'beautifulsoup4', 'lxml', 'pillow', 'ruff', 'segno'}, packages)
+
+    def test_ruff_deadcode_gate_wired(self):
+        expected = 'python -m ruff check --no-cache --select F401,F841,F811 rebang tools tests'
+        pr_ci = (ROOT / '.github/workflows/pr-ci.yml').read_text(encoding='utf-8')
+        check_sh = (ROOT / 'scripts/check.sh').read_text(encoding='utf-8')
+        self.assertIn('python -m pip install -r requirements-test.txt', pr_ci)
+        self.assertIn('python tools/lint_repo_rules.py', pr_ci)
+        self.assertIn(expected, check_sh)
 
     def test_workflow_stays_manual_and_read_only(self):
         # 要加自动触发或写权限，先经阿欢批准（建例程是红灯），再改这里。

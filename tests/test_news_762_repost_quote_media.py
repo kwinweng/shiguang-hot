@@ -7,7 +7,6 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from xml.sax.saxutils import escape
 
-import pytest
 from PIL import Image
 
 from rebang.bloggers import jike as jike_mod

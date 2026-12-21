@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
-from bs4 import BeautifulSoup, Comment, NavigableString
+from bs4 import BeautifulSoup, Comment
 
 from rebang.bloggers.common import blocks_text, html_blocks
 from rebang.cache import save_cache
@@ -22,7 +22,6 @@ from rebang.chinese_news import is_web_news, strip_liberty_citation
 from rebang.contract.finance_table import SOURCE as FINANCE_TABLE_SOURCE, without_invalid_table_metadata
 from rebang.contract.schema import _is_url
 from rebang.extract.cleaners import (
-    CNA_WIDGETS as _CNA_WIDGETS,
     DW_HOSTS as _DW_HOSTS,
     NOISE_DATA_COMPONENTS as _NOISE_DATA_COMPONENTS,
     NOISE_DATA_TESTIDS as _NOISE_DATA_TESTIDS,

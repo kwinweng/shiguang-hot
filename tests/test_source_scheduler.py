@@ -2,13 +2,12 @@
 import io
 import json
 import os
-import sqlite3
 import subprocess
 import sys
 import tempfile
 import threading
 import unittest
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from unittest.mock import patch
@@ -17,7 +16,7 @@ from PIL import Image
 import pipeline
 from shiguang.ingest import http, scheduler, telegram, web
 from shiguang.model import BEIJING
-from tests.test_telegram_ingest import page, URL
+from tests.test_telegram_ingest import page
 
 NOW = datetime(2026, 10, 21, 10, 59, tzinfo=BEIJING)
 FEED = dict(id='feed-a', type='feed', visibility='public', name='A', url='https://example.com/feed?edition=1')

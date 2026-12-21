@@ -40,7 +40,6 @@ from rebang.chinese_news import (
     public_item,
     requires_chinese_release,
     site_item,
-    summary_only_sources,
     web_language,
     zh_hint_sources,
 )

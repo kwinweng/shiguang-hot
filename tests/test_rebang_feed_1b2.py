@@ -5,7 +5,6 @@ import json
 import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from unittest import mock
 
 import pytest
 
@@ -14,7 +13,7 @@ from rebang.bloggers import run as runmod
 from rebang.bloggers import weibo as weibo_mod
 from rebang.bloggers.common import BODY_CHARS, clip, comment_translation_input, translate_comments
 from rebang.chinese_news import site_item, text_gate_state
-from rebang.contract.schema import validate_item, validate_items_envelope
+from rebang.contract.schema import validate_item
 from rebang.site import builder as site_builder
 from rebang.translate import Cache, Translator
 

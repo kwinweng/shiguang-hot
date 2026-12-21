@@ -354,6 +354,31 @@ def check_doc_hygiene(root: Path, max_agents_bytes: int | None = None) -> list[s
     return errors
 
 
+RUFF_DEADCODE_SELECT = 'F401,F841,F811'
+RUFF_DEADCODE_TARGETS = ('rebang', 'tools', 'tests')
+
+
+def check_ruff_dead_code(root: Path) -> list[str]:
+    targets = [name for name in RUFF_DEADCODE_TARGETS if (root / name).exists()]
+    if not targets:
+        return []
+    proc = subprocess.run(
+        [
+            sys.executable, '-m', 'ruff', 'check', '--no-cache',
+            '--output-format', 'concise', '--select', RUFF_DEADCODE_SELECT, *targets,
+        ],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if proc.returncode == 0:
+        return []
+    output = (proc.stdout or proc.stderr).strip()
+    lines = [line.strip() for line in output.splitlines() if line.strip()]
+    return [f'ruff: {line}' for line in lines] or [f'ruff: exited with code {proc.returncode}']
+
+
 DEFAULT_MAX_AGENTS_BYTES = 1024
 
 
@@ -369,6 +394,7 @@ def lint_repo(root: Path = ROOT, *, check_docs: bool = True, max_agents_bytes: i
     errors.extend(check_icon_invariants(root))
     errors.extend(check_contract_and_types_sync(root))
     errors.extend(check_publisher_entry_guards(root))
+    errors.extend(check_ruff_dead_code(root))
     if check_docs:
         errors.extend(check_doc_hygiene(root, max_agents_bytes=max_agents_bytes))
     return errors

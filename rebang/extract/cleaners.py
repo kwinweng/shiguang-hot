@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from urllib.parse import urlsplit
 
-from bs4 import Comment, Tag
+from bs4 import Tag
 
 _WS_RE = re.compile(r'\s+')
 _TITLE_PUNCT_RE = re.compile(r'[\s\u00a0]+')

@@ -13,7 +13,7 @@ from zoneinfo import ZoneInfo
 
 from bs4 import BeautifulSoup
 
-from shiguang.ingest.http import BudgetExhausted
+from shiguang.ingest.http import BudgetExhausted as BudgetExhausted
 
 ROOT = Path(__file__).resolve().parents[3]
 BEIJING = ZoneInfo('Asia/Shanghai')

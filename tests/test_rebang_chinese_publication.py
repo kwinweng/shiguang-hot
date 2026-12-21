@@ -608,7 +608,7 @@ def test_ingest_retries_a_sticky_partial_render_when_summary_becomes_available(t
 
 
 def test_mixed_language_website_uses_original_only_when_default_fields_are_chinese():
-    from rebang.chinese_news import public_item, site_item
+    from rebang.chinese_news import public_item
 
     original = dict(article(1), lang='zh', title='这是一条中文新闻', summary='', body='https://example.com')
     assert public_item(original)['web_body_pending'] is True
@@ -636,7 +636,7 @@ def test_mixed_language_website_uses_original_only_when_default_fields_are_chine
 
 
 def test_github_repository_identifier_with_usable_chinese_preview_needs_no_translation():
-    from rebang.chinese_news import public_item, site_item
+    from rebang.chinese_news import public_item
 
     repo = news('github-trending', 'tools', 7, lang='zh', title='example/project',
                 summary='这是中文项目简介。', body='这是中文正文。')
@@ -645,7 +645,7 @@ def test_github_repository_identifier_with_usable_chinese_preview_needs_no_trans
 
 
 def test_translated_fulltext_does_not_replace_translation_of_shorter_summary(tmp_path):
-    from rebang.chinese_news import public_item, site_item
+    from rebang.chinese_news import public_item
 
     raw = dict(article(1), summary='First paragraph.', body='First paragraph.\nSecond paragraph.')
     translated = {'English headline': '合成译文标题', raw['body']: '第一段。第二段。'}
