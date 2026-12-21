@@ -40,21 +40,29 @@ test('红队 1：Aa 排版偏好三主题/四系统字体/15–22px 钳位/3 档
   assert.equal(L.clampReaderFontSize(99), 22);
   assert.equal(L.clampReaderFontSize('bad'), 17);
 
-  // 别名与数值归一化
+  // 别名与数值归一化（v3.0 旧 sepia / 暖纸平滑映射为 light，保留 light / dark / system）
   assert.deepEqual(
     L.sanitizeReaderPrefs({theme: 'sepia', font: 'system', fontSize: 18, lineHeight: 1.6, colWidth: 580}),
-    {theme: 'sepia', font: 'sys', fontSize: 18, lineHeight: 'compact', colWidth: 'narrow'},
+    {theme: 'light', font: 'sys', fontSize: 18, lineHeight: 'compact', colWidth: 'narrow'},
+  );
+  assert.deepEqual(
+    L.sanitizeReaderPrefs({theme: 'system', font: 'sans', fontSize: 17, lineHeight: 1.85, colWidth: 680}),
+    {theme: 'system', font: 'sans', fontSize: 17, lineHeight: 'normal', colWidth: 'normal'},
   );
   assert.deepEqual(
     L.sanitizeReaderPrefs({theme: 'dark', font: 'kai', fontSize: 22, lineHeight: 2.05, colWidth: '780px'}),
     {theme: 'dark', font: 'kai', fontSize: 22, lineHeight: 'loose', colWidth: 'wide'},
   );
 
-  // 持久化、恢复默认与损坏 JSON / 无痕抛错安全降级
-  const st = makeStorage();
-  assert.equal(L.saveReaderPrefs({theme: 'sepia', font: 'serif', fontSize: 21, lineHeight: 'loose', colWidth: 'wide'}, st).ok, true);
+  // 持久化、恢复默认与损坏 JSON / 无痕抛错安全降级（旧 sepia 存储值自动映射为 light）
+  const st = makeStorage({[L.READER_PREFS_KEY]: JSON.stringify({theme: 'sepia', font: 'serif', fontSize: 20})});
   assert.deepEqual(L.loadReaderPrefs(st), {
-    prefs: {theme: 'sepia', font: 'serif', fontSize: 21, lineHeight: 'loose', colWidth: 'wide'},
+    prefs: {theme: 'light', font: 'serif', fontSize: 20, lineHeight: 'normal', colWidth: 'normal'},
+    hasExplicitTheme: true,
+  });
+  assert.equal(L.saveReaderPrefs({theme: 'system', font: 'serif', fontSize: 21, lineHeight: 'loose', colWidth: 'wide'}, st).ok, true);
+  assert.deepEqual(L.loadReaderPrefs(st), {
+    prefs: {theme: 'system', font: 'serif', fontSize: 21, lineHeight: 'loose', colWidth: 'wide'},
     hasExplicitTheme: true,
   });
   assert.equal(L.saveReaderPrefs(L.DEFAULT_READER_PREFS, st).ok, true);

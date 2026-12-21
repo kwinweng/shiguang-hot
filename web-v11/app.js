@@ -381,10 +381,10 @@
     return group ? `ch:${slug}:g:${group}` : `ch:${slug}`;
   }
 
-  /* ---------- v2 三套纸感主题 + 三栏工作台偏好 + 本机未读闭环（100% try/catch 隐私安全） ---------- */
-  const THEME_CYCLE = ['light', 'sepia', 'dark'];
-  const THEME_LABELS = {light: '浅色', sepia: '护眼', dark: '深色'};
-  const THEME_ICONS = {light: 'sun', sepia: 'sepia', dark: 'moon'};
+  /* ---------- v3.0 瑞士锐报双主题（浅 / 深 / 跟随系统，旧 sepia 自动映射为 light）+ 三栏工作台偏好 + 本机未读闭环 ---------- */
+  const THEME_CYCLE = ['light', 'dark', 'system'];
+  const THEME_LABELS = {light: '浅色', dark: '深色', system: '跟随系统'};
+  const THEME_ICONS = {light: 'sun', dark: 'moon', system: 'system'};
   const DEFAULT_BLOGGER_PLATS = [
     {id: 'x', name: '推特'},
     {id: 'telegram', name: '电报'},
@@ -416,25 +416,33 @@
     } catch (e) { /* 隐私模式 */ }
   }
   let wbPrefs = L.loadWorkbenchPrefs();
+  function themeMode() {
+    if (!hasStoredTheme) {
+      const explicit = document.documentElement.dataset.theme;
+      if (explicit === 'light' || explicit === 'dark') return explicit;
+      return 'system';
+    }
+    return THEME_CYCLE.includes(readerPrefs.theme) ? readerPrefs.theme : 'light';
+  }
   function effectiveTheme() {
     const explicit = document.documentElement.dataset.theme;
-    if (explicit && THEME_CYCLE.includes(explicit)) return explicit;
-    if (hasStoredTheme) return readerPrefs.theme;
+    if (explicit === 'light' || explicit === 'dark') return explicit;
+    if (hasStoredTheme && (readerPrefs.theme === 'light' || readerPrefs.theme === 'dark')) return readerPrefs.theme;
     if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) return 'dark';
     return 'light';
   }
   function syncThemeButtons() {
-    const cur = effectiveTheme();
-    const next = THEME_CYCLE[(THEME_CYCLE.indexOf(cur) + 1) % THEME_CYCLE.length];
-    const ico = L.icon(THEME_ICONS[cur] || 'moon');
-    const label = `当前主题：${THEME_LABELS[cur]}，点击切换至${THEME_LABELS[next]}`;
+    const curMode = hasStoredTheme ? themeMode() : effectiveTheme();
+    const next = THEME_CYCLE[(THEME_CYCLE.indexOf(curMode) + 1) % THEME_CYCLE.length];
+    const ico = L.icon(THEME_ICONS[curMode] || 'moon');
+    const label = `当前主题：${THEME_LABELS[curMode]}，点击切换至${THEME_LABELS[next]}`;
     ['#btnTheme', '#btnThemeMob'].forEach(sel => {
       const btn = $(sel);
       if (!btn) return;
       btn.innerHTML = ico;
       btn.setAttribute('aria-label', label);
       btn.setAttribute('title', label);
-      btn.dataset.themeCurrent = cur;
+      btn.dataset.themeCurrent = curMode;
     });
   }
   function applyReaderPrefs(prefs, {explicitTheme = hasStoredTheme} = {}) {
@@ -442,7 +450,8 @@
     const de = document.documentElement;
     if (explicitTheme) {
       hasStoredTheme = true;
-      de.dataset.theme = readerPrefs.theme;
+      if (readerPrefs.theme === 'system') delete de.dataset.theme;
+      else de.dataset.theme = readerPrefs.theme;
     }
     de.style.setProperty('--reader-font', `var(--font-${readerPrefs.font})`);
     de.style.setProperty('--reader-size', `${readerPrefs.fontSize}px`);
@@ -453,12 +462,20 @@
     syncAaPanel();
   }
   function cycleTheme() {
-    const cur = effectiveTheme();
+    const cur = hasStoredTheme ? themeMode() : effectiveTheme();
     const next = THEME_CYCLE[(THEME_CYCLE.indexOf(cur) + 1) % THEME_CYCLE.length];
     hasStoredTheme = true;
     applyReaderPrefs({...readerPrefs, theme: next}, {explicitTheme: true});
     L.saveReaderPrefs(readerPrefs);
     toast(`已切换至${THEME_LABELS[next]}主题`);
+  }
+  if (window.matchMedia) {
+    const darkMq = matchMedia('(prefers-color-scheme: dark)');
+    if (typeof darkMq.addEventListener === 'function') {
+      darkMq.addEventListener('change', () => {
+        if (!document.documentElement.dataset.theme) { syncThemeButtons(); syncAaPanel(); }
+      });
+    }
   }
   /* ---------- v2 PR-2：书页级 Aa 排版面板、更多菜单、沉浸阅读与右栏今日导读 ---------- */
   let aaOpen = false, aaOpener = null;
@@ -467,7 +484,7 @@
   function syncAaPanel() {
     const pop = $('#aaPopover');
     if (!pop) return;
-    const curTheme = effectiveTheme();
+    const curTheme = hasStoredTheme ? themeMode() : effectiveTheme();
     $$('[data-aa-theme]', pop).forEach(b => {
       const on = b.dataset.aaTheme === curTheme;
       b.classList.toggle('active', on);
@@ -950,6 +967,27 @@
     } finally {
       guideBriefLoading = false;
       renderReaderGuide();
+      syncSwissBriefCard();
+    }
+  }
+  function syncSwissMasthead() {
+    const metaEl = $('#sgChMeta');
+    if (metaEl) {
+      const upd = typeof meta?.built_at === 'string' && meta.built_at ? `数据更新 ${L.fmtRefreshed(meta.built_at)}` : '今日要闻';
+      const n = channels().length || 5;
+      metaEl.innerHTML = `${L.esc(upd)}<br>${n} 个频道`;
+    }
+  }
+  function syncSwissBriefCard() {
+    const host = $('#sgBriefHost');
+    if (!host) return;
+    const html = L.swissBriefCardHTML ? L.swissBriefCardHTML(guideBriefIndex, guideBriefDoc) : '';
+    host.innerHTML = html;
+    host.hidden = !html;
+    const btn = host.querySelector('[data-sg-brief-open]');
+    if (btn && !btn.dataset.sgBound) {
+      btn.dataset.sgBound = '1';
+      btn.addEventListener('click', () => openBrief());
     }
   }
   function bloggerViewTotal(curItems) {
@@ -1800,7 +1838,17 @@
     return chainFoot(cs[i + 1] && cs[i + 1].name);
   }
   const GROUP_EMPTY_HTML = '<div class="group-empty" data-group-empty role="status"><p class="muted">该分组暂无最新内容</p></div>';
-  // 频道首屏 100% 还给新闻流：不再在首屏放热搜导流块（热搜走左轨 / 底栏专属入口）
+  function channelRowsHTML(list, offset = 0) {
+    if (!Array.isArray(list) || !list.length) return '';
+    if (offset > 0) return chunkHTML(list.map((it, i) => L.feedRowHTML(it, {rank: offset + i + 1, variant: 'row'})));
+    const leadHtml = L.feedRowHTML(list[0], {rank: 1, variant: 'lead'});
+    if (list.length === 1) return leadHtml;
+    const gridEnd = Math.min(list.length, 5);
+    const gridHtml = `<div class="sg-grid-4">${list.slice(1, gridEnd).map((it, i) => L.feedRowHTML(it, {rank: i + 2, variant: 'card'})).join('')}</div>`;
+    const restHtml = list.length > gridEnd ? chunkHTML(list.slice(gridEnd).map((it, i) => L.feedRowHTML(it, {rank: gridEnd + i + 1, variant: 'row'}))) : '';
+    return leadHtml + gridHtml + restHtml;
+  }
+  // 瑞士锐报频道头版：3px 粗栏线 + 01 头条 lead + 02..05 双列编号文字卡 + 06+ 编号列表
   function channelInner(c, idx) {
     const group = activeGroupOf(c.slug);
     const st = activeStreamOf(c.slug, group);
@@ -1815,8 +1863,9 @@
     const gMeta = group ? channelGroups(c.slug).find(g => g.id === group) : null;
     const totalCount = group ? (gMeta ? gMeta.count : st.total) : (c.total ?? st.total);
     const description = [c.desc, gMeta?.name, `${totalCount} 条`].filter(Boolean).join(' · ');
-    return `<p class="desc">${L.esc(description)}</p>
-      <div class="feed" data-ch="${L.esc(c.slug)}"${group ? ` data-group="${L.esc(group)}"` : ''}>${empty}<div class="feed-list">${chunkHTML(st.list.map(L.feedRowHTML))}</div><div class="feed-foot">${feedFooter(c.slug, group)}</div></div>`;
+    const secHead = idx > 0 ? `<div class="sg-sec-head"><h3>${L.esc(c.name)}</h3><span>${Number.isFinite(totalCount) ? `${totalCount} 条` : ''}</span></div>` : '';
+    return `<p class="desc">${L.esc(description)}</p>${secHead}
+      <div class="feed" data-ch="${L.esc(c.slug)}"${group ? ` data-group="${L.esc(group)}"` : ''}>${empty}<div class="feed-list">${channelRowsHTML(st.list, 0)}</div><div class="feed-foot">${feedFooter(c.slug, group)}</div></div>`;
   }
   const chRevealed = new Set();
   function chSections() { return $$('#channelRoot > .ch-sec'); }
@@ -1838,13 +1887,24 @@
   function renderChannels() {
     const root = $('#channelRoot');
     root.className = 'feed-root';
-    // 胶囊条是频道滚动容器的前两个孩子（吸顶），重绘段落时留着它们
+    // 频道条与分组条吸顶在频道滚动容器内，巨标在最顶、高对比简报块紧随其后
     const bar = $('#chBar');
     const gBar = $('#chGroupBar');
     $$('#channelRoot > :not(#chBar):not(#chGroupBar)').forEach(el => el.remove());
     root.insertAdjacentHTML('beforeend', channels().map((c, i) => `<section class="ch-sec" data-ch="${c.slug}" data-i="${i}">${channelInner(c, i)}</section>`).join(''));
+    const briefHost = document.createElement('div');
+    briefHost.id = 'sgBriefHost';
+    briefHost.hidden = true;
+    root.prepend(briefHost);
     if (gBar) root.prepend(gBar);
     if (bar) root.prepend(bar);
+    const mast = document.createElement('div');
+    mast.id = 'sgChMasthead';
+    mast.className = 'sg-masthead';
+    mast.innerHTML = '<div class="sg-big">今天</div><div class="sg-meta" id="sgChMeta"></div>';
+    root.prepend(mast);
+    syncSwissMasthead();
+    syncSwissBriefCard();
     renderChBar();
     renderChGroupBar(true);
     renderNavTree();
@@ -1921,7 +1981,7 @@
       } else if (existingEmpty) {
         existingEmpty.remove();
       }
-      list.insertAdjacentHTML('beforeend', chunkHTML(st.list.slice(from).map(L.feedRowHTML)));
+      list.insertAdjacentHTML('beforeend', channelRowsHTML(st.list.slice(from), from));
       host.querySelector('.feed-foot').innerHTML = feedFooter(slug, group);
       gateChannels();
     });
@@ -1963,7 +2023,7 @@
   }
   function promoteRow(row) {
     const it = items.get(row.dataset.id);
-    if (!it || row.matches('.cover, .noimg') || !L.coverOk(it.image)) return;
+    if (!it || row.matches('.cover, .noimg, .is-lead, .is-grid-card, .is-num-row') || !L.coverOk(it.image)) return;
     if (!row.closest('[hidden]') && row.getBoundingClientRect().top < $('#channelRoot').getBoundingClientRect().bottom) return;
     const box = document.createElement('div');
     box.innerHTML = L.feedRowHTML(it);
@@ -1972,8 +2032,15 @@
   }
   function thumbLoaded(img) {
     const row = img.closest('.feed-row'); if (!row) return;
-    const url = img.dataset.zoom;
+    const url = img.dataset.zoom || img.getAttribute('src') || '';
     noteSize(url, img.naturalWidth, img.naturalHeight);
+    if (row.classList.contains('is-lead')) {
+      if (Math.min(img.naturalWidth || 0, img.naturalHeight || 0) < L.LEAD_MIN_SHORT_EDGE) {
+        row.classList.add('lead-typographic');
+        row.classList.remove('has-lead-img');
+      }
+      return;
+    }
     if (row.matches('.cover')) return;
     img.closest('.thumb').classList.toggle('tiny', L.tinyImage({url, width: img.naturalWidth, height: img.naturalHeight}));
     promoteRow(row);
@@ -2018,7 +2085,7 @@
       if (img._bound) return; img._bound = true;
       if (img.complete && img.naturalWidth) thumbLoaded(img);
       else img.addEventListener('load', () => thumbLoaded(img), {once: true});
-      img.addEventListener('error', () => { const row = img.closest('.feed-row, .brow'), th = img.closest('.thumb'); if (th) th.remove(); if (row) { row.classList.add('noimg'); row.classList.remove('cover'); } }, {once: true});
+      img.addEventListener('error', () => { const row = img.closest('.feed-row, .brow'), th = img.closest('.thumb'); if (th) th.remove(); if (row) { row.classList.add('noimg'); row.classList.remove('cover', 'has-lead-img'); if (row.classList.contains('is-lead')) row.classList.add('lead-typographic'); } }, {once: true});
     });
     $$('.media-grid .cell img', scope).forEach(img => {
       if (img._gridBound) return; img._gridBound = true;
@@ -2321,6 +2388,23 @@
     }
     const dot = $('#blFilterDot');
     if (dot) dot.hidden = !(plat !== 'all' || readFilter === 'unread' || blShowAtReplies);
+    const mast = $('#blMasthead');
+    if (mast) mast.hidden = Boolean(person);
+    const fline = $('#blFilterLine');
+    if (fline) {
+      fline.hidden = Boolean(person);
+      const fp = $('#blFilterLinePlat');
+      if (fp) {
+        const p = platOf(plat);
+        fp.textContent = plat === 'all' ? '全部平台 ▾' : `${L.bloggerPlatformLabel(plat, p?.name)} ▾`;
+      }
+      const fn = $('#blFilterLineNote');
+      if (fn) {
+        fn.textContent = blRhythm === 'quick'
+          ? (blShowAtReplies ? '已显示全部 @ 回复' : '无上下文的 @ 回复已收起')
+          : (blRhythm === 'read' ? '长文按队列阅读' : '16:9 裁净黑边 · 站内播放');
+      }
+    }
     $('#blTopBar')?.classList.remove('is-bar-hidden');
   }
   function bloggerFilterDrawerHTML() {
@@ -5041,7 +5125,7 @@
       return;
     }
     // A2：列表大图点了进详情（详情里的图再点放大），只有右侧小图和阅读器内容图点了直接放大；看片网格格点了进内嵌播放面板；链接/按钮/头像/破图占位不触发灯箱
-    const zhit = (t.closest('.feed-row.cover') || t.closest('.bl-vid-tile') || t.closest('.img-fallback, [data-img-retry], .media-fallback, [data-media-retry]') || t.closest('.b-img.is-broken, .cell.is-broken:not(.is-vid)') || t.closest('a, button') || t.closest('.hd, .d-meta, .q-hd, .comment')) ? null : t.closest('img[data-zoom], .art-cover, .b-media img, .ref-media img, .media-grid .cell, .thumb .cell, .post-cover, .feed-row .thumb, .brow .thumb, .b-img');
+    const zhit = (t.closest('.feed-row.cover') || t.closest('.feed-row.is-lead') || t.closest('.bl-vid-tile') || t.closest('.img-fallback, [data-img-retry], .media-fallback, [data-media-retry]') || t.closest('.b-img.is-broken, .cell.is-broken:not(.is-vid)') || t.closest('a, button') || t.closest('.hd, .d-meta, .q-hd, .comment')) ? null : t.closest('img[data-zoom], .art-cover, .b-media img, .ref-media img, .media-grid .cell, .thumb .cell, .post-cover, .feed-row .thumb, .brow .thumb, .b-img');
     if (zhit && !zoom.open) {
       const cell = zhit.closest('[data-media-list] .cell') || (zhit.matches('[data-media-list]') ? zhit.querySelector('.cell') : null);
       const mel = cell && cell.querySelector('[data-media-i]');
@@ -5158,7 +5242,7 @@
     if (t.closest('[data-bl-back]')) { leaveBlProfile(); return; }
     const rtab = t.closest('#blRhythmTabs [data-rhythm]'); if (rtab) { pickRhythm(rtab.dataset.rhythm); return; }
     if (t.closest('[data-bl-clear-plat]')) { pickPlat('all'); return; }
-    if (t.closest('#btnBlFilter')) { openBloggerFilterDrawer(); return; }
+    if (t.closest('#btnBlFilter, [data-bl-open-filter]')) { openBloggerFilterDrawer(); return; }
     if (t.closest('#btnBlSearch')) { $('#btnSearch')?.click(); return; }
     if (t.closest('#btnBlExpandNav')) {
       if (isDesktopWorkbench()) setNavCollapsed(false);

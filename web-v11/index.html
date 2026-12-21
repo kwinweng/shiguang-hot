@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <!-- X 的视频地址（video.twimg.com）带别站 Referer 会回 403；跨站请求不带 Referer，站内照常 -->
 <meta name="referrer" content="same-origin">
-<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0B0D10" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="application-name" content="拾光资讯">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -60,7 +60,7 @@
         <span class="brand-site sh">拾光资讯</span>
       </button>
       <div class="nav-tools">
-        <button type="button" class="icon-btn theme-btn" id="btnTheme" aria-label="切换浅色 / 护眼 / 深色主题" title="切换主题（浅色 / 护眼 / 深色）"><svg class="ico ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+        <button type="button" class="icon-btn theme-btn" id="btnTheme" aria-label="切换浅色 / 深色 / 跟随系统主题" title="切换主题（浅色 / 深色 / 跟随系统）"><svg class="ico ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
         <a class="icon-btn" id="navSubsBtn" href="#/subscriptions" aria-label="订阅管理" title="订阅管理"><svg class="ico ico-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg></a>
         <button type="button" class="icon-btn" id="btnCollapseNav" aria-label="收起侧栏" title="收起侧栏"><svg class="ico ico-panelLeft" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/></svg></button>
       </div>
@@ -85,7 +85,7 @@
     <div class="nav-foot">
       <a class="nav-foot-link" id="navHealthFoot" href="#/subscriptions">
         <span class="health-pill"><span class="h-dot" aria-hidden="true"></span><span>订阅管理</span></span>
-        <span class="h-warn" id="navHealthSummary">只读状态</span>
+        <span class="h-warn" id="navHealthSummary">订阅状态</span>
       </a>
     </div>
   </aside>
@@ -110,7 +110,7 @@
           <button type="button" class="icon-btn nav-expand-btn" id="btnExpandNav" aria-label="打开导航侧栏" title="打开导航侧栏"><svg class="ico ico-panelOpen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/></svg></button>
           <button type="button" class="search-trigger" id="btnSearch" aria-label="搜索与最近看过"><svg class="ico ico-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span class="ph">搜索文章、来源、日期…</span></button>
           <div class="top-act">
-            <button type="button" class="icon-btn theme-mob-btn" id="btnThemeMob" aria-label="切换浅色 / 护眼 / 深色主题" title="切换主题"><svg class="ico ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+            <button type="button" class="icon-btn theme-mob-btn" id="btnThemeMob" aria-label="切换浅色 / 深色 / 跟随系统主题" title="切换主题"><svg class="ico ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
             <a class="icon-btn settings-entry" id="settingsEntry" href="#/settings" aria-label="设置"><svg class="ico ico-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg></a>
           </div>
         </div>
@@ -150,6 +150,8 @@
               <button type="button" class="icon-btn bl-search-btn" id="btnBlSearch" aria-label="搜索与最近看过" title="搜索"><svg class="ico ico-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button>
             </div>
           </header>
+          <div id="blMasthead" class="sg-masthead sg-bl-masthead"><div class="sg-big">博主</div><div class="sg-meta" id="blMastMeta">7 个平台<br>按节奏分流</div></div>
+          <div id="blFilterLine" class="bl-filter-line"><button type="button" data-bl-open-filter id="blFilterLinePlat">全部平台 ▾</button><span id="blFilterLineNote">无上下文的 @ 回复已收起</span></div>
           <div id="blQueueHost"></div>
           <header id="blProfile" hidden></header>
           <div id="bloggerList"><div id="blRows"></div><div class="bl-foot" id="blFoot"></div></div>
@@ -201,8 +203,8 @@
         </div>
         <div class="aa-row aa-themes" role="group" aria-label="主题">
           <button type="button" class="aa-theme-btn" data-aa-theme="light" aria-pressed="false">浅色</button>
-          <button type="button" class="aa-theme-btn" data-aa-theme="sepia" aria-pressed="false">护眼</button>
           <button type="button" class="aa-theme-btn" data-aa-theme="dark" aria-pressed="false">深色</button>
+          <button type="button" class="aa-theme-btn" data-aa-theme="system" aria-pressed="false">跟随系统</button>
         </div>
         <div class="aa-row aa-fonts" role="group" aria-label="字体">
           <button type="button" class="aa-choice f-sys" data-aa-font="sys" aria-pressed="false">系统默认</button>

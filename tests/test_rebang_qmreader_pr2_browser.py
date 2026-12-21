@@ -533,10 +533,13 @@ class QMReaderPR2BrowserTests(unittest.TestCase):
         }''')
         self.assertEqual(small_controls, [], f'Aa 面板存在小于 44×44 的控件: {small_controls}')
 
-        # 验证三主题 + 对比度 ≥ 4.5:1
-        for theme in ('sepia', 'dark', 'light'):
+        # 验证三主题（浅色 / 深色 / 跟随系统）+ 对比度 ≥ 4.5:1
+        for theme in ('dark', 'system', 'light'):
             page.locator(f'#aaPopover [data-aa-theme="{theme}"]').click()
-            self.assertEqual(page.evaluate('document.documentElement.dataset.theme'), theme)
+            if theme == 'system':
+                self.assertIsNone(page.evaluate('document.documentElement.dataset.theme ?? null'))
+            else:
+                self.assertEqual(page.evaluate('document.documentElement.dataset.theme'), theme)
             colors = page.evaluate('''() => {
                 const bg = getComputedStyle(document.querySelector('#articleBody')).backgroundColor;
                 const ink = getComputedStyle(document.querySelector('#articleBody .art-title')).color;
@@ -574,7 +577,7 @@ class QMReaderPR2BrowserTests(unittest.TestCase):
         self.assertTrue(page.locator('#aaFontInc').is_disabled())
 
         # 行距 3 档与桌面栏宽 3 档
-        page.locator('#aaPopover [data-aa-theme="sepia"]').click()
+        page.locator('#aaPopover [data-aa-theme="dark"]').click()
         page.locator('#aaPopover [data-aa-font="serif"]').click()
         page.locator('#aaPopover [data-aa-lh="loose"]').click()
         page.locator('#aaPopover [data-aa-width="wide"]').click()
@@ -584,7 +587,7 @@ class QMReaderPR2BrowserTests(unittest.TestCase):
         # 刷新后持久化生效
         page.reload()
         page.wait_for_selector('#app:not([aria-busy])')
-        self.assertEqual(page.evaluate('document.documentElement.dataset.theme'), 'sepia')
+        self.assertEqual(page.evaluate('document.documentElement.dataset.theme'), 'dark')
         self.assertEqual(page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--reader-size').trim()"), '22px')
         self.assertEqual(page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--reader-lh').trim()"), '2.05')
         self.assertEqual(page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--reader-maxw').trim()"), '780px')
@@ -804,14 +807,14 @@ class QMReaderPR2BrowserTests(unittest.TestCase):
         self.assertEqual(page_nb.evaluate('document.querySelector("#articleBody").scrollTop'), 0)
         self.assertEqual(err_nb, [])
 
-    # 红队 6：手机 390×844 最大字号 22px 护眼色下实底 6 钮底栏（顶/中/底滚动）bodyBottom <= dockTop 零压字零透字
+    # 红队 6：手机 390×844 最大字号 22px 深色下实底 6 钮底栏（顶/中/底滚动）bodyBottom <= dockTop 零压字零透字
     def test_rt6_mobile_22px_sepia_dock_zero_overlap_all_scroll_positions(self):
         page, errors, _ = self._open(390, 844)
         page.locator('.ch-sec[data-ch="current"] .feed-row').first.click()
         page.locator('#articleView.on').wait_for()
         page.locator('#dFont').click()
         page.locator('#aaPopover.on').wait_for()
-        page.locator('#aaPopover [data-aa-theme="sepia"]').click()
+        page.locator('#aaPopover [data-aa-theme="dark"]').click()
         for _ in range(10):
             if page.locator('#aaFontInc').is_disabled():
                 break

@@ -37,8 +37,8 @@ test('v2 图标资产：5 频道为 Lucide 24×24 1.6px 线性 SVG，10 平台�
   assert.equal(L.CHANNEL_SVGS, undefined, '旧的 20×20 渠道矢量表已拿掉');
 });
 
-test('v2 三套纸感主题令牌、三栏工作台骨架与 44px 热区契约', () => {
-  assert.match(html, /<meta name="theme-color" content="#121212" media="\(prefers-color-scheme: dark\)">/);
+test('v3.0 瑞士锐报双主题令牌、三栏工作台骨架与 44px 热区契约', () => {
+  assert.match(html, /<meta name="theme-color" content="#0B0D10" media="\(prefers-color-scheme: dark\)">/);
   assert.match(html, /<meta name="theme-color" content="#FFFFFF" media="\(prefers-color-scheme: light\)">/);
   assert.match(html, /<aside class="pane-nav" id="paneNav"/);
   assert.match(html, /<section class="pane-list" id="paneList"/);
@@ -48,8 +48,8 @@ test('v2 三套纸感主题令牌、三栏工作台骨架与 44px 热区契约',
   assert.match(html, /<button data-view="brief" type="button">[\s\S]*?<b>简报<\/b><\/button>/);
   assert.match(html, /<div id="channelRoot" class="feed-root"><nav class="chips ch-bar" id="chBar"/);
 
-  for (const re of [/--nav-bg:#F6F6F5/, /--list-bg:#FFFFFF/, /--reader-bg:#FFFFFF/,
-    /--nav-bg:#EDE4CE/, /--list-bg:#F4ECD8/, /--nav-bg:#141414/, /--list-bg:#181818/, /--reader-bg:#121212/,
+  for (const re of [/--nav-bg:#F7F7F7/, /--list-bg:#FFFFFF/, /--reader-bg:#FFFFFF/, /--accent:#C83A3A/,
+    /--nav-bg:#14171D/, /--list-bg:#0B0D10/, /--reader-bg:#0B0D10/, /--accent:#FF6A3D/,
     /--wb-nav-w:232px/, /--wb-list-w:344px/]) assert.match(css, re);
 
   assert.doesNotMatch(css, /--ch-[a-z]+-(fg|bg)|--av\d-(bg|fg|bd)|--p-fg|--p-bg|\[data-ch="|\[data-av-tone=/);

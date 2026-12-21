@@ -107,13 +107,13 @@ test('差距 5：电报卡评论数只出现一次（底部互动栏），无「
   assert.match(css, /html\.pointer-nav :focus-visible,\[tabindex="-1"\]:focus\{outline:none\}/);
 });
 
-test('差距 6：白底多图每格内描边 + 6px 间距；零互动短帖紧凑尾行；博主流紧凑标题', () => {
-  assert.match(css, /\.media-grid\{margin-top:8px;display:grid;gap:6px\}/);
-  assert.match(css, /\.media-grid \.cell\{[^}]*border-radius:10px;border:1px solid var\(--media-line\)/);
-  assert.match(css, /--media-line:rgba\(24,24,22,\.08\)/);
-  assert.match(css, /--media-line:rgba\(255,255,255,\.08\)/);
-  assert.match(css, /\.act-bar\.slim\{margin-top:6px;min-height:28px\}/);
-  assert.match(css, /\.brow \.b-title\{margin:0 0 3px;font-size:14\.5px;line-height:20\.5px;font-weight:650/);
+test('差距 6：白底多图直角每格内描边 + 2px 栅格间距；零互动短帖紧凑尾行；博主流紧凑标题', () => {
+  assert.match(css, /\.media-grid\{margin-top:8px;display:grid;gap:2px\}/);
+  assert.match(css, /\.media-grid \.cell\{[^}]*border-radius:0;border:1px solid var\(--media-line\)/);
+  assert.match(css, /--media-line:#E3E5E9/);
+  assert.match(css, /--media-line:#252A33/);
+  assert.match(css, /\.act-bar\.slim\{margin-top:6px;min-height:26px\}/);
+  assert.match(css, /\.brow \.b-title\{margin:0 0 3px;font-size:15\.5px;line-height:1\.42;font-weight:600/);
   const shortX = L.postRowHTML(SAMPLES.oneLineX, 'X');
   assert.match(shortX, /class="act-bar slim"/);
   assert.doesNotMatch(shortX, /class="metrics"/);
@@ -126,13 +126,13 @@ test('差距 6：白底多图每格内描边 + 6px 间距；零互动短帖紧�
   assert.doesNotMatch(zero, /class="rx"/);
 });
 
-test('差距 7：v2 三套纸感画布；评论抽屉「原楼」并入灰色元信息行', () => {
+test('差距 7：v3.0 瑞士锐报纯白与深墨黑画布（零暖黄纸底）；评论抽屉「原楼」并入灰色元信息行', () => {
   assert.match(css, /--list-bg:#FFFFFF/);
-  assert.match(css, /--list-bg:#F4ECD8/);
-  assert.match(css, /--list-bg:#181818/);
+  assert.doesNotMatch(css, /--list-bg:#F4ECD8/);
+  assert.match(css, /--list-bg:#0B0D10/);
   assert.match(css, /\.comment \.c-open\{color:var\(--ink-muted\)/);
   assert.match(css, /\.feed-row \.sum \.more\{[^}]*color:var\(--ink-muted\)/);
-  assert.match(css, /\.body-expand\{[^}]*color:var\(--ink-secondary\)/);
+  assert.match(css, /\.body-expand\{[^}]*color:var\(--accent\)/);
 });
 
 test('极端样本：超长标题 / 超长来源名不撑破眉标，译文未好才单独说明，外文原文不泄进列表', () => {
@@ -199,7 +199,7 @@ test('热评条：抓到的少于原帖总数时写「原帖 N 条」，齐了�
   assert.match(L.hotCommentHTML(full), /查看全部 1 条评论/);
 });
 
-test('v2 列表配图统一右侧 56×56 小方图（移除 200px 大横图霸屏）', () => {
-  assert.match(css, /\.f-body \.thumb\{width:56px;height:56px;border-radius:8px;/);
+test('v3.0 列表配图统一右侧 72×72 直角小方图（移除 200px 大横图霸屏）', () => {
+  assert.match(css, /\.f-body \.thumb\{width:72px;height:72px;border-radius:0;/);
   assert.doesNotMatch(css, /\.feed-row\.cover \.thumb/);
 });
