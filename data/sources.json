@@ -34160,8 +34160,24 @@
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-21T23:31:54+08:00",
+      "last_update": "2026-12-22T01:55:04+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-22",
+          "hot": false,
+          "hour": "2026-12-22 01:00",
+          "id": "f1d3ebb627ed4dfef5f9",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/498124",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "据美国媒体Axios报道，美国在伊拉克袭击了伊朗相关的势力。",
+          "text": "据美国媒体Axios报道，美国在伊拉克袭击了伊朗相关的势力。",
+          "time": "2026-12-22T01:55:04+08:00",
+          "title": "报道：美国在伊拉克袭击了伊朗相关的势力",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-21",
@@ -85076,10 +85092,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 215,
+      "seven_day_count": 216,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
@@ -150728,8 +150744,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-21T23:45:13+08:00",
+      "last_update": "2026-12-22T01:09:04+08:00",
       "messages": [
+        {
+          "category": "数码",
+          "day": "2026-12-22",
+          "hot": false,
+          "hour": "2026-12-22 01:00",
+          "id": "2ae3896a06c01bfa23da",
+          "image": "media/zaihuapd/45922_1.webp",
+          "link": "https://t.me/zaihuapd/45922",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "Google Antigravity 已在 Android 和 iOS 上架，用户可随时管理智能体并接收推送通知，此前需通过网页版 remote 页面操作。\n\n上周末 Google 已向所有用户开放 Remote Agents，免费用户可在云端创建远程项目。手机端界面针对小屏优化，可查看代码改动并批准或拒绝命令。\n\n9to5Google\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "Google Antigravity 已在 Android 和 iOS 上架，用户可随时管理智能体并接收推送通知，此前需通过网页版 remote 页面操作。\n\n上周末 Google 已向所有用户开放 Remote Agents，免费用户可在云端创建远程项目。手机端界面针对小屏优化，可查看代码改动并批准或拒绝命令。\n\n9to5Google\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-22T01:09:04+08:00",
+          "title": "🤖 Google Antigravity 推出手机版",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-21",
@@ -174956,10 +174988,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 124,
+      "seven_day_count": 125,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -181409,7 +181441,7 @@
         {
           "category": "科技",
           "day": "2026-12-21",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-21 18:00",
           "id": "fc863b3da71061b527b5",
           "image": "media/OneMillion_AI/6806_1.webp",
