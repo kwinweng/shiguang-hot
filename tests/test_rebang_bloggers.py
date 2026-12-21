@@ -145,7 +145,7 @@ def test_x_dump_builds_real_cards():
 def test_x_reply_store_merges_comments(tmp_path):
     """持久回复缓存与 dump 分开放，刷新时仍能补到评论，不会只活在单次 dump 里。"""
     import json, shutil
-    from rebang.bloggers.x import load_dump, merge_reply_store, x_posts
+    from rebang.bloggers.x import load_dump, x_posts
     dump = tmp_path / 'x-dump' / 'run1'
     dump.mkdir(parents=True)
     src = FX / 'x_dump'
@@ -1215,7 +1215,6 @@ def test_weread_content_meta_reads_time_and_url():
 
 def test_wechat_articles_2041_falls_back_to_cover_not_expired(tmp_path):
     """真实会话上 /web/mp/articles 回 -2041，但 cover + 正文页可用，不能把登录判死。"""
-    from rebang.bloggers import weread
     calls = []
 
     def get(url, session=None, timeout=25):

@@ -1,6 +1,5 @@
 """汇总各提供方为 rebang.hotsearch/1。一家失败只让那一家为空，不影响其他。"""
 import importlib
-from datetime import datetime
 from zoneinfo import ZoneInfo
 
 from rebang.contract import HOTSEARCH_SCHEMA, load_hotsearch

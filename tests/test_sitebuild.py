@@ -1,5 +1,4 @@
 """Regression checks for atomic site publication."""
-import os
 import signal
 import subprocess
 import sys

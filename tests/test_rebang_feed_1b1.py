@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import io
 import json
-import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
@@ -17,7 +16,7 @@ from rebang.bloggers import weibo as weibo_mod
 from rebang.bloggers.common import BODY_CHARS, clip, quote_translation_input, translate_quote
 from rebang.bloggers.jike import jike_posts
 from rebang.chinese_news import site_item, text_gate_state
-from rebang.contract.schema import load_bloggers, validate_item, validate_items_envelope
+from rebang.contract.schema import load_bloggers, validate_item
 from rebang.site import builder as site_builder
 from rebang.translate import Cache, Translator, pending_rank
 

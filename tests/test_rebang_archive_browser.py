@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest.mock import patch
 from urllib.parse import unquote, urlsplit
 
-from rebang.archive import EMPTY_MESSAGE, build
+from rebang.archive import build
 from tests.screenshot_evidence import (
     EVIDENCE_DIR, EVIDENCE_ENV, SCREENSHOTS, refresh_directory, refresh_screenshot, screenshot_path,
 )

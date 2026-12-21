@@ -1,7 +1,4 @@
 """TG 公开页面附加信息（v13，阿欢 2026-11-15 22:08）：频道自己的话、引用/转发卡、表情回应、浏览数、公开评论。不联网。"""
-import io
-import json
-import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path

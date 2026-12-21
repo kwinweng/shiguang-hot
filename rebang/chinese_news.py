@@ -1829,7 +1829,6 @@ def _resolve_blogger_reply(reply):
 def _public_discussion(container, *, strict=True, blogger_quote=None, replace_quote=False):
     if not isinstance(container, dict):
         return
-    check_text = public_text if strict else chinese_text
     check_quote = public_text if strict else _native_chinese_prose
     check_optional = _public_optional if strict else _native_optional
     quote = container.get('quote')

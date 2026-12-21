@@ -17,8 +17,8 @@ from . import youtube as yt_mod
 from . import weread as weread_mod
 from . import x as x_mod
 from .x_inbox import read_inbox
-from .common import (apply_translation, comment_translation_input, dedupe_wechat_items, detect_lang, iso,
-                     normalize_overlong_title, parse_time, quote_translation_input, resolve_cached_quote_translation,
+from .common import (apply_translation, comment_translation_input, dedupe_wechat_items, iso,
+                     normalize_overlong_title, parse_time, resolve_cached_quote_translation,
                      summary_of, translate_comments, translate_quote)
 from .feed import FeedError, feed_posts
 from .subscriptions import policies, policy_for, translate_preview

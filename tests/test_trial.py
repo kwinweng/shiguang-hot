@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from contextlib import closing
 from contextlib import redirect_stdout
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from pathlib import Path
 from urllib.parse import urlsplit
 from unittest.mock import patch

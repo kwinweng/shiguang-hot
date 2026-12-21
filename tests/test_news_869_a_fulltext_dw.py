@@ -20,11 +20,9 @@ Zero network access, zero tg.db, zero secrets. Covers:
 from __future__ import annotations
 
 import hashlib
-import json
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
-import pytest
 
 from rebang.bloggers.common import blocks_text
 from rebang.chinese_news import site_item

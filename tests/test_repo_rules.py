@@ -155,6 +155,22 @@ class RepoRulesRejectionTests(unittest.TestCase):
             self.assertTrue(any("missing required field 'stability'" in e for e in errors))
             self.assertTrue(any('duplicate hotsearch provider order' in e for e in errors))
 
+    def test_rejects_ruff_dead_code(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'rebang').mkdir()
+            (root / 'rebang/bad.py').write_text(
+                'import os\n'
+                'def dup():\n    unused = 1\n    return 0\n'
+                'def dup():\n    return 1\n',
+                encoding='utf-8',
+            )
+            errors = linter.check_ruff_dead_code(root)
+            joined = '\n'.join(errors)
+            self.assertIn('F401', joined)
+            self.assertIn('F841', joined)
+            self.assertIn('F811', joined)
+
 
 if __name__ == '__main__':
     unittest.main()

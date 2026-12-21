@@ -1,6 +1,5 @@
 """博主盘点 2026-12-09 小修回归：X7 无标题帖不出合成标题、X8 占位符、W1 转发链、W2 表情、W3 t.cn、G2 微信读书兜底正文。
 全部合成数据。"""
-import json
 from datetime import datetime
 
 import pytest
