@@ -194,3 +194,19 @@ test('R1 回归：#chGroupBar 仅在 boot() 绑定 1 次，切换分组保留 sa
   assert.match(renderFeedFn[0], /shouldShowGroupEmpty\s*=\s*Boolean\(group && st\.loaded && !st\.loading && !st\.error && !st\.list\.length\)/);
   assert.match(renderFeedFn[0], /feedEl\.insertAdjacentHTML\('afterbegin',\s*GROUP_EMPTY_HTML\)/);
 });
+
+test('item:879 回归：频道/分组跨构建版本 StaleBuild 自动恢复、重试解锁与冷启动保留 #chGroupBar', () => {
+  // 1. loadPage 记录 StaleBuild 状态，selectChannelGroup 与 loadMore 均接入 recoverChannelBuild
+  assert.match(appJs, /st\.stale\s*=\s*e instanceof StaleBuild/);
+  assert.match(appJs, /async function recoverChannelBuild\(/);
+  assert.match(appJs, /if \(!manual && chRecoveryEpoch === expectedEpoch\) return false;/);
+  assert.match(appJs, /async function installFreshPublication\(/);
+
+  // 2. [data-retry] 手动重试走 {manual: true}，可刷新 meta.json 并绕过浏览器缓存
+  assert.match(appJs, /loadMore\(slug, group, \{manual: true\}\)/);
+
+  // 3. #chGroupBar 点击优先读取自身 data-ch；冷启动失败分支不得移除 #chGroupBar
+  assert.match(appJs, /const slug = chGroupBar\.dataset\.ch \|\| channels\(\)\[curCh\]\?\.slug \|\| ''/);
+  assert.match(appJs, /\$\$\('#channelRoot > :not\(#chBar\):not\(#chGroupBar\)'\)\.forEach\(el => el\.remove\(\)\)/);
+  assert.doesNotMatch(appJs, /\$\$\('#channelRoot > :not\(#chBar\)'\)\.forEach/);
+});
