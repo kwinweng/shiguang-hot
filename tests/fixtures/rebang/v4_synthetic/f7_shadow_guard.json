@@ -1,0 +1,84 @@
+{
+  "schema": "rebang.v4-fixture/1",
+  "fixture_id": "F7",
+  "target_lane": "L4-Shadow",
+  "description": "AI 事件层 3 天离线影子守卫夹具：校验 :40–:55 北京时间安全窗、brief.jsonl/translate.log 降级预检熔断、显式禁 DeepSeek、≤4 次/≤180K tokens 硬顶与 events.py 规则基线分流。",
+  "policy": {
+    "allowed_window_minutes": { "start": 40, "end": 55, "timezone": "Asia/Shanghai" },
+    "max_calls": 4,
+    "max_total_tokens": 180000,
+    "allow_deepseek_fallback": false,
+    "allowed_model": "flash-lite",
+    "input_root": "site-v11/data/channel",
+    "output_dir": "var/rebang/events-shadow",
+    "rollback_policy": "stop_and_keep_files",
+    "promotion_threshold": {
+      "min_audited_events": 60,
+      "max_false_merges_at_min_sample": 2,
+      "max_false_merge_rate": 0.05,
+      "max_miss_split_rate": 0.15
+    }
+  },
+  "window_cases": [
+    { "timestamp": "2026-12-22T09:05:00+08:00", "expected_allow": false, "expected_exit_code": 0, "reason": "inside_publish_slot" },
+    { "timestamp": "2026-12-22T09:35:00+08:00", "expected_allow": false, "expected_exit_code": 0, "reason": "inside_release_lock_window" },
+    { "timestamp": "2026-12-22T09:39:59+08:00", "expected_allow": false, "expected_exit_code": 0, "reason": "before_minute_40" },
+    { "timestamp": "2026-12-22T09:40:00+08:00", "expected_allow": true, "expected_exit_code": 0, "reason": "window_start_inclusive" },
+    { "timestamp": "2026-12-22T09:47:30+08:00", "expected_allow": true, "expected_exit_code": 0, "reason": "window_middle" },
+    { "timestamp": "2026-12-22T09:55:00+08:00", "expected_allow": true, "expected_exit_code": 0, "reason": "window_end_inclusive" },
+    { "timestamp": "2026-12-22T09:55:01+08:00", "expected_allow": false, "expected_exit_code": 0, "reason": "after_minute_55" },
+    { "timestamp": "2026-12-22T10:00:00+08:00", "expected_allow": false, "expected_exit_code": 0, "reason": "freeze_window_start" }
+  ],
+  "downgrade_precheck_cases": [
+    {
+      "case_id": "clean_logs",
+      "brief_jsonl_lines": [
+        "{\"ts\":\"2026-12-22T06:06:10+08:00\",\"status\":\"ok\",\"provider\":\"gateway\",\"fallback\":false}"
+      ],
+      "translate_log_lines": [
+        "2026-12-22T09:06:02+08:00 provider=gateway status=200 translated=12 fallback=none"
+      ],
+      "expected_allow": true,
+      "expected_exit_code": 0
+    },
+    {
+      "case_id": "brief_gateway_429_fallback",
+      "brief_jsonl_lines": [
+        "{\"ts\":\"2026-12-22T06:06:10+08:00\",\"status\":\"ok\",\"provider\":\"deepseek\",\"fallback\":true,\"reason\":\"gateway_http_429\"}"
+      ],
+      "translate_log_lines": [
+        "2026-12-22T09:06:02+08:00 provider=gateway status=200 translated=12 fallback=none"
+      ],
+      "expected_allow": false,
+      "expected_exit_code": 0
+    },
+    {
+      "case_id": "translate_budget_exceeded_fallback",
+      "brief_jsonl_lines": [
+        "{\"ts\":\"2026-12-22T06:06:10+08:00\",\"status\":\"ok\",\"provider\":\"gateway\",\"fallback\":false}"
+      ],
+      "translate_log_lines": [
+        "2026-12-22T09:06:02+08:00 gateway_fallback reason=GATEWAY_BUDGET_EXCEEDED target=deepseek"
+      ],
+      "expected_allow": false,
+      "expected_exit_code": 0
+    }
+  ],
+  "baseline_events_cases": [
+    {
+      "headline": "Synthetic Central Bank cuts benchmark interest rate to 3.25%",
+      "expected_rule_baseline_covered": true,
+      "expected_event_kind": "rate"
+    },
+    {
+      "headline": "北湾央行下调基准利率至 3.25%",
+      "expected_rule_baseline_covered": true,
+      "expected_event_kind": "rate"
+    },
+    {
+      "headline": "多家云厂商公布年度推理算力集群扩容方案",
+      "expected_rule_baseline_covered": false,
+      "expected_event_kind": null
+    }
+  ]
+}

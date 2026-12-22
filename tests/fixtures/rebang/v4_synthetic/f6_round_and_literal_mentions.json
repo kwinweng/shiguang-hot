@@ -1,0 +1,262 @@
+{
+  "schema": "rebang.v4-fixture/1",
+  "fixture_id": "F6",
+  "target_lane": "L3",
+  "description": "确定性 data/round.json（≤5 条均衡导读：2 不同频道 + 2 不同作者/平台博主 + 1 补位）与正文底部高置信字面「同样提到」（K3.2 / openai/codex-cli 真命中 vs SpaceX 宽词及 K3.20 子串拦截，零 lookbehind，不折叠原始流）。",
+  "now": "2026-12-22T10:00:00+08:00",
+  "envelope": {
+    "schema": "rebang.items/1",
+    "producer": "fixture",
+    "generated_at": "2026-12-22T10:00:00+08:00",
+    "note": "v4 PR-0 脱敏合成夹具 F6，验证 L3 均衡导读与字面提及边界。",
+    "items": [
+      {
+        "id": "kimi-blog:f6-k32-release",
+        "kind": "news",
+        "channel": "tools",
+        "source_id": "kimi-blog",
+        "source_name": "Kimi Blog",
+        "title": "合成发布：K3.2 推理架构说明与基准评估",
+        "summary": "官方博客介绍 K3.2 在长上下文代码检索中的吞吐提升，并公开复现脚本。",
+        "body": "合成技术说明：本次发布的 K3.2 版本优化了稀疏注意力缓存，面向本地评估提供标准测试集与延迟对照数据。",
+        "url": "https://example.test/tools/f6-k32-release",
+        "published_at": "2026-12-22T09:40:00+08:00",
+        "fetched_at": "2026-12-22T09:42:00+08:00",
+        "published_at_verified": true,
+        "lang": "zh",
+        "translated": false
+      },
+      {
+        "id": "github-trending:f6-codex-cli",
+        "kind": "news",
+        "channel": "tools",
+        "source_id": "github-trending",
+        "source_name": "GitHub Trending",
+        "title": "合成开源项目：openai/codex-cli 终端工作流更新",
+        "summary": "开源仓库 openai/codex-cli 更新沙箱权限配置，支持离线脚本回放。",
+        "body": "合成正文：仓库 openai/codex-cli 本周合入多项隔离执行改进，便于开发者本地验证命令行自动化。",
+        "url": "https://example.test/tools/f6-codex-cli",
+        "published_at": "2026-12-22T09:10:00+08:00",
+        "fetched_at": "2026-12-22T09:15:00+08:00",
+        "published_at_verified": true,
+        "lang": "zh",
+        "translated": false
+      },
+      {
+        "id": "wallstreetcn:f6-macro-rates",
+        "kind": "news",
+        "channel": "finance",
+        "source_id": "wallstreetcn",
+        "source_name": "华尔街见闻",
+        "title": "合成财经：季度流动性与国债收益率观察",
+        "summary": "年末资金面保持平稳，机构关注明年一季度利率路径。",
+        "body": "合成财经正文：市场普遍预期短端资金利率维持窄幅波动，债市配置节奏趋于均衡。",
+        "url": "https://example.test/finance/f6-macro-rates",
+        "published_at": "2026-12-22T09:30:00+08:00",
+        "fetched_at": "2026-12-22T09:32:00+08:00",
+        "published_at_verified": true,
+        "lang": "zh",
+        "translated": false
+      },
+      {
+        "id": "nasa-earth:f6-spacex-broad",
+        "kind": "news",
+        "channel": "tech-ai",
+        "source_id": "nasa-earth",
+        "source_name": "NASA Earth",
+        "title": "Synthetic Earth observation update referencing SpaceX launch window",
+        "summary": "Synthetic note mentioning SpaceX and AI telemetry without a specific model token.",
+        "body": "Synthetic article discussing SpaceX orbital imaging schedules and general AI data pipelines.",
+        "url": "https://example.test/tech-ai/f6-spacex-broad",
+        "published_at": "2026-12-22T09:20:00+08:00",
+        "fetched_at": "2026-12-22T09:22:00+08:00",
+        "published_at_verified": true,
+        "lang": "en",
+        "translated": true,
+        "translation": {
+          "title": "合成科技：地球观测卫星与 SpaceX 发射窗口简报",
+          "summary": "提及 SpaceX 与通用 AI 遥测流程，用于测试宽词绝不误触发字面关联。",
+          "body": "合成译文正文：报道讨论 SpaceX 轨道调度与常规 AI 遥感数据处理，不应与仅提及 SpaceX 的博主短评建立「同样提到」关联。",
+          "engine": "synthetic-test",
+          "label": "机器翻译",
+          "summary_source": "Synthetic note mentioning SpaceX and AI telemetry without a specific model token."
+        }
+      },
+      {
+        "id": "ifanr:f6-k320-substring",
+        "kind": "news",
+        "channel": "digital",
+        "source_id": "ifanr",
+        "source_name": "爱范儿",
+        "title": "合成数码：无线键盘型号 K3.20 续航实测",
+        "summary": "实测轻薄无线键盘 K3.20 固件功耗与多设备蓝牙切换体验。",
+        "body": "合成数码正文：本次体验的轻薄无线键盘 K3.20 主打三模连接与长续航，全文仅讨论外设硬件本身。",
+        "url": "https://example.test/digital/f6-k320-substring",
+        "published_at": "2026-12-22T08:50:00+08:00",
+        "fetched_at": "2026-12-22T08:55:00+08:00",
+        "published_at_verified": true,
+        "lang": "zh",
+        "translated": false
+      },
+      {
+        "id": "x-karpathy:f6-k32-review",
+        "kind": "post",
+        "channel": null,
+        "source_id": "x-karpathy",
+        "source_name": "X",
+        "title": "",
+        "summary": "合成推文：实测了刚发布的 K3.2，长代码上下文的 KV 显存占用下降非常明显。",
+        "body": "合成推文：实测了刚发布的 K3.2，长代码上下文的 KV 显存占用下降非常明显，值得工程团队复测。",
+        "url": "https://example.test/x/karpathy/f6-k32-review",
+        "published_at": "2026-12-22T09:45:00+08:00",
+        "fetched_at": "2026-12-22T09:46:00+08:00",
+        "lang": "zh",
+        "translated": false,
+        "blogger": {
+          "platform": "x",
+          "handle": "karpathy",
+          "display_name": "Andrej Karpathy",
+          "avatar": null
+        }
+      },
+      {
+        "id": "blog-simonw:f6-codex-cli-notes",
+        "kind": "post",
+        "channel": null,
+        "source_id": "blog-simonw",
+        "source_name": "Simon Willison",
+        "title": "合成笔记：试用 openai/codex-cli 的本地回放模式",
+        "summary": "记录在 macOS 上测试 openai/codex-cli 沙箱模式的几条工程经验。",
+        "body": "合成长文笔记：今天花半小时实测了 openai/codex-cli 的只读与沙箱隔离开关，整体结构非常清晰。",
+        "url": "https://example.test/blog/simonw/f6-codex-cli-notes",
+        "published_at": "2026-12-22T09:25:00+08:00",
+        "fetched_at": "2026-12-22T09:27:00+08:00",
+        "lang": "zh",
+        "translated": false,
+        "blogger": {
+          "platform": "blog",
+          "handle": "simonw",
+          "display_name": "Simon Willison",
+          "avatar": null
+        }
+      },
+      {
+        "id": "x-dotey:f6-spacex-comment",
+        "kind": "post",
+        "channel": null,
+        "source_id": "x-dotey",
+        "source_name": "X",
+        "title": "",
+        "summary": "合成短评：SpaceX 今年的发射节奏确实惊人，AI 与商业航天的工程迭代都很快。",
+        "body": "合成短评：SpaceX 今年的发射节奏确实惊人，AI 与商业航天的工程迭代都很快。",
+        "url": "https://example.test/x/dotey/f6-spacex-comment",
+        "published_at": "2026-12-22T09:18:00+08:00",
+        "fetched_at": "2026-12-22T09:20:00+08:00",
+        "lang": "zh",
+        "translated": false,
+        "blogger": {
+          "platform": "x",
+          "handle": "dotey",
+          "display_name": "宝玉",
+          "avatar": null
+        }
+      },
+      {
+        "id": "wechat-MacTalk:f6-eng-essay",
+        "kind": "post",
+        "channel": null,
+        "source_id": "wechat-MacTalk",
+        "source_name": "MacTalk（池建强）",
+        "title": "合成随笔：把信息流控制在三分钟以内",
+        "summary": "探讨个人资讯客户端如何通过确定性筛选减少信息过载。",
+        "body": "合成公众号正文：与其追求无穷无尽的推荐流，不如每轮固定挑选五条分布均衡的高信号内容。",
+        "url": "https://example.test/wechat/MacTalk/f6-eng-essay",
+        "published_at": "2026-12-22T08:40:00+08:00",
+        "fetched_at": "2026-12-22T08:45:00+08:00",
+        "lang": "zh",
+        "translated": false,
+        "blogger": {
+          "platform": "wechat",
+          "handle": "MacTalk",
+          "display_name": "MacTalk（池建强）",
+          "avatar": null
+        }
+      }
+    ]
+  },
+  "round_contract": {
+    "schema": "rebang.round/1",
+    "max_items": 5,
+    "target_mix": {
+      "distinct_channels": 2,
+      "distinct_bloggers": 2,
+      "fill_slot": 1
+    },
+    "done_label": "本轮已看完",
+    "must_not_mark_main_stream_read": true,
+    "scenarios": [
+      {
+        "name": "balanced_full_no_brief",
+        "brief_available": false,
+        "expected_max_count": 5,
+        "expected_min_distinct_channels": 2,
+        "expected_min_distinct_bloggers": 2,
+        "deterministic_across_rebuilds": true
+      },
+      {
+        "name": "sparse_pool_3_items",
+        "subset_ids": [
+          "kimi-blog:f6-k32-release",
+          "x-karpathy:f6-k32-review",
+          "wallstreetcn:f6-macro-rates"
+        ],
+        "expected_exact_count": 3,
+        "no_duplicate_ids": true
+      }
+    ]
+  },
+  "literal_mention_cases": {
+    "ui_label": "同样提到",
+    "must_not_fold_original_stream": true,
+    "forbid_regex_lookbehind": true,
+    "positive_pairs": [
+      {
+        "token": "K3.2",
+        "token_kind": "model_version",
+        "left_id": "kimi-blog:f6-k32-release",
+        "right_id": "x-karpathy:f6-k32-review",
+        "expected_match": true
+      },
+      {
+        "token": "openai/codex-cli",
+        "token_kind": "repo_slug",
+        "left_id": "github-trending:f6-codex-cli",
+        "right_id": "blog-simonw:f6-codex-cli-notes",
+        "expected_match": true
+      }
+    ],
+    "negative_pairs": [
+      {
+        "token": "SpaceX",
+        "reason": "broad_company_name_rejected",
+        "left_id": "nasa-earth:f6-spacex-broad",
+        "right_id": "x-dotey:f6-spacex-comment",
+        "expected_match": false
+      },
+      {
+        "token": "AI",
+        "reason": "broad_short_acronym_rejected",
+        "left_id": "nasa-earth:f6-spacex-broad",
+        "right_id": "x-dotey:f6-spacex-comment",
+        "expected_match": false
+      },
+      {
+        "token": "K3.2",
+        "reason": "substring_boundary_k320_rejected",
+        "left_id": "kimi-blog:f6-k32-release",
+        "right_id": "ifanr:f6-k320-substring",
+        "expected_match": false
+      }
+    ]
+  }
+}

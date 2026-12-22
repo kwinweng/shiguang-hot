@@ -1,0 +1,161 @@
+{
+  "schema": "rebang.v4-fixture/1",
+  "fixture_id": "F1",
+  "target_lane": "L1",
+  "description": "未核验旧文、时钟漂移与 sitemap 首次回填：校验 time_kind 仅输出 published / first_seen（无 fetched 档），旧文不借 fetched_at 占头条，页眉标「站点更新」。",
+  "now": "2026-12-22T10:00:00+08:00",
+  "envelope": {
+    "schema": "rebang.items/1",
+    "producer": "ingest",
+    "generated_at": "2026-12-22T10:00:00+08:00",
+    "note": "v4 PR-0 脱敏合成夹具 F1，非真实新闻内容。",
+    "items": [
+      {
+        "id": "qwen-blog:f1-verified-fresh",
+        "kind": "news",
+        "channel": "tools",
+        "source_id": "qwen-blog",
+        "source_name": "通义千问 Qwen",
+        "title": "合成测试：已核验新发布工具公告",
+        "summary": "带已核验过去发布时间的最新工具公告，应标注 published 并排在未核验旧文之前。",
+        "body": "这是一条用于验证时间排序与标签口径的合成中文测试正文，确认已核验发布时间不会被未核验旧文的收录时间挤占头条位置。",
+        "url": "https://example.test/tools/f1-verified-fresh",
+        "published_at": "2026-12-22T09:30:00+08:00",
+        "fetched_at": "2026-12-22T09:35:00+08:00",
+        "published_at_verified": true,
+        "lang": "zh",
+        "translated": false
+      },
+      {
+        "id": "meituan-tech:f1-stale-unverified",
+        "kind": "news",
+        "channel": "tech-ai",
+        "source_id": "meituan-tech",
+        "source_name": "美团技术团队",
+        "title": "合成测试：两月前旧文但今天刚抓取",
+        "summary": "原文发布于两个月前且发布时间未经核验，但今天刚被抓取收录，不得借 fetched_at 冒充今日头条。",
+        "body": "这是一条用于红队边界验证的合成旧文样本，虽然抓取时间更新，但发布时间未核验且早于今日，应诚实标注为收录。",
+        "url": "https://example.test/tech-ai/f1-stale-unverified",
+        "published_at": "2026-10-15T08:00:00+08:00",
+        "fetched_at": "2026-12-22T09:50:00+08:00",
+        "published_at_verified": false,
+        "lang": "zh",
+        "translated": false
+      },
+      {
+        "id": "meituan-tech:f1-verified-peer",
+        "kind": "news",
+        "channel": "tech-ai",
+        "source_id": "meituan-tech",
+        "source_name": "美团技术团队",
+        "title": "合成测试：同频道已核验今日新稿",
+        "summary": "同频道今日已核验新稿，虽然抓取时间早于未核验旧文，但排序必须位于未核验旧文之上。",
+        "body": "同频道对照组合成正文，用于校验今日核验新稿在默认排序中稳定高于较晚抓取的未核验旧文。",
+        "url": "https://example.test/tech-ai/f1-verified-peer",
+        "published_at": "2026-12-22T08:30:00+08:00",
+        "fetched_at": "2026-12-22T08:35:00+08:00",
+        "published_at_verified": true,
+        "lang": "zh",
+        "translated": false
+      },
+      {
+        "id": "qwen-blog:f1-missing-verified-flag",
+        "kind": "news",
+        "channel": "tools",
+        "source_id": "qwen-blog",
+        "source_name": "通义千问 Qwen",
+        "title": "合成测试：缺失核验标记的条目",
+        "summary": "未提供 published_at_verified 字段时默认归为 first_seen，显示「收录」。",
+        "body": "缺失核验标记的合成测试正文，确保单点推导只在明确为 True 时才标 published。",
+        "url": "https://example.test/tools/f1-missing-verified-flag",
+        "published_at": "2026-12-22T09:10:00+08:00",
+        "fetched_at": "2026-12-22T09:12:00+08:00",
+        "lang": "zh",
+        "translated": false
+      },
+      {
+        "id": "qwen-blog:f1-future-clock-skew",
+        "kind": "news",
+        "channel": "tools",
+        "source_id": "qwen-blog",
+        "source_name": "通义千问 Qwen",
+        "title": "合成测试：未来时钟漂移条目",
+        "summary": "即便标了 published_at_verified=true，未来时间戳也不能当作已核验发布时间，应回退 first_seen。",
+        "body": "未来时间戳边界测试正文，避免源站时区错配把未来日期顶到头条。",
+        "url": "https://example.test/tools/f1-future-clock-skew",
+        "published_at": "2026-12-23T00:00:00+08:00",
+        "fetched_at": "2026-12-22T09:00:00+08:00",
+        "published_at_verified": true,
+        "lang": "zh",
+        "translated": false
+      },
+      {
+        "id": "anthropic-official:f1-sitemap-first-backfill",
+        "kind": "news",
+        "channel": "tools",
+        "source_id": "anthropic-official",
+        "source_name": "Anthropic",
+        "title": "Synthetic sitemap first backfill note",
+        "summary": "Synthetic English summary for sitemap backfill boundary.",
+        "body": "Synthetic English body for sitemap first backfill test.",
+        "url": "https://example.test/tools/f1-sitemap-first-backfill",
+        "published_at": "2026-12-22T09:40:00+08:00",
+        "fetched_at": "2026-12-22T09:40:00+08:00",
+        "published_at_verified": false,
+        "lang": "en",
+        "translated": true,
+        "translation": {
+          "title": "合成测试：首次 sitemap 回填历史文章",
+          "summary": "首次 sitemap 回填且缺乏已核验发布时间时，time_kind 诚实标为 first_seen（收录）。",
+          "body": "首次 sitemap 回填的合成译文正文，按契约不保证自动追溯原发布日，但必须诚实标注为收录。",
+          "engine": "synthetic-test",
+          "label": "机器翻译",
+          "summary_source": "Synthetic English summary for sitemap backfill boundary."
+        }
+      }
+    ]
+  },
+  "expected": {
+    "allowed_time_kinds": [
+      "published",
+      "first_seen"
+    ],
+    "forbidden_time_kinds": [
+      "fetched"
+    ],
+    "header_refresh_label": "站点更新",
+    "first_seen_label": "收录",
+    "items": {
+      "qwen-blog:f1-verified-fresh": {
+        "time_kind": "published"
+      },
+      "meituan-tech:f1-stale-unverified": {
+        "time_kind": "first_seen"
+      },
+      "meituan-tech:f1-verified-peer": {
+        "time_kind": "published"
+      },
+      "qwen-blog:f1-missing-verified-flag": {
+        "time_kind": "first_seen"
+      },
+      "qwen-blog:f1-future-clock-skew": {
+        "time_kind": "first_seen"
+      },
+      "anthropic-official:f1-sitemap-first-backfill": {
+        "time_kind": "first_seen"
+      }
+    },
+    "ordering_constraints": [
+      {
+        "channel": "tech-ai",
+        "higher_id": "meituan-tech:f1-verified-peer",
+        "lower_id": "meituan-tech:f1-stale-unverified"
+      },
+      {
+        "channel": "tools",
+        "higher_id": "qwen-blog:f1-verified-fresh",
+        "lower_id": "qwen-blog:f1-future-clock-skew"
+      }
+    ]
+  }
+}

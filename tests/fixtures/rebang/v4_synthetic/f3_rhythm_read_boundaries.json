@@ -1,0 +1,801 @@
+{
+  "schema": "rebang.v4-fixture/1",
+  "fixture_id": "F3",
+  "target_lane": "L1",
+  "description": "30/31 翻页边界与 800/801 字精读边界：校验 builder 单点计算 list_meta.rhythm、独立输出 data/blogger/rhythm-read/all/page-N.json 且不污染 id-index.json，文案默认标「已加载的精读」。",
+  "now": "2026-12-22T10:00:00+08:00",
+  "rhythm_contract": {
+    "page_size": 30,
+    "read_long_post_threshold": 800,
+    "rhythm_read_path_template": "blogger/rhythm-read/all/page-{page}.json",
+    "default_ui_label": "已加载的精读",
+    "id_index_must_not_reference_rhythm_read": true
+  },
+  "envelope": {
+    "schema": "rebang.items/1",
+    "producer": "bloggers",
+    "generated_at": "2026-12-22T10:00:00+08:00",
+    "note": "v4 PR-0 脱敏合成夹具 F3：31 条 read + 2 条 quick + 1 条 video = 34 条。",
+    "items": [
+      {
+        "id": "x-karpathy:f3-read-801",
+        "kind": "post",
+        "channel": null,
+        "source_id": "x-karpathy",
+        "source_name": "X",
+        "title": "",
+        "summary": "合成推文八百零一字边界样本：合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合",
+        "body": "合成推文八百零一字边界样本：合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本",
+        "url": "https://example.test/x/karpathy/f3-read-801",
+        "published_at": "2026-12-22T09:50:00+08:00",
+        "fetched_at": "2026-12-22T09:52:00+08:00",
+        "lang": "zh",
+        "translated": false,
+        "blogger": {
+          "platform": "x",
+          "handle": "karpathy",
+          "display_name": "Andrej Karpathy",
+          "avatar": null
+        }
+      },
+      {
+        "id": "x-simonw:f3-quick-800",
+        "kind": "post",
+        "channel": null,
+        "source_id": "x-simonw",
+        "source_name": "X",
+        "title": "",
+        "summary": "合成推文八百字边界样本：合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精",
+        "body": "合成推文八百字边界样本：合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用",
+        "url": "https://example.test/x/simonw/f3-quick-800",
+        "published_at": "2026-12-22T09:48:00+08:00",
+        "fetched_at": "2026-12-22T09:50:00+08:00",
+        "lang": "zh",
+        "translated": false,
+        "blogger": {
+          "platform": "x",
+          "handle": "simonw",
+          "display_name": "Simon Willison",
+          "avatar": null
+        }
+      },
+      {
+        "id": "tnews365:f3-read-801",
+        "kind": "post",
+        "channel": null,
+        "source_id": "tnews365",
+        "source_name": "竹新社",
+        "title": "合成电报八百零一字长帖",
+        "summary": "电报长帖精读边界正文：合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读",
+        "body": "电报长帖精读边界正文：合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成",
+        "url": "https://example.test/telegram/tnews365/f3-read-801",
+        "published_at": "2026-12-22T09:40:00+08:00",
+        "fetched_at": "2026-12-22T09:42:00+08:00",
+        "lang": "zh",
+        "translated": false,
+        "blogger": {
+          "platform": "telegram",
+          "handle": "tnews365",
+          "display_name": "竹新社",
+          "avatar": null
+        }
+      },
+      {
+        "id": "weibo-1560906700:f3-read-850",
+        "kind": "post",
+        "channel": null,
+        "source_id": "weibo-1560906700",
+        "source_name": "微博",
+        "title": "",
+        "summary": "微博长文精读合成正文：合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读",
+        "body": "微博长文精读合成正文：合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值",
+        "url": "https://example.test/weibo/1560906700/f3-read-850",
+        "published_at": "2026-12-22T09:30:00+08:00",
+        "fetched_at": "2026-12-22T09:32:00+08:00",
+        "lang": "zh",
+        "translated": false,
+        "blogger": {
+          "platform": "weibo",
+          "handle": "1560906700",
+          "display_name": "阑夕",
+          "avatar": null
+        }
+      },
+      {
+        "id": "wechat-MacTalk:f3-read-wechat-short",
+        "kind": "post",
+        "channel": null,
+        "source_id": "wechat-MacTalk",
+        "source_name": "MacTalk（池建强）",
+        "title": "合成公众号短篇随笔",
+        "summary": "公众号短篇仍归精读：合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测",
+        "body": "公众号短篇仍归精读：合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长",
+        "url": "https://example.test/wechat/MacTalk/f3-short",
+        "published_at": "2026-12-22T09:20:00+08:00",
+        "fetched_at": "2026-12-22T09:22:00+08:00",
+        "lang": "zh",
+        "translated": false,
+        "blogger": {
+          "platform": "wechat",
+          "handle": "MacTalk",
+          "display_name": "MacTalk（池建强）",
+          "avatar": null
+        }
+      },
+      {
+        "id": "blog-ruanyifeng:f3-read-blog-short",
+        "kind": "post",
+        "channel": null,
+        "source_id": "blog-ruanyifeng",
+        "source_name": "阮一峰",
+        "title": "合成博客短篇笔记",
+        "summary": "博客平台默认归精读：合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测",
+        "body": "博客平台默认归精读：合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界",
+        "url": "https://example.test/blog/ruanyifeng/f3-short",
+        "published_at": "2026-12-22T09:10:00+08:00",
+        "fetched_at": "2026-12-22T09:12:00+08:00",
+        "lang": "zh",
+        "translated": false,
+        "blogger": {
+          "platform": "blog",
+          "handle": "ruanyifeng",
+          "display_name": "阮一峰",
+          "avatar": null
+        }
+      },
+      {
+        "id": "blog-simonw:f3-read-fill-06",
+        "kind": "post",
+        "channel": null,
+        "source_id": "blog-simonw",
+        "source_name": "Simon Willison",
+        "title": "合成博客精读填充第 06 篇",
+        "summary": "合成博客长文填充第 06 篇，用于构造完整的 31 条混合精读分页边界，确保第 2 页真实存在。",
+        "body": "合成博客长文填充第 06 篇，用于构造完整的 31 条混合精读分页边界，确保第 2 页真实存在。",
+        "url": "https://example.test/blog/simonw/f3-06",
+        "published_at": "2026-12-22T04:00:00+08:00",
+        "fetched_at": "2026-12-22T04:05:00+08:00",
+        "lang": "zh",
+        "translated": false,
+        "blogger": {
+          "platform": "blog",
+          "handle": "simonw",
+          "display_name": "Simon Willison",
+          "avatar": null
+        }
+      },
+      {
+        "id": "wechat-乱翻书:f3-read-fill-07",
+        "kind": "post",
+        "channel": null,
+        "source_id": "wechat-乱翻书",
+        "source_name": "乱翻书",
+        "title": "合成公众号精读填充第 07 篇",
+        "summary": "合成公众号长文填充第 07 篇，用于构造 30/31 翻页边界并验证深页可达性。",
+        "body": "合成公众号长文填充第 07 篇，用于构造 30/31 翻页边界并验证深页可达性。",
+        "url": "https://example.test/wechat/luanfanshu/f3-07",
+        "published_at": "2026-12-22T03:00:00+08:00",
+        "fetched_at": "2026-12-22T03:05:00+08:00",
+        "lang": "zh",
+        "translated": false,
+        "blogger": {
+          "platform": "wechat",
+          "handle": "乱翻书",
+          "display_name": "乱翻书",
+          "avatar": null
+        }
+      },
+      {
+        "id": "blog-simonw:f3-read-fill-08",
+        "kind": "post",
+        "channel": null,
+        "source_id": "blog-simonw",
+        "source_name": "Simon Willison",
+        "title": "合成博客精读填充第 08 篇",
+        "summary": "合成博客长文填充第 08 篇，用于构造完整的 31 条混合精读分页边界，确保第 2 页真实存在。",
+        "body": "合成博客长文填充第 08 篇，用于构造完整的 31 条混合精读分页边界，确保第 2 页真实存在。",
+        "url": "https://example.test/blog/simonw/f3-08",
+        "published_at": "2026-12-22T02:00:00+08:00",
+        "fetched_at": "2026-12-22T02:05:00+08:00",
+        "lang": "zh",
+        "translated": false,
+        "blogger": {
+          "platform": "blog",
+          "handle": "simonw",
+          "display_name": "Simon Willison",
+          "avatar": null
+        }
+      },
+      {
+        "id": "wechat-乱翻书:f3-read-fill-09",
+        "kind": "post",
+        "channel": null,
+        "source_id": "wechat-乱翻书",
+        "source_name": "乱翻书",
+        "title": "合成公众号精读填充第 09 篇",
+        "summary": "合成公众号长文填充第 09 篇，用于构造 30/31 翻页边界并验证深页可达性。",
+        "body": "合成公众号长文填充第 09 篇，用于构造 30/31 翻页边界并验证深页可达性。",
+        "url": "https://example.test/wechat/luanfanshu/f3-09",
+        "published_at": "2026-12-22T01:00:00+08:00",
+        "fetched_at": "2026-12-22T01:05:00+08:00",
+        "lang": "zh",
+        "translated": false,
+        "blogger": {
+          "platform": "wechat",
+          "handle": "乱翻书",
+          "display_name": "乱翻书",
+          "avatar": null
+        }
+      },
+      {
+        "id": "blog-simonw:f3-read-fill-10",
+        "kind": "post",
+        "channel": null,
+        "source_id": "blog-simonw",
+        "source_name": "Simon Willison",
+        "title": "合成博客精读填充第 10 篇",
+        "summary": "合成博客长文填充第 10 篇，用于构造完整的 31 条混合精读分页边界，确保第 2 页真实存在。",
+        "body": "合成博客长文填充第 10 篇，用于构造完整的 31 条混合精读分页边界，确保第 2 页真实存在。",
+        "url": "https://example.test/blog/simonw/f3-10",
+        "published_at": "2026-12-22T00:00:00+08:00",
+        "fetched_at": "2026-12-22T00:05:00+08:00",
+        "lang": "zh",
+        "translated": false,
+        "blogger": {
+          "platform": "blog",
+          "handle": "simonw",
+          "display_name": "Simon Willison",
+          "avatar": null
+        }
+      },
+      {
+        "id": "wechat-乱翻书:f3-read-fill-11",
+        "kind": "post",
+        "channel": null,
+        "source_id": "wechat-乱翻书",
+        "source_name": "乱翻书",
+        "title": "合成公众号精读填充第 11 篇",
+        "summary": "合成公众号长文填充第 11 篇，用于构造 30/31 翻页边界并验证深页可达性。",
+        "body": "合成公众号长文填充第 11 篇，用于构造 30/31 翻页边界并验证深页可达性。",
+        "url": "https://example.test/wechat/luanfanshu/f3-11",
+        "published_at": "2026-12-21T23:00:00+08:00",
+        "fetched_at": "2026-12-21T23:05:00+08:00",
+        "lang": "zh",
+        "translated": false,
+        "blogger": {
+          "platform": "wechat",
+          "handle": "乱翻书",
+          "display_name": "乱翻书",
+          "avatar": null
+        }
+      },
+      {
+        "id": "blog-simonw:f3-read-fill-12",
+        "kind": "post",
+        "channel": null,
+        "source_id": "blog-simonw",
+        "source_name": "Simon Willison",
+        "title": "合成博客精读填充第 12 篇",
+        "summary": "合成博客长文填充第 12 篇，用于构造完整的 31 条混合精读分页边界，确保第 2 页真实存在。",
+        "body": "合成博客长文填充第 12 篇，用于构造完整的 31 条混合精读分页边界，确保第 2 页真实存在。",
+        "url": "https://example.test/blog/simonw/f3-12",
+        "published_at": "2026-12-21T22:00:00+08:00",
+        "fetched_at": "2026-12-21T22:05:00+08:00",
+        "lang": "zh",
+        "translated": false,
+        "blogger": {
+          "platform": "blog",
+          "handle": "simonw",
+          "display_name": "Simon Willison",
+          "avatar": null
+        }
+      },
+      {
+        "id": "wechat-乱翻书:f3-read-fill-13",
+        "kind": "post",
+        "channel": null,
+        "source_id": "wechat-乱翻书",
+        "source_name": "乱翻书",
+        "title": "合成公众号精读填充第 13 篇",
+        "summary": "合成公众号长文填充第 13 篇，用于构造 30/31 翻页边界并验证深页可达性。",
+        "body": "合成公众号长文填充第 13 篇，用于构造 30/31 翻页边界并验证深页可达性。",
+        "url": "https://example.test/wechat/luanfanshu/f3-13",
+        "published_at": "2026-12-21T21:00:00+08:00",
+        "fetched_at": "2026-12-21T21:05:00+08:00",
+        "lang": "zh",
+        "translated": false,
+        "blogger": {
+          "platform": "wechat",
+          "handle": "乱翻书",
+          "display_name": "乱翻书",
+          "avatar": null
+        }
+      },
+      {
+        "id": "blog-simonw:f3-read-fill-14",
+        "kind": "post",
+        "channel": null,
+        "source_id": "blog-simonw",
+        "source_name": "Simon Willison",
+        "title": "合成博客精读填充第 14 篇",
+        "summary": "合成博客长文填充第 14 篇，用于构造完整的 31 条混合精读分页边界，确保第 2 页真实存在。",
+        "body": "合成博客长文填充第 14 篇，用于构造完整的 31 条混合精读分页边界，确保第 2 页真实存在。",
+        "url": "https://example.test/blog/simonw/f3-14",
+        "published_at": "2026-12-21T20:00:00+08:00",
+        "fetched_at": "2026-12-21T20:05:00+08:00",
+        "lang": "zh",
+        "translated": false,
+        "blogger": {
+          "platform": "blog",
+          "handle": "simonw",
+          "display_name": "Simon Willison",
+          "avatar": null
+        }
+      },
+      {
+        "id": "wechat-乱翻书:f3-read-fill-15",
+        "kind": "post",
+        "channel": null,
+        "source_id": "wechat-乱翻书",
+        "source_name": "乱翻书",
+        "title": "合成公众号精读填充第 15 篇",
+        "summary": "合成公众号长文填充第 15 篇，用于构造 30/31 翻页边界并验证深页可达性。",
+        "body": "合成公众号长文填充第 15 篇，用于构造 30/31 翻页边界并验证深页可达性。",
+        "url": "https://example.test/wechat/luanfanshu/f3-15",
+        "published_at": "2026-12-21T19:00:00+08:00",
+        "fetched_at": "2026-12-21T19:05:00+08:00",
+        "lang": "zh",
+        "translated": false,
+        "blogger": {
+          "platform": "wechat",
+          "handle": "乱翻书",
+          "display_name": "乱翻书",
+          "avatar": null
+        }
+      },
+      {
+        "id": "blog-simonw:f3-read-fill-16",
+        "kind": "post",
+        "channel": null,
+        "source_id": "blog-simonw",
+        "source_name": "Simon Willison",
+        "title": "合成博客精读填充第 16 篇",
+        "summary": "合成博客长文填充第 16 篇，用于构造完整的 31 条混合精读分页边界，确保第 2 页真实存在。",
+        "body": "合成博客长文填充第 16 篇，用于构造完整的 31 条混合精读分页边界，确保第 2 页真实存在。",
+        "url": "https://example.test/blog/simonw/f3-16",
+        "published_at": "2026-12-21T18:00:00+08:00",
+        "fetched_at": "2026-12-21T18:05:00+08:00",
+        "lang": "zh",
+        "translated": false,
+        "blogger": {
+          "platform": "blog",
+          "handle": "simonw",
+          "display_name": "Simon Willison",
+          "avatar": null
+        }
+      },
+      {
+        "id": "wechat-乱翻书:f3-read-fill-17",
+        "kind": "post",
+        "channel": null,
+        "source_id": "wechat-乱翻书",
+        "source_name": "乱翻书",
+        "title": "合成公众号精读填充第 17 篇",
+        "summary": "合成公众号长文填充第 17 篇，用于构造 30/31 翻页边界并验证深页可达性。",
+        "body": "合成公众号长文填充第 17 篇，用于构造 30/31 翻页边界并验证深页可达性。",
+        "url": "https://example.test/wechat/luanfanshu/f3-17",
+        "published_at": "2026-12-21T17:00:00+08:00",
+        "fetched_at": "2026-12-21T17:05:00+08:00",
+        "lang": "zh",
+        "translated": false,
+        "blogger": {
+          "platform": "wechat",
+          "handle": "乱翻书",
+          "display_name": "乱翻书",
+          "avatar": null
+        }
+      },
+      {
+        "id": "blog-simonw:f3-read-fill-18",
+        "kind": "post",
+        "channel": null,
+        "source_id": "blog-simonw",
+        "source_name": "Simon Willison",
+        "title": "合成博客精读填充第 18 篇",
+        "summary": "合成博客长文填充第 18 篇，用于构造完整的 31 条混合精读分页边界，确保第 2 页真实存在。",
+        "body": "合成博客长文填充第 18 篇，用于构造完整的 31 条混合精读分页边界，确保第 2 页真实存在。",
+        "url": "https://example.test/blog/simonw/f3-18",
+        "published_at": "2026-12-21T16:00:00+08:00",
+        "fetched_at": "2026-12-21T16:05:00+08:00",
+        "lang": "zh",
+        "translated": false,
+        "blogger": {
+          "platform": "blog",
+          "handle": "simonw",
+          "display_name": "Simon Willison",
+          "avatar": null
+        }
+      },
+      {
+        "id": "wechat-乱翻书:f3-read-fill-19",
+        "kind": "post",
+        "channel": null,
+        "source_id": "wechat-乱翻书",
+        "source_name": "乱翻书",
+        "title": "合成公众号精读填充第 19 篇",
+        "summary": "合成公众号长文填充第 19 篇，用于构造 30/31 翻页边界并验证深页可达性。",
+        "body": "合成公众号长文填充第 19 篇，用于构造 30/31 翻页边界并验证深页可达性。",
+        "url": "https://example.test/wechat/luanfanshu/f3-19",
+        "published_at": "2026-12-21T15:00:00+08:00",
+        "fetched_at": "2026-12-21T15:05:00+08:00",
+        "lang": "zh",
+        "translated": false,
+        "blogger": {
+          "platform": "wechat",
+          "handle": "乱翻书",
+          "display_name": "乱翻书",
+          "avatar": null
+        }
+      },
+      {
+        "id": "blog-simonw:f3-read-fill-20",
+        "kind": "post",
+        "channel": null,
+        "source_id": "blog-simonw",
+        "source_name": "Simon Willison",
+        "title": "合成博客精读填充第 20 篇",
+        "summary": "合成博客长文填充第 20 篇，用于构造完整的 31 条混合精读分页边界，确保第 2 页真实存在。",
+        "body": "合成博客长文填充第 20 篇，用于构造完整的 31 条混合精读分页边界，确保第 2 页真实存在。",
+        "url": "https://example.test/blog/simonw/f3-20",
+        "published_at": "2026-12-21T14:00:00+08:00",
+        "fetched_at": "2026-12-21T14:05:00+08:00",
+        "lang": "zh",
+        "translated": false,
+        "blogger": {
+          "platform": "blog",
+          "handle": "simonw",
+          "display_name": "Simon Willison",
+          "avatar": null
+        }
+      },
+      {
+        "id": "wechat-乱翻书:f3-read-fill-21",
+        "kind": "post",
+        "channel": null,
+        "source_id": "wechat-乱翻书",
+        "source_name": "乱翻书",
+        "title": "合成公众号精读填充第 21 篇",
+        "summary": "合成公众号长文填充第 21 篇，用于构造 30/31 翻页边界并验证深页可达性。",
+        "body": "合成公众号长文填充第 21 篇，用于构造 30/31 翻页边界并验证深页可达性。",
+        "url": "https://example.test/wechat/luanfanshu/f3-21",
+        "published_at": "2026-12-21T13:00:00+08:00",
+        "fetched_at": "2026-12-21T13:05:00+08:00",
+        "lang": "zh",
+        "translated": false,
+        "blogger": {
+          "platform": "wechat",
+          "handle": "乱翻书",
+          "display_name": "乱翻书",
+          "avatar": null
+        }
+      },
+      {
+        "id": "blog-simonw:f3-read-fill-22",
+        "kind": "post",
+        "channel": null,
+        "source_id": "blog-simonw",
+        "source_name": "Simon Willison",
+        "title": "合成博客精读填充第 22 篇",
+        "summary": "合成博客长文填充第 22 篇，用于构造完整的 31 条混合精读分页边界，确保第 2 页真实存在。",
+        "body": "合成博客长文填充第 22 篇，用于构造完整的 31 条混合精读分页边界，确保第 2 页真实存在。",
+        "url": "https://example.test/blog/simonw/f3-22",
+        "published_at": "2026-12-21T12:00:00+08:00",
+        "fetched_at": "2026-12-21T12:05:00+08:00",
+        "lang": "zh",
+        "translated": false,
+        "blogger": {
+          "platform": "blog",
+          "handle": "simonw",
+          "display_name": "Simon Willison",
+          "avatar": null
+        }
+      },
+      {
+        "id": "wechat-乱翻书:f3-read-fill-23",
+        "kind": "post",
+        "channel": null,
+        "source_id": "wechat-乱翻书",
+        "source_name": "乱翻书",
+        "title": "合成公众号精读填充第 23 篇",
+        "summary": "合成公众号长文填充第 23 篇，用于构造 30/31 翻页边界并验证深页可达性。",
+        "body": "合成公众号长文填充第 23 篇，用于构造 30/31 翻页边界并验证深页可达性。",
+        "url": "https://example.test/wechat/luanfanshu/f3-23",
+        "published_at": "2026-12-21T11:00:00+08:00",
+        "fetched_at": "2026-12-21T11:05:00+08:00",
+        "lang": "zh",
+        "translated": false,
+        "blogger": {
+          "platform": "wechat",
+          "handle": "乱翻书",
+          "display_name": "乱翻书",
+          "avatar": null
+        }
+      },
+      {
+        "id": "blog-simonw:f3-read-fill-24",
+        "kind": "post",
+        "channel": null,
+        "source_id": "blog-simonw",
+        "source_name": "Simon Willison",
+        "title": "合成博客精读填充第 24 篇",
+        "summary": "合成博客长文填充第 24 篇，用于构造完整的 31 条混合精读分页边界，确保第 2 页真实存在。",
+        "body": "合成博客长文填充第 24 篇，用于构造完整的 31 条混合精读分页边界，确保第 2 页真实存在。",
+        "url": "https://example.test/blog/simonw/f3-24",
+        "published_at": "2026-12-21T10:00:00+08:00",
+        "fetched_at": "2026-12-21T10:05:00+08:00",
+        "lang": "zh",
+        "translated": false,
+        "blogger": {
+          "platform": "blog",
+          "handle": "simonw",
+          "display_name": "Simon Willison",
+          "avatar": null
+        }
+      },
+      {
+        "id": "wechat-乱翻书:f3-read-fill-25",
+        "kind": "post",
+        "channel": null,
+        "source_id": "wechat-乱翻书",
+        "source_name": "乱翻书",
+        "title": "合成公众号精读填充第 25 篇",
+        "summary": "合成公众号长文填充第 25 篇，用于构造 30/31 翻页边界并验证深页可达性。",
+        "body": "合成公众号长文填充第 25 篇，用于构造 30/31 翻页边界并验证深页可达性。",
+        "url": "https://example.test/wechat/luanfanshu/f3-25",
+        "published_at": "2026-12-21T09:00:00+08:00",
+        "fetched_at": "2026-12-21T09:05:00+08:00",
+        "lang": "zh",
+        "translated": false,
+        "blogger": {
+          "platform": "wechat",
+          "handle": "乱翻书",
+          "display_name": "乱翻书",
+          "avatar": null
+        }
+      },
+      {
+        "id": "blog-simonw:f3-read-fill-26",
+        "kind": "post",
+        "channel": null,
+        "source_id": "blog-simonw",
+        "source_name": "Simon Willison",
+        "title": "合成博客精读填充第 26 篇",
+        "summary": "合成博客长文填充第 26 篇，用于构造完整的 31 条混合精读分页边界，确保第 2 页真实存在。",
+        "body": "合成博客长文填充第 26 篇，用于构造完整的 31 条混合精读分页边界，确保第 2 页真实存在。",
+        "url": "https://example.test/blog/simonw/f3-26",
+        "published_at": "2026-12-21T08:00:00+08:00",
+        "fetched_at": "2026-12-21T08:05:00+08:00",
+        "lang": "zh",
+        "translated": false,
+        "blogger": {
+          "platform": "blog",
+          "handle": "simonw",
+          "display_name": "Simon Willison",
+          "avatar": null
+        }
+      },
+      {
+        "id": "wechat-乱翻书:f3-read-fill-27",
+        "kind": "post",
+        "channel": null,
+        "source_id": "wechat-乱翻书",
+        "source_name": "乱翻书",
+        "title": "合成公众号精读填充第 27 篇",
+        "summary": "合成公众号长文填充第 27 篇，用于构造 30/31 翻页边界并验证深页可达性。",
+        "body": "合成公众号长文填充第 27 篇，用于构造 30/31 翻页边界并验证深页可达性。",
+        "url": "https://example.test/wechat/luanfanshu/f3-27",
+        "published_at": "2026-12-21T07:00:00+08:00",
+        "fetched_at": "2026-12-21T07:05:00+08:00",
+        "lang": "zh",
+        "translated": false,
+        "blogger": {
+          "platform": "wechat",
+          "handle": "乱翻书",
+          "display_name": "乱翻书",
+          "avatar": null
+        }
+      },
+      {
+        "id": "blog-simonw:f3-read-fill-28",
+        "kind": "post",
+        "channel": null,
+        "source_id": "blog-simonw",
+        "source_name": "Simon Willison",
+        "title": "合成博客精读填充第 28 篇",
+        "summary": "合成博客长文填充第 28 篇，用于构造完整的 31 条混合精读分页边界，确保第 2 页真实存在。",
+        "body": "合成博客长文填充第 28 篇，用于构造完整的 31 条混合精读分页边界，确保第 2 页真实存在。",
+        "url": "https://example.test/blog/simonw/f3-28",
+        "published_at": "2026-12-21T06:00:00+08:00",
+        "fetched_at": "2026-12-21T06:05:00+08:00",
+        "lang": "zh",
+        "translated": false,
+        "blogger": {
+          "platform": "blog",
+          "handle": "simonw",
+          "display_name": "Simon Willison",
+          "avatar": null
+        }
+      },
+      {
+        "id": "wechat-乱翻书:f3-read-fill-29",
+        "kind": "post",
+        "channel": null,
+        "source_id": "wechat-乱翻书",
+        "source_name": "乱翻书",
+        "title": "合成公众号精读填充第 29 篇",
+        "summary": "合成公众号长文填充第 29 篇，用于构造 30/31 翻页边界并验证深页可达性。",
+        "body": "合成公众号长文填充第 29 篇，用于构造 30/31 翻页边界并验证深页可达性。",
+        "url": "https://example.test/wechat/luanfanshu/f3-29",
+        "published_at": "2026-12-21T05:00:00+08:00",
+        "fetched_at": "2026-12-21T05:05:00+08:00",
+        "lang": "zh",
+        "translated": false,
+        "blogger": {
+          "platform": "wechat",
+          "handle": "乱翻书",
+          "display_name": "乱翻书",
+          "avatar": null
+        }
+      },
+      {
+        "id": "blog-simonw:f3-read-fill-30",
+        "kind": "post",
+        "channel": null,
+        "source_id": "blog-simonw",
+        "source_name": "Simon Willison",
+        "title": "合成博客精读填充第 30 篇",
+        "summary": "合成博客长文填充第 30 篇，用于构造完整的 31 条混合精读分页边界，确保第 2 页真实存在。",
+        "body": "合成博客长文填充第 30 篇，用于构造完整的 31 条混合精读分页边界，确保第 2 页真实存在。",
+        "url": "https://example.test/blog/simonw/f3-30",
+        "published_at": "2026-12-21T04:00:00+08:00",
+        "fetched_at": "2026-12-21T04:05:00+08:00",
+        "lang": "zh",
+        "translated": false,
+        "blogger": {
+          "platform": "blog",
+          "handle": "simonw",
+          "display_name": "Simon Willison",
+          "avatar": null
+        }
+      },
+      {
+        "id": "x-dotey:f3-read-page2-deep-801",
+        "kind": "post",
+        "channel": null,
+        "source_id": "x-dotey",
+        "source_name": "X",
+        "title": "",
+        "summary": "合成第三十一条深页长推文样本：合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。",
+        "body": "合成第三十一条深页长推文样本：合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文",
+        "url": "https://example.test/x/dotey/f3-read-page2-deep-801",
+        "published_at": "2026-12-21T03:00:00+08:00",
+        "fetched_at": "2026-12-21T03:05:00+08:00",
+        "lang": "zh",
+        "translated": false,
+        "blogger": {
+          "platform": "x",
+          "handle": "dotey",
+          "display_name": "宝玉",
+          "avatar": null
+        }
+      },
+      {
+        "id": "jike-7B1385A9-FCC9-4446-B8CE-472EAF6817B2:f3-quick-jike",
+        "kind": "post",
+        "channel": null,
+        "source_id": "jike-7B1385A9-FCC9-4446-B8CE-472EAF6817B2",
+        "source_name": "即刻",
+        "title": "",
+        "summary": "合成即刻短动态：不足八百字，应归入快刷流。",
+        "body": "合成即刻短动态：不足八百字，应归入快刷流而不进入混合精读分页。",
+        "url": "https://example.test/jike/f3-quick-jike",
+        "published_at": "2026-12-22T09:45:00+08:00",
+        "fetched_at": "2026-12-22T09:46:00+08:00",
+        "lang": "zh",
+        "translated": false,
+        "blogger": {
+          "platform": "jike",
+          "handle": "7B1385A9-FCC9-4446-B8CE-472EAF6817B2",
+          "display_name": "少楠Plidezus",
+          "avatar": null
+        }
+      },
+      {
+        "id": "youtube-UCbfYPyITQ-7l4upoX8nvctg:f3-video-long-desc",
+        "kind": "post",
+        "channel": null,
+        "source_id": "youtube-UCbfYPyITQ-7l4upoX8nvctg",
+        "source_name": "YouTube",
+        "title": "合成视频标题",
+        "summary": "视频简介即便超过八百字也必须归为看片：合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长",
+        "body": "视频简介即便超过八百字也必须归为看片：合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验字符长度阈值。合成精读边界测试文本用于核验",
+        "url": "https://example.test/youtube/f3-video-long-desc",
+        "published_at": "2026-12-22T09:35:00+08:00",
+        "fetched_at": "2026-12-22T09:38:00+08:00",
+        "lang": "zh",
+        "translated": false,
+        "blogger": {
+          "platform": "youtube",
+          "handle": "UCbfYPyITQ-7l4upoX8nvctg",
+          "display_name": "Two Minute Papers",
+          "avatar": null,
+          "media": [
+            {
+              "type": "youtube",
+              "url": "https://www.youtube-nocookie.com/embed/synthetic01",
+              "preview_url": "https://example.test/youtube/thumb.jpg"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "expected": {
+    "total_posts": 34,
+    "read_total": 31,
+    "read_pages": 2,
+    "read_page1_count": 30,
+    "read_page2_count": 1,
+    "page2_deep_item_id": "x-dotey:f3-read-page2-deep-801",
+    "boundary_lengths": {
+      "x-simonw:f3-quick-800": {
+        "chars": 800,
+        "rhythm": "quick"
+      },
+      "x-karpathy:f3-read-801": {
+        "chars": 801,
+        "rhythm": "read"
+      },
+      "tnews365:f3-read-801": {
+        "chars": 801,
+        "rhythm": "read"
+      }
+    },
+    "rhythm_by_id": {
+      "x-karpathy:f3-read-801": "read",
+      "x-simonw:f3-quick-800": "quick",
+      "tnews365:f3-read-801": "read",
+      "weibo-1560906700:f3-read-850": "read",
+      "wechat-MacTalk:f3-read-wechat-short": "read",
+      "blog-ruanyifeng:f3-read-blog-short": "read",
+      "blog-simonw:f3-read-fill-06": "read",
+      "wechat-乱翻书:f3-read-fill-07": "read",
+      "blog-simonw:f3-read-fill-08": "read",
+      "wechat-乱翻书:f3-read-fill-09": "read",
+      "blog-simonw:f3-read-fill-10": "read",
+      "wechat-乱翻书:f3-read-fill-11": "read",
+      "blog-simonw:f3-read-fill-12": "read",
+      "wechat-乱翻书:f3-read-fill-13": "read",
+      "blog-simonw:f3-read-fill-14": "read",
+      "wechat-乱翻书:f3-read-fill-15": "read",
+      "blog-simonw:f3-read-fill-16": "read",
+      "wechat-乱翻书:f3-read-fill-17": "read",
+      "blog-simonw:f3-read-fill-18": "read",
+      "wechat-乱翻书:f3-read-fill-19": "read",
+      "blog-simonw:f3-read-fill-20": "read",
+      "wechat-乱翻书:f3-read-fill-21": "read",
+      "blog-simonw:f3-read-fill-22": "read",
+      "wechat-乱翻书:f3-read-fill-23": "read",
+      "blog-simonw:f3-read-fill-24": "read",
+      "wechat-乱翻书:f3-read-fill-25": "read",
+      "blog-simonw:f3-read-fill-26": "read",
+      "wechat-乱翻书:f3-read-fill-27": "read",
+      "blog-simonw:f3-read-fill-28": "read",
+      "wechat-乱翻书:f3-read-fill-29": "read",
+      "blog-simonw:f3-read-fill-30": "read",
+      "x-dotey:f3-read-page2-deep-801": "read",
+      "jike-7B1385A9-FCC9-4446-B8CE-472EAF6817B2:f3-quick-jike": "quick",
+      "youtube-UCbfYPyITQ-7l4upoX8nvctg:f3-video-long-desc": "video"
+    }
+  }
+}
