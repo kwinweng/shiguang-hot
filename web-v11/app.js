@@ -262,6 +262,11 @@
   const chGroup = {};             // slug → 当前激活分组 ID（'' 表示全部）
   const chGroupState = {};        // slug → { [groupId]: {list, seen, page, pages, total, loading, error, loaded} }
   let articleOpen = false, articleId = null, returnState = null;
+  const articleStack = [];        // v4 L3：点进「另一侧同样提到」压栈原文章 ID 与滚动位，逐级精准恢复
+  let pendingStackPop = null;
+  let artFromRound = false;
+  let roundDoc = null, roundLoading = false, mobileRoundExpanded = false;
+  let crossMentionsDoc = null, crossMentionsReq = null;
   let idIndex = null;
   let dataEpoch = 0;
   const pendingFindCtls = new Set();
@@ -948,9 +953,80 @@
     box.dataset.origLoaded = origRef;
     openOrigBox(body, box, inlineBtn);
   }
+  async function loadRoundGuide(fresh = false) {
+    if (roundLoading && !fresh) return;
+    roundLoading = true;
+    const epoch = dataEpoch;
+    try {
+      const doc = await getJSON('round.json', fresh);
+      if (epoch !== dataEpoch) return;
+      const RG = window.RebangRoundGuide;
+      roundDoc = RG && RG.isValidRound(doc, meta) ? doc : null;
+    } catch (e) {
+      if (epoch === dataEpoch) roundDoc = null;
+    } finally {
+      roundLoading = false;
+      if (epoch === dataEpoch) {
+        renderReaderGuide();
+        syncSwissBriefCard();
+      }
+    }
+  }
+  async function ensureCrossMentions(fresh = false) {
+    const CM = window.RebangCrossMentions;
+    if (!CM || !meta) return null;
+    if (meta.cross_mentions_count === 0) return null;
+    if (!fresh && crossMentionsDoc && crossMentionsDoc.publication_id === meta.publication_id
+        && crossMentionsDoc.blogger_revision === meta.blogger_revision) {
+      return crossMentionsDoc;
+    }
+    if (crossMentionsReq && !fresh) return crossMentionsReq;
+    const epoch = dataEpoch;
+    const req = (async () => {
+      try {
+        const doc = await getJSON('cross-mentions.json', fresh);
+        if (epoch !== dataEpoch) return null;
+        if (doc && doc.schema === CM.SCHEMA
+            && (!meta?.publication_id || !doc.publication_id || doc.publication_id === meta.publication_id)
+            && (!meta?.blogger_revision || !doc.blogger_revision || doc.blogger_revision === meta.blogger_revision)) {
+          crossMentionsDoc = doc;
+          return doc;
+        }
+      } catch (e) { /* 离线缺省安全降级 */ }
+      return null;
+    })();
+    crossMentionsReq = req;
+    try { return await req; } finally { if (crossMentionsReq === req) crossMentionsReq = null; }
+  }
+  async function mountArticleCrossMentions(it, gen, {expanded = false, restoreScrollTop = null} = {}) {
+    const CM = window.RebangCrossMentions;
+    const host = $('#artCrossMentions');
+    if (!CM || !host || !it || !it.id) return;
+    const doc = await ensureCrossMentions(false);
+    if (gen !== articleGen || !articleOpen || articleId !== it.id) return;
+    const entry = doc && doc.by_id ? doc.by_id[it.id] : null;
+    CM.renderInto(host, entry, {
+      expanded,
+      channelName: (slug) => L.channelName(slug),
+      fmtWhen: (t) => L.fmtWhen(t, ctx.now),
+      onSelect: (targetId) => {
+        openItem(targetId, {pushReturnStack: true, fromCrossMention: true, list: null});
+      },
+    });
+    if (typeof restoreScrollTop === 'number' && Number.isFinite(restoreScrollTop)) {
+      const body = $('#articleBody');
+      if (body) {
+        const targetTop = Math.max(0, Math.round(restoreScrollTop));
+        body.scrollTop = targetTop;
+        $('#artBar').classList.toggle('solid', targetTop > 60);
+      }
+    }
+  }
   async function loadGuideBrief(fresh = false) {
     if (guideBriefLoading && !fresh) return;
     guideBriefLoading = true;
+    loadRoundGuide(fresh);
+    ensureCrossMentions(fresh);
     try {
       let idx = null;
       if (!fresh && mounted.brief?.ready) {
@@ -989,13 +1065,47 @@
   function syncSwissBriefCard() {
     const host = $('#sgBriefHost');
     if (!host) return;
-    const html = L.swissBriefCardHTML ? L.swissBriefCardHTML(guideBriefIndex, guideBriefDoc) : '';
+    const briefHtml = L.swissBriefCardHTML ? L.swissBriefCardHTML(guideBriefIndex, guideBriefDoc) : '';
+    const RG = window.RebangRoundGuide;
+    let roundHtml = '';
+    if (RG && RG.isValidRound(roundDoc, meta) && roundDoc.items.length) {
+      const rSet = RG.loadRoundReadSet(RG.versionKeyOf(roundDoc));
+      roundHtml = RG.mobileBlockHTML(roundDoc, rSet, {expanded: mobileRoundExpanded});
+    }
+    const html = briefHtml + roundHtml;
     host.innerHTML = html;
     host.hidden = !html;
-    const btn = host.querySelector('[data-sg-brief-open]');
-    if (btn && !btn.dataset.sgBound) {
-      btn.dataset.sgBound = '1';
-      btn.addEventListener('click', () => openBrief());
+    if (!host.dataset.sgHostBound) {
+      host.dataset.sgHostBound = '1';
+      host.addEventListener('click', async (ev) => {
+        if (ev.target.closest('[data-sg-brief-open]')) { openBrief(); return; }
+        if (ev.target.closest('[data-round-toggle]')) {
+          mobileRoundExpanded = !mobileRoundExpanded;
+          syncSwissBriefCard();
+          return;
+        }
+        const goBtn = ev.target.closest('[data-round-go]');
+        if (goBtn) {
+          const targetView = goBtn.dataset.roundGo;
+          if (targetView === 'blogger') showView('blogger');
+          else {
+            showView('channels');
+            const firstLead = $('.ch-sec[data-ch] .feed-row');
+            if (firstLead) firstLead.scrollIntoView({behavior: 'smooth', block: 'start'});
+          }
+          return;
+        }
+        const row = ev.target.closest('[data-round-id]');
+        if (!row) return;
+        const id = row.dataset.roundId;
+        const fallbackUrl = L.safeHttpUrl(row.dataset.guideUrl);
+        const ids = $$('#sgRoundBlock [data-round-id]').map(b => b.dataset.roundId).filter(Boolean);
+        const opened = await openItem(id, {list: ids.length > 1 ? ids : null, fromRound: true, silentMissing: Boolean(fallbackUrl)});
+        if (!opened && fallbackUrl) {
+          window.open(fallbackUrl, '_blank', 'noopener,noreferrer');
+          toast('本期已下架 · 打开原文');
+        }
+      });
     }
   }
   function bloggerViewTotal(curItems) {
@@ -1082,6 +1192,25 @@
     const greet = L.readerGreeting(ctx.now);
     if (titleEl) titleEl.textContent = greet.heading;
     if (descEl) descEl.textContent = greet.sub;
+
+    const RG = window.RebangRoundGuide;
+    if (RG && RG.isValidRound(roundDoc, meta) && roundDoc.items.length) {
+      const rSet = RG.loadRoundReadSet(RG.versionKeyOf(roundDoc));
+      const prog = RG.roundProgress(roundDoc, rSet);
+      if (headingEl) headingEl.textContent = '本轮导读';
+      if (metaEl) {
+        metaEl.textContent = prog.done
+          ? `${roundDoc.done_label || RG.DONE_LABEL} · ${prog.readCount}/${prog.total}`
+          : `已读 ${prog.readCount}/${prog.total} 条`;
+      }
+      if (startBtn) startBtn.hidden = false;
+      listEl.dataset.guideSource = 'round';
+      listEl.innerHTML = RG.desktopListHTML(roundDoc, rSet, {
+        arrowIcon: L.icon('arrowRight', '', 'dg-arr'),
+        fmtWhen: (t, tk) => (L.fmtItemWhen ? L.fmtItemWhen({published_at: t, time_kind: tk}, ctx.now) : L.fmtWhen(t, ctx.now)),
+      });
+      return;
+    }
 
     const fallback = curItems.length ? curItems : (channels()[0] && ch[channels()[0].slug]?.list) || [...items.values()];
     const guide = L.selectGuideItems({briefDoc: guideBriefDoc, briefIndex: guideBriefIndex, fallbackItems: fallback, max: 5});
@@ -4130,7 +4259,7 @@
     if (navList.isCurrent && !navList.isCurrent()) { renderNav(); return false; }
     const at = navList.ids.indexOf(articleId), to = navList.ids[at + dir];
     if (at < 0 || !to) { toast(dir > 0 ? '已经是这个列表的最后一条。' : '已经是这个列表的第一条。'); return false; }
-    await openItem(to, {replace: true, keepNav: true, fromStep: true});
+    await openItem(to, {replace: true, keepNav: true, fromStep: true, fromRound: artFromRound});
     return true;
   }
   // 作废令牌：每次打开详情、关闭详情（返回按钮、右滑、切页）、来源状态、搜索、浏览器前进后退都递增；
@@ -4202,7 +4331,19 @@
     const myNav = ++navSeq;
     searchOpenSeq = opts.fromSearch ? seq : null;
     // 进入 await 之前先记下返回位置：调用方（如搜索）可能紧接着就把自己的层收起来
-    const ret = !opts.fromPop && !(articleOpen && articleId === id) ? (articleOpen ? returnState : captureScroll(opts.briefCard)) : null;
+    const prevStackFrame = opts.pushReturnStack && articleOpen && articleId
+      ? {
+        id: articleId,
+        scrollTop: $('#articleBody')?.scrollTop || 0,
+        cmExpanded: Boolean($('#artCrossMentions [data-cm-panel]') && !$('#artCrossMentions [data-cm-panel]').hidden),
+        navList,
+        fromRound: artFromRound,
+        returnState,
+      }
+      : null;
+    const ret = !opts.fromPop && !opts.fromStackPop && !opts.pushReturnStack && !(articleOpen && articleId === id)
+      ? (articleOpen ? returnState : captureScroll(opts.briefCard))
+      : null;
     const epoch = dataEpoch;
     const proof = meta?.legacy_bbc;
     const legacy = opts.deepLink && legacyBbcIds.has(id) && proof?.decisions && Object.prototype.hasOwnProperty.call(proof.decisions, id);
@@ -4243,13 +4384,20 @@
       if (!opts.silentMissing) toast('本期已下架 · 打开原文');
       return opts.detailed ? {ok: false, state: 'off_shelf', item: null} : false;
     }
+    if (prevStackFrame) articleStack.push(prevStackFrame);
+    else if (!opts.fromPop && !opts.fromStackPop && !opts.fromStep && !opts.keepNav) articleStack.length = 0;
     if (!opts.keepNav && !opts.fromPop) navList = opts.searchNav || (opts.list ? {ids: opts.list} : null);
     if (ret) returnState = ret;
+    artFromRound = Boolean(opts.fromRound);
     $('#search-panel').classList.remove('on');
-    const backToTelegram = !ret?.search && it.blogger?.platform === 'telegram' && currentView() === 'blogger' && plat === 'telegram';
-    $('#btnBack').setAttribute('aria-label', backToTelegram ? '返回电报' : '返回');
+    const backToPrevArticle = articleStack.length > 0;
+    const backToTelegram = !backToPrevArticle && !ret?.search && it.blogger?.platform === 'telegram' && currentView() === 'blogger' && plat === 'telegram';
+    $('#btnBack').setAttribute('aria-label', backToPrevArticle ? '返回原文' : (backToTelegram ? '返回电报' : '返回'));
     const tgBack = $('#tgBackText');
-    if (tgBack) tgBack.hidden = !backToTelegram;
+    if (tgBack) {
+      tgBack.textContent = backToPrevArticle ? '返回原文' : '返回电报';
+      tgBack.hidden = !(backToPrevArticle || backToTelegram);
+    }
     $('#articleTitle').textContent = it.kind === 'post' ? ((it.blogger && it.blogger.display_name) || '帖子') : (L.display(it).title || '正文');
     // 顶栏中间写来源名 / 频道名；只显示原网页直达，无站内原文时不摆假切换钮
     $('#artCh').textContent = it.kind === 'post' ? (it.blogger?.display_name || L.bloggerPlatformLabel(it.blogger?.platform, platOf(it.blogger?.platform)?.name || '') || '') : (it.source_name || L.channelName(it.channel));
@@ -4270,6 +4418,7 @@
     if (articleOpen && articleId) flushArticleReadPos({captureIfMoved: true, clearActive: true});
     resetArticleOrigState();
     body.innerHTML = articleHTML(it);
+    body.insertAdjacentHTML('beforeend', '<section class="art-cross-mentions" id="artCrossMentions" data-cross-mentions hidden></section>');
     const slot = body.querySelector('[data-fav-slot]');
     if (slot) attachFav(slot, it);
     const av = $('#articleView');
@@ -4281,23 +4430,73 @@
     articleOpen = true; articleId = id; artItem = it; articleGen++;
     initArticleToc(body);
     bindArticleBrokenImages(body, it, articleGen);
-    initArticleReadPos(body, id, {fromStep: Boolean(opts.fromStep)});
+    if (typeof opts.restoreScrollTop === 'number' && Number.isFinite(opts.restoreScrollTop)) {
+      const targetTop = Math.max(0, Math.round(opts.restoreScrollTop));
+      readPosState.activeId = id;
+      readPosState.restoredGuardTop = targetTop;
+      body.scrollTop = targetTop;
+      $('#artBar').classList.toggle('solid', targetTop > 60);
+      requestAnimationFrame(() => {
+        if (articleOpen && articleId === id) {
+          body.scrollTop = targetTop;
+          $('#artBar').classList.toggle('solid', targetTop > 60);
+        }
+      });
+    } else {
+      initArticleReadPos(body, id, {fromStep: Boolean(opts.fromStep)});
+    }
     const n = cmtCount(it);
     const cmtBtn = $('#dCmt');
     if (cmtBtn) cmtBtn.hidden = !hasComments(it);
     $('#dCmtN').textContent = n ? L.fmtN(n) : '评论';
-    syncArtFav(); syncSelectedRow(id); setRead(id);
+    syncArtFav(); syncSelectedRow(id);
+    // v4 L3：从「本轮导读」进入仅记录本轮已读并淡化，绝不污染主长流已读集合
+    if (artFromRound && window.RebangRoundGuide && roundDoc) {
+      window.RebangRoundGuide.markRoundItemRead(roundDoc, id);
+      renderReaderGuide();
+      syncSwissBriefCard();
+    } else {
+      setRead(id);
+    }
     if (L.isVideoPost(it)) markVideoWatched(id, 100);
     if (!opts.refreshing) saveRecentItem(it);
     renderNav();
+    mountArticleCrossMentions(it, articleGen, {
+      expanded: Boolean(opts.expandCrossMentions),
+      restoreScrollTop: typeof opts.restoreScrollTop === 'number' ? opts.restoreScrollTop : null,
+    });
     queueNextFirstImagePrefetch(body, articleGen);
-    if (opts.replaceHash || (history.state && history.state.article && (opts.replace || history.state.article === id))) history.replaceState({article: id}, '', L.itemHash(id));
-    else if (!opts.fromPop) history.pushState({article: id}, '', L.itemHash(id));
+    const histState = {article: id, stackDepth: articleStack.length};
+    if (opts.replaceHash || (history.state && history.state.article && (opts.replace || history.state.article === id))) history.replaceState(histState, '', L.itemHash(id));
+    else if (!opts.fromPop) history.pushState(histState, '', L.itemHash(id));
     return opts.detailed
       ? {ok: true, state: L.isPreviewOnlyPost && L.isPreviewOnlyPost(it) ? 'preview_only' : 'in_site', item: it}
       : true;
   }
   function closeArticle(opts = {}) {
+    if (!opts.clearStack && !opts.fromPop && articleOpen && articleStack.length > 0) {
+      const prev = articleStack.pop();
+      if (history.state && history.state.stackDepth > 0) {
+        pendingStackPop = prev;
+        history.back();
+        return;
+      }
+      navList = prev.navList;
+      returnState = prev.returnState;
+      openItem(prev.id, {
+        fromPop: true,
+        fromStackPop: true,
+        restoreScrollTop: prev.scrollTop,
+        expandCrossMentions: prev.cmExpanded,
+        fromRound: prev.fromRound,
+        keepNav: true,
+      });
+      history.replaceState({article: prev.id, stackDepth: articleStack.length}, '', L.itemHash(prev.id));
+      return;
+    }
+    articleStack.length = 0;
+    pendingStackPop = null;
+    artFromRound = false;
     openSeq++; navSeq++;               // 离开详情：在途的打开（如「下一条」、慢深链）一律作废
     if (!articleOpen) {
       if (pendingBriefBack) return;
@@ -4478,11 +4677,40 @@
   window.addEventListener('popstate', e => {
     const briefBack = pendingBriefBack;
     pendingBriefBack = null;
+    const stackPop = pendingStackPop;
+    pendingStackPop = null;
     openSeq++; navSeq++;               // 浏览器前进/后退：先作废在途的详情打开；要打开详情的分支下面会重新开
     const panel = panelOfHash(location.hash);
     if (panel) { openPanel(panel, true); return; }
     if ($('#healthView').open) closePanel();
     const st = e.state || {};
+    if (stackPop && (!st.article || st.article === stackPop.id)) {
+      navList = stackPop.navList;
+      returnState = stackPop.returnState;
+      openItem(stackPop.id, {
+        fromPop: true,
+        fromStackPop: true,
+        restoreScrollTop: stackPop.scrollTop,
+        expandCrossMentions: stackPop.cmExpanded,
+        fromRound: stackPop.fromRound,
+        keepNav: true,
+      });
+      return;
+    }
+    if (st.article && articleStack.length > 0 && articleStack[articleStack.length - 1].id === st.article) {
+      const prev = articleStack.pop();
+      navList = prev.navList;
+      returnState = prev.returnState;
+      openItem(prev.id, {
+        fromPop: true,
+        fromStackPop: true,
+        restoreScrollTop: prev.scrollTop,
+        expandCrossMentions: prev.cmExpanded,
+        fromRound: prev.fromRound,
+        keepNav: true,
+      });
+      return;
+    }
     const briefRoute = parseBriefHash(location.hash);
     const hashId = !e.state ? L.parseItemHash(location.hash) : null;
     if (st.article) openItem(st.article, {fromPop: true, deepLink: L.parseItemHash(location.hash) === st.article});
@@ -4517,6 +4745,8 @@
   async function installFreshPublication(fresh, {changed = true, idxSlug = channels()[curCh]?.slug, keepGroup = false} = {}) {
     const epoch = ++dataEpoch;
     openSeq++; origLoadSeq++; origInFlight = null; abortPendingFinds();
+    articleStack.length = 0; pendingStackPop = null; artFromRound = false;
+    roundDoc = null; crossMentionsDoc = null; crossMentionsReq = null;
     items.clear(); idIndex = null; bloggers = null; bloggerFeeds.clear(); blFeed = null; blObs?.disconnect();
     blRequest = blVersion = blFailure = null; blFresh = blRecoveryUsed = false;
     $('#blRows').replaceChildren(); $('#blProfile').hidden = true; $('#blFoot').replaceChildren(); syncBloggerTopBar();
@@ -5662,6 +5892,10 @@
     });
     const btnStart = $('#btnStartReading');
     if (btnStart) btnStart.addEventListener('click', () => {
+      if ($('#readerGuideList')?.dataset.guideSource === 'round') {
+        const unreadRow = $('#readerGuideList [data-round-id]:not(.is-round-read)') || $('#readerGuideList [data-round-id]');
+        if (unreadRow) { unreadRow.click(); return; }
+      }
       const firstRow = $('.view.on [data-id]:not([hidden])');
       if (firstRow) { openItem(firstRow.dataset.id, {list: listContext(firstRow)}); return; }
       const viewList = currentViewItems();
@@ -5676,15 +5910,23 @@
     });
     const guideListEl = $('#readerGuideList');
     if (guideListEl) guideListEl.addEventListener('click', async e => {
+      const goBtn = e.target.closest('[data-round-go]');
+      if (goBtn) {
+        const targetView = goBtn.dataset.roundGo;
+        if (targetView === 'blogger') showView('blogger');
+        else showView('channels');
+        return;
+      }
       const row = e.target.closest('[data-guide-id]');
       if (!row) return;
       const id = row.dataset.guideId;
+      const isRound = Boolean(row.dataset.roundId);
       const fallbackUrl = L.safeHttpUrl(row.dataset.guideUrl);
       const guideIds = $$('#readerGuideList [data-guide-id]').map(b => b.dataset.guideId).filter(Boolean);
-      const opened = await openItem(id, {list: guideIds.length > 1 ? guideIds : null, silentMissing: Boolean(fallbackUrl)});
+      const opened = await openItem(id, {list: guideIds.length > 1 ? guideIds : null, fromRound: isRound, silentMissing: Boolean(fallbackUrl)});
       if (!opened && fallbackUrl) {
         window.open(fallbackUrl, '_blank', 'noopener,noreferrer');
-        toast('已超过当前站内期次，为你打开原文链接。');
+        toast('本期已下架 · 打开原文');
       }
     });
     const aaPop = $('#aaPopover');

@@ -1680,6 +1680,53 @@ html.app-fullscreen .health-view{bottom:auto;height:var(--app-h)}
   #articleView:has(#articleBody > .tweet) > :is(.article-bar,.article-body,.d-dock){padding-left:max(16px,var(--safe-left));padding-right:max(16px,var(--safe-right))}
   #articleView:has(#articleBody > .tweet) :is(.toc-fab,.toc-panel){right:max(16px,var(--safe-right))}
 }
+/* v4.0 L3：本轮导读（瑞士锐报 0 圆角 0 玻璃全 Token）+ 正文底部按需「另一侧同样提到」 */
+.round-row{align-items:flex-start}
+.round-num{flex:none;width:24px;font-family:var(--font-display);font-size:13px;font-weight:700;line-height:1.45;color:var(--accent);font-variant-numeric:tabular-nums}
+.round-row.is-round-read .dg-ttl,.round-row.is-round-read .dg-meta,.round-row.is-round-read .round-num{color:var(--ink-read);opacity:.72}
+.round-row.is-round-read .dg-dot{background:var(--line)}
+.round-done{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;margin-bottom:8px;border:2px solid var(--rule);border-radius:0;background:var(--surface);color:var(--ink)}
+.round-done-ttl{font-size:14px;font-weight:700;color:var(--ink)}
+.round-done-acts{display:flex;gap:8px;flex-wrap:wrap}
+.round-go-btn{min-height:44px;padding:0 12px;border:1px solid var(--rule);border-radius:0;background:var(--bg);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.round-go-btn:hover{background:var(--surface-hover)}
+.sg-round-mobile{border-bottom:2px solid var(--rule);background:var(--brief-blk-bg);color:var(--brief-blk-ink);padding:0 12px}
+.sg-round-toggle{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:6px 0;border:0;border-radius:0;background:transparent;color:var(--brief-blk-ink);font:inherit;text-align:left;cursor:pointer}
+.sg-round-k{flex:none;font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--brief-blk-ac)}
+.sg-round-preview{flex:1;min-width:0;font-size:13px;line-height:1.35;color:var(--brief-blk-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sg-round-stat{flex:none;font-size:12px;color:var(--brief-blk-muted);font-variant-numeric:tabular-nums}
+.sg-round-act{flex:none;font-size:12px;font-weight:700;color:var(--brief-blk-ac)}
+.sg-round-panel{border-top:1px solid var(--brief-blk-line);padding:4px 0 8px}
+.sg-round-mobile .round-done{margin:6px 0 4px;border-color:var(--brief-blk-ac);background:var(--brief-blk-bg);color:var(--brief-blk-ink)}
+.sg-round-mobile .round-done-ttl{color:var(--brief-blk-ink)}
+.sg-round-mobile .round-go-btn{border-color:var(--brief-blk-line);background:var(--brief-blk-bg);color:var(--brief-blk-ink)}
+.sg-round-list{display:flex;flex-direction:column}
+.sg-round-row{display:flex;align-items:flex-start;gap:10px;width:100%;min-height:44px;padding:8px 0;border:0;border-bottom:1px solid var(--brief-blk-line);border-radius:0;background:transparent;color:var(--brief-blk-ink);text-align:left;font:inherit;cursor:pointer}
+.sg-round-row:last-child{border-bottom:0}
+.sg-round-num{flex:none;width:22px;font-family:var(--font-display);font-style:normal;font-size:12px;font-weight:700;line-height:1.5;color:var(--brief-blk-ac);font-variant-numeric:tabular-nums}
+.sg-round-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.sg-round-meta{font-size:12px;line-height:1.35;color:var(--brief-blk-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sg-round-ttl{font-size:14px;line-height:1.4;font-weight:600;color:var(--brief-blk-ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.sg-round-row.is-round-read .sg-round-ttl,.sg-round-row.is-round-read .sg-round-num{color:var(--brief-blk-muted);opacity:.72}
+@media (min-width:768px) and (min-height:521px){
+  .sg-round-mobile{display:none}
+}
+.art-cross-mentions{margin-top:20px;padding-top:14px;border-top:3px solid var(--rule)}
+.cm-box{display:flex;flex-direction:column;gap:10px}
+.cm-toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--rule);border-radius:0;background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.cm-toggle:hover{background:var(--surface-hover)}
+.cm-toggle-l{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.cm-heading{font-size:14px;font-weight:700;color:var(--ink)}
+.cm-toks{display:inline-flex;gap:6px;flex-wrap:wrap}
+.cm-tok{padding:1px 6px;border:1px solid var(--accent);border-radius:0;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.cm-chevron{flex:none;font-size:12.5px;font-weight:700;color:var(--accent)}
+.cm-note{margin:0 0 8px;font-size:12px;line-height:1.45;color:var(--ink-secondary)}
+.cm-list{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.cm-row{display:flex;flex-direction:column;gap:4px;width:100%;min-height:44px;padding:10px 4px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.cm-row:hover{background:var(--surface-subtle)}
+.cm-row-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--ink-secondary);font-variant-numeric:tabular-nums}
+.cm-row-title{font-size:15px;line-height:1.42;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.cm-row-tok{font-size:12px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
 /* 触屏设备自动隐藏键盘快捷键提示（含文末「J 连读」与空态快捷键速查） */
 @media (hover:none) and (pointer:coarse){
   .nc-kbd,.kbd-sheet{display:none}
