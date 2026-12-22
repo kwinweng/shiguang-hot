@@ -177,11 +177,11 @@ test('FE2-5 三节奏独立已读：快刷蓝线锚点 / 精读队列统计条 /
   assert.equal(stats.unreadCount, 1);
   assert.equal(stats.pct, 50);
   const qHtml = L.readQueueBarHTML(stats);
-  assert.match(qHtml, /今日队列 1 篇 · 约 \d+ 分钟/);
+  assert.match(qHtml, /已加载的精读 1 篇 · 约 \d+ 分钟/);
   assert.match(qHtml, /已读 1 \/ 2/);
   assert.match(qHtml, /width:50%/);
   const doneHtml = L.readQueueBarHTML(L.computeReadQueueStats([a1], new Set(['wx:1'])));
-  assert.match(doneHtml, /今日队列 1 篇已全部读完/);
+  assert.match(doneHtml, /已加载的精读 1 篇已全部读完/);
 
   // 3) 看片进度红条与破图诚实占位
   const vSt = memoryStorage();

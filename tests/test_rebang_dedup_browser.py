@@ -250,7 +250,7 @@ class DedupBrowserTests(unittest.TestCase):
         self.open_home()
         self.hold_paths.add('/data/id-index.json')
         self.page.evaluate("s => { window.Rebang.openItem(s); }", snapshot('france24-en:901', '快照里的标题 合成测试'))
-        self.page.wait_for_function("document.querySelector('#toast').textContent.includes('不在最近一次发布')", timeout=9000)
+        self.page.wait_for_function("document.querySelector('#toast').textContent.includes('暂时没连上 · 重试')", timeout=9000)
         self.assert_detail_closed()
         self.release()
         self.page.wait_for_load_state('networkidle')
@@ -386,7 +386,7 @@ class DedupBrowserTests(unittest.TestCase):
         self.page.route('**/data/channel/*/merged.json*', lambda route: route.fulfill(status=500, body=''))
         direction = '1' if ids.index('france24-en:901') > ids.index('cna-world:900') else '-1'
         self.page.locator(f'#artNav [data-nav="{direction}"]').click()
-        self.page.wait_for_function("document.querySelector('#toast').textContent.includes('不在最近一次发布')")
+        self.page.wait_for_function("document.querySelector('#toast').textContent.includes('暂时没连上 · 重试')")
         self.assertEqual(self.page.evaluate('location.hash'), '#/item/cna-world%3A900')
         self.assertNotIn('被折叠那条的正文', self.page.locator('#articleBody').inner_text())
 

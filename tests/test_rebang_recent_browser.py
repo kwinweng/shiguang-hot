@@ -270,10 +270,10 @@ class RecentViewedBrowserTests(unittest.TestCase):
         self.assertEqual(page.locator('#search-panel [data-search-hit]').count(), 0)
         self.assertEqual(page.locator('#search-panel [data-recent-row].read').count(), 0)
 
-        # 4 家仅预览博客带同步「读原文」外链；prusa-blog 在架时不显示「读原文」
+        # 4 家仅预览博客带同步「仅预览 · 去原文」外链；prusa-blog 在架时不显示外链
         coding_ext = page.locator('[data-recent-row="blog-codingnow:201"] [data-recent-ext]')
         self.assertTrue(coding_ext.is_visible())
-        self.assertEqual(coding_ext.inner_text(), '读原文')
+        self.assertEqual(coding_ext.inner_text(), '仅预览 · 去原文')
         self.assertEqual(coding_ext.get_attribute('target'), '_blank')
         self.assertEqual(coding_ext.get_attribute('rel'), 'noopener noreferrer')
         self.assertFalse(page.locator('[data-recent-row="blog-prusa-blog:203"] [data-recent-ext]').is_visible())
@@ -414,7 +414,7 @@ class RecentViewedBrowserTests(unittest.TestCase):
         self.assertEqual(page.locator('[data-recent-row="cna-world:1"]').get_attribute('data-recent-state'), 'live')
         arch_ext = page.locator('[data-recent-row="archived:with-url"] [data-recent-ext]')
         self.assertTrue(arch_ext.is_visible())
-        self.assertEqual(arch_ext.inner_text(), '打开原文')
+        self.assertEqual(arch_ext.inner_text(), '本期已下架 · 打开原文')
         self.assertEqual(arch_ext.get_attribute('href'), 'https://archive.example.org/old-1')
         self.assertEqual(arch_ext.get_attribute('target'), '_blank')
         self.assertEqual(arch_ext.get_attribute('rel'), 'noopener noreferrer')
@@ -429,17 +429,20 @@ class RecentViewedBrowserTests(unittest.TestCase):
         page.wait_for_timeout(120)
         self.assertEqual(page.locator('#articleView.on').count(), 0)
 
-        # 4. 索引 503 失败绝不误标已归档
+        # 4. 索引 503 失败绝不误标已下架，展示「暂时没连上 · 重试」
         _, fail_page, _ = self._new_page(width=390, height=844, color_scheme='dark')
         fail_page.add_init_script(f"localStorage.setItem({json.dumps(RECENT_KEY)}, {json.dumps(json.dumps(seeded[:4]))})")
         fail_page.route('**/data/search-index.json*', lambda route: route.fulfill(status=503))
         self._open(fail_page)
         fail_page.locator('#btnSearch').click()
         fail_page.locator('#search-panel.on [data-recent-row]').first.wait_for()
-        fail_page.wait_for_timeout(200)
+        fail_page.wait_for_function(
+            "document.querySelector('[data-recent-row]')?.getAttribute('data-recent-state') === 'network_error'"
+        )
         fail_states = fail_page.locator('[data-recent-row]').evaluate_all('els => els.map(e => e.getAttribute("data-recent-state"))')
-        self.assertTrue(all(s == 'unknown' for s in fail_states))
+        self.assertTrue(all(s == 'network_error' for s in fail_states))
         self.assertEqual(fail_page.locator('[data-recent-archived-tag]:visible').count(), 0)
+        self.assertEqual(fail_page.locator('[data-recent-retry]:visible').first.inner_text(), '暂时没连上 · 重试')
 
     def test_a11y_xss_hot_and_refreshing_guards(self):
         ctx, page, _ = self._new_page(width=390, height=844, color_scheme='light')

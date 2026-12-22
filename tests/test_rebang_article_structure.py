@@ -223,7 +223,7 @@ def test_collected_article_public_json_and_detail(tmp_path, case):
             page.route('**/*', serve)
             page.goto('https://rebang.test/#/item/' + quote(item['id'], safe=':'))
             if case == 'stale-chinese-layout':
-                page.get_by_text('这条已经不在最近一次发布的数据里了。').wait_for()
+                page.get_by_text('本期已下架 · 打开原文').wait_for()
                 assert page.locator('#articleView.on').count() == 0
                 page.close()
                 continue

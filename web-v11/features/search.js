@@ -376,8 +376,17 @@ function mount(el, ctx) {
   }
 
   function recentStateOf(id) {
+    if (index && index.loadFailed) return 'network_error';
     if (!index || index.loading || !index.loaded) return 'unknown';
     return entryIds.has(id) ? 'live' : 'archived';
+  }
+
+  function recentItemState(state, previewOnly) {
+    if (state === 'network_error') return 'network_error';
+    if (state === 'unknown') return 'checking';
+    if (state === 'archived') return 'off_shelf';
+    if (previewOnly) return 'preview_only';
+    return 'in_site';
   }
 
   function recentMetaLine(rec) {
@@ -389,22 +398,27 @@ function mount(el, ctx) {
     const safeUrl = L ? L.strictHttpUrl(rec.url) : '';
     const previewOnly = Boolean(rec.preview_only || (L && L.isPreviewBlog(rec)));
     const archived = state === 'archived';
+    const netErr = state === 'network_error';
+    const itemState = recentItemState(state, previewOnly);
     const unavail = archived && !safeUrl;
     const showExt = Boolean(safeUrl && (archived || previewOnly));
-    const extLabel = archived ? '打开原文' : '读原文';
+    const extLabel = archived ? '本期已下架 · 打开原文' : '仅预览 · 去原文';
+    const showInSite = state === 'live' && !previewOnly;
     const titleText = rec.title || rec.source_name || rec.id;
     const metaText = recentMetaLine(rec);
-    return `<div class="recent-row${archived ? ' is-archived' : ''}${unavail ? ' is-unavail' : ''}" data-recent-row="${esc(rec.id)}" data-recent-state="${esc(state)}" data-recent-preview="${previewOnly ? '1' : '0'}" data-recent-has-url="${safeUrl ? '1' : '0'}">` +
+    return `<div class="recent-row${archived ? ' is-archived' : ''}${unavail ? ' is-unavail' : ''}${netErr ? ' is-net-error' : ''}" data-recent-row="${esc(rec.id)}" data-recent-state="${esc(state)}" data-item-state="${esc(itemState)}" data-recent-preview="${previewOnly ? '1' : '0'}" data-recent-has-url="${safeUrl ? '1' : '0'}">` +
       `<button type="button" class="recent-open" data-recent-open="${esc(rec.id)}"${archived ? ' aria-disabled="true"' : ''}>` +
         `<span class="recent-title">${esc(titleText)}</span>` +
         `<span class="recent-meta">` +
           `${metaText ? `<span class="recent-src">${esc(metaText)}</span>` : ''}` +
-          `${previewOnly ? '<span class="tag recent-tag">仅预览</span>' : ''}` +
-          `<span class="tag recent-arch-tag" data-recent-archived-tag${archived ? '' : ' hidden'}>已归档</span>` +
+          `<span class="tag recent-live-tag" data-recent-live-tag${showInSite ? '' : ' hidden'}>站内读</span>` +
+          `${previewOnly ? '<span class="tag recent-tag">仅预览 · 去原文</span>' : ''}` +
+          `<span class="tag recent-arch-tag" data-recent-archived-tag${archived ? '' : ' hidden'}>本期已下架</span>` +
           `<span class="recent-unavail" data-recent-unavail${unavail ? '' : ' hidden'}>链接不可用</span>` +
         `</span>` +
       `</button>` +
       `<div class="recent-acts">` +
+        `<button type="button" class="recent-retry" data-recent-retry="${esc(rec.id)}"${netErr ? '' : ' hidden'}>暂时没连上 · 重试</button>` +
         `${safeUrl ? `<a class="recent-ext" data-recent-ext href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer"${showExt ? '' : ' hidden'}>${extLabel}</a>` : ''}` +
         `<button type="button" class="recent-del" data-recent-del="${esc(rec.id)}" aria-label="从最近看过删除：${esc(titleText)}">${L ? L.icon('close') : '×'}</button>` +
       `</div>` +
@@ -429,7 +443,7 @@ function mount(el, ctx) {
     if (listEl.parentElement) listEl.parentElement.scrollTop = preserveScroll ? prevScroll : 0;
   }
 
-  /** 索引异步加载完成时原地 patch 在架/已归档标记：绝不重建列表、不归零滚动条、不抢走焦点 */
+  /** 索引异步加载完成时原地 patch 在架/已下架/网络异常标记：绝不重建列表、不归零滚动条、不抢走焦点 */
   function patchRecentAvailability() {
     if (hasActiveQueryOrFilter(input.value, filters)) return;
     if (typeof listEl.querySelectorAll !== 'function') return;
@@ -438,25 +452,33 @@ function mount(el, ctx) {
       const id = row.getAttribute('data-recent-row');
       const state = recentStateOf(id);
       const archived = state === 'archived';
+      const netErr = state === 'network_error';
       const hasUrl = row.getAttribute('data-recent-has-url') === '1';
       const previewOnly = row.getAttribute('data-recent-preview') === '1';
       const unavail = archived && !hasUrl;
+      const itemState = recentItemState(state, previewOnly);
       row.setAttribute('data-recent-state', state);
+      row.setAttribute('data-item-state', itemState);
       row.classList.toggle('is-archived', archived);
       row.classList.toggle('is-unavail', unavail);
+      row.classList.toggle('is-net-error', netErr);
       const openBtn = row.querySelector('[data-recent-open]');
       if (openBtn) {
         if (archived) openBtn.setAttribute('aria-disabled', 'true');
         else openBtn.removeAttribute('aria-disabled');
       }
+      const liveTag = row.querySelector('[data-recent-live-tag]');
+      if (liveTag) liveTag.hidden = !(state === 'live' && !previewOnly);
       const archTag = row.querySelector('[data-recent-archived-tag]');
       if (archTag) archTag.hidden = !archived;
       const unavailEl = row.querySelector('[data-recent-unavail]');
       if (unavailEl) unavailEl.hidden = !unavail;
+      const retryBtn = row.querySelector('[data-recent-retry]');
+      if (retryBtn) retryBtn.hidden = !netErr;
       const extLink = row.querySelector('[data-recent-ext]');
       if (extLink) {
         extLink.hidden = !(hasUrl && (archived || previewOnly));
-        extLink.textContent = archived ? '打开原文' : '读原文';
+        extLink.textContent = archived ? '本期已下架 · 打开原文' : '仅预览 · 去原文';
       }
     }
   }
@@ -640,6 +662,10 @@ function mount(el, ctx) {
         const target = nextBtns[Math.min(Math.max(0, prevIdx), nextBtns.length - 1)];
         target?.focus?.();
       }
+      return;
+    }
+    if (event.target.closest('[data-recent-retry]')) {
+      ensureIndex();
       return;
     }
     if (event.target.closest('[data-recent-ext]')) return;

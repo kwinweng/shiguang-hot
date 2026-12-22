@@ -66,6 +66,33 @@ BLOCKS_CAPABLE_ADAPTERS = frozenset(('rss_atom', *SELF_BODIED_ADAPTERS))
 SOURCE_GROUPS = ('oss-tools', 'official-blog', 'cookbook')
 LANG_HINTS = ('zh',)
 FALLBACK_DATE_MODES = ('article_meta_or_first_seen', 'first_seen')
+DEFAULT_PAGE1_SOURCE_CAP = 6
+DEFAULT_CURATED_WINDOW_DAYS = 14
+CHANNEL_KEYS = frozenset((
+    'slug',
+    'name',
+    'order',
+    'sources',
+    'note',
+    'hotsearch',
+    'page1_source_cap',
+    'curated_window_days',
+))
+SOURCE_KEYS = frozenset((
+    'id',
+    'name',
+    'type',
+    'url',
+    'stability',
+    'enabled',
+    'adapter',
+    'adapter_config',
+    'lang_hint',
+    'source_group',
+    'article_hosts',
+    'note',
+    'curated',
+))
 ADAPTER_CONFIG_KEYS = frozenset((
     'use_content_encoded',
     'fallback_date',
@@ -215,10 +242,29 @@ def _validate_source_list(config):
         raise ContractError('excluded_sources 必须为来源 ID 列表')
     for index, value in enumerate(excluded):
         source_id(value, f'excluded_sources[{index}]')
-    for channel in config['channels']:
+    for ch_index, channel in enumerate(config['channels']):
+        if not isinstance(channel, dict):
+            raise ContractError(f'channels[{ch_index}] 必须是对象')
+        ch_label = channel.get('slug') or f'#{ch_index}'
+        unknown_ch = sorted(set(channel) - CHANNEL_KEYS)
+        if unknown_ch:
+            raise ContractError(f'channels[{ch_label}] 包含未定义字段：{unknown_ch}')
+        if 'page1_source_cap' in channel and not _pos_int(channel['page1_source_cap'], max_value=30):
+            raise ContractError(f'channels[{ch_label}].page1_source_cap 必须是 1..30 的整数')
+        if 'curated_window_days' in channel and not _pos_int(channel['curated_window_days'], max_value=30):
+            raise ContractError(f'channels[{ch_label}].curated_window_days 必须是 1..30 的整数')
         for source in channel['sources']:
+            if not isinstance(source, dict):
+                raise ContractError(f'channels[{ch_label}].sources 项必须是对象')
             sid = source.get('id')
             source_id(sid, 'channels.sources.id')
+            unknown_src = sorted(set(source) - SOURCE_KEYS)
+            if unknown_src:
+                raise ContractError(f'{sid} 包含未定义字段：{unknown_src}')
+            if 'enabled' in source and not isinstance(source['enabled'], bool):
+                raise ContractError(f'{sid}.enabled 必须是布尔')
+            if 'curated' in source and not isinstance(source['curated'], bool):
+                raise ContractError(f'{sid}.curated 必须是布尔')
             if 'type' in source and source['type'] not in SOURCE_TYPES:
                 raise ContractError(f'{sid}.type 无效：只允许 {SOURCE_TYPES}')
             if 'adapter' in source and source['adapter'] not in SOURCE_ADAPTERS:

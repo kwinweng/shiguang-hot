@@ -274,9 +274,9 @@
   const ctx = {
     dataBase: DATA,
     get now() { return new Date(); },
-    openItem: (it, {fromSearch = false, searchNav = null, list = undefined, briefCard, silentMissing = false} = {}) => {
+    openItem: (it, {fromSearch = false, searchNav = null, list = undefined, briefCard, silentMissing = false, detailed = false} = {}) => {
       const fallbackList = pendingList; pendingList = null;
-      return openItem(it, {list: fromSearch ? null : (list !== undefined ? list : fallbackList), briefCard, fromSearch, searchNav, silentMissing});
+      return openItem(it, {list: fromSearch ? null : (list !== undefined ? list : fallbackList), briefCard, fromSearch, searchNav, silentMissing, detailed});
     },
     cancelSearchOpen: () => {
       if (searchOpenSeq !== openSeq) return;
@@ -288,6 +288,7 @@
     publicationId: () => meta?.publication_id,
     searchVersion: () => JSON.stringify([meta?.publication_id, meta?.built_at, meta?.blogger_revision]),
     resolveFavorite: findItem,
+    resolveFavoriteState: findItemDetailed,
     onFavoritesChange: () => { syncCardFavs(); if (articleOpen) syncArtFav(); syncWorkbenchUnread(); },
     showChannels: () => showView('channels'),
     searchButton: null,
@@ -301,7 +302,13 @@
     hasLocalItem: (id) => items.has(id),
     localItem: (id) => items.get(id) || null,
     loadBloggers: () => ensureBloggers(),
-    getIdIndex: () => (idIndex ||= getJSON('id-index.json', false, FIND_TIMEOUT, false).catch(() => null)),
+    getIdIndex: () => {
+      const req = (idIndex ||= getJSON('id-index.json', false, FIND_TIMEOUT, false));
+      return req.catch((err) => {
+        if (idIndex === req) idIndex = null;
+        throw err;
+      });
+    },
   };
 
   async function getJSON(path, fresh, timeoutMs, trackFind, raw = false) {
@@ -973,7 +980,7 @@
   function syncSwissMasthead() {
     const metaEl = $('#sgChMeta');
     if (metaEl) {
-      const upd = typeof meta?.built_at === 'string' && meta.built_at ? `数据更新 ${L.fmtRefreshed(meta.built_at)}` : '今日要闻';
+      const upd = typeof meta?.built_at === 'string' && meta.built_at ? `站点更新 ${L.fmtRefreshed(meta.built_at)}` : '今日要闻';
       const n = channels().length || 5;
       metaEl.innerHTML = `${L.esc(upd)}<br>${n} 个频道`;
     }
@@ -995,6 +1002,9 @@
     if (person) {
       const accTotal = Number(blFeed?.account?.total);
       return Number.isInteger(accTotal) && accTotal > loaded ? accTotal : loaded;
+    }
+    if (plat === 'all' && blRhythm === 'read' && Number.isInteger(bloggers?.rhythm_read?.total)) {
+      return Math.max(loaded, bloggers.rhythm_read.total);
     }
     const metaTotal = bloggerPlatformUnreadStats(plat).total;
     return Math.max(loaded, metaTotal);
@@ -1474,7 +1484,7 @@
       }
     }
     const updEl = $('#listUpdated');
-    if (updEl) updEl.textContent = typeof meta?.built_at === 'string' && meta.built_at ? `更新 ${L.fmtRefreshed(meta.built_at)}` : '';
+    if (updEl) updEl.textContent = typeof meta?.built_at === 'string' && meta.built_at ? `站点更新 ${L.fmtRefreshed(meta.built_at)}` : '';
     const markBtn = $('#btnMarkAllRead');
     if (markBtn) markBtn.hidden = !(v === 'channels' || (v === 'blogger' && blRhythm !== 'quick'));
     syncReadQueueBar();
@@ -1685,53 +1695,58 @@
     if (epoch === dataEpoch) await measureFirstScreen();
   }
   const FIND_TIMEOUT = 5000;   // 详情按 id 读 id-index / merged.json 的限时
-  async function findItem(id) {
+  async function findItemDetailed(id) {
     const epoch = dataEpoch;
     if (/^hot-[a-z0-9]+$/.test(id)) {
       await hotRequest;
-      if (epoch !== dataEpoch) return null;
+      if (epoch !== dataEpoch) return {status: 'aborted', item: null};
       for (const provider of hot?.providers || []) {
         if (provider.status !== 'ok') continue;
         for (const entry of provider.items || []) {
           const url = new URL(entry.url, location.href).href;
-          if (hotIdOf(url) === id) return {id, kind: 'news', hot: true, title: entry.title, url, source_name: provider.name};
+          if (hotIdOf(url) === id) return {status: 'ok', item: {id, kind: 'news', hot: true, title: entry.title, url, source_name: provider.name}};
         }
       }
-      return null;
+      return {status: 'off_shelf', item: null};
     }
-    if (items.has(id)) return items.get(id);
+    if (items.has(id)) return {status: 'ok', item: items.get(id)};
     // 页面可能缓存着合并前（环球还在）的旧索引或旧分页：第一次没找到就重取一份新索引再试一次
+    let hadNetworkError = false;
     for (let attempt = 0; attempt < 2; attempt++) {
       let fetchedIndex = false;
       const version = blVersion || meta;
       const request = idIndex ||= getJSON('id-index.json', true, FIND_TIMEOUT, true);
       try {
         const idx = await request;
-        if (epoch !== dataEpoch) return null;
+        if (epoch !== dataEpoch) return {status: 'aborted', item: null};
         fetchedIndex = true;
         const file = idx?.[id];
         // 合并前的旧索引指向已取消的环球目录：不去读那份旧分页（可能卡住或是旧译文），直接重取新索引
         if (typeof file === 'string' && !file.startsWith('channel/world/')) {
           const bloggerFile = file === 'bloggers.json' || file.startsWith('blogger/');
-          if (bloggerFile && version !== (blVersion || meta)) return null;
+          if (bloggerFile && version !== (blVersion || meta)) return {status: 'aborted', item: null};
           const data = bloggerFile
             ? await readBloggerJSON(file, epoch, FIND_TIMEOUT, true)
             : file === 'meta.json' ? meta : await readPublicationJSON(file, epoch, epoch > 0 || attempt > 0, FIND_TIMEOUT);
-          if (epoch !== dataEpoch || (bloggerFile && version !== (blVersion || meta))) return null;
+          if (epoch !== dataEpoch || (bloggerFile && version !== (blVersion || meta))) return {status: 'aborted', item: null};
           remember(data.items); remember((data.channels || []).flatMap(c => c.banner || []));
-          if (items.get(id)) return items.get(id);
+          if (items.get(id)) return {status: 'ok', item: items.get(id)};
         }
-        if (attempt > 0) return null;
+        if (attempt > 0) return {status: hadNetworkError ? 'network_error' : 'off_shelf', item: null};
       } catch (e) {
+        hadNetworkError = true;
         if (!fetchedIndex || e.name === 'AbortError' || attempt > 0) {
           if (idIndex === request) idIndex = null;
-          return null;
+          return {status: 'network_error', item: null};
         }
       }
-      if (epoch !== dataEpoch) return null;
+      if (epoch !== dataEpoch) return {status: 'aborted', item: null};
       if (idIndex === request) idIndex = null;
     }
-    return null;
+    return {status: hadNetworkError ? 'network_error' : 'off_shelf', item: null};
+  }
+  async function findItem(id) {
+    return (await findItemDetailed(id)).item;
   }
 
   /* ---------- 一直往下刷（2026-11-16 22:3x 阿欢）----------
@@ -2267,23 +2282,38 @@
       const p = platOf(plat);
       const account = person && p?.accounts?.find(a => a.handle === person);
       let platforms;
-      if (p) {
-        platforms = [p];
-      } else if (blRhythm === 'video') {
-        platforms = bloggers.platforms.filter(x => x.id === 'youtube');
-      } else if (blRhythm === 'read') {
-        platforms = bloggers.platforms.filter(x => x.id !== 'youtube');
+      let streams;
+      if (!p && !person && blRhythm === 'read' && bloggers.rhythm_read && Number.isInteger(bloggers.rhythm_read.total)) {
+        // v4 L1：混合精读直接消费独立分页 data/blogger/rhythm-read/all/page-N.json（取消 4 平台第 1 页截断）
+        streams = bloggers.rhythm_read.total > 0
+          ? [{
+            plat: 'rhythm-read',
+            key: 'all',
+            page: 0,
+            pages: Math.max(1, Number(bloggers.rhythm_read.pages) || 1),
+            maxPages: Infinity,
+            queue: [],
+          }]
+          : [];
       } else {
-        platforms = bloggers.platforms.filter(x => !L.READ_PLATFORMS.has(x.id) && x.id !== 'youtube');
+        if (p) {
+          platforms = [p];
+        } else if (blRhythm === 'video') {
+          platforms = bloggers.platforms.filter(x => x.id === 'youtube');
+        } else if (blRhythm === 'read') {
+          platforms = bloggers.platforms.filter(x => x.id !== 'youtube');
+        } else {
+          platforms = bloggers.platforms.filter(x => !L.READ_PLATFORMS.has(x.id) && x.id !== 'youtube');
+        }
+        streams = platforms.filter(x => account ? account.total : x.count).map(x => ({
+          plat: x.id,
+          key: account?.key || 'all',
+          page: 0,
+          pages: 1,
+          maxPages: Infinity,
+          queue: [],
+        }));
       }
-      const streams = platforms.filter(x => account ? account.total : x.count).map(x => ({
-        plat: x.id,
-        key: account?.key || 'all',
-        page: 0,
-        pages: 1,
-        maxPages: (!p && !person && blRhythm === 'read' && !L.READ_PLATFORMS.has(x.id)) ? 1 : Infinity,
-        queue: [],
-      }));
       bloggerFeeds.set(key, {
         rhythm: blRhythm,
         plat,
@@ -2544,7 +2574,11 @@
         page.pages < n || !Array.isArray(page.items) || page.items.some(it => !Number.isSafeInteger(it?.feed_order) || it.feed_order < 0)) throw new Error('Invalid blogger page');
     stream.page = n;
     stream.pages = page.pages;
-    stream.queue = page.items.filter(it => it.id && it.blogger?.platform === stream.plat && (!handle || it.blogger.handle === handle));
+    stream.queue = page.items.filter(it =>
+      it.id
+      && (stream.plat === 'rhythm-read' || it.blogger?.platform === stream.plat)
+      && (!handle || it.blogger.handle === handle)
+    );
   }
   async function loadSeg(feed) {
     if (!feed || feed.loading || feed.stale || blRequest || blFailure) return;
@@ -3058,7 +3092,7 @@
     const name = it.source_name || '';
     const chLabel = L.channelName(it.channel);
     const stats = L.readingStats(it, d);
-    const tmParts = [chLabel, L.fmtFull(it.published_at), stats.text].filter(Boolean);
+    const tmParts = [chLabel, L.fmtItemFullTime(it), stats.text].filter(Boolean);
     return `<div class="d-meta" data-av-tone="${L.sourceTone(it)}"><span class="av letter">${L.esc(Array.from(name || '?')[0])}</span><div class="d-who"><div class="nm">${L.esc(name)}</div><div class="tm">${L.esc(tmParts.join(' · '))}</div></div>${it.highlight ? '<span class="mt-badge hlb">今日重点</span>' : ''}</div>`;
   }
   function paras(text, opts = {}) {
@@ -4086,7 +4120,7 @@
     const epoch = dataEpoch;
     const proof = meta?.legacy_bbc;
     const legacy = opts.deepLink && legacyBbcIds.has(id) && proof?.decisions && Object.prototype.hasOwnProperty.call(proof.decisions, id);
-    const resolved = legacy ? await resolveLegacyBbc(id, proof) : {item: await findItem(id)};
+    const resolved = legacy ? await resolveLegacyBbc(id, proof) : await findItemDetailed(id);
     if (searchOpenSeq === seq) searchOpenSeq = null;
     if (legacy) {
       const current = meta?.legacy_bbc;
@@ -4103,6 +4137,16 @@
     }
     const it = resolved.item;
     if (!it && resolved.original && !opts.refreshing) { location.replace(resolved.original); return; }
+    if (!it && resolved.status === 'network_error') {
+      if (opts.fromPop || opts.replaceHash) {
+        if (articleOpen) closeArticle({fromPop: true});
+        if (L.parseItemHash(location.hash) || (history.state && history.state.article)) {
+          history.replaceState({home: true}, '', location.pathname + location.search);
+        }
+      }
+      if (!opts.silentMissing) toast('暂时没连上 · 重试');
+      return opts.detailed ? {ok: false, state: 'network_error', item: null} : false;
+    }
     if (!it || L.display(it).held) {
       if (opts.fromPop || opts.replaceHash) {
         if (articleOpen) closeArticle({fromPop: true});
@@ -4110,8 +4154,8 @@
           history.replaceState({home: true}, '', location.pathname + location.search);
         }
       }
-      if (!opts.silentMissing) toast('这条已经不在最近一次发布的数据里了。');
-      return false;
+      if (!opts.silentMissing) toast('本期已下架 · 打开原文');
+      return opts.detailed ? {ok: false, state: 'off_shelf', item: null} : false;
     }
     if (!opts.keepNav && !opts.fromPop) navList = opts.searchNav || (opts.list ? {ids: opts.list} : null);
     if (ret) returnState = ret;
@@ -4163,7 +4207,9 @@
     queueNextFirstImagePrefetch(body, articleGen);
     if (opts.replaceHash || (history.state && history.state.article && (opts.replace || history.state.article === id))) history.replaceState({article: id}, '', L.itemHash(id));
     else if (!opts.fromPop) history.pushState({article: id}, '', L.itemHash(id));
-    return true;
+    return opts.detailed
+      ? {ok: true, state: L.isPreviewOnlyPost && L.isPreviewOnlyPost(it) ? 'preview_only' : 'in_site', item: it}
+      : true;
   }
   function closeArticle(opts = {}) {
     openSeq++; navSeq++;               // 离开详情：在途的打开（如「下一条」、慢深链）一律作废

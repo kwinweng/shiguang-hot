@@ -68,6 +68,32 @@
     const p = parts(d);
     return `${p.year}年${p.month}月${p.day}日 ${p.hour}:${p.minute}`;
   }
+  /** v4 L1：按 time_kind 诚实标注「收录」前缀（仅 published / first_seen 二元） */
+  function fmtItemWhen(item, now) {
+    const w = fmtWhen(item && item.published_at, now);
+    if (!w) return '';
+    return item && item.time_kind === 'first_seen' ? `收录 ${w}` : w;
+  }
+  function fmtItemFullTime(item) {
+    const w = fmtFull(item && item.published_at);
+    if (!w) return '';
+    return item && item.time_kind === 'first_seen' ? `收录 ${w}` : w;
+  }
+  const ITEM_AVAILABILITY_COPY = Object.freeze({
+    in_site: '站内读',
+    preview_only: '仅预览 · 去原文',
+    off_shelf: '本期已下架 · 打开原文',
+    network_error: '暂时没连上 · 重试',
+  });
+  function itemAvailabilityState({inIndex, indexFailed = false, previewOnly = false} = {}) {
+    if (indexFailed) return 'network_error';
+    if (inIndex === false) return 'off_shelf';
+    if (previewOnly) return 'preview_only';
+    return 'in_site';
+  }
+  function itemAvailabilityCopy(state) {
+    return ITEM_AVAILABILITY_COPY[state] || ITEM_AVAILABILITY_COPY.in_site;
+  }
   /** 博主日期分组标题「11.16 今天」「11.15 昨天」「11.12 周四」；today = 北京日期 YYYY-MM-DD */
   function dayLabel(day, today) {
     const [y, m, dd] = String(day).split('-').map(Number);
@@ -486,7 +512,8 @@
     const hl = item.highlight ? '<span class="tag hl">重点</span>' : '';
     const mt = d.translated ? `<span class="tag mt-badge" title="${esc(d.label)}">译</span>` : '';
     // 字数单独跟在眉标后面：普通字数只给读屏和详情对照，不占眉标；译文未好的说明在眉标下方单独一行
-    return `<div class="f-meta">${mark}<span class="src">${esc(name)}</span>${mt}${hl}<span class="when">${esc(fmtWhen(item.published_at))}</span></div>${wordCountHTML(item, d)}`;
+    const tkAttr = item.time_kind === 'published' || item.time_kind === 'first_seen' ? ` data-time-kind="${esc(item.time_kind)}"` : '';
+    return `<div class="f-meta">${mark}<span class="src">${esc(name)}</span>${mt}${hl}<span class="when"${tkAttr}>${esc(fmtItemWhen(item))}</span></div>${wordCountHTML(item, d)}`;
   }
   /** TG 互动：表情回应 + 浏览数（都来自 t.me 公开页面；没有就不显示，不编）。
    *  列表卡的评论入口唯一归口底部互动栏，这里不再重复评论数；详情（full）里照常列出评论总数。 */
@@ -840,9 +867,10 @@
     const d = display(item);
     const ex = excerpt(d.summary, d.title);
     const kicker = item.highlight ? '<span class="hero-kicker">重点</span>' : '';
-    const when = fmtWhen(item.published_at);
+    const when = fmtItemWhen(item);
+    const tkAttr = item.time_kind === 'published' || item.time_kind === 'first_seen' ? ` data-time-kind="${esc(item.time_kind)}"` : '';
     const sum = ex.text ? `<p class="hero-sum">${esc(ex.text)}</p>` : '';
-    return `<article class="hero" data-id="${esc(item.id)}"><div class="hero-media" data-src="${esc(item.source_name || '')}"><img src="${esc(item.image.url)}" alt="" data-zoom="${esc(item.image.url)}"></div><div class="cap">${kicker}<div class="src">${esc(item.source_name)}${d.translated ? ' · ' + esc(d.label) : ''}</div><h3>${esc(d.title)}</h3>${sum}<div class="hero-foot"><span class="hero-src">${esc(item.source_name)}</span>${when ? `<span class="hero-when">${esc(when)}</span>` : ''}${wordCountHTML(item, d)}</div>${dupHTML(item)}</div></article>`;
+    return `<article class="hero" data-id="${esc(item.id)}"><div class="hero-media" data-src="${esc(item.source_name || '')}"><img src="${esc(item.image.url)}" alt="" data-zoom="${esc(item.image.url)}"></div><div class="cap">${kicker}<div class="src">${esc(item.source_name)}${d.translated ? ' · ' + esc(d.label) : ''}</div><h3>${esc(d.title)}</h3>${sum}<div class="hero-foot"><span class="hero-src">${esc(item.source_name)}</span>${when ? `<span class="hero-when"${tkAttr}>${esc(when)}</span>` : ''}${wordCountHTML(item, d)}</div>${dupHTML(item)}</div></article>`;
   }
   function bannerHTML(slug, items) {
     if (!items || !items.length) return '';
@@ -3106,6 +3134,8 @@
   }
   function bloggerRhythmOf(item) {
     if (!item || typeof item !== 'object') return 'quick';
+    const pre = item.list_meta && typeof item.list_meta === 'object' ? item.list_meta.rhythm : '';
+    if (pre === 'quick' || pre === 'read' || pre === 'video') return pre;
     const b = item.blogger || {};
     const p = String(b.platform || '').toLowerCase();
     if (p === 'youtube') return 'video';
@@ -3342,8 +3372,8 @@
   function readQueueBarHTML(stats) {
     if (!stats || !stats.total) return '';
     const label = stats.unreadCount > 0
-      ? `今日队列 ${stats.unreadCount} 篇 · 约 ${stats.unreadMinutes} 分钟`
-      : `今日队列 ${stats.total} 篇已全部读完`;
+      ? `已加载的精读 ${stats.unreadCount} 篇 · 约 ${stats.unreadMinutes} 分钟`
+      : `已加载的精读 ${stats.total} 篇已全部读完`;
     return `<div class="bl-queue-bar" id="blQueueBar" data-queue-bar><div class="bl-q-top"><strong class="bl-q-lbl">${esc(label)}</strong><span class="bl-q-meta">已读 ${stats.readCount} / ${stats.total}</span></div><div class="bl-q-track" aria-hidden="true"><span class="bl-q-fill" style="width:${stats.pct}%"></span></div></div>`;
   }
   function loadVideoWatchMap(storage) {
@@ -3432,7 +3462,7 @@
     };
   }
 
-  const Lib = {TZ, NO_SUMMARY, NO_BODY, BODY_PENDING, HOT_FAIL, esc, beijingDate, fmtTime, fmtHHMM, fmtListTime, fmtWhen, fmtFull, dayLabel, fmtDay, fmtRefreshed, fmtN, display, articleBlocks, isWebNews, DEFAULT_WEB_SOURCES, setWebSources, getWebSources, setSourceGroups, sourceGroupOf, channelGroupsOf, activeChannelGroup, channelPagePath, normalizeCodeLang, preBlockHTML, thumbOk, coverOk, LEAD_MIN_SHORT_EDGE, leadImageOk, tinyImage, imageSize, rememberImageSize, sourceTone, excerpt, setSourcePlatforms, swissBriefCardHTML, LEGACY_LIGHT_THEMES,
+  const Lib = {TZ, NO_SUMMARY, NO_BODY, BODY_PENDING, HOT_FAIL, esc, beijingDate, fmtTime, fmtHHMM, fmtListTime, fmtWhen, fmtFull, fmtItemWhen, fmtItemFullTime, ITEM_AVAILABILITY_COPY, itemAvailabilityState, itemAvailabilityCopy, dayLabel, fmtDay, fmtRefreshed, fmtN, display, articleBlocks, isWebNews, DEFAULT_WEB_SOURCES, setWebSources, getWebSources, setSourceGroups, sourceGroupOf, channelGroupsOf, activeChannelGroup, channelPagePath, normalizeCodeLang, preBlockHTML, thumbOk, coverOk, LEAD_MIN_SHORT_EDGE, leadImageOk, tinyImage, imageSize, rememberImageSize, sourceTone, excerpt, setSourcePlatforms, swissBriefCardHTML, LEGACY_LIGHT_THEMES,
     CHANNEL_ICONS, channelIconKey, channelIcon, PLATFORM_ICONS, platformKey, platformIcon, SHUHEI_CHARS, shuheiOk, shClass, ICON_PATHS, avatarTone,
     tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, isBloggerForward, postQuote, refsHTML, linkify, safeHttpUrl, strictHttpUrl, PREVIEW_BLOGS, isPreviewBlog, isPreviewOnlyPost, splitTitleText, guardLongPostTitle, MAX_SAFE_TITLE_CHARS, SHORT_POST_MAX_CHARS, POST_DEDUP_WINDOW_MS, isVideoPost, bloggerCardKind, isShortBloggerPost, bloggerDedupSignature, createBloggerDedupState, isDuplicateBloggerPost, dedupeBloggerPosts, formatListStat, postInlineDetailHTML, forwardChainHTML, bloggerName, bloggerFaceHTML, platformStaleNote, postDetailHTML, blocksHTML, prepareDisplayBlocks, prepareDisplayParagraphs, renderDisplayParagraphs, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, BLOGGER_PLATFORM_ORDER, orderBloggerPlatforms, bloggerPlatformLabel, channelName, emptyStateHTML, endHintHTML, LIST_END, comparePosts, xCommentsHTML, hotCommentHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry, canonicalImageKey, hasImageInBlocks, firstDetailImageUrl, postDetailMediaPlan, newsDetailMediaPlan, filterBlogDetailMedia, isPrefetchableImageUrl, visibleLength, TOC_MIN_CHARS, TOC_MIN_HEADINGS, buildTocEntries, calcTocScrollTop, resolveActiveTocIndex,
     READ_POS_KEY, READ_POS_MAX_ENTRIES, READ_POS_DONE_RATIO, READ_POS_DONE_MARGIN_PX, READ_POS_TOP_THRESHOLD_PX, READ_POS_MIN_OVERFLOW_PX, READ_POS_MAX_OFFSET_ABS, evaluateReadProgress, sanitizeReadPosEntry, parseReadPosMap, serializeReadPosMap, upsertReadPos, deleteReadPos, findFirstVisibleBlockAnchor, calcRestoreScrollTop,

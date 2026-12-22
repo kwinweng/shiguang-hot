@@ -133,19 +133,45 @@ function register(name, mountFn) {
 const endHint = () => (L ? L.endHintHTML('favorites') : '<div class="end-hint end-all" data-end="favorites"><span>没有更多了</span></div>');
 const PAGE = 30;          // 一直往下刷：每次多放 30 条，到底写「没有更多了」
 
+function normalizeAvailability(available, item) {
+  if (available === null || available === 'checking') return 'checking';
+  if (available === 'network_error') return 'network_error';
+  if (available === false || available === 'off_shelf') return 'off_shelf';
+  if (available === 'preview_only') return 'preview_only';
+  if (L && typeof L.isPreviewOnlyPost === 'function' && L.isPreviewOnlyPost(item)) return 'preview_only';
+  return 'in_site';
+}
+
 function rowHTML(item, available = true) {
-    if (!available) {
-      const note = available === null ? '正在检查…' : '当前发布不可用';
-      return `<article class="row-item noimg" data-item-id="${esc(item.id)}" data-favorite-unavailable>
-        <div><h3>已收藏的条目</h3><p class="muted">${note}</p>
+    const state = normalizeAvailability(available, item);
+    const safeUrl = L && typeof L.safeHttpUrl === 'function' ? L.safeHttpUrl(item && item.url) : '';
+    if (state === 'checking') {
+      return `<article class="row-item noimg" data-item-id="${esc(item.id)}" data-favorite-unavailable data-item-state="checking">
+        <div><h3>已收藏的条目</h3><p class="muted">正在检查…</p>
         <button type="button" class="fav" data-remove-favorite>取消收藏</button></div>
       </article>`;
     }
+    if (state === 'network_error') {
+      return `<article class="row-item noimg" data-item-id="${esc(item.id)}" data-favorite-unavailable data-item-state="network_error">
+        <div><h3>${esc(displayTitle(item) || '已收藏的条目')}</h3><p class="muted" data-fav-state-copy>暂时没连上 · 重试</p>
+        <button type="button" class="fav" data-retry-favorite>重试</button>
+        <button type="button" class="fav" data-remove-favorite>取消收藏</button></div>
+      </article>`;
+    }
+    if (state === 'off_shelf') {
+      const note = safeUrl ? '本期已下架 · 打开原文' : '本期已下架';
+      const ext = safeUrl ? `<a class="fav" href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer" data-fav-ext>打开原文</a>` : '';
+      return `<article class="row-item noimg" data-item-id="${esc(item.id)}" data-favorite-unavailable data-item-state="off_shelf">
+        <div><h3>已收藏的条目</h3><p class="muted" data-fav-state-copy>${note}</p>
+        ${ext}<button type="button" class="fav" data-remove-favorite>取消收藏</button></div>
+      </article>`;
+    }
     const img = imageUrl(item);
-    return `<article class="row-item${img ? '' : ' noimg'}" data-item-id="${esc(item.id)}" role="button" tabindex="0">
+    const stateCopy = state === 'preview_only' ? '仅预览 · 去原文' : '站内读';
+    return `<article class="row-item${img ? '' : ' noimg'}" data-item-id="${esc(item.id)}" data-item-state="${esc(state)}" role="button" tabindex="0">
       ${img ? `<img src="${esc(img)}" alt="">` : ''}
       <div>
-        <div class="src">${esc(item.source_name || '')}</div>
+        <div class="src">${esc(item.source_name || '')} <span class="tag fav-state-tag" data-fav-state-copy>${stateCopy}</span></div>
         <h3>${esc(displayTitle(item))}</h3>
         ${displaySummary(item) ? `<p class="excerpt">${esc(displaySummary(item))}</p>` : ''}
       </div>
@@ -216,18 +242,46 @@ function mount(el, ctx) {
     </div>`;
   let shown = 0, obs = null, revision = 0;
   const resolve = ctx?.resolveFavorite;
-  const row = item => rowHTML(item, resolve ? null : true);
+  const resolveState = ctx?.resolveFavoriteState;
+  const hasResolver = Boolean(resolveState || resolve);
+  const row = item => rowHTML(item, hasResolver ? null : true);
+  function resolveItemStatus(id) {
+    if (typeof resolveState === 'function') {
+      return Promise.resolve(resolveState(id))
+        .then((res) => {
+          if (!res || typeof res !== 'object') return { state: 'off_shelf', item: null };
+          if (res.status === 'network_error') return { state: 'network_error', item: null };
+          if (res.status === 'ok' && res.item) {
+            const preview = Boolean(L && typeof L.isPreviewOnlyPost === 'function' && L.isPreviewOnlyPost(res.item));
+            return { state: preview ? 'preview_only' : 'in_site', item: res.item };
+          }
+          return { state: 'off_shelf', item: null };
+        })
+        .catch(() => ({ state: 'network_error', item: null }));
+    }
+    return Promise.resolve(resolve(id))
+      .then((live) => {
+        if (!live) return { state: 'off_shelf', item: null };
+        const preview = Boolean(L && typeof L.isPreviewOnlyPost === 'function' && L.isPreviewOnlyPost(live));
+        return { state: preview ? 'preview_only' : 'in_site', item: live };
+      })
+      .catch(() => ({ state: 'network_error', item: null }));
+  }
+  function checkSingleNode(node, item, current) {
+    if (!hasResolver || !node || !item) return;
+    node.dataset.checked = 'true';
+    resolveItemStatus(item.id).then(({ state, item: live }) => {
+      if (current === revision && node.isConnected) node.outerHTML = rowHTML(live || item, state);
+    });
+  }
   function checkRows() {
-    if (!resolve) return;
+    if (!hasResolver) return;
     const current = revision;
     const saved = new Map(load(storage).map(item => [item.id, item]));
     for (const node of el.querySelectorAll('[data-favorite-unavailable]:not([data-checked])')) {
-      node.dataset.checked = 'true';
       const item = saved.get(node.dataset.itemId);
       if (!item) continue;
-      resolve(item.id).then(live => {
-        if (current === revision && node.isConnected) node.outerHTML = rowHTML(live || item, !!live);
-      });
+      checkSingleNode(node, item, current);
     }
   }
   const scroller = el.querySelector('.rebang-favorites');
@@ -262,9 +316,20 @@ function mount(el, ctx) {
   }
   el.querySelector('[data-favorites-list]').addEventListener('click', (event) => {
     if (event.target.closest('[data-favorites-browse]')) { ctx?.showChannels?.(); return; }
+    if (event.target.closest('[data-fav-ext]')) return;
     const row = event.target.closest('[data-item-id]');
     if (!row) return;
     if (row.hasAttribute('data-favorite-unavailable')) {
+      if (event.target.closest('[data-retry-favorite]')) {
+        const item = load(storage).find((it) => it.id === row.dataset.itemId);
+        if (item) {
+          const current = revision;
+          row.outerHTML = rowHTML(item, null);
+          const freshNode = el.querySelector(`[data-favorites-list] [data-item-id="${item.id}"]`);
+          if (freshNode) checkSingleNode(freshNode, item, current);
+        }
+        return;
+      }
       if (event.target.closest('[data-remove-favorite]')) {
         const next = remove(row.dataset.itemId, storage);
         notifyChange(next, false);
@@ -272,7 +337,7 @@ function mount(el, ctx) {
       return;
     }
     const item = load(storage).find((it) => it.id === row.getAttribute('data-item-id'));
-    if (item) openItem(resolve ? item.id : item);
+    if (item) openItem(hasResolver ? item.id : item);
   });
   refresh();
   if (ctx) ctx.onChange = (function (prev) {
@@ -286,7 +351,7 @@ function mount(el, ctx) {
 
 const api = {
   STORAGE_KEY, DEVICE_NOTE, EMPTY_TITLE, EMPTY_TEXT, snapshot, load, save, list, isFavorite, add, remove, toggle,
-  attachButton, mount, displayTitle,
+  attachButton, mount, displayTitle, rowHTML,
 };
 
 if (typeof module !== 'undefined' && module.exports) {

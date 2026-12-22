@@ -213,7 +213,10 @@ class DesignBaselineBrowserTests(unittest.TestCase):
                     self.assertEqual(self._css(view.locator(sel).first, 'borderBottomWidth'), '1px')
                     self.assertEqual(self._css(view.locator(sel).first, 'borderTopLeftRadius'), '0px')
                 self.assertTrue(view.locator('.brief-card').nth(2).evaluate('e => e.scrollWidth <= e.clientWidth'))
-                self.assertEqual(view.locator('.brief-action-hint').all_inner_texts(), ['打开原文'])
+                self.assertEqual(
+                    view.locator('.brief-action-hint').all_inner_texts(),
+                    ['站内读', '本期已下架 · 打开原文', '站内读', '站内读', '本期已下架 · 打开原文'],
+                )
                 view.locator('.brief-card').first.click()
                 page.wait_for_selector('#articleView.on')
                 page.locator('#btnBack').click()
