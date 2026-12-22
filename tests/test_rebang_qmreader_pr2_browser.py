@@ -776,27 +776,28 @@ class QMReaderPR2BrowserTests(unittest.TestCase):
         self.assertIn('限制自动复制', page2.locator('#toast').inner_text())
         self.assertEqual(errors2, [])
 
-    # 红队 5：右栏「今日导读」有简报与无简报双场景 + 点击「开始读第一篇 →」打开首篇并标已读
+    # 红队 5：右栏「本轮导读」（v4 L3 data/round.json，有简报优先简报、无简报规则均衡兜底）+ 列表连读下一篇
     def test_rt5_right_pane_guide_with_and_without_brief_and_start_reading(self):
-        # 有当日简报数据 -> 展示今日简报导读（≤5 条）
+        # 有当日简报数据 -> 右栏复用本轮导读（≤5 条，优先消费当日在架简报条目）
         page_b, err_b, _ = self._open(1440, 900, site_dir=self.site_brief)
-        page_b.wait_for_function('() => document.querySelector("#readerGuideList")?.dataset.guideSource === "brief"')
-        self.assertEqual(page_b.locator('#readerGuideHeading').inner_text().strip(), '今日简报导读')
+        page_b.wait_for_function('() => document.querySelector("#readerGuideList")?.dataset.guideSource === "round"')
+        self.assertEqual(page_b.locator('#readerGuideHeading').inner_text().strip(), '本轮导读')
         brief_rows = page_b.locator('#readerGuideList .digest-row')
         self.assertGreaterEqual(brief_rows.count(), 1)
         self.assertLessEqual(brief_rows.count(), 5)
-        self.assertIn('简报导读首篇', brief_rows.first.inner_text())
+        self.assertIn('x-karpathy:pr2-0', [brief_rows.nth(i).get_attribute('data-round-id') for i in range(brief_rows.count())])
         self.assertEqual(err_b, [])
 
-        # 无简报数据 -> 优雅降级为当前列表前 ≤5 条真实条目（绝不编造）+ 点「开始读第一篇 →」打开首篇并标已读
+        # 无简报数据 -> 确定性规则均衡兜底（≤5 条真实条目，绝不编造）+ 列表首篇打开与文末「下一篇 + J」连读
         page_nb, err_nb, _ = self._open(1440, 900, site_dir=self.site_nobrief)
-        page_nb.wait_for_function('() => document.querySelector("#readerGuideList")?.dataset.guideSource === "list"')
+        page_nb.wait_for_function('() => document.querySelector("#readerGuideList")?.dataset.guideSource === "round"')
         list_rows = page_nb.locator('#readerGuideList .digest-row')
         self.assertEqual(list_rows.count(), 5)
-        self.assertIn('书页级排版如何在三栏阅读工作台稳定落地', list_rows.first.inner_text())
+        self.assertIn('书页级排版如何在三栏阅读工作台稳定落地', page_nb.locator('#readerGuideList').inner_text())
 
-        first_list_id = page_nb.locator('.ch-sec[data-ch="current"] .feed-row').first.get_attribute('data-id')
-        page_nb.locator('#btnStartReading').click()
+        first_row = page_nb.locator('.ch-sec[data-ch="current"] .feed-row').first
+        first_list_id = first_row.get_attribute('data-id')
+        first_row.click()
         page_nb.locator('#articleView.on').wait_for()
         self.assertIn('书页级排版如何在三栏阅读工作台稳定落地', page_nb.locator('#articleBody .art-title').inner_text())
         # 文末「下一篇 + J」连读大卡出现，点击顺滑切至下一篇并标已读

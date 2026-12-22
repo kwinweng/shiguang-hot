@@ -33,6 +33,7 @@ from rebang.chinese_news import orig_text_payload, public_bio, site_item
 from rebang.contract import schema
 from rebang.contract.finance_table import without_invalid_table_metadata
 from rebang.site import telegram
+from rebang.site.cross_mentions import build_cross_mentions
 from rebang.site.dedup import fold
 from rebang.site.health import (
     WEIBO_FALLBACK_REASON, _is_regular_file, build_health, latest_rows,
@@ -625,6 +626,212 @@ def build_brief_archive(data, report, archive_dir, today):
     report['brief_archive'] = summary
 
 
+def _round_effective_time_kind(item, now):
+    if item.get('kind') == 'news':
+        tk = item.get('time_kind')
+        return tk if tk in ('published', 'first_seen') else 'first_seen'
+    return 'published' if _past_time(item.get('published_at'), now) is not None else 'first_seen'
+
+
+def _round_item_ts(item):
+    return parse_time(item.get('published_at')) or parse_time(item.get('fetched_at')) or datetime.min.replace(tzinfo=timezone.utc)
+
+
+def _round_author_key(item):
+    b = item.get('blogger') or {}
+    return f'{str(b.get("platform") or "").strip().lower()}:{str(b.get("handle") or "").strip().lower()}'
+
+
+def _round_entry(item, *, slot, channel_names, now):
+    is_post = item.get('kind') == 'post'
+    b = item.get('blogger') or {}
+    title = ''
+    for key in ('title', 'summary', 'body'):
+        val = item.get(key)
+        if isinstance(val, str) and val.strip():
+            line = val.strip().splitlines()[0].strip()
+            title = line[:120] + ('…' if len(line) > 120 else '')
+            break
+    summary = (item.get('summary') or '').strip()
+    source = (b.get('display_name') or b.get('handle') or item.get('source_name') or '') if is_post else (item.get('source_name') or item.get('source_id') or '')
+    ch = None if is_post else item.get('channel')
+    return {
+        'id': item['id'],
+        'kind': item.get('kind'),
+        'slot': slot,
+        'title': title or item['id'],
+        'summary': summary[:180] + ('…' if len(summary) > 180 else ''),
+        'source': str(source).strip(),
+        'source_id': str(item.get('source_id') or '').strip(),
+        'channel': ch,
+        'channel_name': channel_names.get(ch) if ch else None,
+        'platform': b.get('platform') if is_post else None,
+        'author_key': _round_author_key(item) if is_post else None,
+        'published_at': item.get('published_at') or item.get('fetched_at') or None,
+        'time_kind': _round_effective_time_kind(item, now),
+        'url': item.get('url') or None,
+    }
+
+
+def _load_today_brief_doc(data_dir, today):
+    idx_path = data_dir / 'brief' / 'index.json'
+    if not idx_path.is_file():
+        return None
+    try:
+        idx = json.loads(idx_path.read_text(encoding='utf-8'))
+    except Exception:  # noqa: BLE001
+        return None
+    if not isinstance(idx, dict) or idx.get('schema') != 'rebang.brief-index/1':
+        return None
+    if idx.get('degraded') is True or idx.get('latest_date') != today:
+        return None
+    doc_path = data_dir / 'brief' / f'{today}.json'
+    if not doc_path.is_file():
+        return None
+    try:
+        doc = json.loads(doc_path.read_text(encoding='utf-8'))
+    except Exception:  # noqa: BLE001
+        return None
+    return doc if isinstance(doc, dict) and doc.get('schema') == 'rebang.brief/1' else None
+
+
+def build_round(news_items, post_items, *, data_dir, today, now, channel_names, id_index, stamp, publication):
+    """v4.0 L3：构建期单点确定性生成 data/round.json（≤5 条均衡导读）。
+
+    规则：
+    - 优先从当日在架简报选取；缺席或降级时按时间与来源确定性轮取。
+    - 目标组成：2 不同频道（且不同 source_id）+ 2 不同作者且尽量不同平台博主 + 1 简报后新增/新鲜 time_kind=="published" 补位。
+    - 某侧缺席如实少放，绝不拿同源或重复条目凑数。
+    """
+    news_by_id = {it['id']: it for it in news_items if it.get('id') in id_index}
+    posts_by_id = {it['id']: it for it in post_items if it.get('id') in id_index}
+
+    brief_doc = _load_today_brief_doc(data_dir, today)
+    brief_generated_at = parse_time(brief_doc.get('generated_at')) if brief_doc else None
+    brief_news = []
+    brief_posts = []
+    if brief_doc:
+        seen_bn = set()
+        for row in brief_doc.get('channels') or ():
+            iid = row.get('item_id') if isinstance(row, dict) else None
+            if iid in news_by_id and iid not in seen_bn:
+                seen_bn.add(iid)
+                brief_news.append(news_by_id[iid])
+        seen_bp = set()
+        for grp in brief_doc.get('groups') or ():
+            if not isinstance(grp, dict):
+                continue
+            for row in grp.get('items') or ():
+                iid = row.get('item_id') if isinstance(row, dict) else None
+                if iid in posts_by_id and iid not in seen_bp:
+                    seen_bp.add(iid)
+                    brief_posts.append(posts_by_id[iid])
+
+    def _fresh_sort(pool):
+        # Deterministic sort: published before first_seen, newest timestamp first, id ascending tie-break.
+        ordered = sorted(pool, key=lambda x: x['id'])
+        ordered.sort(key=_round_item_ts, reverse=True)
+        ordered.sort(key=lambda x: 0 if _round_effective_time_kind(x, now) == 'published' else 1)
+        return ordered
+
+    brief_news_ids = {x['id'] for x in brief_news}
+    brief_post_ids = {x['id'] for x in brief_posts}
+    news_pool = brief_news + _fresh_sort([it for it in news_by_id.values() if it['id'] not in brief_news_ids])
+    post_pool = brief_posts + _fresh_sort([it for it in posts_by_id.values() if it['id'] not in brief_post_ids])
+
+    picked = []
+    used_ids = set()
+    used_channels = set()
+    used_news_sources = set()
+    used_authors = set()
+    used_platforms = set()
+    used_brief = False
+
+    # 1) Up to 2 distinct channels (and distinct source_id)
+    for item in news_pool:
+        if len(picked) >= 2:
+            break
+        iid = item['id']
+        ch_slug = item.get('channel')
+        src = str(item.get('source_id') or '')
+        if iid in used_ids or not ch_slug or ch_slug in used_channels or (src and src in used_news_sources):
+            continue
+        used_ids.add(iid)
+        used_channels.add(ch_slug)
+        if src:
+            used_news_sources.add(src)
+        if iid in brief_news_ids:
+            used_brief = True
+        picked.append((item, 'channel'))
+
+    # 2) Up to 2 distinct authors, preferring distinct platforms
+    blogger_picked = 0
+    for require_new_platform in (True, False):
+        if blogger_picked >= 2:
+            break
+        for item in post_pool:
+            if blogger_picked >= 2:
+                break
+            iid = item['id']
+            akey = _round_author_key(item)
+            plat = str((item.get('blogger') or {}).get('platform') or '')
+            if iid in used_ids or akey in used_authors:
+                continue
+            if require_new_platform and blogger_picked > 0 and plat in used_platforms:
+                continue
+            used_ids.add(iid)
+            used_authors.add(akey)
+            if plat:
+                used_platforms.add(plat)
+            if iid in brief_post_ids:
+                used_brief = True
+            picked.append((item, 'blogger'))
+            blogger_picked += 1
+
+    # 3) 1 fill slot: post-brief / fresh time_kind=="published" from an unused source/author
+    if len(picked) < 5:
+        fill_candidates = []
+        for item in chain(news_by_id.values(), posts_by_id.values()):
+            iid = item['id']
+            if iid in used_ids:
+                continue
+            if _round_effective_time_kind(item, now) != 'published':
+                continue
+            if item.get('kind') == 'news':
+                src = str(item.get('source_id') or '')
+                if src and src in used_news_sources:
+                    continue
+            else:
+                if _round_author_key(item) in used_authors:
+                    continue
+            fill_candidates.append(item)
+
+        if fill_candidates:
+            # Stable multi-key deterministic sort: post-brief > unused channel/platform > newer ts > id asc.
+            ranked = sorted(fill_candidates, key=lambda x: x['id'])
+            ranked.sort(key=_round_item_ts, reverse=True)
+            ranked.sort(key=lambda x: (
+                0 if (brief_generated_at is not None and _round_item_ts(x) > brief_generated_at) else 1,
+                0 if (
+                    (x.get('kind') == 'news' and x.get('channel') not in used_channels)
+                    or (x.get('kind') == 'post' and (x.get('blogger') or {}).get('platform') not in used_platforms)
+                ) else 1,
+            ))
+            best = ranked[0]
+            used_ids.add(best['id'])
+            picked.append((best, 'fill'))
+
+    return {
+        'schema': 'rebang.round/1',
+        **publication,
+        **stamp,
+        'source': 'brief' if used_brief else 'fallback',
+        'brief_date': brief_doc.get('date') if (brief_doc and used_brief) else None,
+        'done_label': '本轮已看完',
+        'items': [_round_entry(item, slot=slot, channel_names=channel_names, now=now) for item, slot in picked],
+    }
+
+
 def _resolve_local_path(local):
     """相对 path 按仓库根目录或当前目录解析，避免在别的 worktree 建站时把图丢掉。"""
     raw = Path(str((local or {}).get('path') or ''))
@@ -1182,6 +1389,37 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(canonical, encoding='utf-8')
     _write(data / 'id-index.json', id_index)
+    # v4.0 L3：建站期单点生成 data/round.json（≤5 条均衡导读）与 data/cross-mentions.json（0-Token 字面「同样提到」）
+    public_news_by_id = {}
+    for ch_meta in channels_meta:
+        for item in ch_meta['banner']:
+            public_news_by_id.setdefault(item['id'], item)
+    for rel, payload in channel_files.items():
+        if rel.endswith('/merged.json'):
+            continue
+        for item in payload['items']:
+            public_news_by_id.setdefault(item['id'], item)
+    public_news_list = list(public_news_by_id.values())
+    channel_names = {c['slug']: c['name'] for c in channels_config}
+    round_payload = build_round(
+        public_news_list,
+        feed_posts,
+        data_dir=data,
+        today=now.date().isoformat(),
+        now=now,
+        channel_names=channel_names,
+        id_index=id_index,
+        stamp=stamp,
+        publication=publication,
+    )
+    _write(data / 'round.json', round_payload)
+    cross_mentions_payload = build_cross_mentions(
+        public_news_list,
+        feed_posts,
+        stamp=stamp,
+        publication=publication,
+    )
+    _write(data / 'cross-mentions.json', cross_mentions_payload)
     _write_exports(tmp, (public_by_id[ident] for ident in id_index), public_base)
     var_dir = Path(in_dir).resolve().parent
     effective_store = translate_store_path if translate_store_path is not None else (
@@ -1215,6 +1453,7 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
         'fixture': report['fallback_fixture'],
         'legacy_bbc': legacy_bbc_resolution(news, id_index, (data / 'id-index.json').read_bytes()),
         'counts': {'news': len(news), 'posts': len(posts)},
+        'cross_mentions_count': len(cross_mentions_payload['by_id']),
         'health_summary': {
             'total': len(health['sources']),
             'issues': sum(row['status'] not in ('ok', 'disabled') for row in health['sources']),
