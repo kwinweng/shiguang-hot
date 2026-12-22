@@ -304,7 +304,8 @@ def test_wechat_dedup_cleans_historical_cache_in_run_and_site_builder(tmp_path, 
     with mock.patch.object(site_builder, '_run_archive', lambda items, out_dir, report: None):
         site_builder.build(out_dir, in_dir, now=NOW, web_dir=None, hot_archive_dir=None, brief_archive_dir=None)
     bl = json.loads((out_dir / 'data/bloggers.json').read_text(encoding='utf-8'))
-    wechat_items = [i for i in bl['items'] if i['blogger']['platform'] == 'wechat']
+    assert bl['items'] == []
+    wechat_items = json.loads((out_dir / 'data/blogger/wechat/all/page-1.json').read_text(encoding='utf-8'))['items']
     assert len(wechat_items) == 2
     assert wechat_items[0]['id'] == rss_copy['id']
     assert len(wechat_items[0]['blocks']) == 2
@@ -419,7 +420,8 @@ def test_overlong_title_normalized_in_feed_weread_and_historical_site_build(tmp_
     out_dir = tmp_path / 'site'
     with mock.patch.object(site_builder, '_run_archive', lambda items, out_dir, report: None):
         site_builder.build(out_dir, in_dir, now=NOW, web_dir=None, hot_archive_dir=None, brief_archive_dir=None)
-    pub = json.loads((out_dir / 'data/bloggers.json').read_text(encoding='utf-8'))['items'][0]
+    assert json.loads((out_dir / 'data/bloggers.json').read_text(encoding='utf-8'))['items'] == []
+    pub = json.loads((out_dir / 'data/blogger/wechat/all/page-1.json').read_text(encoding='utf-8'))['items'][0]
     assert pub['title'] == first_sentence
     assert pub['body'] == full_body
 
@@ -553,7 +555,8 @@ def test_stale_pending_quote_converges_to_unavailable_after_timeout_and_recovers
     dumped = ''.join(p.read_text(encoding='utf-8') for p in (out_dir / 'data').rglob('*.json')) + (out_dir / 'rss.xml').read_text(encoding='utf-8')
     assert 'STALE_ELON_QUOTE_SECRET' not in dumped
     assert 'Mars transfer window' not in dumped
-    q_out = json.loads((out_dir / 'data/bloggers.json').read_text(encoding='utf-8'))['items'][0]['blogger']['quote']
+    assert json.loads((out_dir / 'data/bloggers.json').read_text(encoding='utf-8'))['items'] == []
+    q_out = json.loads((out_dir / 'data/blogger/x/all/page-1.json').read_text(encoding='utf-8'))['items'][0]['blogger']['quote']
     assert q_out['text'] == ''
     assert q_out['translation_status'] == 'unavailable'
     assert 'translation_pending' not in q_out

@@ -590,7 +590,7 @@ def test_recollection_keeps_legacy_primary_and_detail_routes(build, tmp_path, mo
     assert all(item['kind'] == 'post' and item['blogger']['platform'] == 'telegram' for item in collected)
     data = build(collected)
     assert data['id-index.json'] == {
-        'freechinese:2': 'bloggers.json', 'tnews365:1': 'bloggers.json',
+        'freechinese:2': 'blogger/telegram/all/page-1.json', 'tnews365:1': 'blogger/telegram/all/page-1.json',
     }
     resolved = details(data)
     assert all(i['body'] == next(c['body'] for c in collected if c['id'] == ident) for ident, i in resolved.items())

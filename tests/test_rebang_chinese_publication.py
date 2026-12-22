@@ -133,7 +133,9 @@ def test_blog_and_youtube_preview_cards_strip_untranslated_body_and_require_titl
     builder.build(out, inp, now=NOW, web_dir=None, hot_archive_dir=None)
     data = out / 'data'
     assert set(read(data / 'id-index.json')) == {native['id'], raw['id']}
-    [published] = read(data / 'bloggers.json')['items']
+    assert read(data / 'bloggers.json')['items'] == []
+    plat_id = raw['blogger']['platform']
+    [published] = read(data / f'blogger/{plat_id}/all/page-1.json')['items']
     assert published['id'] == raw['id']
     assert published['title'] == '合成译文标题'
     assert published['summary'] == '合成译文摘要'

@@ -301,6 +301,7 @@
     entrySlot: () => null,   // 2026-12-10 阿欢：首页不再放「每日简报」横条，底栏「简报」入口保留
     hasLocalItem: (id) => items.has(id),
     localItem: (id) => items.get(id) || null,
+    bloggerProfile: (ref) => lookupBloggerProfile(ref),
     loadBloggers: () => ensureBloggers(),
     getIdIndex: () => {
       const req = (idIndex ||= getJSON('id-index.json', false, FIND_TIMEOUT, false));
@@ -1368,6 +1369,19 @@
     });
   }
   function bloggerReadUnreadCount() {
+    if (bloggers && bloggers.rhythm_read && Number.isInteger(bloggers.rhythm_read.total)) {
+      let loadedReadTotal = 0, loadedReadDone = 0;
+      const seen = new Set();
+      for (const it of items.values()) {
+        if (!it || !it.id || it.kind !== 'post' || seen.has(it.id)) continue;
+        seen.add(it.id);
+        if (L.bloggerRhythmOf(it) === 'read') {
+          loadedReadTotal++;
+          if (readSet.has(it.id)) loadedReadDone++;
+        }
+      }
+      return Math.max(0, Math.max(bloggers.rhythm_read.total, loadedReadTotal) - loadedReadDone);
+    }
     let loadedRead = 0, extraLongUnread = 0;
     const seen = new Set();
     for (const it of items.values()) {
@@ -1758,9 +1772,9 @@
      往回滚不会因为估算高度不准而跳。加载只在「哨兵从下方进入视口 1200px 内」时触发，视口上方的段落不会偷偷加载把内容往下推。 */
   function chunkHTML(rows) { return rows.length ? `<div class="chunk">${rows.join('')}</div>` : ''; }
   function settleChunks(scope) {
-    const fresh = $$('.chunk:not(.cv)', scope).filter(el => !el.closest('[hidden]'));   // 还没显示的段落先不加，等它显示、排过版再加
+    const fresh = $$('.chunk:not(.cv)', scope).filter(el => !el.closest('[hidden]') && el.previousElementSibling?.classList.contains('chunk'));   // 首屏首批不加 content-visibility:auto，避免切页首帧空白；后续批次排完版再加
     if (!fresh.length) return;
-    requestAnimationFrame(() => requestAnimationFrame(() => fresh.forEach(el => el.classList.add('cv'))));
+    requestAnimationFrame(() => requestAnimationFrame(() => fresh.forEach(el => { if (el.isConnected) el.classList.add('cv'); })));
   }
   function chainFoot(nextName) {
     return nextName ? `<div class="next-div" data-next-div><span>下一个：<b>${L.esc(nextName)}</b></span></div>` : L.endHintHTML('all');
@@ -2235,6 +2249,78 @@
   /* ---------- 博主（一条长流：平台按顶部图标从左到右；点某个人 = 这个平台按人分段，从这个人开始） ---------- */
   function platIcon(p) { return L.platformIcon(p.id, 20, 'tile', 'plat-ico'); }
   function platOf(id) { return bloggers?.platforms.find(p => p.id === id); }
+  function inferBriefPlatformId(ref) {
+    const pid = String(ref?.platform_id || '').trim().toLowerCase();
+    if (pid) return pid;
+    const rawPlat = String(ref?.platform || '').trim().toLowerCase();
+    const labelMap = {
+      x: 'x', '推特': 'x', twitter: 'x',
+      telegram: 'telegram', '电报': 'telegram',
+      blog: 'blog', '博客': 'blog',
+      weibo: 'weibo', '微博': 'weibo',
+      wechat: 'wechat', '公众号': 'wechat',
+      jike: 'jike', '即刻': 'jike',
+      youtube: 'youtube', '油管': 'youtube',
+    };
+    if (labelMap[rawPlat]) return labelMap[rawPlat];
+    const itemId = String(ref?.item_id || ref?.id || '');
+    const src = itemId.includes(':') ? itemId.slice(0, itemId.indexOf(':')) : '';
+    const m = /^(x|blog|weibo|wechat|jike|youtube|telegram)-/.exec(src.toLowerCase());
+    return m ? m[1] : '';
+  }
+  /** 从 bloggers.json 的 platforms[] 查找账号元信息（头像/显示名/简介），保证 items=[] 后简报与主页零退化 */
+  function lookupBloggerProfile(ref) {
+    if (!ref || typeof ref !== 'object') return null;
+    const itemId = String(ref.item_id || ref.id || '');
+    const cached = itemId ? items.get(itemId) : null;
+    if (cached && cached.blogger) {
+      const cb = cached.blogger;
+      if (cb.avatar || cb.display_name) {
+        return {
+          platform: cb.platform || '',
+          handle: cb.handle || '',
+          display_name: cb.display_name || cb.handle || '',
+          avatar: cb.avatar || null,
+          bio: cb.bio || '',
+        };
+      }
+    }
+    const platforms = bloggers && Array.isArray(bloggers.platforms) ? bloggers.platforms : [];
+    if (!platforms.length) return null;
+    const targetPlat = inferBriefPlatformId(ref);
+    const pool = targetPlat ? platforms.filter(p => p && p.id === targetPlat) : platforms;
+    const searchPlats = pool.length ? pool : platforms;
+    const src = itemId.includes(':') ? itemId.slice(0, itemId.indexOf(':')) : '';
+    const author = String(ref.author || ref.display_name || '').trim();
+    const authorLower = author.toLowerCase();
+    for (const p of searchPlats) {
+      const accs = Array.isArray(p?.accounts) ? p.accounts : [];
+      const prefix = `${p.id}-`;
+      const rawHandle = src.toLowerCase().startsWith(prefix) ? src.slice(prefix.length) : src;
+      const handleLower = rawHandle.toLowerCase();
+      let hit = null;
+      if (handleLower) {
+        hit = accs.find(a => a && String(a.handle || '').toLowerCase() === handleLower) || null;
+      }
+      if (!hit && authorLower) {
+        hit = accs.find(a => a && (
+          String(a.display_name || '').trim().toLowerCase() === authorLower
+          || String(a.name || '').trim().toLowerCase() === authorLower
+          || String(a.handle || '').trim().toLowerCase() === authorLower
+        )) || null;
+      }
+      if (hit) {
+        return {
+          platform: p.id,
+          handle: hit.handle || '',
+          display_name: hit.display_name || hit.name || hit.handle || '',
+          avatar: hit.avatar || null,
+          bio: hit.bio || '',
+        };
+      }
+    }
+    return null;
+  }
   function bloggerFilters() {
     const ordered = L.orderBloggerPlatforms(bloggers?.platforms || []);
     return [{id: 'all', name: '全部'}, ...ordered.map(p => ({...p, name: L.bloggerPlatformLabel(p.id, p.name)}))];
@@ -2536,14 +2622,14 @@
     if (person) {
       const p = platOf(plat);
       const matches = it => it.blogger?.platform === plat && it.blogger.handle === person;
-      const b = (feed.rows.find(matches) || bloggers.items.find(matches))?.blogger;
+      const b = (feed.rows.find(matches) || (bloggers.items || []).find(matches))?.blogger;
       const acc = feed.account;
-      const name = b?.display_name || acc?.name || person;
+      const name = b?.display_name || acc?.display_name || acc?.name || person;
       const avSrc = b?.avatar || acc?.avatar || null;
       const av = !avSrc
         ? `<span class="bl-avatar bl-letter" aria-hidden="true">${L.esc(Array.from(name || '?')[0])}</span>`
         : L.bloggerAvatar(avSrc);
-      const bio = acc?.bio ? `<p class="bl-bio">${L.esc(acc.bio)}</p>` : '';
+      const bio = acc?.bio || b?.bio ? `<p class="bl-bio">${L.esc(acc?.bio || b?.bio)}</p>` : '';
       profile.dataset.avTone = L.avatarTone(name);
       profile.innerHTML = `<button type="button" class="icon-btn" data-bl-back aria-label="返回博主列表">${L.icon('back')}</button>${av}<div class="bl-profile-info"><h2>${L.esc(name)}</h2><div class="meta">${L.esc(L.bloggerPlatformLabel(p.id, p.name))}</div>${bio}</div>`;
     } else profile.innerHTML = '';

@@ -147,8 +147,9 @@ class SiteBuildTests(unittest.TestCase):
         index = self.read(out, 'id-index.json')
         self.assertEqual(index['cna-world:69'], 'channel/current/page-3.json')
         self.assertEqual(index['cna-world:0'], 'meta.json')
-        self.assertEqual(index['tnews365:8'], 'bloggers.json')
-        self.assertEqual(index['x-dotey:0'], 'bloggers.json')
+        self.assertEqual(index['tnews365:8'], 'blogger/telegram/all/page-1.json')
+        self.assertEqual(index['x-dotey:0'], 'blogger/x/all/page-1.json')
+        self.assertNotIn('bloggers.json', set(index.values()))
         hot = self.read(out, 'hotsearch.json')
         self.assertEqual([p['status'] for p in hot['providers']], ['ok', 'error', 'empty'])
         bloggers = self.read(out, 'bloggers.json')
@@ -597,7 +598,12 @@ class RevisionBuildTests(unittest.TestCase):
             read = lambda p: json.loads(p.read_text(encoding='utf-8'))
             meta, index = (read(data / name) for name in ('meta.json', 'bloggers.json'))
             expected = {'sample:2': 0, 'dotey:1': 1, 'dotey:3': 2}
-            self.assertEqual({r['id']: r.get('feed_order') for r in index['items']}, expected)
+            self.assertEqual(index['items'], [])
+            paged_items = {}
+            for plat_id in ('x', 'weibo'):
+                for row in read(data / f'blogger/{plat_id}/all/page-1.json')['items']:
+                    paged_items[row['id']] = row.get('feed_order')
+            self.assertEqual(paged_items, expected)
             rev = meta.get('blogger_revision')
             self.assertTrue(rev)
             for doc in [index, *(read(p) for p in (data / 'blogger').rglob('page-*.json'))]:

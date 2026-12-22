@@ -383,7 +383,8 @@ def test_per_comment_tristate_translation_backfill_and_zero_english_leak(tmp_pat
     assert 'strong latency improvements' not in all_public
     assert 'Are you CiCi' not in all_public
 
-    pub_bl = json.loads((site_dir / 'data' / 'bloggers.json').read_text(encoding='utf-8'))['items'][0]
+    assert json.loads((site_dir / 'data' / 'bloggers.json').read_text(encoding='utf-8'))['items'] == []
+    pub_bl = json.loads((site_dir / 'data' / 'blogger' / 'weibo' / 'all' / 'page-1.json').read_text(encoding='utf-8'))['items'][0]
     pub_cmts = pub_bl['blogger']['comments']
     assert [c['display_name'] for c in pub_cmts] == ['中文评', '已译英文评', '纯表情评']
     assert pub_cmts[1]['text'] == '你是 CiCi 吗？[doge]' and pub_cmts[1]['text_zh'] == '你是 CiCi 吗？[doge]'

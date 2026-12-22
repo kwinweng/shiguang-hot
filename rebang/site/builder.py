@@ -531,23 +531,23 @@ def _telegram_platform_status(envelopes):
 
 def build_bloggers(posts, status=None, preview=BLOGGER_PREVIEW, *, telegram_profiles=None, now=None):
     """status：bloggers 生产者信封里的 platforms[]（每平台/每人 status、reason），有就并进来给前端显示真实空状态。
-    返回 (bloggers.json 内容, 分页 {(平台, key): [帖子…]})。bloggers.json 只带每平台、每人最新 preview 条。"""
+    返回 (bloggers.json 内容, 分页 {(平台, key): [帖子…]})。
+    v4 L2a：bloggers.json 清空冗余内联 items（置为 []），在 platforms[].accounts[] 保留全平台账号的
+    avatar/display_name/bio/total/key/status 元信息，所有帖子通过独立平台分页按需加载。"""
     status = {p.get('id'): p for p in (status or []) if isinstance(p, dict)}
     telegram_profiles = telegram_profiles or {}
-    platforms, pages, keep = [], {}, set()
+    platforms, pages = [], {}
     for platform in schema.load_bloggers()['platforms']:
         mine = [p for p in posts if p['blogger']['platform'] == platform['id']]
         got = status.get(platform['id'], {})
         acc_status = {a.get('handle'): a for a in got.get('accounts') or [] if isinstance(a, dict)}
         weibo_fb = platform['id'] == 'weibo' and weibo_recent_fallback_active(got, mine, now)
         pages[(platform['id'], 'all')] = mine
-        keep.update(p['id'] for p in mine[:preview])
         accounts = []
         for a in platform.get('accounts', []):
             theirs = [p for p in mine if p['blogger']['handle'] == a['handle']]
             key = blogger_key(a['handle'])
             pages[(platform['id'], key)] = theirs
-            keep.update(p['id'] for p in theirs[:preview])
             extra = {}
             if platform['id'] == 'telegram':
                 prof = telegram_profiles.get(a['handle']) or {}
@@ -555,6 +555,22 @@ def build_bloggers(posts, status=None, preview=BLOGGER_PREVIEW, *, telegram_prof
                     extra['avatar'] = prof['avatar']
                 if prof.get('bio'):
                     extra['bio'] = prof['bio']
+            for p in theirs:
+                b = p.get('blogger') or {}
+                if not extra.get('avatar') and isinstance(b.get('avatar'), str) and b['avatar'].strip():
+                    extra['avatar'] = b['avatar'].strip()
+                if not extra.get('display_name') and isinstance(b.get('display_name'), str) and b['display_name'].strip():
+                    extra['display_name'] = b['display_name'].strip()
+                if not extra.get('bio'):
+                    clean_bio = public_bio(b.get('bio'))
+                    if clean_bio:
+                        extra['bio'] = clean_bio
+                if extra.get('avatar') and extra.get('display_name') and extra.get('bio'):
+                    break
+            if not extra.get('display_name'):
+                fallback_name = a.get('name') or a.get('handle')
+                if isinstance(fallback_name, str) and fallback_name.strip():
+                    extra['display_name'] = fallback_name.strip()
             acc_obs = acc_status.get(a['handle'], {})
             acc_entry = {**{k: a[k] for k in ('handle', 'name', 'home') if k in a}, 'key': key, 'total': len(theirs),
                          **extra,
@@ -578,8 +594,7 @@ def build_bloggers(posts, status=None, preview=BLOGGER_PREVIEW, *, telegram_prof
         if weibo_fb:
             plat_entry['fallback'] = 'rsshub'
         platforms.append(plat_entry)
-    return ({'schema': 'rebang.site-bloggers/1', 'preview': preview, 'platforms': platforms,
-             'items': [p for p in posts if p['id'] in keep]}, pages)
+    return ({'schema': 'rebang.site-bloggers/1', 'preview': 0, 'platforms': platforms, 'items': []}, pages)
 
 
 def build_hot_archive(current, hot_in, data, report, archive_dir, today):
@@ -1121,8 +1136,6 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
                 for item in page['items']:
                     id_index.setdefault(item['id'], rel)
             blogger_page_entries.append((rel, platform_id, key, page))
-    for item in bloggers['items']:
-        id_index[item['id']] = 'bloggers.json'
     source_by_id = {item['id']: item for item in items}
     orig_refs, orig_files = _build_orig_projections(id_index, source_by_id, public_by_id, policies())
     if orig_refs:
