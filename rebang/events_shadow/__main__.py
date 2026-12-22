@@ -1,79 +1,100 @@
-"""CLI 入口：python3 -m rebang.events_shadow
+"""生产 CLI 入口：python3 -m rebang.events_shadow
 
-纯离线影子模式：窗外、降级熔断、超限或任何网关异常均记录脱敏状态并退出 0，绝不阻断任何管线，
-绝不回退 DeepSeek，绝不写 site-v11/data/，回滚仅停跑留档不删文件。
+安全收口：
+- 仅暴露收紧参数（--max-runs <= 4、--max-tokens <= 180000、--max-single-tokens <= 42000、--dry-run）；
+- 严禁通过 CLI 覆写时钟、窗口天数、输入/输出目录或预检日志路径（相关隔离仅限单测调 Python API run_shadow()）；
+- 运行态窗外/降级熔断/超限/任何网关错误均输出脱敏 JSON 并退出 0，绝不回退 DeepSeek。
 """
 from __future__ import annotations
 
 import argparse
 import json
 import sys
-from datetime import datetime
 
 from rebang.events_shadow.cluster import (
-    DEFAULT_BRIEF_LOG_PATH,
     DEFAULT_MAX_RUNS,
     DEFAULT_MAX_TOKENS,
     DEFAULT_MAX_TOKENS_PER_RUN,
-    DEFAULT_OUTPUT_DIR,
-    DEFAULT_SITE_DATA_DIR,
     DEFAULT_TIMEOUT,
     DEFAULT_WINDOW_DAYS,
     MAX_MODEL_ITEMS,
+    MAX_TIMEOUT,
+    MIN_TIMEOUT,
+    ROOT,
     run_shadow,
 )
 
 
-def _parse_now(value: str | None) -> datetime | None:
-    if not value:
-        return None
-    moment = datetime.fromisoformat(str(value).replace('Z', '+00:00'))
-    if moment.tzinfo is None:
-        raise ValueError('timestamp must include timezone')
-    return moment
+def _bounded_int(name: str, *, low: int, high: int):
+    def _parse(raw: str) -> int:
+        try:
+            value = int(raw)
+        except ValueError as exc:
+            raise argparse.ArgumentTypeError(f'{name} must be an integer') from exc
+        if not (low <= value <= high):
+            raise argparse.ArgumentTypeError(f'{name} must be within [{low}, {high}]')
+        return value
+
+    return _parse
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog='python3 -m rebang.events_shadow',
+        description='拾光资讯 L4-Shadow 离线事件归并影子脚本（仅允许收紧配额与演练，零 DeepSeek 降级）',
+    )
+    parser.add_argument(
+        '--max-runs',
+        type=_bounded_int('--max-runs', low=1, high=DEFAULT_MAX_RUNS),
+        default=DEFAULT_MAX_RUNS,
+        help=f'3 天窗口内最大网关调用次数（硬顶 {DEFAULT_MAX_RUNS}，仅允许收紧）',
+    )
+    parser.add_argument(
+        '--max-tokens',
+        type=_bounded_int('--max-tokens', low=1, high=DEFAULT_MAX_TOKENS),
+        default=DEFAULT_MAX_TOKENS,
+        help=f'3 天窗口内最大总 Token 数（硬顶 {DEFAULT_MAX_TOKENS}，仅允许收紧）',
+    )
+    parser.add_argument(
+        '--max-single-tokens',
+        type=_bounded_int('--max-single-tokens', low=1, high=DEFAULT_MAX_TOKENS_PER_RUN),
+        default=DEFAULT_MAX_TOKENS_PER_RUN,
+        help=f'单次调用 Token 上限（硬顶 {DEFAULT_MAX_TOKENS_PER_RUN}，仅允许收紧）',
+    )
+    parser.add_argument(
+        '--max-model-items',
+        type=_bounded_int('--max-model-items', low=1, high=MAX_MODEL_ITEMS),
+        default=MAX_MODEL_ITEMS,
+        help=f'单次送模型未覆盖条目上限（硬顶 {MAX_MODEL_ITEMS}，仅允许收紧）',
+    )
+    parser.add_argument(
+        '--timeout',
+        type=_bounded_int('--timeout', low=MIN_TIMEOUT, high=MAX_TIMEOUT),
+        default=DEFAULT_TIMEOUT,
+        help=f'单次网关请求超时秒数（[{MIN_TIMEOUT}, {MAX_TIMEOUT}]）',
+    )
+    parser.add_argument(
+        '--dry-run',
+        action='store_true',
+        help='仅执行护栏检查、规则基线与 Token 估算，不发起网关请求也不写账本/产物',
+    )
+    return parser
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
-        prog='python3 -m rebang.events_shadow',
-        description='拾光资讯 L4-Shadow 离线事件归并影子脚本（只读公开目录，零 DeepSeek 降级）',
-    )
-    parser.add_argument('--site-data', default=str(DEFAULT_SITE_DATA_DIR), help='已发布公开中文数据目录（默认 site-v11/data）')
-    parser.add_argument('--output-dir', default=str(DEFAULT_OUTPUT_DIR), help='影子输出与账本目录（默认 var/rebang/events-shadow）')
-    parser.add_argument('--brief-log', default=str(DEFAULT_BRIEF_LOG_PATH), help='预检用 brief.jsonl 路径')
-    parser.add_argument(
-        '--translate-log',
-        action='append',
-        default=None,
-        help='可选预检用翻译日志路径（可重复传入）',
-    )
-    parser.add_argument('--now', default=None, help='注入带时区 ISO 时间戳（测试用）')
-    parser.add_argument('--window-days', type=int, default=DEFAULT_WINDOW_DAYS)
-    parser.add_argument('--max-runs', type=int, default=DEFAULT_MAX_RUNS)
-    parser.add_argument('--max-tokens', type=int, default=DEFAULT_MAX_TOKENS)
-    parser.add_argument('--max-tokens-per-run', type=int, default=DEFAULT_MAX_TOKENS_PER_RUN)
-    parser.add_argument('--max-model-items', type=int, default=MAX_MODEL_ITEMS)
-    parser.add_argument('--timeout', type=int, default=DEFAULT_TIMEOUT)
+    parser = build_parser()
     args = parser.parse_args(argv)
 
     try:
-        now = _parse_now(args.now)
-        # CLI 严守硬顶上限：只允许收紧，禁止突破 4 次 / 180K / 单次 42K 批准上限
-        bounded_max_runs = min(args.max_runs, DEFAULT_MAX_RUNS)
-        bounded_max_tokens = min(args.max_tokens, DEFAULT_MAX_TOKENS)
-        bounded_max_tokens_per_run = min(args.max_tokens_per_run, DEFAULT_MAX_TOKENS_PER_RUN)
         result = run_shadow(
-            site_data_dir=args.site_data,
-            output_dir=args.output_dir,
-            brief_log_path=args.brief_log,
-            translate_log_paths=args.translate_log,
-            now=now,
-            window_days=args.window_days,
-            max_runs=bounded_max_runs,
-            max_tokens=bounded_max_tokens,
-            max_tokens_per_run=bounded_max_tokens_per_run,
+            root=ROOT,
+            window_days=DEFAULT_WINDOW_DAYS,
+            max_runs=args.max_runs,
+            max_tokens=args.max_tokens,
+            max_tokens_per_run=args.max_single_tokens,
             max_model_items=args.max_model_items,
             timeout=args.timeout,
+            dry_run=args.dry_run,
             allow_loopback=False,
         )
     except Exception as exc:  # noqa: BLE001

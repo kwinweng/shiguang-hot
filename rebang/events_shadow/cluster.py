@@ -1,15 +1,19 @@
 """L4-Shadow 纯离线事件归并影子管线（仅标准库 + 复用仓内 ai_gateway / events 基线）。
 
 安全与成本红线：
-1. 输入零私密泄漏：只读已发布公开中文目录 site-v11/data/（channel/*/page-*.json 与
-   blogger/*/all/page-*.json 近 24h 条目），严禁读取 var/rebang/in 或 tg.db，绝不写 site-v11/data/。
-2. 硬时间窗：仅北京时间每小时 :40–:55 允许发网关请求，窗外记录 skipped 并退出 0。
-3. 降级预检熔断：发请求前只读 brief.jsonl 与可选翻译日志，近期存在网关降级/429/预算熔断即跳过并退出 0。
-4. 网关复用与零 DeepSeek：直接复用 rebang/ai_gateway.py（锁定 https://ai-gw.kwinweng.com/v1/chat/completions、
+1. 输入零私密泄漏：site_data_dir 必须 resolve() 严格等于 <root>/site-v11/data（白名单锁死），
+   仅读 channel/*/page-*.json 与 blogger/*/all/page-*.json 近 24h 条目，绝不读 var/rebang/in 或 tg.db。
+2. 输出目录隔离：output_dir 必须 resolve() 严格落于 <root>/var/rebang/events-shadow 之下，
+   严禁等于或落入 <root>/site-v11/data（包括 .shadow.lock 与 runs.jsonl），越界在任何写入前直接拒发。
+3. 硬时间窗：仅北京时间每小时 :40–:55 允许发网关请求，窗外记录 skipped 并退出 0。
+4. 降级预检熔断：发请求前只读 <root>/var/rebang/logs/brief.jsonl（缺失即 fail-closed）与默认翻译日志
+   （deepseek-usage.jsonl / translate-usage.jsonl / var/rebang/logs/translate.log / ../log/translate.log，
+   始终生效不可覆盖），近期存在网关降级/429/预算熔断即跳过并退出 0。
+5. 网关复用与零 DeepSeek：直接复用 rebang/ai_gateway.py（锁定 https://ai-gw.kwinweng.com/v1/chat/completions、
    flash-lite、无代理、禁重定向、0 重试、响应 <=2MB、禁发 thinking、脱敏日志），显式禁用 DeepSeek 降级。
-5. 账本硬顶：维护 var/rebang/events-shadow/ledger.json，默认 3 天硬顶 max_runs=4、max_tokens=180000、
-   单次上限 42000 tokens，超限或账本损坏一律 fail-closed 拒发并退出 0。
-6. 回滚策略：停跑留档，不删除历史产出文件。
+6. 账本硬顶：维护 <output_dir>/ledger.json，强制 window_days >= 3，3 天硬顶 max_runs <= 4、
+   max_tokens <= 180000、单次上限 <= 42000 tokens，超限或账本损坏一律 fail-closed 拒发并退出 0。
+7. 回滚策略：停跑留档，不删除历史产出文件。
 """
 from __future__ import annotations
 
@@ -17,6 +21,7 @@ import fcntl
 import json
 import os
 import re
+import stat
 import tempfile
 import time
 import urllib.error
@@ -64,6 +69,7 @@ WINDOW_END_MINUTE = 55
 ITEM_LOOKBACK_HOURS = 24
 PREFLIGHT_LOOKBACK_HOURS = 24
 
+MIN_WINDOW_DAYS = 3
 DEFAULT_WINDOW_DAYS = 3
 DEFAULT_MAX_RUNS = 4
 DEFAULT_MAX_TOKENS = 180_000
@@ -89,7 +95,7 @@ EXTRA_OFFICIAL_SOURCE_IDS = frozenset({
 
 _PAGE_NUM_RE = re.compile(r'^page-(\d+)\.json$')
 _DEGRADED_TEXT_RE = re.compile(
-    r'gateway_fallback|GATEWAY_BUDGET_EXCEEDED|RATE_LIMIT_EXCEEDED|'
+    r'\bgateway_fallback\b|GATEWAY_BUDGET_EXCEEDED|RATE_LIMIT_EXCEEDED|'
     r'(?:http[_ :]*|status[=: ]*)429|\b429\s+too\s+many|deepseek-fallback|circuit_tripped',
     re.IGNORECASE,
 )
@@ -123,7 +129,7 @@ SYSTEM_PROMPT = (
 
 
 class _ShadowInputError(ValueError):
-    """输入路径或输入契约违反安全边界。"""
+    """输入/输出路径违反安全边界。"""
 
     def __init__(self, code: str) -> None:
         super().__init__(code)
@@ -154,6 +160,10 @@ class _ShadowGatewayError(RuntimeError):
             else None
         )
         self.usage = sanitize_usage(usage) if usage else {}
+
+
+def _is_int(value: Any) -> bool:
+    return type(value) is int
 
 
 def _parse_iso_time(value: Any) -> datetime | None:
@@ -222,10 +232,70 @@ def classify_item_role(
     return 'media'
 
 
-def _validate_site_data_dir(site_data_dir: Path | str) -> Path:
+def _has_symlink_component(path: Path, *, stop_at: Path) -> bool:
+    """检查从 path 上溯至 stop_at（不含 stop_at）的任一已存在目录/文件段是否为符号链接。"""
+    cur = path
+    visited = 0
+    while visited < 64:
+        visited += 1
+        if cur.is_symlink():
+            return True
+        if cur == stop_at or cur.parent == cur:
+            break
+        cur = cur.parent
+    return False
+
+
+def _validate_output_dir(output_dir: Path | str, *, root: Path) -> Path:
+    """输出目录强白名单：必须严格落于 <root>/var/rebang/events-shadow 之下，绝不等于或落入 site-v11/data。"""
+    resolved_root = root.resolve()
+    canonical_site_data = (resolved_root / 'site-v11' / 'data').resolve()
+    canonical_output_root = (resolved_root / 'var' / 'rebang' / 'events-shadow').resolve()
+
+    raw = Path(output_dir)
+    if not raw.is_absolute():
+        raw = resolved_root / raw
+    if _has_symlink_component(raw, stop_at=resolved_root):
+        raise _ShadowInputError('output_dir_symlink_forbidden')
+    for fixed_part in (
+        resolved_root / 'var',
+        resolved_root / 'var' / 'rebang',
+        resolved_root / 'var' / 'rebang' / 'events-shadow',
+    ):
+        if fixed_part.is_symlink():
+            raise _ShadowInputError('output_dir_symlink_forbidden')
+
+    resolved_out = raw.resolve()
+    if resolved_out == canonical_site_data or resolved_out.is_relative_to(canonical_site_data):
+        raise _ShadowInputError('output_dir_site_data_forbidden')
+    if not resolved_out.is_relative_to(canonical_output_root):
+        raise _ShadowInputError('output_dir_outside_allowed_root')
+    return resolved_out
+
+
+def _validate_site_data_dir(site_data_dir: Path | str, *, root: Path | None = None) -> Path:
+    """输入目录强白名单：传入 root 时必须 resolve() 严格等于 <root>/site-v11/data。"""
     raw = Path(site_data_dir)
     if raw.is_symlink():
         raise _ShadowInputError('site_data_symlink_forbidden')
+    if root is not None:
+        resolved_root = root.resolve()
+        if not raw.is_absolute():
+            raw = resolved_root / raw
+        if _has_symlink_component(raw, stop_at=resolved_root):
+            raise _ShadowInputError('site_data_symlink_forbidden')
+        for fixed_part in (resolved_root / 'site-v11', resolved_root / 'site-v11' / 'data'):
+            if fixed_part.is_symlink():
+                raise _ShadowInputError('site_data_symlink_forbidden')
+        canonical_site_data = (resolved_root / 'site-v11' / 'data').resolve()
+        resolved = raw.resolve()
+        if resolved != canonical_site_data:
+            raise _ShadowInputError('site_data_dir_not_canonical')
+        if not resolved.is_dir():
+            raise _ShadowInputError('site_data_dir_missing')
+        return resolved
+
+    # 独立调用 load_public_24h_items() 未传 root 时仍保留基础安全检查
     if raw.name == 'tg.db' or raw.suffix.lower() in _PRIVATE_DB_SUFFIXES:
         raise _ShadowInputError('private_db_input_forbidden')
     resolved = raw.resolve()
@@ -246,6 +316,13 @@ def _is_safe_child_file(path: Path, *, root: Path) -> bool:
     try:
         resolved = path.resolve()
         return resolved.is_relative_to(root)
+    except OSError:
+        return False
+
+
+def _is_regular_file(path: Path) -> bool:
+    try:
+        return stat.S_ISREG(path.lstat().st_mode)
     except OSError:
         return False
 
@@ -324,20 +401,21 @@ def load_public_24h_items(
     *,
     now: datetime,
     lookback_hours: int = ITEM_LOOKBACK_HOURS,
+    root: Path | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, int]]:
     """只读已发布公开中文目录 site-v11/data/ 近 24h 条目，绝不触碰 var/rebang/in 或 tg.db。"""
-    root = _validate_site_data_dir(site_data_dir)
+    validated_root = _validate_site_data_dir(site_data_dir, root=root)
     now_utc = _normalize_now(now).astimezone(timezone.utc)
     floor_utc = now_utc - timedelta(hours=lookback_hours)
     official_sources = _official_source_ids()
 
     channel_files = sorted(
-        (p for p in root.glob('channel/*/page-*.json') if _is_safe_child_file(p, root=root)),
-        key=lambda p: _page_sort_key(p, root),
+        (p for p in validated_root.glob('channel/*/page-*.json') if _is_safe_child_file(p, root=validated_root)),
+        key=lambda p: _page_sort_key(p, validated_root),
     )
     blogger_files = sorted(
-        (p for p in root.glob('blogger/*/all/page-*.json') if _is_safe_child_file(p, root=root)),
-        key=lambda p: _page_sort_key(p, root),
+        (p for p in validated_root.glob('blogger/*/all/page-*.json') if _is_safe_child_file(p, root=validated_root)),
+        key=lambda p: _page_sort_key(p, validated_root),
     )
 
     seen_ids: set[str] = set()
@@ -472,25 +550,45 @@ def run_rule_baseline(
     return baseline_events, uncovered
 
 
-def _read_log_tail_lines(path: Path) -> list[str]:
-    if path.is_symlink() or not path.is_file():
-        return []
+def _read_log_tail_lines(path: Path) -> tuple[bool, list[str]]:
+    if not _is_regular_file(path):
+        return False, []
     try:
-        size = path.stat().st_size
+        info = path.lstat()
+        if not stat.S_ISREG(info.st_mode):
+            return False, []
+        size = info.st_size
         with path.open('rb') as handle:
             if size > MAX_LOG_TAIL_BYTES:
                 handle.seek(size - MAX_LOG_TAIL_BYTES)
                 raw = handle.read(MAX_LOG_TAIL_BYTES)
-                # Drop partial leading line after seek.
                 newline_idx = raw.find(b'\n')
                 if newline_idx != -1:
                     raw = raw[newline_idx + 1 :]
             else:
                 raw = handle.read()
     except OSError:
-        return []
+        return False, []
     lines = raw.decode('utf-8', errors='replace').splitlines()
-    return lines[-MAX_LOG_TAIL_LINES:]
+    return True, lines[-MAX_LOG_TAIL_LINES:]
+
+
+def _extract_json_object_from_line(line: str) -> dict[str, Any] | None:
+    """兼容纯 JSONL 行与带时间戳前缀的 JSON 日志行（与 rebang/site/health.py 口径一致）。"""
+    if not line.endswith('}'):
+        return None
+    if line.startswith('{'):
+        candidate = line
+    else:
+        brace = line.find('{')
+        if brace <= 0:
+            return None
+        candidate = line[brace:]
+    try:
+        parsed = json.loads(candidate)
+    except ValueError:
+        return None
+    return parsed if isinstance(parsed, dict) else None
 
 
 def _extract_record_timestamp(obj: Mapping[str, Any]) -> datetime | None:
@@ -516,7 +614,7 @@ def _detect_json_degradation(obj: Mapping[str, Any]) -> str | None:
     if isinstance(error_code, str) and error_code in _DEGRADED_ERROR_CODES:
         return f'error_code:{error_code}'
     gw_fallbacks = obj.get('gateway_fallbacks')
-    if type(gw_fallbacks) is int and gw_fallbacks > 0:
+    if _is_int(gw_fallbacks) and gw_fallbacks > 0:
         return 'translate_gateway_fallback'
     fb_reasons = obj.get('gateway_fallback_reasons')
     if isinstance(fb_reasons, Mapping) and len(fb_reasons) > 0:
@@ -536,47 +634,94 @@ def _detect_json_degradation(obj: Mapping[str, Any]) -> str | None:
     return None
 
 
+def _default_translate_log_targets(
+    *,
+    root: Path | None,
+    brief_log_path: Path,
+    env: Mapping[str, str] | None,
+) -> list[tuple[str, Path]]:
+    """构造始终生效的默认翻译日志目标（覆盖 Mini 生产全部真实路径，不可被覆盖关闭）。"""
+    logs_dir = brief_log_path.parent
+    targets: list[tuple[str, Path]] = [
+        ('deepseek_usage_log', logs_dir / 'deepseek-usage.jsonl'),
+        ('translate_usage_log', logs_dir / 'translate-usage.jsonl'),
+        ('translate_log', logs_dir / 'translate.log'),
+    ]
+    if root is not None:
+        resolved_root = root.resolve()
+        targets.append(('mini_sibling_translate_log', resolved_root.parent / 'log' / 'translate.log'))
+    environ = os.environ if env is None else env
+    env_log = (environ.get('REBANG_TRANSLATE_LOG') or '').strip()
+    if env_log:
+        targets.append(('env_translate_log', Path(env_log)))
+    return targets
+
+
 def check_preflight_logs(
     *,
     brief_log_path: Path | str | None = DEFAULT_BRIEF_LOG_PATH,
     translate_log_paths: Sequence[Path | str] | None = None,
     now: datetime,
     lookback_hours: int = PREFLIGHT_LOOKBACK_HOURS,
+    root: Path | None = None,
+    env: Mapping[str, str] | None = None,
 ) -> dict[str, Any]:
-    """发请求前只读核查 brief.jsonl 与翻译日志，近期出现网关降级/429/预算熔断即跳过。"""
+    """发请求前只读核查 brief.jsonl（缺失即 fail-closed）与默认翻译日志（始终生效不可覆盖）。"""
     now_utc = _normalize_now(now).astimezone(timezone.utc)
     cutoff_utc = now_utc - timedelta(hours=lookback_hours)
 
-    targets: list[tuple[str, Path]] = []
-    if brief_log_path is not None:
-        brief_path = Path(brief_log_path)
-        targets.append(('brief_log', brief_path))
-        if translate_log_paths is None:
-            targets.append(('translate_usage_log', brief_path.parent / 'translate-usage.jsonl'))
-            targets.append(('translate_log', brief_path.parent / 'translate.log'))
+    if brief_log_path is None:
+        return {
+            'ok': False,
+            'reason': 'preflight_brief_log_missing',
+            'checked_sources': [],
+            'signals': [{'source': 'brief_log', 'signal': 'missing'}],
+        }
+    brief_path = Path(brief_log_path)
+    brief_readable, brief_lines = _read_log_tail_lines(brief_path)
+    if not brief_readable:
+        return {
+            'ok': False,
+            'reason': 'preflight_brief_log_missing',
+            'checked_sources': [],
+            'signals': [{'source': 'brief_log', 'signal': 'missing_or_unreadable'}],
+        }
+
+    # 默认翻译日志始终检查；外部追加的 translate_log_paths 仅作增量补充，永不覆盖默认集合
+    raw_targets: list[tuple[str, Path]] = [('brief_log', brief_path)]
+    raw_targets.extend(_default_translate_log_targets(root=root, brief_log_path=brief_path, env=env))
     if translate_log_paths is not None:
-        for idx, raw_path in enumerate(translate_log_paths, 1):
-            targets.append((f'translate_log_{idx}', Path(raw_path)))
+        for idx, extra_path in enumerate(translate_log_paths, 1):
+            raw_targets.append((f'extra_translate_log_{idx}', Path(extra_path)))
+
+    seen_paths: set[Path] = set()
+    targets: list[tuple[str, Path]] = []
+    for label, path in raw_targets:
+        try:
+            key = path.resolve()
+        except OSError:
+            key = path
+        if key in seen_paths:
+            continue
+        seen_paths.add(key)
+        targets.append((label, path))
 
     signals: list[dict[str, str]] = []
     checked_sources: list[str] = []
 
     for label, path in targets:
-        if path.is_symlink() or not path.is_file():
+        if label == 'brief_log':
+            readable, lines = brief_readable, brief_lines
+        else:
+            readable, lines = _read_log_tail_lines(path)
+        if not readable:
             continue
         checked_sources.append(label)
-        for raw_line in _read_log_tail_lines(path):
+        for raw_line in lines:
             line = raw_line.strip()
             if not line:
                 continue
-            parsed: dict[str, Any] | None = None
-            if line.startswith('{') and line.endswith('}'):
-                try:
-                    candidate = json.loads(line)
-                    if isinstance(candidate, dict):
-                        parsed = candidate
-                except ValueError:
-                    parsed = None
+            parsed = _extract_json_object_from_line(line)
             if parsed is not None:
                 rec_dt = _extract_record_timestamp(parsed)
                 if rec_dt is not None and rec_dt.astimezone(timezone.utc) < cutoff_utc:
@@ -657,7 +802,7 @@ def _load_ledger(ledger_path: Path) -> dict[str, Any]:
         if _parse_iso_time(entry.get('at')) is None:
             raise _LedgerCorruptedError('ledger_invalid_entry_time')
         tokens = entry.get('total_tokens')
-        if type(tokens) is not int or tokens < 0:
+        if not _is_int(tokens) or tokens < 0:
             raise _LedgerCorruptedError('ledger_invalid_entry_tokens')
         if not isinstance(entry.get('counted', True), bool):
             raise _LedgerCorruptedError('ledger_invalid_entry_counted')
@@ -1016,9 +1161,10 @@ def render_review_markdown(run_doc: Mapping[str, Any]) -> str:
 
 def run_shadow(
     *,
-    site_data_dir: Path | str = DEFAULT_SITE_DATA_DIR,
-    output_dir: Path | str = DEFAULT_OUTPUT_DIR,
-    brief_log_path: Path | str | None = DEFAULT_BRIEF_LOG_PATH,
+    root: Path | str = ROOT,
+    site_data_dir: Path | str | None = None,
+    output_dir: Path | str | None = None,
+    brief_log_path: Path | str | None = None,
     translate_log_paths: Sequence[Path | str] | None = None,
     now: datetime | None = None,
     env: Mapping[str, str] | None = None,
@@ -1028,6 +1174,7 @@ def run_shadow(
     max_tokens_per_run: int = DEFAULT_MAX_TOKENS_PER_RUN,
     max_model_items: int = MAX_MODEL_ITEMS,
     timeout: int = DEFAULT_TIMEOUT,
+    dry_run: bool = False,
     allow_loopback: bool = False,
     opener: Any = None,
     caller: Callable[[dict[str, Any]], tuple[dict[str, Any], Mapping[str, Any]]] | None = None,
@@ -1038,23 +1185,24 @@ def run_shadow(
     date_str = now_bj.date().isoformat()
     ts_slug = now_bj.strftime('%Y%m%dT%H%M%S')
     run_id = f'run-{ts_slug}'
-    out_root = Path(output_dir)
-    out_root.mkdir(parents=True, exist_ok=True)
-    ledger_path = out_root / 'ledger.json'
+
+    resolved_root = Path(root).resolve()
+    canonical_site_data = resolved_root / 'site-v11' / 'data'
+    canonical_output_root = resolved_root / 'var' / 'rebang' / 'events-shadow'
+    canonical_brief_log = resolved_root / 'var' / 'rebang' / 'logs' / 'brief.jsonl'
+
+    effective_site_data = canonical_site_data if site_data_dir is None else site_data_dir
+    effective_output_dir = canonical_output_root if output_dir is None else output_dir
+    effective_brief_log = canonical_brief_log if brief_log_path is None else Path(brief_log_path)
 
     secrets: list[str] = []
-    if env is not None:
-        raw_tok = env.get('REBANG_AI_GATEWAY_TOKEN')
-        if isinstance(raw_tok, str) and raw_tok.strip():
-            secrets.append(raw_tok.strip())
-    else:
-        raw_tok = os.environ.get('REBANG_AI_GATEWAY_TOKEN')
-        if isinstance(raw_tok, str) and raw_tok.strip():
-            secrets.append(raw_tok.strip())
+    raw_tok = (os.environ if env is None else env).get('REBANG_AI_GATEWAY_TOKEN')
+    if isinstance(raw_tok, str) and raw_tok.strip():
+        secrets.append(raw_tok.strip())
 
-    def finish(status: str, reason: str | None = None, **extra: Any) -> dict[str, Any]:
+    def _build_result(status: str, reason: str | None = None, **extra: Any) -> dict[str, Any]:
         safe_reason = redact_secrets(reason, secrets) if isinstance(reason, str) else None
-        result = {
+        return {
             'schema': SHADOW_SCHEMA,
             'run_id': run_id,
             'date': date_str,
@@ -1066,41 +1214,75 @@ def run_shadow(
             'elapsed_ms': int((time.monotonic() - t0) * 1000),
             **extra,
         }
-        _append_run_log(out_root, result)
+
+    # 0. 最先校验 output_dir 白名单：未通过前严禁创建目录、锁文件或 runs.jsonl（杜绝任何写入 site-v11/data）
+    try:
+        out_root = _validate_output_dir(effective_output_dir, root=resolved_root)
+    except _ShadowInputError as exc:
+        return _build_result('skipped', exc.code)
+
+    # 1. 强硬预算与滚动窗口不变量（window_days >= 3，且不可突破 4 次 / 180K / 42K 硬顶）
+    if not _is_int(window_days) or window_days < MIN_WINDOW_DAYS:
+        return _build_result('skipped', 'invalid_window_days')
+    if (
+        not _is_int(max_runs)
+        or not (1 <= max_runs <= DEFAULT_MAX_RUNS)
+        or not _is_int(max_tokens)
+        or not (1 <= max_tokens <= DEFAULT_MAX_TOKENS)
+        or not _is_int(max_tokens_per_run)
+        or not (1 <= max_tokens_per_run <= DEFAULT_MAX_TOKENS_PER_RUN)
+    ):
+        return _build_result('skipped', 'invalid_budget_config')
+
+    def finish(status: str, reason: str | None = None, **extra: Any) -> dict[str, Any]:
+        result = _build_result(status, reason, **extra)
+        if not dry_run:
+            _append_run_log(out_root, result)
         return result
 
-    lock_path = out_root / '.shadow.lock'
-    if lock_path.is_symlink():
-        return finish('skipped', 'lock_path_symlink_forbidden')
-    lock_file = lock_path.open('a', encoding='utf-8')
+    lock_file = None
+    if not dry_run:
+        out_root.mkdir(parents=True, exist_ok=True)
+        lock_path = out_root / '.shadow.lock'
+        if lock_path.is_symlink():
+            return finish('skipped', 'lock_path_symlink_forbidden')
+        lock_file = lock_path.open('a', encoding='utf-8')
+    ledger_path = out_root / 'ledger.json'
     try:
-        try:
-            fcntl.flock(lock_file, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            return finish('skipped', 'lock_busy')
+        if lock_file is not None:
+            try:
+                fcntl.flock(lock_file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                return finish('skipped', 'lock_busy')
 
-        # 1. 校验预算配置合法性（fail-closed）与输入路径白名单
-        if window_days < 1 or max_runs < 1 or max_tokens < 1 or max_tokens_per_run < 1:
-            return finish('skipped', 'invalid_budget_config')
+        # 2. 强白名单校验 site_data_dir（必须 resolve() 严格等于 <root>/site-v11/data）
         try:
-            validated_site_dir = _validate_site_data_dir(site_data_dir)
+            validated_site_dir = _validate_site_data_dir(effective_site_data, root=resolved_root)
         except _ShadowInputError as exc:
             return finish('skipped', exc.code)
 
-        # 2. 硬时间窗：仅北京时间每小时 :40–:55 允许执行
+        # 3. 强白名单校验 brief_log_path（必须指向 <root>/var/rebang/logs/brief.jsonl 且无符号链接段）
+        if effective_brief_log.is_symlink() or _has_symlink_component(effective_brief_log, stop_at=resolved_root):
+            return finish('skipped', 'preflight_brief_log_missing')
+        if effective_brief_log.resolve() != canonical_brief_log.resolve():
+            return finish('skipped', 'brief_log_not_canonical')
+
+        # 4. 硬时间窗：仅北京时间每小时 :40–:55 允许执行
         if not is_within_safe_window(now_bj):
             return finish('skipped', 'outside_time_window', minute_bj=now_bj.minute)
 
-        # 3. 降级预检熔断：只读核查 brief.jsonl 与翻译日志
+        # 5. 降级预检熔断：brief.jsonl 缺失即 fail-closed，默认翻译日志始终检查不可覆盖
         preflight = check_preflight_logs(
-            brief_log_path=brief_log_path,
+            brief_log_path=effective_brief_log,
             translate_log_paths=translate_log_paths,
             now=now_bj,
+            root=resolved_root,
+            env=env,
         )
         if not preflight['ok']:
             return finish('skipped', preflight['reason'], preflight=preflight)
 
-        # 4. 账本硬顶预检（3 天 max_runs=4 / max_tokens=180000，损坏即 fail-closed）
+        # 6. 账本硬顶预检（>=3 天 max_runs<=4 / max_tokens<=180000，损坏即 fail-closed）
         try:
             ledger = _load_ledger(ledger_path)
         except _LedgerCorruptedError:
@@ -1119,14 +1301,14 @@ def run_shadow(
         if ledger_summary['active_tokens'] >= max_tokens:
             return finish('skipped', 'ledger_max_tokens_exceeded', ledger=ledger_summary)
 
-        # 5. 只读加载近 24h 公开中文目录条目
-        items, input_stats = load_public_24h_items(validated_site_dir, now=now_bj)
+        # 7. 只读加载近 24h 公开中文目录条目
+        items, input_stats = load_public_24h_items(validated_site_dir, now=now_bj, root=resolved_root)
         if not items:
             return finish('skipped', 'no_public_items', input_stats=input_stats, ledger=ledger_summary)
 
-        # 6. 规则基线对照（rebang/site/events.py）
+        # 8. 规则基线对照（rebang/site/events.py）
         baseline_events, uncovered_items = run_rule_baseline(items)
-        sent_items = uncovered_items[: max(0, int(max_model_items))]
+        sent_items = uncovered_items[: max(0, min(int(max_model_items), MAX_MODEL_ITEMS))]
         truncated_count = max(0, len(uncovered_items) - len(sent_items))
         input_stats = {
             **input_stats,
@@ -1147,22 +1329,8 @@ def run_shadow(
             'unclustered_item_ids': [],
         }
 
-        # 7. 仅将规则未覆盖部分送模型归并命名（零 DeepSeek 降级）
+        # 9. 仅将规则未覆盖部分送模型归并命名（零 DeepSeek 降级）
         if sent_items:
-            gw_config: GatewayConfig | None = None
-            if caller is None:
-                try:
-                    gw_config = _resolve_shadow_gateway_config(env, allow_loopback=allow_loopback)
-                except GatewayConfigError as exc:
-                    return finish('error', exc.code, input_stats=input_stats, ledger=ledger_summary)
-                if gw_config is None:
-                    return finish(
-                        'skipped',
-                        'gateway_not_configured',
-                        input_stats=input_stats,
-                        ledger=ledger_summary,
-                    )
-
             payload = _build_model_payload(sent_items)
             prompt_text = SYSTEM_PROMPT + '\n' + json.dumps(payload, ensure_ascii=False)
             estimated_prompt_tokens = _estimate_tokens(prompt_text)
@@ -1198,10 +1366,44 @@ def run_shadow(
                     ledger=ledger_summary,
                 )
 
+            gw_config: GatewayConfig | None = None
+            if caller is None:
+                try:
+                    gw_config = _resolve_shadow_gateway_config(env, allow_loopback=allow_loopback)
+                except GatewayConfigError as exc:
+                    return finish('error', exc.code, input_stats=input_stats, ledger=ledger_summary)
+
+            if dry_run:
+                return finish(
+                    'dry_run',
+                    None,
+                    model=SHADOW_MODEL,
+                    provider='ai-gateway' if gw_config is not None else 'unconfigured',
+                    gateway_configured=gw_config is not None,
+                    estimated_prompt_tokens=estimated_prompt_tokens,
+                    baseline_event_count=len(baseline_events),
+                    input_stats=input_stats,
+                    ledger=ledger_summary,
+                    preflight=preflight,
+                )
+
+            if caller is None and gw_config is None:
+                return finish(
+                    'skipped',
+                    'gateway_not_configured',
+                    input_stats=input_stats,
+                    ledger=ledger_summary,
+                )
+
             provider = 'ai-gateway'
             used_model = gw_config.model if gw_config is not None else SHADOW_MODEL
 
-            def _record_ledger_entry(entry_status: str, entry_usage: Mapping[str, int], *, fallback_tokens: int) -> dict[str, Any]:
+            def _record_ledger_entry(
+                entry_status: str,
+                entry_usage: Mapping[str, int],
+                *,
+                fallback_tokens: int,
+            ) -> dict[str, Any]:
                 prompt_t = int(entry_usage.get('prompt_tokens', 0))
                 completion_t = int(entry_usage.get('completion_tokens', 0))
                 total_t = int(entry_usage.get('total_tokens', 0))
@@ -1275,8 +1477,21 @@ def run_shadow(
                 usage,
                 fallback_tokens=estimated_prompt_tokens,
             )
+        elif dry_run:
+            return finish(
+                'dry_run',
+                None,
+                model=None,
+                provider='rule-only',
+                gateway_configured=False,
+                estimated_prompt_tokens=0,
+                baseline_event_count=len(baseline_events),
+                input_stats=input_stats,
+                ledger=ledger_summary,
+                preflight=preflight,
+            )
 
-        # 8. 终态防幻觉不变量断言 + 落盘 run-<ts>.json 与 review-<ts>.md（不删任何历史文件）
+        # 10. 终态防幻觉不变量断言 + 落盘 run-<ts>.json 与 review-<ts>.md（不删任何历史文件）
         input_id_set = {item['item_id'] for item in items}
         all_events = [*baseline_events, *validation['model_events']]
         all_verified = all(
@@ -1340,4 +1555,5 @@ def run_shadow(
             review_md=str(review_md_path),
         )
     finally:
-        lock_file.close()
+        if lock_file is not None:
+            lock_file.close()
