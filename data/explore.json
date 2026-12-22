@@ -1,6 +1,20 @@
 {
   "messages": [
     {
+      "category": "看展活动",
+      "day": "",
+      "id": "trial-bf0f1220dfb127dd9bac",
+      "image": "",
+      "link": "https://www.douban.com/event/38242105/",
+      "section": "play",
+      "source": "douban-events",
+      "source_name": "豆瓣同城·北京本周",
+      "summary": "",
+      "text": "",
+      "time": "",
+      "title": "杜甫的官场与生计——《杜甫的历史图景：战乱》新书分享会"
+    },
+    {
       "category": "软件与 App",
       "day": "2026-12-22",
       "id": "trial-e5d234c2ecd44cbb8877",
