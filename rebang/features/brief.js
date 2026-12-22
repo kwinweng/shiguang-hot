@@ -226,12 +226,21 @@ const SVG_BACK = IconLib ? IconLib.icon('back') : '';
 const SVG_CLOCK = IconLib ? IconLib.icon('history') : '';
 const SVG_EXT = IconLib ? IconLib.icon('link') : '';
 
-/** 头像和平台徽标用博主列表同一个组件；头像取本地原帖，还没加载到就先用首字头像 */
+/** 头像和平台徽标用博主列表同一个组件；依次取本地原帖与 bloggers.json platforms[] 账号头像，还没加载到再退回首字头像 */
 const Lib = () => (typeof module !== 'undefined' && module.exports ? require('../lib.js') : window.RebangLib);
-function briefFaceHTML(item, localItem) {
+function resolvedBloggerMeta(item, localItem, bloggerProfile) {
   const post = typeof localItem === 'function' ? localItem(item.item_id) : null;
   const b = (post && post.blogger) || {};
-  return Lib().bloggerFaceHTML({ name: item.author, avatar: b.avatar, platform: item.platform_id || b.platform });
+  const prof = typeof bloggerProfile === 'function' ? bloggerProfile(item) : null;
+  return {
+    avatar: b.avatar || (prof && prof.avatar) || null,
+    display_name: b.display_name || (prof && prof.display_name) || item.author,
+    platform: item.platform_id || b.platform || (prof && prof.platform) || '',
+  };
+}
+function briefFaceHTML(item, localItem, bloggerProfile) {
+  const meta = resolvedBloggerMeta(item, localItem, bloggerProfile);
+  return Lib().bloggerFaceHTML({ name: meta.display_name || item.author, avatar: meta.avatar, platform: meta.platform });
 }
 
 function briefPlatformLabel(item) {
@@ -244,6 +253,41 @@ function briefPlatformLabel(item) {
   return raw.toLowerCase() === 'x' ? '推特' : raw;
 }
 
+function briefItemState(item, opts = {}) {
+  const hasLocal = typeof opts.hasLocal === 'function' ? opts.hasLocal : () => true;
+  const localItemFn = typeof opts.localItem === 'function' ? opts.localItem : null;
+  const itemErrors = opts.itemErrors instanceof Set ? opts.itemErrors : null;
+  const id = item && item.item_id;
+  if (opts.indexFailed || (itemErrors && id && itemErrors.has(id))) return 'network_error';
+  if (!hasLocal(id)) return 'off_shelf';
+  const lib = Lib();
+  const local = localItemFn ? localItemFn(id) : null;
+  const preview = Boolean(
+    (local && lib && typeof lib.isPreviewOnlyPost === 'function' && lib.isPreviewOnlyPost(local))
+    || (lib && typeof lib.isPreviewBlog === 'function' && lib.isPreviewBlog({
+      kind: item.source_type === 'channel' ? 'news' : 'post',
+      source_id: id ? String(id).split(':')[0] : '',
+      platform: item.platform_id || (item.platform === '博客' ? 'blog' : ''),
+    }))
+  );
+  return preview ? 'preview_only' : 'in_site';
+}
+
+function briefStateHintHTML(item, state) {
+  const safe = isSafeUrl(item && item.url);
+  if (state === 'network_error') {
+    return '<span class="brief-action-hint is-error" data-brief-state="network_error"><span>暂时没连上 · 重试</span></span>';
+  }
+  if (state === 'off_shelf') {
+    if (!safe) return '<span class="brief-action-hint is-off-shelf" data-brief-state="off_shelf"><span>本期已下架</span></span>';
+    return `<span class="brief-action-hint is-off-shelf" data-brief-state="off_shelf"><span>本期已下架 · 打开原文</span>${SVG_EXT}</span>`;
+  }
+  if (state === 'preview_only') {
+    return `<span class="brief-action-hint is-preview" data-brief-state="preview_only"><span>仅预览 · 去原文</span>${safe ? SVG_EXT : ''}</span>`;
+  }
+  return '<span class="brief-action-hint is-in-site" data-brief-state="in_site"><span>站内读</span></span>';
+}
+
 function briefHTML(index, doc, selectedDate, opts = {}) {
   const today = (index && index.today) || '';
   const days = (index && Array.isArray(index.dates) ? index.dates : []);
@@ -251,7 +295,6 @@ function briefHTML(index, doc, selectedDate, opts = {}) {
   const unavailableRequested = Boolean(opts.unavailableRequested);
   const loading = Boolean(opts.loading);
   const loadError = Boolean(opts.loadError);
-  const hasLocal = typeof opts.hasLocal === 'function' ? opts.hasLocal : () => true;
 
   const datesBar = days.length ? `<div class="dates hot-dates" id="briefDates" role="tablist" aria-label="最近 7 天简报日期">${days.map((d) => {
     const on = d.date === selectedDate;
@@ -307,18 +350,18 @@ function briefHTML(index, doc, selectedDate, opts = {}) {
         </div>
         <div class="brief-cards">
           ${g.items.map((item) => {
-            const local = hasLocal(item.item_id);
+            const state = briefItemState(item, opts);
             const tLabel = formatItemTime(item.published_at, doc.date);
-            const outHint = !local && isSafeUrl(item.url) ? `<span class="brief-action-hint"><span>打开原文</span>${SVG_EXT}</span>` : '';
-            return `<button type="button" class="brief-card" data-brief-item="${esc(item.item_id)}" data-item-id="${esc(item.item_id)}"${isSafeUrl(item.url) ? ` data-brief-url="${esc(item.url)}"` : ''}>
+            const stateHint = briefStateHintHTML(item, state);
+            return `<button type="button" class="brief-card" data-brief-item="${esc(item.item_id)}" data-item-id="${esc(item.item_id)}" data-item-state="${esc(state)}"${isSafeUrl(item.url) ? ` data-brief-url="${esc(item.url)}"` : ''}>
               <div class="brief-who">
                 <div class="brief-author">
-                  ${briefFaceHTML(item, opts.localItem)}
-                  <span class="author-name">${esc(item.author)}</span>
+                  ${briefFaceHTML(item, opts.localItem, opts.bloggerProfile)}
+                  <span class="author-name">${esc(resolvedBloggerMeta(item, opts.localItem, opts.bloggerProfile).display_name || item.author)}</span>
                   <span class="bl-platform">${esc(briefPlatformLabel(item))}</span>
                   ${tLabel ? `<span class="brief-time">${esc(tLabel)}</span>` : ''}
                 </div>
-                ${outHint}
+                ${stateHint}
               </div>
               <h4 class="brief-item-title">${esc(item.title_zh)}</h4>
               <p class="brief-item-sum">${esc(item.summary_zh)}</p>
@@ -333,12 +376,15 @@ function briefHTML(index, doc, selectedDate, opts = {}) {
       </div>
       <section class="channel-list" id="briefChannelList" aria-label="频道要闻">
         ${doc.channels.map((ch) => {
+          const state = briefItemState(ch, opts);
           const tLabel = formatItemTime(ch.published_at, doc.date);
           const srcLabel = [ch.source_name || ch.author, tLabel].filter(Boolean).join(' · ');
-          return `<button type="button" class="channel-row" data-brief-item="${esc(ch.item_id)}" data-item-id="${esc(ch.item_id)}"${isSafeUrl(ch.url) ? ` data-brief-url="${esc(ch.url)}"` : ''}>
+          const stateHint = briefStateHintHTML(ch, state);
+          return `<button type="button" class="channel-row" data-brief-item="${esc(ch.item_id)}" data-item-id="${esc(ch.item_id)}" data-item-state="${esc(state)}"${isSafeUrl(ch.url) ? ` data-brief-url="${esc(ch.url)}"` : ''}>
             <span class="channel-meta">
               <span class="ch-tag">${esc(ch.channel || ch.platform)}</span>
               <span class="channel-src">${esc(srcLabel)}</span>
+              ${stateHint}
             </span>
             <span class="channel-title">${esc(ch.title_zh)}</span>
             <span class="channel-sum">${esc(ch.summary_zh)}</span>
@@ -403,6 +449,8 @@ function mount(el, ctx) {
   let degradedState = false;
   let unavailableRequestedState = false;
   let idIndexMap = null;
+  let idIndexFailed = false;
+  const itemErrors = new Set();
   let loadSeq = 0;
 
   async function fetchJSON(relPath, fresh) {
@@ -474,23 +522,35 @@ function mount(el, ctx) {
       degraded: degradedState,
       unavailableRequested: unavailableRequestedState,
       hasLocal,
+      indexFailed: idIndexFailed,
+      itemErrors,
       localItem: ctx && ctx.localItem,
+      bloggerProfile: ctx && ctx.bloggerProfile,
       ...opts,
     });
     if (doc) fillFaces(doc);
   }
 
-  /** 博主数据还没加载时，后台取一次，回来只换头像，不重画整页 */
+  /** 博主数据还没加载时，后台取一次 bloggers.json，回来从 platforms[] 或本地原帖补全头像，不重画整页 */
   async function fillFaces(doc) {
-    if (!ctx || typeof ctx.loadBloggers !== 'function' || typeof ctx.localItem !== 'function') return;
+    if (!ctx || typeof ctx.loadBloggers !== 'function') return;
+    if (typeof ctx.localItem !== 'function' && typeof ctx.bloggerProfile !== 'function') return;
     const items = doc.groups.flatMap((g) => (g && Array.isArray(g.items) ? g.items : []));
-    if (!items.some((it) => !ctx.localItem(it.item_id))) return;
+    const hasAvatar = (it) => Boolean(resolvedBloggerMeta(it, ctx.localItem, ctx.bloggerProfile).avatar);
+    if (!items.some((it) => !hasAvatar(it))) return;
     try { await ctx.loadBloggers(); } catch (e) { return; }
     const byId = new Map(items.map((it) => [it.item_id, it]));
     el.querySelectorAll('.brief-card').forEach((card) => {
       const item = byId.get(card.dataset.itemId);
       const face = card.querySelector('.av-wrap');
-      if (item && face && ctx.localItem(item.item_id)?.blogger?.avatar) face.outerHTML = briefFaceHTML(item, ctx.localItem);
+      const meta = item ? resolvedBloggerMeta(item, ctx.localItem, ctx.bloggerProfile) : null;
+      if (item && face && meta && meta.avatar) {
+        face.outerHTML = briefFaceHTML(item, ctx.localItem, ctx.bloggerProfile);
+      }
+      const nameEl = card.querySelector('.author-name');
+      if (item && nameEl && meta && meta.display_name && meta.display_name !== nameEl.textContent) {
+        nameEl.textContent = meta.display_name;
+      }
     });
   }
 
@@ -529,12 +589,24 @@ function mount(el, ctx) {
     }
 
     if (!docs.has(selectedDate) || fresh) paint(null, { loading: true });
+    let idxFailed = false;
     const [doc, idxMap] = await Promise.all([
       loadDay(selectedDate, fresh),
-      !idIndexMap && ctx && typeof ctx.getIdIndex === 'function' ? ctx.getIdIndex().catch(() => null) : Promise.resolve(idIndexMap),
+      !idIndexMap && ctx && typeof ctx.getIdIndex === 'function'
+        ? ctx.getIdIndex().then((res) => {
+            if (!res || typeof res !== 'object') { idxFailed = true; return null; }
+            return res;
+          }).catch(() => { idxFailed = true; return null; })
+        : Promise.resolve(idIndexMap),
     ]);
     if (seq !== loadSeq) return null;
-    if (idxMap && typeof idxMap === 'object') idIndexMap = idxMap;
+    if (idxMap && typeof idxMap === 'object') {
+      idIndexMap = idxMap;
+      idIndexFailed = false;
+      itemErrors.clear();
+    } else if (idxFailed) {
+      idIndexFailed = true;
+    }
     paint(doc, { loadError: !doc });
     if (opts.updateHash && ctx && typeof ctx.setBriefDateHash === 'function') {
       const hashDate = selectedDate === index?.latest_date && !degradedState ? null : selectedDate;
@@ -551,6 +623,8 @@ function mount(el, ctx) {
   async function refresh(fresh = true) {
     docs.clear();
     idIndexMap = null;
+    idIndexFailed = false;
+    itemErrors.clear();
     indexPromise = null;
     await loadIndex(fresh);
     if (el && el.classList && el.classList.contains('on')) {
@@ -591,32 +665,65 @@ function mount(el, ctx) {
         const itemId = card.getAttribute('data-brief-item');
         const fallbackUrl = card.getAttribute('data-brief-url') || '';
         const doc = selectedDate ? docs.get(selectedDate) : null;
+        if (idIndexFailed && ctx && typeof ctx.getIdIndex === 'function') {
+          try {
+            const retried = await ctx.getIdIndex();
+            if (retried && typeof retried === 'object') {
+              idIndexMap = retried;
+              idIndexFailed = false;
+              itemErrors.clear();
+              if (doc) paint(doc);
+            } else {
+              if (ctx && typeof ctx.toast === 'function') ctx.toast('暂时没连上 · 重试');
+              return;
+            }
+          } catch (e) {
+            if (ctx && typeof ctx.toast === 'function') ctx.toast('暂时没连上 · 重试');
+            return;
+          }
+        }
         const listIds = allBriefItems(doc).map((x) => x.item_id);
         const openItemFn = ctx && ctx.openItem;
-        let opened = false;
+        let result = false;
         if (typeof openItemFn === 'function') {
           const sub = el.querySelector('.brief-sub');
           const briefCard = sub && selectedDate ? {
             date: selectedDate, id: itemId, top: sub.scrollTop,
             y: card.getBoundingClientRect().top - sub.getBoundingClientRect().top,
           } : null;
-          opened = Boolean(await openItemFn(itemId, {
-            briefCard,
-            list: listIds.length > 1 ? listIds : null,
-            silentMissing: isSafeUrl(fallbackUrl),
-          }));
-        }
-        if (!opened) {
-          if (isSafeUrl(fallbackUrl)) {
-            if (typeof window !== 'undefined' && typeof window.open === 'function') {
-              window.open(fallbackUrl, '_blank', 'noopener,noreferrer');
-            }
-            if (ctx && typeof ctx.toast === 'function') {
-              ctx.toast('已超过当前站内期次，为你打开原文链接。');
-            }
-          } else if (ctx && typeof ctx.toast === 'function') {
-            ctx.toast('这条已经不在最近一次发布的数据里了。');
+          try {
+            result = await openItemFn(itemId, {
+              briefCard,
+              list: listIds.length > 1 ? listIds : null,
+              silentMissing: isSafeUrl(fallbackUrl),
+              detailed: true,
+            });
+          } catch (e) {
+            result = { ok: false, state: 'network_error' };
           }
+        }
+        const isObj = result && typeof result === 'object';
+        const opened = isObj ? Boolean(result.ok) : Boolean(result);
+        const state = isObj ? result.state : (opened ? 'in_site' : 'off_shelf');
+        if (opened) {
+          if (itemErrors.delete(itemId) && doc) paint(doc);
+          return;
+        }
+        if (state === 'network_error') {
+          itemErrors.add(itemId);
+          if (doc) paint(doc);
+          if (ctx && typeof ctx.toast === 'function') ctx.toast('暂时没连上 · 重试');
+          return;
+        }
+        if (isSafeUrl(fallbackUrl)) {
+          if (typeof window !== 'undefined' && typeof window.open === 'function') {
+            window.open(fallbackUrl, '_blank', 'noopener,noreferrer');
+          }
+          if (ctx && typeof ctx.toast === 'function') {
+            ctx.toast('本期已下架 · 打开原文');
+          }
+        } else if (ctx && typeof ctx.toast === 'function') {
+          ctx.toast('本期已下架');
         }
       }
     });
@@ -647,6 +754,8 @@ const api = {
   validIndex,
   validBriefDoc,
   allBriefItems,
+  briefItemState,
+  briefStateHintHTML,
   entryHTML,
   briefHTML,
   mount,

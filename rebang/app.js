@@ -262,6 +262,11 @@
   const chGroup = {};             // slug → 当前激活分组 ID（'' 表示全部）
   const chGroupState = {};        // slug → { [groupId]: {list, seen, page, pages, total, loading, error, loaded} }
   let articleOpen = false, articleId = null, returnState = null;
+  const articleStack = [];        // v4 L3：点进「另一侧同样提到」压栈原文章 ID 与滚动位，逐级精准恢复
+  let pendingStackPop = null;
+  let artFromRound = false;
+  let roundDoc = null, roundLoading = false, mobileRoundExpanded = false;
+  let crossMentionsDoc = null, crossMentionsReq = null;
   let idIndex = null;
   let dataEpoch = 0;
   const pendingFindCtls = new Set();
@@ -274,9 +279,9 @@
   const ctx = {
     dataBase: DATA,
     get now() { return new Date(); },
-    openItem: (it, {fromSearch = false, searchNav = null, list = undefined, briefCard, silentMissing = false} = {}) => {
+    openItem: (it, {fromSearch = false, searchNav = null, list = undefined, briefCard, silentMissing = false, detailed = false} = {}) => {
       const fallbackList = pendingList; pendingList = null;
-      return openItem(it, {list: fromSearch ? null : (list !== undefined ? list : fallbackList), briefCard, fromSearch, searchNav, silentMissing});
+      return openItem(it, {list: fromSearch ? null : (list !== undefined ? list : fallbackList), briefCard, fromSearch, searchNav, silentMissing, detailed});
     },
     cancelSearchOpen: () => {
       if (searchOpenSeq !== openSeq) return;
@@ -288,6 +293,7 @@
     publicationId: () => meta?.publication_id,
     searchVersion: () => JSON.stringify([meta?.publication_id, meta?.built_at, meta?.blogger_revision]),
     resolveFavorite: findItem,
+    resolveFavoriteState: findItemDetailed,
     onFavoritesChange: () => { syncCardFavs(); if (articleOpen) syncArtFav(); syncWorkbenchUnread(); },
     showChannels: () => showView('channels'),
     searchButton: null,
@@ -300,8 +306,15 @@
     entrySlot: () => null,   // 2026-12-10 阿欢：首页不再放「每日简报」横条，底栏「简报」入口保留
     hasLocalItem: (id) => items.has(id),
     localItem: (id) => items.get(id) || null,
+    bloggerProfile: (ref) => lookupBloggerProfile(ref),
     loadBloggers: () => ensureBloggers(),
-    getIdIndex: () => (idIndex ||= getJSON('id-index.json', false, FIND_TIMEOUT, false).catch(() => null)),
+    getIdIndex: () => {
+      const req = (idIndex ||= getJSON('id-index.json', false, FIND_TIMEOUT, false));
+      return req.catch((err) => {
+        if (idIndex === req) idIndex = null;
+        throw err;
+      });
+    },
   };
 
   async function getJSON(path, fresh, timeoutMs, trackFind, raw = false) {
@@ -940,9 +953,80 @@
     box.dataset.origLoaded = origRef;
     openOrigBox(body, box, inlineBtn);
   }
+  async function loadRoundGuide(fresh = false) {
+    if (roundLoading && !fresh) return;
+    roundLoading = true;
+    const epoch = dataEpoch;
+    try {
+      const doc = await getJSON('round.json', fresh);
+      if (epoch !== dataEpoch) return;
+      const RG = window.RebangRoundGuide;
+      roundDoc = RG && RG.isValidRound(doc, meta) ? doc : null;
+    } catch (e) {
+      if (epoch === dataEpoch) roundDoc = null;
+    } finally {
+      roundLoading = false;
+      if (epoch === dataEpoch) {
+        renderReaderGuide();
+        syncSwissBriefCard();
+      }
+    }
+  }
+  async function ensureCrossMentions(fresh = false) {
+    const CM = window.RebangCrossMentions;
+    if (!CM || !meta) return null;
+    if (meta.cross_mentions_count === 0) return null;
+    if (!fresh && crossMentionsDoc && crossMentionsDoc.publication_id === meta.publication_id
+        && crossMentionsDoc.blogger_revision === meta.blogger_revision) {
+      return crossMentionsDoc;
+    }
+    if (crossMentionsReq && !fresh) return crossMentionsReq;
+    const epoch = dataEpoch;
+    const req = (async () => {
+      try {
+        const doc = await getJSON('cross-mentions.json', fresh);
+        if (epoch !== dataEpoch) return null;
+        if (doc && doc.schema === CM.SCHEMA
+            && (!meta?.publication_id || !doc.publication_id || doc.publication_id === meta.publication_id)
+            && (!meta?.blogger_revision || !doc.blogger_revision || doc.blogger_revision === meta.blogger_revision)) {
+          crossMentionsDoc = doc;
+          return doc;
+        }
+      } catch (e) { /* 离线缺省安全降级 */ }
+      return null;
+    })();
+    crossMentionsReq = req;
+    try { return await req; } finally { if (crossMentionsReq === req) crossMentionsReq = null; }
+  }
+  async function mountArticleCrossMentions(it, gen, {expanded = false, restoreScrollTop = null} = {}) {
+    const CM = window.RebangCrossMentions;
+    const host = $('#artCrossMentions');
+    if (!CM || !host || !it || !it.id) return;
+    const doc = await ensureCrossMentions(false);
+    if (gen !== articleGen || !articleOpen || articleId !== it.id) return;
+    const entry = doc && doc.by_id ? doc.by_id[it.id] : null;
+    CM.renderInto(host, entry, {
+      expanded,
+      channelName: (slug) => L.channelName(slug),
+      fmtWhen: (t) => L.fmtWhen(t, ctx.now),
+      onSelect: (targetId) => {
+        openItem(targetId, {pushReturnStack: true, fromCrossMention: true, list: null});
+      },
+    });
+    if (typeof restoreScrollTop === 'number' && Number.isFinite(restoreScrollTop)) {
+      const body = $('#articleBody');
+      if (body) {
+        const targetTop = Math.max(0, Math.round(restoreScrollTop));
+        body.scrollTop = targetTop;
+        $('#artBar').classList.toggle('solid', targetTop > 60);
+      }
+    }
+  }
   async function loadGuideBrief(fresh = false) {
     if (guideBriefLoading && !fresh) return;
     guideBriefLoading = true;
+    loadRoundGuide(fresh);
+    ensureCrossMentions(fresh);
     try {
       let idx = null;
       if (!fresh && mounted.brief?.ready) {
@@ -973,7 +1057,7 @@
   function syncSwissMasthead() {
     const metaEl = $('#sgChMeta');
     if (metaEl) {
-      const upd = typeof meta?.built_at === 'string' && meta.built_at ? `数据更新 ${L.fmtRefreshed(meta.built_at)}` : '今日要闻';
+      const upd = typeof meta?.built_at === 'string' && meta.built_at ? `站点更新 ${L.fmtRefreshed(meta.built_at)}` : '今日要闻';
       const n = channels().length || 5;
       metaEl.innerHTML = `${L.esc(upd)}<br>${n} 个频道`;
     }
@@ -981,13 +1065,47 @@
   function syncSwissBriefCard() {
     const host = $('#sgBriefHost');
     if (!host) return;
-    const html = L.swissBriefCardHTML ? L.swissBriefCardHTML(guideBriefIndex, guideBriefDoc) : '';
+    const briefHtml = L.swissBriefCardHTML ? L.swissBriefCardHTML(guideBriefIndex, guideBriefDoc) : '';
+    const RG = window.RebangRoundGuide;
+    let roundHtml = '';
+    if (RG && RG.isValidRound(roundDoc, meta) && roundDoc.items.length) {
+      const rSet = RG.loadRoundReadSet(RG.versionKeyOf(roundDoc));
+      roundHtml = RG.mobileBlockHTML(roundDoc, rSet, {expanded: mobileRoundExpanded});
+    }
+    const html = briefHtml + roundHtml;
     host.innerHTML = html;
     host.hidden = !html;
-    const btn = host.querySelector('[data-sg-brief-open]');
-    if (btn && !btn.dataset.sgBound) {
-      btn.dataset.sgBound = '1';
-      btn.addEventListener('click', () => openBrief());
+    if (!host.dataset.sgHostBound) {
+      host.dataset.sgHostBound = '1';
+      host.addEventListener('click', async (ev) => {
+        if (ev.target.closest('[data-sg-brief-open]')) { openBrief(); return; }
+        if (ev.target.closest('[data-round-toggle]')) {
+          mobileRoundExpanded = !mobileRoundExpanded;
+          syncSwissBriefCard();
+          return;
+        }
+        const goBtn = ev.target.closest('[data-round-go]');
+        if (goBtn) {
+          const targetView = goBtn.dataset.roundGo;
+          if (targetView === 'blogger') showView('blogger');
+          else {
+            showView('channels');
+            const firstLead = $('.ch-sec[data-ch] .feed-row');
+            if (firstLead) firstLead.scrollIntoView({behavior: 'smooth', block: 'start'});
+          }
+          return;
+        }
+        const row = ev.target.closest('[data-round-id]');
+        if (!row) return;
+        const id = row.dataset.roundId;
+        const fallbackUrl = L.safeHttpUrl(row.dataset.guideUrl);
+        const ids = $$('#sgRoundBlock [data-round-id]').map(b => b.dataset.roundId).filter(Boolean);
+        const opened = await openItem(id, {list: ids.length > 1 ? ids : null, fromRound: true, silentMissing: Boolean(fallbackUrl)});
+        if (!opened && fallbackUrl) {
+          window.open(fallbackUrl, '_blank', 'noopener,noreferrer');
+          toast('本期已下架 · 打开原文');
+        }
+      });
     }
   }
   function bloggerViewTotal(curItems) {
@@ -995,6 +1113,9 @@
     if (person) {
       const accTotal = Number(blFeed?.account?.total);
       return Number.isInteger(accTotal) && accTotal > loaded ? accTotal : loaded;
+    }
+    if (plat === 'all' && blRhythm === 'read' && Number.isInteger(bloggers?.rhythm_read?.total)) {
+      return Math.max(loaded, bloggers.rhythm_read.total);
     }
     const metaTotal = bloggerPlatformUnreadStats(plat).total;
     return Math.max(loaded, metaTotal);
@@ -1071,6 +1192,25 @@
     const greet = L.readerGreeting(ctx.now);
     if (titleEl) titleEl.textContent = greet.heading;
     if (descEl) descEl.textContent = greet.sub;
+
+    const RG = window.RebangRoundGuide;
+    if (RG && RG.isValidRound(roundDoc, meta) && roundDoc.items.length) {
+      const rSet = RG.loadRoundReadSet(RG.versionKeyOf(roundDoc));
+      const prog = RG.roundProgress(roundDoc, rSet);
+      if (headingEl) headingEl.textContent = '本轮导读';
+      if (metaEl) {
+        metaEl.textContent = prog.done
+          ? `${roundDoc.done_label || RG.DONE_LABEL} · ${prog.readCount}/${prog.total}`
+          : `已读 ${prog.readCount}/${prog.total} 条`;
+      }
+      if (startBtn) startBtn.hidden = false;
+      listEl.dataset.guideSource = 'round';
+      listEl.innerHTML = RG.desktopListHTML(roundDoc, rSet, {
+        arrowIcon: L.icon('arrowRight', '', 'dg-arr'),
+        fmtWhen: (t, tk) => (L.fmtItemWhen ? L.fmtItemWhen({published_at: t, time_kind: tk}, ctx.now) : L.fmtWhen(t, ctx.now)),
+      });
+      return;
+    }
 
     const fallback = curItems.length ? curItems : (channels()[0] && ch[channels()[0].slug]?.list) || [...items.values()];
     const guide = L.selectGuideItems({briefDoc: guideBriefDoc, briefIndex: guideBriefIndex, fallbackItems: fallback, max: 5});
@@ -1358,6 +1498,19 @@
     });
   }
   function bloggerReadUnreadCount() {
+    if (bloggers && bloggers.rhythm_read && Number.isInteger(bloggers.rhythm_read.total)) {
+      let loadedReadTotal = 0, loadedReadDone = 0;
+      const seen = new Set();
+      for (const it of items.values()) {
+        if (!it || !it.id || it.kind !== 'post' || seen.has(it.id)) continue;
+        seen.add(it.id);
+        if (L.bloggerRhythmOf(it) === 'read') {
+          loadedReadTotal++;
+          if (readSet.has(it.id)) loadedReadDone++;
+        }
+      }
+      return Math.max(0, Math.max(bloggers.rhythm_read.total, loadedReadTotal) - loadedReadDone);
+    }
     let loadedRead = 0, extraLongUnread = 0;
     const seen = new Set();
     for (const it of items.values()) {
@@ -1474,7 +1627,7 @@
       }
     }
     const updEl = $('#listUpdated');
-    if (updEl) updEl.textContent = typeof meta?.built_at === 'string' && meta.built_at ? `更新 ${L.fmtRefreshed(meta.built_at)}` : '';
+    if (updEl) updEl.textContent = typeof meta?.built_at === 'string' && meta.built_at ? `站点更新 ${L.fmtRefreshed(meta.built_at)}` : '';
     const markBtn = $('#btnMarkAllRead');
     if (markBtn) markBtn.hidden = !(v === 'channels' || (v === 'blogger' && blRhythm !== 'quick'));
     syncReadQueueBar();
@@ -1685,53 +1838,58 @@
     if (epoch === dataEpoch) await measureFirstScreen();
   }
   const FIND_TIMEOUT = 5000;   // 详情按 id 读 id-index / merged.json 的限时
-  async function findItem(id) {
+  async function findItemDetailed(id) {
     const epoch = dataEpoch;
     if (/^hot-[a-z0-9]+$/.test(id)) {
       await hotRequest;
-      if (epoch !== dataEpoch) return null;
+      if (epoch !== dataEpoch) return {status: 'aborted', item: null};
       for (const provider of hot?.providers || []) {
         if (provider.status !== 'ok') continue;
         for (const entry of provider.items || []) {
           const url = new URL(entry.url, location.href).href;
-          if (hotIdOf(url) === id) return {id, kind: 'news', hot: true, title: entry.title, url, source_name: provider.name};
+          if (hotIdOf(url) === id) return {status: 'ok', item: {id, kind: 'news', hot: true, title: entry.title, url, source_name: provider.name}};
         }
       }
-      return null;
+      return {status: 'off_shelf', item: null};
     }
-    if (items.has(id)) return items.get(id);
+    if (items.has(id)) return {status: 'ok', item: items.get(id)};
     // 页面可能缓存着合并前（环球还在）的旧索引或旧分页：第一次没找到就重取一份新索引再试一次
+    let hadNetworkError = false;
     for (let attempt = 0; attempt < 2; attempt++) {
       let fetchedIndex = false;
       const version = blVersion || meta;
       const request = idIndex ||= getJSON('id-index.json', true, FIND_TIMEOUT, true);
       try {
         const idx = await request;
-        if (epoch !== dataEpoch) return null;
+        if (epoch !== dataEpoch) return {status: 'aborted', item: null};
         fetchedIndex = true;
         const file = idx?.[id];
         // 合并前的旧索引指向已取消的环球目录：不去读那份旧分页（可能卡住或是旧译文），直接重取新索引
         if (typeof file === 'string' && !file.startsWith('channel/world/')) {
           const bloggerFile = file === 'bloggers.json' || file.startsWith('blogger/');
-          if (bloggerFile && version !== (blVersion || meta)) return null;
+          if (bloggerFile && version !== (blVersion || meta)) return {status: 'aborted', item: null};
           const data = bloggerFile
             ? await readBloggerJSON(file, epoch, FIND_TIMEOUT, true)
             : file === 'meta.json' ? meta : await readPublicationJSON(file, epoch, epoch > 0 || attempt > 0, FIND_TIMEOUT);
-          if (epoch !== dataEpoch || (bloggerFile && version !== (blVersion || meta))) return null;
+          if (epoch !== dataEpoch || (bloggerFile && version !== (blVersion || meta))) return {status: 'aborted', item: null};
           remember(data.items); remember((data.channels || []).flatMap(c => c.banner || []));
-          if (items.get(id)) return items.get(id);
+          if (items.get(id)) return {status: 'ok', item: items.get(id)};
         }
-        if (attempt > 0) return null;
+        if (attempt > 0) return {status: hadNetworkError ? 'network_error' : 'off_shelf', item: null};
       } catch (e) {
+        hadNetworkError = true;
         if (!fetchedIndex || e.name === 'AbortError' || attempt > 0) {
           if (idIndex === request) idIndex = null;
-          return null;
+          return {status: 'network_error', item: null};
         }
       }
-      if (epoch !== dataEpoch) return null;
+      if (epoch !== dataEpoch) return {status: 'aborted', item: null};
       if (idIndex === request) idIndex = null;
     }
-    return null;
+    return {status: hadNetworkError ? 'network_error' : 'off_shelf', item: null};
+  }
+  async function findItem(id) {
+    return (await findItemDetailed(id)).item;
   }
 
   /* ---------- 一直往下刷（2026-11-16 22:3x 阿欢）----------
@@ -1743,9 +1901,9 @@
      往回滚不会因为估算高度不准而跳。加载只在「哨兵从下方进入视口 1200px 内」时触发，视口上方的段落不会偷偷加载把内容往下推。 */
   function chunkHTML(rows) { return rows.length ? `<div class="chunk">${rows.join('')}</div>` : ''; }
   function settleChunks(scope) {
-    const fresh = $$('.chunk:not(.cv)', scope).filter(el => !el.closest('[hidden]'));   // 还没显示的段落先不加，等它显示、排过版再加
+    const fresh = $$('.chunk:not(.cv)', scope).filter(el => !el.closest('[hidden]') && el.previousElementSibling?.classList.contains('chunk'));   // 首屏首批不加 content-visibility:auto，避免切页首帧空白；后续批次排完版再加
     if (!fresh.length) return;
-    requestAnimationFrame(() => requestAnimationFrame(() => fresh.forEach(el => el.classList.add('cv'))));
+    requestAnimationFrame(() => requestAnimationFrame(() => fresh.forEach(el => { if (el.isConnected) el.classList.add('cv'); })));
   }
   function chainFoot(nextName) {
     return nextName ? `<div class="next-div" data-next-div><span>下一个：<b>${L.esc(nextName)}</b></span></div>` : L.endHintHTML('all');
@@ -2220,6 +2378,78 @@
   /* ---------- 博主（一条长流：平台按顶部图标从左到右；点某个人 = 这个平台按人分段，从这个人开始） ---------- */
   function platIcon(p) { return L.platformIcon(p.id, 20, 'tile', 'plat-ico'); }
   function platOf(id) { return bloggers?.platforms.find(p => p.id === id); }
+  function inferBriefPlatformId(ref) {
+    const pid = String(ref?.platform_id || '').trim().toLowerCase();
+    if (pid) return pid;
+    const rawPlat = String(ref?.platform || '').trim().toLowerCase();
+    const labelMap = {
+      x: 'x', '推特': 'x', twitter: 'x',
+      telegram: 'telegram', '电报': 'telegram',
+      blog: 'blog', '博客': 'blog',
+      weibo: 'weibo', '微博': 'weibo',
+      wechat: 'wechat', '公众号': 'wechat',
+      jike: 'jike', '即刻': 'jike',
+      youtube: 'youtube', '油管': 'youtube',
+    };
+    if (labelMap[rawPlat]) return labelMap[rawPlat];
+    const itemId = String(ref?.item_id || ref?.id || '');
+    const src = itemId.includes(':') ? itemId.slice(0, itemId.indexOf(':')) : '';
+    const m = /^(x|blog|weibo|wechat|jike|youtube|telegram)-/.exec(src.toLowerCase());
+    return m ? m[1] : '';
+  }
+  /** 从 bloggers.json 的 platforms[] 查找账号元信息（头像/显示名/简介），保证 items=[] 后简报与主页零退化 */
+  function lookupBloggerProfile(ref) {
+    if (!ref || typeof ref !== 'object') return null;
+    const itemId = String(ref.item_id || ref.id || '');
+    const cached = itemId ? items.get(itemId) : null;
+    if (cached && cached.blogger) {
+      const cb = cached.blogger;
+      if (cb.avatar || cb.display_name) {
+        return {
+          platform: cb.platform || '',
+          handle: cb.handle || '',
+          display_name: cb.display_name || cb.handle || '',
+          avatar: cb.avatar || null,
+          bio: cb.bio || '',
+        };
+      }
+    }
+    const platforms = bloggers && Array.isArray(bloggers.platforms) ? bloggers.platforms : [];
+    if (!platforms.length) return null;
+    const targetPlat = inferBriefPlatformId(ref);
+    const pool = targetPlat ? platforms.filter(p => p && p.id === targetPlat) : platforms;
+    const searchPlats = pool.length ? pool : platforms;
+    const src = itemId.includes(':') ? itemId.slice(0, itemId.indexOf(':')) : '';
+    const author = String(ref.author || ref.display_name || '').trim();
+    const authorLower = author.toLowerCase();
+    for (const p of searchPlats) {
+      const accs = Array.isArray(p?.accounts) ? p.accounts : [];
+      const prefix = `${p.id}-`;
+      const rawHandle = src.toLowerCase().startsWith(prefix) ? src.slice(prefix.length) : src;
+      const handleLower = rawHandle.toLowerCase();
+      let hit = null;
+      if (handleLower) {
+        hit = accs.find(a => a && String(a.handle || '').toLowerCase() === handleLower) || null;
+      }
+      if (!hit && authorLower) {
+        hit = accs.find(a => a && (
+          String(a.display_name || '').trim().toLowerCase() === authorLower
+          || String(a.name || '').trim().toLowerCase() === authorLower
+          || String(a.handle || '').trim().toLowerCase() === authorLower
+        )) || null;
+      }
+      if (hit) {
+        return {
+          platform: p.id,
+          handle: hit.handle || '',
+          display_name: hit.display_name || hit.name || hit.handle || '',
+          avatar: hit.avatar || null,
+          bio: hit.bio || '',
+        };
+      }
+    }
+    return null;
+  }
   function bloggerFilters() {
     const ordered = L.orderBloggerPlatforms(bloggers?.platforms || []);
     return [{id: 'all', name: '全部'}, ...ordered.map(p => ({...p, name: L.bloggerPlatformLabel(p.id, p.name)}))];
@@ -2267,23 +2497,38 @@
       const p = platOf(plat);
       const account = person && p?.accounts?.find(a => a.handle === person);
       let platforms;
-      if (p) {
-        platforms = [p];
-      } else if (blRhythm === 'video') {
-        platforms = bloggers.platforms.filter(x => x.id === 'youtube');
-      } else if (blRhythm === 'read') {
-        platforms = bloggers.platforms.filter(x => x.id !== 'youtube');
+      let streams;
+      if (!p && !person && blRhythm === 'read' && bloggers.rhythm_read && Number.isInteger(bloggers.rhythm_read.total)) {
+        // v4 L1：混合精读直接消费独立分页 data/blogger/rhythm-read/all/page-N.json（取消 4 平台第 1 页截断）
+        streams = bloggers.rhythm_read.total > 0
+          ? [{
+            plat: 'rhythm-read',
+            key: 'all',
+            page: 0,
+            pages: Math.max(1, Number(bloggers.rhythm_read.pages) || 1),
+            maxPages: Infinity,
+            queue: [],
+          }]
+          : [];
       } else {
-        platforms = bloggers.platforms.filter(x => !L.READ_PLATFORMS.has(x.id) && x.id !== 'youtube');
+        if (p) {
+          platforms = [p];
+        } else if (blRhythm === 'video') {
+          platforms = bloggers.platforms.filter(x => x.id === 'youtube');
+        } else if (blRhythm === 'read') {
+          platforms = bloggers.platforms.filter(x => x.id !== 'youtube');
+        } else {
+          platforms = bloggers.platforms.filter(x => !L.READ_PLATFORMS.has(x.id) && x.id !== 'youtube');
+        }
+        streams = platforms.filter(x => account ? account.total : x.count).map(x => ({
+          plat: x.id,
+          key: account?.key || 'all',
+          page: 0,
+          pages: 1,
+          maxPages: Infinity,
+          queue: [],
+        }));
       }
-      const streams = platforms.filter(x => account ? account.total : x.count).map(x => ({
-        plat: x.id,
-        key: account?.key || 'all',
-        page: 0,
-        pages: 1,
-        maxPages: (!p && !person && blRhythm === 'read' && !L.READ_PLATFORMS.has(x.id)) ? 1 : Infinity,
-        queue: [],
-      }));
       bloggerFeeds.set(key, {
         rhythm: blRhythm,
         plat,
@@ -2506,14 +2751,14 @@
     if (person) {
       const p = platOf(plat);
       const matches = it => it.blogger?.platform === plat && it.blogger.handle === person;
-      const b = (feed.rows.find(matches) || bloggers.items.find(matches))?.blogger;
+      const b = (feed.rows.find(matches) || (bloggers.items || []).find(matches))?.blogger;
       const acc = feed.account;
-      const name = b?.display_name || acc?.name || person;
+      const name = b?.display_name || acc?.display_name || acc?.name || person;
       const avSrc = b?.avatar || acc?.avatar || null;
       const av = !avSrc
         ? `<span class="bl-avatar bl-letter" aria-hidden="true">${L.esc(Array.from(name || '?')[0])}</span>`
         : L.bloggerAvatar(avSrc);
-      const bio = acc?.bio ? `<p class="bl-bio">${L.esc(acc.bio)}</p>` : '';
+      const bio = acc?.bio || b?.bio ? `<p class="bl-bio">${L.esc(acc?.bio || b?.bio)}</p>` : '';
       profile.dataset.avTone = L.avatarTone(name);
       profile.innerHTML = `<button type="button" class="icon-btn" data-bl-back aria-label="返回博主列表">${L.icon('back')}</button>${av}<div class="bl-profile-info"><h2>${L.esc(name)}</h2><div class="meta">${L.esc(L.bloggerPlatformLabel(p.id, p.name))}</div>${bio}</div>`;
     } else profile.innerHTML = '';
@@ -2544,7 +2789,11 @@
         page.pages < n || !Array.isArray(page.items) || page.items.some(it => !Number.isSafeInteger(it?.feed_order) || it.feed_order < 0)) throw new Error('Invalid blogger page');
     stream.page = n;
     stream.pages = page.pages;
-    stream.queue = page.items.filter(it => it.id && it.blogger?.platform === stream.plat && (!handle || it.blogger.handle === handle));
+    stream.queue = page.items.filter(it =>
+      it.id
+      && (stream.plat === 'rhythm-read' || it.blogger?.platform === stream.plat)
+      && (!handle || it.blogger.handle === handle)
+    );
   }
   async function loadSeg(feed) {
     if (!feed || feed.loading || feed.stale || blRequest || blFailure) return;
@@ -3058,7 +3307,7 @@
     const name = it.source_name || '';
     const chLabel = L.channelName(it.channel);
     const stats = L.readingStats(it, d);
-    const tmParts = [chLabel, L.fmtFull(it.published_at), stats.text].filter(Boolean);
+    const tmParts = [chLabel, L.fmtItemFullTime(it), stats.text].filter(Boolean);
     return `<div class="d-meta" data-av-tone="${L.sourceTone(it)}"><span class="av letter">${L.esc(Array.from(name || '?')[0])}</span><div class="d-who"><div class="nm">${L.esc(name)}</div><div class="tm">${L.esc(tmParts.join(' · '))}</div></div>${it.highlight ? '<span class="mt-badge hlb">今日重点</span>' : ''}</div>`;
   }
   function paras(text, opts = {}) {
@@ -4010,7 +4259,7 @@
     if (navList.isCurrent && !navList.isCurrent()) { renderNav(); return false; }
     const at = navList.ids.indexOf(articleId), to = navList.ids[at + dir];
     if (at < 0 || !to) { toast(dir > 0 ? '已经是这个列表的最后一条。' : '已经是这个列表的第一条。'); return false; }
-    await openItem(to, {replace: true, keepNav: true, fromStep: true});
+    await openItem(to, {replace: true, keepNav: true, fromStep: true, fromRound: artFromRound});
     return true;
   }
   // 作废令牌：每次打开详情、关闭详情（返回按钮、右滑、切页）、来源状态、搜索、浏览器前进后退都递增；
@@ -4082,11 +4331,23 @@
     const myNav = ++navSeq;
     searchOpenSeq = opts.fromSearch ? seq : null;
     // 进入 await 之前先记下返回位置：调用方（如搜索）可能紧接着就把自己的层收起来
-    const ret = !opts.fromPop && !(articleOpen && articleId === id) ? (articleOpen ? returnState : captureScroll(opts.briefCard)) : null;
+    const prevStackFrame = opts.pushReturnStack && articleOpen && articleId
+      ? {
+        id: articleId,
+        scrollTop: $('#articleBody')?.scrollTop || 0,
+        cmExpanded: Boolean($('#artCrossMentions [data-cm-panel]') && !$('#artCrossMentions [data-cm-panel]').hidden),
+        navList,
+        fromRound: artFromRound,
+        returnState,
+      }
+      : null;
+    const ret = !opts.fromPop && !opts.fromStackPop && !opts.pushReturnStack && !(articleOpen && articleId === id)
+      ? (articleOpen ? returnState : captureScroll(opts.briefCard))
+      : null;
     const epoch = dataEpoch;
     const proof = meta?.legacy_bbc;
     const legacy = opts.deepLink && legacyBbcIds.has(id) && proof?.decisions && Object.prototype.hasOwnProperty.call(proof.decisions, id);
-    const resolved = legacy ? await resolveLegacyBbc(id, proof) : {item: await findItem(id)};
+    const resolved = legacy ? await resolveLegacyBbc(id, proof) : await findItemDetailed(id);
     if (searchOpenSeq === seq) searchOpenSeq = null;
     if (legacy) {
       const current = meta?.legacy_bbc;
@@ -4103,6 +4364,16 @@
     }
     const it = resolved.item;
     if (!it && resolved.original && !opts.refreshing) { location.replace(resolved.original); return; }
+    if (!it && resolved.status === 'network_error') {
+      if (opts.fromPop || opts.replaceHash) {
+        if (articleOpen) closeArticle({fromPop: true});
+        if (L.parseItemHash(location.hash) || (history.state && history.state.article)) {
+          history.replaceState({home: true}, '', location.pathname + location.search);
+        }
+      }
+      if (!opts.silentMissing) toast('暂时没连上 · 重试');
+      return opts.detailed ? {ok: false, state: 'network_error', item: null} : false;
+    }
     if (!it || L.display(it).held) {
       if (opts.fromPop || opts.replaceHash) {
         if (articleOpen) closeArticle({fromPop: true});
@@ -4110,16 +4381,23 @@
           history.replaceState({home: true}, '', location.pathname + location.search);
         }
       }
-      if (!opts.silentMissing) toast('这条已经不在最近一次发布的数据里了。');
-      return false;
+      if (!opts.silentMissing) toast('本期已下架 · 打开原文');
+      return opts.detailed ? {ok: false, state: 'off_shelf', item: null} : false;
     }
+    if (prevStackFrame) articleStack.push(prevStackFrame);
+    else if (!opts.fromPop && !opts.fromStackPop && !opts.fromStep && !opts.keepNav) articleStack.length = 0;
     if (!opts.keepNav && !opts.fromPop) navList = opts.searchNav || (opts.list ? {ids: opts.list} : null);
     if (ret) returnState = ret;
+    artFromRound = Boolean(opts.fromRound);
     $('#search-panel').classList.remove('on');
-    const backToTelegram = !ret?.search && it.blogger?.platform === 'telegram' && currentView() === 'blogger' && plat === 'telegram';
-    $('#btnBack').setAttribute('aria-label', backToTelegram ? '返回电报' : '返回');
+    const backToPrevArticle = articleStack.length > 0;
+    const backToTelegram = !backToPrevArticle && !ret?.search && it.blogger?.platform === 'telegram' && currentView() === 'blogger' && plat === 'telegram';
+    $('#btnBack').setAttribute('aria-label', backToPrevArticle ? '返回原文' : (backToTelegram ? '返回电报' : '返回'));
     const tgBack = $('#tgBackText');
-    if (tgBack) tgBack.hidden = !backToTelegram;
+    if (tgBack) {
+      tgBack.textContent = backToPrevArticle ? '返回原文' : '返回电报';
+      tgBack.hidden = !(backToPrevArticle || backToTelegram);
+    }
     $('#articleTitle').textContent = it.kind === 'post' ? ((it.blogger && it.blogger.display_name) || '帖子') : (L.display(it).title || '正文');
     // 顶栏中间写来源名 / 频道名；只显示原网页直达，无站内原文时不摆假切换钮
     $('#artCh').textContent = it.kind === 'post' ? (it.blogger?.display_name || L.bloggerPlatformLabel(it.blogger?.platform, platOf(it.blogger?.platform)?.name || '') || '') : (it.source_name || L.channelName(it.channel));
@@ -4140,6 +4418,7 @@
     if (articleOpen && articleId) flushArticleReadPos({captureIfMoved: true, clearActive: true});
     resetArticleOrigState();
     body.innerHTML = articleHTML(it);
+    body.insertAdjacentHTML('beforeend', '<section class="art-cross-mentions" id="artCrossMentions" data-cross-mentions hidden></section>');
     const slot = body.querySelector('[data-fav-slot]');
     if (slot) attachFav(slot, it);
     const av = $('#articleView');
@@ -4151,21 +4430,73 @@
     articleOpen = true; articleId = id; artItem = it; articleGen++;
     initArticleToc(body);
     bindArticleBrokenImages(body, it, articleGen);
-    initArticleReadPos(body, id, {fromStep: Boolean(opts.fromStep)});
+    if (typeof opts.restoreScrollTop === 'number' && Number.isFinite(opts.restoreScrollTop)) {
+      const targetTop = Math.max(0, Math.round(opts.restoreScrollTop));
+      readPosState.activeId = id;
+      readPosState.restoredGuardTop = targetTop;
+      body.scrollTop = targetTop;
+      $('#artBar').classList.toggle('solid', targetTop > 60);
+      requestAnimationFrame(() => {
+        if (articleOpen && articleId === id) {
+          body.scrollTop = targetTop;
+          $('#artBar').classList.toggle('solid', targetTop > 60);
+        }
+      });
+    } else {
+      initArticleReadPos(body, id, {fromStep: Boolean(opts.fromStep)});
+    }
     const n = cmtCount(it);
     const cmtBtn = $('#dCmt');
     if (cmtBtn) cmtBtn.hidden = !hasComments(it);
     $('#dCmtN').textContent = n ? L.fmtN(n) : '评论';
-    syncArtFav(); syncSelectedRow(id); setRead(id);
+    syncArtFav(); syncSelectedRow(id);
+    // v4 L3：从「本轮导读」进入仅记录本轮已读并淡化，绝不污染主长流已读集合
+    if (artFromRound && window.RebangRoundGuide && roundDoc) {
+      window.RebangRoundGuide.markRoundItemRead(roundDoc, id);
+      renderReaderGuide();
+      syncSwissBriefCard();
+    } else {
+      setRead(id);
+    }
     if (L.isVideoPost(it)) markVideoWatched(id, 100);
     if (!opts.refreshing) saveRecentItem(it);
     renderNav();
+    mountArticleCrossMentions(it, articleGen, {
+      expanded: Boolean(opts.expandCrossMentions),
+      restoreScrollTop: typeof opts.restoreScrollTop === 'number' ? opts.restoreScrollTop : null,
+    });
     queueNextFirstImagePrefetch(body, articleGen);
-    if (opts.replaceHash || (history.state && history.state.article && (opts.replace || history.state.article === id))) history.replaceState({article: id}, '', L.itemHash(id));
-    else if (!opts.fromPop) history.pushState({article: id}, '', L.itemHash(id));
-    return true;
+    const histState = {article: id, stackDepth: articleStack.length};
+    if (opts.replaceHash || (history.state && history.state.article && (opts.replace || history.state.article === id))) history.replaceState(histState, '', L.itemHash(id));
+    else if (!opts.fromPop) history.pushState(histState, '', L.itemHash(id));
+    return opts.detailed
+      ? {ok: true, state: L.isPreviewOnlyPost && L.isPreviewOnlyPost(it) ? 'preview_only' : 'in_site', item: it}
+      : true;
   }
   function closeArticle(opts = {}) {
+    if (!opts.clearStack && !opts.fromPop && articleOpen && articleStack.length > 0) {
+      const prev = articleStack.pop();
+      if (history.state && history.state.stackDepth > 0) {
+        pendingStackPop = prev;
+        history.back();
+        return;
+      }
+      navList = prev.navList;
+      returnState = prev.returnState;
+      openItem(prev.id, {
+        fromPop: true,
+        fromStackPop: true,
+        restoreScrollTop: prev.scrollTop,
+        expandCrossMentions: prev.cmExpanded,
+        fromRound: prev.fromRound,
+        keepNav: true,
+      });
+      history.replaceState({article: prev.id, stackDepth: articleStack.length}, '', L.itemHash(prev.id));
+      return;
+    }
+    articleStack.length = 0;
+    pendingStackPop = null;
+    artFromRound = false;
     openSeq++; navSeq++;               // 离开详情：在途的打开（如「下一条」、慢深链）一律作废
     if (!articleOpen) {
       if (pendingBriefBack) return;
@@ -4346,11 +4677,40 @@
   window.addEventListener('popstate', e => {
     const briefBack = pendingBriefBack;
     pendingBriefBack = null;
+    const stackPop = pendingStackPop;
+    pendingStackPop = null;
     openSeq++; navSeq++;               // 浏览器前进/后退：先作废在途的详情打开；要打开详情的分支下面会重新开
     const panel = panelOfHash(location.hash);
     if (panel) { openPanel(panel, true); return; }
     if ($('#healthView').open) closePanel();
     const st = e.state || {};
+    if (stackPop && (!st.article || st.article === stackPop.id)) {
+      navList = stackPop.navList;
+      returnState = stackPop.returnState;
+      openItem(stackPop.id, {
+        fromPop: true,
+        fromStackPop: true,
+        restoreScrollTop: stackPop.scrollTop,
+        expandCrossMentions: stackPop.cmExpanded,
+        fromRound: stackPop.fromRound,
+        keepNav: true,
+      });
+      return;
+    }
+    if (st.article && articleStack.length > 0 && articleStack[articleStack.length - 1].id === st.article) {
+      const prev = articleStack.pop();
+      navList = prev.navList;
+      returnState = prev.returnState;
+      openItem(prev.id, {
+        fromPop: true,
+        fromStackPop: true,
+        restoreScrollTop: prev.scrollTop,
+        expandCrossMentions: prev.cmExpanded,
+        fromRound: prev.fromRound,
+        keepNav: true,
+      });
+      return;
+    }
     const briefRoute = parseBriefHash(location.hash);
     const hashId = !e.state ? L.parseItemHash(location.hash) : null;
     if (st.article) openItem(st.article, {fromPop: true, deepLink: L.parseItemHash(location.hash) === st.article});
@@ -4385,6 +4745,8 @@
   async function installFreshPublication(fresh, {changed = true, idxSlug = channels()[curCh]?.slug, keepGroup = false} = {}) {
     const epoch = ++dataEpoch;
     openSeq++; origLoadSeq++; origInFlight = null; abortPendingFinds();
+    articleStack.length = 0; pendingStackPop = null; artFromRound = false;
+    roundDoc = null; crossMentionsDoc = null; crossMentionsReq = null;
     items.clear(); idIndex = null; bloggers = null; bloggerFeeds.clear(); blFeed = null; blObs?.disconnect();
     blRequest = blVersion = blFailure = null; blFresh = blRecoveryUsed = false;
     $('#blRows').replaceChildren(); $('#blProfile').hidden = true; $('#blFoot').replaceChildren(); syncBloggerTopBar();
@@ -5530,6 +5892,10 @@
     });
     const btnStart = $('#btnStartReading');
     if (btnStart) btnStart.addEventListener('click', () => {
+      if ($('#readerGuideList')?.dataset.guideSource === 'round') {
+        const unreadRow = $('#readerGuideList [data-round-id]:not(.is-round-read)') || $('#readerGuideList [data-round-id]');
+        if (unreadRow) { unreadRow.click(); return; }
+      }
       const firstRow = $('.view.on [data-id]:not([hidden])');
       if (firstRow) { openItem(firstRow.dataset.id, {list: listContext(firstRow)}); return; }
       const viewList = currentViewItems();
@@ -5544,15 +5910,23 @@
     });
     const guideListEl = $('#readerGuideList');
     if (guideListEl) guideListEl.addEventListener('click', async e => {
+      const goBtn = e.target.closest('[data-round-go]');
+      if (goBtn) {
+        const targetView = goBtn.dataset.roundGo;
+        if (targetView === 'blogger') showView('blogger');
+        else showView('channels');
+        return;
+      }
       const row = e.target.closest('[data-guide-id]');
       if (!row) return;
       const id = row.dataset.guideId;
+      const isRound = Boolean(row.dataset.roundId);
       const fallbackUrl = L.safeHttpUrl(row.dataset.guideUrl);
       const guideIds = $$('#readerGuideList [data-guide-id]').map(b => b.dataset.guideId).filter(Boolean);
-      const opened = await openItem(id, {list: guideIds.length > 1 ? guideIds : null, silentMissing: Boolean(fallbackUrl)});
+      const opened = await openItem(id, {list: guideIds.length > 1 ? guideIds : null, fromRound: isRound, silentMissing: Boolean(fallbackUrl)});
       if (!opened && fallbackUrl) {
         window.open(fallbackUrl, '_blank', 'noopener,noreferrer');
-        toast('已超过当前站内期次，为你打开原文链接。');
+        toast('本期已下架 · 打开原文');
       }
     });
     const aaPop = $('#aaPopover');
