@@ -482,6 +482,8 @@ def test_brief_gateway_success_no_thinking_and_daily_lock(tmp_path, monkeypatch,
         assert rec['path'] == '/v1/chat/completions'
         assert rec['authorization'] == f'Bearer {gw_token}'
         assert rec['body']['model'] == '3.8-flash'
+        assert rec['body']['max_tokens'] == brief_gen.GATEWAY_BRIEF_MAX_TOKENS == 8192
+        assert rec['body']['reasoning_effort'] == 'low'
         assert 'thinking' not in rec['body']
         payload = json.loads(rec['body']['messages'][1]['content'])
         content = json.dumps(_valid_mock_reply(payload), ensure_ascii=False)
@@ -1225,5 +1227,136 @@ def test_b3_deeply_nested_json_error_body_does_not_block_fallback(
     assert len(ds_brief_calls) == 1
     assert (archive_dir / '2026-12-07.json').is_file()
     capsys.readouterr()
+
+
+def test_brief_gateway_finish_length_fallback_and_failure_observability(tmp_path, monkeypatch, capsys):
+    """回归测试：3.8-flash 网关发 reasoning_effort=low + max_tokens=8192；若仍 finish length，
+    有 DeepSeek key 自动回退成功，无 key 或其他网关错误须如实记录 provider/model/usage 且零密钥回显。
+    """
+    gw_token = 'gw-finish-length-secret-999'
+    ds_key = 'sk-finish-length-ds-secret-999'
+    usage_secret = 'RAW_SECRET_IN_USAGE_MUST_NOT_ECHO'
+    in_dir = tmp_path / 'in'
+    _write_synthetic_inputs(in_dir)
+
+    def handle_finish_length(rec):
+        assert rec['body']['model'] == '3.8-flash'
+        assert rec['body']['max_tokens'] == 8192
+        assert rec['body']['reasoning_effort'] == 'low'
+        assert 'thinking' not in rec['body']
+        return 200, {}, {
+            'choices': [{'finish_reason': 'length', 'message': {'content': '{"short_lead":"截断'}}],
+            'usage': {
+                'prompt_tokens': 10200,
+                'completion_tokens': 4096,
+                'completion_tokens_details': {'reasoning_tokens': 3200},
+                'debug_echo': usage_secret,
+            },
+        }
+
+    # Case 1: with DeepSeek key -> gateway finish_reason=length triggers DeepSeek fallback and writes archive.
+    arch1, state1, log1 = tmp_path / 'arch1', tmp_path / 'state1', tmp_path / 'brief1.jsonl'
+    ds_calls = []
+
+    def fake_ds_open(req, timeout):
+        body = json.loads(req.data.decode('utf-8'))
+        ds_calls.append(body)
+        assert body['model'] == 'deepseek-flash'
+        assert body['thinking'] == {'type': 'disabled'}
+        payload = json.loads(body['messages'][1]['content'])
+        content = json.dumps(_valid_mock_reply(payload), ensure_ascii=False)
+        return io.BytesIO(json.dumps({
+            'choices': [{'finish_reason': 'stop', 'message': {'content': content}}],
+            'usage': {'prompt_tokens': 410, 'completion_tokens': 290},
+        }).encode('utf-8'))
+
+    monkeypatch.setattr(brief_gen.OPENER, 'open', fake_ds_open)
+    with _LoopbackGatewayServer(handle_finish_length) as srv:
+        res1 = brief_gen.generate_brief(
+            in_dir=in_dir,
+            archive_dir=arch1,
+            state_dir=state1,
+            log_path=log1,
+            now=NOW,
+            env={
+                'REBANG_AI_GATEWAY_URL': srv.base_url,
+                'REBANG_AI_GATEWAY_TOKEN': gw_token,
+                'REBANG_TRANSLATE_API_KEY': ds_key,
+            },
+            allow_loopback=True,
+        )
+
+    assert res1['status'] == 'ok'
+    assert res1['provider'] == 'deepseek-fallback'
+    assert res1['model'] == 'deepseek-flash'
+    assert res1['gateway_model'] == '3.8-flash'
+    assert res1['gateway_fallback']['reason'] == 'finish_length'
+    assert res1['gateway_fallback']['http_status'] == 200
+    assert len(ds_calls) == 1
+    assert (arch1 / '2026-12-07.json').is_file()
+    cap1 = capsys.readouterr()
+    for blob in (cap1.out, cap1.err, log1.read_text(encoding='utf-8')):
+        assert gw_token not in blob
+        assert ds_key not in blob
+        assert usage_secret not in blob
+
+    # Case 2: without DeepSeek key -> degrades cleanly with accurate gateway model/provider and sanitized usage.
+    arch2, state2, log2 = tmp_path / 'arch2', tmp_path / 'state2', tmp_path / 'brief2.jsonl'
+    with _LoopbackGatewayServer(handle_finish_length) as srv2:
+        res2 = brief_gen.generate_brief(
+            in_dir=in_dir,
+            archive_dir=arch2,
+            state_dir=state2,
+            log_path=log2,
+            now=NOW,
+            env={
+                'REBANG_AI_GATEWAY_URL': srv2.base_url,
+                'REBANG_AI_GATEWAY_TOKEN': gw_token,
+            },
+            allow_loopback=True,
+        )
+
+    assert res2['status'] == 'degraded'
+    assert res2['reason'] == 'finish length'
+    assert res2['provider'] == 'ai-gateway'
+    assert res2['model'] == '3.8-flash'
+    assert res2['usage'] == {'prompt_tokens': 10200, 'completion_tokens': 4096, 'reasoning_tokens': 3200}
+    assert res2['gateway_fallback']['fallback_available'] is False
+    cap2 = capsys.readouterr()
+    for blob in (cap2.out, cap2.err, log2.read_text(encoding='utf-8')):
+        assert gw_token not in blob
+        assert usage_secret not in blob
+
+    # Case 3: non-fallback gateway error (content_filter) still logs accurate provider/model/usage (not deepseek-flash).
+    arch3, state3, log3 = tmp_path / 'arch3', tmp_path / 'state3', tmp_path / 'brief3.jsonl'
+
+    def handle_content_filter(rec):
+        return 200, {}, {
+            'choices': [{'finish_reason': 'content_filter', 'message': {'content': ''}}],
+            'usage': {'prompt_tokens': 9000, 'completion_tokens': 12},
+        }
+
+    with _LoopbackGatewayServer(handle_content_filter) as srv3:
+        res3 = brief_gen.generate_brief(
+            in_dir=in_dir,
+            archive_dir=arch3,
+            state_dir=state3,
+            log_path=log3,
+            now=NOW,
+            env={
+                'REBANG_AI_GATEWAY_URL': srv3.base_url,
+                'REBANG_AI_GATEWAY_TOKEN': gw_token,
+                'REBANG_TRANSLATE_API_KEY': ds_key,
+            },
+            allow_loopback=True,
+        )
+
+    assert res3['status'] == 'degraded'
+    assert res3['reason'] == 'finish content_filter'
+    assert res3['provider'] == 'ai-gateway'
+    assert res3['model'] == '3.8-flash'
+    assert res3['usage'] == {'prompt_tokens': 9000, 'completion_tokens': 12}
+    capsys.readouterr()
+
 
 

@@ -62,6 +62,8 @@ DEFAULT_MIN_HOUR = 6
 DEFAULT_TIMEOUT = 45
 MIN_TIMEOUT = 5
 MAX_TIMEOUT = 120
+GATEWAY_BRIEF_MAX_TOKENS = 8192
+GATEWAY_BRIEF_REASONING_EFFORT = 'low'
 KEEP_DAYS = 7
 STATE_KEEP_DAYS = 14
 MAX_BLOGGER_CANDIDATES = 40
@@ -144,18 +146,29 @@ SYSTEM_PROMPT = (
 class BriefError(RuntimeError):
     """简报生成过程中的受控错误（信息严禁包含密钥）。"""
 
+    def __init__(self, message: str, *, usage: dict[str, Any] | None = None) -> None:
+        super().__init__(message)
+        self.usage = sanitize_usage(usage) if usage else {}
+
 
 class BriefValidationError(BriefError):
     """模型输出或归档文档未通过结构、引用或中文门槛校验。"""
 
 
 class _BriefGatewayFallback(Exception):
-    """内部信号：网关返回 429/5xx 或网络/超时错误，应自动回退 DeepSeek 官方调用。"""
+    """内部信号：网关返回 429/5xx、网络/超时或长度截断，应自动回退 DeepSeek 官方调用。"""
 
-    def __init__(self, decision: GatewayFallbackDecision, error_text: str) -> None:
+    def __init__(
+        self,
+        decision: GatewayFallbackDecision,
+        error_text: str,
+        *,
+        usage: dict[str, Any] | None = None,
+    ) -> None:
         super().__init__(error_text)
         self.decision = decision
         self.error_text = error_text
+        self.usage = sanitize_usage(usage) if usage else {}
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -682,13 +695,16 @@ def _parse_brief_chat_reply(reply: Any) -> tuple[dict[str, Any], dict[str, Any]]
         choice = reply['choices'][0]
         finish = choice.get('finish_reason')
         if finish not in (None, 'stop'):
-            raise BriefError(f'finish {sanitize_finish_reason(finish)}')
+            raise BriefError(f'finish {sanitize_finish_reason(finish)}', usage=usage)
         content = choice['message'].get('content')
     except BriefError:
         raise
     except Exception as exc:  # noqa: BLE001
-        raise BriefError(f'bad reply {type(exc).__name__}') from None
-    return _extract_json_object(content), usage
+        raise BriefError(f'bad reply {type(exc).__name__}', usage=usage) from None
+    try:
+        return _extract_json_object(content), usage
+    except BriefValidationError as exc:
+        raise BriefValidationError(str(exc), usage=usage) from None
 
 
 def call_deepseek_flash(
@@ -767,8 +783,9 @@ def call_gateway_brief(
             {'role': 'user', 'content': json.dumps(payload, ensure_ascii=False)},
         ],
         'response_format': {'type': 'json_object'},
+        'reasoning_effort': GATEWAY_BRIEF_REASONING_EFFORT,
         'temperature': 0.2,
-        'max_tokens': 4096,
+        'max_tokens': GATEWAY_BRIEF_MAX_TOKENS,
         'stream': False,
     })
     req = urllib.request.Request(
@@ -803,7 +820,17 @@ def call_gateway_brief(
         reply = json.loads(raw_bytes.decode('utf-8'))
     except Exception as exc:  # noqa: BLE001
         raise BriefError(f'bad reply {type(exc).__name__}') from None
-    return _parse_brief_chat_reply(reply)
+    try:
+        return _parse_brief_chat_reply(reply)
+    except BriefError as exc:
+        if str(exc) == 'finish length':
+            decision = GatewayFallbackDecision(
+                should_fallback=True,
+                reason='finish_length',
+                http_status=200,
+            )
+            raise _BriefGatewayFallback(decision, 'finish length', usage=exc.usage) from None
+        raise
 
 
 def validate_model_output(
@@ -1375,10 +1402,10 @@ def generate_brief(
             if caller is not None:
                 raw_reply, usage = caller(payload, max(MIN_TIMEOUT, min(MAX_TIMEOUT, int(timeout))))
             elif gw_config is not None:
+                used_model = gw_config.model
+                provider_extra = {'model': gw_config.model, 'provider': 'ai-gateway'}
                 try:
                     raw_reply, usage = call_gateway_brief(payload, config=gw_config, timeout=timeout)
-                    used_model = gw_config.model
-                    provider_extra = {'model': gw_config.model, 'provider': 'ai-gateway'}
                 except _BriefGatewayFallback as fb:
                     fallback_event = format_fallback_event(
                         component='brief',
@@ -1394,15 +1421,15 @@ def generate_brief(
                             'provider': 'ai-gateway',
                             'gateway_fallback': fallback_event,
                         }
-                        raise BriefError(fb.error_text) from None
+                        raise BriefError(fb.error_text, usage=fb.usage) from None
                     provider_extra = {
                         'model': model,
                         'provider': 'deepseek-fallback',
                         'gateway_model': gw_config.model,
                         'gateway_fallback': fallback_event,
                     }
-                    raw_reply, usage = call_deepseek_flash(payload, url=url, model=model, api_key=api_key, timeout=timeout)
                     used_model = model
+                    raw_reply, usage = call_deepseek_flash(payload, url=url, model=model, api_key=api_key, timeout=timeout)
             else:
                 raw_reply, usage = call_deepseek_flash(payload, url=url, model=model, api_key=api_key, timeout=timeout)
             doc = validate_model_output(
@@ -1443,6 +1470,8 @@ def generate_brief(
                 **cand_stats,
             )
         except Exception as exc:  # noqa: BLE001
+            if not usage and isinstance(exc, BriefError) and exc.usage:
+                usage = exc.usage
             reason = str(exc) if isinstance(exc, BriefError) else f'{type(exc).__name__}'
             _update_daily_state(
                 state_path,

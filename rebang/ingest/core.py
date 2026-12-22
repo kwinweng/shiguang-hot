@@ -712,37 +712,73 @@ NEW_ADAPTER_BUDGET_SECONDS = 120.0
 LEGACY_ADAPTERS = frozenset(('rss_atom', 'github_trending'))
 
 
-def _make_restricted_fetcher(http_get, restricted_http_get, now, *, budget_check=None,
+def _fetch_restricted_once_retry(call, *, sleep, budget_check=None, deadline=None, monotonic=time.monotonic):
+    """对受限 HTTPS 适配器瞬时网络/超时错误最多重试 1 次，严格遵守剩余预算与非瞬时错误不重试。"""
+    try:
+        return call()
+    except BudgetExhausted:
+        raise
+    except Exception as ex:
+        if not _is_transient_remote_error(ex):
+            raise
+        if deadline is not None:
+            rem = float(deadline) - monotonic()
+            if rem <= 0.0:
+                raise BudgetExhausted() from None
+            if rem <= RETRY_BACKOFF_SECONDS:
+                raise
+        elif budget_check is not None:
+            rem = float(budget_check())
+            if rem <= RETRY_BACKOFF_SECONDS:
+                raise
+        sleep(RETRY_BACKOFF_SECONDS)
+        if budget_check is not None:
+            budget_check()
+        return call()
+
+
+def _make_restricted_fetcher(http_get, restricted_http_get, now, *, sleep=time.sleep, budget_check=None,
                              deadline=None, monotonic=time.monotonic):
     from shiguang.ingest import http
 
     if restricted_http_get is not None:
-        if budget_check is None:
-            return restricted_http_get
-        def _budgeted_custom_restricted(url, *, allowed_hosts=None, max_bytes=http.DEFAULT_MAX_PAGE_BYTES):
-            budget_check()
-            return restricted_http_get(url, allowed_hosts=allowed_hosts, max_bytes=max_bytes)
-        return _budgeted_custom_restricted
+        def _custom_restricted(url, *, allowed_hosts=None, max_bytes=http.DEFAULT_MAX_PAGE_BYTES):
+            def _once():
+                if budget_check is not None:
+                    budget_check()
+                return restricted_http_get(url, allowed_hosts=allowed_hosts, max_bytes=max_bytes)
+            return _fetch_restricted_once_retry(
+                _once, sleep=sleep, budget_check=budget_check, deadline=deadline, monotonic=monotonic,
+            )
+        return _custom_restricted
     if http_get is default_http_get:
         def _default_fetch(url, *, allowed_hosts=None, max_bytes=http.DEFAULT_MAX_PAGE_BYTES):
-            timeout = http.DEFAULT_TIMEOUT_SECONDS
-            if budget_check is not None:
-                rem = budget_check()
-                timeout = min(timeout, float(rem))
-            return default_restricted_http_get(
-                url, now, allowed_hosts=allowed_hosts, max_bytes=max_bytes, timeout=timeout,
-                deadline=deadline, monotonic=monotonic,
+            def _once():
+                timeout = http.DEFAULT_TIMEOUT_SECONDS
+                if budget_check is not None:
+                    rem = budget_check()
+                    timeout = min(timeout, float(rem))
+                return default_restricted_http_get(
+                    url, now, allowed_hosts=allowed_hosts, max_bytes=max_bytes, timeout=timeout,
+                    deadline=deadline, monotonic=monotonic,
+                )
+            return _fetch_restricted_once_retry(
+                _once, sleep=sleep, budget_check=budget_check, deadline=deadline, monotonic=monotonic,
             )
         return _default_fetch
 
     def _wrapped_custom(url, *, allowed_hosts=None, max_bytes=http.DEFAULT_MAX_PAGE_BYTES):
-        if budget_check is not None:
-            budget_check()
-        http.validate_public_https_url(url, allowed_hosts=allowed_hosts)
-        raw = http_get(url, now)
-        if isinstance(raw, (bytes, bytearray)) and len(raw) > max_bytes:
-            raise http.FetchFailure('response_too_large')
-        return raw
+        def _once():
+            if budget_check is not None:
+                budget_check()
+            http.validate_public_https_url(url, allowed_hosts=allowed_hosts)
+            raw = http_get(url, now)
+            if isinstance(raw, (bytes, bytearray)) and len(raw) > max_bytes:
+                raise http.FetchFailure('response_too_large')
+            return raw
+        return _fetch_restricted_once_retry(
+            _once, sleep=sleep, budget_check=budget_check, deadline=deadline, monotonic=monotonic,
+        )
     return _wrapped_custom
 
 
@@ -829,6 +865,7 @@ def remote_items(sources, now, floor, *, fetch, cache, http_get, sleep=time.slee
                     http_get,
                     restricted_http_get,
                     now,
+                    sleep=sleep,
                     budget_check=budget_check,
                     deadline=source_deadline,
                     monotonic=monotonic,
