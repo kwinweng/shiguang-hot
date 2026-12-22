@@ -1,0 +1,1530 @@
+{
+  "schema": "rebang.v4-fixture/1",
+  "fixture_id": "F8",
+  "target_lane": "L4-Audit",
+  "description": "0-Token 源价值月度审计 30 天脱敏合成样本：覆盖 T1（稳健日更 + curated 低频精品）、T2（断更 >7 天预警与偶发故障）、T3（零产出/长期失效候选下架）与已停用源隔离，零改配置。",
+  "as_of": "2026-12-22T10:00:00+08:00",
+  "window_days": 30,
+  "stale_alert_days": 7,
+  "mutates_config": false,
+  "source_metadata": {
+    "bbc-zh": {
+      "channel": "current",
+      "curated": false,
+      "enabled": true
+    },
+    "wallstreetcn": {
+      "channel": "finance",
+      "curated": false,
+      "enabled": true
+    },
+    "of-dollars-and-data": {
+      "channel": "finance",
+      "curated": true,
+      "enabled": true
+    },
+    "propublica": {
+      "channel": "current",
+      "curated": false,
+      "enabled": true
+    },
+    "rest-of-world": {
+      "channel": "current",
+      "curated": false,
+      "enabled": true
+    },
+    "apricitas": {
+      "channel": "finance",
+      "curated": false,
+      "enabled": true
+    },
+    "chattymoney": {
+      "channel": "finance",
+      "curated": false,
+      "enabled": true
+    },
+    "guardian-world": {
+      "channel": "current",
+      "curated": false,
+      "enabled": false
+    }
+  },
+  "health_snapshot": {
+    "schema": "rebang.source-health/1",
+    "generated_at": "2026-12-22T10:00:00+08:00",
+    "sources": [
+      {
+        "id": "bbc-zh",
+        "name": "BBC 中文",
+        "group": "时事",
+        "status": "ok",
+        "last_ok_at": "2026-12-22T09:00:00+08:00",
+        "count": 56,
+        "run_count": 4,
+        "reason": null,
+        "issue_since": null
+      },
+      {
+        "id": "wallstreetcn",
+        "name": "华尔街见闻",
+        "group": "财经",
+        "status": "ok",
+        "last_ok_at": "2026-12-22T09:30:00+08:00",
+        "count": 252,
+        "run_count": 18,
+        "reason": null,
+        "issue_since": null
+      },
+      {
+        "id": "of-dollars-and-data",
+        "name": "Of Dollars And Data",
+        "group": "财经",
+        "status": "ok",
+        "last_ok_at": "2026-12-17T10:00:00+08:00",
+        "count": 1,
+        "run_count": 0,
+        "reason": null,
+        "issue_since": null
+      },
+      {
+        "id": "propublica",
+        "name": "ProPublica",
+        "group": "时事",
+        "status": "stale",
+        "last_ok_at": "2026-12-12T10:00:00+08:00",
+        "count": 1,
+        "run_count": 0,
+        "reason": "网络请求超时",
+        "issue_since": "2026-12-13T10:00:00+08:00"
+      },
+      {
+        "id": "rest-of-world",
+        "name": "Rest of World",
+        "group": "时事",
+        "status": "failed",
+        "last_ok_at": "2026-12-18T10:00:00+08:00",
+        "count": 2,
+        "run_count": 0,
+        "reason": "来源服务暂时不可用",
+        "issue_since": "2026-12-20T10:00:00+08:00"
+      },
+      {
+        "id": "apricitas",
+        "name": "Apricitas Economics",
+        "group": "财经",
+        "status": "failed",
+        "last_ok_at": null,
+        "count": 0,
+        "run_count": 0,
+        "reason": "来源拒绝访问",
+        "issue_since": "2026-11-22T10:00:00+08:00"
+      },
+      {
+        "id": "chattymoney",
+        "name": "ChattyMoney",
+        "group": "财经",
+        "status": "stale",
+        "last_ok_at": "2026-12-01T10:00:00+08:00",
+        "count": 0,
+        "run_count": 0,
+        "reason": "来源内容无法解析",
+        "issue_since": "2026-12-02T10:00:00+08:00"
+      },
+      {
+        "id": "guardian-world",
+        "name": "卫报 World",
+        "group": "时事",
+        "status": "disabled",
+        "last_ok_at": null,
+        "count": 0,
+        "run_count": null,
+        "reason": null,
+        "issue_since": null
+      }
+    ]
+  },
+  "daily_archive_stats": [
+    {
+      "date": "2026-11-23",
+      "sources": {
+        "bbc-zh": {
+          "published": 4,
+          "chinese_ok": 4,
+          "errors": 0
+        },
+        "wallstreetcn": {
+          "published": 18,
+          "chinese_ok": 18,
+          "errors": 0
+        },
+        "of-dollars-and-data": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "propublica": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "rest-of-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "apricitas": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "chattymoney": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "guardian-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        }
+      }
+    },
+    {
+      "date": "2026-11-24",
+      "sources": {
+        "bbc-zh": {
+          "published": 4,
+          "chinese_ok": 4,
+          "errors": 0
+        },
+        "wallstreetcn": {
+          "published": 18,
+          "chinese_ok": 18,
+          "errors": 0
+        },
+        "of-dollars-and-data": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "propublica": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "rest-of-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "apricitas": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "chattymoney": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "guardian-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        }
+      }
+    },
+    {
+      "date": "2026-11-25",
+      "sources": {
+        "bbc-zh": {
+          "published": 4,
+          "chinese_ok": 4,
+          "errors": 0
+        },
+        "wallstreetcn": {
+          "published": 18,
+          "chinese_ok": 18,
+          "errors": 0
+        },
+        "of-dollars-and-data": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "propublica": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "rest-of-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "apricitas": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "chattymoney": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "guardian-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        }
+      }
+    },
+    {
+      "date": "2026-11-26",
+      "sources": {
+        "bbc-zh": {
+          "published": 4,
+          "chinese_ok": 4,
+          "errors": 0
+        },
+        "wallstreetcn": {
+          "published": 18,
+          "chinese_ok": 18,
+          "errors": 0
+        },
+        "of-dollars-and-data": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "propublica": {
+          "published": 1,
+          "chinese_ok": 1,
+          "errors": 0
+        },
+        "rest-of-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "apricitas": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "chattymoney": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "guardian-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        }
+      }
+    },
+    {
+      "date": "2026-11-27",
+      "sources": {
+        "bbc-zh": {
+          "published": 4,
+          "chinese_ok": 4,
+          "errors": 0
+        },
+        "wallstreetcn": {
+          "published": 18,
+          "chinese_ok": 18,
+          "errors": 0
+        },
+        "of-dollars-and-data": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "propublica": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "rest-of-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "apricitas": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "chattymoney": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "guardian-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        }
+      }
+    },
+    {
+      "date": "2026-11-28",
+      "sources": {
+        "bbc-zh": {
+          "published": 4,
+          "chinese_ok": 4,
+          "errors": 0
+        },
+        "wallstreetcn": {
+          "published": 18,
+          "chinese_ok": 18,
+          "errors": 0
+        },
+        "of-dollars-and-data": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "propublica": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "rest-of-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "apricitas": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "chattymoney": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "guardian-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        }
+      }
+    },
+    {
+      "date": "2026-11-29",
+      "sources": {
+        "bbc-zh": {
+          "published": 4,
+          "chinese_ok": 4,
+          "errors": 0
+        },
+        "wallstreetcn": {
+          "published": 18,
+          "chinese_ok": 18,
+          "errors": 0
+        },
+        "of-dollars-and-data": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "propublica": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "rest-of-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "apricitas": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "chattymoney": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "guardian-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        }
+      }
+    },
+    {
+      "date": "2026-11-30",
+      "sources": {
+        "bbc-zh": {
+          "published": 4,
+          "chinese_ok": 4,
+          "errors": 0
+        },
+        "wallstreetcn": {
+          "published": 18,
+          "chinese_ok": 18,
+          "errors": 0
+        },
+        "of-dollars-and-data": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "propublica": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "rest-of-world": {
+          "published": 1,
+          "chinese_ok": 1,
+          "errors": 0
+        },
+        "apricitas": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "chattymoney": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "guardian-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        }
+      }
+    },
+    {
+      "date": "2026-12-01",
+      "sources": {
+        "bbc-zh": {
+          "published": 4,
+          "chinese_ok": 4,
+          "errors": 0
+        },
+        "wallstreetcn": {
+          "published": 18,
+          "chinese_ok": 18,
+          "errors": 0
+        },
+        "of-dollars-and-data": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "propublica": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "rest-of-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "apricitas": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "chattymoney": {
+          "published": 1,
+          "chinese_ok": 1,
+          "errors": 0
+        },
+        "guardian-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        }
+      }
+    },
+    {
+      "date": "2026-12-02",
+      "sources": {
+        "bbc-zh": {
+          "published": 4,
+          "chinese_ok": 4,
+          "errors": 0
+        },
+        "wallstreetcn": {
+          "published": 18,
+          "chinese_ok": 18,
+          "errors": 0
+        },
+        "of-dollars-and-data": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "propublica": {
+          "published": 1,
+          "chinese_ok": 1,
+          "errors": 0
+        },
+        "rest-of-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "apricitas": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "chattymoney": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "guardian-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        }
+      }
+    },
+    {
+      "date": "2026-12-03",
+      "sources": {
+        "bbc-zh": {
+          "published": 4,
+          "chinese_ok": 4,
+          "errors": 0
+        },
+        "wallstreetcn": {
+          "published": 18,
+          "chinese_ok": 18,
+          "errors": 0
+        },
+        "of-dollars-and-data": {
+          "published": 1,
+          "chinese_ok": 1,
+          "errors": 0
+        },
+        "propublica": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "rest-of-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "apricitas": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "chattymoney": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "guardian-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        }
+      }
+    },
+    {
+      "date": "2026-12-04",
+      "sources": {
+        "bbc-zh": {
+          "published": 4,
+          "chinese_ok": 4,
+          "errors": 0
+        },
+        "wallstreetcn": {
+          "published": 18,
+          "chinese_ok": 18,
+          "errors": 0
+        },
+        "of-dollars-and-data": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "propublica": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "rest-of-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "apricitas": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "chattymoney": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "guardian-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        }
+      }
+    },
+    {
+      "date": "2026-12-05",
+      "sources": {
+        "bbc-zh": {
+          "published": 4,
+          "chinese_ok": 4,
+          "errors": 0
+        },
+        "wallstreetcn": {
+          "published": 18,
+          "chinese_ok": 18,
+          "errors": 0
+        },
+        "of-dollars-and-data": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "propublica": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "rest-of-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "apricitas": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "chattymoney": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "guardian-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        }
+      }
+    },
+    {
+      "date": "2026-12-06",
+      "sources": {
+        "bbc-zh": {
+          "published": 4,
+          "chinese_ok": 4,
+          "errors": 0
+        },
+        "wallstreetcn": {
+          "published": 18,
+          "chinese_ok": 18,
+          "errors": 0
+        },
+        "of-dollars-and-data": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "propublica": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "rest-of-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "apricitas": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "chattymoney": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "guardian-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        }
+      }
+    },
+    {
+      "date": "2026-12-07",
+      "sources": {
+        "bbc-zh": {
+          "published": 4,
+          "chinese_ok": 4,
+          "errors": 0
+        },
+        "wallstreetcn": {
+          "published": 18,
+          "chinese_ok": 18,
+          "errors": 0
+        },
+        "of-dollars-and-data": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "propublica": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "rest-of-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "apricitas": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "chattymoney": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "guardian-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        }
+      }
+    },
+    {
+      "date": "2026-12-08",
+      "sources": {
+        "bbc-zh": {
+          "published": 4,
+          "chinese_ok": 4,
+          "errors": 0
+        },
+        "wallstreetcn": {
+          "published": 18,
+          "chinese_ok": 18,
+          "errors": 0
+        },
+        "of-dollars-and-data": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "propublica": {
+          "published": 1,
+          "chinese_ok": 1,
+          "errors": 0
+        },
+        "rest-of-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "apricitas": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "chattymoney": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "guardian-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        }
+      }
+    },
+    {
+      "date": "2026-12-09",
+      "sources": {
+        "bbc-zh": {
+          "published": 4,
+          "chinese_ok": 4,
+          "errors": 0
+        },
+        "wallstreetcn": {
+          "published": 18,
+          "chinese_ok": 18,
+          "errors": 0
+        },
+        "of-dollars-and-data": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "propublica": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "rest-of-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "apricitas": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "chattymoney": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "guardian-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        }
+      }
+    },
+    {
+      "date": "2026-12-10",
+      "sources": {
+        "bbc-zh": {
+          "published": 4,
+          "chinese_ok": 4,
+          "errors": 0
+        },
+        "wallstreetcn": {
+          "published": 18,
+          "chinese_ok": 18,
+          "errors": 0
+        },
+        "of-dollars-and-data": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "propublica": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "rest-of-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "apricitas": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "chattymoney": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "guardian-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        }
+      }
+    },
+    {
+      "date": "2026-12-11",
+      "sources": {
+        "bbc-zh": {
+          "published": 4,
+          "chinese_ok": 4,
+          "errors": 0
+        },
+        "wallstreetcn": {
+          "published": 18,
+          "chinese_ok": 18,
+          "errors": 0
+        },
+        "of-dollars-and-data": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "propublica": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "rest-of-world": {
+          "published": 1,
+          "chinese_ok": 1,
+          "errors": 0
+        },
+        "apricitas": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "chattymoney": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "guardian-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        }
+      }
+    },
+    {
+      "date": "2026-12-12",
+      "sources": {
+        "bbc-zh": {
+          "published": 4,
+          "chinese_ok": 4,
+          "errors": 0
+        },
+        "wallstreetcn": {
+          "published": 18,
+          "chinese_ok": 18,
+          "errors": 0
+        },
+        "of-dollars-and-data": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "propublica": {
+          "published": 1,
+          "chinese_ok": 1,
+          "errors": 0
+        },
+        "rest-of-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "apricitas": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "chattymoney": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "guardian-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        }
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "sources": {
+        "bbc-zh": {
+          "published": 4,
+          "chinese_ok": 4,
+          "errors": 0
+        },
+        "wallstreetcn": {
+          "published": 18,
+          "chinese_ok": 18,
+          "errors": 0
+        },
+        "of-dollars-and-data": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "propublica": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "rest-of-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "apricitas": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "chattymoney": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "guardian-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        }
+      }
+    },
+    {
+      "date": "2026-12-14",
+      "sources": {
+        "bbc-zh": {
+          "published": 4,
+          "chinese_ok": 4,
+          "errors": 0
+        },
+        "wallstreetcn": {
+          "published": 18,
+          "chinese_ok": 18,
+          "errors": 0
+        },
+        "of-dollars-and-data": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "propublica": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "rest-of-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "apricitas": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "chattymoney": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "guardian-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        }
+      }
+    },
+    {
+      "date": "2026-12-15",
+      "sources": {
+        "bbc-zh": {
+          "published": 4,
+          "chinese_ok": 4,
+          "errors": 0
+        },
+        "wallstreetcn": {
+          "published": 18,
+          "chinese_ok": 18,
+          "errors": 0
+        },
+        "of-dollars-and-data": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "propublica": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "rest-of-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "apricitas": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "chattymoney": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "guardian-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        }
+      }
+    },
+    {
+      "date": "2026-12-16",
+      "sources": {
+        "bbc-zh": {
+          "published": 4,
+          "chinese_ok": 4,
+          "errors": 0
+        },
+        "wallstreetcn": {
+          "published": 18,
+          "chinese_ok": 18,
+          "errors": 0
+        },
+        "of-dollars-and-data": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "propublica": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "rest-of-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "apricitas": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "chattymoney": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "guardian-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        }
+      }
+    },
+    {
+      "date": "2026-12-17",
+      "sources": {
+        "bbc-zh": {
+          "published": 4,
+          "chinese_ok": 4,
+          "errors": 0
+        },
+        "wallstreetcn": {
+          "published": 18,
+          "chinese_ok": 18,
+          "errors": 0
+        },
+        "of-dollars-and-data": {
+          "published": 1,
+          "chinese_ok": 1,
+          "errors": 0
+        },
+        "propublica": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "rest-of-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "apricitas": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "chattymoney": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "guardian-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        }
+      }
+    },
+    {
+      "date": "2026-12-18",
+      "sources": {
+        "bbc-zh": {
+          "published": 4,
+          "chinese_ok": 4,
+          "errors": 0
+        },
+        "wallstreetcn": {
+          "published": 18,
+          "chinese_ok": 18,
+          "errors": 0
+        },
+        "of-dollars-and-data": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "propublica": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "rest-of-world": {
+          "published": 1,
+          "chinese_ok": 1,
+          "errors": 0
+        },
+        "apricitas": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "chattymoney": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "guardian-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        }
+      }
+    },
+    {
+      "date": "2026-12-19",
+      "sources": {
+        "bbc-zh": {
+          "published": 4,
+          "chinese_ok": 4,
+          "errors": 0
+        },
+        "wallstreetcn": {
+          "published": 18,
+          "chinese_ok": 18,
+          "errors": 0
+        },
+        "of-dollars-and-data": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "propublica": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "rest-of-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "apricitas": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "chattymoney": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "guardian-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        }
+      }
+    },
+    {
+      "date": "2026-12-20",
+      "sources": {
+        "bbc-zh": {
+          "published": 4,
+          "chinese_ok": 4,
+          "errors": 0
+        },
+        "wallstreetcn": {
+          "published": 18,
+          "chinese_ok": 18,
+          "errors": 0
+        },
+        "of-dollars-and-data": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "propublica": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "rest-of-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "apricitas": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "chattymoney": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "guardian-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        }
+      }
+    },
+    {
+      "date": "2026-12-21",
+      "sources": {
+        "bbc-zh": {
+          "published": 4,
+          "chinese_ok": 4,
+          "errors": 0
+        },
+        "wallstreetcn": {
+          "published": 18,
+          "chinese_ok": 18,
+          "errors": 0
+        },
+        "of-dollars-and-data": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "propublica": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "rest-of-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "apricitas": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "chattymoney": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "guardian-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        }
+      }
+    },
+    {
+      "date": "2026-12-22",
+      "sources": {
+        "bbc-zh": {
+          "published": 4,
+          "chinese_ok": 4,
+          "errors": 0
+        },
+        "wallstreetcn": {
+          "published": 18,
+          "chinese_ok": 18,
+          "errors": 0
+        },
+        "of-dollars-and-data": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        },
+        "propublica": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "rest-of-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "apricitas": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "chattymoney": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 1
+        },
+        "guardian-world": {
+          "published": 0,
+          "chinese_ok": 0,
+          "errors": 0
+        }
+      }
+    }
+  ],
+  "expected": {
+    "tiers": {
+      "T1": [
+        "bbc-zh",
+        "of-dollars-and-data",
+        "wallstreetcn"
+      ],
+      "T2": [
+        "propublica",
+        "rest-of-world"
+      ],
+      "T3": [
+        "apricitas",
+        "chattymoney"
+      ],
+      "disabled": [
+        "guardian-world"
+      ]
+    },
+    "stale_over_7d_ids": [
+      "apricitas",
+      "chattymoney",
+      "propublica"
+    ],
+    "t3_removal_candidates": [
+      "apricitas",
+      "chattymoney"
+    ],
+    "curated_protected_from_t3": [
+      "of-dollars-and-data"
+    ]
+  }
+}

@@ -1,0 +1,233 @@
+{
+  "schema": "rebang.v4-fixture/1",
+  "fixture_id": "F4",
+  "target_lane": "L1",
+  "description": "简报频道行、简报博主行、收藏与最近看过的四态统一（在架 / 仅预览 / 离架 / 断网超时）脱敏合成夹具。",
+  "now": "2026-12-22T10:00:00+08:00",
+  "four_states_copy": {
+    "in_site": "站内读",
+    "preview_only": "仅预览 · 去原文",
+    "off_shelf": "本期已下架 · 打开原文",
+    "network_error": "暂时没连上 · 重试"
+  },
+  "brief_index": {
+    "schema": "rebang.brief-index/1",
+    "timezone": "Asia/Shanghai",
+    "today": "2026-12-22",
+    "latest_date": "2026-12-22",
+    "degraded": false,
+    "dates": [
+      {
+        "date": "2026-12-22",
+        "has_data": true,
+        "generated_at": "2026-12-22T06:08:00+08:00",
+        "short_lead": "合成四态测试导语：覆盖在架、仅预览、离架与断网重试。",
+        "blogger_count": 3,
+        "channel_count": 2,
+        "read_minutes": 2
+      }
+    ],
+    "latest": {
+      "date": "2026-12-22",
+      "generated_at": "2026-12-22T06:08:00+08:00",
+      "short_lead": "合成四态测试导语：覆盖在架、仅预览、离架与断网重试。",
+      "blogger_count": 3,
+      "channel_count": 2,
+      "read_minutes": 2
+    }
+  },
+  "brief_doc": {
+    "schema": "rebang.brief/1",
+    "date": "2026-12-22",
+    "timezone": "Asia/Shanghai",
+    "generated_at": "2026-12-22T06:08:00+08:00",
+    "model": "deepseek-flash",
+    "read_minutes": 2,
+    "short_lead": "合成四态测试导语：覆盖在架、仅预览、离架与断网重试。",
+    "overview": "第一句合成总览，验证在架与离架态。第二句合成总览，验证仅预览订阅态。第三句合成总览，验证断网超时绝不误判下架。",
+    "groups": [
+      {
+        "id": "engineering",
+        "name": "工程与工具",
+        "items": [
+          {
+            "item_id": "blog-ruanyifeng:f4-in-site-1",
+            "source_type": "blogger",
+            "author": "阮一峰",
+            "platform": "博客",
+            "platform_id": "blog",
+            "published_at": "2026-12-22T05:10:00+08:00",
+            "title_zh": "合成测试：在架完整博客长文",
+            "summary_zh": "该条存在当期索引且含完整正文，应展示「站内读」并直接打开阅读器。",
+            "url": "https://example.test/blog/ruanyifeng/f4-in-site-1"
+          },
+          {
+            "item_id": "blog-codingnow:f4-preview-1",
+            "source_type": "blogger",
+            "author": "云风",
+            "platform": "博客",
+            "platform_id": "blog",
+            "published_at": "2026-12-22T04:45:00+08:00",
+            "title_zh": "合成测试：仅预览博客摘要",
+            "summary_zh": "该条属仅预览策略博客，无站内全文，应展示「仅预览 · 去原文」。",
+            "url": "https://example.test/blog/codingnow/f4-preview-1"
+          },
+          {
+            "item_id": "x-karpathy:f4-off-shelf-1",
+            "source_type": "blogger",
+            "author": "Andrej Karpathy",
+            "platform": "X",
+            "platform_id": "x",
+            "published_at": "2026-12-21T22:00:00+08:00",
+            "title_zh": "合成测试：已下架博主帖子",
+            "summary_zh": "该条已不在当期索引中，网络正常时应展示「本期已下架 · 打开原文」。",
+            "url": "https://example.test/x/karpathy/f4-off-shelf-1"
+          }
+        ]
+      }
+    ],
+    "channels": [
+      {
+        "item_id": "bbc-zh:f4-in-site-1",
+        "source_type": "channel",
+        "channel": "时事",
+        "author": "BBC 中文",
+        "source_name": "BBC 中文",
+        "platform": "时事",
+        "published_at": "2026-12-22T05:30:00+08:00",
+        "title_zh": "合成测试：在架频道要闻",
+        "summary_zh": "该条频道要闻在当期索引中且正文完整，应展示「站内读」。",
+        "url": "https://example.test/current/bbc-zh/f4-in-site-1"
+      },
+      {
+        "item_id": "cna-world:f4-off-shelf-1",
+        "source_type": "channel",
+        "channel": "时事",
+        "author": "CNA International",
+        "source_name": "CNA International",
+        "platform": "时事",
+        "published_at": "2026-12-21T20:15:00+08:00",
+        "title_zh": "合成测试：已下架频道要闻",
+        "summary_zh": "该条频道要闻已滚出当期索引，应与博主行一致展示「本期已下架 · 打开原文」。",
+        "url": "https://example.test/current/cna-world/f4-off-shelf-1"
+      }
+    ]
+  },
+  "items_envelope": {
+    "schema": "rebang.items/1",
+    "producer": "fixture",
+    "generated_at": "2026-12-22T10:00:00+08:00",
+    "note": "仅包含当期在架的 3 条（2 条完整在架 + 1 条仅预览）；2 条离架条目故意缺席。",
+    "items": [
+      {
+        "id": "blog-ruanyifeng:f4-in-site-1",
+        "kind": "post",
+        "channel": null,
+        "source_id": "blog-ruanyifeng",
+        "source_name": "阮一峰",
+        "title": "合成测试：在架完整博客长文",
+        "summary": "该条存在当期索引且含完整正文。",
+        "body": "这是一篇完整的合成中文博客正文，包含多段技术复盘内容，用于验证站内完整阅读体验与四态中「站内读」分支的准确判定。",
+        "url": "https://example.test/blog/ruanyifeng/f4-in-site-1",
+        "published_at": "2026-12-22T05:10:00+08:00",
+        "fetched_at": "2026-12-22T05:20:00+08:00",
+        "lang": "zh",
+        "translated": false,
+        "blogger": {
+          "platform": "blog",
+          "handle": "ruanyifeng",
+          "display_name": "阮一峰",
+          "avatar": null
+        }
+      },
+      {
+        "id": "blog-codingnow:f4-preview-1",
+        "kind": "post",
+        "channel": null,
+        "source_id": "blog-codingnow",
+        "source_name": "云风",
+        "title": "合成测试：仅预览博客摘要",
+        "summary": "仅保留标题与摘要的合成预览条目，无站内正文。",
+        "body": "",
+        "blocks": [],
+        "url": "https://example.test/blog/codingnow/f4-preview-1",
+        "published_at": "2026-12-22T04:45:00+08:00",
+        "fetched_at": "2026-12-22T04:55:00+08:00",
+        "lang": "zh",
+        "translated": false,
+        "blogger": {
+          "platform": "blog",
+          "handle": "codingnow",
+          "display_name": "云风",
+          "avatar": null
+        }
+      },
+      {
+        "id": "bbc-zh:f4-in-site-1",
+        "kind": "news",
+        "channel": "current",
+        "source_id": "bbc-zh",
+        "source_name": "BBC 中文",
+        "title": "合成测试：在架频道要闻",
+        "summary": "该条频道要闻在当期索引中且正文完整。",
+        "body": "这是一条当期在架的合成中文频道新闻正文，用于验证简报频道行点击后可直接站内阅读。",
+        "url": "https://example.test/current/bbc-zh/f4-in-site-1",
+        "published_at": "2026-12-22T05:30:00+08:00",
+        "fetched_at": "2026-12-22T05:35:00+08:00",
+        "published_at_verified": true,
+        "lang": "zh",
+        "translated": false
+      }
+    ]
+  },
+  "id_index": {
+    "blog-ruanyifeng:f4-in-site-1": "blogger/blog/all/page-1.json",
+    "blog-codingnow:f4-preview-1": "blogger/blog/all/page-1.json",
+    "bbc-zh:f4-in-site-1": "channel/current/page-1.json"
+  },
+  "network_error_cases": [
+    {
+      "case_id": "index_timeout",
+      "entry_surface": "brief_channel_row",
+      "item_id": "bbc-zh:f4-in-site-1",
+      "fault": "AbortError: request timed out",
+      "expected_state": "network_error",
+      "expected_copy": "暂时没连上 · 重试",
+      "must_not_match_copy": "本期已下架 · 打开原文"
+    },
+    {
+      "case_id": "page_offline",
+      "entry_surface": "brief_blogger_row",
+      "item_id": "blog-ruanyifeng:f4-in-site-1",
+      "fault": "TypeError: Failed to fetch",
+      "expected_state": "network_error",
+      "expected_copy": "暂时没连上 · 重试",
+      "must_not_match_copy": "本期已下架 · 打开原文"
+    },
+    {
+      "case_id": "page_http_503",
+      "entry_surface": "favorites",
+      "item_id": "bbc-zh:f4-in-site-1",
+      "fault": "HTTP 503 Service Unavailable",
+      "expected_state": "network_error",
+      "expected_copy": "暂时没连上 · 重试",
+      "must_not_match_copy": "本期已下架 · 打开原文"
+    },
+    {
+      "case_id": "recent_timeout",
+      "entry_surface": "recent_viewed",
+      "item_id": "blog-ruanyifeng:f4-in-site-1",
+      "fault": "AbortError: request timed out",
+      "expected_state": "network_error",
+      "expected_copy": "暂时没连上 · 重试",
+      "must_not_match_copy": "本期已下架 · 打开原文"
+    }
+  ],
+  "expected_item_states": {
+    "blog-ruanyifeng:f4-in-site-1": { "state": "in_site", "copy": "站内读" },
+    "bbc-zh:f4-in-site-1": { "state": "in_site", "copy": "站内读" },
+    "blog-codingnow:f4-preview-1": { "state": "preview_only", "copy": "仅预览 · 去原文" },
+    "x-karpathy:f4-off-shelf-1": { "state": "off_shelf", "copy": "本期已下架 · 打开原文" },
+    "cna-world:f4-off-shelf-1": { "state": "off_shelf", "copy": "本期已下架 · 打开原文" }
+  }
+}
