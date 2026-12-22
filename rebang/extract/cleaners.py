@@ -985,6 +985,10 @@ def _clean_dw(work, title: str = '') -> None:
 # ---------------------------------------------------------------------------
 
 _NPR_WIDGET_SELECTORS = (
+    '.podcast-tools',
+    '[class*="podcast-tools"]',
+    '.sharepop',
+    '[class*="sharepop"]',
     '.slug-wrap',
     '.slug',
     '.story-slug',
@@ -1003,20 +1007,60 @@ _NPR_WIDGET_SELECTORS = (
     '#storybyline',
     '.story-byline',
     '.dateline',
+    '#headlineaudio',
     '.audio-module',
     '[class*="audio-module"]',
     '.bucketwrap.audio',
+    '.bucketwrap.resaudio',
+    '.bucketwrap.internallink',
     '.share-tools',
     '.story-tools',
     '.social-wrap',
     '.story-actions',
     '.npr-share',
+    '.tags',
     '.transcript-link',
     '.enlarge-options',
     '.enlarge_measure',
     '.toggle-caption',
     '.hide-caption',
 )
+
+_NPR_NEWSLETTER_INTRO_RE = re.compile(
+    r'^(?:(?:Good\s+(?:morning|afternoon|evening)|Happy\s+\w+|Welcome(?:\s+back)?|Hello|Hi)[\s,.!—–-]{1,6})?'
+    r"(?:You(?:'|\u2019|\s+a)re|You\s+are)\s+reading\s+the\s+[^.!?\n]{1,60}?\bnewsletter\b"
+    r"[\s\S]{0,220}?\b(?:Subscribe|Sign\s+up)\b[\s\S]{0,160}?\b(?:inbox|podcast|delivered)\b",
+    re.I,
+)
+
+_NPR_PODCAST_PLATFORMS = frozenset({
+    'npr app',
+    'npr one',
+    'apple podcasts',
+    'spotify',
+    'amazon music',
+    'iheart radio',
+    'iheartradio',
+    'pocket casts',
+    'overcast',
+    'youtube music',
+    'rss link',
+    'rss',
+})
+
+
+def _npr_has_prose_before(el, work) -> bool:
+    story = el.find_parent(id='storytext') or work.body or work
+    for prev in el.find_all_previous(['p', 'h2', 'h3', 'blockquote']):
+        if _is_decomposed(prev):
+            continue
+        if prev is story or story not in prev.parents:
+            continue
+        if prev.name in ('h2', 'h3'):
+            return True
+        if len(_norm_text(prev)) >= 120:
+            return True
+    return False
 
 
 def _clean_npr(work, title: str = '') -> None:
@@ -1033,6 +1077,33 @@ def _clean_npr(work, title: str = '') -> None:
             continue
         if _is_dup_title(_norm_text(h1), title):
             _decompose(h1, work)
+
+    # Defensive fallback: drop a leading podcast-platform subscription list even if NPR renames .podcast-tools/.sharepop.
+    for lst in list(work.find_all(['ul', 'ol'])):
+        if _is_decomposed(lst) or _is_protected_root(lst, work):
+            continue
+        if lst.find(['img', 'figure']):
+            continue
+        if _npr_has_prose_before(lst, work):
+            break
+        items = [_norm_text(li) for li in lst.find_all('li', recursive=False)]
+        items = [t for t in items if t]
+        if 3 <= len(items) <= 10 and all(len(t) <= 40 for t in items):
+            matches = sum(1 for t in items if t.lower() in _NPR_PODCAST_PLATFORMS)
+            if matches >= 3 and matches * 2 >= len(items):
+                _decompose(lst, work)
+
+    # Remove leading Up First / NPR newsletter subscription intro paragraph before article prose.
+    for p in list(work.find_all('p')):
+        if _is_decomposed(p) or _is_protected_root(p, work):
+            continue
+        if p.find(['img', 'figure']):
+            continue
+        if _npr_has_prose_before(p, work):
+            break
+        txt = _norm_text(p)
+        if txt and len(txt) <= 320 and _NPR_NEWSLETTER_INTRO_RE.match(txt):
+            _decompose(p, work)
 
 
 # ---------------------------------------------------------------------------

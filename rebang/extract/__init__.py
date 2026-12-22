@@ -16,7 +16,7 @@ from urllib.parse import urljoin, urlsplit
 
 from bs4 import BeautifulSoup, Comment
 
-from rebang.bloggers.common import blocks_text, html_blocks
+from rebang.bloggers.common import blocks_text, html_blocks, unwrap_image_url
 from rebang.cache import save_cache
 from rebang.chinese_news import is_web_news, strip_liberty_citation
 from rebang.contract.finance_table import SOURCE as FINANCE_TABLE_SOURCE, without_invalid_table_metadata
@@ -25,6 +25,7 @@ from rebang.extract.cleaners import (
     DW_HOSTS as _DW_HOSTS,
     NOISE_DATA_COMPONENTS as _NOISE_DATA_COMPONENTS,
     NOISE_DATA_TESTIDS as _NOISE_DATA_TESTIDS,
+    NPR_HOSTS as _NPR_HOSTS,
     drop_site_noise as _drop_site_noise,
 )
 from rebang.extract.finance_table import parse_finance_table
@@ -65,6 +66,7 @@ FAIL_TTL_HOURS = 24
 TRANSIENT_FAIL_TTL_HOURS = 2
 TRANSIENT_RETRY_BACKOFF_SECONDS = 0.5
 DW_EXTRACT_VERSION = 2
+NPR_EXTRACT_VERSION = 2
 
 _CJK_RE = re.compile(r'[\u3400-\u9fff]')
 _TRANSIENT_ERROR_CODES = frozenset({'network', 'timeout'})
@@ -102,7 +104,11 @@ def _is_transient_cached_error(entry):
 
 def _host_extract_version(url):
     host = (urlsplit(url or '').hostname or '').lower()
-    return DW_EXTRACT_VERSION if host in _DW_HOSTS else 0
+    if host in _DW_HOSTS:
+        return DW_EXTRACT_VERSION
+    if host in _NPR_HOSTS:
+        return NPR_EXTRACT_VERSION
+    return 0
 
 
 def _needs_host_refresh(url, hit):
@@ -888,11 +894,18 @@ def _apply_hit(item, hit):
         return False
     blocks = without_invalid_table_metadata(hit.get('blocks'))
     if blocks:
-        sanitized = [
-            b for b in blocks
-            if not (isinstance(b, dict) and b.get('type') == 'img' and not _is_url(b.get('src', ''), allow_empty=False))
-        ]
-        dropped_bad_img = len(sanitized) != len(blocks)
+        sanitized = []
+        dropped_bad_img = False
+        for b in blocks:
+            if isinstance(b, dict) and b.get('type') == 'img':
+                raw_src = b.get('src', '')
+                unwrapped = unwrap_image_url(raw_src) if isinstance(raw_src, str) else ''
+                if not _is_url(unwrapped, allow_empty=False):
+                    dropped_bad_img = True
+                    continue
+                sanitized.append({**b, 'src': unwrapped} if unwrapped != raw_src else b)
+            else:
+                sanitized.append(b)
         blocks = sanitized
         cleaned_blocks, changed = _clean_extracted_blocks(blocks)
         if changed or dropped_bad_img:
@@ -911,6 +924,11 @@ def _apply_hit(item, hit):
     item['body'] = body
     if blocks:
         item['blocks'] = blocks
+        existing_image = item.get('image')
+        if isinstance(existing_image, dict) and isinstance(existing_image.get('url'), str):
+            unwrapped_img = unwrap_image_url(existing_image['url'])
+            if unwrapped_img != existing_image['url'] and _is_url(unwrapped_img, allow_empty=False):
+                item['image'] = {**existing_image, 'url': unwrapped_img}
         if not item.get('image') and not item.get('image_local'):   # TG 已缓存的本地预览图优先
             img = next((b for b in blocks if b.get('type') == 'img' and b.get('src')), None)
             if img:
@@ -1012,7 +1030,7 @@ def apply_extraction(items, cache_dir, *, fetch=False, http_get=None, now=None, 
             if web and (known_paid or err == 'paid_preview'):
                 item['web_body_source'] = err = 'paid_preview'
             if can_refresh and is_transient and hit and hit.get('ok') and (not verify_page or hit.get('paid_checked')):
-                # Preserve existing verified DW cache on transient refresh hiccup rather than downgrading it.
+                # Preserve existing verified cache on transient refresh hiccup rather than downgrading it.
                 if _apply_hit(item, hit):
                     if verify_page:
                         item['web_body_source'] = 'article'

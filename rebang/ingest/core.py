@@ -14,7 +14,7 @@ from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 from zoneinfo import ZoneInfo
 
-from rebang.bloggers.common import blocks_text
+from rebang.bloggers.common import blocks_text, unwrap_image_url
 from rebang.cache import save_cache
 from rebang.chinese_news import (article_blocks_binding, blocks_gate_text, blocks_public_ok, chinese_text,
                                  has_effective_article_blocks, has_text, has_untranslated_english,
@@ -593,7 +593,9 @@ def parse_feed(xml, feed_url=None, *, use_content_encoded=False, fallback_date=N
         resolved_url = _resolve_link(raw, base)
         img_base = resolved_url or base
         image = next(
-            (img for u in (e.get('images') or []) if (img := _resolve_link(u, img_base, schemes=('https',)))),
+            (img for u in (e.get('images') or [])
+             if (raw_img := _resolve_link(u, img_base, schemes=('https',)))
+             and (img := _resolve_link(unwrap_image_url(raw_img), None, schemes=('https',)))),
             None,
         )
         entry = {'id': e['id'] or _sha(raw or e['title']), 'ts': ts, 'title': e['title'] or '',
@@ -966,7 +968,8 @@ def remote_items(sources, now, floor, *, fetch, cache, http_get, sleep=time.slee
                 body = _plain(full, SUMMARY_CHARS)
             # 图片地址坏了（缺主机名、控制符等）只丢图、条目保留；旧缓存里的坏图同样在这里挡掉
             fresh = published >= now - timedelta(days=MEDIA_DAYS)
-            img_url = _resolve_link(e.get('image'), None) if fresh else ''
+            raw_img = _resolve_link(e.get('image'), None) if fresh else ''
+            img_url = _resolve_link(unwrap_image_url(raw_img), None) if raw_img else ''
             image = {'url': img_url} if img_url else None
             native = e['id'] if adapter == 'github_trending' else str(e.get('id') or _sha(e.get('url') or title))
             item = _news(cfg, channel, native, title, _plain(full, SUMMARY_CHARS), link, published, now,

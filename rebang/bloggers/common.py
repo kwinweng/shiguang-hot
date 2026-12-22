@@ -421,9 +421,21 @@ _BLOCKED_SOURCE_TYPES = frozenset({
 })
 
 
+_NPR_BRIGHTSPOT_HOST = 'npr.brightspotcdn.com'
+_NPR_BRIGHTSPOT_ORIGIN_RE = re.compile(
+    r'^(?:media\.npr\.org|npr-(?:brightspot|production-npr)\.s3(?:\.[a-z0-9-]+)?\.amazonaws\.com)$'
+)
+
+
 def unwrap_image_url(src):
-    """Wechat2RSS 的 img-proxy/?u=<原图> 拆回公众号原图地址（img-proxy 在 Cloudflare 后面，手机上常打不开）。"""
-    from urllib.parse import parse_qs
+    """拆解被拦截/代理的图片中转地址：
+    1. Wechat2RSS 的 img-proxy/?u=<原图> 拆回公众号原图地址（Cloudflare 拦截导致手机常打不开）；
+    2. NPR 的 npr.brightspotcdn.com/dims{3,4}/.../?url=<原图> 拆回白名单 NPR 源站 HTTPS 地址
+       （CloudFront 地区封锁返回 403，直接回源 S3 / media.npr.org 可正常加载）。
+    """
+    from urllib.parse import parse_qs, urlunsplit
+    if not isinstance(src, str) or not src:
+        return src
     try:
         parts = urlsplit(src)
     except ValueError:
@@ -433,6 +445,19 @@ def unwrap_image_url(src):
         safe_inner = _safe_http_url(inner)
         if safe_inner:
             return safe_inner
+    host = (parts.hostname or '').lower()
+    if parts.scheme in ('http', 'https') and host == _NPR_BRIGHTSPOT_HOST and parts.path.startswith(('/dims3/', '/dims4/')):
+        inner = (parse_qs(parts.query).get('url') or [''])[0]
+        safe_inner = _safe_http_url(inner)
+        if safe_inner and not _is_svg_or_ico_url(safe_inner):
+            inner_parts = urlsplit(safe_inner)
+            inner_host = (inner_parts.hostname or '').lower()
+            if inner_parts.port is None and _NPR_BRIGHTSPOT_ORIGIN_RE.match(inner_host):
+                if inner_parts.scheme == 'http':
+                    upgraded = urlunsplit(('https', inner_parts.netloc, inner_parts.path, inner_parts.query, inner_parts.fragment))
+                    if _safe_http_url(upgraded):
+                        return upgraded
+                return safe_inner
     return src
 
 
