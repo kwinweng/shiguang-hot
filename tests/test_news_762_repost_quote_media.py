@@ -654,7 +654,12 @@ def test_08_end_to_end_builder_publishes_quote_media_for_jike_weibo_x(tmp_path):
     )
 
     bloggers_data = json.loads((out_dir / 'data' / 'bloggers.json').read_text(encoding='utf-8'))
-    by_id = {it['id']: it for it in bloggers_data['items']}
+    assert bloggers_data['items'] == []
+    by_id = {}
+    for plat_id in ('jike', 'weibo', 'x'):
+        page_doc = json.loads((out_dir / 'data' / 'blogger' / plat_id / 'all' / 'page-1.json').read_text(encoding='utf-8'))
+        for it in page_doc['items']:
+            by_id[it['id']] = it
     assert {jk_item['id'], wb_item['id'], x_rt['id'], x_tr['id']} <= set(by_id)
 
     # 即刻：外层与 quote.media 分别完整保留

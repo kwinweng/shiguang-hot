@@ -226,12 +226,21 @@ const SVG_BACK = IconLib ? IconLib.icon('back') : '';
 const SVG_CLOCK = IconLib ? IconLib.icon('history') : '';
 const SVG_EXT = IconLib ? IconLib.icon('link') : '';
 
-/** 头像和平台徽标用博主列表同一个组件；头像取本地原帖，还没加载到就先用首字头像 */
+/** 头像和平台徽标用博主列表同一个组件；依次取本地原帖与 bloggers.json platforms[] 账号头像，还没加载到再退回首字头像 */
 const Lib = () => (typeof module !== 'undefined' && module.exports ? require('../lib.js') : window.RebangLib);
-function briefFaceHTML(item, localItem) {
+function resolvedBloggerMeta(item, localItem, bloggerProfile) {
   const post = typeof localItem === 'function' ? localItem(item.item_id) : null;
   const b = (post && post.blogger) || {};
-  return Lib().bloggerFaceHTML({ name: item.author, avatar: b.avatar, platform: item.platform_id || b.platform });
+  const prof = typeof bloggerProfile === 'function' ? bloggerProfile(item) : null;
+  return {
+    avatar: b.avatar || (prof && prof.avatar) || null,
+    display_name: b.display_name || (prof && prof.display_name) || item.author,
+    platform: item.platform_id || b.platform || (prof && prof.platform) || '',
+  };
+}
+function briefFaceHTML(item, localItem, bloggerProfile) {
+  const meta = resolvedBloggerMeta(item, localItem, bloggerProfile);
+  return Lib().bloggerFaceHTML({ name: meta.display_name || item.author, avatar: meta.avatar, platform: meta.platform });
 }
 
 function briefPlatformLabel(item) {
@@ -347,8 +356,8 @@ function briefHTML(index, doc, selectedDate, opts = {}) {
             return `<button type="button" class="brief-card" data-brief-item="${esc(item.item_id)}" data-item-id="${esc(item.item_id)}" data-item-state="${esc(state)}"${isSafeUrl(item.url) ? ` data-brief-url="${esc(item.url)}"` : ''}>
               <div class="brief-who">
                 <div class="brief-author">
-                  ${briefFaceHTML(item, opts.localItem)}
-                  <span class="author-name">${esc(item.author)}</span>
+                  ${briefFaceHTML(item, opts.localItem, opts.bloggerProfile)}
+                  <span class="author-name">${esc(resolvedBloggerMeta(item, opts.localItem, opts.bloggerProfile).display_name || item.author)}</span>
                   <span class="bl-platform">${esc(briefPlatformLabel(item))}</span>
                   ${tLabel ? `<span class="brief-time">${esc(tLabel)}</span>` : ''}
                 </div>
@@ -516,22 +525,32 @@ function mount(el, ctx) {
       indexFailed: idIndexFailed,
       itemErrors,
       localItem: ctx && ctx.localItem,
+      bloggerProfile: ctx && ctx.bloggerProfile,
       ...opts,
     });
     if (doc) fillFaces(doc);
   }
 
-  /** 博主数据还没加载时，后台取一次，回来只换头像，不重画整页 */
+  /** 博主数据还没加载时，后台取一次 bloggers.json，回来从 platforms[] 或本地原帖补全头像，不重画整页 */
   async function fillFaces(doc) {
-    if (!ctx || typeof ctx.loadBloggers !== 'function' || typeof ctx.localItem !== 'function') return;
+    if (!ctx || typeof ctx.loadBloggers !== 'function') return;
+    if (typeof ctx.localItem !== 'function' && typeof ctx.bloggerProfile !== 'function') return;
     const items = doc.groups.flatMap((g) => (g && Array.isArray(g.items) ? g.items : []));
-    if (!items.some((it) => !ctx.localItem(it.item_id))) return;
+    const hasAvatar = (it) => Boolean(resolvedBloggerMeta(it, ctx.localItem, ctx.bloggerProfile).avatar);
+    if (!items.some((it) => !hasAvatar(it))) return;
     try { await ctx.loadBloggers(); } catch (e) { return; }
     const byId = new Map(items.map((it) => [it.item_id, it]));
     el.querySelectorAll('.brief-card').forEach((card) => {
       const item = byId.get(card.dataset.itemId);
       const face = card.querySelector('.av-wrap');
-      if (item && face && ctx.localItem(item.item_id)?.blogger?.avatar) face.outerHTML = briefFaceHTML(item, ctx.localItem);
+      const meta = item ? resolvedBloggerMeta(item, ctx.localItem, ctx.bloggerProfile) : null;
+      if (item && face && meta && meta.avatar) {
+        face.outerHTML = briefFaceHTML(item, ctx.localItem, ctx.bloggerProfile);
+      }
+      const nameEl = card.querySelector('.author-name');
+      if (item && nameEl && meta && meta.display_name && meta.display_name !== nameEl.textContent) {
+        nameEl.textContent = meta.display_name;
+      }
     });
   }
 

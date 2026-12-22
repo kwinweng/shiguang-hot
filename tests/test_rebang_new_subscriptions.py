@@ -43,7 +43,9 @@ def test_public_build_requires_both_translated_preview_fields_and_preserves_nati
         archived.clear()
         builder.build(out, inp, now=NOW, hot_archive_dir=tmp_path / 'hot')
         data = json.loads((out / 'data/bloggers.json').read_text())
-        published = {item['id']: item for item in data['items']}
+        assert data['items'] == []
+        blog_page = json.loads((out / 'data/blogger/blog/all/page-1.json').read_text())
+        published = {item['id']: item for item in blog_page['items']}
         assert published[native['id']]['body'] == native['body']
         assert any(a['handle'] == 'interconnects' for p in data['platforms'] for a in p['accounts'])
         assert raw['id'] in {row['id'] for row in archived}
@@ -136,7 +138,12 @@ def test_all_thirteen_feed_accounts_have_a_translated_or_native_public_item(tmp_
     assert len(result['items']) == 18
     assert report['posts'] == 18 and report['archive'] == 'ok'
     bloggers = json.loads((out / 'data/bloggers.json').read_text())
-    items = {i['blogger']['handle']: i for i in bloggers['items']}
+    assert bloggers['items'] == []
+    paged_posts = (
+        json.loads((out / 'data/blogger/blog/all/page-1.json').read_text())['items']
+        + json.loads((out / 'data/blogger/youtube/all/page-1.json').read_text())['items']
+    )
+    items = {i['blogger']['handle']: i for i in paged_posts}
     assert items.keys() == {a['handle'] for a in endpoint_accounts.values()} | youtube.keys()
     assert all(row['source_name'] and row['url'] and row['body'] == '' and row['blocks'] == []
                for row in items.values())

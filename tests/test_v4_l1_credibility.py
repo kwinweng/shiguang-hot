@@ -180,8 +180,8 @@ def test_f3_rhythm_read_independent_pagination_and_800_801_boundaries(tmp_path):
 
     bloggers = _read_json(site / 'data' / 'bloggers.json')
     assert bloggers['rhythm_read'] == {'total': 31, 'pages': 2}
-    # L1 must NOT clear bloggers.json inline items (reserved for L2a).
-    assert len(bloggers['items']) > 0
+    # v4 L2a: bloggers.json empties redundant inline items while keeping platforms[].
+    assert bloggers['items'] == []
 
     rr_p1 = _read_json(site / 'data' / 'blogger' / 'rhythm-read' / 'all' / 'page-1.json')
     rr_p2 = _read_json(site / 'data' / 'blogger' / 'rhythm-read' / 'all' / 'page-2.json')

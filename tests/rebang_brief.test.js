@@ -177,7 +177,7 @@ test('mount 支持静默降级（404 不报错）、openItem 优先调用与失�
       return id === 'blog-a:1';
     },
     toast: (msg) => toasts.push(msg),
-    getIdIndex: async () => ({ 'blog-a:1': 'bloggers.json' }),
+    getIdIndex: async () => ({ 'blog-a:1': 'blogger/blog/all/page-1.json' }),
   });
   await liveApi.ready;
   assert.equal(slot.hidden, false);
@@ -279,4 +279,19 @@ test('主题按实际栏高限位，详情按同日首卡位置恢复，缺卡�
   assert.equal(sub.scrollTop, 534);
   api.restore(snapshot);
   assert.equal(sub.scrollTop, 100);
+});
+
+test('v4 L2a：localItem 缺失（bloggers.items=[]）时 briefHTML 从 bloggerProfile 渲染真实头像与昵称', () => {
+  const html = Brief.briefHTML(SAMPLE_INDEX, SAMPLE_DOC, '2026-12-07', {
+    localItem: () => null,
+    bloggerProfile: (item) => (item.item_id === 'blog-a:1' ? {
+      platform: 'blog',
+      handle: 'a',
+      display_name: '工程博主真名',
+      avatar: 'assets/blogger-a.png',
+    } : null),
+  });
+  assert.match(html, /<img[^>]+class="bl-avatar"[^>]+src="assets\/blogger-a\.png"/);
+  assert.doesNotMatch(html, /bl-letter/);
+  assert.match(html, /<span class="author-name">工程博主真名<\/span>/);
 });

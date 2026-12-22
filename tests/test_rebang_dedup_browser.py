@@ -483,11 +483,12 @@ class DedupBrowserTests(unittest.TestCase):
 
     def test_stale_blogger_responses_after_refresh_do_not_pollute_cache(self):
         bloggers_payload = json.loads((self.out / 'data' / 'bloggers.json').read_text(encoding='utf-8'))
-        first_post = bloggers_payload['items'][0]
-        first_id = first_post['id']
-        first_plat = first_post['blogger']['platform']
+        self.assertEqual(bloggers_payload['items'], [])
+        first_plat = next(p['id'] for p in bloggers_payload['platforms'] if p.get('count'))
         seg_path = f'/data/blogger/{first_plat}/all/page-1.json'
         seg_payload = json.loads((self.out / 'data' / 'blogger' / first_plat / 'all' / 'page-1.json').read_text(encoding='utf-8'))
+        first_post = seg_payload['items'][0]
+        first_id = first_post['id']
 
         def mark_post(payload, text, built_at=None):
             copy = json.loads(json.dumps(payload))
@@ -497,7 +498,18 @@ class DedupBrowserTests(unittest.TestCase):
             copy['items'][0]['body'] = text
             return copy
 
-        # 场景 1：旧 bloggers.json 晚于新版本刷新返回，不能污染 items 缓存
+        def mark_bloggers(payload, *, built_at=None, legacy_dirty_text=None):
+            copy = json.loads(json.dumps(payload))
+            if built_at:
+                copy['built_at'] = built_at
+            if legacy_dirty_text is not None:
+                dirty_post = json.loads(json.dumps(first_post))
+                dirty_post['summary'] = legacy_dirty_text
+                dirty_post['body'] = legacy_dirty_text
+                copy['items'] = [dirty_post]
+            return copy
+
+        # 场景 1：旧 bloggers.json（即便带升级前内联脏数据）晚于新版本刷新返回，不能污染 items 缓存
         def fulfill_other_seg(built_at):
             def handler(route):
                 path = urlsplit(route.request.url).path
@@ -512,8 +524,8 @@ class DedupBrowserTests(unittest.TestCase):
         self.hold_paths.add('/data/bloggers.json')
         self.page.locator('.tabbar button[data-view="blogger"]').click()
         self.wait_held()
-        stale_bloggers = mark_post(bloggers_payload, '旧版博主索引脏数据')
-        fresh_bloggers = mark_post(bloggers_payload, '新版博主索引正文', '2026-11-26T00:00:00+08:00')
+        stale_bloggers = mark_bloggers(bloggers_payload, legacy_dirty_text='旧版博主索引脏数据')
+        fresh_bloggers = mark_bloggers(bloggers_payload, built_at='2026-11-26T00:00:00+08:00')
         fresh_seg = mark_post(seg_payload, '新版博主分页正文', '2026-11-26T00:00:00+08:00')
         self.hold_paths.discard('/data/bloggers.json')
         self.page.route('**/data/bloggers.json*', lambda route: route.fulfill(
@@ -532,7 +544,7 @@ class DedupBrowserTests(unittest.TestCase):
         self.page.evaluate("id => window.Rebang.openItem(id)", first_id)
         self.page.wait_for_selector('#articleView.on')
         body_txt = self.page.locator('#articleBody').inner_text()
-        self.assertTrue('新版博主索引正文' in body_txt or '新版博主分页正文' in body_txt, body_txt)
+        self.assertIn('新版博主分页正文', body_txt)
         self.assertNotIn('旧版博主索引脏数据', body_txt)
         self.page.locator('#btnBack').click()
         self.page.wait_for_timeout(200)
@@ -540,7 +552,7 @@ class DedupBrowserTests(unittest.TestCase):
         # 场景 2：旧 blogger 分页响应晚于新版本刷新返回，不能污染 items 缓存
         stale_seg = mark_post(seg_payload, '旧版博主分页脏数据')
         fresh_seg_v3 = mark_post(seg_payload, '新版博主分页v3', '2026-11-26T02:00:00+08:00')
-        fresh_bloggers_v2 = mark_post(bloggers_payload, '新版博主索引v2', '2026-11-26T01:00:00+08:00')
+        fresh_bloggers_v2 = mark_bloggers(bloggers_payload, built_at='2026-11-26T01:00:00+08:00')
         self.page.unroute('**/data/bloggers.json*')
         self.page.unroute('**/data/blogger/*/all/page-1.json*')
         self.page.unroute(f'**{seg_path}*')
@@ -554,7 +566,7 @@ class DedupBrowserTests(unittest.TestCase):
         self.hold_paths.discard(seg_path)
         self.page.unroute('**/data/bloggers.json*')
         self.page.unroute('**/data/blogger/*/all/page-1.json*')
-        fresh_index_v3 = mark_post(bloggers_payload, '新版博主索引v3', '2026-11-26T02:00:00+08:00')
+        fresh_index_v3 = mark_bloggers(bloggers_payload, built_at='2026-11-26T02:00:00+08:00')
         self.page.route('**/data/bloggers.json*', lambda route: route.fulfill(json=fresh_index_v3))
         self.page.route('**/data/blogger/*/all/page-1.json*', fulfill_other_seg('2026-11-26T02:00:00+08:00'))
         self.page.route(f'**{seg_path}*', lambda route: route.fulfill(

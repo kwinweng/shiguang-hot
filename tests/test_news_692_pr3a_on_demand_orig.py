@@ -240,12 +240,9 @@ def test_redteam_1_orig_files_match_id_index_across_pages_banners_and_bloggers(t
         else:
             assert 'orig_ref' not in row
 
-    # Verify bloggers.json and blogger pagination files carry matching orig_ref consistently
+    # Verify bloggers.json is slim (items == []) and blogger pagination files carry matching orig_ref consistently
     bloggers_doc = _read_json(data / 'bloggers.json')
-    bl_by_id = {row['id']: row for row in bloggers_doc['items']}
-    assert bl_by_id[tr_x['id']]['orig_ref'] == orig_by_id[tr_x['id']][0]
-    assert bl_by_id[tr_tg['id']]['orig_ref'] == orig_by_id[tr_tg['id']][0]
-    assert 'orig_ref' not in bl_by_id[native_tg['id']]
+    assert bloggers_doc['items'] == []
     for rel in ('blogger/x/all/page-1.json', 'blogger/telegram/all/page-1.json'):
         for row in _read_json(data / rel)['items']:
             if row['id'] in expected_orig_ids:
@@ -392,7 +389,8 @@ def test_redteam_4_field_parity_never_leaks_untranslated_or_empty_body(tmp_path,
     out, _ = _build_site(tmp_path, monkeypatch, [held_news, pending_x, bare_fwd_tg])
     assert set(_read_json(out / 'data/id-index.json')) == {bare_fwd_tg['id']}
     assert not (out / 'data' / 'orig').exists()
-    bl_item = _read_json(out / 'data/bloggers.json')['items'][0]
+    assert _read_json(out / 'data/bloggers.json')['items'] == []
+    bl_item = _read_json(out / 'data/blogger/telegram/all/page-1.json')['items'][0]
     assert 'orig_ref' not in bl_item
     for p in (out / 'data').rglob('*.json'):
         raw = p.read_text(encoding='utf-8')

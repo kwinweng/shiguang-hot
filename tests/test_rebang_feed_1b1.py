@@ -557,7 +557,8 @@ def test_commented_repost_untranslated_english_shows_pending_placeholder_zero_en
     assert 'SECRET_UNTRANSLATED_QUOTE_SENTENCE' not in dumped1
     assert 'SECRET_ALT_TEXT' not in dumped1
     assert 'brand new model benchmark' not in dumped1
-    bl1 = json.loads((out1 / 'data' / 'bloggers.json').read_text(encoding='utf-8'))['items'][0]
+    assert json.loads((out1 / 'data' / 'bloggers.json').read_text(encoding='utf-8'))['items'] == []
+    bl1 = json.loads((out1 / 'data' / 'blogger' / 'weibo' / 'all' / 'page-1.json').read_text(encoding='utf-8'))['items'][0]
     assert bl1['body'] == '博主中文评论：这个基准测试很有参考价值。'
     q1 = bl1['blogger']['quote']
     assert q1['translation_pending'] is True
@@ -581,7 +582,8 @@ def test_commented_repost_untranslated_english_shows_pending_placeholder_zero_en
     dumped2 = ''.join(p.read_text(encoding='utf-8') for p in (out2 / 'data').rglob('*.json'))
     assert 'SECRET_UNTRANSLATED_QUOTE_SENTENCE' not in dumped2
     assert 'SECRET_ALT_TEXT' not in dumped2
-    bl2 = json.loads((out2 / 'data' / 'bloggers.json').read_text(encoding='utf-8'))['items'][0]
+    assert json.loads((out2 / 'data' / 'bloggers.json').read_text(encoding='utf-8'))['items'] == []
+    bl2 = json.loads((out2 / 'data' / 'blogger' / 'weibo' / 'all' / 'page-1.json').read_text(encoding='utf-8'))['items'][0]
     q2 = bl2['blogger']['quote']
     assert 'translation_pending' not in q2
     assert q2['text'] == '我们今天发布了全新的模型基准测试。'

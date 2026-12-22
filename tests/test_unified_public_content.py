@@ -53,6 +53,16 @@ def public_text(output, *, include_orig=False):
     )
 
 
+def blogger_items(output):
+    assert json.loads((output / 'data/bloggers.json').read_text(encoding='utf-8'))['items'] == []
+    rows = []
+    for p in sorted((output / 'data/blogger').glob('*/all/page-*.json')):
+        if p.parent.parent.name == 'rhythm-read':
+            continue
+        rows.extend(json.loads(p.read_text(encoding='utf-8'))['items'])
+    return rows
+
+
 def test_mixed_original_cannot_displace_a_translated_post_at_same_url(publish):
     ready = post(2, title='Synthetic headline', summary='Short original', body='The original contains additional facts.',
                  lang='en', translated=True, translation=translated())
@@ -100,7 +110,7 @@ def test_partial_body_translation_cannot_ship_short_english_original(publish):
 def test_native_untitled_post_keeps_its_card_shape_and_has_a_feed_title(publish):
     native = post(1, title='')
     output = publish(native)
-    [item] = json.loads((output / 'data/bloggers.json').read_text())['items']
+    [item] = blogger_items(output)
     assert item['id'] == native['id']
     assert item['title'] == ''
     assert item['summary'] == native['summary']
@@ -206,7 +216,7 @@ def test_native_chinese_blogger_posts_with_products_quotes_and_code_remain_publi
     }
     output = publish(product_post, code_post, discussed)
     assert set(index(output)) == {product_post['id'], code_post['id'], discussed['id']}
-    bloggers = {row['id']: row for row in json.loads((output / 'data/bloggers.json').read_text())['items']}
+    bloggers = {row['id']: row for row in blogger_items(output)}
     assert bloggers[discussed['id']]['blogger']['quote']['text'] == '今天试用了 Claude Code，感觉不错。'
     assert [c['text'] for c in bloggers[discussed['id']]['blogger']['comments']] == ['新版 VS Code 支持 Copilot Chat。']
     assert 'should still be stripped' not in public_text(output)
@@ -254,7 +264,7 @@ def test_published_subscription_preview_has_no_public_body(publish):
     raw['blogger'] = {**raw['blogger'], 'platform': 'blog', 'handle': 'toodaylab'}
     preview = translate_preview(raw, 'native_chinese')
     output = publish(preview)
-    [published] = json.loads((output / 'data/bloggers.json').read_text())['items']
+    [published] = blogger_items(output)
     assert published['id'] == raw['id']
     assert published['body'] == ''
     assert published['blocks'] == []
@@ -301,7 +311,7 @@ def test_partial_or_bad_translation_layout_does_not_replace_full_body(publish, b
     item = post(1, title='English headline', body='The first paragraph.\nThe second paragraph.', lang='en',
                 translated=True, translation=translated(body='第一段中译。\n第二段也译完了。', blocks=blocks))
     output = publish(item)
-    [entry] = json.loads((output / 'data/bloggers.json').read_text())['items']
+    [entry] = blogger_items(output)
     assert entry['body'].endswith('第二段也译完了。')
     assert entry['blocks'] == []
 
@@ -380,7 +390,7 @@ def test_und_quote_and_media_only_posts_remain_public_without_leaking_english(pu
 
     output = publish(und_quote, und_media, zh_media, und_en_quote)
     assert set(index(output)) == {und_quote['id'], und_media['id'], zh_media['id']}
-    bloggers = {row['id']: row for row in json.loads((output / 'data/bloggers.json').read_text())['items']}
+    bloggers = {row['id']: row for row in blogger_items(output)}
     assert bloggers[und_quote['id']]['title'] == ''
     assert bloggers[und_quote['id']]['blogger']['quote']['text'] == '转发一条中文引用内容，含 Claude Code 说明。'
     assert bloggers[und_media['id']]['title'] == ''
@@ -423,7 +433,7 @@ def test_foreign_blog_and_youtube_preview_cards_strip_english_body_and_blocks(pu
 
     output = publish(blog_post, yt_post)
     assert set(index(output)) == {blog_post['id'], yt_post['id']}
-    bloggers = {row['id']: row for row in json.loads((output / 'data/bloggers.json').read_text())['items']}
+    bloggers = {row['id']: row for row in blogger_items(output)}
     for ident in (blog_post['id'], yt_post['id']):
         assert bloggers[ident]['body'] == ''
         assert bloggers[ident]['blocks'] == []
@@ -473,7 +483,7 @@ def test_foreign_preview_policy_cards_publish_without_body_and_leak_zero_english
 
     output = publish(raw_blog, raw_yt)
     assert set(index(output)) == {raw_blog['id'], raw_yt['id']}
-    bloggers = {row['id']: row for row in json.loads((output / 'data/bloggers.json').read_text())['items']}
+    bloggers = {row['id']: row for row in blogger_items(output)}
     for ident in (raw_blog['id'], raw_yt['id']):
         assert bloggers[ident]['body'] == ''
         assert bloggers[ident]['blocks'] == []
