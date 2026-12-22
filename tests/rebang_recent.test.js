@@ -361,29 +361,35 @@ function createInteractivePanel() {
   let parsedRows = [];
   function parseRowsFromHTML(html) {
     parsedRows = [];
-    const rowRe = /<div class="([^"]*)" data-recent-row="([^"]+)" data-recent-state="([^"]+)" data-recent-preview="([01])" data-recent-has-url="([01])">([\s\S]*?)<\/div>\s*<\/div>/g;
+    const rowRe = /<div class="([^"]*)" data-recent-row="([^"]+)" data-recent-state="([^"]+)" data-item-state="([^"]+)" data-recent-preview="([01])" data-recent-has-url="([01])">([\s\S]*?)<\/div>\s*<\/div>/g;
     let m;
     while ((m = rowRe.exec(html)) !== null) {
       const row = mkEl('div', {
         class: m[1],
         'data-recent-row': m[2],
         'data-recent-state': m[3],
-        'data-recent-preview': m[4],
-        'data-recent-has-url': m[5],
+        'data-item-state': m[4],
+        'data-recent-preview': m[5],
+        'data-recent-has-url': m[6],
       });
-      const body = m[6];
+      const body = m[7];
       const openBtn = mkEl('button', { 'data-recent-open': m[2] });
       if (/data-recent-open="[^"]+" aria-disabled="true"/.test(body)) openBtn.setAttribute('aria-disabled', 'true');
+      const liveTag = mkEl('span', { hidden: /data-recent-live-tag hidden/.test(body) });
       const archTag = mkEl('span', { hidden: /data-recent-archived-tag hidden/.test(body) });
       const unavailEl = mkEl('span', { hidden: /data-recent-unavail hidden/.test(body) });
+      const retryBtn = mkEl('button', { hidden: /data-recent-retry="[^"]+" hidden/.test(body) });
+      retryBtn.textContent = '暂时没连上 · 重试';
       const extM = body.match(/data-recent-ext href="([^"]+)"[^>]*?( hidden)?>([^<]+)<\/a>/);
       const extLink = extM ? mkEl('a', { href: extM[1], hidden: Boolean(extM[2]) }) : null;
       if (extLink) extLink.textContent = extM[3];
       const delBtn = mkEl('button', { 'data-recent-del': m[2] });
       row.querySelector = (sel) => ({
         '[data-recent-open]': openBtn,
+        '[data-recent-live-tag]': liveTag,
         '[data-recent-archived-tag]': archTag,
         '[data-recent-unavail]': unavailEl,
+        '[data-recent-retry]': retryBtn,
         '[data-recent-ext]': extLink,
         '[data-recent-del]': delBtn,
       }[sel] || null);
@@ -495,22 +501,25 @@ test('红队 8：Search.mount 空态渲染、索引加载中/失败不误标归�
   assert.equal(panel.parent.scrollTop, 180, '滚动条绝不归零');
   assert.equal(panel.activeElement, focusTarget, '焦点绝不被抢走');
 
-  // 校验原地 patch 后的状态：cna-world:2 无安全 url -> archived + 链接不可用；blog-codingnow:9 在架 -> live + 读原文；cna-world:1 归档带安全外链 -> archived + 打开原文
+  // 校验原地 patch 后的四态统一话术：cna-world:2 无安全 url -> archived + 链接不可用；blog-codingnow:9 在架 -> live + 仅预览 · 去原文；cna-world:1 归档带安全外链 -> archived + 本期已下架 · 打开原文
   assert.equal(panel.rows[0].getAttribute('data-recent-state'), 'archived');
+  assert.equal(panel.rows[0].getAttribute('data-item-state'), 'off_shelf');
   assert.equal(panel.rows[0].querySelector('[data-recent-unavail]').hidden, false);
   assert.equal(panel.rows[0].querySelector('[data-recent-ext]'), null, '非法 javascript: URL 绝不生成外链元素');
 
   assert.equal(panel.rows[1].getAttribute('data-recent-state'), 'live');
+  assert.equal(panel.rows[1].getAttribute('data-item-state'), 'preview_only');
   assert.equal(panel.rows[1].querySelector('[data-recent-archived-tag]').hidden, true);
   assert.equal(panel.rows[1].querySelector('[data-recent-ext]').hidden, false);
-  assert.equal(panel.rows[1].querySelector('[data-recent-ext]').textContent, '读原文');
+  assert.equal(panel.rows[1].querySelector('[data-recent-ext]').textContent, '仅预览 · 去原文');
 
   assert.equal(panel.rows[2].getAttribute('data-recent-state'), 'archived');
+  assert.equal(panel.rows[2].getAttribute('data-item-state'), 'off_shelf');
   assert.equal(panel.rows[2].querySelector('[data-recent-archived-tag]').hidden, false);
   assert.equal(panel.rows[2].querySelector('[data-recent-ext]').hidden, false);
-  assert.equal(panel.rows[2].querySelector('[data-recent-ext]').textContent, '打开原文');
+  assert.equal(panel.rows[2].querySelector('[data-recent-ext]').textContent, '本期已下架 · 打开原文');
 
-  // 索引加载失败（503）绝不误标已归档
+  // 索引加载失败（503）绝不误标已下架，展示「暂时没连上 · 重试」
   const failPanel = createInteractivePanel();
   const failApi = Search.mount(failPanel.el, {
     storage,
@@ -518,8 +527,10 @@ test('红队 8：Search.mount 空态渲染、索引加载中/失败不误标归�
   });
   failApi.open();
   await failApi.ready;
-  assert.ok(failPanel.rows.every((r) => r.getAttribute('data-recent-state') === 'unknown'));
+  assert.ok(failPanel.rows.every((r) => r.getAttribute('data-recent-state') === 'network_error'));
+  assert.ok(failPanel.rows.every((r) => r.getAttribute('data-item-state') === 'network_error'));
   assert.ok(failPanel.rows.every((r) => r.querySelector('[data-recent-archived-tag]').hidden === true));
+  assert.ok(failPanel.rows.every((r) => r.querySelector('[data-recent-retry]').hidden === false));
 
   // 写盘失败时删除与清空必须弹「没有保存成功」且保留列表
   const roErr = new Error('QuotaExceededError');

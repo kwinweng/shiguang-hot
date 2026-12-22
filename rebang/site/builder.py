@@ -12,7 +12,7 @@
   data/id-index.json，以及 rebang.archive.build(items, out_dir) 产出的 search-index。
 """
 import argparse
-from collections import defaultdict
+from collections import Counter, defaultdict
 import hashlib
 import inspect
 import json
@@ -57,6 +57,8 @@ SOURCE_CHANNEL_MIGRATIONS = {
 BANNER_MAX = 5
 BANNER_WINDOW = timedelta(hours=36)  # 「当天最新」：只从本频道最新一条往前 36 小时内挑大图
 BLOGGER_PREVIEW = 10   # 博主页每个平台 / 每个人先放几条，其余进「查看更多」
+READ_PLATFORMS = frozenset(('wechat', 'blog'))
+READ_LONG_POST_THRESHOLD = 800
 X_HANDLES_SCHEMA = 'rebang.x-handles/1'
 _X_HANDLE_RE = re.compile(r'^[A-Za-z0-9_]{1,15}$')
 HOT_ARCHIVE_DIR = ROOT / 'var' / 'rebang' / 'hotsearch-archive'
@@ -98,11 +100,119 @@ def _past_time(value, now):
     return moment if moment is not None and moment <= now else None
 
 
+def _news_time_kind(item, now):
+    """Derive public time_kind from original input before stripping published_at_verified.
+
+    Strictly binary: 'published' only when published_at_verified is True and published_at
+    is a valid non-future aware timestamp; otherwise 'first_seen'.
+    """
+    if item.get('published_at_verified') is True and _past_time(item.get('published_at'), now) is not None:
+        return 'published'
+    return 'first_seen'
+
+
 def _news_order(item, now):
-    published = (_past_time(item.get('published_at'), now)
-                 if item.get('published_at_verified') is not False else None)
-    moment = published or _past_time(item.get('fetched_at'), now)
+    published = _past_time(item.get('published_at'), now)
+    fetched = _past_time(item.get('fetched_at'), now)
+    if item.get('published_at_verified') is False:
+        # Unverified articles must never use a fresher fetched_at to jump ahead of verified headlines.
+        if published is not None and fetched is not None:
+            moment = min(published, fetched)
+        else:
+            moment = published or fetched
+    else:
+        moment = published or fetched
     return (moment is not None, moment, item['id'])
+
+
+def _shape_channel_pages(feed, *, page_size=PAGE_SIZE, source_cap=schema.DEFAULT_PAGE1_SOURCE_CAP,
+                         curated_sources=frozenset(), curated_window_days=schema.DEFAULT_CURATED_WINDOW_DAYS,
+                         now=None, order_keys=None):
+    """Apply page-1 single-source cap and 14-day curated guarantee without dropping items."""
+    if not feed:
+        return paginate([], page_size)
+    distinct_sources = {item.get('source_id') for item in feed}
+    if len(distinct_sources) <= 1 or source_cap >= page_size:
+        return paginate(feed, page_size)
+
+    window = timedelta(days=curated_window_days)
+    guaranteed = []
+    seen_curated = set()
+    if curated_sources and now is not None:
+        for item in feed:
+            sid = item.get('source_id')
+            if sid not in curated_sources or sid in seen_curated:
+                continue
+            moment = (order_keys[item['id']][1] if order_keys and item['id'] in order_keys
+                      else _past_time(item.get('published_at'), now))
+            if moment is not None and now - moment <= window:
+                guaranteed.append(item)
+                seen_curated.add(sid)
+                if len(guaranteed) >= page_size:
+                    break
+
+    reserved_ids = {item['id'] for item in guaranteed}
+    counts = Counter(item.get('source_id') for item in guaranteed)
+    remaining_slots = page_size - len(guaranteed)
+    regular_pick = []
+    for item in feed:
+        if len(regular_pick) >= remaining_slots:
+            break
+        if item['id'] in reserved_ids:
+            continue
+        sid = item.get('source_id')
+        if counts[sid] >= source_cap:
+            continue
+        regular_pick.append(item)
+        counts[sid] += 1
+
+    page1_ids = reserved_ids | {item['id'] for item in regular_pick}
+    page1 = [item for item in feed if item['id'] in page1_ids]
+    rest = [item for item in feed if item['id'] not in page1_ids]
+
+    chunks = [page1]
+    if rest:
+        chunks.extend(rest[i:i + page_size] for i in range(0, len(rest), page_size))
+    total = len(feed)
+    return [
+        {'page': n, 'pages': len(chunks), 'total': total, 'has_more': n < len(chunks), 'items': chunk}
+        for n, chunk in enumerate(chunks, 1)
+    ]
+
+
+def _block_plain_text(block):
+    if not isinstance(block, dict):
+        return ''
+    btype = block.get('type')
+    if btype in ('p', 'h', 'quote', 'pre'):
+        return str(block.get('text') or '')
+    if btype in ('ul', 'ol'):
+        items = block.get('items')
+        return ''.join(str(x or '') for x in items) if isinstance(items, list) else ''
+    return ''
+
+
+def blogger_rhythm(item):
+    """Single-source-of-truth rhythm classification matching web-v11/lib.js bloggerRhythmOf()."""
+    if not isinstance(item, dict):
+        return 'quick'
+    blogger = item.get('blogger') or {}
+    platform = str(blogger.get('platform') or '').lower()
+    if platform == 'youtube':
+        return 'video'
+    if platform in READ_PLATFORMS:
+        return 'read'
+    translated = item.get('translated') is True and isinstance(item.get('translation'), dict)
+    tr = item['translation'] if translated else {}
+    title = str((tr.get('title') if translated else None) or item.get('title') or '')
+    blocks = (tr.get('blocks') if translated else None) or item.get('blocks') or []
+    if isinstance(blocks, list) and blocks:
+        raw = ''.join(_block_plain_text(b) for b in blocks)
+    else:
+        body = (tr.get('body') if translated else None) or item.get('body')
+        summary = (tr.get('summary') if translated else None) or item.get('summary')
+        raw = str(body or summary or '')
+    return 'read' if len(title.strip() + raw.strip()) > READ_LONG_POST_THRESHOLD else 'quick'
 
 
 def is_good_image(image):
@@ -727,9 +837,11 @@ def _archive_item(item):
     return item
 
 
-def _public_news(item, marked, day):
+def _public_news(item, marked, day, *, time_kind=None):
     public = {key: value for key, value in _archive_item(item).items()
               if key not in ('highlight', 'highlight_date')}
+    if time_kind is not None:
+        public['time_kind'] = time_kind
     if public.get('merged'):
         # Only this build has verified the full records; a legacy ref carries title, not summary.
         public['merged'] = [{**ref, 'chinese_release': True} for ref in public['merged']]
@@ -908,8 +1020,9 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
         # Keep the old #88 tie-break, then replace the markers only on public copies.
         mine, folded = fold(news_by_channel[channel['slug']], title_key=lambda item: original_news[item['id']]['title'])
         order_keys = {item['id']: _news_order(original_news[item['id']], now) for item in mine}
-        mine = [_public_news(item, marked, day) for item in mine]
-        folded = [_public_news(item, marked, day) for item in folded]
+        time_kinds = {item['id']: _news_time_kind(original_news[item['id']], now) for item in chain(mine, folded)}
+        mine = [_public_news(item, marked, day, time_kind=time_kinds[item['id']]) for item in mine]
+        folded = [_public_news(item, marked, day, time_kind=time_kinds[item['id']]) for item in folded]
         if folded:
             rel = f'channel/{channel["slug"]}/merged.json'
             channel_files[rel] = {'schema': 'rebang.merged/1', 'channel': channel['slug'], 'items': folded}
@@ -920,7 +1033,21 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
         feed = [i for i in mine if i['id'] not in banner_ids]
         # Reorder only the public feed, after folding and banner selection.
         feed.sort(key=lambda item: order_keys[item['id']], reverse=True)
-        pages = paginate(feed)
+        source_cap = channel.get('page1_source_cap', schema.DEFAULT_PAGE1_SOURCE_CAP)
+        curated_window_days = channel.get('curated_window_days', schema.DEFAULT_CURATED_WINDOW_DAYS)
+        curated_sources = frozenset(
+            s['id'] for s in channel['sources']
+            if s.get('enabled', True) and s.get('curated') is True
+        )
+        pages = _shape_channel_pages(
+            feed,
+            page_size=PAGE_SIZE,
+            source_cap=source_cap,
+            curated_sources=curated_sources,
+            curated_window_days=curated_window_days,
+            now=now,
+            order_keys=order_keys,
+        )
         for item in banner:
             id_index[item['id']] = 'meta.json'
         for page in pages:
@@ -977,9 +1104,15 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
         blogger_status.append(tg_status)
     tg_profiles, tg_avatar_copied = _telegram_profiles(envelopes, posts, tmp)
     report['media_copied'] += tg_avatar_copied
-    # merge_items 已排好全局顺序。只给公开博主副本加序号，不改采集/归档条目。
-    feed_posts = [dict(post, feed_order=i) for i, post in enumerate(posts)]
+    # merge_items 已排好全局顺序。只给公开博主副本加序号与单点 list_meta.rhythm，不改采集/归档条目。
+    feed_posts = [
+        dict(post, feed_order=i, list_meta={'rhythm': blogger_rhythm(post)})
+        for i, post in enumerate(posts)
+    ]
     bloggers, blogger_pages = build_bloggers(feed_posts, blogger_status, telegram_profiles=tg_profiles, now=now)
+    rhythm_read_posts = [post for post in feed_posts if post['list_meta']['rhythm'] == 'read']
+    rhythm_read_pages = paginate(rhythm_read_posts)
+    bloggers['rhythm_read'] = {'total': len(rhythm_read_posts), 'pages': len(rhythm_read_pages)}
     blogger_page_entries = []
     for (platform_id, key), mine in blogger_pages.items():
         for page in paginate(mine):
@@ -1025,6 +1158,10 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
         _write(data / rel, {**payload, **publication})
     for rel, platform_id, key, page in blogger_page_entries:
         _write(data / rel, {'schema': 'rebang.page/1', 'platform': platform_id, 'key': key, **stamp, **page})
+    # 混合精读独立分页：绝不放进 blogger_pages，避免污染 id-index.json
+    for page in rhythm_read_pages:
+        rel = f'blogger/rhythm-read/all/page-{page["page"]}.json'
+        _write(data / rel, {'schema': 'rebang.page/1', 'platform': 'rhythm-read', 'key': 'all', **stamp, **page})
     _write(data / 'bloggers.json', {**bloggers, **stamp})
     _write(data / 'x-handles.json', build_x_handles(now))
     for orig_ref, canonical in sorted(orig_files.items()):

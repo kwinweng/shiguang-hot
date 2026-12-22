@@ -263,7 +263,11 @@ class ReadingPrB2BrowserTests(unittest.TestCase):
                 doc = json.loads(path.read_text(encoding='utf-8'))
                 page1_mutator(doc)
                 return route.fulfill(status=200, json=doc)
-            if blogger_mutator is not None and rel in ('data/bloggers.json', 'data/blogger/blog/all/page-1.json') and path.is_file():
+            if blogger_mutator is not None and rel in (
+                'data/bloggers.json',
+                'data/blogger/blog/all/page-1.json',
+                'data/blogger/rhythm-read/all/page-1.json',
+            ) and path.is_file():
                 doc = json.loads(path.read_text(encoding='utf-8'))
                 blogger_mutator(doc)
                 return route.fulfill(status=200, json=doc)

@@ -136,8 +136,10 @@ class SiteBuildTests(unittest.TestCase):
         self.assertEqual(meta['public_base'], 'https://news.example/')
         current = meta['channels'][0]
         self.assertEqual((current['slug'], len(current['banner']), current['feed_total'], current['pages']), ('current', 5, 66, 3))
+        page1 = self.read(out, 'channel/current/page-1.json')
+        self.assertLessEqual(sum(1 for it in page1['items'] if it['source_id'] == 'cna-world'), 6)
         page3 = self.read(out, 'channel/current/page-3.json')
-        self.assertEqual((len(page3['items']), page3['has_more']), (6, False))
+        self.assertEqual((len(page3['items']), page3['has_more']), (29, False))
         banner_ids = {i['id'] for i in current['banner']}
         feed_ids = {i['id'] for n in (1, 2, 3) for i in self.read(out, f'channel/current/page-{n}.json')['items']}
         self.assertFalse(banner_ids & feed_ids, 'banner 条目不在信息流里重复')

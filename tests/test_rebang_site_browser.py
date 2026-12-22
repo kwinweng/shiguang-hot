@@ -790,9 +790,10 @@ class SiteBrowserTests(unittest.TestCase):
     def test_feed_cards_and_infinite_load_to_end(self):
         self.open()
         page = self.page.locator('.ch-sec[data-ch=current]')
-        self.assertEqual(page.locator('.feed-row').count(), 35)
-        # 5 条 banner 并入列表顶部 + page-1 中 3 条有图项 = 8 条有图项
-        self.assertEqual(page.locator('.feed-row:not(.noimg)').count(), 8, '所有有图条目均显示右侧小方图')
+        # v4 L1 单源上限 ≤6/30：page-1 为 6 条 cna-world + 1 条 bbc-world = 7 条（+5 条 banner），视口内触发续载 page-2（30 条）= 42 条
+        self.assertEqual(page.locator('.feed-row').count(), 42)
+        # 5 条 banner 并入列表顶部 + page-1/page-2 中有图项
+        self.assertGreaterEqual(page.locator('.feed-row:not(.noimg)').count(), 8, '所有有图条目均显示右侧小方图')
         self.assertEqual(page.locator('.feed-row[data-id="cna-world:8"]:not(.noimg)').count(), 1)
         self.assertIn('这条没有正文摘要', page.locator('.feed-row[data-id="cna-world:9"]').inner_text(), '无图且无摘要才显示占位句')
         self.assertTrue(self.page.locator('.ch-sec[data-ch=finance]').evaluate('e => e.hidden'), '时事没加载完之前，下一个频道不露出来')
@@ -1087,19 +1088,19 @@ class SiteBrowserTests(unittest.TestCase):
             if url.netloc == 'rebang.test' and url.path.endswith('/id-index.json') and served['n'] == 0:
                 served['n'] += 1
                 data = json.loads((self.out / unquote(url.path).lstrip('/')).read_text(encoding='utf-8'))
-                data['bbc-world:1'] = 'channel/world/page-1.json'
+                data['cna-world:69'] = 'channel/world/page-1.json'
                 return route.fulfill(status=200, body=json.dumps(data), content_type='application/json')
             if url.netloc == 'rebang.test' and '/data/channel/world/' in url.path:
                 served['world'] = served.get('world', 0) + 1  # 旧目录可能卡住或是旧译文：根本不该去读
                 return route.fulfill(status=200, content_type='application/json', body=json.dumps({'items': [
-                    {'id': 'bbc-world:1', 'kind': 'news', 'channel': 'world', 'source_id': 'bbc-world',
+                    {'id': 'cna-world:69', 'kind': 'news', 'channel': 'world', 'source_id': 'cna-world',
                      'title': '合并前的旧译文', 'summary': '旧', 'url': 'https://example.com/old'}]}))
             return self.page_route(route)
         self.page.unroute('**/*')
         self.page.route('**/*', patch)
-        self.open('#/item/bbc-world%3A1')
+        self.open('#/item/cna-world%3A69')
         self.page.wait_for_selector('#articleView.on')
-        self.assertIn('合成译文标题', self.page.locator('#articleBody').inner_text())
+        self.assertIn('current 合成正文 69', self.page.locator('#articleBody').inner_text())
         self.assertNotIn('合并前的旧译文', self.page.locator('#articleBody').inner_text())
         self.assertEqual(served['n'], 1)
         self.assertEqual(served.get('world', 0), 0)
@@ -1201,7 +1202,7 @@ class SiteBrowserTests(unittest.TestCase):
         link, external = self.serve_bbc_proof({'other:1': 'meta.json'}, {'retired': original}, intercept,
                                               original=original)
         self.open(link)
-        self.page.get_by_text('这条已经不在最近一次发布的数据里了。', exact=True).wait_for(timeout=2000)
+        self.page.get_by_text('本期已下架 · 打开原文', exact=True).wait_for(timeout=2000)
         self.assertEqual(external, [])
 
     def test_unknown_bbc_id_cannot_be_added_by_release_metadata(self):
@@ -1214,7 +1215,7 @@ class SiteBrowserTests(unittest.TestCase):
         link, external = self.serve_bbc_proof({'other:1': 'meta.json'}, {'retired': original}, intercept,
                                               original=original)
         self.open(link)
-        self.page.get_by_text('这条已经不在最近一次发布的数据里了。', exact=True).wait_for(timeout=2000)
+        self.page.get_by_text('本期已下架 · 打开原文', exact=True).wait_for(timeout=2000)
         self.assertEqual(external, [])
 
     def test_bbc_page_503_does_not_use_bad_retry_or_redirect(self):
@@ -1233,13 +1234,19 @@ class SiteBrowserTests(unittest.TestCase):
                 return True
         link, external = self.serve_bbc_proof({old_id: 'channel/current/page-999.json'}, {'retired': original}, intercept)
         self.open(link)
-        self.page.get_by_text('这条已经不在最近一次发布的数据里了。', exact=True).wait_for()
+        self.page.get_by_text('本期已下架 · 打开原文', exact=True).wait_for()
         self.assertEqual(hits, ['index', '503'])
         self.assertEqual(external, [])
 
     def test_bbc_rejects_bad_or_incomplete_index_even_with_retirement_marker(self):
         original = 'https://www.bbc.co.uk/news/articles/c8wy5p4gdnwvo'
-        for corrupt in (b'{"error":"index unavailable"}', b'{}', b'<html>503</html>', b'{'):
+        cases = (
+            (b'{"error":"index unavailable"}', '本期已下架 · 打开原文'),
+            (b'{}', '本期已下架 · 打开原文'),
+            (b'<html>503</html>', '暂时没连上 · 重试'),
+            (b'{', '暂时没连上 · 重试'),
+        )
+        for corrupt, expected_toast in cases:
             with self.subTest(corrupt=corrupt):
                 def intercept(route, path, raw):
                     if path == '/data/id-index.json':
@@ -1248,7 +1255,7 @@ class SiteBrowserTests(unittest.TestCase):
                 link, external = self.serve_bbc_proof({'other:1': 'meta.json'}, {'retired': original}, intercept)
                 self.page.goto('https://rebang.test/index.html')
                 self.open(link)
-                self.page.get_by_text('这条已经不在最近一次发布的数据里了。', exact=True).wait_for()
+                self.page.get_by_text(expected_toast, exact=True).wait_for()
                 self.assertEqual(external, [])
 
     def test_stale_lookup_cannot_redirect_newer_indexed_bbc_link(self):
@@ -1278,7 +1285,7 @@ class SiteBrowserTests(unittest.TestCase):
         with self.page.expect_request('**/data/channel/current/page-998.json*'):
             pending[0].fulfill(json={'old:lookup': indexed['old:lookup']})
         pending[1].fulfill(status=503)
-        self.page.get_by_text('这条已经不在最近一次发布的数据里了。', exact=True).wait_for()
+        self.page.get_by_text('本期已下架 · 打开原文', exact=True).wait_for()
         self.assertEqual(external, [])
 
     def check_stale_id_index_is_refetched(self, missing):
@@ -1646,11 +1653,11 @@ class SiteBrowserTests(unittest.TestCase):
         self.page.locator('.tabbar [data-view=favorites]').click()
         for ident in (removed, held):
             row = self.page.locator(f'[data-favorites-list] [data-item-id="{ident}"]')
-            row.get_by_text('当前发布不可用').wait_for()
+            row.locator('[data-fav-state-copy]').get_by_text('本期已下架', exact=False).wait_for()
             self.assertNotIn('旧收藏正文', row.inner_text())
             self.assertNotIn('Stale original headline', row.inner_text())
             self.open('#/item/' + quote(ident, safe=''))
-            self.page.wait_for_function("document.querySelector('#toast').textContent.includes('不在最近一次发布')")
+            self.page.wait_for_function("document.querySelector('#toast').textContent.includes('本期已下架')")
             self.assertFalse(self.page.locator('#articleView.on').count())
             self.page.locator('.tabbar [data-view=favorites]').click()
         self.page.locator(f'[data-favorites-list] [data-item-id="{ready}"]').click()
@@ -1715,7 +1722,7 @@ class SiteBrowserTests(unittest.TestCase):
             RebangFavorites.add({id: 'hot-' + hash.toString(36), title: '旧热搜标题', url});
         }""", entry['url'])
         self.page.locator('.tabbar [data-view=favorites]').click()
-        self.page.get_by_text('当前发布不可用', exact=True).wait_for()
+        self.page.locator('[data-favorites-list] [data-fav-state-copy]').get_by_text('本期已下架', exact=False).wait_for()
         data['publication_id'] = publication
         self.page.evaluate("document.querySelector('#btnRefresh').click()")
         row = self.page.locator('[data-favorites-list] [data-item-id]')
@@ -2504,7 +2511,10 @@ class SiteBrowserTests(unittest.TestCase):
                 self.page.goto('about:blank')
                 with self.page.expect_request(f'**/data/{path}*'):
                     self.open('#/item/x%3A00')
-                self.page.wait_for_function("document.querySelector('#articleView').classList.contains('on') || document.querySelector('#toast').textContent.includes('不在')")
+                self.page.wait_for_function(
+                    "document.querySelector('#articleView').classList.contains('on')"
+                    " || document.querySelector('#toast').textContent.includes('暂时没连上 · 重试')"
+                )
                 self.assertEqual(self.page.locator('#articleView.on').count(), 0, path)
                 self.assertEqual(urlsplit(self.page.url).fragment, '')
 

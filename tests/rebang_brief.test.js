@@ -210,7 +210,7 @@ test('mount 支持静默降级（404 不报错）、openItem 优先调用与失�
   });
   assert.equal(opened.length, 2);
   assert.equal(opened[1].id, 'tnews365:1001');
-  assert.match(toasts[0], /原文链接/);
+  assert.match(toasts[0], /本期已下架 · 打开原文/);
 });
 
 const OLD_COPY = /站内详情|原链直达|补位|频道重点速览|独立紧凑列表|整点管线|避免漏看大事|优先取自你订阅|返回频道流|今日总览|✦|→/;
@@ -228,13 +228,16 @@ test('设计底线：简报正常态与空态不再出现旧文案，频道要�
   assert.doesNotMatch(Brief.entryHTML({ ...SAMPLE_INDEX, degraded: true, latest: SAMPLE_INDEX.dates[1] }), OLD_COPY);
 });
 
-test('设计底线：只有会跳外站的条目提示「打开原文」', () => {
-  const render = (hasLocal, url) => Brief.briefHTML(SAMPLE_INDEX, {
-    ...SAMPLE_DOC, groups: [{ ...SAMPLE_DOC.groups[0], items: [{ ...SAMPLE_DOC.groups[0].items[0], url }] }],
-  }, '2026-12-07', { hasLocal: () => hasLocal });
-  assert.doesNotMatch(render(true, 'https://example.test/a'), /brief-action-hint/);
-  assert.match(render(false, 'https://example.test/a'), /brief-action-hint"><span>打开原文</);
-  assert.doesNotMatch(render(false, 'javascript:alert(1)'), /brief-action-hint|javascript:/);
+test('设计底线：简报四态统一话术且危险 URL 不输出外链图标或协议', () => {
+  const render = (hasLocal, url, extra = {}) => Brief.briefHTML(SAMPLE_INDEX, {
+    ...SAMPLE_DOC,
+    groups: [{ ...SAMPLE_DOC.groups[0], items: [{ ...SAMPLE_DOC.groups[0].items[0], url }] }],
+    channels: [{ ...SAMPLE_DOC.channels[0], url }],
+  }, '2026-12-07', { hasLocal: () => hasLocal, ...extra });
+  assert.match(render(true, 'https://example.test/a'), /data-brief-state="in_site"><span>站内读</);
+  assert.match(render(false, 'https://example.test/a'), /data-brief-state="off_shelf"><span>本期已下架 · 打开原文</);
+  assert.match(render(true, 'https://example.test/a', { indexFailed: true }), /data-brief-state="network_error"><span>暂时没连上 · 重试</);
+  assert.doesNotMatch(render(false, 'javascript:alert(1)'), /本期已下架 · 打开原文|javascript:/);
 });
 
 test('设计底线：没有条目的主题和空简报不留空卡', () => {

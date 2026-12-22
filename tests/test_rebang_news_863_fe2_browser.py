@@ -489,11 +489,11 @@ class News863Fe2RhythmTabsBrowserTests(unittest.TestCase):
                 }''')
                 page.wait_for_function("() => !document.querySelector('#blTopBar').classList.contains('is-bar-hidden')")
 
-                # 6) 精读 Tab：今日队列进度条 + 公众号/博客/>800字长微博分流进精读 + 书页阅读器更新已读进度
+                # 6) 精读 Tab：已加载的精读进度条 + 公众号/博客/>800字长微博分流进精读 + 书页阅读器更新已读进度
                 page.locator('#blRhythmTabs [data-rhythm="read"]').click()
                 qbar = page.locator('#blQueueBar')
                 qbar.wait_for(state='visible')
-                self.assertRegex(qbar.inner_text(), r'今日队列 3 篇 · 约 \d+ 分钟')
+                self.assertRegex(qbar.inner_text(), r'已加载的精读 3 篇 · 约 \d+ 分钟')
                 self.assertEqual(page.locator('#blRows article[data-id="wechat-mactalk:r1"]').count(), 1)
                 self.assertEqual(page.locator('#blRows article[data-id="blog-ruanyf:r2"]').count(), 1)
                 self.assertEqual(page.locator('#blRows article[data-id="weibo-long:r3"]').count(), 1)

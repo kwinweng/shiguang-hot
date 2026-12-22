@@ -16,16 +16,16 @@
       {"id": "rest-of-world", "name": "Rest of World", "type": "feed", "adapter": "rss_atom", "url": "https://restofworld.org/feed/latest/", "stability": "mid", "adapter_config": {"require_full": true, "since": "2026-12-19", "initial_backfill_limit": 2, "max_items_per_run": 2}}
     ]},
     {"slug": "finance", "name": "财经", "order": 2, "sources": [
-      {"id": "of-dollars-and-data", "name": "Of Dollars And Data", "type": "feed", "url": "https://ofdollarsanddata.com/feed/", "stability": "mid", "adapter_config": {"require_full": true}},
+      {"id": "of-dollars-and-data", "name": "Of Dollars And Data", "type": "feed", "url": "https://ofdollarsanddata.com/feed/", "stability": "mid", "curated": true, "adapter_config": {"require_full": true}},
       {"id": "liberty-street-economics", "name": "Liberty Street Economics", "type": "feed", "url": "https://libertystreeteconomics.newyorkfed.org/feed/", "stability": "mid", "adapter_config": {"require_full": true}},
       {"id": "conversable-economist", "name": "Conversable Economist", "type": "feed", "url": "https://conversableeconomist.com/feed/", "stability": "mid", "adapter_config": {"require_full": true}},
       {"id": "chattymoney", "name": "ChattyMoney", "type": "feed", "url": "https://chattymoney.com/feed/", "stability": "mid", "adapter_config": {"require_full": true}},
-      {"id": "pekingnology", "name": "Pekingnology", "type": "feed", "url": "https://www.pekingnology.com/feed", "stability": "mid", "adapter_config": {"require_full": true}},
-      {"id": "net-interest", "name": "Net Interest", "type": "feed", "url": "https://www.netinterest.co/feed", "stability": "mid", "adapter_config": {"require_full": true}},
+      {"id": "pekingnology", "name": "Pekingnology", "type": "feed", "url": "https://www.pekingnology.com/feed", "stability": "mid", "curated": true, "adapter_config": {"require_full": true}},
+      {"id": "net-interest", "name": "Net Interest", "type": "feed", "url": "https://www.netinterest.co/feed", "stability": "mid", "curated": true, "adapter_config": {"require_full": true}},
       {"id": "wallstreetcn", "name": "华尔街见闻", "type": "feed", "adapter": "rss_atom", "url": "https://dedicated.wallstreetcn.com/rss.xml", "stability": "mid", "lang_hint": "zh", "adapter_config": {"provides_blocks": true}},
-      {"id": "collabfund", "name": "Collaborative Fund", "type": "feed", "adapter": "rss_atom", "url": "https://feeds.feedburner.com/collabfund", "stability": "mid", "adapter_config": {"provides_blocks": true, "since": "2026-12-19", "initial_backfill_limit": 2, "max_items_per_run": 2}},
-      {"id": "apricitas", "name": "Apricitas Economics", "type": "feed", "adapter": "rss_atom", "url": "https://www.apricitas.io/feed", "stability": "mid", "adapter_config": {"provides_blocks": true, "since": "2026-12-19", "initial_backfill_limit": 2, "max_items_per_run": 2}},
-      {"id": "a-wealth-of-common-sense", "name": "A Wealth of Common Sense", "type": "feed", "adapter": "rss_atom", "url": "https://awealthofcommonsense.com/feed/", "stability": "mid", "adapter_config": {"require_full": true, "since": "2026-12-19", "initial_backfill_limit": 2, "max_items_per_run": 2}}
+      {"id": "collabfund", "name": "Collaborative Fund", "type": "feed", "adapter": "rss_atom", "url": "https://feeds.feedburner.com/collabfund", "stability": "mid", "curated": true, "adapter_config": {"provides_blocks": true, "since": "2026-12-19", "initial_backfill_limit": 2, "max_items_per_run": 2}},
+      {"id": "apricitas", "name": "Apricitas Economics", "type": "feed", "adapter": "rss_atom", "url": "https://www.apricitas.io/feed", "stability": "mid", "curated": true, "adapter_config": {"provides_blocks": true, "since": "2026-12-19", "initial_backfill_limit": 2, "max_items_per_run": 2}},
+      {"id": "a-wealth-of-common-sense", "name": "A Wealth of Common Sense", "type": "feed", "adapter": "rss_atom", "url": "https://awealthofcommonsense.com/feed/", "stability": "mid", "curated": true, "adapter_config": {"require_full": true, "since": "2026-12-19", "initial_backfill_limit": 2, "max_items_per_run": 2}}
     ]},
     {"slug": "tech-ai", "name": "科技与 AI", "order": 3, "sources": [
       {"id": "mit-news-ai", "name": "MIT News 人工智能", "type": "feed", "url": "https://news.mit.edu/rss/topic/artificial-intelligence2", "stability": "mid", "adapter_config": {"require_full": true}},
