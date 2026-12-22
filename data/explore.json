@@ -1,6 +1,34 @@
 {
   "messages": [
     {
+      "category": "看展活动",
+      "day": "",
+      "id": "trial-ed22e93f647c0efae30f",
+      "image": "",
+      "link": "https://www.douban.com/event/38238766/",
+      "section": "play",
+      "source": "douban-events",
+      "source_name": "豆瓣同城·北京本周",
+      "summary": "",
+      "text": "",
+      "time": "",
+      "title": "1月2-3、8-10日《一条名叫爱情的狗》二狗个人专场-北京站"
+    },
+    {
+      "category": "苹果数码",
+      "day": "2026-12-22",
+      "id": "trial-1bbdb061263fc2c6d479",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/12/Massive-ATT-data-breach-to-cost-carrier-371M.webp?w=1500",
+      "link": "https://9to5mac.com/2026/12/22/massive-att-data-breach-to-cost-carrier-371m-customers-get-177m-of-it/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "A massive AT&T data breach back in 2024 saw hackers obtain the personal data of almost all the carrier’s customers. That data included not only customer phone numbers, but also records of who contacted whom. That security and privacy failure is set to cost the carrier a total of $371 million, including a $177M settlement for compensation to customers … more…",
+      "text": "A massive AT&T data breach back in 2024 saw hackers obtain the personal data of almost all the carrier’s customers. That data included not only customer phone numbers, but also records of who contacted whom. That security and privacy failure is set to cost the carrier a total of $371 million, including a $177M settlement for compensation to customers … more…",
+      "time": "2026-12-22T11:57:17+00:00",
+      "title": "Massive AT&T data breach to cost carrier $371M, customers get $177M of it"
+    },
+    {
       "category": "游戏",
       "day": "2026-12-22",
       "id": "trial-7879e10c5be4c116e5e0",
