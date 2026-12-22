@@ -921,3 +921,120 @@ def test_b2_daily_brief_balanced_with_15_tools_sources_and_migrated_google_opena
         if c['source_id'] in ('google-blog', 'openai-blog'):
             assert c['channel_slug'] == 'tools'
     assert stats['channel_slug_counts']['tools'] >= 5
+
+
+def test_restricted_fetcher_retries_once_on_transient_network_and_respects_budget(tmp_path, monkeypatch):
+    """受限适配器（如 claude-cookbooks）遇瞬时 network/timeout 最多重试 1 次；非瞬时错误与预算不足绝不重试。"""
+    sample_yaml = (
+        "- title: Managed Agent Review\n"
+        "  path: managed_agents/review.ipynb\n"
+        "  date: 2026-12-20\n"
+        "  description: Code review cookbook.\n"
+    ).encode('utf-8')
+    cookbook_source = ('tools', {
+        'id': 'claude-cookbooks',
+        'name': 'Claude Cookbooks',
+        'type': 'page',
+        'url': 'https://platform.claude.com/cookbook/',
+        'article_hosts': ['platform.claude.com'],
+        'adapter': 'cookbook_registry',
+        'adapter_config': {
+            'registry_url': 'https://raw.githubusercontent.com/anthropics/claude-cookbooks/main/registry.yaml',
+            'render_url_template': 'https://platform.claude.com/cookbook/{path_slug}',
+            'since': '2026-12-19',
+            'initial_backfill_limit': 5,
+            'max_items_per_run': 5,
+        },
+    })
+
+    # 1) First attempt raises transient network, second succeeds -> status=ok, 1 sleep.
+    attempts = []
+    sleeps = []
+
+    def flaky_network(url, headers=None, **kwargs):
+        attempts.append(url)
+        if len(attempts) == 1:
+            raise http.FetchFailure('network')
+        return http.Response(200, {}, sample_yaml)
+
+    monkeypatch.setattr(http, 'request_restricted', flaky_network)
+    items, statuses = core.remote_items(
+        [cookbook_source], NOW, NOW - timedelta(days=14),
+        fetch=True, cache=tmp_path / 'cache1',
+        http_get=core.default_http_get,
+        sleep=sleeps.append,
+    )
+    assert len(attempts) == 2
+    assert sleeps == [core.RETRY_BACKOFF_SECONDS]
+    assert statuses[0]['status'] == 'ok'
+    assert statuses[0]['count'] == 1
+    assert len(items) == 1
+
+    # 2) Non-transient errors (blocked / host_not_allowed / response_too_large) must NEVER retry.
+    for code in ('blocked', 'host_not_allowed', 'response_too_large'):
+        bad_calls = []
+        bad_sleeps = []
+
+        def non_transient(url, headers=None, _code=code, **kwargs):
+            bad_calls.append(url)
+            raise http.FetchFailure(_code)
+
+        monkeypatch.setattr(http, 'request_restricted', non_transient)
+        _, st = core.remote_items(
+            [cookbook_source], NOW, NOW - timedelta(days=14),
+            fetch=True, cache=tmp_path / f'cache-{code}',
+            http_get=core.default_http_get,
+            sleep=bad_sleeps.append,
+        )
+        assert len(bad_calls) == 1
+        assert bad_sleeps == []
+        assert st[0]['status'] == 'error'
+        assert st[0]['error'] == code
+
+    # 3) Remaining budget <= RETRY_BACKOFF_SECONDS must NOT sleep or retry past deadline.
+    tight_calls = []
+    tight_sleeps = []
+    clock = [100.0]
+
+    def fail_tight(url, headers=None, **kwargs):
+        tight_calls.append(url)
+        clock[0] = 100.8  # deadline=101.0 -> rem=0.2 <= 0.5
+        raise http.FetchFailure('network')
+
+    monkeypatch.setattr(http, 'request_restricted', fail_tight)
+    _, st_tight = core.remote_items(
+        [cookbook_source], NOW, NOW - timedelta(days=14),
+        fetch=True, cache=tmp_path / 'cache-tight',
+        http_get=core.default_http_get,
+        sleep=tight_sleeps.append,
+        new_adapter_budget_seconds=1.0,
+        monotonic=lambda: clock[0],
+    )
+    assert len(tight_calls) == 1
+    assert tight_sleeps == []
+    assert st_tight[0]['status'] == 'error'
+    assert st_tight[0]['error'] == 'network'
+
+    # 4) Clock already past deadline on network error maps cleanly to budget_skipped without retrying.
+    over_calls = []
+    over_sleeps = []
+    clock2 = [200.0]
+
+    def fail_over(url, headers=None, **kwargs):
+        over_calls.append(url)
+        clock2[0] = 205.0  # deadline=201.0 -> rem=-4.0
+        raise http.FetchFailure('network')
+
+    monkeypatch.setattr(http, 'request_restricted', fail_over)
+    _, st_over = core.remote_items(
+        [cookbook_source], NOW, NOW - timedelta(days=14),
+        fetch=True, cache=tmp_path / 'cache-over',
+        http_get=core.default_http_get,
+        sleep=over_sleeps.append,
+        new_adapter_budget_seconds=1.0,
+        monotonic=lambda: clock2[0],
+    )
+    assert len(over_calls) == 1
+    assert over_sleeps == []
+    assert st_over[0]['budget_skipped'] is True
+
