@@ -1,6 +1,20 @@
 {
   "messages": [
     {
+      "category": "看展活动",
+      "day": "",
+      "id": "trial-e8ca5e0c255c68a3cabb",
+      "image": "",
+      "link": "https://www.douban.com/event/38242237/",
+      "section": "play",
+      "source": "douban-events",
+      "source_name": "豆瓣同城·北京本周",
+      "summary": "",
+      "text": "",
+      "time": "",
+      "title": "鼓楼@逗汁儿｜爆笑脱口秀｜开心解压喜剧｜吐槽大会｜开放麦后海南锣鼓巷圣诞平安夜跨年周末"
+    },
+    {
       "category": "软件与 App",
       "day": "2026-12-23",
       "id": "trial-fef6b101ddcabda08dc9",
@@ -251,6 +265,20 @@
       "text": "《超时空战士2》独立版正式公布，将于2027年第一季度在 Steam 发售。本作是一款快节奏横版射击游戏，包含主线战役、联机对战、合作，以及社区长期积累的自定义地图都可以玩。地图编辑器用来制作新关卡，并且可以在社区中游玩。 开发团队表示，本作的英文名《Sad Burst 2》来自对《Plazma Burst 2》几乎停止维护的无奈。本作的意图不是取代《Plazma Burst 2》。独立版的开发不会改动《Plazma Burst 2》的任何内容。本作是在继承 《Plazma Burst 2》官网已有内容的基础上继续做的改进版，让熟悉的射击、关卡和自定义地图还能玩下去。",
       "time": "2026-12-23T00:40:00+00:00",
       "title": "《超时空战士2》独立版正式公布"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2026-12-23",
+      "id": "trial-551289af6d7360d17b2c",
+      "image": "https://cdnfile.sspai.com/2026/12/22/6a457f6d052d4b23a7cbd1ef96ed3228.jpg",
+      "link": "https://sspai.com/post/120897",
+      "section": "play",
+      "source": "sspai-matrix",
+      "source_name": "少数派 Matrix",
+      "summary": "平时拿 iPhone 随手拍街景和猫，我一直有个很具体的遗憾：手机相册里很多最鲜活的瞬间其实是 Apple 实况照片（Live Photo），但只要进第三方胶片软件套个色调，或者加一层拍立得白边、撕拉片黑框，导出来就变成一张静态 JPEG 了，按下快门前后那一两秒的风吹草动全没了。再加上不少修图和相机 App 打开就要先关开屏广告、注册账号，或者动辄上百元一年的订阅，干脆自己用 SwiftUI 和 Metal 写了一个完全离线、免费无广告的胶片相机和暗房：雾光（Mist）。 先做个利益声明：我是「雾光 · Mist」的独立开发者，这篇文章记录的是我在做 1.1 版本实时胶片相机和实况管线时遇到的一些实际问题与做法，也顺便把应用分享给同样喜欢用 iPhone 拍胶片感日常的派友。 App Store 下载地址：https://apps.apple.com/cn/app/id6842302589 让带白边相框的照片保留原生 Apple Live Photo 刚开始做实时相机时，我试过直接走系统 AVCapturePhotoOutput 自带的 Live Photo 拍摄，但很快发现行不通。",
+      "text": "平时拿 iPhone 随手拍街景和猫，我一直有个很具体的遗憾：手机相册里很多最鲜活的瞬间其实是 Apple 实况照片（Live Photo），但只要进第三方胶片软件套个色调，或者加一层拍立得白边、撕拉片黑框，导出来就变成一张静态 JPEG 了，按下快门前后那一两秒的风吹草动全没了。再加上不少修图和相机 App 打开就要先关开屏广告、注册账号，或者动辄上百元一年的订阅，干脆自己用 SwiftUI 和 Metal 写了一个完全离线、免费无广告的胶片相机和暗房：雾光（Mist）。 先做个利益声明：我是「雾光 · Mist」的独立开发者，这篇文章记录的是我在做 1.1 版本实时胶片相机和实况管线时遇到的一些实际问题与做法，也顺便把应用分享给同样喜欢用 iPhone 拍胶片感日常的派友。 App Store 下载地址：https://apps.apple.com/cn/app/id6842302589 让带白边相框的照片保留原生 Apple Live Photo 刚开始做实时相机时，我试过直接走系统 AVCapturePhotoOutput 自带的 Live Photo 拍摄，但很快发现行不通。",
+      "time": "2026-12-23T00:33:44+00:00",
+      "title": "给 iPhone 写免费胶片实况相机：雾光 Mist 开发记"
     },
     {
       "category": "软件与 App",
@@ -1049,6 +1077,20 @@
       "text": "",
       "time": "",
       "title": "杜甫的官场与生计——《杜甫的历史图景：战乱》新书分享会"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2026-12-22",
+      "id": "trial-d849cbc4f0d395a8c3ad",
+      "image": "https://cdnfile.sspai.com/2026/12/22/76c15dbe1087d70e847d97ca7b9d06e1.png",
+      "link": "https://sspai.com/post/121230",
+      "section": "play",
+      "source": "sspai-matrix",
+      "source_name": "少数派 Matrix",
+      "summary": "Johnny Mnemonic in Black and White (1995) 桌面上同时摆着一台 MacBook Air 和一台 Mac Mini，开启苹果的通用控制（Universal Control）后，光标从笔记本屏幕边缘一滑就能无缝进入台式机屏幕，打字、滚动、拖拽文件都很顺滑。 但对 BetterTouchTool（BTT）重度用户来说，这种顺滑会在 三指手势 上瞬间卡壳：平时在笔记本上习惯了三指关标签页、三指左右滑切标签，光标一滑到 Mac Mini 上，肌肉记忆照常一划——屏幕毫无反应。 原因很直接：苹果没有给通用控制开放第三方接口，跨屏时系统只转发基础的指针移动、点击和键盘输入， 不会把多指触控板手势传给另一台 Mac 。 核心原理 既然系统不转发手势，我们就自己搭一条局域网“传话筒”。整个方案只有一句话： 主控端识别手势并判断光标位置，光标在本地就本地执行，光标跨屏了就发一条局域网指令让另一台 Mac 执行。 [MBA 触控板手势] │ ├─ 光标在 MBA 本地 ──→ 直接执行本地快捷键（⌘ W / ⌘ ⇥） │ └─ 光标已跨屏（前台变为 universal",
+      "text": "Johnny Mnemonic in Black and White (1995) 桌面上同时摆着一台 MacBook Air 和一台 Mac Mini，开启苹果的通用控制（Universal Control）后，光标从笔记本屏幕边缘一滑就能无缝进入台式机屏幕，打字、滚动、拖拽文件都很顺滑。 但对 BetterTouchTool（BTT）重度用户来说，这种顺滑会在 三指手势 上瞬间卡壳：平时在笔记本上习惯了三指关标签页、三指左右滑切标签，光标一滑到 Mac Mini 上，肌肉记忆照常一划——屏幕毫无反应。 原因很直接：苹果没有给通用控制开放第三方接口，跨屏时系统只转发基础的指针移动、点击和键盘输入， 不会把多指触控板手势传给另一台 Mac 。 核心原理 既然系统不转发手势，我们就自己搭一条局域网“传话筒”。整个方案只有一句话： 主控端识别手势并判断光标位置，光标在本地就本地执行，光标跨屏了就发一条局域网指令让另一台 Mac 执行。 [MBA 触控板手势] │ ├─ 光标在 MBA 本地 ──→ 直接执行本地快捷键（⌘ W / ⌘ ⇥） │ └─ 光标已跨屏（前台变为 universal",
+      "time": "2026-12-22T04:00:04+00:00",
+      "title": "突破通用控制限制：用 BetterTouchTool 让双 Mac 跨屏共享触控板手势"
     },
     {
       "category": "软件与 App",
