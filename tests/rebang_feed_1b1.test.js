@@ -60,12 +60,12 @@ test('1B-1 纯转发只按 quote.kind === forward 识别（不看 summary），�
   assert.match(row, /<img class="q-av" src="media\/weibo\/q-av\.webp"/);
   assert.match(row, /class="media-grid n2"[^>]*data-origin="https:\/\/weibo\.com\/1708877153\/Orig1"/);
   assert.doesNotMatch(row, /@1708877153/, '微博纯数字 uid 不显示 @');
-  assert.doesNotMatch(row, /class="q-open"/, '列表态不出详情页打开原帖链接');
+  assert.match(row, /<a class="q-open q-origin" href="https:\/\/weibo\.com\/1708877153\/Orig1" target="_blank" rel="noopener noreferrer" data-quote-link>原帖 ↗<\/a>/, '列表态引用卡右上角直出原帖链接');
 
   const detail = L.tweetCardHTML(item, false);
   assert.match(detail, /<div class="fwd-tag">转发<\/div>/);
   assert.equal(detail.split(quoteText).length - 1, 1, '详情页原帖正文只能出现一次');
-  assert.match(detail, /<a class="q-open" href="https:\/\/weibo\.com\/1708877153\/Orig1" target="_blank" rel="noopener" data-quote-link>打开原帖 ›<\/a>/);
+  assert.match(detail, /<a class="q-open q-origin" href="https:\/\/weibo\.com\/1708877153\/Orig1" target="_blank" rel="noopener noreferrer" data-quote-link>原帖 ↗<\/a>/);
 });
 
 test('1B-1 带评转发：先显博主评论再显原帖卡；缺失原帖头像降级首字圆标；阻止 javascript: 危险原帖链接', () => {
@@ -118,7 +118,7 @@ test('1B-1 带评转发英文原帖未译完安全态：显示「原帖翻译中
   for (const html of [L.postRowHTML(item, '微博'), L.tweetCardHTML(item, false)]) {
     assert.match(html, /class="quote is-pending"/);
     assert.match(html, /原帖翻译中/);
-    assert.match(html, /<a class="q-open-inline" href="https:\/\/weibo\.com\/90001\/origEn" target="_blank" rel="noopener" data-quote-link>打开原帖 ›<\/a>/);
+    assert.match(html, /<a class="q-open-inline q-origin" href="https:\/\/weibo\.com\/90001\/origEn" target="_blank" rel="noopener noreferrer" data-quote-link>原帖 ↗<\/a>/);
   }
 });
 

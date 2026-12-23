@@ -40,17 +40,17 @@ test('收件包 v2 的 blogger.reply_to 带已译摘要：先「回复 @某人�
     quote: {handle: 'orig', display_name: '原作者', text: '被引用的原帖', url: 'https://x.com/orig/status/9'},
   });
   const detail = L.postDetailHTML(it);
-  assert.match(detail, /回复<\/span><div class="nm">@other<\/div><\/div><span class="tag mt-badge" title="机器翻译">译<\/span><div class="t-body">已译摘要/);
+  assert.match(detail, /回复<\/span><div class="nm">@other<\/div><a class="q-open q-origin"[^>]*href="https:\/\/x\.com\/other\/status\/8"[^>]*>原帖 ↗<\/a><\/div><span class="tag mt-badge" title="机器翻译">译<\/span><div class="t-body">已译摘要/);
   assert.ok(detail.indexOf('data-ref="reply"') < detail.indexOf('data-ref="quote"'));
   assert.deepEqual(hrefs(detail).filter(h => h.includes('/status/')), ['https://x.com/other/status/8', 'https://x.com/orig/status/9']);
   assert.match(L.postRowHTML(it, '平台'), /data-ref="reply"[^]*已译摘要/);
 });
 
-test('即刻引用只有主页地址时写「看 TA 的主页」，有原帖地址才写「打开原帖」', () => {
+test('即刻引用只有主页地址时写「看 TA 的主页 ↗」，有原帖地址才写「原帖 ↗」', () => {
   const html = url => L.postDetailHTML(post('jike', {}, {quote: {handle: 'u', display_name: '日央', text: '原帖', url}}));
-  assert.match(html('https://m.okjike.com/users/bd1b8fa8'), /看 TA 的主页 ›/);
-  assert.doesNotMatch(html('https://m.okjike.com/users/bd1b8fa8'), /打开原帖/);
-  assert.match(html('https://m.okjike.com/originalPosts/6b17'), /打开原帖 ›/);
+  assert.match(html('https://m.okjike.com/users/bd1b8fa8'), /看 TA 的主页 ↗/);
+  assert.doesNotMatch(html('https://m.okjike.com/users/bd1b8fa8'), /原帖 ↗/);
+  assert.match(html('https://m.okjike.com/originalPosts/6b17'), /原帖 ↗/);
 });
 
 test('引用套引用只显示一层；恶意原帖地址不出链接', () => {
