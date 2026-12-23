@@ -355,10 +355,10 @@ class QMReaderPR1BrowserTests(unittest.TestCase):
             '撤销应精准恢复本次批量标记的条目',
         )
 
-        # 2,000 条上限 FIFO 裁剪实测
+        # 上限（READ_IDS_MAX = 6,000）FIFO 裁剪实测
         seed_script = """
         (() => {
-            const ids = Array.from({length: 2000}, (_, i) => 'seed:' + i);
+            const ids = Array.from({length: 6000}, (_, i) => 'seed:' + i);
             localStorage.setItem('sg_read_ids_v1', JSON.stringify(ids));
         })();
         """
@@ -368,8 +368,8 @@ class QMReaderPR1BrowserTests(unittest.TestCase):
         first_row.click()
         page2.locator('#articleView.on').wait_for()
         stored = page2.evaluate("JSON.parse(localStorage.getItem('sg_read_ids_v1') || '[]')")
-        self.assertEqual(len(stored), 2000)
-        self.assertNotIn('seed:0', stored, '超出 2,000 上限应 FIFO 裁剪最早条目')
+        self.assertEqual(len(stored), 6000)
+        self.assertNotIn('seed:0', stored, '超出上限应 FIFO 裁剪最早条目')
         self.assertIn('seed:1', stored)
         self.assertEqual(stored[-1], first_id)
         self.assertEqual(errors + errors2, [])

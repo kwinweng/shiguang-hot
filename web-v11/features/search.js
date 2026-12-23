@@ -1,13 +1,14 @@
 'use strict';
 (function () {
 /**
- * 顶部搜索：纯前端匹配已上站的标题、说明、来源名，以及推文/条目的译文和原文。
+ * 顶部搜索：纯前端匹配本期已上站的标题、摘要与来源（不含全文正文）。
  * 不为每条再写 AI 摘要。挂到 #search-panel。
  * 约定：window.Rebang.register('search', mount)。
  */
-const HINT = '输入关键词，搜索标题、说明、来源，或推文的译文和原文。';
-const PLACEHOLDER = '搜索标题、说明或来源';
+const HINT = '输入关键词，搜索本期标题、摘要与来源（不含全文正文）。';
+const PLACEHOLDER = '搜索本期标题、摘要或来源';
 const BATCH_SIZE = 20;
+const INDEX_TIMEOUT_MS = 10000;
 
 function esc(value) {
   return String(value ?? '').replace(/[&<>"']/g, (ch) => ({
@@ -235,15 +236,42 @@ async function readIndexResult(ctx, publication) {
   const fn = (ctx && ctx.fetch) || fetch;
   if (ctx?.publicationId && !publication) return { entries: null, loaded: false, loadFailed: true };
   const url = `${dataBase}/search-index.json${publication ? '?publication=' + encodeURIComponent(publication) : ''}`;
-  const res = await fn(url, publication ? {cache: 'no-store'} : undefined);
-  if (!res || !res.ok) return { entries: null, loaded: false, loadFailed: res?.status !== 404 };
-  const payload = await res.json();
-  if (publication && (payload?.schema !== 'rebang.search-index/1' || payload.publication_id !== publication)) {
+  const explicitTimeout = Number(ctx?.indexTimeoutMs) > 0;
+  const timeoutMs = explicitTimeout ? Number(ctx.indexTimeoutMs) : INDEX_TIMEOUT_MS;
+  const ctl = typeof AbortController !== 'undefined' && timeoutMs > 0 ? new AbortController() : null;
+  const fetchOpts = {};
+  if (publication) fetchOpts.cache = 'no-store';
+  if (ctl) fetchOpts.signal = ctl.signal;
+  let timer = null;
+  try {
+    const req = Promise.resolve(fn(url, Object.keys(fetchOpts).length ? fetchOpts : undefined));
+    const res = timeoutMs > 0
+      ? await Promise.race([
+          req,
+          new Promise((_, reject) => {
+            timer = setTimeout(() => {
+              if (ctl) ctl.abort();
+              const err = new Error('search-index timeout');
+              err.name = 'TimeoutError';
+              reject(err);
+            }, timeoutMs);
+            if (!explicitTimeout && timer && typeof timer.unref === 'function') timer.unref();
+          }),
+        ])
+      : await req;
+    if (!res || !res.ok) return { entries: null, loaded: false, loadFailed: true };
+    const payload = await res.json();
+    if (publication && (payload?.schema !== 'rebang.search-index/1' || payload.publication_id !== publication)) {
+      return { entries: null, loaded: false, loadFailed: true };
+    }
+    return Array.isArray(payload?.entries)
+      ? { entries: payload.entries, loaded: true, loadFailed: false }
+      : { entries: null, loaded: false, loadFailed: true };
+  } catch {
     return { entries: null, loaded: false, loadFailed: true };
+  } finally {
+    if (timer) clearTimeout(timer);
   }
-  return Array.isArray(payload?.entries)
-    ? { entries: payload.entries, loaded: true, loadFailed: false }
-    : { entries: null, loaded: false, loadFailed: true };
 }
 
 async function readIndex(ctx, publication) {
@@ -523,10 +551,13 @@ function mount(el, ctx) {
     } else if (loading) {
       listEl.innerHTML = '<p class="muted" data-search-loading>正在加载搜索索引…</p>';
     } else if (loadFailed) {
-      const btn = filtered ? '<button type="button" class="btn-sec" data-search-clear>重置筛选</button>' : '';
-      const empty = L ? L.emptyStateHTML('error', '搜索索引没加载出来', '刷新一下页面，或稍后再试。',
-        btn, 'data-search-empty data-search-error') : '<div data-search-empty data-search-error>搜索索引没加载出来</div>';
-      listEl.innerHTML = `<p class="sr-only" role="status">搜索索引加载失败，请刷新重试。</p>${empty}`;
+      const retryBtn = '<button type="button" class="btn-pri" data-search-retry>重试</button>';
+      const resetFilterBtn = filtered ? '<button type="button" class="btn-sec" data-search-clear>重置筛选</button>' : '';
+      const actions = resetFilterBtn ? `<div class="empty-acts">${retryBtn}${resetFilterBtn}</div>` : retryBtn;
+      const empty = L ? L.emptyStateHTML('error', '搜索索引没加载出来', '请检查网络后点击重试，或稍后再试。',
+        actions, 'data-search-empty data-search-error')
+        : `<div class="empty-state" data-search-empty data-search-error><h3>搜索索引没加载出来</h3><p>请检查网络后点击重试，或稍后再试。</p>${actions}</div>`;
+      listEl.innerHTML = `<p class="sr-only" role="status">搜索索引加载失败，请点击重试。</p>${empty}`;
     } else if (!hits.length) {
       const desc = filtered ? '换个关键词，或放宽筛选条件再试。' : '换个关键词，或者缩短一点再试。';
       const btnLabel = filtered ? '重置筛选' : '清空重新搜';
@@ -630,6 +661,7 @@ function mount(el, ctx) {
   closeBtn.addEventListener('click', close);
   moreBtn.addEventListener('click', appendBatch);
   listEl.addEventListener('click', (event) => {
+    if (event.target.closest('[data-search-retry]')) { ensureIndex(); return; }
     if (event.target.closest('[data-search-clear]')) { input.value = ''; resetFiltersState(); run(); input.focus(); return; }
     const clearRecentBtn = event.target.closest('[data-recent-clear]');
     if (clearRecentBtn) {
