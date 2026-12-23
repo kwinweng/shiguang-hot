@@ -2022,7 +2022,7 @@
     return `<div class="t-tools">${d.translated ? `<span class="t-badge">${esc(d.label)}</span>` : ''}<button type="button" class="orig-btn" aria-expanded="false" data-art-orig>看原文</button></div><div class="art-orig" data-art-orig-box data-orig-ref="${esc(origRef)}"></div>`;
   }
   /** 博主详情唯一骨架（全平台）：头部 → 标题 → 正文或正文块 → 转发链 → 媒体 → 引用 → 互动 → 评论。
-   *  渠道差异只在插槽里；有正文块的长文把封面放在正文前。opts.comments = 电报评论楼（app.js 渲染）。 */
+   *  渠道差异只在插槽里；有正文块的长文与电报平台帖子把媒体放在正文前。opts.comments = 电报评论楼（app.js 渲染）。 */
   function postDetailHTML(item, opts = {}) {
     const b = item.blogger || {};
     const telegram = b.platform === 'telegram';
@@ -2054,7 +2054,7 @@
       : blocksMarkup ? `<div class="art-blocks" data-blocks>${blocksMarkup}</div>`
       : text ? `<div class="t-body">${linkify(text)}</div>`
       : !raw && !refs && needsBody ? `<div class="t-body none">${esc(NO_BODY)}</div>` : '';
-    const content = blocksMarkup ? media + body + forwardChainHTML(b) : body + forwardChainHTML(b) + media;
+    const content = (blocksMarkup || telegram) ? media + body + forwardChainHTML(b) : body + forwardChainHTML(b) + media;
     const comments = telegram ? opts.comments || '' : xCommentsHTML(item, false);
     return `<article class="tweet breathing-detail${telegram ? ' tg-detail' : ''}" data-id="${esc(item.id)}">${head}${titleEl}${detailOriginalHTML(item, d)}<div class="art-body-zh" data-art-zh>${pending}${content}${refs}</div>${detailStatsHTML(item)}${comments}</article>`;
   }
