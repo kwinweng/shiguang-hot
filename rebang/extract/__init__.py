@@ -22,10 +22,13 @@ from rebang.chinese_news import is_web_news, strip_liberty_citation
 from rebang.contract.finance_table import SOURCE as FINANCE_TABLE_SOURCE, without_invalid_table_metadata
 from rebang.contract.schema import _is_url
 from rebang.extract.cleaners import (
+    ANDROID_AUTHORITY_HOSTS as _ANDROID_AUTHORITY_HOSTS,
+    BBC_HOSTS as _BBC_HOSTS,
     DW_HOSTS as _DW_HOSTS,
     NOISE_DATA_COMPONENTS as _NOISE_DATA_COMPONENTS,
     NOISE_DATA_TESTIDS as _NOISE_DATA_TESTIDS,
     NPR_HOSTS as _NPR_HOSTS,
+    OPENAI_DEV_HOSTS as _OPENAI_DEV_HOSTS,
     drop_site_noise as _drop_site_noise,
 )
 from rebang.extract.finance_table import parse_finance_table
@@ -67,6 +70,14 @@ TRANSIENT_FAIL_TTL_HOURS = 2
 TRANSIENT_RETRY_BACKOFF_SECONDS = 0.5
 DW_EXTRACT_VERSION = 2
 NPR_EXTRACT_VERSION = 2
+BBC_ZH_EXTRACT_VERSION = 2
+ANDROID_AUTHORITY_EXTRACT_VERSION = 2
+OPENAI_DEV_EXTRACT_VERSION = 2
+
+_BBC_TINY_THUMB_RE = re.compile(
+    r'^/(?:ace/(?:standard|branded_news|ws)|news(?:/branded_news)?)/240/',
+    re.I,
+)
 
 _CJK_RE = re.compile(r'[\u3400-\u9fff]')
 _TRANSIENT_ERROR_CODES = frozenset({'network', 'timeout'})
@@ -103,11 +114,19 @@ def _is_transient_cached_error(entry):
 
 
 def _host_extract_version(url):
-    host = (urlsplit(url or '').hostname or '').lower()
+    parts = urlsplit(url or '')
+    host = (parts.hostname or '').lower()
+    path = (parts.path or '').lower()
     if host in _DW_HOSTS:
         return DW_EXTRACT_VERSION
     if host in _NPR_HOSTS:
         return NPR_EXTRACT_VERSION
+    if host in _BBC_HOSTS and '/zhongwen/' in path:
+        return BBC_ZH_EXTRACT_VERSION
+    if host in _ANDROID_AUTHORITY_HOSTS:
+        return ANDROID_AUTHORITY_EXTRACT_VERSION
+    if host in _OPENAI_DEV_HOSTS:
+        return OPENAI_DEV_EXTRACT_VERSION
     return 0
 
 
@@ -162,6 +181,78 @@ def should_extract(item, url=None, *, verify_page=False):
     return True
 
 
+def _is_non_content_image_url(url):
+    """Return True for author Gravatar avatars and site favicons that never belong in article prose or covers."""
+    if not isinstance(url, str) or not url.strip():
+        return False
+    try:
+        parts = urlsplit(url.strip())
+    except ValueError:
+        return False
+    host = (parts.hostname or '').lower()
+    path = (parts.path or '').lower()
+    if (host == 'gravatar.com' or host.endswith('.gravatar.com')) and path.startswith('/avatar/'):
+        return True
+    if path.endswith('.ico'):
+        return True
+    return False
+
+
+def _is_bbc_tiny_thumb_url(url):
+    if not isinstance(url, str) or not url.strip():
+        return False
+    try:
+        parts = urlsplit(url.strip())
+    except ValueError:
+        return False
+    host = (parts.hostname or '').lower()
+    return host in ('ichef.bbci.co.uk', 'ichef.bbc.co.uk') and bool(_BBC_TINY_THUMB_RE.match(parts.path or ''))
+
+
+def _is_bbc_highres_url(url):
+    if not isinstance(url, str) or not url.strip():
+        return False
+    try:
+        parts = urlsplit(url.strip())
+    except ValueError:
+        return False
+    host = (parts.hostname or '').lower()
+    return host in ('ichef.bbci.co.uk', 'ichef.bbc.co.uk') and not _BBC_TINY_THUMB_RE.match(parts.path or '')
+
+
+def _is_cover_candidate_block(block):
+    if not isinstance(block, dict) or block.get('type') != 'img':
+        return False
+    src = block.get('src') or ''
+    if not _is_url(src, allow_empty=False) or _is_non_content_image_url(src):
+        return False
+    try:
+        if urlsplit(src).path.lower().endswith('.svg'):
+            return False
+    except ValueError:
+        return False
+    return True
+
+
+def _leading_block_image(blocks, predicate):
+    """Find the first matching img block before any substantive prose block (allowing leading title heading)."""
+    for block in blocks or ():
+        if not isinstance(block, dict):
+            continue
+        btype = block.get('type')
+        if btype == 'img':
+            if predicate(block):
+                return block
+            continue
+        if btype == 'h':
+            continue
+        if btype in ('p', 'quote', 'ul', 'ol', 'pre'):
+            text = block.get('text') or ' '.join(block.get('items') or ())
+            if len(text.strip()) >= 20:
+                break
+    return None
+
+
 def _drop_noise(soup, *, finance_tables=False):
     for tag in soup.find_all(['script', 'style', 'noscript', 'iframe', 'svg', 'form', 'button',
                               'input', 'textarea', 'select', 'nav', 'footer', 'aside', 'header']):
@@ -175,6 +266,18 @@ def _drop_noise(soup, *, finance_tables=False):
             continue
         if tag.name in ('html', 'body'):
             continue
+        md_export = tag.get('data-markdown-export')
+        if isinstance(md_export, str) and md_export.strip().lower() == 'ignore':
+            tag.decompose()
+            continue
+        if tag.name == 'img':
+            raw_src = (tag.get('src') or tag.get('data-src') or '').strip()
+            if _is_non_content_image_url(raw_src):
+                parent = tag.parent
+                tag.decompose()
+                if parent is not None and parent.name == 'picture' and not parent.find('img'):
+                    parent.decompose()
+                continue
         # W3-4: exact-equality match only on data-component / data-testid (never substring regex
         # like NAVY, which could drop legitimate prose containers such as text-block / image-block).
         data_component = tag.get('data-component')
@@ -315,6 +418,16 @@ def _ieee_spectrum_root(soup):
     # RebelMouse article shell with no usable .body-description (e.g. header/bio/caption only).
     if soup.select_one('article.image-article, .widget__headline, .widget__body, .body-description'):
         return None
+    return _best_root(soup)
+
+
+def _android_authority_root(soup):
+    candidates = [
+        node for node in soup.select('[data-content-wrapper="true"]')
+        if _text_len(node) >= 200 and _link_density(node) < 0.5 and not _in_chrome_landmark(node)
+    ]
+    if candidates:
+        return max(candidates, key=_score)
     return _best_root(soup)
 
 
@@ -793,8 +906,9 @@ def _extract_html(html, url, *, finance_tables=True):
         return None
     soup = BeautifulSoup(html, 'lxml')
     telegraph = is_telegraph_url(url)
-    host = urlsplit(url or '').hostname
+    host = (urlsplit(url or '').hostname or '').lower()
     ieee_spectrum = host in _IEEE_SPECTRUM_HOSTS
+    android_authority = host in _ANDROID_AUTHORITY_HOSTS
     if not telegraph and _has_paid_audience(soup):
         raise _PaidPreview
     for tag in soup.find_all(['script', 'style', 'noscript']):
@@ -803,6 +917,8 @@ def _extract_html(html, url, *, finance_tables=True):
         root = soup.select_one('article.tl_article_content, article#_tl_editor') or _best_root(soup)
     elif ieee_spectrum:
         root = _ieee_spectrum_root(soup)
+    elif android_authority:
+        root = _android_authority_root(soup)
     else:
         root = _best_root(soup)
     if not telegraph:
@@ -810,7 +926,7 @@ def _extract_html(html, url, *, finance_tables=True):
         # Inspect the full article/main scope while excluding page chrome and quotations.
         if root is None:
             scope = soup.body or soup
-        elif ieee_spectrum:
+        elif ieee_spectrum or android_authority:
             scope = root.find_parent('main') or root.find_parent(attrs={'role': 'main'}) or soup.body or soup
         else:
             scope = root.find_parent(['main', 'article']) or root.find_parent(attrs={'role': 'main'}) or soup.body or soup
@@ -928,9 +1044,22 @@ def _apply_hit(item, hit):
         if isinstance(existing_image, dict) and isinstance(existing_image.get('url'), str):
             unwrapped_img = unwrap_image_url(existing_image['url'])
             if unwrapped_img != existing_image['url'] and _is_url(unwrapped_img, allow_empty=False):
-                item['image'] = {**existing_image, 'url': unwrapped_img}
+                existing_image = {**existing_image, 'url': unwrapped_img}
+                item['image'] = existing_image
+            if _is_non_content_image_url(existing_image['url']):
+                item['image'] = None
+                existing_image = None
+            elif _is_bbc_tiny_thumb_url(existing_image['url']):
+                lead_bbc = _leading_block_image(blocks, lambda b: _is_bbc_highres_url(b.get('src')))
+                if lead_bbc:
+                    upgraded = {'url': lead_bbc['src']}
+                    for dim in ('width', 'height'):
+                        if isinstance(lead_bbc.get(dim), int) and lead_bbc[dim] > 0:
+                            upgraded[dim] = lead_bbc[dim]
+                    item['image'] = upgraded
+                    existing_image = upgraded
         if not item.get('image') and not item.get('image_local'):   # TG 已缓存的本地预览图优先
-            img = next((b for b in blocks if b.get('type') == 'img' and b.get('src')), None)
+            img = next((b for b in blocks if _is_cover_candidate_block(b)), None)
             if img:
                 image = {'url': img['src']}
                 for dim in ('width', 'height'):

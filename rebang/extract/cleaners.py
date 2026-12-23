@@ -68,6 +68,7 @@ BBC_HOSTS = frozenset({
 })
 CNA_HOSTS = frozenset({'channelnewsasia.com', 'www.channelnewsasia.com'})
 OPENAI_HOSTS = frozenset({'openai.com', 'www.openai.com'})
+OPENAI_DEV_HOSTS = frozenset({'developers.openai.com'})
 MIT_NEWS_HOSTS = frozenset({'news.mit.edu'})
 APPLE_HOSTS = frozenset({'apple.com', 'www.apple.com'})
 ANDROID_AUTHORITY_HOSTS = frozenset({'androidauthority.com', 'www.androidauthority.com'})
@@ -306,7 +307,16 @@ _BBC_BYLINE_LINE_RE = re.compile(
     r'^(?:By\s+[A-Z][^\n]{1,70}|Reporting\s+from\s+[^\n]{1,60}|[A-Z][A-Za-z\s.-]{1,40}\s+(?:correspondent|reporter|editor)(?:,\s*BBC(?:\s+News)?)?|BBC\s+News(?:\s*,\s*[A-Za-z\s]+)?)$'
 )
 _BBC_TAIL_HEADING_RE = re.compile(
-    r'^(?:Related\s+topics|More\s+on\s+this\s+story|Related\s+Internet\s+Links|Top\s+Stories|Related)$',
+    r'^(?:Related\s+topics|More\s+on\s+this\s+story|Related\s+Internet\s+Links|Top\s+Stories|Related|'
+    r'Most\s+read|熱讀|热读|熱門內容|热门内容|更多短片)$',
+    re.I,
+)
+_BBC_SKIP_LINK_RE = re.compile(
+    r'^(?:Skip\s+.{1,40}\s+and\s+continue\s+reading|跳[過过].{1,30}[並并][繼继][續续](?:[閱阅][讀读])?)$',
+    re.I,
+)
+_BBC_END_MARKER_RE = re.compile(
+    r'^(?:End\s+of\s+.{1,40}|.{1,30}[結结]束)$',
     re.I,
 )
 _BBC_WIDGET_SELECTORS = (
@@ -319,6 +329,15 @@ _BBC_WIDGET_SELECTORS = (
     '[class*="ShareTools"]',
     '.ssrcss-byline',
     '.bbc-byline',
+)
+_BBC_SIMORGH_PROMO_SELECTORS = (
+    '[data-e2e="recommendations-heading"]',
+    '[data-e2e="article-links-block"]',
+    '[data-e2e="most-read"]',
+    '[aria-labelledby="recommendations-heading"]',
+    '[aria-labelledby="Most-Read"]',
+    '[class*="SkipLinkWrapper_wrapper"]',
+    '[class*="PromoList_promo"]',
 )
 
 
@@ -344,6 +363,51 @@ def _has_bbc_content_descendant(node) -> bool:
 
 def _clean_bbc(work, title: str = '') -> None:
     _decompose_all(work, work, _BBC_WIDGET_SELECTORS, guard=lambda n: not _has_bbc_content_descendant(n))
+    _decompose_all(
+        work,
+        work,
+        _BBC_SIMORGH_PROMO_SELECTORS,
+        guard=lambda n: not _has_bbc_content_descendant(n) and not _is_substantive_prose(n),
+    )
+
+    # Defensive fallback for BBC Simorgh skip-wrapped promo/recommendations/most-read blocks
+    # even if CSS module class names or data-e2e attributes change.
+    for link in list(work.find_all('a')):
+        if _is_decomposed(link) or _in_bbc_content_block(link):
+            continue
+        link_txt = _norm_text(link)
+        if not link_txt or not _BBC_SKIP_LINK_RE.match(link_txt):
+            continue
+        href = (link.get('href') or '').strip()
+        target = None
+        cur = link.parent
+        while cur is not None and not _is_protected_root(cur, work) and cur.name in ('div', 'section', 'aside'):
+            if _has_bbc_content_descendant(cur) or _is_substantive_prose(cur):
+                break
+            has_end = (
+                bool(cur.find(id=re.compile(r'^end-of-', re.I)))
+                or (href.startswith('#') and len(href) > 1 and bool(cur.find(id=href[1:])))
+                or any(
+                    _BBC_END_MARKER_RE.match(_norm_text(p))
+                    for p in cur.find_all(['p', 'span', 'div'])
+                    if not p.find(['p', 'ul', 'ol']) and len(_norm_text(p)) <= 48
+                )
+            )
+            if has_end:
+                target = cur
+                if cur.name == 'section':
+                    break
+            cur = cur.parent
+        if target is not None:
+            _decompose(target, work)
+
+    # Remove duplicate leading <h1> matching page <title> outside content blocks.
+    if title:
+        for h1 in list(work.find_all('h1')):
+            if _is_decomposed(h1) or _is_protected_root(h1, work) or _in_bbc_content_block(h1):
+                continue
+            if _is_dup_title(_norm_text(h1), title):
+                _decompose(h1, work)
 
     # Remove standalone <time> / relative timestamp elements, never stripping <time>
     # embedded inside a multi-word prose sentence.
@@ -816,6 +880,14 @@ _AA_COMMENTS_PROMPT_RE = re.compile(
     r'阅读读者的评论|发表你的看法)',
     re.I,
 )
+_AA_GOOGLE_FAV_RE = re.compile(
+    r'(?:get\s+more\s+android\s+authority\s+in\s+google|add\s+to\s+favorites)',
+    re.I,
+)
+_AA_TIMESTAMP_LINE_RE = re.compile(
+    r'(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{1,2},\s+\d{4}\s*[—–\-]\s*\d{1,2}:\d{2}\s*(?:AM|PM)\b',
+    re.I,
+)
 _AA_WIDGET_SELECTORS = (
     '.affiliate-disclosure',
     '.aa-affiliate-disclosure',
@@ -837,6 +909,7 @@ _AA_WIDGET_SELECTORS = (
     '[class*="author-bar"]',
     '[class*="byline"]',
     '.comments-section',
+    '#comments-section',
     '.aa-comments',
     '#comments',
     '.conversation-widget',
@@ -846,28 +919,100 @@ _AA_WIDGET_SELECTORS = (
     '[class*="comment-cta"]',
     '[class*="comments-cta"]',
     '[class*="conversation-banner"]',
+    '[data-ad-type]',
 )
+
+
+def _is_aa_google_favorites_banner(node: Tag) -> bool:
+    if _is_decomposed(node) or _is_substantive_prose(node):
+        return False
+    txt = _norm_text(node)
+    if len(txt) > 140:
+        return False
+    imgs = node.find_all('img')
+    has_fav_icon = any('google-favorites' in (im.get('src') or '').lower() for im in imgs)
+    has_other_img = any('google-favorites' not in (im.get('src') or '').lower() for im in imgs)
+    if has_other_img:
+        return False
+    if has_fav_icon:
+        return True
+    return bool(
+        'android authority' in txt.lower()
+        and 'google' in txt.lower()
+        and 'favorites' in txt.lower()
+        and _AA_GOOGLE_FAV_RE.search(txt)
+    )
 
 
 def _clean_android_authority(work, title: str = '') -> None:
     _decompose_all(work, work, _AA_WIDGET_SELECTORS, guard=lambda n: not _is_substantive_prose(n))
 
-    # Remove opening affiliate disclosure & bare breadcrumb trail before body prose.
+    # Strip Android Authority "Get more Android Authority in Google / Add to favorites" promo banners.
+    for el in list(work.find_all(['div', 'section', 'p'])):
+        if _is_decomposed(el) or _is_protected_root(el, work):
+            continue
+        if _is_aa_google_favorites_banner(el):
+            _decompose(el, work)
+
+    # Fallback header chrome cleaning when page did not isolate [data-content-wrapper="true"]:
+    # remove duplicate <h1> + sibling standfirst, leading single-link category breadcrumb,
+    # affiliate disclosure, and Gravatar/timestamp byline bar before body prose.
+    for h1 in list(work.find_all('h1')):
+        if _is_decomposed(h1) or _is_protected_root(h1, work):
+            continue
+        if title and _is_dup_title(_norm_text(h1), title):
+            parent = h1.parent
+            if parent is not None and not _is_protected_root(parent, work) and parent.name == 'div':
+                siblings = [c for c in parent.children if isinstance(c, Tag) and c is not h1 and not _is_decomposed(c)]
+                if (
+                    len(siblings) == 1
+                    and siblings[0].name in ('div', 'p')
+                    and not siblings[0].find(['figure', 'img', 'h2', 'h3'])
+                    and 10 <= len(_norm_text(siblings[0])) <= 240
+                    and _has_prose_after(parent)
+                ):
+                    _decompose(siblings[0], work)
+            _decompose(h1, work)
+
     prose_seen = 0
     for el in list(work.find_all(['p', 'div', 'ul', 'ol', 'span'])):
         if _is_decomposed(el) or _is_protected_root(el, work):
-            continue
-        if el.find(['figure', 'img', 'h2', 'h3']):
             continue
         txt = _norm_text(el)
         if not txt:
             continue
         if prose_seen < 1:
+            # Leading byline bar containing author Gravatar avatar or timestamp line
+            imgs = el.find_all('img')
+            if (
+                imgs
+                and all(_is_avatar_img(im) for im in imgs)
+                and not _is_substantive_prose(el)
+                and len(txt) <= 180
+                and (_AA_TIMESTAMP_LINE_RE.search(txt) or '•' in txt)
+            ):
+                _decompose(el, work)
+                continue
+        if el.find(['figure', 'img', 'h2', 'h3']):
+            continue
+        if prose_seen < 1:
             if not el.find('p') and len(txt) <= 350 and _AA_AFFILIATE_RE.search(txt) and _AA_AFFILIATE_FRAMING_RE.search(txt):
                 _decompose(el, work)
                 continue
+            # Leading single-link category breadcrumb (e.g. <div class="e_oi"><a href="/mobile/">Mobile</a></div>)
+            links = el.find_all('a')
+            if (
+                el.name == 'div'
+                and len(links) == 1
+                and len(txt) <= 32
+                and _link_density(el) >= 0.9
+                and not any(ch in txt for ch in '.!?')
+                and not el.find('p')
+            ):
+                _decompose(el, work)
+                continue
             # Leading breadcrumb list/bar of short links separated by '>' or '/'
-            if el.name in ('ul', 'ol', 'div') and len(txt) <= 100 and len(el.find_all('a')) >= 2 and _link_density(el) >= 0.7:
+            if el.name in ('ul', 'ol', 'div') and len(txt) <= 100 and len(links) >= 2 and _link_density(el) >= 0.7:
                 if '>' in txt or '/' in txt or '›' in txt or '»' in txt or el.name in ('ul', 'ol'):
                     _decompose(el, work)
                     continue
@@ -891,6 +1036,26 @@ def _clean_android_authority(work, title: str = '') -> None:
             continue
         txt = _norm_text(el)
         if txt and len(txt) <= 200 and _AA_COMMENTS_PROMPT_RE.search(txt):
+            _decompose(el, work)
+
+    # Remove trailing category/brand tag pill bar (e.g. "Deals Deals TCL", "News Phone Case Samsung Galaxy S27").
+    for el in list(work.find_all(['div', 'ul'])):
+        if _is_decomposed(el) or _is_protected_root(el, work):
+            continue
+        if el.find(['p', 'figure', 'img', 'h2', 'h3']):
+            continue
+        if _has_prose_after(el):
+            continue
+        txt = _norm_text(el)
+        links = [a for a in el.find_all('a') if _norm_text(a)]
+        if (
+            txt
+            and len(txt) <= 120
+            and len(links) >= 2
+            and _link_density(el) >= 0.85
+            and all(len(_norm_text(a)) <= 35 for a in links)
+            and not any(ch in txt for ch in '.!?')
+        ):
             _decompose(el, work)
 
 
