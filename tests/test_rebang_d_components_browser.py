@@ -88,6 +88,9 @@ class DComponentsBrowserTests(unittest.TestCase):
             rel = unquote(url.path).lstrip('/') or 'index.html'
             if meta_fail and rel == 'data/meta.json':
                 return route.fulfill(status=500, body='')
+            if rel == 'data/search-index.json':   # 这份合成构建跳过了 _run_archive，不生成搜索索引；给合法 200 空索引
+                meta = json.loads((self.out / 'data/meta.json').read_text(encoding='utf-8'))
+                return route.fulfill(json={'schema': 'rebang.search-index/1', 'publication_id': meta['publication_id'], 'entries': []})
             if rel == 'data/brief/index.json':
                 return route.fulfill(json=index)
             if rel.startswith('data/brief/'):

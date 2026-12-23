@@ -2787,7 +2787,7 @@
 
   const READ_IDS_KEY = 'sg_read_ids_v1';
   const LEGACY_READ_KEY = 'rebang-v11-read';
-  const READ_IDS_MAX = 2000;
+  const READ_IDS_MAX = 6000;
   function isValidReadId(id) {
     return typeof id === 'string' && id.trim().length > 0 && id.length <= 512 && !FORBIDDEN_POS_KEYS.has(id);
   }

@@ -76,12 +76,12 @@ test('红队 2：一键全标已读精确撤销（只回滚本批次、绝不误
   const undone = L.undoReadIds(nextIds, addedIds);
   assert.deepEqual(undone, ['old:1', 'old:2'], '点撤销仅回滚本批次，此前已读原封不动');
 
-  // 超过 2,000 条上限时按 FIFO/LRU 保留最新 2,000 条
-  const many = Array.from({length: 2150}, (_, i) => `item:${i}`);
+  // 超过上限时按 FIFO/LRU 保留最新 READ_IDS_MAX（6,000）条
+  const many = Array.from({length: L.READ_IDS_MAX + 150}, (_, i) => `item:${i}`);
   const capped = L.normalizeReadIds(many);
   assert.equal(capped.length, L.READ_IDS_MAX);
   assert.equal(capped[0], 'item:150');
-  assert.equal(capped[capped.length - 1], 'item:2149');
+  assert.equal(capped[capped.length - 1], `item:${L.READ_IDS_MAX + 149}`);
 
   // 兼容旧 rebang-v11-read 并去重合并
   const st = makeStorage({

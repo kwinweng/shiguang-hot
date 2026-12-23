@@ -288,7 +288,7 @@
       searchOpenSeq = null;
       openSeq++; navSeq++;
     },
-    toast: (t) => toast(t),
+    toast: (t, opts) => toast(t, opts),
     fetch: (u, o) => fetch(u, o),
     publicationId: () => meta?.publication_id,
     searchVersion: () => JSON.stringify([meta?.publication_id, meta?.built_at, meta?.blogger_revision]),
@@ -1274,7 +1274,7 @@
   applyReaderPrefs(readerPrefs, {explicitTheme: hasStoredTheme});
   applyWorkbenchPrefs();
 
-  /* ---------- 本机未读 / 已读闭环（sg_read_ids_v1，上限 2000，兼容旧 rebang-v11-read） ---------- */
+  /* ---------- 本机未读 / 已读闭环（sg_read_ids_v1，上限 6000，兼容旧 rebang-v11-read） ---------- */
   let readIds = L.loadReadIds();
   let readSet = new Set(readIds);
   let readFilter = 'all';   // 'all' = 最新, 'unread' = 未读
@@ -5044,16 +5044,41 @@
     const res = F.toggle(full);
     if (mounted.favorites && mounted.favorites.refresh) mounted.favorites.refresh();
     syncCardFavs();
+    const on = res && res.ok !== false ? Boolean(res.on) : safeIsFav(it.id);
+    const btn = $('#articleBody [data-favorite-button]');
+    if (btn && articleId === it.id) { btn.classList.toggle('on', on); btn.textContent = on ? '取消收藏' : '收藏这条'; btn.setAttribute('aria-pressed', String(on)); }
+    if (articleId === it.id) syncArtFav();
+    if (!res || res.ok === false) {
+      toast((res && res.message) || '浏览器存储空间不足，未能保存');
+      return res;
+    }
     if (res.on) {
       $$(`[data-id="${CSS.escape(it.id)}"] [data-card-fav]`).forEach(b => pulseClass(b, 'is-pop', MOTION.base));
+      if (articleId === it.id) { pulseClass($('#dFav'), 'is-pop', MOTION.base); if (btn) pulseClass(btn, 'is-pop', MOTION.base); }
+      toast('已收藏，只存在这台设备的浏览器里。');
+    } else if (res.removed && typeof F.restore === 'function') {
+      const removedSnap = res.removed;
+      const removedIdx = res.index;
+      toast('已取消收藏', {
+        duration: 6000,
+        actionLabel: '撤销',
+        onAction: () => {
+          const restored = F.restore(removedSnap, removedIdx);
+          if (mounted.favorites && mounted.favorites.refresh) mounted.favorites.refresh();
+          syncCardFavs();
+          if (articleId === it.id) {
+            syncArtFav();
+            const artBtn = $('#articleBody [data-favorite-button]');
+            const nowOn = safeIsFav(it.id);
+            if (artBtn) { artBtn.classList.toggle('on', nowOn); artBtn.textContent = nowOn ? '取消收藏' : '收藏这条'; artBtn.setAttribute('aria-pressed', String(nowOn)); }
+          }
+          toast(restored && restored.ok ? '已恢复收藏' : ((restored && restored.message) || '浏览器存储空间不足，未能保存'));
+        },
+      });
+    } else {
+      toast('已取消收藏。');
     }
-    const btn = $('#articleBody [data-favorite-button]');
-    if (btn && articleId === it.id) { btn.classList.toggle('on', res.on); btn.textContent = res.on ? '取消收藏' : '收藏这条'; btn.setAttribute('aria-pressed', String(res.on)); }
-    if (articleId === it.id) {
-      syncArtFav();
-      if (res.on) { pulseClass($('#dFav'), 'is-pop', MOTION.base); if (btn) pulseClass(btn, 'is-pop', MOTION.base); }
-    }
-    toast(res.on ? '已收藏，只存在这台设备的浏览器里。' : '已取消收藏。');
+    return res;
   }
   let menuOpener = null, menuAnchor = null;
   /* 长按菜单贴着手指出（2026-12-10 阿欢：竖屏时菜单跑到别处）。原来是底部弹层 / ≥768 居中对话框，和长按位置无关；
@@ -5091,8 +5116,7 @@
     closeToc({restoreFocus: false});
     if (zoom.open) closeZoom({restoreFocus: false});
     if ($('#actSheet')?.classList.contains('on')) closeSheet({restoreFocus: false});
-    const F = window.RebangFavorites;
-    const on = F && F.isFavorite ? F.isFavorite(it.id) : false;
+    const on = safeIsFav(it.id);
     const full = items.get(it.id) || it;
     const menu = $('#cardMenu');
     menuOpener = opener || document.activeElement;
