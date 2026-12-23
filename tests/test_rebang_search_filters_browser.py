@@ -549,12 +549,13 @@ class SearchFiltersBrowserTests(unittest.TestCase):
         before_scroll = page.evaluate("document.querySelector('#search-panel .sub').scrollTop")
         self.assertGreater(before_scroll, 100)
 
-        # 点开 4 家预览博客：走站内摘要详情页（内含同步「打开原文」链接）
+        # 点开 4 家预览博客：走站内摘要详情页（内含预览横幅唯一「打开原文 ↗」链接，不再重复渲染 a.d-src）
         page.locator('[data-search-hit="blog-codingnow:201"]').click()
         page.locator('#articleView.on').wait_for()
-        orig_link = page.locator('#articleBody a.d-src')
+        orig_link = page.locator('#articleBody [data-preview-banner] a')
         orig_link.wait_for()
         self.assertIn('打开原文', orig_link.inner_text())
+        self.assertEqual(page.locator('#articleBody a.d-src').count(), 0)
 
         # 点击返回：恢复搜索层、筛选条件与 .sub 滚动位
         page.locator('#btnBack').click()
