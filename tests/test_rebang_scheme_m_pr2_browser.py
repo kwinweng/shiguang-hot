@@ -80,7 +80,7 @@ class SchemeMPr2BrowserTests(unittest.TestCase):
         long_body = (
             '这是一段超过一百四十个字的合成长正文，用来验证方案 M PR-2 展开全文与收起时的平滑高度过渡，'
             '确保展开与收起不抖动、不破坏长文阅读体验，并且快速连点时状态干净可控。'
-        ) * 3
+        ) * 4
         blogger_items = [
             _item(
                 'zaihuapd:p2-tg',
@@ -263,13 +263,13 @@ class SchemeMPr2BrowserTests(unittest.TestCase):
         self.assertEqual(exp_btn.get_attribute('aria-expanded'), 'true')
         self.assertEqual(weibo.locator('.b-text').evaluate('el => el.style.height'), '')
 
-        # 2. 点赞微弹跳 + 描边转实心 + 快速连点 5 次不卡死
+        # 2. 点赞还原为诚实纯静态只读计数：点击不变红、不挂假动画、不冒泡打开详情
         like_btn = weibo.locator('[data-metric="like"]')
-        for _ in range(5):
+        for _ in range(3):
             like_btn.click()
-        self.assertEqual(like_btn.get_attribute('aria-pressed'), 'true')
-        self.assertNotEqual(like_btn.locator('svg').evaluate('el => getComputedStyle(el).fill'), 'none')
-        self.assertIn('只读', page.locator('#toast').inner_text())
+        self.assertIsNone(like_btn.get_attribute('aria-pressed'))
+        self.assertFalse(like_btn.evaluate('el => el.classList.contains("is-liked")'))
+        self.assertEqual(page.locator('#articleView.on').count(), 0)
 
         # 3. v2.1 动态卡取消堆叠 .hot-cmt 尾巴；点击单行互动栏回复入口打开桌面右侧 420px 评论抽屉
         self.assertEqual(weibo.locator('.hot-cmt').count(), 0)
@@ -380,13 +380,13 @@ class SchemeMPr2BrowserTests(unittest.TestCase):
         self.assertTrue(all(part.strip() == '0s' for part in tokens['shTr'].split(',')))
         self.assertEqual(tokens['boxTr'], '0s')
 
-        # 动效降级下点赞/收藏/展开仍即时生效且不挂动画类
+        # 动效降级下收藏/展开仍即时生效且不挂动画类，点赞保持纯静态只读
         page.locator('.desk-nav [data-desk-view="blogger"]').click()
         weibo = page.locator('#blRows article[data-id="weibo-p2:hot"]')
         weibo.wait_for()
         like_btn = weibo.locator('[data-metric="like"]')
         like_btn.click()
-        self.assertEqual(like_btn.get_attribute('aria-pressed'), 'true')
+        self.assertIsNone(like_btn.get_attribute('aria-pressed'))
         self.assertFalse(like_btn.evaluate('el => el.classList.contains("is-pop")'))
         fav_btn = weibo.locator('[data-card-fav]')
         fav_btn.click()

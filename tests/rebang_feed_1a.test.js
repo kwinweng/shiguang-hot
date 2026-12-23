@@ -127,7 +127,7 @@ test('1A 三项互动数：全有 / 部分有 / 全缺 / 0 vs null/undefined 绝
 });
 
 test('1A 展开全文与轻量动效契约：支持长正文展开全文、不做看原文动效、reduced-motion 全关', () => {
-  const longText = '这是一段超过一百四十个字的合成长正文，用来验证信息流呼吸卡片自动折叠并提供展开全文按钮。'.repeat(5);
+  const longText = '这是一段超过一百四十个字的合成长正文，用来验证信息流呼吸卡片自动折叠并提供展开全文按钮。'.repeat(7);
   const rowLong = L.postRowHTML({...postBase, summary: longText, body: longText}, 'X');
   assert.match(rowLong, /data-body-expand[^>]*aria-expanded="false"[^>]*>展开全文<\/button>/);
   assert.ok(rowLong.includes(longText), '长正文完整保留在卡片内供原地展开');
