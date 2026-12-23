@@ -1463,6 +1463,23 @@
     const parts = [rx ? `<span class="bl-inline-rx">${rx}</span>` : '', views].filter(Boolean);
     return parts.length ? `<span class="bl-tg-meta">${parts.join('')}</span>` : '';
   }
+  /** 渲染带 reply_to.handle 的 X 帖子正文时，剥离与 reply_to.handle 大小写一致的前导 @handle，避免与回复框重复。 */
+  function stripLeadingReplyMention(text, item) {
+    const s = String(text || '');
+    if (!s) return s;
+    const b = item && item.blogger ? item.blogger : null;
+    if (!b || b.platform !== 'x' || !b.reply_to || typeof b.reply_to.handle !== 'string') return s;
+    const handle = b.reply_to.handle.trim().replace(/^@+/, '');
+    if (!handle || !/^[A-Za-z0-9_]+$/.test(handle)) return s;
+    const trimmed = s.trimStart();
+    if (!trimmed.startsWith('@')) return s;
+    const rest = trimmed.slice(1);
+    if (!rest.startsWith(handle)) return s;
+    const after = rest.slice(handle.length);
+    if (after && /^[A-Za-z0-9_]/.test(after)) return s;
+    const stripped = after.replace(/^[\s:：,，]+/, '').trimStart();
+    return stripped || s;
+  }
   function postRowHTML(item, platformName, opts = {}) {
     const b = item.blogger || {};
     const telegram = b.platform === 'telegram';
@@ -1473,7 +1490,7 @@
     const cardKind = bloggerCardKind(item);
     const shortPost = isShortBloggerPost(item);
     const d = display(item);
-    let text = cardText(d.summary || d.body || '').replace(/\s+/g, ' ').trim();
+    let text = stripLeadingReplyMention(cardText(d.summary || d.body || '').replace(/\s+/g, ' ').trim(), item);
     const bareBloggerFwd = !telegram && isBloggerForward(b);
     if (!telegram && b.quote && !bareBloggerFwd) {
       const qText = cardText(b.quote.text_zh || b.quote.text || '').replace(/\s+/g, ' ').trim();
@@ -1595,7 +1612,7 @@
   function postInlineBodyHTML(item) {
     const b = item.blogger || {};
     const d = display(item);
-    const raw = String(d.body || d.summary || (!d.bodyPending && !d.held ? (item.body || item.summary || '') : '')).trim();
+    const raw = stripLeadingReplyMention(String(d.body || d.summary || (!d.bodyPending && !d.held ? (item.body || item.summary || '') : '')).trim(), item);
     const split = splitTitleText(d.title, raw, b.platform);
     const fullText = [split.title, split.text].filter(Boolean).join('\n');
     const bodyHtml = fullText ? `<div class="bl-inline-body t-body">${linkify(fullText)}</div>` : '';
@@ -2015,7 +2032,7 @@
     if (d.title && blocks.length && ['p', 'h'].includes(blocks[0].type) && norm(blocks[0].text) === norm(d.title)) blocks = blocks.slice(1);
     const displayBlocks = blocks.length ? prepareDisplayBlocks(blocks, {title: d.title, summary: d.summary}) : [];
     const blocksMarkup = displayBlocks.length ? blocksHTML(displayBlocks, true) : '';
-    const raw = (blocksMarkup || bareFwd) ? '' : String(d.body || d.summary || (!d.bodyPending && !d.held ? (item.body || item.summary || '') : '')).trim();
+    const raw = (blocksMarkup || bareFwd) ? '' : stripLeadingReplyMention(String(d.body || d.summary || (!d.bodyPending && !d.held ? (item.body || item.summary || '') : '')).trim(), item);
     const split = splitTitleText(d.title, raw, b.platform);
     const {title, text} = blocksMarkup ? split : guardLongPostTitle(split.title, split.text, b.platform);
     const refs = refsHTML(item);
@@ -3431,18 +3448,22 @@
     const ico = platformIcon('telegram', 18, 'round', 'bl-digest-ico');
     return `<article class="tweet brow brow-digest noimg" data-id="${esc(entry.id)}" data-card-kind="digest" data-digest-id="${esc(entry.id)}" data-ch="telegram"><div class="b-main bl-digest-main"><div class="bl-digest-head">${ico}<h3 class="bl-digest-title">电报快讯 · ${esc(entry.hourLabel)} · ${count} 条</h3></div><ul class="bl-digest-list">${headLis}</ul>${extraBox}${toggleBtn}</div></article>`;
   }
-  /** 同作者连发折叠条（32px）：点击展开全部 N 条动态 */
+  /** 同作者连发折叠组（露最新第 1 条 + 32px 折叠条收起其余 N-1 条） */
   function authorStreakBarHTML(entry, platNameResolver, rowOpts = {}) {
     if (!entry || !Array.isArray(entry.items) || !entry.items.length) return '';
-    const n = entry.items.length;
+    const first = entry.items[0];
+    const rest = entry.items.slice(1);
+    const renderPost = it => {
+      const pName = typeof platNameResolver === 'function' ? platNameResolver(it.blogger && it.blogger.platform) : '';
+      return postRowHTML(it, pName, rowOpts);
+    };
+    const firstHtml = renderPost(first);
+    if (!rest.length) return firstHtml;
     const av = entry.avatar
       ? `<img class="bl-streak-av" src="${esc(entry.avatar)}" alt="" loading="lazy">`
       : `<span class="bl-streak-av bl-letter" aria-hidden="true">${esc(Array.from(entry.author || '?')[0])}</span>`;
-    const rowsHtml = entry.items.map(it => {
-      const pName = typeof platNameResolver === 'function' ? platNameResolver(it.blogger && it.blogger.platform) : '';
-      return postRowHTML(it, pName, rowOpts);
-    }).join('');
-    return `<div class="bl-streak" data-streak-id="${esc(entry.id)}"><button type="button" class="bl-streak-bar" data-streak-toggle aria-expanded="false">${av}<span class="bl-streak-txt">${esc(entry.author)} 等 ${n} 条动态</span><span class="bl-streak-chev" aria-hidden="true">›</span></button><div class="bl-streak-items" data-streak-items hidden>${rowsHtml}</div></div>`;
+    const restHtml = rest.map(renderPost).join('');
+    return `<div class="bl-streak" data-streak-id="${esc(entry.id)}">${firstHtml}<button type="button" class="bl-streak-bar" data-streak-toggle data-streak-author="${esc(entry.author)}" data-streak-rest="${rest.length}" aria-expanded="false">${av}<span class="bl-streak-txt">展开 ${esc(entry.author)} 其余 ${rest.length} 条动态</span><span class="bl-streak-chev" aria-hidden="true">›</span></button><div class="bl-streak-items" data-streak-items hidden>${restHtml}</div></div>`;
   }
   function loadQuickAnchor(storage) {
     const st = storage || (typeof localStorage !== 'undefined' ? localStorage : null);
@@ -3586,7 +3607,7 @@
 
   const Lib = {TZ, NO_SUMMARY, NO_BODY, BODY_PENDING, HOT_FAIL, esc, beijingDate, fmtTime, fmtHHMM, fmtListTime, fmtWhen, fmtFull, fmtItemWhen, fmtItemFullTime, ITEM_AVAILABILITY_COPY, itemAvailabilityState, itemAvailabilityCopy, dayLabel, fmtDay, fmtRefreshed, fmtN, display, articleBlocks, isWebNews, DEFAULT_WEB_SOURCES, setWebSources, getWebSources, setSourceGroups, sourceGroupOf, channelGroupsOf, activeChannelGroup, channelPagePath, normalizeCodeLang, preBlockHTML, thumbOk, coverOk, LEAD_MIN_SHORT_EDGE, leadImageOk, tinyImage, imageSize, rememberImageSize, sourceTone, excerpt, setSourcePlatforms, swissBriefCardHTML, LEGACY_LIGHT_THEMES,
     CHANNEL_ICONS, channelIconKey, channelIcon, PLATFORM_ICONS, platformKey, platformIcon, SHUHEI_CHARS, shuheiOk, shClass, ICON_PATHS, avatarTone,
-    tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, isBloggerForward, isRefExpandable, refCardHTML, postQuote, refsHTML, linkify, safeHttpUrl, strictHttpUrl, PREVIEW_BLOGS, isPreviewBlog, isPreviewOnlyPost, splitTitleText, guardLongPostTitle, MAX_SAFE_TITLE_CHARS, SHORT_POST_MAX_CHARS, POST_DEDUP_WINDOW_MS, isVideoPost, bloggerCardKind, isShortBloggerPost, bloggerDedupSignature, createBloggerDedupState, isDuplicateBloggerPost, dedupeBloggerPosts, formatListStat, postInlineBodyHTML, postInlineDetailHTML, forwardChainHTML, bloggerName, bloggerFaceHTML, platformStaleNote, postDetailHTML, blocksHTML, prepareDisplayBlocks, prepareDisplayParagraphs, renderDisplayParagraphs, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, BLOGGER_PLATFORM_ORDER, orderBloggerPlatforms, bloggerPlatformLabel, channelName, emptyStateHTML, endHintHTML, LIST_END, comparePosts, xCommentsHTML, hotCommentHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry, canonicalImageKey, areConsecutiveDuplicateImages, hasRedundantBbcLeadingCover, hasImageInBlocks, firstDetailImageUrl, postDetailMediaPlan, newsDetailMediaPlan, filterBlogDetailMedia, isPrefetchableImageUrl, visibleLength, TOC_MIN_CHARS, TOC_MIN_HEADINGS, buildTocEntries, calcTocScrollTop, resolveActiveTocIndex,
+    tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, isBloggerForward, isRefExpandable, refCardHTML, postQuote, refsHTML, linkify, safeHttpUrl, strictHttpUrl, PREVIEW_BLOGS, isPreviewBlog, isPreviewOnlyPost, splitTitleText, stripLeadingReplyMention, guardLongPostTitle, MAX_SAFE_TITLE_CHARS, SHORT_POST_MAX_CHARS, POST_DEDUP_WINDOW_MS, isVideoPost, bloggerCardKind, isShortBloggerPost, bloggerDedupSignature, createBloggerDedupState, isDuplicateBloggerPost, dedupeBloggerPosts, formatListStat, postInlineBodyHTML, postInlineDetailHTML, forwardChainHTML, bloggerName, bloggerFaceHTML, platformStaleNote, postDetailHTML, blocksHTML, prepareDisplayBlocks, prepareDisplayParagraphs, renderDisplayParagraphs, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, BLOGGER_PLATFORM_ORDER, orderBloggerPlatforms, bloggerPlatformLabel, channelName, emptyStateHTML, endHintHTML, LIST_END, comparePosts, xCommentsHTML, hotCommentHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry, canonicalImageKey, areConsecutiveDuplicateImages, hasRedundantBbcLeadingCover, hasImageInBlocks, firstDetailImageUrl, postDetailMediaPlan, newsDetailMediaPlan, filterBlogDetailMedia, isPrefetchableImageUrl, visibleLength, TOC_MIN_CHARS, TOC_MIN_HEADINGS, buildTocEntries, calcTocScrollTop, resolveActiveTocIndex,
     READ_POS_KEY, READ_POS_MAX_ENTRIES, READ_POS_DONE_RATIO, READ_POS_DONE_MARGIN_PX, READ_POS_TOP_THRESHOLD_PX, READ_POS_MIN_OVERFLOW_PX, READ_POS_MAX_OFFSET_ABS, evaluateReadProgress, sanitizeReadPosEntry, parseReadPosMap, serializeReadPosMap, upsertReadPos, deleteReadPos, findFirstVisibleBlockAnchor, calcRestoreScrollTop,
     RECENT_KEY, RECENT_MAX_ENTRIES, RECENT_TITLE_MAX, isValidRecentId, isRecentEligible, recentFallbackTitle, recentTitleOf, buildRecentRecord, sanitizeRecentEntry, normalizeRecentList, parseRecentList, serializeRecentList, upsertRecentList, removeRecentItem, clearRecentList, loadRecent, recordRecent, deleteRecent, clearRecent,
     BEIJING_OFFSET_MS, SEARCH_CHANNEL_SCOPES, SEARCH_PLATFORM_SCOPES, SEARCH_DATE_OPTIONS, inferPostPlatform, searchScopeOf, parseUtcMs, beijingDateKey, shiftBeijingDateKey, beijingDateRangeBounds, matchesBeijingDateRange,

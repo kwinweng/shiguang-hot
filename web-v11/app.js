@@ -1284,9 +1284,9 @@
     L.saveReadIds(readIds);
   }
   function markRead(scope) {
-    $$('[data-id], [data-item-id], .hot-list li[data-hid]', scope || document).forEach(el => {
+    $$('[data-id], [data-item-id], [data-digest-item], .hot-list li[data-hid]', scope || document).forEach(el => {
       if (el.closest('#articleBody')) return;
-      const id = el.dataset.id || el.dataset.itemId || el.dataset.hid;
+      const id = el.dataset.id || el.dataset.itemId || el.dataset.digestItem || el.dataset.hid;
       if (!id) return;
       const isRead = readSet.has(id);
       el.classList.toggle('read', isRead);
@@ -1298,7 +1298,7 @@
     const res = L.addReadIds(readIds, [id]);
     if (!res.addedIds.length) return;
     rebuildReadSet(res.nextIds);
-    $$(`[data-id="${CSS.escape(id)}"], [data-item-id="${CSS.escape(id)}"], .hot-list li[data-hid="${CSS.escape(id)}"]`).forEach(el => {
+    $$(`[data-id="${CSS.escape(id)}"], [data-item-id="${CSS.escape(id)}"], [data-digest-item="${CSS.escape(id)}"], .hot-list li[data-hid="${CSS.escape(id)}"]`).forEach(el => {
       if (el.closest('#articleBody')) return;
       el.classList.add('read');
       el.classList.remove('unread');
@@ -2472,6 +2472,7 @@
   let blVersion = null, blFresh = false, blRecoveryUsed = false, blFailure = null;
   let blRhythm = 'quick', blShowAtReplies = false, blHiddenAtReplies = 0;
   let blQuickAnchor = L.loadQuickAnchor(), blVideoWatch = L.loadVideoWatchMap();
+  let blRhythmBeforePlat = null, blCursorId = null;
   const blExpandedDigests = new Set(), blExpandedStreaks = new Set(), blExpandedInline = new Set();
   const blScrollCtl = {lastTop: 0, accumDown: 0, accumUp: 0, anchorTimer: 0};
   function syncBloggerScrollPos(scrollTop) {
@@ -2636,16 +2637,44 @@
       const grp = box.querySelector(`[data-streak-id="${CSS.escape(sid)}"]`);
       const listEl = grp?.querySelector('[data-streak-items]');
       const btn = grp?.querySelector('[data-streak-toggle]');
-      if (listEl && btn) { grp.classList.add('is-open'); listEl.hidden = false; btn.setAttribute('aria-expanded', 'true'); }
+      if (listEl && btn) {
+        grp.classList.add('is-open');
+        listEl.hidden = false;
+        btn.setAttribute('aria-expanded', 'true');
+        const txt = btn.querySelector('.bl-streak-txt');
+        if (txt && btn.dataset.streakAuthor && btn.dataset.streakRest) {
+          txt.textContent = `收起 ${btn.dataset.streakAuthor} 其余 ${btn.dataset.streakRest} 条动态`;
+        }
+      }
     });
     blExpandedInline.forEach(iid => {
       const card = box.querySelector(`.tweet.brow[data-id="${CSS.escape(iid)}"]`);
       const it = items.get(iid);
       if (card && it && L.isShortBloggerPost(it)) toggleInlinePostExpand(card, it, true);
     });
+    if (blCursorId) {
+      const curCard = box.querySelector(`.tweet.brow[data-id="${CSS.escape(blCursorId)}"]:not([data-card-kind="digest"])`);
+      if (curCard) curCard.classList.add('is-kbd-focus');
+    }
+    syncAtReplyNote();
     settleChunks(box);
     applyReadFilter();
     syncWorkbenchUnread();
+  }
+  function syncAtReplyNote() {
+    const fn = $('#blFilterLineNote');
+    if (!fn) return;
+    const isQuick = blRhythm === 'quick';
+    fn.disabled = !isQuick;
+    fn.classList.toggle('is-toggle', isQuick);
+    if (isQuick) {
+      fn.setAttribute('aria-pressed', String(blShowAtReplies));
+      const cntNote = !blShowAtReplies && blHiddenAtReplies > 0 ? `（${blHiddenAtReplies}）` : '';
+      fn.textContent = blShowAtReplies ? '已显示全部 @ 回复 · 收起' : `无上下文的 @ 回复已收起${cntNote} · 显示`;
+    } else {
+      fn.removeAttribute('aria-pressed');
+      fn.textContent = blRhythm === 'read' ? '长文按队列阅读' : '16:9 裁净黑边 · 站内播放';
+    }
   }
   function syncBloggerTopBar() {
     const app = $('#app');
@@ -2690,12 +2719,7 @@
         const p = platOf(plat);
         fp.textContent = plat === 'all' ? '全部平台 ▾' : `${L.bloggerPlatformLabel(plat, p?.name)} ▾`;
       }
-      const fn = $('#blFilterLineNote');
-      if (fn) {
-        fn.textContent = blRhythm === 'quick'
-          ? (blShowAtReplies ? '已显示全部 @ 回复' : '无上下文的 @ 回复已收起')
-          : (blRhythm === 'read' ? '长文按队列阅读' : '16:9 裁净黑边 · 站内播放');
-      }
+      syncAtReplyNote();
     }
     $('#blTopBar')?.classList.remove('is-bar-hidden');
   }
@@ -2827,8 +2851,32 @@
     if (epoch !== dataEpoch || version !== blVersion) return;
     feed.rows.push(...fresh);
     if (feed === blFeed) {
+      const sub = $('#blSub') || $('#view-blogger .sub');
+      let anchorId = null, anchorTop = 0;
+      if (sub && sub.scrollTop > 0) {
+        const subTop = sub.getBoundingClientRect().top;
+        const cards = $$('#blRows .tweet.brow[data-id]:not([hidden])');
+        for (const el of cards) {
+          const r = el.getBoundingClientRect();
+          if (r.bottom > subTop + 8) {
+            anchorId = el.dataset.id;
+            anchorTop = r.top;
+            break;
+          }
+        }
+      }
       renderBloggerRows(feed);
       updateBlFoot(feed);
+      if (sub && anchorId) {
+        const nextEl = $(`#blRows .tweet.brow[data-id="${CSS.escape(anchorId)}"]`);
+        if (nextEl) {
+          const delta = nextEl.getBoundingClientRect().top - anchorTop;
+          if (Math.abs(delta) > 0.5) {
+            sub.scrollTop += delta;
+            blScrollCtl.lastTop = sub.scrollTop;
+          }
+        }
+      }
     }
   }
   function pickRhythm(nextRhythm, scrollTop = null, opts = {}) {
@@ -2840,6 +2888,8 @@
     openSeq++;
     const rhythmChanged = blRhythm !== nextRhythm;
     blRhythm = nextRhythm;
+    blRhythmBeforePlat = null;
+    blCursorId = null;
     person = null;
     blProfileBack = null;
     if (plat !== 'all' && !L.platformMatchesRhythm(plat, nextRhythm)) plat = 'all';
@@ -2850,8 +2900,17 @@
   }
   function pickPlat(id, scrollTop = null, opts = {}) {
     if (id !== 'all' && !platOf(id)) return;
-    const nextRhythm = id === 'all' ? blRhythm : L.defaultRhythmForPlatform(id);
+    let nextRhythm = blRhythm;
+    if (!opts.preserveRhythm) {
+      if (id === 'all') {
+        if (blRhythmBeforePlat) nextRhythm = blRhythmBeforePlat;
+      } else {
+        if (plat === 'all' && !blRhythmBeforePlat) blRhythmBeforePlat = blRhythm;
+        nextRhythm = L.defaultRhythmForPlatform(id);
+      }
+    }
     if (plat === id && blRhythm === nextRhythm && !person) {
+      if (id === 'all') blRhythmBeforePlat = null;
       syncDetailOnStreamSwitch({view: 'blogger', platform: id, person: null}, opts.reason || 'user_switch');
       return;
     }
@@ -2861,6 +2920,8 @@
     }
     openSeq++;   // 换筛选：在途的正文打开作废（不动 navSeq，深链的地址栏照常收回）
     blRhythm = nextRhythm;
+    if (id === 'all') blRhythmBeforePlat = null;
+    blCursorId = null;
     plat = id; person = null; blProfileBack = null;
     syncDetailOnStreamSwitch({view: 'blogger', platform: id, person: null}, opts.reason || 'user_switch');
     const nextScroll = typeof scrollTop === 'number' ? scrollTop : (viewScroll.get(`bl:${blRhythm}:${id}:`) || 0);
@@ -2876,13 +2937,14 @@
     openSeq++;
     if (!person) blProfileBack = {rhythm: blRhythm, plat, scrollTop: $('#view-blogger .sub').scrollTop};
     plat = id; person = handle;
+    blCursorId = null;
     syncDetailOnStreamSwitch({view: 'blogger', platform: id, person: handle}, opts.reason || 'user_switch');
     renderBloggers();
   }
   function leaveBlProfile() {
     const back = blProfileBack || {rhythm: blRhythm, plat, scrollTop: 0};
     blRhythm = back.rhythm || blRhythm;
-    pickPlat(back.plat, back.scrollTop);
+    pickPlat(back.plat, back.scrollTop, {preserveRhythm: true});
     $('#blRhythmTabs .active')?.focus({preventScroll: true});
   }
   async function ensureBloggers() {
@@ -3497,9 +3559,14 @@
     if (e.target.closest('[data-filter-reset]')) {
       readFilter = 'all';
       blShowAtReplies = false;
+      if (blRhythmBeforePlat) {
+        blRhythm = blRhythmBeforePlat;
+        blRhythmBeforePlat = null;
+      }
       plat = 'all';
       person = null;
       blProfileBack = null;
+      blCursorId = null;
       applyReadFilter();
       renderBloggers(0);
       closeSheet();
@@ -3551,7 +3618,7 @@
     const scope = card && card.closest(LIST_SCOPE);
     if (!scope) return null;
     const ids = [];
-    scope.querySelectorAll('[data-id], [data-item-id]:not([data-favorite-unavailable])').forEach(el => { const id = el.dataset.id || el.dataset.itemId; if (id && !ids.includes(id)) ids.push(id); });
+    scope.querySelectorAll('[data-id]:not([data-card-kind="digest"]), [data-item-id]:not([data-favorite-unavailable])').forEach(el => { const id = el.dataset.id || el.dataset.itemId; if (id && !ids.includes(id)) ids.push(id); });
     return ids.length > 1 ? ids : null;
   }
   function navHTML() {
@@ -5085,7 +5152,8 @@
       if (Math.abs(dx) < LOCK && Math.abs(dy) < LOCK) return;
       clearTimeout(g.long);
       if (g.kind === 'menu') return;
-      g.axis = Math.abs(dx) > Math.abs(dy) + 4 ? 'x' : 'y';
+      const blSwipeLock = !g.inArticle && !g.hscroll && !g.lrChannels && Boolean(g.bloggerPlat);
+      g.axis = (blSwipeLock ? Math.abs(dx) > Math.abs(dy) * 1.6 : Math.abs(dx) > Math.abs(dy) + 4) ? 'x' : 'y';
       if (g.axis === 'x') {
         if (g.inArticle) g.kind = g.edge && dx > 0 ? 'back' : (g.hscroll ? null : 'step');                       // 规则 1
         else if (g.hscroll) g.kind = null;                                                                         // 规则 2–3
@@ -5312,9 +5380,15 @@
   function zoomPaint() {
     const stage = $('#zoomStage'), el = stage.firstElementChild;
     if (el) el.style.transform = `translate(${zoom.tx}px, ${zoom.ty}px) scale(${zoom.scale})`;
+    stage.dataset.zoomScale = String(zoom.scale);
+    const multi = zoom.items.length > 1;
+    $('#zoomView').classList.toggle('is-single', !multi);
+    $('#zoomView').classList.toggle('is-zoomed', zoom.scale > 1);
     $('#zoomCount').textContent = `${zoom.i + 1} / ${zoom.items.length}`;
-    $('#zoomPrev').disabled = zoom.items.length < 2;
-    $('#zoomNext').disabled = zoom.items.length < 2;
+    $('#zoomPrev').disabled = !multi;
+    $('#zoomNext').disabled = !multi;
+    $('#zoomPrev').hidden = !multi;
+    $('#zoomNext').hidden = !multi;
   }
   /** 停掉舞台上的视频：移出 DOM 的 <video> 在部分浏览器里会继续出声，所以先暂停再卸地址 */
   function zoomStopMedia() {
@@ -5360,6 +5434,21 @@
     if (v) {
       v.addEventListener('error', () => zoomVideoFail(v));
       if (m.type === 'gif') { v.muted = true; const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+      if (m.type === 'video' && zoom.itemId) {
+        const reportWatch = (minPct = 15) => {
+          const curPct = (Number.isFinite(v.duration) && v.duration > 0)
+            ? Math.min(100, Math.max(minPct, Math.round((v.currentTime / v.duration) * 100)))
+            : minPct;
+          markVideoWatched(zoom.itemId, Math.max(blVideoWatch[zoom.itemId]?.pct || 0, curPct));
+          setRead(zoom.itemId);
+        };
+        v.addEventListener('play', () => reportWatch(15));
+        v.addEventListener('timeupdate', () => { if (v.currentTime > 0) reportWatch(15); });
+        v.addEventListener('ended', () => reportWatch(100));
+      }
+    } else if (m.type === 'youtube' && zoom.itemId) {
+      markVideoWatched(zoom.itemId, 100);
+      setRead(zoom.itemId);
     }
     if (dir && !REDUCE.matches) pulseClass(stage, dir > 0 ? 'step-next' : 'step-prev', MOTION.fast);
     zoomPaint();
@@ -5370,6 +5459,8 @@
     if ($('#cardMenu')?.classList.contains('on')) closeMenu({restoreFocus: false});
     const got = zoomUrlsFrom(el);
     if (!got.items.length) return;
+    const cardEl = el && el.closest ? el.closest('[data-id]') : null;
+    zoom.itemId = (cardEl && cardEl.dataset.id) || (articleOpen ? articleId : '') || '';
     zoom.items = got.items; zoom.urls = got.items.map(m => m.src); zoom.i = got.i; zoom.origin = got.origin;
     zoom.opener = document.activeElement && document.activeElement !== document.body ? document.activeElement : el;
     zoom.open = true; zoom.scale = 1; zoom.tx = 0; zoom.ty = 0;
@@ -5380,7 +5471,14 @@
   }
   function closeZoom(opts = {}) {
     if (!zoom.open) return;
-    zoom.open = false; zoom.start = null;
+    const activeVid = $('#zoomStage .zoom-media.is-video video');
+    if (activeVid && zoom.itemId && activeVid.currentTime > 0) {
+      const pct = Number.isFinite(activeVid.duration) && activeVid.duration > 0
+        ? Math.min(100, Math.max(15, Math.round((activeVid.currentTime / activeVid.duration) * 100)))
+        : 15;
+      markVideoWatched(zoom.itemId, Math.max(blVideoWatch[zoom.itemId]?.pct || 0, pct));
+    }
+    zoom.open = false; zoom.start = null; zoom.itemId = '';
     zoomStopMedia();
     const view = $('#zoomView'); view.classList.remove('on'); view.hidden = true;
     $('#zoomStage').innerHTML = '';
@@ -5413,6 +5511,23 @@
     $('#zoomNext').onclick = ev => { ev.stopPropagation(); zoomGo(zoom.i + 1, 1); };
     view.addEventListener('click', ev => { if (ev.target === view || ev.target === stage) closeZoom(); });
     $('#zoomClose').onclick = ev => { ev.stopPropagation(); closeZoom(); };
+    stage.addEventListener('dblclick', ev => {
+      if (!zoom.open || zoomCur().type !== 'image' || !ev.target.closest('img')) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (zoom.scale > 1) { zoom.scale = 1; zoom.tx = 0; zoom.ty = 0; }
+      else { zoom.scale = 2; zoom.tx = 0; zoom.ty = 0; }
+      zoomPaint();
+    });
+    view.addEventListener('wheel', ev => {
+      if (!zoom.open || zoomCur().type !== 'image') return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      const factor = ev.deltaY < 0 ? 1.25 : 0.8;
+      zoom.scale = Math.max(1, Math.min(5, Number((zoom.scale * factor).toFixed(3))));
+      if (zoom.scale <= 1.01) { zoom.scale = 1; zoom.tx = 0; zoom.ty = 0; }
+      zoomPaint();
+    }, {passive: false});
     view.addEventListener('touchstart', ev => {
       ev.stopPropagation();
       if (ev.target.closest && ev.target.closest('#zoomClose, .zoom-bar button')) { zoom.start = null; return; }
@@ -5567,6 +5682,10 @@
         listEl.hidden = !expanded;
         grp.classList.toggle('is-open', expanded);
         streakToggle.setAttribute('aria-expanded', String(expanded));
+        const txt = streakToggle.querySelector('.bl-streak-txt');
+        if (txt && streakToggle.dataset.streakAuthor && streakToggle.dataset.streakRest) {
+          txt.textContent = `${expanded ? '收起' : '展开'} ${streakToggle.dataset.streakAuthor} 其余 ${streakToggle.dataset.streakRest} 条动态`;
+        }
         if (expanded) blExpandedStreaks.add(grp.dataset.streakId);
         else blExpandedStreaks.delete(grp.dataset.streakId);
       }
@@ -5721,6 +5840,12 @@
     if (t.closest('[data-bl-retry]')) { if (blFailure) loadBloggerIndex(false, true); else loadSeg(blFeed); return; }
     if (t.closest('[data-bl-back]')) { leaveBlProfile(); return; }
     const rtab = t.closest('#blRhythmTabs [data-rhythm]'); if (rtab) { pickRhythm(rtab.dataset.rhythm); return; }
+    if (t.closest('[data-bl-toggle-at-replies]')) {
+      if (blRhythm !== 'quick') return;
+      blShowAtReplies = !blShowAtReplies;
+      renderBloggers($('#view-blogger .sub')?.scrollTop || 0);
+      return;
+    }
     if (t.closest('[data-bl-clear-plat]')) { pickPlat('all'); return; }
     if (t.closest('#btnBlFilter, [data-bl-open-filter]')) { openBloggerFilterDrawer(); return; }
     if (t.closest('#btnBlSearch')) { $('#btnSearch')?.click(); return; }
@@ -5779,6 +5904,7 @@
         }
       }
     };
+    const isDesktopMouse = () => Boolean(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
     sub.addEventListener('scroll', () => {
       const st = sub.scrollTop;
       const maxSt = Math.max(0, sub.scrollHeight - sub.clientHeight);
@@ -5796,14 +5922,18 @@
       }
       const dy = st - blScrollCtl.lastTop;
       blScrollCtl.lastTop = st;
-      if (dy > 0) {
+      if (isDesktopMouse()) {
+        bar.classList.remove('is-bar-hidden');
+        blScrollCtl.accumDown = 0;
+        blScrollCtl.accumUp = 0;
+      } else if (dy > 0) {
         blScrollCtl.accumDown += dy;
         blScrollCtl.accumUp = 0;
-        if (st > 48 && blScrollCtl.accumDown >= 16 && !articleOpen && !person) bar.classList.add('is-bar-hidden');
+        if (st > 48 && blScrollCtl.accumDown >= 48 && !articleOpen && !person) bar.classList.add('is-bar-hidden');
       } else if (dy < 0) {
         blScrollCtl.accumUp += -dy;
         blScrollCtl.accumDown = 0;
-        if (st <= 12 || blScrollCtl.accumUp >= 12) bar.classList.remove('is-bar-hidden');
+        if (st <= 12 || blScrollCtl.accumUp >= 32) bar.classList.remove('is-bar-hidden');
       }
       if (blRhythm === 'quick' && plat === 'all' && !person && st > 30) {
         clearTimeout(blScrollCtl.anchorTimer);
@@ -5954,7 +6084,7 @@
         const unreadRow = $('#readerGuideList [data-round-id]:not(.is-round-read)') || $('#readerGuideList [data-round-id]');
         if (unreadRow) { unreadRow.click(); return; }
       }
-      const firstRow = $('.view.on [data-id]:not([hidden])');
+      const firstRow = $('.view.on [data-id]:not([data-card-kind="digest"]):not([hidden])');
       if (firstRow) { openItem(firstRow.dataset.id, {list: listContext(firstRow)}); return; }
       const viewList = currentViewItems();
       const firstItem = viewList[0];
@@ -6134,15 +6264,45 @@
       if (inField || e.metaKey || e.ctrlKey || e.altKey) return;
       const modalBlocking = $('#actSheet').classList.contains('on') || $('#cardMenu').classList.contains('on') || $('#healthView').open || $('#search-panel').classList.contains('on');
       if (modalBlocking) return;
+      const bloggerFocusableCards = () => $$('#blRows .tweet.brow[data-id]:not([data-card-kind="digest"]):not([hidden])').filter(el => !el.closest('[hidden]'));
+      const moveBloggerCursor = delta => {
+        const cards = bloggerFocusableCards();
+        if (!cards.length) return false;
+        const curIdx = blCursorId ? cards.findIndex(el => el.dataset.id === blCursorId) : -1;
+        const nextIdx = curIdx < 0 ? (delta > 0 ? 0 : cards.length - 1) : Math.max(0, Math.min(cards.length - 1, curIdx + delta));
+        $$('#blRows .tweet.brow.is-kbd-focus').forEach(el => el.classList.remove('is-kbd-focus'));
+        const next = cards[nextIdx];
+        blCursorId = next.dataset.id;
+        next.classList.add('is-kbd-focus');
+        if (document.activeElement && document.activeElement !== document.body && typeof document.activeElement.blur === 'function') {
+          document.activeElement.blur();
+        }
+        next.scrollIntoView({block: 'nearest'});
+        return true;
+      };
       const key = e.key.toLowerCase();
       if (key === 'j') {
         if (articleOpen) { e.preventDefault(); step(1); }
-        else if (isWideWorkbench()) {
+        else if (currentView() === 'blogger') {
+          if (moveBloggerCursor(1)) e.preventDefault();
+        } else if (isWideWorkbench()) {
           const btnStartEl = $('#btnStartReading');
           if (btnStartEl && !btnStartEl.hidden) { e.preventDefault(); btnStartEl.click(); }
         }
       } else if (key === 'k') {
         if (articleOpen) { e.preventDefault(); step(-1); }
+        else if (currentView() === 'blogger') {
+          if (moveBloggerCursor(-1)) e.preventDefault();
+        }
+      } else if (e.key === 'Enter' && !articleOpen && currentView() === 'blogger' && blCursorId) {
+        if (e.target && e.target.closest && e.target.closest('a, button, input, textarea, select')) return;
+        const curCard = bloggerFocusableCards().find(el => el.dataset.id === blCursorId);
+        if (curCard) {
+          e.preventDefault();
+          const it = cardItem(curCard);
+          if (it && L.isShortBloggerPost(it)) toggleInlinePostExpand(curCard, it);
+          else openItem(curCard.dataset.id, {list: listContext(curCard)});
+        }
       } else if (key === 's') {
         const it = curItem();
         if (it) { e.preventDefault(); toggleFav(it); }

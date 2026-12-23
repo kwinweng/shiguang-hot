@@ -408,15 +408,17 @@ class News863Fe2RhythmTabsBrowserTests(unittest.TestCase):
                 digest.locator('[data-digest-toggle]').click()
                 self.assertTrue(digest.locator('[data-digest-extra]').is_hidden())
 
-                # 3) 降噪 ② 同作者连续 >=3 条动态折叠成 32px 折叠条，点击展开
+                # 3) 降噪 ② 同作者连续 >=3 条动态露最新第 1 条 + 32px 折叠条收起其余 N-1 条，点击展开
                 streak = page.locator('#blRows .bl-streak').first
                 streak_bar = streak.locator('.bl-streak-bar')
+                self.assertTrue(streak.locator('> .tweet.brow').first.is_visible())
                 self.assertAlmostEqual(streak_bar.bounding_box()['height'], 32, delta=2)
-                self.assertIn('肥威 等 3 条动态', streak_bar.inner_text())
+                self.assertIn('展开 肥威 其余 2 条动态', streak_bar.inner_text())
                 self.assertTrue(streak.locator('[data-streak-items]').is_hidden())
                 streak_bar.click()
                 self.assertTrue(streak.locator('[data-streak-items]').is_visible())
-                self.assertEqual(streak.locator('[data-streak-items] .tweet.brow').count(), 3)
+                self.assertEqual(streak.locator('[data-streak-items] .tweet.brow').count(), 2)
+                self.assertEqual(streak.locator('.tweet.brow').count(), 3)
 
                 # 4) 降噪 ③ 推特无上下文 @ 回复在快刷默认收起，抽屉开启后可见
                 self.assertEqual(page.locator('#blRows article[data-id="x-dotey:at-bare"]').count(), 0)
