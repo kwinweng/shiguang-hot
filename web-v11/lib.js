@@ -624,7 +624,7 @@
   }
 
   /** 正文展示层无损去噪与降噪样式纯函数（不改底层存储数据，严守防误杀边界）。 */
-  const BREADCRUMB_RE = /^(?:世界|亚洲|中国|国际|商业|财经|科技|数码|政治|社会|体育|文化|娱乐|观点|评论|专题|快讯|新闻|首页|World|Asia|China|Business|Tech|Technology|Science|Politics|Markets|News|Home|Singapore|Europe|US|UK|Africa|Americas|Middle East)$/i;
+  const BREADCRUMB_RE = /^(?:世界|亚洲|中国|国际|商业|财经|科技|数码|政治|社会|体育|文化|娱乐|观点|评论|专题|快讯|新闻|首页|移动端|可穿戴设备与健康|通用技术|音频|优惠|评测|World|Asia|China|Business|Tech|Technology|Science|Politics|Markets|News|Home|Singapore|Europe|US|UK|Africa|Americas|Middle East|Mobile|Deals|Audio|Reviews)$/i;
   const NOISE_LINE_RE = /^(?:↓\s*下载图片|下载图片|Download image|广告|Advertisement|Sponsored)$/i;
   const REL_UPDATE_TIME_RE = /^(?:(?:更新于|发布于|编辑于)\s*)?\d+\s*(?:秒|分钟|小时|天)前(?:更新|发布)?$|^(?:刚刚|刚才)更新$|^Updated\s+\d+\s*(?:sec(?:ond)?s?|min(?:ute)?s?|hours?|days?)\s+ago$/i;
   const BYLINE_PREFIX_RE = /^(?:作者[：:]|文[／/]|撰文[：:]|记者[：:]|编译[：:]|By\s+)/i;
@@ -724,8 +724,14 @@
         }
       }
 
-      // 图注 / 图片来源降噪样式
+      // 相邻重复配图（含同资源不同尺寸参数 / 明暗主题双图）展示层去重，保留带描述的 alt
       const prev = out.length ? out[out.length - 1] : null;
+      if (b.type === 'img' && !b.missing && prev && prev.type === 'img' && !prev.missing && areConsecutiveDuplicateImages(prev.src, b.src)) {
+        if (!prev.alt && b.alt) prev.alt = b.alt;
+        continue;
+      }
+
+      // 图注 / 图片来源降噪样式
       const prevIsImg = Boolean(prev && (prev.type === 'img' || (prev.type === 'p' && prev._role === 'caption')));
       if (b.type === 'p' && isCaptionParagraph(text, prevIsImg)) {
         out.push({...b, _role: 'caption'});
@@ -1725,7 +1731,10 @@
         if (/^v\d+$/i.test(seg)) { idx++; break; }
         break;
       }
-      const corePath = '/' + segs.slice(idx).join('/').replace(/-\d{2,5}x\d{2,5}(\.[a-z0-9]+)$/i, '$1').replace(/-scaled(\.[a-z0-9]+)$/i, '$1');
+      const corePath = ('/' + segs.slice(idx).join('/')
+        .replace(/-\d{2,5}x\d{2,5}(\.[a-z0-9]+)$/i, '$1')
+        .replace(/-scaled(\.[a-z0-9]+)$/i, '$1'))
+        .replace(REUTERS_WIRE_REV_RE, '/$1');
       const canonHost = (host === 'dam.mediacorp.sg' || host.endsWith('.cloudinary.com')) && /^\/mediacorp\//i.test(corePath)
         ? 'mediacorp-cloudinary' : host;
       return `${canonHost}/image/upload${corePath.toLowerCase()}`;
@@ -1749,6 +1758,81 @@
     if (hexM) return `${host}/__uid__/${hexM[1].toLowerCase()}${ext}`;
 
     return `${host}${pathname.toLowerCase()}`;
+  }
+
+  const THEME_VARIANT_FILE_RE = /^(.+?)(?:__|_|-)(light|dark)(?:\.[0-9a-f]{6,16})?(\.[a-z0-9]{2,5})$/i;
+  const BBC_TINY_THUMB_PATH_RE = /^\/(?:ace\/(?:standard|branded_news|ws)|news(?:\/branded_news)?)\/240\//i;
+  const REUTERS_WIRE_REV_RE = /\/\d{4}-\d{2}-\d{2}t\d{6}z_\d+_(lynx[a-z0-9]+_rtroptp_)/i;
+
+  function areConsecutiveDuplicateImages(urlA, urlB) {
+    if (typeof urlA !== 'string' || typeof urlB !== 'string') return false;
+    const a = urlA.trim(), b = urlB.trim();
+    if (!a || !b) return false;
+    if (a === b) return true;
+    const ka = canonicalImageKey(a), kb = canonicalImageKey(b);
+    if (ka && ka === kb) return true;
+    try {
+      const pa = new URL(a), pb = new URL(b);
+      if (pa.hostname.toLowerCase() !== pb.hostname.toLowerCase()) return false;
+      const fa = (pa.pathname || '').split('/').pop() || '';
+      const fb = (pb.pathname || '').split('/').pop() || '';
+      const ma = THEME_VARIANT_FILE_RE.exec(fa);
+      const mb = THEME_VARIANT_FILE_RE.exec(fb);
+      if (!ma || !mb) return false;
+      return ma[2].toLowerCase() !== mb[2].toLowerCase()
+        && ma[1].toLowerCase() === mb[1].toLowerCase()
+        && ma[3].toLowerCase() === mb[3].toLowerCase();
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function isBbcTinyThumbUrl(url) {
+    if (typeof url !== 'string' || !url.trim()) return false;
+    try {
+      const parsed = new URL(url.trim());
+      const host = parsed.hostname.toLowerCase();
+      return (host === 'ichef.bbci.co.uk' || host === 'ichef.bbc.co.uk')
+        && BBC_TINY_THUMB_PATH_RE.test(parsed.pathname || '');
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function isBbcHighResUrl(url) {
+    if (typeof url !== 'string' || !url.trim()) return false;
+    try {
+      const parsed = new URL(url.trim());
+      const host = parsed.hostname.toLowerCase();
+      return (host === 'ichef.bbci.co.uk' || host === 'ichef.bbc.co.uk')
+        && !BBC_TINY_THUMB_PATH_RE.test(parsed.pathname || '');
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /** 正文开头（跳过重复标题、面包屑、更新时间/署名）是否已自带高清 BBC 头图，从而使顶部 240px RSS 缩略图冗余。 */
+  function hasRedundantBbcLeadingCover(coverUrl, blocks, title = '') {
+    if (!isBbcTinyThumbUrl(coverUrl) || !Array.isArray(blocks) || !blocks.length) return false;
+    const titleKey = plainKey(title);
+    for (let i = 0; i < blocks.length; i++) {
+      const b = blocks[i];
+      if (!b || typeof b !== 'object') continue;
+      if (b.type === 'img') {
+        if (!b.missing && typeof b.src === 'string' && b.src) return isBbcHighResUrl(b.src);
+        continue;
+      }
+      const text = typeof b.text === 'string' ? b.text.trim() : '';
+      const vlen = visibleLength(text);
+      if (i < 4) {
+        if ((b.type === 'h' || b.type === 'p') && isTitleMatch(text, titleKey)) continue;
+        if ((b.type === 'p' || b.type === 'h') && vlen <= 12 && !/[。！？.!?]/.test(text) && BREADCRUMB_RE.test(text)) continue;
+        if (b.type === 'p' && vlen <= 30 && REL_UPDATE_TIME_RE.test(text)) continue;
+        if (b.type === 'p' && isLeadingMetaLine(text)) continue;
+      }
+      if (isSubstantiveBlock(b)) return false;
+    }
+    return false;
   }
 
   function blockImageKeys(blocks) {
@@ -1839,7 +1923,10 @@
     if (d.bodyPending && !(d.blocks && d.blocks.length)) return base;
     if (blocks && blocks.length) {
       if (item.tg) return (tgMedia && tgMedia.length) ? base : {kind: 'none', media: null, cover: null};
-      return im && !hasImageInBlocks(blocks, im.url) ? {kind: 'cover', media: null, cover: im} : {kind: 'none', media: null, cover: null};
+      if (!im || hasImageInBlocks(blocks, im.url) || hasRedundantBbcLeadingCover(im.url, blocks, d && d.title)) {
+        return {kind: 'none', media: null, cover: null};
+      }
+      return {kind: 'cover', media: null, cover: im};
     }
     return base;
   }
@@ -3520,7 +3607,7 @@
 
   const Lib = {TZ, NO_SUMMARY, NO_BODY, BODY_PENDING, HOT_FAIL, esc, beijingDate, fmtTime, fmtHHMM, fmtListTime, fmtWhen, fmtFull, fmtItemWhen, fmtItemFullTime, ITEM_AVAILABILITY_COPY, itemAvailabilityState, itemAvailabilityCopy, dayLabel, fmtDay, fmtRefreshed, fmtN, display, articleBlocks, isWebNews, DEFAULT_WEB_SOURCES, setWebSources, getWebSources, setSourceGroups, sourceGroupOf, channelGroupsOf, activeChannelGroup, channelPagePath, normalizeCodeLang, preBlockHTML, thumbOk, coverOk, LEAD_MIN_SHORT_EDGE, leadImageOk, tinyImage, imageSize, rememberImageSize, sourceTone, excerpt, setSourcePlatforms, swissBriefCardHTML, LEGACY_LIGHT_THEMES,
     CHANNEL_ICONS, channelIconKey, channelIcon, PLATFORM_ICONS, platformKey, platformIcon, SHUHEI_CHARS, shuheiOk, shClass, ICON_PATHS, avatarTone,
-    tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, isBloggerForward, isRefExpandable, refCardHTML, postQuote, refsHTML, linkify, safeHttpUrl, strictHttpUrl, PREVIEW_BLOGS, isPreviewBlog, isPreviewOnlyPost, splitTitleText, stripLeadingReplyMention, guardLongPostTitle, MAX_SAFE_TITLE_CHARS, SHORT_POST_MAX_CHARS, POST_DEDUP_WINDOW_MS, isVideoPost, bloggerCardKind, isShortBloggerPost, bloggerDedupSignature, createBloggerDedupState, isDuplicateBloggerPost, dedupeBloggerPosts, formatListStat, postInlineBodyHTML, postInlineDetailHTML, forwardChainHTML, bloggerName, bloggerFaceHTML, platformStaleNote, postDetailHTML, blocksHTML, prepareDisplayBlocks, prepareDisplayParagraphs, renderDisplayParagraphs, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, BLOGGER_PLATFORM_ORDER, orderBloggerPlatforms, bloggerPlatformLabel, channelName, emptyStateHTML, endHintHTML, LIST_END, comparePosts, xCommentsHTML, hotCommentHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry, canonicalImageKey, hasImageInBlocks, firstDetailImageUrl, postDetailMediaPlan, newsDetailMediaPlan, filterBlogDetailMedia, isPrefetchableImageUrl, visibleLength, TOC_MIN_CHARS, TOC_MIN_HEADINGS, buildTocEntries, calcTocScrollTop, resolveActiveTocIndex,
+    tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, isBloggerForward, isRefExpandable, refCardHTML, postQuote, refsHTML, linkify, safeHttpUrl, strictHttpUrl, PREVIEW_BLOGS, isPreviewBlog, isPreviewOnlyPost, splitTitleText, stripLeadingReplyMention, guardLongPostTitle, MAX_SAFE_TITLE_CHARS, SHORT_POST_MAX_CHARS, POST_DEDUP_WINDOW_MS, isVideoPost, bloggerCardKind, isShortBloggerPost, bloggerDedupSignature, createBloggerDedupState, isDuplicateBloggerPost, dedupeBloggerPosts, formatListStat, postInlineBodyHTML, postInlineDetailHTML, forwardChainHTML, bloggerName, bloggerFaceHTML, platformStaleNote, postDetailHTML, blocksHTML, prepareDisplayBlocks, prepareDisplayParagraphs, renderDisplayParagraphs, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, BLOGGER_PLATFORM_ORDER, orderBloggerPlatforms, bloggerPlatformLabel, channelName, emptyStateHTML, endHintHTML, LIST_END, comparePosts, xCommentsHTML, hotCommentHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry, canonicalImageKey, areConsecutiveDuplicateImages, hasRedundantBbcLeadingCover, hasImageInBlocks, firstDetailImageUrl, postDetailMediaPlan, newsDetailMediaPlan, filterBlogDetailMedia, isPrefetchableImageUrl, visibleLength, TOC_MIN_CHARS, TOC_MIN_HEADINGS, buildTocEntries, calcTocScrollTop, resolveActiveTocIndex,
     READ_POS_KEY, READ_POS_MAX_ENTRIES, READ_POS_DONE_RATIO, READ_POS_DONE_MARGIN_PX, READ_POS_TOP_THRESHOLD_PX, READ_POS_MIN_OVERFLOW_PX, READ_POS_MAX_OFFSET_ABS, evaluateReadProgress, sanitizeReadPosEntry, parseReadPosMap, serializeReadPosMap, upsertReadPos, deleteReadPos, findFirstVisibleBlockAnchor, calcRestoreScrollTop,
     RECENT_KEY, RECENT_MAX_ENTRIES, RECENT_TITLE_MAX, isValidRecentId, isRecentEligible, recentFallbackTitle, recentTitleOf, buildRecentRecord, sanitizeRecentEntry, normalizeRecentList, parseRecentList, serializeRecentList, upsertRecentList, removeRecentItem, clearRecentList, loadRecent, recordRecent, deleteRecent, clearRecent,
     BEIJING_OFFSET_MS, SEARCH_CHANNEL_SCOPES, SEARCH_PLATFORM_SCOPES, SEARCH_DATE_OPTIONS, inferPostPlatform, searchScopeOf, parseUtcMs, beijingDateKey, shiftBeijingDateKey, beijingDateRangeBounds, matchesBeijingDateRange,

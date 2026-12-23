@@ -13,6 +13,7 @@ from shiguang.model import BEIJING
 from shiguang.ingest import telegram, http
 
 NS = {'atom': 'http://www.w3.org/2005/Atom', 'media': 'http://search.yahoo.com/mrss/',
+      'media_https': 'https://search.yahoo.com/mrss/',
       'rdf': 'http://www.w3.org/1999/02/22-rdf-syntax-ns#', 'rss': 'http://purl.org/rss/1.0/',
       'dc': 'http://purl.org/dc/elements/1.1/', 'content': 'http://purl.org/rss/1.0/modules/content/'}
 KEEP = 50   # newest entries taken from one fetch
@@ -91,6 +92,23 @@ def _first_img(markup):
     return tag['src'] if tag else None
 
 
+def _media_find(element, local_name):
+    """Find a Media RSS element using either http:// or https:// search.yahoo.com/mrss/ namespace."""
+    if element is None:
+        return None
+    found = element.find(f'media:{local_name}', NS)
+    if found is not None:
+        return found
+    return element.find(f'media_https:{local_name}', NS)
+
+
+def _media_findtext(element, local_name, default=''):
+    node = _media_find(element, local_name)
+    if node is None or node.text is None:
+        return default
+    return node.text
+
+
 _CREDIT_TAGS = {'source', 'author', '{%s}creator' % NS['dc'], '{%s}source' % NS['dc'],
                 *(f'{{{NS["atom"]}}}{tag}' for tag in ('source', 'author', 'contributor'))}
 
@@ -165,17 +183,17 @@ def parse(xml, *, with_publication=False, use_content_encoded=False, fallback_da
     if root.tag == '{%s}feed' % NS['atom']:
         for e in root.findall('atom:entry', NS):
             link = next((l.get('href') for l in e.findall('atom:link', NS) if l.get('rel', 'alternate') == 'alternate'), '')
-            group = e.find('media:group', NS)
+            group = _media_find(e, 'group')
             atom_summary = e.findtext('atom:summary', '', NS)
             atom_content = _atom_content_markup(e) if include_raw_html else e.findtext('atom:content', '', NS)
             summary = (atom_content or atom_summary) if use_content_encoded else (atom_summary or atom_content)
             if group is not None and not summary:
-                summary = group.findtext('media:description', '', NS)
+                summary = _media_findtext(group, 'description', '')
             raw_html = None
             if include_raw_html:
                 raw_candidate = atom_content if (atom_content or '').strip() else atom_summary
                 raw_html = _bounded_raw_html(raw_candidate, max_raw_html_bytes)
-            thumb = (group.find('media:thumbnail', NS) if group is not None else None)
+            thumb = _media_find(group, 'thumbnail') if group is not None else None
             image = (thumb.get('url') if thumb is not None else _first_img(summary)) or (_first_img(raw_html) if raw_html else None)
             published = e.findtext('atom:published', '', NS)
             row = dict(id=e.findtext('atom:id', '', NS) or link, url=link,
@@ -221,7 +239,9 @@ def parse(xml, *, with_publication=False, use_content_encoded=False, fallback_da
                 raw_candidate = encoded if (encoded or '').strip() else description
                 raw_html = _bounded_raw_html(raw_candidate, max_raw_html_bytes)
             enclosure = next((x.get('url') for x in e.findall('enclosure') if (x.get('type') or '').startswith('image/')), None)
-            media = e.find('media:content', NS) if e.find('media:content', NS) is not None else e.find('media:thumbnail', NS)
+            media = _media_find(e, 'content')
+            if media is None:
+                media = _media_find(e, 'thumbnail')
             image = (
                 enclosure
                 or (media.get('url') if media is not None else None)
