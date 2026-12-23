@@ -500,6 +500,9 @@ html.app-fullscreen .app{bottom:auto;height:var(--app-h)}
 .bl-filter-line{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 16px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--ink-secondary);background:var(--list-bg)}
 .bl-filter-line button{border:0;background:none;padding:0;color:var(--ink-secondary);font:inherit;font-weight:600;cursor:pointer}
 .bl-filter-line button:hover{color:var(--ink)}
+.bl-filter-line .bl-filter-note:disabled{cursor:default;color:var(--ink-muted);font-weight:400}
+.bl-filter-line .bl-filter-note.is-toggle{text-decoration:underline;text-underline-offset:3px}
+.bl-filter-line .bl-filter-note.is-toggle:hover,.bl-filter-line .bl-filter-note.is-toggle[aria-pressed="true"]{color:var(--accent)}
 
 /* 精读大数字队列条与快刷信号色「上次看到这里」直线锚点 */
 .bl-queue-bar{padding:12px 16px;border-bottom:1px solid var(--line);background:var(--list-bg);display:flex;flex-direction:column;gap:8px}
@@ -713,6 +716,8 @@ html.app-fullscreen .app{bottom:auto;height:var(--app-h)}
 .bl-digest-extra{margin-top:0}
 .bl-digest-item{width:100%;border:0;background:none;padding:7px 2px;border-radius:0;display:flex;align-items:baseline;gap:8px;text-align:left;font:inherit;font-size:13.5px;line-height:1.42;color:var(--ink-body);cursor:pointer;transition:background-color var(--duration-fast) var(--ease-out)}
 .bl-digest-item:hover{background:var(--surface-hover)}
+.bl-digest-item.read,.bl-digest-item.read .bl-digest-src,.bl-digest-item.read .bl-digest-txt{color:var(--ink-read);font-weight:400}
+.tweet.brow.is-kbd-focus{outline:2px solid var(--accent);outline-offset:-2px;background:var(--item-active)}
 .bl-digest-src{flex:none;max-width:104px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;font-weight:700;color:var(--ink)}
 .bl-digest-txt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bl-digest-toggle{position:relative;margin-top:8px;padding:0;border:0;background:none;font:inherit;font-size:12.5px;font-weight:700;letter-spacing:.04em;color:var(--accent);cursor:pointer}
@@ -1292,7 +1297,8 @@ html.app-fullscreen .app{bottom:auto;height:var(--app-h)}
 @keyframes zoomStageIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
 @keyframes zoomStepNext{from{opacity:.45;transform:translateX(18px)}to{opacity:1;transform:none}}
 @keyframes zoomStepPrev{from{opacity:.45;transform:translateX(-18px)}to{opacity:1;transform:none}}
-.zoom-stage img{max-width:92vw;max-height:88vh;object-fit:contain;user-select:none;-webkit-user-drag:none;will-change:transform}
+.zoom-stage img{max-width:92vw;max-height:88vh;object-fit:contain;user-select:none;-webkit-user-drag:none;will-change:transform;cursor:zoom-in}
+.zoom-view.is-zoomed .zoom-stage img{cursor:zoom-out}
 .zoom-caption{flex-shrink:0;max-width:min(92vw,720px);margin:0 auto;padding:6px 18px 2px;font-size:13px;line-height:1.5;color:var(--zoom-muted);text-align:center;overflow-wrap:anywhere}
 .zoom-media{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;will-change:transform}
 .zoom-media video{max-width:100%;max-height:100%;width:100%;background:var(--media-black);object-fit:contain}
@@ -1302,7 +1308,9 @@ html.app-fullscreen .app{bottom:auto;height:var(--app-h)}
 .zoom-close{position:absolute;top:calc(10px + var(--safe-top));right:12px;z-index:2;border:1px solid var(--media-play-bd);background:var(--media-play-bg);color:var(--on-media);border-radius:0;width:44px;height:44px;display:grid;place-items:center;cursor:pointer;transition:background-color var(--dur-fast) var(--ease-out)}
 .zoom-close:hover{background:var(--zoom-btn-hover)}.zoom-close svg,.zoom-bar button svg{width:20px;height:20px}
 .zoom-bar{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:10px 14px calc(12px + var(--safe-bot));font-size:13px}
+.zoom-view.is-single .zoom-bar{justify-content:center}
 .zoom-bar button{border:0;background:var(--zoom-bar-btn-bg);color:var(--on-media);border-radius:0;width:44px;height:44px;display:grid;place-items:center;cursor:pointer}
+.zoom-bar button[hidden]{display:none}
 .zoom-bar button:not(:disabled):hover{background:var(--zoom-btn-hover)}.zoom-bar button:disabled{opacity:.35;cursor:default}
 .zoom-count{color:var(--zoom-muted);font-variant-numeric:tabular-nums}img[data-zoom]{cursor:zoom-in}
 
