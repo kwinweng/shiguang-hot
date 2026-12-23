@@ -462,8 +462,12 @@ class Feed1ABrowserTests(unittest.TestCase):
             self.assertEqual(expand_btn.inner_text().strip(), '收起')
             self.assertEqual(page.locator('#articleView.on').count(), 0)
 
-            page.locator('#blRows article[data-id="x-1a:tall-1"] [data-metric="like"]').click()
-            self.assertIn('只读', page.locator('#toast').inner_text())
+            # 点赞与转发为诚实纯静态只读计数：点击不弹假只读 toast、不变红、不冒泡打开详情
+            like_el = page.locator('#blRows article[data-id="x-1a:tall-1"] [data-metric="like"]')
+            like_el.click()
+            self.assertIsNone(like_el.get_attribute('aria-pressed'))
+            self.assertFalse(like_el.evaluate('el => el.classList.contains("is-liked")'))
+            self.assertEqual(page.locator('#articleView.on').count(), 0)
 
             # 打开帖子详情验证完整年份 + 收藏按钮
             page.locator('#blRows article[data-id="x-1a:tall-1"] .b-text a').click()

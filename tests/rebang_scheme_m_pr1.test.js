@@ -55,7 +55,7 @@ test('v3.0 瑞士锐报双主题令牌、三栏工作台骨架与 44px 热区契
   assert.doesNotMatch(css, /--ch-[a-z]+-(fg|bg)|--av\d-(bg|fg|bd)|--p-fg|--p-bg|\[data-ch="|\[data-av-tone=/);
   assert.doesNotMatch(css, /\.feed-list \.chunk\{[^}]*repeat\([23],/);
   assert.match(css, /@media \(min-width:1024px\)\{\s*\.app\{grid-template-columns:var\(--wb-nav-w\) var\(--wb-list-w\) minmax\(0,1fr\)\}/);
-  assert.match(css, /\.act-btn::after,\.act-bar \.metrics \.n::after\{[^}]*width:max\(100%,44px\)[^}]*height:max\(100%,44px\)/);
+  assert.match(css, /\.act-btn::after,\.act-bar \.metrics \.n\[data-open-comments\]::after\{[^}]*width:max\(100%,44px\)[^}]*height:max\(100%,44px\)/);
   assert.doesNotMatch(css, /transition\s*:\s*all\b/i, '严禁使用 transition: all');
 });
 

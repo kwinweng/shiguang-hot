@@ -203,7 +203,7 @@ test('v13 TG 引用：频道自己的话在上，原帖在引用卡里；转发�
   assert.match(fwd, /class="quote is-fwd" data-ref="forward".*转发<\/span>.*别的频道/);
   assert.doesNotMatch(fwd, /<h3>/);
   const detail = L.quoteCardHTML({...base, quote: {kind: 'forward', source_name: '别的频道', url: 'https://t.me/o/9', text: 'x'}}, true);
-  assert.match(detail, /<a class="q-open" href="https:\/\/t.me\/o\/9"[^>]*>打开原帖 ›/, '详情里引用卡点开原帖');
+  assert.match(detail, /<a class="q-open q-origin" href="https:\/\/t.me\/o\/9"[^>]*>原帖 ↗/, '详情里引用卡点开原帖');
 });
 
 test('v13 TG 互动：只显示页面上抓到的表情/浏览/评论数，没有就不显示', () => {

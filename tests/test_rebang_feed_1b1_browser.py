@@ -313,7 +313,7 @@ class Feed1B1BrowserTests(unittest.TestCase):
             self.assertEqual(detail_text.count('这是完整补抓后的纯转发原帖长文正文'), 1)
             open_orig = page.locator('#articleBody .quote a.q-open')
             self.assertEqual(open_orig.get_attribute('href'), 'https://weibo.com/1708877153/OrigPure1')
-            self.assertIn('打开原帖', open_orig.inner_text())
+            self.assertIn('原帖 ↗', open_orig.inner_text())
             page.keyboard.press('Escape')
             page.wait_for_selector('#articleView.on', state='detached')
 

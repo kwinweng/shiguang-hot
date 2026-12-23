@@ -20,9 +20,9 @@ test('PR-2 动效 Token、零 transition:all、无「看原文」动效、prefer
   assert.doesNotMatch(css, /transition\s*:\s*all\b/i, '严禁使用 transition: all');
   assert.doesNotMatch(css, /\.orig(?:-btn)?\{[^}]*(?:transition|animation)/, '严禁给已下线「看原文」加动效');
   assert.doesNotMatch(css, /\.art-orig\{[^}]*(?:transition|animation)/, '严禁给已下线「看原文」加动效');
-  // 滑动 Tab 指示条、点赞/收藏微弹、灯箱缩放淡入、桌面 420px 右侧评论抽屉
+  // 滑动 Tab 指示条、收藏微弹（去除假红心点赞动画）、灯箱缩放淡入、桌面 420px 右侧评论抽屉
   assert.match(css, /\.tab-indicator\{/);
-  assert.match(css, /@keyframes popLike\{/);
+  assert.doesNotMatch(css, /@keyframes popLike\{/);
   assert.match(css, /@keyframes popFav\{/);
   assert.match(css, /@keyframes zoomStageIn\{/);
   assert.match(css, /@media \(min-width:1024px\)\{[\s\S]*\.sheet\.is-drawer \.box\.cmt-drawer\{[^}]*width:420px/);
@@ -57,7 +57,8 @@ test('PR-2 评论触发入口与 1B-2 热评高亮条契约：显式热评展示
   // v2.1 动态卡列表收口为 1 行灰字互动（取消 3 层堆叠尾巴）；热评条在 hotCommentHTML 纯函数与原地展开/评论抽屉中保留
   assert.doesNotMatch(rowHot, /class="hot-cmt"/);
   assert.match(rowHot, /data-metric="reply"[^>]*data-open-comments/);
-  assert.match(rowHot, /data-metric="like"[^>]*aria-pressed="false"/);
+  assert.match(rowHot, /data-metric="like"[^>]*data-metric-readonly="1"/);
+  assert.doesNotMatch(rowHot, /data-metric="like"[^>]*aria-pressed/);
   const hotBar = L.hotCommentHTML(weiboHot);
   assert.match(hotBar, /class="hot-cmt" data-open-comments/);
   assert.match(hotBar, /<span class="hc-tag">热评<\/span>/);
