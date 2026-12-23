@@ -1,0 +1,1303 @@
+"""Comprehensive unit, integration, and red-team tests for L1 favorites vault backend (item:925).
+
+Covers:
+- S1: Bilingual long article + 5 local images (K2 no-4-image-cap) + byte-cap clipping + merged.json + X 0 local media
+- S2: preview_only / YouTube / current & past-day hotsearch / media_only_missing / body_pending + refill snapshot history
+- S3: .news-sync-previous fallback, transient ENOENT retry, 410 NOT_IN_SITE, fallback_card degradation
+- S4: Concurrency/idempotency (op_id replay, 409 IN_TRASH, 409 REV_CONFLICT, multi-device login, session rotation/expiry/revoke-all)
+- S5: Legacy import/commit accounting identity, non-hot item_id uniqueness, trash preservation, malformed/limit/size rejections
+- S6: Security red team (traversal, symlink escape, HTML/SVG/pixel-bomb images, Origin/Content-Type, XFF spoof vs X-Real-IP,
+      auth isolation, orphaned media blob, export ticket expiry/reuse/theft, disk guard 507, log redaction, 0700/0600 permissions)
+- S7: DELETE mode online Connection.backup(), streaming ZIP export structure & sanitization, Unix Domain Socket e2e,
+      CLI passwd/init-db, and Python 3.10 stdlib / zero-network AST audit.
+"""
+from __future__ import annotations
+
+import ast
+import hashlib
+import http.client
+import io
+import json
+import os
+import shutil
+import socket
+import sqlite3
+import stat
+import tempfile
+import threading
+import unittest
+import zipfile
+from pathlib import Path
+
+from rebang.fav_server import (
+    API_PREFIX,
+    FavApplication,
+    FavConfig,
+    PermissionCheckError,
+    cli,
+    make_tcp_server,
+    make_unix_server,
+    parse_image_header,
+    sanitize_http_url,
+    write_owner_file,
+)
+from rebang.fav_server.db import verify_private_storage_permissions
+from rebang.fav_server.site_reader import SiteReader, _RebangTreeHandle
+
+ROOT = Path(__file__).resolve().parents[1]
+FIXTURE_DIR = ROOT / 'tests' / 'fixtures' / 'rebang' / 'fav_synthetic'
+FAV_SERVER_DIR = ROOT / 'rebang' / 'fav_server'
+
+TEST_ORIGIN = 'https://news.kwinweng.com'
+TEST_PASSWORD = 'correct-horse-battery-925'
+TEST_COOKIE_NAME = 'sg_fav_test'
+
+
+class _FakeClock:
+    def __init__(self, start: float = 1_798_000_000.0) -> None:
+        self.now = start
+
+    def __call__(self) -> float:
+        return self.now
+
+    def advance(self, seconds: float) -> None:
+        self.now += seconds
+
+
+class _UnixHTTPConnection(http.client.HTTPConnection):
+    """Test-only HTTPConnection over AF_UNIX to verify Unix Domain Socket serving."""
+
+    def __init__(self, socket_path: str, timeout: float = 10.0) -> None:
+        super().__init__('localhost', timeout=timeout)
+        self._socket_path = socket_path
+
+    def connect(self) -> None:
+        sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        sock.settimeout(self.timeout)
+        sock.connect(self._socket_path)
+        self.sock = sock
+
+
+class _FavTestHarness:
+    """Starts a real loopback TCP (or Unix socket) FavApplication backed by temporary storage."""
+
+    def __init__(
+        self,
+        tmp_dir: Path,
+        *,
+        site_root: Path | None = None,
+        site_prev_root: Path | None = None,
+        max_media_total_bytes: int = 2 * 1024 * 1024,
+        static_reserve_bytes: int = 0,
+        db_cap_bytes: int = 512 * 1024 * 1024,
+        free_bytes_fn=None,
+        cookie_name: str = TEST_COOKIE_NAME,
+        cookie_secure: bool = False,
+        rate_limit_per_ip: int = 10,
+        rate_limit_global: int = 60,
+        enforce_permissions: bool = True,
+        use_unix_socket: bool = False,
+    ) -> None:
+        self.tmp_dir = tmp_dir
+        self.clock = _FakeClock()
+        self.log_buf = io.StringIO()
+        self.db_path = tmp_dir / 'db' / 'favorites.sqlite3'
+        self.auth_path = tmp_dir / 'auth' / 'owner.json'
+        write_owner_file(self.auth_path, TEST_PASSWORD, iterations=10_000, now_ts=self.clock())
+
+        self.config = FavConfig(
+            db_path=self.db_path,
+            auth_path=self.auth_path,
+            site_root=site_root if site_root is not None else (FIXTURE_DIR / 'site_live'),
+            site_prev_root=site_prev_root if site_prev_root is not None else (FIXTURE_DIR / 'site_prev'),
+            allowed_origins=(TEST_ORIGIN,),
+            cookie_name=cookie_name,
+            cookie_secure=cookie_secure,
+            static_reserve_bytes=static_reserve_bytes,
+            db_cap_bytes=db_cap_bytes,
+            max_media_total_bytes=max_media_total_bytes,
+            pbkdf2_iterations=10_000,
+            rate_limit_per_ip=rate_limit_per_ip,
+            rate_limit_global=rate_limit_global,
+            enforce_permissions=enforce_permissions,
+            now_fn=self.clock,
+            free_bytes_fn=free_bytes_fn,
+        )
+        self.app = FavApplication(self.config, log_stream=self.log_buf)
+        self.app.startup_check()
+        self.use_unix_socket = use_unix_socket
+        self.socket_path = tmp_dir / 'api.sock'
+        if use_unix_socket:
+            self.server = make_unix_server(self.app, self.socket_path)
+            self.port = 0
+        else:
+            self.server = make_tcp_server(self.app, host='127.0.0.1', port=0)
+            self.port = int(self.server.server_address[1])
+        self._thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self._thread.start()
+
+    def close(self) -> None:
+        self.server.shutdown()
+        self.server.server_close()
+        self._thread.join(timeout=5.0)
+
+    def request(
+        self,
+        method: str,
+        path: str,
+        *,
+        body: object = None,
+        raw_body: bytes | None = None,
+        cookie: str | None = None,
+        origin: str | None = TEST_ORIGIN,
+        content_type: str | None = 'application/json',
+        extra_headers: dict[str, str] | None = None,
+    ) -> tuple[int, dict[str, str], bytes]:
+        headers: dict[str, str] = {}
+        if cookie is not None:
+            headers['Cookie'] = cookie
+        if method == 'POST':
+            if origin is not None:
+                headers['Origin'] = origin
+            if content_type is not None:
+                headers['Content-Type'] = content_type
+        if extra_headers:
+            headers.update(extra_headers)
+
+        payload_bytes: bytes | None = None
+        if raw_body is not None:
+            payload_bytes = raw_body
+        elif body is not None:
+            payload_bytes = json.dumps(body, ensure_ascii=False).encode('utf-8')
+        elif method == 'POST':
+            payload_bytes = b'{}'
+
+        if payload_bytes is not None:
+            headers['Content-Length'] = str(len(payload_bytes))
+
+        conn: http.client.HTTPConnection
+        if self.use_unix_socket:
+            conn = _UnixHTTPConnection(str(self.socket_path), timeout=10.0)
+        else:
+            conn = http.client.HTTPConnection('127.0.0.1', self.port, timeout=10.0)
+        try:
+            try:
+                conn.request(method, path, body=payload_bytes, headers=headers)
+            except (BrokenPipeError, ConnectionResetError):
+                # Server may reject oversized Content-Length with 413 immediately before draining body
+                pass
+            resp = conn.getresponse()
+            resp_headers = {k.lower(): v for k, v in resp.getheaders()}
+            data = resp.read()
+            return (resp.status, resp_headers, data)
+        finally:
+            conn.close()
+
+    def json_request(self, method: str, path: str, **kwargs) -> tuple[int, dict[str, str], dict]:
+        status, headers, raw = self.request(method, path, **kwargs)
+        return status, headers, json.loads(raw.decode('utf-8'))
+
+    def login(self, password: str = TEST_PASSWORD, device_label: str = 'mac-test', **kwargs) -> tuple[int, str, dict]:
+        status, headers, doc = self.json_request(
+            'POST',
+            f'{API_PREFIX}/auth/login',
+            body={'password': password, 'device_label': device_label},
+            **kwargs,
+        )
+        set_cookie = headers.get('set-cookie', '')
+        cookie_pair = set_cookie.split(';', 1)[0] if set_cookie else ''
+        return status, cookie_pair, doc
+
+
+def _assert_security_headers(tc: unittest.TestCase, headers: dict[str, str]) -> None:
+    tc.assertEqual(headers.get('cache-control'), 'private, no-store')
+    tc.assertEqual(headers.get('pragma'), 'no-cache')
+    tc.assertEqual(headers.get('vary'), 'Cookie')
+    tc.assertEqual(headers.get('referrer-policy'), 'no-referrer')
+    tc.assertEqual(headers.get('x-content-type-options'), 'nosniff')
+
+
+class FavServerS1ToS5Tests(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp_dir = Path(self._tmp.name)
+        self.harness = _FavTestHarness(self.tmp_dir)
+        status, self.cookie, _ = self.harness.login()
+        self.assertEqual(status, 200)
+
+    def tearDown(self) -> None:
+        self.harness.close()
+        self._tmp.cleanup()
+
+    def test_s1_translated_long_article_5_images_orig_merged_and_x_remote_media(self) -> None:
+        # S1: translated long article with 5 local images (>4: K2 no-4-image-cap) + verified orig
+        st, hdrs, saved = self.harness.json_request(
+            'POST',
+            f'{API_PREFIX}/ops/save',
+            cookie=self.cookie,
+            body={'op_id': 'op-s1-main', 'item_type': 'news', 'item_id': 'mit-news-ai:s1-translated-long'},
+        )
+        self.assertEqual(st, 200)
+        _assert_security_headers(self, hdrs)
+        self.assertEqual(saved['completeness'], 'full_body')
+        self.assertEqual(saved['orig_status'], 'saved')
+        self.assertEqual(saved['capture_source'], 'site_live')
+        self.assertEqual(saved['media_saved_count'], 5)
+        self.assertEqual(saved['media_total_count'], 5)
+
+        # Verify full item detail & media download order (4 body block images first, then cover)
+        st, _, detail = self.harness.json_request('GET', f'{API_PREFIX}/items/{saved["favorite_id"]}', cookie=self.cookie)
+        self.assertEqual(st, 200)
+        self.assertEqual([m['role'] for m in detail['media']], ['block', 'block', 'block', 'block', 'cover'])
+        self.assertEqual(detail['payload']['orig']['v'], 1)
+        self.assertEqual(len(detail['payload']['orig']['texts']), 6)
+
+        for entry in detail['media']:
+            m_st, m_hdrs, m_bytes = self.harness.request('GET', entry['media_url'], cookie=self.cookie)
+            self.assertEqual(m_st, 200)
+            _assert_security_headers(self, m_hdrs)
+            self.assertEqual(m_hdrs['content-type'], entry['mime'])
+            self.assertEqual(hashlib.sha256(m_bytes).hexdigest(), entry['blob_sha256'])
+
+        # S1 folded item inside merged.json
+        st, _, merged_saved = self.harness.json_request(
+            'POST',
+            f'{API_PREFIX}/ops/save',
+            cookie=self.cookie,
+            body={'op_id': 'op-s1-merged', 'item_type': 'news', 'item_id': 'github-blog:s1-merged-folded'},
+        )
+        self.assertEqual(st, 200)
+        self.assertEqual(merged_saved['completeness'], 'full_body')
+        self.assertEqual(merged_saved['orig_status'], 'not_applicable')
+
+        # S1/S2: X post with 2 external remote images -> 0 local saved, honest 0/2 count + orig saved
+        st, _, x_saved = self.harness.json_request(
+            'POST',
+            f'{API_PREFIX}/ops/save',
+            cookie=self.cookie,
+            body={'op_id': 'op-s2-x', 'item_type': 'post', 'item_id': 'x-karpathy:s2-x-remote-images'},
+        )
+        self.assertEqual(st, 200)
+        self.assertEqual(x_saved['completeness'], 'full_body')
+        self.assertEqual(x_saved['orig_status'], 'saved')
+        self.assertEqual(x_saved['media_saved_count'], 0)
+        self.assertEqual(x_saved['media_total_count'], 2)
+        _, _, x_detail = self.harness.json_request('GET', f'{API_PREFIX}/items/{x_saved["favorite_id"]}', cookie=self.cookie)
+        self.assertEqual([m['status'] for m in x_detail['media']], ['remote_not_fetched', 'remote_not_fetched'])
+
+    def test_s1_media_total_byte_budget_clips_in_body_then_cover_order(self) -> None:
+        # Compute exact sizes of S1's 4 body images + cover to choose a tight cap that keeps first 2 block images only
+        s1_dir = FIXTURE_DIR / 'site_live' / 'rebang' / 'media' / 's1'
+        fig1_sz = (s1_dir / 'fig-1.jpg').stat().st_size
+        fig2_sz = (s1_dir / 'fig-2.webp').stat().st_size
+        budget = fig1_sz + fig2_sz
+
+        with tempfile.TemporaryDirectory() as sub_tmp:
+            h = _FavTestHarness(Path(sub_tmp), max_media_total_bytes=budget)
+            try:
+                _, cookie, _ = h.login()
+                st, _, res = h.json_request(
+                    'POST',
+                    f'{API_PREFIX}/ops/save',
+                    cookie=cookie,
+                    body={'op_id': 'op-cap', 'item_type': 'news', 'item_id': 'mit-news-ai:s1-translated-long'},
+                )
+                self.assertEqual(st, 200)
+                self.assertEqual(res['media_saved_count'], 2)
+                self.assertEqual(res['media_total_count'], 5)
+                _, _, detail = h.json_request('GET', f'{API_PREFIX}/items/{res["favorite_id"]}', cookie=cookie)
+                self.assertEqual(
+                    [m['status'] for m in detail['media']],
+                    ['saved', 'saved', 'over_limit', 'over_limit', 'over_limit'],
+                )
+            finally:
+                h.close()
+
+    def test_s2_preview_youtube_hotsearch_media_only_and_body_pending_refill(self) -> None:
+        # S4 preview_policy blog
+        st, _, blog = self.harness.json_request(
+            'POST',
+            f'{API_PREFIX}/ops/save',
+            cookie=self.cookie,
+            body={'op_id': 'op-blog', 'item_type': 'post', 'item_id': 'blog-codingnow:s4-preview-policy'},
+        )
+        self.assertEqual(st, 200)
+        self.assertEqual(blog['completeness'], 'preview_only')
+        self.assertEqual(blog['orig_status'], 'not_applicable')
+        self.assertEqual(blog['media_saved_count'], 0)
+
+        # S6 YouTube video
+        st, _, yt = self.harness.json_request(
+            'POST',
+            f'{API_PREFIX}/ops/save',
+            cookie=self.cookie,
+            body={'op_id': 'op-yt', 'item_type': 'post', 'item_id': 'youtube-UCXUPKJO5MZQN11PqgIvyuvQ:s6-youtube-video'},
+        )
+        self.assertEqual(st, 200)
+        self.assertEqual(yt['completeness'], 'preview_only')
+        self.assertEqual(yt['media_saved_count'], 0)
+        _, _, yt_detail = self.harness.json_request('GET', f'{API_PREFIX}/items/{yt["favorite_id"]}', cookie=self.cookie)
+        self.assertEqual(
+            yt_detail['payload']['blogger']['embeds'][0]['url'],
+            'https://www.youtube-nocookie.com/embed/synthetic01',
+        )
+
+        # S5 current hotsearch & past-day hotsearch (same item_id hot:baidu:1, different canonical_url!)
+        st, _, hot_cur = self.harness.json_request(
+            'POST',
+            f'{API_PREFIX}/ops/save',
+            cookie=self.cookie,
+            body={
+                'op_id': 'op-hot-cur',
+                'item_type': 'hot',
+                'item_id': 'hot:baidu:1',
+                'canonical_url': 'https://example.test/hot/2026-12-23/baidu-1',
+            },
+        )
+        self.assertEqual(st, 200)
+        self.assertEqual(hot_cur['completeness'], 'link_only')
+
+        st, _, hot_past = self.harness.json_request(
+            'POST',
+            f'{API_PREFIX}/ops/save',
+            cookie=self.cookie,
+            body={
+                'op_id': 'op-hot-past',
+                'item_type': 'hot',
+                'item_id': 'hot:baidu:1',
+                'canonical_url': 'https://example.test/hot/2026-12-21/baidu-1',
+                'hot_date': '2026-12-21',
+            },
+        )
+        self.assertEqual(st, 200)
+        self.assertEqual(hot_past['completeness'], 'link_only')
+        self.assertNotEqual(hot_cur['favorite_id'], hot_past['favorite_id'])
+
+        # S7 media-only missing
+        st, _, mom = self.harness.json_request(
+            'POST',
+            f'{API_PREFIX}/ops/save',
+            cookie=self.cookie,
+            body={'op_id': 'op-s7-mom', 'item_type': 'post', 'item_id': 'weibo-1560906700:s7-media-only-missing'},
+        )
+        self.assertEqual(st, 200)
+        self.assertEqual(mom['completeness'], 'media_only_missing')
+        self.assertEqual(mom['media_saved_count'], 0)
+        self.assertEqual(mom['media_total_count'], 1)
+
+        # S3 body_pending stays pending on refill when still pending
+        st, _, pend = self.harness.json_request(
+            'POST',
+            f'{API_PREFIX}/ops/save',
+            cookie=self.cookie,
+            body={'op_id': 'op-s3-pend', 'item_type': 'news', 'item_id': 'ieee-spectrum:s3-body-pending'},
+        )
+        self.assertEqual(st, 200)
+        self.assertEqual(pend['completeness'], 'body_pending')
+        st, _, still = self.harness.json_request(
+            'POST',
+            f'{API_PREFIX}/ops/refill',
+            cookie=self.cookie,
+            body={'op_id': 'op-s3-refill-still', 'favorite_id': pend['favorite_id'], 'expected_rev': pend['rev']},
+        )
+        self.assertEqual(st, 409)
+        self.assertEqual(still['error'], 'STILL_BODY_PENDING')
+
+        # S3 body_pending -> translated full_body refill across tree update (prev -> live)
+        with tempfile.TemporaryDirectory() as refill_tmp:
+            live_dir = Path(refill_tmp) / 'live'
+            shutil.copytree(FIXTURE_DIR / 'site_prev', live_dir)
+            h = _FavTestHarness(Path(refill_tmp) / 'state', site_root=live_dir, site_prev_root=None)
+            try:
+                _, ck, _ = h.login()
+                st, _, first = h.json_request(
+                    'POST',
+                    f'{API_PREFIX}/ops/save',
+                    cookie=ck,
+                    body={'op_id': 'op-ref-1', 'item_type': 'news', 'item_id': 'ieee-spectrum:s3-body-refilled'},
+                )
+                self.assertEqual(st, 200)
+                self.assertEqual(first['completeness'], 'body_pending')
+                self.assertEqual(first['snapshot_seq'], 1)
+
+                # Simulate site_live receiving the completed translation
+                shutil.rmtree(live_dir)
+                shutil.copytree(FIXTURE_DIR / 'site_live', live_dir)
+
+                st, _, refilled = h.json_request(
+                    'POST',
+                    f'{API_PREFIX}/ops/refill',
+                    cookie=ck,
+                    body={'op_id': 'op-ref-2', 'favorite_id': first['favorite_id'], 'expected_rev': first['rev']},
+                )
+                self.assertEqual(st, 200)
+                self.assertEqual(refilled['completeness'], 'full_body')
+                self.assertEqual(refilled['orig_status'], 'saved')
+                self.assertEqual(refilled['snapshot_seq'], 2)
+                self.assertEqual(refilled['rev'], 2)
+
+                # Old snapshot_seq=1 must remain preserved with is_current=0
+                with h.app.db.read_connection() as conn:
+                    snaps = conn.execute(
+                        'SELECT snapshot_seq, is_current, completeness FROM snapshots WHERE favorite_id = ? ORDER BY snapshot_seq',
+                        (first['favorite_id'],),
+                    ).fetchall()
+                self.assertEqual(
+                    [(r['snapshot_seq'], r['is_current'], r['completeness']) for r in snaps],
+                    [(1, 0, 'body_pending'), (2, 1, 'full_body')],
+                )
+
+                # Refilling again on a full_body item is rejected
+                st, _, not_pend = h.json_request(
+                    'POST',
+                    f'{API_PREFIX}/ops/refill',
+                    cookie=ck,
+                    body={'op_id': 'op-ref-3', 'favorite_id': first['favorite_id'], 'expected_rev': refilled['rev']},
+                )
+                self.assertEqual(st, 409)
+                self.assertEqual(not_pend['error'], 'NOT_BODY_PENDING')
+            finally:
+                h.close()
+
+    def test_s3_prev_tree_fallback_not_in_site_410_and_fallback_card(self) -> None:
+        # Item present only in site_prev (.news-sync-previous)
+        st, _, prev_item = self.harness.json_request(
+            'POST',
+            f'{API_PREFIX}/ops/save',
+            cookie=self.cookie,
+            body={'op_id': 'op-prev-tg', 'item_type': 'post', 'item_id': 'telegram-tnews365:prev-only-tg-local'},
+        )
+        self.assertEqual(st, 200)
+        self.assertEqual(prev_item['capture_source'], 'site_prev')
+        self.assertEqual(prev_item['completeness'], 'full_body')
+        self.assertEqual(prev_item['media_saved_count'], 1)
+
+        # Missing in both trees without fallback_card -> 410 NOT_IN_SITE
+        st, _, gone = self.harness.json_request(
+            'POST',
+            f'{API_PREFIX}/ops/save',
+            cookie=self.cookie,
+            body={'op_id': 'op-gone-1', 'item_type': 'news', 'item_id': 'bbc-world:completely-gone'},
+        )
+        self.assertEqual(st, 410)
+        self.assertEqual(gone['error'], 'NOT_IN_SITE')
+
+        # Missing in both trees WITH fallback_card -> saved as client_card_unverified & unsafe URL stripped
+        st, _, fb = self.harness.json_request(
+            'POST',
+            f'{API_PREFIX}/ops/save',
+            cookie=self.cookie,
+            body={
+                'op_id': 'op-gone-fb',
+                'item_type': 'news',
+                'item_id': 'bbc-world:completely-gone',
+                'fallback_card': {
+                    'title': '已下架报道标题',
+                    'summary': '离线卡片摘要',
+                    'url': 'javascript:alert(1)',
+                    'source_id': 'bbc-world',
+                    'source_name': 'BBC World',
+                },
+            },
+        )
+        self.assertEqual(st, 200)
+        self.assertEqual(fb['capture_source'], 'client_card_unverified')
+        self.assertEqual(fb['completeness'], 'legacy_card')
+        self.assertEqual(fb['canonical_url'], '')
+
+    def test_s4_idempotency_conflicts_multi_device_and_session_lifecycle(self) -> None:
+        # Save once, replay exact same op_id -> idempotent, server_rev unchanged
+        st1, _, s1 = self.harness.json_request(
+            'POST',
+            f'{API_PREFIX}/ops/save',
+            cookie=self.cookie,
+            body={'op_id': 'op-idem-1', 'item_type': 'news', 'item_id': 'mit-news-ai:s1-translated-long'},
+        )
+        self.assertEqual(st1, 200)
+        st2, _, s2 = self.harness.json_request(
+            'POST',
+            f'{API_PREFIX}/ops/save',
+            cookie=self.cookie,
+            body={'op_id': 'op-idem-1', 'item_type': 'news', 'item_id': 'mit-news-ai:s1-translated-long'},
+        )
+        self.assertEqual(st2, 200)
+        self.assertEqual(s1, s2)
+
+        # Save already active item with a DIFFERENT op_id -> idempotent 200, already_saved=True
+        st3, _, s3 = self.harness.json_request(
+            'POST',
+            f'{API_PREFIX}/ops/save',
+            cookie=self.cookie,
+            body={'op_id': 'op-idem-2', 'item_type': 'news', 'item_id': 'mit-news-ai:s1-translated-long'},
+        )
+        self.assertEqual(st3, 200)
+        self.assertTrue(s3['already_saved'])
+        self.assertEqual(s3['favorite_id'], s1['favorite_id'])
+
+        # Trash with wrong rev -> 409 REV_CONFLICT
+        st, _, conflict = self.harness.json_request(
+            'POST',
+            f'{API_PREFIX}/ops/trash',
+            cookie=self.cookie,
+            body={'op_id': 'op-trash-badrev', 'favorite_id': s1['favorite_id'], 'expected_rev': 99},
+        )
+        self.assertEqual(st, 409)
+        self.assertEqual(conflict['error'], 'REV_CONFLICT')
+        self.assertEqual(conflict['rev'], 1)
+
+        # Trash with right rev -> rev=2, duplicate op_id replays 200 instead of 409
+        st, _, trashed = self.harness.json_request(
+            'POST',
+            f'{API_PREFIX}/ops/trash',
+            cookie=self.cookie,
+            body={'op_id': 'op-trash-ok', 'favorite_id': s1['favorite_id'], 'expected_rev': 1},
+        )
+        self.assertEqual(st, 200)
+        self.assertEqual(trashed['state'], 'trashed')
+        self.assertEqual(trashed['rev'], 2)
+
+        st_rep, _, trashed_rep = self.harness.json_request(
+            'POST',
+            f'{API_PREFIX}/ops/trash',
+            cookie=self.cookie,
+            body={'op_id': 'op-trash-ok', 'favorite_id': s1['favorite_id'], 'expected_rev': 1},
+        )
+        self.assertEqual(st_rep, 200)
+        self.assertEqual(trashed_rep, trashed)
+
+        # Saving a trashed item -> 409 IN_TRASH with favorite_id and rev
+        st, _, in_trash = self.harness.json_request(
+            'POST',
+            f'{API_PREFIX}/ops/save',
+            cookie=self.cookie,
+            body={'op_id': 'op-save-trashed', 'item_type': 'news', 'item_id': 'mit-news-ai:s1-translated-long'},
+        )
+        self.assertEqual(st, 409)
+        self.assertEqual(in_trash['error'], 'IN_TRASH')
+        self.assertEqual(in_trash['favorite_id'], s1['favorite_id'])
+        self.assertEqual(in_trash['rev'], 2)
+
+        # Explicit restore -> active, rev=3
+        st, _, restored = self.harness.json_request(
+            'POST',
+            f'{API_PREFIX}/ops/restore',
+            cookie=self.cookie,
+            body={'op_id': 'op-restore-ok', 'favorite_id': s1['favorite_id'], 'expected_rev': 2},
+        )
+        self.assertEqual(st, 200)
+        self.assertEqual(restored['state'], 'active')
+        self.assertEqual(restored['rev'], 3)
+
+        # Second empty device logs in -> sees full /state & /items without overwriting anything
+        st_dev2, cookie_dev2, _ = self.harness.login(device_label='iphone-empty')
+        self.assertEqual(st_dev2, 200)
+        st, _, state_doc = self.harness.json_request('GET', f'{API_PREFIX}/state', cookie=cookie_dev2)
+        self.assertEqual(st, 200)
+        self.assertEqual(len(state_doc['items']), 1)
+        self.assertEqual(state_doc['items'][0]['favorite_id'], s1['favorite_id'])
+
+        # Session rotation: logging in again with existing cookie revokes old cookie
+        st_rot, cookie_rot, _ = self.harness.login(device_label='iphone-rotated', cookie=cookie_dev2)
+        self.assertEqual(st_rot, 200)
+        self.assertNotEqual(cookie_rot, cookie_dev2)
+        st_old, _, _ = self.harness.json_request('GET', f'{API_PREFIX}/state', cookie=cookie_dev2)
+        self.assertEqual(st_old, 401)
+        st_new, _, _ = self.harness.json_request('GET', f'{API_PREFIX}/state', cookie=cookie_rot)
+        self.assertEqual(st_new, 200)
+
+        # Single logout revokes only cookie_rot, leaving self.cookie valid
+        st_lo, _, _ = self.harness.json_request('POST', f'{API_PREFIX}/auth/logout', cookie=cookie_rot, body={})
+        self.assertEqual(st_lo, 200)
+        st_after_lo, _, _ = self.harness.json_request('GET', f'{API_PREFIX}/state', cookie=cookie_rot)
+        self.assertEqual(st_after_lo, 401)
+        st_dev1, _, _ = self.harness.json_request('GET', f'{API_PREFIX}/state', cookie=self.cookie)
+        self.assertEqual(st_dev1, 200)
+
+        # revoke-all requires correct password, then revokes ALL sessions
+        st_bad, _, _ = self.harness.json_request(
+            'POST', f'{API_PREFIX}/auth/revoke-all', cookie=self.cookie, body={'password': 'wrong-password'}
+        )
+        self.assertEqual(st_bad, 401)
+        st_rev, _, rev_doc = self.harness.json_request(
+            'POST', f'{API_PREFIX}/auth/revoke-all', cookie=self.cookie, body={'password': TEST_PASSWORD}
+        )
+        self.assertEqual(st_rev, 200)
+        self.assertGreaterEqual(rev_doc['revoked_count'], 1)
+        st_dead, _, _ = self.harness.json_request('GET', f'{API_PREFIX}/state', cookie=self.cookie)
+        self.assertEqual(st_dead, 401)
+
+    def test_s4_session_idle_30d_and_abs_180d_expiry_and_pagination(self) -> None:
+        # Advance 20 days -> touch refreshes idle expiry by another 30 days
+        self.harness.clock.advance(20 * 86400)
+        st, _, _ = self.harness.json_request('GET', f'{API_PREFIX}/state', cookie=self.cookie)
+        self.assertEqual(st, 200)
+
+        # Advance 20 more days (40d total, 20d since last seen) -> still valid
+        self.harness.clock.advance(20 * 86400)
+        st, _, _ = self.harness.json_request('GET', f'{API_PREFIX}/state', cookie=self.cookie)
+        self.assertEqual(st, 200)
+
+        # Advance 31 days with zero activity -> idle expired (401)
+        self.harness.clock.advance(31 * 86400)
+        st, _, _ = self.harness.json_request('GET', f'{API_PREFIX}/state', cookie=self.cookie)
+        self.assertEqual(st, 401)
+
+        # Re-login and test absolute 180d ceiling even with periodic activity
+        _, ck2, _ = self.harness.login()
+        for _ in range(6):
+            self.harness.clock.advance(25 * 86400)
+            st, _, _ = self.harness.json_request('GET', f'{API_PREFIX}/state', cookie=ck2)
+            self.assertEqual(st, 200)
+        # Total elapsed = 150d; advance 31d -> 181d > 180d abs_exp_at
+        self.harness.clock.advance(31 * 86400)
+        st, _, _ = self.harness.json_request('GET', f'{API_PREFIX}/state', cookie=ck2)
+        self.assertEqual(st, 401)
+
+        # Pagination test on GET /items
+        _, ck3, _ = self.harness.login()
+        for idx, item_id in enumerate((
+            'mit-news-ai:s1-translated-long',
+            'github-blog:s1-merged-folded',
+            'x-karpathy:s2-x-remote-images',
+        )):
+            self.harness.clock.advance(10)
+            st, _, _ = self.harness.json_request(
+                'POST',
+                f'{API_PREFIX}/ops/save',
+                cookie=ck3,
+                body={'op_id': f'op-pg-{idx}', 'item_type': 'news', 'item_id': item_id},
+            )
+            self.assertEqual(st, 200)
+
+        st, _, p1 = self.harness.json_request('GET', f'{API_PREFIX}/items?state=active&limit=2', cookie=ck3)
+        self.assertEqual(st, 200)
+        self.assertEqual(len(p1['items']), 2)
+        self.assertIsNotNone(p1['next_cursor'])
+
+        st, _, p2 = self.harness.json_request(
+            'GET', f'{API_PREFIX}/items?state=active&limit=2&cursor={p1["next_cursor"]}', cookie=ck3
+        )
+        self.assertEqual(st, 200)
+        self.assertEqual(len(p2['items']), 1)
+        self.assertIsNone(p2['next_cursor'])
+        all_ids = [it['item_id'] for it in p1['items'] + p2['items']]
+        self.assertEqual(len(set(all_ids)), 3)
+
+    def test_s5_legacy_import_commit_identity_dedupe_trash_protection_and_limits(self) -> None:
+        # Pre-save & trash x-karpathy so import must NOT resurrect it
+        _, _, x_saved = self.harness.json_request(
+            'POST',
+            f'{API_PREFIX}/ops/save',
+            cookie=self.cookie,
+            body={'op_id': 'op-pre-x', 'item_type': 'post', 'item_id': 'x-karpathy:s2-x-remote-images'},
+        )
+        self.harness.json_request(
+            'POST',
+            f'{API_PREFIX}/ops/trash',
+            cookie=self.cookie,
+            body={'op_id': 'op-pre-x-trash', 'favorite_id': x_saved['favorite_id'], 'expected_rev': 1},
+        )
+
+        # Import mixed v1 fixture (7 entries: s1, prev-tg, x-karpathy[trashed], off-shelf-pure-id, off-shelf-card, dup s1, invalid)
+        mixed = json.loads((FIXTURE_DIR / 'imports' / 'legacy_favorites_v1_mixed.json').read_text(encoding='utf-8'))
+        st, _, rep1 = self.harness.json_request(
+            'POST', f'{API_PREFIX}/import/commit', cookie=self.cookie, body=mixed
+        )
+        self.assertEqual(st, 200)
+        self.assertTrue(rep1['identity_ok'])
+        self.assertEqual(rep1['total_received'], 7)
+        self.assertEqual(rep1['invalid_count'], 1)
+        self.assertEqual(rep1['duplicate_in_batch'], 1)
+        self.assertEqual(rep1['skipped_existing_trashed'], 1)
+        self.assertEqual(rep1['skipped_existing_active'], 0)
+        self.assertEqual(rep1['imported_backfilled'], 2)         # s1 + prev-only tg
+        self.assertEqual(rep1['imported_legacy_card'], 1)        # bbc-world:off-shelf-card
+        self.assertEqual(rep1['imported_pending_reconcile'], 1)  # bbc-world:off-shelf-pure-id
+        self.assertEqual(rep1['imported_total'], 4)
+
+        # Verify trashed x-karpathy remained trashed and was NOT resurrected
+        _, _, state_doc = self.harness.json_request('GET', f'{API_PREFIX}/state', cookie=self.cookie)
+        by_item_id = {row['item_id']: row for row in state_doc['items']}
+        self.assertEqual(by_item_id['x-karpathy:s2-x-remote-images']['state'], 'trashed')
+        self.assertEqual(by_item_id['bbc-world:off-shelf-card']['completeness'], 'legacy_card')
+        self.assertEqual(by_item_id['bbc-world:off-shelf-pure-id']['completeness'], 'pending_reconcile')
+
+        # Re-importing legacy array v1 fixture: s1 & off-shelf-pure-id already active -> skipped; blog backfilled!
+        arr = json.loads((FIXTURE_DIR / 'imports' / 'legacy_favorites_v1_array.json').read_text(encoding='utf-8'))
+        st, _, rep2 = self.harness.json_request(
+            'POST', f'{API_PREFIX}/import/commit', cookie=self.cookie, body=arr
+        )
+        self.assertEqual(st, 200)
+        self.assertTrue(rep2['identity_ok'])
+        self.assertEqual(rep2['skipped_existing_active'], 2)
+        self.assertEqual(rep2['imported_backfilled'], 1)
+
+        # Verify saved_at is NULL with saved_at_kind='imported' for legacy entries without timestamp (M12)
+        with self.harness.app.db.read_connection() as conn:
+            row = conn.execute(
+                "SELECT saved_at, saved_at_kind FROM favorites WHERE item_id = 'bbc-world:off-shelf-card'"
+            ).fetchone()
+        self.assertIsNone(row['saved_at'])
+        self.assertEqual(row['saved_at_kind'], 'imported')
+
+        # Cross-type non-hot item_id uniqueness: saving bbc-world:off-shelf-card as news hits existing legacy row
+        st, _, dup_save = self.harness.json_request(
+            'POST',
+            f'{API_PREFIX}/ops/save',
+            cookie=self.cookie,
+            body={'op_id': 'op-cross-type', 'item_type': 'news', 'item_id': 'bbc-world:off-shelf-card'},
+        )
+        self.assertEqual(st, 200)
+        self.assertTrue(dup_save['already_saved'])
+
+        # Malformed JSON rejected
+        malformed_bytes = (FIXTURE_DIR / 'imports' / 'malformed_favorites.txt').read_bytes()
+        st, _, err = self.harness.json_request(
+            'POST', f'{API_PREFIX}/import/commit', cookie=self.cookie, raw_body=malformed_bytes
+        )
+        self.assertEqual(st, 400)
+        self.assertEqual(err['error'], 'INVALID_JSON')
+
+        # >2000 items rejected
+        st, _, too_many = self.harness.json_request(
+            'POST',
+            f'{API_PREFIX}/import/commit',
+            cookie=self.cookie,
+            body={'items': [f'id-{i}' for i in range(2001)]},
+        )
+        self.assertEqual(st, 400)
+        self.assertEqual(too_many['error'], 'IMPORT_LIMIT_EXCEEDED')
+
+        # >5 MiB payload rejected with 413
+        oversized = b'{"items":["' + (b'a' * (5 * 1024 * 1024 + 10)) + b'"]}'
+        st, _, too_big = self.harness.json_request(
+            'POST', f'{API_PREFIX}/import/commit', cookie=self.cookie, raw_body=oversized
+        )
+        self.assertEqual(st, 413)
+        self.assertEqual(too_big['error'], 'PAYLOAD_TOO_LARGE')
+
+
+class FavServerS6RedTeamTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp_dir = Path(self._tmp.name)
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def test_s6_path_traversal_symlink_escape_and_malicious_media_rejected(self) -> None:
+        # Build a hostile copy of site_live containing traversal, symlink escape, and malicious media
+        hostile_site = self.tmp_dir / 'hostile_site'
+        shutil.copytree(FIXTURE_DIR / 'site_live', hostile_site)
+        rebang = hostile_site / 'rebang'
+
+        secret_outside = self.tmp_dir / 'outside_secret.png'
+        secret_outside.write_bytes((FIXTURE_DIR / 'media_samples' / 'valid_2x3.png').read_bytes())
+
+        # Symlink inside rebang/media pointing outside
+        os.symlink(secret_outside, rebang / 'media' / 's1' / 'escape_link.png')
+        # Copy malicious media samples into rebang/media/s1/
+        for name in ('malicious_html_as_png.png', 'malicious_svg_as_webp.webp', 'oversized_dim_9000x9000.png'):
+            shutil.copy2(FIXTURE_DIR / 'media_samples' / name, rebang / 'media' / 's1' / name)
+
+        # Inject a traversal entry in id-index.json + an item referencing hostile media paths
+        idx_path = rebang / 'data' / 'id-index.json'
+        idx = json.loads(idx_path.read_text(encoding='utf-8'))
+        idx['evil:traversal'] = '../../outside_secret.png'
+        idx['evil:hostile-media'] = 'channel/tech-ai/page-1.json'
+        idx_path.write_text(json.dumps(idx), encoding='utf-8')
+
+        page_path = rebang / 'data' / 'channel' / 'tech-ai' / 'page-1.json'
+        page = json.loads(page_path.read_text(encoding='utf-8'))
+        page['items'].append({
+            'id': 'evil:hostile-media',
+            'kind': 'news',
+            'channel': 'tech-ai',
+            'source_id': 'evil-src',
+            'source_name': 'Evil Src',
+            'title': 'Hostile Media Test',
+            'summary': 'Summary',
+            'body': 'Body text',
+            'blocks': [
+                {'type': 'p', 'text': 'Body text'},
+                {'type': 'img', 'src': '../../outside_secret.png', 'alt': 'traversal'},
+                {'type': 'img', 'src': 'media/s1/escape_link.png', 'alt': 'symlink'},
+                {'type': 'img', 'src': 'media/s1/malicious_html_as_png.png', 'alt': 'html'},
+                {'type': 'img', 'src': 'media/s1/malicious_svg_as_webp.webp', 'alt': 'svg'},
+                {'type': 'img', 'src': 'media/s1/oversized_dim_9000x9000.png', 'alt': 'bomb'},
+                {'type': 'img', 'src': 'javascript:alert(1)', 'alt': 'js-uri'},
+            ],
+            'url': 'javascript:alert(1)',
+            'published_at': '2026-12-23T12:00:00+08:00',
+        })
+        page_path.write_text(json.dumps(page), encoding='utf-8')
+
+        h = _FavTestHarness(self.tmp_dir / 'state', site_root=hostile_site, site_prev_root=None)
+        try:
+            _, cookie, _ = h.login()
+            # Traversal target in id-index.json -> 410 NOT_IN_SITE
+            st, _, gone = h.json_request(
+                'POST',
+                f'{API_PREFIX}/ops/save',
+                cookie=cookie,
+                body={'op_id': 'op-trav', 'item_type': 'news', 'item_id': 'evil:traversal'},
+            )
+            self.assertEqual(st, 410)
+            self.assertEqual(gone['error'], 'NOT_IN_SITE')
+
+            # Hostile media item: 0 images saved, all 6 rejected as invalid_format, javascript: URL stripped
+            st, _, saved = h.json_request(
+                'POST',
+                f'{API_PREFIX}/ops/save',
+                cookie=cookie,
+                body={'op_id': 'op-hostile', 'item_type': 'news', 'item_id': 'evil:hostile-media'},
+            )
+            self.assertEqual(st, 200)
+            self.assertEqual(saved['media_saved_count'], 0)
+            self.assertEqual(saved['media_total_count'], 6)
+            self.assertEqual(saved['canonical_url'], '')
+            _, _, detail = h.json_request('GET', f'{API_PREFIX}/items/{saved["favorite_id"]}', cookie=cookie)
+            self.assertTrue(all(m['status'] == 'invalid_format' for m in detail['media']))
+        finally:
+            h.close()
+
+        # Also test symlinked rebang/ root itself is rejected by _RebangTreeHandle
+        symlink_site = self.tmp_dir / 'symlink_site'
+        symlink_site.mkdir()
+        os.symlink(FIXTURE_DIR / 'site_live' / 'rebang', symlink_site / 'rebang')
+        with self.assertRaises(OSError), _RebangTreeHandle(symlink_site):
+            pass
+
+    def test_s6_origin_content_type_method_guards_and_xff_spoof_resistance(self) -> None:
+        h = _FavTestHarness(self.tmp_dir / 'state', rate_limit_per_ip=3, rate_limit_global=10)
+        try:
+            # Missing / forged Origin -> 403 ORIGIN_FORBIDDEN
+            st, _, err = h.json_request(
+                'POST',
+                f'{API_PREFIX}/auth/login',
+                body={'password': TEST_PASSWORD},
+                origin='https://evil.example.test',
+            )
+            self.assertEqual(st, 403)
+            self.assertEqual(err['error'], 'ORIGIN_FORBIDDEN')
+
+            st, _, err = h.json_request(
+                'POST', f'{API_PREFIX}/auth/login', body={'password': TEST_PASSWORD}, origin=None
+            )
+            self.assertEqual(st, 403)
+
+            # Wrong Content-Type -> 415
+            st, _, err = h.json_request(
+                'POST',
+                f'{API_PREFIX}/auth/login',
+                body={'password': TEST_PASSWORD},
+                content_type='text/plain',
+            )
+            self.assertEqual(st, 415)
+            self.assertEqual(err['error'], 'UNSUPPORTED_MEDIA_TYPE')
+
+            # GET logout forbidden -> 405
+            st, _, _ = h.json_request('GET', f'{API_PREFIX}/auth/logout')
+            self.assertEqual(st, 405)
+
+            # Rotating X-Forwarded-For MUST NOT bypass rate limit for same X-Real-IP
+            for attempt in range(3):
+                st, _, err = h.json_request(
+                    'POST',
+                    f'{API_PREFIX}/auth/login',
+                    body={'password': 'wrong-password'},
+                    extra_headers={
+                        'X-Real-IP': '198.51.100.10',
+                        'X-Forwarded-For': f'203.0.113.{attempt + 1}',
+                    },
+                )
+                self.assertEqual(st, 401)
+                self.assertEqual(err['error'], 'AUTH_FAILED')
+
+            # 4th attempt from same X-Real-IP (even with fresh XFF) -> 429 RATE_LIMITED
+            st, _, err = h.json_request(
+                'POST',
+                f'{API_PREFIX}/auth/login',
+                body={'password': TEST_PASSWORD},
+                extra_headers={
+                    'X-Real-IP': '198.51.100.10',
+                    'X-Forwarded-For': '203.0.113.99',
+                },
+            )
+            self.assertEqual(st, 429)
+            self.assertEqual(err['error'], 'RATE_LIMITED')
+
+            # K7: No account-level self-lockout! Legitimate owner on another X-Real-IP can still log in!
+            st, cookie, _ = h.login(extra_headers={'X-Real-IP': '198.51.100.20'})
+            self.assertEqual(st, 200)
+            self.assertTrue(cookie)
+        finally:
+            h.close()
+
+    def test_s6_auth_isolation_orphan_blob_export_ticket_and_log_redaction(self) -> None:
+        h = _FavTestHarness(self.tmp_dir / 'state')
+        try:
+            # Anonymous /auth/status returns ONLY {"authenticated": False}
+            st, hdrs, anon_status = h.json_request('GET', f'{API_PREFIX}/auth/status')
+            self.assertEqual(st, 200)
+            _assert_security_headers(self, hdrs)
+            self.assertEqual(anon_status, {'authenticated': False})
+
+            # Anonymous rejected everywhere else
+            for path in (f'{API_PREFIX}/state', f'{API_PREFIX}/items', f'{API_PREFIX}/media/' + 'a' * 64):
+                st, _, _ = h.json_request('GET', path)
+                self.assertEqual(st, 401)
+
+            # Login two distinct sessions
+            _, cookie_a, _ = h.login(device_label='session-a')
+            _, cookie_b, _ = h.login(device_label='session-b')
+
+            # Save an item + insert an unreferenced orphan blob directly into media_blobs
+            st, _, saved = h.json_request(
+                'POST',
+                f'{API_PREFIX}/ops/save',
+                cookie=cookie_a,
+                body={'op_id': 'op-s6-1', 'item_type': 'news', 'item_id': 'mit-news-ai:s1-translated-long'},
+            )
+            self.assertEqual(st, 200)
+
+            # Use unique bytes not referenced by any snapshot to test true orphan isolation
+            orphan_bytes = b'GIF89a\x03\x00\x04\x00\x00\x00\x00orphan-blob;'
+            orphan_sha = hashlib.sha256(orphan_bytes).hexdigest()
+            with h.app.db.write_transaction() as conn:
+                conn.execute(
+                    'INSERT INTO media_blobs (sha256, mime, byte_size, width, height, data, created_at) '
+                    "VALUES (?, 'image/gif', ?, 3, 4, ?, '2026-12-23T00:00:00Z')",
+                    (orphan_sha, len(orphan_bytes), orphan_bytes),
+                )
+            # Direct request for unreferenced orphan blob MUST return 404
+            st_orphan, _, _ = h.request('GET', f'{API_PREFIX}/media/{orphan_sha}', cookie=cookie_a)
+            self.assertEqual(st_orphan, 404)
+
+            # Export ticket: wrong password -> 401
+            st, _, _ = h.json_request(
+                'POST', f'{API_PREFIX}/export/ticket', cookie=cookie_a, body={'password': 'wrong'}
+            )
+            self.assertEqual(st, 401)
+
+            # Export ticket issued to session A: session B cannot steal it (403)
+            st, _, tk = h.json_request(
+                'POST', f'{API_PREFIX}/export/ticket', cookie=cookie_a, body={'password': TEST_PASSWORD}
+            )
+            self.assertEqual(st, 200)
+            st_steal, _, _ = h.request('GET', tk['download_url'], cookie=cookie_b)
+            self.assertEqual(st_steal, 403)
+
+            # Session A downloads successfully once, then second reuse is rejected (403)
+            st_dl, dl_hdrs, zip_bytes = h.request('GET', tk['download_url'], cookie=cookie_a)
+            self.assertEqual(st_dl, 200)
+            _assert_security_headers(self, dl_hdrs)
+            self.assertEqual(dl_hdrs['content-type'], 'application/zip')
+            self.assertGreater(len(zip_bytes), 100)
+
+            st_reuse, _, _ = h.request('GET', tk['download_url'], cookie=cookie_a)
+            self.assertEqual(st_reuse, 403)
+
+            # Expired ticket (>60s) is rejected (403)
+            st, _, tk2 = h.json_request(
+                'POST', f'{API_PREFIX}/export/ticket', cookie=cookie_a, body={'password': TEST_PASSWORD}
+            )
+            self.assertEqual(st, 200)
+            h.clock.advance(61)
+            st_exp, _, _ = h.request('GET', tk2['download_url'], cookie=cookie_a)
+            self.assertEqual(st_exp, 403)
+
+            # Log redaction check: ZERO password, cookie value, ticket value, article title, or URL in access logs!
+            logs = h.log_buf.getvalue()
+            self.assertNotIn(TEST_PASSWORD, logs)
+            self.assertNotIn(cookie_a.split('=', 1)[1], logs)
+            self.assertNotIn(tk['ticket'], logs)
+            self.assertNotIn(saved['title'], logs)
+            self.assertNotIn('example.test', logs)
+            self.assertIn('/api/fav/v1/export/download/<ticket>', logs)
+        finally:
+            h.close()
+
+    def test_s6_disk_guard_507_on_low_space_and_db_cap_and_permissions_check(self) -> None:
+        # 1. Low disk reserve -> 507 DISK_GUARD_ACTIVE on writes, reads & logout still work
+        available = [10 * 1024 * 1024 * 1024]  # start with 10 GiB
+        h = _FavTestHarness(
+            self.tmp_dir / 'state_dg',
+            static_reserve_bytes=int(2.5 * 1024**3),
+            free_bytes_fn=lambda _p: available[0],
+        )
+        try:
+            _, cookie, _ = h.login()
+            # Drop simulated free disk below 2.5 GiB
+            available[0] = 1 * 1024 * 1024 * 1024
+            st, _, err = h.json_request(
+                'POST',
+                f'{API_PREFIX}/ops/save',
+                cookie=cookie,
+                body={'op_id': 'op-dg', 'item_type': 'news', 'item_id': 'mit-news-ai:s1-translated-long'},
+            )
+            self.assertEqual(st, 507)
+            self.assertEqual(err['error'], 'DISK_GUARD_ACTIVE')
+            self.assertEqual(err['reason'], 'insufficient_disk_reserve')
+
+            # Status reports disk_guard.active=True and logout still succeeds
+            st_s, _, status_doc = h.json_request('GET', f'{API_PREFIX}/auth/status', cookie=cookie)
+            self.assertEqual(st_s, 200)
+            self.assertTrue(status_doc['disk_guard']['active'])
+            st_lo, _, _ = h.json_request('POST', f'{API_PREFIX}/auth/logout', cookie=cookie, body={})
+            self.assertEqual(st_lo, 200)
+        finally:
+            h.close()
+
+        # 2. DB cap reached -> 507 DISK_GUARD_ACTIVE
+        h2 = _FavTestHarness(
+            self.tmp_dir / 'state_cap',
+            static_reserve_bytes=0,
+            db_cap_bytes=1024,  # smaller than initialized empty sqlite file
+        )
+        try:
+            st, _, err = h2.json_request(
+                'POST', f'{API_PREFIX}/auth/login', body={'password': TEST_PASSWORD}
+            )
+            self.assertEqual(st, 507)
+            self.assertEqual(err['error'], 'DISK_GUARD_ACTIVE')
+            self.assertEqual(err['reason'], 'db_cap_reached')
+        finally:
+            h2.close()
+
+        # 3. Loose permissions (0644 on owner.json) rejected when enforce_permissions=True
+        perm_dir = self.tmp_dir / 'perm_test'
+        db_p = perm_dir / 'db' / 'favorites.sqlite3'
+        auth_p = perm_dir / 'auth' / 'owner.json'
+        db_p.parent.mkdir(parents=True, mode=0o700)
+        os.chmod(db_p.parent, 0o700)
+        write_owner_file(auth_p, TEST_PASSWORD, iterations=10_000)
+        verify_private_storage_permissions(db_p, auth_p)
+        os.chmod(auth_p, 0o644)
+        with self.assertRaises(PermissionCheckError):
+            verify_private_storage_permissions(db_p, auth_p)
+
+
+class FavServerS7BackupExportUnixSocketAndAuditTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp_dir = Path(self._tmp.name)
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def test_s7_unix_socket_delete_mode_online_backup_and_streaming_zip_export(self) -> None:
+        h = _FavTestHarness(
+            self.tmp_dir,
+            cookie_name='__Host-sg_fav',
+            cookie_secure=True,
+            use_unix_socket=True,
+        )
+        try:
+            # Verify Unix socket exists with 0660 mode
+            st_sock = os.lstat(h.socket_path)
+            self.assertTrue(stat.S_ISSOCK(st_sock.st_mode))
+            self.assertEqual(stat.S_IMODE(st_sock.st_mode), 0o660)
+
+            # Login over AF_UNIX and verify __Host-sg_fav cookie attributes
+            st, hdrs, _ = h.json_request(
+                'POST', f'{API_PREFIX}/auth/login', body={'password': TEST_PASSWORD, 'device_label': 'unix-e2e'}
+            )
+            self.assertEqual(st, 200)
+            set_cookie = hdrs['set-cookie']
+            self.assertTrue(set_cookie.startswith('__Host-sg_fav='))
+            self.assertIn('HttpOnly', set_cookie)
+            self.assertIn('Secure', set_cookie)
+            self.assertIn('SameSite=Strict', set_cookie)
+            self.assertIn('Path=/', set_cookie)
+            cookie = set_cookie.split(';', 1)[0]
+
+            # Verify DB stores only SHA-256(token), never raw cookie value
+            raw_token = cookie.split('=', 1)[1]
+            with h.app.db.read_connection() as conn:
+                mode = conn.execute('PRAGMA journal_mode;').fetchone()[0]
+                self.assertEqual(str(mode).lower(), 'delete')
+                sess_rows = conn.execute('SELECT token_sha256 FROM sessions').fetchall()
+            self.assertEqual(len(sess_rows), 1)
+            self.assertEqual(sess_rows[0]['token_sha256'], hashlib.sha256(raw_token.encode('ascii')).hexdigest())
+            self.assertNotEqual(sess_rows[0]['token_sha256'], raw_token)
+            self.assertFalse((h.db_path.parent / (h.db_path.name + '-wal')).exists())
+            self.assertFalse((h.db_path.parent / (h.db_path.name + '-shm')).exists())
+
+            # Save S1 (5 images + orig) and a fallback card containing HTML angle brackets to test Markdown escaping
+            st, _, s1 = h.json_request(
+                'POST',
+                f'{API_PREFIX}/ops/save',
+                cookie=cookie,
+                body={'op_id': 'op-u1', 'item_type': 'news', 'item_id': 'mit-news-ai:s1-translated-long'},
+            )
+            self.assertEqual(st, 200)
+            st, _, xss_fb = h.json_request(
+                'POST',
+                f'{API_PREFIX}/ops/save',
+                cookie=cookie,
+                body={
+                    'op_id': 'op-u2',
+                    'item_type': 'news',
+                    'item_id': 'custom:xss-escape-check',
+                    'fallback_card': {
+                        'title': '<script>alert(1)</script> 安全标题',
+                        'summary': '<img src=x onerror=alert(1)> 摘要',
+                        'url': 'https://example.test/safe-article',
+                    },
+                },
+            )
+            self.assertEqual(st, 200)
+
+            # Online Connection.backup() in DELETE mode + integrity/FK check
+            backup_path = self.tmp_dir / 'backup' / 'favorites-backup.sqlite3'
+            backup_info = h.app.db.backup_to(backup_path)
+            self.assertTrue(backup_info['integrity_ok'])
+            self.assertTrue(backup_info['foreign_keys_ok'])
+            self.assertEqual(backup_info['server_rev'], 2)
+
+            bconn = sqlite3.connect(str(backup_path))
+            try:
+                fav_cnt = bconn.execute('SELECT COUNT(*) FROM favorites').fetchone()[0]
+                blob_cnt = bconn.execute('SELECT COUNT(*) FROM media_blobs').fetchone()[0]
+                self.assertEqual(fav_cnt, 2)
+                self.assertEqual(blob_cnt, 5)
+            finally:
+                bconn.close()
+
+            # Streaming ZIP export over Unix Socket
+            st, _, tk = h.json_request(
+                'POST', f'{API_PREFIX}/export/ticket', cookie=cookie, body={'password': TEST_PASSWORD}
+            )
+            self.assertEqual(st, 200)
+            st, _, zip_raw = h.request('GET', tk['download_url'], cookie=cookie)
+            self.assertEqual(st, 200)
+
+            with zipfile.ZipFile(io.BytesIO(zip_raw), 'r') as zf:
+                self.assertIsNone(zf.testzip())
+                names = set(zf.namelist())
+                self.assertIn('manifest.json', names)
+                self.assertIn('favorites.json', names)
+                self.assertIn(f'markdown/{s1["favorite_id"]}.md', names)
+                self.assertIn(f'markdown/{xss_fb["favorite_id"]}.md', names)
+
+                manifest = json.loads(zf.read('manifest.json').decode('utf-8'))
+                self.assertEqual(manifest['counts']['total_favorites'], 2)
+                self.assertEqual(manifest['counts']['active'], 2)
+                self.assertEqual(manifest['counts']['media_blobs'], 5)
+
+                md_xss = zf.read(f'markdown/{xss_fb["favorite_id"]}.md').decode('utf-8')
+                self.assertNotIn('<script>', md_xss)
+                self.assertIn('&lt;script&gt;', md_xss)
+                self.assertNotIn('<img ', md_xss)
+
+                # Verify zero password hash, raw token, or session hash leaked anywhere in ZIP
+                all_text = zf.read('manifest.json') + zf.read('favorites.json') + md_xss.encode('utf-8')
+                self.assertNotIn(TEST_PASSWORD.encode('utf-8'), all_text)
+                self.assertNotIn(raw_token.encode('utf-8'), all_text)
+                self.assertNotIn(b'pbkdf2_sha256', all_text)
+
+                media_files = [n for n in names if n.startswith('media/')]
+                self.assertEqual(len(media_files), 5)
+                for mf in media_files:
+                    self.assertIsNotNone(parse_image_header(zf.read(mf)))
+        finally:
+            h.close()
+
+    def test_cli_passwd_and_init_db_subcommands(self) -> None:
+        auth_path = self.tmp_dir / 'cli_auth' / 'owner.json'
+        db_path = self.tmp_dir / 'cli_db' / 'favorites.sqlite3'
+        old_stdin = os.sys.stdin
+        try:
+            os.sys.stdin = io.StringIO(TEST_PASSWORD + '\n')
+            rc = cli.main(['passwd', '--auth-path', str(auth_path), '--password-stdin', '--iterations', '10000'])
+            self.assertEqual(rc, 0)
+        finally:
+            os.sys.stdin = old_stdin
+
+        rc2 = cli.main(['init-db', '--db-path', str(db_path), '--auth-path', str(auth_path)])
+        self.assertEqual(rc2, 0)
+        self.assertEqual(stat.S_IMODE(os.lstat(auth_path).st_mode), 0o600)
+        self.assertEqual(stat.S_IMODE(os.lstat(db_path).st_mode), 0o600)
+
+    def test_python310_stdlib_compatibility_and_zero_network_client_imports(self) -> None:
+        """Static AST audit enforcing DO Python 3.10.12 compatibility and zero outbound HTTP clients."""
+        forbidden_modules = {
+            'tomllib',
+            'urllib.request',
+            'http.client',
+            'requests',
+            'httpx',
+            'aiohttp',
+            'PIL',
+            'Pillow',
+        }
+        forbidden_typing_or_enum_names = {'StrEnum', 'NotRequired', 'Self', 'TaskGroup', 'UTC'}
+
+        py_files = sorted(FAV_SERVER_DIR.glob('*.py'))
+        self.assertGreaterEqual(len(py_files), 8)
+        for path in py_files:
+            source = path.read_text(encoding='utf-8')
+            tree = ast.parse(source, filename=str(path), feature_version=(3, 10))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Import):
+                    for alias in node.names:
+                        self.assertNotIn(alias.name, forbidden_modules, f'forbidden import {alias.name} in {path.name}')
+                elif isinstance(node, ast.ImportFrom):
+                    mod = node.module or ''
+                    self.assertNotIn(mod, forbidden_modules, f'forbidden import from {mod} in {path.name}')
+                    for alias in node.names:
+                        self.assertNotIn(
+                            alias.name,
+                            forbidden_typing_or_enum_names,
+                            f'Python 3.11+ only symbol {alias.name} in {path.name}',
+                        )
+                elif isinstance(node, ast.Attribute) and node.attr == 'UTC':
+                    self.fail(f'Python 3.11+ only attribute .UTC used in {path.name}')
+
+    def test_sanitize_http_url_edge_cases(self) -> None:
+        self.assertEqual(sanitize_http_url('https://example.test/path?a=1'), 'https://example.test/path?a=1')
+        self.assertEqual(sanitize_http_url('http://example.test:8080/a'), 'http://example.test:8080/a')
+        for bad in (
+            'javascript:alert(1)',
+            'data:text/html,<script>alert(1)</script>',
+            'vbscript:msgbox(1)',
+            'file:///etc/passwd',
+            'https://user:pass@example.test/',
+            'https://example.test:0/',
+            'https://example.test/a\nb',
+            'https://example.test\\evil',
+            '',
+            None,
+        ):
+            self.assertEqual(sanitize_http_url(bad), '', f'must reject unsafe URL {bad!r}')
+
+    def test_transient_enoent_retry_and_no_partial_snapshot(self) -> None:
+        """If tree raises transient ENOENT once mid-read, SiteReader retries cleanly and succeeds."""
+        cfg = FavConfig(
+            db_path=self.tmp_dir / 'db.sqlite3',
+            auth_path=self.tmp_dir / 'owner.json',
+            site_root=FIXTURE_DIR / 'site_live',
+            site_prev_root=None,
+            enforce_permissions=False,
+        )
+        reader = SiteReader(cfg)
+        orig_read_once = reader._read_item_once
+        calls = [0]
+
+        def flaky_read_once(tree_root, source_label, item_id, *, now_iso):
+            calls[0] += 1
+            if calls[0] == 1:
+                from rebang.fav_server.site_reader import _TransientTreeError
+                raise _TransientTreeError('simulated news-sync swap')
+            return orig_read_once(tree_root, source_label, item_id, now_iso=now_iso)
+
+        reader._read_item_once = flaky_read_once  # type: ignore[method-assign]
+        snap = reader.read_item('mit-news-ai:s1-translated-long', now_iso='2026-12-23T14:00:00Z')
+        self.assertIsNotNone(snap)
+        self.assertEqual(calls[0], 2)
+        self.assertEqual(snap.media_saved_count, 5)
+
+
+if __name__ == '__main__':
+    unittest.main()
