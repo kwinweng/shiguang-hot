@@ -710,6 +710,87 @@ def _extract_inline_media_blocks(node, base_url):
     return out
 
 
+_BBC_ICHEF_WIDTH_RE = re.compile(
+    r'^/(?:ace/(?:standard|branded_news|ws)|news(?:/branded_news)?)/\d+/',
+    re.I,
+)
+_WP_SIZE_SUFFIX_RE = re.compile(r'-\d{2,5}x\d{2,5}(\.[a-z0-9]+)$', re.I)
+_THEME_VARIANT_FILE_RE = re.compile(
+    r'^(?P<stem>.+?)(?:__|_|-)(?P<mode>light|dark)(?:\.[0-9a-f]{6,16})?(?P<ext>\.[a-z0-9]{2,5})$',
+    re.I,
+)
+
+
+def _canonical_img_dedup_key(url):
+    """Conservative canonical key for consecutive duplicate image deduplication."""
+    if not isinstance(url, str) or not url.strip():
+        return ''
+    try:
+        parts = urlsplit(url.strip())
+    except ValueError:
+        return url.strip().lower()
+    host = (parts.hostname or '').lower()
+    path = re.sub(r'/{2,}', '/', parts.path or '')
+    if len(path) > 1 and path.endswith('/'):
+        path = path[:-1]
+    if host in ('ichef.bbci.co.uk', 'ichef.bbc.co.uk'):
+        host = 'ichef.bbci.co.uk'
+        path = _BBC_ICHEF_WIDTH_RE.sub('/_/', path)
+    path = _WP_SIZE_SUFFIX_RE.sub(r'\1', path)
+    path = re.sub(r'-scaled(\.[a-z0-9]+)$', r'\1', path, flags=re.I)
+    path = re.sub(r'\.(jpe?g|png)\.webp$', r'.\1', path, flags=re.I)
+    return f'{host}{path.lower()}'
+
+
+def _is_theme_variant_img_pair(url_a, url_b):
+    """Return True when two adjacent images are light/dark theme variants of the same asset."""
+    try:
+        pa, pb = urlsplit((url_a or '').strip()), urlsplit((url_b or '').strip())
+    except ValueError:
+        return False
+    if (pa.hostname or '').lower() != (pb.hostname or '').lower() or not pa.hostname:
+        return False
+    file_a = (pa.path or '').rsplit('/', 1)[-1]
+    file_b = (pb.path or '').rsplit('/', 1)[-1]
+    ma = _THEME_VARIANT_FILE_RE.fullmatch(file_a)
+    mb = _THEME_VARIANT_FILE_RE.fullmatch(file_b)
+    if not ma or not mb:
+        return False
+    return (
+        ma.group('mode').lower() != mb.group('mode').lower()
+        and ma.group('stem').lower() == mb.group('stem').lower()
+        and ma.group('ext').lower() == mb.group('ext').lower()
+    )
+
+
+def _dedupe_consecutive_img_blocks(blocks):
+    """Collapse immediately adjacent duplicate or light/dark-pair img blocks, keeping informative alt."""
+    if not blocks:
+        return blocks
+    out = []
+    for block in blocks:
+        if (
+            out
+            and block.get('type') == 'img'
+            and out[-1].get('type') == 'img'
+            and block.get('src')
+            and out[-1].get('src')
+        ):
+            prev_src = out[-1]['src']
+            cur_src = block['src']
+            same = (
+                prev_src == cur_src
+                or _canonical_img_dedup_key(prev_src) == _canonical_img_dedup_key(cur_src)
+                or _is_theme_variant_img_pair(prev_src, cur_src)
+            )
+            if same:
+                if not out[-1].get('alt') and block.get('alt'):
+                    out[-1] = {**out[-1], 'alt': block['alt']}
+                continue
+        out.append(block)
+    return out
+
+
 WECHAT_TAIL = ('跳转微信打开', '阅读原文')
 
 
@@ -805,6 +886,7 @@ def html_blocks(html, base_url='', wechat=False, *, parse_table=None):
                 flush()
     walk(soup)
     flush()
+    blocks = _dedupe_consecutive_img_blocks(blocks)
     if wechat:
         # 开头：Wechat2RSS 插入的「原创 作者 日期 属地」行
         while blocks and blocks[0]['type'] == 'p' and len(blocks[0]['text']) <= 60 and (
