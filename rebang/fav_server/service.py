@@ -20,10 +20,22 @@ _HOT_DATE_RE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
 _ALLOWED_SAVE_TYPES = frozenset(('news', 'post', 'hot'))
 
 
+def _strip_lone_surrogates(text: str) -> str:
+    """Replace lone UTF-16 surrogates so malformed input never triggers UTF-8 encoding 500s."""
+    return text.encode('utf-8', 'replace').decode('utf-8')
+
+
 def _clean_text(value: object, *, max_len: int = 1024) -> str:
     if not isinstance(value, str):
         return ''
-    return value.strip()[:max_len]
+    return _strip_lone_surrogates(value).strip()[:max_len]
+
+
+def _estimate_captured_bytes(captured: CapturedSnapshot) -> int:
+    payload_bytes = len(json.dumps(captured.payload, ensure_ascii=False, separators=(',', ':')).encode('utf-8'))
+    blob_bytes = sum(b.byte_size for b in captured.blobs)
+    # Include modest SQLite B-tree/row overhead; exact page_count check enforces final cap pre-commit
+    return payload_bytes + blob_bytes + 4096
 
 
 def _normalize_iso_or_none(value: object) -> str | None:
@@ -153,16 +165,36 @@ class FavService:
     def _now_iso(self) -> str:
         return utc_iso(self.config.now_fn())
 
-    def _check_op_id(self, conn: sqlite3.Connection, op_id: str, expected_op_type: str) -> tuple[int, dict[str, Any]] | None:
+    def _check_op_id(
+        self,
+        conn: sqlite3.Connection,
+        op_id: str,
+        expected_op_type: str,
+        *,
+        expected_favorite_id: str | None = None,
+        expected_save_target: tuple[str, str, str] | None = None,
+    ) -> tuple[int, dict[str, Any]] | None:
         row = conn.execute(
-            'SELECT op_type, status_code, result_json FROM ops WHERE op_id = ?',
+            'SELECT op_type, favorite_id, status_code, result_json FROM ops WHERE op_id = ?',
             (op_id,),
         ).fetchone()
         if row is None:
             return None
         if str(row['op_type']) != expected_op_type:
             return (409, {'error': 'OP_ID_CONFLICT', 'message': 'op_id already used for a different operation'})
-        return (int(row['status_code']), json.loads(str(row['result_json'])))
+        cached = json.loads(str(row['result_json']))
+        if expected_favorite_id is not None and row['favorite_id'] != expected_favorite_id:
+            return (409, {'error': 'OP_ID_CONFLICT', 'message': 'op_id already used for a different favorite'})
+        if expected_save_target is not None:
+            exp_type, exp_item_id, exp_url = expected_save_target
+            got_item_id = cached.get('item_id')
+            got_type = cached.get('item_type')
+            got_url = cached.get('canonical_url') or ''
+            if got_item_id != exp_item_id:
+                return (409, {'error': 'OP_ID_CONFLICT', 'message': 'op_id already used for a different item'})
+            if exp_type == 'hot' and (got_type != 'hot' or got_url != exp_url):
+                return (409, {'error': 'OP_ID_CONFLICT', 'message': 'op_id already used for a different hot item'})
+        return (int(row['status_code']), cached)
 
     def _record_op(
         self,
@@ -297,13 +329,10 @@ class FavService:
             return (429, {'error': 'RATE_LIMITED', 'message': 'too many failed attempts'}, None)
         password = body.get('password')
         device_label = body.get('device_label', 'browser')
-        if not isinstance(password, str) or not self.auth.verify_owner_password(password):
+        if not isinstance(password, str) or not self.auth.verify_owner_password(password, apply_global_backoff=True):
             self.auth.record_auth_failure(client_ip)
             return (401, {'error': 'AUTH_FAILED', 'message': 'authentication failed'}, None)
-        try:
-            token, session = self.auth.create_session(str(device_label), replace_token=existing_token)
-        except DiskGuardError as exc:
-            return (507, {'error': 'DISK_GUARD_ACTIVE', 'reason': exc.reason, 'disk_guard': exc.details}, None)
+        token, session = self.auth.create_session(str(device_label), replace_token=existing_token)
         with self.db.read_connection() as conn:
             server_rev = self.db.get_server_rev(conn)
         cookie_hdr = self.auth.format_cookie(token, clear=False)
@@ -320,12 +349,13 @@ class FavService:
         return (200, {'authenticated': False, 'revoked': True}, self.auth.format_cookie('', clear=True))
 
     def auth_revoke_all(self, session: SessionInfo, body: dict[str, Any], *, client_ip: str) -> tuple[int, dict[str, Any], str | None]:
-        del session
-        if self.auth.check_rate_limit(client_ip):
+        del client_ip
+        # B4: authenticated re-auth uses per-session limiter so external IP attacks never lock out owner
+        if self.auth.check_session_rate_limit(session.token_sha256):
             return (429, {'error': 'RATE_LIMITED', 'message': 'too many failed attempts'}, None)
         password = body.get('password')
-        if not isinstance(password, str) or not self.auth.verify_owner_password(password):
-            self.auth.record_auth_failure(client_ip)
+        if not isinstance(password, str) or not self.auth.verify_owner_password(password, apply_global_backoff=False):
+            self.auth.record_session_auth_failure(session.token_sha256)
             return (401, {'error': 'AUTH_FAILED', 'message': 'authentication failed'}, None)
         revoked_count = self.auth.revoke_all_sessions()
         return (200, {
@@ -390,9 +420,10 @@ class FavService:
         if fallback_card is not None and not isinstance(fallback_card, dict):
             return (400, {'error': 'INVALID_FALLBACK_CARD', 'message': 'fallback_card must be an object'})
 
+        save_target = (str(item_type), item_id, canonical_url)
         # Step 1: fast read check for op_id idempotency or existing item
         with self.db.read_connection() as conn:
-            replay = self._check_op_id(conn, op_id, 'save')
+            replay = self._check_op_id(conn, op_id, 'save', expected_save_target=save_target)
             if replay is not None:
                 return replay
             existing = self._lookup_favorite_row(conn, item_type, item_id, canonical_url)
@@ -409,15 +440,17 @@ class FavService:
                 server_rev = self.db.get_server_rev(conn)
                 if summary is not None:
                     result = self._build_save_response(summary, server_rev=server_rev, already_saved=True)
-                    # Record op_id for idempotent replay if writable (disk guard checked)
-                    try:
-                        with self.db.write_transaction(check_disk_guard=True) as wconn:
-                            again = self._check_op_id(wconn, op_id, 'save')
-                            if again is not None:
-                                return again
-                            self._record_op(wconn, op_id, 'save', str(existing['favorite_id']), 200, result, self._now_iso())
-                    except DiskGuardError as exc:
-                        return (507, {'error': 'DISK_GUARD_ACTIVE', 'reason': exc.reason, 'disk_guard': exc.details})
+                    # Record op_id for idempotent replay when disk guard is inactive;
+                    # if disk guard is active, still return the existing snapshot cleanly (no new growth).
+                    if not self.db.disk_guard_status()['active']:
+                        try:
+                            with self.db.write_transaction(check_disk_guard=True, extra_bytes=1024, enforce_post_insert_cap=True) as wconn:
+                                again = self._check_op_id(wconn, op_id, 'save', expected_save_target=save_target)
+                                if again is not None:
+                                    return again
+                                self._record_op(wconn, op_id, 'save', str(existing['favorite_id']), 200, result, self._now_iso())
+                        except DiskGuardError:
+                            pass
                     return (200, result)
 
         # Step 2: read from site_live / site_prev outside SQLite write lock
@@ -430,10 +463,26 @@ class FavService:
         if captured is None and fallback_card is None:
             return (410, {'error': 'NOT_IN_SITE', 'message': 'item not found in current or previous site tree'})
 
-        # Step 3: short atomic write transaction (re-verifying idempotency & uniqueness)
+        if captured is not None:
+            estimated_bytes = _estimate_captured_bytes(captured)
+            fallback_prepared = None
+        else:
+            assert fallback_card is not None
+            fb_payload, fb_meta, fb_url = _sanitize_fallback_card(item_type, item_id, canonical_url, fallback_card)
+            if item_type == 'hot' and not fb_url:
+                return (400, {'error': 'INVALID_URL', 'message': 'hot item requires valid canonical_url'})
+            fb_json = json.dumps(fb_payload, ensure_ascii=False, separators=(',', ':'))
+            estimated_bytes = len(fb_json.encode('utf-8')) + 4096
+            fallback_prepared = (fb_json, fb_meta, fb_url)
+
+        # Step 3: short atomic write transaction with exact pre-write & pre-commit disk guard (B5)
         try:
-            with self.db.write_transaction(check_disk_guard=True) as conn:
-                replay = self._check_op_id(conn, op_id, 'save')
+            with self.db.write_transaction(
+                check_disk_guard=True,
+                extra_bytes=estimated_bytes,
+                enforce_post_insert_cap=True,
+            ) as conn:
+                replay = self._check_op_id(conn, op_id, 'save', expected_save_target=save_target)
                 if replay is not None:
                     return replay
                 existing = self._lookup_favorite_row(conn, item_type, item_id, canonical_url)
@@ -474,12 +523,8 @@ class FavService:
                         now_iso=now_iso,
                     )
                 else:
-                    assert fallback_card is not None
-                    payload, meta_fields, resolved_url = _sanitize_fallback_card(
-                        item_type, item_id, canonical_url, fallback_card
-                    )
-                    if item_type == 'hot' and not resolved_url:
-                        return (400, {'error': 'INVALID_URL', 'message': 'hot item requires valid canonical_url'})
+                    assert fallback_prepared is not None
+                    fb_json, meta_fields, resolved_url = fallback_prepared
                     completeness = 'link_only' if item_type == 'hot' else 'legacy_card'
                     conn.execute(
                         """
@@ -515,7 +560,7 @@ class FavService:
                             meta_fields['author_handle'],
                             meta_fields['published_at'],
                             meta_fields['time_kind'],
-                            json.dumps(payload, ensure_ascii=False, separators=(',', ':')),
+                            fb_json,
                         ),
                     )
 
@@ -573,7 +618,7 @@ class FavService:
             return (400, {'error': 'INVALID_EXPECTED_REV', 'message': 'expected_rev must be a positive integer'})
 
         with self.db.read_connection() as conn:
-            replay = self._check_op_id(conn, op_id, 'refill')
+            replay = self._check_op_id(conn, op_id, 'refill', expected_favorite_id=favorite_id)
             if replay is not None:
                 return replay
             summary = self._favorite_summary_row(conn, favorite_id)
@@ -610,9 +655,14 @@ class FavService:
         if captured.completeness == 'body_pending':
             return (409, {'error': 'STILL_BODY_PENDING', 'message': 'translated full body is not available yet'})
 
+        estimated_bytes = _estimate_captured_bytes(captured)
         try:
-            with self.db.write_transaction(check_disk_guard=True) as conn:
-                replay = self._check_op_id(conn, op_id, 'refill')
+            with self.db.write_transaction(
+                check_disk_guard=True,
+                extra_bytes=estimated_bytes,
+                enforce_post_insert_cap=True,
+            ) as conn:
+                replay = self._check_op_id(conn, op_id, 'refill', expected_favorite_id=favorite_id)
                 if replay is not None:
                     return replay
                 summary = self._favorite_summary_row(conn, favorite_id)
@@ -701,58 +751,56 @@ class FavService:
             return (400, {'error': 'INVALID_EXPECTED_REV', 'message': 'expected_rev must be a positive integer'})
 
         now_iso = self._now_iso()
-        try:
-            with self.db.write_transaction(check_disk_guard=True) as conn:
-                replay = self._check_op_id(conn, op_id, op_type)
-                if replay is not None:
-                    return replay
-                row = conn.execute('SELECT * FROM favorites WHERE favorite_id = ?', (favorite_id,)).fetchone()
-                if row is None:
-                    return (404, {'error': 'NOT_FOUND', 'message': 'favorite not found'})
-                cur_rev = int(row['rev'])
-                cur_state = str(row['state'])
-                if cur_rev != expected_rev:
-                    return (409, {
-                        'error': 'REV_CONFLICT',
-                        'favorite_id': favorite_id,
-                        'state': cur_state,
-                        'rev': cur_rev,
-                        'updated_at': str(row['updated_at']),
-                        'trashed_at': row['trashed_at'],
-                    })
+        # B6: trash/restore are state transitions (no snapshot/blob growth) and remain allowed under disk guard
+        with self.db.write_transaction(check_disk_guard=False) as conn:
+            replay = self._check_op_id(conn, op_id, op_type, expected_favorite_id=favorite_id)
+            if replay is not None:
+                return replay
+            row = conn.execute('SELECT * FROM favorites WHERE favorite_id = ?', (favorite_id,)).fetchone()
+            if row is None:
+                return (404, {'error': 'NOT_FOUND', 'message': 'favorite not found'})
+            cur_rev = int(row['rev'])
+            cur_state = str(row['state'])
+            if cur_rev != expected_rev:
+                return (409, {
+                    'error': 'REV_CONFLICT',
+                    'favorite_id': favorite_id,
+                    'state': cur_state,
+                    'rev': cur_rev,
+                    'updated_at': str(row['updated_at']),
+                    'trashed_at': row['trashed_at'],
+                })
 
-                if cur_state == target_state:
-                    server_rev = self.db.get_server_rev(conn)
-                    result = {
-                        'favorite_id': favorite_id,
-                        'state': cur_state,
-                        'rev': cur_rev,
-                        'updated_at': str(row['updated_at']),
-                        'trashed_at': row['trashed_at'],
-                        'server_rev': server_rev,
-                    }
-                    self._record_op(conn, op_id, op_type, favorite_id, 200, result, now_iso)
-                    return (200, result)
-
-                new_rev = cur_rev + 1
-                trashed_at = now_iso if target_state == 'trashed' else None
-                conn.execute(
-                    'UPDATE favorites SET state = ?, rev = ?, updated_at = ?, trashed_at = ? WHERE favorite_id = ?',
-                    (target_state, new_rev, now_iso, trashed_at, favorite_id),
-                )
-                server_rev = self.db.bump_server_rev(conn)
+            if cur_state == target_state:
+                server_rev = self.db.get_server_rev(conn)
                 result = {
                     'favorite_id': favorite_id,
-                    'state': target_state,
-                    'rev': new_rev,
-                    'updated_at': now_iso,
-                    'trashed_at': trashed_at,
+                    'state': cur_state,
+                    'rev': cur_rev,
+                    'updated_at': str(row['updated_at']),
+                    'trashed_at': row['trashed_at'],
                     'server_rev': server_rev,
                 }
                 self._record_op(conn, op_id, op_type, favorite_id, 200, result, now_iso)
                 return (200, result)
-        except DiskGuardError as exc:
-            return (507, {'error': 'DISK_GUARD_ACTIVE', 'reason': exc.reason, 'disk_guard': exc.details})
+
+            new_rev = cur_rev + 1
+            trashed_at = now_iso if target_state == 'trashed' else None
+            conn.execute(
+                'UPDATE favorites SET state = ?, rev = ?, updated_at = ?, trashed_at = ? WHERE favorite_id = ?',
+                (target_state, new_rev, now_iso, trashed_at, favorite_id),
+            )
+            server_rev = self.db.bump_server_rev(conn)
+            result = {
+                'favorite_id': favorite_id,
+                'state': target_state,
+                'rev': new_rev,
+                'updated_at': now_iso,
+                'trashed_at': trashed_at,
+                'server_rev': server_rev,
+            }
+            self._record_op(conn, op_id, op_type, favorite_id, 200, result, now_iso)
+            return (200, result)
 
     # ---------- Read: items & media ----------
 
@@ -993,7 +1041,7 @@ class FavService:
 
         for entry in raw_items:
             if isinstance(entry, str):
-                ident = entry.strip()
+                ident = _strip_lone_surrogates(entry).strip()
                 if not ident or len(ident) > 256:
                     invalid_count += 1
                     continue
@@ -1021,10 +1069,13 @@ class FavService:
                 invalid_count += 1
                 continue
             ident_raw = entry.get('id')
-            if not isinstance(ident_raw, str) or not ident_raw.strip() or len(ident_raw.strip()) > 256:
+            if not isinstance(ident_raw, str):
                 invalid_count += 1
                 continue
-            ident = ident_raw.strip()
+            ident = _strip_lone_surrogates(ident_raw).strip()
+            if not ident or len(ident) > 256:
+                invalid_count += 1
+                continue
             is_hot = _is_legacy_hot_entry(entry)
             c_url = sanitize_http_url(entry.get('url'))
             if is_hot and not c_url:
@@ -1051,63 +1102,72 @@ class FavService:
                 'saved_at': _normalize_iso_or_none(entry.get('saved_at')),
             })
 
-        # Pre-check existing items & resolve new ones from site trees outside SQLite write lock
+        # B5: Process in bounded small chunks so neither RAM nor DB size can bypass limits.
         now_iso = self._now_iso()
-        with self.db.read_connection() as conn:
-            existing_non_hot = {
-                str(r['item_id']): str(r['state'])
-                for r in conn.execute("SELECT item_id, state FROM favorites WHERE item_type != 'hot'").fetchall()
-            }
-            existing_hot = {
-                (str(r['item_id']), str(r['canonical_url'])): str(r['state'])
-                for r in conn.execute("SELECT item_id, canonical_url, state FROM favorites WHERE item_type = 'hot'").fetchall()
-            }
-
-        resolved_captures: dict[tuple[str, str, str], CapturedSnapshot | None] = {}
-        for rec in normalized_entries:
-            if rec['is_hot']:
-                key = ('hot', rec['item_id'], rec['canonical_url'])
-                if (rec['item_id'], rec['canonical_url']) in existing_hot:
-                    continue
-                resolved_captures[key] = self.site_reader.read_hot_item(
-                    rec['item_id'], rec['canonical_url'], now_iso=now_iso
-                )
-            else:
-                key = ('non_hot', rec['item_id'], '')
-                if rec['item_id'] in existing_non_hot:
-                    continue
-                resolved_captures[key] = self.site_reader.read_item(rec['item_id'], now_iso=now_iso)
+        batch_size = max(1, int(self.config.import_batch_size))
+        batch_max_bytes = max(64 * 1024, int(self.config.import_batch_max_bytes))
 
         skipped_existing_active = 0
         skipped_existing_trashed = 0
         imported_backfilled = 0
         imported_legacy_card = 0
         imported_pending_reconcile = 0
+        processed_count = 0
+        disk_guard_exc: DiskGuardError | None = None
 
-        try:
-            with self.db.write_transaction(check_disk_guard=True) as conn:
-                if op_id is not None:
-                    replay = self._check_op_id(conn, op_id, 'import_batch')
-                    if replay is not None:
-                        return replay
+        def _prepare_entry(rec: dict[str, Any]) -> tuple[dict[str, Any], CapturedSnapshot | None, int]:
+            is_hot = rec['is_hot']
+            item_id = rec['item_id']
+            c_url = rec['canonical_url']
+            if is_hot:
+                cap = self.site_reader.read_hot_item(item_id, c_url, now_iso=now_iso)
+            else:
+                cap = self.site_reader.read_item(item_id, now_iso=now_iso)
+            if cap is not None:
+                return (rec, cap, _estimate_captured_bytes(cap))
+            if rec['has_card']:
+                target_type = 'hot' if is_hot else 'legacy'
+                payload, meta_fields, resolved_url = _sanitize_fallback_card(target_type, item_id, c_url, rec['card'])
+                payload_json = json.dumps(payload, ensure_ascii=False, separators=(',', ':'))
+                est = len(payload_json.encode('utf-8')) + 4096
+                return ({**rec, '_card_prepared': (target_type, payload_json, meta_fields, resolved_url)}, None, est)
+            return (rec, None, 4096)
 
-                for rec in normalized_entries:
+        def _commit_prepared_group(
+            group: list[tuple[dict[str, Any], CapturedSnapshot | None, int]],
+            group_est_bytes: int,
+            *,
+            record_op_id: str | None = None,
+            final_receipt_builder=None,
+        ) -> tuple[int, int, int, int, int, dict[str, Any] | None]:
+            sk_active = 0
+            sk_trashed = 0
+            imp_bf = 0
+            imp_card = 0
+            imp_pend = 0
+            with self.db.write_transaction(
+                check_disk_guard=True,
+                extra_bytes=group_est_bytes,
+                enforce_post_insert_cap=True,
+            ) as conn:
+                if record_op_id is not None:
+                    replay_inner = self._check_op_id(conn, record_op_id, 'import_batch')
+                    if replay_inner is not None:
+                        return (0, 0, 0, 0, 0, {'_replay': replay_inner})
+                for rec, captured, _est in group:
                     is_hot = rec['is_hot']
                     item_id = rec['item_id']
                     c_url = rec['canonical_url']
                     existing = self._lookup_favorite_row(conn, 'hot' if is_hot else 'news', item_id, c_url)
                     if existing is not None:
                         if str(existing['state']) == 'trashed':
-                            skipped_existing_trashed += 1
+                            sk_trashed += 1
                         else:
-                            skipped_existing_active += 1
+                            sk_active += 1
                         continue
 
-                    key = ('hot', item_id, c_url) if is_hot else ('non_hot', item_id, '')
-                    captured = resolved_captures.get(key)
                     fav_id = 'fav_' + secrets.token_hex(12)
                     saved_at = rec['saved_at']
-
                     if captured is not None:
                         final_url = captured.canonical_url or c_url
                         conn.execute(
@@ -1127,12 +1187,9 @@ class FavService:
                             capture_source_override='import_backfill',
                             now_iso=now_iso,
                         )
-                        imported_backfilled += 1
+                        imp_bf += 1
                     elif rec['has_card']:
-                        target_type = 'hot' if is_hot else 'legacy'
-                        payload, meta_fields, resolved_url = _sanitize_fallback_card(
-                            target_type, item_id, c_url, rec['card']
-                        )
+                        target_type, payload_json, meta_fields, resolved_url = rec['_card_prepared']
                         completeness = 'link_only' if is_hot else 'legacy_card'
                         conn.execute(
                             """
@@ -1168,10 +1225,10 @@ class FavService:
                                 meta_fields['author_handle'],
                                 meta_fields['published_at'],
                                 meta_fields['time_kind'],
-                                json.dumps(payload, ensure_ascii=False, separators=(',', ':')),
+                                payload_json,
                             ),
                         )
-                        imported_legacy_card += 1
+                        imp_card += 1
                     else:
                         payload = {
                             'schema': 'rebang.fav-snapshot/1',
@@ -1211,50 +1268,161 @@ class FavService:
                                 json.dumps(payload, ensure_ascii=False, separators=(',', ':')),
                             ),
                         )
-                        imported_pending_reconcile += 1
+                        imp_pend += 1
 
-                imported_total = imported_backfilled + imported_legacy_card + imported_pending_reconcile
-                if imported_total > 0:
-                    server_rev = self.db.bump_server_rev(conn)
+                if (imp_bf + imp_card + imp_pend) > 0:
+                    srv_rev = self.db.bump_server_rev(conn)
                 else:
-                    server_rev = self.db.get_server_rev(conn)
+                    srv_rev = self.db.get_server_rev(conn)
+                final_res = None
+                if final_receipt_builder is not None:
+                    final_res = final_receipt_builder(
+                        sk_active, sk_trashed, imp_bf, imp_card, imp_pend, srv_rev
+                    )
+                    if record_op_id is not None:
+                        self._record_op(conn, record_op_id, 'import_batch', None, 200, final_res, now_iso)
+                return (sk_active, sk_trashed, imp_bf, imp_card, imp_pend, final_res)
 
-                accounted = (
-                    invalid_count
-                    + duplicate_in_batch
-                    + skipped_existing_active
-                    + skipped_existing_trashed
-                    + imported_total
-                )
-                result: dict[str, Any] = {
-                    'total_received': total_received,
-                    'invalid_count': invalid_count,
-                    'duplicate_in_batch': duplicate_in_batch,
-                    'skipped_existing_active': skipped_existing_active,
-                    'skipped_existing_trashed': skipped_existing_trashed,
-                    'imported_backfilled': imported_backfilled,
-                    'imported_legacy_card': imported_legacy_card,
-                    'imported_pending_reconcile': imported_pending_reconcile,
-                    'imported_total': imported_total,
-                    'identity_ok': accounted == total_received,
-                    'server_rev': server_rev,
-                }
-                if op_id is not None:
+        idx = 0
+        total_norm = len(normalized_entries)
+        while idx < total_norm:
+            # Skip already-existing entries cheaply without reading site trees or invoking write lock
+            with self.db.read_connection() as rconn:
+                while idx < total_norm:
+                    rec = normalized_entries[idx]
+                    existing = self._lookup_favorite_row(
+                        rconn, 'hot' if rec['is_hot'] else 'news', rec['item_id'], rec['canonical_url']
+                    )
+                    if existing is None:
+                        break
+                    if str(existing['state']) == 'trashed':
+                        skipped_existing_trashed += 1
+                    else:
+                        skipped_existing_active += 1
+                    processed_count += 1
+                    idx += 1
+
+            if idx >= total_norm:
+                break
+
+            # Prepare one bounded batch (by item count AND buffered byte size)
+            prepared_batch: list[tuple[dict[str, Any], CapturedSnapshot | None, int]] = []
+            batch_est_bytes = 0
+            while idx < total_norm and len(prepared_batch) < batch_size:
+                rec = normalized_entries[idx]
+                item_tuple = _prepare_entry(rec)
+                # Flush current batch before adding an entry that would push buffered bytes over batch_max_bytes
+                if prepared_batch and (batch_est_bytes + item_tuple[2]) > batch_max_bytes:
+                    break
+                prepared_batch.append(item_tuple)
+                batch_est_bytes += item_tuple[2]
+                idx += 1
+
+            try:
+                sk_a, sk_t, i_bf, i_c, i_p, _ = _commit_prepared_group(prepared_batch, batch_est_bytes)
+                skipped_existing_active += sk_a
+                skipped_existing_trashed += sk_t
+                imported_backfilled += i_bf
+                imported_legacy_card += i_c
+                imported_pending_reconcile += i_p
+                processed_count += len(prepared_batch)
+            except DiskGuardError as exc:
+                # If a multi-item batch breached disk guard, commit item-by-item until exact boundary
+                if len(prepared_batch) > 1:
+                    for single in prepared_batch:
+                        try:
+                            sk_a, sk_t, i_bf, i_c, i_p, _ = _commit_prepared_group([single], single[2])
+                            skipped_existing_active += sk_a
+                            skipped_existing_trashed += sk_t
+                            imported_backfilled += i_bf
+                            imported_legacy_card += i_c
+                            imported_pending_reconcile += i_p
+                            processed_count += 1
+                        except DiskGuardError as single_exc:
+                            disk_guard_exc = single_exc
+                            break
+                else:
+                    disk_guard_exc = exc
+                break
+
+        with self.db.read_connection() as rconn:
+            server_rev = self.db.get_server_rev(rconn)
+
+        imported_total = imported_backfilled + imported_legacy_card + imported_pending_reconcile
+        deferred_disk_guard = total_norm - processed_count
+
+        if disk_guard_exc is not None:
+            accounted = (
+                invalid_count
+                + duplicate_in_batch
+                + skipped_existing_active
+                + skipped_existing_trashed
+                + imported_total
+                + deferred_disk_guard
+            )
+            return (507, {
+                'error': 'DISK_GUARD_ACTIVE',
+                'reason': disk_guard_exc.reason,
+                'disk_guard': disk_guard_exc.details,
+                'partial_commit': imported_total > 0,
+                'total_received': total_received,
+                'invalid_count': invalid_count,
+                'duplicate_in_batch': duplicate_in_batch,
+                'skipped_existing_active': skipped_existing_active,
+                'skipped_existing_trashed': skipped_existing_trashed,
+                'imported_backfilled': imported_backfilled,
+                'imported_legacy_card': imported_legacy_card,
+                'imported_pending_reconcile': imported_pending_reconcile,
+                'imported_total': imported_total,
+                'deferred_disk_guard': deferred_disk_guard,
+                'identity_ok': accounted == total_received,
+                'server_rev': server_rev,
+            })
+
+        accounted = (
+            invalid_count
+            + duplicate_in_batch
+            + skipped_existing_active
+            + skipped_existing_trashed
+            + imported_total
+        )
+        result: dict[str, Any] = {
+            'total_received': total_received,
+            'invalid_count': invalid_count,
+            'duplicate_in_batch': duplicate_in_batch,
+            'skipped_existing_active': skipped_existing_active,
+            'skipped_existing_trashed': skipped_existing_trashed,
+            'imported_backfilled': imported_backfilled,
+            'imported_legacy_card': imported_legacy_card,
+            'imported_pending_reconcile': imported_pending_reconcile,
+            'imported_total': imported_total,
+            'deferred_disk_guard': 0,
+            'identity_ok': accounted == total_received,
+            'server_rev': server_rev,
+        }
+        if op_id is not None:
+            try:
+                with self.db.write_transaction(check_disk_guard=False) as conn:
+                    replay_end = self._check_op_id(conn, op_id, 'import_batch')
+                    if replay_end is not None:
+                        return replay_end
                     self._record_op(conn, op_id, 'import_batch', None, 200, result, now_iso)
-                return (200, result)
-        except DiskGuardError as exc:
-            return (507, {'error': 'DISK_GUARD_ACTIVE', 'reason': exc.reason, 'disk_guard': exc.details})
+            except sqlite3.Error:
+                pass
+        return (200, result)
 
     # ---------- Export Ticket ----------
 
     def export_issue_ticket(
         self, session: SessionInfo, body: dict[str, Any], *, client_ip: str
     ) -> tuple[int, dict[str, Any]]:
-        if self.auth.check_rate_limit(client_ip):
+        del client_ip
+        # B4: authenticated re-auth uses per-session limiter so external IP attacks never block owner export
+        if self.auth.check_session_rate_limit(session.token_sha256):
             return (429, {'error': 'RATE_LIMITED', 'message': 'too many failed attempts'})
         password = body.get('password')
-        if not isinstance(password, str) or not self.auth.verify_owner_password(password):
-            self.auth.record_auth_failure(client_ip)
+        if not isinstance(password, str) or not self.auth.verify_owner_password(password, apply_global_backoff=False):
+            self.auth.record_session_auth_failure(session.token_sha256)
             return (401, {'error': 'AUTH_FAILED', 'message': 'authentication failed'})
         ticket = self.auth.issue_export_ticket(session)
         return (200, {

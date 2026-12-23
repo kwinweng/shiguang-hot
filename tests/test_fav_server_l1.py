@@ -95,6 +95,9 @@ class _FavTestHarness:
         cookie_secure: bool = False,
         rate_limit_per_ip: int = 10,
         rate_limit_global: int = 60,
+        global_backoff_seconds: float = 0.0,
+        import_batch_size: int = 10,
+        import_batch_max_bytes: int = 4 * 1024 * 1024,
         enforce_permissions: bool = True,
         use_unix_socket: bool = False,
     ) -> None:
@@ -119,6 +122,9 @@ class _FavTestHarness:
             pbkdf2_iterations=10_000,
             rate_limit_per_ip=rate_limit_per_ip,
             rate_limit_global=rate_limit_global,
+            global_backoff_seconds=global_backoff_seconds,
+            import_batch_size=import_batch_size,
+            import_batch_max_bytes=import_batch_max_bytes,
             enforce_permissions=enforce_permissions,
             now_fn=self.clock,
             free_bytes_fn=free_bytes_fn,
@@ -1049,15 +1055,20 @@ class FavServerS6RedTeamTests(unittest.TestCase):
         finally:
             h.close()
 
-        # 2. DB cap reached -> 507 DISK_GUARD_ACTIVE
+        # 2. DB cap reached -> login still succeeds (B6), while growth writes (ops/save) return 507
         h2 = _FavTestHarness(
             self.tmp_dir / 'state_cap',
             static_reserve_bytes=0,
             db_cap_bytes=1024,  # smaller than initialized empty sqlite file
         )
         try:
+            st_login, cookie2, _ = h2.login()
+            self.assertEqual(st_login, 200)
             st, _, err = h2.json_request(
-                'POST', f'{API_PREFIX}/auth/login', body={'password': TEST_PASSWORD}
+                'POST',
+                f'{API_PREFIX}/ops/save',
+                cookie=cookie2,
+                body={'op_id': 'op-cap-save', 'item_type': 'news', 'item_id': 'mit-news-ai:s1-translated-long'},
             )
             self.assertEqual(st, 507)
             self.assertEqual(err['error'], 'DISK_GUARD_ACTIVE')
@@ -1297,6 +1308,960 @@ class FavServerS7BackupExportUnixSocketAndAuditTests(unittest.TestCase):
         self.assertIsNotNone(snap)
         self.assertEqual(calls[0], 2)
         self.assertEqual(snap.media_saved_count, 5)
+
+
+def _make_valid_png_with_size(target_bytes: int) -> bytes:
+    """Create a valid PNG header padded to target_bytes for deterministic db_cap tests."""
+    import struct
+    hdr = b'\x89PNG\r\n\x1a\n' + struct.pack('>I4sII5B', 13, b'IHDR', 16, 16, 8, 2, 0, 0, 0) + b'\x00\x00\x00\x00'
+    pad_len = max(0, target_bytes - len(hdr))
+    return hdr + (b'\x00' * pad_len)
+
+
+class FavServerR1BlockersB1ToB9Tests(unittest.TestCase):
+    """Targeted regression and boundary tests closing every R1 blocker B1-B9."""
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp_dir = Path(self._tmp.name)
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def test_b1_orig_body_and_texts_preserved_and_invalid_body_marked_missing(self) -> None:
+        from rebang.chinese_news import orig_text_payload
+
+        site_dir = self.tmp_dir / 'site_b1'
+        shutil.copytree(FIXTURE_DIR / 'site_live', site_dir)
+        rebang = site_dir / 'rebang'
+        meta = json.loads((rebang / 'data' / 'meta.json').read_text(encoding='utf-8'))
+
+        # Build a real body-only orig item using production orig_text_payload()
+        src_body_item = {
+            'id': 'x-real:b1-body-orig',
+            'kind': 'post',
+            'source_id': 'x-real',
+            'source_name': 'Real X',
+            'title': '',
+            'summary': 'English original summary for B1 body item.',
+            'body': 'Full English original body paragraph that must never be dropped.',
+            'url': 'https://example.test/x/b1-body',
+            'published_at': '2026-12-23T13:00:00+08:00',
+            'lang': 'en',
+        }
+        pub_body_item = {
+            **src_body_item,
+            'summary': '中文译文摘要',
+            'body': '中文译文正文。',
+            'translated': True,
+            'translation': {'title': '', 'summary': '中文译文摘要', 'engine': 'deepseek-flash', 'label': '机器翻译'},
+            'blogger': {'platform': 'x', 'handle': 'real', 'display_name': 'Real X'},
+        }
+        orig_body_payload = orig_text_payload(src_body_item, pub_body_item)
+        self.assertIsNotNone(orig_body_payload)
+        self.assertIn('body', orig_body_payload)
+        canonical_body = json.dumps(orig_body_payload, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
+        orig_body_ref = hashlib.sha256(f"{pub_body_item['id']}\0{canonical_body}".encode()).hexdigest()[:32]
+        pub_body_item['orig_ref'] = orig_body_ref
+        (rebang / 'data' / 'orig' / f'{orig_body_ref}.json').write_text(canonical_body, encoding='utf-8')
+
+        # Build an invalid orig file where body is non-string (int) -> must be rejected as orig_status='missing'
+        bad_id = 'x-real:b1-bad-orig-body'
+        bad_orig_raw = json.dumps({'v': 1, 'id': bad_id, 'body': 12345}, sort_keys=True, separators=(',', ':'))
+        bad_orig_ref = hashlib.sha256(f'{bad_id}\0{bad_orig_raw}'.encode()).hexdigest()[:32]
+        (rebang / 'data' / 'orig' / f'{bad_orig_ref}.json').write_text(bad_orig_raw, encoding='utf-8')
+        bad_pub_item = {
+            **pub_body_item,
+            'id': bad_id,
+            'orig_ref': bad_orig_ref,
+        }
+
+        x_page_path = rebang / 'data' / 'blogger' / 'x' / 'all' / 'page-1.json'
+        x_page = json.loads(x_page_path.read_text(encoding='utf-8'))
+        x_page['items'].extend([pub_body_item, bad_pub_item])
+        x_page_path.write_text(json.dumps(x_page, ensure_ascii=False), encoding='utf-8')
+
+        idx_path = rebang / 'data' / 'id-index.json'
+        idx = json.loads(idx_path.read_text(encoding='utf-8'))
+        idx[pub_body_item['id']] = 'blogger/x/all/page-1.json'
+        idx[bad_id] = 'blogger/x/all/page-1.json'
+        idx_path.write_text(json.dumps(idx, ensure_ascii=False), encoding='utf-8')
+        self.assertEqual(meta['schema'], 'rebang.site-meta/1')
+
+        h = _FavTestHarness(self.tmp_dir / 'state_b1', site_root=site_dir, site_prev_root=None)
+        try:
+            _, cookie, _ = h.login()
+            # 1. Fixture S2 (body-based orig) + real orig_text_payload body item + S1 (texts-based orig)
+            st, _, s2 = h.json_request(
+                'POST', f'{API_PREFIX}/ops/save', cookie=cookie,
+                body={'op_id': 'op-b1-s2', 'item_type': 'post', 'item_id': 'x-karpathy:s2-x-remote-images'},
+            )
+            self.assertEqual(st, 200)
+            self.assertEqual(s2['orig_status'], 'saved')
+            _, _, s2_det = h.json_request('GET', f'{API_PREFIX}/items/{s2["favorite_id"]}', cookie=cookie)
+            self.assertIn('minimal training loop', s2_det['payload']['orig']['body'].lower())
+
+            st, _, body_saved = h.json_request(
+                'POST', f'{API_PREFIX}/ops/save', cookie=cookie,
+                body={'op_id': 'op-b1-body', 'item_type': 'post', 'item_id': pub_body_item['id']},
+            )
+            self.assertEqual(st, 200)
+            self.assertEqual(body_saved['orig_status'], 'saved')
+            _, _, body_det = h.json_request('GET', f'{API_PREFIX}/items/{body_saved["favorite_id"]}', cookie=cookie)
+            self.assertEqual(body_det['payload']['orig']['body'], src_body_item['body'])
+
+            st, _, texts_saved = h.json_request(
+                'POST', f'{API_PREFIX}/ops/save', cookie=cookie,
+                body={'op_id': 'op-b1-texts', 'item_type': 'news', 'item_id': 'mit-news-ai:s1-translated-long'},
+            )
+            self.assertEqual(st, 200)
+            self.assertEqual(texts_saved['orig_status'], 'saved')
+
+            # Non-string orig.body must be marked missing, never saved
+            st, _, bad_saved = h.json_request(
+                'POST', f'{API_PREFIX}/ops/save', cookie=cookie,
+                body={'op_id': 'op-b1-bad', 'item_type': 'post', 'item_id': bad_id},
+            )
+            self.assertEqual(st, 200)
+            self.assertEqual(bad_saved['orig_status'], 'missing')
+            _, _, bad_det = h.json_request('GET', f'{API_PREFIX}/items/{bad_saved["favorite_id"]}', cookie=cookie)
+            self.assertNotIn('orig', bad_det['payload'])
+
+            # Markdown export must contain BOTH body-form and texts-form originals
+            _, _, tk = h.json_request(
+                'POST', f'{API_PREFIX}/export/ticket', cookie=cookie, body={'password': TEST_PASSWORD}
+            )
+            _, _, zbytes = h.request('GET', tk['download_url'], cookie=cookie)
+            with zipfile.ZipFile(io.BytesIO(zbytes), 'r') as zf:
+                md_body = zf.read(f'markdown/{body_saved["favorite_id"]}.md').decode('utf-8')
+                md_texts = zf.read(f'markdown/{texts_saved["favorite_id"]}.md').decode('utf-8')
+            self.assertIn('Full English original body paragraph', md_body)
+            self.assertIn('low\\-power inference architecture', md_texts.lower() if '\\-' in md_texts else md_texts.lower().replace('-', '\\-'))
+            self.assertIn('## 原文', md_body)
+            self.assertIn('## 原文', md_texts)
+        finally:
+            h.close()
+
+    def test_b2_prev_tree_deleted_mid_read_never_saves_partial_snapshot(self) -> None:
+        # Prepare an empty live tree + rich prev tree containing an item with 2 images + orig
+        live_dir = self.tmp_dir / 'live_empty'
+        shutil.copytree(FIXTURE_DIR / 'site_live', live_dir)
+        # Remove S1 from live so reader must fall back to prev
+        live_idx_p = live_dir / 'rebang' / 'data' / 'id-index.json'
+        live_idx = json.loads(live_idx_p.read_text(encoding='utf-8'))
+        live_idx.pop('mit-news-ai:s1-translated-long', None)
+        live_idx_p.write_text(json.dumps(live_idx), encoding='utf-8')
+
+        for stage in ('after_page_json', 'after_first_image', 'before_orig'):
+            with self.subTest(stage=stage):
+                case_dir = self.tmp_dir / f'b2_{stage}'
+                prev_dir = case_dir / 'prev'
+                shutil.copytree(FIXTURE_DIR / 'site_live', prev_dir)
+                h = _FavTestHarness(case_dir / 'state', site_root=live_dir, site_prev_root=prev_dir)
+                try:
+                    _, cookie, _ = h.login()
+                    orig_read_file = _RebangTreeHandle.read_file_segments
+                    seen_imgs = [0]
+                    deleted = [False]
+
+                    def deleting_read_file(
+                        handle_self,
+                        segments,
+                        *,
+                        max_bytes,
+                        _prev=prev_dir,
+                        _stage=stage,
+                        _deleted=deleted,
+                        _seen=seen_imgs,
+                        _orig=orig_read_file,
+                    ):
+                        is_prev = handle_self.tree_root.resolve() == _prev.resolve()
+                        if is_prev and not _deleted[0] and (
+                            (_stage == 'after_page_json' and segments[0] == 'media')
+                            or (_stage == 'before_orig' and segments[:2] == ('data', 'orig'))
+                        ):
+                            shutil.rmtree(_prev)
+                            _deleted[0] = True
+                        data = _orig(handle_self, segments, max_bytes=max_bytes)
+                        if is_prev and not _deleted[0] and _stage == 'after_first_image' and segments[0] == 'media':
+                            _seen[0] += 1
+                            if _seen[0] == 1:
+                                shutil.rmtree(_prev)
+                                _deleted[0] = True
+                        return data
+
+                    _RebangTreeHandle.read_file_segments = deleting_read_file  # type: ignore[method-assign]
+                    try:
+                        st, _, res = h.json_request(
+                            'POST',
+                            f'{API_PREFIX}/ops/save',
+                            cookie=cookie,
+                            body={'op_id': f'op-b2-{stage}', 'item_type': 'news', 'item_id': 'mit-news-ai:s1-translated-long'},
+                        )
+                    finally:
+                        _RebangTreeHandle.read_file_segments = orig_read_file  # type: ignore[method-assign]
+
+                    self.assertTrue(deleted[0], f'stage {stage} did not trigger real rmtree')
+                    self.assertEqual(st, 410, f'stage {stage} must abort without saving partial snapshot, got {res}')
+                    self.assertEqual(res['error'], 'NOT_IN_SITE')
+                    with h.app.db.read_connection() as conn:
+                        cnt = conn.execute('SELECT COUNT(*) FROM favorites').fetchone()[0]
+                    self.assertEqual(cnt, 0)
+                finally:
+                    h.close()
+
+        # Intact tree with genuinely missing single image STILL reports missing_in_site honestly
+        h_intact = _FavTestHarness(self.tmp_dir / 'b2_intact')
+        try:
+            _, cookie, _ = h_intact.login()
+            st, _, mom = h_intact.json_request(
+                'POST', f'{API_PREFIX}/ops/save', cookie=cookie,
+                body={'op_id': 'op-b2-intact', 'item_type': 'post', 'item_id': 'weibo-1560906700:s7-media-only-missing'},
+            )
+            self.assertEqual(st, 200)
+            self.assertEqual(mom['completeness'], 'media_only_missing')
+            _, _, det = h_intact.json_request('GET', f'{API_PREFIX}/items/{mom["favorite_id"]}', cookie=cookie)
+            self.assertEqual(det['media'][0]['status'], 'missing_in_site')
+        finally:
+            h_intact.close()
+
+    def test_b3_telegram_tg_media_single_multi_video_preview_and_cover_dedup(self) -> None:
+        site_dir = self.tmp_dir / 'site_b3'
+        shutil.copytree(FIXTURE_DIR / 'site_live', site_dir)
+        rebang = site_dir / 'rebang'
+        meta = json.loads((rebang / 'data' / 'meta.json').read_text(encoding='utf-8'))
+
+        tg_dir = rebang / 'data' / 'blogger' / 'telegram' / 'all'
+        tg_dir.mkdir(parents=True, exist_ok=True)
+        tg_items = [
+            # 1. Single local tg.media matching cover URL -> deduplicated to 1/1
+            {
+                'id': 'tg:b3-single-dedup',
+                'kind': 'post',
+                'source_id': 'telegram-test',
+                'source_name': 'TG Test',
+                'title': '单图去重',
+                'summary': '封面与 tg.media 首图同址',
+                'body': '单图正文',
+                'image': {'url': 'media/s1/cover.png'},
+                'tg': {'media': [{'type': 'image', 'url': 'media/s1/cover.png'}]},
+                'url': 'https://example.test/tg/1',
+                'published_at': '2026-12-23T12:00:00+08:00',
+                'blogger': {'platform': 'telegram', 'handle': 'tgtest', 'display_name': 'TG Test'},
+            },
+            # 2. 1 local cover + 5 remote tg.media images -> 1 saved + 5 remote_not_fetched = 1/6
+            {
+                'id': 'tg:b3-album-1local-5remote',
+                'kind': 'post',
+                'source_id': 'telegram-test',
+                'source_name': 'TG Test',
+                'title': '电报六图相册',
+                'summary': '1 张本站封面 + 5 张外链图',
+                'body': '多图正文',
+                'image': {'url': 'media/s1/cover.png'},
+                'tg': {
+                    'media': [
+                        {'type': 'image', 'url': f'https://example.test/tg/album-{i}.jpg'}
+                        for i in range(1, 6)
+                    ],
+                },
+                'url': 'https://example.test/tg/2',
+                'published_at': '2026-12-23T12:01:00+08:00',
+                'blogger': {'platform': 'telegram', 'handle': 'tgtest', 'display_name': 'TG Test'},
+            },
+            # 3. tg.media video with preview_url + remote image
+            {
+                'id': 'tg:b3-video-preview',
+                'kind': 'post',
+                'source_id': 'telegram-test',
+                'source_name': 'TG Test',
+                'title': '电报视频贴',
+                'summary': '含视频封面预览图',
+                'body': '视频说明',
+                'tg': {
+                    'media': [
+                        {'type': 'video', 'url': 'https://example.test/tg/vid.mp4', 'preview_url': 'https://example.test/tg/vid-thumb.jpg'},
+                        {'type': 'image', 'url': 'media/s1/fig-1.jpg'},
+                    ],
+                },
+                'url': 'https://example.test/tg/3',
+                'published_at': '2026-12-23T12:02:00+08:00',
+                'blogger': {'platform': 'telegram', 'handle': 'tgtest', 'display_name': 'TG Test'},
+            },
+        ]
+        (tg_dir / 'page-1.json').write_text(json.dumps({
+            'schema': 'rebang.page/1',
+            'platform': 'telegram',
+            'key': 'all',
+            'built_at': meta['built_at'],
+            'blogger_revision': meta['blogger_revision'],
+            'page': 1,
+            'pages': 1,
+            'total': len(tg_items),
+            'has_more': False,
+            'items': tg_items,
+        }, ensure_ascii=False), encoding='utf-8')
+
+        idx_path = rebang / 'data' / 'id-index.json'
+        idx = json.loads(idx_path.read_text(encoding='utf-8'))
+        for it in tg_items:
+            idx[it['id']] = 'blogger/telegram/all/page-1.json'
+        idx_path.write_text(json.dumps(idx, ensure_ascii=False), encoding='utf-8')
+
+        h = _FavTestHarness(self.tmp_dir / 'state_b3', site_root=site_dir, site_prev_root=None)
+        try:
+            _, cookie, _ = h.login()
+            # Case 1: cover == tg.media[0] deduplicated -> 1/1
+            st, _, r1 = h.json_request(
+                'POST', f'{API_PREFIX}/ops/save', cookie=cookie,
+                body={'op_id': 'op-b3-1', 'item_type': 'post', 'item_id': 'tg:b3-single-dedup'},
+            )
+            self.assertEqual(st, 200)
+            self.assertEqual((r1['media_saved_count'], r1['media_total_count']), (1, 1))
+
+            # Case 2: 1 local cover + 5 remote tg.media -> 1/6, 5 remote_not_fetched
+            st, _, r2 = h.json_request(
+                'POST', f'{API_PREFIX}/ops/save', cookie=cookie,
+                body={'op_id': 'op-b3-2', 'item_type': 'post', 'item_id': 'tg:b3-album-1local-5remote'},
+            )
+            self.assertEqual(st, 200)
+            self.assertEqual((r2['media_saved_count'], r2['media_total_count']), (1, 6))
+            _, _, det2 = h.json_request('GET', f'{API_PREFIX}/items/{r2["favorite_id"]}', cookie=cookie)
+            remotes = [m for m in det2['media'] if m['status'] == 'remote_not_fetched']
+            saved_m = [m for m in det2['media'] if m['status'] == 'saved']
+            self.assertEqual(len(remotes), 5)
+            self.assertEqual(len(saved_m), 1)
+
+            # Case 3: video preview_url + local image -> 1/2
+            st, _, r3 = h.json_request(
+                'POST', f'{API_PREFIX}/ops/save', cookie=cookie,
+                body={'op_id': 'op-b3-3', 'item_type': 'post', 'item_id': 'tg:b3-video-preview'},
+            )
+            self.assertEqual(st, 200)
+            self.assertEqual((r3['media_saved_count'], r3['media_total_count']), (1, 2))
+            _, _, det3 = h.json_request('GET', f'{API_PREFIX}/items/{r3["favorite_id"]}', cookie=cookie)
+            self.assertEqual([m['status'] for m in det3['media']], ['remote_not_fetched', 'saved'])
+            self.assertEqual(det3['media'][0]['orig_safe_url'], 'https://example.test/tg/vid-thumb.jpg')
+        finally:
+            h.close()
+
+    def test_b4_no_global_lockout_clean_ip_login_session_revoke_and_ipv6_slash64(self) -> None:
+        h = _FavTestHarness(
+            self.tmp_dir / 'state_b4',
+            rate_limit_per_ip=3,
+            rate_limit_global=12,
+            global_backoff_seconds=0.0,
+        )
+        try:
+            # Pre-login owner session before attack begins
+            st_init, owner_cookie, _ = h.login(extra_headers={'X-Real-IP': '198.51.100.1'})
+            self.assertEqual(st_init, 200)
+
+            # 6 attacker IPs each fail 3 times (total 18 > global threshold 12)
+            for ip_idx in range(1, 7):
+                atk_ip = f'203.0.113.{ip_idx}'
+                for attempt in range(3):
+                    st, _, err = h.json_request(
+                        'POST',
+                        f'{API_PREFIX}/auth/login',
+                        body={'password': 'wrong-password'},
+                        extra_headers={'X-Real-IP': atk_ip, 'X-Forwarded-For': f'10.0.{ip_idx}.{attempt}'},
+                    )
+                    self.assertEqual(st, 401)
+                    self.assertEqual(err['error'], 'AUTH_FAILED')
+                # 4th attempt from attacking IP MUST still be 429 even with fresh XFF
+                st429, _, err429 = h.json_request(
+                    'POST',
+                    f'{API_PREFIX}/auth/login',
+                    body={'password': TEST_PASSWORD},
+                    extra_headers={'X-Real-IP': atk_ip, 'X-Forwarded-For': '10.9.9.9'},
+                )
+                self.assertEqual(st429, 429)
+                self.assertEqual(err429['error'], 'RATE_LIMITED')
+
+            # B4 core: Clean IP owner with correct password MUST STILL log in (200), NEVER locked out!
+            st_clean, clean_cookie, _ = h.login(extra_headers={'X-Real-IP': '198.51.100.99'})
+            self.assertEqual(st_clean, 200)
+            self.assertTrue(clean_cookie)
+
+            # Already logged-in owner session can STILL issue export ticket and revoke-all (200)
+            st_tk, _, _ = h.json_request(
+                'POST',
+                f'{API_PREFIX}/export/ticket',
+                cookie=owner_cookie,
+                body={'password': TEST_PASSWORD},
+                extra_headers={'X-Real-IP': '203.0.113.1'},  # even if sharing an attacked IP!
+            )
+            self.assertEqual(st_tk, 200)
+
+            st_rev, _, rev_doc = h.json_request(
+                'POST',
+                f'{API_PREFIX}/auth/revoke-all',
+                cookie=owner_cookie,
+                body={'password': TEST_PASSWORD},
+                extra_headers={'X-Real-IP': '203.0.113.1'},
+            )
+            self.assertEqual(st_rev, 200)
+            self.assertGreaterEqual(rev_doc['revoked_count'], 2)
+
+            # IPv6 /64 aggregation: rotating host IDs inside the same /64 triggers 429
+            for host_id in (1, 2, 3):
+                st, _, _ = h.json_request(
+                    'POST',
+                    f'{API_PREFIX}/auth/login',
+                    body={'password': 'wrong-password'},
+                    extra_headers={'X-Real-IP': f'2001:db8:cafe:1::{host_id}'},
+                )
+                self.assertEqual(st, 401)
+            st_v6_block, _, _ = h.json_request(
+                'POST',
+                f'{API_PREFIX}/auth/login',
+                body={'password': TEST_PASSWORD},
+                extra_headers={'X-Real-IP': '2001:db8:cafe:1::ffff'},
+            )
+            self.assertEqual(st_v6_block, 429)
+            # Different /64 remains unaffected
+            st_v6_ok, _, _ = h.login(extra_headers={'X-Real-IP': '2001:db8:cafe:2::1'})
+            self.assertEqual(st_v6_ok, 200)
+        finally:
+            h.close()
+
+    def test_b5_import_and_save_strictly_enforce_db_cap_and_disk_reserve_boundaries(self) -> None:
+        # Build synthetic site with 8 distinct 400 KiB valid PNG images so total > 2 MiB db_cap
+        site_dir = self.tmp_dir / 'site_b5'
+        shutil.copytree(FIXTURE_DIR / 'site_live', site_dir)
+        rebang = site_dir / 'rebang'
+        meta = json.loads((rebang / 'data' / 'meta.json').read_text(encoding='utf-8'))
+        media_b5 = rebang / 'media' / 'b5'
+        media_b5.mkdir(parents=True, exist_ok=True)
+
+        items = []
+        import_ids = []
+        for i in range(8):
+            blob = _make_valid_png_with_size(400 * 1024) + f'-unique-{i:02d}'.encode('ascii')
+            (media_b5 / f'img-{i}.png').write_bytes(blob)
+            item_id = f'b5-src:heavy-{i}'
+            import_ids.append(item_id)
+            items.append({
+                'id': item_id,
+                'kind': 'news',
+                'channel': 'tech-ai',
+                'source_id': 'b5-src',
+                'source_name': 'B5 Src',
+                'title': f'大图条目 {i}',
+                'summary': '摘要',
+                'body': '正文内容',
+                'blocks': [{'type': 'p', 'text': '正文内容'}, {'type': 'img', 'src': f'media/b5/img-{i}.png'}],
+                'url': f'https://example.test/b5/{i}',
+                'published_at': f'2026-12-23T12:0{i}:00+08:00',
+            })
+
+        page_path = rebang / 'data' / 'channel' / 'tech-ai' / 'page-1.json'
+        page = json.loads(page_path.read_text(encoding='utf-8'))
+        page['items'].extend(items)
+        page_path.write_text(json.dumps(page, ensure_ascii=False), encoding='utf-8')
+        idx_path = rebang / 'data' / 'id-index.json'
+        idx = json.loads(idx_path.read_text(encoding='utf-8'))
+        for it in items:
+            idx[it['id']] = 'channel/tech-ai/page-1.json'
+        idx_path.write_text(json.dumps(idx, ensure_ascii=False), encoding='utf-8')
+        self.assertEqual(meta['schema'], 'rebang.site-meta/1')
+
+        # 1. Batch import with db_cap = 1.5 MiB must stop strictly <= 1.5 MiB and keep accounting identity
+        db_cap = int(1.5 * 1024 * 1024)
+        h = _FavTestHarness(
+            self.tmp_dir / 'state_b5_cap',
+            site_root=site_dir,
+            site_prev_root=None,
+            db_cap_bytes=db_cap,
+            import_batch_size=4,
+        )
+        try:
+            _, cookie, _ = h.login()
+            st, _, rep = h.json_request(
+                'POST',
+                f'{API_PREFIX}/import/commit',
+                cookie=cookie,
+                body={'items': import_ids},
+            )
+            self.assertEqual(st, 507)
+            self.assertEqual(rep['error'], 'DISK_GUARD_ACTIVE')
+            self.assertTrue(rep['identity_ok'])
+            self.assertTrue(rep['partial_commit'])
+            self.assertGreater(rep['imported_total'], 0)
+            self.assertGreater(rep['deferred_disk_guard'], 0)
+            self.assertEqual(rep['imported_total'] + rep['deferred_disk_guard'], len(import_ids))
+            self.assertLessEqual(h.db_path.stat().st_size, db_cap)
+            first_imported = rep['imported_total']
+        finally:
+            h.close()
+
+        # Replay the exact same import after expanding db_cap: previously committed items skipped, rest imported!
+        h_resume = _FavTestHarness(
+            self.tmp_dir / 'state_b5_cap',
+            site_root=site_dir,
+            site_prev_root=None,
+            db_cap_bytes=20 * 1024 * 1024,
+            import_batch_size=4,
+        )
+        try:
+            _, cookie2, _ = h_resume.login()
+            st2, _, rep2 = h_resume.json_request(
+                'POST',
+                f'{API_PREFIX}/import/commit',
+                cookie=cookie2,
+                body={'items': import_ids},
+            )
+            self.assertEqual(st2, 200)
+            self.assertTrue(rep2['identity_ok'])
+            self.assertEqual(rep2['skipped_existing_active'], first_imported)
+            self.assertEqual(rep2['imported_total'], len(import_ids) - first_imported)
+            self.assertEqual(rep2['deferred_disk_guard'], 0)
+        finally:
+            h_resume.close()
+
+        # 2. Boundary: db_cap = current DB size + 1 byte -> single save MUST return 507 and NOT exceed cap!
+        h_one_byte = _FavTestHarness(
+            self.tmp_dir / 'state_b5_1byte',
+            site_root=site_dir,
+            site_prev_root=None,
+            db_cap_bytes=512 * 1024 * 1024,
+        )
+        try:
+            _, cookie3, _ = h_one_byte.login()
+            cur_size = h_one_byte.db_path.stat().st_size
+            # Tighten db_cap to cur_size + 1 byte
+            object.__setattr__(h_one_byte.app.db.config, 'db_cap_bytes', cur_size + 1)
+            st_1b, _, err_1b = h_one_byte.json_request(
+                'POST',
+                f'{API_PREFIX}/ops/save',
+                cookie=cookie3,
+                body={'op_id': 'op-1byte', 'item_type': 'news', 'item_id': 'b5-src:heavy-0'},
+            )
+            self.assertEqual(st_1b, 507)
+            self.assertEqual(err_1b['error'], 'DISK_GUARD_ACTIVE')
+            self.assertLessEqual(h_one_byte.db_path.stat().st_size, cur_size + 1)
+        finally:
+            h_one_byte.close()
+
+        # 3. Boundary: available disk space right on static_reserve_bytes line -> save returns 507
+        reserve = int(2.5 * 1024 * 1024 * 1024)
+        h_exact_res = _FavTestHarness(
+            self.tmp_dir / 'state_b5_res',
+            site_root=site_dir,
+            site_prev_root=None,
+            static_reserve_bytes=reserve,
+            free_bytes_fn=lambda _p: reserve,  # exact reserve line: 0 headroom
+        )
+        try:
+            _, cookie4, _ = h_exact_res.login()
+            st_r, _, err_r = h_exact_res.json_request(
+                'POST',
+                f'{API_PREFIX}/ops/save',
+                cookie=cookie4,
+                body={'op_id': 'op-res-line', 'item_type': 'news', 'item_id': 'mit-news-ai:s1-translated-long'},
+            )
+            self.assertEqual(st_r, 507)
+            self.assertEqual(err_r['reason'], 'insufficient_disk_reserve')
+
+            # Also check op_id conflict on different item & lone surrogate sanitization in import
+            object.__setattr__(h_exact_res.app.db.config, 'static_reserve_bytes', 0)
+            st_ok, _, _ = h_exact_res.json_request(
+                'POST', f'{API_PREFIX}/ops/save', cookie=cookie4,
+                body={'op_id': 'op-reuse-target', 'item_type': 'news', 'item_id': 'mit-news-ai:s1-translated-long'},
+            )
+            self.assertEqual(st_ok, 200)
+            st_conf, _, conf = h_exact_res.json_request(
+                'POST', f'{API_PREFIX}/ops/save', cookie=cookie4,
+                body={'op_id': 'op-reuse-target', 'item_type': 'news', 'item_id': 'github-blog:s1-merged-folded'},
+            )
+            self.assertEqual(st_conf, 409)
+            self.assertEqual(conf['error'], 'OP_ID_CONFLICT')
+
+            # Lone surrogate in import title does not crash with 500
+            st_surr, _, rep_surr = h_exact_res.json_request(
+                'POST',
+                f'{API_PREFIX}/import/commit',
+                cookie=cookie4,
+                raw_body=b'{"items":[{"id":"surr:1","title":"bad \\ud83d title"}]}',
+            )
+            self.assertEqual(st_surr, 200)
+            self.assertTrue(rep_surr['identity_ok'])
+            self.assertEqual(rep_surr['imported_legacy_card'], 1)
+        finally:
+            h_exact_res.close()
+
+    def test_b6_disk_guard_blocks_growth_only_allows_login_logout_revoke_trash_read_export(self) -> None:
+        # Seed a body_pending item from site_prev (ieee-spectrum:s3-body-refilled) that becomes full_body in site_live
+        b6_live = self.tmp_dir / 'b6_live'
+        shutil.copytree(FIXTURE_DIR / 'site_prev', b6_live)
+        avail = [10 * 1024 * 1024 * 1024]
+        h = _FavTestHarness(
+            self.tmp_dir / 'state_b6',
+            site_root=b6_live,
+            site_prev_root=None,
+            static_reserve_bytes=int(2.5 * 1024**3),
+            free_bytes_fn=lambda _p: avail[0],
+        )
+        try:
+            # Seed one normal item and one body_pending item while healthy
+            _, cookie0, _ = h.login()
+            st, _, pend = h.json_request(
+                'POST', f'{API_PREFIX}/ops/save', cookie=cookie0,
+                body={'op_id': 'op-b6-pend', 'item_type': 'news', 'item_id': 'ieee-spectrum:s3-body-refilled'},
+            )
+            self.assertEqual(st, 200)
+            self.assertEqual(pend['completeness'], 'body_pending')
+            # Swap live tree to site_live (now translated + has S1)
+            shutil.rmtree(b6_live)
+            shutil.copytree(FIXTURE_DIR / 'site_live', b6_live)
+            st, _, s1 = h.json_request(
+                'POST', f'{API_PREFIX}/ops/save', cookie=cookie0,
+                body={'op_id': 'op-b6-s1', 'item_type': 'news', 'item_id': 'mit-news-ai:s1-translated-long'},
+            )
+            self.assertEqual(st, 200)
+
+            # Now breach BOTH disk reserve (< 2.5 GiB) AND db_cap!
+            avail[0] = 512 * 1024 * 1024
+            object.__setattr__(h.app.db.config, 'db_cap_bytes', 1024)
+
+            # 1. Owner MUST still be able to log in freshly!
+            st_login, cookie, _ = h.login(device_label='emergency-recovery')
+            self.assertEqual(st_login, 200)
+
+            # 2. Reads MUST succeed
+            st_st, _, state_doc = h.json_request('GET', f'{API_PREFIX}/state', cookie=cookie)
+            self.assertEqual(st_st, 200)
+            self.assertEqual(len(state_doc['items']), 2)
+            st_det, _, _ = h.json_request('GET', f'{API_PREFIX}/items/{s1["favorite_id"]}', cookie=cookie)
+            self.assertEqual(st_det, 200)
+
+            # 3. Trash & Restore MUST succeed
+            st_tr, _, tr = h.json_request(
+                'POST', f'{API_PREFIX}/ops/trash', cookie=cookie,
+                body={'op_id': 'op-b6-trash', 'favorite_id': s1['favorite_id'], 'expected_rev': 1},
+            )
+            self.assertEqual(st_tr, 200)
+            self.assertEqual(tr['state'], 'trashed')
+            st_rs, _, rs = h.json_request(
+                'POST', f'{API_PREFIX}/ops/restore', cookie=cookie,
+                body={'op_id': 'op-b6-restore', 'favorite_id': s1['favorite_id'], 'expected_rev': 2},
+            )
+            self.assertEqual(st_rs, 200)
+            self.assertEqual(rs['state'], 'active')
+
+            # 4. Export ticket & ZIP download MUST succeed
+            st_tk, _, tk = h.json_request(
+                'POST', f'{API_PREFIX}/export/ticket', cookie=cookie, body={'password': TEST_PASSWORD}
+            )
+            self.assertEqual(st_tk, 200)
+            st_dl, _, zbytes = h.request('GET', tk['download_url'], cookie=cookie)
+            self.assertEqual(st_dl, 200)
+            with zipfile.ZipFile(io.BytesIO(zbytes), 'r') as zf:
+                self.assertIsNone(zf.testzip())
+
+            # 5. Growth writes (new save, import, refill) MUST return 507 DISK_GUARD_ACTIVE
+            st_new, _, e1 = h.json_request(
+                'POST', f'{API_PREFIX}/ops/save', cookie=cookie,
+                body={'op_id': 'op-b6-grow', 'item_type': 'news', 'item_id': 'github-blog:s1-merged-folded'},
+            )
+            self.assertEqual(st_new, 507)
+            self.assertEqual(e1['error'], 'DISK_GUARD_ACTIVE')
+
+            st_imp, _, e2 = h.json_request(
+                'POST', f'{API_PREFIX}/import/commit', cookie=cookie,
+                body={'items': ['github-blog:s1-merged-folded']},
+            )
+            self.assertEqual(st_imp, 507)
+            self.assertEqual(e2['error'], 'DISK_GUARD_ACTIVE')
+
+            st_refill, _, e3 = h.json_request(
+                'POST', f'{API_PREFIX}/ops/refill', cookie=cookie,
+                body={'op_id': 'op-b6-refill', 'favorite_id': pend['favorite_id'], 'expected_rev': pend['rev']},
+            )
+            self.assertEqual(st_refill, 507)
+            self.assertEqual(e3['error'], 'DISK_GUARD_ACTIVE')
+
+            # Idempotent re-save of already-active item returns 200 without growing DB
+            st_idem, _, idem = h.json_request(
+                'POST', f'{API_PREFIX}/ops/save', cookie=cookie,
+                body={'op_id': 'op-b6-idem', 'item_type': 'news', 'item_id': 'mit-news-ai:s1-translated-long'},
+            )
+            self.assertEqual(st_idem, 200)
+            self.assertTrue(idem['already_saved'])
+
+            # 6. Logout & revoke-all MUST succeed
+            st_lo, _, _ = h.json_request('POST', f'{API_PREFIX}/auth/logout', cookie=cookie, body={})
+            self.assertEqual(st_lo, 200)
+            st_rv, _, _ = h.json_request(
+                'POST', f'{API_PREFIX}/auth/revoke-all', cookie=cookie0, body={'password': TEST_PASSWORD}
+            )
+            self.assertEqual(st_rv, 200)
+        finally:
+            h.close()
+
+    def test_b7_streaming_zip_low_memory_mid_error_corrupt_and_nonblocking_writes(self) -> None:
+        import subprocess
+        import sys
+
+        from rebang.fav_server import export_zip
+
+        # 1. Subprocess memory ceiling test: 600 x 150 KB (~90 MiB DB; scales O(1) to 2000 x 100 KB)
+        script = """
+import json, sqlite3, tempfile, tracemalloc
+from pathlib import Path
+from rebang.fav_server.config import FavConfig
+from rebang.fav_server.db import FavDatabase
+from rebang.fav_server.export_zip import stream_export_zip
+
+class NullSink:
+    def __init__(self): self.total = 0
+    def write(self, b): self.total += len(b); return len(b)
+    def flush(self): pass
+
+with tempfile.TemporaryDirectory() as d:
+    p = Path(d) / 'big.sqlite3'
+    cfg = FavConfig(db_path=p, auth_path=Path(d) / 'o.json', site_root=Path(d), enforce_permissions=False)
+    db = FavDatabase(cfg)
+    db.init_db()
+    body_100k = '甲乙丙丁' * 12500  # ~150 KB UTF-8 bytes
+    payload_str = json.dumps({'schema': 'rebang.fav-snapshot/1', 'title': 'T', 'summary': 'S', 'body': body_100k, 'blocks': []}, ensure_ascii=False)
+    with db.write_transaction(check_disk_guard=False) as conn:
+        for i in range(600):
+            fid = f'fav_{i:024x}'
+            sid = f'snap_{i:024x}'
+            conn.execute(
+                "INSERT INTO favorites VALUES (?, 'news', ?, '', 'active', 1, '2026-12-23T00:00:00Z', 'exact', '2026-12-23T00:00:00Z', NULL, NULL)",
+                (fid, f'src:{i}'),
+            )
+            conn.execute(
+                "INSERT INTO snapshots VALUES (?, ?, 1, 1, 'site_live', 'full_body', 'not_applicable', 0, 0, NULL, NULL, '2026-12-23T00:00:00Z', 'Title', 'src', 'Src', '', '', '', '', '', ?)",
+                (sid, fid, payload_str),
+            )
+    del body_100k, payload_str
+    tracemalloc.start()
+    sink = NullSink()
+    written = stream_export_zip(db, sink, now_ts=1798000000.0)
+    cur, peak = tracemalloc.get_traced_memory()
+    tracemalloc.stop()
+    print(json.dumps({'written': written, 'peak_bytes': peak, 'db_bytes': p.stat().st_size}))
+"""
+        proc = subprocess.run(
+            [sys.executable, '-c', script],
+            cwd=str(ROOT),
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=60,
+        )
+        metrics = json.loads(proc.stdout.strip())
+        # Peak Python heap during export of ~90 MiB DB must stay well under 32 MiB (O(1) streaming!)
+        self.assertGreater(metrics['db_bytes'], 40 * 1024 * 1024)
+        self.assertLess(metrics['peak_bytes'], 32 * 1024 * 1024, f'streaming export peak too high: {metrics}')
+
+        # 2. Mid-stream exception MUST NOT emit a valid truncated ZIP archive
+        h = _FavTestHarness(self.tmp_dir / 'state_b7')
+        try:
+            _, cookie, _ = h.login()
+            st, _, _ = h.json_request(
+                'POST', f'{API_PREFIX}/ops/save', cookie=cookie,
+                body={'op_id': 'op-b7-1', 'item_type': 'news', 'item_id': 'mit-news-ai:s1-translated-long'},
+            )
+            self.assertEqual(st, 200)
+
+            orig_render = export_zip.render_favorite_markdown
+
+            def exploding_render(_item, _media):
+                raise RuntimeError('simulated mid-export OOM')
+
+            export_zip.render_favorite_markdown = exploding_render
+            buf = io.BytesIO()
+            try:
+                with self.assertRaises(RuntimeError):
+                    export_zip.stream_export_zip(h.app.db, buf, now_ts=h.clock())
+            finally:
+                export_zip.render_favorite_markdown = orig_render
+
+            with self.assertRaises(zipfile.BadZipFile), zipfile.ZipFile(io.BytesIO(buf.getvalue()), 'r') as zf:
+                zf.testzip()
+
+            # 3. Slow client download must NOT block concurrent POST /ops/save, and 2nd export gets 429
+            entered = threading.Event()
+            release = threading.Event()
+            orig_stream = export_zip.stream_export_zip
+
+            def slow_stream(db, target, *, now_ts):
+                entered.set()
+                release.wait(timeout=5.0)
+                return orig_stream(db, target, now_ts=now_ts)
+
+            from rebang.fav_server import http_app
+            http_app.stream_export_zip = slow_stream  # type: ignore[attr-defined]
+            try:
+                _, _, tk1 = h.json_request(
+                    'POST', f'{API_PREFIX}/export/ticket', cookie=cookie, body={'password': TEST_PASSWORD}
+                )
+                _, _, tk2 = h.json_request(
+                    'POST', f'{API_PREFIX}/export/ticket', cookie=cookie, body={'password': TEST_PASSWORD}
+                )
+                dl_result: list[int] = []
+
+                def run_dl() -> None:
+                    code, _, _ = h.request('GET', tk1['download_url'], cookie=cookie)
+                    dl_result.append(code)
+
+                t = threading.Thread(target=run_dl)
+                t.start()
+                self.assertTrue(entered.wait(timeout=5.0))
+
+                # Concurrent second export gets 429 EXPORT_IN_PROGRESS
+                st_busy, _, busy_doc = h.json_request('GET', tk2['download_url'], cookie=cookie)
+                self.assertEqual(st_busy, 429)
+                self.assertEqual(busy_doc['error'], 'EXPORT_IN_PROGRESS')
+
+                # Concurrent POST /ops/save succeeds immediately while export is paused!
+                st_save, _, _ = h.json_request(
+                    'POST', f'{API_PREFIX}/ops/save', cookie=cookie,
+                    body={'op_id': 'op-b7-concurrent', 'item_type': 'news', 'item_id': 'github-blog:s1-merged-folded'},
+                )
+                self.assertEqual(st_save, 200)
+
+                release.set()
+                t.join(timeout=5.0)
+                self.assertEqual(dl_result, [200])
+            finally:
+                http_app.stream_export_zip = orig_stream  # type: ignore[attr-defined]
+        finally:
+            h.close()
+
+    def test_b8_markdown_export_escapes_all_injection_vectors(self) -> None:
+        import re
+
+        from rebang.fav_server.export_zip import render_favorite_markdown
+
+        hostile_item = {
+            'favorite_id': 'fav_000000000000000000000099',
+            'item_id': 'evil:md-inject',
+            'item_type': 'news',
+            'state': 'active',
+            'completeness': 'full_body',
+            'capture_source': 'site_live',
+            'orig_status': 'saved',
+            'source_name': '[src](javascript:alert(0))',
+            'canonical_url': 'https://example.test/path_(a)_[b]',
+            'title': '标题\n![t](https://evil.test/pixel?x=1) # Fake',
+            'payload': {
+                'summary': '摘要 [点我](javascript:alert(1)) <https://evil.test/auto>',
+                'blocks': [
+                    {'type': 'p', 'text': '正文 ![img](https://evil.test/p.png) [x](javascript:alert(2))'},
+                    {'type': 'h', 'text': '子标题\n[h](javascript:alert(3))'},
+                    {'type': 'quote', 'text': '引用 ![q](https://evil.test/q.png)'},
+                    {'type': 'ul', 'items': ['列表 [li](javascript:alert(4))\n![li](https://evil.test/li.png)']},
+                    {'type': 'ol', 'items': ['序号 [ol](javascript:alert(5))']},
+                    {'type': 'pre', 'text': '```\n[breakout](javascript:alert(6))\n```'},
+                    {'type': 'img', 'media_ord': 0, 'alt': '图注](https://evil.test/alt.png)![x'},
+                ],
+                'quote': {'text': '外层引用 [qt](javascript:alert(7))'},
+                'orig': {
+                    'title': 'Orig ![ot](https://evil.test/ot.png)',
+                    'summary': 'OrigSum [os](javascript:alert(8))',
+                    'body': 'OrigBody ![ob](https://evil.test/ob.png) [ob2](javascript:alert(9))',
+                    'texts': ['OrigText [tx](javascript:alert(10))'],
+                },
+            },
+        }
+        media_entries = [
+            {
+                'ord': 0,
+                'role': 'block',
+                'export_path': 'media/abc123.png',
+                'caption': 'cap](https://evil.test/c.png)',
+                'orig_safe_url': '',
+                'status': 'saved',
+            },
+            {
+                'ord': 1,
+                'role': 'blogger_media',
+                'export_path': '',
+                'caption': 'remote![r](https://evil.test/r.png)',
+                'orig_safe_url': 'https://example.test/ok_(1).jpg',
+                'status': 'remote_not_fetched',
+            },
+        ]
+        md = render_favorite_markdown(hostile_item, media_entries)
+
+        # Title must be strictly single-line (first line starts with '# ', second line is blank)
+        md_lines = md.splitlines()
+        self.assertTrue(md_lines[0].startswith('# '))
+        self.assertEqual(md_lines[1], '')
+
+        # Strip fenced code blocks (4+ backticks) before checking active Markdown links/images
+        md_no_code = re.sub(r'````text\n.*?\n````', '', md, flags=re.DOTALL)
+
+        # ZERO unescaped Markdown image syntax pointing outside ../media/
+        unescaped_imgs = re.findall(r'(?<!\\)!\[(?:\\.|[^\]\\])*\]\(([^)]+)\)', md_no_code)
+        self.assertEqual(unescaped_imgs, ['../media/abc123.png'])
+
+        # ZERO unescaped Markdown inline links [text](url)
+        unescaped_links = re.findall(r'(?<![\\!])\[(?:\\.|[^\]\\])*\]\(([^)]+)\)', md_no_code)
+        self.assertEqual(unescaped_links, [])
+
+        # ZERO javascript: or evil.test autolinks <...>
+        autolinks = re.findall(r'<([^>\s]+)>', md_no_code)
+        self.assertEqual(
+            autolinks,
+            ['https://example.test/path_%28a%29_%5Bb%5D', 'https://example.test/ok_%281%29.jpg'],
+        )
+        # Ensure URL with '>' is rejected by sanitize_http_url as well
+        self.assertEqual(sanitize_http_url('https://a.test/>[z](javascript:alert(2))'), '')
+
+    def test_b9_all_methods_and_error_responses_include_security_headers_and_json(self) -> None:
+        h = _FavTestHarness(self.tmp_dir / 'state_b9')
+        try:
+            # Standard unsupported/disallowed methods: HEAD, OPTIONS, TRACE, FOOBAR
+            for method, expected_code in (('HEAD', 405), ('OPTIONS', 405), ('TRACE', 405), ('FOOBAR', 501)):
+                with self.subTest(method=method):
+                    st, hdrs, body = h.request(method, f'{API_PREFIX}/state')
+                    self.assertEqual(st, expected_code)
+                    _assert_security_headers(self, hdrs)
+                    self.assertTrue(hdrs.get('content-type', '').startswith('application/json'))
+                    if method == 'HEAD':
+                        self.assertEqual(body, b'')
+                    else:
+                        doc = json.loads(body.decode('utf-8'))
+                        self.assertIn('error', doc)
+
+            # Raw malformed request line (400) and oversized URI (414) must ALSO carry all 5 security headers + JSON
+            for label, raw_req, expected_status in (
+                ('malformed_400', b'NOT_A_VALID_HTTP_LINE\r\n\r\n', 400),
+                ('oversized_414', b'GET /' + (b'a' * 70000) + b' HTTP/1.0\r\n\r\n', 414),
+            ):
+                with self.subTest(label=label):
+                    sock = socket.create_connection(('127.0.0.1', h.port), timeout=5.0)
+                    try:
+                        sock.sendall(raw_req)
+                        chunks = []
+                        while True:
+                            chunk = sock.recv(4096)
+                            if not chunk:
+                                break
+                            chunks.append(chunk)
+                        raw_resp = b''.join(chunks)
+                    finally:
+                        sock.close()
+                    head_raw, _, body_raw = raw_resp.partition(b'\r\n\r\n')
+                    head_lines = head_raw.decode('iso-8859-1').split('\r\n')
+                    self.assertIn(f' {expected_status} ', head_lines[0])
+                    hdr_map = {}
+                    for line in head_lines[1:]:
+                        k, _, v = line.partition(':')
+                        hdr_map[k.strip().lower()] = v.strip()
+                    _assert_security_headers(self, hdr_map)
+                    self.assertTrue(hdr_map.get('content-type', '').startswith('application/json'))
+                    doc = json.loads(body_raw.decode('utf-8'))
+                    self.assertEqual(doc['error'], f'HTTP_{expected_status}')
+        finally:
+            h.close()
 
 
 if __name__ == '__main__':

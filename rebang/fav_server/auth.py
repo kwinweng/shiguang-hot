@@ -10,12 +10,14 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import ipaddress
 import json
 import os
 import secrets
 import sqlite3
 import stat
 import threading
+import time
 from collections import deque
 from dataclasses import dataclass
 from pathlib import Path
@@ -184,8 +186,25 @@ def hash_session_token(token: str) -> str:
     return hashlib.sha256(token.encode('ascii')).hexdigest()
 
 
+def normalize_rate_limit_ip(raw_ip: str) -> str:
+    """Normalize IPv4 addresses as exact host and IPv6 addresses to their /64 prefix (B4)."""
+    text = (raw_ip or '').strip()
+    try:
+        addr = ipaddress.ip_address(text)
+    except ValueError:
+        return text or 'unknown'
+    if isinstance(addr, ipaddress.IPv6Address):
+        if addr.ipv4_mapped is not None:
+            return str(addr.ipv4_mapped)
+        return str(ipaddress.IPv6Network((addr, 64), strict=False))
+    return str(addr)
+
+
 class AuthRateLimiter:
-    """Bounded in-memory sliding-window IP + global failure limiter (K7)."""
+    """Bounded in-memory sliding-window per-IP hard limiter + global soft backoff tracker (K7/B4).
+
+    Never hard-rejects a clean IP because other IPs failed: eliminates account-level self-lockout.
+    """
 
     def __init__(self, *, window_seconds: int, per_ip_limit: int, global_limit: int, max_ips: int) -> None:
         self.window_seconds = window_seconds
@@ -209,25 +228,68 @@ class AuthRateLimiter:
         for ip in expired_ips:
             del self._by_ip[ip]
 
-    def is_limited(self, ip: str, now: float) -> bool:
+    def is_ip_limited(self, ip: str, now: float) -> bool:
+        key = normalize_rate_limit_ip(ip)
         with self._lock:
             self._prune_locked(now)
-            if len(self._global) >= self.global_limit:
-                return True
-            times = self._by_ip.get(ip)
+            times = self._by_ip.get(key)
             return bool(times and len(times) >= self.per_ip_limit)
 
+    def is_global_elevated(self, now: float) -> bool:
+        with self._lock:
+            self._prune_locked(now)
+            return len(self._global) >= self.global_limit
+
     def record_failure(self, ip: str, now: float) -> None:
+        key = normalize_rate_limit_ip(ip)
         with self._lock:
             self._prune_locked(now)
             self._global.append(now)
-            if ip not in self._by_ip:
+            if key not in self._by_ip:
                 if len(self._by_ip) >= self.max_ips:
                     # Evict oldest-activity IP to keep RAM bounded
                     oldest_ip = min(self._by_ip.items(), key=lambda kv: kv[1][-1])[0]
                     del self._by_ip[oldest_ip]
-                self._by_ip[ip] = deque()
-            self._by_ip[ip].append(now)
+                self._by_ip[key] = deque()
+            self._by_ip[key].append(now)
+
+
+class SessionRateLimiter:
+    """Per-session sliding-window failure limiter for authenticated re-auth endpoints (B4)."""
+
+    def __init__(self, *, window_seconds: int, per_session_limit: int, max_sessions: int = 256) -> None:
+        self.window_seconds = window_seconds
+        self.per_session_limit = per_session_limit
+        self.max_sessions = max_sessions
+        self._lock = threading.Lock()
+        self._by_session: dict[str, deque[float]] = {}
+
+    def _prune_locked(self, now: float) -> None:
+        cutoff = now - self.window_seconds
+        expired: list[str] = []
+        for sid, times in self._by_session.items():
+            while times and times[0] <= cutoff:
+                times.popleft()
+            if not times:
+                expired.append(sid)
+        for sid in expired:
+            del self._by_session[sid]
+
+    def is_limited(self, session_sha256: str, now: float) -> bool:
+        with self._lock:
+            self._prune_locked(now)
+            times = self._by_session.get(session_sha256)
+            return bool(times and len(times) >= self.per_session_limit)
+
+    def record_failure(self, session_sha256: str, now: float) -> None:
+        with self._lock:
+            self._prune_locked(now)
+            if session_sha256 not in self._by_session:
+                if len(self._by_session) >= self.max_sessions:
+                    oldest = min(self._by_session.items(), key=lambda kv: kv[1][-1])[0]
+                    del self._by_session[oldest]
+                self._by_session[session_sha256] = deque()
+            self._by_session[session_sha256].append(now)
 
 
 @dataclass(frozen=True)
@@ -297,17 +359,34 @@ class AuthManager:
             global_limit=config.rate_limit_global,
             max_ips=config.rate_max_tracked_ips,
         )
+        self.session_rate_limiter = SessionRateLimiter(
+            window_seconds=config.rate_window_seconds,
+            per_session_limit=config.rate_limit_per_session,
+        )
+        self._auth_concurrency = threading.BoundedSemaphore(config.max_auth_concurrency)
         self.export_tickets = ExportTicketStore(ttl_seconds=config.export_ticket_ttl_seconds)
 
-    def verify_owner_password(self, password: str) -> bool:
-        stored = read_owner_hash(self.config.auth_path, enforce_permissions=self.config.enforce_permissions)
-        return verify_password_hash(password, stored, fallback_iterations=self.config.pbkdf2_iterations)
+    def verify_owner_password(self, password: str, *, apply_global_backoff: bool = False) -> bool:
+        with self._auth_concurrency:
+            if apply_global_backoff and self.rate_limiter.is_global_elevated(self.config.now_fn()):
+                delay = self.config.global_backoff_seconds
+                if delay > 0:
+                    time.sleep(delay)
+            stored = read_owner_hash(self.config.auth_path, enforce_permissions=self.config.enforce_permissions)
+            return verify_password_hash(password, stored, fallback_iterations=self.config.pbkdf2_iterations)
 
     def check_rate_limit(self, client_ip: str) -> bool:
-        return self.rate_limiter.is_limited(client_ip, self.config.now_fn())
+        """Per-IP hard limit only (B4: never locks out a clean IP due to other IPs' failures)."""
+        return self.rate_limiter.is_ip_limited(client_ip, self.config.now_fn())
 
     def record_auth_failure(self, client_ip: str) -> None:
         self.rate_limiter.record_failure(client_ip, self.config.now_fn())
+
+    def check_session_rate_limit(self, session_sha256: str) -> bool:
+        return self.session_rate_limiter.is_limited(session_sha256, self.config.now_fn())
+
+    def record_session_auth_failure(self, session_sha256: str) -> None:
+        self.session_rate_limiter.record_failure(session_sha256, self.config.now_fn())
 
     def format_cookie(self, token: str, *, clear: bool = False) -> str:
         name = self.config.cookie_name
@@ -327,7 +406,14 @@ class AuthManager:
         token_hash = hash_session_token(token)
         old_hash = hash_session_token(replace_token) if _is_valid_token_format(replace_token) else None
 
-        with self.db.write_transaction(check_disk_guard=True) as conn:
+        # B6: login session creation is exempt from db_cap / 2.5 GiB disk reserve guard
+        # so the owner can always sign in, manage trash, and export data when full.
+        with self.db.write_transaction(check_disk_guard=False) as conn:
+            # Opportunistically prune already-revoked or expired sessions to keep table tiny
+            conn.execute(
+                'DELETE FROM sessions WHERE revoked_at IS NOT NULL OR idle_exp_at <= ? OR abs_exp_at <= ?',
+                (now_iso, now_iso),
+            )
             if old_hash is not None:
                 conn.execute(
                     'UPDATE sessions SET revoked_at = ? WHERE token_sha256 = ? AND revoked_at IS NULL',

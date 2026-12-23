@@ -93,11 +93,14 @@ class _RebangTreeHandle:
     def __init__(self, tree_root: Path) -> None:
         self.tree_root = Path(tree_root)
         self.rebang_fd: int | None = None
+        self._rebang_stat_id: tuple[int, int] | None = None
 
     def __enter__(self) -> _RebangTreeHandle:
         tree_fd = os.open(self.tree_root, _ROOT_DIR_FLAGS)
         try:
             self.rebang_fd = os.open('rebang', _DIR_FLAGS, dir_fd=tree_fd)
+            st = os.fstat(self.rebang_fd)
+            self._rebang_stat_id = (st.st_dev, st.st_ino)
         finally:
             os.close(tree_fd)
         return self
@@ -106,6 +109,51 @@ class _RebangTreeHandle:
         if self.rebang_fd is not None:
             os.close(self.rebang_fd)
             self.rebang_fd = None
+        self._rebang_stat_id = None
+
+    def verify_tree_intact(self) -> bool:
+        """Confirm <tree_root>/rebang still points to the same inode and meta/id-index still exist.
+
+        Guards against concurrent shutil.rmtree(previous) + os.rename(stage, previous) in news-sync.sh
+        so a mid-deletion read never commits a half-captured snapshot (B2 / M10).
+        """
+        if self.rebang_fd is None or self._rebang_stat_id is None:
+            return False
+        # 1. Confirm tree_root/rebang still resolves to the exact same (st_dev, st_ino)
+        try:
+            tree_fd = os.open(self.tree_root, _ROOT_DIR_FLAGS)
+        except OSError:
+            return False
+        try:
+            try:
+                fresh_fd = os.open('rebang', _DIR_FLAGS, dir_fd=tree_fd)
+            except OSError:
+                return False
+            try:
+                fresh_st = os.fstat(fresh_fd)
+                if (fresh_st.st_dev, fresh_st.st_ino) != self._rebang_stat_id:
+                    return False
+            finally:
+                os.close(fresh_fd)
+        finally:
+            os.close(tree_fd)
+
+        # 2. Confirm key manifest files still exist under the anchored rebang_fd
+        try:
+            data_fd = os.open('data', _DIR_FLAGS, dir_fd=self.rebang_fd)
+        except OSError:
+            return False
+        try:
+            for fname in ('meta.json', 'id-index.json'):
+                try:
+                    st = os.stat(fname, dir_fd=data_fd, follow_symlinks=False)
+                except OSError:
+                    return False
+                if not stat.S_ISREG(st.st_mode):
+                    return False
+        finally:
+            os.close(data_fd)
+        return True
 
     def read_file_segments(self, segments: tuple[str, ...], *, max_bytes: int) -> bytes | None:
         """Open and read a regular file relative to rebang_fd using per-segment O_NOFOLLOW.
@@ -244,12 +292,20 @@ def _is_plain_orig_doc(doc: object, item_id: str) -> bool:
         return False
     if doc.get('v') != 1 or doc.get('id') != item_id:
         return False
-    for key in ('title', 'summary'):
-        val = doc.get(key)
-        if val is not None and not isinstance(val, str):
+    has_content = False
+    for key in ('title', 'summary', 'body'):
+        if key in doc and doc[key] is not None:
+            if not isinstance(doc[key], str):
+                return False
+            if doc[key].strip():
+                has_content = True
+    if 'texts' in doc and doc['texts'] is not None:
+        texts = doc['texts']
+        if not isinstance(texts, list) or not all(isinstance(t, str) for t in texts):
             return False
-    texts = doc.get('texts')
-    return not (texts is not None and (not isinstance(texts, list) or not all(isinstance(t, str) for t in texts)))
+        if any(t.strip() for t in texts):
+            has_content = True
+    return has_content
 
 
 def _load_verified_orig(handle: _RebangTreeHandle, item_id: str, orig_ref: str) -> dict[str, object] | None:
@@ -260,6 +316,9 @@ def _load_verified_orig(handle: _RebangTreeHandle, item_id: str, orig_ref: str) 
     except (ValueError, OverflowError, UnicodeDecodeError, json.JSONDecodeError):
         return None
     if loaded is None:
+        # B2: distinguish genuinely missing orig file from concurrent tree deletion/swap
+        if not handle.verify_tree_intact():
+            raise _TransientTreeError('site tree removed or swapped before orig read')
         return None
     raw_text, doc = loaded
     expected = hashlib.sha256(f'{item_id}\0{raw_text}'.encode()).hexdigest()[:32]
@@ -268,13 +327,19 @@ def _load_verified_orig(handle: _RebangTreeHandle, item_id: str, orig_ref: str) 
     if not _is_plain_orig_doc(doc, item_id):
         return None
     assert isinstance(doc, dict)
-    return {
+    result: dict[str, object] = {
         'v': 1,
         'id': item_id,
-        'title': doc.get('title') or '',
-        'summary': doc.get('summary') or '',
-        'texts': list(doc.get('texts') or []),
     }
+    if isinstance(doc.get('title'), str):
+        result['title'] = doc['title']
+    if isinstance(doc.get('summary'), str):
+        result['summary'] = doc['summary']
+    if isinstance(doc.get('body'), str):
+        result['body'] = doc['body']
+    if isinstance(doc.get('texts'), list):
+        result['texts'] = list(doc['texts'])
+    return result
 
 
 def _collect_media_candidates(item: dict[str, object]) -> list[tuple[str, int | None, str, str]]:
@@ -316,10 +381,26 @@ def _collect_media_candidates(item: dict[str, object]) -> list[tuple[str, int | 
                 mtype = entry.get('type')
                 if mtype == 'image':
                     _add('blogger_media', None, entry.get('url'), entry.get('alt') or '')
+                elif mtype == 'gif':
+                    _add('blogger_media', None, entry.get('preview_url') or entry.get('url'), entry.get('alt') or '')
                 elif mtype in ('youtube', 'video') and entry.get('preview_url'):
                     _add('blogger_media', None, entry.get('preview_url'), entry.get('alt') or '')
 
-    # 2. Cover image (deduplicated against body images)
+    # 1c. Telegram album media (item.tg.media — B3)
+    tg = item.get('tg') if isinstance(item.get('tg'), dict) else None
+    if tg is not None:
+        tg_media = tg.get('media')
+        if isinstance(tg_media, list):
+            for entry in tg_media:
+                if not isinstance(entry, dict):
+                    continue
+                mtype = entry.get('type')
+                if mtype == 'image':
+                    _add('blogger_media', None, entry.get('url'), entry.get('alt') or '')
+                elif mtype == 'video' and entry.get('preview_url'):
+                    _add('blogger_media', None, entry.get('preview_url'), entry.get('alt') or '')
+
+    # 2. Cover image (deduplicated against body/blogger/tg media by exact URL/path)
     cover = item.get('image')
     if isinstance(cover, dict) and cover.get('url'):
         _add('cover', None, cover.get('url'), '')
@@ -418,6 +499,9 @@ def _capture_media(
             continue
 
         if raw_bytes is None:
+            # B2: verify the tree was not deleted/swapped mid-read before marking missing_in_site
+            if not handle.verify_tree_intact():
+                raise _TransientTreeError('site tree removed or swapped during media capture')
             refs.append(CapturedMediaRef(
                 ord=ord_idx,
                 role=role,
@@ -802,6 +886,8 @@ class SiteReader:
 
                 idx_loaded = handle.read_json_segments(('data', 'id-index.json'))
                 if idx_loaded is None:
+                    if not handle.verify_tree_intact():
+                        raise _TransientTreeError('site tree mutated before id-index read')
                     return None
                 _, id_index = idx_loaded
                 if not isinstance(id_index, dict):
@@ -818,6 +904,8 @@ class SiteReader:
                 else:
                     page_loaded = handle.read_json_segments(target_segs)
                     if page_loaded is None:
+                        if not handle.verify_tree_intact():
+                            raise _TransientTreeError('site tree mutated before page read')
                         return None
                     _, page = page_loaded
                     if not isinstance(page, dict):
@@ -840,8 +928,10 @@ class SiteReader:
                             break
 
                 if found is None:
+                    if not handle.verify_tree_intact():
+                        raise _TransientTreeError('site tree mutated before item resolution')
                     return None
-                return _build_snapshot_from_item(
+                snap = _build_snapshot_from_item(
                     handle,
                     found,
                     meta,
@@ -849,6 +939,10 @@ class SiteReader:
                     max_media_total_bytes=self.config.max_media_total_bytes,
                     now_iso=now_iso,
                 )
+                # B2: final integrity check ensures tree was intact through the entire capture
+                if not handle.verify_tree_intact():
+                    raise _TransientTreeError('site tree mutated during snapshot capture')
+                return snap
         except FileNotFoundError:
             return None
         except OSError as exc:
@@ -973,6 +1067,9 @@ class SiteReader:
                         'generated_at': generated_at,
                     },
                 }
+
+                if not handle.verify_tree_intact():
+                    raise _TransientTreeError('site tree mutated during hotsearch capture')
 
                 return CapturedSnapshot(
                     item_type='hot',

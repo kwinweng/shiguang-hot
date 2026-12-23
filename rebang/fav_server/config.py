@@ -34,14 +34,21 @@ MAX_SAVE_BODY_BYTES = 512 * 1024
 MAX_JSON_BODY_BYTES = 64 * 1024
 MAX_SITE_JSON_BYTES = 16 * 1024 * 1024
 
-# Password hashing & rate limiting (K7: IP + global, no account-level self-lockout)
+# Password hashing & rate limiting (K7/B4: per-IP hard limit, global concurrency/backoff only, per-session re-auth limit)
 DEFAULT_PBKDF2_ITERATIONS = 310_000
 MIN_PASSWORD_LENGTH = 8
 MAX_PASSWORD_LENGTH = 256
 DEFAULT_RATE_WINDOW_SECONDS = 900
 DEFAULT_RATE_LIMIT_PER_IP = 10
 DEFAULT_RATE_LIMIT_GLOBAL = 60
+DEFAULT_RATE_LIMIT_PER_SESSION = 10
 DEFAULT_RATE_MAX_TRACKED_IPS = 4096
+DEFAULT_MAX_AUTH_CONCURRENCY = 4
+DEFAULT_GLOBAL_BACKOFF_SECONDS = 0.25
+
+# Chunked import bounds (B5)
+DEFAULT_IMPORT_BATCH_SIZE = 10
+DEFAULT_IMPORT_BATCH_MAX_BYTES = 4 * 1024 * 1024
 
 # Concurrency cap for 957 MiB RAM DO host
 DEFAULT_MAX_CONCURRENT_REQUESTS = 16
@@ -71,7 +78,12 @@ class FavConfig:
     rate_window_seconds: int = DEFAULT_RATE_WINDOW_SECONDS
     rate_limit_per_ip: int = DEFAULT_RATE_LIMIT_PER_IP
     rate_limit_global: int = DEFAULT_RATE_LIMIT_GLOBAL
+    rate_limit_per_session: int = DEFAULT_RATE_LIMIT_PER_SESSION
     rate_max_tracked_ips: int = DEFAULT_RATE_MAX_TRACKED_IPS
+    max_auth_concurrency: int = DEFAULT_MAX_AUTH_CONCURRENCY
+    global_backoff_seconds: float = DEFAULT_GLOBAL_BACKOFF_SECONDS
+    import_batch_size: int = DEFAULT_IMPORT_BATCH_SIZE
+    import_batch_max_bytes: int = DEFAULT_IMPORT_BATCH_MAX_BYTES
     enforce_permissions: bool = True
     trust_real_ip_header: bool = True
     max_concurrent_requests: int = DEFAULT_MAX_CONCURRENT_REQUESTS

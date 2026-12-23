@@ -57,6 +57,7 @@ class FavApplication:
         self.service = FavService(config, self.db, self.auth, self.site_reader)
         self.log_stream = log_stream if log_stream is not None else sys.stderr
         self._concurrency = threading.BoundedSemaphore(config.max_concurrent_requests)
+        self._export_lock = threading.Lock()
 
     def startup_check(self) -> None:
         self.db.init_db()
@@ -64,17 +65,35 @@ class FavApplication:
             verify_private_storage_permissions(self.config.db_path, self.config.auth_path)
 
 
+_KNOWN_EXACT_ROUTES = frozenset((
+    '/auth/status',
+    '/auth/login',
+    '/auth/logout',
+    '/auth/revoke-all',
+    '/state',
+    '/ops/save',
+    '/ops/refill',
+    '/ops/trash',
+    '/ops/restore',
+    '/items',
+    '/import/commit',
+    '/export/ticket',
+))
+
+
 def _sanitize_route_for_log(path: str) -> str:
     if not path.startswith(API_PREFIX):
         return '/<other>'
     sub = path[len(API_PREFIX):]
+    if sub in _KNOWN_EXACT_ROUTES:
+        return API_PREFIX + sub
     if sub.startswith('/items/') and len(sub) > len('/items/'):
         return API_PREFIX + '/items/<id>'
     if sub.startswith('/media/') and len(sub) > len('/media/'):
         return API_PREFIX + '/media/<sha256>'
     if sub.startswith('/export/download/') and len(sub) > len('/export/download/'):
         return API_PREFIX + '/export/download/<ticket>'
-    return API_PREFIX + sub
+    return API_PREFIX + '/<unknown>'
 
 
 def _parse_cookie(cookie_header: str | None, name: str) -> str | None:
@@ -149,6 +168,28 @@ class FavRequestHandler(BaseHTTPRequestHandler):
 
     def _authenticate(self, *, touch: bool = True) -> SessionInfo | None:
         return self.app.auth.authenticate_token(self._cookie_token(), touch=touch)
+
+    def send_error(self, code: int, message: str | None = None, explain: str | None = None) -> None:
+        """Override stdlib HTML error response so ALL error codes (400/414/501/etc.) carry security headers + JSON (B9)."""
+        del explain
+        short_msg = message or self.responses.get(code, ('Error',))[0]
+        payload = {'error': f'HTTP_{code}', 'message': str(short_msg)}
+        raw = json.dumps(payload, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+        try:
+            # Ensure malformed requests (where stdlib left request_version='HTTP/0.9') still emit full HTTP headers
+            if getattr(self, 'request_version', 'HTTP/0.9') == 'HTTP/0.9':
+                self.request_version = self.protocol_version
+            self.send_response(code, short_msg)
+            self._send_security_headers()
+            self.send_header('Content-Type', 'application/json; charset=utf-8')
+            self.send_header('Content-Length', str(len(raw)))
+            self.send_header('Connection', 'close')
+            self.end_headers()
+            if getattr(self, 'command', '') != 'HEAD' and code >= 200 and code not in (204, 205, 304):
+                self.wfile.write(raw)
+        except OSError:
+            pass
+        self.close_connection = True
 
     def _send_security_headers(self) -> None:
         for k, v in SECURITY_HEADERS:
@@ -238,10 +279,22 @@ class FavRequestHandler(BaseHTTPRequestHandler):
                 status = self._handle_post(path)
             else:
                 status = self._send_json(405, {'error': 'METHOD_NOT_ALLOWED', 'message': 'method not allowed'})
-        except Exception:
+        except Exception as exc:
+            # Log only exception class name (never payload, cookies, or content)
+            try:
+                self.app.log_stream.write(f'ERROR {method} {_sanitize_route_for_log(path)} {type(exc).__name__}\n')
+                self.app.log_stream.flush()
+            except OSError:
+                pass
             if not self._headers_sent:
                 status = self._send_json(500, {'error': 'INTERNAL_ERROR', 'message': 'internal server error'})
             else:
+                # B7: mid-stream failure (e.g. ZIP export) — abort connection immediately
+                self.close_connection = True
+                try:
+                    self.connection.close()
+                except OSError:
+                    pass
                 status = 500
         finally:
             self.app._concurrency.release()
@@ -252,6 +305,15 @@ class FavRequestHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         self._dispatch_with_limit('POST')
+
+    def do_HEAD(self) -> None:
+        self._dispatch_with_limit('HEAD')
+
+    def do_OPTIONS(self) -> None:
+        self._dispatch_with_limit('OPTIONS')
+
+    def do_TRACE(self) -> None:
+        self._dispatch_with_limit('TRACE')
 
     def do_PUT(self) -> None:
         self._dispatch_with_limit('PUT')
@@ -323,17 +385,23 @@ class FavRequestHandler(BaseHTTPRequestHandler):
             ticket = sub[len('/export/download/'):]
             if '/' in ticket or not ticket:
                 return self._send_json(404, {'error': 'NOT_FOUND', 'message': 'not found'})
-            if not self.app.auth.consume_export_ticket(ticket, session):
-                return self._send_json(403, {'error': 'INVALID_EXPORT_TICKET', 'message': 'ticket invalid or expired'})
-            self.send_response(200)
-            self._send_security_headers()
-            self.send_header('Content-Type', 'application/zip')
-            self.send_header('Content-Disposition', 'attachment; filename="shiguang-favorites-export.zip"')
-            self.send_header('X-Accel-Buffering', 'no')
-            self.send_header('Connection', 'close')
-            self.end_headers()
-            stream_export_zip(self.app.db, self.wfile, now_ts=self.app.config.now_fn())
-            return 200
+            # B7: limit to 1 concurrent streaming ZIP export so DO 957 MiB RAM stays bounded
+            if not self.app._export_lock.acquire(blocking=False):
+                return self._send_json(429, {'error': 'EXPORT_IN_PROGRESS', 'message': 'another export is already running'})
+            try:
+                if not self.app.auth.consume_export_ticket(ticket, session):
+                    return self._send_json(403, {'error': 'INVALID_EXPORT_TICKET', 'message': 'ticket invalid or expired'})
+                self.send_response(200)
+                self._send_security_headers()
+                self.send_header('Content-Type', 'application/zip')
+                self.send_header('Content-Disposition', 'attachment; filename="shiguang-favorites-export.zip"')
+                self.send_header('X-Accel-Buffering', 'no')
+                self.send_header('Connection', 'close')
+                self.end_headers()
+                stream_export_zip(self.app.db, self.wfile, now_ts=self.app.config.now_fn())
+                return 200
+            finally:
+                self.app._export_lock.release()
 
         return self._send_json(404, {'error': 'NOT_FOUND', 'message': 'not found'})
 

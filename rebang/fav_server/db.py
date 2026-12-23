@@ -242,8 +242,8 @@ class FavDatabase:
             conn.close()
             raise
 
-    def disk_guard_status(self) -> dict[str, object]:
-        """Compute current disk reserve & DB size status without mutating state."""
+    def disk_guard_status(self, *, extra_bytes: int = 0) -> dict[str, object]:
+        """Compute current disk reserve & DB size status (optionally projecting ``extra_bytes``)."""
         folder = self.db_path.parent
         free_fn = self.config.free_bytes_fn or _default_free_bytes
         try:
@@ -255,8 +255,15 @@ class FavDatabase:
         except OSError:
             db_bytes = 0
 
-        low_disk = available_bytes < self.config.static_reserve_bytes
-        over_cap = db_bytes >= self.config.db_cap_bytes
+        projected_extra = max(0, int(extra_bytes))
+        low_disk = (
+            available_bytes < self.config.static_reserve_bytes
+            or (projected_extra > 0 and (available_bytes - projected_extra) < self.config.static_reserve_bytes)
+        )
+        over_cap = (
+            db_bytes >= self.config.db_cap_bytes
+            or (projected_extra > 0 and (db_bytes + projected_extra) > self.config.db_cap_bytes)
+        )
         active = low_disk or over_cap
         reason = ''
         if low_disk:
@@ -270,10 +277,11 @@ class FavDatabase:
             'reserve_bytes': self.config.static_reserve_bytes,
             'db_bytes': db_bytes,
             'db_cap_bytes': self.config.db_cap_bytes,
+            'projected_extra_bytes': projected_extra,
         }
 
-    def assert_write_allowed(self) -> None:
-        status = self.disk_guard_status()
+    def assert_write_allowed(self, *, extra_bytes: int = 0) -> None:
+        status = self.disk_guard_status(extra_bytes=extra_bytes)
         if status['active']:
             raise DiskGuardError(str(status['reason']), status)
 
@@ -286,15 +294,43 @@ class FavDatabase:
             conn.close()
 
     @contextmanager
-    def write_transaction(self, *, check_disk_guard: bool = True) -> Iterator[sqlite3.Connection]:
-        """Serialized short SQLite write transaction with pre-write disk guard."""
+    def write_transaction(
+        self,
+        *,
+        check_disk_guard: bool = True,
+        extra_bytes: int = 0,
+        enforce_post_insert_cap: bool = False,
+    ) -> Iterator[sqlite3.Connection]:
+        """Serialized short SQLite write transaction with pre-write and pre-commit disk guard (B5/B6)."""
         with self._write_lock:
-            if check_disk_guard:
-                self.assert_write_allowed()
+            initial_status = self.disk_guard_status(extra_bytes=extra_bytes)
+            if check_disk_guard and initial_status['active']:
+                raise DiskGuardError(str(initial_status['reason']), initial_status)
+            initial_db_bytes = int(initial_status['db_bytes'])
+
             conn = self.connect(readonly=False)
             try:
                 conn.execute('BEGIN IMMEDIATE')
                 yield conn
+                if check_disk_guard and enforce_post_insert_cap:
+                    page_count = int(conn.execute('PRAGMA page_count;').fetchone()[0])
+                    page_size = int(conn.execute('PRAGMA page_size;').fetchone()[0])
+                    projected_db_bytes = page_count * page_size
+                    delta_bytes = max(0, projected_db_bytes - initial_db_bytes)
+                    live_status = self.disk_guard_status()
+                    live_avail = int(live_status['available_bytes'])
+                    # In DELETE mode, commit growth must keep final db <= db_cap and free space >= reserve
+                    low_disk = (live_avail - delta_bytes) < self.config.static_reserve_bytes
+                    over_cap = projected_db_bytes > self.config.db_cap_bytes
+                    if low_disk or over_cap:
+                        reason = 'insufficient_disk_reserve' if low_disk else 'db_cap_reached'
+                        details = dict(live_status)
+                        details['active'] = True
+                        details['reason'] = reason
+                        details['projected_db_bytes'] = projected_db_bytes
+                        details['projected_delta_bytes'] = delta_bytes
+                        conn.execute('ROLLBACK')
+                        raise DiskGuardError(reason, details)
                 conn.execute('COMMIT')
             except BaseException:
                 try:

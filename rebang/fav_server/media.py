@@ -26,7 +26,7 @@ MIME_TO_EXT = {
 }
 
 _SAFE_SEGMENT_RE = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$')
-_UNSAFE_URL_CHARS_RE = re.compile(r'[\x00-\x1f\x7f\\]')
+_UNSAFE_URL_CHARS_RE = re.compile(r'[\x00-\x1f\x7f\\<>"`]')
 
 
 def parse_image_header(data: bytes) -> tuple[str, int, int] | None:
