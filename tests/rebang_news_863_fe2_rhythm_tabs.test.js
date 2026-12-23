@@ -145,9 +145,12 @@ test('FE2-4 降噪聚合：电报按北京小时聚合成可展开快讯卡 + �
   assert.doesNotMatch(digestHtml, /<script>/, '快讯标题必须转义 XSS');
 
   const streakHtml = L.authorStreakBarHTML(res.entries[1], () => '微博');
-  assert.match(streakHtml, /class="bl-streak-bar" data-streak-toggle aria-expanded="false"/);
-  assert.match(streakHtml, /肥威 等 3 条动态/);
+  assert.match(streakHtml, /发布会第 1 条/, '同作者连发默认露出最新第 1 条');
+  assert.match(streakHtml, /class="bl-streak-bar" data-streak-toggle[^>]*aria-expanded="false"/);
+  assert.match(streakHtml, /展开 肥威 其余 2 条动态/);
   assert.match(streakHtml, /data-streak-items hidden/);
+  assert.ok(streakHtml.indexOf('发布会第 1 条') < streakHtml.indexOf('data-streak-items hidden'));
+  assert.ok(streakHtml.indexOf('发布会第 2 条') > streakHtml.indexOf('data-streak-items hidden'));
 
   // 精读不折叠同作者长文
   const readRes = L.prepareBloggerFeedEntries([wb1, wb2, wb3], {rhythm: 'read', plat: 'all'});
