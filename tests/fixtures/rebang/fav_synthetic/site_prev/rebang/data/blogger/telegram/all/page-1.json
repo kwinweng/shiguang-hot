@@ -1,0 +1,43 @@
+{
+  "schema": "rebang.page/1",
+  "platform": "telegram",
+  "key": "all",
+  "built_at": "2026-12-23T13:45:00+08:00",
+  "blogger_revision": "8901d4c68b8881e549cc72117ec0c7b99511c2f4a044e8f96775510bfce27e25",
+  "page": 1,
+  "pages": 1,
+  "total": 1,
+  "has_more": false,
+  "items": [
+    {
+      "id": "telegram-tnews365:prev-only-tg-local",
+      "kind": "post",
+      "source_id": "telegram-tnews365",
+      "source_name": "竹新社",
+      "title": "",
+      "summary": "前序快照中刚下架的电报图文快讯，用于验证 .news-sync-previous 20 分钟回查窗口。",
+      "body": "前序快照中刚下架的电报图文快讯，附 1 张本站本地图，用于验证 site_prev 回查固化。",
+      "url": "https://example.test/tg/tnews365/9001",
+      "published_at": "2026-12-23T13:20:00+08:00",
+      "fetched_at": "2026-12-23T13:30:00+08:00",
+      "lang": "zh",
+      "translated": false,
+      "list_meta": {
+        "rhythm": "quick"
+      },
+      "blogger": {
+        "platform": "telegram",
+        "handle": "tnews365",
+        "display_name": "竹新社",
+        "media": [
+          {
+            "type": "image",
+            "url": "media/prev/tg-prev.png",
+            "width": 2,
+            "height": 3
+          }
+        ]
+      }
+    }
+  ]
+}

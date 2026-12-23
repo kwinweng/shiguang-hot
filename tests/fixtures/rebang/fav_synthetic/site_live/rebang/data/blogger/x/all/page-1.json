@@ -1,0 +1,57 @@
+{
+  "schema": "rebang.page/1",
+  "platform": "x",
+  "key": "all",
+  "built_at": "2026-12-23T14:05:00+08:00",
+  "blogger_revision": "059ce76640547011e46ebe99b26fecc99037db8c669677c12d175be9c0f1643d",
+  "page": 1,
+  "pages": 1,
+  "total": 1,
+  "has_more": false,
+  "items": [
+    {
+      "id": "x-karpathy:s2-x-remote-images",
+      "kind": "post",
+      "source_id": "x-karpathy",
+      "source_name": "Andrej Karpathy",
+      "title": "",
+      "summary": "极简训练循环笔记，附两张外链结构图。",
+      "body": "从零手写极简训练循环能让每一处显存瓶颈一目了然。",
+      "url": "https://example.test/x/karpathy/status/200001",
+      "published_at": "2026-12-23T13:00:00+08:00",
+      "fetched_at": "2026-12-23T13:05:00+08:00",
+      "lang": "en",
+      "translated": true,
+      "translation": {
+        "title": "",
+        "summary": "极简训练循环笔记，附两张外链结构图。",
+        "engine": "deepseek-flash",
+        "label": "机器翻译"
+      },
+      "orig_ref": "a3ed2c12ef391f144ad0375d7d6efa77",
+      "list_meta": {
+        "rhythm": "quick"
+      },
+      "blogger": {
+        "platform": "x",
+        "handle": "karpathy",
+        "display_name": "Andrej Karpathy",
+        "avatar": "https://example.test/avatars/karpathy.jpg",
+        "media": [
+          {
+            "type": "image",
+            "url": "https://example.test/x-media/img-1.jpg",
+            "width": 1200,
+            "height": 800
+          },
+          {
+            "type": "image",
+            "url": "https://example.test/x-media/img-2.png",
+            "width": 1024,
+            "height": 768
+          }
+        ]
+      }
+    }
+  ]
+}

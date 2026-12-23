@@ -1,0 +1,43 @@
+{
+  "schema": "rebang.page/1",
+  "platform": "youtube",
+  "key": "all",
+  "built_at": "2026-12-23T14:05:00+08:00",
+  "blogger_revision": "059ce76640547011e46ebe99b26fecc99037db8c669677c12d175be9c0f1643d",
+  "page": 1,
+  "pages": 1,
+  "total": 1,
+  "has_more": false,
+  "items": [
+    {
+      "id": "youtube-UCXUPKJO5MZQN11PqgIvyuvQ:s6-youtube-video",
+      "kind": "post",
+      "source_id": "youtube-UCXUPKJO5MZQN11PqgIvyuvQ",
+      "source_name": "Andrej Karpathy",
+      "title": "分词器内部原理拆解（合成视频样本）",
+      "summary": "从字节对编码到词表边界处理的完整演示。",
+      "body": "",
+      "blocks": [],
+      "url": "https://example.test/watch?v=synthetic01",
+      "published_at": "2026-12-23T09:00:00+08:00",
+      "fetched_at": "2026-12-23T09:30:00+08:00",
+      "lang": "zh",
+      "translated": false,
+      "list_meta": {
+        "rhythm": "video"
+      },
+      "blogger": {
+        "platform": "youtube",
+        "handle": "UCXUPKJO5MZQN11PqgIvyuvQ",
+        "display_name": "Andrej Karpathy",
+        "media": [
+          {
+            "type": "youtube",
+            "url": "https://www.youtube-nocookie.com/embed/synthetic01",
+            "preview_url": "https://example.test/yt/thumb-s6.jpg"
+          }
+        ]
+      }
+    }
+  ]
+}

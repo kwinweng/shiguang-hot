@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+from html.parser import HTMLParser
 import importlib
 import json
 import re
@@ -37,6 +38,22 @@ SECRET_CONTENT_PATTERNS = (
 
 LOOKBEHIND_RE = re.compile(r'\(\?<[=!]')
 MARKDOWN_LINK_RE = re.compile(r'\[[^\]]+\]\(([^)#]+?)(?:#[^)]+)?\)')
+
+_HTML_INLINE_EVENT_ATTR_RE = re.compile(r'^on[a-z]{2,}$')
+_UNSAFE_SCRIPT_SRC_RE = re.compile(r'^(?:javascript|data|vbscript|https?):|^//', re.IGNORECASE)
+_JS_EVAL_CALL_RE = re.compile(
+    r'(?:(?<![.\w$])eval|\b(?:window|self|globalThis)\s*\.\s*eval)\s*\(|\(\s*0\s*,\s*eval\s*\)\s*\('
+)
+_JS_NEW_FUNCTION_RE = re.compile(
+    r'\bnew\s+(?:(?:window|self|globalThis)\s*\.\s*)?Function\s*\('
+    r'|(?:(?<![.\w$])|\b(?:window|self|globalThis)\s*\.\s*)Function\s*\('
+)
+_STR_INLINE_SCRIPT_RE = re.compile(r'<script\b(?![^>]*\bsrc\s*=)[^>]*>', re.IGNORECASE)
+_STR_INLINE_EVENT_TAG_RE = re.compile(r'<[a-zA-Z][a-zA-Z0-9:-]*(?:\s+[^<>]*?)?\s+on[a-zA-Z]{2,}\s*=', re.IGNORECASE)
+_JS_REGEX_PREV_KEYWORDS = frozenset((
+    'return', 'typeof', 'instanceof', 'in', 'of', 'new', 'delete',
+    'void', 'throw', 'case', 'yield', 'await', 'do', 'else',
+))
 
 
 def _tracked_files(root: Path) -> list[str]:
@@ -113,6 +130,336 @@ def check_js_no_lookbehind(root: Path) -> list[str]:
             line = text.count('\n', 0, match.start()) + 1
             rel = js_file.relative_to(root).as_posix()
             errors.append(f'frontend: regex lookbehind forbidden for Safari < 16.4 compatibility in {rel}:{line}')
+    return errors
+
+
+class _WebXSSHTMLParser(HTMLParser):
+    def __init__(self, rel: str):
+        super().__init__(convert_charrefs=False)
+        self.rel = rel
+        self.errors: list[str] = []
+        self._in_src_script = False
+        self._script_line = 0
+
+    def _check_tag(self, tag: str, attrs: list[tuple[str, str | None]], *, self_closing: bool) -> None:
+        line = self.getpos()[0]
+        tag_low = tag.lower()
+        if tag_low == 'script':
+            src_vals = [v for k, v in attrs if (k or '').lower() == 'src']
+            src = (src_vals[0] or '').strip() if src_vals else ''
+            if not src:
+                self.errors.append(f'xss: inline <script> without src forbidden in {self.rel}:{line}')
+            elif _UNSAFE_SCRIPT_SRC_RE.match(src):
+                self.errors.append(f'xss: non-local or unsafe <script src> forbidden in {self.rel}:{line}')
+            elif not self_closing:
+                self._in_src_script = True
+                self._script_line = line
+        for attr_name, attr_val in attrs:
+            name = (attr_name or '').lower()
+            if _HTML_INLINE_EVENT_ATTR_RE.fullmatch(name):
+                self.errors.append(f'xss: inline HTML event handler "{name}=" forbidden in {self.rel}:{line}')
+            elif name in ('href', 'xlink:href', 'action', 'formaction') and attr_val:
+                cleaned = re.sub(r'[\x00-\x20]+', '', attr_val).lower()
+                if cleaned.startswith('javascript:'):
+                    self.errors.append(f'xss: javascript: URI forbidden in {name} in {self.rel}:{line}')
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self._check_tag(tag, attrs, self_closing=False)
+
+    def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self._check_tag(tag, attrs, self_closing=True)
+
+    def handle_data(self, data: str) -> None:
+        if self._in_src_script and data.strip():
+            self.errors.append(f'xss: inline body inside <script> forbidden in {self.rel}:{self._script_line}')
+            self._in_src_script = False
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag.lower() == 'script':
+            self._in_src_script = False
+
+
+def _split_js_code_and_strings(text: str) -> tuple[str, list[tuple[int, str]]]:
+    """Separate JS executable code from string/template literals while skipping comments & regexes.
+
+    Returns (code_masked, string_chunks) where code_masked preserves line breaks for exact
+    line reporting and string_chunks holds (start_line, reconstructed_text) pairs.
+    """
+    n = len(text)
+    i = 0
+    line = 1
+    out: list[str] = []
+    strings: list[tuple[int, str]] = []
+    # Stack of [brace_depth, start_line, parts] for active template literals.
+    tpl_stack: list[list[object]] = []
+    can_start_regex = True
+
+    def _emit_masked(ch: str) -> None:
+        out.append('\n' if ch == '\n' else ' ')
+
+    while i < n:
+        ch = text[i]
+        nxt = text[i + 1] if i + 1 < n else ''
+
+        # Single-line comment
+        if ch == '/' and nxt == '/':
+            while i < n and text[i] != '\n':
+                out.append(' ')
+                i += 1
+            continue
+
+        # Multi-line comment
+        if ch == '/' and nxt == '*':
+            out.append(' ')
+            out.append(' ')
+            i += 2
+            while i < n:
+                if text[i] == '*' and i + 1 < n and text[i + 1] == '/':
+                    out.append(' ')
+                    out.append(' ')
+                    i += 2
+                    break
+                if text[i] == '\n':
+                    line += 1
+                _emit_masked(text[i])
+                i += 1
+            continue
+
+        # Single- or double-quoted string literal
+        if ch in ('"', "'"):
+            quote = ch
+            start_line = line
+            parts: list[str] = []
+            _emit_masked(ch)
+            i += 1
+            while i < n:
+                c = text[i]
+                if c == '\\' and i + 1 < n:
+                    nxt_c = text[i + 1]
+                    parts.append(nxt_c)
+                    _emit_masked(c)
+                    if nxt_c == '\n':
+                        line += 1
+                    _emit_masked(nxt_c)
+                    i += 2
+                    continue
+                if c == '\n':
+                    line += 1
+                _emit_masked(c)
+                i += 1
+                if c == quote:
+                    break
+                parts.append(c)
+            strings.append((start_line, ''.join(parts)))
+            can_start_regex = False
+            continue
+
+        # Template literal start
+        if ch == '`':
+            start_line = line
+            parts = []
+            _emit_masked(ch)
+            i += 1
+            while i < n:
+                c = text[i]
+                if c == '\\' and i + 1 < n:
+                    nxt_c = text[i + 1]
+                    parts.append(nxt_c)
+                    _emit_masked(c)
+                    if nxt_c == '\n':
+                        line += 1
+                    _emit_masked(nxt_c)
+                    i += 2
+                    continue
+                if c == '$' and i + 1 < n and text[i + 1] == '{':
+                    parts.append('__EXPR__')
+                    out.append(' ')
+                    out.append(' ')
+                    i += 2
+                    tpl_stack.append([0, start_line, parts])
+                    can_start_regex = True
+                    break
+                if c == '`':
+                    _emit_masked(c)
+                    i += 1
+                    strings.append((start_line, ''.join(parts)))
+                    can_start_regex = False
+                    break
+                if c == '\n':
+                    line += 1
+                parts.append(c)
+                _emit_masked(c)
+                i += 1
+            else:
+                strings.append((start_line, ''.join(parts)))
+            continue
+
+        # Closing brace of a template `${...}` expression resumes the template literal
+        if ch == '}' and tpl_stack:
+            depth = int(tpl_stack[-1][0])
+            if depth == 0:
+                _, start_line, parts = tpl_stack.pop()  # type: ignore[misc]
+                out.append(' ')
+                i += 1
+                while i < n:
+                    c = text[i]
+                    if c == '\\' and i + 1 < n:
+                        nxt_c = text[i + 1]
+                        parts.append(nxt_c)
+                        _emit_masked(c)
+                        if nxt_c == '\n':
+                            line += 1
+                        _emit_masked(nxt_c)
+                        i += 2
+                        continue
+                    if c == '$' and i + 1 < n and text[i + 1] == '{':
+                        parts.append('__EXPR__')
+                        out.append(' ')
+                        out.append(' ')
+                        i += 2
+                        tpl_stack.append([0, start_line, parts])
+                        can_start_regex = True
+                        break
+                    if c == '`':
+                        _emit_masked(c)
+                        i += 1
+                        strings.append((int(start_line), ''.join(parts)))
+                        can_start_regex = False
+                        break
+                    if c == '\n':
+                        line += 1
+                    parts.append(c)
+                    _emit_masked(c)
+                    i += 1
+                else:
+                    strings.append((int(start_line), ''.join(parts)))
+                continue
+            tpl_stack[-1][0] = depth - 1
+            out.append(ch)
+            i += 1
+            can_start_regex = True
+            continue
+
+        if ch == '{' and tpl_stack:
+            tpl_stack[-1][0] = int(tpl_stack[-1][0]) + 1
+            out.append(ch)
+            i += 1
+            can_start_regex = True
+            continue
+
+        # Regex literal vs division operator
+        if ch == '/' and can_start_regex:
+            in_class = False
+            _emit_masked(ch)
+            i += 1
+            while i < n:
+                c = text[i]
+                if c == '\\' and i + 1 < n:
+                    nxt_c = text[i + 1]
+                    _emit_masked(c)
+                    if nxt_c == '\n':
+                        line += 1
+                    _emit_masked(nxt_c)
+                    i += 2
+                    continue
+                if c == '[':
+                    in_class = True
+                elif c == ']':
+                    in_class = False
+                elif c == '/' and not in_class:
+                    _emit_masked(c)
+                    i += 1
+                    while i < n and text[i].isalpha():
+                        _emit_masked(text[i])
+                        i += 1
+                    break
+                elif c == '\n':
+                    line += 1
+                    _emit_masked(c)
+                    i += 1
+                    break
+                _emit_masked(c)
+                i += 1
+            can_start_regex = False
+            continue
+
+        # Whitespace
+        if ch.isspace():
+            if ch == '\n':
+                line += 1
+            out.append(ch)
+            i += 1
+            continue
+
+        # Identifier or keyword
+        if ch.isalpha() or ch in ('_', '$'):
+            start = i
+            while i < n and (text[i].isalnum() or text[i] in ('_', '$')):
+                out.append(text[i])
+                i += 1
+            word = text[start:i]
+            can_start_regex = word in _JS_REGEX_PREV_KEYWORDS
+            continue
+
+        # Number literal
+        if ch.isdigit():
+            while i < n and (text[i].isalnum() or text[i] in ('.', '_')):
+                out.append(text[i])
+                i += 1
+            can_start_regex = False
+            continue
+
+        # Punctuators
+        out.append(ch)
+        if ch in (')', ']', '.'):
+            can_start_regex = False
+        elif ch in ('+', '-') and nxt == ch:
+            out.append(nxt)
+            i += 2
+            can_start_regex = False
+            continue
+        else:
+            can_start_regex = True
+        i += 1
+
+    return ''.join(out), strings
+
+
+def check_web_xss_invariants(root: Path) -> list[str]:
+    """静态防 XSS 门禁（item:925 PR-0）：web-v11/ 零无 src 内联 <script>、零 HTML on*=、零 eval/new Function。"""
+    errors: list[str] = []
+    web_dir = root / 'web-v11'
+    if not web_dir.is_dir():
+        return ['xss: missing web-v11/']
+
+    for markup in sorted(web_dir.rglob('*')):
+        if not markup.is_file() or markup.suffix.lower() not in ('.html', '.svg'):
+            continue
+        rel = markup.relative_to(root).as_posix()
+        parser = _WebXSSHTMLParser(rel)
+        parser.feed(markup.read_text(encoding='utf-8'))
+        parser.close()
+        errors.extend(parser.errors)
+
+    for js_file in sorted(web_dir.rglob('*.js')):
+        rel = js_file.relative_to(root).as_posix()
+        text = js_file.read_text(encoding='utf-8')
+        code_masked, string_chunks = _split_js_code_and_strings(text)
+        for m in _JS_EVAL_CALL_RE.finditer(code_masked):
+            line = code_masked.count('\n', 0, m.start()) + 1
+            errors.append(f'xss: eval() forbidden in {rel}:{line}')
+        for m in _JS_NEW_FUNCTION_RE.finditer(code_masked):
+            line = code_masked.count('\n', 0, m.start()) + 1
+            errors.append(f'xss: new Function() / Function() forbidden in {rel}:{line}')
+        for start_line, chunk in string_chunks:
+            m_script = _STR_INLINE_SCRIPT_RE.search(chunk)
+            if m_script:
+                line = start_line + chunk.count('\n', 0, m_script.start())
+                errors.append(f'xss: inline <script> in JS string literal forbidden in {rel}:{line}')
+            m_event = _STR_INLINE_EVENT_TAG_RE.search(chunk)
+            if m_event:
+                line = start_line + chunk.count('\n', 0, m_event.start())
+                errors.append(f'xss: inline HTML on*= handler in JS string literal forbidden in {rel}:{line}')
     return errors
 
 
@@ -388,6 +735,7 @@ def lint_repo(root: Path = ROOT, *, check_docs: bool = True, max_agents_bytes: i
     errors.extend(check_no_secrets_or_private_files(root))
     errors.extend(check_translate_flash_only(root))
     errors.extend(check_js_no_lookbehind(root))
+    errors.extend(check_web_xss_invariants(root))
     errors.extend(check_motion_tokens_synced(root))
     errors.extend(check_css_view_and_motion_invariants(root))
     errors.extend(check_index_html_invariants(root))

@@ -1,0 +1,151 @@
+{
+  "schema": "rebang.fav-synthetic-manifest/1",
+  "item_ref": "item:925",
+  "site_root_subdir": "rebang",
+  "locked_runtime": {
+    "os": "Ubuntu 22.04.5 LTS",
+    "python_min": "3.10.12",
+    "sqlite_version": "3.37.2",
+    "sqlite_journal_mode": "DELETE",
+    "sqlite_synchronous": "FULL",
+    "disk_reserve_gib": 2.5,
+    "db_cap_mib": 512,
+    "nginx_worker_group": "www-data",
+    "socket_mode": "0660",
+    "prev_window_minutes": 20
+  },
+  "trees": {
+    "site_live": "site_live/rebang",
+    "site_prev": "site_prev/rebang"
+  },
+  "scenarios": {
+    "S1": {
+      "item_id": "mit-news-ai:s1-translated-long",
+      "tree": "site_live/rebang",
+      "data_path": "data/channel/tech-ai/page-1.json",
+      "merged_item_id": "github-blog:s1-merged-folded",
+      "merged_data_path": "data/channel/tech-ai/merged.json",
+      "orig_ref": "b6744222a8b84f0b428aa07ef4431236",
+      "orig_path": "data/orig/b6744222a8b84f0b428aa07ef4431236.json",
+      "local_media": [
+        "media/s1/cover.png",
+        "media/s1/fig-1.jpg",
+        "media/s1/fig-2.webp",
+        "media/s1/fig-3.gif",
+        "media/s1/fig-4.webp"
+      ],
+      "expected_completeness": "full_body",
+      "expected_orig_status": "saved"
+    },
+    "S2": {
+      "item_id": "x-karpathy:s2-x-remote-images",
+      "tree": "site_live/rebang",
+      "data_path": "data/blogger/x/all/page-1.json",
+      "orig_ref": "a3ed2c12ef391f144ad0375d7d6efa77",
+      "orig_path": "data/orig/a3ed2c12ef391f144ad0375d7d6efa77.json",
+      "expected_completeness": "full_body",
+      "expected_media_saved": 0,
+      "expected_media_total": 2
+    },
+    "S3": {
+      "item_id": "ieee-spectrum:s3-body-pending",
+      "refill_item_id": "ieee-spectrum:s3-body-refilled",
+      "tree_pending": "site_live/rebang",
+      "tree_refill_before": "site_prev/rebang",
+      "tree_refill_after": "site_live/rebang",
+      "refill_orig_ref": "9c294f005ff3d42656eba2b1c2a0da50",
+      "expected_completeness_before": "body_pending",
+      "expected_completeness_after": "full_body"
+    },
+    "S4": {
+      "item_id": "blog-codingnow:s4-preview-policy",
+      "tree": "site_live/rebang",
+      "data_path": "data/blogger/blog/all/page-1.json",
+      "expected_completeness": "preview_only",
+      "expected_orig_status": "not_applicable"
+    },
+    "S5": {
+      "current_path": "data/hotsearch.json",
+      "index_path": "data/hotsearch/index.json",
+      "current_archive_path": "data/hotsearch/2026-12-23.json",
+      "past_archive_date": "2026-12-21",
+      "past_archive_path": "data/hotsearch/2026-12-21.json"
+    },
+    "S6": {
+      "item_id": "youtube-UCXUPKJO5MZQN11PqgIvyuvQ:s6-youtube-video",
+      "tree": "site_live/rebang",
+      "data_path": "data/blogger/youtube/all/page-1.json",
+      "expected_embed_host": "www.youtube-nocookie.com",
+      "expected_media_saved": 0
+    },
+    "S7": {
+      "item_id": "weibo-1560906700:s7-media-only-missing",
+      "tree": "site_live/rebang",
+      "data_path": "data/blogger/weibo/all/page-1.json",
+      "missing_media_rel": "media/s7/missing-photo.jpg",
+      "expected_completeness": "media_only_missing",
+      "prev_only_item_id": "telegram-tnews365:prev-only-tg-local",
+      "prev_only_tree": "site_prev/rebang",
+      "prev_only_media": "media/prev/tg-prev.png"
+    }
+  },
+  "imports": {
+    "mixed_v1": "imports/legacy_favorites_v1_mixed.json",
+    "array_v1": "imports/legacy_favorites_v1_array.json",
+    "malformed": "imports/malformed_favorites.txt"
+  },
+  "media_samples": {
+    "valid": [
+      {
+        "file": "media_samples/valid_2x3.png",
+        "mime": "image/png",
+        "width": 2,
+        "height": 3
+      },
+      {
+        "file": "media_samples/valid_4x5.jpg",
+        "mime": "image/jpeg",
+        "width": 4,
+        "height": 5
+      },
+      {
+        "file": "media_samples/valid_6x7.gif",
+        "mime": "image/gif",
+        "width": 6,
+        "height": 7
+      },
+      {
+        "file": "media_samples/valid_8x9_vp8.webp",
+        "mime": "image/webp",
+        "width": 8,
+        "height": 9
+      },
+      {
+        "file": "media_samples/valid_10x11_vp8l.webp",
+        "mime": "image/webp",
+        "width": 10,
+        "height": 11
+      },
+      {
+        "file": "media_samples/valid_12x13_vp8x.webp",
+        "mime": "image/webp",
+        "width": 12,
+        "height": 13
+      }
+    ],
+    "malicious": [
+      {
+        "file": "media_samples/malicious_html_as_png.png",
+        "reason": "html_disguised_as_png"
+      },
+      {
+        "file": "media_samples/malicious_svg_as_webp.webp",
+        "reason": "svg_disguised_as_webp"
+      },
+      {
+        "file": "media_samples/oversized_dim_9000x9000.png",
+        "reason": "dimensions_exceed_limit"
+      }
+    ]
+  }
+}

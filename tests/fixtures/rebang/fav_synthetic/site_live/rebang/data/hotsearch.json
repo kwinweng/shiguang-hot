@@ -1,0 +1,50 @@
+{
+  "schema": "rebang.hotsearch/1",
+  "channel": "current",
+  "generated_at": "2026-12-23T14:00:00+08:00",
+  "publication_id": "578f417b164b362c099ddcb913d28992e0b37f8cdea835eacadb0aa6c9efa401",
+  "providers": [
+    {
+      "id": "baidu",
+      "name": "百度热搜",
+      "status": "ok",
+      "fetched_at": "2026-12-23T14:00:00+08:00",
+      "items": [
+        {
+          "rank": 1,
+          "title": "合成热搜当期榜首话题",
+          "url": "https://example.test/hot/2026-12-23/baidu-1",
+          "hot": "498万"
+        }
+      ]
+    },
+    {
+      "id": "zhihu",
+      "name": "知乎热榜",
+      "status": "ok",
+      "fetched_at": "2026-12-23T14:00:00+08:00",
+      "items": [
+        {
+          "rank": 1,
+          "title": "如何看待单机小内存服务稳定性设计",
+          "url": "https://example.test/hot/2026-12-23/zhihu-1",
+          "hot": "1200 万热度"
+        }
+      ]
+    },
+    {
+      "id": "bilibili",
+      "name": "B 站热搜",
+      "status": "ok",
+      "fetched_at": "2026-12-23T14:00:00+08:00",
+      "items": [
+        {
+          "rank": 1,
+          "title": "自制离线备份工具评测",
+          "url": "https://example.test/hot/2026-12-23/bili-1",
+          "hot": "85万"
+        }
+      ]
+    }
+  ]
+}

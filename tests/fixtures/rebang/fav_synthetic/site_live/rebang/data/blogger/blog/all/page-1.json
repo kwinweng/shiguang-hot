@@ -1,0 +1,42 @@
+{
+  "schema": "rebang.page/1",
+  "platform": "blog",
+  "key": "all",
+  "built_at": "2026-12-23T14:05:00+08:00",
+  "blogger_revision": "059ce76640547011e46ebe99b26fecc99037db8c669677c12d175be9c0f1643d",
+  "page": 1,
+  "pages": 1,
+  "total": 1,
+  "has_more": false,
+  "items": [
+    {
+      "id": "blog-codingnow:s4-preview-policy",
+      "kind": "post",
+      "source_id": "blog-codingnow",
+      "source_name": "云风",
+      "title": "状态机调度器重构手记",
+      "summary": "仅保留 Feed 摘要预览，完整正文请跳转作者博客阅读。",
+      "body": "",
+      "blocks": [],
+      "preview_policy": "feed_summary",
+      "image": {
+        "url": "https://example.test/blog/s4-cover.jpg",
+        "width": 800,
+        "height": 450
+      },
+      "url": "https://example.test/blog/codingnow/s4-preview-policy",
+      "published_at": "2026-12-23T10:30:00+08:00",
+      "fetched_at": "2026-12-23T10:45:00+08:00",
+      "lang": "zh",
+      "translated": false,
+      "list_meta": {
+        "rhythm": "read"
+      },
+      "blogger": {
+        "platform": "blog",
+        "handle": "codingnow",
+        "display_name": "云风"
+      }
+    }
+  ]
+}
