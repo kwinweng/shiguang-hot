@@ -3392,14 +3392,18 @@
     const safeUrl = L.safeHttpUrl(it && it.url);
     return `<div class="preview-detail-banner" data-preview-banner><span>仅预览 · 去原文读全文</span>${safeUrl ? `<a href="${L.esc(safeUrl)}" target="_blank" rel="noopener noreferrer">打开原文 ↗</a>` : ''}</div>`;
   }
-  function artActions(it) {
+  function artActions(it, opts = {}) {
     const slot = '<div class="fav-slot" data-fav-slot></div>';
+    if (opts.hasPreviewBanner) return slot;
     const safeUrl = L.safeHttpUrl(it && it.url);
     const open = safeUrl ? `<a class="primary d-src" href="${L.esc(safeUrl)}" target="_blank" rel="noopener noreferrer">${L.icon('link')}${it.blogger?.platform === 'telegram' ? '在电报看全部' : '打开原文'}</a>` : '';
-    return `<div class="actions">${slot}${open}</div>`;
+    return open ? `<div class="actions">${slot}${open}</div>` : slot;
   }
   function articleHTML(it) {
-    if (it.kind === 'post') return `${L.postDetailHTML(it, {platformName: platOf(it.blogger?.platform)?.name, comments: commentsHTML(it)})}${previewDetailBannerHTML(it)}${artActions(it)}`;
+    if (it.kind === 'post') {
+      const previewBanner = previewDetailBannerHTML(it);
+      return `${L.postDetailHTML(it, {platformName: platOf(it.blogger?.platform)?.name, comments: commentsHTML(it)})}${previewBanner}${artActions(it, {hasPreviewBanner: Boolean(previewBanner)})}`;
+    }
     const d = L.display(it);
     const blocks = L.articleBlocks(it, d);
     const origSub = L.originalSubtitleOf(it, d);
@@ -5127,11 +5131,16 @@
     else if (act === 'open' && it.url) window.open(it.url, '_blank', 'noopener');
   }
   function setPtr(show, txt, spin) { const ptr = $('#ptr'); ptr.style.top = Math.max(0, $('.views').getBoundingClientRect().top) + 'px'; ptr.hidden = !show; ptr.classList.toggle('show', !!show); ptr.classList.toggle('spin', !!spin); if (txt) ptr.querySelector('.ptr-txt').textContent = txt; }
+  function hasActiveTextSelection() {
+    const sel = window.getSelection && window.getSelection();
+    return Boolean(sel && !sel.isCollapsed && String(sel.toString() || '').length > 0);
+  }
   function onTouchStart(e) {
     if (zoom.open || e.target.closest('#zoomView, #artToc')) { g = null; return; }
     if (e.touches.length !== 1) { g = null; return; }
     const t = e.touches[0], target = e.target;
     const inArticle = !!target.closest('#articleView');
+    if (inArticle && hasActiveTextSelection()) { g = null; return; }
     const tableScroll = inArticle && target.closest('.b-table-scroll');
     // 「另有 N 个来源」折叠控件、互动栏按钮与已展开支持划词复制的正文/引用区不算卡片长按区域：按住不弹卡片菜单
     const card = !inArticle && !target.closest('[data-dup], #bloggerList button, .act-bar button, .is-inline-expanded, .quote.is-ref-expanded') ? target.closest(CARD_SEL) : null;
@@ -5146,6 +5155,7 @@
   }
   function onTouchMove(e) {
     if (!g) return;
+    if (g.inArticle && hasActiveTextSelection()) { clearTimeout(g.long); g = null; return; }
     const t = e.touches[0]; g.x = t.clientX; g.y = t.clientY;
     const dx = g.x - g.x0, dy = g.y - g.y0;
     if (!g.axis) {
@@ -5229,7 +5239,7 @@
     app.addEventListener('touchmove', onTouchMove, {passive: false});
     app.addEventListener('touchend', onTouchEnd, {passive: true});
     app.addEventListener('touchcancel', onTouchEnd, {passive: true});
-    app.addEventListener('contextmenu', e => { if (e.target.closest(CARD_SEL) && !e.target.closest('.is-inline-expanded, .quote.is-ref-expanded')) e.preventDefault(); });
+    app.addEventListener('contextmenu', e => { if (!e.target.closest('#articleView') && e.target.closest(CARD_SEL) && !e.target.closest('.is-inline-expanded, .quote.is-ref-expanded')) e.preventDefault(); });
     // 列表一滚动就取消长按计时：有的浏览器滚动开始后不再派发 touchmove，手指停住会被误判成长按弹菜单
     app.addEventListener('scroll', () => { if (g && g.long && g.kind !== 'menu') { clearTimeout(g.long); g.long = null; } }, {passive: true, capture: true});
   }
@@ -6261,7 +6271,7 @@
         if (ctx.canOpenSearch()) { e.preventDefault(); $('#btnSearch').click(); }
         return;
       }
-      if (inField || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (inField || e.metaKey || e.ctrlKey || e.altKey || hasActiveTextSelection()) return;
       const modalBlocking = $('#actSheet').classList.contains('on') || $('#cardMenu').classList.contains('on') || $('#healthView').open || $('#search-panel').classList.contains('on');
       if (modalBlocking) return;
       const bloggerFocusableCards = () => $$('#blRows .tweet.brow[data-id]:not([data-card-kind="digest"]):not([hidden])').filter(el => !el.closest('[hidden]'));
