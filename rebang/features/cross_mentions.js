@@ -224,6 +224,8 @@ function renderInto(host, entry, opts = {}) {
   host.addEventListener('click', (ev) => {
     const btn = ev.target && ev.target.closest ? ev.target.closest('[data-cm-item]') : null;
     if (!btn) return;
+    const sel = window.getSelection && window.getSelection();
+    if (sel && !sel.isCollapsed && btn.contains(sel.anchorNode)) return;
     const targetId = btn.getAttribute('data-cm-item');
     if (targetId && typeof opts.onSelect === 'function') opts.onSelect(targetId);
   });
