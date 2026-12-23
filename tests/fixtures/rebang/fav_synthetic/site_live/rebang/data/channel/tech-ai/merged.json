@@ -1,0 +1,29 @@
+{
+  "schema": "rebang.merged/1",
+  "channel": "tech-ai",
+  "publication_id": "578f417b164b362c099ddcb913d28992e0b37f8cdea835eacadb0aa6c9efa401",
+  "items": [
+    {
+      "id": "github-blog:s1-merged-folded",
+      "kind": "news",
+      "channel": "tech-ai",
+      "source_id": "github-blog",
+      "source_name": "GitHub Blog",
+      "title": "低功耗推理架构配套开源评测脚本发布",
+      "summary": "同事件折叠条目，用于验证 merged.json 路径解析。",
+      "body": "该条目在频道内被折叠进 merged.json，但深链与收藏私库仍应能精确命中。",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "该条目在频道内被折叠进 merged.json，但深链与收藏私库仍应能精确命中。"
+        }
+      ],
+      "url": "https://example.test/github/s1-merged-folded",
+      "published_at": "2026-12-23T12:05:00+08:00",
+      "fetched_at": "2026-12-23T12:20:00+08:00",
+      "time_kind": "published",
+      "lang": "zh",
+      "translated": false
+    }
+  ]
+}

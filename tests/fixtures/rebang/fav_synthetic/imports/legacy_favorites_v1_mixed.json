@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "mit-news-ai:s1-translated-long",
+      "kind": "news",
+      "channel": "tech-ai",
+      "source_id": "mit-news-ai",
+      "source_name": "MIT News 人工智能",
+      "title": "低功耗推理架构在单机主机上实现稳定吞吐",
+      "summary": "旧版缓存摘要",
+      "url": "https://example.test/mit/s1-translated-long",
+      "published_at": "2026-12-23T12:00:00+08:00",
+      "lang": "en",
+      "translated": true,
+      "translation": {
+        "title": "低功耗推理架构在单机主机上实现稳定吞吐",
+        "summary": "旧版缓存摘要",
+        "label": "机器翻译"
+      },
+      "image": {
+        "url": "media/s1/cover.png"
+      }
+    },
+    {
+      "id": "telegram-tnews365:prev-only-tg-local"
+    },
+    {
+      "id": "x-karpathy:s2-x-remote-images"
+    },
+    {
+      "id": "bbc-world:off-shelf-pure-id"
+    },
+    {
+      "id": "bbc-world:off-shelf-card",
+      "kind": "news",
+      "channel": "current",
+      "source_id": "bbc-world",
+      "source_name": "BBC World",
+      "title": "旧版已下架卡片标题（离线保留）",
+      "summary": "该条目已不在当前与前序站点树中，导入应落为 legacy_card。",
+      "url": "https://example.test/bbc/off-shelf-card",
+      "published_at": "2026-12-10T08:00:00+08:00",
+      "lang": "en",
+      "translated": true,
+      "translation": {
+        "title": "旧版已下架卡片标题（离线保留）",
+        "summary": "该条目已不在当前与前序站点树中，导入应落为 legacy_card。",
+        "label": "机器翻译"
+      },
+      "image": null
+    },
+    {
+      "id": "mit-news-ai:s1-translated-long"
+    },
+    {
+      "title": "缺少 id 字段的无效旧记录"
+    }
+  ]
+}

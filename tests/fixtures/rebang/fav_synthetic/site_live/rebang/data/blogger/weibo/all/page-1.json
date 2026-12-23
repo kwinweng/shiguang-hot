@@ -1,0 +1,43 @@
+{
+  "schema": "rebang.page/1",
+  "platform": "weibo",
+  "key": "all",
+  "built_at": "2026-12-23T14:05:00+08:00",
+  "blogger_revision": "059ce76640547011e46ebe99b26fecc99037db8c669677c12d175be9c0f1643d",
+  "page": 1,
+  "pages": 1,
+  "total": 1,
+  "has_more": false,
+  "items": [
+    {
+      "id": "weibo-1560906700:s7-media-only-missing",
+      "kind": "post",
+      "source_id": "weibo-1560906700",
+      "source_name": "阑夕",
+      "title": "",
+      "summary": "",
+      "body": "",
+      "blocks": [],
+      "url": "https://example.test/weibo/s7-media-only-missing",
+      "published_at": "2026-12-23T11:00:00+08:00",
+      "fetched_at": "2026-12-23T11:10:00+08:00",
+      "lang": "zh",
+      "translated": false,
+      "list_meta": {
+        "rhythm": "quick"
+      },
+      "blogger": {
+        "platform": "weibo",
+        "handle": "1560906700",
+        "display_name": "阑夕",
+        "media": [
+          {
+            "type": "image",
+            "url": "media/s7/missing-photo.jpg",
+            "orig_url": "https://example.test/weibo/missing-photo.jpg"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -10,6 +10,8 @@
 hosts.yml
 shots/
 media/
+!tests/fixtures/rebang/fav_synthetic/site_live/rebang/media/
+!tests/fixtures/rebang/fav_synthetic/site_prev/rebang/media/
 __pycache__/
 
 # Private mail inputs and generated output

@@ -1,0 +1,36 @@
+{
+  "schema": "rebang.page/1",
+  "channel": "tech-ai",
+  "publication_id": "c911853a295c2d6add6a9fd9804e30723e88ff3b6fe80d08121569c2d4994670",
+  "page": 1,
+  "pages": 1,
+  "total": 1,
+  "has_more": false,
+  "items": [
+    {
+      "id": "ieee-spectrum:s3-body-refilled",
+      "kind": "news",
+      "channel": "tech-ai",
+      "source_id": "ieee-spectrum",
+      "source_name": "IEEE Spectrum",
+      "title": "固态热遥测完成第一阶段评审",
+      "summary": "遥测结果确认实验舱内循环表现稳定（正文待译）。",
+      "body": "",
+      "blocks": [],
+      "web_body_pending": true,
+      "url": "https://example.test/ieee/s3-body-refilled",
+      "published_at": "2026-12-23T11:30:00+08:00",
+      "fetched_at": "2026-12-23T11:40:00+08:00",
+      "time_kind": "published",
+      "lang": "en",
+      "translated": true,
+      "translation": {
+        "title": "固态热遥测完成第一阶段评审",
+        "summary": "遥测结果确认实验舱内循环表现稳定（正文待译）。",
+        "engine": "deepseek-flash",
+        "label": "机器翻译",
+        "body_pending": true
+      }
+    }
+  ]
+}

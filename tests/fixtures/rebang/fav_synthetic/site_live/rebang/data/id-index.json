@@ -1,0 +1,10 @@
+{
+  "mit-news-ai:s1-translated-long": "channel/tech-ai/page-1.json",
+  "ieee-spectrum:s3-body-pending": "channel/tech-ai/page-1.json",
+  "ieee-spectrum:s3-body-refilled": "channel/tech-ai/page-1.json",
+  "github-blog:s1-merged-folded": "channel/tech-ai/merged.json",
+  "x-karpathy:s2-x-remote-images": "blogger/x/all/page-1.json",
+  "blog-codingnow:s4-preview-policy": "blogger/blog/all/page-1.json",
+  "youtube-UCXUPKJO5MZQN11PqgIvyuvQ:s6-youtube-video": "blogger/youtube/all/page-1.json",
+  "weibo-1560906700:s7-media-only-missing": "blogger/weibo/all/page-1.json"
+}

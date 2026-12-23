@@ -1,0 +1,150 @@
+{
+  "schema": "rebang.page/1",
+  "channel": "tech-ai",
+  "publication_id": "578f417b164b362c099ddcb913d28992e0b37f8cdea835eacadb0aa6c9efa401",
+  "page": 1,
+  "pages": 1,
+  "total": 3,
+  "has_more": false,
+  "items": [
+    {
+      "id": "ieee-spectrum:s3-body-pending",
+      "kind": "news",
+      "channel": "tech-ai",
+      "source_id": "ieee-spectrum",
+      "source_name": "IEEE Spectrum",
+      "title": "固态电池热管理实验进入阶段二",
+      "summary": "工程团队已完成首轮热失控监测，完整长文正在翻译中。",
+      "body": "",
+      "blocks": [],
+      "web_body_pending": true,
+      "url": "https://example.test/ieee/s3-body-pending",
+      "published_at": "2026-12-23T13:10:00+08:00",
+      "fetched_at": "2026-12-23T13:15:00+08:00",
+      "time_kind": "published",
+      "lang": "en",
+      "translated": true,
+      "translation": {
+        "title": "固态电池热管理实验进入阶段二",
+        "summary": "工程团队已完成首轮热失控监测，完整长文正在翻译中。",
+        "engine": "deepseek-flash",
+        "label": "机器翻译",
+        "body_pending": true
+      }
+    },
+    {
+      "id": "mit-news-ai:s1-translated-long",
+      "kind": "news",
+      "channel": "tech-ai",
+      "source_id": "mit-news-ai",
+      "source_name": "MIT News 人工智能",
+      "title": "低功耗推理架构在单机主机上实现稳定吞吐",
+      "summary": "研究团队公布紧凑型推理设计，在小型主机上保持可预期延迟。",
+      "body": "研究团队公布新一代低功耗推理架构，在单卡主机上实现稳定吞吐。\n\n核心实验结果\n\n在标准长文本基准测试中，延迟下降超过四成且内存峰值保持稳定。",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "研究团队公布新一代低功耗推理架构，在单卡主机上实现稳定吞吐。"
+        },
+        {
+          "type": "img",
+          "src": "media/s1/fig-1.jpg",
+          "width": 4,
+          "height": 5,
+          "alt": "图一：架构示意图"
+        },
+        {
+          "type": "h",
+          "text": "核心实验结果"
+        },
+        {
+          "type": "p",
+          "text": "在标准长文本基准测试中，延迟下降超过四成且内存峰值保持稳定。"
+        },
+        {
+          "type": "img",
+          "src": "media/s1/fig-2.webp",
+          "width": 10,
+          "height": 11,
+          "alt": "图二：延迟分布"
+        },
+        {
+          "type": "ul",
+          "items": [
+            "支持单机离线验证",
+            "零外部依赖运行"
+          ]
+        },
+        {
+          "type": "img",
+          "src": "media/s1/fig-3.gif",
+          "width": 6,
+          "height": 7,
+          "alt": "图三：状态切换"
+        },
+        {
+          "type": "quote",
+          "text": "我们在受限硬件上优先保证确定性与可恢复性。"
+        },
+        {
+          "type": "img",
+          "src": "media/s1/fig-4.webp",
+          "width": 12,
+          "height": 13,
+          "alt": "图四：恢复演练"
+        }
+      ],
+      "image": {
+        "url": "media/s1/cover.png",
+        "width": 2,
+        "height": 3
+      },
+      "url": "https://example.test/mit/s1-translated-long",
+      "published_at": "2026-12-23T12:00:00+08:00",
+      "fetched_at": "2026-12-23T12:15:00+08:00",
+      "time_kind": "published",
+      "lang": "en",
+      "translated": true,
+      "translation": {
+        "title": "低功耗推理架构在单机主机上实现稳定吞吐",
+        "summary": "研究团队公布紧凑型推理设计，在小型主机上保持可预期延迟。",
+        "engine": "deepseek-flash",
+        "label": "机器翻译"
+      },
+      "orig_ref": "b6744222a8b84f0b428aa07ef4431236"
+    },
+    {
+      "id": "ieee-spectrum:s3-body-refilled",
+      "kind": "news",
+      "channel": "tech-ai",
+      "source_id": "ieee-spectrum",
+      "source_name": "IEEE Spectrum",
+      "title": "固态热遥测完成第一阶段评审",
+      "summary": "遥测结果确认实验舱内循环表现稳定。",
+      "body": "第一阶段验证完成后，完整译文遥测结果现已上架。\n\n整个测试窗口内热梯度均保持在安全包络之内。",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "第一阶段验证完成后，完整译文遥测结果现已上架。"
+        },
+        {
+          "type": "p",
+          "text": "整个测试窗口内热梯度均保持在安全包络之内。"
+        }
+      ],
+      "url": "https://example.test/ieee/s3-body-refilled",
+      "published_at": "2026-12-23T11:30:00+08:00",
+      "fetched_at": "2026-12-23T13:50:00+08:00",
+      "time_kind": "published",
+      "lang": "en",
+      "translated": true,
+      "translation": {
+        "title": "固态热遥测完成第一阶段评审",
+        "summary": "遥测结果确认实验舱内循环表现稳定。",
+        "engine": "deepseek-flash",
+        "label": "机器翻译"
+      },
+      "orig_ref": "9c294f005ff3d42656eba2b1c2a0da50"
+    }
+  ]
+}

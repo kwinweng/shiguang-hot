@@ -1,0 +1,26 @@
+{
+  "schema": "rebang.site-meta/1",
+  "publication_id": "578f417b164b362c099ddcb913d28992e0b37f8cdea835eacadb0aa6c9efa401",
+  "built_at": "2026-12-23T14:05:00+08:00",
+  "blogger_revision": "059ce76640547011e46ebe99b26fecc99037db8c669677c12d175be9c0f1643d",
+  "data_at": "2026-12-23T14:00:00+08:00",
+  "today": "2026-12-23",
+  "page_size": 30,
+  "fixture": true,
+  "counts": {
+    "news": 4,
+    "posts": 4
+  },
+  "channels": [
+    {
+      "slug": "tech-ai",
+      "name": "科技与 AI",
+      "order": 3,
+      "total": 3,
+      "feed_total": 3,
+      "merged_total": 1,
+      "pages": 1,
+      "banner": []
+    }
+  ]
+}
