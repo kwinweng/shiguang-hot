@@ -624,7 +624,7 @@
   }
 
   /** 正文展示层无损去噪与降噪样式纯函数（不改底层存储数据，严守防误杀边界）。 */
-  const BREADCRUMB_RE = /^(?:世界|亚洲|中国|国际|商业|财经|科技|数码|政治|社会|体育|文化|娱乐|观点|评论|专题|快讯|新闻|首页|World|Asia|China|Business|Tech|Technology|Science|Politics|Markets|News|Home|Singapore|Europe|US|UK|Africa|Americas|Middle East)$/i;
+  const BREADCRUMB_RE = /^(?:世界|亚洲|中国|国际|商业|财经|科技|数码|政治|社会|体育|文化|娱乐|观点|评论|专题|快讯|新闻|首页|移动端|可穿戴设备与健康|通用技术|音频|优惠|评测|World|Asia|China|Business|Tech|Technology|Science|Politics|Markets|News|Home|Singapore|Europe|US|UK|Africa|Americas|Middle East|Mobile|Deals|Audio|Reviews)$/i;
   const NOISE_LINE_RE = /^(?:↓\s*下载图片|下载图片|Download image|广告|Advertisement|Sponsored)$/i;
   const REL_UPDATE_TIME_RE = /^(?:(?:更新于|发布于|编辑于)\s*)?\d+\s*(?:秒|分钟|小时|天)前(?:更新|发布)?$|^(?:刚刚|刚才)更新$|^Updated\s+\d+\s*(?:sec(?:ond)?s?|min(?:ute)?s?|hours?|days?)\s+ago$/i;
   const BYLINE_PREFIX_RE = /^(?:作者[：:]|文[／/]|撰文[：:]|记者[：:]|编译[：:]|By\s+)/i;
@@ -724,8 +724,14 @@
         }
       }
 
-      // 图注 / 图片来源降噪样式
+      // 相邻重复配图（含同资源不同尺寸参数 / 明暗主题双图）展示层去重，保留带描述的 alt
       const prev = out.length ? out[out.length - 1] : null;
+      if (b.type === 'img' && !b.missing && prev && prev.type === 'img' && !prev.missing && areConsecutiveDuplicateImages(prev.src, b.src)) {
+        if (!prev.alt && b.alt) prev.alt = b.alt;
+        continue;
+      }
+
+      // 图注 / 图片来源降噪样式
       const prevIsImg = Boolean(prev && (prev.type === 'img' || (prev.type === 'p' && prev._role === 'caption')));
       if (b.type === 'p' && isCaptionParagraph(text, prevIsImg)) {
         out.push({...b, _role: 'caption'});
@@ -1163,8 +1169,17 @@
   }
   /** 即刻的 RSS 只给被转发人的主页，没有原帖地址：按钮老实写「看 TA 的主页」 */
   function isProfileUrl(url) { return /^https?:\/\/[^/]+\/(?:users|u)\/[^/?#]+\/?(?:[?#].*)?$/i.test(url); }
+  /** 列表态引用/回复卡是否真实可原地展开（超 2 换行或 >55 字，避免对 1 行极短回复显示假展开提示） */
+  function isRefExpandable(ref) {
+    if (!ref || ref.pending) return false;
+    const text = String(ref.text_zh || ref.text || '').trim();
+    if (!text) return false;
+    if (text.split(/\r?\n/).length > 2) return true;
+    return Array.from(text).length > 55;
+  }
   /** 唯一的引用卡组件：按 kind 显示「引用 / 转发 / 回复」。回复的头部是「回复 @某人」，不放头像。
-   *  compact = 列表卡：正文截行、不链接化、不出打开按钮（「原帖翻译中」除外）。 */
+   *  列表态（compact=true）与详情态均在右上角输出独立可点的「原帖 ↗」（即刻仅主页地址时写「看 TA 的主页 ↗」），
+   *  正文统一链接化并在列表态支持真实超长引用点击原地展开。 */
   function refCardHTML(ref, compact = false) {
     if (!ref) return '';
     const reply = ref.kind === 'reply';
@@ -1172,17 +1187,22 @@
     const at = atHandle(ref.platform, ref.handle);
     const when = postTime(ref.published_at, compact ? fmtListTime : fmtFull);
     const meta = [reply ? '' : at, esc(when)].filter(Boolean).join(' · ');
-    const head = `<div class="q-hd" data-av-tone="${avatarTone(name)}"><span class="q-kind">${REF_KIND[ref.kind]}</span>${reply ? '' : quoteAvatar(ref.avatar, name)}<div class="nm">${reply && at ? at : esc(name)}${meta ? ` <span class="meta">${meta}</span>` : ''}</div></div>`;
     const origin = safeHttpUrl(ref.url);
-    const open = cls => origin ? `<a class="${cls}" href="${esc(origin)}" target="_blank" rel="noopener" data-quote-link>${isProfileUrl(origin) ? '看 TA 的主页' : '打开原帖'} ›</a>` : '';
+    const originLabel = origin ? (isProfileUrl(origin) ? '看 TA 的主页 ↗' : '原帖 ↗') : '';
+    const headLink = origin
+      ? `<a class="${ref.pending ? 'q-open-inline ' : 'q-open '}q-origin" href="${esc(origin)}" target="_blank" rel="noopener noreferrer" data-quote-link>${originLabel}</a>`
+      : '';
+    const head = `<div class="q-hd" data-av-tone="${avatarTone(name)}"><span class="q-kind">${REF_KIND[ref.kind]}</span>${reply ? '' : quoteAvatar(ref.avatar, name)}<div class="nm">${reply && at ? at : esc(name)}${meta ? ` <span class="meta">${meta}</span>` : ''}</div>${headLink}</div>`;
     if (ref.pending) {
-      return `<div class="quote is-pending" data-ref="${ref.kind}">${head}<div class="q-pending"><div class="skel-lines" aria-hidden="true"><span class="skel-line w90"></span><span class="skel-line w65"></span></div><div class="skel-foot"><span>原帖翻译中</span>${open('q-open-inline')}</div></div></div>`;
+      return `<div class="quote is-pending" data-ref="${ref.kind}">${head}<div class="q-pending"><div class="skel-lines" aria-hidden="true"><span class="skel-line w90"></span><span class="skel-line w65"></span></div><div class="skel-foot"><span>原帖翻译中</span></div></div></div>`;
     }
     const text = ref.text_zh || ref.text;
+    const expandable = compact && isRefExpandable(ref);
     const mt = ref.text_zh ? '<span class="tag mt-badge" title="机器翻译">译</span>' : '';
-    const body = text ? `<div class="t-body">${compact ? esc(text) : linkify(text)}</div>`
+    const body = text ? `<div class="t-body">${linkify(text)}</div>`
       : reply || ref.media.length ? '' : '<div class="t-body none">原帖没有文字（可能只有图片或视频）。</div>';
-    return `<div class="quote${ref.kind === 'forward' ? ' is-fwd' : ''}" data-ref="${ref.kind}">${head}${mt}${body}${mediaGrid(ref.media, origin)}${compact ? '' : open('q-open')}</div>`;
+    const toggleBtn = expandable ? '<button type="button" class="q-toggle" data-ref-toggle aria-expanded="false">展开</button>' : '';
+    return `<div class="quote${ref.kind === 'forward' ? ' is-fwd' : ''}${expandable ? ' is-ref-expandable' : ''}" data-ref="${ref.kind}"${expandable ? ' data-ref-expandable="1" aria-expanded="false"' : ''}>${head}${mt}${body}${mediaGrid(ref.media, origin)}${toggleBtn}</div>`;
   }
   function refsHTML(item, compact = false) { return refsOf(item).map(r => refCardHTML(r, compact)).join(''); }
   /** 旧入口保留给调用方和测试：推特 / 微博 / 即刻的 blogger.quote */
@@ -1494,11 +1514,19 @@
     const presentMetricPairs = [['reply', '回复'], ['repost', '转发'], ['like', '点赞']]
       .filter(([k]) => hasMetric(m[k]));
     const hideZeroMetrics = presentMetricPairs.length >= 2 && presentMetricPairs.every(([k]) => m[k] === 0);
+    const hasPublicComments = Boolean(
+      (Array.isArray(b.comments) && b.comments.length > 0) ||
+      (b.hot_comment && (b.hot_comment.text_zh || b.hot_comment.text))
+    );
     const metricItems = hideZeroMetrics ? '' : presentMetricPairs
       .map(([k, lbl]) => {
-        const interactive = k === 'reply' || k === 'like' ? ' role="button" tabindex="0"' : '';
-        const extra = k === 'reply' ? ' data-open-comments' : (k === 'like' ? ' aria-pressed="false"' : '');
-        return `<span class="n" data-metric="${k}"${interactive}${extra} aria-label="${lbl} ${esc(fmtN(m[k]))}">${ICO[k]}${fmtN(m[k])}</span>`;
+        if (k === 'reply') {
+          const aria = hasPublicComments
+            ? `查看评论 ${esc(fmtN(m[k]))}`
+            : `回复 ${esc(fmtN(m[k]))}，点击查看评论或到原帖讨论`;
+          return `<span class="n" data-metric="reply" role="button" tabindex="0" data-open-comments aria-label="${aria}">${ICO[k]}${fmtN(m[k])}</span>`;
+        }
+        return `<span class="n" data-metric="${k}" data-metric-readonly="1" aria-label="${lbl} ${esc(fmtN(m[k]))}">${ICO[k]}${fmtN(m[k])}</span>`;
       })
       .join('');
     const metrics = metricItems ? `<span class="metrics">${metricItems}</span>` : '';
@@ -1539,12 +1567,16 @@
       return `<article class="tweet brow brow-longform${coverHtml ? '' : ' noimg'}${breathe ? ' breathing-card' : ''}${telegram ? ' tg-post' : ''}" data-id="${esc(item.id)}" data-card-kind="longform"${platKey ? ` data-ch="${esc(platKey)}"` : ''}>${face}<div class="b-main">${whoRow}<div class="bl-content bl-longform-body"><div><h3 class="b-title">${link(mainTitle)}</h3>${sumText}</div>${coverHtml}</div>${quote}${actBar}</div></article>`;
     }
 
-    // 形态 1：动态卡（精简 1 行灰字互动，取消 3 层堆叠尾巴，目标 120–160px）
-    const longBody = breathe && Array.from(text).length > 140;
-    const bodyExpand = longBody ? '<button type="button" class="body-expand" data-body-expand aria-expanded="false">展开全文</button>' : '';
+    // 形态 1：动态卡（精简 1 行灰字互动；140–279 字短帖统一走原地展开，不再与 data-body-expand 重叠打架）
+    const textLen = Array.from(text).length;
+    const longBody = !shortPost && breathe && textLen > 140;
+    const shortLongBody = shortPost && textLen > 140;
+    const bodyExpand = longBody
+      ? '<button type="button" class="body-expand" data-body-expand aria-expanded="false">展开全文</button>'
+      : (shortLongBody ? '<button type="button" class="body-expand" data-inline-expand aria-expanded="false">展开全文</button>' : '');
     const main = (telegram && isBareForward(item)) || bareBloggerFwd ? `<div class="fwd-tag">${link('转发')}</div>` : title
-      ? `<h3 class="b-title">${link(title)}</h3>${text ? `<p class="b-sum">${esc(longBody ? text : text.slice(0, 300))}</p>${bodyExpand}` : ''}`
-      : text ? `<p class="b-text">${link(longBody ? text : text.slice(0, 400))}</p>${bodyExpand}`
+      ? `<h3 class="b-title">${link(title)}</h3>${text ? `<p class="b-sum">${esc(longBody || shortLongBody ? text : text.slice(0, 300))}</p>${bodyExpand}` : ''}`
+      : text ? `<p class="b-text">${link(longBody || shortLongBody ? text : text.slice(0, 400))}</p>${bodyExpand}`
       : (b.quote || b.reply_to ? '' : `<p class="b-text">${link(NO_SUMMARY)}</p>`);
     const cover = telegram && breathe && item.image?.url ? [{type: 'image', ...item.image}] : [];
     const grid = mediaGrid(media?.length ? media : cover, item.url);
@@ -1559,10 +1591,9 @@
     const tcol = `<div class="bl-tcol">${hm ? `<span class="bl-hm">${esc(hm)}</span>` : ''}${face}</div>`;
     return `<article class="tweet brow brow-feed${th || grid || hasQuoteMedia ? '' : ' noimg'}${breathe ? ' breathing-card' : ''}${telegram ? ' tg-post' : ''}" data-id="${esc(item.id)}" data-card-kind="feed"${shortPost ? ' data-short-post="1" aria-expanded="false"' : ''}${platKey ? ` data-ch="${esc(platKey)}"` : ''}>${tcol}<div class="b-main">${whoRow}<div class="bl-content"><div>${main}</div>${th}</div>${grid}${videoNote}${quote}${actBar}</div></article>`;
   }
-  /** 短帖原地展开面板（详情解耦）：原地展示全文链接化正文、原文切换、电报统计、评论与收起/原帖入口，不进整页书页阅读器。 */
-  function postInlineDetailHTML(item, opts = {}) {
+  /** 短帖原地展开 · 博主正文原位槽（插在 .bl-content 处，严守「博主正文 → 媒体 → 引用/回复 → 脚部/操作栏」顺序） */
+  function postInlineBodyHTML(item) {
     const b = item.blogger || {};
-    const telegram = b.platform === 'telegram';
     const d = display(item);
     const raw = String(d.body || d.summary || (!d.bodyPending && !d.held ? (item.body || item.summary || '') : '')).trim();
     const split = splitTitleText(d.title, raw, b.platform);
@@ -1570,14 +1601,24 @@
     const bodyHtml = fullText ? `<div class="bl-inline-body t-body">${linkify(fullText)}</div>` : '';
     const origHtml = detailOriginalHTML(item, d);
     const chainHtml = forwardChainHTML(b);
+    const inner = `${bodyHtml}${origHtml}${chainHtml}`;
+    return inner ? `<div class="bl-inline-content" data-inline-content>${inner}</div>` : '';
+  }
+  /** 短帖原地展开面板（详情解耦）：默认含正文兼容直调；列表展开时正文走 postInlineBodyHTML 原位渲染，此面板落在 .quote 下方/.act-bar 上方承接统计、评论与脚部。 */
+  function postInlineDetailHTML(item, opts = {}) {
+    const b = item.blogger || {};
+    const telegram = b.platform === 'telegram';
+    const includeBody = opts.includeBody !== false;
+    const bodyBlock = includeBody ? postInlineBodyHTML(item) : '';
     const tgStats = telegram ? tgStatsHTML(item, true) : '';
     const hotCmt = hotCommentHTML(item);
     const cmts = telegram ? (opts.comments || '') : xCommentsHTML(item, true);
     const cmtBlock = cmts || hotCmt || '';
     const safeUrl = safeHttpUrl(item && item.url);
+    const readerBtn = '<button type="button" class="bl-inline-reader" data-inline-reader>在阅读器打开</button>';
     const origLink = safeUrl ? `<a class="bl-inline-origin" href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer">${telegram ? '在电报查看 ↗' : '打开原帖 ↗'}</a>` : '';
-    const foot = `<div class="bl-inline-foot"><button type="button" class="bl-inline-collapse" data-inline-collapse>收起</button>${origLink}</div>`;
-    return `<div class="bl-inline-detail" data-inline-detail>${bodyHtml}${origHtml}${chainHtml}${tgStats}${cmtBlock}${foot}</div>`;
+    const foot = `<div class="bl-inline-foot"><button type="button" class="bl-inline-collapse" data-inline-collapse>收起</button><div class="bl-inline-foot-r">${readerBtn}${origLink}</div></div>`;
+    return `<div class="bl-inline-detail" data-inline-detail>${bodyBlock}${tgStats}${cmtBlock}${foot}</div>`;
   }
   function isPlayableMedia(m) {
     return !!(m && (m.type === 'video' || m.type === 'gif' || m.type === 'youtube') && m.url);
@@ -1673,7 +1714,10 @@
         if (/^v\d+$/i.test(seg)) { idx++; break; }
         break;
       }
-      const corePath = '/' + segs.slice(idx).join('/').replace(/-\d{2,5}x\d{2,5}(\.[a-z0-9]+)$/i, '$1').replace(/-scaled(\.[a-z0-9]+)$/i, '$1');
+      const corePath = ('/' + segs.slice(idx).join('/')
+        .replace(/-\d{2,5}x\d{2,5}(\.[a-z0-9]+)$/i, '$1')
+        .replace(/-scaled(\.[a-z0-9]+)$/i, '$1'))
+        .replace(REUTERS_WIRE_REV_RE, '/$1');
       const canonHost = (host === 'dam.mediacorp.sg' || host.endsWith('.cloudinary.com')) && /^\/mediacorp\//i.test(corePath)
         ? 'mediacorp-cloudinary' : host;
       return `${canonHost}/image/upload${corePath.toLowerCase()}`;
@@ -1697,6 +1741,81 @@
     if (hexM) return `${host}/__uid__/${hexM[1].toLowerCase()}${ext}`;
 
     return `${host}${pathname.toLowerCase()}`;
+  }
+
+  const THEME_VARIANT_FILE_RE = /^(.+?)(?:__|_|-)(light|dark)(?:\.[0-9a-f]{6,16})?(\.[a-z0-9]{2,5})$/i;
+  const BBC_TINY_THUMB_PATH_RE = /^\/(?:ace\/(?:standard|branded_news|ws)|news(?:\/branded_news)?)\/240\//i;
+  const REUTERS_WIRE_REV_RE = /\/\d{4}-\d{2}-\d{2}t\d{6}z_\d+_(lynx[a-z0-9]+_rtroptp_)/i;
+
+  function areConsecutiveDuplicateImages(urlA, urlB) {
+    if (typeof urlA !== 'string' || typeof urlB !== 'string') return false;
+    const a = urlA.trim(), b = urlB.trim();
+    if (!a || !b) return false;
+    if (a === b) return true;
+    const ka = canonicalImageKey(a), kb = canonicalImageKey(b);
+    if (ka && ka === kb) return true;
+    try {
+      const pa = new URL(a), pb = new URL(b);
+      if (pa.hostname.toLowerCase() !== pb.hostname.toLowerCase()) return false;
+      const fa = (pa.pathname || '').split('/').pop() || '';
+      const fb = (pb.pathname || '').split('/').pop() || '';
+      const ma = THEME_VARIANT_FILE_RE.exec(fa);
+      const mb = THEME_VARIANT_FILE_RE.exec(fb);
+      if (!ma || !mb) return false;
+      return ma[2].toLowerCase() !== mb[2].toLowerCase()
+        && ma[1].toLowerCase() === mb[1].toLowerCase()
+        && ma[3].toLowerCase() === mb[3].toLowerCase();
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function isBbcTinyThumbUrl(url) {
+    if (typeof url !== 'string' || !url.trim()) return false;
+    try {
+      const parsed = new URL(url.trim());
+      const host = parsed.hostname.toLowerCase();
+      return (host === 'ichef.bbci.co.uk' || host === 'ichef.bbc.co.uk')
+        && BBC_TINY_THUMB_PATH_RE.test(parsed.pathname || '');
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function isBbcHighResUrl(url) {
+    if (typeof url !== 'string' || !url.trim()) return false;
+    try {
+      const parsed = new URL(url.trim());
+      const host = parsed.hostname.toLowerCase();
+      return (host === 'ichef.bbci.co.uk' || host === 'ichef.bbc.co.uk')
+        && !BBC_TINY_THUMB_PATH_RE.test(parsed.pathname || '');
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /** 正文开头（跳过重复标题、面包屑、更新时间/署名）是否已自带高清 BBC 头图，从而使顶部 240px RSS 缩略图冗余。 */
+  function hasRedundantBbcLeadingCover(coverUrl, blocks, title = '') {
+    if (!isBbcTinyThumbUrl(coverUrl) || !Array.isArray(blocks) || !blocks.length) return false;
+    const titleKey = plainKey(title);
+    for (let i = 0; i < blocks.length; i++) {
+      const b = blocks[i];
+      if (!b || typeof b !== 'object') continue;
+      if (b.type === 'img') {
+        if (!b.missing && typeof b.src === 'string' && b.src) return isBbcHighResUrl(b.src);
+        continue;
+      }
+      const text = typeof b.text === 'string' ? b.text.trim() : '';
+      const vlen = visibleLength(text);
+      if (i < 4) {
+        if ((b.type === 'h' || b.type === 'p') && isTitleMatch(text, titleKey)) continue;
+        if ((b.type === 'p' || b.type === 'h') && vlen <= 12 && !/[。！？.!?]/.test(text) && BREADCRUMB_RE.test(text)) continue;
+        if (b.type === 'p' && vlen <= 30 && REL_UPDATE_TIME_RE.test(text)) continue;
+        if (b.type === 'p' && isLeadingMetaLine(text)) continue;
+      }
+      if (isSubstantiveBlock(b)) return false;
+    }
+    return false;
   }
 
   function blockImageKeys(blocks) {
@@ -1787,7 +1906,10 @@
     if (d.bodyPending && !(d.blocks && d.blocks.length)) return base;
     if (blocks && blocks.length) {
       if (item.tg) return (tgMedia && tgMedia.length) ? base : {kind: 'none', media: null, cover: null};
-      return im && !hasImageInBlocks(blocks, im.url) ? {kind: 'cover', media: null, cover: im} : {kind: 'none', media: null, cover: null};
+      if (!im || hasImageInBlocks(blocks, im.url) || hasRedundantBbcLeadingCover(im.url, blocks, d && d.title)) {
+        return {kind: 'none', media: null, cover: null};
+      }
+      return {kind: 'cover', media: null, cover: im};
     }
     return base;
   }
@@ -3464,7 +3586,7 @@
 
   const Lib = {TZ, NO_SUMMARY, NO_BODY, BODY_PENDING, HOT_FAIL, esc, beijingDate, fmtTime, fmtHHMM, fmtListTime, fmtWhen, fmtFull, fmtItemWhen, fmtItemFullTime, ITEM_AVAILABILITY_COPY, itemAvailabilityState, itemAvailabilityCopy, dayLabel, fmtDay, fmtRefreshed, fmtN, display, articleBlocks, isWebNews, DEFAULT_WEB_SOURCES, setWebSources, getWebSources, setSourceGroups, sourceGroupOf, channelGroupsOf, activeChannelGroup, channelPagePath, normalizeCodeLang, preBlockHTML, thumbOk, coverOk, LEAD_MIN_SHORT_EDGE, leadImageOk, tinyImage, imageSize, rememberImageSize, sourceTone, excerpt, setSourcePlatforms, swissBriefCardHTML, LEGACY_LIGHT_THEMES,
     CHANNEL_ICONS, channelIconKey, channelIcon, PLATFORM_ICONS, platformKey, platformIcon, SHUHEI_CHARS, shuheiOk, shClass, ICON_PATHS, avatarTone,
-    tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, isBloggerForward, postQuote, refsHTML, linkify, safeHttpUrl, strictHttpUrl, PREVIEW_BLOGS, isPreviewBlog, isPreviewOnlyPost, splitTitleText, guardLongPostTitle, MAX_SAFE_TITLE_CHARS, SHORT_POST_MAX_CHARS, POST_DEDUP_WINDOW_MS, isVideoPost, bloggerCardKind, isShortBloggerPost, bloggerDedupSignature, createBloggerDedupState, isDuplicateBloggerPost, dedupeBloggerPosts, formatListStat, postInlineDetailHTML, forwardChainHTML, bloggerName, bloggerFaceHTML, platformStaleNote, postDetailHTML, blocksHTML, prepareDisplayBlocks, prepareDisplayParagraphs, renderDisplayParagraphs, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, BLOGGER_PLATFORM_ORDER, orderBloggerPlatforms, bloggerPlatformLabel, channelName, emptyStateHTML, endHintHTML, LIST_END, comparePosts, xCommentsHTML, hotCommentHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry, canonicalImageKey, hasImageInBlocks, firstDetailImageUrl, postDetailMediaPlan, newsDetailMediaPlan, filterBlogDetailMedia, isPrefetchableImageUrl, visibleLength, TOC_MIN_CHARS, TOC_MIN_HEADINGS, buildTocEntries, calcTocScrollTop, resolveActiveTocIndex,
+    tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, isBloggerForward, isRefExpandable, refCardHTML, postQuote, refsHTML, linkify, safeHttpUrl, strictHttpUrl, PREVIEW_BLOGS, isPreviewBlog, isPreviewOnlyPost, splitTitleText, guardLongPostTitle, MAX_SAFE_TITLE_CHARS, SHORT_POST_MAX_CHARS, POST_DEDUP_WINDOW_MS, isVideoPost, bloggerCardKind, isShortBloggerPost, bloggerDedupSignature, createBloggerDedupState, isDuplicateBloggerPost, dedupeBloggerPosts, formatListStat, postInlineBodyHTML, postInlineDetailHTML, forwardChainHTML, bloggerName, bloggerFaceHTML, platformStaleNote, postDetailHTML, blocksHTML, prepareDisplayBlocks, prepareDisplayParagraphs, renderDisplayParagraphs, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, BLOGGER_PLATFORM_ORDER, orderBloggerPlatforms, bloggerPlatformLabel, channelName, emptyStateHTML, endHintHTML, LIST_END, comparePosts, xCommentsHTML, hotCommentHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry, canonicalImageKey, areConsecutiveDuplicateImages, hasRedundantBbcLeadingCover, hasImageInBlocks, firstDetailImageUrl, postDetailMediaPlan, newsDetailMediaPlan, filterBlogDetailMedia, isPrefetchableImageUrl, visibleLength, TOC_MIN_CHARS, TOC_MIN_HEADINGS, buildTocEntries, calcTocScrollTop, resolveActiveTocIndex,
     READ_POS_KEY, READ_POS_MAX_ENTRIES, READ_POS_DONE_RATIO, READ_POS_DONE_MARGIN_PX, READ_POS_TOP_THRESHOLD_PX, READ_POS_MIN_OVERFLOW_PX, READ_POS_MAX_OFFSET_ABS, evaluateReadProgress, sanitizeReadPosEntry, parseReadPosMap, serializeReadPosMap, upsertReadPos, deleteReadPos, findFirstVisibleBlockAnchor, calcRestoreScrollTop,
     RECENT_KEY, RECENT_MAX_ENTRIES, RECENT_TITLE_MAX, isValidRecentId, isRecentEligible, recentFallbackTitle, recentTitleOf, buildRecentRecord, sanitizeRecentEntry, normalizeRecentList, parseRecentList, serializeRecentList, upsertRecentList, removeRecentItem, clearRecentList, loadRecent, recordRecent, deleteRecent, clearRecent,
     BEIJING_OFFSET_MS, SEARCH_CHANNEL_SCOPES, SEARCH_PLATFORM_SCOPES, SEARCH_DATE_OPTIONS, inferPostPlatform, searchScopeOf, parseUtcMs, beijingDateKey, shiftBeijingDateKey, beijingDateRangeBounds, matchesBeijingDateRange,
