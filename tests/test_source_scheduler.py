@@ -323,7 +323,7 @@ class SchedulerTests(unittest.TestCase):
         self.network.side_effect = [response(page(104, at=NOW).encode()), response(page(at=NOW).encode()), response(png()), response(png())]
         self.run_sources(NOW + timedelta(hours=1), [TG])
         images = json.loads(self.db.execute('select images from msg where id=104').fetchone()[0])
-        self.assertEqual(images, ['media/chan/104_1.webp', 'media/chan/104_2.webp'])
+        self.assertEqual(images, ['media/chan/104_1.png', 'media/chan/104_2.png'])
         self.assertEqual(self.state(), 'ok')
 
     def test_image_retry_restores_original_image_order(self):
@@ -337,7 +337,7 @@ class SchedulerTests(unittest.TestCase):
         self.network.side_effect = [response(png())]
         next_batch.retry_images(); next_batch.finish()
         self.assertEqual(json.loads(self.db.execute('select images from msg where id=1').fetchone()[0]),
-                         ['media/c/1_1.webp', 'media/c/1_2.webp'])
+                         ['media/c/1_1.png', 'media/c/1_2.png'])
 
     def test_expired_image_resource_metadata_is_pruned_without_dropping_feed_validator(self):
         self.network.side_effect = [response(rss(True), {'etag': '"one"'}), response(png()), response(status=304)]

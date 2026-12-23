@@ -95,7 +95,7 @@ test('标题和正文去重：短帖不出合成标题，文章去掉重复的�
   assert.equal(count(L.postDetailHTML(post('wechat', {title: '文章名', blocks: [{type: 'h', text: '文章名'}, {type: 'p', text: '正文'}]})), '文章名'), 1);
 });
 
-test('全平台详情同一套骨架，顺序是头部 → 正文 → 媒体 → 引用 → 互动 → 评论', () => {
+test('全平台详情同一套骨架：电报先媒体再正文，其余无 blocks 短帖保持头部 → 正文 → 媒体 → 引用 → 互动 → 评论', () => {
   const media = [{type: 'image', url: 'https://img.test/a.png'}];
   const quote = {handle: 'o', display_name: '原作者', source_name: '原作者', text: '原帖摘要'};
   for (const p of ['x', 'weibo', 'jike', 'wechat', 'blog', 'youtube', 'telegram']) {
@@ -103,7 +103,10 @@ test('全平台详情同一套骨架，顺序是头部 → 正文 → 媒体 →
     const it = post(p, tg ? {quote, image: media[0], tg: {views: 5}} : {}, tg ? {} : {media, quote, metrics: {like: 1}, comments: [{handle: 'c', text: '评论'}]});
     const html = L.postDetailHTML(it, {comments: '<section class="tg-comments"></section>'});
     assert.match(html, /^<article class="tweet breathing-detail/);
-    const order = ['class="hd"', '合成正文', 'https://img.test/a.png', 'class="quote"', tg ? 'class="tg-stats' : 'class="metrics"', tg ? 'class="tg-comments"' : 'class="comments"'].map(x => html.indexOf(x));
+    const seq = tg
+      ? ['class="hd"', 'https://img.test/a.png', '合成正文', 'class="quote"', 'class="tg-stats', 'class="tg-comments"']
+      : ['class="hd"', '合成正文', 'https://img.test/a.png', 'class="quote"', 'class="metrics"', 'class="comments"'];
+    const order = seq.map(x => html.indexOf(x));
     assert.ok(order.every((v, i) => v >= 0 && (!i || v > order[i - 1])), `${p}: ${order}`);
     assert.match(html, /<span class="av letter"[^>]*>合<\/span>/, '没头像用首字');
   }

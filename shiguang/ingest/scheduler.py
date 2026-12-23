@@ -304,8 +304,7 @@ class Batch:
                     continue
                 # Keep successful references too: a later media-cache loss plus feed 304 must be repairable.
                 remaining.append(task)
-                rel = f'media/{c}/{image_id}_{index}.webp'
-                if key in self.responses and not Path(telegram.D, rel).is_file():
+                if key in self.responses and not telegram.existing_image_rel(c, image_id, index):
                     continue
                 path = telegram.save_image(c, image_id, index, url, self)
                 if not path:
@@ -313,9 +312,12 @@ class Batch:
                 images = json.loads(row[0])
                 if path not in images:
                     prefix = f'media/{c}/{image_id}_'
+                    ext_pattern = '|'.join(re.escape(e.lstrip('.')) for e in telegram.IMAGE_EXTS)
+                    slot_re = re.compile(re.escape(prefix) + r'(\d+)\.(?:' + ext_pattern + r')$')
                     def position(image):
-                        match = re.fullmatch(re.escape(prefix) + r'(\d+)\.webp', image)
+                        match = slot_re.fullmatch(image)
                         return int(match[1]) if match else 0
+                    images = [img for img in images if position(img) != index]
                     images = sorted(images + [path], key=position)
                     self.db.execute(f'update {table} set images=? where {column}=? and id=?', (json.dumps(images), owner, item))
             self.db.execute('update fetch_resource_state set image_refs=? where source_id=? and resource_key=?', (json.dumps(remaining), self.source_id, key))

@@ -1,14 +1,15 @@
 """Telegram: fetch the public t.me pages of each channel into tg.db, then read messages back.
 
-Images are cached as webp under media/<channel>/ for 14 days (by message time); tg.db keeps the
-text for good. With fetch=False (NO_FETCH=1) the database is opened read-only and nothing is fetched.
+Images are cached in their original format (jpg/png/webp/gif; legacy webp kept) under media/<channel>/
+for 14 days (by message time); tg.db keeps the text for good. With fetch=False (NO_FETCH=1) the database
+is opened read-only and nothing is fetched.
 """
 import io, json, os, re, shutil, sqlite3, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 from pathlib import Path
 from bs4 import BeautifulSoup
-from PIL import Image, ImageOps
+from PIL import Image
 from shiguang.config import ROOT
 from shiguang.model import BEIJING
 from shiguang.ingest import http
@@ -17,6 +18,16 @@ D = str(ROOT)
 MEDIA = os.path.join(D, 'media')
 MEDIA_DAYS = 14
 GAP_PAGES = 20
+IMAGE_EXTS = ('.jpg', '.png', '.webp', '.gif')
+_FORMAT_TO_EXT = {
+    'JPEG': '.jpg',
+    'MPO': '.jpg',
+    'PNG': '.png',
+    'WEBP': '.webp',
+    'GIF': '.gif',
+}
+MAX_IMAGE_BYTES = 15 * 1024 * 1024
+MAX_IMAGE_PIXELS = 25_000_000
 
 
 def open_db(fetch):
@@ -75,32 +86,122 @@ def image_urls(m):
     return urls
 
 
-def save_image(c, i, j, url, batch=None):
-    rel = f"media/{c}/{i}_{j}.webp"; path = os.path.join(D, rel)
+def _detect_magic_ext(data):
+    """Map upstream image magic bytes to canonical lowercase suffix, or None."""
+    if not isinstance(data, (bytes, bytearray)) or len(data) < 6:
+        return None
+    if data[:3] == b'\xff\xd8\xff':
+        return '.jpg'
+    if data[:8] == b'\x89PNG\r\n\x1a\n':
+        return '.png'
+    if len(data) >= 12 and data[:4] == b'RIFF' and data[8:12] == b'WEBP':
+        return '.webp'
+    if data[:6] in (b'GIF87a', b'GIF89a'):
+        return '.gif'
+    return None
+
+
+def _validate_image_bytes(data):
+    """Validate raw upstream image bytes with magic bytes + Pillow (no re-encoding).
+
+    Returns (ext, width, height). Raises ValueError/OSError/DecompressionBombError on invalid or
+    oversized inputs.
+    """
+    if not isinstance(data, (bytes, bytearray)) or not data:
+        raise ValueError('image_empty')
+    if len(data) > MAX_IMAGE_BYTES:
+        raise ValueError('image_too_large')
+    magic_ext = _detect_magic_ext(data)
+    if not magic_ext:
+        raise ValueError('unsupported_image_magic')
+    with Image.open(io.BytesIO(data)) as source:
+        fmt = (source.format or '').upper()
+        ext = _FORMAT_TO_EXT.get(fmt)
+        if not ext or ext != magic_ext:
+            raise ValueError('image_format_mismatch')
+        width, height = source.size
+        if width <= 0 or height <= 0 or width * height > MAX_IMAGE_PIXELS:
+            raise ValueError('image_dimensions_exceeded')
+        source.verify()
+    return ext, width, height
+
+
+def _is_valid_image_file(path):
     try:
-        valid = False
-        if os.path.isfile(path):
-            try:
-                with Image.open(path) as image: image.verify()
-                valid = True
-            except (OSError, ValueError):
-                pass
-        if not valid:
+        if os.path.getsize(path) > MAX_IMAGE_BYTES:
+            return False
+        with Image.open(path) as image:
+            fmt = (image.format or '').upper()
+            width, height = image.size
+            if fmt not in _FORMAT_TO_EXT or width <= 0 or height <= 0 or width * height > MAX_IMAGE_PIXELS:
+                return False
+            image.verify()
+        return True
+    except (OSError, ValueError, Image.DecompressionBombError):
+        return False
+
+
+def existing_image_rel(c, i, j):
+    """Return existing relative media path for (c, i, j) across all supported extensions (including legacy .webp)."""
+    for ext in IMAGE_EXTS:
+        rel = f"media/{c}/{i}_{j}{ext}"
+        if os.path.isfile(os.path.join(D, rel)):
+            return rel
+    return None
+
+
+def _find_valid_existing_rel(c, i, j):
+    for ext in IMAGE_EXTS:
+        rel = f"media/{c}/{i}_{j}{ext}"
+        path = os.path.join(D, rel)
+        if os.path.isfile(path) and _is_valid_image_file(path):
+            return rel
+    return None
+
+
+def save_image(c, i, j, url, batch=None):
+    tmp_path = None
+    try:
+        rel = _find_valid_existing_rel(c, i, j)
+        if rel:
+            path = os.path.join(D, rel)
+            if batch:
+                batch.cached += 1
+        else:
             cached = batch.image_cache.get(batch.key('image', url)) if batch else None
-            os.makedirs(os.path.dirname(path), exist_ok=True)
-            if cached and os.path.isfile(cached):
-                shutil.copyfile(cached, path + '.tmp')
+            cached_ext = Path(cached).suffix.lower() if cached else ''
+            if cached and cached_ext in IMAGE_EXTS and os.path.isfile(cached) and _is_valid_image_file(cached):
+                rel = f"media/{c}/{i}_{j}{cached_ext}"
+                path = os.path.join(D, rel)
+                tmp_path = path + '.tmp'
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                shutil.copyfile(cached, tmp_path)
+                os.replace(tmp_path, path)
+                tmp_path = None
                 batch.cached += 1
             else:
                 data = batch.get('image', url).body if batch else subprocess.run(
-                    ['curl', '--fail', '-sL', '--max-time', '25', '-A', 'Mozilla/5.0', url], capture_output=True, check=True).stdout
-                with Image.open(io.BytesIO(data)) as source:
-                    image = ImageOps.exif_transpose(source).convert('RGB')
-                    image.thumbnail((1200, 1200))
-                    image.save(path + '.tmp', format='WEBP', quality=78)
-            os.replace(path + '.tmp', path)
-        elif batch:
-            batch.cached += 1
+                    ['curl', '--fail', '-sL', '--max-time', '25', '--max-filesize', str(MAX_IMAGE_BYTES),
+                     '-A', 'Mozilla/5.0', url], capture_output=True, check=True).stdout
+                ext, _w, _h = _validate_image_bytes(data)
+                rel = f"media/{c}/{i}_{j}{ext}"
+                path = os.path.join(D, rel)
+                tmp_path = path + '.tmp'
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(tmp_path, 'wb') as out:
+                    out.write(data)
+                os.replace(tmp_path, path)
+                tmp_path = None
+            keep_ext = Path(rel).suffix.lower()
+            for other_ext in IMAGE_EXTS:
+                if other_ext == keep_ext:
+                    continue
+                stale = os.path.join(D, f"media/{c}/{i}_{j}{other_ext}")
+                if os.path.isfile(stale):
+                    try:
+                        os.unlink(stale)
+                    except OSError:
+                        pass
         if batch:
             batch.image_cache[batch.key('image', url)] = path
             batch.release_image_response(url)
@@ -109,6 +210,11 @@ def save_image(c, i, j, url, batch=None):
     except sqlite3.Error:
         raise
     except Exception as ex:
+        if tmp_path and os.path.exists(tmp_path):
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
         if batch:
             error = ex if isinstance(ex, http.FetchFailure) else http.FetchFailure('image_invalid')
             batch.release_image_response(url, error)
