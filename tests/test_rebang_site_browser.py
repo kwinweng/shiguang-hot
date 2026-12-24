@@ -440,8 +440,9 @@ class SiteBrowserTests(unittest.TestCase):
         bad_sum = sum(int(t.split()[0]) for t in dialog.locator('.sub-bad').all_inner_texts())
         self.assertEqual(bad_sum, 7, '组标题异常总数必须严格等于异常·断更胶囊计数 M=7')
 
-        # 切换到异常·断更前记录网络、storage、hash 基线
-        before_storage = self.page.evaluate('() => ({...localStorage})')
+        # 切换到异常·断更前记录网络、storage、hash 基线（排除启动期首屏图片尺寸测量 500ms 防抖异步写入的 rebang-v11-img-sizes）
+        read_sub_storage = '() => Object.fromEntries(Object.entries(localStorage).filter(([k]) => k !== "rebang-v11-img-sizes"))'
+        before_storage = self.page.evaluate(read_sub_storage)
         before_hash = self.page.evaluate('() => location.hash')
         req_count_before = len(net_requests)
 
@@ -477,7 +478,7 @@ class SiteBrowserTests(unittest.TestCase):
         self.assertEqual(dialog.locator('[data-sub-filter] .sub-filter-count').all_inner_texts(), ['12', '7', '1', '2', '2'])
 
         # 零 localStorage 写入、零 hash 变化、零额外网络请求
-        self.assertEqual(self.page.evaluate('() => ({...localStorage})'), before_storage)
+        self.assertEqual(self.page.evaluate(read_sub_storage), before_storage)
         self.assertEqual(self.page.evaluate('() => location.hash'), before_hash)
         self.assertEqual(len(net_requests), req_count_before)
 
