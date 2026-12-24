@@ -19,8 +19,8 @@ DO 生产基线（实测锁定见 [fav-contract.md](fav-contract.md) §0）：
 | 资产 | 路径 | 用途 |
 |---|---|---|
 | DO 幂等初始化脚本 | [fav-do-setup.sh](../deploy/fav-do-setup.sh) | 创建 `sgfav`/`sgfav-ro`、精确目录权限、锁定 `rrsync -ro` 公钥与 systemd 单元 |
-| DO 独立发版/回滚脚本 | [fav-do-deploy.sh](../deploy/fav-do-deploy.sh) | 按 40 位 SHA 落 `/opt/shiguang-fav/releases/<sha>/`、原子切 `current` 并探活（绝不碰 DB） |
-| 零出站服务单元 | [shiguang-fav.service](../deploy/shiguang-fav.service) | `RestrictAddressFamilies=AF_UNIX` 物理禁外网、`MemoryMax=192M`、Unix Socket `0660` |
+| DO 独立发版/回滚脚本 | [fav-do-deploy.sh](../deploy/fav-do-deploy.sh) | 按 40 位已审 SHA 绑定源码/归档哈希、落 `/opt/shiguang-fav/releases/<sha>/` 写摘要清单、原子切 `current` 并以 `www-data` 探活（绝不碰 DB） |
+| 零出站服务单元与隔离入口 | [shiguang-fav.service](../deploy/shiguang-fav.service) / [fav_server_entry.py](../tools/fav_server_entry.py) | `Group=www-data`（Socket `sgfav:www-data 0660`）、`RestrictAddressFamilies=AF_UNIX` 物理禁外网、`MemoryMax=192M`、任意 cwd 支持 `python3 -I` 启动 |
 | DO 定时加密备份单元 | [shiguang-fav-backup.service](../deploy/shiguang-fav-backup.service) / [shiguang-fav-backup.timer](../deploy/shiguang-fav-backup.timer) | 每 30 分钟运行 [fav_backup_do.py](../tools/fav_backup_do.py)，仅留最近 3 份 `.sqlite3.age` |
 | nginx 共享安全头与反代 | [nginx-shiguang-news-headers.conf.example](../deploy/nginx-shiguang-news-headers.conf.example) / [nginx-fav.conf.example](../deploy/nginx-fav.conf.example) | 修复 nginx 1.18 `add_header` 遗漏、放行 YouTube CSP（先 Report-Only 后 Enforce）、`location ^~ /api/fav/` |
 | Mini 拉取、轮转与告警 | [fav_backup_pull.sh](../tools/fav_backup_pull.sh) / [fav_backup_check.py](../tools/fav_backup_check.py) / [fav-backup-pull.launchd.plist.example](../deploy/fav-backup-pull.launchd.plist.example) | `:12`/`:42` 拉取 + SHA-256 校验 + 7 日 4 周轮转 + >3h 心跳/滞后/磁盘告警 |
@@ -43,7 +43,7 @@ DO 生产基线（实测锁定见 [fav-contract.md](fav-contract.md) §0）：
    - 在 Mini 执行：`ssh-keygen -t ed25519 -N '' -C 'mini-sgfav-ro' -f ~/.ssh/shiguang_fav_ro_do`
    - 将公钥 `~/.ssh/shiguang_fav_ro_do.pub` 传给 DO `fav-do-setup.sh install --reader-key`。
 4. **首次设置单人登录密码（本人交互输入，绝不入日志/终端历史/Git）**：
-   - DO 执行：`sudo -u sgfav /usr/bin/python3 -I -m rebang.fav_server passwd --auth-path /srv/shiguang-fav/auth/owner.json`
+   - DO 执行：`sudo -u sgfav /usr/bin/python3 -I /opt/shiguang-fav/current/tools/fav_server_entry.py passwd --auth-path /srv/shiguang-fav/auth/owner.json`
 5. **审批首次部署动作**：
    - 批准 DO 执行 `fav-do-setup.sh`、`fav-do-deploy.sh`、启用 `shiguang-fav.service` 与 `shiguang-fav-backup.timer`；
    - 批准 DO 安装 nginx 安全头 snippet（**先挂 `Content-Security-Policy-Report-Only`**，全站无误拦后再切强制 CSP）与 `/api/fav/` 反代配置；
@@ -65,20 +65,21 @@ DO 生产基线（实测锁定见 [fav-contract.md](fav-contract.md) §0）：
      --reader-key /tmp/shiguang_fav_ro_do.pub \
      --age-recipient-file /tmp/backup-recipient.pub
    ```
-3. **DO 部署已审 40 位 SHA 代码**：
+3. **DO 部署已审 40 位 SHA 代码（强制校验归档 SHA-256 或干净 git `HEAD == SHA`）**：
    ```bash
    sudo bash deploy/fav-do-deploy.sh deploy \
      --sha <APPROVED_40_HEX_SHA> \
-     --source /tmp/shiguang-hot-<SHA>.tar.gz \
+     --source /root/fav-release/shiguang-hot-<SHA>.tar.gz \
+     --source-sha256 <APPROVED_TARBALL_64_HEX_SHA256> \
      --skip-systemctl --skip-healthcheck
    ```
-4. **初始化 SQLite 库与设置本人密码（以 `sgfav` 身份）**：
+4. **初始化 SQLite 库与设置本人密码（以 `sgfav` 身份，从任意目录可执行）**：
    ```bash
-   sudo -u sgfav /usr/bin/python3 -I -m rebang.fav_server init-db \
+   sudo -u sgfav /usr/bin/python3 -I /opt/shiguang-fav/current/tools/fav_server_entry.py init-db \
      --db-path /srv/shiguang-fav/db/favorites.sqlite3 \
      --auth-path /srv/shiguang-fav/auth/owner.json \
      --site-root /var/www/news.kwinweng.com
-   sudo -u sgfav /usr/bin/python3 -I -m rebang.fav_server passwd \
+   sudo -u sgfav /usr/bin/python3 -I /opt/shiguang-fav/current/tools/fav_server_entry.py passwd \
      --auth-path /srv/shiguang-fav/auth/owner.json
    ```
 5. **启动私库服务、探活并启用 30 分钟加密备份定时器**：
@@ -96,14 +97,14 @@ DO 生产基线（实测锁定见 [fav-contract.md](fav-contract.md) §0）：
      - Part 2 → `/etc/nginx/snippets/shiguang-fav-location.conf`
    - 在 `/etc/nginx/sites-enabled/news.kwinweng.com.conf` 中：
      - 保留原有 `location ^~ /api/ { return 404; }`；
-     - 在 `location /`、静态图片正则 `location ~* \.(webp|jpe?g|png|gif|svg|ico)$` 与 `location = /robots.txt` 显式引入 `include /etc/nginx/snippets/shiguang-news-headers.conf;`；
+     - 在 `location /`、静态图片正则 `location ~* \.(webp|jpe?g|png|gif|svg|ico)$` 与 `location = /robots.txt` 显式引入 `include /etc/nginx/snippets/shiguang-news-headers.conf;`，**并删除这几处原有的同名重复 `add_header` 行**（避免响应头重复）；
      - 在 HTTPS `server {}` 内引入 `include /etc/nginx/snippets/shiguang-fav-location.conf;`。
-   - 验证并重载：
+   - 验证并重载（使用 GET 验收，注意 L1 对 `HEAD` 请求返回 `405`）：
      ```bash
      sudo nginx -t && sudo systemctl reload nginx
-     curl -sSI https://news.kwinweng.com/api/fav/v1/auth/status   # 期望 200 + authenticated:false
-     curl -sSI https://news.kwinweng.com/api/other               # 期望 404（旧兜底仍生效）
-     curl -sSI https://news.kwinweng.com/api/fav/v1/state        # 期望 401（匿名零权限）
+     curl -sS -o /dev/null -D - https://news.kwinweng.com/api/fav/v1/auth/status   # 期望 200 + authenticated:false
+     curl -sS -o /dev/null -D - https://news.kwinweng.com/api/other               # 期望 404（旧兜底仍生效）
+     curl -sS -o /dev/null -D - https://news.kwinweng.com/api/fav/v1/state        # 期望 401（匿名零权限）
      ```
    - 浏览器回归全站文章、本地图、外链图、视频与 YouTube 嵌入，确认控制台零 CSP Report-Only 误报后，再按注释切换为强制 `Content-Security-Policy` 并 `sudo nginx -t && sudo systemctl reload nginx`。
 7. **Mini 安装只读拉取 `launchd` 例程**：
@@ -127,16 +128,17 @@ DO 生产基线（实测锁定见 [fav-contract.md](fav-contract.md) §0）：
 2. **在目标 DO 主机重装环境与代码**：
    - 安装 `age`、`python3`（3.10+）、`nginx`、`rsync`（含 `/usr/bin/rrsync`）。
    - 执行 `fav-do-setup.sh install --reader-key ... --age-recipient-file ...`。
-   - 执行 `fav-do-deploy.sh deploy --sha <APPROVED_SHA> --source <TARBALL> --skip-systemctl --skip-healthcheck`。
+   - 执行 `fav-do-deploy.sh deploy --sha <APPROVED_SHA> --source <TARBALL> --source-sha256 <APPROVED_TARBALL_SHA256> --skip-systemctl --skip-healthcheck`。
 
-3. **传输密文包与本地离线解密落库（私钥绝不留在 DO！）**：
-   - **推荐方式**：在 Mini 本地用 `age -d` 解密到内存/临时受保护目录并经加密通道 `scp` 至 DO 临时路径后立即清理，**绝不把 `age` 私钥拷上 DO**。
+3. **传输密文包与本地离线解密落库（私钥绝不留在 DO，临时落盘仅用 `0700` 目录！）**：
+   - **推荐方式**：在 Mini 本地用 `age -d` 解密到受保护 `0700` 临时目录，经加密通道 `scp` 至 DO 的 `0700` 私有目录 `/root/fav-restore-tmp/` 后立即清理两端临时文件，**绝不把 `age` 私钥拷上 DO，也不将明文库落入共享 `/tmp`**。
    - 若紧急在受控临时环境解密，操作完须立即 `shred -u` / 删除私钥副本并轮换密钥对。
    - 在 DO 落库并锁死权限（`sgfav:sgfav 0600`）：
      ```bash
+     sudo install -d -o root -g root -m 0700 /root/fav-restore-tmp
      sudo systemctl stop shiguang-fav.service || true
-     sudo install -o sgfav -g sgfav -m 0600 /tmp/restored-favorites.sqlite3 /srv/shiguang-fav/db/favorites.sqlite3
-     rm -f /tmp/restored-favorites.sqlite3
+     sudo install -o sgfav -g sgfav -m 0600 /root/fav-restore-tmp/restored-favorites.sqlite3 /srv/shiguang-fav/db/favorites.sqlite3
+     sudo rm -rf /root/fav-restore-tmp
      ```
 
 4. **校验库完整性并强制清空旧 `sessions` 表（阻断灾前任何旧会话）**：
@@ -157,9 +159,9 @@ DO 生产基线（实测锁定见 [fav-contract.md](fav-contract.md) §0）：
    PY
    ```
 
-5. **重设 `owner.json` 单人密码（`0600`）**：
+5. **重设 `owner.json` 单人密码（`0600`，从任意目录可执行）**：
    ```bash
-   sudo -u sgfav /usr/bin/python3 -I -m rebang.fav_server passwd \
+   sudo -u sgfav /usr/bin/python3 -I /opt/shiguang-fav/current/tools/fav_server_entry.py passwd \
      --auth-path /srv/shiguang-fav/auth/owner.json \
      --db-path /srv/shiguang-fav/db/favorites.sqlite3
    ```

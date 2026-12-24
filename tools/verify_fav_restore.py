@@ -58,6 +58,8 @@ from rebang.fav_server import (
     make_tcp_server,
     make_unix_server,
 )
+from rebang.fav_server.export_zip import _escape_md_text
+from rebang.fav_server.media import extension_for_mime
 
 DEFAULT_RTO_SECONDS = 4 * 3600  # 4 hours
 DEFAULT_AGE_TIMEOUT_SECONDS = 180
@@ -155,6 +157,196 @@ def _extract_cookie_pair(set_cookie_header: str, cookie_name: str) -> str | None
     if first.startswith(cookie_name + '='):
         return first
     return None
+
+
+def _extract_expected_md_snippets(payload: dict[str, Any], *, orig_status: str) -> tuple[list[str], list[str]]:
+    """Extract escaped Markdown body/summary and original-text snippets expected in exported Markdown (B5)."""
+    body_needles: list[str] = []
+
+    def _add_block_line(raw: object, *, single_line: bool = False) -> None:
+        if not isinstance(raw, str):
+            return
+        for line in raw.replace('\r\n', '\n').replace('\r', '\n').splitlines():
+            trimmed = line.strip()
+            if trimmed:
+                needle = _escape_md_text(trimmed, single_line=single_line)
+                if needle:
+                    body_needles.append(needle)
+                return
+
+    blocks = payload.get('blocks')
+    if isinstance(blocks, list) and blocks:
+        for blk in blocks:
+            if not isinstance(blk, dict):
+                continue
+            btype = blk.get('type')
+            if btype in ('p', 'quote'):
+                _add_block_line(blk.get('text'), single_line=False)
+            elif btype == 'h':
+                _add_block_line(blk.get('text'), single_line=True)
+            elif btype == 'pre':
+                text = str(blk.get('text') or '').strip()
+                if text:
+                    first_line = text.splitlines()[0].strip()
+                    if first_line:
+                        body_needles.append(first_line)
+            elif btype in ('ul', 'ol'):
+                for entry in blk.get('items') or ():
+                    _add_block_line(entry, single_line=True)
+                    if body_needles:
+                        break
+            if body_needles:
+                break
+    else:
+        _add_block_line(payload.get('body'), single_line=False)
+
+    if not body_needles:
+        _add_block_line(payload.get('summary'), single_line=False)
+
+    orig_needles: list[str] = []
+    if orig_status == 'saved':
+        orig = payload.get('orig')
+        if isinstance(orig, dict):
+            for key, single in (('title', True), ('summary', False), ('body', False)):
+                val = orig.get(key)
+                if isinstance(val, str) and val.strip():
+                    first_line = next((ln.strip() for ln in val.splitlines() if ln.strip()), '')
+                    if first_line:
+                        orig_needles.append(_escape_md_text(first_line, single_line=single))
+                        break
+            if not orig_needles:
+                for para in orig.get('texts') or ():
+                    if isinstance(para, str) and para.strip():
+                        first_line = next((ln.strip() for ln in para.splitlines() if ln.strip()), '')
+                        if first_line:
+                            orig_needles.append(_escape_md_text(first_line, single_line=False))
+                            break
+    return body_needles, orig_needles
+
+
+def verify_export_zip_file(
+    zip_path: Path,
+    *,
+    expected_favorites: dict[str, dict[str, Any]],
+    expected_blob_paths: dict[str, str],
+    expected_active_ids: set[str],
+    expected_trashed_ids: set[str],
+) -> tuple[dict[str, Any], list[str]]:
+    """Strictly verify streamed export ZIP manifest, favorites, Markdown content, and media BLOBs (B5)."""
+    zip_errors: list[str] = []
+    md_checked = 0
+    zip_media_checked = 0
+    exported_media_shas: set[str] = set()
+
+    with zipfile.ZipFile(zip_path, 'r') as zf:
+        bad_member = zf.testzip()
+        if bad_member is not None:
+            zip_errors.append(f'export ZIP CRC error in member: {bad_member}')
+
+        names = set(zf.namelist())
+        total_expected = len(expected_active_ids) + len(expected_trashed_ids)
+
+        if 'manifest.json' not in names or 'favorites.json' not in names:
+            zip_errors.append('export ZIP missing manifest.json or favorites.json')
+        else:
+            manifest_doc = json.loads(zf.read('manifest.json').decode('utf-8'))
+            favs_doc = json.loads(zf.read('favorites.json').decode('utf-8'))
+            exp_counts = manifest_doc.get('counts', {})
+            if (
+                exp_counts.get('total_favorites') != total_expected
+                or exp_counts.get('active') != len(expected_active_ids)
+                or exp_counts.get('trashed') != len(expected_trashed_ids)
+                or exp_counts.get('media_blobs') != len(expected_blob_paths)
+            ):
+                zip_errors.append(
+                    f'export manifest.json counts mismatch: got={exp_counts!r} '
+                    f'expected=(total={total_expected}, active={len(expected_active_ids)}, '
+                    f'trashed={len(expected_trashed_ids)}, media_blobs={len(expected_blob_paths)})'
+                )
+            exported_items = favs_doc.get('items', [])
+            exported_ids = {str(it.get('favorite_id')) for it in exported_items if isinstance(it, dict)}
+            if exported_ids != (expected_active_ids | expected_trashed_ids):
+                zip_errors.append('export favorites.json favorite_id set mismatch')
+            for it in exported_items:
+                if not isinstance(it, dict):
+                    continue
+                fid = str(it.get('favorite_id') or '')
+                meta = expected_favorites.get(fid)
+                if meta is not None and str(it.get('state')) != str(meta['state']):
+                    zip_errors.append(f'export favorites.json state mismatch for {fid}')
+
+        # Verify every favorite Markdown file has title, body/summary content, and orig section when saved
+        for fav_id in sorted(expected_active_ids | expected_trashed_ids):
+            md_name = f'markdown/{fav_id}.md'
+            if md_name not in names:
+                zip_errors.append(f'export ZIP missing {md_name}')
+                continue
+            md_text = zf.read(md_name).decode('utf-8')
+            first_line = md_text.splitlines()[0] if md_text.splitlines() else ''
+            if not first_line.startswith('# '):
+                zip_errors.append(f'export Markdown malformed heading: {md_name}')
+                continue
+
+            meta = expected_favorites.get(fav_id, {})
+            exp_title = str(meta.get('title') or '').strip()
+            if exp_title:
+                escaped_title = _escape_md_text(exp_title, single_line=True)
+                if escaped_title not in first_line:
+                    zip_errors.append(f'export Markdown title mismatch: {md_name}')
+                    continue
+
+            body_needles = meta.get('body_needles') or []
+            missing_body = [n for n in body_needles if n not in md_text]
+            if missing_body:
+                zip_errors.append(f'export Markdown missing body content: {md_name}')
+                continue
+
+            orig_status = str(meta.get('orig_status') or '')
+            orig_needles = meta.get('orig_needles') or []
+            if orig_status == 'saved':
+                if '## 原文' not in md_text:
+                    zip_errors.append(f'export Markdown missing orig heading: {md_name}')
+                    continue
+                missing_orig = [n for n in orig_needles if n not in md_text]
+                if missing_orig:
+                    zip_errors.append(f'export Markdown missing orig content: {md_name}')
+                    continue
+
+            md_checked += 1
+
+        # Verify every expected media BLOB exists in ZIP and matches exact byte SHA-256
+        for sha, expected_member in sorted(expected_blob_paths.items()):
+            if expected_member not in names:
+                zip_errors.append(f'export ZIP missing expected media: {expected_member}')
+                continue
+            data_bytes = zf.read(expected_member)
+            if hashlib.sha256(data_bytes).hexdigest() != sha:
+                zip_errors.append(f'export ZIP media digest mismatch: {expected_member}')
+                continue
+            exported_media_shas.add(sha)
+            zip_media_checked += 1
+
+        # Also verify no unexpected/corrupted extra media files were written
+        for member in sorted(names):
+            if not member.startswith('media/'):
+                continue
+            stem = Path(member).stem
+            if stem not in expected_blob_paths:
+                zip_errors.append(f'export ZIP contains unexpected media member: {member}')
+
+    if exported_media_shas != set(expected_blob_paths.keys()):
+        zip_errors.append(
+            f'export ZIP media set incomplete: verified={len(exported_media_shas)} '
+            f'expected={len(expected_blob_paths)}'
+        )
+
+    summary = {
+        'export_zip_ok': len(zip_errors) == 0,
+        'export_markdown_verified': md_checked,
+        'export_media_verified': zip_media_checked,
+        'export_media_expected': len(expected_blob_paths),
+    }
+    return summary, zip_errors
 
 
 def _run_cli_passwd(auth_path: Path, db_path: Path, password: str, *, iterations: int) -> None:
@@ -348,28 +540,54 @@ def verify_fav_restore(
             report['media_blobs_verified'] = blobs_verified
             report['media_blobs_failed'] = blobs_failed
 
-            # Collect media blobs referenced by current snapshots for live HTTP readback
-            active_blob_shas = [
-                str(r[0]) for r in conn.execute(
-                    """
-                    SELECT DISTINCT sm.blob_sha256
-                    FROM snapshots s
-                    JOIN snapshot_media sm ON sm.snapshot_id = s.snapshot_id
-                    WHERE s.is_current = 1 AND sm.blob_sha256 IS NOT NULL
-                    ORDER BY sm.blob_sha256 ASC
-                    """
-                ).fetchall()
-            ]
-            orig_saved_fav_ids = {
-                str(r[0]) for r in conn.execute(
-                    """
-                    SELECT f.favorite_id
-                    FROM favorites f
-                    JOIN snapshots s ON s.favorite_id = f.favorite_id AND s.is_current = 1
-                    WHERE f.state = 'active' AND s.orig_status = 'saved'
-                    """
-                ).fetchall()
+            # Collect media blobs referenced by current snapshots for live HTTP & ZIP verification
+            active_blob_rows = conn.execute(
+                """
+                SELECT DISTINCT sm.blob_sha256, mb.mime
+                FROM snapshots s
+                JOIN snapshot_media sm ON sm.snapshot_id = s.snapshot_id
+                JOIN media_blobs mb ON mb.sha256 = sm.blob_sha256
+                WHERE s.is_current = 1 AND sm.blob_sha256 IS NOT NULL
+                ORDER BY sm.blob_sha256 ASC
+                """
+            ).fetchall()
+            active_blob_shas = [str(r['blob_sha256']) for r in active_blob_rows]
+            expected_blob_paths = {
+                str(r['blob_sha256']): f"media/{r['blob_sha256']}.{extension_for_mime(str(r['mime']))}"
+                for r in active_blob_rows
             }
+
+            expected_favorites: dict[str, dict[str, Any]] = {}
+            orig_saved_fav_ids: set[str] = set()
+            snap_detail_rows = conn.execute(
+                """
+                SELECT f.favorite_id, f.item_id, f.state, s.title, s.orig_status, s.payload_json
+                FROM favorites f
+                JOIN snapshots s ON s.favorite_id = f.favorite_id AND s.is_current = 1
+                """
+            ).fetchall()
+            for sr in snap_detail_rows:
+                fid = str(sr['favorite_id'])
+                orig_status = str(sr['orig_status'] or '')
+                try:
+                    payload_obj = json.loads(str(sr['payload_json']))
+                except json.JSONDecodeError:
+                    payload_obj = {}
+                if not isinstance(payload_obj, dict):
+                    payload_obj = {}
+                title_str = str(sr['title'] or payload_obj.get('title') or sr['item_id'] or '').strip()
+                body_needles, orig_needles = _extract_expected_md_snippets(
+                    payload_obj, orig_status=orig_status
+                )
+                expected_favorites[fid] = {
+                    'state': str(sr['state']),
+                    'title': title_str,
+                    'orig_status': orig_status,
+                    'body_needles': body_needles,
+                    'orig_needles': orig_needles,
+                }
+                if str(sr['state']) == 'active' and orig_status == 'saved':
+                    orig_saved_fav_ids.add(fid)
 
             # Step 4: Recovery step — wipe all pre-disaster sessions
             conn.execute('BEGIN IMMEDIATE')
@@ -573,63 +791,22 @@ def verify_fav_restore(
         if st_replay != 403:
             errors.append(f'export ticket replay was not rejected with 403 (got {st_replay})')
 
-        # Validate streamed ZIP structure, JSON, Markdown, and media digests
+        # Validate streamed ZIP structure, manifest, favorites, Markdown content, and media digests (B5)
         zip_path = work_dir / 'export.zip'
         zip_path.write_bytes(raw_zip)
-        zip_ok = True
-        with zipfile.ZipFile(zip_path, 'r') as zf:
-            bad_member = zf.testzip()
-            if bad_member is not None:
-                zip_ok = False
-                errors.append(f'export ZIP CRC error in member: {bad_member}')
-            names = set(zf.namelist())
-            if 'manifest.json' not in names or 'favorites.json' not in names:
-                zip_ok = False
-                errors.append('export ZIP missing manifest.json or favorites.json')
-            else:
-                manifest_doc = json.loads(zf.read('manifest.json').decode('utf-8'))
-                favs_doc = json.loads(zf.read('favorites.json').decode('utf-8'))
-                exp_counts = manifest_doc.get('counts', {})
-                if (
-                    exp_counts.get('total_favorites') != len(pre_active_ids) + len(pre_trashed_ids)
-                    or exp_counts.get('active') != len(pre_active_ids)
-                    or exp_counts.get('trashed') != len(pre_trashed_ids)
-                ):
-                    zip_ok = False
-                    errors.append('export manifest.json counts mismatch')
-                if len(favs_doc.get('items', [])) != len(pre_active_ids) + len(pre_trashed_ids):
-                    zip_ok = False
-                    errors.append('export favorites.json item count mismatch')
-
-            md_checked = 0
-            for fav_id in sorted(pre_active_ids | pre_trashed_ids):
-                md_name = f'markdown/{fav_id}.md'
-                if md_name not in names:
-                    zip_ok = False
-                    errors.append(f'export ZIP missing {md_name}')
-                else:
-                    md_text = zf.read(md_name).decode('utf-8')
-                    if not md_text.strip().startswith('# '):
-                        zip_ok = False
-                        errors.append(f'export Markdown malformed: {md_name}')
-                    else:
-                        md_checked += 1
-
-            zip_media_checked = 0
-            for member in sorted(names):
-                if member.startswith('media/'):
-                    stem = Path(member).stem
-                    data_bytes = zf.read(member)
-                    if hashlib.sha256(data_bytes).hexdigest() != stem:
-                        zip_ok = False
-                        errors.append(f'export ZIP media digest mismatch: {member}')
-                    else:
-                        zip_media_checked += 1
-
-            http_checks['export_zip_ok'] = zip_ok
-            http_checks['export_zip_bytes'] = len(raw_zip)
-            http_checks['export_markdown_verified'] = md_checked
-            http_checks['export_media_verified'] = zip_media_checked
+        zip_summary, zip_errors = verify_export_zip_file(
+            zip_path,
+            expected_favorites=expected_favorites,
+            expected_blob_paths=expected_blob_paths,
+            expected_active_ids=pre_active_ids,
+            expected_trashed_ids=pre_trashed_ids,
+        )
+        errors.extend(zip_errors)
+        http_checks['export_zip_ok'] = zip_summary['export_zip_ok']
+        http_checks['export_zip_bytes'] = len(raw_zip)
+        http_checks['export_markdown_verified'] = zip_summary['export_markdown_verified']
+        http_checks['export_media_verified'] = zip_summary['export_media_verified']
+        http_checks['export_media_expected'] = zip_summary['export_media_expected']
 
         return _finalize()
     finally:

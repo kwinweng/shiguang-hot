@@ -68,7 +68,7 @@ reject_var_www_path() {
   [[ -n "${raw}" ]] || die "${label}: path must not be empty"
   [[ "${raw}" == /* ]] || die "${label}: must be an absolute path: ${raw}"
   local norm
-  norm="$("${PYTHON_BIN}" -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "${raw}" 2>/dev/null || printf '%s' "${raw}")"
+  norm="$("${PYTHON_BIN}" -I -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "${raw}" 2>/dev/null || printf '%s' "${raw}")"
   case "${raw}" in
     /var/www|/var/www/*)
       die "${label}: refusing to place favorites vault files under /var/www: ${raw}"
@@ -85,7 +85,7 @@ read_ed25519_pubkey() {
   local key_file="$1"
   [[ -f "${key_file}" && ! -L "${key_file}" ]] || die "missing or symlinked key file: ${key_file}"
   local key
-  key="$("${PYTHON_BIN}" -c '
+  key="$("${PYTHON_BIN}" -I -c '
 import sys
 from pathlib import Path
 raw = Path(sys.argv[1]).read_text(encoding="utf-8")
@@ -148,8 +148,8 @@ run_precheck() {
 
   if command -v "${PYTHON_BIN}" >/dev/null 2>&1; then
     local py_ver
-    py_ver="$("${PYTHON_BIN}" -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}")')"
-    if "${PYTHON_BIN}" -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)'; then
+    py_ver="$("${PYTHON_BIN}" -I -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}")')"
+    if "${PYTHON_BIN}" -I -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)'; then
       info "PASS: python runtime ${py_ver} (>= 3.10)"
     else
       info "FAIL: python runtime ${py_ver} (< 3.10)"
@@ -182,7 +182,7 @@ run_precheck() {
       die "group www-data does not exist (expected nginx worker group on Ubuntu)"
     fi
     local free_mib
-    free_mib="$("${PYTHON_BIN}" -c 'import os,sys; s=os.statvfs(sys.argv[1]); print((s.f_bavail*s.f_frsize)//(1024*1024))' "$(dirname "${SRV_DIR}")")"
+    free_mib="$("${PYTHON_BIN}" -I -c 'import os,sys; s=os.statvfs(sys.argv[1]); print((s.f_bavail*s.f_frsize)//(1024*1024))' "$(dirname "${SRV_DIR}")")"
     if [[ "${free_mib}" -lt "${STATIC_RESERVE_MIB}" ]]; then
       die "insufficient disk space on $(dirname "${SRV_DIR}"): ${free_mib} MiB < ${STATIC_RESERVE_MIB} MiB static reserve"
     fi

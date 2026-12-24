@@ -23,10 +23,12 @@ import os
 import re
 import secrets
 import shutil
+import signal
 import sqlite3
 import stat
 import subprocess
 import tempfile
+import threading
 import time
 from collections.abc import Callable
 from datetime import datetime, timezone
@@ -40,10 +42,15 @@ DEFAULT_RECIPIENT_FILE = Path('/etc/shiguang-fav/backup-recipient.pub')
 DEFAULT_STATIC_RESERVE_BYTES = int(2.5 * 1024 * 1024 * 1024)  # 2.5 GiB
 DEFAULT_KEEP_COUNT = 3
 DEFAULT_AGE_TIMEOUT_SECONDS = 180
+PLAIN_STAGING_DIR_NAME = '.fav-backup-staging'
 
 BACKUP_NAME_RE = re.compile(r'^fav-(\d{8}T\d{6}Z)-rev(\d+)\.sqlite3\.age$')
 AGE_RECIPIENT_RE = re.compile(r'^age1[0-9a-z]{58}$')
 SHA256_HEX_RE = re.compile(r'^[0-9a-f]{64}$')
+
+
+class _BackupTerminated(BaseException):
+    """Raised on SIGTERM so finally blocks deterministically purge plaintext temps (B3)."""
 
 
 def utc_iso(ts: float) -> str:
@@ -230,18 +237,50 @@ def rotate_do_backups(backups_dir: Path, *, keep: int = DEFAULT_KEEP_COUNT) -> l
     return [p.name for _, _, p in kept_entries]
 
 
-def _cleanup_stale_temps(backups_dir: Path) -> None:
-    if not backups_dir.is_dir():
+def _remove_path_no_follow(path: Path) -> None:
+    """Remove a file, symlink, or real directory without ever following symlinks."""
+    try:
+        st = os.lstat(path)
+    except FileNotFoundError:
         return
-    for child in backups_dir.iterdir():
-        if child.name.startswith('.fav-') and child.name.endswith('.tmp'):
-            try:
-                if child.is_dir() and not child.is_symlink():
-                    shutil.rmtree(child, ignore_errors=True)
-                else:
-                    child.unlink()
-            except OSError:
-                pass
+    except OSError:
+        return
+    if stat.S_ISLNK(st.st_mode) or not stat.S_ISDIR(st.st_mode):
+        try:
+            path.unlink()
+        except OSError:
+            pass
+        return
+    shutil.rmtree(path, ignore_errors=True)
+
+
+def _cleanup_stale_temps(db_dir: Path, backups_dir: Path) -> None:
+    """Purge orphan plaintext snapshots and staged temp files left by SIGKILL/OOM (B3).
+
+    Caller MUST hold the exclusive .fav-backup.lock before invoking this function.
+    """
+    if db_dir.is_dir() and not db_dir.is_symlink():
+        staging_dir = db_dir / PLAIN_STAGING_DIR_NAME
+        try:
+            st = os.lstat(staging_dir)
+        except FileNotFoundError:
+            st = None
+        except OSError:
+            st = None
+        if st is not None:
+            if stat.S_ISLNK(st.st_mode) or not stat.S_ISDIR(st.st_mode):
+                _remove_path_no_follow(staging_dir)
+            else:
+                for child in list(staging_dir.iterdir()):
+                    _remove_path_no_follow(child)
+        for child in list(db_dir.iterdir()):
+            if child.name.startswith('.fav-backup-plain-'):
+                _remove_path_no_follow(child)
+
+    if backups_dir.is_dir() and not backups_dir.is_symlink():
+        for child in list(backups_dir.iterdir()):
+            if child.name.startswith('.fav-') and child.name.endswith('.tmp'):
+                _remove_path_no_follow(child)
 
 
 def _read_existing_status(status_path: Path) -> dict[str, Any]:
@@ -343,19 +382,26 @@ def _encrypt_with_age(
         cmd.extend(['-r', recipient])
     cmd.extend(['-o', str(output_path), str(plaintext_path)])
     try:
-        proc = subprocess.run(
+        proc = subprocess.Popen(
             cmd,
-            capture_output=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
             text=True,
-            timeout=timeout_seconds,
-            check=False,
         )
     except FileNotFoundError:
         raise RuntimeError(f'age binary not found: {age_bin}') from None
+    try:
+        stdout_data, stderr_data = proc.communicate(timeout=timeout_seconds)
     except subprocess.TimeoutExpired:
+        proc.kill()
+        proc.communicate()
         raise RuntimeError(f'age encryption timed out after {timeout_seconds}s') from None
+    except BaseException:
+        proc.kill()
+        proc.wait()
+        raise
     if proc.returncode != 0:
-        err_msg = (proc.stderr or proc.stdout or '').strip()[:300]
+        err_msg = (stderr_data or stdout_data or '').strip()[:300]
         raise RuntimeError(f'age encryption failed (rc={proc.returncode}): {err_msg}')
     if not output_path.is_file() or output_path.stat().st_size == 0:
         raise RuntimeError('age encryption produced empty or missing output')
@@ -400,6 +446,14 @@ def run_do_backup(
     plain_tmp_dir: Path | None = None
     staged_age_tmp: Path | None = None
     staged_sha_tmp: Path | None = None
+    prev_sigterm: Any = None
+    sigterm_installed = False
+    if threading.current_thread() is threading.main_thread():
+        def _on_sigterm(_signum: int, _frame: Any) -> None:
+            raise _BackupTerminated('received SIGTERM during backup')
+
+        prev_sigterm = signal.signal(signal.SIGTERM, _on_sigterm)
+        sigterm_installed = True
     try:
         try:
             fcntl.flock(lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -420,6 +474,10 @@ def run_do_backup(
                 'disk_free_bytes': prev_status.get('disk_free_bytes'),
             }
             return 4, status
+
+        # B3: With exclusive lock held, always reclaim any orphan plaintext snapshots or
+        # staged temp files from prior SIGKILL/OOM runs BEFORE measuring disk free space.
+        _cleanup_stale_temps(db_path.parent, backups_dir)
 
         existing_backups = list_do_backups(backups_dir)
         latest_existing_name = existing_backups[0][2].name if existing_backups else None
@@ -482,7 +540,7 @@ def run_do_backup(
 
         # Mandatory pre-check: free >= 2 * db_size + static_reserve (2.5 GiB)
         if disk_free_bytes < required_bytes:
-            _cleanup_stale_temps(backups_dir)
+            _cleanup_stale_temps(db_path.parent, backups_dir)
             status = {
                 'schema': 'rebang.fav-backup-status/1',
                 'checked_at': checked_at,
@@ -532,8 +590,11 @@ def run_do_backup(
 
         try:
             recipients = load_age_recipients(recipient_file)
-            # Plaintext snapshot stays strictly inside private db_path.parent (0700)
-            plain_tmp_dir = Path(tempfile.mkdtemp(prefix='.fav-backup-plain-', dir=str(db_path.parent)))
+            # Plaintext snapshot stays strictly inside private 0700 staging dir under db_path.parent
+            staging_root = db_path.parent / PLAIN_STAGING_DIR_NAME
+            staging_root.mkdir(mode=0o700, exist_ok=True)
+            os.chmod(staging_root, 0o700)
+            plain_tmp_dir = Path(tempfile.mkdtemp(prefix='run-', dir=str(staging_root)))
             os.chmod(plain_tmp_dir, 0o700)
             plain_snap_path = plain_tmp_dir / 'favorites.sqlite3'
 
@@ -637,13 +698,12 @@ def run_do_backup(
             return 1, status
     finally:
         if plain_tmp_dir is not None and plain_tmp_dir.exists():
-            shutil.rmtree(plain_tmp_dir, ignore_errors=True)
+            _remove_path_no_follow(plain_tmp_dir)
         for tmp_p in (staged_age_tmp, staged_sha_tmp):
-            if tmp_p is not None and tmp_p.exists():
-                try:
-                    tmp_p.unlink()
-                except OSError:
-                    pass
+            if tmp_p is not None and (tmp_p.exists() or tmp_p.is_symlink()):
+                _remove_path_no_follow(tmp_p)
+        if sigterm_installed:
+            signal.signal(signal.SIGTERM, prev_sigterm)
         try:
             fcntl.flock(lock_fd, fcntl.LOCK_UN)
         except OSError:
@@ -670,16 +730,19 @@ def _build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     args = _build_parser().parse_args(argv)
     now_val = parse_now_arg(args.now) if args.now else None
-    rc, status = run_do_backup(
-        db_path=args.db_path,
-        backups_dir=args.backups_dir,
-        recipient_file=args.recipient_file,
-        keep=args.keep,
-        static_reserve_bytes=args.static_reserve_bytes,
-        age_bin=args.age_bin,
-        age_timeout=args.age_timeout,
-        now_fn=(lambda: now_val) if now_val is not None else None,
-    )
+    try:
+        rc, status = run_do_backup(
+            db_path=args.db_path,
+            backups_dir=args.backups_dir,
+            recipient_file=args.recipient_file,
+            keep=args.keep,
+            static_reserve_bytes=args.static_reserve_bytes,
+            age_bin=args.age_bin,
+            age_timeout=args.age_timeout,
+            now_fn=(lambda: now_val) if now_val is not None else None,
+        )
+    except _BackupTerminated:
+        return 143
     if args.json:
         print(json.dumps(status, ensure_ascii=False, indent=2, sort_keys=True))
     else:

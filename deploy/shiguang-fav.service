@@ -6,10 +6,14 @@ Before=nginx.service
 [Service]
 Type=simple
 User=sgfav
-Group=sgfav
-SupplementaryGroups=www-data
+# Primary group MUST be www-data (nginx worker group) so RuntimeDirectory=/run/shiguang-fav
+# is sgfav:www-data 0750 and api.sock is sgfav:www-data 0660 (docs/fav-contract.md §1.1, B2).
+# /srv/shiguang-fav (sgfav:sgfav-ro 0750), db/ (sgfav:sgfav 0700), and auth/ (sgfav:sgfav 0700)
+# remain completely inaccessible to www-data.
+Group=www-data
 WorkingDirectory=/opt/shiguang-fav/current
-ExecStart=/usr/bin/python3 -I -m rebang.fav_server serve \
+# Use fixed entry script so `python3 -I` works without depending on cwd/PYTHONPATH (B1).
+ExecStart=/usr/bin/python3 -I /opt/shiguang-fav/current/tools/fav_server_entry.py serve \
   --unix-socket /run/shiguang-fav/api.sock \
   --db-path /srv/shiguang-fav/db/favorites.sqlite3 \
   --auth-path /srv/shiguang-fav/auth/owner.json \

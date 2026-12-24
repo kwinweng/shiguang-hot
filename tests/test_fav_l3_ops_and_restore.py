@@ -2,36 +2,53 @@
 
 100% offline, zero network calls, zero real keys, zero touches to DO/Mini/production.
 Covers:
-- tools/fav_backup_do.py (initial backup, no-change heartbeat, 3-file rotation, disk-low refusal + cleanup, key guards)
+- tools/fav_backup_do.py (initial backup, no-change heartbeat, 3-file rotation, disk-low refusal + cleanup,
+  B3 SIGTERM/SIGKILL/stale orphan cleanup and concurrent flock safety)
 - tools/fav_backup_check.py (7d+4w cross-month/year rotation, 1-byte tamper, >3h heartbeat/lag/disk alerts, health.json guard)
-- tools/verify_fav_restore.py (end-to-end synthetic DB backup -> decrypt -> wipe sessions -> reset password -> HTTP & ZIP drill)
-- deploy/fav-do-setup.sh, deploy/fav-do-deploy.sh, tools/fav_backup_pull.sh (bash -n + offline functional tests)
-- systemd units, nginx templates, launchd plist, and Python 3.10 stdlib AST audit.
+- tools/verify_fav_restore.py (end-to-end synthetic DB backup -> decrypt -> wipe sessions -> reset password -> HTTP & ZIP drill,
+  B5 negative tests for missing 1 image, missing all images, blanked Markdown body, and missing bilingual orig)
+- deploy/fav-do-setup.sh, deploy/fav-do-deploy.sh, tools/fav_backup_pull.sh, tools/fav_server_entry.py:
+  B1 real systemd ExecStart & runbook init-db/passwd execution from unrelated cwd,
+  B2 socket/dir group & mode verification preventing root from masking nginx 502,
+  B4 git HEAD/clean-worktree SHA binding, tarball --source-sha256, RELEASE_MANIFEST.sha256 tamper rejection,
+  N2 unreadable SSH key still recording alert state, N4 auto-rollback on failed probe,
+  systemd units, nginx templates, launchd plist, and Python 3.10 stdlib AST audit.
 """
 from __future__ import annotations
 
 import ast
+import fcntl
+import grp
 import hashlib
+import io
 import json
 import os
 import plistlib
+import shlex
 import shutil
+import signal
 import sqlite3
 import stat
 import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
+import zipfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest import mock
 
+import rebang.fav_server.http_app as fav_http_app
 from rebang.fav_server import (
     FavApplication,
     FavConfig,
     make_tcp_server,
+    make_unix_server,
     write_owner_file,
 )
+from rebang.fav_server.export_zip import stream_export_zip
 from tools import fav_backup_check, fav_backup_do, verify_fav_restore
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -46,17 +63,28 @@ FAKE_AGE_SEC = 'AGE-SECRET-KEY-1' + ('Q' * 58)
 FAKE_SSH_ED25519_PUB = 'ssh-ed25519 ' + ('A' * 68) + ' test-mini@example.test'
 
 
-def _write_mock_age_bin(directory: Path, *, fail_encrypt: bool = False) -> Path:
+def _write_mock_age_bin(
+    directory: Path,
+    *,
+    fail_encrypt: bool = False,
+    ready_marker: Path | None = None,
+    sleep_seconds: float = 0.0,
+) -> Path:
     """Create an executable mock `age` CLI supporting `-r <pub> -o <out> <in>` and `-d -i <id> -o <out> <in>`."""
-    script = directory / ('mock-age-fail' if fail_encrypt else 'mock-age')
+    suffix = 'fail' if fail_encrypt else ('slow' if sleep_seconds > 0 else 'ok')
+    script = directory / f'mock-age-{suffix}'
+    marker_str = str(ready_marker) if ready_marker is not None else ''
     code = f"""#!{sys.executable}
 import hashlib
 import hmac
 import sys
+import time
 from pathlib import Path
 
 MAGIC = b'MOCK-AGE-V1\\n'
 FAIL_ENCRYPT = {fail_encrypt!r}
+READY_MARKER = {marker_str!r}
+SLEEP_SECONDS = {sleep_seconds!r}
 args = sys.argv[1:]
 
 if '-d' in args:
@@ -80,12 +108,16 @@ if '-d' in args:
     if not hmac.compare_digest(mac, expected_mac):
         sys.stderr.write('ciphertext MAC verification failed\\n')
         raise SystemExit(1)
-    # Deterministic stream XOR (test-only mock exercising subprocess interface contract)
     out = bytearray(len(cipher))
     for idx, b in enumerate(cipher):
         out[idx] = b ^ key[idx % len(key)]
     out_file.write_bytes(bytes(out))
     raise SystemExit(0)
+
+if READY_MARKER:
+    Path(READY_MARKER).write_text('ready', encoding='utf-8')
+if SLEEP_SECONDS > 0:
+    time.sleep(SLEEP_SECONDS)
 
 if FAIL_ENCRYPT:
     sys.stderr.write('simulated age encryption failure\\n')
@@ -111,7 +143,6 @@ if not recipients or out_path is None or in_path is None:
     sys.stderr.write('bad mock-age arguments\\n')
     raise SystemExit(2)
 
-# Bind encryption key to the matching synthetic test secret derived from recipient
 sec_equiv = 'AGE-SECRET-KEY-1' + recipients[0][4:].upper()
 key = hashlib.sha256(sec_equiv.encode('utf-8')).digest()
 plain = in_path.read_bytes()
@@ -193,6 +224,80 @@ def _build_synthetic_vault(tmp_dir: Path) -> dict[str, object]:
     }
 
 
+def _make_temp_git_release_repo(base_dir: Path) -> tuple[Path, str, str, Path, str]:
+    """Create a real temporary git repo containing current L1/L3 files with two committed SHAs + a tarball."""
+    repo_dir = base_dir / 'git-src'
+    (repo_dir / 'rebang').mkdir(parents=True)
+    (repo_dir / 'tools').mkdir(parents=True)
+    if (ROOT / 'rebang' / '__init__.py').is_file():
+        shutil.copy2(ROOT / 'rebang' / '__init__.py', repo_dir / 'rebang' / '__init__.py')
+    else:
+        (repo_dir / 'rebang' / '__init__.py').write_text('', encoding='utf-8')
+    shutil.copytree(
+        ROOT / 'rebang' / 'fav_server',
+        repo_dir / 'rebang' / 'fav_server',
+        ignore=shutil.ignore_patterns('__pycache__', '*.pyc'),
+    )
+    for name in ('fav_server_entry.py', 'fav_backup_do.py', 'verify_fav_restore.py'):
+        shutil.copy2(TOOLS_DIR / name, repo_dir / 'tools' / name)
+
+    env = dict(os.environ)
+    env.update({
+        'GIT_AUTHOR_NAME': 'Test Bot',
+        'GIT_AUTHOR_EMAIL': 'test@example.test',
+        'GIT_COMMITTER_NAME': 'Test Bot',
+        'GIT_COMMITTER_EMAIL': 'test@example.test',
+    })
+    subprocess.run(['git', 'init', '-q'], cwd=repo_dir, env=env, check=True)
+    subprocess.run(['git', 'add', '.'], cwd=repo_dir, env=env, check=True)
+    subprocess.run(['git', 'commit', '-q', '-m', 'release 1'], cwd=repo_dir, env=env, check=True)
+    sha1 = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=repo_dir, text=True).strip()
+
+    # Commit 2: benign comment bump for distinct SHA
+    bk_file = repo_dir / 'tools' / 'fav_backup_do.py'
+    bk_file.write_text(bk_file.read_text(encoding='utf-8') + '\n# release 2 marker\n', encoding='utf-8')
+    subprocess.run(['git', 'add', 'tools/fav_backup_do.py'], cwd=repo_dir, env=env, check=True)
+    subprocess.run(['git', 'commit', '-q', '-m', 'release 2'], cwd=repo_dir, env=env, check=True)
+    sha2 = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=repo_dir, text=True).strip()
+
+    tarball = base_dir / f'shiguang-hot-{sha2}.tar.gz'
+    subprocess.run(
+        ['git', 'archive', '--format=tar.gz', f'--prefix=shiguang-hot-{sha2}/', '-o', str(tarball), sha2],
+        cwd=repo_dir,
+        check=True,
+    )
+    tarball_sha256 = hashlib.sha256(tarball.read_bytes()).hexdigest()
+
+    # Check out sha1 as clean HEAD for git-dir deploy tests
+    subprocess.run(['git', 'checkout', '-q', sha1], cwd=repo_dir, check=True)
+    return repo_dir, sha1, sha2, tarball, tarball_sha256
+
+
+def _parse_systemd_execstart(unit_path: Path) -> list[str]:
+    """Parse the real ExecStart= command (joining trailing backslashes) from a systemd unit file."""
+    lines = unit_path.read_text(encoding='utf-8').splitlines()
+    collecting = False
+    parts: list[str] = []
+    for raw in lines:
+        stripped = raw.strip()
+        if not collecting:
+            if stripped.startswith('ExecStart='):
+                val = stripped[len('ExecStart='):].strip()
+                if val.endswith('\\'):
+                    parts.append(val[:-1].strip())
+                    collecting = True
+                else:
+                    parts.append(val)
+                    break
+        else:
+            if stripped.endswith('\\'):
+                parts.append(stripped[:-1].strip())
+            else:
+                parts.append(stripped)
+                break
+    return shlex.split(' '.join(parts))
+
+
 class TestFavDoBackup(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = Path(tempfile.mkdtemp(prefix='sgfav-l3-do-'))
@@ -219,6 +324,14 @@ class TestFavDoBackup(unittest.TestCase):
         finally:
             conn.close()
 
+    def _list_plain_orphans(self) -> list[Path]:
+        found: list[Path] = []
+        found.extend(self.db_path.parent.glob('.fav-backup-plain-*'))
+        staging = self.db_path.parent / fav_backup_do.PLAIN_STAGING_DIR_NAME
+        if staging.is_dir():
+            found.extend(staging.iterdir())
+        return found
+
     def test_first_backup_no_change_heartbeat_and_rotation_keep_3(self) -> None:
         t0 = 1_798_000_100.0
         rc, st1 = fav_backup_do.run_do_backup(
@@ -241,10 +354,9 @@ class TestFavDoBackup(unittest.TestCase):
         self.assertTrue((self.backups_dir / (first_file + '.sha256')).is_file())
         self.assertEqual(stat.S_IMODE((self.backups_dir / first_file).stat().st_mode), 0o640)
 
-        # Verify schema_meta updated in DB
         conn = sqlite3.connect(str(self.db_path))
         try:
-            meta = dict(conn.execute("SELECT key, value FROM schema_meta").fetchall())
+            meta = dict(conn.execute('SELECT key, value FROM schema_meta').fetchall())
         finally:
             conn.close()
         self.assertEqual(int(meta['last_local_backup_rev']), int(st1['server_rev']))
@@ -296,9 +408,8 @@ class TestFavDoBackup(unittest.TestCase):
         self.assertEqual(remaining_age, sorted(created_names[-3:]))
         self.assertEqual(remaining_sha, [n + '.sha256' for n in remaining_age])
 
-        # Zero temp residue in backups_dir or db_path.parent
         self.assertEqual(list(self.backups_dir.glob('.*.tmp')), [])
-        self.assertEqual(list(self.db_path.parent.glob('.fav-backup-plain-*')), [])
+        self.assertEqual(self._list_plain_orphans(), [])
 
     def test_insufficient_disk_refuses_backup_and_cleans_temps(self) -> None:
         self.backups_dir.mkdir(parents=True, exist_ok=True)
@@ -306,7 +417,6 @@ class TestFavDoBackup(unittest.TestCase):
         stale_tmp.write_bytes(b'stale')
         db_size = self.db_path.stat().st_size
         reserve = int(2.5 * 1024 * 1024 * 1024)
-        # Just 1 byte short of 2 * db_size + reserve
         short_free = 2 * db_size + reserve - 1
 
         rc, st = fav_backup_do.run_do_backup(
@@ -342,7 +452,6 @@ class TestFavDoBackup(unittest.TestCase):
         self.assertFalse(st['ok'])
         self.assertIn('AGE-SECRET-KEY-', str(st['error']))
 
-        # Simulate age encryption failure -> plaintext temp dir and staged .tmp MUST be removed
         fail_age = _write_mock_age_bin(self.tmp, fail_encrypt=True)
         rc2, st2 = fav_backup_do.run_do_backup(
             db_path=self.db_path,
@@ -354,16 +463,145 @@ class TestFavDoBackup(unittest.TestCase):
         )
         self.assertEqual(rc2, 1)
         self.assertFalse(st2['ok'])
-        self.assertEqual(list(self.db_path.parent.glob('.fav-backup-plain-*')), [])
+        self.assertEqual(self._list_plain_orphans(), [])
         self.assertEqual(list(self.backups_dir.glob('.*.tmp')), [])
 
-        # Reject /var/www destination
         with self.assertRaises(ValueError):
             fav_backup_do.run_do_backup(
                 db_path=self.db_path,
                 backups_dir=Path('/var/www/news.kwinweng.com/backups'),
                 recipient_file=self.recipient_file,
             )
+
+    def test_b3_cleans_preexisting_orphans_on_normal_run_and_respects_active_lock(self) -> None:
+        # 1. Pre-seed all three orphan classes (staging dir, legacy plain dir, backups .tmp)
+        self.backups_dir.mkdir(parents=True, exist_ok=True)
+        staging_orphan = self.db_path.parent / fav_backup_do.PLAIN_STAGING_DIR_NAME / 'run-crashed'
+        staging_orphan.mkdir(parents=True)
+        (staging_orphan / 'favorites.sqlite3').write_bytes(b'orphan-plain-1')
+        legacy_orphan = self.db_path.parent / '.fav-backup-plain-legacy'
+        legacy_orphan.mkdir(parents=True)
+        (legacy_orphan / 'favorites.sqlite3').write_bytes(b'orphan-plain-2')
+        bak_tmp = self.backups_dir / '.fav-crashed.tmp'
+        bak_tmp.write_bytes(b'orphan-age-tmp')
+
+        rc, st = fav_backup_do.run_do_backup(
+            db_path=self.db_path,
+            backups_dir=self.backups_dir,
+            recipient_file=self.recipient_file,
+            static_reserve_bytes=0,
+            age_bin=str(self.mock_age),
+            free_bytes_fn=lambda _p: 10 * 1024 * 1024 * 1024,
+        )
+        self.assertEqual(rc, 0, st)
+        self.assertEqual(self._list_plain_orphans(), [])
+        self.assertEqual(list(self.backups_dir.glob('.*.tmp')), [])
+
+        # 2. While another process holds .fav-backup.lock, a concurrent run MUST NOT delete its staging dir
+        lock_path = self.db_path.parent / '.fav-backup.lock'
+        active_dir = self.db_path.parent / fav_backup_do.PLAIN_STAGING_DIR_NAME / 'run-active'
+        active_dir.mkdir(parents=True, exist_ok=True)
+        active_plain = active_dir / 'favorites.sqlite3'
+        active_plain.write_bytes(b'in-flight-backup')
+
+        lock_fd = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o600)
+        try:
+            fcntl.flock(lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            rc_busy, st_busy = fav_backup_do.run_do_backup(
+                db_path=self.db_path,
+                backups_dir=self.backups_dir,
+                recipient_file=self.recipient_file,
+                static_reserve_bytes=0,
+                age_bin=str(self.mock_age),
+                free_bytes_fn=lambda _p: 10 * 1024 * 1024 * 1024,
+            )
+            self.assertEqual(rc_busy, 4)
+            self.assertEqual(st_busy['error'], 'backup_already_running')
+            self.assertTrue(active_plain.is_file())
+        finally:
+            fcntl.flock(lock_fd, fcntl.LOCK_UN)
+            os.close(lock_fd)
+
+    def test_b3_sigterm_cleans_immediately_and_sigkill_orphan_cleaned_next_run(self) -> None:
+        # 1. SIGTERM during age encryption -> signal handler runs finally and leaves zero plaintext orphans
+        marker_term = self.tmp / 'term-ready'
+        slow_age_term = _write_mock_age_bin(self.tmp, ready_marker=marker_term, sleep_seconds=15.0)
+        proc_term = subprocess.Popen(
+            [
+                sys.executable, '-I', str(TOOLS_DIR / 'fav_backup_do.py'),
+                '--db-path', str(self.db_path),
+                '--backups-dir', str(self.backups_dir),
+                '--recipient-file', str(self.recipient_file),
+                '--static-reserve-bytes', '0',
+                '--age-bin', str(slow_age_term),
+            ],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+        try:
+            deadline = time.monotonic() + 10.0
+            while not marker_term.exists() and time.monotonic() < deadline:
+                time.sleep(0.05)
+            self.assertTrue(marker_term.exists(), 'mock-age never reached encryption phase for SIGTERM test')
+            proc_term.send_signal(signal.SIGTERM)
+            rc_term = proc_term.wait(timeout=10.0)
+        finally:
+            if proc_term.poll() is None:
+                proc_term.kill()
+                proc_term.wait(timeout=5.0)
+            if proc_term.stdout:
+                proc_term.stdout.close()
+            if proc_term.stderr:
+                proc_term.stderr.close()
+
+        self.assertEqual(rc_term, 143)
+        self.assertEqual(self._list_plain_orphans(), [])
+        self.assertEqual(list(self.backups_dir.glob('.*.tmp')), [])
+
+        # 2. SIGKILL during age encryption -> leaves orphan plaintext DB -> next run purges it cleanly
+        marker_kill = self.tmp / 'kill-ready'
+        slow_age_kill = _write_mock_age_bin(self.tmp, ready_marker=marker_kill, sleep_seconds=15.0)
+        proc_kill = subprocess.Popen(
+            [
+                sys.executable, '-I', str(TOOLS_DIR / 'fav_backup_do.py'),
+                '--db-path', str(self.db_path),
+                '--backups-dir', str(self.backups_dir),
+                '--recipient-file', str(self.recipient_file),
+                '--static-reserve-bytes', '0',
+                '--age-bin', str(slow_age_kill),
+            ],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+        try:
+            deadline = time.monotonic() + 10.0
+            while not marker_kill.exists() and time.monotonic() < deadline:
+                time.sleep(0.05)
+            self.assertTrue(marker_kill.exists(), 'mock-age never reached encryption phase for SIGKILL test')
+            proc_kill.kill()
+            proc_kill.wait(timeout=10.0)
+        finally:
+            if proc_kill.stdout:
+                proc_kill.stdout.close()
+            if proc_kill.stderr:
+                proc_kill.stderr.close()
+
+        # Orphan plaintext dir exists right after SIGKILL
+        self.assertTrue(len(self._list_plain_orphans()) >= 1)
+
+        # Next normal run sweeps all orphans and succeeds cleanly
+        rc_recover, st_recover = fav_backup_do.run_do_backup(
+            db_path=self.db_path,
+            backups_dir=self.backups_dir,
+            recipient_file=self.recipient_file,
+            static_reserve_bytes=0,
+            age_bin=str(self.mock_age),
+            free_bytes_fn=lambda _p: 10 * 1024 * 1024 * 1024,
+        )
+        self.assertEqual(rc_recover, 0, st_recover)
+        self.assertTrue(st_recover['backup_created'])
+        self.assertEqual(self._list_plain_orphans(), [])
+        self.assertEqual(list(self.backups_dir.glob('.*.tmp')), [])
 
 
 class TestFavMiniCheckAndRotation(unittest.TestCase):
@@ -411,10 +649,8 @@ class TestFavMiniCheckAndRotation(unittest.TestCase):
         (self.stage / 'status.json').write_text(json.dumps(doc), encoding='utf-8')
 
     def test_cross_month_and_year_7d_plus_4w_rotation(self) -> None:
-        # Sunday 2027-01-10 (ISO week 2027-W01): spans Dec 2026 -> Jan 2027
         now_dt = datetime(2027, 1, 10, 12, 0, 0, tzinfo=timezone.utc)
         rev = 1
-        # Create 45 days of backups (2026-11-27 .. 2027-01-10), with 2 backups/day on the last 10 days
         for days_ago in range(44, -1, -1):
             day = now_dt - timedelta(days=days_ago)
             if days_ago < 10:
@@ -433,8 +669,6 @@ class TestFavMiniCheckAndRotation(unittest.TestCase):
         self.assertEqual(rc, 0)
         self.assertTrue(report['healthy'])
 
-        # Expect exact 7 daily (Jan 4..Jan 10 at 20:00) + 4 prior ISO weekly Sundays
-        # (2027-01-03 W53, 2026-12-27 W52, 2026-12-20 W51, 2026-12-13 W50) = 11 files
         retained_files = report['retained_files']
         self.assertEqual(len(retained_files), 11)
         retained_dates = sorted(
@@ -442,17 +676,17 @@ class TestFavMiniCheckAndRotation(unittest.TestCase):
             for n in retained_files
         )
         expected_dates = [
-            '2026-12-13T20:00',  # W50
-            '2026-12-20T20:00',  # W51
-            '2026-12-27T20:00',  # W52
-            '2027-01-03T20:00',  # W53
-            '2027-01-04T20:00',  # daily 1
-            '2027-01-05T20:00',  # daily 2
-            '2027-01-06T20:00',  # daily 3
-            '2027-01-07T20:00',  # daily 4
-            '2027-01-08T20:00',  # daily 5
-            '2027-01-09T20:00',  # daily 6
-            '2027-01-10T20:00',  # daily 7
+            '2026-12-13T20:00',
+            '2026-12-20T20:00',
+            '2026-12-27T20:00',
+            '2027-01-03T20:00',
+            '2027-01-04T20:00',
+            '2027-01-05T20:00',
+            '2027-01-06T20:00',
+            '2027-01-07T20:00',
+            '2027-01-08T20:00',
+            '2027-01-09T20:00',
+            '2027-01-10T20:00',
         ]
         self.assertEqual(retained_dates, expected_dates)
         on_disk = sorted(p.name for p in self.stage.glob('fav-*.sqlite3.age'))
@@ -461,7 +695,6 @@ class TestFavMiniCheckAndRotation(unittest.TestCase):
     def test_tampered_1_byte_detected_by_sha256(self) -> None:
         now_dt = datetime(2027, 1, 10, 12, 0, 0, tzinfo=timezone.utc)
         age_path = self._add_backup(now_dt - timedelta(minutes=15), rev=5)
-        # Flip 1 byte in ciphertext
         raw = bytearray(age_path.read_bytes())
         raw[0] ^= 0x01
         age_path.write_bytes(bytes(raw))
@@ -482,7 +715,6 @@ class TestFavMiniCheckAndRotation(unittest.TestCase):
         now_dt = datetime(2027, 1, 10, 12, 0, 0, tzinfo=timezone.utc)
         self._add_backup(now_dt - timedelta(hours=5), rev=10)
 
-        # Case 1: Fresh rev lag (< 3h) + healthy heartbeat -> NO alert
         self._write_status(
             checked_at=now_dt - timedelta(minutes=10),
             server_rev=11,
@@ -498,7 +730,6 @@ class TestFavMiniCheckAndRotation(unittest.TestCase):
         self.assertTrue(rep1['healthy'])
         self.assertIsNotNone(rep1['rev_lag_since'])
 
-        # Case 2: 3h + 5min later still lagging at rev 10 < 11 -> server_rev_lag fires
         later_dt = now_dt + timedelta(hours=3, minutes=5)
         self._write_status(
             checked_at=later_dt - timedelta(minutes=5),
@@ -514,7 +745,6 @@ class TestFavMiniCheckAndRotation(unittest.TestCase):
         self.assertEqual(rc2, 10)
         self.assertIn('server_rev_lag', {a['code'] for a in rep2['alerts']})
 
-        # Case 3: Heartbeat > 3h + DO disk low (< 3.0 GiB)
         self._write_status(
             checked_at=later_dt - timedelta(hours=3, minutes=1),
             server_rev=10,
@@ -563,7 +793,6 @@ class TestFavEmptyEnvRestoreDrill(unittest.TestCase):
         assert isinstance(db_path, Path)
         old_token = str(self.seed['old_session_token'])
 
-        # 1. Run DO backup script on synthetic vault
         rc_bk, st_bk = fav_backup_do.run_do_backup(
             db_path=db_path,
             backups_dir=self.backups_dir,
@@ -578,7 +807,7 @@ class TestFavEmptyEnvRestoreDrill(unittest.TestCase):
         src_db_sha_before = hashlib.sha256(db_path.read_bytes()).hexdigest()
         backup_age_sha_before = hashlib.sha256(backup_age.read_bytes()).hexdigest()
 
-        # 2. Tamper 1 byte in a copy -> restore verifier MUST fail immediately at SHA-256 stage
+        # Tamper 1 byte in a copy -> restore verifier MUST fail immediately at SHA-256 stage
         tampered_dir = self.tmp / 'tampered'
         tampered_dir.mkdir()
         tampered_age = tampered_dir / backup_age.name
@@ -598,7 +827,7 @@ class TestFavEmptyEnvRestoreDrill(unittest.TestCase):
         self.assertFalse(rep_bad['sha256_ok'])
         self.assertIn('ciphertext_sha256_mismatch', rep_bad['errors'])
 
-        # 3. Full empty-environment restore drill over Unix Domain Socket
+        # Full empty-environment restore drill over Unix Domain Socket
         rc_ok, rep_ok = verify_fav_restore.verify_fav_restore(
             backup_age=backup_age,
             identity_file=self.identity_file,
@@ -633,12 +862,13 @@ class TestFavEmptyEnvRestoreDrill(unittest.TestCase):
         self.assertTrue(hc['export_ticket_single_use'])
         self.assertEqual(hc['export_markdown_verified'], 3)
         self.assertEqual(hc['export_media_verified'], 5)
+        self.assertEqual(hc['export_media_expected'], 5)
 
-        # 4. Source DB & encrypted backup were NOT modified
+        # Source DB & encrypted backup were NOT modified
         self.assertEqual(hashlib.sha256(db_path.read_bytes()).hexdigest(), src_db_sha_before)
         self.assertEqual(hashlib.sha256(backup_age.read_bytes()).hexdigest(), backup_age_sha_before)
 
-        # 5. CLI entrypoint with --report-out over TCP transport
+        # CLI entrypoint with --report-out over TCP transport
         report_file = self.tmp / 'restore-report.json'
         proc = subprocess.run(
             [
@@ -656,6 +886,71 @@ class TestFavEmptyEnvRestoreDrill(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
         cli_rep = json.loads(report_file.read_text(encoding='utf-8'))
         self.assertTrue(cli_rep['ok'])
+
+    def test_b5_restore_verifier_detects_missing_images_blanked_body_and_missing_orig(self) -> None:
+        db_path = self.seed['db_path']
+        assert isinstance(db_path, Path)
+        s1_fav_id = str(self.seed['s1_fav_id'])
+
+        rc_bk, st_bk = fav_backup_do.run_do_backup(
+            db_path=db_path,
+            backups_dir=self.backups_dir,
+            recipient_file=self.recipient_file,
+            static_reserve_bytes=0,
+            age_bin=str(self.mock_age),
+            free_bytes_fn=lambda _p: 10 * 1024 * 1024 * 1024,
+        )
+        self.assertEqual(rc_bk, 0)
+        backup_age = self.backups_dir / str(st_bk['latest_file'])
+
+        def _make_mutated_exporter(mode: str):
+            def _mutated_stream(db, target, *, now_ts: float) -> int:
+                buf = io.BytesIO()
+                stream_export_zip(db, buf, now_ts=now_ts)
+                buf.seek(0)
+                out_buf = io.BytesIO()
+                with zipfile.ZipFile(buf, 'r') as zin, zipfile.ZipFile(out_buf, 'w', zipfile.ZIP_DEFLATED) as zout:
+                    dropped_one = False
+                    for info in zin.infolist():
+                        data = zin.read(info.filename)
+                        if mode == 'drop_one_media' and info.filename.startswith('media/') and not dropped_one:
+                            dropped_one = True
+                            continue
+                        if mode == 'drop_all_media' and info.filename.startswith('media/'):
+                            continue
+                        if mode == 'blank_markdown' and info.filename.startswith('markdown/'):
+                            data = b'# x\n'
+                        if mode == 'drop_orig' and info.filename == f'markdown/{s1_fav_id}.md':
+                            text = data.decode('utf-8')
+                            data = text.split('## 原文', 1)[0].encode('utf-8')
+                        zout.writestr(info.filename, data)
+                raw_out = out_buf.getvalue()
+                target.write(raw_out)
+                target.flush()
+                return len(raw_out)
+            return _mutated_stream
+
+        for mode, expected_err_substr in (
+            ('drop_one_media', 'missing expected media'),
+            ('drop_all_media', 'missing expected media'),
+            ('blank_markdown', 'export Markdown'),
+            ('drop_orig', 'missing orig heading'),
+        ):
+            with self.subTest(mutation=mode):
+                with mock.patch.object(fav_http_app, 'stream_export_zip', side_effect=_make_mutated_exporter(mode)):
+                    rc, rep = verify_fav_restore.verify_fav_restore(
+                        backup_age=backup_age,
+                        identity_file=self.identity_file,
+                        age_bin=str(self.mock_age),
+                        transport='tcp',
+                    )
+                self.assertNotEqual(rc, 0, f'mode={mode} unexpectedly passed: {rep}')
+                self.assertFalse(rep['ok'])
+                self.assertFalse(rep['http_checks'].get('export_zip_ok'))
+                self.assertTrue(
+                    any(expected_err_substr in err for err in rep['errors']),
+                    f'expected {expected_err_substr!r} in {rep["errors"]}',
+                )
 
     def test_real_age_roundtrip_if_installed(self) -> None:
         age_path = shutil.which('age')
@@ -726,7 +1021,6 @@ class TestFavDeployScriptsAndStaticAudits(unittest.TestCase):
             self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
             self.assertIn('DRY-RUN/CHECK-ONLY complete', proc.stdout)
 
-            # Reject /var/www path
             proc_www = subprocess.run(
                 [
                     'bash', str(DEPLOY_DIR / 'fav-do-setup.sh'),
@@ -741,7 +1035,6 @@ class TestFavDeployScriptsAndStaticAudits(unittest.TestCase):
             self.assertNotEqual(proc_www.returncode, 0)
             self.assertIn('/var/www', proc_www.stderr)
 
-            # Reject private key in age recipient file
             bad_age = tmp / 'bad-age.pub'
             bad_age.write_text(FAKE_AGE_SEC + '\n', encoding='utf-8')
             proc_sec = subprocess.run(
@@ -758,7 +1051,6 @@ class TestFavDeployScriptsAndStaticAudits(unittest.TestCase):
             self.assertNotEqual(proc_sec.returncode, 0)
             self.assertIn('private key detected', proc_sec.stderr)
 
-            # Reject multi-line SSH key file (even without trailing newline)
             bad_ssh_multi = tmp / 'bad-ssh-multi.pub'
             bad_ssh_multi.write_text(f'{FAKE_SSH_ED25519_PUB}\n{FAKE_SSH_ED25519_PUB}', encoding='utf-8')
             proc_multi = subprocess.run(
@@ -774,7 +1066,6 @@ class TestFavDeployScriptsAndStaticAudits(unittest.TestCase):
             )
             self.assertNotEqual(proc_multi.returncode, 0)
 
-            # Reject SSH public key with injected forced options
             bad_ssh = tmp / 'bad-ssh.pub'
             bad_ssh.write_text(f'command="/bin/sh" {FAKE_SSH_ED25519_PUB}\n', encoding='utf-8')
             proc_ssh = subprocess.run(
@@ -790,14 +1081,263 @@ class TestFavDeployScriptsAndStaticAudits(unittest.TestCase):
             )
             self.assertNotEqual(proc_ssh.returncode, 0)
 
-    def test_deploy_script_sha_release_atomic_switch_rollback_and_probe(self) -> None:
-        with tempfile.TemporaryDirectory(prefix='sgfav-l3-deploy-') as td:
+    def test_b1_systemd_execstart_and_runbook_cli_from_unrelated_cwd(self) -> None:
+        with tempfile.TemporaryDirectory(prefix='sgfav-b1-') as td:
+            tmp = Path(td)
+            repo_dir, sha1, _sha2, _tb, _tb_sha = _make_temp_git_release_repo(tmp)
+            opt_dir = tmp / 'opt'
+            unrelated_cwd = tmp / 'unrelated-cwd'
+            unrelated_cwd.mkdir()
+
+            p_dep = subprocess.run(
+                [
+                    'bash', str(DEPLOY_DIR / 'fav-do-deploy.sh'), 'deploy',
+                    '--sha', sha1,
+                    '--source', str(repo_dir),
+                    '--opt-dir', str(opt_dir),
+                    '--python', sys.executable,
+                    '--skip-systemctl', '--skip-healthcheck', '--allow-non-root',
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(p_dep.returncode, 0, p_dep.stdout + p_dep.stderr)
+            current_dir = opt_dir / 'current'
+            entry_script = current_dir / 'tools' / 'fav_server_entry.py'
+
+            db_dir = tmp / 'srv' / 'db'
+            auth_dir = tmp / 'srv' / 'auth'
+            db_dir.mkdir(parents=True, mode=0o700)
+            auth_dir.mkdir(parents=True, mode=0o700)
+            os.chmod(db_dir, 0o700)
+            os.chmod(auth_dir, 0o700)
+            db_path = db_dir / 'favorites.sqlite3'
+            auth_path = auth_dir / 'owner.json'
+
+            # 1. Run exact runbook `init-db` and `passwd` commands with `-I` from unrelated cwd
+            p_init = subprocess.run(
+                [
+                    sys.executable, '-I', str(entry_script), 'init-db',
+                    '--db-path', str(db_path),
+                    '--auth-path', str(auth_path),
+                    '--site-root', str(FIXTURE_DIR / 'site_live'),
+                ],
+                cwd=unrelated_cwd,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(p_init.returncode, 0, p_init.stdout + p_init.stderr)
+
+            p_pw = subprocess.run(
+                [
+                    sys.executable, '-I', str(entry_script), 'passwd',
+                    '--auth-path', str(auth_path),
+                    '--db-path', str(db_path),
+                    '--password-stdin',
+                    '--iterations', '10000',
+                ],
+                cwd=unrelated_cwd,
+                input='runbook-test-password-925\n',
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(p_pw.returncode, 0, p_pw.stdout + p_pw.stderr)
+
+            # 2. Parse REAL ExecStart from deploy/shiguang-fav.service (keeping `-I` intact!)
+            run_dir = tmp / 'run'
+            run_dir.mkdir(mode=0o750)
+            os.chmod(run_dir, 0o750)
+            os.chown(run_dir, -1, os.getegid())
+            sock_path = run_dir / 'a.sock'
+            short_sock_dir: Path | None = None
+            if len(str(sock_path).encode('utf-8')) >= 96:
+                short_sock_dir = Path(tempfile.mkdtemp(prefix='sgb1-', dir='/tmp'))
+                os.chmod(short_sock_dir, 0o750)
+                os.chown(short_sock_dir, -1, os.getegid())
+                sock_path = short_sock_dir / 'a.sock'
+
+            raw_cmd = _parse_systemd_execstart(DEPLOY_DIR / 'shiguang-fav.service')
+            self.assertIn('-I', raw_cmd)
+            replacements = {
+                '/usr/bin/python3': sys.executable,
+                '/opt/shiguang-fav/current/tools/fav_server_entry.py': str(entry_script),
+                '/run/shiguang-fav/api.sock': str(sock_path),
+                '/srv/shiguang-fav/db/favorites.sqlite3': str(db_path),
+                '/srv/shiguang-fav/auth/owner.json': str(auth_path),
+                '/var/www/news.kwinweng.com': str(FIXTURE_DIR / 'site_live'),
+                '/var/www/news.kwinweng.com.news-sync-previous': str(FIXTURE_DIR / 'site_prev'),
+            }
+            cmd = [replacements.get(tok, tok) for tok in raw_cmd]
+
+            srv_proc = subprocess.Popen(
+                cmd,
+                cwd=unrelated_cwd,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+            )
+            try:
+                cur_group = grp.getgrgid(os.getegid()).gr_name
+                p_probe = subprocess.run(
+                    [
+                        'bash', str(DEPLOY_DIR / 'fav-do-deploy.sh'), 'status',
+                        '--opt-dir', str(opt_dir),
+                        '--socket', str(sock_path),
+                        '--expected-socket-group', cur_group,
+                        '--python', sys.executable,
+                        '--allow-non-root',
+                    ],
+                    cwd=unrelated_cwd,
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(p_probe.returncode, 0, p_probe.stdout + p_probe.stderr)
+                self.assertIn('health ok', p_probe.stdout)
+                self.assertIn('authenticated=False', p_probe.stdout)
+            finally:
+                srv_proc.terminate()
+                try:
+                    srv_proc.wait(timeout=5.0)
+                except subprocess.TimeoutExpired:
+                    srv_proc.kill()
+                    srv_proc.wait(timeout=5.0)
+                if srv_proc.stdout:
+                    srv_proc.stdout.close()
+                if srv_proc.stderr:
+                    srv_proc.stderr.close()
+                if short_sock_dir is not None:
+                    shutil.rmtree(short_sock_dir, ignore_errors=True)
+
+            # 3. Also verify shiguang-fav-backup.service ExecStart runs cleanly with `-I` from unrelated cwd
+            mock_age = _write_mock_age_bin(tmp)
+            recip = tmp / 'recip.pub'
+            recip.write_text(FAKE_AGE_PUB + '\n', encoding='utf-8')
+            bak_dir = tmp / 'srv' / 'backups'
+            raw_bk_cmd = _parse_systemd_execstart(DEPLOY_DIR / 'shiguang-fav-backup.service')
+            bk_repl = {
+                '/usr/bin/python3': sys.executable,
+                '/opt/shiguang-fav/current/tools/fav_backup_do.py': str(current_dir / 'tools' / 'fav_backup_do.py'),
+                '/srv/shiguang-fav/db/favorites.sqlite3': str(db_path),
+                '/srv/shiguang-fav/backups': str(bak_dir),
+                '/etc/shiguang-fav/backup-recipient.pub': str(recip),
+            }
+            bk_cmd = [bk_repl.get(tok, tok) for tok in raw_bk_cmd] + ['--static-reserve-bytes', '0', '--age-bin', str(mock_age)]
+            p_bk = subprocess.run(bk_cmd, cwd=unrelated_cwd, capture_output=True, text=True, check=False)
+            self.assertEqual(p_bk.returncode, 0, p_bk.stdout + p_bk.stderr)
+
+    def test_b2_deploy_probe_enforces_socket_permissions_and_group(self) -> None:
+        with tempfile.TemporaryDirectory(prefix='sgfav-b2-') as td:
+            tmp = Path(td)
+            seed = _build_synthetic_vault(tmp)
+            app = seed['app']
+            assert isinstance(app, FavApplication)
+
+            sock_dir = Path(tempfile.mkdtemp(prefix='sgb2-', dir='/tmp'))
+            os.chmod(sock_dir, 0o750)
+            os.chown(sock_dir, -1, os.getegid())
+            sock_path = sock_dir / 'a.sock'
+            srv = make_unix_server(app, sock_path)
+            th = threading.Thread(target=srv.serve_forever, daemon=True)
+            th.start()
+            try:
+                cur_gid = os.getegid()
+                cur_group = grp.getgrgid(cur_gid).gr_name
+
+                # Valid 0750 dir + 0660 socket + matching group -> PASS
+                p_ok = subprocess.run(
+                    [
+                        'bash', str(DEPLOY_DIR / 'fav-do-deploy.sh'), 'status',
+                        '--opt-dir', str(tmp / 'opt'),
+                        '--socket', str(sock_path),
+                        '--expected-socket-group', cur_group,
+                        '--python', sys.executable,
+                        '--allow-non-root',
+                    ],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(p_ok.returncode, 0, p_ok.stdout + p_ok.stderr)
+
+                # Socket mode 0600 (blocks group rw -> nginx 502) -> MUST FAIL
+                os.chmod(sock_path, 0o600)
+                p_bad_sock = subprocess.run(
+                    [
+                        'bash', str(DEPLOY_DIR / 'fav-do-deploy.sh'), 'status',
+                        '--opt-dir', str(tmp / 'opt'),
+                        '--socket', str(sock_path),
+                        '--expected-socket-group', cur_group,
+                        '--health-timeout', '1',
+                        '--python', sys.executable,
+                        '--allow-non-root',
+                    ],
+                    env={**os.environ},
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertNotEqual(p_bad_sock.returncode, 0)
+                self.assertIn('nginx would 502', p_bad_sock.stderr)
+                os.chmod(sock_path, 0o660)
+
+                # Dir mode 0700 (blocks group traverse -> nginx 502) -> MUST FAIL
+                os.chmod(sock_dir, 0o700)
+                p_bad_dir = subprocess.run(
+                    [
+                        'bash', str(DEPLOY_DIR / 'fav-do-deploy.sh'), 'status',
+                        '--opt-dir', str(tmp / 'opt'),
+                        '--socket', str(sock_path),
+                        '--expected-socket-group', cur_group,
+                        '--health-timeout', '1',
+                        '--python', sys.executable,
+                        '--allow-non-root',
+                    ],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertNotEqual(p_bad_dir.returncode, 0)
+                self.assertIn('nginx would 502', p_bad_dir.stderr)
+                os.chmod(sock_dir, 0o750)
+
+                # Wrong expected group -> MUST FAIL
+                other_group = next(
+                    (g.gr_name for g in grp.getgrall() if g.gr_gid != cur_gid and g.gr_name in ('wheel', 'nogroup', 'nobody', 'daemon', 'bin')),
+                    None,
+                )
+                if other_group is not None:
+                    p_bad_grp = subprocess.run(
+                        [
+                            'bash', str(DEPLOY_DIR / 'fav-do-deploy.sh'), 'status',
+                            '--opt-dir', str(tmp / 'opt'),
+                            '--socket', str(sock_path),
+                            '--expected-socket-group', other_group,
+                            '--health-timeout', '1',
+                            '--python', sys.executable,
+                            '--allow-non-root',
+                        ],
+                        capture_output=True,
+                        text=True,
+                        check=False,
+                    )
+                    self.assertNotEqual(p_bad_grp.returncode, 0)
+                    self.assertIn('nginx would 502', p_bad_grp.stderr)
+            finally:
+                srv.shutdown()
+                srv.server_close()
+                th.join(timeout=5.0)
+                shutil.rmtree(sock_dir, ignore_errors=True)
+
+    def test_b4_deploy_sha_binding_tarball_sha256_manifest_and_rollback(self) -> None:
+        with tempfile.TemporaryDirectory(prefix='sgfav-b4-') as td:
             tmp = Path(td)
             opt_dir = tmp / 'opt'
-            sha1 = '1' * 40
-            sha2 = '2' * 40
+            repo_dir, sha1, sha2, tarball, tarball_sha256 = _make_temp_git_release_repo(tmp)
 
-            # Spin up a tiny loopback FavApplication to verify fav-do-deploy.sh live health probe
             seed = _build_synthetic_vault(tmp)
             app = seed['app']
             assert isinstance(app, FavApplication)
@@ -811,11 +1351,13 @@ class TestFavDeployScriptsAndStaticAudits(unittest.TestCase):
             th.start()
             try:
                 health_url = f'http://127.0.0.1:{port}/api/fav/v1/auth/status'
+
+                # 1. Clean git repo deploy of sha1 -> SUCCEEDS
                 p1 = subprocess.run(
                     [
                         'bash', str(DEPLOY_DIR / 'fav-do-deploy.sh'), 'deploy',
                         '--sha', sha1,
-                        '--source', str(ROOT),
+                        '--source', str(repo_dir),
                         '--opt-dir', str(opt_dir),
                         '--tcp-health-url', health_url,
                         '--python', sys.executable,
@@ -827,12 +1369,95 @@ class TestFavDeployScriptsAndStaticAudits(unittest.TestCase):
                 )
                 self.assertEqual(p1.returncode, 0, p1.stdout + p1.stderr)
                 self.assertEqual(os.readlink(opt_dir / 'current'), f'releases/{sha1}')
+                self.assertTrue((opt_dir / 'releases' / sha1 / 'RELEASE_MANIFEST.sha256').is_file())
 
+                # 2. Negative: --sha != HEAD -> REFUSED, current unchanged
+                p_wrong_sha = subprocess.run(
+                    [
+                        'bash', str(DEPLOY_DIR / 'fav-do-deploy.sh'), 'deploy',
+                        '--sha', sha2,
+                        '--source', str(repo_dir),
+                        '--opt-dir', str(opt_dir),
+                        '--tcp-health-url', health_url,
+                        '--python', sys.executable,
+                        '--skip-systemctl', '--allow-non-root',
+                    ],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertNotEqual(p_wrong_sha.returncode, 0)
+                self.assertIn('does not match requested --sha', p_wrong_sha.stderr)
+                self.assertEqual(os.readlink(opt_dir / 'current'), f'releases/{sha1}')
+
+                # 3. Negative: dirty git worktree -> REFUSED, current unchanged
+                cli_copy = repo_dir / 'rebang' / 'fav_server' / 'cli.py'
+                orig_cli = cli_copy.read_text(encoding='utf-8')
+                cli_copy.write_text(orig_cli + '\n# unreviewed local change\n', encoding='utf-8')
+                try:
+                    p_dirty = subprocess.run(
+                        [
+                            'bash', str(DEPLOY_DIR / 'fav-do-deploy.sh'), 'deploy',
+                            '--sha', sha1,
+                            '--source', str(repo_dir),
+                            '--opt-dir', str(opt_dir),
+                            '--tcp-health-url', health_url,
+                            '--python', sys.executable,
+                            '--skip-systemctl', '--allow-non-root',
+                        ],
+                        capture_output=True,
+                        text=True,
+                        check=False,
+                    )
+                    self.assertNotEqual(p_dirty.returncode, 0)
+                    self.assertIn('dirty', p_dirty.stderr)
+                finally:
+                    cli_copy.write_text(orig_cli, encoding='utf-8')
+
+                # 4. Negative: tarball without --source-sha256 or with wrong sha256 -> REFUSED
+                p_no_sum = subprocess.run(
+                    [
+                        'bash', str(DEPLOY_DIR / 'fav-do-deploy.sh'), 'deploy',
+                        '--sha', sha2,
+                        '--source', str(tarball),
+                        '--opt-dir', str(opt_dir),
+                        '--tcp-health-url', health_url,
+                        '--python', sys.executable,
+                        '--skip-systemctl', '--allow-non-root',
+                    ],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertNotEqual(p_no_sum.returncode, 0)
+                self.assertIn('--source-sha256', p_no_sum.stderr)
+
+                p_bad_sum = subprocess.run(
+                    [
+                        'bash', str(DEPLOY_DIR / 'fav-do-deploy.sh'), 'deploy',
+                        '--sha', sha2,
+                        '--source', str(tarball),
+                        '--source-sha256', '0' * 64,
+                        '--opt-dir', str(opt_dir),
+                        '--tcp-health-url', health_url,
+                        '--python', sys.executable,
+                        '--skip-systemctl', '--allow-non-root',
+                    ],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertNotEqual(p_bad_sum.returncode, 0)
+                self.assertIn('sha256 mismatch', p_bad_sum.stderr)
+                self.assertEqual(os.readlink(opt_dir / 'current'), f'releases/{sha1}')
+
+                # 5. Positive: tarball deploy with exact approved --source-sha256 -> SUCCEEDS
                 p2 = subprocess.run(
                     [
                         'bash', str(DEPLOY_DIR / 'fav-do-deploy.sh'), 'deploy',
                         '--sha', sha2,
-                        '--source', str(ROOT),
+                        '--source', str(tarball),
+                        '--source-sha256', tarball_sha256,
                         '--opt-dir', str(opt_dir),
                         '--tcp-health-url', health_url,
                         '--python', sys.executable,
@@ -845,7 +1470,48 @@ class TestFavDeployScriptsAndStaticAudits(unittest.TestCase):
                 self.assertEqual(p2.returncode, 0, p2.stdout + p2.stderr)
                 self.assertEqual(os.readlink(opt_dir / 'current'), f'releases/{sha2}')
 
-                # Rollback to sha1
+                # 6. Negative: tampered existing release directory rejected on both re-deploy AND rollback
+                rel1_cli = opt_dir / 'releases' / sha1 / 'rebang' / 'fav_server' / 'cli.py'
+                rel1_orig = rel1_cli.read_text(encoding='utf-8')
+                rel1_cli.write_text(rel1_orig + '\n# tampered\n', encoding='utf-8')
+                try:
+                    p_tamper_rb = subprocess.run(
+                        [
+                            'bash', str(DEPLOY_DIR / 'fav-do-deploy.sh'), 'rollback', sha1,
+                            '--opt-dir', str(opt_dir),
+                            '--tcp-health-url', health_url,
+                            '--python', sys.executable,
+                            '--skip-systemctl', '--allow-non-root',
+                        ],
+                        capture_output=True,
+                        text=True,
+                        check=False,
+                    )
+                    self.assertNotEqual(p_tamper_rb.returncode, 0)
+                    self.assertIn('checksum mismatch', p_tamper_rb.stderr)
+                    self.assertEqual(os.readlink(opt_dir / 'current'), f'releases/{sha2}')
+
+                    p_tamper_redep = subprocess.run(
+                        [
+                            'bash', str(DEPLOY_DIR / 'fav-do-deploy.sh'), 'deploy',
+                            '--sha', sha1,
+                            '--source', str(repo_dir),
+                            '--opt-dir', str(opt_dir),
+                            '--tcp-health-url', health_url,
+                            '--python', sys.executable,
+                            '--skip-systemctl', '--allow-non-root',
+                        ],
+                        capture_output=True,
+                        text=True,
+                        check=False,
+                    )
+                    self.assertNotEqual(p_tamper_redep.returncode, 0)
+                    self.assertIn('checksum mismatch', p_tamper_redep.stderr)
+                    self.assertEqual(os.readlink(opt_dir / 'current'), f'releases/{sha2}')
+                finally:
+                    rel1_cli.write_text(rel1_orig, encoding='utf-8')
+
+                # 7. Positive rollback to verified sha1 -> SUCCEEDS & DB untouched
                 pr = subprocess.run(
                     [
                         'bash', str(DEPLOY_DIR / 'fav-do-deploy.sh'), 'rollback', sha1,
@@ -861,14 +1527,33 @@ class TestFavDeployScriptsAndStaticAudits(unittest.TestCase):
                 self.assertEqual(pr.returncode, 0, pr.stdout + pr.stderr)
                 self.assertEqual(os.readlink(opt_dir / 'current'), f'releases/{sha1}')
                 self.assertEqual(hashlib.sha256(db_path.read_bytes()).hexdigest(), db_sha_before)
+
+                # 8. N4: failed health probe automatically reverts current back to sha1
+                p_fail_probe = subprocess.run(
+                    [
+                        'bash', str(DEPLOY_DIR / 'fav-do-deploy.sh'), 'deploy',
+                        '--sha', sha2,
+                        '--source', str(tarball),
+                        '--source-sha256', tarball_sha256,
+                        '--opt-dir', str(opt_dir),
+                        '--socket', str(tmp / 'nonexistent.sock'),
+                        '--health-timeout', '1',
+                        '--python', sys.executable,
+                        '--skip-systemctl', '--allow-non-root',
+                    ],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertNotEqual(p_fail_probe.returncode, 0)
+                self.assertEqual(os.readlink(opt_dir / 'current'), f'releases/{sha1}')
             finally:
                 srv.shutdown()
                 srv.server_close()
                 th.join(timeout=5.0)
 
-            # Reject bad SHA and /var/www opt-dir
             p_bad_sha = subprocess.run(
-                ['bash', str(DEPLOY_DIR / 'fav-do-deploy.sh'), 'deploy', '--sha', 'short', '--source', str(ROOT)],
+                ['bash', str(DEPLOY_DIR / 'fav-do-deploy.sh'), 'deploy', '--sha', 'short', '--source', str(repo_dir)],
                 capture_output=True,
                 text=True,
                 check=False,
@@ -878,7 +1563,7 @@ class TestFavDeployScriptsAndStaticAudits(unittest.TestCase):
             p_bad_dir = subprocess.run(
                 [
                     'bash', str(DEPLOY_DIR / 'fav-do-deploy.sh'), 'deploy',
-                    '--sha', sha1, '--source', str(ROOT), '--opt-dir', '/var/www/fav', '--dry-run',
+                    '--sha', sha1, '--source', str(repo_dir), '--opt-dir', '/var/www/fav', '--dry-run',
                 ],
                 capture_output=True,
                 text=True,
@@ -886,10 +1571,9 @@ class TestFavDeployScriptsAndStaticAudits(unittest.TestCase):
             )
             self.assertNotEqual(p_bad_dir.returncode, 0)
 
-    def test_pull_script_offline_guards(self) -> None:
+    def test_pull_script_offline_guards_and_unreadable_key_records_alert(self) -> None:
         with tempfile.TemporaryDirectory(prefix='sgfav-l3-pull-') as td:
             tmp = Path(td)
-            # Refuse external /Volumes path
             p_vol = subprocess.run(
                 [
                     'bash', str(TOOLS_DIR / 'fav_backup_pull.sh'),
@@ -904,7 +1588,6 @@ class TestFavDeployScriptsAndStaticAudits(unittest.TestCase):
             self.assertNotEqual(p_vol.returncode, 0)
             self.assertIn('/Volumes', p_vol.stderr)
 
-            # Refuse public health.json
             p_health = subprocess.run(
                 [
                     'bash', str(TOOLS_DIR / 'fav_backup_pull.sh'),
@@ -919,11 +1602,32 @@ class TestFavDeployScriptsAndStaticAudits(unittest.TestCase):
             self.assertNotEqual(p_health.returncode, 0)
             self.assertIn('health.json', p_health.stderr)
 
+            # N2: Missing/unreadable SSH key MUST still run check and overwrite stale healthy=true state
+            state_path = tmp / 'state' / 'ops.json'
+            state_path.parent.mkdir(parents=True)
+            state_path.write_text(json.dumps({'healthy': True, 'checked_at': '2026-01-01T00:00:00Z'}), encoding='utf-8')
+            p_nokey = subprocess.run(
+                [
+                    'bash', str(TOOLS_DIR / 'fav_backup_pull.sh'),
+                    '--stage', str(tmp / 'stage'),
+                    '--state-file', str(state_path),
+                    '--key', str(tmp / 'missing-key'),
+                    '--python', sys.executable,
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertNotEqual(p_nokey.returncode, 0)
+            updated = json.loads(state_path.read_text(encoding='utf-8'))
+            self.assertFalse(updated['healthy'])
+            self.assertIn('rsync_failed', {a['code'] for a in updated['alerts']})
+
     def test_systemd_units_hardening_invariants(self) -> None:
         svc = (DEPLOY_DIR / 'shiguang-fav.service').read_text(encoding='utf-8')
         for required in (
             'User=sgfav',
-            'SupplementaryGroups=www-data',
+            'Group=www-data',
             'RuntimeDirectory=shiguang-fav',
             'RuntimeDirectoryMode=0750',
             'UMask=0007',
@@ -936,8 +1640,10 @@ class TestFavDeployScriptsAndStaticAudits(unittest.TestCase):
             'RestrictAddressFamilies=AF_UNIX',
             'MemoryMax=192M',
             '/run/shiguang-fav/api.sock',
+            '/opt/shiguang-fav/current/tools/fav_server_entry.py',
         ):
             self.assertIn(required, svc, f'shiguang-fav.service missing {required}')
+        self.assertNotIn('Group=sgfav', svc, 'B2 regression: shiguang-fav.service must use Group=www-data')
 
         bk_svc = (DEPLOY_DIR / 'shiguang-fav-backup.service').read_text(encoding='utf-8')
         for required in (
@@ -983,12 +1689,10 @@ class TestFavDeployScriptsAndStaticAudits(unittest.TestCase):
         ):
             self.assertIn(required, fav_conf, f'nginx-fav.conf missing {required}')
 
-        # Verify sanitized log_format does NOT log query strings, cookies, or request bodies
         log_fmt_block = fav_conf.split('log_format shiguang_fav_sanitized', 1)[1].split(';', 1)[0]
         for forbidden in ('$request_uri', '$args', '$query_string', '$http_cookie', '$request_body'):
             self.assertNotIn(forbidden, log_fmt_block, f'sanitized log_format must not contain {forbidden}')
 
-        # No hardcoded secrets or keys in any L3 template
         for path in (
             DEPLOY_DIR / 'nginx-shiguang-news-headers.conf.example',
             DEPLOY_DIR / 'nginx-fav.conf.example',
@@ -1009,13 +1713,13 @@ class TestFavDeployScriptsAndStaticAudits(unittest.TestCase):
         self.assertEqual(data['UserName'], 'kwin')
         intervals = data['StartCalendarInterval']
         self.assertEqual(sorted(item['Minute'] for item in intervals), [12, 42])
-        # Ensure active plist values contain NO /Volumes/ path
         rendered_values = json.dumps(data)
         self.assertNotIn('/Volumes/', rendered_values)
         self.assertNotIn('health.json', rendered_values)
 
     def test_python_310_compatibility_and_stdlib_only_audit(self) -> None:
         py_files = (
+            TOOLS_DIR / 'fav_server_entry.py',
             TOOLS_DIR / 'fav_backup_do.py',
             TOOLS_DIR / 'fav_backup_check.py',
             TOOLS_DIR / 'verify_fav_restore.py',
@@ -1024,7 +1728,6 @@ class TestFavDeployScriptsAndStaticAudits(unittest.TestCase):
         for path in py_files:
             src = path.read_text(encoding='utf-8')
             tree = ast.parse(src, filename=str(path))
-            # Check no Python 3.11+ exclusive APIs
             for forbidden in ('datetime.UTC', 'StrEnum', 'tomllib', 'ExceptionGroup'):
                 self.assertNotIn(forbidden, src, f'Python 3.11+ API {forbidden} found in {path}')
             for node in ast.walk(tree):

@@ -70,25 +70,31 @@ mkdir -p -m 0700 "$(dirname -- "${STATE_FILE}")"
 
 rsync_rc=0
 if [[ "${SKIP_RSYNC}" == "0" ]]; then
-  [[ -r "${KEY}" ]] || die "SSH key not readable: ${KEY}"
-  rsync_flags=(-rt --timeout=120 --max-size=600m)
-  if [[ "${DRY_RUN}" == "1" ]]; then
-    rsync_flags+=(-n -v)
-  fi
-  ssh_cmd="/usr/bin/ssh -F none -i ${KEY} -o IdentitiesOnly=yes -o IdentityAgent=none -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=${HOME}/.ssh/known_hosts -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=4"
-  set +e
-  /usr/bin/rsync "${rsync_flags[@]}" \
-    --exclude='.*' \
-    --include='status.json' \
-    --include='fav-*.sqlite3.age' \
-    --include='fav-*.sqlite3.age.sha256' \
-    --exclude='*' \
-    -e "${ssh_cmd}" \
-    "${REMOTE}:./" "${STAGE}/"
-  rsync_rc=$?
-  set -e
-  if [[ "${rsync_rc}" -ne 0 ]]; then
-    printf '%s fav-backup-pull WARN: rsync exited %s (running check on staged files)\n' "$(stamp)" "${rsync_rc}" >&2
+  if [[ ! -r "${KEY}" ]]; then
+    # N2: treat unreadable SSH key as an rsync failure and still run fav_backup_check.py
+    # so the private ops state file records healthy=false instead of staying stale green.
+    printf '%s fav-backup-pull WARN: SSH key not readable: %s (running check to record failure)\n' "$(stamp)" "${KEY}" >&2
+    rsync_rc=255
+  else
+    rsync_flags=(-rt --timeout=120 --max-size=600m)
+    if [[ "${DRY_RUN}" == "1" ]]; then
+      rsync_flags+=(-n -v)
+    fi
+    ssh_cmd="/usr/bin/ssh -F none -i ${KEY} -o IdentitiesOnly=yes -o IdentityAgent=none -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=${HOME}/.ssh/known_hosts -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=4"
+    set +e
+    /usr/bin/rsync "${rsync_flags[@]}" \
+      --exclude='.*' \
+      --include='status.json' \
+      --include='fav-*.sqlite3.age' \
+      --include='fav-*.sqlite3.age.sha256' \
+      --exclude='*' \
+      -e "${ssh_cmd}" \
+      "${REMOTE}:./" "${STAGE}/"
+    rsync_rc=$?
+    set -e
+    if [[ "${rsync_rc}" -ne 0 ]]; then
+      printf '%s fav-backup-pull WARN: rsync exited %s (running check on staged files)\n' "$(stamp)" "${rsync_rc}" >&2
+    fi
   fi
 fi
 
