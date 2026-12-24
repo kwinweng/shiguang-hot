@@ -1,0 +1,39 @@
+[Unit]
+Description=Encrypted SQLite backup and heartbeat for Shiguang favorites vault
+After=local-fs.target
+
+[Service]
+Type=oneshot
+User=sgfav
+Group=sgfav
+WorkingDirectory=/opt/shiguang-fav/current
+ExecStart=/usr/bin/python3 -I /opt/shiguang-fav/current/tools/fav_backup_do.py \
+  --db-path /srv/shiguang-fav/db/favorites.sqlite3 \
+  --backups-dir /srv/shiguang-fav/backups \
+  --recipient-file /etc/shiguang-fav/backup-recipient.pub \
+  --keep 3
+UMask=0027
+TimeoutStartSec=5min
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+MemoryHigh=96M
+MemoryMax=128M
+TasksMax=16
+
+# Local-only backup + age public-key encryption (zero network egress)
+RestrictAddressFamilies=AF_UNIX
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+LockPersonality=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+SystemCallArchitectures=native
+ReadOnlyPaths=/etc/shiguang-fav /opt/shiguang-fav
+ReadWritePaths=/srv/shiguang-fav/db /srv/shiguang-fav/backups

@@ -1,0 +1,119 @@
+# nginx 1.18.0 configuration template for Shiguang single-user favorites vault (/api/fav/)
+# Item:925 M6 — locked against DO production vhost (/etc/nginx/sites-enabled/news.kwinweng.com.conf).
+#
+# Split into TWO files when installing on DO (never copy secrets into nginx configs):
+#   1) http-context file:   /etc/nginx/conf.d/shiguang-fav-zones.conf
+#   2) server-context file: /etc/nginx/snippets/shiguang-fav-location.conf
+#
+# Integration inside /etc/nginx/sites-enabled/news.kwinweng.com.conf:
+#   - KEEP existing `location ^~ /api/ { return 404; }` to keep blocking all other /api/* paths.
+#   - ADD `include /etc/nginx/snippets/shiguang-fav-location.conf;` inside the HTTPS server block.
+#     Because `location ^~ /api/fav/` has a longer prefix than `location ^~ /api/`, nginx always
+#     matches `/api/fav/*` here AND stops regex locations (`\.(webp|jpe?g|png|...)$`) from hijacking
+#     `/api/fav/v1/media/*`.
+#   - ALSO add `include /etc/nginx/snippets/shiguang-news-headers.conf;` in `location /`,
+#     `location ~* \.(webp|jpe?g|png|gif|svg|ico)$`, and `location = /robots.txt`.
+#
+# Instant rollback:
+#   Remove `include /etc/nginx/snippets/shiguang-fav-location.conf;` from news.kwinweng.com.conf,
+#   run `sudo nginx -t && sudo systemctl reload nginx` (all /api/fav/* immediately return 404 again
+#   via the existing `location ^~ /api/ { return 404; }` while the public static site stays 100% up).
+
+# ==============================================================================
+# PART 1 — Install to /etc/nginx/conf.d/shiguang-fav-zones.conf (http {} context)
+# ==============================================================================
+
+# Rate-limiting zones (keyed on direct peer IP $binary_remote_addr)
+limit_req_zone $binary_remote_addr zone=sgfav_login:2m rate=6r/m;
+limit_req_zone $binary_remote_addr zone=sgfav_write:2m rate=30r/m;
+limit_req_zone $binary_remote_addr zone=sgfav_read:2m rate=120r/m;
+
+# Sanitize export tickets, media hashes, and item IDs from access logs
+map $uri $sgfav_log_route {
+    ~^/api/fav/v1/export/download/  "/api/fav/v1/export/download/<redacted>";
+    ~^/api/fav/v1/media/            "/api/fav/v1/media/<sha256>";
+    ~^/api/fav/v1/items/.+          "/api/fav/v1/items/<id>";
+    default                         $uri;
+}
+
+# Sanitized access log: NEVER logs $request_uri, $args (query string), $http_cookie, or $request_body
+log_format shiguang_fav_sanitized
+    '$remote_addr - [$time_iso8601] "$request_method $sgfav_log_route" '
+    '$status $body_bytes_sent rt=$request_time urt=$upstream_response_time';
+
+# ==============================================================================
+# PART 2 — Install to /etc/nginx/snippets/shiguang-fav-location.conf (server {} context)
+# ==============================================================================
+
+# Longer ^~ prefix takes precedence over legacy `location ^~ /api/ { return 404; }`
+# and prevents static-asset regex locations from matching `/api/fav/v1/media/*`.
+location ^~ /api/fav/ {
+    access_log /var/log/nginx/shiguang-fav-access.log shiguang_fav_sanitized;
+
+    # Matches 5 MiB legacy import cap with framing headroom
+    client_max_body_size 6m;
+    client_body_timeout 30s;
+
+    # Shared site security headers + strict private API overrides (no duplicate upstream headers)
+    proxy_hide_header Cache-Control;
+    proxy_hide_header Pragma;
+    proxy_hide_header Vary;
+    proxy_hide_header Referrer-Policy;
+    proxy_hide_header X-Content-Type-Options;
+
+    include /etc/nginx/snippets/shiguang-news-headers.conf;
+    add_header Cache-Control "private, no-store" always;
+    add_header Pragma "no-cache" always;
+    add_header Vary "Cookie" always;
+    add_header Referrer-Policy "no-referrer" always;
+
+    # Overwrite client IP with real socket peer; strip spoofable X-Forwarded-For
+    proxy_http_version 1.1;
+    proxy_set_header Connection "";
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For "";
+    proxy_set_header X-Forwarded-Proto $scheme;
+
+    proxy_connect_timeout 5s;
+    proxy_send_timeout 30s;
+    proxy_read_timeout 120s;
+    proxy_buffering off;
+
+    # Auth & re-auth endpoints: tight per-IP rate limit
+    location = /api/fav/v1/auth/login {
+        limit_req zone=sgfav_login burst=5 nodelay;
+        limit_req_status 429;
+        proxy_pass http://unix:/run/shiguang-fav/api.sock:;
+    }
+
+    location = /api/fav/v1/auth/revoke-all {
+        limit_req zone=sgfav_login burst=5 nodelay;
+        limit_req_status 429;
+        proxy_pass http://unix:/run/shiguang-fav/api.sock:;
+    }
+
+    location = /api/fav/v1/export/ticket {
+        limit_req zone=sgfav_login burst=5 nodelay;
+        limit_req_status 429;
+        proxy_pass http://unix:/run/shiguang-fav/api.sock:;
+    }
+
+    # Write & import endpoints: bounded write rate limit
+    location ^~ /api/fav/v1/ops/ {
+        limit_req zone=sgfav_write burst=15 nodelay;
+        limit_req_status 429;
+        proxy_pass http://unix:/run/shiguang-fav/api.sock:;
+    }
+
+    location = /api/fav/v1/import/commit {
+        limit_req zone=sgfav_write burst=5 nodelay;
+        limit_req_status 429;
+        proxy_pass http://unix:/run/shiguang-fav/api.sock:;
+    }
+
+    # Default read / status / media / streaming ZIP export download
+    limit_req zone=sgfav_read burst=30 nodelay;
+    limit_req_status 429;
+    proxy_pass http://unix:/run/shiguang-fav/api.sock:;
+}
