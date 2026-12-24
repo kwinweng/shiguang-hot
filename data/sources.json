@@ -31738,10 +31738,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 134,
+      "seven_day_count": 111,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 21,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -35351,17 +35351,81 @@
         }
       ],
       "name": "竹新社",
-      "seven_day_count": 14,
+      "seven_day_count": 12,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 3,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/tnews365"
     },
     {
       "id": "FinanceNewsDaily",
-      "last_update": "2026-12-24T22:25:13+08:00",
+      "last_update": "2026-12-24T23:50:06+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-24",
+          "hot": false,
+          "hour": "2026-12-24 23:00",
+          "id": "fafa68d9cbd79adeff1e",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/498617",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "乌克兰总统泽连斯基24日在社交媒体发文表示，乌方已提议乌俄达成的新一轮停火应从天主教圣诞节“不间断”延续至东正教圣诞节。泽连斯基表示，停火意义重大，将挽救许多生命。最好能在本次停火结束后不重启战争。乌克兰已准备好结束战争，俄方也必须为此做好准备。他还说，乌方正在推进落实新一轮换俘行动。他在另一条帖文中还表示，24日停火以来，前线多地局势平稳，暂未记录到俄方实施导弹袭击、航空炸弹以及大规模无人机攻击，但俄方有无人机打击、炮击和轻武器射击等违规行为。乌方请求美方与俄方“适当”沟通。",
+          "text": "乌克兰总统泽连斯基24日在社交媒体发文表示，乌方已提议乌俄达成的新一轮停火应从天主教圣诞节“不间断”延续至东正教圣诞节。泽连斯基表示，停火意义重大，将挽救许多生命。最好能在本次停火结束后不重启战争。乌克兰已准备好结束战争，俄方也必须为此做好准备。他还说，乌方正在推进落实新一轮换俘行动。他在另一条帖文中还表示，24日停火以来，前线多地局势平稳，暂未记录到俄方实施导弹袭击、航空炸弹以及大规模无人机攻击，但俄方有无人机打击、炮击和轻武器射击等违规行为。乌方请求美方与俄方“适当”沟通。",
+          "time": "2026-12-24T23:50:06+08:00",
+          "title": "乌克兰提议“不间断”节日停火，俄方称未讨论该安排",
+          "type": "telegram"
+        },
+        {
+          "category": "财经",
+          "day": "2026-12-24",
+          "hot": false,
+          "hour": "2026-12-24 23:00",
+          "id": "7b9b9b6e73830a7d1882",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/498616",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "英美资源集团（Anglo American）宣布，因智利矿业监管机构要求落实安全措施，其位于智利的Los Bronces铜矿将继续停产15个工作日。\n\n此前该矿因安第斯山脉异常融雪导致水控系统超载，发生多次泄漏并污染了圣地亚哥的供水河道。此次危机已引发街头抗议、刑事调查及公司股价大跌，其首席执行官已赴智利接受检方问询。在英美资源推进与泰克资源（Teck Resources）合并，以及计划与智利国家铜业公司（Codelco）整合Los Bronces和Andina铜矿（预计2030年起每年增产12万吨）的关键节点，此次停产带来了不确定性。\n\n——\n本消息由 ✨✨✨✨✨赞助\n全球领先USDT娱乐平台\n真人｜电子｜彩票｜体育｜捕鱼\n✨官方频道 ：@JUFU\n✨官方飞投 ：@TG3V\n✨官方客服 ：@KF3V\n✨官方网址 ： 3V.COM",
+          "text": "英美资源集团（Anglo American）宣布，因智利矿业监管机构要求落实安全措施，其位于智利的Los Bronces铜矿将继续停产15个工作日。\n\n此前该矿因安第斯山脉异常融雪导致水控系统超载，发生多次泄漏并污染了圣地亚哥的供水河道。此次危机已引发街头抗议、刑事调查及公司股价大跌，其首席执行官已赴智利接受检方问询。在英美资源推进与泰克资源（Teck Resources）合并，以及计划与智利国家铜业公司（Codelco）整合Los Bronces和Andina铜矿（预计2030年起每年增产12万吨）的关键节点，此次停产带来了不确定性。\n\n——\n本消息由 ✨✨✨✨✨赞助\n全球领先USDT娱乐平台\n真人｜电子｜彩票｜体育｜捕鱼\n✨官方频道 ：@JUFU\n✨官方飞投 ：@TG3V\n✨官方客服 ：@KF3V\n✨官方网址 ： 3V.COM",
+          "time": "2026-12-24T23:30:07+08:00",
+          "title": "英美资源：智利铜矿将再停产15天",
+          "type": "telegram"
+        },
+        {
+          "category": "国际",
+          "day": "2026-12-24",
+          "hot": false,
+          "hour": "2026-12-24 23:00",
+          "id": "2cc15b945635520382e6",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/498615",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "土耳其国防部发言人24日表示，已启动放弃俄制S-400防空系统的进程。\n\n土耳其国防部发言人泽基·阿克蒂尔克在当天举行的例行记者会上表示，在S-400防空系统移交程序完成后，将为美国解除对土相关制裁、消除土耳其采购F-35战斗机的法律障碍创造有利条件。",
+          "text": "土耳其国防部发言人24日表示，已启动放弃俄制S-400防空系统的进程。\n\n土耳其国防部发言人泽基·阿克蒂尔克在当天举行的例行记者会上表示，在S-400防空系统移交程序完成后，将为美国解除对土相关制裁、消除土耳其采购F-35战斗机的法律障碍创造有利条件。",
+          "time": "2026-12-24T23:20:08+08:00",
+          "title": "土耳其启动进程：放弃俄制S-400防空系统",
+          "type": "telegram"
+        },
+        {
+          "category": "其他",
+          "day": "2026-12-24",
+          "hot": false,
+          "hour": "2026-12-24 23:00",
+          "id": "4db14238d156cf608cba",
+          "image": "",
+          "link": "https://t.me/FinanceNewsDaily/498614",
+          "source": "FinanceNewsDaily",
+          "source_name": "华尔街见闻·财经时讯",
+          "summary": "伦敦金属交易所（LME）：已决定将铝的现货溢价上限（Backwardation Cap）及递延交割机制进一步下调50%",
+          "text": "伦敦金属交易所（LME）：已决定将铝的现货溢价上限（Backwardation Cap）及递延交割机制进一步下调50%",
+          "time": "2026-12-24T23:05:09+08:00",
+          "title": "伦敦金属交易所（LME）：已决定将铝的现货溢价上限（Backwardation Cap）及递延交割机制进一步下调50%",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-24",
@@ -94004,10 +94068,10 @@
         }
       ],
       "name": "华尔街见闻·财经时讯",
-      "seven_day_count": 590,
+      "seven_day_count": 563,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 115,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/FinanceNewsDaily"
     },
@@ -106529,17 +106593,33 @@
         }
       ],
       "name": "每日消费电子观察",
-      "seven_day_count": 72,
+      "seven_day_count": 55,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 6,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/CE_Observe"
     },
     {
       "id": "freechinese",
-      "last_update": "2026-12-24T22:07:08+08:00",
+      "last_update": "2026-12-24T23:33:35+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-24",
+          "hot": false,
+          "hour": "2026-12-24 23:00",
+          "id": "44a5afd8b230089a3388",
+          "image": "media/freechinese/114105_1.jpg",
+          "link": "https://t.me/freechinese/114105",
+          "source": "freechinese",
+          "source_name": "FREE 中文",
+          "summary": "英国为了让穷人也能过好圣诞节，超市大打折",
+          "text": "英国为了让穷人也能过好圣诞节，超市大打折",
+          "time": "2026-12-24T23:33:35+08:00",
+          "title": "英国为了让穷人也能过好圣诞节，超市大打折",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-24",
@@ -109122,7 +109202,7 @@
           "hot": false,
           "hour": "2026-12-10 23:00",
           "id": "37f3b4207fe72cbfa05e",
-          "image": "media/freechinese/113894_1.webp",
+          "image": "",
           "link": "https://t.me/freechinese/113894",
           "source": "freechinese",
           "source_name": "FREE 中文",
@@ -126654,10 +126734,10 @@
         }
       ],
       "name": "FREE 中文",
-      "seven_day_count": 76,
+      "seven_day_count": 64,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 11,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/freechinese"
     },
@@ -129867,17 +129947,33 @@
         }
       ],
       "name": "Time经济观察",
-      "seven_day_count": 18,
+      "seven_day_count": 13,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 4,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/TimeHorizonX"
     },
     {
       "id": "pelosi3",
-      "last_update": "2026-12-24T19:21:25+08:00",
+      "last_update": "2026-12-24T23:23:59+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-24",
+          "hot": false,
+          "hour": "2026-12-24 23:00",
+          "id": "be9816d45060cf15c15c",
+          "image": "",
+          "link": "https://t.me/pelosi3/31071",
+          "source": "pelosi3",
+          "source_name": "敏感经济信息分享",
+          "summary": "据华尔街日报援引消息人士报道，美国国务卿鲁比奥敦促美国总统特朗普在对古巴问题上保持耐心，采取“长期博弈”的策略",
+          "text": "据华尔街日报援引消息人士报道，美国国务卿鲁比奥敦促美国总统特朗普在对古巴问题上保持耐心，采取“长期博弈”的策略",
+          "time": "2026-12-24T23:23:59+08:00",
+          "title": "据华尔街日报援引消息人士报道，美国国务卿鲁比奥敦促美国总统特朗普在对古巴问题上保持耐心，采取“长期博弈”的策略",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-24",
@@ -138217,7 +138313,7 @@
         {
           "category": "其他",
           "day": "2026-11-25",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-25 08:00",
           "id": "896d9a57462ceec19962",
           "image": "",
@@ -149992,10 +150088,10 @@
         }
       ],
       "name": "敏感经济信息分享",
-      "seven_day_count": 118,
+      "seven_day_count": 100,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 18,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/pelosi3"
     },
@@ -161890,10 +161986,10 @@
         }
       ],
       "name": "看新闻 学英语 双语新闻",
-      "seven_day_count": 30,
+      "seven_day_count": 25,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 6,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/shuangyunews_rss"
     },
@@ -161920,7 +162016,7 @@
         {
           "category": "其他",
           "day": "2026-11-24",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-24 23:00",
           "id": "bc255a98de1048a66a28",
           "image": "",
@@ -187196,10 +187292,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 137,
+      "seven_day_count": 116,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 20,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -190838,7 +190934,7 @@
         }
       ],
       "name": "Newlearnerの自留地",
-      "seven_day_count": 7,
+      "seven_day_count": 3,
       "stale_hours": 24.0,
       "status": "stale",
       "today_count": 0,
@@ -193683,17 +193779,33 @@
         }
       ],
       "name": "严选君综合福利社",
-      "seven_day_count": 18,
+      "seven_day_count": 14,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/yxzbp"
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-24T21:15:01+08:00",
+      "last_update": "2026-12-24T23:53:02+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-24",
+          "hot": false,
+          "hour": "2026-12-24 23:00",
+          "id": "a879dd99615edc0b4606",
+          "image": "media/OneMillion_AI/6922_1.jpg",
+          "link": "https://t.me/OneMillion_AI/6922",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "韩国出版协会 12 月 23 日发布摸底调查，121 家受访韩国出版社中，28 家（23.1%）近三年收到过陌生买家的批量买书单，专业与学术类出版社高达 55.6%。这些订单不挑畅销书，只要求覆盖尽可能多书目、每种只买 1 本，且大多隐瞒身份和用途。\n\n韩国连锁书店教保文库今年以来收到约 10 家美英企业询盘，最高求购 10 万种书目，与两家在线书店 Aladin 和 Yes24 一样因对方拒说用途而拒售。但收到大单的 28 家出版社仍有 78.6% 出了货，部分单子由大型批发商直接下达。一家开业超 50 年的出版社社长说，不供货就可能被批发商标成缺货，很难拒绝。\n\n韩国最大图书批发商 Woongjin Booxen 10 月刚因瞒着出版社供书 Anthropic 公开道歉，近期又找中小出版社签新的 AI 训练供书合同。母公司熊津集团回复《韩国先驱报》称，这次已提前告知用途，合作方表示买家是海外学术机构，但拒绝透露名称及是否涉及 AI 公司。\n\n韩国出版协会与韩国出版学会 12 月 21 日发联合声明指出，新合同实际也涵盖海外企业，却禁止出版社披露甚至追查最终买家是谁，要求它先交代清楚",
+          "text": "韩国出版协会 12 月 23 日发布摸底调查，121 家受访韩国出版社中，28 家（23.1%）近三年收到过陌生买家的批量买书单，专业与学术类出版社高达 55.6%。这些订单不挑畅销书，只要求覆盖尽可能多书目、每种只买 1 本，且大多隐瞒身份和用途。\n\n韩国连锁书店教保文库今年以来收到约 10 家美英企业询盘，最高求购 10 万种书目，与两家在线书店 Aladin 和 Yes24 一样因对方拒说用途而拒售。但收到大单的 28 家出版社仍有 78.6% 出了货，部分单子由大型批发商直接下达。一家开业超 50 年的出版社社长说，不供货就可能被批发商标成缺货，很难拒绝。\n\n韩国最大图书批发商 Woongjin Booxen 10 月刚因瞒着出版社供书 Anthropic 公开道歉，近期又找中小出版社签新的 AI 训练供书合同。母公司熊津集团回复《韩国先驱报》称，这次已提前告知用途，合作方表示买家是海外学术机构，但拒绝透露名称及是否涉及 AI 公司。\n\n韩国出版协会与韩国出版学会 12 月 21 日发联合声明指出，新合同实际也涵盖海外企业，却禁止出版社披露甚至追查最终买家是谁，要求它先交代清楚使用者与具体用途。\n\n出版界如此警惕，源于《韩国中央日报》10 月披露的 Anthropic 东亚扫书链。它在韩国、日本和中国台湾通过美国二手书商 Better World Books 挂名采购，运抵美国后由外包商切脊扫描并销毁原书，航运记录保守统计共 31 批、约 851 吨。\n\n其中中国台湾图书发行商联合发行占 563.1 吨，韩国 Woongjin Booxen 占 165.7 吨（约 41.4 万册），日本图书发行商日贩旗下子公司占 122.2 吨。Anthropic 2024 年底内部会议还提到「来自中国大陆的简体中文书」，《韩国中央日报》推测其可能借道中国台湾间接采购。\n\nAI 公司跨海拆纸书，一方面是老书印在 AI 生成内容充斥网络之前，语料更干净。另一方面，美国法官去年 6 月在 Anthropic 版权案中裁定，合法买纸书内部扫描训练算合理使用，能绕开盗版诉讼风险。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-24T23:53:02+08:00",
+          "title": "Anthropic东亚扫书约851吨后，韩国23.1%受访出版社遇「每种只买1本」神秘大单",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-24",
@@ -213952,10 +214064,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 164,
+      "seven_day_count": 140,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 25,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
@@ -217117,10 +217229,10 @@
         }
       ],
       "name": "Reorx’s Forge",
-      "seven_day_count": 28,
+      "seven_day_count": 25,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 8,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/reorx_share"
     },
