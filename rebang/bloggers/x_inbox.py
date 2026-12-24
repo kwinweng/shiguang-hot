@@ -12,7 +12,7 @@ from unicodedata import category
 from urllib.parse import urlsplit
 
 from . import X_STALE_HOURS
-from .common import iso, parse_time, source_id
+from .common import _CJK, iso, parse_time, source_id
 from .x import _TCO, _avatar, display_post_text, normalize_post_text, x_posts
 
 MAX_BYTES = 5 * 1024 * 1024
@@ -23,8 +23,11 @@ POST_ID = re.compile(r'[0-9]{1,20}')
 UTC_ISO = re.compile(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,6})?(?:Z|\+00:00)')
 HANDLE = re.compile(r'[A-Za-z0-9_]{1,15}')
 SHORT_LINK = re.compile(r'https://t\.co/[A-Za-z0-9]+')
+_LEADING_MENTIONS = re.compile(r'^(?:@[A-Za-z0-9_]+(?:\s+|$))+')
+_TRAILING_TCO = re.compile(r'(?:\s*https://t\.co/[A-Za-z0-9]+)+\s*$')
 METRICS = ('reply', 'repost', 'like')
 REPLY_CHARS = 280
+SHORT_OTHER_REPLY_EFF_LEN = 120
 
 
 # Unicode default-ignorable ranges outside General_Category=Format. These
@@ -444,6 +447,18 @@ def _packages(path, now, handles):
         os.close(directory)
 
 
+def _is_short_other_reply(handle, text, has_media_or_quote, reply_to):
+    """True when a post is a pure short reply to another account (demoted to priority=0)."""
+    if has_media_or_quote or not isinstance(handle, str) or not handle or not isinstance(reply_to, dict):
+        return False
+    target = reply_to.get('handle')
+    if not isinstance(target, str) or not target or target.lower() == handle.lower():
+        return False
+    clean = _TRAILING_TCO.sub('', _LEADING_MENTIONS.sub('', (text or '').strip())).strip()
+    eff_len = len(clean) + len(_CJK.findall(clean))
+    return eff_len <= SHORT_OTHER_REPLY_EFF_LEN
+
+
 @dataclass(frozen=True)
 class _Candidate:
     handle: str
@@ -453,9 +468,10 @@ class _Candidate:
     text: str = ''
     images: tuple = ()
     extras: dict | None = None
+    priority: int = 1
 
     def order_key(self, pid):
-        return self.published, pid
+        return self.priority, self.published, pid
 
 
 def _index_cache(cached, handles):
@@ -470,16 +486,18 @@ def _index_cache(cached, handles):
             continue
         blogger = item.get('blogger') or {}
         body = item.get('body') or item.get('summary') or ''
-        display = _eligible_body(body, bool(item.get('image') or blogger.get('media') or blogger.get('quote')))
+        has_media_or_quote = bool(item.get('image') or blogger.get('media') or blogger.get('quote'))
+        display = _eligible_body(body, has_media_or_quote)
         if display is None:
             continue
         if not display:
             item = dict(item, body='', summary='')
         version = parse_time(item.get('x_package_at'))
+        priority = 0 if _is_short_other_reply(handle, display, has_media_or_quote, blogger.get('reply_to')) else 1
         previous = result.get(pid)
         # Break ties deterministically if migrating an already-duplicated snapshot.
         if previous is None or (version or floor, handle) > (previous.version or floor, previous.handle):
-            result[pid] = _Candidate(handle, published, version, card=item)
+            result[pid] = _Candidate(handle, published, version, card=item, priority=priority)
     return result
 
 
@@ -517,7 +535,13 @@ def read_inbox(path, platform, now, fetched_at, limit, cached):
                 candidate = remaining_cache.pop(pid, None)
                 if (candidate is None or candidate.version is None or candidate.version < made
                         or (candidate.version == made and not candidate.card.get('x_published_at'))):
-                    candidate = _Candidate(handle, published, made, text=text, images=tuple(images), extras=extras)
+                    has_media_or_quote = bool(images or extras.get('media') or extras.get('quote'))
+                    priority = 0 if _is_short_other_reply(
+                        handle, text, has_media_or_quote, extras.get('reply_to'),
+                    ) else 1
+                    candidate = _Candidate(
+                        handle, published, made, text=text, images=tuple(images), extras=extras, priority=priority,
+                    )
                 winners[candidate.handle].append((pid, candidate))
             keep_top()
         del rows
