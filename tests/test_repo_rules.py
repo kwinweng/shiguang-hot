@@ -164,6 +164,8 @@ class RepoRulesRejectionTests(unittest.TestCase):
             '<plist version="1.0"><dict>'
             '<key>Stage</key><string>/Users/kwin/projects/shiguang-news-publish/x-inbox-stage</string>'
             '<key>LocalSub</key><string>/Users/kwin/volumes/local-cache</string>'
+            '<key>ParenSub</key><string>/Users/kwin/archive(2026)/volumes/local-cache</string>'
+            '<key>BracketSub</key><string>/Users/kwin/dir[1]/Volumes/stage</string>'
             '<key>DataUser</key><string>/System/Volumes/Data/Users/kwin/projects/shiguang-news-publish/x-inbox-stage</string>'
             '</dict></plist>\n'
         )
@@ -172,6 +174,8 @@ class RepoRulesRejectionTests(unittest.TestCase):
             '# NEVER access /Volumes/kwin_SSD or /Volumes/资料盘 or /volumes/ext\n'
             'STAGE=/Users/kwin/projects/shiguang-news-publish/x-inbox-stage\n'
             'LOCAL=/Users/kwin/volumes/local-cache\n'
+            'PAREN="/Users/kwin/archive(2026)/volumes/local-cache"\n'
+            'BRACKET="/Users/kwin/dir[1]/Volumes/stage"\n'
             'DATA_USER=/System/Volumes/Data/Users/kwin/projects/shiguang-news-publish/x-inbox-stage\n'
             'echo ok # avoid /Volumes/kwin_SSD\n'
         )
@@ -179,6 +183,8 @@ class RepoRulesRejectionTests(unittest.TestCase):
             '# NEVER access /Volumes/kwin_SSD or /Volumes/资料盘 or /volumes/ext\n'
             "STAGE = '/Users/kwin/projects/shiguang-news-publish/x-inbox-stage'\n"
             "LOCAL = '/Users/kwin/volumes/local-cache'\n"
+            "PAREN = '/Users/kwin/archive(2026)/volumes/local-cache'\n"
+            "BRACKET = '/Users/kwin/dir[1]/Volumes/stage'\n"
             "DATA_USER = '/System/Volumes/Data/Users/kwin/projects/shiguang-news-publish/x-inbox-stage'\n"
         )
         for rel in linter.PUBLISH_INTERNAL_DISK_ENTRIES:
@@ -200,6 +206,11 @@ class RepoRulesRejectionTests(unittest.TestCase):
         bad_paths = (
             '/Volumes/kwin_SSD/Development/shiguang-data/x-inbox',
             '/Volumes/资料盘/x-inbox',
+            '/Volumes/资料盘 (1)/x-inbox',
+            '/Volumes/(Backup)/x-inbox',
+            '/Volumes/My SSD/x-inbox',
+            '/Volumes/disk,1/x-inbox',
+            '/Volumes/*disk/x-inbox',
             '/volumes/kwin_SSD/x-inbox',
             '//Volumes/kwin_SSD/x-inbox',
             '/System/Volumes/Data/Volumes/kwin_SSD/x-inbox',

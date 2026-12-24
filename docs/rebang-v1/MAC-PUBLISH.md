@@ -231,47 +231,70 @@ TARGET=<获批的 40 位合并提交 SHA>
 
 1. **切换前联动备份（带 SHA-256 校验）**：
 
-   ```sh
-   BASE=/Users/kwin/projects/shiguang-news-publish
-   OLD_SHA=$(cat "$BASE/release-selection/code-sha")
-   PULL_LIVE="$BASE/x-inbox-pull.sh"
-   PULL_BAK="$BASE/x-inbox-pull.sh.bak.${OLD_SHA}"
-   install -m 0755 "$PULL_LIVE" "$PULL_BAK"
-   ORIG_SUM=$(shasum -a 256 "$PULL_LIVE" | awk '{print $1}')
-   BAK_SUM=$(shasum -a 256 "$PULL_BAK" | awk '{print $1}')
-   [ "$ORIG_SUM" = "$BAK_SUM" ] || { echo "BACKUP_SHA_MISMATCH"; exit 1; }
-   printf '%s  %s\n' "$ORIG_SUM" "$PULL_BAK" > "${PULL_BAK}.sha256"
-   echo "PULL_BACKUP_OK OLD_SHA=$OLD_SHA OLD_PULL_SHA256=$ORIG_SUM"
+   ```bash
+   (
+     set -euo pipefail
+     BASE="${BASE:-/Users/kwin/projects/shiguang-news-publish}"
+     OLD_SHA=$(cat "$BASE/release-selection/code-sha")
+     PULL_LIVE="$BASE/x-inbox-pull.sh"
+     PULL_BAK="$BASE/x-inbox-pull.sh.bak.${OLD_SHA}"
+     install -m 0755 "$PULL_LIVE" "$PULL_BAK"
+     ORIG_SUM=$(shasum -a 256 "$PULL_LIVE" | awk '{print $1}')
+     BAK_SUM=$(shasum -a 256 "$PULL_BAK" | awk '{print $1}')
+     [ "$ORIG_SUM" = "$BAK_SUM" ] || { echo "BACKUP_SHA_MISMATCH" >&2; exit 1; }
+     printf '%s  %s\n' "$ORIG_SUM" "$PULL_BAK" > "${PULL_BAK}.sha256"
+     echo "PULL_BACKUP_OK OLD_SHA=$OLD_SHA OLD_PULL_SHA256=$ORIG_SUM"
+   )
    ```
 
 2. **先切 `code-sha`，成功后再原子替换 `x-inbox-pull.sh` 并自检**：
    - 先执行上文第 3 步 `/usr/bin/python3 -I "$SWITCH" switch "$TARGET"`。若退出码非 0，停止，不要替换 `x-inbox-pull.sh`（两脚仍保持旧版配对）。
-   - `SWITCH_OK` 后，用同目录临时文件 + `mv` 原子替换 `x-inbox-pull.sh`，核对 SHA-256 与 `checkout/tools/x_inbox_pull.sh` 一致，并执行 `--check-only` 只读预检（不联网、不写文件）：
+   - `SWITCH_OK` 后，在严格 `set -euo pipefail` 子 shell 中先对同目录临时副本做语法与 `--check-only` 预检（`0777`/软链/缺 key 等异常立即非 0 中止且不动现网脚本、绝不打印 `PULL_SWITCH_OK`），全部通过后再 `mv -f` 原子替换并复核 SHA-256 与 `--check-only`：
 
-   ```sh
-   NEW_SRC="$BASE/checkout/tools/x_inbox_pull.sh"
-   NEW_SUM=$(shasum -a 256 "$NEW_SRC" | awk '{print $1}')
-   TMP_PULL="$BASE/.x-inbox-pull.sh.new.$$"
-   install -m 0755 "$NEW_SRC" "$TMP_PULL" && mv -f "$TMP_PULL" "$PULL_LIVE"
-   LIVE_SUM=$(shasum -a 256 "$PULL_LIVE" | awk '{print $1}')
-   [ "$LIVE_SUM" = "$NEW_SUM" ] || { echo "INSTALL_SHA_MISMATCH"; exit 1; }
-   /bin/sh -n "$PULL_LIVE" && /bin/sh "$PULL_LIVE" --check-only
-   echo "PULL_SWITCH_OK NEW_PULL_SHA256=$LIVE_SUM"
+   ```bash
+   (
+     set -euo pipefail
+     BASE="${BASE:-/Users/kwin/projects/shiguang-news-publish}"
+     PULL_LIVE="${PULL_LIVE:-$BASE/x-inbox-pull.sh}"
+     NEW_SRC="${NEW_SRC:-$BASE/checkout/tools/x_inbox_pull.sh}"
+     NEW_SUM=$(shasum -a 256 "$NEW_SRC" | awk '{print $1}')
+     TMP_PULL="$BASE/.x-inbox-pull.sh.new.$$"
+     trap 'rm -f "$TMP_PULL"' EXIT
+     install -m 0755 "$NEW_SRC" "$TMP_PULL"
+     /bin/sh -n "$TMP_PULL"
+     /bin/sh "$TMP_PULL" --check-only
+     mv -f "$TMP_PULL" "$PULL_LIVE"
+     LIVE_SUM=$(shasum -a 256 "$PULL_LIVE" | awk '{print $1}')
+     [ "$LIVE_SUM" = "$NEW_SUM" ] || { echo "INSTALL_SHA_MISMATCH" >&2; exit 1; }
+     /bin/sh -n "$PULL_LIVE"
+     /bin/sh "$PULL_LIVE" --check-only
+     echo "PULL_SWITCH_OK NEW_PULL_SHA256=$LIVE_SUM"
+   )
    ```
 
    - 若替换或 `--check-only` 失败，立即执行下方「联动回退」（先恢复旧 `x-inbox-pull.sh`，再把 `code-sha` 退回 `OLD_SHA`）。
 
-3. **失败联动回退（先恢复旧 `x-inbox-pull.sh`，再退 `code-sha`）**：
-   - 先核对备份文件 SHA-256 并原子恢复 `x-inbox-pull.sh`，再执行 `/usr/bin/python3 -I "$SWITCH" rollback "$OLD_SHA"`：
+3. **失败联动回退（先验备份 SHA-256 再原子恢复旧 `x-inbox-pull.sh`，再退 `code-sha`）**：
+   - 在严格 `set -euo pipefail` 子 shell 中先执行 `shasum -a 256 -c "${PULL_BAK}.sha256"`；若备份损坏立即中止，绝不覆盖现网 `x-inbox-pull.sh`。恢复与复核均通过后，再执行 `rollback "$OLD_SHA"`：
 
-   ```sh
-   shasum -a 256 -c "${PULL_BAK}.sha256"
-   TMP_RESTORE="$BASE/.x-inbox-pull.sh.restore.$$"
-   install -m 0755 "$PULL_BAK" "$TMP_RESTORE" && mv -f "$TMP_RESTORE" "$PULL_LIVE"
-   RESTORE_SUM=$(shasum -a 256 "$PULL_LIVE" | awk '{print $1}')
-   [ "$RESTORE_SUM" = "$(awk '{print $1}' "${PULL_BAK}.sha256")" ] || { echo "RESTORE_SHA_MISMATCH"; exit 1; }
-   /usr/bin/python3 -I "$SWITCH" rollback "$OLD_SHA"; rc=$?
-   echo "ROLLBACK_RC=$rc"
+   ```bash
+   (
+     set -euo pipefail
+     BASE="${BASE:-/Users/kwin/projects/shiguang-news-publish}"
+     PULL_LIVE="${PULL_LIVE:-$BASE/x-inbox-pull.sh}"
+     PULL_BAK="${PULL_BAK:-$BASE/x-inbox-pull.sh.bak.${OLD_SHA}}"
+     shasum -a 256 -c "${PULL_BAK}.sha256"
+     EXPECTED_SUM=$(awk '{print $1}' "${PULL_BAK}.sha256")
+     TMP_RESTORE="$BASE/.x-inbox-pull.sh.restore.$$"
+     trap 'rm -f "$TMP_RESTORE"' EXIT
+     install -m 0755 "$PULL_BAK" "$TMP_RESTORE"
+     TMP_SUM=$(shasum -a 256 "$TMP_RESTORE" | awk '{print $1}')
+     [ "$TMP_SUM" = "$EXPECTED_SUM" ] || { echo "RESTORE_TMP_SHA_MISMATCH" >&2; exit 1; }
+     mv -f "$TMP_RESTORE" "$PULL_LIVE"
+     LIVE_SUM=$(shasum -a 256 "$PULL_LIVE" | awk '{print $1}')
+     [ "$LIVE_SUM" = "$EXPECTED_SUM" ] || { echo "RESTORE_SHA_MISMATCH" >&2; exit 1; }
+     echo "PULL_RESTORE_OK OLD_PULL_SHA256=$LIVE_SUM"
+   ) && { /usr/bin/python3 -I "$SWITCH" rollback "$OLD_SHA"; rc=$?; echo "ROLLBACK_RC=$rc"; }
    ```
 
    - 若 `rollback` 返回非 0（如窗口内锁冲突 75 或 `FREEZE` 3）且 `code-sha` 仍停在 `TARGET`：不要留「新版发布器 + 旧版拉取脚本」半回退状态，按实际 `code-sha` 重新对齐 `x-inbox-pull.sh`（若 `FREEZE` 则保留现场直报阿欢）。
@@ -287,18 +310,50 @@ TARGET=<获批的 40 位合并提交 SHA>
    ```
 
    通过条件：`last exit code = 0`、`x-inbox-pull.log` 出现本小时 `x-inbox-pull ok: staged=...`、`err.log` 无新增错误或 `Operation not permitted`、最新整点 `x-posts-*.json` 已落盘内置盘 `x-inbox-stage/`。
-   - **`:05` 发布与公网 X 新鲜度核验**（紧随其后的 `:05` 跑完且 `:40` 前后公网同步后）：先跑下文「上线只读健康检查」全部断言，再核对公网 X 源状态与时间戳已推进至本次 `:55` 之后的最新包：
+   - **`:05` 发布与公网 X 新鲜度核验**（紧随其后的 `:05` 跑完且 `:40` 前后公网同步后）：先跑下文「上线只读健康检查」全部断言，再执行以下严格核验——同时断言内置盘 `x-inbox-stage/` 存在窗口内最新包（缺包或超窗即报错）、公网 `health.json` 的 `x` 源 `status == "ok"` 且 `last_ok_at >= pkg_ts`（接受正常 `03:50Z` 包在 `04:05Z` 发布轮中 `last_ok_at == pkg_ts` 的相等情况）：
 
-   ```sh
-   curl -fsS https://news.kwinweng.com/data/health.json | /usr/bin/python3 -c '
-   import json, sys
-   data = json.load(sys.stdin)
-   x = [s for s in data.get("sources", []) if s.get("id") == "x"]
-   print(json.dumps(x, ensure_ascii=False))
-   '
+   ```bash
+   (
+     set -euo pipefail
+     BASE="${BASE:-/Users/kwin/projects/shiguang-news-publish}"
+     STAGE_DIR="${STAGE_DIR:-$BASE/x-inbox-stage}"
+     HEALTH_URL="${HEALTH_URL:-https://news.kwinweng.com/data/health.json}"
+     MAX_PKG_AGE_SEC="${MAX_PKG_AGE_SEC:-7200}"
+     curl -fsS "$HEALTH_URL" | /usr/bin/python3 -I -c '
+   import datetime as dt, json, pathlib, re, sys
+
+   stage = pathlib.Path(sys.argv[1])
+   max_age = int(sys.argv[2])
+   pkg_re = re.compile(r"^x-posts-[0-9]{8}T[0-9]{2}00Z\.json$")
+   pkgs = sorted(p for p in stage.iterdir() if p.is_file() and not p.is_symlink() and pkg_re.fullmatch(p.name))
+   if not pkgs:
+       sys.exit(f"FRESHNESS_FAIL: no x-posts-*.json package in {stage}")
+   latest = pkgs[-1]
+   pkg_data = json.loads(latest.read_text(encoding="utf-8"))
+   pkg_ts = dt.datetime.fromisoformat(pkg_data["generated_at"].replace("Z", "+00:00"))
+
+   health = json.load(sys.stdin)
+   now_ts = dt.datetime.fromisoformat(health["generated_at"].replace("Z", "+00:00"))
+   if (now_ts - pkg_ts).total_seconds() > max_age:
+       sys.exit(f"FRESHNESS_FAIL: latest package {latest.name} ({pkg_ts.isoformat()}) older than {max_age}s vs {now_ts.isoformat()}")
+   if pkg_ts > now_ts + dt.timedelta(minutes=5):
+       sys.exit(f"FRESHNESS_FAIL: latest package {latest.name} ({pkg_ts.isoformat()}) ahead of health generated_at ({now_ts.isoformat()})")
+
+   x_rows = [s for s in health.get("sources", []) if s.get("id") == "x"]
+   if len(x_rows) != 1:
+       sys.exit(f"FRESHNESS_FAIL: expected 1 x source row, got {len(x_rows)}")
+   x = x_rows[0]
+   if x.get("status") != "ok" or not x.get("last_ok_at"):
+       sys.exit(f"FRESHNESS_FAIL: x source unhealthy: {json.dumps(x, ensure_ascii=False)}")
+   last_ok = dt.datetime.fromisoformat(x["last_ok_at"].replace("Z", "+00:00"))
+   if last_ok < pkg_ts:
+       sys.exit(f"FRESHNESS_FAIL: x last_ok_at ({last_ok.isoformat()}) < latest pkg ({pkg_ts.isoformat()})")
+   print(f"X_FRESHNESS_OK pkg={latest.name} pkg_ts={pkg_ts.isoformat()} last_ok_at={last_ok.isoformat()}")
+   ' "$STAGE_DIR" "$MAX_PKG_AGE_SEC"
+   )
    ```
 
-   通过条件：`status` 为 `ok`（非 `stale`/`error`/`x_inbox_invalid`），最新时间晚于 `:55` 新包生成时间；若异常立即按上文第 3 步做联动回退并汇报。
+   通过条件：输出 `X_FRESHNESS_OK ...` 且退出码为 0；若异常立即按上文第 3 步做联动回退并汇报。
 
 ## 回退
 

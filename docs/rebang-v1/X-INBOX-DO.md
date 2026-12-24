@@ -43,7 +43,7 @@ ssh -i <key> xinbox@159.65.11.18 "x-posts-YYYYMMDDTHH00Z.json <sha256>" < 文件
 ## 拉取
 
 1. `rsync -rt --ignore-existing` 从 DO 拉到内置盘 `x-inbox-stage/`，只收 `x-posts-*.json`，排除点文件和子目录。stage 留 40 天（DO 留 30 天），不会重复下载，`:05` 发布器直接从此目录读取（净增 0 B）。
-2. 在 `rsync` 与 40 天清理前均执行内置盘强校验：规范化路径后大小写不敏感拦截 `/volumes` 及 `/system/volumes/data/volumes`（含多斜杠与 `..`），逐级检查从 `$HOME` 到 `$STAGE` 每一级目录均非软链、与 `$HOME` 同设备（`st_dev` 一致）、属主合规且非组/他写（`mode & 0o022 == 0`，严格放行生产默认 `0755`）；清理使用 `find -P "$STAGE" -xdev`，确保绝不触碰或误删外置盘文件。
+2. 在 `rsync` 前与 40 天清理均执行内置盘强校验：规范化路径后大小写不敏感拦截 `/volumes` 及 `/system/volumes/data/volumes`（含多斜杠与 `..`），复用 `rebang/private_file.py` 逐级 `openat(O_NOFOLLOW|O_DIRECTORY)` 校验从 `$HOME` 到 `$STAGE` 每一级目录均非软链、与 `$HOME` 同设备（`st_dev` 一致）、属主合规且非组/他写（`mode & 0o022 == 0`，严格放行生产默认 `0755`）；40 天清理与计数完全基于已打开的单一 `dir_fd`（`os.listdir(dir_fd)` + `os.stat(..., dir_fd=dir_fd, follow_symlinks=False)` + `os.unlink(..., dir_fd=dir_fd)`），不使用基于路径的 `find`，彻底消除 TOCTOU 窗口、绝不误删外置盘文件。
 3. 默认 launchd 调度不传 `--dest`，不调用 `x_inbox_copy.py`，不访问任何 `/Volumes` 外置盘路径。仅在人工显式传 `--dest DIR` 时，才调用 `x_inbox_copy.py` 将 `x-inbox-stage/` 中缺失的包原子补拷到目标目录（先写点开头临时文件，再 `link()` 成正式名，不覆盖、不删目标文件；保留原 mtime，权限 `0644`），不影响 `:05` 发布主链路；支持 `--check-only` 只读预检（不联网、不写文件）。
 
 日志：`~/projects/shiguang-news-publish/log/x-inbox-pull{,.err}.log`，失败不报警，`:05` 发布不依赖它。

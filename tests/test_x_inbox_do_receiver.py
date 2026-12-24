@@ -1,11 +1,14 @@
 """Offline tests for the DO X-inbox drop box (receiver, setup script, mini pull)."""
 import hashlib
+import json
 import os
 import plistlib
 import re
+import shutil
 import stat
 import subprocess
 import sys
+import textwrap
 from pathlib import Path
 
 import pytest
@@ -422,7 +425,225 @@ def test_pull_defaults_to_internal_stage_without_external_volume():
     assert 'STAGE=${X_INBOX_PULL_STAGE:-$BASE/x-inbox-stage}' in text
     assert '"$REMOTE:./" "$STAGE/"' in text
     assert 'PYTHON=${X_INBOX_PULL_PYTHON:-$BASE/venv/bin/python3}' in text
-    assert 'find -P "$STAGE" -xdev -maxdepth 1' in text and 'find "$DEST"' not in text
+    assert 'find ' not in text  # path-based find completely eliminated (no TOCTOU window)
+    assert 'open_verified_dir' in text and 'prune_verified_stage' in text
+
+
+def test_private_file_is_python39_compatible():
+    import ast
+    src = (ROOT / 'rebang' / 'private_file.py').read_text(encoding='utf-8')
+    ast.parse(src, feature_version=(3, 9))
+
+
+def test_prune_verified_stage_dir_fd_immune_to_toctou_parent_symlink_swap(tmp_path):
+    from rebang import private_file
+
+    base = tmp_path.resolve()
+    home = base / 'home'
+    stage = home / 'projects' / 'shiguang-news-publish' / 'x-inbox-stage'
+    stage.mkdir(parents=True, mode=0o755)
+    for p in (home, home / 'projects', home / 'projects' / 'shiguang-news-publish', stage):
+        p.chmod(0o755)
+
+    now = 1_800_000_000.0
+    age_43d = now - 43 * 86400
+    age_1h = now - 3600
+
+    # Internal stage files: one 43d old regular file, one fresh file, one symlink, one non-package.
+    old_internal = stage / 'x-posts-20261001T0000Z.json'
+    fresh_internal = stage / 'x-posts-20261224T1200Z.json'
+    note_file = stage / 'notes.txt'
+    old_internal.write_bytes(BODY)
+    fresh_internal.write_bytes(BODY)
+    note_file.write_bytes(b'keep')
+    os.utime(old_internal, (age_43d, age_43d))
+    os.utime(fresh_internal, (age_1h, age_1h))
+
+    # Simulated external volume with two 43-day-old packages that must NEVER be deleted.
+    ext = base / 'fake-external-ssd'
+    ext_stage = ext / 'shiguang-news-publish' / 'x-inbox-stage'
+    ext_stage.mkdir(parents=True, mode=0o755)
+    ext_old_a = ext_stage / 'x-posts-20261001T0000Z.json'
+    ext_old_b = ext_stage / 'x-posts-20261003T0000Z.json'
+    ext_old_a.write_bytes(BODY)
+    ext_old_b.write_bytes(BODY)
+    os.utime(ext_old_a, (age_43d, age_43d))
+    os.utime(ext_old_b, (age_43d, age_43d))
+
+    symlink_pkg = stage / 'x-posts-20261002T0000Z.json'
+    symlink_pkg.symlink_to(ext_old_b)
+
+    swapped = []
+
+    def swap_parent_after_open(_dir_fd):
+        (home / 'projects').rename(home / 'projects.orig')
+        (home / 'projects').symlink_to(ext)
+        swapped.append(True)
+
+    remaining, deleted = private_file.prune_verified_stage(
+        stage, home=home, max_age_days=40, dry_run=False, now=now, _on_opened=swap_parent_after_open,
+    )
+    assert swapped == [True]
+    assert (remaining, deleted) == (1, 1)
+    assert not (home / 'projects.orig' / 'shiguang-news-publish' / 'x-inbox-stage' / old_internal.name).exists()
+    assert (home / 'projects.orig' / 'shiguang-news-publish' / 'x-inbox-stage' / fresh_internal.name).is_file()
+    assert (home / 'projects.orig' / 'shiguang-news-publish' / 'x-inbox-stage' / symlink_pkg.name).is_symlink()
+    assert (home / 'projects.orig' / 'shiguang-news-publish' / 'x-inbox-stage' / note_file.name).is_file()
+    # Zero external packages deleted despite TOCTOU symlink swap right after open!
+    assert ext_old_a.is_file() and ext_old_b.is_file()
+
+    # Subsequent invocation sees the symlinked parent and refuses outright without touching external disk.
+    with pytest.raises(private_file.PrivateFileError):
+        private_file.prune_verified_stage(stage, home=home, max_age_days=40, dry_run=False, now=now)
+    assert ext_old_a.is_file() and ext_old_b.is_file()
+
+
+def _extract_mac_publish_bash_block(marker: str) -> str:
+    doc = (ROOT / 'docs' / 'rebang-v1' / 'MAC-PUBLISH.md').read_text(encoding='utf-8')
+    blocks = re.findall(r'```bash\n(.*?)\n[ \t]*```', doc, re.DOTALL)
+    matched = [textwrap.dedent(b) for b in blocks if marker in b]
+    assert len(matched) == 1, f'expected exactly 1 bash block containing {marker!r}, got {len(matched)}'
+    return matched[0]
+
+
+def test_mac_publish_runbook_switch_snippet_allows_0755_and_rejects_0777(tmp_path):
+    script = _extract_mac_publish_bash_block('PULL_SWITCH_OK')
+    home = tmp_path.resolve() / 'home'
+    base = home / 'projects' / 'shiguang-news-publish'
+    stage = base / 'x-inbox-stage'
+    checkout_tools = base / 'checkout' / 'tools'
+    checkout_rebang = base / 'checkout' / 'rebang'
+    for d in (home, home / 'projects', base, stage, checkout_tools, checkout_rebang):
+        d.mkdir(parents=True, exist_ok=True)
+        d.chmod(0o755)
+    shutil.copyfile(PULL, checkout_tools / 'x_inbox_pull.sh')
+    shutil.copyfile(ROOT / 'rebang' / 'private_file.py', checkout_rebang / 'private_file.py')
+    live = base / 'x-inbox-pull.sh'
+    old_bytes = b'#!/bin/sh\necho OLD_VERSION\n'
+    live.write_bytes(old_bytes)
+    live.chmod(0o755)
+    key = tmp_path.resolve() / 'dummy.key'
+    key.write_text('dummy\n', encoding='utf-8')
+    env = {
+        'PATH': '/usr/bin:/bin',
+        'HOME': str(home),
+        'BASE': str(base),
+        'X_INBOX_PULL_KEY': str(key),
+    }
+
+    # 0777 stage must fail non-zero, never print PULL_SWITCH_OK, and leave live script untouched.
+    stage.chmod(0o777)
+    try:
+        bad = subprocess.run(['/bin/bash', '-c', script], capture_output=True, text=True, env=env, timeout=30)
+        assert bad.returncode != 0
+        assert 'PULL_SWITCH_OK' not in bad.stdout
+        assert live.read_bytes() == old_bytes
+    finally:
+        stage.chmod(0o755)
+
+    # Production default 0755 stage succeeds and atomically installs the new script.
+    ok = subprocess.run(['/bin/bash', '-c', script], capture_output=True, text=True, env=env, timeout=30)
+    assert ok.returncode == 0, ok.stderr
+    assert 'PULL_SWITCH_OK NEW_PULL_SHA256=' in ok.stdout
+    assert live.read_bytes() == PULL.read_bytes()
+
+
+def test_mac_publish_runbook_rollback_snippet_blocks_corrupt_backup_and_restores_valid(tmp_path):
+    script = _extract_mac_publish_bash_block('PULL_RESTORE_OK')
+    base = tmp_path.resolve() / 'publish-base'
+    base.mkdir(mode=0o755)
+    old_sha = 'a' * 40
+    live = base / 'x-inbox-pull.sh'
+    live_bytes = b'#!/bin/sh\necho LIVE_NEW_SCRIPT\n'
+    live.write_bytes(live_bytes)
+    live.chmod(0o755)
+
+    bak = base / f'x-inbox-pull.sh.bak.{old_sha}'
+    bak_bytes = b'#!/bin/sh\necho OLD_BACKUP_SCRIPT\n'
+    bak.write_bytes(bak_bytes)
+    bak.chmod(0o755)
+    bak_sum = hashlib.sha256(bak_bytes).hexdigest()
+    (base / f'x-inbox-pull.sh.bak.{old_sha}.sha256').write_text(f'{bak_sum}  {bak}\n', encoding='utf-8')
+
+    switch_log = tmp_path.resolve() / 'switch.log'
+    switch_stub = tmp_path.resolve() / 'switch.py'
+    switch_stub.write_text(
+        f'import pathlib, sys\npathlib.Path({str(switch_log)!r}).write_text(" ".join(sys.argv[1:]))\n',
+        encoding='utf-8',
+    )
+    env = {
+        'PATH': '/usr/bin:/bin',
+        'BASE': str(base),
+        'OLD_SHA': old_sha,
+        'SWITCH': str(switch_stub),
+    }
+
+    # Corrupt backup must abort before overwriting live script and never invoke rollback.
+    bak.write_bytes(b'#!/bin/sh\necho CORRUPTED\n')
+    bad = subprocess.run(['/bin/bash', '-c', script], capture_output=True, text=True, env=env, timeout=30)
+    assert bad.returncode != 0
+    assert 'PULL_RESTORE_OK' not in bad.stdout
+    assert live.read_bytes() == live_bytes
+    assert not switch_log.exists()
+
+    # Valid backup passes shasum -c, restores live script, and invokes rollback OLD_SHA.
+    bak.write_bytes(bak_bytes)
+    ok = subprocess.run(['/bin/bash', '-c', script], capture_output=True, text=True, env=env, timeout=30)
+    assert ok.returncode == 0, ok.stderr
+    assert f'PULL_RESTORE_OK OLD_PULL_SHA256={bak_sum}' in ok.stdout
+    assert 'ROLLBACK_RC=0' in ok.stdout
+    assert live.read_bytes() == bak_bytes
+    assert switch_log.read_text(encoding='utf-8') == f'rollback {old_sha}'
+
+
+def test_mac_publish_runbook_freshness_snippet_allows_equal_ts_and_rejects_missing_or_stale(tmp_path):
+    script = _extract_mac_publish_bash_block('X_FRESHNESS_OK')
+    stage = tmp_path.resolve() / 'x-inbox-stage'
+    stage.mkdir(mode=0o755)
+    health_file = tmp_path.resolve() / 'health.json'
+    env = {
+        'PATH': '/usr/bin:/bin',
+        'STAGE_DIR': str(stage),
+        'HEALTH_URL': health_file.as_uri(),
+        'MAX_PKG_AGE_SEC': '7200',
+    }
+
+    def write_health(status='ok', last_ok_at='2026-12-24T11:50:00+08:00', generated_at='2026-12-24T12:05:00+08:00'):
+        health_file.write_text(json.dumps({
+            'generated_at': generated_at,
+            'sources': [{'id': 'x', 'status': status, 'last_ok_at': last_ok_at}],
+        }), encoding='utf-8')
+
+    # 1) Missing package in stage must fail.
+    write_health()
+    missing = subprocess.run(['/bin/bash', '-c', script], capture_output=True, text=True, env=env, timeout=30)
+    assert missing.returncode != 0
+    assert 'no x-posts-*.json package' in missing.stderr
+
+    # 2) Equal timestamp (03:50Z pkg in 04:05Z cycle, last_ok_at == 11:50+08 == 03:50Z) must PASS.
+    pkg = stage / 'x-posts-20261224T0300Z.json'
+    pkg.write_text(json.dumps({'schema_version': 1, 'generated_at': '2026-12-24T03:50:00Z'}), encoding='utf-8')
+    ok = subprocess.run(['/bin/bash', '-c', script], capture_output=True, text=True, env=env, timeout=30)
+    assert ok.returncode == 0, ok.stderr
+    assert 'X_FRESHNESS_OK' in ok.stdout
+
+    # 3) last_ok_at older than latest package must fail.
+    write_health(last_ok_at='2026-12-24T10:50:00+08:00')
+    behind = subprocess.run(['/bin/bash', '-c', script], capture_output=True, text=True, env=env, timeout=30)
+    assert behind.returncode != 0
+    assert 'last_ok_at' in behind.stderr
+
+    # 4) Unhealthy x status must fail.
+    write_health(status='stale')
+    unhealthy = subprocess.run(['/bin/bash', '-c', script], capture_output=True, text=True, env=env, timeout=30)
+    assert unhealthy.returncode != 0
+    assert 'unhealthy' in unhealthy.stderr
+
+    # 5) Out-of-window stale package (>2h older than health generated_at) must fail.
+    write_health(last_ok_at='2026-12-24T11:50:00+08:00', generated_at='2026-12-24T15:05:00+08:00')
+    stale_pkg = subprocess.run(['/bin/bash', '-c', script], capture_output=True, text=True, env=env, timeout=30)
+    assert stale_pkg.returncode != 0
+    assert 'older than' in stale_pkg.stderr
 
 
 def test_pull_never_deletes_or_overwrites_flags():

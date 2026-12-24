@@ -669,7 +669,8 @@ PUBLISH_INTERNAL_DISK_ENTRIES = (
     'deploy/x-inbox-pull.launchd.plist',
 )
 _HARDCODED_EXTERNAL_VOLUME_RE = re.compile(
-    r'(?<![\w.-])(?:/+system/+volumes/+data)?/+volumes/+[^\s\'"`<>|;,)\\*]+',
+    r'(?:(?<=^)|(?<=[\s\'"`=(,:;<>|&\[{]))'
+    r'(?:/+system/+volumes/+data)?/+volumes/+(?!\*(?:$|[|)\s\'"`]))[^\s\'"`<>|;)]+',
     re.IGNORECASE,
 )
 _BARE_EXTERNAL_VOLUME_RE = re.compile(

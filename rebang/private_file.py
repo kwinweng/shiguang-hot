@@ -25,6 +25,7 @@ import re
 import secrets
 import stat
 import sys
+import time
 
 _DIR_FLAGS = os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0) | os.O_NOFOLLOW | getattr(os, 'O_CLOEXEC', 0)
 _FILE_FLAGS = (os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | getattr(os, 'O_CLOEXEC', 0)
@@ -473,3 +474,40 @@ def open_verified_dir(path, *, home=None, internal_only=False, require_exists=Tr
             expected_dev=home_dev,
         )
     return _open_dir_chain(norm, strict_from=None, require_exists=require_exists, allow_root_target=True)
+
+
+def prune_verified_stage(stage_path, *, home=None, max_age_days=40, dry_run=False, now=None, _on_opened=None):
+    """Prune stale regular x-posts-*.json files strictly via a single verified dir_fd (no path re-lookup).
+
+    Opens stage_path through open_verified_dir(internal_only=True) (step-by-step openat with
+    O_NOFOLLOW|O_DIRECTORY, same st_dev as home, owner match, mode & 0o022 == 0, allowing 0755),
+    then enumerates, stats (follow_symlinks=False), and unlinks exclusively relative to dir_fd.
+    Returns (remaining_count, deleted_count).
+    """
+    dir_fd = open_verified_dir(stage_path, home=home, internal_only=True, require_exists=True)
+    try:
+        if _on_opened is not None:
+            _on_opened(dir_fd)
+        cutoff = (time.time() if now is None else now) - max_age_days * 86400
+        remaining = 0
+        deleted = 0
+        for name in os.listdir(dir_fd):
+            if not (name.startswith('x-posts-') and name.endswith('.json')):
+                continue
+            try:
+                info = os.stat(name, dir_fd=dir_fd, follow_symlinks=False)
+            except FileNotFoundError:
+                continue
+            if not stat.S_ISREG(info.st_mode):
+                continue
+            if not dry_run and info.st_mtime < cutoff:
+                try:
+                    os.unlink(name, dir_fd=dir_fd)
+                    deleted += 1
+                except FileNotFoundError:
+                    continue
+            else:
+                remaining += 1
+        return remaining, deleted
+    finally:
+        os.close(dir_fd)

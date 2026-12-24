@@ -21,7 +21,16 @@ BASE=$HOME/projects/shiguang-news-publish
 DEST=
 STAGE=${X_INBOX_PULL_STAGE:-$BASE/x-inbox-stage}
 PYTHON=${X_INBOX_PULL_PYTHON:-$BASE/venv/bin/python3}
-COPY=$(dirname -- "$0")/x_inbox_copy.py
+PRUNE_PYTHON=${X_INBOX_PULL_PRUNE_PYTHON:-/usr/bin/python3}
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+COPY=$SCRIPT_DIR/x_inbox_copy.py
+if [ -n "${X_INBOX_PULL_PRIVATE_FILE:-}" ]; then
+    PRIVATE_FILE=$X_INBOX_PULL_PRIVATE_FILE
+elif [ -f "$SCRIPT_DIR/../rebang/private_file.py" ]; then
+    PRIVATE_FILE=$SCRIPT_DIR/../rebang/private_file.py
+else
+    PRIVATE_FILE=$BASE/checkout/rebang/private_file.py
+fi
 KEY=${X_INBOX_PULL_KEY:-$HOME/.ssh/shiguang_xinbox_ro_do}
 REMOTE=${X_INBOX_PULL_REMOTE:-xinbox-ro@159.65.11.18}
 DRY=
@@ -162,7 +171,24 @@ if [ -n "$DEST" ]; then
     [ -x "$PYTHON" ] || fail "python not executable: $PYTHON"
     [ -f "$COPY" ] || fail "missing $COPY"
 fi
+[ -x "$PRUNE_PYTHON" ] || fail "prune python not executable: $PRUNE_PYTHON"
+[ -f "$PRIVATE_FILE" ] || fail "missing private_file helper: $PRIVATE_FILE"
 validate_stage_fs 0
+
+# Verify via rebang/private_file.py openat(O_NOFOLLOW|O_DIRECTORY) guard as well.
+"$PRUNE_PYTHON" -I - "$PRIVATE_FILE" "$STAGE" "$HOME_NORM" <<'PY' || fail "stage internal-disk guard rejected: $STAGE"
+import importlib.util, os, sys
+spec = importlib.util.spec_from_file_location('rebang_private_file', sys.argv[1])
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+try:
+    fd = mod.open_verified_dir(sys.argv[2], home=sys.argv[3], internal_only=True, require_exists=False)
+    if fd is not None:
+        os.close(fd)
+except (mod.PrivateFileError, OSError) as exc:
+    sys.stderr.write(f'stage guard refused: {exc}\n')
+    sys.exit(1)
+PY
 
 if [ "$CHECK_ONLY" -eq 1 ]; then
     echo "$(stamp) x-inbox-pull check ok: stage=$STAGE"
@@ -193,10 +219,22 @@ if [ -n "$DEST" ]; then
     crc=$?
 fi
 
-# Re-verify stage before 40-day cleanup so external volumes can never be touched or deleted.
-validate_stage_fs 1
-[ -n "$DRY" ] || find -P "$STAGE" -xdev -maxdepth 1 -type f -name 'x-posts-*.json' -mtime +40 -delete
-staged=$(find -P "$STAGE" -xdev -maxdepth 1 -type f -name 'x-posts-*.json' | wc -l | tr -d ' ')
+# Prune >40d regular packages and count remaining strictly through one verified dir_fd (zero path TOCTOU).
+staged=$("$PRUNE_PYTHON" -I - "$PRIVATE_FILE" "$STAGE" "$HOME_NORM" "${DRY:+1}" <<'PY'
+import importlib.util, sys
+spec = importlib.util.spec_from_file_location('rebang_private_file', sys.argv[1])
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+try:
+    remaining, _deleted = mod.prune_verified_stage(
+        sys.argv[2], home=sys.argv[3], max_age_days=40, dry_run=bool(sys.argv[4]),
+    )
+except (mod.PrivateFileError, OSError) as exc:
+    sys.stderr.write(f'stage prune refused: {exc}\n')
+    sys.exit(1)
+print(remaining)
+PY
+) || fail "stage prune refused: $STAGE"
 
 if [ "$rc" -eq 0 ] && [ "$crc" -eq 0 ]; then
     echo "$(stamp) x-inbox-pull ok${DRY:+ (dry-run)}: staged=$staged${summary:+ $summary}"
