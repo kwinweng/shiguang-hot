@@ -1,6 +1,48 @@
 {
   "messages": [
     {
+      "category": "软件与 App",
+      "day": "2026-12-24",
+      "id": "trial-af385497ec97a8b5c13b",
+      "image": "",
+      "link": "https://www.appinn.com/microsoft-edit-v2-1/",
+      "section": "play",
+      "source": "appinn",
+      "source_name": "小众软件",
+      "summary": "距离上一次大版本更新已经过去了近 8 个月，微软终于在平安夜发布了开源命令行文本编辑器 Microsoft Edit 2.1。 青小蛙还以为这个项目被微软忘记了。 结果，开发者将这次更新称为「史上最重大的小版本更新」。至于为什么这么久没有更新，原因也很简单：开发者当爸爸了。 Microsoft Ed",
+      "text": "距离上一次大版本更新已经过去了近 8 个月，微软终于在平安夜发布了开源命令行文本编辑器 Microsoft Edit 2.1。 青小蛙还以为这个项目被微软忘记了。 结果，开发者将这次更新称为「史上最重大的小版本更新」。至于为什么这么久没有更新，原因也很简单：开发者当爸爸了。 Microsoft Ed",
+      "time": "2026-12-24T13:42:46+00:00",
+      "title": "微软还在认真开发这个小巧的命令行编辑器：Edit 2.1 发布"
+    },
+    {
+      "category": "苹果数码",
+      "day": "2026-12-24",
+      "id": "trial-da4883abebfe72633d4d",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/04/apple-glasses-02.jpg?quality=82&strip=all&w=1600",
+      "link": "https://9to5mac.com/2026/12/24/smart-glasses-backlash-continues-with-ban-ahead-of-apple-glasses-launch/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "The privacy -based backlash against smart glasses continues, with one European country imposing an immediate ban on the sale of Meta glasses , and other countries likely to follow. With growing concerns about privacy abuses, it now seems near-certain that Apple Glasses will not have the ability to expose either photos or videos to users, with cameras used only for AI purposes … more…",
+      "text": "The privacy -based backlash against smart glasses continues, with one European country imposing an immediate ban on the sale of Meta glasses , and other countries likely to follow. With growing concerns about privacy abuses, it now seems near-certain that Apple Glasses will not have the ability to expose either photos or videos to users, with cameras used only for AI purposes … more…",
+      "time": "2026-12-24T13:22:14+00:00",
+      "title": "Smart glasses backlash continues, with ban ahead of Apple Glasses launch"
+    },
+    {
+      "category": "观星",
+      "day": "2026-12-24",
+      "id": "trial-70a4a1c3865cbedd09fb",
+      "image": "",
+      "link": "https://earthsky.org/tonight/new-christmas-meteor-shower/",
+      "section": "play",
+      "source": "earthsky",
+      "source_name": "EarthSky",
+      "summary": "A new Christmas meteor shower might be visible to observers in both the Northern and Southern Hemispheres from December 24 through 26, 2026. Details here.",
+      "text": "A new Christmas meteor shower might be visible to observers in both the Northern and Southern Hemispheres from December 24 through 26, 2026. Details here.",
+      "time": "2026-12-24T13:17:27+00:00",
+      "title": "A new Christmas meteor shower? Here’s what we know"
+    },
+    {
       "category": "苹果数码",
       "day": "2026-12-24",
       "id": "trial-a646768d3c9016a3f472",
