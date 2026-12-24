@@ -376,6 +376,9 @@ def test_l2a_browser_profile_brief_avatars_favorites_search_deeplink(tmp_path, v
                 if url.netloc != 'rebang.test':
                     route.abort()
                     return
+                if url.path == '/api/fav/v1/auth/status':
+                    route.fulfill(json={'authenticated': False})
+                    return
                 rel = url.path.lstrip('/') or 'index.html'
                 if rel.startswith('avatars/') and rel.endswith('.png'):
                     route.fulfill(status=200, content_type='image/png', body=TINY_PNG)
