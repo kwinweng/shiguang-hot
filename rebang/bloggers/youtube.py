@@ -16,7 +16,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from .common import BODY_CHARS, clip, detect_lang, iso, normalize_text, parse_time, source_id, summary_of
-from .feed import FeedError
+from .feed import FeedError, _parse_since
 
 ATOM = '{http://www.w3.org/2005/Atom}'
 YT = '{http://www.youtube.com/xml/schemas/2015}'
@@ -214,6 +214,10 @@ def channel_posts(http, platform, account, fetched_at, limit=10, cache=None, sle
     成功解析 Atom（含空结果）立即清零；频道页结果不参与计数。
     """
     cid = account['handle']
+    since_dt = _parse_since(account.get('since'))
+    max_per_run = account.get('max_items_per_run')
+    if isinstance(max_per_run, int) and not isinstance(max_per_run, bool) and max_per_run > 0:
+        limit = min(limit, max_per_run)
     cache = cache if cache is not None else {}
     rows, via, last = None, None, FeedError('network')
     attempts = 2
@@ -255,7 +259,7 @@ def channel_posts(http, platform, account, fetched_at, limit=10, cache=None, sle
     out = []
     for row in rows:
         moment, item = _item(platform, account, row, fetched_at)
-        if item:
+        if item and (since_dt is None or moment >= since_dt):
             out.append((moment, item))
     out.sort(key=lambda pair: pair[0], reverse=True)
     return [item for _, item in out[:limit]], via

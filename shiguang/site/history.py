@@ -21,7 +21,15 @@ PHOSPHOR = json.loads(Path(__file__).with_name('phosphor.json').read_text())
 RETIRED = {sid: dict(id=sid, channel=sid, name=name, order=order, type='telegram',
                      visibility='public', icon='all', home={'weight': 1, 'cap': 4})
            for sid, name, order in [('liangjiahepost', '梁家河邮报', 60),
-                                    ('titan_pain', '某科学的一个频道', 61)]}
+                                    ('titan_pain', '某科学的一个频道', 61),
+                                    ('FinanceNewsDaily', '华尔街见闻·财经时讯', 52),
+                                    ('freechinese', 'FREE 中文', 54),
+                                    ('pelosi3', '敏感经济信息分享', 56),
+                                    ('HuaErJie1', '华尔街日报', 57),
+                                    ('myBigCharacterPoster', '我的一张大字报', 57.4),
+                                    ('scitech_fans', '科技爱好者周刊', 59),
+                                    ('se7enw', 'All Is Well', 67),
+                                    ('AwesomeChatGPT', 'ChatGPT 精选', 68)]}
 
 
 def icon(name):

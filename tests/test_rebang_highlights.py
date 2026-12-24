@@ -561,7 +561,7 @@ def collect_fold_fixture(tmp_path, collector, monkeypatch):
         con.execute('create table msg (ch text, id int, ts text, text text)')
         con.executemany('insert into msg values (?, ?, ?, ?)', [
             ('tnews365', 1, (NOW - timedelta(minutes=9)).isoformat(), '岚城区交通简报\n两岸今日恢复通行。'),
-            ('freechinese', 2, (NOW - timedelta(minutes=4)).isoformat(), '岚城区交通简报\n当地早间开放了施工路段。'),
+            ('zaihuapd', 2, (NOW - timedelta(minutes=4)).isoformat(), '岚城区交通简报\n当地早间开放了施工路段。'),
         ])
     # Keep the real SQLite adapter and supply distinct tracking variants of the
     # same original article link before the historical matcher sees the items.
@@ -571,14 +571,14 @@ def collect_fold_fixture(tmp_path, collector, monkeypatch):
     def adapted_telegram_items(*args, **kwargs):
         items, statuses = telegram_items(*args, **kwargs)
         for item in items:
-            item['url'] = link if item['id'] == 'freechinese:2' else link + '?utm_source=older'
+            item['url'] = link if item['id'] == 'zaihuapd:2' else link + '?utm_source=older'
         return items, statuses
 
     monkeypatch.setattr(collector, 'telegram_items', adapted_telegram_items)
     issues = [({'date': NOW.date().isoformat(), 'sections': [{'items': [{'link': link}]}]}, tmp_path)]
     env = collector.collect(NOW, db=db, cache=tmp_path / 'cold-cache', translator=None,
                             inbox_loader=lambda sid: issues if sid == 'hot-daily' else [])
-    assert {item['id'] for item in env['items']} == {'tnews365:1', 'freechinese:2'}
+    assert {item['id'] for item in env['items']} == {'tnews365:1', 'zaihuapd:2'}
     return env['items']
 
 
@@ -590,7 +590,7 @@ def test_recollection_keeps_legacy_primary_and_detail_routes(build, tmp_path, mo
     assert all(item['kind'] == 'post' and item['blogger']['platform'] == 'telegram' for item in collected)
     data = build(collected)
     assert data['id-index.json'] == {
-        'freechinese:2': 'blogger/telegram/all/page-1.json', 'tnews365:1': 'blogger/telegram/all/page-1.json',
+        'zaihuapd:2': 'blogger/telegram/all/page-1.json', 'tnews365:1': 'blogger/telegram/all/page-1.json',
     }
     resolved = details(data)
     assert all(i['body'] == next(c['body'] for c in collected if c['id'] == ident) for ident, i in resolved.items())

@@ -484,7 +484,7 @@ class DedupBrowserTests(unittest.TestCase):
     def test_stale_blogger_responses_after_refresh_do_not_pollute_cache(self):
         bloggers_payload = json.loads((self.out / 'data' / 'bloggers.json').read_text(encoding='utf-8'))
         self.assertEqual(bloggers_payload['items'], [])
-        first_plat = next(p['id'] for p in bloggers_payload['platforms'] if p.get('count'))
+        first_plat = next(p['id'] for p in bloggers_payload['platforms'] if p.get('count') and p['id'] in ('x', 'weibo', 'jike'))
         seg_path = f'/data/blogger/{first_plat}/all/page-1.json'
         seg_payload = json.loads((self.out / 'data' / 'blogger' / first_plat / 'all' / 'page-1.json').read_text(encoding='utf-8'))
         first_post = seg_payload['items'][0]

@@ -387,9 +387,15 @@ class News863Fe1DesignBaseBrowserTests(unittest.TestCase):
                 wb_h = wb_card.bounding_box()['height']
                 self.assertLessEqual(wb_h, 175, f'动态卡过高: {wb_h}px')
 
+                # item:953：电报不混入「全部」流，切到「博主 → 电报」校验 .bl-tg-meta 紧凑单行灰字互动
+                page.locator('#btnBlFilter').click()
+                page.locator('#actSheet.on [data-filter-plat="telegram"]').click()
                 tg_card = page.locator('#blRows article[data-id="tnews365:tg-1"]')
+                tg_card.wait_for(state='visible')
                 self.assertEqual(tg_card.locator('.tg-stats').count(), 0)
                 self.assertEqual(tg_card.locator('.bl-tg-meta').count(), 1)
+                page.locator('#blActiveFilter[data-bl-clear-plat]').click()
+                page.locator('#blRows article[data-id="weibo-demo:wb-1"]').wait_for(state='visible')
 
                 # 外链单图加载失败：不塌成细线（≥120px）且渲染诚实占位 + 重试钮
                 broken_cell = page.locator('#blRows article[data-id="x-broken:img-1"] .media-grid.n1 .cell')

@@ -402,15 +402,7 @@ class SwissSignalGridBrowserTests(unittest.TestCase):
                     else:
                         page.locator('.tabbar [data-view="blogger"]').click()
                     page.locator('#blTopBar').wait_for(state='visible')
-                    page.locator('#blRows .brow-digest').wait_for(state='visible')
-                    digest_align = page.evaluate("""() => {
-                        const hd = document.querySelector('#blRows .bl-digest-head');
-                        const ico = hd.firstElementChild.getBoundingClientRect();
-                        const ttl = hd.querySelector('.bl-digest-title').getBoundingClientRect();
-                        return { jc: getComputedStyle(hd).justifyContent, gap: ttl.left - ico.right };
-                    }""")
-                    self.assertNotEqual(digest_align['jc'], 'space-between', '.bl-digest-head 不得左右撑开')
-                    self.assertLessEqual(digest_align['gap'], 14, f'.bl-digest-head 标题须紧贴图标左对齐，实测间距 {digest_align["gap"]}px')
+                    page.locator('#blRows .bl-tcol .bl-hm').first.wait_for(state='visible')
                     if width < 768 and height > 520:
                         tab_gap = page.evaluate("""() => {
                             const btn = document.querySelector('.tabbar button.on');

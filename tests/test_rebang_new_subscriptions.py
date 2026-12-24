@@ -110,7 +110,7 @@ def test_all_thirteen_feed_accounts_have_a_translated_or_native_public_item(tmp_
             row = endpoint_accounts[url]
             link = ('https://daringfireball.net/2026/12/independent-review' if row['preview_policy'] == 'editorials'
                     else f'https://example.com/{row["handle"]}')
-            return (rss('合成中文资讯', link, '原生中文摘要。') if row['handle'] == 'toodaylab'
+            return (rss('合成中文资讯', link, '原生中文摘要。') if row['preview_policy'] == 'native_chinese'
                     else rss('Synthetic English writing', link, 'This is a synthetic summary.'))
         channel = parse_qs(urlsplit(url).query).get('channel_id', [''])[0]
         if channel in youtube:
@@ -135,8 +135,8 @@ def test_all_thirteen_feed_accounts_have_a_translated_or_native_public_item(tmp_
     monkeypatch.setattr(import_module('rebang.archive.build'), 'DEFAULT_ARCHIVE_DIR', tmp_path / 'archive')
     out = tmp_path / 'site'
     report = builder.build(out, inp, now=NOW, hot_archive_dir=tmp_path / 'hot')
-    assert len(result['items']) == 18
-    assert report['posts'] == 18 and report['archive'] == 'ok'
+    assert len(result['items']) == 19
+    assert report['posts'] == 19 and report['archive'] == 'ok'
     bloggers = json.loads((out / 'data/bloggers.json').read_text())
     assert bloggers['items'] == []
     paged_posts = (
@@ -147,9 +147,10 @@ def test_all_thirteen_feed_accounts_have_a_translated_or_native_public_item(tmp_
     assert items.keys() == {a['handle'] for a in endpoint_accounts.values()} | youtube.keys()
     assert all(row['source_name'] and row['url'] and row['body'] == '' and row['blocks'] == []
                for row in items.values())
-    assert not items['toodaylab']['translated']
+    native_zh = {a['handle'] for a in endpoint_accounts.values() if a['preview_policy'] == 'native_chinese'}
+    assert all(not items[h]['translated'] for h in native_zh)
     assert all(row['translation']['title'] == '合成英文内容标题' and row['translation']['summary'] == '这是一段合成摘要。'
-               for handle, row in items.items() if handle != 'toodaylab')
+               for handle, row in items.items() if handle not in native_zh)
     assert 'Synthetic English writing' not in (out / 'data/bloggers.json').read_text()
     assert 'full English body' not in (out / 'data/bloggers.json').read_text()
 
@@ -214,6 +215,6 @@ def test_daring_fireball_malformed_link_does_not_drop_valid_http_article():
     assert [i['title'] for i in feed_posts(combined, p, a, NOW.isoformat())] == ['Editorial']
 
 
-@pytest.mark.parametrize('platform,expected', [('blog', 21), ('youtube', 17), ('x', 69)])
+@pytest.mark.parametrize('platform,expected', [('blog', 23), ('youtube', 21), ('x', 66)])
 def test_news_subscription_totals(platform, expected):
     assert len(next(p['accounts'] for p in load_bloggers()['platforms'] if p['id'] == platform)) == expected

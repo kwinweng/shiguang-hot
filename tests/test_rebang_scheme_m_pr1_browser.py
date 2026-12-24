@@ -194,8 +194,15 @@ class SchemeMPr1BrowserTests(unittest.TestCase):
         fav_btn.click()
         self.assertEqual(fav_btn.get_attribute('aria-pressed'), 'true')
 
-        # 切换到博主页：唯一 18px 平台角标 + 品牌蓝首字头像 + 电报表情条 + 1B-1 原帖翻译中骨架
+        # 切换到博主页：先校验快刷中的 1B-1 原帖翻译中骨架，再切「博主 → 电报」校验电报角标与展开表情条
         page.locator('.desk-nav [data-desk-view="blogger"]').click()
+        pending = page.locator('#blRows article[data-id="weibo-sm:pending"]')
+        pending.wait_for()
+        self.assertEqual(pending.locator('.quote.is-pending .skel-line').count(), 2)
+        self.assertIn('原帖翻译中', pending.locator('.quote.is-pending').inner_text())
+
+        page.locator('#btnBlFilter').click()
+        page.locator('#actSheet.on [data-filter-plat="telegram"]').click()
         tg = page.locator('#blRows article[data-id="zaihuapd:sm-tg"]')
         tg.wait_for()
         self.assertEqual(tg.locator('.pl.ch-badge[data-pl=telegram] svg').count(), 1)
@@ -205,9 +212,6 @@ class SchemeMPr1BrowserTests(unittest.TestCase):
         tg.locator('.b-title a').click()
         tg.locator('[data-inline-detail] .tg-stats .rx').first.wait_for()
         self.assertGreaterEqual(tg.locator('[data-inline-detail] .tg-stats .rx').first.bounding_box()['height'], 22.0)
-        pending = page.locator('#blRows article[data-id="weibo-sm:pending"]')
-        self.assertEqual(pending.locator('.quote.is-pending .skel-line').count(), 2)
-        self.assertIn('原帖翻译中', pending.locator('.quote.is-pending').inner_text())
 
 
 if __name__ == '__main__':

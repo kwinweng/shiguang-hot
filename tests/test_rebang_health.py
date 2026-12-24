@@ -19,17 +19,17 @@ def health_files(tmp_path):
     current = NOW.isoformat()
     raw = 'https://private.invalid/api?token=SEKRIT /Users/private/.config/session'
     cutoff = NOW - timedelta(days=14)
-    items = [news_item('HuaErJie1', 'finance', 1, published_at=cutoff.isoformat()),
-             news_item('scitech_fans', 'tech-ai', 1, published_at=(cutoff - timedelta(seconds=1)).isoformat())]
+    items = [news_item('TimeHorizonX', 'finance', 1, published_at=cutoff.isoformat()),
+             news_item('zaihuapd', 'tech-ai', 1, published_at=(cutoff - timedelta(seconds=1)).isoformat())]
     news = dict(envelope(items, 'ingest'), sources=[
         {'id': 'tnews365', 'status': 'ok', 'count': 24, 'collection_ok': False,
          'fetched_at': current, 'last_ok_at': old, 'error': raw},
         {'id': 'bbc-world', 'status': 'error', 'count': 15, 'fetched_at': old, 'error': 'network'},
         {'id': 'guardian-world', 'channel': 'current', 'status': 'error', 'error': 'blocked', 'count': 22, 'fetched_at': old},
         {'id': 'cna-world', 'status': 'error', 'error': 'blocked', 'count': 0},
-        {'id': 'HuaErJie1', 'status': 'ok', 'count': 1, 'fetched_at': current},
-        {'id': 'scitech_fans', 'status': 'ok', 'count': 1, 'fetched_at': current},
-        {'id': 'se7enw', 'status': 'ok', 'count': 0, 'fetched_at': current},
+        {'id': 'TimeHorizonX', 'status': 'ok', 'count': 1, 'fetched_at': current},
+        {'id': 'zaihuapd', 'status': 'ok', 'count': 1, 'fetched_at': current},
+        {'id': 'OneMillion_AI', 'status': 'ok', 'count': 0, 'fetched_at': current},
         {'id': 'apple-newsroom', 'status': 'empty', 'count': 0, 'fetched_at': current},
         {'id': 'google-blog', 'status': 'not_fetched', 'count': 0},
         {'id': 'hot-daily', 'status': 'ok', 'count': 0, 'fetched_at': current},
@@ -86,10 +86,10 @@ def test_news_health_reuses_latest_run_and_retained_count(health):
     assert news['guardian-world']['run_count'] is None
     assert (news['cna-world']['status'], news['cna-world']['reason'], news['cna-world']['last_ok_at']) == (
         'failed', '来源拒绝访问', None)
-    assert tg['HuaErJie1']['status'] == 'ok'
+    assert tg['TimeHorizonX']['status'] == 'ok'
     assert (news['apple-newsroom']['status'], news['apple-newsroom']['count'], news['apple-newsroom']['last_ok_at']) == (
         'empty', 0, NOW.isoformat())
-    for sid in ('scitech_fans', 'se7enw'):
+    for sid in ('zaihuapd', 'OneMillion_AI'):
         assert (tg[sid]['status'], tg[sid]['count'], tg[sid]['last_ok_at']) == ('empty', 0, NOW.isoformat())
     assert news['google-blog']['status'] == 'not_configured'
 

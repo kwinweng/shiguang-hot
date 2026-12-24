@@ -79,10 +79,10 @@ function createFilterPanel() {
   return { el, input, scope, source, date, reset, list, more, close };
 }
 
-test('红队 1（真实 contract 守门）：bloggers.json 全量账号（含 19 个无前缀电报裸号）与 channels.json 5 频道 100% 零误归、零前缀碰撞', () => {
+test('红队 1（真实 contract 守门）：bloggers.json 全量账号（含 11 个无前缀电报裸号）与 channels.json 5 频道 100% 零误归、零前缀碰撞', () => {
   const telegramPlatform = bloggersContract.platforms.find((p) => p.id === 'telegram');
   assert.ok(telegramPlatform, 'bloggers.json 必须包含 telegram 平台');
-  assert.equal(telegramPlatform.accounts.length, 19, 'telegram 平台应包含 19 个频道');
+  assert.equal(telegramPlatform.accounts.length, 11, 'telegram 平台应包含 11 个频道');
 
   let totalAccounts = 0;
   for (const platform of bloggersContract.platforms) {

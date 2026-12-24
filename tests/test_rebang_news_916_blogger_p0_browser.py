@@ -242,7 +242,7 @@ class News916BloggerP0BrowserTests(unittest.TestCase):
                 reply_card = page.locator('#blRows article[data-id="x-yihui_indie:2135571380540420280"]')
                 mid_card = page.locator('#blRows article[data-id="x-demo:mid-180"]')
 
-                # --- P0-1：引用/回复右上角原帖链接 + 点引用原地展开全文不折父卡 + 去假红框 ---
+                # --- P0-1：引用右上角原帖链接 + 点引用原地展开全文不折父卡 + 去假红框；他评默认收起，点开开关后校验回复卡 ---
                 quote_box = quote_card.locator('.quote[data-ref="quote"]')
                 quote_origin = quote_box.locator('a.q-origin[data-quote-link]')
                 self.assertTrue(quote_origin.is_visible())
@@ -251,6 +251,10 @@ class News916BloggerP0BrowserTests(unittest.TestCase):
                 self.assertEqual(quote_origin.get_attribute('target'), '_blank')
                 self.assertEqual(quote_origin.get_attribute('rel'), 'noopener noreferrer')
 
+                # item:953：纯他评在列表默认隐藏，开启「显示 X 他评/转推」后可见并保留 P0-1 回复卡交互
+                self.assertEqual(reply_card.count(), 0, '纯他评在博主默认列表应隐藏')
+                page.locator('#blFilterLineNote').click()
+                reply_card.wait_for(state='visible')
                 reply_box = reply_card.locator('.quote[data-ref="reply"]')
                 reply_origin = reply_box.locator('a.q-origin[data-quote-link]')
                 self.assertTrue(reply_origin.is_visible())

@@ -427,7 +427,7 @@ def test_ingest_rss_never_retries_non_transient_errors(tmp_path, non_transient):
 
 def test_telegram_platform_mixed_ok_and_empty_suppresses_false_platform_alert(tmp_path):
     tg_accounts = [a['handle'] for p in load_bloggers()['platforms'] if p['id'] == 'telegram' for a in p['accounts']]
-    assert len(tg_accounts) >= 19
+    assert len(tg_accounts) >= 11
     current = NOW.isoformat()
     old = (NOW - timedelta(days=3)).isoformat()
 

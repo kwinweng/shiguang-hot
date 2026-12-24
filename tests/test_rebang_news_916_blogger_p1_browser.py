@@ -247,26 +247,37 @@ class News916BloggerP1BrowserTests(unittest.TestCase):
             page.locator('.tabbar [data-view="blogger"]').click()
         else:
             page.locator('.desk-nav [data-desk-view="blogger"]').click()
-        page.locator('#blRows .brow-digest').wait_for(state='visible')
+        page.locator('#blRows article[data-id="x-longquick:p1-lq"]').wait_for(state='visible')
         return page, errors
 
     def test_desktop_1440_p1_keyboard_lightbox_filters_topbar_and_reply_dedup(self):
         page, errors = self._open_blogger(1440, 900, mobile=False)
         self.assertLessEqual(page.evaluate('document.documentElement.scrollWidth'), 1440)
 
-        # P1-5：带 reply_to.handle 的 X 帖子正文剥离前导 @lqdsggd，回复框仍保留 @lqdsggd
+        # item:953：默认「全部」流不混入电报快讯，纯他评 x-yihui:reply-dedup 与孤立 @ 回复默认收起
+        self.assertEqual(page.locator('#blRows .brow-digest').count(), 0)
+        self.assertEqual(page.locator('#blRows article[data-ch="telegram"]').count(), 0)
+        self.assertEqual(page.locator('#blRows article[data-id="x-yihui:reply-dedup"]').count(), 0)
+        self.assertEqual(page.locator('#blRows article[data-id="x-dotey:at-bare-p1"]').count(), 0)
+
+        # 开启 #blFilterLineNote 一键开关后，x-yihui:reply-dedup 可见并保留 P1-5 前导 @handle 去重与单图灯箱交互
+        note_btn = page.locator('#blFilterLineNote')
+        self.assertEqual(note_btn.get_attribute('aria-pressed'), 'false')
+        note_btn.click()
+        self.assertEqual(note_btn.get_attribute('aria-pressed'), 'true')
         reply_card = page.locator('#blRows article[data-id="x-yihui:reply-dedup"]')
+        reply_card.wait_for(state='visible')
         self.assertEqual(reply_card.locator('.bl-content .b-text').inner_text().strip(), '8T 企业盘现在刚好用来搭备份阵。')
         self.assertIn('@lqdsggd', reply_card.locator('.quote[data-ref="reply"]').inner_text())
 
-        # P1-1：#btnStartReading 跳过电报小时聚合卡打开真实帖子，且 listContext 不含 tg-digest:*
+        # P1-1：#btnStartReading 打开真实帖子，且 listContext 不含 tg-digest:*
         page.locator('#btnStartReading').click()
         page.wait_for_selector('#articleView.on')
         self.assertNotIn('tg-digest:', page.evaluate('location.hash'))
         page.keyboard.press('Escape')
         page.wait_for_selector('#articleView.on', state='detached')
 
-        # P1-1：博主列表态 J/K 移动游标（跳过 digest）、Enter 原地展开短帖、J→Enter 打开长帖阅读器
+        # P1-1：博主列表态 J/K 移动游标、Enter 原地展开短帖、J→Enter 打开长帖阅读器
         page.keyboard.press('j')
         focused_1 = page.locator('#blRows .tweet.brow.is-kbd-focus')
         self.assertEqual(focused_1.count(), 1)
@@ -288,7 +299,7 @@ class News916BloggerP1BrowserTests(unittest.TestCase):
         page.keyboard.press('Enter')
         page.wait_for_selector('#articleView.on')
         self.assertIn('快刷长帖', page.locator('#articleBody').inner_text())
-        # 在阅读器按 k 切上一条，落回真实帖子（跳过 digest），不报错
+        # 在阅读器按 k 切上一条，落回真实帖子，不报错
         page.keyboard.press('k')
         page.wait_for_function("() => document.querySelector('#articleBody').textContent.includes('8T 企业盘')")
         page.keyboard.press('Escape')
@@ -331,24 +342,22 @@ class News916BloggerP1BrowserTests(unittest.TestCase):
         self.assertTrue(streak.locator('[data-streak-items]').is_visible())
         self.assertIn('收起 肥威 其余 2 条动态', streak.locator('.bl-streak-bar').inner_text())
 
-        # P1-3 ② #blFilterLineNote 可直点一键切换显示/收起无上下文 @ 回复
-        self.assertEqual(page.locator('#blRows article[data-id="x-dotey:at-bare-p1"]').count(), 0)
-        note_btn = page.locator('#blFilterLineNote')
-        self.assertEqual(note_btn.get_attribute('aria-pressed'), 'false')
-        note_btn.click()
-        self.assertEqual(note_btn.get_attribute('aria-pressed'), 'true')
+        # P1-3 ② 再次点击 #blFilterLineNote 一键收起 X 他评/孤立 @ 回复
         self.assertEqual(page.locator('#blRows article[data-id="x-dotey:at-bare-p1"]').count(), 1)
         note_btn.click()
+        self.assertEqual(note_btn.get_attribute('aria-pressed'), 'false')
         self.assertEqual(page.locator('#blRows article[data-id="x-dotey:at-bare-p1"]').count(), 0)
+        self.assertEqual(page.locator('#blRows article[data-id="x-yihui:reply-dedup"]').count(), 0)
 
-        # P1-3 ③ 电报小时聚合子项点读后变灰已读态
-        first_digest_item = page.locator('#blRows .brow-digest [data-digest-item="tg-ch1:d1"]')
-        self.assertFalse(first_digest_item.evaluate('el => el.classList.contains("read")'))
-        first_digest_item.click()
-        page.wait_for_selector('#articleView.on')
-        self.assertTrue(first_digest_item.evaluate('el => el.classList.contains("read")'))
-        page.keyboard.press('Escape')
-        page.wait_for_selector('#articleView.on', state='detached')
+        # P1-3 ③ 电报频道在「博主 → 电报」原位可读并正常记录已读
+        page.locator('#btnBlFilter').click()
+        page.locator('#actSheet [data-filter-plat="telegram"]').click()
+        tg_first = page.locator('#blRows article[data-id="tg-ch1:d1"]')
+        tg_first.wait_for(state='visible')
+        tg_first.click()
+        self.assertTrue(tg_first.evaluate('el => el.classList.contains("is-inline-expanded") || el.classList.contains("read")'))
+        page.locator('#blActiveFilter[data-bl-clear-plat]').click()
+        page.locator('#blRows article[data-id="x-longquick:p1-lq"]').wait_for(state='visible')
 
         # P1-3 ④ 快刷选公众号切到精读，清空平台筛选（公众号 ×）后自动恢复回快刷
         page.locator('#btnBlFilter').click()

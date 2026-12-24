@@ -76,6 +76,16 @@ def _preview_accounts():
     )
 
 
+@lru_cache(maxsize=1)
+def _full_translate_accounts():
+    return frozenset(
+        (platform['id'], account['handle'])
+        for platform in load_bloggers()['platforms']
+        for account in platform['accounts']
+        if account.get('full_translate') is True
+    )
+
+
 def _is_preview_post(item):
     if item.get('kind') != 'post':
         return False
@@ -83,7 +93,10 @@ def _is_preview_post(item):
     if not isinstance(blogger, dict):
         return False
     platform = blogger.get('platform')
-    return platform in ('blog', 'youtube') or (platform, blogger.get('handle')) in _preview_accounts()
+    handle = blogger.get('handle')
+    if platform == 'blog' and (platform, handle) in _full_translate_accounts():
+        return item.get('subscription_preview') is True
+    return platform in ('blog', 'youtube') or (platform, handle) in _preview_accounts()
 
 
 def is_web_news(item):
