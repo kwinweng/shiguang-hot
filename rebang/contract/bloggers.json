@@ -39,7 +39,12 @@
       {"handle": "bcherny", "name": "Boris Cherny"}, {"handle": "steipete", "name": "Peter Steinberger"},
       {"handle": "karrisaarinen", "name": "Karri Saarinen"}, {"handle": "emilkowalski_", "name": "Emil Kowalski"},
       {"handle": "randyloop", "name": "Randy 卢涛南"}, {"handle": "dylan522p", "name": "Dylan Patel"},
-      {"handle": "charliebilello", "name": "Charlie Bilello"}
+      {"handle": "charliebilello", "name": "Charlie Bilello"},
+      {"handle": "poteto", "name": "Lauren Tan / Poteto"}, {"handle": "addyosmani", "name": "Addy Osmani"},
+      {"handle": "thedankoe", "name": "Dan Koe"}, {"handle": "demishassabis", "name": "Demis Hassabis"},
+      {"handle": "ilyasut", "name": "Ilya Sutskever"}, {"handle": "drfeifei", "name": "Fei-Fei Li"},
+      {"handle": "darioamodei", "name": "Dario Amodei"}, {"handle": "hardmaru", "name": "David Ha"},
+      {"handle": "fchollet", "name": "François Chollet"}
     ]},
     {"id": "blog", "name": "博客", "method": "official-feed", "login": false, "accounts": [
       {"handle": "ruanyifeng", "name": "阮一峰", "home": "https://www.ruanyifeng.com/blog/", "feed": "https://www.ruanyifeng.com/blog/atom.xml"},

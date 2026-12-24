@@ -100,12 +100,12 @@ class HotsearchConfigTests(unittest.TestCase):
 class BloggerConfigTests(unittest.TestCase):
     def test_counts(self):
         counts = {p['id']: len(p['accounts']) for p in load_bloggers()['platforms']}
-        self.assertEqual(counts, {'telegram': 11, 'x': 66, 'blog': 23, 'jike': 13, 'weibo': 9, 'wechat': 10, 'youtube': 21})
+        self.assertEqual(counts, {'telegram': 11, 'x': 75, 'blog': 23, 'jike': 13, 'weibo': 9, 'wechat': 10, 'youtube': 21})
 
     def test_pr851_d_roster_unique_and_dual_track_valid(self):
         cfg = load_bloggers()
         by_id = {p['id']: p for p in cfg['platforms']}
-        self.assertEqual(sum(len(p['accounts']) for p in cfg['platforms']), 153)
+        self.assertEqual(sum(len(p['accounts']) for p in cfg['platforms']), 162)
         for p in cfg['platforms']:
             handles = [a['handle'].lower() for a in p['accounts']]
             self.assertEqual(len(handles), len(set(handles)), f'duplicate handle in {p["id"]}')
