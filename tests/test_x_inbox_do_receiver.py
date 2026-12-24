@@ -273,7 +273,13 @@ def test_pull_fails_fast_without_key_and_touches_nothing(tmp_path):
 @pytest.mark.parametrize('bad_stage', [
     '/Volumes',
     '/Volumes/kwin_SSD/Development/shiguang-data/x-inbox',
+    '//Volumes/kwin_SSD/Development/shiguang-data/x-inbox',
+    '///volumes/kwin_SSD/x-inbox-stage',
+    '/VOLUMES/资料盘/x-inbox-stage',
+    '/System/Volumes/Data/Volumes/kwin_SSD/x-inbox',
+    '/system/volumes/data/volumes/资料盘',
     '/Users/kwin/../../Volumes/kwin_SSD/x-inbox-stage',
+    'relative/x-inbox-stage',
 ])
 def test_pull_refuses_external_volume_or_parent_traversal_stage(tmp_path, bad_stage):
     res = subprocess.run(
@@ -283,8 +289,89 @@ def test_pull_refuses_external_volume_or_parent_traversal_stage(tmp_path, bad_st
         timeout=30,
     )
     assert res.returncode == 1
-    assert b'internal disk' in res.stderr or b"'..'" in res.stderr
+    assert b'internal disk' in res.stderr or b'normalized absolute path' in res.stderr
     assert not (tmp_path / 'projects').exists()
+
+
+def test_pull_allows_production_default_0755_and_rejects_0777_symlink_and_wrong_dev_without_deleting_old_files(tmp_path):
+    home = tmp_path.resolve() / 'home'
+    stage = home / 'projects' / 'shiguang-news-publish' / 'x-inbox-stage'
+    stage.mkdir(parents=True, mode=0o755)
+    for p in (home, home / 'projects', home / 'projects' / 'shiguang-news-publish', stage):
+        p.chmod(0o755)
+    key = tmp_path / 'dummy.key'
+    key.write_text('not-a-real-key\n', encoding='utf-8')
+    base_env = {
+        'PATH': '/usr/bin:/bin',
+        'HOME': str(home),
+        'X_INBOX_PULL_KEY': str(key),
+    }
+
+    # 1) Production default 0755 passes --check-only cleanly.
+    ok_res = subprocess.run(['/bin/sh', str(PULL), '--check-only'], capture_output=True, env=base_env, timeout=30)
+    assert ok_res.returncode == 0, ok_res.stderr
+    assert b'x-inbox-pull check ok' in ok_res.stdout
+
+    # 2) 0777 / 0775 stage is rejected and an old 45-day package inside is never deleted.
+    old_pkg = stage / 'x-posts-20261001T0000Z.json'
+    old_pkg.write_bytes(BODY)
+    old_ts = 1_700_000_000
+    os.utime(old_pkg, (old_ts, old_ts))
+    for bad_mode in (0o777, 0o775):
+        stage.chmod(bad_mode)
+        try:
+            bad_res = subprocess.run(['/bin/sh', str(PULL)], capture_output=True, env=base_env, timeout=30)
+            assert bad_res.returncode == 1
+            assert b'group/other writable' in bad_res.stderr
+            assert old_pkg.is_file()
+        finally:
+            stage.chmod(0o755)
+
+    # 3) Ancestor symlink (HOME/projects -> external dir with 45-day old package) rejected, old file preserved.
+    ext = tmp_path.resolve() / 'fake-external-ssd'
+    ext_stage = ext / 'shiguang-news-publish' / 'x-inbox-stage'
+    ext_stage.mkdir(parents=True, mode=0o755)
+    ext_old = ext_stage / 'x-posts-20261001T0000Z.json'
+    ext_old.write_bytes(BODY)
+    os.utime(ext_old, (old_ts, old_ts))
+    home_link = tmp_path.resolve() / 'home-link'
+    home_link.mkdir(mode=0o755)
+    (home_link / 'projects').symlink_to(ext)
+    link_res = subprocess.run(
+        ['/bin/sh', str(PULL)],
+        capture_output=True,
+        env={**base_env, 'HOME': str(home_link)},
+        timeout=30,
+    )
+    assert link_res.returncode == 1
+    assert b'symlink forbidden' in link_res.stderr
+    assert ext_old.is_file()
+
+    # 4) Different st_dev (external mount without symlink) rejected, old file preserved.
+    stub_bin = tmp_path.resolve() / 'stub-bin'
+    stub_bin.mkdir(mode=0o755)
+    stat_stub = stub_bin / 'stat'
+    stat_stub.write_text(
+        f'#!/bin/sh\n'
+        f'last=""\n'
+        f'for a in "$@"; do last="$a"; done\n'
+        f'if [ "$last" = "{stage}" ]; then\n'
+        f'    echo "999999 $(id -u) 755"\n'
+        f'    exit 0\n'
+        f'fi\n'
+        f'exec /usr/bin/stat "$@"\n',
+        encoding='utf-8',
+    )
+    stat_stub.chmod(0o755)
+    dev_res = subprocess.run(
+        ['/bin/sh', str(PULL)],
+        capture_output=True,
+        env={**base_env, 'PATH': f'{stub_bin}:/usr/bin:/bin'},
+        timeout=30,
+    )
+    assert dev_res.returncode == 1
+    assert b'different device' in dev_res.stderr
+    assert old_pkg.is_file()
 
 
 def test_pull_default_mode_does_not_require_python_or_copy(tmp_path):
@@ -304,7 +391,7 @@ def test_pull_default_mode_does_not_require_python_or_copy(tmp_path):
     # Default mode skips PYTHON/COPY checks and proceeds to stage validation.
     default_res = subprocess.run(['/bin/sh', str(PULL)], capture_output=True, env=base_env, timeout=30)
     assert default_res.returncode == 1
-    assert b'stage is a symlink' in default_res.stderr
+    assert b'symlink forbidden' in default_res.stderr
     assert b'python not executable' not in default_res.stderr
 
     # Explicit --dest still enforces PYTHON availability before running rsync/copy.
@@ -335,7 +422,7 @@ def test_pull_defaults_to_internal_stage_without_external_volume():
     assert 'STAGE=${X_INBOX_PULL_STAGE:-$BASE/x-inbox-stage}' in text
     assert '"$REMOTE:./" "$STAGE/"' in text
     assert 'PYTHON=${X_INBOX_PULL_PYTHON:-$BASE/venv/bin/python3}' in text
-    assert 'find "$STAGE" -maxdepth 1' in text and 'find "$DEST"' not in text
+    assert 'find -P "$STAGE" -xdev -maxdepth 1' in text and 'find "$DEST"' not in text
 
 
 def test_pull_never_deletes_or_overwrites_flags():

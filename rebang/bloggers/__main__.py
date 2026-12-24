@@ -44,8 +44,13 @@ def main(argv=None):
     if unknown:
         ap.error('未知平台：' + ','.join(sorted(unknown)))
     inbox = args.x_inbox or (os.environ.get('REBANG_X_INBOX') if args.x_dump is None else None)
+    inbox_internal_only = (
+        (args.x_inbox is None and args.x_dump is None and bool(os.environ.get('REBANG_X_INBOX')))
+        or os.environ.get('REBANG_X_INBOX_INTERNAL_ONLY') == '1'
+    )
     legacy = args.x_dump if args.x_dump is not None else os.environ.get('REBANG_X_DUMP', str(ROOT / 'var/rebang/x-dump'))
-    opts = Options(x_dump=legacy, x_inbox=inbox, jike_rsshub=args.jike_rsshub, weibo_cookie_file=args.weibo_cookie_file,
+    opts = Options(x_dump=legacy, x_inbox=inbox, x_inbox_internal_only=inbox_internal_only,
+                   jike_rsshub=args.jike_rsshub, weibo_cookie_file=args.weibo_cookie_file,
                    weibo_output=args.weibo_output, limit=args.limit, pause=args.pause,
                    translator=Translator(engine=args.translate_engine))
     opts.localize_media = not args.no_media

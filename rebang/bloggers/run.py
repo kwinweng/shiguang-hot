@@ -66,9 +66,10 @@ def default_http():
 
 class Options:
     def __init__(self, x_dump=None, jike_rsshub=None, weibo_cookie_file=None, weibo_output=None,
-                 limit=10, pause=1.0, translator=None, x_inbox=None):
+                 limit=10, pause=1.0, translator=None, x_inbox=None, x_inbox_internal_only=False):
         self.x_dump = x_dump
         self.x_inbox = x_inbox
+        self.x_inbox_internal_only = x_inbox_internal_only
         self.jike_rsshub = (jike_rsshub or '').rstrip('/') or None
         self.weibo_cookie_file = weibo_cookie_file
         self.weibo_output = weibo_output
@@ -371,7 +372,10 @@ def _platform_youtube(platform, http, fetched_at, opts, sleep):
 
 def _platform_x_inbox(platform, fetched_at, opts, now, prev_items):
     cached = (item for a in platform['accounts'] for item in prev_items.get(f'x-{a["handle"]}', ()))
-    made, checked, successes, posts, error = read_inbox(opts.x_inbox, platform, now, fetched_at, opts.limit, cached)
+    made, checked, successes, posts, error = read_inbox(
+        opts.x_inbox, platform, now, fetched_at, opts.limit, cached,
+        internal_only=getattr(opts, 'x_inbox_internal_only', False),
+    )
     rows, items = [], []
     for account in platform['accounts']:
         handle = account['handle']

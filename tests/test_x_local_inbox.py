@@ -360,3 +360,75 @@ def test_symlink_and_temp_package_are_not_read(tmp_path):
     assert collect(tmp_path)['items'] == []
     path.symlink_to(temp)
     assert collect(tmp_path)['items'] == []
+
+
+def test_inbox_dir_guard_allows_0755_and_rejects_ancestor_symlink_0777_aliases_and_wrong_dev(tmp_path, monkeypatch):
+    import os
+    from rebang import private_file
+
+    home = tmp_path.resolve() / 'home'
+    stage = home / 'projects' / 'shiguang-news-publish' / 'x-inbox-stage'
+    stage.mkdir(parents=True, mode=0o755)
+    for p in (home, home / 'projects', home / 'projects' / 'shiguang-news-publish', stage):
+        p.chmod(0o755)
+    package(stage, posts=[post('501', text='内盘正常包')])
+    monkeypatch.setattr(private_file, 'account_home', lambda: str(home))
+
+    # Production default 0755 passes in strict internal-only mode.
+    ok = run(('x',), now=NOW, opts=Options(x_inbox=stage, x_inbox_internal_only=True))
+    assert [i['id'] for i in ok['items']] == ['x-karpathy:501']
+
+    # Group/world-writable 0777 or 0775 is rejected as x_inbox_invalid.
+    for bad_mode in (0o777, 0o775):
+        stage.chmod(bad_mode)
+        try:
+            bad = run(('x',), now=NOW, opts=Options(x_inbox=stage, x_inbox_internal_only=True))
+            assert bad['items'] == []
+            assert account(bad, 'karpathy')['error'] == 'x_inbox_invalid'
+        finally:
+            stage.chmod(0o755)
+
+    # Ancestor symlink (home/projects -> external) is rejected without following.
+    ext = tmp_path.resolve() / 'ext-disk'
+    ext_stage = ext / 'shiguang-news-publish' / 'x-inbox-stage'
+    ext_stage.mkdir(parents=True, mode=0o755)
+    package(ext_stage, posts=[post('502', text='外盘包')])
+    home2 = tmp_path.resolve() / 'home2'
+    home2.mkdir(mode=0o755)
+    (home2 / 'projects').symlink_to(ext)
+    monkeypatch.setattr(private_file, 'account_home', lambda: str(home2))
+    link_res = run(('x',), now=NOW, opts=Options(
+        x_inbox=home2 / 'projects' / 'shiguang-news-publish' / 'x-inbox-stage',
+        x_inbox_internal_only=True,
+    ))
+    assert link_res['items'] == []
+    assert account(link_res, 'karpathy')['error'] == 'x_inbox_invalid'
+
+    # Case/slash/Data external volume aliases rejected in internal-only mode.
+    monkeypatch.setattr(private_file, 'account_home', lambda: str(home))
+    for alias in (
+        '//Volumes/kwin_SSD/Development/shiguang-data/x-inbox',
+        '/volumes/kwin_SSD/x-inbox',
+        '/System/Volumes/Data/Volumes/kwin_SSD/x-inbox',
+        '/Volumes/资料盘/x-inbox',
+    ):
+        res = run(('x',), now=NOW, opts=Options(x_inbox=alias, x_inbox_internal_only=True))
+        assert res['items'] == []
+        assert account(res, 'karpathy')['error'] == 'x_inbox_invalid'
+
+    # Different st_dev rejected.
+    target_stat = os.lstat(stage)
+    real_fstat = os.fstat
+
+    def fake_dev_fstat(fd):
+        info = real_fstat(fd)
+        if (info.st_dev, info.st_ino) == (target_stat.st_dev, target_stat.st_ino):
+            vals = list(info)
+            vals[2] = info.st_dev + 777
+            return os.stat_result(vals)
+        return info
+
+    monkeypatch.setattr(private_file.os, 'fstat', fake_dev_fstat)
+    dev_res = run(('x',), now=NOW, opts=Options(x_inbox=stage, x_inbox_internal_only=True))
+    assert dev_res['items'] == []
+    assert account(dev_res, 'karpathy')['error'] == 'x_inbox_invalid'

@@ -43,10 +43,18 @@ ssh -i <key> xinbox@159.65.11.18 "x-posts-YYYYMMDDTHH00Z.json <sha256>" < 文件
 ## 拉取
 
 1. `rsync -rt --ignore-existing` 从 DO 拉到内置盘 `x-inbox-stage/`，只收 `x-posts-*.json`，排除点文件和子目录。stage 留 40 天（DO 留 30 天），不会重复下载，`:05` 发布器直接从此目录读取（净增 0 B）。
-2. 默认 launchd 调度不传 `--dest`，不调用 `x_inbox_copy.py`，不访问任何 `/Volumes` 外置盘路径；拒绝将 `X_INBOX_PULL_STAGE` 指向 `/Volumes` 或含 `..` 的路径。
-3. 仅在人工显式传 `--dest DIR` 时，才调用 `x_inbox_copy.py` 将 `x-inbox-stage/` 中缺失的包原子补拷到目标目录（先写点开头临时文件，再 `link()` 成正式名，不覆盖、不删目标文件；保留原 mtime，权限 `0644`），不影响 `:05` 发布主链路。
+2. 在 `rsync` 与 40 天清理前均执行内置盘强校验：规范化路径后大小写不敏感拦截 `/volumes` 及 `/system/volumes/data/volumes`（含多斜杠与 `..`），逐级检查从 `$HOME` 到 `$STAGE` 每一级目录均非软链、与 `$HOME` 同设备（`st_dev` 一致）、属主合规且非组/他写（`mode & 0o022 == 0`，严格放行生产默认 `0755`）；清理使用 `find -P "$STAGE" -xdev`，确保绝不触碰或误删外置盘文件。
+3. 默认 launchd 调度不传 `--dest`，不调用 `x_inbox_copy.py`，不访问任何 `/Volumes` 外置盘路径。仅在人工显式传 `--dest DIR` 时，才调用 `x_inbox_copy.py` 将 `x-inbox-stage/` 中缺失的包原子补拷到目标目录（先写点开头临时文件，再 `link()` 成正式名，不覆盖、不删目标文件；保留原 mtime，权限 `0644`），不影响 `:05` 发布主链路；支持 `--check-only` 只读预检（不联网、不写文件）。
 
 日志：`~/projects/shiguang-news-publish/log/x-inbox-pull{,.err}.log`，失败不报警，`:05` 发布不依赖它。
+
+## 联动切换与回退（checkout 外脚本 × `code-sha`）
+
+`~/projects/shiguang-news-publish/x-inbox-pull.sh` 位于 `checkout` 之外，**必须与 `release-selection/code-sha` 联动备份、联动切换、失败联动回退**（无需 `sudo`，不改 plist）：
+- **备份**：切版前以 `OLD_SHA` 命名备份现有 `x-inbox-pull.sh` 并记录 `shasum -a 256` 校验和。
+- **联切**：在 `:15–:35` 窗口先用 `switch.py switch "$TARGET"` 切 `code-sha`；确认 `SWITCH_OK` 后再用同目录临时文件 + `mv` 原子安装 `checkout/tools/x_inbox_pull.sh`、核对 SHA-256 并跑 `/bin/sh "$BASE/x-inbox-pull.sh" --check-only`。严禁只切 `code-sha` 留旧拉取脚本（仍碰 SSD）。
+- **联退**：安装/预检失败或 `:55→:05` 核验失败时，先用备份文件 + SHA-256 校验原子恢复旧 `x-inbox-pull.sh`，再在 `:15–:35` 执行 `switch.py rollback "$OLD_SHA"`。严禁只退 `code-sha` 留新拉取脚本（旧发布器读不到外置盘新包）。
+- **新鲜度核验**：盯紧下一个 `:55` 拉取日志（`last exit code = 0`、`x-inbox-pull ok: staged=...`、`x-inbox-stage/` 新整点包落盘）与紧随的 `:05` 发布及公网 `/data/health.json`（X 源 `status=ok` 且时间推进）。完整可执行命令见 [MAC-PUBLISH.md](MAC-PUBLISH.md#checkout-外独立脚本-x-inbox-pullsh-联动切换与联动回退)。
 
 ## 安装（终审通过后）
 

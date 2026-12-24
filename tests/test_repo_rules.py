@@ -155,29 +155,74 @@ class RepoRulesRejectionTests(unittest.TestCase):
             self.assertTrue(any("missing required field 'stability'" in e for e in errors))
             self.assertTrue(any('duplicate hotsearch provider order' in e for e in errors))
 
-    def test_rejects_hardcoded_external_volume_in_publish_entries(self):
+    def _write_clean_publish_entries(self, root: Path) -> None:
+        (root / 'tools').mkdir(exist_ok=True)
+        (root / 'deploy').mkdir(exist_ok=True)
+        clean_plist = (
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<!-- NEVER access /Volumes/kwin_SSD or /Volumes/资料盘 or /volumes/ext -->\n'
+            '<plist version="1.0"><dict>'
+            '<key>Stage</key><string>/Users/kwin/projects/shiguang-news-publish/x-inbox-stage</string>'
+            '<key>LocalSub</key><string>/Users/kwin/volumes/local-cache</string>'
+            '<key>DataUser</key><string>/System/Volumes/Data/Users/kwin/projects/shiguang-news-publish/x-inbox-stage</string>'
+            '</dict></plist>\n'
+        )
+        clean_sh = (
+            '#!/bin/sh\n'
+            '# NEVER access /Volumes/kwin_SSD or /Volumes/资料盘 or /volumes/ext\n'
+            'STAGE=/Users/kwin/projects/shiguang-news-publish/x-inbox-stage\n'
+            'LOCAL=/Users/kwin/volumes/local-cache\n'
+            'DATA_USER=/System/Volumes/Data/Users/kwin/projects/shiguang-news-publish/x-inbox-stage\n'
+            'echo ok # avoid /Volumes/kwin_SSD\n'
+        )
+        clean_py = (
+            '# NEVER access /Volumes/kwin_SSD or /Volumes/资料盘 or /volumes/ext\n'
+            "STAGE = '/Users/kwin/projects/shiguang-news-publish/x-inbox-stage'\n"
+            "LOCAL = '/Users/kwin/volumes/local-cache'\n"
+            "DATA_USER = '/System/Volumes/Data/Users/kwin/projects/shiguang-news-publish/x-inbox-stage'\n"
+        )
+        for rel in linter.PUBLISH_INTERNAL_DISK_ENTRIES:
+            path = root / rel
+            if rel.endswith(('.plist', '.plist.example')):
+                path.write_text(clean_plist, encoding='utf-8')
+            elif rel.endswith('.py'):
+                path.write_text(clean_py, encoding='utf-8')
+            else:
+                path.write_text(clean_sh, encoding='utf-8')
+
+    def test_publish_entries_allow_comments_and_internal_subdirs_across_all_seven_entries(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            (root / 'tools').mkdir()
-            (root / 'deploy').mkdir()
-            (root / 'tools/mac_publish.py').write_text(
-                "X_INBOX = '/Volumes/kwin_SSD/Development/shiguang-data/x-inbox'\n",
-                encoding='utf-8',
-            )
-            (root / 'tools/x_inbox_pull.sh').write_text(
-                "#!/bin/sh\nDEST=/Volumes/kwin_SSD/Development/shiguang-data/x-inbox\n",
-                encoding='utf-8',
-            )
-            (root / 'deploy/x-inbox-pull.launchd.plist').write_text(
-                '<?xml version="1.0" encoding="UTF-8"?>\n'
-                '<plist version="1.0"><dict><key>WorkingDirectory</key>'
-                '<string>/Volumes/kwin_SSD/inbox</string></dict></plist>\n',
-                encoding='utf-8',
-            )
-            errors = linter.check_no_external_volume_in_publish_entries(root)
-            self.assertTrue(any('tools/mac_publish.py:1' in e and '/Volumes/kwin_SSD' in e for e in errors), errors)
-            self.assertTrue(any('tools/x_inbox_pull.sh:2' in e and '/Volumes/kwin_SSD' in e for e in errors), errors)
-            self.assertTrue(any('deploy/x-inbox-pull.launchd.plist' in e and '/Volumes' in e for e in errors), errors)
+            self._write_clean_publish_entries(root)
+            self.assertEqual(linter.check_no_external_volume_in_publish_entries(root), [])
+
+    def test_rejects_hardcoded_external_volume_variants_across_all_seven_publish_entries(self):
+        bad_paths = (
+            '/Volumes/kwin_SSD/Development/shiguang-data/x-inbox',
+            '/Volumes/资料盘/x-inbox',
+            '/volumes/kwin_SSD/x-inbox',
+            '//Volumes/kwin_SSD/x-inbox',
+            '/System/Volumes/Data/Volumes/kwin_SSD/x-inbox',
+        )
+        for rel in linter.PUBLISH_INTERNAL_DISK_ENTRIES:
+            for bad in bad_paths:
+                with self.subTest(rel=rel, bad=bad):
+                    with tempfile.TemporaryDirectory() as tmp:
+                        root = Path(tmp)
+                        self._write_clean_publish_entries(root)
+                        target = root / rel
+                        if rel.endswith(('.plist', '.plist.example')):
+                            target.write_text(
+                                '<?xml version="1.0" encoding="UTF-8"?>\n'
+                                f'<plist version="1.0"><dict><key>Dir</key><string>{bad}</string></dict></plist>\n',
+                                encoding='utf-8',
+                            )
+                        elif rel.endswith('.py'):
+                            target.write_text(f"X_INBOX = '{bad}'\n", encoding='utf-8')
+                        else:
+                            target.write_text(f'#!/bin/sh\nDEST="{bad}"\n', encoding='utf-8')
+                        errors = linter.check_no_external_volume_in_publish_entries(root)
+                        self.assertTrue(any(rel in e for e in errors), (rel, bad, errors))
 
     def test_rejects_ruff_dead_code(self):
         with tempfile.TemporaryDirectory() as tmp:

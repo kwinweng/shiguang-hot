@@ -11,11 +11,13 @@ import argparse
 import ast
 from html.parser import HTMLParser
 import importlib
+import io
 import json
 import plistlib
 import re
 import subprocess
 import sys
+import tokenize
 from pathlib import Path
 from typing import get_args
 
@@ -666,7 +668,14 @@ PUBLISH_INTERNAL_DISK_ENTRIES = (
     'tools/x_inbox_pull.sh',
     'deploy/x-inbox-pull.launchd.plist',
 )
-_HARDCODED_EXTERNAL_VOLUME_RE = re.compile(r'/Volumes/[A-Za-z0-9_.-]+')
+_HARDCODED_EXTERNAL_VOLUME_RE = re.compile(
+    r'(?<![\w.-])(?:/+system/+volumes/+data)?/+volumes/+[^\s\'"`<>|;,)\\*]+',
+    re.IGNORECASE,
+)
+_BARE_EXTERNAL_VOLUME_RE = re.compile(
+    r'^(?:/+system/+volumes/+data)?/+volumes/?$',
+    re.IGNORECASE,
+)
 
 
 def _iter_plist_strings(value):
@@ -681,6 +690,57 @@ def _iter_plist_strings(value):
             yield from _iter_plist_strings(item)
 
 
+def _strip_shell_comment(line: str) -> str:
+    """Strip pure or unquoted trailing shell # comments while keeping quoted # intact."""
+    stripped = line.lstrip()
+    if stripped.startswith('#'):
+        return ''
+    in_single = False
+    in_double = False
+    escaped = False
+    out: list[str] = []
+    for idx, ch in enumerate(line):
+        if escaped:
+            out.append(ch)
+            escaped = False
+            continue
+        if ch == '\\' and not in_single:
+            out.append(ch)
+            escaped = True
+            continue
+        if ch == "'" and not in_double:
+            in_single = not in_single
+            out.append(ch)
+            continue
+        if ch == '"' and not in_single:
+            in_double = not in_double
+            out.append(ch)
+            continue
+        if ch == '#' and not in_single and not in_double and (idx == 0 or line[idx - 1].isspace()):
+            break
+        out.append(ch)
+    return ''.join(out)
+
+
+def _find_python_external_volume_hit(text: str) -> tuple[int, str] | None:
+    """Scan Python source ignoring # comments (tokenize.COMMENT)."""
+    try:
+        for tok in tokenize.generate_tokens(io.StringIO(text).readline):
+            if tok.type == tokenize.COMMENT:
+                continue
+            match = _HARDCODED_EXTERNAL_VOLUME_RE.search(tok.string)
+            if match:
+                line_offset = tok.string.count('\n', 0, match.start())
+                return tok.start[0] + line_offset, match.group(0)
+    except tokenize.TokenError:
+        for lineno, line in enumerate(text.splitlines(), 1):
+            code = _strip_shell_comment(line)
+            match = _HARDCODED_EXTERNAL_VOLUME_RE.search(code)
+            if match:
+                return lineno, match.group(0)
+    return None
+
+
 def check_no_external_volume_in_publish_entries(root: Path) -> list[str]:
     """Production publish and launchd pull entrypoints must stay on Mini internal disk (no /Volumes/* TCC traps)."""
     errors: list[str] = []
@@ -689,11 +749,6 @@ def check_no_external_volume_in_publish_entries(root: Path) -> list[str]:
         if not path.is_file():
             errors.append(f'publisher: missing {rel}')
             continue
-        text = path.read_text(encoding='utf-8')
-        match = _HARDCODED_EXTERNAL_VOLUME_RE.search(text)
-        if match:
-            line = text.count('\n', 0, match.start()) + 1
-            errors.append(f'publisher: hardcoded external volume path {match.group(0)!r} forbidden in {rel}:{line}')
         if rel.endswith(('.plist', '.plist.example')):
             try:
                 data = plistlib.loads(path.read_bytes())
@@ -701,8 +756,22 @@ def check_no_external_volume_in_publish_entries(root: Path) -> list[str]:
                 errors.append(f'publisher: invalid plist {rel}: {exc}')
                 continue
             for item in _iter_plist_strings(data):
-                if '/Volumes' in item:
+                if _HARDCODED_EXTERNAL_VOLUME_RE.search(item) or _BARE_EXTERNAL_VOLUME_RE.match(item.strip()):
                     errors.append(f'publisher: external /Volumes value {item!r} forbidden in {rel}')
+                    break
+            continue
+        text = path.read_text(encoding='utf-8')
+        if rel.endswith('.py'):
+            hit = _find_python_external_volume_hit(text)
+            if hit is not None:
+                lineno, matched = hit
+                errors.append(f'publisher: hardcoded external volume path {matched!r} forbidden in {rel}:{lineno}')
+        else:
+            for lineno, line in enumerate(text.splitlines(), 1):
+                code = _strip_shell_comment(line)
+                match = _HARDCODED_EXTERNAL_VOLUME_RE.search(code)
+                if match:
+                    errors.append(f'publisher: hardcoded external volume path {match.group(0)!r} forbidden in {rel}:{lineno}')
                     break
     return errors
 

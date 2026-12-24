@@ -92,20 +92,38 @@ def _load_private_file():
 private_file = _load_private_file()
 
 
-def x_inbox_path(home=None):
-    """Internal-disk X inbox stage under the account home (never an external volume)."""
+def _normalize_x_inbox_path(home):
+    if home is None:
+        return ''
+    try:
+        home_norm = private_file.normalize_abs_path(home)
+        target = private_file.normalize_abs_path(os.path.join(home_norm, X_INBOX_REL))
+    except private_file.PrivateFileError as exc:
+        raise ValueError(f'X inbox path must stay on internal disk ({exc.code}): {home}') from None
+    if private_file.is_external_volume_path(home_norm) or private_file.is_external_volume_path(target):
+        raise ValueError(f'X inbox path must stay on internal disk, not {target}')
+    return target
+
+
+def x_inbox_path(home=None, *, verify=True):
+    """Internal-disk X inbox stage under the account home (never an external volume or symlink escape)."""
     if home is None:
         try:
             home = private_file.account_home()
         except (KeyError, OSError):
             return ''
-    path = os.path.normpath(os.path.join(os.fspath(home), X_INBOX_REL))
-    if not os.path.isabs(path) or path == '/Volumes' or path.startswith('/Volumes/'):
-        raise ValueError(f'X inbox path must stay on internal disk, not {path}')
-    return path
+    target = _normalize_x_inbox_path(home)
+    if verify:
+        try:
+            fd = private_file.open_verified_dir(target, home=home, internal_only=True, require_exists=False)
+            if fd is not None:
+                os.close(fd)
+        except private_file.PrivateFileError as exc:
+            raise ValueError(f'X inbox path failed internal-disk guard ({exc.code}): {target}') from None
+    return target
 
 
-X_INBOX = x_inbox_path()
+X_INBOX = x_inbox_path(verify=False)
 
 
 def source_credentials(state, home=None):
@@ -328,7 +346,11 @@ def run_cycle(code_sha, state, lock):
                 raise RuntimeError('public data/search-index.json differs from the Pages parent; cannot use it as the search baseline')
             print(f'public_baseline_search_sha256={hashlib.sha256(expected).hexdigest()}', flush=True)
             del expected
-            refresh_env.update(REBANG_X_INBOX=x_inbox_path(), REBANG_VERIFIED_SEARCH_BASELINE=str(baseline))
+            refresh_env.update(
+                REBANG_X_INBOX=x_inbox_path(),
+                REBANG_X_INBOX_INTERNAL_ONLY='1',
+                REBANG_VERIFIED_SEARCH_BASELINE=str(baseline),
+            )
 
         if not os.path.lexists(record):
             current_blob = git('hash-object', '--no-filters', str(database))

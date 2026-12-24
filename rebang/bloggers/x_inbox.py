@@ -14,6 +14,7 @@ from urllib.parse import urlsplit
 from . import X_STALE_HOURS
 from .common import iso, parse_time, source_id
 from .x import _TCO, _avatar, display_post_text, normalize_post_text, x_posts
+from ..private_file import PrivateFileError, open_verified_dir
 
 MAX_BYTES = 5 * 1024 * 1024
 HOUR = timedelta(hours=1)
@@ -410,13 +411,14 @@ def _read_package(directory, name, hour, handles):
     return stamp, observed, posts
 
 
-def _packages(path, now, handles):
+def _packages(path, now, handles, *, internal_only=False):
     """Yield fully checked packages from newest hour to oldest, with failure codes."""
+    strict = bool(internal_only or os.environ.get('REBANG_X_INBOX_INTERNAL_ONLY') == '1')
     try:
-        directory = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        directory = open_verified_dir(path, internal_only=strict, require_exists=True)
     except FileNotFoundError:
         return
-    except OSError:
+    except (PrivateFileError, OSError):
         yield None, {}, {}, 'x_inbox_invalid'
         return
 
@@ -483,7 +485,7 @@ def _index_cache(cached, handles):
     return result
 
 
-def read_inbox(path, platform, now, fetched_at, limit, cached):
+def read_inbox(path, platform, now, fetched_at, limit, cached, *, internal_only=False):
     """Validate whole packages, select globally by native ID, then rank per author."""
     now = now.astimezone(timezone.utc)
     handles = {a['handle'].lower(): a['handle'] for a in platform['accounts']}
@@ -496,7 +498,7 @@ def read_inbox(path, platform, now, fetched_at, limit, cached):
         for handle, candidates in winners.items():
             winners[handle] = nlargest(limit, candidates, key=lambda entry: entry[1].order_key(entry[0]))
 
-    for made, checked, rows, error in _packages(path, now, handles):
+    for made, checked, rows, error in _packages(path, now, handles, internal_only=internal_only):
         if error == 'x_dump_stale':
             if reason == 'x_dump_missing':
                 stale_stamp, reason = made, error

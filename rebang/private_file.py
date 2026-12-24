@@ -21,6 +21,7 @@ import ctypes.util
 import errno
 import os
 import pwd
+import re
 import secrets
 import stat
 import sys
@@ -326,3 +327,149 @@ def write_private(path, text):
         os.close(folder)
     if not check_private(path):
         raise PrivateFileError('not_private_after_write')
+
+
+# ---------- internal-disk directory guard (non-secret dirs, allows 0755) ----------
+
+_EXTERNAL_VOLUME_PREFIXES = ('/volumes', '/system/volumes/data/volumes')
+
+
+def normalize_abs_path(path):
+    """Collapse repeated slashes (including POSIX leading //) and normalize an absolute path."""
+    raw = os.fspath(path)
+    if not isinstance(raw, str) or not raw.startswith('/'):
+        raise PrivateFileError('bad_path')
+    collapsed = re.sub(r'/+', '/', raw)
+    norm = os.path.normpath(collapsed)
+    while norm.startswith('//'):
+        norm = norm[1:]
+    if not norm.startswith('/'):
+        raise PrivateFileError('bad_path')
+    return norm
+
+
+def is_external_volume_path(path):
+    """Case-insensitively detect /Volumes and /System/Volumes/Data/Volumes paths."""
+    low = normalize_abs_path(path).lower()
+    return any(low == prefix or low.startswith(prefix + '/') for prefix in _EXTERNAL_VOLUME_PREFIXES)
+
+
+def _map_darwin_system_prefix(norm):
+    """Map macOS root-owned /var -> /private/var (and /tmp -> /private/tmp) only when unmodified."""
+    if sys.platform != 'darwin':
+        return norm
+    for alias, target in (('/var', 'private/var'), ('/tmp', 'private/tmp')):
+        if norm == alias or norm.startswith(alias + '/'):
+            try:
+                info = os.lstat(alias)
+                if stat.S_ISLNK(info.st_mode) and info.st_uid == 0 and os.readlink(alias) == target:
+                    return '/private' + norm
+            except OSError:
+                pass
+            break
+    return norm
+
+
+def _open_dir_chain(norm, *, strict_from=None, require_exists=True, expected_dev=None,
+                    allow_root_target=False):
+    """Walk from / to norm with O_NOFOLLOW|O_DIRECTORY, enforcing owner/mode/st_dev invariants."""
+    mapped = _map_darwin_system_prefix(norm)
+    mapped_strict = _map_darwin_system_prefix(strict_from) if strict_from is not None else None
+    parts = [part for part in mapped.split('/') if part]
+    try:
+        fd = os.open('/', _DIR_FLAGS)
+    except OSError:
+        raise PrivateFileError('unreadable') from None
+    uid = os.getuid()
+    cur = ''
+    try:
+        for index, part in enumerate(parts):
+            cur = f'{cur}/{part}'
+            is_last = index == len(parts) - 1
+            try:
+                child = os.open(part, _DIR_FLAGS, dir_fd=fd)
+            except FileNotFoundError:
+                if require_exists:
+                    raise
+                os.close(fd)
+                return None
+            except OSError:
+                raise PrivateFileError('unsafe_dir') from None
+            os.close(fd)
+            fd = child
+            info = os.fstat(fd)
+            if not stat.S_ISDIR(info.st_mode):
+                raise PrivateFileError('not_directory')
+            is_home = mapped_strict is not None and cur == mapped_strict
+            in_strict = mapped_strict is not None and (is_home or cur.startswith(mapped_strict + '/'))
+            if in_strict or is_last:
+                if is_home or (is_last and allow_root_target):
+                    if info.st_uid not in (0, uid):
+                        raise PrivateFileError('directory_owner')
+                elif info.st_uid != uid:
+                    raise PrivateFileError('directory_owner')
+                if info.st_mode & 0o022:
+                    raise PrivateFileError('directory_shared')
+                if expected_dev is not None and info.st_dev != expected_dev:
+                    raise PrivateFileError('external_device')
+            else:
+                if info.st_uid not in (0, uid):
+                    raise PrivateFileError('directory_owner')
+                is_sticky_system_tmp = info.st_uid == 0 and bool(info.st_mode & stat.S_ISVTX)
+                if (info.st_mode & 0o022) and not is_sticky_system_tmp:
+                    raise PrivateFileError('directory_shared')
+        return fd
+    except BaseException:
+        os.close(fd)
+        raise
+
+
+def open_verified_dir(path, *, home=None, internal_only=False, require_exists=True):
+    """Open a directory after step-by-step no-symlink, owner, non-group/other-writable and st_dev checks.
+
+    Allows production default 0755 directories (rejects mode & 0o022 != 0).
+    When internal_only is True (or path lies under home), rejects /Volumes and /System/Volumes/Data/Volumes
+    aliases and verifies target + every subdirectory from home shares home's physical device (st_dev).
+    """
+    raw = os.fspath(path)
+    if not isinstance(raw, str) or not raw:
+        raise PrivateFileError('bad_path')
+    if not raw.startswith('/'):
+        if internal_only:
+            raise PrivateFileError('bad_path')
+        raw = os.path.abspath(raw)
+    norm = normalize_abs_path(raw)
+    if internal_only and is_external_volume_path(norm):
+        raise PrivateFileError('external_volume')
+
+    if home is None:
+        try:
+            home = account_home()
+        except (KeyError, OSError):
+            home = None
+    home_norm = normalize_abs_path(home) if home is not None else None
+    if internal_only:
+        if home_norm is None:
+            raise PrivateFileError('missing_home')
+        if is_external_volume_path(home_norm):
+            raise PrivateFileError('external_volume')
+
+    under_home = home_norm is not None and (norm == home_norm or norm.startswith(home_norm + '/'))
+    if under_home and is_external_volume_path(norm):
+        raise PrivateFileError('external_volume')
+
+    if internal_only or under_home:
+        home_fd = _open_dir_chain(home_norm, strict_from=home_norm, require_exists=require_exists)
+        if home_fd is None:
+            return None
+        try:
+            home_dev = os.fstat(home_fd).st_dev
+        finally:
+            os.close(home_fd)
+        return _open_dir_chain(
+            norm,
+            strict_from=home_norm if under_home else None,
+            require_exists=require_exists,
+            expected_dev=home_dev,
+        )
+    return _open_dir_chain(norm, strict_from=None, require_exists=require_exists, allow_root_target=True)

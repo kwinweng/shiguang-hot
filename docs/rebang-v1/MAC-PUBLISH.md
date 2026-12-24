@@ -5,7 +5,7 @@
 ## 入口与防护
 
 - `tools/mac_publish.sh --code-sha FULL_SHA` 只用于专用 clone。由同一个标准账号从手动和系统 `launchd` 运行。`PATH` 和 `BOX_PYTHON` 使用绝对路径；需要 Python 3.11+、`beautifulsoup4`、`pillow`、`lxml`、`flock`、`realpath` 和支持原子推送的 Git。`PATH` 将该 Python 环境的 `bin` 放在系统目录之前，以便接收脚本调用同一环境的 `python3`。
-- 代码固定在 detached HEAD（必须等于 `--code-sha`），不自动拉入生产代码，换代码只能手动（见下文）；每轮只 `fetch` 两个数据来源 ref，不 reset/clean。首轮以远端 `main:tg.db` 为起点，最多只替换仍与固定提交一致的 `tg.db`；后续保留本地采集数据和运行缓存。专用工作区不要运行任何其他会写 DB、采集缓存或发布的入口。不读取翻译密钥。公网发布轮次将内置盘 `<账号家目录>/projects/shiguang-news-publish/x-inbox-stage` 作为 `REBANG_X_INBOX` 传给刷新脚本（家目录同样取 `pwd`，忽略继承的 `HOME`/`REBANG_X_INBOX`，严禁指向 `/Volumes` 外置盘，避免 macOS TCC 弹窗卡死；`file://` 合成演练不提供该变量）。来源登录只认固定位置 `<账号家目录>/.config/rebang/weibo-cookie.txt`、`weread-session.json`，家目录取系统账号库（`pwd`），不看继承的 `HOME`。规则在 `rebang/private_file.py`：从 `/` 起逐级不跟软链接地打开；每级上级目录须是 root 或本账号所有、组和其他人不可写、没有允许类 ACL（macOS 家目录自带的 `everyone deny delete` 可以）；`rebang` 目录须本账号所有、0700、无 ACL；文件须是本账号的普通文件、0600 以内且本人可读、只有一个硬链接、无 ACL。合格才把**路径**交给采集脚本（发布器只打开检查、不读内容）；否则把对应环境变量置空（明确禁用，不依赖备用路径），该平台显示「未配置」。这只是预检：采集器读取时在同一个文件描述符上按同样规则再查，检查后被换掉只会读失败、降级为未配置。不继承 `REBANG_WEIBO_COOKIE`/`REBANG_WEREAD_SESSION` 环境变量。真正进入采集前打印 `source_credentials=weibo,weread`（或 `none`），只表示本地预检通过，不代表登录有效，也不含内容；`HALT` 等提前停下的轮次不打印。落盘用 `python -m rebang.bloggers.weibo save-cookie` 和 `weread login --session …`，见 `COLLECTION-RECOVERY.md`。
+- 代码固定在 detached HEAD（必须等于 `--code-sha`），不自动拉入生产代码，换代码只能手动（见下文）；每轮只 `fetch` 两个数据来源 ref，不 reset/clean。首轮以远端 `main:tg.db` 为起点，最多只替换仍与固定提交一致的 `tg.db`；后续保留本地采集数据和运行缓存。专用工作区不要运行任何其他会写 DB、采集缓存或发布的入口。不读取翻译密钥。公网发布轮次将内置盘 `<账号家目录>/projects/shiguang-news-publish/x-inbox-stage` 作为 `REBANG_X_INBOX`（并附 `REBANG_X_INBOX_INTERNAL_ONLY=1`）传给刷新脚本：家目录取 `pwd` 忽略继承的 `HOME`/`REBANG_X_INBOX`，规范化路径后大小写不敏感拦截 `/volumes` 及 `/system/volumes/data/volumes` 别名，逐级 `O_NOFOLLOW` 校验从账号家目录到目标的每一级目录非软链、与家目录同设备（`st_dev` 一致）、属主合规且非组/他写（`mode & 0o022 == 0`，严格放行生产默认 `0755`）；`file://` 合成演练不提供该变量。来源登录只认固定位置 `<账号家目录>/.config/rebang/weibo-cookie.txt`、`weread-session.json`，家目录取系统账号库（`pwd`），不看继承的 `HOME`。规则在 `rebang/private_file.py`：从 `/` 起逐级不跟软链接地打开；每级上级目录须是 root 或本账号所有、组和其他人不可写、没有允许类 ACL（macOS 家目录自带的 `everyone deny delete` 可以）；`rebang` 目录须本账号所有、0700、无 ACL；文件须是本账号的普通文件、0600 以内且本人可读、只有一个硬链接、无 ACL。合格才把**路径**交给采集脚本（发布器只打开检查、不读内容）；否则把对应环境变量置空（明确禁用，不依赖备用路径），该平台显示「未配置」。这只是预检：采集器读取时在同一个文件描述符上按同样规则再查，检查后被换掉只会读失败、降级为未配置。不继承 `REBANG_WEIBO_COOKIE`/`REBANG_WEREAD_SESSION` 环境变量。真正进入采集前打印 `source_credentials=weibo,weread`（或 `none`），只表示本地预检通过，不代表登录有效，也不含内容；`HALT` 等提前停下的轮次不打印。落盘用 `python -m rebang.bloggers.weibo save-cookie` 和 `weread login --session …`，见 `COLLECTION-RECOVERY.md`。
 - 持锁依次跑旧流水线、`rebang_refresh.sh --no-publish`、`write_build_info.py`。有 SQLite journal/WAL/SHM 就拒绝。在临时 Git index 上从 `main` 父提交构造纯 `tg.db` 数据提交，提交信息固定为 `Refresh public collection data`；**库没变也照样建一个空的数据提交**（树与父提交相同），所以每轮 `main` 都会前进一个提交。下一轮靠 `refs.json` 记录的 SHA 认出这是自己推的，空提交同样适用。`build-info.json` 的 `source_commit` 是固定运行代码，不是数据提交；`database_sha256` 对比实际入库的 blob。
 - `publish_pages.sh --dry-run --already-built` 只打包。新入口以观察到的 `gh-pages` 为唯一父提交，保持打包 tree 不变。把父包和待推包分别 `git archive` 到干净树，给原版 `deploy/news-sync.sh --dry-run` 检查。公网 `data/meta.json` 须与父包 `rebang/data/meta.json` 字节一致，才把父包作为本地基线；它不证明接收端安装的每个文件都相同。
 - 持同一把发布锁，从同一父提交取 `rebang/data/search-index.json`（非空普通文件），与公网 HTTPS `data/search-index.json` 的 HTTP 200 响应逐字节比对。仅成功时把该轮私有临时文件路径作为 `REBANG_VERIFIED_SEARCH_BASELINE` 传给 v11 刷新；轮次结束即清理，不持久化、不打包、不改变搜索输出，也不从内部归档兜底。该路径只供后续构建使用，消费者仍须验证索引结构。缺文件、下载失败、非 200 或字节不符，在初始化检查点和采集前退出 1，记录 `Mac publish failed` 到现有错误日志；不推送、不写 HALT，下一轮重新核对。推送前也核对候选包包含非空普通索引、归档字节与候选 Git blob 一致；不推送会使下一轮失去基线的包。`file://` 合成演练不访问公网、不提供这个基线，但与公网发布应用同一候选文件和归档字节校验。
@@ -220,6 +220,85 @@ TARGET=<获批的 40 位合并提交 SHA>
 | 3 | `FREEZE`，恢复也没能核实 | 保留现场，「🙋等阿欢」 |
 
 若进程被强杀或断电，没有输出结果，也按 `FREEZE` 处理：代码与 `code-sha` 不一致时，门禁会拒绝发布。
+
+### checkout 外独立脚本 `x-inbox-pull.sh` 联动切换与联动回退
+
+`~/projects/shiguang-news-publish/x-inbox-pull.sh` 安装在 `checkout` 之外（由 `local.shiguang.x-inbox-pull` 每小时 `:55` 执行），不受 `code-sha` 自动切换。凡涉及 `tools/x_inbox_pull.sh` 与 `tools/mac_publish.py` 收件箱路径联动的版本（如 item:948 方案 B1），**严禁只切一端或只退一端**：
+- 只切 `code-sha` 不换 `x-inbox-pull.sh` → 旧拉取脚本仍每小时调用 `x_inbox_copy.py` 写 `/Volumes/kwin_SSD`，仍会触发夜间 TCC 卡死；
+- 只退 `code-sha` 不恢复旧 `x-inbox-pull.sh` → 旧发布器回退去读外置盘 `x-inbox/`，而新拉取脚本默认不再同步外置盘，导致 X 源失鲜。
+
+全流程以 `kwin` 在 `:15–:35` 窗口内执行（无需 `sudo`，不改 plist，不碰 `tg.db`/`refs.json`/`HALT`），详表同步见 [X-INBOX-DO.md](X-INBOX-DO.md)：
+
+1. **切换前联动备份（带 SHA-256 校验）**：
+
+   ```sh
+   BASE=/Users/kwin/projects/shiguang-news-publish
+   OLD_SHA=$(cat "$BASE/release-selection/code-sha")
+   PULL_LIVE="$BASE/x-inbox-pull.sh"
+   PULL_BAK="$BASE/x-inbox-pull.sh.bak.${OLD_SHA}"
+   install -m 0755 "$PULL_LIVE" "$PULL_BAK"
+   ORIG_SUM=$(shasum -a 256 "$PULL_LIVE" | awk '{print $1}')
+   BAK_SUM=$(shasum -a 256 "$PULL_BAK" | awk '{print $1}')
+   [ "$ORIG_SUM" = "$BAK_SUM" ] || { echo "BACKUP_SHA_MISMATCH"; exit 1; }
+   printf '%s  %s\n' "$ORIG_SUM" "$PULL_BAK" > "${PULL_BAK}.sha256"
+   echo "PULL_BACKUP_OK OLD_SHA=$OLD_SHA OLD_PULL_SHA256=$ORIG_SUM"
+   ```
+
+2. **先切 `code-sha`，成功后再原子替换 `x-inbox-pull.sh` 并自检**：
+   - 先执行上文第 3 步 `/usr/bin/python3 -I "$SWITCH" switch "$TARGET"`。若退出码非 0，停止，不要替换 `x-inbox-pull.sh`（两脚仍保持旧版配对）。
+   - `SWITCH_OK` 后，用同目录临时文件 + `mv` 原子替换 `x-inbox-pull.sh`，核对 SHA-256 与 `checkout/tools/x_inbox_pull.sh` 一致，并执行 `--check-only` 只读预检（不联网、不写文件）：
+
+   ```sh
+   NEW_SRC="$BASE/checkout/tools/x_inbox_pull.sh"
+   NEW_SUM=$(shasum -a 256 "$NEW_SRC" | awk '{print $1}')
+   TMP_PULL="$BASE/.x-inbox-pull.sh.new.$$"
+   install -m 0755 "$NEW_SRC" "$TMP_PULL" && mv -f "$TMP_PULL" "$PULL_LIVE"
+   LIVE_SUM=$(shasum -a 256 "$PULL_LIVE" | awk '{print $1}')
+   [ "$LIVE_SUM" = "$NEW_SUM" ] || { echo "INSTALL_SHA_MISMATCH"; exit 1; }
+   /bin/sh -n "$PULL_LIVE" && /bin/sh "$PULL_LIVE" --check-only
+   echo "PULL_SWITCH_OK NEW_PULL_SHA256=$LIVE_SUM"
+   ```
+
+   - 若替换或 `--check-only` 失败，立即执行下方「联动回退」（先恢复旧 `x-inbox-pull.sh`，再把 `code-sha` 退回 `OLD_SHA`）。
+
+3. **失败联动回退（先恢复旧 `x-inbox-pull.sh`，再退 `code-sha`）**：
+   - 先核对备份文件 SHA-256 并原子恢复 `x-inbox-pull.sh`，再执行 `/usr/bin/python3 -I "$SWITCH" rollback "$OLD_SHA"`：
+
+   ```sh
+   shasum -a 256 -c "${PULL_BAK}.sha256"
+   TMP_RESTORE="$BASE/.x-inbox-pull.sh.restore.$$"
+   install -m 0755 "$PULL_BAK" "$TMP_RESTORE" && mv -f "$TMP_RESTORE" "$PULL_LIVE"
+   RESTORE_SUM=$(shasum -a 256 "$PULL_LIVE" | awk '{print $1}')
+   [ "$RESTORE_SUM" = "$(awk '{print $1}' "${PULL_BAK}.sha256")" ] || { echo "RESTORE_SHA_MISMATCH"; exit 1; }
+   /usr/bin/python3 -I "$SWITCH" rollback "$OLD_SHA"; rc=$?
+   echo "ROLLBACK_RC=$rc"
+   ```
+
+   - 若 `rollback` 返回非 0（如窗口内锁冲突 75 或 `FREEZE` 3）且 `code-sha` 仍停在 `TARGET`：不要留「新版发布器 + 旧版拉取脚本」半回退状态，按实际 `code-sha` 重新对齐 `x-inbox-pull.sh`（若 `FREEZE` 则保留现场直报阿欢）。
+
+4. **切换后 `:55 → :05` 端到端新鲜度核验（只读）**：
+   - **`:55` 拉取核验**（下一个 `:55` 后）：
+
+   ```sh
+   launchctl print system/local.shiguang.x-inbox-pull | grep -E 'state|last exit'
+   tail -n 5 "$BASE/log/x-inbox-pull.log"
+   tail -n 5 "$BASE/log/x-inbox-pull.err.log"
+   ls -lt "$BASE/x-inbox-stage"/x-posts-*.json | head -n 3
+   ```
+
+   通过条件：`last exit code = 0`、`x-inbox-pull.log` 出现本小时 `x-inbox-pull ok: staged=...`、`err.log` 无新增错误或 `Operation not permitted`、最新整点 `x-posts-*.json` 已落盘内置盘 `x-inbox-stage/`。
+   - **`:05` 发布与公网 X 新鲜度核验**（紧随其后的 `:05` 跑完且 `:40` 前后公网同步后）：先跑下文「上线只读健康检查」全部断言，再核对公网 X 源状态与时间戳已推进至本次 `:55` 之后的最新包：
+
+   ```sh
+   curl -fsS https://news.kwinweng.com/data/health.json | /usr/bin/python3 -c '
+   import json, sys
+   data = json.load(sys.stdin)
+   x = [s for s in data.get("sources", []) if s.get("id") == "x"]
+   print(json.dumps(x, ensure_ascii=False))
+   '
+   ```
+
+   通过条件：`status` 为 `ok`（非 `stale`/`error`/`x_inbox_invalid`），最新时间晚于 `:55` 新包生成时间；若异常立即按上文第 3 步做联动回退并汇报。
 
 ## 回退
 

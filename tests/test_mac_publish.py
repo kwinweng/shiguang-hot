@@ -49,7 +49,10 @@ import json, os
 from pathlib import Path
 Path('.git/bloggers-env.json').write_text(json.dumps(
     {key: os.environ.get(key) for key in ('REBANG_WEIBO_COOKIE', 'REBANG_WEREAD_SESSION')}))
-Path('.git/bloggers-x-inbox.json').write_text(json.dumps(os.environ.get('REBANG_X_INBOX')))
+Path('.git/bloggers-x-inbox.json').write_text(json.dumps({
+    'inbox': os.environ.get('REBANG_X_INBOX'),
+    'internal_only': os.environ.get('REBANG_X_INBOX_INTERNAL_ONLY'),
+}))
 '''
 
 SITE = '''\
@@ -399,22 +402,50 @@ if name == 'search-index.json':
     def test_public_cycle_passes_internal_disk_x_inbox_stage_ignoring_overrides(self):
         index_bytes = b'{"items":[]}\n'
         self.public_baseline_fixture(parent_index=('100644', index_bytes), public_index=index_bytes)
+        stage = self.account / 'projects/shiguang-news-publish/x-inbox-stage'
+        stage.mkdir(parents=True, mode=0o755)
+        for p in (self.account / 'projects', self.account / 'projects/shiguang-news-publish', stage):
+            p.chmod(0o755)
         result = self.cycle(env=dict(
             self.env,
             HOME='/Volumes/kwin_SSD',
             REBANG_X_INBOX='/Volumes/kwin_SSD/Development/shiguang-data/x-inbox',
         ))
         self.assert_success(result)
-        inbox = json.loads((self.checkout / '.git/bloggers-x-inbox.json').read_text())
-        self.assertEqual(inbox, str(self.account / 'projects/shiguang-news-publish/x-inbox-stage'))
-        self.assertNotIn('/Volumes/', inbox)
+        seen = json.loads((self.checkout / '.git/bloggers-x-inbox.json').read_text())
+        self.assertEqual(seen['inbox'], str(stage))
+        self.assertEqual(seen['internal_only'], '1')
+        self.assertNotIn('/Volumes/', seen['inbox'])
+
+    def test_public_cycle_rejects_symlink_ancestor_or_world_writable_x_inbox_stage(self):
+        index_bytes = b'{"items":[]}\n'
+        self.public_baseline_fixture(parent_index=('100644', index_bytes), public_index=index_bytes)
+        external = self.root / 'fake-external'
+        (external / 'shiguang-news-publish/x-inbox-stage').mkdir(parents=True, mode=0o755)
+        (self.account / 'projects').symlink_to(external)
+        res_link = self.cycle()
+        self.assertNotEqual(res_link.returncode, 0)
+        self.assertIn('internal-disk guard', res_link.stderr)
+        self.assertFalse((self.checkout / '.git/bloggers-x-inbox.json').exists())
+
+        (self.account / 'projects').unlink()
+        stage = self.account / 'projects/shiguang-news-publish/x-inbox-stage'
+        stage.mkdir(parents=True, mode=0o755)
+        stage.chmod(0o777)
+        self.addCleanup(lambda: stage.chmod(0o755) if stage.exists() else None)
+        res_mode = self.cycle()
+        self.assertNotEqual(res_mode.returncode, 0)
+        self.assertIn('directory_shared', res_mode.stderr)
+        self.assertFalse((self.checkout / '.git/bloggers-x-inbox.json').exists())
 
     def test_file_remote_never_exposes_inherited_x_inbox(self):
         self.assert_success(self.cycle(env=dict(
             self.env,
             REBANG_X_INBOX='/Volumes/kwin_SSD/Development/shiguang-data/x-inbox',
         )))
-        self.assertIsNone(json.loads((self.checkout / '.git/bloggers-x-inbox.json').read_text()))
+        seen = json.loads((self.checkout / '.git/bloggers-x-inbox.json').read_text())
+        self.assertIsNone(seen['inbox'])
+        self.assertIsNone(seen['internal_only'])
 
     def test_two_cycles_in_plist_environment_with_pinned_code_and_exact_parent_trees(self):
         index = self.checkout / '.git/index'
@@ -916,24 +947,82 @@ class MacPublishXInboxPathTests(unittest.TestCase):
         self.assertTrue(self.mod.X_INBOX.endswith('/projects/shiguang-news-publish/x-inbox-stage'))
         self.assertNotIn('/Volumes/', self.mod.X_INBOX)
         self.assertEqual(
-            self.mod.x_inbox_path('/Users/kwin'),
+            self.mod.x_inbox_path('/Users/kwin', verify=False),
             '/Users/kwin/projects/shiguang-news-publish/x-inbox-stage',
         )
 
     def test_x_inbox_path_uses_account_home_and_ignores_home_override(self):
-        with mock.patch.dict(os.environ, {'HOME': '/Volumes/kwin_SSD'}), \
-                mock.patch.object(self.mod.private_file, 'account_home', return_value='/Users/kwin'):
-            self.assertEqual(
-                self.mod.x_inbox_path(),
-                '/Users/kwin/projects/shiguang-news-publish/x-inbox-stage',
-            )
+        with tempfile.TemporaryDirectory(prefix='x-inbox-home-') as tmp:
+            home = Path(tmp).resolve() / 'home'
+            stage = home / 'projects/shiguang-news-publish/x-inbox-stage'
+            stage.mkdir(parents=True, mode=0o755)
+            for p in (home, home / 'projects', home / 'projects/shiguang-news-publish', stage):
+                p.chmod(0o755)
+            with mock.patch.dict(os.environ, {'HOME': '/Volumes/kwin_SSD'}), \
+                    mock.patch.object(self.mod.private_file, 'account_home', return_value=str(home)):
+                self.assertEqual(self.mod.x_inbox_path(), str(stage))
 
     def test_x_inbox_path_disables_when_account_home_unavailable(self):
         with mock.patch.object(self.mod.private_file, 'account_home', side_effect=KeyError('uid')):
             self.assertEqual(self.mod.x_inbox_path(), '')
 
-    def test_x_inbox_path_rejects_external_volumes_and_relative_paths(self):
-        for bad in ('/Volumes', '/Volumes/kwin_SSD', '/Users/kwin/../../Volumes/kwin_SSD', 'relative/home'):
+    def test_x_inbox_path_rejects_external_volumes_aliases_and_relative_paths(self):
+        for bad in (
+            '/Volumes',
+            '/Volumes/kwin_SSD',
+            '//Volumes/kwin_SSD',
+            '///volumes/kwin_SSD',
+            '/VOLUMES/资料盘',
+            '/System/Volumes/Data/Volumes/kwin_SSD',
+            '/system/volumes/data/volumes',
+            '/Users/kwin/../../Volumes/kwin_SSD',
+            'relative/home',
+        ):
             with self.subTest(bad=bad):
                 with self.assertRaises(ValueError):
                     self.mod.x_inbox_path(bad)
+
+    def test_x_inbox_path_rejects_ancestor_symlinks_wrong_dev_and_group_writable_allows_0755(self):
+        with tempfile.TemporaryDirectory(prefix='x-inbox-guard-') as tmp:
+            base = Path(tmp).resolve()
+            home = base / 'home'
+            stage = home / 'projects/shiguang-news-publish/x-inbox-stage'
+            stage.mkdir(parents=True, mode=0o755)
+            for p in (home, home / 'projects', home / 'projects/shiguang-news-publish', stage):
+                p.chmod(0o755)
+            # Production default 0755 chain passes.
+            self.assertEqual(self.mod.x_inbox_path(home), str(stage))
+
+            # Group/world-writable rejected at any level.
+            for mode in (0o777, 0o775, 0o757):
+                with self.subTest(mode=oct(mode)):
+                    stage.chmod(mode)
+                    try:
+                        with self.assertRaises(ValueError):
+                            self.mod.x_inbox_path(home)
+                    finally:
+                        stage.chmod(0o755)
+
+            # Different st_dev rejected (simulates external mount without symlink).
+            target_stat = os.lstat(stage)
+            real_fstat = os.fstat
+
+            def fake_dev_fstat(fd):
+                info = real_fstat(fd)
+                if (info.st_dev, info.st_ino) == (target_stat.st_dev, target_stat.st_ino):
+                    vals = list(info)
+                    vals[2] = info.st_dev + 999
+                    return os.stat_result(vals)
+                return info
+
+            with mock.patch.object(self.mod.private_file.os, 'fstat', fake_dev_fstat):
+                with self.assertRaises(ValueError):
+                    self.mod.x_inbox_path(home)
+
+            # Ancestor symlink (home/projects -> external) rejected without following.
+            ext = base / 'external'
+            (ext / 'shiguang-news-publish/x-inbox-stage').mkdir(parents=True, mode=0o755)
+            shutil.rmtree(home / 'projects')
+            (home / 'projects').symlink_to(ext)
+            with self.assertRaises(ValueError):
+                self.mod.x_inbox_path(home)
