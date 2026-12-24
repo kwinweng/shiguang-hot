@@ -1,8 +1,8 @@
 'use strict';
 (function () {
 /**
- * 收藏：只在详情页提供按钮，记录存在本机 localStorage，键为条目 id。
- * 挂到 #view-favorites。换设备或清理数据会消失。
+ * 收藏：未登录时保留纯本机 localStorage（PR #266 零退化），登录后接入单用户持久收藏私库（/api/fav/v1）。
+ * 挂到 #view-favorites。
  * 约定：window.Rebang.register('favorites', mount)；详情页调用 attachButton(slot, item, ctx)。
  */
 const STORAGE_KEY = 'rebang.favorites.v1';
@@ -16,8 +16,13 @@ const CORRUPTED_WRITE_MSG = '收藏数据已损坏，已暂停写入以防覆盖
 const LEGACY_NO_TITLE = '旧版收藏记录（无本地标题）';
 const UNTITLED_SNAPSHOT = '已收藏的条目（无本地标题）';
 const UNTRANSLATED_SNAPSHOT = '已收藏的条目（本地快照未译）';
+const OFFLINE_ACTION_MSG = '没连上，联网后再点';
+const SERVICE_UNREACHABLE_MSG = '暂时没连上 · 重试';
+const DISK_GUARD_MSG = '私库容量/磁盘预留已达上限，暂不可新增（现有收藏可读可导出）';
+const REV_CONFLICT_MSG = '状态已在其他设备更新，请确认后再操作';
 
 const L = typeof module !== 'undefined' && module.exports ? require('../lib.js') : window.RebangLib;
+const V = typeof module !== 'undefined' && module.exports ? require('./fav_vault.js') : window.RebangFavVault;
 
 function defaultStorage() {
   if (typeof localStorage !== 'undefined') return localStorage;
@@ -26,6 +31,14 @@ function defaultStorage() {
 
 function storageOf(ctx) {
   return (ctx && ctx.storage) || defaultStorage();
+}
+
+function getVault(ctx) {
+  if (ctx && ctx.vault) return ctx.vault;
+  if (typeof window !== 'undefined' && V && typeof V.getSharedClient === 'function') {
+    return V.getSharedClient();
+  }
+  return null;
 }
 
 function esc(value) {
@@ -47,7 +60,7 @@ function safeUrl(value) {
     if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
     if (!parsed.hostname || parsed.username || parsed.password || parsed.port === '0') return '';
     return trimmed;
-  } catch {
+  } catch (e) {
     return '';
   }
 }
@@ -408,9 +421,8 @@ function register(name, mountFn) {
   root.Rebang._queue.push([name, mountFn]);
 }
 
-// lib.js 没加载（独立测试页）时也能显示到底提示
 const endHint = () => (L ? L.endHintHTML('favorites') : '<div class="end-hint end-all" data-end="favorites"><span>没有更多了</span></div>');
-const PAGE = 30;          // 一直往下刷：每次多放 30 条，到底写「没有更多了」
+const PAGE = 30;
 
 function normalizeAvailability(available, item) {
   if (available === null || available === 'checking') return 'checking';
@@ -441,7 +453,7 @@ function rowHTML(item, available = true) {
     const snap = snapshotDisplay(item);
     return `<article class="row-item noimg" data-item-id="${esc(item.id)}" data-favorite-unavailable data-item-state="network_error">
       <div>
-        <div class="src">${snap.sourceName ? `${esc(snap.sourceName)} ` : ''}<span class="tag fav-state-tag" data-fav-state-copy>暂时没连上 · 重试</span></div>
+        <div class="src">${snap.sourceName ? `${esc(snap.sourceName)} ` : ''}<span class="tag fav-state-tag" data-fav-state-copy>${esc(SERVICE_UNREACHABLE_MSG)}</span></div>
         <h3>${esc(snap.title)}</h3>
         ${snap.summary ? `<p class="excerpt">${esc(snap.summary)}</p>` : ''}
         <div class="fav-row-acts">
@@ -491,6 +503,31 @@ function rowHTML(item, available = true) {
       <div class="src">${esc(item.source_name || '')} <span class="tag fav-state-tag" data-fav-state-copy>${stateCopy}</span></div>
       <h3>${esc(liveTitle)}</h3>
       ${liveSummary ? `<p class="excerpt">${esc(liveSummary)}</p>` : ''}
+    </div>
+  </article>`;
+}
+
+function vaultRowHTML(item, viewState) {
+  if (!item || typeof item !== 'object') return '';
+  const favId = String(item.favorite_id || '');
+  const who = String(item.author_name || item.source_name || item.platform || '').trim() || '私人收藏';
+  const title = String(item.title || '').trim() || (item.completeness === 'pending_reconcile' ? LEGACY_NO_TITLE : UNTITLED_SNAPSHOT);
+  const summary = String(item.summary || '').trim();
+  const showSummary = summary && summary !== title;
+  const compCopy = V ? V.completenessLabel(item) : '';
+  const savedTime = item.saved_at && V ? V.formatBeijingTime(item.saved_at) : '';
+  const pubTime = item.published_at && V ? V.formatBeijingTime(item.published_at) : '';
+  const timeText = savedTime ? `藏于 ${savedTime}` : (pubTime ? `原发 ${pubTime}` : '导入记录');
+  const isTrashed = viewState === 'trashed' || item.state === 'trashed';
+  const actHtml = isTrashed
+    ? `<div class="fav-row-acts"><button type="button" class="fav vault-restore-btn" data-vault-row-restore="${esc(favId)}" data-vault-rev="${esc(item.rev || 1)}">恢复</button></div>`
+    : `<div class="fav-row-acts"><button type="button" class="fav" data-vault-row-trash="${esc(favId)}" data-vault-rev="${esc(item.rev || 1)}">移入回收站</button></div>`;
+  return `<article class="row-item noimg vault-row${isTrashed ? ' is-trashed' : ''}" data-vault-fav-id="${esc(favId)}" data-vault-item-id="${esc(item.item_id || '')}" data-vault-rev="${esc(item.rev || 1)}" data-vault-completeness="${esc(item.completeness || '')}" role="button" tabindex="0">
+    <div>
+      <div class="src"><span>${esc(who)}</span> · <span>${esc(timeText)}</span> <span class="tag fav-state-tag vault-comp-tag" data-fav-state-copy>${esc(compCopy)}</span></div>
+      <h3>${esc(title)}</h3>
+      ${showSummary ? `<p class="excerpt">${esc(summary)}</p>` : ''}
+      ${actHtml}
     </div>
   </article>`;
 }
@@ -567,13 +604,447 @@ function downloadTextFile(filename, content, mimeType, ctx) {
   document.body.appendChild(link);
   link.click();
   link.remove();
-  setTimeout(() => { try { URL.revokeObjectURL(blobUrl); } catch {} }, 1000);
+  setTimeout(() => { try { URL.revokeObjectURL(blobUrl); } catch (e) {} }, 1000);
   return true;
 }
 
 function exportFilename(prefix, nowIso) {
   const stamp = String(nowIso || new Date().toISOString()).replace(/[-:]/g, '').replace(/\..*$/, '').replace('T', '-');
   return `${prefix}-${stamp}.json`;
+}
+
+function parseImportFileText(rawText) {
+  if (typeof rawText !== 'string' || !rawText.trim()) {
+    return { ok: false, items: [], message: '导入文件为空' };
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(rawText);
+  } catch (e) {
+    return { ok: false, items: [], message: '导入文件不是合法 JSON，请检查后重试' };
+  }
+  if (Array.isArray(parsed)) {
+    return { ok: true, items: parsed, message: '' };
+  }
+  if (parsed && typeof parsed === 'object' && Array.isArray(parsed.items)) {
+    return { ok: true, items: parsed.items, message: '' };
+  }
+  return { ok: false, items: [], message: '导入文件缺少有效的 items 列表' };
+}
+
+/* ---------- 全局轻量瑞士模态框（挂到 #app 或 body，保证任意视图下 401/410/登录/验密/导入都可见） ---------- */
+let activeModalEl = null;
+let activeModalEscHandler = null;
+
+function closeVaultModal() {
+  if (activeModalEscHandler && typeof document !== 'undefined') {
+    document.removeEventListener('keydown', activeModalEscHandler, true);
+    activeModalEscHandler = null;
+  }
+  if (activeModalEl) {
+    const pwInputs = activeModalEl.querySelectorAll('input[type="password"]');
+    pwInputs.forEach((inp) => { inp.value = ''; });
+    activeModalEl.remove();
+    activeModalEl = null;
+  }
+}
+
+function openVaultModal(title, bodyHTML, onMount) {
+  if (typeof document === 'undefined') return null;
+  closeVaultModal();
+  const root = document.getElementById('app') || document.body;
+  if (!root) return null;
+  const wrap = document.createElement('div');
+  wrap.className = 'vault-modal-backdrop';
+  wrap.setAttribute('data-vault-modal', '1');
+  wrap.setAttribute('role', 'dialog');
+  wrap.setAttribute('aria-modal', 'true');
+  wrap.setAttribute('aria-label', title);
+  wrap.innerHTML = `<div class="vault-modal-box">
+    <div class="vault-modal-head">
+      <h3 class="vault-modal-title">${esc(title)}</h3>
+      <button type="button" class="vault-modal-close" data-vault-modal-close aria-label="关闭">✕</button>
+    </div>
+    <div class="vault-modal-body">${bodyHTML}</div>
+  </div>`;
+  wrap.addEventListener('click', (ev) => {
+    if (ev.target === wrap || ev.target.closest('[data-vault-modal-close]')) {
+      closeVaultModal();
+    }
+  });
+  activeModalEscHandler = (ev) => {
+    if (ev.key === 'Escape') {
+      ev.preventDefault();
+      ev.stopPropagation();
+      closeVaultModal();
+    }
+  };
+  document.addEventListener('keydown', activeModalEscHandler, true);
+  root.appendChild(wrap);
+  activeModalEl = wrap;
+  if (typeof onMount === 'function') onMount(wrap, closeVaultModal);
+  const firstInput = wrap.querySelector('input, button[type="submit"], [data-vault-primary]');
+  if (firstInput && typeof firstInput.focus === 'function') {
+    try { firstInput.focus({ preventScroll: true }); } catch (e) {}
+  }
+  return wrap;
+}
+
+function openLoginModal({ vault, toast, notice, onSuccess }) {
+  const noteHtml = notice ? `<p class="vault-modal-alert" role="alert">${esc(notice)}</p>` : '';
+  return openVaultModal('登录私人收藏', `${noteHtml}
+    <p class="vault-modal-desc">输入单人长密码以同步跨设备持久收藏快照。密码仅用于本次鉴权，不会保存在浏览器本地。</p>
+    <form class="vault-form" data-vault-login-form>
+      <label class="vault-label" for="vaultLoginPw">密码</label>
+      <input id="vaultLoginPw" class="vault-input" name="password" type="password" autocomplete="current-password" required minlength="1" maxlength="256" placeholder="请输入私人收藏密码">
+      <p class="vault-form-err" data-vault-form-err hidden role="alert"></p>
+      <div class="vault-modal-acts">
+        <button type="button" class="btn-sec" data-vault-modal-close>取消</button>
+        <button type="submit" class="btn-pri" data-vault-submit>登录</button>
+      </div>
+    </form>`, (wrap, close) => {
+    const form = wrap.querySelector('[data-vault-login-form]');
+    const pwInput = wrap.querySelector('#vaultLoginPw');
+    const errEl = wrap.querySelector('[data-vault-form-err]');
+    const submitBtn = wrap.querySelector('[data-vault-submit]');
+    if (!form) return;
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const pw = pwInput ? pwInput.value : '';
+      if (!pw) return;
+      if (submitBtn) submitBtn.disabled = true;
+      if (errEl) { errEl.hidden = true; errEl.textContent = ''; }
+      const res = await vault.login(pw);
+      if (pwInput) pwInput.value = '';
+      if (submitBtn) submitBtn.disabled = false;
+      if (res.ok) {
+        close();
+        if (typeof toast === 'function') toast('已登录私人收藏');
+        if (typeof onSuccess === 'function') onSuccess(res);
+        return;
+      }
+      let msg = '登录失败，请稍后重试';
+      if (res.networkError || res.status >= 500) msg = '暂时没连上私人收藏服务，请稍后重试';
+      else if (res.status === 429) msg = '尝试次数过多，请稍后再试';
+      else if (res.status === 401) msg = '密码不正确，请重试';
+      if (errEl) { errEl.textContent = msg; errEl.hidden = false; }
+    });
+  });
+}
+
+function openReauthModal({ title, desc, submitLabel, onSubmit }) {
+  return openVaultModal(title, `
+    <p class="vault-modal-desc">${esc(desc)}</p>
+    <form class="vault-form" data-vault-reauth-form>
+      <label class="vault-label" for="vaultReauthPw">再次输入密码确认</label>
+      <input id="vaultReauthPw" class="vault-input" name="password" type="password" autocomplete="current-password" required minlength="1" maxlength="256" placeholder="请输入私人收藏密码">
+      <p class="vault-form-err" data-vault-form-err hidden role="alert"></p>
+      <div class="vault-modal-acts">
+        <button type="button" class="btn-sec" data-vault-modal-close>取消</button>
+        <button type="submit" class="btn-pri" data-vault-submit>${esc(submitLabel)}</button>
+      </div>
+    </form>`, (wrap, close) => {
+    const form = wrap.querySelector('[data-vault-reauth-form]');
+    const pwInput = wrap.querySelector('#vaultReauthPw');
+    const errEl = wrap.querySelector('[data-vault-form-err]');
+    const submitBtn = wrap.querySelector('[data-vault-submit]');
+    if (!form) return;
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const pw = pwInput ? pwInput.value : '';
+      if (!pw) return;
+      if (submitBtn) submitBtn.disabled = true;
+      if (errEl) { errEl.hidden = true; errEl.textContent = ''; }
+      const outcome = await onSubmit(pw);
+      if (pwInput) pwInput.value = '';
+      if (submitBtn) submitBtn.disabled = false;
+      if (outcome && outcome.ok) {
+        close();
+        return;
+      }
+      if (errEl) {
+        errEl.textContent = (outcome && outcome.message) || '操作失败，请重试';
+        errEl.hidden = false;
+      }
+    });
+  });
+}
+
+function openFallbackConfirmModal({ item, onConfirm }) {
+  const title = displayTitle(item) || String((item && item.title) || '当前条目');
+  return openVaultModal('本期已下架', `
+    <p class="vault-modal-desc">「${esc(title)}」已不在当前公开站点目录中，无法抓取站内正文快照。是否仍将当前页面卡片信息保存到私人收藏（标为未核验本机卡片）？</p>
+    <div class="vault-modal-acts">
+      <button type="button" class="btn-sec" data-vault-modal-close>取消</button>
+      <button type="button" class="btn-pri" data-vault-confirm-fallback data-vault-primary>仍保存本机卡片（未核验）</button>
+    </div>`, (wrap, close) => {
+    const btn = wrap.querySelector('[data-vault-confirm-fallback]');
+    if (!btn) return;
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      await onConfirm();
+      close();
+    });
+  });
+}
+
+function renderReceiptHTML(summary) {
+  const statusLine = summary.partial_commit
+    ? '已触发磁盘预留保护，仅提交部分条目（其余已延后）'
+    : summary.identity_ok
+      ? '对账一致（原样保留本机记录，未自动清空）'
+      : '已完成导入（原样保留本机记录，未自动清空）';
+  const rows = [
+    ['总计提交', summary.total_received],
+    ['补存站内全文', summary.imported_backfilled],
+    ['存为旧卡', summary.imported_legacy_card],
+    ['待核对（纯 ID）', summary.imported_pending_reconcile],
+    ['已在私人收藏跳过', summary.skipped_existing_active],
+    ['在回收站跳过（未复活）', summary.skipped_existing_trashed],
+    ['批内重复跳过', summary.duplicate_in_batch],
+    ['无效 / 失败', summary.invalid_count],
+  ];
+  if (summary.deferred_disk_guard > 0) {
+    rows.push(['磁盘守卫延后', summary.deferred_disk_guard]);
+  }
+  const listHtml = rows.map(([k, v]) => `<div class="vault-receipt-row"><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`).join('');
+  return `<div class="vault-receipt" data-vault-import-receipt data-identity-ok="${summary.identity_ok ? 'true' : 'false'}">
+    <p class="vault-receipt-status">${esc(statusLine)}</p>
+    <div class="vault-receipt-grid">${listHtml}</div>
+    <p class="vault-receipt-eq">恒等式核验：${esc(summary.total_received)} = ${esc(summary.imported_backfilled)} + ${esc(summary.imported_legacy_card)} + ${esc(summary.imported_pending_reconcile)} + ${esc(summary.skipped_existing_active)} + ${esc(summary.skipped_existing_trashed)} + ${esc(summary.duplicate_in_batch)} + ${esc(summary.invalid_count)}${summary.deferred_disk_guard > 0 ? ` + ${esc(summary.deferred_disk_guard)}` : ''}</p>
+  </div>`;
+}
+
+function openImportModal({ vault, storage, toast, onImported }) {
+  const localState = inspect(storage);
+  const localDisabled = localState.corrupted || !localState.items.length;
+  const localHint = localState.corrupted
+    ? '当前浏览器本机收藏数据已损坏，已阻止直接导入以保护原数据；请先到「本机记录」导出原始损坏数据。'
+    : localState.items.length
+      ? `检测到当前浏览器有 ${localState.items.length} 条本机收藏。导入采用并集去重，不会复活回收站条目，且保持原本地记录不动。`
+      : '当前浏览器暂无本机收藏记录，也可选择此前导出的 JSON 文件导入。';
+
+  return openVaultModal('导入本机旧收藏至私库', `
+    <p class="vault-modal-desc">${esc(localHint)}</p>
+    <div class="vault-import-actions">
+      <button type="button" class="btn-pri" data-vault-import-local${localDisabled ? ' disabled' : ''}>导入当前浏览器本机收藏（${esc(localState.items.length)} 条）</button>
+      <label class="btn-sec vault-file-label">
+        <span>选择导出 JSON 文件导入</span>
+        <input type="file" accept=".json,application/json" data-vault-import-file hidden>
+      </label>
+    </div>
+    <p class="vault-form-err" data-vault-form-err hidden role="alert"></p>
+    <div data-vault-receipt-host></div>
+    <div class="vault-modal-acts">
+      <button type="button" class="btn-sec" data-vault-modal-close>关闭</button>
+    </div>`, (wrap) => {
+    const localBtn = wrap.querySelector('[data-vault-import-local]');
+    const fileInput = wrap.querySelector('[data-vault-import-file]');
+    const errEl = wrap.querySelector('[data-vault-form-err]');
+    const receiptHost = wrap.querySelector('[data-vault-receipt-host]');
+
+    async function runImport(rawItems) {
+      if (errEl) { errEl.hidden = true; errEl.textContent = ''; }
+      if (localBtn) localBtn.disabled = true;
+      const res = await vault.importCommit(rawItems);
+      if (localBtn && !localDisabled) localBtn.disabled = false;
+      if (res.ok && res.data) {
+        const summary = V.buildReconciliationSummary(res.data);
+        if (receiptHost) receiptHost.innerHTML = renderReceiptHTML(summary);
+        if (typeof toast === 'function') toast(`导入完成：新增 ${summary.imported_total} 条（本机原记录保持不变）`);
+        if (typeof onImported === 'function') onImported(summary);
+        return;
+      }
+      if (res.status === 507 && res.data) {
+        const summary = V.buildReconciliationSummary(res.data);
+        if (receiptHost) receiptHost.innerHTML = renderReceiptHTML(summary);
+        if (errEl) { errEl.textContent = DISK_GUARD_MSG; errEl.hidden = false; }
+        if (typeof onImported === 'function') onImported(summary);
+        return;
+      }
+      const msg = res.networkError || res.status >= 500
+        ? '暂时没连上私人收藏服务，未导入，请稍后重试'
+        : ((res.data && res.data.message) || '导入失败，请检查文件格式');
+      if (errEl) { errEl.textContent = msg; errEl.hidden = false; }
+    }
+
+    if (localBtn) {
+      localBtn.addEventListener('click', () => {
+        const latest = inspect(storage);
+        if (latest.corrupted) {
+          if (errEl) { errEl.textContent = CORRUPTED_WRITE_MSG; errEl.hidden = false; }
+          return;
+        }
+        if (!latest.items.length) {
+          if (errEl) { errEl.textContent = '当前浏览器没有可导入的本机收藏'; errEl.hidden = false; }
+          return;
+        }
+        runImport(latest.items);
+      });
+    }
+
+    if (fileInput) {
+      fileInput.addEventListener('change', () => {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const parsed = parseImportFileText(String(reader.result || ''));
+          fileInput.value = '';
+          if (!parsed.ok) {
+            if (errEl) { errEl.textContent = parsed.message; errEl.hidden = false; }
+            return;
+          }
+          runImport(parsed.items);
+        };
+        reader.onerror = () => {
+          fileInput.value = '';
+          if (errEl) { errEl.textContent = '读取文件失败，请重试'; errEl.hidden = false; }
+        };
+        reader.readAsText(file);
+      });
+    }
+  });
+}
+
+/**
+ * 统一收藏动作：已登录走显式 /ops/save 或 /ops/trash（绝不远程 toggle，仅 200 后亮星）；
+ * 未登录走 PR #266 纯本机同步 toggle。
+ */
+function performFavoriteAction(item, opts) {
+  const options = opts && typeof opts === 'object' ? opts : {};
+  const vault = options.vault || getVault(options);
+  const storage = storageOf(options);
+  const toast = typeof options.toast === 'function' ? options.toast : null;
+  const onSync = typeof options.onSync === 'function' ? options.onSync : null;
+
+  if (!vault || !vault.authenticated) {
+    const res = toggle(item, storage, { now: options.now });
+    if (onSync) onSync({ mode: 'local', res });
+    if (!res.ok) {
+      if (toast) toast(res.message || QUOTA_ERROR_MSG);
+      return Promise.resolve({ ok: false, mode: 'local', on: false, res });
+    }
+    if (toast) {
+      if (res.on) {
+        toast('已收藏，只存在这台设备的浏览器里，换手机或清理数据会消失');
+      } else if (res.removed) {
+        const removedSnap = res.removed;
+        const removedIdx = res.index;
+        toast('已取消收藏', {
+          duration: 6000,
+          actionLabel: '撤销',
+          onAction: () => {
+            const restored = restore(removedSnap, removedIdx, storage);
+            if (onSync) onSync({ mode: 'local', res: restored });
+            toast(restored.ok ? '已恢复收藏' : (restored.message || QUOTA_ERROR_MSG));
+          },
+        });
+      } else {
+        toast('已取消收藏');
+      }
+    }
+    return Promise.resolve({ ok: true, mode: 'local', on: res.on, res });
+  }
+
+  return (async () => {
+    const existing = vault.lookupEntry(item);
+    if (existing && existing.state === 'active') {
+      const res = await vault.trashFavorite(existing.favorite_id, existing.rev);
+      if (res.inFlight) return { ok: false, mode: 'vault', inFlight: true, on: true };
+      if (res.ok && res.data) {
+        if (onSync) onSync({ mode: 'vault', action: 'trash', res });
+        if (toast) {
+          const favId = res.data.favorite_id;
+          const rev = res.data.rev;
+          toast('已移入回收站', {
+            duration: 6000,
+            actionLabel: '撤销',
+            onAction: async () => {
+              const undoRes = await vault.restoreFavorite(favId, rev);
+              if (onSync) onSync({ mode: 'vault', action: 'restore', res: undoRes });
+              if (undoRes.ok) toast('已从回收站恢复');
+              else if (undoRes.status === 409) toast(REV_CONFLICT_MSG);
+              else if (!undoRes.unauthorized) toast(OFFLINE_ACTION_MSG);
+            },
+          });
+        }
+        return { ok: true, mode: 'vault', on: false, res };
+      }
+      if (onSync) onSync({ mode: 'vault', action: 'trash_error', res });
+      if (res.unauthorized) return { ok: false, mode: 'vault', on: false, unauthorized: true, res };
+      if (res.status === 409 && res.errorCode === 'REV_CONFLICT') {
+        if (toast) toast(REV_CONFLICT_MSG);
+      } else if (toast) {
+        toast(OFFLINE_ACTION_MSG);
+      }
+      return { ok: false, mode: 'vault', on: true, res };
+    }
+
+    const res = await vault.saveItem(item);
+    if (res.inFlight) return { ok: false, mode: 'vault', inFlight: true, on: false };
+    if (res.ok && res.data) {
+      if (onSync) onSync({ mode: 'vault', action: 'save', res });
+      if (toast) toast(V.completenessLabel(res.data));
+      return { ok: true, mode: 'vault', on: true, res };
+    }
+    if (res.unauthorized) {
+      if (onSync) onSync({ mode: 'vault', action: 'unauthorized', res });
+      return { ok: false, mode: 'vault', on: false, unauthorized: true, res };
+    }
+    if (res.status === 409 && res.data && res.data.error === 'IN_TRASH') {
+      const favId = res.data.favorite_id;
+      const rev = res.data.rev;
+      if (onSync) onSync({ mode: 'vault', action: 'in_trash', res });
+      if (toast) {
+        toast('该条已在回收站中', {
+          duration: 8000,
+          actionLabel: '从回收站恢复',
+          onAction: async () => {
+            const restoreRes = await vault.restoreFavorite(favId, rev);
+            if (onSync) onSync({ mode: 'vault', action: 'restore', res: restoreRes });
+            if (restoreRes.ok) toast('已从回收站恢复');
+            else if (restoreRes.status === 409) toast(REV_CONFLICT_MSG);
+            else if (!restoreRes.unauthorized) toast(OFFLINE_ACTION_MSG);
+          },
+        });
+      }
+      return { ok: false, mode: 'vault', on: false, inTrash: true, res };
+    }
+    if (res.status === 410 && res.data && res.data.error === 'NOT_IN_SITE') {
+      const confirmFallback = async () => {
+        const fbRes = await vault.saveItem(item, { fallbackCard: V.buildFallbackCard(item) });
+        if (onSync) onSync({ mode: 'vault', action: 'save_fallback', res: fbRes });
+        if (fbRes.ok && fbRes.data) {
+          if (toast) toast(V.completenessLabel(fbRes.data));
+        } else if (fbRes.status === 507) {
+          if (toast) toast(DISK_GUARD_MSG);
+        } else if (!fbRes.unauthorized && toast) {
+          toast(OFFLINE_ACTION_MSG);
+        }
+        return fbRes;
+      };
+      if (typeof options.onNotInSite === 'function') {
+        options.onNotInSite(item, confirmFallback);
+      } else if (typeof document !== 'undefined') {
+        openFallbackConfirmModal({ item, onConfirm: confirmFallback });
+      } else if (toast) {
+        toast('本期已下架，无法抓取站内快照');
+      }
+      return { ok: false, mode: 'vault', on: false, notInSite: true, res };
+    }
+    if (res.status === 409 && res.data && res.data.error === 'REV_CONFLICT') {
+      if (onSync) onSync({ mode: 'vault', action: 'rev_conflict', res });
+      if (toast) toast(REV_CONFLICT_MSG);
+      return { ok: false, mode: 'vault', on: false, res };
+    }
+    if (res.status === 507 || (res.data && res.data.error === 'DISK_GUARD_ACTIVE')) {
+      if (toast) toast(DISK_GUARD_MSG);
+      return { ok: false, mode: 'vault', on: false, diskGuard: true, res };
+    }
+    if (toast) toast(OFFLINE_ACTION_MSG);
+    return { ok: false, mode: 'vault', on: false, res };
+  })();
 }
 
 function renderList(el, state, row, shown) {
@@ -601,7 +1072,6 @@ function renderList(el, state, row, shown) {
 
   el.dataset.favoritesCorrupted = 'false';
   const items = state.items;
-  // 空的时候说明写在空状态里，顶部工具条收起，同一件事只说一遍
   if (toolbarEl) toolbarEl.hidden = !items.length;
   if (noteEl) noteEl.hidden = !items.length;
   if (!items.length) {
@@ -622,6 +1092,7 @@ function renderList(el, state, row, shown) {
 function attachButton(host, item, ctx) {
   if (!host || !item) return null;
   const storage = storageOf(ctx);
+  const vault = getVault(ctx);
   const onChange = ctx && ctx.onChange;
   const toast = ctx && ctx.toast;
   host.innerHTML = '';
@@ -629,8 +1100,12 @@ function attachButton(host, item, ctx) {
   btn.type = 'button';
   btn.className = 'rebang-fav-btn fav';
   btn.setAttribute('data-favorite-button', item.id);
+  function isNowOn() {
+    if (vault && vault.authenticated) return vault.isActive(item);
+    return isFavorite(item.id, storage);
+  }
   function sync() {
-    const on = isFavorite(item.id, storage);
+    const on = isNowOn();
     btn.classList.toggle('on', on);
     btn.textContent = on ? '取消收藏' : '收藏这条';
     btn.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -638,6 +1113,22 @@ function attachButton(host, item, ctx) {
   btn.addEventListener('click', (event) => {
     event.preventDefault();
     event.stopPropagation();
+    if (vault && vault.authenticated) {
+      btn.disabled = true;
+      performFavoriteAction(item, {
+        vault,
+        storage,
+        toast,
+        onSync: () => {
+          sync();
+          if (typeof onChange === 'function') onChange([], isNowOn());
+        },
+      }).finally(() => {
+        btn.disabled = false;
+        sync();
+      });
+      return;
+    }
     const result = toggle(item, storage);
     sync();
     if (!result.ok) {
@@ -682,18 +1173,38 @@ function findRowByItemId(listEl, id) {
 function mount(el, ctx) {
   if (!el) return { refresh() {} };
   const storage = storageOf(ctx);
+  const vault = getVault(ctx);
   const openItem = (ctx && ctx.openItem) || function () {};
+  const openVaultItem = (ctx && ctx.openVaultItem) || null;
   el.innerHTML = `
     <div class="rebang-favorites sub">
       <h2 class="ch sh">收藏</h2>
-      <div class="fav-toolbar" data-favorites-toolbar>
-        <p class="desc" data-favorites-note>${esc(DEVICE_NOTE)} ${esc(LOCAL_EXPORT_NOTE)}。</p>
-        <button type="button" class="fav-export-btn" data-favorites-export>导出本机记录</button>
+      <div class="vault-head" data-vault-head hidden></div>
+      <div class="vault-meta-bar" data-vault-meta hidden></div>
+      <div class="vault-panel" data-vault-panel hidden>
+        <div class="list" data-vault-list></div>
+        <div data-vault-foot></div>
       </div>
-      <div class="list" data-favorites-list></div>
-      <div data-favorites-foot></div>
+      <div class="local-fav-panel" data-local-panel>
+        <div class="fav-toolbar" data-favorites-toolbar>
+          <p class="desc" data-favorites-note>${esc(DEVICE_NOTE)} ${esc(LOCAL_EXPORT_NOTE)}。</p>
+          <button type="button" class="fav-export-btn" data-favorites-export>导出本机记录</button>
+        </div>
+        <div class="list" data-favorites-list></div>
+        <div data-favorites-foot></div>
+      </div>
     </div>`;
+
   let shown = 0, obs = null, revision = 0;
+  let activeTab = vault && vault.authenticated ? 'active' : 'local'; // 'active' | 'trashed' | 'local'
+  let sourceFilter = '';
+  let vaultItems = [];
+  let vaultNextCursor = null;
+  let vaultLoading = false;
+  let vaultError = false;
+  let vaultReqSeq = 0;
+  const knownSources = new Map();
+
   const resolve = ctx?.resolveFavorite;
   const resolveState = ctx?.resolveFavoriteState;
   const hasResolver = Boolean(resolveState || resolve);
@@ -764,7 +1275,172 @@ function mount(el, ctx) {
     obs.observe(s);
   }
 
-  function refresh() {
+  function renderVaultHeader() {
+    const headEl = el.querySelector('[data-vault-head]');
+    const metaEl = el.querySelector('[data-vault-meta]');
+    const vaultPanel = el.querySelector('[data-vault-panel]');
+    const localPanel = el.querySelector('[data-local-panel]');
+    if (!headEl || !metaEl || !vaultPanel || !localPanel) return;
+
+    if (!vault || vault.availability === 'unavailable') {
+      headEl.hidden = true;
+      metaEl.hidden = true;
+      vaultPanel.hidden = true;
+      localPanel.hidden = false;
+      el.dataset.vaultMode = 'local';
+      return;
+    }
+
+    const showVaultSession = vault.authenticated || (vault.serviceError && vault.hasHint());
+    if (!showVaultSession) {
+      if (vault.availability === 'available') {
+        headEl.hidden = false;
+        headEl.innerHTML = `<div class="vault-anon-bar">
+          <span class="vault-anon-label">当前为本机收藏</span>
+          <button type="button" class="fav-export-btn vault-login-btn" data-vault-open-login>登录私人收藏</button>
+        </div>`;
+      } else {
+        headEl.hidden = true;
+      }
+      metaEl.hidden = true;
+      vaultPanel.hidden = true;
+      localPanel.hidden = false;
+      el.dataset.vaultMode = 'local';
+      return;
+    }
+
+    el.dataset.vaultMode = activeTab;
+    headEl.hidden = false;
+    const sourceOptions = ['<option value="">全部来源</option>']
+      .concat([...knownSources.entries()].map(([sid, sname]) => (
+        `<option value="${esc(sid)}"${sourceFilter === sid ? ' selected' : ''}>${esc(sname || sid)}</option>`
+      ))).join('');
+
+    const showFilters = activeTab === 'active' || activeTab === 'trashed';
+    headEl.innerHTML = `
+      <div class="vault-tabs" role="tablist" aria-label="收藏视图切换">
+        <button type="button" class="vault-tab${activeTab === 'active' ? ' on' : ''}" role="tab" aria-selected="${activeTab === 'active'}" data-vault-tab="active">私人收藏</button>
+        <button type="button" class="vault-tab${activeTab === 'trashed' ? ' on' : ''}" role="tab" aria-selected="${activeTab === 'trashed'}" data-vault-tab="trashed">回收站</button>
+        <button type="button" class="vault-tab${activeTab === 'local' ? ' on' : ''}" role="tab" aria-selected="${activeTab === 'local'}" data-vault-tab="local">本机记录</button>
+      </div>
+      <div class="vault-controls">
+        ${showFilters ? `<select class="sf-select vault-source-select" data-vault-source-filter aria-label="按来源筛选">${sourceOptions}</select>` : '<span class="vault-controls-spacer"></span>'}
+        <div class="vault-actions">
+          <button type="button" class="vault-act-btn" data-vault-open-import>导入本机</button>
+          <button type="button" class="vault-act-btn" data-vault-open-export>导出 ZIP</button>
+          <button type="button" class="vault-act-btn" data-vault-logout>登出</button>
+          <button type="button" class="vault-act-btn is-danger" data-vault-open-revoke>全设备下线</button>
+        </div>
+      </div>`;
+
+    if (showFilters) {
+      const backupText = vault.lastLocalBackupAt && V
+        ? `最近本地快照备份：${V.formatBeijingTime(vault.lastLocalBackupAt)}（DO 本地加密快照）`
+        : '最近本地快照备份：尚未完成（DO 本地加密快照）';
+      const diskWarn = vault.diskGuard && vault.diskGuard.active
+        ? `<div class="vault-disk-warn" role="alert">${esc(DISK_GUARD_MSG)}</div>`
+        : '';
+      metaEl.hidden = false;
+      metaEl.innerHTML = `<div class="vault-backup-line" data-vault-backup-line>${esc(backupText)}</div>${diskWarn}`;
+      vaultPanel.hidden = false;
+      localPanel.hidden = true;
+    } else {
+      metaEl.hidden = true;
+      vaultPanel.hidden = true;
+      localPanel.hidden = false;
+    }
+  }
+
+  function renderVaultList() {
+    const listEl = el.querySelector('[data-vault-list]');
+    const footEl = el.querySelector('[data-vault-foot]');
+    if (!listEl || !footEl) return;
+
+    if (vaultError || (vault && vault.serviceError && !vaultItems.length)) {
+      listEl.innerHTML = `<section class="vault-error-box" data-vault-error role="alert">
+        <h3>${esc(SERVICE_UNREACHABLE_MSG)}</h3>
+        <p>暂时无法连接私人收藏服务，已保存的收藏未被清空，请稍后重试。</p>
+        <div class="fav-corrupted-acts">
+          <button type="button" class="btn-pri" data-vault-retry>重试</button>
+        </div>
+      </section>`;
+      footEl.innerHTML = '';
+      return;
+    }
+
+    if (vaultLoading && !vaultItems.length) {
+      listEl.innerHTML = '<p class="muted" data-vault-loading>正在加载私人收藏…</p>';
+      footEl.innerHTML = '';
+      return;
+    }
+
+    if (!vaultItems.length) {
+      if (activeTab === 'trashed') {
+        listEl.innerHTML = '<div class="empty-state" data-vault-empty><h3>回收站是空的</h3><p>取消收藏的条目会暂存在这里，随时可恢复。</p></div>';
+      } else if (sourceFilter) {
+        listEl.innerHTML = '<div class="empty-state" data-vault-empty><h3>当前来源暂无收藏</h3><p>切换为「全部来源」可查看其余收藏。</p></div>';
+      } else {
+        const browse = '<button type="button" class="btn-pri" data-favorites-browse>去看看频道</button>';
+        listEl.innerHTML = L ? L.emptyStateHTML('fav', '私人收藏还是空的', '在文章或卡片点星标即可同步保存到私人收藏库。', browse, 'data-vault-empty')
+          : `<div class="empty-state" data-vault-empty><h3>私人收藏还是空的</h3><p>在文章或卡片点星标即可同步保存到私人收藏库。</p>${browse}</div>`;
+      }
+      footEl.innerHTML = '';
+      return;
+    }
+
+    listEl.innerHTML = vaultItems.map((it) => vaultRowHTML(it, activeTab)).join('');
+    if (vaultNextCursor) {
+      footEl.innerHTML = `<div class="vault-more-wrap"><button type="button" class="btn-sec" data-vault-load-more>${vaultLoading ? '正在加载…' : '加载更多'}</button></div>`;
+    } else {
+      footEl.innerHTML = endHint();
+    }
+  }
+
+  async function loadVaultPage({ reset = true } = {}) {
+    if (!vault || (!vault.authenticated && !vault.serviceError)) return;
+    if (activeTab !== 'active' && activeTab !== 'trashed') return;
+    const seq = ++vaultReqSeq;
+    vaultLoading = true;
+    if (reset) {
+      vaultError = false;
+      vaultNextCursor = null;
+    }
+    renderVaultList();
+    const res = await vault.listItems({
+      state: activeTab,
+      source: sourceFilter,
+      cursor: reset ? '' : (vaultNextCursor || ''),
+      limit: PAGE,
+    });
+    if (seq !== vaultReqSeq) return;
+    vaultLoading = false;
+    if (res.ok && res.data && Array.isArray(res.data.items)) {
+      vaultError = false;
+      if (reset) vaultItems = res.data.items;
+      else vaultItems = vaultItems.concat(res.data.items);
+      vaultNextCursor = res.data.next_cursor || null;
+      for (const it of res.data.items) {
+        if (it && it.source_id) {
+          knownSources.set(it.source_id, it.source_name || it.author_name || it.source_id);
+        }
+      }
+      renderVaultHeader();
+      renderVaultList();
+      return;
+    }
+    if (res.unauthorized) {
+      activeTab = 'local';
+      vaultItems = [];
+      renderVaultHeader();
+      refreshLocal();
+      return;
+    }
+    vaultError = true;
+    renderVaultHeader();
+    renderVaultList();
+  }
+
+  function refreshLocal() {
     const state = inspect(storage);
     revision++;
     shown = renderList(el, state, row, shown);
@@ -777,8 +1453,49 @@ function mount(el, ctx) {
     return state.items;
   }
 
+  function refresh(opts) {
+    const probeVault = Boolean(opts && opts.probeVault);
+    const localItems = refreshLocal();
+    if (vault) {
+      if (vault.authenticated && activeTab === 'local' && !el.dataset.userPickedLocal) {
+        activeTab = 'active';
+      } else if (!vault.authenticated && !vault.serviceError && activeTab !== 'local') {
+        activeTab = 'local';
+      }
+      renderVaultHeader();
+      if (probeVault && vault.availability === 'unknown') {
+        vault.probeStatus().then((st) => {
+          if (!st) return;
+          if (vault.authenticated) {
+            if (!el.dataset.userPickedLocal) activeTab = 'active';
+            renderVaultHeader();
+            loadVaultPage({ reset: true });
+          } else if (vault.serviceError && vault.hasHint()) {
+            activeTab = 'active';
+            vaultError = true;
+            renderVaultHeader();
+            renderVaultList();
+          } else {
+            renderVaultHeader();
+          }
+          if (typeof ctx?.onFavoritesChange === 'function') ctx.onFavoritesChange([], vault.authenticated);
+        });
+      } else if (vault.authenticated && (activeTab === 'active' || activeTab === 'trashed')) {
+        loadVaultPage({ reset: true });
+      } else if (vault.serviceError && vault.hasHint() && (activeTab === 'active' || activeTab === 'trashed')) {
+        vaultError = true;
+        renderVaultList();
+      }
+    }
+    return localItems;
+  }
+
+  function onViewShown() {
+    refresh({ probeVault: true });
+  }
+
   function notifyChange(items, on) {
-    refresh();
+    refreshLocal();
     if (typeof ctx?.onFavoritesChange === 'function') ctx.onFavoritesChange(items, on);
   }
 
@@ -799,6 +1516,205 @@ function mount(el, ctx) {
   const exportBtn = el.querySelector('[data-favorites-export]');
   if (exportBtn) {
     exportBtn.addEventListener('click', exportCurrent);
+  }
+
+  const headEl = el.querySelector('[data-vault-head]');
+  if (headEl) {
+    headEl.addEventListener('click', async (event) => {
+      const tabBtn = event.target.closest('[data-vault-tab]');
+      if (tabBtn) {
+        const nextTab = tabBtn.dataset.vaultTab;
+        if (nextTab === 'local') el.dataset.userPickedLocal = '1';
+        else delete el.dataset.userPickedLocal;
+        activeTab = nextTab;
+        vaultItems = [];
+        vaultNextCursor = null;
+        renderVaultHeader();
+        if (nextTab === 'active' || nextTab === 'trashed') {
+          loadVaultPage({ reset: true });
+        } else {
+          refreshLocal();
+        }
+        return;
+      }
+      if (event.target.closest('[data-vault-open-login]')) {
+        openLoginModal({
+          vault,
+          toast: ctx?.toast,
+          onSuccess: () => {
+            delete el.dataset.userPickedLocal;
+            activeTab = 'active';
+            renderVaultHeader();
+            loadVaultPage({ reset: true });
+            if (typeof ctx?.onFavoritesChange === 'function') ctx.onFavoritesChange([], true);
+          },
+        });
+        return;
+      }
+      if (event.target.closest('[data-vault-logout]')) {
+        const res = await vault.logout();
+        if (res.ok || res.unauthorized) {
+          activeTab = 'local';
+          vaultItems = [];
+          knownSources.clear();
+          sourceFilter = '';
+          renderVaultHeader();
+          refreshLocal();
+          ctx?.onVaultCloseReader?.();
+          ctx?.onFavoritesChange?.([], false);
+          ctx?.toast?.('已退出私人收藏');
+        } else {
+          ctx?.toast?.(OFFLINE_ACTION_MSG);
+        }
+        return;
+      }
+      if (event.target.closest('[data-vault-open-revoke]')) {
+        openReauthModal({
+          title: '全部设备下线',
+          desc: '确认密码后将立即撤销所有已登录设备的私人收藏会话（包括当前设备）。',
+          submitLabel: '确认全部下线',
+          onSubmit: async (pw) => {
+            const res = await vault.revokeAll(pw);
+            if (res.ok) {
+              activeTab = 'local';
+              vaultItems = [];
+              knownSources.clear();
+              sourceFilter = '';
+              renderVaultHeader();
+              refreshLocal();
+              ctx?.onVaultCloseReader?.();
+              ctx?.onFavoritesChange?.([], false);
+              ctx?.toast?.(`已将全部设备下线（共 ${res.data?.revoked_count ?? 0} 个会话）`);
+              return { ok: true };
+            }
+            if (res.status === 429) return { ok: false, message: '尝试次数过多，请稍后再试' };
+            if (res.status === 401) return { ok: false, message: '密码不正确，请重试' };
+            return { ok: false, message: '暂时没连上服务，请稍后重试' };
+          },
+        });
+        return;
+      }
+      if (event.target.closest('[data-vault-open-export]')) {
+        openReauthModal({
+          title: '导出私人收藏 ZIP',
+          desc: '确认密码后将获取一次性 60 秒下载票据，由浏览器直接流式下载完整 ZIP（含 JSON、Markdown 与已存图片）。',
+          submitLabel: '确认并下载 ZIP',
+          onSubmit: async (pw) => {
+            const res = await vault.issueExportTicket(pw);
+            if (res.ok && res.data && res.data.download_url) {
+              const started = vault.triggerNativeExportDownload(res.data.download_url, ctx?.triggerExportDownload);
+              ctx?.toast?.(started ? '已开始下载私人收藏 ZIP' : '下载链接校验失败');
+              return { ok: started, message: started ? '' : '下载链接无效' };
+            }
+            if (res.status === 429) return { ok: false, message: '尝试次数过多，请稍后再试' };
+            if (res.status === 401) return { ok: false, message: '密码不正确，请重试' };
+            return { ok: false, message: '暂时没连上服务，请稍后重试' };
+          },
+        });
+        return;
+      }
+      if (event.target.closest('[data-vault-open-import]')) {
+        openImportModal({
+          vault,
+          storage,
+          toast: ctx?.toast,
+          onImported: () => {
+            if (activeTab === 'active') loadVaultPage({ reset: true });
+            ctx?.onFavoritesChange?.([], true);
+          },
+        });
+      }
+    });
+
+    headEl.addEventListener('change', (event) => {
+      const sel = event.target.closest('[data-vault-source-filter]');
+      if (!sel) return;
+      sourceFilter = sel.value || '';
+      vaultItems = [];
+      vaultNextCursor = null;
+      loadVaultPage({ reset: true });
+    });
+  }
+
+  const vaultPanel = el.querySelector('[data-vault-panel]');
+  if (vaultPanel) {
+    vaultPanel.addEventListener('click', async (event) => {
+      if (event.target.closest('[data-favorites-browse]')) { ctx?.showChannels?.(); return; }
+      if (event.target.closest('[data-vault-retry]')) {
+        vaultError = false;
+        const st = await vault.probeStatus({ force: true });
+        if (st && st.ok && vault.authenticated) {
+          renderVaultHeader();
+          loadVaultPage({ reset: true });
+        } else {
+          vaultError = true;
+          renderVaultList();
+        }
+        return;
+      }
+      if (event.target.closest('[data-vault-load-more]')) {
+        if (!vaultLoading && vaultNextCursor) loadVaultPage({ reset: false });
+        return;
+      }
+      const restoreBtn = event.target.closest('[data-vault-row-restore]');
+      if (restoreBtn) {
+        event.stopPropagation();
+        const favId = restoreBtn.dataset.vaultRowRestore;
+        const rev = Number(restoreBtn.dataset.vaultRev) || 1;
+        restoreBtn.disabled = true;
+        const res = await vault.restoreFavorite(favId, rev);
+        restoreBtn.disabled = false;
+        if (res.ok) {
+          ctx?.toast?.('已从回收站恢复');
+          ctx?.onFavoritesChange?.([], true);
+          loadVaultPage({ reset: true });
+        } else if (res.status === 409) {
+          ctx?.toast?.(REV_CONFLICT_MSG);
+          loadVaultPage({ reset: true });
+        } else if (!res.unauthorized) {
+          ctx?.toast?.(OFFLINE_ACTION_MSG);
+        }
+        return;
+      }
+      const trashBtn = event.target.closest('[data-vault-row-trash]');
+      if (trashBtn) {
+        event.stopPropagation();
+        const favId = trashBtn.dataset.vaultRowTrash;
+        const rev = Number(trashBtn.dataset.vaultRev) || 1;
+        trashBtn.disabled = true;
+        const res = await vault.trashFavorite(favId, rev);
+        trashBtn.disabled = false;
+        if (res.ok && res.data) {
+          const nextRev = res.data.rev;
+          ctx?.onFavoritesChange?.([], false);
+          loadVaultPage({ reset: true });
+          ctx?.toast?.('已移入回收站', {
+            duration: 6000,
+            actionLabel: '撤销',
+            onAction: async () => {
+              const undoRes = await vault.restoreFavorite(favId, nextRev);
+              if (undoRes.ok) {
+                ctx?.toast?.('已从回收站恢复');
+                ctx?.onFavoritesChange?.([], true);
+                loadVaultPage({ reset: true });
+              } else if (!undoRes.unauthorized) {
+                ctx?.toast?.(OFFLINE_ACTION_MSG);
+              }
+            },
+          });
+        } else if (res.status === 409) {
+          ctx?.toast?.(REV_CONFLICT_MSG);
+          loadVaultPage({ reset: true });
+        } else if (!res.unauthorized) {
+          ctx?.toast?.(OFFLINE_ACTION_MSG);
+        }
+        return;
+      }
+      const rowEl = event.target.closest('[data-vault-fav-id]');
+      if (rowEl && openVaultItem) {
+        openVaultItem(rowEl.dataset.vaultFavId);
+      }
+    });
   }
 
   el.querySelector('[data-favorites-list]').addEventListener('click', (event) => {
@@ -845,7 +1761,7 @@ function mount(el, ctx) {
         const res = remove(itemRow.dataset.itemId, storage);
         if (!res.ok) {
           ctx?.toast?.(res.message || QUOTA_ERROR_MSG);
-          refresh();
+          refreshLocal();
           return;
         }
         notifyChange(res.items, false);
@@ -868,6 +1784,24 @@ function mount(el, ctx) {
     const item = load(storage).find((it) => it.id === itemRow.getAttribute('data-item-id'));
     if (item) openItem(hasResolver ? item.id : item);
   });
+
+  if (vault && typeof vault.subscribe === 'function') {
+    vault.subscribe((evType) => {
+      if (evType === 'session_expired') {
+        activeTab = 'local';
+        vaultItems = [];
+        renderVaultHeader();
+        refreshLocal();
+      } else if (evType === 'auth_changed' || evType === 'availability_changed' || evType === 'service_error') {
+        renderVaultHeader();
+        if (evType === 'service_error' && (activeTab === 'active' || activeTab === 'trashed')) {
+          vaultError = true;
+          renderVaultList();
+        }
+      }
+    });
+  }
+
   refresh();
   if (ctx) ctx.onChange = (function (prev) {
     return function () {
@@ -875,10 +1809,25 @@ function mount(el, ctx) {
       if (typeof prev === 'function') prev.apply(this, arguments);
     };
   }(ctx.onChange));
+
   return {
     refresh,
+    onViewShown,
+    reloadVaultList: () => loadVaultPage({ reset: true }),
     exportFavorites: exportCurrent,
-    attachButton: (host, item) => attachButton(host, item, { storage, onChange: notifyChange, toast: ctx && ctx.toast }),
+    openLogin: (notice) => openLoginModal({
+      vault,
+      toast: ctx?.toast,
+      notice,
+      onSuccess: () => {
+        delete el.dataset.userPickedLocal;
+        activeTab = 'active';
+        renderVaultHeader();
+        loadVaultPage({ reset: true });
+        ctx?.onFavoritesChange?.([], true);
+      },
+    }),
+    attachButton: (host, item) => attachButton(host, item, { storage, vault, onChange: notifyChange, toast: ctx && ctx.toast }),
   };
 }
 
@@ -886,9 +1835,12 @@ const api = {
   STORAGE_KEY, DEVICE_NOTE, LOCAL_EXPORT_NOTE, EMPTY_TITLE, EMPTY_TEXT,
   QUOTA_ERROR_MSG, STORAGE_ERROR_MSG, CORRUPTED_WRITE_MSG,
   LEGACY_NO_TITLE, UNTITLED_SNAPSHOT, UNTRANSLATED_SNAPSHOT,
+  OFFLINE_ACTION_MSG, SERVICE_UNREACHABLE_MSG, DISK_GUARD_MSG, REV_CONFLICT_MSG,
   snapshot, inspect, load, save, resetCorrupted, list, isFavorite, add, remove, restore, toggle,
-  attachButton, mount, displayTitle, displaySummary, snapshotDisplay, rowHTML,
-  buildExportPayload, buildCorruptedExportPayload,
+  attachButton, mount, displayTitle, displaySummary, snapshotDisplay, rowHTML, vaultRowHTML,
+  buildExportPayload, buildCorruptedExportPayload, parseImportFileText,
+  performFavoriteAction, openLoginModal, openReauthModal, openFallbackConfirmModal,
+  openImportModal, closeVaultModal, renderReceiptHTML,
 };
 
 if (typeof module !== 'undefined' && module.exports) {

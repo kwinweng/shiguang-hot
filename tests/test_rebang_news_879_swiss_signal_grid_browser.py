@@ -243,6 +243,8 @@ class SwissSignalGridBrowserTests(unittest.TestCase):
             if url.netloc != 'rebang.test':
                 external.append(route.request.url)
                 return route.abort()
+            if url.path == '/api/fav/v1/auth/status':
+                return route.fulfill(json={'authenticated': False})
             if url.path.endswith('/brief/index.json'):
                 return route.fulfill(json=BRIEF_INDEX)
             if url.path.endswith('/brief/2026-12-21.json'):
