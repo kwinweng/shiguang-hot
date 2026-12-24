@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REFS = ('refs/heads/main', 'refs/heads/gh-pages')
 SNAPSHOTS = ('refs/mac-publish/main', 'refs/mac-publish/gh-pages')
 PUBLIC_META = 'https://news.kwinweng.com/data/meta.json'
-X_INBOX = '/Volumes/kwin_SSD/Development/shiguang-data/x-inbox'
+X_INBOX_REL = 'projects/shiguang-news-publish/x-inbox-stage'
 META_PATH = 'rebang/data/meta.json'
 SEARCH_PATH = 'rebang/data/search-index.json'
 PUBLIC_SEARCH = 'https://news.kwinweng.com/data/search-index.json'
@@ -90,6 +90,22 @@ def _load_private_file():
 
 
 private_file = _load_private_file()
+
+
+def x_inbox_path(home=None):
+    """Internal-disk X inbox stage under the account home (never an external volume)."""
+    if home is None:
+        try:
+            home = private_file.account_home()
+        except (KeyError, OSError):
+            return ''
+    path = os.path.normpath(os.path.join(os.fspath(home), X_INBOX_REL))
+    if not os.path.isabs(path) or path == '/Volumes' or path.startswith('/Volumes/'):
+        raise ValueError(f'X inbox path must stay on internal disk, not {path}')
+    return path
+
+
+X_INBOX = x_inbox_path()
 
 
 def source_credentials(state, home=None):
@@ -312,7 +328,7 @@ def run_cycle(code_sha, state, lock):
                 raise RuntimeError('public data/search-index.json differs from the Pages parent; cannot use it as the search baseline')
             print(f'public_baseline_search_sha256={hashlib.sha256(expected).hexdigest()}', flush=True)
             del expected
-            refresh_env.update(REBANG_X_INBOX=X_INBOX, REBANG_VERIFIED_SEARCH_BASELINE=str(baseline))
+            refresh_env.update(REBANG_X_INBOX=x_inbox_path(), REBANG_VERIFIED_SEARCH_BASELINE=str(baseline))
 
         if not os.path.lexists(record):
             current_blob = git('hash-object', '--no-filters', str(database))

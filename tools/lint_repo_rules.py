@@ -12,6 +12,7 @@ import ast
 from html.parser import HTMLParser
 import importlib
 import json
+import plistlib
 import re
 import subprocess
 import sys
@@ -656,6 +657,56 @@ def check_contract_and_types_sync(root: Path) -> list[str]:
     return errors
 
 
+PUBLISH_INTERNAL_DISK_ENTRIES = (
+    'tools/mac_publish.py',
+    'tools/mac_publish.sh',
+    'tools/mac_publish.launchd.plist.example',
+    'tools/rebang_refresh.sh',
+    'tools/publish_pages.sh',
+    'tools/x_inbox_pull.sh',
+    'deploy/x-inbox-pull.launchd.plist',
+)
+_HARDCODED_EXTERNAL_VOLUME_RE = re.compile(r'/Volumes/[A-Za-z0-9_.-]+')
+
+
+def _iter_plist_strings(value):
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for k, v in value.items():
+            yield from _iter_plist_strings(k)
+            yield from _iter_plist_strings(v)
+    elif isinstance(value, (list, tuple)):
+        for item in value:
+            yield from _iter_plist_strings(item)
+
+
+def check_no_external_volume_in_publish_entries(root: Path) -> list[str]:
+    """Production publish and launchd pull entrypoints must stay on Mini internal disk (no /Volumes/* TCC traps)."""
+    errors: list[str] = []
+    for rel in PUBLISH_INTERNAL_DISK_ENTRIES:
+        path = root / rel
+        if not path.is_file():
+            errors.append(f'publisher: missing {rel}')
+            continue
+        text = path.read_text(encoding='utf-8')
+        match = _HARDCODED_EXTERNAL_VOLUME_RE.search(text)
+        if match:
+            line = text.count('\n', 0, match.start()) + 1
+            errors.append(f'publisher: hardcoded external volume path {match.group(0)!r} forbidden in {rel}:{line}')
+        if rel.endswith(('.plist', '.plist.example')):
+            try:
+                data = plistlib.loads(path.read_bytes())
+            except Exception as exc:
+                errors.append(f'publisher: invalid plist {rel}: {exc}')
+                continue
+            for item in _iter_plist_strings(data):
+                if '/Volumes' in item:
+                    errors.append(f'publisher: external /Volumes value {item!r} forbidden in {rel}')
+                    break
+    return errors
+
+
 def check_publisher_entry_guards(root: Path) -> list[str]:
     errors: list[str] = []
     checks = (
@@ -742,6 +793,7 @@ def lint_repo(root: Path = ROOT, *, check_docs: bool = True, max_agents_bytes: i
     errors.extend(check_icon_invariants(root))
     errors.extend(check_contract_and_types_sync(root))
     errors.extend(check_publisher_entry_guards(root))
+    errors.extend(check_no_external_volume_in_publish_entries(root))
     errors.extend(check_ruff_dead_code(root))
     if check_docs:
         errors.extend(check_doc_hygiene(root, max_agents_bytes=max_agents_bytes))

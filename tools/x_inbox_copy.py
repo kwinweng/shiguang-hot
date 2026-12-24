@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Copy new X inbox packages from the local staging mirror into the SSD inbox.
+"""Optional helper to mirror X inbox packages from the internal-disk stage to another directory.
 
     x_inbox_copy.py STAGE DEST [--dry-run]
 
-Run by tools/x_inbox_pull.sh with the publish venv's Python. That interpreter is
-the binary macOS privacy (TCC) already lets read and write /Volumes/kwin_SSD
-from a LaunchDaemon; /bin/sh, find and rsync are refused there.
+Invoked only when tools/x_inbox_pull.sh is manually given --dest DIR. Default
+launchd runs and the :05 publisher stay strictly on the internal-disk stage
+(~/projects/shiguang-news-publish/x-inbox-stage) and never access external
+volumes (avoiding macOS TCC prompts).
 
 Never overwrites and never deletes in DEST: each package goes to a dot-prefixed
 temp file (ignored by the reader) and is published with link(), which fails if
-the name exists. DEST missing or a symlink -> skip, exit 0 (SSD not mounted).
+the name exists. DEST missing or a symlink -> skip, exit 0.
 Exit 1 if any package could not be copied.
 """
 import os

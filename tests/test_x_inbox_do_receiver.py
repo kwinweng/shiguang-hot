@@ -261,18 +261,79 @@ def test_copy_skips_missing_or_symlinked_destination_without_creating_it(stage_d
 def test_pull_fails_fast_without_key_and_touches_nothing(tmp_path):
     dest = tmp_path / 'x-inbox'
     dest.mkdir()
-    res = subprocess.run(['/bin/sh', str(PULL), '--dest', str(dest)], capture_output=True,
-                         env={'PATH': '/usr/bin:/bin', 'HOME': str(tmp_path)}, timeout=30)
-    assert res.returncode == 1
-    assert b'key not readable' in res.stderr
+    for extra in ([], ['--dest', str(dest)]):
+        res = subprocess.run(['/bin/sh', str(PULL), *extra], capture_output=True,
+                             env={'PATH': '/usr/bin:/bin', 'HOME': str(tmp_path)}, timeout=30)
+        assert res.returncode == 1
+        assert b'key not readable' in res.stderr
     assert listing(dest) == []
     assert not (tmp_path / 'projects').exists()
 
 
-def test_pull_stages_off_the_ssd_and_copies_with_venv_python():
+@pytest.mark.parametrize('bad_stage', [
+    '/Volumes',
+    '/Volumes/kwin_SSD/Development/shiguang-data/x-inbox',
+    '/Users/kwin/../../Volumes/kwin_SSD/x-inbox-stage',
+])
+def test_pull_refuses_external_volume_or_parent_traversal_stage(tmp_path, bad_stage):
+    res = subprocess.run(
+        ['/bin/sh', str(PULL)],
+        capture_output=True,
+        env={'PATH': '/usr/bin:/bin', 'HOME': str(tmp_path), 'X_INBOX_PULL_STAGE': bad_stage},
+        timeout=30,
+    )
+    assert res.returncode == 1
+    assert b'internal disk' in res.stderr or b"'..'" in res.stderr
+    assert not (tmp_path / 'projects').exists()
+
+
+def test_pull_default_mode_does_not_require_python_or_copy(tmp_path):
+    key = tmp_path / 'dummy.key'
+    key.write_text('not-a-real-key\n', encoding='utf-8')
+    target = tmp_path / 'real-stage'
+    target.mkdir()
+    stage_link = tmp_path / 'stage-link'
+    stage_link.symlink_to(target)
+    base_env = {
+        'PATH': '/usr/bin:/bin',
+        'HOME': str(tmp_path),
+        'X_INBOX_PULL_KEY': str(key),
+        'X_INBOX_PULL_STAGE': str(stage_link),
+        'X_INBOX_PULL_PYTHON': str(tmp_path / 'missing-python3'),
+    }
+    # Default mode skips PYTHON/COPY checks and proceeds to stage validation.
+    default_res = subprocess.run(['/bin/sh', str(PULL)], capture_output=True, env=base_env, timeout=30)
+    assert default_res.returncode == 1
+    assert b'stage is a symlink' in default_res.stderr
+    assert b'python not executable' not in default_res.stderr
+
+    # Explicit --dest still enforces PYTHON availability before running rsync/copy.
+    dest = tmp_path / 'mirror-dest'
+    dest.mkdir()
+    dest_res = subprocess.run(
+        ['/bin/sh', str(PULL), '--dest', str(dest)],
+        capture_output=True,
+        env=base_env,
+        timeout=30,
+    )
+    assert dest_res.returncode == 1
+    assert b'python not executable' in dest_res.stderr
+
+
+@pytest.mark.parametrize('args', [['--dest'], ['--dest', '']])
+def test_pull_rejects_missing_or_empty_dest_value(tmp_path, args):
+    res = subprocess.run(['/bin/sh', str(PULL), *args], capture_output=True,
+                         env={'PATH': '/usr/bin:/bin', 'HOME': str(tmp_path)}, timeout=30)
+    assert res.returncode == 2
+    assert b'missing value for --dest' in res.stderr
+
+
+def test_pull_defaults_to_internal_stage_without_external_volume():
     text = PULL.read_text(encoding='utf-8')
+    assert 'DEST=\n' in text
+    assert '/Volumes/kwin_SSD' not in text
     assert 'STAGE=${X_INBOX_PULL_STAGE:-$BASE/x-inbox-stage}' in text
-    assert '"$REMOTE:./" "$STAGE/"' in text  # rsync never writes the SSD inbox
+    assert '"$REMOTE:./" "$STAGE/"' in text
     assert 'PYTHON=${X_INBOX_PULL_PYTHON:-$BASE/venv/bin/python3}' in text
     assert 'find "$STAGE" -maxdepth 1' in text and 'find "$DEST"' not in text
 
@@ -287,10 +348,15 @@ def test_pull_never_deletes_or_overwrites_flags():
 
 
 def test_pull_plist_runs_at_55_after_box_and_before_publish():
+    raw = PLIST.read_text(encoding='utf-8')
+    assert '/Volumes/kwin_SSD' not in raw
     data = plistlib.loads(PLIST.read_bytes())
     assert data['Label'] == 'local.shiguang.x-inbox-pull'
     assert data['StartCalendarInterval'] == {'Minute': 55}
-    assert data['ProgramArguments'][0] == '/bin/sh'
-    # LaunchDaemon as kwin: a GUI LaunchAgent is denied /Volumes/kwin_SSD by TCC.
+    assert data['ProgramArguments'] == [
+        '/bin/sh',
+        '/Users/kwin/projects/shiguang-news-publish/x-inbox-pull.sh',
+    ]
+    assert '--dest' not in data['ProgramArguments']
     assert data['UserName'] == 'kwin'
     assert data['RunAtLoad'] is True

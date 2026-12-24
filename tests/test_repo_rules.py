@@ -155,6 +155,30 @@ class RepoRulesRejectionTests(unittest.TestCase):
             self.assertTrue(any("missing required field 'stability'" in e for e in errors))
             self.assertTrue(any('duplicate hotsearch provider order' in e for e in errors))
 
+    def test_rejects_hardcoded_external_volume_in_publish_entries(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'tools').mkdir()
+            (root / 'deploy').mkdir()
+            (root / 'tools/mac_publish.py').write_text(
+                "X_INBOX = '/Volumes/kwin_SSD/Development/shiguang-data/x-inbox'\n",
+                encoding='utf-8',
+            )
+            (root / 'tools/x_inbox_pull.sh').write_text(
+                "#!/bin/sh\nDEST=/Volumes/kwin_SSD/Development/shiguang-data/x-inbox\n",
+                encoding='utf-8',
+            )
+            (root / 'deploy/x-inbox-pull.launchd.plist').write_text(
+                '<?xml version="1.0" encoding="UTF-8"?>\n'
+                '<plist version="1.0"><dict><key>WorkingDirectory</key>'
+                '<string>/Volumes/kwin_SSD/inbox</string></dict></plist>\n',
+                encoding='utf-8',
+            )
+            errors = linter.check_no_external_volume_in_publish_entries(root)
+            self.assertTrue(any('tools/mac_publish.py:1' in e and '/Volumes/kwin_SSD' in e for e in errors), errors)
+            self.assertTrue(any('tools/x_inbox_pull.sh:2' in e and '/Volumes/kwin_SSD' in e for e in errors), errors)
+            self.assertTrue(any('deploy/x-inbox-pull.launchd.plist' in e and '/Volumes' in e for e in errors), errors)
+
     def test_rejects_ruff_dead_code(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

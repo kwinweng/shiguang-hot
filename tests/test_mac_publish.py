@@ -1,7 +1,9 @@
 """Offline publication exercises real Git, the packer and the receiver."""
 from datetime import datetime, timedelta, timezone
 import hashlib
+import importlib.util
 import json
+import os
 from pathlib import Path
 import plistlib
 import shutil
@@ -11,6 +13,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -46,6 +49,7 @@ import json, os
 from pathlib import Path
 Path('.git/bloggers-env.json').write_text(json.dumps(
     {key: os.environ.get(key) for key in ('REBANG_WEIBO_COOKIE', 'REBANG_WEREAD_SESSION')}))
+Path('.git/bloggers-x-inbox.json').write_text(json.dumps(os.environ.get('REBANG_X_INBOX')))
 '''
 
 SITE = '''\
@@ -391,6 +395,26 @@ if name == 'search-index.json':
     def test_file_remote_never_exposes_an_inherited_search_baseline(self):
         self.assert_success(self.cycle(env=dict(self.env, REBANG_VERIFIED_SEARCH_BASELINE='/untrusted')))
         self.assertFalse((self.checkout / '.git/search-baseline.path').exists())
+
+    def test_public_cycle_passes_internal_disk_x_inbox_stage_ignoring_overrides(self):
+        index_bytes = b'{"items":[]}\n'
+        self.public_baseline_fixture(parent_index=('100644', index_bytes), public_index=index_bytes)
+        result = self.cycle(env=dict(
+            self.env,
+            HOME='/Volumes/kwin_SSD',
+            REBANG_X_INBOX='/Volumes/kwin_SSD/Development/shiguang-data/x-inbox',
+        ))
+        self.assert_success(result)
+        inbox = json.loads((self.checkout / '.git/bloggers-x-inbox.json').read_text())
+        self.assertEqual(inbox, str(self.account / 'projects/shiguang-news-publish/x-inbox-stage'))
+        self.assertNotIn('/Volumes/', inbox)
+
+    def test_file_remote_never_exposes_inherited_x_inbox(self):
+        self.assert_success(self.cycle(env=dict(
+            self.env,
+            REBANG_X_INBOX='/Volumes/kwin_SSD/Development/shiguang-data/x-inbox',
+        )))
+        self.assertIsNone(json.loads((self.checkout / '.git/bloggers-x-inbox.json').read_text()))
 
     def test_two_cycles_in_plist_environment_with_pinned_code_and_exact_parent_trees(self):
         index = self.checkout / '.git/index'
@@ -878,3 +902,38 @@ exec '{GIT}' "$@"
         self.assertEqual((self.state / 'refs.json').read_text(), '{"refs/heads/main": ')
         self.assertEqual((self.checkout / 'tg.db').read_bytes(), database)
         self.assertEqual(self.heads(), heads)
+
+
+class MacPublishXInboxPathTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        spec = importlib.util.spec_from_file_location('mac_publish_x_inbox_test', ROOT / 'tools/mac_publish.py')
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        cls.mod = module
+
+    def test_default_x_inbox_uses_internal_stage_and_never_hardcodes_volumes(self):
+        self.assertTrue(self.mod.X_INBOX.endswith('/projects/shiguang-news-publish/x-inbox-stage'))
+        self.assertNotIn('/Volumes/', self.mod.X_INBOX)
+        self.assertEqual(
+            self.mod.x_inbox_path('/Users/kwin'),
+            '/Users/kwin/projects/shiguang-news-publish/x-inbox-stage',
+        )
+
+    def test_x_inbox_path_uses_account_home_and_ignores_home_override(self):
+        with mock.patch.dict(os.environ, {'HOME': '/Volumes/kwin_SSD'}), \
+                mock.patch.object(self.mod.private_file, 'account_home', return_value='/Users/kwin'):
+            self.assertEqual(
+                self.mod.x_inbox_path(),
+                '/Users/kwin/projects/shiguang-news-publish/x-inbox-stage',
+            )
+
+    def test_x_inbox_path_disables_when_account_home_unavailable(self):
+        with mock.patch.object(self.mod.private_file, 'account_home', side_effect=KeyError('uid')):
+            self.assertEqual(self.mod.x_inbox_path(), '')
+
+    def test_x_inbox_path_rejects_external_volumes_and_relative_paths(self):
+        for bad in ('/Volumes', '/Volumes/kwin_SSD', '/Users/kwin/../../Volumes/kwin_SSD', 'relative/home'):
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError):
+                    self.mod.x_inbox_path(bad)
