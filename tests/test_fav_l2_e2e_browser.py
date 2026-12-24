@@ -22,6 +22,7 @@ import shutil
 import socketserver
 import tempfile
 import threading
+import time
 import unittest
 import zipfile
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -165,6 +166,32 @@ def _make_proxy_handler(
                     if self.command != 'HEAD':
                         self.wfile.write(body)
                     return
+                if mode == 'rate_limit_429_html':
+                    body = b'<!doctype html><html><body><h1>429 Too Many Requests</h1></body></html>'
+                    self.send_response(429)
+                    self.send_header('Content-Type', 'text/html; charset=utf-8')
+                    self.send_header('Content-Length', str(len(body)))
+                    self.send_header('Connection', 'close')
+                    self.end_headers()
+                    if self.command != 'HEAD':
+                        self.wfile.write(body)
+                    return
+                if mode == 'rate_limit_429_json':
+                    body = b'{"error":"RATE_LIMITED","message":"too many requests"}'
+                    self.send_response(429)
+                    self.send_header('Content-Type', 'application/json; charset=utf-8')
+                    self.send_header('Content-Length', str(len(body)))
+                    self.send_header('Connection', 'close')
+                    self.end_headers()
+                    if self.command != 'HEAD':
+                        self.wfile.write(body)
+                    return
+                delay_map = state_box.get('delays')
+                if isinstance(delay_map, dict):
+                    for prefix, secs in delay_map.items():
+                        if path.startswith(prefix) and secs > 0:
+                            time.sleep(secs)
+                            break
                 # Forward to real L1 rebang.fav_server TCP instance
                 content_len = int(self.headers.get('Content-Length') or '0')
                 req_body = self.rfile.read(content_len) if content_len > 0 else None
@@ -657,6 +684,212 @@ class FavL2EndToEndBrowserTests(unittest.TestCase):
 
         self.assertEqual(errors, [])
         self.assertEqual(errors2, [])
+
+    def test_r1_blockers_b1_b2_b3_b4_browser_regressions(self) -> None:
+        stack = self._start_stack()
+        origin = stack['origin']
+        state_box = stack['state_box']
+        state_box['delays'] = {}
+
+        _ctx, page, errors, _ext = self._new_page(viewport={'width': 1440, 'height': 900}, origin=origin)
+        page.goto(f'{origin}/index.html')
+        page.wait_for_selector('.feed-row[data-id="mit-news-ai:s1-translated-long"]')
+
+        # Login & save S1 so we have a real snapshot with saved media
+        page.locator('.desk-nav button[data-desk-view="favorites"]').click()
+        page.wait_for_selector('[data-vault-open-login]')
+        page.locator('[data-vault-open-login]').click()
+        page.fill('#vaultLoginPw', self.PASSWORD)
+        page.locator('[data-vault-submit]').click()
+        page.wait_for_selector('[data-vault-tab="active"].on')
+
+        page.locator('.desk-nav button[data-desk-view="channels"]').click()
+        page.locator('.feed-row[data-id="mit-news-ai:s1-translated-long"]').click()
+        page.wait_for_selector('#articleView.on')
+        page.locator('#btnArtFav').click()
+        page.wait_for_function('() => document.querySelector("#btnArtFav").getAttribute("aria-pressed") === "true"')
+
+        # ---- B1: nginx 429 HTML & 429 JSON must preserve login + hint and recover without full page refresh ----
+        page.locator('.desk-nav button[data-desk-view="favorites"]').click()
+        page.wait_for_selector('[data-vault-item-id="mit-news-ai:s1-translated-long"]')
+        page.locator('[data-vault-item-id="mit-news-ai:s1-translated-long"]').click()
+        page.wait_for_selector('.vault-snapshot-reader')
+
+        for rl_mode in ('rate_limit_429_html', 'rate_limit_429_json'):
+            state_box['api_mode'] = rl_mode
+            page.evaluate("""() => {
+              Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
+              document.dispatchEvent(new Event('visibilitychange'));
+            }""")
+            page.wait_for_selector('[data-vault-error][data-vault-rate-limited="1"]')
+            self.assertIn('请求过于频繁', page.locator('[data-vault-error]').inner_text())
+            self.assertEqual(page.evaluate('() => localStorage.getItem("sg_fav_vault_hint_v1")'), '1')
+            self.assertTrue(page.evaluate('() => window.RebangFavVault.getSharedClient().authenticated'))
+            self.assertNotEqual(page.evaluate('() => window.RebangFavVault.getSharedClient().availability'), 'unavailable')
+            # Lift rate limit & retry without reloading page
+            state_box['api_mode'] = 'live'
+            page.locator('[data-vault-retry]').click()
+            page.wait_for_selector('[data-vault-item-id="mit-news-ai:s1-translated-long"]')
+
+        # ---- B3: /export/ticket & /auth/revoke-all distinguish AUTH_FAILED (wrong pw) vs UNAUTHORIZED (expired) ----
+        page.locator('[data-vault-item-id="mit-news-ai:s1-translated-long"]').click()
+        page.wait_for_selector('.vault-snapshot-reader')
+
+        # B3a: export wrong password -> stays logged in, snapshot stays visible, shows 密码不正确
+        page.locator('[data-vault-open-export]').click()
+        page.wait_for_selector('#vaultReauthPw')
+        page.fill('#vaultReauthPw', 'wrong-password-12345')
+        page.locator('[data-vault-submit]').click()
+        page.wait_for_selector('[data-vault-form-err]:not([hidden])')
+        self.assertIn('密码不正确', page.locator('[data-vault-form-err]').inner_text())
+        self.assertTrue(page.evaluate('() => window.RebangFavVault.getSharedClient().authenticated'))
+        self.assertEqual(page.locator('.vault-snapshot-reader').count(), 1)
+        page.locator('[data-vault-modal-close]').first.click()
+
+        # B3b: export when session expired -> masks reader, clears vault list DOM, opens login modal (NOT 密码不正确)
+        page.locator('[data-vault-open-export]').click()
+        page.wait_for_selector('#vaultReauthPw')
+        stack['app'].auth.revoke_all_sessions()
+        page.fill('#vaultReauthPw', self.PASSWORD)
+        page.locator('[data-vault-submit]').click()
+        page.wait_for_selector('[data-vault-modal] [data-vault-login-form]')
+        self.assertIn('登录已过期', page.locator('[data-vault-modal]').inner_text())
+        self.assertEqual(page.locator('.vault-snapshot-reader').count(), 0)
+        self.assertEqual(page.locator('[data-vault-list] [data-vault-fav-id]').count(), 0)
+        # Re-login
+        page.fill('#vaultLoginPw', self.PASSWORD)
+        page.locator('[data-vault-submit]').click()
+        page.wait_for_selector('[data-vault-item-id="mit-news-ai:s1-translated-long"]')
+
+        # B3c: revoke-all wrong password -> stays logged in; expired -> opens login modal & masks reader
+        page.locator('[data-vault-item-id="mit-news-ai:s1-translated-long"]').click()
+        page.wait_for_selector('.vault-snapshot-reader')
+        page.locator('[data-vault-open-revoke]').click()
+        page.wait_for_selector('#vaultReauthPw')
+        page.fill('#vaultReauthPw', 'wrong-password-12345')
+        page.locator('[data-vault-submit]').click()
+        page.wait_for_selector('[data-vault-form-err]:not([hidden])')
+        self.assertIn('密码不正确', page.locator('[data-vault-form-err]').inner_text())
+        self.assertTrue(page.evaluate('() => window.RebangFavVault.getSharedClient().authenticated'))
+        stack['app'].auth.revoke_all_sessions()
+        page.fill('#vaultReauthPw', self.PASSWORD)
+        page.locator('[data-vault-submit]').click()
+        page.wait_for_selector('[data-vault-modal] [data-vault-login-form]')
+        self.assertIn('登录已过期', page.locator('[data-vault-modal]').inner_text())
+        self.assertEqual(page.locator('.vault-snapshot-reader').count(), 0)
+        # Re-login
+        page.fill('#vaultLoginPw', self.PASSWORD)
+        page.locator('[data-vault-submit]').click()
+        page.wait_for_selector('[data-vault-item-id="mit-news-ai:s1-translated-long"]')
+
+        # ---- B4 (R4): Lightbox #zoomView showing private /api/fav/v1/media/<sha256> MUST close on expiry & logout ----
+        page.locator('[data-vault-item-id="mit-news-ai:s1-translated-long"]').click()
+        page.wait_for_selector('.vault-snapshot-reader img[data-zoom]')
+        page.locator('.vault-snapshot-reader img[data-zoom]').first.click()
+        page.wait_for_selector('#zoomView.on #zoomStage img[src^="/api/fav/v1/media/"]')
+        # Expire session and trigger an authenticated call
+        stack['app'].auth.revoke_all_sessions()
+        page.evaluate('() => window.RebangFavVault.getSharedClient().syncState({ force: true })')
+        page.wait_for_selector('[data-vault-modal] [data-vault-login-form]')
+        self.assertFalse(page.locator('#zoomView').is_visible())
+        self.assertEqual(page.locator('#zoomStage img').count(), 0)
+        self.assertEqual(page.locator('.vault-snapshot-reader').count(), 0)
+        self.assertEqual(page.locator('[data-vault-list] [data-vault-fav-id]').count(), 0)
+        # Re-login
+        page.fill('#vaultLoginPw', self.PASSWORD)
+        page.locator('[data-vault-submit]').click()
+        page.wait_for_selector('[data-vault-item-id="mit-news-ai:s1-translated-long"]')
+
+        # ---- B4 (R5): In-flight delayed getItem must be discarded after logout (never re-renders snapshot) ----
+        state_box['delays'] = {'/api/fav/v1/items/': 0.8}
+        page.locator('[data-vault-item-id="mit-news-ai:s1-translated-long"]').click()
+        page.wait_for_timeout(120)
+        page.locator('[data-vault-logout]').click()
+        page.wait_for_selector('[data-vault-open-login]')
+        # Wait past the 0.8s delayed getItem response
+        page.wait_for_timeout(1100)
+        state_box['delays'] = {}
+        self.assertEqual(page.locator('.vault-snapshot-reader').count(), 0)
+        self.assertFalse(page.locator('#articleView').evaluate('el => el.classList.contains("on")'))
+        self.assertEqual(page.locator('[data-vault-list] [data-vault-fav-id]').count(), 0)
+
+        # ---- B1 (404 while logged in closes reader & lightbox) ----
+        page.locator('[data-vault-open-login]').click()
+        page.fill('#vaultLoginPw', self.PASSWORD)
+        page.locator('[data-vault-submit]').click()
+        page.wait_for_selector('[data-vault-item-id="mit-news-ai:s1-translated-long"]')
+        page.locator('[data-vault-item-id="mit-news-ai:s1-translated-long"]').click()
+        page.wait_for_selector('.vault-snapshot-reader')
+        state_box['api_mode'] = 'undeployed_404'
+        page.evaluate('() => window.RebangFavVault.getSharedClient().probeStatus({ force: true })')
+        page.wait_for_function('() => document.querySelectorAll(".vault-snapshot-reader").length === 0')
+        self.assertEqual(page.locator('[data-vault-list] [data-vault-fav-id]').count(), 0)
+        state_box['api_mode'] = 'live'
+
+        # ---- B2 (R2): Logged-in cookie restores session -> backend 502 -> reload -> all 5 entry points MUST NOT write localStorage or light star ----
+        page.reload()
+        page.wait_for_selector('#app:not([aria-busy="true"])')
+        page.locator('.desk-nav button[data-desk-view="favorites"]').click()
+        page.wait_for_selector('[data-vault-tab="active"].on')
+        page.evaluate('() => localStorage.removeItem("rebang.favorites.v1")')
+
+        state_box['api_mode'] = 'down_502'
+        page.reload()
+        page.wait_for_selector('.feed-row[data-id="mit-news-ai:s1-translated-long"]')
+        page.wait_for_function('() => window.RebangFavVault.getSharedClient().serviceError === true')
+
+        # 1) #btnArtFav
+        page.locator('.feed-row[data-id="mit-news-ai:s1-translated-long"]').click()
+        page.wait_for_selector('#articleView.on')
+        page.locator('#btnArtFav').click()
+        page.wait_for_function('() => document.querySelector("#toast").textContent.includes("没连上，联网后再点")')
+        self.assertEqual(page.locator('#btnArtFav').get_attribute('aria-pressed'), 'false')
+        self.assertIsNone(page.evaluate('() => localStorage.getItem("rebang.favorites.v1")'))
+
+        # 2) Keyboard shortcut S
+        page.keyboard.press('s')
+        page.wait_for_timeout(100)
+        self.assertEqual(page.locator('#btnArtFav').get_attribute('aria-pressed'), 'false')
+        self.assertIsNone(page.evaluate('() => localStorage.getItem("rebang.favorites.v1")'))
+
+        # 3) Article [data-favorite-button]
+        page.evaluate('() => document.querySelector("#articleBody [data-favorite-button]").click()')
+        page.wait_for_timeout(100)
+        self.assertEqual(
+            page.evaluate('() => document.querySelector("#articleBody [data-favorite-button]").getAttribute("aria-pressed")'),
+            'false',
+        )
+        self.assertIsNone(page.evaluate('() => localStorage.getItem("rebang.favorites.v1")'))
+
+        # 4) Card button [data-card-fav]
+        page.locator('.desk-nav button[data-desk-view="blogger"]').click()
+        page.wait_for_selector('.tweet.brow[data-id="x-karpathy:s2-x-remote-images"] [data-card-fav]')
+        page.locator('.tweet.brow[data-id="x-karpathy:s2-x-remote-images"] [data-card-fav]').click()
+        page.wait_for_timeout(100)
+        self.assertEqual(
+            page.locator('.tweet.brow[data-id="x-karpathy:s2-x-remote-images"] [data-card-fav]').get_attribute('aria-pressed'),
+            'false',
+        )
+        self.assertIsNone(page.evaluate('() => localStorage.getItem("rebang.favorites.v1")'))
+
+        # 5) Long-press menu [data-menu="fav"]
+        page.evaluate("""() => {
+          const card = document.querySelector('.tweet.brow[data-id="x-karpathy:s2-x-remote-images"]');
+          const t = new Touch({ identifier: 2, target: card, clientX: 200, clientY: 200 });
+          card.dispatchEvent(new TouchEvent('touchstart', { touches: [t], targetTouches: [t], changedTouches: [t], bubbles: true }));
+        }""")
+        page.wait_for_selector('#cardMenu.on [data-menu="fav"]')
+        page.evaluate("""() => {
+          const card = document.querySelector('.tweet.brow[data-id="x-karpathy:s2-x-remote-images"]');
+          const t = new Touch({ identifier: 2, target: card, clientX: 200, clientY: 200 });
+          card.dispatchEvent(new TouchEvent('touchend', { touches: [], targetTouches: [], changedTouches: [t], bubbles: true }));
+        }""")
+        page.wait_for_timeout(300)
+        page.locator('#cardMenu [data-menu="fav"]').click()
+        page.wait_for_timeout(100)
+        self.assertIsNone(page.evaluate('() => localStorage.getItem("rebang.favorites.v1")'))
+
+        self.assertEqual(errors, [])
 
 
 if __name__ == '__main__':

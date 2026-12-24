@@ -421,3 +421,224 @@ test('导入恒等式对账与导出原生下载 URL 校验（M13 严禁非同�
   assert.deepEqual(triggered, ['/api/fav/v1/export/download/ticket_123456']);
   assert.equal(vault.triggerNativeExportDownload('https://evil.test/x', (u) => triggered.push(u)), false);
 });
+
+test('R1-B1：nginx 429 HTML / 429 JSON 限流按临时故障处理，绝不误判 unavailable 或清登录态，且 404 仍正确降级', async () => {
+  const storage = makeStorage();
+  const events = [];
+  let statusMode = 'ok';
+
+  const vault = FavVault.createVaultClient({
+    storage,
+    fetch: async (url) => {
+      if (url === '/api/fav/v1/auth/login') {
+        return jsonResp(200, { authenticated: true, server_rev: 1 });
+      }
+      if (url === '/api/fav/v1/auth/status') {
+        if (statusMode === '429_html') return htmlResp(429, '<html>429 Too Many Requests</html>');
+        if (statusMode === '429_json') return jsonResp(429, { error: 'RATE_LIMITED' });
+        if (statusMode === '404_html') return htmlResp(404);
+        return jsonResp(200, { authenticated: true, server_rev: 2 });
+      }
+      if (url === '/api/fav/v1/state') {
+        return jsonResp(200, {
+          server_rev: 2,
+          items: [{ favorite_id: 'fav_000000000000000000000001', item_type: 'news', item_id: 'a:1', canonical_url: '', state: 'active', rev: 1, completeness: 'full_body' }],
+        });
+      }
+      return jsonResp(404, { error: 'NOT_FOUND' });
+    },
+  });
+  vault.subscribe((ev, detail) => events.push({ ev, detail }));
+
+  await vault.login('secret-long-passphrase-925');
+  assert.equal(vault.authenticated, true);
+  assert.equal(vault.availability, 'available');
+  assert.equal(vault.activeCount(), 1);
+
+  // 429 HTML：保留登录态、保留 hint、availability 仍为 available、标记 rate_limited
+  statusMode = '429_html';
+  const r429Html = await vault.probeStatus({ force: true });
+  assert.equal(r429Html.unavailable, false);
+  assert.equal(r429Html.rateLimited, true);
+  assert.equal(vault.authenticated, true);
+  assert.equal(vault.availability, 'available');
+  assert.equal(vault.serviceError, true);
+  assert.equal(vault.serviceErrorKind, 'rate_limited');
+  assert.equal(storage.getItem(FavVault.HINT_STORAGE_KEY), '1');
+  assert.equal(vault.activeCount(), 1);
+
+  // 429 JSON：同样保留登录态和 hint
+  statusMode = '429_json';
+  const r429Json = await vault.probeStatus({ force: true });
+  assert.equal(r429Json.unavailable, false);
+  assert.equal(r429Json.rateLimited, true);
+  assert.equal(vault.authenticated, true);
+  assert.equal(storage.getItem(FavVault.HINT_STORAGE_KEY), '1');
+
+  // 限流解除后直接重试恢复，无需重新登录或整页刷新
+  statusMode = 'ok';
+  const recovered = await vault.probeStatus({ force: true });
+  assert.equal(recovered.ok, true);
+  assert.equal(vault.authenticated, true);
+  assert.equal(vault.serviceError, false);
+  assert.equal(vault.serviceErrorKind, '');
+
+  // 明确 404 HTML 仍正确判 unavailable 并清空登录态触发 auth_changed(authenticated:false)
+  events.length = 0;
+  statusMode = '404_html';
+  const r404 = await vault.probeStatus({ force: true });
+  assert.equal(r404.unavailable, true);
+  assert.equal(vault.availability, 'unavailable');
+  assert.equal(vault.authenticated, false);
+  assert.equal(storage.getItem(FavVault.HINT_STORAGE_KEY), null);
+  assert.ok(events.some((e) => e.ev === 'auth_changed' && e.detail && e.detail.authenticated === false));
+});
+
+test('R1-B2：hint=1 且服务 502 / 断网 / 启动探测挂起时，点星绝不偷写 localStorage 或假亮星', async () => {
+  const item = { id: 'mit-news-ai:s1', kind: 'news', title: '测试标题', url: 'https://example.test/s1' };
+
+  // Case 1: 502 停服刷新后
+  const st502 = makeStorage({ [FavVault.HINT_STORAGE_KEY]: '1' });
+  const v502 = FavVault.createVaultClient({ storage: st502, fetch: async () => htmlResp(502, '502 Bad Gateway') });
+  await v502.initIfHinted();
+  assert.equal(v502.authenticated, false);
+  assert.equal(v502.isPendingOrUnavailable, true);
+  const toasts502 = [];
+  const res502 = await Favorites.performFavoriteAction(item, { vault: v502, storage: st502, toast: (m) => toasts502.push(m) });
+  assert.equal(res502.ok, false);
+  assert.equal(res502.on, false);
+  assert.equal(res502.blocked, true);
+  assert.equal(st502.getItem(Favorites.STORAGE_KEY), null);
+  assert.deepEqual(toasts502, ['没连上，联网后再点']);
+
+  // Case 2: 启动探测挂起（in-flight）窗口期
+  let releaseProbe;
+  const probeGate = new Promise((resolve) => { releaseProbe = resolve; });
+  const stPending = makeStorage({ [FavVault.HINT_STORAGE_KEY]: '1' });
+  const vPending = FavVault.createVaultClient({
+    storage: stPending,
+    fetch: async () => {
+      await probeGate;
+      return jsonResp(200, { authenticated: false });
+    },
+  });
+  const pendingPromise = vPending.initIfHinted();
+  assert.equal(vPending.probing, true);
+  assert.equal(vPending.isPendingOrUnavailable, true);
+  const toastsPending = [];
+  const resPending = await Favorites.performFavoriteAction(item, { vault: vPending, storage: stPending, toast: (m) => toastsPending.push(m) });
+  assert.equal(resPending.blocked, true);
+  assert.equal(stPending.getItem(Favorites.STORAGE_KEY), null);
+  assert.deepEqual(toastsPending, ['没连上，联网后再点']);
+
+  // 探测返回明确匿名后（authenticated:false），恢复为普通本机收藏
+  releaseProbe();
+  await pendingPromise;
+  assert.equal(vPending.isPendingOrUnavailable, false);
+  const resAnon = await Favorites.performFavoriteAction(item, { vault: vPending, storage: stPending, toast: () => {} });
+  assert.equal(resAnon.ok, true);
+  assert.equal(resAnon.mode, 'local');
+  assert.equal(Favorites.isFavorite(item.id, stPending), true);
+});
+
+test('R1-B3：导出票据与全设备下线 401 严格区分 UNAUTHORIZED（过期遮蔽）与 AUTH_FAILED（密码错保留会话）', async () => {
+  for (const endpoint of ['export', 'revoke']) {
+    const storage = makeStorage();
+    const events = [];
+    let mode = 'wrong_pw';
+    const vault = FavVault.createVaultClient({
+      storage,
+      fetch: async (url) => {
+        if (url === '/api/fav/v1/auth/login') return jsonResp(200, { authenticated: true, server_rev: 1 });
+        if (url === '/api/fav/v1/auth/status') return jsonResp(200, { authenticated: true, server_rev: 1 });
+        if (url === '/api/fav/v1/state') return jsonResp(200, { server_rev: 1, items: [] });
+        if (url === '/api/fav/v1/export/ticket' || url === '/api/fav/v1/auth/revoke-all') {
+          if (mode === 'wrong_pw') return jsonResp(401, { error: 'AUTH_FAILED', message: 'authentication failed' });
+          return jsonResp(401, { error: 'UNAUTHORIZED', message: 'login required' });
+        }
+        return jsonResp(404, { error: 'NOT_FOUND' });
+      },
+    });
+    vault.subscribe((ev) => events.push(ev));
+    await vault.login('secret-long-passphrase-925');
+    assert.equal(vault.authenticated, true);
+
+    // AUTH_FAILED：保留会话、不发 session_expired、unauthorized !== true
+    mode = 'wrong_pw';
+    const wrongRes = endpoint === 'export' ? await vault.issueExportTicket('wrong') : await vault.revokeAll('wrong');
+    assert.equal(wrongRes.status, 401);
+    assert.equal(wrongRes.errorCode, 'AUTH_FAILED');
+    assert.ok(!wrongRes.unauthorized);
+    assert.equal(vault.authenticated, true);
+    assert.equal(events.includes('session_expired'), false);
+
+    // UNAUTHORIZED：立即清空登录态、清 hint、发出 session_expired
+    mode = 'expired';
+    const expRes = endpoint === 'export' ? await vault.issueExportTicket('secret-long-passphrase-925') : await vault.revokeAll('secret-long-passphrase-925');
+    assert.equal(expRes.status, 401);
+    assert.equal(expRes.unauthorized, true);
+    assert.equal(vault.authenticated, false);
+    assert.equal(storage.getItem(FavVault.HINT_STORAGE_KEY), null);
+    assert.equal(events.includes('session_expired'), true);
+  }
+});
+
+test('R1-B4：单调 sessionEpoch 作废登出/过期前的在途 getItem / listItems / syncState 响应', async () => {
+  const storage = makeStorage();
+  let releaseGetItem;
+  let releaseListItems;
+  const getItemGate = new Promise((resolve) => { releaseGetItem = resolve; });
+  const listItemsGate = new Promise((resolve) => { releaseListItems = resolve; });
+
+  const vault = FavVault.createVaultClient({
+    storage,
+    fetch: async (url) => {
+      if (url === '/api/fav/v1/auth/login') return jsonResp(200, { authenticated: true, server_rev: 1 });
+      if (url === '/api/fav/v1/auth/status') return jsonResp(200, { authenticated: true, server_rev: 1 });
+      if (url === '/api/fav/v1/state') return jsonResp(200, { server_rev: 1, items: [] });
+      if (url === '/api/fav/v1/auth/logout') return jsonResp(200, { authenticated: false, revoked: true });
+      if (url.startsWith('/api/fav/v1/items/')) {
+        await getItemGate;
+        return jsonResp(200, {
+          favorite_id: 'fav_000000000000000000000077',
+          item_type: 'news',
+          item_id: 'secret:1',
+          state: 'active',
+          rev: 1,
+          title: '机密快照标题',
+          payload: { title: '机密快照标题', body: '不应重画' },
+          media: [],
+        });
+      }
+      if (url.startsWith('/api/fav/v1/items?')) {
+        await listItemsGate;
+        return jsonResp(200, {
+          items: [{ favorite_id: 'fav_000000000000000000000077', title: '机密列表标题' }],
+          next_cursor: null,
+          server_rev: 2,
+        });
+      }
+      return jsonResp(404, { error: 'NOT_FOUND' });
+    },
+  });
+
+  await vault.login('secret-long-passphrase-925');
+  const epochBeforeLogout = vault.sessionEpoch;
+  const inFlightGet = vault.getItem('fav_000000000000000000000077');
+  const inFlightList = vault.listItems({ state: 'active' });
+
+  // 在两个请求返回前主动登出
+  await vault.logout();
+  assert.equal(vault.authenticated, false);
+  assert.ok(vault.sessionEpoch > epochBeforeLogout);
+
+  // 放行在途响应：必须全部丢弃为 stale，绝不回写内存态
+  releaseGetItem();
+  releaseListItems();
+  const [getRes, listRes] = await Promise.all([inFlightGet, inFlightList]);
+  assert.equal(getRes.ok, false);
+  assert.equal(getRes.stale, true);
+  assert.equal(listRes.ok, false);
+  assert.equal(listRes.stale, true);
+  assert.equal(vault.activeCount(), 0);
+});

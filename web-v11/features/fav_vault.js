@@ -449,7 +449,10 @@ function createVaultClient(opts) {
   const state = {
     availability: 'unknown', // 'unknown' | 'available' | 'unavailable'
     authenticated: false,
+    probing: false,
     serviceError: false,
+    serviceErrorKind: '', // '' | 'rate_limited' | 'unreachable'
+    sessionEpoch: 0,
     serverRev: 0,
     lastLocalBackupAt: null,
     diskGuard: null,
@@ -460,6 +463,26 @@ function createVaultClient(opts) {
     statusProbePromise: null,
     stateSyncPromise: null,
   };
+
+  function isTransientFailure(res) {
+    return Boolean(res && (res.networkError || res.status === 429 || res.status >= 500 || res.status === 0));
+  }
+
+  function isUndeployedResponse(res) {
+    if (!res || res.networkError) return false;
+    if (res.status === 404) return true;
+    if (res.status >= 200 && res.status < 300) {
+      return Boolean(res.nonJson || !res.data || typeof res.data.authenticated !== 'boolean');
+    }
+    return false;
+  }
+
+  function isPendingOrUnavailable() {
+    if (state.authenticated) return false;
+    if (state.availability === 'unavailable') return false;
+    if (!readHint()) return false;
+    return Boolean(state.serviceError || state.probing || state.availability === 'unknown');
+  }
 
   function readHint() {
     if (!storage) return false;
@@ -529,15 +552,20 @@ function createVaultClient(opts) {
 
   function clearAuthState({ clearHint = true, expired = false } = {}) {
     const wasAuth = state.authenticated;
+    state.sessionEpoch += 1;
     state.authenticated = false;
+    state.probing = false;
     state.serviceError = false;
+    state.serviceErrorKind = '';
     state.serverRev = 0;
     state.lastLocalBackupAt = null;
     state.diskGuard = null;
+    state.statusProbePromise = null;
+    state.stateSyncPromise = null;
     rebuildIndexes([]);
     if (clearHint) writeHint(false);
-    if (expired) emit('session_expired', { wasAuthenticated: wasAuth });
-    else emit('auth_changed', { authenticated: false });
+    if (expired) emit('session_expired', { wasAuthenticated: wasAuth, sessionEpoch: state.sessionEpoch });
+    else emit('auth_changed', { authenticated: false, sessionEpoch: state.sessionEpoch });
   }
 
   function isJsonResponse(res) {
@@ -551,6 +579,7 @@ function createVaultClient(opts) {
     if (!fetchFn) {
       return { ok: false, status: 0, networkError: true, data: null, errorCode: 'NO_FETCH' };
     }
+    const reqEpoch = state.sessionEpoch;
     const url = `${apiPrefix}${subPath}`;
     const init = {
       method,
@@ -565,7 +594,7 @@ function createVaultClient(opts) {
     try {
       res = await fetchFn(url, init);
     } catch (err) {
-      return { ok: false, status: 0, networkError: true, data: null, errorCode: 'NETWORK_ERROR', error: err };
+      return { ok: false, status: 0, networkError: true, data: null, errorCode: 'NETWORK_ERROR', error: err, reqEpoch };
     }
     const status = Number(res.status) || 0;
     const jsonLike = isJsonResponse(res);
@@ -578,8 +607,15 @@ function createVaultClient(opts) {
       }
     }
     const nonJson = !jsonLike || data === null;
-    if (status === 401 && subPath !== '/auth/login' && subPath !== '/auth/revoke-all' && subPath !== '/export/ticket') {
-      clearAuthState({ clearHint: true, expired: true });
+    const errCode = (data && typeof data.error === 'string') ? data.error : '';
+    const isReauthWrongPassword =
+      status === 401
+      && (subPath === '/auth/revoke-all' || subPath === '/export/ticket')
+      && (errCode === 'AUTH_FAILED' || errCode === 'INVALID_PASSWORD');
+    if (status === 401 && subPath !== '/auth/login' && !isReauthWrongPassword) {
+      if (reqEpoch === state.sessionEpoch) {
+        clearAuthState({ clearHint: true, expired: true });
+      }
       return {
         ok: false,
         status: 401,
@@ -587,7 +623,8 @@ function createVaultClient(opts) {
         networkError: false,
         nonJson,
         data,
-        errorCode: (data && data.error) || 'UNAUTHORIZED',
+        errorCode: errCode || 'UNAUTHORIZED',
+        reqEpoch,
       };
     }
     return {
@@ -596,31 +633,55 @@ function createVaultClient(opts) {
       networkError: false,
       nonJson,
       data,
-      errorCode: (data && data.error) || (status >= 500 ? 'SERVER_ERROR' : nonJson ? 'NON_JSON' : ''),
+      errorCode: errCode || (status === 429 ? 'RATE_LIMITED' : status >= 500 ? 'SERVER_ERROR' : nonJson ? 'NON_JSON' : ''),
+      reqEpoch,
     };
   }
 
   async function probeStatus({ force = false } = {}) {
     if (state.statusProbePromise && !force) return state.statusProbePromise;
+    const reqEpoch = state.sessionEpoch;
+    state.probing = true;
     const p = (async () => {
       const res = await requestJSON('GET', '/auth/status');
-      if (res.networkError || res.status >= 500) {
+      if (reqEpoch !== state.sessionEpoch) {
+        return { ok: false, stale: true, status: res.status, unavailable: false, authenticated: state.authenticated };
+      }
+      if (isTransientFailure(res)) {
         if (state.authenticated || readHint()) {
           state.serviceError = true;
-          emit('service_error', { status: res.status });
+          state.serviceErrorKind = res.status === 429 ? 'rate_limited' : 'unreachable';
+          emit('service_error', { status: res.status, rateLimited: res.status === 429 });
         }
-        return { ok: false, status: res.status, networkError: res.networkError, unavailable: false, authenticated: state.authenticated };
+        return {
+          ok: false,
+          status: res.status,
+          rateLimited: res.status === 429,
+          networkError: res.networkError,
+          unavailable: false,
+          authenticated: state.authenticated,
+        };
       }
-      if (res.status === 404 || res.nonJson || typeof (res.data && res.data.authenticated) !== 'boolean') {
+      if (isUndeployedResponse(res)) {
         state.availability = 'unavailable';
         state.serviceError = false;
+        state.serviceErrorKind = '';
         if (state.authenticated) clearAuthState({ clearHint: true, expired: false });
         else writeHint(false);
         emit('availability_changed', { availability: 'unavailable' });
         return { ok: false, status: res.status, unavailable: true, authenticated: false };
       }
+      if (!res.ok || !res.data || typeof res.data.authenticated !== 'boolean') {
+        if (state.authenticated || readHint()) {
+          state.serviceError = true;
+          state.serviceErrorKind = 'unreachable';
+          emit('service_error', { status: res.status, rateLimited: false });
+        }
+        return { ok: false, status: res.status, networkError: false, unavailable: false, authenticated: state.authenticated };
+      }
       state.availability = 'available';
       state.serviceError = false;
+      state.serviceErrorKind = '';
       if (res.data.authenticated) {
         const prevRev = state.serverRev;
         state.authenticated = true;
@@ -630,8 +691,11 @@ function createVaultClient(opts) {
         writeHint(true);
         if (!state.items.length || state.serverRev !== prevRev || force) {
           await syncState({ force: true });
+          if (reqEpoch !== state.sessionEpoch) {
+            return { ok: false, stale: true, status: 200, unavailable: false, authenticated: state.authenticated };
+          }
         }
-        emit('auth_changed', { authenticated: true });
+        emit('auth_changed', { authenticated: true, sessionEpoch: state.sessionEpoch });
       } else {
         const wasAuth = state.authenticated;
         clearAuthState({ clearHint: true, expired: wasAuth });
@@ -639,7 +703,14 @@ function createVaultClient(opts) {
       return { ok: true, status: 200, unavailable: false, authenticated: state.authenticated, data: res.data };
     })();
     state.statusProbePromise = p;
-    try { return await p; } finally { if (state.statusProbePromise === p) state.statusProbePromise = null; }
+    try {
+      return await p;
+    } finally {
+      if (state.statusProbePromise === p) {
+        state.statusProbePromise = null;
+        state.probing = false;
+      }
+    }
   }
 
   async function initIfHinted() {
@@ -650,16 +721,22 @@ function createVaultClient(opts) {
   async function syncState({ force = false } = {}) {
     if (!state.authenticated && !force) return null;
     if (state.stateSyncPromise && !force) return state.stateSyncPromise;
+    const reqEpoch = state.sessionEpoch;
     const p = (async () => {
       const res = await requestJSON('GET', '/state');
+      if (reqEpoch !== state.sessionEpoch || !state.authenticated) {
+        return { ok: false, stale: true, status: res.status, data: null, errorCode: 'STALE_SESSION' };
+      }
       if (res.ok && res.data && Array.isArray(res.data.items)) {
         state.serviceError = false;
+        state.serviceErrorKind = '';
         state.serverRev = Number(res.data.server_rev) || state.serverRev;
         rebuildIndexes(res.data.items);
         emit('state_changed', { serverRev: state.serverRev, count: activeCount() });
-      } else if (res.networkError || res.status >= 500) {
+      } else if (isTransientFailure(res)) {
         state.serviceError = true;
-        emit('service_error', { status: res.status });
+        state.serviceErrorKind = res.status === 429 ? 'rate_limited' : 'unreachable';
+        emit('service_error', { status: res.status, rateLimited: res.status === 429 });
       }
       return res;
     })();
@@ -668,7 +745,8 @@ function createVaultClient(opts) {
   }
 
   async function refreshOnForeground() {
-    if (!state.authenticated) return null;
+    if (!state.authenticated && !readHint()) return null;
+    if (state.availability === 'unavailable') return null;
     const st = await probeStatus({ force: true });
     return st;
   }
@@ -682,9 +760,12 @@ function createVaultClient(opts) {
       device_label: label,
     });
     if (res.ok && res.data && res.data.authenticated) {
+      state.sessionEpoch += 1;
       state.availability = 'available';
       state.authenticated = true;
+      state.probing = false;
       state.serviceError = false;
+      state.serviceErrorKind = '';
       state.serverRev = Number(res.data.server_rev) || 0;
       writeHint(true);
       await probeStatus({ force: true });
@@ -695,7 +776,7 @@ function createVaultClient(opts) {
   async function logout() {
     const res = await requestJSON('POST', '/auth/logout', {});
     if (res.ok || res.unauthorized) {
-      clearAuthState({ clearHint: true, expired: false });
+      if (state.authenticated || readHint()) clearAuthState({ clearHint: true, expired: false });
     }
     return res;
   }
@@ -759,6 +840,7 @@ function createVaultClient(opts) {
       return { ok: false, status: 0, inFlight: true, errorCode: 'IN_FLIGHT', data: null };
     }
     inFlightKeys.add(lockKey);
+    const reqEpoch = state.sessionEpoch;
     try {
       const payload = {
         op_id: (opts && opts.opId) || generateOpId('save'),
@@ -769,6 +851,9 @@ function createVaultClient(opts) {
       if (target.hot_date) payload.hot_date = target.hot_date;
       if (opts && opts.fallbackCard) payload.fallback_card = opts.fallbackCard;
       const res = await requestJSON('POST', '/ops/save', payload);
+      if (reqEpoch !== state.sessionEpoch || !state.authenticated) {
+        return res.unauthorized ? res : { ok: false, stale: true, status: res.status, data: null, errorCode: 'STALE_SESSION' };
+      }
       if (res.ok && res.data && res.data.favorite_id) {
         upsertStateEntry(res.data);
         emit('state_changed', { serverRev: state.serverRev, count: activeCount() });
@@ -797,12 +882,16 @@ function createVaultClient(opts) {
       return { ok: false, status: 0, inFlight: true, errorCode: 'IN_FLIGHT', data: null };
     }
     inFlightKeys.add(lockKey);
+    const reqEpoch = state.sessionEpoch;
     try {
       const res = await requestJSON('POST', '/ops/trash', {
         op_id: (opts && opts.opId) || generateOpId('trash'),
         favorite_id: favoriteId,
         expected_rev: Number(expectedRev) || 1,
       });
+      if (reqEpoch !== state.sessionEpoch || !state.authenticated) {
+        return res.unauthorized ? res : { ok: false, stale: true, status: res.status, data: null, errorCode: 'STALE_SESSION' };
+      }
       if (res.ok && res.data) {
         upsertStateEntry(res.data);
         emit('state_changed', { serverRev: state.serverRev, count: activeCount() });
@@ -822,12 +911,16 @@ function createVaultClient(opts) {
       return { ok: false, status: 0, inFlight: true, errorCode: 'IN_FLIGHT', data: null };
     }
     inFlightKeys.add(lockKey);
+    const reqEpoch = state.sessionEpoch;
     try {
       const res = await requestJSON('POST', '/ops/restore', {
         op_id: (opts && opts.opId) || generateOpId('restore'),
         favorite_id: favoriteId,
         expected_rev: Number(expectedRev) || 1,
       });
+      if (reqEpoch !== state.sessionEpoch || !state.authenticated) {
+        return res.unauthorized ? res : { ok: false, stale: true, status: res.status, data: null, errorCode: 'STALE_SESSION' };
+      }
       if (res.ok && res.data) {
         upsertStateEntry(res.data);
         emit('state_changed', { serverRev: state.serverRev, count: activeCount() });
@@ -847,12 +940,16 @@ function createVaultClient(opts) {
       return { ok: false, status: 0, inFlight: true, errorCode: 'IN_FLIGHT', data: null };
     }
     inFlightKeys.add(lockKey);
+    const reqEpoch = state.sessionEpoch;
     try {
       const res = await requestJSON('POST', '/ops/refill', {
         op_id: (opts && opts.opId) || generateOpId('refill'),
         favorite_id: favoriteId,
         expected_rev: Number(expectedRev) || 1,
       });
+      if (reqEpoch !== state.sessionEpoch || !state.authenticated) {
+        return res.unauthorized ? res : { ok: false, stale: true, status: res.status, data: null, errorCode: 'STALE_SESSION' };
+      }
       if (res.ok && res.data) {
         upsertStateEntry(res.data);
         emit('state_changed', { serverRev: state.serverRev, count: activeCount() });
@@ -873,12 +970,18 @@ function createVaultClient(opts) {
     if (typeof p.cursor === 'string' && p.cursor.trim()) qs.set('cursor', p.cursor.trim());
     const limit = Number.isInteger(p.limit) && p.limit >= 1 && p.limit <= 100 ? p.limit : 30;
     qs.set('limit', String(limit));
+    const reqEpoch = state.sessionEpoch;
     const res = await requestJSON('GET', `/items?${qs.toString()}`);
+    if (reqEpoch !== state.sessionEpoch || !state.authenticated) {
+      return res.unauthorized ? res : { ok: false, stale: true, status: res.status, data: null, errorCode: 'STALE_SESSION' };
+    }
     if (res.ok && res.data) {
       state.serviceError = false;
+      state.serviceErrorKind = '';
       if (Number.isInteger(res.data.server_rev)) state.serverRev = res.data.server_rev;
-    } else if (res.networkError || res.status >= 500) {
+    } else if (isTransientFailure(res)) {
       state.serviceError = true;
+      state.serviceErrorKind = res.status === 429 ? 'rate_limited' : 'unreachable';
     }
     return res;
   }
@@ -887,7 +990,11 @@ function createVaultClient(opts) {
     if (!favoriteId || typeof favoriteId !== 'string') {
       return { ok: false, status: 400, errorCode: 'INVALID_FAVORITE_ID', data: null };
     }
+    const reqEpoch = state.sessionEpoch;
     const res = await requestJSON('GET', `/items/${encodeURIComponent(favoriteId)}`);
+    if (reqEpoch !== state.sessionEpoch || !state.authenticated) {
+      return res.unauthorized ? res : { ok: false, stale: true, status: res.status, data: null, errorCode: 'STALE_SESSION' };
+    }
     if (res.ok && res.data && res.data.favorite_id) {
       upsertStateEntry(res.data);
     }
@@ -895,11 +1002,15 @@ function createVaultClient(opts) {
   }
 
   async function importCommit(itemsList, opts) {
+    const reqEpoch = state.sessionEpoch;
     const payload = {
       op_id: (opts && opts.opId) || generateOpId('import'),
       items: Array.isArray(itemsList) ? itemsList : [],
     };
     const res = await requestJSON('POST', '/import/commit', payload);
+    if (reqEpoch !== state.sessionEpoch || !state.authenticated) {
+      return res.unauthorized ? res : { ok: false, stale: true, status: res.status, data: null, errorCode: 'STALE_SESSION' };
+    }
     if (res.ok || (res.status === 507 && res.data && res.data.partial_commit)) {
       await syncState({ force: true });
     }
@@ -934,7 +1045,11 @@ function createVaultClient(opts) {
   return {
     get availability() { return state.availability; },
     get authenticated() { return state.authenticated; },
+    get probing() { return state.probing; },
     get serviceError() { return state.serviceError; },
+    get serviceErrorKind() { return state.serviceErrorKind; },
+    get sessionEpoch() { return state.sessionEpoch; },
+    get isPendingOrUnavailable() { return isPendingOrUnavailable(); },
     get serverRev() { return state.serverRev; },
     get lastLocalBackupAt() { return state.lastLocalBackupAt; },
     get diskGuard() { return state.diskGuard; },

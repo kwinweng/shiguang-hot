@@ -17,6 +17,7 @@ const LEGACY_NO_TITLE = '旧版收藏记录（无本地标题）';
 const UNTITLED_SNAPSHOT = '已收藏的条目（无本地标题）';
 const UNTRANSLATED_SNAPSHOT = '已收藏的条目（本地快照未译）';
 const OFFLINE_ACTION_MSG = '没连上，联网后再点';
+const RATE_LIMITED_MSG = '请求过于频繁，请稍后重试';
 const SERVICE_UNREACHABLE_MSG = '暂时没连上 · 重试';
 const DISK_GUARD_MSG = '私库容量/磁盘预留已达上限，暂不可新增（现有收藏可读可导出）';
 const REV_CONFLICT_MSG = '状态已在其他设备更新，请确认后再操作';
@@ -758,6 +759,9 @@ function openReauthModal({ title, desc, submitLabel, onSubmit }) {
       const outcome = await onSubmit(pw);
       if (pwInput) pwInput.value = '';
       if (submitBtn) submitBtn.disabled = false;
+      if (outcome && outcome.expired) {
+        return;
+      }
       if (outcome && outcome.ok) {
         close();
         return;
@@ -782,8 +786,8 @@ function openFallbackConfirmModal({ item, onConfirm }) {
     if (!btn) return;
     btn.addEventListener('click', async () => {
       btn.disabled = true;
-      await onConfirm();
-      close();
+      const res = await onConfirm();
+      if (!res || !res.unauthorized) close();
     });
   });
 }
@@ -918,6 +922,13 @@ function performFavoriteAction(item, opts) {
   const toast = typeof options.toast === 'function' ? options.toast : null;
   const onSync = typeof options.onSync === 'function' ? options.onSync : null;
 
+  if (vault && vault.isPendingOrUnavailable) {
+    const msg = vault.serviceErrorKind === 'rate_limited' ? RATE_LIMITED_MSG : OFFLINE_ACTION_MSG;
+    if (toast) toast(msg);
+    if (onSync) onSync({ mode: 'vault', action: 'blocked_offline', res: { ok: false, networkError: true } });
+    return Promise.resolve({ ok: false, mode: 'vault', on: false, blocked: true });
+  }
+
   if (!vault || !vault.authenticated) {
     const res = toggle(item, storage, { now: options.now });
     if (onSync) onSync({ mode: 'local', res });
@@ -975,6 +986,8 @@ function performFavoriteAction(item, opts) {
       if (res.unauthorized) return { ok: false, mode: 'vault', on: false, unauthorized: true, res };
       if (res.status === 409 && res.errorCode === 'REV_CONFLICT') {
         if (toast) toast(REV_CONFLICT_MSG);
+      } else if (res.status === 429) {
+        if (toast) toast(RATE_LIMITED_MSG);
       } else if (toast) {
         toast(OFFLINE_ACTION_MSG);
       }
@@ -988,9 +1001,9 @@ function performFavoriteAction(item, opts) {
       if (toast) toast(V.completenessLabel(res.data));
       return { ok: true, mode: 'vault', on: true, res };
     }
-    if (res.unauthorized) {
+    if (res.unauthorized || res.stale) {
       if (onSync) onSync({ mode: 'vault', action: 'unauthorized', res });
-      return { ok: false, mode: 'vault', on: false, unauthorized: true, res };
+      return { ok: false, mode: 'vault', on: false, unauthorized: Boolean(res.unauthorized), stale: Boolean(res.stale), res };
     }
     if (res.status === 409 && res.data && res.data.error === 'IN_TRASH') {
       const favId = res.data.favorite_id;
@@ -1041,6 +1054,10 @@ function performFavoriteAction(item, opts) {
     if (res.status === 507 || (res.data && res.data.error === 'DISK_GUARD_ACTIVE')) {
       if (toast) toast(DISK_GUARD_MSG);
       return { ok: false, mode: 'vault', on: false, diskGuard: true, res };
+    }
+    if (res.status === 429) {
+      if (toast) toast(RATE_LIMITED_MSG);
+      return { ok: false, mode: 'vault', on: false, rateLimited: true, res };
     }
     if (toast) toast(OFFLINE_ACTION_MSG);
     return { ok: false, mode: 'vault', on: false, res };
@@ -1102,6 +1119,7 @@ function attachButton(host, item, ctx) {
   btn.setAttribute('data-favorite-button', item.id);
   function isNowOn() {
     if (vault && vault.authenticated) return vault.isActive(item);
+    if (vault && vault.isPendingOrUnavailable) return false;
     return isFavorite(item.id, storage);
   }
   function sync() {
@@ -1113,7 +1131,7 @@ function attachButton(host, item, ctx) {
   btn.addEventListener('click', (event) => {
     event.preventDefault();
     event.stopPropagation();
-    if (vault && vault.authenticated) {
+    if (vault && (vault.authenticated || vault.isPendingOrUnavailable)) {
       btn.disabled = true;
       performFavoriteAction(item, {
         vault,
@@ -1196,14 +1214,32 @@ function mount(el, ctx) {
     </div>`;
 
   let shown = 0, obs = null, revision = 0;
-  let activeTab = vault && vault.authenticated ? 'active' : 'local'; // 'active' | 'trashed' | 'local'
+  let activeTab = vault && (vault.authenticated || vault.isPendingOrUnavailable) ? 'active' : 'local'; // 'active' | 'trashed' | 'local'
   let sourceFilter = '';
   let vaultItems = [];
   let vaultNextCursor = null;
   let vaultLoading = false;
   let vaultError = false;
+  let vaultErrorRateLimited = false;
   let vaultReqSeq = 0;
   const knownSources = new Map();
+
+  function clearVaultListDOM() {
+    vaultReqSeq++;
+    vaultItems = [];
+    vaultNextCursor = null;
+    vaultLoading = false;
+    vaultError = false;
+    vaultErrorRateLimited = false;
+    knownSources.clear();
+    sourceFilter = '';
+    const listEl = el.querySelector('[data-vault-list]');
+    const footEl = el.querySelector('[data-vault-foot]');
+    const metaEl = el.querySelector('[data-vault-meta]');
+    if (listEl) listEl.innerHTML = '';
+    if (footEl) footEl.innerHTML = '';
+    if (metaEl) { metaEl.innerHTML = ''; metaEl.hidden = true; }
+  }
 
   const resolve = ctx?.resolveFavorite;
   const resolveState = ctx?.resolveFavoriteState;
@@ -1357,9 +1393,14 @@ function mount(el, ctx) {
     if (!listEl || !footEl) return;
 
     if (vaultError || (vault && vault.serviceError && !vaultItems.length)) {
-      listEl.innerHTML = `<section class="vault-error-box" data-vault-error role="alert">
-        <h3>${esc(SERVICE_UNREACHABLE_MSG)}</h3>
-        <p>暂时无法连接私人收藏服务，已保存的收藏未被清空，请稍后重试。</p>
+      const isRateLimited = vaultErrorRateLimited || (vault && vault.serviceErrorKind === 'rate_limited');
+      const heading = isRateLimited ? RATE_LIMITED_MSG : SERVICE_UNREACHABLE_MSG;
+      const bodyCopy = isRateLimited
+        ? '当前访问私人收藏服务频率较高，你的登录态和已保存收藏均正常保留，请稍后重试。'
+        : '暂时无法连接私人收藏服务，已保存的收藏未被清空，请稍后重试。';
+      listEl.innerHTML = `<section class="vault-error-box" data-vault-error${isRateLimited ? ' data-vault-rate-limited="1"' : ''} role="alert">
+        <h3>${esc(heading)}</h3>
+        <p>${esc(bodyCopy)}</p>
         <div class="fav-corrupted-acts">
           <button type="button" class="btn-pri" data-vault-retry>重试</button>
         </div>
@@ -1400,9 +1441,11 @@ function mount(el, ctx) {
     if (!vault || (!vault.authenticated && !vault.serviceError)) return;
     if (activeTab !== 'active' && activeTab !== 'trashed') return;
     const seq = ++vaultReqSeq;
+    const reqEpoch = vault.sessionEpoch;
     vaultLoading = true;
     if (reset) {
       vaultError = false;
+      vaultErrorRateLimited = false;
       vaultNextCursor = null;
     }
     renderVaultList();
@@ -1412,10 +1455,12 @@ function mount(el, ctx) {
       cursor: reset ? '' : (vaultNextCursor || ''),
       limit: PAGE,
     });
-    if (seq !== vaultReqSeq) return;
+    if (seq !== vaultReqSeq || res.stale || reqEpoch !== vault.sessionEpoch) return;
     vaultLoading = false;
     if (res.ok && res.data && Array.isArray(res.data.items)) {
+      if (!vault.authenticated) return;
       vaultError = false;
+      vaultErrorRateLimited = false;
       if (reset) vaultItems = res.data.items;
       else vaultItems = vaultItems.concat(res.data.items);
       vaultNextCursor = res.data.next_cursor || null;
@@ -1430,12 +1475,13 @@ function mount(el, ctx) {
     }
     if (res.unauthorized) {
       activeTab = 'local';
-      vaultItems = [];
+      clearVaultListDOM();
       renderVaultHeader();
       refreshLocal();
       return;
     }
     vaultError = true;
+    vaultErrorRateLimited = res.status === 429;
     renderVaultHeader();
     renderVaultList();
   }
@@ -1457,22 +1503,29 @@ function mount(el, ctx) {
     const probeVault = Boolean(opts && opts.probeVault);
     const localItems = refreshLocal();
     if (vault) {
-      if (vault.authenticated && activeTab === 'local' && !el.dataset.userPickedLocal) {
+      if ((vault.authenticated || (vault.serviceError && vault.hasHint())) && activeTab === 'local' && !el.dataset.userPickedLocal) {
         activeTab = 'active';
       } else if (!vault.authenticated && !vault.serviceError && activeTab !== 'local') {
         activeTab = 'local';
       }
       renderVaultHeader();
-      if (probeVault && vault.availability === 'unknown') {
-        vault.probeStatus().then((st) => {
-          if (!st) return;
+      if (probeVault && (vault.availability === 'unknown' || (vault.serviceError && vault.hasHint()))) {
+        vault.probeStatus({ force: Boolean(vault.serviceError) }).then((st) => {
+          if (!st || st.stale) return;
           if (vault.authenticated) {
             if (!el.dataset.userPickedLocal) activeTab = 'active';
             renderVaultHeader();
-            loadVaultPage({ reset: true });
+            if (vault.serviceError) {
+              vaultError = true;
+              vaultErrorRateLimited = vault.serviceErrorKind === 'rate_limited';
+              renderVaultList();
+            } else {
+              loadVaultPage({ reset: true });
+            }
           } else if (vault.serviceError && vault.hasHint()) {
             activeTab = 'active';
             vaultError = true;
+            vaultErrorRateLimited = vault.serviceErrorKind === 'rate_limited';
             renderVaultHeader();
             renderVaultList();
           } else {
@@ -1481,9 +1534,16 @@ function mount(el, ctx) {
           if (typeof ctx?.onFavoritesChange === 'function') ctx.onFavoritesChange([], vault.authenticated);
         });
       } else if (vault.authenticated && (activeTab === 'active' || activeTab === 'trashed')) {
-        loadVaultPage({ reset: true });
+        if (vault.serviceError) {
+          vaultError = true;
+          vaultErrorRateLimited = vault.serviceErrorKind === 'rate_limited';
+          renderVaultList();
+        } else {
+          loadVaultPage({ reset: true });
+        }
       } else if (vault.serviceError && vault.hasHint() && (activeTab === 'active' || activeTab === 'trashed')) {
         vaultError = true;
+        vaultErrorRateLimited = vault.serviceErrorKind === 'rate_limited';
         renderVaultList();
       }
     }
@@ -1555,16 +1615,14 @@ function mount(el, ctx) {
         const res = await vault.logout();
         if (res.ok || res.unauthorized) {
           activeTab = 'local';
-          vaultItems = [];
-          knownSources.clear();
-          sourceFilter = '';
+          clearVaultListDOM();
           renderVaultHeader();
           refreshLocal();
           ctx?.onVaultCloseReader?.();
           ctx?.onFavoritesChange?.([], false);
           ctx?.toast?.('已退出私人收藏');
         } else {
-          ctx?.toast?.(OFFLINE_ACTION_MSG);
+          ctx?.toast?.(res.status === 429 ? RATE_LIMITED_MSG : OFFLINE_ACTION_MSG);
         }
         return;
       }
@@ -1577,9 +1635,7 @@ function mount(el, ctx) {
             const res = await vault.revokeAll(pw);
             if (res.ok) {
               activeTab = 'local';
-              vaultItems = [];
-              knownSources.clear();
-              sourceFilter = '';
+              clearVaultListDOM();
               renderVaultHeader();
               refreshLocal();
               ctx?.onVaultCloseReader?.();
@@ -1587,6 +1643,7 @@ function mount(el, ctx) {
               ctx?.toast?.(`已将全部设备下线（共 ${res.data?.revoked_count ?? 0} 个会话）`);
               return { ok: true };
             }
+            if (res.unauthorized) return { ok: false, expired: true };
             if (res.status === 429) return { ok: false, message: '尝试次数过多，请稍后再试' };
             if (res.status === 401) return { ok: false, message: '密码不正确，请重试' };
             return { ok: false, message: '暂时没连上服务，请稍后重试' };
@@ -1606,6 +1663,7 @@ function mount(el, ctx) {
               ctx?.toast?.(started ? '已开始下载私人收藏 ZIP' : '下载链接校验失败');
               return { ok: started, message: started ? '' : '下载链接无效' };
             }
+            if (res.unauthorized) return { ok: false, expired: true };
             if (res.status === 429) return { ok: false, message: '尝试次数过多，请稍后再试' };
             if (res.status === 401) return { ok: false, message: '密码不正确，请重试' };
             return { ok: false, message: '暂时没连上服务，请稍后重试' };
@@ -1642,12 +1700,15 @@ function mount(el, ctx) {
       if (event.target.closest('[data-favorites-browse]')) { ctx?.showChannels?.(); return; }
       if (event.target.closest('[data-vault-retry]')) {
         vaultError = false;
+        vaultErrorRateLimited = false;
         const st = await vault.probeStatus({ force: true });
         if (st && st.ok && vault.authenticated) {
           renderVaultHeader();
           loadVaultPage({ reset: true });
         } else {
           vaultError = true;
+          vaultErrorRateLimited = Boolean((st && st.rateLimited) || vault.serviceErrorKind === 'rate_limited');
+          renderVaultHeader();
           renderVaultList();
         }
         return;
@@ -1786,16 +1847,34 @@ function mount(el, ctx) {
   });
 
   if (vault && typeof vault.subscribe === 'function') {
-    vault.subscribe((evType) => {
+    vault.subscribe((evType, detail) => {
       if (evType === 'session_expired') {
         activeTab = 'local';
-        vaultItems = [];
+        clearVaultListDOM();
         renderVaultHeader();
         refreshLocal();
-      } else if (evType === 'auth_changed' || evType === 'availability_changed' || evType === 'service_error') {
+      } else if (evType === 'auth_changed') {
+        if (!vault.authenticated) {
+          activeTab = 'local';
+          clearVaultListDOM();
+          renderVaultHeader();
+          refreshLocal();
+        } else {
+          renderVaultHeader();
+        }
+      } else if (evType === 'availability_changed') {
+        if (vault.availability === 'unavailable') {
+          activeTab = 'local';
+          clearVaultListDOM();
+        }
         renderVaultHeader();
-        if (evType === 'service_error' && (activeTab === 'active' || activeTab === 'trashed')) {
+        refreshLocal();
+      } else if (evType === 'service_error') {
+        vaultReqSeq++;
+        renderVaultHeader();
+        if (activeTab === 'active' || activeTab === 'trashed') {
           vaultError = true;
+          vaultErrorRateLimited = Boolean((detail && detail.rateLimited) || vault.serviceErrorKind === 'rate_limited');
           renderVaultList();
         }
       }
@@ -1835,7 +1914,7 @@ const api = {
   STORAGE_KEY, DEVICE_NOTE, LOCAL_EXPORT_NOTE, EMPTY_TITLE, EMPTY_TEXT,
   QUOTA_ERROR_MSG, STORAGE_ERROR_MSG, CORRUPTED_WRITE_MSG,
   LEGACY_NO_TITLE, UNTITLED_SNAPSHOT, UNTRANSLATED_SNAPSHOT,
-  OFFLINE_ACTION_MSG, SERVICE_UNREACHABLE_MSG, DISK_GUARD_MSG, REV_CONFLICT_MSG,
+  OFFLINE_ACTION_MSG, RATE_LIMITED_MSG, SERVICE_UNREACHABLE_MSG, DISK_GUARD_MSG, REV_CONFLICT_MSG,
   snapshot, inspect, load, save, resetCorrupted, list, isFavorite, add, remove, restore, toggle,
   attachButton, mount, displayTitle, displaySummary, snapshotDisplay, rowHTML, vaultRowHTML,
   buildExportPayload, buildCorruptedExportPayload, parseImportFileText,

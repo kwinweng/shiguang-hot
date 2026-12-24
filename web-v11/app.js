@@ -296,7 +296,7 @@
     resolveFavorite: findItem,
     resolveFavoriteState: findItemDetailed,
     openVaultItem: (favId) => openVaultItem(favId),
-    onVaultCloseReader: () => { if (vaultArticleDetail) closeArticle({skipRestore: true, replaceHash: true}); },
+    onVaultCloseReader: () => clearVaultPrivateUI(),
     onFavoritesChange: () => { syncCardFavs(); if (articleOpen) syncArtFav(); syncWorkbenchUnread(); },
     showChannels: () => showView('channels'),
     searchButton: null,
@@ -1335,6 +1335,7 @@
       if (itemOrUrl && typeof itemOrUrl === 'object') return vc.isActive(itemOrUrl);
       return vc.isActive(id, typeof itemOrUrl === 'string' ? itemOrUrl : undefined);
     }
+    if (vc && vc.isPendingOrUnavailable) return false;
     if (!id) return false;
     try { return Boolean(window.RebangFavorites?.isFavorite && window.RebangFavorites.isFavorite(id)); } catch (e) { return false; }
   }
@@ -4579,6 +4580,29 @@
       ? {ok: true, state: L.isPreviewOnlyPost && L.isPreviewOnlyPost(it) ? 'preview_only' : 'in_site', item: it}
       : true;
   }
+  function clearVaultPrivateUI() {
+    openSeq++;
+    const hasVaultZoom = Boolean(
+      zoom.open && (
+        vaultArticleDetail
+        || (Array.isArray(zoom.urls) && zoom.urls.some(u => typeof u === 'string' && u.startsWith('/api/fav/v1/media/')))
+        || Boolean($('#zoomStage img[src^="/api/fav/v1/media/"]'))
+      )
+    );
+    if (hasVaultZoom) {
+      closeZoom({restoreFocus: false});
+      zoom.items = [];
+      zoom.urls = [];
+    }
+    if (vaultArticleDetail) {
+      closeArticle({skipRestore: true, replaceHash: true});
+    } else {
+      const bodyEl = $('#articleBody');
+      if (bodyEl && bodyEl.querySelector('.vault-snapshot-reader')) {
+        bodyEl.replaceChildren();
+      }
+    }
+  }
   async function openVaultItem(favoriteId) {
     const vc = vaultClient();
     const V = window.RebangFavVault;
@@ -4590,12 +4614,13 @@
       return false;
     }
     const seq = ++openSeq;
+    const reqEpoch = vc.sessionEpoch;
     const ret = articleOpen ? returnState : captureScroll();
     const res = await vc.getItem(favoriteId);
-    if (seq !== openSeq) return false;
+    if (seq !== openSeq || res.stale || reqEpoch !== vc.sessionEpoch || !vc.authenticated) return false;
     if (res.unauthorized) return false;
     if (!res.ok || !res.data) {
-      toast('暂时没连上，无法读取私库快照');
+      toast(res.status === 429 ? '请求过于频繁，请稍后重试' : '暂时没连上，无法读取私库快照');
       return false;
     }
     const detail = res.data;
@@ -4695,6 +4720,11 @@
     syncLangToggleUI(false);
     articleOpen = false; articleId = null; artItem = null; articleGen++;
     if (wasVault) {
+      if (zoom.open) {
+        closeZoom({restoreFocus: false});
+        zoom.items = [];
+        zoom.urls = [];
+      }
       const bodyEl = $('#articleBody');
       if (bodyEl) bodyEl.replaceChildren();
     }
@@ -5165,7 +5195,7 @@
   function toggleFav(it) {
     const F = window.RebangFavorites;
     const vc = vaultClient();
-    if (vc && vc.authenticated && F && typeof F.performFavoriteAction === 'function') {
+    if (vc && (vc.authenticated || vc.isPendingOrUnavailable) && F && typeof F.performFavoriteAction === 'function') {
       const full = (it && it._vaultDetail) ? it : (items.get(it.id) || it);
       return F.performFavoriteAction(full, {
         vault: vc,
@@ -6516,7 +6546,7 @@
         return;
       }
       if (inField || e.metaKey || e.ctrlKey || e.altKey || hasActiveTextSelection()) return;
-      const modalBlocking = $('#actSheet').classList.contains('on') || $('#cardMenu').classList.contains('on') || $('#healthView').open || $('#search-panel').classList.contains('on');
+      const modalBlocking = $('#actSheet').classList.contains('on') || $('#cardMenu').classList.contains('on') || $('#healthView').open || $('#search-panel').classList.contains('on') || Boolean($('[data-vault-modal]'));
       if (modalBlocking) return;
       const bloggerFocusableCards = () => $$('#blRows .tweet.brow[data-id]:not([data-card-kind="digest"]):not([hidden])').filter(el => !el.closest('[hidden]'));
       const moveBloggerCursor = delta => {
@@ -6670,7 +6700,7 @@
       else {
         updateHealthFreshness();
         const vc = vaultClient();
-        if (vc && vc.authenticated) vc.refreshOnForeground();
+        if (vc && (vc.authenticated || vc.isPendingOrUnavailable)) vc.refreshOnForeground();
       }
     });
     window.addEventListener('pagehide', () => flushArticleReadPos({captureIfMoved: true}));
@@ -6717,9 +6747,9 @@
     if (registry.brief) mountFeature('brief');
     const vc = vaultClient();
     if (vc && typeof vc.subscribe === 'function') {
-      vc.subscribe((evType) => {
+      vc.subscribe((evType, detail) => {
         if (evType === 'session_expired') {
-          if (vaultArticleDetail) closeArticle({skipRestore: true, replaceHash: true});
+          clearVaultPrivateUI();
           syncCardFavs();
           if (articleOpen) syncArtFav();
           syncWorkbenchUnread();
@@ -6737,6 +6767,16 @@
             });
           }
           return;
+        }
+        if (evType === 'auth_changed' && !vc.authenticated) {
+          clearVaultPrivateUI();
+          syncCardFavs();
+          if (articleOpen) syncArtFav();
+          syncWorkbenchUnread();
+          return;
+        }
+        if (evType === 'service_error' && detail && detail.rateLimited) {
+          toast('请求过于频繁，请稍后重试');
         }
         if (evType === 'state_changed' || evType === 'auth_changed') {
           syncCardFavs();
