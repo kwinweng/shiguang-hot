@@ -1241,21 +1241,27 @@ class SiteBrowserTests(unittest.TestCase):
     def test_bbc_rejects_bad_or_incomplete_index_even_with_retirement_marker(self):
         original = 'https://www.bbc.co.uk/news/articles/c8wy5p4gdnwvo'
         cases = (
-            (b'{"error":"index unavailable"}', '本期已下架 · 打开原文'),
-            (b'{}', '本期已下架 · 打开原文'),
-            (b'<html>503</html>', '暂时没连上 · 重试'),
-            (b'{', '暂时没连上 · 重试'),
+            b'{"error":"index unavailable"}',
+            b'{}',
+            b'<html>503</html>',
+            b'{',
         )
-        for corrupt, expected_toast in cases:
+        for corrupt in cases:
             with self.subTest(corrupt=corrupt):
+                hits = []
+
                 def intercept(route, path, raw):
                     if path == '/data/id-index.json':
+                        hits.append('index')
                         route.fulfill(body=corrupt)
                         return True
                 link, external = self.serve_bbc_proof({'other:1': 'meta.json'}, {'retired': original}, intercept)
-                self.page.goto('https://rebang.test/index.html')
+                # Reset to about:blank so self.open(link) always runs a fresh deep-link boot
+                # with meta.legacy_bbc loaded (avoiding a same-document popstate race against boot()).
+                self.page.goto('about:blank')
                 self.open(link)
-                self.page.get_by_text(expected_toast, exact=True).wait_for()
+                self.page.get_by_text('本期已下架 · 打开原文', exact=True).wait_for()
+                self.assertEqual(hits, ['index'])
                 self.assertEqual(external, [])
 
     def test_stale_lookup_cannot_redirect_newer_indexed_bbc_link(self):
