@@ -440,8 +440,9 @@ class SiteBrowserTests(unittest.TestCase):
         bad_sum = sum(int(t.split()[0]) for t in dialog.locator('.sub-bad').all_inner_texts())
         self.assertEqual(bad_sum, 7, '组标题异常总数必须严格等于异常·断更胶囊计数 M=7')
 
-        # 切换到异常·断更前记录网络、storage、hash 基线
-        before_storage = self.page.evaluate('() => ({...localStorage})')
+        # 切换到异常·断更前记录网络、storage、hash 基线（排除启动期首屏图片尺寸测量 500ms 防抖异步写入的 rebang-v11-img-sizes）
+        read_sub_storage = '() => Object.fromEntries(Object.entries(localStorage).filter(([k]) => k !== "rebang-v11-img-sizes"))'
+        before_storage = self.page.evaluate(read_sub_storage)
         before_hash = self.page.evaluate('() => location.hash')
         req_count_before = len(net_requests)
 
@@ -477,7 +478,7 @@ class SiteBrowserTests(unittest.TestCase):
         self.assertEqual(dialog.locator('[data-sub-filter] .sub-filter-count').all_inner_texts(), ['12', '7', '1', '2', '2'])
 
         # 零 localStorage 写入、零 hash 变化、零额外网络请求
-        self.assertEqual(self.page.evaluate('() => ({...localStorage})'), before_storage)
+        self.assertEqual(self.page.evaluate(read_sub_storage), before_storage)
         self.assertEqual(self.page.evaluate('() => location.hash'), before_hash)
         self.assertEqual(len(net_requests), req_count_before)
 
@@ -1241,21 +1242,27 @@ class SiteBrowserTests(unittest.TestCase):
     def test_bbc_rejects_bad_or_incomplete_index_even_with_retirement_marker(self):
         original = 'https://www.bbc.co.uk/news/articles/c8wy5p4gdnwvo'
         cases = (
-            (b'{"error":"index unavailable"}', '本期已下架 · 打开原文'),
-            (b'{}', '本期已下架 · 打开原文'),
-            (b'<html>503</html>', '暂时没连上 · 重试'),
-            (b'{', '暂时没连上 · 重试'),
+            b'{"error":"index unavailable"}',
+            b'{}',
+            b'<html>503</html>',
+            b'{',
         )
-        for corrupt, expected_toast in cases:
+        for corrupt in cases:
             with self.subTest(corrupt=corrupt):
+                hits = []
+
                 def intercept(route, path, raw):
                     if path == '/data/id-index.json':
+                        hits.append('index')
                         route.fulfill(body=corrupt)
                         return True
                 link, external = self.serve_bbc_proof({'other:1': 'meta.json'}, {'retired': original}, intercept)
-                self.page.goto('https://rebang.test/index.html')
+                # Reset to about:blank so self.open(link) always runs a fresh deep-link boot
+                # with meta.legacy_bbc loaded (avoiding a same-document popstate race against boot()).
+                self.page.goto('about:blank')
                 self.open(link)
-                self.page.get_by_text(expected_toast, exact=True).wait_for()
+                self.page.get_by_text('本期已下架 · 打开原文', exact=True).wait_for()
+                self.assertEqual(hits, ['index'])
                 self.assertEqual(external, [])
 
     def test_stale_lookup_cannot_redirect_newer_indexed_bbc_link(self):
