@@ -1157,7 +1157,14 @@
       }
       if (digestHead) digestHead.hidden = false;
       listEl.hidden = false;
-      const cleanItems = blShowAtReplies ? curItems : curItems.filter(it => it && !L.isContextlessAtReply(it));
+      const hideTgInAll = !person && plat === 'all';
+      const hideXNoise = !person && !blShowAtReplies && (blRhythm === 'quick' || plat === 'x');
+      const cleanItems = curItems.filter(it => {
+        if (!it) return false;
+        if (hideTgInAll && it.blogger?.platform === 'telegram') return false;
+        if (hideXNoise && L.isXNoisePost(it)) return false;
+        return true;
+      });
       const preferred = cleanItems.filter(it => it && !L.isShortBloggerPost(it));
       const fallback = preferred.length ? preferred : cleanItems;
       const guide = L.selectGuideItems({briefDoc: null, briefIndex: null, fallbackItems: fallback, max: 5});
@@ -1369,6 +1376,7 @@
     for (const p of plats) {
       if (!p) continue;
       if (platId && platId !== 'all' && p.id !== platId) continue;
+      if ((!platId || platId === 'all') && p.id === 'telegram') continue;
       if (Number.isInteger(p.count) && p.count > 0) metaTotal += p.count;
     }
     const total = Math.max(loadedTotal, metaTotal);
@@ -1384,7 +1392,8 @@
     }
     if (v === 'blogger') {
       if (blFeed && blFeed.rows && blFeed.rows.length) return blFeed.rows;
-      return [...items.values()].filter(it => it && it.kind === 'post' && (plat === 'all' || it.blogger?.platform === plat));
+      return [...items.values()].filter(it => it && it.kind === 'post'
+        && (plat === 'all' ? it.blogger?.platform !== 'telegram' : it.blogger?.platform === plat));
     }
     if (v === 'favorites') {
       return safeFavList();
@@ -2536,9 +2545,9 @@
         } else if (blRhythm === 'video') {
           platforms = bloggers.platforms.filter(x => x.id === 'youtube');
         } else if (blRhythm === 'read') {
-          platforms = bloggers.platforms.filter(x => x.id !== 'youtube');
+          platforms = bloggers.platforms.filter(x => x.id !== 'youtube' && x.id !== 'telegram');
         } else {
-          platforms = bloggers.platforms.filter(x => !L.READ_PLATFORMS.has(x.id) && x.id !== 'youtube');
+          platforms = bloggers.platforms.filter(x => !L.READ_PLATFORMS.has(x.id) && x.id !== 'youtube' && x.id !== 'telegram');
         }
         streams = platforms.filter(x => account ? account.total : x.count).map(x => ({
           plat: x.id,
@@ -2638,7 +2647,7 @@
       }
     }
     if (!parts.length && hiddenAtReplies > 0) {
-      parts.push(`<div class="empty-plat">当前已收起 ${hiddenAtReplies} 条推特无上下文 @ 回复，可在右上角筛选抽屉中开启显示。</div>`);
+      parts.push(`<div class="empty-plat">当前已收起 ${hiddenAtReplies} 条 X 他评与转推，可在右上角筛选抽屉或上方按钮开启显示。</div>`);
     }
     for (let i = 0; i < parts.length; i += BL_BATCH) {
       box.insertAdjacentHTML('beforeend', chunkHTML(parts.slice(i, i + BL_BATCH)));
@@ -2683,13 +2692,13 @@
   function syncAtReplyNote() {
     const fn = $('#blFilterLineNote');
     if (!fn) return;
-    const isQuick = blRhythm === 'quick';
-    fn.disabled = !isQuick;
-    fn.classList.toggle('is-toggle', isQuick);
-    if (isQuick) {
+    const canToggle = !person && (blRhythm === 'quick' || plat === 'x');
+    fn.disabled = !canToggle;
+    fn.classList.toggle('is-toggle', canToggle);
+    if (canToggle) {
       fn.setAttribute('aria-pressed', String(blShowAtReplies));
       const cntNote = !blShowAtReplies && blHiddenAtReplies > 0 ? `（${blHiddenAtReplies}）` : '';
-      fn.textContent = blShowAtReplies ? '已显示全部 @ 回复 · 收起' : `无上下文的 @ 回复已收起${cntNote} · 显示`;
+      fn.textContent = blShowAtReplies ? '已显示全部 X 他评/转推 · 收起' : `已收起 X 他评/转推${cntNote} · 显示`;
     } else {
       fn.removeAttribute('aria-pressed');
       fn.textContent = blRhythm === 'read' ? '长文按队列阅读' : '16:9 裁净黑边 · 站内播放';
@@ -2754,7 +2763,7 @@
       const stale = L.platformStaleNote(p);
       return `<button type="button" class="bl-f-plat${on ? ' on' : ''}" data-filter-plat="${L.esc(p.id)}" data-ch="${L.esc(ck)}" aria-pressed="${on}">${p.id === 'all' ? L.icon('all') : platIcon(p)}<span class="bl-f-name">${L.esc(p.name)}</span>${stale ? `<small class="bl-f-stale">${L.esc(stale)}</small>` : ''}${on ? L.icon('check', '', 'bl-f-chk') : ''}</button>`;
     }).join('');
-    const atNote = blHiddenAtReplies > 0 ? `已收起 ${blHiddenAtReplies} 条无上下文回复` : '默认仅在快刷中收起孤立 @ 回复';
+    const atNote = blHiddenAtReplies > 0 ? `已收起 ${blHiddenAtReplies} 条 X 他评与转推` : '默认在列表中收起纯他评与纯转推（进个人页可见）';
     return `<div class="sh-title drawer-head"><div class="drawer-head-l"><span>平台与内容筛选</span>${statTxt ? `<small>${L.esc(statTxt)}</small>` : ''}</div><button type="button" class="drawer-close" data-act="x" aria-label="关闭筛选抽屉">${L.icon('close')}</button></div>
       <div class="bl-filter-body">
         <div class="bl-f-sec">
@@ -2771,7 +2780,7 @@
         <div class="bl-f-sec">
           <div class="bl-f-hd">快刷降噪</div>
           <button type="button" class="bl-f-switch${blShowAtReplies ? ' on' : ''}" data-filter-at-replies role="switch" aria-checked="${blShowAtReplies}">
-            <span class="bl-f-sw-l"><strong>显示推特 @ 回复</strong><small>${L.esc(atNote)}</small></span>
+            <span class="bl-f-sw-l"><strong>显示 X 他评与转推</strong><small>${L.esc(atNote)}</small></span>
             <span class="bl-f-sw-pill" aria-hidden="true"></span>
           </button>
         </div>
@@ -2861,6 +2870,7 @@
         if (feed.seen.has(it.id)) continue;
         feed.seen.add(it.id);
         if (L.isDuplicateBloggerPost(it, feed.dedup)) continue;
+        if (!feed.person && feed.plat === 'all' && it.blogger?.platform === 'telegram') continue;
         if (!feed.person && feed.plat === 'all' && L.bloggerRhythmOf(it) !== feed.rhythm) continue;
         fresh.push(it);
       }
@@ -6125,7 +6135,7 @@
     if (t.closest('[data-bl-back]')) { leaveBlProfile(); return; }
     const rtab = t.closest('#blRhythmTabs [data-rhythm]'); if (rtab) { pickRhythm(rtab.dataset.rhythm); return; }
     if (t.closest('[data-bl-toggle-at-replies]')) {
-      if (blRhythm !== 'quick') return;
+      if (person || (blRhythm !== 'quick' && plat !== 'x')) return;
       blShowAtReplies = !blShowAtReplies;
       renderBloggers($('#view-blogger .sub')?.scrollTop || 0);
       return;

@@ -3309,6 +3309,33 @@
     const raw = cardText(d.summary || d.body || d.title || '').trim();
     return /^@[A-Za-z0-9_]+/.test(raw);
   }
+  /** 推特纯他评判定：带 reply_to 且非自回复（reply_to.handle 与博主自身 handle 大小写忽略后不一致） */
+  function isXReplyToOther(item) {
+    if (!item || typeof item !== 'object' || item.kind !== 'post') return false;
+    const b = item.blogger || {};
+    if (b.platform !== 'x') return false;
+    if (!b.reply_to || typeof b.reply_to !== 'object') return false;
+    const selfHandle = String(b.handle || '').trim().replace(/^@+/, '').toLowerCase();
+    const targetHandle = String(b.reply_to.handle || '').trim().replace(/^@+/, '').toLowerCase();
+    if (selfHandle && targetHandle && selfHandle === targetHandle) return false;
+    return true;
+  }
+  /** 推特纯转推判定：is_retweet=true、quote.kind==='forward'（x_inbox 纯转推），或无 quote 的 RT @handle 前缀 */
+  function isPureXRetweet(item) {
+    if (!item || typeof item !== 'object' || item.kind !== 'post') return false;
+    const b = item.blogger || {};
+    if (b.platform !== 'x') return false;
+    if (b.is_retweet === true) return true;
+    if (isBloggerForward(b)) return true;
+    if (b.quote) return false;
+    const d = display(item);
+    const raw = cardText(d.summary || d.body || d.title || '').trim();
+    return /^RT\s+@[A-Za-z0-9_]+/i.test(raw);
+  }
+  /** 推特列表默认止噪判定：纯他评（reply_to 非自回复）+ 孤立 @ 回复 + 纯转推 */
+  function isXNoisePost(item) {
+    return isContextlessAtReply(item) || isXReplyToOther(item) || isPureXRetweet(item);
+  }
   function beijingHourKey(value) {
     const ms = Date.parse(value);
     if (!Number.isFinite(ms)) return '';
@@ -3320,32 +3347,40 @@
     return `${yyyy}-${mm}-${dd} ${hh}`;
   }
   /** 降噪与聚合管道（纯函数）：
-   *  ① 快刷默认收起推特无上下文 @ 回复（筛选抽屉开启或进作者个人页可见）；
-   *  ② 快刷全部流下，电报同北京时间小时桶 >= digestMin(3) 条聚合为「电报快讯 · HH:00–HH:59 · N 条」可展开卡；
-   *  ③ 非个人页下，同作者连续 >= streakMin(3) 条动态折叠成 32px「某博主 等 N 条动态 ›」折叠条。 */
+   *  ① 默认止噪：电报快讯不混入「全部」流（仅在「博主 → 电报」或显式 includeTelegram 时展示）；
+   *     X 博主列表（快刷/X 平台列表）默认隐藏纯他评（reply_to 非自回复）、孤立 @ 回复与纯转推，
+   *     进入单个博主个人页或显式开启开关时展示完整帖子；
+   *  ② 若显式 includeTelegram，快刷全部流下电报按北京小时桶 >= digestMin(3) 聚合为可展开卡；
+   *  ③ 非个人页下，同作者连续 >= streakMin(3) 条动态折叠成 32px「展开 某博主 其余 N 条动态 ›」折叠条。 */
   function prepareBloggerFeedEntries(items, opts = {}) {
     const list = Array.isArray(items) ? items : [];
     const rhythm = opts.rhythm || 'quick';
     const plat = opts.plat || 'all';
     const person = opts.person || null;
-    const showAtReplies = Boolean(opts.showAtReplies);
+    const showAtReplies = Boolean(opts.showAtReplies || opts.showXNoise);
+    const includeTelegram = Boolean(opts.includeTelegram);
     const digestMin = Number.isInteger(opts.digestMin) && opts.digestMin >= 2 ? opts.digestMin : 3;
     const streakMin = Number.isInteger(opts.streakMin) && opts.streakMin >= 2 ? opts.streakMin : 3;
 
     let hiddenAtReplies = 0;
+    let hiddenTelegram = 0;
     const filtered = [];
     for (const it of list) {
       if (!it || !it.id) continue;
-      if (rhythm === 'quick' && !person && !showAtReplies && isContextlessAtReply(it)) {
+      if (plat === 'all' && !person && !includeTelegram && it.blogger && it.blogger.platform === 'telegram') {
+        hiddenTelegram++;
+        continue;
+      }
+      if (!person && !showAtReplies && (rhythm === 'quick' || plat === 'x') && isXNoisePost(it)) {
         hiddenAtReplies++;
         continue;
       }
       filtered.push(it);
     }
 
-    // 步骤 2：快刷全部流下，电报按小时桶聚合（>= digestMin 条）
+    // 步骤 2：显式包含电报时，快刷全部流下按小时桶聚合（>= digestMin 条）
     let stage2 = [];
-    if (rhythm === 'quick' && plat === 'all' && !person) {
+    if (rhythm === 'quick' && plat === 'all' && !person && includeTelegram) {
       const tgBuckets = new Map();
       for (const it of filtered) {
         if (it.blogger && it.blogger.platform === 'telegram') {
@@ -3384,7 +3419,7 @@
 
     // 步骤 3：快刷非个人页下，同作者连续 >= streakMin 条折叠为 32px 折叠条
     if (rhythm !== 'quick' || person) {
-      return {entries: stage2, hiddenAtReplies};
+      return {entries: stage2, hiddenAtReplies, hiddenTelegram};
     }
     const entries = [];
     const authorKeyOf = it => {
@@ -3421,7 +3456,7 @@
       }
       i = j;
     }
-    return {entries, hiddenAtReplies};
+    return {entries, hiddenAtReplies, hiddenTelegram};
   }
   function digestLineText(it) {
     const d = display(it);
@@ -3615,7 +3650,7 @@
     WORKBENCH_KEY, LIST_WIDTH_MIN, LIST_WIDTH_MAX, LIST_WIDTH_DEF, clampListWidth, sanitizeWorkbenchPrefs, loadWorkbenchPrefs, saveWorkbenchPrefs,
     READ_IDS_KEY, LEGACY_READ_KEY, READ_IDS_MAX, isValidReadId, normalizeReadIds, parseReadIds, loadReadIds, saveReadIds, addReadIds, undoReadIds,
     formatNumberComma, readingStats, originalSubtitleOf, resolveStandaloneOriginal, hasStandaloneOriginalBody, articleOriginalHTML, ORIG_REF_RE, validOrigRef, itemOrigRef, hasArticleOriginal, countBlockTextSlots, buildOrigRenderModel, formatArticlePlainText, readerGreeting, selectGuideItems, isEditableTarget, articleBelongsToStream, shouldClearDetailOnStreamSwitch, createScrollMemory,
-    BLOGGER_RHYTHMS, QUICK_PLATFORMS, READ_PLATFORMS, READ_LONG_POST_THRESHOLD, QUICK_ANCHOR_KEY, VIDEO_WATCH_KEY, formatBadgeCount, bloggerRhythmOf, defaultRhythmForPlatform, platformMatchesRhythm, isContextlessAtReply, beijingHourKey, prepareBloggerFeedEntries, tgDigestCardHTML, authorStreakBarHTML, loadQuickAnchor, saveQuickAnchor, formatAnchorTime, quickAnchorDividerHTML, computeReadQueueStats, readQueueBarHTML, loadVideoWatchMap, saveVideoWatchProgress, videoGridCardHTML};
+    BLOGGER_RHYTHMS, QUICK_PLATFORMS, READ_PLATFORMS, READ_LONG_POST_THRESHOLD, QUICK_ANCHOR_KEY, VIDEO_WATCH_KEY, formatBadgeCount, bloggerRhythmOf, defaultRhythmForPlatform, platformMatchesRhythm, isContextlessAtReply, isXReplyToOther, isPureXRetweet, isXNoisePost, beijingHourKey, prepareBloggerFeedEntries, tgDigestCardHTML, authorStreakBarHTML, loadQuickAnchor, saveQuickAnchor, formatAnchorTime, quickAnchorDividerHTML, computeReadQueueStats, readQueueBarHTML, loadVideoWatchMap, saveVideoWatchProgress, videoGridCardHTML};
   if (typeof module !== 'undefined' && module.exports) module.exports = Lib;
   else root.RebangLib = Lib;
 })(typeof window !== 'undefined' ? window : globalThis);
