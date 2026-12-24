@@ -11,9 +11,11 @@ import json
 import os
 from pathlib import Path
 import re
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 from urllib.parse import urlsplit
 
 
@@ -25,7 +27,14 @@ X_INBOX = '/Volumes/kwin_SSD/Development/shiguang-data/x-inbox'
 META_PATH = 'rebang/data/meta.json'
 SEARCH_PATH = 'rebang/data/search-index.json'
 PUBLIC_SEARCH = 'https://news.kwinweng.com/data/search-index.json'
+GIT_LOCAL_TIMEOUT = 120
+GIT_REMOTE_TIMEOUT = 180
+CURL_TIMEOUT = 60
+PIPELINE_TIMEOUT = 900
+REFRESH_TIMEOUT = 1920
+BUILD_TIMEOUT = 300
 PUSH_TIMEOUT = 900
+KILL_GRACE = 5
 SKIPPED = 75  # EX_TEMPFAIL: nothing published, nothing stopped, the next round retries
 SHA = re.compile(r'[0-9a-f]{40}')
 # `git push --porcelain` summaries that mean the push was refused before any ref moved.
@@ -34,6 +43,85 @@ LEASE_REJECTED, ATOMIC_REJECTED = '[rejected] (stale info)', '[rejected] (atomic
 
 class Skipped(Exception):
     """Someone merged main normally during this round; publish again from the new main next round."""
+
+
+class Terminated(BaseException):
+    """Raised on SIGTERM so active child process groups are terminated before releasing locks."""
+
+    def __init__(self, signum):
+        super().__init__(f'terminated by signal {signum}')
+        self.signum = signum
+
+
+def _terminate_process_group(proc, grace):
+    """Terminate proc's entire process group (SIGTERM -> grace -> SIGKILL) and reap proc."""
+    pgid = proc.pid
+    try:
+        os.killpg(pgid, signal.SIGTERM)
+    except (ProcessLookupError, PermissionError):
+        pass
+    deadline = time.monotonic() + max(0.0, grace)
+    if proc.poll() is None:
+        try:
+            proc.wait(timeout=max(0.0, deadline - time.monotonic()))
+        except subprocess.TimeoutExpired:
+            pass
+    while time.monotonic() < deadline:
+        try:
+            os.killpg(pgid, 0)
+        except (ProcessLookupError, PermissionError):
+            break
+        time.sleep(min(0.05, max(0.0, deadline - time.monotonic())))
+    still_alive = proc.poll() is None
+    if not still_alive:
+        try:
+            os.killpg(pgid, 0)
+            still_alive = True
+        except (ProcessLookupError, PermissionError):
+            still_alive = False
+    if still_alive:
+        try:
+            os.killpg(pgid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            pass
+        if proc.poll() is None:
+            try:
+                proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                pass
+
+
+def run_process(args, *, cwd, env, pass_fds=(), input=None, stdout=None, stderr=None, timeout=None, check=False):
+    """Run args in its own session with a hard timeout and full process-group cleanup."""
+    proc = subprocess.Popen(
+        args,
+        cwd=cwd,
+        env=env,
+        pass_fds=pass_fds,
+        stdin=subprocess.PIPE if input is not None else None,
+        stdout=stdout,
+        stderr=stderr,
+        start_new_session=True,
+    )
+    try:
+        out, err = proc.communicate(input=input, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        _terminate_process_group(proc, KILL_GRACE)
+        try:
+            out, err = proc.communicate(timeout=5)
+        except subprocess.TimeoutExpired:
+            out, err = None, None
+        raise subprocess.TimeoutExpired(args, timeout, output=out, stderr=err) from None
+    except BaseException:
+        _terminate_process_group(proc, min(KILL_GRACE, 3.0))
+        try:
+            proc.communicate(timeout=5)
+        except subprocess.TimeoutExpired:
+            pass
+        raise
+    if check and proc.returncode:
+        raise subprocess.CalledProcessError(proc.returncode, args, output=out, stderr=err)
+    return subprocess.CompletedProcess(args, proc.returncode, out, err)
 
 
 def write_atomic(path, text):
@@ -126,18 +214,19 @@ def run_cycle(code_sha, state, lock):
     # Until collection starts, the collectors' credential variables are explicitly disabled ('').
     env.update({key: '' for key, _, _ in CREDENTIALS})
 
-    def run(*args, capture=False, stdout=None, input=None, extra_env=None):
-        result = subprocess.run(args, cwd=ROOT, env=dict(env, **(extra_env or {})), check=True,
-                                pass_fds=(lock,), input=input,
-                                stdout=subprocess.PIPE if capture else stdout)
+    def run(*args, capture=False, stdout=None, input=None, extra_env=None, timeout=GIT_LOCAL_TIMEOUT):
+        result = run_process(args, cwd=ROOT, env=dict(env, **(extra_env or {})), check=True,
+                             pass_fds=(lock,), input=input, timeout=timeout,
+                             stdout=subprocess.PIPE if capture else stdout)
         return result.stdout
 
-    def git(*args, **kwargs):
-        return run('git', *args, capture=True, **kwargs).decode().strip()
+    def git(*args, timeout=GIT_LOCAL_TIMEOUT, **kwargs):
+        return run('git', *args, capture=True, timeout=timeout, **kwargs).decode().strip()
 
     def is_ancestor(old, new):
-        found = subprocess.run(['git', 'merge-base', '--is-ancestor', old, new], cwd=ROOT, env=env,
-                               pass_fds=(lock,), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        found = run_process(['git', 'merge-base', '--is-ancestor', old, new], cwd=ROOT, env=env,
+                            pass_fds=(lock,), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                            timeout=GIT_LOCAL_TIMEOUT)
         if found.returncode not in (0, 1):
             raise RuntimeError(f'cannot compare {old} and {new}')
         return found.returncode == 0
@@ -178,10 +267,10 @@ def run_cycle(code_sha, state, lock):
     def fetch():
         # Snapshots are private scratch refs; force them so a rewritten main reaches the checks below.
         # stderr is kept (in the C locale) so a missing remote branch can be told from a network error.
-        fetched = subprocess.run(['git', 'fetch', '--no-tags', '--refmap=', 'origin',
-                                  *(f'+{source}:{dest}' for source, dest in zip(REFS, SNAPSHOTS))],
-                                 cwd=ROOT, env=dict(env, LC_ALL='C'), pass_fds=(lock,),
-                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        fetched = run_process(['git', 'fetch', '--no-tags', '--refmap=', 'origin',
+                               *(f'+{source}:{dest}' for source, dest in zip(REFS, SNAPSHOTS))],
+                              cwd=ROOT, env=dict(env, LC_ALL='C'), pass_fds=(lock,),
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=GIT_REMOTE_TIMEOUT)
         sys.stderr.write(fetched.stderr.decode(errors='replace'))
         sys.stderr.flush()
         if fetched.returncode:
@@ -190,7 +279,7 @@ def run_cycle(code_sha, state, lock):
 
     def ls_remote():
         """The two remote refs as advertised right now (missing refs are simply absent)."""
-        listed = git('ls-remote', '--refs', 'origin', *REFS, extra_env={'LC_ALL': 'C'})
+        listed = git('ls-remote', '--refs', 'origin', *REFS, extra_env={'LC_ALL': 'C'}, timeout=GIT_REMOTE_TIMEOUT)
         return dict(line.split('\t')[::-1] for line in listed.splitlines())
 
     def normal_advance(old_main, new_main):
@@ -221,8 +310,9 @@ def run_cycle(code_sha, state, lock):
         write_atomic(record, json.dumps(dict(zip(REFS, refs))) + '\n')
 
     def is_commit(sha):
-        found = subprocess.run(['git', 'rev-parse', '--verify', '--quiet', f'{sha}^{{commit}}'], cwd=ROOT,
-                               env=env, pass_fds=(lock,), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        found = run_process(['git', 'rev-parse', '--verify', '--quiet', f'{sha}^{{commit}}'], cwd=ROOT,
+                            env=env, pass_fds=(lock,), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                            timeout=GIT_LOCAL_TIMEOUT)
         return found.returncode == 0 and found.stdout.decode().strip() == sha
 
     # Validate the checkpoint before talking to the remote: a failed fetch is judged against it.
@@ -248,8 +338,9 @@ def run_cycle(code_sha, state, lock):
         if "couldn't find remote ref" in (error.stderr or b'').decode(errors='replace'):
             halt_now("remote lacks a branch (fetch: couldn't find remote ref); "
                      'reconcile the remote branches before resuming')
-        listed = subprocess.run(['git', 'ls-remote', '--refs', 'origin', *REFS], cwd=ROOT,
-                                env=dict(env, LC_ALL='C'), pass_fds=(lock,), stdout=subprocess.PIPE)
+        listed = run_process(['git', 'ls-remote', '--refs', 'origin', *REFS], cwd=ROOT,
+                             env=dict(env, LC_ALL='C'), pass_fds=(lock,), stdout=subprocess.PIPE,
+                             timeout=GIT_REMOTE_TIMEOUT)
         if listed.returncode:
             raise RuntimeError(f'remote unreachable (fetch exit {error.returncode}, ls-remote exit '
                                f'{listed.returncode}); no HALT, the next round retries') from None
@@ -293,7 +384,7 @@ def run_cycle(code_sha, state, lock):
         refresh_env = {}
         if urlsplit(origin).scheme != 'file':
             curl = ('curl', '-qfsS', '--proto', '=https', '--max-time', '20', '-H', 'Cache-Control: no-cache')
-            actual = run(*curl, PUBLIC_META, capture=True)
+            actual = run(*curl, PUBLIC_META, capture=True, timeout=CURL_TIMEOUT)
             expected = run('git', 'show', f'{pages_parent}:{META_PATH}', capture=True)
             if actual != expected:
                 raise RuntimeError('public data/meta.json differs from the Pages parent; cannot use it as the receiver baseline')
@@ -303,8 +394,8 @@ def run_cycle(code_sha, state, lock):
             baseline = work / 'verified-search-baseline.json'
             try:
                 status = run(*curl, '--max-filesize', str(len(expected)), '--output', str(baseline),
-                             '--write-out', '%{http_code}', PUBLIC_SEARCH, capture=True)
-            except (OSError, subprocess.CalledProcessError) as error:
+                             '--write-out', '%{http_code}', PUBLIC_SEARCH, capture=True, timeout=CURL_TIMEOUT)
+            except (OSError, subprocess.SubprocessError) as error:
                 raise RuntimeError(f'cannot fetch public data/search-index.json: {error}') from None
             if status != b'200':
                 raise RuntimeError(f'public data/search-index.json returned HTTP {status.decode("ascii", errors="replace")}')
@@ -329,18 +420,18 @@ def run_cycle(code_sha, state, lock):
         env.update(credentials)
         # Local preflight only: the collectors re-check when they open, and the site shows what was read.
         print(f'source_credentials={",".join(enabled) or "none"}', flush=True)
-        run(sys.executable, 'pipeline.py')
+        run(sys.executable, 'pipeline.py', timeout=PIPELINE_TIMEOUT)
         meta = ROOT / 'site-v11/data/meta.json'
         previous = meta.stat() if meta.is_file() else None
         # Synthetic file remotes get neither the production inbox nor a verified baseline.
-        run('sh', 'tools/rebang_refresh.sh', '--no-publish', extra_env=refresh_env)
+        run('sh', 'tools/rebang_refresh.sh', '--no-publish', extra_env=refresh_env, timeout=REFRESH_TIMEOUT)
         if previous and os.path.samestat(previous, meta.stat()):
             raise RuntimeError('refresh did not replace the v11 metadata')
         v11 = json.loads(meta.read_text())
         if v11['fixture'] is not False or v11['counts']['news'] < 1:
             raise RuntimeError('v11 output is empty or a fixture')
         check_database()
-        run(sys.executable, 'tools/write_build_info.py')
+        run(sys.executable, 'tools/write_build_info.py', timeout=BUILD_TIMEOUT)
         info = json.loads((ROOT / 'site/build-info.json').read_text())
 
         # A separate index starts at remote main, never at the code checkout.
@@ -365,7 +456,8 @@ def run_cycle(code_sha, state, lock):
         # which is how the next round recognises it as ours, empty or not.
         main_next = git('commit-tree', data_tree, '-p', main_parent, '-m', 'Refresh public collection data')
 
-        output = run('sh', 'tools/publish_pages.sh', '--dry-run', '--already-built', capture=True).decode()
+        output = run('sh', 'tools/publish_pages.sh', '--dry-run', '--already-built', capture=True,
+                     timeout=BUILD_TIMEOUT).decode()
         print(output, end='', flush=True)
         prepared = re.search(r'^Pages prepared: files=\d+ sha=([0-9a-f]+) dry-run=1$', output, re.M)
         if not prepared:
@@ -379,8 +471,8 @@ def run_cycle(code_sha, state, lock):
             directory = work / label
             directory.mkdir()
             archive = work / f'{label}.tar'
-            run('git', 'archive', '--format=tar', f'--output={archive}', commit)
-            run('tar', '-xf', str(archive), '-C', str(directory))
+            run('git', 'archive', '--format=tar', f'--output={archive}', commit, timeout=BUILD_TIMEOUT)
+            run('tar', '-xf', str(archive), '-C', str(directory), timeout=BUILD_TIMEOUT)
         candidate = work / 'candidate'
         # Do not publish a package that cannot be the next round's verified parent.
         packed_index = search_index(pages_next, 'candidate')
@@ -389,7 +481,7 @@ def run_cycle(code_sha, state, lock):
                 or received_index.read_bytes() != packed_index):
             raise RuntimeError('Pages candidate search index differs from its archived copy')
         run('bash', 'deploy/news-sync.sh', '--source', str(candidate), '--target', str(work / 'baseline'),
-            '--dry-run', '--work-dir', str(work))
+            '--dry-run', '--work-dir', str(work), timeout=BUILD_TIMEOUT)
         if (json.loads((candidate / 'build-info.json').read_text()) != info
                 or json.loads((candidate / META_PATH).read_text()) != v11):
             raise RuntimeError('archive build metadata differs from this cycle')
@@ -418,9 +510,9 @@ def run_cycle(code_sha, state, lock):
             stream.write(f'Push started; reconcile before resuming. Parents: {observed}; candidates: {upcoming}\n')
             stream.flush()
             os.fsync(stream.fileno())
-        pushed = subprocess.run(['git', 'push', '--atomic', '--porcelain', '--no-follow-tags', *leases,
-                                 'origin', *refspecs], cwd=ROOT, env=dict(env, LC_ALL='C'), pass_fds=(lock,),
-                                stdout=subprocess.PIPE, timeout=PUSH_TIMEOUT)
+        pushed = run_process(['git', 'push', '--atomic', '--porcelain', '--no-follow-tags', *leases,
+                              'origin', *refspecs], cwd=ROOT, env=dict(env, LC_ALL='C'), pass_fds=(lock,),
+                             stdout=subprocess.PIPE, timeout=PUSH_TIMEOUT)
         output = pushed.stdout.decode(errors='replace')
         print(output, end='', flush=True)
         if pushed.returncode:
@@ -442,6 +534,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--code-sha', required=True, help='full commit hash of this detached checkout')
     args = parser.parse_args()
+    handled_signals = (signal.SIGTERM, signal.SIGHUP)
+    previous_handlers = {sig: signal.getsignal(sig) for sig in handled_signals}
+
+    def handle_termination(signum, _frame):
+        for sig in handled_signals:
+            signal.signal(sig, signal.SIG_IGN)
+        raise Terminated(signum)
+
+    for sig in handled_signals:
+        signal.signal(sig, handle_termination)
     try:
         # In a dedicated clone these files outlive temporary archives and worktrees.
         state = ROOT / '.git/mac-publish'
@@ -457,9 +559,15 @@ def main():
     except Skipped as skipped:
         print(f'Mac publish skipped: {skipped}', file=sys.stderr)
         return SKIPPED
+    except Terminated as terminated:
+        print(f'Mac publish failed: {terminated}', file=sys.stderr)
+        return 128 + terminated.signum
     except (OSError, RuntimeError, ValueError, KeyError, subprocess.SubprocessError) as error:
         print(f'Mac publish failed: {error}', file=sys.stderr)
         return 1
+    finally:
+        for sig, prev in previous_handlers.items():
+            signal.signal(sig, prev)
     return 0
 
 
