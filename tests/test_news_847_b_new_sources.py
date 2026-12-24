@@ -244,7 +244,7 @@ def test_pr847_b_channel_contract_cleanup_and_stability():
     urls = [s['url'] for s in all_sources if s.get('url')]
     assert len(urls) == len(set(urls))
     blogger_counts = {p['id']: len(p['accounts']) for p in load_bloggers()['platforms']}
-    assert blogger_counts == {'telegram': 11, 'x': 66, 'blog': 23, 'jike': 13, 'weibo': 9, 'wechat': 10, 'youtube': 21}
+    assert blogger_counts == {'telegram': 11, 'x': 75, 'blog': 23, 'jike': 13, 'weibo': 9, 'wechat': 10, 'youtube': 21}
 
 
 # ---------------------------------------------------------------------------
