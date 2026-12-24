@@ -288,10 +288,60 @@ PY
   kill -TERM -- "-$TOP_PID"
   ```
 
-- 等待 10 秒，**跨全部进程组**核实所有发布/刷新/采集后代进程均已退出（因 `mac_publish.py` 与 `rebang_refresh.sh` 以 `start_new_session=True` 建独立会话，不能只看单一 PGID）：
+- 等待 10 秒，**跨全部进程组**核实所有发布/刷新/采集/推送/探测后代进程均已退出且锁文件无持有者（因 `mac_publish.py` 与 `rebang_refresh.sh` 以 `start_new_session=True` 建独立会话，不能只看单一 PGID；显式检查 `ps`/`lsof` 退出码，失败直接报错绝不误报 `NO_PUBLISHER_PROCS`）：
 
   ```sh
-  ps -axo pid,ppid,pgid,stat,time,etime,command | grep -E 'mac_publish\.py|rebang_refresh\.sh|pipeline\.py|rebang\.(tgmeta|hotsearch|bloggers|ingest|brief|site)' | grep -v grep || echo NO_PUBLISHER_PROCS
+  python3 - <<'PY'
+  import os, re, shutil, subprocess, sys
+
+  base = '/Users/kwin/projects/shiguang-news-publish'
+  co = f'{base}/checkout'
+  ps = subprocess.run(['ps', '-axo', 'pid=,ppid=,pgid=,stat=,time=,etime=,command='],
+                      capture_output=True, text=True)
+  if ps.returncode != 0:
+      sys.exit(f'CHECK_ERROR ps failed (rc={ps.returncode}): {ps.stderr.strip()}')
+
+  me = os.getpid()
+  pattern = re.compile(
+      r'shiguang-news-publish|mac_publish\.(?:py|sh)|rebang_refresh\.sh|publish_pages\.sh|'
+      r'write_build_info\.py|news-sync\.sh|pipeline\.py|x-inbox-pull|rebang-probe|'
+      r'rebang\.(?:tgmeta|hotsearch|bloggers|ingest|brief|site)|'
+      r'\bgit-remote-(?:https?|ssh)\b|\bgit\s+(?:.*\s)?(?:push|fetch|ls-remote|archive)\b|\bcurl\b'
+  )
+  matches = []
+  for line in ps.stdout.splitlines():
+      parts = line.strip().split(None, 6)
+      if len(parts) < 7:
+          continue
+      pid = int(parts[0])
+      if pid == me:
+          continue
+      if pattern.search(parts[6]):
+          matches.append(line.strip())
+
+  lsof_bin = shutil.which('lsof')
+  if lsof_bin:
+      lock_paths = [
+          p for p in (
+              f'{base}/release-selection/lock',
+              f'{co}/.git/mac-publish/lock',
+              f'{co}/var/rebang/.refresh.lock',
+              f'{co}/var/rebang/translate/.translate.lock',
+          ) if os.path.exists(p)
+      ]
+      if lock_paths:
+          held = subprocess.run([lsof_bin, '-F', 'pc', '--', *lock_paths], capture_output=True, text=True)
+          if held.returncode not in (0, 1):
+              sys.exit(f'CHECK_ERROR lsof failed (rc={held.returncode}): {held.stderr.strip()}')
+          if held.stdout.strip():
+              matches.append('LSOF_LOCK_HOLDERS: ' + ' '.join(held.stdout.splitlines()))
+
+  if matches:
+      print('PUBLISHER_PROCS_FOUND:')
+      print('\n'.join(matches))
+      sys.exit(1)
+  print('NO_PUBLISHER_PROCS')
+  PY
   ```
 
 - 若仍有进程因不可中断状态或新弹窗未能退出，立即如实上报，**不要硬上 `kill -9`**。

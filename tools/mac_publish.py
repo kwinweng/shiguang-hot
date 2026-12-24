@@ -411,14 +411,43 @@ def run_cycle(code_sha, state, lock):
         reason = (f'fetch timed out after {error.timeout}s'
                   if isinstance(error, subprocess.TimeoutExpired)
                   else f'fetch exit {error.returncode}')
+        def check_partial_ls_remote(raw_stdout, context):
+            text = raw_stdout.decode(errors='replace') if isinstance(raw_stdout, bytes) else (raw_stdout or '')
+            if not text.strip():
+                return
+            partial = {}
+            malformed = []
+            for line in text.splitlines():
+                if not line:
+                    continue
+                fields = line.split('\t')
+                if len(fields) == 2 and SHA.fullmatch(fields[0]) and fields[1] in REFS and fields[1] not in partial:
+                    partial[fields[1]] = fields[0]
+                else:
+                    malformed.append(line)
+            if recorded is not None and REFS[1] in partial and partial[REFS[1]] != recorded[REFS[1]]:
+                halt_now(f'gh-pages on the remote ({partial[REFS[1]]}) differs from the checkpoint '
+                         f'({recorded[REFS[1]]}) in partial ls-remote output ({context}) after {reason}')
+            if malformed:
+                halt_now(f'unexpected ls-remote line {malformed[0]!r} ({context}) after {reason}')
+            if set(partial) == set(REFS):
+                halt_now(f'fetch failed ({reason}) although the remote advertised {partial} '
+                         f'({context}); cause unknown, reconcile before resuming')
+            if partial:
+                missing = [ref for ref in REFS if ref not in partial]
+                halt_now(f'remote was reachable ({context}) but lacks {missing} '
+                         f'(advertised={partial}) after {reason}; reconcile before resuming')
+
         try:
             listed = run_process(['git', 'ls-remote', '--refs', 'origin', *REFS], cwd=ROOT,
                                  env=dict(env, LC_ALL='C'), pass_fds=(lock,), stdout=subprocess.PIPE,
                                  timeout=GIT_REMOTE_TIMEOUT)
         except subprocess.TimeoutExpired as list_error:
+            check_partial_ls_remote(list_error.output, f'ls-remote timed out after {list_error.timeout}s')
             raise RuntimeError(f'remote unreachable ({reason}, ls-remote timed out after '
                                f'{list_error.timeout}s); no HALT, the next round retries') from None
         if listed.returncode:
+            check_partial_ls_remote(listed.stdout, f'ls-remote exit {listed.returncode}')
             raise RuntimeError(f'remote unreachable ({reason}, ls-remote exit '
                                f'{listed.returncode}); no HALT, the next round retries') from None
         advertised = {}

@@ -537,6 +537,128 @@ def test_b2_direct_signal_to_refresh_shell_pid_cleans_all_descendants(tmp_path, 
     assert _lock_is_free(cwd / 'var/rebang/.refresh.lock')
 
 
+def test_r2_b2_probe_wrapper_spawning_grandchild_is_killed_as_process_group_before_unlock(tmp_path):
+    """PATH python3 wrapper spawns a grandchild sleeping 5s; probe must kill entire group before exit/unlock."""
+    cwd, env = _setup_refresh_fixture(tmp_path)
+    pid_file = tmp_path / 'probe-grandchild.pids'
+    fake_bin = tmp_path / 'probe-bin'
+    fake_bin.mkdir()
+    wrapper = fake_bin / 'python3'
+    wrapper.write_text(
+        f'#!/bin/sh\n'
+        f'{shlex.quote(sys.executable)} -c "import os, time; '
+        f'open({str(pid_file)!r}, \'a\').write(str(os.getpid()) + \'\\n\'); time.sleep(5)" &\n'
+        f'wait\n',
+        encoding='utf-8',
+    )
+    wrapper.chmod(0o755)
+
+    t0 = time.monotonic()
+    result = subprocess.run(
+        ['sh', 'tools/rebang_refresh.sh', '--no-publish', '--no-fetch'],
+        cwd=cwd,
+        env={**env, 'PATH': f'{fake_bin}:{env["PATH"]}'},
+        timeout=15,
+        capture_output=True,
+        text=True,
+    )
+    elapsed = time.monotonic() - t0
+
+    assert elapsed < 4.5, f'probe waited for 5s grandchild: {elapsed:.2f}s'
+    assert result.returncode == 0, result.stdout + result.stderr
+    pids = _wait_for_pids(pid_file, 1, timeout=1.0)
+    # Grandchild MUST already be dead immediately upon refresh exit (not surviving until 5s).
+    _assert_all_dead(pids, wait_s=0.1)
+    assert _lock_is_free(cwd / 'var/rebang/.refresh.lock')
+
+
+@pytest.mark.parametrize('sig', [signal.SIGTERM, signal.SIGHUP])
+def test_r2_b2_direct_signal_to_refresh_shell_pid_during_brief_terminates_immediately(tmp_path, sig):
+    """Direct TERM/HUP to outer refresh shell PID during brief must terminate immediately (no subshell delay)."""
+    pid_file = tmp_path / 'brief-sig.pids'
+    cwd, env = _setup_refresh_fixture(tmp_path, hang_modules={'rebang.brief': ('ignore-term', pid_file)})
+    env.update(REBANG_STEP_TIMEOUT_BRIEF='60', REBANG_KILL_GRACE_SECONDS='0.4')
+
+    def _reset_signals():
+        signal.signal(signal.SIGHUP, signal.SIG_DFL)
+        signal.signal(signal.SIGTERM, signal.SIG_DFL)
+
+    proc = subprocess.Popen(
+        ['sh', 'tools/rebang_refresh.sh', '--no-publish'],
+        cwd=cwd,
+        env=env,
+        start_new_session=True,
+        preexec_fn=_reset_signals,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    try:
+        pids = _wait_for_pids(pid_file, 2, timeout=10.0)
+        t0 = time.monotonic()
+        os.kill(proc.pid, sig)
+        proc.communicate(timeout=6)
+        stop_elapsed = time.monotonic() - t0
+    finally:
+        if proc.poll() is None:
+            os.killpg(proc.pid, signal.SIGKILL)
+            proc.wait(timeout=5)
+
+    assert stop_elapsed < 4.0, f'brief signal forwarding delayed: {stop_elapsed:.2f}s'
+    assert proc.returncode == 128 + sig
+    _assert_all_dead(pids, wait_s=0.1)
+    assert _lock_is_free(cwd / 'var/rebang/.refresh.lock')
+
+
+def test_r2_b4_brief_ignore_term_with_grace_1_67_cannot_starve_build_reserve(tmp_path):
+    """Exact R2 repro: total=2.2s, reserve=1.0s, grace=1.66667s -> brief skipped cleanly & build succeeds."""
+    pid_file = tmp_path / 'brief-r2.pids'
+    cwd, env = _setup_refresh_fixture(tmp_path, hang_modules={'rebang.brief': ('ignore-term', pid_file)})
+
+    # Case 1: total=2.2, reserve=1.0, grace=1.66667 -> pre_build_budget(1.2) - grace(1.67) <= 0 -> brief skipped.
+    res1 = subprocess.run(
+        ['sh', 'tools/rebang_refresh.sh', '--no-publish'],
+        cwd=cwd,
+        env={
+            **env,
+            'REBANG_REFRESH_TOTAL_TIMEOUT': '2.2',
+            'REBANG_BUILD_RESERVE_SECONDS': '1.0',
+            'REBANG_KILL_GRACE_SECONDS': '1.66667',
+            'REBANG_STEP_TIMEOUT_BRIEF': '10',
+            'REBANG_STEP_TIMEOUT_BUILD': '2',
+        },
+        timeout=15,
+        capture_output=True,
+        text=True,
+    )
+    assert res1.returncode == 0, res1.stdout + res1.stderr
+    assert 'WARN brief (degraded, timeout, see ' in res1.stdout
+    assert 'ok   build' in res1.stdout
+    assert (cwd / 'site-v11/index.html').read_text(encoding='utf-8') == 'fresh-site'
+    assert not pid_file.exists(), 'brief should not even spawn when grace alone would eat build reserve'
+
+    # Case 2: total=3.6, reserve=1.0, grace=1.66667 -> brief runs briefly, ignores TERM, killed via SIGKILL, build still ok.
+    res2 = subprocess.run(
+        ['sh', 'tools/rebang_refresh.sh', '--no-publish'],
+        cwd=cwd,
+        env={
+            **env,
+            'REBANG_REFRESH_TOTAL_TIMEOUT': '3.6',
+            'REBANG_BUILD_RESERVE_SECONDS': '1.0',
+            'REBANG_KILL_GRACE_SECONDS': '1.66667',
+            'REBANG_STEP_TIMEOUT_BRIEF': '10',
+            'REBANG_STEP_TIMEOUT_BUILD': '2',
+        },
+        timeout=15,
+        capture_output=True,
+        text=True,
+    )
+    assert res2.returncode == 0, res2.stdout + res2.stderr
+    assert 'WARN brief (degraded, timeout, see ' in res2.stdout
+    assert 'ok   build' in res2.stdout
+    _assert_all_dead(_wait_for_pids(pid_file, 2, timeout=1.0), wait_s=0.1)
+
+
 # ---------------------------------------------------------------------------
 # B1: Telegram cross-page crash/timeout gap durability + graceful shutdown
 # ---------------------------------------------------------------------------
@@ -979,6 +1101,39 @@ class MacPublishTimeoutTests(unittest.TestCase):
         (self.root / 'network-ok').touch()
         self.assert_success(self.cycle())
 
+    def test_r2_b3_ls_remote_outputs_rewound_pages_then_times_out_triggers_halt(self):
+        """If ls-remote already printed two refs showing rewound gh-pages before timing out, HALT must trigger."""
+        self.assert_success(self.cycle())
+        main1, pages1 = self.heads()
+        rewound_pages = self.before[1]
+        self.assertNotEqual(rewound_pages, pages1)
+
+        helper = self._write_hang_helper()
+        pid_file = self.root / 'lsremote-partial.pids'
+        wrapper = self.fixture.bin / 'git'
+        wrapper.write_text(
+            f'#!/bin/sh\n'
+            f'if [ "$1" = fetch ]; then\n'
+            f'    echo "fatal: unable to access remote: transient error" >&2\n'
+            f'    exit 128\n'
+            f'fi\n'
+            f'if [ "$1" = ls-remote ]; then\n'
+            f'    printf "%s\\trefs/heads/main\\n%s\\trefs/heads/gh-pages\\n" {shlex.quote(main1)} {shlex.quote(rewound_pages)}\n'
+            f'    exec {shlex.quote(sys.executable)} {shlex.quote(str(helper))} ignore-term {shlex.quote(str(pid_file))}\n'
+            f'fi\n'
+            f'exec {shlex.quote(_mac_publish_mod.GIT)} "$@"\n',
+            encoding='utf-8',
+        )
+        wrapper.chmod(0o755)
+
+        result = self.run_with_overrides({'GIT_REMOTE_TIMEOUT': 0.8, 'KILL_GRACE': 0.3})
+
+        self.assertIn('differs from the checkpoint', result.stderr)
+        self.assertIn('partial ls-remote output', result.stderr)
+        self.assert_halted(result)
+        _assert_all_dead(_wait_for_pids(pid_file, 2, timeout=1.0), wait_s=0.1)
+        self.assertTrue(_lock_is_free(self.state / 'lock'))
+
     def test_b3_checkpoint_rev_parse_timeout_does_not_falsely_halt(self):
         self.assert_success(self.cycle())
         checkpoint_before = (self.state / 'refs.json').read_text(encoding='utf-8')
@@ -1103,3 +1258,48 @@ def test_b6_runbook_recovery_verification_snippet_fails_closed(tmp_path):
         assert denied.returncode != 0
         assert 'NO_HALT' not in denied.stdout
         assert 'CHECK_ERROR' in denied.stderr
+
+
+def test_r2_b6_runbook_proc_check_fails_closed_on_ps_error_and_residual_descendants(tmp_path):
+    """Runbook process check must fail on ps errors and detect residual git push, curl, or probe processes."""
+    doc = (ROOT / 'docs/rebang-v1/MAC-PUBLISH.md').read_text(encoding='utf-8')
+    match = re.search(r"python3 - <<'PY'\n([ \t]*import os, re, shutil, subprocess, sys.*?)\n[ \t]*PY", doc, re.S)
+    assert match, 'missing Python process verification snippet in MAC-PUBLISH.md'
+    snippet = '\n'.join(line[2:] if line.startswith('  ') else line for line in match.group(1).splitlines())
+
+    base = tmp_path / 'base'
+    base.mkdir()
+    adapted = snippet.replace("'/Users/kwin/projects/shiguang-news-publish'", repr(str(base)))
+
+    fake_bin = tmp_path / 'fake-bin'
+    fake_bin.mkdir()
+    ps_script = fake_bin / 'ps'
+    env = {'PATH': f'{fake_bin}:/usr/bin:/bin'}
+
+    # 1) ps failure must exit non-zero with CHECK_ERROR and NEVER print NO_PUBLISHER_PROCS.
+    ps_script.write_text('#!/bin/sh\necho "ps: permission denied" >&2\nexit 1\n', encoding='utf-8')
+    ps_script.chmod(0o755)
+    failed = subprocess.run([sys.executable, '-c', adapted], env=env, capture_output=True, text=True, timeout=10)
+    assert failed.returncode != 0
+    assert 'NO_PUBLISHER_PROCS' not in failed.stdout
+    assert 'CHECK_ERROR ps failed' in failed.stderr
+
+    # 2) Residual git push, curl, and probe descendants must all be caught (never NO_PUBLISHER_PROCS).
+    for label, ps_line in (
+        ('git-push', '41234 1 41234 S 0:00.10 00:30 git push --atomic --porcelain origin refs/heads/main'),
+        ('curl', '41235 1 41235 S 0:00.05 00:25 curl -sL -m 25 https://t.me/s/chan'),
+        ('probe', '41236 1 41236 S 0:00.01 00:05 /bin/sh /tmp/rebang-probe.abc'),
+    ):
+        ps_script.write_text(f'#!/bin/sh\nprintf "%s\\n" {shlex.quote(ps_line)}\n', encoding='utf-8')
+        ps_script.chmod(0o755)
+        found = subprocess.run([sys.executable, '-c', adapted], env=env, capture_output=True, text=True, timeout=10)
+        assert found.returncode != 0, f'{label} was missed: {found.stdout + found.stderr}'
+        assert 'NO_PUBLISHER_PROCS' not in found.stdout
+        assert 'PUBLISHER_PROCS_FOUND:' in found.stdout
+
+    # 3) Only unrelated processes -> clean NO_PUBLISHER_PROCS.
+    ps_script.write_text('#!/bin/sh\nprintf "99999 1 99999 S 0:00.01 01:00 /sbin/launchd\\n"\n', encoding='utf-8')
+    ps_script.chmod(0o755)
+    clean = subprocess.run([sys.executable, '-c', adapted], env=env, capture_output=True, text=True, timeout=10)
+    assert clean.returncode == 0, clean.stdout + clean.stderr
+    assert clean.stdout.strip() == 'NO_PUBLISHER_PROCS'

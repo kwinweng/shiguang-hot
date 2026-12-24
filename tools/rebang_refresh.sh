@@ -40,26 +40,134 @@ if ! flock -n 9; then
     exit 0
 fi
 probe_start=$(date +%s)
+SUPERVISOR_PID=''
+BRIEF_TMP_FILE=''
+handle_shell_signal() {
+    sig=$1
+    trap '' TERM INT HUP
+    if [ -n "$SUPERVISOR_PID" ]; then
+        kill -TERM "$SUPERVISOR_PID" 2>/dev/null || true
+        wait "$SUPERVISOR_PID" 2>/dev/null || true
+    fi
+    if [ -n "$BRIEF_TMP_FILE" ]; then
+        rm -f "$BRIEF_TMP_FILE" 2>/dev/null || true
+    fi
+    exit $((128 + sig))
+}
+trap 'handle_shell_signal 15' TERM
+trap 'handle_shell_signal 2' INT
+trap 'handle_shell_signal 1' HUP
 probe_candidate() {
     cand=$1
+    if [ -x /usr/bin/python3 ]; then
+        /usr/bin/python3 -c '
+import os, signal, subprocess, sys, time
+
+def kill_group(proc, wait_grace=0.2):
+    pgid = proc.pid
+    try:
+        os.killpg(pgid, signal.SIGTERM)
+    except (ProcessLookupError, PermissionError):
+        pass
+    end = time.monotonic() + wait_grace
+    while time.monotonic() < end:
+        if proc.poll() is None:
+            try:
+                proc.wait(timeout=min(0.05, max(0.0, end - time.monotonic())))
+            except subprocess.TimeoutExpired:
+                pass
+        if proc.poll() is not None:
+            try:
+                os.killpg(pgid, 0)
+            except (ProcessLookupError, PermissionError):
+                return
+            time.sleep(min(0.05, max(0.0, end - time.monotonic())))
+    try:
+        os.killpg(pgid, signal.SIGKILL)
+    except (ProcessLookupError, PermissionError):
+        pass
+    if proc.poll() is None:
+        try:
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            pass
+    kill_end = time.monotonic() + 2.0
+    while time.monotonic() < kill_end:
+        try:
+            os.killpg(pgid, 0)
+        except (ProcessLookupError, PermissionError):
+            break
+        time.sleep(0.02)
+
+def main():
+    cand = sys.argv[1]
+    state = {"sig": None}
+    class _Sig(BaseException):
+        pass
+    def on_sig(signum, _frame):
+        state["sig"] = signum
+        raise _Sig()
+    for s in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+        signal.signal(s, on_sig)
+    try:
+        proc = subprocess.Popen(
+            [cand, "-c", "import os, signal, subprocess, sys; sys.stdout.write(\"OK3\" if sys.version_info >= (3, 7) else \"\")"],
+            start_new_session=True,
+            close_fds=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+        )
+    except OSError:
+        sys.exit(1)
+    try:
+        out, _ = proc.communicate(timeout=1.0)
+    except (_Sig, subprocess.TimeoutExpired):
+        for s in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+            signal.signal(s, signal.SIG_IGN)
+        kill_group(proc)
+        sys.exit(128 + state["sig"] if state["sig"] is not None else 124)
+    # Also ensure no stray background descendant survived in the probe session.
+    try:
+        os.killpg(proc.pid, 0)
+    except (ProcessLookupError, PermissionError):
+        pass
+    else:
+        kill_group(proc)
+    sys.exit(0 if proc.returncode == 0 and out == b"OK3" else 1)
+
+main()
+' "$cand" &
+        SUPERVISOR_PID=$!
+        p_rc=0
+        wait "$SUPERVISOR_PID" || p_rc=$?
+        SUPERVISOR_PID=''
+        return "$p_rc"
+    fi
     probe_tmp=$(mktemp "${TMPDIR:-/tmp}/rebang-probe.XXXXXX") || return 1
-    "$cand" -c 'import os, signal, subprocess, sys; sys.stdout.write("OK3" if sys.version_info >= (3, 7) else "")' >"$probe_tmp" 2>/dev/null &
-    cpid=$!
-    (
-        trap 'kill "$spid" 2>/dev/null || true; exit 0' TERM INT HUP
-        sleep 1 &
-        spid=$!
-        wait "$spid" 2>/dev/null || exit 0
-        kill -TERM "$cpid" 2>/dev/null || true
-        sleep 1 &
-        spid=$!
-        wait "$spid" 2>/dev/null || exit 0
-        kill -KILL "$cpid" 2>/dev/null || true
-    ) >/dev/null 2>&1 &
-    wpid=$!
-    wait "$cpid" 2>/dev/null || true
-    kill -TERM "$wpid" 2>/dev/null || true
-    wait "$wpid" 2>/dev/null || true
+    if command -v setsid >/dev/null 2>&1; then
+        setsid "$cand" -c 'import os, signal, subprocess, sys; sys.stdout.write("OK3" if sys.version_info >= (3, 7) else "")' >"$probe_tmp" 2>/dev/null 9>&- &
+        cpid=$!
+        (
+            trap 'kill "$spid" 2>/dev/null || true; exit 0' TERM INT HUP
+            sleep 1 &
+            spid=$!
+            wait "$spid" 2>/dev/null || exit 0
+            kill -TERM -- "-$cpid" 2>/dev/null || true
+            sleep 1 &
+            spid=$!
+            wait "$spid" 2>/dev/null || exit 0
+            kill -KILL -- "-$cpid" 2>/dev/null || true
+        ) >/dev/null 2>&1 9>&- &
+        wpid=$!
+        wait "$cpid" 2>/dev/null || true
+        kill -TERM "$wpid" 2>/dev/null || true
+        wait "$wpid" 2>/dev/null || true
+        kill -KILL -- "-$cpid" 2>/dev/null || true
+    else
+        "$cand" -c 'import os, signal, subprocess, sys; sys.stdout.write("OK3" if sys.version_info >= (3, 7) else "")' >"$probe_tmp" 2>/dev/null 9>&- &
+        cpid=$!
+        wait "$cpid" 2>/dev/null || true
+    fi
     out=$(cat "$probe_tmp" 2>/dev/null || true)
     rm -f "$probe_tmp"
     [ "$out" = "OK3" ]
@@ -69,13 +177,14 @@ resolve_timeout_python() {
     for cand in "${REBANG_TIMEOUT_PYTHON:-}" python3 /usr/bin/python3 "$PY"; do
         [ -n "$cand" ] || continue
         if probe_candidate "$cand"; then
-            printf '%s' "$cand"
+            TIMEOUT_PY=$cand
             return 0
         fi
     done
     return 1
 }
-TIMEOUT_PY=$(resolve_timeout_python) || {
+TIMEOUT_PY=''
+resolve_timeout_python || {
     echo 'rebang refresh requires Python 3.7+ for step timeout supervision' >&2
     exit 2
 }
@@ -121,7 +230,9 @@ probe_elapsed = max(0.0, float(sys.argv[1]))
 now = time.clock_gettime(time.CLOCK_MONOTONIC) if hasattr(time, "clock_gettime") else time.time()
 refresh_deadline = now + max(0.0, total - probe_elapsed)
 pre_build_deadline = refresh_deadline - reserve
-sys.stdout.write(f"{refresh_deadline:.6f} {pre_build_deadline:.6f}")
+# Reserve worst-case kill grace + teardown slack before pre_build_deadline so optional steps cannot eat build reserve.
+optional_deadline = pre_build_deadline - (vals["REBANG_KILL_GRACE_SECONDS"] + 0.15 if reserve > 0.0 else 0.0)
+sys.stdout.write(f"{refresh_deadline:.6f} {pre_build_deadline:.6f} {optional_deadline:.6f}")
 ' \
     "$probe_elapsed" \
     "REBANG_REFRESH_TOTAL_TIMEOUT=$REFRESH_TOTAL_TIMEOUT" \
@@ -133,30 +244,18 @@ sys.stdout.write(f"{refresh_deadline:.6f} {pre_build_deadline:.6f}")
     "REBANG_STEP_TIMEOUT_BUILD=$STEP_TIMEOUT_BUILD" \
     "REBANG_KILL_GRACE_SECONDS=$KILL_GRACE" \
     "REBANG_BUILD_RESERVE_SECONDS=$BUILD_RESERVE")
-REFRESH_DEADLINE=${BUDGET_LINE%% *}
-PRE_BUILD_DEADLINE=${BUDGET_LINE#* }
+IFS=' ' read -r REFRESH_DEADLINE PRE_BUILD_DEADLINE OPTIONAL_DEADLINE <<EOF
+$BUDGET_LINE
+EOF
 log=var/rebang/logs/refresh-$(date +%Y%m%dT%H%M%S).log
 status=var/rebang/logs/last-refresh.json
 failed=''
-SUPERVISOR_PID=''
-handle_shell_signal() {
-    sig=$1
-    trap '' TERM INT HUP
-    if [ -n "$SUPERVISOR_PID" ]; then
-        kill -TERM "$SUPERVISOR_PID" 2>/dev/null || true
-        wait "$SUPERVISOR_PID" 2>/dev/null || true
-    fi
-    exit $((128 + sig))
-}
-trap 'handle_shell_signal 15' TERM
-trap 'handle_shell_signal 2' INT
-trap 'handle_shell_signal 1' HUP
 run_with_timeout() {  # run_with_timeout <步骤名> <步超时秒> <截止单调时钟> <命令…>：跨平台硬超时并回收整个子进程组
     r_name=$1; r_timeout=$2; r_deadline=$3; shift 3
     trap 'handle_shell_signal 15' TERM
     trap 'handle_shell_signal 2' INT
     trap 'handle_shell_signal 1' HUP
-    "$TIMEOUT_PY" -c '
+    r_code='
 import os, signal, subprocess, sys, time
 
 class _Signaled(BaseException):
@@ -281,7 +380,17 @@ def main():
     sys.exit(128 + (-rc) if rc < 0 else rc)
 
 main()
-' "$r_name" "$r_timeout" "$r_deadline" "$KILL_GRACE" "$@" &
+'
+    if [ "${USE_BRIEF_ENV:-0}" = 1 ]; then
+        REBANG_TRANSLATE_API_KEY=$b_api_key \
+        REBANG_AI_GATEWAY_URL=$b_gw_url \
+        REBANG_AI_GATEWAY_TOKEN=$b_gw_token \
+        REBANG_AI_GATEWAY_TRANSLATE_MODEL=$b_gw_tr_model \
+        REBANG_AI_GATEWAY_BRIEF_MODEL=$b_gw_br_model \
+            "$TIMEOUT_PY" -c "$r_code" "$r_name" "$r_timeout" "$r_deadline" "$KILL_GRACE" "$@" &
+    else
+        "$TIMEOUT_PY" -c "$r_code" "$r_name" "$r_timeout" "$r_deadline" "$KILL_GRACE" "$@" &
+    fi
     SUPERVISOR_PID=$!
     r_rc=0
     wait "$SUPERVISOR_PID" || r_rc=$?
@@ -381,18 +490,30 @@ bloggers() {
 brief() {
     # 与本机翻译任务读同一个 key 文件、用同一套私有文件校验；key 与可选网关配置只进简报进程的环境，不进参数、日志和其他步骤。
     # 文件缺失、为空或不合规时保持原环境（发布器里没有 key），由 rebang.brief 记 api_key_missing 或保留 DeepSeek。
-    brief_key=$(run_with_timeout brief-key 30 "$CURRENT_STEP_DEADLINE" "$PY" -c '
+    # 严禁在子 shell 中阻塞运行监督器，确保直接对刷新 shell PID 发 TERM/HUP 可立即转发终止简报进程组。
+    brief_key=''
+    BRIEF_TMP_FILE=$(umask 077 && mktemp "${TMPDIR:-/tmp}/rebang-brief-key.XXXXXX") || BRIEF_TMP_FILE=''
+    if [ -n "$BRIEF_TMP_FILE" ]; then
+        if run_with_timeout brief-key 30 "$CURRENT_STEP_DEADLINE" "$PY" -c '
 import sys
 from rebang.private_file import PrivateFileError, read_private
 try:
     print(read_private(sys.argv[1]).strip())
 except PrivateFileError as exc:
     sys.exit(f"brief key file rejected: {exc.code}")
-' "${HOME:-}/.config/rebang/deepseek-api-key") || brief_key=''
+' "${HOME:-}/.config/rebang/deepseek-api-key" >"$BRIEF_TMP_FILE"; then
+            brief_key=$(cat "$BRIEF_TMP_FILE")
+        fi
+        rm -f "$BRIEF_TMP_FILE"
+        BRIEF_TMP_FILE=''
+    fi
     gw_url='' gw_token='' gw_tr_model='' gw_br_model=''
     gw_file="${HOME:-}/.config/rebang/ai-gateway.env"
     if [ -e "$gw_file" ] || [ -L "$gw_file" ]; then
-        gw_lines=$(run_with_timeout brief-gw 30 "$CURRENT_STEP_DEADLINE" "$PY" -c '
+        gw_lines=''
+        BRIEF_TMP_FILE=$(umask 077 && mktemp "${TMPDIR:-/tmp}/rebang-brief-gw.XXXXXX") || BRIEF_TMP_FILE=''
+        if [ -n "$BRIEF_TMP_FILE" ]; then
+            if run_with_timeout brief-gw 30 "$CURRENT_STEP_DEADLINE" "$PY" -c '
 import sys
 from rebang.private_file import PrivateFileError, read_private
 keys = (
@@ -416,7 +537,12 @@ for raw in text.splitlines():
         vals[k] = v
 for k in keys:
     print("v:" + vals.get(k, ""))
-' "$gw_file") || gw_lines=''
+' "$gw_file" >"$BRIEF_TMP_FILE"; then
+                gw_lines=$(cat "$BRIEF_TMP_FILE")
+            fi
+            rm -f "$BRIEF_TMP_FILE"
+            BRIEF_TMP_FILE=''
+        fi
         if [ -n "$gw_lines" ]; then
             {
                 IFS= read -r gw_url || true
@@ -432,16 +558,19 @@ EOF
             gw_br_model=${gw_br_model#v:}
         fi
     fi
-    (
-        export REBANG_TRANSLATE_API_KEY=${brief_key:-${REBANG_TRANSLATE_API_KEY-}}
-        export REBANG_AI_GATEWAY_URL=${gw_url:-${REBANG_AI_GATEWAY_URL-}}
-        export REBANG_AI_GATEWAY_TOKEN=${gw_token:-${REBANG_AI_GATEWAY_TOKEN-}}
-        export REBANG_AI_GATEWAY_TRANSLATE_MODEL=${gw_tr_model:-${REBANG_AI_GATEWAY_TRANSLATE_MODEL-}}
-        export REBANG_AI_GATEWAY_BRIEF_MODEL=${gw_br_model:-${REBANG_AI_GATEWAY_BRIEF_MODEL-}}
-        run_with_timeout "$CURRENT_STEP_NAME" "$CURRENT_STEP_TIMEOUT" "$CURRENT_STEP_DEADLINE" \
-            "$PY" -m rebang.brief --in var/rebang/in --archive-dir var/rebang/brief-archive \
-            --state-dir var/rebang/brief-state --log var/rebang/logs/brief.jsonl
-    )
+    b_api_key=${brief_key:-${REBANG_TRANSLATE_API_KEY-}}
+    b_gw_url=${gw_url:-${REBANG_AI_GATEWAY_URL-}}
+    b_gw_token=${gw_token:-${REBANG_AI_GATEWAY_TOKEN-}}
+    b_gw_tr_model=${gw_tr_model:-${REBANG_AI_GATEWAY_TRANSLATE_MODEL-}}
+    b_gw_br_model=${gw_br_model:-${REBANG_AI_GATEWAY_BRIEF_MODEL-}}
+    USE_BRIEF_ENV=1
+    brief_rc=0
+    run_with_timeout "$CURRENT_STEP_NAME" "$CURRENT_STEP_TIMEOUT" "$CURRENT_STEP_DEADLINE" \
+        "$PY" -m rebang.brief --in var/rebang/in --archive-dir var/rebang/brief-archive \
+        --state-dir var/rebang/brief-state --log var/rebang/logs/brief.jsonl || brief_rc=$?
+    USE_BRIEF_ENV=0
+    unset brief_key gw_lines gw_url gw_token gw_tr_model gw_br_model b_api_key b_gw_url b_gw_token b_gw_tr_model b_gw_br_model
+    return "$brief_rc"
 }
 build() {
     tmp=site-v11.tmp-$$
@@ -469,7 +598,7 @@ if [ "$fetch" = 1 ]; then
 fi
 step ingest "$STEP_TIMEOUT_INGEST" "$PRE_BUILD_DEADLINE" ingest
 if [ "$fetch" = 1 ]; then
-    optional_step brief "$STEP_TIMEOUT_BRIEF" "$PRE_BUILD_DEADLINE" brief
+    optional_step brief "$STEP_TIMEOUT_BRIEF" "$OPTIONAL_DEADLINE" brief
 fi
 step build "$STEP_TIMEOUT_BUILD" "$REFRESH_DEADLINE" build
 printf '{"start": "%s", "end": "%s", "failed": "%s", "log": "%s"}\n' "$start" "$(date '+%F %T %z')" "${failed# }" "$log" > "$status"
