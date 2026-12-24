@@ -10,14 +10,15 @@ root=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
 cd "$root"
 PY=${BOX_PYTHON:-python3}
 BASE=${REBANG_PUBLIC_BASE:-https://news.kwinweng.com/}
-REFRESH_TOTAL_TIMEOUT=${REBANG_REFRESH_TOTAL_TIMEOUT:-1800}
-STEP_TIMEOUT_TGMETA=${REBANG_STEP_TIMEOUT_TGMETA:-480}
+REFRESH_TOTAL_TIMEOUT=${REBANG_REFRESH_TOTAL_TIMEOUT:-2400}
+STEP_TIMEOUT_TGMETA=${REBANG_STEP_TIMEOUT_TGMETA:-720}
 STEP_TIMEOUT_HOTSEARCH=${REBANG_STEP_TIMEOUT_HOTSEARCH:-120}
-STEP_TIMEOUT_BLOGGERS=${REBANG_STEP_TIMEOUT_BLOGGERS:-900}
-STEP_TIMEOUT_INGEST=${REBANG_STEP_TIMEOUT_INGEST:-300}
+STEP_TIMEOUT_BLOGGERS=${REBANG_STEP_TIMEOUT_BLOGGERS:-1080}
+STEP_TIMEOUT_INGEST=${REBANG_STEP_TIMEOUT_INGEST:-360}
 STEP_TIMEOUT_BRIEF=${REBANG_STEP_TIMEOUT_BRIEF:-300}
 STEP_TIMEOUT_BUILD=${REBANG_STEP_TIMEOUT_BUILD:-300}
-KILL_GRACE=${REBANG_KILL_GRACE_SECONDS:-5}
+BUILD_RESERVE=${REBANG_BUILD_RESERVE_SECONDS-}
+KILL_GRACE=${REBANG_KILL_GRACE_SECONDS:-3}
 publish=1
 fetch=1
 for option in "$@"; do
@@ -38,11 +39,36 @@ if ! flock -n 9; then
     echo "rebang refresh busy; skipped"
     exit 0
 fi
+probe_start=$(date +%s)
+probe_candidate() {
+    cand=$1
+    probe_tmp=$(mktemp "${TMPDIR:-/tmp}/rebang-probe.XXXXXX") || return 1
+    "$cand" -c 'import os, signal, subprocess, sys; sys.stdout.write("OK3" if sys.version_info >= (3, 7) else "")' >"$probe_tmp" 2>/dev/null &
+    cpid=$!
+    (
+        trap 'kill "$spid" 2>/dev/null || true; exit 0' TERM INT HUP
+        sleep 1 &
+        spid=$!
+        wait "$spid" 2>/dev/null || exit 0
+        kill -TERM "$cpid" 2>/dev/null || true
+        sleep 1 &
+        spid=$!
+        wait "$spid" 2>/dev/null || exit 0
+        kill -KILL "$cpid" 2>/dev/null || true
+    ) >/dev/null 2>&1 &
+    wpid=$!
+    wait "$cpid" 2>/dev/null || true
+    kill -TERM "$wpid" 2>/dev/null || true
+    wait "$wpid" 2>/dev/null || true
+    out=$(cat "$probe_tmp" 2>/dev/null || true)
+    rm -f "$probe_tmp"
+    [ "$out" = "OK3" ]
+}
 resolve_timeout_python() {
-    for cand in "${REBANG_TIMEOUT_PYTHON:-}" "$PY" python3 /usr/bin/python3; do
+    # Prefer standard python3 before $PY so a hanging/stubbed BOX_PYTHON cannot stall probing.
+    for cand in "${REBANG_TIMEOUT_PYTHON:-}" python3 /usr/bin/python3 "$PY"; do
         [ -n "$cand" ] || continue
-        out=$("$cand" -c 'import os, signal, subprocess, sys; sys.stdout.write("OK3" if sys.version_info >= (3, 7) else "")' 2>/dev/null || true)
-        if [ "$out" = "OK3" ]; then
+        if probe_candidate "$cand"; then
             printf '%s' "$cand"
             return 0
         fi
@@ -53,24 +79,51 @@ TIMEOUT_PY=$(resolve_timeout_python) || {
     echo 'rebang refresh requires Python 3.7+ for step timeout supervision' >&2
     exit 2
 }
-REFRESH_DEADLINE=$("$TIMEOUT_PY" -c '
+probe_elapsed=$(( $(date +%s) - probe_start ))
+[ "$probe_elapsed" -ge 0 ] || probe_elapsed=0
+BUDGET_LINE=$("$TIMEOUT_PY" -c '
 import math, sys, time
-total = None
-for pair in sys.argv[1:]:
+bounds = {
+    "REBANG_REFRESH_TOTAL_TIMEOUT": (0.0, 7200.0, False),
+    "REBANG_STEP_TIMEOUT_TGMETA": (0.0, 3600.0, False),
+    "REBANG_STEP_TIMEOUT_HOTSEARCH": (0.0, 3600.0, False),
+    "REBANG_STEP_TIMEOUT_BLOGGERS": (0.0, 3600.0, False),
+    "REBANG_STEP_TIMEOUT_INGEST": (0.0, 3600.0, False),
+    "REBANG_STEP_TIMEOUT_BRIEF": (0.0, 3600.0, False),
+    "REBANG_STEP_TIMEOUT_BUILD": (0.0, 3600.0, False),
+    "REBANG_KILL_GRACE_SECONDS": (0.0, 30.0, True),
+}
+vals = {}
+for pair in sys.argv[2:-1]:
     name, raw = pair.split("=", 1)
+    lo, hi, allow_zero = bounds[name]
     try:
         val = float(raw)
     except ValueError:
         sys.exit(f"invalid timeout {name}={raw!r}: must be a number")
-    allow_zero = name == "REBANG_KILL_GRACE_SECONDS"
-    if not math.isfinite(val) or (val < 0 if allow_zero else val <= 0):
-        op = ">= 0" if allow_zero else "> 0"
-        sys.exit(f"invalid timeout {name}={raw!r}: must be {op}")
-    if name == "REBANG_REFRESH_TOTAL_TIMEOUT":
-        total = val
+    too_low = val < lo if allow_zero else val <= lo
+    if not math.isfinite(val) or too_low or val > hi:
+        op = ">=" if allow_zero else ">"
+        sys.exit(f"invalid timeout {name}={raw!r}: must be {op} {lo:g} and <= {hi:g}")
+    vals[name] = val
+total = vals["REBANG_REFRESH_TOTAL_TIMEOUT"]
+raw_reserve = sys.argv[-1].split("=", 1)[1]
+if raw_reserve == "":
+    reserve = min(120.0, vals["REBANG_STEP_TIMEOUT_BUILD"], total * 0.25)
+else:
+    try:
+        reserve = float(raw_reserve)
+    except ValueError:
+        sys.exit(f"invalid timeout REBANG_BUILD_RESERVE_SECONDS={raw_reserve!r}: must be a number")
+    if not math.isfinite(reserve) or reserve < 0.0 or reserve > 1800.0 or (reserve >= total and reserve > 0.0):
+        sys.exit(f"invalid timeout REBANG_BUILD_RESERVE_SECONDS={raw_reserve!r}: must be >= 0, <= 1800 and < total")
+probe_elapsed = max(0.0, float(sys.argv[1]))
 now = time.clock_gettime(time.CLOCK_MONOTONIC) if hasattr(time, "clock_gettime") else time.time()
-sys.stdout.write(f"{now + total:.6f}")
+refresh_deadline = now + max(0.0, total - probe_elapsed)
+pre_build_deadline = refresh_deadline - reserve
+sys.stdout.write(f"{refresh_deadline:.6f} {pre_build_deadline:.6f}")
 ' \
+    "$probe_elapsed" \
     "REBANG_REFRESH_TOTAL_TIMEOUT=$REFRESH_TOTAL_TIMEOUT" \
     "REBANG_STEP_TIMEOUT_TGMETA=$STEP_TIMEOUT_TGMETA" \
     "REBANG_STEP_TIMEOUT_HOTSEARCH=$STEP_TIMEOUT_HOTSEARCH" \
@@ -78,36 +131,66 @@ sys.stdout.write(f"{now + total:.6f}")
     "REBANG_STEP_TIMEOUT_INGEST=$STEP_TIMEOUT_INGEST" \
     "REBANG_STEP_TIMEOUT_BRIEF=$STEP_TIMEOUT_BRIEF" \
     "REBANG_STEP_TIMEOUT_BUILD=$STEP_TIMEOUT_BUILD" \
-    "REBANG_KILL_GRACE_SECONDS=$KILL_GRACE")
+    "REBANG_KILL_GRACE_SECONDS=$KILL_GRACE" \
+    "REBANG_BUILD_RESERVE_SECONDS=$BUILD_RESERVE")
+REFRESH_DEADLINE=${BUDGET_LINE%% *}
+PRE_BUILD_DEADLINE=${BUDGET_LINE#* }
 log=var/rebang/logs/refresh-$(date +%Y%m%dT%H%M%S).log
 status=var/rebang/logs/last-refresh.json
 failed=''
-run_with_timeout() {  # run_with_timeout <步骤名> <步超时秒> <命令…>：跨平台硬超时并回收整个子进程组
-    r_name=$1; r_timeout=$2; shift 2
+SUPERVISOR_PID=''
+handle_shell_signal() {
+    sig=$1
+    trap '' TERM INT HUP
+    if [ -n "$SUPERVISOR_PID" ]; then
+        kill -TERM "$SUPERVISOR_PID" 2>/dev/null || true
+        wait "$SUPERVISOR_PID" 2>/dev/null || true
+    fi
+    exit $((128 + sig))
+}
+trap 'handle_shell_signal 15' TERM
+trap 'handle_shell_signal 2' INT
+trap 'handle_shell_signal 1' HUP
+run_with_timeout() {  # run_with_timeout <步骤名> <步超时秒> <截止单调时钟> <命令…>：跨平台硬超时并回收整个子进程组
+    r_name=$1; r_timeout=$2; r_deadline=$3; shift 3
+    trap 'handle_shell_signal 15' TERM
+    trap 'handle_shell_signal 2' INT
+    trap 'handle_shell_signal 1' HUP
     "$TIMEOUT_PY" -c '
 import os, signal, subprocess, sys, time
+
+class _Signaled(BaseException):
+    def __init__(self, signum):
+        self.signum = signum
 
 def now_mono():
     return time.clock_gettime(time.CLOCK_MONOTONIC) if hasattr(time, "clock_gettime") else time.time()
 
-def kill_group(proc, wait_grace):
+def kill_group(proc, wait_grace, state):
     pgid = proc.pid
     try:
         os.killpg(pgid, signal.SIGTERM)
     except (ProcessLookupError, PermissionError):
         pass
-    end = time.monotonic() + max(0.0, wait_grace)
-    if proc.poll() is None:
-        try:
-            proc.wait(timeout=max(0.0, end - time.monotonic()))
-        except subprocess.TimeoutExpired:
-            pass
-    while time.monotonic() < end:
-        try:
-            os.killpg(pgid, 0)
-        except (ProcessLookupError, PermissionError):
+    urgent_cap = min(0.5, max(0.0, wait_grace))
+    end = time.monotonic() + (urgent_cap if state["urgent"] else max(0.0, wait_grace))
+    while True:
+        if state["urgent"]:
+            end = min(end, time.monotonic() + urgent_cap)
+        now = time.monotonic()
+        if now >= end:
             break
-        time.sleep(min(0.05, max(0.0, end - time.monotonic())))
+        if proc.poll() is None:
+            try:
+                proc.wait(timeout=min(0.05, max(0.0, end - now)))
+            except subprocess.TimeoutExpired:
+                pass
+        if proc.poll() is not None:
+            try:
+                os.killpg(pgid, 0)
+            except (ProcessLookupError, PermissionError):
+                return False
+            time.sleep(min(0.05, max(0.0, end - time.monotonic())))
     still_alive = proc.poll() is None
     if not still_alive:
         try:
@@ -125,6 +208,13 @@ def kill_group(proc, wait_grace):
                 proc.wait(timeout=5)
             except subprocess.TimeoutExpired:
                 pass
+        kill_end = time.monotonic() + 2.0
+        while time.monotonic() < kill_end:
+            try:
+                os.killpg(pgid, 0)
+            except (ProcessLookupError, PermissionError):
+                break
+            time.sleep(0.02)
         return True
     return False
 
@@ -139,21 +229,21 @@ def main():
         sys.stderr.write(f"TIMEOUT {step_name}: total refresh budget exhausted before start\n")
         sys.exit(124)
     effective = min(step_timeout, remaining)
-    state = {"proc": None}
+    state = {"signal": None, "urgent": False, "waiting": False}
 
-    def forward_signal(signum, _frame):
-        for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
-            signal.signal(sig, signal.SIG_IGN)
-        if state["proc"] is not None:
-            kill_group(state["proc"], min(grace, 1.5))
-        sys.exit(128 + signum)
+    def on_signal(signum, _frame):
+        if state["signal"] is None:
+            state["signal"] = signum
+        state["urgent"] = True
+        if state["waiting"]:
+            state["waiting"] = False
+            raise _Signaled(signum)
 
     for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
-        signal.signal(sig, forward_signal)
+        signal.signal(sig, on_signal)
 
     try:
         proc = subprocess.Popen(cmd, start_new_session=True)
-        state["proc"] = proc
     except FileNotFoundError as exc:
         sys.stderr.write(f"{cmd[0]}: {exc.strerror or exc}\n")
         sys.exit(127)
@@ -161,37 +251,56 @@ def main():
         sys.stderr.write(f"{cmd[0]}: {exc.strerror or exc}\n")
         sys.exit(126)
 
+    if state["signal"] is not None:
+        kill_group(proc, grace, state)
+        sys.exit(128 + state["signal"])
+
     try:
+        state["waiting"] = True
         rc = proc.wait(timeout=effective)
+        state["waiting"] = False
+    except _Signaled as exc:
+        state["waiting"] = False
+        kill_group(proc, grace, state)
+        sys.exit(128 + exc.signum)
     except subprocess.TimeoutExpired:
-        for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
-            signal.signal(sig, signal.SIG_IGN)
-        escalated = kill_group(proc, grace)
+        state["waiting"] = False
+        escalated = kill_group(proc, grace, state)
         mode = "SIGTERM+SIGKILL" if escalated else "SIGTERM"
         reason = "total refresh budget" if remaining < step_timeout else f"step timeout {step_timeout:g}s"
         sys.stderr.write(
             f"TIMEOUT {step_name}: exceeded {effective:g}s ({reason}); "
             f"terminated process group {proc.pid} via {mode}\n"
         )
+        if state["signal"] is not None:
+            sys.exit(128 + state["signal"])
         sys.exit(124)
 
+    if state["signal"] is not None:
+        sys.exit(128 + state["signal"])
     sys.exit(128 + (-rc) if rc < 0 else rc)
 
 main()
-' "$r_name" "$r_timeout" "$REFRESH_DEADLINE" "$KILL_GRACE" "$@"
+' "$r_name" "$r_timeout" "$r_deadline" "$KILL_GRACE" "$@" &
+    SUPERVISOR_PID=$!
+    r_rc=0
+    wait "$SUPERVISOR_PID" || r_rc=$?
+    SUPERVISOR_PID=''
+    return "$r_rc"
 }
-step() {  # step <名字> <超时秒> <命令…>：失败或超时只记下，不中断
-    name=$1; timeout_s=$2; shift 2
+step() {  # step <名字> <超时秒> <截止单调时钟> <命令…>：失败或超时只记下，不中断
+    name=$1; timeout_s=$2; deadline_s=$3; shift 3
     CURRENT_STEP_NAME=$name
     CURRENT_STEP_TIMEOUT=$timeout_s
+    CURRENT_STEP_DEADLINE=$deadline_s
     printf '== %s %s\n' "$(date '+%F %T')" "$name" >> "$log"
     rc=0
     case "$1" in
-        bloggers|ingest|brief|build)
+        hotsearch|bloggers|ingest|brief|build)
             "$@" >> "$log" 2>&1 || rc=$?
             ;;
         *)
-            run_with_timeout "$name" "$timeout_s" "$@" >> "$log" 2>&1 || rc=$?
+            run_with_timeout "$name" "$timeout_s" "$deadline_s" "$@" >> "$log" 2>&1 || rc=$?
             ;;
     esac
     if [ "$rc" -eq 0 ]; then
@@ -205,17 +314,18 @@ step() {  # step <名字> <超时秒> <命令…>：失败或超时只记下，�
     fi
 }
 optional_step() {  # 可选降级步骤：失败/超时/缺配置只记日志，绝不写入 failed、绝不阻断 :05 发布
-    name=$1; timeout_s=$2; shift 2
+    name=$1; timeout_s=$2; deadline_s=$3; shift 3
     CURRENT_STEP_NAME=$name
     CURRENT_STEP_TIMEOUT=$timeout_s
+    CURRENT_STEP_DEADLINE=$deadline_s
     printf '== %s %s\n' "$(date '+%F %T')" "$name" >> "$log"
     rc=0
     case "$1" in
-        bloggers|ingest|brief|build)
+        hotsearch|bloggers|ingest|brief|build)
             "$@" >> "$log" 2>&1 || rc=$?
             ;;
         *)
-            run_with_timeout "$name" "$timeout_s" "$@" >> "$log" 2>&1 || rc=$?
+            run_with_timeout "$name" "$timeout_s" "$deadline_s" "$@" >> "$log" 2>&1 || rc=$?
             ;;
     esac
     if [ "$rc" -eq 0 ]; then
@@ -226,13 +336,28 @@ optional_step() {  # 可选降级步骤：失败/超时/缺配置只记日志，
         printf 'WARN %s (degraded, see %s)\n' "$name" "$log"
     fi
 }
+hotsearch() {
+    out=var/rebang/in/hotsearch.json
+    tmp="$out.tmp-$$"
+    rm -f "$tmp"
+    rc=0
+    run_with_timeout "$CURRENT_STEP_NAME" "$CURRENT_STEP_TIMEOUT" "$CURRENT_STEP_DEADLINE" \
+        "$PY" -m rebang.hotsearch --out "$tmp" --live --archive var/rebang/hotsearch-archive || rc=$?
+    if [ "$rc" -ne 0 ]; then
+        rm -f "$tmp"
+        return "$rc"
+    fi
+    if [ -f "$tmp" ]; then
+        mv -f "$tmp" "$out"
+    fi
+}
 ingest() {
     out=var/rebang/in/ingest.json
     rc=0
     if [ "$fetch" = 1 ]; then
-        run_with_timeout "$CURRENT_STEP_NAME" "$CURRENT_STEP_TIMEOUT" "$PY" -m rebang.ingest --db tg.db --media-root . --out "$out.tmp" || rc=$?
+        run_with_timeout "$CURRENT_STEP_NAME" "$CURRENT_STEP_TIMEOUT" "$CURRENT_STEP_DEADLINE" "$PY" -m rebang.ingest --db tg.db --media-root . --out "$out.tmp" || rc=$?
     else
-        run_with_timeout "$CURRENT_STEP_NAME" "$CURRENT_STEP_TIMEOUT" "$PY" -m rebang.ingest --db tg.db --media-root . --no-fetch --out "$out.tmp" || rc=$?
+        run_with_timeout "$CURRENT_STEP_NAME" "$CURRENT_STEP_TIMEOUT" "$CURRENT_STEP_DEADLINE" "$PY" -m rebang.ingest --db tg.db --media-root . --no-fetch --out "$out.tmp" || rc=$?
     fi
     if [ "$rc" -ne 0 ]; then
         rm -f "$out.tmp"
@@ -249,14 +374,14 @@ bloggers() {
     if [ -n "$weibo_cookie" ] && [ -f "$weibo_cookie" ]; then
         mkdir -p "$weibo_out"
     fi
-    run_with_timeout "$CURRENT_STEP_NAME" "$CURRENT_STEP_TIMEOUT" \
+    run_with_timeout "$CURRENT_STEP_NAME" "$CURRENT_STEP_TIMEOUT" "$CURRENT_STEP_DEADLINE" \
         "$PY" -m rebang.bloggers --out var/rebang/in/bloggers.json --platform "$platforms" \
         --weibo-cookie-file "$weibo_cookie" --weibo-output "$weibo_out" --translate-engine cache
 }
 brief() {
     # 与本机翻译任务读同一个 key 文件、用同一套私有文件校验；key 与可选网关配置只进简报进程的环境，不进参数、日志和其他步骤。
     # 文件缺失、为空或不合规时保持原环境（发布器里没有 key），由 rebang.brief 记 api_key_missing 或保留 DeepSeek。
-    brief_key=$(run_with_timeout brief-key 30 "$PY" -c '
+    brief_key=$(run_with_timeout brief-key 30 "$CURRENT_STEP_DEADLINE" "$PY" -c '
 import sys
 from rebang.private_file import PrivateFileError, read_private
 try:
@@ -267,7 +392,7 @@ except PrivateFileError as exc:
     gw_url='' gw_token='' gw_tr_model='' gw_br_model=''
     gw_file="${HOME:-}/.config/rebang/ai-gateway.env"
     if [ -e "$gw_file" ] || [ -L "$gw_file" ]; then
-        gw_lines=$(run_with_timeout brief-gw 30 "$PY" -c '
+        gw_lines=$(run_with_timeout brief-gw 30 "$CURRENT_STEP_DEADLINE" "$PY" -c '
 import sys
 from rebang.private_file import PrivateFileError, read_private
 keys = (
@@ -313,7 +438,7 @@ EOF
         export REBANG_AI_GATEWAY_TOKEN=${gw_token:-${REBANG_AI_GATEWAY_TOKEN-}}
         export REBANG_AI_GATEWAY_TRANSLATE_MODEL=${gw_tr_model:-${REBANG_AI_GATEWAY_TRANSLATE_MODEL-}}
         export REBANG_AI_GATEWAY_BRIEF_MODEL=${gw_br_model:-${REBANG_AI_GATEWAY_BRIEF_MODEL-}}
-        run_with_timeout "$CURRENT_STEP_NAME" "$CURRENT_STEP_TIMEOUT" \
+        run_with_timeout "$CURRENT_STEP_NAME" "$CURRENT_STEP_TIMEOUT" "$CURRENT_STEP_DEADLINE" \
             "$PY" -m rebang.brief --in var/rebang/in --archive-dir var/rebang/brief-archive \
             --state-dir var/rebang/brief-state --log var/rebang/logs/brief.jsonl
     )
@@ -323,7 +448,7 @@ build() {
     rm -rf "$tmp"
     rc=0
     # step 在 || 里调用本函数，set -e 不生效：每步失败都要显式返回，不能轮换 site-v11
-    run_with_timeout "$CURRENT_STEP_NAME" "$CURRENT_STEP_TIMEOUT" \
+    run_with_timeout "$CURRENT_STEP_NAME" "$CURRENT_STEP_TIMEOUT" "$CURRENT_STEP_DEADLINE" \
         "$PY" -m rebang.site --in var/rebang/in --out "$tmp" --hot-archive var/rebang/hotsearch-archive --public-base "$BASE" --brief-archive var/rebang/brief-archive || rc=$?
     if [ "$rc" -ne 0 ]; then
         rm -rf "$tmp"
@@ -338,15 +463,15 @@ build() {
 }
 start=$(date '+%F %T %z')
 if [ "$fetch" = 1 ]; then
-    step tgmeta "$STEP_TIMEOUT_TGMETA" "$PY" -m rebang.tgmeta
-    step hotsearch "$STEP_TIMEOUT_HOTSEARCH" "$PY" -m rebang.hotsearch --out var/rebang/in/hotsearch.json --live --archive var/rebang/hotsearch-archive
-    step bloggers "$STEP_TIMEOUT_BLOGGERS" bloggers
+    step tgmeta "$STEP_TIMEOUT_TGMETA" "$PRE_BUILD_DEADLINE" "$PY" -m rebang.tgmeta
+    step hotsearch "$STEP_TIMEOUT_HOTSEARCH" "$PRE_BUILD_DEADLINE" hotsearch
+    step bloggers "$STEP_TIMEOUT_BLOGGERS" "$PRE_BUILD_DEADLINE" bloggers
 fi
-step ingest "$STEP_TIMEOUT_INGEST" ingest
+step ingest "$STEP_TIMEOUT_INGEST" "$PRE_BUILD_DEADLINE" ingest
 if [ "$fetch" = 1 ]; then
-    optional_step brief "$STEP_TIMEOUT_BRIEF" brief
+    optional_step brief "$STEP_TIMEOUT_BRIEF" "$PRE_BUILD_DEADLINE" brief
 fi
-step build "$STEP_TIMEOUT_BUILD" build
+step build "$STEP_TIMEOUT_BUILD" "$REFRESH_DEADLINE" build
 printf '{"start": "%s", "end": "%s", "failed": "%s", "log": "%s"}\n' "$start" "$(date '+%F %T %z')" "${failed# }" "$log" > "$status"
 find var/rebang/logs -name 'refresh-*.log' -mtime +7 -delete 2>/dev/null || true
 [ -z "$failed" ]

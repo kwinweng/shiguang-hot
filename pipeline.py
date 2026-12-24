@@ -4,6 +4,8 @@
 NO_FETCH=1 跳过 Telegram 抓取（只读 tg.db）；生产站点使用 SITE_MODE=public。
 """
 import os
+import signal
+import sys
 from contextlib import nullcontext
 from datetime import datetime
 from pathlib import Path
@@ -15,6 +17,14 @@ from shiguang.enrich.clean import clean, headline
 from shiguang.enrich.topics import classify
 from shiguang.enrich.hot import hot_stream
 from shiguang.site.build import build
+
+
+class ShutdownRequested(BaseException):
+    """Raised on SIGTERM/SIGHUP so tg.db transactions close cleanly without leaving a journal."""
+
+    def __init__(self, signum):
+        super().__init__(f'terminated by signal {signum}')
+        self.signum = signum
 
 
 def collect(cfg, now):
@@ -52,6 +62,13 @@ def collect(cfg, now):
                                  cat=classify(t, cfg['topics'], title), day=ts[:10], url=f'https://t.me/{ch}/{i}'))
             ids = {s['id'] for s in feeds}
             return rows, [e for e in web.entries(db) if e['source'] in ids]
+        except BaseException:
+            if fetch:
+                try:
+                    db.rollback()
+                except Exception:
+                    pass
+            raise
         finally:
             db.close()
 
@@ -80,12 +97,30 @@ def sample_rows(cfg, now):
 
 
 def main(now=None):
-    now = now or datetime.now(BEIJING)
-    cfg = config()
-    rows, entries = collect(cfg, now)
-    active = [row for row in rows if row['ch'] not in RETIRED]
-    build(rows, hot_stream(active, now, cfg['hot']['keywords']), now, entries)
+    handled = (signal.SIGTERM, signal.SIGHUP)
+    previous = {sig: signal.getsignal(sig) for sig in handled}
+
+    def handle_shutdown(signum, _frame):
+        for sig in handled:
+            signal.signal(sig, signal.SIG_IGN)
+        raise ShutdownRequested(signum)
+
+    for sig in handled:
+        signal.signal(sig, handle_shutdown)
+    try:
+        now = now or datetime.now(BEIJING)
+        cfg = config()
+        rows, entries = collect(cfg, now)
+        active = [row for row in rows if row['ch'] not in RETIRED]
+        build(rows, hot_stream(active, now, cfg['hot']['keywords']), now, entries)
+    finally:
+        for sig, prev in previous.items():
+            signal.signal(sig, prev)
 
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except ShutdownRequested as exc:
+        print(f'pipeline interrupted: {exc}', file=sys.stderr)
+        sys.exit(128 + exc.signum)

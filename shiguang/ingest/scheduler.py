@@ -394,4 +394,22 @@ def run(db, sources, images_migrated=False, *, clock=None, first_page_only=False
             raise  # State corruption/persistence errors must block collection/publication.
         except (http.FetchFailure, ValueError, OSError) as error:
             batch.note(error)
+        except BaseException:
+            # Graceful termination (e.g. SIGTERM/SIGINT): discard uncommitted partial page writes,
+            # preserve already-committed pages + gaps, mark the batch interrupted, and close the tx.
+            try:
+                db.rollback()
+                finished = stamp(clock())
+                db.execute(
+                    "update source_fetch_batch set status='interrupted',finished_at=? where attempt_id=? and status='running'",
+                    (finished, batch.attempt),
+                )
+                db.execute(
+                    "update source_fetch_state set status='interrupted',error_code='interrupted' where source_id=? and status='running'",
+                    (batch.source_id,),
+                )
+                db.commit()
+            except sqlite3.Error:
+                pass
+            raise
         report(source, batch.finish(clock()))

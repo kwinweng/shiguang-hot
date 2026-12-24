@@ -4,6 +4,7 @@ The code stays at --code-sha. Remote main may move on by normal merges (fast-for
 gh-pages and tg.db untouched); the next data commit is then built on the new main with
 the same pinned code. Anything else stops with HALT. Switching code is a manual step."""
 import argparse
+import contextlib
 import fcntl
 import hashlib
 import importlib.util
@@ -31,14 +32,19 @@ GIT_LOCAL_TIMEOUT = 120
 GIT_REMOTE_TIMEOUT = 180
 CURL_TIMEOUT = 60
 PIPELINE_TIMEOUT = 900
-REFRESH_TIMEOUT = 1920
+PIPELINE_KILL_GRACE = 15
+REFRESH_TIMEOUT = 2520
 BUILD_TIMEOUT = 300
 PUSH_TIMEOUT = 900
-KILL_GRACE = 5
+KILL_GRACE = 10
+TERMINATE_KILL_GRACE = 5
 SKIPPED = 75  # EX_TEMPFAIL: nothing published, nothing stopped, the next round retries
 SHA = re.compile(r'[0-9a-f]{40}')
 # `git push --porcelain` summaries that mean the push was refused before any ref moved.
 LEASE_REJECTED, ATOMIC_REJECTED = '[rejected] (stale info)', '[rejected] (atomic push failed)'
+_HANDLED_SIGNALS = (signal.SIGTERM, signal.SIGHUP)
+_defer_depth = 0
+_deferred_signal = None
 
 
 class Skipped(Exception):
@@ -46,11 +52,34 @@ class Skipped(Exception):
 
 
 class Terminated(BaseException):
-    """Raised on SIGTERM so active child process groups are terminated before releasing locks."""
+    """Raised on SIGTERM/SIGHUP so active child process groups are terminated before releasing locks."""
 
     def __init__(self, signum):
         super().__init__(f'terminated by signal {signum}')
         self.signum = signum
+
+
+@contextlib.contextmanager
+def _defer_termination():
+    """Defer SIGTERM/SIGHUP across Popen handoff and process-group teardown so cleanup cannot be aborted."""
+    global _defer_depth
+    _defer_depth += 1
+    try:
+        yield
+    finally:
+        _defer_depth -= 1
+
+
+def _join_bytes(head, tail):
+    if head is None:
+        return tail
+    if tail is None:
+        return head
+    if isinstance(head, str) or isinstance(tail, str):
+        first = head.decode(errors='replace') if isinstance(head, bytes) else head
+        second = tail.decode(errors='replace') if isinstance(tail, bytes) else tail
+        return first + second
+    return head + tail
 
 
 def _terminate_process_group(proc, grace):
@@ -61,17 +90,18 @@ def _terminate_process_group(proc, grace):
     except (ProcessLookupError, PermissionError):
         pass
     deadline = time.monotonic() + max(0.0, grace)
-    if proc.poll() is None:
-        try:
-            proc.wait(timeout=max(0.0, deadline - time.monotonic()))
-        except subprocess.TimeoutExpired:
-            pass
     while time.monotonic() < deadline:
-        try:
-            os.killpg(pgid, 0)
-        except (ProcessLookupError, PermissionError):
-            break
-        time.sleep(min(0.05, max(0.0, deadline - time.monotonic())))
+        if proc.poll() is None:
+            try:
+                proc.wait(timeout=min(0.05, max(0.0, deadline - time.monotonic())))
+            except subprocess.TimeoutExpired:
+                pass
+        if proc.poll() is not None:
+            try:
+                os.killpg(pgid, 0)
+            except (ProcessLookupError, PermissionError):
+                break
+            time.sleep(min(0.05, max(0.0, deadline - time.monotonic())))
     still_alive = proc.poll() is None
     if not still_alive:
         try:
@@ -89,36 +119,65 @@ def _terminate_process_group(proc, grace):
                 proc.wait(timeout=5)
             except subprocess.TimeoutExpired:
                 pass
+        # Briefly wait for reparented grandchildren in pgid to finish dying after SIGKILL.
+        kill_deadline = time.monotonic() + 2.0
+        while time.monotonic() < kill_deadline:
+            try:
+                os.killpg(pgid, 0)
+            except (ProcessLookupError, PermissionError):
+                break
+            time.sleep(0.02)
 
 
-def run_process(args, *, cwd, env, pass_fds=(), input=None, stdout=None, stderr=None, timeout=None, check=False):
+def run_process(args, *, cwd, env, pass_fds=(), input=None, stdout=None, stderr=None,
+                timeout=None, kill_grace=None, check=False):
     """Run args in its own session with a hard timeout and full process-group cleanup."""
-    proc = subprocess.Popen(
-        args,
-        cwd=cwd,
-        env=env,
-        pass_fds=pass_fds,
-        stdin=subprocess.PIPE if input is not None else None,
-        stdout=stdout,
-        stderr=stderr,
-        start_new_session=True,
-    )
+    global _deferred_signal
+    grace = KILL_GRACE if kill_grace is None else kill_grace
+    with _defer_termination():
+        proc = subprocess.Popen(
+            args,
+            cwd=cwd,
+            env=env,
+            pass_fds=pass_fds,
+            stdin=subprocess.PIPE if input is not None else None,
+            stdout=stdout,
+            stderr=stderr,
+            start_new_session=True,
+        )
+        if _deferred_signal is not None:
+            sig = _deferred_signal
+            _deferred_signal = None
+            _terminate_process_group(proc, min(grace, TERMINATE_KILL_GRACE))
+            try:
+                proc.communicate(timeout=5)
+            except subprocess.TimeoutExpired:
+                pass
+            raise Terminated(sig)
     try:
         out, err = proc.communicate(input=input, timeout=timeout)
-    except subprocess.TimeoutExpired:
-        _terminate_process_group(proc, KILL_GRACE)
-        try:
-            out, err = proc.communicate(timeout=5)
-        except subprocess.TimeoutExpired:
-            out, err = None, None
+    except subprocess.TimeoutExpired as exc:
+        with _defer_termination():
+            _terminate_process_group(proc, grace)
+            try:
+                tail_out, tail_err = proc.communicate(timeout=5)
+            except subprocess.TimeoutExpired:
+                tail_out, tail_err = None, None
+        out = _join_bytes(exc.output, tail_out)
+        err = _join_bytes(exc.stderr, tail_err)
         raise subprocess.TimeoutExpired(args, timeout, output=out, stderr=err) from None
     except BaseException:
-        _terminate_process_group(proc, min(KILL_GRACE, 3.0))
-        try:
-            proc.communicate(timeout=5)
-        except subprocess.TimeoutExpired:
-            pass
+        with _defer_termination():
+            _terminate_process_group(proc, min(grace, TERMINATE_KILL_GRACE))
+            try:
+                proc.communicate(timeout=5)
+            except subprocess.TimeoutExpired:
+                pass
         raise
+    if _deferred_signal is not None:
+        sig = _deferred_signal
+        _deferred_signal = None
+        raise Terminated(sig)
     if check and proc.returncode:
         raise subprocess.CalledProcessError(proc.returncode, args, output=out, stderr=err)
     return subprocess.CompletedProcess(args, proc.returncode, out, err)
@@ -214,9 +273,9 @@ def run_cycle(code_sha, state, lock):
     # Until collection starts, the collectors' credential variables are explicitly disabled ('').
     env.update({key: '' for key, _, _ in CREDENTIALS})
 
-    def run(*args, capture=False, stdout=None, input=None, extra_env=None, timeout=GIT_LOCAL_TIMEOUT):
+    def run(*args, capture=False, stdout=None, input=None, extra_env=None, timeout=GIT_LOCAL_TIMEOUT, kill_grace=None):
         result = run_process(args, cwd=ROOT, env=dict(env, **(extra_env or {})), check=True,
-                             pass_fds=(lock,), input=input, timeout=timeout,
+                             pass_fds=(lock,), input=input, timeout=timeout, kill_grace=kill_grace,
                              stdout=subprocess.PIPE if capture else stdout)
         return result.stdout
 
@@ -267,10 +326,17 @@ def run_cycle(code_sha, state, lock):
     def fetch():
         # Snapshots are private scratch refs; force them so a rewritten main reaches the checks below.
         # stderr is kept (in the C locale) so a missing remote branch can be told from a network error.
-        fetched = run_process(['git', 'fetch', '--no-tags', '--refmap=', 'origin',
-                               *(f'+{source}:{dest}' for source, dest in zip(REFS, SNAPSHOTS))],
-                              cwd=ROOT, env=dict(env, LC_ALL='C'), pass_fds=(lock,),
-                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=GIT_REMOTE_TIMEOUT)
+        try:
+            fetched = run_process(['git', 'fetch', '--no-tags', '--refmap=', 'origin',
+                                   *(f'+{source}:{dest}' for source, dest in zip(REFS, SNAPSHOTS))],
+                                  cwd=ROOT, env=dict(env, LC_ALL='C'), pass_fds=(lock,),
+                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=GIT_REMOTE_TIMEOUT)
+        except subprocess.TimeoutExpired as exc:
+            if exc.stderr:
+                stderr_text = exc.stderr.decode(errors='replace') if isinstance(exc.stderr, bytes) else exc.stderr
+                sys.stderr.write(stderr_text)
+                sys.stderr.flush()
+            raise
         sys.stderr.write(fetched.stderr.decode(errors='replace'))
         sys.stderr.flush()
         if fetched.returncode:
@@ -326,37 +392,48 @@ def run_cycle(code_sha, state, lock):
             invalid = [value for value in recorded.values() if not is_commit(value)]
             if invalid:
                 raise ValueError(f'not a usable local commit: {invalid}')
+        except subprocess.TimeoutExpired:
+            raise
         except (OSError, ValueError, subprocess.SubprocessError) as error:
             halt_now(f'local checkpoint {record} is unreadable ({error}); preserved for inspection')
 
     try:
         observed = fetch()
-    except subprocess.CalledProcessError as error:
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
         # Conservative: only "the remote cannot be reached at all, and nothing odd was seen" retries
-        # without HALT. A missing branch reported by fetch stops at once; a later re-read never
-        # overrides it. A reachable remote after a failed fetch also stops, whatever it shows.
-        if "couldn't find remote ref" in (error.stderr or b'').decode(errors='replace'):
+        # without HALT. A missing branch reported by fetch stops at once (even if fetch later timed out);
+        # a later re-read never overrides it. A reachable remote after a failed/timed-out fetch also stops.
+        stderr_raw = error.stderr or b''
+        stderr_text = stderr_raw.decode(errors='replace') if isinstance(stderr_raw, bytes) else stderr_raw
+        if "couldn't find remote ref" in stderr_text:
             halt_now("remote lacks a branch (fetch: couldn't find remote ref); "
                      'reconcile the remote branches before resuming')
-        listed = run_process(['git', 'ls-remote', '--refs', 'origin', *REFS], cwd=ROOT,
-                             env=dict(env, LC_ALL='C'), pass_fds=(lock,), stdout=subprocess.PIPE,
-                             timeout=GIT_REMOTE_TIMEOUT)
+        reason = (f'fetch timed out after {error.timeout}s'
+                  if isinstance(error, subprocess.TimeoutExpired)
+                  else f'fetch exit {error.returncode}')
+        try:
+            listed = run_process(['git', 'ls-remote', '--refs', 'origin', *REFS], cwd=ROOT,
+                                 env=dict(env, LC_ALL='C'), pass_fds=(lock,), stdout=subprocess.PIPE,
+                                 timeout=GIT_REMOTE_TIMEOUT)
+        except subprocess.TimeoutExpired as list_error:
+            raise RuntimeError(f'remote unreachable ({reason}, ls-remote timed out after '
+                               f'{list_error.timeout}s); no HALT, the next round retries') from None
         if listed.returncode:
-            raise RuntimeError(f'remote unreachable (fetch exit {error.returncode}, ls-remote exit '
+            raise RuntimeError(f'remote unreachable ({reason}, ls-remote exit '
                                f'{listed.returncode}); no HALT, the next round retries') from None
         advertised = {}
         for line in listed.stdout.decode(errors='replace').splitlines():
             fields = line.split('\t')
             if len(fields) != 2 or not SHA.fullmatch(fields[0]) or fields[1] not in REFS or fields[1] in advertised:
-                halt_now(f'unexpected ls-remote line {line!r} after a failed fetch')
+                halt_now(f'unexpected ls-remote line {line!r} after {reason}')
             advertised[fields[1]] = fields[0]
         missing = [ref for ref in REFS if ref not in advertised]
         if missing:
             halt_now(f'remote is reachable but lacks {missing}; reconcile the remote branches before resuming')
         if recorded is not None and advertised[REFS[1]] != recorded[REFS[1]]:
             halt_now(f'gh-pages on the remote ({advertised[REFS[1]]}) differs from the checkpoint '
-                     f'({recorded[REFS[1]]}) after a failed fetch')
-        halt_now(f'fetch failed (exit {error.returncode}) although the remote is reachable '
+                     f'({recorded[REFS[1]]}) after {reason}')
+        halt_now(f'fetch failed ({reason}) although the remote is reachable '
                  f'(advertised={advertised}); cause unknown, reconcile before resuming')
     main_parent, pages_parent = observed
 
@@ -420,9 +497,12 @@ def run_cycle(code_sha, state, lock):
         env.update(credentials)
         # Local preflight only: the collectors re-check when they open, and the site shows what was read.
         print(f'source_credentials={",".join(enabled) or "none"}', flush=True)
-        run(sys.executable, 'pipeline.py', timeout=PIPELINE_TIMEOUT)
+        run(sys.executable, 'pipeline.py', timeout=PIPELINE_TIMEOUT, kill_grace=PIPELINE_KILL_GRACE)
         meta = ROOT / 'site-v11/data/meta.json'
         previous = meta.stat() if meta.is_file() else None
+        # Keep inner step kill grace strictly below outer teardown grace to prevent orphan leaves.
+        inner_grace = min(3.0, max(0.1, min(KILL_GRACE, TERMINATE_KILL_GRACE) / 3.0))
+        refresh_env['REBANG_KILL_GRACE_SECONDS'] = f'{inner_grace:g}'
         # Synthetic file remotes get neither the production inbox nor a verified baseline.
         run('sh', 'tools/rebang_refresh.sh', '--no-publish', extra_env=refresh_env, timeout=REFRESH_TIMEOUT)
         if previous and os.path.samestat(previous, meta.stat()):
@@ -531,18 +611,25 @@ def run_cycle(code_sha, state, lock):
 
 
 def main():
+    global _defer_depth, _deferred_signal
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--code-sha', required=True, help='full commit hash of this detached checkout')
     args = parser.parse_args()
-    handled_signals = (signal.SIGTERM, signal.SIGHUP)
-    previous_handlers = {sig: signal.getsignal(sig) for sig in handled_signals}
+    previous_handlers = {sig: signal.getsignal(sig) for sig in _HANDLED_SIGNALS}
+    _defer_depth = 0
+    _deferred_signal = None
 
     def handle_termination(signum, _frame):
-        for sig in handled_signals:
+        global _deferred_signal
+        if _defer_depth > 0:
+            if _deferred_signal is None:
+                _deferred_signal = signum
+            return
+        for sig in _HANDLED_SIGNALS:
             signal.signal(sig, signal.SIG_IGN)
         raise Terminated(signum)
 
-    for sig in handled_signals:
+    for sig in _HANDLED_SIGNALS:
         signal.signal(sig, handle_termination)
     try:
         # In a dedicated clone these files outlive temporary archives and worktrees.
@@ -566,6 +653,8 @@ def main():
         print(f'Mac publish failed: {error}', file=sys.stderr)
         return 1
     finally:
+        _defer_depth = 0
+        _deferred_signal = None
         for sig, prev in previous_handlers.items():
             signal.signal(sig, prev)
     return 0

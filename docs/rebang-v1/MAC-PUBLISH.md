@@ -254,14 +254,14 @@ ls "$BASE/checkout/.git/mac-publish/HALT" 2>/dev/null || echo NO_HALT
 
 ## 发布进程长时间卡死只读诊断与安全恢复
 
-发布链路自带超时护栏：`tools/rebang_refresh.sh` 为各采集/建站步骤（`tgmeta` 480s、`hotsearch` 120s、`bloggers` 900s、`ingest` 300s、可选 `brief` 300s、`build` 300s）与整轮刷新（1800s）提供跨平台进程组硬超时（`SIGTERM` → `SIGKILL` 兜底），`tools/mac_publish.py` 也对 `git`、`curl`、`pipeline.py`（900s）、`rebang_refresh.sh`（1920s）、构建打包（300s）及 `git push`（900s）设了阶段上限与进程组回收。若仍出现远超正常耗时（> 30 分钟）的占锁卡死，按以下顺序处理；**严禁跳过弹窗排查先盲杀，严禁直接 `kill -9`（可能打断 SQLite 写入留下 sidefiles 或脏库）**。
+发布链路自带超时护栏：`tools/rebang_refresh.sh` 为各采集/建站步骤（`tgmeta` 720s、`hotsearch` 120s、`bloggers` 1080s、`ingest` 360s、可选 `brief` 300s、`build` 300s 且硬预留 120s 收尾预算）与整轮刷新（2400s）提供跨平台进程组硬超时（`SIGTERM` → `SIGKILL` 兜底），`tools/mac_publish.py` 也对 `git`（本地 120s / 远端 180s）、`curl`（60s）、`pipeline.py`（900s，15s 优雅落盘宽限）、`rebang_refresh.sh`（2520s）、构建打包（300s）及 `git push`（900s）设了阶段上限与进程组回收。若仍出现远超正常耗时（> 40 分钟）的占锁卡死，按以下顺序处理；**严禁跳过弹窗排查先盲杀，严禁直接 `kill -9`（可能打断 SQLite 写入留下 sidefiles 或脏库）**。
 
-**1. 只读诊断（先查进程推进与 macOS `tccd` 外置盘弹窗）**
+**1. 只读诊断（先查唯一顶层发布进程与 macOS `tccd` 外置盘弹窗）**
 
 ```sh
 BASE=/Users/kwin/projects/shiguang-news-publish
 launchctl print system/local.shiguang.news-publish | grep -E '^\t(state|pid|active count|last exit code) ='
-ps -axo pid,ppid,pgid,stat,%cpu,time,etime,command | grep -E 'mac_publish|rebang_refresh|rebang\.|UserNotificationCenter'
+ps -axo pid,ppid,pgid,stat,%cpu,time,etime,command | grep -E 'mac_publish\.py|rebang_refresh\.sh|pipeline\.py|rebang\.|x-inbox-pull|UserNotificationCenter' | grep -v grep
 ls -lt "$BASE/checkout/var/rebang/logs"/refresh-*.log | head -3
 python3 - <<'PY'
 import os, signal, time
@@ -277,30 +277,52 @@ PY
 - 若外置盘只读探测超时，或桌面存在 `UserNotificationCenter` / `tccd` 可移动卷宗权限弹窗：**先由机主在桌面点掉并放行弹窗**，再持续观察 **60 秒**（每 15 秒对比进程累计 CPU `TIME`、活跃子命令与 `refresh-*.log` 尾部）。
 - **若 60 秒内进程自行恢复推进或自然退出释放锁：绝不发送任何信号**，等本轮自然结束即可。
 
-**2. 确认真挂死且获授权后安全清理**
+**2. 确认真挂死且获授权后安全清理（限定唯一顶层 PGID，严禁直接 `kill -9`）**
 
-- 仅当排除/处理弹窗后满 60 秒仍 `0.0%` CPU 且累计 `TIME` / 日志完全停滞，并在获得清理授权时，按进程组发送 `SIGTERM`（不要直接 `kill -9`）：
+- 仅当排除/处理弹窗后满 60 秒仍 `0.0%` CPU 且累计 `TIME` / 日志完全停滞，并在获得清理授权时，先核对 `launchctl` 报告的**唯一顶层 `mac_publish.py` PID** 且确认 `PID == PGID`：
 
   ```sh
-  kill -TERM -- -<PGID>
+  TOP_PID=$(launchctl print system/local.shiguang.news-publish | awk '/^\tpid = /{print $3}')
+  ps -p "$TOP_PID" -o pid,ppid,pgid,stat,time,etime,command
+  # 仅当输出唯一且为 mac_publish.py（PID == PGID）时，向该顶层进程组发 SIGTERM（自动级联清理内层会话）：
+  kill -TERM -- "-$TOP_PID"
   ```
 
-- 等待 10 秒，再次用 `ps` 确认 `<PGID>` 下全部进程已退出。若因不可中断状态或新弹窗导致无法退出，立即如实上报，**不要硬上 `kill -9`**。
+- 等待 10 秒，**跨全部进程组**核实所有发布/刷新/采集后代进程均已退出（因 `mac_publish.py` 与 `rebang_refresh.sh` 以 `start_new_session=True` 建独立会话，不能只看单一 PGID）：
 
-**3. 恢复后只读核验（不手动补跑）**
+  ```sh
+  ps -axo pid,ppid,pgid,stat,time,etime,command | grep -E 'mac_publish\.py|rebang_refresh\.sh|pipeline\.py|rebang\.(tgmeta|hotsearch|bloggers|ingest|brief|site)' | grep -v grep || echo NO_PUBLISHER_PROCS
+  ```
+
+- 若仍有进程因不可中断状态或新弹窗未能退出，立即如实上报，**不要硬上 `kill -9`**。
+
+**3. 恢复后只读核验（逐项显式校验、仅 `ENOENT` 放行，不手动补跑）**
 
 ```sh
 BASE=/Users/kwin/projects/shiguang-news-publish
 launchctl print system/local.shiguang.news-publish | grep -E '^\t(state|pid|last exit code) ='
 launchctl print system/local.shiguang.news-translate | grep -E '^\t(state|pid|last exit code) ='
-ls "$BASE/checkout/.git/mac-publish/HALT" 2>/dev/null || echo NO_HALT
 python3 - <<'PY'
-import fcntl, os
+import errno, fcntl, os, stat, sys
+
 base = '/Users/kwin/projects/shiguang-news-publish'
+co = f'{base}/checkout'
+
+def check_absent(path, label):
+    try:
+        os.lstat(path)
+    except OSError as exc:
+        if exc.errno == errno.ENOENT:
+            return True
+        sys.exit(f'CHECK_ERROR {label}: {path}: {exc}')
+    return False
+
+print('NO_HALT' if check_absent(f'{co}/.git/mac-publish/HALT', 'HALT') else f'HALT_EXISTS: {co}/.git/mac-publish/HALT')
+
 for name, path in (
     ('gate_lock', f'{base}/release-selection/lock'),
-    ('publish_lock', f'{base}/checkout/.git/mac-publish/lock'),
-    ('translate_lock', f'{base}/checkout/var/rebang/translate/.translate.lock'),
+    ('publish_lock', f'{co}/.git/mac-publish/lock'),
+    ('translate_lock', f'{co}/var/rebang/translate/.translate.lock'),
 ):
     fd = os.open(path, os.O_RDONLY)
     try:
@@ -311,12 +333,18 @@ for name, path in (
         print(f'{name}=HELD')
     finally:
         os.close(fd)
+
+db_info = os.lstat(f'{co}/tg.db')
+if not stat.S_ISREG(db_info.st_mode):
+    sys.exit(f'CHECK_ERROR tg.db is not a regular file: mode={oct(db_info.st_mode)}')
+print(f'TG_DB_STAT mode={stat.filemode(db_info.st_mode)} size={db_info.st_size} mtime={int(db_info.st_mtime)}')
+
+present = [s for s in ('-journal', '-wal', '-shm') if not check_absent(f'{co}/tg.db{s}', f'tg.db{s}')]
+print('NO_SQLITE_SIDEFILES' if not present else f'SQLITE_SIDEFILES_EXISTS: {present}')
 PY
-stat -f 'mode=%Sp size=%z mtime=%Sm %N' "$BASE/checkout/tg.db"
-ls "$BASE/checkout"/tg.db-journal "$BASE/checkout"/tg.db-wal "$BASE/checkout"/tg.db-shm 2>/dev/null || echo NO_SQLITE_SIDEFILES
 ```
 
-- 通过条件：`news-publish` 与 `news-translate` 均为 `not running`、`NO_HALT`、三把锁全 `FREE`（严禁删锁文件）、`tg.db` 仅 `stat` 完好且 `NO_SQLITE_SIDEFILES`、外置盘 5 秒只读探测 `TCCD_PROBE_OK`。若发现 `HALT` 或 SQLite sidefiles，立即保留现场上报，绝不自动删除 `HALT` 或触碰 `tg.db`。
+- 通过条件：跨组无残留进程（`NO_PUBLISHER_PROCS`）、`news-publish` 与 `news-translate` 均为 `not running`、`NO_HALT`、三把锁全 `FREE`（严禁删锁文件）、`TG_DB_STAT` 为常规文件且 `NO_SQLITE_SIDEFILES`、外置盘 5 秒只读探测 `TCCD_PROBE_OK`。若出现 `CHECK_ERROR`（含权限拒绝）、`HALT_EXISTS` 或 `SQLITE_SIDEFILES_EXISTS`，立即保留现场上报，绝不自动删除 `HALT` 或触碰 `tg.db`。
 - 核验通过后**不手动触发发布**，等待下一个 `:05` 自然轮次；若需换版，在 `:15–:35` 窗口按[手动换代码版本](#手动换代码版本)执行。
 
 ## 贴给 Mini 本机 T3 的切换指令（获批后才执行）

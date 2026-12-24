@@ -292,34 +292,72 @@ def fetch(db, channels, now, images_migrated, batch=None, *, first_page_only=Fal
         def read_page(url):
             return BeautifulSoup(get(url, batch=batch) if batch else get(url), 'html.parser')
 
+        active_gap = None
+
+        def set_active_gap(cursor):
+            nonlocal active_gap
+            if active_gap is not None and active_gap != cursor:
+                db.execute('delete from gap where ch=? and before=?', (c, active_gap))
+                active_gap = None
+            if cursor is not None and active_gap != cursor:
+                # Track only rows created by this run so pre-existing gaps are never deleted on completion.
+                cur = db.execute('insert or ignore into gap values(?,?,?,?)', (c, cursor, last, now.isoformat()))
+                if cur.rowcount:
+                    active_gap = cursor
+
         try:
             for _ in range(200):
                 s = read_page(f"https://t.me/s/{c}" + (f"?before={before}" if before else ""))
                 ms = s.select("div.tgme_widget_message[data-post]")
-                if not ms: err = "页面无消息/打不开" if n == 0 and before is None else None; break
+                if not ms:
+                    set_active_gap(None)
+                    err = "页面无消息/打不开" if n == 0 and before is None else None
+                    break
+                if not first_page_only and before is None:
+                    page_ids = [int(m["data-post"].split("/")[1]) for m in ms]
+                    if page_ids:
+                        # Persisted before store_page so mid-page image commits can never outrun gap state.
+                        set_active_gap(max(page_ids) + 1)
                 ids, stop = store_page(ms, last, floor, backfill, seen)
                 if batch:
                     batch.progress += 1
                     if batch.halted:
                         if ids and not stop:
-                            db.execute('insert or ignore into gap values(?,?,?,?)', (c, min(ids), last, now.isoformat()))
+                            set_active_gap(min(ids))
+                            active_gap = None
+                        else:
+                            set_active_gap(None)
                         raise batch.errors[-1]
-                if first_page_only or stop or not ids: break
+                if first_page_only or stop or not ids:
+                    set_active_gap(None)
+                    break
                 next_before = min(ids)
-                if before is not None and next_before >= before: break
+                if before is not None and next_before >= before:
+                    set_active_gap(None)
+                    break
                 before = next_before
+                # Commit current page + unclosed gap atomically before the next network wait,
+                # preventing both cross-page loss and an open SQLite journal across curl I/O.
+                set_active_gap(before)
+                db.commit()
             else:
                 err = "达到翻页上限，历史回填未完成"
                 if batch and before is not None:
-                    db.execute('insert or ignore into gap values(?,?,?,?)', (c, before, last, now.isoformat()))
+                    set_active_gap(before)
+                    active_gap = None
+                else:
+                    set_active_gap(None)
         except Exception as ex:
             if isinstance(ex, sqlite3.Error): raise
             if batch: batch.note(ex)
             err = (ex.code if isinstance(ex, http.FetchFailure) else 'invalid_content') if batch else (
                 "页面无消息/打不开" if before is None else (str(ex)[:200] or type(ex).__name__))
             if before is not None:
-                db.execute("insert or ignore into gap values(?,?,?,?)", (c, before, last, now.isoformat()))
+                set_active_gap(before)
+                active_gap = None
                 print(c, "gap", before, "bound", last, err, file=sys.stderr)
+            else:
+                set_active_gap(None)
         for gap_before, gap_last, gap_at in ([] if first_page_only or (batch and batch.halted) else gaps):
             cursor = gap_before; filled = False; gap_seen = set()
             gap_floor = datetime.fromisoformat(gap_at) - timedelta(hours=72) if gap_last is None else None
