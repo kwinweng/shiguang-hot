@@ -1,0 +1,50 @@
+[Unit]
+Description=Shiguang single-user favorites vault backend (Unix socket, zero outbound)
+After=local-fs.target
+Before=nginx.service
+
+[Service]
+Type=simple
+User=sgfav
+Group=sgfav
+SupplementaryGroups=www-data
+WorkingDirectory=/opt/shiguang-fav/current
+ExecStart=/usr/bin/python3 -I -m rebang.fav_server serve \
+  --unix-socket /run/shiguang-fav/api.sock \
+  --db-path /srv/shiguang-fav/db/favorites.sqlite3 \
+  --auth-path /srv/shiguang-fav/auth/owner.json \
+  --site-root /var/www/news.kwinweng.com \
+  --site-prev-root /var/www/news.kwinweng.com.news-sync-previous \
+  --socket-mode 0660
+RuntimeDirectory=shiguang-fav
+RuntimeDirectoryMode=0750
+UMask=0007
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=15
+
+# Resource bounds for DO 957 MiB RAM host
+MemoryHigh=144M
+MemoryMax=192M
+TasksMax=32
+LimitNOFILE=1024
+
+# Kernel-level zero-outbound sandbox (blocks IPv4/IPv6 completely; prevents SSRF)
+RestrictAddressFamilies=AF_UNIX
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+LockPersonality=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+SystemCallArchitectures=native
+ReadOnlyPaths=/var/www
+ReadWritePaths=/srv/shiguang-fav /run/shiguang-fav
+
+[Install]
+WantedBy=multi-user.target

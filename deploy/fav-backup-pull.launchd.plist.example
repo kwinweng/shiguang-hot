@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Mac mini LaunchDaemon template for pulling DO encrypted favorites backups (item:925 M7/M8).
+
+  Schedule:
+    Runs every 30 minutes at :12 and :42 (5 min after DO backup at :07/:37, and staggered
+    away from :05 public site publish and :55 X inbox pull) plus once at load/boot.
+
+  Disk & Privacy Rules:
+    - Reads/writes ONLY on Mini internal disk (~/projects/shiguang-news-publish/).
+    - NEVER accesses /Volumes/kwin_SSD (avoids macOS launchd TCC restrictions).
+    - Writes ops alerts ONLY to ~/projects/shiguang-news-publish/state/fav-backup-ops-status.json
+      (NEVER touches public data/health.json).
+
+  Install (requires owner approval + sudo once):
+    mkdir -p -m 0700 ~/projects/shiguang-news-publish/fav-backup-stage \
+                     ~/projects/shiguang-news-publish/state \
+                     ~/projects/shiguang-news-publish/log
+    install -m 0755 tools/fav_backup_pull.sh ~/projects/shiguang-news-publish/fav-backup-pull.sh
+    install -m 0644 tools/fav_backup_check.py ~/projects/shiguang-news-publish/fav_backup_check.py
+    sudo install -o root -g wheel -m 0644 \
+      deploy/fav-backup-pull.launchd.plist.example \
+      /Library/LaunchDaemons/local.shiguang.fav-backup-pull.plist
+    sudo launchctl bootstrap system /Library/LaunchDaemons/local.shiguang.fav-backup-pull.plist
+
+  Verify:
+    launchctl print system/local.shiguang.fav-backup-pull | grep -E "state|last exit"
+    cat ~/projects/shiguang-news-publish/state/fav-backup-ops-status.json
+
+  One-command disable / rollback (keeps already pulled encrypted backups intact):
+    sudo launchctl bootout system/local.shiguang.fav-backup-pull
+    sudo rm -f /Library/LaunchDaemons/local.shiguang.fav-backup-pull.plist
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>local.shiguang.fav-backup-pull</string>
+    <key>UserName</key>
+    <string>kwin</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>/Users/kwin/projects/shiguang-news-publish/fav-backup-pull.sh</string>
+    </array>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/usr/bin:/bin</string>
+        <key>HOME</key>
+        <string>/Users/kwin</string>
+        <key>FAV_BACKUP_PYTHON</key>
+        <string>/Users/kwin/projects/shiguang-news-publish/venv/bin/python3</string>
+    </dict>
+    <key>StartCalendarInterval</key>
+    <array>
+        <dict>
+            <key>Minute</key>
+            <integer>12</integer>
+        </dict>
+        <dict>
+            <key>Minute</key>
+            <integer>42</integer>
+        </dict>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>ProcessType</key>
+    <string>Background</string>
+    <key>StandardOutPath</key>
+    <string>/Users/kwin/projects/shiguang-news-publish/log/fav-backup-pull.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/kwin/projects/shiguang-news-publish/log/fav-backup-pull.err.log</string>
+</dict>
+</plist>

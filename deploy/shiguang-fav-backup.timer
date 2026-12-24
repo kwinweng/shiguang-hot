@@ -1,0 +1,13 @@
+[Unit]
+Description=Run Shiguang favorites vault encrypted backup and heartbeat every 30 minutes
+
+[Timer]
+# Trigger at :07 and :37 (every 30 min), 5 minutes before Mini pulls at :12 and :42,
+# and staggered away from news-sync.timer (:00/:20/:40).
+OnCalendar=*-*-* *:07/30:00
+RandomizedDelaySec=60
+Persistent=true
+Unit=shiguang-fav-backup.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,31 @@
+# Shared security headers snippet for news.kwinweng.com (nginx 1.18.0, item:925 M6).
+#
+# Install path on DO:
+#   /etc/nginx/snippets/shiguang-news-headers.conf
+#
+# IMPORTANT (nginx 1.18 add_header inheritance pitfall):
+#   In nginx, if a location block defines ANY add_header directive of its own,
+#   it silently drops ALL server-level add_header directives. Therefore every
+#   location block in news.kwinweng.com.conf (including `location /`, the static
+#   image regex `location ~* \.(webp|jpe?g|png|gif|svg|ico)$`, `location = /robots.txt`,
+#   and `location ^~ /api/fav/`) MUST explicitly:
+#     include /etc/nginx/snippets/shiguang-news-headers.conf;
+#
+# Existing production baseline headers preserved verbatim:
+add_header X-Content-Type-Options "nosniff" always;
+add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+add_header X-Frame-Options "SAMEORIGIN" always;
+add_header X-Robots-Tag "noindex, nofollow" always;
+
+# Content-Security-Policy rollout (M6):
+# Explicitly permits YouTube privacy-enhanced embeds (frame-src https://www.youtube-nocookie.com)
+# while blocking inline scripts, eval, object embeds, and third-party framing.
+#
+# Stage 1 (DEFAULT ON DEPLOY): Report-Only — regress full site (articles, local/remote images,
+# media, YouTube embeds, and /api/fav/) and confirm zero false positives in browser console.
+add_header Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; media-src 'self' https:; frame-src https://www.youtube-nocookie.com; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'" always;
+
+# Stage 2 (ENFORCE — switch after Stage 1 regression passes with zero false positives):
+# Comment out the Report-Only header above, uncomment the line below, then run:
+#   sudo nginx -t && sudo systemctl reload nginx
+# add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; media-src 'self' https:; frame-src https://www.youtube-nocookie.com; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'" always;
