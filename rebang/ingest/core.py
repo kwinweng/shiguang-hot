@@ -45,6 +45,7 @@ ROOT = Path(__file__).resolve().parents[2]
 BEIJING = ZoneInfo('Asia/Shanghai')
 DEFAULT_CACHE = ROOT / 'var' / 'rebang' / 'cache' / 'ingest'
 MEDIA_DAYS = 14          # 与 shiguang/ingest/telegram.py MEDIA_DAYS 一致：图片按条目时间保留 14 天
+RSS_BACKFILL_WINDOW_DAYS = 14  # 低频 RSS 首次回填窗：仅允许在 since 前 14 天（且不早于 floor）内补足 initial_backfill_limit 条
 SUMMARY_CHARS = 300
 PRODUCER = 'ingest'
 FEED_LANG = 'en'         # 官方订阅都是英文
@@ -570,7 +571,8 @@ def _cap_feed_entries(entries, max_items):
 
 
 def parse_feed(xml, feed_url=None, *, use_content_encoded=False, fallback_date=None,
-               provides_blocks=False, since=None, max_items_per_run=None):
+               provides_blocks=False, since=None, max_items_per_run=None,
+               initial_backfill_limit=None, backfill_floor=None):
     from shiguang.ingest import web
     bases = _atom_link_bases(xml, feed_url)
     raw_entries = web.parse(
@@ -582,7 +584,30 @@ def parse_feed(xml, feed_url=None, *, use_content_encoded=False, fallback_date=N
     )
     since_dt = parse_timestamp(since) if since else None
     if since_dt is not None:
-        raw_entries = [e for e in raw_entries if e['ts'] is None or e['ts'] >= since_dt]
+        recent = [e for e in raw_entries if e['ts'] is None or e['ts'] >= since_dt]
+        backfill_limit = (
+            max(0, int(initial_backfill_limit))
+            if initial_backfill_limit is not None and not isinstance(initial_backfill_limit, bool)
+            else 0
+        )
+        if backfill_limit > 0 and len(recent) < backfill_limit:
+            backfill_cutoff = since_dt - timedelta(days=RSS_BACKFILL_WINDOW_DAYS)
+            if backfill_floor is not None:
+                floor_dt = (
+                    _aware(backfill_floor).astimezone(BEIJING)
+                    if isinstance(backfill_floor, datetime)
+                    else parse_timestamp(backfill_floor)
+                )
+                if floor_dt is not None:
+                    backfill_cutoff = max(backfill_cutoff, floor_dt)
+            needed = backfill_limit - len(recent)
+            backfill = [
+                e for e in raw_entries
+                if e['ts'] is not None and backfill_cutoff <= e['ts'] < since_dt
+            ][:needed]
+            raw_entries = recent + backfill
+        else:
+            raw_entries = recent
     if max_items_per_run is not None:
         raw_entries = raw_entries[:max(0, int(max_items_per_run))]
     out = []
@@ -785,7 +810,7 @@ def _make_restricted_fetcher(http_get, restricted_http_get, now, *, sleep=time.s
 
 
 def _fetch_adapter_entries(cfg, adapter, now, *, http_get, sleep, restricted_fetch, first_seen_store,
-                           budget_check=None):
+                           budget_check=None, floor=None):
     opts = cfg.get('adapter_config') or {}
     if adapter == 'github_trending':
         raw = _fetch_remote_once_retry(http_get, cfg['url'], now, sleep)
@@ -803,6 +828,8 @@ def _fetch_adapter_entries(cfg, adapter, now, *, http_get, sleep, restricted_fet
             provides_blocks=bool(opts.get('provides_blocks')),
             since=None if fallback_date else since_opt,
             max_items_per_run=None if fallback_date else max_items_opt,
+            initial_backfill_limit=None if fallback_date else opts.get('initial_backfill_limit'),
+            backfill_floor=None if fallback_date else floor,
         )
         if fallback_date:
             parsed = apply_discovery_baseline(
@@ -879,6 +906,7 @@ def remote_items(sources, now, floor, *, fetch, cache, http_get, sleep=time.slee
                         restricted_fetch=restricted_fetch,
                         first_seen_store=store,
                         budget_check=budget_check,
+                        floor=floor,
                     )
                 except BudgetExhausted:
                     budget_skipped = True

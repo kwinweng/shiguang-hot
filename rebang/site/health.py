@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from rebang.bloggers import X_STALE_HOURS
-from rebang.contract import HEALTH_SCHEMA, load_bloggers, load_channels
+from rebang.contract import HEALTH_SCHEMA, load_bloggers, load_channels, source_adapter
 from rebang.health_time import observation_time
 from rebang.site import telegram
 
@@ -19,6 +19,7 @@ UNCONFIGURED = (None, 'not_configured', 'not_fetched')
 PRIORITY = ('login_expired', 'failed', 'stale', 'empty', 'not_configured', 'unknown', 'disabled', 'ok')
 PLATFORM_ISSUE_STATUSES = frozenset(('login_expired', 'failed', 'stale', 'not_configured', 'unknown'))
 DISPLAY_WINDOW = timedelta(days=14)
+DISPLAY_WINDOW_EXEMPT_ADAPTERS = frozenset(('cookbook_registry',))
 REASONS = {
     'blocked': '来源拒绝访问',
     'network': '网络连接失败',
@@ -480,15 +481,22 @@ def build_health(envelopes, items, now, *, translate_store_path=None, translate_
     counts = Counter(i['source_id'] for i in items)
     cutoff = now - DISPLAY_WINDOW
     tg_ids = set(telegram.sources())
+    channels = load_channels()['channels']
+    exempt_window_ids = {
+        source['id']
+        for channel in channels
+        for source in channel['sources']
+        if source_adapter(source) in DISPLAY_WINDOW_EXEMPT_ADAPTERS
+    }
     window_counts = Counter(item['source_id'] for item in items
                             if (item['kind'] == 'news' or item['source_id'] in tg_ids
                                 or (isinstance(item.get('blogger'), dict) and item['blogger'].get('platform') == 'telegram'))
                             and (published := _time(item.get('published_at'), now)) is not None
-                            and published >= cutoff)
+                            and (published >= cutoff or item['source_id'] in exempt_window_ids))
     weibo_recent_24h = _weibo_has_recent_posts(items, now)
     news = [_row(source, observations['sources'].get(source['id'], {}), channel['name'], now, window_counts[source['id']],
                  kind=source['type'])
-            for channel in load_channels()['channels'] for source in channel['sources']]
+            for channel in channels for source in channel['sources']]
     platforms = [_platform(platform, observations['platforms'].get(platform['id'], {}), now, counts,
                            source_obs=observations['sources'], window_counts=window_counts,
                            weibo_recent_24h=weibo_recent_24h)

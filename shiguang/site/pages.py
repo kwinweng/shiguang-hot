@@ -11,8 +11,10 @@
 Merged pages keep their addresses as redirects (all.html, archive/index.html, the hot source's
 index). Markup lives in render.py; build.py stages and swaps the output.
 """
-import os, re, shutil
+import os, posixpath, re, shutil
 from datetime import date, datetime, time, timedelta
+from pathlib import Path
+from urllib.parse import unquote
 from shiguang.config import PLATFORMS, ROOT, WEB, config, private_mode
 from shiguang.site import history
 from shiguang.enrich.topics import assign
@@ -162,6 +164,57 @@ class Content:
         return sorted(items, key=lambda i: i.moment or end_of(i.day), reverse=True)
 
 
+_MEDIA_REF_RE = re.compile(r'media/[^\s"\'<>\\?#&;,)]+')
+
+
+def _prune_unreferenced_media(out):
+    """Remove expired orphan files in out/media/ absent from ROOT/media and unreferenced by site HTML/JSON."""
+    media_dir = out / 'media'
+    if not media_dir.is_dir():
+        return
+    source_media_root = ROOT / 'media'
+    remaining = {}
+    for path in media_dir.rglob('*'):
+        if path.is_symlink() or not path.is_file():
+            continue
+        rel_inside = path.relative_to(media_dir)
+        if (source_media_root / rel_inside).is_file():
+            continue
+        remaining['media/' + rel_inside.as_posix()] = path
+    if not remaining:
+        return
+    for path in out.rglob('*'):
+        if not remaining:
+            break
+        if path.is_symlink() or not path.is_file() or path.suffix.lower() not in ('.html', '.json'):
+            continue
+        if path.is_relative_to(media_dir):
+            continue
+        try:
+            text = path.read_text(encoding='utf-8', errors='ignore')
+        except OSError:
+            # Fail closed: keep all candidates if any site document cannot be read.
+            return
+        if 'media/' not in text and 'media\\/' not in text:
+            continue
+        if '\\/' in text:
+            text = text.replace('\\/', '/')
+        for match in _MEDIA_REF_RE.findall(text):
+            for variant in (match, unquote(match)):
+                norm = posixpath.normpath(variant)
+                if norm in remaining:
+                    remaining.pop(norm, None)
+    for path in remaining.values():
+        path.unlink()
+    for dirpath, _, _ in os.walk(media_dir, topdown=False):
+        folder = Path(dirpath)
+        if folder != media_dir and not any(folder.iterdir()):
+            try:
+                folder.rmdir()
+            except OSError:
+                pass
+
+
 def write_pages(rows, hot, now, out, assets, entries=(), inbox_only=False):
     """Write every page into `out`; returns the config used (build.py checks the public tree with it)."""
     cfg = config(); private = private_mode()
@@ -218,6 +271,7 @@ def write_pages(rows, hot, now, out, assets, entries=(), inbox_only=False):
 
         from shiguang.site.news import publish
         publish(c, out)
+        _prune_unreferenced_media(out)
 
     print(f'built {len(c.telegram)} TG, {len(c.feed)} feed, {len(c.issues)} inbox sources -> {out}')
     return cfg
