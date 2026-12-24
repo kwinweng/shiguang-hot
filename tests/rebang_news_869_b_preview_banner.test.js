@@ -33,8 +33,8 @@ function publicBlogPost(handle, overrides = {}) {
   };
 }
 
-test('全部 14 家配置 preview_policy 博客与空正文博客在公开脱敏态均命中 isPreviewOnlyPost', () => {
-  assert.equal(PREVIEW_POLICY_HANDLES.length, 14);
+test('全部 15 家配置 preview_policy 博客与空正文博客在公开脱敏态均命中 isPreviewOnlyPost', () => {
+  assert.equal(PREVIEW_POLICY_HANDLES.length, 15);
   for (const handle of [...PREVIEW_POLICY_HANDLES, 'extra-preview-blog']) {
     // 公开 data/bloggers.json 经 site_item 剥离 subscription_preview / preview_policy 后，body='' 且 blocks=[]
     const pub = publicBlogPost(handle);
@@ -65,8 +65,8 @@ test('toodaylab 原生中文仅预览态命中横幅判定且不改变四博客 
   }
 });
 
-test('7 家全文博客在带 body 或 blocks 时绝不误判为仅预览', () => {
-  assert.equal(FULLTEXT_BLOG_HANDLES.length, 7);
+test('8 家全文博客在带 body 或 blocks 时绝不误判为仅预览', () => {
+  assert.equal(FULLTEXT_BLOG_HANDLES.length, 8);
   for (const handle of FULLTEXT_BLOG_HANDLES) {
     assert.equal(
       L.isPreviewOnlyPost(publicBlogPost(handle, {body: '这是完整中文正文段落。', blocks: []})),

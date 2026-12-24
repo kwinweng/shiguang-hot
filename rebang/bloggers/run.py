@@ -559,8 +559,11 @@ def _backfill_cached_translation(item, cache):
     blogger = item['blogger']
     translation = dict(item.get('translation') or {})
     if not lang.startswith('zh'):
+        title = item.get('title')
         body = item.get('body')
         summary = item.get('summary')
+        title_hit = (cache.get(title, lang)
+                     if title and (not translation.get('title') or translation.get('title') == title) else None)
         body_hit = cache.get(body, lang) if body and not translation.get('body') else None
         summary_hit = None
         if summary and not translation.get('summary'):
@@ -570,12 +573,14 @@ def _backfill_cached_translation(item, cache):
                 summary_hit = cache.get(summary, lang)
                 if summary_hit:
                     translation['summary'] = summary_hit['zh']
+        if title_hit:
+            translation['title'] = title_hit['zh']
         if body_hit:
             translation['body'] = body_hit['zh']
             translation.pop('body_pending', None)
         elif summary_hit and body and not translation.get('body'):
             translation['body_pending'] = True
-        hit = body_hit or summary_hit
+        hit = title_hit or body_hit or summary_hit
         if hit:
             translation.setdefault('title', item.get('title') or '')
             translation.setdefault('summary', '')
@@ -740,6 +745,12 @@ def run(platform_ids=ALL_PLATFORMS, http=None, now=None, previous=None, opts=Non
     fresh = False
     queue_dirty = False
     preview_policies = policies(config)
+    full_translate_accounts = {
+        (p['id'], a['handle'])
+        for p in config['platforms']
+        for a in p['accounts']
+        if a.get('full_translate') is True
+    }
     from rebang.translate import text_key as translate_text_key
     for index, item in enumerate(items):
         blogger = item['blogger']
@@ -756,8 +767,14 @@ def run(platform_ids=ALL_PLATFORMS, http=None, now=None, previous=None, opts=Non
             from rebang.chinese_news import requires_chinese_release
             if item.get('lang', '').startswith('zh') and requires_chinese_release(item):
                 item['lang'] = 'mul'
-            # New blog and YouTube cards still submit only title and summary.
-            fields = ('title', 'summary') if pid in ('blog', 'youtube') else ('title', 'summary', 'body')
+            full_blog = (
+                pid == 'blog'
+                and (pid, blogger.get('handle')) in full_translate_accounts
+                and item.get('subscription_preview') is not True
+            )
+            # Blogs with explicit full_translate=true translate full body into 精读;
+            # other blog/YouTube cards keep title+summary preview policy.
+            fields = ('title', 'summary') if (pid == 'youtube' or (pid == 'blog' and not full_blog)) else ('title', 'summary', 'body')
             apply_translation(item, translator, fields)
             translate_quote(item, translator)
             translate_comments(item, translator)

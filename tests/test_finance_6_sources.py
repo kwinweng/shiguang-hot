@@ -59,12 +59,13 @@ def test_finance_channel_has_exact_six_verified_feeds_and_preserves_existing_sou
         assert feeds[sid] == expected
     assert set(feeds) == set(FINANCE_FEEDS) | {
         'wallstreetcn', 'collabfund', 'apricitas', 'a-wealth-of-common-sense',
+        'fed-feds-notes', 'aswath-damodaran', 'stats-gov-cn',
     }
     assert 'noahpinion' not in feeds
     assert 'klement-on-investing' not in feeds
-    # Blogger platform counts include the migrated 19 telegram channels while preserving all other platforms.
+    # Blogger platform counts match current bloggers.json contract (item:953 curated roster).
     counts = {p['id']: len(p['accounts']) for p in load_bloggers()['platforms']}
-    assert counts == {'telegram': 19, 'x': 69, 'blog': 21, 'jike': 13, 'weibo': 9, 'wechat': 8, 'youtube': 17}
+    assert counts == {'telegram': 11, 'x': 66, 'blog': 23, 'jike': 13, 'weibo': 9, 'wechat': 10, 'youtube': 21}
 
 
 def test_six_finance_feeds_full_pipeline_paywall_translation_site_search_and_push(tmp_path, monkeypatch):

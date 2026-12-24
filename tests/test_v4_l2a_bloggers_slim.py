@@ -445,8 +445,10 @@ def test_l2a_browser_profile_brief_avatars_favorites_search_deeplink(tmp_path, v
             assert profile_check['heading'] == key_ids['x_first_display_name']
             assert profile_check['heading'] != key_ids['x_first_handle']
 
-            # Also verify Telegram profile bio + real avatar while pending.
+            # Also verify Telegram profile bio + real avatar while pending (item:953: switch to Telegram platform).
             page.locator('#blProfile [data-bl-back]').click()
+            page.locator('#btnBlFilter').click()
+            page.locator('#actSheet.on [data-filter-plat="telegram"]').click()
             page.wait_for_selector(f'#view-blogger.on #blRows [data-id="{key_ids["tg_first_id"]}"]')
             page.locator(f'#blRows [data-id="{key_ids["tg_first_id"]}"] [data-person]').first.click()
             page.wait_for_selector('#blProfile:not([hidden])')

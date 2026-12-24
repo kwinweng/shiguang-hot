@@ -274,7 +274,13 @@ def check(response, now):
         raise FetchFailure('http_status')
     # Inspect HTML challenge/login markers, not ordinary words inside news/feed content.
     if (response.status == 200 and
-            re.search(rb'<(?:html|!doctype html)\b', response.body[:1024], re.I) and
-            re.search(rb'<title[^>]*>[^<]*(?:captcha|sign in|log in|access denied)|'
-                      rb'cf-chl-|g-recaptcha|id=["\x27]login_form|type=["\x27]password', response.body, re.I)):
-        raise FetchFailure('blocked')
+            re.search(rb'<(?:html|!doctype html)\b', response.body[:1024], re.I)):
+        if re.search(rb'<title[^>]*>[^<]*(?:captcha|sign in|log in|access denied)|cf-chl-|g-recaptcha',
+                     response.body, re.I):
+            raise FetchFailure('blocked')
+        if re.search(rb'id=["\x27]login_form|type=["\x27]password', response.body, re.I):
+            # Full public article pages often embed an optional header/footer account modal.
+            # Keep blocking small login walls or pages lacking an <article> body.
+            has_article = len(response.body) >= 32768 and bool(re.search(rb'<article\b', response.body, re.I))
+            if not has_article:
+                raise FetchFailure('blocked')

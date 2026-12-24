@@ -478,8 +478,11 @@ class Feed1ABrowserTests(unittest.TestCase):
             page.keyboard.press('Escape')
             page.wait_for_selector('#articleView.on', state='detached')
 
-            # 6. PR #162 电报博主 .tg-* 与 PR #161 #/brief 零回归
+            # 6. PR #162 电报博主 .tg-* 与 PR #161 #/brief 零回归（item:953：切入「博主 → 电报」原位查看）
+            page.locator('#btnBlFilter').click()
+            page.locator('#actSheet.on [data-filter-plat="telegram"]').click()
             tg_card = page.locator('#blRows article[data-id="tnews365:tg-1a"]')
+            tg_card.wait_for(state='visible')
             self.assertIn('tg-post', tg_card.get_attribute('class'))
             self.assertIn('breathing-card', tg_card.get_attribute('class'))
             self.assertIn('15.8K', tg_card.inner_text())

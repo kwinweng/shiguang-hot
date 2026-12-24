@@ -85,11 +85,19 @@ test('FE2-2 未读角标封顶 99+ 与精读独立口径', () => {
   assert.match(appJs, /navBl\.textContent = L\.formatBadgeCount\(bloggerReadUnreadCount\(\)\)/);
 });
 
-test('FE2-3 推特无上下文 @ 回复识别与快刷默认收起（抽屉可开、个人页始终可见）', () => {
+test('FE2-3 推特他评/孤立 @ 回复/纯转推识别与默认收起（自回复保留、抽屉可开、个人页始终可见）', () => {
   const bareAt = makePost({id: 'x:at1', summary: '@alice 确实太强了', body: '@alice 确实太强了', blogger: {platform: 'x', handle: 'bob'}});
-  const withReplyCtx = makePost({
+  const replyToOther = makePost({
     id: 'x:at2', summary: '@alice 确实太强了', body: '@alice 确实太强了',
     blogger: {platform: 'x', handle: 'bob', reply_to: {handle: 'alice', text: '原推文'}},
+  });
+  const selfReply = makePost({
+    id: 'x:self', summary: '补充一条线程自回复', body: '补充一条线程自回复',
+    blogger: {platform: 'x', handle: 'carol', reply_to: {handle: 'Carol', text: '上一条'}},
+  });
+  const pureRt = makePost({
+    id: 'x:rt1', summary: '', body: '',
+    blogger: {platform: 'x', handle: 'bob', quote: {kind: 'forward', handle: 'alice', text: '被转推原帖'}},
   });
   const withQuote = makePost({
     id: 'x:at3', summary: '@alice 看这条', body: '@alice 看这条',
@@ -99,25 +107,32 @@ test('FE2-3 推特无上下文 @ 回复识别与快刷默认收起（抽屉可�
   const weiboAt = makePost({id: 'wb:at', summary: '@官方 微博不误杀', body: '@官方 微博不误杀', blogger: {platform: 'weibo', handle: 'wb1'}});
 
   assert.equal(L.isContextlessAtReply(bareAt), true);
-  assert.equal(L.isContextlessAtReply(withReplyCtx), false);
+  assert.equal(L.isContextlessAtReply(replyToOther), false);
   assert.equal(L.isContextlessAtReply(withQuote), false);
   assert.equal(L.isContextlessAtReply(normalX), false);
   assert.equal(L.isContextlessAtReply(weiboAt), false);
+  assert.equal(L.isXReplyToOther(replyToOther), true);
+  assert.equal(L.isXReplyToOther(selfReply), false);
+  assert.equal(L.isPureXRetweet(pureRt), true);
+  assert.equal(L.isPureXRetweet(withQuote), false);
 
-  const defaultRes = L.prepareBloggerFeedEntries([bareAt, normalX, withReplyCtx], {rhythm: 'quick', plat: 'all', showAtReplies: false});
-  assert.equal(defaultRes.hiddenAtReplies, 1);
-  assert.deepEqual(defaultRes.entries.map(e => e.item.id), ['x:ok', 'x:at2']);
+  const defaultRes = L.prepareBloggerFeedEntries(
+    [bareAt, normalX, replyToOther, selfReply, pureRt, withQuote],
+    {rhythm: 'quick', plat: 'all', showAtReplies: false},
+  );
+  assert.equal(defaultRes.hiddenAtReplies, 3);
+  assert.deepEqual(defaultRes.entries.map(e => e.item.id), ['x:ok', 'x:self', 'x:at3']);
 
-  const shownRes = L.prepareBloggerFeedEntries([bareAt, normalX], {rhythm: 'quick', plat: 'all', showAtReplies: true});
+  const shownRes = L.prepareBloggerFeedEntries([bareAt, normalX, replyToOther, pureRt], {rhythm: 'quick', plat: 'all', showAtReplies: true, streakMin: 10});
   assert.equal(shownRes.hiddenAtReplies, 0);
-  assert.equal(shownRes.entries.length, 2);
+  assert.equal(shownRes.entries.length, 4);
 
-  const profileRes = L.prepareBloggerFeedEntries([bareAt, normalX], {rhythm: 'quick', plat: 'x', person: 'bob', showAtReplies: false});
+  const profileRes = L.prepareBloggerFeedEntries([bareAt, normalX, replyToOther, pureRt], {rhythm: 'quick', plat: 'x', person: 'bob', showAtReplies: false});
   assert.equal(profileRes.hiddenAtReplies, 0);
-  assert.equal(profileRes.entries.length, 2);
+  assert.equal(profileRes.entries.length, 4);
 });
 
-test('FE2-4 降噪聚合：电报按北京小时聚合成可展开快讯卡 + 同作者连续 >=3 条折叠成 32px 条', () => {
+test('FE2-4 降噪聚合：电报默认不混入全部流、显式开启按北京小时聚合 + 同作者连续 >=3 条折叠成 32px 条', () => {
   assert.equal(L.beijingHourKey('2026-12-20T02:05:00Z'), '2026-12-20 10');
   assert.equal(L.beijingHourKey('2026-12-20T02:58:00Z'), '2026-12-20 10');
 
@@ -131,7 +146,13 @@ test('FE2-4 降噪聚合：电报按北京小时聚合成可展开快讯卡 + �
   const wb3 = makePost({id: 'wb:3', summary: '发布会第 3 条', published_at: '2026-12-20T02:17:00Z', blogger: {platform: 'weibo', handle: 'feiwei', display_name: '肥威'}});
   const solo = makePost({id: 'jk:1', summary: '独立一条', published_at: '2026-12-20T02:16:00Z', blogger: {platform: 'jike', handle: 'lijigang', display_name: '李继刚'}});
 
-  const res = L.prepareBloggerFeedEntries([tg1, tg2, tg3, tg4, wb1, wb2, wb3, solo], {rhythm: 'quick', plat: 'all'});
+  // item:953 默认「全部」流不混入电报快讯
+  const defaultAll = L.prepareBloggerFeedEntries([tg1, tg2, tg3, tg4, wb1, wb2, wb3, solo], {rhythm: 'quick', plat: 'all'});
+  assert.equal(defaultAll.hiddenTelegram, 4);
+  assert.deepEqual(defaultAll.entries.map(e => e.kind), ['streak', 'item']);
+
+  // 显式 includeTelegram=true 时仍保留电报按小时聚合卡能力
+  const res = L.prepareBloggerFeedEntries([tg1, tg2, tg3, tg4, wb1, wb2, wb3, solo], {rhythm: 'quick', plat: 'all', includeTelegram: true});
   assert.deepEqual(res.entries.map(e => e.kind), ['digest', 'streak', 'item']);
   assert.equal(res.entries[0].hourLabel, '10:00–10:59');
   assert.equal(res.entries[0].items.length, 4);

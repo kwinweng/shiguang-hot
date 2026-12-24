@@ -223,7 +223,7 @@ def test_all_channel_english_translation_gate_tg_reorx_x_blog_youtube(tmp_path, 
     tg_plat = next(p for p in bloggers_data['platforms'] if p['id'] == 'telegram')
     assert tg_plat['name'] == '电报'
     assert tg_plat['icon'] == 'icons/telegram.svg'
-    assert len(tg_plat['accounts']) == 19
+    assert len(tg_plat['accounts']) == 11
     reorx_acc = next(a for a in tg_plat['accounts'] if a['handle'] == 'reorx_share')
     assert reorx_acc['avatar'].startswith('media/telegram/') and reorx_acc['avatar'].endswith('.webp')
     assert (out / reorx_acc['avatar']).is_file()

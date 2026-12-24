@@ -388,7 +388,7 @@ class News863Fe2RhythmTabsBrowserTests(unittest.TestCase):
                 page, errors = self._open(390, 844, color_scheme=scheme, touch=True)
                 page.locator('.tabbar button[data-view="blogger"]').click()
                 page.locator('#blTopBar').wait_for(state='visible')
-                page.locator('#blRows .brow-digest').wait_for(state='visible')
+                page.locator('#blRows .bl-streak').wait_for(state='visible')
 
                 # 1) 44px 下划线三节奏顶栏 + 废除 .bl-chip 药丸 + 手机隐藏双顶栏
                 self.assertEqual(page.locator('.bl-chip').count(), 0)
@@ -398,15 +398,15 @@ class News863Fe2RhythmTabsBrowserTests(unittest.TestCase):
                 self.assertEqual(tabs, ['快刷', '精读', '看片'])
                 self.assertEqual(page.locator('#blRhythmTabs .bl-rtab.active').inner_text().strip(), '快刷')
 
-                # 2) 降噪 ① 电报按北京小时聚合卡（默认展示前 3 条，点展开看全量）
-                digest = page.locator('#blRows .brow-digest').first
-                self.assertIn('电报快讯 · 10:00–10:59 · 4 条', digest.inner_text())
-                self.assertTrue(digest.locator('[data-digest-extra]').is_hidden())
-                digest.locator('[data-digest-toggle]').click()
-                self.assertTrue(digest.locator('[data-digest-extra]').is_visible())
-                self.assertEqual(digest.locator('[data-digest-item]').count(), 4)
-                digest.locator('[data-digest-toggle]').click()
-                self.assertTrue(digest.locator('[data-digest-extra]').is_hidden())
+                # 2) item:953 降噪 ① 电报快讯默认不混入「全部」流，切到「博主 → 电报」正常原位展示
+                self.assertEqual(page.locator('#blRows .brow-digest').count(), 0)
+                self.assertEqual(page.locator('#blRows article[data-ch="telegram"]').count(), 0)
+                page.locator('#btnBlFilter').click()
+                page.locator('#actSheet.on [data-filter-plat="telegram"]').click()
+                page.locator('#blRows article[data-ch="telegram"]').first.wait_for(state='visible')
+                self.assertGreaterEqual(page.locator('#blRows article[data-ch="telegram"]').count(), 4)
+                page.locator('#blActiveFilter[data-bl-clear-plat]').click()
+                page.locator('#blRows .bl-streak').wait_for(state='visible')
 
                 # 3) 降噪 ② 同作者连续 >=3 条动态露最新第 1 条 + 32px 折叠条收起其余 N-1 条，点击展开
                 streak = page.locator('#blRows .bl-streak').first
@@ -447,18 +447,18 @@ class News863Fe2RhythmTabsBrowserTests(unittest.TestCase):
                 # 5) 顶栏滚动自动收起、回滑出现 + 自动记录「上次看到这里 · HH:MM」蓝线锚点
                 page.evaluate('''() => {
                   const sub = document.querySelector('#blSub');
-                  sub.scrollTop = 180;
+                  sub.scrollTop = 320;
                   sub.dispatchEvent(new Event('scroll'));
-                  sub.scrollTop = 340;
+                  sub.scrollTop = 540;
                   sub.dispatchEvent(new Event('scroll'));
                 }''')
                 page.wait_for_function("() => document.querySelector('#blTopBar').classList.contains('is-bar-hidden')")
                 page.wait_for_function("() => Boolean(localStorage.getItem('sg_bl_quick_anchor_v1'))")
                 page.evaluate('''() => {
                   const sub = document.querySelector('#blSub');
-                  sub.scrollTop = 260;
+                  sub.scrollTop = 460;
                   sub.dispatchEvent(new Event('scroll'));
-                  sub.scrollTop = 180;
+                  sub.scrollTop = 380;
                   sub.dispatchEvent(new Event('scroll'));
                 }''')
                 page.wait_for_function("() => !document.querySelector('#blTopBar').classList.contains('is-bar-hidden')")

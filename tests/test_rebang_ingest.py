@@ -247,7 +247,7 @@ class IngestTests(unittest.TestCase):
     def test_all_19_telegram_sources_reported_and_reorx_included_as_blogger(self):
         env = self.run_collect()
         tg_status = [s for s in env['sources'] if s['type'] == 'telegram']
-        self.assertEqual(len(tg_status), 19)
+        self.assertEqual(len(tg_status), 11)
         self.assertEqual(sorted(s['id'] for s in tg_status), sorted(s['id'] for s in TG))
         for s in tg_status:
             self.assertIsNone(s['channel'])
@@ -256,9 +256,9 @@ class IngestTests(unittest.TestCase):
         self.assertEqual(reorx[0]['kind'], 'post')
         self.assertIsNone(reorx[0]['channel'])
         self.assertEqual(reorx[0]['blogger']['platform'], 'telegram')
-        hua = next(s for s in tg_status if s['id'] == 'HuaErJie1')
-        self.assertEqual((hua['status'], hua['count']), ('empty', 0))
-        self.assertIn('页面无消息', hua['error'])
+        th = next(s for s in tg_status if s['id'] == 'TimeHorizonX')
+        self.assertEqual((th['status'], th['count']), ('empty', 0))
+        self.assertIn('页面无消息', th['error'])
 
     def test_tg_window_title_and_url(self):
         items = self.by_source(self.run_collect())

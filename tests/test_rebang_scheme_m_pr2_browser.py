@@ -300,8 +300,11 @@ class SchemeMPr2BrowserTests(unittest.TestCase):
         self.assertFalse(page.locator('#app').evaluate('el => el.classList.contains("is-scroll-locked")'))
         self.assertTrue(reply_btn.evaluate('el => el === document.activeElement'))
 
-        # 4. 电报有评论与无评论抽屉（含诚实空态降级）
+        # 4. 电报有评论与无评论抽屉（含诚实空态降级；item:953 切入「博主 → 电报」原位查看）
+        page.locator('#btnBlFilter').click()
+        page.locator('#actSheet.on [data-filter-plat="telegram"]').click()
         tg_card = page.locator('#blRows article[data-id="zaihuapd:p2-tg"]')
+        tg_card.wait_for(state='visible')
         tg_card.locator('.act-reply[data-open-comments]').click()
         page.wait_for_selector('#actSheet.on.is-drawer .cmt-drawer')
         self.assertIn('林深处', page.locator('#actSheet .cmts').inner_text())
@@ -315,6 +318,8 @@ class SchemeMPr2BrowserTests(unittest.TestCase):
         self.assertIn('暂时没有抓到公开评论', page.locator('#actSheet .empty-cmt').inner_text())
         page.locator('#actSheet .drawer-close').click()
         page.wait_for_selector('#actSheet.on', state='detached')
+        page.locator('#blActiveFilter[data-bl-clear-plat]').click()
+        weibo.wait_for(state='visible')
 
         # 5. 全屏灯箱键盘导航、>=44px 按钮、与评论抽屉互斥不叠层
         weibo.locator('.media-grid .cell').first.click()

@@ -32,7 +32,7 @@ class ChannelConfigTests(unittest.TestCase):
         tg_plat = next(p for p in load_bloggers()['platforms'] if p['id'] == 'telegram')
         self.assertEqual(tg_plat['name'], '电报')
         tg = [a['handle'] for a in tg_plat['accounts']]
-        self.assertEqual(len(tg), 19)
+        self.assertEqual(len(tg), 11)
         self.assertEqual(len(tg), len(set(tg)))
         existing = {s['id'] for s in json.loads((ROOT / 'sources.json').read_text(encoding='utf-8'))['sources']
                     if s['type'] == 'telegram'}
@@ -63,6 +63,7 @@ class ChannelConfigTests(unittest.TestCase):
             [
                 'bbc-world', 'guardian-world', 'cna-world', 'france24-en', 'dw-world', 'npr-world',
                 'the-conversation-global', 'propublica', 'bbc-zh', 'dw-zh', 'rest-of-world',
+                'twreporter', 'bellingcat',
             ],
         )
         self.assertEqual(len(channels['current']), len(set(channels['current'])))
@@ -99,17 +100,17 @@ class HotsearchConfigTests(unittest.TestCase):
 class BloggerConfigTests(unittest.TestCase):
     def test_counts(self):
         counts = {p['id']: len(p['accounts']) for p in load_bloggers()['platforms']}
-        self.assertEqual(counts, {'telegram': 19, 'x': 69, 'blog': 21, 'jike': 13, 'weibo': 9, 'wechat': 8, 'youtube': 17})
+        self.assertEqual(counts, {'telegram': 11, 'x': 66, 'blog': 23, 'jike': 13, 'weibo': 9, 'wechat': 10, 'youtube': 21})
 
     def test_pr851_d_roster_unique_and_dual_track_valid(self):
         cfg = load_bloggers()
         by_id = {p['id']: p for p in cfg['platforms']}
-        self.assertEqual(sum(len(p['accounts']) for p in cfg['platforms']), 156)
+        self.assertEqual(sum(len(p['accounts']) for p in cfg['platforms']), 153)
         for p in cfg['platforms']:
             handles = [a['handle'].lower() for a in p['accounts']]
             self.assertEqual(len(handles), len(set(handles)), f'duplicate handle in {p["id"]}')
         wechat_by_handle = {a['handle']: a for a in by_id['wechat']['accounts']}
-        public_feeds = {'MacTalk', '乱翻书', 'caoz的梦呓', '夕小瑶科技说', '王建硕', 'Founder Park', '晚点LatePost'}
+        public_feeds = {'MacTalk', '乱翻书', 'caoz的梦呓', '夕小瑶科技说', '王建硕', 'Founder Park', '晚点LatePost', '海外独角兽', '暗涌 Waves'}
         for handle in public_feeds:
             acct = wechat_by_handle[handle]
             self.assertEqual(acct.get('method'), 'wechat2rss-public-feed')

@@ -7,7 +7,7 @@ from urllib.parse import urljoin, urlsplit
 from bs4 import BeautifulSoup
 
 from rebang.contract.schema import _is_url, sanitize_http_url
-from .common import (BODY_CHARS, blocks_text, clip, detect_lang, html_blocks, html_images, html_to_text, iso,
+from .common import (BJT, BODY_CHARS, blocks_text, clip, detect_lang, html_blocks, html_images, html_to_text, iso,
                      native_id, normalize_overlong_title, parse_time, source_id, summary_of, unwrap_image_url)
 
 from .subscriptions import editorial_url, excerpt
@@ -155,11 +155,41 @@ def _strip_wechat_header(text):
     return rest or text
 
 
+def _parse_since(value):
+    """Parse optional YYYY-MM-DD / ISO timestamp as BJT-aware datetime; invalid/empty returns None."""
+    if not isinstance(value, str) or not value.strip():
+        return None
+    raw = value.strip()
+    if re.fullmatch(r'\d{4}-\d{2}-\d{2}', raw):
+        return parse_time(f'{raw}T00:00:00+08:00')
+    moment = parse_time(raw)
+    return moment.astimezone(BJT) if moment is not None else None
+
+
+def _is_paid_feed_entry(raw_html):
+    """Detect Substack/newsletter paywall previews in feed HTML without dropping normal quotes."""
+    if not isinstance(raw_html, str) or not raw_html.strip():
+        return False
+    from rebang.extract import _PAYWALL_DOM_SEL, _has_paid_audience, _has_paid_cue
+    soup = BeautifulSoup(raw_html, 'html.parser')
+    if _has_paid_audience(soup):
+        return True
+    for tag in soup.select('script, style, noscript, nav, footer, [role="navigation"], [role="contentinfo"], blockquote, q'):
+        tag.decompose()
+    return bool(soup.select(_PAYWALL_DOM_SEL) or _has_paid_cue(soup.get_text(' ', strip=True)))
+
+
 def feed_posts(body, platform, account, fetched_at, limit=10):
     """订阅源正文 → 条目列表（新到旧，最多 limit 条）。没有可解析时间的条目丢弃，不编时间。"""
     handle = account['handle']
     sid = source_id(platform['id'], handle)
     policy = account.get("preview_policy")
+    since_dt = _parse_since(account.get('since'))
+    max_per_run = account.get('max_items_per_run')
+    if isinstance(max_per_run, int) and not isinstance(max_per_run, bool) and max_per_run > 0:
+        limit = min(limit, max_per_run)
+    free_only = account.get('free_only') is True
+    full_translate = account.get('full_translate') is True
     out = []
     text_only = platform['id'] == 'blog' and policy == 'feed_summary' and handle in _TEXT_PREVIEWS
     for entry in parse_feed(body, preview_feed=account['feed'] if text_only else None):
@@ -170,7 +200,12 @@ def feed_posts(body, platform, account, fetched_at, limit=10):
             continue
         if moment is None or not (entry['title'] or entry['html'] or entry['summary_html']):
             continue
+        if since_dt is not None and moment < since_dt:
+            continue
         if policy == 'editorials' and not editorial_url(url):
+            continue
+        paid_preview = (free_only or full_translate) and _is_paid_feed_entry(entry['html'] or entry['summary_html'])
+        if paid_preview and free_only:
             continue
         summary_candidate = html_to_text(entry['summary_html']) if entry['summary_html'] else ''
         use_html_fallback = (
@@ -232,6 +267,10 @@ def feed_posts(body, platform, account, fetched_at, limit=10):
         if blocks and (len(blocks) > 1 or blocks[0]['type'] != 'p'):
             item['blocks'] = blocks
         item = normalize_overlong_title(item)
-        out.append((moment, excerpt(item) if policy else item))
+        if policy:
+            item = excerpt(item)
+        elif paid_preview:
+            item = {**excerpt(item), 'subscription_preview': True}
+        out.append((moment, item))
     out.sort(key=lambda pair: pair[0], reverse=True)
     return [item for _, item in out[:limit]]

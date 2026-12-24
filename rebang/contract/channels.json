@@ -1,6 +1,6 @@
 {
   "schema": "rebang.channels/1",
-  "note": "2026-12-20 item:847 PR-847-B：停用全量 403 死源 france24-en 与 itsfoss（guardian-world 实测 shiguang.http Chrome UA 仍 403 保持停用）；anthropic-official 收缩为 /news/ 与新增 anthropic-engineering 零重复；接入首批 6 个中文全文源（0 翻译费）与 13 个严控成本英文精选源（max_items_per_run=2, initial_backfill_limit=2, since=2026-12-19；全文源显式 provides_blocks=true；需抽取源排在已有源之后防挤占 MAX_FETCH_PER_RUN=40）。历史记录：2026-12-19 item 841 tools 扩展接入 10 官博 + 2 Cookbook，google-blog/openai-blog 留在 tools 不动；2026-12-07 19 个 TG 频道迁入博主「电报」；2026-11-28「环球」并入「时事」。一个来源只进一个频道。",
+  "note": "2026-12-24 item:953（阿欢 e15081 拍板）：接入 9 个实测验通频道源（报导者/Bellingcat/美联储 FEDS Notes/Aswath Damodaran/国家统计局/Epoch AI(atom.xml)/METR/Quanta Magazine/DuckDB；Gamers Nexus RSS 全为明文 http:// 链接与图片，按拍板转接入博主油管 UChIs72whgZI9w6d6FhwGGHA），统一配安全 since=2026-12-20 与保守首轮限额（外文源 initial_backfill_limit=2, max_items_per_run=2），并排在既有源之后防挤占 MAX_FETCH_PER_RUN=40。2026-12-20 item:847 PR-847-B：停用全量 403 死源 france24-en 与 itsfoss（guardian-world 保持停用）；anthropic-official 收缩为 /news/ 与 anthropic-engineering 零重复；接入首批 6 个中文全文源与 13 个英文精选源。历史记录：2026-12-19 item 841 tools 扩展；2026-12-07 TG 频道迁入博主「电报」；2026-11-28「环球」并入「时事」。一个来源只进一个频道。",
   "channels": [
     {"slug": "current", "name": "时事", "order": 1, "sources": [
       {"id": "bbc-world", "name": "BBC World", "type": "feed", "url": "https://feeds.bbci.co.uk/news/world/rss.xml", "stability": "stable"},
@@ -13,7 +13,9 @@
       {"id": "propublica", "name": "ProPublica", "type": "feed", "adapter": "rss_atom", "url": "https://www.propublica.org/feeds/propublica/main", "stability": "mid", "adapter_config": {"provides_blocks": true, "since": "2026-12-19", "initial_backfill_limit": 2, "max_items_per_run": 2}},
       {"id": "bbc-zh", "name": "BBC 中文", "type": "feed", "adapter": "rss_atom", "url": "https://feeds.bbci.co.uk/zhongwen/simp/rss.xml", "stability": "stable", "lang_hint": "zh", "adapter_config": {"require_full": true, "max_items_per_run": 5}},
       {"id": "dw-zh", "name": "德国之声中文", "type": "feed", "adapter": "rss_atom", "url": "https://rss.dw.com/xml/rss-chi-all", "stability": "stable", "lang_hint": "zh", "adapter_config": {"require_full": true, "max_items_per_run": 5}},
-      {"id": "rest-of-world", "name": "Rest of World", "type": "feed", "adapter": "rss_atom", "url": "https://restofworld.org/feed/latest/", "stability": "mid", "adapter_config": {"require_full": true, "since": "2026-12-19", "initial_backfill_limit": 2, "max_items_per_run": 2}}
+      {"id": "rest-of-world", "name": "Rest of World", "type": "feed", "adapter": "rss_atom", "url": "https://restofworld.org/feed/latest/", "stability": "mid", "adapter_config": {"require_full": true, "since": "2026-12-19", "initial_backfill_limit": 2, "max_items_per_run": 2}},
+      {"id": "twreporter", "name": "报导者", "type": "feed", "adapter": "rss_atom", "url": "https://public.twreporter.org/rss/twreporter-rss.xml", "stability": "mid", "lang_hint": "zh", "adapter_config": {"require_full": true, "since": "2026-12-20", "initial_backfill_limit": 2, "max_items_per_run": 5}},
+      {"id": "bellingcat", "name": "Bellingcat", "type": "feed", "adapter": "rss_atom", "url": "https://www.bellingcat.com/feed/", "stability": "mid", "adapter_config": {"provides_blocks": true, "since": "2026-12-20", "initial_backfill_limit": 2, "max_items_per_run": 2}}
     ]},
     {"slug": "finance", "name": "财经", "order": 2, "sources": [
       {"id": "of-dollars-and-data", "name": "Of Dollars And Data", "type": "feed", "url": "https://ofdollarsanddata.com/feed/", "stability": "mid", "curated": true, "adapter_config": {"require_full": true}},
@@ -25,7 +27,10 @@
       {"id": "wallstreetcn", "name": "华尔街见闻", "type": "feed", "adapter": "rss_atom", "url": "https://dedicated.wallstreetcn.com/rss.xml", "stability": "mid", "lang_hint": "zh", "adapter_config": {"provides_blocks": true}},
       {"id": "collabfund", "name": "Collaborative Fund", "type": "feed", "adapter": "rss_atom", "url": "https://feeds.feedburner.com/collabfund", "stability": "mid", "curated": true, "adapter_config": {"provides_blocks": true, "since": "2026-12-19", "initial_backfill_limit": 2, "max_items_per_run": 2}},
       {"id": "apricitas", "name": "Apricitas Economics", "type": "feed", "adapter": "rss_atom", "url": "https://www.apricitas.io/feed", "stability": "mid", "curated": true, "adapter_config": {"provides_blocks": true, "since": "2026-12-19", "initial_backfill_limit": 2, "max_items_per_run": 2}},
-      {"id": "a-wealth-of-common-sense", "name": "A Wealth of Common Sense", "type": "feed", "adapter": "rss_atom", "url": "https://awealthofcommonsense.com/feed/", "stability": "mid", "curated": true, "adapter_config": {"require_full": true, "since": "2026-12-19", "initial_backfill_limit": 2, "max_items_per_run": 2}}
+      {"id": "a-wealth-of-common-sense", "name": "A Wealth of Common Sense", "type": "feed", "adapter": "rss_atom", "url": "https://awealthofcommonsense.com/feed/", "stability": "mid", "curated": true, "adapter_config": {"require_full": true, "since": "2026-12-19", "initial_backfill_limit": 2, "max_items_per_run": 2}},
+      {"id": "fed-feds-notes", "name": "美联储 FEDS Notes", "type": "feed", "adapter": "rss_atom", "url": "https://www.federalreserve.gov/feeds/feds_notes.xml", "stability": "stable", "adapter_config": {"require_full": true, "since": "2026-12-20", "initial_backfill_limit": 2, "max_items_per_run": 2}},
+      {"id": "aswath-damodaran", "name": "Aswath Damodaran", "type": "feed", "adapter": "rss_atom", "url": "https://aswathdamodaran.blogspot.com/feeds/posts/default", "stability": "mid", "curated": true, "adapter_config": {"provides_blocks": true, "since": "2026-12-20", "initial_backfill_limit": 2, "max_items_per_run": 2}},
+      {"id": "stats-gov-cn", "name": "国家统计局", "type": "feed", "adapter": "rss_atom", "url": "https://www.stats.gov.cn/sj/zxfb/rss.xml", "stability": "stable", "lang_hint": "zh", "adapter_config": {"require_full": true, "since": "2026-12-20", "initial_backfill_limit": 2, "max_items_per_run": 5}}
     ]},
     {"slug": "tech-ai", "name": "科技与 AI", "order": 3, "sources": [
       {"id": "mit-news-ai", "name": "MIT News 人工智能", "type": "feed", "url": "https://news.mit.edu/rss/topic/artificial-intelligence2", "stability": "mid", "adapter_config": {"require_full": true}},
@@ -34,7 +39,10 @@
       {"id": "github-blog", "name": "GitHub Blog", "type": "feed", "url": "https://github.blog/feed/", "stability": "stable"},
       {"id": "meituan-tech", "name": "美团技术团队", "type": "feed", "adapter": "rss_atom", "url": "https://tech.meituan.com/rss.xml", "stability": "mid", "lang_hint": "zh", "adapter_config": {"provides_blocks": true, "fallback_date": "first_seen", "initial_backfill_limit": 5, "max_items_per_run": 5}},
       {"id": "hamel-dev", "name": "Hamel Husain", "type": "feed", "adapter": "rss_atom", "url": "https://hamel.dev/index.xml", "stability": "mid", "adapter_config": {"provides_blocks": true, "since": "2026-12-19", "initial_backfill_limit": 2, "max_items_per_run": 2}},
-      {"id": "cloudflare-ai", "name": "Cloudflare AI", "type": "feed", "adapter": "rss_atom", "url": "https://blog.cloudflare.com/tag/ai/rss/", "stability": "mid", "adapter_config": {"provides_blocks": true, "since": "2026-12-19", "initial_backfill_limit": 2, "max_items_per_run": 2}}
+      {"id": "cloudflare-ai", "name": "Cloudflare AI", "type": "feed", "adapter": "rss_atom", "url": "https://blog.cloudflare.com/tag/ai/rss/", "stability": "mid", "adapter_config": {"provides_blocks": true, "since": "2026-12-19", "initial_backfill_limit": 2, "max_items_per_run": 2}},
+      {"id": "epoch-ai", "name": "Epoch AI", "type": "feed", "adapter": "rss_atom", "url": "https://epoch.ai/atom.xml", "stability": "mid", "adapter_config": {"require_full": true, "since": "2026-12-20", "initial_backfill_limit": 2, "max_items_per_run": 2}},
+      {"id": "metr", "name": "METR", "type": "feed", "adapter": "rss_atom", "url": "https://metr.org/feed.xml", "stability": "mid", "adapter_config": {"provides_blocks": true, "since": "2026-12-20", "initial_backfill_limit": 2, "max_items_per_run": 2}},
+      {"id": "quanta-magazine", "name": "Quanta Magazine", "type": "feed", "adapter": "rss_atom", "url": "https://www.quantamagazine.org/feed/", "stability": "mid", "adapter_config": {"require_full": true, "since": "2026-12-20", "initial_backfill_limit": 2, "max_items_per_run": 2}}
     ]},
     {"slug": "digital", "name": "数码", "order": 4, "sources": [
       {"id": "apple-newsroom", "name": "Apple Newsroom", "type": "feed", "url": "https://www.apple.com/newsroom/rss-feed.rss", "stability": "stable"},
@@ -63,7 +71,8 @@
       {"id": "selfhst", "name": "selfh.st", "type": "feed", "url": "https://selfh.st/rss/", "stability": "stable", "source_group": "oss-tools"},
       {"id": "itsfoss", "name": "It's FOSS", "type": "feed", "url": "https://itsfoss.com/rss/", "stability": "stable", "source_group": "oss-tools", "enabled": false},
       {"id": "mcp-blog", "name": "MCP 官方博客", "type": "feed", "adapter": "rss_atom", "url": "https://blog.modelcontextprotocol.io/index.xml", "stability": "mid", "source_group": "oss-tools", "adapter_config": {"provides_blocks": true, "since": "2026-12-19", "initial_backfill_limit": 2, "max_items_per_run": 2}},
-      {"id": "anthropic-engineering", "name": "Anthropic Engineering", "type": "page", "adapter": "html_list", "url": "https://www.anthropic.com/engineering", "stability": "mid", "source_group": "official-blog", "article_hosts": ["anthropic.com"], "adapter_config": {"url_pattern": "^https://(www\\.)?anthropic\\.com/(engineering|research)/[^/?#]+$", "since": "2026-12-19", "initial_backfill_limit": 2, "max_items_per_run": 2, "require_full": true}}
+      {"id": "anthropic-engineering", "name": "Anthropic Engineering", "type": "page", "adapter": "html_list", "url": "https://www.anthropic.com/engineering", "stability": "mid", "source_group": "official-blog", "article_hosts": ["anthropic.com"], "adapter_config": {"url_pattern": "^https://(www\\.)?anthropic\\.com/(engineering|research)/[^/?#]+$", "since": "2026-12-19", "initial_backfill_limit": 2, "max_items_per_run": 2, "require_full": true}},
+      {"id": "duckdb-blog", "name": "DuckDB", "type": "feed", "adapter": "rss_atom", "url": "https://duckdb.org/feed.xml", "stability": "mid", "source_group": "oss-tools", "adapter_config": {"provides_blocks": true, "since": "2026-12-20", "initial_backfill_limit": 2, "max_items_per_run": 2}}
     ]}
   ],
   "excluded_sources": ["reorx_share", "mail", "liangjiahepost", "titan_pain"],
