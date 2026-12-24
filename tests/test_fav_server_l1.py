@@ -380,17 +380,26 @@ class FavServerS1ToS5Tests(unittest.TestCase):
         self.assertEqual(hot_past['completeness'], 'link_only')
         self.assertNotEqual(hot_cur['favorite_id'], hot_past['favorite_id'])
 
-        # S7 media-only missing
-        st, _, mom = self.harness.json_request(
-            'POST',
-            f'{API_PREFIX}/ops/save',
-            cookie=self.cookie,
-            body={'op_id': 'op-s7-mom', 'item_type': 'post', 'item_id': 'weibo-1560906700:s7-media-only-missing'},
-        )
-        self.assertEqual(st, 200)
-        self.assertEqual(mom['completeness'], 'media_only_missing')
-        self.assertEqual(mom['media_saved_count'], 0)
-        self.assertEqual(mom['media_total_count'], 1)
+        # S7 media-only missing (intact parent media/s7/ dir, single missing file)
+        with tempfile.TemporaryDirectory() as s7_tmp:
+            s7_live = Path(s7_tmp) / 'live'
+            shutil.copytree(FIXTURE_DIR / 'site_live', s7_live)
+            (s7_live / 'rebang' / 'media' / 's7').mkdir(parents=True, exist_ok=True)
+            h_s7 = _FavTestHarness(Path(s7_tmp) / 'state', site_root=s7_live, site_prev_root=None)
+            try:
+                _, ck_s7, _ = h_s7.login()
+                st, _, mom = h_s7.json_request(
+                    'POST',
+                    f'{API_PREFIX}/ops/save',
+                    cookie=ck_s7,
+                    body={'op_id': 'op-s7-mom', 'item_type': 'post', 'item_id': 'weibo-1560906700:s7-media-only-missing'},
+                )
+                self.assertEqual(st, 200)
+                self.assertEqual(mom['completeness'], 'media_only_missing')
+                self.assertEqual(mom['media_saved_count'], 0)
+                self.assertEqual(mom['media_total_count'], 1)
+            finally:
+                h_s7.close()
 
         # S3 body_pending stays pending on refill when still pending
         st, _, pend = self.harness.json_request(
@@ -1518,8 +1527,11 @@ class FavServerR1BlockersB1ToB9Tests(unittest.TestCase):
                 finally:
                     h.close()
 
-        # Intact tree with genuinely missing single image STILL reports missing_in_site honestly
-        h_intact = _FavTestHarness(self.tmp_dir / 'b2_intact')
+        # Intact tree with existing parent media/s7/ dir and genuinely missing single image STILL reports missing_in_site
+        intact_live = self.tmp_dir / 'b2_intact_live'
+        shutil.copytree(FIXTURE_DIR / 'site_live', intact_live)
+        (intact_live / 'rebang' / 'media' / 's7').mkdir(parents=True, exist_ok=True)
+        h_intact = _FavTestHarness(self.tmp_dir / 'b2_intact', site_root=intact_live, site_prev_root=None)
         try:
             _, cookie, _ = h_intact.login()
             st, _, mom = h_intact.json_request(
@@ -1616,6 +1628,135 @@ class FavServerR1BlockersB1ToB9Tests(unittest.TestCase):
             finally:
                 os.scandir = real_scandir  # type: ignore[assignment]
         self.assertEqual(partial_snapshots, 0, f'detected {partial_snapshots} partial snapshots during concurrent rmtree')
+
+    def test_b2_sibling_media_subdir_deleted_and_concurrent_rmtree_never_save_partial(self) -> None:
+        # Production-like nested sibling layout: media/x/ (item images) alongside media/weibo/ (sibling dir)
+        src = self.tmp_dir / 'b2_sib_src'
+        shutil.copytree(FIXTURE_DIR / 'site_live', src)
+        media_dir = src / 'rebang' / 'media'
+        shutil.move(str(media_dir / 's1'), str(media_dir / 'x'))
+        for json_file in (src / 'rebang' / 'data').rglob('*.json'):
+            if 'orig' in json_file.parts:
+                continue
+            json_file.write_text(
+                json_file.read_text(encoding='utf-8').replace('"media/s1/', '"media/x/'),
+                encoding='utf-8',
+            )
+        sibling_dir = media_dir / 'weibo'
+        sibling_dir.mkdir(parents=True, exist_ok=True)
+        for i in range(2500):
+            (sibling_dir / f'{i:06d}.webp').write_bytes(b'x')
+
+        # Empty live tree (item only in prev)
+        live_dir = self.tmp_dir / 'b2_sib_live'
+        shutil.copytree(src, live_dir, ignore=shutil.ignore_patterns('weibo'))
+        live_idx_p = live_dir / 'rebang' / 'data' / 'id-index.json'
+        live_idx = json.loads(live_idx_p.read_text(encoding='utf-8'))
+        live_idx.pop('mit-news-ai:s1-translated-long', None)
+        live_idx_p.write_text(json.dumps(live_idx), encoding='utf-8')
+
+        # 1. Static half-deleted prev: delete media/x/ while media/, media/weibo/, meta.json remain intact -> 410, 0 rows
+        prev_static = self.tmp_dir / 'b2_sib_prev_static'
+        shutil.copytree(src, prev_static)
+        shutil.rmtree(prev_static / 'rebang' / 'media' / 'x')
+        self.assertTrue((prev_static / 'rebang' / 'media' / 'weibo').is_dir())
+        self.assertTrue((prev_static / 'rebang' / 'data' / 'meta.json').is_file())
+
+        h = _FavTestHarness(self.tmp_dir / 'b2_sib_state', site_root=live_dir, site_prev_root=prev_static)
+        try:
+            _, cookie, _ = h.login()
+            st, _, res = h.json_request(
+                'POST',
+                f'{API_PREFIX}/ops/save',
+                cookie=cookie,
+                body={'op_id': 'op-b2-sib-static', 'item_type': 'news', 'item_id': 'mit-news-ai:s1-translated-long'},
+            )
+            self.assertEqual(st, 410, f'missing target parent media/x/ must abort with 410, got {res}')
+            self.assertEqual(res['error'], 'NOT_IN_SITE')
+            with h.app.db.read_connection() as conn:
+                self.assertEqual(conn.execute('SELECT COUNT(*) FROM favorites').fetchone()[0], 0)
+        finally:
+            h.close()
+
+        # 2. Real concurrent reverse-ordered shutil.rmtree (deletes media/x/ first, then spends time on media/weibo/)
+        real_scandir = os.scandir
+
+        class _ReverseScandir:
+            def __init__(self, it) -> None:
+                self._it = it
+                self._entries = sorted(it, key=lambda e: e.name, reverse=True)
+
+            def __iter__(self):
+                return iter(self._entries)
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args) -> None:
+                self._it.close()
+
+            def close(self) -> None:
+                self._it.close()
+
+        partial_snapshots = 0
+        for run_idx in range(4):
+            race_tree = self.tmp_dir / f'b2_sib_race_{run_idx}'
+            shutil.copytree(src, race_tree)
+            reader = SiteReader(FavConfig(
+                db_path=self.tmp_dir / 'sib_race_db',
+                auth_path=self.tmp_dir / 'sib_race_auth',
+                site_root=race_tree,
+                enforce_permissions=False,
+            ))
+            os.scandir = lambda p='.': _ReverseScandir(real_scandir(p))  # type: ignore[assignment]
+            try:
+                deleter = threading.Thread(target=shutil.rmtree, args=(race_tree,))
+                deleter.start()
+                while deleter.is_alive():
+                    snap = reader.read_item('mit-news-ai:s1-translated-long', now_iso='2026-12-24T00:00:00Z')
+                    if snap is not None and (snap.media_saved_count != 5 or snap.orig_status != 'saved'):
+                        partial_snapshots += 1
+                deleter.join(timeout=15.0)
+            finally:
+                os.scandir = real_scandir  # type: ignore[assignment]
+        self.assertEqual(partial_snapshots, 0, f'detected {partial_snapshots} partial snapshots with sibling subdirs')
+
+    def test_b2_intact_parent_dir_single_missing_file_marks_missing_in_site(self) -> None:
+        # Intact tree where parent media/x/ exists alongside media/weibo/, and ONLY cover.png is missing
+        tree = self.tmp_dir / 'b2_single_missing_tree'
+        shutil.copytree(FIXTURE_DIR / 'site_live', tree)
+        media_dir = tree / 'rebang' / 'media'
+        shutil.move(str(media_dir / 's1'), str(media_dir / 'x'))
+        (media_dir / 'weibo').mkdir(parents=True, exist_ok=True)
+        for json_file in (tree / 'rebang' / 'data').rglob('*.json'):
+            if 'orig' in json_file.parts:
+                continue
+            json_file.write_text(
+                json_file.read_text(encoding='utf-8').replace('"media/s1/', '"media/x/'),
+                encoding='utf-8',
+            )
+        # Remove only the single cover file while keeping parent directory media/x/ intact
+        (media_dir / 'x' / 'cover.png').unlink()
+
+        h = _FavTestHarness(self.tmp_dir / 'b2_single_missing_state', site_root=tree, site_prev_root=None)
+        try:
+            _, cookie, _ = h.login()
+            st, _, saved = h.json_request(
+                'POST',
+                f'{API_PREFIX}/ops/save',
+                cookie=cookie,
+                body={'op_id': 'op-b2-single-missing', 'item_type': 'news', 'item_id': 'mit-news-ai:s1-translated-long'},
+            )
+            self.assertEqual(st, 200)
+            self.assertEqual(saved['completeness'], 'full_body')
+            self.assertEqual(saved['orig_status'], 'saved')
+            self.assertEqual((saved['media_saved_count'], saved['media_total_count']), (4, 5))
+            _, _, det = h.json_request('GET', f'{API_PREFIX}/items/{saved["favorite_id"]}', cookie=cookie)
+            cover_rows = [m for m in det['media'] if m['role'] == 'cover']
+            self.assertEqual(len(cover_rows), 1)
+            self.assertEqual(cover_rows[0]['status'], 'missing_in_site')
+        finally:
+            h.close()
 
     def test_b3_telegram_tg_media_single_multi_video_preview_and_cover_dedup(self) -> None:
         site_dir = self.tmp_dir / 'site_b3'

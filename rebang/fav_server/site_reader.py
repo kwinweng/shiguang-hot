@@ -212,10 +212,13 @@ class _RebangTreeHandle:
         if init_orig_fp is not None and orig_fp != init_orig_fp:
             return None
 
-        ancestor_fps: list[tuple[int, int, int, int] | None] = []
+        ancestor_fps: list[tuple[int, int, int, int]] = []
         if extra_parent_dirs:
             for depth in range(1, len(extra_parent_dirs) + 1):
-                ancestor_fps.append(_stat_rel_dir_fp(self.rebang_fd, extra_parent_dirs[:depth]))
+                fp = _stat_rel_dir_fp(self.rebang_fd, extra_parent_dirs[:depth])
+                if fp is None:
+                    return None
+                ancestor_fps.append(fp)
 
         return (fresh_fp, data_fp, tuple(manifest_fps), media_fp, orig_fp, tuple(ancestor_fps))
 
