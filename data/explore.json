@@ -1,6 +1,62 @@
 {
   "messages": [
     {
+      "category": "苹果数码",
+      "day": "2026-12-24",
+      "id": "trial-0f43b4afff6a530a9be8",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/10/apple-watch-series-12-watchos-27-2-music.jpg?quality=82&strip=all&w=1600",
+      "link": "https://9to5mac.com/2026/12/24/apple-watch-gets-new-fitness-focused-ad-quitting-is-comfortable-dont-give-in/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "Apple is getting a head start on New Year’s resolutions with a new video promoting the Apple Watch Series 12 ( $309, reg. $399 ). The emphasis this time is on sticking with your fitness goals throughout the year. more…",
+      "text": "Apple is getting a head start on New Year’s resolutions with a new video promoting the Apple Watch Series 12 ( $309, reg. $399 ). The emphasis this time is on sticking with your fitness goals throughout the year. more…",
+      "time": "2026-12-24T18:08:37+00:00",
+      "title": "Apple Watch gets new fitness-focused ad: ‘Quitting is comfortable. Don’t give in.’"
+    },
+    {
+      "category": "影视",
+      "day": "2026-12-24",
+      "id": "trial-83e596f0d6a50ebe007c",
+      "image": "https://www.whats-on-netflix.com/wp-content/uploads/2026/12/what-to-watch-after-the-further-mis-adventures-of-cliff-booth.jpg",
+      "link": "https://www.whats-on-netflix.com/what-to-watch/what-to-watch-after-cliff-booth-netflix/",
+      "section": "play",
+      "source": "whats-on-netflix",
+      "source_name": "What's on Netflix",
+      "summary": "Loved Cliff Booth's '70s hustle? These Netflix Originals, from Dolemite Is My Name to Roma, scratch the same itch.",
+      "text": "Loved Cliff Booth's '70s hustle? These Netflix Originals, from Dolemite Is My Name to Roma, scratch the same itch.",
+      "time": "2026-12-24T18:01:17+00:00",
+      "title": "7 Netflix Originals to Watch After ‘The Further Mis-Adventures of Cliff Booth’"
+    },
+    {
+      "category": "影视",
+      "day": "2026-12-24",
+      "id": "trial-1b5c678768988990a787",
+      "image": "https://www.whats-on-netflix.com/wp-content/uploads/2026/12/man-on-fire-canceled-at-netflix-wont-return-for-season-2.webp",
+      "link": "https://www.whats-on-netflix.com/news/man-on-fire-season-2-canceled-netflix/",
+      "section": "play",
+      "source": "whats-on-netflix",
+      "source_name": "What's on Netflix",
+      "summary": "The Yahya Abdul-Mateen II thriller was Netflix’s eighth most-watched show in the first half of 2026, but it won’t be back for season 2.",
+      "text": "The Yahya Abdul-Mateen II thriller was Netflix’s eighth most-watched show in the first half of 2026, but it won’t be back for season 2.",
+      "time": "2026-12-24T17:34:51+00:00",
+      "title": "‘Man on Fire’ Canceled at Netflix; Won’t Return for Season 2"
+    },
+    {
+      "category": "影视",
+      "day": "2026-12-24",
+      "id": "trial-704c4ff668ec6012ea99",
+      "image": "https://www.whats-on-netflix.com/wp-content/uploads/2026/12/xo-kitty-season-4-not-happening-canceled-at-netflix.jpg",
+      "link": "https://www.whats-on-netflix.com/news/xo-kitty-canceled-at-netflix-after-three-seasons-wont-return-for-season-4-or-movie/",
+      "section": "play",
+      "source": "whats-on-netflix",
+      "source_name": "What's on Netflix",
+      "summary": "After almost nine months of waiting, XO, Kitty fans finally have an answer, and sadly, it’s not the one they wanted. Netflix has canceled the To All the Boys spin-off after three seasons, and the...",
+      "text": "After almost nine months of waiting, XO, Kitty fans finally have an answer, and sadly, it’s not the one they wanted. Netflix has canceled the To All the Boys spin-off after three seasons, and the...",
+      "time": "2026-12-24T17:16:33+00:00",
+      "title": "‘XO, Kitty’ Canceled at Netflix After Three Seasons; Won’t Return for Season 4 or Movie"
+    },
+    {
       "category": "影视",
       "day": "2026-12-24",
       "id": "trial-ba6762eba322de3cdfc5",
