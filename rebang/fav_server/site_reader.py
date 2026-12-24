@@ -15,6 +15,7 @@ import json
 import os
 import re
 import stat
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -87,20 +88,53 @@ class _TransientTreeError(Exception):
     """Raised when a tree disappears or shifts mid-read (e.g. concurrent news-sync swap)."""
 
 
+def _dir_fingerprint(fd: int) -> tuple[int, int, int, int]:
+    st = os.fstat(fd)
+    return (st.st_dev, st.st_ino, st.st_mtime_ns, st.st_ctime_ns)
+
+
+def _stat_rel_dir_fp(base_fd: int, segments: tuple[str, ...]) -> tuple[int, int, int, int] | None:
+    """Return (st_dev, st_ino, st_mtime_ns, st_ctime_ns) for a relative directory without following symlinks."""
+    cur_fd = base_fd
+    owned_fd: int | None = None
+    try:
+        for seg in segments:
+            try:
+                nxt = os.open(seg, _DIR_FLAGS, dir_fd=cur_fd)
+            except OSError:
+                return None
+            if owned_fd is not None:
+                os.close(owned_fd)
+            owned_fd = nxt
+            cur_fd = nxt
+        return _dir_fingerprint(cur_fd)
+    finally:
+        if owned_fd is not None:
+            os.close(owned_fd)
+
+
 class _RebangTreeHandle:
     """Context manager holding a verified dir_fd anchored at <tree_root>/rebang."""
 
-    def __init__(self, tree_root: Path) -> None:
+    def __init__(self, tree_root: Path, *, settle_seconds: float = 0.05) -> None:
         self.tree_root = Path(tree_root)
+        self.settle_seconds = max(0.0, float(settle_seconds))
         self.rebang_fd: int | None = None
         self._rebang_stat_id: tuple[int, int] | None = None
+        self._initial_dir_fps: dict[tuple[str, ...], tuple[int, int, int, int] | None] = {}
 
     def __enter__(self) -> _RebangTreeHandle:
         tree_fd = os.open(self.tree_root, _ROOT_DIR_FLAGS)
         try:
             self.rebang_fd = os.open('rebang', _DIR_FLAGS, dir_fd=tree_fd)
-            st = os.fstat(self.rebang_fd)
-            self._rebang_stat_id = (st.st_dev, st.st_ino)
+            rebang_fp = _dir_fingerprint(self.rebang_fd)
+            self._rebang_stat_id = (rebang_fp[0], rebang_fp[1])
+            self._initial_dir_fps = {
+                (): rebang_fp,
+                ('data',): _stat_rel_dir_fp(self.rebang_fd, ('data',)),
+                ('media',): _stat_rel_dir_fp(self.rebang_fd, ('media',)),
+                ('data', 'orig'): _stat_rel_dir_fp(self.rebang_fd, ('data', 'orig')),
+            }
         finally:
             os.close(tree_fd)
         return self
@@ -110,49 +144,112 @@ class _RebangTreeHandle:
             os.close(self.rebang_fd)
             self.rebang_fd = None
         self._rebang_stat_id = None
+        self._initial_dir_fps = {}
 
-    def verify_tree_intact(self) -> bool:
-        """Confirm <tree_root>/rebang still points to the same inode and meta/id-index still exist.
-
-        Guards against concurrent shutil.rmtree(previous) + os.rename(stage, previous) in news-sync.sh
-        so a mid-deletion read never commits a half-captured snapshot (B2 / M10).
-        """
+    def _capture_integrity_snapshot(
+        self,
+        *,
+        require_media_dir: bool,
+        require_orig_dir: bool,
+        extra_parent_dirs: tuple[str, ...] | None,
+    ) -> tuple[object, ...] | None:
         if self.rebang_fd is None or self._rebang_stat_id is None:
-            return False
-        # 1. Confirm tree_root/rebang still resolves to the exact same (st_dev, st_ino)
+            return None
+        # 1. Confirm tree_root/rebang still resolves to the exact same (st_dev, st_ino) & mtime/ctime
         try:
             tree_fd = os.open(self.tree_root, _ROOT_DIR_FLAGS)
         except OSError:
-            return False
+            return None
         try:
             try:
                 fresh_fd = os.open('rebang', _DIR_FLAGS, dir_fd=tree_fd)
             except OSError:
-                return False
+                return None
             try:
-                fresh_st = os.fstat(fresh_fd)
-                if (fresh_st.st_dev, fresh_st.st_ino) != self._rebang_stat_id:
-                    return False
+                fresh_fp = _dir_fingerprint(fresh_fd)
+                if (fresh_fp[0], fresh_fp[1]) != self._rebang_stat_id:
+                    return None
+                if fresh_fp != self._initial_dir_fps.get(()):
+                    return None
             finally:
                 os.close(fresh_fd)
         finally:
             os.close(tree_fd)
 
-        # 2. Confirm key manifest files still exist under the anchored rebang_fd
+        # 2. Confirm data/, meta.json, id-index.json and watched top-level dirs are present and unmodified
+        data_fp = _stat_rel_dir_fp(self.rebang_fd, ('data',))
+        if data_fp is None or data_fp != self._initial_dir_fps.get(('data',)):
+            return None
+
         try:
             data_fd = os.open('data', _DIR_FLAGS, dir_fd=self.rebang_fd)
         except OSError:
-            return False
+            return None
+        manifest_fps: list[tuple[int, int, int, int]] = []
         try:
             for fname in ('meta.json', 'id-index.json'):
                 try:
                     st = os.stat(fname, dir_fd=data_fd, follow_symlinks=False)
                 except OSError:
-                    return False
+                    return None
                 if not stat.S_ISREG(st.st_mode):
-                    return False
+                    return None
+                manifest_fps.append((st.st_dev, st.st_ino, st.st_mtime_ns, st.st_ctime_ns))
         finally:
             os.close(data_fd)
+
+        media_fp = _stat_rel_dir_fp(self.rebang_fd, ('media',))
+        init_media_fp = self._initial_dir_fps.get(('media',))
+        if require_media_dir and media_fp is None:
+            return None
+        if init_media_fp is not None and media_fp != init_media_fp:
+            return None
+
+        orig_fp = _stat_rel_dir_fp(self.rebang_fd, ('data', 'orig'))
+        init_orig_fp = self._initial_dir_fps.get(('data', 'orig'))
+        if require_orig_dir and orig_fp is None:
+            return None
+        if init_orig_fp is not None and orig_fp != init_orig_fp:
+            return None
+
+        ancestor_fps: list[tuple[int, int, int, int] | None] = []
+        if extra_parent_dirs:
+            for depth in range(1, len(extra_parent_dirs) + 1):
+                ancestor_fps.append(_stat_rel_dir_fp(self.rebang_fd, extra_parent_dirs[:depth]))
+
+        return (fresh_fp, data_fp, tuple(manifest_fps), media_fp, orig_fp, tuple(ancestor_fps))
+
+    def verify_tree_intact(
+        self,
+        *,
+        require_media_dir: bool = False,
+        require_orig_dir: bool = False,
+        extra_parent_dirs: tuple[str, ...] | None = None,
+        settle: bool = False,
+    ) -> bool:
+        """Confirm <tree_root>/rebang is intact and not undergoing concurrent shutil.rmtree (B2/M10).
+
+        When ``settle=True`` (triggered only on unexpected ENOENT for referenced media/orig),
+        waits a brief stabilization window and re-verifies directory fingerprints so an in-progress
+        rmtree deleting sibling files inside media/ or data/orig/ is caught and never commits a
+        partial snapshot.
+        """
+        first = self._capture_integrity_snapshot(
+            require_media_dir=require_media_dir,
+            require_orig_dir=require_orig_dir,
+            extra_parent_dirs=extra_parent_dirs,
+        )
+        if first is None:
+            return False
+        if settle and self.settle_seconds > 0:
+            time.sleep(self.settle_seconds)
+            second = self._capture_integrity_snapshot(
+                require_media_dir=require_media_dir,
+                require_orig_dir=require_orig_dir,
+                extra_parent_dirs=extra_parent_dirs,
+            )
+            if second is None or second != first:
+                return False
         return True
 
     def read_file_segments(self, segments: tuple[str, ...], *, max_bytes: int) -> bytes | None:
@@ -316,9 +413,13 @@ def _load_verified_orig(handle: _RebangTreeHandle, item_id: str, orig_ref: str) 
     except (ValueError, OverflowError, UnicodeDecodeError, json.JSONDecodeError):
         return None
     if loaded is None:
-        # B2: distinguish genuinely missing orig file from concurrent tree deletion/swap
-        if not handle.verify_tree_intact():
-            raise _TransientTreeError('site tree removed or swapped before orig read')
+        # B2: distinguish genuinely missing orig file from half-deleted or swapping tree
+        if not handle.verify_tree_intact(
+            require_orig_dir=True,
+            extra_parent_dirs=('data', 'orig'),
+            settle=True,
+        ):
+            raise _TransientTreeError('site tree removed, half-deleted, or unstable before orig read')
         return None
     raw_text, doc = loaded
     expected = hashlib.sha256(f'{item_id}\0{raw_text}'.encode()).hexdigest()[:32]
@@ -499,9 +600,13 @@ def _capture_media(
             continue
 
         if raw_bytes is None:
-            # B2: verify the tree was not deleted/swapped mid-read before marking missing_in_site
-            if not handle.verify_tree_intact():
-                raise _TransientTreeError('site tree removed or swapped during media capture')
+            # B2: verify tree & media/ dir are present and stable before marking missing_in_site
+            if not handle.verify_tree_intact(
+                require_media_dir=True,
+                extra_parent_dirs=segs[:-1],
+                settle=True,
+            ):
+                raise _TransientTreeError('site tree removed, half-deleted, or unstable during media capture')
             refs.append(CapturedMediaRef(
                 ord=ord_idx,
                 role=role,
@@ -872,7 +977,7 @@ class SiteReader:
         self, tree_root: Path, source_label: str, item_id: str, *, now_iso: str
     ) -> CapturedSnapshot | None:
         try:
-            handle_ctx = _RebangTreeHandle(tree_root)
+            handle_ctx = _RebangTreeHandle(tree_root, settle_seconds=self.config.tree_enoent_settle_seconds)
         except OSError:
             return None
         try:
@@ -939,8 +1044,13 @@ class SiteReader:
                     max_media_total_bytes=self.config.max_media_total_bytes,
                     now_iso=now_iso,
                 )
-                # B2: final integrity check ensures tree was intact through the entire capture
-                if not handle.verify_tree_intact():
+                has_local_media = any(r.status != 'remote_not_fetched' for r in snap.media_refs)
+                has_orig_ref = bool(isinstance(found.get('orig_ref'), str) and found.get('orig_ref'))
+                # B2: final integrity check ensures tree & critical dirs remained intact through capture
+                if not handle.verify_tree_intact(
+                    require_media_dir=has_local_media,
+                    require_orig_dir=has_orig_ref,
+                ):
                     raise _TransientTreeError('site tree mutated during snapshot capture')
                 return snap
         except FileNotFoundError:
@@ -985,7 +1095,7 @@ class SiteReader:
     ) -> CapturedSnapshot | None:
         del now_iso
         try:
-            with _RebangTreeHandle(tree_root) as handle:
+            with _RebangTreeHandle(tree_root, settle_seconds=self.config.tree_enoent_settle_seconds) as handle:
                 meta_loaded = handle.read_json_segments(('data', 'meta.json'))
                 if meta_loaded is None:
                     return None

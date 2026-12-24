@@ -501,10 +501,12 @@ class FavRequestHandler(BaseHTTPRequestHandler):
 class ThreadingFavTCPServer(socketserver.ThreadingMixIn, HTTPServer):
     daemon_threads = True
     allow_reuse_address = True
+    request_queue_size = 32
 
 
 class ThreadingFavUnixServer(socketserver.ThreadingMixIn, socketserver.UnixStreamServer):
     daemon_threads = True
+    request_queue_size = 32
 
     def __init__(self, socket_path: str, handler_cls: type[FavRequestHandler], *, socket_mode: int = 0o660) -> None:
         self.socket_path = Path(socket_path)

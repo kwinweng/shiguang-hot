@@ -34,8 +34,8 @@ def _clean_text(value: object, *, max_len: int = 1024) -> str:
 def _estimate_captured_bytes(captured: CapturedSnapshot) -> int:
     payload_bytes = len(json.dumps(captured.payload, ensure_ascii=False, separators=(',', ':')).encode('utf-8'))
     blob_bytes = sum(b.byte_size for b in captured.blobs)
-    # Include modest SQLite B-tree/row overhead; exact page_count check enforces final cap pre-commit
-    return payload_bytes + blob_bytes + 4096
+    # Use actual payload+blob size; pre-commit PRAGMA page_count enforces exact SQLite growth cap (B5)
+    return payload_bytes + blob_bytes
 
 
 def _normalize_iso_or_none(value: object) -> str | None:
@@ -1129,9 +1129,9 @@ class FavService:
                 target_type = 'hot' if is_hot else 'legacy'
                 payload, meta_fields, resolved_url = _sanitize_fallback_card(target_type, item_id, c_url, rec['card'])
                 payload_json = json.dumps(payload, ensure_ascii=False, separators=(',', ':'))
-                est = len(payload_json.encode('utf-8')) + 4096
+                est = len(payload_json.encode('utf-8'))
                 return ({**rec, '_card_prepared': (target_type, payload_json, meta_fields, resolved_url)}, None, est)
-            return (rec, None, 4096)
+            return (rec, None, 256)
 
         def _commit_prepared_group(
             group: list[tuple[dict[str, Any], CapturedSnapshot | None, int]],
@@ -1343,27 +1343,32 @@ class FavService:
                             break
                 else:
                     disk_guard_exc = exc
-                break
+                # B5: only stop outer loop if an item actually hit disk guard; otherwise continue!
+                if disk_guard_exc is not None:
+                    break
 
         with self.db.read_connection() as rconn:
             server_rev = self.db.get_server_rev(rconn)
 
         imported_total = imported_backfilled + imported_legacy_card + imported_pending_reconcile
         deferred_disk_guard = total_norm - processed_count
+        accounted_no_defer = (
+            invalid_count
+            + duplicate_in_batch
+            + skipped_existing_active
+            + skipped_existing_trashed
+            + imported_total
+        )
 
-        if disk_guard_exc is not None:
-            accounted = (
-                invalid_count
-                + duplicate_in_batch
-                + skipped_existing_active
-                + skipped_existing_trashed
-                + imported_total
-                + deferred_disk_guard
-            )
+        # B5 strong guard: never return 200 or cache op_id if any item was deferred or accounting mismatches
+        if disk_guard_exc is not None or deferred_disk_guard > 0 or accounted_no_defer != total_received:
+            reason = disk_guard_exc.reason if disk_guard_exc is not None else 'disk_guard_deferred'
+            details = disk_guard_exc.details if disk_guard_exc is not None else self.db.disk_guard_status()
+            accounted_with_defer = accounted_no_defer + deferred_disk_guard
             return (507, {
                 'error': 'DISK_GUARD_ACTIVE',
-                'reason': disk_guard_exc.reason,
-                'disk_guard': disk_guard_exc.details,
+                'reason': reason,
+                'disk_guard': details,
                 'partial_commit': imported_total > 0,
                 'total_received': total_received,
                 'invalid_count': invalid_count,
@@ -1375,17 +1380,10 @@ class FavService:
                 'imported_pending_reconcile': imported_pending_reconcile,
                 'imported_total': imported_total,
                 'deferred_disk_guard': deferred_disk_guard,
-                'identity_ok': accounted == total_received,
+                'identity_ok': accounted_with_defer == total_received,
                 'server_rev': server_rev,
             })
 
-        accounted = (
-            invalid_count
-            + duplicate_in_batch
-            + skipped_existing_active
-            + skipped_existing_trashed
-            + imported_total
-        )
         result: dict[str, Any] = {
             'total_received': total_received,
             'invalid_count': invalid_count,
@@ -1397,7 +1395,7 @@ class FavService:
             'imported_pending_reconcile': imported_pending_reconcile,
             'imported_total': imported_total,
             'deferred_disk_guard': 0,
-            'identity_ok': accounted == total_received,
+            'identity_ok': accounted_no_defer == total_received,
             'server_rev': server_rev,
         }
         if op_id is not None:

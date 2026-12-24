@@ -54,6 +54,7 @@ DEFAULT_IMPORT_BATCH_MAX_BYTES = 4 * 1024 * 1024
 DEFAULT_MAX_CONCURRENT_REQUESTS = 16
 DEFAULT_SOCKET_TIMEOUT_SECONDS = 30.0
 DEFAULT_SOCKET_MODE = 0o660
+DEFAULT_TREE_ENOENT_SETTLE_SECONDS = 0.05
 
 
 @dataclass(frozen=True)
@@ -89,6 +90,7 @@ class FavConfig:
     max_concurrent_requests: int = DEFAULT_MAX_CONCURRENT_REQUESTS
     socket_timeout_seconds: float = DEFAULT_SOCKET_TIMEOUT_SECONDS
     socket_mode: int = DEFAULT_SOCKET_MODE
+    tree_enoent_settle_seconds: float = DEFAULT_TREE_ENOENT_SETTLE_SECONDS
     now_fn: Callable[[], float] = field(default=time.time, repr=False, compare=False)
     free_bytes_fn: Callable[[Path], int] | None = field(default=None, repr=False, compare=False)
 

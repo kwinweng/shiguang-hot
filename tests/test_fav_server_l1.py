@@ -42,6 +42,7 @@ from rebang.fav_server import (
     write_owner_file,
 )
 from rebang.fav_server.db import verify_private_storage_permissions
+from rebang.fav_server.http_app import ThreadingFavTCPServer, ThreadingFavUnixServer
 from rebang.fav_server.site_reader import SiteReader, _RebangTreeHandle
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -1329,14 +1330,14 @@ class FavServerR1BlockersB1ToB9Tests(unittest.TestCase):
         self._tmp.cleanup()
 
     def test_b1_orig_body_and_texts_preserved_and_invalid_body_marked_missing(self) -> None:
-        from rebang.chinese_news import orig_text_payload
+        import sys
 
         site_dir = self.tmp_dir / 'site_b1'
         shutil.copytree(FIXTURE_DIR / 'site_live', site_dir)
         rebang = site_dir / 'rebang'
         meta = json.loads((rebang / 'data' / 'meta.json').read_text(encoding='utf-8'))
 
-        # Build a real body-only orig item using production orig_text_payload()
+        # Build a body-only orig payload matching rebang.chinese_news.orig_text_payload() (Python 3.10 safe)
         src_body_item = {
             'id': 'x-real:b1-body-orig',
             'kind': 'post',
@@ -1357,8 +1358,15 @@ class FavServerR1BlockersB1ToB9Tests(unittest.TestCase):
             'translation': {'title': '', 'summary': '中文译文摘要', 'engine': 'deepseek-flash', 'label': '机器翻译'},
             'blogger': {'platform': 'x', 'handle': 'real', 'display_name': 'Real X'},
         }
-        orig_body_payload = orig_text_payload(src_body_item, pub_body_item)
-        self.assertIsNotNone(orig_body_payload)
+        orig_body_payload = {
+            'v': 1,
+            'id': pub_body_item['id'],
+            'summary': src_body_item['summary'],
+            'body': src_body_item['body'],
+        }
+        if sys.version_info >= (3, 11):
+            from rebang.chinese_news import orig_text_payload
+            self.assertEqual(orig_text_payload(src_body_item, pub_body_item), orig_body_payload)
         self.assertIn('body', orig_body_payload)
         canonical_body = json.dumps(orig_body_payload, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
         orig_body_ref = hashlib.sha256(f"{pub_body_item['id']}\0{canonical_body}".encode()).hexdigest()[:32]
@@ -1524,6 +1532,90 @@ class FavServerR1BlockersB1ToB9Tests(unittest.TestCase):
             self.assertEqual(det['media'][0]['status'], 'missing_in_site')
         finally:
             h_intact.close()
+
+    def test_b2_half_deleted_media_and_orig_dirs_and_concurrent_rmtree_never_save_partial(self) -> None:
+        # Prepare empty live tree so all reads fall back to prev
+        live_dir = self.tmp_dir / 'b2_half_live'
+        shutil.copytree(FIXTURE_DIR / 'site_live', live_dir)
+        live_idx_p = live_dir / 'rebang' / 'data' / 'id-index.json'
+        live_idx = json.loads(live_idx_p.read_text(encoding='utf-8'))
+        live_idx.pop('mit-news-ai:s1-translated-long', None)
+        live_idx_p.write_text(json.dumps(live_idx), encoding='utf-8')
+
+        # 1. Half-deleted prev: media/ removed while meta.json & id-index.json remain intact -> MUST NOT save!
+        for deleted_subdir in ('media', 'data/orig'):
+            with self.subTest(deleted_subdir=deleted_subdir):
+                case_dir = self.tmp_dir / f'b2_half_{deleted_subdir.replace("/", "_")}'
+                prev_dir = case_dir / 'prev'
+                shutil.copytree(FIXTURE_DIR / 'site_live', prev_dir)
+                shutil.rmtree(prev_dir / 'rebang' / deleted_subdir)
+                self.assertTrue((prev_dir / 'rebang' / 'data' / 'meta.json').is_file())
+                self.assertTrue((prev_dir / 'rebang' / 'data' / 'id-index.json').is_file())
+
+                h = _FavTestHarness(case_dir / 'state', site_root=live_dir, site_prev_root=prev_dir)
+                try:
+                    _, cookie, _ = h.login()
+                    st, _, res = h.json_request(
+                        'POST',
+                        f'{API_PREFIX}/ops/save',
+                        cookie=cookie,
+                        body={'op_id': f'op-b2-half-{deleted_subdir}', 'item_type': 'news', 'item_id': 'mit-news-ai:s1-translated-long'},
+                    )
+                    self.assertEqual(st, 410, f'half-deleted {deleted_subdir} must return 410, got {res}')
+                    self.assertEqual(res['error'], 'NOT_IN_SITE')
+                    with h.app.db.read_connection() as conn:
+                        cnt = conn.execute('SELECT COUNT(*) FROM favorites').fetchone()[0]
+                    self.assertEqual(cnt, 0)
+                finally:
+                    h.close()
+
+        # 2. Real concurrent reverse-ordered shutil.rmtree (deletes media/s1 before f0..f499 and before data/)
+        src = self.tmp_dir / 'b2_race_src'
+        shutil.copytree(FIXTURE_DIR / 'site_live', src)
+        for i in range(600):
+            (src / 'rebang' / 'media' / f'f{i:04d}.jpg').write_bytes(b'x')
+
+        real_scandir = os.scandir
+
+        class _ReverseScandir:
+            def __init__(self, it) -> None:
+                self._it = it
+                self._entries = sorted(it, key=lambda e: e.name, reverse=True)
+
+            def __iter__(self):
+                return iter(self._entries)
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args) -> None:
+                self._it.close()
+
+            def close(self) -> None:
+                self._it.close()
+
+        partial_snapshots = 0
+        for run_idx in range(3):
+            race_prev = self.tmp_dir / f'b2_race_prev_{run_idx}'
+            shutil.copytree(src, race_prev)
+            reader = SiteReader(FavConfig(
+                db_path=self.tmp_dir / 'race_db',
+                auth_path=self.tmp_dir / 'race_auth',
+                site_root=race_prev,
+                enforce_permissions=False,
+            ))
+            os.scandir = lambda p='.': _ReverseScandir(real_scandir(p))  # type: ignore[assignment]
+            try:
+                deleter = threading.Thread(target=shutil.rmtree, args=(race_prev,))
+                deleter.start()
+                while deleter.is_alive():
+                    snap = reader.read_item('mit-news-ai:s1-translated-long', now_iso='2026-12-24T00:00:00Z')
+                    if snap is not None and (snap.media_saved_count != 5 or snap.orig_status != 'saved'):
+                        partial_snapshots += 1
+                deleter.join(timeout=10.0)
+            finally:
+                os.scandir = real_scandir  # type: ignore[assignment]
+        self.assertEqual(partial_snapshots, 0, f'detected {partial_snapshots} partial snapshots during concurrent rmtree')
 
     def test_b3_telegram_tg_media_single_multi_video_preview_and_cover_dedup(self) -> None:
         site_dir = self.tmp_dir / 'site_b3'
@@ -2262,6 +2354,146 @@ with tempfile.TemporaryDirectory() as d:
                     self.assertEqual(doc['error'], f'HTTP_{expected_status}')
         finally:
             h.close()
+
+    def test_b5_short_cards_and_pure_ids_near_db_cap_and_disk_reserve_same_op_id_replay(self) -> None:
+        # Also verify bumped backlog queue size (R2 non-blocking suggestion)
+        self.assertGreaterEqual(ThreadingFavTCPServer.request_queue_size, 32)
+        self.assertGreaterEqual(ThreadingFavUnixServer.request_queue_size, 32)
+
+        # 1. 200 short cards with db_cap headroom of 20 / 100 / 200 KiB + same op_id replay after raising cap
+        short_cards = [
+            {'id': f'b5-short:{i}', 'title': f'短卡 {i}', 'summary': '短摘要内容' * 12}
+            for i in range(200)
+        ]
+        for headroom_kib in (20, 100, 200):
+            with self.subTest(headroom_kib=headroom_kib):
+                state_dir = self.tmp_dir / f'b5_short_{headroom_kib}'
+                h = _FavTestHarness(state_dir, static_reserve_bytes=0, db_cap_bytes=512 * 1024 * 1024)
+                try:
+                    _, cookie, _ = h.login()
+                    base_sz = h.db_path.stat().st_size
+                    cap = base_sz + headroom_kib * 1024
+                    object.__setattr__(h.app.db.config, 'db_cap_bytes', cap)
+                    op_id = f'op-b5-short-{headroom_kib}'
+
+                    st, _, rep = h.json_request(
+                        'POST',
+                        f'{API_PREFIX}/import/commit',
+                        cookie=cookie,
+                        body={'op_id': op_id, 'items': short_cards},
+                    )
+                    self.assertTrue(rep['identity_ok'], f'identity_ok must always be True: {rep}')
+                    self.assertLessEqual(h.db_path.stat().st_size, cap)
+                    if st == 200:
+                        self.assertEqual(rep['imported_total'], 200)
+                        self.assertEqual(rep['deferred_disk_guard'], 0)
+                    else:
+                        self.assertEqual(st, 507)
+                        self.assertEqual(rep['error'], 'DISK_GUARD_ACTIVE')
+                        self.assertGreater(rep['deferred_disk_guard'], 0)
+                        self.assertEqual(rep['imported_total'] + rep['deferred_disk_guard'], 200)
+                        first_imported = rep['imported_total']
+                        first_deferred = rep['deferred_disk_guard']
+
+                        # Raise cap and replay with the EXACT SAME op_id -> must resume & finish all 200!
+                        object.__setattr__(h.app.db.config, 'db_cap_bytes', 512 * 1024 * 1024)
+                        st2, _, rep2 = h.json_request(
+                            'POST',
+                            f'{API_PREFIX}/import/commit',
+                            cookie=cookie,
+                            body={'op_id': op_id, 'items': short_cards},
+                        )
+                        self.assertEqual(st2, 200)
+                        self.assertTrue(rep2['identity_ok'])
+                        self.assertEqual(rep2['skipped_existing_active'], first_imported)
+                        self.assertEqual(rep2['imported_total'], first_deferred)
+                        self.assertEqual(rep2['deferred_disk_guard'], 0)
+
+                    with h.app.db.read_connection() as conn:
+                        total_rows = conn.execute('SELECT COUNT(*) FROM favorites').fetchone()[0]
+                    self.assertEqual(total_rows, 200)
+                finally:
+                    h.close()
+
+        # 2. Pure IDs near db_cap + same op_id replay
+        pure_ids = [f'b5-pure:{i}' for i in range(400)]
+        h_pure = _FavTestHarness(self.tmp_dir / 'b5_pure', static_reserve_bytes=0, db_cap_bytes=512 * 1024 * 1024)
+        try:
+            _, cookie, _ = h_pure.login()
+            cap = h_pure.db_path.stat().st_size + 100 * 1024
+            object.__setattr__(h_pure.app.db.config, 'db_cap_bytes', cap)
+            st, _, rep = h_pure.json_request(
+                'POST', f'{API_PREFIX}/import/commit', cookie=cookie,
+                body={'op_id': 'op-b5-pure', 'items': pure_ids},
+            )
+            self.assertEqual(st, 507)
+            self.assertTrue(rep['identity_ok'])
+            self.assertGreater(rep['imported_total'], 0)
+            self.assertGreater(rep['deferred_disk_guard'], 0)
+            self.assertEqual(rep['imported_total'] + rep['deferred_disk_guard'], 400)
+            self.assertLessEqual(h_pure.db_path.stat().st_size, cap)
+
+            object.__setattr__(h_pure.app.db.config, 'db_cap_bytes', 512 * 1024 * 1024)
+            st2, _, rep2 = h_pure.json_request(
+                'POST', f'{API_PREFIX}/import/commit', cookie=cookie,
+                body={'op_id': 'op-b5-pure', 'items': pure_ids},
+            )
+            self.assertEqual(st2, 200)
+            self.assertTrue(rep2['identity_ok'])
+            self.assertEqual(rep2['skipped_existing_active'] + rep2['imported_total'], 400)
+            self.assertEqual(rep2['deferred_disk_guard'], 0)
+        finally:
+            h_pure.close()
+
+        # 3. Default 512 MiB db_cap, dynamic free disk space = 2.5 GiB + 200 KiB minus DB growth (R2 reserve.py)
+        reserve = int(2.5 * 1024 * 1024 * 1024)
+        free_extra = [200 * 1024]
+        db_box: dict[str, object] = {}
+
+        def dynamic_free(_folder: Path) -> int:
+            p = db_box.get('path')
+            if isinstance(p, Path) and p.exists():
+                grown = max(0, p.stat().st_size - int(db_box['base']))
+                return reserve + free_extra[0] - grown
+            return reserve + free_extra[0]
+
+        h_res = _FavTestHarness(
+            self.tmp_dir / 'b5_reserve_200k',
+            static_reserve_bytes=reserve,
+            db_cap_bytes=512 * 1024 * 1024,
+            free_bytes_fn=dynamic_free,
+        )
+        try:
+            db_box['path'] = h_res.db_path
+            db_box['base'] = h_res.db_path.stat().st_size
+            _, cookie, _ = h_res.login()
+            cards_400 = [{'id': f'b5-res:{i}', 'title': 't', 'summary': 's' * 200} for i in range(400)]
+            st, _, rep = h_res.json_request(
+                'POST', f'{API_PREFIX}/import/commit', cookie=cookie,
+                body={'op_id': 'op-b5-res-400', 'items': cards_400},
+            )
+            self.assertEqual(st, 507)
+            self.assertEqual(rep['error'], 'DISK_GUARD_ACTIVE')
+            self.assertEqual(rep['reason'], 'insufficient_disk_reserve')
+            self.assertTrue(rep['identity_ok'])
+            self.assertGreater(rep['imported_total'], 0)
+            self.assertGreater(rep['deferred_disk_guard'], 0)
+            self.assertEqual(rep['imported_total'] + rep['deferred_disk_guard'], 400)
+            self.assertGreaterEqual(dynamic_free(h_res.db_path.parent), reserve)
+
+            # Free space and replay with the EXACT SAME op_id -> finishes all 400 cleanly!
+            free_extra[0] = 50 * 1024 * 1024
+            st2, _, rep2 = h_res.json_request(
+                'POST', f'{API_PREFIX}/import/commit', cookie=cookie,
+                body={'op_id': 'op-b5-res-400', 'items': cards_400},
+            )
+            self.assertEqual(st2, 200)
+            self.assertTrue(rep2['identity_ok'])
+            self.assertEqual(rep2['skipped_existing_active'], rep['imported_total'])
+            self.assertEqual(rep2['imported_total'], rep['deferred_disk_guard'])
+            self.assertEqual(rep2['deferred_disk_guard'], 0)
+        finally:
+            h_res.close()
 
 
 if __name__ == '__main__':
