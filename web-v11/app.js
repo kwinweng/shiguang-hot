@@ -1157,7 +1157,14 @@
       }
       if (digestHead) digestHead.hidden = false;
       listEl.hidden = false;
-      const cleanItems = blShowAtReplies ? curItems : curItems.filter(it => it && !L.isContextlessAtReply(it));
+      const hideTgInAll = !person && plat === 'all';
+      const hideXNoise = !person && !blShowAtReplies && (blRhythm === 'quick' || plat === 'x');
+      const cleanItems = curItems.filter(it => {
+        if (!it) return false;
+        if (hideTgInAll && it.blogger?.platform === 'telegram') return false;
+        if (hideXNoise && L.isXNoisePost(it)) return false;
+        return true;
+      });
       const preferred = cleanItems.filter(it => it && !L.isShortBloggerPost(it));
       const fallback = preferred.length ? preferred : cleanItems;
       const guide = L.selectGuideItems({briefDoc: null, briefIndex: null, fallbackItems: fallback, max: 5});

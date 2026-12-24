@@ -94,10 +94,12 @@ def _build_fixture_site(root: Path) -> Path:
                 'quote': {'handle': 'karpathy', 'display_name': 'Andrej Karpathy', 'text': long_quote, 'url': 'https://x.com/karpathy/status/95301'},
             },
         },
-        # X 纯他评（reply_to 他人：默认在全部/X 列表隐藏，开开关或进个人页可见）
+        # X 纯他评（reply_to 他人且不带 @ 前缀的较长回复：默认在全部/X 列表与桌面博主精选均隐藏，开开关或进个人页可见）
         {
             'id': 'x-karpathy:953-reply-other', 'kind': 'post', 'channel': None, 'source_id': 'x-karpathy', 'source_name': 'Andrej Karpathy',
-            'title': '', 'summary': '@simonw 确实如此，我也是这么测的。', 'body': '@simonw 确实如此，我也是这么测的。',
+            'title': '他评测试：确实如此，我也是这么测的',
+            'summary': '确实如此，我也是这么测的，而且在多卡环境下复现非常稳定，这里展开写满一段以确认不会被旧 isContextlessAtReply 漏进桌面右侧博主精选。' * 6,
+            'body': '确实如此，我也是这么测的，而且在多卡环境下复现非常稳定，这里展开写满一段以确认不会被旧 isContextlessAtReply 漏进桌面右侧博主精选。' * 6,
             'url': 'https://x.com/karpathy/status/95304', 'published_at': (NOW - timedelta(minutes=6)).isoformat(),
             'fetched_at': NOW.isoformat(), 'lang': 'zh', 'translated': False, 'chinese_release': True,
             'blogger': {
@@ -196,6 +198,12 @@ class News953DenoiseBrowserTests(unittest.TestCase):
                 self.assertEqual(page.locator('#blRows article[data-id="x-simonw:953-quote"]').count(), 1)
                 self.assertEqual(page.locator('#blRows article[data-id="x-karpathy:953-reply-other"]').count(), 0)
                 self.assertEqual(page.locator('#blRows article[data-id="x-karpathy:953-rt"]').count(), 0)
+                if not mobile:
+                    guide_ids = page.locator('#readerGuideList [data-guide-id]').evaluate_all('els => els.map(e => e.dataset.guideId)')
+                    self.assertNotIn('tnews365:953-tg1', guide_ids, '桌面「全部」博主精选不得泄漏电报快讯')
+                    self.assertNotIn('x-karpathy:953-reply-other', guide_ids, '桌面「全部」博主精选默认不得泄漏 X 纯他评')
+                    self.assertNotIn('x-karpathy:953-rt', guide_ids, '桌面「全部」博主精选默认不得泄漏 X 纯转推')
+                    self.assertIn('x-karpathy:953-own', guide_ids)
 
                 # 保留 item:916 引用原地展开
                 quote_box = page.locator('#blRows article[data-id="x-simonw:953-quote"] .quote[data-ref="quote"]')
@@ -208,20 +216,36 @@ class News953DenoiseBrowserTests(unittest.TestCase):
                 page.locator('#blRows article[data-id="x-karpathy:953-own"]').wait_for(state='visible')
                 self.assertEqual(page.locator('#blRows article[data-id="x-karpathy:953-reply-other"]').count(), 0)
                 self.assertEqual(page.locator('#blRows article[data-id="x-karpathy:953-rt"]').count(), 0)
+                if not mobile:
+                    x_guide_ids = page.locator('#readerGuideList [data-guide-id]').evaluate_all('els => els.map(e => e.dataset.guideId)')
+                    self.assertNotIn('x-karpathy:953-reply-other', x_guide_ids, '桌面「X」博主精选默认不得泄漏纯他评')
+                    self.assertNotIn('x-karpathy:953-rt', x_guide_ids, '桌面「X」博主精选默认不得泄漏纯转推')
 
                 page.locator('#blFilterLineNote').click()
                 self.assertEqual(page.locator('#blRows article[data-id="x-karpathy:953-reply-other"]').count(), 1)
                 self.assertEqual(page.locator('#blRows article[data-id="x-karpathy:953-rt"]').count(), 1)
+                if not mobile:
+                    x_guide_on = page.locator('#readerGuideList [data-guide-id]').evaluate_all('els => els.map(e => e.dataset.guideId)')
+                    self.assertIn('x-karpathy:953-reply-other', x_guide_on, '开启显示全部回复后，桌面右侧博主精选应同步包含他评')
+                    self.assertIn('x-karpathy:953-rt', x_guide_on, '开启显示全部回复后，桌面右侧博主精选应同步包含转推')
 
                 page.locator('#blFilterLineNote').click()
                 self.assertEqual(page.locator('#blRows article[data-id="x-karpathy:953-reply-other"]').count(), 0)
                 self.assertEqual(page.locator('#blRows article[data-id="x-karpathy:953-rt"]').count(), 0)
+                if not mobile:
+                    x_guide_off = page.locator('#readerGuideList [data-guide-id]').evaluate_all('els => els.map(e => e.dataset.guideId)')
+                    self.assertNotIn('x-karpathy:953-reply-other', x_guide_off)
+                    self.assertNotIn('x-karpathy:953-rt', x_guide_off)
 
                 # 点击进入 Karpathy 个人页：无需开开关即可看全量帖子（含他评与纯转推）
                 page.locator('#blRows article[data-id="x-karpathy:953-own"] .bl-name').click()
                 page.locator('#blProfile:not([hidden])').wait_for(state='visible')
                 page.locator('#blRows article[data-id="x-karpathy:953-reply-other"]').wait_for(state='visible')
                 page.locator('#blRows article[data-id="x-karpathy:953-rt"]').wait_for(state='visible')
+                if not mobile:
+                    prof_guide_ids = page.locator('#readerGuideList [data-guide-id]').evaluate_all('els => els.map(e => e.dataset.guideId)')
+                    self.assertIn('x-karpathy:953-reply-other', prof_guide_ids, '单博主主页右侧博主精选应展示完整帖子（含他评）')
+                    self.assertIn('x-karpathy:953-rt', prof_guide_ids, '单博主主页右侧博主精选应展示完整帖子（含转推）')
                 page.locator('[data-bl-back]').click()
                 page.locator('#blProfile').wait_for(state='hidden')
 
