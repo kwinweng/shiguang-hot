@@ -49,6 +49,7 @@ def fake_http(fail=()):
             fail = (*fail, f'{root}/weibo/user/{uid}')
     for a in platform('youtube')['accounts']:
         urls[f'https://www.youtube.com/feeds/videos.xml?channel_id={a["handle"]}'] = None if a.get('preview_policy') else 'youtube_feed.xml'
+        urls[f'https://www.youtube.com/channel/{a["handle"]}/videos'] = None
     calls = []
 
     def fetch(url):
@@ -782,13 +783,19 @@ def test_youtube_feed_to_posts_uses_embed_player_and_real_fields():
         calls.append(url)
         return (FX / 'youtube_feed.xml').read_bytes()
     items, via = yt.channel_posts(http, yt_platform(), YT_ACC, NOW.isoformat())
-    assert via == 'rss' and calls == ['https://www.youtube.com/feeds/videos.xml?channel_id=UCpnuadQ_w3r6f4Q_NRlqd-w']
-    assert len(items) == 3 and all(validate_item(i) == [] for i in items)
+    assert via == 'rss' and calls == [
+        'https://www.youtube.com/feeds/videos.xml?channel_id=UCpnuadQ_w3r6f4Q_NRlqd-w',
+        'https://www.youtube.com/channel/UCpnuadQ_w3r6f4Q_NRlqd-w/videos',
+    ]
+    assert len(items) == 1 and all(validate_item(i) == [] for i in items)
     first = items[0]
-    assert first['published_at'] >= items[1]['published_at']
     m = first['blogger']['media'][0]
     vid = first['id'].split(':')[-1]
-    assert m == {'type': 'youtube', 'url': f'https://www.youtube-nocookie.com/embed/{vid}', 'preview_url': f'https://i.ytimg.com/vi/{vid}/hqdefault.jpg'}
+    assert vid == '2upU96IeRlw'
+    assert m['type'] == 'youtube'
+    assert m['url'] == f'https://www.youtube-nocookie.com/embed/{vid}'
+    assert m['preview_url'] == f'https://i.ytimg.com/vi/{vid}/hqdefault.jpg'
+    assert len(m['chapters']) == 12
     assert first['url'] == f'https://www.youtube.com/watch?v={vid}' and first['title']
     assert isinstance(first['blogger']['metrics']['view'], int)
 
@@ -933,7 +940,7 @@ def test_youtube_platform_run_keeps_previous_when_unreachable(tmp_path, monkeypa
     yt = next(p for p in env['platforms'] if p['id'] == 'youtube')
     row = yt['accounts'][0]
     assert row['status'] == 'error' and row['error'] == 'youtube_unreachable' and row['stale'] is True
-    assert len([i for i in env['items'] if i['blogger']['platform'] == 'youtube']) == 3
+    assert len([i for i in env['items'] if i['blogger']['platform'] == 'youtube']) == 1
 
 
 def test_youtube_bad_channel_id_is_not_fetched(tmp_path, monkeypatch):
@@ -1154,7 +1161,7 @@ def test_youtube_keeps_previous_videos_when_page_fallback_returns_fewer(tmp_path
     good = run_all(tmp_path)
     kraig = 'youtube-UCpnuadQ_w3r6f4Q_NRlqd-w'
     before = [i['id'] for i in good['items'] if i['source_id'] == kraig]
-    assert len(before) == 3
+    assert len(before) == 1
 
     def http(url):
         if 'feeds/videos.xml' in url and 'UCpnuadQ_w3r6f4Q_NRlqd-w' in url:

@@ -1762,6 +1762,91 @@ def _safe_media_url(value):
     return False
 
 
+_MAX_PUBLIC_CHAPTERS = 40
+_MAX_CHAPTER_TITLE_CHARS = 120
+_CHAPTER_CTRL_ZW = re.compile(r'[\x00-\x1f\x7f\u200b-\u200f\u202a-\u202e\ufeff]+')
+_CHAPTER_BILINGUAL_SEP = re.compile(r'(?:——|—|–|[ \t]+[-/|·•][ \t]+|[：:][ \t]+)')
+_CHAPTER_PAREN_GROUP = re.compile(r'[（(]([^）)]+)[）)]')
+_CHAPTER_MULTI_SENTENCE = re.compile(r'[.!?][ \t]+[A-Z]')
+
+
+def _clean_chapter_title(value):
+    if not isinstance(value, str) or '\n' in value or '\r' in value:
+        return ''
+    cleaned = _CHAPTER_CTRL_ZW.sub(' ', value)
+    cleaned = re.sub(r'\s+', ' ', cleaned).strip()
+    if not cleaned:
+        return ''
+    if len(cleaned) > _MAX_CHAPTER_TITLE_CHARS:
+        cleaned = cleaned[:_MAX_CHAPTER_TITLE_CHARS].rstrip() + '…'
+    return cleaned
+
+
+def _is_bilingual_chapter_title(title):
+    """Allow concise single-line bilingual YouTube chapter headings with a genuine Chinese half."""
+    if not isinstance(title, str) or not title or len(title) > _MAX_CHAPTER_TITLE_CHARS + 1:
+        return False
+    if not _HAN.search(title):
+        return False
+    parts = [part.strip() for part in _CHAPTER_BILINGUAL_SEP.split(title) if part.strip()]
+    if len(parts) >= 2:
+        has_valid_zh = any(len(_HAN.findall(part)) >= 2 and public_text(part) for part in parts)
+        if has_valid_zh and all(not _CHAPTER_MULTI_SENTENCE.search(part) for part in parts if not _HAN.search(part)):
+            return True
+    for match in _CHAPTER_PAREN_GROUP.finditer(title):
+        inner = match.group(1).strip()
+        if len(_HAN.findall(inner)) >= 2 and public_text(inner):
+            outer = _CHAPTER_PAREN_GROUP.sub(' ', title).strip()
+            if not _CHAPTER_MULTI_SENTENCE.search(outer):
+                return True
+    return False
+
+
+def _is_public_chapter_title(title):
+    if not isinstance(title, str) or not title:
+        return False
+    if public_text(title):
+        return True
+    if text_gate_state(title, strict=True) == 'no_translate':
+        return True
+    return _is_bilingual_chapter_title(title)
+
+
+def _clean_media_chapters(raw_chapters, *, duration_ms=None):
+    if not isinstance(raw_chapters, list):
+        return []
+    dur_ms = (
+        duration_ms
+        if isinstance(duration_ms, int) and not isinstance(duration_ms, bool) and duration_ms > 0
+        else None
+    )
+    out = []
+    prev_start = -1
+    for row in raw_chapters:
+        if not isinstance(row, dict):
+            continue
+        start_s = row.get('start_s')
+        if not isinstance(start_s, int) or isinstance(start_s, bool) or start_s < 0 or start_s <= prev_start:
+            continue
+        if dur_ms is not None and start_s * 1000 >= dur_ms:
+            continue
+        prev_start = start_s
+        title = ''
+        title_zh = _clean_chapter_title(row.get('title_zh'))
+        if title_zh and public_text(title_zh):
+            title = title_zh
+        else:
+            cand = _clean_chapter_title(row.get('title'))
+            if cand and _is_public_chapter_title(cand):
+                title = cand
+        if not title:
+            continue
+        out.append({'start_s': start_s, 'title': title})
+        if len(out) >= _MAX_PUBLIC_CHAPTERS:
+            break
+    return out
+
+
 def _clean_media_list(raw_media):
     if not isinstance(raw_media, list):
         return []
@@ -1778,6 +1863,10 @@ def _clean_media_list(raw_media):
             entry.pop('local', None)
         if 'preview_local' in entry and not _valid_local_ref(entry['preview_local']):
             entry.pop('preview_local', None)
+        if row.get('type') == 'youtube' and 'chapters' in row:
+            chapters = _clean_media_chapters(row.get('chapters'), duration_ms=entry.get('duration_ms'))
+            if chapters:
+                entry['chapters'] = chapters
         out.append(entry)
     return out
 
