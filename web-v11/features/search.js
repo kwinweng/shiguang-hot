@@ -43,6 +43,12 @@ function match(entry, query) {
 }
 
 const L = typeof module !== 'undefined' && module.exports ? require('../lib.js') : window.RebangLib;
+function getQW() {
+  if (typeof module !== 'undefined' && module.exports) {
+    try { return require('./quick_watch.js'); } catch { return null; }
+  }
+  return typeof window !== 'undefined' ? (window.RebangQuickWatch || null) : null;
+}
 function webSnapshot(entry) {
   if (!L || !L.isWebNews(entry) || entry.translation || !entry.translated) return entry;
   return {...entry, translation: {title: entry.translation_title, summary: entry.translation_summary, summary_source: entry.summary_source}};
@@ -332,6 +338,7 @@ function mount(el, ctx) {
       <select class="sf-select" data-search-source aria-label="来源"><option value="">全部来源</option></select>
       <select class="sf-select" data-search-date aria-label="日期">${dateOptionsHTML()}</select>
       <button class="sf-reset" type="button" data-search-reset hidden>重置筛选</button>
+      <button class="sf-watch" type="button" data-search-watch hidden aria-pressed="false">+ 追后续</button>
     </div>
     <div class="sub">
       <div class="list" data-search-list></div>
@@ -342,6 +349,7 @@ function mount(el, ctx) {
   const sourceSelect = el.querySelector('[data-search-source]');
   const dateSelect = el.querySelector('[data-search-date]');
   const resetBtn = el.querySelector('[data-search-reset]');
+  const watchBtn = el.querySelector('[data-search-watch]');
   const listEl = el.querySelector('[data-search-list]');
   const closeBtn = el.querySelector('[data-search-close]');
   const moreBtn = el.querySelector('[data-search-more]');
@@ -349,6 +357,30 @@ function mount(el, ctx) {
   let shown = 0;
   let shownQuery = '';
   let index = null;
+
+  function currentIndexState() {
+    return {
+      loading: Boolean(index && index.loading),
+      loaded: Boolean(index && index.loaded),
+      loadFailed: Boolean(index && index.loadFailed),
+      entries,
+    };
+  }
+
+  function syncWatchButton() {
+    if (!watchBtn) return;
+    const QW = getQW();
+    const q = QW ? QW.normalizeTopicQuery(input.value) : String(input.value || '').trim();
+    if (!QW || !q) {
+      watchBtn.hidden = true;
+      return;
+    }
+    const watched = QW.hasWatchTopic(q, filters.scope, storage);
+    watchBtn.hidden = false;
+    watchBtn.textContent = watched ? '已关注' : '+ 追后续';
+    if (typeof watchBtn.setAttribute === 'function') watchBtn.setAttribute('aria-pressed', watched ? 'true' : 'false');
+    if (watchBtn.classList && typeof watchBtn.classList.toggle === 'function') watchBtn.classList.toggle('is-watched', watched);
+  }
 
   function syncFilterControls() {
     if (scopeSelect) {
@@ -364,6 +396,7 @@ function mount(el, ctx) {
       if (dateSelect.dataset) dateSelect.dataset.active = filters.date !== 'all' ? '1' : '0';
     }
     if (resetBtn) resetBtn.hidden = !hasActiveFilter(filters);
+    syncWatchButton();
   }
 
   function populateSources({ resetMissing = false } = {}) {
@@ -456,11 +489,13 @@ function mount(el, ctx) {
   function renderRecent(records, {preserveScroll = false} = {}) {
     const prevScroll = preserveScroll && listEl.parentElement ? listEl.parentElement.scrollTop : 0;
     const maxN = L ? L.RECENT_MAX_ENTRIES : 50;
+    const QW = getQW();
+    const watchHtml = QW ? QW.watchSectionHTML(QW.loadWatchTopics(storage), currentIndexState()) : '';
     if (!records.length) {
-      listEl.innerHTML = `<div class="recent-empty" data-recent-empty><p class="muted" data-search-hint>${esc(HINT)}</p><p class="recent-empty-note">打开文章或博主帖后会记在这里（最多 ${maxN} 篇，只存本机）。</p></div>`;
+      listEl.innerHTML = `${watchHtml}<div class="recent-empty" data-recent-empty><p class="muted" data-search-hint>${esc(HINT)}</p><p class="recent-empty-note">打开文章或博主帖后会记在这里（最多 ${maxN} 篇，只存本机）。</p></div>`;
     } else {
       const titleCls = L ? L.shClass('最近看过') : 'sh-off';
-      listEl.innerHTML = `<section class="recent-sec" data-recent-section aria-label="最近看过">` +
+      listEl.innerHTML = `${watchHtml}<section class="recent-sec" data-recent-section aria-label="最近看过">` +
         `<div class="recent-head">` +
           `<div class="recent-head-l">${L ? L.icon('history', '', 'recent-ico') : ''}<h2 class="${titleCls}" data-recent-title>最近看过</h2><span class="recent-cnt" data-recent-count>（${records.length}/${maxN}）</span></div>` +
           `<button type="button" class="recent-clear" data-recent-clear aria-label="清空最近看过">${L ? L.icon('clear') : ''}<span>清空</span></button>` +
@@ -471,9 +506,42 @@ function mount(el, ctx) {
     if (listEl.parentElement) listEl.parentElement.scrollTop = preserveScroll ? prevScroll : 0;
   }
 
-  /** 索引异步加载完成时原地 patch 在架/已下架/网络异常标记：绝不重建列表、不归零滚动条、不抢走焦点 */
+  function patchWatchCounts() {
+    if (hasActiveQueryOrFilter(input.value, filters)) return;
+    if (typeof listEl.querySelectorAll !== 'function') return;
+    const QW = getQW();
+    if (!QW) return;
+    const topics = QW.loadWatchTopics(storage);
+    if (!topics.length) return;
+    const byId = new Map(topics.map((t) => [t.id, t]));
+    const idxState = currentIndexState();
+    const rows = listEl.querySelectorAll('[data-watch-row]');
+    for (const row of rows) {
+      const id = row.getAttribute('data-watch-row');
+      const topic = byId.get(id);
+      const badge = row.querySelector('[data-watch-new]');
+      if (!topic || !badge) continue;
+      if (idxState.loadFailed) {
+        badge.className = 'watch-badge is-err';
+        badge.textContent = '暂未连上';
+        badge.removeAttribute('data-watch-new-count');
+      } else if (idxState.loading || !idxState.loaded) {
+        badge.className = 'watch-badge is-checking';
+        badge.textContent = '检查中';
+        badge.removeAttribute('data-watch-new-count');
+      } else {
+        const stat = QW.countWatchNew(topic, entries);
+        badge.className = stat.newCount > 0 ? 'watch-badge is-has-new' : 'watch-badge';
+        badge.textContent = stat.newCount > 0 ? `新增 ${stat.newCount} 条` : '0 新增';
+        badge.setAttribute('data-watch-new-count', String(stat.newCount));
+      }
+    }
+  }
+
+  /** 索引异步加载完成时原地 patch 在架/已下架/网络异常标记与关注单新增计数：绝不重建列表、不归零滚动条、不抢走焦点 */
   function patchRecentAvailability() {
     if (hasActiveQueryOrFilter(input.value, filters)) return;
+    patchWatchCounts();
     if (typeof listEl.querySelectorAll !== 'function') return;
     const rows = listEl.querySelectorAll('[data-recent-row]');
     for (const row of rows) {
@@ -658,11 +726,84 @@ function mount(el, ctx) {
       input.focus();
     });
   }
+  if (watchBtn) {
+    watchBtn.addEventListener('click', () => {
+      const QW = getQW();
+      if (!QW) return;
+      const q = QW.normalizeTopicQuery(input.value);
+      if (!q) return;
+      const scope = filters.scope || '';
+      const id = QW.topicKey(q, scope);
+      if (QW.hasWatchTopic(q, scope, storage)) {
+        const res = QW.removeWatchTopic(id, storage);
+        if (!res.ok) {
+          ctx?.toast?.('没有保存成功');
+          return;
+        }
+        syncWatchButton();
+        ctx?.toast?.(`已移出关注单：${q}`);
+        return;
+      }
+      const res = QW.addWatchTopic(q, {
+        scope,
+        entries: index && index.loaded ? entries : null,
+        now: resolveNow(),
+        storage,
+      });
+      if (!res.ok) {
+        ctx?.toast?.(res.reason === 'limit' ? `关注单已满（最多 ${QW.WATCH_MAX_TOPICS} 个）` : '没有保存成功');
+        return;
+      }
+      syncWatchButton();
+      ctx?.toast?.(`已加入关注单：${res.item.q}`);
+    });
+  }
   closeBtn.addEventListener('click', close);
   moreBtn.addEventListener('click', appendBatch);
   listEl.addEventListener('click', (event) => {
     if (event.target.closest('[data-search-retry]')) { ensureIndex(); return; }
     if (event.target.closest('[data-search-clear]')) { input.value = ''; resetFiltersState(); run(); input.focus(); return; }
+    const delWatchBtn = event.target.closest('[data-watch-del]');
+    if (delWatchBtn) {
+      const QW = getQW();
+      if (!QW) return;
+      const id = delWatchBtn.getAttribute('data-watch-del');
+      const res = QW.removeWatchTopic(id, storage);
+      if (!res.ok) {
+        ctx?.toast?.('没有保存成功');
+        return;
+      }
+      const recent = L ? L.loadRecent(storage) : [];
+      renderRecent(recent, { preserveScroll: true });
+      syncWatchButton();
+      return;
+    }
+    const openWatchBtn = event.target.closest('[data-watch-open]');
+    if (openWatchBtn) {
+      const QW = getQW();
+      if (!QW) return;
+      const id = openWatchBtn.getAttribute('data-watch-open');
+      const topic = QW.loadWatchTopics(storage).find((t) => t.id === id);
+      if (!topic) return;
+      if (index && index.loaded) {
+        const seenRes = QW.markWatchTopicSeen(id, entries, { now: resolveNow(), storage });
+        if (!seenRes.ok) ctx?.toast?.('没有保存成功');
+      }
+      input.value = topic.q;
+      filters = normalizeFilters({ scope: topic.scope || '', source: '', date: 'all' });
+      populateSources({ resetMissing: false });
+      syncFilterControls();
+      if (!index || (!index.loaded && !index.loading)) {
+        const ready = ensureIndex();
+        if (ready && typeof ready.then === 'function') {
+          ready.then(() => {
+            if (index && index.loaded) QW.markWatchTopicSeen(id, entries, { now: resolveNow(), storage });
+          });
+        }
+      }
+      run();
+      return;
+    }
     const clearRecentBtn = event.target.closest('[data-recent-clear]');
     if (clearRecentBtn) {
       if (!L) return;
@@ -759,7 +900,8 @@ function mount(el, ctx) {
 
   render('', []);
   return {
-    open, close, run, syncRecent, patchRecentAvailability,
+    open, close, run, syncRecent, patchRecentAvailability, ensureIndex,
+    getIndexState: () => currentIndexState(),
     refresh: () => index ? ensureIndex() : Promise.resolve([]),
     query: (text, nextFilters) => {
       input.value = text == null ? '' : String(text);

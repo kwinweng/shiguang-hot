@@ -6,13 +6,14 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from rebang.chinese_news import chinese_text, site_item
 from rebang.contract import canonical_channel
-from rebang.chinese_news import site_item
 
 TIMEZONE = 'Asia/Shanghai'
 BEIJING = ZoneInfo(TIMEZONE)
@@ -33,7 +34,7 @@ def beijing_date(value) -> str:
     if isinstance(value, datetime):
         moment = value
     else:
-        moment = datetime.fromisoformat(str(value).replace('Z', '+00:00'))
+        moment = datetime.fromisoformat(str(value))
     if moment.tzinfo is None:
         raise ValueError('published_at 必须带时区')
     return moment.astimezone(BEIJING).date().isoformat()
@@ -224,6 +225,145 @@ def _latest_snapshot(previous, incoming):
     return incoming
 
 
+_COUNT_SPACE_RE = re.compile(r'[\s\u0085]+')
+_LEADING_SPACE_RE = re.compile(r'^[\s\u0085]+')
+_NORM_TITLE_RE = re.compile(r'[【】\s\u0085]+')
+_BRACKETED_HEAD_RE = re.compile(r'^【([^】]+)】')
+
+
+def _visible_length(text) -> int:
+    if not isinstance(text, str) or not text:
+        return 0
+    return len(_COUNT_SPACE_RE.sub('', text))
+
+
+def _block_texts(blocks) -> list[str]:
+    out: list[str] = []
+    if not isinstance(blocks, list):
+        return out
+    for block in blocks:
+        if not isinstance(block, dict):
+            continue
+        btype = block.get('type')
+        if btype in ('ul', 'ol'):
+            items = block.get('items')
+            if isinstance(items, list):
+                out.extend(x for x in items if isinstance(x, str))
+        elif btype in ('p', 'h', 'quote', 'pre'):
+            text = block.get('text')
+            if isinstance(text, str):
+                out.append(text)
+    return out
+
+
+def _article_length(title: str, parts: list) -> int:
+    texts = [t for t in parts if isinstance(t, str) and _visible_length(t) > 0]
+    if not texts:
+        return 0
+    norm_title = _NORM_TITLE_RE.sub('', title or '')
+    first = _LEADING_SPACE_RE.sub('', texts[0])
+    newline = first.find('\n')
+    heading = first if newline < 0 else first[:newline]
+    bracketed = _BRACKETED_HEAD_RE.match(first)
+    if norm_title and norm_title == _NORM_TITLE_RE.sub('', heading):
+        texts[0] = '' if newline < 0 else first[newline + 1:]
+    elif bracketed and norm_title == _NORM_TITLE_RE.sub('', bracketed.group(1)):
+        texts[0] = first[bracketed.end():]
+    return _visible_length(title) + sum(_visible_length(t) for t in texts)
+
+
+def _post_media(item: dict) -> list[dict]:
+    if not isinstance(item, dict) or item.get('kind') != 'post':
+        return []
+    blogger = item.get('blogger')
+    if not isinstance(blogger, dict):
+        blogger = {}
+    raw = (item.get('tg') or {}).get('media') if blogger.get('platform') == 'telegram' else blogger.get('media')
+    return [m for m in raw if isinstance(m, dict)] if isinstance(raw, list) else []
+
+
+def _is_video_post(item: dict) -> bool:
+    if not isinstance(item, dict) or item.get('kind') != 'post':
+        return False
+    blogger = item.get('blogger')
+    if isinstance(blogger, dict) and blogger.get('platform') == 'youtube':
+        return True
+    media = _post_media(item)
+    return len(media) == 1 and media[0].get('type') in ('youtube', 'video')
+
+
+def _video_duration_ms(item: dict) -> int | None:
+    if not _is_video_post(item):
+        return None
+    for media in _post_media(item):
+        val = media.get('duration_ms')
+        if isinstance(val, (int, float)) and not isinstance(val, bool) and math.isfinite(val) and val > 0:
+            ms = round(val)
+            if ms > 0:
+                return ms
+    return None
+
+
+def _is_bare_forward(item: dict) -> bool:
+    quote = item.get('quote')
+    return (
+        isinstance(quote, dict)
+        and quote.get('kind') == 'forward'
+        and not str(item.get('summary') or '').strip()
+        and not str(item.get('body') or '').strip()
+    )
+
+
+def _search_word_count(item: dict) -> int:
+    """Compute public Chinese-gated character count matching web-v11/lib.js:readingStats()."""
+    if _is_video_post(item):
+        return 0
+    if item.get('chinese_release') is True:
+        title = item.get('title') if isinstance(item.get('title'), str) else ''
+        blocks = item.get('blocks') if isinstance(item.get('blocks'), list) and item.get('blocks') else None
+        body = item.get('body') if isinstance(item.get('body'), str) else ''
+        summary = item.get('summary') if isinstance(item.get('summary'), str) else ''
+        if _is_bare_forward(item) and not blocks:
+            return _article_length('', [(item.get('quote') or {}).get('text') or ''])
+        parts = _block_texts(blocks) if blocks else [body or summary]
+        return _article_length(title, parts)
+
+    translation = item.get('translation') if item.get('translated') else None
+    if isinstance(translation, dict):
+        tr_title = translation.get('title') if isinstance(translation.get('title'), str) else ''
+        tr_blocks = translation.get('blocks') if isinstance(translation.get('blocks'), list) and translation.get('blocks') else None
+        tr_body = translation.get('body') if isinstance(translation.get('body'), str) else ''
+        tr_summary = translation.get('summary') if isinstance(translation.get('summary'), str) else ''
+        has_body_tr = bool(tr_blocks or tr_body.strip())
+        has_orig_body = bool(
+            (isinstance(item.get('body'), str) and item.get('body').strip())
+            or (isinstance(item.get('blocks'), list) and item.get('blocks'))
+        )
+        body_pending = bool((has_orig_body and not has_body_tr) or translation.get('body_pending'))
+        if body_pending and not tr_blocks:
+            parts = [tr_summary]
+        elif tr_blocks:
+            parts = _block_texts(tr_blocks)
+        else:
+            parts = [tr_body or tr_summary]
+        return _article_length(tr_title, parts)
+
+    # Untranslated item without explicit chinese_release flag: never count untranslated foreign prose.
+    title = item.get('title') if isinstance(item.get('title'), str) else ''
+    blocks = item.get('blocks') if isinstance(item.get('blocks'), list) and item.get('blocks') else None
+    body = item.get('body') if isinstance(item.get('body'), str) else ''
+    summary = item.get('summary') if isinstance(item.get('summary'), str) else ''
+    lang = str(item.get('lang') or '').lower()
+    if lang and not (lang.startswith('zh') or lang == 'mul'):
+        candidates = [title, summary, body, *(_block_texts(blocks) if blocks else ())]
+        if not any(chinese_text(c) for c in candidates if c):
+            return 0
+    if _is_bare_forward(item) and not blocks:
+        return _article_length('', [(item.get('quote') or {}).get('text') or ''])
+    parts = _block_texts(blocks) if blocks else [body or summary]
+    return _article_length(title, parts)
+
+
 def _search_entry(item: dict) -> dict:
     translation = item.get('translation') if item.get('translated') else None
     entry = {
@@ -248,10 +388,15 @@ def _search_entry(item: dict) -> dict:
         entry['image'] = None
     if translation and isinstance(translation, dict):
         # 只索引公开译文，不写入英文原文或 AI 摘要。
-        entry['display_title'] = translation.get('title') or entry['title'] or entry['summary']
-        entry['display_summary'] = translation.get('summary') if translation.get('summary') is not None else entry['summary']
-        entry['translation_title'] = translation.get('title') or ''
-        entry['translation_summary'] = translation.get('summary') or ''
+        tr_title = translation.get('title') or ''
+        tr_summary = translation.get('summary') or ''
+        if item.get('chinese_release') is not True:
+            entry['title'] = tr_title
+            entry['summary'] = tr_summary
+        entry['display_title'] = tr_title or entry['title'] or tr_summary or entry['summary']
+        entry['display_summary'] = tr_summary if translation.get('summary') is not None else entry['summary']
+        entry['translation_title'] = tr_title
+        entry['translation_summary'] = tr_summary
         entry['original_title'] = ''
         entry['original_summary'] = ''
     else:
@@ -261,6 +406,10 @@ def _search_entry(item: dict) -> dict:
         entry['translation_summary'] = ''
         entry['original_title'] = ''
         entry['original_summary'] = ''
+    entry['word_count'] = _search_word_count(item)
+    duration_ms = _video_duration_ms(item)
+    if duration_ms is not None:
+        entry['duration_ms'] = duration_ms
     return entry
 
 
