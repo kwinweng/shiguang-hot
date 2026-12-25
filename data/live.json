@@ -21720,7 +21720,7 @@
           "hot": false,
           "hour": "2026-12-12 03:00",
           "id": "f8abe686d5d2ee07c995",
-          "image": "media/yxzbp/10341_1.webp",
+          "image": "",
           "link": "https://t.me/yxzbp/10341",
           "source": "yxzbp",
           "source_name": "严选君综合福利社",
@@ -135491,7 +135491,7 @@
       "hot": false,
       "hour": "2026-12-12 03:00",
       "id": "f8abe686d5d2ee07c995",
-      "image": "media/yxzbp/10341_1.webp",
+      "image": "",
       "link": "https://t.me/yxzbp/10341",
       "source": "yxzbp",
       "source_name": "严选君综合福利社",
@@ -222383,5 +222383,5 @@
     }
   ],
   "sample": false,
-  "updated": "2026-12-26T03:05:18.091931+08:00"
+  "updated": "2026-12-26T04:05:17.115747+08:00"
 }
