@@ -5014,8 +5014,24 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-25T19:51:47+08:00",
+      "last_update": "2026-12-25T20:40:16+08:00",
       "messages": [
+        {
+          "category": "数码",
+          "day": "2026-12-25",
+          "hot": false,
+          "hour": "2026-12-25 20:00",
+          "id": "ff1498f1e36816cf6227",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33976",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "X平台宣布取消文章发布功能的订阅限制，现在所有用户均可撰写长篇文章。该平台已在iPhone端上线重新设计的文章编辑器与阅读器，Android版本也将于近期推出。此前，此功能仅限Premium及Premium+订阅用户使用。\n\n—— Digital Trends",
+          "text": "X平台宣布取消文章发布功能的订阅限制，现在所有用户均可撰写长篇文章。该平台已在iPhone端上线重新设计的文章编辑器与阅读器，Android版本也将于近期推出。此前，此功能仅限Premium及Premium+订阅用户使用。\n\n—— Digital Trends",
+          "time": "2026-12-25T20:40:16+08:00",
+          "title": "X平台向所有用户开放文章发布功能",
+          "type": "telegram"
+        },
         {
           "category": "数码",
           "day": "2026-12-25",
@@ -14955,7 +14971,7 @@
         {
           "category": "科技",
           "day": "2026-11-25",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-25 21:00",
           "id": "acdf857f35a47cc4f24c",
           "image": "",
@@ -32042,10 +32058,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 130,
+      "seven_day_count": 131,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 19,
+      "today_count": 20,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -56311,8 +56327,40 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-25T19:54:35+08:00",
+      "last_update": "2026-12-25T20:51:46+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-25",
+          "hot": false,
+          "hour": "2026-12-25 20:00",
+          "id": "8740fe22776d118e182f",
+          "image": "",
+          "link": "https://t.me/zaihuapd/46006",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "DeepSeek\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "DeepSeek\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-25T20:51:46+08:00",
+          "title": "🤖 DeepSeek 搜索 API 新增图片搜索，支持以文搜图或以图搜图",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-25",
+          "hot": false,
+          "hour": "2026-12-25 20:00",
+          "id": "368aa3f71abcc5f65cd8",
+          "image": "media/zaihuapd/46005_1.jpg",
+          "link": "https://t.me/zaihuapd/46005",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "ZCode 推出 GLM-5.4 圣诞 Token 礼包，每个账号可领 1 亿 Token，分两轮开领：首轮 12 月 25 日 13:00 UTC，第二轮 12 月 26 日 16:00 UTC。领取须在最新官方 ZCode 应用内通过弹窗完成，Token 限 12 月 25 日 15:00 至 12 月 28 日 01:00 UTC 在 Start Plan 中使用；每账号每设备两轮共限领一次，每批限量、先到先得。\n\nZCode\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "ZCode 推出 GLM-5.4 圣诞 Token 礼包，每个账号可领 1 亿 Token，分两轮开领：首轮 12 月 25 日 13:00 UTC，第二轮 12 月 26 日 16:00 UTC。领取须在最新官方 ZCode 应用内通过弹窗完成，Token 限 12 月 25 日 15:00 至 12 月 28 日 01:00 UTC 在 Start Plan 中使用；每账号每设备两轮共限领一次，每批限量、先到先得。\n\nZCode\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-25T20:39:44+08:00",
+          "title": "ZCode 推出 GLM-5.4 圣诞 Token 礼包，单账号可领 1 亿 Token",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-25",
@@ -81835,10 +81883,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 135,
+      "seven_day_count": 137,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 19,
+      "today_count": 21,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -82268,7 +82316,7 @@
           "hot": false,
           "hour": "2026-12-11 21:00",
           "id": "52210708275c3e36332c",
-          "image": "media/NewlearnerChannel/16236_1.webp",
+          "image": "",
           "link": "https://t.me/NewlearnerChannel/16236",
           "source": "NewlearnerChannel",
           "source_name": "Newlearnerの自留地",
