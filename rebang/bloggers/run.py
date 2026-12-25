@@ -752,6 +752,18 @@ def run(platform_ids=ALL_PLATFORMS, http=None, now=None, previous=None, opts=Non
         if a.get('full_translate') is True
     }
     from rebang.translate import text_key as translate_text_key
+    from rebang.translate.pregate import is_translation_disabled, pregate_for_translator
+    translation_disabled = is_translation_disabled(translator)
+    pregate = getattr(opts, 'pregate', None)
+    if pregate is None and not translation_disabled:
+        pregate = pregate_for_translator(translator)
+    enforce_active = (
+        not translation_disabled
+        and pregate is not None
+        and pregate.mode == 'enforce'
+        and not pregate.circuit_open
+        and pregate.config is not None
+    )
     for index, item in enumerate(items):
         blogger = item['blogger']
         pid = blogger['platform']
@@ -760,10 +772,11 @@ def run(platform_ids=ALL_PLATFORMS, http=None, now=None, previous=None, opts=Non
         is_fresh = id(blogger) not in previous_bloggers and item.get('fetched_at') == fetched_at
         preview = policy_for(item, preview_policies)
         if preview:
-            items[index] = translate_preview(item, preview, translator if is_fresh else None, cache)
+            items[index] = translate_preview(item, preview, translator if is_fresh else None, cache, pregate=pregate)
             fresh |= is_fresh
         elif is_fresh:
             fresh = True
+            orig_lang = str(item.get('lang') or '')
             from rebang.chinese_news import requires_chinese_release
             if item.get('lang', '').startswith('zh') and requires_chinese_release(item):
                 item['lang'] = 'mul'
@@ -775,13 +788,30 @@ def run(platform_ids=ALL_PLATFORMS, http=None, now=None, previous=None, opts=Non
             # Blogs with explicit full_translate=true translate full body into 精读;
             # other blog/YouTube cards keep title+summary preview policy.
             fields = ('title', 'summary') if (pid == 'youtube' or (pid == 'blog' and not full_blog)) else ('title', 'summary', 'body')
-            apply_translation(item, translator, fields)
-            translate_quote(item, translator)
-            translate_comments(item, translator)
+            apply_translation(item, translator, fields, pregate=pregate, source_lang=orig_lang)
+            enforced_skip = bool(
+                not translation_disabled
+                and pregate is not None
+                and pregate.mode == 'enforce'
+                and item.get('translation_skipped_reason')
+            )
+            if not enforced_skip:
+                item.pop('translation_skipped_reason', None)
+                translate_quote(item, translator)
+                translate_comments(item, translator)
         elif cache is not None:
             updated_item = _backfill_cached_translation(item, cache)
+            enforce_now = (
+                enforce_active
+                and pregate is not None
+                and not pregate.circuit_open
+                and pregate.config is not None
+            )
+            if not enforce_now and 'translation_skipped_reason' in updated_item:
+                updated_item = {k: v for k, v in updated_item.items() if k != 'translation_skipped_reason'}
             items[index] = updated_item
-            if getattr(translator, 'engine', None) == 'cache':
+            enforced_skip = bool(enforce_now and updated_item.get('translation_skipped_reason'))
+            if getattr(translator, 'engine', None) == 'cache' and not enforced_skip:
                 updated_blogger = updated_item['blogger']
                 for key in ('quote', 'reply_to'):
                     state, payload = resolve_cached_quote_translation(updated_blogger.get(key), cache)
@@ -790,6 +820,10 @@ def run(platform_ids=ALL_PLATFORMS, http=None, now=None, previous=None, opts=Non
                         if translate_text_key(q_text, q_lang) not in cache.pending:
                             cache.want(q_text, q_lang, kind='quote')
                             queue_dirty = True
+        elif not enforce_active and 'translation_skipped_reason' in item:
+            items[index] = {k: v for k, v in item.items() if k != 'translation_skipped_reason'}
+    if pregate is not None and pregate.dirty:
+        pregate.save()
     if translator is not None and (fresh or queue_dirty):
         translator.save()
     seen, unique = set(), []

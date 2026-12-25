@@ -5,7 +5,7 @@
    默认禁用 loopback（allow_loopback=False）；仅单测显式注入 allow_loopback=True 时允许本地回环地址。
    拒绝任何外网明文 HTTP、非白名单域名、userinfo、query/fragment、非法路径、控制字符与非法方括号主机，
    所有 URL 解析异常统一转为脱敏 GatewayConfigError 并去除异常链。
-2. 模型别名白名单：仅允许常规路由别名 flash-lite / 3.8-flash，报错绝不回显输入值。
+2. 模型别名白名单：聊天端点仅允许 flash-lite / 3.8-flash，决策端点仅允许 decision-2，报错绝不回显输入值。
 3. 传输隔离：强制无代理（不装 ProxyHandler）、禁重定向（301/302/303/307/308 直接抛错）、0 自动重试、
    响应体上限 2MB，严禁发送 DeepSeek 专有 thinking 字段。
 4. 零密钥泄漏：仅输出已知常量错误码、已知常量 finish_reason、固定失败原因与纯数值型 usage 字段，
@@ -13,6 +13,7 @@
 """
 from __future__ import annotations
 
+import contextlib
 import http.client
 import json
 import os
@@ -20,23 +21,29 @@ import re
 import socket
 import urllib.error
 import urllib.request
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
-from typing import Any, Iterable, Mapping
+from typing import Any
 from urllib.parse import urlsplit
 
 OFFICIAL_GATEWAY_HOST = 'ai-gw.kwinweng.com'
 OFFICIAL_GATEWAY_ORIGIN = 'https://ai-gw.kwinweng.com'
 GATEWAY_CHAT_PATH = '/v1/chat/completions'
+GATEWAY_DECISIONS_PATH = '/v1/decisions'
+ALLOWED_GATEWAY_PATHS = frozenset({GATEWAY_CHAT_PATH, GATEWAY_DECISIONS_PATH})
 LOOPBACK_HOSTS = frozenset({'127.0.0.1', 'localhost', '::1'})
 
 ENV_GATEWAY_URL = 'REBANG_AI_GATEWAY_URL'
 ENV_GATEWAY_TOKEN = 'REBANG_AI_GATEWAY_TOKEN'
 ENV_GATEWAY_TRANSLATE_MODEL = 'REBANG_AI_GATEWAY_TRANSLATE_MODEL'
 ENV_GATEWAY_BRIEF_MODEL = 'REBANG_AI_GATEWAY_BRIEF_MODEL'
+ENV_GATEWAY_DECISION_MODEL = 'REBANG_AI_GATEWAY_DECISION_MODEL'
 
 DEFAULT_TRANSLATE_MODEL = 'flash-lite'
 DEFAULT_BRIEF_MODEL = '3.8-flash'
+DEFAULT_DECISION_MODEL = 'decision-2'
 ALLOWED_GATEWAY_MODELS = frozenset({DEFAULT_TRANSLATE_MODEL, DEFAULT_BRIEF_MODEL})
+ALLOWED_DECISION_MODELS = frozenset({DEFAULT_DECISION_MODEL})
 
 # 仅允许进入日志/事件的已知常量错误码，杜绝上游在 error.code 中回显凭据或任意文本。
 KNOWN_GATEWAY_ERROR_CODES = frozenset({
@@ -62,6 +69,14 @@ _USAGE_INT_FIELDS = (
     'prompt_cache_miss_tokens',
     'reasoning_tokens',
 )
+DECISION_DEFAULT_TIMEOUT_SECONDS = 10.0
+DECISION_USAGE_REQUIRED_FIELDS = (
+    'total_tokens',
+    'total_input_tokens',
+    'total_output_tokens',
+)
+MAX_SAFE_USAGE_INT = (1 << 53) - 1
+_DECISION_QUESTION_ALLOWED_KEYS = frozenset({'type', 'instructions', 'criteria'})
 
 MAX_RESPONSE_BYTES = 2 * 1024 * 1024
 MAX_ERROR_BODY_BYTES = 16 * 1024
@@ -81,6 +96,43 @@ class GatewayConfigError(ValueError):
 
 class GatewayRedirectError(RuntimeError):
     """网关请求收到 HTTP 重定向，立即中止防止 Authorization 头外泄。"""
+
+
+class GatewayDecisionError(RuntimeError):
+    """决策网关受控脱敏异常：仅携带固定错误码与安全数字状态码，绝不保留原始 reason/正文/异常链。"""
+
+    def __init__(
+        self,
+        reason: str,
+        *,
+        category: str,
+        http_status: int | None = None,
+        error_code: str | None = None,
+        trip_circuit: bool = False,
+    ) -> None:
+        safe_code = (
+            error_code
+            if isinstance(error_code, str) and error_code in KNOWN_GATEWAY_ERROR_CODES
+            else None
+        )
+        safe_status = (
+            int(http_status)
+            if type(http_status) is int and 100 <= http_status <= 599
+            else None
+        )
+        super().__init__(reason)
+        self.reason = reason
+        self.category = category
+        self.http_status = safe_status
+        self.error_code = safe_code
+        self.trip_circuit = bool(trip_circuit)
+
+    def __repr__(self) -> str:
+        return (
+            f'GatewayDecisionError(reason={self.reason!r}, category={self.category!r}, '
+            f'http_status={self.http_status!r}, error_code={self.error_code!r}, '
+            f'trip_circuit={self.trip_circuit!r})'
+        )
 
 
 @dataclass(frozen=True)
@@ -150,11 +202,19 @@ def opener_for_gateway(config: GatewayConfig) -> urllib.request.OpenerDirector:
     return GATEWAY_LOOPBACK_OPENER if config.is_loopback else GATEWAY_HTTPS_OPENER
 
 
-def validate_gateway_url(raw_url: str, *, allow_loopback: bool = False) -> tuple[str, bool]:
-    """校验并规范化网关 URL，返回 (chat_completions_url, is_loopback)。
+def validate_gateway_url(
+    raw_url: str,
+    *,
+    allow_loopback: bool = False,
+    path: str = GATEWAY_CHAT_PATH,
+) -> tuple[str, bool]:
+    """校验并规范化网关 URL，返回 (normalized_endpoint_url, is_loopback)。
 
+    默认目标路径为 /v1/chat/completions，也可显式指定 /v1/decisions。
     默认仅允许 https://ai-gw.kwinweng.com（标准端口）；仅测试显式传 allow_loopback=True 时放行本地回环。
     """
+    if path not in ALLOWED_GATEWAY_PATHS:
+        raise GatewayConfigError('invalid_gateway_url', code='invalid_gateway_url')
     if not isinstance(raw_url, str) or not raw_url or raw_url != raw_url.strip():
         raise GatewayConfigError('invalid_gateway_url', code='invalid_gateway_url')
     if any(ch.isspace() or ord(ch) < 32 or ord(ch) == 127 for ch in raw_url):
@@ -171,7 +231,12 @@ def validate_gateway_url(raw_url: str, *, allow_loopback: bool = False) -> tuple
         raise GatewayConfigError('invalid_gateway_url', code='invalid_gateway_url')
     if parts.query or parts.fragment or not hostname:
         raise GatewayConfigError('invalid_gateway_url', code='invalid_gateway_url')
-    if parts.path not in ('', '/', GATEWAY_CHAT_PATH):
+    accepted_paths = (
+        ('', '/', GATEWAY_CHAT_PATH)
+        if path == GATEWAY_CHAT_PATH
+        else ('', '/', GATEWAY_DECISIONS_PATH, GATEWAY_CHAT_PATH)
+    )
+    if parts.path not in accepted_paths:
         raise GatewayConfigError('invalid_gateway_url', code='invalid_gateway_url')
     if port is not None and not (1 <= port <= 65535):
         raise GatewayConfigError('invalid_gateway_url', code='invalid_gateway_url')
@@ -184,23 +249,44 @@ def validate_gateway_url(raw_url: str, *, allow_loopback: bool = False) -> tuple
             raise GatewayConfigError('invalid_gateway_url', code='invalid_gateway_url')
         if parts.netloc not in (OFFICIAL_GATEWAY_HOST, f'{OFFICIAL_GATEWAY_HOST}:443'):
             raise GatewayConfigError('invalid_gateway_url', code='invalid_gateway_url')
-        return f'{OFFICIAL_GATEWAY_ORIGIN}{GATEWAY_CHAT_PATH}', False
+        return f'{OFFICIAL_GATEWAY_ORIGIN}{path}', False
 
     if allow_loopback and host in LOOPBACK_HOSTS:
         if parts.scheme not in ('http', 'https'):
             raise GatewayConfigError('invalid_gateway_url', code='invalid_gateway_url')
         host_part = f'[{host}]' if ':' in host else host
         netloc = f'{host_part}:{port}' if port is not None else host_part
-        return f'{parts.scheme}://{netloc}{GATEWAY_CHAT_PATH}', True
+        return f'{parts.scheme}://{netloc}{path}', True
 
     raise GatewayConfigError('invalid_gateway_url', code='invalid_gateway_url')
 
 
+def validate_decision_url(raw_url: str, *, allow_loopback: bool = False) -> tuple[str, bool]:
+    """校验并规范化 /v1/decisions 网关 URL，返回 (decisions_url, is_loopback)。"""
+    return validate_gateway_url(raw_url, allow_loopback=allow_loopback, path=GATEWAY_DECISIONS_PATH)
+
+
 def validate_gateway_model(model: str) -> str:
-    """校验网关模型别名，仅放行常规路由白名单，报错绝不回显输入值。"""
+    """校验聊天网关模型别名，仅放行常规路由白名单，报错绝不回显输入值。"""
     if not isinstance(model, str) or model not in ALLOWED_GATEWAY_MODELS:
         raise GatewayConfigError('invalid_gateway_model', code='invalid_gateway_model')
     return model
+
+
+def validate_decision_model(model: str) -> str:
+    """校验决策网关模型别名，仅放行 decision-2，报错绝不回显输入值。"""
+    if not isinstance(model, str) or model not in ALLOWED_DECISION_MODELS:
+        raise GatewayConfigError('invalid_gateway_model', code='invalid_gateway_model')
+    return model
+
+
+def _extract_gateway_token(environ: Mapping[str, str]) -> str:
+    raw_token = environ.get(ENV_GATEWAY_TOKEN, '')
+    if not isinstance(raw_token, str) or not raw_token.strip():
+        raise GatewayConfigError('gateway token env not set', code='gateway_token_missing')
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in raw_token):
+        raise GatewayConfigError('invalid_gateway_token', code='invalid_gateway_token')
+    return raw_token.strip()
 
 
 def resolve_gateway_config(
@@ -210,20 +296,14 @@ def resolve_gateway_config(
     default_model: str,
     allow_loopback: bool = False,
 ) -> GatewayConfig | None:
-    """解析可选网关配置；未设置 REBANG_AI_GATEWAY_URL（或为空）时返回 None。"""
+    """解析可选聊天网关配置；未设置 REBANG_AI_GATEWAY_URL（或为空）时返回 None。"""
     environ = os.environ if env is None else env
     raw_url = environ.get(ENV_GATEWAY_URL)
     if raw_url is None or raw_url == '':
         return None
 
     normalized_url, is_loopback = validate_gateway_url(raw_url, allow_loopback=allow_loopback)
-
-    raw_token = environ.get(ENV_GATEWAY_TOKEN, '')
-    if not isinstance(raw_token, str) or not raw_token.strip():
-        raise GatewayConfigError('gateway token env not set', code='gateway_token_missing')
-    if any(ord(ch) < 32 or ord(ch) == 127 for ch in raw_token):
-        raise GatewayConfigError('invalid_gateway_token', code='invalid_gateway_token')
-    token = raw_token.strip()
+    token = _extract_gateway_token(environ)
 
     raw_model = environ.get(model_env)
     if raw_model is None or raw_model == '':
@@ -232,6 +312,190 @@ def resolve_gateway_config(
         model = validate_gateway_model(raw_model)
 
     return GatewayConfig(url=normalized_url, token=token, model=model, is_loopback=is_loopback)
+
+
+def resolve_decision_gateway_config(
+    env: Mapping[str, str] | None = None,
+    *,
+    model_env: str = ENV_GATEWAY_DECISION_MODEL,
+    default_model: str = DEFAULT_DECISION_MODEL,
+    allow_loopback: bool = False,
+) -> GatewayConfig | None:
+    """解析可选决策网关（POST /v1/decisions）配置；未设置 REBANG_AI_GATEWAY_URL 时返回 None。"""
+    environ = os.environ if env is None else env
+    raw_url = environ.get(ENV_GATEWAY_URL)
+    if raw_url is None or raw_url == '':
+        return None
+
+    normalized_url, is_loopback = validate_decision_url(raw_url, allow_loopback=allow_loopback)
+    token = _extract_gateway_token(environ)
+
+    raw_model = environ.get(model_env)
+    if raw_model is None or raw_model == '':
+        model = validate_decision_model(default_model)
+    else:
+        model = validate_decision_model(raw_model)
+
+    return GatewayConfig(url=normalized_url, token=token, model=model, is_loopback=is_loopback)
+
+
+def validate_decision_usage(usage: Any) -> dict[str, int]:
+    """按决策协议严格校验 usage：三项必填、严格 int（非 bool）、0 <= v <= 2^53 - 1。"""
+    if not isinstance(usage, Mapping):
+        raise TypeError('malformed_usage')
+    cleaned: dict[str, int] = {}
+    for field in DECISION_USAGE_REQUIRED_FIELDS:
+        if field not in usage:
+            raise ValueError('malformed_usage')
+        val = usage.get(field)
+        if type(val) is not int or val < 0 or val > MAX_SAFE_USAGE_INT:
+            raise ValueError('malformed_usage')
+        cleaned[field] = val
+    return cleaned
+
+
+def _parse_declared_content_length(headers: Any) -> int | None:
+    if headers is None:
+        return None
+    if hasattr(headers, 'get_all'):
+        raw_values = headers.get_all('Content-Length') or []
+    else:
+        single = headers.get('Content-Length')
+        raw_values = [single] if single is not None else []
+    if not raw_values:
+        return None
+    parsed_values: set[int] = set()
+    for raw in raw_values:
+        if not isinstance(raw, str):
+            raise TypeError('malformed_content_length')
+        for part in raw.split(','):
+            token = part.strip()
+            if not token or not token.isascii() or not token.isdigit():
+                raise ValueError('malformed_content_length')
+            parsed_values.add(int(token))
+    if len(parsed_values) != 1:
+        raise ValueError('malformed_content_length')
+    return next(iter(parsed_values))
+
+
+def post_gateway_decisions(
+    config: GatewayConfig,
+    *,
+    input_text: str,
+    questions: Mapping[str, Mapping[str, Any]],
+    timeout: float = DECISION_DEFAULT_TIMEOUT_SECONDS,
+) -> tuple[dict[str, Any], dict[str, int]]:
+    """发送单次 POST /v1/decisions 请求（无代理、禁重定向、0 自动重试、响应体上限与短读校验）。
+
+    顶层仅发送 model / input / questions，每题仅允许 type / instructions / criteria。
+    返回 (answers, validated_usage)。所有底层异常一律转为脱敏 GatewayDecisionError（无异常链）。
+    """
+    try:
+        validate_decision_model(config.model)
+        normalized_url, is_loopback = validate_decision_url(config.url, allow_loopback=config.is_loopback)
+        if is_loopback != config.is_loopback:
+            raise GatewayConfigError('invalid_gateway_url', code='invalid_gateway_url')
+    except GatewayConfigError as exc:
+        raise GatewayDecisionError(exc.code, category='config', trip_circuit=True) from None
+
+    if not isinstance(input_text, str) or not input_text.strip():
+        raise GatewayDecisionError('invalid_decision_input', category='protocol')
+    if not isinstance(questions, Mapping) or not questions:
+        raise GatewayDecisionError('invalid_decision_questions', category='protocol')
+
+    clean_questions: dict[str, dict[str, Any]] = {}
+    for q_name, q_spec in questions.items():
+        if not isinstance(q_name, str) or not q_name or not isinstance(q_spec, Mapping):
+            raise GatewayDecisionError('invalid_decision_questions', category='protocol')
+        unknown = set(q_spec.keys()) - _DECISION_QUESTION_ALLOWED_KEYS
+        if unknown:
+            raise GatewayDecisionError('invalid_decision_questions', category='protocol')
+        clean_spec: dict[str, Any] = {}
+        for key in ('type', 'instructions', 'criteria'):
+            if key in q_spec and q_spec[key] is not None:
+                clean_spec[key] = q_spec[key]
+        clean_questions[q_name] = clean_spec
+
+    body = {
+        'model': config.model,
+        'input': input_text,
+        'questions': clean_questions,
+    }
+    try:
+        encoded = json.dumps(body, ensure_ascii=False).encode('utf-8')
+    except (ValueError, TypeError, UnicodeEncodeError):
+        raise GatewayDecisionError('invalid_decision_input', category='protocol') from None
+
+    req = urllib.request.Request(
+        normalized_url,
+        data=encoded,
+        method='POST',
+        headers={
+            'Content-Type': 'application/json',
+            'Authorization': f'Bearer {config.token}',
+            'User-Agent': 'shiguang-hot-decision-pregate/1',
+        },
+    )
+    opener = opener_for_gateway(config)
+    try:
+        with opener.open(req, timeout=timeout) as resp:
+            status = int(getattr(resp, 'status', 0) or 0)
+            if status != 200:
+                raise GatewayDecisionError(
+                    f'http_{status}' if 100 <= status <= 599 else 'unexpected_http_status',
+                    category='http',
+                    http_status=status if 100 <= status <= 599 else None,
+                    trip_circuit=(status == 429),
+                )
+            try:
+                declared_len = _parse_declared_content_length(getattr(resp, 'headers', None))
+            except (TypeError, ValueError):
+                raise GatewayDecisionError('malformed_response', category='protocol') from None
+            if declared_len is not None and declared_len > MAX_RESPONSE_BYTES:
+                raise GatewayDecisionError('response_too_large', category='protocol')
+            raw = resp.read(MAX_RESPONSE_BYTES + 1)
+    except GatewayDecisionError:
+        raise
+    except urllib.error.HTTPError as exc:
+        try:
+            fb = classify_gateway_http_error(exc)
+        finally:
+            with contextlib.suppress(Exception):
+                exc.close()
+        trip = bool(fb.http_status == 429 or fb.error_code == 'GATEWAY_BUDGET_EXCEEDED')
+        raise GatewayDecisionError(
+            fb.reason,
+            category='http',
+            http_status=fb.http_status,
+            error_code=fb.error_code,
+            trip_circuit=trip,
+        ) from None
+    except GatewayRedirectError:
+        raise GatewayDecisionError('redirect_forbidden', category='redirect') from None
+    except http.client.IncompleteRead:
+        raise GatewayDecisionError('truncated_response', category='protocol') from None
+    except (TimeoutError, urllib.error.URLError, OSError, http.client.HTTPException) as exc:
+        fb = classify_gateway_transport_error(exc)
+        raise GatewayDecisionError(fb.reason, category='transport') from None
+
+    if len(raw) > MAX_RESPONSE_BYTES:
+        raise GatewayDecisionError('response_too_large', category='protocol')
+    if declared_len is not None and len(raw) != declared_len:
+        raise GatewayDecisionError('truncated_response', category='protocol')
+    try:
+        parsed = json.loads(raw.decode('utf-8'))
+    except (UnicodeDecodeError, ValueError, RecursionError):
+        raise GatewayDecisionError('malformed_response', category='protocol') from None
+    if not isinstance(parsed, dict):
+        raise GatewayDecisionError('malformed_response', category='protocol')
+    answers = parsed.get('answers')
+    if not isinstance(answers, dict):
+        raise GatewayDecisionError('malformed_response', category='protocol')
+    try:
+        usage = validate_decision_usage(parsed.get('usage'))
+    except (TypeError, ValueError):
+        raise GatewayDecisionError('malformed_response', category='protocol') from None
+    return answers, usage
 
 
 def strip_deepseek_only_fields(body: Mapping[str, Any]) -> dict[str, Any]:

@@ -77,9 +77,23 @@ def _lookup(text, lang, kind, translator, cache):
     return (hit['zh'], hit['engine']) if hit else None
 
 
-def translate_preview(item, policy, translator=None, cache=None):
+def _preview_field_cached(text, prior, previous_engine, effective_cache):
+    if _usable_translation(text, prior) and previous_engine:
+        return True
+    if effective_cache is None:
+        return False
+    hit = _lookup(text, 'en', 'title', None, effective_cache)
+    if hit and _usable_translation(text, hit[0]):
+        return True
+    repair_hit = _lookup(text, REPAIR_LANG, 'title', None, effective_cache)
+    return bool(repair_hit and _usable_translation(text, repair_hit[0]))
+
+
+def translate_preview(item, policy, translator=None, cache=None, *, pregate=None):
     """Read exact-source hits, and only enqueue a repair for a bad primary translation."""
+    orig_lang = str(item.get('lang') or '')
     item = excerpt(item)
+    item.pop('translation_skipped_reason', None)
     previous = item.pop('translation', None)
     if not item.get('translated'):
         previous = None
@@ -92,6 +106,25 @@ def translate_preview(item, policy, translator=None, cache=None):
     if needs:
         # The adapter's combined title+description heuristic can miss a mixed item.
         item['lang'] = 'en'
+        from rebang.translate.pregate import is_chinese_lang, is_translation_disabled, pregate_for_translator
+        if not is_translation_disabled(translator) and not is_chinese_lang(orig_lang):
+            effective_cache = cache if cache is not None else getattr(translator, 'cache', None)
+            prior_engine = (previous or {}).get('engine')
+            all_cached = all(
+                _preview_field_cached(item[field], (previous or {}).get(field), prior_engine, effective_cache)
+                for field in needs
+            )
+            if not all_cached:
+                owned_pregate = pregate is None
+                if pregate is None:
+                    pregate = pregate_for_translator(translator)
+                if pregate.enabled:
+                    verdict = pregate.evaluate(item, source_lang=orig_lang)
+                    if owned_pregate and pregate.dirty:
+                        pregate.save()
+                    if verdict.skip:
+                        item['translation_skipped_reason'] = verdict.noise_category
+                        return item
         for field in needs:
             text = item[field]
             kind = 'subscription-low' if policy == 'low_priority' else field
