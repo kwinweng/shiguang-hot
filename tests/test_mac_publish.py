@@ -979,7 +979,7 @@ class SearchBaselineFetchTests(unittest.TestCase):
         body_file.write_bytes(body)
         curl = self.bin / 'curl'
         curl.write_text(f'''#!{sys.executable}
-import gzip, json, pathlib, sys
+import gzip, json, os, pathlib, sys
 args = sys.argv[1:]
 log = pathlib.Path({str(self.calls)!r})
 attempt = len(log.read_text().splitlines()) if log.exists() else 0
@@ -988,17 +988,21 @@ with log.open('a') as stream:
 if {gzip_bomb_bytes!r}:
     total = 0
     written = pathlib.Path({str(written_file)!r})
+    written_tmp = written.with_name(f'.{{written.name}}.{{os.getpid()}}.tmp')
+    def record_written(value):
+        written_tmp.write_text(str(value), encoding='ascii')
+        os.replace(written_tmp, written)
     try:
         with gzip.open({str(bomb_file)!r}, 'rb') as gz:
             while chunk := gz.read(65536):
                 sys.stdout.buffer.write(chunk)
                 sys.stdout.buffer.flush()
                 total += len(chunk)
-                written.write_text(str(total))
+                record_written(total)
         sys.stdout.buffer.write(b'200')
         sys.stdout.buffer.flush()
     except BrokenPipeError:
-        written.write_text(str(total))
+        record_written(total)
         sys.exit(0)
     sys.exit(0)
 exits = {list(exits)!r}
