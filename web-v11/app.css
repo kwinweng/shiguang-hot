@@ -1763,7 +1763,7 @@ html.app-fullscreen .health-view{bottom:auto;height:var(--app-h)}
 .qw-sw-tab.is-active{color:var(--ink);font-weight:700}
 .qw-sw-tab.is-active::before{content:"";width:7px;height:7px;background:var(--accent);flex:none}
 .qw-sw-tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.qw-sw-sep{color:var(--line);font-size:13px;user-select:none}
+.qw-sw-sep{color:var(--ink-muted);font-size:13px;user-select:none}
 .qw-desktop-host{display:flex;flex-direction:column}
 .qw-ctrl-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
 .qw-budget-grp{display:inline-flex;align-items:center;gap:10px}
