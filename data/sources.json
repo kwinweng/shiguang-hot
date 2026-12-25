@@ -56359,8 +56359,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-26T00:00:04+08:00",
+      "last_update": "2026-12-26T05:55:16+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-26",
+          "hot": false,
+          "hour": "2026-12-26 05:00",
+          "id": "ef3ec506914861bc0553",
+          "image": "media/zaihuapd/46009_1.jpg",
+          "link": "https://t.me/zaihuapd/46009",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "🤖 ChatGPT 明早重置，预祝各位圣诞快乐 Tibo 在 X 平台发帖称，ChatGPT 重置将在明日太平洋时间下午 4 点前完成（北京时间 周日上午 8 点），“Merry GPT-6.3 Astra” Tibo 🌸 科技圈· 茶馆 · 投稿",
+          "text": "🤖 ChatGPT 明早重置，预祝各位圣诞快乐 Tibo 在 X 平台发帖称，ChatGPT 重置将在明日太平洋时间下午 4 点前完成（北京时间 周日上午 8 点），“Merry GPT-6.3 Astra” Tibo 🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-26T05:55:16+08:00",
+          "title": "🤖 ChatGPT 明早重置，预祝各位圣诞快乐 Tibo 在 X 平台发帖称，ChatGPT 重置将在明日太平洋时间下午 4 点前完成（北京时间 周日上午 8 点），“Me…",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-26",
@@ -81947,10 +81963,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 117,
+      "seven_day_count": 118,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 2,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
