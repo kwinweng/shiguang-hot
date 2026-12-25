@@ -1216,6 +1216,7 @@ def apply_translation(items, translator, cache=None, sources=None, *, pregate=No
     标题和摘要一旦有译文就写入，不等待正文。正文稍后补上；在此之前详情页用中文摘要，并标明全文还在翻译。
     """
     # Reconcile the original language after extraction, even when there is no translator.
+    orig_langs = [str(item.get('lang') or '') for item in items]
     for item in items:
         if _is_tg_post(item):
             item['lang'] = _detect_tg_lang(item.get('title'), item.get('summary'), item.get('body'),
@@ -1227,8 +1228,12 @@ def apply_translation(items, translator, cache=None, sources=None, *, pregate=No
                 item['translated'] = False
             item.pop('translation', None)
     if not translator:
+        for item in items:
+            item.pop('translation_skipped_reason', None)
         return 0
     fn, default_engine = translator[0], translator[1]
+    from rebang.translate.pregate import is_chinese_lang, is_translation_disabled, pregate_for_translator
+    translation_disabled = is_translation_disabled(translator)
     store_path = Path(cache) / 'translations.json' if cache else None
     try:
         store = json.loads(store_path.read_text(encoding='utf-8')) if store_path else {}
@@ -1239,18 +1244,16 @@ def apply_translation(items, translator, cache=None, sources=None, *, pregate=No
         qtext = ((i.get('quote') or {}).get('text') or '') if isinstance(i.get('quote'), dict) else ''
         return _sha(base + '\n' + qtext if qtext else base)
     done, changed = 0, False
-    if pregate is None:
-        from rebang.translate.pregate import DecisionPreGate, resolve_pregate_cache_path
-        pregate = DecisionPreGate.from_env(
-            cache_path=resolve_pregate_cache_path(translator=translator, cache_dir=cache),
-        )
-    for item in items:
+    if pregate is None and not translation_disabled:
+        pregate = pregate_for_translator(translator, cache_dir=cache)
+    for item, orig_lang in zip(items, orig_langs):
         web = is_web_news(item)
         tg_post = _is_tg_post(item)
         strict_zh = web or tg_post
         zh_check = public_text if (not web or item.get('source_id') in zh_hint_sources()) else chinese_text
         if (item.get('web_body_source') in ('paid_preview', 'unverified_article') or item['lang'].startswith('zh')
                 or (web and not needs_translation(item)) or (not web and item['lang'] == 'und')):
+            item.pop('translation_skipped_reason', None)
             # 中文 TG 帖的英文评论仍尝试补译，避免详情评论楼丢失英文热评
             if tg_post and isinstance(item.get('tg'), dict):
                 for comment in item['tg'].get('comments') or []:
@@ -1338,8 +1341,9 @@ def apply_translation(items, translator, cache=None, sources=None, *, pregate=No
         else:
             missing_body = not keep_body and not summary_only_source and bool(body) and not has_hit_body
         missing_quote = tg_post and not keep_quote and not (hit and hit.get('quote_text'))
-        # 0) 文章级入译前初筛（decision-2）：仅对未命中翻译缓存的新增待译文章调用
-        if pregate is not None and pregate.enabled:
+        # 0) 文章级入译前初筛（decision-2）：仅对未命中翻译缓存的新增待译非中文文章调用
+        is_orig_zh_source = is_chinese_lang(orig_lang) or item.get('source_id') in zh_hint_sources()
+        if pregate is not None and pregate.enabled and not translation_disabled and not is_orig_zh_source:
             pending_texts = []
             if not hit or not hit.get('title') or hit.get('summary') is None:
                 if not keep_title and not (hit and hit.get('title')):
@@ -1355,13 +1359,17 @@ def apply_translation(items, translator, cache=None, sources=None, *, pregate=No
                 _, pregate_btexts = _blocks_texts(item.get('blocks'))
                 pending_texts.extend(pregate_btexts)
             if pending_texts and not _texts_all_cached(fn, pending_texts, 'en'):
-                verdict = pregate.evaluate(item)
+                verdict = pregate.evaluate(item, source_lang=orig_lang)
                 if verdict.skip:
                     item['translated'] = False
                     item.pop('translation', None)
                     item['translation_skipped_reason'] = verdict.noise_category
                     continue
                 item.pop('translation_skipped_reason', None)
+            else:
+                item.pop('translation_skipped_reason', None)
+        else:
+            item.pop('translation_skipped_reason', None)
         # 1) 标题和摘要单独翻，不被长正文拖住
         if not hit or not hit.get('title') or hit.get('summary') is None:
             texts, slots, kinds = [], [], []

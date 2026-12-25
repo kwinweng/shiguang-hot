@@ -218,34 +218,37 @@ def _same_text(a, b):
     return isinstance(a, str) and isinstance(b, str) and re.sub(r'\s+', '', a) == re.sub(r'\s+', '', b)
 
 
-def apply_translation(item, translator, fields=('title', 'summary', 'body'), *, pregate=None):
+def apply_translation(item, translator, fields=('title', 'summary', 'body'), *, pregate=None, source_lang=None):
     """非中文条目入库时翻译。标题和摘要有译文就先写上，不必等正文；失败的字段不编。"""
     item['translated'] = False
     if item['lang'].startswith('zh') or translator is None:
+        item.pop('translation_skipped_reason', None)
+        return item
+    from rebang.translate.pregate import is_chinese_lang, is_translation_disabled, pregate_for_translator
+    if is_translation_disabled(translator):
+        item.pop('translation_skipped_reason', None)
         return item
     present = [k for k in fields if item.get(k)]
     if not present:
+        item.pop('translation_skipped_reason', None)
         return item
     tr_cache = getattr(translator, 'cache', None)
     all_cached = (
         tr_cache is not None
         and all(tr_cache.get(item[k], item['lang']) is not None for k in present)
     )
-    if not all_cached:
+    if not all_cached and not is_chinese_lang(source_lang):
         owned_pregate = pregate is None
         if pregate is None:
-            from rebang.translate.pregate import DecisionPreGate, resolve_pregate_cache_path
-            pregate = DecisionPreGate.from_env(
-                cache_path=resolve_pregate_cache_path(translator=translator),
-            )
+            pregate = pregate_for_translator(translator)
         if pregate.enabled:
-            verdict = pregate.evaluate(item)
+            verdict = pregate.evaluate(item, source_lang=source_lang)
             if owned_pregate and pregate.dirty:
                 pregate.save()
             if verdict.skip:
                 item['translation_skipped_reason'] = verdict.noise_category
                 return item
-            item.pop('translation_skipped_reason', None)
+    item.pop('translation_skipped_reason', None)
     derive_summary = 'body' in present and 'summary' in present and item['summary'] == summary_of(item['body'])
     head = [k for k in present if k in ('title', 'summary')]
     # 摘要可由正文截出时仍先试译摘要，保证列表预览不必等长正文

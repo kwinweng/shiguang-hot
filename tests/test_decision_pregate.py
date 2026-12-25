@@ -3,8 +3,11 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import socket
 import threading
+import traceback
+from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
@@ -72,7 +75,7 @@ class _LoopbackDecisionServer:
                 self.send_response(200)
                 self.end_headers()
 
-            def log_message(self, format, *args):  # noqa: A002
+            def log_message(self, format, *args):
                 pass
 
         self._server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
@@ -253,21 +256,32 @@ def test_chat_and_decision_model_and_path_whitelists_stay_isolated():
         gw.validate_gateway_url('https://ai-gw.kwinweng.com/v1/decisions')
 
 
-def test_sanitize_usage_supports_decision_int_fields_and_strips_arbitrary_values():
-    raw = {
+def test_validate_decision_usage_and_chat_sanitize_usage_unchanged():
+    raw_chat = {
         'total_tokens': 567,
         'total_input_tokens': 567,
         'total_output_tokens': 0,
-        'input_tokens_by_modality': [{'modality': 'text', 'tokens': 567}],
+        'prompt_tokens': 100,
         'secret_echo': 'Bearer leaked-token',
-        'prompt_tokens': True,
         'completion_tokens': -5,
     }
-    assert gw.sanitize_usage(raw) == {
+    # Existing chat sanitize_usage remains unchanged (does not add decision-only fields).
+    assert gw.sanitize_usage(raw_chat) == {
+        'prompt_tokens': 100,
         'total_tokens': 567,
-        'total_input_tokens': 567,
-        'total_output_tokens': 0,
     }
+    # Strict decision usage accepts exact ints in [0, 2^53 - 1].
+    assert gw.validate_decision_usage({
+        'total_tokens': 0,
+        'total_input_tokens': 0,
+        'total_output_tokens': 0,
+    }) == {'total_tokens': 0, 'total_input_tokens': 0, 'total_output_tokens': 0}
+    max_safe = (1 << 53) - 1
+    assert gw.validate_decision_usage({
+        'total_tokens': max_safe,
+        'total_input_tokens': max_safe,
+        'total_output_tokens': 0,
+    }) == {'total_tokens': max_safe, 'total_input_tokens': max_safe, 'total_output_tokens': 0}
 
 
 def test_post_gateway_decisions_payload_and_response_cap_loopback(monkeypatch):
@@ -304,7 +318,7 @@ def test_post_gateway_decisions_payload_and_response_cap_loopback(monkeypatch):
     assert answers['noise_category']['choice'] == 'substantive'
     assert usage == {'total_tokens': 360, 'total_input_tokens': 360, 'total_output_tokens': 0}
 
-    # Response size limit (> MAX_RESPONSE_BYTES) must raise ValueError.
+    # Response size limit (> MAX_RESPONSE_BYTES) must raise GatewayDecisionError('response_too_large').
     monkeypatch.setattr(gw, 'MAX_RESPONSE_BYTES', 64)
     with _LoopbackDecisionServer(lambda _rec: (200, {}, _decision_response(0.91, 'substantive'))) as srv2:
         cfg2 = gw.resolve_decision_gateway_config(
@@ -312,12 +326,13 @@ def test_post_gateway_decisions_payload_and_response_cap_loopback(monkeypatch):
             allow_loopback=True,
         )
         assert cfg2 is not None
-        with pytest.raises(ValueError, match='response_too_large'):
+        with pytest.raises(gw.GatewayDecisionError) as exc_big:
             gw.post_gateway_decisions(
                 cfg2,
                 input_text=pg.build_decision_input(_news_item()),
                 questions=pg.DECISION_QUESTIONS,
             )
+        assert exc_big.value.reason == 'response_too_large'
 
 
 # ---------------------------------------------------------------------------
@@ -392,9 +407,9 @@ def test_mode_resolution_defaults_to_off_and_rejects_unknown_safely():
 
 
 def test_dedupe_cache_persists_across_runs_and_forbids_tgdb(tmp_path):
-    with pytest.raises(ValueError, match='forbidden_db_cache_path'):
+    with pytest.raises(ValueError, match='forbidden_path'):
         pg.DecisionPreGateCache(tmp_path / 'tg.db')
-    with pytest.raises(ValueError, match='forbidden_db_cache_path'):
+    with pytest.raises(ValueError, match='forbidden_path'):
         pg.DecisionPreGateCache(tmp_path / 'requests.sqlite3')
 
     cache_file = tmp_path / 'decision-pregate-cache.json'
@@ -402,7 +417,10 @@ def test_dedupe_cache_persists_across_runs_and_forbids_tgdb(tmp_path):
 
     def fake_post(cfg, *, input_text, questions, timeout):
         calls.append(input_text)
-        return _decision_response(0.08, 'ad_promo')['answers'], {'total_tokens': 340}
+        return (
+            _decision_response(0.08, 'ad_promo')['answers'],
+            {'total_tokens': 340, 'total_input_tokens': 340, 'total_output_tokens': 0},
+        )
 
     cfg = gw.GatewayConfig(
         url='https://ai-gw.kwinweng.com/v1/decisions',
@@ -463,7 +481,7 @@ def test_ingest_apply_translation_three_modes_zh_and_cache_skips(tmp_path):
 
     def handle(rec):
         calls.append(rec)
-        title_line = [ln for ln in rec['body']['input'].splitlines() if ln.startswith('Title:')][0]
+        title_line = next(ln for ln in rec['body']['input'].splitlines() if ln.startswith('Title:'))
         if 'Sponsor' in title_line:
             return 200, {}, _decision_response(0.12, 'ad_promo')
         return 200, {}, _decision_response(0.92, 'substantive')
@@ -659,7 +677,10 @@ def test_bloggers_run_skips_quote_and_comments_for_enforced_noise(tmp_path, monk
 
     def fake_post(cfg, *, input_text, questions, timeout):
         calls.append(input_text)
-        return _decision_response(0.05, 'chatter_spam')['answers'], {'total_tokens': 330}
+        return (
+            _decision_response(0.05, 'chatter_spam')['answers'],
+            {'total_tokens': 330, 'total_input_tokens': 330, 'total_output_tokens': 0},
+        )
 
     cfg = gw.GatewayConfig(url='https://ai-gw.kwinweng.com/v1/decisions', token='gw-tok', model='decision-2')
     gate = pg.DecisionPreGate(
@@ -945,3 +966,800 @@ def test_non_200_4xx_fails_open_and_redacts_secrets_in_logs(tmp_path, caplog):
     logged = json.loads(logged_text.strip())
     assert logged['error_code'] is None  # arbitrary upstream error.code rejected by whitelist
     assert logged['http_status'] == 401
+
+
+# ---------------------------------------------------------------------------
+# 5. R1 Blocker Regressions (B1 - B8)
+# ---------------------------------------------------------------------------
+
+class _RawTcpServer:
+    """Single-connection-loop raw TCP loopback server for short-read / raw status line tests."""
+
+    def __init__(self, responder_fn):
+        self._responder_fn = responder_fn
+        self._sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        self._sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        self._sock.bind(('127.0.0.1', 0))
+        self.port = self._sock.getsockname()[1]
+        self.base_url = f'http://127.0.0.1:{self.port}'
+        self._sock.listen(8)
+        self._sock.settimeout(0.2)
+        self._stop = threading.Event()
+        self.count = 0
+        self._thread = threading.Thread(target=self._serve, daemon=True)
+
+    def _serve(self):
+        while not self._stop.is_set():
+            try:
+                conn, _ = self._sock.accept()
+            except TimeoutError:
+                continue
+            except OSError:
+                break
+            with conn:
+                conn.settimeout(1.0)
+                try:
+                    buf = b''
+                    while b'\r\n\r\n' not in buf:
+                        chunk = conn.recv(4096)
+                        if not chunk:
+                            break
+                        buf += chunk
+                    head, _, rest = buf.partition(b'\r\n\r\n')
+                    req_len = 0
+                    for line in head.decode('latin-1').splitlines()[1:]:
+                        if line.lower().startswith('content-length:'):
+                            req_len = int(line.split(':', 1)[1].strip())
+                            break
+                    while len(rest) < req_len:
+                        chunk = conn.recv(4096)
+                        if not chunk:
+                            break
+                        rest += chunk
+                except OSError:
+                    pass
+                self.count += 1
+                raw_resp = self._responder_fn(self.count)
+                try:
+                    conn.sendall(raw_resp)
+                    conn.shutdown(socket.SHUT_WR)
+                except OSError:
+                    pass
+
+    def __enter__(self):
+        self._thread.start()
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        self._stop.set()
+        self._sock.close()
+        self._thread.join(timeout=5)
+
+
+@pytest.mark.parametrize(
+    'bad_usage',
+    [
+        'OMIT',
+        None,
+        {},
+        {'total_tokens': 100, 'total_output_tokens': 0},
+        {'total_tokens': -1, 'total_input_tokens': 0, 'total_output_tokens': 0},
+        {'total_tokens': True, 'total_input_tokens': 1, 'total_output_tokens': 0},
+        {'total_tokens': 100.5, 'total_input_tokens': 100, 'total_output_tokens': 0},
+        {'total_tokens': '100', 'total_input_tokens': 100, 'total_output_tokens': 0},
+        {'total_tokens': 1 << 53, 'total_input_tokens': 0, 'total_output_tokens': 0},
+    ],
+)
+def test_b1_malformed_usage_fails_open_and_never_caches(tmp_path, bad_usage):
+    body = _decision_response(0.05, 'ad_promo')
+    if bad_usage == 'OMIT':
+        body.pop('usage')
+    else:
+        body['usage'] = bad_usage
+    cache_file = tmp_path / 'pregate.json'
+    with _LoopbackDecisionServer(lambda _rec: (200, {}, body)) as srv:
+        gate = pg.DecisionPreGate.from_env(
+            {
+                'REBANG_DECISION_PREGATE_MODE': 'enforce',
+                'REBANG_AI_GATEWAY_URL': srv.base_url,
+                'REBANG_AI_GATEWAY_TOKEN': 'gw-b1-tok',
+            },
+            cache_path=cache_file,
+            allow_loopback=True,
+        )
+        verdict = gate.evaluate(_news_item('mit-news-ai:b1u', title='Bad usage test'))
+        gate.save()
+    assert verdict.skip is False
+    assert verdict.action == 'fail_open'
+    assert not cache_file.exists()
+
+
+@pytest.mark.parametrize('valid_tokens', [0, (1 << 53) - 1])
+def test_b1_boundary_valid_usage_values_are_accepted(tmp_path, valid_tokens):
+    body = _decision_response(0.05, 'ad_promo')
+    body['usage'] = {
+        'total_tokens': valid_tokens,
+        'total_input_tokens': valid_tokens,
+        'total_output_tokens': 0,
+    }
+    cache_file = tmp_path / 'pregate.json'
+    with _LoopbackDecisionServer(lambda _rec: (200, {}, body)) as srv:
+        gate = pg.DecisionPreGate.from_env(
+            {
+                'REBANG_DECISION_PREGATE_MODE': 'enforce',
+                'REBANG_AI_GATEWAY_URL': srv.base_url,
+                'REBANG_AI_GATEWAY_TOKEN': 'gw-b1-ok',
+            },
+            cache_path=cache_file,
+            allow_loopback=True,
+        )
+        verdict = gate.evaluate(_news_item('mit-news-ai:b1ok', title='Boundary valid usage'))
+        gate.save()
+    assert verdict.skip is True
+    assert verdict.noise_category == 'ad_promo'
+    assert cache_file.is_file()
+
+
+@pytest.mark.parametrize(
+    ('wt_type', 'nc_type'),
+    [
+        ('choice', 'choice'),
+        (None, 'choice'),
+        ('noul', 'noul'),
+        ('noul', None),
+    ],
+)
+def test_b1_mismatched_answer_types_fail_open_and_never_cache(tmp_path, wt_type, nc_type):
+    body = _decision_response(0.05, 'ad_promo')
+    if wt_type is None:
+        body['answers']['worth_translating'].pop('type')
+    else:
+        body['answers']['worth_translating']['type'] = wt_type
+    if nc_type is None:
+        body['answers']['noise_category'].pop('type')
+    else:
+        body['answers']['noise_category']['type'] = nc_type
+    cache_file = tmp_path / 'pregate.json'
+    with _LoopbackDecisionServer(lambda _rec: (200, {}, body)) as srv:
+        gate = pg.DecisionPreGate.from_env(
+            {
+                'REBANG_DECISION_PREGATE_MODE': 'enforce',
+                'REBANG_AI_GATEWAY_URL': srv.base_url,
+                'REBANG_AI_GATEWAY_TOKEN': 'gw-b1-type',
+            },
+            cache_path=cache_file,
+            allow_loopback=True,
+        )
+        verdict = gate.evaluate(_news_item('mit-news-ai:b1t', title='Wrong answer type'))
+        gate.save()
+    assert verdict.skip is False
+    assert verdict.action == 'fail_open'
+    assert not cache_file.exists()
+
+
+def test_b1_short_read_content_length_mismatch_fails_open_without_caching(tmp_path):
+    valid_json = json.dumps(_decision_response(0.05, 'ad_promo')).encode('utf-8')
+    declared_len = len(valid_json) + 200  # claim 200 more bytes, then close connection
+
+    def short_resp(_n):
+        return (
+            f'HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n'
+            f'Content-Length: {declared_len}\r\nConnection: close\r\n\r\n'
+        ).encode('ascii') + valid_json
+
+    cache_file = tmp_path / 'pregate.json'
+    with _RawTcpServer(short_resp) as srv:
+        gate = pg.DecisionPreGate.from_env(
+            {
+                'REBANG_DECISION_PREGATE_MODE': 'enforce',
+                'REBANG_AI_GATEWAY_URL': srv.base_url,
+                'REBANG_AI_GATEWAY_TOKEN': 'gw-b1-short',
+            },
+            cache_path=cache_file,
+            allow_loopback=True,
+        )
+        verdict = gate.evaluate(_news_item('mit-news-ai:b1sr', title='Short read item'))
+        gate.save()
+    assert verdict.skip is False
+    assert verdict.action == 'fail_open'
+    assert verdict.reason == 'truncated_response'
+    assert not cache_file.exists()
+
+
+def test_b2_huge_int_10_pow_400_and_corrupt_surrogate_cache_do_not_abort_batch(tmp_path):
+    # 1) Server returns 10**400 for item 1, then valid substantive response for item 2.
+    huge_raw = (
+        '{"answers":{"worth_translating":{"type":"noul","noul":' + ('1' + '0' * 400) + '},'
+        '"noise_category":{"type":"choice","choice":"ad_promo"}},'
+        '"usage":{"total_tokens":300,"total_input_tokens":300,"total_output_tokens":0}}'
+    ).encode('utf-8')
+    seq = iter([
+        (200, {'Content-Type': 'application/json'}, huge_raw),
+        (200, {}, _decision_response(0.92, 'substantive')),
+    ])
+    cache_file = tmp_path / 'pregate.json'
+    # Pre-seed cache with old v1 schema + lone surrogate U+D800 key & field.
+    cache_file.write_text(
+        '{"schema":"rebang.decision-pregate-cache/1","entries":{"bad\\ud800key":{"noul":0.1}}}',
+        encoding='utf-8',
+    )
+
+    with _LoopbackDecisionServer(lambda _rec: next(seq)) as srv:
+        gate = pg.DecisionPreGate.from_env(
+            {
+                'REBANG_DECISION_PREGATE_MODE': 'enforce',
+                'REBANG_AI_GATEWAY_URL': srv.base_url,
+                'REBANG_AI_GATEWAY_TOKEN': 'gw-b2-tok',
+            },
+            cache_path=cache_file,
+            allow_loopback=True,
+        )
+        tr = Translator(engine='cache', cache=Cache(tmp_path / 'tr' / 'cache.json'))
+        it1 = _news_item('mit-news-ai:b2a', title='Huge integer response article', url='https://example.org/b2a')
+        it2 = _news_item('mit-news-ai:b2b', title='Normal article after huge int', url='https://example.org/b2b')
+        ingest_core.apply_translation(
+            [it1, it2],
+            (tr.translate_detailed, tr.engine, tr.save),
+            cache=tmp_path / 'tr',
+            pregate=gate,
+        )
+    pending_srcs = {rec['src'] for rec in tr.cache.pending.values()}
+    assert it1['title'] in pending_srcs  # fail-open
+    assert it2['title'] in pending_srcs  # batch completed normally
+    saved = json.loads(cache_file.read_text(encoding='utf-8'))
+    assert saved['schema'] == pg.CACHE_SCHEMA
+    assert pg.content_hash_for(it1) not in saved['entries']
+    assert pg.content_hash_for(it2) in saved['entries']
+
+    # Also test v2 cache containing a lone surrogate in a row does not crash load or save.
+    surrogate_cache = tmp_path / 'surrogate.json'
+    valid_hash = pg.content_hash_for(it2)
+    surrogate_cache.write_text(
+        '{"schema":"rebang.decision-pregate-cache/2","entries":{'
+        '"deadbeef\\ud800":{"noul":0.1,"noise_category":"ad_promo","model":"decision-2","template":"v1"},'
+        f'"{valid_hash}":{{"noul":0.92,"noise_category":"substantive","model":"decision-2","template":"v1","evaluated_at":"2026-12-25T10:00:00+08:00"}}'
+        '}}',
+        encoding='utf-8',
+    )
+    loaded = pg.DecisionPreGateCache(surrogate_cache)
+    assert valid_hash in loaded.entries
+    assert len(loaded.entries) == 1
+    loaded.put(pg.content_hash_for(it1), noul=0.8, noise_category='substantive', is_noise=False)
+    loaded.save()
+    assert len(json.loads(surrogate_cache.read_text(encoding='utf-8'))['entries']) == 2
+
+
+def test_b3_exception_chain_bad_status_line_and_truncated_meta_never_leak_secrets(tmp_path, caplog):
+    token = 'gw-super-secret-b3-9876543210'
+    token_prefix = 'gw-super-'
+    log_file = tmp_path / 'b3.jsonl'
+    caplog.set_level(logging.INFO, logger='rebang.translate.pregate')
+
+    # 1) 401 reason phrase embedding token
+    def resp_401(_n):
+        return (
+            f'HTTP/1.1 401 Unauthorized Bearer {token}\r\n'
+            f'Content-Length: 0\r\nConnection: close\r\n\r\n'
+        ).encode('ascii')
+
+    with _RawTcpServer(resp_401) as srv1:
+        cfg1 = gw.resolve_decision_gateway_config(
+            {'REBANG_AI_GATEWAY_URL': srv1.base_url, 'REBANG_AI_GATEWAY_TOKEN': token},
+            allow_loopback=True,
+        )
+        assert cfg1 is not None
+        with pytest.raises(gw.GatewayDecisionError) as exc_401:
+            gw.post_gateway_decisions(cfg1, input_text=pg.build_decision_input(_news_item()), questions=pg.DECISION_QUESTIONS)
+        tb_text = ''.join(traceback.format_exception(exc_401.type, exc_401.value, exc_401.tb))
+        assert exc_401.value.__cause__ is None
+        assert exc_401.value.__suppress_context__ is True
+        assert exc_401.value.http_status == 401
+        for blob in (str(exc_401.value), repr(exc_401.value), tb_text):
+            assert token not in blob
+            assert token_prefix not in blob
+
+    # 2) BadStatusLine embedding token
+    def resp_bad_line(_n):
+        return f'GARBAGE_STATUS Bearer {token}\r\n\r\n'.encode('ascii')
+
+    with _RawTcpServer(resp_bad_line) as srv2:
+        cfg2 = gw.resolve_decision_gateway_config(
+            {'REBANG_AI_GATEWAY_URL': srv2.base_url, 'REBANG_AI_GATEWAY_TOKEN': token},
+            allow_loopback=True,
+        )
+        assert cfg2 is not None
+        with pytest.raises(gw.GatewayDecisionError) as exc_bsl:
+            gw.post_gateway_decisions(cfg2, input_text=pg.build_decision_input(_news_item()), questions=pg.DECISION_QUESTIONS)
+        tb_bsl = ''.join(traceback.format_exception(exc_bsl.type, exc_bsl.value, exc_bsl.tb))
+        assert exc_bsl.value.category == 'transport'
+        assert exc_bsl.value.reason == 'network'
+        for blob in (str(exc_bsl.value), repr(exc_bsl.value), tb_bsl):
+            assert token not in blob
+            assert token_prefix not in blob
+
+        # Also run through DecisionPreGate with 119-char item_id + token & 55-char source_id + token
+        gate = pg.DecisionPreGate.from_env(
+            {
+                'REBANG_DECISION_PREGATE_MODE': 'enforce',
+                'REBANG_AI_GATEWAY_URL': srv2.base_url,
+                'REBANG_AI_GATEWAY_TOKEN': token,
+            },
+            cache_path=tmp_path / 'b3_cache.json',
+            log_path=log_file,
+            allow_loopback=True,
+        )
+        hostile_item = _news_item(
+            item_id=('a' * 119) + token,
+            source_id=('b' * 55) + token,
+            title='Meta truncation secret test',
+        )
+        verdict = gate.evaluate(hostile_item)
+
+    assert verdict.skip is False and verdict.action == 'fail_open' and verdict.reason == 'network'
+    assert gate.consecutive_errors == 1
+    events_json = json.dumps(gate.events, ensure_ascii=False)
+    jsonl_text = log_file.read_text(encoding='utf-8')
+    for sink in (events_json, caplog.text, jsonl_text):
+        assert token not in sink
+        assert token_prefix not in sink
+
+
+def test_b4_symlink_hardlink_predictable_tmp_and_pending_json_are_refused(tmp_path):
+    sentinel = tmp_path / 'sentinel.txt'
+    sentinel_bytes = b'SENTINEL-IMMUTABLE-CONTENT-12345\n'
+    sentinel.write_bytes(sentinel_bytes)
+
+    pending_file = tmp_path / 'pending.json'
+    pending_bytes = b'{"schema":"rebang.translate-pending/1","pending":{"k":{"src":"hello","src_lang":"en"}}}\n'
+    pending_file.write_bytes(pending_bytes)
+
+    def ok_post(_cfg, *, input_text, questions, timeout):
+        return (
+            _decision_response(0.10, 'ad_promo')['answers'],
+            {'total_tokens': 300, 'total_input_tokens': 300, 'total_output_tokens': 0},
+        )
+
+    cfg = gw.GatewayConfig(url='https://ai-gw.kwinweng.com/v1/decisions', token='gw-b4', model='decision-2')
+
+    # 1) Cache path is a symlink to sentinel -> read & save refused; sentinel untouched.
+    cache_symlink = tmp_path / 'cache-link.json'
+    os.symlink(sentinel, cache_symlink)
+    gate1 = pg.DecisionPreGate(
+        mode='enforce',
+        config=cfg,
+        cache=pg.DecisionPreGateCache(cache_symlink),
+        post_fn=ok_post,
+    )
+    gate1.evaluate(_news_item('mit-news-ai:b4-1', title='Symlink cache target'))
+    gate1.save()
+    assert sentinel.read_bytes() == sentinel_bytes
+    assert cache_symlink.is_symlink()
+
+    # 2) Log path is a hardlink to sentinel -> append refused; sentinel untouched.
+    log_hardlink = tmp_path / 'log-hardlink.jsonl'
+    os.link(sentinel, log_hardlink)
+    gate2 = pg.DecisionPreGate(
+        mode='enforce',
+        config=cfg,
+        cache=pg.DecisionPreGateCache(None),
+        log_path=log_hardlink,
+        post_fn=ok_post,
+    )
+    gate2.evaluate(_news_item('mit-news-ai:b4-2', title='Hardlink log target'))
+    assert sentinel.read_bytes() == sentinel_bytes
+
+    # 3) Pre-planted predictable .<name>.<pid>.tmp symlink -> ignored by random exclusive temp file.
+    real_cache = tmp_path / 'safe-cache.json'
+    predictable_tmp = tmp_path / f'.{real_cache.name}.{os.getpid()}.tmp'
+    os.symlink(sentinel, predictable_tmp)
+    gate3 = pg.DecisionPreGate(
+        mode='enforce',
+        config=cfg,
+        cache=pg.DecisionPreGateCache(real_cache),
+        post_fn=ok_post,
+    )
+    gate3.evaluate(_news_item('mit-news-ai:b4-3', title='Predictable tmp symlink attack'))
+    gate3.save()
+    assert sentinel.read_bytes() == sentinel_bytes
+    assert real_cache.is_file() and not real_cache.is_symlink()
+
+    # 4) Pointing cache or log directly (or via symlink) to pending.json -> rejected; pending.json untouched.
+    with pytest.raises(ValueError, match='forbidden_path'):
+        pg.DecisionPreGateCache(pending_file)
+    pending_link = tmp_path / 'sneaky-link.json'
+    os.symlink(pending_file, pending_link)
+    with pytest.raises(ValueError, match='forbidden_path'):
+        pg.DecisionPreGateCache(pending_link)
+    gate4 = pg.DecisionPreGate.from_env(
+        {
+            'REBANG_DECISION_PREGATE_MODE': 'enforce',
+            'REBANG_AI_GATEWAY_URL': 'https://ai-gw.kwinweng.com',
+            'REBANG_AI_GATEWAY_TOKEN': 'gw-b4',
+            'REBANG_DECISION_PREGATE_CACHE': str(pending_file),
+            'REBANG_DECISION_PREGATE_LOG': str(pending_file),
+        },
+        post_fn=ok_post,
+    )
+    gate4.evaluate(_news_item('mit-news-ai:b4-4', title='Pending overlap guard'))
+    gate4.save()
+    assert pending_file.read_bytes() == pending_bytes
+
+
+def test_b5_circuit_or_missing_creds_bypasses_cached_noise_and_mixed_errors_reset(tmp_path, monkeypatch):
+    cache_file = tmp_path / 'b5-pregate.json'
+    cached_noise_item = _news_item(
+        'mit-news-ai:b5-cached',
+        title='Previously cached ad promo',
+        url='https://example.org/b5-cached',
+    )
+    # Pre-seed noise decision in v2 cache
+    seed_cache = pg.DecisionPreGateCache(cache_file)
+    seed_cache.put(
+        pg.content_hash_for(cached_noise_item),
+        noul=0.05,
+        noise_category='ad_promo',
+        is_noise=True,
+    )
+    seed_cache.save()
+
+    # 1) Missing credentials -> MUST fail-open even for pre-cached noise (0 requests, not skipped).
+    gate_no_creds = pg.DecisionPreGate.from_env(
+        {'REBANG_DECISION_PREGATE_MODE': 'enforce'},
+        cache_path=cache_file,
+    )
+    v_nc = gate_no_creds.evaluate(cached_noise_item)
+    assert v_nc.skip is False and v_nc.action == 'fail_open' and v_nc.reason == 'missing_credentials'
+
+    # 2) After 429 trips circuit -> cached noise item MUST fail-open (0 extra requests, not skipped).
+    with _LoopbackDecisionServer(lambda _rec: (429, {}, {'error': {'code': 'GATEWAY_BUDGET_EXCEEDED'}})) as srv429:
+        gate_429 = pg.DecisionPreGate.from_env(
+            {
+                'REBANG_DECISION_PREGATE_MODE': 'enforce',
+                'REBANG_AI_GATEWAY_URL': srv429.base_url,
+                'REBANG_AI_GATEWAY_TOKEN': 'gw-b5-429',
+            },
+            cache_path=cache_file,
+            allow_loopback=True,
+        )
+        v_cold = gate_429.evaluate(_news_item('mit-news-ai:b5-cold', title='Cold trigger', url='https://example.org/b5-cold'))
+        v_hot = gate_429.evaluate(cached_noise_item)
+    assert v_cold.circuit_tripped is True and v_cold.skip is False
+    assert v_hot.skip is False and v_hot.action == 'circuit_open'
+    assert len(srv429.requests) == 1
+
+    # 3) After 3 consecutive 500s -> cached noise item MUST fail-open.
+    with _LoopbackDecisionServer(lambda _rec: (500, {}, b'err')) as srv500:
+        gate_500 = pg.DecisionPreGate.from_env(
+            {
+                'REBANG_DECISION_PREGATE_MODE': 'enforce',
+                'REBANG_AI_GATEWAY_URL': srv500.base_url,
+                'REBANG_AI_GATEWAY_TOKEN': 'gw-b5-500',
+            },
+            cache_path=cache_file,
+            allow_loopback=True,
+        )
+        for i in range(3):
+            gate_500.evaluate(_news_item(f'mit-news-ai:b5-e{i}', title=f'Err {i}', url=f'https://example.org/e{i}'))
+        v_hot_500 = gate_500.evaluate(cached_noise_item)
+    assert v_hot_500.skip is False and v_hot_500.action == 'circuit_open'
+    assert len(srv500.requests) == 3
+
+    # 4) Mixed sequence 502 -> 401 -> 503 -> 500 -> 200 MUST NOT falsely trip circuit.
+    seq = iter([
+        (502, {}, b'bad gw'),
+        (401, {}, b'unauth'),
+        (503, {}, b'unavail'),
+        (500, {}, b'err'),
+        (200, {}, _decision_response(0.08, 'ad_promo')),
+    ])
+    with _LoopbackDecisionServer(lambda _rec: next(seq)) as srv_mix:
+        gate_mix = pg.DecisionPreGate.from_env(
+            {
+                'REBANG_DECISION_PREGATE_MODE': 'enforce',
+                'REBANG_AI_GATEWAY_URL': srv_mix.base_url,
+                'REBANG_AI_GATEWAY_TOKEN': 'gw-b5-mix',
+            },
+            cache_path=tmp_path / 'mix-cache.json',
+            allow_loopback=True,
+        )
+        res = [
+            gate_mix.evaluate(_news_item(f'mit-news-ai:m{i}', title=f'Mix {i}', url=f'https://example.org/m{i}'))
+            for i in range(5)
+        ]
+    assert len(srv_mix.requests) == 5
+    assert all(r.circuit_tripped is False for r in res)
+    assert res[4].skip is True and res[4].noise_category == 'ad_promo'
+
+    # 5) Batch-level shared pregate via blogger_common.apply_translation preserves circuit state across items,
+    #    while a new Translator instance starts fresh (no cross-batch pollution).
+    with _LoopbackDecisionServer(lambda _rec: (429, {}, {'error': {'code': 'RATE_LIMIT_EXCEEDED'}})) as srv_batch:
+        monkeypatch.setenv('REBANG_DECISION_PREGATE_MODE', 'enforce')
+        monkeypatch.setenv('REBANG_AI_GATEWAY_URL', srv_batch.base_url)
+        monkeypatch.setenv('REBANG_AI_GATEWAY_TOKEN', 'gw-b5-batch')
+        # Allow loopback via pregate_for_translator wrapper for this offline test.
+        orig_from_env = pg.DecisionPreGate.from_env
+        monkeypatch.setattr(
+            pg.DecisionPreGate,
+            'from_env',
+            classmethod(lambda cls, env=None, **kw: orig_from_env(env, **{**kw, 'allow_loopback': True})),
+        )
+        tr_batch1 = Translator(engine='cache', cache=Cache(tmp_path / 'b1' / 'cache.json'))
+        p1 = _blogger_item('x-karpathy:b5-1', title='Batch item 1', url='https://x.com/k/1')
+        p2 = _blogger_item('x-karpathy:b5-2', title='Batch item 2', url='https://x.com/k/2')
+        blogger_common.apply_translation(p1, tr_batch1)
+        blogger_common.apply_translation(p2, tr_batch1)
+        assert len(srv_batch.requests) == 1  # shared circuit stopped item 2!
+
+        tr_batch2 = Translator(engine='cache', cache=Cache(tmp_path / 'b2' / 'cache.json'))
+        p3 = _blogger_item('x-karpathy:b5-3', title='Fresh batch item 3', url='https://x.com/k/3')
+        blogger_common.apply_translation(p3, tr_batch2)
+        assert len(srv_batch.requests) == 2  # fresh Translator got fresh circuit!
+
+
+def test_b6_original_zh_mixed_items_and_translator_none_make_zero_gateway_calls(tmp_path):
+    calls = []
+
+    def fail_if_called(cfg, *, input_text, questions, timeout):
+        calls.append(input_text)
+        return (
+            _decision_response(0.05, 'ad_promo')['answers'],
+            {'total_tokens': 300, 'total_input_tokens': 300, 'total_output_tokens': 0},
+        )
+
+    cfg = gw.GatewayConfig(url='https://ai-gw.kwinweng.com/v1/decisions', token='gw-b6', model='decision-2')
+    gate = pg.DecisionPreGate(
+        mode='enforce',
+        config=cfg,
+        cache=pg.DecisionPreGateCache(tmp_path / 'b6.json'),
+        post_fn=fail_if_called,
+    )
+
+    # 1) subscriptions.translate_preview: lang='zh-CN' with Chinese title + English summary under low_priority
+    tr_cache = Translator(engine='cache', cache=Cache(tmp_path / 'sub' / 'cache.json'))
+    mixed_zh_sub = _blogger_item(
+        'blog-demo:b6-1',
+        platform='blog',
+        handle='demo',
+        lang='zh-CN',
+        title='中文标题：深入理解分布式存储系统',
+        summary='Detailed English abstract explaining Raft consensus and compaction benchmarks.',
+        body='',
+        url='https://demo.example/zh-mixed',
+    )
+    out_sub = blogger_subs.translate_preview(
+        mixed_zh_sub, 'low_priority', translator=tr_cache, cache=tr_cache.cache, pregate=gate,
+    )
+    assert calls == []
+    assert 'translation_skipped_reason' not in out_sub
+    assert any(rec['src'] == mixed_zh_sub['summary'] for rec in tr_cache.cache.pending.values())
+
+    # 2) ingest_core.apply_translation: lang='zh-CN' with Chinese title + English summary
+    tr_ing = Translator(engine='cache', cache=Cache(tmp_path / 'ing' / 'cache.json'))
+    mixed_zh_news = _news_item(
+        'mit-news-ai:b6-2',
+        lang='zh-CN',
+        title='中文标题：新一代开源大模型发布',
+        summary='Full English summary describing model weights, benchmarks, and inference throughput.',
+        url='https://example.org/zh-mixed-news',
+    )
+    ingest_core.apply_translation(
+        [mixed_zh_news],
+        (tr_ing.translate_detailed, tr_ing.engine, tr_ing.save),
+        cache=tmp_path / 'ing',
+        pregate=gate,
+    )
+    assert calls == []
+    assert 'translation_skipped_reason' not in mixed_zh_news
+
+    # 3) Translator(engine='none') across all entry points -> 0 requests and no skip tag
+    tr_none = Translator(engine='none')
+    en_news = _news_item('mit-news-ai:b6-3', title='Sponsor: Buy now', url='https://example.org/none-news')
+    ingest_core.apply_translation(
+        [en_news],
+        (tr_none.translate_detailed, tr_none.engine, tr_none.save),
+        cache=tmp_path / 'none',
+        pregate=gate,
+    )
+    en_post = _blogger_item('x-karpathy:b6-4', title='Sponsor: Buy now', url='https://x.com/k/none')
+    blogger_common.apply_translation(en_post, tr_none, pregate=gate)
+    en_prev = _blogger_item(
+        'blog-demo:b6-5',
+        platform='blog',
+        handle='demo',
+        title='Sponsor: Buy now',
+        summary='Buy widgets today',
+        body='',
+        url='https://demo.example/none',
+    )
+    out_prev = blogger_subs.translate_preview(en_prev, 'low_priority', translator=tr_none, pregate=gate)
+    assert calls == []
+    assert 'translation_skipped_reason' not in en_news
+    assert 'translation_skipped_reason' not in en_post
+    assert 'translation_skipped_reason' not in out_prev
+
+
+@pytest.mark.parametrize('rollback_mode', ['off', 'shadow'])
+def test_b7_rollback_clears_stale_skip_markers_and_restores_queues(tmp_path, monkeypatch, rollback_mode):
+    def noise_post(cfg, *, input_text, questions, timeout):
+        return (
+            _decision_response(0.05, 'chatter_spam')['answers'],
+            {'total_tokens': 300, 'total_input_tokens': 300, 'total_output_tokens': 0},
+        )
+
+    cfg = gw.GatewayConfig(url='https://ai-gw.kwinweng.com/v1/decisions', token='gw-b7', model='decision-2')
+
+    # Part A: bloggers.run enforce -> platform failure fallback to previous under off/shadow
+    noise_item = _blogger_item(
+        'x-karpathy:b7-1',
+        title='gm everyone lol',
+        summary='gm everyone lol',
+        body='gm everyone lol',
+        url='https://x.com/karpathy/status/b7-1',
+    )
+    noise_item['blogger']['quote'] = {'handle': 'someone', 'text': 'Quoted English insight that must queue after rollback'}
+
+    monkeypatch.setattr(
+        blogger_run,
+        'load_bloggers',
+        lambda: {'platforms': [{'id': 'x', 'name': 'X', 'accounts': [{'handle': 'karpathy', 'name': 'Karpathy'}]}]},
+    )
+    monkeypatch.setattr(
+        blogger_run,
+        '_platform_x',
+        lambda platform, http, fetched_at, opts, sleep, now: (
+            [{'handle': 'karpathy', 'name': 'Karpathy', 'status': 'ok', 'count': 1}],
+            [{**noise_item, 'blogger': dict(noise_item['blogger']), 'fetched_at': fetched_at}],
+        ),
+    )
+
+    tr1 = Translator(engine='cache', cache=Cache(tmp_path / 'run1' / 'cache.json'))
+    opts1 = blogger_run.Options(translator=tr1, pause=0)
+    opts1.pregate = pg.DecisionPreGate(
+        mode='enforce', config=cfg, cache=pg.DecisionPreGateCache(tmp_path / 'b7.json'), post_fn=noise_post,
+    )
+    env1 = blogger_run.run(platform_ids=('x',), http=lambda _u: b'', opts=opts1, sleep=lambda _s: None)
+    assert env1['items'][0]['translation_skipped_reason'] == 'chatter_spam'
+    assert len(tr1.cache.pending) == 0
+
+    # Run 2: platform fails -> falls back to previous (non-fresh), mode rolled back to off/shadow
+    monkeypatch.setattr(
+        blogger_run,
+        '_platform_x',
+        lambda platform, http, fetched_at, opts, sleep, now: (
+            [{'handle': 'karpathy', 'name': 'Karpathy', 'status': 'error', 'count': 0, 'error': 'x_dump_stale'}],
+            [],
+        ),
+    )
+    tr2 = Translator(engine='cache', cache=Cache(tmp_path / 'run2' / 'cache.json'))
+    opts2 = blogger_run.Options(translator=tr2, pause=0)
+    opts2.pregate = pg.DecisionPreGate(
+        mode=rollback_mode, config=cfg, cache=pg.DecisionPreGateCache(tmp_path / 'b7.json'), post_fn=noise_post,
+    )
+    env2 = blogger_run.run(platform_ids=('x',), http=lambda _u: b'', previous=env1, opts=opts2, sleep=lambda _s: None)
+    assert 'translation_skipped_reason' not in env2['items'][0]
+    pending_srcs = {rec['src'] for rec in tr2.cache.pending.values()}
+    assert noise_item['blogger']['quote']['text'] in pending_srcs
+
+    # Part B: reused news item dict in ingest_core.apply_translation after enforce -> switch to off/shadow
+    reused_news = _news_item('mit-news-ai:b7-2', title='Sponsor: Buy now', url='https://example.org/b7-2')
+    tr_n1 = Translator(engine='cache', cache=Cache(tmp_path / 'n1' / 'cache.json'))
+    ingest_core.apply_translation(
+        [reused_news],
+        (tr_n1.translate_detailed, tr_n1.engine, tr_n1.save),
+        cache=tmp_path / 'n1',
+        pregate=pg.DecisionPreGate(
+            mode='enforce', config=cfg, cache=pg.DecisionPreGateCache(tmp_path / 'b7n.json'), post_fn=noise_post,
+        ),
+    )
+    assert reused_news['translation_skipped_reason'] == 'chatter_spam'
+    assert len(tr_n1.cache.pending) == 0
+
+    tr_n2 = Translator(engine='cache', cache=Cache(tmp_path / 'n2' / 'cache.json'))
+    ingest_core.apply_translation(
+        [reused_news],
+        (tr_n2.translate_detailed, tr_n2.engine, tr_n2.save),
+        cache=tmp_path / 'n2',
+        pregate=pg.DecisionPreGate(
+            mode=rollback_mode, config=cfg, cache=pg.DecisionPreGateCache(tmp_path / 'b7n.json'), post_fn=noise_post,
+        ),
+    )
+    assert 'translation_skipped_reason' not in reused_news
+    n2_srcs = {rec['src'] for rec in tr_n2.cache.pending.values()}
+    assert reused_news['title'] in n2_srcs
+    assert reused_news['summary'] in n2_srcs
+
+
+def test_b8_float_precision_url_dedupe_and_singleflight_concurrency(tmp_path):
+    cache_file = tmp_path / 'b8.json'
+    cfg = gw.GatewayConfig(url='https://ai-gw.kwinweng.com/v1/decisions', token='gw-b8', model='decision-2')
+
+    # 1) Exact float precision 0.3499999 persists without rounding flip to 0.35
+    def borderline_post(_cfg, *, input_text, questions, timeout):
+        return (
+            _decision_response(0.3499999, 'ad_promo')['answers'],
+            {'total_tokens': 300, 'total_input_tokens': 300, 'total_output_tokens': 0},
+        )
+
+    item_a = _news_item('mit-news-ai:tmp-id-1', title='Borderline promo', url='https://example.org/promo/#frag')
+    item_b = _news_item('mit-news-ai:tmp-id-2', title='Borderline promo', url='https://EXAMPLE.ORG/promo')
+
+    gate1 = pg.DecisionPreGate(
+        mode='enforce', config=cfg, cache=pg.DecisionPreGateCache(cache_file), post_fn=borderline_post,
+    )
+    v1 = gate1.evaluate(item_a)
+    gate1.save()
+    assert v1.skip is True and v1.noul == pytest.approx(0.3499999, rel=0, abs=1e-12)
+
+    # 2) Reloaded cache preserves 0.3499999 AND same canonical URL/content with different temporary id hits cache!
+    calls_reload = []
+
+    def fail_reload(*_args, **_kwargs):
+        calls_reload.append(1)
+        raise AssertionError('should have hit dedupe cache')
+
+    gate2 = pg.DecisionPreGate(
+        mode='enforce', config=cfg, cache=pg.DecisionPreGateCache(cache_file), post_fn=fail_reload,
+    )
+    v2 = gate2.evaluate(item_b)
+    assert v2.skip is True
+    assert v2.cache_hit is True
+    assert v2.noul == pytest.approx(0.3499999, rel=0, abs=1e-12)
+    assert calls_reload == []
+
+    # 3) 8 concurrent threads for the SAME article -> strictly 1 upstream request!
+    same_calls = []
+    same_lock = threading.Lock()
+    entered = threading.Event()
+    release = threading.Event()
+
+    def slow_same_post(_cfg, *, input_text, questions, timeout):
+        with same_lock:
+            same_calls.append(input_text)
+        entered.set()
+        release.wait(timeout=2.0)
+        return (
+            _decision_response(0.11, 'ad_promo')['answers'],
+            {'total_tokens': 310, 'total_input_tokens': 310, 'total_output_tokens': 0},
+        )
+
+    gate_sf = pg.DecisionPreGate(
+        mode='enforce', config=cfg, cache=pg.DecisionPreGateCache(None), post_fn=slow_same_post,
+    )
+    same_item = _news_item('mit-news-ai:sf1', title='Concurrent identical article', url='https://example.org/sf1')
+
+    def _release_soon():
+        entered.wait(timeout=2.0)
+        threading.Event().wait(0.05)
+        release.set()
+
+    releaser = threading.Thread(target=_release_soon, daemon=True)
+    releaser.start()
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        futs = [pool.submit(gate_sf.evaluate, same_item) for _ in range(8)]
+        verdicts = [f.result(timeout=5.0) for f in futs]
+    releaser.join(timeout=2.0)
+    assert len(same_calls) == 1
+    assert all(v.skip is True and v.noise_category == 'ad_promo' for v in verdicts)
+    assert sum(1 for v in verdicts if v.cache_hit) == 7
+
+    # 4) Distinct articles run concurrently without blocking each other (2-party barrier inside post_fn).
+    barrier = threading.Barrier(2, timeout=2.0)
+
+    def parallel_distinct_post(_cfg, *, input_text, questions, timeout):
+        barrier.wait()  # Would deadlock/timeout if distinct keys were serialized!
+        return (
+            _decision_response(0.95, 'substantive')['answers'],
+            {'total_tokens': 320, 'total_input_tokens': 320, 'total_output_tokens': 0},
+        )
+
+    gate_par = pg.DecisionPreGate(
+        mode='enforce', config=cfg, cache=pg.DecisionPreGateCache(None), post_fn=parallel_distinct_post,
+    )
+    d1 = _news_item('mit-news-ai:par1', title='Distinct article one', url='https://example.org/par1')
+    d2 = _news_item('mit-news-ai:par2', title='Distinct article two', url='https://example.org/par2')
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        f1 = pool.submit(gate_par.evaluate, d1)
+        f2 = pool.submit(gate_par.evaluate, d2)
+        r1, r2 = f1.result(timeout=5.0), f2.result(timeout=5.0)
+    assert r1.skip is False and r2.skip is False
+    assert gate_par.stats['gateway_calls'] == 2

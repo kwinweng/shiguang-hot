@@ -17,8 +17,8 @@
 
 ## 判定口径与安全护栏
 
-1. **保守双条件判定**：仅当 `worth_translating.noul < 0.35` **且** `noise_category.choice != "substantive"` 时判为噪音；其余情况（含边界 `noul == 0.35` 或 `choice == "substantive"`）一律放行入译。
-2. **零浪费跳过**：跳过中文源（`lang.startswith("zh")`）、跳过已命中翻译缓存的条目；同一文章按稳定内容哈希持久化初筛结论，避免每小时轮询重复请求网关。
-3. **保留原文不删条目**：`enforce` 模式跳过入译时保留原条目与原链（`translated=false`），仅写入 `translation_skipped_reason=<noise_category>`。
-4. **传输隔离**：沿用 `rebang/ai_gateway.py` 域名白名单、无代理、禁 3xx 重定向、0 自动重试、2MB 响应体上限与 `redact_secrets()` 脱敏。
-5. **严格 Fail-Open 与进程内熔断**：缺凭据、配置非法、单次超时（10s）、网络错误、429/`GATEWAY_BUDGET_EXCEEDED`、5xx、非 200 或畸形返回体一律 fail-open 放行入译且不缓存失败结论；触发首个 `429`/`GATEWAY_BUDGET_EXCEEDED` 或连续 3 次网络/超时/5xx 错误时，当轮进程内立即熔断，后续条目跳过网关直接放行。
+1. **保守双条件与协议强校验**：仅当 `worth_translating.type == "noul"`、`noise_category.type == "choice"`、`usage`（`total_tokens`/`total_input_tokens`/`total_output_tokens` 为 `0..2^53-1` 精确整数）与 `Content-Length` 完整传输全部合法，且 `worth_translating.noul < 0.35` **且** `noise_category.choice != "substantive"` 时判为噪音；其余情况（含边界 `noul == 0.35` 或 `choice == "substantive"`）一律放行入译。
+2. **零浪费跳过与并发去重**：跳过原始中文源（`lang.startswith("zh")` 与中文提示源）、禁译引擎（`Translator('none')`）及已命中翻译缓存条目；同文章按规范 URL 与内容稳定哈希保留完整浮点精度持久化去重（`rebang.decision-pregate-cache/2`），并支持按键 singleflight 并发协调。
+3. **路径与软硬链隔离**：缓存、日志与锁路径独立校验，严禁与 `tg.db`、`pending.json`、`cache.json` 重叠；读写与原子落盘统一采用 `O_NOFOLLOW`、`fstat`（`S_ISREG` 且 `st_nlink == 1`）与随机独占临时文件。
+4. **保留原文与干净回滚**：`enforce` 模式跳过入译时保留原条目与原链（`translated=false`），仅写入 `translation_skipped_reason=<noise_category>`；切回 `off`/`shadow` 或放行/熔断时自动清理历史跳过标记，恢复与无初筛完全一致的入译队列。
+5. **传输脱敏、严格 Fail-Open 与进程内熔断**：沿用 `rebang/ai_gateway.py` 域名白名单、无代理、禁 3xx 重定向、0 自动重试、2MB 响应体上限；底层异常统一转为脱敏 `GatewayDecisionError`（无原始 reason/正文/异常链），元字段先完整脱敏再截断。先查熔断与凭据再查缓存，一旦触发首个 `429`/`GATEWAY_BUDGET_EXCEEDED`、缺凭据或连续 3 次网络/超时/5xx 错误即当轮熔断，冷热条目全部 fail-open 放行（成功与非目标错误重置连续失败计数）。

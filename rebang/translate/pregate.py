@@ -3,21 +3,24 @@
 设计约束：
 1. 仅在文章级入译入口（rebang.ingest.core.apply_translation / rebang.bloggers.common.apply_translation /
    rebang.bloggers.subscriptions.translate_preview）触发，绝不对 pending.json 碎片段落调用。
-2. 零浪费跳过：跳过中文源（lang.startswith("zh")）、跳过已命中翻译缓存条目、对同文章按稳定内容哈希持久化
-   去重缓存（独立 JSON 文件，严禁读写 tg.db 或任何 sqlite 数据库）。
+2. 零浪费跳过：跳过原始中文源（lang.startswith("zh")）、禁译引擎（Translator('none')）、已命中翻译缓存条目；
+   对同文章按规范 URL 与内容稳定哈希持久化去重缓存（独立 JSON 文件，严禁读写 tg.db / pending.json / cache.json，
+   读写均拒软硬链），并具备按键并发 singleflight 去重。
 3. 保守双条件判定：仅当 worth_translating.noul < 0.35 且 noise_category.choice != "substantive" 时判为噪音；
-   其余一律放行。
+   其余一律放行。严格校验 answers.type 与 usage（total_tokens/total_input_tokens/total_output_tokens），
+   任一不符一律 fail-open 且不落缓存。
 4. 模式开关（REBANG_DECISION_PREGATE_MODE，默认 off）：
-   - off：完全关闭，零开销、零网关请求（默认安全可一键回滚）。
+   - off：完全关闭，零开销、零网关请求（默认安全可一键回滚，并清理历史跳过标记）。
    - shadow：调用初筛、持久化去重缓存并输出脱敏结构化日志，但绝不拦截入译。
    - enforce：命中双条件噪音时跳过入译队列，保留原文与原链不删条目，打标 translation_skipped_reason=noise_category。
 5. 严格 Fail-Open 与进程内熔断：
-   - 缺凭据、配置非法、超时（10s）、网络错误、重定向、429/GATEWAY_BUDGET_EXCEEDED、5xx、非 200 或畸形返回体
-     一律 fail-open 放行入译并记录脱敏日志（不缓存失败结果）。
-   - 首个 429/GATEWAY_BUDGET_EXCEEDED 或连续 3 次网络/超时/5xx 错误立即当轮进程内熔断，后续条目跳过网关直接放行。
+   - 先查本轮熔断与凭据/配置状态，再查去重缓存；一旦熔断或无凭据，冷热条目均 0 请求、全部 fail-open 放行。
+   - 首个 429/GATEWAY_BUDGET_EXCEEDED 或连续 3 次网络/超时/5xx 错误立即当轮进程内熔断；成功或非目标错误重置连续计数。
 """
 from __future__ import annotations
 
+import contextlib
+import errno
 import fcntl
 import hashlib
 import http.client
@@ -26,28 +29,36 @@ import logging
 import math
 import os
 import re
-import socket
+import secrets
+import stat
+import threading
 import time
 import urllib.error
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Callable, Mapping
+from typing import Any
+from urllib.parse import urlsplit, urlunsplit
 
 from rebang.ai_gateway import (
     ALLOWED_DECISION_MODELS,
     DECISION_DEFAULT_TIMEOUT_SECONDS,
     DEFAULT_DECISION_MODEL,
     ENV_GATEWAY_DECISION_MODEL,
+    ENV_GATEWAY_TOKEN,
+    ENV_GATEWAY_URL,
+    KNOWN_GATEWAY_ERROR_CODES,
     GatewayConfig,
     GatewayConfigError,
+    GatewayDecisionError,
     GatewayRedirectError,
-    KNOWN_GATEWAY_ERROR_CODES,
     classify_gateway_http_error,
     classify_gateway_transport_error,
     post_gateway_decisions,
     redact_secrets,
     resolve_decision_gateway_config,
+    validate_decision_usage,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -60,8 +71,9 @@ ENV_PREGATE_LOG = 'REBANG_DECISION_PREGATE_LOG'
 
 VALID_MODES = frozenset({'off', 'shadow', 'enforce'})
 DEFAULT_MODE = 'off'
+DEFAULT_TRANSLATE_CACHE = ROOT / 'var' / 'rebang' / 'translate' / 'cache.json'
 DEFAULT_PREGATE_CACHE = ROOT / 'var' / 'rebang' / 'translate' / 'decision-pregate-cache.json'
-CACHE_SCHEMA = 'rebang.decision-pregate-cache/1'
+CACHE_SCHEMA = 'rebang.decision-pregate-cache/2'
 TEMPLATE_VERSION = 'v1'
 
 EXCERPT_LIMIT = 300
@@ -77,6 +89,14 @@ ALLOWED_NOISE_CATEGORIES = frozenset({
     'chatter_spam',
 })
 _FORBIDDEN_DB_SUFFIXES = frozenset({'.db', '.sqlite', '.sqlite3'})
+_FORBIDDEN_FILE_NAMES = frozenset({
+    'tg.db',
+    'pending.json',
+    'cache.json',
+    'translations.json',
+    '.cache.lock',
+})
+_HEX32_RE = re.compile(r'^[0-9a-f]{32}$')
 _WS_RE = re.compile(r'\s+')
 _UNSET = object()
 
@@ -119,10 +139,61 @@ DECISION_QUESTIONS: dict[str, dict[str, Any]] = {
 }
 
 
+def _safe_utf8_text(value: Any) -> str:
+    if not isinstance(value, str):
+        return ''
+    try:
+        value.encode('utf-8')
+        return value
+    except UnicodeEncodeError:
+        return value.encode('utf-8', errors='replace').decode('utf-8')
+
+
+def _is_valid_utf8_str(value: Any) -> bool:
+    if not isinstance(value, str):
+        return False
+    try:
+        value.encode('utf-8')
+    except UnicodeEncodeError:
+        return False
+    return True
+
+
 def _single_line(value: Any) -> str:
     if not isinstance(value, str):
         return ''
-    return _WS_RE.sub(' ', value).strip()
+    return _WS_RE.sub(' ', _safe_utf8_text(value)).strip()
+
+
+def _sanitize_meta(value: Any, limit: int, secret_values: Iterable[str]) -> str:
+    """先完整脱敏再截断，杜绝长字段边界切出凭据前缀片段。"""
+    full = _single_line(value)
+    if not full:
+        return ''
+    redacted = redact_secrets(full, secret_values)
+    return redacted[:limit]
+
+
+def is_chinese_lang(lang: Any) -> bool:
+    return isinstance(lang, str) and lang.strip().lower().startswith('zh')
+
+
+def is_translation_disabled(translator: Any) -> bool:
+    """判断翻译器是否为 None 或明确禁用（engine=='none'）。"""
+    if translator is None:
+        return True
+    if getattr(translator, 'engine', None) == 'none':
+        return True
+    if isinstance(translator, (tuple, list)):
+        if not translator:
+            return True
+        fn = translator[0]
+        tr_self = getattr(fn, '__self__', None)
+        if getattr(tr_self, 'engine', None) == 'none':
+            return True
+        if len(translator) > 1 and translator[1] == 'none':
+            return True
+    return False
 
 
 def _extract_blocks_text(blocks: Any, limit: int) -> str:
@@ -174,6 +245,26 @@ def extract_excerpt(item: Mapping[str, Any], limit: int = EXCERPT_LIMIT) -> str:
     return ''
 
 
+def _canonical_url(url: Any) -> str:
+    raw = _single_line(url)
+    if not raw:
+        return ''
+    try:
+        parts = urlsplit(raw)
+        port = parts.port
+    except ValueError:
+        return raw
+    scheme = (parts.scheme or '').lower()
+    host = (parts.hostname or '').lower().rstrip('.')
+    if scheme not in ('http', 'https') or not host:
+        return raw
+    default_port = 443 if scheme == 'https' else 80
+    host_part = f'[{host}]' if ':' in host else host
+    netloc = host_part if port in (None, default_port) else f'{host_part}:{port}'
+    path = parts.path.rstrip('/') or '/'
+    return urlunsplit((scheme, netloc, path, parts.query, ''))
+
+
 def build_decision_input(item: Mapping[str, Any]) -> str:
     """构造精简双题模板的 input 文本（单行清洗字段，excerpt 截断 300 字符）。"""
     blogger = item.get('blogger') if isinstance(item.get('blogger'), Mapping) else {}
@@ -188,7 +279,7 @@ def build_decision_input(item: Mapping[str, Any]) -> str:
     else:
         channel_or_platform = _single_line(item.get('channel')) or _single_line(item.get('kind')) or 'news'
     lang = _single_line(item.get('lang')) or 'und'
-    url = _single_line(item.get('url'))
+    url = _canonical_url(item.get('url'))
     title = _single_line(item.get('title'))
     excerpt_300 = extract_excerpt(item, EXCERPT_LIMIT)
     return (
@@ -201,10 +292,11 @@ def build_decision_input(item: Mapping[str, Any]) -> str:
 
 
 def content_hash_for(item: Mapping[str, Any], input_text: str | None = None) -> str:
-    """基于模板版本、条目稳定标识与初筛输入构造 32 位十六进制去重哈希。"""
+    """基于模板版本、规范 URL（不依赖临时 id）与初筛内容构造 32 位十六进制稳定去重哈希。"""
     text = build_decision_input(item) if input_text is None else input_text
-    item_key = _single_line(item.get('id')) or _single_line(item.get('url'))
-    raw = f'{TEMPLATE_VERSION}\0{item_key}\0{text}'.encode('utf-8')
+    canon_url = _canonical_url(item.get('url'))
+    identity = f'url:{canon_url}' if canon_url else 'content'
+    raw = f'{TEMPLATE_VERSION}\0{identity}\0{text}'.encode()
     return hashlib.sha256(raw).hexdigest()[:32]
 
 
@@ -213,22 +305,31 @@ def is_dual_condition_noise(noul: float, noise_category: str) -> bool:
     return float(noul) < NOUL_THRESHOLD and noise_category != 'substantive'
 
 
-def parse_decision_answers(answers: Any) -> tuple[float, str, bool]:
-    """严格校验 /v1/decisions 的 answers 字段，返回 (noul, noise_category, is_noise)。"""
-    if not isinstance(answers, Mapping):
+def _parse_noul_value(raw_noul: Any) -> float:
+    """严格校验 noul：排除 bool，int 先比范围防 10**400 OverflowError，float 须有限且在 [0, 1]。"""
+    if isinstance(raw_noul, bool) or not isinstance(raw_noul, (int, float)):
+        raise TypeError('malformed_response')
+    if isinstance(raw_noul, int):
+        if raw_noul < 0 or raw_noul > 1:
+            raise ValueError('malformed_response')
+        return float(raw_noul)
+    if not math.isfinite(raw_noul) or not (0.0 <= raw_noul <= 1.0):
         raise ValueError('malformed_response')
+    return float(raw_noul)
+
+
+def parse_decision_answers(answers: Any) -> tuple[float, str, bool]:
+    """严格校验 /v1/decisions 的 answers（含题型字段），返回 (noul, noise_category, is_noise)。"""
+    if not isinstance(answers, Mapping):
+        raise TypeError('malformed_response')
     wt = answers.get('worth_translating')
     nc = answers.get('noise_category')
     if not isinstance(wt, Mapping) or not isinstance(nc, Mapping):
+        raise TypeError('malformed_response')
+    if wt.get('type') != 'noul' or nc.get('type') != 'choice':
         raise ValueError('malformed_response')
 
-    raw_noul = wt.get('noul')
-    if isinstance(raw_noul, bool) or not isinstance(raw_noul, (int, float)):
-        raise ValueError('malformed_response')
-    noul = float(raw_noul)
-    if not math.isfinite(noul) or not (0.0 <= noul <= 1.0):
-        raise ValueError('malformed_response')
-
+    noul = _parse_noul_value(wt.get('noul'))
     choice = nc.get('choice')
     if not isinstance(choice, str) or choice not in ALLOWED_NOISE_CATEGORIES:
         raise ValueError('malformed_response')
@@ -278,34 +379,87 @@ def resolve_pregate_cache_path(
     return None
 
 
-def _validate_cache_path(path: Path) -> Path:
-    if path.suffix.lower() in _FORBIDDEN_DB_SUFFIXES or path.name == 'tg.db':
-        raise ValueError('forbidden_db_cache_path')
+def _forbidden_translate_paths(env: Mapping[str, str] | None = None) -> set[Path]:
+    environ = os.environ if env is None else env
+    candidates = [
+        DEFAULT_TRANSLATE_CACHE,
+        DEFAULT_TRANSLATE_CACHE.with_name('pending.json'),
+        DEFAULT_TRANSLATE_CACHE.with_name('.cache.lock'),
+    ]
+    raw_tr = (environ.get('REBANG_TRANSLATE_CACHE') or '').strip()
+    if raw_tr:
+        tr_p = Path(raw_tr)
+        candidates.extend([
+            tr_p,
+            tr_p.with_name('pending.json'),
+            tr_p.with_name('.cache.lock'),
+        ])
+    resolved: set[Path] = set()
+    for p in candidates:
+        try:
+            resolved.add(p.resolve(strict=False))
+        except OSError:
+            resolved.add(p)
+    return resolved
+
+
+def _validate_safe_path(
+    path: Path,
+    *,
+    env: Mapping[str, str] | None = None,
+    disallowed_paths: Iterable[Path] = (),
+) -> Path:
+    """拒绝数据库路径、翻译缓存/pending.json 重叠路径以及彼此重叠的缓存/日志/锁路径。"""
+    if not _is_valid_utf8_str(str(path)):
+        raise ValueError('invalid_path_encoding')
+    name = path.name
+    if not name or path.suffix.lower() in _FORBIDDEN_DB_SUFFIXES or name in _FORBIDDEN_FILE_NAMES:
+        raise ValueError('forbidden_path')
+    resolved = path.resolve(strict=False)
+    if resolved.suffix.lower() in _FORBIDDEN_DB_SUFFIXES or resolved.name in _FORBIDDEN_FILE_NAMES:
+        raise ValueError('forbidden_path')
+    forbidden = _forbidden_translate_paths(env)
+    for other in disallowed_paths:
+        try:
+            forbidden.add(other.resolve(strict=False))
+        except OSError:
+            forbidden.add(other)
+    if resolved in forbidden:
+        raise ValueError('forbidden_path')
     return path
+
+
+def _check_existing_regular_single_link(path: Path) -> int | None:
+    """若目标已存在，必须为普通文件（非软链）且 st_nlink == 1（非硬链）；返回原权限或 None。"""
+    try:
+        st = os.lstat(path)
+    except FileNotFoundError:
+        return None
+    if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1:
+        raise OSError(errno.ELOOP, 'unsafe_link_or_file_type')
+    return stat.S_IMODE(st.st_mode)
 
 
 def _valid_cache_row(row: Any) -> dict[str, Any] | None:
     if not isinstance(row, dict):
         return None
-    raw_noul = row.get('noul')
+    try:
+        noul = _parse_noul_value(row.get('noul'))
+    except (TypeError, ValueError):
+        return None
     choice = row.get('noise_category')
     model = row.get('model')
     template = row.get('template')
-    if isinstance(raw_noul, bool) or not isinstance(raw_noul, (int, float)):
+    if not _is_valid_utf8_str(choice) or choice not in ALLOWED_NOISE_CATEGORIES:
         return None
-    noul = float(raw_noul)
-    if not math.isfinite(noul) or not (0.0 <= noul <= 1.0):
+    if not _is_valid_utf8_str(model) or model not in ALLOWED_DECISION_MODELS:
         return None
-    if not isinstance(choice, str) or choice not in ALLOWED_NOISE_CATEGORIES:
-        return None
-    if not isinstance(model, str) or model not in ALLOWED_DECISION_MODELS:
-        return None
-    if template != TEMPLATE_VERSION:
+    if not _is_valid_utf8_str(template) or template != TEMPLATE_VERSION:
         return None
     evaluated_at = row.get('evaluated_at')
-    if evaluated_at is not None and not isinstance(evaluated_at, str):
-        evaluated_at = None
-    return {
+    if evaluated_at is not None and not _is_valid_utf8_str(evaluated_at):
+        return None
+    clean = {
         'noul': noul,
         'noise_category': choice,
         'is_noise': is_dual_condition_noise(noul, choice),
@@ -313,55 +467,151 @@ def _valid_cache_row(row: Any) -> dict[str, Any] | None:
         'template': TEMPLATE_VERSION,
         'evaluated_at': evaluated_at or '',
     }
+    try:
+        json.dumps(clean, ensure_ascii=False).encode('utf-8')
+    except (ValueError, TypeError, UnicodeEncodeError, RecursionError):
+        return None
+    return clean
 
 
 def _read_cache_entries(path: Path) -> dict[str, dict[str, Any]]:
+    """安全只读去重缓存：使用 O_NOFOLLOW + fstat（常规文件且 st_nlink == 1），严格校验 schema 与 UTF-8。"""
+    flags = os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0)
     try:
-        doc = json.loads(path.read_text(encoding='utf-8'))
+        fd = os.open(path, flags)
     except FileNotFoundError:
         return {}
-    except (OSError, ValueError, RecursionError):
-        _LOG.warning('decision_pregate: ignoring unreadable or malformed dedupe cache')
+    except OSError:
+        _LOG.warning('decision_pregate: refusing unreadable or symlinked dedupe cache')
         return {}
-    if not isinstance(doc, dict):
+
+    try:
+        st = os.fstat(fd)
+        if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1:
+            _LOG.warning('decision_pregate: refusing non-regular or hardlinked dedupe cache')
+            os.close(fd)
+            return {}
+        with os.fdopen(fd, 'r', encoding='utf-8') as fh:
+            raw_text = fh.read()
+    except (OSError, UnicodeDecodeError):
+        _LOG.warning('decision_pregate: ignoring unreadable dedupe cache')
+        return {}
+
+    try:
+        doc = json.loads(raw_text)
+    except (ValueError, RecursionError):
+        _LOG.warning('decision_pregate: ignoring malformed dedupe cache JSON')
+        return {}
+    if not isinstance(doc, dict) or doc.get('schema') != CACHE_SCHEMA:
+        _LOG.warning('decision_pregate: ignoring cache with mismatched schema')
         return {}
     rows = doc.get('entries')
     if not isinstance(rows, dict):
         return {}
     cleaned: dict[str, dict[str, Any]] = {}
+    skipped = 0
     for key, row in rows.items():
-        if not isinstance(key, str) or not key:
-            continue
-        valid = _valid_cache_row(row)
-        if valid is not None:
-            cleaned[key] = valid
+        try:
+            if not _is_valid_utf8_str(key) or not _HEX32_RE.fullmatch(key):
+                skipped += 1
+                continue
+            valid = _valid_cache_row(row)
+            if valid is not None:
+                cleaned[key] = valid
+            else:
+                skipped += 1
+        except (TypeError, ValueError, OverflowError, UnicodeError, RecursionError):
+            skipped += 1
+    if skipped:
+        _LOG.warning('decision_pregate: ignored %d invalid dedupe cache rows', skipped)
     return cleaned
 
 
 def _write_atomic_json(path: Path, data: dict[str, Any]) -> None:
-    tmp = path.with_name(f'.{path.name}.{os.getpid()}.tmp')
-    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding='utf-8')
+    """使用同目录独占随机临时文件（O_CREAT|O_EXCL|O_NOFOLLOW）原子写入并拒绝软硬链目标。"""
+    existing_mode = _check_existing_regular_single_link(path)
+    mode = existing_mode if existing_mode is not None else 0o600
+    payload_bytes = json.dumps(data, ensure_ascii=False, indent=1).encode('utf-8')
+
+    tmp_path: Path | None = None
+    open_flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, 'O_NOFOLLOW', 0)
+    for _ in range(8):
+        candidate = path.with_name(f'.{path.name}.{secrets.token_hex(12)}.tmp')
+        try:
+            fd = os.open(candidate, open_flags, mode)
+            tmp_path = candidate
+            break
+        except FileExistsError:
+            continue
+    if tmp_path is None:
+        raise OSError(errno.EEXIST, 'unable_to_allocate_temp_file')
+
     try:
-        os.chmod(tmp, path.stat().st_mode & 0o7777)
-    except FileNotFoundError:
-        pass
-    os.replace(tmp, path)
+        with os.fdopen(fd, 'wb') as fh:
+            fh.write(payload_bytes)
+            fh.flush()
+            os.fsync(fh.fileno())
+        _check_existing_regular_single_link(path)
+        os.replace(tmp_path, path)
+        tmp_path = None
+    finally:
+        if tmp_path is not None:
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
+
+
+def _append_log_line_safe(log_path: Path, line: str) -> None:
+    """以 O_NOFOLLOW + fstat（常规文件且 st_nlink == 1）安全追加单行日志，绝不写软硬链目标。"""
+    _check_existing_regular_single_link(log_path)
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND | getattr(os, 'O_NOFOLLOW', 0)
+    fd = os.open(log_path, flags, 0o600)
+    try:
+        st = os.fstat(fd)
+        if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1:
+            raise OSError(errno.ELOOP, 'unsafe_log_target')
+        data = (line + '\n').encode('utf-8')
+        view = memoryview(data)
+        written = 0
+        while written < len(data):
+            n = os.write(fd, view[written:])
+            if n <= 0:
+                raise OSError(errno.EIO, 'short_log_write')
+            written += n
+    finally:
+        os.close(fd)
 
 
 class DecisionPreGateCache:
-    """独立轻量 JSON 去重缓存（按稳定内容哈希持久化初筛结论，绝不写 tg.db）。"""
+    """独立轻量 JSON 去重缓存（保留原始浮点精度，拒软硬链，绝不写 tg.db/pending.json）。"""
 
-    def __init__(self, path: str | Path | None = DEFAULT_PREGATE_CACHE) -> None:
-        self.path: Path | None = _validate_cache_path(Path(path)) if path is not None else None
+    def __init__(
+        self,
+        path: str | Path | None = DEFAULT_PREGATE_CACHE,
+        *,
+        env: Mapping[str, str] | None = None,
+    ) -> None:
+        if path is not None:
+            validated = _validate_safe_path(Path(path), env=env)
+            _validate_safe_path(validated.with_name(f'.{validated.name}.lock'), env=env, disallowed_paths=(validated,))
+            self.path: Path | None = validated
+        else:
+            self.path = None
+        self._lock = threading.Lock()
         self.entries: dict[str, dict[str, Any]] = _read_cache_entries(self.path) if self.path is not None else {}
         self._dirty: set[str] = set()
 
     @property
     def dirty(self) -> bool:
-        return bool(self._dirty)
+        with self._lock:
+            return bool(self._dirty)
 
     def get(self, content_hash: str) -> dict[str, Any] | None:
-        return self.entries.get(content_hash)
+        with self._lock:
+            row = self.entries.get(content_hash)
+            return dict(row) if row is not None else None
 
     def put(
         self,
@@ -374,41 +624,68 @@ class DecisionPreGateCache:
         evaluated_at: str | None = None,
     ) -> dict[str, Any]:
         ts = evaluated_at or datetime.now(BEIJING).isoformat(timespec='seconds')
+        exact_noul = _parse_noul_value(noul)
         row = {
-            'noul': round(float(noul), 6),
+            'noul': exact_noul,
             'noise_category': noise_category,
             'is_noise': bool(is_noise),
             'model': model,
             'template': TEMPLATE_VERSION,
             'evaluated_at': ts,
         }
-        self.entries[content_hash] = row
-        self._dirty.add(content_hash)
-        return row
+        with self._lock:
+            self.entries[content_hash] = row
+            self._dirty.add(content_hash)
+        return dict(row)
 
     def save(self) -> None:
-        if self.path is None or not self._dirty:
+        if self.path is None:
             return
+        with self._lock:
+            if not self._dirty:
+                return
+            dirty_snapshot = {k: dict(self.entries[k]) for k in self._dirty if k in self.entries}
+        if not dirty_snapshot:
+            return
+
+        lock_fd: int | None = None
         try:
+            _check_existing_regular_single_link(self.path)
             self.path.parent.mkdir(parents=True, exist_ok=True)
             lock_path = self.path.with_name(f'.{self.path.name}.lock')
-            with open(lock_path, 'a', encoding='utf-8') as lock:
-                fcntl.flock(lock, fcntl.LOCK_EX)
-                disk = _read_cache_entries(self.path)
-                for key in self._dirty:
-                    if key in self.entries:
-                        disk[key] = self.entries[key]
-                if len(disk) > MAX_CACHE_ENTRIES:
-                    ordered = sorted(
-                        disk.items(),
-                        key=lambda kv: (kv[1].get('evaluated_at') or '', kv[0]),
-                    )
-                    disk = dict(ordered[-MAX_CACHE_ENTRIES:])
-                _write_atomic_json(self.path, {'schema': CACHE_SCHEMA, 'entries': disk})
-                self.entries = disk
-                self._dirty.clear()
-        except OSError:
-            _LOG.warning('decision_pregate: failed to persist dedupe cache (fail-open)')
+            _check_existing_regular_single_link(lock_path)
+            lock_flags = os.O_CREAT | os.O_RDWR | getattr(os, 'O_NOFOLLOW', 0)
+            lock_fd = os.open(lock_path, lock_flags, 0o600)
+            lst = os.fstat(lock_fd)
+            if not stat.S_ISREG(lst.st_mode) or lst.st_nlink != 1:
+                raise OSError(errno.ELOOP, 'unsafe_lock_file')
+            fcntl.flock(lock_fd, fcntl.LOCK_EX)
+
+            disk = _read_cache_entries(self.path)
+            for key, row in dirty_snapshot.items():
+                valid = _valid_cache_row(row)
+                if valid is not None and _HEX32_RE.fullmatch(key):
+                    disk[key] = valid
+            if len(disk) > MAX_CACHE_ENTRIES:
+                ordered = sorted(
+                    disk.items(),
+                    key=lambda kv: (kv[1].get('evaluated_at') or '', kv[0]),
+                )
+                disk = dict(ordered[-MAX_CACHE_ENTRIES:])
+            _write_atomic_json(self.path, {'schema': CACHE_SCHEMA, 'entries': disk})
+            with self._lock:
+                self.entries.update(disk)
+                for key, expected_row in dirty_snapshot.items():
+                    if self.entries.get(key) == expected_row:
+                        self._dirty.discard(key)
+        except (OSError, ValueError, TypeError, UnicodeEncodeError, RecursionError):
+            _LOG.warning('decision_pregate: failed to persist dedupe cache safely (fail-open)')
+        finally:
+            if lock_fd is not None:
+                try:
+                    os.close(lock_fd)
+                except OSError:
+                    pass
 
 
 @dataclass(frozen=True)
@@ -425,7 +702,7 @@ class PreGateVerdict:
 
 
 class DecisionPreGate:
-    """文章级 decision-2 入译前初筛器（含去重缓存、模式开关、脱敏日志、严格 fail-open 与进程内熔断）。"""
+    """文章级 decision-2 入译前初筛器（去重缓存、按键并发 singleflight、脱敏日志、严格 fail-open 与进程内熔断）。"""
 
     def __init__(
         self,
@@ -438,6 +715,7 @@ class DecisionPreGate:
         timeout: float = DEFAULT_TIMEOUT_SECONDS,
         post_fn: Callable[..., tuple[dict[str, Any], dict[str, int]]] | None = None,
         monotonic: Callable[[], float] = time.monotonic,
+        extra_secrets: Iterable[str] = (),
     ) -> None:
         self.mode = mode if mode in VALID_MODES else DEFAULT_MODE
         self.config = config
@@ -447,7 +725,12 @@ class DecisionPreGate:
         self.timeout = float(timeout)
         self._post_fn = post_fn or post_gateway_decisions
         self._monotonic = monotonic
+        self._extra_secrets: tuple[str, ...] = tuple(
+            s for s in extra_secrets if isinstance(s, str) and s
+        )
 
+        self._state_lock = threading.Lock()
+        self._inflight: dict[str, threading.Event] = {}
         self.circuit_open: bool = False
         self.circuit_reason: str | None = None
         self.consecutive_errors: int = 0
@@ -482,7 +765,7 @@ class DecisionPreGate:
         timeout: float = DEFAULT_TIMEOUT_SECONDS,
         allow_loopback: bool = False,
         post_fn: Callable[..., tuple[dict[str, Any], dict[str, int]]] | None = None,
-    ) -> 'DecisionPreGate':
+    ) -> DecisionPreGate:
         environ = os.environ if env is None else env
         effective_mode = mode if mode in VALID_MODES else resolve_pregate_mode(environ)
         if effective_mode == 'off':
@@ -503,12 +786,28 @@ class DecisionPreGate:
             resolved_log = None
         else:
             resolved_log = Path(log_path)
-        if resolved_log is not None:
+
+        cache_obj: DecisionPreGateCache
+        if resolved_cache is not None:
             try:
-                _validate_cache_path(resolved_log)
+                cache_obj = DecisionPreGateCache(resolved_cache, env=environ)
+            except ValueError:
+                _LOG.warning('decision_pregate: invalid cache path rejected; falling back to in-memory cache')
+                cache_obj = DecisionPreGateCache(None)
+                resolved_cache = None
+        else:
+            cache_obj = DecisionPreGateCache(None)
+
+        if resolved_log is not None:
+            disallowed = (resolved_cache,) if resolved_cache is not None else ()
+            try:
+                _validate_safe_path(resolved_log, env=environ, disallowed_paths=disallowed)
             except ValueError:
                 _LOG.warning('decision_pregate: invalid log path rejected; disabling file log')
                 resolved_log = None
+
+        raw_token = environ.get(ENV_GATEWAY_TOKEN)
+        extra_secrets = (raw_token.strip(),) if isinstance(raw_token, str) and raw_token.strip() else ()
 
         config: GatewayConfig | None = None
         config_error: str | None = None
@@ -525,12 +824,6 @@ class DecisionPreGate:
             config = None
             config_error = exc.code
 
-        try:
-            cache_obj = DecisionPreGateCache(resolved_cache)
-        except ValueError:
-            _LOG.warning('decision_pregate: invalid cache path rejected; falling back to in-memory cache')
-            cache_obj = DecisionPreGateCache(None)
-
         return cls(
             mode=effective_mode,
             config=config,
@@ -539,12 +832,17 @@ class DecisionPreGate:
             log_path=resolved_log,
             timeout=timeout,
             post_fn=post_fn,
+            extra_secrets=extra_secrets,
         )
 
     def _secrets(self) -> tuple[str, ...]:
+        vals: list[str] = []
         if self.config is not None and self.config.token:
-            return (self.config.token,)
-        return ()
+            vals.append(self.config.token)
+        for s in self._extra_secrets:
+            if s and s not in vals:
+                vals.append(s)
+        return tuple(vals)
 
     def _emit_event(
         self,
@@ -564,6 +862,7 @@ class DecisionPreGate:
         usage: Mapping[str, int] | None = None,
         elapsed_ms: int = 0,
     ) -> None:
+        secret_values = self._secrets()
         safe_error_code = (
             error_code
             if isinstance(error_code, str) and error_code in KNOWN_GATEWAY_ERROR_CODES
@@ -578,9 +877,9 @@ class DecisionPreGate:
             'event': 'decision_pregate',
             'mode': self.mode,
             'action': action,
-            'item_id': _single_line(item.get('id'))[:128],
-            'source_id': _single_line(item.get('source_id'))[:64],
-            'lang': lang[:24],
+            'item_id': _sanitize_meta(item.get('id'), 128, secret_values),
+            'source_id': _sanitize_meta(item.get('source_id'), 64, secret_values),
+            'lang': _sanitize_meta(lang, 24, secret_values),
             'content_hash': content_hash,
             'cache_hit': cache_hit,
             'model': self.config.model if self.config is not None else DEFAULT_DECISION_MODEL,
@@ -594,58 +893,247 @@ class DecisionPreGate:
             'usage': dict(usage) if usage else {},
             'elapsed_ms': max(0, int(elapsed_ms)),
         }
-        self.events.append(event)
-        line = redact_secrets(json.dumps(event, ensure_ascii=False, sort_keys=True), self._secrets())
+        line = redact_secrets(json.dumps(event, ensure_ascii=False, sort_keys=True), secret_values)
+        safe_event = json.loads(line)
+        with self._state_lock:
+            self.events.append(safe_event)
         _LOG.info('%s', line)
         if self.log_path is not None:
             try:
-                self.log_path.parent.mkdir(parents=True, exist_ok=True)
-                with open(self.log_path, 'a', encoding='utf-8') as fh:
-                    fh.write(line + '\n')
-            except OSError:
-                _LOG.warning('decision_pregate: failed to append structured log (fail-open)')
+                _append_log_line_safe(self.log_path, line)
+            except (OSError, ValueError, UnicodeEncodeError):
+                _LOG.warning('decision_pregate: failed to append structured log safely (fail-open)')
 
-    def _trip_circuit(self, reason: str) -> None:
-        self.circuit_open = True
-        self.circuit_reason = reason
+    def _classify_post_exception(self, exc: BaseException) -> tuple[str, str, int | None, str | None, bool]:
+        """统一归一化网关调用异常为 (category, reason, http_status, error_code, immediate_trip)。"""
+        if isinstance(exc, GatewayDecisionError):
+            return exc.category, exc.reason, exc.http_status, exc.error_code, exc.trip_circuit
+        if isinstance(exc, urllib.error.HTTPError):
+            try:
+                fb = classify_gateway_http_error(exc)
+            finally:
+                with contextlib.suppress(Exception):
+                    exc.close()
+            trip = bool(fb.http_status == 429 or fb.error_code == 'GATEWAY_BUDGET_EXCEEDED')
+            return 'http', fb.reason, fb.http_status, fb.error_code, trip
+        if isinstance(exc, GatewayRedirectError):
+            return 'redirect', 'redirect_forbidden', None, None, False
+        if isinstance(exc, http.client.IncompleteRead):
+            return 'protocol', 'truncated_response', None, None, False
+        if isinstance(exc, (TimeoutError, urllib.error.URLError, OSError, http.client.HTTPException)):
+            fb = classify_gateway_transport_error(exc)
+            return 'transport', fb.reason, None, None, False
+        if isinstance(exc, GatewayConfigError):
+            return 'config', exc.code, None, None, True
+        if isinstance(exc, (ValueError, TypeError, OverflowError, RecursionError)):
+            msg = str(exc)
+            if 'response_too_large' in msg:
+                reason = 'response_too_large'
+            elif 'truncated_response' in msg:
+                reason = 'truncated_response'
+            else:
+                reason = 'malformed_response'
+            return 'protocol', reason, None, None, False
+        return 'protocol', 'malformed_response', None, None, False
 
-    def evaluate(self, item: Mapping[str, Any]) -> PreGateVerdict:
-        """评估单篇文章是否应跳过入译队列。任何异常或不可用均严格 fail-open。"""
+    def evaluate(self, item: Mapping[str, Any], *, source_lang: str | None = None) -> PreGateVerdict:
+        """评估单篇文章是否应跳过入译队列。
+
+        顺序：模式检查 -> 原始中文跳过 -> 熔断/凭据检查 -> 缓存/按键 singleflight -> 上游调用。
+        任何异常、缺凭据或熔断均严格 fail-open（不跳过、不写失败缓存）。
+        """
         if not self.enabled:
             return PreGateVerdict(skip=False, action='disabled', reason='mode_off')
 
-        lang = _single_line(item.get('lang')) or 'und'
-        if lang.lower().startswith('zh'):
+        if is_chinese_lang(source_lang) or is_chinese_lang(item.get('lang')):
             return PreGateVerdict(skip=False, action='skip_zh', reason='zh_source')
 
-        self.stats['evaluated'] += 1
+        lang = _single_line(item.get('lang')) or 'und'
         input_text = build_decision_input(item)
         c_hash = content_hash_for(item, input_text)
 
-        cached = self.cache.get(c_hash)
-        if cached is not None:
-            self.stats['cache_hit'] += 1
-            noul = float(cached['noul'])
-            choice = str(cached['noise_category'])
-            is_noise = is_dual_condition_noise(noul, choice)
+        with self._state_lock:
+            self.stats['evaluated'] += 1
+
+        my_event: threading.Event | None = None
+        while True:
+            wait_event: threading.Event | None = None
+            with self._state_lock:
+                # B5: 先查本轮熔断与凭据状态，再查去重缓存；熔断或缺凭据时冷热条目一律 fail-open。
+                if self.circuit_open:
+                    self.stats['circuit_open'] += 1
+                    self.stats['fail_open'] += 1
+                    reason = self.circuit_reason or 'circuit_open'
+                    emit_circuit = True
+                elif self.config is None:
+                    reason = self.config_error or 'missing_credentials'
+                    self.circuit_open = True
+                    self.circuit_reason = reason
+                    self.stats['fail_open'] += 1
+                    emit_circuit = False
+                else:
+                    emit_circuit = None
+
+                if emit_circuit is True:
+                    action_out = 'circuit_open'
+                    verdict_out = PreGateVerdict(
+                        skip=False,
+                        action='circuit_open',
+                        reason=reason,
+                        content_hash=c_hash,
+                        circuit_tripped=True,
+                    )
+                elif emit_circuit is False:
+                    action_out = 'fail_open'
+                    verdict_out = PreGateVerdict(
+                        skip=False,
+                        action='fail_open',
+                        reason=reason,
+                        content_hash=c_hash,
+                        circuit_tripped=True,
+                    )
+                else:
+                    action_out = ''
+                    verdict_out = None
+                    cached = self.cache.get(c_hash)
+                    if cached is not None:
+                        self.stats['cache_hit'] += 1
+                        noul = float(cached['noul'])
+                        choice = str(cached['noise_category'])
+                        is_noise = is_dual_condition_noise(noul, choice)
+                        skip = self.mode == 'enforce' and is_noise
+                        action_out = 'skip' if skip else ('shadow_noise' if is_noise else 'pass')
+                        if skip:
+                            self.stats['skipped'] += 1
+                        elif is_noise:
+                            self.stats['shadow_noise'] += 1
+                        else:
+                            self.stats['passed'] += 1
+                        verdict_out = PreGateVerdict(
+                            skip=skip,
+                            action=action_out,
+                            is_noise=is_noise,
+                            noul=noul,
+                            noise_category=choice,
+                            cache_hit=True,
+                            reason='cache_hit',
+                            content_hash=c_hash,
+                        )
+                    else:
+                        existing = self._inflight.get(c_hash)
+                        if existing is not None:
+                            wait_event = existing
+                        else:
+                            my_event = threading.Event()
+                            self._inflight[c_hash] = my_event
+                            self.stats['gateway_calls'] += 1
+
+            if verdict_out is not None:
+                self._emit_event(
+                    action=action_out,
+                    item=item,
+                    lang=lang,
+                    content_hash=c_hash,
+                    cache_hit=verdict_out.cache_hit,
+                    reason=verdict_out.reason,
+                    noul=verdict_out.noul,
+                    noise_category=verdict_out.noise_category,
+                    is_noise=verdict_out.is_noise,
+                    circuit_tripped=verdict_out.circuit_tripped,
+                )
+                return verdict_out
+
+            if wait_event is not None:
+                wait_event.wait()
+                continue
+            break
+
+        assert my_event is not None
+        assert self.config is not None
+        started = self._monotonic()
+        try:
+            try:
+                answers, raw_usage = self._post_fn(
+                    self.config,
+                    input_text=input_text,
+                    questions=DECISION_QUESTIONS,
+                    timeout=self.timeout,
+                )
+                usage = validate_decision_usage(raw_usage)
+                noul, choice, is_noise = parse_decision_answers(answers)
+            except BaseException as exc:
+                if isinstance(exc, (KeyboardInterrupt, SystemExit)):
+                    raise
+                elapsed_ms = int((self._monotonic() - started) * 1000)
+                category, reason, http_status, error_code, immediate_trip = self._classify_post_exception(exc)
+                tripped = False
+                with self._state_lock:
+                    if immediate_trip:
+                        self.circuit_open = True
+                        self.circuit_reason = reason
+                        tripped = True
+                    elif (category == 'http' and http_status is not None and 500 <= http_status <= 599) or category == 'transport':
+                        self.consecutive_errors += 1
+                        if self.consecutive_errors >= CIRCUIT_CONSECUTIVE_ERROR_THRESHOLD:
+                            self.circuit_open = True
+                            self.circuit_reason = 'consecutive_errors'
+                            tripped = True
+                    else:
+                        # B5: 非目标错误（4xx != 429、redirect、protocol）重置连续失败计数。
+                        self.consecutive_errors = 0
+                    self.stats['fail_open'] += 1
+
+                self._emit_event(
+                    action='fail_open',
+                    item=item,
+                    lang=lang,
+                    content_hash=c_hash,
+                    cache_hit=False,
+                    reason=reason,
+                    http_status=http_status,
+                    error_code=error_code,
+                    circuit_tripped=tripped,
+                    elapsed_ms=elapsed_ms,
+                )
+                return PreGateVerdict(
+                    skip=False,
+                    action='fail_open',
+                    reason=reason,
+                    content_hash=c_hash,
+                    circuit_tripped=tripped,
+                )
+
+            elapsed_ms = int((self._monotonic() - started) * 1000)
             skip = self.mode == 'enforce' and is_noise
             action = 'skip' if skip else ('shadow_noise' if is_noise else 'pass')
-            if skip:
-                self.stats['skipped'] += 1
-            elif is_noise:
-                self.stats['shadow_noise'] += 1
-            else:
-                self.stats['passed'] += 1
+            with self._state_lock:
+                self.consecutive_errors = 0
+                self.cache.put(
+                    c_hash,
+                    noul=noul,
+                    noise_category=choice,
+                    is_noise=is_noise,
+                    model=self.config.model,
+                )
+                if skip:
+                    self.stats['skipped'] += 1
+                elif is_noise:
+                    self.stats['shadow_noise'] += 1
+                else:
+                    self.stats['passed'] += 1
+
             self._emit_event(
                 action=action,
                 item=item,
                 lang=lang,
                 content_hash=c_hash,
-                cache_hit=True,
-                reason='cache_hit',
+                cache_hit=False,
+                reason='ok',
                 noul=noul,
                 noise_category=choice,
                 is_noise=is_noise,
+                usage=usage,
+                elapsed_ms=elapsed_ms,
             )
             return PreGateVerdict(
                 skip=skip,
@@ -653,247 +1141,55 @@ class DecisionPreGate:
                 is_noise=is_noise,
                 noul=noul,
                 noise_category=choice,
-                cache_hit=True,
-                reason='cache_hit',
-                content_hash=c_hash,
-            )
-
-        if self.circuit_open:
-            self.stats['circuit_open'] += 1
-            self.stats['fail_open'] += 1
-            reason = self.circuit_reason or 'circuit_open'
-            self._emit_event(
-                action='circuit_open',
-                item=item,
-                lang=lang,
-                content_hash=c_hash,
                 cache_hit=False,
-                reason=reason,
-                circuit_tripped=True,
-            )
-            return PreGateVerdict(
-                skip=False,
-                action='circuit_open',
-                reason=reason,
-                content_hash=c_hash,
-                circuit_tripped=True,
-            )
-
-        if self.config is None:
-            reason = self.config_error or 'missing_credentials'
-            self._trip_circuit(reason)
-            self.stats['fail_open'] += 1
-            self._emit_event(
-                action='fail_open',
-                item=item,
-                lang=lang,
-                content_hash=c_hash,
-                cache_hit=False,
-                reason=reason,
-                circuit_tripped=True,
-            )
-            return PreGateVerdict(
-                skip=False,
-                action='fail_open',
-                reason=reason,
-                content_hash=c_hash,
-                circuit_tripped=True,
-            )
-
-        started = self._monotonic()
-        self.stats['gateway_calls'] += 1
-        try:
-            answers, usage = self._post_fn(
-                self.config,
-                input_text=input_text,
-                questions=DECISION_QUESTIONS,
-                timeout=self.timeout,
-            )
-        except urllib.error.HTTPError as exc:
-            elapsed_ms = int((self._monotonic() - started) * 1000)
-            fb = classify_gateway_http_error(exc)
-            tripped = False
-            if fb.http_status == 429 or fb.error_code == 'GATEWAY_BUDGET_EXCEEDED':
-                self._trip_circuit(fb.reason)
-                tripped = True
-            elif fb.http_status is not None and 500 <= fb.http_status <= 599:
-                self.consecutive_errors += 1
-                if self.consecutive_errors >= CIRCUIT_CONSECUTIVE_ERROR_THRESHOLD:
-                    self._trip_circuit('consecutive_errors')
-                    tripped = True
-            self.stats['fail_open'] += 1
-            self._emit_event(
-                action='fail_open',
-                item=item,
-                lang=lang,
-                content_hash=c_hash,
-                cache_hit=False,
-                reason=fb.reason,
-                http_status=fb.http_status,
-                error_code=fb.error_code,
-                circuit_tripped=tripped,
-                elapsed_ms=elapsed_ms,
-            )
-            return PreGateVerdict(
-                skip=False,
-                action='fail_open',
-                reason=fb.reason,
-                content_hash=c_hash,
-                circuit_tripped=tripped,
-            )
-        except GatewayRedirectError:
-            elapsed_ms = int((self._monotonic() - started) * 1000)
-            self.consecutive_errors += 1
-            tripped = False
-            if self.consecutive_errors >= CIRCUIT_CONSECUTIVE_ERROR_THRESHOLD:
-                self._trip_circuit('consecutive_errors')
-                tripped = True
-            self.stats['fail_open'] += 1
-            self._emit_event(
-                action='fail_open',
-                item=item,
-                lang=lang,
-                content_hash=c_hash,
-                cache_hit=False,
-                reason='redirect_forbidden',
-                circuit_tripped=tripped,
-                elapsed_ms=elapsed_ms,
-            )
-            return PreGateVerdict(
-                skip=False,
-                action='fail_open',
-                reason='redirect_forbidden',
-                content_hash=c_hash,
-                circuit_tripped=tripped,
-            )
-        except (TimeoutError, socket.timeout, urllib.error.URLError, OSError, http.client.HTTPException) as exc:
-            elapsed_ms = int((self._monotonic() - started) * 1000)
-            fb = classify_gateway_transport_error(exc)
-            self.consecutive_errors += 1
-            tripped = False
-            if self.consecutive_errors >= CIRCUIT_CONSECUTIVE_ERROR_THRESHOLD:
-                self._trip_circuit('consecutive_errors')
-                tripped = True
-            self.stats['fail_open'] += 1
-            self._emit_event(
-                action='fail_open',
-                item=item,
-                lang=lang,
-                content_hash=c_hash,
-                cache_hit=False,
-                reason=fb.reason,
-                circuit_tripped=tripped,
-                elapsed_ms=elapsed_ms,
-            )
-            return PreGateVerdict(
-                skip=False,
-                action='fail_open',
-                reason=fb.reason,
-                content_hash=c_hash,
-                circuit_tripped=tripped,
-            )
-        except GatewayConfigError as exc:
-            elapsed_ms = int((self._monotonic() - started) * 1000)
-            self._trip_circuit(exc.code)
-            self.stats['fail_open'] += 1
-            self._emit_event(
-                action='fail_open',
-                item=item,
-                lang=lang,
-                content_hash=c_hash,
-                cache_hit=False,
-                reason=exc.code,
-                circuit_tripped=True,
-                elapsed_ms=elapsed_ms,
-            )
-            return PreGateVerdict(
-                skip=False,
-                action='fail_open',
-                reason=exc.code,
-                content_hash=c_hash,
-                circuit_tripped=True,
-            )
-        except (ValueError, TypeError, RecursionError) as exc:
-            elapsed_ms = int((self._monotonic() - started) * 1000)
-            reason = 'response_too_large' if 'response_too_large' in str(exc) else 'malformed_response'
-            self.stats['fail_open'] += 1
-            self._emit_event(
-                action='fail_open',
-                item=item,
-                lang=lang,
-                content_hash=c_hash,
-                cache_hit=False,
-                reason=reason,
-                elapsed_ms=elapsed_ms,
-            )
-            return PreGateVerdict(
-                skip=False,
-                action='fail_open',
-                reason=reason,
+                reason='ok',
                 content_hash=c_hash,
             )
-
-        elapsed_ms = int((self._monotonic() - started) * 1000)
-        try:
-            noul, choice, is_noise = parse_decision_answers(answers)
-        except ValueError:
-            self.stats['fail_open'] += 1
-            self._emit_event(
-                action='fail_open',
-                item=item,
-                lang=lang,
-                content_hash=c_hash,
-                cache_hit=False,
-                reason='malformed_response',
-                usage=usage,
-                elapsed_ms=elapsed_ms,
-            )
-            return PreGateVerdict(
-                skip=False,
-                action='fail_open',
-                reason='malformed_response',
-                content_hash=c_hash,
-            )
-
-        self.consecutive_errors = 0
-        self.cache.put(
-            c_hash,
-            noul=noul,
-            noise_category=choice,
-            is_noise=is_noise,
-            model=self.config.model,
-        )
-        skip = self.mode == 'enforce' and is_noise
-        action = 'skip' if skip else ('shadow_noise' if is_noise else 'pass')
-        if skip:
-            self.stats['skipped'] += 1
-        elif is_noise:
-            self.stats['shadow_noise'] += 1
-        else:
-            self.stats['passed'] += 1
-        self._emit_event(
-            action=action,
-            item=item,
-            lang=lang,
-            content_hash=c_hash,
-            cache_hit=False,
-            reason='ok',
-            noul=noul,
-            noise_category=choice,
-            is_noise=is_noise,
-            usage=usage,
-            elapsed_ms=elapsed_ms,
-        )
-        return PreGateVerdict(
-            skip=skip,
-            action=action,
-            is_noise=is_noise,
-            noul=noul,
-            noise_category=choice,
-            cache_hit=False,
-            reason='ok',
-            content_hash=c_hash,
-        )
+        finally:
+            with self._state_lock:
+                self._inflight.pop(c_hash, None)
+            my_event.set()
 
     def save(self) -> None:
         self.cache.save()
+
+
+def _env_fingerprint(
+    env: Mapping[str, str],
+    cache_path: Path | None,
+) -> tuple[Any, ...]:
+    raw_token = env.get(ENV_GATEWAY_TOKEN) or ''
+    token_hash = hashlib.sha256(raw_token.encode('utf-8', errors='replace')).hexdigest()[:16] if raw_token else ''
+    return (
+        resolve_pregate_mode(env),
+        env.get(ENV_GATEWAY_URL) or '',
+        token_hash,
+        env.get(ENV_GATEWAY_DECISION_MODEL) or '',
+        str(cache_path) if cache_path is not None else '',
+        (env.get(ENV_PREGATE_LOG) or '').strip(),
+    )
+
+
+def pregate_for_translator(
+    translator: Any,
+    *,
+    cache_dir: str | Path | None = None,
+    env: Mapping[str, str] | None = None,
+    allow_loopback: bool = False,
+) -> DecisionPreGate:
+    """在同一个 translator 批生命周期内复用同一 DecisionPreGate（保留熔断态、不跨批/进程污染）。"""
+    environ = os.environ if env is None else env
+    cache_path = resolve_pregate_cache_path(translator=translator, cache_dir=cache_dir, env=environ)
+    fp = _env_fingerprint(environ, cache_path)
+    owner = translator
+    if isinstance(translator, (tuple, list)) and translator:
+        owner = getattr(translator[0], '__self__', None)
+    if owner is not None and hasattr(owner, '__dict__'):
+        existing = getattr(owner, '_decision_pregate_state', None)
+        if isinstance(existing, tuple) and len(existing) == 2 and existing[0] == fp:
+            return existing[1]
+        gate = DecisionPreGate.from_env(environ, cache_path=cache_path, allow_loopback=allow_loopback)
+        with contextlib.suppress(AttributeError, TypeError):
+            owner._decision_pregate_state = (fp, gate)
+        return gate
+    return DecisionPreGate.from_env(environ, cache_path=cache_path, allow_loopback=allow_loopback)

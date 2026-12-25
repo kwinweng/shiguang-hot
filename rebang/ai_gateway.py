@@ -13,6 +13,7 @@
 """
 from __future__ import annotations
 
+import contextlib
 import http.client
 import json
 import os
@@ -20,8 +21,9 @@ import re
 import socket
 import urllib.error
 import urllib.request
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
-from typing import Any, Iterable, Mapping
+from typing import Any
 from urllib.parse import urlsplit
 
 OFFICIAL_GATEWAY_HOST = 'ai-gw.kwinweng.com'
@@ -63,13 +65,17 @@ _USAGE_INT_FIELDS = (
     'prompt_tokens',
     'completion_tokens',
     'total_tokens',
-    'total_input_tokens',
-    'total_output_tokens',
     'prompt_cache_hit_tokens',
     'prompt_cache_miss_tokens',
     'reasoning_tokens',
 )
 DECISION_DEFAULT_TIMEOUT_SECONDS = 10.0
+DECISION_USAGE_REQUIRED_FIELDS = (
+    'total_tokens',
+    'total_input_tokens',
+    'total_output_tokens',
+)
+MAX_SAFE_USAGE_INT = (1 << 53) - 1
 _DECISION_QUESTION_ALLOWED_KEYS = frozenset({'type', 'instructions', 'criteria'})
 
 MAX_RESPONSE_BYTES = 2 * 1024 * 1024
@@ -90,6 +96,43 @@ class GatewayConfigError(ValueError):
 
 class GatewayRedirectError(RuntimeError):
     """网关请求收到 HTTP 重定向，立即中止防止 Authorization 头外泄。"""
+
+
+class GatewayDecisionError(RuntimeError):
+    """决策网关受控脱敏异常：仅携带固定错误码与安全数字状态码，绝不保留原始 reason/正文/异常链。"""
+
+    def __init__(
+        self,
+        reason: str,
+        *,
+        category: str,
+        http_status: int | None = None,
+        error_code: str | None = None,
+        trip_circuit: bool = False,
+    ) -> None:
+        safe_code = (
+            error_code
+            if isinstance(error_code, str) and error_code in KNOWN_GATEWAY_ERROR_CODES
+            else None
+        )
+        safe_status = (
+            int(http_status)
+            if type(http_status) is int and 100 <= http_status <= 599
+            else None
+        )
+        super().__init__(reason)
+        self.reason = reason
+        self.category = category
+        self.http_status = safe_status
+        self.error_code = safe_code
+        self.trip_circuit = bool(trip_circuit)
+
+    def __repr__(self) -> str:
+        return (
+            f'GatewayDecisionError(reason={self.reason!r}, category={self.category!r}, '
+            f'http_status={self.http_status!r}, error_code={self.error_code!r}, '
+            f'trip_circuit={self.trip_circuit!r})'
+        )
 
 
 @dataclass(frozen=True)
@@ -296,6 +339,45 @@ def resolve_decision_gateway_config(
     return GatewayConfig(url=normalized_url, token=token, model=model, is_loopback=is_loopback)
 
 
+def validate_decision_usage(usage: Any) -> dict[str, int]:
+    """按决策协议严格校验 usage：三项必填、严格 int（非 bool）、0 <= v <= 2^53 - 1。"""
+    if not isinstance(usage, Mapping):
+        raise TypeError('malformed_usage')
+    cleaned: dict[str, int] = {}
+    for field in DECISION_USAGE_REQUIRED_FIELDS:
+        if field not in usage:
+            raise ValueError('malformed_usage')
+        val = usage.get(field)
+        if type(val) is not int or val < 0 or val > MAX_SAFE_USAGE_INT:
+            raise ValueError('malformed_usage')
+        cleaned[field] = val
+    return cleaned
+
+
+def _parse_declared_content_length(headers: Any) -> int | None:
+    if headers is None:
+        return None
+    if hasattr(headers, 'get_all'):
+        raw_values = headers.get_all('Content-Length') or []
+    else:
+        single = headers.get('Content-Length')
+        raw_values = [single] if single is not None else []
+    if not raw_values:
+        return None
+    parsed_values: set[int] = set()
+    for raw in raw_values:
+        if not isinstance(raw, str):
+            raise TypeError('malformed_content_length')
+        for part in raw.split(','):
+            token = part.strip()
+            if not token or not token.isascii() or not token.isdigit():
+                raise ValueError('malformed_content_length')
+            parsed_values.add(int(token))
+    if len(parsed_values) != 1:
+        raise ValueError('malformed_content_length')
+    return next(iter(parsed_values))
+
+
 def post_gateway_decisions(
     config: GatewayConfig,
     *,
@@ -303,27 +385,31 @@ def post_gateway_decisions(
     questions: Mapping[str, Mapping[str, Any]],
     timeout: float = DECISION_DEFAULT_TIMEOUT_SECONDS,
 ) -> tuple[dict[str, Any], dict[str, int]]:
-    """发送单次 POST /v1/decisions 请求（无代理、禁重定向、0 自动重试、响应体上限校验）。
+    """发送单次 POST /v1/decisions 请求（无代理、禁重定向、0 自动重试、响应体上限与短读校验）。
 
     顶层仅发送 model / input / questions，每题仅允许 type / instructions / criteria。
-    返回 (answers, sanitized_usage)。网络/HTTP/协议异常由调用方统一分类与 fail-open。
+    返回 (answers, validated_usage)。所有底层异常一律转为脱敏 GatewayDecisionError（无异常链）。
     """
-    validate_decision_model(config.model)
-    normalized_url, is_loopback = validate_decision_url(config.url, allow_loopback=config.is_loopback)
-    if is_loopback != config.is_loopback:
-        raise GatewayConfigError('invalid_gateway_url', code='invalid_gateway_url')
+    try:
+        validate_decision_model(config.model)
+        normalized_url, is_loopback = validate_decision_url(config.url, allow_loopback=config.is_loopback)
+        if is_loopback != config.is_loopback:
+            raise GatewayConfigError('invalid_gateway_url', code='invalid_gateway_url')
+    except GatewayConfigError as exc:
+        raise GatewayDecisionError(exc.code, category='config', trip_circuit=True) from None
+
     if not isinstance(input_text, str) or not input_text.strip():
-        raise ValueError('invalid_decision_input')
+        raise GatewayDecisionError('invalid_decision_input', category='protocol')
     if not isinstance(questions, Mapping) or not questions:
-        raise ValueError('invalid_decision_questions')
+        raise GatewayDecisionError('invalid_decision_questions', category='protocol')
 
     clean_questions: dict[str, dict[str, Any]] = {}
     for q_name, q_spec in questions.items():
         if not isinstance(q_name, str) or not q_name or not isinstance(q_spec, Mapping):
-            raise ValueError('invalid_decision_questions')
+            raise GatewayDecisionError('invalid_decision_questions', category='protocol')
         unknown = set(q_spec.keys()) - _DECISION_QUESTION_ALLOWED_KEYS
         if unknown:
-            raise ValueError('invalid_decision_questions')
+            raise GatewayDecisionError('invalid_decision_questions', category='protocol')
         clean_spec: dict[str, Any] = {}
         for key in ('type', 'instructions', 'criteria'):
             if key in q_spec and q_spec[key] is not None:
@@ -335,7 +421,11 @@ def post_gateway_decisions(
         'input': input_text,
         'questions': clean_questions,
     }
-    encoded = json.dumps(body, ensure_ascii=False).encode('utf-8')
+    try:
+        encoded = json.dumps(body, ensure_ascii=False).encode('utf-8')
+    except (ValueError, TypeError, UnicodeEncodeError):
+        raise GatewayDecisionError('invalid_decision_input', category='protocol') from None
+
     req = urllib.request.Request(
         normalized_url,
         data=encoded,
@@ -347,23 +437,64 @@ def post_gateway_decisions(
         },
     )
     opener = opener_for_gateway(config)
-    with opener.open(req, timeout=timeout) as resp:
-        status = int(getattr(resp, 'status', 0) or 0)
-        if status != 200:
-            raise ValueError(f'unexpected_http_status_{status}')
-        raw = resp.read(MAX_RESPONSE_BYTES + 1)
+    try:
+        with opener.open(req, timeout=timeout) as resp:
+            status = int(getattr(resp, 'status', 0) or 0)
+            if status != 200:
+                raise GatewayDecisionError(
+                    f'http_{status}' if 100 <= status <= 599 else 'unexpected_http_status',
+                    category='http',
+                    http_status=status if 100 <= status <= 599 else None,
+                    trip_circuit=(status == 429),
+                )
+            try:
+                declared_len = _parse_declared_content_length(getattr(resp, 'headers', None))
+            except (TypeError, ValueError):
+                raise GatewayDecisionError('malformed_response', category='protocol') from None
+            if declared_len is not None and declared_len > MAX_RESPONSE_BYTES:
+                raise GatewayDecisionError('response_too_large', category='protocol')
+            raw = resp.read(MAX_RESPONSE_BYTES + 1)
+    except GatewayDecisionError:
+        raise
+    except urllib.error.HTTPError as exc:
+        try:
+            fb = classify_gateway_http_error(exc)
+        finally:
+            with contextlib.suppress(Exception):
+                exc.close()
+        trip = bool(fb.http_status == 429 or fb.error_code == 'GATEWAY_BUDGET_EXCEEDED')
+        raise GatewayDecisionError(
+            fb.reason,
+            category='http',
+            http_status=fb.http_status,
+            error_code=fb.error_code,
+            trip_circuit=trip,
+        ) from None
+    except GatewayRedirectError:
+        raise GatewayDecisionError('redirect_forbidden', category='redirect') from None
+    except http.client.IncompleteRead:
+        raise GatewayDecisionError('truncated_response', category='protocol') from None
+    except (TimeoutError, urllib.error.URLError, OSError, http.client.HTTPException) as exc:
+        fb = classify_gateway_transport_error(exc)
+        raise GatewayDecisionError(fb.reason, category='transport') from None
+
     if len(raw) > MAX_RESPONSE_BYTES:
-        raise ValueError('response_too_large')
+        raise GatewayDecisionError('response_too_large', category='protocol')
+    if declared_len is not None and len(raw) != declared_len:
+        raise GatewayDecisionError('truncated_response', category='protocol')
     try:
         parsed = json.loads(raw.decode('utf-8'))
     except (UnicodeDecodeError, ValueError, RecursionError):
-        raise ValueError('malformed_json') from None
+        raise GatewayDecisionError('malformed_response', category='protocol') from None
     if not isinstance(parsed, dict):
-        raise ValueError('malformed_response')
+        raise GatewayDecisionError('malformed_response', category='protocol')
     answers = parsed.get('answers')
     if not isinstance(answers, dict):
-        raise ValueError('missing_answers')
-    usage = sanitize_usage(parsed.get('usage'))
+        raise GatewayDecisionError('malformed_response', category='protocol')
+    try:
+        usage = validate_decision_usage(parsed.get('usage'))
+    except (TypeError, ValueError):
+        raise GatewayDecisionError('malformed_response', category='protocol') from None
     return answers, usage
 
 
