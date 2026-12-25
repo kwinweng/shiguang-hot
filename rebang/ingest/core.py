@@ -1176,6 +1176,19 @@ def _blocks_all_cached(fn, btexts):
     return all(tr_obj.cache.get(t, 'en') is not None for t in btexts)
 
 
+def _texts_all_cached(fn, texts, src_lang='en'):
+    """Return True when texts is empty or every text already hits Translator.cache."""
+    if not texts:
+        return True
+    from rebang.translate import Translator
+    if getattr(fn, '__func__', None) is not Translator.translate_detailed:
+        return False
+    tr_obj = getattr(fn, '__self__', None)
+    if tr_obj is None or tr_obj.cache is None:
+        return False
+    return all(tr_obj.cache.get(t, src_lang) is not None for t in texts)
+
+
 def _apply_block_texts(blocks, keys, texts):
     import copy
     out = copy.deepcopy(blocks)
@@ -1194,7 +1207,7 @@ def _summary_from_body(body, limit=300):
     return body[:limit].rstrip()
 
 
-def apply_translation(items, translator, cache=None, sources=None):
+def apply_translation(items, translator, cache=None, sources=None, *, pregate=None):
     """翻译非中文条目的待译字段（保留已有中文和 GitHub Trending 仓库名）。按条增量：
     已译过的条目（cache/translations.json，按 id+标题+摘要+正文）直接复用；新条目或新抽出的
     正文才调。默认翻译器只查 rebang.translate 缓存，缺的原文进 pending.json，等 Grok 补译后
@@ -1226,6 +1239,11 @@ def apply_translation(items, translator, cache=None, sources=None):
         qtext = ((i.get('quote') or {}).get('text') or '') if isinstance(i.get('quote'), dict) else ''
         return _sha(base + '\n' + qtext if qtext else base)
     done, changed = 0, False
+    if pregate is None:
+        from rebang.translate.pregate import DecisionPreGate, resolve_pregate_cache_path
+        pregate = DecisionPreGate.from_env(
+            cache_path=resolve_pregate_cache_path(translator=translator, cache_dir=cache),
+        )
     for item in items:
         web = is_web_news(item)
         tg_post = _is_tg_post(item)
@@ -1320,6 +1338,30 @@ def apply_translation(items, translator, cache=None, sources=None):
         else:
             missing_body = not keep_body and not summary_only_source and bool(body) and not has_hit_body
         missing_quote = tg_post and not keep_quote and not (hit and hit.get('quote_text'))
+        # 0) 文章级入译前初筛（decision-2）：仅对未命中翻译缓存的新增待译文章调用
+        if pregate is not None and pregate.enabled:
+            pending_texts = []
+            if not hit or not hit.get('title') or hit.get('summary') is None:
+                if not keep_title and not (hit and hit.get('title')):
+                    pending_texts.append(item['title'])
+                need_summary = not (hit and hit.get('summary') is not None)
+                if need_summary and src_sum.strip() and (web or not derive_summary or not (hit and hit.get('body'))):
+                    pending_texts.append(src_sum)
+            if missing_body:
+                pending_texts.append(body)
+            if missing_quote:
+                pending_texts.append(quote_text)
+            if missing_blocks:
+                _, pregate_btexts = _blocks_texts(item.get('blocks'))
+                pending_texts.extend(pregate_btexts)
+            if pending_texts and not _texts_all_cached(fn, pending_texts, 'en'):
+                verdict = pregate.evaluate(item)
+                if verdict.skip:
+                    item['translated'] = False
+                    item.pop('translation', None)
+                    item['translation_skipped_reason'] = verdict.noise_category
+                    continue
+                item.pop('translation_skipped_reason', None)
         # 1) 标题和摘要单独翻，不被长正文拖住
         if not hit or not hit.get('title') or hit.get('summary') is None:
             texts, slots, kinds = [], [], []
@@ -1480,6 +1522,8 @@ def apply_translation(items, translator, cache=None, sources=None):
                     row['bio_zh'] = res[0][0].strip()
     if changed and store_path:
         save_cache(_write_json, store_path, store)
+    if pregate is not None and pregate.dirty:
+        save_cache(pregate.save)
     if len(translator) > 2 and callable(translator[2]):
         save_cache(translator[2])
     return done

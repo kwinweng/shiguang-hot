@@ -752,6 +752,12 @@ def run(platform_ids=ALL_PLATFORMS, http=None, now=None, previous=None, opts=Non
         if a.get('full_translate') is True
     }
     from rebang.translate import text_key as translate_text_key
+    from rebang.translate.pregate import DecisionPreGate, resolve_pregate_cache_path
+    pregate = getattr(opts, 'pregate', None)
+    if pregate is None:
+        pregate = DecisionPreGate.from_env(
+            cache_path=resolve_pregate_cache_path(translator=translator),
+        )
     for index, item in enumerate(items):
         blogger = item['blogger']
         pid = blogger['platform']
@@ -760,7 +766,7 @@ def run(platform_ids=ALL_PLATFORMS, http=None, now=None, previous=None, opts=Non
         is_fresh = id(blogger) not in previous_bloggers and item.get('fetched_at') == fetched_at
         preview = policy_for(item, preview_policies)
         if preview:
-            items[index] = translate_preview(item, preview, translator if is_fresh else None, cache)
+            items[index] = translate_preview(item, preview, translator if is_fresh else None, cache, pregate=pregate)
             fresh |= is_fresh
         elif is_fresh:
             fresh = True
@@ -775,13 +781,14 @@ def run(platform_ids=ALL_PLATFORMS, http=None, now=None, previous=None, opts=Non
             # Blogs with explicit full_translate=true translate full body into 精读;
             # other blog/YouTube cards keep title+summary preview policy.
             fields = ('title', 'summary') if (pid == 'youtube' or (pid == 'blog' and not full_blog)) else ('title', 'summary', 'body')
-            apply_translation(item, translator, fields)
-            translate_quote(item, translator)
-            translate_comments(item, translator)
+            apply_translation(item, translator, fields, pregate=pregate)
+            if not item.get('translation_skipped_reason'):
+                translate_quote(item, translator)
+                translate_comments(item, translator)
         elif cache is not None:
             updated_item = _backfill_cached_translation(item, cache)
             items[index] = updated_item
-            if getattr(translator, 'engine', None) == 'cache':
+            if getattr(translator, 'engine', None) == 'cache' and not updated_item.get('translation_skipped_reason'):
                 updated_blogger = updated_item['blogger']
                 for key in ('quote', 'reply_to'):
                     state, payload = resolve_cached_quote_translation(updated_blogger.get(key), cache)
@@ -790,6 +797,8 @@ def run(platform_ids=ALL_PLATFORMS, http=None, now=None, previous=None, opts=Non
                         if translate_text_key(q_text, q_lang) not in cache.pending:
                             cache.want(q_text, q_lang, kind='quote')
                             queue_dirty = True
+    if pregate is not None and pregate.dirty:
+        pregate.save()
     if translator is not None and (fresh or queue_dirty):
         translator.save()
     seen, unique = set(), []
