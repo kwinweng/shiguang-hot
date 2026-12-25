@@ -821,6 +821,7 @@ html.app-fullscreen .app{bottom:auto;height:var(--app-h)}
 .bl-vid-tile .b-title a{color:inherit;text-decoration:none}
 .bl-vid-tile.is-watched .b-title{color:var(--ink-read);font-weight:500}
 .bl-vid-tile-meta{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink-muted);min-width:0;font-variant-numeric:tabular-nums}
+.bl-vid-state{flex:0 0 auto;font-size:10.5px;line-height:1.2;color:var(--ink-muted)}
 .bl-vid-ch{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;font-size:inherit;font-weight:600;color:var(--ink-secondary);text-align:left}
 .bl-vid-embed{margin:10px 0 12px}
 .bl-vid-frame-wrap{position:relative;width:100%;aspect-ratio:16/9;border-radius:0;overflow:hidden;background:var(--media-black);border:1px solid var(--media-line)}

@@ -722,26 +722,31 @@
       wrap.className = 'art-blocks orig-blocks';
       for (const b of model.blocks) {
         if (!b) continue;
+        const hasSlot = Number.isInteger(b.slot) && b.slot >= 0;
         if (b.type === 'p') {
           const el = document.createElement('p');
           el.className = 'b-p';
+          if (hasSlot) el.setAttribute('data-orig-slot', String(b.slot));
           el.textContent = b.text;
           wrap.appendChild(el);
         } else if (b.type === 'h') {
           const lvl = Math.min(6, Math.max(2, Number.isInteger(b.level) ? b.level : 2));
           const el = document.createElement(`h${lvl}`);
           el.className = `b-h l${lvl}`;
+          if (hasSlot) el.setAttribute('data-orig-slot', String(b.slot));
           el.textContent = b.text;
           wrap.appendChild(el);
         } else if (b.type === 'quote') {
           const el = document.createElement('blockquote');
           el.className = 'b-q';
+          if (hasSlot) el.setAttribute('data-orig-slot', String(b.slot));
           el.textContent = b.text;
           wrap.appendChild(el);
         } else if (b.type === 'pre') {
           const codeWrap = document.createElement('div');
           codeWrap.className = 'b-code';
           codeWrap.setAttribute('data-code-block', '');
+          if (hasSlot) codeWrap.setAttribute('data-orig-slot', String(b.slot));
           const head = document.createElement('div');
           head.className = 'b-code-head';
           const lang = L.normalizeCodeLang ? L.normalizeCodeLang(b.lang) : '';
@@ -775,9 +780,10 @@
         } else if ((b.type === 'ul' || b.type === 'ol') && Array.isArray(b.items) && b.items.length) {
           const list = document.createElement(b.type);
           list.className = 'b-list';
-          for (const itemText of b.items) {
+          for (let j = 0; j < b.items.length; j++) {
             const li = document.createElement('li');
-            li.textContent = itemText;
+            if (hasSlot) li.setAttribute('data-orig-slot', String(b.slot + j));
+            li.textContent = b.items[j];
             list.appendChild(li);
           }
           wrap.appendChild(list);
@@ -809,10 +815,28 @@
     if (host) host.hidden = !hasToc || inOrig;
     if (barBtn) barBtn.hidden = !hasToc || inOrig;
   }
+  function captureZhOrigSlotAnchor(body) {
+    if (!body || body.scrollTop <= 2 || body.clientHeight <= 0) return null;
+    const mainBlocks = $$('[data-blocks]', body).find(el => !el.closest('.art-orig, .orig, .quote')) || null;
+    if (!mainBlocks) return null;
+    const nodes = $$('[data-orig-slot]', mainBlocks);
+    if (!nodes.length) return null;
+    const bodyR = body.getBoundingClientRect();
+    const entries = [];
+    for (const el of nodes) {
+      const slot = Number(el.dataset.origSlot);
+      if (!Number.isInteger(slot) || slot < 0) continue;
+      const r = el.getBoundingClientRect();
+      entries.push({slot, top: r.top, bottom: r.bottom, height: r.height});
+    }
+    return L.findFirstVisibleSlotAnchor(entries, bodyR.top);
+  }
   function openOrigBox(body, box, inlineBtn) {
+    let zhAnchor = null;
     if (!articleOrigOpen) {
       flushArticleReadPos({captureIfMoved: false});
       zhScrollTopBeforeOrig = body.scrollTop;
+      zhAnchor = captureZhOrigSlotAnchor(body);
       articleOrigOpen = true;
     }
     body.classList.add('is-orig-mode');
@@ -824,8 +848,26 @@
     }
     syncLangToggleUI(true);
     syncTocForOrigMode(true);
-    body.scrollTop = 0;
-    $('#artBar')?.classList.remove('solid');
+    let targetScroll = 0;
+    if (zhAnchor && Number.isInteger(zhAnchor.slot) && zhAnchor.slot >= 0) {
+      const targetEl = box.querySelector(`.orig-blocks [data-orig-slot="${zhAnchor.slot}"]`);
+      if (targetEl) {
+        body.scrollTop = 0;
+        const bodyR = body.getBoundingClientRect();
+        const targetR = targetEl.getBoundingClientRect();
+        const computed = L.calcOrigSlotScrollTop({
+          scrollTop: body.scrollTop,
+          bodyTop: bodyR.top,
+          bodyHeight: body.clientHeight,
+          targetTop: targetR.top,
+          maxScroll: Math.max(0, body.scrollHeight - body.clientHeight),
+          offsetPx: zhAnchor.offsetPx,
+        });
+        if (computed !== null) targetScroll = computed;
+      }
+    }
+    body.scrollTop = targetScroll;
+    $('#artBar')?.classList.toggle('solid', body.scrollTop > 60);
   }
   function failOrigLoad(body, message) {
     const box = body && body.querySelector('[data-art-orig-box], [data-orig-box]');
@@ -1502,28 +1544,129 @@
       host.innerHTML = '';
     }
   }
-  function markVideoWatched(id, pct = 100) {
+  function syncVideoTileUI(id, entry) {
     if (!id) return;
-    blVideoWatch = L.saveVideoWatchProgress(id, pct);
-    const val = blVideoWatch[id]?.pct || pct;
+    const ws = L.resolveVideoWatchState(entry);
     $$(`.bl-vid-tile[data-id="${CSS.escape(id)}"]`).forEach(tile => {
-      tile.classList.add('is-watched', 'read');
-      tile.classList.remove('unread');
+      tile.classList.toggle('is-watched', ws.opened);
+      if (ws.state) tile.dataset.watchState = ws.state;
+      else delete tile.dataset.watchState;
       const cell = tile.querySelector('.cell');
       if (cell) {
         let prog = cell.querySelector('.bl-vid-prog');
-        if (!prog) {
-          prog = document.createElement('div');
-          prog.className = 'bl-vid-prog';
-          prog.setAttribute('aria-hidden', 'true');
-          prog.innerHTML = '<span></span>';
-          cell.appendChild(prog);
+        if (ws.showBar) {
+          if (!prog) {
+            prog = document.createElement('div');
+            prog.className = 'bl-vid-prog';
+            prog.setAttribute('aria-hidden', 'true');
+            prog.innerHTML = '<span></span>';
+            cell.appendChild(prog);
+          }
+          prog.dataset.watchPct = String(ws.pct);
+          const span = prog.querySelector('span');
+          if (span) span.style.width = `${ws.pct}%`;
+        } else if (prog) {
+          prog.remove();
         }
-        prog.dataset.watchPct = String(val);
-        const span = prog.querySelector('span');
-        if (span) span.style.width = `${val}%`;
+      }
+      const meta = tile.querySelector('.bl-vid-tile-meta');
+      if (meta) {
+        let badge = meta.querySelector('[data-watch-opened]');
+        if (ws.opened && !ws.showBar) {
+          if (!badge) {
+            badge = document.createElement('span');
+            badge.className = 'bl-vid-state';
+            badge.setAttribute('data-watch-opened', '');
+            badge.textContent = '打开过';
+            const tm = meta.querySelector('time');
+            if (tm) meta.insertBefore(badge, tm);
+            else meta.appendChild(badge);
+          }
+        } else if (badge) {
+          badge.remove();
+        }
       }
     });
+  }
+  function markVideoOpened(id) {
+    if (!id) return;
+    blVideoWatch = L.saveVideoOpened(id);
+    syncVideoTileUI(id, blVideoWatch[id]);
+  }
+  function markVideoWatched(id, pct) {
+    if (!id) return;
+    const num = Number(pct);
+    if (!Number.isFinite(num) || num <= 0) return;
+    blVideoWatch = L.saveVideoWatchProgress(id, num);
+    syncVideoTileUI(id, blVideoWatch[id]);
+  }
+  let articleVideoTrackSeq = 0;
+  let stopArticleVideoTrack = null;
+  let zoomVideoTrackSeq = 0;
+  let stopZoomVideoTrack = null;
+  function bindNativeVideoProgress(videoEl, itemId, {isValid, throttleMs = 1500} = {}) {
+    if (!videoEl || !itemId) return () => {};
+    let active = true;
+    let failed = false;
+    let hasPlayed = false;
+    let lastWriteTs = 0;
+    let lastSavedPct = 0;
+    let maxTimeSeen = 0;
+    const ok = () => active && !failed && videoEl.isConnected && (!isValid || isValid());
+    const commit = ({ended = false, force = false} = {}) => {
+      if (!ok()) return;
+      if (!ended && !hasPlayed) return;
+      const pct = L.computeVideoWatchPct(videoEl.currentTime, videoEl.duration, {ended});
+      if (pct <= 0) return;
+      if (!ended && pct <= lastSavedPct) return;
+      const now = Date.now();
+      if (!ended && !force && lastWriteTs > 0 && (now - lastWriteTs) < throttleMs && pct < 99) return;
+      lastWriteTs = now;
+      lastSavedPct = Math.max(lastSavedPct, pct);
+      markVideoWatched(itemId, pct);
+    };
+    const onError = () => { failed = true; };
+    const onPlay = () => {
+      if (!ok()) return;
+      hasPlayed = true;
+      const cur = Number(videoEl.currentTime);
+      if (Number.isFinite(cur) && cur > maxTimeSeen) maxTimeSeen = cur;
+    };
+    const onTimeUpdate = () => {
+      if (!ok()) return;
+      const cur = Number(videoEl.currentTime);
+      if (!Number.isFinite(cur) || cur <= 0) return;
+      if (!videoEl.paused || hasPlayed) {
+        if (cur > maxTimeSeen || (hasPlayed && cur > 0)) {
+          hasPlayed = true;
+          if (cur > maxTimeSeen) maxTimeSeen = cur;
+          commit({ended: false, force: false});
+        }
+      }
+    };
+    const onPause = () => {
+      if (hasPlayed) commit({ended: false, force: true});
+    };
+    const onEnded = () => {
+      hasPlayed = true;
+      commit({ended: true, force: true});
+    };
+    videoEl.addEventListener('error', onError);
+    videoEl.addEventListener('play', onPlay);
+    videoEl.addEventListener('playing', onPlay);
+    videoEl.addEventListener('timeupdate', onTimeUpdate);
+    videoEl.addEventListener('pause', onPause);
+    videoEl.addEventListener('ended', onEnded);
+    return ({flush = false} = {}) => {
+      if (flush && hasPlayed && ok()) commit({ended: false, force: true});
+      active = false;
+      videoEl.removeEventListener('error', onError);
+      videoEl.removeEventListener('play', onPlay);
+      videoEl.removeEventListener('playing', onPlay);
+      videoEl.removeEventListener('timeupdate', onTimeUpdate);
+      videoEl.removeEventListener('pause', onPause);
+      videoEl.removeEventListener('ended', onEnded);
+    };
   }
   function bloggerReadUnreadCount() {
     if (bloggers && bloggers.rhythm_read && Number.isInteger(bloggers.rhythm_read.total)) {
@@ -2609,7 +2752,7 @@
     remember(feed.rows);
     if (isVideoGrid) {
       blHiddenAtReplies = 0;
-      const html = feed.rows.map(it => L.videoGridCardHTML(it, {watchPct: blVideoWatch[it.id]?.pct || 0})).join('');
+      const html = feed.rows.map(it => L.videoGridCardHTML(it, {watch: blVideoWatch[it.id]})).join('');
       if (html) box.insertAdjacentHTML('beforeend', html);
       fixBrokenThumbs(box);
       markRead(box);
@@ -3460,7 +3603,8 @@
       const lead = it.tg ? (tgOwn ? media : '') : gallery;
       const financeTables = it.kind === 'news' && it.source_id === 'chattymoney'
         && it.chinese_release === true && !d.translated;
-      const displayBlocks = L.prepareDisplayBlocks ? L.prepareDisplayBlocks(blocks, {title: d.title, summary: d.summary}) : blocks;
+      const slottedBlocks = L.annotateBlockTextSlots ? L.annotateBlockTextSlots(blocks, {financeTables}) : blocks;
+      const displayBlocks = L.prepareDisplayBlocks ? L.prepareDisplayBlocks(slottedBlocks, {title: d.title, summary: d.summary}) : slottedBlocks;
       const leadBox = lead ? `<div class="art-body-zh" data-art-zh>${lead}</div>` : '';
       const content = `${mtRow(d, origHTML, origRef)}${leadBox}<div class="art-blocks" data-blocks data-art-zh>${L.blocksHTML(displayBlocks, false, financeTables)}</div>`;
       return `${title}${artMeta(it, d)}${content}${artActions(it)}`;
@@ -4531,6 +4675,11 @@
       else { origLink.removeAttribute('href'); origLink.hidden = true; }
     }
     const body = $('#articleBody');
+    if (stopArticleVideoTrack) {
+      stopArticleVideoTrack({flush: true});
+      stopArticleVideoTrack = null;
+    }
+    articleVideoTrackSeq++;
     if (articleOpen && articleId) flushArticleReadPos({captureIfMoved: true, clearActive: true});
     vaultArticleDetail = null;
     resetArticleOrigState();
@@ -4575,7 +4724,15 @@
     } else {
       setRead(id);
     }
-    if (L.isVideoPost(it)) markVideoWatched(id, 100);
+    const detailVideo = body.querySelector('[data-vid-embed="video"] video');
+    if (detailVideo) {
+      const vidToken = ++articleVideoTrackSeq;
+      stopArticleVideoTrack = bindNativeVideoProgress(detailVideo, id, {
+        isValid: () => vidToken === articleVideoTrackSeq && articleOpen && articleId === id,
+      });
+    } else if (!artFromRound && (body.querySelector('[data-vid-embed="youtube"] iframe') || (L.isVideoPost(it) && it.blogger?.platform === 'youtube'))) {
+      markVideoOpened(id);
+    }
     if (!opts.refreshing) saveRecentItem(it);
     renderNav();
     mountArticleCrossMentions(it, articleGen, {
@@ -4658,6 +4815,11 @@
       else { origLink.removeAttribute('href'); origLink.hidden = true; }
     }
     const body = $('#articleBody');
+    if (stopArticleVideoTrack) {
+      stopArticleVideoTrack({flush: true});
+      stopArticleVideoTrack = null;
+    }
+    articleVideoTrackSeq++;
     if (articleOpen && articleId) flushArticleReadPos({captureIfMoved: true, clearActive: true});
     resetArticleOrigState();
     resetArticleToc();
@@ -4724,6 +4886,11 @@
       return;
     }
     swipeClosing = false;
+    if (stopArticleVideoTrack) {
+      stopArticleVideoTrack({flush: true});
+      stopArticleVideoTrack = null;
+    }
+    articleVideoTrackSeq++;
     const wasVault = Boolean(vaultArticleDetail);
     vaultArticleDetail = null;
     resetArticleOrigState();
@@ -5635,6 +5802,11 @@
   }
   function zoomGo(i, dir = 0) {
     if (!zoom.items.length) return;
+    if (stopZoomVideoTrack) {
+      stopZoomVideoTrack({flush: true});
+      stopZoomVideoTrack = null;
+    }
+    zoomVideoTrackSeq++;
     zoomStopMedia();
     zoom.i = (i + zoom.items.length) % zoom.items.length;
     zoom.scale = 1; zoom.tx = 0; zoom.ty = 0;
@@ -5663,20 +5835,14 @@
       v.addEventListener('error', () => zoomVideoFail(v));
       if (m.type === 'gif') { v.muted = true; const p = v.play(); if (p && p.catch) p.catch(() => {}); }
       if (m.type === 'video' && zoom.itemId) {
-        const reportWatch = (minPct = 15) => {
-          const curPct = (Number.isFinite(v.duration) && v.duration > 0)
-            ? Math.min(100, Math.max(minPct, Math.round((v.currentTime / v.duration) * 100)))
-            : minPct;
-          markVideoWatched(zoom.itemId, Math.max(blVideoWatch[zoom.itemId]?.pct || 0, curPct));
-          setRead(zoom.itemId);
-        };
-        v.addEventListener('play', () => reportWatch(15));
-        v.addEventListener('timeupdate', () => { if (v.currentTime > 0) reportWatch(15); });
-        v.addEventListener('ended', () => reportWatch(100));
+        const trackId = zoom.itemId;
+        const vidToken = ++zoomVideoTrackSeq;
+        stopZoomVideoTrack = bindNativeVideoProgress(v, trackId, {
+          isValid: () => vidToken === zoomVideoTrackSeq && zoom.open && zoom.itemId === trackId,
+        });
       }
     } else if (m.type === 'youtube' && zoom.itemId) {
-      markVideoWatched(zoom.itemId, 100);
-      setRead(zoom.itemId);
+      if (!artFromRound || zoom.itemId !== articleId) markVideoOpened(zoom.itemId);
     }
     if (dir && !REDUCE.matches) pulseClass(stage, dir > 0 ? 'step-next' : 'step-prev', MOTION.fast);
     zoomPaint();
@@ -5699,13 +5865,11 @@
   }
   function closeZoom(opts = {}) {
     if (!zoom.open) return;
-    const activeVid = $('#zoomStage .zoom-media.is-video video');
-    if (activeVid && zoom.itemId && activeVid.currentTime > 0) {
-      const pct = Number.isFinite(activeVid.duration) && activeVid.duration > 0
-        ? Math.min(100, Math.max(15, Math.round((activeVid.currentTime / activeVid.duration) * 100)))
-        : 15;
-      markVideoWatched(zoom.itemId, Math.max(blVideoWatch[zoom.itemId]?.pct || 0, pct));
+    if (stopZoomVideoTrack) {
+      stopZoomVideoTrack({flush: true});
+      stopZoomVideoTrack = null;
     }
+    zoomVideoTrackSeq++;
     zoom.open = false; zoom.start = null; zoom.itemId = '';
     zoomStopMedia();
     const view = $('#zoomView'); view.classList.remove('on'); view.hidden = true;

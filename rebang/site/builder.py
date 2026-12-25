@@ -29,7 +29,7 @@ from xml.etree import ElementTree as ET
 
 from rebang.bloggers.common import dedupe_wechat_items, normalize_overlong_title
 from rebang.bloggers.subscriptions import policies, policy_for
-from rebang.chinese_news import orig_text_payload, public_bio, site_item
+from rebang.chinese_news import is_full_translate_blog, orig_text_payload, public_bio, site_item
 from rebang.contract import schema
 from rebang.contract.finance_table import without_invalid_table_metadata
 from rebang.site import telegram
@@ -1344,7 +1344,8 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
                     id_index.setdefault(item['id'], rel)
             blogger_page_entries.append((rel, platform_id, key, page))
     source_by_id = {item['id']: item for item in items}
-    orig_refs, orig_files = _build_orig_projections(id_index, source_by_id, public_by_id, policies())
+    preview_policies = policies()
+    orig_refs, orig_files = _build_orig_projections(id_index, source_by_id, public_by_id, preview_policies)
     if orig_refs:
         for payload in channel_files.values():
             for item in payload['items']:
@@ -1360,6 +1361,8 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
             ref = orig_refs.get(item['id'])
             if ref:
                 item['orig_ref'] = ref
+                if is_full_translate_blog(source_by_id.get(item['id']), item, preview_policies=preview_policies):
+                    item['orig_eligible'] = True
     # 不只用秒级建站时间认版：同一秒重建、甚至只改深分页正文字段都要能分开。
     digest = hashlib.sha256()
     for part in chain(([PAGE_SIZE, bloggers],), feed_posts):

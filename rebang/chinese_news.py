@@ -94,9 +94,47 @@ def _is_preview_post(item):
         return False
     platform = blogger.get('platform')
     handle = blogger.get('handle')
-    if platform == 'blog' and (platform, handle) in _full_translate_accounts():
+    if (platform == 'blog' and (platform, handle) in _full_translate_accounts()
+            and (platform, handle) not in _preview_accounts()):
         return item.get('subscription_preview') is True
     return platform in ('blog', 'youtube') or (platform, handle) in _preview_accounts()
+
+
+def is_full_translate_blog(source, public=None, *, preview_policies=None):
+    """Return True iff the post is a non-preview full_translate=true blog with full body/blocks."""
+    candidates = [c for c in (source, public) if isinstance(c, dict)]
+    if not candidates:
+        return False
+    primary = public if isinstance(public, dict) else source
+    if not isinstance(primary, dict) or primary.get('kind') != 'post':
+        return False
+    blogger = primary.get('blogger')
+    if not isinstance(blogger, dict):
+        return False
+    platform = blogger.get('platform')
+    handle = blogger.get('handle')
+    if platform != 'blog' or (platform, handle) not in _full_translate_accounts():
+        return False
+    if (platform, handle) in _preview_accounts():
+        return False
+    for cand in candidates:
+        if cand.get('kind') != 'post':
+            return False
+        if cand.get('preview_policy') or cand.get('subscription_preview') is True:
+            return False
+        cand_b = cand.get('blogger')
+        if isinstance(cand_b, dict):
+            if cand_b.get('platform') != 'blog' or cand_b.get('handle') != handle:
+                return False
+            if preview_policies and preview_policies.get((cand_b.get('platform'), cand_b.get('handle'))):
+                return False
+    if isinstance(public, dict):
+        if public.get('translated') is not True:
+            return False
+        pub_blocks = public.get('blocks')
+        if not has_text(public.get('body')) and not (isinstance(pub_blocks, list) and len(pub_blocks) > 0):
+            return False
+    return True
 
 
 def is_web_news(item):
