@@ -100,6 +100,16 @@ _HEX32_RE = re.compile(r'^[0-9a-f]{32}$')
 _WS_RE = re.compile(r'\s+')
 _UNSET = object()
 
+
+@dataclass
+class _InFlightEntry:
+    event: threading.Event
+
+
+_SINGLEFLIGHT_LOCK = threading.Lock()
+_INFLIGHT_MAP: dict[tuple[tuple[str, Any], str], _InFlightEntry] = {}
+_SHARED_PATH_CACHE: dict[str, tuple[tuple[int, int, int] | None, dict[str, dict[str, Any]]]] = {}
+
 DECISION_QUESTIONS: dict[str, dict[str, Any]] = {
     'worth_translating': {
         'type': 'noul',
@@ -379,7 +389,31 @@ def resolve_pregate_cache_path(
     return None
 
 
-def _forbidden_translate_paths(env: Mapping[str, str] | None = None) -> set[Path]:
+def _norm_path_key(path: Path) -> str:
+    return os.path.normcase(str(path)).lower()
+
+
+def _is_same_existing_file(a: Path, b: Path) -> bool:
+    try:
+        return os.path.samefile(a, b)
+    except (OSError, RuntimeError):
+        return False
+
+
+def _file_stat_sig(path: Path) -> tuple[int, int, int] | None:
+    """返回普通单链接文件的 (st_ino, st_mtime_ns, st_size)，不存在返回 None，软/硬链返回 (-1, -1, -1)。"""
+    try:
+        st = os.lstat(path)
+    except FileNotFoundError:
+        return None
+    except OSError:
+        return (-1, -1, -1)
+    if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1:
+        return (-1, -1, -1)
+    return (st.st_ino, st.st_mtime_ns, st.st_size)
+
+
+def _forbidden_translate_paths(env: Mapping[str, str] | None = None) -> list[Path]:
     environ = os.environ if env is None else env
     candidates = [
         DEFAULT_TRANSLATE_CACHE,
@@ -394,12 +428,12 @@ def _forbidden_translate_paths(env: Mapping[str, str] | None = None) -> set[Path
             tr_p.with_name('pending.json'),
             tr_p.with_name('.cache.lock'),
         ])
-    resolved: set[Path] = set()
+    resolved: list[Path] = []
     for p in candidates:
         try:
-            resolved.add(p.resolve(strict=False))
-        except OSError:
-            resolved.add(p)
+            resolved.append(p.resolve(strict=False))
+        except (OSError, RuntimeError):
+            resolved.append(p)
     return resolved
 
 
@@ -409,23 +443,30 @@ def _validate_safe_path(
     env: Mapping[str, str] | None = None,
     disallowed_paths: Iterable[Path] = (),
 ) -> Path:
-    """拒绝数据库路径、翻译缓存/pending.json 重叠路径以及彼此重叠的缓存/日志/锁路径。"""
+    """拒绝数据库路径、翻译缓存/pending.json（含大小写别名与 samefile）以及自指软链和重叠路径。"""
     if not _is_valid_utf8_str(str(path)):
         raise ValueError('invalid_path_encoding')
     name = path.name
-    if not name or path.suffix.lower() in _FORBIDDEN_DB_SUFFIXES or name in _FORBIDDEN_FILE_NAMES:
+    if not name or path.suffix.lower() in _FORBIDDEN_DB_SUFFIXES or name.lower() in _FORBIDDEN_FILE_NAMES:
         raise ValueError('forbidden_path')
-    resolved = path.resolve(strict=False)
-    if resolved.suffix.lower() in _FORBIDDEN_DB_SUFFIXES or resolved.name in _FORBIDDEN_FILE_NAMES:
+    try:
+        resolved = path.resolve(strict=False)
+    except (OSError, RuntimeError):
+        raise ValueError('unsafe_symlink_loop') from None
+    if resolved.suffix.lower() in _FORBIDDEN_DB_SUFFIXES or resolved.name.lower() in _FORBIDDEN_FILE_NAMES:
         raise ValueError('forbidden_path')
-    forbidden = _forbidden_translate_paths(env)
+
+    forbidden: list[Path] = _forbidden_translate_paths(env)
     for other in disallowed_paths:
         try:
-            forbidden.add(other.resolve(strict=False))
-        except OSError:
-            forbidden.add(other)
-    if resolved in forbidden:
-        raise ValueError('forbidden_path')
+            forbidden.append(other.resolve(strict=False))
+        except (OSError, RuntimeError):
+            forbidden.append(other)
+
+    resolved_key = _norm_path_key(resolved)
+    for target in forbidden:
+        if resolved_key == _norm_path_key(target) or _is_same_existing_file(path, target):
+            raise ValueError('forbidden_path')
     return path
 
 
@@ -594,12 +635,24 @@ class DecisionPreGateCache:
         env: Mapping[str, str] | None = None,
     ) -> None:
         if path is not None:
-            validated = _validate_safe_path(Path(path), env=env)
-            _validate_safe_path(validated.with_name(f'.{validated.name}.lock'), env=env, disallowed_paths=(validated,))
-            self.path: Path | None = validated
+            try:
+                validated = _validate_safe_path(Path(path), env=env)
+                _validate_safe_path(
+                    validated.with_name(f'.{validated.name}.lock'),
+                    env=env,
+                    disallowed_paths=(validated,),
+                )
+                self.path: Path | None = validated
+            except ValueError as exc:
+                if str(exc) == 'unsafe_symlink_loop':
+                    _LOG.warning('decision_pregate: self-referential symlink cache rejected; falling back to in-memory cache')
+                    self.path = None
+                else:
+                    raise
         else:
             self.path = None
         self._lock = threading.Lock()
+        self._disk_sig: tuple[int, int, int] | None = _file_stat_sig(self.path) if self.path is not None else None
         self.entries: dict[str, dict[str, Any]] = _read_cache_entries(self.path) if self.path is not None else {}
         self._dirty: set[str] = set()
 
@@ -608,10 +661,38 @@ class DecisionPreGateCache:
         with self._lock:
             return bool(self._dirty)
 
+    @property
+    def disk_sig(self) -> tuple[int, int, int] | None:
+        with self._lock:
+            return self._disk_sig
+
     def get(self, content_hash: str) -> dict[str, Any] | None:
         with self._lock:
             row = self.entries.get(content_hash)
             return dict(row) if row is not None else None
+
+    def set_cached_clean(self, content_hash: str, row: Mapping[str, Any]) -> None:
+        valid = _valid_cache_row(dict(row))
+        if valid is None:
+            return
+        with self._lock:
+            self.entries[content_hash] = valid
+
+    def refresh_if_disk_changed(self) -> None:
+        if self.path is None:
+            return
+        cur_sig = _file_stat_sig(self.path)
+        if cur_sig is None or cur_sig == (-1, -1, -1):
+            return
+        with self._lock:
+            if cur_sig == self._disk_sig:
+                return
+        disk = _read_cache_entries(self.path)
+        with self._lock:
+            for key, row in disk.items():
+                if key not in self._dirty:
+                    self.entries[key] = row
+            self._disk_sig = cur_sig
 
     def put(
         self,
@@ -673,11 +754,17 @@ class DecisionPreGateCache:
                 )
                 disk = dict(ordered[-MAX_CACHE_ENTRIES:])
             _write_atomic_json(self.path, {'schema': CACHE_SCHEMA, 'entries': disk})
+            new_sig = _file_stat_sig(self.path)
             with self._lock:
                 self.entries.update(disk)
+                self._disk_sig = new_sig
                 for key, expected_row in dirty_snapshot.items():
                     if self.entries.get(key) == expected_row:
                         self._dirty.discard(key)
+            scope_key = _cache_scope_key(self)
+            if scope_key[0] == 'path' and new_sig != (-1, -1, -1):
+                with _SINGLEFLIGHT_LOCK:
+                    _SHARED_PATH_CACHE[scope_key[1]] = (new_sig, {k: dict(v) for k, v in disk.items()})
         except (OSError, ValueError, TypeError, UnicodeEncodeError, RecursionError):
             _LOG.warning('decision_pregate: failed to persist dedupe cache safely (fail-open)')
         finally:
@@ -686,6 +773,16 @@ class DecisionPreGateCache:
                     os.close(lock_fd)
                 except OSError:
                     pass
+
+
+def _cache_scope_key(cache: DecisionPreGateCache) -> tuple[str, Any]:
+    if cache.path is None:
+        return ('mem', id(cache))
+    try:
+        resolved = cache.path.resolve(strict=False)
+    except (OSError, RuntimeError):
+        return ('mem', id(cache))
+    return ('path', _norm_path_key(resolved))
 
 
 @dataclass(frozen=True)
@@ -721,7 +818,15 @@ class DecisionPreGate:
         self.config = config
         self.config_error = config_error
         self.cache = cache if cache is not None else DecisionPreGateCache(None)
-        self.log_path = Path(log_path) if log_path is not None else None
+        validated_log: Path | None = None
+        if log_path is not None:
+            disallowed = (self.cache.path,) if self.cache.path is not None else ()
+            try:
+                validated_log = _validate_safe_path(Path(log_path), disallowed_paths=disallowed)
+            except (ValueError, OSError, RuntimeError):
+                _LOG.warning('decision_pregate: invalid log path rejected; disabling file log')
+                validated_log = None
+        self.log_path = validated_log
         self.timeout = float(timeout)
         self._post_fn = post_fn or post_gateway_decisions
         self._monotonic = monotonic
@@ -730,7 +835,6 @@ class DecisionPreGate:
         )
 
         self._state_lock = threading.Lock()
-        self._inflight: dict[str, threading.Event] = {}
         self.circuit_open: bool = False
         self.circuit_reason: str | None = None
         self.consecutive_errors: int = 0
@@ -802,7 +906,7 @@ class DecisionPreGate:
             disallowed = (resolved_cache,) if resolved_cache is not None else ()
             try:
                 _validate_safe_path(resolved_log, env=environ, disallowed_paths=disallowed)
-            except ValueError:
+            except (ValueError, OSError, RuntimeError):
                 _LOG.warning('decision_pregate: invalid log path rejected; disabling file log')
                 resolved_log = None
 
@@ -862,47 +966,49 @@ class DecisionPreGate:
         usage: Mapping[str, int] | None = None,
         elapsed_ms: int = 0,
     ) -> None:
-        secret_values = self._secrets()
-        safe_error_code = (
-            error_code
-            if isinstance(error_code, str) and error_code in KNOWN_GATEWAY_ERROR_CODES
-            else None
-        )
-        safe_category = (
-            noise_category
-            if isinstance(noise_category, str) and noise_category in ALLOWED_NOISE_CATEGORIES
-            else None
-        )
-        event: dict[str, Any] = {
-            'event': 'decision_pregate',
-            'mode': self.mode,
-            'action': action,
-            'item_id': _sanitize_meta(item.get('id'), 128, secret_values),
-            'source_id': _sanitize_meta(item.get('source_id'), 64, secret_values),
-            'lang': _sanitize_meta(lang, 24, secret_values),
-            'content_hash': content_hash,
-            'cache_hit': cache_hit,
-            'model': self.config.model if self.config is not None else DEFAULT_DECISION_MODEL,
-            'noul': round(float(noul), 4) if noul is not None else None,
-            'noise_category': safe_category,
-            'is_noise': is_noise,
-            'reason': reason,
-            'http_status': http_status,
-            'error_code': safe_error_code,
-            'circuit_tripped': circuit_tripped,
-            'usage': dict(usage) if usage else {},
-            'elapsed_ms': max(0, int(elapsed_ms)),
-        }
-        line = redact_secrets(json.dumps(event, ensure_ascii=False, sort_keys=True), secret_values)
-        safe_event = json.loads(line)
-        with self._state_lock:
-            self.events.append(safe_event)
-        _LOG.info('%s', line)
-        if self.log_path is not None:
-            try:
-                _append_log_line_safe(self.log_path, line)
-            except (OSError, ValueError, UnicodeEncodeError):
-                _LOG.warning('decision_pregate: failed to append structured log safely (fail-open)')
+        try:
+            secret_values = self._secrets()
+            safe_error_code = (
+                error_code
+                if isinstance(error_code, str) and error_code in KNOWN_GATEWAY_ERROR_CODES
+                else None
+            )
+            safe_category = (
+                noise_category
+                if isinstance(noise_category, str) and noise_category in ALLOWED_NOISE_CATEGORIES
+                else None
+            )
+            event: dict[str, Any] = {
+                'event': 'decision_pregate',
+                'mode': self.mode,
+                'action': action,
+                'item_id': _sanitize_meta(item.get('id'), 128, secret_values),
+                'source_id': _sanitize_meta(item.get('source_id'), 64, secret_values),
+                'lang': _sanitize_meta(lang, 24, secret_values),
+                'content_hash': content_hash,
+                'cache_hit': cache_hit,
+                'model': self.config.model if self.config is not None else DEFAULT_DECISION_MODEL,
+                'noul': round(float(noul), 4) if noul is not None else None,
+                'noise_category': safe_category,
+                'is_noise': is_noise,
+                'reason': reason,
+                'http_status': http_status,
+                'error_code': safe_error_code,
+                'circuit_tripped': circuit_tripped,
+                'usage': dict(usage) if usage else {},
+                'elapsed_ms': max(0, int(elapsed_ms)),
+            }
+            line = json.dumps(event, ensure_ascii=False, sort_keys=True)
+            with self._state_lock:
+                self.events.append(event)
+            _LOG.info('%s', line)
+            if self.log_path is not None:
+                try:
+                    _append_log_line_safe(self.log_path, line)
+                except (OSError, ValueError, UnicodeEncodeError):
+                    _LOG.warning('decision_pregate: failed to append structured log safely (fail-open)')
+        except Exception:  # noqa: BLE001
+            _LOG.warning('decision_pregate: failed to emit structured event (fail-open)')
 
     def _classify_post_exception(self, exc: BaseException) -> tuple[str, str, int | None, str | None, bool]:
         """统一归一化网关调用异常为 (category, reason, http_status, error_code, immediate_trip)。"""
@@ -955,26 +1061,21 @@ class DecisionPreGate:
         with self._state_lock:
             self.stats['evaluated'] += 1
 
-        my_event: threading.Event | None = None
+        scope_key = _cache_scope_key(self.cache)
+        sf_key = (scope_key, c_hash)
+        my_entry: _InFlightEntry | None = None
         while True:
-            wait_event: threading.Event | None = None
+            wait_entry: _InFlightEntry | None = None
+            cached: dict[str, Any] | None = None
+            verdict_out: PreGateVerdict | None = None
+            action_out = ''
+
             with self._state_lock:
                 # B5: 先查本轮熔断与凭据状态，再查去重缓存；熔断或缺凭据时冷热条目一律 fail-open。
                 if self.circuit_open:
                     self.stats['circuit_open'] += 1
                     self.stats['fail_open'] += 1
                     reason = self.circuit_reason or 'circuit_open'
-                    emit_circuit = True
-                elif self.config is None:
-                    reason = self.config_error or 'missing_credentials'
-                    self.circuit_open = True
-                    self.circuit_reason = reason
-                    self.stats['fail_open'] += 1
-                    emit_circuit = False
-                else:
-                    emit_circuit = None
-
-                if emit_circuit is True:
                     action_out = 'circuit_open'
                     verdict_out = PreGateVerdict(
                         skip=False,
@@ -983,7 +1084,11 @@ class DecisionPreGate:
                         content_hash=c_hash,
                         circuit_tripped=True,
                     )
-                elif emit_circuit is False:
+                elif self.config is None:
+                    reason = self.config_error or 'missing_credentials'
+                    self.circuit_open = True
+                    self.circuit_reason = reason
+                    self.stats['fail_open'] += 1
                     action_out = 'fail_open'
                     verdict_out = PreGateVerdict(
                         skip=False,
@@ -992,41 +1097,62 @@ class DecisionPreGate:
                         content_hash=c_hash,
                         circuit_tripped=True,
                     )
+
+            if verdict_out is None:
+                cached = self.cache.get(c_hash)
+                if cached is None and scope_key[0] == 'path' and self.cache.path is not None:
+                    cur_sig = _file_stat_sig(self.cache.path)
+                    if cur_sig is not None and cur_sig != (-1, -1, -1) and cur_sig != self.cache.disk_sig:
+                        self.cache.refresh_if_disk_changed()
+                        cached = self.cache.get(c_hash)
                 else:
-                    action_out = ''
-                    verdict_out = None
-                    cached = self.cache.get(c_hash)
-                    if cached is not None:
+                    cur_sig = _file_stat_sig(self.cache.path) if (scope_key[0] == 'path' and self.cache.path is not None) else None
+
+                if cached is None:
+                    with _SINGLEFLIGHT_LOCK:
+                        if scope_key[0] == 'path' and cur_sig != (-1, -1, -1):
+                            shared_pair = _SHARED_PATH_CACHE.get(scope_key[1])
+                            if shared_pair is not None:
+                                shared_sig, shared_entries = shared_pair
+                                if shared_sig == cur_sig:
+                                    hit_row = shared_entries.get(c_hash)
+                                    if hit_row is not None:
+                                        cached = dict(hit_row)
+                                else:
+                                    _SHARED_PATH_CACHE.pop(scope_key[1], None)
+                        if cached is None:
+                            existing = _INFLIGHT_MAP.get(sf_key)
+                            if existing is not None:
+                                wait_entry = existing
+                            else:
+                                my_entry = _InFlightEntry(threading.Event())
+                                _INFLIGHT_MAP[sf_key] = my_entry
+
+                if cached is not None:
+                    self.cache.set_cached_clean(c_hash, cached)
+                    noul = float(cached['noul'])
+                    choice = str(cached['noise_category'])
+                    is_noise = is_dual_condition_noise(noul, choice)
+                    skip = self.mode == 'enforce' and is_noise
+                    action_out = 'skip' if skip else ('shadow_noise' if is_noise else 'pass')
+                    with self._state_lock:
                         self.stats['cache_hit'] += 1
-                        noul = float(cached['noul'])
-                        choice = str(cached['noise_category'])
-                        is_noise = is_dual_condition_noise(noul, choice)
-                        skip = self.mode == 'enforce' and is_noise
-                        action_out = 'skip' if skip else ('shadow_noise' if is_noise else 'pass')
                         if skip:
                             self.stats['skipped'] += 1
                         elif is_noise:
                             self.stats['shadow_noise'] += 1
                         else:
                             self.stats['passed'] += 1
-                        verdict_out = PreGateVerdict(
-                            skip=skip,
-                            action=action_out,
-                            is_noise=is_noise,
-                            noul=noul,
-                            noise_category=choice,
-                            cache_hit=True,
-                            reason='cache_hit',
-                            content_hash=c_hash,
-                        )
-                    else:
-                        existing = self._inflight.get(c_hash)
-                        if existing is not None:
-                            wait_event = existing
-                        else:
-                            my_event = threading.Event()
-                            self._inflight[c_hash] = my_event
-                            self.stats['gateway_calls'] += 1
+                    verdict_out = PreGateVerdict(
+                        skip=skip,
+                        action=action_out,
+                        is_noise=is_noise,
+                        noul=noul,
+                        noise_category=choice,
+                        cache_hit=True,
+                        reason='cache_hit',
+                        content_hash=c_hash,
+                    )
 
             if verdict_out is not None:
                 self._emit_event(
@@ -1043,14 +1169,17 @@ class DecisionPreGate:
                 )
                 return verdict_out
 
-            if wait_event is not None:
-                wait_event.wait()
+            if wait_entry is not None:
+                wait_entry.event.wait()
                 continue
+            with self._state_lock:
+                self.stats['gateway_calls'] += 1
             break
 
-        assert my_event is not None
+        assert my_entry is not None
         assert self.config is not None
         started = self._monotonic()
+        decided_row: dict[str, Any] | None = None
         try:
             try:
                 answers, raw_usage = self._post_fn(
@@ -1108,7 +1237,7 @@ class DecisionPreGate:
             action = 'skip' if skip else ('shadow_noise' if is_noise else 'pass')
             with self._state_lock:
                 self.consecutive_errors = 0
-                self.cache.put(
+                decided_row = self.cache.put(
                     c_hash,
                     noul=noul,
                     noise_category=choice,
@@ -1146,9 +1275,21 @@ class DecisionPreGate:
                 content_hash=c_hash,
             )
         finally:
-            with self._state_lock:
-                self._inflight.pop(c_hash, None)
-            my_event.set()
+            end_sig = _file_stat_sig(self.cache.path) if (scope_key[0] == 'path' and self.cache.path is not None) else None
+            with _SINGLEFLIGHT_LOCK:
+                if decided_row is not None and scope_key[0] == 'path' and end_sig != (-1, -1, -1):
+                    existing_shared = _SHARED_PATH_CACHE.get(scope_key[1])
+                    if existing_shared is not None and existing_shared[0] == end_sig:
+                        shared_entries = existing_shared[1]
+                    else:
+                        shared_entries = {}
+                    shared_entries[c_hash] = dict(decided_row)
+                    if len(shared_entries) > MAX_CACHE_ENTRIES:
+                        oldest_key = next(iter(shared_entries))
+                        shared_entries.pop(oldest_key, None)
+                    _SHARED_PATH_CACHE[scope_key[1]] = (end_sig, shared_entries)
+                _INFLIGHT_MAP.pop(sf_key, None)
+            my_entry.event.set()
 
     def save(self) -> None:
         self.cache.save()

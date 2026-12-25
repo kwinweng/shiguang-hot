@@ -1763,3 +1763,244 @@ def test_b8_float_precision_url_dedupe_and_singleflight_concurrency(tmp_path):
         r1, r2 = f1.result(timeout=5.0), f2.result(timeout=5.0)
     assert r1.skip is False and r2.skip is False
     assert gate_par.stats['gateway_calls'] == 2
+
+
+def test_b3_bearer_in_long_id_and_source_id_under_401_does_not_abort_batch(tmp_path, caplog):
+    token = 'gw-bearer-b3-r2-secret-778899'
+    token_prefix = 'gw-bearer-b3'
+    log_file = tmp_path / 'b3-r2.jsonl'
+    caplog.set_level(logging.INFO, logger='rebang.translate.pregate')
+
+    def resp_401(_n):
+        return (
+            f'HTTP/1.1 401 Unauthorized Bearer {token}\r\n'
+            f'Content-Length: 0\r\nConnection: close\r\n\r\n'
+        ).encode('ascii')
+
+    with _RawTcpServer(resp_401) as srv:
+        gate = pg.DecisionPreGate.from_env(
+            {
+                'REBANG_DECISION_PREGATE_MODE': 'enforce',
+                'REBANG_AI_GATEWAY_URL': srv.base_url,
+                'REBANG_AI_GATEWAY_TOKEN': token,
+            },
+            cache_path=tmp_path / 'b3-r2-cache.json',
+            log_path=log_file,
+            allow_loopback=True,
+        )
+        tr = Translator(engine='cache', cache=Cache(tmp_path / 'tr' / 'cache.json'))
+        hostile_item = _news_item(
+            item_id=('x' * 110) + ' Bearer ' + token,
+            source_id=('x' * 45) + ' Bearer ' + token,
+            title='First hostile bearer metadata article',
+            url='https://example.org/b3-hostile',
+        )
+        normal_item = _news_item(
+            item_id='mit-news-ai:b3-normal-2',
+            title='Second normal article in same batch',
+            url='https://example.org/b3-normal',
+        )
+        # Must NOT raise JSONDecodeError or abort the batch.
+        ingest_core.apply_translation(
+            [hostile_item, normal_item],
+            (tr.translate_detailed, tr.engine, tr.save),
+            cache=tmp_path / 'tr',
+            pregate=gate,
+        )
+
+    pending_srcs = {rec['src'] for rec in tr.cache.pending.values()}
+    assert hostile_item['title'] in pending_srcs
+    assert normal_item['title'] in pending_srcs
+    assert len(gate.events) == 2
+
+    jsonl_lines = [ln for ln in log_file.read_text(encoding='utf-8').splitlines() if ln.strip()]
+    assert len(jsonl_lines) == 2
+    parsed_lines = [json.loads(ln) for ln in jsonl_lines]
+    assert parsed_lines[0]['http_status'] == 401
+    assert parsed_lines[1]['http_status'] == 401
+
+    events_json = json.dumps(gate.events, ensure_ascii=False)
+    for sink in (events_json, caplog.text, '\n'.join(jsonl_lines)):
+        assert token not in sink
+        assert token_prefix not in sink
+
+
+def test_b4_case_alias_pending_json_direct_init_and_self_loop_symlink(tmp_path):
+    pending_file = tmp_path / 'pending.json'
+    pending_bytes = b'{"schema":"rebang.translate-pending/1","pending":{"k":{"src":"keep","src_lang":"en"}}}\n'
+    pending_file.write_bytes(pending_bytes)
+    pending_upper = tmp_path / 'PENDING.JSON'
+
+    def ok_post(_cfg, *, input_text, questions, timeout):
+        return (
+            _decision_response(0.10, 'ad_promo')['answers'],
+            {'total_tokens': 300, 'total_input_tokens': 300, 'total_output_tokens': 0},
+        )
+
+    cfg = gw.GatewayConfig(url='https://ai-gw.kwinweng.com/v1/decisions', token='gw-b4-r2', model='decision-2')
+
+    # 1) Case-insensitive PENDING.JSON alias rejected for both cache and log (direct & from_env).
+    with pytest.raises(ValueError, match='forbidden_path'):
+        pg.DecisionPreGateCache(pending_upper)
+
+    gate_env_upper = pg.DecisionPreGate.from_env(
+        {
+            'REBANG_DECISION_PREGATE_MODE': 'enforce',
+            'REBANG_AI_GATEWAY_URL': 'https://ai-gw.kwinweng.com',
+            'REBANG_AI_GATEWAY_TOKEN': 'gw-b4-r2',
+            'REBANG_DECISION_PREGATE_CACHE': str(pending_upper),
+            'REBANG_DECISION_PREGATE_LOG': str(pending_upper),
+        },
+        post_fn=ok_post,
+    )
+    assert gate_env_upper.cache.path is None
+    assert gate_env_upper.log_path is None
+    v_upper = gate_env_upper.evaluate(_news_item('mit-news-ai:b4-u', title='Case alias test', url='https://example.org/b4u'))
+    gate_env_upper.save()
+    assert v_upper.skip is True
+    assert pending_file.read_bytes() == pending_bytes
+
+    # 2) Direct DecisionPreGate(log_path=pending.json / PENDING.JSON) must also refuse & preserve bytes.
+    for target_log in (pending_file, pending_upper):
+        gate_direct = pg.DecisionPreGate(
+            mode='enforce',
+            config=cfg,
+            cache=pg.DecisionPreGateCache(None),
+            log_path=target_log,
+            post_fn=ok_post,
+        )
+        assert gate_direct.log_path is None
+        gate_direct.evaluate(_news_item('mit-news-ai:b4-d', title='Direct init log test', url='https://example.org/b4d'))
+    assert pending_file.read_bytes() == pending_bytes
+
+    # 3) Self-referential symlink loop must NOT raise RuntimeError; degrades safely with 0 writes.
+    self_loop = tmp_path / 'self-loop.json'
+    os.symlink(self_loop, self_loop)
+
+    loop_cache = pg.DecisionPreGateCache(self_loop)
+    assert loop_cache.path is None
+
+    gate_loop_env = pg.DecisionPreGate.from_env(
+        {
+            'REBANG_DECISION_PREGATE_MODE': 'enforce',
+            'REBANG_AI_GATEWAY_URL': 'https://ai-gw.kwinweng.com',
+            'REBANG_AI_GATEWAY_TOKEN': 'gw-b4-r2',
+            'REBANG_DECISION_PREGATE_CACHE': str(self_loop),
+            'REBANG_DECISION_PREGATE_LOG': str(self_loop),
+        },
+        post_fn=ok_post,
+    )
+    assert gate_loop_env.cache.path is None
+    assert gate_loop_env.log_path is None
+    v_loop = gate_loop_env.evaluate(_news_item('mit-news-ai:b4-l', title='Self loop test', url='https://example.org/b4l'))
+    gate_loop_env.save()
+    assert v_loop.skip is True
+
+    gate_loop_direct = pg.DecisionPreGate(
+        mode='enforce',
+        config=cfg,
+        cache=loop_cache,
+        log_path=self_loop,
+        post_fn=ok_post,
+    )
+    assert gate_loop_direct.log_path is None
+    assert self_loop.is_symlink()
+
+
+def test_b8_cross_instance_same_path_singleflight_and_eight_way_distinct_parallelism(tmp_path):
+    shared_cache = tmp_path / 'shared-8-instances.json'
+    cfg = gw.GatewayConfig(url='https://ai-gw.kwinweng.com/v1/decisions', token='gw-b8-r2', model='decision-2')
+
+    upstream_calls: list[str] = []
+    calls_lock = threading.Lock()
+
+    def counted_post(_cfg, *, input_text, questions, timeout):
+        with calls_lock:
+            upstream_calls.append(input_text)
+        # Small pause ensures waiters overlap in-flight while never blocking distinct keys.
+        threading.Event().wait(0.03)
+        return (
+            _decision_response(0.11, 'ad_promo')['answers'],
+            {'total_tokens': 310, 'total_input_tokens': 310, 'total_output_tokens': 0},
+        )
+
+    # Pre-construct 8 independent DecisionPreGate instances pointing to the SAME empty cache path.
+    gates = [
+        pg.DecisionPreGate(
+            mode='enforce',
+            config=cfg,
+            cache=pg.DecisionPreGateCache(shared_cache),
+            post_fn=counted_post,
+        )
+        for _ in range(8)
+    ]
+
+    # Round 1 & Round 2: 8 threads simultaneously evaluate the same article (different temp IDs).
+    for round_idx in (1, 2):
+        start_barrier = threading.Barrier(8, timeout=5.0)
+        url = f'https://example.org/shared-round-{round_idx}'
+        title = f'Shared concurrent promo round {round_idx}'
+
+        def _worker(
+            idx: int,
+            *,
+            r_idx: int = round_idx,
+            r_title: str = title,
+            r_url: str = url,
+            barrier: threading.Barrier = start_barrier,
+        ):
+            item = _news_item(f'mit-news-ai:r{r_idx}-tmp-{idx}', title=r_title, url=r_url)
+            barrier.wait()
+            return gates[idx].evaluate(item)
+
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            futs = [pool.submit(_worker, i) for i in range(8)]
+            verdicts = [f.result(timeout=5.0) for f in futs]
+
+        assert len(upstream_calls) == round_idx
+        assert all(v.skip is True and v.noise_category == 'ad_promo' for v in verdicts)
+        assert sum(1 for v in verdicts if v.cache_hit) == 7
+        assert sum(1 for v in verdicts if not v.cache_hit) == 1
+
+    # 8 distinct articles across 8 independent instances on the SAME cache path: peak concurrency == 8.
+    active = 0
+    peak = 0
+    peak_lock = threading.Lock()
+    distinct_barrier = threading.Barrier(8, timeout=5.0)
+
+    def eight_way_post(_cfg, *, input_text, questions, timeout):
+        nonlocal active, peak
+        with peak_lock:
+            active += 1
+            peak = max(peak, active)
+        try:
+            distinct_barrier.wait()  # Proves all 8 distinct keys run in parallel simultaneously!
+            return (
+                _decision_response(0.95, 'substantive')['answers'],
+                {'total_tokens': 320, 'total_input_tokens': 320, 'total_output_tokens': 0},
+            )
+        finally:
+            with peak_lock:
+                active -= 1
+
+    distinct_gates = [
+        pg.DecisionPreGate(
+            mode='enforce',
+            config=cfg,
+            cache=pg.DecisionPreGateCache(shared_cache),
+            post_fn=eight_way_post,
+        )
+        for _ in range(8)
+    ]
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        futs = [
+            pool.submit(
+                distinct_gates[i].evaluate,
+                _news_item(f'mit-news-ai:dist-{i}', title=f'Distinct concurrent article {i}', url=f'https://example.org/dist-{i}'),
+            )
+            for i in range(8)
+        ]
+        distinct_verdicts = [f.result(timeout=5.0) for f in futs]
+
+    assert peak == 8
+    assert all(v.skip is False and v.cache_hit is False for v in distinct_verdicts)
