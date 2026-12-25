@@ -1,9 +1,11 @@
 """Offline r3 acceptance: identity, publication order, public boundaries and archive reuse."""
 import hashlib
 import json
+import os
+import subprocess
 import tempfile
 import unittest
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -209,6 +211,84 @@ class ArchiveTests(unittest.TestCase):
                 self.assertEqual(changed, {'2026-10-22'})
                 for name, sha in before.items():
                     self.assertEqual(hashlib.sha256((out/'archive/data'/name).read_bytes()).hexdigest(), sha)
+
+    def test_retired_source_today_archive_preserved_without_date_regression(self):
+        now = datetime.now(timezone.utc).astimezone(BEIJING)
+        today = now.date().isoformat()
+        yesterday = (now.date() - timedelta(days=1)).isoformat()
+        tomorrow = (now.date() + timedelta(days=1)).isoformat()
+        retired_sid = 'FinanceNewsDaily'
+        active_sid = 'CE_Observe'
+        self.assertIn(retired_sid, history.RETIRED)
+        news_sync = Path(__file__).resolve().parents[1] / 'deploy/news-sync.sh'
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            baseline = root / 'baseline'
+            candidate = root / 'candidate'
+            work = root / 'work'
+            for directory in (baseline / 'archive/data', baseline / 'data', candidate, work):
+                directory.mkdir(parents=True)
+
+            # Baseline had today's archive populated solely by the source that is now retired.
+            baseline_item = dict(uid='retired-today-1', source=retired_sid, day=today,
+                                 html=f'<article data-source="{retired_sid}">Retired morning post</article>')
+            baseline_today_raw = json.dumps(dict(schema=3, scope='public', day=today, items=[baseline_item])).encode()
+            (baseline / f'archive/data/{today}.json').write_bytes(baseline_today_raw)
+            (baseline / f'archive/{today}.html').write_text(
+                f'<body data-bookmark-scope="public"><div id="news-fallback">{baseline_item["html"]}</div></body>')
+            (baseline / 'archive/manifest.json').write_text(json.dumps(dict(
+                schema=3, scope='public',
+                days={today: dict(version=hashlib.sha256(baseline_today_raw).hexdigest())},
+            )))
+            (baseline / 'index.html').write_text('<body data-bookmark-scope="public">baseline</body>')
+            (baseline / 'data/live.json').write_text(json.dumps(dict(
+                updated=now.isoformat(), sample=False, messages=[dict(id='active-yday', source=active_sid)],
+            )))
+
+            # New build: active source has only yesterday's post (zero new posts today);
+            # retired source has an already-ingested post today (plus a future-dated row that must stay excluded).
+            rows = [
+                dict(ch=active_sid, id=1, title='Active yesterday post', body='yesterday body', images=[],
+                     ts=f'{yesterday}T23:00:00+08:00', day=yesterday, cat='科技'),
+                dict(ch=retired_sid, id=2, title='Retired morning post', body='stored before retirement', images=[],
+                     ts=f'{today}T00:05:00+08:00', day=today, cat='财经'),
+                dict(ch=retired_sid, id=3, title='Retired future post', body='must not leak', images=[],
+                     ts=f'{tomorrow}T00:05:00+08:00', day=tomorrow, cat='财经'),
+            ]
+            with patch.object(pages, 'ROOT', root), patch.object(pages, 'load_issues', return_value=[]), \
+                 patch.object(pages, 'private_mode', return_value=False):
+                cfg = pages.write_pages(rows, [], now, candidate, publish_assets(candidate, True))
+            verify_public(candidate, cfg)
+
+            today_payload = json.loads((candidate / f'archive/data/{today}.json').read_text())
+            self.assertEqual([r['source'] for r in today_payload['items']], [retired_sid])
+            self.assertIn('Retired morning post', (candidate / f'archive/{today}.html').read_text())
+            manifest = json.loads((candidate / 'archive/manifest.json').read_text())
+            self.assertIn(today, manifest['days'])
+            self.assertNotIn(tomorrow, manifest['days'])
+            self.assertFalse((candidate / f'archive/data/{tomorrow}.json').exists())
+
+            # Retired source must remain excluded from live/active surfaces and per-source pages.
+            self.assertFalse((candidate / retired_sid).exists())
+            for rel in ('data/live.json', 'data/sources.json', 'index.html', 'columns.html', 'hot.html'):
+                self.assertNotIn(retired_sid, (candidate / rel).read_text())
+
+            # Pad static assets so deploy/news-sync.sh's >=100 file count guard is satisfied.
+            for tree in (baseline, candidate):
+                for number in range(100):
+                    (tree / f'asset-pad-{number}.css').write_text('/* pad */')
+
+            env = {'PATH': os.environ['PATH'], 'HOME': str(root), 'TMPDIR': str(work)}
+            result = subprocess.run(
+                ['bash', str(news_sync), '--source', str(candidate), '--target', str(baseline),
+                 '--dry-run', '--work-dir', str(work)],
+                capture_output=True, text=True, timeout=30, env=env,
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn(f'current_content_day={today} candidate_content_day={today}', result.stdout)
+            self.assertIn('validation=passed', result.stdout)
+            self.assertIn('dry_run=true target_unchanged=true', result.stdout)
 
 
 if __name__ == '__main__':

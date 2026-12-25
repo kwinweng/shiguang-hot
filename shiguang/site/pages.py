@@ -117,7 +117,7 @@ class Content:
                      for e in entries if e['source'] in self.sources]
         self.stream = self.telegram + self.feed
         self.retired = [from_telegram(r, history.RETIRED[r['ch']], not private)
-                        for r in rows if r['ch'] in history.RETIRED and r['day'] < self.today]
+                        for r in rows if r['ch'] in history.RETIRED and r['day'] <= self.today]
         # Inbox issues, newest first; images are recompressed into <id>/img/.
         self.issues = {}
         sample = os.getenv('SAMPLE_DATA') == '1' or bool(rows) and all(r['title'].startswith('[示例]') for r in rows)
@@ -259,7 +259,7 @@ def write_pages(rows, hot, now, out, assets, entries=(), inbox_only=False):
         archive_site = replace(site, sources={**site.sources, **history.RETIRED})
         archive_writer = Writer(archive_site, out)
         for day in changed | {c.today}:
-            news_day_page(w if day == c.today else archive_writer, c, day, news_days.get(day, []))
+            news_day_page(archive_writer, c, day, news_days.get(day, []))
         hot_page(w, c)
         columns_page(w, c)
         tag_pages(w, c)
