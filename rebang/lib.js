@@ -596,14 +596,18 @@
       : '';
     return `<button type="button" class="sg-brief" id="sgBriefBlock" data-sg-brief-open aria-label="阅读每日简报"><div class="sg-brief-k">简报<span>${esc(kMeta)}</span></div><h3 class="sg-brief-lead">${esc(lead)}</h3>${grid}</button>`;
   }
-  function financeTableHTML(table, index) {
-    if (!table) return '';
+  function isValidFinanceTable(table) {
+    if (!table || typeof table !== 'object') return false;
     const {caption, columns, rows, note} = table;
-    if (typeof caption !== 'string' || typeof note !== 'string' ||
-        !Array.isArray(columns) || columns.length < 2 || !columns.every(t => typeof t === 'string') ||
-        !Array.isArray(rows) || !rows.length || !rows.every(row =>
-          Array.isArray(row) && row.length === columns.length && row.every(cell =>
-            cell && typeof cell.text === 'string' && typeof cell.header === 'boolean'))) return '';
+    return typeof caption === 'string' && typeof note === 'string'
+      && Array.isArray(columns) && columns.length >= 2 && columns.every(t => typeof t === 'string')
+      && Array.isArray(rows) && rows.length > 0 && rows.every(row =>
+        Array.isArray(row) && row.length === columns.length && row.every(cell =>
+          cell && typeof cell.text === 'string' && typeof cell.header === 'boolean'));
+  }
+  function financeTableHTML(table, index) {
+    if (!isValidFinanceTable(table)) return '';
+    const {caption, columns, rows, note} = table;
     const id = `b-table-${index}`;
     const captionHTML = caption ? `<caption>${esc(caption)}</caption>` : '';
     const heads = columns.map((text, col) => `<th id="${id}-c${col}" scope="col">${esc(text)}</th>`).join('');
@@ -676,6 +680,33 @@
     }
     if (vlen <= 18 && !/[。！？.!?，,]/.test(trimmed) && REPORTER_TITLE_RE.test(trimmed)) return true;
     return false;
+  }
+
+  /** 在展示层清洗/去重前为原始正文块标注文本槽号（与后端 _block_texts 1:1 对齐：列表按项计数，图/分隔线/财经表不占槽）。 */
+  function annotateBlockTextSlots(blocks, {financeTables = false} = {}) {
+    if (!Array.isArray(blocks) || !blocks.length) return [];
+    const out = [];
+    let cursor = 0;
+    for (const b of blocks) {
+      if (!b || typeof b !== 'object') continue;
+      if (b.type === 'p' || b.type === 'h' || b.type === 'quote') {
+        out.push({...b, _origSlot: cursor});
+        cursor += 1;
+      } else if (b.type === 'pre') {
+        if (financeTables && isValidFinanceTable(b.table)) {
+          out.push({...b});
+        } else {
+          out.push({...b, _origSlot: cursor});
+          cursor += 1;
+        }
+      } else if ((b.type === 'ul' || b.type === 'ol') && Array.isArray(b.items)) {
+        out.push({...b, _origSlot: cursor, _origSlotCount: b.items.length});
+        cursor += b.items.length;
+      } else {
+        out.push({...b});
+      }
+    }
+    return out;
   }
 
   function prepareDisplayBlocks(blocks, {title = '', summary = ''} = {}) {
@@ -832,9 +863,10 @@
   function preBlockHTML(b) {
     const lang = normalizeCodeLang(b && b.lang);
     const codeText = typeof (b && b.text) === 'string' ? b.text : '';
+    const slotAttr = Number.isInteger(b && b._origSlot) && b._origSlot >= 0 ? ` data-orig-slot="${b._origSlot}"` : '';
     const langTag = lang ? `<span class="b-code-lang" data-code-lang="${esc(lang)}">${esc(lang)}</span>` : '';
     const aria = lang ? `复制 ${lang} 代码` : '复制代码';
-    return `<div class="b-code" data-code-block><div class="b-code-head">${langTag}<button type="button" class="b-code-copy" data-copy-code aria-label="${esc(aria)}">${icon('copy')}<span>复制</span></button></div><pre class="b-pre"${lang ? ` data-lang="${esc(lang)}"` : ''}><code>${esc(codeText)}</code></pre></div>`;
+    return `<div class="b-code" data-code-block${slotAttr}><div class="b-code-head">${langTag}<button type="button" class="b-code-copy" data-copy-code aria-label="${esc(aria)}">${icon('copy')}<span>复制</span></button></div><pre class="b-pre"${lang ? ` data-lang="${esc(lang)}"` : ''}><code>${esc(codeText)}</code></pre></div>`;
   }
 
   /** 正文块（公众号/博客）：严格按原文顺序；没存下的公众号图如实说，不顶替 */
@@ -842,22 +874,27 @@
     const txt = links ? linkify : esc;
     return (blocks || []).map((b, index) => {
       if (!b) return '';
+      const hasSlot = Number.isInteger(b._origSlot) && b._origSlot >= 0;
+      const slotAttr = hasSlot ? ` data-orig-slot="${b._origSlot}"` : '';
       if (b.type === 'p') {
-        if (b._role === 'caption') return `<p class="b-caption">${txt(b.text)}</p>`;
-        if (b._role === 'meta') return `<p class="b-meta-line">${txt(b.text)}</p>`;
-        return `<p class="b-p">${txt(b.text)}</p>`;
+        if (b._role === 'caption') return `<p class="b-caption"${slotAttr}>${txt(b.text)}</p>`;
+        if (b._role === 'meta') return `<p class="b-meta-line"${slotAttr}>${txt(b.text)}</p>`;
+        return `<p class="b-p"${slotAttr}>${txt(b.text)}</p>`;
       }
       if (b.type === 'h') {
         const level = Number.isInteger(b.level) && b.level >= 1 && b.level <= 6 ? b.level : 2;
+        if (hasSlot) return `<h${level} class="b-h l${level}" data-orig-slot="${b._origSlot}">${esc(b.text)}</h${level}>`;
         return `<h${level} class="b-h l${level}">${esc(b.text)}</h${level}>`;
       }
-      if (b.type === 'quote') return `<blockquote class="b-q">${txt(b.text)}</blockquote>`;
+      if (b.type === 'quote') return `<blockquote class="b-q"${slotAttr}>${txt(b.text)}</blockquote>`;
       if (b.type === 'pre') {
         const table = financeTables ? financeTableHTML(b.table, index) : '';
         return table || preBlockHTML(b);
       }
       if (b.type === 'hr') return '<hr class="b-hr">';
-      if (b.type === 'ul' || b.type === 'ol') return `<${b.type} class="b-list">${(b.items || []).map(t => `<li>${txt(t)}</li>`).join('')}</${b.type}>`;
+      if (b.type === 'ul' || b.type === 'ol') {
+        return `<${b.type} class="b-list">${(b.items || []).map((t, j) => `<li${hasSlot ? ` data-orig-slot="${b._origSlot + j}"` : ''}>${txt(t)}</li>`).join('')}</${b.type}>`;
+      }
       if (b.type === 'topics' && Array.isArray(b.items) && b.items.length) {
         return `<div class="b-topics" aria-label="相关话题"><span class="b-topics-lbl">${esc(b.label || '相关话题')}</span>${b.items.map(t => `<span class="b-topic-chip">${esc(t)}</span>`).join('')}</div>`;
       }
@@ -2027,8 +2064,9 @@
     const b = item.blogger || {};
     const telegram = b.platform === 'telegram';
     const d = display(item);
-    let blocks = (articleBlocks(item, d) || []).filter(Boolean);
-    const bareFwd = !blocks.length && (telegram ? isBareForward(item) : isBloggerForward(b));
+    const rawBlocks = (articleBlocks(item, d) || []).filter(Boolean);
+    const bareFwd = !rawBlocks.length && (telegram ? isBareForward(item) : isBloggerForward(b));
+    let blocks = rawBlocks.length ? annotateBlockTextSlots(rawBlocks) : [];
     if (d.title && blocks.length && ['p', 'h'].includes(blocks[0].type) && norm(blocks[0].text) === norm(d.title)) blocks = blocks.slice(1);
     const displayBlocks = blocks.length ? prepareDisplayBlocks(blocks, {title: d.title, summary: d.summary}) : [];
     const blocksMarkup = displayBlocks.length ? blocksHTML(displayBlocks, true) : '';
@@ -2946,7 +2984,8 @@
     if (item.preview_policy || item.subscription_preview) return true;
     if (item.kind === 'post') {
       const plat = item.blogger && typeof item.blogger === 'object' ? item.blogger.platform : '';
-      if (plat === 'blog' || plat === 'youtube') return true;
+      if (plat === 'youtube') return true;
+      if (plat === 'blog') return item.orig_eligible !== true || isPreviewOnlyPost(item);
     }
     return false;
   }
@@ -3011,19 +3050,22 @@
       for (const b of pubBlocks) {
         if (!b || typeof b !== 'object') continue;
         if (b.type === 'p' || b.type === 'quote' || b.type === 'pre') {
-          const text = payload.texts[cursor++];
+          const slot = cursor++;
+          const text = payload.texts[slot];
           if (text.trim()) hasNonEmptyText = true;
-          origBlocks.push({type: b.type, text});
+          origBlocks.push({type: b.type, text, slot});
         } else if (b.type === 'h') {
-          const text = payload.texts[cursor++];
+          const slot = cursor++;
+          const text = payload.texts[slot];
           if (text.trim()) hasNonEmptyText = true;
           const level = Number.isInteger(b.level) && b.level >= 1 && b.level <= 6 ? b.level : 2;
-          origBlocks.push({type: 'h', level, text});
+          origBlocks.push({type: 'h', level, text, slot});
         } else if ((b.type === 'ul' || b.type === 'ol') && Array.isArray(b.items)) {
+          const slot = cursor;
           const items = payload.texts.slice(cursor, cursor + b.items.length);
           cursor += b.items.length;
           if (items.some(t => t.trim())) hasNonEmptyText = true;
-          if (items.length) origBlocks.push({type: b.type, items});
+          if (items.length) origBlocks.push({type: b.type, items, slot});
         } else if (b.type === 'hr') {
           origBlocks.push({type: 'hr'});
         }
@@ -3049,6 +3091,45 @@
       return {ok: true, mode: 'meta-only', title, summary, note: '仅含原文标题/摘要'};
     }
     return {ok: false, reason: 'empty'};
+  }
+  /** 定位当前视口首个可见文本槽（供切「看原文」时精确对齐对应英文段落，绝不猜配）。 */
+  function findFirstVisibleSlotAnchor(entries, bodyTop, {minVisiblePx = 1} = {}) {
+    if (!Array.isArray(entries) || !entries.length) return null;
+    const topEdge = Number(bodyTop) || 0;
+    const minVis = Math.max(0, Number(minVisiblePx) || 0);
+    for (const item of entries) {
+      if (!item || typeof item !== 'object') continue;
+      const slot = item.slot;
+      if (!Number.isInteger(slot) || slot < 0) continue;
+      const top = Number(item.top);
+      const bottom = Number(item.bottom);
+      const height = item.height !== undefined ? Number(item.height) : (bottom - top);
+      if (!Number.isFinite(top) || !Number.isFinite(bottom)) continue;
+      if (height <= 0 && bottom <= top) continue;
+      if (bottom > topEdge + minVis) {
+        return {slot, offsetPx: clampReadPosOffset(top - topEdge)};
+      }
+    }
+    return null;
+  }
+  /** 计算原文对应槽块的目标 scrollTop，钳位在 [0, maxScroll]，若当前段已被滚掉半截则对齐到该原文段段首。 */
+  function calcOrigSlotScrollTop({scrollTop = 0, bodyTop = 0, bodyHeight = 0, targetTop = 0, maxScroll = Infinity, offsetPx = 0} = {}) {
+    const sTop = Number(scrollTop);
+    const bTop = Number(bodyTop);
+    const tTop = Number(targetTop);
+    const bH = Number(bodyHeight);
+    const off = Number(offsetPx);
+    if (!Number.isFinite(sTop) || !Number.isFinite(bTop) || !Number.isFinite(tTop)) return null;
+    const safeOff = Number.isFinite(off) ? off : 0;
+    let desiredOffset = safeOff;
+    if (safeOff < 0) {
+      desiredOffset = 12;
+    } else if (Number.isFinite(bH) && bH > 0) {
+      desiredOffset = Math.min(safeOff, Math.max(12, Math.floor(bH * 0.45)));
+    }
+    const raw = Math.round(sTop + (tTop - bTop) - desiredOffset);
+    const hi = Number.isFinite(maxScroll) ? Math.max(0, Math.round(maxScroll)) : Infinity;
+    return Math.max(0, Math.min(hi, raw));
   }
   function serializeBlocksPlain(blocks) {
     if (!Array.isArray(blocks) || !blocks.length) return '';
@@ -3554,6 +3635,58 @@
       : `已加载的精读 ${stats.total} 篇已全部读完`;
     return `<div class="bl-queue-bar" id="blQueueBar" data-queue-bar><div class="bl-q-top"><strong class="bl-q-lbl">${esc(label)}</strong><span class="bl-q-meta">已读 ${stats.readCount} / ${stats.total}</span></div><div class="bl-q-track" aria-hidden="true"><span class="bl-q-fill" style="width:${stats.pct}%"></span></div></div>`;
   }
+  function computeVideoWatchPct(currentTime, duration, {ended = false} = {}) {
+    const dur = Number(duration);
+    if (!Number.isFinite(dur) || dur <= 0) return 0;
+    if (ended) return 100;
+    const cur = Number(currentTime);
+    if (!Number.isFinite(cur) || cur <= 0) return 0;
+    const pct = Math.round((cur / dur) * 100);
+    if (!Number.isFinite(pct) || pct <= 0) return 0;
+    return Math.min(99, pct);
+  }
+  function resolveVideoWatchState(entryOrOpts) {
+    if (!entryOrOpts || typeof entryOrOpts !== 'object') {
+      return {opened: false, showBar: false, pct: 0, state: ''};
+    }
+    if ('status' in entryOrOpts) {
+      if (entryOrOpts.status === 'progress') {
+        const pct = Number(entryOrOpts.pct);
+        if (Number.isFinite(pct) && pct > 0) {
+          return {opened: true, showBar: true, pct: Math.max(1, Math.min(100, Math.round(pct))), state: 'progress'};
+        }
+        return {opened: false, showBar: false, pct: 0, state: ''};
+      }
+      if (entryOrOpts.status === 'opened' || entryOrOpts.status === 'legacy') {
+        return {opened: true, showBar: false, pct: 0, state: 'opened'};
+      }
+      return {opened: false, showBar: false, pct: 0, state: ''};
+    }
+    const rawPct = Number(entryOrOpts.watchPct);
+    if (Number.isFinite(rawPct) && rawPct > 0) {
+      return {opened: true, showBar: true, pct: Math.max(1, Math.min(100, Math.round(rawPct))), state: 'progress'};
+    }
+    if (entryOrOpts.opened === true || entryOrOpts.watched === true) {
+      return {opened: true, showBar: false, pct: 0, state: 'opened'};
+    }
+    return {opened: false, showBar: false, pct: 0, state: ''};
+  }
+  function persistVideoWatchMap(map, st) {
+    const keys = Object.keys(map);
+    if (keys.length > VIDEO_WATCH_MAX) {
+      keys.sort((a, b) => (map[a].ts || 0) - (map[b].ts || 0));
+      for (const k of keys.slice(0, keys.length - VIDEO_WATCH_MAX)) delete map[k];
+    }
+    const raw = {};
+    for (const [k, v] of Object.entries(map)) {
+      if (!v || typeof v !== 'object') continue;
+      if (v.status === 'progress') raw[k] = {pct: v.pct, status: 'progress', ts: v.ts};
+      else if (v.status === 'opened') raw[k] = {status: 'opened', ts: v.ts};
+      else if (v.status === 'legacy') raw[k] = {pct: v.pct, ts: v.ts};
+    }
+    try { st.setItem(VIDEO_WATCH_KEY, JSON.stringify(raw)); } catch { /* 隐私模式兜底 */ }
+    return map;
+  }
   function loadVideoWatchMap(storage) {
     const st = storage || (typeof localStorage !== 'undefined' ? localStorage : null);
     if (!st) return {};
@@ -3564,28 +3697,49 @@
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
       const out = {};
       for (const [k, v] of Object.entries(parsed)) {
-        if (!k || !v || typeof v !== 'object') continue;
-        const pct = Math.max(0, Math.min(100, Math.round(Number(v.pct) || 0)));
-        if (pct > 0) out[k] = {pct, ts: Number(v.ts) || 0};
+        if (!k || !v || typeof v !== 'object' || Array.isArray(v)) continue;
+        const ts = Number.isFinite(Number(v.ts)) ? Number(v.ts) : 0;
+        if (v.status === 'progress') {
+          const num = Number(v.pct);
+          if (Number.isFinite(num) && num > 0) {
+            out[k] = {pct: Math.max(1, Math.min(100, Math.round(num))), status: 'progress', ts};
+          }
+        } else if (v.status === 'opened' || v.opened === true) {
+          out[k] = {pct: 0, status: 'opened', ts};
+        } else {
+          const num = Number(v.pct);
+          if (Number.isFinite(num) && num > 0) {
+            out[k] = {pct: Math.max(1, Math.min(100, Math.round(num))), status: 'legacy', ts};
+          }
+        }
       }
       return out;
     } catch { return {}; }
   }
-  function saveVideoWatchProgress(id, pct = 100, storage) {
+  function saveVideoOpened(id, storage) {
     const st = storage || (typeof localStorage !== 'undefined' ? localStorage : null);
     if (!st || typeof id !== 'string' || !id.trim()) return {};
+    const key = id.trim();
     const map = loadVideoWatchMap(st);
-    const val = Math.max(1, Math.min(100, Math.round(Number(pct) || 100)));
-    map[id.trim()] = {pct: val, ts: Date.now()};
-    const keys = Object.keys(map);
-    if (keys.length > VIDEO_WATCH_MAX) {
-      keys.sort((a, b) => (map[a].ts || 0) - (map[b].ts || 0));
-      for (const k of keys.slice(0, keys.length - VIDEO_WATCH_MAX)) delete map[k];
-    }
-    try { st.setItem(VIDEO_WATCH_KEY, JSON.stringify(map)); } catch { /* 隐私模式兜底 */ }
-    return map;
+    const prev = map[key];
+    if (prev && prev.status === 'progress' && prev.pct > 0) return map;
+    map[key] = {pct: 0, status: 'opened', ts: Date.now()};
+    return persistVideoWatchMap(map, st);
   }
-  /** 看片双列/四列/桌面宽网格视频格 HTML：16:9 缩略图 + 右下角 duration_ms + 观看进度红条 + 加载失败诚实降级格 */
+  function saveVideoWatchProgress(id, pct, storage) {
+    const st = storage || (typeof localStorage !== 'undefined' ? localStorage : null);
+    if (!st || typeof id !== 'string' || !id.trim()) return {};
+    const key = id.trim();
+    const map = loadVideoWatchMap(st);
+    const num = Number(pct);
+    if (!Number.isFinite(num) || num <= 0) return map;
+    const val = Math.max(1, Math.min(100, Math.round(num)));
+    const prev = map[key];
+    const prevMeasured = prev && prev.status === 'progress' ? prev.pct : 0;
+    map[key] = {pct: Math.max(prevMeasured, val), status: 'progress', ts: Date.now()};
+    return persistVideoWatchMap(map, st);
+  }
+  /** 看片双列/四列/桌面宽网格视频格 HTML：16:9 缩略图 + 右下角 duration_ms + 实测观看进度红条 / 打开过标记 + 加载失败诚实降级格 */
   function videoGridCardHTML(item, opts = {}) {
     const b = item.blogger || {};
     const d = display(item);
@@ -3595,8 +3749,8 @@
     const dur = fmtDur(durMs);
     const thumbUrl = (primary && (primary.preview_url || (primary.type === 'image' ? primary.url : ''))) || (item.image && item.image.url) || '';
     const safeUrl = safeHttpUrl(item.url);
-    const watchPct = Math.max(0, Math.min(100, Math.round(Number(opts.watchPct) || 0)));
-    const watched = watchPct > 0;
+    const ws = resolveVideoWatchState(opts.watch !== undefined ? opts.watch : opts);
+    const watched = ws.opened;
     const name = bloggerName(item);
     const when = postTime(item.published_at, fmtWhen);
     const rawTitle = String(d.title || d.summary || d.body || NO_SUMMARY).replace(/\s+/g, ' ').trim();
@@ -3605,7 +3759,9 @@
     const mediaItem = primary && primary.url
       ? {t: primary.type === 'youtube' || primary.type === 'video' ? primary.type : 'youtube', u: primary.url, p: thumbUrl}
       : (safeUrl ? {t: 'youtube', u: safeUrl, p: thumbUrl} : null);
-    const progBar = watched ? `<div class="bl-vid-prog" data-watch-pct="${watchPct}" aria-hidden="true"><span style="width:${watchPct}%"></span></div>` : '';
+    const progBar = ws.showBar ? `<div class="bl-vid-prog" data-watch-pct="${ws.pct}" aria-hidden="true"><span style="width:${ws.pct}%"></span></div>` : '';
+    const openedBadge = ws.opened && !ws.showBar ? '<span class="bl-vid-state" data-watch-opened>打开过</span>' : '';
+    const watchStateAttr = ws.state ? ` data-watch-state="${esc(ws.state)}"` : '';
     let thumbBox;
     if (thumbUrl) {
       const mListAttr = mediaItem ? ` data-media-list="${esc(JSON.stringify([mediaItem]))}"` : '';
@@ -3619,7 +3775,7 @@
     const chEl = b.handle
       ? `<button type="button" class="bl-name bl-vid-ch"${personAttr}>${esc(name)}</button>`
       : `<span class="bl-vid-ch">${esc(name)}</span>`;
-    return `<article class="tweet brow brow-video bl-vid-tile${watched ? ' is-watched read' : ''}" data-id="${esc(item.id)}" data-card-kind="video" data-ch="${esc(platKey)}">${thumbBox}<div class="bl-vid-tile-body"><h3 class="b-title"><a href="${esc(itemHash(item.id))}" data-bl-item>${esc(title)}</a></h3><div class="bl-vid-tile-meta">${chEl}${mt}${when ? `<time datetime="${esc(item.published_at)}">${esc(when)}</time>` : ''}</div></div></article>`;
+    return `<article class="tweet brow brow-video bl-vid-tile${watched ? ' is-watched' : ''}" data-id="${esc(item.id)}" data-card-kind="video" data-ch="${esc(platKey)}"${watchStateAttr}>${thumbBox}<div class="bl-vid-tile-body"><h3 class="b-title"><a href="${esc(itemHash(item.id))}" data-bl-item>${esc(title)}</a></h3><div class="bl-vid-tile-meta">${chEl}${mt}${openedBadge}${when ? `<time datetime="${esc(item.published_at)}">${esc(when)}</time>` : ''}</div></div></article>`;
   }
 
   function createScrollMemory() {
@@ -3642,15 +3798,15 @@
 
   const Lib = {TZ, NO_SUMMARY, NO_BODY, BODY_PENDING, HOT_FAIL, esc, beijingDate, fmtTime, fmtHHMM, fmtListTime, fmtWhen, fmtFull, fmtItemWhen, fmtItemFullTime, ITEM_AVAILABILITY_COPY, itemAvailabilityState, itemAvailabilityCopy, dayLabel, fmtDay, fmtRefreshed, fmtN, display, articleBlocks, isWebNews, DEFAULT_WEB_SOURCES, setWebSources, getWebSources, setSourceGroups, sourceGroupOf, channelGroupsOf, activeChannelGroup, channelPagePath, normalizeCodeLang, preBlockHTML, thumbOk, coverOk, LEAD_MIN_SHORT_EDGE, leadImageOk, tinyImage, imageSize, rememberImageSize, sourceTone, excerpt, setSourcePlatforms, swissBriefCardHTML, LEGACY_LIGHT_THEMES,
     CHANNEL_ICONS, channelIconKey, channelIcon, PLATFORM_ICONS, platformKey, platformIcon, SHUHEI_CHARS, shuheiOk, shClass, ICON_PATHS, avatarTone,
-    tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, isBloggerForward, isRefExpandable, refCardHTML, postQuote, refsHTML, linkify, safeHttpUrl, strictHttpUrl, PREVIEW_BLOGS, isPreviewBlog, isPreviewOnlyPost, splitTitleText, stripLeadingReplyMention, guardLongPostTitle, MAX_SAFE_TITLE_CHARS, SHORT_POST_MAX_CHARS, POST_DEDUP_WINDOW_MS, isVideoPost, bloggerCardKind, isShortBloggerPost, bloggerDedupSignature, createBloggerDedupState, isDuplicateBloggerPost, dedupeBloggerPosts, formatListStat, postInlineBodyHTML, postInlineDetailHTML, forwardChainHTML, bloggerName, bloggerFaceHTML, platformStaleNote, postDetailHTML, blocksHTML, prepareDisplayBlocks, prepareDisplayParagraphs, renderDisplayParagraphs, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, BLOGGER_PLATFORM_ORDER, orderBloggerPlatforms, bloggerPlatformLabel, channelName, emptyStateHTML, endHintHTML, LIST_END, comparePosts, xCommentsHTML, hotCommentHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry, canonicalImageKey, areConsecutiveDuplicateImages, hasRedundantBbcLeadingCover, hasImageInBlocks, firstDetailImageUrl, postDetailMediaPlan, newsDetailMediaPlan, filterBlogDetailMedia, isPrefetchableImageUrl, visibleLength, TOC_MIN_CHARS, TOC_MIN_HEADINGS, buildTocEntries, calcTocScrollTop, resolveActiveTocIndex,
+    tgStatsHTML, quoteCardHTML, dupHTML, isBareForward, isBloggerForward, isRefExpandable, refCardHTML, postQuote, refsHTML, linkify, safeHttpUrl, strictHttpUrl, PREVIEW_BLOGS, isPreviewBlog, isPreviewOnlyPost, splitTitleText, stripLeadingReplyMention, guardLongPostTitle, MAX_SAFE_TITLE_CHARS, SHORT_POST_MAX_CHARS, POST_DEDUP_WINDOW_MS, isVideoPost, bloggerCardKind, isShortBloggerPost, bloggerDedupSignature, createBloggerDedupState, isDuplicateBloggerPost, dedupeBloggerPosts, formatListStat, postInlineBodyHTML, postInlineDetailHTML, forwardChainHTML, bloggerName, bloggerFaceHTML, platformStaleNote, postDetailHTML, blocksHTML, annotateBlockTextSlots, prepareDisplayBlocks, prepareDisplayParagraphs, renderDisplayParagraphs, feedRowHTML, heroHTML, bannerHTML, hotsearchHTML, hotShort, tweetCardHTML, postRowHTML, bloggerAvatar, BLOGGER_PLATFORM_ORDER, orderBloggerPlatforms, bloggerPlatformLabel, channelName, emptyStateHTML, endHintHTML, LIST_END, comparePosts, xCommentsHTML, hotCommentHTML, rowHTML, parseItemHash, itemHash, ICO, icon, mediaGrid, fmtDur, standaloneGeometry, canonicalImageKey, areConsecutiveDuplicateImages, hasRedundantBbcLeadingCover, hasImageInBlocks, firstDetailImageUrl, postDetailMediaPlan, newsDetailMediaPlan, filterBlogDetailMedia, isPrefetchableImageUrl, visibleLength, TOC_MIN_CHARS, TOC_MIN_HEADINGS, buildTocEntries, calcTocScrollTop, resolveActiveTocIndex,
     READ_POS_KEY, READ_POS_MAX_ENTRIES, READ_POS_DONE_RATIO, READ_POS_DONE_MARGIN_PX, READ_POS_TOP_THRESHOLD_PX, READ_POS_MIN_OVERFLOW_PX, READ_POS_MAX_OFFSET_ABS, evaluateReadProgress, sanitizeReadPosEntry, parseReadPosMap, serializeReadPosMap, upsertReadPos, deleteReadPos, findFirstVisibleBlockAnchor, calcRestoreScrollTop,
     RECENT_KEY, RECENT_MAX_ENTRIES, RECENT_TITLE_MAX, isValidRecentId, isRecentEligible, recentFallbackTitle, recentTitleOf, buildRecentRecord, sanitizeRecentEntry, normalizeRecentList, parseRecentList, serializeRecentList, upsertRecentList, removeRecentItem, clearRecentList, loadRecent, recordRecent, deleteRecent, clearRecent,
     BEIJING_OFFSET_MS, SEARCH_CHANNEL_SCOPES, SEARCH_PLATFORM_SCOPES, SEARCH_DATE_OPTIONS, inferPostPlatform, searchScopeOf, parseUtcMs, beijingDateKey, shiftBeijingDateKey, beijingDateRangeBounds, matchesBeijingDateRange,
     READER_PREFS_KEY, READER_THEMES, READER_FONTS, READER_LINE_HEIGHTS, READER_COL_WIDTHS, READER_FONT_SIZE_MIN, READER_FONT_SIZE_MAX, READER_CHARS_PER_MIN, DEFAULT_READER_PREFS, clampReaderFontSize, sanitizeReaderPrefs, parseReaderPrefs, loadReaderPrefs, saveReaderPrefs,
     WORKBENCH_KEY, LIST_WIDTH_MIN, LIST_WIDTH_MAX, LIST_WIDTH_DEF, clampListWidth, sanitizeWorkbenchPrefs, loadWorkbenchPrefs, saveWorkbenchPrefs,
     READ_IDS_KEY, LEGACY_READ_KEY, READ_IDS_MAX, isValidReadId, normalizeReadIds, parseReadIds, loadReadIds, saveReadIds, addReadIds, undoReadIds,
-    formatNumberComma, readingStats, originalSubtitleOf, resolveStandaloneOriginal, hasStandaloneOriginalBody, articleOriginalHTML, ORIG_REF_RE, validOrigRef, itemOrigRef, hasArticleOriginal, countBlockTextSlots, buildOrigRenderModel, formatArticlePlainText, readerGreeting, selectGuideItems, isEditableTarget, articleBelongsToStream, shouldClearDetailOnStreamSwitch, createScrollMemory,
-    BLOGGER_RHYTHMS, QUICK_PLATFORMS, READ_PLATFORMS, READ_LONG_POST_THRESHOLD, QUICK_ANCHOR_KEY, VIDEO_WATCH_KEY, formatBadgeCount, bloggerRhythmOf, defaultRhythmForPlatform, platformMatchesRhythm, isContextlessAtReply, isXReplyToOther, isPureXRetweet, isXNoisePost, beijingHourKey, prepareBloggerFeedEntries, tgDigestCardHTML, authorStreakBarHTML, loadQuickAnchor, saveQuickAnchor, formatAnchorTime, quickAnchorDividerHTML, computeReadQueueStats, readQueueBarHTML, loadVideoWatchMap, saveVideoWatchProgress, videoGridCardHTML};
+    formatNumberComma, readingStats, originalSubtitleOf, resolveStandaloneOriginal, hasStandaloneOriginalBody, articleOriginalHTML, ORIG_REF_RE, validOrigRef, itemOrigRef, hasArticleOriginal, countBlockTextSlots, buildOrigRenderModel, findFirstVisibleSlotAnchor, calcOrigSlotScrollTop, formatArticlePlainText, readerGreeting, selectGuideItems, isEditableTarget, articleBelongsToStream, shouldClearDetailOnStreamSwitch, createScrollMemory,
+    BLOGGER_RHYTHMS, QUICK_PLATFORMS, READ_PLATFORMS, READ_LONG_POST_THRESHOLD, QUICK_ANCHOR_KEY, VIDEO_WATCH_KEY, formatBadgeCount, bloggerRhythmOf, defaultRhythmForPlatform, platformMatchesRhythm, isContextlessAtReply, isXReplyToOther, isPureXRetweet, isXNoisePost, beijingHourKey, prepareBloggerFeedEntries, tgDigestCardHTML, authorStreakBarHTML, loadQuickAnchor, saveQuickAnchor, formatAnchorTime, quickAnchorDividerHTML, computeReadQueueStats, readQueueBarHTML, computeVideoWatchPct, resolveVideoWatchState, loadVideoWatchMap, saveVideoOpened, saveVideoWatchProgress, videoGridCardHTML};
   if (typeof module !== 'undefined' && module.exports) module.exports = Lib;
   else root.RebangLib = Lib;
 })(typeof window !== 'undefined' ? window : globalThis);
