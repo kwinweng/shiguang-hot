@@ -60,7 +60,8 @@ test('P1-2：灯箱支持桌面双击 2× 与滚轮缩放、单图隐藏置灰�
   assert.match(appJs, /#zoomPrev'\)\.hidden = !multi/);
   assert.match(appJs, /#zoomNext'\)\.hidden = !multi/);
   assert.match(appJs, /#zoomView'\)\.classList\.toggle\('is-single', !multi\)/);
-  assert.match(appJs, /markVideoWatched\(zoom\.itemId,/);
+  assert.match(appJs, /bindNativeVideoProgress\(v, trackId,/);
+  assert.match(appJs, /markVideoOpened\(zoom\.itemId\)/);
   assert.match(css, /\.zoom-view\.is-single \.zoom-bar\{justify-content:center\}/);
   assert.match(css, /\.zoom-bar button\[hidden\]\{display:none\}/);
   assert.match(css, /\.zoom-view\.is-zoomed \.zoom-stage img\{cursor:zoom-out\}/);

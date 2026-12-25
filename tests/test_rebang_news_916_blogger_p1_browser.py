@@ -322,14 +322,24 @@ class News916BloggerP1BrowserTests(unittest.TestCase):
         page.keyboard.press('Escape')
         page.wait_for_selector('#zoomView.on', state='detached')
 
-        # P1-2：快刷灯箱播放视频同步写入 blVideoWatch
+        # P1-2：快刷灯箱播放视频在有效时长与真实播放推进时同步写入实测进度 blVideoWatch
         vid_card = page.locator('#blRows article[data-id="x-vid:p1-v1"]')
         vid_card.locator('.media-grid .cell.is-vid').first.click()
         page.wait_for_selector('#zoomView.on video')
-        page.evaluate("() => { document.querySelector('#zoomStage video').dispatchEvent(new Event('play')); }")
-        watch_map = page.evaluate("() => JSON.parse(localStorage.getItem('sg_video_watch_v1') || '{}')")
+        watch_map = page.evaluate('''() => {
+            const v = document.querySelector('#zoomStage video');
+            let dur = 100, cur = 0, paused = false;
+            Object.defineProperty(v, 'duration', {get: () => dur, configurable: true});
+            Object.defineProperty(v, 'currentTime', {get: () => cur, configurable: true});
+            Object.defineProperty(v, 'paused', {get: () => paused, configurable: true});
+            v.dispatchEvent(new Event('play'));
+            cur = 24;
+            v.dispatchEvent(new Event('timeupdate'));
+            return JSON.parse(localStorage.getItem('sg_video_watch_v1') || '{}');
+        }''')
         self.assertIn('x-vid:p1-v1', watch_map)
-        self.assertGreaterEqual(watch_map['x-vid:p1-v1']['pct'], 15)
+        self.assertEqual(watch_map['x-vid:p1-v1']['pct'], 24)
+        self.assertEqual(watch_map['x-vid:p1-v1']['status'], 'progress')
         page.keyboard.press('Escape')
         page.wait_for_selector('#zoomView.on', state='detached')
 

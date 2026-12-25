@@ -521,7 +521,9 @@ class News863Fe2RhythmTabsBrowserTests(unittest.TestCase):
                 self.assertIn('youtube-nocookie.com/embed/dQw4w9WgX0Q', iframe_src)
                 page.locator('#btnBack').click()
                 page.wait_for_function("!document.querySelector('#articleView').classList.contains('on')")
-                self.assertEqual(first_vid.locator('.bl-vid-prog').count(), 1, '观看后视频格渲染红色进度条')
+                self.assertEqual(first_vid.locator('.bl-vid-prog').count(), 0, '跨域 YouTube iframe 打开后绝不画虚假进度红条')
+                self.assertEqual(first_vid.get_attribute('data-watch-state'), 'opened', '跨域 YouTube iframe 仅标记打开过')
+                self.assertEqual(first_vid.locator('[data-watch-opened]').inner_text().strip(), '打开过')
 
                 self.assertLessEqual(page.evaluate('document.documentElement.scrollWidth'), 390)
                 self.assertEqual(errors, [])

@@ -219,7 +219,8 @@ test('FE2-5 三节奏独立已读：快刷蓝线锚点 / 精读队列统计条 /
     },
   });
   const tileHtml = L.videoGridCardHTML(ytOk, {watchPct: 65});
-  assert.match(tileHtml, /bl-vid-tile is-watched read/);
+  assert.match(tileHtml, /bl-vid-tile is-watched/);
+  assert.doesNotMatch(tileHtml, /bl-vid-tile is-watched read/, '视频观看状态与文章已读分离');
   assert.match(tileHtml, /class="vid-dur">18:42<\/span>/);
   assert.match(tileHtml, /class="bl-vid-prog" data-watch-pct="65"/);
   assert.match(tileHtml, /data-person="karpathy" data-plat-of="youtube"/);
