@@ -5014,8 +5014,24 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-25T16:59:01+08:00",
+      "last_update": "2026-12-25T19:51:47+08:00",
       "messages": [
+        {
+          "category": "数码",
+          "day": "2026-12-25",
+          "hot": false,
+          "hour": "2026-12-25 19:00",
+          "id": "7d65131356d09bc310b4",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33975",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "华为财经部22岁员工许艺馨在宿舍24楼堕楼身亡。家属指控其入职3个多月以来，长期遭受带教老师冷暴力与职场排挤，此前曾因工作压力及人事部考核暗示陷入崩溃。网传许艺馨轻生前曾请同事喝咖啡却无人敢收。华为法务部否认职场霸凌指控，称员工离世系个人家庭及生活变故所致。目前华为官方及公安机关尚未发布通报。香港中文大学（深圳）经管学院已证实许艺馨去世。\n\n—— 香港01",
+          "text": "华为财经部22岁员工许艺馨在宿舍24楼堕楼身亡。家属指控其入职3个多月以来，长期遭受带教老师冷暴力与职场排挤，此前曾因工作压力及人事部考核暗示陷入崩溃。网传许艺馨轻生前曾请同事喝咖啡却无人敢收。华为法务部否认职场霸凌指控，称员工离世系个人家庭及生活变故所致。目前华为官方及公安机关尚未发布通报。香港中文大学（深圳）经管学院已证实许艺馨去世。\n\n—— 香港01",
+          "time": "2026-12-25T19:51:47+08:00",
+          "title": "华为22岁女员工堕楼身亡 家属指控生前遭导师霸凌",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-25",
@@ -32026,10 +32042,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 129,
+      "seven_day_count": 130,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 18,
+      "today_count": 19,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -40245,7 +40261,7 @@
         {
           "category": "数码",
           "day": "2026-11-25",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-25 19:00",
           "id": "66008430492fc26bc104",
           "image": "",
@@ -56295,8 +56311,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-25T19:04:04+08:00",
+      "last_update": "2026-12-25T19:54:35+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-25",
+          "hot": false,
+          "hour": "2026-12-25 19:00",
+          "id": "a3ecb450009685343e24",
+          "image": "media/zaihuapd/46004_1.jpg",
+          "link": "https://t.me/zaihuapd/46004",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "马斯克 12 月 24 日在 X 上发文称，日本每年死亡人数是出生人数的两倍，日本正在走向消亡，许多其他国家也是如此。\n\n他转发的帖子引用数据称，2026 年前 10 个月，日本出生 583,728 人，死亡 1,276,640 人，人口自然减少 692,912 人。\n\nDotDotNews | Elon Musk\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "马斯克 12 月 24 日在 X 上发文称，日本每年死亡人数是出生人数的两倍，日本正在走向消亡，许多其他国家也是如此。\n\n他转发的帖子引用数据称，2026 年前 10 个月，日本出生 583,728 人，死亡 1,276,640 人，人口自然减少 692,912 人。\n\nDotDotNews | Elon Musk\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-25T19:54:35+08:00",
+          "title": "马斯克称日本正在走向消亡，当地年死亡人数是出生人数两倍",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-25",
@@ -56316,7 +56348,7 @@
         {
           "category": "数码",
           "day": "2026-12-25",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-25 18:00",
           "id": "3a203ab28e31db70d6da",
           "image": "media/zaihuapd/46002_1.jpg",
@@ -60703,7 +60735,7 @@
           "hot": false,
           "hour": "2026-12-11 19:00",
           "id": "047df33a76b236ef8603",
-          "image": "media/zaihuapd/45718_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45718",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -81803,10 +81835,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 134,
+      "seven_day_count": 135,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 18,
+      "today_count": 19,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -98531,7 +98563,7 @@
         {
           "category": "科技",
           "day": "2026-11-25",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-25 19:00",
           "id": "19f40dddafc3a4e12318",
           "image": "",
