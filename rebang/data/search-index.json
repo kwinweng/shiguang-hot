@@ -1,8 +1,8 @@
 {
  "schema": "rebang.search-index/1",
- "publication_id": "0ef7d0ab1585fefd32c05edfdce9d27c6be4a45ed415c56fef4fb8a67dc64eaf",
+ "publication_id": "fa45bb831e7d79d9d726ce44cd8db653cf135a2b0c41c26e7467f4922e1576f8",
  "timezone": "Asia/Shanghai",
- "generated_at": "2026-12-26T04:16:30+08:00",
+ "generated_at": "2026-12-26T05:14:02+08:00",
  "entries": [
   {
    "id": "github-trending:thesysdev/openui",
@@ -12,7 +12,7 @@
    "source_name": "GitHub Trending",
    "title": "thesysdev/openui · 生成式 UI 的开放标准",
    "summary": "生成式 UI 的开放标准",
-   "published_at": "2026-12-26T04:13:49+08:00",
+   "published_at": "2026-12-26T05:12:58+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -32,7 +32,7 @@
    "source_name": "GitHub Trending",
    "title": "pydantic/monty · 一款用 Rust 编写的安全 Python 沙箱，专为运行 AI 编写的代码而设计。",
    "summary": "一款用 Rust 编写的安全 Python 沙箱，专为运行 AI 编写的代码而设计。",
-   "published_at": "2026-12-26T04:13:49+08:00",
+   "published_at": "2026-12-26T05:12:58+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -52,7 +52,7 @@
    "source_name": "GitHub Trending",
    "title": "pingdotgg/t3code · 在任意电脑或手机上操控 Claude Code、Codex 等工具的最佳方式",
    "summary": "在任意电脑或手机上操控 Claude Code、Codex 等工具的最佳方式",
-   "published_at": "2026-12-26T04:13:49+08:00",
+   "published_at": "2026-12-26T05:12:58+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -72,7 +72,7 @@
    "source_name": "GitHub Trending",
    "title": "nextlevelbuilder/ui-ux-pro-max-skill · 一项为跨多平台构建专业 UI/UX 提供设计智能的 AI 技能。",
    "summary": "一项为跨多平台构建专业 UI/UX 提供设计智能的 AI 技能。",
-   "published_at": "2026-12-26T04:13:49+08:00",
+   "published_at": "2026-12-26T05:12:58+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -92,7 +92,7 @@
    "source_name": "GitHub Trending",
    "title": "mlflow/mlflow · 面向智能体、LLM 及机器学习模型的开源 AI 工程平台。MLflow 赋能各种规模的团队在控制成本、管理模型与数据访问权限的同时，调试、评估、监控和优化生产级 AI 应用程序。",
    "summary": "面向智能体、LLM 及机器学习模型的开源 AI 工程平台。MLflow 赋能各种规模的团队在控制成本、管理模型与数据访问权限的同时，调试、评估、监控和优化生产级 AI 应用程序。",
-   "published_at": "2026-12-26T04:13:49+08:00",
+   "published_at": "2026-12-26T05:12:58+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -112,7 +112,7 @@
    "source_name": "GitHub Trending",
    "title": "kalil0321/reverse-api-engineer · 将任何网站逆向工程为强类型的 API 客户端。支持 Claude Code、Codex、Cursor 和 OpenCode。",
    "summary": "将任何网站逆向工程为强类型的 API 客户端。支持 Claude Code、Codex、Cursor 和 OpenCode。",
-   "published_at": "2026-12-26T04:13:49+08:00",
+   "published_at": "2026-12-26T05:12:58+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -132,7 +132,7 @@
    "source_name": "GitHub Trending",
    "title": "google-gemini/demolab · 用于构建和复现 Gemini 模型演示的技能、提示词及脚本",
    "summary": "用于构建和复现 Gemini 模型演示的技能、提示词及脚本",
-   "published_at": "2026-12-26T04:13:49+08:00",
+   "published_at": "2026-12-26T05:12:58+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -152,7 +152,7 @@
    "source_name": "GitHub Trending",
    "title": "ccch1mneyyy/dsh-TUI · DSH 官方首推的 TUI 插件——高性能、低占用，带可爱的像素鲸鱼，鼠标交互丝滑。可通过 npm 一键安装。/ DSH 官方首推的 TUI 插件，高性能低占用，可爱像素鲸鱼，流畅鼠标交互，npm 一键安装",
    "summary": "DSH 官方首推的 TUI 插件——高性能、低占用，带可爱的像素鲸鱼，鼠标交互丝滑。可通过 npm 一键安装。/ DSH 官方首推的 TUI 插件，高性能低占用，可爱像素鲸鱼，流畅鼠标交互，npm 一键安装",
-   "published_at": "2026-12-26T04:13:49+08:00",
+   "published_at": "2026-12-26T05:12:58+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -172,7 +172,7 @@
    "source_name": "GitHub Trending",
    "title": "armanlife/arman-vpn-client · 适用于 Android、Windows、macOS 和 Linux 的非官方 Firefox VPN 客户端。支持配合你的 Mozilla 账户使用。",
    "summary": "适用于 Android、Windows、macOS 和 Linux 的非官方 Firefox VPN 客户端。支持配合你的 Mozilla 账户使用。",
-   "published_at": "2026-12-26T04:13:49+08:00",
+   "published_at": "2026-12-26T05:12:58+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -192,7 +192,7 @@
    "source_name": "GitHub Trending",
    "title": "alibaba/open-code-review · 安全、快速、高效，经受过阿里巴巴超大规模实战检验。混合架构代码审查工具：确定性流水线 + 大模型 Agent，精准行级评论，内置多语言规则集（空指针异常 NPE、线程安全、XSS、SQL 注入），兼容 OpenAI 和 Anthropic。",
    "summary": "安全、快速、高效，经受过阿里巴巴超大规模实战检验。混合架构代码审查工具：确定性流水线 + 大模型 Agent，精准行级评论，内置多语言规则集（空指针异常 NPE、线程安全、XSS、SQL 注入），兼容 OpenAI 和 Anthropic。",
-   "published_at": "2026-12-26T04:13:49+08:00",
+   "published_at": "2026-12-26T05:12:58+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -212,7 +212,7 @@
    "source_name": "GitHub Trending",
    "title": "Gamer92000/echo-dot-assist · 将 Amazon Echo 设备（Echo Dot 3、Echo Dot 2、Echo 2）改造成本地 Home Assistant 语音卫星端。保留亚马逊的麦克风音频处理与唤醒词引擎，用支持 ESPHome 或 Wyoming 协议的轻量 C 语言后台进程替换 Alexa。支持通过 Music Assistant 实现多房间音乐播放、蓝牙音箱以及代理功能，全程无需依赖云端。",
    "summary": "将 Amazon Echo 设备（Echo Dot 3、Echo Dot 2、Echo 2）改造成本地 Home Assistant 语音卫星端。保留亚马逊的麦克风音频处理与唤醒词引擎，用支持 ESPHome 或 Wyoming 协议的轻量 C 语言后台进程替换 Alexa。支持通过 Music Assistant 实现多房间音乐播放、蓝牙音箱以及代理功能，全程无需依赖云端。",
-   "published_at": "2026-12-26T04:13:49+08:00",
+   "published_at": "2026-12-26T05:12:58+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -232,7 +232,7 @@
    "source_name": "GitHub Trending",
    "title": "BerriAI/litellm · 最快、最轻量的 AI 网关。基于 Rust 核心并提供 Python SDK。支持以 OpenAI（或原生）格式调用 100 多个大语言模型 API，兼具成本追踪、安全防护栏、负载均衡及日志记录功能 [支持 Bedrock、Azure、OpenAI、Anthropic、VertexAI、vLLM、Nvidia NIM]",
    "summary": "最快、最轻量的 AI 网关。基于 Rust 核心并提供 Python SDK。支持以 OpenAI（或原生）格式调用 100 多个大语言模型 API，兼具成本追踪、安全防护栏、负载均衡及日志记录功能 [支持 Bedrock、Azure、OpenAI、Anthropic、VertexAI、vLLM、Nvidia NIM]",
-   "published_at": "2026-12-26T04:13:49+08:00",
+   "published_at": "2026-12-26T05:12:58+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -252,7 +252,7 @@
    "source_name": "GitHub Trending",
    "title": "0x0funky/agent-sprite-forge · 能将一条指令转化为 2D 游戏素材的智能体技能：角色、招式、地图，如今甚至能直接生成可在浏览器中游玩的完整游戏。",
    "summary": "能将一条指令转化为 2D 游戏素材的智能体技能：角色、招式、地图，如今甚至能直接生成可在浏览器中游玩的完整游戏。",
-   "published_at": "2026-12-26T04:13:49+08:00",
+   "published_at": "2026-12-26T05:12:58+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -263,6 +263,50 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 146
+  },
+  {
+   "id": "wallstreetcn:https://wallstreetcn.com/articles/3788950",
+   "kind": "news",
+   "channel": "finance",
+   "source_id": "wallstreetcn",
+   "source_name": "华尔街见闻",
+   "title": "标普七个交易日反弹8%，对冲基金却又开始做空了",
+   "summary": "随着美股在年末迎来强劲反弹，对冲基金正借势加大做空力度。 截至12月23日，高盛（Goldman Sachs）数据显示，标普500指数在七个交易日内实现约8%的反弹，从12月累计下跌近6%转为上涨近2%。 然而，在当日指数上涨0.8%、11个板块全线收涨之际， 高盛主经纪业务客户却转为净卖出，且做空规模是做多规模的1.8倍。 另一方面，期权与信用市场对风险的定价持续降温。 截至12月24日，衡量美国投资级信用债波动率的CDX IG一个月隐含波动率降至31.6%，自2010年以来仅有约2%的时间比现在更低。与此同时，美国10年期国债收益率达5.03%，高于2010年以来99%的时间。 这种定价错…",
+   "published_at": "2026-12-26T04:51:42+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://wpimg-wscn.awtmt.com/1473a1ca-2001-42ec-b239-fe7200dec5db.png"
+   },
+   "display_title": "标普七个交易日反弹8%，对冲基金却又开始做空了",
+   "display_summary": "随着美股在年末迎来强劲反弹，对冲基金正借势加大做空力度。 截至12月23日，高盛（Goldman Sachs）数据显示，标普500指数在七个交易日内实现约8%的反弹，从12月累计下跌近6%转为上涨近2%。 然而，在当日指数上涨0.8%、11个板块全线收涨之际， 高盛主经纪业务客户却转为净卖出，且做空规模是做多规模的1.8倍。 另一方面，期权与信用市场对风险的定价持续降温。 截至12月24日，衡量美国投资级信用债波动率的CDX IG一个月隐含波动率降至31.6%，自2010年以来仅有约2%的时间比现在更低。与此同时，美国10年期国债收益率达5.03%，高于2010年以来99%的时间。 这种定价错…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 2962
+  },
+  {
+   "id": "wallstreetcn:https://wallstreetcn.com/articles/3788952",
+   "kind": "news",
+   "channel": "finance",
+   "source_id": "wallstreetcn",
+   "source_name": "华尔街见闻",
+   "title": "马斯克圣诞许愿“Grok训练出色”，称自研技术栈大幅缩短训练时间，回应为何落后Anthropic",
+   "summary": "“ 我圣诞节唯一的愿望，就是让Grok来一次出色的训练！ ” 当地时间12月25日，马斯克在社交平台X上许下了自己的圣诞愿望。当其他人忙着拆圣诞礼物时，这位全球首富正忙着向外界展示其AI大模型训练的最新进展。 马斯克透露，得益于基于第一性原理重新构建的C/C++技术栈，SpaceX如今仅需约20天，就能利用22万块英伟达GB300 GPU训练一个3.6万亿参数的循环模型。而如果沿用此前的JAX技术栈，同样的训练任务将耗时超过6个月。 与此同时，Grok的模型迭代路线也迎来调整。由于1.8万亿参数循环模型的表现远超预期，马斯克决定将原本为Grok 4.9准备的模型提前用于Grok 4.8，计划在…",
+   "published_at": "2026-12-26T04:25:37+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://wpimg-wscn.awtmt.com/9c3b63e3-7ffa-498f-a2cd-2f64fceecefe.png"
+   },
+   "display_title": "马斯克圣诞许愿“Grok训练出色”，称自研技术栈大幅缩短训练时间，回应为何落后Anthropic",
+   "display_summary": "“ 我圣诞节唯一的愿望，就是让Grok来一次出色的训练！ ” 当地时间12月25日，马斯克在社交平台X上许下了自己的圣诞愿望。当其他人忙着拆圣诞礼物时，这位全球首富正忙着向外界展示其AI大模型训练的最新进展。 马斯克透露，得益于基于第一性原理重新构建的C/C++技术栈，SpaceX如今仅需约20天，就能利用22万块英伟达GB300 GPU训练一个3.6万亿参数的循环模型。而如果沿用此前的JAX技术栈，同样的训练任务将耗时超过6个月。 与此同时，Grok的模型迭代路线也迎来调整。由于1.8万亿参数循环模型的表现远超预期，马斯克决定将原本为Grok 4.9准备的模型提前用于Grok 4.8，计划在…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 2663
   },
   {
    "id": "wallstreetcn:https://wallstreetcn.com/articles/3788951",
@@ -285,6 +329,70 @@
    "word_count": 1329
   },
   {
+   "id": "x-MaxForAI:2136550136700612992",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-MaxForAI",
+   "source_name": "MaxForAI",
+   "title": "",
+   "summary": "@thsottiaux 终于来了🎉！！ 北京时间早上5点reset！！！！！ https://x.com/MaxForAI/status/2136550136700612992/photo/1",
+   "published_at": "2026-12-26T03:50:22+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://pbs.twimg.com/media/HaaNA1SasAAEwg3.jpg"
+   },
+   "display_title": "@thsottiaux 终于来了🎉！！ 北京时间早上5点reset！！！！！ https://x.com/MaxForAI/status/2136550136700612992/photo/1",
+   "display_summary": "@thsottiaux 终于来了🎉！！ 北京时间早上5点reset！！！！！ https://x.com/MaxForAI/status/2136550136700612992/photo/1",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 93
+  },
+  {
+   "id": "x-dotey:2136550028244377713",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-dotey",
+   "source_name": "宝玉",
+   "title": "",
+   "summary": "Codex 终于要重置了，再过一天其实也自然重置了，不如送卡吧",
+   "published_at": "2026-12-26T03:49:56+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "Codex 终于要重置了，再过一天其实也自然重置了，不如送卡吧",
+   "display_summary": "Codex 终于要重置了，再过一天其实也自然重置了，不如送卡吧",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 30
+  },
+  {
+   "id": "x-dotey:2136544587829088579",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-dotey",
+   "source_name": "宝玉",
+   "title": "",
+   "summary": "@realWeZZard 想多了",
+   "published_at": "2026-12-26T03:28:19+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://pbs.twimg.com/media/HaaH-ShW4AETd4d.png"
+   },
+   "display_title": "@realWeZZard 想多了",
+   "display_summary": "@realWeZZard 想多了",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 15
+  },
+  {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c3ewwx2r91eko#0",
    "kind": "news",
    "channel": "current",
@@ -305,6 +413,91 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 536
+  },
+  {
+   "id": "x-lxfater:2136541086814527726",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-lxfater",
+   "source_name": "铁锤人",
+   "title": "",
+   "summary": "太美了，梦想中的城市！！ brender 渲染😅 https://x.com/lxfater/status/2136541086814527726/video/1",
+   "published_at": "2026-12-26T03:14:24+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2136540894723817473/img/NRvBysjM-7cPWj6q.jpg"
+   },
+   "display_title": "太美了，梦想中的城市！！ brender 渲染😅 https://x.com/lxfater/status/2136541086814527726/video/1",
+   "display_summary": "太美了，梦想中的城市！！ brender 渲染😅 https://x.com/lxfater/status/2136541086814527726/video/1",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 0,
+   "duration_ms": 32000
+  },
+  {
+   "id": "x-dotey:2136538332100464836",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-dotey",
+   "source_name": "宝玉",
+   "title": "",
+   "summary": "RT @threeaus: 发现很多人还是不知道这段神级提示词，我最近在我的每个产物上都用了这段，确实能让模型更认真的工作，原因作者也解释了。",
+   "published_at": "2026-12-26T03:03:27+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://pbs.twimg.com/media/HaZGizcbkAAGt-8.jpg"
+   },
+   "display_title": "RT @threeaus: 发现很多人还是不知道这段神级提示词，我最近在我的每个产物上都用了这段，确实能让模型更认真的工作，原因作者也解释了。",
+   "display_summary": "RT @threeaus: 发现很多人还是不知道这段神级提示词，我最近在我的每个产物上都用了这段，确实能让模型更认真的工作，原因作者也解释了。",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 69
+  },
+  {
+   "id": "x-swyx:2136533984293367965",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-swyx",
+   "source_name": "swyx",
+   "title": "",
+   "summary": "转推 @yazinsai：把 @swyx 的《编码职业手册》里的观点做成视觉笔记，每天一张。 第 1 天：扩大你的“运气表面积”。做这……",
+   "published_at": "2026-12-26T02:46:11+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": null,
+   "display_title": "转推 @yazinsai：把 @swyx 的《编码职业手册》里的观点做成视觉笔记，每天一张。 第 1 天：扩大你的“运气表面积”。做这……",
+   "display_summary": "转推 @yazinsai：把 @swyx 的《编码职业手册》里的观点做成视觉笔记，每天一张。 第 1 天：扩大你的“运气表面积”。做这……",
+   "translation_title": "",
+   "translation_summary": "转推 @yazinsai：把 @swyx 的《编码职业手册》里的观点做成视觉笔记，每天一张。 第 1 天：扩大你的“运气表面积”。做这……",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 63
+  },
+  {
+   "id": "x-swyx:2136533916785988080",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-swyx",
+   "source_name": "swyx",
+   "title": "",
+   "summary": "转推 @yazinsai：来自 @swyx《编码职业手册》的视觉笔记第 2 天：和能纠正你的人一起学习。 独自钻研感觉很安全，直到……",
+   "published_at": "2026-12-26T02:45:55+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": null,
+   "display_title": "转推 @yazinsai：来自 @swyx《编码职业手册》的视觉笔记第 2 天：和能纠正你的人一起学习。 独自钻研感觉很安全，直到……",
+   "display_summary": "转推 @yazinsai：来自 @swyx《编码职业手册》的视觉笔记第 2 天：和能纠正你的人一起学习。 独自钻研感觉很安全，直到……",
+   "translation_title": "",
+   "translation_summary": "转推 @yazinsai：来自 @swyx《编码职业手册》的视觉笔记第 2 天：和能纠正你的人一起学习。 独自钻研感觉很安全，直到……",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 62
   },
   {
    "id": "x-huangyun_122:2136532254914761203",
@@ -398,6 +591,28 @@
    "duration_ms": 14000
   },
   {
+   "id": "dw-world:80111404",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "dw-world",
+   "source_name": "DW World",
+   "title": "生育率持续走低：俄罗斯饱受争议的反堕胎举措",
+   "summary": "俄罗斯的出生率已跌至两个世纪以来的最低点。官方正向各类反堕胎项目投入数百万卢布。究竟是谁在幕后推动？",
+   "published_at": "2026-12-26T02:28:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://static.dw.com/image/79701498_605.jpg"
+   },
+   "display_title": "生育率持续走低：俄罗斯饱受争议的反堕胎举措",
+   "display_summary": "俄罗斯的出生率已跌至两个世纪以来的最低点。官方正向各类反堕胎项目投入数百万卢布。究竟是谁在幕后推动？",
+   "translation_title": "生育率持续走低：俄罗斯饱受争议的反堕胎举措",
+   "translation_summary": "俄罗斯的出生率已跌至两个世纪以来的最低点。官方正向各类反堕胎项目投入数百万卢布。究竟是谁在幕后推动？",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 2325
+  },
+  {
    "id": "x-lxfater:2136527758679556494",
    "kind": "post",
    "channel": null,
@@ -463,6 +678,49 @@
    "word_count": 40
   },
   {
+   "id": "x-levelsio:2136525556976124336",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-levelsio",
+   "source_name": "Pieter Levels",
+   "title": "",
+   "summary": "RT @johnrush: 呼——我搞定了🫨 刚从 Vercel 迁移到了 Cloudflare。 我基本上就只对 Claude 说了句： “把这个从 Vercel 迁到 Clou……”",
+   "published_at": "2026-12-26T02:12:42+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": null,
+   "display_title": "RT @johnrush: 呼——我搞定了🫨 刚从 Vercel 迁移到了 Cloudflare。 我基本上就只对 Claude 说了句： “把这个从 Vercel 迁到 Clou……”",
+   "display_summary": "RT @johnrush: 呼——我搞定了🫨 刚从 Vercel 迁移到了 Cloudflare。 我基本上就只对 Claude 说了句： “把这个从 Vercel 迁到 Clou……”",
+   "translation_title": "",
+   "translation_summary": "RT @johnrush: 呼——我搞定了🫨 刚从 Vercel 迁移到了 Cloudflare。 我基本上就只对 Claude 说了句： “把这个从 Vercel 迁到 Clou……”",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 80
+  },
+  {
+   "id": "x-emollick:2136522121220120739",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-emollick",
+   "source_name": "Ethan Mollick",
+   "title": "",
+   "summary": "还是那个利用现存的图像、视频和记录打造翁贝托·埃科整座图书馆的可漫步版本的项目，但在不到3个月后，底座模型从 Fable 5 升级到了 Opus 5.6。 旧版：https://eco-library-map.netlify.app/ 新版：https://umberto-eco-library-3d.netlify.app/ https://x.com/emollick/status/21365…",
+   "published_at": "2026-12-26T01:59:03+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2136521839409086464/img/9tKI_-fBvuSfN9S4.jpg"
+   },
+   "display_title": "还是那个利用现存的图像、视频和记录打造翁贝托·埃科整座图书馆的可漫步版本的项目，但在不到3个月后，底座模型从 Fable 5 升级到了 Opus 5.6。 旧版：https://eco-library-map.netlify.app/ 新版：https://umberto-eco-library-3d.netlify.app/ https://x.com/emollick/status/21365…",
+   "display_summary": "还是那个利用现存的图像、视频和记录打造翁贝托·埃科整座图书馆的可漫步版本的项目，但在不到3个月后，底座模型从 Fable 5 升级到了 Opus 5.6。 旧版：https://eco-library-map.netlify.app/ 新版：https://umberto-eco-library-3d.netlify.app/ https://x.com/emollick/status/21365…",
+   "translation_title": "",
+   "translation_summary": "还是那个利用现存的图像、视频和记录打造翁贝托·埃科整座图书馆的可漫步版本的项目，但在不到3个月后，底座模型从 Fable 5 升级到了 Opus 5.6。 旧版：https://eco-library-map.netlify.app/ 新版：https://umberto-eco-library-3d.netlify.app/ https://x.com/emollick/status/21365…",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 0,
+   "duration_ms": 30000
+  },
+  {
    "id": "weibo-1778375693:5380193256472623",
    "kind": "post",
    "channel": null,
@@ -485,6 +743,26 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 16
+  },
+  {
+   "id": "x-levelsio:2136521074598961418",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-levelsio",
+   "source_name": "Pieter Levels",
+   "title": "",
+   "summary": "让我的机器仆从解释一下 “即便充裕商品的购买力不断上升，我关于股权所有权的底层逻辑依然成立： 残留的稀缺要素（黄金地段土地、能源、算力基础设施、地位/层级象征商品）仍将保持相对价值 而且，持有掌控或撮合这些稀缺要素的AI公司的股权，可以享有单纯持有现金所无法获得的剩余索取权 股权相较于现金的相对优势，取决于市场势力、监管环境以及残留稀缺要素是否会进一步加剧”",
+   "published_at": "2026-12-26T01:54:53+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": null,
+   "display_title": "让我的机器仆从解释一下 “即便充裕商品的购买力不断上升，我关于股权所有权的底层逻辑依然成立： 残留的稀缺要素（黄金地段土地、能源、算力基础设施、地位/层级象征商品）仍将保持相对价值 而且，持有掌控或撮合这些稀缺要素的AI公司的股权，可以享有单纯持有现金所无法获得的剩余索取权 股权相较于现金的相对优势，取决于市场势力、监管环境以及残留稀缺要素是否会进一步加剧”",
+   "display_summary": "让我的机器仆从解释一下 “即便充裕商品的购买力不断上升，我关于股权所有权的底层逻辑依然成立： 残留的稀缺要素（黄金地段土地、能源、算力基础设施、地位/层级象征商品）仍将保持相对价值 而且，持有掌控或撮合这些稀缺要素的AI公司的股权，可以享有单纯持有现金所无法获得的剩余索取权 股权相较于现金的相对优势，取决于市场势力、监管环境以及残留稀缺要素是否会进一步加剧”",
+   "translation_title": "",
+   "translation_summary": "让我的机器仆从解释一下 “即便充裕商品的购买力不断上升，我关于股权所有权的底层逻辑依然成立： 残留的稀缺要素（黄金地段土地、能源、算力基础设施、地位/层级象征商品）仍将保持相对价值 而且，持有掌控或撮合这些稀缺要素的AI公司的股权，可以享有单纯持有现金所无法获得的剩余索取权 股权相较于现金的相对优势，取决于市场势力、监管环境以及残留稀缺要素是否会进一步加剧”",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 176
   },
   {
    "id": "x-PandaTalk8:2136521061059752388",
@@ -5170,28 +5448,6 @@
    "word_count": 12
   },
   {
-   "id": "x-MaxForAI:2136394304386158900",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-MaxForAI",
-   "source_name": "MaxForAI",
-   "title": "",
-   "summary": "刚看到一篇报道，说 @PLAUDAI 计划退出中国市场，多个部门突发裁员。 对此，Plaud合伙人、全球销售与增长营销负责人孙驰（Raymond）回应：“我们近期对中国大陆市场的业务作了一些战略调整，以聚焦长期发展，优化资源配置。关于Plaud已全面退出中国市场的消息，与目前事实不符。” 说实话，我一直都觉得Plaud不应该进中国市场。 去年他们宣布回国的时候，我就没想明白，为什么要回来？ 就有点…",
-   "published_at": "2026-12-25T17:31:09+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://pbs.twimg.com/media/HaX_R3pacAEo0dP.jpg"
-   },
-   "display_title": "刚看到一篇报道，说 @PLAUDAI 计划退出中国市场，多个部门突发裁员。 对此，Plaud合伙人、全球销售与增长营销负责人孙驰（Raymond）回应：“我们近期对中国大陆市场的业务作了一些战略调整，以聚焦长期发展，优化资源配置。关于Plaud已全面退出中国市场的消息，与目前事实不符。” 说实话，我一直都觉得Plaud不应该进中国市场。 去年他们宣布回国的时候，我就没想明白，为什么要回来？ 就有点…",
-   "display_summary": "刚看到一篇报道，说 @PLAUDAI 计划退出中国市场，多个部门突发裁员。 对此，Plaud合伙人、全球销售与增长营销负责人孙驰（Raymond）回应：“我们近期对中国大陆市场的业务作了一些战略调整，以聚焦长期发展，优化资源配置。关于Plaud已全面退出中国市场的消息，与目前事实不符。” 说实话，我一直都觉得Plaud不应该进中国市场。 去年他们宣布回国的时候，我就没想明白，为什么要回来？ 就有点…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 600
-  },
-  {
    "id": "OneMillion_AI:6939",
    "kind": "post",
    "channel": null,
@@ -5403,6 +5659,30 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 128
+  },
+  {
+   "id": "wechat-Founder Park:7f6194b2935b7ebf",
+   "kind": "post",
+   "channel": null,
+   "source_id": "wechat-Founder Park",
+   "source_name": "Founder Park",
+   "title": "AI 搜索和浏览器都黄了，Perplexity 现在是一家 ARR 过 10 亿的 Agent 公司了",
+   "summary": "创业，该 pivot 的时候要果断 pivot 2025 年 8 月，Perplexity 向 Google 开价 345 亿美元，想买下 Chrome。这个价格，比 Perplexity 自己当时的估值还高出近一倍。 16 个月过去，Chrome 没买成，Perplexity 的估值倒是涨到了 350 亿美元。但这家靠 AI 搜索起家的公司，搜索也不做了，浏览器也不做了，已经换了一门生意。 今年…",
+   "published_at": "2026-12-25T17:08:00+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "media/wechat/f59fe589682d58fc.webp",
+    "width": 1276,
+    "height": 544
+   },
+   "display_title": "AI 搜索和浏览器都黄了，Perplexity 现在是一家 ARR 过 10 亿的 Agent 公司了",
+   "display_summary": "创业，该 pivot 的时候要果断 pivot 2025 年 8 月，Perplexity 向 Google 开价 345 亿美元，想买下 Chrome。这个价格，比 Perplexity 自己当时的估值还高出近一倍。 16 个月过去，Chrome 没买成，Perplexity 的估值倒是涨到了 350 亿美元。但这家靠 AI 搜索起家的公司，搜索也不做了，浏览器也不做了，已经换了一门生意。 今年…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 8063
   },
   {
    "id": "weibo-1233486457:5380058203556647",
@@ -8713,26 +8993,6 @@
    "word_count": 133
   },
   {
-   "id": "x-dotey:2136302868927762772",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-dotey",
-   "source_name": "宝玉",
-   "title": "",
-   "summary": "RT @threeaus: 有朋友在问，你们 Codex 的额度都怎么蹬完的呀，我怎么蹬不完，其实很简单。 1、找一个做到一半的游戏项目 2、把这句话发给它：组建一个由 3 个子 agent 组成的委员会，持续推进，直到委员会在视觉特效、音频、画面、动画、光照、玩法、性能、…",
-   "published_at": "2026-12-25T11:27:49+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "RT @threeaus: 有朋友在问，你们 Codex 的额度都怎么蹬完的呀，我怎么蹬不完，其实很简单。 1、找一个做到一半的游戏项目 2、把这句话发给它：组建一个由 3 个子 agent 组成的委员会，持续推进，直到委员会在视觉特效、音频、画面、动画、光照、玩法、性能、…",
-   "display_summary": "RT @threeaus: 有朋友在问，你们 Codex 的额度都怎么蹬完的呀，我怎么蹬不完，其实很简单。 1、找一个做到一半的游戏项目 2、把这句话发给它：组建一个由 3 个子 agent 组成的委员会，持续推进，直到委员会在视觉特效、音频、画面、动画、光照、玩法、性能、…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 128
-  },
-  {
    "id": "xhqcankao:33966",
    "kind": "post",
    "channel": null,
@@ -10164,26 +10424,6 @@
    "word_count": 827
   },
   {
-   "id": "wallstreetcn:https://wallstreetcn.com/articles/3788871",
-   "kind": "news",
-   "channel": "finance",
-   "source_id": "wallstreetcn",
-   "source_name": "华尔街见闻",
-   "title": "产能利用率飙至97%！AI订单挤爆先进制程，传台积电2027年涨价5%–10%",
-   "summary": "台积电先进制程产能利用率已攀升至97%，几乎没有承接新订单的空间。这家全球最大的晶圆代工厂商正凭借其在2nm、3nm和5nm等领先技术上的垄断地位，获得前所未有的定价权，计划2027年第一季度起对先进制程全面提价。 据DigiTimes24日报道，AI加速器和旗舰移动设备客户已预订了台积电2nm和3nm产线至2027年的产能，推动公司整体产能利用率达到97%。 面对供不应求的局面，台积电将在2027年对先进制程涨价5%至10%，而高性能计算订单若超出承诺产能，将在基准涨幅之上面临更高附加费。 这一涨价举措直接影响全球主要芯片设计公司的成本结构。更广泛的台湾晶圆代工行业产能利用率也已超过90%，…",
-   "published_at": "2026-12-25T08:50:45+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "产能利用率飙至97%！AI订单挤爆先进制程，传台积电2027年涨价5%–10%",
-   "display_summary": "台积电先进制程产能利用率已攀升至97%，几乎没有承接新订单的空间。这家全球最大的晶圆代工厂商正凭借其在2nm、3nm和5nm等领先技术上的垄断地位，获得前所未有的定价权，计划2027年第一季度起对先进制程全面提价。 据DigiTimes24日报道，AI加速器和旗舰移动设备客户已预订了台积电2nm和3nm产线至2027年的产能，推动公司整体产能利用率达到97%。 面对供不应求的局面，台积电将在2027年对先进制程涨价5%至10%，而高性能计算订单若超出承诺产能，将在基准涨幅之上面临更高附加费。 这一涨价举措直接影响全球主要芯片设计公司的成本结构。更广泛的台湾晶圆代工行业产能利用率也已超过90%，…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1130
-  },
-  {
    "id": "x-fchollet:2136262759830675590",
    "kind": "post",
    "channel": null,
@@ -10390,28 +10630,6 @@
    "word_count": 225
   },
   {
-   "id": "wallstreetcn:https://wallstreetcn.com/articles/3788867",
-   "kind": "news",
-   "channel": "finance",
-   "source_id": "wallstreetcn",
-   "source_name": "华尔街见闻",
-   "title": "美国AI电力2028年或现拐点，早于市场预期的2030年，电源面临砍单风险",
-   "summary": "美国AI电力市场正从绝对紧缺的叙事转向潜在的供需逆转。新增电力供给超过AI数据中心建设需求的拐点预计将在2028年到来，这比市场此前普遍预期的2030年提前了两年。 华泰证券在2026年12月23日发布的最新研究报告中指出，美国AI数据中心的建设节奏正在降速。 新兴云厂商面临严峻的融资瓶颈，同时美国中期选举后，地方政府对数据中心的环境与社区影响审查趋严，直接构成了项目落地的行政阻碍。 这些约束条件正在向供应链传导，引发实质性的市场冲击。 电源设备制造商开始面临订单被取消的风险，并网设备价格持续上涨的市场预期被打破。 AI电力板块的估值逻辑正经历剧烈调整。 投资者对电力设备的偏好已从追求“快速投…",
-   "published_at": "2026-12-25T08:27:52+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://wpimg-wscn.awtmt.com/16961886-2c58-431a-b142-c893b092a3d8.png"
-   },
-   "display_title": "美国AI电力2028年或现拐点，早于市场预期的2030年，电源面临砍单风险",
-   "display_summary": "美国AI电力市场正从绝对紧缺的叙事转向潜在的供需逆转。新增电力供给超过AI数据中心建设需求的拐点预计将在2028年到来，这比市场此前普遍预期的2030年提前了两年。 华泰证券在2026年12月23日发布的最新研究报告中指出，美国AI数据中心的建设节奏正在降速。 新兴云厂商面临严峻的融资瓶颈，同时美国中期选举后，地方政府对数据中心的环境与社区影响审查趋严，直接构成了项目落地的行政阻碍。 这些约束条件正在向供应链传导，引发实质性的市场冲击。 电源设备制造商开始面临订单被取消的风险，并网设备价格持续上涨的市场预期被打破。 AI电力板块的估值逻辑正经历剧烈调整。 投资者对电力设备的偏好已从追求“快速投…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1763
-  },
-  {
    "id": "x-steipete:2136256667717427215",
    "kind": "post",
    "channel": null,
@@ -10432,7 +10650,7 @@
    "word_count": 71
   },
   {
-   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cqj33m7vg8exo#1",
+   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cqj33m7vg8exo#0",
    "kind": "news",
    "channel": "current",
    "source_id": "bbc-world",
@@ -10749,26 +10967,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 80
-  },
-  {
-   "id": "x-dotey:2136240217296355517",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-dotey",
-   "source_name": "宝玉",
-   "title": "",
-   "summary": "Antigravity Reset了，圣诞节快乐",
-   "published_at": "2026-12-25T07:18:51+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "Antigravity Reset了，圣诞节快乐",
-   "display_summary": "Antigravity Reset了，圣诞节快乐",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 23
   },
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cmx22n1ekdz3o#1",
@@ -11385,28 +11583,6 @@
    "word_count": 492
   },
   {
-   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cmd77n2q87qno#0",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "bbc-world",
-   "source_name": "BBC World",
-   "title": "“我们一直处于战斗警戒状态”：停火开始之际，乌克兰前线附近度过不安的圣诞节",
-   "summary": "苏梅附近的部队告诉BBC，如果俄军似乎正准备发动进攻，他们会毫不犹豫地采取行动。",
-   "published_at": "2026-12-25T04:56:02+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/3b83/live/71de7e80-ffe0-11f1-857b-116d6e26972c.jpg"
-   },
-   "display_title": "“我们一直处于战斗警戒状态”：停火开始之际，乌克兰前线附近度过不安的圣诞节",
-   "display_summary": "苏梅附近的部队告诉BBC，如果俄军似乎正准备发动进攻，他们会毫不犹豫地采取行动。",
-   "translation_title": "“我们一直处于战斗警戒状态”：停火开始之际，乌克兰前线附近度过不安的圣诞节",
-   "translation_summary": "苏梅附近的部队告诉BBC，如果俄军似乎正准备发动进攻，他们会毫不犹豫地采取行动。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1950
-  },
-  {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c6999rjzyrnlo#1",
    "kind": "news",
    "channel": "current",
@@ -11536,26 +11712,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 55
-  },
-  {
-   "id": "x-dotey:2136195915044008208",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-dotey",
-   "source_name": "宝玉",
-   "title": "",
-   "summary": "RT @CuiMao: 大家好，我制作了OpenAI圣诞管弦音乐会。充分发挥了ChatGPT 6.3 Astra的艺术创作天赋他为每个猫咪分配职责，同步创作了单独乐谱，最后齐声演奏，也同期完成了blender的高精度渲染，这是真正跨时代的大语言模型，最后祝大家圣诞节快乐~ ht…",
-   "published_at": "2026-12-25T04:22:49+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "RT @CuiMao: 大家好，我制作了OpenAI圣诞管弦音乐会。充分发挥了ChatGPT 6.3 Astra的艺术创作天赋他为每个猫咪分配职责，同步创作了单独乐谱，最后齐声演奏，也同期完成了blender的高精度渲染，这是真正跨时代的大语言模型，最后祝大家圣诞节快乐~ ht…",
-   "display_summary": "RT @CuiMao: 大家好，我制作了OpenAI圣诞管弦音乐会。充分发挥了ChatGPT 6.3 Astra的艺术创作天赋他为每个猫咪分配职责，同步创作了单独乐谱，最后齐声演奏，也同期完成了blender的高精度渲染，这是真正跨时代的大语言模型，最后祝大家圣诞节快乐~ ht…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 135
   },
   {
    "id": "x-charliebilello:2136194240736637220",
@@ -11906,29 +12062,6 @@
    "word_count": 80
   },
   {
-   "id": "x-CuiMao:2136171831342322175",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-CuiMao",
-   "source_name": "CuiMao",
-   "title": "",
-   "summary": "大家好，我制作了OpenAI圣诞管弦音乐会。充分发挥了ChatGPT 6.3 Astra的艺术创作天赋他为每个猫咪分配职责，同步创作了单独乐谱，最后齐声演奏，也同期完成了blender的高精度渲染，这是真正跨时代的大语言模型，最后祝大家圣诞节快乐~",
-   "published_at": "2026-12-25T02:47:07+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://pbs.twimg.com/media/HaU0UvebwAAn_7b.jpg"
-   },
-   "display_title": "大家好，我制作了OpenAI圣诞管弦音乐会。充分发挥了ChatGPT 6.3 Astra的艺术创作天赋他为每个猫咪分配职责，同步创作了单独乐谱，最后齐声演奏，也同期完成了blender的高精度渲染，这是真正跨时代的大语言模型，最后祝大家圣诞节快乐~",
-   "display_summary": "大家好，我制作了OpenAI圣诞管弦音乐会。充分发挥了ChatGPT 6.3 Astra的艺术创作天赋他为每个猫咪分配职责，同步创作了单独乐谱，最后齐声演奏，也同期完成了blender的高精度渲染，这是真正跨时代的大语言模型，最后祝大家圣诞节快乐~",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 0,
-   "duration_ms": 147250
-  },
-  {
    "id": "x-levelsio:2136170359032623347",
    "kind": "post",
    "channel": null,
@@ -12122,6 +12255,28 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 90
+  },
+  {
+   "id": "servethehome:https://www.servethehome.com/?p=108370",
+   "kind": "news",
+   "channel": "digital",
+   "source_id": "servethehome",
+   "source_name": "ServeTheHome",
+   "title": "在搭载 24GB 内存的苹果 iMac M6 上运行 Qwen4-35B-A3B 与 Meta Glimmer 1.5",
+   "summary": "我们在搭载 24GB 内存的苹果 iMac M6 机型上实测了 Qwen4-35B-A3B 和 Meta Glimmer 1.5，观察它们的运行表现",
+   "published_at": "2026-12-25T02:00:12+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://www.servethehome.com/wp-content/uploads/2026/12/Apple-M6-iMac-Screen-3.jpg"
+   },
+   "display_title": "在搭载 24GB 内存的苹果 iMac M6 上运行 Qwen4-35B-A3B 与 Meta Glimmer 1.5",
+   "display_summary": "我们在搭载 24GB 内存的苹果 iMac M6 机型上实测了 Qwen4-35B-A3B 和 Meta Glimmer 1.5，观察它们的运行表现",
+   "translation_title": "在搭载 24GB 内存的苹果 iMac M6 上运行 Qwen4-35B-A3B 与 Meta Glimmer 1.5",
+   "translation_summary": "我们在搭载 24GB 内存的苹果 iMac M6 机型上实测了 Qwen4-35B-A3B 和 Meta Glimmer 1.5，观察它们的运行表现",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 2007
   },
   {
    "id": "x-gkxspace:2136159269003362670",
@@ -13235,28 +13390,6 @@
    "word_count": 145
   },
   {
-   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cwr55m6j35r9o#1",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "bbc-world",
-   "source_name": "BBC World",
-   "title": "中美同意将贸易休战期延长六个月",
-   "summary": "此举正值特朗普考虑收紧美国芯片限制之际，北京方面已对此提出批评。",
-   "published_at": "2026-12-24T22:25:11+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://ichef.bbci.co.uk/ace/standard/800/cpsprodpb/85d9/live/ed059a40-ff2b-11f1-98a3-c1a7b2fcc972.jpg"
-   },
-   "display_title": "中美同意将贸易休战期延长六个月",
-   "display_summary": "此举正值特朗普考虑收紧美国芯片限制之际，北京方面已对此提出批评。",
-   "translation_title": "中美同意将贸易休战期延长六个月",
-   "translation_summary": "此举正值特朗普考虑收紧美国芯片限制之际，北京方面已对此提出批评。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 906
-  },
-  {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cr200g58l81yo#1",
    "kind": "news",
    "channel": "current",
@@ -14154,28 +14287,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 135
-  },
-  {
-   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cw0779pndgngo#1",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "bbc-world",
-   "source_name": "BBC World",
-   "title": "津巴布韦知名反制裁活动人士在南非遭枪杀",
-   "summary": "这位40岁的活动人士曾积极奔走呼吁解除制裁，不过他近来对津巴布韦总统的批评日趋尖锐。",
-   "published_at": "2026-12-24T20:35:23+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://ichef.bbci.co.uk/ace/standard/976/cpsprodpb/84de/live/9291de50-ff91-11f1-857b-116d6e26972c.png"
-   },
-   "display_title": "津巴布韦知名反制裁活动人士在南非遭枪杀",
-   "display_summary": "这位40岁的活动人士曾积极奔走呼吁解除制裁，不过他近来对津巴布韦总统的批评日趋尖锐。",
-   "translation_title": "津巴布韦知名反制裁活动人士在南非遭枪杀",
-   "translation_summary": "这位40岁的活动人士曾积极奔走呼吁解除制裁，不过他近来对津巴布韦总统的批评日趋尖锐。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1411
   },
   {
    "id": "xhqcankao:33953",
@@ -16506,28 +16617,6 @@
    "word_count": 5245
   },
   {
-   "id": "x-steipete:2135981490005815641",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-steipete",
-   "source_name": "Peter Steinberger",
-   "title": "",
-   "summary": "RT @code_kartik: 我和我的主智能体看着子智能体把所有活儿全干了",
-   "published_at": "2026-12-24T14:10:46+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://pbs.twimg.com/media/HaPRODzakAAzEp3.jpg"
-   },
-   "display_title": "RT @code_kartik: 我和我的主智能体看着子智能体把所有活儿全干了",
-   "display_summary": "RT @code_kartik: 我和我的主智能体看着子智能体把所有活儿全干了",
-   "translation_title": "",
-   "translation_summary": "RT @code_kartik: 我和我的主智能体看着子智能体把所有活儿全干了",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 37
-  },
-  {
    "id": "weibo-1233486457:5379652585521821",
    "kind": "post",
    "channel": null,
@@ -17101,28 +17190,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 426
-  },
-  {
-   "id": "bbc-world:https://www.bbc.co.uk/news/articles/ckq66lg6p7e0o#1",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "bbc-world",
-   "source_name": "BBC World",
-   "title": "新加坡一巴士司机在高速公路上演惊险追逐后被警方击毙",
-   "summary": "警方称，共有 45 辆车受损，21 人因轻伤接受救治，无生命危险。",
-   "published_at": "2026-12-24T12:06:39+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://ichef.bbci.co.uk/ace/standard/976/cpsprodpb/a281/live/d1aacf00-ff43-11f1-8330-bdc32ca227b5.jpg"
-   },
-   "display_title": "新加坡一巴士司机在高速公路上演惊险追逐后被警方击毙",
-   "display_summary": "警方称，共有 45 辆车受损，21 人因轻伤接受救治，无生命危险。",
-   "translation_title": "新加坡一巴士司机在高速公路上演惊险追逐后被警方击毙",
-   "translation_summary": "警方称，共有 45 辆车受损，21 人因轻伤接受救治，无生命危险。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 784
   },
   {
    "id": "ifanr:https://www.ifanr.com/?p=1704177&utm_source=rss&utm_medium=rss&utm_campaign=",
@@ -21893,28 +21960,6 @@
    "word_count": 435
   },
   {
-   "id": "x-lxfater:2135685080014315569",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-lxfater",
-   "source_name": "铁锤人",
-   "title": "",
-   "summary": "自从 VibeCoding时代来临后，很多大公司的项目都内存泄露了！！ 比如说 oppo 的O+Connect，竟然能吃到 20gb 内存 我今天感觉电脑卡，让 6.3Astra 扫描一遍，什么后台天天狂写几百 GB → I/O 堵塞 + Spotlight 死循环索 现在已经每 3 天做定时任务，让 AI 来检查性能了！！ 建议大家试试，提示词就一句话，为什么我电脑这么卡😂",
-   "published_at": "2026-12-23T18:32:56+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://pbs.twimg.com/media/HaN5jCXbcAA0tjO.jpg"
-   },
-   "display_title": "自从 VibeCoding时代来临后，很多大公司的项目都内存泄露了！！ 比如说 oppo 的O+Connect，竟然能吃到 20gb 内存 我今天感觉电脑卡，让 6.3Astra 扫描一遍，什么后台天天狂写几百 GB → I/O 堵塞 + Spotlight 死循环索 现在已经每 3 天做定时任务，让 AI 来检查性能了！！ 建议大家试试，提示词就一句话，为什么我电脑这么卡😂",
-   "display_summary": "自从 VibeCoding时代来临后，很多大公司的项目都内存泄露了！！ 比如说 oppo 的O+Connect，竟然能吃到 20gb 内存 我今天感觉电脑卡，让 6.3Astra 扫描一遍，什么后台天天狂写几百 GB → I/O 堵塞 + Spotlight 死循环索 现在已经每 3 天做定时任务，让 AI 来检查性能了！！ 建议大家试试，提示词就一句话，为什么我电脑这么卡😂",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 167
-  },
-  {
    "id": "android-authority:https://www.androidauthority.com/vivo-15000mah-battery-phone-leak-3749587/",
    "kind": "news",
    "channel": "digital",
@@ -24373,28 +24418,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 235
-  },
-  {
-   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cq1kk74exxmdo#3",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "bbc-world",
-   "source_name": "BBC World",
-   "title": "巴西一处与世隔绝的部落走出亚马逊雨林，后续该如何应对？",
-   "summary": "巴西一处与世隔绝部落的现身，引发对该国政策的广泛质疑",
-   "published_at": "2026-12-23T08:36:26+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://ichef.bbci.co.uk/ace/standard/160/cpsprodpb/68d2/live/e42d0800-fdf4-11f1-857b-116d6e26972c.png"
-   },
-   "display_title": "巴西一处与世隔绝的部落走出亚马逊雨林，后续该如何应对？",
-   "display_summary": "巴西一处与世隔绝部落的现身，引发对该国政策的广泛质疑",
-   "translation_title": "巴西一处与世隔绝的部落走出亚马逊雨林，后续该如何应对？",
-   "translation_summary": "巴西一处与世隔绝部落的现身，引发对该国政策的广泛质疑",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 4869
   },
   {
    "id": "xhqcankao:33916",
@@ -43974,30 +43997,6 @@
    "word_count": 566
   },
   {
-   "id": "wechat-Founder Park:d3aa157b46993b62",
-   "kind": "post",
-   "channel": null,
-   "source_id": "wechat-Founder Park",
-   "source_name": "Founder Park",
-   "title": "机器人数据，到底谁在买、谁在卖？",
-   "summary": "训练大语言模型，靠的是抓取公开互联网的海量文本；但训练机器人，并没有现成的互联网语料库可以爬。 想让机器人学会叠衣服、分拣包裹、切菜备餐，只能靠真人在工厂、仓库和厨房里，戴着设备一小时一小时把动作拍下来。 我们整理了一线数据经纪人 Jake 的深度分享，拆解机器人数据产业的真实全景。从四类核心数据、六档采集设备，到上下游谁在买谁在卖，再到中印东南亚、拉美与欧美的全球供给格局： · 机器人需要什么数…",
-   "published_at": "2026-12-16T14:20:00+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/wechat/8907cbcac6115869.webp",
-    "width": 1280,
-    "height": 1706
-   },
-   "display_title": "机器人数据，到底谁在买、谁在卖？",
-   "display_summary": "训练大语言模型，靠的是抓取公开互联网的海量文本；但训练机器人，并没有现成的互联网语料库可以爬。 想让机器人学会叠衣服、分拣包裹、切菜备餐，只能靠真人在工厂、仓库和厨房里，戴着设备一小时一小时把动作拍下来。 我们整理了一线数据经纪人 Jake 的深度分享，拆解机器人数据产业的真实全景。从四类核心数据、六档采集设备，到上下游谁在买谁在卖，再到中印东南亚、拉美与欧美的全球供给格局： · 机器人需要什么数…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 499
-  },
-  {
    "id": "OneMillion_AI:6655",
    "kind": "post",
    "channel": null,
@@ -54987,7 +54986,7 @@
    "word_count": 84
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/software-factory-beyond-coding-agent/",
+   "id": "blog-phodal:https://www.phodal.com/blog/software-factory-beyond-coding-agent/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -57022,7 +57021,7 @@
    "word_count": 89
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/pero-ai4s/",
+   "id": "blog-phodal:https://www.phodal.com/blog/pero-ai4s/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -58258,7 +58257,7 @@
    "word_count": 26
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/agentic-programming-artifact/",
+   "id": "blog-phodal:https://www.phodal.com/blog/agentic-programming-artifact/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -58325,7 +58324,7 @@
    "duration_ms": 1331000
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/artifact-centered-agent-harness/",
+   "id": "blog-phodal:https://www.phodal.com/blog/artifact-centered-agent-harness/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -58390,7 +58389,7 @@
    "duration_ms": 903000
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/from-programmability-to-expressiveness/",
+   "id": "blog-phodal:https://www.phodal.com/blog/from-programmability-to-expressiveness/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -58434,7 +58433,7 @@
    "word_count": 1730
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/harness-inspector/",
+   "id": "blog-phodal:https://www.phodal.com/blog/harness-inspector/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -58569,7 +58568,7 @@
    "word_count": 6200
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/agent-plugin-engineering/",
+   "id": "blog-phodal:https://www.phodal.com/blog/agent-plugin-engineering/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -58784,7 +58783,7 @@
    "word_count": 1762
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/building-agent-friendly-projects/",
+   "id": "blog-phodal:https://www.phodal.com/blog/building-agent-friendly-projects/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -58918,7 +58917,7 @@
    "word_count": 66
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/ai-native-team-flow/",
+   "id": "blog-phodal:https://www.phodal.com/blog/ai-native-team-flow/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -58958,7 +58957,7 @@
    "word_count": 39
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/piece-agentic-build-system/",
+   "id": "blog-phodal:https://www.phodal.com/blog/piece-agentic-build-system/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
