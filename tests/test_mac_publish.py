@@ -1,7 +1,10 @@
 """Offline publication exercises real Git, the packer and the receiver."""
 from datetime import datetime, timedelta, timezone
+import gzip
 import hashlib
+import importlib.util
 import json
+import os
 from pathlib import Path
 import plistlib
 import shutil
@@ -246,7 +249,7 @@ exec '{GIT}' "$@"
         self.assertIn('published main=', result.stdout)
         self.assertFalse((self.state / 'HALT').exists())
 
-    def public_baseline_fixture(self, *, parent_index, public_index, status=200, curl_exit=0):
+    def public_baseline_fixture(self, *, parent_index, public_index, status=200, curl_exit=0, curl_exits=None, gzip_bomb=False):
         # Only the URL reported to the publisher changes. All Git I/O stays on the bare fixture;
         # all HTTP I/O is handled by the fixture command. No real collectors are installed here.
         wrapper = self.bin / 'git'
@@ -267,9 +270,15 @@ exec '{GIT}' "$@"
         self.before = self.heads()
         (self.root / 'meta.json').write_bytes(meta)
         (self.root / 'search-index.json').write_bytes(public_index)
+        calls_log = self.root / 'curl-calls.jsonl'
+        calls_log.unlink(missing_ok=True)
+        exits = list(curl_exits) if curl_exits is not None else [curl_exit]
+        bomb_path = self.root / 'search-bomb.gz'
+        if gzip_bomb:
+            bomb_path.write_bytes(gzip.compress(b'0' * (8 * 1024 * 1024)))
         curl = self.bin / 'curl'
         curl.write_text(f'''#!{sys.executable}
-import fcntl, pathlib, sys
+import fcntl, gzip, json, pathlib, sys
 with open('.git/mac-publish/lock') as lock:
     try:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -281,17 +290,40 @@ args = sys.argv[1:]
 name = args[-1].removeprefix('https://news.kwinweng.com/data/')
 if name not in ('meta.json', 'search-index.json'):
     sys.exit('unexpected public URL')
+log = pathlib.Path({str(calls_log)!r})
+prior = [json.loads(line) for line in log.read_text().splitlines()] if log.exists() else []
+attempt = sum(1 for entry in prior if entry['name'] == name)
+with log.open('a') as stream:
+    stream.write(json.dumps({{'name': name, 'args': args}}) + '\\n')
+if name == 'search-index.json' and {gzip_bomb!r}:
+    with gzip.open({str(bomb_path)!r}, 'rb') as gz:
+        while chunk := gz.read(65536):
+            sys.stdout.buffer.write(chunk)
+            sys.stdout.buffer.flush()
+    sys.stdout.buffer.write(b'200')
+    sys.stdout.buffer.flush()
+    sys.exit(0)
 body = pathlib.Path({str(self.root)!r}, name).read_bytes()
 if '--output' in args:
     pathlib.Path(args[args.index('--output') + 1]).write_bytes(body)
 else:
     sys.stdout.buffer.write(body)
 if '--write-out' in args:
-    print(200 if name == 'meta.json' else {status}, end='')
+    code = 200 if name == 'meta.json' else {status}
+    sys.stdout.buffer.write(str(code).encode('ascii'))
+sys.stdout.buffer.flush()
 if name == 'search-index.json':
-    sys.exit({curl_exit})
+    exits = {exits!r}
+    sys.exit(exits[attempt] if attempt < len(exits) else exits[-1])
 ''')
         curl.chmod(0o755)
+
+    def curl_calls(self, name=None):
+        log = self.root / 'curl-calls.jsonl'
+        if not log.exists():
+            return []
+        entries = [json.loads(line) for line in log.read_text().splitlines()]
+        return [e['args'] for e in entries if name is None or e['name'] == name]
 
     def test_verified_public_search_baseline_reaches_build_but_not_packed_output(self):
         index_bytes = b'{"items":[{"id":"previous"}]}\r\n'
@@ -349,6 +381,43 @@ if name == 'search-index.json':
     def test_public_search_index_rejects_failed_download_even_if_body_matches(self):
         self.assert_search_baseline_failure(('100644', b'{"items":[]}'), b'{"items":[]}',
                                             'cannot fetch public data/search-index.json', curl_exit=28)
+        self.assertEqual(len(self.curl_calls('search-index.json')), 3)
+
+    def test_public_search_curl_flags_and_meta_timeout_unchanged(self):
+        index_bytes = b'{"items":[{"id":"previous"}]}\n'
+        self.public_baseline_fixture(parent_index=('100644', index_bytes), public_index=index_bytes)
+        self.assert_success(self.cycle())
+        meta_calls = self.curl_calls('meta.json')
+        search_calls = self.curl_calls('search-index.json')
+        self.assertEqual(len(meta_calls), 1)
+        self.assertEqual(len(search_calls), 1)
+        meta_args, search_args = meta_calls[0], search_calls[0]
+        self.assertEqual(meta_args[meta_args.index('--max-time') + 1], '20')
+        self.assertNotIn('--compressed', meta_args)
+        self.assertIn('--compressed', search_args)
+        self.assertEqual(search_args[search_args.index('--connect-timeout') + 1], '15')
+        self.assertEqual(search_args[search_args.index('--max-time') + 1], '60')
+        self.assertNotIn('--max-filesize', search_args)
+        self.assertNotIn('--output', search_args)
+
+    def test_public_search_retries_transient_28_then_succeeds(self):
+        index_bytes = b'{"items":[{"id":"retried"}]}\n'
+        self.public_baseline_fixture(parent_index=('100644', index_bytes), public_index=index_bytes,
+                                     curl_exits=[28, 28, 0])
+        result = self.cycle()
+        self.assert_success(result)
+        self.assertEqual(len(self.curl_calls('search-index.json')), 3)
+        self.assertEqual((self.checkout / '.git/search-baseline.bytes').read_bytes(), index_bytes)
+
+    def test_public_search_non_transient_exit_does_not_retry(self):
+        self.assert_search_baseline_failure(('100644', b'{"items":[]}'), b'{"items":[]}',
+                                            'cannot fetch public data/search-index.json: curl exited 22', curl_exit=22)
+        self.assertEqual(len(self.curl_calls('search-index.json')), 1)
+
+    def test_public_search_rejects_oversized_gzip_bomb_without_retry(self):
+        self.assert_search_baseline_failure(('100644', b'{"items":[]}'), b'{"items":[]}',
+                                            'exceeds expected size', gzip_bomb=True)
+        self.assertEqual(len(self.curl_calls('search-index.json')), 1)
 
     def test_public_search_mismatch_preserves_checkpoint_and_retries_next_round(self):
         index_bytes = b'{"items":[]}\n'
@@ -878,3 +947,164 @@ exec '{GIT}' "$@"
         self.assertEqual((self.state / 'refs.json').read_text(), '{"refs/heads/main": ')
         self.assertEqual((self.checkout / 'tg.db').read_bytes(), database)
         self.assertEqual(self.heads(), heads)
+
+
+def _load_mac_publish():
+    spec = importlib.util.spec_from_file_location('mac_publish_search_test', ROOT / 'tools/mac_publish.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class SearchBaselineFetchTests(unittest.TestCase):
+    def setUp(self):
+        self.mac_publish = _load_mac_publish()
+        temporary = tempfile.TemporaryDirectory(prefix='search-baseline-test-')
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name).resolve()
+        self.bin = self.root / 'bin'
+        self.bin.mkdir()
+        self.env = {'PATH': f'{self.bin}:{os.environ["PATH"]}'}
+        self.baseline = self.root / 'verified-search-baseline.json'
+        self.calls = self.root / 'calls.jsonl'
+
+    def install_fake_curl(self, *, body=b'', status=200, exits=(0,), gzip_bomb_bytes=0):
+        self.calls.unlink(missing_ok=True)
+        bomb_file = self.root / 'bomb.gz'
+        written_file = self.root / 'written.txt'
+        written_file.unlink(missing_ok=True)
+        if gzip_bomb_bytes:
+            bomb_file.write_bytes(gzip.compress(b'A' * gzip_bomb_bytes))
+        body_file = self.root / 'body.bin'
+        body_file.write_bytes(body)
+        curl = self.bin / 'curl'
+        curl.write_text(f'''#!{sys.executable}
+import gzip, json, pathlib, sys
+args = sys.argv[1:]
+log = pathlib.Path({str(self.calls)!r})
+attempt = len(log.read_text().splitlines()) if log.exists() else 0
+with log.open('a') as stream:
+    stream.write(json.dumps(args) + '\\n')
+if {gzip_bomb_bytes!r}:
+    total = 0
+    written = pathlib.Path({str(written_file)!r})
+    try:
+        with gzip.open({str(bomb_file)!r}, 'rb') as gz:
+            while chunk := gz.read(65536):
+                sys.stdout.buffer.write(chunk)
+                sys.stdout.buffer.flush()
+                total += len(chunk)
+                written.write_text(str(total))
+        sys.stdout.buffer.write(b'200')
+        sys.stdout.buffer.flush()
+    except BrokenPipeError:
+        written.write_text(str(total))
+        sys.exit(0)
+    sys.exit(0)
+exits = {list(exits)!r}
+code = exits[attempt] if attempt < len(exits) else exits[-1]
+if code == 0:
+    sys.stdout.buffer.write(pathlib.Path({str(body_file)!r}).read_bytes())
+    sys.stdout.buffer.write(str({status}).encode('ascii'))
+    sys.stdout.buffer.flush()
+sys.exit(code)
+''')
+        curl.chmod(0o755)
+        return written_file
+
+    def read_calls(self):
+        if not self.calls.exists():
+            return []
+        return [json.loads(line) for line in self.calls.read_text().splitlines()]
+
+    def test_transient_codes_retry_with_3s_delay_and_succeed(self):
+        expected = b'{"items":[{"id":"ok"}]}\n'
+        for code in (28, 35, 52, 56):
+            with self.subTest(code=code):
+                self.baseline.unlink(missing_ok=True)
+                self.install_fake_curl(body=expected, exits=(code, 0))
+                sleeps = []
+                self.mac_publish.fetch_verified_search_baseline(
+                    expected, self.baseline, env=self.env, sleep=sleeps.append,
+                )
+                self.assertEqual(self.baseline.read_bytes(), expected)
+                self.assertEqual(sleeps, [3])
+                calls = self.read_calls()
+                self.assertEqual(len(calls), 2)
+                self.assertIn('--compressed', calls[0])
+                self.assertNotIn('--max-filesize', calls[0])
+                self.assertEqual(calls[0][calls[0].index('--connect-timeout') + 1], '15')
+                self.assertEqual(calls[0][calls[0].index('--max-time') + 1], '60')
+
+        self.baseline.unlink(missing_ok=True)
+        self.install_fake_curl(body=expected, exits=(28, 56, 0))
+        sleeps = []
+        self.mac_publish.fetch_verified_search_baseline(
+            expected, self.baseline, env=self.env, sleep=sleeps.append,
+        )
+        self.assertEqual(self.baseline.read_bytes(), expected)
+        self.assertEqual(sleeps, [3, 3])
+        self.assertEqual(len(self.read_calls()), 3)
+
+    def test_three_transient_failures_stop_without_extra_retry(self):
+        expected = b'{"items":[]}\n'
+        self.install_fake_curl(body=expected, exits=(28, 28, 28, 0))
+        sleeps = []
+        with self.assertRaisesRegex(RuntimeError, 'curl exited 28'):
+            self.mac_publish.fetch_verified_search_baseline(
+                expected, self.baseline, env=self.env, sleep=sleeps.append,
+            )
+        self.assertEqual(len(self.read_calls()), 3)
+        self.assertEqual(sleeps, [3, 3])
+        self.assertFalse(self.baseline.exists())
+
+    def test_non_transient_codes_never_retry(self):
+        expected = b'{"items":[]}\n'
+        for code in (6, 7, 22, 61):
+            with self.subTest(code=code):
+                self.baseline.unlink(missing_ok=True)
+                self.install_fake_curl(body=expected, exits=(code, 0))
+                sleeps = []
+                with self.assertRaisesRegex(RuntimeError, f'curl exited {code}'):
+                    self.mac_publish.fetch_verified_search_baseline(
+                        expected, self.baseline, env=self.env, sleep=sleeps.append,
+                    )
+                self.assertEqual(len(self.read_calls()), 1)
+                self.assertEqual(sleeps, [])
+                self.assertFalse(self.baseline.exists())
+
+    def test_gzip_bomb_killed_at_streaming_cap_without_retry(self):
+        expected = b'{"items":[{"id":"1"}]}\n'
+        bomb_size = 8 * 1024 * 1024
+        written_file = self.install_fake_curl(gzip_bomb_bytes=bomb_size)
+        sleeps = []
+        with self.assertRaisesRegex(RuntimeError, 'exceeds expected size'):
+            self.mac_publish.fetch_verified_search_baseline(
+                expected, self.baseline, env=self.env, sleep=sleeps.append,
+            )
+        self.assertEqual(len(self.read_calls()), 1)
+        self.assertEqual(sleeps, [])
+        self.assertFalse(self.baseline.exists())
+        written = int(written_file.read_text()) if written_file.exists() else 0
+        self.assertLess(written, bomb_size // 4)
+
+    def test_exact_byte_comparison_rejects_shorter_longer_flipped_and_non_200(self):
+        expected = b'{"items":[{"id":"1"}]}\n'
+        cases = (
+            ('shorter', expected[:-1], 200, 'differs from the Pages parent'),
+            ('longer', expected + b' ', 200, 'exceeds expected size'),
+            ('flipped', b'{"items":[{"id":"2"}]}\n', 200, 'differs from the Pages parent'),
+            ('non-200', expected, 206, 'returned HTTP 206'),
+        )
+        for label, body, status, pattern in cases:
+            with self.subTest(case=label):
+                self.baseline.unlink(missing_ok=True)
+                self.install_fake_curl(body=body, status=status)
+                sleeps = []
+                with self.assertRaisesRegex(RuntimeError, pattern):
+                    self.mac_publish.fetch_verified_search_baseline(
+                        expected, self.baseline, env=self.env, sleep=sleeps.append,
+                    )
+                self.assertEqual(len(self.read_calls()), 1)
+                self.assertEqual(sleeps, [])
+                self.assertFalse(self.baseline.exists())

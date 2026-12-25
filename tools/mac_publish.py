@@ -14,6 +14,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 from urllib.parse import urlsplit
 
 
@@ -25,6 +26,12 @@ X_INBOX = '/Volumes/kwin_SSD/Development/shiguang-data/x-inbox'
 META_PATH = 'rebang/data/meta.json'
 SEARCH_PATH = 'rebang/data/search-index.json'
 PUBLIC_SEARCH = 'https://news.kwinweng.com/data/search-index.json'
+SEARCH_CONNECT_TIMEOUT = 15
+SEARCH_MAX_TIME = 60
+SEARCH_RETRY_CODES = frozenset((28, 35, 52, 56))
+SEARCH_MAX_RETRIES = 2
+SEARCH_RETRY_DELAY = 3
+SEARCH_READ_CHUNK = 65536
 PUSH_TIMEOUT = 900
 SKIPPED = 75  # EX_TEMPFAIL: nothing published, nothing stopped, the next round retries
 SHA = re.compile(r'[0-9a-f]{40}')
@@ -116,6 +123,77 @@ def source_credentials(state, home=None):
         else:
             env[key] = ''
     return env, enabled
+
+
+def fetch_verified_search_baseline(expected, baseline, *, env, pass_fds=(), url=PUBLIC_SEARCH, sleep=time.sleep):
+    """Fetch PUBLIC_SEARCH with gzip compression, bounded transient retries, streaming size cap, and exact verification."""
+    command = (
+        'curl', '-qfsS', '--proto', '=https', '--compressed',
+        '--connect-timeout', str(SEARCH_CONNECT_TIMEOUT),
+        '--max-time', str(SEARCH_MAX_TIME),
+        '-H', 'Cache-Control: no-cache',
+        '--write-out', '%{http_code}',
+        url,
+    )
+    # Cap decompressed bytes to len(expected) plus the 3-byte %{http_code} suffix to defend against gzip bombs.
+    limit = len(expected) + 3
+    for attempt in range(SEARCH_MAX_RETRIES + 1):
+        buf = bytearray()
+        oversized = False
+        try:
+            with subprocess.Popen(command, cwd=ROOT, env=env, pass_fds=pass_fds, stdout=subprocess.PIPE) as proc:
+                try:
+                    assert proc.stdout is not None
+                    while True:
+                        remaining = (limit + 1) - len(buf)
+                        if remaining <= 0:
+                            oversized = True
+                            break
+                        chunk = proc.stdout.read(min(SEARCH_READ_CHUNK, remaining))
+                        if not chunk:
+                            break
+                        buf.extend(chunk)
+                    if len(buf) > limit:
+                        oversized = True
+                    if oversized:
+                        proc.kill()
+                        proc.stdout.close()
+                        proc.wait()
+                        raise RuntimeError(
+                            'public data/search-index.json exceeds expected size and differs from the Pages parent; '
+                            'cannot use it as the search baseline'
+                        )
+                    proc.stdout.close()
+                    returncode = proc.wait()
+                except BaseException:
+                    if proc.poll() is None:
+                        proc.kill()
+                    raise
+        except OSError as error:
+            raise RuntimeError(f'cannot fetch public data/search-index.json: {error}') from None
+
+        if returncode != 0:
+            if returncode in SEARCH_RETRY_CODES and attempt < SEARCH_MAX_RETRIES:
+                print(
+                    f'public data/search-index.json transient curl exit {returncode}; '
+                    f'retrying ({attempt + 1}/{SEARCH_MAX_RETRIES}) in {SEARCH_RETRY_DELAY}s',
+                    file=sys.stderr,
+                    flush=True,
+                )
+                sleep(SEARCH_RETRY_DELAY)
+                continue
+            raise RuntimeError(f'cannot fetch public data/search-index.json: curl exited {returncode}')
+
+        if len(buf) < 3 or not buf[-3:].isdigit():
+            raise RuntimeError('public data/search-index.json returned an invalid HTTP status')
+        status = bytes(buf[-3:])
+        if status != b'200':
+            raise RuntimeError(f'public data/search-index.json returned HTTP {status.decode("ascii", errors="replace")}')
+        body = bytes(buf[:-3])
+        if body != expected:
+            raise RuntimeError('public data/search-index.json differs from the Pages parent; cannot use it as the search baseline')
+        baseline.write_bytes(body)
+        return
 
 
 def run_cycle(code_sha, state, lock):
@@ -301,15 +379,7 @@ def run_cycle(code_sha, state, lock):
 
             expected = search_index(pages_parent, 'parent')
             baseline = work / 'verified-search-baseline.json'
-            try:
-                status = run(*curl, '--max-filesize', str(len(expected)), '--output', str(baseline),
-                             '--write-out', '%{http_code}', PUBLIC_SEARCH, capture=True)
-            except (OSError, subprocess.CalledProcessError) as error:
-                raise RuntimeError(f'cannot fetch public data/search-index.json: {error}') from None
-            if status != b'200':
-                raise RuntimeError(f'public data/search-index.json returned HTTP {status.decode("ascii", errors="replace")}')
-            if baseline.read_bytes() != expected:
-                raise RuntimeError('public data/search-index.json differs from the Pages parent; cannot use it as the search baseline')
+            fetch_verified_search_baseline(expected, baseline, env=env, pass_fds=(lock,))
             print(f'public_baseline_search_sha256={hashlib.sha256(expected).hexdigest()}', flush=True)
             del expected
             refresh_env.update(REBANG_X_INBOX=X_INBOX, REBANG_VERIFIED_SEARCH_BASELINE=str(baseline))
