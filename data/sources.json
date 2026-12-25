@@ -35648,8 +35648,24 @@
     },
     {
       "id": "CE_Observe",
-      "last_update": "2026-12-25T16:06:09+08:00",
+      "last_update": "2026-12-25T17:17:43+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-25",
+          "hot": false,
+          "hour": "2026-12-25 17:00",
+          "id": "ca1d2adedeaa7d51c5a2",
+          "image": "",
+          "link": "https://t.me/CE_Observe/45088",
+          "source": "CE_Observe",
+          "source_name": "每日消费电子观察",
+          "summary": "韩国拟扩展数字“橡皮擦”，协助年轻人删除父母“晒娃”痕迹",
+          "text": "韩国拟扩展数字“橡皮擦”，协助年轻人删除父母“晒娃”痕迹",
+          "time": "2026-12-25T17:17:43+08:00",
+          "title": "韩国拟扩展数字“橡皮擦”，协助年轻人删除父母“晒娃”痕迹",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-25",
@@ -48292,10 +48308,10 @@
         }
       ],
       "name": "每日消费电子观察",
-      "seven_day_count": 63,
+      "seven_day_count": 64,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 8,
+      "today_count": 9,
       "type": "telegram",
       "url": "https://t.me/CE_Observe"
     },
@@ -48853,7 +48869,7 @@
           "hot": false,
           "hour": "2026-12-11 17:00",
           "id": "6cd1c943a60fb83b7751",
-          "image": "media/TimeHorizonX/2057_1.webp",
+          "image": "",
           "link": "https://t.me/TimeHorizonX/2057",
           "source": "TimeHorizonX",
           "source_name": "Time经济观察",
@@ -56279,8 +56295,40 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-25T16:14:44+08:00",
+      "last_update": "2026-12-25T17:55:39+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-25",
+          "hot": false,
+          "hour": "2026-12-25 17:00",
+          "id": "d78e8cd068951f6b5eac",
+          "image": "media/zaihuapd/46001_1.jpg",
+          "link": "https://t.me/zaihuapd/46001",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "🤖 豆包工作上线「工作台」，覆盖 21 个专业场景 豆包工作 11 月 16 日宣布上线「工作台」功能，首批覆盖金融、医疗、教育等 21 个专业场景，为专业工作场景提供预置技能与工具的 AI 工作空间。 金融投研工作台首页设有公告解读、业绩分析、市场简报、公司研究等入口，可按需接入万得、同花顺、国泰海通等数据服务；用户也能自建个人工作台并分享。 IT之家 🌸 科技圈· 茶馆 · 投稿",
+          "text": "🤖 豆包工作上线「工作台」，覆盖 21 个专业场景 豆包工作 11 月 16 日宣布上线「工作台」功能，首批覆盖金融、医疗、教育等 21 个专业场景，为专业工作场景提供预置技能与工具的 AI 工作空间。 金融投研工作台首页设有公告解读、业绩分析、市场简报、公司研究等入口，可按需接入万得、同花顺、国泰海通等数据服务；用户也能自建个人工作台并分享。 IT之家 🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-25T17:55:39+08:00",
+          "title": "🤖 豆包工作上线「工作台」，覆盖 21 个专业场景 豆包工作 11 月 16 日宣布上线「工作台」功能，首批覆盖金融、医疗、教育等 21 个专业场景，为专业工作场景提供预置…",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-25",
+          "hot": false,
+          "hour": "2026-12-25 17:00",
+          "id": "8daa9115db36e2b8de78",
+          "image": "media/zaihuapd/46000_1.jpg",
+          "link": "https://t.me/zaihuapd/46000",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "日本数字厅 12 月 25 日称，其运营的 Mynaportal 电子申请系统和法人设立一站式服务遭外部非法访问，约 30 万人的姓名、住址等信息可能外泄，其中涉及约 9000 人的个人编号、1.1 万人的账户号码。\n\n该厅 12 月 19 日检测到异常，当天停用相关服务。目前尚未确认出现二次损害，服务争取明年 1 月尽早恢复。上述数字可能随调查变动。\n\nデジタル庁\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "日本数字厅 12 月 25 日称，其运营的 Mynaportal 电子申请系统和法人设立一站式服务遭外部非法访问，约 30 万人的姓名、住址等信息可能外泄，其中涉及约 9000 人的个人编号、1.1 万人的账户号码。\n\n该厅 12 月 19 日检测到异常，当天停用相关服务。目前尚未确认出现二次损害，服务争取明年 1 月尽早恢复。上述数字可能随调查变动。\n\nデジタル庁\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-25T17:10:39+08:00",
+          "title": "日本数字厅称系统遭非法访问，约 30 万人个人信息可能外泄",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-25",
@@ -56348,7 +56396,7 @@
         {
           "category": "科技",
           "day": "2026-12-25",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-25 14:00",
           "id": "90551a50f5d597e59854",
           "image": "",
@@ -66172,7 +66220,7 @@
         {
           "category": "科技",
           "day": "2026-11-25",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-25 17:00",
           "id": "5a10c1848d9449ac44fc",
           "image": "",
@@ -81723,10 +81771,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 130,
+      "seven_day_count": 132,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 14,
+      "today_count": 16,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -82172,7 +82220,7 @@
           "hot": false,
           "hour": "2026-12-11 17:00",
           "id": "6666a40123bf400ae6bc",
-          "image": "media/NewlearnerChannel/16235_1.webp",
+          "image": "",
           "link": "https://t.me/NewlearnerChannel/16235",
           "source": "NewlearnerChannel",
           "source_name": "Newlearnerの自留地",
@@ -88126,8 +88174,40 @@
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-25T17:01:04+08:00",
+      "last_update": "2026-12-25T18:03:42+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-25",
+          "hot": false,
+          "hour": "2026-12-25 18:00",
+          "id": "15f742616f0cedc5cb7a",
+          "image": "media/OneMillion_AI/6940_1.jpg",
+          "link": "https://t.me/OneMillion_AI/6940",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "Mistral 发布 Mistral 5 一周后，为编程工具 Mistral Vibe 换上了新版 Harness。因此 Artificial Analysis 编程代理榜实测里，Mistral 5 Nano 从 31 分涨到 42 分，Flash 从 43 分涨到 47 分。\n\n95B 的小模型 Nano 涨幅最猛，逼近自家 422B 模型 Flash 一周前的 43 分，追平 Grok 4.7。它的终端操作和代码库问答各涨 14 个百分点，单任务 API 成本从 0.35 美元升到 0.42 美元，但耗时从 33.8 分钟缩到 26.5 分钟。\n\n大模型 Flash 这次涨了 4 分，终端操作和代码库问答分别提高 6 个和 5 个百分点。它的单任务 API 成本反而从 0.67 美元降到 0.63 美元，耗时从 30.3 分钟缩到 24.5 分钟。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "text": "Mistral 发布 Mistral 5 一周后，为编程工具 Mistral Vibe 换上了新版 Harness。因此 Artificial Analysis 编程代理榜实测里，Mistral 5 Nano 从 31 分涨到 42 分，Flash 从 43 分涨到 47 分。\n\n95B 的小模型 Nano 涨幅最猛，逼近自家 422B 模型 Flash 一周前的 43 分，追平 Grok 4.7。它的终端操作和代码库问答各涨 14 个百分点，单任务 API 成本从 0.35 美元升到 0.42 美元，但耗时从 33.8 分钟缩到 26.5 分钟。\n\n大模型 Flash 这次涨了 4 分，终端操作和代码库问答分别提高 6 个和 5 个百分点。它的单任务 API 成本反而从 0.67 美元降到 0.63 美元，耗时从 30.3 分钟缩到 24.5 分钟。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-25T18:03:42+08:00",
+          "title": "Mistral升级编程工具Vibe运行框架：Mistral 5 Nano暴涨11分，追平Grok 4.7",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-25",
+          "hot": false,
+          "hour": "2026-12-25 17:00",
+          "id": "e35771002e15816e3435",
+          "image": "media/OneMillion_AI/6939_1.jpg",
+          "link": "https://t.me/OneMillion_AI/6939",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "马斯克转发了一段麻省理工学院物理学家 Max Tegmark 的访谈切片。他在配文中称，到 2027 年，数字超级智能将在一切事情上超越几乎所有人。\n\n这段切片出自 Max Tegmark 11 月 28 日做客播客《Pod Save America》的对话。这位生命未来研究所联合创始人称，不少 AI 公司内部人士私下告诉他，人类最早可能在 2027 年失去对 AI 的控制。\n\n他认为，AI 在数学和计算机领域已经超过人类，而这正是造出更强 AI 所需的核心能力。一旦机器能自己改进自己，升级速度就会快到人类管不住。他同时警告，各家 AI 实验室正竞相冲刺自我改进能力，安全约束却远远没跟上。\n\n眼下 2026 年只剩最后一周，马斯克此前喊过的 2025、2026 年节点已基本落空。2024 年 4 月与挪威主权财富基金 CEO Nicolai Tangen 对话时，他预测比最聪明人类更聪明的 AI 会在 2025 或 2026 年出现。今年 1 月在达沃斯对谈贝莱德 CEO Larry Fink 时，他改口称今年底前可能实现，最晚不晚于明年。\n\n信源\n\n动察 Beating 频道 · 动",
+          "text": "马斯克转发了一段麻省理工学院物理学家 Max Tegmark 的访谈切片。他在配文中称，到 2027 年，数字超级智能将在一切事情上超越几乎所有人。\n\n这段切片出自 Max Tegmark 11 月 28 日做客播客《Pod Save America》的对话。这位生命未来研究所联合创始人称，不少 AI 公司内部人士私下告诉他，人类最早可能在 2027 年失去对 AI 的控制。\n\n他认为，AI 在数学和计算机领域已经超过人类，而这正是造出更强 AI 所需的核心能力。一旦机器能自己改进自己，升级速度就会快到人类管不住。他同时警告，各家 AI 实验室正竞相冲刺自我改进能力，安全约束却远远没跟上。\n\n眼下 2026 年只剩最后一周，马斯克此前喊过的 2025、2026 年节点已基本落空。2024 年 4 月与挪威主权财富基金 CEO Nicolai Tangen 对话时，他预测比最聪明人类更聪明的 AI 会在 2025 或 2026 年出现。今年 1 月在达沃斯对谈贝莱德 CEO Larry Fink 时，他改口称今年底前可能实现，最晚不晚于明年。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-25T17:28:09+08:00",
+          "title": "2026年仅剩一周，马斯克称数字超级智能明年超越几乎所有人",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-25",
@@ -98403,7 +98483,7 @@
         {
           "category": "科技",
           "day": "2026-11-25",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-25 17:00",
           "id": "f8cef011ca8c2f5e05bb",
           "image": "",
@@ -108626,10 +108706,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 154,
+      "seven_day_count": 156,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 14,
+      "today_count": 16,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
