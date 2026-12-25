@@ -21906,7 +21906,7 @@
           "hot": false,
           "hour": "2026-12-11 23:00",
           "id": "d9741d3d2c0d52cb8cc5",
-          "image": "media/zaihuapd/45721_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45721",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -135593,7 +135593,7 @@
       "hot": false,
       "hour": "2026-12-11 23:00",
       "id": "d9741d3d2c0d52cb8cc5",
-      "image": "media/zaihuapd/45721_1.webp",
+      "image": "",
       "link": "https://t.me/zaihuapd/45721",
       "source": "zaihuapd",
       "source_name": "在花科技圈",
@@ -222245,5 +222245,5 @@
     }
   ],
   "sample": false,
-  "updated": "2026-12-25T22:05:18.323952+08:00"
+  "updated": "2026-12-25T23:05:16.813727+08:00"
 }
