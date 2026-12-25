@@ -21736,7 +21736,7 @@
           "hot": true,
           "hour": "2026-12-12 03:00",
           "id": "de556dffd660ba7af667",
-          "image": "media/zaihuapd/45724_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45724",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -21773,7 +21773,7 @@
           "hot": false,
           "hour": "2026-12-12 02:00",
           "id": "76b45931d9be7deffc57",
-          "image": "media/yxzbp/10339_1.webp",
+          "image": "",
           "link": "https://t.me/yxzbp/10339",
           "source": "yxzbp",
           "source_name": "严选君综合福利社",
@@ -135507,7 +135507,7 @@
       "hot": true,
       "hour": "2026-12-12 03:00",
       "id": "de556dffd660ba7af667",
-      "image": "media/zaihuapd/45724_1.webp",
+      "image": "",
       "link": "https://t.me/zaihuapd/45724",
       "source": "zaihuapd",
       "source_name": "在花科技圈",
@@ -135539,7 +135539,7 @@
       "hot": false,
       "hour": "2026-12-12 02:00",
       "id": "76b45931d9be7deffc57",
-      "image": "media/yxzbp/10339_1.webp",
+      "image": "",
       "link": "https://t.me/yxzbp/10339",
       "source": "yxzbp",
       "source_name": "严选君综合福利社",
@@ -222383,5 +222383,5 @@
     }
   ],
   "sample": false,
-  "updated": "2026-12-26T02:05:14.310616+08:00"
+  "updated": "2026-12-26T03:05:18.091931+08:00"
 }
