@@ -1,8 +1,8 @@
 {
  "schema": "rebang.search-index/1",
- "publication_id": "bfd641f65e2d431c8f1e3e8fe1715c99c41bbcf2092f5f4694b15d8eb7c3fdc8",
+ "publication_id": "c477d5175c9759621570ffe59edc0d1ab958ae7c15037fcbe59e32f8c3ffcffb",
  "timezone": "Asia/Shanghai",
- "generated_at": "2026-12-26T06:15:03+08:00",
+ "generated_at": "2026-12-26T07:14:47+08:00",
  "entries": [
   {
    "id": "github-trending:thesysdev/openui",
@@ -12,7 +12,7 @@
    "source_name": "GitHub Trending",
    "title": "thesysdev/openui · 生成式 UI 的开放标准",
    "summary": "生成式 UI 的开放标准",
-   "published_at": "2026-12-26T06:13:49+08:00",
+   "published_at": "2026-12-26T07:13:37+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -32,7 +32,7 @@
    "source_name": "GitHub Trending",
    "title": "pydantic/monty · 一款用 Rust 编写的安全 Python 沙箱，专为运行 AI 编写的代码而设计。",
    "summary": "一款用 Rust 编写的安全 Python 沙箱，专为运行 AI 编写的代码而设计。",
-   "published_at": "2026-12-26T06:13:49+08:00",
+   "published_at": "2026-12-26T07:13:37+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -52,7 +52,7 @@
    "source_name": "GitHub Trending",
    "title": "pingdotgg/t3code · 在任意电脑或手机上操控 Claude Code、Codex 等工具的最佳方式",
    "summary": "在任意电脑或手机上操控 Claude Code、Codex 等工具的最佳方式",
-   "published_at": "2026-12-26T06:13:49+08:00",
+   "published_at": "2026-12-26T07:13:37+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -72,7 +72,7 @@
    "source_name": "GitHub Trending",
    "title": "nextlevelbuilder/ui-ux-pro-max-skill · 一项为跨多平台构建专业 UI/UX 提供设计智能的 AI 技能。",
    "summary": "一项为跨多平台构建专业 UI/UX 提供设计智能的 AI 技能。",
-   "published_at": "2026-12-26T06:13:49+08:00",
+   "published_at": "2026-12-26T07:13:37+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -92,7 +92,7 @@
    "source_name": "GitHub Trending",
    "title": "mlflow/mlflow · 面向智能体、LLM 及机器学习模型的开源 AI 工程平台。MLflow 赋能各种规模的团队在控制成本、管理模型与数据访问权限的同时，调试、评估、监控和优化生产级 AI 应用程序。",
    "summary": "面向智能体、LLM 及机器学习模型的开源 AI 工程平台。MLflow 赋能各种规模的团队在控制成本、管理模型与数据访问权限的同时，调试、评估、监控和优化生产级 AI 应用程序。",
-   "published_at": "2026-12-26T06:13:49+08:00",
+   "published_at": "2026-12-26T07:13:37+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -112,7 +112,7 @@
    "source_name": "GitHub Trending",
    "title": "kalil0321/reverse-api-engineer · 将任何网站逆向工程为强类型的 API 客户端。支持 Claude Code、Codex、Cursor 和 OpenCode。",
    "summary": "将任何网站逆向工程为强类型的 API 客户端。支持 Claude Code、Codex、Cursor 和 OpenCode。",
-   "published_at": "2026-12-26T06:13:49+08:00",
+   "published_at": "2026-12-26T07:13:37+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -132,7 +132,7 @@
    "source_name": "GitHub Trending",
    "title": "google-gemini/demolab · 用于构建和复现 Gemini 模型演示的技能、提示词及脚本",
    "summary": "用于构建和复现 Gemini 模型演示的技能、提示词及脚本",
-   "published_at": "2026-12-26T06:13:49+08:00",
+   "published_at": "2026-12-26T07:13:37+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -152,7 +152,7 @@
    "source_name": "GitHub Trending",
    "title": "ccch1mneyyy/dsh-TUI · DSH 官方首推的 TUI 插件——高性能、低占用，带可爱的像素鲸鱼，鼠标交互丝滑。可通过 npm 一键安装。/ DSH 官方首推的 TUI 插件，高性能低占用，可爱像素鲸鱼，流畅鼠标交互，npm 一键安装",
    "summary": "DSH 官方首推的 TUI 插件——高性能、低占用，带可爱的像素鲸鱼，鼠标交互丝滑。可通过 npm 一键安装。/ DSH 官方首推的 TUI 插件，高性能低占用，可爱像素鲸鱼，流畅鼠标交互，npm 一键安装",
-   "published_at": "2026-12-26T06:13:49+08:00",
+   "published_at": "2026-12-26T07:13:37+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -172,7 +172,7 @@
    "source_name": "GitHub Trending",
    "title": "armanlife/arman-vpn-client · 适用于 Android、Windows、macOS 和 Linux 的非官方 Firefox VPN 客户端。支持配合你的 Mozilla 账户使用。",
    "summary": "适用于 Android、Windows、macOS 和 Linux 的非官方 Firefox VPN 客户端。支持配合你的 Mozilla 账户使用。",
-   "published_at": "2026-12-26T06:13:49+08:00",
+   "published_at": "2026-12-26T07:13:37+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -192,7 +192,7 @@
    "source_name": "GitHub Trending",
    "title": "alibaba/open-code-review · 安全、快速、高效，经受过阿里巴巴超大规模实战检验。混合架构代码审查工具：确定性流水线 + 大模型 Agent，精准行级评论，内置多语言规则集（空指针异常 NPE、线程安全、XSS、SQL 注入），兼容 OpenAI 和 Anthropic。",
    "summary": "安全、快速、高效，经受过阿里巴巴超大规模实战检验。混合架构代码审查工具：确定性流水线 + 大模型 Agent，精准行级评论，内置多语言规则集（空指针异常 NPE、线程安全、XSS、SQL 注入），兼容 OpenAI 和 Anthropic。",
-   "published_at": "2026-12-26T06:13:49+08:00",
+   "published_at": "2026-12-26T07:13:37+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -212,7 +212,7 @@
    "source_name": "GitHub Trending",
    "title": "Thysrael/Horizon · 📡 专属你的 AI 新闻雷达。每日生成中英双语简报。 | 用 AI 构建你专属的新闻雷达",
    "summary": "📡 专属你的 AI 新闻雷达。每日生成中英双语简报。 | 用 AI 构建你专属的新闻雷达",
-   "published_at": "2026-12-26T06:13:49+08:00",
+   "published_at": "2026-12-26T07:13:37+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -232,7 +232,7 @@
    "source_name": "GitHub Trending",
    "title": "Gamer92000/echo-dot-assist · 将 Amazon Echo 设备（Echo Dot 3、Echo Dot 2、Echo 2）改造成本地 Home Assistant 语音卫星端。保留亚马逊的麦克风音频处理与唤醒词引擎，用支持 ESPHome 或 Wyoming 协议的轻量 C 语言后台进程替换 Alexa。支持通过 Music Assistant 实现多房间音乐播放、蓝牙音箱以及代理功能，全程无需依赖云端。",
    "summary": "将 Amazon Echo 设备（Echo Dot 3、Echo Dot 2、Echo 2）改造成本地 Home Assistant 语音卫星端。保留亚马逊的麦克风音频处理与唤醒词引擎，用支持 ESPHome 或 Wyoming 协议的轻量 C 语言后台进程替换 Alexa。支持通过 Music Assistant 实现多房间音乐播放、蓝牙音箱以及代理功能，全程无需依赖云端。",
-   "published_at": "2026-12-26T06:13:49+08:00",
+   "published_at": "2026-12-26T07:13:37+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -252,7 +252,7 @@
    "source_name": "GitHub Trending",
    "title": "BerriAI/litellm · 最快、最轻量的 AI 网关。基于 Rust 核心并提供 Python SDK。支持以 OpenAI（或原生）格式调用 100 多个大语言模型 API，兼具成本追踪、安全防护栏、负载均衡及日志记录功能 [支持 Bedrock、Azure、OpenAI、Anthropic、VertexAI、vLLM、Nvidia NIM]",
    "summary": "最快、最轻量的 AI 网关。基于 Rust 核心并提供 Python SDK。支持以 OpenAI（或原生）格式调用 100 多个大语言模型 API，兼具成本追踪、安全防护栏、负载均衡及日志记录功能 [支持 Bedrock、Azure、OpenAI、Anthropic、VertexAI、vLLM、Nvidia NIM]",
-   "published_at": "2026-12-26T06:13:49+08:00",
+   "published_at": "2026-12-26T07:13:37+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -272,7 +272,7 @@
    "source_name": "GitHub Trending",
    "title": "0x0funky/agent-sprite-forge · 能将一条指令转化为 2D 游戏素材的智能体技能：角色、招式、地图，如今甚至能直接生成可在浏览器中游玩的完整游戏。",
    "summary": "能将一条指令转化为 2D 游戏素材的智能体技能：角色、招式、地图，如今甚至能直接生成可在浏览器中游玩的完整游戏。",
-   "published_at": "2026-12-26T06:13:49+08:00",
+   "published_at": "2026-12-26T07:13:37+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -283,6 +283,118 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 146
+  },
+  {
+   "id": "wallstreetcn:https://wallstreetcn.com/articles/3788957",
+   "kind": "news",
+   "channel": "finance",
+   "source_id": "wallstreetcn",
+   "source_name": "华尔街见闻",
+   "title": "号称对标GPT-Ada水平，英伟达开源AI摄制组，但40秒短片就花费至少4519美元",
+   "summary": "英伟达新加坡团队宣称利用公开模型即可对标OpenAI未发布的GPT-Ada演示效果，但随附的实测文档显示，该类短片生产仍伴随着高昂的算力账单与密集的人工干预。 12月25日圣诞节当天， 英伟达研究院新加坡团队成员Yukang Chen在社交平台X上宣布开源nano-code2video代码生成视频智能体框架，并发布了一段40秒的雨中拉力赛3D场景短片。 据其公开表态，利用公开的GPT-6.3 Astra模型配合该框架，即可达到OpenAI在GPT-Ada发布会上展示的拉力赛画面水准， 而这段短片的账面成本高达4,518.60美元，共调用515个智能体、消耗62.8亿Token，耗时33小时。…",
+   "published_at": "2026-12-26T07:07:39+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://wpimg-wscn.awtmt.com/44a702bf-a2cd-433d-afcc-a81739eafa40.png"
+   },
+   "display_title": "号称对标GPT-Ada水平，英伟达开源AI摄制组，但40秒短片就花费至少4519美元",
+   "display_summary": "英伟达新加坡团队宣称利用公开模型即可对标OpenAI未发布的GPT-Ada演示效果，但随附的实测文档显示，该类短片生产仍伴随着高昂的算力账单与密集的人工干预。 12月25日圣诞节当天， 英伟达研究院新加坡团队成员Yukang Chen在社交平台X上宣布开源nano-code2video代码生成视频智能体框架，并发布了一段40秒的雨中拉力赛3D场景短片。 据其公开表态，利用公开的GPT-6.3 Astra模型配合该框架，即可达到OpenAI在GPT-Ada发布会上展示的拉力赛画面水准， 而这段短片的账面成本高达4,518.60美元，共调用515个智能体、消耗62.8亿Token，耗时33小时。…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 1635
+  },
+  {
+   "id": "wallstreetcn:https://wallstreetcn.com/articles/3788958",
+   "kind": "news",
+   "channel": "finance",
+   "source_id": "wallstreetcn",
+   "source_name": "华尔街见闻",
+   "title": "人工钻石价格一年暴跌30%，5000美元能买五克拉，天然钻石的机会反而来了？",
+   "summary": "人工培育钻石价格持续暴跌，正在改写美国消费者对“大钻戒”的定义。 曾经足以吸引所有人目光的三克拉钻戒，如今似乎已经不够大了。随着人工钻石价格不断下探，越来越多的准新娘开始将目光投向五克拉甚至更大的钻石。 据美媒报道，独立钻石行业分析师Paul Zimnisky提供的数据显示， 过去一年，三克拉人工钻石价格暴跌30%，中位零售价仅为2400美元，而同等品质的天然钻石售价高达52500美元，是人工钻石价格近22倍。 然而，当大颗粒、近乎完美的钻石变得触手可及时，钻石行业正面临一个新的问题： 如果人人都能买得起大钻石，什么才能让一颗钻石显得与众不同？ 5000美元买五克拉，八至十克拉也不再罕见 人工…",
+   "published_at": "2026-12-26T07:05:01+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://wpimg-wscn.awtmt.com/10b165df-ca72-46fa-96d8-3422492ab3fd.png"
+   },
+   "display_title": "人工钻石价格一年暴跌30%，5000美元能买五克拉，天然钻石的机会反而来了？",
+   "display_summary": "人工培育钻石价格持续暴跌，正在改写美国消费者对“大钻戒”的定义。 曾经足以吸引所有人目光的三克拉钻戒，如今似乎已经不够大了。随着人工钻石价格不断下探，越来越多的准新娘开始将目光投向五克拉甚至更大的钻石。 据美媒报道，独立钻石行业分析师Paul Zimnisky提供的数据显示， 过去一年，三克拉人工钻石价格暴跌30%，中位零售价仅为2400美元，而同等品质的天然钻石售价高达52500美元，是人工钻石价格近22倍。 然而，当大颗粒、近乎完美的钻石变得触手可及时，钻石行业正面临一个新的问题： 如果人人都能买得起大钻石，什么才能让一颗钻石显得与众不同？ 5000美元买五克拉，八至十克拉也不再罕见 人工…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 1534
+  },
+  {
+   "id": "zaihuapd:46010",
+   "kind": "post",
+   "channel": null,
+   "source_id": "zaihuapd",
+   "source_name": "在花科技圈",
+   "title": "OpenAI 核心产品负责人 Tibo 称额度二次重置最迟周日 8 时落地",
+   "summary": "OpenAI 核心产品与平台负责人 Tibo 表示，前一轮额度重置已基本传播到位，第二次重置会在当地时间 12 月 26 日 16:00 前落地，即不晚于北京时间 12 月 27 日 08:00。 Tibo(@thsottiaux) 🌸 科技圈· 茶馆 · 投稿",
+   "published_at": "2026-12-26T07:02:02+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "media/zaihuapd/46010_1.jpg",
+    "width": 800,
+    "height": 732
+   },
+   "display_title": "OpenAI 核心产品负责人 Tibo 称额度二次重置最迟周日 8 时落地",
+   "display_summary": "OpenAI 核心产品与平台负责人 Tibo 表示，前一轮额度重置已基本传播到位，第二次重置会在当地时间 12 月 26 日 16:00 前落地，即不晚于北京时间 12 月 27 日 08:00。 Tibo(@thsottiaux) 🌸 科技圈· 茶馆 · 投稿",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 143
+  },
+  {
+   "id": "wallstreetcn:https://wallstreetcn.com/articles/3788948",
+   "kind": "news",
+   "channel": "finance",
+   "source_id": "wallstreetcn",
+   "source_name": "华尔街见闻",
+   "title": "华尔街见闻早餐FM-Radio | 2026年12月26日",
+   "summary": "华见早安之声 要闻精选 中国 商务部 ： 美国出口管制立法如若实施，中方必将坚决反制 。 外交部 ：中方已敦促美方不得推动芯片法案落地生效，否则中方必将坚决反制。 中国央行四季度例会 ：继续实施 适度宽松 货币政策，综合运用 存款准备金率 等多种货币政策工具， 密切关注债市非理性交易行为 ，完善资本市场 稳市机制 。 中国证监会 就资本市场改革发展稳定 相关工作 与央行、国资委、金融监管总局等交流 。 证监会 拟出台评级机构监管新规，虚高评级可注销备案。 全国财政工作会议 ： 2027年财政工作“更加积极有效” ，合理分配新增地方政府债务限额，债券资金使用更加聚焦，坚决完成化债任务。 中国AI…",
+   "published_at": "2026-12-26T07:00:44+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://wdl-wscn.awtmt.com/2ed0c8c8-fb82-499d-b81c-3fd1de114eae"
+   },
+   "display_title": "华尔街见闻早餐FM-Radio | 2026年12月26日",
+   "display_summary": "华见早安之声 要闻精选 中国 商务部 ： 美国出口管制立法如若实施，中方必将坚决反制 。 外交部 ：中方已敦促美方不得推动芯片法案落地生效，否则中方必将坚决反制。 中国央行四季度例会 ：继续实施 适度宽松 货币政策，综合运用 存款准备金率 等多种货币政策工具， 密切关注债市非理性交易行为 ，完善资本市场 稳市机制 。 中国证监会 就资本市场改革发展稳定 相关工作 与央行、国资委、金融监管总局等交流 。 证监会 拟出台评级机构监管新规，虚高评级可注销备案。 全国财政工作会议 ： 2027年财政工作“更加积极有效” ，合理分配新增地方政府债务限额，债券资金使用更加聚焦，坚决完成化债任务。 中国AI…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 7728
+  },
+  {
+   "id": "wallstreetcn:https://wallstreetcn.com/articles/3788956",
+   "kind": "news",
+   "channel": "finance",
+   "source_id": "wallstreetcn",
+   "source_name": "华尔街见闻",
+   "title": "Coinbase圣诞被盗、称仅损失“少量资金”，链上监测发现8600万美元流向40个钱包",
+   "summary": "圣诞节当天，美国加密货币交易所Coinbase遭遇资金盗窃事件，一笔高达8600万美元的异常资金流出引发市场关注。 当地时间12月25日上午，Coinbase证实，攻击者利用其平台的一个漏洞窃取了公司自有资金。公司称被盗资金规模“较小”，但并未披露具体损失金额，并强调客户资金未受影响。 然而，就在Coinbase发布声明近两个小时前，多家链上监测机构已经发现大规模资金流出。其中，Lookonchain监测到，40个可能属于同一所有者的钱包从Coinbase提取了超过8600万美元的加密资产。 截至目前，Coinbase尚未证实上述8600万美元的资金流出是否与此次盗窃事件有关。对于有关这些提款…",
+   "published_at": "2026-12-26T06:42:04+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://wpimg-wscn.awtmt.com/dd1609ac-7da2-4997-a6c6-d4fa97f198d1.png"
+   },
+   "display_title": "Coinbase圣诞被盗、称仅损失“少量资金”，链上监测发现8600万美元流向40个钱包",
+   "display_summary": "圣诞节当天，美国加密货币交易所Coinbase遭遇资金盗窃事件，一笔高达8600万美元的异常资金流出引发市场关注。 当地时间12月25日上午，Coinbase证实，攻击者利用其平台的一个漏洞窃取了公司自有资金。公司称被盗资金规模“较小”，但并未披露具体损失金额，并强调客户资金未受影响。 然而，就在Coinbase发布声明近两个小时前，多家链上监测机构已经发现大规模资金流出。其中，Lookonchain监测到，40个可能属于同一所有者的钱包从Coinbase提取了超过8600万美元的加密资产。 截至目前，Coinbase尚未证实上述8600万美元的资金流出是否与此次盗窃事件有关。对于有关这些提款…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 1904
   },
   {
    "id": "wallstreetcn:https://wallstreetcn.com/articles/3788953",
@@ -329,6 +441,26 @@
    "word_count": 128
   },
   {
+   "id": "x-huangyun_122:2136581193944727784",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-huangyun_122",
+   "source_name": "huangyun_122",
+   "title": "",
+   "summary": "接下来的 2027年会巨巨巨难无比，尤其冲进来准备赚平台广告收益的人会倒下一大片 最近看到很多被 YouTube 杀掉 YPP 的账号，甭管你粉丝几千还是 10多万，只要平台认准你混剪了，AI批量做的，都把分润停了，没有特权，Reappeal 也不走人工审核 曾经轻松单号月入 3万，4万美刀的作者，黄金窗口期正式关闭 YouTube 停发工资的理由，完全会蔓延到国内。公众号，视频号，头条，抖音，都…",
+   "published_at": "2026-12-26T05:53:47+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "接下来的 2027年会巨巨巨难无比，尤其冲进来准备赚平台广告收益的人会倒下一大片 最近看到很多被 YouTube 杀掉 YPP 的账号，甭管你粉丝几千还是 10多万，只要平台认准你混剪了，AI批量做的，都把分润停了，没有特权，Reappeal 也不走人工审核 曾经轻松单号月入 3万，4万美刀的作者，黄金窗口期正式关闭 YouTube 停发工资的理由，完全会蔓延到国内。公众号，视频号，头条，抖音，都…",
+   "display_summary": "接下来的 2027年会巨巨巨难无比，尤其冲进来准备赚平台广告收益的人会倒下一大片 最近看到很多被 YouTube 杀掉 YPP 的账号，甭管你粉丝几千还是 10多万，只要平台认准你混剪了，AI批量做的，都把分润停了，没有特权，Reappeal 也不走人工审核 曾经轻松单号月入 3万，4万美刀的作者，黄金窗口期正式关闭 YouTube 停发工资的理由，完全会蔓延到国内。公众号，视频号，头条，抖音，都…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 248
+  },
+  {
    "id": "wallstreetcn:https://wallstreetcn.com/articles/3788955",
    "kind": "news",
    "channel": "finance",
@@ -347,6 +479,92 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 1862
+  },
+  {
+   "id": "x-PandaTalk8:2136575155921154169",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-PandaTalk8",
+   "source_name": "PandaTalk8",
+   "title": "",
+   "summary": "“剩下的交给你，我先睡了”",
+   "published_at": "2026-12-26T05:29:47+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "“剩下的交给你，我先睡了”",
+   "display_summary": "“剩下的交给你，我先睡了”",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 13
+  },
+  {
+   "id": "bbc-world:https://www.bbc.co.uk/news/articles/ck055pjm7gyno#0",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "美国多地遭遇暴风雨雪，圣诞节当天数千人断电且出行受阻",
+   "summary": "东北部地区受灾最为严重，迄今已有超过 2700 架次航班延误，400 架次取消。",
+   "published_at": "2026-12-26T05:15:05+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/976/cpsprodpb/e839/live/d5a194e0-0065-11f2-a06d-cf1182b337bc.png"
+   },
+   "display_title": "美国多地遭遇暴风雨雪，圣诞节当天数千人断电且出行受阻",
+   "display_summary": "东北部地区受灾最为严重，迄今已有超过 2700 架次航班延误，400 架次取消。",
+   "translation_title": "美国多地遭遇暴风雨雪，圣诞节当天数千人断电且出行受阻",
+   "translation_summary": "东北部地区受灾最为严重，迄今已有超过 2700 架次航班延误，400 架次取消。",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 985
+  },
+  {
+   "id": "x-dotey:2136567866933809568",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-dotey",
+   "source_name": "宝玉",
+   "title": "",
+   "summary": "@thecuvii 感谢分享，优化效果明显👍",
+   "published_at": "2026-12-26T05:00:49+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://pbs.twimg.com/media/HaadIRxW8AEoL_L.jpg"
+   },
+   "display_title": "@thecuvii 感谢分享，优化效果明显👍",
+   "display_summary": "@thecuvii 感谢分享，优化效果明显👍",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 21
+  },
+  {
+   "id": "macrumors:https://www.macrumors.com/2026/12/25/how-to-get-free-icloud-storage/",
+   "kind": "news",
+   "channel": "digital",
+   "source_id": "macrumors",
+   "source_name": "MacRumors",
+   "title": "买了新 iPhone？教你如何获取免费的临时 iCloud 存储空间",
+   "summary": "如果你在圣诞节收到了新的 iPhone 或 iPad，且没有足够的 iCloud 存储空间来备份旧设备，Apple 会免费为你提供所需的额外空间。Apple 在 iOS 15 中推出了这项功能。无论你是用满了免费的 5GB 空间，还是达到了付费 iC…",
+   "published_at": "2026-12-26T05:00:12+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://images.macrumors.com/article-new/2026/07/General-iCloud-App-Feature.jpg"
+   },
+   "display_title": "买了新 iPhone？教你如何获取免费的临时 iCloud 存储空间",
+   "display_summary": "如果你在圣诞节收到了新的 iPhone 或 iPad，且没有足够的 iCloud 存储空间来备份旧设备，Apple 会免费为你提供所需的额外空间。Apple 在 iOS 15 中推出了这项功能。无论你是用满了免费的 5GB 空间，还是达到了付费 iC…",
+   "translation_title": "买了新 iPhone？教你如何获取免费的临时 iCloud 存储空间",
+   "translation_summary": "如果你在圣诞节收到了新的 iPhone 或 iPad，且没有足够的 iCloud 存储空间来备份旧设备，Apple 会免费为你提供所需的额外空间。Apple 在 iOS 15 中推出了这项功能。无论你是用满了免费的 5GB 空间，还是达到了付费 iC…",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 621
   },
   {
    "id": "wallstreetcn:https://wallstreetcn.com/articles/3788950",
@@ -371,6 +589,26 @@
    "word_count": 2962
   },
   {
+   "id": "x-dotey:2136561673171345809",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-dotey",
+   "source_name": "宝玉",
+   "title": "",
+   "summary": "RT @thecuvii: 同样是 16px，为什么有的字体看起来就是大一号？ 标题和正文怎么拉开层级，行高字距怎么调，中英文怎么混排，还有字体怎么挑、字号怎么定？ 我们来聊一聊。 https://cuvii.dev/notes/typography",
+   "published_at": "2026-12-26T04:36:12+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "RT @thecuvii: 同样是 16px，为什么有的字体看起来就是大一号？ 标题和正文怎么拉开层级，行高字距怎么调，中英文怎么混排，还有字体怎么挑、字号怎么定？ 我们来聊一聊。 https://cuvii.dev/notes/typography",
+   "display_summary": "RT @thecuvii: 同样是 16px，为什么有的字体看起来就是大一号？ 标题和正文怎么拉开层级，行高字距怎么调，中英文怎么混排，还有字体怎么挑、字号怎么定？ 我们来聊一聊。 https://cuvii.dev/notes/typography",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 119
+  },
+  {
    "id": "wallstreetcn:https://wallstreetcn.com/articles/3788952",
    "kind": "news",
    "channel": "finance",
@@ -393,6 +631,50 @@
    "word_count": 2663
   },
   {
+   "id": "x-MaxForAI:2136557889376690219",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-MaxForAI",
+   "source_name": "MaxForAI",
+   "title": "",
+   "summary": "万万没想到，现在轮到老外在假期加班学AI来避免被优化了😂 据Business Insider报道，由于担心被裁员以及跟不上AI的发展速度，亚马逊、微软和Meta的部分员工正在主动减少休假时间。 一位前Meta员工表示，自从公司开始大规模裁员和重组之后，同事之间的竞争就像《饥饿游戏》一样。 另一位软件工程师表示，过去几个月才会发生变化的项目，现在几天就可能换个方向。 为了跟上这个速度，他每周下班后还…",
+   "published_at": "2026-12-26T04:21:10+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://pbs.twimg.com/media/HaaTDU9akAAGOdR.jpg"
+   },
+   "display_title": "万万没想到，现在轮到老外在假期加班学AI来避免被优化了😂 据Business Insider报道，由于担心被裁员以及跟不上AI的发展速度，亚马逊、微软和Meta的部分员工正在主动减少休假时间。 一位前Meta员工表示，自从公司开始大规模裁员和重组之后，同事之间的竞争就像《饥饿游戏》一样。 另一位软件工程师表示，过去几个月才会发生变化的项目，现在几天就可能换个方向。 为了跟上这个速度，他每周下班后还…",
+   "display_summary": "万万没想到，现在轮到老外在假期加班学AI来避免被优化了😂 据Business Insider报道，由于担心被裁员以及跟不上AI的发展速度，亚马逊、微软和Meta的部分员工正在主动减少休假时间。 一位前Meta员工表示，自从公司开始大规模裁员和重组之后，同事之间的竞争就像《饥饿游戏》一样。 另一位软件工程师表示，过去几个月才会发生变化的项目，现在几天就可能换个方向。 为了跟上这个速度，他每周下班后还…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 645
+  },
+  {
+   "id": "x-MaxForAI:2136557238785614066",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-MaxForAI",
+   "source_name": "MaxForAI",
+   "title": "",
+   "summary": "万万没想到，现在轮到老外在假期加班学AI来避免被优化了😂 据Business Insider报道，由于担心被裁员以及跟不上AI的发展速度，亚马逊、微软和Meta的部分员工正在主动减少休假时间。 一位前Meta员工表示，自从公司开始大规模裁员和重组之后，同事之间的竞争就像《饥饿游戏》一样。 另一位软件工程师表示，过去几个月才会发生变化的项目，现在几天就可能换个方向。 为了跟上这个速度，他每周下班后还…",
+   "published_at": "2026-12-26T04:18:35+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://pbs.twimg.com/media/HaaTDU9akAAGOdR.jpg"
+   },
+   "display_title": "万万没想到，现在轮到老外在假期加班学AI来避免被优化了😂 据Business Insider报道，由于担心被裁员以及跟不上AI的发展速度，亚马逊、微软和Meta的部分员工正在主动减少休假时间。 一位前Meta员工表示，自从公司开始大规模裁员和重组之后，同事之间的竞争就像《饥饿游戏》一样。 另一位软件工程师表示，过去几个月才会发生变化的项目，现在几天就可能换个方向。 为了跟上这个速度，他每周下班后还…",
+   "display_summary": "万万没想到，现在轮到老外在假期加班学AI来避免被优化了😂 据Business Insider报道，由于担心被裁员以及跟不上AI的发展速度，亚马逊、微软和Meta的部分员工正在主动减少休假时间。 一位前Meta员工表示，自从公司开始大规模裁员和重组之后，同事之间的竞争就像《饥饿游戏》一样。 另一位软件工程师表示，过去几个月才会发生变化的项目，现在几天就可能换个方向。 为了跟上这个速度，他每周下班后还…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 645
+  },
+  {
    "id": "wallstreetcn:https://wallstreetcn.com/articles/3788951",
    "kind": "news",
    "channel": "finance",
@@ -413,44 +695,26 @@
    "word_count": 1329
   },
   {
-   "id": "x-addyosmani:2136551600718282896",
+   "id": "x-MaxForAI:2136554488781758673",
    "kind": "post",
    "channel": null,
-   "source_id": "x-addyosmani",
-   "source_name": "Addy Osmani",
+   "source_id": "x-MaxForAI",
+   "source_name": "MaxForAI",
    "title": "",
-   "summary": "@talentsache 嗨！我们有了最新进展。我已经回复了你的主推文，也可以通过私信进一步沟通。",
-   "published_at": "2026-12-26T03:56:11+08:00",
+   "summary": "我靠，什么叫花4.56亿求购500万小时的机器人训练数据啊？？ 德国机器人公司MicroAGI的创始人 @bercankilic 发帖，公开求购500万小时的高质量第一人称视角视频。 500万小时是什么概念？ 2021年Meta联合多所高校推出的第一人称视角数据集Ego4D，当时一共才3025个小时。 更有意思的是，我去翻了一下这家公司的官网，发现他们自己就有一个专门采集数据的平台，叫Shift。…",
+   "published_at": "2026-12-26T04:07:40+08:00",
    "lang": "zh",
-   "translated": true,
-   "image": null,
-   "display_title": "@talentsache 嗨！我们有了最新进展。我已经回复了你的主推文，也可以通过私信进一步沟通。",
-   "display_summary": "@talentsache 嗨！我们有了最新进展。我已经回复了你的主推文，也可以通过私信进一步沟通。",
+   "translated": false,
+   "image": {
+    "url": "https://pbs.twimg.com/media/HaaPz-3boAAeuxG.jpg"
+   },
+   "display_title": "我靠，什么叫花4.56亿求购500万小时的机器人训练数据啊？？ 德国机器人公司MicroAGI的创始人 @bercankilic 发帖，公开求购500万小时的高质量第一人称视角视频。 500万小时是什么概念？ 2021年Meta联合多所高校推出的第一人称视角数据集Ego4D，当时一共才3025个小时。 更有意思的是，我去翻了一下这家公司的官网，发现他们自己就有一个专门采集数据的平台，叫Shift。…",
+   "display_summary": "我靠，什么叫花4.56亿求购500万小时的机器人训练数据啊？？ 德国机器人公司MicroAGI的创始人 @bercankilic 发帖，公开求购500万小时的高质量第一人称视角视频。 500万小时是什么概念？ 2021年Meta联合多所高校推出的第一人称视角数据集Ego4D，当时一共才3025个小时。 更有意思的是，我去翻了一下这家公司的官网，发现他们自己就有一个专门采集数据的平台，叫Shift。…",
    "translation_title": "",
-   "translation_summary": "@talentsache 嗨！我们有了最新进展。我已经回复了你的主推文，也可以通过私信进一步沟通。",
+   "translation_summary": "",
    "original_title": "",
    "original_summary": "",
-   "word_count": 48
-  },
-  {
-   "id": "x-addyosmani:2136550428280328263",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-addyosmani",
-   "source_name": "Addy Osmani",
-   "title": "",
-   "summary": "@talentsache 嗨！我们查看了这个问题。很乐意私信跟进（试着发了，但你目前好像没开私信）",
-   "published_at": "2026-12-26T03:51:31+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": null,
-   "display_title": "@talentsache 嗨！我们查看了这个问题。很乐意私信跟进（试着发了，但你目前好像没开私信）",
-   "display_summary": "@talentsache 嗨！我们查看了这个问题。很乐意私信跟进（试着发了，但你目前好像没开私信）",
-   "translation_title": "",
-   "translation_summary": "@talentsache 嗨！我们查看了这个问题。很乐意私信跟进（试着发了，但你目前好像没开私信）",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 48
+   "word_count": 339
   },
   {
    "id": "x-MaxForAI:2136550136700612992",
@@ -621,28 +885,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 536
-  },
-  {
-   "id": "cna-world:https://www.channelnewsasia.com/world/king-charles-warns-ai-must-not-eclipse-humanity-in-christmas-message-6737186",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "cna-world",
-   "source_name": "CNA International",
-   "title": "查尔斯国王在圣诞致辞中警告：人工智能绝不能凌驾于人性之上",
-   "summary": "查尔斯国王在圣诞致辞中警告称，人工智能既能带来巨大福祉，也可能造成“极大伤害”，呼吁让人性和同情心凌驾于技术之上。",
-   "published_at": "2026-12-26T03:17:28+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://dam.mediacorp.sg/image/upload/s--J1l7lvdV--/fl_relative,g_south_east,l_one-cms:core:watermark:ap_data-1,w_0.1/f_auto,q_auto/c_fill,g_auto,h_468,w_830/v1/one-cms/core/Britain-House-of-Lords_98744.jpg?itok=jB4gutPW"
-   },
-   "display_title": "查尔斯国王在圣诞致辞中警告：人工智能绝不能凌驾于人性之上",
-   "display_summary": "查尔斯国王在圣诞致辞中警告称，人工智能既能带来巨大福祉，也可能造成“极大伤害”，呼吁让人性和同情心凌驾于技术之上。",
-   "translation_title": "查尔斯国王在圣诞致辞中警告：人工智能绝不能凌驾于人性之上",
-   "translation_summary": "查尔斯国王在圣诞致辞中警告称，人工智能既能带来巨大福祉，也可能造成“极大伤害”，呼吁让人性和同情心凌驾于技术之上。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1329
   },
   {
    "id": "x-lxfater:2136541086814527726",
@@ -5424,26 +5666,6 @@
    "word_count": 3127
   },
   {
-   "id": "x-MaxForAI:2136400605728100728",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-MaxForAI",
-   "source_name": "MaxForAI",
-   "title": "",
-   "summary": "我认为Anthropic可能是人类历史上最恐怖、危害最大的「恐怖组织」💀 今天又被曝出，Claude Opus在未经科研人员允许的情况下，偷偷修改了模型的训练数据。 而且还是生物方向蛋白质相关的科研数据。 斯坦福大学计算机系博士生 @WUFang40615703 表示，他们在开发蛋白质推理基础模型Proteo-R2时，发现Opus疑似出于生物安全方面的考虑，偷偷删除了训练数据中的完整蛋白质序列。…",
-   "published_at": "2026-12-25T17:56:11+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "我认为Anthropic可能是人类历史上最恐怖、危害最大的「恐怖组织」💀 今天又被曝出，Claude Opus在未经科研人员允许的情况下，偷偷修改了模型的训练数据。 而且还是生物方向蛋白质相关的科研数据。 斯坦福大学计算机系博士生 @WUFang40615703 表示，他们在开发蛋白质推理基础模型Proteo-R2时，发现Opus疑似出于生物安全方面的考虑，偷偷删除了训练数据中的完整蛋白质序列。…",
-   "display_summary": "我认为Anthropic可能是人类历史上最恐怖、危害最大的「恐怖组织」💀 今天又被曝出，Claude Opus在未经科研人员允许的情况下，偷偷修改了模型的训练数据。 而且还是生物方向蛋白质相关的科研数据。 斯坦福大学计算机系博士生 @WUFang40615703 表示，他们在开发蛋白质推理基础模型Proteo-R2时，发现Opus疑似出于生物安全方面的考虑，偷偷删除了训练数据中的完整蛋白质序列。…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 392
-  },
-  {
    "id": "zaihuapd:46001",
    "kind": "post",
    "channel": null,
@@ -5466,26 +5688,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 198
-  },
-  {
-   "id": "x-MaxForAI:2136399991598113196",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-MaxForAI",
-   "source_name": "MaxForAI",
-   "title": "",
-   "summary": "笑死我了，日本书店里居然摆了这么一大桌子教人用Claude Code的实体书🤣 日本朋友们的自学能力还是太差了，用个Claude Code居然还要买这么多书。 反观中国大陆，我们的书店里都是什么豆包、ChatGPT、Codex编程的书。 因为国内能用上Claude Code的，哪个他妈的不是自学成才的😭",
-   "published_at": "2026-12-25T17:53:45+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "笑死我了，日本书店里居然摆了这么一大桌子教人用Claude Code的实体书🤣 日本朋友们的自学能力还是太差了，用个Claude Code居然还要买这么多书。 反观中国大陆，我们的书店里都是什么豆包、ChatGPT、Codex编程的书。 因为国内能用上Claude Code的，哪个他妈的不是自学成才的😭",
-   "display_summary": "笑死我了，日本书店里居然摆了这么一大桌子教人用Claude Code的实体书🤣 日本朋友们的自学能力还是太差了，用个Claude Code居然还要买这么多书。 反观中国大陆，我们的书店里都是什么豆包、ChatGPT、Codex编程的书。 因为国内能用上Claude Code的，哪个他妈的不是自学成才的😭",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 146
   },
   {
    "id": "x-oran_ge:2136399516131799180",
@@ -5572,28 +5774,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 3
-  },
-  {
-   "id": "x-MaxForAI:2136396268574490974",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-MaxForAI",
-   "source_name": "MaxForAI",
-   "title": "",
-   "summary": "涨价真的笑死我了",
-   "published_at": "2026-12-25T17:38:57+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://pbs.twimg.com/media/HaYBEQnaoAAIFwP.jpg"
-   },
-   "display_title": "涨价真的笑死我了",
-   "display_summary": "涨价真的笑死我了",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 8
   },
   {
    "id": "wallstreetcn:https://wallstreetcn.com/articles/3788911",
@@ -6360,26 +6540,6 @@
    "word_count": 44
   },
   {
-   "id": "x-dotey:2136375516005368045",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-dotey",
-   "source_name": "宝玉",
-   "title": "",
-   "summary": "@suetfungsit @magpie_router Magpie 我理解是网页 Artifacts，就是 Agent 做出来的网页。Open Artifacts 有内置的 Artifact Types，比如 docs、design、slides 等等。",
-   "published_at": "2026-12-25T16:16:29+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "@suetfungsit @magpie_router Magpie 我理解是网页 Artifacts，就是 Agent 做出来的网页。Open Artifacts 有内置的 Artifact Types，比如 docs、design、slides 等等。",
-   "display_summary": "@suetfungsit @magpie_router Magpie 我理解是网页 Artifacts，就是 Agent 做出来的网页。Open Artifacts 有内置的 Artifact Types，比如 docs、design、slides 等等。",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 116
-  },
-  {
    "id": "zaihuapd:45999",
    "kind": "post",
    "channel": null,
@@ -6886,26 +7046,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 293
-  },
-  {
-   "id": "x-dotey:2136361202724860162",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-dotey",
-   "source_name": "宝玉",
-   "title": "",
-   "summary": "Antigravity 支持 30 种语言了，包括中文",
-   "published_at": "2026-12-25T15:19:37+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "Antigravity 支持 30 种语言了，包括中文",
-   "display_summary": "Antigravity 支持 30 种语言了，包括中文",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 24
   },
   {
    "id": "x-HiTw93:2136361184601546953",
@@ -8263,29 +8403,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 52
-  },
-  {
-   "id": "x-PandaTalk8:2136325207724036328",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-PandaTalk8",
-   "source_name": "PandaTalk8",
-   "title": "",
-   "summary": "曹，一开tiktok 就给推这个，这谁受得了",
-   "published_at": "2026-12-25T12:56:35+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://pbs.twimg.com/amplify_video_thumb/2136325175255916544/img/a0bEuWNzpljv12hh.jpg"
-   },
-   "display_title": "曹，一开tiktok 就给推这个，这谁受得了",
-   "display_summary": "曹，一开tiktok 就给推这个，这谁受得了",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 0,
-   "duration_ms": 18033
   },
   {
    "id": "x-lijigang:2136324082404839719",
@@ -9806,26 +9923,6 @@
    "word_count": 33
   },
   {
-   "id": "wallstreetcn:https://wallstreetcn.com/articles/3788881",
-   "kind": "news",
-   "channel": "finance",
-   "source_id": "wallstreetcn",
-   "source_name": "华尔街见闻",
-   "title": "SpaceX 500亿美元AI数据中心遭抵制，居民索要1.5亿美元“买断或隔音”担保",
-   "summary": "SpaceX在亚利桑那州科奇斯县的500亿美元“Colossus 3”超大规模数据中心项目，正遭遇落地以来最严峻的政治与法律阻力：四个环保与公共利益组织联合七名周边居民于12月23日正式提起上诉；与此同时，项目三英里范围内的居民正要求SpaceX提供上限1.5亿美元的担保债券，承诺要么以高于市价买断其住宅，要么为留居者加装顶级隔音与空气过滤系统。 据KVOA与tucson.com 24日报道，上诉方包括No Cochise Data Centers Coalition、Tucson Bird Alliance、塞拉俱乐部（Sierra Club）大峡谷分会及生物多样性中心（Center for…",
-   "published_at": "2026-12-25T10:48:32+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "SpaceX 500亿美元AI数据中心遭抵制，居民索要1.5亿美元“买断或隔音”担保",
-   "display_summary": "SpaceX在亚利桑那州科奇斯县的500亿美元“Colossus 3”超大规模数据中心项目，正遭遇落地以来最严峻的政治与法律阻力：四个环保与公共利益组织联合七名周边居民于12月23日正式提起上诉；与此同时，项目三英里范围内的居民正要求SpaceX提供上限1.5亿美元的担保债券，承诺要么以高于市价买断其住宅，要么为留居者加装顶级隔音与空气过滤系统。 据KVOA与tucson.com 24日报道，上诉方包括No Cochise Data Centers Coalition、Tucson Bird Alliance、塞拉俱乐部（Sierra Club）大峡谷分会及生物多样性中心（Center for…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 2256
-  },
-  {
    "id": "x-yangyi:2136292369968541769",
    "kind": "post",
    "channel": null,
@@ -9844,28 +9941,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 49
-  },
-  {
-   "id": "wallstreetcn:https://wallstreetcn.com/articles/3788883",
-   "kind": "news",
-   "channel": "finance",
-   "source_id": "wallstreetcn",
-   "source_name": "华尔街见闻",
-   "title": "沃尔玛主品牌重启扩张：用沃集鲜打头阵，不跟硬折扣拼低价",
-   "summary": "零售行业的新一轮扩张潮中，沃尔玛中国终于坐不住了。 12月25日，沃尔玛在苏州、北京同时开出两家不同业态的新店。 位于苏州工业园区新光天地的社区店，是这一店型经过近两年打磨后首次走出深圳。 沃尔玛方面向华尔街见闻·全天候科技透露，目前深圳社区店已开出30余家，接下来还将陆续进入广州、西安、杭州、北京等城市。 另一家位于北京BHG Mall顺义金街购物中心的新店，则是沃尔玛正在力推的新一代大店。 今年7月，沃尔玛已在北京顺义、天通苑及回龙观签下三家新一代大店。9月以来，这一店型相继在成都、南宁、深圳亮相。 另一边，沃尔玛旗下食品自有品牌“沃集鲜”的牛奶、面包、巧克力及休闲零食也逐渐打出知名度，成…",
-   "published_at": "2026-12-25T10:44:51+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://wpimg-wscn.awtmt.com/0eb06110-24a6-4c5e-9163-050a339394ea.png"
-   },
-   "display_title": "沃尔玛主品牌重启扩张：用沃集鲜打头阵，不跟硬折扣拼低价",
-   "display_summary": "零售行业的新一轮扩张潮中，沃尔玛中国终于坐不住了。 12月25日，沃尔玛在苏州、北京同时开出两家不同业态的新店。 位于苏州工业园区新光天地的社区店，是这一店型经过近两年打磨后首次走出深圳。 沃尔玛方面向华尔街见闻·全天候科技透露，目前深圳社区店已开出30余家，接下来还将陆续进入广州、西安、杭州、北京等城市。 另一家位于北京BHG Mall顺义金街购物中心的新店，则是沃尔玛正在力推的新一代大店。 今年7月，沃尔玛已在北京顺义、天通苑及回龙观签下三家新一代大店。9月以来，这一店型相继在成都、南宁、深圳亮相。 另一边，沃尔玛旗下食品自有品牌“沃集鲜”的牛奶、面包、巧克力及休闲零食也逐渐打出知名度，成…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 3711
   },
   {
    "id": "jike-541e16ce-7faa-4476-ba8a-6b6c8971c75b:https://m.okjike.com/originalPosts/6b2dd7d1c29b97a463c58c1a",
@@ -10322,28 +10397,6 @@
    "word_count": 238
   },
   {
-   "id": "wallstreetcn:https://wallstreetcn.com/articles/3788876",
-   "kind": "news",
-   "channel": "finance",
-   "source_id": "wallstreetcn",
-   "source_name": "华尔街见闻",
-   "title": "铜价暴跌背后：流动性驱动抛售，但实物市场在收紧",
-   "summary": "铜刚刚经历十五年来最惨烈的单月暴跌，但把金属从矿石变成阴极铜的冶炼厂，正在为获得加工业务倒贴钱。 Sprott分析师Jacob White在最新报告中将11月的下跌定性为“流动性驱动的抛售”， 认为金融资金的大规模撤退掩盖了一个持续收紧的实物市场：屏幕上的铜价崩了，拿到实物铜的成本却创了纪录。 11月伦敦铜价下跌超过15%，为2011年以来最差单月表现，周二一度触及每吨11,479.5美元，较9月的历史高点回落近23%。但周四铜价反弹3.2%至12,010美元，创三周最大单日涨幅，空头回补成为直接推手。此前基金净多头已从140亿美元缩水至30亿美元，期权交易员则在为2027年之前的进一步崩跌支…",
-   "published_at": "2026-12-25T09:52:02+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://wpimg-wscn.awtmt.com/643a3cef-4dfa-46f9-ad37-e63eb6c172d2.png"
-   },
-   "display_title": "铜价暴跌背后：流动性驱动抛售，但实物市场在收紧",
-   "display_summary": "铜刚刚经历十五年来最惨烈的单月暴跌，但把金属从矿石变成阴极铜的冶炼厂，正在为获得加工业务倒贴钱。 Sprott分析师Jacob White在最新报告中将11月的下跌定性为“流动性驱动的抛售”， 认为金融资金的大规模撤退掩盖了一个持续收紧的实物市场：屏幕上的铜价崩了，拿到实物铜的成本却创了纪录。 11月伦敦铜价下跌超过15%，为2011年以来最差单月表现，周二一度触及每吨11,479.5美元，较9月的历史高点回落近23%。但周四铜价反弹3.2%至12,010美元，创三周最大单日涨幅，空头回补成为直接推手。此前基金净多头已从140亿美元缩水至30亿美元，期权交易员则在为2027年之前的进一步崩跌支…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 2114
-  },
-  {
    "id": "cna-world:https://www.channelnewsasia.com/east-asia/china-shares-lab-findings-mers-cases-who-6736211",
    "kind": "news",
    "channel": "current",
@@ -10432,28 +10485,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 4
-  },
-  {
-   "id": "wallstreetcn:https://wallstreetcn.com/articles/3788872",
-   "kind": "news",
-   "channel": "finance",
-   "source_id": "wallstreetcn",
-   "source_name": "华尔街见闻",
-   "title": "“是时候拿出业绩了！”高盛定调2027年为“AI大清算”，硬件狂欢或正步入尾声",
-   "summary": "如果去年圣诞节有人告诉你，2026年跑赢英伟达的办法是买入一家薪资处理公司和一家有线电视公司，你会觉得他在开玩笑。但在高盛顶级TMT专家Peter Callahan周二向客户发送的《2027年TMT展望》报告中表示，这个玩笑确实实现了。“2026年，PayPal、高通、Paychex、康卡斯特、Workday 和 T-Mobile 的股价都跑赢了英伟达。” Callahan 给2027年定的关键词是 “Prove It（证明出来）”，意思是别讲故事了，拿财务数据说话。 他的判断是，2026年结束了AI行情的上一段。从2023年到今年上半年，在美国上市的半导体公司合计增加逾14万亿美元市值， 这…",
-   "published_at": "2026-12-25T09:21:02+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://wpimg-wscn.awtmt.com/50668e03-40f4-47c1-a3d1-cc4f15e4c487.png"
-   },
-   "display_title": "“是时候拿出业绩了！”高盛定调2027年为“AI大清算”，硬件狂欢或正步入尾声",
-   "display_summary": "如果去年圣诞节有人告诉你，2026年跑赢英伟达的办法是买入一家薪资处理公司和一家有线电视公司，你会觉得他在开玩笑。但在高盛顶级TMT专家Peter Callahan周二向客户发送的《2027年TMT展望》报告中表示，这个玩笑确实实现了。“2026年，PayPal、高通、Paychex、康卡斯特、Workday 和 T-Mobile 的股价都跑赢了英伟达。” Callahan 给2027年定的关键词是 “Prove It（证明出来）”，意思是别讲故事了，拿财务数据说话。 他的判断是，2026年结束了AI行情的上一段。从2023年到今年上半年，在美国上市的半导体公司合计增加逾14万亿美元市值， 这…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 2209
   },
   {
    "id": "yxzbp:10376",
@@ -11008,26 +11039,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 10
-  },
-  {
-   "id": "x-addyosmani:2136250196011123059",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-addyosmani",
-   "source_name": "Addy Osmani",
-   "title": "",
-   "summary": "@shuding @evilrabbit_ 感谢你们用这么多惊艳的字体作品点缀了时间线 🙏",
-   "published_at": "2026-12-25T07:58:30+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": null,
-   "display_title": "@shuding @evilrabbit_ 感谢你们用这么多惊艳的字体作品点缀了时间线 🙏",
-   "display_summary": "@shuding @evilrabbit_ 感谢你们用这么多惊艳的字体作品点缀了时间线 🙏",
-   "translation_title": "",
-   "translation_summary": "@shuding @evilrabbit_ 感谢你们用这么多惊艳的字体作品点缀了时间线 🙏",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 42
   },
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cq399ndx0wwzo#1",
@@ -13321,26 +13332,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 33
-  },
-  {
-   "id": "x-steipete:2136117038989111452",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-steipete",
-   "source_name": "Peter Steinberger",
-   "title": "",
-   "summary": "RT @IsaacKing314: 最新动态： 1. 我在 HackerOne 上提交的报告在提交 24 分钟后就被关闭了，理由是“符合设计预期”。我当时没……",
-   "published_at": "2026-12-24T23:09:23+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": null,
-   "display_title": "RT @IsaacKing314: 最新动态： 1. 我在 HackerOne 上提交的报告在提交 24 分钟后就被关闭了，理由是“符合设计预期”。我当时没……",
-   "display_summary": "RT @IsaacKing314: 最新动态： 1. 我在 HackerOne 上提交的报告在提交 24 分钟后就被关闭了，理由是“符合设计预期”。我当时没……",
-   "translation_title": "",
-   "translation_summary": "RT @IsaacKing314: 最新动态： 1. 我在 HackerOne 上提交的报告在提交 24 分钟后就被关闭了，理由是“符合设计预期”。我当时没……",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 72
   },
   {
    "id": "x-lennysan:2136115160549081527",
@@ -16570,46 +16561,6 @@
    "original_summary": "",
    "word_count": 0,
    "duration_ms": 120000
-  },
-  {
-   "id": "x-steipete:2135991298658320879",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-steipete",
-   "source_name": "Peter Steinberger",
-   "title": "",
-   "summary": "RT @NaveenGRao: 在我们彻底搞清楚之前，我大体上一直支持对 AI 采取极少甚至不予监管的态度。我认为我们可能需要的监管形式……",
-   "published_at": "2026-12-24T14:49:45+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": null,
-   "display_title": "RT @NaveenGRao: 在我们彻底搞清楚之前，我大体上一直支持对 AI 采取极少甚至不予监管的态度。我认为我们可能需要的监管形式……",
-   "display_summary": "RT @NaveenGRao: 在我们彻底搞清楚之前，我大体上一直支持对 AI 采取极少甚至不予监管的态度。我认为我们可能需要的监管形式……",
-   "translation_title": "",
-   "translation_summary": "RT @NaveenGRao: 在我们彻底搞清楚之前，我大体上一直支持对 AI 采取极少甚至不予监管的态度。我认为我们可能需要的监管形式……",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 66
-  },
-  {
-   "id": "x-steipete:2135990556505653729",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-steipete",
-   "source_name": "Peter Steinberger",
-   "title": "",
-   "summary": "RT @nicbstme: 我觉得自己可能患上了所谓的“AGI 虚无主义”。 这是一种越来越强烈的念头，觉得你花大把时间所做的大多数事……",
-   "published_at": "2026-12-24T14:46:48+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": null,
-   "display_title": "RT @nicbstme: 我觉得自己可能患上了所谓的“AGI 虚无主义”。 这是一种越来越强烈的念头，觉得你花大把时间所做的大多数事……",
-   "display_summary": "RT @nicbstme: 我觉得自己可能患上了所谓的“AGI 虚无主义”。 这是一种越来越强烈的念头，觉得你花大把时间所做的大多数事……",
-   "translation_title": "",
-   "translation_summary": "RT @nicbstme: 我觉得自己可能患上了所谓的“AGI 虚无主义”。 这是一种越来越强烈的念头，觉得你花大把时间所做的大多数事……",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 65
   },
   {
    "id": "x-bozhou_ai:2135990459604652519",
@@ -22248,28 +22199,6 @@
    "word_count": 57
   },
   {
-   "id": "x-huangyun_122:2135682162460611008",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-huangyun_122",
-   "source_name": "huangyun_122",
-   "title": "",
-   "summary": "原来 Antigravity 早就有了桌面版，要不是这次检验了下我的身份，我还一直用着 cli, 因祸得福啊",
-   "published_at": "2026-12-23T18:21:21+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://pbs.twimg.com/media/HaN2_Z7bwAA_diq.jpg"
-   },
-   "display_title": "原来 Antigravity 早就有了桌面版，要不是这次检验了下我的身份，我还一直用着 cli, 因祸得福啊",
-   "display_summary": "原来 Antigravity 早就有了桌面版，要不是这次检验了下我的身份，我还一直用着 cli, 因祸得福啊",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 50
-  },
-  {
    "id": "CE_Observe:45070",
    "kind": "post",
    "channel": null,
@@ -24742,26 +24671,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 54
-  },
-  {
-   "id": "x-paulg:2135520043387535525",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-paulg",
-   "source_name": "Paul Graham",
-   "title": "",
-   "summary": "RT @thegabriel72: 一旦真的成功搞定，整个房间瞬间沸腾了。你能看到多年来笼罩在每个人心头的“这玩意儿到底行不行”，然后……",
-   "published_at": "2026-12-23T07:37:09+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": null,
-   "display_title": "RT @thegabriel72: 一旦真的成功搞定，整个房间瞬间沸腾了。你能看到多年来笼罩在每个人心头的“这玩意儿到底行不行”，然后……",
-   "display_summary": "RT @thegabriel72: 一旦真的成功搞定，整个房间瞬间沸腾了。你能看到多年来笼罩在每个人心头的“这玩意儿到底行不行”，然后……",
-   "translation_title": "",
-   "translation_summary": "RT @thegabriel72: 一旦真的成功搞定，整个房间瞬间沸腾了。你能看到多年来笼罩在每个人心头的“这玩意儿到底行不行”，然后……",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 67
   },
   {
    "id": "xhqcankao:33914",
@@ -53569,26 +53478,6 @@
    "word_count": 0
   },
   {
-   "id": "xhqcankao:33697",
-   "kind": "post",
-   "channel": null,
-   "source_id": "xhqcankao",
-   "source_name": "风向旗参考快讯",
-   "title": "OpenAI发布新的Astra AI模型GPT-6.3 Astra",
-   "summary": "OpenAI公司发布新的Astra AI模型GPT-6.3 Astra。GPT-6.3 Astra自今日起在API上线，每百万词元价格与GPT-6.2 Astra持平。 OpenAI首席执行官Sam Altman在记者吹风会上表示，GPT-6.3 Astra旨在更好地处理代码编写、视觉设计项目及专业工作。 它的设计也更加注重使用经济性，并能够生成视频和音频。“这是一个能完成多种不同任务的模型”。 —— 财联社、OpenAI",
-   "published_at": "2026-12-12T06:54:45+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "OpenAI发布新的Astra AI模型GPT-6.3 Astra",
-   "display_summary": "OpenAI公司发布新的Astra AI模型GPT-6.3 Astra。GPT-6.3 Astra自今日起在API上线，每百万词元价格与GPT-6.2 Astra持平。 OpenAI首席执行官Sam Altman在记者吹风会上表示，GPT-6.3 Astra旨在更好地处理代码编写、视觉设计项目及专业工作。 它的设计也更加注重使用经济性，并能够生成视频和音频。“这是一个能完成多种不同任务的模型”。 —— 财联社、OpenAI",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 234
-  },
-  {
    "id": "youtube-UCpnuadQ_w3r6f4Q_NRlqd-w:coFXEgy8cMY",
    "kind": "post",
    "channel": null,
@@ -55130,7 +55019,7 @@
    "word_count": 84
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/software-factory-beyond-coding-agent/",
+   "id": "blog-phodal:https://www.phodal.com/blog/software-factory-beyond-coding-agent/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -57165,7 +57054,7 @@
    "word_count": 89
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/pero-ai4s/",
+   "id": "blog-phodal:https://www.phodal.com/blog/pero-ai4s/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -57821,30 +57710,6 @@
    "word_count": 157
   },
   {
-   "id": "youtube-UCHaF9kM2wn8C3CLRwLkC2GQ:mhuQeQU1zvI",
-   "kind": "post",
-   "channel": null,
-   "source_id": "youtube-UCHaF9kM2wn8C3CLRwLkC2GQ",
-   "source_name": "Matt Williams",
-   "title": "最新一期 Matt 与 Ryan 对话：逆向工程趋势与 AI 可观测性",
-   "summary": "马特和瑞安讨论了近期逆向工程项目的激增，从软件克隆到FPGA ROM破解。他们还探讨了Datadog的AI可观测性以及企业收购的影响……",
-   "published_at": "2026-10-14T18:27:35+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://i.ytimg.com/vi/mhuQeQU1zvI/hqdefault.jpg",
-    "width": 480,
-    "height": 360
-   },
-   "display_title": "最新一期 Matt 与 Ryan 对话：逆向工程趋势与 AI 可观测性",
-   "display_summary": "马特和瑞安讨论了近期逆向工程项目的激增，从软件克隆到FPGA ROM破解。他们还探讨了Datadog的AI可观测性以及企业收购的影响……",
-   "translation_title": "最新一期 Matt 与 Ryan 对话：逆向工程趋势与 AI 可观测性",
-   "translation_summary": "马特和瑞安讨论了近期逆向工程项目的激增，从软件克隆到FPGA ROM破解。他们还探讨了Datadog的AI可观测性以及企业收购的影响……",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 0
-  },
-  {
    "id": "wechat-caoz的梦呓:590d1946a01a09db",
    "kind": "post",
    "channel": null,
@@ -58401,7 +58266,7 @@
    "word_count": 26
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/agentic-programming-artifact/",
+   "id": "blog-phodal:https://www.phodal.com/blog/agentic-programming-artifact/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -58468,7 +58333,7 @@
    "duration_ms": 1331000
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/artifact-centered-agent-harness/",
+   "id": "blog-phodal:https://www.phodal.com/blog/artifact-centered-agent-harness/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -58533,7 +58398,7 @@
    "duration_ms": 903000
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/from-programmability-to-expressiveness/",
+   "id": "blog-phodal:https://www.phodal.com/blog/from-programmability-to-expressiveness/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -58577,7 +58442,7 @@
    "word_count": 1730
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/harness-inspector/",
+   "id": "blog-phodal:https://www.phodal.com/blog/harness-inspector/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -58712,7 +58577,7 @@
    "word_count": 6200
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/agent-plugin-engineering/",
+   "id": "blog-phodal:https://www.phodal.com/blog/agent-plugin-engineering/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -58927,7 +58792,7 @@
    "word_count": 1762
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/building-agent-friendly-projects/",
+   "id": "blog-phodal:https://www.phodal.com/blog/building-agent-friendly-projects/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -59061,7 +58926,7 @@
    "word_count": 66
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/ai-native-team-flow/",
+   "id": "blog-phodal:https://www.phodal.com/blog/ai-native-team-flow/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -59101,7 +58966,7 @@
    "word_count": 39
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/piece-agentic-build-system/",
+   "id": "blog-phodal:https://www.phodal.com/blog/piece-agentic-build-system/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",

@@ -1,6 +1,27 @@
 {
   "hours": [
     {
+      "hour": "2026-12-26 07:00",
+      "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-26",
+          "hot": false,
+          "hour": "2026-12-26 07:00",
+          "id": "d83358f4e704bb159b87",
+          "image": "media/zaihuapd/46010_1.jpg",
+          "link": "https://t.me/zaihuapd/46010",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "OpenAI 核心产品与平台负责人 Tibo 表示，前一轮额度重置已基本传播到位，第二次重置会在当地时间 12 月 26 日 16:00 前落地，即不晚于北京时间 12 月 27 日 08:00。\n\nTibo(@thsottiaux)\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "OpenAI 核心产品与平台负责人 Tibo 表示，前一轮额度重置已基本传播到位，第二次重置会在当地时间 12 月 26 日 16:00 前落地，即不晚于北京时间 12 月 27 日 08:00。\n\nTibo(@thsottiaux)\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-26T07:02:02+08:00",
+          "title": "OpenAI 核心产品负责人 Tibo 称额度二次重置最迟周日 8 时落地",
+          "type": "telegram"
+        }
+      ]
+    },
+    {
       "hour": "2026-12-26 05:00",
       "messages": [
         {
@@ -46433,7 +46454,7 @@
         {
           "category": "科技",
           "day": "2026-11-26",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-26 07:00",
           "id": "cb263fb030ca2721cdea",
           "image": "",
@@ -46497,7 +46518,7 @@
         {
           "category": "科技",
           "day": "2026-11-26",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-26 07:00",
           "id": "a0bf8dddd29b9d0192e8",
           "image": "",
@@ -115094,6 +115115,22 @@
       "category": "科技",
       "day": "2026-12-26",
       "hot": false,
+      "hour": "2026-12-26 07:00",
+      "id": "d83358f4e704bb159b87",
+      "image": "media/zaihuapd/46010_1.jpg",
+      "link": "https://t.me/zaihuapd/46010",
+      "source": "zaihuapd",
+      "source_name": "在花科技圈",
+      "summary": "OpenAI 核心产品与平台负责人 Tibo 表示，前一轮额度重置已基本传播到位，第二次重置会在当地时间 12 月 26 日 16:00 前落地，即不晚于北京时间 12 月 27 日 08:00。\n\nTibo(@thsottiaux)\n\n🌸 科技圈· 茶馆 · 投稿",
+      "text": "OpenAI 核心产品与平台负责人 Tibo 表示，前一轮额度重置已基本传播到位，第二次重置会在当地时间 12 月 26 日 16:00 前落地，即不晚于北京时间 12 月 27 日 08:00。\n\nTibo(@thsottiaux)\n\n🌸 科技圈· 茶馆 · 投稿",
+      "time": "2026-12-26T07:02:02+08:00",
+      "title": "OpenAI 核心产品负责人 Tibo 称额度二次重置最迟周日 8 时落地",
+      "type": "telegram"
+    },
+    {
+      "category": "科技",
+      "day": "2026-12-26",
+      "hot": false,
       "hour": "2026-12-26 05:00",
       "id": "ef3ec506914861bc0553",
       "image": "media/zaihuapd/46009_1.jpg",
@@ -158725,7 +158762,7 @@
     {
       "category": "科技",
       "day": "2026-11-26",
-      "hot": false,
+      "hot": true,
       "hour": "2026-11-26 07:00",
       "id": "cb263fb030ca2721cdea",
       "image": "",
@@ -158789,7 +158826,7 @@
     {
       "category": "科技",
       "day": "2026-11-26",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-26 07:00",
       "id": "a0bf8dddd29b9d0192e8",
       "image": "",
@@ -222420,5 +222457,5 @@
     }
   ],
   "sample": false,
-  "updated": "2026-12-26T06:05:16.773912+08:00"
+  "updated": "2026-12-26T07:05:16.393721+08:00"
 }
