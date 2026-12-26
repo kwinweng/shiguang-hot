@@ -14651,7 +14651,7 @@
         {
           "category": "科技",
           "day": "2026-11-26",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-26 19:00",
           "id": "1b3192c54cce38734f02",
           "image": "",
@@ -32699,7 +32699,7 @@
           "hot": false,
           "hour": "2026-12-12 18:00",
           "id": "e1166042c24522e74d66",
-          "image": "media/tnews365/35866_1.webp",
+          "image": "",
           "link": "https://t.me/tnews365/35866",
           "source": "tnews365",
           "source_name": "竹新社",
@@ -35824,8 +35824,24 @@
     },
     {
       "id": "CE_Observe",
-      "last_update": "2026-12-26T17:53:38+08:00",
+      "last_update": "2026-12-26T18:38:31+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-26",
+          "hot": false,
+          "hour": "2026-12-26 18:00",
+          "id": "8df8731865d5ffc41ea4",
+          "image": "",
+          "link": "https://t.me/CE_Observe/45091",
+          "source": "CE_Observe",
+          "source_name": "每日消费电子观察",
+          "summary": "也是ai网安大舞台，有活你就来",
+          "text": "也是ai网安大舞台，有活你就来",
+          "time": "2026-12-26T18:38:31+08:00",
+          "title": "2026 年日本网络攻击受害事件达 1285 起，同比翻倍",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-26",
@@ -48516,10 +48532,10 @@
         }
       ],
       "name": "每日消费电子观察",
-      "seven_day_count": 63,
+      "seven_day_count": 64,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 3,
       "type": "telegram",
       "url": "https://t.me/CE_Observe"
     },
@@ -110451,7 +110467,7 @@
           "hot": false,
           "hour": "2026-12-12 18:00",
           "id": "2f81ab564934a4b0097d",
-          "image": "media/reorx_share/7303_1.webp",
+          "image": "",
           "link": "https://t.me/reorx_share/7303",
           "source": "reorx_share",
           "source_name": "Reorx’s Forge",
