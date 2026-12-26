@@ -17,6 +17,7 @@ import json
 import os
 from pathlib import Path
 import re
+import stat
 import tempfile
 from typing import Any
 
@@ -537,7 +538,14 @@ def compute_zero_output_health(
     now_bj = normalize_beijing(now)
     today_date = now_bj.date()
     enabled_path = archive_dir / 'ENABLED'
-    enabled = os.path.lexists(enabled_path) and not enabled_path.is_symlink() and enabled_path.is_file()
+    enabled_stat = None
+    try:
+        st = os.lstat(enabled_path)
+        if stat.S_ISREG(st.st_mode):
+            enabled_stat = st
+    except OSError:
+        enabled_stat = None
+    enabled = enabled_stat is not None
 
     active_dates: set[str] = set()
     output_dates: set[str] = set()
@@ -607,6 +615,21 @@ def compute_zero_output_health(
             else:
                 # Stop streak if there is no run history on that day (feature wasn't running yet).
                 break
+
+    # N3: If ENABLED has been active for >= alert_days with zero outputs over recent alert_days
+    # (including silent startup crashes that never wrote a run log), flag the zero-output alert.
+    if enabled_stat is not None:
+        enabled_mtime = datetime.fromtimestamp(enabled_stat.st_mtime, tz=timezone.utc)
+        elapsed_days = int((now_bj.astimezone(timezone.utc) - enabled_mtime).total_seconds() // 86400)
+        if elapsed_days >= alert_days:
+            silent_streak = 0
+            for offset in range(min(elapsed_days, LEDGER_RETENTION_DAYS)):
+                day_str = (today_date - timedelta(days=offset)).isoformat()
+                if day_str in output_dates:
+                    break
+                silent_streak += 1
+            if silent_streak >= alert_days:
+                streak = max(streak, silent_streak)
 
     alert = bool(enabled and streak >= alert_days)
     status = 'disabled' if not enabled else ('alert' if alert else 'ok')
