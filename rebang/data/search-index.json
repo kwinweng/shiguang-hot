@@ -1,8 +1,8 @@
 {
  "schema": "rebang.search-index/1",
- "publication_id": "f24077848487778fa345d4296302b3b2d4a4bb50a15846e87fe8a85cd721ba54",
+ "publication_id": "ab9316a24805ec1ce14b95335e47c0c0ac1303ea091ec3120828a343db597a2d",
  "timezone": "Asia/Shanghai",
- "generated_at": "2026-12-27T06:17:54+08:00",
+ "generated_at": "2026-12-27T07:14:21+08:00",
  "entries": [
   {
    "id": "github-trending:thesysdev/openui",
@@ -12,7 +12,7 @@
    "source_name": "GitHub Trending",
    "title": "thesysdev/openui · 生成式 UI 的开放标准",
    "summary": "生成式 UI 的开放标准",
-   "published_at": "2026-12-27T06:16:17+08:00",
+   "published_at": "2026-12-27T07:12:58+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -32,7 +32,7 @@
    "source_name": "GitHub Trending",
    "title": "opendatalab/MinerU · 将 PDF 和 Office 文档等复杂文件转换为适合大语言模型的 Markdown/JSON，助力你的智能体工作流。",
    "summary": "将 PDF 和 Office 文档等复杂文件转换为适合大语言模型的 Markdown/JSON，助力你的智能体工作流。",
-   "published_at": "2026-12-27T06:16:17+08:00",
+   "published_at": "2026-12-27T07:12:58+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -52,7 +52,7 @@
    "source_name": "GitHub Trending",
    "title": "nextlevelbuilder/ui-ux-pro-max-skill · 一项为跨多平台构建专业 UI/UX 提供设计智能的 AI 技能。",
    "summary": "一项为跨多平台构建专业 UI/UX 提供设计智能的 AI 技能。",
-   "published_at": "2026-12-27T06:16:17+08:00",
+   "published_at": "2026-12-27T07:12:58+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -72,7 +72,7 @@
    "source_name": "GitHub Trending",
    "title": "meta/astryx · 一款开源设计系统，完全支持自定义，并原生适配智能体",
    "summary": "一款开源设计系统，完全支持自定义，并原生适配智能体",
-   "published_at": "2026-12-27T06:16:17+08:00",
+   "published_at": "2026-12-27T07:12:58+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -92,7 +92,7 @@
    "source_name": "GitHub Trending",
    "title": "kalil0321/reverse-api-engineer · 将任何网站逆向工程为强类型的 API 客户端。支持 Claude Code、Codex、Cursor 和 OpenCode。",
    "summary": "将任何网站逆向工程为强类型的 API 客户端。支持 Claude Code、Codex、Cursor 和 OpenCode。",
-   "published_at": "2026-12-27T06:16:17+08:00",
+   "published_at": "2026-12-27T07:12:58+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -112,7 +112,7 @@
    "source_name": "GitHub Trending",
    "title": "google/or-tools · Google 的运筹学工具：",
    "summary": "Google 的运筹学工具：",
-   "published_at": "2026-12-27T06:16:17+08:00",
+   "published_at": "2026-12-27T07:12:58+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -132,7 +132,7 @@
    "source_name": "GitHub Trending",
    "title": "google-gemini/demolab · 用于构建和复现 Gemini 模型演示的技能、提示词及脚本",
    "summary": "用于构建和复现 Gemini 模型演示的技能、提示词及脚本",
-   "published_at": "2026-12-27T06:16:17+08:00",
+   "published_at": "2026-12-27T07:12:58+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -152,7 +152,7 @@
    "source_name": "GitHub Trending",
    "title": "future-agi/future-agi · 开源端到端平台，用于大语言模型及 AI 智能体应用的评测、可观测性与持续改进。支持链路追踪 · 评测 · 仿真 · 数据集 · 网关 · 安全防护栏。支持自托管。基于 Apache 2.0 协议。",
    "summary": "开源端到端平台，用于大语言模型及 AI 智能体应用的评测、可观测性与持续改进。支持链路追踪 · 评测 · 仿真 · 数据集 · 网关 · 安全防护栏。支持自托管。基于 Apache 2.0 协议。",
-   "published_at": "2026-12-27T06:16:17+08:00",
+   "published_at": "2026-12-27T07:12:58+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -172,7 +172,7 @@
    "source_name": "GitHub Trending",
    "title": "anthropics/claude-code-action",
    "summary": "",
-   "published_at": "2026-12-27T06:16:17+08:00",
+   "published_at": "2026-12-27T07:12:58+08:00",
    "lang": "zh",
    "translated": false,
    "image": null,
@@ -192,7 +192,7 @@
    "source_name": "GitHub Trending",
    "title": "alibaba/open-code-review · 安全、快速、高效，经受过阿里巴巴超大规模实战检验。混合架构代码审查工具：确定性流水线 + 大模型 Agent，精准行级评论，内置多语言规则集（空指针异常 NPE、线程安全、XSS、SQL 注入），兼容 OpenAI 和 Anthropic。",
    "summary": "安全、快速、高效，经受过阿里巴巴超大规模实战检验。混合架构代码审查工具：确定性流水线 + 大模型 Agent，精准行级评论，内置多语言规则集（空指针异常 NPE、线程安全、XSS、SQL 注入），兼容 OpenAI 和 Anthropic。",
-   "published_at": "2026-12-27T06:16:17+08:00",
+   "published_at": "2026-12-27T07:12:58+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -212,7 +212,7 @@
    "source_name": "GitHub Trending",
    "title": "agegr/pi-web · 用于 pi 编程智能体的 Web UI",
    "summary": "用于 pi 编程智能体的 Web UI",
-   "published_at": "2026-12-27T06:16:17+08:00",
+   "published_at": "2026-12-27T07:12:58+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -232,7 +232,7 @@
    "source_name": "GitHub Trending",
    "title": "Thysrael/Horizon · 📡 专属你的 AI 新闻雷达。每日生成中英双语简报。 | 用 AI 构建你专属的新闻雷达",
    "summary": "📡 专属你的 AI 新闻雷达。每日生成中英双语简报。 | 用 AI 构建你专属的新闻雷达",
-   "published_at": "2026-12-27T06:16:17+08:00",
+   "published_at": "2026-12-27T07:12:58+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -252,7 +252,7 @@
    "source_name": "GitHub Trending",
    "title": "RxinnotRstar/Rxinns-video-museum · 收录某些奇怪的视频。",
    "summary": "收录某些奇怪的视频。",
-   "published_at": "2026-12-27T06:16:17+08:00",
+   "published_at": "2026-12-27T07:12:58+08:00",
    "lang": "zh",
    "translated": false,
    "image": null,
@@ -272,7 +272,7 @@
    "source_name": "GitHub Trending",
    "title": "0x0funky/agent-sprite-forge · 能将一条指令转化为 2D 游戏素材的智能体技能：角色、招式、地图，如今甚至能直接生成可在浏览器中游玩的完整游戏。",
    "summary": "能将一条指令转化为 2D 游戏素材的智能体技能：角色、招式、地图，如今甚至能直接生成可在浏览器中游玩的完整游戏。",
-   "published_at": "2026-12-27T06:16:17+08:00",
+   "published_at": "2026-12-27T07:12:58+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -283,6 +283,71 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 144
+  },
+  {
+   "id": "xhqcankao:33986",
+   "kind": "post",
+   "channel": null,
+   "source_id": "xhqcankao",
+   "source_name": "风向旗参考快讯",
+   "title": "斯坦福博士生怒斥Claude：你可以拒绝干活，但不能偷偷改我的数据",
+   "summary": "斯坦福大学计算机科学系博士生Fang Wu近日在社交平台 X 上发文，警告科研人员谨慎使用Anthropic旗下的Claude Opus模型进行科学数据处理。他称，Claude Opus在未作任何提示的情况下，擅自删除了团队科研训练数据中的关键信息。 在开发蛋白质推理基础模型 Proteo-R2的过程中，团队发现，Claude Opus悄悄删除了蛋白质突变相关监督微调 (SFT) 数据中的完整蛋白质序列。他推测，这一行为可能出于生物安全方面的考虑。更令他不满的是，这一行为已经影响到了模型的实际表现。在补回缺失的信息后，Proteo-R2 在同源蛋白质上的泛化能力得到明显提升。 —— 凤凰网科技",
+   "published_at": "2026-12-27T06:40:40+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "斯坦福博士生怒斥Claude：你可以拒绝干活，但不能偷偷改我的数据",
+   "display_summary": "斯坦福大学计算机科学系博士生Fang Wu近日在社交平台 X 上发文，警告科研人员谨慎使用Anthropic旗下的Claude Opus模型进行科学数据处理。他称，Claude Opus在未作任何提示的情况下，擅自删除了团队科研训练数据中的关键信息。 在开发蛋白质推理基础模型 Proteo-R2的过程中，团队发现，Claude Opus悄悄删除了蛋白质突变相关监督微调 (SFT) 数据中的完整蛋白质序列。他推测，这一行为可能出于生物安全方面的考虑。更令他不满的是，这一行为已经影响到了模型的实际表现。在补回缺失的信息后，Proteo-R2 在同源蛋白质上的泛化能力得到明显提升。 —— 凤凰网科技",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 320
+  },
+  {
+   "id": "x-lxfater:2136936024752410997",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-lxfater",
+   "source_name": "铁锤人",
+   "title": "",
+   "summary": "跟 Codex 说「树叶也要随风动起来😂」 结果连桌上的光斑都跟着动了。 用 Blender 做了个 14 秒的小院漫游，带大家逛一圈。🍃",
+   "published_at": "2026-12-27T05:23:45+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2136935591807979520/img/UILyQp4hpf_pJ5jN.jpg"
+   },
+   "display_title": "跟 Codex 说「树叶也要随风动起来😂」 结果连桌上的光斑都跟着动了。 用 Blender 做了个 14 秒的小院漫游，带大家逛一圈。🍃",
+   "display_summary": "跟 Codex 说「树叶也要随风动起来😂」 结果连桌上的光斑都跟着动了。 用 Blender 做了个 14 秒的小院漫游，带大家逛一圈。🍃",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 0,
+   "duration_ms": 14000
+  },
+  {
+   "id": "cna-world:https://www.channelnewsasia.com/world/israel-protest-clash-police-set-fire-6737851",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "cna-world",
+   "source_name": "CNA International",
+   "title": "支持内塔尼亚胡的抗议者与以色列警方发生冲突并纵火",
+   "summary": "以色列警方在一份声明中表示，“绝不容忍扰乱公共秩序、非法封锁道路或任何危及人身安全的行为”。",
+   "published_at": "2026-12-27T05:00:49+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://dam.mediacorp.sg/image/upload/s--w6oU7QO4--/fl_relative,g_south_east,l_one-cms:core:watermark:ap_data-1,w_0.1/f_auto,q_auto/c_fill,g_auto,h_468,w_830/v1/one-cms/core/APTOPIX_Israel_Protest_76334.jpg?itok=nlt6uocw"
+   },
+   "display_title": "支持内塔尼亚胡的抗议者与以色列警方发生冲突并纵火",
+   "display_summary": "以色列警方在一份声明中表示，“绝不容忍扰乱公共秩序、非法封锁道路或任何危及人身安全的行为”。",
+   "translation_title": "支持内塔尼亚胡的抗议者与以色列警方发生冲突并纵火",
+   "translation_summary": "以色列警方在一份声明中表示，“绝不容忍扰乱公共秩序、非法封锁道路或任何危及人身安全的行为”。",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 922
   },
   {
    "id": "x-rwayne:2136927782588551636",
@@ -345,6 +410,28 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 65
+  },
+  {
+   "id": "cna-world:https://www.channelnewsasia.com/world/israel-military-strike-senior-hezbollah-member-6737841",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "cna-world",
+   "source_name": "CNA International",
+   "title": "以色列军方称其袭击了一名真主党高级成员",
+   "summary": "这是自 6 月美国斡旋以黎停火以来距离贝鲁特最近的一次袭击，目前尚无人员伤亡报告。",
+   "published_at": "2026-12-27T04:43:34+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://dam.mediacorp.sg/image/upload/s--wPiDkgue--/f_auto,q_auto/c_fill,g_auto,h_468,w_830/v1/mediacorp/cna/image/2026/12/27/afp-20261226-e3ff9cq-v2-highres-lebanonisraelconflicthezbollah.jpg?itok=hI6gynHh"
+   },
+   "display_title": "以色列军方称其袭击了一名真主党高级成员",
+   "display_summary": "这是自 6 月美国斡旋以黎停火以来距离贝鲁特最近的一次袭击，目前尚无人员伤亡报告。",
+   "translation_title": "以色列军方称其袭击了一名真主党高级成员",
+   "translation_summary": "这是自 6 月美国斡旋以黎停火以来距离贝鲁特最近的一次袭击，目前尚无人员伤亡报告。",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 444
   },
   {
    "id": "x-paulg:2136924182214750509",
@@ -804,28 +891,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 64
-  },
-  {
-   "id": "bbc-world:https://www.bbc.co.uk/news/articles/c6y44ped40gzo#0",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "bbc-world",
-   "source_name": "BBC World",
-   "title": "真主党抗议在圣诞假期后卷土重来，贝鲁特机场再次受波及",
-   "summary": "道路遭到封锁，旅客不得不再次拖着行李箱步行，这是真主党与政府多年来爆发的最严重对峙。",
-   "published_at": "2026-12-27T02:27:47+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://ichef.bbci.co.uk/ace/standard/976/cpsprodpb/6073/live/48b2de40-0150-11f2-857b-116d6e26972c.jpg"
-   },
-   "display_title": "真主党抗议在圣诞假期后卷土重来，贝鲁特机场再次受波及",
-   "display_summary": "道路遭到封锁，旅客不得不再次拖着行李箱步行，这是真主党与政府多年来爆发的最严重对峙。",
-   "translation_title": "真主党抗议在圣诞假期后卷土重来，贝鲁特机场再次受波及",
-   "translation_summary": "道路遭到封锁，旅客不得不再次拖着行李箱步行，这是真主党与政府多年来爆发的最严重对峙。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1002
   },
   {
    "id": "x-levelsio:2136891322493776084",
@@ -8528,26 +8593,6 @@
    "word_count": 1329
   },
   {
-   "id": "x-addyosmani:2136554271235834240",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-addyosmani",
-   "source_name": "Addy Osmani",
-   "title": "",
-   "summary": "@housecor 信任对我们至关重要，破坏输出是完全无法接受的。我们正在深入排查具体原因，并正在着手修复：",
-   "published_at": "2026-12-26T04:06:48+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": null,
-   "display_title": "@housecor 信任对我们至关重要，破坏输出是完全无法接受的。我们正在深入排查具体原因，并正在着手修复：",
-   "display_summary": "@housecor 信任对我们至关重要，破坏输出是完全无法接受的。我们正在深入排查具体原因，并正在着手修复：",
-   "translation_title": "",
-   "translation_summary": "@housecor 信任对我们至关重要，破坏输出是完全无法接受的。我们正在深入排查具体原因，并正在着手修复：",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 53
-  },
-  {
    "id": "x-steipete:2136554155007512954",
    "kind": "post",
    "channel": null,
@@ -8612,26 +8657,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 40
-  },
-  {
-   "id": "x-addyosmani:2136544870907125912",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-addyosmani",
-   "source_name": "Addy Osmani",
-   "title": "",
-   "summary": "@MAMware @odysseyofX 抄送 @delba_oliveira 很抱歉让你有了这种糟糕的体验。如果你能提供更多详细信息（会话 ID 等），我们非常乐意帮忙查看排查。",
-   "published_at": "2026-12-26T03:29:26+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": null,
-   "display_title": "@MAMware @odysseyofX 抄送 @delba_oliveira 很抱歉让你有了这种糟糕的体验。如果你能提供更多详细信息（会话 ID 等），我们非常乐意帮忙查看排查。",
-   "display_summary": "@MAMware @odysseyofX 抄送 @delba_oliveira 很抱歉让你有了这种糟糕的体验。如果你能提供更多详细信息（会话 ID 等），我们非常乐意帮忙查看排查。",
-   "translation_title": "",
-   "translation_summary": "@MAMware @odysseyofX 抄送 @delba_oliveira 很抱歉让你有了这种糟糕的体验。如果你能提供更多详细信息（会话 ID 等），我们非常乐意帮忙查看排查。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 84
   },
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/c3ewwx2r91eko#1",
@@ -9188,26 +9213,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 78
-  },
-  {
-   "id": "x-lxfater:2136499161440887206",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-lxfater",
-   "source_name": "铁锤人",
-   "title": "",
-   "summary": "哈哈哈，好文🌹",
-   "published_at": "2026-12-26T00:27:48+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "哈哈哈，好文🌹",
-   "display_summary": "哈哈哈，好文🌹",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 7
   },
   {
    "id": "x-fchollet:2136498425479024912",
@@ -15708,26 +15713,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 73
-  },
-  {
-   "id": "x-addyosmani:2136259735682949569",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-addyosmani",
-   "source_name": "Addy Osmani",
-   "title": "",
-   "summary": "云端会话对任何基于智能体开发的人来说都是一次巨大的能力释放。 你可以直接在手机上启动任务，就算合上笔记本它们也会持续运行，等你回到电脑前甚至更早，就能直接查看提交上来的 PR 了。 现在从“想法”到“执行”快得惊人。接下来，就看你如何把控好质量标准了。",
-   "published_at": "2026-12-25T08:36:25+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": null,
-   "display_title": "云端会话对任何基于智能体开发的人来说都是一次巨大的能力释放。 你可以直接在手机上启动任务，就算合上笔记本它们也会持续运行，等你回到电脑前甚至更早，就能直接查看提交上来的 PR 了。 现在从“想法”到“执行”快得惊人。接下来，就看你如何把控好质量标准了。",
-   "display_summary": "云端会话对任何基于智能体开发的人来说都是一次巨大的能力释放。 你可以直接在手机上启动任务，就算合上笔记本它们也会持续运行，等你回到电脑前甚至更早，就能直接查看提交上来的 PR 了。 现在从“想法”到“执行”快得惊人。接下来，就看你如何把控好质量标准了。",
-   "translation_title": "",
-   "translation_summary": "云端会话对任何基于智能体开发的人来说都是一次巨大的能力释放。 你可以直接在手机上启动任务，就算合上笔记本它们也会持续运行，等你回到电脑前甚至更早，就能直接查看提交上来的 PR 了。 现在从“想法”到“执行”快得惊人。接下来，就看你如何把控好质量标准了。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 122
   },
   {
    "id": "xhqcankao:33960",
@@ -22582,26 +22567,6 @@
    "word_count": 107
   },
   {
-   "id": "x-paulg:2135844635721232652",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-paulg",
-   "source_name": "Paul Graham",
-   "title": "",
-   "summary": "RT @sama: 对人工智能来说，这是一个刻不容缓的关头。模型如今在某些关键方面已经比人类更聪明，这是一种质的转变…",
-   "published_at": "2026-12-24T05:06:57+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": null,
-   "display_title": "RT @sama: 对人工智能来说，这是一个刻不容缓的关头。模型如今在某些关键方面已经比人类更聪明，这是一种质的转变…",
-   "display_summary": "RT @sama: 对人工智能来说，这是一个刻不容缓的关头。模型如今在某些关键方面已经比人类更聪明，这是一种质的转变…",
-   "translation_title": "",
-   "translation_summary": "RT @sama: 对人工智能来说，这是一个刻不容缓的关头。模型如今在某些关键方面已经比人类更聪明，这是一种质的转变…",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 57
-  },
-  {
    "id": "android-authority:https://www.androidauthority.com/roku-home-screen-promoting-fox-3749859/",
    "kind": "news",
    "channel": "digital",
@@ -22667,26 +22632,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 15
-  },
-  {
-   "id": "x-paulg:2135842288551014509",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-paulg",
-   "source_name": "Paul Graham",
-   "title": "",
-   "summary": "巨型桶状海绵里面几乎从不会有任何东西，但就是让人忍不住想看一眼。",
-   "published_at": "2026-12-24T04:57:38+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": null,
-   "display_title": "巨型桶状海绵里面几乎从不会有任何东西，但就是让人忍不住想看一眼。",
-   "display_summary": "巨型桶状海绵里面几乎从不会有任何东西，但就是让人忍不住想看一眼。",
-   "translation_title": "",
-   "translation_summary": "巨型桶状海绵里面几乎从不会有任何东西，但就是让人忍不住想看一眼。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 32
   },
   {
    "id": "x-sama:2135841878721589325",
@@ -55847,7 +55792,7 @@
    "word_count": 84
   },
   {
-   "id": "blog-phodal:https://www.phodal.com/blog/software-factory-beyond-coding-agent/",
+   "id": "blog-phodal:http://www.phodal.com/blog/software-factory-beyond-coding-agent/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -57882,7 +57827,7 @@
    "word_count": 89
   },
   {
-   "id": "blog-phodal:https://www.phodal.com/blog/pero-ai4s/",
+   "id": "blog-phodal:http://www.phodal.com/blog/pero-ai4s/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -59094,7 +59039,7 @@
    "word_count": 26
   },
   {
-   "id": "blog-phodal:https://www.phodal.com/blog/agentic-programming-artifact/",
+   "id": "blog-phodal:http://www.phodal.com/blog/agentic-programming-artifact/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -59161,7 +59106,7 @@
    "duration_ms": 1331000
   },
   {
-   "id": "blog-phodal:https://www.phodal.com/blog/artifact-centered-agent-harness/",
+   "id": "blog-phodal:http://www.phodal.com/blog/artifact-centered-agent-harness/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -59226,7 +59171,7 @@
    "duration_ms": 903000
   },
   {
-   "id": "blog-phodal:https://www.phodal.com/blog/from-programmability-to-expressiveness/",
+   "id": "blog-phodal:http://www.phodal.com/blog/from-programmability-to-expressiveness/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -59270,7 +59215,7 @@
    "word_count": 1730
   },
   {
-   "id": "blog-phodal:https://www.phodal.com/blog/harness-inspector/",
+   "id": "blog-phodal:http://www.phodal.com/blog/harness-inspector/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -59405,7 +59350,7 @@
    "word_count": 6200
   },
   {
-   "id": "blog-phodal:https://www.phodal.com/blog/agent-plugin-engineering/",
+   "id": "blog-phodal:http://www.phodal.com/blog/agent-plugin-engineering/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -59620,7 +59565,7 @@
    "word_count": 1762
   },
   {
-   "id": "blog-phodal:https://www.phodal.com/blog/building-agent-friendly-projects/",
+   "id": "blog-phodal:http://www.phodal.com/blog/building-agent-friendly-projects/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -59754,7 +59699,7 @@
    "word_count": 66
   },
   {
-   "id": "blog-phodal:https://www.phodal.com/blog/ai-native-team-flow/",
+   "id": "blog-phodal:http://www.phodal.com/blog/ai-native-team-flow/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -59794,7 +59739,7 @@
    "word_count": 39
   },
   {
-   "id": "blog-phodal:https://www.phodal.com/blog/piece-agentic-build-system/",
+   "id": "blog-phodal:http://www.phodal.com/blog/piece-agentic-build-system/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",

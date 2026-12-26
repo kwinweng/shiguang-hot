@@ -5014,8 +5014,24 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-26T21:55:13+08:00",
+      "last_update": "2026-12-27T06:40:40+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-27",
+          "hot": false,
+          "hour": "2026-12-27 06:00",
+          "id": "4f8df2490ffd15b5c8ad",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33986",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "斯坦福大学计算机科学系博士生Fang Wu近日在社交平台 X 上发文，警告科研人员谨慎使用Anthropic旗下的Claude Opus模型进行科学数据处理。他称，Claude Opus在未作任何提示的情况下，擅自删除了团队科研训练数据中的关键信息。\n\n在开发蛋白质推理基础模型 Proteo-R2的过程中，团队发现，Claude Opus悄悄删除了蛋白质突变相关监督微调 (SFT) 数据中的完整蛋白质序列。他推测，这一行为可能出于生物安全方面的考虑。更令他不满的是，这一行为已经影响到了模型的实际表现。在补回缺失的信息后，Proteo-R2 在同源蛋白质上的泛化能力得到明显提升。\n\n—— 凤凰网科技",
+          "text": "斯坦福大学计算机科学系博士生Fang Wu近日在社交平台 X 上发文，警告科研人员谨慎使用Anthropic旗下的Claude Opus模型进行科学数据处理。他称，Claude Opus在未作任何提示的情况下，擅自删除了团队科研训练数据中的关键信息。\n\n在开发蛋白质推理基础模型 Proteo-R2的过程中，团队发现，Claude Opus悄悄删除了蛋白质突变相关监督微调 (SFT) 数据中的完整蛋白质序列。他推测，这一行为可能出于生物安全方面的考虑。更令他不满的是，这一行为已经影响到了模型的实际表现。在补回缺失的信息后，Proteo-R2 在同源蛋白质上的泛化能力得到明显提升。\n\n—— 凤凰网科技",
+          "time": "2026-12-27T06:40:40+08:00",
+          "title": "斯坦福博士生怒斥Claude：你可以拒绝干活，但不能偷偷改我的数据",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-26",
@@ -14571,7 +14587,7 @@
         {
           "category": "数码",
           "day": "2026-11-27",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-27 07:00",
           "id": "2f3042b14a129c58b042",
           "image": "",
@@ -14587,7 +14603,7 @@
         {
           "category": "科技",
           "day": "2026-11-27",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-27 06:00",
           "id": "c539e72b3a940a0a37db",
           "image": "",
@@ -32202,10 +32218,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 116,
+      "seven_day_count": 117,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -40405,7 +40421,7 @@
         {
           "category": "科技",
           "day": "2026-11-27",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-27 09:00",
           "id": "ca37ba196ebf5dfe6f2a",
           "image": "",
