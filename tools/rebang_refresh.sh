@@ -122,11 +122,18 @@ EOF
         "$PY" -m rebang.brief --in var/rebang/in --archive-dir var/rebang/brief-archive \
         --state-dir var/rebang/brief-state --log var/rebang/logs/brief.jsonl
 }
+longform_points() {
+    # 默认关闭（依赖 var/rebang/longform-points/ENABLED）；密钥在 Python 内由 private_file 直读，不经 shell。
+    "$PY" -m rebang.longform_points --site-data site-v11/data \
+        --archive-dir var/rebang/longform-points \
+        --log var/rebang/logs/longform-points.jsonl \
+        --logs-dir var/rebang/logs
+}
 build() {
     tmp=site-v11.tmp-$$
     rm -rf "$tmp"
     # step 在 if 里调用本函数，set -e 不生效：每步失败都要显式返回，不能轮换 site-v11
-    "$PY" -m rebang.site --in var/rebang/in --out "$tmp" --hot-archive var/rebang/hotsearch-archive --public-base "$BASE" --brief-archive var/rebang/brief-archive || { rm -rf "$tmp"; return 1; }
+    "$PY" -m rebang.site --in var/rebang/in --out "$tmp" --hot-archive var/rebang/hotsearch-archive --public-base "$BASE" --brief-archive var/rebang/brief-archive --longform-points-archive var/rebang/longform-points || { rm -rf "$tmp"; return 1; }
     [ -f "$tmp/index.html" ] && [ -f "$tmp/data/meta.json" ] || { rm -rf "$tmp"; return 1; }
     rm -rf site-v11.prev
     # .prev 删不掉时 mv 会把旧站挪进它里面，必须先停
@@ -143,6 +150,7 @@ fi
 step ingest ingest
 if [ "$fetch" = 1 ]; then
     optional_step brief brief
+    optional_step longform_points longform_points
 fi
 step build build
 printf '{"start": "%s", "end": "%s", "failed": "%s", "log": "%s"}\n' "$start" "$(date '+%F %T %z')" "${failed# }" "$log" > "$status"
