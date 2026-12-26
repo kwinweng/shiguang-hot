@@ -472,7 +472,8 @@ def check_translation_health(store_path=None, log_path=None, *, consecutive_thre
     }
 
 
-def build_health(envelopes, items, now, *, translate_store_path=None, translate_log_path=None):
+def build_health(envelopes, items, now, *, translate_store_path=None, translate_log_path=None,
+                 longform_points_dir=None):
     observations = {'sources': {}, 'platforms': {}}
     for key, rows in observations.items():
         for rid, observed in latest_rows(envelopes, key):
@@ -507,4 +508,19 @@ def build_health(envelopes, items, now, *, translate_store_path=None, translate_
             store_path=translate_store_path,
             log_path=translate_log_path,
         )
+    if longform_points_dir is not None:
+        try:
+            from pathlib import Path
+            from rebang.longform_points.ledger import STATUS_FILENAME, compute_zero_output_health
+
+            lp_path = Path(longform_points_dir)
+            lp_health = compute_zero_output_health(lp_path, now=now)
+            if (
+                lp_health.get('enabled')
+                or lp_health.get('zero_output_streak_days', 0) > 0
+                or _is_regular_file(lp_path / STATUS_FILENAME)
+            ):
+                payload['longform_points'] = lp_health
+        except Exception:  # noqa: BLE001
+            pass
     return payload

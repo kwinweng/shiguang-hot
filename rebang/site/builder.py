@@ -64,6 +64,7 @@ X_HANDLES_SCHEMA = 'rebang.x-handles/1'
 _X_HANDLE_RE = re.compile(r'^[A-Za-z0-9_]{1,15}$')
 HOT_ARCHIVE_DIR = ROOT / 'var' / 'rebang' / 'hotsearch-archive'
 BRIEF_ARCHIVE_DIR = ROOT / 'var' / 'rebang' / 'brief-archive'
+LONGFORM_POINTS_ARCHIVE_DIR = ROOT / 'var' / 'rebang' / 'longform-points'
 CHANNEL_DESC = {
     'current': '国内外正在发生的事',
     'finance': '市场、公司与宏观经济',
@@ -626,6 +627,38 @@ def build_brief_archive(data, report, archive_dir, today):
     report['brief_archive'] = summary
 
 
+def build_longform_points_archive(data, report, archive_dir, current_public, *, stamp, publication, today):
+    """用当前公开正文逐条重验并重新序列化 data/longform-points.json；异常安全降级绝不阻断建站。"""
+    try:
+        from rebang.longform_points import write_longform_points_site_data
+        summary = write_longform_points_site_data(
+            data,
+            archive_dir,
+            current_public,
+            stamp=stamp,
+            publication=publication,
+            today=today,
+        )
+    except Exception as error:  # noqa: BLE001
+        summary = {
+            'loaded': 0,
+            'published': 0,
+            'dropped_corrupt': 0,
+            'dropped_stale': 0,
+            'dropped_invalid': 0,
+            'item_ids': [],
+            'error': type(error).__name__,
+        }
+        _write(data / 'longform-points.json', {
+            'schema': 'rebang.longform-points/1',
+            'built_at': stamp.get('built_at'),
+            'publication_id': publication.get('publication_id'),
+            'items': {},
+        })
+    report['longform_points'] = summary
+    return summary.get('item_ids') or []
+
+
 def _round_effective_time_kind(item, now):
     if item.get('kind') == 'news':
         tk = item.get('time_kind')
@@ -1183,6 +1216,7 @@ def build_x_handles(now, config=None):
 
 def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web_dir=WEB_DIR, public_base=None,
           hot_archive_dir=HOT_ARCHIVE_DIR, brief_archive_dir=BRIEF_ARCHIVE_DIR,
+          longform_points_archive_dir=LONGFORM_POINTS_ARCHIVE_DIR,
           translate_store_path=None, translate_log_path=None):
     """构建到 out（先写临时目录再替换）。返回构建报告 dict。"""
     out = Path(out).resolve()
@@ -1423,6 +1457,21 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
         publication=publication,
     )
     _write(data / 'cross-mentions.json', cross_mentions_payload)
+    effective_lp_dir = (
+        None
+        if (use_fixture and longform_points_archive_dir == LONGFORM_POINTS_ARCHIVE_DIR)
+        else longform_points_archive_dir
+    )
+    current_public_items = {**public_news_by_id, **{post['id']: post for post in feed_posts}}
+    longform_point_ids = build_longform_points_archive(
+        data,
+        report,
+        effective_lp_dir,
+        current_public_items,
+        stamp=stamp,
+        publication=publication,
+        today=now.date().isoformat(),
+    )
     _write_exports(tmp, (public_by_id[ident] for ident in id_index), public_base)
     var_dir = Path(in_dir).resolve().parent
     effective_store = translate_store_path if translate_store_path is not None else (
@@ -1439,6 +1488,7 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
         now,
         translate_store_path=effective_store,
         translate_log_path=effective_log,
+        longform_points_dir=effective_lp_dir,
     )
     _write(data / 'health.json', health)
     input_times = [parse_time(e.get('generated_at')) for _, e in envelopes]
@@ -1457,6 +1507,7 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
         'legacy_bbc': legacy_bbc_resolution(news, id_index, (data / 'id-index.json').read_bytes()),
         'counts': {'news': len(news), 'posts': len(posts)},
         'cross_mentions_count': len(cross_mentions_payload['by_id']),
+        'longform_point_ids': longform_point_ids,
         'health_summary': {
             'total': len(health['sources']),
             'issues': sum(row['status'] not in ('ok', 'disabled') for row in health['sources']),
@@ -1493,6 +1544,7 @@ def main(argv=None):
     parser.add_argument('--now', default=None, help='构建时间（ISO，测试用）')
     parser.add_argument('--hot-archive', default=str(HOT_ARCHIVE_DIR), help='热搜按日归档目录（每天留最后一次成功抓取）')
     parser.add_argument('--brief-archive', default=str(BRIEF_ARCHIVE_DIR), help='每日简报近 7 天归档目录')
+    parser.add_argument('--longform-points-archive', default=str(LONGFORM_POINTS_ARCHIVE_DIR), help='长文带段号导读旁路归档目录')
     parser.add_argument('--translate-store', default=None, help='只读检查的私有翻译请求库路径（默认取 --in 上级目录下的 translate-private/requests.sqlite3）')
     parser.add_argument('--translate-log', default=None, help='只读检查的翻译日志路径（优先环境变量 REBANG_TRANSLATE_LOG，否则依次探测 --in 上级 logs/translate.log 与父级 ../log/translate.log）')
     args = parser.parse_args(argv)
@@ -1500,6 +1552,7 @@ def main(argv=None):
     report = build(args.out, args.in_dir, now=now, use_fixture=args.fixture, note=args.note,
                    public_base=args.public_base, hot_archive_dir=args.hot_archive,
                    brief_archive_dir=args.brief_archive,
+                   longform_points_archive_dir=args.longform_points_archive,
                    translate_store_path=args.translate_store,
                    translate_log_path=args.translate_log)
     print(json.dumps(report, ensure_ascii=False, indent=1))
