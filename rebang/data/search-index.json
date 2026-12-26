@@ -1,8 +1,8 @@
 {
  "schema": "rebang.search-index/1",
- "publication_id": "9ca003038e10634375065e5757d99fdc214ae1a20df05c7227a7dbd468843e90",
+ "publication_id": "f24077848487778fa345d4296302b3b2d4a4bb50a15846e87fe8a85cd721ba54",
  "timezone": "Asia/Shanghai",
- "generated_at": "2026-12-27T05:17:24+08:00",
+ "generated_at": "2026-12-27T06:17:54+08:00",
  "entries": [
   {
    "id": "github-trending:thesysdev/openui",
@@ -12,7 +12,7 @@
    "source_name": "GitHub Trending",
    "title": "thesysdev/openui · 生成式 UI 的开放标准",
    "summary": "生成式 UI 的开放标准",
-   "published_at": "2026-12-27T05:15:58+08:00",
+   "published_at": "2026-12-27T06:16:17+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -32,7 +32,7 @@
    "source_name": "GitHub Trending",
    "title": "opendatalab/MinerU · 将 PDF 和 Office 文档等复杂文件转换为适合大语言模型的 Markdown/JSON，助力你的智能体工作流。",
    "summary": "将 PDF 和 Office 文档等复杂文件转换为适合大语言模型的 Markdown/JSON，助力你的智能体工作流。",
-   "published_at": "2026-12-27T05:15:58+08:00",
+   "published_at": "2026-12-27T06:16:17+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -52,7 +52,7 @@
    "source_name": "GitHub Trending",
    "title": "nextlevelbuilder/ui-ux-pro-max-skill · 一项为跨多平台构建专业 UI/UX 提供设计智能的 AI 技能。",
    "summary": "一项为跨多平台构建专业 UI/UX 提供设计智能的 AI 技能。",
-   "published_at": "2026-12-27T05:15:58+08:00",
+   "published_at": "2026-12-27T06:16:17+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -72,7 +72,7 @@
    "source_name": "GitHub Trending",
    "title": "meta/astryx · 一款开源设计系统，完全支持自定义，并原生适配智能体",
    "summary": "一款开源设计系统，完全支持自定义，并原生适配智能体",
-   "published_at": "2026-12-27T05:15:58+08:00",
+   "published_at": "2026-12-27T06:16:17+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -92,7 +92,7 @@
    "source_name": "GitHub Trending",
    "title": "kalil0321/reverse-api-engineer · 将任何网站逆向工程为强类型的 API 客户端。支持 Claude Code、Codex、Cursor 和 OpenCode。",
    "summary": "将任何网站逆向工程为强类型的 API 客户端。支持 Claude Code、Codex、Cursor 和 OpenCode。",
-   "published_at": "2026-12-27T05:15:58+08:00",
+   "published_at": "2026-12-27T06:16:17+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -112,7 +112,7 @@
    "source_name": "GitHub Trending",
    "title": "google/or-tools · Google 的运筹学工具：",
    "summary": "Google 的运筹学工具：",
-   "published_at": "2026-12-27T05:15:58+08:00",
+   "published_at": "2026-12-27T06:16:17+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -132,7 +132,7 @@
    "source_name": "GitHub Trending",
    "title": "google-gemini/demolab · 用于构建和复现 Gemini 模型演示的技能、提示词及脚本",
    "summary": "用于构建和复现 Gemini 模型演示的技能、提示词及脚本",
-   "published_at": "2026-12-27T05:15:58+08:00",
+   "published_at": "2026-12-27T06:16:17+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -152,7 +152,7 @@
    "source_name": "GitHub Trending",
    "title": "future-agi/future-agi · 开源端到端平台，用于大语言模型及 AI 智能体应用的评测、可观测性与持续改进。支持链路追踪 · 评测 · 仿真 · 数据集 · 网关 · 安全防护栏。支持自托管。基于 Apache 2.0 协议。",
    "summary": "开源端到端平台，用于大语言模型及 AI 智能体应用的评测、可观测性与持续改进。支持链路追踪 · 评测 · 仿真 · 数据集 · 网关 · 安全防护栏。支持自托管。基于 Apache 2.0 协议。",
-   "published_at": "2026-12-27T05:15:58+08:00",
+   "published_at": "2026-12-27T06:16:17+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -172,7 +172,7 @@
    "source_name": "GitHub Trending",
    "title": "anthropics/claude-code-action",
    "summary": "",
-   "published_at": "2026-12-27T05:15:58+08:00",
+   "published_at": "2026-12-27T06:16:17+08:00",
    "lang": "zh",
    "translated": false,
    "image": null,
@@ -192,7 +192,7 @@
    "source_name": "GitHub Trending",
    "title": "alibaba/open-code-review · 安全、快速、高效，经受过阿里巴巴超大规模实战检验。混合架构代码审查工具：确定性流水线 + 大模型 Agent，精准行级评论，内置多语言规则集（空指针异常 NPE、线程安全、XSS、SQL 注入），兼容 OpenAI 和 Anthropic。",
    "summary": "安全、快速、高效，经受过阿里巴巴超大规模实战检验。混合架构代码审查工具：确定性流水线 + 大模型 Agent，精准行级评论，内置多语言规则集（空指针异常 NPE、线程安全、XSS、SQL 注入），兼容 OpenAI 和 Anthropic。",
-   "published_at": "2026-12-27T05:15:58+08:00",
+   "published_at": "2026-12-27T06:16:17+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -212,7 +212,7 @@
    "source_name": "GitHub Trending",
    "title": "agegr/pi-web · 用于 pi 编程智能体的 Web UI",
    "summary": "用于 pi 编程智能体的 Web UI",
-   "published_at": "2026-12-27T05:15:58+08:00",
+   "published_at": "2026-12-27T06:16:17+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -232,7 +232,7 @@
    "source_name": "GitHub Trending",
    "title": "Thysrael/Horizon · 📡 专属你的 AI 新闻雷达。每日生成中英双语简报。 | 用 AI 构建你专属的新闻雷达",
    "summary": "📡 专属你的 AI 新闻雷达。每日生成中英双语简报。 | 用 AI 构建你专属的新闻雷达",
-   "published_at": "2026-12-27T05:15:58+08:00",
+   "published_at": "2026-12-27T06:16:17+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -252,7 +252,7 @@
    "source_name": "GitHub Trending",
    "title": "RxinnotRstar/Rxinns-video-museum · 收录某些奇怪的视频。",
    "summary": "收录某些奇怪的视频。",
-   "published_at": "2026-12-27T05:15:58+08:00",
+   "published_at": "2026-12-27T06:16:17+08:00",
    "lang": "zh",
    "translated": false,
    "image": null,
@@ -272,7 +272,7 @@
    "source_name": "GitHub Trending",
    "title": "0x0funky/agent-sprite-forge · 能将一条指令转化为 2D 游戏素材的智能体技能：角色、招式、地图，如今甚至能直接生成可在浏览器中游玩的完整游戏。",
    "summary": "能将一条指令转化为 2D 游戏素材的智能体技能：角色、招式、地图，如今甚至能直接生成可在浏览器中游玩的完整游戏。",
-   "published_at": "2026-12-27T05:15:58+08:00",
+   "published_at": "2026-12-27T06:16:17+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -303,6 +303,110 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 347
+  },
+  {
+   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cwp883p2qeg5o#0",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "尼日利亚民众排队等候食物和圣诞礼物时发生踩踏，致21人死亡",
+   "summary": "就在该事件发生前一天，尼日利亚南部发生的类似事件已导致至少 19 人死亡。",
+   "published_at": "2026-12-27T04:45:16+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/976/cpsprodpb/a752/live/b306f180-0143-11f2-a84a-8b8cbb0ee789.jpg"
+   },
+   "display_title": "尼日利亚民众排队等候食物和圣诞礼物时发生踩踏，致21人死亡",
+   "display_summary": "就在该事件发生前一天，尼日利亚南部发生的类似事件已导致至少 19 人死亡。",
+   "translation_title": "尼日利亚民众排队等候食物和圣诞礼物时发生踩踏，致21人死亡",
+   "translation_summary": "就在该事件发生前一天，尼日利亚南部发生的类似事件已导致至少 19 人死亡。",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 1398
+  },
+  {
+   "id": "x-lennysan:2136926141403525404",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-lennysan",
+   "source_name": "Lenny Rachitsky",
+   "title": "",
+   "summary": "RT @trq212: 我最近很喜欢用来避免粗制滥造内容的一段提示词： 在实现这个功能的同时，持续记录你在运行……时所做的品味与设计决策",
+   "published_at": "2026-12-27T04:44:28+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": null,
+   "display_title": "RT @trq212: 我最近很喜欢用来避免粗制滥造内容的一段提示词： 在实现这个功能的同时，持续记录你在运行……时所做的品味与设计决策",
+   "display_summary": "RT @trq212: 我最近很喜欢用来避免粗制滥造内容的一段提示词： 在实现这个功能的同时，持续记录你在运行……时所做的品味与设计决策",
+   "translation_title": "",
+   "translation_summary": "RT @trq212: 我最近很喜欢用来避免粗制滥造内容的一段提示词： 在实现这个功能的同时，持续记录你在运行……时所做的品味与设计决策",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 65
+  },
+  {
+   "id": "x-paulg:2136924182214750509",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-paulg",
+   "source_name": "Paul Graham",
+   "title": "",
+   "summary": "杰西卡的姐姐总是被在她那条街上筑巢的乌鸦袭击。它们会从她身后俯冲攻击。于是她买了一副这个戴在脑后，居然真管用了。",
+   "published_at": "2026-12-27T04:36:41+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://pbs.twimg.com/media/HafhCsLWIAA2v9r.jpg"
+   },
+   "display_title": "杰西卡的姐姐总是被在她那条街上筑巢的乌鸦袭击。它们会从她身后俯冲攻击。于是她买了一副这个戴在脑后，居然真管用了。",
+   "display_summary": "杰西卡的姐姐总是被在她那条街上筑巢的乌鸦袭击。它们会从她身后俯冲攻击。于是她买了一副这个戴在脑后，居然真管用了。",
+   "translation_title": "",
+   "translation_summary": "杰西卡的姐姐总是被在她那条街上筑巢的乌鸦袭击。它们会从她身后俯冲攻击。于是她买了一副这个戴在脑后，居然真管用了。",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 56
+  },
+  {
+   "id": "blog-six-colors:https://sixcolors.com/?p=42906",
+   "kind": "post",
+   "channel": null,
+   "source_id": "blog-six-colors",
+   "source_name": "Six Colors",
+   "title": "软件走向“一个时代的终结” ↦",
+   "summary": "开发者 Steve Troughton-Smith 过去一年潜心专注于 AI 驱动编程，他给出了一个结论：一切都将发生改变，软件行业即将彻底崩塌，大……",
+   "published_at": "2026-12-27T04:29:02+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": null,
+   "display_title": "软件走向“一个时代的终结” ↦",
+   "display_summary": "开发者 Steve Troughton-Smith 过去一年潜心专注于 AI 驱动编程，他给出了一个结论：一切都将发生改变，软件行业即将彻底崩塌，大……",
+   "translation_title": "软件走向“一个时代的终结” ↦",
+   "translation_summary": "开发者 Steve Troughton-Smith 过去一年潜心专注于 AI 驱动编程，他给出了一个结论：一切都将发生改变，软件行业即将彻底崩塌，大……",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 85
+  },
+  {
+   "id": "x-Saccc_c:2136920452165722415",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-Saccc_c",
+   "source_name": "Saccc_c",
+   "title": "",
+   "summary": "RT @qavhel: 如何通过 Claude Opus 5.6 + Higgsfield Anime Studio 在单次对话中实现动画制作全自动化 从一个简单的故……开始",
+   "published_at": "2026-12-27T04:21:52+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": null,
+   "display_title": "RT @qavhel: 如何通过 Claude Opus 5.6 + Higgsfield Anime Studio 在单次对话中实现动画制作全自动化 从一个简单的故……开始",
+   "display_summary": "RT @qavhel: 如何通过 Claude Opus 5.6 + Higgsfield Anime Studio 在单次对话中实现动画制作全自动化 从一个简单的故……开始",
+   "translation_title": "",
+   "translation_summary": "RT @qavhel: 如何通过 Claude Opus 5.6 + Higgsfield Anime Studio 在单次对话中实现动画制作全自动化 从一个简单的故……开始",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 76
   },
   {
    "id": "x-MaxForAI:2136916664654713297",
@@ -508,6 +612,28 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 13
+  },
+  {
+   "id": "cna-world:https://www.channelnewsasia.com/world/israel-strike-gaza-kill-nine-child-6737801",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "cna-world",
+   "source_name": "CNA International",
+   "title": "以色列袭击加沙致九人死亡，其中包括一名儿童，哈马斯媒体报道称一名指挥官丧生",
+   "summary": "民防部门发言人马哈茂德·巴萨尔（Mahmoud Basal）表示，“自凌晨以来可能开展了五次以上的定点打击行动”，死者中包含一名儿童。",
+   "published_at": "2026-12-27T03:14:09+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://dam.mediacorp.sg/image/upload/s--_513wF0d--/fl_relative,g_south_east,l_mediacorp:cna:watermark:2024-04:reuters_1,w_0.1/f_auto,q_auto/c_fill,g_auto,h_468,w_830/v1/one-cms/core/2026-12-26T142517Z_1_LYNXMPEMBP07G_RTROPTP_3_ISRAEL-PALESTINIANS-GAZA.JPG?itok=vmxz6xjx"
+   },
+   "display_title": "以色列袭击加沙致九人死亡，其中包括一名儿童，哈马斯媒体报道称一名指挥官丧生",
+   "display_summary": "民防部门发言人马哈茂德·巴萨尔（Mahmoud Basal）表示，“自凌晨以来可能开展了五次以上的定点打击行动”，死者中包含一名儿童。",
+   "translation_title": "以色列袭击加沙致九人死亡，其中包括一名儿童，哈马斯媒体报道称一名指挥官丧生",
+   "translation_summary": "民防部门发言人马哈茂德·巴萨尔（Mahmoud Basal）表示，“自凌晨以来可能开展了五次以上的定点打击行动”，死者中包含一名儿童。",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 1115
   },
   {
    "id": "x-MaxForAI:2136902603711922504",
@@ -1524,7 +1650,7 @@
    "word_count": 85
   },
   {
-   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cm700e9dg8xwo#0",
+   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cm700e9dg8xwo#1",
    "kind": "news",
    "channel": "current",
    "source_id": "bbc-world",
@@ -16493,28 +16619,6 @@
    "word_count": 570
   },
   {
-   "id": "cna-world:https://www.channelnewsasia.com/world/ukraine-and-russia-trade-blame-over-violations-christmas-truce-begins-6736511",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "cna-world",
-   "source_name": "CNA International",
-   "title": "圣诞停火开始之际，乌克兰与俄罗斯互相指责对方违反停火",
-   "summary": "弗拉基米尔·泽连斯基表示，前线大部分地区保持“平静”，尽管基辅方面报告称停火期间遭到俄罗斯无人机袭击和炮击。",
-   "published_at": "2026-12-25T05:19:00+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://dam.mediacorp.sg/image/upload/s--_zn1DkXw--/fl_relative,g_south_east,l_mediacorp:cna:watermark:2024-04:reuters_1,w_0.1/f_auto,q_auto/c_fill,g_auto,h_468,w_830/v1/one-cms/core/2026-12-24T155527Z_1_LYNXMPEMBN0V1_RTROPTP_3_UKRAINE-CRISIS-CEASEFIRE.JPG?itok=mHEhIrVl"
-   },
-   "display_title": "圣诞停火开始之际，乌克兰与俄罗斯互相指责对方违反停火",
-   "display_summary": "弗拉基米尔·泽连斯基表示，前线大部分地区保持“平静”，尽管基辅方面报告称停火期间遭到俄罗斯无人机袭击和炮击。",
-   "translation_title": "圣诞停火开始之际，乌克兰与俄罗斯互相指责对方违反停火",
-   "translation_summary": "弗拉基米尔·泽连斯基表示，前线大部分地区保持“平静”，尽管基辅方面报告称停火期间遭到俄罗斯无人机袭击和炮击。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1676
-  },
-  {
    "id": "x-paulg:2136206956058567033",
    "kind": "post",
    "channel": null,
@@ -17210,28 +17314,6 @@
    "word_count": 8
   },
   {
-   "id": "bbc-world:https://www.bbc.co.uk/news/videos/cm799zrlxxx2o#2",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "bbc-world",
-   "source_name": "BBC World",
-   "title": "“简直倾泻而下”：澳大利亚人尽情享受罕见的圣诞降雪",
-   "summary": "澳大利亚人分享了雪山地区夏季降雪的画面，该地区是当地滑雪度假村的所在地。",
-   "published_at": "2026-12-25T01:33:06+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/141a/live/de226390-ffc2-11f1-b462-6bbda1ac84cb.jpg"
-   },
-   "display_title": "“简直倾泻而下”：澳大利亚人尽情享受罕见的圣诞降雪",
-   "display_summary": "澳大利亚人分享了雪山地区夏季降雪的画面，该地区是当地滑雪度假村的所在地。",
-   "translation_title": "“简直倾泻而下”：澳大利亚人尽情享受罕见的圣诞降雪",
-   "translation_summary": "澳大利亚人分享了雪山地区夏季降雪的画面，该地区是当地滑雪度假村的所在地。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 269
-  },
-  {
    "id": "x-gkxspace:2136151905047134291",
    "kind": "post",
    "channel": null,
@@ -17385,28 +17467,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 40
-  },
-  {
-   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cqdrrd642v36o#1",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "bbc-world",
-   "source_name": "BBC World",
-   "title": "荷兰禁止销售Meta智能眼镜",
-   "summary": "Meta表示将提起上诉，称该裁决是基于对其产品和隐私保护措施的“错误评估”。",
-   "published_at": "2026-12-25T00:40:54+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://ichef.bbci.co.uk/ace/standard/800/cpsprodpb/0e46/live/2be357a0-ff97-11f1-9dfe-497ae87e6995.jpg"
-   },
-   "display_title": "荷兰禁止销售Meta智能眼镜",
-   "display_summary": "Meta表示将提起上诉，称该裁决是基于对其产品和隐私保护措施的“错误评估”。",
-   "translation_title": "荷兰禁止销售Meta智能眼镜",
-   "translation_summary": "Meta表示将提起上诉，称该裁决是基于对其产品和隐私保护措施的“错误评估”。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1283
   },
   {
    "id": "mit-news-ai:https://news.mit.edu/2026/mit-cop31-progress-beyond-negotiating-table-1224",
@@ -55787,7 +55847,7 @@
    "word_count": 84
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/software-factory-beyond-coding-agent/",
+   "id": "blog-phodal:https://www.phodal.com/blog/software-factory-beyond-coding-agent/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -57822,7 +57882,7 @@
    "word_count": 89
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/pero-ai4s/",
+   "id": "blog-phodal:https://www.phodal.com/blog/pero-ai4s/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -59034,7 +59094,7 @@
    "word_count": 26
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/agentic-programming-artifact/",
+   "id": "blog-phodal:https://www.phodal.com/blog/agentic-programming-artifact/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -59101,7 +59161,7 @@
    "duration_ms": 1331000
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/artifact-centered-agent-harness/",
+   "id": "blog-phodal:https://www.phodal.com/blog/artifact-centered-agent-harness/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -59166,7 +59226,7 @@
    "duration_ms": 903000
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/from-programmability-to-expressiveness/",
+   "id": "blog-phodal:https://www.phodal.com/blog/from-programmability-to-expressiveness/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -59210,7 +59270,7 @@
    "word_count": 1730
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/harness-inspector/",
+   "id": "blog-phodal:https://www.phodal.com/blog/harness-inspector/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -59345,7 +59405,7 @@
    "word_count": 6200
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/agent-plugin-engineering/",
+   "id": "blog-phodal:https://www.phodal.com/blog/agent-plugin-engineering/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -59560,7 +59620,7 @@
    "word_count": 1762
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/building-agent-friendly-projects/",
+   "id": "blog-phodal:https://www.phodal.com/blog/building-agent-friendly-projects/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -59694,7 +59754,7 @@
    "word_count": 66
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/ai-native-team-flow/",
+   "id": "blog-phodal:https://www.phodal.com/blog/ai-native-team-flow/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -59734,7 +59794,7 @@
    "word_count": 39
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/piece-agentic-build-system/",
+   "id": "blog-phodal:https://www.phodal.com/blog/piece-agentic-build-system/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
