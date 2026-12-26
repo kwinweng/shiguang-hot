@@ -1049,6 +1049,8 @@ class SiteBrowserTests(unittest.TestCase):
         self.page.locator('.tabbar [data-view=favorites]').click()
         fav = self.page.locator('[data-favorites-list] [data-item-id]').first
         fav.wait_for()
+        # 首次进收藏页会探测私人收藏接口，有结果后整表重绘一次；等它画完再长按，免得量到刚被换掉的行
+        self.page.wait_for_function("RebangFavVault.getSharedClient().availability !== 'unknown'")
         self.assertNotIn('左滑', self.page.locator('#view-favorites').inner_text())
         self.long_press(fav)
         self.assertTrue(self.page.locator('#cardMenu.on').is_visible())
