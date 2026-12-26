@@ -1,6 +1,48 @@
 {
   "messages": [
     {
+      "category": "游戏",
+      "day": "2026-12-26",
+      "id": "trial-37cc3299e3c648ee1a8d",
+      "image": "https://image.gcores.com/34fa26a2b193c08b6608cc7c3f632eac-1600-900.png?x-oss-process=image/resize,limit_1,m_fill,w_626,h_292/quality,q_90",
+      "link": "https://www.gcores.com/radios/223718",
+      "section": "play",
+      "source": "gcores",
+      "source_name": "机核",
+      "summary": "本期时间轴制作：西楼 本周要闻：《2026 年中国游戏产业报告》发布；《命运：群星》将于27年2月22日停服；Team Cherry 官宣《空洞骑士：丝之歌》第二弹免费DLC「Steelslayer」；Xbox 与 Skydance 扩大合作，《光环》电影与《魔兽争霸》剧集宣布；《塞尔达传说》真人电影首支预告公开；白金工作室宣布Project G.G.开发暂停等。",
+      "text": "本期时间轴制作：西楼 本周要闻：《2026 年中国游戏产业报告》发布；《命运：群星》将于27年2月22日停服；Team Cherry 官宣《空洞骑士：丝之歌》第二弹免费DLC「Steelslayer」；Xbox 与 Skydance 扩大合作，《光环》电影与《魔兽争霸》剧集宣布；《塞尔达传说》真人电影首支预告公开；白金工作室宣布Project G.G.开发暂停等。",
+      "time": "2026-12-26T15:00:00+00:00",
+      "title": "稳中向好，核周报 12.26"
+    },
+    {
+      "category": "苹果数码",
+      "day": "2026-12-26",
+      "id": "trial-dcc6891c4f72a6c3953b",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/06/apple-at-work-27.jpg?quality=82&strip=all&w=1600",
+      "link": "https://9to5mac.com/2026/12/26/the-password-you-type-twice-a-week-is-the-weakest-link-on-your-mac/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "Apple @ Work is exclusively brought to you by Mosyle , the only Apple Unified Platform. Mosyle is the only solution that integrates in a single professional grade platform all the solutions necessary to seamlessly and automatically deploy, manage, and protect Apple devices at work. Over 45,000 organizations trust Mosyle to make millions of Apple devices work ready with no effort and at an affordable cost. Request your EXTENDED TRIAL today and understand why Mosyle is everything you need to work ",
+      "text": "Apple @ Work is exclusively brought to you by Mosyle , the only Apple Unified Platform. Mosyle is the only solution that integrates in a single professional grade platform all the solutions necessary to seamlessly and automatically deploy, manage, and protect Apple devices at work. Over 45,000 organizations trust Mosyle to make millions of Apple devices work ready with no effort and at an affordable cost. Request your EXTENDED TRIAL today and understand why Mosyle is everything you need to work ",
+      "time": "2026-12-26T14:26:00+00:00",
+      "title": "Apple @ Work: The password you type twice a week is the weakest security link on your Mac"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2026-12-26",
+      "id": "trial-00a0a1c01ac8dff33686",
+      "image": "",
+      "link": "https://t.me/Apps_Share/1960",
+      "section": "play",
+      "source": "Apps_Share",
+      "source_name": "iOS 限免 & 降价",
+      "summary": "整了个新频道：@iGood_Apps\n\n新频道会发布旧频道以及其他渠道筛选出的优质内容\n\n日常常规限免依然优先发布于当前频道",
+      "text": "整了个新频道：@iGood_Apps\n\n新频道会发布旧频道以及其他渠道筛选出的优质内容\n\n日常常规限免依然优先发布于当前频道",
+      "time": "2026-12-26T14:18:57+00:00",
+      "title": "整了个新频道：@iGood_Apps"
+    },
+    {
       "category": "软件与 App",
       "day": "2026-12-26",
       "id": "trial-b126f97b87f6ce855469",
