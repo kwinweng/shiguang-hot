@@ -21863,7 +21863,7 @@
           "hot": false,
           "hour": "2026-12-13 00:00",
           "id": "cf1bfe0f31b3cfda93b2",
-          "image": "media/yxzbp/10344_1.webp",
+          "image": "",
           "link": "https://t.me/yxzbp/10344",
           "source": "yxzbp",
           "source_name": "严选君综合福利社",
@@ -45654,7 +45654,7 @@
         {
           "category": "其他",
           "day": "2026-11-27",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-27 00:00",
           "id": "a579d9c7d2e5e2f7a7fd",
           "image": "",
@@ -136594,7 +136594,7 @@
       "hot": false,
       "hour": "2026-12-13 00:00",
       "id": "cf1bfe0f31b3cfda93b2",
-      "image": "media/yxzbp/10344_1.webp",
+      "image": "",
       "link": "https://t.me/yxzbp/10344",
       "source": "yxzbp",
       "source_name": "严选君综合福利社",
@@ -158895,7 +158895,7 @@
     {
       "category": "其他",
       "day": "2026-11-27",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-27 00:00",
       "id": "a579d9c7d2e5e2f7a7fd",
       "image": "",
@@ -224238,5 +224238,5 @@
     }
   ],
   "sample": false,
-  "updated": "2026-12-27T00:05:17.986737+08:00"
+  "updated": "2026-12-27T01:05:16.794189+08:00"
 }

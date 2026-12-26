@@ -1,8 +1,8 @@
 {
  "schema": "rebang.search-index/1",
- "publication_id": "d1e2d7406974e2a908562cb967159bbcfa16b99a262ff6cd266601a1b97f16e0",
+ "publication_id": "833bb1f523aae552472a75734ebe647eaf6425971ed2544c42385b72a48460a5",
  "timezone": "Asia/Shanghai",
- "generated_at": "2026-12-27T00:17:05+08:00",
+ "generated_at": "2026-12-27T01:15:53+08:00",
  "entries": [
   {
    "id": "github-trending:thesysdev/openui",
@@ -12,7 +12,7 @@
    "source_name": "GitHub Trending",
    "title": "thesysdev/openui · 生成式 UI 的开放标准",
    "summary": "生成式 UI 的开放标准",
-   "published_at": "2026-12-27T00:15:28+08:00",
+   "published_at": "2026-12-27T01:14:43+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -32,7 +32,7 @@
    "source_name": "GitHub Trending",
    "title": "opendatalab/MinerU · 将 PDF 和 Office 文档等复杂文件转换为适合大语言模型的 Markdown/JSON，助力你的智能体工作流。",
    "summary": "将 PDF 和 Office 文档等复杂文件转换为适合大语言模型的 Markdown/JSON，助力你的智能体工作流。",
-   "published_at": "2026-12-27T00:15:28+08:00",
+   "published_at": "2026-12-27T01:14:43+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -52,7 +52,7 @@
    "source_name": "GitHub Trending",
    "title": "nextlevelbuilder/ui-ux-pro-max-skill · 一项为跨多平台构建专业 UI/UX 提供设计智能的 AI 技能。",
    "summary": "一项为跨多平台构建专业 UI/UX 提供设计智能的 AI 技能。",
-   "published_at": "2026-12-27T00:15:28+08:00",
+   "published_at": "2026-12-27T01:14:43+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -65,6 +65,26 @@
    "word_count": 106
   },
   {
+   "id": "github-trending:meta/astryx",
+   "kind": "news",
+   "channel": "tools",
+   "source_id": "github-trending",
+   "source_name": "GitHub Trending",
+   "title": "meta/astryx · 一款开源设计系统，完全支持自定义，并原生适配智能体",
+   "summary": "一款开源设计系统，完全支持自定义，并原生适配智能体",
+   "published_at": "2026-12-27T01:14:43+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": null,
+   "display_title": "meta/astryx · 一款开源设计系统，完全支持自定义，并原生适配智能体",
+   "display_summary": "一款开源设计系统，完全支持自定义，并原生适配智能体",
+   "translation_title": "meta/astryx · 一款开源设计系统，完全支持自定义，并原生适配智能体",
+   "translation_summary": "一款开源设计系统，完全支持自定义，并原生适配智能体",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 78
+  },
+  {
    "id": "github-trending:kalil0321/reverse-api-engineer",
    "kind": "news",
    "channel": "tools",
@@ -72,7 +92,7 @@
    "source_name": "GitHub Trending",
    "title": "kalil0321/reverse-api-engineer · 将任何网站逆向工程为强类型的 API 客户端。支持 Claude Code、Codex、Cursor 和 OpenCode。",
    "summary": "将任何网站逆向工程为强类型的 API 客户端。支持 Claude Code、Codex、Cursor 和 OpenCode。",
-   "published_at": "2026-12-27T00:15:28+08:00",
+   "published_at": "2026-12-27T01:14:43+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -85,6 +105,26 @@
    "word_count": 160
   },
   {
+   "id": "github-trending:google/or-tools",
+   "kind": "news",
+   "channel": "tools",
+   "source_id": "github-trending",
+   "source_name": "GitHub Trending",
+   "title": "google/or-tools · Google 的运筹学工具：",
+   "summary": "Google 的运筹学工具：",
+   "published_at": "2026-12-27T01:14:43+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": null,
+   "display_title": "google/or-tools · Google 的运筹学工具：",
+   "display_summary": "Google 的运筹学工具：",
+   "translation_title": "google/or-tools · Google 的运筹学工具：",
+   "translation_summary": "Google 的运筹学工具：",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 52
+  },
+  {
    "id": "github-trending:google-gemini/demolab",
    "kind": "news",
    "channel": "tools",
@@ -92,7 +132,7 @@
    "source_name": "GitHub Trending",
    "title": "google-gemini/demolab · 用于构建和复现 Gemini 模型演示的技能、提示词及脚本",
    "summary": "用于构建和复现 Gemini 模型演示的技能、提示词及脚本",
-   "published_at": "2026-12-27T00:15:28+08:00",
+   "published_at": "2026-12-27T01:14:43+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -105,6 +145,26 @@
    "word_count": 93
   },
   {
+   "id": "github-trending:future-agi/future-agi",
+   "kind": "news",
+   "channel": "tools",
+   "source_id": "github-trending",
+   "source_name": "GitHub Trending",
+   "title": "future-agi/future-agi · 开源端到端平台，用于大语言模型及 AI 智能体应用的评测、可观测性与持续改进。支持链路追踪 · 评测 · 仿真 · 数据集 · 网关 · 安全防护栏。支持自托管。基于 Apache 2.0 协议。",
+   "summary": "开源端到端平台，用于大语言模型及 AI 智能体应用的评测、可观测性与持续改进。支持链路追踪 · 评测 · 仿真 · 数据集 · 网关 · 安全防护栏。支持自托管。基于 Apache 2.0 协议。",
+   "published_at": "2026-12-27T01:14:43+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": null,
+   "display_title": "future-agi/future-agi · 开源端到端平台，用于大语言模型及 AI 智能体应用的评测、可观测性与持续改进。支持链路追踪 · 评测 · 仿真 · 数据集 · 网关 · 安全防护栏。支持自托管。基于 Apache 2.0 协议。",
+   "display_summary": "开源端到端平台，用于大语言模型及 AI 智能体应用的评测、可观测性与持续改进。支持链路追踪 · 评测 · 仿真 · 数据集 · 网关 · 安全防护栏。支持自托管。基于 Apache 2.0 协议。",
+   "translation_title": "future-agi/future-agi · 开源端到端平台，用于大语言模型及 AI 智能体应用的评测、可观测性与持续改进。支持链路追踪 · 评测 · 仿真 · 数据集 · 网关 · 安全防护栏。支持自托管。基于 Apache 2.0 协议。",
+   "translation_summary": "开源端到端平台，用于大语言模型及 AI 智能体应用的评测、可观测性与持续改进。支持链路追踪 · 评测 · 仿真 · 数据集 · 网关 · 安全防护栏。支持自托管。基于 Apache 2.0 协议。",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 198
+  },
+  {
    "id": "github-trending:anthropics/claude-code-action",
    "kind": "news",
    "channel": "tools",
@@ -112,7 +172,7 @@
    "source_name": "GitHub Trending",
    "title": "anthropics/claude-code-action",
    "summary": "",
-   "published_at": "2026-12-27T00:15:28+08:00",
+   "published_at": "2026-12-27T01:14:43+08:00",
    "lang": "zh",
    "translated": false,
    "image": null,
@@ -132,7 +192,7 @@
    "source_name": "GitHub Trending",
    "title": "alibaba/open-code-review · 安全、快速、高效，经受过阿里巴巴超大规模实战检验。混合架构代码审查工具：确定性流水线 + 大模型 Agent，精准行级评论，内置多语言规则集（空指针异常 NPE、线程安全、XSS、SQL 注入），兼容 OpenAI 和 Anthropic。",
    "summary": "安全、快速、高效，经受过阿里巴巴超大规模实战检验。混合架构代码审查工具：确定性流水线 + 大模型 Agent，精准行级评论，内置多语言规则集（空指针异常 NPE、线程安全、XSS、SQL 注入），兼容 OpenAI 和 Anthropic。",
-   "published_at": "2026-12-27T00:15:28+08:00",
+   "published_at": "2026-12-27T01:14:43+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -152,7 +212,7 @@
    "source_name": "GitHub Trending",
    "title": "Thysrael/Horizon · 📡 专属你的 AI 新闻雷达。每日生成中英双语简报。 | 用 AI 构建你专属的新闻雷达",
    "summary": "📡 专属你的 AI 新闻雷达。每日生成中英双语简报。 | 用 AI 构建你专属的新闻雷达",
-   "published_at": "2026-12-27T00:15:28+08:00",
+   "published_at": "2026-12-27T01:14:43+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -172,7 +232,7 @@
    "source_name": "GitHub Trending",
    "title": "RxinnotRstar/Rxinns-video-museum · 收录某些奇怪的视频。",
    "summary": "收录某些奇怪的视频。",
-   "published_at": "2026-12-27T00:15:28+08:00",
+   "published_at": "2026-12-27T01:14:43+08:00",
    "lang": "zh",
    "translated": false,
    "image": null,
@@ -192,7 +252,7 @@
    "source_name": "GitHub Trending",
    "title": "0x0funky/agent-sprite-forge · 能将一条指令转化为 2D 游戏素材的智能体技能：角色、招式、地图，如今甚至能直接生成可在浏览器中游玩的完整游戏。",
    "summary": "能将一条指令转化为 2D 游戏素材的智能体技能：角色、招式、地图，如今甚至能直接生成可在浏览器中游玩的完整游戏。",
-   "published_at": "2026-12-27T00:15:28+08:00",
+   "published_at": "2026-12-27T01:14:43+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -203,6 +263,48 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 144
+  },
+  {
+   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cmq55l7xl5qpo#0",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "击落疑似导弹数日后，芬兰指责俄罗斯再次侵犯其领空",
+   "summary": "芬兰国防部长表示，芬方对这起“涉嫌侵犯领土的行为”予以高度重视，目前已展开调查。",
+   "published_at": "2026-12-27T00:48:08+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/800/cpsprodpb/6630/live/dca7bb10-012e-11f2-b23c-992667df8a33.jpg"
+   },
+   "display_title": "击落疑似导弹数日后，芬兰指责俄罗斯再次侵犯其领空",
+   "display_summary": "芬兰国防部长表示，芬方对这起“涉嫌侵犯领土的行为”予以高度重视，目前已展开调查。",
+   "translation_title": "击落疑似导弹数日后，芬兰指责俄罗斯再次侵犯其领空",
+   "translation_summary": "芬兰国防部长表示，芬方对这起“涉嫌侵犯领土的行为”予以高度重视，目前已展开调查。",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 1289
+  },
+  {
+   "id": "x-miles_mazy:2136863157788320237",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-miles_mazy",
+   "source_name": "miles_mazy",
+   "title": "",
+   "summary": "居然已经有 10% 的同龄人已经离开了",
+   "published_at": "2026-12-27T00:34:12+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "居然已经有 10% 的同龄人已经离开了",
+   "display_summary": "居然已经有 10% 的同龄人已经离开了",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 17
   },
   {
    "id": "reorx_share:7358",
@@ -229,6 +331,28 @@
    "word_count": 69
   },
   {
+   "id": "x-Eejoylove:2136855627603595307",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-Eejoylove",
+   "source_name": "Eejoylove",
+   "title": "",
+   "summary": "知道了，我会好好保养，好好赚钱的！！",
+   "published_at": "2026-12-27T00:04:17+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://pbs.twimg.com/media/Haei3CxbkAANTe_.jpg"
+   },
+   "display_title": "知道了，我会好好保养，好好赚钱的！！",
+   "display_summary": "知道了，我会好好保养，好好赚钱的！！",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 18
+  },
+  {
    "id": "tnews365:35904",
    "kind": "post",
    "channel": null,
@@ -251,6 +375,128 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 244
+  },
+  {
+   "id": "x-ma_zhenyuan:2136854046778560804",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-ma_zhenyuan",
+   "source_name": "ma_zhenyuan",
+   "title": "",
+   "summary": "沙县爱情故事",
+   "published_at": "2026-12-26T23:58:00+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://pbs.twimg.com/media/HadhUtubMAAurSy.jpg"
+   },
+   "display_title": "沙县爱情故事",
+   "display_summary": "沙县爱情故事",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 6
+  },
+  {
+   "id": "x-bozhou_ai:2136850669147721902",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-bozhou_ai",
+   "source_name": "bozhou_ai",
+   "title": "",
+   "summary": "平时在 Windows 上开 Windows Sandbox 跑 AI Agent 或测陌生代码的，建议今天先查一下系统更新。 微软 12 月刚修的一个 SYSTEM 级本地提权洞（CVE-2026-122717），触发前提恰恰是系统开启了 Windows Sandbox。 看 GCSA 这条拿到微软官方致谢的帖，我点进 MSRC 公告和 FAQ 翻了一下。问题出在 Windows 遥测组件（Co…",
+   "published_at": "2026-12-26T23:44:34+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "平时在 Windows 上开 Windows Sandbox 跑 AI Agent 或测陌生代码的，建议今天先查一下系统更新。 微软 12 月刚修的一个 SYSTEM 级本地提权洞（CVE-2026-122717），触发前提恰恰是系统开启了 Windows Sandbox。 看 GCSA 这条拿到微软官方致谢的帖，我点进 MSRC 公告和 FAQ 翻了一下。问题出在 Windows 遥测组件（Co…",
+   "display_summary": "平时在 Windows 上开 Windows Sandbox 跑 AI Agent 或测陌生代码的，建议今天先查一下系统更新。 微软 12 月刚修的一个 SYSTEM 级本地提权洞（CVE-2026-122717），触发前提恰恰是系统开启了 Windows Sandbox。 看 GCSA 这条拿到微软官方致谢的帖，我点进 MSRC 公告和 FAQ 翻了一下。问题出在 Windows 遥测组件（Co…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 681
+  },
+  {
+   "id": "x-tualatrix:2136848393930744306",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-tualatrix",
+   "source_name": "图拉鼎",
+   "title": "",
+   "summary": "致用户们，今天和明天都不会有 PopAgent 的版本更新，周末停更（不能太卷）。",
+   "published_at": "2026-12-26T23:35:32+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "致用户们，今天和明天都不会有 PopAgent 的版本更新，周末停更（不能太卷）。",
+   "display_summary": "致用户们，今天和明天都不会有 PopAgent 的版本更新，周末停更（不能太卷）。",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 39
+  },
+  {
+   "id": "x-fankaishuoai:2136845474074444004",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-fankaishuoai",
+   "source_name": "fankaishuoai",
+   "title": "",
+   "summary": "TopWriters（中文 Substack 写作与播客目录）改版上线：https://topwriters.me/",
+   "published_at": "2026-12-26T23:23:56+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "TopWriters（中文 Substack 写作与播客目录）改版上线：https://topwriters.me/",
+   "display_summary": "TopWriters（中文 Substack 写作与播客目录）改版上线：https://topwriters.me/",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 56
+  },
+  {
+   "id": "x-fankaishuoai:2136845332571148584",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-fankaishuoai",
+   "source_name": "fankaishuoai",
+   "title": "",
+   "summary": "新版 TopWriters 上线了。 帮读者发现中文 Substack 写作与播客的静态目录，目前已收录 124 份活跃刊物、近 4,000 篇文章与 212 期播客，每天自动更新。 支持最新文章流、中文播客专区、50 个主题标签、简繁一键切换、跨简繁搜索与 RSS。不搬运全文，只做客观索引，把每一次访问送回原作者。 现在想要看到真正的中文长文章，就在 Substack 上了。",
+   "published_at": "2026-12-26T23:23:22+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "新版 TopWriters 上线了。 帮读者发现中文 Substack 写作与播客的静态目录，目前已收录 124 份活跃刊物、近 4,000 篇文章与 212 期播客，每天自动更新。 支持最新文章流、中文播客专区、50 个主题标签、简繁一键切换、跨简繁搜索与 RSS。不搬运全文，只做客观索引，把每一次访问送回原作者。 现在想要看到真正的中文长文章，就在 Substack 上了。",
+   "display_summary": "新版 TopWriters 上线了。 帮读者发现中文 Substack 写作与播客的静态目录，目前已收录 124 份活跃刊物、近 4,000 篇文章与 212 期播客，每天自动更新。 支持最新文章流、中文播客专区、50 个主题标签、简繁一键切换、跨简繁搜索与 RSS。不搬运全文，只做客观索引，把每一次访问送回原作者。 现在想要看到真正的中文长文章，就在 Substack 上了。",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 173
+  },
+  {
+   "id": "x-starzq:2136844654415106417",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-starzq",
+   "source_name": "starzq",
+   "title": "",
+   "summary": "RT @starzq: 20 年前，人们坚信自己不会把信用卡信息交给互联网，接下来发生的事情，大家都知道 20 年后，人们坚信自己不会把信用卡信息交给 Agent, 接下来会发生什么？",
+   "published_at": "2026-12-26T23:20:40+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "RT @starzq: 20 年前，人们坚信自己不会把信用卡信息交给互联网，接下来发生的事情，大家都知道 20 年后，人们坚信自己不会把信用卡信息交给 Agent, 接下来会发生什么？",
+   "display_summary": "RT @starzq: 20 年前，人们坚信自己不会把信用卡信息交给互联网，接下来发生的事情，大家都知道 20 年后，人们坚信自己不会把信用卡信息交给 Agent, 接下来会发生什么？",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 85
   },
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cm700e9dg8xwo#0",
@@ -299,6 +545,51 @@
    "word_count": 930
   },
   {
+   "id": "x-ma_zhenyuan:2136843477132714186",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-ma_zhenyuan",
+   "source_name": "ma_zhenyuan",
+   "title": "",
+   "summary": "每次都这样，见怪不怪了",
+   "published_at": "2026-12-26T23:16:00+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://pbs.twimg.com/media/HadhFmWbEAA13oT.jpg"
+   },
+   "display_title": "每次都这样，见怪不怪了",
+   "display_summary": "每次都这样，见怪不怪了",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 11
+  },
+  {
+   "id": "x-miles_mazy:2136843156872143329",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-miles_mazy",
+   "source_name": "miles_mazy",
+   "title": "",
+   "summary": "下一期预告",
+   "published_at": "2026-12-26T23:14:43+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2136843031512846336/img/dEuWxpu5cVGOy-52.jpg"
+   },
+   "display_title": "下一期预告",
+   "display_summary": "下一期预告",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 0,
+   "duration_ms": 7041
+  },
+  {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/ck055pjm7gyno#1",
    "kind": "news",
    "channel": "current",
@@ -341,6 +632,28 @@
    "word_count": 290
   },
   {
+   "id": "x-tualatrix:2136841194298912943",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-tualatrix",
+   "source_name": "图拉鼎",
+   "title": "",
+   "summary": "刚开始用纳米玻璃屏幕的时候：什么鬼屏幕，糊糊的； 用了一段时间纳米屏幕后：真香，不反光的屏幕，才是好屏幕啊。",
+   "published_at": "2026-12-26T23:06:55+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://pbs.twimg.com/media/HaeVvUKbkAA0vVq.jpg"
+   },
+   "display_title": "刚开始用纳米玻璃屏幕的时候：什么鬼屏幕，糊糊的； 用了一段时间纳米屏幕后：真香，不反光的屏幕，才是好屏幕啊。",
+   "display_summary": "刚开始用纳米玻璃屏幕的时候：什么鬼屏幕，糊糊的； 用了一段时间纳米屏幕后：真香，不反光的屏幕，才是好屏幕啊。",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 53
+  },
+  {
    "id": "dw-zh:80298354",
    "kind": "news",
    "channel": "current",
@@ -361,6 +674,28 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 1703
+  },
+  {
+   "id": "x-hardmaru:2136839199051702611",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-hardmaru",
+   "source_name": "David Ha",
+   "title": "",
+   "summary": "@SakanaAILabs 鮪 鰊 鮨 鯒 鰍 鱪 鮍 鯛 鰤 鮒 鰓 鯑 鱗 鮠 鯉 鮭 鰉 鰰 鱈 鯖 鰻 鱵 鱧 鯵 鰐 鮗 鯆 鰆 鰕 魛 鯊 鮎 鱶 鰭 蛸 鮟 鱚 鮴 鱏 鮑 鯨 鮃 鯲 鱸 鰒 鰇 鰙 鰹 鰾 鱒 鯰 鯣 鮫 鯎 鮖 鯏 鰥 鯔 鱠 鯱 鰈 鮸 鯧 鰯 My favorite is 鮪（マグロ）sushi 😋",
+   "published_at": "2026-12-26T22:59:00+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://pbs.twimg.com/media/Had7XilaEAAwkKS.jpg"
+   },
+   "display_title": "@SakanaAILabs 鮪 鰊 鮨 鯒 鰍 鱪 鮍 鯛 鰤 鮒 鰓 鯑 鱗 鮠 鯉 鮭 鰉 鰰 鱈 鯖 鰻 鱵 鱧 鯵 鰐 鮗 鯆 鰆 鰕 魛 鯊 鮎 鱶 鰭 蛸 鮟 鱚 鮴 鱏 鮑 鯨 鮃 鯲 鱸 鰒 鰇 鰙 鰹 鰾 鱒 鯰 鯣 鮫 鯎 鮖 鯏 鰥 鯔 鱠 鯱 鰈 鮸 鯧 鰯 My favorite is 鮪（マグロ）sushi 😋",
+   "display_summary": "@SakanaAILabs 鮪 鰊 鮨 鯒 鰍 鱪 鮍 鯛 鰤 鮒 鰓 鯑 鱗 鮠 鯉 鮭 鰉 鰰 鱈 鯖 鰻 鱵 鱧 鯵 鰐 鮗 鯆 鰆 鰕 魛 鯊 鮎 鱶 鰭 蛸 鮟 鱚 鮴 鱏 鮑 鯨 鮃 鯲 鱸 鰒 鰇 鰙 鰹 鰾 鱒 鯰 鯣 鮫 鯎 鮖 鯏 鰥 鯔 鱠 鯱 鰈 鮸 鯧 鰯 My favorite is 鮪（マグロ）sushi 😋",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 101
   },
   {
    "id": "jike-EE4FDFBB-C185-4D30-BB81-A0E90E814C26:https://m.okjike.com/originalPosts/6b2fd5e4c29b97a463f9eaa4",
@@ -545,28 +880,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 276
-  },
-  {
-   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cmq55l7xl5qpo#0",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "bbc-world",
-   "source_name": "BBC World",
-   "title": "击落疑似导弹数日后，芬兰指责俄罗斯再次侵犯其领空",
-   "summary": "芬兰国防部长表示，芬方对这起“涉嫌侵犯领土的行为”予以高度重视，目前已展开调查。",
-   "published_at": "2026-12-26T21:50:26+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://ichef.bbci.co.uk/ace/standard/800/cpsprodpb/6630/live/dca7bb10-012e-11f2-b23c-992667df8a33.jpg"
-   },
-   "display_title": "击落疑似导弹数日后，芬兰指责俄罗斯再次侵犯其领空",
-   "display_summary": "芬兰国防部长表示，芬方对这起“涉嫌侵犯领土的行为”予以高度重视，目前已展开调查。",
-   "translation_title": "击落疑似导弹数日后，芬兰指责俄罗斯再次侵犯其领空",
-   "translation_summary": "芬兰国防部长表示，芬方对这起“涉嫌侵犯领土的行为”予以高度重视，目前已展开调查。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1289
   },
   {
    "id": "dw-world:80297900",
@@ -1044,26 +1357,6 @@
    "word_count": 68
   },
   {
-   "id": "x-levelsio:2136800826404544569",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-levelsio",
-   "source_name": "Pieter Levels",
-   "title": "",
-   "summary": "@MarcoBlch 用的酱料越多，说明饮食文化越匮乏、食材越差劲 要是食材品质上乘，根本不需要那些糊弄人的烂酱",
-   "published_at": "2026-12-26T20:26:31+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": null,
-   "display_title": "@MarcoBlch 用的酱料越多，说明饮食文化越匮乏、食材越差劲 要是食材品质上乘，根本不需要那些糊弄人的烂酱",
-   "display_summary": "@MarcoBlch 用的酱料越多，说明饮食文化越匮乏、食材越差劲 要是食材品质上乘，根本不需要那些糊弄人的烂酱",
-   "translation_title": "",
-   "translation_summary": "@MarcoBlch 用的酱料越多，说明饮食文化越匮乏、食材越差劲 要是食材品质上乘，根本不需要那些糊弄人的烂酱",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 54
-  },
-  {
    "id": "x-xingjia520:2136800422144974914",
    "kind": "post",
    "channel": null,
@@ -1129,28 +1422,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 211
-  },
-  {
-   "id": "x-levelsio:2136796116901621860",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-levelsio",
-   "source_name": "Pieter Levels",
-   "title": "",
-   "summary": "@MarcoBlch 法国菜其实就是用巨量的酱汁把食材本味全盖住了",
-   "published_at": "2026-12-26T20:07:48+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://pbs.twimg.com/media/Hadso_DaEAAevWL.png"
-   },
-   "display_title": "@MarcoBlch 法国菜其实就是用巨量的酱汁把食材本味全盖住了",
-   "display_summary": "@MarcoBlch 法国菜其实就是用巨量的酱汁把食材本味全盖住了",
-   "translation_title": "",
-   "translation_summary": "@MarcoBlch 法国菜其实就是用巨量的酱汁把食材本味全盖住了",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 32
   },
   {
    "id": "weibo-1906286443:5380465919004557",
@@ -1470,26 +1741,6 @@
    "word_count": 16
   },
   {
-   "id": "x-levelsio:2136788488959979560",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-levelsio",
-   "source_name": "Pieter Levels",
-   "title": "",
-   "summary": "@yasser_elsaid_ 还有用钢铁、亚麻、羊毛、棉花等精美纯净材料做出的美好事物。 而不是劣质的再生塑料垃圾",
-   "published_at": "2026-12-26T19:37:30+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": null,
-   "display_title": "@yasser_elsaid_ 还有用钢铁、亚麻、羊毛、棉花等精美纯净材料做出的美好事物。 而不是劣质的再生塑料垃圾",
-   "display_summary": "@yasser_elsaid_ 还有用钢铁、亚麻、羊毛、棉花等精美纯净材料做出的美好事物。 而不是劣质的再生塑料垃圾",
-   "translation_title": "",
-   "translation_summary": "@yasser_elsaid_ 还有用钢铁、亚麻、羊毛、棉花等精美纯净材料做出的美好事物。 而不是劣质的再生塑料垃圾",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 56
-  },
-  {
    "id": "npr-world:https://www.npr.org/2026/12/26/g-s1-161168/boko-haram-attack-kills-dozens-of-chadian-soldiers",
    "kind": "news",
    "channel": "current",
@@ -1752,26 +2003,6 @@
    "word_count": 20
   },
   {
-   "id": "x-levelsio:2136778111765402018",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-levelsio",
-   "source_name": "Pieter Levels",
-   "title": "",
-   "summary": "顺便说一句，这里最大的挑战是声音 Astra 6.3，还有 Opus 5.5 和 5.6，所有这些在声音方面都依然烂得要命 可能是因为它们没有训练过听觉能力？ 总是那种尖锐刺耳的合成音，你必须强行让它调用真实声音的现成 wav 采样",
-   "published_at": "2026-12-26T18:56:15+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": null,
-   "display_title": "顺便说一句，这里最大的挑战是声音 Astra 6.3，还有 Opus 5.5 和 5.6，所有这些在声音方面都依然烂得要命 可能是因为它们没有训练过听觉能力？ 总是那种尖锐刺耳的合成音，你必须强行让它调用真实声音的现成 wav 采样",
-   "display_summary": "顺便说一句，这里最大的挑战是声音 Astra 6.3，还有 Opus 5.5 和 5.6，所有这些在声音方面都依然烂得要命 可能是因为它们没有训练过听觉能力？ 总是那种尖锐刺耳的合成音，你必须强行让它调用真实声音的现成 wav 采样",
-   "translation_title": "",
-   "translation_summary": "顺便说一句，这里最大的挑战是声音 Astra 6.3，还有 Opus 5.5 和 5.6，所有这些在声音方面都依然烂得要命 可能是因为它们没有训练过听觉能力？ 总是那种尖锐刺耳的合成音，你必须强行让它调用真实声音的现成 wav 采样",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 106
-  },
-  {
    "id": "x-AlchainHust:2136777251891106296",
    "kind": "post",
    "channel": null,
@@ -1837,26 +2068,6 @@
    "word_count": 637
   },
   {
-   "id": "x-levelsio:2136774461256815007",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-levelsio",
-   "source_name": "Pieter Levels",
-   "title": "",
-   "summary": "确实如此，依我的经验来看 老一辈婴儿潮富豪现状： - 酗酒 - 超重/肥胖 - 浇满酱汁的加工糊糊（也就是所谓的法餐） - 毫无真正的品味 - 红酒和香槟，喝不完的红酒和香槟 - 奶奶辈的装修风格，还美其名曰“这 是 传 承” - 跑步机 - 想要唯唯诺诺、疯狂吹捧他们的员工：“哇，先生，太搞笑了” 新一代富豪： - 健壮且健康 - 干净的天然未加工食物 - 极简设计 - 追求长寿 - 养生与桑拿…",
-   "published_at": "2026-12-26T18:41:45+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": null,
-   "display_title": "确实如此，依我的经验来看 老一辈婴儿潮富豪现状： - 酗酒 - 超重/肥胖 - 浇满酱汁的加工糊糊（也就是所谓的法餐） - 毫无真正的品味 - 红酒和香槟，喝不完的红酒和香槟 - 奶奶辈的装修风格，还美其名曰“这 是 传 承” - 跑步机 - 想要唯唯诺诺、疯狂吹捧他们的员工：“哇，先生，太搞笑了” 新一代富豪： - 健壮且健康 - 干净的天然未加工食物 - 极简设计 - 追求长寿 - 养生与桑拿…",
-   "display_summary": "确实如此，依我的经验来看 老一辈婴儿潮富豪现状： - 酗酒 - 超重/肥胖 - 浇满酱汁的加工糊糊（也就是所谓的法餐） - 毫无真正的品味 - 红酒和香槟，喝不完的红酒和香槟 - 奶奶辈的装修风格，还美其名曰“这 是 传 承” - 跑步机 - 想要唯唯诺诺、疯狂吹捧他们的员工：“哇，先生，太搞笑了” 新一代富豪： - 健壮且健康 - 干净的天然未加工食物 - 极简设计 - 追求长寿 - 养生与桑拿…",
-   "translation_title": "",
-   "translation_summary": "确实如此，依我的经验来看 老一辈婴儿潮富豪现状： - 酗酒 - 超重/肥胖 - 浇满酱汁的加工糊糊（也就是所谓的法餐） - 毫无真正的品味 - 红酒和香槟，喝不完的红酒和香槟 - 奶奶辈的装修风格，还美其名曰“这 是 传 承” - 跑步机 - 想要唯唯诺诺、疯狂吹捧他们的员工：“哇，先生，太搞笑了” 新一代富豪： - 健壮且健康 - 干净的天然未加工食物 - 极简设计 - 追求长寿 - 养生与桑拿…",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 233
-  },
-  {
    "id": "weibo-1577826897:5380445334143997",
    "kind": "post",
    "channel": null,
@@ -1919,28 +2130,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 85
-  },
-  {
-   "id": "x-levelsio:2136772768519913501",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-levelsio",
-   "source_name": "Pieter Levels",
-   "title": "",
-   "summary": "有意思 https://x.com/levelsio/status/2136772768519913501/photo/1",
-   "published_at": "2026-12-26T18:35:01+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://pbs.twimg.com/media/HadXf1wXEAAYo31.jpg"
-   },
-   "display_title": "有意思 https://x.com/levelsio/status/2136772768519913501/photo/1",
-   "display_summary": "有意思 https://x.com/levelsio/status/2136772768519913501/photo/1",
-   "translation_title": "",
-   "translation_summary": "有意思 https://x.com/levelsio/status/2136772768519913501/photo/1",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 60
   },
   {
    "id": "x-randyloop:2136772743060459595",
@@ -6049,28 +6238,6 @@
    "word_count": 52
   },
   {
-   "id": "x-miles_mazy:2136641050827759943",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-miles_mazy",
-   "source_name": "miles_mazy",
-   "title": "",
-   "summary": "四个半月终于50,000粉了🎉🎉",
-   "published_at": "2026-12-26T09:51:38+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://pbs.twimg.com/media/Habfrc6XsAA-PzG.jpg"
-   },
-   "display_title": "四个半月终于50,000粉了🎉🎉",
-   "display_summary": "四个半月终于50,000粉了🎉🎉",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 16
-  },
-  {
    "id": "x-rwayne:2136640743053955513",
    "kind": "post",
    "channel": null,
@@ -6089,28 +6256,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 5
-  },
-  {
-   "id": "x-ma_zhenyuan:2136639633882571125",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-ma_zhenyuan",
-   "source_name": "ma_zhenyuan",
-   "title": "",
-   "summary": "公司：我只是客气一下，没想到你真的拿",
-   "published_at": "2026-12-26T09:46:00+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://pbs.twimg.com/media/HabHJvnasAA7ksF.jpg"
-   },
-   "display_title": "公司：我只是客气一下，没想到你真的拿",
-   "display_summary": "公司：我只是客气一下，没想到你真的拿",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 18
   },
   {
    "id": "x-bcherny:2136639215517786301",
@@ -6425,28 +6570,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 812
-  },
-  {
-   "id": "x-ma_zhenyuan:2136627050849202230",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-ma_zhenyuan",
-   "source_name": "ma_zhenyuan",
-   "title": "",
-   "summary": "这是怎么看出来的啊？",
-   "published_at": "2026-12-26T08:56:00+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://pbs.twimg.com/media/HabG7gsbIAApuPQ.jpg"
-   },
-   "display_title": "这是怎么看出来的啊？",
-   "display_summary": "这是怎么看出来的啊？",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 10
   },
   {
    "id": "OneMillion_AI:6949",
@@ -7146,7 +7269,7 @@
    "word_count": 70
   },
   {
-   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cm4ggpd407ljo#0",
+   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cm4ggpd407ljo#1",
    "kind": "news",
    "channel": "current",
    "source_id": "bbc-world",
@@ -8662,26 +8785,6 @@
    "word_count": 214
   },
   {
-   "id": "x-miles_mazy:2136485871109157003",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-miles_mazy",
-   "source_name": "miles_mazy",
-   "title": "",
-   "summary": "就现在这个就业环境 大厂里面真的有所谓的导师，会全心全意的带应届生吗？ 教会徒弟饿死师傅，在 AI 的冲击下只会越来越常见",
-   "published_at": "2026-12-25T23:35:00+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "就现在这个就业环境 大厂里面真的有所谓的导师，会全心全意的带应届生吗？ 教会徒弟饿死师傅，在 AI 的冲击下只会越来越常见",
-   "display_summary": "就现在这个就业环境 大厂里面真的有所谓的导师，会全心全意的带应届生吗？ 教会徒弟饿死师傅，在 AI 的冲击下只会越来越常见",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 57
-  },
-  {
    "id": "x-CuiMao:2136484916485644669",
    "kind": "post",
    "channel": null,
@@ -9179,28 +9282,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 1
-  },
-  {
-   "id": "x-MaxForAI:2136470966276636713",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-MaxForAI",
-   "source_name": "MaxForAI",
-   "title": "",
-   "summary": "@fzc8848848 拉不起来环境。。。。 散了吧",
-   "published_at": "2026-12-25T22:35:46+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://pbs.twimg.com/media/HaZFAkZbUAAuocR.png"
-   },
-   "display_title": "@fzc8848848 拉不起来环境。。。。 散了吧",
-   "display_summary": "@fzc8848848 拉不起来环境。。。。 散了吧",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 24
   },
   {
    "id": "x-HiTw93:2136469663580315942",
@@ -11705,26 +11786,6 @@
    "word_count": 2168
   },
   {
-   "id": "x-starzq:2136377684259381521",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-starzq",
-   "source_name": "starzq",
-   "title": "",
-   "summary": "感谢 @CLEC168 老师分享",
-   "published_at": "2026-12-25T16:25:06+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "感谢 @CLEC168 老师分享",
-   "display_summary": "感谢 @CLEC168 老师分享",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 14
-  },
-  {
    "id": "x-huangyun_122:2136377639795659197",
    "kind": "post",
    "channel": null,
@@ -13882,28 +13943,6 @@
    "word_count": 43
   },
   {
-   "id": "x-tualatrix:2136298482562678810",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-tualatrix",
-   "source_name": "图拉鼎",
-   "title": "",
-   "summary": "Antigravity 又重置了？？这要怎么在这两天把量用到指针这个位置啊…没那么多活啊",
-   "published_at": "2026-12-25T11:10:23+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://pbs.twimg.com/media/HaWoJhuaMAAgOc-.jpg"
-   },
-   "display_title": "Antigravity 又重置了？？这要怎么在这两天把量用到指针这个位置啊…没那么多活啊",
-   "display_summary": "Antigravity 又重置了？？这要怎么在这两天把量用到指针这个位置啊…没那么多活啊",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 43
-  },
-  {
    "id": "CE_Observe:45083",
    "kind": "post",
    "channel": null,
@@ -13964,28 +14003,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 59
-  },
-  {
-   "id": "x-tualatrix:2136297725021028684",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-tualatrix",
-   "source_name": "图拉鼎",
-   "title": "",
-   "summary": "我的普通话真的要重新考一下了，要么 iOS 改进一下语音输入：我说「幸好没有遛远」被识别成了「幸好没有¥6」。",
-   "published_at": "2026-12-25T11:07:22+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://pbs.twimg.com/media/HaWndb4bsAAJD0C.jpg"
-   },
-   "display_title": "我的普通话真的要重新考一下了，要么 iOS 改进一下语音输入：我说「幸好没有遛远」被识别成了「幸好没有¥6」。",
-   "display_summary": "我的普通话真的要重新考一下了，要么 iOS 改进一下语音输入：我说「幸好没有遛远」被识别成了「幸好没有¥6」。",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 53
   },
   {
    "id": "x-yangyi:2136297326297944373",
@@ -14526,26 +14543,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 313
-  },
-  {
-   "id": "x-bozhou_ai:2136280559299240426",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-bozhou_ai",
-   "source_name": "bozhou_ai",
-   "title": "",
-   "summary": "RT @servasyy_ai: 一个人想赚海外的钱，先学会这一招！ 现在我让 AI 去找海外公司里能拍板的人，查邮箱、写邮件，全部跑完一分钱都没有花。 学会以后，可以自己接海外合作，可以帮外贸公司找客户，一条市场价 $5–$50，也可以帮别人搭好整套收钱。 教程和指令都…",
-   "published_at": "2026-12-25T09:59:10+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "RT @servasyy_ai: 一个人想赚海外的钱，先学会这一招！ 现在我让 AI 去找海外公司里能拍板的人，查邮箱、写邮件，全部跑完一分钱都没有花。 学会以后，可以自己接海外合作，可以帮外贸公司找客户，一条市场价 $5–$50，也可以帮别人搭好整套收钱。 教程和指令都…",
-   "display_summary": "RT @servasyy_ai: 一个人想赚海外的钱，先学会这一招！ 现在我让 AI 去找海外公司里能拍板的人，查邮箱、写邮件，全部跑完一分钱都没有花。 学会以后，可以自己接海外合作，可以帮外贸公司找客户，一条市场价 $5–$50，也可以帮别人搭好整套收钱。 教程和指令都…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 129
   },
   {
    "id": "x-yangyi:2136280294294745413",
@@ -17145,28 +17142,6 @@
    "word_count": 33
   },
   {
-   "id": "bbc-world:https://www.bbc.co.uk/news/articles/c3j44v14x8wzo#1",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "bbc-world",
-   "source_name": "BBC World",
-   "title": "巴基斯坦一场葬礼遭遇自杀式炸弹袭击，造成至少19人死亡",
-   "summary": "当地媒体报道称，开伯尔-普什图省爆炸事件的死亡人数可能还会进一步上升。",
-   "published_at": "2026-12-24T23:31:12+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://ichef.bbci.co.uk/ace/standard/976/cpsprodpb/772b/live/26495bd0-ffa3-11f1-857b-116d6e26972c.jpg"
-   },
-   "display_title": "巴基斯坦一场葬礼遭遇自杀式炸弹袭击，造成至少19人死亡",
-   "display_summary": "当地媒体报道称，开伯尔-普什图省爆炸事件的死亡人数可能还会进一步上升。",
-   "translation_title": "巴基斯坦一场葬礼遭遇自杀式炸弹袭击，造成至少19人死亡",
-   "translation_summary": "当地媒体报道称，开伯尔-普什图省爆炸事件的死亡人数可能还会进一步上升。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 718
-  },
-  {
    "id": "ifanr:https://www.ifanr.com/?p=1704472&utm_source=rss&utm_medium=rss&utm_campaign=",
    "kind": "news",
    "channel": "digital",
@@ -17378,28 +17353,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 145
-  },
-  {
-   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cr200g58l81yo#1",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "bbc-world",
-   "source_name": "BBC World",
-   "title": "节日除夕夜，NASA 分享“圣诞树”星团图像",
-   "summary": "钱德拉天文台探测到这些恒星透过气体与尘埃云闪烁发光，宛如五彩缤纷、光芒闪烁的装饰品。",
-   "published_at": "2026-12-24T22:22:48+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://ichef.bbci.co.uk/ace/standard/800/cpsprodpb/8a56/live/f08bc310-ff94-11f1-83aa-1be806eb3ef7.jpg"
-   },
-   "display_title": "节日除夕夜，NASA 分享“圣诞树”星团图像",
-   "display_summary": "钱德拉天文台探测到这些恒星透过气体与尘埃云闪烁发光，宛如五彩缤纷、光芒闪烁的装饰品。",
-   "translation_title": "节日除夕夜，NASA 分享“圣诞树”星团图像",
-   "translation_summary": "钱德拉天文台探测到这些恒星透过气体与尘埃云闪烁发光，宛如五彩缤纷、光芒闪烁的装饰品。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 561
   },
   {
    "id": "x-turingbook:2136104514621223361",
@@ -17913,28 +17866,6 @@
    "word_count": 763
   },
   {
-   "id": "dw-world:80292177",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "dw-world",
-   "source_name": "DW World",
-   "title": "印度与巴基斯坦在旧怨与新指责中结束2026年",
-   "summary": "在巴基斯坦部长访问新德里一个月后，印巴两国再次就俾路支省和旁遮普邦问题相互推诿指责，陈年宿怨恐将在2027年死灰复燃。",
-   "published_at": "2026-12-24T20:56:00+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://static.dw.com/image/80246920_605.jpg"
-   },
-   "display_title": "印度与巴基斯坦在旧怨与新指责中结束2026年",
-   "display_summary": "在巴基斯坦部长访问新德里一个月后，印巴两国再次就俾路支省和旁遮普邦问题相互推诿指责，陈年宿怨恐将在2027年死灰复燃。",
-   "translation_title": "印度与巴基斯坦在旧怨与新指责中结束2026年",
-   "translation_summary": "在巴基斯坦部长访问新德里一个月后，印巴两国再次就俾路支省和旁遮普邦问题相互推诿指责，陈年宿怨恐将在2027年死灰复燃。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 2384
-  },
-  {
    "id": "macrumors:https://www.macrumors.com/2026/12/24/apple-weather-forecasts-in-japan-without-license/",
    "kind": "news",
    "channel": "digital",
@@ -18129,28 +18060,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 237
-  },
-  {
-   "id": "macrumors:https://www.macrumors.com/2026/12/24/leak-shows-iphone-18-18e-and-air-2-designs/",
-   "kind": "news",
-   "channel": "digital",
-   "source_id": "macrumors",
-   "source_name": "MacRumors",
-   "title": "最新爆料曝光 iPhone 18、18e 与 Air 2 外观对比",
-   "summary": "一张展示 iPhone 18、iPhone 18e 和 iPhone Air 2 机模的新照片再次曝光了它们预期的外观设计，进一步印证了这两款较低售价机型将比以往更为相似的传闻。图片来自 Sonny Dickson。爆料人 Sonny Dickson 于今天分享了这张图片，距离…",
-   "published_at": "2026-12-24T20:07:12+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://images.macrumors.com/article-new/2026/12/sonny-dickson-iphone-18-18e-air-2-dummy-models.jpg"
-   },
-   "display_title": "最新爆料曝光 iPhone 18、18e 与 Air 2 外观对比",
-   "display_summary": "一张展示 iPhone 18、iPhone 18e 和 iPhone Air 2 机模的新照片再次曝光了它们预期的外观设计，进一步印证了这两款较低售价机型将比以往更为相似的传闻。图片来自 Sonny Dickson。爆料人 Sonny Dickson 于今天分享了这张图片，距离…",
-   "translation_title": "最新爆料曝光 iPhone 18、18e 与 Air 2 外观对比",
-   "translation_summary": "一张展示 iPhone 18、iPhone 18e 和 iPhone Air 2 机模的新照片再次曝光了它们预期的外观设计，进一步印证了这两款较低售价机型将比以往更为相似的传闻。图片来自 Sonny Dickson。爆料人 Sonny Dickson 于今天分享了这张图片，距离…",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 917
   },
   {
    "id": "x-Eejoylove:2136071184404152642",
@@ -21426,28 +21335,6 @@
    "word_count": 163
   },
   {
-   "id": "x-Eejoylove:2135907802380120406",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-Eejoylove",
-   "source_name": "Eejoylove",
-   "title": "",
-   "summary": "小红书的热帖，关于对未来的预测： 我们要去思考如何让自己不可被替代。 当内容可以被无限量生产，真实的经历、独立的思想和人与人之间的信任就会变得稀缺。 当一个人可以调动过去一个团队的生产力，个体商业也将迎来巨大的机会。 这也是为什么我一边积极拥抱AI，一边越来越热衷于走到线下，去见具体的人，建立真实的链接，体验丰富的生活。 未来几年，我会持续做两件事： 尽可能地提高自己驾驭AI的能力，尽可能地保留自…",
-   "published_at": "2026-12-24T09:17:57+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://pbs.twimg.com/media/HaRE0gyaAAAeGHG.jpg"
-   },
-   "display_title": "小红书的热帖，关于对未来的预测： 我们要去思考如何让自己不可被替代。 当内容可以被无限量生产，真实的经历、独立的思想和人与人之间的信任就会变得稀缺。 当一个人可以调动过去一个团队的生产力，个体商业也将迎来巨大的机会。 这也是为什么我一边积极拥抱AI，一边越来越热衷于走到线下，去见具体的人，建立真实的链接，体验丰富的生活。 未来几年，我会持续做两件事： 尽可能地提高自己驾驭AI的能力，尽可能地保留自…",
-   "display_summary": "小红书的热帖，关于对未来的预测： 我们要去思考如何让自己不可被替代。 当内容可以被无限量生产，真实的经历、独立的思想和人与人之间的信任就会变得稀缺。 当一个人可以调动过去一个团队的生产力，个体商业也将迎来巨大的机会。 这也是为什么我一边积极拥抱AI，一边越来越热衷于走到线下，去见具体的人，建立真实的链接，体验丰富的生活。 未来几年，我会持续做两件事： 尽可能地提高自己驾驭AI的能力，尽可能地保留自…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 235
-  },
-  {
    "id": "x-Pluvio9yte:2135906410357764456",
    "kind": "post",
    "channel": null,
@@ -22531,26 +22418,6 @@
    "word_count": 906
   },
   {
-   "id": "x-dylan522p:2135797617934111075",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-dylan522p",
-   "source_name": "Dylan Patel",
-   "title": "",
-   "summary": "@Feel_The_ASI @SemiAnalysis_ 不，你到底看没看啊？？？",
-   "published_at": "2026-12-24T02:00:07+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": null,
-   "display_title": "@Feel_The_ASI @SemiAnalysis_ 不，你到底看没看啊？？？",
-   "display_summary": "@Feel_The_ASI @SemiAnalysis_ 不，你到底看没看啊？？？",
-   "translation_title": "",
-   "translation_summary": "@Feel_The_ASI @SemiAnalysis_ 不，你到底看没看啊？？？",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 39
-  },
-  {
    "id": "blog-six-colors:https://sixcolors.com/?p=42866",
    "kind": "post",
    "channel": null,
@@ -22769,26 +22636,6 @@
    "word_count": 807
   },
   {
-   "id": "x-emollick:2135773223123820743",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-emollick",
-   "source_name": "Ethan Mollick",
-   "title": "",
-   "summary": "全程我都没碰过鼠标。 让人眼前一亮的是，它敏锐察觉到了敌方兵种配置的弱点，并调整策略加以针对。没那么惊艳的地方在于，它似乎没有预判到对手在后续回合可能采取的克制手段。",
-   "published_at": "2026-12-24T00:23:11+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": null,
-   "display_title": "全程我都没碰过鼠标。 让人眼前一亮的是，它敏锐察觉到了敌方兵种配置的弱点，并调整策略加以针对。没那么惊艳的地方在于，它似乎没有预判到对手在后续回合可能采取的克制手段。",
-   "display_summary": "全程我都没碰过鼠标。 让人眼前一亮的是，它敏锐察觉到了敌方兵种配置的弱点，并调整策略加以针对。没那么惊艳的地方在于，它似乎没有预判到对手在后续回合可能采取的克制手段。",
-   "translation_title": "",
-   "translation_summary": "全程我都没碰过鼠标。 让人眼前一亮的是，它敏锐察觉到了敌方兵种配置的弱点，并调整策略加以针对。没那么惊艳的地方在于，它似乎没有预判到对手在后续回合可能采取的克制手段。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 82
-  },
-  {
    "id": "android-authority:https://www.androidauthority.com/tcl-q65h-deal-3749793/",
    "kind": "news",
    "channel": "digital",
@@ -22853,26 +22700,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 618
-  },
-  {
-   "id": "x-fankaishuoai:2135767709195616614",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-fankaishuoai",
-   "source_name": "fankaishuoai",
-   "title": "",
-   "summary": "我维护的三个开源项目，其中 better paseo antigravity 今天增加了一项用户的 issue 提出的功能。 结果我最后一看 agent 的提交结果，恨不得增加了4000多行代码，整个项目膨胀到了一万多行。 我惊讶的问为什么这个功能增加这么多代码？ agent 告诉我，因为支持了太多用户提出的 agy ACP 不支持的功能，为了兼容性膨胀出来的。 我那个后悔啊！我总是说克制克制，怎…",
-   "published_at": "2026-12-24T00:01:17+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "我维护的三个开源项目，其中 better paseo antigravity 今天增加了一项用户的 issue 提出的功能。 结果我最后一看 agent 的提交结果，恨不得增加了4000多行代码，整个项目膨胀到了一万多行。 我惊讶的问为什么这个功能增加这么多代码？ agent 告诉我，因为支持了太多用户提出的 agy ACP 不支持的功能，为了兼容性膨胀出来的。 我那个后悔啊！我总是说克制克制，怎…",
-   "display_summary": "我维护的三个开源项目，其中 better paseo antigravity 今天增加了一项用户的 issue 提出的功能。 结果我最后一看 agent 的提交结果，恨不得增加了4000多行代码，整个项目膨胀到了一万多行。 我惊讶的问为什么这个功能增加这么多代码？ agent 告诉我，因为支持了太多用户提出的 agy ACP 不支持的功能，为了兼容性膨胀出来的。 我那个后悔啊！我总是说克制克制，怎…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 308
   },
   {
    "id": "twreporter:https://www.twreporter.org/a/the-reporter-file-006-comic",
@@ -53852,30 +53679,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 250
-  },
-  {
-   "id": "yxzbp:10344",
-   "kind": "post",
-   "channel": null,
-   "source_id": "yxzbp",
-   "source_name": "严选君综合福利社",
-   "title": "🚀 Worms Zone",
-   "summary": "━━━━━━━━━━━━━━━━━ 💡 亮点：贪吃蛇卷土重来，宿舍混战谁先变胖！ 📖 简介： 一款浏览器直接开玩的多人贪吃蛇大乱斗，控制小虫吃食物变长，绕圈圈死对手就能抢夺它的身体。操作简单一学就会，但走位、包夹、卡位全是心机，一局几分钟，室友几个人同时上线甚至能互相围堵，宿舍里能笑成一团。手机和电脑都能玩，支持自定义皮肤。 🏷️ 标签：#联机游戏 #贪吃蛇 #休闲竞技 🔗 👉 点击直达 ━━━━━━━━━━━━━━━━━ @yxzbp #Tool",
-   "published_at": "2026-12-13T00:57:02+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/yxzbp/10344_1.webp",
-    "width": 800,
-    "height": 800
-   },
-   "display_title": "🚀 Worms Zone",
-   "display_summary": "━━━━━━━━━━━━━━━━━ 💡 亮点：贪吃蛇卷土重来，宿舍混战谁先变胖！ 📖 简介： 一款浏览器直接开玩的多人贪吃蛇大乱斗，控制小虫吃食物变长，绕圈圈死对手就能抢夺它的身体。操作简单一学就会，但走位、包夹、卡位全是心机，一局几分钟，室友几个人同时上线甚至能互相围堵，宿舍里能笑成一团。手机和电脑都能玩，支持自定义皮肤。 🏷️ 标签：#联机游戏 #贪吃蛇 #休闲竞技 🔗 👉 点击直达 ━━━━━━━━━━━━━━━━━ @yxzbp #Tool",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 221
   },
   {
    "id": "youtube-UCZFipeZtQM5CKUjx6grh54g:QyVXMI7ef50",
