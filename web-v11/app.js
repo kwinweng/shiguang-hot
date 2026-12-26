@@ -265,10 +265,8 @@
   let vaultArticleDetail = null;  // L2：当前打开的私库快照详情（与公开站解耦）
   const articleStack = [];        // v4 L3：点进「另一侧同样提到」压栈原文章 ID 与滚动位，逐级精准恢复
   let pendingStackPop = null;
-  let artFromRound = false;
-  let roundDoc = null, roundLoading = false;
-  let qwBudgetLoaded = false, qwBudget = 5, qwBatch = 0;
-  let qwPack = null, qwPackVersion = null, qwLoading = false, qwLoadFailed = false, qwFallbackEntries = null;
+  let qwStarted = false, qwBudgetLoaded = false, qwBudget = 5, qwBatch = 0;
+  let qwPack = null, qwPackVersion = null, qwPackBriefKey = null, qwLoading = false, qwLoadFailed = false, qwFallbackEntries = null;
   let crossMentionsDoc = null, crossMentionsReq = null;
   let longformPointsDoc = null, longformPointsReq = null, longformPointsFailed = false;
   let idIndex = null;
@@ -283,9 +281,9 @@
   const ctx = {
     dataBase: DATA,
     get now() { return new Date(); },
-    openItem: (it, {fromSearch = false, searchNav = null, list = undefined, briefCard, silentMissing = false, detailed = false, fromRound = false, fromFiveMin = false} = {}) => {
+    openItem: (it, {fromSearch = false, searchNav = null, list = undefined, briefCard, silentMissing = false, detailed = false, fromFiveMin = false} = {}) => {
       const fallbackList = pendingList; pendingList = null;
-      return openItem(it, {list: fromSearch ? null : (list !== undefined ? list : fallbackList), briefCard, fromSearch, searchNav, silentMissing, detailed, fromRound, fromFiveMin});
+      return openItem(it, {list: fromSearch ? null : (list !== undefined ? list : fallbackList), briefCard, fromSearch, searchNav, silentMissing, detailed, fromFiveMin});
     },
     cancelSearchOpen: () => {
       if (searchOpenSeq !== openSeq) return;
@@ -314,12 +312,6 @@
     localItem: (id) => items.get(id) || null,
     bloggerProfile: (ref) => lookupBloggerProfile(ref),
     loadBloggers: () => ensureBloggers(),
-    getRoundDoc: () => roundDoc,
-    isValidRoundDoc: (doc) => Boolean(window.RebangRoundGuide && window.RebangRoundGuide.isValidRound(doc, meta)),
-    getRoundReadSet: () => {
-      const RG = window.RebangRoundGuide;
-      return RG && RG.isValidRound(roundDoc, meta) ? RG.loadRoundReadSet(RG.versionKeyOf(roundDoc)) : new Set();
-    },
     fmtItemWhen: (item) => (L.fmtItemWhen ? L.fmtItemWhen(item, ctx.now) : L.fmtWhen(item?.published_at, ctx.now)),
     getFiveMinState: () => currentFiveMinRenderState(),
     ensureFiveMinIndex: (force = false) => ensureFiveMinIndex(force),
@@ -1016,25 +1008,6 @@
     box.dataset.origLoaded = origRef;
     openOrigBox(body, box, inlineBtn);
   }
-  async function loadRoundGuide(fresh = false) {
-    if (roundLoading && !fresh) return;
-    roundLoading = true;
-    const epoch = dataEpoch;
-    try {
-      const doc = await getJSON('round.json', fresh);
-      if (epoch !== dataEpoch) return;
-      const RG = window.RebangRoundGuide;
-      roundDoc = RG && RG.isValidRound(doc, meta) ? doc : null;
-    } catch (e) {
-      if (epoch === dataEpoch) roundDoc = null;
-    } finally {
-      roundLoading = false;
-      if (epoch === dataEpoch) {
-        renderReaderGuide();
-        syncBriefSubViews();
-      }
-    }
-  }
   async function ensureCrossMentions(fresh = false) {
     const CM = window.RebangCrossMentions;
     if (!CM || !meta) return null;
@@ -1227,7 +1200,6 @@
   async function loadGuideBrief(fresh = false) {
     if (guideBriefLoading && !fresh) return;
     guideBriefLoading = true;
-    loadRoundGuide(fresh);
     ensureCrossMentions(fresh);
     try {
       let idx = null;
@@ -1290,32 +1262,79 @@
     if (!qwPack || !Array.isArray(qwPack.items)) return;
     qwPack.items.forEach(item => { item.isRead = readSet.has(item.id); });
   }
+  function currentBriefExcludeContext() {
+    const Brief = window.RebangBrief;
+    const bctx = mounted.brief && typeof mounted.brief.getBriefContext === 'function'
+      ? mounted.brief.getBriefContext()
+      : null;
+    const doc = (bctx && bctx.doc) || guideBriefDoc || null;
+    const excludeIds = Brief && typeof Brief.allBriefItems === 'function' && doc
+      ? Brief.allBriefItems(doc).map(x => x.item_id).filter(Boolean)
+      : [];
+    const date = (bctx && bctx.date) || (doc && doc.date) || '';
+    const loading = Boolean(bctx && bctx.loading);
+    const loadError = Boolean(bctx && bctx.loadError);
+    const isPastDate = Boolean(bctx && bctx.isPastDate);
+    return {
+      date,
+      doc,
+      loading,
+      loadError,
+      isPastDate,
+      excludeIds,
+      hasBriefContext: Boolean(doc),
+      briefKey: `${date}|${loadError ? 'err' : 'ok'}|${excludeIds.join(',')}`,
+    };
+  }
   function rebuildQwPack() {
     const QW = window.RebangQuickWatch;
-    if (!QW) { qwPack = null; return null; }
+    if (!QW || !qwStarted) { qwPack = null; return null; }
     const st = qwCurrentIndexState();
     if (!st.loaded) { qwPack = null; return null; }
-    qwPack = QW.buildFiveMinPack(st.entries, {budget: ensureQwBudget(), readIds: readSet, batch: qwBatch});
+    const bctx = currentBriefExcludeContext();
+    qwPack = QW.buildFiveMinPack(st.entries, {
+      budget: ensureQwBudget(),
+      readIds: readSet,
+      excludeIds: bctx.excludeIds,
+      batch: qwBatch,
+    });
     qwPackVersion = ctx.searchVersion();
+    qwPackBriefKey = bctx.briefKey;
     return qwPack;
   }
   function currentFiveMinRenderState() {
+    const bctx = currentBriefExcludeContext();
+    if (!qwStarted) {
+      return {
+        started: false,
+        budget: ensureQwBudget(),
+        loading: false,
+        loadFailed: false,
+        briefPending: false,
+        briefUnavailable: Boolean(bctx.loadError),
+        hasBriefContext: bctx.hasBriefContext,
+        pack: null,
+      };
+    }
     const st = qwCurrentIndexState();
-    if (st.loaded && (!qwPack || qwPackVersion !== ctx.searchVersion())) {
+    if (st.loaded && !bctx.loading && (!qwPack || qwPackVersion !== ctx.searchVersion() || qwPackBriefKey !== bctx.briefKey)) {
       rebuildQwPack();
     } else {
       syncQwPackReadFlags();
     }
     return {
+      started: true,
       budget: ensureQwBudget(),
       loading: Boolean(st.loading || qwLoading),
       loadFailed: Boolean(!st.loading && !st.loaded && (st.loadFailed || qwLoadFailed)),
+      briefPending: Boolean(bctx.loading),
+      briefUnavailable: Boolean(bctx.loadError),
+      hasBriefContext: bctx.hasBriefContext,
       pack: qwPack,
     };
   }
-  function syncBriefSubViews(opts = {}) {
+  function syncBriefSubViews() {
     if (!mounted.brief || typeof mounted.brief.syncSubViews !== 'function') return;
-    if (opts.onlyNonDaily && mounted.brief.getSubTab && mounted.brief.getSubTab() === 'daily') return;
     mounted.brief.syncSubViews();
   }
   async function ensureFiveMinIndex(force = false) {
@@ -1324,8 +1343,13 @@
     const epoch = dataEpoch;
     if (mounted.search && typeof mounted.search.ensureIndex === 'function') {
       const st = mounted.search.getIndexState ? mounted.search.getIndexState() : null;
-      if (!force && st && st.loaded && qwPackVersion === ctx.searchVersion()) {
+      if (!force && st && st.loaded && qwPackVersion === ctx.searchVersion() && qwPackBriefKey === currentBriefExcludeContext().briefKey) {
         if (!qwPack) rebuildQwPack();
+        syncBriefSubViews();
+        return;
+      }
+      if (!force && st && st.loaded) {
+        rebuildQwPack();
         syncBriefSubViews();
         return;
       }
@@ -1345,7 +1369,11 @@
       }
       return;
     }
-    if (!force && Array.isArray(qwFallbackEntries) && qwPackVersion === ctx.searchVersion()) return;
+    if (!force && Array.isArray(qwFallbackEntries)) {
+      rebuildQwPack();
+      syncBriefSubViews();
+      return;
+    }
     qwLoading = true;
     qwLoadFailed = false;
     syncBriefSubViews();
@@ -1369,6 +1397,15 @@
   async function handleFiveMinAction(ev, opts = {}) {
     const QW = window.RebangQuickWatch;
     if (!QW) return false;
+    if (ev.target.closest('[data-qw-start]')) {
+      qwStarted = true;
+      qwBatch = 0;
+      if (mounted.brief && typeof mounted.brief.waitCurrentDoc === 'function') {
+        try { await mounted.brief.waitCurrentDoc(); } catch (e) { /* 降级继续 */ }
+      }
+      await ensureFiveMinIndex(false);
+      return true;
+    }
     const budgetBtn = ev.target.closest('[data-qw-budget]');
     if (budgetBtn) {
       const nextBudget = QW.sanitizeBudget(budgetBtn.dataset.qwBudget);
@@ -1377,19 +1414,21 @@
         qwBatch = 0;
         const saved = QW.saveFiveMinPrefs(nextBudget);
         if (!saved.ok) toast('没有保存成功');
-        rebuildQwPack();
+        if (qwStarted) rebuildQwPack();
         syncBriefSubViews();
       }
       return true;
     }
     if (ev.target.closest('[data-qw-shuffle]')) {
+      if (!qwStarted) return true;
       qwBatch += 1;
       rebuildQwPack();
       syncBriefSubViews();
       return true;
     }
     if (ev.target.closest('[data-qw-retry]')) {
-      ensureFiveMinIndex(true);
+      qwStarted = true;
+      await ensureFiveMinIndex(true);
       return true;
     }
     const itemBtn = ev.target.closest('[data-qw-item-id]');
@@ -1491,11 +1530,12 @@
     const res = L.addReadIds(readIds, [id]);
     if (!res.addedIds.length) return;
     rebuildReadSet(res.nextIds);
-    $$(`[data-id="${CSS.escape(id)}"], [data-item-id="${CSS.escape(id)}"], [data-digest-item="${CSS.escape(id)}"], .hot-list li[data-hid="${CSS.escape(id)}"]`).forEach(el => {
+    $$(`[data-id="${CSS.escape(id)}"], [data-item-id="${CSS.escape(id)}"], [data-digest-item="${CSS.escape(id)}"], [data-qw-item-id="${CSS.escape(id)}"], .hot-list li[data-hid="${CSS.escape(id)}"]`).forEach(el => {
       if (el.closest('#articleBody')) return;
       el.classList.add('read');
       el.classList.remove('unread');
     });
+    syncQwPackReadFlags();
     applyReadFilter();
     syncWorkbenchUnread();
   }
@@ -4656,7 +4696,7 @@
     if (navList.isCurrent && !navList.isCurrent()) { renderNav(); return false; }
     const at = navList.ids.indexOf(articleId), to = navList.ids[at + dir];
     if (at < 0 || !to) { toast(dir > 0 ? '已经是这个列表的最后一条。' : '已经是这个列表的第一条。'); return false; }
-    await openItem(to, {replace: true, keepNav: true, fromStep: true, fromRound: artFromRound});
+    await openItem(to, {replace: true, keepNav: true, fromStep: true});
     return true;
   }
   // 作废令牌：每次打开详情、关闭详情（返回按钮、右滑、切页）、来源状态、搜索、浏览器前进后退都递增；
@@ -4734,7 +4774,6 @@
         scrollTop: $('#articleBody')?.scrollTop || 0,
         cmExpanded: Boolean($('#artCrossMentions [data-cm-panel]') && !$('#artCrossMentions [data-cm-panel]').hidden),
         navList,
-        fromRound: artFromRound,
         returnState,
       }
       : null;
@@ -4785,7 +4824,6 @@
     else if (!opts.fromPop && !opts.fromStackPop && !opts.fromStep && !opts.keepNav) articleStack.length = 0;
     if (!opts.keepNav && !opts.fromPop) navList = opts.searchNav || (opts.list ? {ids: opts.list} : null);
     if (ret) returnState = ret;
-    artFromRound = Boolean(opts.fromRound);
     $('#search-panel').classList.remove('on');
     const backToPrevArticle = articleStack.length > 0;
     const backToTelegram = !backToPrevArticle && !ret?.search && it.blogger?.platform === 'telegram' && currentView() === 'blogger' && plat === 'telegram';
@@ -4857,20 +4895,14 @@
     if (cmtBtn) cmtBtn.hidden = !hasComments(it);
     $('#dCmtN').textContent = n ? L.fmtN(n) : '评论';
     syncArtFav(); syncSelectedRow(id);
-    // v4 L3：从「本轮导读」进入仅记录本轮已读并淡化，绝不污染主长流已读集合
-    if (artFromRound && window.RebangRoundGuide && roundDoc) {
-      window.RebangRoundGuide.markRoundItemRead(roundDoc, id);
-      syncBriefSubViews();
-    } else {
-      setRead(id);
-    }
+    setRead(id);
     const detailVideo = body.querySelector('[data-vid-embed="video"] video');
     if (detailVideo) {
       const vidToken = ++articleVideoTrackSeq;
       stopArticleVideoTrack = bindNativeVideoProgress(detailVideo, id, {
         isValid: () => vidToken === articleVideoTrackSeq && articleOpen && articleId === id,
       });
-    } else if (!artFromRound && (body.querySelector('[data-vid-embed="youtube"] iframe') || (L.isVideoPost(it) && it.blogger?.platform === 'youtube'))) {
+    } else if (body.querySelector('[data-vid-embed="youtube"] iframe') || (L.isVideoPost(it) && it.blogger?.platform === 'youtube')) {
       markVideoOpened(id);
     }
     if (!opts.refreshing) saveRecentItem(it);
@@ -4935,7 +4967,6 @@
     articleStack.length = 0;
     navList = null;
     if (ret) returnState = ret;
-    artFromRound = false;
     $('#search-panel').classList.remove('on');
     $('#btnBack').setAttribute('aria-label', '返回');
     const tgBack = $('#tgBackText');
@@ -5012,7 +5043,6 @@
         fromStackPop: true,
         restoreScrollTop: prev.scrollTop,
         expandCrossMentions: prev.cmExpanded,
-        fromRound: prev.fromRound,
         keepNav: true,
       });
       history.replaceState({article: prev.id, stackDepth: articleStack.length}, '', L.itemHash(prev.id));
@@ -5020,7 +5050,6 @@
     }
     articleStack.length = 0;
     pendingStackPop = null;
-    artFromRound = false;
     openSeq++; navSeq++;               // 离开详情：在途的打开（如「下一条」、慢深链）一律作废
     if (!articleOpen) {
       if (pendingBriefBack) return;
@@ -5055,6 +5084,7 @@
     syncSelectedRow(null);
     closeSheet();
     $('#articleView').classList.remove('on');
+    $('#app')?.classList.remove('is-article-open');
     $('#articleView').style.transition = '';
     $('#articleView').style.transform = '';
     // 两个关闭按钮等回退落定再恢复，避免 popstate 把刚恢复的列表重画。
@@ -5235,7 +5265,6 @@
         fromStackPop: true,
         restoreScrollTop: stackPop.scrollTop,
         expandCrossMentions: stackPop.cmExpanded,
-        fromRound: stackPop.fromRound,
         keepNav: true,
       });
       return;
@@ -5249,7 +5278,6 @@
         fromStackPop: true,
         restoreScrollTop: prev.scrollTop,
         expandCrossMentions: prev.cmExpanded,
-        fromRound: prev.fromRound,
         keepNav: true,
       });
       return;
@@ -5259,14 +5287,15 @@
     if (st.article) openItem(st.article, {fromPop: true, deepLink: L.parseItemHash(location.hash) === st.article});
     else if (briefRoute) {
       const wasArticle = articleOpen;
+      const hadBriefReturn = Boolean(wasArticle && returnState && returnState.brief);
       if (articleOpen) closeArticle({fromPop: true});
       const targetDate = briefRoute.date || st.date || null;
-      if (briefBack && currentView() === 'brief' && (briefBack.brief.tab === 'round' || briefBack.brief.tab === 'five' || !targetDate || targetDate === briefBack.brief.date)) {
+      if (briefBack && currentView() === 'brief' && (briefBack.brief.section === 'five' || briefBack.brief.tab === 'five' || briefBack.brief.tab === 'round' || !targetDate || targetDate === briefBack.brief.date)) {
         restoreScroll(briefBack);
         return;
       }
       if (wasArticle && currentView() === 'brief' && (!targetDate || mounted.brief?.getSelectedDate?.() === targetDate)) {
-        syncBriefSubViews({onlyNonDaily: true});
+        if (!hadBriefReturn) syncBriefSubViews();
         return;
       }
       openBrief(targetDate, {fromPop: true});
@@ -5291,10 +5320,10 @@
   async function installFreshPublication(fresh, {changed = true, idxSlug = channels()[curCh]?.slug, keepGroup = false} = {}) {
     const epoch = ++dataEpoch;
     openSeq++; origLoadSeq++; origInFlight = null; abortPendingFinds();
-    articleStack.length = 0; pendingStackPop = null; artFromRound = false;
-    roundDoc = null; crossMentionsDoc = null; crossMentionsReq = null;
+    articleStack.length = 0; pendingStackPop = null;
+    crossMentionsDoc = null; crossMentionsReq = null;
     longformPointsDoc = null; longformPointsReq = null; longformPointsFailed = false;
-    qwPack = null; qwPackVersion = null; qwBatch = 0; qwFallbackEntries = null; qwLoadFailed = false;
+    qwPack = null; qwPackVersion = null; qwPackBriefKey = null; qwBatch = 0; qwFallbackEntries = null; qwLoadFailed = false;
     items.clear(); idIndex = null; bloggers = null; bloggerFeeds.clear(); blFeed = null; blObs?.disconnect();
     blRequest = blVersion = blFailure = null; blFresh = blRecoveryUsed = false;
     $('#blRows').replaceChildren(); $('#blProfile').hidden = true; $('#blFoot').replaceChildren(); syncBloggerTopBar();
@@ -5334,7 +5363,7 @@
     if (currentView() === 'hot') renderHot();
     mounted.brief?.refresh?.(true);
     loadGuideBrief(true);
-    if (currentView() === 'brief' && mounted.brief?.getSubTab?.() === 'five') ensureFiveMinIndex(true);
+    if (currentView() === 'brief' && qwStarted && !mounted.brief?.getBriefContext?.()?.isPastDate) ensureFiveMinIndex(true);
     // 按频道名（slug）而不是下标恢复位置；旧的 world（环球）并入时事
     const idx = channels().findIndex(c => c.slug === (idxSlug === 'world' ? 'current' : idxSlug));
     if (idx > 0 || (idx === 0 && idxSlug === 'world')) jumpChannel(idx, 0, {keepGroup});
@@ -5995,7 +6024,7 @@
         });
       }
     } else if (m.type === 'youtube' && zoom.itemId) {
-      if (!artFromRound || zoom.itemId !== articleId) markVideoOpened(zoom.itemId);
+      markVideoOpened(zoom.itemId);
     }
     if (dir && !REDUCE.matches) pulseClass(stage, dir > 0 ? 'step-next' : 'step-prev', MOTION.fast);
     zoomPaint();
@@ -6405,7 +6434,7 @@
       if (embedFrame && embedAt && embedFrame.getAttribute('src') !== embedAt) {
         embedFrame.setAttribute('src', embedAt);
       }
-      if (articleId && !artFromRound) markVideoOpened(articleId);
+      if (articleId) markVideoOpened(articleId);
       return;
     }
     const vaultRefillBtn = t.closest('[data-vault-refill]');

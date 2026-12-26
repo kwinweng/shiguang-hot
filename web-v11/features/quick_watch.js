@@ -225,9 +225,9 @@ function isLegacyIndex(entries) {
   return !valid.some((e) => typeof e.word_count === 'number' && Number.isFinite(e.word_count));
 }
 
-function normalizeReadSet(readIds) {
-  if (readIds instanceof Set) return readIds;
-  if (Array.isArray(readIds)) return new Set(readIds.filter((id) => typeof id === 'string' && id));
+function normalizeIdSet(ids) {
+  if (ids instanceof Set) return ids;
+  if (Array.isArray(ids)) return new Set(ids.filter((id) => typeof id === 'string' && id));
   return new Set();
 }
 
@@ -373,26 +373,29 @@ function selectOneDegradedPack(pool, budget) {
 
 /**
  * 构造「我有 5/10 分钟」组合包（确定性多批轮换，不修改输入，不读/写 localStorage）。
+ * 严格排除已读（readIds）与外部排除集合（excludeIds，如当期简报全部条目），绝不拿已读或重样内容填充。
  */
 function buildFiveMinPack(entries, opts = {}) {
   const budget = sanitizeBudget(opts.budget);
-  const readSet = normalizeReadSet(opts.readIds);
+  const readSet = normalizeIdSet(opts.readIds);
+  const excludeSet = normalizeIdSet(opts.excludeIds);
   const rawBatch = Number.isInteger(opts.batch) && opts.batch >= 0 ? opts.batch : 0;
-  const valid = (Array.isArray(entries) ? entries : []).filter((e) => !isHeldEntry(e));
+  const nonHeld = (Array.isArray(entries) ? entries : []).filter((e) => !isHeldEntry(e));
+  const legacy = isLegacyIndex(nonHeld);
+  const valid = nonHeld.filter((e) => !readSet.has(e.id) && !excludeSet.has(e.id));
 
   if (!valid.length) {
     return {
       budget,
       batchIndex: 0,
       totalBatches: 0,
-      degraded: false,
-      totalMinutes: 0,
+      degraded: legacy,
+      totalMinutes: legacy ? null : 0,
       items: [],
       hasMoreBatches: false,
     };
   }
 
-  const legacy = isLegacyIndex(valid);
   if (legacy) {
     const pool = valid
       .map((entry) => toPackCard(entry, estimateEntryCost(entry), readSet))
@@ -745,28 +748,35 @@ function packSummaryText(pack) {
   return `约 ${pack.totalMinutes} 分钟 · ${pack.items.length} 条`;
 }
 
-function fiveMinControlsHTML(state) {
+function fiveMinControlsHTML(state, opts = {}) {
   const budget = sanitizeBudget(state && state.budget);
+  const started = opts.standbyMode ? Boolean(state && state.started) : true;
   const pack = state && state.pack;
-  const summary = pack ? packSummaryText(pack) : '';
-  const disableShuffle = Boolean(state && (state.loading || !pack || !pack.hasMoreBatches));
+  const summary = started && pack ? packSummaryText(pack) : '';
+  const disableShuffle = Boolean(state && (state.loading || state.briefPending || !pack || !pack.hasMoreBatches));
+  const rightHTML = !started
+    ? `<button type="button" class="qw-start-btn" id="btnQwStart" data-qw-start>开始挑选</button>`
+    : `${summary ? `<span class="qw-summary" data-qw-summary>${esc(summary)}</span>` : ''}` +
+      `<button type="button" class="qw-shuffle-btn" data-qw-shuffle${disableShuffle ? ' disabled' : ''}>换一批</button>`;
   return `<div class="qw-ctrl-bar">` +
     `<div class="qw-budget-grp" role="group" aria-label="阅读预算">` +
       `<button type="button" class="qw-budget-btn${budget === 5 ? ' is-active' : ''}" data-qw-budget="5" aria-pressed="${budget === 5 ? 'true' : 'false'}">5 分钟</button>` +
       `<button type="button" class="qw-budget-btn${budget === 10 ? ' is-active' : ''}" data-qw-budget="10" aria-pressed="${budget === 10 ? 'true' : 'false'}">10 分钟</button>` +
     `</div>` +
-    `<div class="qw-ctrl-r">` +
-      `${summary ? `<span class="qw-summary" data-qw-summary>${esc(summary)}</span>` : ''}` +
-      `<button type="button" class="qw-shuffle-btn" data-qw-shuffle${disableShuffle ? ' disabled' : ''}>换一批</button>` +
-    `</div>` +
+    `<div class="qw-ctrl-r">${rightHTML}</div>` +
   `</div>`;
 }
 
 function desktopPackHTML(state, opts = {}) {
   const arrow = typeof opts.arrowIcon === 'string' ? opts.arrowIcon : (L && typeof L.icon === 'function' ? L.icon('arrowRight', '', 'dg-arr') : '');
-  const controls = fiveMinControlsHTML(state);
-  if (state && state.loading) {
-    return `${controls}<div class="qw-state" data-qw-loading role="status">正在按需加载索引并挑选组合包…</div>`;
+  const standbyMode = Boolean(opts.standbyMode);
+  const started = standbyMode ? Boolean(state && state.started) : true;
+  const controls = fiveMinControlsHTML(state, { standbyMode });
+  if (!started) {
+    return `${controls}<p class="qw-standby" data-qw-standby>按当前在架未读挑选，自动避开本期简报与已读条目；点击「开始挑选」才按需加载索引。</p>`;
+  }
+  if (state && (state.loading || state.briefPending)) {
+    return `${controls}<div class="qw-state" data-qw-loading role="status">正在按需加载索引并挑选未读条目…</div>`;
   }
   if (state && state.loadFailed) {
     return `${controls}<div class="qw-state qw-error" data-qw-error role="status">` +
@@ -776,8 +786,14 @@ function desktopPackHTML(state, opts = {}) {
   }
   const pack = state && state.pack;
   if (!pack || !pack.items.length) {
-    return `${controls}<p class="digest-empty" data-qw-empty>当前预算内暂无可匹配的已标注字数条目，可切换 10 分钟或直接浏览左侧列表。</p>`;
+    const emptyMsg = state && state.hasBriefContext
+      ? '这期简报之外暂无符合当前预算的未读条目，可切换 10 分钟或直接浏览频道与博主。'
+      : '当前预算内暂无符合条件的未读条目，可切换 10 分钟或直接浏览频道与博主。';
+    return `${controls}<p class="digest-empty" data-qw-empty>${emptyMsg}</p>`;
   }
+  const briefNote = state && state.briefUnavailable
+    ? `<div class="qw-degraded" data-qw-brief-note role="note">本期简报暂未连上，以下按当前在架未读挑选，暂无法与本期简报核对去重。</div>`
+    : '';
   const degradedBanner = pack.degraded
     ? `<div class="qw-degraded" data-qw-degraded role="note">旧版索引不含字数与时长，以下仅按最新未读挑出，不估算耗时。</div>`
     : '';
@@ -793,7 +809,7 @@ function desktopPackHTML(state, opts = {}) {
       `${arrow}` +
     `</button>`;
   }).join('');
-  return `${controls}${degradedBanner}<div class="digest-list qw-list" data-qw-list role="list" aria-label="我有 5 分钟推荐队列">${rows}</div>`;
+  return `${controls}${briefNote}${degradedBanner}<div class="digest-list qw-list" data-qw-list role="list" aria-label="我有 5 分钟推荐队列">${rows}</div>`;
 }
 
 function mobileBlockHTML(state, opts = {}) {

@@ -1,5 +1,5 @@
 'use strict';
-// item:1006 全局布局优化 · 方案 A（清空频道首页简报堆叠 + 简报页顶栏三段信号线切换）Node 单测。
+// item:1041 PR-1：拾光资讯简报页二合一（砍本轮导读，保留每日简报 + 我有 5 分钟上下合页）Node 契约与回归单测。
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -8,7 +8,7 @@ const path = require('node:path');
 const ROOT = path.join(__dirname, '..');
 const WEB = path.join(ROOT, 'web-v11');
 const Brief = require(path.join(WEB, 'features/brief.js'));
-const RoundGuide = require(path.join(WEB, 'features/round_guide.js'));
+const QW = require(path.join(WEB, 'features/quick_watch.js'));
 
 const SAMPLE_INDEX = {
   schema: 'rebang.brief-index/1',
@@ -65,139 +65,203 @@ const SAMPLE_DOC = {
   ],
 };
 
-const SAMPLE_ROUND = {
-  schema: 'rebang.round/1',
-  publication_id: 'pub-1006',
-  blogger_revision: 'rev-1006',
-  done_label: '本轮已看完',
-  items: [
-    { id: 'cna:1', kind: 'news', slot: 'channel', title: '频道新闻一', source: 'CNA', channel: 'current', channel_name: '时事' },
-    { id: 'x-karpathy:own', kind: 'post', slot: 'blogger', title: '原创推文：实测新模型', source: 'Karpathy', platform: 'x', author_key: 'x:karpathy' },
-    { id: 'x-karpathy:self', kind: 'post', slot: 'blogger', title: '@karpathy 补充一条自回复进展', source: 'Karpathy', platform: 'x', author_key: 'x:karpathy', reply_to: { handle: 'karpathy' } },
-    { id: 'x-karpathy:rt', kind: 'post', slot: 'blogger', title: 'RT @other_dev 这是一条纯转推噪音', source: 'Karpathy', platform: 'x', author_key: 'x:karpathy' },
-    { id: 'x-karpathy:reply-other', kind: 'post', slot: 'blogger', title: '@someone_else 纯他评噪音', source: 'Karpathy', platform: 'x', author_key: 'x:karpathy' },
-    { id: 'x-karpathy:reply-meta', kind: 'post', slot: 'blogger', title: '已剥离前缀但 reply_to 指向他人的纯他评', source: 'Karpathy', platform: 'x', author_key: 'x:karpathy', reply_to: { handle: 'other_user' } },
-  ],
-};
-
-test('item:1006 静态契约：频道页清空 #sgBriefHost 堆叠，桌面空态瘦身保留极简入口与 #btnGoBrief', () => {
+test('item:1041 PR-1 静态契约：移除三段切换与全部前端「本轮导读」入口/拉取，保留交叉提及与瑞士直角样式', () => {
   const indexHtml = fs.readFileSync(path.join(WEB, 'index.html'), 'utf8');
   const appJs = fs.readFileSync(path.join(WEB, 'app.js'), 'utf8');
   const appCss = fs.readFileSync(path.join(WEB, 'app.css'), 'utf8');
   const briefJs = fs.readFileSync(path.join(WEB, 'features/brief.js'), 'utf8');
-  const roundJs = fs.readFileSync(path.join(WEB, 'features/round_guide.js'), 'utf8');
+  const qwJs = fs.readFileSync(path.join(WEB, 'features/quick_watch.js'), 'utf8');
   const designMd = fs.readFileSync(path.join(ROOT, 'docs/DESIGN.md'), 'utf8');
 
-  // 频道页与桌面空态不再包含旧堆叠容器
-  for (const retired of ['sgBriefHost', 'sgBriefBlock', 'sgRoundBlock', 'sgFiveMinBlock', 'readerGuideList', 'qwEmptySwitch', 'qwDesktopHost']) {
+  // 频道页与简报页不得残留旧堆叠容器或三段切换/本轮导读前端入口
+  for (const retired of [
+    'sgBriefHost', 'sgBriefBlock', 'sgRoundBlock', 'sgFiveMinBlock',
+    'readerGuideList', 'qwEmptySwitch', 'qwDesktopHost',
+    'briefSubTabs', 'briefRoundPanel', 'briefRoundTabCnt', 'loadRoundGuide',
+  ]) {
     assert.ok(!indexHtml.includes(retired), `index.html 不得残留 ${retired}`);
     assert.ok(!appJs.includes(retired), `app.js 不得残留 ${retired}`);
+    assert.ok(!briefJs.includes(retired), `brief.js 不得残留 ${retired}`);
   }
+  // 前端页面与脚本零可见「本轮导读」文案与 round.json 拉取
+  assert.doesNotMatch(indexHtml, /本轮导读/);
+  assert.doesNotMatch(briefJs, /本轮导读/);
+  assert.doesNotMatch(appJs, /getJSON\(['"]round\.json['"]/);
+  // 保留交叉提及与简报缓存
+  assert.match(appJs, /ensureCrossMentions/);
+  assert.match(appJs, /loadGuideBrief/);
   // 桌面空态保留极简入口与「前往简报」按钮
   assert.match(indexHtml, /id="btnStartReading"[^>]*>开始读第一篇 →</);
-  assert.match(indexHtml, /id="btnGoBrief"[^>]*>前往「简报」看早报与本轮导读 →</);
+  assert.match(indexHtml, /id="btnGoBrief"[^>]*>前往「简报」看早报与 5 分钟短读 →</);
   assert.match(appJs, /#btnGoBrief[\s\S]*openBrief\(\)/);
-  // 简报页顶栏三段信号线样式满足 0 圆角、≥44px 触控热区、朱红信号指示线
-  assert.match(appCss, /\.brief-stab\{[^}]*min-height:44px[^}]*border-radius:0/);
-  assert.match(appCss, /\.brief-stab\.active::after\{[^}]*background:var\(--accent\)/);
+  // 样式满足 3px 分栏线、0 圆角、≥44px 触控热区
+  assert.match(appCss, /\.brief-five-section\{[^}]*border-top:3px solid var\(--rule\)/);
+  assert.match(appCss, /\.brief-jump-five\{[^}]*min-height:44px[^}]*border-radius:0/);
+  assert.match(appCss, /\.qw-start-btn\{[^}]*min-height:44px[^}]*border-radius:0/);
   // 严禁正则 lookbehind（Safari <16.4 兼容）
   assert.doesNotMatch(briefJs, /\(\?<[=!]/);
-  assert.doesNotMatch(roundJs, /\(\?<[=!]/);
-  // DESIGN.md 同步记录纯净频道流 + 简报中心方案 A
-  assert.match(designMd, /方案 A/);
-  assert.match(designMd, /本轮导读/);
+  assert.doesNotMatch(qwJs, /\(\?<[=!]/);
+  // DESIGN.md 同步记录二合一上下合页与零可见「本轮导读」入口
+  assert.match(designMd, /二合一上下合页/);
   assert.match(designMd, /我有 5 分钟/);
 });
 
-test('item:1006 方案 A：round_guide 严守 item:953 过滤 X 纯转推与纯他评，保留原创与自回复', () => {
-  const filtered = RoundGuide.filterRoundDoc(SAMPLE_ROUND);
-  assert.deepEqual(
-    filtered.items.map((x) => x.id),
-    ['cna:1', 'x-karpathy:own', 'x-karpathy:self'],
-  );
-  const prog = RoundGuide.roundProgress(SAMPLE_ROUND, new Set(['cna:1']));
-  assert.deepEqual(prog, { total: 3, readCount: 1, done: false });
+test('item:1041 PR-1：合页渲染（上每日简报 + 下折叠我有 5 分钟 + 页内跳转），往期隐藏 5 分钟，零本轮导读文案', () => {
+  // 1) 当日合页：含日期条、顶部跳转「5 分钟读什么 ↓」、黑底总览、下半段折叠待启动「我有 5 分钟」
+  const latestHtml = Brief.briefHTML(SAMPLE_INDEX, SAMPLE_DOC, '2026-12-26');
+  assert.doesNotMatch(latestHtml, /本轮导读|briefSubTabs|briefRoundPanel/);
+  assert.match(latestHtml, /id="briefDates"/);
+  assert.match(latestHtml, /id="briefJumpFive"[^>]*data-brief-jump="briefFiveSection"[^>]*>5 分钟读什么 ↓</);
+  assert.match(latestHtml, /class="overview-card"/);
+  assert.match(latestHtml, /id="briefFiveSection"/);
+  assert.match(latestHtml, /按当前在架未读挑选/);
+  assert.match(latestHtml, /data-qw-budget="5"/);
+  assert.match(latestHtml, /data-qw-budget="10"/);
+  assert.match(latestHtml, /data-qw-start[^>]*>开始挑选</);
+  assert.match(latestHtml, /data-qw-standby/);
+  assert.doesNotMatch(latestHtml, /data-qw-list/);
 
-  // 通过 localItem 兜底也能拦下仅有本地 blogger 元数据的纯转推
-  const localNoise = {
-    'x-local:rt': {
-      id: 'x-local:rt',
-      kind: 'post',
-      blogger: { platform: 'x', handle: 'demo', is_retweet: true },
-    },
-  };
-  const docWithLocalNoise = {
-    ...SAMPLE_ROUND,
-    items: [
-      SAMPLE_ROUND.items[0],
-      { id: 'x-local:rt', kind: 'post', slot: 'blogger', title: '无 RT 前缀但 is_retweet=true', source: 'demo', platform: 'x', author_key: 'x:demo' },
-    ],
-  };
-  const filtered2 = RoundGuide.filterRoundDoc(docWithLocalNoise, { localItem: (id) => localNoise[id] || null });
-  assert.deepEqual(filtered2.items.map((x) => x.id), ['cna:1']);
+  // 2) 往期日期（2026-12-25 !== latest_date 2026-12-26）：隐藏「我有 5 分钟」与顶部跳转入口
+  const pastDoc = { ...SAMPLE_DOC, date: '2026-12-25' };
+  const pastHtml = Brief.briefHTML(SAMPLE_INDEX, pastDoc, '2026-12-25');
+  assert.equal(Brief.isPastBriefDate(SAMPLE_INDEX, '2026-12-25'), true);
+  assert.equal(Brief.isPastBriefDate(SAMPLE_INDEX, '2026-12-26'), false);
+  assert.match(pastHtml, /data-brief-past="1"/);
+  assert.match(pastHtml, /id="briefDates"/);
+  assert.doesNotMatch(pastHtml, /id="briefFiveSection"/);
+  assert.doesNotMatch(pastHtml, /id="briefJumpFive"/);
+  assert.doesNotMatch(pastHtml, /本轮导读/);
+
+  // 3) 历史 round 状态优雅回退到 daily，不抛错
+  assert.equal(Brief.normalizeBriefTab('round'), 'daily');
+  assert.equal(Brief.normalizeBriefTab('five'), 'daily');
 });
 
-test('item:1006 方案 A：briefHTML 三段切换正确渲染、日期条仅在每日简报显示、冷启动 0 索引请求', async () => {
-  // 1) daily 子视图：含三段顶栏 + 实时本轮已读计数 + 近 7 天日期条
-  const dailyHtml = Brief.briefHTML(SAMPLE_INDEX, SAMPLE_DOC, '2026-12-26', {
-    activeTab: 'daily',
-    roundDoc: SAMPLE_ROUND,
-    roundReadSet: new Set(['cna:1']),
-  });
-  assert.match(dailyHtml, /id="briefSubTabs"/);
-  assert.match(dailyHtml, /data-brief-tab="daily"[^>]*aria-selected="true"/);
-  assert.match(dailyHtml, /id="briefRoundTabCnt">1\/3</);
-  assert.match(dailyHtml, /id="briefDates"/);
-  assert.match(dailyHtml, /overview-card/);
-
-  // 2) round 子视图：隐藏日期条、展示过滤后的本轮导读与已读进度
-  const roundHtml = Brief.briefHTML(SAMPLE_INDEX, SAMPLE_DOC, '2026-12-26', {
-    activeTab: 'round',
-    roundDoc: SAMPLE_ROUND,
-    roundReadSet: new Set(['cna:1']),
-  });
-  assert.doesNotMatch(roundHtml, /id="briefDates"/);
-  assert.match(roundHtml, /id="briefRoundPanel"/);
-  assert.match(roundHtml, /已读 1\/3/);
-  assert.doesNotMatch(roundHtml, /纯转推噪音|纯他评噪音|reply_to 指向他人/);
-  assert.match(roundHtml, /原创推文：实测新模型/);
-
-  // 3) five 子视图：隐藏日期条、渲染 #briefFivePanel
-  const fiveHtml = Brief.briefHTML(SAMPLE_INDEX, SAMPLE_DOC, '2026-12-26', {
-    activeTab: 'five',
-    roundDoc: SAMPLE_ROUND,
-    fiveMinState: { budget: 5, loading: true, loadFailed: false, pack: null },
-  });
-  assert.doesNotMatch(fiveHtml, /id="briefDates"/);
-  assert.match(fiveHtml, /id="briefFivePanel"/);
-  assert.match(fiveHtml, /data-qw-budget="5"/);
-  assert.match(fiveHtml, /data-qw-budget="10"/);
-
-  // 4) mount 冷启动（含 open 默认 daily 与切 round）严守 ensureFiveMinIndex 调用 === 0，切 five 才按需触发 1 次
+test('item:1041 PR-1：冷启动、切换日期与旧 round 状态严格 0 次触发索引加载，仅点击开始挑选按需触发', async () => {
   let fiveIndexCalls = 0;
+  let startActions = 0;
+  let clickHandler = null;
   const el = {
     innerHTML: '',
     classList: { contains: () => true },
-    addEventListener() {},
+    addEventListener(type, fn) { if (type === 'click') clickHandler = fn; },
     querySelector: () => null,
   };
   const api = Brief.mount(el, {
-    fetch: async (url) => ({ ok: true, json: async () => (url.includes('index.json') ? SAMPLE_INDEX : SAMPLE_DOC) }),
-    getRoundDoc: () => SAMPLE_ROUND,
-    getRoundReadSet: () => new Set(),
-    getFiveMinState: () => ({ budget: 5, loading: false, loadFailed: false, pack: null }),
+    fetch: async (url) => ({
+      ok: true,
+      json: async () => (url.includes('index.json') ? SAMPLE_INDEX : { ...SAMPLE_DOC, date: url.includes('2026-12-25') ? '2026-12-25' : '2026-12-26' }),
+    }),
+    getFiveMinState: () => ({ started: false, budget: 5, loading: false, loadFailed: false, hasBriefContext: true, pack: null }),
     ensureFiveMinIndex: () => { fiveIndexCalls++; },
+    handleFiveMinAction: async (ev) => {
+      if (ev.target.closest('[data-qw-start]')) {
+        startActions++;
+        fiveIndexCalls++;
+      }
+    },
   });
   await api.ready;
   await api.open();
-  assert.equal(api.getSubTab(), 'daily');
   assert.equal(fiveIndexCalls, 0);
 
+  // 切换往期日期与切回当日均严格 0 次索引加载
+  await api.open('2026-12-25', { updateHash: true });
+  assert.equal(fiveIndexCalls, 0);
+  await api.open('2026-12-26', { updateHash: true });
+  assert.equal(fiveIndexCalls, 0);
+
+  // 兼容旧 setSubTab('round') / setSubTab('five') 调用：仍严格 0 次索引加载
   api.setSubTab('round');
-  assert.equal(api.getSubTab(), 'round');
+  api.setSubTab('five');
   assert.equal(fiveIndexCalls, 0);
 
-  api.setSubTab('five');
-  assert.equal(api.getSubTab(), 'five');
+  // 仅当用户主动点击「开始挑选」才触发按需加载
+  const startBtn = { hasAttribute: (k) => k === 'data-qw-start' };
+  await clickHandler({
+    target: {
+      closest: (sel) => (sel.includes('data-qw-start') ? startBtn : null),
+    },
+  });
+  assert.equal(startActions, 1);
   assert.equal(fiveIndexCalls, 1);
+});
+
+test('item:1041 PR-1：去重硬红线 — buildFiveMinPack 严格排除 allBriefItems(doc) 与 readIds，绝不返回已读或重样', () => {
+  const entries = [
+    { id: 'blog-a:1', kind: 'post', channel: null, source_id: 'blog-a', source_name: '林知行', title: '当期简报博主条', summary: '当期简报博主摘要', lang: 'zh', translated: false, word_count: 400, published_at: '2026-12-26T10:00:00+08:00' },
+    { id: 'cna:1', kind: 'news', channel: 'current', source_id: 'cna', source_name: 'CNA', title: '当期简报频道条', summary: '当期简报频道摘要', lang: 'zh', translated: false, word_count: 400, published_at: '2026-12-26T09:50:00+08:00' },
+    { id: 'fin:read-1', kind: 'news', channel: 'finance', source_id: 'fin', source_name: '财经', title: '主列表已读条', summary: '主列表已读摘要', lang: 'zh', translated: false, word_count: 360, published_at: '2026-12-26T09:40:00+08:00' },
+    { id: 'tech:unread-1', kind: 'news', channel: 'tech-ai', source_id: 'mit', source_name: 'MIT', title: '未读补充一条', summary: '未读补充一条中文摘要', lang: 'zh', translated: false, word_count: 400, published_at: '2026-12-26T09:30:00+08:00' },
+    { id: 'tools:unread-2', kind: 'news', channel: 'tools', source_id: 'cna-world', source_name: 'CNA', title: '未读补充二条', summary: '未读补充二条中文摘要', lang: 'zh', translated: false, word_count: 400, published_at: '2026-12-26T09:20:00+08:00' },
+  ];
+  const briefIds = Brief.allBriefItems(SAMPLE_DOC).map((x) => x.item_id);
+  const readIds = new Set(['fin:read-1']);
+
+  const pack = QW.buildFiveMinPack(entries, { budget: 5, readIds, excludeIds: briefIds, batch: 0 });
+  const pickedIds = pack.items.map((x) => x.id);
+  assert.deepEqual(pickedIds, ['tech:unread-1', 'tools:unread-2']);
+  assert.ok(pack.items.every((x) => !x.isRead), '绝不返回 isRead=true 条目');
+  assert.ok(pickedIds.every((id) => !briefIds.includes(id)), '与当期简报严格 0 重合');
+  assert.ok(pickedIds.every((id) => !readIds.has(id)), '与主已读集合严格 0 重合');
+
+  // 全部非简报条目均已读 -> 返回空包并展示诚实空态，绝不拿已读或简报条目充数
+  const allRead = new Set(['fin:read-1', 'tech:unread-1', 'tools:unread-2']);
+  const emptyPack = QW.buildFiveMinPack(entries, { budget: 5, readIds: allRead, excludeIds: briefIds, batch: 0 });
+  assert.deepEqual(emptyPack.items, []);
+  assert.equal(emptyPack.totalBatches, 0);
+  const emptyHtml = QW.desktopPackHTML({
+    started: true,
+    budget: 5,
+    loading: false,
+    loadFailed: false,
+    hasBriefContext: true,
+    pack: emptyPack,
+  }, { standbyMode: true });
+  assert.match(emptyHtml, /data-qw-empty/);
+  assert.match(emptyHtml, /这期简报之外暂无符合当前预算的未读条目/);
+});
+
+test('item:1041 PR-1：从每日简报或 5 分钟打开详情返回时精准恢复滚动位置与焦点，旧 round 快照优雅兜底', async () => {
+  let focusedId = null;
+  const makeCard = (attrName, val, top) => ({
+    dataset: { [attrName]: val },
+    getBoundingClientRect: () => ({ top }),
+    focus: () => { focusedId = val; },
+  });
+  const dailyCard = makeCard('briefItem', 'blog-a:1', 310);
+  const fiveCard = makeCard('qwItemId', 'tech:unread-1', 640);
+  const sub = {
+    scrollTop: 0,
+    scrollHeight: 2000,
+    clientHeight: 700,
+    getBoundingClientRect: () => ({ top: 20 }),
+    querySelectorAll: (sel) => (sel === '[data-qw-item-id]' ? [fiveCard] : [dailyCard]),
+  };
+  const nodes = { '.brief-sub': sub };
+  const api = Brief.mount({
+    classList: { contains: () => true },
+    addEventListener() {},
+    querySelector: (sel) => nodes[sel] || null,
+  }, {
+    fetch: async (url) => ({ ok: true, json: async () => (url.includes('index.json') ? SAMPLE_INDEX : SAMPLE_DOC) }),
+  });
+  await api.ready;
+  await api.open();
+
+  // 1) 从「我有 5 分钟」返回：精准滚回原位并恢复焦点
+  api.restore({ section: 'five', date: '2026-12-26', id: 'tech:unread-1', top: 500, y: 120 });
+  assert.equal(sub.scrollTop, 500);
+  assert.equal(focusedId, 'tech:unread-1');
+
+  // 2) 从「每日简报」返回：精准滚回原位并恢复焦点
+  sub.scrollTop = 0;
+  api.restore({ date: '2026-12-26', id: 'blog-a:1', top: 100, y: 90 });
+  assert.equal(sub.scrollTop, 200);
+  assert.equal(focusedId, 'blog-a:1');
+
+  // 3) 旧 round 快照：不抛错并优雅恢复到当前滚动位置
+  sub.scrollTop = 0;
+  api.restore({ tab: 'round', date: '2026-12-26', id: 'cna:1', top: 240, y: 80 });
+  assert.equal(sub.scrollTop, 240);
 });
