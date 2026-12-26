@@ -1408,3 +1408,306 @@ def test_13_n2_unhashable_ledger_status_converts_to_ledger_corrupted_and_exits_0
     assert logged[0]['reason'] == 'ledger_corrupted:ledger_entry_invalid_fields'
 
 
+# ---------------------------------------------------------------------------
+# 14. R2 B1-R2 + O1 regression: single magnitude char, 余/多 unit, U+2010/U+2011/负, E2E & builder
+# ---------------------------------------------------------------------------
+
+def test_14_b1r2_and_o1_single_magnitude_yu_duo_unicode_hyphen_and_e2e_builder(tmp_path, monkeypatch):
+    slots = [
+        '这是一段常规测试正文：公司本季营收 15 亿元，计划裁员 200 人，数据中心算力密度提高 45%，并与千问、百度等平台推进合作。',
+        '另一段原文用于验证原样引用放行：新方案吞吐量暴涨百倍，生态覆盖上万家机构、200多万用户与200余万人次，数以万计开发者接入，同比波动 \u201045%、\u201145% 与 负45%。',
+        '第三段原文验证防止截断：该系统性能较旧版提升三百倍，月活用户达到 200多万人。',
+    ]
+    allowed = frozenset({0, 1, 2})
+    q0 = '计划裁员 200 人，数据中心算力密度提高 45%'
+    q1 = '新方案吞吐量暴涨百倍，生态覆盖上万家机构'
+    q2 = '该系统性能较旧版提升三百倍，月活用户达到 200多万人'
+
+    # B1-R2 + O1 fabricated single-magnitude / 余多 / Unicode hyphen / 负 MUST all be rejected
+    reject_cases = [
+        ('bai_bei', {'slot_idx': 0, 'quote': q0, 'point': '公司新架构吞吐量暴涨百倍，引发行业热议。'}),
+        ('qian_bei', {'slot_idx': 0, 'quote': q0, 'point': '公司新架构吞吐量暴涨千倍，大幅领先同行。'}),
+        ('wan_bei', {'slot_idx': 0, 'quote': q0, 'point': '公司新架构吞吐量暴涨万倍，刷新纪录。'}),
+        ('jin_bai_bei', {'slot_idx': 0, 'quote': q0, 'point': '公司新架构吞吐量提升近百倍，远超预期。'}),
+        ('shang_wan', {'slot_idx': 0, 'quote': q0, 'point': '该公司宣布全球裁员上万人以缩减开支。'}),
+        ('ji_bai', {'slot_idx': 0, 'quote': q0, 'point': '该公司计划在多地裁员几百人优化成本。'}),
+        ('jin_qian', {'slot_idx': 0, 'quote': q0, 'point': '该公司计划在本季度裁员近千人。'}),
+        ('shu_yi_wan_ji', {'slot_idx': 0, 'quote': q0, 'point': '此次调整波及数以万计员工与合作方。'}),
+        ('yu_bai_wan', {'slot_idx': 0, 'quote': q0, 'point': '该平台新增活跃用户逾百万，增长迅速。'}),
+        ('chao_shi_yi', {'slot_idx': 0, 'quote': q0, 'point': '该项目累计投入超十亿，周期拉长。'}),
+        ('200_yu_wan', {'slot_idx': 0, 'quote': q0, 'point': '公司宣布裁员 200余万人，影响波及全球。'}),
+        ('200_duo_wan', {'slot_idx': 0, 'quote': q0, 'point': '公司宣布裁员 200多万人，规模创下新高。'}),
+        ('200_space_yu_wan', {'slot_idx': 0, 'quote': q0, 'point': '公司宣布裁员 200 余万人，引发市场震动。'}),
+        ('o1_u2010_hyphen', {'slot_idx': 0, 'quote': q0, 'point': '数据中心算力密度同比变动 \u201045%，显著回落。'}),
+        ('o1_u2011_nb_hyphen', {'slot_idx': 0, 'quote': q0, 'point': '数据中心算力密度同比变动 \u201145%，显著回落。'}),
+        ('o1_cjk_fu', {'slot_idx': 0, 'quote': q0, 'point': '数据中心算力密度同比变动 负45%，显著回落。'}),
+        ('o1_cjk_fu_space', {'slot_idx': 0, 'quote': q0, 'point': '数据中心算力密度同比变动 负 45%，显著回落。'}),
+        ('drop_duo_wan_unit', {'slot_idx': 2, 'quote': q2, 'point': '该系统月活用户达到 200人，增长平稳。'}),
+        ('truncate_sanbaibei', {'slot_idx': 2, 'quote': q2, 'point': '该系统性能较旧版提升百倍，表现亮眼。'}),
+    ]
+    for label, cand in reject_cases:
+        cleaned, reason = verify_point(cand, slots, allowed)
+        assert cleaned is None, f'B1-R2/O1 case {label} must be rejected, got {cleaned!r}'
+        assert reason == 'point_ungrounded_token', (label, reason)
+
+    # Anti-false-positive common words & verbatim references MUST 100% pass
+    accept_cases = [
+        ('common_words_and_brands', {
+            'slot_idx': 0,
+            'quote': q0,
+            'point': '一家企业进一步统一第一批一个合作计划，携手千问与百度，本季营收 15亿元。',
+        }),
+        ('verbatim_baibei_shangwan_200duowan', {
+            'slot_idx': 1,
+            'quote': q1,
+            'point': '新方案吞吐量暴涨百倍，覆盖上万家机构、200多万用户和 200余万人次，数以万计开发者接入。',
+        }),
+        ('verbatim_o1_hyphens_and_fu', {
+            'slot_idx': 1,
+            'quote': q1,
+            'point': '该指标同比波动 \u201045%、\u201145% 与 负45%，符合预期区间。',
+        }),
+    ]
+    for label, cand in accept_cases:
+        cleaned, reason = verify_point(cand, slots, allowed)
+        assert cleaned is not None, f'B1-R2/O1 positive {label} must pass, got {reason!r}'
+
+    # End-to-end generator MUST reject fabricated 「暴涨百倍」「裁员上万人」
+    site_data = tmp_path / 'site-e2e' / 'data'
+    archive_dir = tmp_path / 'arch-e2e'
+    archive_dir.mkdir(parents=True)
+    (archive_dir / ENABLED_FILENAME).write_text('on\n', encoding='utf-8')
+    e2e_item = _make_long_news('cna-world:b1r2-e2e')
+    _write_site_data_fixture(site_data, [e2e_item])
+    e2e_slots = extract_slots(e2e_item['blocks'])
+    e2e_allowed = sorted(allowed_slot_indices(e2e_item['blocks'], title=e2e_item['title']))
+    fabricated_points = [
+        {
+            'slot_idx': e2e_allowed[0],
+            'quote': e2e_slots[e2e_allowed[0]][2:22],
+            'point': 'OpenAI 新架构吞吐量暴涨百倍，行业影响深远。',
+        },
+        {
+            'slot_idx': e2e_allowed[1],
+            'quote': e2e_slots[e2e_allowed[1]][4:24],
+            'point': 'NVIDIA 宣布裁员上万人，算力平台进入量产。',
+        },
+    ]
+    e2e_res = run_longform_points(
+        site_data_dir=site_data,
+        archive_dir=archive_dir,
+        preflight_log_paths=[],
+        now=NOW_14,
+        caller=lambda payload: (json.dumps({'points': fabricated_points}, ensure_ascii=False), {'total_tokens': 2100}),
+    )
+    assert e2e_res['status'] == 'skipped'
+    assert e2e_res['reason'] == 'verification_rejected'
+    assert e2e_res['generated'] == []
+    assert not list(archive_items_dir(archive_dir).glob('*.json'))
+
+    # Builder re-verification MUST also drop archived 「暴涨百倍」「裁员上万人」 even with matching content_hash
+    monkeypatch.setattr(site_builder, '_run_archive', lambda items, out, report, **kw: report.update(archive='test-skip'))
+    in_dir = tmp_path / 'in-b1r2'
+    in_dir.mkdir()
+    (in_dir / 'ingest.json').write_text(
+        json.dumps(envelope([e2e_item]), ensure_ascii=False),
+        encoding='utf-8',
+    )
+    lp_archive = tmp_path / 'lp-b1r2-builder'
+    save_archive_record(
+        lp_archive,
+        item_id=e2e_item['id'],
+        content_hash=compute_content_hash(e2e_item),
+        points=[dict(p, ai_summary=True) for p in fabricated_points],
+        now=NOW_14,
+    )
+    out_site = tmp_path / 'site-b1r2-builder'
+    report = site_builder.build(
+        out_site,
+        in_dir,
+        now=NOW_14,
+        hot_archive_dir=tmp_path / 'hot-b1r2',
+        brief_archive_dir=tmp_path / 'brief-b1r2',
+        longform_points_archive_dir=lp_archive,
+    )
+    assert report['longform_points']['published'] == 0
+    assert report['longform_points']['dropped_invalid'] == 1
+    lp_json = json.loads((out_site / 'data' / 'longform-points.json').read_text(encoding='utf-8'))
+    meta_json = json.loads((out_site / 'data' / 'meta.json').read_text(encoding='utf-8'))
+    assert lp_json['items'] == {}
+    assert meta_json['longform_point_ids'] == []
+
+
+# ---------------------------------------------------------------------------
+# 15. R1 N3 regression: ENABLED mtime >= 3 days with zero logs/outputs alerts (no false ok)
+# ---------------------------------------------------------------------------
+
+def test_15_n3_enabled_mtime_3days_zero_logs_alerts_and_disabled_stays_ok(tmp_path, monkeypatch):
+    # (a) ENABLED absent -> disabled / no alert
+    arch_off = tmp_path / 'n3-disabled'
+    arch_off.mkdir()
+    h_off = compute_zero_output_health(arch_off, now=NOW_14)
+    assert h_off['enabled'] is False
+    assert h_off['status'] == 'disabled'
+    assert h_off['zero_output_3d_alert'] is False
+    assert h_off['zero_output_streak_days'] == 0
+
+    # (b) ENABLED present with mtime < 3 days and zero logs -> ok (grace window)
+    arch_new = tmp_path / 'n3-new'
+    arch_new.mkdir()
+    en_new = arch_new / ENABLED_FILENAME
+    en_new.write_text('on\n', encoding='utf-8')
+    mtime_2d23h = (NOW_14 - timedelta(days=2, hours=23)).timestamp()
+    os.utime(en_new, (mtime_2d23h, mtime_2d23h))
+    h_new = compute_zero_output_health(arch_new, now=NOW_14)
+    assert h_new['enabled'] is True
+    assert h_new['status'] == 'ok'
+    assert h_new['zero_output_3d_alert'] is False
+    assert h_new['zero_output_streak_days'] == 0
+
+    # (c) ENABLED present with mtime >= 3 days and ZERO run logs (startup crash loop) -> alert!
+    arch_crash = tmp_path / 'n3-crash'
+    arch_crash.mkdir()
+    en_crash = arch_crash / ENABLED_FILENAME
+    en_crash.write_text('on\n', encoding='utf-8')
+    mtime_3d = (NOW_14 - timedelta(days=3)).timestamp()
+    os.utime(en_crash, (mtime_3d, mtime_3d))
+    h_crash = compute_zero_output_health(arch_crash, now=NOW_14)
+    assert h_crash['enabled'] is True
+    assert h_crash['status'] == 'alert'
+    assert h_crash['zero_output_3d_alert'] is True
+    assert h_crash['zero_output_streak_days'] == 3
+
+    # Verify site builder health.json surfaces this silent-crash alert too
+    monkeypatch.setattr(site_builder, '_run_archive', lambda items, out, report, **kw: report.update(archive='test-skip'))
+    in_dir = tmp_path / 'in-n3'
+    in_dir.mkdir()
+    (in_dir / 'ingest.json').write_text(
+        json.dumps(envelope([make_news_item('cna-world', 'current', 1)]), ensure_ascii=False),
+        encoding='utf-8',
+    )
+    out_site = tmp_path / 'site-n3'
+    site_builder.build(
+        out_site,
+        in_dir,
+        now=NOW_14,
+        hot_archive_dir=tmp_path / 'hot-n3',
+        brief_archive_dir=tmp_path / 'brief-n3',
+        longform_points_archive_dir=arch_crash,
+    )
+    site_health = json.loads((out_site / 'data' / 'health.json').read_text(encoding='utf-8'))
+    assert site_health['longform_points']['status'] == 'alert'
+    assert site_health['longform_points']['zero_output_3d_alert'] is True
+    assert site_health['longform_points']['zero_output_streak_days'] == 3
+
+    # (d) ENABLED present for 5 days: output 2 days ago -> ok; output 3 days ago -> alert
+    arch_recent = tmp_path / 'n3-recent-ok'
+    arch_recent.mkdir()
+    en_recent = arch_recent / ENABLED_FILENAME
+    en_recent.write_text('on\n', encoding='utf-8')
+    mtime_5d = (NOW_14 - timedelta(days=5)).timestamp()
+    os.utime(en_recent, (mtime_5d, mtime_5d))
+    (arch_recent / 'runs.jsonl').write_text(
+        json.dumps({'date': (NOW_14 - timedelta(days=2)).date().isoformat(), 'status': 'ok', 'points_count': 2}) + '\n',
+        encoding='utf-8',
+    )
+    h_recent = compute_zero_output_health(arch_recent, now=NOW_14)
+    assert h_recent['status'] == 'ok'
+    assert h_recent['zero_output_3d_alert'] is False
+
+    arch_stale = tmp_path / 'n3-stale-alert'
+    arch_stale.mkdir()
+    en_stale = arch_stale / ENABLED_FILENAME
+    en_stale.write_text('on\n', encoding='utf-8')
+    os.utime(en_stale, (mtime_5d, mtime_5d))
+    (arch_stale / 'runs.jsonl').write_text(
+        json.dumps({'date': (NOW_14 - timedelta(days=3)).date().isoformat(), 'status': 'ok', 'points_count': 2}) + '\n',
+        encoding='utf-8',
+    )
+    h_stale = compute_zero_output_health(arch_stale, now=NOW_14)
+    assert h_stale['status'] == 'alert'
+    assert h_stale['zero_output_3d_alert'] is True
+    assert h_stale['zero_output_streak_days'] == 3
+
+
+# ---------------------------------------------------------------------------
+# 16. R1 N4 regression: --manual-sample-dir defaults log inside sample dir (never prod log)
+# ---------------------------------------------------------------------------
+
+def test_16_n4_manual_sample_dir_defaults_log_inside_sample_dir_never_prod(tmp_path, monkeypatch, capsys):
+    import rebang.longform_points.__main__ as cli_mod
+
+    site_data = tmp_path / 'site-n4' / 'data'
+    item = _make_long_news('cna-world:n4-cli-1')
+    _write_site_data_fixture(site_data, [item])
+    fake_prod_log = tmp_path / 'prod-logs' / 'longform-points.jsonl'
+    monkeypatch.setattr(cli_mod, 'DEFAULT_LOG_PATH', fake_prod_log)
+
+    sample_dir = tmp_path / 'manual-sample-n4'
+    rc = cli_mod.main([
+        '--site-data', str(site_data),
+        '--archive-dir', str(tmp_path / 'prod-arch-unused'),
+        '--logs-dir', str(tmp_path / 'empty-logs'),
+        '--gateway-env-file', str(tmp_path / 'missing-gw.env'),
+        '--manual-sample-dir', str(sample_dir),
+        '--now', NOW_14.isoformat(),
+    ])
+    assert rc == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out['mode'] == 'manual_sample'
+    assert out['reason'] == 'gateway_not_configured'
+    assert not fake_prod_log.exists(), 'manual-sample-dir must NEVER write production log'
+    sample_log = sample_dir / 'longform-points.jsonl'
+    assert sample_log.is_file(), 'expected default log inside manual-sample-dir'
+    records = [json.loads(line) for line in sample_log.read_text(encoding='utf-8').splitlines() if line.strip()]
+    assert len(records) == 1
+    assert records[0]['mode'] == 'manual_sample'
+    assert not (sample_dir / ENABLED_FILENAME).exists()
+
+    # Explicit --log still overrides even with --manual-sample-dir
+    sample_dir_2 = tmp_path / 'manual-sample-n4-explicit'
+    explicit_log = tmp_path / 'custom-manual.jsonl'
+    rc2 = cli_mod.main([
+        '--site-data', str(site_data),
+        '--archive-dir', str(tmp_path / 'prod-arch-unused'),
+        '--logs-dir', str(tmp_path / 'empty-logs'),
+        '--gateway-env-file', str(tmp_path / 'missing-gw.env'),
+        '--manual-sample-dir', str(sample_dir_2),
+        '--log', str(explicit_log),
+        '--now', NOW_14.isoformat(),
+    ])
+    assert rc2 == 0
+    _ = capsys.readouterr()
+    assert explicit_log.is_file()
+    assert not (sample_dir_2 / 'longform-points.jsonl').exists()
+    assert not fake_prod_log.exists()
+
+    # Subprocess CLI verification: production var/rebang/logs/longform-points.jsonl stays untouched
+    prod_repo_log = ROOT / 'var' / 'rebang' / 'logs' / 'longform-points.jsonl'
+    existed_before = prod_repo_log.exists()
+    mtime_before = prod_repo_log.stat().st_mtime_ns if existed_before else None
+    sub_sample = tmp_path / 'manual-sample-n4-sub'
+    proc = subprocess.run(
+        [
+            sys.executable, '-m', 'rebang.longform_points',
+            '--site-data', str(site_data),
+            '--archive-dir', str(tmp_path / 'prod-arch-unused'),
+            '--logs-dir', str(tmp_path / 'empty-logs'),
+            '--gateway-env-file', str(tmp_path / 'missing-gw.env'),
+            '--manual-sample-dir', str(sub_sample),
+            '--now', NOW_14.isoformat(),
+        ],
+        cwd=ROOT,
+        env=dict(os.environ, PYTHONPATH=str(ROOT)),
+        capture_output=True,
+        text=True,
+        timeout=15,
+    )
+    assert proc.returncode == 0, proc.stderr
+    assert (sub_sample / 'longform-points.jsonl').is_file()
+    assert prod_repo_log.exists() == existed_before
+    if existed_before:
+        assert prod_repo_log.stat().st_mtime_ns == mtime_before
+
+
+
