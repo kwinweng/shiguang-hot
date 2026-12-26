@@ -5273,7 +5273,7 @@
     if (currentView() === 'hot') renderHot();
     mounted.brief?.refresh?.(true);
     loadGuideBrief(true);
-    if (qwDesktopTab === 'five' || mobileFiveMinExpanded) ensureFiveMinIndex(true);
+    if (currentView() === 'brief' && mounted.brief?.getSubTab?.() === 'five') ensureFiveMinIndex(true);
     // 按频道名（slug）而不是下标恢复位置；旧的 world（环球）并入时事
     const idx = channels().findIndex(c => c.slug === (idxSlug === 'world' ? 'current' : idxSlug));
     if (idx > 0 || (idx === 0 && idxSlug === 'world')) jumpChannel(idx, 0, {keepGroup});
