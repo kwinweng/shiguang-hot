@@ -1,6 +1,27 @@
 {
   "hours": [
     {
+      "hour": "2026-12-26 08:00",
+      "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-26",
+          "hot": false,
+          "hour": "2026-12-26 08:00",
+          "id": "cedb3114d15fd84463bf",
+          "image": "",
+          "link": "https://t.me/OneMillion_AI/6949",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "12 月 26 日，马斯克在 X 发文表示，xAI 决定为 Grok 4.8 采用 1.8 万亿参数循环模型，因其表现远优于 1.7 万亿参数非循环模型。目前 1.8 万亿参数模型已进入强化学习（RL）阶段，预计圣诞节后不久发布至少一个测试版。\n\n此外，xAI 已启动 3.6 万亿参数循环模型训练，预计约 20 天完成。马斯克透露，该模型采用 k=2 循环架构，训练数据量进一步增加，基于约 22 万张 GB300 GPU，训练 Token 规模约为 130 万亿。\n\n马斯克还表示，xAI 自主研发的 C/C++训练技术栈显著提升了训练效率。相比之下，旧版 JAX 技术栈受限于约 4.5 万张 GPU 的扩展能力，完成同等训练预计需要超过 6 个月。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "text": "12 月 26 日，马斯克在 X 发文表示，xAI 决定为 Grok 4.8 采用 1.8 万亿参数循环模型，因其表现远优于 1.7 万亿参数非循环模型。目前 1.8 万亿参数模型已进入强化学习（RL）阶段，预计圣诞节后不久发布至少一个测试版。\n\n此外，xAI 已启动 3.6 万亿参数循环模型训练，预计约 20 天完成。马斯克透露，该模型采用 k=2 循环架构，训练数据量进一步增加，基于约 22 万张 GB300 GPU，训练 Token 规模约为 130 万亿。\n\n马斯克还表示，xAI 自主研发的 C/C++训练技术栈显著提升了训练效率。相比之下，旧版 JAX 技术栈受限于约 4.5 万张 GPU 的扩展能力，完成同等训练预计需要超过 6 个月。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-26T08:45:38+08:00",
+          "title": "马斯克：Grok 4.8将采用1.8万亿参数循环模型，3.6万亿参数模型预计20天完成训练",
+          "type": "telegram"
+        }
+      ]
+    },
+    {
       "hour": "2026-12-26 07:00",
       "messages": [
         {
@@ -21651,7 +21672,7 @@
           "hot": false,
           "hour": "2026-12-12 09:00",
           "id": "c384f98b7e0c19a963b3",
-          "image": "media/OneMillion_AI/6566_1.webp",
+          "image": "",
           "link": "https://t.me/OneMillion_AI/6566",
           "source": "OneMillion_AI",
           "source_name": "动察Beating AI News",
@@ -21672,7 +21693,7 @@
           "hot": false,
           "hour": "2026-12-12 08:00",
           "id": "912a8818a3dac50d3b59",
-          "image": "media/OneMillion_AI/6565_1.webp",
+          "image": "",
           "link": "https://t.me/OneMillion_AI/6565",
           "source": "OneMillion_AI",
           "source_name": "动察Beating AI News",
@@ -21704,7 +21725,7 @@
           "hot": false,
           "hour": "2026-12-12 08:00",
           "id": "db8415f7898fd3bb5283",
-          "image": "media/OneMillion_AI/6563_1.webp",
+          "image": "",
           "link": "https://t.me/OneMillion_AI/6563",
           "source": "OneMillion_AI",
           "source_name": "动察Beating AI News",
@@ -45805,7 +45826,7 @@
         {
           "category": "科技",
           "day": "2026-11-26",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-26 12:00",
           "id": "54cc5c0debf7fdce5cd0",
           "image": "",
@@ -46066,7 +46087,7 @@
         {
           "category": "科技",
           "day": "2026-11-26",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-26 11:00",
           "id": "e33fc2667f80ba366ca2",
           "image": "",
@@ -46316,7 +46337,7 @@
         {
           "category": "国际",
           "day": "2026-11-26",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-26 09:00",
           "id": "a364f15cb1d3152ef10c",
           "image": "",
@@ -46353,7 +46374,7 @@
         {
           "category": "科技",
           "day": "2026-11-26",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-26 08:00",
           "id": "6c102301fa043936bbef",
           "image": "",
@@ -46369,7 +46390,7 @@
         {
           "category": "科技",
           "day": "2026-11-26",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-26 08:00",
           "id": "c1b2fb65d2d965fcc03b",
           "image": "",
@@ -46385,7 +46406,7 @@
         {
           "category": "科技",
           "day": "2026-11-26",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-26 08:00",
           "id": "da30a261b2a7279c99c7",
           "image": "",
@@ -115112,6 +115133,22 @@
   ],
   "messages": [
     {
+      "category": "其他",
+      "day": "2026-12-26",
+      "hot": false,
+      "hour": "2026-12-26 08:00",
+      "id": "cedb3114d15fd84463bf",
+      "image": "",
+      "link": "https://t.me/OneMillion_AI/6949",
+      "source": "OneMillion_AI",
+      "source_name": "动察Beating AI News",
+      "summary": "12 月 26 日，马斯克在 X 发文表示，xAI 决定为 Grok 4.8 采用 1.8 万亿参数循环模型，因其表现远优于 1.7 万亿参数非循环模型。目前 1.8 万亿参数模型已进入强化学习（RL）阶段，预计圣诞节后不久发布至少一个测试版。\n\n此外，xAI 已启动 3.6 万亿参数循环模型训练，预计约 20 天完成。马斯克透露，该模型采用 k=2 循环架构，训练数据量进一步增加，基于约 22 万张 GB300 GPU，训练 Token 规模约为 130 万亿。\n\n马斯克还表示，xAI 自主研发的 C/C++训练技术栈显著提升了训练效率。相比之下，旧版 JAX 技术栈受限于约 4.5 万张 GPU 的扩展能力，完成同等训练预计需要超过 6 个月。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+      "text": "12 月 26 日，马斯克在 X 发文表示，xAI 决定为 Grok 4.8 采用 1.8 万亿参数循环模型，因其表现远优于 1.7 万亿参数非循环模型。目前 1.8 万亿参数模型已进入强化学习（RL）阶段，预计圣诞节后不久发布至少一个测试版。\n\n此外，xAI 已启动 3.6 万亿参数循环模型训练，预计约 20 天完成。马斯克透露，该模型采用 k=2 循环架构，训练数据量进一步增加，基于约 22 万张 GB300 GPU，训练 Token 规模约为 130 万亿。\n\n马斯克还表示，xAI 自主研发的 C/C++训练技术栈显著提升了训练效率。相比之下，旧版 JAX 技术栈受限于约 4.5 万张 GPU 的扩展能力，完成同等训练预计需要超过 6 个月。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+      "time": "2026-12-26T08:45:38+08:00",
+      "title": "马斯克：Grok 4.8将采用1.8万亿参数循环模型，3.6万亿参数模型预计20天完成训练",
+      "type": "telegram"
+    },
+    {
       "category": "科技",
       "day": "2026-12-26",
       "hot": false,
@@ -135469,7 +135506,7 @@
       "hot": false,
       "hour": "2026-12-12 09:00",
       "id": "c384f98b7e0c19a963b3",
-      "image": "media/OneMillion_AI/6566_1.webp",
+      "image": "",
       "link": "https://t.me/OneMillion_AI/6566",
       "source": "OneMillion_AI",
       "source_name": "动察Beating AI News",
@@ -135485,7 +135522,7 @@
       "hot": false,
       "hour": "2026-12-12 08:00",
       "id": "912a8818a3dac50d3b59",
-      "image": "media/OneMillion_AI/6565_1.webp",
+      "image": "",
       "link": "https://t.me/OneMillion_AI/6565",
       "source": "OneMillion_AI",
       "source_name": "动察Beating AI News",
@@ -135517,7 +135554,7 @@
       "hot": false,
       "hour": "2026-12-12 08:00",
       "id": "db8415f7898fd3bb5283",
-      "image": "media/OneMillion_AI/6563_1.webp",
+      "image": "",
       "link": "https://t.me/OneMillion_AI/6563",
       "source": "OneMillion_AI",
       "source_name": "动察Beating AI News",
@@ -158138,7 +158175,7 @@
     {
       "category": "科技",
       "day": "2026-11-26",
-      "hot": false,
+      "hot": true,
       "hour": "2026-11-26 12:00",
       "id": "54cc5c0debf7fdce5cd0",
       "image": "",
@@ -158394,7 +158431,7 @@
     {
       "category": "科技",
       "day": "2026-11-26",
-      "hot": false,
+      "hot": true,
       "hour": "2026-11-26 11:00",
       "id": "e33fc2667f80ba366ca2",
       "image": "",
@@ -158634,7 +158671,7 @@
     {
       "category": "国际",
       "day": "2026-11-26",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-26 09:00",
       "id": "a364f15cb1d3152ef10c",
       "image": "",
@@ -158666,7 +158703,7 @@
     {
       "category": "科技",
       "day": "2026-11-26",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-26 08:00",
       "id": "6c102301fa043936bbef",
       "image": "",
@@ -158682,7 +158719,7 @@
     {
       "category": "科技",
       "day": "2026-11-26",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-26 08:00",
       "id": "c1b2fb65d2d965fcc03b",
       "image": "",
@@ -158698,7 +158735,7 @@
     {
       "category": "科技",
       "day": "2026-11-26",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-26 08:00",
       "id": "da30a261b2a7279c99c7",
       "image": "",
@@ -222457,5 +222494,5 @@
     }
   ],
   "sample": false,
-  "updated": "2026-12-26T08:05:16.214064+08:00"
+  "updated": "2026-12-26T09:05:17.160149+08:00"
 }
