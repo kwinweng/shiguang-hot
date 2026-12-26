@@ -1173,3 +1173,238 @@ def test_10_cli_entrypoint_exits_0_disabled_and_dry_run_sample(tmp_path):
     assert payload['status'] == 'dry_run'
     assert payload['candidates_preview'][0]['item_id'] == 'cna-world:cli-1'
 
+
+# ---------------------------------------------------------------------------
+# 11. R1 B1 regression: Chinese numerals, unit swaps, Unicode minus, digit gluing & builder re-verify
+# ---------------------------------------------------------------------------
+
+def test_11_b1_chinese_numerals_units_unicode_minus_digit_gluing_and_builder_reverify(tmp_path, monkeypatch):
+    slots = [
+        '这是一段用于验证中文数量词、单位绑定、负号与相邻数字边界的原文段落：公司本季营收 15 亿元，裁员 200 人，共设 10 20 两组测试，数据中心算力密度提高 45%。',
+        '另一段原文用于验证正例：某企业表示效率提升三百倍，市场份额达到九成，营收规模达 15亿元。',
+    ]
+    allowed = frozenset({0, 1})
+    q0 = '公司本季营收 15 亿元，裁员 200 人'
+    q1 = '某企业表示效率提升三百倍，市场份额达到九成'
+
+    # 5 bypass classes MUST all be rejected
+    bypass_cases = [
+        ('cjk_mult_frac', {'slot_idx': 0, 'quote': q0, 'point': '公司新架构吞吐量暴涨三百倍，单次成本下降九成。'}),
+        ('cjk_two_wan', {'slot_idx': 0, 'quote': q0, 'point': '公司宣布全球裁员两万人，引发市场关注。'}),
+        ('cjk_two_qian', {'slot_idx': 0, 'quote': q0, 'point': '该公司计划在年内裁员两千人以压缩成本。'}),
+        ('unit_swap_yi_to_wan', {'slot_idx': 0, 'quote': q0, 'point': '公司本季营收达到 15万元，低于行业预期。'}),
+        ('unit_drop_yi', {'slot_idx': 0, 'quote': q0, 'point': '公司本季营收达到 15 元，规模出现异常。'}),
+        ('unicode_minus_u2212', {'slot_idx': 0, 'quote': q0, 'point': '数据中心算力密度同比变动 \u221245%，显著回落。'}),
+        ('unicode_minus_fullwidth', {'slot_idx': 0, 'quote': q0, 'point': '数据中心算力密度同比变动 \uff0d45%，显著回落。'}),
+        ('unicode_minus_endash', {'slot_idx': 0, 'quote': q0, 'point': '数据中心算力密度同比变动 \u201345%，显著回落。'}),
+        ('adjacent_digit_glue', {'slot_idx': 0, 'quote': q0, 'point': '本次实验一共部署了 1020台 服务器参与测试。'}),
+    ]
+    for label, cand in bypass_cases:
+        cleaned, reason = verify_point(cand, slots, allowed)
+        assert cleaned is None, f'B1 bypass {label} must be rejected, got {cleaned!r}'
+        assert reason == 'point_ungrounded_token', (label, reason)
+
+    # Positive anti-false-positive cases: common non-quantity words & verbatim 15亿元 / 三百倍 / 九成 MUST pass
+    positive_cases = [
+        ('common_words_and_15yi', {
+            'slot_idx': 0,
+            'quote': q0,
+            'point': '这是一家进一步统一第一批一个重点项目的企业，本季营收 15亿元。',
+        }),
+        ('verbatim_cjk_numerals', {
+            'slot_idx': 1,
+            'quote': q1,
+            'point': '该企业效率提升三百倍，份额达九成，营收为 15亿元。',
+        }),
+    ]
+    for label, cand in positive_cases:
+        cleaned, reason = verify_point(cand, slots, allowed)
+        assert cleaned is not None, f'B1 positive {label} must be accepted, rejected with {reason!r}'
+
+    # Builder re-verification MUST drop archived records containing fabricated Chinese numerals even with matching hash
+    monkeypatch.setattr(site_builder, '_run_archive', lambda items, out, report, **kw: report.update(archive='test-skip'))
+    in_dir = tmp_path / 'in'
+    in_dir.mkdir()
+    cjk_fab_item = _make_long_news('cna-world:b1-builder', source_id='cna-world', channel='current')
+    (in_dir / 'ingest.json').write_text(
+        json.dumps(envelope([cjk_fab_item]), ensure_ascii=False),
+        encoding='utf-8',
+    )
+    lp_archive = tmp_path / 'lp-b1'
+    item_slots = extract_slots(cjk_fab_item['blocks'])
+    item_allowed = sorted(allowed_slot_indices(cjk_fab_item['blocks'], title=cjk_fab_item['title']))
+    save_archive_record(
+        lp_archive,
+        item_id=cjk_fab_item['id'],
+        content_hash=compute_content_hash(cjk_fab_item),
+        points=[
+            {
+                'slot_idx': item_allowed[0],
+                'quote': item_slots[item_allowed[0]][1:21],
+                'point': 'OpenAI 新架构吞吐量暴涨三百倍，单次成本下降九成。',
+                'ai_summary': True,
+            },
+            {
+                'slot_idx': item_allowed[1],
+                'quote': item_slots[item_allowed[1]][4:24],
+                'point': 'NVIDIA 宣布裁员两万人，算力密度变动 \u221245%。',
+                'ai_summary': True,
+            },
+        ],
+        now=NOW_14,
+    )
+    out_site = tmp_path / 'site-b1'
+    report = site_builder.build(
+        out_site,
+        in_dir,
+        now=NOW_14,
+        hot_archive_dir=tmp_path / 'hot-b1',
+        brief_archive_dir=tmp_path / 'brief-b1',
+        longform_points_archive_dir=lp_archive,
+    )
+    assert report['longform_points']['published'] == 0
+    assert report['longform_points']['dropped_invalid'] == 1
+    lp_json = json.loads((out_site / 'data' / 'longform-points.json').read_text(encoding='utf-8'))
+    meta_json = json.loads((out_site / 'data' / 'meta.json').read_text(encoding='utf-8'))
+    assert lp_json['items'] == {}
+    assert meta_json['longform_point_ids'] == []
+
+
+# ---------------------------------------------------------------------------
+# 12. R1 N1 regression: worker SIGALRM self-terminates when parent receives SIGTERM
+# ---------------------------------------------------------------------------
+
+def test_12_n1_worker_self_terminates_via_sigalrm_after_parent_sigterm(tmp_path):
+    site_data = tmp_path / 'site' / 'data'
+    archive_dir = tmp_path / 'archive-n1'
+    archive_dir.mkdir(parents=True)
+    (archive_dir / ENABLED_FILENAME).write_text('on\n', encoding='utf-8')
+    item = _make_long_news('cna-world:n1-orphan')
+    _write_site_data_fixture(site_data, [item])
+
+    connected = threading.Event()
+    disconnected = threading.Event()
+    stop_server = threading.Event()
+
+    class TrickleHandler(BaseHTTPRequestHandler):
+        def do_POST(self):  # noqa: N802
+            length = int(self.headers.get('Content-Length', '0') or 0)
+            _ = self.rfile.read(length)
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.end_headers()
+            connected.set()
+            try:
+                for _ in range(200):
+                    if stop_server.is_set():
+                        break
+                    self.wfile.write(b' ')
+                    self.wfile.flush()
+                    time.sleep(0.1)
+            except OSError:
+                disconnected.set()
+
+        def log_message(self, format, *args):  # noqa: A002
+            return
+
+    server = ThreadingHTTPServer(('127.0.0.1', 0), TrickleHandler)
+    port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+
+    parent_code = f'''
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from rebang.longform_points import run_longform_points
+
+run_longform_points(
+    site_data_dir=Path({str(site_data)!r}),
+    archive_dir=Path({str(archive_dir)!r}),
+    preflight_log_paths=[],
+    env={{
+        'REBANG_AI_GATEWAY_URL': 'http://127.0.0.1:{port}',
+        'REBANG_AI_GATEWAY_TOKEN': 'test-token-n1',
+    }},
+    now=datetime(2026, 12, 26, 14, 5, 0, tzinfo=timezone(timedelta(hours=8))),
+    wall_timeout=2.0,
+    allow_loopback=True,
+)
+'''
+    parent = subprocess.Popen(
+        [sys.executable, '-c', parent_code],
+        cwd=ROOT,
+        env=dict(os.environ, PYTHONPATH=str(ROOT)),
+    )
+    try:
+        assert connected.wait(timeout=10.0), 'worker did not connect to loopback server'
+        # Terminate parent externally with SIGTERM -> orphaned worker MUST self-exit via SIGALRM (~2s)
+        t_kill = time.monotonic()
+        parent.terminate()
+        parent.wait(timeout=5.0)
+        assert disconnected.wait(timeout=5.0), 'orphaned worker failed to self-terminate via SIGALRM'
+        elapsed = time.monotonic() - t_kill
+        assert elapsed < 4.5, f'worker lingered {elapsed:.2f}s after parent SIGTERM'
+    finally:
+        stop_server.set()
+        if parent.poll() is None:
+            parent.kill()
+            parent.wait(timeout=5.0)
+        server.shutdown()
+        server.server_close()
+
+
+# ---------------------------------------------------------------------------
+# 13. R1 N2 regression: unhashable ledger entry status (`[]`) fails closed cleanly with exit 0
+# ---------------------------------------------------------------------------
+
+def test_13_n2_unhashable_ledger_status_converts_to_ledger_corrupted_and_exits_0(tmp_path):
+    site_data = tmp_path / 'site' / 'data'
+    item = _make_long_news('cna-world:n2-1')
+    _write_site_data_fixture(site_data, [item])
+
+    archive_dir = tmp_path / 'archive-n2'
+    archive_dir.mkdir(parents=True)
+    (archive_dir / ENABLED_FILENAME).write_text('on\n', encoding='utf-8')
+    bad_ledger = {
+        'schema': 'rebang.longform-points-ledger/1',
+        'entries': [{
+            'run_id': 'r1',
+            'date': '2026-12-26',
+            'hour': 14,
+            'item_id': 'cna-world:n2-1',
+            'source_key': 'news:cna-world',
+            'status': [],  # unhashable list must NOT raise TypeError!
+            'estimated_tokens': 3000,
+            'total_tokens': 3000,
+        }],
+    }
+    ledger_path = archive_dir / LEDGER_FILENAME
+    raw_bytes = json.dumps(bad_ledger).encode('utf-8')
+    ledger_path.write_bytes(raw_bytes)
+
+    log_path = tmp_path / 'n2-runs.jsonl'
+    proc = subprocess.run(
+        [
+            sys.executable, '-m', 'rebang.longform_points',
+            '--site-data', str(site_data),
+            '--archive-dir', str(archive_dir),
+            '--log', str(log_path),
+            '--logs-dir', str(tmp_path / 'no-logs'),
+            '--now', NOW_14.isoformat(),
+        ],
+        cwd=ROOT,
+        env=dict(os.environ, PYTHONPATH=str(ROOT)),
+        capture_output=True,
+        text=True,
+        timeout=15,
+    )
+    assert proc.returncode == 0, proc.stderr
+    res = json.loads(proc.stdout)
+    assert res['status'] == 'error'
+    assert res['reason'] == 'ledger_corrupted:ledger_entry_invalid_fields'
+    assert ledger_path.read_bytes() == raw_bytes
+    logged = [json.loads(line) for line in log_path.read_text(encoding='utf-8').splitlines() if line.strip()]
+    assert len(logged) == 1
+    assert logged[0]['reason'] == 'ledger_corrupted:ledger_entry_invalid_fields'
+
+

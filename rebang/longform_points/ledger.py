@@ -131,7 +131,7 @@ def _validate_ledger_entry(entry: Any) -> dict[str, Any]:
         or not isinstance(date_str, str) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}', date_str)
         or not isinstance(item_id, str) or not item_id
         or not isinstance(source_key, str) or not source_key
-        or status not in _ALLOWED_ENTRY_STATUSES
+        or not isinstance(status, str) or status not in _ALLOWED_ENTRY_STATUSES
         or type(estimated_tokens) is not int or estimated_tokens < 0
         or type(total_tokens) is not int or total_tokens < 0
     ):

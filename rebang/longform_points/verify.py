@@ -63,7 +63,10 @@ _FORBIDDEN_HTML_RE = re.compile(
     re.IGNORECASE,
 )
 
-# Grounding extractors for numbers, percentages, dates, and Latin proper nouns (length >= 2).
+# Grounding extractors for numbers, magnitude units, Unicode minus signs, Chinese numerals, dates, and Latin proper nouns.
+_MINUS_SIGN_CHARS = '-\u2212\uff0d\u2013\u2014\u2012\ufe63'
+_CJK_NUM_CHAR = '零〇一二两三四五六七八九十百千万亿'
+_BETWEEN_DIGITS_WS_RE = re.compile(r'(?<=\d)[\s\u0085]+(?=\d)')
 _DATE_RE = re.compile(
     r'\d{4}[-/.]\d{1,2}(?:[-/.]\d{1,2})?'
     r'|\d{4}年\d{1,2}月(?:\d{1,2}[日号])?'
@@ -74,9 +77,27 @@ _DATE_RE = re.compile(
 )
 _PERCENT_ARABIC_RE = re.compile(r'\d+(?:,\d{3})*(?:\.\d+)?[%％]')
 _PERCENT_CJK_RE = re.compile(r'百分之[零一二三四五六七八九十百千万两〇点.]+')
-_SIGNED_NUM_RE = re.compile(r'(?<![0-9A-Za-z])-\d+(?:,\d{3})*(?:\.\d+)*[%％]?')
-_NUMBER_RE = re.compile(r'\d+(?:,\d{3})*(?:\.\d+)*')
+_SIGNED_NUM_RE = re.compile(
+    rf'(?<![0-9A-Za-z])[{_MINUS_SIGN_CHARS}](\d+(?:,\d{{3}})*(?:\.\d+)*(?:个百分点|百分点|万亿|千亿|百亿|十亿|千万|百万|十万|亿|万|千|百|倍|成|[%％])?)'
+)
+_ARABIC_NUM_UNIT_RE = re.compile(
+    r'(\d+(?:,\d{3})*(?:\.\d+)*)(个百分点|百分点|万亿|千亿|百亿|十亿|千万|百万|十万|亿|万|千|百|倍|成|[%％])?'
+)
+_CJK_QUANTITY_RE = re.compile(
+    rf'[{_CJK_NUM_CHAR}]{{2,}}(?:点[零〇一二两三四五六七八九]+)?[倍成]?'
+    rf'|[零〇一二两三四五六七八九十]点[零〇一二两三四五六七八九]+[十百千万亿倍成]*'
+    rf'|[零〇一二两三四五六七八九十][倍成]'
+    rf'|数[十百千万亿]+[倍成]?'
+)
 _LATIN_TOKEN_RE = re.compile(r'[A-Za-z0-9]*[A-Za-z][A-Za-z0-9_.+#-]*')
+
+
+def _compact_for_grounding(text: str) -> str:
+    """Strip whitespace for token grounding without gluing adjacent digits (e.g. '10 20' stays '10 20')."""
+    if not isinstance(text, str):
+        return ''
+    marked = _BETWEEN_DIGITS_WS_RE.sub('\x00', text)
+    return _COUNT_SPACE_RE.sub('', marked).replace('\x00', ' ')
 
 
 def strip_ws(text: str) -> str:
@@ -217,9 +238,9 @@ def _extract_latin_terms(text: str) -> list[str]:
 
 
 def _token_grounded_in_slot(point: str, slot_text: str) -> bool:
-    """Verify every number, percentage, date, and Latin proper noun (len>=2) in `point` appears in `slot_text`."""
-    point_compact = strip_ws(point)
-    slot_compact = strip_ws(slot_text)
+    """Verify every number/unit, Chinese numeral, percentage, date, and Latin proper noun (len>=2) appears in `slot_text`."""
+    point_compact = _compact_for_grounding(point)
+    slot_compact = _compact_for_grounding(slot_text)
 
     # 1. Dates
     for match in _DATE_RE.finditer(point_compact):
@@ -238,20 +259,37 @@ def _token_grounded_in_slot(point: str, slot_text: str) -> bool:
         if match.group(0) not in slot_compact:
             return False
 
-    # 3. Signed negative numbers (prevent polarity inversion like +15% -> -15%)
+    # 3. Signed negative numbers including Unicode minus/dash variants (prevent +45% -> −45% bypass)
     for match in _SIGNED_NUM_RE.finditer(point_compact):
-        tok = match.group(0)
-        suffix = r'(?![0-9])(?!\.\d)(?!,\d)' if tok[-1].isdigit() else ''
-        if not re.search(rf'(?<![0-9A-Za-z]){re.escape(tok)}{suffix}', slot_compact):
+        num_and_unit = match.group(1)
+        suffix = r'(?![0-9])(?!\.\d)(?!,\d)' if num_and_unit[-1].isdigit() else ''
+        if not re.search(rf'(?<![0-9A-Za-z])[{_MINUS_SIGN_CHARS}]{re.escape(num_and_unit)}{suffix}', slot_compact):
             return False
 
-    # 4. All Arabic numbers with strict numeric boundaries
-    for match in _NUMBER_RE.finditer(point_compact):
-        tok = match.group(0)
-        if not re.search(rf'(?<![0-9])(?<!\d\.)(?<!\d,){re.escape(tok)}(?![0-9])(?!\.\d)(?!,\d)', slot_compact):
+    # 4. All Arabic numbers bound tightly with their magnitude unit (blocks 15亿->15万 & 10 20->1020)
+    for match in _ARABIC_NUM_UNIT_RE.finditer(point_compact):
+        num = match.group(1)
+        unit = match.group(2) or ''
+        if unit:
+            unit_tail = r'(?![十百千万亿])' if unit[-1] in '十百千万' else ''
+            pattern = rf'(?<![0-9])(?<!\d\.)(?<!\d,){re.escape(num + unit)}{unit_tail}'
+        else:
+            pattern = (
+                rf'(?<![0-9])(?<!\d\.)(?<!\d,){re.escape(num)}'
+                r'(?![0-9])(?!\.\d)(?!,\d)(?![万亿千百倍成%％]|个?百分点)'
+            )
+        if not re.search(pattern, slot_compact):
             return False
 
-    # 5. All Latin proper nouns / identifiers (length >= 2) with ASCII alphanumeric boundaries
+    # 5. Chinese numerals & quantifiers (e.g. 三百倍, 九成, 两万, 两千; allows common words 一家/一个/第一/进一步/统一)
+    for match in _CJK_QUANTITY_RE.finditer(point_compact):
+        tok = match.group(0)
+        lead_guard = '' if tok.startswith('数') else rf'(?<![{_CJK_NUM_CHAR}])'
+        tail_guard = '' if tok[-1] in '倍成' else rf'(?![{_CJK_NUM_CHAR}倍成])'
+        if not re.search(rf'{lead_guard}{re.escape(tok)}{tail_guard}', slot_compact):
+            return False
+
+    # 6. All Latin proper nouns / identifiers (length >= 2) with ASCII alphanumeric boundaries
     for term in _extract_latin_terms(point):
         if not re.search(rf'(?<![A-Za-z0-9]){re.escape(term)}(?![A-Za-z0-9])', slot_text, re.IGNORECASE):
             return False

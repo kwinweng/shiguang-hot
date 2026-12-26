@@ -249,6 +249,7 @@ def call_gateway_with_wall_timeout(
         'model': MODEL,
         'allow_loopback': config.is_loopback,
         'socket_timeout': socket_timeout,
+        'wall_timeout': bounded_wall,
         'body': {
             'model': MODEL,
             'messages': [

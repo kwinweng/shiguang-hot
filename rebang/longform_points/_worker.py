@@ -8,6 +8,9 @@ are terminated cleanly without blocking `:05` publishing.
 from __future__ import annotations
 
 import json
+import math
+import os
+import signal
 import sys
 import urllib.error
 import urllib.request
@@ -28,6 +31,26 @@ from rebang.ai_gateway import (
     validate_gateway_model,
     validate_gateway_url,
 )
+
+
+MAX_WORKER_WALL_SECONDS = 30
+
+
+def _on_wall_alarm(_signum: int, _frame: Any) -> None:
+    os._exit(124)
+
+
+def _arm_wall_alarm(seconds: Any) -> int:
+    """Arm SIGALRM self-termination so the worker never lingers as an orphan if parent dies (N1)."""
+    try:
+        secs = int(math.ceil(float(seconds)))
+    except (TypeError, ValueError):
+        secs = MAX_WORKER_WALL_SECONDS
+    bounded = max(1, min(MAX_WORKER_WALL_SECONDS, secs))
+    if hasattr(signal, 'SIGALRM') and hasattr(signal, 'alarm'):
+        signal.signal(signal.SIGALRM, _on_wall_alarm)
+        signal.alarm(bounded)
+    return bounded
 
 
 def _emit(payload: dict[str, Any]) -> int:
@@ -135,6 +158,7 @@ def execute_single_request(spec: dict[str, Any]) -> dict[str, Any]:
 
 
 def main() -> int:
+    _arm_wall_alarm(MAX_WORKER_WALL_SECONDS)
     try:
         raw_in = sys.stdin.read()
         spec = json.loads(raw_in)
@@ -142,6 +166,8 @@ def main() -> int:
             return _emit({'ok': False, 'reason': 'invalid_worker_input', 'http_status': None, 'error_code': None, 'usage': {}})
     except Exception:  # noqa: BLE001
         return _emit({'ok': False, 'reason': 'invalid_worker_input', 'http_status': None, 'error_code': None, 'usage': {}})
+    if 'wall_timeout' in spec:
+        _arm_wall_alarm(spec.get('wall_timeout'))
     return _emit(execute_single_request(spec))
 
 
