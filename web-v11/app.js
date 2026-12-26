@@ -266,8 +266,7 @@
   const articleStack = [];        // v4 L3：点进「另一侧同样提到」压栈原文章 ID 与滚动位，逐级精准恢复
   let pendingStackPop = null;
   let artFromRound = false;
-  let roundDoc = null, roundLoading = false, mobileRoundExpanded = false;
-  let qwDesktopTab = 'round', mobileFiveMinExpanded = false;
+  let roundDoc = null, roundLoading = false;
   let qwBudgetLoaded = false, qwBudget = 5, qwBatch = 0;
   let qwPack = null, qwPackVersion = null, qwLoading = false, qwLoadFailed = false, qwFallbackEntries = null;
   let crossMentionsDoc = null, crossMentionsReq = null;
@@ -283,9 +282,9 @@
   const ctx = {
     dataBase: DATA,
     get now() { return new Date(); },
-    openItem: (it, {fromSearch = false, searchNav = null, list = undefined, briefCard, silentMissing = false, detailed = false} = {}) => {
+    openItem: (it, {fromSearch = false, searchNav = null, list = undefined, briefCard, silentMissing = false, detailed = false, fromRound = false, fromFiveMin = false} = {}) => {
       const fallbackList = pendingList; pendingList = null;
-      return openItem(it, {list: fromSearch ? null : (list !== undefined ? list : fallbackList), briefCard, fromSearch, searchNav, silentMissing, detailed});
+      return openItem(it, {list: fromSearch ? null : (list !== undefined ? list : fallbackList), briefCard, fromSearch, searchNav, silentMissing, detailed, fromRound, fromFiveMin});
     },
     cancelSearchOpen: () => {
       if (searchOpenSeq !== openSeq) return;
@@ -314,6 +313,17 @@
     localItem: (id) => items.get(id) || null,
     bloggerProfile: (ref) => lookupBloggerProfile(ref),
     loadBloggers: () => ensureBloggers(),
+    getRoundDoc: () => roundDoc,
+    isValidRoundDoc: (doc) => Boolean(window.RebangRoundGuide && window.RebangRoundGuide.isValidRound(doc, meta)),
+    getRoundReadSet: () => {
+      const RG = window.RebangRoundGuide;
+      return RG && RG.isValidRound(roundDoc, meta) ? RG.loadRoundReadSet(RG.versionKeyOf(roundDoc)) : new Set();
+    },
+    fmtItemWhen: (item) => (L.fmtItemWhen ? L.fmtItemWhen(item, ctx.now) : L.fmtWhen(item?.published_at, ctx.now)),
+    getFiveMinState: () => currentFiveMinRenderState(),
+    ensureFiveMinIndex: (force = false) => ensureFiveMinIndex(force),
+    handleFiveMinAction: (ev, opts) => handleFiveMinAction(ev, opts),
+    goToView: (targetView) => { showView(targetView === 'blogger' ? 'blogger' : 'channels'); },
     getIdIndex: () => {
       const req = (idIndex ||= getJSON('id-index.json', false, FIND_TIMEOUT, false));
       return req.catch((err) => {
@@ -1016,7 +1026,7 @@
       roundLoading = false;
       if (epoch === dataEpoch) {
         renderReaderGuide();
-        syncSwissBriefCard();
+        syncBriefSubViews();
       }
     }
   }
@@ -1185,7 +1195,7 @@
     } finally {
       guideBriefLoading = false;
       renderReaderGuide();
-      syncSwissBriefCard();
+      syncBriefSubViews();
     }
   }
   function syncSwissMasthead() {
@@ -1245,6 +1255,11 @@
       pack: qwPack,
     };
   }
+  function syncBriefSubViews(opts = {}) {
+    if (!mounted.brief || typeof mounted.brief.syncSubViews !== 'function') return;
+    if (opts.onlyNonDaily && mounted.brief.getSubTab && mounted.brief.getSubTab() === 'daily') return;
+    mounted.brief.syncSubViews();
+  }
   async function ensureFiveMinIndex(force = false) {
     const QW = window.RebangQuickWatch;
     if (!QW) return;
@@ -1253,14 +1268,12 @@
       const st = mounted.search.getIndexState ? mounted.search.getIndexState() : null;
       if (!force && st && st.loaded && qwPackVersion === ctx.searchVersion()) {
         if (!qwPack) rebuildQwPack();
-        renderReaderGuide();
-        syncSwissBriefCard();
+        syncBriefSubViews();
         return;
       }
       qwLoading = true;
       qwLoadFailed = false;
-      renderReaderGuide();
-      syncSwissBriefCard();
+      syncBriefSubViews();
       try {
         await mounted.search.ensureIndex();
       } finally {
@@ -1269,8 +1282,7 @@
           const after = mounted.search.getIndexState ? mounted.search.getIndexState() : null;
           qwLoadFailed = Boolean(after && after.loadFailed);
           if (after && after.loaded) rebuildQwPack();
-          renderReaderGuide();
-          syncSwissBriefCard();
+          syncBriefSubViews();
         }
       }
       return;
@@ -1278,8 +1290,7 @@
     if (!force && Array.isArray(qwFallbackEntries) && qwPackVersion === ctx.searchVersion()) return;
     qwLoading = true;
     qwLoadFailed = false;
-    renderReaderGuide();
-    syncSwissBriefCard();
+    syncBriefSubViews();
     try {
       const loaded = window.RebangSearch && typeof window.RebangSearch.loadIndex === 'function'
         ? await window.RebangSearch.loadIndex(ctx)
@@ -1293,12 +1304,11 @@
     } finally {
       if (epoch === dataEpoch) {
         qwLoading = false;
-        renderReaderGuide();
-        syncSwissBriefCard();
+        syncBriefSubViews();
       }
     }
   }
-  async function handleFiveMinAction(ev) {
+  async function handleFiveMinAction(ev, opts = {}) {
     const QW = window.RebangQuickWatch;
     if (!QW) return false;
     const budgetBtn = ev.target.closest('[data-qw-budget]');
@@ -1310,16 +1320,14 @@
         const saved = QW.saveFiveMinPrefs(nextBudget);
         if (!saved.ok) toast('没有保存成功');
         rebuildQwPack();
-        renderReaderGuide();
-        syncSwissBriefCard();
+        syncBriefSubViews();
       }
       return true;
     }
     if (ev.target.closest('[data-qw-shuffle]')) {
       qwBatch += 1;
       rebuildQwPack();
-      renderReaderGuide();
-      syncSwissBriefCard();
+      syncBriefSubViews();
       return true;
     }
     if (ev.target.closest('[data-qw-retry]')) {
@@ -1331,67 +1339,10 @@
       const id = itemBtn.dataset.qwItemId;
       if (!id) return true;
       const packIds = qwPack && Array.isArray(qwPack.items) ? qwPack.items.map(x => x.id).filter(Boolean) : [];
-      await openItem(id, {list: packIds.length > 1 ? packIds : null, fromFiveMin: true});
+      await openItem(id, {list: packIds.length > 1 ? packIds : null, fromFiveMin: true, briefCard: opts.briefCard || undefined});
       return true;
     }
     return false;
-  }
-  function syncSwissBriefCard() {
-    const host = $('#sgBriefHost');
-    if (!host) return;
-    const briefHtml = L.swissBriefCardHTML ? L.swissBriefCardHTML(guideBriefIndex, guideBriefDoc) : '';
-    const RG = window.RebangRoundGuide;
-    let roundHtml = '';
-    if (RG && RG.isValidRound(roundDoc, meta) && roundDoc.items.length) {
-      const rSet = RG.loadRoundReadSet(RG.versionKeyOf(roundDoc));
-      roundHtml = RG.mobileBlockHTML(roundDoc, rSet, {expanded: mobileRoundExpanded});
-    }
-    const QW = window.RebangQuickWatch;
-    const fiveHtml = QW && !isPhoneLandscape()
-      ? QW.mobileBlockHTML(currentFiveMinRenderState(), {expanded: mobileFiveMinExpanded})
-      : '';
-    const html = briefHtml + roundHtml + fiveHtml;
-    host.innerHTML = html;
-    host.hidden = !html;
-    if (!host.dataset.sgHostBound) {
-      host.dataset.sgHostBound = '1';
-      host.addEventListener('click', async (ev) => {
-        if (ev.target.closest('[data-sg-brief-open]')) { openBrief(); return; }
-        if (ev.target.closest('[data-round-toggle]')) {
-          mobileRoundExpanded = !mobileRoundExpanded;
-          syncSwissBriefCard();
-          return;
-        }
-        if (ev.target.closest('[data-qw-mobile-toggle]')) {
-          mobileFiveMinExpanded = !mobileFiveMinExpanded;
-          if (mobileFiveMinExpanded) ensureFiveMinIndex(false);
-          syncSwissBriefCard();
-          return;
-        }
-        if (await handleFiveMinAction(ev)) return;
-        const goBtn = ev.target.closest('[data-round-go]');
-        if (goBtn) {
-          const targetView = goBtn.dataset.roundGo;
-          if (targetView === 'blogger') showView('blogger');
-          else {
-            showView('channels');
-            const firstLead = $('.ch-sec[data-ch] .feed-row');
-            if (firstLead) firstLead.scrollIntoView({behavior: 'smooth', block: 'start'});
-          }
-          return;
-        }
-        const row = ev.target.closest('[data-round-id]');
-        if (!row) return;
-        const id = row.dataset.roundId;
-        const fallbackUrl = L.safeHttpUrl(row.dataset.guideUrl);
-        const ids = $$('#sgRoundBlock [data-round-id]').map(b => b.dataset.roundId).filter(Boolean);
-        const opened = await openItem(id, {list: ids.length > 1 ? ids : null, fromRound: true, silentMissing: Boolean(fallbackUrl)});
-        if (!opened && fallbackUrl) {
-          window.open(fallbackUrl, '_blank', 'noopener,noreferrer');
-          toast('本期已下架 · 打开原文');
-        }
-      });
-    }
   }
   function bloggerViewTotal(curItems) {
     const loaded = Array.isArray(curItems) ? curItems.length : 0;
@@ -1406,187 +1357,27 @@
     return Math.max(loaded, metaTotal);
   }
   function renderReaderGuide() {
-    const listEl = $('#readerGuideList');
-    if (!listEl) return;
+    const emptyEl = $('#readerEmpty');
+    if (!emptyEl) return;
     const v = currentView();
     const phoneLand = isPhoneLandscape();
-    const emptyEl = $('#readerEmpty');
-    if (emptyEl) {
-      emptyEl.dataset.emptyMode = v === 'blogger' ? 'blogger' : 'channels';
-      emptyEl.dataset.phoneLandscape = phoneLand ? '1' : '0';
-    }
+    emptyEl.dataset.emptyMode = v === 'blogger' ? 'blogger' : 'channels';
+    emptyEl.dataset.phoneLandscape = phoneLand ? '1' : '0';
     const curItems = currentViewItems();
     const titleEl = $('#readerEmptyTitle');
     const descEl = $('#readerEmptyDesc');
-    const headingEl = $('#readerGuideHeading');
-    const metaEl = $('#readerGuideMeta');
     const startBtn = $('#btnStartReading');
-    const digestHead = emptyEl?.querySelector('.digest-head');
-    const homeEmpty = emptyEl?.querySelector('.home-empty');
-    const QW = window.RebangQuickWatch;
-    let qwSwitch = $('#qwEmptySwitch');
-    let qwHost = $('#qwDesktopHost');
-    if (QW && homeEmpty && digestHead) {
-      if (!qwSwitch) {
-        qwSwitch = document.createElement('div');
-        qwSwitch.id = 'qwEmptySwitch';
-        qwSwitch.className = 'qw-empty-switch';
-        qwSwitch.setAttribute('role', 'tablist');
-        qwSwitch.setAttribute('aria-label', '右栏导读切换');
-        homeEmpty.insertBefore(qwSwitch, digestHead);
-        qwSwitch.addEventListener('click', (ev) => {
-          const btn = ev.target.closest('[data-qw-tab]');
-          if (!btn) return;
-          const next = btn.dataset.qwTab === 'five' ? 'five' : 'round';
-          if (next === qwDesktopTab) return;
-          qwDesktopTab = next;
-          if (qwDesktopTab === 'five') ensureFiveMinIndex(false);
-          renderReaderGuide();
-        });
-      }
-      if (!qwHost) {
-        qwHost = document.createElement('div');
-        qwHost.id = 'qwDesktopHost';
-        qwHost.className = 'qw-desktop-host';
-        qwHost.hidden = true;
-        listEl.insertAdjacentElement('afterend', qwHost);
-        qwHost.addEventListener('click', (ev) => { handleFiveMinAction(ev); });
-      }
+    const goBriefBtn = $('#btnGoBrief');
+    if (v === 'blogger') {
+      if (titleEl) titleEl.textContent = '挑选一篇开始阅读';
+      if (descEl) descEl.textContent = '短帖点击即可原地展开全文与评论，长文与视频会在这里打开。';
+    } else {
+      const greet = L.readerGreeting(ctx.now);
+      if (titleEl) titleEl.textContent = greet.heading;
+      if (descEl) descEl.textContent = '点击中栏任意条目，正文会在这里排成清爽书页；左侧滚动位置保持不断流。';
     }
-
-    if (phoneLand) {
-      if (qwSwitch) qwSwitch.hidden = true;
-      if (qwHost) { qwHost.hidden = true; qwHost.innerHTML = ''; }
-    } else if (QW && qwSwitch && qwHost) {
-      qwSwitch.hidden = false;
-      qwSwitch.innerHTML = QW.desktopSwitchHTML(qwDesktopTab, v === 'blogger' ? '博主精选' : '本轮导读');
-      if (qwDesktopTab === 'five') {
-        const greet = L.readerGreeting(ctx.now);
-        if (titleEl) titleEl.textContent = v === 'blogger' ? '挑选一篇开始阅读' : greet.heading;
-        if (descEl) descEl.textContent = v === 'blogger'
-          ? '按 5 或 10 分钟预算跨频道挑几条未读，点击即可原地阅读。'
-          : '按 5 或 10 分钟预算挑几条未读，点开直读并支持返回原队列。';
-        if (digestHead) digestHead.hidden = true;
-        listEl.hidden = true;
-        qwHost.hidden = false;
-        qwHost.innerHTML = QW.desktopPackHTML(currentFiveMinRenderState(), {arrowIcon: L.icon('arrowRight', '', 'dg-arr')});
-        return;
-      }
-      qwHost.hidden = true;
-    }
-
-    if (v === 'blogger' || phoneLand) {
-      if (titleEl) titleEl.textContent = v === 'blogger' ? '挑选一篇开始阅读' : L.readerGreeting(ctx.now).heading;
-      if (descEl) descEl.textContent = v === 'blogger'
-        ? '短帖点击即可原地展开全文与评论，长文与视频会在这里打开。'
-        : '从左侧挑一篇，正文会在这里排成书页。';
-      if (phoneLand) {
-        if (digestHead) digestHead.hidden = true;
-        listEl.hidden = true;
-        listEl.innerHTML = '';
-        listEl.dataset.guideSource = 'landscape';
-        if (startBtn) startBtn.hidden = true;
-        if (metaEl) metaEl.textContent = '';
-        return;
-      }
-      if (digestHead) digestHead.hidden = false;
-      listEl.hidden = false;
-      const hideTgInAll = !person && plat === 'all';
-      const hideXNoise = !person && !blShowAtReplies && (blRhythm === 'quick' || plat === 'x');
-      const cleanItems = curItems.filter(it => {
-        if (!it) return false;
-        if (hideTgInAll && it.blogger?.platform === 'telegram') return false;
-        if (hideXNoise && L.isXNoisePost(it)) return false;
-        return true;
-      });
-      const preferred = cleanItems.filter(it => it && !L.isShortBloggerPost(it));
-      const fallback = preferred.length ? preferred : cleanItems;
-      const guide = L.selectGuideItems({briefDoc: null, briefIndex: null, fallbackItems: fallback, max: 5});
-      if (headingEl) headingEl.textContent = '博主精选';
-      if (metaEl) {
-        const curUnread = curItems.reduce((n, it) => n + (it && it.id && !readSet.has(it.id) ? 1 : 0), 0);
-        metaEl.textContent = curItems.length
-          ? L.formatListStat({loaded: curItems.length, total: bloggerViewTotal(curItems), unread: curUnread, paginate: true})
-          : '';
-      }
-      if (startBtn) startBtn.hidden = guide.items.length === 0;
-      if (!guide.items.length) {
-        listEl.innerHTML = '<p class="digest-empty">当前筛选暂无可打开的长文或视频，点击左侧短帖即可原地展开。</p>';
-        listEl.dataset.guideSource = 'empty';
-        return;
-      }
-      listEl.dataset.guideSource = 'blogger';
-      listEl.innerHTML = guide.items.map(it => {
-        const isRead = readSet.has(it.id);
-        const when = it.published_at ? L.fmtWhen(it.published_at, ctx.now) : '';
-        const metaText = [it.source, when].filter(Boolean).join(' · ');
-        return `<button type="button" class="digest-row${isRead ? ' read' : ' unread'}" role="listitem" data-guide-id="${L.esc(it.id)}"${it.url ? ` data-guide-url="${L.esc(it.url)}"` : ''}>
-          <div class="dg-main">
-            <div class="dg-meta"><span class="dg-dot" aria-hidden="true"></span><span>${L.esc(metaText)}</span></div>
-            <div class="dg-ttl">${L.esc(it.title)}</div>
-          </div>
-          ${L.icon('arrowRight', '', 'dg-arr')}
-        </button>`;
-      }).join('');
-      return;
-    }
-
-    if (digestHead) digestHead.hidden = false;
-    listEl.hidden = false;
-    const greet = L.readerGreeting(ctx.now);
-    if (titleEl) titleEl.textContent = greet.heading;
-    if (descEl) descEl.textContent = greet.sub;
-
-    const RG = window.RebangRoundGuide;
-    if (RG && RG.isValidRound(roundDoc, meta) && roundDoc.items.length) {
-      const rSet = RG.loadRoundReadSet(RG.versionKeyOf(roundDoc));
-      const prog = RG.roundProgress(roundDoc, rSet);
-      if (headingEl) headingEl.textContent = '本轮导读';
-      if (metaEl) {
-        metaEl.textContent = prog.done
-          ? `${roundDoc.done_label || RG.DONE_LABEL} · ${prog.readCount}/${prog.total}`
-          : `已读 ${prog.readCount}/${prog.total} 条`;
-      }
-      if (startBtn) startBtn.hidden = false;
-      listEl.dataset.guideSource = 'round';
-      listEl.innerHTML = RG.desktopListHTML(roundDoc, rSet, {
-        arrowIcon: L.icon('arrowRight', '', 'dg-arr'),
-        fmtWhen: (t, tk) => (L.fmtItemWhen ? L.fmtItemWhen({published_at: t, time_kind: tk}, ctx.now) : L.fmtWhen(t, ctx.now)),
-      });
-      return;
-    }
-
-    const fallback = curItems.length ? curItems : (channels()[0] && ch[channels()[0].slug]?.list) || [...items.values()];
-    const guide = L.selectGuideItems({briefDoc: guideBriefDoc, briefIndex: guideBriefIndex, fallbackItems: fallback, max: 5});
-    if (headingEl) headingEl.textContent = guide.source === 'brief' ? '今日简报导读' : '今日导读';
-
-    if (metaEl) {
-      const dateStr = guide.date ? guide.date.slice(5).replace('-', '月') + '日' : (typeof meta?.today === 'string' ? meta.today.slice(5).replace('-', '月') + '日' : '');
-      const curUnread = curItems.reduce((n, it) => n + (it && it.id && !readSet.has(it.id) ? 1 : 0), 0);
-      const chMetaTotal = chTotal(channels()[curCh]) || 0;
-      const statStr = curItems.length ? L.formatListStat({loaded: curItems.length, total: chMetaTotal, unread: curUnread, paginate: chMetaTotal > curItems.length}) : '';
-      metaEl.textContent = [dateStr, statStr].filter(Boolean).join(' · ');
-    }
-    if (startBtn) startBtn.hidden = guide.items.length === 0 && curItems.length === 0;
-
-    if (!guide.items.length) {
-      listEl.innerHTML = '<p class="digest-empty">当前列表暂无可导读文章，请稍后刷新或切换频道。</p>';
-      listEl.dataset.guideSource = 'empty';
-      return;
-    }
-    listEl.dataset.guideSource = guide.source;
-    listEl.innerHTML = guide.items.map(it => {
-      const isRead = readSet.has(it.id);
-      const when = it.published_at ? L.fmtWhen(it.published_at, ctx.now) : '';
-      const metaText = [it.source, when].filter(Boolean).join(' · ');
-      return `<button type="button" class="digest-row${isRead ? ' read' : ' unread'}" role="listitem" data-guide-id="${L.esc(it.id)}"${it.url ? ` data-guide-url="${L.esc(it.url)}"` : ''}>
-        <div class="dg-main">
-          <div class="dg-meta"><span class="dg-dot" aria-hidden="true"></span><span>${L.esc(metaText)}</span></div>
-          <div class="dg-ttl">${L.esc(it.title)}</div>
-        </div>
-        ${L.icon('arrowRight', '', 'dg-arr')}
-      </button>`;
-    }).join('');
+    if (startBtn) startBtn.hidden = phoneLand || curItems.length === 0;
+    if (goBriefBtn) goBriefBtn.hidden = phoneLand;
   }
   function applyWorkbenchPrefs() {
     const app = $('#app');
@@ -2095,7 +1886,7 @@
     if (markBtn) markBtn.hidden = !(v === 'channels' || (v === 'blogger' && blRhythm !== 'quick'));
     syncReadQueueBar();
     renderReaderGuide();
-    if (mobileFiveMinExpanded) syncSwissBriefCard();
+    syncBriefSubViews({onlyNonDaily: true});
   }
   function saveRecentItem(it, opts = {}) {
     if (!it || opts.refreshing) return;
@@ -2541,15 +2332,11 @@
   function renderChannels() {
     const root = $('#channelRoot');
     root.className = 'feed-root';
-    // 频道条与分组条吸顶在频道滚动容器内，巨标在最顶、高对比简报块紧随其后
+    // item:1006 方案 A：频道流纯净直达 01 头条，不再在顶部堆叠任何简报/导读/我有 5 分钟块
     const bar = $('#chBar');
     const gBar = $('#chGroupBar');
     $$('#channelRoot > :not(#chBar):not(#chGroupBar)').forEach(el => el.remove());
     root.insertAdjacentHTML('beforeend', channels().map((c, i) => `<section class="ch-sec" data-ch="${c.slug}" data-i="${i}">${channelInner(c, i)}</section>`).join(''));
-    const briefHost = document.createElement('div');
-    briefHost.id = 'sgBriefHost';
-    briefHost.hidden = true;
-    root.prepend(briefHost);
     if (gBar) root.prepend(gBar);
     if (bar) root.prepend(bar);
     const mast = document.createElement('div');
@@ -2558,7 +2345,6 @@
     mast.innerHTML = '<div class="sg-big">今天</div><div class="sg-meta" id="sgChMeta"></div>';
     root.prepend(mast);
     syncSwissMasthead();
-    syncSwissBriefCard();
     renderChBar();
     renderChGroupBar(true);
     renderNavTree();
@@ -5015,8 +4801,7 @@
     // v4 L3：从「本轮导读」进入仅记录本轮已读并淡化，绝不污染主长流已读集合
     if (artFromRound && window.RebangRoundGuide && roundDoc) {
       window.RebangRoundGuide.markRoundItemRead(roundDoc, id);
-      renderReaderGuide();
-      syncSwissBriefCard();
+      syncBriefSubViews();
     } else {
       setRead(id);
     }
@@ -5416,11 +5201,14 @@
       const wasArticle = articleOpen;
       if (articleOpen) closeArticle({fromPop: true});
       const targetDate = briefRoute.date || st.date || null;
-      if (briefBack && currentView() === 'brief' && (!targetDate || targetDate === briefBack.brief.date)) {
+      if (briefBack && currentView() === 'brief' && (briefBack.brief.tab === 'round' || briefBack.brief.tab === 'five' || !targetDate || targetDate === briefBack.brief.date)) {
         restoreScroll(briefBack);
         return;
       }
-      if (wasArticle && currentView() === 'brief' && (!targetDate || mounted.brief?.getSelectedDate?.() === targetDate)) return;
+      if (wasArticle && currentView() === 'brief' && (!targetDate || mounted.brief?.getSelectedDate?.() === targetDate)) {
+        syncBriefSubViews({onlyNonDaily: true});
+        return;
+      }
       openBrief(targetDate, {fromPop: true});
     } else if (/^#\/more\//.test(location.hash)) {
       // 旧「查看更多」链接（例如私聊稿里的）在已开着的页面里点开：跳到长流里那一段
@@ -6882,10 +6670,6 @@
     });
     const btnStart = $('#btnStartReading');
     if (btnStart) btnStart.addEventListener('click', () => {
-      if ($('#readerGuideList')?.dataset.guideSource === 'round') {
-        const unreadRow = $('#readerGuideList [data-round-id]:not(.is-round-read)') || $('#readerGuideList [data-round-id]');
-        if (unreadRow) { unreadRow.click(); return; }
-      }
       const firstRow = $('.view.on [data-id]:not([data-card-kind="digest"]):not([hidden])');
       if (firstRow) { openItem(firstRow.dataset.id, {list: listContext(firstRow)}); return; }
       const viewList = currentViewItems();
@@ -6893,32 +6677,10 @@
       if (firstItem && firstItem.id) {
         const ids = viewList.map(x => x && x.id).filter(Boolean);
         openItem(firstItem.id, {list: ids.length > 1 ? ids : null});
-        return;
-      }
-      const firstGuide = $('#readerGuideList [data-guide-id]');
-      if (firstGuide) firstGuide.click();
-    });
-    const guideListEl = $('#readerGuideList');
-    if (guideListEl) guideListEl.addEventListener('click', async e => {
-      const goBtn = e.target.closest('[data-round-go]');
-      if (goBtn) {
-        const targetView = goBtn.dataset.roundGo;
-        if (targetView === 'blogger') showView('blogger');
-        else showView('channels');
-        return;
-      }
-      const row = e.target.closest('[data-guide-id]');
-      if (!row) return;
-      const id = row.dataset.guideId;
-      const isRound = Boolean(row.dataset.roundId);
-      const fallbackUrl = L.safeHttpUrl(row.dataset.guideUrl);
-      const guideIds = $$('#readerGuideList [data-guide-id]').map(b => b.dataset.guideId).filter(Boolean);
-      const opened = await openItem(id, {list: guideIds.length > 1 ? guideIds : null, fromRound: isRound, silentMissing: Boolean(fallbackUrl)});
-      if (!opened && fallbackUrl) {
-        window.open(fallbackUrl, '_blank', 'noopener,noreferrer');
-        toast('本期已下架 · 打开原文');
       }
     });
+    const btnGoBrief = $('#btnGoBrief');
+    if (btnGoBrief) btnGoBrief.addEventListener('click', () => openBrief());
     const aaPop = $('#aaPopover');
     if (aaPop) aaPop.addEventListener('click', e => {
       const themeBtn = e.target.closest('[data-aa-theme]');
@@ -7135,7 +6897,6 @@
         applyWorkbenchPrefs();
         syncDockVisibility();
         renderReaderGuide();
-        syncSwissBriefCard();
         const ht = $('#hotHost .hot-tabs');
         if (ht) moveTabIndicator(ht, ht.querySelector('.on'), true);
         if (tocState.open) syncTocPanelMaxHeight();

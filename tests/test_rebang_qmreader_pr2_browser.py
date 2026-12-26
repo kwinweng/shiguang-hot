@@ -776,25 +776,30 @@ class QMReaderPR2BrowserTests(unittest.TestCase):
         self.assertIn('限制自动复制', page2.locator('#toast').inner_text())
         self.assertEqual(errors2, [])
 
-    # 红队 5：右栏「本轮导读」（v4 L3 data/round.json，有简报优先简报、无简报规则均衡兜底）+ 列表连读下一篇
+    # 红队 5：桌面空态极简直达「简报 → 本轮导读」（v4 L3 data/round.json，有简报优先简报、无简报规则均衡兜底）+ 列表连读下一篇
     def test_rt5_right_pane_guide_with_and_without_brief_and_start_reading(self):
-        # 有当日简报数据 -> 右栏复用本轮导读（≤5 条，优先消费当日在架简报条目）
+        # 有当日简报数据 -> 桌面空态极简无重复列表，点「前往简报」切「本轮导读」（≤5 条，优先消费当日在架简报条目）
         page_b, err_b, _ = self._open(1440, 900, site_dir=self.site_brief)
-        page_b.wait_for_function('() => document.querySelector("#readerGuideList")?.dataset.guideSource === "round"')
-        self.assertEqual(page_b.locator('#readerGuideHeading').inner_text().strip(), '本轮导读')
-        brief_rows = page_b.locator('#readerGuideList .digest-row')
+        self.assertEqual(page_b.locator('#readerGuideList').count(), 0)
+        page_b.locator('#btnGoBrief').click()
+        page_b.locator('#briefSubTabs [data-brief-tab="round"]').click()
+        page_b.wait_for_function('() => document.querySelector("#briefRoundList")?.dataset.guideSource === "round"')
+        brief_rows = page_b.locator('#briefRoundList .digest-row')
         self.assertGreaterEqual(brief_rows.count(), 1)
         self.assertLessEqual(brief_rows.count(), 5)
         self.assertIn('x-karpathy:pr2-0', [brief_rows.nth(i).get_attribute('data-round-id') for i in range(brief_rows.count())])
         self.assertEqual(err_b, [])
 
-        # 无简报数据 -> 确定性规则均衡兜底（≤5 条真实条目，绝不编造）+ 列表首篇打开与文末「下一篇 + J」连读
+        # 无简报数据 -> 确定性规则均衡兜底（≤5 条真实条目，绝不编造）+ 频道首篇打开与文末「下一篇 + J」连读
         page_nb, err_nb, _ = self._open(1440, 900, site_dir=self.site_nobrief)
-        page_nb.wait_for_function('() => document.querySelector("#readerGuideList")?.dataset.guideSource === "round"')
-        list_rows = page_nb.locator('#readerGuideList .digest-row')
+        page_nb.locator('#btnGoBrief').click()
+        page_nb.locator('#briefSubTabs [data-brief-tab="round"]').click()
+        page_nb.wait_for_function('() => document.querySelector("#briefRoundList")?.dataset.guideSource === "round"')
+        list_rows = page_nb.locator('#briefRoundList .digest-row')
         self.assertEqual(list_rows.count(), 5)
-        self.assertIn('书页级排版如何在三栏阅读工作台稳定落地', page_nb.locator('#readerGuideList').inner_text())
+        self.assertIn('书页级排版如何在三栏阅读工作台稳定落地', page_nb.locator('#briefRoundList').inner_text())
 
+        page_nb.locator('.desk-nav [data-desk-view="channels"]').click()
         first_row = page_nb.locator('.ch-sec[data-ch="current"] .feed-row').first
         first_list_id = first_row.get_attribute('data-id')
         first_row.click()

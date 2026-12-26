@@ -290,8 +290,6 @@ def test_l3_browser_4_viewports_round_guide_cross_mentions_and_return_stack(tmp_
     expected_order = [it['id'] for it in round_doc['items']]
     assert 'kimi-blog:f6-k32-release' in expected_order
 
-    is_desktop_guide = viewport['width'] >= 768 and viewport['height'] > 520
-
     with sync_playwright() as p:
         browser = p.chromium.launch()
         try:
@@ -328,19 +326,22 @@ def test_l3_browser_4_viewports_round_guide_cross_mentions_and_return_stack(tmp_
             overflow = page.evaluate('document.documentElement.scrollWidth - window.innerWidth')
             assert overflow <= 0, f'horizontal overflow {overflow}px on {viewport} {scheme}'
 
-            # 2) Round guide mounts in existing right pane (desktop/tablet) or compact mobile brief block (mobile/landscape)
-            if is_desktop_guide:
-                round_sel = '#readerGuideList[data-guide-source="round"]'
-                page.wait_for_selector(f'{round_sel} [data-round-id]')
-                assert page.locator('#sgRoundBlock').is_hidden()
-                assert page.locator('#readerGuideHeading').inner_text().strip() == '本轮导读'
+            # 2) item:1006 方案 A：频道首页零简报/导读堆叠，进入「简报」页切「本轮导读」子视图
+            assert page.locator('#sgBriefHost, #sgRoundBlock, #sgFiveMinBlock, #readerGuideList').count() == 0
+            if viewport['width'] >= 1024 and viewport['height'] > 520:
+                page.locator('.desk-nav [data-desk-view="brief"]').click()
+            elif viewport['width'] >= 768 and viewport['height'] > 520:
+                page.locator('#miniRail [data-rail-view="brief"]').click()
+            elif viewport['height'] <= 520:
+                page.locator('#btnExpandNav').click()
+                page.locator('.desk-nav [data-desk-view="brief"]').click()
             else:
-                round_sel = '#sgRoundBlock[data-round-mobile]'
-                page.wait_for_selector(f'{round_sel} [data-round-toggle]')
-                # Collapsed by default on mobile so first-screen channel density >= 4.5 items is preserved
-                assert page.locator(f'{round_sel} [data-round-toggle]').get_attribute('aria-expanded') == 'false'
-                page.locator(f'{round_sel} [data-round-toggle]').click()
-                page.wait_for_selector(f'{round_sel} [data-round-panel]:not([hidden]) [data-round-id]')
+                page.locator('.tabbar [data-view="brief"]').click()
+
+            page.wait_for_selector('#view-brief.on #briefSubTabs [data-brief-tab="round"]')
+            page.locator('#briefSubTabs [data-brief-tab="round"]').click()
+            round_sel = '#briefRoundPanel'
+            page.wait_for_selector(f'{round_sel} #briefRoundList[data-guide-source="round"] [data-round-id]')
 
             dom_order_before = page.evaluate(
                 f'() => [...document.querySelectorAll({json.dumps(round_sel + " [data-round-id]")})].map(e => e.dataset.roundId)'
@@ -385,9 +386,10 @@ def test_l3_browser_4_viewports_round_guide_cross_mentions_and_return_stack(tmp_
                 f'scrollTop not restored accurately: saved={saved_scroll}, restored={restored_scroll}'
             )
 
-            # 5) Second Back: MUST close article and return to Round Guide with A faded (same order!) & main stream UNPOLLUTED
+            # 5) Second Back: MUST close article and return to 「本轮导读」 sub-tab with A faded (same order!) & main stream UNPOLLUTED
             page.locator('#btnBack').click()
             page.wait_for_function("() => !document.querySelector('#articleView').classList.contains('on')")
+            page.wait_for_selector('#view-brief.on #briefSubTabs [data-brief-tab="round"].active')
             dom_order_after = page.evaluate(
                 f'() => [...document.querySelectorAll({json.dumps(round_sel + " [data-round-id]")})].map(e => e.dataset.roundId)'
             )
@@ -407,6 +409,7 @@ def test_l3_browser_4_viewports_round_guide_cross_mentions_and_return_stack(tmp_
                 page.wait_for_selector('#articleView.on')
                 page.locator('#btnBack').click()
                 page.wait_for_function("() => !document.querySelector('#articleView').classList.contains('on')")
+                page.wait_for_selector('#view-brief.on #briefSubTabs [data-brief-tab="round"].active')
 
             done_box = page.locator(f'{round_sel} [data-round-done]')
             done_box.wait_for(state='visible')

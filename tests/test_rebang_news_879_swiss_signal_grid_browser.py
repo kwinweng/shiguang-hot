@@ -323,10 +323,14 @@ class SwissSignalGridBrowserTests(unittest.TestCase):
         self.assertTrue(cur_lead.evaluate('el => el.classList.contains("has-lead-img") && !el.classList.contains("lead-typographic")'))
         self.assertTrue(cur_lead.locator('.thumb').is_visible())
 
-        # 高对比简报块渲染且点击可进入 #/brief
-        brief_blk = page.locator('#sgBriefBlock')
-        brief_blk.wait_for(state='visible')
-        self.assertIn('AI 治理与模型', brief_blk.inner_text())
+        # item:1006 方案 A：频道首页彻底清空顶部简报堆叠，简报高对比总览块统一收归「简报」页
+        self.assertEqual(page.locator('#sgBriefHost, #sgBriefBlock, #sgRoundBlock, #sgFiveMinBlock').count(), 0)
+        page.locator('.tabbar [data-view="brief"]').click()
+        ov_card = page.locator('#view-brief.on .overview-card')
+        ov_card.wait_for(state='visible')
+        self.assertIn('AI 治理与模型', ov_card.inner_text())
+        page.locator('.tabbar [data-view="channels"]').click()
+        page.locator('#view-channels.on').wait_for(state='visible')
 
         # finance 频道 01 头条是 96×96 小图 -> 自动降级纯排版瑞士头条，隐藏缩略图绝不拉糊
         page.locator('#chBar [data-ch-pill="finance"]').click()
