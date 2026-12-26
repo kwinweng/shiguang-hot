@@ -1493,35 +1493,34 @@ html.app-fullscreen .health-view{bottom:auto;height:var(--app-h)}
 .brief-entry.is-degraded{background:var(--surface);color:var(--ink);border-bottom:2px solid var(--rule)}
 .brief-entry.is-degraded .brief-entry-date{max-width:14em;overflow:hidden;text-overflow:ellipsis;color:var(--ink-secondary)}
 .brief-entry.is-degraded .brief-entry-lead{color:var(--ink-body)}
-/* 简报页顶栏三段信号线切换（item:1006 方案 A，与博主三节奏同源：0 圆角 / 7px 信号方块 + 朱红底线 / ≥44px 热区） */
+/* 简报页二合一（item:1041 PR-1：每日简报 + 3px 分栏线 + 我有 5 分钟；0 圆角 / 0 玻璃 / ≥44px 热区） */
 #view-brief .brief-sub{padding-bottom:calc(var(--safe-bot) + 68px)}.brief-shell{min-height:100%}
 .brief-top{position:sticky;top:0;z-index:8;background:var(--list-bg);backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:2px solid var(--rule)}
 .brief-top-inner{padding:0}
-.brief-head-row{display:flex;align-items:stretch;gap:6px;min-height:46px;padding:0 12px}
+.brief-head-row{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 12px}
 .brief-back{position:relative;display:grid;place-items:center;align-self:center;width:34px;height:34px;padding:0;border:0;border-radius:0;background:none;color:var(--ink-secondary);cursor:pointer;flex:none}
 .brief-back::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%)}
 .brief-back:hover{background:var(--surface-hover)}.brief-back svg{width:19px;height:19px}
-.brief-sub-tabs{display:flex;align-items:stretch;gap:12px;flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
-.brief-sub-tabs::-webkit-scrollbar{display:none}
-.brief-stab{position:relative;flex:0 0 auto;min-height:44px;padding:0 2px;border:0;border-radius:0;background:transparent;color:var(--ink-secondary);font:inherit;font-size:14.5px;font-weight:500;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;cursor:pointer;transition:color var(--duration-fast) var(--ease-out)}
-.brief-stab:hover{color:var(--ink)}
-.brief-stab:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.brief-stab.active{color:var(--ink);font-weight:700}
-.brief-stab.active::before{content:"";display:inline-block;width:7px;height:7px;background:var(--accent);flex:none}
-.brief-stab.active::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--accent)}
-.brief-tab-cnt{font-size:12px;font-weight:700;color:var(--ink-secondary);font-variant-numeric:tabular-nums}
-.brief-stab.active .brief-tab-cnt{color:var(--accent)}
+.brief-page-title{margin:0;display:inline-flex;align-items:center;gap:7px;font-size:16px;font-weight:700;color:var(--ink);white-space:nowrap}
+.brief-page-title::before{content:"";display:inline-block;width:7px;height:7px;background:var(--accent);flex:none}
+.brief-head-acts{margin-left:auto;display:inline-flex;align-items:center;gap:12px;min-width:0}
+.brief-jump-five{position:relative;flex:none;min-height:44px;padding:0 8px;border:0;border-radius:0;background:transparent;color:var(--accent);font:inherit;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;gap:4px;transition:background-color var(--duration-fast) var(--ease-out)}
+.brief-jump-five:hover{background:var(--surface-hover)}
+.brief-jump-five:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .brief-top-meta{display:none;align-items:center;flex:none;font-size:12px;color:var(--ink-secondary);font-variant-numeric:tabular-nums;white-space:nowrap}
 .brief-top .hot-dates{padding:4px 16px 6px;border-top:1px solid var(--line);border-bottom:0}
 .brief-top .hot-dates .chip.empty{opacity:.42;background:transparent;border:0;cursor:default}
 .brief-top .hot-dates .chip .dot{width:5px;height:5px;border-radius:0;background:var(--accent);flex:none}
 .brief-top .hot-dates .chip.on .dot{display:none}
 .brief-main{padding:14px 16px 0;display:flex;flex-direction:column;gap:14px}
-.brief-round-panel,.brief-five-panel{display:flex;flex-direction:column;gap:0}
-.brief-round-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 0 10px;border-bottom:1px solid var(--line)}
-.brief-round-sub{font-size:12.5px;color:var(--ink-secondary);min-width:0}
-.brief-round-stat{flex:none;font-size:12.5px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
-.brief-round-list,.brief-five-panel .qw-list{display:flex;flex-direction:column;border-bottom:1px solid var(--line)}
+.brief-daily-section{display:flex;flex-direction:column;gap:14px}
+.brief-five-section{margin-top:4px;padding-top:14px;border-top:3px solid var(--rule);display:flex;flex-direction:column;gap:6px}
+.brief-five-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.brief-five-title{margin:0;display:inline-flex;align-items:center;gap:7px;font-size:17px;line-height:24px;font-weight:800;letter-spacing:.04em;color:var(--ink)}
+.brief-five-title::before{content:"";display:inline-block;width:7px;height:7px;background:var(--accent);flex:none}
+.brief-five-sub{font-size:12.5px;color:var(--ink-secondary)}
+.brief-five-panel{display:flex;flex-direction:column;gap:0}
+.brief-five-panel .qw-list{display:flex;flex-direction:column;border-bottom:1px solid var(--line)}
 .digest-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;width:100%;min-height:64px;padding:12px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;text-align:left;font:inherit;cursor:pointer;border-radius:0;transition:background-color var(--duration-fast) var(--ease-out)}
 .digest-row:last-child{border-bottom:0}
 .digest-row:hover{background:var(--surface-subtle)}
@@ -1718,10 +1717,12 @@ html.app-fullscreen .health-view{bottom:auto;height:var(--app-h)}
   .app[data-tab="brief"]:not(.is-article-open) .brief-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
   .app[data-tab="brief"]:not(.is-article-open) .brief-card:nth-child(odd){border-right:1px solid var(--line);padding-right:14px}
   .app[data-tab="brief"]:not(.is-article-open) .brief-card:nth-child(even){padding-left:14px}
+  .app[data-tab="brief"]:not(.is-article-open) .brief-five-panel .qw-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-bottom:0}
+  .app[data-tab="brief"]:not(.is-article-open) .brief-five-panel .qw-list .digest-row{border-bottom:1px solid var(--line)}
+  .app[data-tab="brief"]:not(.is-article-open) .brief-five-panel .qw-list .digest-row:nth-child(odd){border-right:1px solid var(--line);padding-right:14px}
+  .app[data-tab="brief"]:not(.is-article-open) .brief-five-panel .qw-list .digest-row:nth-child(even){padding-left:14px}
   .app[data-tab="brief"]:not(.is-article-open) .brief-main{padding:16px 12px 24px;gap:14px}
   .brief-head-row{padding:0 16px}
-  .brief-sub-tabs{gap:20px}
-  .brief-stab{font-size:15px}
   .brief-top-meta{display:inline-flex}
   .icon-btn.nav-expand-btn{display:none}
   .app.is-nav-collapsed .icon-btn.nav-expand-btn{display:grid}
@@ -1801,6 +1802,10 @@ html.app-fullscreen .health-view{bottom:auto;height:var(--app-h)}
 .qw-budget-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .qw-ctrl-r{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap}
 .qw-summary{font-size:12.5px;font-weight:600;color:var(--ink-secondary);font-variant-numeric:tabular-nums}
+.qw-start-btn{position:relative;min-height:44px;padding:0 16px;border:1px solid var(--rule);border-radius:0;background:var(--ink);color:var(--on-ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:opacity var(--duration-fast) var(--ease-out)}
+.qw-start-btn:hover{opacity:.86}
+.qw-start-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.qw-standby{margin:0;padding:12px 2px 4px;font-size:13px;line-height:1.55;color:var(--ink-secondary)}
 .qw-shuffle-btn,.qw-retry-btn{position:relative;min-height:44px;padding:0 12px;border:1px solid var(--rule);border-radius:0;background:var(--bg);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .qw-shuffle-btn:hover:not(:disabled),.qw-retry-btn:hover{background:var(--surface-hover)}
 .qw-shuffle-btn:disabled{opacity:.45;cursor:default}
