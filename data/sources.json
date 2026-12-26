@@ -35824,8 +35824,24 @@
     },
     {
       "id": "CE_Observe",
-      "last_update": "2026-12-26T18:38:31+08:00",
+      "last_update": "2026-12-26T20:27:35+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-26",
+          "hot": false,
+          "hour": "2026-12-26 20:00",
+          "id": "05655039eb8de26f7ee2",
+          "image": "media/CE_Observe/45093_1.jpg",
+          "link": "https://t.me/CE_Observe/45093",
+          "source": "CE_Observe",
+          "source_name": "每日消费电子观察",
+          "summary": "模拟器有福了",
+          "text": "模拟器有福了",
+          "time": "2026-12-26T20:27:35+08:00",
+          "title": "Windows NT 3.5和初代 Xbox 的系统源代码泄漏，微软 已展开调查",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-26",
@@ -48532,10 +48548,10 @@
         }
       ],
       "name": "每日消费电子观察",
-      "seven_day_count": 64,
+      "seven_day_count": 65,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 3,
+      "today_count": 4,
       "type": "telegram",
       "url": "https://t.me/CE_Observe"
     },
@@ -56551,8 +56567,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-26T19:43:46+08:00",
+      "last_update": "2026-12-26T20:13:46+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-26",
+          "hot": false,
+          "hour": "2026-12-26 20:00",
+          "id": "d57dc68b478604b7e7b5",
+          "image": "media/zaihuapd/46024_1.jpg",
+          "link": "https://t.me/zaihuapd/46024",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "中国企业在美日荷等国加强技术出口限制的背景下，加大了对芯片制造设备的采购力度。 中国从ASML、东京电子和应用材料等公司大量进口设备，尤其是低端设备，以应对高端技术获取受限的挑战。荷兰ASML公司对中国的销售额激增，占其总收入近半，主要销售的是不受限制的旧系统。 预计到2025年，中国芯片产量将大幅增长，接近全球产量的三分之一。 彭博社 ☘️ 关注频道 @ZaiHuaPd…",
+          "text": "中国企业在美日荷等国加强技术出口限制的背景下，加大了对芯片制造设备的采购力度。 中国从ASML、东京电子和应用材料等公司大量进口设备，尤其是低端设备，以应对高端技术获取受限的挑战。荷兰ASML公司对中国的销售额激增，占其总收入近半，主要销售的是不受限制的旧系统。 预计到2025年，中国芯片产量将大幅增长，接近全球产量的三分之一。 彭博社 ☘️ 关注频道 @ZaiHuaPd…",
+          "time": "2026-12-26T20:13:46+08:00",
+          "title": "中国芯片设备进口破纪录，达260亿美元 2024年，中国半导体制造设备进口额达到创纪录的260亿美元，这一数字超过了2021年的记录",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-26",
@@ -82379,10 +82411,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 132,
+      "seven_day_count": 133,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 16,
+      "today_count": 17,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
