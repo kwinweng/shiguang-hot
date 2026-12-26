@@ -29,8 +29,10 @@ from rebang.longform_points import (
     MAX_DAILY_TOKENS,
     MAX_PER_DAY,
     MAX_PER_RUN,
+    MAX_QUOTE_CHARS,
     MAX_RETRIES,
     MAX_WALL_CLOCK_TIMEOUT_SECONDS,
+    MIN_QUOTE_CHARS,
     MODEL,
     SCHEDULE_HOURS,
     SITE_DATA_SCHEMA,
@@ -51,7 +53,8 @@ from rebang.longform_points import (
     verify_point,
     verify_points_against_item,
 )
-from rebang.longform_points.generate import archive_items_dir
+from rebang.longform_points.generate import SYSTEM_PROMPT, archive_items_dir
+from rebang.longform_points.verify import strip_ws
 from rebang.site import builder as site_builder
 from tests.rebang_site_testdata import envelope, news as make_news_item
 
@@ -370,7 +373,7 @@ def test_2_redteam_verification_blocks_all_hallucination_and_injection_classes()
         ('non_substring_quote', {'slot_idx': s0, 'quote': '这是一句模型自行改写的假引文句子', 'point': 'OpenAI 发布新推理架构。'}),
         ('fullwidth_quote', {'slot_idx': s0, 'quote': good_q0.replace('2026', '２０２６'), 'point': 'OpenAI 发布新推理架构。'}),
         ('short_quote', {'slot_idx': s0, 'quote': slots[s0][2:8], 'point': 'OpenAI 发布新推理架构。'}),
-        ('long_quote', {'slot_idx': s0, 'quote': slots[s0][:45], 'point': 'OpenAI 发布新推理架构。'}),
+        ('long_quote', {'slot_idx': s0, 'quote': slots[s0][:75], 'point': 'OpenAI 发布新推理架构。'}),
         ('wrong_slot_quote', {'slot_idx': s0, 'quote': good_q1, 'point': 'OpenAI 发布新推理架构。'}),
         # (g) Disallowed slot indices
         ('dup_title_slot', {'slot_idx': 0, 'quote': slots[0][:12], 'point': '人工智能算力与开源模型深度观察。'}),
@@ -1848,6 +1851,189 @@ def test_17_b1fp_prefix_brands_teens_chengbaishangqian_unit_and_e2e(tmp_path, mo
         assert rep['longform_points']['published'] == 1, rep['longform_points']
         lp_json = json.loads((out_site / 'data' / 'longform-points.json').read_text(encoding='utf-8'))
         assert list(lp_json['items'].keys()) == [it['id']]
+
+
+# ---------------------------------------------------------------------------
+# 18. Wave-2B quote length boundaries (8..64) & prompt guidance contract
+# ---------------------------------------------------------------------------
+
+def test_18_wave2b_quote_length_boundaries_and_prompt_contract(tmp_path, monkeypatch):
+    assert MIN_QUOTE_CHARS == 8
+    assert MAX_QUOTE_CHARS == 64
+    assert MAX_COMPLETION_TOKENS == 500
+    assert ALLOW_DEEPSEEK_FALLBACK is False
+
+    # Prompt guides 12–30 char buffer within 64-char hard cap and forbids cross-slot / title token borrowing
+    assert '12–30 字' in SYSTEM_PROMPT
+    assert '64 字' in SYSTEM_PROMPT
+    assert '8–36' not in SYSTEM_PROMPT
+    assert '文章标题' in SYSTEM_PROMPT
+    assert '其他段落' in SYSTEM_PROMPT
+
+    # Build a dense Chinese slot (>80 non-whitespace chars) to test exact boundary lengths 7/8/36/48/64/65
+    dense_slot = (
+        '这是一段用于精确检验长文导读引文字符上限与边界条件的合成中文正文段落，'
+        '其中记录了研发团队在二零二六年持续推进系统稳定性、可验证性与工程可靠性建设的关键里程碑结论与公开观察。'
+    )
+    assert len(strip_ws(dense_slot)) >= 80
+    # Also include a whitespace-bearing slot to verify length is counted after strip_ws
+    ws_slot = (
+        '在2026年12月26日发布的公开技术评测中，'
+        'OpenAI 公布了新一代 GPT-5.2 推理架构，'
+        '整体吞吐量提升 30.5%，单次调用成本下降 1,200 美元，并同步开源了多组评测基准。'
+    )
+    slots = [dense_slot, ws_slot]
+    allowed = frozenset({0, 1})
+    valid_point_0 = '研发团队持续推进系统稳定性、可验证性与工程可靠性建设。'
+
+    for exact_len, should_pass in [
+        (7, False),
+        (8, True),
+        (36, True),
+        (48, True),
+        (64, True),
+        (65, False),
+    ]:
+        quote = dense_slot[:exact_len]
+        assert len(strip_ws(quote)) == exact_len
+        cleaned, reason = verify_point({'slot_idx': 0, 'quote': quote, 'point': valid_point_0}, slots, allowed)
+        if should_pass:
+            assert cleaned is not None, f'quote length {exact_len} must pass, got {reason!r}'
+            assert reason is None
+            assert cleaned['quote'] == quote
+        else:
+            assert cleaned is None, f'quote length {exact_len} must be rejected'
+            assert reason == 'quote_length_out_of_range'
+
+    # Whitespace-bearing quote: exact 64 non-whitespace chars passes, 65 fails
+    def _prefix_with_non_ws_len(text: str, target_len: int) -> str:
+        count = 0
+        for i, ch in enumerate(text):
+            if not ch.isspace():
+                count += 1
+                if count == target_len:
+                    return text[:i + 1]
+        raise AssertionError('text too short')
+
+    q_ws_64 = _prefix_with_non_ws_len(ws_slot, 64)
+    q_ws_65 = _prefix_with_non_ws_len(ws_slot, 65)
+    assert len(q_ws_64) > 64 and len(strip_ws(q_ws_64)) == 64
+    assert len(strip_ws(q_ws_65)) == 65
+    valid_point_1 = 'OpenAI 公布 GPT-5.2 推理架构，吞吐量提升 30.5%，成本下降 1,200 美元。'
+    ok_ws_64, err_ws_64 = verify_point({'slot_idx': 1, 'quote': q_ws_64, 'point': valid_point_1}, slots, allowed)
+    assert ok_ws_64 is not None and err_ws_64 is None
+    bad_ws_65, err_ws_65 = verify_point({'slot_idx': 1, 'quote': q_ws_65, 'point': valid_point_1}, slots, allowed)
+    assert bad_ws_65 is None and err_ws_65 == 'quote_length_out_of_range'
+
+    # Guardrails remain strictly enforced even for valid 48–64 char quotes
+    tampered_48 = dense_slot[:47] + '！'
+    assert len(strip_ws(tampered_48)) == 48
+    c_tamper, r_tamper = verify_point({'slot_idx': 0, 'quote': tampered_48, 'point': valid_point_0}, slots, allowed)
+    assert c_tamper is None and r_tamper == 'quote_not_exact_substring'
+
+    c_ungrounded, r_ungrounded = verify_point(
+        {'slot_idx': 1, 'quote': q_ws_64, 'point': 'Anthropic 公布新架构，吞吐量提升 99%。'},
+        slots,
+        allowed,
+    )
+    assert c_ungrounded is None and r_ungrounded == 'point_ungrounded_token'
+
+    c_html, r_html = verify_point(
+        {'slot_idx': 1, 'quote': q_ws_64, 'point': 'OpenAI 发布<b>GPT-5.2</b>提升吞吐量 30.5%。'},
+        slots,
+        allowed,
+    )
+    assert c_html is None and r_html == 'point_forbidden_url_or_html'
+
+    # End-to-end generator + builder re-verification accepts 48-char and 64-char quotes, rejects 65-char quotes
+    monkeypatch.setattr(site_builder, '_run_archive', lambda items, out, report, **kw: report.update(archive='test-skip'))
+    item = _make_long_news('cna-world:quote64-e2e')
+    item_slots = extract_slots(item['blocks'])
+    item_allowed = sorted(allowed_slot_indices(item['blocks'], title=item['title']))
+    s0, s1 = item_allowed[0], item_allowed[1]
+    q48 = _prefix_with_non_ws_len(item_slots[s0], 48)
+    q64 = _prefix_with_non_ws_len(item_slots[s1], 64)
+    q65 = _prefix_with_non_ws_len(item_slots[s0], 65)
+    assert len(strip_ws(q48)) == 48 and len(strip_ws(q64)) == 64 and len(strip_ws(q65)) == 65
+
+    # (a) 48 + 64 passes generator & builder re-verify
+    site_ok = tmp_path / 'site-q64-ok' / 'data'
+    arch_ok = tmp_path / 'arch-q64-ok'
+    arch_ok.mkdir(parents=True)
+    (arch_ok / ENABLED_FILENAME).write_text('on\n', encoding='utf-8')
+    _write_site_data_fixture(site_ok, [item])
+    reply_ok = json.dumps({
+        'points': [
+            {
+                'slot_idx': s0,
+                'quote': q48,
+                'point': 'OpenAI 公布 GPT-5.2 推理架构，吞吐量提升 30.5%，单次成本下降 1,200 美元。',
+            },
+            {
+                'slot_idx': s1,
+                'quote': q64,
+                'point': 'NVIDIA 的 Blackwell 平台于 2026-12-20 进入全面量产，算力密度提高 45%。',
+            },
+        ]
+    }, ensure_ascii=False)
+    res_ok = run_longform_points(
+        site_data_dir=site_ok,
+        archive_dir=arch_ok,
+        preflight_log_paths=[],
+        now=NOW_14,
+        caller=lambda payload: (reply_ok, {'total_tokens': 2300}),
+    )
+    assert res_ok['status'] == 'ok', res_ok
+
+    in_dir = tmp_path / 'in-q64'
+    in_dir.mkdir()
+    (in_dir / 'ingest.json').write_text(json.dumps(envelope([item]), ensure_ascii=False), encoding='utf-8')
+    out_site = tmp_path / 'out-q64'
+    rep = site_builder.build(
+        out_site,
+        in_dir,
+        now=NOW_14,
+        hot_archive_dir=tmp_path / 'hot-q64',
+        brief_archive_dir=tmp_path / 'brief-q64',
+        longform_points_archive_dir=arch_ok,
+    )
+    assert rep['longform_points']['published'] == 1
+    lp_json = json.loads((out_site / 'data' / 'longform-points.json').read_text(encoding='utf-8'))
+    assert list(lp_json['items'].keys()) == ['cna-world:quote64-e2e']
+    assert [len(strip_ws(p['quote'])) for p in lp_json['items']['cna-world:quote64-e2e']['points']] == [48, 64]
+
+    # (b) 65-char quote rejected end-to-end (leaving <2 valid points -> article discarded)
+    site_bad = tmp_path / 'site-q65-bad' / 'data'
+    arch_bad = tmp_path / 'arch-q65-bad'
+    arch_bad.mkdir(parents=True)
+    (arch_bad / ENABLED_FILENAME).write_text('on\n', encoding='utf-8')
+    _write_site_data_fixture(site_bad, [item])
+    reply_bad = json.dumps({
+        'points': [
+            {
+                'slot_idx': s0,
+                'quote': q65,
+                'point': 'OpenAI 公布 GPT-5.2 推理架构，吞吐量提升 30.5%。',
+            },
+            {
+                'slot_idx': s1,
+                'quote': q64,
+                'point': 'NVIDIA 的 Blackwell 平台于 2026-12-20 进入全面量产，算力密度提高 45%。',
+            },
+        ]
+    }, ensure_ascii=False)
+    res_bad = run_longform_points(
+        site_data_dir=site_bad,
+        archive_dir=arch_bad,
+        preflight_log_paths=[],
+        now=NOW_14,
+        caller=lambda payload: (reply_bad, {'total_tokens': 2300}),
+    )
+    assert res_bad['status'] == 'skipped'
+    assert res_bad['reason'] == 'verification_rejected'
+    assert 'quote_length_out_of_range' in res_bad['reject_reasons']
+    assert 'below_min_points' in res_bad['reject_reasons']
+
 
 
 
