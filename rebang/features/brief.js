@@ -225,6 +225,28 @@ const IconLib = (typeof globalThis !== 'undefined' && globalThis.RebangLib) || (
 const SVG_BACK = IconLib ? IconLib.icon('back') : '';
 const SVG_CLOCK = IconLib ? IconLib.icon('history') : '';
 const SVG_EXT = IconLib ? IconLib.icon('link') : '';
+const SVG_ARROW_RIGHT = IconLib && typeof IconLib.icon === 'function' ? IconLib.icon('arrowRight', '', 'dg-arr') : '';
+
+const BRIEF_TABS = ['daily', 'round', 'five'];
+function normalizeBriefTab(tab) {
+  return tab === 'round' || tab === 'five' ? tab : 'daily';
+}
+
+function resolveRoundGuide() {
+  if (typeof window !== 'undefined' && window.RebangRoundGuide) return window.RebangRoundGuide;
+  if (typeof module !== 'undefined' && module.exports) {
+    try { return require('./round_guide.js'); } catch { return null; }
+  }
+  return null;
+}
+
+function resolveQuickWatch() {
+  if (typeof window !== 'undefined' && window.RebangQuickWatch) return window.RebangQuickWatch;
+  if (typeof module !== 'undefined' && module.exports) {
+    try { return require('./quick_watch.js'); } catch { return null; }
+  }
+  return null;
+}
 
 /** 头像和平台徽标用博主列表同一个组件；依次取本地原帖与 bloggers.json platforms[] 账号头像，还没加载到再退回首字头像 */
 const Lib = () => (typeof module !== 'undefined' && module.exports ? require('../lib.js') : window.RebangLib);
@@ -289,14 +311,25 @@ function briefStateHintHTML(item, state) {
 }
 
 function briefHTML(index, doc, selectedDate, opts = {}) {
+  const activeTab = normalizeBriefTab(opts.activeTab);
   const today = (index && index.today) || '';
   const days = (index && Array.isArray(index.dates) ? index.dates : []);
   const degraded = Boolean(opts.degraded);
   const unavailableRequested = Boolean(opts.unavailableRequested);
   const loading = Boolean(opts.loading);
   const loadError = Boolean(opts.loadError);
+  const RG = resolveRoundGuide();
+  const QW = resolveQuickWatch();
 
-  const datesBar = days.length ? `<div class="dates hot-dates" id="briefDates" role="tablist" aria-label="最近 7 天简报日期">${days.map((d) => {
+  let roundBadge = '';
+  if (RG && opts.roundDoc && Array.isArray(opts.roundDoc.items)) {
+    const prog = RG.roundProgress(opts.roundDoc, opts.roundReadSet, { localItem: opts.localItem });
+    if (prog.total > 0) {
+      roundBadge = `<span class="brief-tab-cnt" id="briefRoundTabCnt">${prog.readCount}/${prog.total}</span>`;
+    }
+  }
+
+  const datesBar = activeTab === 'daily' && days.length ? `<div class="dates hot-dates" id="briefDates" role="tablist" aria-label="最近 7 天简报日期">${days.map((d) => {
     const on = d.date === selectedDate;
     const chipText = formatChipLabel(d.date, today);
     const label = d.has_data ? chipText : `${chipText} · 无`;
@@ -306,7 +339,20 @@ function briefHTML(index, doc, selectedDate, opts = {}) {
 
 
   let bodyHTML = '';
-  if (loading) {
+  if (activeTab === 'round') {
+    bodyHTML = RG && typeof RG.briefPanelHTML === 'function'
+      ? RG.briefPanelHTML(opts.roundDoc, opts.roundReadSet, {
+          arrowIcon: SVG_ARROW_RIGHT,
+          fmtWhen: opts.fmtRoundWhen,
+          localItem: opts.localItem,
+        })
+      : '<div class="brief-empty" role="status" data-round-empty><strong>本轮导读暂不可用</strong></div>';
+  } else if (activeTab === 'five') {
+    const fiveInner = QW && typeof QW.desktopPackHTML === 'function'
+      ? QW.desktopPackHTML(opts.fiveMinState || { budget: 5, loading: false, loadFailed: false, pack: null }, { arrowIcon: SVG_ARROW_RIGHT })
+      : '<div class="brief-empty" role="status" data-qw-empty><strong>我有 5 分钟暂不可用</strong></div>';
+    bodyHTML = `<section class="brief-five-panel" id="briefFivePanel" data-qw-host aria-label="我有 5 分钟">${fiveInner}</section>`;
+  } else if (loading) {
     bodyHTML = '<p class="muted" role="status" data-brief-loading>正在加载每日简报…</p>';
   } else if (loadError || !validBriefDoc(doc)) {
     bodyHTML = `<div class="brief-empty" role="status" data-brief-empty>
@@ -410,15 +456,18 @@ function briefHTML(index, doc, selectedDate, opts = {}) {
       </footer>`;
   }
 
-  return `<div class="sub brief-sub">
+  return `<div class="sub brief-sub" data-brief-active-tab="${esc(activeTab)}">
     <div class="brief-shell">
       <div class="brief-top">
         <div class="brief-top-inner">
           <div class="brief-head-row">
             <button type="button" class="brief-back" id="briefBack" data-brief-back aria-label="返回频道">${SVG_BACK}</button>
-            <div class="brief-title-wrap">
-              <h2 class="sh">每日简报</h2>
+            <div class="brief-sub-tabs" id="briefSubTabs" role="tablist" aria-label="简报视图切换">
+              <button type="button" class="brief-stab${activeTab === 'daily' ? ' active' : ''}" data-brief-tab="daily" role="tab" aria-selected="${activeTab === 'daily'}">每日简报</button>
+              <button type="button" class="brief-stab${activeTab === 'round' ? ' active' : ''}" data-brief-tab="round" role="tab" aria-selected="${activeTab === 'round'}">本轮导读${roundBadge}</button>
+              <button type="button" class="brief-stab${activeTab === 'five' ? ' active' : ''}" data-brief-tab="five" role="tab" aria-selected="${activeTab === 'five'}">我有 5 分钟</button>
             </div>
+            ${activeTab === 'daily' ? '<span class="brief-top-meta">每天 06:00 生成 · 保留近 7 天</span>' : ''}
           </div>
           ${datesBar}
         </div>
@@ -446,6 +495,7 @@ function mount(el, ctx) {
   let indexPromise = null;
   const docs = new Map();
   let selectedDate = null;
+  let activeSubTab = 'daily';
   let degradedState = false;
   let unavailableRequestedState = false;
   let idIndexMap = null;
@@ -516,9 +566,32 @@ function mount(el, ctx) {
     return true;
   }
 
+  function currentRoundData() {
+    const rawDoc = ctx && typeof ctx.getRoundDoc === 'function' ? ctx.getRoundDoc() : null;
+    const valid = !rawDoc ? null : (
+      ctx && typeof ctx.isValidRoundDoc === 'function'
+        ? (ctx.isValidRoundDoc(rawDoc) ? rawDoc : null)
+        : rawDoc
+    );
+    const readSet = valid && ctx && typeof ctx.getRoundReadSet === 'function'
+      ? ctx.getRoundReadSet()
+      : new Set();
+    return { roundDoc: valid, roundReadSet: readSet };
+  }
+
+  function currentFiveMinData() {
+    if (ctx && typeof ctx.getFiveMinState === 'function') return ctx.getFiveMinState();
+    return { budget: 5, loading: false, loadFailed: false, pack: null };
+  }
+
   function paint(doc, opts = {}) {
     if (!el) return;
+    const { roundDoc, roundReadSet } = currentRoundData();
+    const fmtRoundWhen = ctx && typeof ctx.fmtItemWhen === 'function'
+      ? (published_at, time_kind) => ctx.fmtItemWhen({ published_at, time_kind })
+      : null;
     el.innerHTML = briefHTML(index, doc, selectedDate, {
+      activeTab: activeSubTab,
       degraded: degradedState,
       unavailableRequested: unavailableRequestedState,
       hasLocal,
@@ -526,9 +599,47 @@ function mount(el, ctx) {
       itemErrors,
       localItem: ctx && ctx.localItem,
       bloggerProfile: ctx && ctx.bloggerProfile,
+      roundDoc,
+      roundReadSet,
+      fmtRoundWhen,
+      fiveMinState: activeSubTab === 'five' ? currentFiveMinData() : null,
       ...opts,
     });
-    if (doc) fillFaces(doc);
+    if (activeSubTab === 'daily' && doc) fillFaces(doc);
+  }
+
+  function syncSubViews() {
+    if (!el || !el.querySelector || !el.querySelector('.brief-sub')) return;
+    const prevSub = el.querySelector('.brief-sub');
+    const prevTop = prevSub ? prevSub.scrollTop : 0;
+    const doc = selectedDate ? docs.get(selectedDate) : null;
+    const wasLoading = Boolean(el.querySelector('[data-brief-loading]'));
+    paint(doc, { loading: activeSubTab === 'daily' && wasLoading, loadError: activeSubTab === 'daily' && !wasLoading && Boolean(selectedDate && !doc) });
+    const nextSub = el.querySelector('.brief-sub');
+    if (nextSub && prevTop > 0) nextSub.scrollTop = prevTop;
+  }
+
+  function setSubTab(nextTab) {
+    const target = normalizeBriefTab(nextTab);
+    const changed = target !== activeSubTab;
+    activeSubTab = target;
+    if (activeSubTab === 'five' && ctx && typeof ctx.ensureFiveMinIndex === 'function') {
+      ctx.ensureFiveMinIndex(false);
+    }
+    if (activeSubTab === 'daily') {
+      const doc = selectedDate ? docs.get(selectedDate) : null;
+      if (!doc && (!index || selectedDate)) {
+        open(selectedDate, { keepSubTab: true });
+        return;
+      }
+      paint(doc, { loadError: false });
+    } else {
+      paint(selectedDate ? docs.get(selectedDate) : null);
+    }
+    if (changed) {
+      const sub = el && el.querySelector ? el.querySelector('.brief-sub') : null;
+      if (sub) sub.scrollTop = 0;
+    }
   }
 
   /** 博主数据还没加载时，后台取一次 bloggers.json，回来从 platforms[] 或本地原帖补全头像，不重画整页 */
@@ -539,6 +650,7 @@ function mount(el, ctx) {
     const hasAvatar = (it) => Boolean(resolvedBloggerMeta(it, ctx.localItem, ctx.bloggerProfile).avatar);
     if (!items.some((it) => !hasAvatar(it))) return;
     try { await ctx.loadBloggers(); } catch (e) { return; }
+    if (activeSubTab !== 'daily') return;
     const byId = new Map(items.map((it) => [it.item_id, it]));
     el.querySelectorAll('.brief-card').forEach((card) => {
       const item = byId.get(card.dataset.itemId);
@@ -556,7 +668,32 @@ function mount(el, ctx) {
 
   let pendingRestore = null;
   function restore(snapshot) {
-    if (snapshot.date !== selectedDate || !el.classList.contains('on')) return;
+    if (!snapshot || !el.classList.contains('on')) return;
+    if (snapshot.tab === 'round' || snapshot.tab === 'five') {
+      if (activeSubTab !== snapshot.tab) {
+        activeSubTab = snapshot.tab;
+        paint(selectedDate ? docs.get(selectedDate) : null);
+      } else {
+        syncSubViews();
+      }
+      const sub = el.querySelector('.brief-sub');
+      if (!sub) return;
+      const sel = snapshot.tab === 'round' ? '[data-round-id]' : '[data-qw-item-id]';
+      const attr = snapshot.tab === 'round' ? 'roundId' : 'qwItemId';
+      const card = snapshot.id
+        ? Array.from(sub.querySelectorAll(sel)).find((node) => node.dataset[attr] === snapshot.id)
+        : null;
+      const top = card && typeof snapshot.y === 'number'
+        ? sub.scrollTop + card.getBoundingClientRect().top - sub.getBoundingClientRect().top - snapshot.y
+        : (typeof snapshot.top === 'number' ? snapshot.top : 0);
+      sub.scrollTop = Math.max(0, Math.min(top, Math.max(0, sub.scrollHeight - sub.clientHeight)));
+      return;
+    }
+    if (snapshot.date !== selectedDate) return;
+    if (activeSubTab !== 'daily') {
+      activeSubTab = 'daily';
+      paint(docs.get(selectedDate) || null);
+    }
     const sub = el.querySelector('.brief-sub');
     if (!sub || el.querySelector('[data-brief-loading]') || !docs.has(selectedDate)) {
       pendingRestore = snapshot;
@@ -571,8 +708,23 @@ function mount(el, ctx) {
 
   async function open(requestedDate = null, opts = {}) {
     const seq = ++loadSeq;
+    if (opts.subTab) activeSubTab = normalizeBriefTab(opts.subTab);
+    else if (requestedDate) activeSubTab = 'daily';
+    else if (!opts.keepSubTab) activeSubTab = 'daily';
     if (!requestedDate || requestedDate !== selectedDate || opts.updateHash) pendingRestore = null;
     const fresh = Boolean(opts.fresh);
+    if (activeSubTab === 'five' && ctx && typeof ctx.ensureFiveMinIndex === 'function') {
+      ctx.ensureFiveMinIndex(false);
+    }
+    if (activeSubTab !== 'daily') {
+      paint(selectedDate ? docs.get(selectedDate) : null);
+      if (!index || fresh) {
+        await loadIndex(fresh);
+        if (seq !== loadSeq) return null;
+        if (activeSubTab !== 'daily') syncSubViews();
+      }
+      return null;
+    }
     if (!index || fresh) {
       paint(null, { loading: true });
       await loadIndex(fresh);
@@ -607,6 +759,7 @@ function mount(el, ctx) {
     } else if (idxFailed) {
       idIndexFailed = true;
     }
+    if (activeSubTab !== 'daily') return doc;
     paint(doc, { loadError: !doc });
     if (opts.updateHash && ctx && typeof ctx.setBriefDateHash === 'function') {
       const hashDate = selectedDate === index?.latest_date && !degradedState ? null : selectedDate;
@@ -628,16 +781,29 @@ function mount(el, ctx) {
     indexPromise = null;
     await loadIndex(fresh);
     if (el && el.classList && el.classList.contains('on')) {
-      await open(selectedDate, { fresh: false });
+      await open(selectedDate, { fresh: false, keepSubTab: true });
     }
     return index;
   }
 
   if (el && el.addEventListener) {
     el.addEventListener('click', async (event) => {
+      const subTabBtn = event.target.closest('[data-brief-tab]');
+      if (subTabBtn) {
+        const nextTab = subTabBtn.getAttribute('data-brief-tab');
+        if (nextTab) setSubTab(nextTab);
+        return;
+      }
       const back = event.target.closest('[data-brief-back]');
       if (back) {
         if (ctx && typeof ctx.leaveBrief === 'function') ctx.leaveBrief();
+        return;
+      }
+      const goBtn = event.target.closest('[data-round-go]');
+      if (goBtn) {
+        const targetView = goBtn.getAttribute('data-round-go');
+        if (ctx && typeof ctx.goToView === 'function') ctx.goToView(targetView);
+        else if (ctx && typeof ctx.showChannels === 'function') ctx.showChannels();
         return;
       }
       const chip = event.target.closest('[data-brief-date]');
@@ -657,6 +823,50 @@ function mount(el, ctx) {
         if (target && sub && bar) {
           const top = sub.scrollTop + target.getBoundingClientRect().top - bar.getBoundingClientRect().bottom - 10;
           sub.scrollTo({ behavior: 'smooth', top: Math.max(0, Math.min(top, sub.scrollHeight - sub.clientHeight)) });
+        }
+        return;
+      }
+      const roundRow = event.target.closest('[data-round-id]');
+      if (roundRow) {
+        const itemId = roundRow.getAttribute('data-round-id');
+        const fallbackUrl = roundRow.getAttribute('data-guide-url') || '';
+        const ids = el.querySelectorAll ? Array.from(el.querySelectorAll('#briefRoundList [data-round-id]')).map((b) => b.getAttribute('data-round-id')).filter(Boolean) : [];
+        const sub = el.querySelector('.brief-sub');
+        const briefCard = sub ? {
+          tab: 'round',
+          date: selectedDate,
+          id: itemId,
+          top: sub.scrollTop,
+          y: roundRow.getBoundingClientRect().top - sub.getBoundingClientRect().top,
+        } : { tab: 'round', date: selectedDate, id: itemId, top: 0, y: 0 };
+        const opened = ctx && typeof ctx.openItem === 'function'
+          ? await ctx.openItem(itemId, {
+              list: ids.length > 1 ? ids : null,
+              fromRound: true,
+              briefCard,
+              silentMissing: isSafeUrl(fallbackUrl),
+            })
+          : false;
+        if (!opened && isSafeUrl(fallbackUrl)) {
+          if (typeof window !== 'undefined' && typeof window.open === 'function') {
+            window.open(fallbackUrl, '_blank', 'noopener,noreferrer');
+          }
+          if (ctx && typeof ctx.toast === 'function') ctx.toast('本期已下架 · 打开原文');
+        }
+        return;
+      }
+      if (event.target.closest('[data-qw-budget], [data-qw-shuffle], [data-qw-retry], [data-qw-item-id]')) {
+        if (ctx && typeof ctx.handleFiveMinAction === 'function') {
+          const itemBtn = event.target.closest('[data-qw-item-id]');
+          const sub = el.querySelector('.brief-sub');
+          const briefCard = itemBtn && sub ? {
+            tab: 'five',
+            date: selectedDate,
+            id: itemBtn.getAttribute('data-qw-item-id'),
+            top: sub.scrollTop,
+            y: itemBtn.getBoundingClientRect().top - sub.getBoundingClientRect().top,
+          } : (itemBtn ? { tab: 'five', date: selectedDate, id: itemBtn.getAttribute('data-qw-item-id'), top: 0, y: 0 } : null);
+          await ctx.handleFiveMinAction(event, { briefCard });
         }
         return;
       }
@@ -735,6 +945,9 @@ function mount(el, ctx) {
     open,
     refresh,
     renderEntry,
+    syncSubViews,
+    setSubTab,
+    getSubTab: () => activeSubTab,
     getIndex: () => index,
     restore,
     getSelectedDate: () => selectedDate,
@@ -743,6 +956,8 @@ function mount(el, ctx) {
 }
 
 const api = {
+  BRIEF_TABS,
+  normalizeBriefTab,
   parseBriefHash,
   formatChipLabel,
   formatFullDate,
