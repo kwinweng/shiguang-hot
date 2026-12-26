@@ -377,13 +377,13 @@ class Wave1ABrowserTests(unittest.TestCase):
                 self.assertEqual([u for u in reqs if 'search-index.json' in u], [])
                 self.assertEqual(page.locator('#sgBriefHost, #sgBriefBlock, #sgRoundBlock, #sgFiveMinBlock, #qwEmptySwitch, #qwDesktopHost, #readerGuideList').count(), 0)
 
-                # 从桌面空态「前往简报」进入「简报」页（默认每日简报），仍严格 0 次请求 search-index.json
+                # 从桌面空态「前往简报」进入合页「简报」（默认折叠待启动），仍严格 0 次请求 search-index.json
                 page.locator('#btnGoBrief').click()
-                page.locator('#view-brief.on #briefSubTabs [data-brief-tab="daily"].active').wait_for(state='visible')
+                page.locator('#view-brief.on #briefFiveSection [data-qw-start]').wait_for(state='visible')
                 self.assertEqual([u for u in reqs if 'search-index.json' in u], [])
 
-                # 主动点开「我有 5 分钟」子视图后才按需懒加载 search-index.json
-                page.locator('#briefSubTabs [data-brief-tab="five"]').click()
+                # 主动点击「开始挑选」才按需懒加载 search-index.json
+                page.locator('#briefFiveSection [data-qw-start]').click()
                 page.locator('#briefFivePanel [data-qw-item-id]').first.wait_for(state='visible')
                 self.assertEqual(len([u for u in reqs if 'search-index.json' in u]), 1)
                 summary_text = page.locator('#briefFivePanel [data-qw-summary]').inner_text()
@@ -416,8 +416,7 @@ class Wave1ABrowserTests(unittest.TestCase):
                 page.locator('#briefFivePanel [data-qw-item-id]').first.click()
                 page.locator('#articleView.on').wait_for(state='visible')
                 page.locator('#btnArtClose').click()
-                page.locator('#view-brief.on #briefSubTabs [data-brief-tab="five"].active').wait_for(state='visible')
-                page.locator('#briefFivePanel [data-qw-item-id]').first.wait_for(state='visible')
+                page.locator('#view-brief.on #briefFivePanel [data-qw-item-id]').first.wait_for(state='visible')
                 queue_after = page.locator('#briefFivePanel [data-qw-item-id]').evaluate_all(
                     'els => els.map(e => e.dataset.qwItemId)'
                 )
@@ -428,7 +427,7 @@ class Wave1ABrowserTests(unittest.TestCase):
                 self.assertLessEqual(overflow, 0)
 
     def test_mobile_portrait_and_landscape_five_min_cold_start_and_no_regression(self):
-        # 1. 手机竖屏 390×844：频道首页零堆叠、冷启动与默认简报页 search-index.json === 0、切「我有 5 分钟」按需懒加载并可进入详情返回
+        # 1. 手机竖屏 390×844：频道首页零堆叠、冷启动与默认简报页 search-index.json === 0、点「开始挑选」按需懒加载并可进入详情返回
         for scheme in ('light', 'dark'):
             with self.subTest(scheme=scheme):
                 page, reqs = self._new_page(width=390, height=844, color_scheme=scheme)
@@ -438,13 +437,13 @@ class Wave1ABrowserTests(unittest.TestCase):
                 self.assertEqual([u for u in reqs if 'search-index.json' in u], [])
                 self.assertEqual(page.locator('#sgBriefHost, #sgBriefBlock, #sgRoundBlock, #sgFiveMinBlock').count(), 0)
 
-                # 进入「简报」页（默认每日简报）：仍严格 0 次请求 search-index.json
+                # 进入「简报」页（默认折叠待启动）：仍严格 0 次请求 search-index.json
                 page.locator('.tabbar [data-view="brief"]').click()
-                page.locator('#view-brief.on #briefSubTabs [data-brief-tab="daily"].active').wait_for(state='visible')
+                page.locator('#view-brief.on #briefFiveSection [data-qw-start]').wait_for(state='visible')
                 self.assertEqual([u for u in reqs if 'search-index.json' in u], [])
 
-                # 切「我有 5 分钟」后按需懒加载 search-index.json
-                page.locator('#briefSubTabs [data-brief-tab="five"]').click()
+                # 点「开始挑选」后按需懒加载 search-index.json
+                page.locator('#briefFiveSection [data-qw-start]').click()
                 page.locator('#briefFivePanel [data-qw-item-id]').first.wait_for(state='visible')
                 self.assertEqual(len([u for u in reqs if 'search-index.json' in u]), 1)
 
@@ -452,22 +451,21 @@ class Wave1ABrowserTests(unittest.TestCase):
                 page.locator('#briefFivePanel [data-qw-item-id]').first.click()
                 page.locator('#articleView.on').wait_for(state='visible')
                 page.locator('#btnBack').click()
-                page.locator('#view-brief.on #briefSubTabs [data-brief-tab="five"].active').wait_for(state='visible')
-                page.locator('#briefFivePanel [data-qw-item-id]').first.wait_for(state='visible')
+                page.locator('#view-brief.on #briefFivePanel [data-qw-item-id]').first.wait_for(state='visible')
 
                 overflow = page.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth')
                 self.assertLessEqual(overflow, 0)
 
-        # 2. 手机横屏 844×390（max-height<=520px）：频道首页零堆叠且冷启动 search-index.json === 0，通过抽屉进简报仍支持按需切换
+        # 2. 手机横屏 844×390（max-height<=520px）：频道首页零堆叠且冷启动 search-index.json === 0，通过抽屉进简报仍支持按需启动
         page_land, reqs_land = self._new_page(width=844, height=390, color_scheme='dark')
         self._open(page_land)
         self.assertEqual([u for u in reqs_land if 'search-index.json' in u], [])
         self.assertEqual(page_land.locator('#sgBriefHost, #sgFiveMinBlock, #qwEmptySwitch').count(), 0)
         page_land.locator('#btnExpandNav').click()
         page_land.locator('.desk-nav [data-desk-view="brief"]').click()
-        page_land.locator('#view-brief.on #briefSubTabs [data-brief-tab="daily"].active').wait_for(state='visible')
+        page_land.locator('#view-brief.on #briefFiveSection [data-qw-start]').wait_for(state='visible')
         self.assertEqual([u for u in reqs_land if 'search-index.json' in u], [])
-        page_land.locator('#briefSubTabs [data-brief-tab="five"]').click()
+        page_land.locator('#briefFiveSection [data-qw-start]').click()
         page_land.locator('#briefFivePanel [data-qw-item-id]').first.wait_for(state='visible')
         self.assertEqual(len([u for u in reqs_land if 'search-index.json' in u]), 1)
         self.assertLessEqual(page_land.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth'), 0)
@@ -564,7 +562,8 @@ class Wave1ABrowserTests(unittest.TestCase):
         page.route('**/data/search-index.json*', lambda route: route.fulfill(json=legacy_index))
         self._open(page)
         page.locator('#btnGoBrief').click()
-        page.locator('#briefSubTabs [data-brief-tab="five"]').click()
+        page.locator('#briefFiveSection [data-qw-start]').wait_for(state='visible')
+        page.locator('#briefFiveSection [data-qw-start]').click()
         page.locator('#briefFivePanel [data-qw-degraded]').wait_for(state='visible')
         self.assertIn('不估算耗时', page.locator('#briefFivePanel [data-qw-degraded]').inner_text())
 

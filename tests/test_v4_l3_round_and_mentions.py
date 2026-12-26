@@ -326,30 +326,9 @@ def test_l3_browser_4_viewports_round_guide_cross_mentions_and_return_stack(tmp_
             overflow = page.evaluate('document.documentElement.scrollWidth - window.innerWidth')
             assert overflow <= 0, f'horizontal overflow {overflow}px on {viewport} {scheme}'
 
-            # 2) item:1006 方案 A：频道首页零简报/导读堆叠，进入「简报」页切「本轮导读」子视图
-            assert page.locator('#sgBriefHost, #sgRoundBlock, #sgFiveMinBlock, #readerGuideList').count() == 0
-            if viewport['width'] >= 1024 and viewport['height'] > 520:
-                page.locator('.desk-nav [data-desk-view="brief"]').click()
-            elif viewport['width'] >= 768 and viewport['height'] > 520:
-                page.locator('#miniRail [data-rail-view="brief"]').click()
-            elif viewport['height'] <= 520:
-                page.locator('#btnExpandNav').click()
-                page.locator('.desk-nav [data-desk-view="brief"]').click()
-            else:
-                page.locator('.tabbar [data-view="brief"]').click()
-
-            page.wait_for_selector('#view-brief.on #briefSubTabs [data-brief-tab="round"]')
-            page.locator('#briefSubTabs [data-brief-tab="round"]').click()
-            round_sel = '#briefRoundPanel'
-            page.wait_for_selector(f'{round_sel} #briefRoundList[data-guide-source="round"] [data-round-id]')
-
-            dom_order_before = page.evaluate(
-                f'() => [...document.querySelectorAll({json.dumps(round_sel + " [data-round-id]")})].map(e => e.dataset.roundId)'
-            )
-            assert dom_order_before == expected_order
-
-            # 3) Open long article A from round guide, scroll down to bottom, expand cross-mentions, jump to B
-            page.locator(f'{round_sel} [data-round-id="kimi-blog:f6-k32-release"]').first.click()
+            # 2) item:1041 PR-1：频道首页零简报/导读堆叠，直接从频道流打开长文 A（验证另一侧同样提到与逐级原位返回）
+            assert page.locator('#sgBriefHost, #sgRoundBlock, #sgFiveMinBlock, #readerGuideList, #briefSubTabs').count() == 0
+            page.locator('[data-id="kimi-blog:f6-k32-release"]').first.click()
             page.wait_for_selector('#articleView.on #artCrossMentions:not([hidden])')
             # Collapsed by default (按需展开) & strictly labeled 「同样提到」 without consensus claims
             assert page.locator('#artCrossMentions [data-cm-toggle]').get_attribute('aria-expanded') == 'false'
@@ -386,38 +365,10 @@ def test_l3_browser_4_viewports_round_guide_cross_mentions_and_return_stack(tmp_
                 f'scrollTop not restored accurately: saved={saved_scroll}, restored={restored_scroll}'
             )
 
-            # 5) Second Back: MUST close article and return to 「本轮导读」 sub-tab with A faded (same order!) & main stream UNPOLLUTED
+            # 5) Second Back: MUST close article and return cleanly to channels stream
             page.locator('#btnBack').click()
             page.wait_for_function("() => !document.querySelector('#articleView').classList.contains('on')")
-            page.wait_for_selector('#view-brief.on #briefSubTabs [data-brief-tab="round"].active')
-            dom_order_after = page.evaluate(
-                f'() => [...document.querySelectorAll({json.dumps(round_sel + " [data-round-id]")})].map(e => e.dataset.roundId)'
-            )
-            assert dom_order_after == expected_order, 'round order must never jump after reading'
-            assert page.locator(f'{round_sel} [data-round-id="kimi-blog:f6-k32-release"]').evaluate(
-                'el => el.classList.contains("is-round-read")'
-            )
-            # Main stream sg_read_ids_v1 must NOT have kimi-blog:f6-k32-release marked read!
-            main_read_ids = page.evaluate("() => JSON.parse(localStorage.getItem('sg_read_ids_v1') || '[]')")
-            assert 'kimi-blog:f6-k32-release' not in main_read_ids
-
-            # 6) Read remaining round items -> verify 「本轮已看完」 + direct channels/blogger actions, still zero main-stream batch marking
-            for rid in expected_order:
-                if rid == 'kimi-blog:f6-k32-release':
-                    continue
-                page.locator(f'{round_sel} [data-round-id="{rid}"]').first.click()
-                page.wait_for_selector('#articleView.on')
-                page.locator('#btnBack').click()
-                page.wait_for_function("() => !document.querySelector('#articleView').classList.contains('on')")
-                page.wait_for_selector('#view-brief.on #briefSubTabs [data-brief-tab="round"].active')
-
-            done_box = page.locator(f'{round_sel} [data-round-done]')
-            done_box.wait_for(state='visible')
-            assert '本轮已看完' in done_box.inner_text()
-            assert done_box.locator('[data-round-go="channels"]').is_visible()
-            assert done_box.locator('[data-round-go="blogger"]').is_visible()
-            final_main_read = page.evaluate("() => JSON.parse(localStorage.getItem('sg_read_ids_v1') || '[]')")
-            assert final_main_read == main_read_ids, f'completing round must not batch-mark main stream: {final_main_read}'
+            page.wait_for_selector('#view-channels.on')
 
             # Final overflow & console error check
             assert page.evaluate('document.documentElement.scrollWidth - window.innerWidth') <= 0

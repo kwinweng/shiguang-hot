@@ -92,8 +92,11 @@ test('Wave-1A: 预算拼包（5/10 分钟、L.READER_CHARS_PER_MIN=400、未读�
   assert.ok(!pickedIds.includes('youtube-unknown:1'));
   assert.ok(!pickedIds.includes('tools:empty'));
   assert.ok(!pickedIds.includes('ai:too-long'));
-  // 已读不应排在第一批未读之中
-  assert.ok(!pickedIds.includes('cur:read-deep'));
+  // 已读条目在所有批次中严格排除（绝不返回 isRead=true）
+  for (let b = 0; b < pack5.totalBatches; b++) {
+    const bp = QW.buildFiveMinPack(entries, { budget: 5, readIds, batch: b });
+    assert.ok(bp.items.every((x) => x.id !== 'cur:read-deep' && !x.isRead), `第 ${b} 批不得包含已读条目`);
+  }
   // 跨频道/平台多样性
   const scopes = new Set(pack5.items.map((x) => x.scope));
   assert.ok(scopes.size >= 2, `应保留多频道/平台，实际 ${[...scopes]}`);
@@ -104,6 +107,21 @@ test('Wave-1A: 预算拼包（5/10 分钟、L.READER_CHARS_PER_MIN=400、未读�
   assert.notDeepEqual(pack5b1.items.map((x) => x.id), pickedIds);
   const pack5Wrap = QW.buildFiveMinPack(entries, { budget: 5, readIds, batch: pack5.totalBatches });
   assert.deepEqual(pack5Wrap.items.map((x) => x.id), pickedIds);
+
+  // 单条已读池绝不返回 isRead=true；excludeIds 严格排除
+  const singleReadPack = QW.buildFiveMinPack([makeEntry('only:read', { word_count: 360 })], {
+    budget: 5,
+    readIds: new Set(['only:read']),
+    batch: 0,
+  });
+  assert.deepEqual(singleReadPack.items, []);
+  const excludedPack = QW.buildFiveMinPack(entries, {
+    budget: 5,
+    readIds,
+    excludeIds: new Set(['ai:deep-1', 'fin:deep-2']),
+    batch: 0,
+  });
+  assert.ok(excludedPack.items.every((x) => x.id !== 'ai:deep-1' && x.id !== 'fin:deep-2'));
 
   // 10 分钟预算允许容纳更多内容且总耗时 <= 10
   const pack10 = QW.buildFiveMinPack(entries, { budget: 10, readIds, batch: 0 });
@@ -120,7 +138,7 @@ test('Wave-1A: 旧索引缺失 word_count 诚实降级，绝不编造耗时', ()
   const pack = QW.buildFiveMinPack(legacyEntries, { budget: 5, readIds: new Set(['n1']), batch: 0 });
   assert.equal(pack.degraded, true);
   assert.equal(pack.totalMinutes, null);
-  assert.equal(pack.items[0].id, 'n2', '降级态依然未读优先');
+  assert.deepEqual(pack.items.map((x) => x.id), ['n2'], '降级态严格排除已读条目');
   assert.equal(pack.items[0].minutes, null);
   assert.equal(pack.items[0].costLabel, '字数未知');
   const html = QW.desktopPackHTML({ budget: 5, loading: false, loadFailed: false, pack });
