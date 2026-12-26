@@ -1113,6 +1113,49 @@
       }
     }
   }
+  let ccCtrl = null;
+  function getContextCompare() {
+    const CC = window.RebangContextCompare;
+    if (!CC || typeof CC.createController !== 'function') return null;
+    if (!ccCtrl) {
+      ccCtrl = CC.createController({
+        getArticleView: () => $('#articleView'),
+        getContextHost: () => $('#artContextPanel'),
+        getCompareHost: () => $('#artCompareView'),
+        getTriggerButton: () => $('#btnArtContext'),
+        getEpoch: () => dataEpoch,
+        now: () => ctx.now,
+        toast,
+        getSearchIndexState: () => qwCurrentIndexState(),
+        ensureSearchIndex: async () => {
+          if (mounted.search && typeof mounted.search.ensureIndex === 'function') {
+            await mounted.search.ensureIndex();
+            return;
+          }
+          await ensureFiveMinIndex(false);
+        },
+        getCachedBriefIndex: async () => {
+          if (guideBriefIndex) return guideBriefIndex;
+          if (mounted.brief?.ready) {
+            try { return (await mounted.brief.ready) || null; } catch (e) { return null; }
+          }
+          return mounted.brief?.getIndex?.() || null;
+        },
+        skipBriefFetchWhenCachedNull: true,
+        getCachedBriefDoc: () => guideBriefDoc || null,
+        fetchJSON: (relPath) => getJSON(relPath, false, 8000, false),
+        findItemDetailed: (id) => findItemDetailed(id),
+        openItem: (id, opts) => openItem(id, opts),
+        openBrief: (date) => {
+          if (articleOpen) closeArticle({skipRestore: true, replaceHash: true});
+          openBrief(date);
+        },
+        onWatchChanged: () => { mounted.search?.syncRecent?.(); },
+      });
+      ccCtrl.bindHosts();
+    }
+    return ccCtrl;
+  }
   async function loadGuideBrief(fresh = false) {
     if (guideBriefLoading && !fresh) return;
     guideBriefLoading = true;
@@ -4932,6 +4975,9 @@
     articleVideoTrackSeq++;
     if (articleOpen && articleId) flushArticleReadPos({captureIfMoved: true, clearActive: true});
     vaultArticleDetail = null;
+    const ctxBtn = $('#btnArtContext');
+    if (ctxBtn) ctxBtn.hidden = !window.RebangContextCompare;
+    getContextCompare()?.setArticle(it);
     resetArticleOrigState();
     body.innerHTML = articleHTML(it);
     body.insertAdjacentHTML('beforeend', '<section class="art-cross-mentions" id="artCrossMentions" data-cross-mentions hidden></section>');
@@ -5071,6 +5117,9 @@
     }
     articleVideoTrackSeq++;
     if (articleOpen && articleId) flushArticleReadPos({captureIfMoved: true, clearActive: true});
+    const ctxBtn = $('#btnArtContext');
+    if (ctxBtn) ctxBtn.hidden = true;
+    ccCtrl?.reset();
     resetArticleOrigState();
     resetArticleToc();
     body.innerHTML = V.renderVaultSnapshotHTML(detail);
@@ -5143,6 +5192,9 @@
     articleVideoTrackSeq++;
     const wasVault = Boolean(vaultArticleDetail);
     vaultArticleDetail = null;
+    const ctxBtn = $('#btnArtContext');
+    if (ctxBtn) ctxBtn.hidden = true;
+    ccCtrl?.reset();
     resetArticleOrigState();
     syncLangToggleUI(false);
     articleOpen = false; articleId = null; artItem = null; articleGen++;
@@ -6925,6 +6977,12 @@
     });
     const exitImmBtn = $('#btnExitImmersive');
     if (exitImmBtn) exitImmBtn.addEventListener('click', () => setImmersive(false));
+    const ctxBtnEl = $('#btnArtContext');
+    if (ctxBtnEl) ctxBtnEl.addEventListener('click', () => {
+      const it = curItem();
+      const ctrl = getContextCompare();
+      if (it && ctrl && !vaultArticleDetail) ctrl.toggleContext(it);
+    });
     const chBtn = $('#chBtn');
     if (chBtn) chBtn.addEventListener('click', () => onTab('channels'));
     bindTouch();
@@ -6970,6 +7028,8 @@
         if ($('#healthView').open) return;
         if ($('#search-panel').classList.contains('on')) { e.preventDefault(); mounted.search?.close(); return; }
         if (tocState.open) { e.preventDefault(); e.stopPropagation(); closeToc({restoreFocus: true}); return; }
+        if (ccCtrl && ccCtrl.isContextOpen()) { e.preventDefault(); ccCtrl.closeContext({restoreFocus: true}); return; }
+        if (ccCtrl && ccCtrl.isCompareOpen()) { e.preventDefault(); ccCtrl.exitCompare({restoreFocus: true}); return; }
         if (isImmersive()) { e.preventDefault(); setImmersive(false); return; }
         if ($('#app').classList.contains('is-nav-drawer-open')) { e.preventDefault(); setNavDrawer(false); return; }
         if (articleOpen) { e.preventDefault(); closeArticle(); return; }
