@@ -90,7 +90,7 @@ _CJK_QUANTITY_RE = re.compile(
     rf'|[零〇一二两三四五六七八九十][倍成]'
     rf'|[百千万亿]倍'
     rf'|数[十百千万亿]+[倍成]?'
-    rf'|(?:上|几|近|逾|超|过|破|以)[十百千万亿]+倍?'
+    rf'|(?:上|几|近|逾|超|过|破|以)(?!千问|百度(?!电)|万物|百姓)[十百千万亿]+(?![{_CJK_NUM_CHAR}])倍?'
 )
 _LATIN_TOKEN_RE = re.compile(r'[A-Za-z0-9]*[A-Za-z][A-Za-z0-9_.+#-]*')
 
@@ -287,7 +287,7 @@ def _token_grounded_in_slot(point: str, slot_text: str) -> bool:
     # 5. Chinese numerals & quantifiers (e.g. 三百倍, 九成, 两万, 两千; allows common words 一家/一个/第一/进一步/统一)
     for match in _CJK_QUANTITY_RE.finditer(point_compact):
         tok = match.group(0)
-        lead_guard = '' if tok.startswith('数') else rf'(?<![{_CJK_NUM_CHAR}])'
+        lead_guard = '' if tok[0] not in _CJK_NUM_CHAR else rf'(?<![{_CJK_NUM_CHAR}])'
         tail_guard = '' if tok[-1] in '倍成' else rf'(?![{_CJK_NUM_CHAR}倍成])'
         if not re.search(rf'{lead_guard}{re.escape(tok)}{tail_guard}', slot_compact):
             return False

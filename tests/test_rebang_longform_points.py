@@ -1710,4 +1710,145 @@ def test_16_n4_manual_sample_dir_defaults_log_inside_sample_dir_never_prod(tmp_p
         assert prod_repo_log.stat().st_mtime_ns == mtime_before
 
 
+# ---------------------------------------------------------------------------
+# 17. PR #291 R1 B1-FP regression: prefix brand/common words, 11-19 CJK teens, 成百上千 (unit + E2E)
+# ---------------------------------------------------------------------------
+
+def test_17_b1fp_prefix_brands_teens_chengbaishangqian_unit_and_e2e(tmp_path, monkeypatch):
+    slots = [
+        '业内报道称，用户能在千问直接下单并调用工具，企业也能在百度云接入模型，平台倡导万物互联与百姓普惠服务。',
+        '财报披露，公司累计投入超过十五亿元研发算力，近十五年保持稳健增长，目前已在海外覆盖超过十二家核心机构，吸引成百上千家开发者入驻。',
+    ]
+    allowed = frozenset({0, 1})
+    q0 = '用户能在千问直接下单并调用工具，企业也能在百度云接入模型'
+    q1 = '公司累计投入超过十五亿元研发算力，近十五年保持稳健增长'
+
+    # All B1-FP false-positive regression cases MUST pass
+    positive_cases = [
+        ('tongguo_qianwen', {'slot_idx': 0, 'quote': q0, 'point': '用户可以通过千问直接下单并调用各类服务工具。'}),
+        ('tongguo_baidu', {'slot_idx': 0, 'quote': q0, 'point': '企业也可以通过百度云快速接入该大模型服务。'}),
+        ('yi_qianwen', {'slot_idx': 0, 'quote': q0, 'point': '该生态以千问为底座，支持用户直接完成下单操作。'}),
+        ('yi_wanwu', {'slot_idx': 0, 'quote': q0, 'point': '平台坚持以万物互联为方向拓展企业级应用场景。'}),
+        ('yi_baixing', {'slot_idx': 0, 'quote': q0, 'point': '该方案强调以百姓为本，提升普惠服务的覆盖面。'}),
+        ('chaoguo_shiwuyi', {'slot_idx': 1, 'quote': q1, 'point': '财报显示公司累计投入超过十五亿元用于算力研发。'}),
+        ('jin_shiwunian', {'slot_idx': 1, 'quote': q1, 'point': '该企业在近十五年内持续保持稳健的业务增长。'}),
+        ('chaoguo_shierjia', {'slot_idx': 1, 'quote': q1, 'point': '目前该平台已在海外市场覆盖超过十二家核心机构。'}),
+        ('chengbaishangqian', {'slot_idx': 1, 'quote': q1, 'point': '生态体系已吸引成百上千家开发者入驻参与建设。'}),
+    ]
+    for label, cand in positive_cases:
+        cleaned, reason = verify_point(cand, slots, allowed)
+        assert cleaned is not None, f'B1-FP positive {label} must pass, got {reason!r}'
+
+    # Guardrail checks: 「上百度电」 and fabricated teens MUST still be rejected
+    negative_cases = [
+        ('shang_baidu_dian', {'slot_idx': 0, 'quote': q0, 'point': '单次推理耗电高达上百度电，超出机房负载预期。'}),
+        ('fabricated_shiwuyi', {'slot_idx': 0, 'quote': q0, 'point': '企业通过百度云投入超过十五亿元建设新集群。'}),
+        ('fabricated_shierjia', {'slot_idx': 0, 'quote': q0, 'point': '该平台通过千问合作覆盖超过十二家海外机构。'}),
+    ]
+    for label, cand in negative_cases:
+        cleaned, reason = verify_point(cand, slots, allowed)
+        assert cleaned is None, f'B1-FP negative {label} must be rejected, got {cleaned!r}'
+        assert reason == 'point_ungrounded_token', (label, reason)
+
+    # End-to-end generator + builder re-verification for both B1-FP E2E reproduction cases
+    monkeypatch.setattr(site_builder, '_run_archive', lambda items, out, report, **kw: report.update(archive='test-skip'))
+
+    filler = '业内分析人士持续追踪相关产业链演进，关注模型稳定性、可审计性与可验证性等工程指标。'
+    pad = filler * 10
+
+    def _make_b1fp_item(item_id: str, title: str, slot_a: str, slot_b: str) -> dict:
+        blocks = [
+            {'type': 'h', 'text': title},
+            {'type': 'p', 'text': f'{slot_a}{pad}'},
+            {'type': 'p', 'text': f'{slot_b}{pad}'},
+            {'type': 'p', 'text': f'补充背景观察一：{pad}'},
+            {'type': 'p', 'text': f'补充背景观察二：{pad}'},
+            {'type': 'p', 'text': f'补充背景观察三：{pad}'},
+            {'type': 'p', 'text': f'补充背景观察四：{pad}'},
+        ]
+        body = '\n\n'.join(b['text'] for b in blocks)
+        return {
+            'id': item_id,
+            'kind': 'news',
+            'source_id': 'cna-world',
+            'source_name': '来源-cna-world',
+            'channel': 'current',
+            'title': title,
+            'summary': '深度观察长文摘要。',
+            'body': body,
+            'blocks': blocks,
+            'url': f'https://example.test/news/{item_id.replace(":", "-")}',
+            'published_at': (NOW_14 - timedelta(hours=2)).isoformat(),
+            'fetched_at': (NOW_14 - timedelta(hours=2)).isoformat(),
+            'lang': 'zh',
+            'chinese_release': True,
+            'published_at_verified': True,
+            'web_body_source': 'article',
+        }
+
+    item_teens = _make_b1fp_item(
+        'cna-world:b1fp-teens',
+        '企业算力研发长期投入与海外生态扩展报告',
+        '公司累计投入超过十五亿元研发新一代算力底座，近十五年保持稳健增速。',
+        '该平台已覆盖超过十二家海外核心机构，吸引成百上千家生态伙伴接入。',
+    )
+    item_brands = _make_b1fp_item(
+        'bbc-world:b1fp-brands',
+        '大模型生态平台千问与百度云企业应用观察',
+        '最新调查显示，用户能在千问直接下单并完成复杂服务调用，推动万物互联落地。',
+        '同时，企业也能在百度云快速调用多款开源模型，面向百姓提供普惠数字服务。',
+    )
+    item_brands['source_id'] = 'bbc-world'
+
+    cases = [
+        (
+            item_teens,
+            [
+                {'slot_idx': 1, 'quote': '公司累计投入超过十五亿元研发新一代算力底座', 'point': '公司累计投入超过十五亿元研发新一代算力底座，近十五年保持稳健增速。'},
+                {'slot_idx': 2, 'quote': '该平台已覆盖超过十二家海外核心机构', 'point': '该平台已覆盖超过十二家海外核心机构，吸引成百上千家生态伙伴接入。'},
+            ],
+        ),
+        (
+            item_brands,
+            [
+                {'slot_idx': 1, 'quote': '用户能在千问直接下单并完成复杂服务调用', 'point': '用户可以通过千问直接下单，以千问为底座推进以万物互联为核心的场景落地。'},
+                {'slot_idx': 2, 'quote': '企业也能在百度云快速调用多款开源模型', 'point': '企业可以通过百度云快速调用模型，坚持以百姓为本拓展普惠服务。'},
+            ],
+        ),
+    ]
+
+    for idx, (it, points_reply) in enumerate(cases):
+        s_dir = tmp_path / f'site-b1fp-{idx}' / 'data'
+        a_dir = tmp_path / f'arch-b1fp-{idx}'
+        a_dir.mkdir(parents=True)
+        (a_dir / ENABLED_FILENAME).write_text('on\n', encoding='utf-8')
+        _write_site_data_fixture(s_dir, [it])
+        res = run_longform_points(
+            site_data_dir=s_dir,
+            archive_dir=a_dir,
+            preflight_log_paths=[],
+            now=NOW_14,
+            caller=lambda payload, pts=points_reply: (json.dumps({'points': pts}, ensure_ascii=False), {'total_tokens': 2200}),
+        )
+        assert res['status'] == 'ok', res
+        assert len(res['generated']) == 1
+
+        in_dir = tmp_path / f'in-b1fp-{idx}'
+        in_dir.mkdir()
+        (in_dir / 'ingest.json').write_text(json.dumps(envelope([it]), ensure_ascii=False), encoding='utf-8')
+        out_site = tmp_path / f'out-b1fp-{idx}'
+        rep = site_builder.build(
+            out_site,
+            in_dir,
+            now=NOW_14,
+            hot_archive_dir=tmp_path / f'hot-b1fp-{idx}',
+            brief_archive_dir=tmp_path / f'brief-b1fp-{idx}',
+            longform_points_archive_dir=a_dir,
+        )
+        assert rep['longform_points']['published'] == 1, rep['longform_points']
+        lp_json = json.loads((out_site / 'data' / 'longform-points.json').read_text(encoding='utf-8'))
+        assert list(lp_json['items'].keys()) == [it['id']]
+
+
+
 
