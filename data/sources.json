@@ -5115,7 +5115,7 @@
         {
           "category": "其他",
           "day": "2026-12-26",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-26 11:00",
           "id": "7910f70751f1b87d03f6",
           "image": "",
@@ -32202,17 +32202,33 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 130,
+      "seven_day_count": 116,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 9,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
     {
       "id": "tnews365",
-      "last_update": "2026-12-26T11:58:12+08:00",
+      "last_update": "2026-12-26T23:58:09+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-26",
+          "hot": false,
+          "hour": "2026-12-26 23:00",
+          "id": "0fc5a64e74d6d621f71a",
+          "image": "media/tnews365/35904_1.jpg",
+          "link": "https://t.me/tnews365/35904",
+          "source": "tnews365",
+          "source_name": "竹新社",
+          "summary": "美军近日在加勒比海进行一系列海上和两栖训练活动，包括在古巴关塔那摩湾美国海军基地附近区域。对于被观察到的舰艇，美军南方司令部尚未回应具体用途。\n美国和古巴的关系日趋紧张，特朗普多次暗示可能入侵古巴。\n（路透社）",
+          "text": "美军近日在加勒比海进行一系列海上和两栖训练活动，包括在古巴关塔那摩湾美国海军基地附近区域。对于被观察到的舰艇，美军南方司令部尚未回应具体用途。\n美国和古巴的关系日趋紧张，特朗普多次暗示可能入侵古巴。\n（路透社）",
+          "time": "2026-12-26T23:58:09+08:00",
+          "title": "美国海军“赫谢尔·伍迪·威廉姆斯”号远征移动基地舰12月24日被拍到位于古巴海岸附近，距离古巴科瓦鲁维亚斯海滩约12公里，该海滩距古巴首都哈瓦那约10小时车程",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-26",
@@ -32715,7 +32731,7 @@
           "hot": false,
           "hour": "2026-12-12 23:00",
           "id": "da1a3652a15d8172831a",
-          "image": "media/tnews365/35870_1.webp",
+          "image": "",
           "link": "https://t.me/tnews365/35870",
           "source": "tnews365",
           "source_name": "竹新社",
@@ -35847,10 +35863,10 @@
         }
       ],
       "name": "竹新社",
-      "seven_day_count": 13,
+      "seven_day_count": 12,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/tnews365"
     },
@@ -48580,10 +48596,10 @@
         }
       ],
       "name": "每日消费电子观察",
-      "seven_day_count": 65,
+      "seven_day_count": 62,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 4,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/CE_Observe"
     },
@@ -51873,10 +51889,10 @@
         }
       ],
       "name": "Time经济观察",
-      "seven_day_count": 18,
+      "seven_day_count": 16,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/TimeHorizonX"
     },
@@ -56599,8 +56615,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-26T22:33:46+08:00",
+      "last_update": "2026-12-26T23:08:19+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-26",
+          "hot": false,
+          "hour": "2026-12-26 23:00",
+          "id": "a339b8327a68725fa78a",
+          "image": "",
+          "link": "https://t.me/zaihuapd/46026",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "据财新 12 月 26 日报道，多位支付行业人士称，50 多家第三方支付机构银企直连业务端口的结算账户遭黑客借助 AI 工具入侵，个别企业账户被盗划数百万元，最近一波攻击发生在 12 月 24 日夜间。财新称，这是自 2026 年 9 月末以来黑客借 AI 密集攻击全球金融系统潮中，首个中国内地案例。\n\n攻击路径指向企业内部系统。据支付行业人士透露，黑客利用漏洞进入企业侧 ERP、OA 系统，修改系统代码后向银行下发划款指令。两位人士证实，一家出现资金损失的企业，所用银企直连接口服务由上海某第三方支付机构的代理商（即第四方机构）提供。\n\n财新网\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "据财新 12 月 26 日报道，多位支付行业人士称，50 多家第三方支付机构银企直连业务端口的结算账户遭黑客借助 AI 工具入侵，个别企业账户被盗划数百万元，最近一波攻击发生在 12 月 24 日夜间。财新称，这是自 2026 年 9 月末以来黑客借 AI 密集攻击全球金融系统潮中，首个中国内地案例。\n\n攻击路径指向企业内部系统。据支付行业人士透露，黑客利用漏洞进入企业侧 ERP、OA 系统，修改系统代码后向银行下发划款指令。两位人士证实，一家出现资金损失的企业，所用银企直连接口服务由上海某第三方支付机构的代理商（即第四方机构）提供。\n\n财新网\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-26T23:08:19+08:00",
+          "title": "黑客借 AI 攻击国内支付机构结算账户，有企业被盗划数百万元",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-26",
@@ -82459,10 +82491,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 134,
+      "seven_day_count": 122,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 18,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -85944,7 +85976,7 @@
         }
       ],
       "name": "Newlearnerの自留地",
-      "seven_day_count": 3,
+      "seven_day_count": 2,
       "stale_hours": 24.0,
       "status": "stale",
       "today_count": 0,
@@ -88949,17 +88981,33 @@
         }
       ],
       "name": "严选君综合福利社",
-      "seven_day_count": 20,
+      "seven_day_count": 18,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 6,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/yxzbp"
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-26T16:53:16+08:00",
+      "last_update": "2026-12-26T23:19:42+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-26",
+          "hot": false,
+          "hour": "2026-12-26 23:00",
+          "id": "3e2c51c7e60687e36310",
+          "image": "media/OneMillion_AI/6961_1.jpg",
+          "link": "https://t.me/OneMillion_AI/6961",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "AI 最早本来就是代码，后来才走上神经网络。\n\nOpenAI 研究工程师翁家翌在个人长文《Beating Neural Nets with Code》里提出，AI 最终还是要回到代码，神经网络只是造出第一代 AGI 的脚手架。第一代 AGI 建成后，会亲手写出不再依赖神经网络的下一代。\n\n当年放弃手写代码，不是代码做不到，而是人写不起。让人看一眼认出猫只要一秒，把认出猫的规则写成代码却要一辈子。过去只能靠海量标注和梯度下降省人力，如今写代码的换成了大模型。模型本身不用重新训练，只要看着运行结果反复改代码，就能把程序越调越好，翁家翌把这套做法叫「启发式学习」。\n\n半年前他自己都觉得纯代码碰不了图像识别。这次他让 GPT-6.3 Astra 从零写程序，全程禁用神经网络和梯度下降。最终 237 行 Python 在 ImageNet 拿到 66.0% 准确率，超过了 2012 年的 AlexNet（主流基准版 56.5%）。\n\n围棋实验里，6.3 Astra 亲自跟传统引擎 Pachi 对弈，胜率只有 18.75%。换成它看 3.6 万盘自弈棋谱，反复改写 300 轮代码，写出的 2000",
+          "text": "AI 最早本来就是代码，后来才走上神经网络。\n\nOpenAI 研究工程师翁家翌在个人长文《Beating Neural Nets with Code》里提出，AI 最终还是要回到代码，神经网络只是造出第一代 AGI 的脚手架。第一代 AGI 建成后，会亲手写出不再依赖神经网络的下一代。\n\n当年放弃手写代码，不是代码做不到，而是人写不起。让人看一眼认出猫只要一秒，把认出猫的规则写成代码却要一辈子。过去只能靠海量标注和梯度下降省人力，如今写代码的换成了大模型。模型本身不用重新训练，只要看着运行结果反复改代码，就能把程序越调越好，翁家翌把这套做法叫「启发式学习」。\n\n半年前他自己都觉得纯代码碰不了图像识别。这次他让 GPT-6.3 Astra 从零写程序，全程禁用神经网络和梯度下降。最终 237 行 Python 在 ImageNet 拿到 66.0% 准确率，超过了 2012 年的 AlexNet（主流基准版 56.5%）。\n\n围棋实验里，6.3 Astra 亲自跟传统引擎 Pachi 对弈，胜率只有 18.75%。换成它看 3.6 万盘自弈棋谱，反复改写 300 轮代码，写出的 2000 行 C++ 程序胜率冲到 75%，跑起来一个 Token 都不用花。\n\n翁家翌认为，预训练、强化学习、提示词和模型权重本质上都在往系统里塞规则，只是神经网络把规则揉成了又重又慢的黑盒。等第一代神经网络 AGI 建成，拿算力就能铺出海量 AI 研究员，把这些规则重新摊开写成代码。\n\n规则摊开成了代码，跑起来先轻了一大截。写好的解法能直接存成缓存，比如未来机器人看到陌生楼梯，走过去的 10 秒里现写控制代码、在模拟器里试几遍就能爬，下次遇到直接调用，像条件反射一样省算力。反复重构挤掉冗余后，整个系统甚至可能小到接近人脑功耗。\n\n也正因为规则不再藏在黑盒里，AI 递归自我改进才快得起来。改神经网络动辄要采数据、做实验甚至重训，改代码却能错哪改哪、几秒跑完回归测试，改一处也不会忘掉旧本领。代码还能拆开审查，甚至做形式化验证，确认它有没有守着人类定下的规矩。\n\n今天靠神经网络造 AGI 是最优解，只是因为手上还没有 AGI。等它真的造出来，接下来就是代码自己迭代代码。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-26T23:19:42+08:00",
+          "title": "OpenAI翁家翌最新判断：神经网络只是AGI脚手架，AI终将回归纯代码",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-26",
@@ -94214,7 +94262,7 @@
           "hot": false,
           "hour": "2026-12-12 23:00",
           "id": "6b53fc26ca16934503f4",
-          "image": "media/OneMillion_AI/6578_1.webp",
+          "image": "",
           "link": "https://t.me/OneMillion_AI/6578",
           "source": "OneMillion_AI",
           "source_name": "动察Beating AI News",
@@ -109794,17 +109842,33 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 156,
+      "seven_day_count": 149,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 11,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
     {
       "id": "reorx_share",
-      "last_update": "2026-12-26T17:12:52+08:00",
+      "last_update": "2026-12-27T00:04:59+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-27",
+          "hot": false,
+          "hour": "2026-12-27 00:00",
+          "id": "bb2aa5eb8d4e4623521c",
+          "image": "media/reorx_share/7358_1.jpg",
+          "link": "https://t.me/reorx_share/7358",
+          "source": "reorx_share",
+          "source_name": "Reorx’s Forge",
+          "summary": "新博客: Agent 找你拍板时，该把什么摆在眼前",
+          "text": "新博客: Agent 找你拍板时，该把什么摆在眼前",
+          "time": "2026-12-27T00:04:59+08:00",
+          "title": "新博客: Agent 找你拍板时，该把什么摆在眼前",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-26",
@@ -113042,7 +113106,7 @@
       "seven_day_count": 29,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/reorx_share"
     },
