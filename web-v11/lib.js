@@ -2010,6 +2010,118 @@
       return /^[A-Za-z0-9_-]{6,20}$/.test(vid) ? `https://www.youtube-nocookie.com/embed/${vid}` : '';
     } catch { return ''; }
   }
+  const YT_VIDEO_ID_RE = /^[A-Za-z0-9_-]{11}$/;
+  const YT_HOSTS = new Set(['youtu.be', 'youtube.com', 'www.youtube.com', 'm.youtube.com', 'www.youtube-nocookie.com', 'youtube-nocookie.com']);
+  const YT_CHAPTERS_MIN = 2;
+  const YT_CHAPTERS_COLLAPSE_LIMIT = 8;
+  const YT_CHAPTERS_MAX = 100;
+  const YT_CHAPTER_MAX_START_S = 359999;
+
+  /** 白名单提取合法 11 位 YouTube video_id（拒绝 javascript:/非官方域名/非法字符与长度） */
+  function extractYoutubeVideoId(rawUrl) {
+    const safeU = safeHttpUrl(rawUrl);
+    if (!safeU) return '';
+    try {
+      const u = new URL(safeU);
+      const host = u.hostname.toLowerCase();
+      if (!YT_HOSTS.has(host)) return '';
+      let vid = '';
+      if (host === 'youtu.be') {
+        const m = /^\/([A-Za-z0-9_-]{11})\/?$/.exec(u.pathname || '');
+        if (m) vid = m[1];
+      } else if (u.pathname === '/watch') {
+        vid = u.searchParams.get('v') || '';
+      } else {
+        const m = /^\/(?:embed|shorts|live)\/([A-Za-z0-9_-]{11})\/?$/.exec(u.pathname || '');
+        if (m) vid = m[1];
+      }
+      return YT_VIDEO_ID_RE.test(vid) ? vid : '';
+    } catch { return ''; }
+  }
+  /** 章节等宽时间戳格式化：MM:SS（<1h，补零）或 H:MM:SS（>=1h）；非法值返回空串 */
+  function formatChapterTime(startS) {
+    if (typeof startS !== 'number' || !Number.isInteger(startS) || startS < 0 || startS > YT_CHAPTER_MAX_START_S) return '';
+    const h = Math.floor(startS / 3600);
+    const m = Math.floor((startS % 3600) / 60);
+    const s = startS % 60;
+    const mm = String(m).padStart(2, '0');
+    const ss = String(s).padStart(2, '0');
+    return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+  }
+  /** 白名单构造安全 YouTube 原片跳转链接：https://www.youtube.com/watch?v=<11位id>&t=<整数秒>s */
+  function youtubeWatchUrl(videoIdOrUrl, startS) {
+    if (typeof startS !== 'number' || !Number.isInteger(startS) || startS < 0 || startS > YT_CHAPTER_MAX_START_S) return '';
+    const raw = typeof videoIdOrUrl === 'string' ? videoIdOrUrl.trim() : '';
+    if (!raw) return '';
+    const vid = YT_VIDEO_ID_RE.test(raw) ? raw : extractYoutubeVideoId(raw);
+    return vid ? `https://www.youtube.com/watch?v=${vid}&t=${startS}s` : '';
+  }
+  /** 白名单构造安全 youtube-nocookie 内嵌定位地址（不自动播放，避免与新标签双声道冲突） */
+  function youtubeEmbedAtUrl(videoIdOrUrl, startS) {
+    if (typeof startS !== 'number' || !Number.isInteger(startS) || startS < 0 || startS > YT_CHAPTER_MAX_START_S) return '';
+    const raw = typeof videoIdOrUrl === 'string' ? videoIdOrUrl.trim() : '';
+    if (!raw) return '';
+    const vid = YT_VIDEO_ID_RE.test(raw) ? raw : extractYoutubeVideoId(raw);
+    return vid ? `https://www.youtube-nocookie.com/embed/${vid}?start=${startS}&rel=0` : '';
+  }
+  /** 严格规范化章节数组：仅保留整数 start_s>=0、严格单调递增、非空标题且至少 2 条 */
+  function normalizeYoutubeChapters(rawChapters, opts = {}) {
+    if (!Array.isArray(rawChapters)) return [];
+    const rawDur = opts && opts.durationMs;
+    const durMs = typeof rawDur === 'number' && Number.isFinite(rawDur) && rawDur > 0 ? rawDur : 0;
+    const out = [];
+    let prevStart = -1;
+    for (const row of rawChapters) {
+      if (!row || typeof row !== 'object') continue;
+      const startS = row.start_s;
+      if (typeof startS !== 'number' || !Number.isInteger(startS) || startS < 0 || startS > YT_CHAPTER_MAX_START_S) continue;
+      if (startS <= prevStart) continue;
+      if (durMs > 0 && startS * 1000 >= durMs) continue;
+      if (typeof row.title !== 'string') continue;
+      const title = row.title.replace(/[\x00-\x1f\x7f]+/g, ' ').replace(/\s+/g, ' ').trim();
+      if (!title) continue;
+      out.push({start_s: startS, title});
+      prevStart = startS;
+      if (out.length >= YT_CHAPTERS_MAX) break;
+    }
+    return out.length >= YT_CHAPTERS_MIN ? out : [];
+  }
+  /** 从 YouTube 条目读取有效结构化章节与合法 11 位 video_id */
+  function extractYoutubeChapters(item) {
+    if (!item || typeof item !== 'object') return {videoId: '', chapters: []};
+    const b = item.blogger || {};
+    const media = postMediaOf(item);
+    const ytMedia = media.find(m => m && m.type === 'youtube') || null;
+    if (b.platform !== 'youtube' && !ytMedia) return {videoId: '', chapters: []};
+    const rawChapters = (ytMedia && Array.isArray(ytMedia.chapters) ? ytMedia.chapters : null)
+      || (Array.isArray(item.chapters) ? item.chapters : null)
+      || (Array.isArray(b.chapters) ? b.chapters : null);
+    const durationMs = (ytMedia && ytMedia.duration_ms) || item.duration_ms || 0;
+    const chapters = normalizeYoutubeChapters(rawChapters, {durationMs});
+    const videoId = (ytMedia && extractYoutubeVideoId(ytMedia.url)) || extractYoutubeVideoId(item.url) || '';
+    return {videoId, chapters};
+  }
+  /** YouTube 详情页章节目录 HTML（<2 条有效单调章节时零渲染；>8 章默认折叠并提供展开/收起按钮） */
+  function youtubeChaptersHTML(item) {
+    const {videoId, chapters} = extractYoutubeChapters(item);
+    if (chapters.length < YT_CHAPTERS_MIN) return '';
+    const collapsible = chapters.length > YT_CHAPTERS_COLLAPSE_LIMIT;
+    const hasHours = chapters[chapters.length - 1].start_s >= 3600;
+    const rows = chapters.map((ch, idx) => {
+      const ts = formatChapterTime(ch.start_s);
+      const watchHref = videoId ? youtubeWatchUrl(videoId, ch.start_s) : '';
+      const extraAttr = collapsible && idx >= YT_CHAPTERS_COLLAPSE_LIMIT ? ' hidden data-yt-chapter-extra' : '';
+      const inner = `<span class="yt-chapter-time">${esc(ts)}</span><span class="yt-chapter-title">${esc(ch.title)}</span>${watchHref ? '<span class="yt-chapter-ext" aria-hidden="true">↗</span>' : ''}`;
+      const body = watchHref
+        ? `<a class="yt-chapter-row" href="${esc(watchHref)}" target="_blank" rel="noopener noreferrer" data-yt-chapter data-yt-chapter-idx="${idx}" data-yt-start-s="${ch.start_s}" data-yt-video-id="${esc(videoId)}">${inner}</a>`
+        : `<div class="yt-chapter-row is-static" data-yt-chapter-idx="${idx}" data-yt-start-s="${ch.start_s}">${inner}</div>`;
+      return `<li class="yt-chapter-li"${extraAttr}>${body}</li>`;
+    }).join('');
+    const toggle = collapsible
+      ? `<button type="button" class="yt-chapters-toggle" data-yt-chapters-toggle data-total="${chapters.length}" aria-expanded="false">展开全部 ${chapters.length} 章</button>`
+      : '';
+    return `<section class="yt-chapters${collapsible ? ' is-collapsed' : ''}${hasHours ? ' has-hours' : ''}" data-yt-chapters data-yt-chapters-count="${chapters.length}" aria-label="章节目录"><div class="yt-chapters-head"><h4 class="yt-chapters-heading">章节目录</h4><span class="yt-chapters-meta"><span class="yt-chapters-active" data-yt-chapters-active aria-live="polite"></span><span>${chapters.length} 章</span></span></div><ol class="yt-chapters-list" data-yt-chapters-list>${rows}</ol>${toggle}</section>`;
+  }
   function detailMediaHTML(item, blocks) {
     const b = item.blogger || {}, tg = item.tg || {};
     const telegram = b.platform === 'telegram';
@@ -2075,6 +2187,8 @@
     const {title, text} = blocksMarkup ? split : guardLongPostTitle(split.title, split.text, b.platform);
     const refs = refsHTML(item);
     const media = detailMediaHTML(item, blocks);
+    const chapters = youtubeChaptersHTML(item);
+    const mediaSlot = media + chapters;
     const name = bloggerName(item);
     const pt = postTime(item.published_at, fmtFull);
     const hideStats = isVideoPost(item) || isShortBloggerPost(item);
@@ -2092,7 +2206,7 @@
       : blocksMarkup ? `<div class="art-blocks" data-blocks>${blocksMarkup}</div>`
       : text ? `<div class="t-body">${linkify(text)}</div>`
       : !raw && !refs && needsBody ? `<div class="t-body none">${esc(NO_BODY)}</div>` : '';
-    const content = (blocksMarkup || telegram) ? media + body + forwardChainHTML(b) : body + forwardChainHTML(b) + media;
+    const content = (blocksMarkup || telegram) ? mediaSlot + body + forwardChainHTML(b) : body + forwardChainHTML(b) + mediaSlot;
     const comments = telegram ? opts.comments || '' : xCommentsHTML(item, false);
     return `<article class="tweet breathing-detail${telegram ? ' tg-detail' : ''}" data-id="${esc(item.id)}">${head}${titleEl}${detailOriginalHTML(item, d)}<div class="art-body-zh" data-art-zh>${pending}${content}${refs}</div>${detailStatsHTML(item)}${comments}</article>`;
   }
@@ -3806,7 +3920,8 @@
     WORKBENCH_KEY, LIST_WIDTH_MIN, LIST_WIDTH_MAX, LIST_WIDTH_DEF, clampListWidth, sanitizeWorkbenchPrefs, loadWorkbenchPrefs, saveWorkbenchPrefs,
     READ_IDS_KEY, LEGACY_READ_KEY, READ_IDS_MAX, isValidReadId, normalizeReadIds, parseReadIds, loadReadIds, saveReadIds, addReadIds, undoReadIds,
     formatNumberComma, readingStats, originalSubtitleOf, resolveStandaloneOriginal, hasStandaloneOriginalBody, articleOriginalHTML, ORIG_REF_RE, validOrigRef, itemOrigRef, hasArticleOriginal, countBlockTextSlots, buildOrigRenderModel, findFirstVisibleSlotAnchor, calcOrigSlotScrollTop, formatArticlePlainText, readerGreeting, selectGuideItems, isEditableTarget, articleBelongsToStream, shouldClearDetailOnStreamSwitch, createScrollMemory,
-    BLOGGER_RHYTHMS, QUICK_PLATFORMS, READ_PLATFORMS, READ_LONG_POST_THRESHOLD, QUICK_ANCHOR_KEY, VIDEO_WATCH_KEY, formatBadgeCount, bloggerRhythmOf, defaultRhythmForPlatform, platformMatchesRhythm, isContextlessAtReply, isXReplyToOther, isPureXRetweet, isXNoisePost, beijingHourKey, prepareBloggerFeedEntries, tgDigestCardHTML, authorStreakBarHTML, loadQuickAnchor, saveQuickAnchor, formatAnchorTime, quickAnchorDividerHTML, computeReadQueueStats, readQueueBarHTML, computeVideoWatchPct, resolveVideoWatchState, loadVideoWatchMap, saveVideoOpened, saveVideoWatchProgress, videoGridCardHTML};
+    BLOGGER_RHYTHMS, QUICK_PLATFORMS, READ_PLATFORMS, READ_LONG_POST_THRESHOLD, QUICK_ANCHOR_KEY, VIDEO_WATCH_KEY, formatBadgeCount, bloggerRhythmOf, defaultRhythmForPlatform, platformMatchesRhythm, isContextlessAtReply, isXReplyToOther, isPureXRetweet, isXNoisePost, beijingHourKey, prepareBloggerFeedEntries, tgDigestCardHTML, authorStreakBarHTML, loadQuickAnchor, saveQuickAnchor, formatAnchorTime, quickAnchorDividerHTML, computeReadQueueStats, readQueueBarHTML, computeVideoWatchPct, resolveVideoWatchState, loadVideoWatchMap, saveVideoOpened, saveVideoWatchProgress, videoGridCardHTML,
+    YT_VIDEO_ID_RE, YT_CHAPTERS_MIN, YT_CHAPTERS_COLLAPSE_LIMIT, YT_CHAPTERS_MAX, YT_CHAPTER_MAX_START_S, extractYoutubeVideoId, formatChapterTime, youtubeWatchUrl, youtubeEmbedAtUrl, normalizeYoutubeChapters, extractYoutubeChapters, youtubeChaptersHTML};
   if (typeof module !== 'undefined' && module.exports) module.exports = Lib;
   else root.RebangLib = Lib;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -6467,6 +6467,46 @@
       setArticleLangMode(box && box.classList.contains('on') ? 'zh' : 'orig');
       return;
     }
+    const ytChapToggle = t.closest('[data-yt-chapters-toggle]');
+    if (ytChapToggle) {
+      e.stopPropagation();
+      const sec = ytChapToggle.closest('[data-yt-chapters]');
+      if (sec) {
+        const expanded = ytChapToggle.getAttribute('aria-expanded') !== 'true';
+        ytChapToggle.setAttribute('aria-expanded', String(expanded));
+        sec.classList.toggle('is-expanded', expanded);
+        sec.classList.toggle('is-collapsed', !expanded);
+        sec.querySelectorAll('[data-yt-chapter-extra]').forEach(li => { li.hidden = !expanded; });
+        const total = Number(ytChapToggle.dataset.total) || sec.querySelectorAll('[data-yt-chapter-idx]').length;
+        ytChapToggle.textContent = expanded ? '收起' : `展开全部 ${total} 章`;
+      }
+      return;
+    }
+    const ytChap = t.closest('[data-yt-chapter]');
+    if (ytChap) {
+      e.stopPropagation();
+      const sec = ytChap.closest('[data-yt-chapters]');
+      if (sec) {
+        sec.querySelectorAll('[data-yt-chapter].is-active').forEach(el => {
+          el.classList.remove('is-active');
+          el.removeAttribute('aria-current');
+        });
+        ytChap.classList.add('is-active');
+        ytChap.setAttribute('aria-current', 'true');
+        const activeEl = sec.querySelector('[data-yt-chapters-active]');
+        const tsText = ytChap.querySelector('.yt-chapter-time')?.textContent || '';
+        if (activeEl) activeEl.textContent = tsText ? `已选 ${tsText}` : '';
+      }
+      const startS = Number(ytChap.dataset.ytStartS);
+      const vid = ytChap.dataset.ytVideoId || '';
+      const embedFrame = $('#articleBody [data-vid-embed="youtube"] iframe');
+      const embedAt = L.youtubeEmbedAtUrl ? L.youtubeEmbedAtUrl(vid, startS) : '';
+      if (embedFrame && embedAt && embedFrame.getAttribute('src') !== embedAt) {
+        embedFrame.setAttribute('src', embedAt);
+      }
+      if (articleId && !artFromRound) markVideoOpened(articleId);
+      return;
+    }
     const vaultRefillBtn = t.closest('[data-vault-refill]');
     if (vaultRefillBtn) {
       e.stopPropagation();
