@@ -189,8 +189,9 @@ class PortraitSettingsBrowserTests(unittest.TestCase):
         self._long_press(page, 300, self._rect(page, '.tabbar')['t'] - 20)
         cancel = page.locator('#cardMenu [data-menu=cancel]')
         for height in (200, 329):
-            page.set_viewport_size({'width': 626, 'height': height})
+            # 先注入模拟安全区再改视口：页面只在 resize 后 60ms 重排一次，样式晚到就不会再算
             page.add_style_tag(content=f'body > div[style*="safe-area-inset-top"] {{padding-top: 24px !important; padding-bottom: {height // 10}px !important}}')
+            page.set_viewport_size({'width': 626, 'height': height})
             page.wait_for_function("(h) => document.querySelector('#cardMenu .box').style.maxHeight === h", arg=f'{height - 48 - height // 10}px')
             box = self._rect(page, '#cardMenu .box')
             self.assertGreaterEqual(box['t'], 35)

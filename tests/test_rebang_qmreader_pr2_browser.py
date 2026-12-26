@@ -893,9 +893,11 @@ class QMReaderPR2BrowserTests(unittest.TestCase):
         # 2. 长文目录跳转 + 块级阅读位置记忆落盘与刷新恢复
         page.locator('#btnArtToc').click()
         page.locator('#tocPanel:not([hidden])').wait_for()
+        # 目录跳转是平滑滚动：固定等 150ms 在慢机器上会读到动画中途（CI 三次都是 160），改等浏览器报滚动结束
+        page.evaluate('document.querySelector("#articleBody").addEventListener("scrollend", () => { window.__tocScrollEnded = true; }, {once: true})')
         page.locator('#tocList .toc-item').nth(1).click()
         page.locator('#tocPanel').wait_for(state='hidden')
-        page.wait_for_timeout(150)
+        page.wait_for_function('window.__tocScrollEnded === true')
         saved_scroll = page.evaluate('document.querySelector("#articleBody").scrollTop')
         self.assertGreater(saved_scroll, 200)
 
