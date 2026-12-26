@@ -35824,8 +35824,40 @@
     },
     {
       "id": "CE_Observe",
-      "last_update": "2026-12-25T17:17:43+08:00",
+      "last_update": "2026-12-26T17:53:38+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-26",
+          "hot": false,
+          "hour": "2026-12-26 17:00",
+          "id": "e7fc1fdae283c1ac4f9b",
+          "image": "",
+          "link": "https://t.me/CE_Observe/45090",
+          "source": "CE_Observe",
+          "source_name": "每日消费电子观察",
+          "summary": "多家中国企业反制 Anthropic：声湃、蚂蚁 inclusionAI、原点星辉接连出手，限制 Claude 爬取或使用相关资源",
+          "text": "多家中国企业反制 Anthropic：声湃、蚂蚁 inclusionAI、原点星辉接连出手，限制 Claude 爬取或使用相关资源",
+          "time": "2026-12-26T17:53:38+08:00",
+          "title": "多家中国企业反制 Anthropic：声湃、蚂蚁 inclusionAI、原点星辉接连出手，限制 Claude 爬取或使用相关资源",
+          "type": "telegram"
+        },
+        {
+          "category": "其他",
+          "day": "2026-12-26",
+          "hot": false,
+          "hour": "2026-12-26 17:00",
+          "id": "ddcc6378532992cce79c",
+          "image": "media/CE_Observe/45089_1.jpg",
+          "link": "https://t.me/CE_Observe/45089",
+          "source": "CE_Observe",
+          "source_name": "每日消费电子观察",
+          "summary": "仓颉输入法发明人朱邦复离世，享年 89 岁",
+          "text": "仓颉输入法发明人朱邦复离世，享年 89 岁",
+          "time": "2026-12-26T17:43:15+08:00",
+          "title": "仓颉输入法发明人朱邦复离世，享年 89 岁",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-25",
@@ -48484,10 +48516,10 @@
         }
       ],
       "name": "每日消费电子观察",
-      "seven_day_count": 61,
+      "seven_day_count": 63,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 2,
       "type": "telegram",
       "url": "https://t.me/CE_Observe"
     },
@@ -56503,8 +56535,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-26T16:23:07+08:00",
+      "last_update": "2026-12-26T17:13:19+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-26",
+          "hot": true,
+          "hour": "2026-12-26 17:00",
+          "id": "133377fecf957b8f4ade",
+          "image": "",
+          "link": "https://t.me/zaihuapd/46021",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "仓颉输入法发明人朱邦复于 2026 年 12 月 25 日凌晨 3 时 55 分离世，享年 89 岁，消息来自朱邦复工作室网站留言板的通告。\n\n朱邦复 1976 年完成仓颉前身“中文形意检字法”，1982 年登报放弃仓颉输入法的使用专利权，让业界免费采用。仓颉及简化版速成输入法至今仍是香港和澳门常用的中文输入法。\n\nunwire.hk\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "仓颉输入法发明人朱邦复于 2026 年 12 月 25 日凌晨 3 时 55 分离世，享年 89 岁，消息来自朱邦复工作室网站留言板的通告。\n\n朱邦复 1976 年完成仓颉前身“中文形意检字法”，1982 年登报放弃仓颉输入法的使用专利权，让业界免费采用。仓颉及简化版速成输入法至今仍是香港和澳门常用的中文输入法。\n\nunwire.hk\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-26T17:13:19+08:00",
+          "title": "仓颉输入法发明人朱邦复离世，享年 89 岁",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-26",
@@ -82283,10 +82331,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 129,
+      "seven_day_count": 130,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 13,
+      "today_count": 14,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -85777,8 +85825,24 @@
     },
     {
       "id": "yxzbp",
-      "last_update": "2026-12-26T12:26:08+08:00",
+      "last_update": "2026-12-26T17:18:23+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-26",
+          "hot": false,
+          "hour": "2026-12-26 17:00",
+          "id": "75b71e92f2fe9a47415b",
+          "image": "media/yxzbp/10388_1.jpg",
+          "link": "https://t.me/yxzbp/10388",
+          "source": "yxzbp",
+          "source_name": "严选君综合福利社",
+          "summary": "机器人：@kuai\n\n👉",
+          "text": "机器人：@kuai\n\n👉",
+          "time": "2026-12-26T17:18:23+08:00",
+          "title": "TG必备的搜索引擎，快搜kuai帮你发现有趣群组、频道、视频、音乐、电影、新闻 | Find cool stuff all in one bot!",
+          "type": "telegram"
+        },
         {
           "category": "数码",
           "day": "2026-12-26",
@@ -88757,10 +88821,10 @@
         }
       ],
       "name": "严选君综合福利社",
-      "seven_day_count": 19,
+      "seven_day_count": 20,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 5,
+      "today_count": 6,
       "type": "telegram",
       "url": "https://t.me/yxzbp"
     },
@@ -98995,7 +99059,7 @@
         {
           "category": "科技",
           "day": "2026-11-26",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-26 18:00",
           "id": "89cd24fff399c0a82ab1",
           "image": "",
@@ -109611,8 +109675,24 @@
     },
     {
       "id": "reorx_share",
-      "last_update": "2026-12-26T16:51:30+08:00",
+      "last_update": "2026-12-26T17:12:52+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-26",
+          "hot": false,
+          "hour": "2026-12-26 17:00",
+          "id": "a420219d32122d9594f3",
+          "image": "media/reorx_share/7355_1.jpg",
+          "link": "https://t.me/reorx_share/7355",
+          "source": "reorx_share",
+          "source_name": "Reorx’s Forge",
+          "summary": "vibench会实时监控 AI 订阅的额度，并能自定义阈值，当某个订阅额度过低时，会给正在工作的 coordinator 推送系统消息，使其根据指示对 worker 的模型选择进行动态调整。",
+          "text": "vibench会实时监控 AI 订阅的额度，并能自定义阈值，当某个订阅额度过低时，会给正在工作的 coordinator 推送系统消息，使其根据指示对 worker 的模型选择进行动态调整。",
+          "time": "2026-12-26T17:12:52+08:00",
+          "title": "vibench会实时监控 AI 订阅的额度，并能自定义阈值，当某个订阅额度过低时，会给正在工作的 coordinator 推送系统消息，使其根据指示对 worker 的模型…",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-26",
@@ -112831,10 +112911,10 @@
         }
       ],
       "name": "Reorx’s Forge",
-      "seven_day_count": 28,
+      "seven_day_count": 29,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 2,
       "type": "telegram",
       "url": "https://t.me/reorx_share"
     },

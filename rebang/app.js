@@ -270,6 +270,7 @@
   let qwBudgetLoaded = false, qwBudget = 5, qwBatch = 0;
   let qwPack = null, qwPackVersion = null, qwLoading = false, qwLoadFailed = false, qwFallbackEntries = null;
   let crossMentionsDoc = null, crossMentionsReq = null;
+  let longformPointsDoc = null, longformPointsReq = null, longformPointsFailed = false;
   let idIndex = null;
   let dataEpoch = 0;
   const pendingFindCtls = new Set();
@@ -925,8 +926,12 @@
         inlineBtn.removeAttribute('aria-busy');
       }
       if (articleOrigOpen) {
+        const lpDelta = zhScrollTopBeforeOrig !== null && zhScrollTopBeforeOrig > 0 && window.RebangLongformPoints
+          ? window.RebangLongformPoints.measurePendingOrigCompensation(body)
+          : (window.RebangLongformPoints ? (window.RebangLongformPoints.measurePendingOrigCompensation(body), 0) : 0);
         if (zhScrollTopBeforeOrig !== null) {
-          body.scrollTop = zhScrollTopBeforeOrig;
+          const maxScroll = Math.max(0, body.scrollHeight - body.clientHeight);
+          body.scrollTop = Math.min(maxScroll, Math.max(0, Math.round(zhScrollTopBeforeOrig + lpDelta)));
           readPosState.capturedScrollTop = body.scrollTop;
           readPosState.restoredGuardTop = body.scrollTop;
           $('#artBar').classList.toggle('solid', body.scrollTop > 60);
@@ -1055,6 +1060,59 @@
     })();
     crossMentionsReq = req;
     try { return await req; } finally { if (crossMentionsReq === req) crossMentionsReq = null; }
+  }
+  async function ensureLongformPoints(fresh = false) {
+    const LP = window.RebangLongformPoints;
+    if (!LP || !meta) return null;
+    if (!fresh && longformPointsFailed) return null;
+    if (!fresh && longformPointsDoc && LP.isValidDoc(longformPointsDoc, meta)) {
+      return longformPointsDoc;
+    }
+    if (longformPointsReq && !fresh) return longformPointsReq;
+    const epoch = dataEpoch;
+    const req = (async () => {
+      try {
+        const doc = await getJSON('longform-points.json', fresh);
+        if (epoch !== dataEpoch) return null;
+        if (LP.isValidDoc(doc, meta)) {
+          longformPointsDoc = doc;
+          longformPointsFailed = false;
+          return doc;
+        }
+        longformPointsFailed = true;
+      } catch (e) {
+        if (epoch === dataEpoch) longformPointsFailed = true;
+      }
+      return null;
+    })();
+    longformPointsReq = req;
+    try { return await req; } finally { if (longformPointsReq === req) longformPointsReq = null; }
+  }
+  async function mountArticleLongformPoints(it, gen) {
+    const LP = window.RebangLongformPoints;
+    const body = $('#articleBody');
+    if (!LP || !body || !it || !it.id) return;
+    if (!LP.hasLongformPoints(meta, it.id)) return;
+    const doc = await ensureLongformPoints(false);
+    if (gen !== articleGen || !articleOpen || articleId !== it.id) return;
+    const entry = LP.getEntryForItem(doc, it.id);
+    if (!entry) return;
+    LP.mountIntoArticle(body, entry, {
+      barEl: $('#artBar'),
+      inOrigMode: Boolean(articleOrigOpen || body.classList.contains('is-orig-mode')),
+      calcOrigSlotScrollTop: L.calcOrigSlotScrollTop,
+      reduceMotion: REDUCE.matches,
+      onScrollCompensated: (nextTop) => {
+        readPosState.capturedScrollTop = nextTop;
+        readPosState.restoredGuardTop = nextTop;
+        $('#artBar')?.classList.toggle('solid', nextTop > 60);
+        updateTocActive(false);
+      },
+      onJump: () => {
+        $('#artBar')?.classList.toggle('solid', body.scrollTop > 60);
+        updateTocActive(false);
+      },
+    });
   }
   async function mountArticleCrossMentions(it, gen, {expanded = false, restoreScrollTop = null} = {}) {
     const CM = window.RebangCrossMentions;
@@ -4786,8 +4844,9 @@
       $('#artBar').classList.toggle('solid', targetTop > 60);
       requestAnimationFrame(() => {
         if (articleOpen && articleId === id) {
-          body.scrollTop = targetTop;
-          $('#artBar').classList.toggle('solid', targetTop > 60);
+          const expectedTop = readPosState.restoredGuardTop !== null ? readPosState.restoredGuardTop : targetTop;
+          body.scrollTop = expectedTop;
+          $('#artBar').classList.toggle('solid', expectedTop > 60);
         }
       });
     } else {
@@ -4816,6 +4875,7 @@
     }
     if (!opts.refreshing) saveRecentItem(it);
     renderNav();
+    mountArticleLongformPoints(it, articleGen);
     mountArticleCrossMentions(it, articleGen, {
       expanded: Boolean(opts.expandCrossMentions),
       restoreScrollTop: typeof opts.restoreScrollTop === 'number' ? opts.restoreScrollTop : null,
@@ -5233,6 +5293,7 @@
     openSeq++; origLoadSeq++; origInFlight = null; abortPendingFinds();
     articleStack.length = 0; pendingStackPop = null; artFromRound = false;
     roundDoc = null; crossMentionsDoc = null; crossMentionsReq = null;
+    longformPointsDoc = null; longformPointsReq = null; longformPointsFailed = false;
     qwPack = null; qwPackVersion = null; qwBatch = 0; qwFallbackEntries = null; qwLoadFailed = false;
     items.clear(); idIndex = null; bloggers = null; bloggerFeeds.clear(); blFeed = null; blObs?.disconnect();
     blRequest = blVersion = blFailure = null; blFresh = blRecoveryUsed = false;
