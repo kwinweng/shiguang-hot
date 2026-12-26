@@ -5014,8 +5014,24 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-26T12:12:15+08:00",
+      "last_update": "2026-12-26T13:39:26+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-26",
+          "hot": false,
+          "hour": "2026-12-26 13:00",
+          "id": "10925fa07560e93f05b8",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33981",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "网红行业市场趋于饱和，多数全职博主收入难以覆盖基本生活开支。NeoReach人才经理Nicole Jones指出，即便两年前业绩出色的创作者目前也普遍陷入困境。\n\n数据显示仅10%的全职网红年收入超过10万美元，多数人不足4.4万美元。由于算法优先考虑参与度而非粉丝量，品牌投放预算正转向Meta及TikTok的广告推广，或青睐更具性价比的UGC内容创作者，导致中层网红议价能力大幅下降。多名受访网红表示，为维持社交媒体上的光鲜形象，不得不通过退回活动礼服、背负债务、隐瞒兼职工作或入住父母家中来维持生活。\n\n—— The Cut",
+          "text": "网红行业市场趋于饱和，多数全职博主收入难以覆盖基本生活开支。NeoReach人才经理Nicole Jones指出，即便两年前业绩出色的创作者目前也普遍陷入困境。\n\n数据显示仅10%的全职网红年收入超过10万美元，多数人不足4.4万美元。由于算法优先考虑参与度而非粉丝量，品牌投放预算正转向Meta及TikTok的广告推广，或青睐更具性价比的UGC内容创作者，导致中层网红议价能力大幅下降。多名受访网红表示，为维持社交媒体上的光鲜形象，不得不通过退回活动礼服、背负债务、隐瞒兼职工作或入住父母家中来维持生活。\n\n—— The Cut",
+          "time": "2026-12-26T13:39:26+08:00",
+          "title": "网红行业盈利能力下滑：多数创作者面临入不敷出困境",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-26",
@@ -32122,10 +32138,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 125,
+      "seven_day_count": 126,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 4,
+      "today_count": 5,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -40261,7 +40277,7 @@
         {
           "category": "其他",
           "day": "2026-11-26",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-26 13:00",
           "id": "4f8dce8371b44d96cf30",
           "image": "",
@@ -40293,7 +40309,7 @@
         {
           "category": "数码",
           "day": "2026-11-26",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-26 13:00",
           "id": "f689f1ed432ccb57f590",
           "image": "",
@@ -56439,8 +56455,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-26T12:55:21+08:00",
+      "last_update": "2026-12-26T13:56:58+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-26",
+          "hot": false,
+          "hour": "2026-12-26 13:00",
+          "id": "56a29778a2bd9f73f58f",
+          "image": "media/zaihuapd/46016_1.jpg",
+          "link": "https://t.me/zaihuapd/46016",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "据《华尔街日报》调查，朝鲜黑客利用美国 AI 工具开发恶意软件，相关服务器存有窃自超过 1,400 名受害者的文件。今年 10 月币安 60 亿美元失窃案前，这一团伙已入侵至少 5 名币安员工的电脑，含 2 名高管。\n\n黑客的 Claude 聊天标题显示，他们试图窃取密码和键盘输入。常见手法是用虚假视频通话偷录受害者，诱导对方“更新”应用以植入恶意软件，盗取加密货币，再用录像诱骗下一人。\n\n华尔街日报\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "据《华尔街日报》调查，朝鲜黑客利用美国 AI 工具开发恶意软件，相关服务器存有窃自超过 1,400 名受害者的文件。今年 10 月币安 60 亿美元失窃案前，这一团伙已入侵至少 5 名币安员工的电脑，含 2 名高管。\n\n黑客的 Claude 聊天标题显示，他们试图窃取密码和键盘输入。常见手法是用虚假视频通话偷录受害者，诱导对方“更新”应用以植入恶意软件，盗取加密货币，再用录像诱骗下一人。\n\n华尔街日报\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-26T13:56:58+08:00",
+          "title": "朝鲜黑客借助美国 AI 行窃，逾 1,400 名受害者文件被盗",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-26",
@@ -56460,7 +56492,7 @@
         {
           "category": "科技",
           "day": "2026-12-26",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-26 12:00",
           "id": "b0553a312c7f518a8b42",
           "image": "",
@@ -60863,7 +60895,7 @@
           "hot": true,
           "hour": "2026-12-12 13:00",
           "id": "450694e9f1a8316cf66e",
-          "image": "media/zaihuapd/45729_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45729",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -82139,10 +82171,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 124,
+      "seven_day_count": 125,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 8,
+      "today_count": 9,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -88622,8 +88654,40 @@
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-26T13:02:25+08:00",
+      "last_update": "2026-12-26T13:22:32+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-26",
+          "hot": false,
+          "hour": "2026-12-26 13:00",
+          "id": "72641ab98ac0c8f9417e",
+          "image": "media/OneMillion_AI/6957_1.jpg",
+          "link": "https://t.me/OneMillion_AI/6957",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "蚂蚁百灵正式开源 560B 原生多模态旗舰 Ling-3.3-flash（每 Token 激活 25B）。参数规模与 18 天前的上代 Ling-3.2-flash 相同，但第三方 Artificial Analysis 综合智能指数从 30 分涨到 41 分。\n\n这一总分超过 DeepSeek V4.1 Flash（40 分）和闭源的 Qwen4 Max（39 分），在国产模型中仅次于 Kimi K3.1 Pro 和 MiniMax-M4（43 分）。多步工作流执行升至 78.7%，超过 Claude Opus 5.5，事实幻觉率压低四成至 20.8%。不过它在高难度代码测试 FrontierCode 里只拿到 23.9%，低于 DeepSeek V4.1 Flash（28.4%）和 MiniMax-M4（32.9%）。\n\n长文本和出字速度也有明显升级，100 万 Token 上下文从上代算法硬拉改为原生训练支持。官方还开源了配套提速小模型 DSpark，自测在一台 8 卡 H20-3E 服务器上，即使喂满 100 万上下文，单人体验仍超过每秒 250 Token，长文并发承载力达上",
+          "text": "蚂蚁百灵正式开源 560B 原生多模态旗舰 Ling-3.3-flash（每 Token 激活 25B）。参数规模与 18 天前的上代 Ling-3.2-flash 相同，但第三方 Artificial Analysis 综合智能指数从 30 分涨到 41 分。\n\n这一总分超过 DeepSeek V4.1 Flash（40 分）和闭源的 Qwen4 Max（39 分），在国产模型中仅次于 Kimi K3.1 Pro 和 MiniMax-M4（43 分）。多步工作流执行升至 78.7%，超过 Claude Opus 5.5，事实幻觉率压低四成至 20.8%。不过它在高难度代码测试 FrontierCode 里只拿到 23.9%，低于 DeepSeek V4.1 Flash（28.4%）和 MiniMax-M4（32.9%）。\n\n长文本和出字速度也有明显升级，100 万 Token 上下文从上代算法硬拉改为原生训练支持。官方还开源了配套提速小模型 DSpark，自测在一台 8 卡 H20-3E 服务器上，即使喂满 100 万上下文，单人体验仍超过每秒 250 Token，长文并发承载力达上代 2.75 倍。多图输入则靠压缩图片冗余信息提速，一次传 32 张图的等待回复时间从 25.11 秒缩短到 12.34 秒。\n\n百灵还同步开源终端编程工具 Ling-Harness。它基于开源终端代理 pi 改造，专攻持续数小时的长程编码，用外层代码写死规则而非靠提示词约束模型。它会自动重建残缺工具调用、遇死循环直接熔断、压缩上下文时锁住原始任务，并支持并行子代理查错。\n\n约 567GB 的 FP8 权重已上线 Hugging Face 和魔搭社区，API 即将推出。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-26T13:22:32+08:00",
+          "title": "蚂蚁百灵开源Ling-3.3-flash与终端工具Ling-Harness：跑分较上代涨11分，略超DeepSeek V4.1 Flash最新版",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-26",
+          "hot": false,
+          "hour": "2026-12-26 13:00",
+          "id": "6d61d76c33d87fca6102",
+          "image": "media/OneMillion_AI/6956_1.jpg",
+          "link": "https://t.me/OneMillion_AI/6956",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "京东在 PC 网页端上线了语音支付，称这是行业首个面向 AI 操作电脑场景的支付方案。像 OpenAI Skydive 这类工具已经能替人搜商品、比价和加购，但到了结账还得人回来输密码。有了这项功能，AI 把商品带到收银台亮出金额后，用户按提示读出确认词就能付款。\n\n扣款权依然留在人手里，每笔都必须本人现场开口放行。系统靠动态语音指令和活体声纹把关，官方称可防录音回放和 AI 合成声音，付款前还会校验订单是否符合本人授权和意图。除京东主站外，其他接入京东收银台的网站也可一键升级开通。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "text": "京东在 PC 网页端上线了语音支付，称这是行业首个面向 AI 操作电脑场景的支付方案。像 OpenAI Skydive 这类工具已经能替人搜商品、比价和加购，但到了结账还得人回来输密码。有了这项功能，AI 把商品带到收银台亮出金额后，用户按提示读出确认词就能付款。\n\n扣款权依然留在人手里，每笔都必须本人现场开口放行。系统靠动态语音指令和活体声纹把关，官方称可防录音回放和 AI 合成声音，付款前还会校验订单是否符合本人授权和意图。除京东主站外，其他接入京东收银台的网站也可一键升级开通。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-26T13:16:28+08:00",
+          "title": "京东PC端上线语音支付：AI挑完商品后开口确认付款，自称行业首个",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-26",
@@ -98899,7 +98963,7 @@
         {
           "category": "数码",
           "day": "2026-11-26",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-26 14:00",
           "id": "d6ce63de1edc60a2c41a",
           "image": "",
@@ -109394,10 +109458,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 152,
+      "seven_day_count": 154,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 7,
+      "today_count": 9,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
