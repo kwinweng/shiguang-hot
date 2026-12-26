@@ -14907,7 +14907,7 @@
         {
           "category": "科技",
           "day": "2026-11-26",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-26 08:00",
           "id": "0d6580545e0fcd573111",
           "image": "",
@@ -66300,7 +66300,7 @@
         {
           "category": "科技",
           "day": "2026-11-26",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-26 07:00",
           "id": "cb263fb030ca2721cdea",
           "image": "",
@@ -98691,7 +98691,7 @@
         {
           "category": "科技",
           "day": "2026-11-26",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-26 09:00",
           "id": "4d2e8a06b22944fbad74",
           "image": "",
@@ -98707,7 +98707,7 @@
         {
           "category": "科技",
           "day": "2026-11-26",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-26 08:00",
           "id": "6c102301fa043936bbef",
           "image": "",
