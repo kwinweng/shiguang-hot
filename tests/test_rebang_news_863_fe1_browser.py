@@ -468,16 +468,17 @@ class News863Fe1DesignBaseBrowserTests(unittest.TestCase):
                 head_box = page.locator('.list-head').bounding_box()
                 self.assertLessEqual(head_box['height'], 38, f'横屏顶栏过高: {head_box["height"]}px')
 
-                # 右侧空态不再摆无关「今日简报导读」
+                # 右侧空态极简：无导读列表与操作按钮/快捷键表
                 self.assertTrue(page.locator('#readerEmpty').is_visible())
-                self.assertFalse(page.locator('#readerGuideList').is_visible())
+                self.assertEqual(page.locator('#readerGuideList').count(), 0)
+                self.assertFalse(page.locator('#readerEmptyActs').is_visible())
 
                 # 通过顶栏抽屉切博主，验证横屏双栏博主模式 + 视频卡横排 + 右侧空态无简报
                 page.locator('#btnExpandNav').click()
                 page.locator('.desk-nav [data-desk-view="blogger"]').click()
                 page.locator('#blRows .tweet.brow').first.wait_for(state='visible')
                 self.assertEqual(page.locator('#readerEmpty').get_attribute('data-empty-mode'), 'blogger')
-                self.assertFalse(page.locator('#readerGuideList').is_visible())
+                self.assertEqual(page.locator('#readerGuideList').count(), 0)
 
                 # 切看片 Tab：横屏四列 16:9 视频网格，顶栏仍压至 36px
                 self.assertLessEqual(page.locator('#blTopBar').bounding_box()['height'], 38)
@@ -498,10 +499,14 @@ class News863Fe1DesignBaseBrowserTests(unittest.TestCase):
                 nav_plats = page.evaluate("() => Array.from(document.querySelectorAll('#navBloggerTree [data-nav-plat]'), e => e.dataset.navPlat)")
                 self.assertEqual(nav_plats, ['x', 'telegram', 'weibo', 'jike', 'wechat', 'youtube', 'blog'])
 
-                # 桌面切博主：右侧空态为「博主精选」，不再摆无关「今日简报导读」
+                # 桌面切博主：右侧空态为极简博主提示，不再摆无关「今日简报导读」或导读列表
                 page.locator('.desk-nav [data-desk-view="blogger"]').click()
                 page.locator('#blRows .tweet.brow').first.wait_for(state='visible')
-                self.assertEqual(page.locator('#readerGuideHeading').inner_text().strip(), '博主精选')
+                self.assertEqual(page.locator('#readerEmpty').get_attribute('data-empty-mode'), 'blogger')
+                self.assertEqual(page.locator('#readerEmptyTitle').inner_text().strip(), '挑选一篇开始阅读')
+                self.assertEqual(page.locator('#readerGuideList').count(), 0)
+                self.assertTrue(page.locator('#btnStartReading').is_visible())
+                self.assertTrue(page.locator('#btnGoBrief').is_visible())
                 self.assertNotIn('今日简报无关条目', page.locator('#readerEmpty').inner_text())
 
                 # 桌面非触屏打开长文：文末保留「J 连读」键盘提示

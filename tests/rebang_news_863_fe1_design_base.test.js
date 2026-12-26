@@ -182,7 +182,7 @@ test('5) 横屏手机专属双栏断点 + 详情解耦（短帖原地展开、�
   assert.match(lb, /\.mini-rail,\.pane-resizer,\.tabbar\{display:none\}/);
   assert.match(lb, /\.list-head\{[^}]*height:36px/);
   assert.match(lb, /\.article-bar\{height:36px/);
-  assert.match(lb, /\.reader-empty \.digest-head,\.reader-empty \.digest-list,\.reader-empty \.kbd-sheet\{display:none\}/);
+  assert.match(lb, /\.reader-empty \.empty-kicker,\.reader-empty \.reader-empty-acts,\.reader-empty \.kbd-sheet\{display:none\}/);
   assert.match(lb, /\.bl-video-layout\{display:grid;grid-template-columns:160px minmax\(0,1fr\)/);
 
   // 触屏设备隐藏 J 连读与快捷键速查

@@ -373,35 +373,36 @@ class Wave1ABrowserTests(unittest.TestCase):
                 page, reqs = self._new_page(width=1440, height=900, color_scheme=scheme)
                 self._open(page)
 
-                # 硬红线：首页冷启动未点「我有 5 分钟」且未打开搜索面板，search-index.json 请求严格 === 0
+                # 硬红线：首页冷启动与打开「简报」默认每日简报页，search-index.json 请求严格 === 0
                 self.assertEqual([u for u in reqs if 'search-index.json' in u], [])
-                # 默认仍在「本轮导读」
-                self.assertEqual(page.locator('#qwEmptySwitch [data-qw-tab="round"]').get_attribute('aria-selected'), 'true')
-                self.assertEqual(page.locator('#readerGuideHeading').inner_text().strip(), '本轮导读')
-                self.assertTrue(page.locator('#qwDesktopHost').is_hidden())
-                self.assertTrue(page.locator('#sgFiveMinBlock').is_hidden())
+                self.assertEqual(page.locator('#sgBriefHost, #sgBriefBlock, #sgRoundBlock, #sgFiveMinBlock, #qwEmptySwitch, #qwDesktopHost, #readerGuideList').count(), 0)
 
-                # 点开「我有 5 分钟」后才按需懒加载 search-index.json
-                page.locator('#qwEmptySwitch [data-qw-tab="five"]').click()
-                page.locator('#qwDesktopHost [data-qw-item-id]').first.wait_for(state='visible')
+                # 从桌面空态「前往简报」进入「简报」页（默认每日简报），仍严格 0 次请求 search-index.json
+                page.locator('#btnGoBrief').click()
+                page.locator('#view-brief.on #briefSubTabs [data-brief-tab="daily"].active').wait_for(state='visible')
+                self.assertEqual([u for u in reqs if 'search-index.json' in u], [])
+
+                # 主动点开「我有 5 分钟」子视图后才按需懒加载 search-index.json
+                page.locator('#briefSubTabs [data-brief-tab="five"]').click()
+                page.locator('#briefFivePanel [data-qw-item-id]').first.wait_for(state='visible')
                 self.assertEqual(len([u for u in reqs if 'search-index.json' in u]), 1)
-                summary_text = page.locator('#qwDesktopHost [data-qw-summary]').inner_text()
+                summary_text = page.locator('#briefFivePanel [data-qw-summary]').inner_text()
                 self.assertIn('分钟', summary_text)
 
-                first_batch_ids = page.locator('#qwDesktopHost [data-qw-item-id]').evaluate_all(
+                first_batch_ids = page.locator('#briefFivePanel [data-qw-item-id]').evaluate_all(
                     'els => els.map(e => e.dataset.qwItemId)'
                 )
                 self.assertGreaterEqual(len(first_batch_ids), 2)
 
                 # 换一批
-                page.locator('#qwDesktopHost [data-qw-shuffle]').click()
-                second_batch_ids = page.locator('#qwDesktopHost [data-qw-item-id]').evaluate_all(
+                page.locator('#briefFivePanel [data-qw-shuffle]').click()
+                second_batch_ids = page.locator('#briefFivePanel [data-qw-item-id]').evaluate_all(
                     'els => els.map(e => e.dataset.qwItemId)'
                 )
                 self.assertNotEqual(second_batch_ids, first_batch_ids)
 
                 # 切 10 分钟预算并验证持久化 <64B 且不污染 sg_read_ids_v1
-                page.locator('#qwDesktopHost [data-qw-budget="10"]').click()
+                page.locator('#briefFivePanel [data-qw-budget="10"]').click()
                 pref_raw = page.evaluate("localStorage.getItem('sg_five_min_prefs_v1')")
                 self.assertIsNotNone(pref_raw)
                 self.assertLess(len(pref_raw.encode('utf-8')), 64)
@@ -409,14 +410,15 @@ class Wave1ABrowserTests(unittest.TestCase):
                 self.assertIsNone(page.evaluate("localStorage.getItem('sg_read_ids_v1')"))
 
                 # 点击条目直开详情并支持返回原队列
-                queue_before = page.locator('#qwDesktopHost [data-qw-item-id]').evaluate_all(
+                queue_before = page.locator('#briefFivePanel [data-qw-item-id]').evaluate_all(
                     'els => els.map(e => e.dataset.qwItemId)'
                 )
-                page.locator('#qwDesktopHost [data-qw-item-id]').first.click()
+                page.locator('#briefFivePanel [data-qw-item-id]').first.click()
                 page.locator('#articleView.on').wait_for(state='visible')
                 page.locator('#btnArtClose').click()
-                page.locator('#qwDesktopHost [data-qw-item-id]').first.wait_for(state='visible')
-                queue_after = page.locator('#qwDesktopHost [data-qw-item-id]').evaluate_all(
+                page.locator('#view-brief.on #briefSubTabs [data-brief-tab="five"].active').wait_for(state='visible')
+                page.locator('#briefFivePanel [data-qw-item-id]').first.wait_for(state='visible')
+                queue_after = page.locator('#briefFivePanel [data-qw-item-id]').evaluate_all(
                     'els => els.map(e => e.dataset.qwItemId)'
                 )
                 self.assertEqual(queue_after, queue_before, '返回后应保留原队列顺序')
@@ -426,7 +428,7 @@ class Wave1ABrowserTests(unittest.TestCase):
                 self.assertLessEqual(overflow, 0)
 
     def test_mobile_portrait_and_landscape_five_min_cold_start_and_no_regression(self):
-        # 1. 手机竖屏 390×844：默认折叠、冷启动 search-index.json === 0、点开加载并可进入详情返回
+        # 1. 手机竖屏 390×844：频道首页零堆叠、冷启动与默认简报页 search-index.json === 0、切「我有 5 分钟」按需懒加载并可进入详情返回
         for scheme in ('light', 'dark'):
             with self.subTest(scheme=scheme):
                 page, reqs = self._new_page(width=390, height=844, color_scheme=scheme)
@@ -434,36 +436,41 @@ class Wave1ABrowserTests(unittest.TestCase):
 
                 self.assertEqual(page.locator('.tabbar button').count(), 5)
                 self.assertEqual([u for u in reqs if 'search-index.json' in u], [])
-                # 位于 #sgBriefHost 中 #sgRoundBlock 紧下方且默认折叠
-                placement = page.evaluate("""() => {
-                  const r = document.querySelector('#sgRoundBlock');
-                  const f = document.querySelector('#sgFiveMinBlock');
-                  return Boolean(r && f && r.nextElementSibling === f);
-                }""")
-                self.assertTrue(placement, '#sgFiveMinBlock 必须紧跟 #sgRoundBlock 下方')
-                self.assertEqual(page.locator('#sgFiveMinBlock [data-qw-mobile-toggle]').get_attribute('aria-expanded'), 'false')
-                self.assertTrue(page.locator('#sgFiveMinBlock [data-qw-mobile-panel]').is_hidden())
+                self.assertEqual(page.locator('#sgBriefHost, #sgBriefBlock, #sgRoundBlock, #sgFiveMinBlock').count(), 0)
 
-                # 展开后懒加载 search-index.json
-                page.locator('#sgFiveMinBlock [data-qw-mobile-toggle]').click()
-                page.locator('#sgFiveMinBlock [data-qw-item-id]').first.wait_for(state='visible')
+                # 进入「简报」页（默认每日简报）：仍严格 0 次请求 search-index.json
+                page.locator('.tabbar [data-view="brief"]').click()
+                page.locator('#view-brief.on #briefSubTabs [data-brief-tab="daily"].active').wait_for(state='visible')
+                self.assertEqual([u for u in reqs if 'search-index.json' in u], [])
+
+                # 切「我有 5 分钟」后按需懒加载 search-index.json
+                page.locator('#briefSubTabs [data-brief-tab="five"]').click()
+                page.locator('#briefFivePanel [data-qw-item-id]').first.wait_for(state='visible')
                 self.assertEqual(len([u for u in reqs if 'search-index.json' in u]), 1)
 
-                # 点击进入详情再返回，仍保留展开的队列
-                page.locator('#sgFiveMinBlock [data-qw-item-id]').first.click()
+                # 点击进入详情再返回，顺滑停留在「我有 5 分钟」队列
+                page.locator('#briefFivePanel [data-qw-item-id]').first.click()
                 page.locator('#articleView.on').wait_for(state='visible')
                 page.locator('#btnBack').click()
-                page.locator('#sgFiveMinBlock [data-qw-item-id]').first.wait_for(state='visible')
+                page.locator('#view-brief.on #briefSubTabs [data-brief-tab="five"].active').wait_for(state='visible')
+                page.locator('#briefFivePanel [data-qw-item-id]').first.wait_for(state='visible')
 
                 overflow = page.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth')
                 self.assertLessEqual(overflow, 0)
 
-        # 2. 手机横屏 844×390（max-height<=520px）：不渲染手机折叠条，也不展示桌面空态导读切条
+        # 2. 手机横屏 844×390（max-height<=520px）：频道首页零堆叠且冷启动 search-index.json === 0，通过抽屉进简报仍支持按需切换
         page_land, reqs_land = self._new_page(width=844, height=390, color_scheme='dark')
         self._open(page_land)
         self.assertEqual([u for u in reqs_land if 'search-index.json' in u], [])
-        self.assertEqual(page_land.locator('#sgFiveMinBlock').count(), 0)
-        self.assertTrue(page_land.locator('#qwEmptySwitch').is_hidden())
+        self.assertEqual(page_land.locator('#sgBriefHost, #sgFiveMinBlock, #qwEmptySwitch').count(), 0)
+        page_land.locator('#btnExpandNav').click()
+        page_land.locator('.desk-nav [data-desk-view="brief"]').click()
+        page_land.locator('#view-brief.on #briefSubTabs [data-brief-tab="daily"].active').wait_for(state='visible')
+        self.assertEqual([u for u in reqs_land if 'search-index.json' in u], [])
+        page_land.locator('#briefSubTabs [data-brief-tab="five"]').click()
+        page_land.locator('#briefFivePanel [data-qw-item-id]').first.wait_for(state='visible')
+        self.assertEqual(len([u for u in reqs_land if 'search-index.json' in u]), 1)
+        self.assertLessEqual(page_land.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth'), 0)
 
     def test_watch_list_search_add_new_count_advance_delete_and_cm_tok_follow(self):
         page, reqs = self._new_page(width=390, height=844, color_scheme='dark')
@@ -556,9 +563,10 @@ class Wave1ABrowserTests(unittest.TestCase):
         ]
         page.route('**/data/search-index.json*', lambda route: route.fulfill(json=legacy_index))
         self._open(page)
-        page.locator('#qwEmptySwitch [data-qw-tab="five"]').click()
-        page.locator('#qwDesktopHost [data-qw-degraded]').wait_for(state='visible')
-        self.assertIn('不估算耗时', page.locator('#qwDesktopHost [data-qw-degraded]').inner_text())
+        page.locator('#btnGoBrief').click()
+        page.locator('#briefSubTabs [data-brief-tab="five"]').click()
+        page.locator('#briefFivePanel [data-qw-degraded]').wait_for(state='visible')
+        self.assertIn('不估算耗时', page.locator('#briefFivePanel [data-qw-degraded]').inner_text())
 
 
 if __name__ == '__main__':

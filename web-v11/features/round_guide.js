@@ -75,8 +75,59 @@ function markRoundItemRead(roundDoc, itemId, storage) {
   return set;
 }
 
-function roundProgress(roundDoc, readSet) {
-  const items = Array.isArray(roundDoc && roundDoc.items) ? roundDoc.items : [];
+function resolveLib() {
+  if (typeof window !== 'undefined' && window.RebangLib) return window.RebangLib;
+  if (typeof module !== 'undefined' && module.exports) {
+    try { return require('../lib.js'); } catch { return null; }
+  }
+  return null;
+}
+
+function roundSelfHandle(item) {
+  if (!item || typeof item !== 'object') return '';
+  const direct = String(item.handle || (item.blogger && item.blogger.handle) || '').trim().replace(/^@+/, '').toLowerCase();
+  if (direct) return direct;
+  const akey = String(item.author_key || '').trim();
+  if (akey.indexOf(':') > 0) return akey.slice(akey.indexOf(':') + 1).trim().replace(/^@+/, '').toLowerCase();
+  return '';
+}
+
+/** item:953 X 止噪防线：过滤推特纯转推与纯他评（严禁正则 lookbehind，兼容 Safari <16.4） */
+function isXNoiseRoundItem(item, opts = {}) {
+  if (!item || typeof item !== 'object' || item.kind !== 'post') return false;
+  const plat = String(item.platform || (item.blogger && item.blogger.platform) || '').toLowerCase();
+  if (plat !== 'x') return false;
+  const L = resolveLib();
+  if (typeof opts.localItem === 'function') {
+    const local = opts.localItem(item.id);
+    if (local && L && typeof L.isXNoisePost === 'function' && L.isXNoisePost(local)) return true;
+  }
+  if (item.is_retweet === true) return true;
+  if (item.blogger && L && typeof L.isXNoisePost === 'function' && L.isXNoisePost(item)) return true;
+  const selfHandle = roundSelfHandle(item);
+  if (item.reply_to && typeof item.reply_to === 'object') {
+    const target = String(item.reply_to.handle || '').trim().replace(/^@+/, '').toLowerCase();
+    if (!selfHandle || !target || target !== selfHandle) return true;
+  }
+  const raw = String(item.title || item.summary || '').trim();
+  if (/^RT\s+@[A-Za-z0-9_]+/i.test(raw)) return true;
+  const leadMention = /^@([A-Za-z0-9_]+)(?:\s|$|[:：,，.。!！?？])/.exec(raw);
+  if (leadMention) {
+    const target = leadMention[1].toLowerCase();
+    if (!selfHandle || target !== selfHandle) return true;
+  }
+  return false;
+}
+
+function filterRoundDoc(roundDoc, opts = {}) {
+  if (!roundDoc || !Array.isArray(roundDoc.items)) return roundDoc;
+  const filtered = roundDoc.items.filter((it) => it && it.id && !isXNoiseRoundItem(it, opts));
+  return { ...roundDoc, items: filtered };
+}
+
+function roundProgress(roundDoc, readSet, opts = {}) {
+  const effective = filterRoundDoc(roundDoc, opts);
+  const items = Array.isArray(effective && effective.items) ? effective.items : [];
   const total = items.length;
   let readCount = 0;
   for (const it of items) {
@@ -88,7 +139,7 @@ function roundProgress(roundDoc, readSet) {
 function slotBadgeLabel(item) {
   if (!item) return '';
   if (item.kind === 'post') {
-    const L = typeof window !== 'undefined' ? window.RebangLib : null;
+    const L = resolveLib();
     const plat = L && typeof L.bloggerPlatformLabel === 'function'
       ? L.bloggerPlatformLabel(item.platform, item.platform)
       : (item.platform || '');
@@ -107,13 +158,9 @@ function doneBannerHTML(doneLabel) {
   </div>`;
 }
 
-/** 桌面/平板右栏导读列表 HTML（复用 #readerGuideList，同版不跳序，已读仅淡化） */
-function desktopListHTML(roundDoc, readSet, opts = {}) {
-  const items = Array.isArray(roundDoc && roundDoc.items) ? roundDoc.items : [];
-  if (!items.length) return '';
-  const prog = roundProgress(roundDoc, readSet);
+function roundRowsHTML(items, readSet, opts = {}) {
   const arrow = typeof opts.arrowIcon === 'string' ? opts.arrowIcon : '';
-  const rows = items.map((it, idx) => {
+  return items.map((it, idx) => {
     const isRead = Boolean(readSet && readSet.has(it.id));
     const when = typeof opts.fmtWhen === 'function' && it.published_at
       ? opts.fmtWhen(it.published_at, it.time_kind)
@@ -130,20 +177,59 @@ function desktopListHTML(roundDoc, readSet, opts = {}) {
       ${arrow}
     </button>`;
   }).join('');
-  return `${prog.done ? doneBannerHTML(roundDoc.done_label || DONE_LABEL) : ''}${rows}`;
 }
 
-/** 手机/横屏矮屏紧凑本轮导读块 HTML（默认折叠成单行高对比栏不挤占首屏，点击按需展开 5 条；复用 #sgBriefHost 不新增底栏） */
-function mobileBlockHTML(roundDoc, readSet, opts = {}) {
-  const items = Array.isArray(roundDoc && roundDoc.items) ? roundDoc.items : [];
+/** 简报页「本轮导读」子视图完整 HTML（item:1006 方案 A，同版不跳序，已读仅淡化，严守 item:953 X 止噪） */
+function briefPanelHTML(roundDoc, readSet, opts = {}) {
+  const effective = filterRoundDoc(roundDoc, opts);
+  const items = Array.isArray(effective && effective.items) ? effective.items : [];
+  if (!items.length) {
+    return `<section class="brief-round-panel" id="briefRoundPanel" data-round-panel aria-label="本轮导读">
+      <div class="brief-empty" role="status" data-round-empty>
+        <strong>本轮导读暂未生成</strong>
+        <p>你可以直接前往频道或博主浏览最新内容。</p>
+        <div class="round-done-acts">
+          <button type="button" class="round-go-btn" data-round-go="channels">全部频道</button>
+          <button type="button" class="round-go-btn" data-round-go="blogger">全部博主</button>
+        </div>
+      </div>
+    </section>`;
+  }
+  const prog = roundProgress(effective, readSet);
+  const statText = prog.done
+    ? `${effective.done_label || DONE_LABEL} · ${prog.readCount}/${prog.total}`
+    : `已读 ${prog.readCount}/${prog.total}`;
+  return `<section class="brief-round-panel" id="briefRoundPanel" data-round-panel aria-label="本轮导读">
+    <div class="brief-round-head">
+      <span class="brief-round-sub">本轮精选 ${prog.total} 条 · 跨频道与博主均衡</span>
+      <span class="brief-round-stat" data-round-stat>${esc(statText)}</span>
+    </div>
+    ${prog.done ? doneBannerHTML(effective.done_label || DONE_LABEL) : ''}
+    <div class="brief-round-list" id="briefRoundList" data-guide-source="round" role="list" aria-label="本轮导读列表">${roundRowsHTML(items, readSet, opts)}</div>
+  </section>`;
+}
+
+/** 列表 HTML（同版不跳序，已读仅淡化） */
+function desktopListHTML(roundDoc, readSet, opts = {}) {
+  const effective = filterRoundDoc(roundDoc, opts);
+  const items = Array.isArray(effective && effective.items) ? effective.items : [];
   if (!items.length) return '';
-  const prog = roundProgress(roundDoc, readSet);
+  const prog = roundProgress(effective, readSet);
+  return `${prog.done ? doneBannerHTML(effective.done_label || DONE_LABEL) : ''}${roundRowsHTML(items, readSet, opts)}`;
+}
+
+/** 手机/横屏矮屏紧凑本轮导读块 HTML（保留纯函数导出供历史单测兼容） */
+function mobileBlockHTML(roundDoc, readSet, opts = {}) {
+  const effective = filterRoundDoc(roundDoc, opts);
+  const items = Array.isArray(effective && effective.items) ? effective.items : [];
+  if (!items.length) return '';
+  const prog = roundProgress(effective, readSet);
   const expanded = Boolean(opts.expanded);
   const statText = prog.done
-    ? `${roundDoc.done_label || DONE_LABEL} · ${prog.readCount}/${prog.total}`
+    ? `${effective.done_label || DONE_LABEL} · ${prog.readCount}/${prog.total}`
     : `${prog.readCount}/${prog.total}`;
   const nextItem = items.find((it) => it && it.id && !(readSet && readSet.has(it.id))) || items[0];
-  const preview = prog.done ? (roundDoc.done_label || DONE_LABEL) : (nextItem ? nextItem.title : '');
+  const preview = prog.done ? (effective.done_label || DONE_LABEL) : (nextItem ? nextItem.title : '');
   const rows = items.map((it, idx) => {
     const isRead = Boolean(readSet && readSet.has(it.id));
     const num = String(idx + 1).padStart(2, '0');
@@ -164,7 +250,7 @@ function mobileBlockHTML(roundDoc, readSet, opts = {}) {
       <span class="sg-round-act" aria-hidden="true">${expanded ? '收起' : '展开'}</span>
     </button>
     <div class="sg-round-panel" data-round-panel${expanded ? '' : ' hidden'}>
-      ${prog.done ? doneBannerHTML(roundDoc.done_label || DONE_LABEL) : ''}
+      ${prog.done ? doneBannerHTML(effective.done_label || DONE_LABEL) : ''}
       <div class="sg-round-list" role="list">${rows}</div>
     </div>
   </section>`;
@@ -176,12 +262,15 @@ const api = {
   DONE_LABEL,
   versionKeyOf,
   isValidRound,
+  isXNoiseRoundItem,
+  filterRoundDoc,
   loadRoundReadSet,
   saveRoundReadSet,
   markRoundItemRead,
   roundProgress,
   slotBadgeLabel,
   doneBannerHTML,
+  briefPanelHTML,
   desktopListHTML,
   mobileBlockHTML,
 };

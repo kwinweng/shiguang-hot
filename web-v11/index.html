@@ -270,18 +270,14 @@
     <div class="reader-empty" id="readerEmpty">
       <div class="home-empty">
         <div class="home-hero">
-          <svg class="ico cup-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></svg>
+          <div class="empty-kicker" aria-hidden="true">阅读工作台</div>
           <h2 class="reader-empty-title" id="readerEmptyTitle">早。先读一篇，再开始今天</h2>
-          <p class="reader-empty-desc" id="readerEmptyDesc">从左侧挑一篇，正文会在这里排成书页。</p>
-        </div>
-        <div class="digest-head">
-          <div class="digest-head-l">
-            <strong id="readerGuideHeading">今日简报导读</strong>
-            <span id="readerGuideMeta"></span>
+          <p class="reader-empty-desc" id="readerEmptyDesc">点击中栏任意条目，正文会在这里排成清爽书页；左侧滚动位置保持不断流。</p>
+          <div class="reader-empty-acts" id="readerEmptyActs">
+            <button type="button" class="btn-start" id="btnStartReading">开始读第一篇 →</button>
+            <button type="button" class="btn-go-brief" id="btnGoBrief" data-empty-go-brief>前往「简报」看早报与本轮导读 →</button>
           </div>
-          <button type="button" class="btn-start" id="btnStartReading">开始读第一篇 →</button>
         </div>
-        <div class="digest-list" id="readerGuideList" role="list" aria-label="今日导读列表"></div>
         <div class="kbd-sheet" aria-label="键盘快捷键速查">
           <div class="kbd-pair"><span class="kbd-keys"><kbd>J</kbd><kbd>K</kbd></span><span>下一篇 / 上一篇</span></div>
           <div class="kbd-pair"><span class="kbd-keys"><kbd>S</kbd></span><span>收藏文章</span></div>
