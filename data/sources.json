@@ -5014,8 +5014,24 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-27T13:47:10+08:00",
+      "last_update": "2026-12-27T16:46:39+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-27",
+          "hot": false,
+          "hour": "2026-12-27 16:00",
+          "id": "eebb88e71c45477f7e55",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33990",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "Google推出Antigravity Apps服务，允许用户直接从Remote Agents对话发布Web应用、网站和API。用户无需配置服务器或打开Google Cloud控制台，Antigravity会自动处理包括托管、数据库及登录认证在内的云基础设施。\n\n符合条件的Google AI Pro或Google AI Ultra个人账户可获得最多10个免费应用，且无需绑定信用卡。应用通过HTTPS协议访问并配备专属.cloud.run域名。若应用规模超过Starter Tier限制，用户可在不重新部署的情况下直接升级项目以连接计费账户。\n\n—— Google Antigravity Docs",
+          "text": "Google推出Antigravity Apps服务，允许用户直接从Remote Agents对话发布Web应用、网站和API。用户无需配置服务器或打开Google Cloud控制台，Antigravity会自动处理包括托管、数据库及登录认证在内的云基础设施。\n\n符合条件的Google AI Pro或Google AI Ultra个人账户可获得最多10个免费应用，且无需绑定信用卡。应用通过HTTPS协议访问并配备专属.cloud.run域名。若应用规模超过Starter Tier限制，用户可在不重新部署的情况下直接升级项目以连接计费账户。\n\n—— Google Antigravity Docs",
+          "time": "2026-12-27T16:46:39+08:00",
+          "title": "Google推出Antigravity Apps，用户可直接发布Web应用",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-27",
@@ -32266,10 +32282,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 120,
+      "seven_day_count": 121,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 4,
+      "today_count": 5,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -49253,7 +49269,7 @@
           "hot": false,
           "hour": "2026-12-13 16:00",
           "id": "983ea6b2bd62aeec9bef",
-          "image": "media/TimeHorizonX/2059_1.webp",
+          "image": "",
           "link": "https://t.me/TimeHorizonX/2059",
           "source": "TimeHorizonX",
           "source_name": "Time经济观察",
@@ -51987,7 +52003,7 @@
       "name": "Time经济观察",
       "seven_day_count": 16,
       "stale_hours": 24.0,
-      "status": "ok",
+      "status": "stale",
       "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/TimeHorizonX"
@@ -56711,8 +56727,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-27T15:46:24+08:00",
+      "last_update": "2026-12-27T16:45:33+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-27",
+          "hot": false,
+          "hour": "2026-12-27 16:00",
+          "id": "e5042719e18bc8f2f2d7",
+          "image": "media/zaihuapd/46035_1.jpg",
+          "link": "https://t.me/zaihuapd/46035",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "计算生物学家、首尔大学教授马丁·施泰内格近日宣布停用 Anthropic 的 AI 模型 Claude。他说，自己曾把未公开的研究设想输入 Claude，近期却收到 Anthropic 员工发来的相关电邮。\n\n施泰内格称，Claude 中讨论的研究设想与电邮内容有“明显重叠”，但无法证明两者存在因果关系。他还批评 Anthropic 的安全防护频繁干扰正当的计算生物学研究。\n\n연합뉴스\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "计算生物学家、首尔大学教授马丁·施泰内格近日宣布停用 Anthropic 的 AI 模型 Claude。他说，自己曾把未公开的研究设想输入 Claude，近期却收到 Anthropic 员工发来的相关电邮。\n\n施泰内格称，Claude 中讨论的研究设想与电邮内容有“明显重叠”，但无法证明两者存在因果关系。他还批评 Anthropic 的安全防护频繁干扰正当的计算生物学研究。\n\n연합뉴스\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-27T16:45:33+08:00",
+          "title": "首尔大学教授称研究设想疑外泄 宣布停用 Claude",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-27",
@@ -56796,7 +56828,7 @@
         {
           "category": "科技",
           "day": "2026-12-27",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-27 11:00",
           "id": "3dd5476707282c380fef",
           "image": "media/zaihuapd/46029_1.jpg",
@@ -61231,7 +61263,7 @@
           "hot": false,
           "hour": "2026-12-13 16:00",
           "id": "39088a083485b5bdff19",
-          "image": "media/zaihuapd/45742_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45742",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -82715,10 +82747,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 130,
+      "seven_day_count": 131,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 8,
+      "today_count": 9,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -110171,8 +110203,24 @@
     },
     {
       "id": "reorx_share",
-      "last_update": "2026-12-27T00:04:59+08:00",
+      "last_update": "2026-12-27T16:54:38+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-27",
+          "hot": false,
+          "hour": "2026-12-27 16:00",
+          "id": "da30b430d12f9dcaadd1",
+          "image": "media/reorx_share/7359_1.jpg",
+          "link": "https://t.me/reorx_share/7359",
+          "source": "reorx_share",
+          "source_name": "Reorx’s Forge",
+          "summary": "在给我的笔记软件设计 AI 对话功能，得益于 vibench 最近在审阅功能上的提升，在手机上就能如此清楚地理解方案的技术细节",
+          "text": "在给我的笔记软件设计 AI 对话功能，得益于 vibench 最近在审阅功能上的提升，在手机上就能如此清楚地理解方案的技术细节",
+          "time": "2026-12-27T16:54:38+08:00",
+          "title": "在给我的笔记软件设计 AI 对话功能，得益于 vibench 最近在审阅功能上的提升，在手机上就能如此清楚地理解方案的技术细节",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-27",
@@ -113423,10 +113471,10 @@
         }
       ],
       "name": "Reorx’s Forge",
-      "seven_day_count": 29,
+      "seven_day_count": 30,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 2,
       "type": "telegram",
       "url": "https://t.me/reorx_share"
     },
