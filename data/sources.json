@@ -32330,17 +32330,33 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 124,
+      "seven_day_count": 105,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 8,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
     {
       "id": "tnews365",
-      "last_update": "2026-12-27T01:14:24+08:00",
+      "last_update": "2026-12-27T23:07:42+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-27",
+          "hot": false,
+          "hour": "2026-12-27 23:00",
+          "id": "b5533321ad6b7be431e8",
+          "image": "media/tnews365/35906_1.jpg",
+          "link": "https://t.me/tnews365/35906",
+          "source": "tnews365",
+          "source_name": "竹新社",
+          "summary": "警方通报说，嫌疑人周某（女，16岁）因索要动漫周边产品未果，与展商工作人员侯某发生争执，后用随身携带的美工刻刀划伤侯某头面部表皮。经送医治疗，伤者无大碍。\n（青浦警坛）",
+          "text": "警方通报说，嫌疑人周某（女，16岁）因索要动漫周边产品未果，与展商工作人员侯某发生争执，后用随身携带的美工刻刀划伤侯某头面部表皮。经送医治疗，伤者无大碍。\n（青浦警坛）",
+          "time": "2026-12-27T23:07:42+08:00",
+          "title": "上海CP33展会12月27日16时有观众持刀伤害摊主",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-27",
@@ -36007,10 +36023,10 @@
         }
       ],
       "name": "竹新社",
-      "seven_day_count": 13,
+      "seven_day_count": 12,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/tnews365"
     },
@@ -48772,10 +48788,10 @@
         }
       ],
       "name": "每日消费电子观察",
-      "seven_day_count": 64,
+      "seven_day_count": 47,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/CE_Observe"
     },
@@ -52065,7 +52081,7 @@
         }
       ],
       "name": "Time经济观察",
-      "seven_day_count": 16,
+      "seven_day_count": 14,
       "stale_hours": 24.0,
       "status": "stale",
       "today_count": 0,
@@ -56782,7 +56798,7 @@
         }
       ],
       "name": "看新闻 学英语 双语新闻",
-      "seven_day_count": 23,
+      "seven_day_count": 17,
       "stale_hours": 24.0,
       "status": "stale",
       "today_count": 0,
@@ -82891,10 +82907,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 136,
+      "seven_day_count": 117,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 14,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -89429,10 +89445,10 @@
         }
       ],
       "name": "严选君综合福利社",
-      "seven_day_count": 21,
+      "seven_day_count": 19,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 3,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/yxzbp"
     },
@@ -110370,10 +110386,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 154,
+      "seven_day_count": 132,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 5,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
@@ -111155,7 +111171,7 @@
           "hot": false,
           "hour": "2026-12-13 23:00",
           "id": "878e226328572cb2463f",
-          "image": "media/reorx_share/7305_1.webp",
+          "image": "",
           "link": "https://t.me/reorx_share/7305",
           "source": "reorx_share",
           "source_name": "Reorx’s Forge",
@@ -111171,7 +111187,7 @@
           "hot": false,
           "hour": "2026-12-13 23:00",
           "id": "660da838dc93ad43ddaf",
-          "image": "media/reorx_share/7304_1.webp",
+          "image": "",
           "link": "https://t.me/reorx_share/7304",
           "source": "reorx_share",
           "source_name": "Reorx’s Forge",
@@ -113647,10 +113663,10 @@
         }
       ],
       "name": "Reorx’s Forge",
-      "seven_day_count": 30,
+      "seven_day_count": 24,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/reorx_share"
     },

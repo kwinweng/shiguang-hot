@@ -1,6 +1,27 @@
 {
   "hours": [
     {
+      "hour": "2026-12-27 23:00",
+      "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-27",
+          "hot": false,
+          "hour": "2026-12-27 23:00",
+          "id": "b5533321ad6b7be431e8",
+          "image": "media/tnews365/35906_1.jpg",
+          "link": "https://t.me/tnews365/35906",
+          "source": "tnews365",
+          "source_name": "竹新社",
+          "summary": "警方通报说，嫌疑人周某（女，16岁）因索要动漫周边产品未果，与展商工作人员侯某发生争执，后用随身携带的美工刻刀划伤侯某头面部表皮。经送医治疗，伤者无大碍。\n（青浦警坛）",
+          "text": "警方通报说，嫌疑人周某（女，16岁）因索要动漫周边产品未果，与展商工作人员侯某发生争执，后用随身携带的美工刻刀划伤侯某头面部表皮。经送医治疗，伤者无大碍。\n（青浦警坛）",
+          "time": "2026-12-27T23:07:42+08:00",
+          "title": "上海CP33展会12月27日16时有观众持刀伤害摊主",
+          "type": "telegram"
+        }
+      ]
+    },
+    {
       "hour": "2026-12-27 21:00",
       "messages": [
         {
@@ -21773,7 +21794,7 @@
           "hot": false,
           "hour": "2026-12-13 23:00",
           "id": "878e226328572cb2463f",
-          "image": "media/reorx_share/7305_1.webp",
+          "image": "",
           "link": "https://t.me/reorx_share/7305",
           "source": "reorx_share",
           "source_name": "Reorx’s Forge",
@@ -21789,7 +21810,7 @@
           "hot": false,
           "hour": "2026-12-13 23:00",
           "id": "660da838dc93ad43ddaf",
-          "image": "media/reorx_share/7304_1.webp",
+          "image": "",
           "link": "https://t.me/reorx_share/7304",
           "source": "reorx_share",
           "source_name": "Reorx’s Forge",
@@ -116664,6 +116685,22 @@
   ],
   "messages": [
     {
+      "category": "其他",
+      "day": "2026-12-27",
+      "hot": false,
+      "hour": "2026-12-27 23:00",
+      "id": "b5533321ad6b7be431e8",
+      "image": "media/tnews365/35906_1.jpg",
+      "link": "https://t.me/tnews365/35906",
+      "source": "tnews365",
+      "source_name": "竹新社",
+      "summary": "警方通报说，嫌疑人周某（女，16岁）因索要动漫周边产品未果，与展商工作人员侯某发生争执，后用随身携带的美工刻刀划伤侯某头面部表皮。经送医治疗，伤者无大碍。\n（青浦警坛）",
+      "text": "警方通报说，嫌疑人周某（女，16岁）因索要动漫周边产品未果，与展商工作人员侯某发生争执，后用随身携带的美工刻刀划伤侯某头面部表皮。经送医治疗，伤者无大碍。\n（青浦警坛）",
+      "time": "2026-12-27T23:07:42+08:00",
+      "title": "上海CP33展会12月27日16时有观众持刀伤害摊主",
+      "type": "telegram"
+    },
+    {
       "category": "科技",
       "day": "2026-12-27",
       "hot": false,
@@ -137133,7 +137170,7 @@
       "hot": false,
       "hour": "2026-12-13 23:00",
       "id": "878e226328572cb2463f",
-      "image": "media/reorx_share/7305_1.webp",
+      "image": "",
       "link": "https://t.me/reorx_share/7305",
       "source": "reorx_share",
       "source_name": "Reorx’s Forge",
@@ -137149,7 +137186,7 @@
       "hot": false,
       "hour": "2026-12-13 23:00",
       "id": "660da838dc93ad43ddaf",
-      "image": "media/reorx_share/7304_1.webp",
+      "image": "",
       "link": "https://t.me/reorx_share/7304",
       "source": "reorx_share",
       "source_name": "Reorx’s Forge",
@@ -225401,5 +225438,5 @@
     }
   ],
   "sample": false,
-  "updated": "2026-12-27T23:06:09.215785+08:00"
+  "updated": "2026-12-28T00:05:50.635875+08:00"
 }
