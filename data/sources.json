@@ -32731,7 +32731,7 @@
           "hot": false,
           "hour": "2026-12-13 09:00",
           "id": "bf66fa9163431c562a06",
-          "image": "media/tnews365/35872_1.webp",
+          "image": "",
           "link": "https://t.me/tnews365/35872",
           "source": "tnews365",
           "source_name": "竹新社",
@@ -40421,7 +40421,7 @@
         {
           "category": "科技",
           "day": "2026-11-27",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-27 09:00",
           "id": "ca37ba196ebf5dfe6f2a",
           "image": "",
@@ -56647,8 +56647,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-26T23:08:19+08:00",
+      "last_update": "2026-12-27T09:30:22+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-27",
+          "hot": false,
+          "hour": "2026-12-27 09:00",
+          "id": "900c8550dc68d1467137",
+          "image": "",
+          "link": "https://t.me/zaihuapd/46027",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "🤖 OpenAI宣布圣诞节第二轮额度重置，计划在北京时间周日早8 时前落地 OpenAI 核心产品与平台负责人 Tibo 表示，第一轮圣诞节额度重置已基本传播到位，第二次圣诞节额度重置会在当地时间 12 月 26 日 16:00 前落地，即不晚于北京时间 12 月 27 日 08:00。 Tibo(@thsottiaux) 🌸 科技圈· 茶馆 · 投稿",
+          "text": "🤖 OpenAI宣布圣诞节第二轮额度重置，计划在北京时间周日早8 时前落地 OpenAI 核心产品与平台负责人 Tibo 表示，第一轮圣诞节额度重置已基本传播到位，第二次圣诞节额度重置会在当地时间 12 月 26 日 16:00 前落地，即不晚于北京时间 12 月 27 日 08:00。 Tibo(@thsottiaux) 🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-27T09:30:22+08:00",
+          "title": "🤖 OpenAI宣布圣诞节第二轮额度重置，计划在北京时间周日早8 时前落地 OpenAI 核心产品与平台负责人 Tibo 表示，第一轮圣诞节额度重置已基本传播到位，第二次圣…",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-26",
@@ -82523,10 +82539,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 122,
+      "seven_day_count": 123,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
