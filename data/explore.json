@@ -1,6 +1,48 @@
 {
   "messages": [
     {
+      "category": "观星",
+      "day": "2026-12-27",
+      "id": "trial-2c6d03f8a6a99a4db980",
+      "image": "",
+      "link": "https://earthsky.org/constellations/aries-heres-your-constellation/",
+      "section": "play",
+      "source": "earthsky",
+      "source_name": "EarthSky",
+      "summary": "How to see Aries the Ram in your night sky with its bright star Hamal, plus info about this constellation in astronomy history and mythology.",
+      "text": "How to see Aries the Ram in your night sky with its bright star Hamal, plus info about this constellation in astronomy history and mythology.",
+      "time": "2026-12-27T10:00:00+00:00",
+      "title": "Aries the Ram is best viewed in December. Have you seen it?"
+    },
+    {
+      "category": "游戏",
+      "day": "2026-12-27",
+      "id": "trial-22c5be8676fe37a7cccc",
+      "image": "https://image.gcores.com/be589adb0318e3733c00dac3d1ed20d4-1600-900.jpg?x-oss-process=image/resize,limit_1,m_fill,w_626,h_292/quality,q_90",
+      "link": "https://www.gcores.com/videos/224067",
+      "section": "play",
+      "source": "gcores",
+      "source_name": "机核",
+      "summary": "2026年，我们玩到了不少令人惊喜的游戏，却也频频听到裁员、工作室关停的消息。在这个充满不确定性的时代，身处一线的创作者们究竟在思考什么？ 2026年8月，机核团队带着这个问题走进德国科隆游戏展，以及同期由腾讯举办的 Worlds of Play 游戏艺术展，记录下了Remedy、Mundfish、GGG以及《影之刃零》《三角洲行动》《鸣潮》等海内外研发团队的真实对话。 从独树一帜的美术表达、玩法深度与门槛的权衡，到长线运营与社区陪伴，在喧嚣的展台之外，他们各自给出了怎样的答案？ 机核出品行业纪录片《科隆在场》正片即将上线，先跟着这段预告片，回到2026年夏天的科隆现场。",
+      "text": "2026年，我们玩到了不少令人惊喜的游戏，却也频频听到裁员、工作室关停的消息。在这个充满不确定性的时代，身处一线的创作者们究竟在思考什么？ 2026年8月，机核团队带着这个问题走进德国科隆游戏展，以及同期由腾讯举办的 Worlds of Play 游戏艺术展，记录下了Remedy、Mundfish、GGG以及《影之刃零》《三角洲行动》《鸣潮》等海内外研发团队的真实对话。 从独树一帜的美术表达、玩法深度与门槛的权衡，到长线运营与社区陪伴，在喧嚣的展台之外，他们各自给出了怎样的答案？ 机核出品行业纪录片《科隆在场》正片即将上线，先跟着这段预告片，回到2026年夏天的科隆现场。",
+      "time": "2026-12-27T10:00:00+00:00",
+      "title": "《科隆在场》先导预告：大环境变了，好游戏该怎么做？"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2026-12-27",
+      "id": "trial-44672aff3beb566decee",
+      "image": "https://cdn5.telesco.pe/file/ECW8BydIZX9ni_FKps6a-i-mqNskZr6Gh5l1CVfRf6JwcUl0Vcxtk2SIUXCBC4yiaN5WP7DHwrQMF_nywym8HpljUH67jAHI_ThCv2XHaEVkqlAgaK94oVKgxpgWqvSFqWC95Y6UKKSMyjnmqOK3T0WAPUNmOgpfV933ZvsJYXZUpRgFAmB7q67snWHKtJbQJCvqmtj2g6HMETa1bsK8tC7LXzuQVS2I0a6zsHnJB1xRLC80tFiIPsDcH06iWyp7kPISfYPwK44jMpqkFWF8pYSXT3jve3gS7f5DRJbelBXNJPTa8DpDCqDsGpjW8dhM-zlg4vNDsD1GJhb8OCV2nA.jpg",
+      "link": "https://t.me/Apps_Share/1968",
+      "section": "play",
+      "source": "Apps_Share",
+      "source_name": "iOS 限免 & 降价",
+      "summary": "标签： 内测分享、远程控制、用量监控、模型管理\n\n备注： TestFlight常会限制加入名额，请尽快加入\n\n推荐： by @huiliuzhibo，汇流开发者自用的第三方Magpie管理软件\n\n链接： 今日第8款软件 下载链接\n\n群组： @Appshare_Group · 投稿",
+      "text": "标签： 内测分享、远程控制、用量监控、模型管理\n\n备注： TestFlight常会限制加入名额，请尽快加入\n\n推荐： by @huiliuzhibo，汇流开发者自用的第三方Magpie管理软件\n\n链接： 今日第8款软件 下载链接\n\n群组： @Appshare_Group · 投稿",
+      "time": "2026-12-27T09:52:25+00:00",
+      "title": "标签： 内测分享、远程控制、用量监控、模型管理"
+    },
+    {
       "category": "软件与 App",
       "day": "2026-12-27",
       "id": "trial-ee6e00d20253ccccdc4e",

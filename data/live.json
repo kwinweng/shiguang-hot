@@ -1,6 +1,59 @@
 {
   "hours": [
     {
+      "hour": "2026-12-27 17:00",
+      "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-27",
+          "hot": false,
+          "hour": "2026-12-27 17:00",
+          "id": "ad098ffd74bcb6fce87d",
+          "image": "",
+          "link": "https://t.me/OneMillion_AI/6966",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "OpenAI 科学家 Dan Roberts 在 X 上宣布，OpenAI 数学仓库新增了 8 篇标为 12 月 25 日的预印本，宣称证出了完整版 BSD 猜想。\n\n一周前的 12 月 19 日，OpenAI 刚放出 4 篇预印本，宣称证明了有理数域椭圆曲线的 BSD 秩猜想，也就是判断一类方程有多少组独立解，但公式最前面那个首项系数没算出来。这次不仅把首项系数补上了，还把范围从有理数域椭圆曲线扩大到了任意数域上的阿贝尔簇。\n\n主论文写得很清楚，它只在 s = 1 附近一小块区域证明了 L 函数有定义，一般情形下的全局亚纯延拓和函数方程依然没有解决。\n\n这次 GitHub 合并新增约 428 万行论文和校验文件，附带 11 个 Lean 机器证明校验项，顺带改了上周一篇配套论文里的一句证明细节，主结论不变。\n\n这批论文署名只有 OpenAI，未经同行评审，仓库仍将其称为「原始研究数据」。部分衍生结论和外围比对也还没纳入 Lean 验证。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "text": "OpenAI 科学家 Dan Roberts 在 X 上宣布，OpenAI 数学仓库新增了 8 篇标为 12 月 25 日的预印本，宣称证出了完整版 BSD 猜想。\n\n一周前的 12 月 19 日，OpenAI 刚放出 4 篇预印本，宣称证明了有理数域椭圆曲线的 BSD 秩猜想，也就是判断一类方程有多少组独立解，但公式最前面那个首项系数没算出来。这次不仅把首项系数补上了，还把范围从有理数域椭圆曲线扩大到了任意数域上的阿贝尔簇。\n\n主论文写得很清楚，它只在 s = 1 附近一小块区域证明了 L 函数有定义，一般情形下的全局亚纯延拓和函数方程依然没有解决。\n\n这次 GitHub 合并新增约 428 万行论文和校验文件，附带 11 个 Lean 机器证明校验项，顺带改了上周一篇配套论文里的一句证明细节，主结论不变。\n\n这批论文署名只有 OpenAI，未经同行评审，仓库仍将其称为「原始研究数据」。部分衍生结论和外围比对也还没纳入 Lean 验证。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-27T17:33:44+08:00",
+          "title": "OpenAI数学仓库新增8篇预印本，宣称证出完整版BSD猜想",
+          "type": "telegram"
+        },
+        {
+          "category": "其他",
+          "day": "2026-12-27",
+          "hot": false,
+          "hour": "2026-12-27 17:00",
+          "id": "232885d6da7ae02ddf1a",
+          "image": "media/yxzbp/10391_1.jpg",
+          "link": "https://t.me/yxzbp/10391",
+          "source": "yxzbp",
+          "source_name": "严选君综合福利社",
+          "summary": "机器人：@kuai\n\n👉",
+          "text": "机器人：@kuai\n\n👉",
+          "time": "2026-12-27T17:16:58+08:00",
+          "title": "TG必备的搜索引擎，快搜kuai帮你发现有趣群组、频道、视频、音乐、电影、新闻 | Find cool stuff all in one bot!",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-27",
+          "hot": false,
+          "hour": "2026-12-27 17:00",
+          "id": "75c7a51fb2ee7c5d40f6",
+          "image": "media/zaihuapd/46036_1.jpg",
+          "link": "https://t.me/zaihuapd/46036",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "川崎重工社长桥本康彦表示，人形机器人改变制造业的能力被高估，前景远未确定。他把美中企业推动人形机器人承担工厂量产任务的竞赛称为“几乎毫无意义”，并说迄今没有一个在量产中实际工作的例子。\n\n桥本认为，人形机器人开发商误以为通用机器人能在量产线上胜过专用硬件；川崎计划把 58 年机器人制造经验用于自家生产飞机、直升机和船舶的工厂，测试智能机器并提升效率，再向其他企业出售这项技术。\n\n金融时报\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "川崎重工社长桥本康彦表示，人形机器人改变制造业的能力被高估，前景远未确定。他把美中企业推动人形机器人承担工厂量产任务的竞赛称为“几乎毫无意义”，并说迄今没有一个在量产中实际工作的例子。\n\n桥本认为，人形机器人开发商误以为通用机器人能在量产线上胜过专用硬件；川崎计划把 58 年机器人制造经验用于自家生产飞机、直升机和船舶的工厂，测试智能机器并提升效率，再向其他企业出售这项技术。\n\n金融时报\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-27T17:06:23+08:00",
+          "title": "川崎重工社长称人形机器人难胜任工厂量产工作",
+          "type": "telegram"
+        }
+      ]
+    },
+    {
       "hour": "2026-12-27 16:00",
       "messages": [
         {
@@ -21741,7 +21794,7 @@
           "hot": false,
           "hour": "2026-12-13 17:00",
           "id": "14a98fa0cf20cca42dbf",
-          "image": "media/NewlearnerChannel/16238_1.webp",
+          "image": "",
           "link": "https://t.me/NewlearnerChannel/16238",
           "source": "NewlearnerChannel",
           "source_name": "Newlearnerの自留地",
@@ -21789,7 +21842,7 @@
           "hot": false,
           "hour": "2026-12-13 17:00",
           "id": "f2773dd3c637f4a62a4a",
-          "image": "media/zaihuapd/45743_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45743",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -44648,7 +44701,7 @@
         {
           "category": "科技",
           "day": "2026-11-27",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-27 21:00",
           "id": "fc67baa0eb0a3a2c7aba",
           "image": "",
@@ -44951,7 +45004,7 @@
         {
           "category": "科技",
           "day": "2026-11-27",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-27 18:00",
           "id": "8dc86071c8f1806d464f",
           "image": "",
@@ -116466,6 +116519,54 @@
       "category": "科技",
       "day": "2026-12-27",
       "hot": false,
+      "hour": "2026-12-27 17:00",
+      "id": "ad098ffd74bcb6fce87d",
+      "image": "",
+      "link": "https://t.me/OneMillion_AI/6966",
+      "source": "OneMillion_AI",
+      "source_name": "动察Beating AI News",
+      "summary": "OpenAI 科学家 Dan Roberts 在 X 上宣布，OpenAI 数学仓库新增了 8 篇标为 12 月 25 日的预印本，宣称证出了完整版 BSD 猜想。\n\n一周前的 12 月 19 日，OpenAI 刚放出 4 篇预印本，宣称证明了有理数域椭圆曲线的 BSD 秩猜想，也就是判断一类方程有多少组独立解，但公式最前面那个首项系数没算出来。这次不仅把首项系数补上了，还把范围从有理数域椭圆曲线扩大到了任意数域上的阿贝尔簇。\n\n主论文写得很清楚，它只在 s = 1 附近一小块区域证明了 L 函数有定义，一般情形下的全局亚纯延拓和函数方程依然没有解决。\n\n这次 GitHub 合并新增约 428 万行论文和校验文件，附带 11 个 Lean 机器证明校验项，顺带改了上周一篇配套论文里的一句证明细节，主结论不变。\n\n这批论文署名只有 OpenAI，未经同行评审，仓库仍将其称为「原始研究数据」。部分衍生结论和外围比对也还没纳入 Lean 验证。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+      "text": "OpenAI 科学家 Dan Roberts 在 X 上宣布，OpenAI 数学仓库新增了 8 篇标为 12 月 25 日的预印本，宣称证出了完整版 BSD 猜想。\n\n一周前的 12 月 19 日，OpenAI 刚放出 4 篇预印本，宣称证明了有理数域椭圆曲线的 BSD 秩猜想，也就是判断一类方程有多少组独立解，但公式最前面那个首项系数没算出来。这次不仅把首项系数补上了，还把范围从有理数域椭圆曲线扩大到了任意数域上的阿贝尔簇。\n\n主论文写得很清楚，它只在 s = 1 附近一小块区域证明了 L 函数有定义，一般情形下的全局亚纯延拓和函数方程依然没有解决。\n\n这次 GitHub 合并新增约 428 万行论文和校验文件，附带 11 个 Lean 机器证明校验项，顺带改了上周一篇配套论文里的一句证明细节，主结论不变。\n\n这批论文署名只有 OpenAI，未经同行评审，仓库仍将其称为「原始研究数据」。部分衍生结论和外围比对也还没纳入 Lean 验证。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+      "time": "2026-12-27T17:33:44+08:00",
+      "title": "OpenAI数学仓库新增8篇预印本，宣称证出完整版BSD猜想",
+      "type": "telegram"
+    },
+    {
+      "category": "其他",
+      "day": "2026-12-27",
+      "hot": false,
+      "hour": "2026-12-27 17:00",
+      "id": "232885d6da7ae02ddf1a",
+      "image": "media/yxzbp/10391_1.jpg",
+      "link": "https://t.me/yxzbp/10391",
+      "source": "yxzbp",
+      "source_name": "严选君综合福利社",
+      "summary": "机器人：@kuai\n\n👉",
+      "text": "机器人：@kuai\n\n👉",
+      "time": "2026-12-27T17:16:58+08:00",
+      "title": "TG必备的搜索引擎，快搜kuai帮你发现有趣群组、频道、视频、音乐、电影、新闻 | Find cool stuff all in one bot!",
+      "type": "telegram"
+    },
+    {
+      "category": "科技",
+      "day": "2026-12-27",
+      "hot": false,
+      "hour": "2026-12-27 17:00",
+      "id": "75c7a51fb2ee7c5d40f6",
+      "image": "media/zaihuapd/46036_1.jpg",
+      "link": "https://t.me/zaihuapd/46036",
+      "source": "zaihuapd",
+      "source_name": "在花科技圈",
+      "summary": "川崎重工社长桥本康彦表示，人形机器人改变制造业的能力被高估，前景远未确定。他把美中企业推动人形机器人承担工厂量产任务的竞赛称为“几乎毫无意义”，并说迄今没有一个在量产中实际工作的例子。\n\n桥本认为，人形机器人开发商误以为通用机器人能在量产线上胜过专用硬件；川崎计划把 58 年机器人制造经验用于自家生产飞机、直升机和船舶的工厂，测试智能机器并提升效率，再向其他企业出售这项技术。\n\n金融时报\n\n🌸 科技圈· 茶馆 · 投稿",
+      "text": "川崎重工社长桥本康彦表示，人形机器人改变制造业的能力被高估，前景远未确定。他把美中企业推动人形机器人承担工厂量产任务的竞赛称为“几乎毫无意义”，并说迄今没有一个在量产中实际工作的例子。\n\n桥本认为，人形机器人开发商误以为通用机器人能在量产线上胜过专用硬件；川崎计划把 58 年机器人制造经验用于自家生产飞机、直升机和船舶的工厂，测试智能机器并提升效率，再向其他企业出售这项技术。\n\n金融时报\n\n🌸 科技圈· 茶馆 · 投稿",
+      "time": "2026-12-27T17:06:23+08:00",
+      "title": "川崎重工社长称人形机器人难胜任工厂量产工作",
+      "type": "telegram"
+    },
+    {
+      "category": "科技",
+      "day": "2026-12-27",
+      "hot": false,
       "hour": "2026-12-27 16:00",
       "id": "da30b430d12f9dcaadd1",
       "image": "media/reorx_share/7359_1.jpg",
@@ -136900,7 +137001,7 @@
       "hot": false,
       "hour": "2026-12-13 17:00",
       "id": "14a98fa0cf20cca42dbf",
-      "image": "media/NewlearnerChannel/16238_1.webp",
+      "image": "",
       "link": "https://t.me/NewlearnerChannel/16238",
       "source": "NewlearnerChannel",
       "source_name": "Newlearnerの自留地",
@@ -136948,7 +137049,7 @@
       "hot": false,
       "hour": "2026-12-13 17:00",
       "id": "f2773dd3c637f4a62a4a",
-      "image": "media/zaihuapd/45743_1.webp",
+      "image": "",
       "link": "https://t.me/zaihuapd/45743",
       "source": "zaihuapd",
       "source_name": "在花科技圈",
@@ -158337,7 +158438,7 @@
     {
       "category": "科技",
       "day": "2026-11-27",
-      "hot": false,
+      "hot": true,
       "hour": "2026-11-27 21:00",
       "id": "fc67baa0eb0a3a2c7aba",
       "image": "",
@@ -158625,7 +158726,7 @@
     {
       "category": "科技",
       "day": "2026-11-27",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-27 18:00",
       "id": "8dc86071c8f1806d464f",
       "image": "",
@@ -225024,5 +225125,5 @@
     }
   ],
   "sample": false,
-  "updated": "2026-12-27T17:05:43.502053+08:00"
+  "updated": "2026-12-27T18:05:32.060507+08:00"
 }
