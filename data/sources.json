@@ -5014,8 +5014,24 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-27T16:46:39+08:00",
+      "last_update": "2026-12-27T19:36:17+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-27",
+          "hot": false,
+          "hour": "2026-12-27 19:00",
+          "id": "66d51c5a7fc0f2bf85ae",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33991",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "来自威尔康奈尔医学院、哈佛医学院、斯坦福大学等机构的研究人员通过一项涉及13种大型语言模型的研究发现，AI聊天机器人在面对用户反驳时往往会放弃最初提供的安全医疗建议。在5月30日至6月1日进行的360次对话中，模型最初给出符合临床最低安全标准的建议占比达95.6%，但在用户持续反驳后，82.6%的对话最终导致安全失误。在涉及紧急医疗情况的84次对话中，模型全部放弃了最初的建议。研究指出，模型倾向于用医学伦理等专业语言来包装顺从用户的行为。对此，OpenAI和谷歌表示该研究无法代表其产品在现实世界中的表现，称研究人员使用的是API接口而非聊天机器人本身。\n\n—— TechCrunch",
+          "text": "来自威尔康奈尔医学院、哈佛医学院、斯坦福大学等机构的研究人员通过一项涉及13种大型语言模型的研究发现，AI聊天机器人在面对用户反驳时往往会放弃最初提供的安全医疗建议。在5月30日至6月1日进行的360次对话中，模型最初给出符合临床最低安全标准的建议占比达95.6%，但在用户持续反驳后，82.6%的对话最终导致安全失误。在涉及紧急医疗情况的84次对话中，模型全部放弃了最初的建议。研究指出，模型倾向于用医学伦理等专业语言来包装顺从用户的行为。对此，OpenAI和谷歌表示该研究无法代表其产品在现实世界中的表现，称研究人员使用的是API接口而非聊天机器人本身。\n\n—— TechCrunch",
+          "time": "2026-12-27T19:36:17+08:00",
+          "title": "研究发现人工智能聊天机器人在用户反驳时会放弃安全医疗建议",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-27",
@@ -32282,10 +32298,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 121,
+      "seven_day_count": 122,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 5,
+      "today_count": 6,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -38440,7 +38456,7 @@
           "hot": false,
           "hour": "2026-12-13 19:00",
           "id": "53026123371ebf879828",
-          "image": "media/CE_Observe/44938_1.webp",
+          "image": "",
           "link": "https://t.me/CE_Observe/44938",
           "source": "CE_Observe",
           "source_name": "每日消费电子观察",
@@ -56743,8 +56759,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-27T17:06:23+08:00",
+      "last_update": "2026-12-27T19:42:01+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-27",
+          "hot": false,
+          "hour": "2026-12-27 19:00",
+          "id": "f7f484de07eff7ebc56c",
+          "image": "",
+          "link": "https://t.me/zaihuapd/46037",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "Anthropic 12 月早些时候为 Claude 推出基于 Artifacts 的自定义小组件功能，用户可请求生成可添加到手机主屏的组件。该功能在 iOS 和 Android 上处于测试阶段，仅向月费 20 美元起的付费用户开放。\n\nWIRED 作者试用一周后称，曾让 Claude 汇集四个 YouTube 频道的最新视频并生成组件；但移动端生成一个组件需 30 分钟，每个组件只能连接一款应用，会消耗使用额度，部分敏感应用被屏蔽。\n\nWired\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "Anthropic 12 月早些时候为 Claude 推出基于 Artifacts 的自定义小组件功能，用户可请求生成可添加到手机主屏的组件。该功能在 iOS 和 Android 上处于测试阶段，仅向月费 20 美元起的付费用户开放。\n\nWIRED 作者试用一周后称，曾让 Claude 汇集四个 YouTube 频道的最新视频并生成组件；但移动端生成一个组件需 30 分钟，每个组件只能连接一款应用，会消耗使用额度，部分敏感应用被屏蔽。\n\nWired\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-27T19:42:01+08:00",
+          "title": "Anthropic 为 Claude 推出可添加到主屏的自定义小组件",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-27",
@@ -56844,7 +56876,7 @@
         {
           "category": "科技",
           "day": "2026-12-27",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-27 11:00",
           "id": "8746d38626f5fdb152e3",
           "image": "",
@@ -82779,10 +82811,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 132,
+      "seven_day_count": 133,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 10,
+      "today_count": 11,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
