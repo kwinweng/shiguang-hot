@@ -5,6 +5,7 @@ import ast
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 import json
+import os
 from pathlib import Path
 import stat
 import sys
@@ -21,6 +22,7 @@ from rebang.learn_map.ledger import (
     TRIAL_TOTAL_TOKEN_CAP,
     LedgerCorruptedError,
     RunLockBusyError,
+    append_learn_map_log,
     check_preflight_logs,
     estimate_reserve_tokens,
     finalize_call,
@@ -31,7 +33,7 @@ from rebang.learn_map.ledger import (
     summarize_ledger,
     validate_and_compute_actual_tokens,
 )
-from rebang.learn_map.schema import TRIAL_ID
+from rebang.learn_map.schema import TRIAL_ID, SafePathError, read_regular_file_nofollow
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -371,3 +373,21 @@ def test_estimate_reserve_formula():
     est = estimate_reserve_tokens(msgs, 1024)
     serialized_len = len(json.dumps(msgs, ensure_ascii=False, separators=(',', ':')))
     assert est == serialized_len + 256 + 1024
+
+
+def test_append_log_preserves_shared_dir_mode_and_fifo_never_blocks(tmp_path):
+    # N2: Shared logs directory pre-created at 0755 MUST remain 0755 after append_learn_map_log
+    shared_logs = tmp_path.resolve() / 'shared-logs'
+    shared_logs.mkdir(mode=0o755)
+    os.chmod(shared_logs, 0o755)
+    log_file = shared_logs / 'learn-map.jsonl'
+
+    append_learn_map_log(log_file, {'at': '2026-12-28T10:40:00+08:00', 'status': 'ok'})
+    assert stat.S_IMODE(shared_logs.lstat().st_mode) == 0o755
+    assert stat.S_IMODE(log_file.lstat().st_mode) == 0o600
+
+    # N3: FIFO at file path must fail fast without hanging (O_NONBLOCK + S_ISREG check)
+    fifo_path = tmp_path.resolve() / 'trap.fifo'
+    os.mkfifo(fifo_path)
+    with pytest.raises(SafePathError, match='not_regular_file'):
+        read_regular_file_nofollow(fifo_path)

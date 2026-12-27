@@ -116,7 +116,13 @@ _NUMERIC_LABEL_RE = re.compile(r'^(?:0[xX][0-9a-fA-F]+|0[0-7]*|[0-9]+)$')
 _FORBIDDEN_HOST_SUFFIXES = ('.localhost', '.local', '.internal', '.home.arpa', '.localdomain')
 
 _DIR_FLAGS = os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0) | os.O_NOFOLLOW | getattr(os, 'O_CLOEXEC', 0)
-_REG_FLAGS = os.O_RDONLY | os.O_NOFOLLOW | getattr(os, 'O_CLOEXEC', 0) | getattr(os, 'O_NOCTTY', 0)
+_REG_FLAGS = (
+    os.O_RDONLY
+    | os.O_NOFOLLOW
+    | getattr(os, 'O_NONBLOCK', 0)
+    | getattr(os, 'O_CLOEXEC', 0)
+    | getattr(os, 'O_NOCTTY', 0)
+)
 
 
 class StrictJSONError(ValueError):
@@ -427,8 +433,9 @@ def _split_abs_components(path: Path | str) -> list[str]:
 def open_dir_nofollow(path: Path | str, *, create: bool = False, mode: int | None = None) -> int:
     """Walk from `/` opening every directory component with O_NOFOLLOW; rejects any symlink ancestor.
 
-    When `create=True`, creates missing components (using `mode or 0o700`) and if `mode` is set,
-    tightens the leaf directory permissions via `os.fchmod(fd, mode)`.
+    When `create=True`, creates missing components (using `mode` if given, else `0o755`).
+    Only tightens an existing leaf directory's permissions via `os.fchmod(fd, mode)` when `mode`
+    is explicitly provided (`mode=None` leaves existing shared directory permissions untouched).
     """
     components = _split_abs_components(path)
     try:
@@ -443,7 +450,7 @@ def open_dir_nofollow(path: Path | str, *, create: bool = False, mode: int | Non
             except FileNotFoundError:
                 if not create:
                     raise SafePathError('missing_dir') from None
-                mkdir_mode = mode if mode is not None else 0o700
+                mkdir_mode = mode if mode is not None else 0o755
                 try:
                     os.mkdir(part, mkdir_mode, dir_fd=fd)
                     child = os.open(part, _DIR_FLAGS, dir_fd=fd)
@@ -504,6 +511,7 @@ def read_regular_file_nofollow(
         st = os.fstat(file_fd)
         if not stat.S_ISREG(st.st_mode):
             raise SafePathError('not_regular_file')
+        os.set_blocking(file_fd, True)
         if require_single_link and st.st_nlink != 1:
             raise SafePathError('hard_link_forbidden')
         if st.st_size > max_bytes:
@@ -563,6 +571,7 @@ def read_regular_relpath_under_dir_fd(
             st = os.fstat(file_fd)
             if not stat.S_ISREG(st.st_mode):
                 raise SafePathError('not_regular_file')
+            os.set_blocking(file_fd, True)
             if require_single_link and st.st_nlink != 1:
                 raise SafePathError('hard_link_forbidden')
             if st.st_size > max_bytes:

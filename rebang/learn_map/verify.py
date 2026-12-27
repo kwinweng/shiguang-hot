@@ -602,12 +602,17 @@ def _keyword_matches_article(
     article: Mapping[str, Any],
     slots: Sequence[str],
 ) -> bool:
-    """Verify a keyword is individually evidenced in ONE specific article (never union-masked)."""
+    """Verify a keyword is individually evidenced in ONE specific article's verbatim text (never union-masked).
+
+    Uses ONLY verbatim article title, quote, and bound evidence paragraphs (excludes AI-generated `insight`).
+    When a segment contains Latin entity tokens (e.g. `WAF`), the article MUST match at least one Latin token
+    and NEVER falls back to generic Chinese substring matching. Pure Chinese segments require every Han run
+    to appear intact (no 3/4-char partial substring relaxation).
+    """
     ev_idxs = article.get('evidence_para_idxs') or ()
     corpus_parts = [
         str(article.get('title') or ''),
         str(article.get('quote') or ''),
-        str(article.get('insight') or ''),
     ]
     for idx in ev_idxs:
         if is_strict_int(idx) and 0 <= idx < len(slots):
@@ -622,32 +627,23 @@ def _keyword_matches_article(
     if _WS_RE.sub('', kw_norm.casefold()) in corpus_nospace:
         return True
 
-    # Split compound keywords (e.g. "WebMCP / 沙箱 UI", "LiteRT / 异构内核") into atomic parts.
-    # Require EVERY non-trivial part or at least one explicit entity term when compound `/` is used.
+    # Split compound keywords (e.g. "WebMCP / 沙箱 UI", "LiteRT / 异构内核") into atomic segments.
     segments = [seg.strip() for seg in re.split(r'\s*[/／、]\s*', kw_norm) if seg.strip()]
     for seg in segments:
         seg_latins = _extract_latin_terms(seg)
         seg_hans = _HAN_RUN_RE.findall(seg)
         if seg_latins:
-            # At least one concrete Latin technical term from this segment must exist in this article.
+            # Segment has Latin entity tokens: MUST match at least one Latin token; NEVER fall back to Han!
             if any(
                 re.search(rf'(?<![A-Za-z0-9]){re.escape(t)}(?![A-Za-z0-9])', corpus, re.IGNORECASE)
                 for t in seg_latins
             ):
                 return True
+            continue
         if seg_hans:
-            # Require at least one 2+ Han core phrase (exact substring) in this article.
-            for phrase in seg_hans:
-                if phrase.casefold() in corpus_nospace:
-                    return True
-                # For 4+ char descriptive phrases, check 2-char entity chunks only if whole phrase doesn't match
-                if len(phrase) >= 4:
-                    # Check prefixes/suffixes of length >= 2 that are distinctive (>= 3 chars for 4+ phrase)
-                    for sub_len in (3, 4):
-                        if len(phrase) >= sub_len:
-                            for start in range(0, len(phrase) - sub_len + 1):
-                                if phrase[start:start + sub_len].casefold() in corpus_nospace:
-                                    return True
+            # Pure Chinese segment: require ALL Han runs to appear verbatim (no partial substring relaxation).
+            if all(phrase.casefold() in corpus_nospace for phrase in seg_hans):
+                return True
     return False
 
 
@@ -805,30 +801,29 @@ def verify_stage3a_synthesis(
             for aid in raw_aids:
                 if not isinstance(aid, str) or aid not in articles_by_aid or aid in seen_aids:
                     continue
-                if _keyword_matches_article(keyword, articles_by_aid[aid], slots_by_aid.get(aid) or ()):
-                    seen_aids.add(aid)
-                    valid_aids.append(aid)
-                else:
+                art = articles_by_aid[aid]
+                if not _keyword_matches_article(keyword, art, slots_by_aid.get(aid) or ()):
                     result['rejected'].append(f'kw_{idx}_dropped_unmatched_aid:{aid}')
+                    continue
+                # Per-aid token grounding for keyword + brief (NEVER union-masked across multiple aids!)
+                aid_refs = [
+                    {'aid': aid, 'para_idx': p_idx}
+                    for p_idx in (art.get('evidence_para_idxs') or ())
+                ]
+                ev_text, src_names = _evidence_text_for_refs(aid_refs, articles_by_aid, slots_by_aid)
+                ok, g_err = tokens_grounded_in_evidence(
+                    keyword + '\n' + brief,
+                    ev_text,
+                    source_latin_names=src_names,
+                )
+                if not ok:
+                    result['rejected'].append(f'kw_{idx}_dropped_ungrounded_aid:{aid}:{g_err}')
+                    continue
+                seen_aids.add(aid)
+                valid_aids.append(aid)
 
             if not valid_aids:
                 result['rejected'].append(f'kw_{idx}_no_valid_aids')
-                continue
-
-            # Ground keyword & brief tokens against the remaining valid articles' evidence paragraphs
-            refs = [
-                {'aid': aid, 'para_idx': p_idx}
-                for aid in valid_aids
-                for p_idx in (articles_by_aid[aid].get('evidence_para_idxs') or ())
-            ]
-            ev_text, src_names = _evidence_text_for_refs(refs, articles_by_aid, slots_by_aid)
-            ok, g_err = tokens_grounded_in_evidence(
-                keyword + '\n' + brief,
-                ev_text,
-                source_latin_names=src_names,
-            )
-            if not ok:
-                result['rejected'].append(f'kw_{idx}_{g_err}')
                 continue
 
             seen_kw_norm.add(kw_key)
@@ -1032,6 +1027,8 @@ def verify_live_article_for_site(
 
     if not validate_public_https_url(live_url):
         return None, 'live_url_invalid'
+    if find_forbidden_sensitive_term(live_source, terms=QUOTE_FORBIDDEN_INTERNAL_TERMS) is not None:
+        return None, 'source_name_forbidden_sensitive_term'
     if not within_trial_article_window(live_pub, today):
         return None, 'live_item_outside_13d_window'
 

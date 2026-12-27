@@ -1,4 +1,7 @@
-"""CLI entrypoint: `python3 -I -B -m rebang.learn_map`.
+"""CLI entrypoint: `python3 -I -B rebang/learn_map/__main__.py` (or `python3 -B -m rebang.learn_map`).
+
+Note: Python `-I` (isolated mode) strips cwd and `PYTHONPATH` from `sys.path`, so isolated
+invocations outside an installed wheel must use the script path `rebang/learn_map/__main__.py`.
 
 Pure stdlib fast-path:
 - Strictly rejects naive (timezone-less) `--now` with non-zero exit code.

@@ -1826,6 +1826,41 @@ def _emit_site_learn_map(
     }
 
 
+def _public_issue_has_sensitive_violation(public_issue: Mapping[str, Any]) -> bool:
+    """Defense-in-depth layered sensitive-term scan on rebuilt public issue payload.
+
+    - Verbatim source fields (`title`, `quote`, `source_name`) use narrowed `QUOTE_FORBIDDEN_INTERNAL_TERMS`.
+    - AI-generated fields (`insight`, `evolution_summary`, takeaway `title`/`why_now`, `keyword`/`brief`)
+      use full `PUBLIC_AI_FORBIDDEN_TERMS`.
+    """
+    for st in public_issue.get('subtopics') or ():
+        if not isinstance(st, Mapping):
+            return True
+        if find_forbidden_sensitive_term(st.get('evolution_summary'), terms=PUBLIC_AI_FORBIDDEN_TERMS) is not None:
+            return True
+        for art in st.get('articles') or ():
+            if not isinstance(art, Mapping):
+                return True
+            for verbatim_key in ('title', 'quote', 'source_name'):
+                if find_forbidden_sensitive_term(art.get(verbatim_key), terms=QUOTE_FORBIDDEN_INTERNAL_TERMS) is not None:
+                    return True
+            if find_forbidden_sensitive_term(art.get('insight'), terms=PUBLIC_AI_FORBIDDEN_TERMS) is not None:
+                return True
+    for tk in public_issue.get('top_takeaways') or ():
+        if not isinstance(tk, Mapping):
+            return True
+        for ai_key in ('title', 'why_now'):
+            if find_forbidden_sensitive_term(tk.get(ai_key), terms=PUBLIC_AI_FORBIDDEN_TERMS) is not None:
+                return True
+    for kw in public_issue.get('keyword_index') or ():
+        if not isinstance(kw, Mapping):
+            return True
+        for ai_key in ('keyword', 'brief'):
+            if find_forbidden_sensitive_term(kw.get(ai_key), terms=PUBLIC_AI_FORBIDDEN_TERMS) is not None:
+                return True
+    return False
+
+
 def write_learn_map_site_data(
     data_dir: Path | str,
     issue_path: Path | str | None,
@@ -1914,7 +1949,8 @@ def write_learn_map_site_data(
 
     if contains_forbidden_output_keys(raw) is not None:
         return _empty('issue_forbidden_output_key')
-    if find_sensitive_term_recursive(raw, terms=QUOTE_FORBIDDEN_INTERNAL_TERMS) is not None:
+    top_level_meta = {k: v for k, v in raw.items() if k not in ('subtopics', 'top_takeaways', 'keyword_index')}
+    if find_sensitive_term_recursive(top_level_meta, terms=QUOTE_FORBIDDEN_INTERNAL_TERMS) is not None:
         return _empty('issue_sensitive_term')
 
     raw_subtopics = raw.get('subtopics')
@@ -2099,7 +2135,9 @@ def write_learn_map_site_data(
         'top_takeaways': public_takeaways,
         'keyword_index': public_keywords,
     }
-    if find_sensitive_term_recursive(public_issue, terms=PUBLIC_AI_FORBIDDEN_TERMS) is not None:
+    # Layered sensitive-term check: verbatim article fields (title/quote/source_name) use narrowed
+    # QUOTE_FORBIDDEN_INTERNAL_TERMS; AI-generated fields use full PUBLIC_AI_FORBIDDEN_TERMS.
+    if _public_issue_has_sensitive_violation(public_issue):
         return _empty('public_issue_sensitive_term', dropped=dropped_count)
 
     return _emit_site_learn_map(

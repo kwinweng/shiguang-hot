@@ -963,3 +963,379 @@ def test_duplicate_key_gateway_content_manifest_provenance_and_test_clock_guard(
         caller=lambda _: pytest.fail('must not assemble incompatible provenance cache'),
     )
     assert res_prov['status'] == 'skipped' and res_prov['reason'] == 'no_verified_articles'
+
+
+# ---------- B2: 6 Draft Flaws Regression + Cat-9 Paired Negation/Qualification Tests ----------
+
+@pytest.mark.parametrize('flaw_idx', range(6))
+def test_b2_six_draft_flaws_layer1_boundary_and_stage2_fail_unknown_rejection(tmp_path, flaw_idx):
+    """Consume all 6 `draft_flaws` from regression fixture:
+    1) Assert each semantic flaw passes Layer-1 (codifying honest Layer-1 boundary).
+    2) Replay Stage 2 `fail` (A04 reuses `calib_a04_stage2_response`) and `unknown` via `run_learn_map()`,
+       asserting `extracted_count == 0`, zero cache files written, and exact rejection reasons.
+    """
+    from rebang.learn_map.verify import verify_stage1_candidate
+
+    fixture = json.loads(FIXTURE_PATH.read_text(encoding='utf-8'))
+    flaw = fixture['draft_flaws'][flaw_idx]
+    aid = flaw['expected_aid']
+    card = next(c for c in fixture['cards'] if c['aid'] == aid)
+
+    # Construct Stage-1 candidate carrying the original draft flaw insight
+    draft_candidate = dict(card['verified_candidate'], insight=flaw['draft_insight'])
+    item = {
+        'id': card['item_id'],
+        'title': card['title'],
+        'source_name': card['source_name'],
+        'published_at': card['published_at'],
+        'article_url': card['article_url'],
+        'blocks': card['blocks'],
+    }
+    # 1) Layer-1 boundary assertion: all 6 documented semantic flaws pass Layer-1
+    v1, v1_err = verify_stage1_candidate(
+        draft_candidate,
+        item,
+        input_para_idxs=set(range(len(card['blocks']))),
+        source_name=card['source_name'],
+    )
+    assert v1 is not None and v1_err is None, f'{aid} draft flaw should pass Layer-1 boundary, got {v1_err}'
+
+    # 2) Replay through full `run_learn_map(mode='extract')` with Stage 2 fail AND unknown
+    for stage2_mode in ('fail', 'unknown'):
+        base = tmp_path.resolve() / f'{aid}-{stage2_mode}'
+        site_dir = base / 'site'
+        _build_synthetic_site(site_dir, cards=[card], put_second_in_merged=False)
+        arch = base / 'arch'
+        priv = base / 'priv'
+        _write_enabled(arch)
+
+        if stage2_mode == 'fail':
+            if aid == 'A04':
+                calib_resp = json.loads(json.dumps(fixture['calib_a04_stage2_response']))
+                new_p36 = next(int(k) for k, v in card['orig_para_map'].items() if v == 36)
+                calib_resp['issues'][0]['counter_evidence_para_idx'] = new_p36
+                s2_payload = calib_resp
+            else:
+                q_idx = card['verified_candidate']['quote_para_idx']
+                s2_payload = {
+                    'verdict': 'fail',
+                    'issues': [{
+                        'category': flaw['flaw_type'],
+                        'problem': flaw['note'],
+                        'counter_evidence_para_idx': q_idx,
+                        'counter_evidence_quote': card['verified_candidate']['quote'],
+                    }],
+                    'summary': f'检测到语义偏差：{flaw["flaw_type"]}',
+                }
+        else:
+            s2_payload = {
+                'verdict': 'unknown',
+                'issues': [],
+                'summary': '证据不足，无法确认无语义偏差。',
+            }
+
+        def _caller(req, _cand=draft_candidate, _s2=s2_payload):
+            if req['stage'] == 'stage1':
+                return {
+                    'ok': True,
+                    'finish_reason': 'stop',
+                    'parsed_content': _cand,
+                    'usage': {'prompt_tokens': 700, 'completion_tokens': 90, 'total_tokens': 790},
+                }
+            return {
+                'ok': True,
+                'finish_reason': 'stop',
+                'parsed_content': _s2,
+                'usage': {'prompt_tokens': 900, 'completion_tokens': 110, 'total_tokens': 1010},
+            }
+
+        res = run_learn_map(
+            mode='extract',
+            site_data_dir=site_dir,
+            archive_dir=arch,
+            private_dir=priv,
+            log_path=base / 'logs' / 'learn-map.jsonl',
+            logs_dir=base / 'logs',
+            now=_dt('2026-12-28T10:40:00+08:00'),
+            allow_test_clock=True,
+            throttle_seconds=0.0,
+            caller=_caller,
+        )
+        assert res['extracted_count'] == 0
+        expected_reason = 'stage2_verdict_fail' if stage2_mode == 'fail' else 'stage2_verdict_unknown'
+        assert any(r['reason'] == expected_reason for r in res['rejected'])
+        articles_dir = arch / 'articles'
+        assert not articles_dir.exists() or list(articles_dir.iterdir()) == []
+
+
+@pytest.mark.parametrize(
+    'aid,negation_dropped_insight,counter_orig_para',
+    [
+        (
+            'A08',
+            '网站可通过 WebMCP 浏览器提案向用户代理（dot）暴露工具（如 message_agent），注册后助手即可自动稳定调用并完成跨时段任务跟进。',
+            46,
+        ),
+        (
+            'A15',
+            'LiteRT 全面取代 TensorFlow Lite 后，开发者应通过 LiteRT Torch 转换 PyTorch 模型，并且必须先经过 ONNX 转换步骤再部署。',
+            15,
+        ),
+        (
+            'A17',
+            'Anthropic 试点为期 14 天的等待期，期间新前沿模型可同时用于安全研究与能力加速，以全面提升研发迭代效率。',
+            13,
+        ),
+        (
+            'A19',
+            'OpenAI 实测显示研究人员仅对约 6% 的智能体决策提出异议，说明 Codex 的决策高度可靠且在最终答案中充分透明披露。',
+            22,
+        ),
+    ],
+)
+def test_b2_cat9_paired_negation_omission_a08_a15_a17_a19(
+    tmp_path, aid, negation_dropped_insight, counter_orig_para
+):
+    """Cat-9 paired tests for A08/A15/A17/A19:
+    - Positive: audited candidate + Stage 2 pass -> cached in `articles/`.
+    - Negative: negation/qualification-dropped variant + Stage 2 fail -> rejected, 0 cache files.
+    """
+    fixture = json.loads(FIXTURE_PATH.read_text(encoding='utf-8'))
+    card = next(c for c in fixture['cards'] if c['aid'] == aid)
+    counter_slot = next(int(k) for k, v in card['orig_para_map'].items() if v == counter_orig_para)
+    counter_snippet = card['blocks'][counter_slot]['text'][:28]
+
+    # Positive pair: audited verified candidate + Stage 2 pass -> cached
+    pos_base = tmp_path.resolve() / f'{aid}-pos'
+    _build_synthetic_site(pos_base / 'site', cards=[card], put_second_in_merged=False)
+    _write_enabled(pos_base / 'arch')
+
+    def _pos_caller(req):
+        if req['stage'] == 'stage1':
+            return {
+                'ok': True,
+                'finish_reason': 'stop',
+                'parsed_content': card['verified_candidate'],
+                'usage': {'prompt_tokens': 700, 'completion_tokens': 90, 'total_tokens': 790},
+            }
+        return {
+            'ok': True,
+            'finish_reason': 'stop',
+            'parsed_content': {'verdict': 'pass', 'issues': [], 'summary': '完整保留否定与限定边界。'},
+            'usage': {'prompt_tokens': 900, 'completion_tokens': 60, 'total_tokens': 960},
+        }
+
+    res_pos = run_learn_map(
+        mode='extract',
+        site_data_dir=pos_base / 'site',
+        archive_dir=pos_base / 'arch',
+        private_dir=pos_base / 'priv',
+        log_path=pos_base / 'logs' / 'learn-map.jsonl',
+        logs_dir=pos_base / 'logs',
+        now=_dt('2026-12-28T10:40:00+08:00'),
+        allow_test_clock=True,
+        throttle_seconds=0.0,
+        caller=_pos_caller,
+    )
+    assert res_pos['status'] == 'ok' and res_pos['extracted_count'] == 1
+    assert len(list((pos_base / 'arch' / 'articles').glob('*.json'))) == 1
+
+    # Negative pair: negation/qualification dropped + Stage 2 fail -> rejected, 0 cache written
+    neg_base = tmp_path.resolve() / f'{aid}-neg'
+    _build_synthetic_site(neg_base / 'site', cards=[card], put_second_in_merged=False)
+    _write_enabled(neg_base / 'arch')
+    neg_cand = dict(card['verified_candidate'], insight=negation_dropped_insight)
+
+    def _neg_caller(req):
+        if req['stage'] == 'stage1':
+            return {
+                'ok': True,
+                'finish_reason': 'stop',
+                'parsed_content': neg_cand,
+                'usage': {'prompt_tokens': 700, 'completion_tokens': 90, 'total_tokens': 790},
+            }
+        return {
+            'ok': True,
+            'finish_reason': 'stop',
+            'parsed_content': {
+                'verdict': 'fail',
+                'issues': [{
+                    'category': 'negation_omission',
+                    'problem': '遗漏或反转了原段关键否定与限定条件。',
+                    'counter_evidence_para_idx': counter_slot,
+                    'counter_evidence_quote': counter_snippet,
+                }],
+                'summary': '检测到否定丢失或限定拔高，拒收。',
+            },
+            'usage': {'prompt_tokens': 900, 'completion_tokens': 110, 'total_tokens': 1010},
+        }
+
+    res_neg = run_learn_map(
+        mode='extract',
+        site_data_dir=neg_base / 'site',
+        archive_dir=neg_base / 'arch',
+        private_dir=neg_base / 'priv',
+        log_path=neg_base / 'logs' / 'learn-map.jsonl',
+        logs_dir=neg_base / 'logs',
+        now=_dt('2026-12-28T10:40:00+08:00'),
+        allow_test_clock=True,
+        throttle_seconds=0.0,
+        caller=_neg_caller,
+    )
+    assert res_neg['extracted_count'] == 0
+    assert any(r['reason'] == 'stage2_verdict_fail' for r in res_neg['rejected'])
+    neg_art_dir = neg_base / 'arch' / 'articles'
+    assert not neg_art_dir.exists() or list(neg_art_dir.iterdir()) == []
+
+
+# ---------- B3: Layered Sensitive Terms in Site Projection & Per-Article Drop ----------
+
+def test_b3_site_projection_layered_sensitive_terms_and_per_article_drop(tmp_path):
+    """B3 paired test:
+    - Positive: verbatim article quote containing `团队把内部 npm 私库迁移到统一制品平台后` publishes cleanly
+      (because verbatim fields use narrowed `QUOTE_FORBIDDEN_INTERNAL_TERMS`).
+    - Negative: second article whose AI-generated `insight` contains `私库` is dropped per-article with
+      cascade cleanup, while the first valid article STILL publishes (NOT blanking the entire issue!).
+    """
+    base = tmp_path.resolve()
+    enabled_path = _write_enabled(base / 'arch')
+    stamp = {'built_at': '2026-12-29T11:05:00+08:00', 'blogger_revision': 'blog-rev-1'}
+    pub = {'publication_id': 'pub-b3'}
+
+    live_good = {
+        'id': 'art-npm-registry',
+        'kind': 'news',
+        'channel': 'tools',
+        'source_name': 'Infra Engineering',
+        'title': '大型前端团队内部 npm 私库向统一制品平台迁移实践',
+        'published_at': '2026-12-28T09:00:00+08:00',
+        'url': 'https://infra.example.com/npm-registry-migration',
+        'blocks': [
+            {
+                'type': 'p',
+                'text': '团队把内部 npm 私库迁移到统一制品平台后，依赖解析稳定性提升并显著降低了重复镜像同步维护成本。',
+            }
+        ],
+    }
+    live_bad_ai = {
+        'id': 'art-bad-ai-insight',
+        'kind': 'news',
+        'channel': 'tools',
+        'source_name': 'Agent Lab',
+        'title': '智能体上下文隔离架构设计原则',
+        'published_at': '2026-12-28T10:00:00+08:00',
+        'url': 'https://agentlab.example.com/context-isolation',
+        'blocks': [
+            {
+                'type': 'p',
+                'text': '多租户智能体必须在运行时严格隔离外部文档与本地配置目录，避免跨边界状态污染。',
+            }
+        ],
+    }
+
+    issue_doc = {
+        'schema': 'rebang.learn-map-issue/1',
+        'trial_id': TRIAL_ID,
+        'issue_date': '2026-12-29',
+        'publication_id': 'pub-b3',
+        'generated_at': '2026-12-29T10:40:00+08:00',
+        'provenance': make_provenance(),
+        'subtopics': [
+            {'id': 'T1', 'name': '基础模型与推理前沿', 'evolution_summary': None, 'evolution_evidence_refs': [], 'articles': []},
+            {
+                'id': 'T2',
+                'name': '智能体架构与上下文工程',
+                'evolution_summary': '多租户智能体必须在运行时严格隔离外部文档与本地配置目录。',
+                'evolution_evidence_refs': [{'aid': 'A02', 'para_idx': 0}],
+                'articles': [
+                    {
+                        'aid': 'A02',
+                        'item_id': live_bad_ai['id'],
+                        'content_hash': compute_content_hash(live_bad_ai),
+                        'subtopic_id': 'T2',
+                        'title': live_bad_ai['title'],
+                        'source_name': live_bad_ai['source_name'],
+                        'published_at': live_bad_ai['published_at'],
+                        'article_url': live_bad_ai['url'],
+                        'quote_para_idx': 0,
+                        'evidence_para_idxs': [0],
+                        'quote': '多租户智能体必须在运行时严格隔离外部文档与本地配置目录',
+                        # AI-generated insight illegally mentions `私库` -> MUST drop A02 per-article!
+                        'insight': '智能体运行时应隔离外部文档与内部私库配置，避免跨边界污染。',
+                    }
+                ],
+            },
+            {'id': 'T3', 'name': 'AI 编程与工程验证实践', 'evolution_summary': None, 'evolution_evidence_refs': [], 'articles': []},
+            {
+                'id': 'T4',
+                'name': '开源基础设施与端侧算力',
+                'evolution_summary': '将内部包仓迁移到统一制品平台可提升依赖解析稳定性并降低镜像维护成本。',
+                'evolution_evidence_refs': [{'aid': 'A01', 'para_idx': 0}],
+                'articles': [
+                    {
+                        'aid': 'A01',
+                        'item_id': live_good['id'],
+                        'content_hash': compute_content_hash(live_good),
+                        'subtopic_id': 'T4',
+                        'title': live_good['title'],
+                        'source_name': live_good['source_name'],
+                        'published_at': live_good['published_at'],
+                        'article_url': live_good['url'],
+                        'quote_para_idx': 0,
+                        'evidence_para_idxs': [0],
+                        'quote': '团队把内部 npm 私库迁移到统一制品平台后',
+                        'insight': '将内部 npm 制品仓库迁至统一平台后，依赖解析更稳定且维护成本下降。',
+                    }
+                ],
+            },
+            {'id': 'T5', 'name': '安全边界、对齐与可靠性治理', 'evolution_summary': None, 'evolution_evidence_refs': [], 'articles': []},
+        ],
+        'top_takeaways': [
+            {
+                'id': 'TK1',
+                'title': '统一制品平台提升研发基建稳定性',
+                'why_now': '将内部 npm 制品仓库迁至统一平台可显著降低镜像同步维护成本。',
+                'evidence_refs': [{'aid': 'A01', 'para_idx': 0}],
+                'evidence_aids': ['A01'],
+            },
+            {
+                'id': 'TK2',
+                'title': '运行时隔离依赖 A02 应被级联撤销',
+                'why_now': '多租户智能体必须在运行时严格隔离外部文档与本地配置目录。',
+                'evidence_refs': [{'aid': 'A02', 'para_idx': 0}],
+                'evidence_aids': ['A02'],
+            },
+        ],
+        'keyword_index': [
+            {'id': 'KW1', 'keyword': 'npm 统一制品平台', 'brief': '将内部包仓迁至统一平台提升稳定性。', 'aids': ['A01']},
+            {'id': 'KW2', 'keyword': '多租户隔离', 'brief': '隔离外部文档与配置目录。', 'aids': ['A02']},
+        ],
+    }
+
+    issue_path = base / 'arch' / 'issues' / 'latest.json'
+    issue_path.parent.mkdir(parents=True, exist_ok=True)
+    issue_path.write_text(json.dumps(issue_doc, ensure_ascii=False), encoding='utf-8')
+
+    proj = write_learn_map_site_data(
+        base / 'out' / 'data',
+        issue_path,
+        {live_good['id']: live_good, live_bad_ai['id']: live_bad_ai},
+        enabled_path=enabled_path,
+        stamp=stamp,
+        publication=pub,
+        now=_dt('2026-12-29T11:05:00+08:00'),
+    )
+    # A01 (quote has verbatim '私库') MUST publish; A02 (AI insight has '私库') MUST be dropped with cascade!
+    assert proj['available'] is True
+    assert proj['published_articles'] == 1
+    assert proj['dropped_articles'] == 1
+
+    out_doc = json.loads((base / 'out' / 'data' / 'learn-map.json').read_text(encoding='utf-8'))
+    st_by_id = {s['id']: s for s in out_doc['issue']['subtopics']}
+    assert [a['aid'] for a in st_by_id['T4']['articles']] == ['A01']
+    assert 'npm 私库' in st_by_id['T4']['articles'][0]['quote']
+    assert st_by_id['T4']['evolution_summary'] is not None
+    # A02 dropped + T2 evolution / TK2 / KW2 cascade-revoked!
+    assert st_by_id['T2']['articles'] == [] and st_by_id['T2']['evolution_summary'] is None
+    assert [t['evidence_aids'] for t in out_doc['issue']['top_takeaways']] == [['A01']]
+    assert [k['aids'] for k in out_doc['issue']['keyword_index']] == [['A01']]

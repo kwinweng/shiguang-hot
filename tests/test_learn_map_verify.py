@@ -217,9 +217,12 @@ def test_redteam_cat2_quote_tampering_and_digit_whitespace():
     sliced, err = extract_exact_quote_from_slot('实测延迟 10 20 毫秒，GPT\u2011Live\u20111.2 表现稳定', slot)
     assert err is None and sliced == '实测延迟 10 20 毫秒，GPT\u2011Live\u20111.2 表现稳定'
 
-    # Negative mutations: 10 20 -> 1020, comma tampered, hyphen tampered, too short (<8), too long (>64)
+    # Strict single-point mutation (kills M6): ONLY `10 20` -> `1020`, all other chars/punctuation identical!
+    res_m6, err_m6 = extract_exact_quote_from_slot('实测延迟 1020 毫秒，GPT\u2011Live\u20111.2 表现稳定', slot)
+    assert res_m6 is None and err_m6 == 'quote_not_exact_substring'
+
+    # Additional negative mutations: comma tampered, hyphen tampered, too short (<8), too long (>64)
     for bad_q in (
-        '实测延迟 1020 毫秒，表现稳定',
         '实测延迟 10 20 毫秒,GPT\u2011Live\u20111.2 表现稳定',
         '实测延迟 10 20 毫秒，GPT-Live-1.2 表现稳定',
         '实测延迟10',
@@ -393,13 +396,18 @@ def test_redteam_cat7_keyword_per_aid_grounding_and_stage3b(regression_fixture):
         'A20': [b['text'] for b in card_a20['blocks']],
     }
 
-    # Positive: Autonomous WAF -> [A20] passes; Mixed [A04, A20] strips A04 leaving only [A20]; [A04] alone dropped!
+    # Positive: 自主 WAF -> [A20] passes; Mixed [A04, A20] MUST strip A04 even with generic Han words
+    # (视频 WAF / 实时 WAF / Autonomous WAF 规则); single-bound [A04] MUST be dropped entirely (B1)!
     res = verify_stage3a_synthesis(
         {
             'subtopic_evolutions': {},
             'top_takeaways': [],
             'keyword_index': [
                 {'keyword': '自主 WAF', 'brief': '无法确保安全推荐时主动选择不行动。', 'aids': ['A20']},
+                {'keyword': '视频 WAF', 'brief': '无法确保安全推荐时主动选择不行动。', 'aids': ['A04', 'A20']},
+                {'keyword': '实时 WAF', 'brief': '无法确保安全推荐时主动选择不行动。', 'aids': ['A04', 'A20']},
+                {'keyword': '视频 WAF 单绑', 'brief': '无法确保安全推荐时主动选择不行动。', 'aids': ['A04']},
+                {'keyword': '实时 WAF 单绑', 'brief': '无法确保安全推荐时主动选择不行动。', 'aids': ['A04']},
                 {'keyword': 'Autonomous WAF 规则', 'brief': '无法确保安全推荐时主动选择不行动。', 'aids': ['A04', 'A20']},
                 {'keyword': 'Autonomous WAF 误绑', 'brief': '无法确保安全推荐时主动选择不行动。', 'aids': ['A04']},
             ],
@@ -407,9 +415,24 @@ def test_redteam_cat7_keyword_per_aid_grounding_and_stage3b(regression_fixture):
         articles_by_aid=articles,
         slots_by_aid=slots,
     )
-    assert len(res['keyword_index']) == 2
-    assert res['keyword_index'][0]['aids'] == ['A20']
-    assert res['keyword_index'][1]['aids'] == ['A20']  # A04 stripped individually!
+    assert len(res['keyword_index']) == 4
+    assert [k['keyword'] for k in res['keyword_index']] == ['自主 WAF', '视频 WAF', '实时 WAF', 'Autonomous WAF 规则']
+    for kw in res['keyword_index']:
+        assert kw['aids'] == ['A20'], f'A04 must be stripped from {kw["keyword"]}'
+
+    # Per-aid grounding also blocks A04 from borrowing A20's numbers/Latin terms in `brief` (B1c)
+    res_brief = verify_stage3a_synthesis(
+        {
+            'subtopic_evolutions': {},
+            'top_takeaways': [],
+            'keyword_index': [
+                {'keyword': '实时', 'brief': '在 65 小时告警中 Autonomous WAF 审慎推荐。', 'aids': ['A04', 'A20']},
+            ],
+        },
+        articles_by_aid=articles,
+        slots_by_aid=slots,
+    )
+    assert res_brief['keyword_index'] == [] or all('A04' not in k['aids'] for k in res_brief['keyword_index'])
 
     # Stage 3b drops misdefined keyword while keeping passed one
     filtered = verify_stage3b_review(

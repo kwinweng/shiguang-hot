@@ -808,7 +808,11 @@ def _read_tail_lines_safe(path: Path) -> tuple[str, list[str]]:
         try:
             fd = os.open(
                 abs_path.name,
-                os.O_RDONLY | os.O_NOFOLLOW | getattr(os, 'O_CLOEXEC', 0) | getattr(os, 'O_NOCTTY', 0),
+                os.O_RDONLY
+                | os.O_NOFOLLOW
+                | getattr(os, 'O_NONBLOCK', 0)
+                | getattr(os, 'O_CLOEXEC', 0)
+                | getattr(os, 'O_NOCTTY', 0),
                 dir_fd=dir_fd,
             )
         except FileNotFoundError:
@@ -823,6 +827,7 @@ def _read_tail_lines_safe(path: Path) -> tuple[str, list[str]]:
         if not stat.S_ISREG(st.st_mode):
             os.close(fd)
             return 'unreadable', []
+        os.set_blocking(fd, True)
         with os.fdopen(fd, 'rb') as handle:
             if st.st_size > _MAX_TAIL_BYTES:
                 handle.seek(st.st_size - _MAX_TAIL_BYTES)
@@ -1038,10 +1043,10 @@ def check_preflight_logs(
 
 
 def append_learn_map_log(log_path: Path | str, record: Mapping[str, Any]) -> None:
-    """Append one sanitized JSONL line without following symlinks (0700 dir / 0600 file)."""
+    """Append one sanitized JSONL line without following symlinks (preserves shared log dir mode; 0600 file)."""
     abs_path = Path(os.path.abspath(os.fspath(log_path)))
     try:
-        dir_fd = open_dir_nofollow(abs_path.parent, create=True, mode=0o700)
+        dir_fd = open_dir_nofollow(abs_path.parent, create=True, mode=None)
     except SafePathError:
         return
     try:
