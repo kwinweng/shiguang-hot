@@ -1,13 +1,5 @@
 # AGENTS
-
-- 不读 `.env`/密钥/Cookie；未经明确批准不删数据、不花钱、不对外发消息。
-- 常规部署与定时例程遵循现行公共规矩（A-280、A-29、A-32）；超出授权的生产服务器/例程及正式订阅、源名单变更仍须先问阿欢。项目红线从严：
-  - `tg.db` 禁碰（不读/写/复制/覆盖生产库，不改 `refs.json` 或清 `HALT`）。
-  - A-29 换版严守 `:00–:25` 冻结窗与 `:15–:35` 三锁窗口，见 [MAC-PUBLISH.md](docs/rebang-v1/MAC-PUBLISH.md)。
-  - 严守 `release-selection` / `--code-sha` 红线：换版与回退严格绑定已审 SHA，不自动拉代码。
-- 做界面前先读 `docs/DESIGN.md`。
-- 禁止直推 `main` 或使用 `--no-verify`。
-- 离线验收（不联网、不改已跟踪文件）：
-  - `uv run --python 3.11 --with-requirements requirements-test.txt python tools/lint_repo_rules.py`
-  - `uv run --python 3.11 --with-requirements requirements-test.txt python -m pytest -q -rs`
-  - `node --test tests/*.test.js`
+- 禁读.env/密钥/Cookie,禁直推main/--no-verify,界面读docs/DESIGN.md;tg.db禁碰(禁改refs.json/清HALT),仅当场备份+隔离恢复核对成功按v4.9 §2动,不成不动
+- 合并上线按公共规矩v4.9 §2;换版退回同守:00-:25冻结/:15-:35三锁,release-selection/--code-sha绑已审SHA不拉码(docs/rebang-v1/MAC-PUBLISH.md);增减订阅源/源名单免先问,完告阿欢写改回法(付费/密钥权限/tg.db按v4.9);纯代码退:"$SWITCH" rollback "$OLD_SHA",限退最近1次,败/异常停报不连退;私库deploy/fav-do-deploy.sh rollback <PREV_40_HEX_SHA>(docs/fav-recovery-runbook.md)
+- 必查(:05/:40两手册全项):publish.log/gh-pages/build-info/META_MATCH/首页200/NO_HALT/err无新错;私库status及匿名/api/fav/v1/auth/status 200(authenticated:false),state 401,/api/other 404;仍要问:HALT/FREEZE/跨次退,改库结构,装改launchd/门禁/nginx/age,付费/对外/v4.9 §2
+- 离线(不联网不改跟踪文件):scripts/check.sh (--with-requirements requirements-test.txt)
