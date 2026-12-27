@@ -3558,9 +3558,9 @@
     if (viewEl) viewEl.replaceChildren();
     if (currentView() === 'learn') {
       showView('channels', true);
-      if (parseLearnHash(location.hash)) {
-        history.replaceState({home: true}, '', location.pathname + location.search);
-      }
+    }
+    if (parseLearnHash(location.hash)) {
+      history.replaceState({home: true}, '', location.pathname + location.search);
     }
     syncLearnEntries();
   }
@@ -3685,10 +3685,10 @@
     $('#app').dataset.tab = name;
     setNavDrawer(false);
     updateTopName();
-    if (prev === 'brief' && name !== 'brief' && !keepArticle && parseBriefHash(location.hash)) {
+    if (prev === 'brief' && name !== 'brief' && name !== 'learn' && !keepArticle && parseBriefHash(location.hash)) {
       history.replaceState({home: true}, '', location.pathname + location.search);
     }
-    if (prev === 'learn' && name !== 'learn' && !keepArticle && parseLearnHash(location.hash)) {
+    if (prev === 'learn' && name !== 'learn' && name !== 'brief' && !keepArticle && parseLearnHash(location.hash)) {
       history.replaceState({home: true}, '', location.pathname + location.search);
     }
     if (name === 'channels') { spyChannels(); syncCardFavs(); applyReadFilter(); requestAnimationFrame(() => syncChBar(true)); }

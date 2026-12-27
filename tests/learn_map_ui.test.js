@@ -4,6 +4,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 
 const ROOT = path.join(__dirname, '..');
 const WEB = path.join(ROOT, 'web-v11');
@@ -37,6 +38,8 @@ function createFakeDocument() {
       _rectTop: 260,
       _focused: false,
       get firstChild() { return children[0] || null; },
+      get id() { return attrs.get('id') || ''; },
+      set id(v) { attrs.set('id', String(v || '')); },
       get className() { return Array.from(this._classList).join(' '); },
       set className(v) {
         this._classList = new Set(String(v || '').split(/\s+/).filter(Boolean));
@@ -796,5 +799,310 @@ test('纯 textContent 防 XSS、专属 data-learn-id 防串改，且匿名与合
     globalThis.RebangFavorites = origGlobalState.fav;
     globalThis.RebangVault = origGlobalState.vault;
     globalThis.localStorage = origGlobalState.ls;
+  }
+});
+
+/**
+ * 从真实 web-v11/app.js 提取原样路由与 popstate 源码，在带真实历史栈语义（pushState / replaceState / back / popstate）
+ * 的隔离 VM 中执行，杜绝仅靠静态正则漏测历史栈覆写 Bug（PR #298 R1 B1 & N1 回归防线）。
+ */
+function createRealAppRoutingHarness({ expired = false, initialHash = '', initialState = { home: true } } = {}) {
+  const appJs = fs.readFileSync(path.join(WEB, 'app.js'), 'utf8');
+
+  function sliceBlock(startMarker, endMarker) {
+    const start = appJs.indexOf(startMarker);
+    assert.ok(start >= 0, `app.js 缺少起始标记: ${startMarker}`);
+    const end = appJs.indexOf(endMarker, start);
+    assert.ok(end > start, `app.js 缺少结束标记: ${endMarker}`);
+    return appJs.slice(start, end);
+  }
+
+  const routingSrc = sliceBlock('  function parseBriefHash(hash) {', '  /* ---------- 正文（整页）与返回原位 ---------- */');
+  const popstateSrc = sliceBlock("  window.addEventListener('popstate', e => {", '  /* ---------- 刷新 ---------- */');
+
+  const docObj = createFakeDocument();
+  const appEl = docObj.createElement('div');
+  appEl.setAttribute('id', 'app');
+  appEl.dataset = { tab: 'channels' };
+  const views = {};
+  for (const name of ['channels', 'blogger', 'hot', 'favorites', 'brief', 'learn']) {
+    const sec = docObj.createElement('section');
+    sec.setAttribute('id', `view-${name}`);
+    sec.classList.add('view');
+    if (name === 'channels') sec.classList.add('on');
+    views[name] = sec;
+    appEl.appendChild(sec);
+  }
+
+  const entries = [{ state: initialState, hash: initialHash }];
+  let idx = 0;
+  const popListeners = [];
+
+  const location = {
+    pathname: '/rebang/',
+    search: '',
+    get hash() { return entries[idx].hash; },
+  };
+  function parseHashFromUrl(url) {
+    const s = String(url || '');
+    const hashPos = s.indexOf('#');
+    return hashPos >= 0 ? s.slice(hashPos) : '';
+  }
+  const cloneState = (s) => (s && typeof s === 'object' ? JSON.parse(JSON.stringify(s)) : s);
+  const history = {
+    get state() { return entries[idx].state; },
+    get length() { return entries.length; },
+    pushState(state, _title, url) {
+      entries.splice(idx + 1);
+      entries.push({ state: cloneState(state), hash: parseHashFromUrl(url) });
+      idx = entries.length - 1;
+    },
+    replaceState(state, _title, url) {
+      entries[idx] = { state: cloneState(state), hash: parseHashFromUrl(url) };
+    },
+    back() {
+      if (idx <= 0) return;
+      idx -= 1;
+      const ev = { state: entries[idx].state };
+      for (const fn of popListeners.slice()) fn(ev);
+    },
+    forward() {
+      if (idx >= entries.length - 1) return;
+      idx += 1;
+      const ev = { state: entries[idx].state };
+      for (const fn of popListeners.slice()) fn(ev);
+    },
+  };
+
+  let briefSelectedDate = null;
+  let briefHasDoc = false;
+  let briefOpenCalls = 0;
+  let briefSyncSubViewCalls = 0;
+  let fiveMinQueue = ['tech:unread-1', 'tools:unread-2'];
+  let learnOpenCalls = 0;
+  let learnSyncEntryCalls = 0;
+  let expiredFlag = Boolean(expired);
+
+  const mounted = {
+    brief: {
+      open(date) {
+        briefOpenCalls++;
+        briefSelectedDate = date || '2027-01-03';
+        briefHasDoc = true;
+      },
+      getCurrentDoc: () => (briefHasDoc ? { date: briefSelectedDate } : null),
+      getSelectedDate: () => briefSelectedDate,
+      syncSubViews: () => { briefSyncSubViewCalls++; },
+      syncLearnEntry: () => { learnSyncEntryCalls++; },
+    },
+    learn: {
+      open() {
+        learnOpenCalls++;
+        views.learn.replaceChildren(docObj.createElement('div'));
+      },
+    },
+  };
+
+  const sandbox = {
+    console,
+    Date,
+    Boolean,
+    String,
+    Object,
+    Array,
+    Map,
+    Set,
+    RegExp,
+    document: docObj,
+    window: {
+      RebangLearnMap: {
+        isLearnMapExpired: () => expiredFlag,
+        shouldShowBriefLearnEntry: () => !expiredFlag,
+        shouldShowDeskLearnEntry: () => !expiredFlag,
+      },
+      addEventListener(type, fn) { if (type === 'popstate') popListeners.push(fn); },
+    },
+    location,
+    history,
+    L: {
+      parseItemHash: () => null,
+      shouldClearDetailOnStreamSwitch: () => false,
+    },
+    $: (sel) => {
+      if (sel === '#app') return appEl;
+      if (sel === '#view-learn') return views.learn;
+      if (sel === '#view-brief') return views.brief;
+      if (sel === '#view-channels') return views.channels;
+      if (sel === '#healthView') return { open: false, dataset: {} };
+      if (sel === '#search-panel') return { classList: { contains: () => false } };
+      return null;
+    },
+    $$: (sel) => {
+      if (sel === '.view') return Object.values(views);
+      return [];
+    },
+    MOUNT_EL: { favorites: '#view-favorites', search: '#search-panel', brief: '#view-brief', learn: '#view-learn' },
+    PLACEHOLDER: { favorites: '', brief: '', learn: '' },
+    LEARN_MAP_EXPIRES_AT: LearnMap.LEARN_MAP_EXPIRES_AT,
+    LEARN_MAP_EXPIRES_MS: LearnMap.LEARN_MAP_EXPIRES_MS,
+    meta: { publication_id: 'pub-1', learn_map_issue_date: '2027-01-03' },
+    mounted,
+    registry: {},
+    ctx: {},
+    openSeq: 0,
+    navSeq: 0,
+    learnMapDoc: null,
+    learnMapReq: null,
+    learnReturnView: 'channels',
+    pendingBriefBack: null,
+    pendingLearnBack: null,
+    pendingStackPop: null,
+    articleOpen: false,
+    articleId: null,
+    artItem: null,
+    articleStack: [],
+    returnState: null,
+    navList: null,
+    curCh: 0,
+    plat: 'all',
+    person: null,
+    blRhythm: 'quick',
+    blRequest: null,
+    blRecoveryUsed: false,
+    blQuickAnchor: null,
+    blVideoWatch: null,
+    vaultArticleDetail: null,
+    items: new Map(),
+    viewScroll: { get: () => null },
+    channels: () => [{ slug: 'current' }],
+    activeGroupOf: () => '',
+    safeIsFav: () => false,
+    isWideWorkbench: () => false,
+    setNavDrawer: () => {},
+    closeSheet: () => {},
+    closeMenu: () => {},
+    closePanel: () => {},
+    openPanel: () => {},
+    panelOfHash: () => null,
+    updateTopName: () => {},
+    saveCurrentViewScroll: () => {},
+    spyChannels: () => {},
+    syncCardFavs: () => {},
+    applyReadFilter: () => {},
+    syncBloggerTopBar: () => {},
+    ensureBloggers: () => {},
+    renderHot: () => {},
+    syncWorkbenchUnread: () => {},
+    syncBriefSubViews: () => { briefSyncSubViewCalls++; },
+    closeArticle: () => {},
+    openItem: () => {},
+    openMoreLink: () => {},
+    restoreScroll: () => {},
+    requestAnimationFrame: () => {},
+    scrollTopOf: () => null,
+    syncBloggerScrollPos: () => {},
+  };
+
+  vm.runInNewContext(`${routingSrc}\n${popstateSrc}\nthis.__exports = { parseBriefHash, parseLearnHash, openBrief, leaveBrief, openLearn, leaveLearn, onLearnExpired, showView, currentView };`, sandbox);
+  return {
+    api: sandbox.__exports,
+    history,
+    location,
+    entries,
+    views,
+    setExpired: (v) => { expiredFlag = Boolean(v); },
+    getStats: () => ({
+      briefSelectedDate,
+      briefOpenCalls,
+      briefSyncSubViewCalls,
+      fiveMinQueue: fiveMinQueue.slice(),
+      learnOpenCalls,
+      learnSyncEntryCalls,
+    }),
+  };
+}
+
+test('PR #298 R1 B1 & N1 行为回归：#/brief/2027-01-02 <-> #/learn 双向完整回退、#/brief -> channels 清 hash、冷启动到期清 #/learn hash', () => {
+  // 1) #/brief/2027-01-02 -> #/learn -> leaveLearn / popstate -> 精确回到 #/brief/2027-01-02（保留日期与 5 分钟队列）
+  {
+    const h = createRealAppRoutingHarness();
+    h.api.openBrief('2027-01-02');
+    assert.equal(h.api.currentView(), 'brief');
+    assert.equal(h.location.hash, '#/brief/2027-01-02');
+    assert.deepEqual(h.history.state, { brief: true, date: '2027-01-02' });
+
+    const beforeLearnBriefOpens = h.getStats().briefOpenCalls;
+    h.api.openLearn({ fromBrief: true });
+    assert.equal(h.api.currentView(), 'learn');
+    assert.equal(h.location.hash, '#/learn');
+    // 关键 B1 断言：进入 #/learn 时绝不能把上一条历史记录 #/brief/2027-01-02 覆写为 {home: true}！
+    assert.equal(h.entries.length, 3);
+    assert.equal(h.entries[1].hash, '#/brief/2027-01-02');
+    assert.deepEqual(h.entries[1].state, { brief: true, date: '2027-01-02' });
+
+    // 经 leaveLearn()（等价 #learnBack / Escape）返回 -> 命中 history.back() -> popstate 精准回到 #/brief/2027-01-02
+    h.api.leaveLearn();
+    assert.equal(h.api.currentView(), 'brief');
+    assert.equal(h.location.hash, '#/brief/2027-01-02');
+    assert.deepEqual(h.history.state, { brief: true, date: '2027-01-02' });
+    assert.equal(h.getStats().briefSelectedDate, '2027-01-02');
+    assert.equal(h.getStats().briefOpenCalls, beforeLearnBriefOpens, '返回已加载同日期简报走快路径不重开丢态');
+    assert.ok(h.getStats().briefSyncSubViewCalls >= 1);
+    assert.deepEqual(h.getStats().fiveMinQueue, ['tech:unread-1', 'tools:unread-2']);
+  }
+
+  // 2) 对称场景：#/learn -> #/brief -> 浏览器后退（popstate）-> 精准回到 #/learn
+  {
+    const h = createRealAppRoutingHarness();
+    h.api.openLearn();
+    assert.equal(h.api.currentView(), 'learn');
+    assert.equal(h.location.hash, '#/learn');
+
+    h.api.openBrief();
+    assert.equal(h.api.currentView(), 'brief');
+    assert.equal(h.location.hash, '#/brief');
+    assert.equal(h.entries.length, 3);
+    assert.equal(h.entries[1].hash, '#/learn');
+    assert.equal(h.entries[1].state.learn, true);
+
+    h.history.back();
+    assert.equal(h.api.currentView(), 'learn');
+    assert.equal(h.location.hash, '#/learn');
+  }
+
+  // 3) 非 hash 常规视图切换不回归：#/brief/2027-01-02 -> channels 与 #/learn -> channels 均清理 hash
+  {
+    const h = createRealAppRoutingHarness();
+    h.api.openBrief('2027-01-02');
+    assert.equal(h.location.hash, '#/brief/2027-01-02');
+    h.api.showView('channels');
+    assert.equal(h.api.currentView(), 'channels');
+    assert.equal(h.location.hash, '');
+    assert.deepEqual(h.history.state, { home: true });
+
+    h.api.openLearn();
+    assert.equal(h.location.hash, '#/learn');
+    h.api.showView('channels');
+    assert.equal(h.api.currentView(), 'channels');
+    assert.equal(h.location.hash, '');
+    assert.deepEqual(h.history.state, { home: true });
+  }
+
+  // 4) N1 加固：客户端已到期时冷启动直开 #/learn（此时 currentView() 仍为 channels）也必须清干净地址栏 #/learn hash
+  {
+    const h = createRealAppRoutingHarness({
+      expired: true,
+      initialHash: '#/learn',
+      initialState: { learn: true, pushed: false },
+    });
+    assert.equal(h.api.currentView(), 'channels');
+    assert.equal(h.location.hash, '#/learn');
+
+    h.api.openLearn({ fromPop: true });
+    assert.equal(h.api.currentView(), 'channels');
+    assert.equal(h.location.hash, '', '冷启动到期拦截后地址栏不得残留 #/learn hash');
+    assert.deepEqual(h.history.state, { home: true });
+    assert.equal(h.views.learn.children.length, 0);
+    assert.equal(h.getStats().learnOpenCalls, 0);
   }
 });
