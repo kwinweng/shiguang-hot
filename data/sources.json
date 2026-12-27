@@ -40405,7 +40405,7 @@
         {
           "category": "其他",
           "day": "2026-11-27",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-27 20:00",
           "id": "5b14068000472fc372e5",
           "image": "",
@@ -56711,8 +56711,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-27T14:06:16+08:00",
+      "last_update": "2026-12-27T15:46:24+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-27",
+          "hot": false,
+          "hour": "2026-12-27 15:00",
+          "id": "df22aa97894d0f68b180",
+          "image": "media/zaihuapd/46034_1.jpg",
+          "link": "https://t.me/zaihuapd/46034",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "马斯克称🤖 Grok 4.8 将于下周发布，Grok 4.9 预计 3 至 4 周后推出 马斯克在 X 上称，正在强化学习的 Grok 1.7T 将于下周以 Grok 4.8 名义发布，较 Grok 4.7 大幅提升，但还不是领先模型。 马斯克说，采用循环架构的 Grok 1.8T 将于下周完成训练，随后进入强化学习，约 3 至 4 周后以 Grok 4.9 发布。3.6T 循环架构模型将于平安夜开始训练，马斯克称如果它不具备前沿竞争力会感到意外。 Elon Musk 🌸 科技圈· 茶馆 · 投稿",
+          "text": "马斯克称🤖 Grok 4.8 将于下周发布，Grok 4.9 预计 3 至 4 周后推出 马斯克在 X 上称，正在强化学习的 Grok 1.7T 将于下周以 Grok 4.8 名义发布，较 Grok 4.7 大幅提升，但还不是领先模型。 马斯克说，采用循环架构的 Grok 1.8T 将于下周完成训练，随后进入强化学习，约 3 至 4 周后以 Grok 4.9 发布。3.6T 循环架构模型将于平安夜开始训练，马斯克称如果它不具备前沿竞争力会感到意外。 Elon Musk 🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-27T15:46:24+08:00",
+          "title": "马斯克称🤖 Grok 4.8 将于下周发布，Grok 4.9 预计 3 至 4 周后推出 马斯克在 X 上称，正在强化学习的 Grok 1.7T 将于下周以 Grok 4.…",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-27",
@@ -66444,7 +66460,7 @@
         {
           "category": "科技",
           "day": "2026-11-27",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-27 15:00",
           "id": "f205ec4a65e37d0b8edd",
           "image": "",
@@ -82699,10 +82715,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 129,
+      "seven_day_count": 130,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 7,
+      "today_count": 8,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -99235,7 +99251,7 @@
         {
           "category": "科技",
           "day": "2026-11-27",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-27 18:00",
           "id": "8dc86071c8f1806d464f",
           "image": "",
@@ -99315,7 +99331,7 @@
         {
           "category": "科技",
           "day": "2026-11-27",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-27 15:00",
           "id": "79c91ab9eb42f986e2fe",
           "image": "",
