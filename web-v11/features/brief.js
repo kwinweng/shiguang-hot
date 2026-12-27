@@ -452,6 +452,11 @@ function briefHTML(index, doc, selectedDate, opts = {}) {
         <button type="button" class="brief-foot-btn" id="briefBackToChannels" data-brief-back>返回频道</button>
       </footer>` : '';
 
+  const showLearnEntry = Boolean(opts.showLearnEntry);
+  const learnEntryBarHTML = showLearnEntry
+    ? '<div class="brief-learn-bar" id="briefLearnBar"><button type="button" class="brief-learn-btn" id="briefLearnEntry" data-brief-open-learn>本周 AI 与开发学习地图 →</button></div>'
+    : '';
+
   return `<div class="sub brief-sub" data-brief-layout="merged"${pastDate ? ' data-brief-past="1"' : ''}>
     <div class="brief-shell">
       <div class="brief-top">
@@ -468,6 +473,7 @@ function briefHTML(index, doc, selectedDate, opts = {}) {
         </div>
       </div>
       <main class="brief-main">
+        ${learnEntryBarHTML}
         <section class="brief-daily-section" id="briefDailySection" aria-label="每日简报">${dailyBodyHTML}</section>
         ${fiveSectionHTML}
         ${footHTML}
@@ -583,6 +589,10 @@ function mount(el, ctx) {
     };
   }
 
+  function canShowLearnEntry() {
+    return Boolean(ctx && typeof ctx.canShowLearnEntry === 'function' && ctx.canShowLearnEntry());
+  }
+
   function paint(doc, opts = {}) {
     if (!el) return;
     const pastDate = isPastBriefDate(index, selectedDate);
@@ -595,9 +605,34 @@ function mount(el, ctx) {
       localItem: ctx && ctx.localItem,
       bloggerProfile: ctx && ctx.bloggerProfile,
       fiveMinState: !pastDate ? currentFiveMinData() : null,
+      showLearnEntry: canShowLearnEntry(),
       ...opts,
     });
     if (doc) fillFaces(doc);
+  }
+
+  function syncLearnEntry(visible) {
+    if (!el || !el.querySelector) return;
+    const show = visible !== undefined ? Boolean(visible) : canShowLearnEntry();
+    const existing = el.querySelector('#briefLearnBar');
+    if (!show) {
+      if (existing && typeof existing.remove === 'function') existing.remove();
+      return;
+    }
+    if (existing) return;
+    const main = el.querySelector('.brief-main');
+    if (!main || typeof document === 'undefined' || !document.createElement) return;
+    const bar = document.createElement('div');
+    bar.className = 'brief-learn-bar';
+    bar.id = 'briefLearnBar';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'brief-learn-btn';
+    btn.id = 'briefLearnEntry';
+    btn.setAttribute('data-brief-open-learn', '');
+    btn.textContent = '本周 AI 与开发学习地图 →';
+    bar.appendChild(btn);
+    main.insertBefore(bar, main.firstChild);
   }
 
   function syncSubViews() {
@@ -809,6 +844,11 @@ function mount(el, ctx) {
         scrollToAnchor(targetId);
         return;
       }
+      const openLearnBtn = event.target.closest('[data-brief-open-learn]');
+      if (openLearnBtn) {
+        if (ctx && typeof ctx.openLearn === 'function') ctx.openLearn({ fromBrief: true });
+        return;
+      }
       const qwTrigger = event.target.closest('[data-qw-start], [data-qw-budget], [data-qw-shuffle], [data-qw-retry], [data-qw-item-id]');
       if (qwTrigger) {
         if (ctx && typeof ctx.handleFiveMinAction === 'function') {
@@ -904,6 +944,7 @@ function mount(el, ctx) {
     refresh,
     renderEntry,
     syncSubViews,
+    syncLearnEntry,
     setSubTab,
     getSubTab: () => 'daily',
     getCurrentDoc: () => (selectedDate ? docs.get(selectedDate) || null : null),

@@ -238,8 +238,9 @@
   const Rebang = window.Rebang = Object.assign(pre, {
     register(name, mount) {
       registry[name] = mount;
-      if (booted && (name === 'search' || name === 'brief')) mountFeature(name);
+      if (booted && (name === 'search' || name === 'brief' || name === 'learn')) mountFeature(name);
       if (booted && currentView() === name) mountFeature(name);
+      if (booted && name === 'learn') syncLearnEntries();
     },
   });
   (pre._queue || []).splice(0).forEach(([n, m]) => Rebang.register(n, m));
@@ -269,6 +270,8 @@
   let qwPack = null, qwPackVersion = null, qwPackBriefKey = null, qwLoading = false, qwLoadFailed = false, qwFallbackEntries = null;
   let crossMentionsDoc = null, crossMentionsReq = null;
   let longformPointsDoc = null, longformPointsReq = null, longformPointsFailed = false;
+  let learnMapDoc = null, learnMapReq = null;
+  let learnReturnView = 'channels';
   let idIndex = null;
   let dataEpoch = 0;
   const pendingFindCtls = new Set();
@@ -281,9 +284,9 @@
   const ctx = {
     dataBase: DATA,
     get now() { return new Date(); },
-    openItem: (it, {fromSearch = false, searchNav = null, list = undefined, briefCard, silentMissing = false, detailed = false, fromFiveMin = false} = {}) => {
+    openItem: (it, {fromSearch = false, searchNav = null, list = undefined, briefCard, learnCard, silentMissing = false, detailed = false, fromFiveMin = false} = {}) => {
       const fallbackList = pendingList; pendingList = null;
-      return openItem(it, {list: fromSearch ? null : (list !== undefined ? list : fallbackList), briefCard, fromSearch, searchNav, silentMissing, detailed, fromFiveMin});
+      return openItem(it, {list: fromSearch ? null : (list !== undefined ? list : fallbackList), briefCard, learnCard, fromSearch, searchNav, silentMissing, detailed, fromFiveMin});
     },
     cancelSearchOpen: () => {
       if (searchOpenSeq !== openSeq) return;
@@ -307,6 +310,12 @@
     setBriefDateHash: (date) => {
       if (currentView() === 'brief') history.replaceState({brief: true, date: date || null}, '', briefHash(date));
     },
+    getMeta: () => meta,
+    openLearn: (opts) => openLearn(opts),
+    leaveLearn: (opts) => leaveLearn(opts),
+    canShowLearnEntry: () => canShowBriefLearnEntry(),
+    onLearnExpired: () => onLearnExpired(),
+    syncLearnEntries: () => syncLearnEntries(),
     entrySlot: () => null,   // 2026-12-10 阿欢：首页不再放「每日简报」横条，底栏「简报」入口保留
     hasLocalItem: (id) => items.has(id),
     localItem: (id) => items.get(id) || null,
@@ -2084,6 +2093,7 @@
     else if (v === 'blogger') setTopName(plat === 'all' ? '博主' : (L.bloggerPlatformLabel(plat, platOf(plat)?.name || '') || '博主'));
     else if (v === 'hot') setTopName('热搜');
     else if (v === 'brief') setTopName('每日简报');
+    else if (v === 'learn') setTopName('学习地图');
     else setTopName('收藏');
     syncWorkbenchUnread();
   }
@@ -3451,11 +3461,142 @@
   }
 
   /* ---------- 视图与功能挂载 ---------- */
-  const MOUNT_EL = {favorites: '#view-favorites', search: '#search-panel', brief: '#view-brief'};
-  const PLACEHOLDER = {favorites: '收藏功能还没接入。', brief: '每日简报功能还没接入。'};
+  const MOUNT_EL = {favorites: '#view-favorites', search: '#search-panel', brief: '#view-brief', learn: '#view-learn'};
+  const PLACEHOLDER = {favorites: '收藏功能还没接入。', brief: '每日简报功能还没接入。', learn: '学习地图功能还没接入。'};
+  const LEARN_MAP_EXPIRES_AT = '2027-01-11T00:00:00+08:00';
+  const LEARN_MAP_EXPIRES_MS = Date.parse(LEARN_MAP_EXPIRES_AT);
   function parseBriefHash(hash) {
     const m = /^#\/brief(?:\/(\d{4}-\d{2}-\d{2}))?$/.exec(String(hash || ''));
     return m ? {date: m[1] || null} : null;
+  }
+  function parseLearnHash(hash) {
+    return /^#\/learn$/.test(String(hash || '')) ? {learn: true} : null;
+  }
+  function isLearnExpiredClient() {
+    if (window.RebangLearnMap && typeof window.RebangLearnMap.isLearnMapExpired === 'function') {
+      return window.RebangLearnMap.isLearnMapExpired();
+    }
+    return Date.now() >= LEARN_MAP_EXPIRES_MS;
+  }
+  function canShowBriefLearnEntry() {
+    if (window.RebangLearnMap && typeof window.RebangLearnMap.shouldShowBriefLearnEntry === 'function') {
+      return window.RebangLearnMap.shouldShowBriefLearnEntry(meta);
+    }
+    return !isLearnExpiredClient() && Boolean(meta && typeof meta.learn_map_issue_date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(meta.learn_map_issue_date));
+  }
+  function canShowDeskLearnEntry() {
+    if (window.RebangLearnMap && typeof window.RebangLearnMap.shouldShowDeskLearnEntry === 'function') {
+      return window.RebangLearnMap.shouldShowDeskLearnEntry(meta, {activeView: currentView()});
+    }
+    if (isLearnExpiredClient()) return false;
+    return canShowBriefLearnEntry() || currentView() === 'learn';
+  }
+  function createFallbackLearnIcon() {
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'ico ico-learn');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '1.6');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    const poly = document.createElementNS(NS, 'polygon');
+    poly.setAttribute('points', '3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21');
+    const l1 = document.createElementNS(NS, 'line');
+    l1.setAttribute('x1', '9'); l1.setAttribute('x2', '9'); l1.setAttribute('y1', '3'); l1.setAttribute('y2', '18');
+    const l2 = document.createElementNS(NS, 'line');
+    l2.setAttribute('x1', '15'); l2.setAttribute('x2', '15'); l2.setAttribute('y1', '6'); l2.setAttribute('y2', '21');
+    svg.append(poly, l1, l2);
+    return svg;
+  }
+  function syncLearnEntries() {
+    const deskNav = $('.desk-nav');
+    const showDesk = canShowDeskLearnEntry();
+    const showBrief = canShowBriefLearnEntry();
+    if (deskNav) {
+      let btn = $('#navLearnBtn');
+      if (showDesk) {
+        if (!btn) {
+          btn = document.createElement('button');
+          btn.className = 'nav-item';
+          btn.id = 'navLearnBtn';
+          btn.dataset.deskView = 'learn';
+          btn.type = 'button';
+          btn.setAttribute('aria-label', '学习地图');
+          const ico = window.RebangLearnMap && typeof window.RebangLearnMap.createLearnMapIcon === 'function'
+            ? window.RebangLearnMap.createLearnMapIcon(document)
+            : createFallbackLearnIcon();
+          const txt = document.createElement('span');
+          txt.className = 'txt';
+          txt.textContent = '学习地图';
+          const cnt = document.createElement('span');
+          cnt.className = 'cnt';
+          cnt.id = 'navLearnDate';
+          btn.append(ico, txt, cnt);
+          deskNav.appendChild(btn);
+        }
+        const on = currentView() === 'learn';
+        btn.classList.toggle('on', on);
+        btn.setAttribute('aria-current', on ? 'page' : 'false');
+        const dateEl = $('#navLearnDate');
+        if (dateEl) {
+          const d = meta && typeof meta.learn_map_issue_date === 'string' ? meta.learn_map_issue_date : '';
+          dateEl.textContent = /^\d{4}-\d{2}-\d{2}$/.test(d) ? d.slice(5) : '';
+        }
+      } else if (btn) {
+        btn.remove();
+      }
+    }
+    mounted.brief?.syncLearnEntry?.(showBrief);
+  }
+  function onLearnExpired() {
+    learnMapDoc = null;
+    learnMapReq = null;
+    const viewEl = $('#view-learn');
+    if (viewEl) viewEl.replaceChildren();
+    if (currentView() === 'learn') {
+      showView('channels', true);
+    }
+    if (parseLearnHash(location.hash)) {
+      history.replaceState({home: true}, '', location.pathname + location.search);
+    }
+    syncLearnEntries();
+  }
+  function openLearn(opts = {}) {
+    setNavDrawer(false);
+    closeSheet();
+    closeMenu();
+    if ($('#healthView')?.open) closePanel();
+    if ($('#search-panel')?.classList.contains('on')) mounted.search?.close?.();
+    if (isLearnExpiredClient()) {
+      onLearnExpired();
+      return;
+    }
+    openSeq++; navSeq++;
+    const fromBrief = Boolean(opts.fromBrief || (!opts.fromPop && currentView() === 'brief'));
+    if (!opts.fromPop) learnReturnView = fromBrief ? 'brief' : 'channels';
+    showView('learn');
+    if (!opts.fromPop) {
+      if (opts.replace) history.replaceState({learn: true, pushed: false, fromBrief}, '', '#/learn');
+      else history.pushState({learn: true, pushed: true, fromBrief}, '', '#/learn');
+    }
+    const handle = mountFeature('learn');
+    if (handle && typeof handle.open === 'function') handle.open();
+    syncLearnEntries();
+  }
+  function leaveLearn(opts = {}) {
+    const backToBrief = Boolean((history.state && history.state.fromBrief) || learnReturnView === 'brief');
+    if (!opts.fromPop && !opts.replace && history.state && history.state.learn && history.state.pushed) {
+      history.back();
+      return;
+    }
+    showView(backToBrief && !opts.replace ? 'brief' : 'channels');
+    if (!opts.fromPop && parseLearnHash(location.hash)) {
+      history.replaceState({home: true}, '', location.pathname + location.search);
+    }
+    syncLearnEntries();
   }
   function briefHash(date) {
     return date ? `#/brief/${date}` : '#/brief';
@@ -3481,7 +3622,7 @@
   function mountFeature(name) {
     const el = $(MOUNT_EL[name]);
     if (!el) return null;
-    if (mounted[name]) { const h = mounted[name]; if (h && typeof h.refresh === 'function' && name !== 'brief') h.refresh(); return h; }
+    if (mounted[name]) { const h = mounted[name]; if (h && typeof h.refresh === 'function' && name !== 'brief' && name !== 'learn') h.refresh(); return h; }
     if (!registry[name]) {
       if (PLACEHOLDER[name] && !el.innerHTML.trim()) el.innerHTML = `<div class="sub"><p class="muted">${PLACEHOLDER[name]}</p></div>`;
       return null;
@@ -3544,7 +3685,10 @@
     $('#app').dataset.tab = name;
     setNavDrawer(false);
     updateTopName();
-    if (prev === 'brief' && name !== 'brief' && !keepArticle && parseBriefHash(location.hash)) {
+    if (prev === 'brief' && name !== 'brief' && name !== 'learn' && !keepArticle && parseBriefHash(location.hash)) {
+      history.replaceState({home: true}, '', location.pathname + location.search);
+    }
+    if (prev === 'learn' && name !== 'learn' && name !== 'brief' && !keepArticle && parseLearnHash(location.hash)) {
       history.replaceState({home: true}, '', location.pathname + location.search);
     }
     if (name === 'channels') { spyChannels(); syncCardFavs(); applyReadFilter(); requestAnimationFrame(() => syncChBar(true)); }
@@ -3563,7 +3707,8 @@
       if (h && typeof h.onViewShown === 'function') h.onViewShown();
     }
     if (name === 'brief') mountFeature(name);
-    if (prev !== name && name !== 'channels' && name !== 'brief') {
+    if (name === 'learn') mountFeature(name);
+    if (prev !== name && name !== 'channels' && name !== 'brief' && name !== 'learn') {
       const saved = name === 'blogger' ? viewScroll.get(`bl:${blRhythm}:${plat}:${person || ''}`) : viewScroll.get(`v:${name}`);
       if (saved !== null) {
         const scroller = scrollTopOf(name);
@@ -3573,6 +3718,7 @@
         });
       }
     }
+    syncLearnEntries();
     syncWorkbenchUnread();
     if (!keepArticle) {
       if (isWideWorkbench()) syncDetailOnStreamSwitch({view: name}, 'user_switch');
@@ -3582,10 +3728,12 @@
 
   /* ---------- 正文（整页）与返回原位 ---------- */
   let pendingBriefBack = null;
-  function captureScroll(briefCard) {
+  let pendingLearnBack = null;
+  function captureScroll(briefCard, learnCard) {
     const root = $('#channelRoot');
     const st = {view: currentView(), mode, search: $('#search-panel').classList.contains('on')};
     if (briefCard) st.brief = briefCard;
+    if (learnCard) st.learn = learnCard;
     st.bannersX = $$('.banner-rail').map(c => c.scrollLeft);
     st.pagerY = root.scrollTop;
     st.epoch = dataEpoch; st.chSlug = channels()[curCh]?.slug;
@@ -3611,6 +3759,10 @@
       mounted.brief?.restore?.(st.brief);
       return;
     }
+    if (st.learn && currentView() === 'learn') {
+      mounted.learn?.restore?.(st.learn);
+      return;
+    }
     if (st.view && currentView() !== st.view) showView(st.view, true);
     if (st.epoch !== undefined && st.epoch !== dataEpoch && st.view === 'channels') {
       // 看正文时数据换了一版（频道数、条目位置都可能变）：旧像素和轮播下标不可信，回到原来那个频道的开头
@@ -3625,7 +3777,7 @@
       if (st.search) $('#search-panel').classList.add('on');  // 从搜索结果进来的，搜索层照样回来
       return;
     }
-    if (isWideWorkbench() && !st.search && !st.brief && (!st.view || st.view === currentView()) && (st.epoch === undefined || st.epoch === dataEpoch)) {
+    if (isWideWorkbench() && !st.search && !st.brief && !st.learn && (!st.view || st.view === currentView()) && (st.epoch === undefined || st.epoch === dataEpoch)) {
       return;
     }
     const lastApplied = new Map();
@@ -4778,7 +4930,7 @@
       }
       : null;
     const ret = !opts.fromPop && !opts.fromStackPop && !opts.pushReturnStack && !(articleOpen && articleId === id)
-      ? (articleOpen ? returnState : captureScroll(opts.briefCard))
+      ? (articleOpen ? returnState : captureScroll(opts.briefCard, opts.learnCard))
       : null;
     const epoch = dataEpoch;
     const proof = meta?.legacy_bbc;
@@ -5052,7 +5204,7 @@
     pendingStackPop = null;
     openSeq++; navSeq++;               // 离开详情：在途的打开（如「下一条」、慢深链）一律作废
     if (!articleOpen) {
-      if (pendingBriefBack) return;
+      if (pendingBriefBack || pendingLearnBack) return;
       if (!opts.fromPop && (L.parseItemHash(location.hash) || (history.state && history.state.article))) {
         history.replaceState({home: true}, '', location.pathname + location.search);
       }
@@ -5090,6 +5242,11 @@
     // 两个关闭按钮等回退落定再恢复，避免 popstate 把刚恢复的列表重画。
     if (!opts.fromPop && returnState?.brief && currentView() === 'brief' && history.state?.article) {
       pendingBriefBack = returnState;
+      history.back();
+      return;
+    }
+    if (!opts.fromPop && returnState?.learn && currentView() === 'learn' && history.state?.article) {
+      pendingLearnBack = returnState;
       history.back();
       return;
     }
@@ -5250,6 +5407,8 @@
   window.addEventListener('popstate', e => {
     const briefBack = pendingBriefBack;
     pendingBriefBack = null;
+    const learnBack = pendingLearnBack;
+    pendingLearnBack = null;
     const stackPop = pendingStackPop;
     pendingStackPop = null;
     openSeq++; navSeq++;               // 浏览器前进/后退：先作废在途的详情打开；要打开详情的分支下面会重新开
@@ -5283,15 +5442,40 @@
       return;
     }
     const briefRoute = parseBriefHash(location.hash);
+    const learnRoute = parseLearnHash(location.hash);
     const hashId = !e.state ? L.parseItemHash(location.hash) : null;
     if (st.article) openItem(st.article, {fromPop: true, deepLink: L.parseItemHash(location.hash) === st.article});
-    else if (briefRoute) {
+    else if (learnRoute) {
+      const wasArticle = articleOpen;
+      const hadLearnReturn = Boolean(wasArticle && returnState && returnState.learn);
+      const learnReturn = hadLearnReturn ? returnState : null;
+      if (articleOpen) closeArticle({fromPop: true});
+      if (isLearnExpiredClient()) {
+        onLearnExpired();
+        return;
+      }
+      if (learnBack && currentView() === 'learn') {
+        restoreScroll(learnBack);
+        return;
+      }
+      if (wasArticle && currentView() === 'learn') {
+        if (learnReturn) restoreScroll(learnReturn);
+        return;
+      }
+      openLearn({fromPop: true});
+    } else if (briefRoute) {
       const wasArticle = articleOpen;
       const hadBriefReturn = Boolean(wasArticle && returnState && returnState.brief);
+      const wasLearn = currentView() === 'learn';
       if (articleOpen) closeArticle({fromPop: true});
       const targetDate = briefRoute.date || st.date || null;
       if (briefBack && currentView() === 'brief' && (briefBack.brief.section === 'five' || briefBack.brief.tab === 'five' || briefBack.brief.tab === 'round' || !targetDate || targetDate === briefBack.brief.date)) {
         restoreScroll(briefBack);
+        return;
+      }
+      if (wasLearn && mounted.brief?.getCurrentDoc?.() && (!targetDate || mounted.brief?.getSelectedDate?.() === targetDate)) {
+        showView('brief', true);
+        mounted.brief?.syncSubViews?.();
         return;
       }
       if (wasArticle && currentView() === 'brief' && (!targetDate || mounted.brief?.getSelectedDate?.() === targetDate)) {
@@ -5310,7 +5494,7 @@
       openItem(hashId, {replaceHash: true, deepLink: true});
     } else {
       if (articleOpen) closeArticle({fromPop: true});
-      if (currentView() === 'brief') showView('channels', true);
+      if (currentView() === 'brief' || currentView() === 'learn') showView('channels', true);
     }
   });
 
@@ -5323,6 +5507,7 @@
     articleStack.length = 0; pendingStackPop = null;
     crossMentionsDoc = null; crossMentionsReq = null;
     longformPointsDoc = null; longformPointsReq = null; longformPointsFailed = false;
+    learnMapDoc = null; learnMapReq = null;
     qwPack = null; qwPackVersion = null; qwPackBriefKey = null; qwBatch = 0; qwFallbackEntries = null; qwLoadFailed = false;
     items.clear(); idIndex = null; bloggers = null; bloggerFeeds.clear(); blFeed = null; blObs?.disconnect();
     blRequest = blVersion = blFailure = null; blFresh = blRecoveryUsed = false;
@@ -5362,6 +5547,8 @@
     renderChannels();
     if (currentView() === 'hot') renderHot();
     mounted.brief?.refresh?.(true);
+    syncLearnEntries();
+    mounted.learn?.onPublicationChange?.(meta);
     loadGuideBrief(true);
     if (currentView() === 'brief' && qwStarted && !mounted.brief?.getBriefContext?.()?.isPastDate) ensureFiveMinIndex(true);
     // 按频道名（slug）而不是下标恢复位置；旧的 world（环球）并入时事
@@ -5396,6 +5583,8 @@
       if (!hot && !hotRequest) loadCurrentHot(dataEpoch, true, true);
       mounted.favorites?.refresh?.();
       mounted.brief?.refresh?.(true);
+      syncLearnEntries();
+      mounted.learn?.onPublicationChange?.(meta);
       L.setSourcePlatforms(channels());
       paintSubscriptions();
       const curSlug = channels()[curCh]?.slug || '';
@@ -6629,10 +6818,14 @@
       if (b.dataset.view === 'brief' && currentView() !== 'brief') { openBrief(); return; }
       onTab(b.dataset.view);
     }));
-    $$('.desk-nav button').forEach(b => b.addEventListener('click', () => {
+    const deskNav = $('.desk-nav');
+    if (deskNav) deskNav.addEventListener('click', e => {
+      const b = e.target.closest('button[data-desk-view]');
+      if (!b) return;
       if (b.dataset.deskView === 'brief') { openBrief(); return; }
+      if (b.dataset.deskView === 'learn') { openLearn(); return; }
       onTab(b.dataset.deskView);
-    }));
+    });
     // 中宽屏 56px 图标导轨 5 入口（简报 / 资讯 / 博主 / 收藏 / 订阅）
     $$('#miniRail [data-rail-view]').forEach(b => b.addEventListener('click', () => {
       if (b.dataset.railView === 'brief') { openBrief(); return; }
@@ -6886,6 +7079,7 @@
         if ($('#app').classList.contains('is-nav-drawer-open')) { e.preventDefault(); setNavDrawer(false); return; }
         if (articleOpen) { e.preventDefault(); closeArticle(); return; }
         if (currentView() === 'brief') { e.preventDefault(); leaveBrief(); return; }
+        if (currentView() === 'learn') { e.preventDefault(); leaveLearn(); return; }
         return;
       }
       if (zoom.open) {
@@ -7077,6 +7271,8 @@
       if (document.hidden) flushArticleReadPos({captureIfMoved: true});
       else {
         updateHealthFreshness();
+        mounted.learn?.checkExpiry?.();
+        syncLearnEntries();
         const vc = vaultClient();
         if (vc && (vc.authenticated || vc.isPendingOrUnavailable)) vc.refreshOnForeground();
       }
@@ -7086,11 +7282,14 @@
     $('#healthView').addEventListener('cancel', e => { e.preventDefault(); leaveHealth(); });
     const deepPanel = panelOfHash(location.hash);
     const deepBrief = parseBriefHash(location.hash);
+    const deepLearn = parseLearnHash(location.hash);
     const deep = L.parseItemHash(location.hash);
     const deepMore = (location.hash.match(/^#\/more\/(.+)$/) || [])[1];
     if (deepPanel && history.state && history.state.panel) openPanel(deepPanel, true);
     else if (deepBrief) {
       if (!history.state || !history.state.brief) history.replaceState({brief: true, date: deepBrief.date}, '', briefHash(deepBrief.date));
+    } else if (deepLearn) {
+      if (!history.state || !history.state.learn) history.replaceState({learn: true, pushed: false}, '', '#/learn');
     } else {
       if (!history.state || !history.state.home) history.replaceState({home: true}, '', location.pathname + location.search);
       if (deepPanel) openPanel(deepPanel);
@@ -7123,6 +7322,8 @@
     if (registry.search) mountFeature('search');
     else $('#btnSearch').onclick = () => toast('搜索功能还没接入。');
     if (registry.brief) mountFeature('brief');
+    if (registry.learn) mountFeature('learn');
+    syncLearnEntries();
     const vc = vaultClient();
     if (vc && typeof vc.subscribe === 'function') {
       vc.subscribe((evType, detail) => {
@@ -7168,6 +7369,7 @@
     loadGuideBrief(false);
     $('#app').removeAttribute('aria-busy');
     if (deepBrief && openSeq === bootSeq) openBrief(deepBrief.date, {fromPop: true});
+    else if (deepLearn && openSeq === bootSeq) openLearn({fromPop: true});
     else if (deep && openSeq === bootSeq) openItem(deep, {deepLink: true});
     else if (deepMore && openSeq === bootSeq) { try { openMoreLink(decodeURIComponent(deepMore)); } catch (e) { /* 坏链接就留在首页 */ } }
   }
