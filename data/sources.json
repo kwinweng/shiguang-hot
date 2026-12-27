@@ -32339,8 +32339,24 @@
     },
     {
       "id": "tnews365",
-      "last_update": "2026-12-27T23:07:42+08:00",
+      "last_update": "2026-12-28T00:43:52+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-28",
+          "hot": false,
+          "hour": "2026-12-28 00:00",
+          "id": "dae0533126265d8e6352",
+          "image": "",
+          "link": "https://t.me/tnews365/35907",
+          "source": "tnews365",
+          "source_name": "竹新社",
+          "summary": "真主党高级军事指挥官阿布·伊萨在袭击中死亡。\n（新华社）",
+          "text": "真主党高级军事指挥官阿布·伊萨在袭击中死亡。\n（新华社）",
+          "time": "2026-12-28T00:43:52+08:00",
+          "title": "以色列军队12月26日晚对黎巴嫩山省多海特霍斯地区一处住宅公寓发动空袭，造成3人死亡、多人受伤",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-27",
@@ -36023,10 +36039,10 @@
         }
       ],
       "name": "竹新社",
-      "seven_day_count": 12,
+      "seven_day_count": 13,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/tnews365"
     },
@@ -56807,8 +56823,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-27T21:53:41+08:00",
+      "last_update": "2026-12-28T00:20:22+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-28",
+          "hot": false,
+          "hour": "2026-12-28 00:00",
+          "id": "0e35d83558ff1f290573",
+          "image": "media/zaihuapd/46041_1.jpg",
+          "link": "https://t.me/zaihuapd/46041",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "密码学研究者联名呼吁 🤖 Anthropic 与 🤖 OpenAI 开放模型用于漏洞研究 一批密码学研究者 12 月 11 日发表联名声明，呼吁 Anthropic 和 OpenAI 调整政策，在防范滥用的前提下向密码学界开放前沿模型，用于查找密码算法弱点。两家公司此前称 AI 已暴露部分常用密码学的缺陷，并限制模型用于相关安全研究。研究者说，攻击者可用其他模型寻找同样漏洞，限制防御方反而让攻击者占优。 cryptography-letter.ai 🌸 科技圈· 茶馆 · 投稿",
+          "text": "密码学研究者联名呼吁 🤖 Anthropic 与 🤖 OpenAI 开放模型用于漏洞研究 一批密码学研究者 12 月 11 日发表联名声明，呼吁 Anthropic 和 OpenAI 调整政策，在防范滥用的前提下向密码学界开放前沿模型，用于查找密码算法弱点。两家公司此前称 AI 已暴露部分常用密码学的缺陷，并限制模型用于相关安全研究。研究者说，攻击者可用其他模型寻找同样漏洞，限制防御方反而让攻击者占优。 cryptography-letter.ai 🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-28T00:20:22+08:00",
+          "title": "密码学研究者联名呼吁 🤖 Anthropic 与 🤖 OpenAI 开放模型用于漏洞研究 一批密码学研究者 12 月 11 日发表联名声明，呼吁 Anthropic 和 O…",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-27",
@@ -82907,10 +82939,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 117,
+      "seven_day_count": 118,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
