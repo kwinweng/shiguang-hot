@@ -1,8 +1,8 @@
 {
  "schema": "rebang.search-index/1",
- "publication_id": "7204454be17259697066428e60409b75c1d2eca9c362bdb1bf74a06fcce03c8e",
+ "publication_id": "dbb20d815dc7981c28710a05ca2aa574837286b26b2f422aef6312632215481c",
  "timezone": "Asia/Shanghai",
- "generated_at": "2026-12-27T21:25:22+08:00",
+ "generated_at": "2026-12-27T22:25:49+08:00",
  "entries": [
   {
    "id": "github-trending:opendatalab/MinerU",
@@ -12,7 +12,7 @@
    "source_name": "GitHub Trending",
    "title": "opendatalab/MinerU · 将 PDF 和 Office 文档等复杂文件转换为适合大语言模型的 Markdown/JSON，助力你的智能体工作流。",
    "summary": "将 PDF 和 Office 文档等复杂文件转换为适合大语言模型的 Markdown/JSON，助力你的智能体工作流。",
-   "published_at": "2026-12-27T21:21:58+08:00",
+   "published_at": "2026-12-27T22:22:35+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -32,7 +32,7 @@
    "source_name": "GitHub Trending",
    "title": "lusor-ai/lusor · 让智能体走向移动端。在云端规模化部署真实的 iPhone 和 Android 设备。",
    "summary": "让智能体走向移动端。在云端规模化部署真实的 iPhone 和 Android 设备。",
-   "published_at": "2026-12-27T21:21:58+08:00",
+   "published_at": "2026-12-27T22:22:35+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -52,7 +52,7 @@
    "source_name": "GitHub Trending",
    "title": "google/or-tools · Google 的运筹学工具：",
    "summary": "Google 的运筹学工具：",
-   "published_at": "2026-12-27T21:21:58+08:00",
+   "published_at": "2026-12-27T22:22:35+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -72,7 +72,7 @@
    "source_name": "GitHub Trending",
    "title": "google-gemini/demolab · 用于构建和复现 Gemini 模型演示的技能、提示词及脚本",
    "summary": "用于构建和复现 Gemini 模型演示的技能、提示词及脚本",
-   "published_at": "2026-12-27T21:21:58+08:00",
+   "published_at": "2026-12-27T22:22:35+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -92,7 +92,7 @@
    "source_name": "GitHub Trending",
    "title": "agegr/pi-web · 用于 pi 编程智能体的 Web UI",
    "summary": "用于 pi 编程智能体的 Web UI",
-   "published_at": "2026-12-27T21:21:58+08:00",
+   "published_at": "2026-12-27T22:22:35+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -112,7 +112,7 @@
    "source_name": "GitHub Trending",
    "title": "Thysrael/Horizon · 📡 专属你的 AI 新闻雷达。每日生成中英双语简报。 | 用 AI 构建你专属的新闻雷达",
    "summary": "📡 专属你的 AI 新闻雷达。每日生成中英双语简报。 | 用 AI 构建你专属的新闻雷达",
-   "published_at": "2026-12-27T21:21:58+08:00",
+   "published_at": "2026-12-27T22:22:35+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -132,7 +132,7 @@
    "source_name": "GitHub Trending",
    "title": "Panniantong/Agent-Reach · 为你的 AI 智能体装上洞察整个互联网的双眼。阅读并搜索 Twitter、Reddit、YouTube、GitHub、Bilibili、小红书——只需一个 CLI，零 API 费用。",
    "summary": "为你的 AI 智能体装上洞察整个互联网的双眼。阅读并搜索 Twitter、Reddit、YouTube、GitHub、Bilibili、小红书——只需一个 CLI，零 API 费用。",
-   "published_at": "2026-12-27T21:21:58+08:00",
+   "published_at": "2026-12-27T22:22:35+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -152,7 +152,7 @@
    "source_name": "GitHub Trending",
    "title": "NVIDIA/warp · 用于 GPU 加速仿真、机器人技术与机器学习的 Python 框架。",
    "summary": "用于 GPU 加速仿真、机器人技术与机器学习的 Python 框架。",
-   "published_at": "2026-12-27T21:21:58+08:00",
+   "published_at": "2026-12-27T22:22:35+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -172,7 +172,7 @@
    "source_name": "GitHub Trending",
    "title": "HeyPuter/everything · 我们正从零开始重构并开源全世界的软件。",
    "summary": "我们正从零开始重构并开源全世界的软件。",
-   "published_at": "2026-12-27T21:21:58+08:00",
+   "published_at": "2026-12-27T22:22:35+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -192,7 +192,7 @@
    "source_name": "GitHub Trending",
    "title": "0x0funky/agent-sprite-forge · 能将一条指令转化为 2D 游戏素材的智能体技能：角色、招式、地图，如今甚至能直接生成可在浏览器中游玩的完整游戏。",
    "summary": "能将一条指令转化为 2D 游戏素材的智能体技能：角色、招式、地图，如今甚至能直接生成可在浏览器中游玩的完整游戏。",
-   "published_at": "2026-12-27T21:21:58+08:00",
+   "published_at": "2026-12-27T22:22:35+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -203,6 +203,110 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 148
+  },
+  {
+   "id": "xhqcankao:33993",
+   "kind": "post",
+   "channel": null,
+   "source_id": "xhqcankao",
+   "source_name": "风向旗参考快讯",
+   "title": "SK海力士宣布完成HBM4E研发并启动量产",
+   "summary": "周日，SK海力士宣布，已完成新一代高带宽内存HBM4E的研发，并提前启动8层产品量产。公司表示，提前量产有助于向全球客户提供用于认证的产品，并配合客户的新产品发布时间安排供货。此次量产的 HBM4E 采用8层堆叠设计，容量为32GB。SK海力士表示，随着人工智能基础设施的发展，客户对高带宽内存容量和堆叠层数的需求正在发生变化，公司因此提前准备了8层产品。 性能方面，SK海力士称，8层HBM4E每引脚数据处理速度超过16Gbps，与上一代HBM4相比，能效提升超过20%。该产品采用公司第六代10纳米级DRAM工艺、12纳米基底芯片及先进封装技术。 —— 凤凰网科技",
+   "published_at": "2026-12-27T21:54:13+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "SK海力士宣布完成HBM4E研发并启动量产",
+   "display_summary": "周日，SK海力士宣布，已完成新一代高带宽内存HBM4E的研发，并提前启动8层产品量产。公司表示，提前量产有助于向全球客户提供用于认证的产品，并配合客户的新产品发布时间安排供货。此次量产的 HBM4E 采用8层堆叠设计，容量为32GB。SK海力士表示，随着人工智能基础设施的发展，客户对高带宽内存容量和堆叠层数的需求正在发生变化，公司因此提前准备了8层产品。 性能方面，SK海力士称，8层HBM4E每引脚数据处理速度超过16Gbps，与上一代HBM4相比，能效提升超过20%。该产品采用公司第六代10纳米级DRAM工艺、12纳米基底芯片及先进封装技术。 —— 凤凰网科技",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 300
+  },
+  {
+   "id": "zaihuapd:46040",
+   "kind": "post",
+   "channel": null,
+   "source_id": "zaihuapd",
+   "source_name": "在花科技圈",
+   "title": "OpenAI 称其 AI 已证明 BSD 猜想更强形式",
+   "summary": "OpenAI 称，其内部 AI 已证明伯奇和斯温纳顿-戴尔猜想（BSD 猜想）的更强形式，该猜想是七大千禧年大奖难题之一。结果已发布在 GitHub 上，距其 12 月 19 日提出较弱形式的证明仅隔 6 天。 这两份证明仍需独立审查和验证。该模型在过程中提出两个新数学理论，其中一个独自就横跨 4 篇配套长文；伦敦数学教授 Abhishek Saha 称，这显示出类似递归自我改进的迹象。 The Decoder 🌸 科技圈· 茶馆 · 投稿",
+   "published_at": "2026-12-27T21:53:41+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "OpenAI 称其 AI 已证明 BSD 猜想更强形式",
+   "display_summary": "OpenAI 称，其内部 AI 已证明伯奇和斯温纳顿-戴尔猜想（BSD 猜想）的更强形式，该猜想是七大千禧年大奖难题之一。结果已发布在 GitHub 上，距其 12 月 19 日提出较弱形式的证明仅隔 6 天。 这两份证明仍需独立审查和验证。该模型在过程中提出两个新数学理论，其中一个独自就横跨 4 篇配套长文；伦敦数学教授 Abhishek Saha 称，这显示出类似递归自我改进的迹象。 The Decoder 🌸 科技圈· 茶馆 · 投稿",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 219
+  },
+  {
+   "id": "jike-EE4FDFBB-C185-4D30-BB81-A0E90E814C26:https://m.okjike.com/originalPosts/6b31154cc29b97a4631a216b",
+   "kind": "post",
+   "channel": null,
+   "source_id": "jike-EE4FDFBB-C185-4D30-BB81-A0E90E814C26",
+   "source_name": "庄明浩",
+   "title": "",
+   "summary": "许久没去万象城 妹妹想去吃西贝 哥哥想买李宁的跑鞋 你猜怎么着？ 万象城的西贝和李宁都没了…… 🤷",
+   "published_at": "2026-12-27T21:40:28+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "许久没去万象城 妹妹想去吃西贝 哥哥想买李宁的跑鞋 你猜怎么着？ 万象城的西贝和李宁都没了…… 🤷",
+   "display_summary": "许久没去万象城 妹妹想去吃西贝 哥哥想买李宁的跑鞋 你猜怎么着？ 万象城的西贝和李宁都没了…… 🤷",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 44
+  },
+  {
+   "id": "jike-bb668784-6bbc-456d-989c-1f8e90f6fd95:https://m.okjike.com/reposts/6b31127992c5e216b35bd736",
+   "kind": "post",
+   "channel": null,
+   "source_id": "jike-bb668784-6bbc-456d-989c-1f8e90f6fd95",
+   "source_name": "王帅真",
+   "title": "",
+   "summary": "今天说到产品被人用 AI 贴身致敬，许多朋友有共鸣。其实每个作品，都会被其他人的作品启发。 所以想了想，与其吐槽抄袭者，不如把用 AI 制作「专注漫步 focus walk」的 1200 多次 commit 中的启发发出来，去启发更多想要好好做产品的人。 正文分割线，大家有问题欢迎留言 - 最早专注漫步是丢了一张参考图和 OSM 的地图给 fable，让它看看能否做成 3D 的版本，需要结合当地建…",
+   "published_at": "2026-12-27T21:28:25+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://cdnv2.ruguoapp.com/ljP5smBagXn-n7o7r3xOnNBySQKyv3.png?imageMogr2/auto-orient/thumbnail/300x2000%3E"
+   },
+   "display_title": "今天说到产品被人用 AI 贴身致敬，许多朋友有共鸣。其实每个作品，都会被其他人的作品启发。 所以想了想，与其吐槽抄袭者，不如把用 AI 制作「专注漫步 focus walk」的 1200 多次 commit 中的启发发出来，去启发更多想要好好做产品的人。 正文分割线，大家有问题欢迎留言 - 最早专注漫步是丢了一张参考图和 OSM 的地图给 fable，让它看看能否做成 3D 的版本，需要结合当地建…",
+   "display_summary": "今天说到产品被人用 AI 贴身致敬，许多朋友有共鸣。其实每个作品，都会被其他人的作品启发。 所以想了想，与其吐槽抄袭者，不如把用 AI 制作「专注漫步 focus walk」的 1200 多次 commit 中的启发发出来，去启发更多想要好好做产品的人。 正文分割线，大家有问题欢迎留言 - 最早专注漫步是丢了一张参考图和 OSM 的地图给 fable，让它看看能否做成 3D 的版本，需要结合当地建…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 182
+  },
+  {
+   "id": "jike-7B1385A9-FCC9-4446-B8CE-472EAF6817B2:https://m.okjike.com/originalPosts/6b3111012dab6db965b9b664",
+   "kind": "post",
+   "channel": null,
+   "source_id": "jike-7B1385A9-FCC9-4446-B8CE-472EAF6817B2",
+   "source_name": "少楠Plidezus",
+   "title": "",
+   "summary": "今天说到产品被人用 AI 贴身致敬，许多朋友有共鸣。其实每个作品，都会被其他人的作品启发。 所以想了想，与其吐槽抄袭者，不如把用 AI 制作「专注漫步 focus walk」的 1200 多次 commit 中的启发发出来，去启发更多想要好好做产品的人。 正文分割线，大家有问题欢迎留言 - 最早专注漫步是丢了一张参考图和 OSM 的地图给 fable，让它看看能否做成 3D 的版本，需要结合当地建…",
+   "published_at": "2026-12-27T21:22:09+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://cdnv2.ruguoapp.com/ljP5smBagXn-n7o7r3xOnNBySQKyv3.png?imageMogr2/meta-keep-list/ZXhpZixVc2VyQ29tbWVudA==/auto-orient/thumbnail/1080x%3E"
+   },
+   "display_title": "今天说到产品被人用 AI 贴身致敬，许多朋友有共鸣。其实每个作品，都会被其他人的作品启发。 所以想了想，与其吐槽抄袭者，不如把用 AI 制作「专注漫步 focus walk」的 1200 多次 commit 中的启发发出来，去启发更多想要好好做产品的人。 正文分割线，大家有问题欢迎留言 - 最早专注漫步是丢了一张参考图和 OSM 的地图给 fable，让它看看能否做成 3D 的版本，需要结合当地建…",
+   "display_summary": "今天说到产品被人用 AI 贴身致敬，许多朋友有共鸣。其实每个作品，都会被其他人的作品启发。 所以想了想，与其吐槽抄袭者，不如把用 AI 制作「专注漫步 focus walk」的 1200 多次 commit 中的启发发出来，去启发更多想要好好做产品的人。 正文分割线，大家有问题欢迎留言 - 最早专注漫步是丢了一张参考图和 OSM 的地图给 fable，让它看看能否做成 3D 的版本，需要结合当地建…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 921
   },
   {
    "id": "zaihuapd:46039",
@@ -289,6 +393,26 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 47
+  },
+  {
+   "id": "blog-simonw:https://simonwillison.net/2026/Dec/27/git-repos-static/",
+   "kind": "post",
+   "channel": null,
+   "source_id": "blog-simonw",
+   "source_name": "Simon Willison",
+   "title": "用静态网站生成器发布 Git 仓库",
+   "summary": "用静态网站生成器发布 Git 仓库 Alex Chan 的精彩之作，他利用 Git 的“哑协议（dumb prot…）”，将自己的公开项目从 GitHub 迁移到了自己的静态托管服务上",
+   "published_at": "2026-12-27T20:25:25+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": null,
+   "display_title": "用静态网站生成器发布 Git 仓库",
+   "display_summary": "用静态网站生成器发布 Git 仓库 Alex Chan 的精彩之作，他利用 Git 的“哑协议（dumb prot…）”，将自己的公开项目从 GitHub 迁移到了自己的静态托管服务上",
+   "translation_title": "用静态网站生成器发布 Git 仓库",
+   "translation_summary": "用静态网站生成器发布 Git 仓库 Alex Chan 的精彩之作，他利用 Git 的“哑协议（dumb prot…）”，将自己的公开项目从 GitHub 迁移到了自己的静态托管服务上",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 97
   },
   {
    "id": "xhqcankao:33992",
@@ -564,6 +688,26 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 36
+  },
+  {
+   "id": "x-paulg:2137149226035658827",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-paulg",
+   "source_name": "Paul Graham",
+   "title": "",
+   "summary": "转发 @Kennedy_School：战争预算专家、哈佛肯尼迪学院教授琳达·比尔姆斯（Linda Bilmes）表示，对伊朗的战争每天消耗美国20亿美元……",
+   "published_at": "2026-12-27T19:30:56+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": null,
+   "display_title": "转发 @Kennedy_School：战争预算专家、哈佛肯尼迪学院教授琳达·比尔姆斯（Linda Bilmes）表示，对伊朗的战争每天消耗美国20亿美元……",
+   "display_summary": "转发 @Kennedy_School：战争预算专家、哈佛肯尼迪学院教授琳达·比尔姆斯（Linda Bilmes）表示，对伊朗的战争每天消耗美国20亿美元……",
+   "translation_title": "",
+   "translation_summary": "转发 @Kennedy_School：战争预算专家、哈佛肯尼迪学院教授琳达·比尔姆斯（Linda Bilmes）表示，对伊朗的战争每天消耗美国20亿美元……",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 76
   },
   {
    "id": "x-PandaTalk8:2137147754002727058",
@@ -6673,28 +6817,6 @@
    "word_count": 25
   },
   {
-   "id": "bbc-world:https://www.bbc.co.uk/news/articles/ck055pjm7gyno#1",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "bbc-world",
-   "source_name": "BBC World",
-   "title": "美国风暴持续扰乱假日出行",
-   "summary": "美国东北部在圣诞节受灾最重，航班延误与取消一直持续到周六上午。",
-   "published_at": "2026-12-26T23:12:08+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://ichef.bbci.co.uk/ace/standard/976/cpsprodpb/e839/live/d5a194e0-0065-11f2-a06d-cf1182b337bc.png"
-   },
-   "display_title": "美国风暴持续扰乱假日出行",
-   "display_summary": "美国东北部在圣诞节受灾最重，航班延误与取消一直持续到周六上午。",
-   "translation_title": "美国风暴持续扰乱假日出行",
-   "translation_summary": "美国东北部在圣诞节受灾最重，航班延误与取消一直持续到周六上午。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 971
-  },
-  {
    "id": "zaihuapd:46026",
    "kind": "post",
    "channel": null,
@@ -6881,7 +7003,7 @@
    "channel": null,
    "source_id": "youtube-UCB5Nin2VBUeNLqamqEVh-2A",
    "source_name": "The Next Layer",
-   "title": "2026年3D打印大奖：你需要了解的一切",
+   "title": "2026年 3D 打印领域的最大赢家（与输家）",
    "summary": "在本期视频中，我们将盘点今年消费级 3D 打印领域最大的赢家（和输家）。本视频由 PCBWay 赞助播出。下一笔满 30 美元的订单使用优惠码“PCBWay-TheNextLayer…即可立减 10 美元……",
    "published_at": "2026-12-26T22:00:29+08:00",
    "lang": "zh",
@@ -6891,9 +7013,9 @@
     "width": 480,
     "height": 360
    },
-   "display_title": "2026年3D打印大奖：你需要了解的一切",
+   "display_title": "2026年 3D 打印领域的最大赢家（与输家）",
    "display_summary": "在本期视频中，我们将盘点今年消费级 3D 打印领域最大的赢家（和输家）。本视频由 PCBWay 赞助播出。下一笔满 30 美元的订单使用优惠码“PCBWay-TheNextLayer…即可立减 10 美元……",
-   "translation_title": "2026年3D打印大奖：你需要了解的一切",
+   "translation_title": "2026年 3D 打印领域的最大赢家（与输家）",
    "translation_summary": "在本期视频中，我们将盘点今年消费级 3D 打印领域最大的赢家（和输家）。本视频由 PCBWay 赞助播出。下一笔满 30 美元的订单使用优惠码“PCBWay-TheNextLayer…即可立减 10 美元……",
    "original_title": "",
    "original_summary": "",
@@ -9156,28 +9278,6 @@
    "word_count": 11
   },
   {
-   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cqz00rxr929lo#1",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "bbc-world",
-   "source_name": "BBC World",
-   "title": "半岛电视台在巴基斯坦被禁止运营",
-   "summary": "该电视台表示，此举部分原因是由于其对一起激进分子袭击事件的报道，损害了新闻自由。",
-   "published_at": "2026-12-26T15:05:51+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://ichef.bbci.co.uk/ace/standard/976/cpsprodpb/6144/live/3b3918f0-00f2-11f2-90a9-3de1c2e05833.jpg"
-   },
-   "display_title": "半岛电视台在巴基斯坦被禁止运营",
-   "display_summary": "该电视台表示，此举部分原因是由于其对一起激进分子袭击事件的报道，损害了新闻自由。",
-   "translation_title": "半岛电视台在巴基斯坦被禁止运营",
-   "translation_summary": "该电视台表示，此举部分原因是由于其对一起激进分子袭击事件的报道，损害了新闻自由。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 554
-  },
-  {
    "id": "zaihuapd:46017",
    "kind": "post",
    "channel": null,
@@ -10425,28 +10525,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 153
-  },
-  {
-   "id": "bbc-world:https://www.bbc.co.uk/news/videos/cklyyvr00yvpo#2",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "bbc-world",
-   "source_name": "BBC World",
-   "title": "厄瓜多尔发生致命山体滑坡，救援人员正全力搜寻幸存者",
-   "summary": "该国政府表示，暴雨引发山体滑坡，已造成埃斯梅拉达斯省至少17人死亡。",
-   "published_at": "2026-12-26T11:50:18+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/8f17/live/7fc05ec0-00de-11f2-857b-116d6e26972c.jpg"
-   },
-   "display_title": "厄瓜多尔发生致命山体滑坡，救援人员正全力搜寻幸存者",
-   "display_summary": "该国政府表示，暴雨引发山体滑坡，已造成埃斯梅拉达斯省至少17人死亡。",
-   "translation_title": "厄瓜多尔发生致命山体滑坡，救援人员正全力搜寻幸存者",
-   "translation_summary": "该国政府表示，暴雨引发山体滑坡，已造成埃斯梅拉达斯省至少17人死亡。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 278
   },
   {
    "id": "blog-toodaylab:8d1ca8854979b483",
@@ -11924,28 +12002,6 @@
    "word_count": 13
   },
   {
-   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cm4ggpd407ljo#1",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "bbc-world",
-   "source_name": "BBC World",
-   "title": "布鲁斯·威利斯的妻子呼吁建立全美痴呆症登记系统",
-   "summary": "艾玛·赫明·威利斯表示，此举将推动对该病症的研究；正是这种疾病，剥夺了她丈夫说出那句经典电影台词的能力。",
-   "published_at": "2026-12-26T05:01:04+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://ichef.bbci.co.uk/ace/standard/976/cpsprodpb/a83c/live/a7b6c5c0-009f-11f2-b1cc-e7b97d2bcccc.jpg"
-   },
-   "display_title": "布鲁斯·威利斯的妻子呼吁建立全美痴呆症登记系统",
-   "display_summary": "艾玛·赫明·威利斯表示，此举将推动对该病症的研究；正是这种疾病，剥夺了她丈夫说出那句经典电影台词的能力。",
-   "translation_title": "布鲁斯·威利斯的妻子呼吁建立全美痴呆症登记系统",
-   "translation_summary": "艾玛·赫明·威利斯表示，此举将推动对该病症的研究；正是这种疾病，剥夺了她丈夫说出那句经典电影台词的能力。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 949
-  },
-  {
    "id": "macrumors:https://www.macrumors.com/2026/12/25/how-to-get-free-icloud-storage/",
    "kind": "news",
    "channel": "digital",
@@ -12157,28 +12213,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 40
-  },
-  {
-   "id": "bbc-world:https://www.bbc.co.uk/news/articles/c3ewwx2r91eko#1",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "bbc-world",
-   "source_name": "BBC World",
-   "title": "33岁南非网红斯巴勒·姆皮萨内（Sbahle Mpisane）被发现死于约翰内斯堡",
-   "summary": "警方表示，身为健身网红兼真人秀明星的姆皮萨内生前曾遭人刺伤。",
-   "published_at": "2026-12-26T03:26:38+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/df51/live/64baff90-007f-11f2-9fe4-03042059f9c8.jpg"
-   },
-   "display_title": "33岁南非网红斯巴勒·姆皮萨内（Sbahle Mpisane）被发现死于约翰内斯堡",
-   "display_summary": "警方表示，身为健身网红兼真人秀明星的姆皮萨内生前曾遭人刺伤。",
-   "translation_title": "33岁南非网红斯巴勒·姆皮萨内（Sbahle Mpisane）被发现死于约翰内斯堡",
-   "translation_summary": "警方表示，身为健身网红兼真人秀明星的姆皮萨内生前曾遭人刺伤。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 536
   },
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/king-charles-ai-warning-christmas-message-6737186",
@@ -12422,28 +12456,6 @@
    "word_count": 56
   },
   {
-   "id": "bbc-world:https://www.bbc.co.uk/news/articles/c6dj1vp210eeo#1",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "bbc-world",
-   "source_name": "BBC World",
-   "title": "《哈利·波特》粉丝与剧评人对全新剧集给出评价",
-   "summary": "经过多年等待，全新《哈利·波特》剧集的前两集终于上线了。",
-   "published_at": "2026-12-26T01:42:42+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://ichef.bbci.co.uk/ace/standard/976/cpsprodpb/d3bf/live/0c208c90-f947-11f1-91f0-89536d3253f4.jpg"
-   },
-   "display_title": "《哈利·波特》粉丝与剧评人对全新剧集给出评价",
-   "display_summary": "经过多年等待，全新《哈利·波特》剧集的前两集终于上线了。",
-   "translation_title": "《哈利·波特》粉丝与剧评人对全新剧集给出评价",
-   "translation_summary": "经过多年等待，全新《哈利·波特》剧集的前两集终于上线了。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 3133
-  },
-  {
    "id": "x-poteto:2136515856964186314",
    "kind": "post",
    "channel": null,
@@ -12604,28 +12616,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 174
-  },
-  {
-   "id": "bbc-world:https://www.bbc.co.uk/news/articles/crp331wp7gnlo#1",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "bbc-world",
-   "source_name": "BBC World",
-   "title": "教皇利奥在圣诞祝福中为乌克兰、加沙和苏丹的儿童祈祷",
-   "summary": "教皇谈到了持续冲突带来的黑暗，以及孤独者和无家可归者所经历的困境与苦难。",
-   "published_at": "2026-12-26T00:09:00+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://ichef.bbci.co.uk/ace/standard/976/cpsprodpb/d563/live/787cf3c0-005d-11f2-b462-6bbda1ac84cb.jpg"
-   },
-   "display_title": "教皇利奥在圣诞祝福中为乌克兰、加沙和苏丹的儿童祈祷",
-   "display_summary": "教皇谈到了持续冲突带来的黑暗，以及孤独者和无家可归者所经历的困境与苦难。",
-   "translation_title": "教皇利奥在圣诞祝福中为乌克兰、加沙和苏丹的儿童祈祷",
-   "translation_summary": "教皇谈到了持续冲突带来的黑暗，以及孤独者和无家可归者所经历的困境与苦难。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1276
   },
   {
    "id": "x-jinchenma_ai:2136493568781173161",
@@ -13479,28 +13469,6 @@
    "original_summary": "",
    "word_count": 0,
    "duration_ms": 128900
-  },
-  {
-   "id": "bbc-world:https://www.bbc.co.uk/news/articles/c9x22ny8pjpno#1",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "bbc-world",
-   "source_name": "BBC World",
-   "title": "中国警告美国芯片法案将引发全球经济混乱",
-   "summary": "特朗普已承认，该法案“很可能引发大规模贸易战，甚至导致更严重的后果”。",
-   "published_at": "2026-12-25T22:01:20+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://ichef.bbci.co.uk/ace/standard/976/cpsprodpb/e9b7/live/60f9b700-006d-11f2-857b-116d6e26972c.jpg"
-   },
-   "display_title": "中国警告美国芯片法案将引发全球经济混乱",
-   "display_summary": "特朗普已承认，该法案“很可能引发大规模贸易战，甚至导致更严重的后果”。",
-   "translation_title": "中国警告美国芯片法案将引发全球经济混乱",
-   "translation_summary": "特朗普已承认，该法案“很可能引发大规模贸易战，甚至导致更严重的后果”。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1585
   },
   {
    "id": "x-AI_Jasonyu:2136461573853937791",
@@ -18143,28 +18111,6 @@
    "word_count": 71
   },
   {
-   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cqj33m7vg8exo#1",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "bbc-world",
-   "source_name": "BBC World",
-   "title": "孟加拉国遭罢黜领导人坚称随时回国，民众担忧暴力升级",
-   "summary": "尽管因反人类罪被判处死刑，谢赫·哈西娜依然坚称自己将会归国。",
-   "published_at": "2026-12-25T08:22:28+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://ichef.bbci.co.uk/ace/standard/976/cpsprodpb/4f34/live/43824a60-ffe2-11f1-857b-116d6e26972c.png"
-   },
-   "display_title": "孟加拉国遭罢黜领导人坚称随时回国，民众担忧暴力升级",
-   "display_summary": "尽管因反人类罪被判处死刑，谢赫·哈西娜依然坚称自己将会归国。",
-   "translation_title": "孟加拉国遭罢黜领导人坚称随时回国，民众担忧暴力升级",
-   "translation_summary": "尽管因反人类罪被判处死刑，谢赫·哈西娜依然坚称自己将会归国。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1780
-  },
-  {
    "id": "blog-ruanyifeng:tag:www.ruanyifeng.com,2026:/blog//1.2569",
    "kind": "post",
    "channel": null,
@@ -18561,28 +18507,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 164
-  },
-  {
-   "id": "bbc-world:https://www.bbc.co.uk/news/videos/cmd99ngq5yz0o#2",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "bbc-world",
-   "source_name": "BBC World",
-   "title": "圣诞老人在哪儿？特朗普接听孩子们打给北美防空司令部追踪器的电话",
-   "summary": "北美防空司令部的这一传统始于71年前，当时一名儿童看到百货商店印错的圣诞老人广告后，误拨了军方热线。",
-   "published_at": "2026-12-25T06:55:49+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/506d/live/bad93d80-ffec-11f1-b462-6bbda1ac84cb.jpg"
-   },
-   "display_title": "圣诞老人在哪儿？特朗普接听孩子们打给北美防空司令部追踪器的电话",
-   "display_summary": "北美防空司令部的这一传统始于71年前，当时一名儿童看到百货商店印错的圣诞老人广告后，误拨了军方热线。",
-   "translation_title": "圣诞老人在哪儿？特朗普接听孩子们打给北美防空司令部追踪器的电话",
-   "translation_summary": "北美防空司令部的这一传统始于71年前，当时一名儿童看到百货商店印错的圣诞老人广告后，误拨了军方热线。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 331
   },
   {
    "id": "xhqcankao:33957",
@@ -29280,26 +29204,6 @@
    "word_count": 98
   },
   {
-   "id": "jike-EE4FDFBB-C185-4D30-BB81-A0E90E814C26:https://m.okjike.com/originalPosts/6b2a6a012dab6db96507a7b6",
-   "kind": "post",
-   "channel": null,
-   "source_id": "jike-EE4FDFBB-C185-4D30-BB81-A0E90E814C26",
-   "source_name": "庄明浩",
-   "title": "",
-   "summary": "算是@广密 老板大模型季报的平替吧…… 和一线朋友的闭门讨论：哪些前沿信号正在改写 2027？",
-   "published_at": "2026-12-22T20:16:01+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "算是@广密 老板大模型季报的平替吧…… 和一线朋友的闭门讨论：哪些前沿信号正在改写 2027？",
-   "display_summary": "算是@广密 老板大模型季报的平替吧…… 和一线朋友的闭门讨论：哪些前沿信号正在改写 2027？",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 44
-  },
-  {
    "id": "wechat-海外独角兽:2ff48dbfa3368030",
    "kind": "post",
    "channel": null,
@@ -37055,28 +36959,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 311
-  },
-  {
-   "id": "jike-7B1385A9-FCC9-4446-B8CE-472EAF6817B2:https://m.okjike.com/reposts/6b2645e8377d3c8ff93ffd90",
-   "kind": "post",
-   "channel": null,
-   "source_id": "jike-7B1385A9-FCC9-4446-B8CE-472EAF6817B2",
-   "source_name": "少楠Plidezus",
-   "title": "",
-   "summary": "明天见",
-   "published_at": "2026-12-19T16:52:56+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://cdnv2.ruguoapp.com/Fk_zlqQ8bX3H5G7NS6I5B0Nh_tZyv3.png?imageMogr2/auto-orient/thumbnail/300x2000%3E"
-   },
-   "display_title": "明天见",
-   "display_summary": "明天见",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 3
   },
   {
    "id": "OneMillion_AI:6770",
@@ -52774,28 +52656,6 @@
    "word_count": 731
   },
   {
-   "id": "jike-bb668784-6bbc-456d-989c-1f8e90f6fd95:https://m.okjike.com/originalPosts/6b1f8c1bdad3a5d399d9fecc",
-   "kind": "post",
-   "channel": null,
-   "source_id": "jike-bb668784-6bbc-456d-989c-1f8e90f6fd95",
-   "source_name": "王帅真",
-   "title": "",
-   "summary": "prompt keyword 依旧重要",
-   "published_at": "2026-12-14T14:26:35+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://cdnv2.ruguoapp.com/FirDb8Y4dEXN5OQ4bsA7p5saYMT0v3.png?imageMogr2/meta-keep-list/ZXhpZixVc2VyQ29tbWVudA==/auto-orient/thumbnail/1080x%3E"
-   },
-   "display_title": "prompt keyword 依旧重要",
-   "display_summary": "prompt keyword 依旧重要",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 17
-  },
-  {
    "id": "zaihuapd:45759",
    "kind": "post",
    "channel": null,
@@ -54083,50 +53943,6 @@
    "word_count": 11
   },
   {
-   "id": "xhqcankao:33715",
-   "kind": "post",
-   "channel": null,
-   "source_id": "xhqcankao",
-   "source_name": "风向旗参考快讯",
-   "title": "习近平清洗上海市委书记陈吉宁的背后：AI政策分歧",
-   "summary": "今年七月，习近平到访上海，出席由中国政府主办的年度世界AI大会。期间他考察了这座城市的AI发展情况，但结果令他不满。 据接近中国政府决策层的人士透露，这位中国领导人认为上海的进展不及杭州，后者拥有 DeepSeek 等获中央政府支持的领先AI初创企业。习近平还担忧上海AI行业的迅猛发展正超出中共对其有效监管的能力。 四个月后，上海市委书记陈吉宁因涉嫌腐败接受调查并被撤职。尽管此次清洗的全部原因尚不明朗，但陈吉宁管理上海AI行业的方式是其中一个因素。了解调查情况的人士表示，负责陈吉宁案的党内调查人员已开始传唤上海一些最知名AI公司的高管接受问询。 —— 华尔街日报（后续摘抄）",
-   "published_at": "2026-12-13T21:30:23+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "习近平清洗上海市委书记陈吉宁的背后：AI政策分歧",
-   "display_summary": "今年七月，习近平到访上海，出席由中国政府主办的年度世界AI大会。期间他考察了这座城市的AI发展情况，但结果令他不满。 据接近中国政府决策层的人士透露，这位中国领导人认为上海的进展不及杭州，后者拥有 DeepSeek 等获中央政府支持的领先AI初创企业。习近平还担忧上海AI行业的迅猛发展正超出中共对其有效监管的能力。 四个月后，上海市委书记陈吉宁因涉嫌腐败接受调查并被撤职。尽管此次清洗的全部原因尚不明朗，但陈吉宁管理上海AI行业的方式是其中一个因素。了解调查情况的人士表示，负责陈吉宁案的党内调查人员已开始传唤上海一些最知名AI公司的高管接受问询。 —— 华尔街日报（后续摘抄）",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 308
-  },
-  {
-   "id": "zaihuapd:45748",
-   "kind": "post",
-   "channel": null,
-   "source_id": "zaihuapd",
-   "source_name": "在花科技圈",
-   "title": "🤖 Anthropic CEO Amodei 批评同行不理解 AI 系统本质",
-   "summary": "Anthropic CEO Dario Amodei 在《时代》杂志将其评为 2026 年度人物后受访称，部分同行对 AI 的愿景“糟糕”，不吸引人，并把行业与政府的关系形容为“勾结”。 在《60 分钟》节目中，他点名黄仁勋和马克·扎克伯格等人，称他们以传统工程思维看待 AI，误以为系统有 bug 就可修复。Amodei 表示，这类系统更复杂、更难预测，问题并不在于某个具体 bug，同行尚未理解其本质。 Futurism 🌸 科技圈· 茶馆 · 投稿",
-   "published_at": "2026-12-13T21:22:28+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/zaihuapd/45748_1.webp",
-    "width": 800,
-    "height": 420
-   },
-   "display_title": "🤖 Anthropic CEO Amodei 批评同行不理解 AI 系统本质",
-   "display_summary": "Anthropic CEO Dario Amodei 在《时代》杂志将其评为 2026 年度人物后受访称，部分同行对 AI 的愿景“糟糕”，不吸引人，并把行业与政府的关系形容为“勾结”。 在《60 分钟》节目中，他点名黄仁勋和马克·扎克伯格等人，称他们以传统工程思维看待 AI，误以为系统有 bug 就可修复。Amodei 表示，这类系统更复杂、更难预测，问题并不在于某个具体 bug，同行尚未理解其本质。 Futurism 🌸 科技圈· 茶馆 · 投稿",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 238
-  },
-  {
    "id": "jike-83F8C091-4C46-43B7-B7AC-B90CD72255E7:https://m.okjike.com/originalPosts/6b1e72f5dad3a5d399bb5fd7",
    "kind": "post",
    "channel": null,
@@ -55052,30 +54868,6 @@
    "display_summary": "下个月的天文亮点是双子座流星雨的极大期，出现在 12 月 13 日周日夜间至 14 日周一早晨，客观而言，这是最好的流星雨之一，甚至可能就是最好的……",
    "translation_title": "年度最佳流星雨！#shorts",
    "translation_summary": "下个月的天文亮点是双子座流星雨的极大期，出现在 12 月 13 日周日夜间至 14 日周一早晨，客观而言，这是最好的流星雨之一，甚至可能就是最好的……",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 0
-  },
-  {
-   "id": "youtube-UCZFipeZtQM5CKUjx6grh54g:z70LrL0u5XU",
-   "kind": "post",
-   "channel": null,
-   "source_id": "youtube-UCZFipeZtQM5CKUjx6grh54g",
-   "source_name": "Isaac Arthur",
-   "title": "在月球上你能把东西扔多远？",
-   "summary": "你能在月球上把东西扔多远？由于月球重力仅为地球的六分之一，且几乎没有大气层，在月球上扔棒球会变成一场截然不同的游戏。一次时速 60 英里的投掷可能飞行近……",
-   "published_at": "2026-12-09T00:33:25+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://i.ytimg.com/vi/z70LrL0u5XU/hqdefault.jpg",
-    "width": 480,
-    "height": 360
-   },
-   "display_title": "在月球上你能把东西扔多远？",
-   "display_summary": "你能在月球上把东西扔多远？由于月球重力仅为地球的六分之一，且几乎没有大气层，在月球上扔棒球会变成一场截然不同的游戏。一次时速 60 英里的投掷可能飞行近……",
-   "translation_title": "在月球上你能把东西扔多远？",
-   "translation_summary": "你能在月球上把东西扔多远？由于月球重力仅为地球的六分之一，且几乎没有大气层，在月球上扔棒球会变成一场截然不同的游戏。一次时速 60 英里的投掷可能飞行近……",
    "original_title": "",
    "original_summary": "",
    "word_count": 0
