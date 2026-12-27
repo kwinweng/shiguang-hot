@@ -5014,8 +5014,24 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-27T06:40:40+08:00",
+      "last_update": "2026-12-27T10:45:39+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-27",
+          "hot": false,
+          "hour": "2026-12-27 10:00",
+          "id": "297ba23b8cf8888efb77",
+          "image": "",
+          "link": "https://t.me/xhqcankao/33987",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "欧美及中美洲地区小微企业正大量使用ChatGPT等生成式AI制作广告与菜单。根据2026年Hiscox调查，65%的美国小微企业在广告中使用AI，VistaPrint数据显示46%的餐饮公司将其用于图形设计。企业转向AI的主要动力是成本优势，2024年慕尼黑工业大学研究显示DALL-E 3单图成本仅为0.04美元，远低于自由职业设计师的100美元。\n\n然而消费者抵触情绪渐增，Canva研究显示74%的消费者对过度使用AI的品牌兴趣下降。85%的美国消费者表示过去一年注意到更多AI设计。Just Eat Takeaway因生成图像出现异常，于10月暂停了AI菜单图像测试。\n\n—— 金融时报",
+          "text": "欧美及中美洲地区小微企业正大量使用ChatGPT等生成式AI制作广告与菜单。根据2026年Hiscox调查，65%的美国小微企业在广告中使用AI，VistaPrint数据显示46%的餐饮公司将其用于图形设计。企业转向AI的主要动力是成本优势，2024年慕尼黑工业大学研究显示DALL-E 3单图成本仅为0.04美元，远低于自由职业设计师的100美元。\n\n然而消费者抵触情绪渐增，Canva研究显示74%的消费者对过度使用AI的品牌兴趣下降。85%的美国消费者表示过去一年注意到更多AI设计。Just Eat Takeaway因生成图像出现异常，于10月暂停了AI菜单图像测试。\n\n—— 金融时报",
+          "time": "2026-12-27T10:45:39+08:00",
+          "title": "消费者对过度使用AI生成广告的企业品牌失去兴趣",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-27",
@@ -32218,10 +32234,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 117,
+      "seven_day_count": 118,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 2,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -35904,8 +35920,24 @@
     },
     {
       "id": "CE_Observe",
-      "last_update": "2026-12-26T20:27:35+08:00",
+      "last_update": "2026-12-27T10:47:13+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-27",
+          "hot": false,
+          "hour": "2026-12-27 10:00",
+          "id": "8184ef96849a6b952338",
+          "image": "",
+          "link": "https://t.me/CE_Observe/45094",
+          "source": "CE_Observe",
+          "source_name": "每日消费电子观察",
+          "summary": "慢讯",
+          "text": "慢讯",
+          "time": "2026-12-27T10:47:13+08:00",
+          "title": "布局先进封装：TCL 展出玻璃基封装载板、310mm×310mm 方形硅片",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-26",
@@ -48628,10 +48660,10 @@
         }
       ],
       "name": "每日消费电子观察",
-      "seven_day_count": 62,
+      "seven_day_count": 63,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/CE_Observe"
     },
@@ -56647,8 +56679,40 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-27T09:30:22+08:00",
+      "last_update": "2026-12-27T11:00:38+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-27",
+          "hot": false,
+          "hour": "2026-12-27 11:00",
+          "id": "3dd5476707282c380fef",
+          "image": "media/zaihuapd/46029_1.jpg",
+          "link": "https://t.me/zaihuapd/46029",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "Google DeepMind 的 Varun Mohan 宣布，所有 Antigravity 用户可直接从 Google Cloud 远程代理部署应用，无需本地配置云工具。符合条件的 Google AI Pro 或 Ultra 个人账号免绑信用卡，最多免费部署 10 个线上应用。\n\n用户在对话中描述应用后，系统会自动配置 Cloud Run、Firestore、Google 登录，并生成可分享的 HTTPS 链接。\n\nVarun Mohan | Google Antigravity Docs\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "Google DeepMind 的 Varun Mohan 宣布，所有 Antigravity 用户可直接从 Google Cloud 远程代理部署应用，无需本地配置云工具。符合条件的 Google AI Pro 或 Ultra 个人账号免绑信用卡，最多免费部署 10 个线上应用。\n\n用户在对话中描述应用后，系统会自动配置 Cloud Run、Firestore、Google 登录，并生成可分享的 HTTPS 链接。\n\nVarun Mohan | Google Antigravity Docs\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-27T11:00:38+08:00",
+          "title": "🤖 Antigravity 开放云端部署，所有用户可直接发布应用",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-27",
+          "hot": false,
+          "hour": "2026-12-27 10:00",
+          "id": "fcb8cc6be00529908f79",
+          "image": "media/zaihuapd/46028_1.jpg",
+          "link": "https://t.me/zaihuapd/46028",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "小红书发布小工具官方 CLI（redminitool v0.2.2），配套开源 Skill 和 MCP Server，支持扫码登录、本地模拟器、真机预览及传包提审。个人实名号可申请开通付费与赞赏功能。工具容器内置 DeepSeek 等大模型接口，调用无需 API Key 且免收开发者 Token 费用，但该接口目前仍在内测加白阶段。\n\n实测表明，该 CLI 仅用于小工具开发、预览和上架管理，不支持站内搜索或笔记文案抓取。首次发布选定免费或付费模式后，上线不可切换。\n\n小红书\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "小红书发布小工具官方 CLI（redminitool v0.2.2），配套开源 Skill 和 MCP Server，支持扫码登录、本地模拟器、真机预览及传包提审。个人实名号可申请开通付费与赞赏功能。工具容器内置 DeepSeek 等大模型接口，调用无需 API Key 且免收开发者 Token 费用，但该接口目前仍在内测加白阶段。\n\n实测表明，该 CLI 仅用于小工具开发、预览和上架管理，不支持站内搜索或笔记文案抓取。首次发布选定免费或付费模式后，上线不可切换。\n\n小红书\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-27T10:23:33+08:00",
+          "title": "📱 小红书推出小工具官方 CLI，面向 AI Agent 开放开发与上架能力",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-27",
@@ -61119,7 +61183,7 @@
           "hot": true,
           "hour": "2026-12-13 10:00",
           "id": "541c842a1ed04c58cb8f",
-          "image": "media/zaihuapd/45738_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45738",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -61135,7 +61199,7 @@
           "hot": false,
           "hour": "2026-12-13 10:00",
           "id": "fc3ea0a03146ace9ed1b",
-          "image": "media/zaihuapd/45737_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45737",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -66300,7 +66364,7 @@
         {
           "category": "其他",
           "day": "2026-11-27",
-          "hot": false,
+          "hot": true,
           "hour": "2026-11-27 15:00",
           "id": "7f202d6bdb4106a56427",
           "image": "",
@@ -82539,10 +82603,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 123,
+      "seven_day_count": 125,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 3,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -86033,8 +86097,24 @@
     },
     {
       "id": "yxzbp",
-      "last_update": "2026-12-26T17:18:23+08:00",
+      "last_update": "2026-12-27T10:16:09+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-27",
+          "hot": false,
+          "hour": "2026-12-27 10:00",
+          "id": "59af4d071490a5e5026d",
+          "image": "media/yxzbp/10389_1.jpg",
+          "link": "https://t.me/yxzbp/10389",
+          "source": "yxzbp",
+          "source_name": "严选君综合福利社",
+          "summary": "━━━━━━━━━━━━━━━━━\n💡 亮点：每天帮忙几小时，吃住全包游世界\n\n📖 简介：\n打工换宿鼻祖级平台，覆盖170+国家。你可以去意大利农场摘橄榄、日本民宿打扫、西班牙家庭教中文，每天工作4-5小时，换免费食宿。按国家、工作类型（动物、厨房、教语言）精准筛选，攒间隔年穷游党的省money神器，还能练外语、深度体验当地生活，比住酒店有意思一百倍。双方互评机制保障靠谱度。\n\n🏷️ 标签：打工换宿穷游免费住宿间隔年义工旅行\n\n🔗 👉 点击直达\n━━━━━━━━━━━━━━━━━\n@yxzbpTool",
+          "text": "━━━━━━━━━━━━━━━━━\n💡 亮点：每天帮忙几小时，吃住全包游世界\n\n📖 简介：\n打工换宿鼻祖级平台，覆盖170+国家。你可以去意大利农场摘橄榄、日本民宿打扫、西班牙家庭教中文，每天工作4-5小时，换免费食宿。按国家、工作类型（动物、厨房、教语言）精准筛选，攒间隔年穷游党的省money神器，还能练外语、深度体验当地生活，比住酒店有意思一百倍。双方互评机制保障靠谱度。\n\n🏷️ 标签：打工换宿穷游免费住宿间隔年义工旅行\n\n🔗 👉 点击直达\n━━━━━━━━━━━━━━━━━\n@yxzbpTool",
+          "time": "2026-12-27T10:16:09+08:00",
+          "title": "🚀 Workaway",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-26",
@@ -86633,7 +86713,7 @@
           "hot": false,
           "hour": "2026-12-13 11:00",
           "id": "bd66e0147047280892d6",
-          "image": "media/yxzbp/10346_1.webp",
+          "image": "",
           "link": "https://t.me/yxzbp/10346",
           "source": "yxzbp",
           "source_name": "严选君综合福利社",
@@ -89029,10 +89109,10 @@
         }
       ],
       "name": "严选君综合福利社",
-      "seven_day_count": 18,
+      "seven_day_count": 19,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/yxzbp"
     },
@@ -99219,7 +99299,7 @@
         {
           "category": "科技",
           "day": "2026-11-27",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-27 10:00",
           "id": "e6afc4a5de51b10d7769",
           "image": "",
