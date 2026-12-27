@@ -65,6 +65,8 @@ _X_HANDLE_RE = re.compile(r'^[A-Za-z0-9_]{1,15}$')
 HOT_ARCHIVE_DIR = ROOT / 'var' / 'rebang' / 'hotsearch-archive'
 BRIEF_ARCHIVE_DIR = ROOT / 'var' / 'rebang' / 'brief-archive'
 LONGFORM_POINTS_ARCHIVE_DIR = ROOT / 'var' / 'rebang' / 'longform-points'
+LEARN_MAP_LATEST_PATH = ROOT / 'var' / 'rebang' / 'learn-map' / 'issues' / 'latest.json'
+LEARN_MAP_ENABLED_PATH = ROOT / 'var' / 'rebang' / 'learn-map' / 'ENABLED'
 CHANNEL_DESC = {
     'current': '国内外正在发生的事',
     'finance': '市场、公司与宏观经济',
@@ -1217,9 +1219,13 @@ def build_x_handles(now, config=None):
 def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web_dir=WEB_DIR, public_base=None,
           hot_archive_dir=HOT_ARCHIVE_DIR, brief_archive_dir=BRIEF_ARCHIVE_DIR,
           longform_points_archive_dir=LONGFORM_POINTS_ARCHIVE_DIR,
+          learn_map_issue_path=LEARN_MAP_LATEST_PATH,
+          learn_map_enabled_path=LEARN_MAP_ENABLED_PATH,
           translate_store_path=None, translate_log_path=None):
     """构建到 out（先写临时目录再替换）。返回构建报告 dict。"""
     out = Path(out).resolve()
+    if now is not None and (now.tzinfo is None or now.utcoffset() is None):
+        raise ValueError('now must be timezone-aware')
     now = (now or datetime.now(timezone.utc)).astimezone(BEIJING)
     if out.exists() and not (out / 'data' / 'meta.json').exists() and any(out.iterdir()):
         raise SystemExit(f'拒绝覆盖：{out} 已存在且不是 rebang.site 的构建产物')
@@ -1472,6 +1478,41 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
         publication=publication,
         today=now.date().isoformat(),
     )
+    # item:1041 PR-3：仅接单一公共路径 latest.json 与 ENABLED，绝不扫父目录或碰私有目录；
+    # use_fixture 或 fallback_fixture 为真且参数为默认时均置 None 绝不读宿主机归档；
+    # data 位于新建临时树 tmp/data，随整站原子替换落盘（落实 PR #297 N6），写盘失败诚实抛错。
+    merged_news_by_id = {}
+    for rel, payload in channel_files.items():
+        if rel.endswith('/merged.json'):
+            for item in payload['items']:
+                merged_news_by_id.setdefault(item['id'], item)
+    current_public_items_with_merged = {
+        **public_news_by_id,
+        **merged_news_by_id,
+        **{post['id']: post for post in feed_posts},
+    }
+    is_fixture_build = bool(use_fixture or report.get('fallback_fixture'))
+    is_default_lm_issue = (
+        learn_map_issue_path is not None
+        and Path(learn_map_issue_path) == LEARN_MAP_LATEST_PATH
+    )
+    is_default_lm_enabled = (
+        learn_map_enabled_path is not None
+        and Path(learn_map_enabled_path) == LEARN_MAP_ENABLED_PATH
+    )
+    effective_lm_issue_path = None if (is_fixture_build and is_default_lm_issue) else learn_map_issue_path
+    effective_lm_enabled_path = None if (is_fixture_build and is_default_lm_enabled) else learn_map_enabled_path
+    from rebang.learn_map.generate import write_learn_map_site_data
+    learn_map_summary = write_learn_map_site_data(
+        data,
+        effective_lm_issue_path,
+        current_public_items_with_merged,
+        enabled_path=effective_lm_enabled_path,
+        stamp=stamp,
+        publication=publication,
+        now=now,
+    )
+    report['learn_map'] = learn_map_summary
     _write_exports(tmp, (public_by_id[ident] for ident in id_index), public_base)
     var_dir = Path(in_dir).resolve().parent
     effective_store = translate_store_path if translate_store_path is not None else (
@@ -1508,6 +1549,8 @@ def build(out, in_dir=DEFAULT_IN, *, now=None, use_fixture=False, note=None, web
         'counts': {'news': len(news), 'posts': len(posts)},
         'cross_mentions_count': len(cross_mentions_payload['by_id']),
         'longform_point_ids': longform_point_ids,
+        'learn_map_issue_date': learn_map_summary['learn_map_issue_date'],
+        'learn_map_digest': learn_map_summary['learn_map_digest'],
         'health_summary': {
             'total': len(health['sources']),
             'issues': sum(row['status'] not in ('ok', 'disabled') for row in health['sources']),
@@ -1541,18 +1584,28 @@ def main(argv=None):
     parser.add_argument('--fixture', action='store_true', help='强制用契约 fixture')
     parser.add_argument('--note', default=None, help='页面顶部说明条（预览用）')
     parser.add_argument('--public-base', default=None, help='公开站地址（写进 meta.json，私聊稿深链用）')
-    parser.add_argument('--now', default=None, help='构建时间（ISO，测试用）')
+    parser.add_argument('--now', default=None, help='构建时间（严格要求带时区 ISO8601，测试用）')
     parser.add_argument('--hot-archive', default=str(HOT_ARCHIVE_DIR), help='热搜按日归档目录（每天留最后一次成功抓取）')
     parser.add_argument('--brief-archive', default=str(BRIEF_ARCHIVE_DIR), help='每日简报近 7 天归档目录')
     parser.add_argument('--longform-points-archive', default=str(LONGFORM_POINTS_ARCHIVE_DIR), help='长文带段号导读旁路归档目录')
+    parser.add_argument('--learn-map-issue', default=str(LEARN_MAP_LATEST_PATH), help='学习地图单一公共归档路径（issues/latest.json）')
+    parser.add_argument('--learn-map-enabled', default=str(LEARN_MAP_ENABLED_PATH), help='学习地图启用开关路径（ENABLED）')
     parser.add_argument('--translate-store', default=None, help='只读检查的私有翻译请求库路径（默认取 --in 上级目录下的 translate-private/requests.sqlite3）')
     parser.add_argument('--translate-log', default=None, help='只读检查的翻译日志路径（优先环境变量 REBANG_TRANSLATE_LOG，否则依次探测 --in 上级 logs/translate.log 与父级 ../log/translate.log）')
     args = parser.parse_args(argv)
-    now = parse_time(args.now) if args.now else None
+    now = None
+    if args.now is not None:
+        raw_now = str(args.now).strip()
+        parsed_now = parse_time(raw_now) if _NEWS_OFFSET.search(raw_now) else None
+        if parsed_now is None:
+            parser.error('--now 必须为带时区的 ISO8601 时间（例如 2026-12-28T10:00:00+08:00 或 2026-12-28T02:00:00Z）')
+        now = parsed_now
     report = build(args.out, args.in_dir, now=now, use_fixture=args.fixture, note=args.note,
                    public_base=args.public_base, hot_archive_dir=args.hot_archive,
                    brief_archive_dir=args.brief_archive,
                    longform_points_archive_dir=args.longform_points_archive,
+                   learn_map_issue_path=args.learn_map_issue,
+                   learn_map_enabled_path=args.learn_map_enabled,
                    translate_store_path=args.translate_store,
                    translate_log_path=args.translate_log)
     print(json.dumps(report, ensure_ascii=False, indent=1))
