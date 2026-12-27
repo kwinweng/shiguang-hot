@@ -35968,8 +35968,24 @@
     },
     {
       "id": "CE_Observe",
-      "last_update": "2026-12-27T10:47:13+08:00",
+      "last_update": "2026-12-27T18:19:29+08:00",
       "messages": [
+        {
+          "category": "数码",
+          "day": "2026-12-27",
+          "hot": false,
+          "hour": "2026-12-27 18:00",
+          "id": "688d3a642f6f290a90a4",
+          "image": "",
+          "link": "https://t.me/CE_Observe/45095",
+          "source": "CE_Observe",
+          "source_name": "每日消费电子观察",
+          "summary": "黑苹果没死，只是从PC转到了手机（",
+          "text": "黑苹果没死，只是从PC转到了手机（",
+          "time": "2026-12-27T18:19:29+08:00",
+          "title": "让 Android 机运行 iOS / macOS 的开源项目「UniXNU」",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-27",
@@ -48708,10 +48724,10 @@
         }
       ],
       "name": "每日消费电子观察",
-      "seven_day_count": 63,
+      "seven_day_count": 64,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 2,
       "type": "telegram",
       "url": "https://t.me/CE_Observe"
     },
@@ -61231,7 +61247,7 @@
           "hot": false,
           "hour": "2026-12-13 19:00",
           "id": "da195587404d98a46c6b",
-          "image": "media/zaihuapd/45746_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45746",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -61247,7 +61263,7 @@
           "hot": false,
           "hour": "2026-12-13 18:00",
           "id": "9e33a8e3b5a28d80d325",
-          "image": "media/zaihuapd/45745_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45745",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
