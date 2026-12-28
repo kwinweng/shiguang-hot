@@ -24,6 +24,7 @@ import io
 import json
 import os
 import plistlib
+import re
 import shlex
 import shutil
 import signal
@@ -60,7 +61,27 @@ DOCS_DIR = ROOT / 'docs'
 # Synthetic test-only bech32-shaped public key (NOT a real key)
 FAKE_AGE_PUB = 'age1' + ('q' * 58)
 FAKE_AGE_SEC = 'AGE-SECRET-KEY-1' + ('Q' * 58)
+FAKE_AGE_PQ_PUB = 'age1pq1' + ('q' * 1952)
+FAKE_AGE_PQ_SEC = 'AGE-SECRET-KEY-PQ-1' + ('Q' * 58)
 FAKE_SSH_ED25519_PUB = 'ssh-ed25519 ' + ('A' * 68) + ' test-mini@example.test'
+
+
+def _extract_age_public_key(output: str) -> str:
+    """Extract an age public key from age-keygen stdout/stderr regardless of label casing."""
+    for raw_line in output.splitlines():
+        match = re.search(r'public key:\s*(\S+)', raw_line, flags=re.IGNORECASE)
+        if match:
+            return match.group(1)
+    raise ValueError(f'no public key line found in age-keygen output: {output!r}')
+
+
+def _age_keygen_classic_cmd(keygen_path: str, output_path: Path) -> list[str]:
+    """Return an age-keygen command that generates a classic X25519 key (matching DO age 1.0.0)."""
+    help_proc = subprocess.run([keygen_path, '--help'], capture_output=True, text=True, check=False)
+    help_text = (help_proc.stdout or '') + '\n' + (help_proc.stderr or '')
+    if '-pq=false' in help_text:
+        return [keygen_path, '-pq=false', '-o', str(output_path)]
+    return [keygen_path, '-o', str(output_path)]
 
 
 def _write_mock_age_bin(
@@ -472,6 +493,35 @@ class TestFavDoBackup(unittest.TestCase):
                 backups_dir=Path('/var/www/news.kwinweng.com/backups'),
                 recipient_file=self.recipient_file,
             )
+
+    def test_rejects_pq_recipient_and_pq_private_key_for_do_age_1_0_compat(self) -> None:
+        pq_pub_file = self.tmp / 'pq-recipient.pub'
+        pq_pub_file.write_text(f'{FAKE_AGE_PQ_PUB}\n', encoding='utf-8')
+        rc_pub, st_pub = fav_backup_do.run_do_backup(
+            db_path=self.db_path,
+            backups_dir=self.backups_dir,
+            recipient_file=pq_pub_file,
+            static_reserve_bytes=0,
+            age_bin=str(self.mock_age),
+            free_bytes_fn=lambda _p: 10 * 1024 * 1024 * 1024,
+        )
+        self.assertEqual(rc_pub, 1)
+        self.assertFalse(st_pub['ok'])
+        self.assertIn('invalid age public recipient format', str(st_pub['error']))
+
+        pq_sec_file = self.tmp / 'pq-secret.key'
+        pq_sec_file.write_text(f'# public key: {FAKE_AGE_PQ_PUB}\n{FAKE_AGE_PQ_SEC}\n', encoding='utf-8')
+        rc_sec, st_sec = fav_backup_do.run_do_backup(
+            db_path=self.db_path,
+            backups_dir=self.backups_dir,
+            recipient_file=pq_sec_file,
+            static_reserve_bytes=0,
+            age_bin=str(self.mock_age),
+            free_bytes_fn=lambda _p: 10 * 1024 * 1024 * 1024,
+        )
+        self.assertEqual(rc_sec, 1)
+        self.assertFalse(st_sec['ok'])
+        self.assertIn('AGE-SECRET-KEY-', str(st_sec['error']))
 
     def test_b3_cleans_preexisting_orphans_on_normal_run_and_respects_active_lock(self) -> None:
         # 1. Pre-seed all three orphan classes (staging dir, legacy plain dir, backups .tmp)
@@ -952,6 +1002,61 @@ class TestFavEmptyEnvRestoreDrill(unittest.TestCase):
                     f'expected {expected_err_substr!r} in {rep["errors"]}',
                 )
 
+    def test_age_keygen_output_parsing_and_pq_flag_detection(self) -> None:
+        self.assertEqual(
+            _extract_age_public_key(f'Public key: {FAKE_AGE_PUB}\n'),
+            FAKE_AGE_PUB,
+        )
+        self.assertEqual(
+            _extract_age_public_key(f'# created: 2026-12-28T00:00:00Z\r\n# public key: {FAKE_AGE_PUB}\r\n'),
+            FAKE_AGE_PUB,
+        )
+        self.assertEqual(
+            _extract_age_public_key(f'  PUBLIC KEY:   {FAKE_AGE_PUB}  \n'),
+            FAKE_AGE_PUB,
+        )
+        self.assertEqual(
+            _extract_age_public_key(f'age-keygen: warning: notice\n[10:00:00] Public key:\t{FAKE_AGE_PUB}\n'),
+            FAKE_AGE_PUB,
+        )
+        self.assertEqual(
+            _extract_age_public_key(f'Public key:   \nPublic key: {FAKE_AGE_PQ_PUB}\n'),
+            FAKE_AGE_PQ_PUB,
+        )
+        with self.assertRaises(ValueError):
+            _extract_age_public_key('Public key:   \n')
+        with self.assertRaises(ValueError):
+            _extract_age_public_key('no key here\n')
+
+        out_path = self.tmp / 'key.txt'
+        with mock.patch.object(
+            subprocess,
+            'run',
+            return_value=subprocess.CompletedProcess(['age-keygen', '--help'], 0, 'Usage:\n  age-keygen [-pq=false] [-o OUTPUT]\n', ''),
+        ):
+            self.assertEqual(
+                _age_keygen_classic_cmd('/usr/local/bin/age-keygen', out_path),
+                ['/usr/local/bin/age-keygen', '-pq=false', '-o', str(out_path)],
+            )
+        with mock.patch.object(
+            subprocess,
+            'run',
+            return_value=subprocess.CompletedProcess(['age-keygen', '--help'], 2, '', 'Usage:\n  age-keygen [-pq=false] [-o OUTPUT]\n'),
+        ):
+            self.assertEqual(
+                _age_keygen_classic_cmd('/usr/local/bin/age-keygen', out_path),
+                ['/usr/local/bin/age-keygen', '-pq=false', '-o', str(out_path)],
+            )
+        with mock.patch.object(
+            subprocess,
+            'run',
+            return_value=subprocess.CompletedProcess(['age-keygen', '--help'], 0, 'Usage:\n  age-keygen [-o OUTPUT]\n', ''),
+        ):
+            self.assertEqual(
+                _age_keygen_classic_cmd('/usr/bin/age-keygen', out_path),
+                ['/usr/bin/age-keygen', '-o', str(out_path)],
+            )
+
     def test_real_age_roundtrip_if_installed(self) -> None:
         age_path = shutil.which('age')
         keygen_path = shutil.which('age-keygen')
@@ -959,8 +1064,10 @@ class TestFavEmptyEnvRestoreDrill(unittest.TestCase):
             return
         real_id = self.tmp / 'real-age.key'
         real_pub = self.tmp / 'real-age.pub'
-        kg = subprocess.run([keygen_path, '-o', str(real_id)], capture_output=True, text=True, check=True)
-        pub_line = next(ln.split(':', 1)[1].strip() for ln in (kg.stderr + kg.stdout).splitlines() if 'public key:' in ln)
+        keygen_cmd = _age_keygen_classic_cmd(keygen_path, real_id)
+        kg = subprocess.run(keygen_cmd, capture_output=True, text=True, check=True)
+        pub_line = _extract_age_public_key(kg.stderr + '\n' + kg.stdout)
+        self.assertRegex(pub_line, fav_backup_do.AGE_RECIPIENT_RE)
         real_pub.write_text(pub_line + '\n', encoding='utf-8')
         os.chmod(real_id, 0o600)
 
@@ -980,6 +1087,20 @@ class TestFavEmptyEnvRestoreDrill(unittest.TestCase):
         )
         self.assertEqual(rc_ok, 0, rep_ok)
         self.assertTrue(rep_ok['ok'])
+
+        # If age-keygen supports -pq=false (v1.4.0+), also verify its default PQ keypair is rejected by DO backup guards
+        if '-pq=false' in keygen_cmd:
+            pq_id = self.tmp / 'real-pq.key'
+            pq_pub = self.tmp / 'real-pq.pub'
+            kg_pq = subprocess.run([keygen_path, '-o', str(pq_id)], capture_output=True, text=True, check=True)
+            os.chmod(pq_id, 0o600)
+            pq_pub_line = _extract_age_public_key(kg_pq.stderr + '\n' + kg_pq.stdout)
+            self.assertTrue(pq_pub_line.startswith('age1pq1'), pq_pub_line[:32])
+            pq_pub.write_text(pq_pub_line + '\n', encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, 'invalid age public recipient format'):
+                fav_backup_do.load_age_recipients(pq_pub)
+            with self.assertRaisesRegex(ValueError, 'AGE-SECRET-KEY-'):
+                fav_backup_do.load_age_recipients(pq_id)
 
 
 class TestFavDeployScriptsAndStaticAudits(unittest.TestCase):
@@ -1050,6 +1171,38 @@ class TestFavDeployScriptsAndStaticAudits(unittest.TestCase):
             )
             self.assertNotEqual(proc_sec.returncode, 0)
             self.assertIn('private key detected', proc_sec.stderr)
+
+            pq_age_pub = tmp / 'pq-age.pub'
+            pq_age_pub.write_text(FAKE_AGE_PQ_PUB + '\n', encoding='utf-8')
+            proc_pq_pub = subprocess.run(
+                [
+                    'bash', str(DEPLOY_DIR / 'fav-do-setup.sh'),
+                    '--check-only',
+                    '--python', sys.executable,
+                    '--age-recipient-file', str(pq_age_pub),
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertNotEqual(proc_pq_pub.returncode, 0)
+            self.assertIn('invalid age public recipient', proc_pq_pub.stderr)
+
+            pq_age_sec = tmp / 'pq-age.key'
+            pq_age_sec.write_text(FAKE_AGE_PQ_SEC + '\n', encoding='utf-8')
+            proc_pq_sec = subprocess.run(
+                [
+                    'bash', str(DEPLOY_DIR / 'fav-do-setup.sh'),
+                    '--check-only',
+                    '--python', sys.executable,
+                    '--age-recipient-file', str(pq_age_sec),
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertNotEqual(proc_pq_sec.returncode, 0)
+            self.assertIn('private key detected', proc_pq_sec.stderr)
 
             bad_ssh_multi = tmp / 'bad-ssh-multi.pub'
             bad_ssh_multi.write_text(f'{FAKE_SSH_ED25519_PUB}\n{FAKE_SSH_ED25519_PUB}', encoding='utf-8')
@@ -1703,6 +1856,7 @@ class TestFavDeployScriptsAndStaticAudits(unittest.TestCase):
         ):
             text = path.read_text(encoding='utf-8')
             self.assertNotIn('AGE-SECRET-KEY-1', text, f'secret key literal found in {path}')
+            self.assertNotIn('AGE-SECRET-KEY-PQ-1', text, f'PQ secret key literal found in {path}')
             self.assertNotIn('BEGIN OPENSSH PRIVATE KEY', text, f'private key literal found in {path}')
 
     def test_launchd_plist_valid_and_internal_disk_only(self) -> None:
