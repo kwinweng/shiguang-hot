@@ -3,6 +3,20 @@
     {
       "category": "软件与 App",
       "day": "2026-12-28",
+      "id": "trial-00e61f81b4295d01e188",
+      "image": "https://cdn5.telesco.pe/file/GW6Z-ItKJHF_xQvvdMBjXoFtWIYyOMGuoFKoIIblbumShUAVdsD7A71AgX0PcmbDkpXJslOAUsWhyWroH5G9uRMTs1S2_8pDRknZQJkI0ffnJT15D_iQaIZDh3Bf86VwuSH0nwK4cmSsUZpo2R1avFNAldKU3hYcRvvpIDsxkJ8tsuBUFl94lmxDswY0FrFjIx5s_ExzeUAwiUnbtpG92sfoE8Yonc_8QmxzBxjQZeKxxTkr7w9meMsqWgdDmh3-21nlvjEdiZf0Y60iLXbzIAhSC-pEy4VWsUMqKd9OYrkGPpeX9OS3kKCDTgjelKFciLPmrTsCr-urFi73BYpOqw.jpg",
+      "link": "https://t.me/sspai/15077",
+      "section": "play",
+      "source": "sspai",
+      "source_name": "TG 少数派",
+      "summary": "#随机漫步 · 2024-08-06\n有争议，无悬念：我的一年期 MacBook Pro使用记录与随想\n作者：YellowColr\n论起优雅，新模具 MacBook Pro 显然是比不上前代由 Jony Ive 亲自操刀的 Touch Bar 模具 MacBook Pro 的；但新的设计看起来更为稳重，更能凸显出这款产品的 Pro 属性。",
+      "text": "#随机漫步 · 2024-08-06\n有争议，无悬念：我的一年期 MacBook Pro使用记录与随想\n作者：YellowColr\n论起优雅，新模具 MacBook Pro 显然是比不上前代由 Jony Ive 亲自操刀的 Touch Bar 模具 MacBook Pro 的；但新的设计看起来更为稳重，更能凸显出这款产品的 Pro 属性。",
+      "time": "2026-12-28T04:30:55+00:00",
+      "title": "#随机漫步 · 2024-08-06"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2026-12-28",
       "id": "trial-33009b19425dc3a4fead",
       "image": "https://cdn5.telesco.pe/file/XahJffKAXCGGTgBHcSuM-9lXWPhbHlAz9KYoSEAp3EYR0VShJPnQ3cPVTkh_MhtnPqFs1IhioGntqY90MgvZSpkHj6h6liJAsnnnjsmPmY_tKoHFs1A6UobXhk2J1r32nOsGw3tVEl3CSLFO-JXDMbGZyYv8QYk6Zkh5WgjHuSuIWE5tgs2EywK7qHiuaodk9gUyKeexDB3QNCI-rnlxBcmvNi4YZ3NT1VWVApYdIEW2379ptNGE3qegsrsnClbULM67AwcWLP0BHGoH7fAcgAUnISmHjrYj00sg7-ZUpDxsiHBw-U97KQe3ut5aP3k0UQbuhdKtJDy03lIQv7fqmw.jpg",
       "link": "https://t.me/sspai/15076",
@@ -349,6 +363,20 @@
       "text": "Obsidian 官方发布了2026 年度用户调查结果。 今年 10 月，Obsidian 问了大家平时用什么设备记笔记、装了多少个插件、有没有用上 AI。报告里一共展示了 3785 人的回答。 Obsidian 是一款用 Markdown 文件保存笔记的软件。问大家最喜欢 Obsidian 的什么",
       "time": "2026-12-27T12:17:20+00:00",
       "title": "Obsidian 发布 2026 年度用户调查：本地存储第一，Markdown 第二"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2026-12-27",
+      "id": "trial-7ac5c7ac69f6cbb16c64",
+      "image": "https://cdnfile.sspai.com/2026/12/25/1d3e9797ae67435004f6d3a92ca24bf1.jpg",
+      "link": "https://sspai.com/post/121579",
+      "section": "play",
+      "source": "sspai-matrix",
+      "source_name": "少数派 Matrix",
+      "summary": "利益相关声明：作者为 Jacket 的开发者。 用耳机听双声道音乐，最简单的方式是把左声道送进左耳、右声道送进右耳。直接、忠实，但有时声音会贴在耳膜里：中心结像悬在头内，最左或最右的乐器则像完全偏到了一侧。 音箱听歌不是这样。两只音箱的声音会交叉进入双耳，你会听见正前方的声像、左右的边界，以及房间留下的尾音。 Jacket 想把这种「声音有位置」的感受带回耳机，同时再往前一步：不止模拟房间，也尝试重新组织录音里的前景与环境。 它是一款免费开源的原生 macOS 音乐播放器，名字来自 MacBook 的 headphone jack（耳机接口）。 Jacket 的原生性，不只是「界面看起来像 Mac 应用」。它把 SwiftUI、AVFoundation、AVAudioEngine、Accelerate、Vision、CoreMotion、Music Understanding、MusicKit、Core Audio 这些 Apple 原生接口接进同一条播放与计算链路；同时把系统现成的空间化往前推了一步，加入自己实验的 Jacket FIR、P/A 前景／环境分解、房间几何与链路控制 。",
+      "text": "利益相关声明：作者为 Jacket 的开发者。 用耳机听双声道音乐，最简单的方式是把左声道送进左耳、右声道送进右耳。直接、忠实，但有时声音会贴在耳膜里：中心结像悬在头内，最左或最右的乐器则像完全偏到了一侧。 音箱听歌不是这样。两只音箱的声音会交叉进入双耳，你会听见正前方的声像、左右的边界，以及房间留下的尾音。 Jacket 想把这种「声音有位置」的感受带回耳机，同时再往前一步：不止模拟房间，也尝试重新组织录音里的前景与环境。 它是一款免费开源的原生 macOS 音乐播放器，名字来自 MacBook 的 headphone jack（耳机接口）。 Jacket 的原生性，不只是「界面看起来像 Mac 应用」。它把 SwiftUI、AVFoundation、AVAudioEngine、Accelerate、Vision、CoreMotion、Music Understanding、MusicKit、Core Audio 这些 Apple 原生接口接进同一条播放与计算链路；同时把系统现成的空间化往前推了一步，加入自己实验的 Jacket FIR、P/A 前景／环境分解、房间几何与链路控制 。",
+      "time": "2026-12-27T10:15:20+00:00",
+      "title": "Jacket：把 Mac 的原生能力，变成耳机里的空间实验"
     },
     {
       "category": "观星",
@@ -1235,6 +1263,20 @@
     {
       "category": "软件与 App",
       "day": "2026-12-25",
+      "id": "trial-f6fca33dda180a7d3796",
+      "image": "https://cdnfile.sspai.com/2026/12/25/22812f88ac6c3a17de83669de36552f9.jpg",
+      "link": "https://sspai.com/post/121557",
+      "section": "play",
+      "source": "sspai-matrix",
+      "source_name": "少数派 Matrix",
+      "summary": "从一只黑猩猩开始，我又入了一个坑 去年八月，我在少数派写过一篇《五月份开始我成胶佬了》，聊了聊自己玩模型的经历，以及工作之后重新找回这个爱好的过程。 当时提到过一个系列，《超能勇士》（Beast Wars，简称 BW）。小时候很喜欢里面的老鼠和黄豹，曾经拥有过他们的玩具，辗转这么多年，怎么也找不到了。 没想到上篇文章一年多以后，我又开始买这些家伙了。 一开始，我真的只想买一只黑猩猩 契机倒也很简单，就是刷拼多多的时候看到了黑猩猩的玩具。 朋友们，没事不要刷 PDD。 说来也很奇怪，玩高达那段时间，我竟然一次都没想过去看看超能勇士。 10 月 17 日，我花 348 元买了这么一只 KO（Knock-off，无官方授权，又称第三方，或者说盗版。有的第三方是有授权的，不是一回事）的 MP-32 黑猩猩队长。整个变形过程是真的流畅，转头，拧腰，和动画里的一模一样，一瞬间变形的记忆又涌了上来。 一切从这只黑猩猩开始。 小时候玩玩具，能变成个大概模样就已经很开心了，就会拿着在手里转来转去，想象它在现实中活过来，飞来飞去；或是两两拿着，嘴里发出“嘟嘟”的声音，假装他们在对战。 这只猩猩的入手又使我",
+      "text": "从一只黑猩猩开始，我又入了一个坑 去年八月，我在少数派写过一篇《五月份开始我成胶佬了》，聊了聊自己玩模型的经历，以及工作之后重新找回这个爱好的过程。 当时提到过一个系列，《超能勇士》（Beast Wars，简称 BW）。小时候很喜欢里面的老鼠和黄豹，曾经拥有过他们的玩具，辗转这么多年，怎么也找不到了。 没想到上篇文章一年多以后，我又开始买这些家伙了。 一开始，我真的只想买一只黑猩猩 契机倒也很简单，就是刷拼多多的时候看到了黑猩猩的玩具。 朋友们，没事不要刷 PDD。 说来也很奇怪，玩高达那段时间，我竟然一次都没想过去看看超能勇士。 10 月 17 日，我花 348 元买了这么一只 KO（Knock-off，无官方授权，又称第三方，或者说盗版。有的第三方是有授权的，不是一回事）的 MP-32 黑猩猩队长。整个变形过程是真的流畅，转头，拧腰，和动画里的一模一样，一瞬间变形的记忆又涌了上来。 一切从这只黑猩猩开始。 小时候玩玩具，能变成个大概模样就已经很开心了，就会拿着在手里转来转去，想象它在现实中活过来，飞来飞去；或是两两拿着，嘴里发出“嘟嘟”的声音，假装他们在对战。 这只猩猩的入手又使我",
+      "time": "2026-12-25T07:27:28+00:00",
+      "title": "从一只黑猩猩开始，我又入了一个坑"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2026-12-25",
       "id": "trial-cb5aece2b0880f333254",
       "image": "https://cdn5.telesco.pe/file/aOzdxnHU3dQwI1TnFtH2tI1oDZOcUCZlhV7MRSWxIDtipS-9aKdS_KI2NhrYZdSWkj44B0Izd-MBHtrCYoHD77GCAccncq_3FLlQf-xfjSCOwaNiRyz8C8q4Dd68ATetiPCkkucJLMVphNEzstajUZGjBZceaG-sj_Z7jGhSkjejYfHJogKGIIh-wHWfDiwH-GBuDDCThk6_OF3cUcXpg-QN5rRSD8ojs3sR0WlhwL_ZzdjxUN6EYMC6ivAzIAQdZtUyLKMdvFp5gcERP7Ro50tHIFq7pGC4RGfVjYRGuRWCbOHJqEMd-OAMFgQZFzR1aNSN9FYjffYTD60i-6Hjvw.jpg",
       "link": "https://t.me/sspai/15063",
@@ -1317,6 +1359,20 @@
       "title": "#少数派 #Matrix精选"
     },
     {
+      "category": "软件与 App",
+      "day": "2026-12-25",
+      "id": "trial-5075a4a1a225db1c5160",
+      "image": "https://cdnfile.sspai.com/2026/12/25/a9e3c7b510b136c6e4cbee77d45d6bf0.png",
+      "link": "https://sspai.com/post/121524",
+      "section": "play",
+      "source": "sspai-matrix",
+      "source_name": "少数派 Matrix",
+      "summary": "周六起床打开窗帘，本地罕见的鹅毛大雪呈现在落地窗外，像一出开幕的奇幻童话。 煞是好看，可惜时长不够，地面还是黑黝黝的，只有车顶、屋顶上还能维持银装。拉着小崽子上天台，4-5公分左右的雪层，满是撒欢的小脚印，已经被堆起来两个mini小雪人。 剩余的雪量，并不妨碍我们滚出一个自己的雪人。几个初小年纪的小男孩阵营分明，你打你的雪仗，我堆我的雪人，各玩各的，维持着脆弱的平衡。 就如本周的二手显卡市场，小程序统计内的112个型号成交均价，54 涨 42 跌 16平。 涨价榜 CMP无头矿卡，170HX单边向上，50HX、90HX调头下冲，垃圾佬主力型号P106、P104、30HX、40HX价格稳定。 170HX 自不必说，真实成交价远不止18500元。 90HX 的熔丝破解，据说量产路径走不通，只能逐卡摸索，且成功率只有3%左右，自是应声下跌。 但也有不信邪的。坊间最近流传一张截图，有人持币收2W张90HX，不知道是已获要领、秘而不宣，还是去赌破解概率。 且让子弹飞一会儿。 A卡这几个型号，不再浪费篇幅点评，购买建议可以回顾过去几期内容。 2060 12G ，2021年底上市，矿史最多10个月，",
+      "text": "周六起床打开窗帘，本地罕见的鹅毛大雪呈现在落地窗外，像一出开幕的奇幻童话。 煞是好看，可惜时长不够，地面还是黑黝黝的，只有车顶、屋顶上还能维持银装。拉着小崽子上天台，4-5公分左右的雪层，满是撒欢的小脚印，已经被堆起来两个mini小雪人。 剩余的雪量，并不妨碍我们滚出一个自己的雪人。几个初小年纪的小男孩阵营分明，你打你的雪仗，我堆我的雪人，各玩各的，维持着脆弱的平衡。 就如本周的二手显卡市场，小程序统计内的112个型号成交均价，54 涨 42 跌 16平。 涨价榜 CMP无头矿卡，170HX单边向上，50HX、90HX调头下冲，垃圾佬主力型号P106、P104、30HX、40HX价格稳定。 170HX 自不必说，真实成交价远不止18500元。 90HX 的熔丝破解，据说量产路径走不通，只能逐卡摸索，且成功率只有3%左右，自是应声下跌。 但也有不信邪的。坊间最近流传一张截图，有人持币收2W张90HX，不知道是已获要领、秘而不宣，还是去赌破解概率。 且让子弹飞一会儿。 A卡这几个型号，不再浪费篇幅点评，购买建议可以回顾过去几期内容。 2060 12G ，2021年底上市，矿史最多10个月，",
+      "time": "2026-12-25T01:54:52+00:00",
+      "title": "二手显卡行情周报 2026年第51周版"
+    },
+    {
       "category": "苹果数码",
       "day": "2026-12-25",
       "id": "trial-ebd6dcc9815173eb2661",
@@ -1343,6 +1399,20 @@
       "text": "《索尼克赛车 交叉世界》×《新世纪福音战士》联动将于1月13日上线。在本次联动中，不仅有“绫波零”与“式波·明日香·兰格雷”作为赛车手前来参战，以“第3新东京市”为主题的赛道和联动赛车也将亮相。官方表示，欢迎借此机会享受索尼克们与新世纪福音战士世界纵横交错的竞速体验。 据悉，赛季2将上线共计6款联动DLC，分别为“哥斯拉”“新世纪福音战士”“Virtual Sanrio Puroland”“世嘉乐园”“最终幻想VII Remake Series”和“女神异闻录”。并且游戏也将持续推出免费更新，“蓓优妮塔”“埃癸斯”和“索尼克（迈凯伦车队）”将前来参战。 此外，官方还会陆续追加全新游戏模式“决斗”、强化配件系统等，为玩家带来丰富多样的新内容。",
       "time": "2026-12-25T01:25:00+00:00",
       "title": "《索尼克赛车 交叉世界》×《新世纪福音战士》联动将于1月13日上线"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2026-12-25",
+      "id": "trial-b4c322c63e4f93b93250",
+      "image": "https://cdnfile.sspai.com/2026/12/24/c32043ede8b39ef0b76c3f494a8c1dbf.png?imageView2/2/w/1120/q/90/interlace/1/ignore-error/1/format/webp",
+      "link": "https://sspai.com/post/121506",
+      "section": "play",
+      "source": "sspai-matrix",
+      "source_name": "少数派 Matrix",
+      "summary": "01 有了工资之后，我开始记账 刚毕业那会儿，我终于有了属于自己的稳定收入，开始给自己规划每个月钱该怎么花。这一部分预留给交房租，这一部分预留给生活开支，剩下的梭哈定投纳斯达克 😆 且不论执行得怎么样，在发了几次工资之后，我很快就发现自己有记账的需求。我会记不清上一次往朝朝宝里存钱是什么时候，上个月到底结余了多少，不同的账户里还剩下多少钱，分别是什么币种，公积金提取了几次，房租哪个月交…… 我把我的需求描述给 ChatGPT，它根据我的喜好立刻给我推荐了 Beancount 。纯文本，复式记账，完全开源，口碑久经考验。这些标签对于一个开发者来说，就像你遇到了你失散多年的亲兄弟，没有不尝的理由。 我跟着教程建立起了自己的账本，初始化好自己的 Equity。我深深地觉得， 让 AI 来 run 这个账本一定效果非凡。 为什么这么说？分成三个维度。 首先是易于录入。 一笔简单的 Beancount 交易只由以下这些元素构成。 2026-11-26 * \"房东\" \"房租\" Assets:Liquid:Bank:CMB-Debit-9767 -3000.00 CNY Expenses:Housi",
+      "text": "01 有了工资之后，我开始记账 刚毕业那会儿，我终于有了属于自己的稳定收入，开始给自己规划每个月钱该怎么花。这一部分预留给交房租，这一部分预留给生活开支，剩下的梭哈定投纳斯达克 😆 且不论执行得怎么样，在发了几次工资之后，我很快就发现自己有记账的需求。我会记不清上一次往朝朝宝里存钱是什么时候，上个月到底结余了多少，不同的账户里还剩下多少钱，分别是什么币种，公积金提取了几次，房租哪个月交…… 我把我的需求描述给 ChatGPT，它根据我的喜好立刻给我推荐了 Beancount 。纯文本，复式记账，完全开源，口碑久经考验。这些标签对于一个开发者来说，就像你遇到了你失散多年的亲兄弟，没有不尝的理由。 我跟着教程建立起了自己的账本，初始化好自己的 Equity。我深深地觉得， 让 AI 来 run 这个账本一定效果非凡。 为什么这么说？分成三个维度。 首先是易于录入。 一笔简单的 Beancount 交易只由以下这些元素构成。 2026-11-26 * \"房东\" \"房租\" Assets:Liquid:Bank:CMB-Debit-9767 -3000.00 CNY Expenses:Housi",
+      "time": "2026-12-25T01:12:29+00:00",
+      "title": "01｜我最满意的 AI 记账方式，没用上我自己写的那个 Agent"
     },
     {
       "category": "软件与 App",
