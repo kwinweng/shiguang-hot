@@ -828,7 +828,64 @@ class ReadingPrB2BrowserTests(unittest.TestCase):
                   const fb = document.querySelectorAll('#articleBody .img-fallback').length;
                   return loaded === 3 && fb === 1;
                 }''', timeout=5000)
-                page.wait_for_timeout(350)
+                # 等待滚动位置与目标小节位置明确停稳（连续多帧且至少 150ms 无滚动与位移变化，带上限超时报错）
+                page.evaluate('''() => new Promise((resolve, reject) => {
+                  const body = document.querySelector('#articleBody');
+                  const hs = body ? [...body.querySelectorAll('[data-blocks] h2, [data-blocks] h3')] : [];
+                  const target = hs[8];
+                  if (!body || !target) {
+                    reject(new Error('missing #articleBody or target heading'));
+                    return;
+                  }
+                  const MAX_MS = 4000;
+                  const MIN_STABLE_FRAMES = 8;
+                  const MIN_STABLE_MS = 150;
+                  const startedAt = performance.now();
+                  let stableSince = startedAt;
+                  let stableFrames = 0;
+                  let lastScrollTop = body.scrollTop;
+                  let lastTargetTop = target.getBoundingClientRect().top;
+                  let lastScrollH = body.scrollHeight;
+                  let sawScrollEvent = false;
+                  let rafId = 0;
+                  const cleanup = () => {
+                    if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+                    body.removeEventListener('scroll', onScroll);
+                  };
+                  const onScroll = () => { sawScrollEvent = true; };
+                  body.addEventListener('scroll', onScroll, {passive: true});
+                  const tick = (now) => {
+                    const st = body.scrollTop;
+                    const tt = target.getBoundingClientRect().top;
+                    const sh = body.scrollHeight;
+                    const moved = sawScrollEvent
+                      || Math.abs(st - lastScrollTop) >= 0.1
+                      || Math.abs(tt - lastTargetTop) >= 0.1
+                      || Math.abs(sh - lastScrollH) >= 0.1;
+                    sawScrollEvent = false;
+                    if (moved) {
+                      lastScrollTop = st;
+                      lastTargetTop = tt;
+                      lastScrollH = sh;
+                      stableSince = now;
+                      stableFrames = 0;
+                    } else {
+                      stableFrames += 1;
+                      if (stableFrames >= MIN_STABLE_FRAMES && now - stableSince >= MIN_STABLE_MS) {
+                        cleanup();
+                        resolve();
+                        return;
+                      }
+                    }
+                    if (now - startedAt >= MAX_MS) {
+                      cleanup();
+                      reject(new Error(`TOC scroll did not settle within ${MAX_MS}ms (scrollTop=${st}, targetTop=${tt})`));
+                      return;
+                    }
+                    rafId = requestAnimationFrame(tick);
+                  };
+                  rafId = requestAnimationFrame(tick);
+                })''')
 
                 audit = page.evaluate('''() => {
                   const body = document.querySelector('#articleBody');
