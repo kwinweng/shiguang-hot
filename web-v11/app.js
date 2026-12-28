@@ -5844,7 +5844,7 @@
     box.style.setProperty('--pop-oy', top >= below - 1 ? '0px' : Math.round(h) + 'px');
   }
   function openMenu(card, opener, point) {
-    const it = cardItem(card); if (!it) return;
+    const it = cardItem(card); if (!it) return false;
     closeToc({restoreFocus: false});
     if (zoom.open) closeZoom({restoreFocus: false});
     if ($('#actSheet')?.classList.contains('on')) closeSheet({restoreFocus: false});
@@ -5864,11 +5864,16 @@
     menu._item = full; menu.setAttribute('aria-modal', 'true'); menu.classList.add('on'); menu.setAttribute('aria-hidden', 'false');
     syncModalScrollLock();
     try { box.focus({preventScroll: true}); } catch (e) {}
+    return true;
   }
   function closeMenu(opts = {}) {
     const m = $('#cardMenu');
     if (!m.classList.contains('on')) return;
     m.classList.remove('on'); m.setAttribute('aria-hidden', 'true'); m._item = null; menuAnchor = null;
+    if (g && g.kind === 'menu') clearGesture();
+    else if (suppressClickUntil > performance.now() + MENU_SUPPRESS_AFTER_LIFT_MS) {
+      suppressClickUntil = performance.now() + MENU_SUPPRESS_AFTER_LIFT_MS;
+    }
     syncModalScrollLock();
     const back = menuOpener;
     menuOpener = null;
@@ -5891,10 +5896,27 @@
     const sel = window.getSelection && window.getSelection();
     return Boolean(sel && !sel.isCollapsed && String(sel.toString() || '').length > 0);
   }
+  const MENU_SUPPRESS_AFTER_LIFT_MS = 250;
+  function clearGesture(opts = {}) {
+    if (!g) return null;
+    const prev = g;
+    g = null;
+    clearTimeout(prev.long);
+    if (prev.unbind) prev.unbind();
+    if (prev.kind === 'menu') {
+      if (opts.clearSuppress) suppressClickUntil = 0;
+      else if (opts.capSuppress !== false) {
+        suppressClickUntil = Math.min(suppressClickUntil, performance.now() + MENU_SUPPRESS_AFTER_LIFT_MS);
+      }
+    }
+    return prev;
+  }
   function onTouchStart(e) {
-    if (zoom.open || e.target.closest('#zoomView, #artToc')) { g = null; return; }
-    if (e.touches.length !== 1) { g = null; return; }
+    if (zoom.open || e.target.closest('#zoomView, #artToc')) { clearGesture(); return; }
+    if (e.touches.length !== 1) { clearGesture(); return; }
+    clearGesture({clearSuppress: true});
     const t = e.touches[0], target = e.target;
+    if (target.closest('#cardMenu')) { suppressClickUntil = 0; return; }
     const inArticle = !!target.closest('#articleView');
     if (inArticle && hasActiveTextSelection()) { g = null; return; }
     const tableScroll = inArticle && target.closest('.b-table-scroll');
@@ -5902,16 +5924,47 @@
     const card = !inArticle && !target.closest('[data-dup], #bloggerList button, .act-bar button, .is-inline-expanded, .quote.is-ref-expanded') ? target.closest(CARD_SEL) : null;
     const bloggerPlat = !person && t.clientX > EDGE && t.clientX < window.innerWidth - EDGE &&
       target.closest('#view-blogger .sub') && !target.closest('.media-grid') ? plat : null;
-    g = {x0: t.clientX, y0: t.clientY, x: t.clientX, y: t.clientY, t0: performance.now(), axis: null, target, card,
+    const state = {x0: t.clientX, y0: t.clientY, x: t.clientX, y: t.clientY, t0: performance.now(), axis: null, target, card,
       inArticle, edge: inArticle && t.clientX <= EDGE,
       hscroll: !!target.closest(HSCROLL_SEL) || !!(tableScroll && tableScroll.scrollWidth > tableScroll.clientWidth),
       bloggerPlat,
-      lrChannels: !!target.closest('.feed-root.lr'), scroller: target.closest(SCROLLER_SEL), kind: null, long: null};
-    if (card) g.long = setTimeout(() => { if (g && !g.axis) { g.kind = 'menu'; suppressClickUntil = performance.now() + 60000; if (navigator.vibrate) navigator.vibrate(10); card.classList.add('press'); setTimeout(() => card.classList.remove('press'), MOTION.slow); openMenu(card, null, {x: g.x, y: g.y}); } }, LONG_MS);
+      lrChannels: !!target.closest('.feed-root.lr'), scroller: target.closest(SCROLLER_SEL), kind: null, long: null, unbind: null};
+    g = state;
+    // 列表刷新会摘除正在按住的卡片节点：按 Touch Events 规范，后续事件仍派发到该离屏节点且不再冒泡到 .app，必须在原 target 监听兜底
+    if (target && target !== $('.app') && typeof target.addEventListener === 'function') {
+      const onDetachedEnd = ev => { if (g === state && !target.isConnected) onTouchEnd(ev); };
+      const onDetachedMove = ev => {
+        if (g !== state || target.isConnected) return;
+        const pt = ev.touches && ev.touches[0];
+        if (!pt) return;
+        if (Math.abs(pt.clientX - state.x0) >= LOCK || Math.abs(pt.clientY - state.y0) >= LOCK) {
+          clearTimeout(state.long);
+          state.long = null;
+          if (state.kind !== 'menu') state.axis = 'y';
+        }
+      };
+      target.addEventListener('touchend', onDetachedEnd, {passive: true});
+      target.addEventListener('touchcancel', onDetachedEnd, {passive: true});
+      target.addEventListener('touchmove', onDetachedMove, {passive: true});
+      state.unbind = () => {
+        target.removeEventListener('touchend', onDetachedEnd);
+        target.removeEventListener('touchcancel', onDetachedEnd);
+        target.removeEventListener('touchmove', onDetachedMove);
+      };
+    }
+    if (card) state.long = setTimeout(() => {
+      if (g !== state || state.axis) return;
+      if (!openMenu(card, null, {x: state.x, y: state.y})) { clearGesture(); return; }
+      state.kind = 'menu';
+      suppressClickUntil = performance.now() + 60000;
+      if (navigator.vibrate) navigator.vibrate(10);
+      card.classList.add('press');
+      setTimeout(() => card.classList.remove('press'), MOTION.slow);
+    }, LONG_MS);
   }
   function onTouchMove(e) {
     if (!g) return;
-    if (g.inArticle && hasActiveTextSelection()) { clearTimeout(g.long); g = null; return; }
+    if (g.inArticle && hasActiveTextSelection()) { clearGesture(); return; }
     const t = e.touches[0]; g.x = t.clientX; g.y = t.clientY;
     const dx = g.x - g.x0, dy = g.y - g.y0;
     if (!g.axis) {
@@ -5939,11 +5992,10 @@
     }
   }
   function onTouchEnd(e) {
-    if (!g) return;
-    clearTimeout(g.long);
-    const s0 = g; g = null;
+    const s0 = clearGesture({capSuppress: false});
+    if (!s0) return;
     const dx = s0.x - s0.x0;
-    if (s0.kind === 'menu') { suppressClickUntil = performance.now() + 250; return; }   // 只吞掉松手时补发的那一下点击
+    if (s0.kind === 'menu') { suppressClickUntil = performance.now() + MENU_SUPPRESS_AFTER_LIFT_MS; return; }   // 只吞掉松手时补发的那一下点击
     if (s0.kind === 'back') {
       const av = $('#articleView');
       const gen = articleGen;
@@ -5969,7 +6021,7 @@
       setTimeout(() => { root.style.transition = ''; }, MOTION.fast + 10);
       if (Math.abs(dx) >= CH_SWIPE) jumpChannel(curCh + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
     } else if (s0.kind === 'blswipe') {
-      if (e.type === 'touchcancel' || currentView() !== 'blogger' || articleOpen || person || plat !== s0.bloggerPlat) return;
+      if (e.type === 'touchcancel' || e.type === 'pointercancel' || currentView() !== 'blogger' || articleOpen || person || plat !== s0.bloggerPlat) return;
       suppressClickUntil = performance.now() + 300;
       if (Math.abs(dx) < CH_SWIPE) return;
       if (plat === 'all') {
@@ -5998,6 +6050,23 @@
     app.addEventListener('contextmenu', e => { if (!e.target.closest('#articleView') && e.target.closest(CARD_SEL) && !e.target.closest('.is-inline-expanded, .quote.is-ref-expanded')) e.preventDefault(); });
     // 列表一滚动就取消长按计时：有的浏览器滚动开始后不再派发 touchmove，手指停住会被误判成长按弹菜单
     app.addEventListener('scroll', () => { if (g && g.long && g.kind !== 'menu') { clearTimeout(g.long); g.long = null; } }, {passive: true, capture: true});
+    // 浏览器若因节点脱离 DOM 跳过 touchend，由全局 pointerup/pointercancel 兜底收口
+    const onGlobalPointerEnd = ev => {
+      if (!g) return;
+      if (ev.pointerType && ev.pointerType !== 'touch') return;
+      if (g.target && g.target.isConnected) return;
+      onTouchEnd(ev);
+    };
+    window.addEventListener('pointerup', onGlobalPointerEnd, {capture: true, passive: true});
+    window.addEventListener('pointercancel', onGlobalPointerEnd, {capture: true, passive: true});
+    // 鼠标/触控笔主动点击菜单或新操作，立即解除残留的长按屏蔽
+    window.addEventListener('pointerdown', ev => {
+      if (ev.pointerType === 'touch') return;
+      if (g && g.kind === 'menu') clearGesture({clearSuppress: true});
+      else if (ev.target && typeof ev.target.closest === 'function' && ev.target.closest('#cardMenu')) suppressClickUntil = 0;
+    }, {capture: true, passive: true});
+    window.addEventListener('blur', () => clearGesture());
+    document.addEventListener('visibilitychange', () => { if (document.hidden) clearGesture(); });
   }
   function scrollTopOf(view) {
     if (view === 'channels') return $('#channelRoot');
@@ -7096,6 +7165,7 @@
         if (e.key === 'Tab') { trapTab(e, $('#actSheet .box')); return; }
       } else if ($('#cardMenu').classList.contains('on')) {
         if (e.key === 'Tab') { trapTab(e, $('#cardMenu .box')); return; }
+        if (e.key === 'Enter' || e.key === ' ') { clearGesture({clearSuppress: true}); suppressClickUntil = 0; }
       } else if (tocState.open && !$('#healthView').open) {
         if (e.key === 'Tab') { trapTab(e, $('#tocPanel')); return; }
         if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
