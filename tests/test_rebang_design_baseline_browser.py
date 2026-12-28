@@ -159,6 +159,11 @@ class DesignBaselineBrowserTests(unittest.TestCase):
         mobile = page.viewport_size['width'] < 960
         page.locator(f'.tabbar [data-view={view}]' if mobile else f'.desk-nav [data-desk-view={view}]').click()
         page.wait_for_selector(f'#view-{view}.on')
+        if view == 'favorites':
+            # 首次进收藏页会异步探测私人收藏接口，有结果后整表重绘一次；等探测落定再测量或断言，避免撞上节点替换
+            page.wait_for_function(
+                "() => { const v = window.RebangFavVault?.getSharedClient?.(); return !v || (v.availability !== 'unknown' && !v.probing); }"
+            )
 
     def _css(self, locator, prop):
         return locator.evaluate('(e, p) => getComputedStyle(e)[p]', prop)
