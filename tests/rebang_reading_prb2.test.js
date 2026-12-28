@@ -197,5 +197,7 @@ test('红队 5：目录跳转图片延迟撑高追平决策 planTocJumpRealign �
   assert.match(tocBlock, /ResizeObserver/);
   assert.match(tocBlock, /\['wheel',\s*'touchstart',\s*'pointerdown'\]/);
   assert.match(tocBlock, /resetArticleToc\(\)\s*\{\s*cancelTocJumpSettle\(\);/);
+  assert.match(tocBlock, /armRecheck\(\)/, '写入 scrollTop 后必须复核，防止合成器残余增量过冲后无守卫拉回');
+  assert.match(tocBlock, /if \(hasScrollEnd && sawScroll\) return;/, '原生支持 scrollend 且已开始滚动时不得被 idleTimer 中途打断');
   assert.match(appJs, /function syncTocForOrigMode\(inOrig\)\s*\{\s*if \(inOrig\)\s*\{\s*cancelTocJumpSettle\(\);/);
 });
