@@ -1,9 +1,29 @@
 {
  "schema": "rebang.search-index/1",
- "publication_id": "155c16d66137d82bd344a26397b2ca7513ec4e1b5587c7f168457dfe159f9647",
+ "publication_id": "65deaf1329bde546e0d92b2327a71abde6b75cdc2044cd052cfdffe08eab5bcb",
  "timezone": "Asia/Shanghai",
- "generated_at": "2026-12-28T23:19:53+08:00",
+ "generated_at": "2026-12-29T00:19:58+08:00",
  "entries": [
+  {
+   "id": "github-trending:thisnick/agent-wechat",
+   "kind": "news",
+   "channel": "tools",
+   "source_id": "github-trending",
+   "source_name": "GitHub Trending",
+   "title": "thisnick/agent-wechat · 适用于桌面端、CLI、API 及 AI Agent 的开源微信客户端替代方案 (OpenClaw) · 开源微信客户端",
+   "summary": "适用于桌面端、CLI、API 及 AI Agent 的开源微信客户端替代方案 (OpenClaw) · 开源微信客户端",
+   "published_at": "2026-12-29T00:17:09+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": null,
+   "display_title": "thisnick/agent-wechat · 适用于桌面端、CLI、API 及 AI Agent 的开源微信客户端替代方案 (OpenClaw) · 开源微信客户端",
+   "display_summary": "适用于桌面端、CLI、API 及 AI Agent 的开源微信客户端替代方案 (OpenClaw) · 开源微信客户端",
+   "translation_title": "thisnick/agent-wechat · 适用于桌面端、CLI、API 及 AI Agent 的开源微信客户端替代方案 (OpenClaw) · 开源微信客户端",
+   "translation_summary": "适用于桌面端、CLI、API 及 AI Agent 的开源微信客户端替代方案 (OpenClaw) · 开源微信客户端",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 140
+  },
   {
    "id": "github-trending:opendatalab/MinerU",
    "kind": "news",
@@ -12,7 +32,7 @@
    "source_name": "GitHub Trending",
    "title": "opendatalab/MinerU · 将 PDF 和 Office 文档等复杂文件转换为适合大语言模型的 Markdown/JSON，助力你的智能体工作流。",
    "summary": "将 PDF 和 Office 文档等复杂文件转换为适合大语言模型的 Markdown/JSON，助力你的智能体工作流。",
-   "published_at": "2026-12-28T23:16:44+08:00",
+   "published_at": "2026-12-29T00:17:09+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -32,7 +52,7 @@
    "source_name": "GitHub Trending",
    "title": "lusor-ai/lusor · 让智能体走向移动端。在云端规模化部署真实的 iPhone 和 Android 设备。",
    "summary": "让智能体走向移动端。在云端规模化部署真实的 iPhone 和 Android 设备。",
-   "published_at": "2026-12-28T23:16:44+08:00",
+   "published_at": "2026-12-29T00:17:09+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -52,7 +72,7 @@
    "source_name": "GitHub Trending",
    "title": "google/or-tools · Google 的运筹学工具：",
    "summary": "Google 的运筹学工具：",
-   "published_at": "2026-12-28T23:16:44+08:00",
+   "published_at": "2026-12-29T00:17:09+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -72,7 +92,7 @@
    "source_name": "GitHub Trending",
    "title": "Thysrael/Horizon · 📡 你的专属 AI 新闻雷达。杂音更少，干货更多。| 用 AI 构建你专属的新闻雷达",
    "summary": "📡 你的专属 AI 新闻雷达。杂音更少，干货更多。| 用 AI 构建你专属的新闻雷达",
-   "published_at": "2026-12-28T23:16:44+08:00",
+   "published_at": "2026-12-29T00:17:09+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -92,7 +112,7 @@
    "source_name": "GitHub Trending",
    "title": "Panniantong/Agent-Reach · 为你的 AI 智能体装上洞察整个互联网的双眼。阅读并搜索 Twitter、Reddit、YouTube、GitHub、Bilibili、小红书——只需一个 CLI，零 API 费用。",
    "summary": "为你的 AI 智能体装上洞察整个互联网的双眼。阅读并搜索 Twitter、Reddit、YouTube、GitHub、Bilibili、小红书——只需一个 CLI，零 API 费用。",
-   "published_at": "2026-12-28T23:16:44+08:00",
+   "published_at": "2026-12-29T00:17:09+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -112,7 +132,7 @@
    "source_name": "GitHub Trending",
    "title": "NVIDIA/warp · 用于 GPU 加速仿真、机器人技术与机器学习的 Python 框架。",
    "summary": "用于 GPU 加速仿真、机器人技术与机器学习的 Python 框架。",
-   "published_at": "2026-12-28T23:16:44+08:00",
+   "published_at": "2026-12-29T00:17:09+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -132,7 +152,7 @@
    "source_name": "GitHub Trending",
    "title": "BitterSecurity/Decepticon · 红队自主黑客代理",
    "summary": "红队自主黑客代理",
-   "published_at": "2026-12-28T23:16:44+08:00",
+   "published_at": "2026-12-29T00:17:09+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -152,7 +172,7 @@
    "source_name": "GitHub Trending",
    "title": "0x0funky/agent-sprite-forge · 能将一条指令转化为 2D 游戏素材的智能体技能：角色、招式、地图，如今甚至能直接生成可在浏览器中游玩的完整游戏。",
    "summary": "能将一条指令转化为 2D 游戏素材的智能体技能：角色、招式、地图，如今甚至能直接生成可在浏览器中游玩的完整游戏。",
-   "published_at": "2026-12-28T23:16:44+08:00",
+   "published_at": "2026-12-29T00:17:09+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -163,6 +183,96 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 151
+  },
+  {
+   "id": "dw-zh:80309013",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "dw-zh",
+   "source_name": "德国之声中文",
+   "title": "当今世界还有5个共产党领导的国家",
+   "summary": "周一（12月28日），美国对古巴的军事设施发动空袭。两国的社会制度和意识形态完全对立，那么，当今世界上还有哪些国家至少在表面上信奉马列主义、实施一党统治？",
+   "published_at": "2026-12-28T23:54:00+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://static.dw.com/image/80308656_605.jpg"
+   },
+   "display_title": "当今世界还有5个共产党领导的国家",
+   "display_summary": "周一（12月28日），美国对古巴的军事设施发动空袭。两国的社会制度和意识形态完全对立，那么，当今世界上还有哪些国家至少在表面上信奉马列主义、实施一党统治？",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 1940
+  },
+  {
+   "id": "weibo-1778375693:Ry5zmCZNn",
+   "kind": "post",
+   "channel": null,
+   "source_id": "weibo-1778375693",
+   "source_name": "肥威",
+   "title": "",
+   "summary": "恭喜 @10percent_斌Br 1名用户获得【中兴路由器】。微博官方唯一抽奖工具 @微博抽奖平台 对本次抽奖进行监督，结果公正有效。公示链接： 网页链接",
+   "published_at": "2026-12-28T23:40:04+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "media/weibo/fcb428d8384728db.webp",
+    "width": 42,
+    "height": 42
+   },
+   "display_title": "恭喜 @10percent_斌Br 1名用户获得【中兴路由器】。微博官方唯一抽奖工具 @微博抽奖平台 对本次抽奖进行监督，结果公正有效。公示链接： 网页链接",
+   "display_summary": "恭喜 @10percent_斌Br 1名用户获得【中兴路由器】。微博官方唯一抽奖工具 @微博抽奖平台 对本次抽奖进行监督，结果公正有效。公示链接： 网页链接",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 73
+  },
+  {
+   "id": "dw-zh:80308875",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "dw-zh",
+   "source_name": "德国之声中文",
+   "title": "古巴宣布与美国断交 德国政府对美军事打击合法性提出疑问",
+   "summary": "美国对哈瓦那一处军事设施发动袭击后，古巴宣布，与美国切断外交关系。德国政府呼吁避免军事激化。",
+   "published_at": "2026-12-28T23:28:00+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://static.dw.com/image/80308726_605.jpg"
+   },
+   "display_title": "古巴宣布与美国断交 德国政府对美军事打击合法性提出疑问",
+   "display_summary": "美国对哈瓦那一处军事设施发动袭击后，古巴宣布，与美国切断外交关系。德国政府呼吁避免军事激化。",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 1517
+  },
+  {
+   "id": "dw-zh:80308050",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "dw-zh",
+   "source_name": "德国之声中文",
+   "title": "德语媒体：光靠关税挡不住中国竞争",
+   "summary": "德国工业联合会驻华代表在《商报》撰文指出，欧洲不能仅靠贸易保护应对中国的竞争。《焦点》杂志分析称，中国车企利润大幅下滑，反而可能加剧德国车企面临的竞争压力。",
+   "published_at": "2026-12-28T23:22:00+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://static.dw.com/image/72656408_605.jpg"
+   },
+   "display_title": "德语媒体：光靠关税挡不住中国竞争",
+   "display_summary": "德国工业联合会驻华代表在《商报》撰文指出，欧洲不能仅靠贸易保护应对中国的竞争。《焦点》杂志分析称，中国车企利润大幅下滑，反而可能加剧德国车企面临的竞争压力。",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 1132
   },
   {
    "id": "jike-EE4FDFBB-C185-4D30-BB81-A0E90E814C26:https://m.okjike.com/originalPosts/6b327b466c8397fe98a7ac1e",
@@ -183,6 +293,28 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 15
+  },
+  {
+   "id": "blog-latent-space:urn:latent-space:post:post_2eef7528-527b-4c65-893f-50a51194ec7c",
+   "kind": "post",
+   "channel": null,
+   "source_id": "blog-latent-space",
+   "source_name": "Latent Space",
+   "title": "2026年的AI媒体：AI娱乐与互动世界的崛起",
+   "summary": "2026年，AI生成的歌曲风靡网络，AI微短剧登顶收视榜首，视频模型更能够实时生成供人探索的世界。",
+   "published_at": "2026-12-28T23:00:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://beehiiv-images-production.s3.amazonaws.com/uploads/asset/file/6bf1c04c-84a7-46e5-b024-ebbe787e738e/AI_media_feature_image.png?t=1798036267"
+   },
+   "display_title": "2026年的AI媒体：AI娱乐与互动世界的崛起",
+   "display_summary": "2026年，AI生成的歌曲风靡网络，AI微短剧登顶收视榜首，视频模型更能够实时生成供人探索的世界。",
+   "translation_title": "2026年的AI媒体：AI娱乐与互动世界的崛起",
+   "translation_summary": "2026年，AI生成的歌曲风靡网络，AI微短剧登顶收视榜首，视频模型更能够实时生成供人探索的世界。",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 72
   },
   {
    "id": "OneMillion_AI:6990",
@@ -293,50 +425,6 @@
    "word_count": 1105
   },
   {
-   "id": "dw-zh:80300660",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "dw-zh",
-   "source_name": "德国之声中文",
-   "title": "前十个月台湾对美出口超过中国，美对台逆差突破1980亿美元",
-   "summary": "根据美国人口普查局（U.S. Census Bureau）官方网页公布的贸易数据，今年前十个月，美国从台湾进口的货物商品总额已经超过2480亿美元，同期从中国进口的货物商品总额超过2470亿美元。台湾对美贸易顺差已累计超过1980亿美元。",
-   "published_at": "2026-12-28T22:22:00+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://static.dw.com/image/65802874_605.jpg"
-   },
-   "display_title": "前十个月台湾对美出口超过中国，美对台逆差突破1980亿美元",
-   "display_summary": "根据美国人口普查局（U.S. Census Bureau）官方网页公布的贸易数据，今年前十个月，美国从台湾进口的货物商品总额已经超过2480亿美元，同期从中国进口的货物商品总额超过2470亿美元。台湾对美贸易顺差已累计超过1980亿美元。",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1051
-  },
-  {
-   "id": "dw-zh:80300566",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "dw-zh",
-   "source_name": "德国之声中文",
-   "title": "中国11月工业利润增速骤降：电子业利润翻倍，汽车业下滑28.5%",
-   "summary": "中国11月工业企业利润增速降至4.9%，远低于10月的20.1%。人工智能热潮推动电子制造业利润翻倍，汽车、家具等行业利润却大幅下滑，凸显中国经济复苏的不平衡。",
-   "published_at": "2026-12-28T22:22:00+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://static.dw.com/image/80196983_605.jpg"
-   },
-   "display_title": "中国11月工业利润增速骤降：电子业利润翻倍，汽车业下滑28.5%",
-   "display_summary": "中国11月工业企业利润增速降至4.9%，远低于10月的20.1%。人工智能热潮推动电子制造业利润翻倍，汽车、家具等行业利润却大幅下滑，凸显中国经济复苏的不平衡。",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1366
-  },
-  {
    "id": "xhqcankao:34009",
    "kind": "post",
    "channel": null,
@@ -377,6 +465,28 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 67
+  },
+  {
+   "id": "cna-world:https://www.channelnewsasia.com/commentary/us-cuba-strike-attack-cold-war-snap-insight-6739816",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "cna-world",
+   "source_name": "CNA International",
+   "title": "即时洞见：从委内瑞拉到古巴，2026年以美军导弹开局，亦以美军导弹收场",
+   "summary": "拉惹勒南国际研究院的Kevin Chen表示，美国对又一个主权国家的空袭据称是一次有限行动，但其影响却令人担忧得多。",
+   "published_at": "2026-12-28T22:05:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://dam.mediacorp.sg/image/upload/s--PXppqQen--/fl_relative,g_south_east,l_mediacorp:cna:watermark:2024-04:reuters_1,w_0.1/f_auto,q_auto/c_fill,g_auto,h_468,w_830/v1/one-cms/core/2026-12-28T114135Z_1_LYNXMPEMBR0QM_RTROPTP_3_CUBAN-CRISIS.JPG?itok=Jua07Hr1"
+   },
+   "display_title": "即时洞见：从委内瑞拉到古巴，2026年以美军导弹开局，亦以美军导弹收场",
+   "display_summary": "拉惹勒南国际研究院的Kevin Chen表示，美国对又一个主权国家的空袭据称是一次有限行动，但其影响却令人担忧得多。",
+   "translation_title": "即时洞见：从委内瑞拉到古巴，2026年以美军导弹开局，亦以美军导弹收场",
+   "translation_summary": "拉惹勒南国际研究院的Kevin Chen表示，美国对又一个主权国家的空袭据称是一次有限行动，但其影响却令人担忧得多。",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 1442
   },
   {
    "id": "weibo-1778375693:Ry4WMhBsJ",
@@ -441,6 +551,28 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 286
+  },
+  {
+   "id": "cna-world:https://www.channelnewsasia.com/asia/cuba-us-strikes-airspace-bans-safety-concerns-6739671",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "cna-world",
+   "source_name": "CNA International",
+   "title": "美军空袭及空域禁令出台后，古巴上空航线清空",
+   "summary": "在美军袭击哈瓦那后，欧美多家航空公司已取消飞往古巴的航班，或表示将绕飞其领空。",
+   "published_at": "2026-12-28T21:48:37+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://dam.mediacorp.sg/image/upload/s--QrK3v6Ue--/fl_relative,g_south_east,l_mediacorp:cna:watermark:2024-04:reuters_1,w_0.1/f_auto,q_auto/c_fill,g_auto,h_468,w_830/v1/one-cms/core/2026-12-28T114434Z_1_LYNXMPEMBR0QE_RTROPTP_3_CUBA-CRISIS-USA.JPG?itok=ntKhOkmQ"
+   },
+   "display_title": "美军空袭及空域禁令出台后，古巴上空航线清空",
+   "display_summary": "在美军袭击哈瓦那后，欧美多家航空公司已取消飞往古巴的航班，或表示将绕飞其领空。",
+   "translation_title": "美军空袭及空域禁令出台后，古巴上空航线清空",
+   "translation_summary": "在美军袭击哈瓦那后，欧美多家航空公司已取消飞往古巴的航班，或表示将绕飞其领空。",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 801
   },
   {
    "id": "wallstreetcn:https://wallstreetcn.com/articles/3789060",
@@ -533,6 +665,28 @@
    "word_count": 53
   },
   {
+   "id": "dw-world:80306447",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "dw-world",
+   "source_name": "DW World",
+   "title": "为何韩国学生又对一位领导人失去了信任",
+   "summary": "经济困境与对司法独立的担忧，正在引发针对李在明总统的学生抗议浪潮。这些示威游行是否预示着他的领导力正面临更广泛的信任危机？",
+   "published_at": "2026-12-28T21:34:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://static.dw.com/image/80304529_605.jpg"
+   },
+   "display_title": "为何韩国学生又对一位领导人失去了信任",
+   "display_summary": "经济困境与对司法独立的担忧，正在引发针对李在明总统的学生抗议浪潮。这些示威游行是否预示着他的领导力正面临更广泛的信任危机？",
+   "translation_title": "为何韩国学生又对一位领导人失去了信任",
+   "translation_summary": "经济困境与对司法独立的担忧，正在引发针对李在明总统的学生抗议浪潮。这些示威游行是否预示着他的领导力正面临更广泛的信任危机？",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 1731
+  },
+  {
    "id": "wallstreetcn:https://wallstreetcn.com/articles/3789061",
    "kind": "news",
    "channel": "finance",
@@ -623,24 +777,46 @@
    "word_count": 110
   },
   {
+   "id": "notebookcheck-reviews:https://www.notebookcheck.net/Camera-stress-test-in-Antarctica-featuring-the-Vivo-X500-Pro-Max-and-support-from-the-DJI-Osmo-360-II.1489480.0.html",
+   "kind": "news",
+   "channel": "digital",
+   "source_id": "notebookcheck-reviews",
+   "source_name": "Notebookcheck Reviews",
+   "title": "vivo X500 Pro Max南极相机极限测试：DJI Osmo 360 II协助助阵",
+   "summary": "多年来，我大多是在气候较温暖的地方或离家较近之处使用vivo出色的蔡司影像旗舰。2026年11月的南极之行为我提供了绝佳的机会，能够在寒冷潮湿的环境中测试最新的vivo X500 Pro Max，看看它在主要……时是否真能替代专业相机。",
+   "published_at": "2026-12-28T21:17:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://www.notebookcheck.net/fileadmin/_processed_/webp/Notebooks/Vivo/X500_Pro_Max/Kamera-Haertetest-in-der-Antarktis-Trouble-im-Vivo-X500-Pro-Max-Paradies-mit-DJI-Osmo-360-II-Vogelperspektive-jpeg-q82-w672-h.webp"
+   },
+   "display_title": "vivo X500 Pro Max南极相机极限测试：DJI Osmo 360 II协助助阵",
+   "display_summary": "多年来，我大多是在气候较温暖的地方或离家较近之处使用vivo出色的蔡司影像旗舰。2026年11月的南极之行为我提供了绝佳的机会，能够在寒冷潮湿的环境中测试最新的vivo X500 Pro Max，看看它在主要……时是否真能替代专业相机。",
+   "translation_title": "vivo X500 Pro Max南极相机极限测试：DJI Osmo 360 II协助助阵",
+   "translation_summary": "多年来，我大多是在气候较温暖的地方或离家较近之处使用vivo出色的蔡司影像旗舰。2026年11月的南极之行为我提供了绝佳的机会，能够在寒冷潮湿的环境中测试最新的vivo X500 Pro Max，看看它在主要……时是否真能替代专业相机。",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 13209
+  },
+  {
    "id": "tnews365:35915",
    "kind": "post",
    "channel": null,
    "source_id": "tnews365",
    "source_name": "竹新社",
    "title": "古巴国家主席迪亚斯-卡内尔称，美国当天对古巴的袭击规模有限，造成一人受伤。",
-   "summary": "美国政府使用的借口完全是诽谤和虚假的，古巴没有采购或研制用于攻击美国领土的进攻性武器。 他还表示，古巴政府将避免为军事升级提供借口，古巴已警告美国，将依据国际法行使自卫权，有力回击任何侵略。古巴武装力量处于全面战备状态，随时准备击退任何侵略。 在迈阿密，古巴裔居民在小哈瓦那社区聚集庆祝。唯一出生于古巴的美国众议员卡洛斯·希门尼斯公开表示支持美国的空袭行动。 中国、俄罗斯、巴西、法国、墨西哥、伊朗等国谴责美国袭击行为。 （路透社，新华社）",
+   "summary": "美国政府使用的借口完全是诽谤和虚假的，古巴没有采购或研制用于攻击美国领土的进攻性武器。 他还表示，古巴政府将避免为军事升级提供借口，古巴已警告美国，将依据国际法行使自卫权，有力回击任何侵略。古巴武装力量处于全面战备状态，随时准备击退任何侵略。 在迈阿密，古巴裔居民在小哈瓦那社区聚集庆祝。国会中唯一出生于古巴的美国众议员卡洛斯·希门尼斯公开表示支持美国的空袭行动。 中国、俄罗斯、巴西、法国、墨西哥、伊朗等国谴责美国袭击行为。 （路透社，新华社）",
    "published_at": "2026-12-28T21:14:39+08:00",
    "lang": "zh",
    "translated": false,
    "image": null,
    "display_title": "古巴国家主席迪亚斯-卡内尔称，美国当天对古巴的袭击规模有限，造成一人受伤。",
-   "display_summary": "美国政府使用的借口完全是诽谤和虚假的，古巴没有采购或研制用于攻击美国领土的进攻性武器。 他还表示，古巴政府将避免为军事升级提供借口，古巴已警告美国，将依据国际法行使自卫权，有力回击任何侵略。古巴武装力量处于全面战备状态，随时准备击退任何侵略。 在迈阿密，古巴裔居民在小哈瓦那社区聚集庆祝。唯一出生于古巴的美国众议员卡洛斯·希门尼斯公开表示支持美国的空袭行动。 中国、俄罗斯、巴西、法国、墨西哥、伊朗等国谴责美国袭击行为。 （路透社，新华社）",
+   "display_summary": "美国政府使用的借口完全是诽谤和虚假的，古巴没有采购或研制用于攻击美国领土的进攻性武器。 他还表示，古巴政府将避免为军事升级提供借口，古巴已警告美国，将依据国际法行使自卫权，有力回击任何侵略。古巴武装力量处于全面战备状态，随时准备击退任何侵略。 在迈阿密，古巴裔居民在小哈瓦那社区聚集庆祝。国会中唯一出生于古巴的美国众议员卡洛斯·希门尼斯公开表示支持美国的空袭行动。 中国、俄罗斯、巴西、法国、墨西哥、伊朗等国谴责美国袭击行为。 （路透社，新华社）",
    "translation_title": "",
    "translation_summary": "",
    "original_title": "",
    "original_summary": "",
-   "word_count": 290
+   "word_count": 293
   },
   {
    "id": "wallstreetcn:https://wallstreetcn.com/articles/3789058",
@@ -661,28 +837,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 1567
-  },
-  {
-   "id": "dw-zh:80306863",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "dw-zh",
-   "source_name": "德国之声中文",
-   "title": "中国收紧微型喷气发动机出口 乌克兰称比俄罗斯更受冲击",
-   "summary": "中国加强微型喷气发动机出口管制正对俄乌战场产生影响。据英国《金融时报》报道，乌克兰国防制造商和官员表示，新限制令乌方更难获得制造攻击型及拦截型无人机所需的发动机，而俄罗斯似乎仍能大量采购。",
-   "published_at": "2026-12-28T21:05:00+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://static.dw.com/image/79804256_605.jpg"
-   },
-   "display_title": "中国收紧微型喷气发动机出口 乌克兰称比俄罗斯更受冲击",
-   "display_summary": "中国加强微型喷气发动机出口管制正对俄乌战场产生影响。据英国《金融时报》报道，乌克兰国防制造商和官员表示，新限制令乌方更难获得制造攻击型及拦截型无人机所需的发动机，而俄罗斯似乎仍能大量采购。",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1643
   },
   {
    "id": "weibo-1560906700:Ry4yjgrK8",
@@ -723,28 +877,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 1439
-  },
-  {
-   "id": "dw-zh:80306771",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "dw-zh",
-   "source_name": "德国之声中文",
-   "title": "华为新人为何入职三个月后自杀",
-   "summary": "香港中文大学深圳分院毕业生许艺馨入职华为仅3个月后坠楼身亡，事件引发社会对尤其是大厂的“狼性文化”的广泛关注，网络上一些相关文字被屏蔽。",
-   "published_at": "2026-12-28T20:44:00+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://static.dw.com/image/51702284_605.jpg"
-   },
-   "display_title": "华为新人为何入职三个月后自杀",
-   "display_summary": "香港中文大学深圳分院毕业生许艺馨入职华为仅3个月后坠楼身亡，事件引发社会对尤其是大厂的“狼性文化”的广泛关注，网络上一些相关文字被屏蔽。",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 812
   },
   {
    "id": "weibo-1778375693:Ry4lr93Ks",
@@ -2472,6 +2604,28 @@
    "word_count": 1634
   },
   {
+   "id": "npr-world:https://www.npr.org/2026/12/28/nx-s1-6085695/poll-americans-support-for-u-s-involvement-in-china-taiwan-conflict-has-dropped",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "npr-world",
+   "source_name": "NPR World",
+   "title": "厌倦战争的美国人保卫台湾抵御中国可能袭击的意愿正在下降",
+   "summary": "在战事频仍的背景下，数据显示美国人今年对直接介入中国可能对台动武的支持率有所下降。尽管整体支持率依然较高，但专家指出公众已出现冲突疲劳。",
+   "published_at": "2026-12-28T17:49:18+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://npr-production-npr.s3.us-east-1.amazonaws.com/brightspot/84/d1/fe401bb749bd872973d321837246/reservist-military-drills-2.png"
+   },
+   "display_title": "厌倦战争的美国人保卫台湾抵御中国可能袭击的意愿正在下降",
+   "display_summary": "在战事频仍的背景下，数据显示美国人今年对直接介入中国可能对台动武的支持率有所下降。尽管整体支持率依然较高，但专家指出公众已出现冲突疲劳。",
+   "translation_title": "厌倦战争的美国人保卫台湾抵御中国可能袭击的意愿正在下降",
+   "translation_summary": "在战事频仍的背景下，数据显示美国人今年对直接介入中国可能对台动武的支持率有所下降。尽管整体支持率依然较高，但专家指出公众已出现冲突疲劳。",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 2161
+  },
+  {
    "id": "x-Pluvio9yte:2137484980075008363",
    "kind": "post",
    "channel": null,
@@ -3502,28 +3656,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 86
-  },
-  {
-   "id": "npr-world:https://www.npr.org/2026/12/28/nx-s1-6093249/trump-cuba-us-strike",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "npr-world",
-   "source_name": "NPR World",
-   "title": "特朗普称美军对古巴发动“精准打击”，古巴斥责此次袭击“毫无道理”",
-   "summary": "特朗普称美军打击哈瓦那军事设施是为了“消灭其攻击性无人机与导弹项目”。古巴国家主席表示古方力求避免军事升级，但誓言将坚决卫国。",
-   "published_at": "2026-12-28T16:20:42+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://npr-production-npr.s3.us-east-1.amazonaws.com/brightspot/6d/2e/72f2a9d8498f92b2362e1820f213/gettyimages-2307596094-1.jpg"
-   },
-   "display_title": "特朗普称美军对古巴发动“精准打击”，古巴斥责此次袭击“毫无道理”",
-   "display_summary": "特朗普称美军打击哈瓦那军事设施是为了“消灭其攻击性无人机与导弹项目”。古巴国家主席表示古方力求避免军事升级，但誓言将坚决卫国。",
-   "translation_title": "特朗普称美军对古巴发动“精准打击”，古巴斥责此次袭击“毫无道理”",
-   "translation_summary": "特朗普称美军打击哈瓦那军事设施是为了“消灭其攻击性无人机与导弹项目”。古巴国家主席表示古方力求避免军事升级，但誓言将坚决卫国。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 987
   },
   {
    "id": "x-MaxForAI:2137463532879008202",
@@ -5069,30 +5201,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 709
-  },
-  {
-   "id": "weibo-1778375693:Ry1SgkWyj",
-   "kind": "post",
-   "channel": null,
-   "source_id": "weibo-1778375693",
-   "source_name": "肥威",
-   "title": "",
-   "summary": "魅族这是啥东西？[哆啦A梦害怕]",
-   "published_at": "2026-12-28T14:15:38+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/weibo/155e1ebed0dbe8aa.webp",
-    "width": 1080,
-    "height": 1440
-   },
-   "display_title": "魅族这是啥东西？[哆啦A梦害怕]",
-   "display_summary": "魅族这是啥东西？[哆啦A梦害怕]",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 16
   },
   {
    "id": "x-miles_mazy:2137431854127239479",
@@ -10128,28 +10236,6 @@
    "word_count": 88
   },
   {
-   "id": "cna-world:https://www.channelnewsasia.com/world/israel-central-bank-chief-step-down-6738501",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "cna-world",
-   "source_name": "CNA International",
-   "title": "以色列央行行长将离任，警告经济面临挑战",
-   "summary": "以色列央行行长阿米尔·亚隆警告面临结构性挑战，并在战费开支高企的背景下，敦促扩大兵役征召、维护贸易关系并调整预算。",
-   "published_at": "2026-12-28T01:57:00+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://dam.mediacorp.sg/image/upload/s--WVPJqrzj--/c_crop,h_562,w_1000,x_0,y_39/fl_relative,g_south_east,l_one-cms:core:watermark:ap_data-1,w_0.1/f_auto,q_auto/c_fill,g_auto,h_468,w_830/v1/one-cms/core/israel_politics_34868.jpg?itok=OUce_-GV"
-   },
-   "display_title": "以色列央行行长将离任，警告经济面临挑战",
-   "display_summary": "以色列央行行长阿米尔·亚隆警告面临结构性挑战，并在战费开支高企的背景下，敦促扩大兵役征召、维护贸易关系并调整预算。",
-   "translation_title": "以色列央行行长将离任，警告经济面临挑战",
-   "translation_summary": "以色列央行行长阿米尔·亚隆警告面临结构性挑战，并在战费开支高企的背景下，敦促扩大兵役征召、维护贸易关系并调整预算。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 819
-  },
-  {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cw5yy4l24873o#1",
    "kind": "news",
    "channel": "current",
@@ -10805,6 +10891,28 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 0
+  },
+  {
+   "id": "ieee-spectrum:https://spectrum.ieee.org/jetzero-blended-wing-body",
+   "kind": "news",
+   "channel": "tech-ai",
+   "source_id": "ieee-spectrum",
+   "source_name": "IEEE Spectrum",
+   "title": "飞翼喷气机加速迈向2027年首飞",
+   "summary": "在加利福尼亚州莫哈韦沙漠的一个机库内，一架外形酷似蝠鲼的全尺寸验证机正逐渐成型。总部位于加州长滩的初创公司JetZero表示，这种飞翼布局可将客机油耗降低多达一半。该公司的目标是在……底前让这架名为Jet1的验证机升空首飞。",
+   "published_at": "2026-12-27T23:00:02+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://spectrum.ieee.org/media-library/a-silver-metallic-aircraft-shaped-like-a-manta-ray-with-engines-mounted-on-its-tail-flies-above-a-body-of-water.jpg?id=68900116&width=980"
+   },
+   "display_title": "飞翼喷气机加速迈向2027年首飞",
+   "display_summary": "在加利福尼亚州莫哈韦沙漠的一个机库内，一架外形酷似蝠鲼的全尺寸验证机正逐渐成型。总部位于加州长滩的初创公司JetZero表示，这种飞翼布局可将客机油耗降低多达一半。该公司的目标是在……底前让这架名为Jet1的验证机升空首飞。",
+   "translation_title": "飞翼喷气机加速迈向2027年首飞",
+   "translation_summary": "在加利福尼亚州莫哈韦沙漠的一个机库内，一架外形酷似蝠鲼的全尺寸验证机正逐渐成型。总部位于加州长滩的初创公司JetZero表示，这种飞翼布局可将客机油耗降低多达一半。该公司的目标是在……底前让这架名为Jet1的验证机升空首飞。",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 3061
   },
   {
    "id": "npr-world:https://www.npr.org/2026/12/27/g-s1-161208/israel-kills-hezbollah-military-chief-in-major-attack-in-lebanon",
@@ -27960,28 +28068,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 25
-  },
-  {
-   "id": "the-conversation-global:tag:theconversation.com,2011:article/299109",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "the-conversation-global",
-   "source_name": "The Conversation Global",
-   "title": "恐龙：2026 年度精选研究",
-   "summary": "我们正处于古生物学的黄金时代。",
-   "published_at": "2026-12-23T20:25:47+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://images.theconversation.com/files/779017/original/file-20261216-62-mostbx.jpg?ixlib=rb-4.1.1&rect=0%2C26%2C1414%2C942&q=45&auto=format&w=1050&h=700&fit=crop"
-   },
-   "display_title": "恐龙：2026 年度精选研究",
-   "display_summary": "我们正处于古生物学的黄金时代。",
-   "translation_title": "恐龙：2026 年度精选研究",
-   "translation_summary": "我们正处于古生物学的黄金时代。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 2157
   },
   {
    "id": "wechat-晚点LatePost:c6611d7dde254865",
@@ -53163,46 +53249,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 0
-  },
-  {
-   "id": "xhqcankao:33732",
-   "kind": "post",
-   "channel": null,
-   "source_id": "xhqcankao",
-   "source_name": "风向旗参考快讯",
-   "title": "中国歼-35战斗机将加入《战争雷霆》Spectre 35更新",
-   "summary": "中国歼-35战斗机将加入游戏《战争雷霆》。这款第五代多用途战斗机具备隐身设计，配备有源相控阵雷达、头盔显示瞄准系统及先进防御套件。该机型武器可挂载于内置弹舱或外挂点，支持携带PL-12A中距空空导弹、PL-10红外制导导弹以及KD-88空地导弹、GB3激光制导炸弹等多种精确制导武器。该机设计未集成内置航炮。开发商提示，载具规格在加入游戏前可能存在调整。 —— War Thunder",
-   "published_at": "2026-12-14T23:48:30+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "中国歼-35战斗机将加入《战争雷霆》Spectre 35更新",
-   "display_summary": "中国歼-35战斗机将加入游戏《战争雷霆》。这款第五代多用途战斗机具备隐身设计，配备有源相控阵雷达、头盔显示瞄准系统及先进防御套件。该机型武器可挂载于内置弹舱或外挂点，支持携带PL-12A中距空空导弹、PL-10红外制导导弹以及KD-88空地导弹、GB3激光制导炸弹等多种精确制导武器。该机设计未集成内置航炮。开发商提示，载具规格在加入游戏前可能存在调整。 —— War Thunder",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 218
-  },
-  {
-   "id": "zaihuapd:45768",
-   "kind": "post",
-   "channel": null,
-   "source_id": "zaihuapd",
-   "source_name": "在花科技圈",
-   "title": "HackiOS 团队称苹果无意对该项目采取法律行动",
-   "summary": "12 月 14 日，HackiOS 团队称，据团队成员联系苹果北京法务部门后获得的信息，苹果已知晓 HackiOS 和 uniXNU 等项目，无意对 HackiOS 团队的活动采取法律行动。 团队称，HackiOS 将于 12 月 31 日在中国正式亮相，届时团队将介绍项目进展和后续开发计划。 HackiOS 🌸 科技圈· 茶馆 · 投稿",
-   "published_at": "2026-12-14T23:36:33+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "HackiOS 团队称苹果无意对该项目采取法律行动",
-   "display_summary": "12 月 14 日，HackiOS 团队称，据团队成员联系苹果北京法务部门后获得的信息，苹果已知晓 HackiOS 和 uniXNU 等项目，无意对 HackiOS 团队的活动采取法律行动。 团队称，HackiOS 将于 12 月 31 日在中国正式亮相，届时团队将介绍项目进展和后续开发计划。 HackiOS 🌸 科技圈· 茶馆 · 投稿",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 172
   },
   {
    "id": "blog-interconnects:https://www.interconnects.ai/p/latest-open-artifacts-26-new-deepseek",

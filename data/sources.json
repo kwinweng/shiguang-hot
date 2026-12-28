@@ -32586,10 +32586,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 121,
+      "seven_day_count": 95,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 16,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -36378,7 +36378,7 @@
       "seven_day_count": 18,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 6,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/tnews365"
     },
@@ -49188,10 +49188,10 @@
         }
       ],
       "name": "每日消费电子观察",
-      "seven_day_count": 50,
+      "seven_day_count": 35,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 3,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/CE_Observe"
     },
@@ -52545,10 +52545,10 @@
         }
       ],
       "name": "Time经济观察",
-      "seven_day_count": 18,
+      "seven_day_count": 16,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 4,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/TimeHorizonX"
     },
@@ -57358,10 +57358,10 @@
         }
       ],
       "name": "看新闻 学英语 双语新闻",
-      "seven_day_count": 23,
+      "seven_day_count": 18,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 6,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/shuangyunews_rss"
     },
@@ -83771,10 +83771,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 136,
+      "seven_day_count": 114,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 19,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -87304,10 +87304,10 @@
         }
       ],
       "name": "Newlearnerの自留地",
-      "seven_day_count": 5,
+      "seven_day_count": 4,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 3,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/NewlearnerChannel"
     },
@@ -90405,10 +90405,10 @@
         }
       ],
       "name": "严选君综合福利社",
-      "seven_day_count": 22,
+      "seven_day_count": 20,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 3,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/yxzbp"
     },
@@ -111682,17 +111682,33 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 153,
+      "seven_day_count": 120,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 21,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
     {
       "id": "reorx_share",
-      "last_update": "2026-12-28T21:18:56+08:00",
+      "last_update": "2026-12-28T23:24:32+08:00",
       "messages": [
+        {
+          "category": "数码",
+          "day": "2026-12-28",
+          "hot": false,
+          "hour": "2026-12-28 23:00",
+          "id": "8e504f0eccfa1243127a",
+          "image": "",
+          "link": "https://t.me/reorx_share/7365",
+          "source": "reorx_share",
+          "source_name": "Reorx’s Forge",
+          "summary": "最近沉迷弹小朋友玩的口袋玩具琴，做了个很有趣的事情，把琴拍了个照，发给 Vibench 让它到网上找 Tifa's Theme 和 Melodies of Life 的谱子然后翻译成15键的版本。产出的 Artifact 是一个可以直接交互和播放的页面，甚至保留了玩具琴原始的样子，挺可爱的。于是继续提需求，打算做成一个可以帮我学新曲子的 PWA，放到手机上用。 整个过程中最难的事情反而是要求 Agent 帮我搜索曲谱。Sonnet 和 Astra 都拒绝了，因为他们认为这涉及版权保护。于是我给 Coordinator…",
+          "text": "最近沉迷弹小朋友玩的口袋玩具琴，做了个很有趣的事情，把琴拍了个照，发给 Vibench 让它到网上找 Tifa's Theme 和 Melodies of Life 的谱子然后翻译成15键的版本。产出的 Artifact 是一个可以直接交互和播放的页面，甚至保留了玩具琴原始的样子，挺可爱的。于是继续提需求，打算做成一个可以帮我学新曲子的 PWA，放到手机上用。 整个过程中最难的事情反而是要求 Agent 帮我搜索曲谱。Sonnet 和 Astra 都拒绝了，因为他们认为这涉及版权保护。于是我给 Coordinator…",
+          "time": "2026-12-28T23:24:32+08:00",
+          "title": "最近沉迷弹小朋友玩的口袋玩具琴，做了个很有趣的事情，把琴拍了个照，发给 Vibench 让它到网上找 Tifa's Theme 和 Melodies of Life 的谱子…",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-28",
@@ -115023,10 +115039,10 @@
         }
       ],
       "name": "Reorx’s Forge",
-      "seven_day_count": 28,
+      "seven_day_count": 24,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 4,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/reorx_share"
     },
@@ -115279,7 +115295,7 @@
       "seven_day_count": 1,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/dps_build"
     }
