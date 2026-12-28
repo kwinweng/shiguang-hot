@@ -1,6 +1,62 @@
 {
   "messages": [
     {
+      "category": "软件与 App",
+      "day": "2026-12-28",
+      "id": "trial-c08ff230a036a408df0b",
+      "image": "",
+      "link": "https://www.appinn.com/epic-monument-valley-3-free/",
+      "section": "play",
+      "source": "appinn",
+      "source_name": "小众软件",
+      "summary": "Epic 限时免费送出《纪念碑谷 3》Windows 电脑版，支持简体中文，包含《生命花园》扩展篇章，领取截止北京时间 12 月 29 日 0 点。",
+      "text": "Epic 限时免费送出《纪念碑谷 3》Windows 电脑版，支持简体中文，包含《生命花园》扩展篇章，领取截止北京时间 12 月 29 日 0 点。",
+      "time": "2026-12-28T02:56:18+00:00",
+      "title": "赛博领鸡蛋：Epic 免费送《纪念碑谷 3》，仅限 24 小时"
+    },
+    {
+      "category": "苹果数码",
+      "day": "2026-12-28",
+      "id": "trial-889ee999466dd09be836",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2025/11/Mac-mini-FI.jpg?quality=82&strip=all&w=1600",
+      "link": "https://9to5mac.com/2026/12/27/should-apple-consider-making-an-even-cheaper-mac-desktop-mac-neo/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "When Apple introduced the redesigned M4 Mac mini in late 2024, it came in at a stellar pricetag: $499 for education, and $599 for everyone else. That was with 16GB of unified memory, and 256GB of storage. It was an incredible deal for any Apple computer. Now, because of the memory crisis, the M6 Mac mini starts at $899 for the same amount of storage and memory. It’s unfortunately no longer a great value. Could Apple fix that? more…",
+      "text": "When Apple introduced the redesigned M4 Mac mini in late 2024, it came in at a stellar pricetag: $499 for education, and $599 for everyone else. That was with 16GB of unified memory, and 256GB of storage. It was an incredible deal for any Apple computer. Now, because of the memory crisis, the M6 Mac mini starts at $899 for the same amount of storage and memory. It’s unfortunately no longer a great value. Could Apple fix that? more…",
+      "time": "2026-12-28T02:39:52+00:00",
+      "title": "Is there room in the Mac desktop lineup for an even cheaper model?"
+    },
+    {
+      "category": "游戏",
+      "day": "2026-12-28",
+      "id": "trial-d53801179c6b1d236f53",
+      "image": "https://image.gcores.com/adfa21a945803688503829742a8f6ce4-748-344.jpg?x-oss-process=image/resize,limit_1,m_fill,w_626,h_292/quality,q_90",
+      "link": "https://www.gcores.com/articles/224094",
+      "section": "play",
+      "source": "gcores",
+      "source_name": "机核",
+      "summary": "中国广电在上海地区的省级全业务建设、运营主体东方有线网络有限公司宣布，“游戏风云”电视频道定于2026年12月29日从东方有线及IPTV下线。 游戏风云频道成立于2004年，同年12月开始试播，是国内较早专注电子游戏和电子竞技内容的付费电视频道，至今已有22年历史。频道观众涵盖12-40岁之间的广大电竞爱好者，结合全民电竞活动形式，关注产业上下游动态，辐射其他新兴体育行业，以电竞正能量为理念，传达积极向上的娱乐体验。",
+      "text": "中国广电在上海地区的省级全业务建设、运营主体东方有线网络有限公司宣布，“游戏风云”电视频道定于2026年12月29日从东方有线及IPTV下线。 游戏风云频道成立于2004年，同年12月开始试播，是国内较早专注电子游戏和电子竞技内容的付费电视频道，至今已有22年历史。频道观众涵盖12-40岁之间的广大电竞爱好者，结合全民电竞活动形式，关注产业上下游动态，辐射其他新兴体育行业，以电竞正能量为理念，传达积极向上的娱乐体验。",
+      "time": "2026-12-28T02:39:16+00:00",
+      "title": "电视频道“游戏风云”将于本周二下线"
+    },
+    {
+      "category": "苹果数码",
+      "day": "2026-12-28",
+      "id": "trial-e93cd90a1aad0565bd87",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/10/apple-music-03.jpg?quality=82&strip=all&w=1600",
+      "link": "https://9to5mac.com/2026/12/27/apple-music-club-free-new-years-eve-dj-mixes/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "Apple Music Club will air 12 exclusive DJ mixes on New Year’s Eve. You can listen live for free, even if you don’t subscribe to Apple Music. more…",
+      "text": "Apple Music Club will air 12 exclusive DJ mixes on New Year’s Eve. You can listen live for free, even if you don’t subscribe to Apple Music. more…",
+      "time": "2026-12-28T02:25:44+00:00",
+      "title": "Apple Music Club will air 12 exclusive DJ mixes for free on New Year’s Eve"
+    },
+    {
       "category": "游戏",
       "day": "2026-12-28",
       "id": "trial-2566e718a303c7f1e674",
