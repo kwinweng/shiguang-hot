@@ -4208,7 +4208,9 @@
   }
   /* ---------- 长文折叠目录（PR-B2：主正文 >=1500 字 + >=2 非空 h2/h3，右下角 .d-dock 上方 10px，零 id/hash 污染） ---------- */
   const TOC_JUMP_SETTLE_MS = 4500;
-  const TOC_SCROLL_IDLE_MS = 140;
+  const TOC_SCROLL_IDLE_MS = 260;
+  const TOC_SCROLL_START_FALLBACK_MS = 450;
+  const TOC_RECHECK_MS = 60;
   const tocState = {entries: [], open: false, activeIndex: -1, scrollRaf: 0, jumpClean: null};
   function cancelTocJumpSettle() {
     if (tocState.jumpClean) {
@@ -4354,11 +4356,15 @@
     const gen = articleGen;
     const av = $('#articleView');
     const mainBlocks = $$('[data-blocks]', body).find(el => !el.closest('.art-orig, .orig, .quote')) || null;
+    const hasScrollEnd = 'onscrollend' in body;
     let lastTargetTop = top;
     let arrived = reduce || Math.abs(top - body.scrollTop) <= 1;
+    let sawScroll = false;
+    let lastIdleSampleTop = body.scrollTop;
     let realignRaf = 0;
     let pendingForceArrived = false;
     let idleTimer = 0;
+    let recheckTimer = 0;
     let settleTimer = 0;
     let ro = null;
     let prevObservedH = mainBlocks ? mainBlocks.getBoundingClientRect().height : 0;
@@ -4372,12 +4378,31 @@
       tocState.entries[idx] === entry,
     );
 
+    const clearIdle = () => {
+      if (idleTimer) { clearTimeout(idleTimer); idleTimer = 0; }
+    };
+
     const armIdle = (ms) => {
-      if (idleTimer) clearTimeout(idleTimer);
+      clearIdle();
+      lastIdleSampleTop = body.scrollTop;
       idleTimer = setTimeout(() => {
         idleTimer = 0;
+        if (!isActiveJump()) { cancelTocJumpSettle(); return; }
+        if (hasScrollEnd && sawScroll) return;
+        if (!hasScrollEnd && Math.abs(body.scrollTop - lastIdleSampleTop) > 1) {
+          armIdle(TOC_SCROLL_IDLE_MS);
+          return;
+        }
         scheduleRealign(true);
       }, ms);
+    };
+
+    const armRecheck = () => {
+      if (recheckTimer) clearTimeout(recheckTimer);
+      recheckTimer = setTimeout(() => {
+        recheckTimer = 0;
+        scheduleRealign(true);
+      }, TOC_RECHECK_MS);
     };
 
     const realign = (forceArrived) => {
@@ -4397,15 +4422,22 @@
         body.scrollTop = plan.top;
         $('#artBar')?.classList.toggle('solid', body.scrollTop > 60);
         setTocActiveIndex(idx);
-      } else if (plan.action === 'smooth') {
+        // 写入 scrollTop 后不立刻拆守卫：防止 Chromium 合成器残余平滑滚动增量随后把页面冲偏
+        armRecheck();
+        return;
+      }
+      if (plan.action === 'smooth') {
         lastTargetTop = plan.top;
         body.scrollTo({top: plan.top, behavior: 'smooth'});
-        armIdle(260);
-      } else if (arrived) {
-        setTocActiveIndex(idx);
+        if (!hasScrollEnd) armIdle(TOC_SCROLL_IDLE_MS);
+        else if (!sawScroll) armIdle(TOC_SCROLL_START_FALLBACK_MS);
+        return;
       }
-      if (arrived && !hasPendingImagesBefore(body, entry.el)) {
-        cancelTocJumpSettle();
+      if (arrived) {
+        setTocActiveIndex(idx);
+        if (!hasPendingImagesBefore(body, entry.el)) {
+          cancelTocJumpSettle();
+        }
       }
     };
 
@@ -4426,10 +4458,13 @@
       scheduleRealign(false);
     };
     const onScroll = () => {
-      if (!arrived) armIdle(TOC_SCROLL_IDLE_MS);
+      sawScroll = true;
+      if (arrived) return;
+      if (hasScrollEnd) clearIdle();
+      else armIdle(TOC_SCROLL_IDLE_MS);
     };
     const onScrollEnd = () => {
-      if (idleTimer) { clearTimeout(idleTimer); idleTimer = 0; }
+      clearIdle();
       scheduleRealign(true);
     };
     const onUser = () => cancelTocJumpSettle();
@@ -4437,7 +4472,6 @@
     body.addEventListener('load', onMedia, true);
     body.addEventListener('error', onMedia, true);
     body.addEventListener('scroll', onScroll, {passive: true});
-    const hasScrollEnd = 'onscrollend' in body;
     if (hasScrollEnd) body.addEventListener('scrollend', onScrollEnd, {passive: true});
     ['wheel', 'touchstart', 'pointerdown'].forEach(ev => av?.addEventListener(ev, onUser, {once: true, passive: true}));
     document.addEventListener('keydown', onUser, {once: true, passive: true});
@@ -4454,7 +4488,8 @@
     settleTimer = setTimeout(onUser, TOC_JUMP_SETTLE_MS);
     tocState.jumpClean = () => {
       if (realignRaf) { cancelAnimationFrame(realignRaf); realignRaf = 0; }
-      if (idleTimer) { clearTimeout(idleTimer); idleTimer = 0; }
+      clearIdle();
+      if (recheckTimer) { clearTimeout(recheckTimer); recheckTimer = 0; }
       if (settleTimer) { clearTimeout(settleTimer); settleTimer = 0; }
       if (ro) { ro.disconnect(); ro = null; }
       body.removeEventListener('load', onMedia, true);
@@ -4465,7 +4500,7 @@
       document.removeEventListener('keydown', onUser);
     };
 
-    if (!arrived) armIdle(280);
+    if (!arrived) armIdle(hasScrollEnd ? TOC_SCROLL_START_FALLBACK_MS : TOC_SCROLL_IDLE_MS);
     else if (!hasPendingImagesBefore(body, entry.el)) cancelTocJumpSettle();
   }
   function resetArticleToc() {

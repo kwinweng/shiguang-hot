@@ -5014,8 +5014,24 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-28T22:11:58+08:00",
+      "last_update": "2026-12-29T06:52:31+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-29",
+          "hot": false,
+          "hour": "2026-12-29 06:00",
+          "id": "bb53c4904f6293f7e8a3",
+          "image": "",
+          "link": "https://t.me/xhqcankao/34010",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "OpenAI开发者团队宣布，旗下AI编程工具Codex Cloud推出iPhone和iPad应用实时预览功能。用户只需一部iPhone，就能通过与AI对话创建应用，在浏览器中实时试玩并反复修改，无需配置苹果开发工具Xcode。\n\n用户可以在电脑或移动设备上，用自然语言向Codex Cloud描述自己想要开发的iOS应用。随后，聊天界面旁会出现一个可交互的实时预览窗口，用户可以直接操作应用，并随时提出修改要求，让AI继续调整代码。\n\n运行编程任务所需的计算机由OpenAI在云端提供。用户无需在本地安装开发环境，即可查看AI每次修改代码后的实际效果。\n\n—— 凤凰网科技",
+          "text": "OpenAI开发者团队宣布，旗下AI编程工具Codex Cloud推出iPhone和iPad应用实时预览功能。用户只需一部iPhone，就能通过与AI对话创建应用，在浏览器中实时试玩并反复修改，无需配置苹果开发工具Xcode。\n\n用户可以在电脑或移动设备上，用自然语言向Codex Cloud描述自己想要开发的iOS应用。随后，聊天界面旁会出现一个可交互的实时预览窗口，用户可以直接操作应用，并随时提出修改要求，让AI继续调整代码。\n\n运行编程任务所需的计算机由OpenAI在云端提供。用户无需在本地安装开发环境，即可查看AI每次修改代码后的实际效果。\n\n—— 凤凰网科技",
+          "time": "2026-12-29T06:52:31+08:00",
+          "title": "OpenAI推新功能：不用电脑，拿iPhone就能边聊边做App并试玩",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-28",
@@ -32586,10 +32602,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 95,
+      "seven_day_count": 96,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
