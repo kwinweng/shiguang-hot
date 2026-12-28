@@ -4,9 +4,13 @@
 """
 from __future__ import annotations
 
+import http.server
 import json
 import mimetypes
+import socketserver
 import tempfile
+import threading
+import time
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -707,6 +711,180 @@ class ReadingPrB2BrowserTests(unittest.TestCase):
         self.assertTrue(page.locator('#tocPanel').is_hidden())
         self.assertEqual(page.locator('#tocList button').count(), 0)
         self.assertFalse(page.locator('#articleView').evaluate("el => el.classList.contains('has-toc')"))
+
+    # 红队 8（item:1021）：点击目录跳转途中图片延迟加载/破图占位撑高正文后，目标小节仍精准对齐顶部；用户主动介入立即放手
+    def test_8_toc_jump_realigns_after_delayed_images_and_yields_to_user(self):
+        out_dir = Path(self.tmp.name) / 'site_toc_delayed'
+        in_dir = Path(self.tmp.name) / 'in_toc_delayed'
+        in_dir.mkdir(exist_ok=True)
+
+        gate = threading.Event()
+        delays = {
+            'fig-1.svg': 0.12,
+            'fig-3.svg': 0.42,
+            'fig-5.svg': 0.78,
+            'broken.svg': 0.48,
+        }
+
+        class DelayedSiteHandler(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                return
+
+            def do_GET(self):
+                req_path = unquote(urlsplit(self.path).path)
+                if req_path.startswith('/delayed-img/'):
+                    name = req_path.rsplit('/', 1)[-1]
+                    if name.startswith('gated-'):
+                        gate.wait(timeout=3.0)
+                    else:
+                        time.sleep(delays.get(name, 0.3))
+                    if name == 'broken.svg':
+                        self.send_error(404)
+                        return
+                    body = _svg(name, w=800, h=480).encode('utf-8')
+                    self.send_response(200)
+                    self.send_header('Content-Type', 'image/svg+xml')
+                    self.send_header('Content-Length', str(len(body)))
+                    self.send_header('Cache-Control', 'no-store')
+                    self.end_headers()
+                    self.wfile.write(body)
+                    return
+                rel = req_path.lstrip('/') or 'index.html'
+                target_file = out_dir / rel
+                if not target_file.is_file():
+                    self.send_error(404)
+                    return
+                data = target_file.read_bytes()
+                ctype = mimetypes.guess_type(str(target_file))[0] or 'application/octet-stream'
+                self.send_response(200)
+                self.send_header('Content-Type', ctype)
+                self.send_header('Content-Length', str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+
+        server = socketserver.ThreadingTCPServer(('127.0.0.1', 0), DelayedSiteHandler)
+        port = server.server_address[1]
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+
+        def build_delayed_blocks(prefix: str, *, include_broken: bool) -> list[dict]:
+            blks: list[dict] = [{'type': 'p', 'text': '导语：用于验证目录跳转过程中图片延迟加载撑高正文后的自动对齐。'}]
+            for i in range(10):
+                blks.append({'type': 'h', 'level': 2, 'text': f'第 {i + 1} 节：深度解析'})
+                blks.append({'type': 'p', 'text': _para(f'第 {i + 1} 节上段', 170)})
+                if i in (1, 3, 5):
+                    blks.append({'type': 'img', 'src': f'http://127.0.0.1:{port}/delayed-img/{prefix}fig-{i}.svg', 'alt': f'图{i}'})
+                if include_broken and i == 6:
+                    blks.append({'type': 'img', 'src': f'http://127.0.0.1:{port}/delayed-img/broken.svg', 'alt': '破图'})
+                blks.append({'type': 'p', 'text': _para(f'第 {i + 1} 节下段', 170)})
+            return blks
+
+        news = [
+            _news(10, '合成长文：目录跳转交错延迟图与破图撑高验证', blocks=build_delayed_blocks('', include_broken=True)),
+            _news(11, '合成长文：用户主动滚动介入立即放手验证', blocks=build_delayed_blocks('gated-', include_broken=False)),
+        ]
+        (in_dir / 'ingest.json').write_text(json.dumps({
+            'schema': 'rebang.items/1', 'producer': 'ingest', 'generated_at': NOW.isoformat(), 'items': news,
+        }), encoding='utf-8')
+        (in_dir / 'bloggers.json').write_text(json.dumps({
+            'schema': 'rebang.items/1', 'producer': 'bloggers', 'generated_at': NOW.isoformat(), 'items': [],
+        }), encoding='utf-8')
+        (in_dir / 'hotsearch.json').write_text(json.dumps({
+            'schema': 'rebang.hotsearch/1', 'generated_at': NOW.isoformat(), 'providers': [],
+        }), encoding='utf-8')
+        with mock.patch.object(builder, '_run_archive', lambda items, out_d, report: None):
+            builder.build(out_dir, in_dir, now=NOW, hot_archive_dir=Path(self.tmp.name) / 'hot_d', brief_archive_dir=Path(self.tmp.name) / 'brief_d')
+
+        for reduced in ('no-preference', 'reduce'):
+            with self.subTest(reduced_motion=reduced):
+                ctx = self.browser.new_context(
+                    viewport={'width': 390, 'height': 844},
+                    is_mobile=True,
+                    has_touch=True,
+                    reduced_motion=reduced,
+                    timezone_id='Asia/Shanghai',
+                )
+                self.addCleanup(ctx.close)
+                page = ctx.new_page()
+                page.set_default_timeout(5000)
+                errors = []
+                page.on('pageerror', lambda e: errors.append(str(e)))
+                page.goto(f'http://127.0.0.1:{port}/index.html')
+                page.wait_for_selector('#app:not([aria-busy])')
+                page.locator('h3', has_text='目录跳转交错延迟图与破图撑高验证').click()
+                page.wait_for_selector('#articleView.on #btnArtToc:not([hidden])')
+
+                page.locator('#btnArtToc').click()
+                page.wait_for_selector('#tocPanel:not([hidden])')
+                page.locator('#tocList button[data-toc-i="8"]').click()
+                page.wait_for_selector('#tocPanel', state='hidden')
+
+                # 等待全部延迟图片加载与破图定高占位完成
+                page.wait_for_function('''() => {
+                  const imgs = [...document.querySelectorAll('#articleBody .b-img img')];
+                  const loaded = imgs.filter(im => !im.hidden && im.complete && im.naturalHeight > 0).length;
+                  const fb = document.querySelectorAll('#articleBody .img-fallback').length;
+                  return loaded === 3 && fb === 1;
+                }''', timeout=5000)
+                page.wait_for_timeout(350)
+
+                audit = page.evaluate('''() => {
+                  const body = document.querySelector('#articleBody');
+                  const bar = document.querySelector('#artBar').getBoundingClientRect();
+                  const bodyR = body.getBoundingClientRect();
+                  const topEdge = Math.max(bar.bottom, bodyR.top);
+                  const hs = [...body.querySelectorAll('[data-blocks] h2, [data-blocks] h3')];
+                  const r = hs[8].getBoundingClientRect();
+                  const active = document.querySelector('#tocList .toc-item.is-active');
+                  const totalImgH = [...body.querySelectorAll('#articleBody .b-img img:not([hidden]), #articleBody .img-fallback')]
+                    .reduce((sum, el) => sum + el.getBoundingClientRect().height, 0);
+                  return {
+                    offsetErrorPx: Math.round(r.top - (topEdge + 10)),
+                    activeIdx: active ? Number(active.dataset.tocI) : -1,
+                    totalImgH: Math.round(totalImgH),
+                  };
+                }''')
+                self.assertEqual(errors, [])
+                self.assertGreater(audit['totalImgH'], 600, f'上方延迟图与破图占位应显著撑高正文: {audit}')
+                self.assertLessEqual(abs(audit['offsetErrorPx']), 4, f'延迟图片撑高后目标小节仍须精准对齐顶部: {audit}')
+                self.assertEqual(audit['activeIdx'], 8, f'目标小节目录高亮应保持第 9 节: {audit}')
+
+        # 用户主动介入验证：跳转后立刻手动滚动到顶部，再放行延迟图片，绝不得把用户拉回原目录小节
+        gate.clear()
+        ctx = self.browser.new_context(
+            viewport={'width': 390, 'height': 844},
+            reduced_motion='reduce',
+            timezone_id='Asia/Shanghai',
+        )
+        self.addCleanup(ctx.close)
+        page = ctx.new_page()
+        page.set_default_timeout(5000)
+        errors = []
+        page.on('pageerror', lambda e: errors.append(str(e)))
+        page.goto(f'http://127.0.0.1:{port}/index.html')
+        page.wait_for_selector('#app:not([aria-busy])')
+        page.locator('h3', has_text='用户主动滚动介入立即放手验证').click()
+        page.wait_for_selector('#articleView.on #btnArtToc:not([hidden])')
+
+        page.locator('#btnArtToc').click()
+        page.wait_for_selector('#tocPanel:not([hidden])')
+        page.locator('#tocList button[data-toc-i="8"]').click()
+        page.wait_for_selector('#tocPanel', state='hidden')
+
+        # 模拟用户主动滚轮介入并滚回近顶部
+        page.evaluate('''() => {
+          const av = document.querySelector('#articleView');
+          const body = document.querySelector('#articleBody');
+          av.dispatchEvent(new WheelEvent('wheel', {deltaY: -120, bubbles: true}));
+          body.scrollTop = 120;
+        }''')
+        gate.set()
+        page.wait_for_timeout(450)
+        final_top = page.evaluate('Math.round(document.querySelector("#articleBody").scrollTop)')
+        self.assertEqual(errors, [])
+        self.assertLess(final_top, 1000, f'用户主动滚轮介入后延迟图加载绝不得把用户拉回原目标小节: scrollTop={final_top}')
 
 
 if __name__ == '__main__':

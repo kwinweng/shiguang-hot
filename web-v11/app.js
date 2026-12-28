@@ -823,7 +823,10 @@
     box.replaceChildren(frag);
   }
   function syncTocForOrigMode(inOrig) {
-    if (inOrig) closeToc({restoreFocus: false});
+    if (inOrig) {
+      cancelTocJumpSettle();
+      closeToc({restoreFocus: false});
+    }
     const hasToc = tocState.entries.length > 0;
     const host = $('#artToc');
     const barBtn = $('#btnArtToc');
@@ -4204,7 +4207,38 @@
     renderNextCard();
   }
   /* ---------- 长文折叠目录（PR-B2：主正文 >=1500 字 + >=2 非空 h2/h3，右下角 .d-dock 上方 10px，零 id/hash 污染） ---------- */
-  const tocState = {entries: [], open: false, activeIndex: -1, scrollRaf: 0};
+  const TOC_JUMP_SETTLE_MS = 4500;
+  const TOC_SCROLL_IDLE_MS = 140;
+  const tocState = {entries: [], open: false, activeIndex: -1, scrollRaf: 0, jumpClean: null};
+  function cancelTocJumpSettle() {
+    if (tocState.jumpClean) {
+      tocState.jumpClean();
+      tocState.jumpClean = null;
+    }
+  }
+  function measureTocTargetTop(entry, body, bar) {
+    const headingR = entry.el.getBoundingClientRect();
+    const bodyR = body.getBoundingClientRect();
+    const barR = bar ? bar.getBoundingClientRect() : bodyR;
+    const maxScroll = Math.max(0, body.scrollHeight - body.clientHeight);
+    return L.calcTocScrollTop({
+      scrollTop: body.scrollTop,
+      headingTop: headingR.top,
+      bodyTop: bodyR.top,
+      barBottom: barR.bottom,
+      gap: 10,
+      maxScroll,
+    });
+  }
+  function hasPendingImagesBefore(body, targetEl) {
+    if (!body || !targetEl) return false;
+    return $$('img', body).some(img =>
+      !img.hidden &&
+      !img.closest('.art-orig, .orig, .quote') &&
+      ((img.compareDocumentPosition(targetEl) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0) &&
+      (!img.complete || img.naturalWidth === 0),
+    );
+  }
   function syncTocPanelMaxHeight() {
     const panel = $('#tocPanel'), av = $('#articleView'), bar = $('#artBar'), btn = $('#tocBtn'), list = $('#tocList'), hint = $('#tocHint');
     if (!panel || !av) return;
@@ -4266,6 +4300,7 @@
   }
   function openToc() {
     if (!tocState.entries.length || tocState.open) return;
+    cancelTocJumpSettle();
     closeAaPanel({restoreFocus: false});
     closeArtMoreMenu({restoreFocus: false});
     if ($('#actSheet')?.classList.contains('on')) closeSheet({restoreFocus: false});
@@ -4304,26 +4339,137 @@
     if (opts.restoreFocus === true || (opts.restoreFocus !== false && fromPanel)) restoreFocus(backTarget);
   }
   function jumpToTocIndex(idx) {
+    cancelTocJumpSettle();
+    cancelReadPosSettle();
     const entry = tocState.entries[idx];
     const body = $('#articleBody'), bar = $('#artBar');
     if (!entry || !entry.el || !entry.el.isConnected || !body) return;
-    const headingR = entry.el.getBoundingClientRect();
-    const bodyR = body.getBoundingClientRect();
-    const barR = bar ? bar.getBoundingClientRect() : bodyR;
-    const maxScroll = Math.max(0, body.scrollHeight - body.clientHeight);
-    const top = L.calcTocScrollTop({
-      scrollTop: body.scrollTop,
-      headingTop: headingR.top,
-      bodyTop: bodyR.top,
-      barBottom: barR.bottom,
-      gap: 10,
-      maxScroll,
-    });
+    const top = measureTocTargetTop(entry, body, bar);
+    const reduce = Boolean(REDUCE.matches);
     setTocActiveIndex(idx);
     closeToc({restoreFocus: true});
-    body.scrollTo({top, behavior: REDUCE.matches ? 'auto' : 'smooth'});
+    body.scrollTo({top, behavior: reduce ? 'auto' : 'smooth'});
+
+    // 图片延迟加载或破图定高占位会在跳转途中/到达后撑高正文，追踪并实时重新对齐目标小节顶部；用户一介入立即放手
+    const gen = articleGen;
+    const av = $('#articleView');
+    const mainBlocks = $$('[data-blocks]', body).find(el => !el.closest('.art-orig, .orig, .quote')) || null;
+    let lastTargetTop = top;
+    let arrived = reduce || Math.abs(top - body.scrollTop) <= 1;
+    let realignRaf = 0;
+    let pendingForceArrived = false;
+    let idleTimer = 0;
+    let settleTimer = 0;
+    let ro = null;
+    let prevObservedH = mainBlocks ? mainBlocks.getBoundingClientRect().height : 0;
+
+    const isActiveJump = () => Boolean(
+      articleOpen &&
+      articleGen === gen &&
+      !articleOrigOpen &&
+      entry.el &&
+      entry.el.isConnected &&
+      tocState.entries[idx] === entry,
+    );
+
+    const armIdle = (ms) => {
+      if (idleTimer) clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => {
+        idleTimer = 0;
+        scheduleRealign(true);
+      }, ms);
+    };
+
+    const realign = (forceArrived) => {
+      if (!isActiveJump()) { cancelTocJumpSettle(); return; }
+      if (forceArrived) arrived = true;
+      const nextTop = measureTocTargetTop(entry, body, bar);
+      const plan = L.planTocJumpRealign({
+        scrollTop: body.scrollTop,
+        nextTop,
+        lastTargetTop,
+        arrived,
+        reduceMotion: reduce,
+        tolerance: 1,
+      });
+      if (plan.action === 'instant') {
+        lastTargetTop = plan.top;
+        body.scrollTop = plan.top;
+        $('#artBar')?.classList.toggle('solid', body.scrollTop > 60);
+        setTocActiveIndex(idx);
+      } else if (plan.action === 'smooth') {
+        lastTargetTop = plan.top;
+        body.scrollTo({top: plan.top, behavior: 'smooth'});
+        armIdle(260);
+      } else if (arrived) {
+        setTocActiveIndex(idx);
+      }
+      if (arrived && !hasPendingImagesBefore(body, entry.el)) {
+        cancelTocJumpSettle();
+      }
+    };
+
+    const scheduleRealign = (forceArrived = false) => {
+      pendingForceArrived = pendingForceArrived || forceArrived;
+      if (realignRaf) return;
+      realignRaf = requestAnimationFrame(() => {
+        const force = pendingForceArrived;
+        realignRaf = 0;
+        pendingForceArrived = false;
+        realign(force);
+      });
+    };
+
+    const onMedia = (ev) => {
+      const t = ev && ev.target;
+      if (!t || t.tagName !== 'IMG' || t.closest('.art-orig, .orig, .quote')) return;
+      scheduleRealign(false);
+    };
+    const onScroll = () => {
+      if (!arrived) armIdle(TOC_SCROLL_IDLE_MS);
+    };
+    const onScrollEnd = () => {
+      if (idleTimer) { clearTimeout(idleTimer); idleTimer = 0; }
+      scheduleRealign(true);
+    };
+    const onUser = () => cancelTocJumpSettle();
+
+    body.addEventListener('load', onMedia, true);
+    body.addEventListener('error', onMedia, true);
+    body.addEventListener('scroll', onScroll, {passive: true});
+    const hasScrollEnd = 'onscrollend' in body;
+    if (hasScrollEnd) body.addEventListener('scrollend', onScrollEnd, {passive: true});
+    ['wheel', 'touchstart', 'pointerdown'].forEach(ev => av?.addEventListener(ev, onUser, {once: true, passive: true}));
+    document.addEventListener('keydown', onUser, {once: true, passive: true});
+    if (mainBlocks && typeof window.ResizeObserver === 'function') {
+      ro = new window.ResizeObserver(() => {
+        const h = mainBlocks.getBoundingClientRect().height;
+        if (Math.abs(h - prevObservedH) > 0.5) {
+          prevObservedH = h;
+          scheduleRealign(false);
+        }
+      });
+      ro.observe(mainBlocks);
+    }
+    settleTimer = setTimeout(onUser, TOC_JUMP_SETTLE_MS);
+    tocState.jumpClean = () => {
+      if (realignRaf) { cancelAnimationFrame(realignRaf); realignRaf = 0; }
+      if (idleTimer) { clearTimeout(idleTimer); idleTimer = 0; }
+      if (settleTimer) { clearTimeout(settleTimer); settleTimer = 0; }
+      if (ro) { ro.disconnect(); ro = null; }
+      body.removeEventListener('load', onMedia, true);
+      body.removeEventListener('error', onMedia, true);
+      body.removeEventListener('scroll', onScroll);
+      if (hasScrollEnd) body.removeEventListener('scrollend', onScrollEnd);
+      ['wheel', 'touchstart', 'pointerdown'].forEach(ev => av?.removeEventListener(ev, onUser));
+      document.removeEventListener('keydown', onUser);
+    };
+
+    if (!arrived) armIdle(280);
+    else if (!hasPendingImagesBefore(body, entry.el)) cancelTocJumpSettle();
   }
   function resetArticleToc() {
+    cancelTocJumpSettle();
     if (tocState.scrollRaf) { cancelAnimationFrame(tocState.scrollRaf); tocState.scrollRaf = 0; }
     tocState.entries = [];
     tocState.open = false;
