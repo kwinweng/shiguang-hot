@@ -36,8 +36,8 @@ DO 生产基线（实测锁定见 [fav-contract.md](fav-contract.md) §0）：
    - DO：`sudo apt-get update && sudo apt-get install -y age`（Ubuntu 22.04 官方源 `1.0.0-1ubuntu0.1`，无常驻进程）。
    - Mini（供恢复演练解密使用）：`brew install age`。
 2. **生成 `age` 密钥对与离线保管私钥（DO 物理零私钥）**：
-   - 在 Mini 本机执行：`age-keygen -o ~/projects/shiguang-news-publish/fav-backup-age.key && chmod 600 ~/projects/shiguang-news-publish/fav-backup-age.key`
-   - 提取公钥行（`age1...`）保存为 `backup-recipient.pub`（仅此公钥上传至 DO `/etc/shiguang-fav/backup-recipient.pub`）。
+   - 在 Mini 本机执行（Homebrew `age >= 1.4.0` 默认生成后量子密钥 `age1pq1...`，与 DO Ubuntu 22.04 `age 1.0.0` 及经典 62 字符校验不兼容，需显式加 `-pq=false` 生成经典 X25519 密钥；旧版 `age < 1.4.0` 省略 `-pq=false`）：`age-keygen -pq=false -o ~/projects/shiguang-news-publish/fav-backup-age.key && chmod 600 ~/projects/shiguang-news-publish/fav-backup-age.key`
+   - 提取经典 X25519 公钥行（62 字符 `age1...`，可用 `age-keygen -y ~/projects/shiguang-news-publish/fav-backup-age.key > backup-recipient.pub`）保存为 `backup-recipient.pub`（仅此公钥上传至 DO `/etc/shiguang-fav/backup-recipient.pub`）。
    - **离线冷备份**：将 `fav-backup-age.key` 另存一份至阿欢个人离线密码管理器 / 纸质备份（丢失私钥将无法解密任何异机备份）。
 3. **生成 `sgfav-ro` 专用只读 SSH 密钥**：
    - 在 Mini 执行：`ssh-keygen -t ed25519 -N '' -C 'mini-sgfav-ro' -f ~/.ssh/shiguang_fav_ro_do`
