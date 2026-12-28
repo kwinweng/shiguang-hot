@@ -609,6 +609,7 @@ def main(argv=None, *, allow_loopback=False):
                 with retry_gate:
                     stopped = 'max-minutes'
             submit_next(missing_rows)
+    deferred_saved = 0
     for item in deferred_saves:
         try:
             accepted = store.finish_batch(item['outcomes'])
@@ -618,6 +619,7 @@ def main(argv=None, *, allow_loopback=False):
             for row, _ in item['claimed']:
                 failed_rows[row['key']] = None
             continue
+        deferred_saved += 1
         if item['unresolved'] == 'failed':
             refused += sum(1 for saved in accepted if saved)
         for (row, _), (_, _, zh), saved in zip(item['claimed'], item['outcomes'], accepted):
@@ -641,12 +643,20 @@ def main(argv=None, *, allow_loopback=False):
         cache.save(tolerate_pending_io=True)
         remaining = len(Cache(args.cache).pending)
     else:
+        try:
+            with cache.path.open('rb') as handle:
+                handle.read(1)
+        except FileNotFoundError:
+            pass
+        except OSError:
+            die(2, 'translation cache unreadable')
         remaining = len(cache.pending)
     summary = {
         'model': gw_config.model if gw_config is not None else model,
         'effort': args.effort, 'pending_before': total_pending, 'selected': len(rows),
         **stats, 'remaining': remaining, 'secs': round(time.time() - t0, 1),
         'stopped': stopped, 'errors': errors, 'failed': len(failed_rows), 'refused': refused,
+        'deferred_saves': len(deferred_saves), 'deferred_saved': deferred_saved,
         'failed_keys': list(failed_rows)[:20] if cache is not None else [],
         'at': time.strftime('%Y-%m-%dT%H:%M:%S%z'),
     }

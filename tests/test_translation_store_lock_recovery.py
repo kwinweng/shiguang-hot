@@ -175,6 +175,7 @@ def test_deferred_save_recovers_paid_replies_before_round_exit(env_setup, monkey
     summary = json.loads(capsys.readouterr().out)
     assert rc == 0
     assert (summary['done'], summary['failed'], summary['remaining'], summary['errors']) == (4, 0, 0, {})
+    assert (summary['deferred_saves'], summary['deferred_saved']) == (1, 1)
     assert sum(len(c) for c in sent_calls) == 4
     assert {t for c in sent_calls for t in c} == set(texts)
     reloaded = Cache(cache.path)
@@ -397,6 +398,7 @@ def test_counterexample_external_lock_timeout_leaves_in_progress_and_never_resen
 
     assert rc1 == 2
     assert sum1['done'] == 0 and sum1['failed'] == 2
+    assert (sum1['deferred_saves'], sum1['deferred_saved']) == (1, 0)
     assert sum1['errors'] == {'private request result was not saved: lock timeout': 1}
     assert '译文一' not in out1 and str(tmp_path) not in out1
     assert len(sent) == 1
@@ -603,6 +605,151 @@ def test_segments_deferred_save_recovers_without_leaking_to_cache_or_log(env_set
     summary = json.loads(out)
     assert rc == 0
     assert (summary['done'], summary['failed'], summary['remaining'], summary['errors']) == (1, 0, 0, {})
+    assert (summary['deferred_saves'], summary['deferred_saved']) == (1, 1)
     assert '绝对私有合成译文' not in out
     assert not cache.path.exists()
     assert store.private_result(seg.key) == '绝对私有合成译文'
+
+
+def test_b1_write_lock_then_read_lock_respects_deadline(env_setup, monkeypatch, capsys):
+    """B1 regression: external write lock on BEGIN IMMEDIATE then external read lock on COMMIT must share one deadline."""
+    import threading
+
+    tmp_path, store, cache = env_setup
+    texts = ['Synthetic B1 lock-chain A', 'Synthetic B1 lock-chain B']
+    _queue_texts(cache, texts)
+
+    writer = sqlite3.connect(store.path, check_same_thread=False)
+    reader = sqlite3.connect(store.path, check_same_thread=False)
+    orig_digest = request_state._digest
+    in_finish = False
+    reader_locked = False
+    release_thread = None
+
+    def slow_digest_with_reader(db, *, has_queue):
+        nonlocal reader_locked
+        if in_finish:
+            if not reader_locked:
+                reader_locked = True
+                # Acquire SHARED read lock right after BEGIN IMMEDIATE succeeds, so COMMIT blocks on EXCLUSIVE.
+                reader.execute('BEGIN')
+                reader.execute('SELECT key FROM requests LIMIT 1').fetchall()
+            time.sleep(0.10)
+        return orig_digest(db, has_queue=has_queue)
+
+    def fake_send(self, batch_texts, *, retry_deadline=None):
+        nonlocal in_finish, release_thread
+        writer.execute('BEGIN EXCLUSIVE')
+        in_finish = True
+
+        def release_writer():
+            time.sleep(1.4)
+            writer.rollback()
+
+        release_thread = threading.Thread(target=release_writer, daemon=True)
+        release_thread.start()
+        return [f'译:{t}' for t in batch_texts], {'prompt_tokens': 8, 'completion_tokens': 4}
+
+    monkeypatch.setattr(request_state, '_digest', slow_digest_with_reader)
+    monkeypatch.setattr(runner.DeepSeek, 'call', fake_send)
+
+    t0 = time.monotonic()
+    try:
+        # 2.0s deadline (2/60 min) with default timeout=10s: BEGIN IMMEDIATE uses ~1.4s, COMMIT must only get ~0.4s left.
+        rc = runner.main(['--cache', str(cache.path), '--threads', '1', '--max-minutes', str(2.0 / 60.0)])
+    finally:
+        if release_thread is not None:
+            release_thread.join(timeout=5)
+        try:
+            reader.rollback()
+        except sqlite3.Error:
+            pass
+        reader.close()
+        writer.close()
+
+    elapsed = time.monotonic() - t0
+    summary = json.loads(capsys.readouterr().out)
+
+    assert reader_locked is True
+    assert rc == 2
+    assert elapsed < 2.6, f'COMMIT waited beyond deadline: elapsed={elapsed:.2f}s (deadline=2.0s)'
+    assert summary['errors'] == {'private request result was not saved: lock timeout': 1}
+    for text in texts:
+        assert store.state(request_key(text, 'en', 'zh')).status == 'in_progress'
+        assert Cache(cache.path).get(text, 'en') is None
+
+
+def test_noop_unreadable_cache_exits_nonzero(env_setup, monkeypatch, capsys):
+    """Non-blocking 4: when selected==0 and cache.json is unreadable, runner must exit non-zero without leaking path."""
+    if os.geteuid() == 0:
+        pytest.skip('root ignores chmod 000')
+    tmp_path, store, cache = env_setup
+    stuck = 'Synthetic unreadable-cache item'
+    _queue_texts(cache, [stuck])
+    ticket = store.claim(request_key(stuck, 'en', 'zh')).ticket
+    assert store.finish(ticket, 'unknown')
+    before = cache.path.read_bytes()
+
+    os.chmod(cache.path, 0o000)
+    try:
+        with pytest.raises(SystemExit) as stopped:
+            runner.main(['--cache', str(cache.path), '--threads', '1'])
+    finally:
+        os.chmod(cache.path, 0o600)
+
+    out = capsys.readouterr().out
+    assert stopped.value.code == 2
+    assert json.loads(out) == {'error': 'translation cache unreadable'}
+    assert str(tmp_path) not in out
+    assert cache.path.read_bytes() == before
+
+
+def test_log_records_deferred_save_counts_and_keeps_exit_code_2_on_consecutive_stop(env_setup, monkeypatch, capsys):
+    """Non-blocking 6: summary logs deferred_saves and deferred_saved counts without changing exit code 2 behavior."""
+    tmp_path, store, cache = env_setup
+    texts = [f'Synthetic defer-count {i:02d}' for i in range(6)]
+    _queue_texts(cache, texts)
+
+    orig_store_init = RequestStore.__init__
+    monkeypatch.setattr(
+        RequestStore,
+        '__init__',
+        lambda self, path, *, timeout=5, **kwargs: orig_store_init(self, path, timeout=0, **kwargs),
+    )
+
+    locker = sqlite3.connect(store.path, check_same_thread=False)
+    orig_finish = RequestStore.finish_batch
+    finish_attempts = 0
+
+    def fake_send(self, batch_texts, *, retry_deadline=None):
+        locker.execute('BEGIN EXCLUSIVE')
+        return [f'译文:{t}' for t in batch_texts], {'prompt_tokens': 5, 'completion_tokens': 3}
+
+    def release_after_each_in_loop_fail(self, outcomes):
+        nonlocal finish_attempts
+        finish_attempts += 1
+        try:
+            return orig_finish(self, outcomes)
+        except StoreUnavailable:
+            if finish_attempts <= 6:
+                locker.rollback()
+            raise
+
+    monkeypatch.setattr(RequestStore, 'finish_batch', release_after_each_in_loop_fail)
+    monkeypatch.setattr(request_state, 'sleep', lambda _d: None)
+    monkeypatch.setattr(runner.DeepSeek, 'call', fake_send)
+
+    try:
+        rc = runner.main([
+            '--cache', str(cache.path), '--threads', '1', '--batch-items', '1', '--max-consecutive-fail', '6',
+        ])
+    finally:
+        locker.close()
+
+    out = capsys.readouterr().out
+    summary = json.loads(out)
+    assert rc == 2
+    assert summary['stopped'] == 'consecutive failures'
+    assert (summary['done'], summary['failed'], summary['errors']) == (6, 0, {})
+    assert (summary['deferred_saves'], summary['deferred_saved']) == (6, 6)
+    assert '译文:' not in out and str(tmp_path) not in out

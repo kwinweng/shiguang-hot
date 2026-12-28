@@ -174,6 +174,12 @@ class RequestStore:
         rem = self._remaining_wait()
         return limit if rem is None else min(limit, rem)
 
+    def _refresh_busy_timeout(self, db) -> None:
+        if self.deadline is None:
+            return
+        timeout_ms = int(self._bounded(self.timeout) * 1000)
+        db.execute(f'PRAGMA busy_timeout = {timeout_ms}')
+
     def _run_with_lock_retry(self, delays, op):
         for delay in delays:
             try:
@@ -223,6 +229,7 @@ class RequestStore:
             with closing(sqlite3.connect(uri, uri=True, timeout=sqlite_timeout)) as db, db:
                 db.text_factory = _decode_private_text
                 db.execute('BEGIN IMMEDIATE' if write or initialize else 'BEGIN')
+                self._refresh_busy_timeout(db)
                 has_queue = initialize
                 if not initialize:
                     schema = db.execute('SELECT sql FROM sqlite_schema ORDER BY name').fetchall()
@@ -238,6 +245,7 @@ class RequestStore:
                 yield db
                 if write and db.total_changes:
                     db.execute('UPDATE seal SET digest = ? WHERE id = 1', (_digest(db, has_queue=has_queue),))
+                self._refresh_busy_timeout(db)
         except sqlite3.Error as exc:
             code = getattr(exc, 'sqlite_errorcode', 0) & 0xff
             if code in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
