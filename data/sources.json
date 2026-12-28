@@ -5014,8 +5014,24 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-28T21:19:28+08:00",
+      "last_update": "2026-12-28T22:11:58+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-28",
+          "hot": false,
+          "hour": "2026-12-28 22:00",
+          "id": "95ba1b677b148efac9b2",
+          "image": "",
+          "link": "https://t.me/xhqcankao/34009",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "特朗普表示，美军已摧毁了古巴哈瓦那港的军事设施和海军造船厂。 —— 央视新闻",
+          "text": "特朗普表示，美军已摧毁了古巴哈瓦那港的军事设施和海军造船厂。 —— 央视新闻",
+          "time": "2026-12-28T22:11:58+08:00",
+          "title": "特朗普称美军已对古巴发动精确打击 当地时间28日，美国总统特朗普在社交媒体平台“真实社交”发文称，美国军方已对古巴的无人机和导弹项目发动精确打击",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-28",
@@ -32570,10 +32586,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 120,
+      "seven_day_count": 121,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 15,
+      "today_count": 16,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -49749,7 +49765,7 @@
           "hot": false,
           "hour": "2026-12-14 22:00",
           "id": "f08519364c7d07062351",
-          "image": "media/TimeHorizonX/2062_1.webp",
+          "image": "",
           "link": "https://t.me/TimeHorizonX/2062",
           "source": "TimeHorizonX",
           "source_name": "Time经济观察",
@@ -57351,8 +57367,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-28T21:57:05+08:00",
+      "last_update": "2026-12-28T22:28:26+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-28",
+          "hot": false,
+          "hour": "2026-12-28 22:00",
+          "id": "5906c319234bce31df72",
+          "image": "",
+          "link": "https://t.me/zaihuapd/46062",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "2026 年 12 月 28 日，Tianyi Cui 在 X 上公开了 DeepSeek Harness 官方 Linux AppImage 安装包，并向用户征集反馈。\n\n该包为 AppImage 格式 下载直链\n\nTianyi Cui\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "2026 年 12 月 28 日，Tianyi Cui 在 X 上公开了 DeepSeek Harness 官方 Linux AppImage 安装包，并向用户征集反馈。\n\n该包为 AppImage 格式 下载直链\n\nTianyi Cui\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-28T22:28:26+08:00",
+          "title": "🤖 DeepSeek Harness 放出 Linux 安装包",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-28",
@@ -83739,10 +83771,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 135,
+      "seven_day_count": 136,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 18,
+      "today_count": 19,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -90382,8 +90414,24 @@
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-28T20:18:44+08:00",
+      "last_update": "2026-12-28T22:56:19+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-28",
+          "hot": false,
+          "hour": "2026-12-28 22:00",
+          "id": "c781d8eeafab71b9dc58",
+          "image": "media/OneMillion_AI/6990_1.jpg",
+          "link": "https://t.me/OneMillion_AI/6990",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "腾讯混元发布物理世界 Agent 框架 Hypa，并在旗舰模型 Hy4 基础上训出实验模型 Hy4-Hypa。Hypa 不另造专用系统，而是直接复用 Claude Code、Codex 等编程 Agent 运行框架，只靠 5 个接口连上机器人。\n\n模型通过这 5 个接口查硬件状态、看摄像头深度画面，批量下发动作并自行判断成败。仿真器隐藏了物体真实坐标和通关信号，逼它像在真机上一样只靠画面决策。为省多轮看图开销，它主要写代码算坐标，一次串起多步动作。\n\n真机搭场景、复原和验分太贵，而仿真本质是代码。混元让编程 Agent 自动搭场景、写判分代码，并把真机和人类演示重建成可试错任务。团队用 30 万条通用加 10 万条机器人轨迹后训练，排除了测试集同语义和同场景任务。\n\n在 RoboDojo 和 RoboTwin 2.0 两项双臂桌面仿真自测中，Hy4-Hypa 平均成功率从 Hy4 的 34.0% 升至 64.7%。这一成绩超过 DeepSeek V4.1 Flash 的 58.4% 等参测国产模型，单任务平均 Token 费用也从 1.28 美元降至 0.52 美元。\n\n相比美国三强，",
+          "text": "腾讯混元发布物理世界 Agent 框架 Hypa，并在旗舰模型 Hy4 基础上训出实验模型 Hy4-Hypa。Hypa 不另造专用系统，而是直接复用 Claude Code、Codex 等编程 Agent 运行框架，只靠 5 个接口连上机器人。\n\n模型通过这 5 个接口查硬件状态、看摄像头深度画面，批量下发动作并自行判断成败。仿真器隐藏了物体真实坐标和通关信号，逼它像在真机上一样只靠画面决策。为省多轮看图开销，它主要写代码算坐标，一次串起多步动作。\n\n真机搭场景、复原和验分太贵，而仿真本质是代码。混元让编程 Agent 自动搭场景、写判分代码，并把真机和人类演示重建成可试错任务。团队用 30 万条通用加 10 万条机器人轨迹后训练，排除了测试集同语义和同场景任务。\n\n在 RoboDojo 和 RoboTwin 2.0 两项双臂桌面仿真自测中，Hy4-Hypa 平均成功率从 Hy4 的 34.0% 升至 64.7%。这一成绩超过 DeepSeek V4.1 Flash 的 58.4% 等参测国产模型，单任务平均 Token 费用也从 1.28 美元降至 0.52 美元。\n\n相比美国三强，Hy4-Hypa 仍有明显差距。Claude Fable 5.2、GPT-6.3 Astra 和 Gemini 4 Neon 两项平均成功率分别达 88.4%、82.4% 和 78.9%。不过三者单任务 Token 费也高达 66.87 美元、6.76 美元和 3.41 美元。\n\n但在 RoboDojo 单项中，去掉相机标定、深度图和代码执行后，Hy4-Hypa 从 62.3% 跌至 27.8%。同条件下，原本 90.7% 的 GPT-6.3 Astra 仍稳在 90% 以上。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-28T22:56:19+08:00",
+          "title": "腾讯混元推出Hy4-Hypa：双臂仿真自测成功率翻近一倍至64.7%，居参测国产模型第一",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-28",
@@ -111634,10 +111682,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 152,
+      "seven_day_count": 153,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 20,
+      "today_count": 21,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
