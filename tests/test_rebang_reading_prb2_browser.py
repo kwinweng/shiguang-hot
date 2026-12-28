@@ -828,7 +828,64 @@ class ReadingPrB2BrowserTests(unittest.TestCase):
                   const fb = document.querySelectorAll('#articleBody .img-fallback').length;
                   return loaded === 3 && fb === 1;
                 }''', timeout=5000)
-                page.wait_for_timeout(350)
+                # 等待滚动位置与目标小节位置明确停稳（连续多帧且至少 150ms 无滚动与位移变化，带上限超时报错）
+                page.evaluate('''() => new Promise((resolve, reject) => {
+                  const body = document.querySelector('#articleBody');
+                  const hs = body ? [...body.querySelectorAll('[data-blocks] h2, [data-blocks] h3')] : [];
+                  const target = hs[8];
+                  if (!body || !target) {
+                    reject(new Error('missing #articleBody or target heading'));
+                    return;
+                  }
+                  const MAX_MS = 4000;
+                  const MIN_STABLE_FRAMES = 8;
+                  const MIN_STABLE_MS = 150;
+                  const startedAt = performance.now();
+                  let stableSince = startedAt;
+                  let stableFrames = 0;
+                  let lastScrollTop = body.scrollTop;
+                  let lastTargetTop = target.getBoundingClientRect().top;
+                  let lastScrollH = body.scrollHeight;
+                  let sawScrollEvent = false;
+                  let rafId = 0;
+                  const cleanup = () => {
+                    if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+                    body.removeEventListener('scroll', onScroll);
+                  };
+                  const onScroll = () => { sawScrollEvent = true; };
+                  body.addEventListener('scroll', onScroll, {passive: true});
+                  const tick = (now) => {
+                    const st = body.scrollTop;
+                    const tt = target.getBoundingClientRect().top;
+                    const sh = body.scrollHeight;
+                    const moved = sawScrollEvent
+                      || Math.abs(st - lastScrollTop) >= 0.1
+                      || Math.abs(tt - lastTargetTop) >= 0.1
+                      || Math.abs(sh - lastScrollH) >= 0.1;
+                    sawScrollEvent = false;
+                    if (moved) {
+                      lastScrollTop = st;
+                      lastTargetTop = tt;
+                      lastScrollH = sh;
+                      stableSince = now;
+                      stableFrames = 0;
+                    } else {
+                      stableFrames += 1;
+                      if (stableFrames >= MIN_STABLE_FRAMES && now - stableSince >= MIN_STABLE_MS) {
+                        cleanup();
+                        resolve();
+                        return;
+                      }
+                    }
+                    if (now - startedAt >= MAX_MS) {
+                      cleanup();
+                      reject(new Error(`TOC scroll did not settle within ${MAX_MS}ms (scrollTop=${st}, targetTop=${tt})`));
+                      return;
+                    }
+                    rafId = requestAnimationFrame(tick);
+                  };
+                  rafId = requestAnimationFrame(tick);
+                })''')
 
                 audit = page.evaluate('''() => {
                   const body = document.querySelector('#articleBody');
@@ -885,6 +942,54 @@ class ReadingPrB2BrowserTests(unittest.TestCase):
         final_top = page.evaluate('Math.round(document.querySelector("#articleBody").scrollTop)')
         self.assertEqual(errors, [])
         self.assertLess(final_top, 1000, f'用户主动滚轮介入后延迟图加载绝不得把用户拉回原目标小节: scrollTop={final_top}')
+
+    # 红队 9（#303 过冲回归）：平滑滚动中途提前触发 scrollend 写入 scrollTop 后，合成器残余增量过冲必须被自动拉回顶部
+    def test_9_toc_jump_recovers_from_mid_smooth_scrollend_overshoot(self):
+        page = self._open(390)
+        self._open_blogger_tab(page)
+        page.locator('#blRows .b-title', has_text='科技爱好者周刊（第 423 期）').click()
+        page.wait_for_selector('#articleView.on #btnArtToc:not([hidden])')
+
+        page.locator('#btnArtToc').click()
+        page.wait_for_selector('#tocPanel:not([hidden])')
+        page.locator('#tocList button[data-toc-i="3"]').click()
+        page.wait_for_selector('#tocPanel', state='hidden')
+        page.wait_for_function('''() => {
+          const hs = [...document.querySelectorAll('#articleBody [data-blocks] h2, #articleBody [data-blocks] h3')];
+          const bar = document.querySelector('#artBar').getBoundingClientRect();
+          const r = hs[3].getBoundingClientRect();
+          return r.top >= bar.bottom + 2 && r.top <= bar.bottom + 24;
+        }''')
+
+        page.locator('#btnArtToc').click()
+        page.wait_for_selector('#tocPanel:not([hidden])')
+        page.locator('#tocList button[data-toc-i="9"]').click()
+        page.wait_for_selector('#tocPanel', state='hidden')
+        # 平滑滚动途中人为派发提前到来的 scrollend（模拟前次残留 scrollend），验证不会永久过冲埋进顶栏
+        page.wait_for_timeout(180)
+        page.evaluate('document.querySelector("#articleBody").dispatchEvent(new Event("scrollend"))')
+        page.wait_for_function('''() => {
+          const hs = [...document.querySelectorAll('#articleBody [data-blocks] h2, #articleBody [data-blocks] h3')];
+          const bar = document.querySelector('#artBar').getBoundingClientRect();
+          const r = hs[9].getBoundingClientRect();
+          return r.top >= bar.bottom + 2 && r.top <= bar.bottom + 24;
+        }''')
+        page.wait_for_timeout(450)
+        audit = page.evaluate('''() => {
+          const body = document.querySelector('#articleBody');
+          const bar = document.querySelector('#artBar').getBoundingClientRect();
+          const bodyR = body.getBoundingClientRect();
+          const topEdge = Math.max(bar.bottom, bodyR.top);
+          const hs = [...body.querySelectorAll('[data-blocks] h2, [data-blocks] h3')];
+          const r = hs[9].getBoundingClientRect();
+          return {
+            scrollTop: Math.round(body.scrollTop),
+            offsetErrorPx: Math.round(r.top - (topEdge + 10)),
+            passesRange: r.top >= bar.bottom + 2 && r.top <= bar.bottom + 24,
+          };
+        }''')
+        self.assertTrue(audit['passesRange'], f'中途 scrollend 触发后仍须精准停在目标小节顶部: {audit}')
+        self.assertLessEqual(abs(audit['offsetErrorPx']), 4, audit)
 
 
 if __name__ == '__main__':
