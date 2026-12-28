@@ -293,6 +293,10 @@ class ReadingPrB3BrowserTests(unittest.TestCase):
           return raw ? JSON.parse(raw) : null;
         }}''')
 
+    def _wait_read_pos_settled(self, page):
+        # 等 initArticleReadPos 对目标块之前的待解码图片完成全部重定位回调，避免撞上「图片已定高但 load 回调尚未跑」的瞬间
+        page.wait_for_function("() => !document.querySelector('#articleBody')?.dataset.readPosSettling")
+
     # 红队 1：退出重开 & 整页刷新停在 #/item/<id>：精准恢复到滚动前顶部可见的同一段落块
     def test_1_close_reopen_and_full_reload_restore_exact_block(self):
         page = self._open(390, scheme='dark')
@@ -317,7 +321,7 @@ class ReadingPrB3BrowserTests(unittest.TestCase):
         # 1a. 从列表重开同一篇 -> 精准回位到同一可见块
         page.locator('#blRows .b-title', has_text='周刊长文 A').click()
         page.wait_for_selector('#articleView.on #articleBody [data-blocks]')
-        page.wait_for_timeout(120)
+        self._wait_read_pos_settled(page)
         after_reopen = self._first_visible_block_info(page)
         self.assertEqual(after_reopen['index'], before['index'])
         self.assertEqual(after_reopen['text'], before['text'])
@@ -327,7 +331,7 @@ class ReadingPrB3BrowserTests(unittest.TestCase):
         self.assertIn('#/item/', page.evaluate('location.hash'))
         page.reload()
         page.wait_for_selector('#articleView.on #articleBody [data-blocks]')
-        page.wait_for_timeout(150)
+        self._wait_read_pos_settled(page)
         after_reload = self._first_visible_block_info(page)
         self.assertEqual(after_reload['index'], before['index'])
         self.assertEqual(after_reload['text'], before['text'])
@@ -382,7 +386,7 @@ class ReadingPrB3BrowserTests(unittest.TestCase):
 
                 page.locator('#blRows .b-title', has_text='周刊长文 A').click()
                 page.wait_for_selector('#articleView.on #btnArtToc:not([hidden])')
-                page.wait_for_timeout(150)
+                self._wait_read_pos_settled(page)
 
                 after = self._first_visible_block_info(page)
                 self.assertEqual(after['index'], target_meta['blockIndex'], f'26px 重排后必须仍落回同一块: {after}')
@@ -506,7 +510,7 @@ class ReadingPrB3BrowserTests(unittest.TestCase):
         page.locator('#articleView').wait_for(state='hidden')
         page.locator('#blRows .b-title', has_text='周刊长文 B').click()
         page.wait_for_selector('#articleView.on #articleBody [data-blocks]')
-        page.wait_for_timeout(100)
+        self._wait_read_pos_settled(page)
         restored_b = self._first_visible_block_info(page)
         self.assertEqual(restored_b['index'], 12)
 
