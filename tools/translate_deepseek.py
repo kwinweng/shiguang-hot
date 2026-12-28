@@ -53,7 +53,7 @@ from rebang.ai_gateway import (  # noqa: E402
 )
 from rebang.translate import Cache, list_pending  # noqa: E402
 from rebang.translate.reply import ReplyState, parse_reply  # noqa: E402
-from rebang.translate.request_state import RequestStore, StoreUnavailable, request_key  # noqa: E402
+from rebang.translate.request_state import RequestStore, StoreLocked, StoreUnavailable, request_key  # noqa: E402
 
 TARGET = 'zh'
 MODEL = 'deepseek-flash'  # 固定本人批准的模型，不能仅凭名字含 flash 就放行。
@@ -328,19 +328,25 @@ def batches(rows, max_items, max_chars):
         yield cur
 
 
+def _store_error_label(prefix, exc):
+    kind = 'lock timeout' if isinstance(exc, StoreLocked) else 'store error'
+    return f'{prefix}: {kind}'
+
+
 def row_request_key(row):
     return request_key(row['src'], row.get('src_lang', 'en'), TARGET)
 
 
-def translate_batch(store, rows, send, *, missing_rows=None, claim_retry=None, refused_rows=None):
+def translate_batch(store, rows, send, *, missing_rows=None, claim_retry=None, refused_rows=None,
+                    deferred_saves=None):
     """Send only newly claimed rows; report settled truncation gaps and refusals."""
     try:
         keys = [row_request_key(row) for row in rows]
         tickets = ([claim.ticket for claim in store.claim_batch(keys)]
                    if claim_retry is None else claim_retry(keys))
         claimed = [(row, ticket) for row, ticket in zip(rows, tickets) if ticket is not None]
-    except StoreUnavailable:
-        return [(row, None) for row in rows], [], 'private request store unavailable'
+    except StoreUnavailable as exc:
+        return [(row, None) for row in rows], [], _store_error_label('private request store unavailable', exc)
     if not claimed:
         return [], [], None
 
@@ -382,8 +388,16 @@ def translate_batch(store, rows, send, *, missing_rows=None, claim_retry=None, r
     usages = [usage] if sent else []
     try:
         accepted = store.finish_batch(outcomes)
-    except StoreUnavailable:
-        return [(row, None) for row, _ in claimed], usages, 'private request result was not saved'
+    except StoreUnavailable as exc:
+        if deferred_saves is not None and isinstance(exc, StoreLocked):
+            deferred_saves.append({
+                'claimed': claimed,
+                'outcomes': outcomes,
+                'unresolved': unresolved,
+                'err': err,
+            })
+            return [], usages, None
+        return [(row, None) for row, _ in claimed], usages, _store_error_label('private request result was not saved', exc)
     if refused_rows is not None and unresolved == 'failed':
         refused_rows.extend(row for (row, _), saved in zip(claimed, accepted) if saved)
     # An all-unknown reply (including empty length replies) is not a partial success.
@@ -404,8 +418,8 @@ def translate_segments(store, send, *, rows=None, **batch_options):
     if rows is None:
         try:
             rows = segment_rows(store)
-        except StoreUnavailable:
-            return [], [], 'private request store unavailable'
+        except StoreUnavailable as exc:
+            return [], [], _store_error_label('private request store unavailable', exc)
     res, usages, err = translate_batch(store, rows, send, **batch_options)
     return [(row, bool(zh)) for row, zh in res], usages, 'private translation failed' if err else None
 
@@ -463,21 +477,25 @@ def main(argv=None, *, allow_loopback=False):
 
     t0 = time.time()
     deadline = t0 + args.max_minutes * 60
-    store = RequestStore(Path(REPO) / 'var/rebang/translate-private/requests.sqlite3')
+    store = RequestStore(
+        Path(REPO) / 'var/rebang/translate-private/requests.sqlite3',
+        deadline=deadline,
+        clock=lambda: time.time(),
+    )
     cache = None if args.segments else Cache(args.cache)
     if args.segments:
         try:
             pending = segment_rows(store)
-        except StoreUnavailable:
-            die(2, 'private request store unavailable')
+        except StoreUnavailable as exc:
+            die(2, _store_error_label('private request store unavailable', exc))
         rows, total_pending = pending[:limit], len(pending)
     else:
         pending, total_pending = list_pending(cache), len(cache.pending)
         if pending:
             try:
                 eligible = store.claimable_keys(row_request_key(row) for row in pending)
-            except StoreUnavailable:
-                die(2, 'private request store unavailable')
+            except StoreUnavailable as exc:
+                die(2, _store_error_label('private request store unavailable', exc))
             pending = [row for row in pending if row_request_key(row) in eligible]
         rows = pending[:limit]
     if gw_config is None:
@@ -518,19 +536,21 @@ def main(argv=None, *, allow_loopback=False):
             return store.claim_retry_batch(keys)
 
     def work(batch, retry):
-        missing_rows, refused_rows = [], []
+        missing_rows, refused_rows, deferred = [], [], []
         opts = {'claim_retry': claim_retry} if retry else {'missing_rows': missing_rows}
         opts['refused_rows'] = refused_rows
+        opts['deferred_saves'] = deferred
         send = partial(client.call, retry_deadline=deadline) if retry else client.call
         if args.segments:
             result = translate_segments(store, send, rows=batch, **opts)
         else:
             result = translate_batch(store, batch, send, **opts)
         batch_engine = client.last_engine if isinstance(client, GatewayWithFallback) else default_engine
-        return *result, missing_rows, refused_rows, retry, batch_engine
+        return *result, missing_rows, refused_rows, deferred, retry, batch_engine
 
     todo = list(batches(rows, args.batch_items, args.batch_chars))
     errors = {}
+    deferred_saves = []
     last_save = time.time()
     with ThreadPoolExecutor(max_workers=args.threads) as pool:
         it = iter(todo)
@@ -550,10 +570,12 @@ def main(argv=None, *, allow_loopback=False):
         while running:
             fut = next(as_completed(running))
             running.discard(fut)
-            res, usages, err, missing_rows, refused_rows, retry, batch_engine = fut.result()
+            res, usages, err, missing_rows, refused_rows, deferred, retry, batch_engine = fut.result()
             refused += len(refused_rows)
             for u in usages:
                 add_usage(u)
+            for item in deferred:
+                deferred_saves.append({**item, 'retry': retry, 'batch_engine': batch_engine})
             for row, zh in res:  # 只在主线程写缓存
                 if zh:
                     if cache is not None:
@@ -572,24 +594,54 @@ def main(argv=None, *, allow_loopback=False):
                     elif refused_rows and not stopped:
                         # The cause is the account, not these rows: more sends would be refused too.
                         stopped = 'request refused'
+                elif deferred:
+                    # Keep counting store lock pressure so we stop issuing new requests if the DB stays locked.
+                    consecutive += 1
+                    if consecutive >= args.max_consecutive_fail:
+                        stopped = 'consecutive failures'
                 elif not retry or usages:
                     # A refused retry sent nothing and is not a successful request.
                     consecutive = 0
-            if cache is not None and time.time() - last_save > 60:
+            if cache is not None and (cache._dirty_entries or cache._dirty_pending) and time.time() - last_save > 60:
                 cache.save(tolerate_pending_io=True)
                 last_save = time.time()
             if time.time() > deadline and not stopped:
                 with retry_gate:
                     stopped = 'max-minutes'
             submit_next(missing_rows)
+    for item in deferred_saves:
+        try:
+            accepted = store.finish_batch(item['outcomes'])
+        except StoreUnavailable as exc:
+            err_label = _store_error_label('private request result was not saved', exc)
+            errors[err_label] = errors.get(err_label, 0) + 1
+            for row, _ in item['claimed']:
+                failed_rows[row['key']] = None
+            continue
+        if item['unresolved'] == 'failed':
+            refused += sum(1 for saved in accepted if saved)
+        for (row, _), (_, _, zh), saved in zip(item['claimed'], item['outcomes'], accepted):
+            if saved and zh:
+                if cache is not None:
+                    cache.put(row['src'], row.get('src_lang', 'en'), zh, item['batch_engine'])
+                stats['done'] += 1
+                if item['retry']:
+                    failed_rows.pop(row['key'], None)
+            else:
+                failed_rows[row['key']] = None
+        if item['err']:
+            err_label = 'private translation failed' if args.segments else item['err']
+            errors[err_label] = errors.get(err_label, 0) + 1
     if cache is None:
         try:
             remaining = len(segment_rows(store))
-        except StoreUnavailable:
-            die(2, 'private request store unavailable')
-    else:
+        except StoreUnavailable as exc:
+            die(2, _store_error_label('private request store unavailable', exc))
+    elif rows or cache._dirty_entries or cache._dirty_pending:
         cache.save(tolerate_pending_io=True)
         remaining = len(Cache(args.cache).pending)
+    else:
+        remaining = len(cache.pending)
     summary = {
         'model': gw_config.model if gw_config is not None else model,
         'effort': args.effort, 'pending_before': total_pending, 'selected': len(rows),
