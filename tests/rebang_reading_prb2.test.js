@@ -156,3 +156,46 @@ test('红队 4：静态红线与安全契约（不改 blocksHTML/无标题 id、
   assert.match(designMd, /\.d-dock/);
   assert.match(designMd, /blocksHTML/);
 });
+
+test('红队 5：目录跳转图片延迟撑高追平决策 planTocJumpRealign 与生命周期收口契约（item:1021）', () => {
+  // 1. 平滑滚动途中：上方图片延迟加载撑高 425px -> 续滚 smooth 至新目标
+  assert.deepEqual(
+    L.planTocJumpRealign({scrollTop: 900, nextTop: 2225, lastTargetTop: 1800, arrived: false, reduceMotion: false}),
+    {action: 'smooth', top: 2225},
+  );
+  // 2. 平滑滚动途中：目标坐标未变化（误差 <= 1px）-> 忽略，不重打断动画
+  assert.deepEqual(
+    L.planTocJumpRealign({scrollTop: 900, nextTop: 1801, lastTargetTop: 1800, arrived: false, reduceMotion: false}),
+    {action: 'none', top: 1801},
+  );
+  // 3. 滚动到站后：慢图或破图占位再撑高 425px -> 立即 instant 补偿对齐顶部
+  assert.deepEqual(
+    L.planTocJumpRealign({scrollTop: 1800, nextTop: 2225, lastTargetTop: 1800, arrived: true, reduceMotion: false}),
+    {action: 'instant', top: 2225},
+  );
+  // 4. 滚动到站后：已精确对齐（误差 <= 1px）-> 忽略
+  assert.deepEqual(
+    L.planTocJumpRealign({scrollTop: 2225, nextTop: 2224.4, lastTargetTop: 2225, arrived: true, reduceMotion: false}),
+    {action: 'none', top: 2224},
+  );
+  // 5. reduced-motion 模式下：无论 arrived 与否都走 instant 补偿
+  assert.deepEqual(
+    L.planTocJumpRealign({scrollTop: 1800, nextTop: 2225, lastTargetTop: 1800, arrived: false, reduceMotion: true}),
+    {action: 'instant', top: 2225},
+  );
+  // 6. 非法输入与负值安全钳位
+  assert.deepEqual(L.planTocJumpRealign({scrollTop: 100, nextTop: NaN, arrived: true}), {action: 'none', top: null});
+  assert.deepEqual(L.planTocJumpRealign({scrollTop: 100, nextTop: -50, arrived: true}), {action: 'instant', top: 0});
+
+  // 7. app.js TOC 追平实现契约：捕获图片 load/error + ResizeObserver + 用户交互立即放手 + 切篇/原文/重开清理
+  const tocStart = appJs.indexOf('/* ---------- 长文折叠目录');
+  const tocEnd = appJs.indexOf('/* ---------- 详情破图定高占位');
+  const tocBlock = appJs.slice(tocStart, tocEnd);
+  assert.match(tocBlock, /L\.planTocJumpRealign\(/);
+  assert.match(tocBlock, /body\.addEventListener\('load',\s*onMedia,\s*true\)/);
+  assert.match(tocBlock, /body\.addEventListener\('error',\s*onMedia,\s*true\)/);
+  assert.match(tocBlock, /ResizeObserver/);
+  assert.match(tocBlock, /\['wheel',\s*'touchstart',\s*'pointerdown'\]/);
+  assert.match(tocBlock, /resetArticleToc\(\)\s*\{\s*cancelTocJumpSettle\(\);/);
+  assert.match(appJs, /function syncTocForOrigMode\(inOrig\)\s*\{\s*if \(inOrig\)\s*\{\s*cancelTocJumpSettle\(\);/);
+});
