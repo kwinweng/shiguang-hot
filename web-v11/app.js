@@ -4776,6 +4776,7 @@
   }
   function initArticleReadPos(body, id, {fromStep = false} = {}) {
     cancelReadPosSettle();
+    if (body) delete body.dataset.readPosSettling;
     if (readPosState.saveTimer) {
       clearTimeout(readPosState.saveTimer);
       readPosState.saveTimer = 0;
@@ -4814,9 +4815,13 @@
       );
       if (pendingImgs.length) {
         const av = $('#articleView');
-        const onImg = () => {
+        const settledImgs = new Set();
+        body.dataset.readPosSettling = '1';
+        const onImg = ev => {
           if (!articleOpen || articleGen !== gen || readPosState.activeId !== id) { cancelReadPosSettle(); return; }
           applyReadPosEntry(body, entry, collected);
+          if (ev && ev.currentTarget) settledImgs.add(ev.currentTarget);
+          if (settledImgs.size >= pendingImgs.length) cancelReadPosSettle();
         };
         const onUser = () => cancelReadPosSettle();
         const timer = setTimeout(onUser, 2500);
@@ -4827,6 +4832,7 @@
         ['wheel', 'touchstart', 'pointerdown'].forEach(ev => av?.addEventListener(ev, onUser, {once: true, passive: true}));
         document.addEventListener('keydown', onUser, {once: true, passive: true});
         readPosState.settleClean = () => {
+          delete body.dataset.readPosSettling;
           clearTimeout(timer);
           pendingImgs.forEach(img => {
             img.removeEventListener('load', onImg);
