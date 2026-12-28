@@ -1,8 +1,8 @@
 {
  "schema": "rebang.search-index/1",
- "publication_id": "65deaf1329bde546e0d92b2327a71abde6b75cdc2044cd052cfdffe08eab5bcb",
+ "publication_id": "d2084c6929f17b26c70dbb891840d1bbd996f1708d51a3f8343d255d09a36cdd",
  "timezone": "Asia/Shanghai",
- "generated_at": "2026-12-29T00:19:58+08:00",
+ "generated_at": "2026-12-29T01:18:14+08:00",
  "entries": [
   {
    "id": "github-trending:thisnick/agent-wechat",
@@ -12,7 +12,7 @@
    "source_name": "GitHub Trending",
    "title": "thisnick/agent-wechat · 适用于桌面端、CLI、API 及 AI Agent 的开源微信客户端替代方案 (OpenClaw) · 开源微信客户端",
    "summary": "适用于桌面端、CLI、API 及 AI Agent 的开源微信客户端替代方案 (OpenClaw) · 开源微信客户端",
-   "published_at": "2026-12-29T00:17:09+08:00",
+   "published_at": "2026-12-29T01:15:28+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -32,7 +32,7 @@
    "source_name": "GitHub Trending",
    "title": "opendatalab/MinerU · 将 PDF 和 Office 文档等复杂文件转换为适合大语言模型的 Markdown/JSON，助力你的智能体工作流。",
    "summary": "将 PDF 和 Office 文档等复杂文件转换为适合大语言模型的 Markdown/JSON，助力你的智能体工作流。",
-   "published_at": "2026-12-29T00:17:09+08:00",
+   "published_at": "2026-12-29T01:15:28+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -52,7 +52,7 @@
    "source_name": "GitHub Trending",
    "title": "lusor-ai/lusor · 让智能体走向移动端。在云端规模化部署真实的 iPhone 和 Android 设备。",
    "summary": "让智能体走向移动端。在云端规模化部署真实的 iPhone 和 Android 设备。",
-   "published_at": "2026-12-29T00:17:09+08:00",
+   "published_at": "2026-12-29T01:15:28+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -72,7 +72,7 @@
    "source_name": "GitHub Trending",
    "title": "google/or-tools · Google 的运筹学工具：",
    "summary": "Google 的运筹学工具：",
-   "published_at": "2026-12-29T00:17:09+08:00",
+   "published_at": "2026-12-29T01:15:28+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -92,7 +92,7 @@
    "source_name": "GitHub Trending",
    "title": "Thysrael/Horizon · 📡 你的专属 AI 新闻雷达。杂音更少，干货更多。| 用 AI 构建你专属的新闻雷达",
    "summary": "📡 你的专属 AI 新闻雷达。杂音更少，干货更多。| 用 AI 构建你专属的新闻雷达",
-   "published_at": "2026-12-29T00:17:09+08:00",
+   "published_at": "2026-12-29T01:15:28+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -112,7 +112,7 @@
    "source_name": "GitHub Trending",
    "title": "Panniantong/Agent-Reach · 为你的 AI 智能体装上洞察整个互联网的双眼。阅读并搜索 Twitter、Reddit、YouTube、GitHub、Bilibili、小红书——只需一个 CLI，零 API 费用。",
    "summary": "为你的 AI 智能体装上洞察整个互联网的双眼。阅读并搜索 Twitter、Reddit、YouTube、GitHub、Bilibili、小红书——只需一个 CLI，零 API 费用。",
-   "published_at": "2026-12-29T00:17:09+08:00",
+   "published_at": "2026-12-29T01:15:28+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -132,7 +132,7 @@
    "source_name": "GitHub Trending",
    "title": "NVIDIA/warp · 用于 GPU 加速仿真、机器人技术与机器学习的 Python 框架。",
    "summary": "用于 GPU 加速仿真、机器人技术与机器学习的 Python 框架。",
-   "published_at": "2026-12-29T00:17:09+08:00",
+   "published_at": "2026-12-29T01:15:28+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -152,7 +152,7 @@
    "source_name": "GitHub Trending",
    "title": "BitterSecurity/Decepticon · 红队自主黑客代理",
    "summary": "红队自主黑客代理",
-   "published_at": "2026-12-29T00:17:09+08:00",
+   "published_at": "2026-12-29T01:15:28+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -172,7 +172,7 @@
    "source_name": "GitHub Trending",
    "title": "0x0funky/agent-sprite-forge · 能将一条指令转化为 2D 游戏素材的智能体技能：角色、招式、地图，如今甚至能直接生成可在浏览器中游玩的完整游戏。",
    "summary": "能将一条指令转化为 2D 游戏素材的智能体技能：角色、招式、地图，如今甚至能直接生成可在浏览器中游玩的完整游戏。",
-   "published_at": "2026-12-29T00:17:09+08:00",
+   "published_at": "2026-12-29T01:15:28+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -183,6 +183,48 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 151
+  },
+  {
+   "id": "blog-six-colors:https://sixcolors.com/?p=42900",
+   "kind": "post",
+   "channel": null,
+   "source_id": "blog-six-colors",
+   "source_name": "Six Colors",
+   "title": "（赞助）Obscura VPN：如果私有中继能适用于每个应用会怎样？",
+   "summary": "感谢 Obscura VPN 本周赞助 Six Colors。Obscura 最初为 Mac 打造，在互联网隐私和 VPN 方面采取了令人耳目一新的不同做法。…",
+   "published_at": "2026-12-29T01:00:29+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": null,
+   "display_title": "（赞助）Obscura VPN：如果私有中继能适用于每个应用会怎样？",
+   "display_summary": "感谢 Obscura VPN 本周赞助 Six Colors。Obscura 最初为 Mac 打造，在互联网隐私和 VPN 方面采取了令人耳目一新的不同做法。…",
+   "translation_title": "（赞助）Obscura VPN：如果私有中继能适用于每个应用会怎样？",
+   "translation_summary": "感谢 Obscura VPN 本周赞助 Six Colors。Obscura 最初为 Mac 打造，在互联网隐私和 VPN 方面采取了令人耳目一新的不同做法。…",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 103
+  },
+  {
+   "id": "wallstreetcn:https://wallstreetcn.com/articles/3789038",
+   "kind": "news",
+   "channel": "finance",
+   "source_id": "wallstreetcn",
+   "source_name": "华尔街见闻",
+   "title": "美袭古巴冲击“圣诞行情”，三大美股指回落，芯片指数盘中跌超1%，稀土股大涨",
+   "summary": "美东时间12月28日周一，美股三大股指集体回落，上周四启动的年末“圣诞行情”未能延续。美国袭击古巴叠加特朗普考虑放行芯片出口限制法案，令科技股、尤其是半导体股承压，稀土矿商股则逆势大涨。 芯片股领跌，英伟达、美光走弱 周一早盘尾声时，三大美股指均跌不足1%，费城半导体指数（SOX）跌超1%。 上周四、圣诞节前最后一个交易日，三大股指已连续第二个交易日收涨，其中，标普500和纳指收创约六周新高，道指刷新两周高位。市场原本期待季节性“圣诞老人行情”延续，但周一的下跌令这一势头遭遇挑战。 芯片股成为抛售焦点。盘中英伟达（NVDA）曾跌超2%，美光（MU）跌超3%，英特尔（INTC）跌近2%。闪迪（S…",
+   "published_at": "2026-12-29T00:31:19+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://wpimg-wscn.awtmt.com/e2736144-dfe5-44e7-8a81-813a94d481c3.png"
+   },
+   "display_title": "美袭古巴冲击“圣诞行情”，三大美股指回落，芯片指数盘中跌超1%，稀土股大涨",
+   "display_summary": "美东时间12月28日周一，美股三大股指集体回落，上周四启动的年末“圣诞行情”未能延续。美国袭击古巴叠加特朗普考虑放行芯片出口限制法案，令科技股、尤其是半导体股承压，稀土矿商股则逆势大涨。 芯片股领跌，英伟达、美光走弱 周一早盘尾声时，三大美股指均跌不足1%，费城半导体指数（SOX）跌超1%。 上周四、圣诞节前最后一个交易日，三大股指已连续第二个交易日收涨，其中，标普500和纳指收创约六周新高，道指刷新两周高位。市场原本期待季节性“圣诞老人行情”延续，但周一的下跌令这一势头遭遇挑战。 芯片股成为抛售焦点。盘中英伟达（NVDA）曾跌超2%，美光（MU）跌超3%，英特尔（INTC）跌近2%。闪迪（S…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 3269
   },
   {
    "id": "dw-zh:80309013",
@@ -295,6 +337,50 @@
    "word_count": 15
   },
   {
+   "id": "npr-world:https://www.npr.org/2026/12/28/nx-s1-6093984/world-react-us-attack-cuba",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "npr-world",
+   "source_name": "NPR World",
+   "title": "各国领导人对美国袭击古巴作出回应，各方多予以谴责",
+   "summary": "在美国夜间对古巴发动“精准打击”后，从美国盟友法国到地区大国墨西哥和巴西，国际社会迅速予以谴责。",
+   "published_at": "2026-12-28T23:00:24+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://npr-production-npr.s3.us-east-1.amazonaws.com/brightspot/54/23/1a521b8a474fb57e7d4df60961b3/ap26362455428134.jpg"
+   },
+   "display_title": "各国领导人对美国袭击古巴作出回应，各方多予以谴责",
+   "display_summary": "在美国夜间对古巴发动“精准打击”后，从美国盟友法国到地区大国墨西哥和巴西，国际社会迅速予以谴责。",
+   "translation_title": "各国领导人对美国袭击古巴作出回应，各方多予以谴责",
+   "translation_summary": "在美国夜间对古巴发动“精准打击”后，从美国盟友法国到地区大国墨西哥和巴西，国际社会迅速予以谴责。",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 2572
+  },
+  {
+   "id": "ieee-spectrum:https://spectrum.ieee.org/neuromorphic-gadgets",
+   "kind": "news",
+   "channel": "tech-ai",
+   "source_id": "ieee-spectrum",
+   "source_name": "IEEE Spectrum",
+   "title": "类脑计算将于 2027 年走向大众消费市场",
+   "summary": "类脑计算机的灵感源自大脑的神经回路及其低功耗高效率的特性，此前大多仅停留在科研与小众应用领域。但未来一年可能迎来转折，类脑芯片或将以崭新的形…",
+   "published_at": "2026-12-28T23:00:03+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://spectrum.ieee.org/media-library/stylized-pink-microchip-with-organic-neuron-like-pattern-on-dark-blue-background.png?id=68941512&width=980"
+   },
+   "display_title": "类脑计算将于 2027 年走向大众消费市场",
+   "display_summary": "类脑计算机的灵感源自大脑的神经回路及其低功耗高效率的特性，此前大多仅停留在科研与小众应用领域。但未来一年可能迎来转折，类脑芯片或将以崭新的形…",
+   "translation_title": "类脑计算将于 2027 年走向大众消费市场",
+   "translation_summary": "类脑计算机的灵感源自大脑的神经回路及其低功耗高效率的特性，此前大多仅停留在科研与小众应用领域。但未来一年可能迎来转折，类脑芯片或将以崭新的形…",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 2192
+  },
+  {
    "id": "blog-latent-space:urn:latent-space:post:post_2eef7528-527b-4c65-893f-50a51194ec7c",
    "kind": "post",
    "channel": null,
@@ -339,6 +425,28 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 724
+  },
+  {
+   "id": "bbc-world:https://www.bbc.co.uk/news/videos/cm3vvp4225w6o#2",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "分析人士：美国公布的古巴无人机照片“平平无奇”",
+   "summary": "《经济学人》华盛顿分社社长表示，美国所描绘的威胁与公开的照片之间存在差距。",
+   "published_at": "2026-12-28T22:47:15+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/b108/live/aa94a1e0-02cf-11f2-857b-116d6e26972c.jpg"
+   },
+   "display_title": "分析人士：美国公布的古巴无人机照片“平平无奇”",
+   "display_summary": "《经济学人》华盛顿分社社长表示，美国所描绘的威胁与公开的照片之间存在差距。",
+   "translation_title": "分析人士：美国公布的古巴无人机照片“平平无奇”",
+   "translation_summary": "《经济学人》华盛顿分社社长表示，美国所描绘的威胁与公开的照片之间存在差距。",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 212
   },
   {
    "id": "bbc-zh:https://www.bbc.com/zhongwen/articles/cq622ekp6e36o/trad#0",
@@ -423,6 +531,28 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 1105
+  },
+  {
+   "id": "bbc-world:https://www.bbc.co.uk/news/videos/ckr553070prvo#2",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "美国为何对古巴发动袭击？",
+   "summary": "BBC 安全事务记者 Frank Gardner 分析了美国袭击古巴的原因以及后续走向。",
+   "published_at": "2026-12-28T22:19:07+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/c124/live/67ca5480-02c6-11f2-b462-6bbda1ac84cb.jpg"
+   },
+   "display_title": "美国为何对古巴发动袭击？",
+   "display_summary": "BBC 安全事务记者 Frank Gardner 分析了美国袭击古巴的原因以及后续走向。",
+   "translation_title": "美国为何对古巴发动袭击？",
+   "translation_summary": "BBC 安全事务记者 Frank Gardner 分析了美国袭击古巴的原因以及后续走向。",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 214
   },
   {
    "id": "xhqcankao:34009",
@@ -685,6 +815,30 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 1731
+  },
+  {
+   "id": "weibo-1577826897:Ry4JGxnQv",
+   "kind": "post",
+   "channel": null,
+   "source_id": "weibo-1577826897",
+   "source_name": "Fenng（冯大辉）",
+   "title": "",
+   "summary": "小红书「你的年度诗篇」这活儿整的 原来我竟然是这样的老舅 🥲 读完才发觉，那些以为被忽略的细碎小事，原来一直都被认真记录着。 有诗意，有旋律，这一年算是有了收尾了吧。",
+   "published_at": "2026-12-28T21:32:45+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "media/weibo/ed939d9edbd72755.webp",
+    "width": 1180,
+    "height": 1572
+   },
+   "display_title": "小红书「你的年度诗篇」这活儿整的 原来我竟然是这样的老舅 🥲 读完才发觉，那些以为被忽略的细碎小事，原来一直都被认真记录着。 有诗意，有旋律，这一年算是有了收尾了吧。",
+   "display_summary": "小红书「你的年度诗篇」这活儿整的 原来我竟然是这样的老舅 🥲 读完才发觉，那些以为被忽略的细碎小事，原来一直都被认真记录着。 有诗意，有旋律，这一年算是有了收尾了吧。",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 79
   },
   {
    "id": "wallstreetcn:https://wallstreetcn.com/articles/3789061",
@@ -961,6 +1115,26 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 395
+  },
+  {
+   "id": "weibo-1577826897:Ry4f6oc6G",
+   "kind": "post",
+   "channel": null,
+   "source_id": "weibo-1577826897",
+   "source_name": "Fenng（冯大辉）",
+   "title": "",
+   "summary": "推上有人说： 古巴拥有： • 免费医疗 • 免费大学及医学院教育 • 超过80%的住房无抵押贷款 • 政府补贴的食品配给 在华盛顿看来，这是国家安全威胁，他们迫不及待地想给古巴人带来一些「自由」和医疗债务。 然后有条留言说： 我是在古巴出生的。别拿那些宣传糊弄我。 • 免费医疗，但药品严重短缺。 • 免费医学院教育，但医生每月收入只有相当于 14–16 美元。 • 无房贷住房，但 35% 的住房状…",
+   "published_at": "2026-12-28T20:17:23+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "推上有人说： 古巴拥有： • 免费医疗 • 免费大学及医学院教育 • 超过80%的住房无抵押贷款 • 政府补贴的食品配给 在华盛顿看来，这是国家安全威胁，他们迫不及待地想给古巴人带来一些「自由」和医疗债务。 然后有条留言说： 我是在古巴出生的。别拿那些宣传糊弄我。 • 免费医疗，但药品严重短缺。 • 免费医学院教育，但医生每月收入只有相当于 14–16 美元。 • 无房贷住房，但 35% 的住房状…",
+   "display_summary": "推上有人说： 古巴拥有： • 免费医疗 • 免费大学及医学院教育 • 超过80%的住房无抵押贷款 • 政府补贴的食品配给 在华盛顿看来，这是国家安全威胁，他们迫不及待地想给古巴人带来一些「自由」和医疗债务。 然后有条留言说： 我是在古巴出生的。别拿那些宣传糊弄我。 • 免费医疗，但药品严重短缺。 • 免费医学院教育，但医生每月收入只有相当于 14–16 美元。 • 无房贷住房，但 35% 的住房状…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 312
   },
   {
    "id": "xhqcankao:34007",
@@ -10915,28 +11089,6 @@
    "word_count": 3061
   },
   {
-   "id": "npr-world:https://www.npr.org/2026/12/27/g-s1-161208/israel-kills-hezbollah-military-chief-in-major-attack-in-lebanon",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "npr-world",
-   "source_name": "NPR World",
-   "title": "以色列在对黎巴嫩的大规模袭击中打死真主党军事首领",
-   "summary": "周六，以色列军方在贝鲁特附近的黎巴嫩山地区袭击了一名真主党军事翼的高级成员，这是数月来以军袭击距黎巴嫩首都最近的一次。",
-   "published_at": "2026-12-27T22:56:47+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://npr-production-npr.s3.us-east-1.amazonaws.com/brightspot/97/04/69984d3848a69d342b854ba83f6b/ap26360749655859.jpg"
-   },
-   "display_title": "以色列在对黎巴嫩的大规模袭击中打死真主党军事首领",
-   "display_summary": "周六，以色列军方在贝鲁特附近的黎巴嫩山地区袭击了一名真主党军事翼的高级成员，这是数月来以军袭击距黎巴嫩首都最近的一次。",
-   "translation_title": "以色列在对黎巴嫩的大规模袭击中打死真主党军事首领",
-   "translation_summary": "周六，以色列军方在贝鲁特附近的黎巴嫩山地区袭击了一名真主党军事翼的高级成员，这是数月来以军袭击距黎巴嫩首都最近的一次。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1344
-  },
-  {
    "id": "google-deepmind:https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/",
    "kind": "news",
    "channel": "tools",
@@ -12680,30 +12832,6 @@
    "word_count": 1349
   },
   {
-   "id": "weibo-1577826897:RxTcx9S4t",
-   "kind": "post",
-   "channel": null,
-   "source_id": "weibo-1577826897",
-   "source_name": "Fenng（冯大辉）",
-   "title": "",
-   "summary": "这不是明显不正当竞争吗？我打个滴滴，医院门口不能定位，交通管制。我已经遇到好几次了，第一次还以为真是交通管制，后来发现这变成常态了。 司机说先现在杭州医院这样的公共场所都不允许定位，也不允许停，但是出租车在医院门口停就可以。我看了，医院门口还有几个交警（协警）在那儿「维持秩序」。 求证一下大家也遇到类似情况了吗？",
-   "published_at": "2026-12-27T16:10:51+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/weibo/8f96343bfbca8561.webp",
-    "width": 1206,
-    "height": 2114
-   },
-   "display_title": "这不是明显不正当竞争吗？我打个滴滴，医院门口不能定位，交通管制。我已经遇到好几次了，第一次还以为真是交通管制，后来发现这变成常态了。 司机说先现在杭州医院这样的公共场所都不允许定位，也不允许停，但是出租车在医院门口停就可以。我看了，医院门口还有几个交警（协警）在那儿「维持秩序」。 求证一下大家也遇到类似情况了吗？",
-   "display_summary": "这不是明显不正当竞争吗？我打个滴滴，医院门口不能定位，交通管制。我已经遇到好几次了，第一次还以为真是交通管制，后来发现这变成常态了。 司机说先现在杭州医院这样的公共场所都不允许定位，也不允许停，但是出租车在医院门口停就可以。我看了，医院门口还有几个交警（协警）在那儿「维持秩序」。 求证一下大家也遇到类似情况了吗？",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 155
-  },
-  {
    "id": "x-xingjia520:2137097848349196370",
    "kind": "post",
    "channel": null,
@@ -13322,30 +13450,6 @@
    "word_count": 301
   },
   {
-   "id": "weibo-1577826897:RxSef2zK3",
-   "kind": "post",
-   "channel": null,
-   "source_id": "weibo-1577826897",
-   "source_name": "Fenng（冯大辉）",
-   "title": "",
-   "summary": "当你的内容发布出去后，你根本不知道面对的都是什么认知水平的读者。",
-   "published_at": "2026-12-27T13:42:19+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/weibo/0f2016348f70f6d7.webp",
-    "width": 1206,
-    "height": 1552
-   },
-   "display_title": "当你的内容发布出去后，你根本不知道面对的都是什么认知水平的读者。",
-   "display_summary": "当你的内容发布出去后，你根本不知道面对的都是什么认知水平的读者。",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 32
-  },
-  {
    "id": "x-tspy:2137057334577004703",
    "kind": "post",
    "channel": null,
@@ -13520,26 +13624,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 1478
-  },
-  {
-   "id": "weibo-1577826897:5380714750286321",
-   "kind": "post",
-   "channel": null,
-   "source_id": "weibo-1577826897",
-   "source_name": "Fenng（冯大辉）",
-   "title": "",
-   "summary": "闻所未闻，财新报道， 50 多家第三方支付机构的银企直连业务端口的结算账户遭到黑客借助 AI 工具发起的入侵，个别企业账户资金被盗划数百万元，最近的一波攻击发生在12 月 24 日夜间。 现在具体原因还没找到，有说是第四方支付被攻破。 这个圣诞，好加班呐",
-   "published_at": "2026-12-27T12:30:28+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "闻所未闻，财新报道， 50 多家第三方支付机构的银企直连业务端口的结算账户遭到黑客借助 AI 工具发起的入侵，个别企业账户资金被盗划数百万元，最近的一波攻击发生在12 月 24 日夜间。 现在具体原因还没找到，有说是第四方支付被攻破。 这个圣诞，好加班呐",
-   "display_summary": "闻所未闻，财新报道， 50 多家第三方支付机构的银企直连业务端口的结算账户遭到黑客借助 AI 工具发起的入侵，个别企业账户资金被盗划数百万元，最近的一波攻击发生在12 月 24 日夜间。 现在具体原因还没找到，有说是第四方支付被攻破。 这个圣诞，好加班呐",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 118
   },
   {
    "id": "xhqcankao:33988",
@@ -14077,28 +14161,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 8
-  },
-  {
-   "id": "wallstreetcn:https://wallstreetcn.com/articles/3788981",
-   "kind": "news",
-   "channel": "finance",
-   "source_id": "wallstreetcn",
-   "source_name": "华尔街见闻",
-   "title": "中国1—11月规模以上工业企业利润增长14.8%，电子行业利润同比增长1.0倍",
-   "summary": "12月27日，国家统计局公布的数据显示，1—11月份，全国规模以上工业企业实现利润总额74548.5亿元，同比增长14.8%。 国家统计局称，11月份，规模以上工业企业利润同比增长4.9%。1—11月份，全国规模以上工业企业实现利润总额74548.5亿元，同比增长14.8%。 电子行业成为工业利润增长的主要支撑，利润同比增长1.0倍，拉动全部规模以上工业企业利润增长10.0个百分点。 数据显示，1—11月份，规模以上工业企业实现营业收入131.27万亿元，同比增长6.6%；营业收入利润率为5.68%，同比提高0.41个百分点。从三大门类看，采矿业利润同比增长38.3%，制造业增长16.4%，电…",
-   "published_at": "2026-12-27T10:02:16+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://wpimg-wscn.awtmt.com/1c2bf0e4-1e6f-4d1c-ae45-17fdab6f392a.png"
-   },
-   "display_title": "中国1—11月规模以上工业企业利润增长14.8%，电子行业利润同比增长1.0倍",
-   "display_summary": "12月27日，国家统计局公布的数据显示，1—11月份，全国规模以上工业企业实现利润总额74548.5亿元，同比增长14.8%。 国家统计局称，11月份，规模以上工业企业利润同比增长4.9%。1—11月份，全国规模以上工业企业实现利润总额74548.5亿元，同比增长14.8%。 电子行业成为工业利润增长的主要支撑，利润同比增长1.0倍，拉动全部规模以上工业企业利润增长10.0个百分点。 数据显示，1—11月份，规模以上工业企业实现营业收入131.27万亿元，同比增长6.6%；营业收入利润率为5.68%，同比提高0.41个百分点。从三大门类看，采矿业利润同比增长38.3%，制造业增长16.4%，电…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 2877
   },
   {
    "id": "x-Saccc_c:2137005546733818192",
@@ -16100,50 +16162,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 50
-  },
-  {
-   "id": "dw-world:80272507",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "dw-world",
-   "source_name": "DW World",
-   "title": "极右翼掌权：欧洲各政党与德国选择党（AfD）相比如何",
-   "summary": "德国选择党并非个例：在许多欧洲国家，处于政治光谱极右翼的政党正在崛起，甚至已经进入政府掌权。是什么促成了它们的成功？它们之间又有何异同？",
-   "published_at": "2026-12-26T18:58:00+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://static.dw.com/image/80248429_605.jpg"
-   },
-   "display_title": "极右翼掌权：欧洲各政党与德国选择党（AfD）相比如何",
-   "display_summary": "德国选择党并非个例：在许多欧洲国家，处于政治光谱极右翼的政党正在崛起，甚至已经进入政府掌权。是什么促成了它们的成功？它们之间又有何异同？",
-   "translation_title": "极右翼掌权：欧洲各政党与德国选择党（AfD）相比如何",
-   "translation_summary": "德国选择党并非个例：在许多欧洲国家，处于政治光谱极右翼的政党正在崛起，甚至已经进入政府掌权。是什么促成了它们的成功？它们之间又有何异同？",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 2874
-  },
-  {
-   "id": "dw-world:80297642",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "dw-world",
-   "source_name": "DW World",
-   "title": "刚果（金）：埃博拉疫情遇难人数超过 7000 人",
-   "summary": "医学专家对北基伍省缺乏监测及就医渠道匮乏深感担忧。",
-   "published_at": "2026-12-26T18:48:00+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://static.dw.com/image/80159145_605.jpg"
-   },
-   "display_title": "刚果（金）：埃博拉疫情遇难人数超过 7000 人",
-   "display_summary": "医学专家对北基伍省缺乏监测及就医渠道匮乏深感担忧。",
-   "translation_title": "刚果（金）：埃博拉疫情遇难人数超过 7000 人",
-   "translation_summary": "医学专家对北基伍省缺乏监测及就医渠道匮乏深感担忧。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 637
   },
   {
    "id": "CE_Observe:45091",
@@ -27608,28 +27626,6 @@
    "word_count": 256
   },
   {
-   "id": "android-authority:https://www.androidauthority.com/tcl-85-inch-a400u-tv-deal-3749765/",
-   "kind": "news",
-   "channel": "digital",
-   "source_id": "android-authority",
-   "source_name": "Android Authority",
-   "title": "TCL 85 英寸 A400U 艺术电视使用页面优惠券立减 499 美元",
-   "summary": "在亚马逊领取优惠券，即可以 1300.85 美元拿下这款超大 QD-Mini LED 电视。",
-   "published_at": "2026-12-23T23:11:36+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://www.androidauthority.com/wp-content/uploads/2026/12/TCL-85-Inch-Designer-Series-QD-Mini-LED-TV-Featured.jpg"
-   },
-   "display_title": "TCL 85 英寸 A400U 艺术电视使用页面优惠券立减 499 美元",
-   "display_summary": "在亚马逊领取优惠券，即可以 1300.85 美元拿下这款超大 QD-Mini LED 电视。",
-   "translation_title": "TCL 85 英寸 A400U 艺术电视使用页面优惠券立减 499 美元",
-   "translation_summary": "在亚马逊领取优惠券，即可以 1300.85 美元拿下这款超大 QD-Mini LED 电视。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 622
-  },
-  {
    "id": "blog-latent-space:urn:latent-space:post:post_ce6a9ef5-b132-4827-81b2-0a6c89ad89ea",
    "kind": "post",
    "channel": null,
@@ -32258,26 +32254,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 337
-  },
-  {
-   "id": "blog-six-colors:https://sixcolors.com/post/2026/12/the-rebound-630-get-your-kvetch-in/",
-   "kind": "post",
-   "channel": null,
-   "source_id": "blog-six-colors",
-   "source_name": "Six Colors",
-   "title": "（播客）The Rebound 630：快来吐槽",
-   "summary": "我们讨论了对 27.3 更新的体验、在 HomeView 上持续遇到的困扰，以及在现实中偶遇 Duos 的经历，之后 Lex 尝试下单了一台 Vision Pro。……",
-   "published_at": "2026-12-22T16:00:00+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": null,
-   "display_title": "（播客）The Rebound 630：快来吐槽",
-   "display_summary": "我们讨论了对 27.3 更新的体验、在 HomeView 上持续遇到的困扰，以及在现实中偶遇 Duos 的经历，之后 Lex 尝试下单了一台 Vision Pro。……",
-   "translation_title": "（播客）The Rebound 630：快来吐槽",
-   "translation_summary": "我们讨论了对 27.3 更新的体验、在 HomeView 上持续遇到的困扰，以及在现实中偶遇 Duos 的经历，之后 Lex 尝试下单了一台 Vision Pro。……",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 96
   },
   {
    "id": "OneMillion_AI:6833",
@@ -53205,50 +53181,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 314
-  },
-  {
-   "id": "OneMillion_AI:6613",
-   "kind": "post",
-   "channel": null,
-   "source_id": "OneMillion_AI",
-   "source_name": "动察Beating AI News",
-   "title": "谷歌推出个人版Gemini AI代理：连续对话、主动协助，与Meta、OpenAI竞逐代理赛道",
-   "summary": "12 月 15 日，Gemini 官方在社交媒体上发文宣布推出全新个人版 AI 代理，将其定位为个人化、主动且强大的助手，并整合为单一连续对话体验。 官方介绍称，无论用户是通过打字还是语音交流，都可以在同一对话中自由切换、快速提问、接续之前内容，并直接交办任务。界面会实时显示代理在后台工作或等待进一步输入的视觉提示，让交互更加自然流畅。 官方表示，这一更新还带来主动协助能力。代理会提供定制化的早晨简报，并对紧急更新和未完成事项发出安静提醒，帮助用户避免遗漏重要事项。用户可以同时交办多项任务，例如寻找优惠、致电本地商家或使用 Google Pay 完成结账，并随时查看实时进度、随时介入调整。Ge…",
-   "published_at": "2026-12-15T01:13:17+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "谷歌推出个人版Gemini AI代理：连续对话、主动协助，与Meta、OpenAI竞逐代理赛道",
-   "display_summary": "12 月 15 日，Gemini 官方在社交媒体上发文宣布推出全新个人版 AI 代理，将其定位为个人化、主动且强大的助手，并整合为单一连续对话体验。 官方介绍称，无论用户是通过打字还是语音交流，都可以在同一对话中自由切换、快速提问、接续之前内容，并直接交办任务。界面会实时显示代理在后台工作或等待进一步输入的视觉提示，让交互更加自然流畅。 官方表示，这一更新还带来主动协助能力。代理会提供定制化的早晨简报，并对紧急更新和未完成事项发出安静提醒，帮助用户避免遗漏重要事项。用户可以同时交办多项任务，例如寻找优惠、致电本地商家或使用 Google Pay 完成结账，并随时查看实时进度、随时介入调整。Ge…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 687
-  },
-  {
-   "id": "zaihuapd:45769",
-   "kind": "post",
-   "channel": null,
-   "source_id": "zaihuapd",
-   "source_name": "在花科技圈",
-   "title": "MiniMax 上线 M4 Highspeed，称输出速度为 M4 的 2 至 3 倍",
-   "summary": "12 月 14 日，MiniMax 上线 M4 Highspeed 并开放 API，每百万个输入和输出词元分别收费 1.60 美元和 6.20 美元。MiniMax 称，新版本的智能水平与 M4 相同，每秒可输出 200 个以上词元，输出速度为 M4 的 2 至 3 倍。 MiniMax(official) 🌸 科技圈· 茶馆 · 投稿",
-   "published_at": "2026-12-15T00:18:05+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/zaihuapd/45769_1.webp",
-    "width": 320,
-    "height": 180
-   },
-   "display_title": "MiniMax 上线 M4 Highspeed，称输出速度为 M4 的 2 至 3 倍",
-   "display_summary": "12 月 14 日，MiniMax 上线 M4 Highspeed 并开放 API，每百万个输入和输出词元分别收费 1.60 美元和 6.20 美元。MiniMax 称，新版本的智能水平与 M4 相同，每秒可输出 200 个以上词元，输出速度为 M4 的 2 至 3 倍。 MiniMax(official) 🌸 科技圈· 茶馆 · 投稿",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 0
   },
   {
    "id": "blog-interconnects:https://www.interconnects.ai/p/latest-open-artifacts-26-new-deepseek",
