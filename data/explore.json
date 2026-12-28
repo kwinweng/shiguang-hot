@@ -1,6 +1,34 @@
 {
   "messages": [
     {
+      "category": "看展活动",
+      "day": "",
+      "id": "trial-5b0933c3ff7bf8f354f8",
+      "image": "",
+      "link": "https://www.douban.com/event/38199818/",
+      "section": "play",
+      "source": "douban-events",
+      "source_name": "豆瓣同城·北京本周",
+      "summary": "",
+      "text": "",
+      "time": "",
+      "title": "沉浸式悬疑惊悚喜剧《镇魔司》"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2026-12-27",
+      "id": "trial-e35165d3f00189e24697",
+      "image": "https://cdn5.telesco.pe/file/buNZO3m8WCk5nKLA2R0556esOO0qBA-VC1Zr6PwB6_tDgnjCqGcWoNtS3XchEMmdgzj2aJiFs0FvA66xo0H0wFjRgG0s2XT__AUb1fdOYf08j-UDQ6bvyFcb6uvxzbRQjny3kVpvsOP6HlWcjapMuMN-zSnnCZLZOJfq5oOcPWUXPstwJs8Rmyhx4JBDHQA9DPCuE9kNG5qKxQatWLLbxOjYnQKCdbk9GVI8A8QMDDqfrc3Ga1HVeUfW_5VzqLuR29Hq_WOSK8fKyBWxTTX_4JBje2A6Rjt0I__SlXuTB0wHX7hsBXDltp-4OFBiXrAUin3T6mcDsNDBhz1Czq2zIw.jpg",
+      "link": "https://t.me/sspai/15075",
+      "section": "play",
+      "source": "sspai",
+      "source_name": "TG 少数派",
+      "summary": "#派早报\n派早报：国补带动销售超 2.4 万亿，将优化实施机制\n作者：少数派编辑部\n• 国补带动销售超 2.4 万亿，将优化实施机制\n• 黄仁勋称英伟达将成为前沿模型公司\n• 北京移动默认关闭境外来电与短信接收功能\n• 黑客借 AI 攻击银企直联账户，有企业被盗数百万元\n• 央行发布多用途预付卡新规，首次将虚拟卡纳入监管\n• 亚马逊因顾虑合作关系放弃刻画 Sam Altman 电影\n• 看看就行的简讯",
+      "text": "#派早报\n派早报：国补带动销售超 2.4 万亿，将优化实施机制\n作者：少数派编辑部\n• 国补带动销售超 2.4 万亿，将优化实施机制\n• 黄仁勋称英伟达将成为前沿模型公司\n• 北京移动默认关闭境外来电与短信接收功能\n• 黑客借 AI 攻击银企直联账户，有企业被盗数百万元\n• 央行发布多用途预付卡新规，首次将虚拟卡纳入监管\n• 亚马逊因顾虑合作关系放弃刻画 Sam Altman 电影\n• 看看就行的简讯",
+      "time": "2026-12-27T23:30:45+00:00",
+      "title": "#派早报"
+    },
+    {
       "category": "苹果数码",
       "day": "2026-12-27",
       "id": "trial-7d1cc4f3cfef41073f0d",
