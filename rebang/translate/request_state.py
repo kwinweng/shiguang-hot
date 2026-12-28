@@ -20,6 +20,8 @@ import re
 import secrets
 import sqlite3
 import stat
+import threading
+import time
 from contextlib import closing, contextmanager
 from dataclasses import dataclass
 from pathlib import Path
@@ -49,8 +51,28 @@ class StoreUnavailable(RuntimeError):
     """The store could not confirm the operation. Do not send a request."""
 
 
-class _StoreLocked(StoreUnavailable):
-    """Only SQLite lock contention is eligible for local settlement retry."""
+class StoreLocked(StoreUnavailable):
+    """Only SQLite lock contention is eligible for local retry."""
+
+
+_StoreLocked = StoreLocked
+
+DEFAULT_TIMEOUT = 10.0
+DEFAULT_LOCK_WAIT_LIMIT = 60.0
+_CLAIM_RETRY_DELAYS = (0.10, 0.25, None)
+_FINISH_RETRY_DELAYS = (0.20, 0.50, None)
+_WRITE_LOCKS_GUARD = threading.Lock()
+_WRITE_LOCKS: dict[Path, threading.Lock] = {}
+
+
+def _write_lock_for(path: Path) -> threading.Lock:
+    key = Path(os.path.realpath(path))
+    with _WRITE_LOCKS_GUARD:
+        lock = _WRITE_LOCKS.get(key)
+        if lock is None:
+            lock = threading.Lock()
+            _WRITE_LOCKS[key] = lock
+        return lock
 
 
 def _decode_private_text(raw: bytes) -> str:
@@ -125,9 +147,50 @@ def request_key(text: str, source: str, target: str) -> str:
 
 
 class RequestStore:
-    def __init__(self, path: Path, *, timeout: float = 5):
+    def __init__(
+        self,
+        path: Path,
+        *,
+        timeout: float = DEFAULT_TIMEOUT,
+        deadline: float | None = None,
+        clock=None,
+        lock_wait_limit: float | None = None,
+    ):
         self.path = Path(path).absolute()
-        self.timeout = timeout
+        self.timeout = max(0.0, float(timeout))
+        self.deadline = deadline
+        self._clock = clock or time.time
+        if lock_wait_limit is None:
+            self.lock_wait_limit = DEFAULT_LOCK_WAIT_LIMIT if self.timeout > 0 else 0.0
+        else:
+            self.lock_wait_limit = max(0.0, float(lock_wait_limit))
+
+    def _remaining_wait(self) -> float | None:
+        if self.deadline is None:
+            return None
+        return max(0.0, self.deadline - self._clock())
+
+    def _bounded(self, limit: float) -> float:
+        rem = self._remaining_wait()
+        return limit if rem is None else min(limit, rem)
+
+    def _refresh_busy_timeout(self, db) -> None:
+        if self.deadline is None:
+            return
+        timeout_ms = int(self._bounded(self.timeout) * 1000)
+        db.execute(f'PRAGMA busy_timeout = {timeout_ms}')
+
+    def _run_with_lock_retry(self, delays, op):
+        for delay in delays:
+            try:
+                return op()
+            except StoreLocked:
+                if delay is None:
+                    raise
+                rem = self._remaining_wait()
+                if rem is not None and rem <= 0:
+                    raise
+                sleep(delay if rem is None else min(delay, rem))
 
     @classmethod
     def create(cls, path: Path) -> 'RequestStore':
@@ -146,14 +209,27 @@ class RequestStore:
 
     @contextmanager
     def _transaction(self, *, write=False, initialize=False, require_queue=False):
+        write_lock = _write_lock_for(self.path) if (write or initialize) else None
+        acquired = False
         try:
+            if write_lock is not None:
+                wait_budget = self._bounded(self.lock_wait_limit)
+                acquired = (
+                    write_lock.acquire(blocking=False)
+                    if wait_budget <= 0
+                    else write_lock.acquire(timeout=wait_budget)
+                )
+                if not acquired:
+                    raise StoreLocked('Private request store locked')
             info = self.path.lstat()
             if not stat.S_ISREG(info.st_mode) or info.st_uid != os.geteuid() or info.st_mode & 0o077:
                 raise StoreUnavailable('Request store must be an owner-only regular file')
             uri = self.path.as_uri() + '?mode=rw'
-            with closing(sqlite3.connect(uri, uri=True, timeout=self.timeout)) as db, db:
+            sqlite_timeout = self._bounded(self.timeout)
+            with closing(sqlite3.connect(uri, uri=True, timeout=sqlite_timeout)) as db, db:
                 db.text_factory = _decode_private_text
                 db.execute('BEGIN IMMEDIATE' if write or initialize else 'BEGIN')
+                self._refresh_busy_timeout(db)
                 has_queue = initialize
                 if not initialize:
                     schema = db.execute('SELECT sql FROM sqlite_schema ORDER BY name').fetchall()
@@ -169,13 +245,17 @@ class RequestStore:
                 yield db
                 if write and db.total_changes:
                     db.execute('UPDATE seal SET digest = ? WHERE id = 1', (_digest(db, has_queue=has_queue),))
+                self._refresh_busy_timeout(db)
         except sqlite3.Error as exc:
             code = getattr(exc, 'sqlite_errorcode', 0) & 0xff
             if code in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
-                raise _StoreLocked('Private request store locked') from exc
+                raise StoreLocked('Private request store locked') from exc
             raise StoreUnavailable('Private request store unavailable') from exc
         except OSError as exc:
             raise StoreUnavailable('Private request store unavailable') from exc
+        finally:
+            if acquired:
+                write_lock.release()
 
     def register_segment(self, text: str, source: str, target: str) -> Segment:
         """Register exact private input without claiming or sending a request."""
@@ -224,22 +304,27 @@ class RequestStore:
 
     def claim_batch(self, keys) -> list[Claim]:
         """Check state and claim within one write transaction; commit authorizes dispatch."""
-        claims = []
-        with self._transaction(write=True) as db:
-            for key in keys:
-                current = self._state(db, key)
-                if current is not None and current.status != 'failed':
-                    claims.append(Claim(current))
-                    continue
-                version = 1 if current is None else current.version + 3  # See the module docstring.
-                ticket = ClaimTicket(key, version, secrets.token_hex(16))
-                db.execute('''
-                    INSERT INTO requests (key, version, status, nonce) VALUES (?, ?, 'in_progress', ?)
-                    ON CONFLICT(key) DO UPDATE
-                    SET version = excluded.version, status = excluded.status, nonce = excluded.nonce
-                ''', (ticket.key, ticket.version, ticket.nonce))
-                claims.append(Claim(RequestState('in_progress', ticket.version), ticket))
-        return claims
+        key_list = list(keys)
+
+        def attempt():
+            claims = []
+            with self._transaction(write=True) as db:
+                for key in key_list:
+                    current = self._state(db, key)
+                    if current is not None and current.status != 'failed':
+                        claims.append(Claim(current))
+                        continue
+                    version = 1 if current is None else current.version + 3  # See the module docstring.
+                    ticket = ClaimTicket(key, version, secrets.token_hex(16))
+                    db.execute('''
+                        INSERT INTO requests (key, version, status, nonce) VALUES (?, ?, 'in_progress', ?)
+                        ON CONFLICT(key) DO UPDATE
+                        SET version = excluded.version, status = excluded.status, nonce = excluded.nonce
+                    ''', (ticket.key, ticket.version, ticket.nonce))
+                    claims.append(Claim(RequestState('in_progress', ticket.version), ticket))
+            return claims
+
+        return self._run_with_lock_retry(_CLAIM_RETRY_DELAYS, attempt)
 
     def claim_retry_batch(self, keys) -> list[ClaimTicket | None]:
         """Consume retry permission for missing slots confirmed by the live runner.
@@ -248,16 +333,21 @@ class RequestStore:
         transition consumes the permission even if dispatch never returns.
         The store does not infer that an arbitrary unknown came from truncation.
         """
-        tickets = []
-        with self._transaction(write=True) as db:
-            for key in keys:
-                nonce = secrets.token_hex(16)
-                changed = db.execute('''
-                    UPDATE requests SET version = version + 1, status = 'in_progress', nonce = ?
-                    WHERE key = ? AND version % 4 = 2 AND status = 'unknown'
-                ''', (nonce, key)).rowcount
-                tickets.append(ClaimTicket(key, self._state(db, key).version, nonce) if changed else None)
-        return tickets
+        key_list = list(keys)
+
+        def attempt():
+            tickets = []
+            with self._transaction(write=True) as db:
+                for key in key_list:
+                    nonce = secrets.token_hex(16)
+                    changed = db.execute('''
+                        UPDATE requests SET version = version + 1, status = 'in_progress', nonce = ?
+                        WHERE key = ? AND version % 4 = 2 AND status = 'unknown'
+                    ''', (nonce, key)).rowcount
+                    tickets.append(ClaimTicket(key, self._state(db, key).version, nonce) if changed else None)
+            return tickets
+
+        return self._run_with_lock_retry(_CLAIM_RETRY_DELAYS, attempt)
 
     def claimable_keys(self, keys) -> set[str]:
         """Select new or refused requests from a read snapshot; this does not grant send rights."""
@@ -300,19 +390,15 @@ class RequestStore:
             params.append((status, translation, ticket.key, ticket.version, ticket.nonce))
         if not params:
             return []
-        for delay in (0.05, 0.10, None):
-            try:
-                with self._transaction(write=True) as db:
-                    accepted = [db.execute('''
-                        UPDATE requests
-                        SET version = version + 1, status = ?, nonce = NULL, translation = ?
-                        WHERE key = ? AND version = ? AND status = 'in_progress' AND nonce = ?
-                    ''', row).rowcount == 1 for row in params]
-                return accepted
-            except _StoreLocked:
-                if delay is None:
-                    raise
-                sleep(delay)
+        def attempt():
+            with self._transaction(write=True) as db:
+                return [db.execute('''
+                    UPDATE requests
+                    SET version = version + 1, status = ?, nonce = NULL, translation = ?
+                    WHERE key = ? AND version = ? AND status = 'in_progress' AND nonce = ?
+                ''', row).rowcount == 1 for row in params]
+
+        return self._run_with_lock_retry(_FINISH_RETRY_DELAYS, attempt)
 
     def mark_abandoned(self, key: str, version: int, *, executor_exited: bool) -> bool:
         """Record unknown only after the caller confirms the original executor exited."""
