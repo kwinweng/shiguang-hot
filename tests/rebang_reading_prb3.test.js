@@ -211,6 +211,9 @@ test('红队 5：静态红线契约（未改 blocksHTML / closeArticle / popstat
   // 确认 PR-B3 块内仅上述两处 localStorage. 访问且均在 try 中
   assert.equal((posBlock.match(/localStorage\./g) || []).length, 2, 'PR-B3 所有 localStorage 访问均须经安全包装函数');
   assert.match(posBlock, /updateTocActive\(false\)/, '恢复位置后必须立刻同步长文目录高亮节');
+  assert.match(posBlock, /body\.dataset\.readPosSettling\s*=\s*'1'/, '待解码图片重定位期间必须暴露明确就绪状态');
+  assert.match(posBlock, /delete body\.dataset\.readPosSettling/, '全部待解码图片重定位完成或取消时必须清除就绪标记');
+  assert.match(posBlock, /settledImgs\.size\s*>=\s*pendingImgs\.length\)\s*cancelReadPosSettle\(\)/, '全部图片落定后必须立刻结束 settle 并回收监听');
 
   // 4. step() 传入 fromStep: true
   const stepFn = appJs.match(/async function step\(dir\)\s*\{[\s\S]*?\n  \}\n/);
