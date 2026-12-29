@@ -21,7 +21,7 @@ class TrackedStateGuardTest(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.repo = Path(self.temp.name) / 'repo'
         (self.repo / 'tests').mkdir(parents=True)
-        for name in ('__init__.py', 'conftest.py', 'screenshot_evidence.py'):
+        for name in ('__init__.py', '_tmp_isolation.py', 'conftest.py', 'screenshot_evidence.py'):
             shutil.copyfile(ROOT / 'tests' / name, self.repo / 'tests' / name)
         (self.repo / EVIDENCE).mkdir(parents=True)
         (self.repo / EVIDENCE / '01-favorites-after-save.png').write_bytes(b'old')

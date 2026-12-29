@@ -7,10 +7,13 @@ from pathlib import Path, PurePosixPath
 
 import pytest
 
+from tests._tmp_isolation import ensure_session_isolation, snapshot_workspace_var
 from tests.screenshot_evidence import EVIDENCE_DIR, SCREENSHOTS, refresh_directory, screenshot_path
 
 ROOT = Path(__file__).resolve().parents[1]
 _BEFORE = pytest.StashKey()
+_VAR_BEFORE = pytest.StashKey()
+_TMP_SESSION = pytest.StashKey()
 
 
 def _entry(name):
@@ -75,14 +78,49 @@ def _snapshot():
         return None, str(error)
 
 
+@pytest.hookimpl(tryfirst=True)
+def pytest_configure(config):
+    session = ensure_session_isolation(ROOT)
+    config.stash[_TMP_SESSION] = session
+    # 将 pytest 自身 cache_dir 与 basetemp 统一落到本次私有临时目录，不在工作区生成 .pytest_cache。
+    if hasattr(config, '_inicache'):
+        config._inicache['cache_dir'] = str(session.pytest_cache_dir)
+    if getattr(config.option, 'basetemp', None) is None:
+        config.option.basetemp = str(session.pytest_basetemp_dir)
+
+
 def pytest_sessionstart(session):
+    ensure_session_isolation(ROOT)
     git_at_start = (ROOT / '.git').exists()
     before, error = _snapshot()
     session.config.stash[_BEFORE] = before, error, _refresh_directory(), git_at_start
+    session.config.stash[_VAR_BEFORE] = snapshot_workspace_var(ROOT)
+
+
+def _diff_var_snapshot(before, after):
+    if before == after:
+        return []
+    if before is None and after is not None:
+        return sorted(after.keys())
+    if before is not None and after is None:
+        return ['var/（被删除）']
+    keys = sorted((before or {}).keys() | (after or {}).keys())
+    return [k for k in keys if (before or {}).get(k) != (after or {}).get(k)]
 
 
 def pytest_sessionfinish(session):
     reporter = session.config.pluginmanager.get_plugin('terminalreporter')
+    var_before = session.config.stash.get(_VAR_BEFORE, None)
+    var_after = snapshot_workspace_var(ROOT)
+    var_changed = _diff_var_snapshot(var_before, var_after)
+    if var_changed:
+        if reporter:
+            preview = '、'.join(var_changed[:10])
+            suffix = f' 等 {len(var_changed)} 项' if len(var_changed) > 10 else ''
+            reporter.write_line(f'测试期间改动或生成了工作区 var/ 内容：{preview}{suffix}', red=True)
+        if session.exitstatus == pytest.ExitCode.OK:
+            session.exitstatus = pytest.ExitCode.TESTS_FAILED
+
     before, start_error, refresh, git_at_start = session.config.stash[_BEFORE]
     git_at_end = (ROOT / '.git').exists()
     after, end_error = _snapshot()
@@ -106,3 +144,10 @@ def pytest_sessionfinish(session):
             reporter.write_line('测试改动了仓库里已跟踪的文件：' + '、'.join(changed), red=True)
         if session.exitstatus == pytest.ExitCode.OK:
             session.exitstatus = pytest.ExitCode.TESTS_FAILED
+
+
+@pytest.hookimpl(trylast=True)
+def pytest_unconfigure(config):
+    tmp_session = config.stash.get(_TMP_SESSION, None)
+    if tmp_session is not None:
+        tmp_session.verify_and_cleanup(wait_children=True)

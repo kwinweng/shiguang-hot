@@ -654,15 +654,29 @@ class TestFavDoBackup(unittest.TestCase):
         self.assertEqual(list(self.backups_dir.glob('.*.tmp')), [])
 
 
+def _internal_disk_temp_base() -> str | None:
+    """为明确要求验证 Mini 内置盘约束（拒绝 /Volumes）的测试提供内置盘用户私有临时目录。"""
+    cur_tmp = Path(os.path.realpath(tempfile.gettempdir()))
+    if len(cur_tmp.parts) >= 2 and cur_tmp.parts[0] == '/' and cur_tmp.parts[1] == 'Volumes':
+        if sys.platform == 'darwin':
+            raw = subprocess.check_output(['getconf', 'DARWIN_USER_TEMP_DIR'], text=True, timeout=5).strip()
+            if raw:
+                resolved = Path(os.path.realpath(raw))
+                if resolved.is_dir() and not (len(resolved.parts) >= 2 and resolved.parts[1] == 'Volumes'):
+                    return str(resolved)
+    return None
+
+
 class TestFavMiniCheckAndRotation(unittest.TestCase):
     def setUp(self) -> None:
-        self.tmp = Path(tempfile.mkdtemp(prefix='sgfav-l3-mini-'))
+        self._tmp_obj = tempfile.TemporaryDirectory(prefix='sgfav-l3-mini-', dir=_internal_disk_temp_base())
+        self.tmp = Path(self._tmp_obj.name)
         self.stage = self.tmp / 'stage'
         self.stage.mkdir(parents=True)
         self.state_file = self.tmp / 'state' / 'fav-backup-ops-status.json'
 
     def tearDown(self) -> None:
-        shutil.rmtree(self.tmp, ignore_errors=True)
+        self._tmp_obj.cleanup()
 
     def _add_backup(self, dt: datetime, rev: int, payload: bytes | None = None) -> Path:
         stamp = dt.strftime('%Y%m%dT%H%M%SZ')
@@ -1725,7 +1739,7 @@ class TestFavDeployScriptsAndStaticAudits(unittest.TestCase):
             self.assertNotEqual(p_bad_dir.returncode, 0)
 
     def test_pull_script_offline_guards_and_unreadable_key_records_alert(self) -> None:
-        with tempfile.TemporaryDirectory(prefix='sgfav-l3-pull-') as td:
+        with tempfile.TemporaryDirectory(prefix='sgfav-l3-pull-', dir=_internal_disk_temp_base()) as td:
             tmp = Path(td)
             p_vol = subprocess.run(
                 [
