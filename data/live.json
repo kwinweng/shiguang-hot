@@ -1,6 +1,27 @@
 {
   "hours": [
     {
+      "hour": "2026-12-30 01:00",
+      "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-30",
+          "hot": false,
+          "hour": "2026-12-30 01:00",
+          "id": "0e32c78251e8f8ca90dd",
+          "image": "media/zaihuapd/46087_1.jpg",
+          "link": "https://t.me/zaihuapd/46087",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "Via 群友\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "Via 群友\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-30T01:54:53+08:00",
+          "title": "微信似乎通过应用热更新，支持云备份聊天记录了",
+          "type": "telegram"
+        }
+      ]
+    },
+    {
       "hour": "2026-12-30 00:00",
       "messages": [
         {
@@ -119939,6 +119960,22 @@
       "category": "科技",
       "day": "2026-12-30",
       "hot": false,
+      "hour": "2026-12-30 01:00",
+      "id": "0e32c78251e8f8ca90dd",
+      "image": "media/zaihuapd/46087_1.jpg",
+      "link": "https://t.me/zaihuapd/46087",
+      "source": "zaihuapd",
+      "source_name": "在花科技圈",
+      "summary": "Via 群友\n\n🌸 科技圈· 茶馆 · 投稿",
+      "text": "Via 群友\n\n🌸 科技圈· 茶馆 · 投稿",
+      "time": "2026-12-30T01:54:53+08:00",
+      "title": "微信似乎通过应用热更新，支持云备份聊天记录了",
+      "type": "telegram"
+    },
+    {
+      "category": "科技",
+      "day": "2026-12-30",
+      "hot": false,
       "hour": "2026-12-30 00:00",
       "id": "357e56941a013342961e",
       "image": "media/zaihuapd/46085_1.jpg",
@@ -231745,5 +231782,5 @@
     }
   ],
   "sample": false,
-  "updated": "2026-12-30T01:06:25.080112+08:00"
+  "updated": "2026-12-30T02:05:32.124563+08:00"
 }
