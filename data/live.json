@@ -1,6 +1,43 @@
 {
   "hours": [
     {
+      "hour": "2026-12-30 00:00",
+      "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-30",
+          "hot": false,
+          "hour": "2026-12-30 00:00",
+          "id": "357e56941a013342961e",
+          "image": "media/zaihuapd/46085_1.jpg",
+          "link": "https://t.me/zaihuapd/46085",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "SpaceX 向美国联邦通信委员会（FCC）提交“Lunarlink”月球卫星通信系统申请，拟为月表及往返地月航天器提供服务。系统共含 605 颗卫星，其中 288 颗部署在月球轨道以覆盖月面，317 颗部署在地月空间，为星舰等航天器提供通信中继。\n\n环月部分设有最多 10 个轨道层，高度在 300 至 1800 公里之间，并将在 300 公里以下增设高分辨率月面成像专用层。卫星单颗约 2500 公斤、设计寿命 5 年，由星舰发射部署，主要通过光学链路回传并互联星链网络，依托相控阵天线支持月球车遥控、月面导航及载人航天器数据传输。\n\nSpaceX | FCC\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "SpaceX 向美国联邦通信委员会（FCC）提交“Lunarlink”月球卫星通信系统申请，拟为月表及往返地月航天器提供服务。系统共含 605 颗卫星，其中 288 颗部署在月球轨道以覆盖月面，317 颗部署在地月空间，为星舰等航天器提供通信中继。\n\n环月部分设有最多 10 个轨道层，高度在 300 至 1800 公里之间，并将在 300 公里以下增设高分辨率月面成像专用层。卫星单颗约 2500 公斤、设计寿命 5 年，由星舰发射部署，主要通过光学链路回传并互联星链网络，依托相控阵天线支持月球车遥控、月面导航及载人航天器数据传输。\n\nSpaceX | FCC\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-30T00:39:00+08:00",
+          "title": "SpaceX 申请部署 605 颗“月链”卫星，打通地月通信与星舰中继",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-30",
+          "hot": false,
+          "hour": "2026-12-30 00:00",
+          "id": "48d47dc764f8bb5322fe",
+          "image": "media/zaihuapd/46083_1.jpg",
+          "link": "https://t.me/zaihuapd/46083",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "Telegram 在 GitHub 与 Hugging Face 上发布开源语音识别库 tinyasr，含 INT4 量化 Zipformer 模型，覆盖 75 种语言，单个模型约 30–38 MiB。\n\n创始人 Pavel Durov 称，TinyASR 是 Hugging Face 全类别排名第一的模型，也是 75 种语言里最好的端侧语音转文字模型。模型可在手机、电脑和浏览器（WebAssembly）上运行，任何人都可免费用于自己的项目。\n\nGitHub | Huggingface | Pavel Durov\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "Telegram 在 GitHub 与 Hugging Face 上发布开源语音识别库 tinyasr，含 INT4 量化 Zipformer 模型，覆盖 75 种语言，单个模型约 30–38 MiB。\n\n创始人 Pavel Durov 称，TinyASR 是 Hugging Face 全类别排名第一的模型，也是 75 种语言里最好的端侧语音转文字模型。模型可在手机、电脑和浏览器（WebAssembly）上运行，任何人都可免费用于自己的项目。\n\nGitHub | Huggingface | Pavel Durov\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-30T00:11:00+08:00",
+          "title": "Telegram 开源 TinyASR 语音识别模型，支持 75 种语言",
+          "type": "telegram"
+        }
+      ]
+    },
+    {
       "hour": "2026-12-29 23:00",
       "messages": [
         {
@@ -107,7 +144,7 @@
         {
           "category": "科技",
           "day": "2026-12-29",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-29 22:00",
           "id": "8e557d8de9baf4947ed5",
           "image": "",
@@ -351,7 +388,7 @@
         {
           "category": "科技",
           "day": "2026-12-29",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-29 18:00",
           "id": "3ddd0ada876e9a1d773b",
           "image": "",
@@ -119900,6 +119937,38 @@
   "messages": [
     {
       "category": "科技",
+      "day": "2026-12-30",
+      "hot": false,
+      "hour": "2026-12-30 00:00",
+      "id": "357e56941a013342961e",
+      "image": "media/zaihuapd/46085_1.jpg",
+      "link": "https://t.me/zaihuapd/46085",
+      "source": "zaihuapd",
+      "source_name": "在花科技圈",
+      "summary": "SpaceX 向美国联邦通信委员会（FCC）提交“Lunarlink”月球卫星通信系统申请，拟为月表及往返地月航天器提供服务。系统共含 605 颗卫星，其中 288 颗部署在月球轨道以覆盖月面，317 颗部署在地月空间，为星舰等航天器提供通信中继。\n\n环月部分设有最多 10 个轨道层，高度在 300 至 1800 公里之间，并将在 300 公里以下增设高分辨率月面成像专用层。卫星单颗约 2500 公斤、设计寿命 5 年，由星舰发射部署，主要通过光学链路回传并互联星链网络，依托相控阵天线支持月球车遥控、月面导航及载人航天器数据传输。\n\nSpaceX | FCC\n\n🌸 科技圈· 茶馆 · 投稿",
+      "text": "SpaceX 向美国联邦通信委员会（FCC）提交“Lunarlink”月球卫星通信系统申请，拟为月表及往返地月航天器提供服务。系统共含 605 颗卫星，其中 288 颗部署在月球轨道以覆盖月面，317 颗部署在地月空间，为星舰等航天器提供通信中继。\n\n环月部分设有最多 10 个轨道层，高度在 300 至 1800 公里之间，并将在 300 公里以下增设高分辨率月面成像专用层。卫星单颗约 2500 公斤、设计寿命 5 年，由星舰发射部署，主要通过光学链路回传并互联星链网络，依托相控阵天线支持月球车遥控、月面导航及载人航天器数据传输。\n\nSpaceX | FCC\n\n🌸 科技圈· 茶馆 · 投稿",
+      "time": "2026-12-30T00:39:00+08:00",
+      "title": "SpaceX 申请部署 605 颗“月链”卫星，打通地月通信与星舰中继",
+      "type": "telegram"
+    },
+    {
+      "category": "科技",
+      "day": "2026-12-30",
+      "hot": false,
+      "hour": "2026-12-30 00:00",
+      "id": "48d47dc764f8bb5322fe",
+      "image": "media/zaihuapd/46083_1.jpg",
+      "link": "https://t.me/zaihuapd/46083",
+      "source": "zaihuapd",
+      "source_name": "在花科技圈",
+      "summary": "Telegram 在 GitHub 与 Hugging Face 上发布开源语音识别库 tinyasr，含 INT4 量化 Zipformer 模型，覆盖 75 种语言，单个模型约 30–38 MiB。\n\n创始人 Pavel Durov 称，TinyASR 是 Hugging Face 全类别排名第一的模型，也是 75 种语言里最好的端侧语音转文字模型。模型可在手机、电脑和浏览器（WebAssembly）上运行，任何人都可免费用于自己的项目。\n\nGitHub | Huggingface | Pavel Durov\n\n🌸 科技圈· 茶馆 · 投稿",
+      "text": "Telegram 在 GitHub 与 Hugging Face 上发布开源语音识别库 tinyasr，含 INT4 量化 Zipformer 模型，覆盖 75 种语言，单个模型约 30–38 MiB。\n\n创始人 Pavel Durov 称，TinyASR 是 Hugging Face 全类别排名第一的模型，也是 75 种语言里最好的端侧语音转文字模型。模型可在手机、电脑和浏览器（WebAssembly）上运行，任何人都可免费用于自己的项目。\n\nGitHub | Huggingface | Pavel Durov\n\n🌸 科技圈· 茶馆 · 投稿",
+      "time": "2026-12-30T00:11:00+08:00",
+      "title": "Telegram 开源 TinyASR 语音识别模型，支持 75 种语言",
+      "type": "telegram"
+    },
+    {
+      "category": "科技",
       "day": "2026-12-29",
       "hot": false,
       "hour": "2026-12-29 23:00",
@@ -119997,7 +120066,7 @@
     {
       "category": "科技",
       "day": "2026-12-29",
-      "hot": false,
+      "hot": true,
       "hour": "2026-12-29 22:00",
       "id": "8e557d8de9baf4947ed5",
       "image": "",
@@ -120221,7 +120290,7 @@
     {
       "category": "科技",
       "day": "2026-12-29",
-      "hot": false,
+      "hot": true,
       "hour": "2026-12-29 18:00",
       "id": "3ddd0ada876e9a1d773b",
       "image": "",
@@ -231676,5 +231745,5 @@
     }
   ],
   "sample": false,
-  "updated": "2026-12-30T00:06:10.275127+08:00"
+  "updated": "2026-12-30T01:06:25.080112+08:00"
 }

@@ -1,8 +1,8 @@
 {
  "schema": "rebang.search-index/1",
- "publication_id": "e6851f7fc7418ce7c712e652d2e85bcd00c672322abddbf4f40abff89963f6ac",
+ "publication_id": "b5c9a33a808de365c951739f17d46417f586c2bbf121dd4ac72aa4c8d7d5e44b",
  "timezone": "Asia/Shanghai",
- "generated_at": "2026-12-30T00:22:50+08:00",
+ "generated_at": "2026-12-30T01:23:46+08:00",
  "entries": [
   {
    "id": "github-trending:thisnick/agent-wechat",
@@ -12,7 +12,7 @@
    "source_name": "GitHub Trending",
    "title": "thisnick/agent-wechat · 适用于桌面端、CLI、API 及 AI Agent 的开源微信客户端替代方案 (OpenClaw) · 开源微信客户端",
    "summary": "适用于桌面端、CLI、API 及 AI Agent 的开源微信客户端替代方案 (OpenClaw) · 开源微信客户端",
-   "published_at": "2026-12-30T00:20:02+08:00",
+   "published_at": "2026-12-30T01:21:11+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -32,7 +32,7 @@
    "source_name": "GitHub Trending",
    "title": "pbakaus/impeccable · 专为你的编程智能体打造的设计词汇体系。用更精细、更大胆的方式引导，用批评与审计的视角审核，在产品上线前拦截 AI 垃圾内容。",
    "summary": "专为你的编程智能体打造的设计词汇体系。用更精细、更大胆的方式引导，用批评与审计的视角审核，在产品上线前拦截 AI 垃圾内容。",
-   "published_at": "2026-12-30T00:20:02+08:00",
+   "published_at": "2026-12-30T01:21:11+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -52,7 +52,7 @@
    "source_name": "GitHub Trending",
    "title": "mattpocock/skills · 面向真正工程师的技能。直接来自我的 .agents 目录。",
    "summary": "面向真正工程师的技能。直接来自我的 .agents 目录。",
-   "published_at": "2026-12-30T00:20:02+08:00",
+   "published_at": "2026-12-30T01:21:11+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -72,7 +72,7 @@
    "source_name": "GitHub Trending",
    "title": "infiniflow/ragflow · RAGFlow 是一个面向智能体原生的数据库：它原本是一个检索增强生成（RAG）引擎，现已演进为上下文基础设施。",
    "summary": "RAGFlow 是一个面向智能体原生的数据库：它原本是一个检索增强生成（RAG）引擎，现已演进为上下文基础设施。",
-   "published_at": "2026-12-30T00:20:02+08:00",
+   "published_at": "2026-12-30T01:21:11+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -92,7 +92,7 @@
    "source_name": "GitHub Trending",
    "title": "Panniantong/Agent-Reach · 为你的 AI 智能体装上洞察整个互联网的双眼。阅读并搜索 Twitter、Reddit、YouTube、GitHub、Bilibili、小红书——只需一个 CLI，零 API 费用。",
    "summary": "为你的 AI 智能体装上洞察整个互联网的双眼。阅读并搜索 Twitter、Reddit、YouTube、GitHub、Bilibili、小红书——只需一个 CLI，零 API 费用。",
-   "published_at": "2026-12-30T00:20:02+08:00",
+   "published_at": "2026-12-30T01:21:11+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -112,7 +112,7 @@
    "source_name": "GitHub Trending",
    "title": "NousResearch/hermes-agent · 与你共同成长的智能体",
    "summary": "与你共同成长的智能体",
-   "published_at": "2026-12-30T00:20:02+08:00",
+   "published_at": "2026-12-30T01:21:11+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -132,7 +132,7 @@
    "source_name": "GitHub Trending",
    "title": "HeyPuter/everything · 我们正从零开始重构并开源全世界的软件。",
    "summary": "我们正从零开始重构并开源全世界的软件。",
-   "published_at": "2026-12-30T00:20:02+08:00",
+   "published_at": "2026-12-30T01:21:11+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -152,7 +152,7 @@
    "source_name": "GitHub Trending",
    "title": "BitterSecurity/Decepticon · 红队自主黑客代理",
    "summary": "红队自主黑客代理",
-   "published_at": "2026-12-30T00:20:02+08:00",
+   "published_at": "2026-12-30T01:21:11+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -172,7 +172,7 @@
    "source_name": "GitHub Trending",
    "title": "0x0funky/agent-sprite-forge · 能将一条指令转化为 2D 游戏素材的智能体技能：角色、招式、地图，如今甚至能直接生成可在浏览器中游玩的完整游戏。",
    "summary": "能将一条指令转化为 2D 游戏素材的智能体技能：角色、招式、地图，如今甚至能直接生成可在浏览器中游玩的完整游戏。",
-   "published_at": "2026-12-30T00:20:02+08:00",
+   "published_at": "2026-12-30T01:21:11+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -183,6 +183,96 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 155
+  },
+  {
+   "id": "zaihuapd:46085",
+   "kind": "post",
+   "channel": null,
+   "source_id": "zaihuapd",
+   "source_name": "在花科技圈",
+   "title": "SpaceX 申请部署 605 颗“月链”卫星，打通地月通信与星舰中继",
+   "summary": "SpaceX 向美国联邦通信委员会（FCC）提交“Lunarlink”月球卫星通信系统申请，拟为月表及往返地月航天器提供服务。系统共含 605 颗卫星，其中 288 颗部署在月球轨道以覆盖月面，317 颗部署在地月空间，为星舰等航天器提供通信中继。 环月部分设有最多 10 个轨道层，高度在 300 至 1800 公里之间，并将在 300 公里以下增设高分辨率月面成像专用层。卫星单颗约 2500 公斤、设计寿命 5 年，由星舰发射部署，主要通过光学链路回传并互联星链网络，依托相控阵天线支持月球车遥控、月面导航及载人航天器数据传输。 SpaceX | FCC 🌸 科技圈· 茶馆 · 投稿",
+   "published_at": "2026-12-30T00:39:00+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "media/zaihuapd/46085_1.jpg",
+    "width": 800,
+    "height": 450
+   },
+   "display_title": "SpaceX 申请部署 605 颗“月链”卫星，打通地月通信与星舰中继",
+   "display_summary": "SpaceX 向美国联邦通信委员会（FCC）提交“Lunarlink”月球卫星通信系统申请，拟为月表及往返地月航天器提供服务。系统共含 605 颗卫星，其中 288 颗部署在月球轨道以覆盖月面，317 颗部署在地月空间，为星舰等航天器提供通信中继。 环月部分设有最多 10 个轨道层，高度在 300 至 1800 公里之间，并将在 300 公里以下增设高分辨率月面成像专用层。卫星单颗约 2500 公斤、设计寿命 5 年，由星舰发射部署，主要通过光学链路回传并互联星链网络，依托相控阵天线支持月球车遥控、月面导航及载人航天器数据传输。 SpaceX | FCC 🌸 科技圈· 茶馆 · 投稿",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 300
+  },
+  {
+   "id": "weibo-1778375693:RyflBeuGA",
+   "kind": "post",
+   "channel": null,
+   "source_id": "weibo-1778375693",
+   "source_name": "肥威",
+   "title": "",
+   "summary": "现在的有些“车评”真是太可怕了，为了展现车有辅助驾驶功能，竟然双手离开方向盘，仰天长笑…兴奋地说她开这车太享受了😓",
+   "published_at": "2026-12-30T00:33:37+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "现在的有些“车评”真是太可怕了，为了展现车有辅助驾驶功能，竟然双手离开方向盘，仰天长笑…兴奋地说她开这车太享受了😓",
+   "display_summary": "现在的有些“车评”真是太可怕了，为了展现车有辅助驾驶功能，竟然双手离开方向盘，仰天长笑…兴奋地说她开这车太享受了😓",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 57
+  },
+  {
+   "id": "dw-zh:80316499",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "dw-zh",
+   "source_name": "德国之声中文",
+   "title": "普京称俄导弹“误入”芬兰领空且事件系“意外”",
+   "summary": "俄罗斯总统普京承认，上周一枚俄罗斯巡航导弹进入芬兰领空，但强调这是技术故障造成的“意外事件”。俄方还证实，一架俄罗斯军用运输机曾短暂侵犯芬兰领空。分析人士认为，莫斯科罕见承认失误，可能是为了避免与北约的紧张关系进一步升级。",
+   "published_at": "2026-12-30T00:19:00+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://static.dw.com/image/80136705_605.jpg"
+   },
+   "display_title": "普京称俄导弹“误入”芬兰领空且事件系“意外”",
+   "display_summary": "俄罗斯总统普京承认，上周一枚俄罗斯巡航导弹进入芬兰领空，但强调这是技术故障造成的“意外事件”。俄方还证实，一架俄罗斯军用运输机曾短暂侵犯芬兰领空。分析人士认为，莫斯科罕见承认失误，可能是为了避免与北约的紧张关系进一步升级。",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 1585
+  },
+  {
+   "id": "zaihuapd:46083",
+   "kind": "post",
+   "channel": null,
+   "source_id": "zaihuapd",
+   "source_name": "在花科技圈",
+   "title": "Telegram 开源 TinyASR 语音识别模型，支持 75 种语言",
+   "summary": "Telegram 在 GitHub 与 Hugging Face 上发布开源语音识别库 tinyasr，含 INT4 量化 Zipformer 模型，覆盖 75 种语言，单个模型约 30–38 MiB。 创始人 Pavel Durov 称，TinyASR 是 Hugging Face 全类别排名第一的模型，也是 75 种语言里最好的端侧语音转文字模型。模型可在手机、电脑和浏览器（WebAssembly）上运行，任何人都可免费用于自己的项目。 GitHub | Huggingface | Pavel Durov 🌸 科技圈· 茶馆 · 投稿",
+   "published_at": "2026-12-30T00:11:00+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "media/zaihuapd/46083_1.jpg",
+    "width": 800,
+    "height": 432
+   },
+   "display_title": "Telegram 开源 TinyASR 语音识别模型，支持 75 种语言",
+   "display_summary": "Telegram 在 GitHub 与 Hugging Face 上发布开源语音识别库 tinyasr，含 INT4 量化 Zipformer 模型，覆盖 75 种语言，单个模型约 30–38 MiB。 创始人 Pavel Durov 称，TinyASR 是 Hugging Face 全类别排名第一的模型，也是 75 种语言里最好的端侧语音转文字模型。模型可在手机、电脑和浏览器（WebAssembly）上运行，任何人都可免费用于自己的项目。 GitHub | Huggingface | Pavel Durov 🌸 科技圈· 茶馆 · 投稿",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 267
   },
   {
    "id": "ifanr:https://www.ifanr.com/?p=1705229&utm_source=rss&utm_medium=rss&utm_campaign=",
@@ -488,6 +578,29 @@
    "word_count": 966
   },
   {
+   "id": "x-emollick:2137931410090385566",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-emollick",
+   "source_name": "Ethan Mollick",
+   "title": "",
+   "summary": "不到四年后，我重新提出了我向 AI 问过的最重要的问题：大猩猩要长多大才能把一辆汽车扔进太空？ 上次我问的是 GPT-4，这次是 Opus 5.6，而它完全用代码制作了这部短片。 AI 已经完成了它的真正使命。https://x.com/emollick/status/2137931410090385566/video/1",
+   "published_at": "2026-12-29T23:19:03+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2137931103709057024/img/75Y8uVRwguX-qOH3.jpg"
+   },
+   "display_title": "不到四年后，我重新提出了我向 AI 问过的最重要的问题：大猩猩要长多大才能把一辆汽车扔进太空？ 上次我问的是 GPT-4，这次是 Opus 5.6，而它完全用代码制作了这部短片。 AI 已经完成了它的真正使命。https://x.com/emollick/status/2137931410090385566/video/1",
+   "display_summary": "不到四年后，我重新提出了我向 AI 问过的最重要的问题：大猩猩要长多大才能把一辆汽车扔进太空？ 上次我问的是 GPT-4，这次是 Opus 5.6，而它完全用代码制作了这部短片。 AI 已经完成了它的真正使命。https://x.com/emollick/status/2137931410090385566/video/1",
+   "translation_title": "",
+   "translation_summary": "不到四年后，我重新提出了我向 AI 问过的最重要的问题：大猩猩要长多大才能把一辆汽车扔进太空？ 上次我问的是 GPT-4，这次是 Opus 5.6，而它完全用代码制作了这部短片。 AI 已经完成了它的真正使命。https://x.com/emollick/status/2137931410090385566/video/1",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 0,
+   "duration_ms": 76208
+  },
+  {
    "id": "x-bozhou_ai:2137931051830055138",
    "kind": "post",
    "channel": null,
@@ -530,6 +643,26 @@
    "word_count": 236
   },
   {
+   "id": "x-lennysan:2137929630170644784",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-lennysan",
+   "source_name": "Lenny Rachitsky",
+   "title": "",
+   "summary": "水里有鳄鱼才是护城河",
+   "published_at": "2026-12-29T23:11:59+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": null,
+   "display_title": "水里有鳄鱼才是护城河",
+   "display_summary": "水里有鳄鱼才是护城河",
+   "translation_title": "",
+   "translation_summary": "水里有鳄鱼才是护城河",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 10
+  },
+  {
    "id": "x-miles_mazy:2137929366348964005",
    "kind": "post",
    "channel": null,
@@ -550,6 +683,26 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 30
+  },
+  {
+   "id": "x-HiTw93:2137927411090206782",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-HiTw93",
+   "source_name": "HiTw93",
+   "title": "",
+   "summary": "@buildbyatul 我不会上传任何内容——所有操作都在本地完成，甚至图像识别模型也是在本地运行。我的产品也不会收集任何统计数据。",
+   "published_at": "2026-12-29T23:03:10+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": null,
+   "display_title": "@buildbyatul 我不会上传任何内容——所有操作都在本地完成，甚至图像识别模型也是在本地运行。我的产品也不会收集任何统计数据。",
+   "display_summary": "@buildbyatul 我不会上传任何内容——所有操作都在本地完成，甚至图像识别模型也是在本地运行。我的产品也不会收集任何统计数据。",
+   "translation_title": "",
+   "translation_summary": "@buildbyatul 我不会上传任何内容——所有操作都在本地完成，甚至图像识别模型也是在本地运行。我的产品也不会收集任何统计数据。",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 66
   },
   {
    "id": "dw-zh:80313120",
@@ -750,6 +903,28 @@
    "word_count": 42
   },
   {
+   "id": "x-HiTw93:2137922839894470812",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-HiTw93",
+   "source_name": "HiTw93",
+   "title": "",
+   "summary": "你的 iPhone 里存了 8,000 张照片却从来没清理过，因为一张张删实在太麻烦了。 Yado 提供了两种清理方式： 在 Mac 上，它会把相似和重复的照片归类成组，并挑出每组中最好的一张。按空格键确认，按数字键保留其他照片。几百组照片几分钟就能搞定。 在 iPhone 上，旧照片会以卡片形式逐张显示。滑动保留，上滑移出待选。 每一轮在最后确认之前，不会删除任何内容。",
+   "published_at": "2026-12-29T22:45:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://pbs.twimg.com/media/HaixFsiaAAIhwft.jpg"
+   },
+   "display_title": "你的 iPhone 里存了 8,000 张照片却从来没清理过，因为一张张删实在太麻烦了。 Yado 提供了两种清理方式： 在 Mac 上，它会把相似和重复的照片归类成组，并挑出每组中最好的一张。按空格键确认，按数字键保留其他照片。几百组照片几分钟就能搞定。 在 iPhone 上，旧照片会以卡片形式逐张显示。滑动保留，上滑移出待选。 每一轮在最后确认之前，不会删除任何内容。",
+   "display_summary": "你的 iPhone 里存了 8,000 张照片却从来没清理过，因为一张张删实在太麻烦了。 Yado 提供了两种清理方式： 在 Mac 上，它会把相似和重复的照片归类成组，并挑出每组中最好的一张。按空格键确认，按数字键保留其他照片。几百组照片几分钟就能搞定。 在 iPhone 上，旧照片会以卡片形式逐张显示。滑动保留，上滑移出待选。 每一轮在最后确认之前，不会删除任何内容。",
+   "translation_title": "",
+   "translation_summary": "你的 iPhone 里存了 8,000 张照片却从来没清理过，因为一张张删实在太麻烦了。 Yado 提供了两种清理方式： 在 Mac 上，它会把相似和重复的照片归类成组，并挑出每组中最好的一张。按空格键确认，按数字键保留其他照片。几百组照片几分钟就能搞定。 在 iPhone 上，旧照片会以卡片形式逐张显示。滑动保留，上滑移出待选。 每一轮在最后确认之前，不会删除任何内容。",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 174
+  },
+  {
    "id": "wallstreetcn:https://wallstreetcn.com/articles/3789121",
    "kind": "news",
    "channel": "finance",
@@ -770,6 +945,28 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 1853
+  },
+  {
+   "id": "macrumors:https://www.macrumors.com/2026/12/29/next-gen-iphone-20-screen-deliver-richer-purer/",
+   "kind": "news",
+   "channel": "digital",
+   "source_id": "macrumors",
+   "source_name": "MacRumors",
+   "title": "下一代 iPhone 20 屏幕或将呈现更丰富、更纯净的色彩",
+   "summary": "据韩国媒体 The Elec 报道，苹果已初步批准将三星显示的下一代 OLED 材料组 M17 用于二十周年纪念款 iPhone。成品面板的最终批准预计将在 5 月或 6 月左右完成，以赶上该设备于 2027 年秋季的发布。OLED 材料……",
+   "published_at": "2026-12-29T22:40:34+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://images.macrumors.com/article-new/2026/01/Mostly-Screen-iPhone-Purple-Feature-2027.jpg"
+   },
+   "display_title": "下一代 iPhone 20 屏幕或将呈现更丰富、更纯净的色彩",
+   "display_summary": "据韩国媒体 The Elec 报道，苹果已初步批准将三星显示的下一代 OLED 材料组 M17 用于二十周年纪念款 iPhone。成品面板的最终批准预计将在 5 月或 6 月左右完成，以赶上该设备于 2027 年秋季的发布。OLED 材料……",
+   "translation_title": "下一代 iPhone 20 屏幕或将呈现更丰富、更纯净的色彩",
+   "translation_summary": "据韩国媒体 The Elec 报道，苹果已初步批准将三星显示的下一代 OLED 材料组 M17 用于二十周年纪念款 iPhone。成品面板的最终批准预计将在 5 月或 6 月左右完成，以赶上该设备于 2027 年秋季的发布。OLED 材料……",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 709
   },
   {
    "id": "x-chunxiangai:2137921684032442653",
@@ -1002,6 +1199,26 @@
    "word_count": 256
   },
   {
+   "id": "x-gengdaJ:2137913825466929309",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-gengdaJ",
+   "source_name": "gengdaJ",
+   "title": "",
+   "summary": "RT @adilinthewild: 隆重推出 Higgsfield MAGI-2 SuperFast，这是由 Higgsfield 针对低延迟视频生成进行后训练的 MAGI-2 新检查点……",
+   "published_at": "2026-12-29T22:09:11+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": null,
+   "display_title": "RT @adilinthewild: 隆重推出 Higgsfield MAGI-2 SuperFast，这是由 Higgsfield 针对低延迟视频生成进行后训练的 MAGI-2 新检查点……",
+   "display_summary": "RT @adilinthewild: 隆重推出 Higgsfield MAGI-2 SuperFast，这是由 Higgsfield 针对低延迟视频生成进行后训练的 MAGI-2 新检查点……",
+   "translation_title": "",
+   "translation_summary": "RT @adilinthewild: 隆重推出 Higgsfield MAGI-2 SuperFast，这是由 Higgsfield 针对低延迟视频生成进行后训练的 MAGI-2 新检查点……",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 87
+  },
+  {
    "id": "x-Eejoylove:2137913344468430944",
    "kind": "post",
    "channel": null,
@@ -1064,6 +1281,26 @@
    "word_count": 40
   },
   {
+   "id": "x-gkxspace:2137911907935993966",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-gkxspace",
+   "source_name": "gkxspace",
+   "title": "",
+   "summary": "RT @adilinthewild: 隆重推出 Higgsfield MAGI-2 SuperFast，这是由 Higgsfield 针对低延迟视频生成进行后训练的 MAGI-2 新检查点……",
+   "published_at": "2026-12-29T22:01:33+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": null,
+   "display_title": "RT @adilinthewild: 隆重推出 Higgsfield MAGI-2 SuperFast，这是由 Higgsfield 针对低延迟视频生成进行后训练的 MAGI-2 新检查点……",
+   "display_summary": "RT @adilinthewild: 隆重推出 Higgsfield MAGI-2 SuperFast，这是由 Higgsfield 针对低延迟视频生成进行后训练的 MAGI-2 新检查点……",
+   "translation_title": "",
+   "translation_summary": "RT @adilinthewild: 隆重推出 Higgsfield MAGI-2 SuperFast，这是由 Higgsfield 针对低延迟视频生成进行后训练的 MAGI-2 新检查点……",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 87
+  },
+  {
    "id": "bbc-zh:https://www.bbc.com/zhongwen/articles/c5744kdrkerpo/trad#0",
    "kind": "news",
    "channel": "current",
@@ -1084,6 +1321,70 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 2304
+  },
+  {
+   "id": "jike-7B1385A9-FCC9-4446-B8CE-472EAF6817B2:https://m.okjike.com/originalPosts/6b33bc5fc29b97a46362feb5",
+   "kind": "post",
+   "channel": null,
+   "source_id": "jike-7B1385A9-FCC9-4446-B8CE-472EAF6817B2",
+   "source_name": "少楠Plidezus",
+   "title": "",
+   "summary": "关于九溪的记忆 在专注漫步中也呈现出来了",
+   "published_at": "2026-12-29T21:57:51+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://cdnv2.ruguoapp.com/FkTFdE0HW1rZ2X467v3UYeoINqEBv3.jpg"
+   },
+   "display_title": "关于九溪的记忆 在专注漫步中也呈现出来了",
+   "display_summary": "关于九溪的记忆 在专注漫步中也呈现出来了",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 19
+  },
+  {
+   "id": "x-Saccc_c:2137910674122821882",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-Saccc_c",
+   "source_name": "Saccc_c",
+   "title": "",
+   "summary": "RT @adilinthewild: 隆重推出 Higgsfield MAGI-2 SuperFast，这是由 Higgsfield 针对低延迟视频生成进行后训练的 MAGI-2 新检查点……",
+   "published_at": "2026-12-29T21:56:39+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": null,
+   "display_title": "RT @adilinthewild: 隆重推出 Higgsfield MAGI-2 SuperFast，这是由 Higgsfield 针对低延迟视频生成进行后训练的 MAGI-2 新检查点……",
+   "display_summary": "RT @adilinthewild: 隆重推出 Higgsfield MAGI-2 SuperFast，这是由 Higgsfield 针对低延迟视频生成进行后训练的 MAGI-2 新检查点……",
+   "translation_title": "",
+   "translation_summary": "RT @adilinthewild: 隆重推出 Higgsfield MAGI-2 SuperFast，这是由 Higgsfield 针对低延迟视频生成进行后训练的 MAGI-2 新检查点……",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 87
+  },
+  {
+   "id": "macrumors:https://www.macrumors.com/2026/12/29/iphone-air-2-displays-split-2027/",
+   "kind": "news",
+   "channel": "digital",
+   "source_id": "macrumors",
+   "source_name": "MacRumors",
+   "title": "消息称 iPhone Air 2 面板供应商即将扩大产能",
+   "summary": "据韩国显示器市场研究机构 UBI Research 称，明年的 iPhone Air 2 将采用由三星显示（Samsung Display）和 LG Display 共同供应的 OLED 面板。LG Display 将作为主要面板供应商之一，与三星共同为苹果下一代超薄 iPhone 供货，其中 LG 的供货量约为 300 万块……",
+   "published_at": "2026-12-29T21:55:22+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://images.macrumors.com/article-new/2026/09/iphone-air-2.jpg"
+   },
+   "display_title": "消息称 iPhone Air 2 面板供应商即将扩大产能",
+   "display_summary": "据韩国显示器市场研究机构 UBI Research 称，明年的 iPhone Air 2 将采用由三星显示（Samsung Display）和 LG Display 共同供应的 OLED 面板。LG Display 将作为主要面板供应商之一，与三星共同为苹果下一代超薄 iPhone 供货，其中 LG 的供货量约为 300 万块……",
+   "translation_title": "消息称 iPhone Air 2 面板供应商即将扩大产能",
+   "translation_summary": "据韩国显示器市场研究机构 UBI Research 称，明年的 iPhone Air 2 将采用由三星显示（Samsung Display）和 LG Display 共同供应的 OLED 面板。LG Display 将作为主要面板供应商之一，与三星共同为苹果下一代超薄 iPhone 供货，其中 LG 的供货量约为 300 万块……",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 798
   },
   {
    "id": "x-AI_Jasonyu:2137910301647388750",
@@ -1572,28 +1873,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 243
-  },
-  {
-   "id": "dw-zh:80313446",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "dw-zh",
-   "source_name": "德国之声中文",
-   "title": "“自由古巴”？政治赌注？卢比奥角色受瞩目",
-   "summary": "美国夜袭古巴之际，特朗普对哈瓦那政策的关键人物——国务卿卢比奥备受关注。分析人士认为，特朗普所称的“精准打击”是卢比奥也支持的“有限度行动”。然而，对于卢比奥未来的政治生涯而言，袭击古巴也是一次重大的赌博。",
-   "published_at": "2026-12-29T21:08:00+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://static.dw.com/image/80308776_605.jpg"
-   },
-   "display_title": "“自由古巴”？政治赌注？卢比奥角色受瞩目",
-   "display_summary": "美国夜袭古巴之际，特朗普对哈瓦那政策的关键人物——国务卿卢比奥备受关注。分析人士认为，特朗普所称的“精准打击”是卢比奥也支持的“有限度行动”。然而，对于卢比奥未来的政治生涯而言，袭击古巴也是一次重大的赌博。",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1868
   },
   {
    "id": "wallstreetcn:https://wallstreetcn.com/articles/3789145",
@@ -7502,30 +7781,6 @@
    "word_count": 349
   },
   {
-   "id": "weibo-1778375693:RyaFqCTMk",
-   "kind": "post",
-   "channel": null,
-   "source_id": "weibo-1778375693",
-   "source_name": "肥威",
-   "title": "",
-   "summary": "红魔12 Pro+有OTA",
-   "published_at": "2026-12-29T12:38:45+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/weibo/1903ffed978c6b6d.webp",
-    "width": 1216,
-    "height": 2688
-   },
-   "display_title": "红魔12 Pro+有OTA",
-   "display_summary": "红魔12 Pro+有OTA",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 12
-  },
-  {
    "id": "x-huangyun_122:2137769368394317948",
    "kind": "post",
    "channel": null,
@@ -11039,7 +11294,7 @@
    "source_name": "MacRumors",
    "title": "没有小票如何退换 Apple 圣诞礼物",
    "summary": "如果你收到的 Apple 圣诞礼物没有礼品收据，可以用序列号查询 Apple 是否支持退换。在美国，从 Apple.com 购买的符合条件的产品，都可以走 Apple 线上礼品退换流程。如果礼物来自亚马逊、百思买或其他……",
-   "published_at": "2026-12-29T05:00:12+08:00",
+   "published_at": "2026-12-29T05:00:00+08:00",
    "lang": "zh",
    "translated": true,
    "image": {
@@ -11138,28 +11393,6 @@
    "word_count": 66
   },
   {
-   "id": "bbc-world:https://www.bbc.co.uk/news/articles/c9m223jg817po#1",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "bbc-world",
-   "source_name": "BBC World",
-   "title": "普京承认俄罗斯巡航导弹曾进入芬兰领空",
-   "summary": "俄罗斯总统在与芬兰总统亚历山大·斯图布通话后表示，此次误入领空是技术故障所致。",
-   "published_at": "2026-12-29T04:03:17+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://ichef.bbci.co.uk/ace/standard/976/cpsprodpb/2999/live/2ef568d0-02e8-11f2-b462-6bbda1ac84cb.jpg"
-   },
-   "display_title": "普京承认俄罗斯巡航导弹曾进入芬兰领空",
-   "display_summary": "俄罗斯总统在与芬兰总统亚历山大·斯图布通话后表示，此次误入领空是技术故障所致。",
-   "translation_title": "普京承认俄罗斯巡航导弹曾进入芬兰领空",
-   "translation_summary": "俄罗斯总统在与芬兰总统亚历山大·斯图布通话后表示，此次误入领空是技术故障所致。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1053
-  },
-  {
    "id": "blog-macstories:https://www.macstories.net/?p=199947",
    "kind": "post",
    "channel": null,
@@ -11220,6 +11453,28 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 69
+  },
+  {
+   "id": "bbc-world:https://www.bbc.co.uk/news/videos/cmkggngw9n96o#2",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "我们是如何走到这一步的：解释美古关系的 7 个关键时刻",
+   "summary": "在美军对古巴发起打击后，我们一同回顾让这对邻国反目成仇的七个关键时刻。",
+   "published_at": "2026-12-29T03:52:02+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/abf9/live/32196750-02f7-11f2-83aa-1be806eb3ef7.jpg"
+   },
+   "display_title": "我们是如何走到这一步的：解释美古关系的 7 个关键时刻",
+   "display_summary": "在美军对古巴发起打击后，我们一同回顾让这对邻国反目成仇的七个关键时刻。",
+   "translation_title": "我们是如何走到这一步的：解释美古关系的 7 个关键时刻",
+   "translation_summary": "在美军对古巴发起打击后，我们一同回顾让这对邻国反目成仇的七个关键时刻。",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 262
   },
   {
    "id": "cna-world:https://www.channelnewsasia.com/world/cuba-calls-emergency-meeting-un-security-council-after-us-strikes-6740096",
@@ -11923,6 +12178,28 @@
    "word_count": 3412
   },
   {
+   "id": "google-blog:https://blog.google/products-and-platforms/products/search/new-years-resolutions-tips-2027/",
+   "kind": "news",
+   "channel": "tools",
+   "source_id": "google-blog",
+   "source_name": "Google Blog",
+   "title": "借助搜索坚持实现 2027 年新年计划的 6 种方法",
+   "summary": "了解 AI Mode、Search Live、Personal Intelligence 和 Google Flights 如何帮助你在 2027 年实现新年计划。",
+   "published_at": "2026-12-29T00:00:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/2027_hero.max-600x600.format-webp.webp"
+   },
+   "display_title": "借助搜索坚持实现 2027 年新年计划的 6 种方法",
+   "display_summary": "了解 AI Mode、Search Live、Personal Intelligence 和 Google Flights 如何帮助你在 2027 年实现新年计划。",
+   "translation_title": "借助搜索坚持实现 2027 年新年计划的 6 种方法",
+   "translation_summary": "了解 AI Mode、Search Live、Personal Intelligence 和 Google Flights 如何帮助你在 2027 年实现新年计划。",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 2154
+  },
+  {
    "id": "x-huangyun_122:2137576391038452018",
    "kind": "post",
    "channel": null,
@@ -12239,28 +12516,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 132
-  },
-  {
-   "id": "bbc-world:https://www.bbc.co.uk/news/videos/ckr553070prvo#2",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "bbc-world",
-   "source_name": "BBC World",
-   "title": "美国为何对古巴发动袭击？",
-   "summary": "BBC 安全事务记者 Frank Gardner 分析了美国袭击古巴的原因以及后续走向。",
-   "published_at": "2026-12-28T22:19:07+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/c124/live/67ca5480-02c6-11f2-b462-6bbda1ac84cb.jpg"
-   },
-   "display_title": "美国为何对古巴发动袭击？",
-   "display_summary": "BBC 安全事务记者 Frank Gardner 分析了美国袭击古巴的原因以及后续走向。",
-   "translation_title": "美国为何对古巴发动袭击？",
-   "translation_summary": "BBC 安全事务记者 Frank Gardner 分析了美国袭击古巴的原因以及后续走向。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 214
   },
   {
    "id": "xhqcankao:34009",
@@ -22814,28 +23069,6 @@
    "word_count": 129
   },
   {
-   "id": "macrumors:https://www.macrumors.com/2026/12/25/how-to-get-free-icloud-storage/",
-   "kind": "news",
-   "channel": "digital",
-   "source_id": "macrumors",
-   "source_name": "MacRumors",
-   "title": "买了新 iPhone？教你如何获取免费的临时 iCloud 存储空间",
-   "summary": "如果你在圣诞节收到了新的 iPhone 或 iPad，且没有足够的 iCloud 存储空间来备份旧设备，Apple 会免费为你提供所需的额外空间。Apple 在 iOS 15 中推出了这项功能。无论你是用满了免费的 5GB 空间，还是达到了付费 iC…",
-   "published_at": "2026-12-26T05:00:12+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://images.macrumors.com/article-new/2026/07/General-iCloud-App-Feature.jpg"
-   },
-   "display_title": "买了新 iPhone？教你如何获取免费的临时 iCloud 存储空间",
-   "display_summary": "如果你在圣诞节收到了新的 iPhone 或 iPad，且没有足够的 iCloud 存储空间来备份旧设备，Apple 会免费为你提供所需的额外空间。Apple 在 iOS 15 中推出了这项功能。无论你是用满了免费的 5GB 空间，还是达到了付费 iC…",
-   "translation_title": "买了新 iPhone？教你如何获取免费的临时 iCloud 存储空间",
-   "translation_summary": "如果你在圣诞节收到了新的 iPhone 或 iPad，且没有足够的 iCloud 存储空间来备份旧设备，Apple 会免费为你提供所需的额外空间。Apple 在 iOS 15 中推出了这项功能。无论你是用满了免费的 5GB 空间，还是达到了付费 iC…",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 621
-  },
-  {
    "id": "jike-BB769515-C724-4652-8838-6AA32EC1A8DF:https://m.okjike.com/originalPosts/6b2eb3932dab6db9657cf832",
    "kind": "post",
    "channel": null,
@@ -23867,28 +24100,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 388
-  },
-  {
-   "id": "android-authority:https://www.androidauthority.com/set-up-new-galaxy-pixel-phone-3748099/",
-   "kind": "news",
-   "channel": "digital",
-   "source_id": "android-authority",
-   "source_name": "Android Authority",
-   "title": "圣诞节刚收到 Pixel 或 Galaxy 手机？先做好这 7 件事",
-   "summary": "下载应用可以等等，但这些设置不行。",
-   "published_at": "2026-12-25T18:00:45+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://www.androidauthority.com/wp-content/uploads/2026/08/Pixel-11-vs-Galaxy-S26-scaled.jpg"
-   },
-   "display_title": "圣诞节刚收到 Pixel 或 Galaxy 手机？先做好这 7 件事",
-   "display_summary": "下载应用可以等等，但这些设置不行。",
-   "translation_title": "圣诞节刚收到 Pixel 或 Galaxy 手机？先做好这 7 件事",
-   "translation_summary": "下载应用可以等等，但这些设置不行。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 3127
   },
   {
    "id": "zaihuapd:46001",
@@ -26394,28 +26605,6 @@
    "duration_ms": 1734000
   },
   {
-   "id": "android-authority:https://www.androidauthority.com/samsung-galaxy-store-ai-app-summaries-3749923/",
-   "kind": "news",
-   "channel": "digital",
-   "source_id": "android-authority",
-   "source_name": "Android Authority",
-   "title": "三星 Galaxy Store 或将很快引入人工智能，在下载前告知用户应用的功能",
-   "summary": "该功能在 One UI 9.5 测试版中被发现，可能会随 Galaxy S27 系列一同亮相。",
-   "published_at": "2026-12-25T05:53:04+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://www.androidauthority.com/wp-content/uploads/2026/11/Galaxy-Store-home-page-on-Samsung-phone-scaled.jpg"
-   },
-   "display_title": "三星 Galaxy Store 或将很快引入人工智能，在下载前告知用户应用的功能",
-   "display_summary": "该功能在 One UI 9.5 测试版中被发现，可能会随 Galaxy S27 系列一同亮相。",
-   "translation_title": "三星 Galaxy Store 或将很快引入人工智能，在下载前告知用户应用的功能",
-   "translation_summary": "该功能在 One UI 9.5 测试版中被发现，可能会随 Galaxy S27 系列一同亮相。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 876
-  },
-  {
    "id": "blog-hyperallergic:6b2d3b4f4793c5000129ae15",
    "kind": "post",
    "channel": null,
@@ -26482,28 +26671,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 0
-  },
-  {
-   "id": "android-authority:https://www.androidauthority.com/pebble-plugins-battery-life-upgrades-3749915/",
-   "kind": "news",
-   "channel": "digital",
-   "source_id": "android-authority",
-   "source_name": "Android Authority",
-   "title": "Pebble 新增表盘插件支持；通话与短信新功能即将推出",
-   "summary": "重获新生的智能手表产品线功能正变得越来越强大。",
-   "published_at": "2026-12-25T03:54:09+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://www.androidauthority.com/wp-content/uploads/2026/06/Pebble-Time-2-in-rain-scaled.jpg"
-   },
-   "display_title": "Pebble 新增表盘插件支持；通话与短信新功能即将推出",
-   "display_summary": "重获新生的智能手表产品线功能正变得越来越强大。",
-   "translation_title": "Pebble 新增表盘插件支持；通话与短信新功能即将推出",
-   "translation_summary": "重获新生的智能手表产品线功能正变得越来越强大。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1183
   },
   {
    "id": "blog-latent-space:urn:latent-space:post:pod_ep_01a2a96e-0c78-7dbf-8d94-cdecf3eb5d89",
@@ -31199,28 +31366,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 278
-  },
-  {
-   "id": "jike-7B1385A9-FCC9-4446-B8CE-472EAF6817B2:https://m.okjike.com/originalPosts/6b2b7e40cef71dd23788792f",
-   "kind": "post",
-   "channel": null,
-   "source_id": "jike-7B1385A9-FCC9-4446-B8CE-472EAF6817B2",
-   "source_name": "少楠Plidezus",
-   "title": "",
-   "summary": "家里有本《恶童》的画集，大概是 20 年前买的，太喜欢木村真二的画风。 前几天又翻出来，看到那些城市的设定依旧觉得有趣，所以给专注漫步光秃秃屋顶上加了一些奇怪的东西。",
-   "published_at": "2026-12-23T15:54:40+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://cdnv2.ruguoapp.com/FqcttxU00BAGLVQ6eV9jpb_AL59cv3.png?imageMogr2/meta-keep-list/ZXhpZixVc2VyQ29tbWVudA==/auto-orient/thumbnail/1080x%3E"
-   },
-   "display_title": "家里有本《恶童》的画集，大概是 20 年前买的，太喜欢木村真二的画风。 前几天又翻出来，看到那些城市的设定依旧觉得有趣，所以给专注漫步光秃秃屋顶上加了一些奇怪的东西。",
-   "display_summary": "家里有本《恶童》的画集，大概是 20 年前买的，太喜欢木村真二的画风。 前几天又翻出来，看到那些城市的设定依旧觉得有趣，所以给专注漫步光秃秃屋顶上加了一些奇怪的东西。",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 80
   },
   {
    "id": "OneMillion_AI:6871",
@@ -51829,28 +51974,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 4590
-  },
-  {
-   "id": "nasa-earth:https://www.nasa.gov/?post_type=image-article&p=1073206",
-   "kind": "news",
-   "channel": "tech-ai",
-   "source_id": "nasa-earth",
-   "source_name": "NASA Earth",
-   "title": "NASA肯尼迪航天中心的大白鹭",
-   "summary": "2026 年 11 月 24 日，一只大白鹭在梅里特岛野生动物保护区的湿地上空起飞。该保护区与位于佛罗里达州的 NASA 肯尼迪航天中心接壤。大白鹭、雪鹭和苍鹭等常见涉禽是这里 330 多种本土和迁徙鸟类中的一部分……",
-   "published_at": "2026-12-16T00:32:13+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://www.nasa.gov/wp-content/uploads/2026/12/ksc-20261124-ph-jls01-0004-ksc-wildlifeorig.jpg?w=2048"
-   },
-   "display_title": "NASA肯尼迪航天中心的大白鹭",
-   "display_summary": "2026 年 11 月 24 日，一只大白鹭在梅里特岛野生动物保护区的湿地上空起飞。该保护区与位于佛罗里达州的 NASA 肯尼迪航天中心接壤。大白鹭、雪鹭和苍鹭等常见涉禽是这里 330 多种本土和迁徙鸟类中的一部分……",
-   "translation_title": "NASA肯尼迪航天中心的大白鹭",
-   "translation_summary": "2026 年 11 月 24 日，一只大白鹭在梅里特岛野生动物保护区的湿地上空起飞。该保护区与位于佛罗里达州的 NASA 肯尼迪航天中心接壤。大白鹭、雪鹭和苍鹭等常见涉禽是这里 330 多种本土和迁徙鸟类中的一部分……",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 227
   },
   {
    "id": "youtube-UCh9IfI45mmk59eDvSWtuuhQ:hgCodNgSr0o",
