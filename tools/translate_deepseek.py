@@ -38,6 +38,7 @@ sys.path.insert(0, REPO)
 from rebang.ai_gateway import (  # noqa: E402
     DEFAULT_TRANSLATE_MODEL,
     ENV_GATEWAY_TRANSLATE_MODEL,
+    GATEWAY_MAX_OUTPUT_TOKENS,
     MAX_RESPONSE_BYTES,
     GatewayConfig,
     GatewayConfigError,
@@ -210,7 +211,7 @@ class GatewayClient:
                 {'role': 'user', 'content': json.dumps(payload, ensure_ascii=False)},
             ],
             'response_format': {'type': 'json_object'},
-            'max_tokens': min(65536, max(2048, n_chars * 2 + 1024)),
+            'max_tokens': min(GATEWAY_MAX_OUTPUT_TOKENS, max(2048, n_chars * 2 + 1024)),
             'temperature': 0.2,
             'stream': False,
         })

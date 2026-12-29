@@ -1359,4 +1359,158 @@ def test_brief_gateway_finish_length_fallback_and_failure_observability(tmp_path
     capsys.readouterr()
 
 
+# ---------------------------------------------------------------------------
+# 8. item:1096 GatewayClient max_tokens <= 8192 clamp & truncation safety
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize(
+    ('n_chars', 'expected_max_tokens'),
+    [
+        (100, 2048),
+        (1000, 3024),
+        (3500, 8024),
+        (3584, 8192),
+        (3585, 8192),
+        (7658, 8192),
+        (184606, 8192),
+    ],
+)
+def test_gateway_client_max_tokens_clamped_to_8192_and_preserves_below_3584(n_chars, expected_max_tokens):
+    cfg = gw.GatewayConfig(
+        url='https://ai-gw.kwinweng.com/v1/chat/completions',
+        token='gw-synthetic-max-tokens-check',
+        model='3.8-flash',
+    )
+    client = runner.GatewayClient(cfg, timeout=30)
+    body = client.build_body({'1': 'x' * n_chars}, n_chars)
+    assert gw.GATEWAY_MAX_OUTPUT_TOKENS == 8192
+    assert body['max_tokens'] == expected_max_tokens
+    assert body['max_tokens'] <= gw.GATEWAY_MAX_OUTPUT_TOKENS
+    assert 'thinking' not in body
+
+
+@pytest.mark.parametrize(
+    ('n_chars', 'expected_max_tokens'),
+    [
+        (100, 2048),
+        (3584, 8192),
+        (3585, 8194),
+        (7658, 16340),
+        (184606, 65536),
+    ],
+)
+def test_direct_deepseek_max_tokens_unchanged_for_long_texts(monkeypatch, n_chars, expected_max_tokens):
+    seen_bodies = []
+
+    def fake_open(req, timeout):
+        body = json.loads(req.data.decode('utf-8'))
+        seen_bodies.append(body)
+        return io.BytesIO(json.dumps({
+            'choices': [{'finish_reason': 'stop', 'message': {'content': '{"1":"合成译文"}'}}],
+            'usage': {'prompt_tokens': 10, 'completion_tokens': 4},
+        }).encode('utf-8'))
+
+    monkeypatch.setattr(runner.OPENER, 'open', fake_open)
+    ds = runner.DeepSeek('https://api.deepseek.com/chat/completions', 'deepseek-flash', 'sk-synthetic', 'none', 30)
+    translations, _ = ds.call(['a' * n_chars])
+    assert translations == ['合成译文']
+    assert len(seen_bodies) == 1
+    assert seen_bodies[0]['max_tokens'] == expected_max_tokens
+    assert seen_bodies[0]['thinking'] == {'type': 'disabled'}
+
+
+def test_gateway_auto_fallback_to_deepseek_long_text_params_and_ceilings(configured_translate, monkeypatch, capsys):
+    """长文（7658 字符）网关发 max_tokens=8192，遇 503 自动降级 DeepSeek 后沿用 DeepSeek 65536 上限（16340）。"""
+    gw_token = 'gw-synthetic-long-fallback-token'
+    long_text = 'L' * 7658
+
+    def handle_gateway(rec):
+        mt = rec['body'].get('max_tokens')
+        if type(mt) is not int or mt <= 0 or mt > 8192:
+            return 400, {}, {'error': {'code': 'INVALID_MAX_TOKENS', 'message': 'max_tokens > 8192'}}
+        return 503, {}, {'error': {'code': 'UPSTREAM_UNAVAILABLE'}}
+
+    ds_bodies = []
+
+    def fake_deepseek_open(req, timeout):
+        body = json.loads(req.data.decode('utf-8'))
+        ds_bodies.append(body)
+        return io.BytesIO(json.dumps({
+            'choices': [{'finish_reason': 'stop', 'message': {'content': '{"1":"降级长文译文"}'}}],
+            'usage': {'prompt_tokens': 2000, 'completion_tokens': 1200},
+        }).encode('utf-8'))
+
+    with _LoopbackGatewayServer(handle_gateway) as srv:
+        configured_translate.want(long_text, 'en', kind='body')
+        configured_translate.save()
+        monkeypatch.setenv('REBANG_AI_GATEWAY_URL', srv.base_url)
+        monkeypatch.setenv('REBANG_AI_GATEWAY_TOKEN', gw_token)
+        monkeypatch.setattr(runner.OPENER, 'open', fake_deepseek_open)
+
+        rc = runner.main(['--cache', str(configured_translate.path), '--threads', '1'], allow_loopback=True)
+
+    assert rc == 0
+    assert len(srv.requests) == 1
+    assert srv.requests[0]['body']['max_tokens'] == 8192
+    assert 'thinking' not in srv.requests[0]['body']
+    assert len(ds_bodies) == 1
+    assert ds_bodies[0]['model'] == 'deepseek-flash'
+    assert ds_bodies[0]['max_tokens'] == 16340
+    assert ds_bodies[0]['thinking'] == {'type': 'disabled'}
+    summary = json.loads(capsys.readouterr().out)
+    assert summary['done'] == 1
+    assert summary['gateway_fallbacks'] == 1
+    assert Cache(configured_translate.path).get(long_text, 'en')['zh'] == '降级长文译文'
+
+
+def test_long_text_truncated_finish_length_never_saved_or_retried(configured_translate, monkeypatch, capsys):
+    """超长文（25000 字符）按 max_tokens=8192 发送后遇 finish_reason=length 截断：绝不存半截译文、落 unknown 且不重发。"""
+    gw_token = 'gw-synthetic-truncation-token'
+    long_text = 'W' * 25000
+
+    def handle_gateway(rec):
+        mt = rec['body'].get('max_tokens')
+        if type(mt) is not int or mt <= 0 or mt > 8192:
+            return 400, {}, {'error': {'code': 'INVALID_MAX_TOKENS', 'message': 'max_tokens > 8192'}}
+        return 200, {}, {
+            'choices': [{'finish_reason': 'length', 'message': {'content': '{"1":"这是超长文被截断的前半段译文尚未闭合'}}],
+            'usage': {'prompt_tokens': 6500, 'completion_tokens': 8192},
+        }
+
+    with _LoopbackGatewayServer(handle_gateway) as srv:
+        configured_translate.want(long_text, 'en', kind='body')
+        configured_translate.save()
+        monkeypatch.setenv('REBANG_AI_GATEWAY_URL', srv.base_url)
+        monkeypatch.setenv('REBANG_AI_GATEWAY_TOKEN', gw_token)
+        monkeypatch.delenv('REBANG_TRANSLATE_API_KEY', raising=False)
+
+        rc1 = runner.main(['--cache', str(configured_translate.path), '--threads', '1'], allow_loopback=True)
+        summary1 = json.loads(capsys.readouterr().out)
+
+        # Second run must not reclaim or re-bill the truncated unknown row.
+        rc2 = runner.main(['--cache', str(configured_translate.path), '--threads', '1'], allow_loopback=True)
+        summary2 = json.loads(capsys.readouterr().out)
+
+    assert rc1 == 2
+    assert len(srv.requests) == 1
+    assert srv.requests[0]['body']['max_tokens'] == 8192
+    assert summary1['done'] == 0
+    assert summary1['failed'] == 1
+    assert summary1['requests'] == 1
+    assert summary1['errors'] == {'missing item': 1}
+    assert Cache(configured_translate.path).get(long_text, 'en') is None
+
+    store = RequestStore(runner.Path(runner.REPO) / 'var/rebang/translate-private/requests.sqlite3')
+    rkey = runner.row_request_key({'src': long_text, 'src_lang': 'en'})
+    assert store.state(rkey).status == 'unknown'
+    assert store.state(rkey).version == 2
+    assert store.private_result(rkey) is None
+
+    assert rc2 == 0
+    assert summary2['selected'] == 0
+    assert summary2['requests'] == 0
+    assert len(srv.requests) == 1
+
+
+
 
