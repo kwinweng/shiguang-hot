@@ -586,9 +586,10 @@ class IngestTests(unittest.TestCase):
 
     def test_cli_no_fetch_writes_valid_file(self):
         out = self.dir / 'in' / 'ingest.json'
+        tgmeta = self.dir / 'tgmeta.json'
         with redirect_stdout(io.StringIO()):
-            code = cli.main(['--db', str(self.db), '--out', str(out), '--cache', str(self.cache), '--no-fetch',
-                             '--now', NOW.isoformat()])
+            code = cli.main(['--db', str(self.db), '--out', str(out), '--cache', str(self.cache),
+                             '--tgmeta', str(tgmeta), '--no-fetch', '--now', NOW.isoformat()])
         self.assertEqual(code, 0)
         self.assertEqual(validate_items_envelope(json.loads(out.read_text(encoding='utf-8'))), [])
 
