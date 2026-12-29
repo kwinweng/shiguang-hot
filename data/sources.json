@@ -5014,8 +5014,40 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-29T08:04:01+08:00",
+      "last_update": "2026-12-29T09:01:47+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-29",
+          "hot": false,
+          "hour": "2026-12-29 09:00",
+          "id": "81da03262b1c1e728288",
+          "image": "",
+          "link": "https://t.me/xhqcankao/34014",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "安全研究员 Hanno Böck 在其博客中披露，他在国际民航组织（ICAO）公布的中国护照签发证书 RSA 密钥中发现两类严重密码学漏洞，攻击者可借此轻易恢复私钥。经检测，共有 58 张中国护照签发证书受影响：其中 20 张证书存在费马分解漏洞（RSA 质因数过于接近），可被费马分解算法快速还原私钥；另有 38 张证书存在共享质因数问题。共享质因数可能与旧版 Linux 系统启动早期熵不足有关；而费马分解漏洞的具体实现来源尚不明确。\n\nBöck 表示，他已于 2026 年 10 月 24 日和 26 日先后向 ICAO 和 CNCERT 通报此事。ICAO 于 12 月 18 日回复称，已将相关受影响证书加入吊销列表，并请求暂缓公开，但遭到 Böck 拒绝。目前，Böck 已公开受影响证书及私钥，并将相关质因数收录至开源检测工具 badkeys。\n\n—— Hanno's Blog",
+          "text": "安全研究员 Hanno Böck 在其博客中披露，他在国际民航组织（ICAO）公布的中国护照签发证书 RSA 密钥中发现两类严重密码学漏洞，攻击者可借此轻易恢复私钥。经检测，共有 58 张中国护照签发证书受影响：其中 20 张证书存在费马分解漏洞（RSA 质因数过于接近），可被费马分解算法快速还原私钥；另有 38 张证书存在共享质因数问题。共享质因数可能与旧版 Linux 系统启动早期熵不足有关；而费马分解漏洞的具体实现来源尚不明确。\n\nBöck 表示，他已于 2026 年 10 月 24 日和 26 日先后向 ICAO 和 CNCERT 通报此事。ICAO 于 12 月 18 日回复称，已将相关受影响证书加入吊销列表，并请求暂缓公开，但遭到 Böck 拒绝。目前，Böck 已公开受影响证书及私钥，并将相关质因数收录至开源检测工具 badkeys。\n\n—— Hanno's Blog",
+          "time": "2026-12-29T09:01:47+08:00",
+          "title": "中国护照签发证书存在 RSA 密钥漏洞",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-29",
+          "hot": false,
+          "hour": "2026-12-29 08:00",
+          "id": "fc1b9e9a5912bf9bdbcd",
+          "image": "",
+          "link": "https://t.me/xhqcankao/34013",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "亚马逊的AI医疗助手正在暴露出新的安全隐患。在一次安全测试中，该AI助手被诱导绕过安全防护，并且暴露出潜在的系统漏洞，这凸显出AI智能体给收集敏感用户数据的公司带来的日益增长的网络安全隐患。\n\n在以色列特拉维夫网络安全初创公司Rein Security的一次测试中，亚马逊的AI医疗助手被成功操纵后，泄露了一些专有信息。\n\n该工具按指令描述了自身程序代码，指出可能被黑客利用的缺陷，甚至还给出了修复建议，其中一项漏洞据其称会暴露患者的身份识别号码等信息。\n\n—— 财联社",
+          "text": "亚马逊的AI医疗助手正在暴露出新的安全隐患。在一次安全测试中，该AI助手被诱导绕过安全防护，并且暴露出潜在的系统漏洞，这凸显出AI智能体给收集敏感用户数据的公司带来的日益增长的网络安全隐患。\n\n在以色列特拉维夫网络安全初创公司Rein Security的一次测试中，亚马逊的AI医疗助手被成功操纵后，泄露了一些专有信息。\n\n该工具按指令描述了自身程序代码，指出可能被黑客利用的缺陷，甚至还给出了修复建议，其中一项漏洞据其称会暴露患者的身份识别号码等信息。\n\n—— 财联社",
+          "time": "2026-12-29T08:34:36+08:00",
+          "title": "亚马逊健康AI助手被“套出”代码潜在漏洞",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-29",
@@ -32634,10 +32666,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 98,
+      "seven_day_count": 100,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 3,
+      "today_count": 5,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -49261,8 +49293,40 @@
     },
     {
       "id": "TimeHorizonX",
-      "last_update": "2026-12-29T07:50:57+08:00",
+      "last_update": "2026-12-29T09:02:40+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-29",
+          "hot": false,
+          "hour": "2026-12-29 09:00",
+          "id": "171c7f02f045cb2b5ee9",
+          "image": "media/TimeHorizonX/2108_1.jpg",
+          "link": "https://t.me/TimeHorizonX/2108",
+          "source": "TimeHorizonX",
+          "source_name": "Time经济观察",
+          "summary": "省会城市房价中，目前回溯最猛的是石家庄，已经卸到2007年3月水平了",
+          "text": "省会城市房价中，目前回溯最猛的是石家庄，已经卸到2007年3月水平了",
+          "time": "2026-12-29T09:02:40+08:00",
+          "title": "省会城市房价中，目前回溯最猛的是石家庄，已经卸到2007年3月水平了",
+          "type": "telegram"
+        },
+        {
+          "category": "其他",
+          "day": "2026-12-29",
+          "hot": false,
+          "hour": "2026-12-29 08:00",
+          "id": "2158c1b59ffa26020e9d",
+          "image": "media/TimeHorizonX/2107_1.jpg",
+          "link": "https://t.me/TimeHorizonX/2107",
+          "source": "TimeHorizonX",
+          "source_name": "Time经济观察",
+          "summary": "懂王锤醒了加拿大一代人",
+          "text": "懂王锤醒了加拿大一代人",
+          "time": "2026-12-29T08:22:49+08:00",
+          "title": "懂王锤醒了加拿大一代人",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-29",
@@ -52625,10 +52689,10 @@
         }
       ],
       "name": "Time经济观察",
-      "seven_day_count": 17,
+      "seven_day_count": 19,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 3,
       "type": "telegram",
       "url": "https://t.me/TimeHorizonX"
     },
@@ -57447,8 +57511,40 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-28T22:28:26+08:00",
+      "last_update": "2026-12-29T09:04:18+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-29",
+          "hot": false,
+          "hour": "2026-12-29 09:00",
+          "id": "ebcd50df4cc198ed7861",
+          "image": "",
+          "link": "https://t.me/zaihuapd/46064",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "12 月 29 日，Tibo（@thsottiaux）在 X 上称，团队会在太平洋时间下午 4 点前上线一次重置，也就是北京时间 12 月 29 日上午 8 点。\n\n帖子里他开玩笑说，本来考虑上线一些“间谍软件”，最后还是按原定脚本走。该帖发布于太平洋时间 12 月 28 日下午 3 时许，比提到的上线时间早约一小时。\n\nTibo\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "12 月 29 日，Tibo（@thsottiaux）在 X 上称，团队会在太平洋时间下午 4 点前上线一次重置，也就是北京时间 12 月 29 日上午 8 点。\n\n帖子里他开玩笑说，本来考虑上线一些“间谍软件”，最后还是按原定脚本走。该帖发布于太平洋时间 12 月 28 日下午 3 时许，比提到的上线时间早约一小时。\n\nTibo\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-29T09:04:18+08:00",
+          "title": "Tibo 称将在太平洋时间下午 4 点前上线一次重置",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-29",
+          "hot": false,
+          "hour": "2026-12-29 08:00",
+          "id": "fed36e510da1af281b1e",
+          "image": "media/zaihuapd/46063_1.jpg",
+          "link": "https://t.me/zaihuapd/46063",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "Google DeepMind 软件工程总监、Google Antigravity 负责人 Varun Mohan 宣布，再次为 Google Antigravity 全体用户重置平台内的 Gemini 使用配额，每周刷新时间保持不变，重置自北京时间 12 月 29 日 05:11 发帖起生效。\n\nMohan 称，此次重置是想在年底前借助 Neon 和 Helium 两个模型再给用户一次推动，并感谢用户一直以来的使用与信任。\n\nVarun Mohan(@_mohansolo)\n\n群友：Gemini 的 2026 年结束了，不会发新模型了，氪什么的都是滚木\n\nvia Lay1nn\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "Google DeepMind 软件工程总监、Google Antigravity 负责人 Varun Mohan 宣布，再次为 Google Antigravity 全体用户重置平台内的 Gemini 使用配额，每周刷新时间保持不变，重置自北京时间 12 月 29 日 05:11 发帖起生效。\n\nMohan 称，此次重置是想在年底前借助 Neon 和 Helium 两个模型再给用户一次推动，并感谢用户一直以来的使用与信任。\n\nVarun Mohan(@_mohansolo)\n\n群友：Gemini 的 2026 年结束了，不会发新模型了，氪什么的都是滚木\n\nvia Lay1nn\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-29T08:16:44+08:00",
+          "title": "Google Antigravity 再次为全体用户重置 Gemini 配额，周刷新时间不变",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-28",
@@ -83851,10 +83947,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 114,
+      "seven_day_count": 116,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 2,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -84220,7 +84316,7 @@
           "hot": true,
           "hour": "2026-12-15 08:00",
           "id": "a6d249c4ed50801bcf2c",
-          "image": "media/NewlearnerChannel/16243_1.webp",
+          "image": "",
           "link": "https://t.me/NewlearnerChannel/16243",
           "source": "NewlearnerChannel",
           "source_name": "Newlearnerの自留地",
