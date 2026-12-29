@@ -5067,7 +5067,7 @@
         {
           "category": "国际",
           "day": "2026-12-29",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-29 21:00",
           "id": "a768dc6816f91a2679a0",
           "image": "",
@@ -5227,7 +5227,7 @@
         {
           "category": "数码",
           "day": "2026-12-29",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-29 12:00",
           "id": "63bd3eb1fa988e6150c5",
           "image": "",
@@ -32970,10 +32970,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 119,
+      "seven_day_count": 98,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 24,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -36807,10 +36807,10 @@
         }
       ],
       "name": "竹新社",
-      "seven_day_count": 21,
+      "seven_day_count": 17,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 3,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/tnews365"
     },
@@ -49796,10 +49796,10 @@
         }
       ],
       "name": "每日消费电子观察",
-      "seven_day_count": 46,
+      "seven_day_count": 35,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 11,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/CE_Observe"
     },
@@ -53233,10 +53233,10 @@
         }
       ],
       "name": "Time经济观察",
-      "seven_day_count": 21,
+      "seven_day_count": 18,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 5,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/TimeHorizonX"
     },
@@ -58142,17 +58142,49 @@
         }
       ],
       "name": "看新闻 学英语 双语新闻",
-      "seven_day_count": 24,
+      "seven_day_count": 18,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 6,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/shuangyunews_rss"
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-29T23:00:00+08:00",
+      "last_update": "2026-12-29T23:59:00+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-29",
+          "hot": false,
+          "hour": "2026-12-29 23:00",
+          "id": "aed4b4e7ff207a908f61",
+          "image": "media/zaihuapd/46082_1.jpg",
+          "link": "https://t.me/zaihuapd/46082",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "12 月 29 日，周杰伦经纪公司杰威尔音乐通过官方微博宣布，周杰伦新单曲《摇滚圣徒》将于 12 月 30 日凌晨 0 点在各大数字音乐平台上线，MV 同日中午 12 点首播。\n\n这首歌源自周杰伦在演唱会上将专辑曲《圣徒》即兴改编的摇滚版，融合摇滚与嘻哈。演出后，他应粉丝要求进录音室，赶在 2027 年新年前录制完成；这也是他与柯有伦认识多年来的首次正式合唱。\n\n中央通訊社 Central News Agency | 壹蘋新聞網 | 新浪财经\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "12 月 29 日，周杰伦经纪公司杰威尔音乐通过官方微博宣布，周杰伦新单曲《摇滚圣徒》将于 12 月 30 日凌晨 0 点在各大数字音乐平台上线，MV 同日中午 12 点首播。\n\n这首歌源自周杰伦在演唱会上将专辑曲《圣徒》即兴改编的摇滚版，融合摇滚与嘻哈。演出后，他应粉丝要求进录音室，赶在 2027 年新年前录制完成；这也是他与柯有伦认识多年来的首次正式合唱。\n\n中央通訊社 Central News Agency | 壹蘋新聞網 | 新浪财经\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-29T23:59:00+08:00",
+          "title": "周杰伦新单曲《摇滚圣徒》12 月 30 日零时上线",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-29",
+          "hot": false,
+          "hour": "2026-12-29 23:00",
+          "id": "e2e2f62a1ee2070cc09e",
+          "image": "",
+          "link": "https://t.me/zaihuapd/46081",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "谷歌正为 Gemini 测试端侧离线对话功能，用户可下载 Gemma 4 模型离线生成回复，并在同一对话中切换云端与端侧模型。\n\n安卓版 Google 应用 APK 拆解显示，测试界面将 Gemma 4 列为可下载模型，下载包约 2.6 GB，并含后台下载、校验和失败重试机制。谷歌尚未公布上线时间，现阶段也无法实际测试离线回复效果。\n\nAndroid Authority\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "谷歌正为 Gemini 测试端侧离线对话功能，用户可下载 Gemma 4 模型离线生成回复，并在同一对话中切换云端与端侧模型。\n\n安卓版 Google 应用 APK 拆解显示，测试界面将 Gemma 4 列为可下载模型，下载包约 2.6 GB，并含后台下载、校验和失败重试机制。谷歌尚未公布上线时间，现阶段也无法实际测试离线回复效果。\n\nAndroid Authority\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-29T23:26:56+08:00",
+          "title": "谷歌 Gemini 正测试端侧离线对话，可下载 Gemma 4 模型",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-29",
@@ -62607,7 +62639,7 @@
           "hot": false,
           "hour": "2026-12-15 23:00",
           "id": "d2ab813df062fb632423",
-          "image": "media/zaihuapd/45792_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45792",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -84843,10 +84875,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 132,
+      "seven_day_count": 114,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 18,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -88411,7 +88443,7 @@
       "seven_day_count": 6,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/NewlearnerChannel"
     },
@@ -91557,17 +91589,33 @@
         }
       ],
       "name": "严选君综合福利社",
-      "seven_day_count": 23,
+      "seven_day_count": 21,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 3,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/yxzbp"
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-29T20:43:03+08:00",
+      "last_update": "2026-12-29T23:37:52+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-29",
+          "hot": false,
+          "hour": "2026-12-29 23:00",
+          "id": "961d30f0f430a1616ec7",
+          "image": "",
+          "link": "https://t.me/OneMillion_AI/7020",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "据《纽约时报》报道，美国众议院能源和商业委员会表示，OpenAI CEO Sam Altman、Anthropic CEO Dario Amodei、谷歌 CEO Sundar Pichai、Meta CEO 扎克伯格以及马斯克已同意于 2 月 9 日出席该委员会听证会，就 AI 安全问题作证。\n\n据悉，委员会将就 AI 安全与安保、相关公司日益增强的市场主导地位，以及其是否愿意支持针对该技术的新保障措施等问题向上述科技公司负责人提问。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "text": "据《纽约时报》报道，美国众议院能源和商业委员会表示，OpenAI CEO Sam Altman、Anthropic CEO Dario Amodei、谷歌 CEO Sundar Pichai、Meta CEO 扎克伯格以及马斯克已同意于 2 月 9 日出席该委员会听证会，就 AI 安全问题作证。\n\n据悉，委员会将就 AI 安全与安保、相关公司日益增强的市场主导地位，以及其是否愿意支持针对该技术的新保障措施等问题向上述科技公司负责人提问。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-29T23:37:52+08:00",
+          "title": "《纽约时报》：美国五大科技公司CEO将于2月9日赴国会就AI安全问题作证",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-29",
@@ -113234,17 +113282,33 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 145,
+      "seven_day_count": 114,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 25,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
     {
       "id": "reorx_share",
-      "last_update": "2026-12-29T22:57:28+08:00",
+      "last_update": "2026-12-29T23:36:10+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-29",
+          "hot": false,
+          "hour": "2026-12-29 23:00",
+          "id": "c77f88bb7bac2f135951",
+          "image": "media/reorx_share/7367_1.jpg",
+          "link": "https://t.me/reorx_share/7367",
+          "source": "reorx_share",
+          "source_name": "Reorx’s Forge",
+          "summary": "vibench",
+          "text": "vibench",
+          "time": "2026-12-29T23:36:10+08:00",
+          "title": "时不时看看会话的上下文构成，确保没有奇怪的东西混进去，比如某些过时的技能或 MCP",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-29",
@@ -116607,10 +116671,10 @@
         }
       ],
       "name": "Reorx’s Forge",
-      "seven_day_count": 25,
+      "seven_day_count": 22,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/reorx_share"
     },
