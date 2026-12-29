@@ -1,8 +1,8 @@
 {
  "schema": "rebang.search-index/1",
- "publication_id": "704e7fb3007256d047151ad1310962bf5e1be114a162d9868e97bfbb0fcd717e",
+ "publication_id": "f5d82edaa22b66fa119f07a9b3b68dbc729a3c70fade8f89bc94cda0297641fa",
  "timezone": "Asia/Shanghai",
- "generated_at": "2026-12-29T12:18:07+08:00",
+ "generated_at": "2026-12-29T13:19:33+08:00",
  "entries": [
   {
    "id": "github-trending:yushui2022/Moltskin-Browser",
@@ -12,7 +12,7 @@
    "source_name": "GitHub Trending",
    "title": "yushui2022/Moltskin-Browser · 基于修改版 Chromium 构建的开源防关联指纹浏览器——为 AI 智能体（Claude、GPT/Codex、Antigravity 和 MCP）提供独立配置文件、代理与本地运行时支持。",
    "summary": "基于修改版 Chromium 构建的开源防关联指纹浏览器——为 AI 智能体（Claude、GPT/Codex、Antigravity 和 MCP）提供独立配置文件、代理与本地运行时支持。",
-   "published_at": "2026-12-29T12:16:17+08:00",
+   "published_at": "2026-12-29T13:17:54+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -32,7 +32,7 @@
    "source_name": "GitHub Trending",
    "title": "thisnick/agent-wechat · 适用于桌面端、CLI、API 及 AI Agent 的开源微信客户端替代方案 (OpenClaw) · 开源微信客户端",
    "summary": "适用于桌面端、CLI、API 及 AI Agent 的开源微信客户端替代方案 (OpenClaw) · 开源微信客户端",
-   "published_at": "2026-12-29T12:16:17+08:00",
+   "published_at": "2026-12-29T13:17:54+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -52,7 +52,7 @@
    "source_name": "GitHub Trending",
    "title": "opendatalab/MinerU · 将 PDF 和 Office 文档等复杂文件转换为适合大语言模型的 Markdown/JSON，助力你的智能体工作流。",
    "summary": "将 PDF 和 Office 文档等复杂文件转换为适合大语言模型的 Markdown/JSON，助力你的智能体工作流。",
-   "published_at": "2026-12-29T12:16:17+08:00",
+   "published_at": "2026-12-29T13:17:54+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -72,7 +72,7 @@
    "source_name": "GitHub Trending",
    "title": "lusor-ai/lusor · 让智能体走向移动端。在云端规模化部署真实的 iPhone 和 Android 设备。",
    "summary": "让智能体走向移动端。在云端规模化部署真实的 iPhone 和 Android 设备。",
-   "published_at": "2026-12-29T12:16:17+08:00",
+   "published_at": "2026-12-29T13:17:54+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -92,7 +92,7 @@
    "source_name": "GitHub Trending",
    "title": "google/or-tools · Google 的运筹学工具：",
    "summary": "Google 的运筹学工具：",
-   "published_at": "2026-12-29T12:16:17+08:00",
+   "published_at": "2026-12-29T13:17:54+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -112,7 +112,7 @@
    "source_name": "GitHub Trending",
    "title": "Thysrael/Horizon · 📡 你的专属 AI 新闻雷达。杂音更少，干货更多。| 用 AI 构建你专属的新闻雷达",
    "summary": "📡 你的专属 AI 新闻雷达。杂音更少，干货更多。| 用 AI 构建你专属的新闻雷达",
-   "published_at": "2026-12-29T12:16:17+08:00",
+   "published_at": "2026-12-29T13:17:54+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -132,7 +132,7 @@
    "source_name": "GitHub Trending",
    "title": "Panniantong/Agent-Reach · 为你的 AI 智能体装上洞察整个互联网的双眼。阅读并搜索 Twitter、Reddit、YouTube、GitHub、Bilibili、小红书——只需一个 CLI，零 API 费用。",
    "summary": "为你的 AI 智能体装上洞察整个互联网的双眼。阅读并搜索 Twitter、Reddit、YouTube、GitHub、Bilibili、小红书——只需一个 CLI，零 API 费用。",
-   "published_at": "2026-12-29T12:16:17+08:00",
+   "published_at": "2026-12-29T13:17:54+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -152,7 +152,7 @@
    "source_name": "GitHub Trending",
    "title": "NVIDIA/warp · 用于 GPU 加速仿真、机器人技术与机器学习的 Python 框架。",
    "summary": "用于 GPU 加速仿真、机器人技术与机器学习的 Python 框架。",
-   "published_at": "2026-12-29T12:16:17+08:00",
+   "published_at": "2026-12-29T13:17:54+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -172,7 +172,7 @@
    "source_name": "GitHub Trending",
    "title": "BitterSecurity/Decepticon · 红队自主黑客代理",
    "summary": "红队自主黑客代理",
-   "published_at": "2026-12-29T12:16:17+08:00",
+   "published_at": "2026-12-29T13:17:54+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -192,7 +192,7 @@
    "source_name": "GitHub Trending",
    "title": "0x0funky/agent-sprite-forge · 能将一条指令转化为 2D 游戏素材的智能体技能：角色、招式、地图，如今甚至能直接生成可在浏览器中游玩的完整游戏。",
    "summary": "能将一条指令转化为 2D 游戏素材的智能体技能：角色、招式、地图，如今甚至能直接生成可在浏览器中游玩的完整游戏。",
-   "published_at": "2026-12-29T12:16:17+08:00",
+   "published_at": "2026-12-29T13:17:54+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -203,6 +203,142 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 156
+  },
+  {
+   "id": "jike-7B1385A9-FCC9-4446-B8CE-472EAF6817B2:https://m.okjike.com/originalPosts/6b3337cc377d3c8ff9a005a4",
+   "kind": "post",
+   "channel": null,
+   "source_id": "jike-7B1385A9-FCC9-4446-B8CE-472EAF6817B2",
+   "source_name": "少楠Plidezus",
+   "title": "",
+   "summary": "阳光太好，带大伙出来晒晒太阳",
+   "published_at": "2026-12-29T12:32:12+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://cdnv2.ruguoapp.com/Fp3ar9_CgpnXva4reWDUwjcGGwuRv3.jpg"
+   },
+   "display_title": "阳光太好，带大伙出来晒晒太阳",
+   "display_summary": "阳光太好，带大伙出来晒晒太阳",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 14
+  },
+  {
+   "id": "OneMillion_AI:6999",
+   "kind": "post",
+   "channel": null,
+   "source_id": "OneMillion_AI",
+   "source_name": "动察Beating AI News",
+   "title": "Anthropic滑跪删Claude电脑端「间谍代码」：承认权限超标但「发誓没采走」，翻到FAQ末尾才发现手机端还没删",
+   "summary": "因在 Claude 桌面端暗藏设备扫描模块被全网痛批为「间谍软件」，Anthropic 今早发布官方说明，宣布已更新客户端删掉这段代码。公司首次书面承认，这段代码超出了测试实际所需，原本能读到更多数据，但一再强调没有实际采走。 工程师 Addy Osmani 转发链接时只提了电脑端，整份公告前半部分也全围绕桌面端展开。翻到文末常见问题倒数第二条，官方才承认 iOS 和 Android 手机应用里也埋了同类代码。手机端目前只在服务端关停并启动数据删除，代码本身还留在应用里，要等后续通过应用商店推送更新才会清除。 桌面端测试从 12 月 15 日持续到 27 日，覆盖不到 10% 的个人套餐账号，…",
+   "published_at": "2026-12-29T12:25:59+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "media/OneMillion_AI/6999_1.jpg",
+    "width": 600,
+    "height": 800
+   },
+   "display_title": "Anthropic滑跪删Claude电脑端「间谍代码」：承认权限超标但「发誓没采走」，翻到FAQ末尾才发现手机端还没删",
+   "display_summary": "因在 Claude 桌面端暗藏设备扫描模块被全网痛批为「间谍软件」，Anthropic 今早发布官方说明，宣布已更新客户端删掉这段代码。公司首次书面承认，这段代码超出了测试实际所需，原本能读到更多数据，但一再强调没有实际采走。 工程师 Addy Osmani 转发链接时只提了电脑端，整份公告前半部分也全围绕桌面端展开。翻到文末常见问题倒数第二条，官方才承认 iOS 和 Android 手机应用里也埋了同类代码。手机端目前只在服务端关停并启动数据删除，代码本身还留在应用里，要等后续通过应用商店推送更新才会清除。 桌面端测试从 12 月 15 日持续到 27 日，覆盖不到 10% 的个人套餐账号，…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 796
+  },
+  {
+   "id": "blog-toodaylab:c32eaf17aa1a9d93",
+   "kind": "post",
+   "channel": null,
+   "source_id": "blog-toodaylab",
+   "source_name": "理想生活实验室",
+   "title": "着力线下体验、开启新品“金品季”，2027 麦当劳粉丝大会带来了这些新信息",
+   "summary": "12 月 27 日，2027 麦当劳粉丝大会在北京首钢园举行。这是麦当劳中国举行的第三届粉丝大会，也是这一麦当劳中国一年一度面向粉丝的大活动首次在北京举行。 今年粉丝大会的主题是“我就喜欢”（i'm lovin'it，注意第一个 i 也是小写），这是麦当劳在 2003 年 9 月全球发布的品牌宣言，至今已经用了 20 多年。相比 去年“农情美味”主题 要强调食材的新鲜，今年直接用品牌 sloga…",
+   "published_at": "2026-12-29T12:25:29+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "http://files.toodaylab.com/2026/12/mcfans2027_20261229112914_00.gif"
+   },
+   "display_title": "着力线下体验、开启新品“金品季”，2027 麦当劳粉丝大会带来了这些新信息",
+   "display_summary": "12 月 27 日，2027 麦当劳粉丝大会在北京首钢园举行。这是麦当劳中国举行的第三届粉丝大会，也是这一麦当劳中国一年一度面向粉丝的大活动首次在北京举行。 今年粉丝大会的主题是“我就喜欢”（i'm lovin'it，注意第一个 i 也是小写），这是麦当劳在 2003 年 9 月全球发布的品牌宣言，至今已经用了 20 多年。相比 去年“农情美味”主题 要强调食材的新鲜，今年直接用品牌 sloga…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 219
+  },
+  {
+   "id": "zaihuapd:46068",
+   "kind": "post",
+   "channel": null,
+   "source_id": "zaihuapd",
+   "source_name": "在花科技圈",
+   "title": "摩尔线程发布夸娥 3.0 十万卡智算集群，支持 10 万亿参数以上 AI 训练",
+   "summary": "12 月 29 日，摩尔线程在 MUSA 开发者大会·2026 上发布夸娥 3.0 十万卡超级智算集群，称其支持 10 万亿参数以上 AI 训练，AI 算力 240 EFLOPS，系统内存 25PB、存储 350PB。 该集群采用十万卡单体液冷超节点设计，官方称运行稳定性 95% 以上、系统功率 185MW。摩尔线程同时发布 AI 训练套件，包含训练诊断工具 KUAE Insight、性能仿真工具 SimuMax 等，支持强化学习常用框架。 凤凰科技 🌸 科技圈· 茶馆 · 投稿",
+   "published_at": "2026-12-29T12:22:47+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "media/zaihuapd/46068_1.jpg",
+    "width": 800,
+    "height": 450
+   },
+   "display_title": "摩尔线程发布夸娥 3.0 十万卡智算集群，支持 10 万亿参数以上 AI 训练",
+   "display_summary": "12 月 29 日，摩尔线程在 MUSA 开发者大会·2026 上发布夸娥 3.0 十万卡超级智算集群，称其支持 10 万亿参数以上 AI 训练，AI 算力 240 EFLOPS，系统内存 25PB、存储 350PB。 该集群采用十万卡单体液冷超节点设计，官方称运行稳定性 95% 以上、系统功率 185MW。摩尔线程同时发布 AI 训练套件，包含训练诊断工具 KUAE Insight、性能仿真工具 SimuMax 等，支持强化学习常用框架。 凤凰科技 🌸 科技圈· 茶馆 · 投稿",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 242
+  },
+  {
+   "id": "CE_Observe:45105",
+   "kind": "post",
+   "channel": null,
+   "source_id": "CE_Observe",
+   "source_name": "每日消费电子观察",
+   "title": "AI 冲击音乐人“饭碗”，过半韩国音乐表演者预计将导致表演收入减少",
+   "summary": "======== 画家：haha fist time ？ https://m.ithome.com/html/1048867.htm",
+   "published_at": "2026-12-29T12:20:03+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "AI 冲击音乐人“饭碗”，过半韩国音乐表演者预计将导致表演收入减少",
+   "display_summary": "======== 画家：haha fist time ？ https://m.ithome.com/html/1048867.htm",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 93
+  },
+  {
+   "id": "OneMillion_AI:6998",
+   "kind": "post",
+   "channel": null,
+   "source_id": "OneMillion_AI",
+   "source_name": "动察Beating AI News",
+   "title": "谷歌与OpenAI今早先后重置用户额度，一边贴脸嘲讽Anthropic「间谍软件」，一边补刀「感谢信任」",
+   "summary": "谷歌和 OpenAI 今早在两小时内先后为 AI 编程工具送出年底额度重置。OpenAI 核心产品与平台负责人 Thibault Sottiaux 发帖调侃，称团队本来考虑发点「间谍软件」，最后还是照旧送出额度重置。 这句话直指刚陷入隐私风波的对手 Anthropic。这两天，开发者拆包发现 Claude 桌面端暗藏设备检查模块，可读取硬件序列号及网络、安全设置，招来「间谍软件」质疑。Anthropic 随后发说明承认这是面向不到 10% 个人账号（含部分移动端）的反倒卖测试，全篇连着三次强调没读聊天和文档，五次强调正在删除数据。 相比忙着灭火的对手，OpenAI 这边几乎天天按重置键。算上今…",
+   "published_at": "2026-12-29T12:07:31+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "media/OneMillion_AI/6998_1.jpg",
+    "width": 600,
+    "height": 800
+   },
+   "display_title": "谷歌与OpenAI今早先后重置用户额度，一边贴脸嘲讽Anthropic「间谍软件」，一边补刀「感谢信任」",
+   "display_summary": "谷歌和 OpenAI 今早在两小时内先后为 AI 编程工具送出年底额度重置。OpenAI 核心产品与平台负责人 Thibault Sottiaux 发帖调侃，称团队本来考虑发点「间谍软件」，最后还是照旧送出额度重置。 这句话直指刚陷入隐私风波的对手 Anthropic。这两天，开发者拆包发现 Claude 桌面端暗藏设备检查模块，可读取硬件序列号及网络、安全设置，招来「间谍软件」质疑。Anthropic 随后发说明承认这是面向不到 10% 个人账号（含部分移动端）的反倒卖测试，全篇连着三次强调没读聊天和文档，五次强调正在删除数据。 相比忙着灭火的对手，OpenAI 这边几乎天天按重置键。算上今…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 594
   },
   {
    "id": "wallstreetcn:https://wallstreetcn.com/articles/3789092",
@@ -373,6 +509,28 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 90
+  },
+  {
+   "id": "x-steipete:2137756542007124351",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-steipete",
+   "source_name": "Peter Steinberger",
+   "title": "",
+   "summary": "RT @thenanyu: 快了",
+   "published_at": "2026-12-29T11:44:11+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://pbs.twimg.com/media/HaqwyVma0AEdKYJ.png"
+   },
+   "display_title": "RT @thenanyu: 快了",
+   "display_summary": "RT @thenanyu: 快了",
+   "translation_title": "",
+   "translation_summary": "RT @thenanyu: 快了",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 14
   },
   {
    "id": "x-MaxForAI:2137755924903403531",
@@ -569,6 +727,26 @@
    "word_count": 611
   },
   {
+   "id": "x-levelsio:2137750967798129092",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-levelsio",
+   "source_name": "Pieter Levels",
+   "title": "",
+   "summary": "发现一个新趋势：受AGI影响，一些原本崇尚“传统全职太太/传统生活”的人正迅速转变为未来主义者",
+   "published_at": "2026-12-29T11:22:02+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": null,
+   "display_title": "发现一个新趋势：受AGI影响，一些原本崇尚“传统全职太太/传统生活”的人正迅速转变为未来主义者",
+   "display_summary": "发现一个新趋势：受AGI影响，一些原本崇尚“传统全职太太/传统生活”的人正迅速转变为未来主义者",
+   "translation_title": "",
+   "translation_summary": "发现一个新趋势：受AGI影响，一些原本崇尚“传统全职太太/传统生活”的人正迅速转变为未来主义者",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 47
+  },
+  {
    "id": "x-dotey:2137750470873510194",
    "kind": "post",
    "channel": null,
@@ -587,6 +765,28 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 31
+  },
+  {
+   "id": "x-poteto:2137749795133354178",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-poteto",
+   "source_name": "Lauren Tan / Poteto",
+   "title": "",
+   "summary": "分享一下我新项目里一些挺有意思的数据！整个项目都在 Grok @build 里管理，在我做调研和思考项目方向的同时，也依然紧密跟进负责统筹协调的主 Project。它管理着另外 2 个 Project（其中一个被我叫做“性能恶魔”），还有 4 个人也都在这些 Project 里。多人协作的 Project 模式简直太棒了 它对技能和非结构化文本的依赖极低，取而代之的是大量的机制化强制执行和极致的“…",
+   "published_at": "2026-12-29T11:17:23+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://pbs.twimg.com/media/HarDQeBW0AAAmNr.jpg"
+   },
+   "display_title": "分享一下我新项目里一些挺有意思的数据！整个项目都在 Grok @build 里管理，在我做调研和思考项目方向的同时，也依然紧密跟进负责统筹协调的主 Project。它管理着另外 2 个 Project（其中一个被我叫做“性能恶魔”），还有 4 个人也都在这些 Project 里。多人协作的 Project 模式简直太棒了 它对技能和非结构化文本的依赖极低，取而代之的是大量的机制化强制执行和极致的“…",
+   "display_summary": "分享一下我新项目里一些挺有意思的数据！整个项目都在 Grok @build 里管理，在我做调研和思考项目方向的同时，也依然紧密跟进负责统筹协调的主 Project。它管理着另外 2 个 Project（其中一个被我叫做“性能恶魔”），还有 4 个人也都在这些 Project 里。多人协作的 Project 模式简直太棒了 它对技能和非结构化文本的依赖极低，取而代之的是大量的机制化强制执行和极致的“…",
+   "translation_title": "",
+   "translation_summary": "分享一下我新项目里一些挺有意思的数据！整个项目都在 Grok @build 里管理，在我做调研和思考项目方向的同时，也依然紧密跟进负责统筹协调的主 Project。它管理着另外 2 个 Project（其中一个被我叫做“性能恶魔”），还有 4 个人也都在这些 Project 里。多人协作的 Project 模式简直太棒了 它对技能和非结构化文本的依赖极低，取而代之的是大量的机制化强制执行和极致的“…",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 209
   },
   {
    "id": "yxzbp:10396",
@@ -633,6 +833,50 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 69
+  },
+  {
+   "id": "shuangyunews_rss:16548",
+   "kind": "post",
+   "channel": null,
+   "source_id": "shuangyunews_rss",
+   "source_name": "看新闻 学英语 双语新闻",
+   "title": "特朗普将台湾表述为中国一部分，台湾称其言论“错误”",
+   "summary": "Telegraph | 原文链接 | 频道大全",
+   "published_at": "2026-12-29T11:13:52+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://static01.nyt.com/images/2026/12/28/multimedia/28int-taiwan-trump-cmhv/28int-taiwan-trump-cmhv-master1050.jpg"
+   },
+   "display_title": "特朗普将台湾表述为中国一部分，台湾称其言论“错误”",
+   "display_summary": "Telegraph | 原文链接 | 频道大全",
+   "translation_title": "特朗普将台湾表述为中国一部分，台湾称其言论“错误”",
+   "translation_summary": "Telegraph | 原文链接 | 频道大全",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 2979
+  },
+  {
+   "id": "shuangyunews_rss:16547",
+   "kind": "post",
+   "channel": null,
+   "source_id": "shuangyunews_rss",
+   "source_name": "看新闻 学英语 双语新闻",
+   "title": "新加坡检方对Megaspeed提起刑事诉讼",
+   "summary": "Telegraph | 原文链接 | 频道大全",
+   "published_at": "2026-12-29T11:13:51+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://static01.nyt.com/images/2026/12/28/multimedia/28biz-megaspeed-charges-gflq/28biz-megaspeed-charges-gflq-master1050.jpg"
+   },
+   "display_title": "新加坡检方对Megaspeed提起刑事诉讼",
+   "display_summary": "Telegraph | 原文链接 | 频道大全",
+   "translation_title": "新加坡检方对Megaspeed提起刑事诉讼",
+   "translation_summary": "Telegraph | 原文链接 | 频道大全",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 3891
   },
   {
    "id": "OneMillion_AI:6995",
@@ -956,6 +1200,26 @@
    "word_count": 1479
   },
   {
+   "id": "x-xiaohu:2137742377905487955",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-xiaohu",
+   "source_name": "xiaohu",
+   "title": "",
+   "summary": "卧槽",
+   "published_at": "2026-12-29T10:47:54+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": null,
+   "display_title": "卧槽",
+   "display_summary": "卧槽",
+   "translation_title": "",
+   "translation_summary": "卧槽",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 2
+  },
+  {
    "id": "OneMillion_AI:6993",
    "kind": "post",
    "channel": null,
@@ -1022,6 +1286,46 @@
    "word_count": 10
   },
   {
+   "id": "x-fchollet:2137740728654856305",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-fchollet",
+   "source_name": "François Chollet",
+   "title": "",
+   "summary": "@RakeshCheerla @dorsar @MaximeRivest 用 LRM 编写代码是符号学习的一种形式（具体而言，属于“深度学习引导的程序合成”） 但符号学习未来会被精简优化，我们不会永远需要深度学习",
+   "published_at": "2026-12-29T10:41:21+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": null,
+   "display_title": "@RakeshCheerla @dorsar @MaximeRivest 用 LRM 编写代码是符号学习的一种形式（具体而言，属于“深度学习引导的程序合成”） 但符号学习未来会被精简优化，我们不会永远需要深度学习",
+   "display_summary": "@RakeshCheerla @dorsar @MaximeRivest 用 LRM 编写代码是符号学习的一种形式（具体而言，属于“深度学习引导的程序合成”） 但符号学习未来会被精简优化，我们不会永远需要深度学习",
+   "translation_title": "",
+   "translation_summary": "@RakeshCheerla @dorsar @MaximeRivest 用 LRM 编写代码是符号学习的一种形式（具体而言，属于“深度学习引导的程序合成”） 但符号学习未来会被精简优化，我们不会永远需要深度学习",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 100
+  },
+  {
+   "id": "x-fchollet:2137740294108197093",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-fchollet",
+   "source_name": "François Chollet",
+   "title": "",
+   "summary": "@chessninja 不同类型算力的相对价值将会发生变化。即便没有符号学习，我也预计AI硬件会变得越来越专用化，并随着时间推移逐渐脱离GPU",
+   "published_at": "2026-12-29T10:39:38+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": null,
+   "display_title": "@chessninja 不同类型算力的相对价值将会发生变化。即便没有符号学习，我也预计AI硬件会变得越来越专用化，并随着时间推移逐渐脱离GPU",
+   "display_summary": "@chessninja 不同类型算力的相对价值将会发生变化。即便没有符号学习，我也预计AI硬件会变得越来越专用化，并随着时间推移逐渐脱离GPU",
+   "translation_title": "",
+   "translation_summary": "@chessninja 不同类型算力的相对价值将会发生变化。即便没有符号学习，我也预计AI硬件会变得越来越专用化，并随着时间推移逐渐脱离GPU",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 70
+  },
+  {
    "id": "sspai:https://sspai.com/post/120982",
    "kind": "news",
    "channel": "digital",
@@ -1042,6 +1346,28 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 6380
+  },
+  {
+   "id": "cna-world:https://www.channelnewsasia.com/world/europe-demonstrators-protest-us-cuba-strikes-6740446",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "cna-world",
+   "source_name": "CNA International",
+   "title": "欧洲数千人集会抗议美国打击古巴",
+   "summary": "",
+   "published_at": "2026-12-29T10:37:04+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://dam.mediacorp.sg/image/upload/s--fMHFWSvw--/c_crop,h_1125,w_1999,x_1,y_80/f_auto,q_auto/c_fill,g_auto,h_468,w_830/v1/mediacorp/cna/image/2026/12/29/ap26362743051095.jpg?itok=1yDVFpdN"
+   },
+   "display_title": "欧洲数千人集会抗议美国打击古巴",
+   "display_summary": "",
+   "translation_title": "欧洲数千人集会抗议美国打击古巴",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 1296
   },
   {
    "id": "x-jinchenma_ai:2137739457130537276",
@@ -4407,6 +4733,28 @@
    "word_count": 81
   },
   {
+   "id": "macrumors:https://www.macrumors.com/2026/12/28/ios-27-unreleased-home-screen-changes/",
+   "kind": "news",
+   "channel": "digital",
+   "source_id": "macrumors",
+   "source_name": "MacRumors",
+   "title": "你没能用上的 iOS 27 主屏幕升级",
+   "summary": "据爆料人 pdfu 透露，苹果在推出 iOS 27 之前曾针对主屏幕测试了多项改动，但从未正式发布。相关功能的痕迹隐藏在 iOS 27 中，早在首个 ‌iOS 27‌ 测试版中就已加入。其中几项重大改动包括在重新排列主屏幕时出现的悬浮工具栏……",
+   "published_at": "2026-12-29T02:26:01+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://images.macrumors.com/article-new/2026/12/ios-27-home-screen-unreleased.jpg"
+   },
+   "display_title": "你没能用上的 iOS 27 主屏幕升级",
+   "display_summary": "据爆料人 pdfu 透露，苹果在推出 iOS 27 之前曾针对主屏幕测试了多项改动，但从未正式发布。相关功能的痕迹隐藏在 iOS 27 中，早在首个 ‌iOS 27‌ 测试版中就已加入。其中几项重大改动包括在重新排列主屏幕时出现的悬浮工具栏……",
+   "translation_title": "你没能用上的 iOS 27 主屏幕升级",
+   "translation_summary": "据爆料人 pdfu 透露，苹果在推出 iOS 27 之前曾针对主屏幕测试了多项改动，但从未正式发布。相关功能的痕迹隐藏在 iOS 27 中，早在首个 ‌iOS 27‌ 测试版中就已加入。其中几项重大改动包括在重新排列主屏幕时出现的悬浮工具栏……",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 1299
+  },
+  {
    "id": "x-jinchenma_ai:2137613595102056744",
    "kind": "post",
    "channel": null,
@@ -5637,7 +5985,7 @@
    "word_count": 212
   },
   {
-   "id": "bbc-zh:https://www.bbc.com/zhongwen/articles/cq622ekp6e36o/trad#0",
+   "id": "bbc-zh:https://www.bbc.com/zhongwen/articles/cq622ekp6e36o/trad#1",
    "kind": "news",
    "channel": "current",
    "source_id": "bbc-zh",
@@ -8607,28 +8955,6 @@
    "word_count": 1176
   },
   {
-   "id": "bbc-zh:https://www.bbc.com/zhongwen/articles/cqzjj31p1ylgo/trad#1",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "bbc-zh",
-   "source_name": "BBC 中文",
-   "title": "可捏可擠又搶手：軟膠玩具為何成為2026年熱潮？",
-   "summary": "「捏捏樂」軟膠玩具成為今年最熱門的玩具潮流之一，熱潮最初由兒童帶起，如今連成年人也紛紛加入。",
-   "published_at": "2026-12-28T16:28:49+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://ichef.bbci.co.uk/ace/ws/800/cpsprodpb/3e20/live/b39b2f20-feba-11f1-857b-116d6e26972c.jpg.webp"
-   },
-   "display_title": "可捏可擠又搶手：軟膠玩具為何成為2026年熱潮？",
-   "display_summary": "「捏捏樂」軟膠玩具成為今年最熱門的玩具潮流之一，熱潮最初由兒童帶起，如今連成年人也紛紛加入。",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 3141
-  },
-  {
    "id": "wallstreetcn:https://wallstreetcn.com/articles/3789012",
    "kind": "news",
    "channel": "finance",
@@ -11230,7 +11556,7 @@
    "word_count": 366
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/node-2026/",
+   "id": "blog-phodal:https://www.phodal.com/blog/node-2026/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -11854,28 +12180,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 266
-  },
-  {
-   "id": "cna-world:https://www.channelnewsasia.com/world/finland-confirms-downed-object-was-russian-cruise-missile-6738216",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "cna-world",
-   "source_name": "CNA International",
-   "title": "芬兰证实被击落目标为俄罗斯巡航导弹",
-   "summary": "",
-   "published_at": "2026-12-28T10:10:42+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://dam.mediacorp.sg/image/upload/s--q-dSZVkd--/c_crop,h_449,w_799,x_1,y_76/fl_relative,g_south_east,l_mediacorp:cna:watermark:2024-04:reuters_1,w_0.1/f_auto,q_auto/c_fill,g_auto,h_468,w_830/v1/one-cms/core/2026-12-25T175555Z_1_LYNXMPEMBO0GE_RTROPTP_3_UKRAINE-CRISIS-FINLAND-RUSSIA.JPG?itok=3hz_vXBA"
-   },
-   "display_title": "芬兰证实被击落目标为俄罗斯巡航导弹",
-   "display_summary": "",
-   "translation_title": "芬兰证实被击落目标为俄罗斯巡航导弹",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 571
   },
   {
    "id": "x-Gorden_Sun:2137369566212984947",
@@ -13156,28 +13460,6 @@
    "original_summary": "",
    "word_count": 0,
    "duration_ms": 1608000
-  },
-  {
-   "id": "macrumors:https://www.macrumors.com/2026/12/27/iphone-20-pro-to-be-wider-with-bigger-battery/",
-   "kind": "news",
-   "channel": "digital",
-   "source_id": "macrumors",
-   "source_name": "MacRumors",
-   "title": "传 iPhone 20 Pro 系列机身更宽、电池更大",
-   "summary": "据中国爆料人“定焦数码”称，苹果的 iPhone 20 Pro 和 iPhone 20 Pro Max 机型将比前代略宽，并配备更大的电池。该爆料人在微博的一篇新帖中透露了这一消息。在美国，iPhone 18 Pro 的宽度为 71……",
-   "published_at": "2026-12-28T05:24:00+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://images.macrumors.com/article-new/2026/12/iPhone-20-Pro-Nearly-Edge-to-Edge-Feature.jpg"
-   },
-   "display_title": "传 iPhone 20 Pro 系列机身更宽、电池更大",
-   "display_summary": "据中国爆料人“定焦数码”称，苹果的 iPhone 20 Pro 和 iPhone 20 Pro Max 机型将比前代略宽，并配备更大的电池。该爆料人在微博的一篇新帖中透露了这一消息。在美国，iPhone 18 Pro 的宽度为 71……",
-   "translation_title": "传 iPhone 20 Pro 系列机身更宽、电池更大",
-   "translation_summary": "据中国爆料人“定焦数码”称，苹果的 iPhone 20 Pro 和 iPhone 20 Pro Max 机型将比前代略宽，并配备更大的电池。该爆料人在微博的一篇新帖中透露了这一消息。在美国，iPhone 18 Pro 的宽度为 71……",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 631
   },
   {
    "id": "x-CuiMao:2137295988889149562",
@@ -28355,72 +28637,6 @@
    "word_count": 0
   },
   {
-   "id": "android-authority:https://www.androidauthority.com/chatgpt-gemini-claude-web-traffic-share-3749805/",
-   "kind": "news",
-   "channel": "digital",
-   "source_id": "android-authority",
-   "source_name": "Android Authority",
-   "title": "Gemini 与 Claude 正在不断蚕食 ChatGPT 的领先优势",
-   "summary": "Claude 的年度网络访问量暴增了惊人的 508%。",
-   "published_at": "2026-12-24T02:26:34+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://www.androidauthority.com/wp-content/uploads/2026/08/chatgpt-gemini-claude-app-icons-pixel-phone-3-scaled.jpg"
-   },
-   "display_title": "Gemini 与 Claude 正在不断蚕食 ChatGPT 的领先优势",
-   "display_summary": "Claude 的年度网络访问量暴增了惊人的 508%。",
-   "translation_title": "Gemini 与 Claude 正在不断蚕食 ChatGPT 的领先优势",
-   "translation_summary": "Claude 的年度网络访问量暴增了惊人的 508%。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1228
-  },
-  {
-   "id": "android-authority:https://www.androidauthority.com/samsung-wallet-redesign-3749809/",
-   "kind": "news",
-   "channel": "digital",
-   "source_id": "android-authority",
-   "source_name": "Android Authority",
-   "title": "Samsung Wallet 正筹备拟玻璃质感的新设计，并新增搜索按钮",
-   "summary": "全新的“我的钱包”标签页带来的可不仅是视觉换新。",
-   "published_at": "2026-12-24T02:09:41+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://www.androidauthority.com/wp-content/uploads/2022/07/Samsung-Wallet-stock-photos-2.jpg"
-   },
-   "display_title": "Samsung Wallet 正筹备拟玻璃质感的新设计，并新增搜索按钮",
-   "display_summary": "全新的“我的钱包”标签页带来的可不仅是视觉换新。",
-   "translation_title": "Samsung Wallet 正筹备拟玻璃质感的新设计，并新增搜索按钮",
-   "translation_summary": "全新的“我的钱包”标签页带来的可不仅是视觉换新。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 906
-  },
-  {
-   "id": "android-authority:https://www.androidauthority.com/gemini-bug-causes-gibberish-responses-3749774/",
-   "kind": "news",
-   "channel": "digital",
-   "source_id": "android-authority",
-   "source_name": "Android Authority",
-   "title": "Gemini 回复莫名乱音让部分用户毛骨悚然（已更新）",
-   "summary": "Gemini 偶尔会胡言乱语，让用户感到很不舒服。",
-   "published_at": "2026-12-24T01:23:12+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://www.androidauthority.com/wp-content/uploads/2025/11/gemini-logo-november-2025-2-scaled.jpg"
-   },
-   "display_title": "Gemini 回复莫名乱音让部分用户毛骨悚然（已更新）",
-   "display_summary": "Gemini 偶尔会胡言乱语，让用户感到很不舒服。",
-   "translation_title": "Gemini 回复莫名乱音让部分用户毛骨悚然（已更新）",
-   "translation_summary": "Gemini 偶尔会胡言乱语，让用户感到很不舒服。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 615
-  },
-  {
    "id": "zaihuapd:45965",
    "kind": "post",
    "channel": null,
@@ -35924,28 +36140,6 @@
    "word_count": 529
   },
   {
-   "id": "jike-7B1385A9-FCC9-4446-B8CE-472EAF6817B2:https://m.okjike.com/originalPosts/6b2900df377d3c8ff989adb0",
-   "kind": "post",
-   "channel": null,
-   "source_id": "jike-7B1385A9-FCC9-4446-B8CE-472EAF6817B2",
-   "source_name": "少楠Plidezus",
-   "title": "",
-   "summary": "终于把专注漫步的星球视角做出来了，可以在鼓浪屿上看见远处的海和山以及夜空。 顺便试了试直接把模型拿出来做 3D 打印，效果也不错。 中国区也正式上线了，有兴趣的朋友可以点这个链接来西湖边走走：https://apps.apple.com/cn/app/%E4%B8%93%E6%B3%A8%E6%BC%AB%E6%AD%A5-%E6%94%BE%E4%B8%8B%E6%89%8B%E6%9C%BA-…",
-   "published_at": "2026-12-21T18:35:11+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://cdnv2.ruguoapp.com/lhkPAG3yBrhtWzx7rruqyjR9WD4iv3.png?imageMogr2/meta-keep-list/ZXhpZixVc2VyQ29tbWVudA==/auto-orient/thumbnail/1080x%3E"
-   },
-   "display_title": "终于把专注漫步的星球视角做出来了，可以在鼓浪屿上看见远处的海和山以及夜空。 顺便试了试直接把模型拿出来做 3D 打印，效果也不错。 中国区也正式上线了，有兴趣的朋友可以点这个链接来西湖边走走：https://apps.apple.com/cn/app/%E4%B8%93%E6%B3%A8%E6%BC%AB%E6%AD%A5-%E6%94%BE%E4%B8%8B%E6%89%8B%E6%9C%BA-…",
-   "display_summary": "终于把专注漫步的星球视角做出来了，可以在鼓浪屿上看见远处的海和山以及夜空。 顺便试了试直接把模型拿出来做 3D 打印，效果也不错。 中国区也正式上线了，有兴趣的朋友可以点这个链接来西湖边走走：https://apps.apple.com/cn/app/%E4%B8%93%E6%B3%A8%E6%BC%AB%E6%AD%A5-%E6%94%BE%E4%B8%8B%E6%89%8B%E6%9C%BA-…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 254
-  },
-  {
    "id": "OneMillion_AI:6805",
    "kind": "post",
    "channel": null,
@@ -37901,28 +38095,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 408
-  },
-  {
-   "id": "blog-toodaylab:e41d0bb7ea44a8f6",
-   "kind": "post",
-   "channel": null,
-   "source_id": "blog-toodaylab",
-   "source_name": "理想生活实验室",
-   "title": "Banksy 公布的新作品，一个向迈克尔·凯恩致敬，两个都和威尔士有关",
-   "summary": "2026 年就要接近尾声，如果有留意的话，可能会发现今年 Banksy 公布的作品特别少，之前就一件，就是 伦敦滑铁卢广场的那座雕像 ——分量十足，但数量上今年的确是太少了。 不过这个月 Banksy 在短时间里公布了两件作品，让今年的作品增加到三件（终于和去年一样了）。 首先是 12 月 7 日，Banksy 发出了自己的一件作品，Instagram 上的配文是“R.I.P. Michael…",
-   "published_at": "2026-12-20T20:03:34+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "http://files.toodaylab.com/2026/12/bansky202612_20261220195621_00.jpeg"
-   },
-   "display_title": "Banksy 公布的新作品，一个向迈克尔·凯恩致敬，两个都和威尔士有关",
-   "display_summary": "2026 年就要接近尾声，如果有留意的话，可能会发现今年 Banksy 公布的作品特别少，之前就一件，就是 伦敦滑铁卢广场的那座雕像 ——分量十足，但数量上今年的确是太少了。 不过这个月 Banksy 在短时间里公布了两件作品，让今年的作品增加到三件（终于和去年一样了）。 首先是 12 月 7 日，Banksy 发出了自己的一件作品，Instagram 上的配文是“R.I.P. Michael…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 217
   },
   {
    "id": "zaihuapd:45902",
@@ -49338,7 +49510,7 @@
    "lang": "zh",
    "translated": false,
    "image": {
-    "url": "https://cdn5.telesco.pe/file/cN_4MCMW0PgQZ_8gAAZARnCFxyEFMtA3KdTs-STY6Ew_otba9e7jEbKqVBFnYMnU38YEhxIzyLsBmOCeEk9gOvbO6tlUUs3ZI0dh0Ij0YcZA7es9tDOi1wrJsystAPp6uZFQl3Mw5WfpxD-R-jPzbf2oTfJM3ZP9QER9ut6OfM6xuvYNpdmUiPr5OAtlGC2htnIKnVJCvRtqL13zZiI0-P4_Ux88XFM1xMSKmhlk1648STThKYmqS3ZGU9UbTqqI5ofk2uCM3qOOcFxPAGOeBo8S7CWH4L1VVUjjZgWJoku3bEXLvQ5z5NV_ahcB0oHB2Mnmj5g_4nEVPnDs2U6TZg"
+    "url": "https://cdn5.telesco.pe/file/duWNjfpDF9GWs4KuCGGar_N58A7m8JA_Tag71NjTuhSHqRrl_NmqmKHXgv2dZLtX9Wj29bU3wIQJVLzMKVLzrrvQyh2iB-uNaOq4HSWcjyWNZcqXOaLfmTnGnquAhZLXIQ2HyHyKVTI3WbsTC5UwzrsvpmLbbBqfvpf0zUD_oFAvZrlZhlIg_SULoWCM2xpVgqEa9GaYq_lm-uv7Uq9pZyPV8ihQtCGg_w_P52wtWFSXN0Jw6xR_wpaTBsFO90VsnMMeQKyZjY2-SV9LQMxAFAMMPm2T7vohWYi8mPVkFuhhY0oDTq7Y6Fcyn6J3mRit2gB6pAcU4TyWnsv_uE38nQ"
    },
    "display_title": "习近平出席美国迈阿密G20峰会，12月15日与特朗普晚宴两个半小时。",
    "display_summary": "新华社新闻稿说：特朗普表示美方对台政策不变，“不支持赖清德的想法和举动”。美国愿向中国出口更多芯片，双方在芯片领域开展合作，实现互利共赢。两人还就“日本、朝鲜半岛问题”交换了意见。 （新华社，美联社）",
@@ -52569,26 +52741,6 @@
    "word_count": 892
   },
   {
-   "id": "xhqcankao:33745",
-   "kind": "post",
-   "channel": null,
-   "source_id": "xhqcankao",
-   "source_name": "风向旗参考快讯",
-   "title": "韩国警方称：两名中国人涉嫌在济州机场擅拍军机被拘",
-   "summary": "据韩国济州警察厅13日消息，警方日前拘留涉嫌在济州机场擅自拍摄军机的2名中国公民，目前正在进行调查。 据介绍，一名50多岁女子和其10多岁的儿子本月6日在济州机场共拍摄100多张军机和客机照片，后被群众举报，警方对二人进行先行拘留。据悉，两人为中国籍人员，5日以游客身份访问济州。 警方对两人采取禁止出境措施，并扣押他们持有的相机和手机，正进行相关调查。 —— 韩联社",
-   "published_at": "2026-12-15T13:01:31+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "韩国警方称：两名中国人涉嫌在济州机场擅拍军机被拘",
-   "display_summary": "据韩国济州警察厅13日消息，警方日前拘留涉嫌在济州机场擅自拍摄军机的2名中国公民，目前正在进行调查。 据介绍，一名50多岁女子和其10多岁的儿子本月6日在济州机场共拍摄100多张军机和客机照片，后被群众举报，警方对二人进行先行拘留。据悉，两人为中国籍人员，5日以游客身份访问济州。 警方对两人采取禁止出境措施，并扣押他们持有的相机和手机，正进行相关调查。 —— 韩联社",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 204
-  },
-  {
    "id": "weibo-5700099573:5376371887180007",
    "kind": "post",
    "channel": null,
@@ -52633,26 +52785,6 @@
    "word_count": 17
   },
   {
-   "id": "zaihuapd:45779",
-   "kind": "post",
-   "channel": null,
-   "source_id": "zaihuapd",
-   "source_name": "在花科技圈",
-   "title": "Pornhub 发布 2026 年度报告：全球平均单次访问时长增加 51 秒至 10 分 24 秒",
-   "summary": "Pornhub 于 12 月 2 日发布的 2026 年度报告显示，全球访客平均每次在该网站停留 10 分 24 秒，比 2025 年增加 51 秒。女性访客贡献了全站 41%的流量，平均单次访问时长比男性多 42 秒。 在站内游戏搜索榜上，《侠盗猎车手》系列较上年上升 7 位，取代《原神》登顶。《原神》和《我的世界》分列第二、第三位。 Pornhub Insights 🌸 科技圈· 茶馆 · 投稿",
-   "published_at": "2026-12-15T12:35:48+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "Pornhub 发布 2026 年度报告：全球平均单次访问时长增加 51 秒至 10 分 24 秒",
-   "display_summary": "Pornhub 于 12 月 2 日发布的 2026 年度报告显示，全球访客平均每次在该网站停留 10 分 24 秒，比 2025 年增加 51 秒。女性访客贡献了全站 41%的流量，平均单次访问时长比男性多 42 秒。 在站内游戏搜索榜上，《侠盗猎车手》系列较上年上升 7 位，取代《原神》登顶。《原神》和《我的世界》分列第二、第三位。 Pornhub Insights 🌸 科技圈· 茶馆 · 投稿",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 213
-  },
-  {
    "id": "weibo-5700099573:5376366771700326",
    "kind": "post",
    "channel": null,
@@ -52675,50 +52807,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 756
-  },
-  {
-   "id": "xhqcankao:33744",
-   "kind": "post",
-   "channel": null,
-   "source_id": "xhqcankao",
-   "source_name": "风向旗参考快讯",
-   "title": "苹果发布iOS 27.3：Siri AI功能升级，引入使用额度限制",
-   "summary": "周二，苹果正式发布iOS/iPadOS 27.3系统更新，进一步增强Siri AI在应用内的任务执行能力，并重新设计健康应用、升级Safari浏览器。此外，苹果公司明确对部分依赖云端模型的AI功能设置每日使用额度限制，部分iCloud+付费订阅用户可获得更高额度。 更新后，Siri AI 能够通过自然语言指令在日历、信息、邮件、照片、备忘录、地图等苹果原生应用中执行更复杂的任务。可以要求 Siri 将旅行照片整理至指定相册，或将符合特定条件的邮件批量移动至指定文件夹。受到每日使用额度限制的功能包括Siri AI、智能照片编辑、Image Playground 图像生成以及快捷指令中的AFM 3…",
-   "published_at": "2026-12-15T12:32:05+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "苹果发布iOS 27.3：Siri AI功能升级，引入使用额度限制",
-   "display_summary": "周二，苹果正式发布iOS/iPadOS 27.3系统更新，进一步增强Siri AI在应用内的任务执行能力，并重新设计健康应用、升级Safari浏览器。此外，苹果公司明确对部分依赖云端模型的AI功能设置每日使用额度限制，部分iCloud+付费订阅用户可获得更高额度。 更新后，Siri AI 能够通过自然语言指令在日历、信息、邮件、照片、备忘录、地图等苹果原生应用中执行更复杂的任务。可以要求 Siri 将旅行照片整理至指定相册，或将符合特定条件的邮件批量移动至指定文件夹。受到每日使用额度限制的功能包括Siri AI、智能照片编辑、Image Playground 图像生成以及快捷指令中的AFM 3…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 345
-  },
-  {
-   "id": "TimeHorizonX:2066",
-   "kind": "post",
-   "channel": null,
-   "source_id": "TimeHorizonX",
-   "source_name": "Time经济观察",
-   "title": "把居民存款和非银存款今年累计值拉出来对比，更容易看懂我之前说的“让人心痛”。",
-   "summary": "4-8月存款搬家入市，居民负，非银大增，9-11月避险回流，非银负，居民激增。把近半年的跑步进场与仓皇出逃，体现的淋漓尽致。",
-   "published_at": "2026-12-15T12:25:41+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/TimeHorizonX/2066_1.webp",
-    "width": 660,
-    "height": 800
-   },
-   "display_title": "把居民存款和非银存款今年累计值拉出来对比，更容易看懂我之前说的“让人心痛”。",
-   "display_summary": "4-8月存款搬家入市，居民负，非银大增，9-11月避险回流，非银负，居民激增。把近半年的跑步进场与仓皇出逃，体现的淋漓尽致。",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 138
   },
   {
    "id": "jike-160F8D03-E580-4799-8D02-B86B1A6FBF64:https://m.okjike.com/originalPosts/6b20a437b95a204afef09652",
@@ -54637,7 +54725,7 @@
    "word_count": 84
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/software-factory-beyond-coding-agent/",
+   "id": "blog-phodal:https://www.phodal.com/blog/software-factory-beyond-coding-agent/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -55922,7 +56010,7 @@
    "source_id": "youtube-UCMiJRAwDNSNzuYeN2uWa0pA",
    "source_name": "Mrwhosetheboss",
    "title": "中国完美汽车的另一面",
-   "summary": "我讨厌我们不能拥有好东西 😭 在 Bambu Lab 的黑五促销期间最多可省 450 美元！https://dada.link/4wcO3o 结果发现，我已经用 Bambu Lab 3D 打印…解决了大约 60% 的日常生活中的小烦恼",
+   "summary": "我讨厌我们不能拥有美好的东西 😭 探索 Bambu Lab 的节日促销：https://tidd.ly/495lN2j 事实证明，我已经用 Bambu Lab 3D 打印机解决了大约 60% 的日常小烦恼。顺便说一句，我刚刚…",
    "published_at": "2026-11-17T19:43:40+08:00",
    "lang": "zh",
    "translated": true,
@@ -55932,9 +56020,9 @@
     "height": 360
    },
    "display_title": "中国完美汽车的另一面",
-   "display_summary": "我讨厌我们不能拥有好东西 😭 在 Bambu Lab 的黑五促销期间最多可省 450 美元！https://dada.link/4wcO3o 结果发现，我已经用 Bambu Lab 3D 打印…解决了大约 60% 的日常生活中的小烦恼",
+   "display_summary": "我讨厌我们不能拥有美好的东西 😭 探索 Bambu Lab 的节日促销：https://tidd.ly/495lN2j 事实证明，我已经用 Bambu Lab 3D 打印机解决了大约 60% 的日常小烦恼。顺便说一句，我刚刚…",
    "translation_title": "中国完美汽车的另一面",
-   "translation_summary": "我讨厌我们不能拥有好东西 😭 在 Bambu Lab 的黑五促销期间最多可省 450 美元！https://dada.link/4wcO3o 结果发现，我已经用 Bambu Lab 3D 打印…解决了大约 60% 的日常生活中的小烦恼",
+   "translation_summary": "我讨厌我们不能拥有美好的东西 😭 探索 Bambu Lab 的节日促销：https://tidd.ly/495lN2j 事实证明，我已经用 Bambu Lab 3D 打印机解决了大约 60% 的日常小烦恼。顺便说一句，我刚刚…",
    "original_title": "",
    "original_summary": "",
    "word_count": 0,
@@ -56570,7 +56658,7 @@
    "word_count": 89
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/pero-ai4s/",
+   "id": "blog-phodal:https://www.phodal.com/blog/pero-ai4s/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -57782,7 +57870,7 @@
    "word_count": 26
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/agentic-programming-artifact/",
+   "id": "blog-phodal:https://www.phodal.com/blog/agentic-programming-artifact/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -57849,7 +57937,7 @@
    "duration_ms": 1331000
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/artifact-centered-agent-harness/",
+   "id": "blog-phodal:https://www.phodal.com/blog/artifact-centered-agent-harness/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -57914,7 +58002,7 @@
    "duration_ms": 903000
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/from-programmability-to-expressiveness/",
+   "id": "blog-phodal:https://www.phodal.com/blog/from-programmability-to-expressiveness/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -57958,7 +58046,7 @@
    "word_count": 1730
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/harness-inspector/",
+   "id": "blog-phodal:https://www.phodal.com/blog/harness-inspector/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -58093,7 +58181,7 @@
    "word_count": 6200
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/agent-plugin-engineering/",
+   "id": "blog-phodal:https://www.phodal.com/blog/agent-plugin-engineering/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -58288,7 +58376,7 @@
    "word_count": 1762
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/building-agent-friendly-projects/",
+   "id": "blog-phodal:https://www.phodal.com/blog/building-agent-friendly-projects/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -58422,7 +58510,7 @@
    "word_count": 66
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/ai-native-team-flow/",
+   "id": "blog-phodal:https://www.phodal.com/blog/ai-native-team-flow/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",

@@ -5014,8 +5014,24 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-29T11:31:42+08:00",
+      "last_update": "2026-12-29T12:38:50+08:00",
       "messages": [
+        {
+          "category": "数码",
+          "day": "2026-12-29",
+          "hot": false,
+          "hour": "2026-12-29 12:00",
+          "id": "63bd3eb1fa988e6150c5",
+          "image": "",
+          "link": "https://t.me/xhqcankao/34020",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "Lantern VPN 仍在使用其 12 月数据泄露事件中暴露的密钥为 Android APK 签名。\n\n攻击者可能利用该密钥为恶意更新签名，而 Android 会信任这些更新。\n\nGoogle Play 用户不受此密钥影响。目前尚未确认有人滥用该密钥。\n\n—— The Hacker News on X",
+          "text": "Lantern VPN 仍在使用其 12 月数据泄露事件中暴露的密钥为 Android APK 签名。\n\n攻击者可能利用该密钥为恶意更新签名，而 Android 会信任这些更新。\n\nGoogle Play 用户不受此密钥影响。目前尚未确认有人滥用该密钥。\n\n—— The Hacker News on X",
+          "time": "2026-12-29T12:38:50+08:00",
+          "title": "蓝灯VPN仍在使用泄漏的Android APK 签名",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-29",
@@ -32746,10 +32762,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 105,
+      "seven_day_count": 106,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 10,
+      "today_count": 11,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -36576,8 +36592,24 @@
     },
     {
       "id": "CE_Observe",
-      "last_update": "2026-12-29T09:43:31+08:00",
+      "last_update": "2026-12-29T12:20:03+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-29",
+          "hot": false,
+          "hour": "2026-12-29 12:00",
+          "id": "cbf469ce2b13bcb30924",
+          "image": "",
+          "link": "https://t.me/CE_Observe/45105",
+          "source": "CE_Observe",
+          "source_name": "每日消费电子观察",
+          "summary": "画家：haha fist time ？",
+          "text": "画家：haha fist time ？",
+          "time": "2026-12-29T12:20:03+08:00",
+          "title": "AI 冲击音乐人“饭碗”，过半韩国音乐表演者预计将导致表演收入减少",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-29",
@@ -49476,10 +49508,10 @@
         }
       ],
       "name": "每日消费电子观察",
-      "seven_day_count": 41,
+      "seven_day_count": 42,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 6,
+      "today_count": 7,
       "type": "telegram",
       "url": "https://t.me/CE_Observe"
     },
@@ -50053,7 +50085,7 @@
           "hot": false,
           "hour": "2026-12-15 12:00",
           "id": "f9d2040869580b537ec4",
-          "image": "media/TimeHorizonX/2066_1.webp",
+          "image": "",
           "link": "https://t.me/TimeHorizonX/2066",
           "source": "TimeHorizonX",
           "source_name": "Time经济观察",
@@ -57751,8 +57783,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-29T10:35:15+08:00",
+      "last_update": "2026-12-29T12:22:47+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-29",
+          "hot": false,
+          "hour": "2026-12-29 12:00",
+          "id": "fa586b716d979991ad5b",
+          "image": "media/zaihuapd/46068_1.jpg",
+          "link": "https://t.me/zaihuapd/46068",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "12 月 29 日，摩尔线程在 MUSA 开发者大会·2026 上发布夸娥 3.0 十万卡超级智算集群，称其支持 10 万亿参数以上 AI 训练，AI 算力 240 EFLOPS，系统内存 25PB、存储 350PB。\n\n该集群采用十万卡单体液冷超节点设计，官方称运行稳定性 95% 以上、系统功率 185MW。摩尔线程同时发布 AI 训练套件，包含训练诊断工具 KUAE Insight、性能仿真工具 SimuMax 等，支持强化学习常用框架。\n\n凤凰科技\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "12 月 29 日，摩尔线程在 MUSA 开发者大会·2026 上发布夸娥 3.0 十万卡超级智算集群，称其支持 10 万亿参数以上 AI 训练，AI 算力 240 EFLOPS，系统内存 25PB、存储 350PB。\n\n该集群采用十万卡单体液冷超节点设计，官方称运行稳定性 95% 以上、系统功率 185MW。摩尔线程同时发布 AI 训练套件，包含训练诊断工具 KUAE Insight、性能仿真工具 SimuMax 等，支持强化学习常用框架。\n\n凤凰科技\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-29T12:22:47+08:00",
+          "title": "摩尔线程发布夸娥 3.0 十万卡智算集群，支持 10 万亿参数以上 AI 训练",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-29",
@@ -84235,10 +84283,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 119,
+      "seven_day_count": 120,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 5,
+      "today_count": 6,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -90910,8 +90958,40 @@
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-29T11:36:53+08:00",
+      "last_update": "2026-12-29T12:25:59+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-29",
+          "hot": false,
+          "hour": "2026-12-29 12:00",
+          "id": "bfc0f117b28eef8b3830",
+          "image": "media/OneMillion_AI/6999_1.jpg",
+          "link": "https://t.me/OneMillion_AI/6999",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "因在 Claude 桌面端暗藏设备扫描模块被全网痛批为「间谍软件」，Anthropic 今早发布官方说明，宣布已更新客户端删掉这段代码。公司首次书面承认，这段代码超出了测试实际所需，原本能读到更多数据，但一再强调没有实际采走。\n\n工程师 Addy Osmani 转发链接时只提了电脑端，整份公告前半部分也全围绕桌面端展开。翻到文末常见问题倒数第二条，官方才承认 iOS 和 Android 手机应用里也埋了同类代码。手机端目前只在服务端关停并启动数据删除，代码本身还留在应用里，要等后续通过应用商店推送更新才会清除。\n\n桌面端测试从 12 月 15 日持续到 27 日，覆盖不到 10% 的个人套餐账号，用来打击批量造假号和跨区倒卖的灰产。团队、企业、API 和终端版 Claude Code 未参与测试，但员工在公司电脑上登录个人号仍可能被扫。\n\n官方同步公开的桌面端清单显示，采集项包括处理器和硬盘型号，以及经本机加密混淆的机器标识、硬件序列号和安全芯片公钥。测试还会查磁盘加密、杀软状态、VPN 或代理和时区语言，并判断电脑是否由雇主或学校管理、是否被远程访问及是否装有设备伪装工具。\n\nAnt",
+          "text": "因在 Claude 桌面端暗藏设备扫描模块被全网痛批为「间谍软件」，Anthropic 今早发布官方说明，宣布已更新客户端删掉这段代码。公司首次书面承认，这段代码超出了测试实际所需，原本能读到更多数据，但一再强调没有实际采走。\n\n工程师 Addy Osmani 转发链接时只提了电脑端，整份公告前半部分也全围绕桌面端展开。翻到文末常见问题倒数第二条，官方才承认 iOS 和 Android 手机应用里也埋了同类代码。手机端目前只在服务端关停并启动数据删除，代码本身还留在应用里，要等后续通过应用商店推送更新才会清除。\n\n桌面端测试从 12 月 15 日持续到 27 日，覆盖不到 10% 的个人套餐账号，用来打击批量造假号和跨区倒卖的灰产。团队、企业、API 和终端版 Claude Code 未参与测试，但员工在公司电脑上登录个人号仍可能被扫。\n\n官方同步公开的桌面端清单显示，采集项包括处理器和硬盘型号，以及经本机加密混淆的机器标识、硬件序列号和安全芯片公钥。测试还会查磁盘加密、杀软状态、VPN 或代理和时区语言，并判断电脑是否由雇主或学校管理、是否被远程访问及是否装有设备伪装工具。\n\nAnthropic 在公告里三次强调测试没读聊天记录、文档和用户输入，正在删除已采数据，但注明法律要求保留的有限情况除外。针对「我的账号有没有中招」，官方没有提供查询入口，也没提会单独通知受影响用户，对手机端具体采了哪些数据、跑了多久同样没有交代。\n\n风波发酵后，已有开发者在 GitHub 开源针对 Anthropic 的维权模板，方便欧盟和英国用户依据当地隐私法规（GDPR）追责。模板专门卡死了先后顺序，要求公司先把后台攒下的全部个人数据交出来留底，确认拿到后再永久删库，免得官方直接删光死无对证。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-29T12:25:59+08:00",
+          "title": "Anthropic滑跪删Claude电脑端「间谍代码」：承认权限超标但「发誓没采走」，翻到FAQ末尾才发现手机端还没删",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-29",
+          "hot": false,
+          "hour": "2026-12-29 12:00",
+          "id": "249984d5dd1ce15ed84e",
+          "image": "media/OneMillion_AI/6998_1.jpg",
+          "link": "https://t.me/OneMillion_AI/6998",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "谷歌和 OpenAI 今早在两小时内先后为 AI 编程工具送出年底额度重置。OpenAI 核心产品与平台负责人 Thibault Sottiaux 发帖调侃，称团队本来考虑发点「间谍软件」，最后还是照旧送出额度重置。\n\n这句话直指刚陷入隐私风波的对手 Anthropic。这两天，开发者拆包发现 Claude 桌面端暗藏设备检查模块，可读取硬件序列号及网络、安全设置，招来「间谍软件」质疑。Anthropic 随后发说明承认这是面向不到 10% 个人账号（含部分移动端）的反倒卖测试，全篇连着三次强调没读聊天和文档，五次强调正在删除数据。\n\n相比忙着灭火的对手，OpenAI 这边几乎天天按重置键。算上今早这轮，Codex 从北京时间 12 月 26 日起已连续四天每天重置一次额度。有用户追问为何不提前预告，Thibault Sottiaux 只回了一句，称明天还会再重置一次。\n\n比 OpenAI 早近两小时，谷歌 Antigravity 负责人 Varun Mohan 也宣布面向全体用户再重置 Gemini 额度。他表示想帮大家用 Gemini Neon 和 Helium 两款新模型冲刺年底",
+          "text": "谷歌和 OpenAI 今早在两小时内先后为 AI 编程工具送出年底额度重置。OpenAI 核心产品与平台负责人 Thibault Sottiaux 发帖调侃，称团队本来考虑发点「间谍软件」，最后还是照旧送出额度重置。\n\n这句话直指刚陷入隐私风波的对手 Anthropic。这两天，开发者拆包发现 Claude 桌面端暗藏设备检查模块，可读取硬件序列号及网络、安全设置，招来「间谍软件」质疑。Anthropic 随后发说明承认这是面向不到 10% 个人账号（含部分移动端）的反倒卖测试，全篇连着三次强调没读聊天和文档，五次强调正在删除数据。\n\n相比忙着灭火的对手，OpenAI 这边几乎天天按重置键。算上今早这轮，Codex 从北京时间 12 月 26 日起已连续四天每天重置一次额度。有用户追问为何不提前预告，Thibault Sottiaux 只回了一句，称明天还会再重置一次。\n\n比 OpenAI 早近两小时，谷歌 Antigravity 负责人 Varun Mohan 也宣布面向全体用户再重置 Gemini 额度。他表示想帮大家用 Gemini Neon 和 Helium 两款新模型冲刺年底，且不改每周刷新时间。他全程没提对手，但在推文末尾特意写下「非常感谢大家与我们共建并信任我们」，还附上一个微笑表情。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-29T12:07:31+08:00",
+          "title": "谷歌与OpenAI今早先后重置用户额度，一边贴脸嘲讽Anthropic「间谍软件」，一边补刀「感谢信任」",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-29",
@@ -96054,7 +96134,7 @@
           "hot": false,
           "hour": "2026-12-15 12:00",
           "id": "74d556bc7b3b66c60507",
-          "image": "media/OneMillion_AI/6620_1.webp",
+          "image": "",
           "link": "https://t.me/OneMillion_AI/6620",
           "source": "OneMillion_AI",
           "source_name": "动察Beating AI News",
@@ -112274,10 +112354,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 126,
+      "seven_day_count": 128,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 6,
+      "today_count": 8,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
@@ -113075,7 +113155,7 @@
           "hot": false,
           "hour": "2026-12-15 12:00",
           "id": "d7435bf91f8df45eba96",
-          "image": "media/reorx_share/7311_1.webp",
+          "image": "",
           "link": "https://t.me/reorx_share/7311",
           "source": "reorx_share",
           "source_name": "Reorx’s Forge",
@@ -115886,7 +115966,7 @@
       "name": "DPS Build",
       "seven_day_count": 1,
       "stale_hours": 24.0,
-      "status": "ok",
+      "status": "stale",
       "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/dps_build"
