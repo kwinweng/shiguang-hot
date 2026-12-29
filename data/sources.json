@@ -5014,8 +5014,40 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-29T10:02:07+08:00",
+      "last_update": "2026-12-29T11:02:50+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-29",
+          "hot": false,
+          "hour": "2026-12-29 11:00",
+          "id": "45b0c68a441670fed071",
+          "image": "",
+          "link": "https://t.me/xhqcankao/34018",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "人工智能产业带动的内存及储存零件供应紧张，正逐步影响消费电子市场。Valve公司旗下PC游戏掌机Steam Deck今年不单多次出现缺货情况，更于 5月大幅加价，最高加幅达46%。据 Boiling Steam 最新估算，截至今年 12 月 8 日，Steam Deck 的全球销量仅约 27 万部，相比去年约 113 万部大跌 76%，每周销量更一度跌至仅 500 至 1,000 部。Boiling Steam 估计，Steam Deck掌机去年实际销量介乎 90 万至 140 万部，今年则介乎 20 万至 34 万部。即使以今年最高估算值与去年最低估算值比较，跌幅仍超过六成，反映销售表现明显转弱。\n\n—— pcmarket.com.hk",
+          "text": "人工智能产业带动的内存及储存零件供应紧张，正逐步影响消费电子市场。Valve公司旗下PC游戏掌机Steam Deck今年不单多次出现缺货情况，更于 5月大幅加价，最高加幅达46%。据 Boiling Steam 最新估算，截至今年 12 月 8 日，Steam Deck 的全球销量仅约 27 万部，相比去年约 113 万部大跌 76%，每周销量更一度跌至仅 500 至 1,000 部。Boiling Steam 估计，Steam Deck掌机去年实际销量介乎 90 万至 140 万部，今年则介乎 20 万至 34 万部。即使以今年最高估算值与去年最低估算值比较，跌幅仍超过六成，反映销售表现明显转弱。\n\n—— pcmarket.com.hk",
+          "time": "2026-12-29T11:02:50+08:00",
+          "title": "Steam Deck销量大跌76% 全年估计仅售约27万部",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-29",
+          "hot": false,
+          "hour": "2026-12-29 10:00",
+          "id": "926cf75c116be19297bc",
+          "image": "",
+          "link": "https://t.me/xhqcankao/34017",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "部分安伯尼克和芒米掌机用户反馈，其购买的新设备存储芯片存在严重磨损。据Reddit用户反映，12 月 14 日发布的安伯尼克 RG DDS掌机所载 256 GB 三星 UFS芯片磨损率达40-50%，RG 476H及芒米 Air Y Pro也分别显示高达50-60%和30-50%的磨损，而新芯片磨损率通常为0-10%。用户是通过开源安卓应用 FlashScope 获知上述数据，该工具开发者表示这些数据无法直接证明芯片为翻新件或预测故障时间。\n\n测评频道RetroGameCorps的Russ在测试中发现类似储存芯片磨损，猜测是供应链问题所致，目前安伯尼克与芒米尚未回应。\n\n—— TechPowerUp、FlashScope下载",
+          "text": "部分安伯尼克和芒米掌机用户反馈，其购买的新设备存储芯片存在严重磨损。据Reddit用户反映，12 月 14 日发布的安伯尼克 RG DDS掌机所载 256 GB 三星 UFS芯片磨损率达40-50%，RG 476H及芒米 Air Y Pro也分别显示高达50-60%和30-50%的磨损，而新芯片磨损率通常为0-10%。用户是通过开源安卓应用 FlashScope 获知上述数据，该工具开发者表示这些数据无法直接证明芯片为翻新件或预测故障时间。\n\n测评频道RetroGameCorps的Russ在测试中发现类似储存芯片磨损，猜测是供应链问题所致，目前安伯尼克与芒米尚未回应。\n\n—— TechPowerUp、FlashScope下载",
+          "time": "2026-12-29T10:33:06+08:00",
+          "title": "安伯尼克与芒米科技部分掌机被曝使用二手存储芯片",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-29",
@@ -5115,7 +5147,7 @@
         {
           "category": "科技",
           "day": "2026-12-29",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-29 06:00",
           "id": "bb53c4904f6293f7e8a3",
           "image": "",
@@ -32698,10 +32730,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 102,
+      "seven_day_count": 104,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 7,
+      "today_count": 9,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -50037,7 +50069,7 @@
           "hot": false,
           "hour": "2026-12-15 10:00",
           "id": "6dfba0406daa6f2cde66",
-          "image": "media/TimeHorizonX/2064_1.webp",
+          "image": "",
           "link": "https://t.me/TimeHorizonX/2064",
           "source": "TimeHorizonX",
           "source_name": "Time经济观察",
@@ -57655,8 +57687,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-29T09:50:08+08:00",
+      "last_update": "2026-12-29T10:35:15+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-29",
+          "hot": false,
+          "hour": "2026-12-29 10:00",
+          "id": "cc73848053323fc21b4f",
+          "image": "media/zaihuapd/46067_1.jpg",
+          "link": "https://t.me/zaihuapd/46067",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "OpenAI Developers 12 月 28 日称，用户现可在 iPhone 上通过 Codex Cloud 构建并预览 iOS 应用，无需配置 Xcode。\n\n用户在桌面端或移动端描述想做的 iOS 应用，即可在对话旁看到实时预览并随时迭代。演示中，输入“给 iOS 游戏加上后空翻”后，模型修改了 Tricks.swift，并新增 Flip 按钮，可在半空中点按。\n\nOpenAI Developers\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "OpenAI Developers 12 月 28 日称，用户现可在 iPhone 上通过 Codex Cloud 构建并预览 iOS 应用，无需配置 Xcode。\n\n用户在桌面端或移动端描述想做的 iOS 应用，即可在对话旁看到实时预览并随时迭代。演示中，输入“给 iOS 游戏加上后空翻”后，模型修改了 Tricks.swift，并新增 Flip 按钮，可在半空中点按。\n\nOpenAI Developers\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-29T10:35:15+08:00",
+          "title": "OpenAI 称可在 iPhone 上直接构建并预览 iOS 应用",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-29",
@@ -84123,10 +84171,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 118,
+      "seven_day_count": 119,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 4,
+      "today_count": 5,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -87665,8 +87713,24 @@
     },
     {
       "id": "yxzbp",
-      "last_update": "2026-12-28T17:18:09+08:00",
+      "last_update": "2026-12-29T10:16:36+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-29",
+          "hot": false,
+          "hour": "2026-12-29 10:00",
+          "id": "36f86e697cda5d004305",
+          "image": "media/yxzbp/10395_1.jpg",
+          "link": "https://t.me/yxzbp/10395",
+          "source": "yxzbp",
+          "source_name": "严选君综合福利社",
+          "summary": "━━━━━━━━━━━━━━━━━\n💡 亮点：打一行字，几十秒生成能直接用的3D模型，游戏党和手办党狂喜！\n\n📖 简介：\nMeshy是AI生成3D模型的神器：输入一句话（比如'一只穿盔甲的机械猫'）或上传一张图，几十秒就能生成带完整贴图的3D模型，还会自动生成多角度视图和PBR材质，可导出GLB、FBV等格式，直接拖进Unity、Blender甚至3D打印机就能用。免费注册送积分，每天登录还能白嫖额度，做游戏课作业、打印小手办、做短视频素材完全不愁，零建模基础也能交出惊艳作业。\n\n🏷️ 标签：AI创作3D建模游戏开发免费神器\n\n🔗 👉 点击直达\n━━━━━━━━━━━━━━━━━\n@yxzbpTool",
+          "text": "━━━━━━━━━━━━━━━━━\n💡 亮点：打一行字，几十秒生成能直接用的3D模型，游戏党和手办党狂喜！\n\n📖 简介：\nMeshy是AI生成3D模型的神器：输入一句话（比如'一只穿盔甲的机械猫'）或上传一张图，几十秒就能生成带完整贴图的3D模型，还会自动生成多角度视图和PBR材质，可导出GLB、FBV等格式，直接拖进Unity、Blender甚至3D打印机就能用。免费注册送积分，每天登录还能白嫖额度，做游戏课作业、打印小手办、做短视频素材完全不愁，零建模基础也能交出惊艳作业。\n\n🏷️ 标签：AI创作3D建模游戏开发免费神器\n\n🔗 👉 点击直达\n━━━━━━━━━━━━━━━━━\n@yxzbpTool",
+          "time": "2026-12-29T10:16:36+08:00",
+          "title": "🚀 Meshy",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-28",
@@ -88297,7 +88361,7 @@
           "hot": false,
           "hour": "2026-12-15 10:00",
           "id": "20d7b951e95649c43bbb",
-          "image": "media/yxzbp/10351_1.webp",
+          "image": "",
           "link": "https://t.me/yxzbp/10351",
           "source": "yxzbp",
           "source_name": "严选君综合福利社",
@@ -90757,17 +90821,33 @@
         }
       ],
       "name": "严选君综合福利社",
-      "seven_day_count": 20,
+      "seven_day_count": 21,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/yxzbp"
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-29T09:28:11+08:00",
+      "last_update": "2026-12-29T10:45:14+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-29",
+          "hot": false,
+          "hour": "2026-12-29 10:00",
+          "id": "7f1ae0c86dd756ea2456",
+          "image": "media/OneMillion_AI/6993_1.jpg",
+          "link": "https://t.me/OneMillion_AI/6993",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "视频大模型公司三呆科技（Sand.ai）今日在 GitHub 和 Hugging Face 开源旗舰模型 MAGI-2 基础模型。MAGI-2 上月曾登顶 Artificial Analysis 图生视频榜。\n\nMAGI-2 采用混合专家架构，总参数 482B、激活约 27B，较今年 8 月 Preview 版（总参数 114B、激活 6B）均扩大四倍以上。它支持文生、首帧图生和参考生成，单次最多接入 50 张图片、10 段视频与 10 段音频。这次只放出第一阶段基础模型，不含独立超分模块，最高直出 540p 或 720p 有声视频，支持不了商用版的 1080p。\n\n个人和中小团队眼下很难直接部署。主体原始权重达 965 GB，加上配套的 Qwen3.5-27B 文本编码器和音视频组件，全套超过 1 TB。按当前官方 8 卡默认方案，需单卡显存约 240 GB，常见的 80 GB 或 141 GB 显卡（如 H100、H200）都装不下。生成 30 秒 720p 视频时，单卡峰值显存约 233 GB。\n\n许可协议也比前代大幅收紧。此前开源的 MAGI-1 与 MAGI-2 Previe",
+          "text": "视频大模型公司三呆科技（Sand.ai）今日在 GitHub 和 Hugging Face 开源旗舰模型 MAGI-2 基础模型。MAGI-2 上月曾登顶 Artificial Analysis 图生视频榜。\n\nMAGI-2 采用混合专家架构，总参数 482B、激活约 27B，较今年 8 月 Preview 版（总参数 114B、激活 6B）均扩大四倍以上。它支持文生、首帧图生和参考生成，单次最多接入 50 张图片、10 段视频与 10 段音频。这次只放出第一阶段基础模型，不含独立超分模块，最高直出 540p 或 720p 有声视频，支持不了商用版的 1080p。\n\n个人和中小团队眼下很难直接部署。主体原始权重达 965 GB，加上配套的 Qwen3.5-27B 文本编码器和音视频组件，全套超过 1 TB。按当前官方 8 卡默认方案，需单卡显存约 240 GB，常见的 80 GB 或 141 GB 显卡（如 H100、H200）都装不下。生成 30 秒 720p 视频时，单卡峰值显存约 233 GB。\n\n许可协议也比前代大幅收紧。此前开源的 MAGI-1 与 MAGI-2 Preview 均为 Apache 2.0 协议，这次改用自拟社区协议，仅对个人学习创作、学术研究和非营利项目免费。营利性企业的任何使用（包括内部评测）及对外托管服务，无论是否收费都须另签书面商业授权。协议还禁止用模型或生成视频训练其他模型。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-29T10:45:14+08:00",
+          "title": "三呆科技开源482B视频模型MAGI-2基础版：需8张240GB显卡，企业内部评测也须另签商用授权",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-29",
@@ -95910,7 +95990,7 @@
           "hot": false,
           "hour": "2026-12-15 10:00",
           "id": "bde7e12ddda7c9c3787f",
-          "image": "media/OneMillion_AI/6616_1.webp",
+          "image": "",
           "link": "https://t.me/OneMillion_AI/6616",
           "source": "OneMillion_AI",
           "source_name": "动察Beating AI News",
@@ -112066,10 +112146,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 122,
+      "seven_day_count": 123,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 3,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
