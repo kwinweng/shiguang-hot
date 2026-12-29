@@ -1,6 +1,34 @@
 {
   "messages": [
     {
+      "category": "观星",
+      "day": "2026-12-29",
+      "id": "trial-0ff54556b837a1700602",
+      "image": "",
+      "link": "https://earthsky.org/sun/how-to-make-a-ufo-strange-soho-video-explained/",
+      "section": "play",
+      "source": "earthsky",
+      "source_name": "EarthSky",
+      "summary": "On December 15, the SOHO spacecraft tracked a bright dot zipping past it. What could explain this strange SOHO video? We ran simulations to find out.",
+      "text": "On December 15, the SOHO spacecraft tracked a bright dot zipping past it. What could explain this strange SOHO video? We ran simulations to find out.",
+      "time": "2026-12-29T11:01:00+00:00",
+      "title": "How to make a UFO: Strange SOHO video explained"
+    },
+    {
+      "category": "苹果数码",
+      "day": "2026-12-29",
+      "id": "trial-d0033b06cac4b9e2d9d7",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/06/apple-at-work-27.jpg?quality=82&strip=all&w=1600",
+      "link": "https://9to5mac.com/2026/12/29/fleet-5-goes-all-in-on-ai-with-cio-allen-houchins/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "Apple @ Work is exclusively brought to you by Mosyle , the only Apple Unified Platform. Mosyle is the only solution that integrates in a single professional-grade platform all the solutions necessary to seamlessly and automatically deploy, manage & protect Apple devices at work. Over 45,000 organizations trust Mosyle to make millions of Apple devices work-ready with no effort and at an affordable cost. Request your EXTENDED TRIAL today and understand why Mosyle is everything you need to work wit",
+      "text": "Apple @ Work is exclusively brought to you by Mosyle , the only Apple Unified Platform. Mosyle is the only solution that integrates in a single professional-grade platform all the solutions necessary to seamlessly and automatically deploy, manage & protect Apple devices at work. Over 45,000 organizations trust Mosyle to make millions of Apple devices work-ready with no effort and at an affordable cost. Request your EXTENDED TRIAL today and understand why Mosyle is everything you need to work wit",
+      "time": "2026-12-29T11:00:00+00:00",
+      "title": "Apple @ Work Podcast: Fleet 5 goes all in on AI with CIO Allen Houchins"
+    },
+    {
       "category": "游戏",
       "day": "2026-12-29",
       "id": "trial-f2ef276457b99e7c5f23",
