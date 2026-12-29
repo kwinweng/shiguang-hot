@@ -1214,6 +1214,13 @@ function mount(el, ctx) {
     </div>`;
 
   let shown = 0, obs = null, revision = 0;
+  let localRendered = false;
+  let justMounted = false;
+  let pointerActive = false;
+  let pointerWasTouch = false;
+  let deferredFlushTimer = null;
+  let pointerSafetyTimer = null;
+  const deferredTasks = [];
   let activeTab = vault && (vault.authenticated || vault.isPendingOrUnavailable) ? 'active' : 'local'; // 'active' | 'trashed' | 'local'
   let sourceFilter = '';
   let vaultItems = [];
@@ -1223,6 +1230,83 @@ function mount(el, ctx) {
   let vaultErrorRateLimited = false;
   let vaultReqSeq = 0;
   const knownSources = new Map();
+
+  function flushDeferred() {
+    if (deferredFlushTimer) {
+      clearTimeout(deferredFlushTimer);
+      deferredFlushTimer = null;
+    }
+    if (pointerSafetyTimer) {
+      clearTimeout(pointerSafetyTimer);
+      pointerSafetyTimer = null;
+    }
+    pointerActive = false;
+    pointerWasTouch = false;
+    while (deferredTasks.length) {
+      const fn = deferredTasks.shift();
+      try { fn(); } catch (e) { /* 隔离单条延迟更新异常 */ }
+    }
+  }
+
+  function scheduleFlush(delayMs) {
+    if (deferredFlushTimer) clearTimeout(deferredFlushTimer);
+    deferredFlushTimer = setTimeout(flushDeferred, delayMs);
+  }
+
+  function runWhenPointerIdle(fn) {
+    if (!pointerActive) {
+      fn();
+      return;
+    }
+    deferredTasks.push(fn);
+  }
+
+  if (typeof el.addEventListener === 'function') {
+    const onPointerBegin = (ev) => {
+      if (deferredFlushTimer) {
+        clearTimeout(deferredFlushTimer);
+        deferredFlushTimer = null;
+      }
+      pointerActive = true;
+      if (ev && (ev.type === 'touchstart' || ev.pointerType === 'touch')) {
+        pointerWasTouch = true;
+      }
+      if (pointerSafetyTimer) clearTimeout(pointerSafetyTimer);
+      pointerSafetyTimer = setTimeout(flushDeferred, 5000);
+    };
+    el.addEventListener('pointerdown', onPointerBegin, true);
+    el.addEventListener('mousedown', onPointerBegin, true);
+    el.addEventListener('touchstart', onPointerBegin, true);
+    el.addEventListener('click', () => {
+      if (pointerActive || deferredTasks.length) scheduleFlush(0);
+    }, true);
+  }
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    const onPointerRelease = (ev) => {
+      if (!pointerActive) return;
+      if (ev && ev.type === 'blur' && ev.target !== window) return;
+      const isCancel = ev && (
+        ev.type === 'pointercancel'
+        || ev.type === 'touchcancel'
+        || ev.type === 'blur'
+        || ev.type === 'dragstart'
+      );
+      if (isCancel) {
+        scheduleFlush(0);
+        return;
+      }
+      const isTouchEnd = ev && (ev.type === 'touchend' || ev.pointerType === 'touch');
+      // 鼠标 pointerup/mouseup 与 click 同一任务同步派发；触摸 touchend 到合成 click 可能跨任务
+      scheduleFlush(isTouchEnd || pointerWasTouch ? 350 : 0);
+    };
+    window.addEventListener('pointerup', onPointerRelease, true);
+    window.addEventListener('mouseup', onPointerRelease, true);
+    window.addEventListener('touchend', onPointerRelease, true);
+    window.addEventListener('pointercancel', onPointerRelease, true);
+    window.addEventListener('touchcancel', onPointerRelease, true);
+    window.addEventListener('dragstart', onPointerRelease, true);
+    window.addEventListener('blur', onPointerRelease, false);
+  }
 
   function clearVaultListDOM() {
     vaultReqSeq++;
@@ -1277,7 +1361,9 @@ function mount(el, ctx) {
     if (!hasResolver || !node || !item) return;
     node.dataset.checked = 'true';
     resolveItemStatus(item.id).then(({ state, item: live }) => {
-      if (current === revision && node.isConnected) node.outerHTML = rowHTML(live || item, state);
+      runWhenPointerIdle(() => {
+        if (current === revision && node.isConnected) node.outerHTML = rowHTML(live || item, state);
+      });
     });
   }
 
@@ -1330,11 +1416,13 @@ function mount(el, ctx) {
     const showVaultSession = vault.authenticated || (vault.serviceError && vault.hasHint());
     if (!showVaultSession) {
       if (vault.availability === 'available') {
-        headEl.hidden = false;
-        headEl.innerHTML = `<div class="vault-anon-bar">
-          <span class="vault-anon-label">当前为本机收藏</span>
-          <button type="button" class="fav-export-btn vault-login-btn" data-vault-open-login>登录私人收藏</button>
-        </div>`;
+        if (headEl.hidden || !headEl.querySelector('[data-vault-open-login]')) {
+          headEl.hidden = false;
+          headEl.innerHTML = `<div class="vault-anon-bar">
+            <span class="vault-anon-label">当前为本机收藏</span>
+            <button type="button" class="fav-export-btn vault-login-btn" data-vault-open-login>登录私人收藏</button>
+          </div>`;
+        }
       } else {
         headEl.hidden = true;
       }
@@ -1490,6 +1578,7 @@ function mount(el, ctx) {
     const state = inspect(storage);
     revision++;
     shown = renderList(el, state, row, shown);
+    localRendered = true;
     if (!state.corrupted) {
       checkRows();
       watch();
@@ -1501,7 +1590,8 @@ function mount(el, ctx) {
 
   function refresh(opts) {
     const probeVault = Boolean(opts && opts.probeVault);
-    const localItems = refreshLocal();
+    const skipLocalRender = Boolean(opts && opts.skipLocalRender);
+    const localItems = skipLocalRender && localRendered ? load(storage) : refreshLocal();
     if (vault) {
       if ((vault.authenticated || (vault.serviceError && vault.hasHint())) && activeTab === 'local' && !el.dataset.userPickedLocal) {
         activeTab = 'active';
@@ -1512,26 +1602,28 @@ function mount(el, ctx) {
       if (probeVault && (vault.availability === 'unknown' || (vault.serviceError && vault.hasHint()))) {
         vault.probeStatus({ force: Boolean(vault.serviceError) }).then((st) => {
           if (!st || st.stale) return;
-          if (vault.authenticated) {
-            if (!el.dataset.userPickedLocal) activeTab = 'active';
-            renderVaultHeader();
-            if (vault.serviceError) {
+          runWhenPointerIdle(() => {
+            if (vault.authenticated) {
+              if (!el.dataset.userPickedLocal) activeTab = 'active';
+              renderVaultHeader();
+              if (vault.serviceError) {
+                vaultError = true;
+                vaultErrorRateLimited = vault.serviceErrorKind === 'rate_limited';
+                renderVaultList();
+              } else {
+                loadVaultPage({ reset: true });
+              }
+            } else if (vault.serviceError && vault.hasHint()) {
+              activeTab = 'active';
               vaultError = true;
               vaultErrorRateLimited = vault.serviceErrorKind === 'rate_limited';
+              renderVaultHeader();
               renderVaultList();
             } else {
-              loadVaultPage({ reset: true });
+              renderVaultHeader();
             }
-          } else if (vault.serviceError && vault.hasHint()) {
-            activeTab = 'active';
-            vaultError = true;
-            vaultErrorRateLimited = vault.serviceErrorKind === 'rate_limited';
-            renderVaultHeader();
-            renderVaultList();
-          } else {
-            renderVaultHeader();
-          }
-          if (typeof ctx?.onFavoritesChange === 'function') ctx.onFavoritesChange([], vault.authenticated);
+            if (typeof ctx?.onFavoritesChange === 'function') ctx.onFavoritesChange([], vault.authenticated);
+          });
         });
       } else if (vault.authenticated && (activeTab === 'active' || activeTab === 'trashed')) {
         if (vault.serviceError) {
@@ -1551,7 +1643,9 @@ function mount(el, ctx) {
   }
 
   function onViewShown() {
-    refresh({ probeVault: true });
+    const skipLocal = justMounted;
+    justMounted = false;
+    refresh({ probeVault: true, skipLocalRender: skipLocal });
   }
 
   function notifyChange(items, on) {
@@ -1849,39 +1943,60 @@ function mount(el, ctx) {
   if (vault && typeof vault.subscribe === 'function') {
     vault.subscribe((evType, detail) => {
       if (evType === 'session_expired') {
+        const wasVaultTab = activeTab !== 'local';
         activeTab = 'local';
         clearVaultListDOM();
         renderVaultHeader();
-        refreshLocal();
+        if (wasVaultTab || !localRendered) refreshLocal();
       } else if (evType === 'auth_changed') {
         if (!vault.authenticated) {
+          const wasVaultTab = activeTab !== 'local';
           activeTab = 'local';
           clearVaultListDOM();
-          renderVaultHeader();
-          refreshLocal();
+          if (wasVaultTab) {
+            renderVaultHeader();
+            refreshLocal();
+          } else {
+            runWhenPointerIdle(() => {
+              renderVaultHeader();
+              if (!localRendered) refreshLocal();
+            });
+          }
         } else {
-          renderVaultHeader();
+          runWhenPointerIdle(renderVaultHeader);
         }
       } else if (evType === 'availability_changed') {
+        const wasVaultTab = activeTab !== 'local';
         if (vault.availability === 'unavailable') {
           activeTab = 'local';
           clearVaultListDOM();
         }
-        renderVaultHeader();
-        refreshLocal();
+        if (wasVaultTab) {
+          renderVaultHeader();
+          refreshLocal();
+        } else {
+          runWhenPointerIdle(() => {
+            renderVaultHeader();
+            if (!localRendered) refreshLocal();
+          });
+        }
       } else if (evType === 'service_error') {
         vaultReqSeq++;
-        renderVaultHeader();
         if (activeTab === 'active' || activeTab === 'trashed') {
+          renderVaultHeader();
           vaultError = true;
           vaultErrorRateLimited = Boolean((detail && detail.rateLimited) || vault.serviceErrorKind === 'rate_limited');
           renderVaultList();
+        } else {
+          runWhenPointerIdle(renderVaultHeader);
         }
       }
     });
   }
 
   refresh();
+  justMounted = true;
+  Promise.resolve().then(() => { justMounted = false; });
   if (ctx) ctx.onChange = (function (prev) {
     return function () {
       notifyChange.apply(this, arguments);
