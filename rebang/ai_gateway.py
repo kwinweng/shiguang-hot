@@ -80,6 +80,7 @@ _DECISION_QUESTION_ALLOWED_KEYS = frozenset({'type', 'instructions', 'criteria'}
 
 MAX_RESPONSE_BYTES = 2 * 1024 * 1024
 MAX_ERROR_BODY_BYTES = 16 * 1024
+GATEWAY_MAX_OUTPUT_TOKENS = 8192
 REDIRECT_HTTP_CODES = frozenset({301, 302, 303, 307, 308})
 _BEARER_RE = re.compile(r'Bearer\s+\S+', re.IGNORECASE)
 _SK_KEY_RE = re.compile(r'sk-[A-Za-z0-9_-]{6,}')
