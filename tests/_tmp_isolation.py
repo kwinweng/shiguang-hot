@@ -26,6 +26,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import types
 import weakref
 from pathlib import Path
 from typing import Any
@@ -45,6 +46,14 @@ _MODULE_DEFAULT_REDIRECTS: tuple[tuple[str, str, str], ...] = (
     ('rebang.tgmeta', 'DEFAULT_STORE', 'var/rebang/cache/tgmeta.json'),
     ('rebang.ingest.core', 'DEFAULT_CACHE', 'var/rebang/cache/ingest'),
     ('rebang.ingest.adapters.first_seen', 'DEFAULT_FIRST_SEEN_PATH', 'var/rebang/cache/first_seen.json'),
+    ('rebang.hotsearch.archive', 'DEFAULT_DIR', 'var/rebang/hotsearch-archive'),
+    ('rebang.brief.generate', 'DEFAULT_ARCHIVE_DIR', 'var/rebang/brief-archive'),
+    ('rebang.brief.generate', 'DEFAULT_STATE_DIR', 'var/rebang/brief-state'),
+    ('rebang.brief.generate', 'DEFAULT_LOG_PATH', 'var/rebang/logs/brief.jsonl'),
+    ('rebang.learn_map.generate', 'DEFAULT_ARCHIVE_DIR', 'var/rebang/learn-map'),
+    ('rebang.learn_map.generate', 'DEFAULT_PRIVATE_DIR', 'var/rebang/learn-map-private'),
+    ('rebang.learn_map.generate', 'DEFAULT_LOGS_DIR', 'var/rebang/logs'),
+    ('rebang.learn_map.generate', 'DEFAULT_LOG_PATH', 'var/rebang/logs/learn-map.jsonl'),
     ('rebang.bloggers.run', 'YOUTUBE_CACHE', 'var/rebang/cache/youtube-watch.json'),
     ('rebang.bloggers.media', 'MEDIA_DIR', 'var/rebang/media'),
     ('rebang.bloggers.weibo', 'DEFAULT_OUTPUT', 'var/rebang/weibo-crawler'),
@@ -227,6 +236,7 @@ import importlib.abc
 import os
 import sys
 import tempfile
+import types
 from pathlib import Path
 
 _RUN_ROOT_RAW = (os.environ.get({ENV_TMP_ROOT!r}) or '').strip()
@@ -236,6 +246,37 @@ if _RUN_ROOT_RAW:
     _REDIRECT_MAP = {{}}
     for _m, _a, _r in {redirects_literal}:
         _REDIRECT_MAP.setdefault(_m, []).append((_a, _r))
+
+    def _rewrite_func_defaults(fn, replaced):
+        if not isinstance(fn, types.FunctionType) or not replaced:
+            return
+        defs = fn.__defaults__
+        if defs:
+            changed = False
+            new_defs = []
+            for val in defs:
+                if isinstance(val, Path):
+                    try:
+                        mapped = replaced.get(val.resolve())
+                    except OSError:
+                        mapped = None
+                    if mapped is not None:
+                        new_defs.append(mapped)
+                        changed = True
+                        continue
+                new_defs.append(val)
+            if changed:
+                fn.__defaults__ = tuple(new_defs)
+        kwdefs = fn.__kwdefaults__
+        if kwdefs:
+            for k, val in list(kwdefs.items()):
+                if isinstance(val, Path):
+                    try:
+                        mapped = replaced.get(val.resolve())
+                    except OSError:
+                        mapped = None
+                    if mapped is not None:
+                        kwdefs[k] = mapped
 
     def _redirect_module(name, mod):
         items = _REDIRECT_MAP.get(name)
@@ -253,15 +294,30 @@ if _RUN_ROOT_RAW:
                 if (parent / 'rebang').is_dir():
                     mod_roots.append(parent / 'var')
                     break
+        replaced = {{}}
         for attr, rel in items:
             cur = getattr(mod, attr, None)
             if isinstance(cur, Path):
                 try:
                     resolved_cur = cur.resolve()
                     if any(resolved_cur.is_relative_to(vroot) for vroot in mod_roots):
-                        setattr(mod, attr, _RUN_ROOT / rel)
+                        target = _RUN_ROOT / rel
+                        setattr(mod, attr, target)
+                        replaced[resolved_cur] = target
                 except OSError:
                     pass
+        if not replaced:
+            return
+        for obj in list(vars(mod).values()):
+            if isinstance(obj, types.FunctionType):
+                if getattr(obj, '__module__', None) == name:
+                    _rewrite_func_defaults(obj, replaced)
+            elif isinstance(obj, type) and getattr(obj, '__module__', None) == name:
+                for member in list(obj.__dict__.values()):
+                    if isinstance(member, types.FunctionType):
+                        _rewrite_func_defaults(member, replaced)
+                    elif isinstance(member, (staticmethod, classmethod)):
+                        _rewrite_func_defaults(member.__func__, replaced)
 
     class _LoaderWrapper(importlib.abc.Loader):
         def __init__(self, inner, mod_name):
@@ -316,6 +372,38 @@ if _RUN_ROOT_RAW:
     (bootstrap_dir / 'sitecustomize.py').write_text(code, encoding='utf-8')
 
 
+def _rewrite_func_defaults(fn: Any, replaced: dict[Path, Path]) -> None:
+    if not isinstance(fn, types.FunctionType) or not replaced:
+        return
+    defs = fn.__defaults__
+    if defs:
+        changed = False
+        new_defs = []
+        for val in defs:
+            if isinstance(val, Path):
+                try:
+                    mapped = replaced.get(val.resolve())
+                except OSError:
+                    mapped = None
+                if mapped is not None:
+                    new_defs.append(mapped)
+                    changed = True
+                    continue
+            new_defs.append(val)
+        if changed:
+            fn.__defaults__ = tuple(new_defs)
+    kwdefs = fn.__kwdefaults__
+    if kwdefs:
+        for k, val in list(kwdefs.items()):
+            if isinstance(val, Path):
+                try:
+                    mapped = replaced.get(val.resolve())
+                except OSError:
+                    mapped = None
+                if mapped is not None:
+                    kwdefs[k] = mapped
+
+
 def _redirect_module_attrs(mod_name: str, mod: Any, run_root: Path, repo_var: Path) -> None:
     items = _REDIRECT_MAP.get(mod_name)
     if not items or mod is None:
@@ -332,15 +420,30 @@ def _redirect_module_attrs(mod_name: str, mod: Any, run_root: Path, repo_var: Pa
             if (parent / 'rebang').is_dir():
                 mod_roots.append(parent / 'var')
                 break
+    replaced: dict[Path, Path] = {}
     for attr, rel in items:
         cur = getattr(mod, attr, None)
         if isinstance(cur, Path):
             try:
                 resolved_cur = cur.resolve()
                 if any(resolved_cur.is_relative_to(vroot) for vroot in mod_roots):
-                    setattr(mod, attr, run_root / rel)
+                    target = run_root / rel
+                    setattr(mod, attr, target)
+                    replaced[resolved_cur] = target
             except OSError:
                 pass
+    if not replaced:
+        return
+    for obj in list(vars(mod).values()):
+        if isinstance(obj, types.FunctionType):
+            if getattr(obj, '__module__', None) == mod_name:
+                _rewrite_func_defaults(obj, replaced)
+        elif isinstance(obj, type) and getattr(obj, '__module__', None) == mod_name:
+            for member in list(obj.__dict__.values()):
+                if isinstance(member, types.FunctionType):
+                    _rewrite_func_defaults(member, replaced)
+                elif isinstance(member, (staticmethod, classmethod)):
+                    _rewrite_func_defaults(member.__func__, replaced)
 
 
 class _InProcessLoaderWrapper(importlib.abc.Loader):
@@ -509,6 +612,11 @@ class TestTempSession:
             'var/rebang/archive',
             'var/rebang/translate',
             'var/rebang/cache',
+            'var/rebang/hotsearch-archive',
+            'var/rebang/brief-archive',
+            'var/rebang/brief-state',
+            'var/rebang/learn-map',
+            'var/rebang/learn-map-private',
             'var/rebang/media',
             'var/rebang/logs',
             'var/rebang/weibo-crawler',
@@ -781,14 +889,16 @@ def _install_cleanup_handlers(session: TestTempSession) -> None:
 
         def _make_handler(signum: int, previous: Any):
             def _handler(received_sig: int, frame: Any) -> None:
+                if previous is signal.SIG_IGN:
+                    return
+                if callable(previous):
+                    # 例如 SIGINT 的 default_int_handler 会抛 KeyboardInterrupt，交由正常 teardown、
+                    # pytest_unconfigure 与 atexit 在全部收尾写入完成后统一清理，避免缓存回写残留。
+                    previous(received_sig, frame)
+                    return
                 try:
                     session.verify_and_cleanup(wait_children=True)
                 finally:
-                    if previous is signal.SIG_IGN:
-                        return
-                    if callable(previous):
-                        previous(received_sig, frame)
-                        return
                     signal.signal(signum, signal.SIG_DFL)
                     os.kill(os.getpid(), signum)
 

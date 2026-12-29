@@ -435,6 +435,86 @@ def test_intentional_failure():
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         self.assertEqual(list(self.base.iterdir()), [], 'unittest 入口结束后私有临时目录应自动清除')
 
+    def test_real_pytest_sigint_and_sigterm_clean_pytest_cache_with_zero_leftover(self):
+        for sig in (signal.SIGINT, signal.SIGTERM):
+            with self.subTest(sig=sig.name):
+                repo = _make_mini_repo(self.outer, f'repo-pytest-{sig.name.lower()}')
+                ready = self.outer / f'pytest-ready-{sig.name}.txt'
+                child_done = self.outer / f'pytest-child-{sig.name}.txt'
+                child_code = (
+                    'import time; from pathlib import Path; '
+                    f'time.sleep(0.25); Path({str(child_done)!r}).write_text("done", encoding="utf-8")'
+                )
+                body = (
+                    'import os, subprocess, sys, time\n'
+                    'from pathlib import Path\n'
+                    'from tests._tmp_isolation import ENV_TMP_ROOT\n\n'
+                    'def test_wait_for_signal():\n'
+                    f'    subprocess.Popen([sys.executable, "-c", {child_code!r}])\n'
+                    f'    Path({str(ready)!r}).write_text(os.environ[ENV_TMP_ROOT], encoding="utf-8")\n'
+                    '    time.sleep(30)\n'
+                )
+                (repo / 'tests' / 'test_sig_probe.py').write_text(body, encoding='utf-8')
+                proc = subprocess.Popen(
+                    [sys.executable, '-m', 'pytest', '-q', 'tests/test_sig_probe.py'],
+                    cwd=repo,
+                    env=_clean_env(self.base),
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                    text=True,
+                )
+                deadline = time.monotonic() + 10.0
+                while not ready.exists() and time.monotonic() < deadline:
+                    time.sleep(0.05)
+                self.assertTrue(ready.exists(), '真实 pytest 子进程未就绪')
+                run_root = Path(ready.read_text(encoding='utf-8').strip())
+                self.assertTrue(run_root.is_dir())
+                proc.send_signal(sig)
+                out, err = proc.communicate(timeout=15)
+                self.assertNotEqual(proc.returncode, 0, f'真实 pytest {sig.name} 不得返回 0')
+                self.assertTrue(child_done.exists(), '清理前应等待子进程退出')
+                self.assertFalse(run_root.exists(), f'真实 pytest {sig.name} 后不得残留私有临时目录或 pytest-cache: {out}{err}')
+                self.assertFalse((repo / 'var').exists())
+                self.assertFalse((repo / '.pytest_cache').exists())
+
+    def test_default_bound_function_args_redirect_to_private_temp_dir(self):
+        repo = _make_mini_repo(self.outer, 'repo-default-args')
+        body = """
+import os
+from pathlib import Path
+from rebang import tgmeta
+from rebang.bloggers import weread
+from rebang.hotsearch import archive as hot_archive
+from rebang.translate.pregate import DecisionPreGateCache
+from tests._tmp_isolation import ENV_TMP_ROOT
+
+REPO = Path(__file__).resolve().parents[1]
+
+def test_default_param_calls_stay_isolated():
+    run_root = Path(os.environ[ENV_TMP_ROOT])
+
+    tgmeta.save_store({'ch/1': {'text': 'synthetic'}})
+    assert (run_root / 'var/rebang/cache/tgmeta.json').is_file()
+
+    weread.save_books({'books': []})
+    assert (run_root / 'var/rebang/cache/weread-books.json').is_file()
+
+    pg = DecisionPreGateCache()
+    assert pg.path == run_root / 'var/rebang/translate/decision-pregate-cache.json'
+
+    hot_archive.save_snapshot({
+        'schema': 'rebang.hotsearch/1',
+        'generated_at': '2026-12-08T02:30:00+00:00',
+        'providers': [{'id': 'baidu', 'name': '百度', 'status': 'ok', 'items': [{'rank': 1, 'title': 't', 'url': 'https://example.test/1'}]}],
+    })
+    assert any((run_root / 'var/rebang/hotsearch-archive').glob('*.json'))
+    assert not (REPO / 'var').exists()
+"""
+        proc = self._run_pytest_in(repo, body)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertFalse((repo / 'var').exists())
+        self.assertEqual(list(self.base.iterdir()), [])
+
 
 if __name__ == '__main__':
     unittest.main()
