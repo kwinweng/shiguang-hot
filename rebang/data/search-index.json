@@ -1,8 +1,8 @@
 {
  "schema": "rebang.search-index/1",
- "publication_id": "6eb265eec225211c919f27d45fdf2e41b0491b536638f59adc308ac06a668077",
+ "publication_id": "84ec0247f05fe18d54e560b9f8558b98d527fb250552b199f72836c36e1d17c0",
  "timezone": "Asia/Shanghai",
- "generated_at": "2026-12-31T02:22:25+08:00",
+ "generated_at": "2026-12-31T03:18:04+08:00",
  "entries": [
   {
    "id": "github-trending:yushui2022/Moltskin-Browser",
@@ -12,7 +12,7 @@
    "source_name": "GitHub Trending",
    "title": "yushui2022/Moltskin-Browser · 基于修改版 Chromium 构建的开源防关联指纹浏览器——为 AI 智能体（Claude、GPT/Codex、Antigravity 和 MCP）提供独立配置文件、代理与本地运行时支持。",
    "summary": "基于修改版 Chromium 构建的开源防关联指纹浏览器——为 AI 智能体（Claude、GPT/Codex、Antigravity 和 MCP）提供独立配置文件、代理与本地运行时支持。",
-   "published_at": "2026-12-31T02:20:26+08:00",
+   "published_at": "2026-12-31T03:16:12+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -32,7 +32,7 @@
    "source_name": "GitHub Trending",
    "title": "togg53192-cmd/jailbreaks · 我的全部越狱列表",
    "summary": "我的全部越狱列表",
-   "published_at": "2026-12-31T02:20:26+08:00",
+   "published_at": "2026-12-31T03:16:12+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -52,7 +52,7 @@
    "source_name": "GitHub Trending",
    "title": "thisnick/agent-wechat · 已暂停。更新请见：thisnick.me/updates",
    "summary": "已暂停。更新请见：thisnick.me/updates",
-   "published_at": "2026-12-31T02:20:26+08:00",
+   "published_at": "2026-12-31T03:16:12+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -65,26 +65,6 @@
    "word_count": 90
   },
   {
-   "id": "github-trending:physicsdolphin/nv-uefi-unlocker",
-   "kind": "news",
-   "channel": "tools",
-   "source_id": "github-trending",
-   "source_name": "GitHub Trending",
-   "title": "physicsdolphin/nv-uefi-unlocker · 适用于 Windows、Linux、黑苹果及所有支持 EFI 启动系统的 UEFI 预驱动 NVIDIA GPU 解锁工具（支持 SS+rebar+TPC 等，Rust 编写）：SEC2 清理程序 -> FWSEC/WPR2 -> 签名 Booter -> 通用任意 PLM 攻击 falcgen 载荷。已在大多数 RTX 20、30、40 及 GTX 16 系列显卡上验证。",
-   "summary": "适用于 Windows、Linux、黑苹果及所有支持 EFI 启动系统的 UEFI 预驱动 NVIDIA GPU 解锁工具（支持 SS+rebar+TPC 等，Rust 编写）：SEC2 清理程序 -> FWSEC/WPR2 -> 签名 Booter -> 通用任意 PLM 攻击 falcgen 载荷。已在大多数 RTX 20、30、40 及 GTX 16 系列显卡上验证。",
-   "published_at": "2026-12-31T02:20:26+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": null,
-   "display_title": "physicsdolphin/nv-uefi-unlocker · 适用于 Windows、Linux、黑苹果及所有支持 EFI 启动系统的 UEFI 预驱动 NVIDIA GPU 解锁工具（支持 SS+rebar+TPC 等，Rust 编写）：SEC2 清理程序 -> FWSEC/WPR2 -> 签名 Booter -> 通用任意 PLM 攻击 falcgen 载荷。已在大多数 RTX 20、30、40 及 GTX 16 系列显卡上验证。",
-   "display_summary": "适用于 Windows、Linux、黑苹果及所有支持 EFI 启动系统的 UEFI 预驱动 NVIDIA GPU 解锁工具（支持 SS+rebar+TPC 等，Rust 编写）：SEC2 清理程序 -> FWSEC/WPR2 -> 签名 Booter -> 通用任意 PLM 攻击 falcgen 载荷。已在大多数 RTX 20、30、40 及 GTX 16 系列显卡上验证。",
-   "translation_title": "physicsdolphin/nv-uefi-unlocker · 适用于 Windows、Linux、黑苹果及所有支持 EFI 启动系统的 UEFI 预驱动 NVIDIA GPU 解锁工具（支持 SS+rebar+TPC 等，Rust 编写）：SEC2 清理程序 -> FWSEC/WPR2 -> 签名 Booter -> 通用任意 PLM 攻击 falcgen 载荷。已在大多数 RTX 20、30、40 及 GTX 16 系列显卡上验证。",
-   "translation_summary": "适用于 Windows、Linux、黑苹果及所有支持 EFI 启动系统的 UEFI 预驱动 NVIDIA GPU 解锁工具（支持 SS+rebar+TPC 等，Rust 编写）：SEC2 清理程序 -> FWSEC/WPR2 -> 签名 Booter -> 通用任意 PLM 攻击 falcgen 载荷。已在大多数 RTX 20、30、40 及 GTX 16 系列显卡上验证。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 368
-  },
-  {
    "id": "github-trending:pbakaus/impeccable",
    "kind": "news",
    "channel": "tools",
@@ -92,7 +72,7 @@
    "source_name": "GitHub Trending",
    "title": "pbakaus/impeccable · 专为你的编程智能体打造的设计词汇体系。用更精细、更大胆的方式引导，用批评与审计的视角审核，在产品上线前拦截 AI 垃圾内容。",
    "summary": "专为你的编程智能体打造的设计词汇体系。用更精细、更大胆的方式引导，用批评与审计的视角审核，在产品上线前拦截 AI 垃圾内容。",
-   "published_at": "2026-12-31T02:20:26+08:00",
+   "published_at": "2026-12-31T03:16:12+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -112,7 +92,7 @@
    "source_name": "GitHub Trending",
    "title": "opendatalab/MinerU · 将 PDF 和 Office 文档等复杂文件转换为适合大语言模型的 Markdown/JSON，助力你的智能体工作流。",
    "summary": "将 PDF 和 Office 文档等复杂文件转换为适合大语言模型的 Markdown/JSON，助力你的智能体工作流。",
-   "published_at": "2026-12-31T02:20:26+08:00",
+   "published_at": "2026-12-31T03:16:12+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -132,7 +112,7 @@
    "source_name": "GitHub Trending",
    "title": "obra/superpowers · 一个行之有效的智能体技能框架与软件开发方法论。",
    "summary": "一个行之有效的智能体技能框架与软件开发方法论。",
-   "published_at": "2026-12-31T02:20:26+08:00",
+   "published_at": "2026-12-31T03:16:12+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -152,7 +132,7 @@
    "source_name": "GitHub Trending",
    "title": "mattpocock/skills · 面向真正工程师的技能。直接来自我的 .agents 目录。",
    "summary": "面向真正工程师的技能。直接来自我的 .agents 目录。",
-   "published_at": "2026-12-31T02:20:26+08:00",
+   "published_at": "2026-12-31T03:16:12+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -172,7 +152,7 @@
    "source_name": "GitHub Trending",
    "title": "infiniflow/ragflow · RAGFlow 是一个面向智能体原生的数据库：它原本是一个检索增强生成（RAG）引擎，现已演进为上下文基础设施。",
    "summary": "RAGFlow 是一个面向智能体原生的数据库：它原本是一个检索增强生成（RAG）引擎，现已演进为上下文基础设施。",
-   "published_at": "2026-12-31T02:20:26+08:00",
+   "published_at": "2026-12-31T03:16:12+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -192,7 +172,7 @@
    "source_name": "GitHub Trending",
    "title": "firecrawl/firecrawl · Firecrawl 是让您的智能体更聪明的知识基础设施。它将您的智能体连接到网络，并连接到 Alexandria——我们收录其他一切内容的资料库。",
    "summary": "Firecrawl 是让您的智能体更聪明的知识基础设施。它将您的智能体连接到网络，并连接到 Alexandria——我们收录其他一切内容的资料库。",
-   "published_at": "2026-12-31T02:20:26+08:00",
+   "published_at": "2026-12-31T03:16:12+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -212,7 +192,7 @@
    "source_name": "GitHub Trending",
    "title": "cursor/plugins · Cursor 插件规范与官方插件",
    "summary": "Cursor 插件规范与官方插件",
-   "published_at": "2026-12-31T02:20:26+08:00",
+   "published_at": "2026-12-31T03:16:12+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -225,6 +205,26 @@
    "word_count": 67
   },
   {
+   "id": "github-trending:coreyhaines31/marketingskills",
+   "kind": "news",
+   "channel": "tools",
+   "source_id": "github-trending",
+   "source_name": "GitHub Trending",
+   "title": "coreyhaines31/marketingskills · 适用于 Claude Code 和 AI 智能体的营销技能：涵盖转化率优化（CRO）、文案撰写、搜索引擎优化（SEO）、数据分析以及增长工程。",
+   "summary": "适用于 Claude Code 和 AI 智能体的营销技能：涵盖转化率优化（CRO）、文案撰写、搜索引擎优化（SEO）、数据分析以及增长工程。",
+   "published_at": "2026-12-31T03:16:12+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": null,
+   "display_title": "coreyhaines31/marketingskills · 适用于 Claude Code 和 AI 智能体的营销技能：涵盖转化率优化（CRO）、文案撰写、搜索引擎优化（SEO）、数据分析以及增长工程。",
+   "display_summary": "适用于 Claude Code 和 AI 智能体的营销技能：涵盖转化率优化（CRO）、文案撰写、搜索引擎优化（SEO）、数据分析以及增长工程。",
+   "translation_title": "coreyhaines31/marketingskills · 适用于 Claude Code 和 AI 智能体的营销技能：涵盖转化率优化（CRO）、文案撰写、搜索引擎优化（SEO）、数据分析以及增长工程。",
+   "translation_summary": "适用于 Claude Code 和 AI 智能体的营销技能：涵盖转化率优化（CRO）、文案撰写、搜索引擎优化（SEO）、数据分析以及增长工程。",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 174
+  },
+  {
    "id": "github-trending:OpenBMB/VoxCPM",
    "kind": "news",
    "channel": "tools",
@@ -232,7 +232,7 @@
    "source_name": "GitHub Trending",
    "title": "OpenBMB/VoxCPM · VoxCPM2：无需分词器的文本转语音模型，支持多语言语音生成、创意声音设计与高保真克隆",
    "summary": "VoxCPM2：无需分词器的文本转语音模型，支持多语言语音生成、创意声音设计与高保真克隆",
-   "published_at": "2026-12-31T02:20:26+08:00",
+   "published_at": "2026-12-31T03:16:12+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -252,7 +252,7 @@
    "source_name": "GitHub Trending",
    "title": "NousResearch/hermes-agent · 与你共同成长的智能体",
    "summary": "与你共同成长的智能体",
-   "published_at": "2026-12-31T02:20:26+08:00",
+   "published_at": "2026-12-31T03:16:12+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -272,7 +272,7 @@
    "source_name": "GitHub Trending",
    "title": "BitterSecurity/Decepticon · 红队自主黑客代理",
    "summary": "红队自主黑客代理",
-   "published_at": "2026-12-31T02:20:26+08:00",
+   "published_at": "2026-12-31T03:16:12+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -292,7 +292,7 @@
    "source_name": "GitHub Trending",
    "title": "0x0funky/agent-sprite-forge · 能将一条指令转化为 2D 游戏素材的智能体技能：角色、招式、地图，如今甚至能直接生成可在浏览器中游玩的完整游戏。",
    "summary": "能将一条指令转化为 2D 游戏素材的智能体技能：角色、招式、地图，如今甚至能直接生成可在浏览器中游玩的完整游戏。",
-   "published_at": "2026-12-31T02:20:26+08:00",
+   "published_at": "2026-12-31T03:16:12+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -303,6 +303,74 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 153
+  },
+  {
+   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cwm22x8rrjvgo#1",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "Snapchat母公司同意在美儿童安全和解案中支付至多5亿美元",
+   "summary": "该公司表示，将为美国部分州的青少年推出每日屏幕使用时间限制等功能。",
+   "published_at": "2026-12-31T02:02:06+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/800/cpsprodpb/45e9/live/1750e620-0471-11f2-922a-7dfd0ce134df.jpg"
+   },
+   "display_title": "Snapchat母公司同意在美儿童安全和解案中支付至多5亿美元",
+   "display_summary": "该公司表示，将为美国部分州的青少年推出每日屏幕使用时间限制等功能。",
+   "translation_title": "Snapchat母公司同意在美儿童安全和解案中支付至多5亿美元",
+   "translation_summary": "该公司表示，将为美国部分州的青少年推出每日屏幕使用时间限制等功能。",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 754
+  },
+  {
+   "id": "blog-six-colors:https://sixcolors.com/?p=42921",
+   "kind": "post",
+   "channel": null,
+   "source_id": "blog-six-colors",
+   "source_name": "Six Colors",
+   "title": "应用报告：回顾与展望",
+   "summary": "每周写应用测评的常态在于，我试用的 macOS 和 iOS 软件往往只是图个新鲜，而很难长久保留。……",
+   "published_at": "2026-12-31T02:00:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://i0.wp.com/sixcolors.com/wp-content/uploads/2026/12/skyscraper-reader-and-year-in-review-6c.png?ssl=1&w=1380&quality=90",
+    "width": 2696,
+    "height": 2717
+   },
+   "display_title": "应用报告：回顾与展望",
+   "display_summary": "每周写应用测评的常态在于，我试用的 macOS 和 iOS 软件往往只是图个新鲜，而很难长久保留。……",
+   "translation_title": "应用报告：回顾与展望",
+   "translation_summary": "每周写应用测评的常态在于，我试用的 macOS 和 iOS 软件往往只是图个新鲜，而很难长久保留。……",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 57
+  },
+  {
+   "id": "x-dotey:2138332476934123831",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-dotey",
+   "source_name": "宝玉",
+   "title": "",
+   "summary": "SpaceX 蒸馏 Claude 训练 Grok 超过一年，而 Anthropic 眼看就要每月向 SpaceX 付 30 亿美元算力费。这是《纽约时报》今天披露的调查。 过去一年多里，工程师不断对比两家模型的回答，有时直接把 Claude 的答案导入 Grok 做训练。Anthropic 封号后，他们就换个人账号，或通过 Blackbox AI 等第三方服务绕回来接着用。 其中一个代码项目，原计…",
+   "published_at": "2026-12-31T01:52:45+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://pbs.twimg.com/media/HazIcXdWQAA1DOp.png"
+   },
+   "display_title": "SpaceX 蒸馏 Claude 训练 Grok 超过一年，而 Anthropic 眼看就要每月向 SpaceX 付 30 亿美元算力费。这是《纽约时报》今天披露的调查。 过去一年多里，工程师不断对比两家模型的回答，有时直接把 Claude 的答案导入 Grok 做训练。Anthropic 封号后，他们就换个人账号，或通过 Blackbox AI 等第三方服务绕回来接着用。 其中一个代码项目，原计…",
+   "display_summary": "SpaceX 蒸馏 Claude 训练 Grok 超过一年，而 Anthropic 眼看就要每月向 SpaceX 付 30 亿美元算力费。这是《纽约时报》今天披露的调查。 过去一年多里，工程师不断对比两家模型的回答，有时直接把 Claude 的答案导入 Grok 做训练。Anthropic 封号后，他们就换个人账号，或通过 Blackbox AI 等第三方服务绕回来接着用。 其中一个代码项目，原计…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 434
   },
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cme33450xl04o#1",
@@ -347,6 +415,68 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 878
+  },
+  {
+   "id": "x-yetone:2138328740837114145",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-yetone",
+   "source_name": "yetone",
+   "title": "",
+   "summary": "@new_niu_ma @magpie_router 主要是俺的 Token 忙着 swarm 实现浏览器内核去了（",
+   "published_at": "2026-12-31T01:37:54+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "@new_niu_ma @magpie_router 主要是俺的 Token 忙着 swarm 实现浏览器内核去了（",
+   "display_summary": "@new_niu_ma @magpie_router 主要是俺的 Token 忙着 swarm 实现浏览器内核去了（",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 52
+  },
+  {
+   "id": "x-starzq:2138322114927292839",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-starzq",
+   "source_name": "starzq",
+   "title": "",
+   "summary": "RT @starzq: Cursor的创始人说，Grok Bot的用法分三级：助理、员工、团队 我的理解是，从员工到团队，差的不是Bot的数量，而是它们能不能共享信息，协同工作 比如我的Newsletter Bot，每天出一份科技早报，但复用三次： 1. 我自己看 2.…",
+   "published_at": "2026-12-31T01:11:34+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "RT @starzq: Cursor的创始人说，Grok Bot的用法分三级：助理、员工、团队 我的理解是，从员工到团队，差的不是Bot的数量，而是它们能不能共享信息，协同工作 比如我的Newsletter Bot，每天出一份科技早报，但复用三次： 1. 我自己看 2.…",
+   "display_summary": "RT @starzq: Cursor的创始人说，Grok Bot的用法分三级：助理、员工、团队 我的理解是，从员工到团队，差的不是Bot的数量，而是它们能不能共享信息，协同工作 比如我的Newsletter Bot，每天出一份科技早报，但复用三次： 1. 我自己看 2.…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 127
+  },
+  {
+   "id": "x-MaxForAI:2138319872102891648",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-MaxForAI",
+   "source_name": "MaxForAI",
+   "title": "",
+   "summary": "原来马斯克也在偷偷蒸馏Claude，甚至还用上了中转站🤣 据《纽约时报》报道，过去一年多，SpaceX一直在利用Anthropic的模型训练Grok，涉及数百名参与数据标注和模型训练的员工。 今年1月，Anthropic就曾切断相关访问权限。结果SpaceX的工程师开始用个人账号，个人账号也被封了之后，又开始通过Blackbox AI这样的第三方平台调用Claude。 为了提升Grok的编程能力，…",
+   "published_at": "2026-12-31T01:02:40+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://pbs.twimg.com/media/HazWlTVaUAA8e_k.jpg"
+   },
+   "display_title": "原来马斯克也在偷偷蒸馏Claude，甚至还用上了中转站🤣 据《纽约时报》报道，过去一年多，SpaceX一直在利用Anthropic的模型训练Grok，涉及数百名参与数据标注和模型训练的员工。 今年1月，Anthropic就曾切断相关访问权限。结果SpaceX的工程师开始用个人账号，个人账号也被封了之后，又开始通过Blackbox AI这样的第三方平台调用Claude。 为了提升Grok的编程能力，…",
+   "display_summary": "原来马斯克也在偷偷蒸馏Claude，甚至还用上了中转站🤣 据《纽约时报》报道，过去一年多，SpaceX一直在利用Anthropic的模型训练Grok，涉及数百名参与数据标注和模型训练的员工。 今年1月，Anthropic就曾切断相关访问权限。结果SpaceX的工程师开始用个人账号，个人账号也被封了之后，又开始通过Blackbox AI这样的第三方平台调用Claude。 为了提升Grok的编程能力，…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 513
   },
   {
    "id": "CE_Observe:45116",
@@ -512,7 +642,7 @@
    "translation_summary": "",
    "original_title": "",
    "original_summary": "",
-   "word_count": 942
+   "word_count": 943
   },
   {
    "id": "x-jinchenma_ai:2138308047529525747",
@@ -521,21 +651,43 @@
    "source_id": "x-jinchenma_ai",
    "source_name": "jinchenma_ai",
    "title": "",
-   "summary": "人生第一张专辑，送给我的年度贵人们！！！ @ai_xiaomu @Eejoylove @ai_suxiaole @AdrianPunk115 @rwayne @isnail @ai_Goge @wangdefou @situking @cnzhihao 你们的转发让我的内容走得更远。 2026 年，有幸遇见你们。 2027 年，愿我们互为贵人。 生成你的年度贵人视频 👇 https://xbang…",
+   "summary": "人生第一张专辑，送给我的年度贵人们！！！ @ai_xiaomu @Eejoylove @ai_suxiaole @AdrianPunk115 @rwayne @isnail @ai_Goge @wangdefou @situking @cnzhihao 你们的转发让我的内容走更远。 2026 年，有幸遇见你们。 2027 年，愿我们互为贵人。 生成你的年度贵人视频 👇 https://xbangd…",
    "published_at": "2026-12-31T00:15:41+08:00",
    "lang": "zh",
    "translated": false,
    "image": {
     "url": "https://pbs.twimg.com/amplify_video_thumb/2138307530027913216/img/xpi2zS0MYTJXN1R0.jpg"
    },
-   "display_title": "人生第一张专辑，送给我的年度贵人们！！！ @ai_xiaomu @Eejoylove @ai_suxiaole @AdrianPunk115 @rwayne @isnail @ai_Goge @wangdefou @situking @cnzhihao 你们的转发让我的内容走得更远。 2026 年，有幸遇见你们。 2027 年，愿我们互为贵人。 生成你的年度贵人视频 👇 https://xbang…",
-   "display_summary": "人生第一张专辑，送给我的年度贵人们！！！ @ai_xiaomu @Eejoylove @ai_suxiaole @AdrianPunk115 @rwayne @isnail @ai_Goge @wangdefou @situking @cnzhihao 你们的转发让我的内容走得更远。 2026 年，有幸遇见你们。 2027 年，愿我们互为贵人。 生成你的年度贵人视频 👇 https://xbang…",
+   "display_title": "人生第一张专辑，送给我的年度贵人们！！！ @ai_xiaomu @Eejoylove @ai_suxiaole @AdrianPunk115 @rwayne @isnail @ai_Goge @wangdefou @situking @cnzhihao 你们的转发让我的内容走更远。 2026 年，有幸遇见你们。 2027 年，愿我们互为贵人。 生成你的年度贵人视频 👇 https://xbangd…",
+   "display_summary": "人生第一张专辑，送给我的年度贵人们！！！ @ai_xiaomu @Eejoylove @ai_suxiaole @AdrianPunk115 @rwayne @isnail @ai_Goge @wangdefou @situking @cnzhihao 你们的转发让我的内容走更远。 2026 年，有幸遇见你们。 2027 年，愿我们互为贵人。 生成你的年度贵人视频 👇 https://xbangd…",
    "translation_title": "",
    "translation_summary": "",
    "original_title": "",
    "original_summary": "",
    "word_count": 0,
    "duration_ms": 15566
+  },
+  {
+   "id": "bbc-world:https://www.bbc.co.uk/news/articles/c5y448l1mv9ko#0",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "古巴总统迪亚斯-卡内尔表示，古巴“绝不会向帝国下跪”",
+   "summary": "在美军袭击哈瓦那一家造船厂两天后，古巴总统表达了强硬立场。",
+   "published_at": "2026-12-31T00:12:12+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/3f90/live/0e086dd0-0468-11f2-bf77-69cfcc2b6d8b.jpg"
+   },
+   "display_title": "古巴总统迪亚斯-卡内尔表示，古巴“绝不会向帝国下跪”",
+   "display_summary": "在美军袭击哈瓦那一家造船厂两天后，古巴总统表达了强硬立场。",
+   "translation_title": "古巴总统迪亚斯-卡内尔表示，古巴“绝不会向帝国下跪”",
+   "translation_summary": "在美军袭击哈瓦那一家造船厂两天后，古巴总统表达了强硬立场。",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 1144
   },
   {
    "id": "x-PandaTalk8:2138305426584461503",
@@ -858,6 +1010,28 @@
    "word_count": 97
   },
   {
+   "id": "bbc-world:https://www.bbc.co.uk/news/articles/c6877pgrel7jo#1",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "Meta AI 负责人为泄露音频中使用侮辱性词汇并称人类“愚蠢”道歉",
+   "summary": "Alexandr Wang 为自己的言辞道歉，并表示其言论被“断章取义”了。",
+   "published_at": "2026-12-30T23:32:19+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/800/cpsprodpb/9963/live/629e6a60-045f-11f2-bf77-69cfcc2b6d8b.jpg"
+   },
+   "display_title": "Meta AI 负责人为泄露音频中使用侮辱性词汇并称人类“愚蠢”道歉",
+   "display_summary": "Alexandr Wang 为自己的言辞道歉，并表示其言论被“断章取义”了。",
+   "translation_title": "Meta AI 负责人为泄露音频中使用侮辱性词汇并称人类“愚蠢”道歉",
+   "translation_summary": "Alexandr Wang 为自己的言辞道歉，并表示其言论被“断章取义”了。",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 982
+  },
+  {
    "id": "x-tualatrix:2138296828093481083",
    "kind": "post",
    "channel": null,
@@ -1178,6 +1352,28 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 87
+  },
+  {
+   "id": "dw-world:80321191",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "dw-world",
+   "source_name": "DW World",
+   "title": "印度占星师因AI应用流失客户",
+   "summary": "ChatGPT 和基于人工智能的占星 App 正在向印度的传统占星师发起挑战。然而，在这项延续数百年的行当核心中，人与人之间的信任能否被技术所取代？",
+   "published_at": "2026-12-30T23:14:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://static.dw.com/image/80320428_605.jpg"
+   },
+   "display_title": "印度占星师因AI应用流失客户",
+   "display_summary": "ChatGPT 和基于人工智能的占星 App 正在向印度的传统占星师发起挑战。然而，在这项延续数百年的行当核心中，人与人之间的信任能否被技术所取代？",
+   "translation_title": "印度占星师因AI应用流失客户",
+   "translation_summary": "ChatGPT 和基于人工智能的占星 App 正在向印度的传统占星师发起挑战。然而，在这项延续数百年的行当核心中，人与人之间的信任能否被技术所取代？",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 2210
   },
   {
    "id": "x-canghe:2138291929872031780",
@@ -2318,7 +2514,7 @@
    "lang": "zh",
    "translated": true,
    "image": {
-    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/5891/live/c11e3650-03c5-11f2-b462-6bbda1ac84cb.jpg"
+    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/8b20/live/31d21a70-047e-11f2-857b-116d6e26972c.png"
    },
    "display_title": "观看：穿梭于基辅前线生活与芭蕾后台之间",
    "display_summary": "奥列格·托卡尔（Oleh Tokar）的日夜被分成两半：白天在后台工作，夜晚则去搜寻击落飞往首都的俄罗斯无人机。",
@@ -2899,28 +3095,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 1812
-  },
-  {
-   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cmeqqj05qlj4o#1",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "bbc-world",
-   "source_name": "BBC World",
-   "title": "美国东海岸暴风雨致6人遇难，西海岸亦严阵以待防范恶劣天气",
-   "summary": "新一轮恶劣天气过后，美国东部部分地区遭遇停电、树木倒伏和道路交通问题。",
-   "published_at": "2026-12-30T20:01:59+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://ichef.bbci.co.uk/ace/standard/976/cpsprodpb/b2e2/live/d4828c10-03a1-11f2-9391-51c9875fea60.jpg"
-   },
-   "display_title": "美国东海岸暴风雨致6人遇难，西海岸亦严阵以待防范恶劣天气",
-   "display_summary": "新一轮恶劣天气过后，美国东部部分地区遭遇停电、树木倒伏和道路交通问题。",
-   "translation_title": "美国东海岸暴风雨致6人遇难，西海岸亦严阵以待防范恶劣天气",
-   "translation_summary": "新一轮恶劣天气过后，美国东部部分地区遭遇停电、树木倒伏和道路交通问题。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1154
   },
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cm0rrzk28w1ko#1",
@@ -7474,28 +7648,6 @@
    "word_count": 453
   },
   {
-   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cmwyyd0j8nndo#1",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "bbc-world",
-   "source_name": "BBC World",
-   "title": "新加坡一名男子因殴打摸其女儿头部的年迈摊主而被起诉",
-   "summary": "一段记录 8 月涉嫌袭击事件的视频在网络上疯传，引发了对年迈面摊摊主的广泛同情。",
-   "published_at": "2026-12-30T13:02:01+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/1635/live/d289d9a0-03ff-11f2-83aa-1be806eb3ef7.jpg"
-   },
-   "display_title": "新加坡一名男子因殴打摸其女儿头部的年迈摊主而被起诉",
-   "display_summary": "一段记录 8 月涉嫌袭击事件的视频在网络上疯传，引发了对年迈面摊摊主的广泛同情。",
-   "translation_title": "新加坡一名男子因殴打摸其女儿头部的年迈摊主而被起诉",
-   "translation_summary": "一段记录 8 月涉嫌袭击事件的视频在网络上疯传，引发了对年迈面摊摊主的广泛同情。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 750
-  },
-  {
    "id": "weibo-1906286443:Rykez4TDT",
    "kind": "post",
    "channel": null,
@@ -9155,28 +9307,6 @@
    "word_count": 5
   },
   {
-   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cm0rrz0pxwe2o#1",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "bbc-world",
-   "source_name": "BBC World",
-   "title": "十一岁男童成为蒙古最高佛教领袖",
-   "summary": "达赖喇嘛曾于2023年公开确认该男童为哲布尊丹巴世系的最新转世灵童。",
-   "published_at": "2026-12-30T10:07:07+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://ichef.bbci.co.uk/ace/standard/800/cpsprodpb/5c3c/live/861cc6f0-0395-11f2-961e-b970dd85c568.jpg"
-   },
-   "display_title": "十一岁男童成为蒙古最高佛教领袖",
-   "display_summary": "达赖喇嘛曾于2023年公开确认该男童为哲布尊丹巴世系的最新转世灵童。",
-   "translation_title": "十一岁男童成为蒙古最高佛教领袖",
-   "translation_summary": "达赖喇嘛曾于2023年公开确认该男童为哲布尊丹巴世系的最新转世灵童。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 992
-  },
-  {
    "id": "x-AI_Jasonyu:2138094465109639601",
    "kind": "post",
    "channel": null,
@@ -10243,28 +10373,6 @@
    "word_count": 255
   },
   {
-   "id": "x-MaxForAI:2138063686925525314",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-MaxForAI",
-   "source_name": "MaxForAI",
-   "title": "",
-   "summary": "卧槽，Telegram刚刚开源了一个语音转文字模型，单个语言包居然只有34MB左右🤯 这个模型叫TinyASR，原本是Telegram给自家App训练的，结果开源之后直接冲到了Hugging Face全站热度榜第一，排在它后面的是智谱的GLM-5.4。 支持75种语言及文字变体，完全可以在手机上离线运行，不需要联网，也不需要支付任何API费用。 按照官方公布的最新数据，转写一小时的录音，在三星Ga…",
-   "published_at": "2026-12-30T08:04:40+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://pbs.twimg.com/media/HavtjP7bkAAqX78.jpg"
-   },
-   "display_title": "卧槽，Telegram刚刚开源了一个语音转文字模型，单个语言包居然只有34MB左右🤯 这个模型叫TinyASR，原本是Telegram给自家App训练的，结果开源之后直接冲到了Hugging Face全站热度榜第一，排在它后面的是智谱的GLM-5.4。 支持75种语言及文字变体，完全可以在手机上离线运行，不需要联网，也不需要支付任何API费用。 按照官方公布的最新数据，转写一小时的录音，在三星Ga…",
-   "display_summary": "卧槽，Telegram刚刚开源了一个语音转文字模型，单个语言包居然只有34MB左右🤯 这个模型叫TinyASR，原本是Telegram给自家App训练的，结果开源之后直接冲到了Hugging Face全站热度榜第一，排在它后面的是智谱的GLM-5.4。 支持75种语言及文字变体，完全可以在手机上离线运行，不需要联网，也不需要支付任何API费用。 按照官方公布的最新数据，转写一小时的录音，在三星Ga…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 589
-  },
-  {
    "id": "xhqcankao:34037",
    "kind": "post",
    "channel": null,
@@ -11260,28 +11368,6 @@
    "word_count": 181
   },
   {
-   "id": "dw-world:80317128",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "dw-world",
-   "source_name": "DW World",
-   "title": "在取得压倒性胜利后，塞尔维亚的“学生名单”如今必须付诸实干",
-   "summary": "化学学者拉多米尔·萨伊契奇在塞尔维亚总统选举中毫无悬念地获胜。如今，这场由学生主导的抗议运动迎来了首场真正的考验：执政。",
-   "published_at": "2026-12-30T04:04:00+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://static.dw.com/image/80317401_605.jpg"
-   },
-   "display_title": "在取得压倒性胜利后，塞尔维亚的“学生名单”如今必须付诸实干",
-   "display_summary": "化学学者拉多米尔·萨伊契奇在塞尔维亚总统选举中毫无悬念地获胜。如今，这场由学生主导的抗议运动迎来了首场真正的考验：执政。",
-   "translation_title": "在取得压倒性胜利后，塞尔维亚的“学生名单”如今必须付诸实干",
-   "translation_summary": "化学学者拉多米尔·萨伊契奇在塞尔维亚总统选举中毫无悬念地获胜。如今，这场由学生主导的抗议运动迎来了首场真正的考验：执政。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 2444
-  },
-  {
    "id": "x-turingou:2138003057388773601",
    "kind": "post",
    "channel": null,
@@ -11709,46 +11795,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 51
-  },
-  {
-   "id": "x-swyx:2137978576612065475",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-swyx",
-   "source_name": "swyx",
-   "title": "",
-   "summary": "RT @yazinsai: 来自 @swyx 文章的第 6 天心得：用你自己的提示词去测试模型。 公开排行榜很少能契合你的实际日常工作……保留一份……",
-   "published_at": "2026-12-30T02:26:29+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": null,
-   "display_title": "RT @yazinsai: 来自 @swyx 文章的第 6 天心得：用你自己的提示词去测试模型。 公开排行榜很少能契合你的实际日常工作……保留一份……",
-   "display_summary": "RT @yazinsai: 来自 @swyx 文章的第 6 天心得：用你自己的提示词去测试模型。 公开排行榜很少能契合你的实际日常工作……保留一份……",
-   "translation_title": "",
-   "translation_summary": "RT @yazinsai: 来自 @swyx 文章的第 6 天心得：用你自己的提示词去测试模型。 公开排行榜很少能契合你的实际日常工作……保留一份……",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 68
-  },
-  {
-   "id": "x-swyx:2137978323364151434",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-swyx",
-   "source_name": "swyx",
-   "title": "",
-   "summary": "RT @GergelyOrosz: 明天： 我要么做客 Latent Space 播客 要么 @swyx 做客 The Pragmatic Engineer 播客 想知道结果只有一个办法……",
-   "published_at": "2026-12-30T02:25:28+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": null,
-   "display_title": "RT @GergelyOrosz: 明天： 我要么做客 Latent Space 播客 要么 @swyx 做客 The Pragmatic Engineer 播客 想知道结果只有一个办法……",
-   "display_summary": "RT @GergelyOrosz: 明天： 我要么做客 Latent Space 播客 要么 @swyx 做客 The Pragmatic Engineer 播客 想知道结果只有一个办法……",
-   "translation_title": "",
-   "translation_summary": "RT @GergelyOrosz: 明天： 我要么做客 Latent Space 播客 要么 @swyx 做客 The Pragmatic Engineer 播客 想知道结果只有一个办法……",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 81
   },
   {
    "id": "pekingnology:https://www.pekingnology.com/p/poisoned-by-the-cure",
@@ -12327,26 +12373,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 68
-  },
-  {
-   "id": "x-dotey:2137949298138419545",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-dotey",
-   "source_name": "宝玉",
-   "title": "",
-   "summary": "@tangshuang_x 这并不冲突的，不是让人去用命令行，而是 Agent 去用命令行，去写代码操作，但结果还是可视化的人可以看的，还是人指挥 agent，只是 agent 通过更高效的方式去执行",
-   "published_at": "2026-12-30T00:30:08+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "@tangshuang_x 这并不冲突的，不是让人去用命令行，而是 Agent 去用命令行，去写代码操作，但结果还是可视化的人可以看的，还是人指挥 agent，只是 agent 通过更高效的方式去执行",
-   "display_summary": "@tangshuang_x 这并不冲突的，不是让人去用命令行，而是 Agent 去用命令行，去写代码操作，但结果还是可视化的人可以看的，还是人指挥 agent，只是 agent 通过更高效的方式去执行",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 94
   },
   {
    "id": "x-tspy:2137947188798124162",
@@ -14191,28 +14217,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 17
-  },
-  {
-   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cq7778nxlre4o#1",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "bbc-world",
-   "source_name": "BBC World",
-   "title": "教皇在梵蒂冈迎接松狮幼犬麦克斯",
-   "summary": "这只六个月大的小狗是别人送给教皇利奥的礼物，有人看到它正陪同教皇一同出行。",
-   "published_at": "2026-12-29T19:19:52+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://ichef.bbci.co.uk/ace/standard/480/cpsprodpb/68b7/live/46137be0-036c-11f2-b462-6bbda1ac84cb.jpg"
-   },
-   "display_title": "教皇在梵蒂冈迎接松狮幼犬麦克斯",
-   "display_summary": "这只六个月大的小狗是别人送给教皇利奥的礼物，有人看到它正陪同教皇一同出行。",
-   "translation_title": "教皇在梵蒂冈迎接松狮幼犬麦克斯",
-   "translation_summary": "这只六个月大的小狗是别人送给教皇利奥的礼物，有人看到它正陪同教皇一同出行。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1097
   },
   {
    "id": "x-yihui_indie:2137871019331489809",
@@ -17615,28 +17619,6 @@
    "word_count": 166
   },
   {
-   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cwe99ne5gngdo#1",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "bbc-world",
-   "source_name": "BBC World",
-   "title": "特朗普下令空袭古巴后，民主党人推动战争权力法案",
-   "summary": "民主党高层表示，他们对特朗普政府为此次空袭给出的理由感到不满，并威胁要削减相关军事拨款。",
-   "published_at": "2026-12-29T09:41:10+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/e046/live/4a9dc1c0-0326-11f2-a1dd-dbf9f6fdb878.jpg"
-   },
-   "display_title": "特朗普下令空袭古巴后，民主党人推动战争权力法案",
-   "display_summary": "民主党高层表示，他们对特朗普政府为此次空袭给出的理由感到不满，并威胁要削减相关军事拨款。",
-   "translation_title": "特朗普下令空袭古巴后，民主党人推动战争权力法案",
-   "translation_summary": "民主党高层表示，他们对特朗普政府为此次空袭给出的理由感到不满，并威胁要削减相关军事拨款。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1855
-  },
-  {
    "id": "xhqcankao:34015",
    "kind": "post",
    "channel": null,
@@ -19560,28 +19542,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 226
-  },
-  {
-   "id": "x-yetone:2137509308124586434",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-yetone",
-   "source_name": "yetone",
-   "title": "",
-   "summary": "与 Grace 0.2.5 完整的同台对决遥测数据（Apple M4 Pro，7 轮 ABBA 测试，零底 Peak RSS，8/8 bit-exact 校验和）以及 8/8 Kampfer 反作弊完备性审计。 网站及完全由 Ichor 自身构建的 4.3 KB 纯 Ichor Wasm32 游戏： https://github.com/yetone/ichor",
-   "published_at": "2026-12-28T19:21:46+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://pbs.twimg.com/media/Han1FbrbcAAKw6d.png"
-   },
-   "display_title": "与 Grace 0.2.5 完整的同台对决遥测数据（Apple M4 Pro，7 轮 ABBA 测试，零底 Peak RSS，8/8 bit-exact 校验和）以及 8/8 Kampfer 反作弊完备性审计。 网站及完全由 Ichor 自身构建的 4.3 KB 纯 Ichor Wasm32 游戏： https://github.com/yetone/ichor",
-   "display_summary": "与 Grace 0.2.5 完整的同台对决遥测数据（Apple M4 Pro，7 轮 ABBA 测试，零底 Peak RSS，8/8 bit-exact 校验和）以及 8/8 Kampfer 反作弊完备性审计。 网站及完全由 Ichor 自身构建的 4.3 KB 纯 Ichor Wasm32 游戏： https://github.com/yetone/ichor",
-   "translation_title": "",
-   "translation_summary": "与 Grace 0.2.5 完整的同台对决遥测数据（Apple M4 Pro，7 轮 ABBA 测试，零底 Peak RSS，8/8 bit-exact 校验和）以及 8/8 Kampfer 反作弊完备性审计。 网站及完全由 Ichor 自身构建的 4.3 KB 纯 Ichor Wasm32 游戏： https://github.com/yetone/ichor",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 157
   },
   {
    "id": "CE_Observe:45098",
@@ -22152,29 +22112,6 @@
    "word_count": 64
   },
   {
-   "id": "x-starzq:2137359156206321960",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-starzq",
-   "source_name": "starzq",
-   "title": "",
-   "summary": "E88. 比特币最大的买家微策略，会暴雷吗？ft. @chenmo 从一季度大举买入近 9 万枚 BTC，到三季度卖出 5,552 枚 BTC，微策略的飞轮正在发生什么变化？ 这期我们和陈默聊了聊： - STRC 的高息模式还能持续多久？ - 微策略什么时候会被迫卖币？ - 为什么比特币突然暴涨，MSTR 股东反而可能吃亏？ 时间轴 - 00:00:03 - 行情不够好时，微策略先保谁？从可转债到…",
-   "published_at": "2026-12-28T09:25:07+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://pbs.twimg.com/amplify_video_thumb/2137356991291121664/img/Q9UjVTaFcVabJRhA.jpg"
-   },
-   "display_title": "E88. 比特币最大的买家微策略，会暴雷吗？ft. @chenmo 从一季度大举买入近 9 万枚 BTC，到三季度卖出 5,552 枚 BTC，微策略的飞轮正在发生什么变化？ 这期我们和陈默聊了聊： - STRC 的高息模式还能持续多久？ - 微策略什么时候会被迫卖币？ - 为什么比特币突然暴涨，MSTR 股东反而可能吃亏？ 时间轴 - 00:00:03 - 行情不够好时，微策略先保谁？从可转债到…",
-   "display_summary": "E88. 比特币最大的买家微策略，会暴雷吗？ft. @chenmo 从一季度大举买入近 9 万枚 BTC，到三季度卖出 5,552 枚 BTC，微策略的飞轮正在发生什么变化？ 这期我们和陈默聊了聊： - STRC 的高息模式还能持续多久？ - 微策略什么时候会被迫卖币？ - 为什么比特币突然暴涨，MSTR 股东反而可能吃亏？ 时间轴 - 00:00:03 - 行情不够好时，微策略先保谁？从可转债到…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 0,
-   "duration_ms": 3574602
-  },
-  {
    "id": "x-yangyi:2137358417597698332",
    "kind": "post",
    "channel": null,
@@ -22582,28 +22519,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 636
-  },
-  {
-   "id": "macrumors:https://www.macrumors.com/2026/12/27/apple-to-sell-airtag-cases-in-blind-boxes/",
-   "kind": "news",
-   "channel": "digital",
-   "source_id": "macrumors",
-   "source_name": "MacRumors",
-   "title": "苹果将以“盲盒”形式发售限量版 AirTag 保护套",
-   "summary": "苹果将于 1 月 2 日在日本开售限量版 AirTag 保护套，每个“盲盒”随机包含六种设计中的一种。为了这次年度新年促销，苹果与配件厂商 Native Union 合作推出了一款拉链保护套，外观采用了日本传统的达摩娃娃造型……",
-   "published_at": "2026-12-28T04:45:25+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://images.macrumors.com/article-new/2026/12/Apple-Japanese-New-Year-campaign-Daruma-AirTag-Case-family.jpg"
-   },
-   "display_title": "苹果将以“盲盒”形式发售限量版 AirTag 保护套",
-   "display_summary": "苹果将于 1 月 2 日在日本开售限量版 AirTag 保护套，每个“盲盒”随机包含六种设计中的一种。为了这次年度新年促销，苹果与配件厂商 Native Union 合作推出了一款拉链保护套，外观采用了日本传统的达摩娃娃造型……",
-   "translation_title": "苹果将以“盲盒”形式发售限量版 AirTag 保护套",
-   "translation_summary": "苹果将于 1 月 2 日在日本开售限量版 AirTag 保护套，每个“盲盒”随机包含六种设计中的一种。为了这次年度新年促销，苹果与配件厂商 Native Union 合作推出了一款拉链保护套，外观采用了日本传统的达摩娃娃造型……",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 786
   },
   {
    "id": "x-charliebilello:2137284475281105105",
@@ -51618,28 +51533,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 0
-  },
-  {
-   "id": "ieee-spectrum:https://spectrum.ieee.org/2026-ieee-future-tech-explorers",
-   "kind": "news",
-   "channel": "tech-ai",
-   "source_id": "ieee-spectrum",
-   "source_name": "IEEE Spectrum",
-   "title": "庆祝IEEE未来科技探索者挑战赛冠军",
-   "summary": "有什么吸引人的方式可以激励 IEEE 全球社区为青少年开发创新教育项目，激发他们对工程的兴趣并鼓舞他们解决现实世界的问题？举办一场挑战赛来征集他们的想法。这正是 IEEE 未来科技探索者挑战赛……的目标",
-   "published_at": "2026-12-17T03:00:01+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://spectrum.ieee.org/media-library/a-group-of-teenage-girls-working-together-on-an-educational-computer-game.jpg?id=68925127&width=980"
-   },
-   "display_title": "庆祝IEEE未来科技探索者挑战赛冠军",
-   "display_summary": "有什么吸引人的方式可以激励 IEEE 全球社区为青少年开发创新教育项目，激发他们对工程的兴趣并鼓舞他们解决现实世界的问题？举办一场挑战赛来征集他们的想法。这正是 IEEE 未来科技探索者挑战赛……的目标",
-   "translation_title": "庆祝IEEE未来科技探索者挑战赛冠军",
-   "translation_summary": "有什么吸引人的方式可以激励 IEEE 全球社区为青少年开发创新教育项目，激发他们对工程的兴趣并鼓舞他们解决现实世界的问题？举办一场挑战赛来征集他们的想法。这正是 IEEE 未来科技探索者挑战赛……的目标",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 2245
   },
   {
    "id": "youtube-UCn3npsPixgoi_xLdCg9J-LQ:FhYUgnuQvxA",
