@@ -1,6 +1,34 @@
 {
   "messages": [
     {
+      "category": "看展活动",
+      "day": "",
+      "id": "trial-f2160095921aa2316dbd",
+      "image": "",
+      "link": "https://www.douban.com/event/37477442/",
+      "section": "play",
+      "source": "douban-events",
+      "source_name": "豆瓣同城·北京本周",
+      "summary": "",
+      "text": "",
+      "time": "",
+      "title": "全感官行进式悬疑沉浸话剧《宋美龄耳环丢了》"
+    },
+    {
+      "category": "影视",
+      "day": "2026-12-30",
+      "id": "trial-5f97ed8b2a320dafc0e9",
+      "image": "https://www.whats-on-netflix.com/wp-content/uploads/2026/01/FALSARIO-Unit-00571R.jpg",
+      "link": "https://www.whats-on-netflix.com/what-to-watch/5-european-netflix-movies-from-2026-you-might-have-missed/",
+      "section": "play",
+      "source": "whats-on-netflix",
+      "source_name": "What's on Netflix",
+      "summary": "From Spanish workplace satire Go, Team! to Italian forgery thriller The Big Fake, these five European Netflix movies deserve more attention.",
+      "text": "From Spanish workplace satire Go, Team! to Italian forgery thriller The Big Fake, these five European Netflix movies deserve more attention.",
+      "time": "2026-12-30T13:24:41+00:00",
+      "title": "5 European Netflix Movies From 2026 You Might Have Missed"
+    },
+    {
       "category": "游戏",
       "day": "2026-12-30",
       "id": "trial-3c60390e69742817e6ac",

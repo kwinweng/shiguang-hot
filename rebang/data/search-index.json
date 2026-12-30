@@ -1,8 +1,8 @@
 {
  "schema": "rebang.search-index/1",
- "publication_id": "217f30b9cce7f0b63ea6b77bca1d7e0a92bf0044795d3472c84ab5afc845e5f6",
+ "publication_id": "df10dd0fa9aeb3ad86de7191da108bc7550b2e6b5f9cce7de59321daa52b18dc",
  "timezone": "Asia/Shanghai",
- "generated_at": "2026-12-30T21:26:40+08:00",
+ "generated_at": "2026-12-30T22:19:59+08:00",
  "entries": [
   {
    "id": "github-trending:yushui2022/Moltskin-Browser",
@@ -12,7 +12,7 @@
    "source_name": "GitHub Trending",
    "title": "yushui2022/Moltskin-Browser · 基于修改版 Chromium 构建的开源防关联指纹浏览器——为 AI 智能体（Claude、GPT/Codex、Antigravity 和 MCP）提供独立配置文件、代理与本地运行时支持。",
    "summary": "基于修改版 Chromium 构建的开源防关联指纹浏览器——为 AI 智能体（Claude、GPT/Codex、Antigravity 和 MCP）提供独立配置文件、代理与本地运行时支持。",
-   "published_at": "2026-12-30T21:23:23+08:00",
+   "published_at": "2026-12-30T22:17:00+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -32,7 +32,7 @@
    "source_name": "GitHub Trending",
    "title": "togg53192-cmd/jailbreaks · 我的全部越狱列表",
    "summary": "我的全部越狱列表",
-   "published_at": "2026-12-30T21:23:23+08:00",
+   "published_at": "2026-12-30T22:17:00+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -52,7 +52,7 @@
    "source_name": "GitHub Trending",
    "title": "thisnick/agent-wechat · 已暂停。更新请见：thisnick.me/updates",
    "summary": "已暂停。更新请见：thisnick.me/updates",
-   "published_at": "2026-12-30T21:23:23+08:00",
+   "published_at": "2026-12-30T22:17:00+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -65,6 +65,26 @@
    "word_count": 90
   },
   {
+   "id": "github-trending:physicsdolphin/nv-uefi-unlocker",
+   "kind": "news",
+   "channel": "tools",
+   "source_id": "github-trending",
+   "source_name": "GitHub Trending",
+   "title": "physicsdolphin/nv-uefi-unlocker · 适用于 Windows、Linux、黑苹果及所有支持 EFI 启动系统的 UEFI 预驱动 NVIDIA GPU 解锁工具（支持 SS+rebar+TPC 等，Rust 编写）：SEC2 清理程序 -> FWSEC/WPR2 -> 签名 Booter -> 通用任意 PLM 攻击 falcgen 载荷。已在大多数 RTX 20、30、40 及 GTX 16 系列显卡上验证。",
+   "summary": "适用于 Windows、Linux、黑苹果及所有支持 EFI 启动系统的 UEFI 预驱动 NVIDIA GPU 解锁工具（支持 SS+rebar+TPC 等，Rust 编写）：SEC2 清理程序 -> FWSEC/WPR2 -> 签名 Booter -> 通用任意 PLM 攻击 falcgen 载荷。已在大多数 RTX 20、30、40 及 GTX 16 系列显卡上验证。",
+   "published_at": "2026-12-30T22:17:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": null,
+   "display_title": "physicsdolphin/nv-uefi-unlocker · 适用于 Windows、Linux、黑苹果及所有支持 EFI 启动系统的 UEFI 预驱动 NVIDIA GPU 解锁工具（支持 SS+rebar+TPC 等，Rust 编写）：SEC2 清理程序 -> FWSEC/WPR2 -> 签名 Booter -> 通用任意 PLM 攻击 falcgen 载荷。已在大多数 RTX 20、30、40 及 GTX 16 系列显卡上验证。",
+   "display_summary": "适用于 Windows、Linux、黑苹果及所有支持 EFI 启动系统的 UEFI 预驱动 NVIDIA GPU 解锁工具（支持 SS+rebar+TPC 等，Rust 编写）：SEC2 清理程序 -> FWSEC/WPR2 -> 签名 Booter -> 通用任意 PLM 攻击 falcgen 载荷。已在大多数 RTX 20、30、40 及 GTX 16 系列显卡上验证。",
+   "translation_title": "physicsdolphin/nv-uefi-unlocker · 适用于 Windows、Linux、黑苹果及所有支持 EFI 启动系统的 UEFI 预驱动 NVIDIA GPU 解锁工具（支持 SS+rebar+TPC 等，Rust 编写）：SEC2 清理程序 -> FWSEC/WPR2 -> 签名 Booter -> 通用任意 PLM 攻击 falcgen 载荷。已在大多数 RTX 20、30、40 及 GTX 16 系列显卡上验证。",
+   "translation_summary": "适用于 Windows、Linux、黑苹果及所有支持 EFI 启动系统的 UEFI 预驱动 NVIDIA GPU 解锁工具（支持 SS+rebar+TPC 等，Rust 编写）：SEC2 清理程序 -> FWSEC/WPR2 -> 签名 Booter -> 通用任意 PLM 攻击 falcgen 载荷。已在大多数 RTX 20、30、40 及 GTX 16 系列显卡上验证。",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 368
+  },
+  {
    "id": "github-trending:pbakaus/impeccable",
    "kind": "news",
    "channel": "tools",
@@ -72,7 +92,7 @@
    "source_name": "GitHub Trending",
    "title": "pbakaus/impeccable · 专为你的编程智能体打造的设计词汇体系。用更精细、更大胆的方式引导，用批评与审计的视角审核，在产品上线前拦截 AI 垃圾内容。",
    "summary": "专为你的编程智能体打造的设计词汇体系。用更精细、更大胆的方式引导，用批评与审计的视角审核，在产品上线前拦截 AI 垃圾内容。",
-   "published_at": "2026-12-30T21:23:23+08:00",
+   "published_at": "2026-12-30T22:17:00+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -92,7 +112,7 @@
    "source_name": "GitHub Trending",
    "title": "opendatalab/MinerU · 将 PDF 和 Office 文档等复杂文件转换为适合大语言模型的 Markdown/JSON，助力你的智能体工作流。",
    "summary": "将 PDF 和 Office 文档等复杂文件转换为适合大语言模型的 Markdown/JSON，助力你的智能体工作流。",
-   "published_at": "2026-12-30T21:23:23+08:00",
+   "published_at": "2026-12-30T22:17:00+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -112,7 +132,7 @@
    "source_name": "GitHub Trending",
    "title": "obra/superpowers · 一个行之有效的智能体技能框架与软件开发方法论。",
    "summary": "一个行之有效的智能体技能框架与软件开发方法论。",
-   "published_at": "2026-12-30T21:23:23+08:00",
+   "published_at": "2026-12-30T22:17:00+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -132,7 +152,7 @@
    "source_name": "GitHub Trending",
    "title": "mattpocock/skills · 面向真正工程师的技能。直接来自我的 .agents 目录。",
    "summary": "面向真正工程师的技能。直接来自我的 .agents 目录。",
-   "published_at": "2026-12-30T21:23:23+08:00",
+   "published_at": "2026-12-30T22:17:00+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -152,7 +172,7 @@
    "source_name": "GitHub Trending",
    "title": "infiniflow/ragflow · RAGFlow 是一个面向智能体原生的数据库：它原本是一个检索增强生成（RAG）引擎，现已演进为上下文基础设施。",
    "summary": "RAGFlow 是一个面向智能体原生的数据库：它原本是一个检索增强生成（RAG）引擎，现已演进为上下文基础设施。",
-   "published_at": "2026-12-30T21:23:23+08:00",
+   "published_at": "2026-12-30T22:17:00+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -172,7 +192,7 @@
    "source_name": "GitHub Trending",
    "title": "firecrawl/firecrawl · Firecrawl 是让您的智能体更聪明的知识基础设施。它将您的智能体连接到网络，并连接到 Alexandria——我们收录其他一切内容的资料库。",
    "summary": "Firecrawl 是让您的智能体更聪明的知识基础设施。它将您的智能体连接到网络，并连接到 Alexandria——我们收录其他一切内容的资料库。",
-   "published_at": "2026-12-30T21:23:23+08:00",
+   "published_at": "2026-12-30T22:17:00+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -192,7 +212,7 @@
    "source_name": "GitHub Trending",
    "title": "cursor/plugins · Cursor 插件规范与官方插件",
    "summary": "Cursor 插件规范与官方插件",
-   "published_at": "2026-12-30T21:23:23+08:00",
+   "published_at": "2026-12-30T22:17:00+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -212,7 +232,7 @@
    "source_name": "GitHub Trending",
    "title": "coreyhaines31/marketingskills · 适用于 Claude Code 和 AI 智能体的营销技能：涵盖转化率优化（CRO）、文案撰写、搜索引擎优化（SEO）、数据分析以及增长工程。",
    "summary": "适用于 Claude Code 和 AI 智能体的营销技能：涵盖转化率优化（CRO）、文案撰写、搜索引擎优化（SEO）、数据分析以及增长工程。",
-   "published_at": "2026-12-30T21:23:23+08:00",
+   "published_at": "2026-12-30T22:17:00+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -232,7 +252,7 @@
    "source_name": "GitHub Trending",
    "title": "OpenBMB/VoxCPM · VoxCPM2：无需分词器的文本转语音模型，支持多语言语音生成、创意声音设计与高保真克隆",
    "summary": "VoxCPM2：无需分词器的文本转语音模型，支持多语言语音生成、创意声音设计与高保真克隆",
-   "published_at": "2026-12-30T21:23:23+08:00",
+   "published_at": "2026-12-30T22:17:00+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -252,7 +272,7 @@
    "source_name": "GitHub Trending",
    "title": "NousResearch/hermes-agent · 与你共同成长的智能体",
    "summary": "与你共同成长的智能体",
-   "published_at": "2026-12-30T21:23:23+08:00",
+   "published_at": "2026-12-30T22:17:00+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -272,7 +292,7 @@
    "source_name": "GitHub Trending",
    "title": "BitterSecurity/Decepticon · 红队自主黑客代理",
    "summary": "红队自主黑客代理",
-   "published_at": "2026-12-30T21:23:23+08:00",
+   "published_at": "2026-12-30T22:17:00+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -292,7 +312,7 @@
    "source_name": "GitHub Trending",
    "title": "0x0funky/agent-sprite-forge · 能将一条指令转化为 2D 游戏素材的智能体技能：角色、招式、地图，如今甚至能直接生成可在浏览器中游玩的完整游戏。",
    "summary": "能将一条指令转化为 2D 游戏素材的智能体技能：角色、招式、地图，如今甚至能直接生成可在浏览器中游玩的完整游戏。",
-   "published_at": "2026-12-30T21:23:23+08:00",
+   "published_at": "2026-12-30T22:17:00+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -303,6 +323,174 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 153
+  },
+  {
+   "id": "xhqcankao:34051",
+   "kind": "post",
+   "channel": null,
+   "source_id": "xhqcankao",
+   "source_name": "风向旗参考快讯",
+   "title": "中国新规：外卖平台不得强制商家骑手承担补贴成本",
+   "summary": "为规范外卖平台补贴行为，中国市场监管总局发布《外卖平台补贴行为规范十条》。其中包括：外卖平台开展补贴活动应当坚持公平、合理、无歧视原则。不得通过长期、大额补贴排除、限制市场竞争，扰乱市场竞争秩序。平台投入资金开展补贴活动应当利用经营收入、自有资金等合法合规资金。外卖平台不得利用平台规则、流量、算法、技术等，通过惩罚性、激励性等措施，强制或者变相强制平台内经营者参加平台开展的补贴活动，要求或者变相要求平台内经营者、外卖骑手承担补贴成本。外卖平台开展补贴活动不得导致平台内经营者以低于成本的价格销售商品，扰乱正常价格秩序等。 —— 证券时报",
+   "published_at": "2026-12-30T22:05:24+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "中国新规：外卖平台不得强制商家骑手承担补贴成本",
+   "display_summary": "为规范外卖平台补贴行为，中国市场监管总局发布《外卖平台补贴行为规范十条》。其中包括：外卖平台开展补贴活动应当坚持公平、合理、无歧视原则。不得通过长期、大额补贴排除、限制市场竞争，扰乱市场竞争秩序。平台投入资金开展补贴活动应当利用经营收入、自有资金等合法合规资金。外卖平台不得利用平台规则、流量、算法、技术等，通过惩罚性、激励性等措施，强制或者变相强制平台内经营者参加平台开展的补贴活动，要求或者变相要求平台内经营者、外卖骑手承担补贴成本。外卖平台开展补贴活动不得导致平台内经营者以低于成本的价格销售商品，扰乱正常价格秩序等。 —— 证券时报",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 291
+  },
+  {
+   "id": "wallstreetcn:https://wallstreetcn.com/articles/3789246",
+   "kind": "news",
+   "channel": "finance",
+   "source_id": "wallstreetcn",
+   "source_name": "华尔街见闻",
+   "title": "刚删掉“秘密扫描器”又被扒出俩！Claude桌面端再曝隐藏追踪工具，其中一个可远程触发",
+   "summary": "Anthropic在移除Claude桌面端隐藏设备扫描器Umber Finch数日后，用户又发现两款用于识别用户电脑的工具。 其中一款可由Anthropic远程开启，在用户发现Claude下载其代码后于周二晚间迅速消失；另一款由外部欺诈检测公司Sift提供，目前仍在应用中，并被发现在用户未登录时也会于后台运行。 据科技网站Sulat测试，Sift脚本在Claude之外的空白页面上运行时，试图发送77个字段。X用户@gocacheme称，其在Mac上发现实际发出的请求：12月28日，即Anthropic关闭Umber Finch一天后，Claude向提供Sift脚本的地址发送了77项数据，类似请…",
+   "published_at": "2026-12-30T21:46:33+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://wpimg-wscn.awtmt.com/b5f964b8-3e81-4810-8d43-f059c0fb1798.png"
+   },
+   "display_title": "刚删掉“秘密扫描器”又被扒出俩！Claude桌面端再曝隐藏追踪工具，其中一个可远程触发",
+   "display_summary": "Anthropic在移除Claude桌面端隐藏设备扫描器Umber Finch数日后，用户又发现两款用于识别用户电脑的工具。 其中一款可由Anthropic远程开启，在用户发现Claude下载其代码后于周二晚间迅速消失；另一款由外部欺诈检测公司Sift提供，目前仍在应用中，并被发现在用户未登录时也会于后台运行。 据科技网站Sulat测试，Sift脚本在Claude之外的空白页面上运行时，试图发送77个字段。X用户@gocacheme称，其在Mac上发现实际发出的请求：12月28日，即Anthropic关闭Umber Finch一天后，Claude向提供Sift脚本的地址发送了77项数据，类似请…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 1673
+  },
+  {
+   "id": "wallstreetcn:https://wallstreetcn.com/articles/3789247",
+   "kind": "news",
+   "channel": "finance",
+   "source_id": "wallstreetcn",
+   "source_name": "华尔街见闻",
+   "title": "福特中国设两新职破局本土转型",
+   "summary": "作者 | 周智宇 距离2027年还有两天，福特中国先把本土的牌桌重新排了一遍。 2026年12月30日，福特汽车（中国）有限公司宣布新一轮高层任命，2027年1月1日起生效。这轮调整一口气新设了“福特中国总裁”和“福特中国首席营销官”两个岗位，同时敲定了江铃汽车与长安福特两家合资公司的管理层衔接。 最核心的变化，是把“福特中国总裁”单独拆了出来。 2023年3月，吴胜波全面接掌福特中国，通过聚焦核心产品、轻资产经营和依托本土供应链发力整车出口，推动业务快速回暖。2024年，福特中国实现7年来首次全年盈利。据福特副董事长John Lawler披露，计入向东南亚和南美市场的出口业务后，2024年福…",
+   "published_at": "2026-12-30T21:42:53+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "福特中国设两新职破局本土转型",
+   "display_summary": "作者 | 周智宇 距离2027年还有两天，福特中国先把本土的牌桌重新排了一遍。 2026年12月30日，福特汽车（中国）有限公司宣布新一轮高层任命，2027年1月1日起生效。这轮调整一口气新设了“福特中国总裁”和“福特中国首席营销官”两个岗位，同时敲定了江铃汽车与长安福特两家合资公司的管理层衔接。 最核心的变化，是把“福特中国总裁”单独拆了出来。 2023年3月，吴胜波全面接掌福特中国，通过聚焦核心产品、轻资产经营和依托本土供应链发力整车出口，推动业务快速回暖。2024年，福特中国实现7年来首次全年盈利。据福特副董事长John Lawler披露，计入向东南亚和南美市场的出口业务后，2024年福…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 1665
+  },
+  {
+   "id": "xhqcankao:34050",
+   "kind": "post",
+   "channel": null,
+   "source_id": "xhqcankao",
+   "source_name": "风向旗参考快讯",
+   "title": "电影《沙丘3》将如期在中国内地公映",
+   "summary": "《沙丘3》确定按原计划于12月31日在中国内地公映。官方通知证实了这一消息，结束了近两周以来的不确定状态。此前，该片因服装设计师杰奎琳·韦斯特将主演提莫西·查拉梅的戏服与达赖喇嘛联系起来的言论引发争议，导致影片在北京的首映礼及预映活动被取消。 —— Variety",
+   "published_at": "2026-12-30T21:38:52+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "电影《沙丘3》将如期在中国内地公映",
+   "display_summary": "《沙丘3》确定按原计划于12月31日在中国内地公映。官方通知证实了这一消息，结束了近两周以来的不确定状态。此前，该片因服装设计师杰奎琳·韦斯特将主演提莫西·查拉梅的戏服与达赖喇嘛联系起来的言论引发争议，导致影片在北京的首映礼及预映活动被取消。 —— Variety",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 147
+  },
+  {
+   "id": "zaihuapd:46109",
+   "kind": "post",
+   "channel": null,
+   "source_id": "zaihuapd",
+   "source_name": "在花科技圈",
+   "title": "汽车 L2 辅助驾驶首个强制性国标 2027 年 1 月 1 日起实施，分为三类",
+   "summary": "市场监管总局 12 月 30 日宣布，《智能网联汽车 组合驾驶辅助系统安全要求》（GB 47955—2026）强制性国家标准自 2027 年 1 月 1 日起实施。这是我国 L2 级组合驾驶辅助的首个强制性国标，按功能分为基础单车道、基础多车道、领航驾驶辅助三类。 标准还对驾驶员状态检测、人机交互作出明确规定，厘清驾驶员与系统的责任边界；试验场景纳入施工区域识别与响应、环岛通行等国内典型道路场景，并规定数据记录要求。 中国证券 🌸 科技圈· 茶馆 · 投稿",
+   "published_at": "2026-12-30T21:38:44+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "汽车 L2 辅助驾驶首个强制性国标 2027 年 1 月 1 日起实施，分为三类",
+   "display_summary": "市场监管总局 12 月 30 日宣布，《智能网联汽车 组合驾驶辅助系统安全要求》（GB 47955—2026）强制性国家标准自 2027 年 1 月 1 日起实施。这是我国 L2 级组合驾驶辅助的首个强制性国标，按功能分为基础单车道、基础多车道、领航驾驶辅助三类。 标准还对驾驶员状态检测、人机交互作出明确规定，厘清驾驶员与系统的责任边界；试验场景纳入施工区域识别与响应、环岛通行等国内典型道路场景，并规定数据记录要求。 中国证券 🌸 科技圈· 茶馆 · 投稿",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 241
+  },
+  {
+   "id": "wallstreetcn:https://wallstreetcn.com/articles/3789244",
+   "kind": "news",
+   "channel": "finance",
+   "source_id": "wallstreetcn",
+   "source_name": "华尔街见闻",
+   "title": "量子加密技术再获验证！Quantum X Labs完成第二次硬件实验，盘前涨超5%",
+   "summary": "Quantum X Labs的Qatacomb量子加密技术已在Rigetti Computing的108量子比特处理器上完成端到端硬件实验， 这是该方案首次在IBM以外的商用超导量子硬件上运 行，公司同时提交了相关美国专利申请。 消息公布后，公司股价盘前一度涨超5%。 据GlobeNewswire和路透报道 ，实验通过亚马逊云科技（AWS）的量子计算服务Amazon Braket接入Rigetti的Cepheus-1-108Q超导量子处理器，加密与解密操作均在量子处理器本身上执行。 公司称，在设备固有噪声下，授权接收方在每一组受测量子比特对上均以高于随机水平的程度恢复了加密信息，但并非无误。…",
+   "published_at": "2026-12-30T21:16:16+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://wpimg-wscn.awtmt.com/8a3e6e5d-5508-4865-a7d5-06be85217117.png"
+   },
+   "display_title": "量子加密技术再获验证！Quantum X Labs完成第二次硬件实验，盘前涨超5%",
+   "display_summary": "Quantum X Labs的Qatacomb量子加密技术已在Rigetti Computing的108量子比特处理器上完成端到端硬件实验， 这是该方案首次在IBM以外的商用超导量子硬件上运 行，公司同时提交了相关美国专利申请。 消息公布后，公司股价盘前一度涨超5%。 据GlobeNewswire和路透报道 ，实验通过亚马逊云科技（AWS）的量子计算服务Amazon Braket接入Rigetti的Cepheus-1-108Q超导量子处理器，加密与解密操作均在量子处理器本身上执行。 公司称，在设备固有噪声下，授权接收方在每一组受测量子比特对上均以高于随机水平的程度恢复了加密信息，但并非无误。…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 1866
+  },
+  {
+   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cm4gg0113lwwo#0",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "新年停火前夕，俄罗斯与乌克兰展开致命打击",
+   "summary": "袭击发生之际，莫斯科与基辅正准备进行一场大规模战俘交换。",
+   "published_at": "2026-12-30T21:14:06+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/976/cpsprodpb/6a5e/live/7e0d7a90-043f-11f2-867a-3f6d23f2a099.jpg"
+   },
+   "display_title": "新年停火前夕，俄罗斯与乌克兰展开致命打击",
+   "display_summary": "袭击发生之际，莫斯科与基辅正准备进行一场大规模战俘交换。",
+   "translation_title": "新年停火前夕，俄罗斯与乌克兰展开致命打击",
+   "translation_summary": "袭击发生之际，莫斯科与基辅正准备进行一场大规模战俘交换。",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 878
+  },
+  {
+   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cme33450xl04o#1",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "朱迪·丹奇向“非凡的”收养权倡导者菲洛米娜·李致敬",
+   "summary": "她寻找被迫送养儿子的经历，启发了获得奥斯卡提名的电影《菲洛梅娜》，并推动了现实世界中的改变。",
+   "published_at": "2026-12-30T21:03:45+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/976/cpsprodpb/1592/live/30b478e0-03e3-11f2-980a-3786c72e5a8a.jpg"
+   },
+   "display_title": "朱迪·丹奇向“非凡的”收养权倡导者菲洛米娜·李致敬",
+   "display_summary": "她寻找被迫送养儿子的经历，启发了获得奥斯卡提名的电影《菲洛梅娜》，并推动了现实世界中的改变。",
+   "translation_title": "朱迪·丹奇向“非凡的”收养权倡导者菲洛米娜·李致敬",
+   "translation_summary": "她寻找被迫送养儿子的经历，启发了获得奥斯卡提名的电影《菲洛梅娜》，并推动了现实世界中的改变。",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 1073
   },
   {
    "id": "tnews365:35923",
@@ -331,7 +519,7 @@
    "source_id": "dw-zh",
    "source_name": "德国之声中文",
    "title": "促成古巴民主转型，但不追求“统领权”？",
-   "summary": "美国国务卿卢比奥强调，古巴人民有权选择自己的领导人和国家走向；美国并不想要统领和支配权。媒体报道，美国寻求在古巴找到一位新的当权者——既有能力领导该国，又可以与美国合作，但无果。",
+   "summary": "美国国务卿卢比奥强调，古巴人民有权选择自己的领导人和国家走向；美国并不想要统领和支配权。媒体报道，美国寻求在古巴找到一位新的当权者——既有能力领导该国、又可以与美国合作，但无果。",
    "published_at": "2026-12-30T20:56:00+08:00",
    "lang": "zh",
    "translated": false,
@@ -339,7 +527,7 @@
     "url": "https://static.dw.com/image/80307787_605.jpg"
    },
    "display_title": "促成古巴民主转型，但不追求“统领权”？",
-   "display_summary": "美国国务卿卢比奥强调，古巴人民有权选择自己的领导人和国家走向；美国并不想要统领和支配权。媒体报道，美国寻求在古巴找到一位新的当权者——既有能力领导该国，又可以与美国合作，但无果。",
+   "display_summary": "美国国务卿卢比奥强调，古巴人民有权选择自己的领导人和国家走向；美国并不想要统领和支配权。媒体报道，美国寻求在古巴找到一位新的当权者——既有能力领导该国、又可以与美国合作，但无果。",
    "translation_title": "",
    "translation_summary": "",
    "original_title": "",
@@ -387,6 +575,26 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 4325
+  },
+  {
+   "id": "blog-simonw:https://simonwillison.net/2026/Dec/30/helen-toner/",
+   "kind": "post",
+   "channel": null,
+   "source_id": "blog-simonw",
+   "source_name": "Simon Willison",
+   "title": "引用 Helen Toner 的话",
+   "summary": "如果 Google 的模型权重没有被盗，他们应该立即明确澄清。目前的公告听起来倒像是权重确实被盗了，这将会是第一……",
+   "published_at": "2026-12-30T20:44:22+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": null,
+   "display_title": "引用 Helen Toner 的话",
+   "display_summary": "如果 Google 的模型权重没有被盗，他们应该立即明确澄清。目前的公告听起来倒像是权重确实被盗了，这将会是第一……",
+   "translation_title": "引用 Helen Toner 的话",
+   "translation_summary": "如果 Google 的模型权重没有被盗，他们应该立即明确澄清。目前的公告听起来倒像是权重确实被盗了，这将会是第一……",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 70
   },
   {
    "id": "x-gkxspace:2138253433518125553",
@@ -749,6 +957,28 @@
    "word_count": 1154
   },
   {
+   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cm0rrzk28w1ko#1",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "尼日利亚歌手 Seyi Vibez 缺席演唱会引发致命骚乱，遭警方通缉",
+   "summary": "节日期间，尼日利亚发生了数起与人群拥挤相关的致命事故。",
+   "published_at": "2026-12-30T19:56:25+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/624/cpsprodpb/da79/live/aab24870-0442-11f2-b2f2-99ab563de293.jpg"
+   },
+   "display_title": "尼日利亚歌手 Seyi Vibez 缺席演唱会引发致命骚乱，遭警方通缉",
+   "display_summary": "节日期间，尼日利亚发生了数起与人群拥挤相关的致命事故。",
+   "translation_title": "尼日利亚歌手 Seyi Vibez 缺席演唱会引发致命骚乱，遭警方通缉",
+   "translation_summary": "节日期间，尼日利亚发生了数起与人群拥挤相关的致命事故。",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 920
+  },
+  {
    "id": "wallstreetcn:https://wallstreetcn.com/articles/3789214",
    "kind": "news",
    "channel": "finance",
@@ -769,6 +999,50 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 6665
+  },
+  {
+   "id": "x-emollick:2138242676352798945",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-emollick",
+   "source_name": "Ethan Mollick",
+   "title": "",
+   "summary": "在我所在的宾夕法尼亚大学校园里，单单一个街区就能印证同样的变迁：1882年的胡桃街上还跑着马车，64年后，ENIAC 计算机就在那里接受编程了。 我们的世界很可能会经历同样剧烈的变化，而且用时或许更短。",
+   "published_at": "2026-12-30T19:55:55+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://pbs.twimg.com/media/HayQVeMWoAA74m1.jpg"
+   },
+   "display_title": "在我所在的宾夕法尼亚大学校园里，单单一个街区就能印证同样的变迁：1882年的胡桃街上还跑着马车，64年后，ENIAC 计算机就在那里接受编程了。 我们的世界很可能会经历同样剧烈的变化，而且用时或许更短。",
+   "display_summary": "在我所在的宾夕法尼亚大学校园里，单单一个街区就能印证同样的变迁：1882年的胡桃街上还跑着马车，64年后，ENIAC 计算机就在那里接受编程了。 我们的世界很可能会经历同样剧烈的变化，而且用时或许更短。",
+   "translation_title": "",
+   "translation_summary": "在我所在的宾夕法尼亚大学校园里，单单一个街区就能印证同样的变迁：1882年的胡桃街上还跑着马车，64年后，ENIAC 计算机就在那里接受编程了。 我们的世界很可能会经历同样剧烈的变化，而且用时或许更短。",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 99
+  },
+  {
+   "id": "x-emollick:2138241201019277808",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-emollick",
+   "source_name": "Ethan Mollick",
+   "title": "",
+   "summary": "当今生活在美国或欧洲的人，几乎无人亲历过全球社会技术体系的重大变革。那些出生在马车时代、电灯出现之前的人，曾一路见证了原子弹的诞生和人类登月。 毫无疑问，我们如今正在经历一场这样的变革。",
+   "published_at": "2026-12-30T19:50:03+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://pbs.twimg.com/media/HayO_gfWAAApEJZ.jpg"
+   },
+   "display_title": "当今生活在美国或欧洲的人，几乎无人亲历过全球社会技术体系的重大变革。那些出生在马车时代、电灯出现之前的人，曾一路见证了原子弹的诞生和人类登月。 毫无疑问，我们如今正在经历一场这样的变革。",
+   "display_summary": "当今生活在美国或欧洲的人，几乎无人亲历过全球社会技术体系的重大变革。那些出生在马车时代、电灯出现之前的人，曾一路见证了原子弹的诞生和人类登月。 毫无疑问，我们如今正在经历一场这样的变革。",
+   "translation_title": "",
+   "translation_summary": "当今生活在美国或欧洲的人，几乎无人亲历过全球社会技术体系的重大变革。那些出生在马车时代、电灯出现之前的人，曾一路见证了原子弹的诞生和人类登月。 毫无疑问，我们如今正在经历一场这样的变革。",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 92
   },
   {
    "id": "wallstreetcn:https://wallstreetcn.com/articles/3789235",
@@ -995,6 +1269,28 @@
    "word_count": 108
   },
   {
+   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cxvggedm53j8o#1",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "德国一建筑倒塌致8人遇难，一名住户正在接受调查",
+   "summary": "遇难者中包括一名七岁女孩。警方表示，他们正在调查一段似乎显示事发前楼内有亮光的视频画面。",
+   "published_at": "2026-12-30T19:30:30+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/976/cpsprodpb/a385/live/abb62910-0430-11f2-867a-3f6d23f2a099.jpg"
+   },
+   "display_title": "德国一建筑倒塌致8人遇难，一名住户正在接受调查",
+   "display_summary": "遇难者中包括一名七岁女孩。警方表示，他们正在调查一段似乎显示事发前楼内有亮光的视频画面。",
+   "translation_title": "德国一建筑倒塌致8人遇难，一名住户正在接受调查",
+   "translation_summary": "遇难者中包括一名七岁女孩。警方表示，他们正在调查一段似乎显示事发前楼内有亮光的视频画面。",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 584
+  },
+  {
    "id": "x-xiaohu:2138235729658757133",
    "kind": "post",
    "channel": null,
@@ -1036,6 +1332,28 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 217
+  },
+  {
+   "id": "macrumors:https://www.macrumors.com/2026/12/30/titanium-iphone-20-pro-could-be-slightly-smaller/",
+   "kind": "news",
+   "channel": "digital",
+   "source_id": "macrumors",
+   "source_name": "MacRumors",
+   "title": "钛金属版 iPhone 20 Pro 尺寸可能比 iPhone 18 Pro“略小一些”",
+   "summary": "据爆料博主“定焦数码”称，苹果传闻中的钛金属版 iPhone 20 Pro 手感“无敌”，且尺寸可能会略小一些。在微博发布的一条新帖文中，定焦数码在对比这款钛金属“特别版”时使用了“略小一些”的表述……",
+   "published_at": "2026-12-30T19:24:19+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://images.macrumors.com/article-new/2026/11/Titanium-iPhone-15-Pro.jpg"
+   },
+   "display_title": "钛金属版 iPhone 20 Pro 尺寸可能比 iPhone 18 Pro“略小一些”",
+   "display_summary": "据爆料博主“定焦数码”称，苹果传闻中的钛金属版 iPhone 20 Pro 手感“无敌”，且尺寸可能会略小一些。在微博发布的一条新帖文中，定焦数码在对比这款钛金属“特别版”时使用了“略小一些”的表述……",
+   "translation_title": "钛金属版 iPhone 20 Pro 尺寸可能比 iPhone 18 Pro“略小一些”",
+   "translation_summary": "据爆料博主“定焦数码”称，苹果传闻中的钛金属版 iPhone 20 Pro 手感“无敌”，且尺寸可能会略小一些。在微博发布的一条新帖文中，定焦数码在对比这款钛金属“特别版”时使用了“略小一些”的表述……",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 1048
   },
   {
    "id": "wallstreetcn:https://wallstreetcn.com/articles/3789230",
@@ -1428,6 +1746,28 @@
    "word_count": 26
   },
   {
+   "id": "npr-world:https://www.npr.org/2026/12/30/g-s1-161498/five-moments-that-defined-the-u-s-cuba-relationship",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "npr-world",
+   "source_name": "NPR World",
+   "title": "定义美古关系的五个关键时刻",
+   "summary": "历史学家表示，特朗普在哈瓦那发动的袭击让美古关系“重回 60 年代初”的军事冲突时代",
+   "published_at": "2026-12-30T18:45:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://npr-production-npr.s3.us-east-1.amazonaws.com/brightspot/10/d5/5c491cb8446bbb2d22f90ee35d89/ap26363628382532.jpg"
+   },
+   "display_title": "定义美古关系的五个关键时刻",
+   "display_summary": "历史学家表示，特朗普在哈瓦那发动的袭击让美古关系“重回 60 年代初”的军事冲突时代",
+   "translation_title": "定义美古关系的五个关键时刻",
+   "translation_summary": "历史学家表示，特朗普在哈瓦那发动的袭击让美古关系“重回 60 年代初”的军事冲突时代",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 3831
+  },
+  {
    "id": "x-AlchainHust:2138224423027266021",
    "kind": "post",
    "channel": null,
@@ -1768,6 +2108,30 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 847
+  },
+  {
+   "id": "weibo-1778375693:Rymlf7l7x",
+   "kind": "post",
+   "channel": null,
+   "source_id": "weibo-1778375693",
+   "source_name": "肥威",
+   "title": "",
+   "summary": "吃了一下吴宜泽和孙怡的瓜，这很难评[流鼻血]",
+   "published_at": "2026-12-30T18:21:58+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "media/weibo/572e5d26677b3c9b.webp",
+    "width": 1182,
+    "height": 1940
+   },
+   "display_title": "吃了一下吴宜泽和孙怡的瓜，这很难评[流鼻血]",
+   "display_summary": "吃了一下吴宜泽和孙怡的瓜，这很难评[流鼻血]",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 22
   },
   {
    "id": "x-waylybaye:2138218856946815352",
@@ -2281,6 +2645,30 @@
    "word_count": 15
   },
   {
+   "id": "weibo-1778375693:RylY7mt5L",
+   "kind": "post",
+   "channel": null,
+   "source_id": "weibo-1778375693",
+   "source_name": "肥威",
+   "title": "",
+   "summary": "肯德基越来越抽象了，韩式鱿鱼堡和香菜面🥲",
+   "published_at": "2026-12-30T17:25:00+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "media/weibo/7cec32e6eef31aea.webp",
+    "width": 1007,
+    "height": 1722
+   },
+   "display_title": "肯德基越来越抽象了，韩式鱿鱼堡和香菜面🥲",
+   "display_summary": "肯德基越来越抽象了，韩式鱿鱼堡和香菜面🥲",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 20
+  },
+  {
    "id": "bbc-zh:https://www.bbc.com/zhongwen/articles/c6y883zynr5lo/trad#0",
    "kind": "news",
    "channel": "current",
@@ -2498,6 +2886,30 @@
    "word_count": 178
   },
   {
+   "id": "weibo-1778375693:RylPy77aZ",
+   "kind": "post",
+   "channel": null,
+   "source_id": "weibo-1778375693",
+   "source_name": "肥威",
+   "title": "",
+   "summary": "这个月小米汽车宣传YU7 GT的力度很大啊[卡皮巴拉]过两天官方标价要涨2万了",
+   "published_at": "2026-12-30T17:03:52+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "media/weibo/50ced96f218cb631.webp",
+    "width": 671,
+    "height": 890
+   },
+   "display_title": "这个月小米汽车宣传YU7 GT的力度很大啊[卡皮巴拉]过两天官方标价要涨2万了",
+   "display_summary": "这个月小米汽车宣传YU7 GT的力度很大啊[卡皮巴拉]过两天官方标价要涨2万了",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 38
+  },
+  {
    "id": "x-dotey:2138198980123119719",
    "kind": "post",
    "channel": null,
@@ -2666,6 +3078,28 @@
    "word_count": 3707
   },
   {
+   "id": "kimi-blog:https://www.kimi.com/en/blog/kimi-dev",
+   "kind": "news",
+   "channel": "tools",
+   "source_id": "kimi-blog",
+   "source_name": "Kimi Blog",
+   "title": "Kimi-Dev · 隆重推出 Kimi-Dev：用于解决代码 Issue 的强大开源编程大模型",
+   "summary": "",
+   "published_at": "2026-12-30T16:50:17+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://kimi-img.kimi.ai/pub/slides/kimi-fs/weaver/assets/44f7eef27327cf7c9823085884664819.png?x-tos-process=image%2Fresize%2Cm_lfit%2Cw_3840%2Fquality%2Cq_75%2Fformat%2Cwebp"
+   },
+   "display_title": "Kimi-Dev · 隆重推出 Kimi-Dev：用于解决代码 Issue 的强大开源编程大模型",
+   "display_summary": "",
+   "translation_title": "Kimi-Dev · 隆重推出 Kimi-Dev：用于解决代码 Issue 的强大开源编程大模型",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 1709
+  },
+  {
    "id": "x-tspy:2138195887356858459",
    "kind": "post",
    "channel": null,
@@ -2748,6 +3182,26 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 472
+  },
+  {
+   "id": "weibo-1778375693:RylFWqtZt",
+   "kind": "post",
+   "channel": null,
+   "source_id": "weibo-1778375693",
+   "source_name": "肥威",
+   "title": "",
+   "summary": "“第五代骁龙8领先版”？[流鼻血]",
+   "published_at": "2026-12-30T16:40:13+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "“第五代骁龙8领先版”？[流鼻血]",
+   "display_summary": "“第五代骁龙8领先版”？[流鼻血]",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 17
   },
   {
    "id": "wallstreetcn:https://wallstreetcn.com/articles/3789220",
@@ -2989,6 +3443,30 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 22
+  },
+  {
+   "id": "weibo-1778375693:RylzMiWuA",
+   "kind": "post",
+   "channel": null,
+   "source_id": "weibo-1778375693",
+   "source_name": "肥威",
+   "title": "",
+   "summary": "蓝厂这边的新品真是一台接着一台啊，今天iQOO官博已经发了 #iQOO16R# 预约的海报，这台定位“中屏影像性能旗舰”，配置上和各家旗舰标准版打的有来有回，现在预约还能享1元福袋抢至高2856元购机惊喜好礼，至高可享以旧换新补贴1200元。 官方并没有透露太多它配置方面的信息，但从目前爆料信息已知，它用的是一块 6.59 英寸、185Hz 的大R角屏，机身尺寸上可以参考vivo X500。摄像头…",
+   "published_at": "2026-12-30T16:25:02+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "media/weibo/be04eb90b0323873.webp",
+    "width": 962,
+    "height": 1481
+   },
+   "display_title": "蓝厂这边的新品真是一台接着一台啊，今天iQOO官博已经发了 #iQOO16R# 预约的海报，这台定位“中屏影像性能旗舰”，配置上和各家旗舰标准版打的有来有回，现在预约还能享1元福袋抢至高2856元购机惊喜好礼，至高可享以旧换新补贴1200元。 官方并没有透露太多它配置方面的信息，但从目前爆料信息已知，它用的是一块 6.59 英寸、185Hz 的大R角屏，机身尺寸上可以参考vivo X500。摄像头…",
+   "display_summary": "蓝厂这边的新品真是一台接着一台啊，今天iQOO官博已经发了 #iQOO16R# 预约的海报，这台定位“中屏影像性能旗舰”，配置上和各家旗舰标准版打的有来有回，现在预约还能享1元福袋抢至高2856元购机惊喜好礼，至高可享以旧换新补贴1200元。 官方并没有透露太多它配置方面的信息，但从目前爆料信息已知，它用的是一块 6.59 英寸、185Hz 的大R角屏，机身尺寸上可以参考vivo X500。摄像头…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 320
   },
   {
    "id": "x-levelsio:2138189447967678534",
@@ -3396,6 +3874,28 @@
    "word_count": 57
   },
   {
+   "id": "cna-world:https://www.channelnewsasia.com/world/ukraine-russia-war-exchange-strikes-new-year-truce-6742761",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "cna-world",
+   "source_name": "CNA International",
+   "title": "新年停火前数小时，俄罗斯与乌克兰相互发动致命袭击",
+   "summary": "最新一轮致命袭击发生在由美国斡旋的48小时新年停火协议生效数小时前，而距离永久终结战争仍鲜有进展。",
+   "published_at": "2026-12-30T15:56:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://dam.mediacorp.sg/image/upload/s--yV43OHCg--/fl_relative,g_south_east,l_mediacorp:cna:watermark:2024-04:reuters_1,w_0.1/f_auto,q_auto/c_fill,g_auto,h_468,w_830/v1/one-cms/core/2026-12-30T100204Z_1_LYNXMPEMBT0JA_RTROPTP_3_UKRAINE-CRISIS-ATTACK-KYIV.JPG?itok=nqmi6uJZ"
+   },
+   "display_title": "新年停火前数小时，俄罗斯与乌克兰相互发动致命袭击",
+   "display_summary": "最新一轮致命袭击发生在由美国斡旋的48小时新年停火协议生效数小时前，而距离永久终结战争仍鲜有进展。",
+   "translation_title": "新年停火前数小时，俄罗斯与乌克兰相互发动致命袭击",
+   "translation_summary": "最新一轮致命袭击发生在由美国斡旋的48小时新年停火协议生效数小时前，而距离永久终结战争仍鲜有进展。",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 1554
+  },
+  {
    "id": "x-tspy:2138182092232273967",
    "kind": "post",
    "channel": null,
@@ -3441,6 +3941,30 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 436
+  },
+  {
+   "id": "weibo-1778375693:RylkafVOc",
+   "kind": "post",
+   "channel": null,
+   "source_id": "weibo-1778375693",
+   "source_name": "肥威",
+   "title": "",
+   "summary": "moto razr X游戏显示比例和大小可以感受一下，分别是和Find X10 Pro Max、iPhone Duo做对比",
+   "published_at": "2026-12-30T15:46:34+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "media/weibo/5c140536ecdf50ad.webp",
+    "width": 1280,
+    "height": 1707
+   },
+   "display_title": "moto razr X游戏显示比例和大小可以感受一下，分别是和Find X10 Pro Max、iPhone Duo做对比",
+   "display_summary": "moto razr X游戏显示比例和大小可以感受一下，分别是和Find X10 Pro Max、iPhone Duo做对比",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 55
   },
   {
    "id": "cna-world:https://www.channelnewsasia.com/business/meta-ai-chief-apologises-using-dehumanising-slur-humans-stupid-6742726",
@@ -5158,6 +5682,30 @@
    "word_count": 94
   },
   {
+   "id": "weibo-1778375693:Ryk8E0qn8",
+   "kind": "post",
+   "channel": null,
+   "source_id": "weibo-1778375693",
+   "source_name": "肥威",
+   "title": "",
+   "summary": "聊聊最近有哪些实锤（官宣/实测）用了长鑫LPDDR5X的手机： 官宣首发长鑫10667Mbps的努比亚NaviX Ultra 同样是用了长鑫10667Mbps的OPPO Find X10 Pro Max，从时间线来看，这是第二台高频版？ 接下来是俩9600Mbps的： 一加Turbo 7 Pro moto razr X 以上仅代表“有用到”长鑫LPDDR5X不代表“所有批次/个体都用到”。 根据长…",
+   "published_at": "2026-12-30T12:45:26+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "media/weibo/2bdba0e9c21cacb8.webp",
+    "width": 923,
+    "height": 455
+   },
+   "display_title": "聊聊最近有哪些实锤（官宣/实测）用了长鑫LPDDR5X的手机： 官宣首发长鑫10667Mbps的努比亚NaviX Ultra 同样是用了长鑫10667Mbps的OPPO Find X10 Pro Max，从时间线来看，这是第二台高频版？ 接下来是俩9600Mbps的： 一加Turbo 7 Pro moto razr X 以上仅代表“有用到”长鑫LPDDR5X不代表“所有批次/个体都用到”。 根据长…",
+   "display_summary": "聊聊最近有哪些实锤（官宣/实测）用了长鑫LPDDR5X的手机： 官宣首发长鑫10667Mbps的努比亚NaviX Ultra 同样是用了长鑫10667Mbps的OPPO Find X10 Pro Max，从时间线来看，这是第二台高频版？ 接下来是俩9600Mbps的： 一加Turbo 7 Pro moto razr X 以上仅代表“有用到”长鑫LPDDR5X不代表“所有批次/个体都用到”。 根据长…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 262
+  },
+  {
    "id": "x-xiaohu:2138132662628073511",
    "kind": "post",
    "channel": null,
@@ -5650,7 +6198,7 @@
    "channel": null,
    "source_id": "tnews365",
    "source_name": "竹新社",
-   "title": "联合国安理会11月29日紧急审议美国对古巴发动军事打击。",
+   "title": "联合国安理会12月29日紧急审议美国对古巴发动军事打击。",
    "summary": "秘书长古特雷斯谴责美国对古巴发动军事打击，指出这些行动违反国际法。他呼吁美国和古巴政府保持克制，充分利用外交渠道，通过对话和平解决分歧。 美国代表指责古巴在美国海岸附近发展进攻性军事能力，并与伊朗、俄罗斯和中国开展军事及情报合作，称这些能力可能威胁美国及地区国家。他说，行动旨在摧毁古巴政权进攻性无人机和导弹计划的核心军事设施，保护美国本土及商业航运和能源运输安全。 古巴代表指责这是一次非法、毫无理由且未受挑衅的军事侵略。古巴从未获得或研制用于攻击美国领土的进攻性武器，但保留自卫和采取一切合法措施的主权权利。此次袭击是美国长期对古巴实施经济、贸易和金融封锁、能源限制及其他施压措施的进一步升级，旨…",
    "published_at": "2026-12-30T11:46:01+08:00",
    "lang": "zh",
@@ -5660,7 +6208,7 @@
     "width": 800,
     "height": 362
    },
-   "display_title": "联合国安理会11月29日紧急审议美国对古巴发动军事打击。",
+   "display_title": "联合国安理会12月29日紧急审议美国对古巴发动军事打击。",
    "display_summary": "秘书长古特雷斯谴责美国对古巴发动军事打击，指出这些行动违反国际法。他呼吁美国和古巴政府保持克制，充分利用外交渠道，通过对话和平解决分歧。 美国代表指责古巴在美国海岸附近发展进攻性军事能力，并与伊朗、俄罗斯和中国开展军事及情报合作，称这些能力可能威胁美国及地区国家。他说，行动旨在摧毁古巴政权进攻性无人机和导弹计划的核心军事设施，保护美国本土及商业航运和能源运输安全。 古巴代表指责这是一次非法、毫无理由且未受挑衅的军事侵略。古巴从未获得或研制用于攻击美国领土的进攻性武器，但保留自卫和采取一切合法措施的主权权利。此次袭击是美国长期对古巴实施经济、贸易和金融封锁、能源限制及其他施压措施的进一步升级，旨…",
    "translation_title": "",
    "translation_summary": "",
@@ -5691,6 +6239,30 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 63
+  },
+  {
+   "id": "weibo-1778375693:RyjIvjnWw",
+   "kind": "post",
+   "channel": null,
+   "source_id": "weibo-1778375693",
+   "source_name": "肥威",
+   "title": "",
+   "summary": "好家伙，小米正式推出小米无线领夹麦克风，支持48kHz/24Bit，130dB声压，三档AI降噪，最高两发四收同步录音，发射器重量10g，支持磁吸、挂绳和背夹。接收器支持3.5mm监听，外接存储配合手机外录。当然传统艺能是可以接入米家App 省流： 一发一收 169元 两发一收 399元 两发四收 749元 今天开始预约众筹，1月4日正式开始，1月11日结束",
+   "published_at": "2026-12-30T11:41:02+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "media/weibo/0e72874405e1c161.webp",
+    "width": 1130,
+    "height": 1739
+   },
+   "display_title": "好家伙，小米正式推出小米无线领夹麦克风，支持48kHz/24Bit，130dB声压，三档AI降噪，最高两发四收同步录音，发射器重量10g，支持磁吸、挂绳和背夹。接收器支持3.5mm监听，外接存储配合手机外录。当然传统艺能是可以接入米家App 省流： 一发一收 169元 两发一收 399元 两发四收 749元 今天开始预约众筹，1月4日正式开始，1月11日结束",
+   "display_summary": "好家伙，小米正式推出小米无线领夹麦克风，支持48kHz/24Bit，130dB声压，三档AI降噪，最高两发四收同步录音，发射器重量10g，支持磁吸、挂绳和背夹。接收器支持3.5mm监听，外接存储配合手机外录。当然传统艺能是可以接入米家App 省流： 一发一收 169元 两发一收 399元 两发四收 749元 今天开始预约众筹，1月4日正式开始，1月11日结束",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 172
   },
   {
    "id": "zaihuapd:46093",
@@ -5985,6 +6557,26 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 249
+  },
+  {
+   "id": "weibo-1778375693:Ryjr4eR0I",
+   "kind": "post",
+   "channel": null,
+   "source_id": "weibo-1778375693",
+   "source_name": "肥威",
+   "title": "",
+   "summary": "+1😏",
+   "published_at": "2026-12-30T10:58:05+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "+1😏",
+   "display_summary": "+1😏",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 3
   },
   {
    "id": "wallstreetcn:https://wallstreetcn.com/articles/3789178",
@@ -6383,6 +6975,30 @@
    "word_count": 496
   },
   {
+   "id": "weibo-1778375693:RyjgiyQDZ",
+   "kind": "post",
+   "channel": null,
+   "source_id": "weibo-1778375693",
+   "source_name": "肥威",
+   "title": "",
+   "summary": "浓眉哥安东尼戴维斯去勇士了，联手库里[流鼻血]",
+   "published_at": "2026-12-30T10:31:33+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "media/weibo/a462771dc30c0e9b.webp",
+    "width": 1280,
+    "height": 1600
+   },
+   "display_title": "浓眉哥安东尼戴维斯去勇士了，联手库里[流鼻血]",
+   "display_summary": "浓眉哥安东尼戴维斯去勇士了，联手库里[流鼻血]",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 23
+  },
+  {
    "id": "x-miles_mazy:2138100455469396240",
    "kind": "post",
    "channel": null,
@@ -6487,6 +7103,30 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 25
+  },
+  {
+   "id": "wechat-夕小瑶科技说:561bf4a99c7e2621",
+   "kind": "post",
+   "channel": null,
+   "source_id": "wechat-夕小瑶科技说",
+   "source_name": "夕小瑶科技说",
+   "title": "谷歌曝出重大安全事故， Gemini 4 代码被盗！",
+   "summary": "万万没想到，过个圣诞节，谷歌的老家被偷了。 昨晚，谷歌官方发布了一份安全公告，承认自家的 Gemini 4 Hydrogen 和 Gemini 4 Carbon 两款模型的代码被盗。 Hydrogen是上个月刚发布的轻量级模型，Carbon则是谷歌在网络安全领域的王牌模型。 尤其是后者这个模型，两个月前还在帮别人抓漏洞呢，没想到两个月后，自己的代码就被偷了。 公告发布后24分钟内，谷歌母公司 Al…",
+   "published_at": "2026-12-30T10:21:00+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "media/wechat/3d18f22632c9dd59.webp",
+    "width": 1280,
+    "height": 544
+   },
+   "display_title": "谷歌曝出重大安全事故， Gemini 4 代码被盗！",
+   "display_summary": "万万没想到，过个圣诞节，谷歌的老家被偷了。 昨晚，谷歌官方发布了一份安全公告，承认自家的 Gemini 4 Hydrogen 和 Gemini 4 Carbon 两款模型的代码被盗。 Hydrogen是上个月刚发布的轻量级模型，Carbon则是谷歌在网络安全领域的王牌模型。 尤其是后者这个模型，两个月前还在帮别人抓漏洞呢，没想到两个月后，自己的代码就被偷了。 公告发布后24分钟内，谷歌母公司 Al…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 2051
   },
   {
    "id": "x-Eejoylove:2138097333879599287",
@@ -7917,28 +8557,6 @@
    "word_count": 9
   },
   {
-   "id": "wallstreetcn:https://wallstreetcn.com/articles/3789173",
-   "kind": "news",
-   "channel": "finance",
-   "source_id": "wallstreetcn",
-   "source_name": "华尔街见闻",
-   "title": "美元、美债收益率和美股难以持续同涨，BTIG更担心美股掉队",
-   "summary": "随着2026年接近尾声，美元、美债收益率、美股以及优质因子正同步走高，但BTIG认为，这种罕见的协同上涨格局已难以维持太久，市场即将迎来变盘节点。 追风交易台消息，12月28日，华尔街券商BTIG首席市场技术分析师Jonathan Krinsky在报告中指出， 尽管标普500指数自12月15日低点以来连续反弹，表面上满足了多头的所有期待，但通胀黏性犹存、2年期美债收益率逼近新高以及美元指数突破盘整，正在为2027年的市场埋下隐患。 报告警告称，在市场普遍预期2027年利率下行的共识之下， 真正的“痛苦交易”可能是利率不降反升，进而对美股构成压力。 与此同时，反映市场乐观情绪的看跌/看涨期权比率…",
-   "published_at": "2026-12-30T07:55:09+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://wpimg-wscn.awtmt.com/5cced31f-76d9-41b5-919e-8482df4142b5.png"
-   },
-   "display_title": "美元、美债收益率和美股难以持续同涨，BTIG更担心美股掉队",
-   "display_summary": "随着2026年接近尾声，美元、美债收益率、美股以及优质因子正同步走高，但BTIG认为，这种罕见的协同上涨格局已难以维持太久，市场即将迎来变盘节点。 追风交易台消息，12月28日，华尔街券商BTIG首席市场技术分析师Jonathan Krinsky在报告中指出， 尽管标普500指数自12月15日低点以来连续反弹，表面上满足了多头的所有期待，但通胀黏性犹存、2年期美债收益率逼近新高以及美元指数突破盘整，正在为2027年的市场埋下隐患。 报告警告称，在市场普遍预期2027年利率下行的共识之下， 真正的“痛苦交易”可能是利率不降反升，进而对美股构成压力。 与此同时，反映市场乐观情绪的看跌/看涨期权比率…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1826
-  },
-  {
    "id": "x-lennysan:2138059922231513439",
    "kind": "post",
    "channel": null,
@@ -8180,50 +8798,6 @@
    "original_summary": "",
    "word_count": 0,
    "duration_ms": 30160
-  },
-  {
-   "id": "wallstreetcn:https://wallstreetcn.com/articles/3789171",
-   "kind": "news",
-   "channel": "finance",
-   "source_id": "wallstreetcn",
-   "source_name": "华尔街见闻",
-   "title": "华尔街见闻早餐FM-Radio | 2026年12月30日",
-   "summary": "华见早安之声 市场概述 美国对古巴的军事打击引发联合国安理会紧急讨论， 美元指数走强，黄金、白银与原油同步回落 ； 财政与通胀担忧叠加7年期美债拍卖需求疲弱，推高美债收益率，芯片股和科技股承压拖累纳指领跌 ，欧洲股市小幅收高、STOXX 600连涨八日，亚太股市则在网络安全与半导体板块带动下普遍上涨。 美股 ：道指跌0.05%报50455.94点，标普500跌0.34%报7393.40点，纳指跌0.62%报24936.33点；芯片指数跌1.94%。 A股 ：沪指涨0.25%报3562.50点，深成指涨0.42%报10317.81点，创业板指涨0.23%报2199.48点；成交1.17万亿元，网…",
-   "published_at": "2026-12-30T07:07:14+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://wdl-wscn.awtmt.com/2ed0c8c8-fb82-499d-b81c-3fd1de114eae"
-   },
-   "display_title": "华尔街见闻早餐FM-Radio | 2026年12月30日",
-   "display_summary": "华见早安之声 市场概述 美国对古巴的军事打击引发联合国安理会紧急讨论， 美元指数走强，黄金、白银与原油同步回落 ； 财政与通胀担忧叠加7年期美债拍卖需求疲弱，推高美债收益率，芯片股和科技股承压拖累纳指领跌 ，欧洲股市小幅收高、STOXX 600连涨八日，亚太股市则在网络安全与半导体板块带动下普遍上涨。 美股 ：道指跌0.05%报50455.94点，标普500跌0.34%报7393.40点，纳指跌0.62%报24936.33点；芯片指数跌1.94%。 A股 ：沪指涨0.25%报3562.50点，深成指涨0.42%报10317.81点，创业板指涨0.23%报2199.48点；成交1.17万亿元，网…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 8604
-  },
-  {
-   "id": "wallstreetcn:https://wallstreetcn.com/articles/3789121",
-   "kind": "news",
-   "channel": "finance",
-   "source_id": "wallstreetcn",
-   "source_name": "华尔街见闻",
-   "title": "AI担忧与美债收益率双重施压，标普年内首现“死叉”，网络安全股普涨，避险买盘推升美元",
-   "summary": "美债收益率走高与谷歌模型代码失窃等消息共同压制科技股，避险买盘推升美元至去年3月以来新高，黄金与比特币承压，国际原油结算价回落。 美股周二收低，AI交易降温与美债收益率攀升形成双重压力，科技股和半导体板块领跌。标普500指数跌破200日移动均线，并触发自2025年4月以来首次“死亡交叉”，市场技术面进一步转弱。 谷歌因Gemini AI模型代码遭黑客窃取而下跌，英伟达、微软以及美光、博通等半导体股同步走低 。与此同时，围绕AI技术安全的监管担忧升温，五家科技与AI企业的首席执行官将于明年2月9日出席美国众议院听证会，讨论AI技术安全问题。 市场担忧美国对古巴的军事行动可能推高政府支出与通胀压力…",
-   "published_at": "2026-12-30T06:59:50+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://wpimg-wscn.awtmt.com/e6ec1bdf-892f-45f4-bcfa-934282687864.png"
-   },
-   "display_title": "AI担忧与美债收益率双重施压，标普年内首现“死叉”，网络安全股普涨，避险买盘推升美元",
-   "display_summary": "美债收益率走高与谷歌模型代码失窃等消息共同压制科技股，避险买盘推升美元至去年3月以来新高，黄金与比特币承压，国际原油结算价回落。 美股周二收低，AI交易降温与美债收益率攀升形成双重压力，科技股和半导体板块领跌。标普500指数跌破200日移动均线，并触发自2025年4月以来首次“死亡交叉”，市场技术面进一步转弱。 谷歌因Gemini AI模型代码遭黑客窃取而下跌，英伟达、微软以及美光、博通等半导体股同步走低 。与此同时，围绕AI技术安全的监管担忧升温，五家科技与AI企业的首席执行官将于明年2月9日出席美国众议院听证会，讨论AI技术安全问题。 市场担忧美国对古巴的军事行动可能推高政府支出与通胀压力…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 3934
   },
   {
    "id": "blog-hyperallergic:6b3431617d9c71000149dcc3",
@@ -10053,26 +10627,6 @@
    "word_count": 28
   },
   {
-   "id": "weibo-1778375693:RyflBeuGA",
-   "kind": "post",
-   "channel": null,
-   "source_id": "weibo-1778375693",
-   "source_name": "肥威",
-   "title": "",
-   "summary": "现在的有些“车评”真是太可怕了，为了展现车有辅助驾驶功能，竟然双手离开方向盘，仰天长笑…兴奋地说她开这车太享受了😓",
-   "published_at": "2026-12-30T00:33:37+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "现在的有些“车评”真是太可怕了，为了展现车有辅助驾驶功能，竟然双手离开方向盘，仰天长笑…兴奋地说她开这车太享受了😓",
-   "display_summary": "现在的有些“车评”真是太可怕了，为了展现车有辅助驾驶功能，竟然双手离开方向盘，仰天长笑…兴奋地说她开这车太享受了😓",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 57
-  },
-  {
    "id": "x-dotey:2137949989322023014",
    "kind": "post",
    "channel": null,
@@ -10907,30 +11461,6 @@
    "word_count": 29
   },
   {
-   "id": "weibo-1778375693:RyeF82nN1",
-   "kind": "post",
-   "channel": null,
-   "source_id": "weibo-1778375693",
-   "source_name": "肥威",
-   "title": "",
-   "summary": "联想 moto razr X a.k.a Motorola Razr Flex 27三个配色（左边的好像是限量），比较有意思的是这三款后盖触感和质感都很不一样，moto做不同材质的后盖是有一手啊🐶 据说零售机出厂全部标配芳纶纤维后壳，我摸过其中两个配色的，做得是相当到位，给第三方应该要卖个两三百的水准，故事/奢侈品牌甚至可能给你卖到五六百？[流鼻血] PS:壳都带磁吸的",
-   "published_at": "2026-12-29T22:48:59+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/weibo/d1dd9077c79cef88.webp",
-    "width": 1280,
-    "height": 960
-   },
-   "display_title": "联想 moto razr X a.k.a Motorola Razr Flex 27三个配色（左边的好像是限量），比较有意思的是这三款后盖触感和质感都很不一样，moto做不同材质的后盖是有一手啊🐶 据说零售机出厂全部标配芳纶纤维后壳，我摸过其中两个配色的，做得是相当到位，给第三方应该要卖个两三百的水准，故事/奢侈品牌甚至可能给你卖到五六百？[流鼻血] PS:壳都带磁吸的",
-   "display_summary": "联想 moto razr X a.k.a Motorola Razr Flex 27三个配色（左边的好像是限量），比较有意思的是这三款后盖触感和质感都很不一样，moto做不同材质的后盖是有一手啊🐶 据说零售机出厂全部标配芳纶纤维后壳，我摸过其中两个配色的，做得是相当到位，给第三方应该要卖个两三百的水准，故事/奢侈品牌甚至可能给你卖到五六百？[流鼻血] PS:壳都带磁吸的",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 176
-  },
-  {
    "id": "weibo-1233486457:RyeF1Avsw",
    "kind": "post",
    "channel": null,
@@ -11121,28 +11651,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 212
-  },
-  {
-   "id": "cna-world:https://www.channelnewsasia.com/world/google-hacker-stole-code-gemini-ai-models-data-breach-6741601",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "cna-world",
-   "source_name": "CNA International",
-   "title": "谷歌称黑客在数据泄露事件中窃取了两款 Gemini AI 模型的代码",
-   "summary": "",
-   "published_at": "2026-12-29T22:21:00+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://dam.mediacorp.sg/image/upload/s--9mIP9IgQ--/c_crop,h_450,w_800,x_0,y_41/fl_relative,g_south_east,l_mediacorp:cna:watermark:2024-04:reuters_1,w_0.1/f_auto,q_auto/c_fill,g_auto,h_468,w_830/v1/one-cms/core/2026-12-29T221309Z_3_LYNXMPEMBS11J_RTROPTP_3_TECH-USA-GERMANY-GOOGLE.JPG?itok=xG4OZO79"
-   },
-   "display_title": "谷歌称黑客在数据泄露事件中窃取了两款 Gemini AI 模型的代码",
-   "display_summary": "",
-   "translation_title": "谷歌称黑客在数据泄露事件中窃取了两款 Gemini AI 模型的代码",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1881
   },
   {
    "id": "weibo-1233486457:RyetDlWvX",
@@ -11399,30 +11907,6 @@
    "word_count": 259
   },
   {
-   "id": "weibo-1778375693:Ryeb3sTnp",
-   "kind": "post",
-   "channel": null,
-   "source_id": "weibo-1778375693",
-   "source_name": "肥威",
-   "title": "",
-   "summary": "腾势Z敞篷版和赛道版各捏了一台，分别是66.69万和110.99万…前者竟然连轮毂都没法选，胎也只有前255后265一种？差点意思啊🐶",
-   "published_at": "2026-12-29T21:34:54+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/weibo/38e2a2b93a9bda08.webp",
-    "width": 1120,
-    "height": 4187
-   },
-   "display_title": "腾势Z敞篷版和赛道版各捏了一台，分别是66.69万和110.99万…前者竟然连轮毂都没法选，胎也只有前255后265一种？差点意思啊🐶",
-   "display_summary": "腾势Z敞篷版和赛道版各捏了一台，分别是66.69万和110.99万…前者竟然连轮毂都没法选，胎也只有前255后265一种？差点意思啊🐶",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 67
-  },
-  {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/ckg55yr1yv29o#3",
    "kind": "news",
    "channel": "current",
@@ -11548,30 +12032,6 @@
    "original_summary": "",
    "word_count": 0,
    "duration_ms": 108100
-  },
-  {
-   "id": "weibo-1778375693:Rye6M3wOm",
-   "kind": "post",
-   "channel": null,
-   "source_id": "weibo-1778375693",
-   "source_name": "肥威",
-   "title": "",
-   "summary": "腾势Z正式发布了，分三个版本： 赛道版：100.99万 敞篷版：60.99万 硬顶版：53.99万 还提供了非常丰（ang）富（gui）的选装件",
-   "published_at": "2026-12-29T21:24:21+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/weibo/f44ae113940e8eea.webp",
-    "width": 1280,
-    "height": 705
-   },
-   "display_title": "腾势Z正式发布了，分三个版本： 赛道版：100.99万 敞篷版：60.99万 硬顶版：53.99万 还提供了非常丰（ang）富（gui）的选装件",
-   "display_summary": "腾势Z正式发布了，分三个版本： 赛道版：100.99万 敞篷版：60.99万 硬顶版：53.99万 还提供了非常丰（ang）富（gui）的选装件",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 68
   },
   {
    "id": "zaihuapd:46077",
@@ -12160,30 +12620,6 @@
    "word_count": 359
   },
   {
-   "id": "weibo-1778375693:RydzRsO46",
-   "kind": "post",
-   "channel": null,
-   "source_id": "weibo-1778375693",
-   "source_name": "肥威",
-   "title": "",
-   "summary": "根据国家发展改革委和财政部发布的“2027年实施大规模设备更新和消费品以旧换新政策的通知”，明年新能源汽车的补贴标准： 1.报废并购置新能源乘用车、新能源皮卡车：补助车价12%，最高不超2万。 2.置换新能源乘用车、新能源皮卡车：补助车价8%，最高不超过1.5万。 3.新购新能源乘用车、新能源皮卡车：补助车价6%，最高不超过1.3万。 购置扫地、擦窗机器人，补助售价15%，每件最高不超500元，每…",
-   "published_at": "2026-12-29T20:03:16+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/weibo/e1a2fbedfa7611fc.webp",
-    "width": 1170,
-    "height": 1674
-   },
-   "display_title": "根据国家发展改革委和财政部发布的“2027年实施大规模设备更新和消费品以旧换新政策的通知”，明年新能源汽车的补贴标准： 1.报废并购置新能源乘用车、新能源皮卡车：补助车价12%，最高不超2万。 2.置换新能源乘用车、新能源皮卡车：补助车价8%，最高不超过1.5万。 3.新购新能源乘用车、新能源皮卡车：补助车价6%，最高不超过1.3万。 购置扫地、擦窗机器人，补助售价15%，每件最高不超500元，每…",
-   "display_summary": "根据国家发展改革委和财政部发布的“2027年实施大规模设备更新和消费品以旧换新政策的通知”，明年新能源汽车的补贴标准： 1.报废并购置新能源乘用车、新能源皮卡车：补助车价12%，最高不超2万。 2.置换新能源乘用车、新能源皮卡车：补助车价8%，最高不超过1.5万。 3.新购新能源乘用车、新能源皮卡车：补助车价6%，最高不超过1.3万。 购置扫地、擦窗机器人，补助售价15%，每件最高不超500元，每…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 200
-  },
-  {
    "id": "OneMillion_AI:7016",
    "kind": "post",
    "channel": null,
@@ -12457,28 +12893,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 192
-  },
-  {
-   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cqkggny12j9ro#1",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "bbc-world",
-   "source_name": "BBC World",
-   "title": "苏丹局势传来“令人震惊”的消息，联合国警告跨境冲突担忧加剧",
-   "summary": "联合国人道主义事务负责人就埃塞俄比亚边境附近的交火造成伤亡及数千人逃难发出警报。",
-   "published_at": "2026-12-29T19:22:35+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://ichef.bbci.co.uk/ace/standard/976/cpsprodpb/5e8c/live/11fef7b0-033c-11f2-b462-6bbda1ac84cb.jpg"
-   },
-   "display_title": "苏丹局势传来“令人震惊”的消息，联合国警告跨境冲突担忧加剧",
-   "display_summary": "联合国人道主义事务负责人就埃塞俄比亚边境附近的交火造成伤亡及数千人逃难发出警报。",
-   "translation_title": "苏丹局势传来“令人震惊”的消息，联合国警告跨境冲突担忧加剧",
-   "translation_summary": "联合国人道主义事务负责人就埃塞俄比亚边境附近的交火造成伤亡及数千人逃难发出警报。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 838
   },
   {
    "id": "zaihuapd:46076",
@@ -12822,30 +13236,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 23
-  },
-  {
-   "id": "weibo-1778375693:Ryd2QjQcg",
-   "kind": "post",
-   "channel": null,
-   "source_id": "weibo-1778375693",
-   "source_name": "肥威",
-   "title": "",
-   "summary": "“丢，讲呢D”",
-   "published_at": "2026-12-29T18:41:55+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/weibo/c9ccbb121724f5f8.webp",
-    "width": 977,
-    "height": 1455
-   },
-   "display_title": "“丢，讲呢D”",
-   "display_summary": "“丢，讲呢D”",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 7
   },
   {
    "id": "xhqcankao:34028",
@@ -13645,54 +14035,6 @@
    "word_count": 14
   },
   {
-   "id": "weibo-1778375693:RycshzrLm",
-   "kind": "post",
-   "channel": null,
-   "source_id": "weibo-1778375693",
-   "source_name": "肥威",
-   "title": "",
-   "summary": "还是第一次见小米18的紫色，这么看还是我的白色强啊[流鼻血]",
-   "published_at": "2026-12-29T17:11:51+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/weibo/beb2f49210712f27.webp",
-    "width": 1280,
-    "height": 1707
-   },
-   "display_title": "还是第一次见小米18的紫色，这么看还是我的白色强啊[流鼻血]",
-   "display_summary": "还是第一次见小米18的紫色，这么看还是我的白色强啊[流鼻血]",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 30
-  },
-  {
-   "id": "weibo-1778375693:Rycqjygko",
-   "kind": "post",
-   "channel": null,
-   "source_id": "weibo-1778375693",
-   "source_name": "肥威",
-   "title": "",
-   "summary": "有一种我的车升值了的错觉[流鼻血]",
-   "published_at": "2026-12-29T17:07:00+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/weibo/6ed94ab81e6b8e25.webp",
-    "width": 942,
-    "height": 1496
-   },
-   "display_title": "有一种我的车升值了的错觉[流鼻血]",
-   "display_summary": "有一种我的车升值了的错觉[流鼻血]",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 17
-  },
-  {
    "id": "zaihuapd:46074",
    "kind": "post",
    "channel": null,
@@ -14353,30 +14695,6 @@
    "word_count": 46
   },
   {
-   "id": "weibo-1778375693:RybFo7mDK",
-   "kind": "post",
-   "channel": null,
-   "source_id": "weibo-1778375693",
-   "source_name": "肥威",
-   "title": "",
-   "summary": "moto razr X的公有协议峰值大约是47W+的水平，走AVS/PPS都应该差不多。从峰值功率绝对数值来说并不算非常激进，但胜在协议够通用，且花样够多🐶",
-   "published_at": "2026-12-29T15:11:23+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/weibo/9ff88b1ce79e9ec0.webp",
-    "width": 1280,
-    "height": 960
-   },
-   "display_title": "moto razr X的公有协议峰值大约是47W+的水平，走AVS/PPS都应该差不多。从峰值功率绝对数值来说并不算非常激进，但胜在协议够通用，且花样够多🐶",
-   "display_summary": "moto razr X的公有协议峰值大约是47W+的水平，走AVS/PPS都应该差不多。从峰值功率绝对数值来说并不算非常激进，但胜在协议够通用，且花样够多🐶",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 76
-  },
-  {
    "id": "zaihuapd:46072",
    "kind": "post",
    "channel": null,
@@ -14697,30 +15015,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 124
-  },
-  {
-   "id": "weibo-1778375693:Rybuh29vp",
-   "kind": "post",
-   "channel": null,
-   "source_id": "weibo-1778375693",
-   "source_name": "肥威",
-   "title": "",
-   "summary": "#小米徕卡跨年影展# 又来了，今年是在厦门的鼓浪屿，之前的活动还去过司马台长城 、敦煌、大理、杭州等地，今年的活动是希望集中呈现来自不同国家与生活背景的年度精选人文影像作品。如今的手机硬件和功能越来越强大，也成为了每个人必备的“随手拍相机”，正因为它有着这种便携以及抬手就拍的属性，让手机能记录更多生活美好的瞬间，通过这样的活动可以让更多的好作品让全世界人看到。",
-   "published_at": "2026-12-29T14:44:00+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/weibo/033b3dff68b50238.webp",
-    "width": 1280,
-    "height": 853
-   },
-   "display_title": "#小米徕卡跨年影展# 又来了，今年是在厦门的鼓浪屿，之前的活动还去过司马台长城 、敦煌、大理、杭州等地，今年的活动是希望集中呈现来自不同国家与生活背景的年度精选人文影像作品。如今的手机硬件和功能越来越强大，也成为了每个人必备的“随手拍相机”，正因为它有着这种便携以及抬手就拍的属性，让手机能记录更多生活美好的瞬间，通过这样的活动可以让更多的好作品让全世界人看到。",
-   "display_summary": "#小米徕卡跨年影展# 又来了，今年是在厦门的鼓浪屿，之前的活动还去过司马台长城 、敦煌、大理、杭州等地，今年的活动是希望集中呈现来自不同国家与生活背景的年度精选人文影像作品。如今的手机硬件和功能越来越强大，也成为了每个人必备的“随手拍相机”，正因为它有着这种便携以及抬手就拍的属性，让手机能记录更多生活美好的瞬间，通过这样的活动可以让更多的好作品让全世界人看到。",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 179
   },
   {
    "id": "OneMillion_AI:7002",
@@ -17664,28 +17958,6 @@
    "word_count": 50
   },
   {
-   "id": "dw-world:80306447",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "dw-world",
-   "source_name": "DW World",
-   "title": "为何韩国学生又对一位领导人失去了信任",
-   "summary": "经济困境与对司法独立的担忧，正在引发针对李在明总统的学生抗议浪潮。这些示威游行是否预示着他的领导力正面临更广泛的信任危机？",
-   "published_at": "2026-12-29T01:38:00+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://static.dw.com/image/80304529_605.jpg"
-   },
-   "display_title": "为何韩国学生又对一位领导人失去了信任",
-   "display_summary": "经济困境与对司法独立的担忧，正在引发针对李在明总统的学生抗议浪潮。这些示威游行是否预示着他的领导力正面临更广泛的信任危机？",
-   "translation_title": "为何韩国学生又对一位领导人失去了信任",
-   "translation_summary": "经济困境与对司法独立的担忧，正在引发针对李在明总统的学生抗议浪潮。这些示威游行是否预示着他的领导力正面临更广泛的信任危机？",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1731
-  },
-  {
    "id": "x-emollick:2137603615279698248",
    "kind": "post",
    "channel": null,
@@ -19803,28 +20075,6 @@
    "word_count": 114
   },
   {
-   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cv5yyewknr3go#1",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "bbc-world",
-   "source_name": "BBC World",
-   "title": "日本处决在疗养院刺死19人的男子",
-   "summary": "日本对两名男子执行了死刑，其中一人曾犯下该国伤亡最惨重的大规模杀戮案件之一。",
-   "published_at": "2026-12-28T15:15:27+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://ichef.bbci.co.uk/ace/standard/976/cpsprodpb/0355/live/ddbfed10-0287-11f2-a653-03741b38f2e3.jpg"
-   },
-   "display_title": "日本处决在疗养院刺死19人的男子",
-   "display_summary": "日本对两名男子执行了死刑，其中一人曾犯下该国伤亡最惨重的大规模杀戮案件之一。",
-   "translation_title": "日本处决在疗养院刺死19人的男子",
-   "translation_summary": "日本对两名男子执行了死刑，其中一人曾犯下该国伤亡最惨重的大规模杀戮案件之一。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 685
-  },
-  {
    "id": "tnews365:35908",
    "kind": "post",
    "channel": null,
@@ -21336,28 +21586,6 @@
    "word_count": 127
   },
   {
-   "id": "bbc-world:https://www.bbc.co.uk/news/articles/c3n0019vj08do#1",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "bbc-world",
-   "source_name": "BBC World",
-   "title": "喀麦隆 Tiakola 演唱会发生踩踏致21人遇难，主办方被拘留",
-   "summary": "一名政府部长表示，前往恩戈阿-埃克勒（Ngoa-Ekelle）军用体育场的观众人数远远超出了场馆的承载能力。",
-   "published_at": "2026-12-28T09:13:42+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://ichef.bbci.co.uk/ace/standard/976/cpsprodpb/98f8/live/600bcfa0-0251-11f2-857b-116d6e26972c.jpg"
-   },
-   "display_title": "喀麦隆 Tiakola 演唱会发生踩踏致21人遇难，主办方被拘留",
-   "display_summary": "一名政府部长表示，前往恩戈阿-埃克勒（Ngoa-Ekelle）军用体育场的观众人数远远超出了场馆的承载能力。",
-   "translation_title": "喀麦隆 Tiakola 演唱会发生踩踏致21人遇难，主办方被拘留",
-   "translation_summary": "一名政府部长表示，前往恩戈阿-埃克勒（Ngoa-Ekelle）军用体育场的观众人数远远超出了场馆的承载能力。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1239
-  },
-  {
    "id": "zaihuapd:46042",
    "kind": "post",
    "channel": null,
@@ -21870,28 +22098,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 65
-  },
-  {
-   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cw5yy4l24873o#1",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "bbc-world",
-   "source_name": "BBC World",
-   "title": "遭以军空袭身亡的真主党指挥官举行葬礼",
-   "summary": "这是自加迪·埃森科特本月初出任总理以来，以色列对真主党发动的最重大袭击。",
-   "published_at": "2026-12-28T01:51:10+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://ichef.bbci.co.uk/ace/standard/976/cpsprodpb/f5a1/live/602de760-0171-11f2-83aa-1be806eb3ef7.jpg"
-   },
-   "display_title": "遭以军空袭身亡的真主党指挥官举行葬礼",
-   "display_summary": "这是自加迪·埃森科特本月初出任总理以来，以色列对真主党发动的最重大袭击。",
-   "translation_title": "遭以军空袭身亡的真主党指挥官举行葬礼",
-   "translation_summary": "这是自加迪·埃森科特本月初出任总理以来，以色列对真主党发动的最重大袭击。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 690
   },
   {
    "id": "x-poteto:2137231123348672955",
@@ -48026,28 +48232,6 @@
    "word_count": 66
   },
   {
-   "id": "google-blog:https://blog.google/products-and-platforms/products/search/google-finance-ios-app/",
-   "kind": "news",
-   "channel": "tools",
-   "source_id": "google-blog",
-   "source_name": "Google Blog",
-   "title": "在 iOS 上试用全新的 Google Finance 应用，获取实时市场数据和即时洞察。",
-   "summary": "全新的 Google Finance 应用现已登陆 iOS。借助实时数据追踪投资组合，并即时获取 AI 洞察。立即下载应用。",
-   "published_at": "2026-12-18T01:00:00+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/Finance_iOSApp_SocialShare_2784.max-600x600.format-webp_7tnTmM5.webp"
-   },
-   "display_title": "在 iOS 上试用全新的 Google Finance 应用，获取实时市场数据和即时洞察。",
-   "display_summary": "全新的 Google Finance 应用现已登陆 iOS。借助实时数据追踪投资组合，并即时获取 AI 洞察。立即下载应用。",
-   "translation_title": "在 iOS 上试用全新的 Google Finance 应用，获取实时市场数据和即时洞察。",
-   "translation_summary": "全新的 Google Finance 应用现已登陆 iOS。借助实时数据追踪投资组合，并即时获取 AI 洞察。立即下载应用。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 378
-  },
-  {
    "id": "openai-blog:https://openai.com/index/global-post-election-report",
    "kind": "news",
    "channel": "tools",
@@ -48068,6 +48252,28 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 6686
+  },
+  {
+   "id": "google-blog:https://blog.google/products-and-platforms/products/search/google-finance-ios-app/",
+   "kind": "news",
+   "channel": "tools",
+   "source_id": "google-blog",
+   "source_name": "Google Blog",
+   "title": "在 iOS 上试用全新的 Google Finance 应用，获取实时市场数据和即时洞察。",
+   "summary": "全新的 Google Finance 应用现已登陆 iOS。借助实时数据追踪投资组合，并即时获取 AI 洞察。立即下载应用。",
+   "published_at": "2026-12-18T01:00:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/Finance_iOSApp_SocialShare_2784.max-600x600.format-webp_7tnTmM5.webp"
+   },
+   "display_title": "在 iOS 上试用全新的 Google Finance 应用，获取实时市场数据和即时洞察。",
+   "display_summary": "全新的 Google Finance 应用现已登陆 iOS。借助实时数据追踪投资组合，并即时获取 AI 洞察。立即下载应用。",
+   "translation_title": "在 iOS 上试用全新的 Google Finance 应用，获取实时市场数据和即时洞察。",
+   "translation_summary": "全新的 Google Finance 应用现已登陆 iOS。借助实时数据追踪投资组合，并即时获取 AI 洞察。立即下载应用。",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 378
   },
   {
    "id": "TimeHorizonX:2072",
@@ -51464,46 +51670,6 @@
    "word_count": 254
   },
   {
-   "id": "apple-newsroom:https://www.apple.com/newsroom/2026/12/micron-and-apple-expand-partnership-with-american-made-memory/",
-   "kind": "news",
-   "channel": "digital",
-   "source_id": "apple-newsroom",
-   "source_name": "Apple Newsroom",
-   "title": "美光与苹果扩大合作，采用美国制造的存储芯片",
-   "summary": "美光科技公司与苹果今日宣布一系列战略协议，扩大双方长期合作关系。",
-   "published_at": "2026-12-16T22:15:02+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": null,
-   "display_title": "美光与苹果扩大合作，采用美国制造的存储芯片",
-   "display_summary": "美光科技公司与苹果今日宣布一系列战略协议，扩大双方长期合作关系。",
-   "translation_title": "美光与苹果扩大合作，采用美国制造的存储芯片",
-   "translation_summary": "美光科技公司与苹果今日宣布一系列战略协议，扩大双方长期合作关系。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 2611
-  },
-  {
-   "id": "xhqcankao:33790",
-   "kind": "post",
-   "channel": null,
-   "source_id": "xhqcankao",
-   "source_name": "风向旗参考快讯",
-   "title": "Anthropic联合创始人称AI进展太快，圣诞应该睡大觉",
-   "summary": "Anthropic联合创始人杰克·克拉克预测，明年AI发展带来的变化，体感上将达到今年的十倍。他为那些试图跟上人工智能发展步伐的人提供了一条节日建议：“圣诞期间，好好睡一觉吧。”他认为，已有迹象显示，AI可能像改变编程一样，给科学研究和机器人领域带来变革，创造新的能力，同时产生需要应对的风险。在他看来，AI系统参与前沿科学研究，将推动更多新发现出现。 克拉克还谈到AI的 “递归自我改进”，即AI系统参与研发能力更强的后续系统，并不断重复这一过程。他认为，完全递归自我改进更有可能在2027年具备技术可行性，而非等到2028年。但他强调，技术上可行并不意味着应该实施，人类需要保持对技术的控制。 —…",
-   "published_at": "2026-12-16T22:02:16+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "Anthropic联合创始人称AI进展太快，圣诞应该睡大觉",
-   "display_summary": "Anthropic联合创始人杰克·克拉克预测，明年AI发展带来的变化，体感上将达到今年的十倍。他为那些试图跟上人工智能发展步伐的人提供了一条节日建议：“圣诞期间，好好睡一觉吧。”他认为，已有迹象显示，AI可能像改变编程一样，给科学研究和机器人领域带来变革，创造新的能力，同时产生需要应对的风险。在他看来，AI系统参与前沿科学研究，将推动更多新发现出现。 克拉克还谈到AI的 “递归自我改进”，即AI系统参与研发能力更强的后续系统，并不断重复这一过程。他认为，完全递归自我改进更有可能在2027年具备技术可行性，而非等到2028年。但他强调，技术上可行并不意味着应该实施，人类需要保持对技术的控制。 —…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 337
-  },
-  {
    "id": "wechat-乱翻书:MP_WXS_2390738373_Lv6hC2uHvjXkpcfVbhw-vQ",
    "kind": "post",
    "channel": null,
@@ -51526,66 +51692,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 8323
-  },
-  {
-   "id": "zaihuapd:45814",
-   "kind": "post",
-   "channel": null,
-   "source_id": "zaihuapd",
-   "source_name": "在花科技圈",
-   "title": "📱 小米手机射频团队再登 IEDM 2026，突破 6G 功放技术",
-   "summary": "12 月 16 日，小米技术披露，小米手机部联合苏州能讯高能半导体、香港科技大学的论文入选第 72 届国际电子器件大会（IEDM 2026），继去年首次亮相后连续第二年获顶会认可。 此次入选标志着团队在面向 5G-A 及未来 6G 移动通信前瞻性技术探索中取得重要突破。该论文率先报道覆盖 U6G 候选频段（6.425–7.125 GHz）的高效率宽带低压氮化镓（GaN）射频功放芯片，在 10V 供电与连续波测试下实现 57% 功率附加效率与 39 dBm 饱和输出功率，针对传统氮化镓电压过高、难适配手机供电的痛点进行了优化。 小米技术 | IEDM 🌸 科技圈· 茶馆 · 投稿",
-   "published_at": "2026-12-16T21:37:00+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "📱 小米手机射频团队再登 IEDM 2026，突破 6G 功放技术",
-   "display_summary": "12 月 16 日，小米技术披露，小米手机部联合苏州能讯高能半导体、香港科技大学的论文入选第 72 届国际电子器件大会（IEDM 2026），继去年首次亮相后连续第二年获顶会认可。 此次入选标志着团队在面向 5G-A 及未来 6G 移动通信前瞻性技术探索中取得重要突破。该论文率先报道覆盖 U6G 候选频段（6.425–7.125 GHz）的高效率宽带低压氮化镓（GaN）射频功放芯片，在 10V 供电与连续波测试下实现 57% 功率附加效率与 39 dBm 饱和输出功率，针对传统氮化镓电压过高、难适配手机供电的痛点进行了优化。 小米技术 | IEDM 🌸 科技圈· 茶馆 · 投稿",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 291
-  },
-  {
-   "id": "OneMillion_AI:6673",
-   "kind": "post",
-   "channel": null,
-   "source_id": "OneMillion_AI",
-   "source_name": "动察Beating AI News",
-   "title": "美四州联合起诉OpenAI、Anthropic及阿里、DeepSeek等9家AI公司，申请暂停美企前沿模型训练",
-   "summary": "美国罗德岛、新墨西哥、肯塔基和新罕布什尔四州的两党总检察长，于 12 月 16 日在罗德岛联邦地区法院联合起诉中美 9 家科技与 AI 公司。美方被告包括 OpenAI、Anthropic、Google、Meta 和 SpaceX。中方被告包括阿里巴巴、DeepSeek、月之暗面和智谱（Z.ai）。 这起诉讼不要求经济罚款，也不针对大众日常使用的聊天机器人，而是直接瞄准实验室里正在研发和测试的高风险前沿模型。四州检方同时提交了紧急初步禁令申请，要求在企业证明系统足够安全之前，先暂停美国被告公司继续训练或发布新一代前沿模型。 四州检方在联合声明中称，AI 公司不能自己当自己的安全检查员，竞争压力…",
-   "published_at": "2026-12-16T21:34:54+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "美四州联合起诉OpenAI、Anthropic及阿里、DeepSeek等9家AI公司，申请暂停美企前沿模型训练",
-   "display_summary": "美国罗德岛、新墨西哥、肯塔基和新罕布什尔四州的两党总检察长，于 12 月 16 日在罗德岛联邦地区法院联合起诉中美 9 家科技与 AI 公司。美方被告包括 OpenAI、Anthropic、Google、Meta 和 SpaceX。中方被告包括阿里巴巴、DeepSeek、月之暗面和智谱（Z.ai）。 这起诉讼不要求经济罚款，也不针对大众日常使用的聊天机器人，而是直接瞄准实验室里正在研发和测试的高风险前沿模型。四州检方同时提交了紧急初步禁令申请，要求在企业证明系统足够安全之前，先暂停美国被告公司继续训练或发布新一代前沿模型。 四州检方在联合声明中称，AI 公司不能自己当自己的安全检查员，竞争压力…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 650
-  },
-  {
-   "id": "xhqcankao:33789",
-   "kind": "post",
-   "channel": null,
-   "source_id": "xhqcankao",
-   "source_name": "风向旗参考快讯",
-   "title": "欧盟拟禁止AI裁人 人事决定权须留人手",
-   "summary": "欧盟委员会15日公布一项提案，拟禁止企业仅凭人工智能或算法就作出解雇员工、对员工施以重大纪律处分等重大决定。这类决定还包括临时停职、罚款以及调岗等措施，但口头警告不在此列。员工有权要求将这类决定交由人工复核；如果投诉反复出现，员工代表有权要求对算法系统本身进行审查。 提案还提出，禁止企业利用AI处理员工脑数据或预判员工行为。欧盟委员会负责就业等事务的执行副主席门扎图说：“职场已经变化了，我们制定的规则必须跟得上变化。关乎人们饭碗的决定，必须保留在人类手中。” —— 新华社",
-   "published_at": "2026-12-16T21:34:22+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "欧盟拟禁止AI裁人 人事决定权须留人手",
-   "display_summary": "欧盟委员会15日公布一项提案，拟禁止企业仅凭人工智能或算法就作出解雇员工、对员工施以重大纪律处分等重大决定。这类决定还包括临时停职、罚款以及调岗等措施，但口头警告不在此列。员工有权要求将这类决定交由人工复核；如果投诉反复出现，员工代表有权要求对算法系统本身进行审查。 提案还提出，禁止企业利用AI处理员工脑数据或预判员工行为。欧盟委员会负责就业等事务的执行副主席门扎图说：“职场已经变化了，我们制定的规则必须跟得上变化。关乎人们饭碗的决定，必须保留在人类手中。” —— 新华社",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 253
   },
   {
    "id": "wechat-夕小瑶科技说:a98846600e6a7a26",
