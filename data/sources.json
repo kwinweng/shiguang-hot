@@ -5014,8 +5014,24 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-30T10:39:36+08:00",
+      "last_update": "2026-12-30T12:55:12+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-30",
+          "hot": false,
+          "hour": "2026-12-30 12:00",
+          "id": "a1b997feec7b0b566d8a",
+          "image": "",
+          "link": "https://t.me/xhqcankao/34042",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "据多名用户 / 博主爆料，微信 iOS 版现已开始灰度测试全新的聊天记录云端备份功能。目前公开的信息显示，该功能可将聊天记录加密存储至云端，仅当前账号可以查看已备份的内容，且支持自动备份。同时，用户还可借助该功能优化微信使用的空间。若设备空间不足，聊天中的图片、视频和文件将自动替换为适用于设备的较小版本，原始图片、视频和文件可随时从云空间恢复。\n\n—— IT之家",
+          "text": "据多名用户 / 博主爆料，微信 iOS 版现已开始灰度测试全新的聊天记录云端备份功能。目前公开的信息显示，该功能可将聊天记录加密存储至云端，仅当前账号可以查看已备份的内容，且支持自动备份。同时，用户还可借助该功能优化微信使用的空间。若设备空间不足，聊天中的图片、视频和文件将自动替换为适用于设备的较小版本，原始图片、视频和文件可随时从云空间恢复。\n\n—— IT之家",
+          "time": "2026-12-30T12:55:12+08:00",
+          "title": "微信iOS版灰度测试云端备份聊天记录功能",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-30",
@@ -5067,7 +5083,7 @@
         {
           "category": "科技",
           "day": "2026-12-30",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-30 08:00",
           "id": "3c7628ee550ee352e1a0",
           "image": "",
@@ -33098,10 +33114,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 106,
+      "seven_day_count": 107,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 8,
+      "today_count": 9,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -39096,7 +39112,7 @@
           "hot": false,
           "hour": "2026-12-16 12:00",
           "id": "2eaa20033680e5386d81",
-          "image": "media/CE_Observe/44978_1.webp",
+          "image": "",
           "link": "https://t.me/CE_Observe/44978",
           "source": "CE_Observe",
           "source_name": "每日消费电子观察",
@@ -39112,7 +39128,7 @@
           "hot": false,
           "hour": "2026-12-16 12:00",
           "id": "1e81394c1b08cc7baf1c",
-          "image": "media/CE_Observe/44977_1.webp",
+          "image": "",
           "link": "https://t.me/CE_Observe/44977",
           "source": "CE_Observe",
           "source_name": "每日消费电子观察",
@@ -58423,8 +58439,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-30T11:39:50+08:00",
+      "last_update": "2026-12-30T12:21:50+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-30",
+          "hot": false,
+          "hour": "2026-12-30 12:00",
+          "id": "c7f1bc92ff981f2ce884",
+          "image": "",
+          "link": "https://t.me/zaihuapd/46094",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "韩国雇佣劳动部和韩国产业人力公团 12 月 29 日发布招募公告，明年起试点“青年 AI 首份工作经历支持项目”，对雇用完成政府 AI 培训的未就业青年、安排 AI 转型（AX）项目与岗位的企业，每名青年每月最高补助 235 万韩元。\n\n补助含每名青年每月最高 225 万韩元人工费和 10 万韩元导师费。申请企业须为 5 人以上 AI 开发或供应企业，或正在、计划推进 AI 转型的 10 人以上、不足 1000 人企业；申请期为明年 1 月 6 日至 21 日。\n\n대한민국 정책브리핑\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "韩国雇佣劳动部和韩国产业人力公团 12 月 29 日发布招募公告，明年起试点“青年 AI 首份工作经历支持项目”，对雇用完成政府 AI 培训的未就业青年、安排 AI 转型（AX）项目与岗位的企业，每名青年每月最高补助 235 万韩元。\n\n补助含每名青年每月最高 225 万韩元人工费和 10 万韩元导师费。申请企业须为 5 人以上 AI 开发或供应企业，或正在、计划推进 AI 转型的 10 人以上、不足 1000 人企业；申请期为明年 1 月 6 日至 21 日。\n\n대한민국 정책브리핑\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-30T12:21:50+08:00",
+          "title": "韩国明年推青年 AI 就业补助 企业每人每月最高获 235 万韩元",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-30",
@@ -62943,7 +62975,7 @@
           "hot": false,
           "hour": "2026-12-16 12:00",
           "id": "cdf8bba2274dd369aa09",
-          "image": "media/zaihuapd/45801_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45801",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -85291,10 +85323,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 123,
+      "seven_day_count": 124,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 9,
+      "today_count": 10,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -92062,8 +92094,24 @@
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-30T11:28:31+08:00",
+      "last_update": "2026-12-30T12:22:39+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-30",
+          "hot": false,
+          "hour": "2026-12-30 12:00",
+          "id": "dbc45d616660640cd387",
+          "image": "media/OneMillion_AI/7029_1.jpg",
+          "link": "https://t.me/OneMillion_AI/7029",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "刚挖完黄仁勋桃色风波和奥特曼「末日地堡」，《纽约时报》12 月 29 日又盯上 Meta 首席 AI 官 Alexandr Wang。报道拿 45 分钟闭门录音做标题，称他在今夏聚会上骂人类是将被 AI 取代的「弱智」。他还说巨头会敲骨吸髓一般掏空社会，加入 Meta 只为站上牌桌，免得沦为被榨干的骨头。\n\n这篇报道发布的时机极狠。\n\n同一天，美国众议院刚宣布明年 2 月 9 日传唤扎克伯格、奥特曼等五大巨头出席 AI 安全听证会。过去几个月，扎克伯格一直在台前强调 AI 会赋能人类，Alexandr Wang 五周前也公开反对把社会交给 AI。闭门录音一出来，这套说法立刻破功，不少批评者借机喊话国会收紧监管。\n\n硅谷 AI 圈这次真被惹毛了，几小时内抱团反杀。\n\n主办方风投 Greenoaks 先掀桌，指控参会者偷录不公开对话，并贴出一段发稿前交给报社却没被登出来的说明。按主持人的说法，当时是他故意让 Alexandr Wang 讲些刺耳的极端假设，好提醒创业者思考风险。\n\n四分钟后，当天也在场的竞争对手 Anthropic 研究员也出面作证，说自己听着更像在说反话，聊的是他并不想看",
+          "text": "刚挖完黄仁勋桃色风波和奥特曼「末日地堡」，《纽约时报》12 月 29 日又盯上 Meta 首席 AI 官 Alexandr Wang。报道拿 45 分钟闭门录音做标题，称他在今夏聚会上骂人类是将被 AI 取代的「弱智」。他还说巨头会敲骨吸髓一般掏空社会，加入 Meta 只为站上牌桌，免得沦为被榨干的骨头。\n\n这篇报道发布的时机极狠。\n\n同一天，美国众议院刚宣布明年 2 月 9 日传唤扎克伯格、奥特曼等五大巨头出席 AI 安全听证会。过去几个月，扎克伯格一直在台前强调 AI 会赋能人类，Alexandr Wang 五周前也公开反对把社会交给 AI。闭门录音一出来，这套说法立刻破功，不少批评者借机喊话国会收紧监管。\n\n硅谷 AI 圈这次真被惹毛了，几小时内抱团反杀。\n\n主办方风投 Greenoaks 先掀桌，指控参会者偷录不公开对话，并贴出一段发稿前交给报社却没被登出来的说明。按主持人的说法，当时是他故意让 Alexandr Wang 讲些刺耳的极端假设，好提醒创业者思考风险。\n\n四分钟后，当天也在场的竞争对手 Anthropic 研究员也出面作证，说自己听着更像在说反话，聊的是他并不想看到的未来。\n\nYC 掌门 Garry Tan 接着挑出标题毛病，说原话明明是「我们真是一群弱智」，连自己都骂进去了，标题却故意掐掉「我们」。Alexandr Wang 随后承认措辞愚蠢并道歉，但坚称报道断章取义。\n\n投资人 Sarah Guo 直接开火，骂《纽约时报》靠标题党挨个搞臭 Anthropic 以外的科技领袖。主张放手发展 AI 的加速派还把这事和黄仁勋连到一起，指责安全派在借媒体围剿 Meta。\n\n眼下整件事成了罗生门。闭门会没留官方录音，完整音频只在泄密者和报社手里且未公开，当事方拿不出上下文自证。有意思的是，脏话本身反倒成了最好的掩护。硅谷忙着骂媒体坏了规矩，可这些 AI 高管私下到底信不信人类会被淘汰，整场混战里几乎没人接茬。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-30T12:22:39+08:00",
+          "title": "纽约时报想挨个搞臭Anthropic以外的科技领袖？锤完黄仁勋和奥特曼，又爆出Meta首席AI官骂人类是将被AI取代的「弱智」",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-30",
@@ -97126,7 +97174,7 @@
           "hot": false,
           "hour": "2026-12-16 12:00",
           "id": "02fe0e2f19acf8a36ddf",
-          "image": "media/OneMillion_AI/6653_1.webp",
+          "image": "",
           "link": "https://t.me/OneMillion_AI/6653",
           "source": "OneMillion_AI",
           "source_name": "动察Beating AI News",
@@ -97142,7 +97190,7 @@
           "hot": true,
           "hour": "2026-12-16 12:00",
           "id": "1989be303936d0ae4d4f",
-          "image": "media/OneMillion_AI/6652_1.webp",
+          "image": "",
           "link": "https://t.me/OneMillion_AI/6652",
           "source": "OneMillion_AI",
           "source_name": "动察Beating AI News",
@@ -102627,7 +102675,7 @@
         {
           "category": "科技",
           "day": "2026-11-30",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-30 12:00",
           "id": "3cd7a3677138624b790d",
           "image": "",
@@ -113826,10 +113874,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 119,
+      "seven_day_count": 120,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 5,
+      "today_count": 6,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
