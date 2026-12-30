@@ -5014,8 +5014,40 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-30T08:00:16+08:00",
+      "last_update": "2026-12-30T09:03:10+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-30",
+          "hot": false,
+          "hour": "2026-12-30 09:00",
+          "id": "ed7dc083e49304822f58",
+          "image": "",
+          "link": "https://t.me/xhqcankao/34039",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "当地时间周一，以色列国防军正式举行机器人、自主系统及纵深作战部队（Robotics, Autonomy and Depth Branch）成立仪式，标志着该国迎来继陆军、空军和海军之后的第四大军种。根据以军公布的规划，到2028年底，这支新成立的部队将拥有多达100万架无人机、1 万台自主地面机器人，以及1000艘自主无人舰艇。\n\n对于一个人口仅有约1000万的国家而言，这意味着平均每10名国民就对应一架军用无人机。以色列国防军总参谋长扎米尔说，考虑到以色列如同一座四面受威胁的 “孤岛”，发展这支部队是关乎国家生存的必要之举。\n\n—— 财联社",
+          "text": "当地时间周一，以色列国防军正式举行机器人、自主系统及纵深作战部队（Robotics, Autonomy and Depth Branch）成立仪式，标志着该国迎来继陆军、空军和海军之后的第四大军种。根据以军公布的规划，到2028年底，这支新成立的部队将拥有多达100万架无人机、1 万台自主地面机器人，以及1000艘自主无人舰艇。\n\n对于一个人口仅有约1000万的国家而言，这意味着平均每10名国民就对应一架军用无人机。以色列国防军总参谋长扎米尔说，考虑到以色列如同一座四面受威胁的 “孤岛”，发展这支部队是关乎国家生存的必要之举。\n\n—— 财联社",
+          "time": "2026-12-30T09:03:10+08:00",
+          "title": "以色列正式设立“机器人”军种 两年内计划装备百万架无人机",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-30",
+          "hot": false,
+          "hour": "2026-12-30 08:00",
+          "id": "3c7628ee550ee352e1a0",
+          "image": "",
+          "link": "https://t.me/xhqcankao/34038",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "泄露的闭门会议录音显示，Meta首席AI官汪滔在一场私人活动中表示，AI在赚钱和创办企业方面的能力终将超越人类，并对少数科技巨头掌控全球经济的前景表达了担忧。\n\n今年夏天，29岁的汪滔在一场面向硅谷创业者的闭门活动中，围绕AI发展前景发表了长达45分钟的讲话，其间多次爆粗口。\n\n“我们最终都会意识到，AI显然比我们更会赚钱。我们太蠢了，人类实在太蠢了。AI在创办企业方面肯定会比人类做得更好。”他对在场的创业者表示。汪滔还认为，随着AI能力不断提升，在场创业者所从事的工作最终将失去存在的必要性。\n\n—— 凤凰网科技、纽约时报",
+          "text": "泄露的闭门会议录音显示，Meta首席AI官汪滔在一场私人活动中表示，AI在赚钱和创办企业方面的能力终将超越人类，并对少数科技巨头掌控全球经济的前景表达了担忧。\n\n今年夏天，29岁的汪滔在一场面向硅谷创业者的闭门活动中，围绕AI发展前景发表了长达45分钟的讲话，其间多次爆粗口。\n\n“我们最终都会意识到，AI显然比我们更会赚钱。我们太蠢了，人类实在太蠢了。AI在创办企业方面肯定会比人类做得更好。”他对在场的创业者表示。汪滔还认为，随着AI能力不断提升，在场创业者所从事的工作最终将失去存在的必要性。\n\n—— 凤凰网科技、纽约时报",
+          "time": "2026-12-30T08:31:47+08:00",
+          "title": "Meta首席AI官称人类“太蠢”，AI比人类更会赚钱",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-30",
@@ -33034,10 +33066,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 102,
+      "seven_day_count": 104,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 4,
+      "today_count": 6,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -36880,8 +36912,24 @@
     },
     {
       "id": "CE_Observe",
-      "last_update": "2026-12-29T18:27:30+08:00",
+      "last_update": "2026-12-30T08:26:32+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-30",
+          "hot": false,
+          "hour": "2026-12-30 08:00",
+          "id": "0c28666d488d974c2310",
+          "image": "media/CE_Observe/45110_1.jpg",
+          "link": "https://t.me/CE_Observe/45110",
+          "source": "CE_Observe",
+          "source_name": "每日消费电子观察",
+          "summary": "真就卡在最后一个月发布啊？",
+          "text": "真就卡在最后一个月发布啊？",
+          "time": "2026-12-30T08:26:32+08:00",
+          "title": "摩尔线程：预计年内推出基于“花港”架构的全功能GPU产品",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-29",
@@ -49860,17 +49908,33 @@
         }
       ],
       "name": "每日消费电子观察",
-      "seven_day_count": 35,
+      "seven_day_count": 36,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/CE_Observe"
     },
     {
       "id": "TimeHorizonX",
-      "last_update": "2026-12-29T17:51:46+08:00",
+      "last_update": "2026-12-30T08:47:55+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-30",
+          "hot": false,
+          "hour": "2026-12-30 08:00",
+          "id": "c0ca2e09925757185b48",
+          "image": "media/TimeHorizonX/2111_1.jpg",
+          "link": "https://t.me/TimeHorizonX/2111",
+          "source": "TimeHorizonX",
+          "source_name": "Time经济观察",
+          "summary": "这是美国劳动力市场数据，也存在体感远比单纯失业率更为疲弱的情况，尤其青年组，AI替代的焦虑感不可忽视",
+          "text": "这是美国劳动力市场数据，也存在体感远比单纯失业率更为疲弱的情况，尤其青年组，AI替代的焦虑感不可忽视",
+          "time": "2026-12-30T08:47:55+08:00",
+          "title": "这是美国劳动力市场数据，也存在体感远比单纯失业率更为疲弱的情况，尤其青年组，AI替代的焦虑感不可忽视",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-29",
@@ -53297,10 +53361,10 @@
         }
       ],
       "name": "Time经济观察",
-      "seven_day_count": 18,
+      "seven_day_count": 19,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/TimeHorizonX"
     },
@@ -68188,7 +68252,7 @@
         {
           "category": "科技",
           "day": "2026-11-30",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-30 09:00",
           "id": "058547acf01ddf780751",
           "image": "",
@@ -85340,7 +85404,7 @@
           "hot": false,
           "hour": "2026-12-16 08:00",
           "id": "00dbad4e7b557bdbc12e",
-          "image": "media/NewlearnerChannel/16248_1.webp",
+          "image": "",
           "link": "https://t.me/NewlearnerChannel/16248",
           "source": "NewlearnerChannel",
           "source_name": "Newlearnerの自留地",
