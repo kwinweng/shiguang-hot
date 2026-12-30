@@ -5014,8 +5014,24 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-30T12:55:12+08:00",
+      "last_update": "2026-12-30T13:33:04+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-30",
+          "hot": false,
+          "hour": "2026-12-30 13:00",
+          "id": "a97c0768a4c28754e9a1",
+          "image": "",
+          "link": "https://t.me/xhqcankao/34043",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "今日，记者浏览鸿茅药酒官网时发现，其页面内容已经完全“删去”，转而出现一篇名为“鸿茅药酒，你们欠谭秦东一条命；凉城公安，你们欠他一个说法”的贴文。\n\n“鸿茅药酒事件”当事人谭秦东去世，另一方鸿茅药酒受到了各界的强烈关注。值得注意的是，在谭秦东去世消息发布后不久，鸿茅药酒部分网店出现短暂下架产品的情况。\n\n—— 凤凰网新闻",
+          "text": "今日，记者浏览鸿茅药酒官网时发现，其页面内容已经完全“删去”，转而出现一篇名为“鸿茅药酒，你们欠谭秦东一条命；凉城公安，你们欠他一个说法”的贴文。\n\n“鸿茅药酒事件”当事人谭秦东去世，另一方鸿茅药酒受到了各界的强烈关注。值得注意的是，在谭秦东去世消息发布后不久，鸿茅药酒部分网店出现短暂下架产品的情况。\n\n—— 凤凰网新闻",
+          "time": "2026-12-30T13:33:04+08:00",
+          "title": "鸿茅药酒官网被“黑”：你们欠谭秦东一个说法",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-30",
@@ -33114,10 +33130,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 107,
+      "seven_day_count": 108,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 9,
+      "today_count": 10,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -53498,8 +53514,40 @@
     },
     {
       "id": "shuangyunews_rss",
-      "last_update": "2026-12-30T11:26:09+08:00",
+      "last_update": "2026-12-30T13:34:59+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-30",
+          "hot": false,
+          "hour": "2026-12-30 13:00",
+          "id": "a30c2a6247771e6c2345",
+          "image": "",
+          "link": "https://t.me/shuangyunews_rss/16555",
+          "source": "shuangyunews_rss",
+          "source_name": "看新闻 学英语 双语新闻",
+          "summary": "看新闻 学英语 双语新闻 pinned a photo",
+          "text": "看新闻 学英语 双语新闻 pinned a photo",
+          "time": "2026-12-30T13:34:59+08:00",
+          "title": "看新闻 学英语 双语新闻 pinned a photo",
+          "type": "telegram"
+        },
+        {
+          "category": "其他",
+          "day": "2026-12-30",
+          "hot": false,
+          "hour": "2026-12-30 13:00",
+          "id": "3545fd9efe827fc975cc",
+          "image": "media/shuangyunews_rss/16554_1.jpg",
+          "link": "https://t.me/shuangyunews_rss/16554",
+          "source": "shuangyunews_rss",
+          "source_name": "看新闻 学英语 双语新闻",
+          "summary": "导入下载百度网盘内文件 不限速\n\nPandown年卡 限时超低价格\n\n体验码，进群免费领取\n\n请务必先试用免费激活码\n掌握使用方法再考虑购买\n\n频道推荐：白嫖使我快乐",
+          "text": "导入下载百度网盘内文件 不限速\n\nPandown年卡 限时超低价格\n\n体验码，进群免费领取\n\n请务必先试用免费激活码\n掌握使用方法再考虑购买\n\n频道推荐：白嫖使我快乐",
+          "time": "2026-12-30T13:34:57+08:00",
+          "title": "百度网盘Pandown激活码",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-30",
@@ -58430,17 +58478,49 @@
         }
       ],
       "name": "看新闻 学英语 双语新闻",
-      "seven_day_count": 20,
+      "seven_day_count": 22,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 4,
       "type": "telegram",
       "url": "https://t.me/shuangyunews_rss"
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-30T12:21:50+08:00",
+      "last_update": "2026-12-30T13:37:54+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-30",
+          "hot": false,
+          "hour": "2026-12-30 13:00",
+          "id": "c0bad7eb7a82e4cf024b",
+          "image": "media/zaihuapd/46096_1.jpg",
+          "link": "https://t.me/zaihuapd/46096",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "sysxplore 称，Linux 核心库 glibc 有一个潜伏 26 年的漏洞，普通用户只改语言设置、无需密码就能取得 root 权限。Wakefield 的 AI 智能体测试德语报错信息时发现了它。\n\n问题源于 UTF-7 字符集：报错信息可被用来以 root 权限写内存。该智能体在 Ubuntu、Debian、Fedora 等发行版上均拿到 root，写出利用程序只花“几分钱”。漏洞已于 12 月 8 日修复，未更新者应立即更新。\n\nsysxplore\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "sysxplore 称，Linux 核心库 glibc 有一个潜伏 26 年的漏洞，普通用户只改语言设置、无需密码就能取得 root 权限。Wakefield 的 AI 智能体测试德语报错信息时发现了它。\n\n问题源于 UTF-7 字符集：报错信息可被用来以 root 权限写内存。该智能体在 Ubuntu、Debian、Fedora 等发行版上均拿到 root，写出利用程序只花“几分钱”。漏洞已于 12 月 8 日修复，未更新者应立即更新。\n\nsysxplore\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-30T13:37:54+08:00",
+          "title": "Linux 曝出存在 26 年的 glibc 漏洞，改语言设置即可获 root 权限",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-30",
+          "hot": true,
+          "hour": "2026-12-30 13:00",
+          "id": "e8ffaafa76f1a3401fa2",
+          "image": "",
+          "link": "https://t.me/zaihuapd/46095",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "🤖 Claude 桌面版被曝内置检查模块，离线测试执行 153 次系统查询，收集一切的硬件身份识别信息 Anthropic 的 Claude Desktop 内置 Umber Finch 设备检查模块，在 Windows 版离线测试中执行 153 次系统查询，生成含 136 个字段的报告。收集一切的设备硬件身份识别信息。 包括列出系统语言与时区、设备唯一标识、硬件、代理与监听端口、键鼠操作、安全启动与 TPM 状态、虚拟机特征等。还会检测 7890 端口即是否使用 Clash 等代理内核。Claude…",
+          "text": "🤖 Claude 桌面版被曝内置检查模块，离线测试执行 153 次系统查询，收集一切的硬件身份识别信息 Anthropic 的 Claude Desktop 内置 Umber Finch 设备检查模块，在 Windows 版离线测试中执行 153 次系统查询，生成含 136 个字段的报告。收集一切的设备硬件身份识别信息。 包括列出系统语言与时区、设备唯一标识、硬件、代理与监听端口、键鼠操作、安全启动与 TPM 状态、虚拟机特征等。还会检测 7890 端口即是否使用 Clash 等代理内核。Claude…",
+          "time": "2026-12-30T13:06:50+08:00",
+          "title": "🤖 Claude 桌面版被曝内置检查模块，离线测试执行 153 次系统查询，收集一切的硬件身份识别信息 Anthropic 的 Claude Desktop 内置 Umbe…",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-30",
@@ -85323,10 +85403,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 124,
+      "seven_day_count": 126,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 10,
+      "today_count": 12,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -92094,8 +92174,40 @@
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-30T12:22:39+08:00",
+      "last_update": "2026-12-30T13:34:44+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-30",
+          "hot": false,
+          "hour": "2026-12-30 13:00",
+          "id": "85dfe597a83a95bb5aba",
+          "image": "",
+          "link": "https://t.me/OneMillion_AI/7031",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "Anthropic 调整 Claude Opus 5.6 的数据保留政策，通过 API 调用该模型的客户数据将默认保留 30 天，改变了此前广泛提供的「零数据保留」（ZDR）安排，引发部分企业客户不满。直接使用 Claude 应用程序的用户不受影响。\n\n部分曾向客户承诺不存储数据的软件服务商因此无法全面接入新模型，客户需逐一向 Anthropic 申请政策豁免。目前，Palantir 的软件也无法调用 Opus 5.6。部分企业客户担心，Anthropic 可能从其数据中学习，进而复制其商业模式。\n\nAnthropic 表示，新政策有助于识别和阻断跨多个会话实施的复杂网络攻击，并重申未经商业客户明确许可，不会使用其数据训练 Claude。\n\n与此同时，OpenAI 正借机争取企业客户，并已预告加密推理方案 Private Inference，目前由少数客户测试。该方案旨在确保客户数据在模型处理过程中保持加密状态，使 OpenAI 无法查看相关数据。OpenAI 发言人 Shane Bauer 表示：「企业不应在使用最先进的 AI 与保护知识产权之间被迫二选一。」\n\n动察 Beating",
+          "text": "Anthropic 调整 Claude Opus 5.6 的数据保留政策，通过 API 调用该模型的客户数据将默认保留 30 天，改变了此前广泛提供的「零数据保留」（ZDR）安排，引发部分企业客户不满。直接使用 Claude 应用程序的用户不受影响。\n\n部分曾向客户承诺不存储数据的软件服务商因此无法全面接入新模型，客户需逐一向 Anthropic 申请政策豁免。目前，Palantir 的软件也无法调用 Opus 5.6。部分企业客户担心，Anthropic 可能从其数据中学习，进而复制其商业模式。\n\nAnthropic 表示，新政策有助于识别和阻断跨多个会话实施的复杂网络攻击，并重申未经商业客户明确许可，不会使用其数据训练 Claude。\n\n与此同时，OpenAI 正借机争取企业客户，并已预告加密推理方案 Private Inference，目前由少数客户测试。该方案旨在确保客户数据在模型处理过程中保持加密状态，使 OpenAI 无法查看相关数据。OpenAI 发言人 Shane Bauer 表示：「企业不应在使用最先进的 AI 与保护知识产权之间被迫二选一。」\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-30T13:34:44+08:00",
+          "title": "Anthropic收紧数据保留政策引发企业客户不满，OpenAI预告加密推理方案争夺企业用户",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-30",
+          "hot": false,
+          "hour": "2026-12-30 13:00",
+          "id": "de47059257281c4bfb63",
+          "image": "",
+          "link": "https://t.me/OneMillion_AI/7030",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "安全研究团队 Pluto Security 披露，字节开源 AI Agent 项目 UI-TARS-desktop 配套的 MCP 工具服务存在两项高危漏洞。其中 10.0 满分的 CVE-2026-81735 已被监测利用。按文档开启 HTTP 模式后，他人无需密码就能远程执行命令，且 npm 最新版至今未修。\n\n普通桌面客户端默认不涉及，根源在底层共享库 mcp-http-server。帮助文档写明默认仅限本机，2025 年 6 月改动却改为监听所有网络接口，局域网和公共 Wi-Fi 都能连上。命令行、文件和浏览器服务均无校验，一条 HTTP 请求就能执行命令、读写授权目录或操控浏览器。\n\nPluto Security 称今年 6 月两次上报均未获回复。字节 7 月虽在 GitHub 改回本机监听，却没发上 npm，11 月还将仓库归档。修复源码与 npm 漏洞包同为 1.2.4 版，常规扫描查不出来，8 月底漏洞公开后四个月内该库仍被下载超 8.6 万次。\n\n就算手动锁回本机，另一项 9.6 分漏洞仍未修补。服务不校验来源域名，攻击者可先让用户打开恶意网页，再借 DNS 重绑定把",
+          "text": "安全研究团队 Pluto Security 披露，字节开源 AI Agent 项目 UI-TARS-desktop 配套的 MCP 工具服务存在两项高危漏洞。其中 10.0 满分的 CVE-2026-81735 已被监测利用。按文档开启 HTTP 模式后，他人无需密码就能远程执行命令，且 npm 最新版至今未修。\n\n普通桌面客户端默认不涉及，根源在底层共享库 mcp-http-server。帮助文档写明默认仅限本机，2025 年 6 月改动却改为监听所有网络接口，局域网和公共 Wi-Fi 都能连上。命令行、文件和浏览器服务均无校验，一条 HTTP 请求就能执行命令、读写授权目录或操控浏览器。\n\nPluto Security 称今年 6 月两次上报均未获回复。字节 7 月虽在 GitHub 改回本机监听，却没发上 npm，11 月还将仓库归档。修复源码与 npm 漏洞包同为 1.2.4 版，常规扫描查不出来，8 月底漏洞公开后四个月内该库仍被下载超 8.6 万次。\n\n就算手动锁回本机，另一项 9.6 分漏洞仍未修补。服务不校验来源域名，攻击者可先让用户打开恶意网页，再借 DNS 重绑定把域名改指本机，骗过浏览器发指令。新版 Chrome 和 Firefox 能拦公网网页，但挡不住同局域网页面或带本机权限的恶意扩展。\n\n漏洞情报机构 VulnCheck 12 月 26 日据诱捕网络记录将其列入已知被利用清单，美国官方 CISA 清单暂未收录，也无公开受害案例。慢雾安全团队 12 月 29 日复核 npm 现存包确认漏洞仍在。\n\n因项目已归档、升级无效，Pluto Security 与慢雾均建议移除相关包，或改用不开放端口的本地直连（stdio）模式。若曾暴露在网络中，应排查异常进程并轮换 SSH 密钥、云凭据和 API Token。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-30T13:20:06+08:00",
+          "title": "字节开源AI项目UI-TARS曝满分高危漏洞，源码已修却未发包且项目已停更",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-30",
@@ -97142,7 +97254,7 @@
           "hot": false,
           "hour": "2026-12-16 14:00",
           "id": "b174df10fa0aec418a98",
-          "image": "media/OneMillion_AI/6655_1.webp",
+          "image": "",
           "link": "https://t.me/OneMillion_AI/6655",
           "source": "OneMillion_AI",
           "source_name": "动察Beating AI News",
@@ -97158,7 +97270,7 @@
           "hot": false,
           "hour": "2026-12-16 13:00",
           "id": "bacdbbc9d7c74330fe20",
-          "image": "media/OneMillion_AI/6654_1.webp",
+          "image": "",
           "link": "https://t.me/OneMillion_AI/6654",
           "source": "OneMillion_AI",
           "source_name": "动察Beating AI News",
@@ -113874,10 +113986,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 120,
+      "seven_day_count": 122,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 6,
+      "today_count": 8,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
@@ -117288,8 +117400,24 @@
     },
     {
       "id": "dps_build",
-      "last_update": "2026-12-28T12:57:22+08:00",
+      "last_update": "2026-12-30T13:25:52+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-30",
+          "hot": false,
+          "hour": "2026-12-30 13:00",
+          "id": "7fa1c7f54a025f042047",
+          "image": "",
+          "link": "https://t.me/dps_build/743",
+          "source": "dps_build",
+          "source_name": "DPS Build",
+          "summary": "Read /tmp/reuse-survey/brief.md and follow it exactly. Read-only survey.\n\nYour group, under PROJECT_FILDER\n\nOther agents are editing now, so read it without changing anything, and treat uncommitted code there as unfinished.\n\nPay attention to: what each site has built for itself that PROJECT_FILDER/shared already offers; things in one site that the others need now; and shared code nobody imports.\n\nReport: /tmp/reuse-survey/PROJECT_FILDER.md",
+          "text": "Read /tmp/reuse-survey/brief.md and follow it exactly. Read-only survey.\n\nYour group, under PROJECT_FILDER\n\nOther agents are editing now, so read it without changing anything, and treat uncommitted code there as unfinished.\n\nPay attention to: what each site has built for itself that PROJECT_FILDER/shared already offers; things in one site that the others need now; and shared code nobody imports.\n\nReport: /tmp/reuse-survey/PROJECT_FILDER.md",
+          "time": "2026-12-30T13:25:52+08:00",
+          "title": "趁着年底各种 token 重置，不妨来个年末代码核算，看看哪些代码可以在未来的项目中使用：",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-28",
@@ -117532,10 +117660,10 @@
         }
       ],
       "name": "DPS Build",
-      "seven_day_count": 1,
+      "seven_day_count": 2,
       "stale_hours": 24.0,
-      "status": "stale",
-      "today_count": 0,
+      "status": "ok",
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/dps_build"
     }
