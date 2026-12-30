@@ -1,6 +1,48 @@
 {
   "messages": [
     {
+      "category": "软件与 App",
+      "day": "2026-12-30",
+      "id": "trial-9353a48c929577922fdc",
+      "image": "https://cdn5.telesco.pe/file/dHxq_5f78sHllMiI6MTjFxGsbWoCaRIhJNPmTLk5Fr284ftbobg7rLIS2t9iy_dELZoke5kyzAa1kUSCyA-NDgTfk6q7s3eFgnMzXYf0PCTTcskwt_U6c9IMQMb2nUNBpMwVBP8779eJkA5qFyScm1ofmVgx04ua4f932q71muqMqSRz2t3qOWOzqwE0xyiWxAx026wnFQKLMMUiZ-8JEPGTUIxe_zwAhR7wvgKVgZExtehpV7KvsgD-JApfd_Bceg2wZDEclXgoO0yLVRxLkfFyqRUAlwrBBFrP3OWd94Lk5bWIeMZCa8yWRxt6V8UfY3qP9_6oJZVxADiiCeO0jA.jpg",
+      "link": "https://t.me/sspai/15090",
+      "section": "play",
+      "source": "sspai",
+      "source_name": "TG 少数派",
+      "summary": "#派早报\n派早报：摩尔线程发布 MTT S180 显卡等多款新品、2027 年两新政策公布等\n作者：少数派编辑部\n• 摩尔线程发布 MTT S180 显卡等多款新品\n• 发改委财政部公布 2027 年两新政策\n• 腾讯推出个人 AI 助手小元\n• 腾势 Z 纯电跑车正式上市\n• 欢喜云宣布云相册将停止服务\n• 字节跳动发布 SeedWorld 世界模型\n• 蔚来推送 Banyan 榕 4.0.0 系统\n• 不妨一看的简讯",
+      "text": "#派早报\n派早报：摩尔线程发布 MTT S180 显卡等多款新品、2027 年两新政策公布等\n作者：少数派编辑部\n• 摩尔线程发布 MTT S180 显卡等多款新品\n• 发改委财政部公布 2027 年两新政策\n• 腾讯推出个人 AI 助手小元\n• 腾势 Z 纯电跑车正式上市\n• 欢喜云宣布云相册将停止服务\n• 字节跳动发布 SeedWorld 世界模型\n• 蔚来推送 Banyan 榕 4.0.0 系统\n• 不妨一看的简讯",
+      "time": "2026-12-30T00:02:26+00:00",
+      "title": "#派早报"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2026-12-29",
+      "id": "trial-c1439bddb4f523b1bff5",
+      "image": "https://cdn5.telesco.pe/file/OjPrABdcCsD14WdVC7Z4C7FhqjPwGovNXNN5P3TOdpsCl7P0b05WST4Gm1eWN6tj1hy87tFBgyxQHgjiZwtta2b27qynJBTQJSg_MXNro422Q_fRslWXTWAxIXGrpvSA89EJ2plP1viqDEjRzWt4vyUH6pxS5gtKPb6q4CHy4_dSEvt3TsoC9sSWgnzpFI0X5e9fyvEiR08TG7i57jR_MSOuJ4ATmhLSd31974-x5x3Ap-aNmr0TRvyrBnQRxLibgV2j02kV5zY9Dtz2MJcb0jV3yFRdx86UKaG-zLOjTwmK6kOXCfPCiL6KoVSJPBUi65VA1Rn7Q6f_CI5TivBbTA.jpg",
+      "link": "https://t.me/Apps_Share/1980",
+      "section": "play",
+      "source": "Apps_Share",
+      "source_name": "iOS 限免 & 降价",
+      "summary": "标签： 内购限免、摄影与录像、工具\n\n备注： iOS≥17.0，3天未更\n\n推荐： by Sean Bishop，美区暂未免\n\n链接： 今日第1款软件 下载链接\n\n群组： @Appshare_Group · 投稿",
+      "text": "标签： 内购限免、摄影与录像、工具\n\n备注： iOS≥17.0，3天未更\n\n推荐： by Sean Bishop，美区暂未免\n\n链接： 今日第1款软件 下载链接\n\n群组： @Appshare_Group · 投稿",
+      "time": "2026-12-29T23:54:05+00:00",
+      "title": "标签： 内购限免、摄影与录像、工具"
+    },
+    {
+      "category": "苹果数码",
+      "day": "2026-12-29",
+      "id": "trial-e059383364c3860d00de",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2025/12/airpods-pro-3-table.jpg?quality=82&strip=all&w=1600",
+      "link": "https://9to5mac.com/2026/12/29/airpods-pro-3-storage-bug-iphone/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "A bizarre firmware bug affecting some AirPods Pro 3 appears to be filling up iPhone storage with repeated downloads of an update that can’t be installed. more…",
+      "text": "A bizarre firmware bug affecting some AirPods Pro 3 appears to be filling up iPhone storage with repeated downloads of an update that can’t be installed. more…",
+      "time": "2026-12-29T23:11:35+00:00",
+      "title": "Bizarre AirPods Pro 3 bug may be stealing your iPhone storage"
+    },
+    {
       "category": "苹果数码",
       "day": "2026-12-29",
       "id": "trial-86e4a47376af6a4a799e",
