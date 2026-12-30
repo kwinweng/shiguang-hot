@@ -5014,8 +5014,24 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-30T22:05:24+08:00",
+      "last_update": "2026-12-31T06:54:12+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-31",
+          "hot": false,
+          "hour": "2026-12-31 06:00",
+          "id": "4f514ac85b67938e8309",
+          "image": "",
+          "link": "https://t.me/xhqcankao/34052",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "《纽约时报》报道称，SpaceX工程师曾使用Anthropic的模型训练Grok。马斯克随后在X上抨击该报，称近期是他下令暂停SpaceX和特斯拉使用Anthropic的服务，起因是双方对经过AI工具处理的数据如何使用存在分歧。\n\n《纽约时报》援引知情人士称，SpaceX团队原计划收集100万个由Claude分步骤完成编程任务的样例，用来训练Grok的编程模型，最终在收集约10万个后停止。\n\n对此，马斯克称，企业使用AI工具处理工程数据，工具供应商不应因此取得这些数据的所有权。马斯克还表示，双方很快解决了争议，他在几天内恢复了访问权限，特斯拉上周已与Anthropic签署长期使用协议。\n\n—— 凤凰网科技",
+          "text": "《纽约时报》报道称，SpaceX工程师曾使用Anthropic的模型训练Grok。马斯克随后在X上抨击该报，称近期是他下令暂停SpaceX和特斯拉使用Anthropic的服务，起因是双方对经过AI工具处理的数据如何使用存在分歧。\n\n《纽约时报》援引知情人士称，SpaceX团队原计划收集100万个由Claude分步骤完成编程任务的样例，用来训练Grok的编程模型，最终在收集约10万个后停止。\n\n对此，马斯克称，企业使用AI工具处理工程数据，工具供应商不应因此取得这些数据的所有权。马斯克还表示，双方很快解决了争议，他在几天内恢复了访问权限，特斯拉上周已与Anthropic签署长期使用协议。\n\n—— 凤凰网科技",
+          "time": "2026-12-31T06:54:12+08:00",
+          "title": "Grok“蒸馏”Claude引争议，马斯克炮轰《纽约时报》",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-30",
@@ -33258,10 +33274,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 95,
+      "seven_day_count": 96,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
