@@ -37184,8 +37184,40 @@
     },
     {
       "id": "CE_Observe",
-      "last_update": "2026-12-30T15:40:35+08:00",
+      "last_update": "2026-12-31T01:02:39+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-31",
+          "hot": false,
+          "hour": "2026-12-31 01:00",
+          "id": "de0d572f6a88f31fa676",
+          "image": "",
+          "link": "https://t.me/CE_Observe/45116",
+          "source": "CE_Observe",
+          "source_name": "每日消费电子观察",
+          "summary": "狠狠的干美团",
+          "text": "狠狠的干美团",
+          "time": "2026-12-31T01:02:39+08:00",
+          "title": "为外卖平台补贴划红线 市场监管总局发布公告",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-30",
+          "hot": false,
+          "hour": "2026-12-30 22:00",
+          "id": "917e2eb9db13af2c7c07",
+          "image": "",
+          "link": "https://t.me/CE_Observe/45115",
+          "source": "CE_Observe",
+          "source_name": "每日消费电子观察",
+          "summary": "广电总局重申：扶持真人微短剧，规范AI微短剧",
+          "text": "广电总局重申：扶持真人微短剧，规范AI微短剧",
+          "time": "2026-12-30T22:18:32+08:00",
+          "title": "广电总局重申：扶持真人微短剧，规范AI微短剧",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-30",
@@ -50244,10 +50276,10 @@
         }
       ],
       "name": "每日消费电子观察",
-      "seven_day_count": 34,
+      "seven_day_count": 36,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/CE_Observe"
     },
@@ -63311,7 +63343,7 @@
           "hot": false,
           "hour": "2026-12-17 00:00",
           "id": "76e10bc87a1f01fb02fb",
-          "image": "media/zaihuapd/45819_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45819",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -68604,7 +68636,7 @@
         {
           "category": "科技",
           "day": "2026-12-01",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-01 12:00",
           "id": "209746ffc11fa6080dcb",
           "image": "",
