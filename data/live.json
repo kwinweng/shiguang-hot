@@ -1,6 +1,75 @@
 {
   "hours": [
     {
+      "hour": "2026-12-30 23:00",
+      "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-30",
+          "hot": false,
+          "hour": "2026-12-30 23:00",
+          "id": "a5fb0806c6b0b09e9747",
+          "image": "",
+          "link": "https://t.me/zaihuapd/46113",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "11 月，SpaceX 和特斯拉工程师收到内部通知，Anthropic 模型访问被立即禁用；SpaceX 数百名训练 Grok 的数据标注人员被要求停用外部 AI 模型，相关项目关闭。\n\n几天后特斯拉恢复访问，部分 SpaceX 工程师也获恢复，但参与 Grok 训练者被永久切断访问，Anthropic 获审计权。报道称，SpaceX 工程师曾暗中用 Anthropic 模型训练 Grok，Anthropic 高管投诉后触发限制。\n\n纽约时报\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "11 月，SpaceX 和特斯拉工程师收到内部通知，Anthropic 模型访问被立即禁用；SpaceX 数百名训练 Grok 的数据标注人员被要求停用外部 AI 模型，相关项目关闭。\n\n几天后特斯拉恢复访问，部分 SpaceX 工程师也获恢复，但参与 Grok 训练者被永久切断访问，Anthropic 获审计权。报道称，SpaceX 工程师曾暗中用 Anthropic 模型训练 Grok，Anthropic 高管投诉后触发限制。\n\n纽约时报\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-30T23:59:42+08:00",
+          "title": "SpaceX 被曝私下用 Claude 训练 Grok，数百人参与的 Grok 训练被叫停",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-30",
+          "hot": false,
+          "hour": "2026-12-30 23:00",
+          "id": "028328f8892be2a31248",
+          "image": "",
+          "link": "https://t.me/OneMillion_AI/7050",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "《纽约时报》称，马斯克旗下 SpaceX 的工程师曾秘密使用 Anthropic 的人工智能模型训练 Grok 聊天机器人。Anthropic 发现后切断了相关访问。报道称，Anthropic 在发现违规模型蒸馏后，切断了 SpaceX 和 Tesla 对 Anthropic AI 模型的访问。模型蒸馏是指用另一家公司模型的输出训练自己的模型。报道还称，双方关系紧张，可能使 Anthropic 计划以每月 30 亿美元向 SpaceX 租赁数据中心的安排变得复杂。\n\n值得注意的是，《纽约时报》立场存疑，近期持续刊发涉及加密行业及科技巨头的争议性报道，报道对象还包括特朗普和英伟达 CEO 黄仁勋等人物，相关内容多次触及政治关系、商业利益及潜在风险，对市场情绪具有较强影响。《纽约时报》同时抱团 Anthropic 四处出击，所刊发报道多有标题党之嫌， 惹硅谷 AI 圈众怒。在量子风险问题上，《纽约时报》曾表示 Anthropic 10 月发现椭圆曲线加密标准存在弱点，为量子恐慌推波助澜，然而这些弱点一直存在，并非近期新出现的问题，不影响 NIST 已发布的后量子密码学标准，也不会对公众构成",
+          "text": "《纽约时报》称，马斯克旗下 SpaceX 的工程师曾秘密使用 Anthropic 的人工智能模型训练 Grok 聊天机器人。Anthropic 发现后切断了相关访问。报道称，Anthropic 在发现违规模型蒸馏后，切断了 SpaceX 和 Tesla 对 Anthropic AI 模型的访问。模型蒸馏是指用另一家公司模型的输出训练自己的模型。报道还称，双方关系紧张，可能使 Anthropic 计划以每月 30 亿美元向 SpaceX 租赁数据中心的安排变得复杂。\n\n值得注意的是，《纽约时报》立场存疑，近期持续刊发涉及加密行业及科技巨头的争议性报道，报道对象还包括特朗普和英伟达 CEO 黄仁勋等人物，相关内容多次触及政治关系、商业利益及潜在风险，对市场情绪具有较强影响。《纽约时报》同时抱团 Anthropic 四处出击，所刊发报道多有标题党之嫌， 惹硅谷 AI 圈众怒。在量子风险问题上，《纽约时报》曾表示 Anthropic 10 月发现椭圆曲线加密标准存在弱点，为量子恐慌推波助澜，然而这些弱点一直存在，并非近期新出现的问题，不影响 NIST 已发布的后量子密码学标准，也不会对公众构成即时威胁。\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-30T23:45:19+08:00",
+          "title": "《纽约时报》：SpaceX曾秘密使用Claude训练Grok，Anthropic发现蒸馏后切断SpaceX和Tesla访问",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-30",
+          "hot": false,
+          "hour": "2026-12-30 23:00",
+          "id": "5982bcdefbf783ec885c",
+          "image": "",
+          "link": "https://t.me/zaihuapd/46112",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "英国明年 5 月 26 日起禁止 16 岁以下儿童使用主要社媒 英国政府 12 月 7 日公布，自 2027 年 5 月 26 日起禁止 16 岁以下儿童使用 YouTube、X、脸书、Instagram、TikTok 和 Snapchat 等主要社交媒体，违规平台最高可被罚全球营业额的 10%。 英国通讯管理局将于 2027 年 5 月 7 日公布最终受管平台名单，这些平台须采用“高度有效”的年龄核验措施。即时通讯、网络游戏及音乐串流等服务获豁免。 GOV.UK 🌸 科技圈· 茶馆 · 投稿",
+          "text": "英国明年 5 月 26 日起禁止 16 岁以下儿童使用主要社媒 英国政府 12 月 7 日公布，自 2027 年 5 月 26 日起禁止 16 岁以下儿童使用 YouTube、X、脸书、Instagram、TikTok 和 Snapchat 等主要社交媒体，违规平台最高可被罚全球营业额的 10%。 英国通讯管理局将于 2027 年 5 月 7 日公布最终受管平台名单，这些平台须采用“高度有效”的年龄核验措施。即时通讯、网络游戏及音乐串流等服务获豁免。 GOV.UK 🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-30T23:23:52+08:00",
+          "title": "英国明年 5 月 26 日起禁止 16 岁以下儿童使用主要社媒 英国政府 12 月 7 日公布，自 2027 年 5 月 26 日起禁止 16 岁以下儿童使用 YouTub…",
+          "type": "telegram"
+        },
+        {
+          "category": "其他",
+          "day": "2026-12-30",
+          "hot": false,
+          "hour": "2026-12-30 23:00",
+          "id": "e4dc6691824cad34c63b",
+          "image": "media/reorx_share/7372_1.jpg",
+          "link": "https://t.me/reorx_share/7372",
+          "source": "reorx_share",
+          "source_name": "Reorx’s Forge",
+          "summary": "自从我给 Vibench 实现了便于审阅的可视化方案后，就常常为各种过于精美的示意图感到受宠若惊。只能说还是以前对着终端发呆的日子太苦了，生活好点了反而不习惯。",
+          "text": "自从我给 Vibench 实现了便于审阅的可视化方案后，就常常为各种过于精美的示意图感到受宠若惊。只能说还是以前对着终端发呆的日子太苦了，生活好点了反而不习惯。",
+          "time": "2026-12-30T23:18:10+08:00",
+          "title": "也不知道 Opus 是怎么做出这种带标注的截图的，难不成写个网页再渲染成图片吗",
+          "type": "telegram"
+        }
+      ]
+    },
+    {
       "hour": "2026-12-30 22:00",
       "messages": [
         {
@@ -20834,7 +20903,7 @@
           "hot": true,
           "hour": "2026-12-16 23:00",
           "id": "1f7ecf52d1bf6943f966",
-          "image": "media/zaihuapd/45817_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45817",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -43131,7 +43200,7 @@
         {
           "category": "科技",
           "day": "2026-12-02",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-02 18:00",
           "id": "70b69ba15cacbe3b24b5",
           "image": "",
@@ -43370,7 +43439,7 @@
         {
           "category": "财经",
           "day": "2026-12-02",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-02 15:00",
           "id": "643722a671269de8de94",
           "image": "",
@@ -43450,7 +43519,7 @@
         {
           "category": "财经",
           "day": "2026-12-02",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-02 15:00",
           "id": "5688c6d43cb0669ae7b1",
           "image": "",
@@ -43567,7 +43636,7 @@
         {
           "category": "国际",
           "day": "2026-12-02",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-02 14:00",
           "id": "1083b69213b8415befe0",
           "image": "",
@@ -44795,7 +44864,7 @@
         {
           "category": "财经",
           "day": "2026-12-01",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-01 22:00",
           "id": "4c31dc10a9c850635a81",
           "image": "",
@@ -45896,7 +45965,7 @@
         {
           "category": "科技",
           "day": "2026-12-01",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-01 13:00",
           "id": "400177c9da3cf09226b6",
           "image": "",
@@ -46247,7 +46316,7 @@
         {
           "category": "科技",
           "day": "2026-12-01",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-01 10:00",
           "id": "fe522879cf23edf2ef1b",
           "image": "",
@@ -46316,7 +46385,7 @@
         {
           "category": "科技",
           "day": "2026-12-01",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-01 09:00",
           "id": "4874190d774a8a2540fb",
           "image": "",
@@ -46550,7 +46619,7 @@
         {
           "category": "科技",
           "day": "2026-12-01",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-01 07:00",
           "id": "62f677348f6e601dc3a7",
           "image": "",
@@ -46773,7 +46842,7 @@
         {
           "category": "科技",
           "day": "2026-11-30",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-30 23:00",
           "id": "8b23a40e068e0bae5593",
           "image": "",
@@ -46805,7 +46874,7 @@
         {
           "category": "科技",
           "day": "2026-11-30",
-          "hot": true,
+          "hot": false,
           "hour": "2026-11-30 23:00",
           "id": "1784f9a8522466cba7bd",
           "image": "",
@@ -121583,6 +121652,70 @@
   ],
   "messages": [
     {
+      "category": "科技",
+      "day": "2026-12-30",
+      "hot": false,
+      "hour": "2026-12-30 23:00",
+      "id": "a5fb0806c6b0b09e9747",
+      "image": "",
+      "link": "https://t.me/zaihuapd/46113",
+      "source": "zaihuapd",
+      "source_name": "在花科技圈",
+      "summary": "11 月，SpaceX 和特斯拉工程师收到内部通知，Anthropic 模型访问被立即禁用；SpaceX 数百名训练 Grok 的数据标注人员被要求停用外部 AI 模型，相关项目关闭。\n\n几天后特斯拉恢复访问，部分 SpaceX 工程师也获恢复，但参与 Grok 训练者被永久切断访问，Anthropic 获审计权。报道称，SpaceX 工程师曾暗中用 Anthropic 模型训练 Grok，Anthropic 高管投诉后触发限制。\n\n纽约时报\n\n🌸 科技圈· 茶馆 · 投稿",
+      "text": "11 月，SpaceX 和特斯拉工程师收到内部通知，Anthropic 模型访问被立即禁用；SpaceX 数百名训练 Grok 的数据标注人员被要求停用外部 AI 模型，相关项目关闭。\n\n几天后特斯拉恢复访问，部分 SpaceX 工程师也获恢复，但参与 Grok 训练者被永久切断访问，Anthropic 获审计权。报道称，SpaceX 工程师曾暗中用 Anthropic 模型训练 Grok，Anthropic 高管投诉后触发限制。\n\n纽约时报\n\n🌸 科技圈· 茶馆 · 投稿",
+      "time": "2026-12-30T23:59:42+08:00",
+      "title": "SpaceX 被曝私下用 Claude 训练 Grok，数百人参与的 Grok 训练被叫停",
+      "type": "telegram"
+    },
+    {
+      "category": "科技",
+      "day": "2026-12-30",
+      "hot": false,
+      "hour": "2026-12-30 23:00",
+      "id": "028328f8892be2a31248",
+      "image": "",
+      "link": "https://t.me/OneMillion_AI/7050",
+      "source": "OneMillion_AI",
+      "source_name": "动察Beating AI News",
+      "summary": "《纽约时报》称，马斯克旗下 SpaceX 的工程师曾秘密使用 Anthropic 的人工智能模型训练 Grok 聊天机器人。Anthropic 发现后切断了相关访问。报道称，Anthropic 在发现违规模型蒸馏后，切断了 SpaceX 和 Tesla 对 Anthropic AI 模型的访问。模型蒸馏是指用另一家公司模型的输出训练自己的模型。报道还称，双方关系紧张，可能使 Anthropic 计划以每月 30 亿美元向 SpaceX 租赁数据中心的安排变得复杂。\n\n值得注意的是，《纽约时报》立场存疑，近期持续刊发涉及加密行业及科技巨头的争议性报道，报道对象还包括特朗普和英伟达 CEO 黄仁勋等人物，相关内容多次触及政治关系、商业利益及潜在风险，对市场情绪具有较强影响。《纽约时报》同时抱团 Anthropic 四处出击，所刊发报道多有标题党之嫌， 惹硅谷 AI 圈众怒。在量子风险问题上，《纽约时报》曾表示 Anthropic 10 月发现椭圆曲线加密标准存在弱点，为量子恐慌推波助澜，然而这些弱点一直存在，并非近期新出现的问题，不影响 NIST 已发布的后量子密码学标准，也不会对公众构成",
+      "text": "《纽约时报》称，马斯克旗下 SpaceX 的工程师曾秘密使用 Anthropic 的人工智能模型训练 Grok 聊天机器人。Anthropic 发现后切断了相关访问。报道称，Anthropic 在发现违规模型蒸馏后，切断了 SpaceX 和 Tesla 对 Anthropic AI 模型的访问。模型蒸馏是指用另一家公司模型的输出训练自己的模型。报道还称，双方关系紧张，可能使 Anthropic 计划以每月 30 亿美元向 SpaceX 租赁数据中心的安排变得复杂。\n\n值得注意的是，《纽约时报》立场存疑，近期持续刊发涉及加密行业及科技巨头的争议性报道，报道对象还包括特朗普和英伟达 CEO 黄仁勋等人物，相关内容多次触及政治关系、商业利益及潜在风险，对市场情绪具有较强影响。《纽约时报》同时抱团 Anthropic 四处出击，所刊发报道多有标题党之嫌， 惹硅谷 AI 圈众怒。在量子风险问题上，《纽约时报》曾表示 Anthropic 10 月发现椭圆曲线加密标准存在弱点，为量子恐慌推波助澜，然而这些弱点一直存在，并非近期新出现的问题，不影响 NIST 已发布的后量子密码学标准，也不会对公众构成即时威胁。\n\n动察 Beating 频道 · 动察 Beating 交流群",
+      "time": "2026-12-30T23:45:19+08:00",
+      "title": "《纽约时报》：SpaceX曾秘密使用Claude训练Grok，Anthropic发现蒸馏后切断SpaceX和Tesla访问",
+      "type": "telegram"
+    },
+    {
+      "category": "科技",
+      "day": "2026-12-30",
+      "hot": false,
+      "hour": "2026-12-30 23:00",
+      "id": "5982bcdefbf783ec885c",
+      "image": "",
+      "link": "https://t.me/zaihuapd/46112",
+      "source": "zaihuapd",
+      "source_name": "在花科技圈",
+      "summary": "英国明年 5 月 26 日起禁止 16 岁以下儿童使用主要社媒 英国政府 12 月 7 日公布，自 2027 年 5 月 26 日起禁止 16 岁以下儿童使用 YouTube、X、脸书、Instagram、TikTok 和 Snapchat 等主要社交媒体，违规平台最高可被罚全球营业额的 10%。 英国通讯管理局将于 2027 年 5 月 7 日公布最终受管平台名单，这些平台须采用“高度有效”的年龄核验措施。即时通讯、网络游戏及音乐串流等服务获豁免。 GOV.UK 🌸 科技圈· 茶馆 · 投稿",
+      "text": "英国明年 5 月 26 日起禁止 16 岁以下儿童使用主要社媒 英国政府 12 月 7 日公布，自 2027 年 5 月 26 日起禁止 16 岁以下儿童使用 YouTube、X、脸书、Instagram、TikTok 和 Snapchat 等主要社交媒体，违规平台最高可被罚全球营业额的 10%。 英国通讯管理局将于 2027 年 5 月 7 日公布最终受管平台名单，这些平台须采用“高度有效”的年龄核验措施。即时通讯、网络游戏及音乐串流等服务获豁免。 GOV.UK 🌸 科技圈· 茶馆 · 投稿",
+      "time": "2026-12-30T23:23:52+08:00",
+      "title": "英国明年 5 月 26 日起禁止 16 岁以下儿童使用主要社媒 英国政府 12 月 7 日公布，自 2027 年 5 月 26 日起禁止 16 岁以下儿童使用 YouTub…",
+      "type": "telegram"
+    },
+    {
+      "category": "其他",
+      "day": "2026-12-30",
+      "hot": false,
+      "hour": "2026-12-30 23:00",
+      "id": "e4dc6691824cad34c63b",
+      "image": "media/reorx_share/7372_1.jpg",
+      "link": "https://t.me/reorx_share/7372",
+      "source": "reorx_share",
+      "source_name": "Reorx’s Forge",
+      "summary": "自从我给 Vibench 实现了便于审阅的可视化方案后，就常常为各种过于精美的示意图感到受宠若惊。只能说还是以前对着终端发呆的日子太苦了，生活好点了反而不习惯。",
+      "text": "自从我给 Vibench 实现了便于审阅的可视化方案后，就常常为各种过于精美的示意图感到受宠若惊。只能说还是以前对着终端发呆的日子太苦了，生活好点了反而不习惯。",
+      "time": "2026-12-30T23:18:10+08:00",
+      "title": "也不知道 Opus 是怎么做出这种带标注的截图的，难不成写个网页再渲染成图片吗",
+      "type": "telegram"
+    },
+    {
       "category": "其他",
       "day": "2026-12-30",
       "hot": false,
@@ -141108,7 +141241,7 @@
       "hot": true,
       "hour": "2026-12-16 23:00",
       "id": "1f7ecf52d1bf6943f966",
-      "image": "media/zaihuapd/45817_1.webp",
+      "image": "",
       "link": "https://t.me/zaihuapd/45817",
       "source": "zaihuapd",
       "source_name": "在花科技圈",
@@ -162065,7 +162198,7 @@
     {
       "category": "科技",
       "day": "2026-12-02",
-      "hot": false,
+      "hot": true,
       "hour": "2026-12-02 18:00",
       "id": "70b69ba15cacbe3b24b5",
       "image": "",
@@ -162289,7 +162422,7 @@
     {
       "category": "财经",
       "day": "2026-12-02",
-      "hot": false,
+      "hot": true,
       "hour": "2026-12-02 15:00",
       "id": "643722a671269de8de94",
       "image": "",
@@ -162369,7 +162502,7 @@
     {
       "category": "财经",
       "day": "2026-12-02",
-      "hot": true,
+      "hot": false,
       "hour": "2026-12-02 15:00",
       "id": "5688c6d43cb0669ae7b1",
       "image": "",
@@ -162481,7 +162614,7 @@
     {
       "category": "国际",
       "day": "2026-12-02",
-      "hot": false,
+      "hot": true,
       "hour": "2026-12-02 14:00",
       "id": "1083b69213b8415befe0",
       "image": "",
@@ -163649,7 +163782,7 @@
     {
       "category": "财经",
       "day": "2026-12-01",
-      "hot": false,
+      "hot": true,
       "hour": "2026-12-01 22:00",
       "id": "4c31dc10a9c850635a81",
       "image": "",
@@ -164705,7 +164838,7 @@
     {
       "category": "科技",
       "day": "2026-12-01",
-      "hot": true,
+      "hot": false,
       "hour": "2026-12-01 13:00",
       "id": "400177c9da3cf09226b6",
       "image": "",
@@ -165041,7 +165174,7 @@
     {
       "category": "科技",
       "day": "2026-12-01",
-      "hot": true,
+      "hot": false,
       "hour": "2026-12-01 10:00",
       "id": "fe522879cf23edf2ef1b",
       "image": "",
@@ -165105,7 +165238,7 @@
     {
       "category": "科技",
       "day": "2026-12-01",
-      "hot": false,
+      "hot": true,
       "hour": "2026-12-01 09:00",
       "id": "4874190d774a8a2540fb",
       "image": "",
@@ -165329,7 +165462,7 @@
     {
       "category": "科技",
       "day": "2026-12-01",
-      "hot": false,
+      "hot": true,
       "hour": "2026-12-01 07:00",
       "id": "62f677348f6e601dc3a7",
       "image": "",
@@ -165537,7 +165670,7 @@
     {
       "category": "科技",
       "day": "2026-11-30",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-30 23:00",
       "id": "8b23a40e068e0bae5593",
       "image": "",
@@ -165569,7 +165702,7 @@
     {
       "category": "科技",
       "day": "2026-11-30",
-      "hot": true,
+      "hot": false,
       "hour": "2026-11-30 23:00",
       "id": "1784f9a8522466cba7bd",
       "image": "",
@@ -234944,5 +235077,5 @@
     }
   ],
   "sample": false,
-  "updated": "2026-12-30T23:06:05.800654+08:00"
+  "updated": "2026-12-31T00:05:41.355394+08:00"
 }
