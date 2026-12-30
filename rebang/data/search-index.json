@@ -1,8 +1,8 @@
 {
  "schema": "rebang.search-index/1",
- "publication_id": "80f44b71cf6222d70a59e8c08e0321fe0f38e60db00d9fa34e0941582d8fa189",
+ "publication_id": "6eb265eec225211c919f27d45fdf2e41b0491b536638f59adc308ac06a668077",
  "timezone": "Asia/Shanghai",
- "generated_at": "2026-12-31T01:20:33+08:00",
+ "generated_at": "2026-12-31T02:22:25+08:00",
  "entries": [
   {
    "id": "github-trending:yushui2022/Moltskin-Browser",
@@ -12,7 +12,7 @@
    "source_name": "GitHub Trending",
    "title": "yushui2022/Moltskin-Browser · 基于修改版 Chromium 构建的开源防关联指纹浏览器——为 AI 智能体（Claude、GPT/Codex、Antigravity 和 MCP）提供独立配置文件、代理与本地运行时支持。",
    "summary": "基于修改版 Chromium 构建的开源防关联指纹浏览器——为 AI 智能体（Claude、GPT/Codex、Antigravity 和 MCP）提供独立配置文件、代理与本地运行时支持。",
-   "published_at": "2026-12-31T01:18:40+08:00",
+   "published_at": "2026-12-31T02:20:26+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -32,7 +32,7 @@
    "source_name": "GitHub Trending",
    "title": "togg53192-cmd/jailbreaks · 我的全部越狱列表",
    "summary": "我的全部越狱列表",
-   "published_at": "2026-12-31T01:18:40+08:00",
+   "published_at": "2026-12-31T02:20:26+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -52,7 +52,7 @@
    "source_name": "GitHub Trending",
    "title": "thisnick/agent-wechat · 已暂停。更新请见：thisnick.me/updates",
    "summary": "已暂停。更新请见：thisnick.me/updates",
-   "published_at": "2026-12-31T01:18:40+08:00",
+   "published_at": "2026-12-31T02:20:26+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -72,7 +72,7 @@
    "source_name": "GitHub Trending",
    "title": "physicsdolphin/nv-uefi-unlocker · 适用于 Windows、Linux、黑苹果及所有支持 EFI 启动系统的 UEFI 预驱动 NVIDIA GPU 解锁工具（支持 SS+rebar+TPC 等，Rust 编写）：SEC2 清理程序 -> FWSEC/WPR2 -> 签名 Booter -> 通用任意 PLM 攻击 falcgen 载荷。已在大多数 RTX 20、30、40 及 GTX 16 系列显卡上验证。",
    "summary": "适用于 Windows、Linux、黑苹果及所有支持 EFI 启动系统的 UEFI 预驱动 NVIDIA GPU 解锁工具（支持 SS+rebar+TPC 等，Rust 编写）：SEC2 清理程序 -> FWSEC/WPR2 -> 签名 Booter -> 通用任意 PLM 攻击 falcgen 载荷。已在大多数 RTX 20、30、40 及 GTX 16 系列显卡上验证。",
-   "published_at": "2026-12-31T01:18:40+08:00",
+   "published_at": "2026-12-31T02:20:26+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -92,7 +92,7 @@
    "source_name": "GitHub Trending",
    "title": "pbakaus/impeccable · 专为你的编程智能体打造的设计词汇体系。用更精细、更大胆的方式引导，用批评与审计的视角审核，在产品上线前拦截 AI 垃圾内容。",
    "summary": "专为你的编程智能体打造的设计词汇体系。用更精细、更大胆的方式引导，用批评与审计的视角审核，在产品上线前拦截 AI 垃圾内容。",
-   "published_at": "2026-12-31T01:18:40+08:00",
+   "published_at": "2026-12-31T02:20:26+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -112,7 +112,7 @@
    "source_name": "GitHub Trending",
    "title": "opendatalab/MinerU · 将 PDF 和 Office 文档等复杂文件转换为适合大语言模型的 Markdown/JSON，助力你的智能体工作流。",
    "summary": "将 PDF 和 Office 文档等复杂文件转换为适合大语言模型的 Markdown/JSON，助力你的智能体工作流。",
-   "published_at": "2026-12-31T01:18:40+08:00",
+   "published_at": "2026-12-31T02:20:26+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -132,7 +132,7 @@
    "source_name": "GitHub Trending",
    "title": "obra/superpowers · 一个行之有效的智能体技能框架与软件开发方法论。",
    "summary": "一个行之有效的智能体技能框架与软件开发方法论。",
-   "published_at": "2026-12-31T01:18:40+08:00",
+   "published_at": "2026-12-31T02:20:26+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -152,7 +152,7 @@
    "source_name": "GitHub Trending",
    "title": "mattpocock/skills · 面向真正工程师的技能。直接来自我的 .agents 目录。",
    "summary": "面向真正工程师的技能。直接来自我的 .agents 目录。",
-   "published_at": "2026-12-31T01:18:40+08:00",
+   "published_at": "2026-12-31T02:20:26+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -172,7 +172,7 @@
    "source_name": "GitHub Trending",
    "title": "infiniflow/ragflow · RAGFlow 是一个面向智能体原生的数据库：它原本是一个检索增强生成（RAG）引擎，现已演进为上下文基础设施。",
    "summary": "RAGFlow 是一个面向智能体原生的数据库：它原本是一个检索增强生成（RAG）引擎，现已演进为上下文基础设施。",
-   "published_at": "2026-12-31T01:18:40+08:00",
+   "published_at": "2026-12-31T02:20:26+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -192,7 +192,7 @@
    "source_name": "GitHub Trending",
    "title": "firecrawl/firecrawl · Firecrawl 是让您的智能体更聪明的知识基础设施。它将您的智能体连接到网络，并连接到 Alexandria——我们收录其他一切内容的资料库。",
    "summary": "Firecrawl 是让您的智能体更聪明的知识基础设施。它将您的智能体连接到网络，并连接到 Alexandria——我们收录其他一切内容的资料库。",
-   "published_at": "2026-12-31T01:18:40+08:00",
+   "published_at": "2026-12-31T02:20:26+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -212,7 +212,7 @@
    "source_name": "GitHub Trending",
    "title": "cursor/plugins · Cursor 插件规范与官方插件",
    "summary": "Cursor 插件规范与官方插件",
-   "published_at": "2026-12-31T01:18:40+08:00",
+   "published_at": "2026-12-31T02:20:26+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -225,26 +225,6 @@
    "word_count": 67
   },
   {
-   "id": "github-trending:coreyhaines31/marketingskills",
-   "kind": "news",
-   "channel": "tools",
-   "source_id": "github-trending",
-   "source_name": "GitHub Trending",
-   "title": "coreyhaines31/marketingskills · 适用于 Claude Code 和 AI 智能体的营销技能：涵盖转化率优化（CRO）、文案撰写、搜索引擎优化（SEO）、数据分析以及增长工程。",
-   "summary": "适用于 Claude Code 和 AI 智能体的营销技能：涵盖转化率优化（CRO）、文案撰写、搜索引擎优化（SEO）、数据分析以及增长工程。",
-   "published_at": "2026-12-31T01:18:40+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": null,
-   "display_title": "coreyhaines31/marketingskills · 适用于 Claude Code 和 AI 智能体的营销技能：涵盖转化率优化（CRO）、文案撰写、搜索引擎优化（SEO）、数据分析以及增长工程。",
-   "display_summary": "适用于 Claude Code 和 AI 智能体的营销技能：涵盖转化率优化（CRO）、文案撰写、搜索引擎优化（SEO）、数据分析以及增长工程。",
-   "translation_title": "coreyhaines31/marketingskills · 适用于 Claude Code 和 AI 智能体的营销技能：涵盖转化率优化（CRO）、文案撰写、搜索引擎优化（SEO）、数据分析以及增长工程。",
-   "translation_summary": "适用于 Claude Code 和 AI 智能体的营销技能：涵盖转化率优化（CRO）、文案撰写、搜索引擎优化（SEO）、数据分析以及增长工程。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 174
-  },
-  {
    "id": "github-trending:OpenBMB/VoxCPM",
    "kind": "news",
    "channel": "tools",
@@ -252,7 +232,7 @@
    "source_name": "GitHub Trending",
    "title": "OpenBMB/VoxCPM · VoxCPM2：无需分词器的文本转语音模型，支持多语言语音生成、创意声音设计与高保真克隆",
    "summary": "VoxCPM2：无需分词器的文本转语音模型，支持多语言语音生成、创意声音设计与高保真克隆",
-   "published_at": "2026-12-31T01:18:40+08:00",
+   "published_at": "2026-12-31T02:20:26+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -272,7 +252,7 @@
    "source_name": "GitHub Trending",
    "title": "NousResearch/hermes-agent · 与你共同成长的智能体",
    "summary": "与你共同成长的智能体",
-   "published_at": "2026-12-31T01:18:40+08:00",
+   "published_at": "2026-12-31T02:20:26+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -292,7 +272,7 @@
    "source_name": "GitHub Trending",
    "title": "BitterSecurity/Decepticon · 红队自主黑客代理",
    "summary": "红队自主黑客代理",
-   "published_at": "2026-12-31T01:18:40+08:00",
+   "published_at": "2026-12-31T02:20:26+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -312,7 +292,7 @@
    "source_name": "GitHub Trending",
    "title": "0x0funky/agent-sprite-forge · 能将一条指令转化为 2D 游戏素材的智能体技能：角色、招式、地图，如今甚至能直接生成可在浏览器中游玩的完整游戏。",
    "summary": "能将一条指令转化为 2D 游戏素材的智能体技能：角色、招式、地图，如今甚至能直接生成可在浏览器中游玩的完整游戏。",
-   "published_at": "2026-12-31T01:18:40+08:00",
+   "published_at": "2026-12-31T02:20:26+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -323,6 +303,50 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 153
+  },
+  {
+   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cme33450xl04o#1",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "朱迪·丹奇向“非凡的”收养权倡导者菲洛米娜·李致敬",
+   "summary": "她寻找被迫送养儿子的经历，启发了获得奥斯卡提名的电影《菲洛梅娜》，并推动了现实世界中的改变。",
+   "published_at": "2026-12-31T01:50:01+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/976/cpsprodpb/1592/live/30b478e0-03e3-11f2-980a-3786c72e5a8a.jpg"
+   },
+   "display_title": "朱迪·丹奇向“非凡的”收养权倡导者菲洛米娜·李致敬",
+   "display_summary": "她寻找被迫送养儿子的经历，启发了获得奥斯卡提名的电影《菲洛梅娜》，并推动了现实世界中的改变。",
+   "translation_title": "朱迪·丹奇向“非凡的”收养权倡导者菲洛米娜·李致敬",
+   "translation_summary": "她寻找被迫送养儿子的经历，启发了获得奥斯卡提名的电影《菲洛梅娜》，并推动了现实世界中的改变。",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 1073
+  },
+  {
+   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cm4gg0113lwwo#0",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "新年停火前夕，俄罗斯与乌克兰展开致命打击",
+   "summary": "袭击发生之际，莫斯科与基辅正准备进行一场大规模战俘交换。",
+   "published_at": "2026-12-31T01:46:28+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/976/cpsprodpb/6a5e/live/7e0d7a90-043f-11f2-867a-3f6d23f2a099.jpg"
+   },
+   "display_title": "新年停火前夕，俄罗斯与乌克兰展开致命打击",
+   "display_summary": "袭击发生之际，莫斯科与基辅正准备进行一场大规模战俘交换。",
+   "translation_title": "新年停火前夕，俄罗斯与乌克兰展开致命打击",
+   "translation_summary": "袭击发生之际，莫斯科与基辅正准备进行一场大规模战俘交换。",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 878
   },
   {
    "id": "CE_Observe:45116",
@@ -365,6 +389,26 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 17
+  },
+  {
+   "id": "x-paulg:2138314505000001566",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-paulg",
+   "source_name": "Paul Graham",
+   "title": "",
+   "summary": "“即使与本届政府的其他恶劣行径相比，这一行为也显得尤为腐败，不可饶恕。”",
+   "published_at": "2026-12-31T00:41:20+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": null,
+   "display_title": "“即使与本届政府的其他恶劣行径相比，这一行为也显得尤为腐败，不可饶恕。”",
+   "display_summary": "“即使与本届政府的其他恶劣行径相比，这一行为也显得尤为腐败，不可饶恕。”",
+   "translation_title": "",
+   "translation_summary": "“即使与本届政府的其他恶劣行径相比，这一行为也显得尤为腐败，不可饶恕。”",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 36
   },
   {
    "id": "x-Gorden_Sun:2138313895169446060",
@@ -427,28 +471,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 656
-  },
-  {
-   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cm4gg0113lwwo#0",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "bbc-world",
-   "source_name": "BBC World",
-   "title": "新年停火前夕，俄罗斯与乌克兰展开致命打击",
-   "summary": "袭击发生之际，莫斯科与基辅正准备进行一场大规模战俘交换。",
-   "published_at": "2026-12-31T00:25:19+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://ichef.bbci.co.uk/ace/standard/976/cpsprodpb/6a5e/live/7e0d7a90-043f-11f2-867a-3f6d23f2a099.jpg"
-   },
-   "display_title": "新年停火前夕，俄罗斯与乌克兰展开致命打击",
-   "display_summary": "袭击发生之际，莫斯科与基辅正准备进行一场大规模战俘交换。",
-   "translation_title": "新年停火前夕，俄罗斯与乌克兰展开致命打击",
-   "translation_summary": "袭击发生之际，莫斯科与基辅正准备进行一场大规模战俘交换。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 878
   },
   {
    "id": "x-Gorden_Sun:2138309576646906287",
@@ -536,6 +558,28 @@
    "word_count": 34
   },
   {
+   "id": "dw-world:80062393",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "dw-world",
+   "source_name": "DW World",
+   "title": "尽管存在性别偏见，阿联酋女企业家仍于 2026 年创下新纪录",
+   "summary": "尽管数月来地区局势紧张，更广泛的伊朗战争也带来了经济冲击，海湾地区的女性创业者依然取得了瞩目成绩。是什么推动了她们在中东各地的成功？",
+   "published_at": "2026-12-31T00:04:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://static.dw.com/image/80058605_605.jpg"
+   },
+   "display_title": "尽管存在性别偏见，阿联酋女企业家仍于 2026 年创下新纪录",
+   "display_summary": "尽管数月来地区局势紧张，更广泛的伊朗战争也带来了经济冲击，海湾地区的女性创业者依然取得了瞩目成绩。是什么推动了她们在中东各地的成功？",
+   "translation_title": "尽管存在性别偏见，阿联酋女企业家仍于 2026 年创下新纪录",
+   "translation_summary": "尽管数月来地区局势紧张，更广泛的伊朗战争也带来了经济冲击，海湾地区的女性创业者依然取得了瞩目成绩。是什么推动了她们在中东各地的成功？",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 2277
+  },
+  {
    "id": "x-miles_mazy:2138304748541677946",
    "kind": "post",
    "channel": null,
@@ -554,6 +598,50 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 35
+  },
+  {
+   "id": "macrumors:https://www.macrumors.com/2026/12/30/app-turns-your-macbook-into-an-accordion/",
+   "kind": "news",
+   "channel": "digital",
+   "source_id": "macrumors",
+   "source_name": "MacRumors",
+   "title": "免费 App 让你的 MacBook 秒变手风琴",
+   "summary": "一款名为 Lidcordion 的全新 Mac 应用能让你像拉手风琴一样演奏 MacBook，笔记本上盖则充当乐器的风箱。演奏时，你需要将 MacBook 侧着抱住，一只手按键，另一只手开合屏幕上盖。仅按键不会发出声音。开合越快…",
+   "published_at": "2026-12-31T00:00:40+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://images.macrumors.com/article-new/2026/12/lidcordion-macbook-pro-app.png"
+   },
+   "display_title": "免费 App 让你的 MacBook 秒变手风琴",
+   "display_summary": "一款名为 Lidcordion 的全新 Mac 应用能让你像拉手风琴一样演奏 MacBook，笔记本上盖则充当乐器的风箱。演奏时，你需要将 MacBook 侧着抱住，一只手按键，另一只手开合屏幕上盖。仅按键不会发出声音。开合越快…",
+   "translation_title": "免费 App 让你的 MacBook 秒变手风琴",
+   "translation_summary": "一款名为 Lidcordion 的全新 Mac 应用能让你像拉手风琴一样演奏 MacBook，笔记本上盖则充当乐器的风箱。演奏时，你需要将 MacBook 侧着抱住，一只手按键，另一只手开合屏幕上盖。仅按键不会发出声音。开合越快…",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 709
+  },
+  {
+   "id": "github-blog:https://github.blog/coding-agents-automation-and-git-under-the-hood-top-blog-posts-of-2026",
+   "kind": "news",
+   "channel": "tech-ai",
+   "source_id": "github-blog",
+   "source_name": "GitHub Blog",
+   "title": "编码智能体、自动化与 Git 底层机制：2026 年度精选博文",
+   "summary": "重温 GitHub Blog 读者最常参阅的文章，探索如何借助智能体进行构建并将琐碎繁重的工作自动化。",
+   "published_at": "2026-12-31T00:00:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://blog.github.com/_resized/2400/media/blog/coding-agents-automation-and-git-under-the-hood-top-blog-posts-of-2026/header.png"
+   },
+   "display_title": "编码智能体、自动化与 Git 底层机制：2026 年度精选博文",
+   "display_summary": "重温 GitHub Blog 读者最常参阅的文章，探索如何借助智能体进行构建并将琐碎繁重的工作自动化。",
+   "translation_title": "编码智能体、自动化与 Git 底层机制：2026 年度精选博文",
+   "translation_summary": "重温 GitHub Blog 读者最常参阅的文章，探索如何借助智能体进行构建并将琐碎繁重的工作自动化。",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 1663
   },
   {
    "id": "zaihuapd:46113",
@@ -1835,6 +1923,26 @@
    "word_count": 480
   },
   {
+   "id": "weibo-1233486457:RynWov4Oj",
+   "kind": "post",
+   "channel": null,
+   "source_id": "weibo-1233486457",
+   "source_name": "高飞",
+   "title": "",
+   "summary": "这就是叶文洁黑化的原因了。// @tombkeeper :举报谭秦东的是他在湘雅医学院的石家庄籍女校友。刚才看到严老师问：“举报者以后还能心安理得地过日子吗？”以我对人类的了解，能。",
+   "published_at": "2026-12-30T22:26:15+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "这就是叶文洁黑化的原因了。// @tombkeeper :举报谭秦东的是他在湘雅医学院的石家庄籍女校友。刚才看到严老师问：“举报者以后还能心安理得地过日子吗？”以我对人类的了解，能。",
+   "display_summary": "这就是叶文洁黑化的原因了。// @tombkeeper :举报谭秦东的是他在湘雅医学院的石家庄籍女校友。刚才看到严老师问：“举报者以后还能心安理得地过日子吗？”以我对人类的了解，能。",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 89
+  },
+  {
    "id": "x-rwayne:2138280085308473687",
    "kind": "post",
    "channel": null,
@@ -2110,6 +2218,28 @@
    "word_count": 241
   },
   {
+   "id": "dw-world:80319339",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "dw-world",
+   "source_name": "DW World",
+   "title": "非洲多国谴责美国空袭古巴",
+   "summary": "在美国空袭哈瓦那之后，非洲各国政府呼吁局势降温。从支持民族解放运动到提供医疗援助，古巴与非洲之间悠久的渊源仍在持续深刻影响着这片大陆。",
+   "published_at": "2026-12-30T21:29:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://static.dw.com/image/80320482_605.jpg"
+   },
+   "display_title": "非洲多国谴责美国空袭古巴",
+   "display_summary": "在美国空袭哈瓦那之后，非洲各国政府呼吁局势降温。从支持民族解放运动到提供医疗援助，古巴与非洲之间悠久的渊源仍在持续深刻影响着这片大陆。",
+   "translation_title": "非洲多国谴责美国空袭古巴",
+   "translation_summary": "在美国空袭哈瓦那之后，非洲各国政府呼吁局势降温。从支持民族解放运动到提供医疗援助，古巴与非洲之间悠久的渊源仍在持续深刻影响着这片大陆。",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 1994
+  },
+  {
    "id": "x-ma_zhenyuan:2138263584740438370",
    "kind": "post",
    "channel": null,
@@ -2175,28 +2305,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 1866
-  },
-  {
-   "id": "bbc-world:https://www.bbc.co.uk/news/articles/cme33450xl04o#1",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "bbc-world",
-   "source_name": "BBC World",
-   "title": "朱迪·丹奇向“非凡的”收养权倡导者菲洛米娜·李致敬",
-   "summary": "她寻找被迫送养儿子的经历，启发了获得奥斯卡提名的电影《菲洛梅娜》，并推动了现实世界中的改变。",
-   "published_at": "2026-12-30T21:03:45+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://ichef.bbci.co.uk/ace/standard/976/cpsprodpb/1592/live/30b478e0-03e3-11f2-980a-3786c72e5a8a.jpg"
-   },
-   "display_title": "朱迪·丹奇向“非凡的”收养权倡导者菲洛米娜·李致敬",
-   "display_summary": "她寻找被迫送养儿子的经历，启发了获得奥斯卡提名的电影《菲洛梅娜》，并推动了现实世界中的改变。",
-   "translation_title": "朱迪·丹奇向“非凡的”收养权倡导者菲洛米娜·李致敬",
-   "translation_summary": "她寻找被迫送养儿子的经历，启发了获得奥斯卡提名的电影《菲洛梅娜》，并推动了现实世界中的改变。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1073
   },
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/videos/cr7443w7kyp7o#2",
@@ -9344,28 +9452,6 @@
    "word_count": 52
   },
   {
-   "id": "bbc-world:https://www.bbc.co.uk/news/videos/cvgll0pk1pzzo#2",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "bbc-world",
-   "source_name": "BBC World",
-   "title": "联合国会议上围绕古巴问题的强烈反弹让美国与欧洲盟友产生隔阂",
-   "summary": "BBC 记者汤姆·贝特曼（Tom Bateman）解析联合国紧急会议如何让美国与其欧洲盟友渐行渐远。",
-   "published_at": "2026-12-30T09:33:11+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/9f0b/live/5879ab60-0420-11f2-b462-6bbda1ac84cb.png"
-   },
-   "display_title": "联合国会议上围绕古巴问题的强烈反弹让美国与欧洲盟友产生隔阂",
-   "display_summary": "BBC 记者汤姆·贝特曼（Tom Bateman）解析联合国紧急会议如何让美国与其欧洲盟友渐行渐远。",
-   "translation_title": "联合国会议上围绕古巴问题的强烈反弹让美国与欧洲盟友产生隔阂",
-   "translation_summary": "BBC 记者汤姆·贝特曼（Tom Bateman）解析联合国紧急会议如何让美国与其欧洲盟友渐行渐远。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 271
-  },
-  {
    "id": "xhqcankao:34040",
    "kind": "post",
    "channel": null,
@@ -10921,28 +11007,6 @@
    "word_count": 41
   },
   {
-   "id": "bbc-world:https://www.bbc.co.uk/news/articles/crx22gw8891wo#0",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "bbc-world",
-   "source_name": "BBC World",
-   "title": "古巴民众诉说焦虑，担忧美军空袭后恐有更严重后果",
-   "summary": "美军对哈瓦那一家造船厂发动空袭后，古巴民众对未来的局势感到茫然无措。",
-   "published_at": "2026-12-30T05:34:32+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/47a5/live/194ac520-03d3-11f2-9789-d34d7df2383c.jpg"
-   },
-   "display_title": "古巴民众诉说焦虑，担忧美军空袭后恐有更严重后果",
-   "display_summary": "美军对哈瓦那一家造船厂发动空袭后，古巴民众对未来的局势感到茫然无措。",
-   "translation_title": "古巴民众诉说焦虑，担忧美军空袭后恐有更严重后果",
-   "translation_summary": "美军对哈瓦那一家造船厂发动空袭后，古巴民众对未来的局势感到茫然无措。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1623
-  },
-  {
    "id": "blog-six-colors:https://sixcolors.com/?p=42931",
    "kind": "post",
    "channel": null,
@@ -12325,28 +12389,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 117
-  },
-  {
-   "id": "cna-world:https://www.channelnewsasia.com/business/musk-altman-among-ai-bosses-face-us-congress-democrats-seek-regulation-6741771",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "cna-world",
-   "source_name": "CNA International",
-   "title": "马斯克与奥尔特曼等 AI 领头人将接受美国国会质询，民主党人推动立法监管",
-   "summary": "",
-   "published_at": "2026-12-30T00:16:00+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://dam.mediacorp.sg/image/upload/s--GMF6ODUY--/fl_relative,g_south_east,l_mediacorp:cna:watermark:2024-04:reuters_1,w_0.1/f_auto,q_auto/c_fill,g_auto,h_468,w_830/v1/one-cms/core/2026-12-30T034015Z_4_LYNXMPEMBS14W_RTROPTP_3_ANTHROPIC-SAFETY.JPG?itok=bSwfri1i"
-   },
-   "display_title": "马斯克与奥尔特曼等 AI 领头人将接受美国国会质询，民主党人推动立法监管",
-   "display_summary": "",
-   "translation_title": "马斯克与奥尔特曼等 AI 领头人将接受美国国会质询，民主党人推动立法监管",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1815
   },
   {
    "id": "zaihuapd:46083",
@@ -14649,30 +14691,6 @@
    "word_count": 51
   },
   {
-   "id": "weibo-1233486457:RycVj2XnQ",
-   "kind": "post",
-   "channel": null,
-   "source_id": "weibo-1233486457",
-   "source_name": "高飞",
-   "title": "",
-   "summary": "日本专业动画画师回应《鬼灭之刃》AI版：过渡依赖模型，独特性会丧失 作者是法国裔（法突背景）动画师 Mehdi Aouichaoui（メディ），X 账号 mhdart89，现居东京，在日本动画行业从事 2D 关键动画（原画）工作多年。 他曾参与多部知名作品的关键动画，包括《海贼王》《我的英雄学院》《龙珠超：布罗利》《咒术回战》《国王排名》等，并在 Studio 4°C 等工作室工作，同时创立了促…",
-   "published_at": "2026-12-29T18:23:21+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/weibo/72dfe361e6de5f27.webp",
-    "width": 942,
-    "height": 1202
-   },
-   "display_title": "日本专业动画画师回应《鬼灭之刃》AI版：过渡依赖模型，独特性会丧失 作者是法国裔（法突背景）动画师 Mehdi Aouichaoui（メディ），X 账号 mhdart89，现居东京，在日本动画行业从事 2D 关键动画（原画）工作多年。 他曾参与多部知名作品的关键动画，包括《海贼王》《我的英雄学院》《龙珠超：布罗利》《咒术回战》《国王排名》等，并在 Studio 4°C 等工作室工作，同时创立了促…",
-   "display_summary": "日本专业动画画师回应《鬼灭之刃》AI版：过渡依赖模型，独特性会丧失 作者是法国裔（法突背景）动画师 Mehdi Aouichaoui（メディ），X 账号 mhdart89，现居东京，在日本动画行业从事 2D 关键动画（原画）工作多年。 他曾参与多部知名作品的关键动画，包括《海贼王》《我的英雄学院》《龙珠超：布罗利》《咒术回战》《国王排名》等，并在 Studio 4°C 等工作室工作，同时创立了促…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1500
-  },
-  {
    "id": "weibo-1560906700:RycTnwewR",
    "kind": "post",
    "channel": null,
@@ -14935,26 +14953,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 194
-  },
-  {
-   "id": "weibo-1233486457:RycGC2Qko",
-   "kind": "post",
-   "channel": null,
-   "source_id": "weibo-1233486457",
-   "source_name": "高飞",
-   "title": "",
-   "summary": "// @路过Desperado :还是集体诉讼比较管用，不然在有效利他的名义下可以做出各种事情",
-   "published_at": "2026-12-29T17:47:09+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "// @路过Desperado :还是集体诉讼比较管用，不然在有效利他的名义下可以做出各种事情",
-   "display_summary": "// @路过Desperado :还是集体诉讼比较管用，不然在有效利他的名义下可以做出各种事情",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 45
   },
   {
    "id": "OneMillion_AI:7009",
@@ -22941,26 +22939,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 13933
-  },
-  {
-   "id": "blog-six-colors:https://sixcolors.com/?p=42909",
-   "kind": "post",
-   "channel": null,
-   "source_id": "blog-six-colors",
-   "source_name": "Six Colors",
-   "title": "梳理2026年各大科技巨头的AI宣传 ↦",
-   "summary": "Nick Heer 试图理清今年各大科技巨头面向消费者的AI营销话术：我看了今年所有的商业宣传片……想寻找任何能够体现其真实使用方式的演示……",
-   "published_at": "2026-12-27T23:54:44+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": null,
-   "display_title": "梳理2026年各大科技巨头的AI宣传 ↦",
-   "display_summary": "Nick Heer 试图理清今年各大科技巨头面向消费者的AI营销话术：我看了今年所有的商业宣传片……想寻找任何能够体现其真实使用方式的演示……",
-   "translation_title": "梳理2026年各大科技巨头的AI宣传 ↦",
-   "translation_summary": "Nick Heer 试图理清今年各大科技巨头面向消费者的AI营销话术：我看了今年所有的商业宣传片……想寻找任何能够体现其真实使用方式的演示……",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 88
   },
   {
    "id": "weibo-1577826897:RxWb7gvNY",
@@ -51664,30 +51642,6 @@
    "word_count": 2245
   },
   {
-   "id": "zaihuapd:45820",
-   "kind": "post",
-   "channel": null,
-   "source_id": "zaihuapd",
-   "source_name": "在花科技圈",
-   "title": "Bybit 第三方支付处理商 Thredd 发生安全事件，部分 Bybit Card 用户个人信息泄露",
-   "summary": "Bybit 今日向受影响用户发送邮件称，为 Bybit Card 计划提供支持的第三方支付处理商之一 Thredd 发生安全事件，其系统中的个人信息遭到未经授权的访问，导致部分当前或此前持有 Bybit Card 用户的个人信息泄露。不同用户受影响的具体信息项存在差异，涉及姓名、实体卡寄送地址、邮箱或手机号等。 Bybit 表示，此次事件仅影响通过 Thredd 提供的部分 Bybit Card 服务，Thredd 系统与 Bybit 核心账户和资产托管基础设施相互独立，账户密码、用户 ID、交易记录和账户余额信息从未与 Thredd 共享，用户在 Bybit 持有的资产仍然安全。 🌸 科技圈…",
-   "published_at": "2026-12-17T01:51:35+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/zaihuapd/45820_1.webp",
-    "width": 450,
-    "height": 800
-   },
-   "display_title": "Bybit 第三方支付处理商 Thredd 发生安全事件，部分 Bybit Card 用户个人信息泄露",
-   "display_summary": "Bybit 今日向受影响用户发送邮件称，为 Bybit Card 计划提供支持的第三方支付处理商之一 Thredd 发生安全事件，其系统中的个人信息遭到未经授权的访问，导致部分当前或此前持有 Bybit Card 用户的个人信息泄露。不同用户受影响的具体信息项存在差异，涉及姓名、实体卡寄送地址、邮箱或手机号等。 Bybit 表示，此次事件仅影响通过 Thredd 提供的部分 Bybit Card 服务，Thredd 系统与 Bybit 核心账户和资产托管基础设施相互独立，账户密码、用户 ID、交易记录和账户余额信息从未与 Thredd 共享，用户在 Bybit 持有的资产仍然安全。 🌸 科技圈…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 325
-  },
-  {
    "id": "youtube-UCn3npsPixgoi_xLdCg9J-LQ:FhYUgnuQvxA",
    "kind": "post",
    "channel": null,
@@ -51711,28 +51665,6 @@
    "original_summary": "",
    "word_count": 0,
    "duration_ms": 1205000
-  },
-  {
-   "id": "github-blog:https://github.blog/how-to-use-evals-to-make-github-copilot-more-effective",
-   "kind": "news",
-   "channel": "tech-ai",
-   "source_id": "github-blog",
-   "source_name": "GitHub Blog",
-   "title": "如何利用评估让 GitHub Copilot 更高效",
-   "summary": "这份分步指南将帮助你培养并提升日常使用的技能。",
-   "published_at": "2026-12-17T01:31:44+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://blog.github.com/media/blog/how-to-use-evals-to-make-github-copilot-more-effective/header.png"
-   },
-   "display_title": "如何利用评估让 GitHub Copilot 更高效",
-   "display_summary": "这份分步指南将帮助你培养并提升日常使用的技能。",
-   "translation_title": "如何利用评估让 GitHub Copilot 更高效",
-   "translation_summary": "这份分步指南将帮助你培养并提升日常使用的技能。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 5283
   },
   {
    "id": "wechat-乱翻书:MP_WXS_2390738373_WR16PB8cI76NFpt95k1zg5nn5dN0UOAD69go7r6E6gECu15DFbG9Q45j84hD1rACWaG8DC3N2DP",

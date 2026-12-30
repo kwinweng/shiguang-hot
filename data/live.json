@@ -20850,7 +20850,7 @@
           "hot": false,
           "hour": "2026-12-17 01:00",
           "id": "92578777ec43116a5407",
-          "image": "media/zaihuapd/45820_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45820",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -46725,7 +46725,7 @@
         {
           "category": "国际",
           "day": "2026-12-01",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-01 01:00",
           "id": "b01fee56951f4b98e629",
           "image": "",
@@ -141230,7 +141230,7 @@
       "hot": false,
       "hour": "2026-12-17 01:00",
       "id": "92578777ec43116a5407",
-      "image": "media/zaihuapd/45820_1.webp",
+      "image": "",
       "link": "https://t.me/zaihuapd/45820",
       "source": "zaihuapd",
       "source_name": "在花科技圈",
@@ -165595,7 +165595,7 @@
     {
       "category": "国际",
       "day": "2026-12-01",
-      "hot": true,
+      "hot": false,
       "hour": "2026-12-01 01:00",
       "id": "b01fee56951f4b98e629",
       "image": "",
@@ -235146,5 +235146,5 @@
     }
   ],
   "sample": false,
-  "updated": "2026-12-31T01:05:28.953873+08:00"
+  "updated": "2026-12-31T02:05:30.234190+08:00"
 }
