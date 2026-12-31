@@ -5014,8 +5014,24 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-31T11:45:10+08:00",
+      "last_update": "2026-12-31T13:39:17+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-31",
+          "hot": false,
+          "hour": "2026-12-31 13:00",
+          "id": "3f6c874e5ff7807afccd",
+          "image": "",
+          "link": "https://t.me/xhqcankao/34061",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "一名仅具备基础计算机知识的21岁学生，涉嫌借助AI工具入侵西班牙交通总局（DGT）的计算机系统，导致近六万辆汽车的上牌登记业务一度暂停。然而，警方最终通过其住宅的IP地址锁定了他的住所。这名中国留学生正在学习计算机相关专业，已在巴塞罗那生活超过五年，与兄弟合租公寓，此前没有犯罪记录。据初步调查，这名学生未采取充分措施隐藏自己的网络活动。西班牙国民警卫队的调查人员顺着入侵系统时使用的网络连接，追踪到了其住所的IP地址。他甚至在警方正式讯问前便承认了自己的行为。\n\n—— 凤凰网科技、路透社",
+          "text": "一名仅具备基础计算机知识的21岁学生，涉嫌借助AI工具入侵西班牙交通总局（DGT）的计算机系统，导致近六万辆汽车的上牌登记业务一度暂停。然而，警方最终通过其住宅的IP地址锁定了他的住所。这名中国留学生正在学习计算机相关专业，已在巴塞罗那生活超过五年，与兄弟合租公寓，此前没有犯罪记录。据初步调查，这名学生未采取充分措施隐藏自己的网络活动。西班牙国民警卫队的调查人员顺着入侵系统时使用的网络连接，追踪到了其住所的IP地址。他甚至在警方正式讯问前便承认了自己的行为。\n\n—— 凤凰网科技、路透社",
+          "time": "2026-12-31T13:39:17+08:00",
+          "title": "IP都不会藏：大学生用AI攻陷西班牙交管局",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-31",
@@ -14267,7 +14283,7 @@
         {
           "category": "科技",
           "day": "2026-12-02",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-02 18:00",
           "id": "70b69ba15cacbe3b24b5",
           "image": "",
@@ -14347,7 +14363,7 @@
         {
           "category": "财经",
           "day": "2026-12-02",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-02 15:00",
           "id": "5688c6d43cb0669ae7b1",
           "image": "",
@@ -14683,7 +14699,7 @@
         {
           "category": "科技",
           "day": "2026-12-01",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-01 21:00",
           "id": "9007b79592821d68515d",
           "image": "",
@@ -33402,10 +33418,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 104,
+      "seven_day_count": 105,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 9,
+      "today_count": 10,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -59047,8 +59063,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-31T13:00:13+08:00",
+      "last_update": "2026-12-31T13:23:52+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-31",
+          "hot": false,
+          "hour": "2026-12-31 13:00",
+          "id": "d6b74ad9135524e956fd",
+          "image": "",
+          "link": "https://t.me/zaihuapd/46124",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "🤖 Claude 桌面版被曝内置检查模块，离线测试执行 153 次系统查询，收集一切的硬件身份识别信息 Anthropic 的 Claude Desktop 内置 Umber Finch 设备检查模块，在 Windows 版离线测试中执行 153 次系统查询，生成含 136 个字段的报告。收集一切的设备硬件身份识别信息。 包括列出系统语言与时区、设备唯一标识、硬件、代理与监听端口、键鼠操作、安全启动与 TPM 状态、虚拟机特征等。还会检测 7890 端口即是否使用 Clash 等代理内核。Claude…",
+          "text": "🤖 Claude 桌面版被曝内置检查模块，离线测试执行 153 次系统查询，收集一切的硬件身份识别信息 Anthropic 的 Claude Desktop 内置 Umber Finch 设备检查模块，在 Windows 版离线测试中执行 153 次系统查询，生成含 136 个字段的报告。收集一切的设备硬件身份识别信息。 包括列出系统语言与时区、设备唯一标识、硬件、代理与监听端口、键鼠操作、安全启动与 TPM 状态、虚拟机特征等。还会检测 7890 端口即是否使用 Clash 等代理内核。Claude…",
+          "time": "2026-12-31T13:23:52+08:00",
+          "title": "🤖 Claude 桌面版被曝内置检查模块，离线测试执行 153 次系统查询，收集一切的硬件身份识别信息 Anthropic 的 Claude Desktop 内置 Umbe…",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-31",
@@ -63567,7 +63599,7 @@
           "hot": false,
           "hour": "2026-12-17 13:00",
           "id": "ac84d6d748717d2f00f7",
-          "image": "media/zaihuapd/45832_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45832",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -63583,7 +63615,7 @@
           "hot": true,
           "hour": "2026-12-17 13:00",
           "id": "b1929a5938823b094450",
-          "image": "media/zaihuapd/45831_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45831",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -86379,10 +86411,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 132,
+      "seven_day_count": 133,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 10,
+      "today_count": 11,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -93246,8 +93278,24 @@
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-31T12:22:35+08:00",
+      "last_update": "2026-12-31T13:24:29+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-31",
+          "hot": false,
+          "hour": "2026-12-31 13:00",
+          "id": "1bcbb8bb258462b349f2",
+          "image": "media/OneMillion_AI/7059_1.jpg",
+          "link": "https://t.me/OneMillion_AI/7059",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "OpenAI 核心产品与平台负责人 Thibault Sottiaux（Tibo）今天在 X 上发了一封「道歉信」，预告马上还有新一轮额度重置。这封帖文逐段照搬 Anthropic 两天前的隐私致歉信，借认错模板反向炫耀。\n\n两天前，Anthropic 工程师 Addy Osmani 因 Claude 客户端暗藏设备指纹检测被骂「间谍软件」公开致歉。Thibault Sottiaux 照搬同一套认错模板，用「我想说，我们很抱歉」开场。他把对方检讨「不够透明」的词句，改成了自责 OpenAI 12 月几周内连发 GPT-6.3 Astra 等 6 项更新「实在太过分」。\n\n他还把原帖的「用户不该自己跑工具查数据」改成「不该靠盯 X 通知决定睡不睡觉」，把「发代码由真人拍板」改成「由人决定何时重置限额，这次那个人就是我」。给 Astra 开出 3 倍额度后，他看到大家剩余额度越用越少便多次手动干预，还称查日志确认限额原本正常，直到被他亲手关掉。\n\n12 月 26 日至 30 日，Codex 已连续 5 天每天重置额度，他昨天刚说那是近期最后一次，今早被问到也称今天没有。几小时后他便摊牌，承",
+          "text": "OpenAI 核心产品与平台负责人 Thibault Sottiaux（Tibo）今天在 X 上发了一封「道歉信」，预告马上还有新一轮额度重置。这封帖文逐段照搬 Anthropic 两天前的隐私致歉信，借认错模板反向炫耀。\n\n两天前，Anthropic 工程师 Addy Osmani 因 Claude 客户端暗藏设备指纹检测被骂「间谍软件」公开致歉。Thibault Sottiaux 照搬同一套认错模板，用「我想说，我们很抱歉」开场。他把对方检讨「不够透明」的词句，改成了自责 OpenAI 12 月几周内连发 GPT-6.3 Astra 等 6 项更新「实在太过分」。\n\n他还把原帖的「用户不该自己跑工具查数据」改成「不该靠盯 X 通知决定睡不睡觉」，把「发代码由真人拍板」改成「由人决定何时重置限额，这次那个人就是我」。给 Astra 开出 3 倍额度后，他看到大家剩余额度越用越少便多次手动干预，还称查日志确认限额原本正常，直到被他亲手关掉。\n\n12 月 26 日至 30 日，Codex 已连续 5 天每天重置额度，他昨天刚说那是近期最后一次，今早被问到也称今天没有。几小时后他便摊牌，承认宣布最后一次重置时就已排好下一轮。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-31T13:24:29+08:00",
+          "title": "Tibo恶搞Anthropic致歉帖，预告再送一轮额度重置",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-31",
@@ -93347,7 +93395,7 @@
         {
           "category": "科技",
           "day": "2026-12-31",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-31 07:00",
           "id": "755e0c689a3ccda0128f",
           "image": "",
@@ -98182,7 +98230,7 @@
           "hot": false,
           "hour": "2026-12-17 13:00",
           "id": "9620e4d93f6209cc9668",
-          "image": "media/OneMillion_AI/6691_1.webp",
+          "image": "",
           "link": "https://t.me/OneMillion_AI/6691",
           "source": "OneMillion_AI",
           "source_name": "动察Beating AI News",
@@ -98198,7 +98246,7 @@
           "hot": true,
           "hour": "2026-12-17 13:00",
           "id": "2d066f4e827b748e87e1",
-          "image": "media/OneMillion_AI/6690_1.webp",
+          "image": "",
           "link": "https://t.me/OneMillion_AI/6690",
           "source": "OneMillion_AI",
           "source_name": "动察Beating AI News",
@@ -103187,7 +103235,7 @@
         {
           "category": "财经",
           "day": "2026-12-02",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-02 15:00",
           "id": "643722a671269de8de94",
           "image": "",
@@ -103283,7 +103331,7 @@
         {
           "category": "国际",
           "day": "2026-12-02",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-02 14:00",
           "id": "1083b69213b8415befe0",
           "image": "",
@@ -103667,7 +103715,7 @@
         {
           "category": "财经",
           "day": "2026-12-01",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-01 15:00",
           "id": "ad361ce3c1b12624ed25",
           "image": "",
@@ -103715,7 +103763,7 @@
         {
           "category": "科技",
           "day": "2026-12-01",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-01 13:00",
           "id": "5b79a45b38a593d7f4bc",
           "image": "",
@@ -103747,7 +103795,7 @@
         {
           "category": "科技",
           "day": "2026-12-01",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-01 13:00",
           "id": "400177c9da3cf09226b6",
           "image": "",
@@ -115442,17 +115490,33 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 120,
+      "seven_day_count": 121,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 7,
+      "today_count": 8,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
     {
       "id": "reorx_share",
-      "last_update": "2026-12-31T11:43:50+08:00",
+      "last_update": "2026-12-31T13:24:16+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-31",
+          "hot": false,
+          "hour": "2026-12-31 13:00",
+          "id": "af5b27f7524dfc0c781a",
+          "image": "media/reorx_share/7376_1.jpg",
+          "link": "https://t.me/reorx_share/7376",
+          "source": "reorx_share",
+          "source_name": "Reorx’s Forge",
+          "summary": "LLM：是神经网络所构建的高维向量空间的数值变换",
+          "text": "LLM：是神经网络所构建的高维向量空间的数值变换",
+          "time": "2026-12-31T13:24:16+08:00",
+          "title": "LLM：是神经网络所构建的高维向量空间的数值变换",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-31",
@@ -118943,10 +119007,10 @@
         }
       ],
       "name": "Reorx’s Forge",
-      "seven_day_count": 21,
+      "seven_day_count": 22,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 3,
       "type": "telegram",
       "url": "https://t.me/reorx_share"
     },
@@ -119214,7 +119278,7 @@
       "name": "DPS Build",
       "seven_day_count": 2,
       "stale_hours": 24.0,
-      "status": "ok",
+      "status": "stale",
       "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/dps_build"
