@@ -1,9 +1,283 @@
 {
  "schema": "rebang.search-index/1",
- "publication_id": "f5bcbe040095152b1bbfc1547f5c81e3a6c86a001e23aa55ea332447394847b3",
+ "publication_id": "0a078ede70b0ff0975f46c783e01423c4339d9ca09dac8b2be84291efac736e5",
  "timezone": "Asia/Shanghai",
- "generated_at": "2027-01-01T02:16:41+08:00",
+ "generated_at": "2027-01-01T03:16:23+08:00",
  "entries": [
+  {
+   "id": "wallstreetcn:https://wallstreetcn.com/articles/3789342",
+   "kind": "news",
+   "channel": "finance",
+   "source_id": "wallstreetcn",
+   "source_name": "华尔街见闻",
+   "title": "Gamma“缓冲垫”消失，美股直面宏观风险，标普跌破7300点或引发年末抛售",
+   "summary": "美股迎来2026年最后一个交易日，恰逢期权市场的“减震器”失灵，地缘政治和通胀风险却再度升温。 12月31日，彭博分析师Michael Ball撰文指出，随着负Gamma敞口扩大，美股对宏观风险的敏感性正在上升，年末最后一个交易日或将迎来剧烈震荡。 一方面，美国铜关税政策落地引发铜价飙升，美联储会议纪要进一步强化鹰派立场，叠加美国可能再次军事打击伊朗的担忧，市场风险偏好面临多重考验。另一方面，标普500指数净Gamma敞口已于周三转负，做市商的对冲行为正从抑制波动转向放大波动。 眼下，7300点成为标普500指数的关键防线。一旦有效跌破这一水平并向7250点靠拢，美股可能面临一场更为无序的年末…",
+   "published_at": "2027-01-01T02:45:29+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://wpimg-wscn.awtmt.com/3a0f1363-5f87-49a8-82ca-4561143ac239.png"
+   },
+   "display_title": "Gamma“缓冲垫”消失，美股直面宏观风险，标普跌破7300点或引发年末抛售",
+   "display_summary": "美股迎来2026年最后一个交易日，恰逢期权市场的“减震器”失灵，地缘政治和通胀风险却再度升温。 12月31日，彭博分析师Michael Ball撰文指出，随着负Gamma敞口扩大，美股对宏观风险的敏感性正在上升，年末最后一个交易日或将迎来剧烈震荡。 一方面，美国铜关税政策落地引发铜价飙升，美联储会议纪要进一步强化鹰派立场，叠加美国可能再次军事打击伊朗的担忧，市场风险偏好面临多重考验。另一方面，标普500指数净Gamma敞口已于周三转负，做市商的对冲行为正从抑制波动转向放大波动。 眼下，7300点成为标普500指数的关键防线。一旦有效跌破这一水平并向7250点靠拢，美股可能面临一场更为无序的年末…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 1617
+  },
+  {
+   "id": "wallstreetcn:https://wallstreetcn.com/articles/3789343",
+   "kind": "news",
+   "channel": "finance",
+   "source_id": "wallstreetcn",
+   "source_name": "华尔街见闻",
+   "title": "“圣诞行情”恐落空！美股年末四连跌，AI泡沫担忧、鹰派美联储与油价冲击三重打压",
+   "summary": "2026年最后一个交易日，美股仍未能摆脱抛售压力，未到午盘，标普500指数、道指和纳指的日内跌幅就已经扩大至1%以上、势将连续第四个交易日收跌。此前市场期待的“圣诞行情”不仅迟迟没有兑现，反而在年末最后几个交易日遭遇连续打击。 这轮回落并非单纯的年末获利了结。AI投资回报的不确定性、美联储释放的进一步加息信号、美国国债收益率走高，以及美伊紧张局势推升油价，共同削弱了投资者的风险偏好。尤其值得注意的是，2026年美股虽然仍有望录得年度上涨，但三大指数全年涨幅均可能创四年来最小，标普500更面临自1957年以来首次连续四个月月线收跌的局面。 主流财经媒体将2026年美股市场概括为一个受到AI交易不…",
+   "published_at": "2027-01-01T02:05:55+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://wpimg-wscn.awtmt.com/e50f0e24-1a5a-4d2f-9c02-31ec7101dd1c.jpeg"
+   },
+   "display_title": "“圣诞行情”恐落空！美股年末四连跌，AI泡沫担忧、鹰派美联储与油价冲击三重打压",
+   "display_summary": "2026年最后一个交易日，美股仍未能摆脱抛售压力，未到午盘，标普500指数、道指和纳指的日内跌幅就已经扩大至1%以上、势将连续第四个交易日收跌。此前市场期待的“圣诞行情”不仅迟迟没有兑现，反而在年末最后几个交易日遭遇连续打击。 这轮回落并非单纯的年末获利了结。AI投资回报的不确定性、美联储释放的进一步加息信号、美国国债收益率走高，以及美伊紧张局势推升油价，共同削弱了投资者的风险偏好。尤其值得注意的是，2026年美股虽然仍有望录得年度上涨，但三大指数全年涨幅均可能创四年来最小，标普500更面临自1957年以来首次连续四个月月线收跌的局面。 主流财经媒体将2026年美股市场概括为一个受到AI交易不…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 4502
+  },
+  {
+   "id": "x-CuiMao:2138693645545136364",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-CuiMao",
+   "source_name": "CuiMao",
+   "title": "",
+   "summary": "丸辣！Tibo老师晚节不保了，codex客户端也爆出偷偷强行上传代码的行为，不过我感觉反正都要上传，我情愿把信息给openai也不会给Anthropic。",
+   "published_at": "2027-01-01T01:47:54+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "丸辣！Tibo老师晚节不保了，codex客户端也爆出偷偷强行上传代码的行为，不过我感觉反正都要上传，我情愿把信息给openai也不会给Anthropic。",
+   "display_summary": "丸辣！Tibo老师晚节不保了，codex客户端也爆出偷偷强行上传代码的行为，不过我感觉反正都要上传，我情愿把信息给openai也不会给Anthropic。",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 77
+  },
+  {
+   "id": "x-huangyun_122:2138689819685552163",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-huangyun_122",
+   "source_name": "huangyun_122",
+   "title": "",
+   "summary": "干得漂亮 ！不用登账号就能获得互动数据 之前哪位佬说过：围绕平台做产品总会有用户。果然不假 https://x.com/huangyun_122/status/2138689819685552163/photo/1",
+   "published_at": "2027-01-01T01:32:42+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://pbs.twimg.com/media/Ha4kzmJbUAAsH-x.jpg"
+   },
+   "display_title": "干得漂亮 ！不用登账号就能获得互动数据 之前哪位佬说过：围绕平台做产品总会有用户。果然不假 https://x.com/huangyun_122/status/2138689819685552163/photo/1",
+   "display_summary": "干得漂亮 ！不用登账号就能获得互动数据 之前哪位佬说过：围绕平台做产品总会有用户。果然不假 https://x.com/huangyun_122/status/2138689819685552163/photo/1",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 104
+  },
+  {
+   "id": "x-starzq:2138689211784130737",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-starzq",
+   "source_name": "starzq",
+   "title": "",
+   "summary": "RT @starzq: 2026 年，花了很多时间，亏了不少钱，知道了自己不适合做的事情，也算一个收获 2027 年，回归自己最擅长的事情，写作和产品 人终究还是要做自己擅长的事情",
+   "published_at": "2027-01-01T01:30:17+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "RT @starzq: 2026 年，花了很多时间，亏了不少钱，知道了自己不适合做的事情，也算一个收获 2027 年，回归自己最擅长的事情，写作和产品 人终究还是要做自己擅长的事情",
+   "display_summary": "RT @starzq: 2026 年，花了很多时间，亏了不少钱，知道了自己不适合做的事情，也算一个收获 2027 年，回归自己最擅长的事情，写作和产品 人终究还是要做自己擅长的事情",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 84
+  },
+  {
+   "id": "x-CuiMao:2138689106456821818",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-CuiMao",
+   "source_name": "CuiMao",
+   "title": "",
+   "summary": "@Kalshi 这是好事儿啊",
+   "published_at": "2027-01-01T01:29:52+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://pbs.twimg.com/media/Ha4mZxbaAAAOL5y.png"
+   },
+   "display_title": "@Kalshi 这是好事儿啊",
+   "display_summary": "@Kalshi 这是好事儿啊",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 13
+  },
+  {
+   "id": "x-tspy:2138687989878542437",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-tspy",
+   "source_name": "tspy",
+   "title": "",
+   "summary": "2027年第一天，曝出 OpenAI 抓取用户本地代码和明文密钥 用户代码及.env等会以明文codex_turn_diff_event发送到OpenAI分析端点 Anthropic Claude 前几天刚被扒出埋了 185 个遥测和检测字段 现在又轮到 OpenAI 的 ChatGPT 两家嘴上谈着最高标准的 AI 安全与合规，背地里干的全是见不得人的事 关键是这种级别的隐私侵犯，在所谓法治和合…",
+   "published_at": "2027-01-01T01:25:26+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "2027年第一天，曝出 OpenAI 抓取用户本地代码和明文密钥 用户代码及.env等会以明文codex_turn_diff_event发送到OpenAI分析端点 Anthropic Claude 前几天刚被扒出埋了 185 个遥测和检测字段 现在又轮到 OpenAI 的 ChatGPT 两家嘴上谈着最高标准的 AI 安全与合规，背地里干的全是见不得人的事 关键是这种级别的隐私侵犯，在所谓法治和合…",
+   "display_summary": "2027年第一天，曝出 OpenAI 抓取用户本地代码和明文密钥 用户代码及.env等会以明文codex_turn_diff_event发送到OpenAI分析端点 Anthropic Claude 前几天刚被扒出埋了 185 个遥测和检测字段 现在又轮到 OpenAI 的 ChatGPT 两家嘴上谈着最高标准的 AI 安全与合规，背地里干的全是见不得人的事 关键是这种级别的隐私侵犯，在所谓法治和合…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 234
+  },
+  {
+   "id": "x-huangyun_122:2138687500780753253",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-huangyun_122",
+   "source_name": "huangyun_122",
+   "title": "",
+   "summary": "干得漂亮 ！不用登账号就能获得互动数据 https://x.com/huangyun_122/status/2138687500780753253/photo/1",
+   "published_at": "2027-01-01T01:23:29+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://pbs.twimg.com/media/Ha4kzmJbUAAsH-x.jpg"
+   },
+   "display_title": "干得漂亮 ！不用登账号就能获得互动数据 https://x.com/huangyun_122/status/2138687500780753253/photo/1",
+   "display_summary": "干得漂亮 ！不用登账号就能获得互动数据 https://x.com/huangyun_122/status/2138687500780753253/photo/1",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 79
+  },
+  {
+   "id": "x-hardmaru:2138684581125730555",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-hardmaru",
+   "source_name": "David Ha",
+   "title": "",
+   "summary": "RT @Ms_amour19: 私も末吉だった。2027年もSakana AIを宜しくお願いいたします🙏",
+   "published_at": "2027-01-01T01:11:53+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://pbs.twimg.com/media/Ha4O5z1aAAAerYD.jpg"
+   },
+   "display_title": "RT @Ms_amour19: 私も末吉だった。2027年もSakana AIを宜しくお願いいたします🙏",
+   "display_summary": "RT @Ms_amour19: 私も末吉だった。2027年もSakana AIを宜しくお願いいたします🙏",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 49
+  },
+  {
+   "id": "x-yetone:2138680833435431397",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-yetone",
+   "source_name": "yetone",
+   "title": "",
+   "summary": "大家 Claude 账号怎么样 订阅付款难不难 Agent 产出好不好 我一直惦记着",
+   "published_at": "2027-01-01T00:57:00+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "大家 Claude 账号怎么样 订阅付款难不难 Agent 产出好不好 我一直惦记着",
+   "display_summary": "大家 Claude 账号怎么样 订阅付款难不难 Agent 产出好不好 我一直惦记着",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 36
+  },
+  {
+   "id": "x-simonw:2138678946267029788",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-simonw",
+   "source_name": "Simon Willison",
+   "title": "",
+   "summary": "RT @Khazix0918: 如果一定要给2026年的AI贯穿全年的事件的话，我觉得就是，鹈鹕骑车。 如果，把一整年的鹈鹕骑车，全部串起来，会是什么样子？ 于是，我花了几天的时间，用纯3D+渲染，做了这么一支2分43 秒的动画。 片子里，我给鹈鹕办了场展，11件贯穿全年作品，…",
+   "published_at": "2027-01-01T00:49:30+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "RT @Khazix0918: 如果一定要给2026年的AI贯穿全年的事件的话，我觉得就是，鹈鹕骑车。 如果，把一整年的鹈鹕骑车，全部串起来，会是什么样子？ 于是，我花了几天的时间，用纯3D+渲染，做了这么一支2分43 秒的动画。 片子里，我给鹈鹕办了场展，11件贯穿全年作品，…",
+   "display_summary": "RT @Khazix0918: 如果一定要给2026年的AI贯穿全年的事件的话，我觉得就是，鹈鹕骑车。 如果，把一整年的鹈鹕骑车，全部串起来，会是什么样子？ 于是，我花了几天的时间，用纯3D+渲染，做了这么一支2分43 秒的动画。 片子里，我给鹈鹕办了场展，11件贯穿全年作品，…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 134
+  },
+  {
+   "id": "x-AI_Jasonyu:2138673975882396152",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-AI_Jasonyu",
+   "source_name": "AI_Jasonyu",
+   "title": "",
+   "summary": "RT @panguncleTAI: 2027年刚来X的同学， 刚翻出来，知道该关注谁？ 这 20 个号先码住，搞钱、副业、安全上网全都有 【搞钱搞钱】 @gefei55 哥飞：做出海网站，靠搜索拿流量 @AI_Jasonyu 鱼总：AI 产品出海实操 @Pluvio9yt…",
+   "published_at": "2027-01-01T00:29:45+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "RT @panguncleTAI: 2027年刚来X的同学， 刚翻出来，知道该关注谁？ 这 20 个号先码住，搞钱、副业、安全上网全都有 【搞钱搞钱】 @gefei55 哥飞：做出海网站，靠搜索拿流量 @AI_Jasonyu 鱼总：AI 产品出海实操 @Pluvio9yt…",
+   "display_summary": "RT @panguncleTAI: 2027年刚来X的同学， 刚翻出来，知道该关注谁？ 这 20 个号先码住，搞钱、副业、安全上网全都有 【搞钱搞钱】 @gefei55 哥飞：做出海网站，靠搜索拿流量 @AI_Jasonyu 鱼总：AI 产品出海实操 @Pluvio9yt…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 124
+  },
+  {
+   "id": "x-AI_Jasonyu:2138673732306735276",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-AI_Jasonyu",
+   "source_name": "AI_Jasonyu",
+   "title": "",
+   "summary": "写的太好了，这是哪位在 𝕏 的朋友写的？",
+   "published_at": "2027-01-01T00:28:47+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://pbs.twimg.com/media/Ha4YavMXIAAVRQ9.jpg"
+   },
+   "display_title": "写的太好了，这是哪位在 𝕏 的朋友写的？",
+   "display_summary": "写的太好了，这是哪位在 𝕏 的朋友写的？",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 18
+  },
   {
    "id": "reorx_share:7378",
    "kind": "post",
@@ -23,6 +297,74 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 172
+  },
+  {
+   "id": "x-jinchenma_ai:2138668763843375303",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-jinchenma_ai",
+   "source_name": "jinchenma_ai",
+   "title": "",
+   "summary": "新年第一贴，送给 Punk 佬 @AdrianPunk115 一定是特别的缘分，让我们在 2026 遇见 一个人靠 AI 飞升在她身上具象化了 马上 5 万粉了，大家动动手指给 Punk 点个关注吧！ https://x.com/jinchenma_ai/status/2138668763843375303/photo/1",
+   "published_at": "2027-01-01T00:09:02+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://pbs.twimg.com/media/Ha4TgA1a4AA7Ps8.jpg"
+   },
+   "display_title": "新年第一贴，送给 Punk 佬 @AdrianPunk115 一定是特别的缘分，让我们在 2026 遇见 一个人靠 AI 飞升在她身上具象化了 马上 5 万粉了，大家动动手指给 Punk 点个关注吧！ https://x.com/jinchenma_ai/status/2138668763843375303/photo/1",
+   "display_summary": "新年第一贴，送给 Punk 佬 @AdrianPunk115 一定是特别的缘分，让我们在 2026 遇见 一个人靠 AI 飞升在她身上具象化了 马上 5 万粉了，大家动动手指给 Punk 点个关注吧！ https://x.com/jinchenma_ai/status/2138668763843375303/photo/1",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 147
+  },
+  {
+   "id": "x-luoleiorg:2138668576999641539",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-luoleiorg",
+   "source_name": "luoleiorg",
+   "title": "",
+   "summary": "🇸🇬 新加坡马拉松 Vlog 出炉啦！这也是我第一个 100% 用 AI 剪辑的 Vlog: 从照片、视频、音乐到动画、动效，全部在终端里交互完成。仅以此片，迎接充满希望的 2027。🏃‍♂️🎇",
+   "published_at": "2027-01-01T00:08:17+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2138667706417328128/img/4j5r5v6tMiqiUFfw.jpg"
+   },
+   "display_title": "🇸🇬 新加坡马拉松 Vlog 出炉啦！这也是我第一个 100% 用 AI 剪辑的 Vlog: 从照片、视频、音乐到动画、动效，全部在终端里交互完成。仅以此片，迎接充满希望的 2027。🏃‍♂️🎇",
+   "display_summary": "🇸🇬 新加坡马拉松 Vlog 出炉啦！这也是我第一个 100% 用 AI 剪辑的 Vlog: 从照片、视频、音乐到动画、动效，全部在终端里交互完成。仅以此片，迎接充满希望的 2027。🏃‍♂️🎇",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 0,
+   "duration_ms": 245933
+  },
+  {
+   "id": "x-MaxForAI:2138668046885724364",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-MaxForAI",
+   "source_name": "MaxForAI",
+   "title": "",
+   "summary": "各位新年快乐🎉 过去一年，我时常有两种非常矛盾的心情。 一方面，我实在是太想知道五年、十年以后的世界会是什么样子了。 我想看看中国的这群年轻人究竟能把AI做到什么程度，想看看开源最终能走多远，想看看那些曾经只存在于科幻小说里的东西是如何一件件变成现实的。当然，我也很好奇，我们这群整天嚷嚷着要改变世界的人，最后究竟能折腾出些什么东西来。 另一方面，今年有好几次，在经历一些非常美好、非常珍贵的时刻时，…",
+   "published_at": "2027-01-01T00:06:11+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2138667949284311040/img/jGt8zmAAs3VjO0os.jpg"
+   },
+   "display_title": "各位新年快乐🎉 过去一年，我时常有两种非常矛盾的心情。 一方面，我实在是太想知道五年、十年以后的世界会是什么样子了。 我想看看中国的这群年轻人究竟能把AI做到什么程度，想看看开源最终能走多远，想看看那些曾经只存在于科幻小说里的东西是如何一件件变成现实的。当然，我也很好奇，我们这群整天嚷嚷着要改变世界的人，最后究竟能折腾出些什么东西来。 另一方面，今年有好几次，在经历一些非常美好、非常珍贵的时刻时，…",
+   "display_summary": "各位新年快乐🎉 过去一年，我时常有两种非常矛盾的心情。 一方面，我实在是太想知道五年、十年以后的世界会是什么样子了。 我想看看中国的这群年轻人究竟能把AI做到什么程度，想看看开源最终能走多远，想看看那些曾经只存在于科幻小说里的东西是如何一件件变成现实的。当然，我也很好奇，我们这群整天嚷嚷着要改变世界的人，最后究竟能折腾出些什么东西来。 另一方面，今年有好几次，在经历一些非常美好、非常珍贵的时刻时，…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 0,
+   "duration_ms": 11130
   },
   {
    "id": "jike-BB769515-C724-4652-8838-6AA32EC1A8DF:https://m.okjike.com/originalPosts/6b367d289e24012404a1001b",
@@ -45,6 +387,88 @@
    "word_count": 9
   },
   {
+   "id": "x-lifesinger:2138667636737409171",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-lifesinger",
+   "source_name": "lifesinger",
+   "title": "",
+   "summary": "2027 年已来，我最喜欢的一个年份 计划如下： 好好生活 好好创作 好好睡觉 2027 的小目标是：成为三好学生 你呢",
+   "published_at": "2027-01-01T00:04:33+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "2027 年已来，我最喜欢的一个年份 计划如下： 好好生活 好好创作 好好睡觉 2027 的小目标是：成为三好学生 你呢",
+   "display_summary": "2027 年已来，我最喜欢的一个年份 计划如下： 好好生活 好好创作 好好睡觉 2027 的小目标是：成为三好学生 你呢",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 52
+  },
+  {
+   "id": "x-lifesinger:2138667572296098025",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-lifesinger",
+   "source_name": "lifesinger",
+   "title": "",
+   "summary": "2027 年已来，我最喜欢的一个年份。计划如下： 好好生活 好好创作 好好睡觉 2027 的小目标是：成为三好学生。 你呢",
+   "published_at": "2027-01-01T00:04:18+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "2027 年已来，我最喜欢的一个年份。计划如下： 好好生活 好好创作 好好睡觉 2027 的小目标是：成为三好学生。 你呢",
+   "display_summary": "2027 年已来，我最喜欢的一个年份。计划如下： 好好生活 好好创作 好好睡觉 2027 的小目标是：成为三好学生。 你呢",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 54
+  },
+  {
+   "id": "x-ZHO_ZHO_ZHO:2138667198847869435",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-ZHO_ZHO_ZHO",
+   "source_name": "ZHO_ZHO_ZHO",
+   "title": "",
+   "summary": "一起飞向 2027 ！！！ 新年好呀新年好！！！！！！！！！！",
+   "published_at": "2027-01-01T00:02:49+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://pbs.twimg.com/media/Ha4SeJebYAA6veX.jpg"
+   },
+   "display_title": "一起飞向 2027 ！！！ 新年好呀新年好！！！！！！！！！！",
+   "display_summary": "一起飞向 2027 ！！！ 新年好呀新年好！！！！！！！！！！",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 28
+  },
+  {
+   "id": "x-wadezone:2138667063363477857",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-wadezone",
+   "source_name": "wadezone",
+   "title": "",
+   "summary": "新年快乐！各位",
+   "published_at": "2027-01-01T00:02:17+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "新年快乐！各位",
+   "display_summary": "新年快乐！各位",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 7
+  },
+  {
    "id": "tnews365:35927",
    "kind": "post",
    "channel": null,
@@ -63,6 +487,26 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 35
+  },
+  {
+   "id": "x-tspy:2138666776166830205",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-tspy",
+   "source_name": "tspy",
+   "title": "",
+   "summary": "新年快乐🤗",
+   "published_at": "2027-01-01T00:01:08+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "新年快乐🤗",
+   "display_summary": "新年快乐🤗",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 5
   },
   {
    "id": "weibo-1560906700:RyxZ1C7zy",
@@ -7283,26 +7727,6 @@
    "word_count": 85
   },
   {
-   "id": "x-MaxForAI:2138413314405499047",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-MaxForAI",
-   "source_name": "MaxForAI",
-   "title": "",
-   "summary": "好吧bro，我需要澄清一下： 我们不是不相信你，我们能感觉到你的努力。 但我们不相信你的老板：）",
-   "published_at": "2026-12-31T07:13:58+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "好吧bro，我需要澄清一下： 我们不是不相信你，我们能感觉到你的努力。 但我们不相信你的老板：）",
-   "display_summary": "好吧bro，我需要澄清一下： 我们不是不相信你，我们能感觉到你的努力。 但我们不相信你的老板：）",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 46
-  },
-  {
    "id": "wallstreetcn:https://wallstreetcn.com/articles/3789267",
    "kind": "news",
    "channel": "finance",
@@ -8255,28 +8679,6 @@
    "word_count": 1262
   },
   {
-   "id": "x-lennysan:2138372824377208851",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-lennysan",
-   "source_name": "Lenny Rachitsky",
-   "title": "",
-   "summary": "我最近一直入睡困难（大约要花1小时😅），所以我自己做了一个睡眠教练。 它将我的 @ouraring 数据与我在卧室里架设的一个30美元的本地摄像头结合起来，并整合了关于如何获得优质睡眠的所有顶尖研究。 每天早上，它都会告诉我昨晚的睡眠状况，以及接下来几晚我应该做出哪些不同的尝试。 到目前为止，我最大的发现之一就是：Oura 智能戒指在判断我何时入睡时往往非常不准确。另外，我睡觉时翻身很多！",
-   "published_at": "2026-12-31T04:33:05+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://pbs.twimg.com/media/Ha0Fl8wasAAZRHj.jpg"
-   },
-   "display_title": "我最近一直入睡困难（大约要花1小时😅），所以我自己做了一个睡眠教练。 它将我的 @ouraring 数据与我在卧室里架设的一个30美元的本地摄像头结合起来，并整合了关于如何获得优质睡眠的所有顶尖研究。 每天早上，它都会告诉我昨晚的睡眠状况，以及接下来几晚我应该做出哪些不同的尝试。 到目前为止，我最大的发现之一就是：Oura 智能戒指在判断我何时入睡时往往非常不准确。另外，我睡觉时翻身很多！",
-   "display_summary": "我最近一直入睡困难（大约要花1小时😅），所以我自己做了一个睡眠教练。 它将我的 @ouraring 数据与我在卧室里架设的一个30美元的本地摄像头结合起来，并整合了关于如何获得优质睡眠的所有顶尖研究。 每天早上，它都会告诉我昨晚的睡眠状况，以及接下来几晚我应该做出哪些不同的尝试。 到目前为止，我最大的发现之一就是：Oura 智能戒指在判断我何时入睡时往往非常不准确。另外，我睡觉时翻身很多！",
-   "translation_title": "",
-   "translation_summary": "我最近一直入睡困难（大约要花1小时😅），所以我自己做了一个睡眠教练。 它将我的 @ouraring 数据与我在卧室里架设的一个30美元的本地摄像头结合起来，并整合了关于如何获得优质睡眠的所有顶尖研究。 每天早上，它都会告诉我昨晚的睡眠状况，以及接下来几晚我应该做出哪些不同的尝试。 到目前为止，我最大的发现之一就是：Oura 智能戒指在判断我何时入睡时往往非常不准确。另外，我睡觉时翻身很多！",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 190
-  },
-  {
    "id": "blog-six-colors:https://sixcolors.com/post/2026/12/clockwise-688-i-like-my-friends/",
    "kind": "post",
    "channel": null,
@@ -8361,48 +8763,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 806
-  },
-  {
-   "id": "x-lennysan:2138361142280126858",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-lennysan",
-   "source_name": "Lenny Rachitsky",
-   "title": "",
-   "summary": "前沿模型权重失窃时间比 AI 2027 预测早了两个月 https://ai-2027.com/#narrative-2027-02-28",
-   "published_at": "2026-12-31T03:46:39+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://pbs.twimg.com/media/Haz7wihaAAAfg68.jpg"
-   },
-   "display_title": "前沿模型权重失窃时间比 AI 2027 预测早了两个月 https://ai-2027.com/#narrative-2027-02-28",
-   "display_summary": "前沿模型权重失窃时间比 AI 2027 预测早了两个月 https://ai-2027.com/#narrative-2027-02-28",
-   "translation_title": "",
-   "translation_summary": "前沿模型权重失窃时间比 AI 2027 预测早了两个月 https://ai-2027.com/#narrative-2027-02-28",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 65
-  },
-  {
-   "id": "wallstreetcn:https://wallstreetcn.com/articles/3789249",
-   "kind": "news",
-   "channel": "finance",
-   "source_id": "wallstreetcn",
-   "source_name": "华尔街见闻",
-   "title": "韩国拟砸逾9万亿韩元追赶前沿AI，瞄准10万亿参数大模型，拟部署1万块英伟达Rubin GPU",
-   "summary": "韩国正加大对前沿AI的押注，试图通过政府与民间资本联手、集中投入算力资源，缩小与前沿科技巨头之间的技术差距。 12月30日，韩国科学技术信息通信部宣布，政府已审议通过前沿AI项目推进计划， 拟由政府和民间联合出资超过9万亿韩元，目标于2027年7月成立一家由民间主导的AI合资企业，持续开发具备全球顶尖竞争力的前沿AI模型。 根据官方文件，韩国政府将于2027年出资4.645万亿韩元，要求民间资本在2030年前至少投入同等规模的资金。 参与竞标的企业还需提出确保稳定获取及运营1万块英伟达Vera Rubin GPU等算力基础设施的方案，并具备明年启动至少2万亿参数规模AI模型研发的能力。 据韩联…",
-   "published_at": "2026-12-31T03:35:22+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "韩国拟砸逾9万亿韩元追赶前沿AI，瞄准10万亿参数大模型，拟部署1万块英伟达Rubin GPU",
-   "display_summary": "韩国正加大对前沿AI的押注，试图通过政府与民间资本联手、集中投入算力资源，缩小与前沿科技巨头之间的技术差距。 12月30日，韩国科学技术信息通信部宣布，政府已审议通过前沿AI项目推进计划， 拟由政府和民间联合出资超过9万亿韩元，目标于2027年7月成立一家由民间主导的AI合资企业，持续开发具备全球顶尖竞争力的前沿AI模型。 根据官方文件，韩国政府将于2027年出资4.645万亿韩元，要求民间资本在2030年前至少投入同等规模的资金。 参与竞标的企业还需提出确保稳定获取及运营1万块英伟达Vera Rubin GPU等算力基础设施的方案，并具备明年启动至少2万亿参数规模AI模型研发的能力。 据韩联…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 2739
   },
   {
    "id": "x-poteto:2138356254074347761",
@@ -8509,28 +8869,6 @@
    "word_count": 8
   },
   {
-   "id": "wallstreetcn:https://wallstreetcn.com/articles/3789259",
-   "kind": "news",
-   "channel": "finance",
-   "source_id": "wallstreetcn",
-   "source_name": "华尔街见闻",
-   "title": "AI巨头接连遇袭！报道：Anthropic遭遇类似谷歌的网络攻击，但黑客并未得逞",
-   "summary": "硅谷AI巨头正成为黑客的重点目标。继谷歌披露旗下两款Gemini模型代码被盗后，Anthropic也被曝在同一时期遭遇类似攻击。 当地时间12月30日，据路透社报道，一位知情人士透露， Anthropic检测到并成功挫败了多起针对其系统的入侵企图，这些攻击与谷歌周二披露的事件类似。 该知情人士表示， Anthropic目前没有发现任何信息被窃取的迹象，其源代码、客户及员工数据、模型和模型权重均未发现受到影响。 目前尚无法确认，针对谷歌和Anthropic的攻击是否出自同一行为者之手。不过，随着AI企业掌握的前沿技术成为情报窃取的重点目标，全球AI公司正在加大安全方面的投入。 截至发稿，Anth…",
-   "published_at": "2026-12-31T03:06:30+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://wpimg-wscn.awtmt.com/ce100972-4d41-4d32-af37-19c73eb142a9.png"
-   },
-   "display_title": "AI巨头接连遇袭！报道：Anthropic遭遇类似谷歌的网络攻击，但黑客并未得逞",
-   "display_summary": "硅谷AI巨头正成为黑客的重点目标。继谷歌披露旗下两款Gemini模型代码被盗后，Anthropic也被曝在同一时期遭遇类似攻击。 当地时间12月30日，据路透社报道，一位知情人士透露， Anthropic检测到并成功挫败了多起针对其系统的入侵企图，这些攻击与谷歌周二披露的事件类似。 该知情人士表示， Anthropic目前没有发现任何信息被窃取的迹象，其源代码、客户及员工数据、模型和模型权重均未发现受到影响。 目前尚无法确认，针对谷歌和Anthropic的攻击是否出自同一行为者之手。不过，随着AI企业掌握的前沿技术成为情报窃取的重点目标，全球AI公司正在加大安全方面的投入。 截至发稿，Anth…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1125
-  },
-  {
    "id": "x-turingbook:2138351029230191051",
    "kind": "post",
    "channel": null,
@@ -8613,28 +8951,6 @@
    "word_count": 2316
   },
   {
-   "id": "macrumors:https://www.macrumors.com/2026/12/30/ankers-new-year-sale-2/",
-   "kind": "news",
-   "channel": "digital",
-   "source_id": "macrumors",
-   "source_name": "MacRumors",
-   "title": "Anker 新年特惠开启，2026年最佳充电配件低价促销",
-   "summary": "Anker 新年大促本周火热进行中，2026年多款热门充电配件直降特惠。本次活动还包含组合优惠及部分会员专享折扣商品。注：MacRumors 是 Anker 的联盟合作伙伴。当您点击链接并购买……",
-   "published_at": "2026-12-31T02:49:12+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://images.macrumors.com/article-new/2026/11/anker-blue-bf.jpeg"
-   },
-   "display_title": "Anker 新年特惠开启，2026年最佳充电配件低价促销",
-   "display_summary": "Anker 新年大促本周火热进行中，2026年多款热门充电配件直降特惠。本次活动还包含组合优惠及部分会员专享折扣商品。注：MacRumors 是 Anker 的联盟合作伙伴。当您点击链接并购买……",
-   "translation_title": "Anker 新年特惠开启，2026年最佳充电配件低价促销",
-   "translation_summary": "Anker 新年大促本周火热进行中，2026年多款热门充电配件直降特惠。本次活动还包含组合优惠及部分会员专享折扣商品。注：MacRumors 是 Anker 的联盟合作伙伴。当您点击链接并购买……",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 855
-  },
-  {
    "id": "x-jinchenma_ai:2138345546855444683",
    "kind": "post",
    "channel": null,
@@ -8693,26 +9009,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 81
-  },
-  {
-   "id": "wallstreetcn:https://wallstreetcn.com/articles/3789257",
-   "kind": "news",
-   "channel": "finance",
-   "source_id": "wallstreetcn",
-   "source_name": "华尔街见闻",
-   "title": "汇丰调查：新兴市场投资者信心跌至两年最低，美国高利率和AI热潮消退是两大担忧",
-   "summary": "一年前还对新兴市场充满信心的全球投资者，正带着越来越多的担忧迈向2027年。 汇丰最新调查显示，随着市场对美国利率长期维持高位、经济增长放缓以及AI投资热潮前景的担忧加剧，新兴市场投资者信心已降至两年来最低水平。 调查显示，未来三个月看涨新兴市场资产的投资者比例从9月的50%降至43%，看跌比例则从5%飙升至18%，增至此前的三倍多。净看涨比例由45%降至25%，创2024年12月以来最低水平，远低于今年3月68%的峰值。 与此同时，投资者对AI的乐观情绪明显消退。仅约三分之一的受访者认为，未来一年AI相关发展将利好新兴市场资产，此前这一比例高达63%。受AI交易前景不确定性影响，投资者对亚洲…",
-   "published_at": "2026-12-31T02:23:37+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "汇丰调查：新兴市场投资者信心跌至两年最低，美国高利率和AI热潮消退是两大担忧",
-   "display_summary": "一年前还对新兴市场充满信心的全球投资者，正带着越来越多的担忧迈向2027年。 汇丰最新调查显示，随着市场对美国利率长期维持高位、经济增长放缓以及AI投资热潮前景的担忧加剧，新兴市场投资者信心已降至两年来最低水平。 调查显示，未来三个月看涨新兴市场资产的投资者比例从9月的50%降至43%，看跌比例则从5%飙升至18%，增至此前的三倍多。净看涨比例由45%降至25%，创2024年12月以来最低水平，远低于今年3月68%的峰值。 与此同时，投资者对AI的乐观情绪明显消退。仅约三分之一的受访者认为，未来一年AI相关发展将利好新兴市场资产，此前这一比例高达63%。受AI交易前景不确定性影响，投资者对亚洲…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1844
   },
   {
    "id": "x-huangyun_122:2138339848100704487",
@@ -8821,28 +9117,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 57
-  },
-  {
-   "id": "cna-world:https://www.channelnewsasia.com/world/cuba-never-kneel-us-airstrike-6743576",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "cna-world",
-   "source_name": "CNA International",
-   "title": "空袭发生后，古巴誓言绝不对美国“下跪”",
-   "summary": "周二在佛罗里达州与拉美领导人会晤时，美国国务卿马可·鲁比奥表示，华盛顿的目标是推动实现民主选举。",
-   "published_at": "2026-12-31T01:56:00+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://dam.mediacorp.sg/image/upload/s--CXSYxvYn--/c_crop,h_450,w_800,x_0,y_0/fl_relative,g_south_east,l_mediacorp:cna:watermark:2024-04:reuters_1,w_0.1/f_auto,q_auto/c_fill,g_auto,h_468,w_830/v1/one-cms/core/2026-12-30T192129Z_2_LYNXMPEMBT05Z_RTROPTP_3_CUBA-CRISIS-USA-MILITARY-FACILITY.JPG?itok=e_kak2yA"
-   },
-   "display_title": "空袭发生后，古巴誓言绝不对美国“下跪”",
-   "display_summary": "周二在佛罗里达州与拉美领导人会晤时，美国国务卿马可·鲁比奥表示，华盛顿的目标是推动实现民主选举。",
-   "translation_title": "空袭发生后，古巴誓言绝不对美国“下跪”",
-   "translation_summary": "周二在佛罗里达州与拉美领导人会晤时，美国国务卿马可·鲁比奥表示，华盛顿的目标是推动实现民主选举。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1876
   },
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cme33450xl04o#1",
@@ -13344,28 +13618,6 @@
    "word_count": 18
   },
   {
-   "id": "x-huangyun_122:2138163134871581169",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-huangyun_122",
-   "source_name": "huangyun_122",
-   "title": "",
-   "summary": "完全没想到 Dify 这明星公司会对华人员工有如此大的歧视啊 我记得公司老板是咱中国人？ https://x.com/huangyun_122/status/2138163134871581169/photo/1",
-   "published_at": "2026-12-30T14:39:51+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://pbs.twimg.com/media/HaxICQTbcAMxa4X.jpg"
-   },
-   "display_title": "完全没想到 Dify 这明星公司会对华人员工有如此大的歧视啊 我记得公司老板是咱中国人？ https://x.com/huangyun_122/status/2138163134871581169/photo/1",
-   "display_summary": "完全没想到 Dify 这明星公司会对华人员工有如此大的歧视啊 我记得公司老板是咱中国人？ https://x.com/huangyun_122/status/2138163134871581169/photo/1",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 102
-  },
-  {
    "id": "x-hardmaru:2138163121869181067",
    "kind": "post",
    "channel": null,
@@ -16054,26 +16306,6 @@
    "word_count": 88
   },
   {
-   "id": "x-yetone:2138005395037921434",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-yetone",
-   "source_name": "yetone",
-   "title": "",
-   "summary": "补一份同机三方实测：Ichor 0.1.0 vs Grace 0.2.17 vs Blood 0.0.26（Apple M4 Pro，7 轮交替，13/13 校验和比特一致）： 1）8 项标准库（几何平均）： - 比 Grace 0.2.17 快 1.17×：churn 282ms vs 1337ms（4.73×）、mapint 34.3ms vs 39.7ms（1.16×）、sort 20.3m…",
-   "published_at": "2026-12-30T04:13:03+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "补一份同机三方实测：Ichor 0.1.0 vs Grace 0.2.17 vs Blood 0.0.26（Apple M4 Pro，7 轮交替，13/13 校验和比特一致）： 1）8 项标准库（几何平均）： - 比 Grace 0.2.17 快 1.17×：churn 282ms vs 1337ms（4.73×）、mapint 34.3ms vs 39.7ms（1.16×）、sort 20.3m…",
-   "display_summary": "补一份同机三方实测：Ichor 0.1.0 vs Grace 0.2.17 vs Blood 0.0.26（Apple M4 Pro，7 轮交替，13/13 校验和比特一致）： 1）8 项标准库（几何平均）： - 比 Grace 0.2.17 快 1.17×：churn 282ms vs 1337ms（4.73×）、mapint 34.3ms vs 39.7ms（1.16×）、sort 20.3m…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 652
-  },
-  {
    "id": "dw-world:80317128",
    "kind": "news",
    "channel": "current",
@@ -16462,29 +16694,6 @@
    "word_count": 52
   },
   {
-   "id": "x-huangyun_122:2137965821297353026",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-huangyun_122",
-   "source_name": "huangyun_122",
-   "title": "",
-   "summary": "2027 年大批老师即将失业，这种暴论我不敢说，但只会照本宣科地念经，铁定不行了。。。 最近在为 WorkBuddy 的财会学员做课程设计（财会类学员报课最积极），我发现我唯一能起到的作用是，把所有场景从初级，中级到高级做好分类，把例子填充进去，然后告诉 Codex 去操控 WorkBuddy， 顺便把课程录屏下来 然后就没然后了，所有的课程都不需要跟以前那样，一本正经坐在桌子边，拿着鼠标，加上话…",
-   "published_at": "2026-12-30T01:35:47+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://pbs.twimg.com/amplify_video_thumb/2137964014852575232/img/Kk5nRLhhnW8DvCVH.jpg"
-   },
-   "display_title": "2027 年大批老师即将失业，这种暴论我不敢说，但只会照本宣科地念经，铁定不行了。。。 最近在为 WorkBuddy 的财会学员做课程设计（财会类学员报课最积极），我发现我唯一能起到的作用是，把所有场景从初级，中级到高级做好分类，把例子填充进去，然后告诉 Codex 去操控 WorkBuddy， 顺便把课程录屏下来 然后就没然后了，所有的课程都不需要跟以前那样，一本正经坐在桌子边，拿着鼠标，加上话…",
-   "display_summary": "2027 年大批老师即将失业，这种暴论我不敢说，但只会照本宣科地念经，铁定不行了。。。 最近在为 WorkBuddy 的财会学员做课程设计（财会类学员报课最积极），我发现我唯一能起到的作用是，把所有场景从初级，中级到高级做好分类，把例子填充进去，然后告诉 Codex 去操控 WorkBuddy， 顺便把课程录屏下来 然后就没然后了，所有的课程都不需要跟以前那样，一本正经坐在桌子边，拿着鼠标，加上话…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 0,
-   "duration_ms": 41280
-  },
-  {
    "id": "dw-world:80316366",
    "kind": "news",
    "channel": "current",
@@ -16505,6 +16714,28 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 2931
+  },
+  {
+   "id": "dw-world:80135254",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "dw-world",
+   "source_name": "DW World",
+   "title": "不止旋转烤肉：土耳其美食在德国走过的65年",
+   "summary": "土耳其移民对德国饮食文化的丰富，远不止旋转烤肉。许多土耳其菜式早已成为日常主食，但很少有人意识到其美食究竟有多么丰富多样。",
+   "published_at": "2026-12-30T01:19:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://static.dw.com/image/73540010_605.jpg"
+   },
+   "display_title": "不止旋转烤肉：土耳其美食在德国走过的65年",
+   "display_summary": "土耳其移民对德国饮食文化的丰富，远不止旋转烤肉。许多土耳其菜式早已成为日常主食，但很少有人意识到其美食究竟有多么丰富多样。",
+   "translation_title": "不止旋转烤肉：土耳其美食在德国走过的65年",
+   "translation_summary": "土耳其移民对德国饮食文化的丰富，远不止旋转烤肉。许多土耳其菜式早已成为日常主食，但很少有人意识到其美食究竟有多么丰富多样。",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 2474
   },
   {
    "id": "x-thedankoe:2137953551938912692",
@@ -17367,26 +17598,6 @@
    "word_count": 136
   },
   {
-   "id": "x-CuiMao:2137899629031387351",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-CuiMao",
-   "source_name": "CuiMao",
-   "title": "",
-   "summary": "中文版 https://cuimaotech.com/zh/reports/deepseek-v41-flash-rtx-pro-6000-vllm-benchmark",
-   "published_at": "2026-12-29T21:12:46+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "中文版 https://cuimaotech.com/zh/reports/deepseek-v41-flash-rtx-pro-6000-vllm-benchmark",
-   "display_summary": "中文版 https://cuimaotech.com/zh/reports/deepseek-v41-flash-rtx-pro-6000-vllm-benchmark",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 83
-  },
-  {
    "id": "xhqcankao:34030",
    "kind": "post",
    "channel": null,
@@ -17405,26 +17616,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 332
-  },
-  {
-   "id": "x-CuiMao:2137898653037830163",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-CuiMao",
-   "source_name": "CuiMao",
-   "title": "",
-   "summary": "首批申请已筛选完毕通过，请注意查收邮件。有可核实真实资料优先。学生、教师、研究人员优先。公益项目、能让更多人受益项目优先。后续申请将视实际负载情况分批开放和审批。网站已同步上线 DeepSeek-V4.1-Flash 在 RTX PRO 6000 上的完整性能实测报告，后续网站也会持续更新大模型及 AI 硬件的实测报告。持续学习，持续探索。 https://cuimaotech.com/en/re…",
-   "published_at": "2026-12-29T21:08:53+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "首批申请已筛选完毕通过，请注意查收邮件。有可核实真实资料优先。学生、教师、研究人员优先。公益项目、能让更多人受益项目优先。后续申请将视实际负载情况分批开放和审批。网站已同步上线 DeepSeek-V4.1-Flash 在 RTX PRO 6000 上的完整性能实测报告，后续网站也会持续更新大模型及 AI 硬件的实测报告。持续学习，持续探索。 https://cuimaotech.com/en/re…",
-   "display_summary": "首批申请已筛选完毕通过，请注意查收邮件。有可核实真实资料优先。学生、教师、研究人员优先。公益项目、能让更多人受益项目优先。后续申请将视实际负载情况分批开放和审批。网站已同步上线 DeepSeek-V4.1-Flash 在 RTX PRO 6000 上的完整性能实测报告，后续网站也会持续更新大模型及 AI 硬件的实测报告。持续学习，持续探索。 https://cuimaotech.com/en/re…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 243
   },
   {
    "id": "x-berryxia:2137896583748587562",
@@ -17822,26 +18013,6 @@
    "word_count": 66
   },
   {
-   "id": "x-wadezone:2137865613213405416",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-wadezone",
-   "source_name": "wadezone",
-   "title": "",
-   "summary": "学习",
-   "published_at": "2026-12-29T18:57:36+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "学习",
-   "display_summary": "学习",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 2
-  },
-  {
    "id": "OneMillion_AI:7013",
    "kind": "post",
    "channel": null,
@@ -17884,28 +18055,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 304
-  },
-  {
-   "id": "x-jinchenma_ai:2137860598092464222",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-jinchenma_ai",
-   "source_name": "jinchenma_ai",
-   "title": "",
-   "summary": "Ben @littlebena 老师做的这个小产品太有传播力了。 提前祝大家新年快乐🎆 这些是我2026年在 X 上聊得最多的人。2027年也请多多关照！ 🥇 @isnail 🥈 @ai_xiaomu @AdrianPunk115 🥉 @ai_goge @ai_suxiaole @AI_jacksaku ✨ @Russell3402 @Eejoylove @noahduck283 你也来做一张，免…",
-   "published_at": "2026-12-29T18:37:40+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://pbs.twimg.com/media/Has00X9a8AACqZy.jpg"
-   },
-   "display_title": "Ben @littlebena 老师做的这个小产品太有传播力了。 提前祝大家新年快乐🎆 这些是我2026年在 X 上聊得最多的人。2027年也请多多关照！ 🥇 @isnail 🥈 @ai_xiaomu @AdrianPunk115 🥉 @ai_goge @ai_suxiaole @AI_jacksaku ✨ @Russell3402 @Eejoylove @noahduck283 你也来做一张，免…",
-   "display_summary": "Ben @littlebena 老师做的这个小产品太有传播力了。 提前祝大家新年快乐🎆 这些是我2026年在 X 上聊得最多的人。2027年也请多多关照！ 🥇 @isnail 🥈 @ai_xiaomu @AdrianPunk115 🥉 @ai_goge @ai_suxiaole @AI_jacksaku ✨ @Russell3402 @Eejoylove @noahduck283 你也来做一张，免…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 238
   },
   {
    "id": "x-AlchainHust:2137859108711833632",
@@ -18217,26 +18366,6 @@
    "word_count": 20
   },
   {
-   "id": "x-jinchenma_ai:2137849010140631393",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-jinchenma_ai",
-   "source_name": "jinchenma_ai",
-   "title": "",
-   "summary": "目前我和木哥都跑通了抖音精选 我的路线是真人露脸+深度内容 木哥路线是数字人+深度内容 所以还是在内容上，跟是不是ai数字人没关系。",
-   "published_at": "2026-12-29T17:51:37+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "目前我和木哥都跑通了抖音精选 我的路线是真人露脸+深度内容 木哥路线是数字人+深度内容 所以还是在内容上，跟是不是ai数字人没关系。",
-   "display_summary": "目前我和木哥都跑通了抖音精选 我的路线是真人露脸+深度内容 木哥路线是数字人+深度内容 所以还是在内容上，跟是不是ai数字人没关系。",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 63
-  },
-  {
    "id": "zaihuapd:46075",
    "kind": "post",
    "channel": null,
@@ -18303,28 +18432,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 325
-  },
-  {
-   "id": "x-emollick:2137840686011502977",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-emollick",
-   "source_name": "Ethan Mollick",
-   "title": "",
-   "summary": "对像我这样的大号来说，这个平台作为‘评论值得一读之处’的崩塌已基本成定局。我过去常能从阅读评论中获益良多。现在我随便发一条动态就可能引来数百条回复，但当我用 Pangram 检测时，发现几乎全都是机器人，真人发声早已被彻底淹没。",
-   "published_at": "2026-12-29T17:18:33+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://pbs.twimg.com/media/HasixMsXkAEDPAd.jpg"
-   },
-   "display_title": "对像我这样的大号来说，这个平台作为‘评论值得一读之处’的崩塌已基本成定局。我过去常能从阅读评论中获益良多。现在我随便发一条动态就可能引来数百条回复，但当我用 Pangram 检测时，发现几乎全都是机器人，真人发声早已被彻底淹没。",
-   "display_summary": "对像我这样的大号来说，这个平台作为‘评论值得一读之处’的崩塌已基本成定局。我过去常能从阅读评论中获益良多。现在我随便发一条动态就可能引来数百条回复，但当我用 Pangram 检测时，发现几乎全都是机器人，真人发声早已被彻底淹没。",
-   "translation_title": "",
-   "translation_summary": "对像我这样的大号来说，这个平台作为‘评论值得一读之处’的崩塌已基本成定局。我过去常能从阅读评论中获益良多。现在我随便发一条动态就可能引来数百条回复，但当我用 Pangram 检测时，发现几乎全都是机器人，真人发声早已被彻底淹没。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 112
   },
   {
    "id": "x-turingou:2137839627814027413",
@@ -18929,29 +19036,6 @@
    "word_count": 85
   },
   {
-   "id": "x-AI_Jasonyu:2137795759407866148",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-AI_Jasonyu",
-   "source_name": "AI_Jasonyu",
-   "title": "",
-   "summary": "第三次打卡，兄弟们打卡了！",
-   "published_at": "2026-12-29T14:20:02+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://pbs.twimg.com/amplify_video_thumb/2137795685193830400/img/3_hpJAPSCtMibLo4.jpg"
-   },
-   "display_title": "第三次打卡，兄弟们打卡了！",
-   "display_summary": "第三次打卡，兄弟们打卡了！",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 0,
-   "duration_ms": 3100
-  },
-  {
    "id": "OneMillion_AI:7001",
    "kind": "post",
    "channel": null,
@@ -19286,28 +19370,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 1551
-  },
-  {
-   "id": "x-tspy:2137775434729480680",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-tspy",
-   "source_name": "tspy",
-   "title": "",
-   "summary": "中国摩尔线程推出面向物理 AI 的具身智能全栈平台：MT LambdaX 打通了仿真、训练与部署全流程 演示的人形机器人搭载基于长江 SoC 平台构建的 MTT E300，采用源策未来公司的 Anchor 1 小脑模型 整体行动和动作非常形象和丝滑 国产物理 AI 生态雏形初具",
-   "published_at": "2026-12-29T12:59:16+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://pbs.twimg.com/media/HarkCg6bEAAyiQ0.jpg"
-   },
-   "display_title": "中国摩尔线程推出面向物理 AI 的具身智能全栈平台：MT LambdaX 打通了仿真、训练与部署全流程 演示的人形机器人搭载基于长江 SoC 平台构建的 MTT E300，采用源策未来公司的 Anchor 1 小脑模型 整体行动和动作非常形象和丝滑 国产物理 AI 生态雏形初具",
-   "display_summary": "中国摩尔线程推出面向物理 AI 的具身智能全栈平台：MT LambdaX 打通了仿真、训练与部署全流程 演示的人形机器人搭载基于长江 SoC 平台构建的 MTT E300，采用源策未来公司的 Anchor 1 小脑模型 整体行动和动作非常形象和丝滑 国产物理 AI 生态雏形初具",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 123
   },
   {
    "id": "jike-7B1385A9-FCC9-4446-B8CE-472EAF6817B2:https://m.okjike.com/originalPosts/6b3337cc377d3c8ff9a005a4",
@@ -19714,28 +19776,6 @@
    "word_count": 869
   },
   {
-   "id": "x-AI_Jasonyu:2137747115191238742",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-AI_Jasonyu",
-   "source_name": "AI_Jasonyu",
-   "title": "",
-   "summary": "还别说以前了，就说现在的落后农村的留守儿童，哪个不是这样子的？可能你们都是城里人，根本没有体会也不敢想这样的场景… 我是九零后，陕南农村的，我上学的时候还不存在什么幼儿园，甚至连学前班都没有，直到我上二年级的时候才有学前班这么一说，这搁很多人可能都不信😓 因为陕南是还是比较穷的，我们当时上学呢，就是自己一个人，要不就是和几个零星的邻居一块，因为大人天亮就得去地里干活。 我家当时是住在半山腰上的，所…",
-   "published_at": "2026-12-29T11:06:44+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://pbs.twimg.com/media/HarNqGSXcAAkamF.jpg"
-   },
-   "display_title": "还别说以前了，就说现在的落后农村的留守儿童，哪个不是这样子的？可能你们都是城里人，根本没有体会也不敢想这样的场景… 我是九零后，陕南农村的，我上学的时候还不存在什么幼儿园，甚至连学前班都没有，直到我上二年级的时候才有学前班这么一说，这搁很多人可能都不信😓 因为陕南是还是比较穷的，我们当时上学呢，就是自己一个人，要不就是和几个零星的邻居一块，因为大人天亮就得去地里干活。 我家当时是住在半山腰上的，所…",
-   "display_summary": "还别说以前了，就说现在的落后农村的留守儿童，哪个不是这样子的？可能你们都是城里人，根本没有体会也不敢想这样的场景… 我是九零后，陕南农村的，我上学的时候还不存在什么幼儿园，甚至连学前班都没有，直到我上二年级的时候才有学前班这么一说，这搁很多人可能都不信😓 因为陕南是还是比较穷的，我们当时上学呢，就是自己一个人，要不就是和几个零星的邻居一块，因为大人天亮就得去地里干活。 我家当时是住在半山腰上的，所…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 545
-  },
-  {
    "id": "xhqcankao:34018",
    "kind": "post",
    "channel": null,
@@ -20010,29 +20050,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 255
-  },
-  {
-   "id": "x-tspy:2137728279331447095",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-tspy",
-   "source_name": "tspy",
-   "title": "",
-   "summary": "5x4毫米大小的雷达，实现人肉触控板 可以移动、点击、力度、多点操作，准确度达到92.8% 有点像金庸武侠片中的武功秘籍",
-   "published_at": "2026-12-29T09:51:53+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://pbs.twimg.com/amplify_video_thumb/2137592653181050881/img/DUpcdS6dgwV374HD.jpg"
-   },
-   "display_title": "5x4毫米大小的雷达，实现人肉触控板 可以移动、点击、力度、多点操作，准确度达到92.8% 有点像金庸武侠片中的武功秘籍",
-   "display_summary": "5x4毫米大小的雷达，实现人肉触控板 可以移动、点击、力度、多点操作，准确度达到92.8% 有点像金庸武侠片中的武功秘籍",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 0,
-   "duration_ms": 14541
   },
   {
    "id": "x-lifesinger:2137727956936179770",
@@ -20393,26 +20410,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 11
-  },
-  {
-   "id": "x-starzq:2137704991167336838",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-starzq",
-   "source_name": "starzq",
-   "title": "",
-   "summary": "微策略真的会暴雷吗？什么时候必须要卖币？MSTR 最怕的事情是什么？微策略最重要的指标有哪些？如何识别底部特征？ 本文给你答案👇🏻 https://x.com/i/article/2137546543758737408",
-   "published_at": "2026-12-29T08:19:21+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "微策略真的会暴雷吗？什么时候必须要卖币？MSTR 最怕的事情是什么？微策略最重要的指标有哪些？如何识别底部特征？ 本文给你答案👇🏻 https://x.com/i/article/2137546543758737408",
-   "display_summary": "微策略真的会暴雷吗？什么时候必须要卖币？MSTR 最怕的事情是什么？微策略最重要的指标有哪些？如何识别底部特征？ 本文给你答案👇🏻 https://x.com/i/article/2137546543758737408",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 106
   },
   {
    "id": "zaihuapd:46063",
@@ -21438,28 +21435,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 1939
-  },
-  {
-   "id": "blog-hyperallergic:6b2d84e14793c5000129d5a2",
-   "kind": "post",
-   "channel": null,
-   "source_id": "blog-hyperallergic",
-   "source_name": "Hyperallergic",
-   "title": "艺术书之年",
-   "summary": "2026 年，独立出版社、小说家、诗人和艺术从业者邀请我们重回那些看似已被反复探讨的主题，重新审视一番。",
-   "published_at": "2026-12-28T19:00:00+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://storage.ghost.io/c/51/f8/51f871d8-b6be-4a73-b958-0ca4fff0110a/content/images/2026/12/unnamed.png"
-   },
-   "display_title": "艺术书之年",
-   "display_summary": "2026 年，独立出版社、小说家、诗人和艺术从业者邀请我们重回那些看似已被反复探讨的主题，重新审视一番。",
-   "translation_title": "艺术书之年",
-   "translation_summary": "2026 年，独立出版社、小说家、诗人和艺术从业者邀请我们重回那些看似已被反复探讨的主题，重新审视一番。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 56
   },
   {
    "id": "jike-EE4FDFBB-C185-4D30-BB81-A0E90E814C26:https://m.okjike.com/originalPosts/6b3241212dab6db965daa044",
@@ -23160,7 +23135,7 @@
    "word_count": 1204
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/node-2026/",
+   "id": "blog-phodal:https://www.phodal.com/blog/node-2026/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -24161,26 +24136,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 51
-  },
-  {
-   "id": "x-HiTw93:2137205180747940336",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-HiTw93",
-   "source_name": "HiTw93",
-   "title": "",
-   "summary": "@alida_1798 有的，curl -fsSL 'https://yado.house/diagnose' | bash 辛苦帮我在终端执行这个，会生成一个zip包，里面有 yado 的运行日志，可以发我私信",
-   "published_at": "2026-12-27T23:13:17+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "@alida_1798 有的，curl -fsSL 'https://yado.house/diagnose' | bash 辛苦帮我在终端执行这个，会生成一个zip包，里面有 yado 的运行日志，可以发我私信",
-   "display_summary": "@alida_1798 有的，curl -fsSL 'https://yado.house/diagnose' | bash 辛苦帮我在终端执行这个，会生成一个zip包，里面有 yado 的运行日志，可以发我私信",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 98
   },
   {
    "id": "tnews365:35906",
@@ -26904,28 +26859,6 @@
    "word_count": 211
   },
   {
-   "id": "x-hardmaru:2136732372683149428",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-hardmaru",
-   "source_name": "David Ha",
-   "title": "",
-   "summary": "你最喜欢哪个鱼字旁的汉字？🐟 鮪 鮭 鯖 鰯 鯵 鰤 鰹 鯛 鰆 鮠 鰍 鱈 鮨 鰻 鮎 鱒 鯨 鯱 鮫 鱶 鰐 鯆 鱏 魳 鮃 鰈 鱸 鰒 鱧 鱚 鰊 魬 鰰 鰉 鰙 鱵 魛 鮴 鯑 鰾 蛸 鰕 鮑 鯏 鯣 鰌 鱠 鰡 鯉 鮒 鯰 鯊 鯎 鰇 鰥 鮍 鮟 鯒 鮗 鱪 鮸 鱗 鰭 鰓",
-   "published_at": "2026-12-26T15:54:30+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://pbs.twimg.com/media/HacvONgboAA1ZzQ.jpg"
-   },
-   "display_title": "你最喜欢哪个鱼字旁的汉字？🐟 鮪 鮭 鯖 鰯 鯵 鰤 鰹 鯛 鰆 鮠 鰍 鱈 鮨 鰻 鮎 鱒 鯨 鯱 鮫 鱶 鰐 鯆 鱏 魳 鮃 鰈 鱸 鰒 鱧 鱚 鰊 魬 鰰 鰉 鰙 鱵 魛 鮴 鯑 鰾 蛸 鰕 鮑 鯏 鯣 鰌 鱠 鰡 鯉 鮒 鯰 鯊 鯎 鰇 鰥 鮍 鮟 鯒 鮗 鱪 鮸 鱗 鰭 鰓",
-   "display_summary": "你最喜欢哪个鱼字旁的汉字？🐟 鮪 鮭 鯖 鰯 鯵 鰤 鰹 鯛 鰆 鮠 鰍 鱈 鮨 鰻 鮎 鱒 鯨 鯱 鮫 鱶 鰐 鯆 鱏 魳 鮃 鰈 鱸 鰒 鱧 鱚 鰊 魬 鰰 鰉 鰙 鱵 魛 鮴 鯑 鰾 蛸 鰕 鮑 鯏 鯣 鰌 鱠 鰡 鯉 鮒 鯰 鯊 鯎 鰇 鰥 鮍 鮟 鯒 鮗 鱪 鮸 鱗 鰭 鰓",
-   "translation_title": "",
-   "translation_summary": "你最喜欢哪个鱼字旁的汉字？🐟 鮪 鮭 鯖 鰯 鯵 鰤 鰹 鯛 鰆 鮠 鰍 鱈 鮨 鰻 鮎 鱒 鯨 鯱 鮫 鱶 鰐 鯆 鱏 魳 鮃 鰈 鱸 鰒 鱧 鱚 鰊 魬 鰰 鰉 鰙 鱵 魛 鮴 鯑 鰾 蛸 鰕 鮑 鯏 鯣 鰌 鱠 鰡 鯉 鮒 鯰 鯊 鯎 鰇 鰥 鮍 鮟 鯒 鮗 鱪 鮸 鱗 鰭 鰓",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 78
-  },
-  {
    "id": "zaihuapd:46018",
    "kind": "post",
    "channel": null,
@@ -27008,26 +26941,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 196
-  },
-  {
-   "id": "x-lifesinger:2136703376218099911",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-lifesinger",
-   "source_name": "lifesinger",
-   "title": "",
-   "summary": "大人，是一个个 RL 后的模型，看似能力很强，但往往非常无趣。 小孩，则是一个个刚预训练好的模型。看似寻常，却充满着无限可能。 最悲催的是小大孩，俗称小天才。好多好多。可对号入座。 最难得的是大小孩，比如周伯通。还有马斯克、马云、王坚、王帅。",
-   "published_at": "2026-12-26T13:59:17+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "大人，是一个个 RL 后的模型，看似能力很强，但往往非常无趣。 小孩，则是一个个刚预训练好的模型。看似寻常，却充满着无限可能。 最悲催的是小大孩，俗称小天才。好多好多。可对号入座。 最难得的是大小孩，比如周伯通。还有马斯克、马云、王坚、王帅。",
-   "display_summary": "大人，是一个个 RL 后的模型，看似能力很强，但往往非常无趣。 小孩，则是一个个刚预训练好的模型。看似寻常，却充满着无限可能。 最悲催的是小大孩，俗称小天才。好多好多。可对号入座。 最难得的是大小孩，比如周伯通。还有马斯克、马云、王坚、王帅。",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 116
   },
   {
    "id": "zaihuapd:46016",
@@ -27572,28 +27485,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 764
-  },
-  {
-   "id": "x-lifesinger:2136645811878674495",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-lifesinger",
-   "source_name": "lifesinger",
-   "title": "",
-   "summary": "转推 @YouMind_AI：节日快乐 🎄",
-   "published_at": "2026-12-26T10:10:33+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://pbs.twimg.com/media/HaZrTz-WMAAWVQ9.jpg"
-   },
-   "display_title": "转推 @YouMind_AI：节日快乐 🎄",
-   "display_summary": "转推 @YouMind_AI：节日快乐 🎄",
-   "translation_title": "",
-   "translation_summary": "转推 @YouMind_AI：节日快乐 🎄",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 19
   },
   {
    "id": "zaihuapd:46012",
@@ -28198,28 +28089,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 127
-  },
-  {
-   "id": "x-luoleiorg:2136489570615394488",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-luoleiorg",
-   "source_name": "luoleiorg",
-   "title": "",
-   "summary": "🌈 一个人过节，在 M 门 。",
-   "published_at": "2026-12-25T23:49:42+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://pbs.twimg.com/media/HaZV7pMa4AAogOL.jpg"
-   },
-   "display_title": "🌈 一个人过节，在 M 门 。",
-   "display_summary": "🌈 一个人过节，在 M 门 。",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 11
   },
   {
    "id": "blog-simonw:https://simonwillison.net/2026/Dec/25/pelican-brass-band/",
@@ -30836,26 +30705,6 @@
    "title": "",
    "summary": "Alex Garcia 介绍了其通过 AT 协议（Bluesky）网络共享 SQLite 数据库的新服务，包括与 Datasette Lite 的集成 https://datasette.io/videos/day-24-dbshare-town",
    "published_at": "2026-12-25T07:11:07+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": null,
-   "display_title": "Alex Garcia 介绍了其通过 AT 协议（Bluesky）网络共享 SQLite 数据库的新服务，包括与 Datasette Lite 的集成 https://datasette.io/videos/day-24-dbshare-town",
-   "display_summary": "Alex Garcia 介绍了其通过 AT 协议（Bluesky）网络共享 SQLite 数据库的新服务，包括与 Datasette Lite 的集成 https://datasette.io/videos/day-24-dbshare-town",
-   "translation_title": "",
-   "translation_summary": "Alex Garcia 介绍了其通过 AT 协议（Bluesky）网络共享 SQLite 数据库的新服务，包括与 Datasette Lite 的集成 https://datasette.io/videos/day-24-dbshare-town",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 113
-  },
-  {
-   "id": "x-simonw:2136237852824658104",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-simonw",
-   "source_name": "Simon Willison",
-   "title": "",
-   "summary": "Alex Garcia 介绍了其通过 AT 协议（Bluesky）网络共享 SQLite 数据库的新服务，包括与 Datasette Lite 的集成 https://datasette.io/videos/day-24-dbshare-town",
-   "published_at": "2026-12-25T07:09:28+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -50971,7 +50820,7 @@
    "word_count": 84
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/software-factory-beyond-coding-agent/",
+   "id": "blog-phodal:https://www.phodal.com/blog/software-factory-beyond-coding-agent/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -52772,7 +52621,7 @@
    "duration_ms": 1489000
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/pero-ai4s/",
+   "id": "blog-phodal:https://www.phodal.com/blog/pero-ai4s/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -53936,7 +53785,7 @@
    "word_count": 26
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/agentic-programming-artifact/",
+   "id": "blog-phodal:https://www.phodal.com/blog/agentic-programming-artifact/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -54003,7 +53852,7 @@
    "duration_ms": 1331000
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/artifact-centered-agent-harness/",
+   "id": "blog-phodal:https://www.phodal.com/blog/artifact-centered-agent-harness/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -54068,7 +53917,7 @@
    "duration_ms": 903000
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/from-programmability-to-expressiveness/",
+   "id": "blog-phodal:https://www.phodal.com/blog/from-programmability-to-expressiveness/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -54112,7 +53961,7 @@
    "word_count": 1730
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/harness-inspector/",
+   "id": "blog-phodal:https://www.phodal.com/blog/harness-inspector/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -54247,7 +54096,7 @@
    "word_count": 6200
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/agent-plugin-engineering/",
+   "id": "blog-phodal:https://www.phodal.com/blog/agent-plugin-engineering/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -54442,7 +54291,7 @@
    "word_count": 1762
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/building-agent-friendly-projects/",
+   "id": "blog-phodal:https://www.phodal.com/blog/building-agent-friendly-projects/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -54576,7 +54425,7 @@
    "word_count": 66
   },
   {
-   "id": "blog-phodal:http://www.phodal.com/blog/ai-native-team-flow/",
+   "id": "blog-phodal:https://www.phodal.com/blog/ai-native-team-flow/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
