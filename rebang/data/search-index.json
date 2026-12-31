@@ -1,9 +1,73 @@
 {
  "schema": "rebang.search-index/1",
- "publication_id": "84bba4721f010f2582aa3a65edf11ca80015ff6cc290a9872acdc195bfef4cf2",
+ "publication_id": "3f1b93763ff4d3da41ec3337717b6be084929affcd19c884a6b8c2e5ecfc8c75",
  "timezone": "Asia/Shanghai",
- "generated_at": "2026-12-31T22:25:26+08:00",
+ "generated_at": "2026-12-31T23:23:10+08:00",
  "entries": [
+  {
+   "id": "dw-zh:80324205",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "dw-zh",
+   "source_name": "德国之声中文",
+   "title": "中國公布《反間諜法實施條例》 納入AI與無人機",
+   "summary": "中國自2023年實施新版《反間諜法》，「間諜行為」的定義較2014年的舊版更為擴大；如今又推出《反間諜法實施條例》，首次包含使用AI、無人機且被視為「危害國安」的情況。人權團體擔憂，「危害國安」的範圍恐怕遭過度擴張。",
+   "published_at": "2026-12-31T23:02:00+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://static.dw.com/image/80028808_605.jpg"
+   },
+   "display_title": "中國公布《反間諜法實施條例》 納入AI與無人機",
+   "display_summary": "中國自2023年實施新版《反間諜法》，「間諜行為」的定義較2014年的舊版更為擴大；如今又推出《反間諜法實施條例》，首次包含使用AI、無人機且被視為「危害國安」的情況。人權團體擔憂，「危害國安」的範圍恐怕遭過度擴張。",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 1888
+  },
+  {
+   "id": "wallstreetcn:https://wallstreetcn.com/articles/3789302",
+   "kind": "news",
+   "channel": "finance",
+   "source_id": "wallstreetcn",
+   "source_name": "华尔街见闻",
+   "title": "特朗普据报考虑再度大规模打击伊朗，油价飙升6%，美股美债齐跌，纽约铜一度暴涨18%",
+   "summary": "2026年最后一个交易日，中东局势再生变数，原油价格大幅飙升，通胀担忧卷土重来，美股美债双双下挫。 12月31日周四，据《纽约时报》，美国总统特朗普正在考虑恢复对伊朗的大规模军事打击。消息传出后，布伦特原油大涨5.9%，突破89美元/桶，美油同样飙升近6%。 标普500指数跌0.23%，道指跌0.24%，纳指跌0.15%，纳斯达克100跌0.2%，铜矿股普涨，中概指数涨超0.7%。 铜矿概念股自由港涨12.8%，Hudbay Minerals、南方铜业公司至多涨10.5%，美国铜指数基金涨10%、铜矿ETF涨8.1%。 费城半导体指数跌超0.3%，闪迪、英伟达、Nebius集团、Lumentu…",
+   "published_at": "2026-12-31T22:50:13+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "特朗普据报考虑再度大规模打击伊朗，油价飙升6%，美股美债齐跌，纽约铜一度暴涨18%",
+   "display_summary": "2026年最后一个交易日，中东局势再生变数，原油价格大幅飙升，通胀担忧卷土重来，美股美债双双下挫。 12月31日周四，据《纽约时报》，美国总统特朗普正在考虑恢复对伊朗的大规模军事打击。消息传出后，布伦特原油大涨5.9%，突破89美元/桶，美油同样飙升近6%。 标普500指数跌0.23%，道指跌0.24%，纳指跌0.15%，纳斯达克100跌0.2%，铜矿股普涨，中概指数涨超0.7%。 铜矿概念股自由港涨12.8%，Hudbay Minerals、南方铜业公司至多涨10.5%，美国铜指数基金涨10%、铜矿ETF涨8.1%。 费城半导体指数跌超0.3%，闪迪、英伟达、Nebius集团、Lumentu…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 2748
+  },
+  {
+   "id": "dw-zh:80326676",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "dw-zh",
+   "source_name": "德国之声中文",
+   "title": "告别动荡的2026 世界盼望和平",
+   "summary": "从中东战火、俄乌冲突，到极端天气和人工智能带来的安全隐忧，2026年在人们的诸多不安中落下帷幕。迎接2027年之际，世界各地的人们期待和平，也希望新的一年能让生活重归平静。",
+   "published_at": "2026-12-31T22:50:00+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://static.dw.com/image/80183765_605.jpg"
+   },
+   "display_title": "告别动荡的2026 世界盼望和平",
+   "display_summary": "从中东战火、俄乌冲突，到极端天气和人工智能带来的安全隐忧，2026年在人们的诸多不安中落下帷幕。迎接2027年之际，世界各地的人们期待和平，也希望新的一年能让生活重归平静。",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 1746
+  },
   {
    "id": "jike-160F8D03-E580-4799-8D02-B86B1A6FBF64:https://m.okjike.com/originalPosts/6b3663b2377d3c8ff9f5f539",
    "kind": "post",
@@ -47,6 +111,26 @@
    "word_count": 1867
   },
   {
+   "id": "weibo-1906286443:Ryx6mmOQK",
+   "kind": "post",
+   "channel": null,
+   "source_id": "weibo-1906286443",
+   "source_name": "钟文泽",
+   "title": "",
+   "summary": "珠海长隆海洋王国，太棒了！ #小泽出去玩# ● 我的感受❤️ ① 对于喜欢海洋生物的我来说，真是大大满足。 这里应该是对于普通人，性价比最高，能看到最多海洋动物的场所了。 是我去过的最棒的水族馆 + 水生动物园，没有之一 !!! ② 这次我们几乎一个游乐项目没玩，把所有时间都留在逛水族馆和看动物上了。看不够，真的看不够。 ③ 有很多针对小朋友优化的设计；同时园区里有大量座椅用于恢复体力；小食摊位和…",
+   "published_at": "2026-12-31T21:45:31+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "珠海长隆海洋王国，太棒了！ #小泽出去玩# ● 我的感受❤️ ① 对于喜欢海洋生物的我来说，真是大大满足。 这里应该是对于普通人，性价比最高，能看到最多海洋动物的场所了。 是我去过的最棒的水族馆 + 水生动物园，没有之一 !!! ② 这次我们几乎一个游乐项目没玩，把所有时间都留在逛水族馆和看动物上了。看不够，真的看不够。 ③ 有很多针对小朋友优化的设计；同时园区里有大量座椅用于恢复体力；小食摊位和…",
+   "display_summary": "珠海长隆海洋王国，太棒了！ #小泽出去玩# ● 我的感受❤️ ① 对于喜欢海洋生物的我来说，真是大大满足。 这里应该是对于普通人，性价比最高，能看到最多海洋动物的场所了。 是我去过的最棒的水族馆 + 水生动物园，没有之一 !!! ② 这次我们几乎一个游乐项目没玩，把所有时间都留在逛水族馆和看动物上了。看不够，真的看不够。 ③ 有很多针对小朋友优化的设计；同时园区里有大量座椅用于恢复体力；小食摊位和…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 838
+  },
+  {
    "id": "xhqcankao:34072",
    "kind": "post",
    "channel": null,
@@ -65,6 +149,30 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 280
+  },
+  {
+   "id": "weibo-1778375693:RywZ7wH9l",
+   "kind": "post",
+   "channel": null,
+   "source_id": "weibo-1778375693",
+   "source_name": "肥威",
+   "title": "",
+   "summary": "这ES8运气还真好啊🥲不过也被一些碎片砸到了… 肥威的微博视频 视频无法显示，请前往 微博视频 观看。",
+   "published_at": "2026-12-31T21:27:41+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "media/weibo/ca7a1613d5ad9fd8.webp",
+    "width": 42,
+    "height": 42
+   },
+   "display_title": "这ES8运气还真好啊🥲不过也被一些碎片砸到了… 肥威的微博视频 视频无法显示，请前往 微博视频 观看。",
+   "display_summary": "这ES8运气还真好啊🥲不过也被一些碎片砸到了… 肥威的微博视频 视频无法显示，请前往 微博视频 观看。",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 47
   },
   {
    "id": "jike-160F8D03-E580-4799-8D02-B86B1A6FBF64:https://m.okjike.com/originalPosts/6b3657143dca779277c29a1e",
@@ -87,6 +195,30 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 19
+  },
+  {
+   "id": "weibo-1778375693:RywTT5T9Z",
+   "kind": "post",
+   "channel": null,
+   "source_id": "weibo-1778375693",
+   "source_name": "肥威",
+   "title": "",
+   "summary": "Evan Blass发的moto razr X a.k.a Motorola Razr Flex 27的配件，这个透明磁吸壳是第三方的，中轴那能看到logo 后面的两张芳纶纤维是原配，图中这里前后都包，但国行零售应该是只有后盖，前框没有",
+   "published_at": "2026-12-31T21:14:47+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "media/weibo/e6f4eb0bb1322799.webp",
+    "width": 1000,
+    "height": 1000
+   },
+   "display_title": "Evan Blass发的moto razr X a.k.a Motorola Razr Flex 27的配件，这个透明磁吸壳是第三方的，中轴那能看到logo 后面的两张芳纶纤维是原配，图中这里前后都包，但国行零售应该是只有后盖，前框没有",
+   "display_summary": "Evan Blass发的moto razr X a.k.a Motorola Razr Flex 27的配件，这个透明磁吸壳是第三方的，中轴那能看到logo 后面的两张芳纶纤维是原配，图中这里前后都包，但国行零售应该是只有后盖，前框没有",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 109
   },
   {
    "id": "xhqcankao:34071",
@@ -129,6 +261,30 @@
    "word_count": 41
   },
   {
+   "id": "weibo-1906286443:RywGTwNqm",
+   "kind": "post",
+   "channel": null,
+   "source_id": "weibo-1906286443",
+   "source_name": "钟文泽",
+   "title": "",
+   "summary": "准备告别 2026，迎接 2027。 晚饭是横琴蚝，爆炒猪肝，鱿鱼炒苔蓝，豉汁鹅肠，烧豆腐，炒豌豆尖。 饭馆是粤匠，味道和广州的餐馆不能比，但也还可以，距离海洋王国不远，胜在打车方便。 #小泽吃饭联播#",
+   "published_at": "2026-12-31T20:42:47+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "media/weibo/d9bfe774719fad60.webp",
+    "width": 1280,
+    "height": 1707
+   },
+   "display_title": "准备告别 2026，迎接 2027。 晚饭是横琴蚝，爆炒猪肝，鱿鱼炒苔蓝，豉汁鹅肠，烧豆腐，炒豌豆尖。 饭馆是粤匠，味道和广州的餐馆不能比，但也还可以，距离海洋王国不远，胜在打车方便。 #小泽吃饭联播#",
+   "display_summary": "准备告别 2026，迎接 2027。 晚饭是横琴蚝，爆炒猪肝，鱿鱼炒苔蓝，豉汁鹅肠，烧豆腐，炒豌豆尖。 饭馆是粤匠，味道和广州的餐馆不能比，但也还可以，距离海洋王国不远，胜在打车方便。 #小泽吃饭联播#",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 96
+  },
+  {
    "id": "zaihuapd:46134",
    "kind": "post",
    "channel": null,
@@ -147,28 +303,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 234
-  },
-  {
-   "id": "dw-zh:80325259",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "dw-zh",
-   "source_name": "德国之声中文",
-   "title": "美情报未证实古巴研发威胁美国的导弹，特朗普空袭理由再遭质疑",
-   "summary": "特朗普以古巴正在研发威胁美国的导弹为由，下令对古巴发动空袭。然而，据路透社援引三名知情人士的消息报道，美国情报机构的评估并不支持这一说法。专家也表示，卫星图像中没有发现类似导弹生产设施的地点。特朗普政府发动空袭的理由因此受到进一步质疑。",
-   "published_at": "2026-12-31T20:07:00+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://static.dw.com/image/80309943_605.jpg"
-   },
-   "display_title": "美情报未证实古巴研发威胁美国的导弹，特朗普空袭理由再遭质疑",
-   "display_summary": "特朗普以古巴正在研发威胁美国的导弹为由，下令对古巴发动空袭。然而，据路透社援引三名知情人士的消息报道，美国情报机构的评估并不支持这一说法。专家也表示，卫星图像中没有发现类似导弹生产设施的地点。特朗普政府发动空袭的理由因此受到进一步质疑。",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1634
   },
   {
    "id": "tnews365:35926",
@@ -219,6 +353,30 @@
    "word_count": 517
   },
   {
+   "id": "weibo-1778375693:RywjmCLSw",
+   "kind": "post",
+   "channel": null,
+   "source_id": "weibo-1778375693",
+   "source_name": "肥威",
+   "title": "",
+   "summary": "197名",
+   "published_at": "2026-12-31T19:44:49+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "media/weibo/c7faf7312b5435ec.webp",
+    "width": 1216,
+    "height": 2640
+   },
+   "display_title": "197名",
+   "display_summary": "197名",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 4
+  },
+  {
    "id": "xhqcankao:34070",
    "kind": "post",
    "channel": null,
@@ -237,6 +395,30 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 194
+  },
+  {
+   "id": "weibo-1778375693:RywcT1jrO",
+   "kind": "post",
+   "channel": null,
+   "source_id": "weibo-1778375693",
+   "source_name": "肥威",
+   "title": "",
+   "summary": "新增适配AirPods 5",
+   "published_at": "2026-12-31T19:28:51+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "media/weibo/b3cdf79f23facd58.webp",
+    "width": 1120,
+    "height": 2436
+   },
+   "display_title": "新增适配AirPods 5",
+   "display_summary": "新增适配AirPods 5",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 12
   },
   {
    "id": "wallstreetcn:https://wallstreetcn.com/articles/3789330",
@@ -301,28 +483,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 49
-  },
-  {
-   "id": "dw-zh:80300660",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "dw-zh",
-   "source_name": "德国之声中文",
-   "title": "前十个月台湾对美出口超过中国，美对台逆差突破1980亿美元",
-   "summary": "根据美国人口普查局（U.S. Census Bureau）官方网页公布的贸易数据，今年前十个月，美国从台湾进口的货物商品总额已经超过2480亿美元，同期从中国进口的货物商品总额超过2470亿美元。台湾对美贸易顺差已累计超过1980亿美元。",
-   "published_at": "2026-12-31T19:14:00+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://static.dw.com/image/65802874_605.jpg"
-   },
-   "display_title": "前十个月台湾对美出口超过中国，美对台逆差突破1980亿美元",
-   "display_summary": "根据美国人口普查局（U.S. Census Bureau）官方网页公布的贸易数据，今年前十个月，美国从台湾进口的货物商品总额已经超过2480亿美元，同期从中国进口的货物商品总额超过2470亿美元。台湾对美贸易顺差已累计超过1980亿美元。",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1051
   },
   {
    "id": "ifanr:https://www.ifanr.com/?p=1706014&utm_source=rss&utm_medium=rss&utm_campaign=",
@@ -796,7 +956,7 @@
    "source_id": "weibo-1778375693",
    "source_name": "肥威",
    "title": "",
-   "summary": "记得打开各个APP看看，该清的积分今晚记得清一下了",
+   "summary": "打开各个APP看看，该清的积分今晚记得清一下了",
    "published_at": "2026-12-31T18:21:20+08:00",
    "lang": "zh",
    "translated": false,
@@ -805,13 +965,13 @@
     "width": 677,
     "height": 602
    },
-   "display_title": "记得打开各个APP看看，该清的积分今晚记得清一下了",
-   "display_summary": "记得打开各个APP看看，该清的积分今晚记得清一下了",
+   "display_title": "打开各个APP看看，该清的积分今晚记得清一下了",
+   "display_summary": "打开各个APP看看，该清的积分今晚记得清一下了",
    "translation_title": "",
    "translation_summary": "",
    "original_title": "",
    "original_summary": "",
-   "word_count": 25
+   "word_count": 23
   },
   {
    "id": "x-op7418:2138581224855834645",
@@ -1642,28 +1802,6 @@
    "word_count": 3051
   },
   {
-   "id": "wallstreetcn:https://wallstreetcn.com/articles/3789302",
-   "kind": "news",
-   "channel": "finance",
-   "source_id": "wallstreetcn",
-   "source_name": "华尔街见闻",
-   "title": "美国关税引爆铜价，纽铜一度飙升18%，美股期货下跌，美伊战事重燃风险升温，美油大涨5%，黄金走强",
-   "summary": "地缘政治与贸易政策风险在2026年最后一个交易日同时升温，大宗商品剧烈波动，全球市场带着多重不确定性迈向2027年。 据纽约时报报道，美国总统特朗普正认真考虑重新对伊朗发动大规模军事打击，但尚未作出最终决定。消息推动布伦特原油日内涨幅达4.5%，报88.12美元/桶。WTI原油日内涨幅达5.0%，突破80美元/桶。 美国宣布将自1月1日起对进口精炼铜加征15%的关税。纽约铜价盘中一度飙升18%，伦敦金属交易所（LME）铜价最多上涨8.5%，黄金、白银和铂金同步走高。 股市情绪则偏谨慎。美联储进一步加息的前景，加上市场对科技板块的疑虑，令亚太股市在清淡的年末交易中小幅走低，标普500指数期货同步…",
-   "published_at": "2026-12-31T16:20:57+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://wpimg-wscn.awtmt.com/903eab56-8ab1-42f6-8a02-e7fec55f6845.png"
-   },
-   "display_title": "美国关税引爆铜价，纽铜一度飙升18%，美股期货下跌，美伊战事重燃风险升温，美油大涨5%，黄金走强",
-   "display_summary": "地缘政治与贸易政策风险在2026年最后一个交易日同时升温，大宗商品剧烈波动，全球市场带着多重不确定性迈向2027年。 据纽约时报报道，美国总统特朗普正认真考虑重新对伊朗发动大规模军事打击，但尚未作出最终决定。消息推动布伦特原油日内涨幅达4.5%，报88.12美元/桶。WTI原油日内涨幅达5.0%，突破80美元/桶。 美国宣布将自1月1日起对进口精炼铜加征15%的关税。纽约铜价盘中一度飙升18%，伦敦金属交易所（LME）铜价最多上涨8.5%，黄金、白银和铂金同步走高。 股市情绪则偏谨慎。美联储进一步加息的前景，加上市场对科技板块的疑虑，令亚太股市在清淡的年末交易中小幅走低，标普500指数期货同步…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1782
-  },
-  {
    "id": "CE_Observe:45123",
    "kind": "post",
    "channel": null,
@@ -2177,13 +2315,13 @@
    "source_id": "tnews365",
    "source_name": "竹新社",
    "title": "中国驻日本、新西兰大使馆12月31日宣布，免签来华外国人预申报系统自2027年1月4日起启用。",
-   "summary": "持日本、韩国、新西兰、秘鲁普通护照且适用单方面免签政策的来华人员，需在入境前进行在线申报（网址：https://consular.mfa.gov.cn/CETA/）。 预申报系统设置3个月过渡期（截至2027年3月31日）。过渡期内，未申报人员经边检机关查验后，可适用免签政策入境。过渡期后，未申报或申报未通过人员入境中国前，需申请中国签证。 （中国驻日本大使馆，中国驻新西兰使馆）",
+   "summary": "持日本、韩国、新西兰、秘鲁普通护照且适用单方面免签政策的来华人员，需在入境前进行在线申报（网址：https://consular.mfa.gov.cn/CETA/ ）。 预申报系统设置3个月过渡期（截至2027年3月31日）。过渡期内，未申报人员经边检机关查验后，可适用免签政策入境。过渡期后，未申报或申报未通过人员入境中国前，需申请中国签证。 （中国驻日本大使馆，中国驻新西兰使馆）",
    "published_at": "2026-12-31T15:34:20+08:00",
    "lang": "zh",
    "translated": false,
    "image": null,
    "display_title": "中国驻日本、新西兰大使馆12月31日宣布，免签来华外国人预申报系统自2027年1月4日起启用。",
-   "display_summary": "持日本、韩国、新西兰、秘鲁普通护照且适用单方面免签政策的来华人员，需在入境前进行在线申报（网址：https://consular.mfa.gov.cn/CETA/）。 预申报系统设置3个月过渡期（截至2027年3月31日）。过渡期内，未申报人员经边检机关查验后，可适用免签政策入境。过渡期后，未申报或申报未通过人员入境中国前，需申请中国签证。 （中国驻日本大使馆，中国驻新西兰使馆）",
+   "display_summary": "持日本、韩国、新西兰、秘鲁普通护照且适用单方面免签政策的来华人员，需在入境前进行在线申报（网址：https://consular.mfa.gov.cn/CETA/ ）。 预申报系统设置3个月过渡期（截至2027年3月31日）。过渡期内，未申报人员经边检机关查验后，可适用免签政策入境。过渡期后，未申报或申报未通过人员入境中国前，需申请中国签证。 （中国驻日本大使馆，中国驻新西兰使馆）",
    "translation_title": "",
    "translation_summary": "",
    "original_title": "",
@@ -4306,6 +4444,26 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 333
+  },
+  {
+   "id": "weibo-1906286443:RysWQBJ5J",
+   "kind": "post",
+   "channel": null,
+   "source_id": "weibo-1906286443",
+   "source_name": "钟文泽",
+   "title": "",
+   "summary": "广州到珠海的高铁车厢，前座大哥突然大声发了一句微信语音： 「家，族，要，团，结！」 我内心感慨，没错，这句话听着就很广东。",
+   "published_at": "2026-12-31T11:11:06+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "广州到珠海的高铁车厢，前座大哥突然大声发了一句微信语音： 「家，族，要，团，结！」 我内心感慨，没错，这句话听着就很广东。",
+   "display_summary": "广州到珠海的高铁车厢，前座大哥突然大声发了一句微信语音： 「家，族，要，团，结！」 我内心感慨，没错，这句话听着就很广东。",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 59
   },
   {
    "id": "jike-EE4FDFBB-C185-4D30-BB81-A0E90E814C26:https://m.okjike.com/originalPosts/6b35c757c29b97a46399d1f8",
@@ -8539,26 +8697,6 @@
    "word_count": 408
   },
   {
-   "id": "weibo-1778375693:RyoGWzhir",
-   "kind": "post",
-   "channel": null,
-   "source_id": "weibo-1778375693",
-   "source_name": "肥威",
-   "title": "",
-   "summary": "突然反应过来，这已经是2026年的最后一天了🥹",
-   "published_at": "2026-12-31T00:20:56+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "突然反应过来，这已经是2026年的最后一天了🥹",
-   "display_summary": "突然反应过来，这已经是2026年的最后一天了🥹",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 23
-  },
-  {
    "id": "x-jinchenma_ai:2138308047529525747",
    "kind": "post",
    "channel": null,
@@ -8750,30 +8888,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 12
-  },
-  {
-   "id": "weibo-1778375693:RyowSA3T8",
-   "kind": "post",
-   "channel": null,
-   "source_id": "weibo-1778375693",
-   "source_name": "肥威",
-   "title": "",
-   "summary": "刚刚去搜Intel网卡的参数，无意中搜到一篇文章，有新发现，那篇主要内容是BE200/BE201的数据测试。里面提到蓝牙时说如果使用Lunar Lake 处理器+ BE201/AX211网卡（同理同系其他型号应该也行？）+“公版协议”LE Audio方案的耳机（文中提到说水月雨Moca、Inzone Buds就是所谓公版协议的），就可以连上LE Audio。 当然今年的Panther Lake肯定…",
-   "published_at": "2026-12-30T23:56:08+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/weibo/1332c984976d8676.webp",
-    "width": 1280,
-    "height": 456
-   },
-   "display_title": "刚刚去搜Intel网卡的参数，无意中搜到一篇文章，有新发现，那篇主要内容是BE200/BE201的数据测试。里面提到蓝牙时说如果使用Lunar Lake 处理器+ BE201/AX211网卡（同理同系其他型号应该也行？）+“公版协议”LE Audio方案的耳机（文中提到说水月雨Moca、Inzone Buds就是所谓公版协议的），就可以连上LE Audio。 当然今年的Panther Lake肯定…",
-   "display_summary": "刚刚去搜Intel网卡的参数，无意中搜到一篇文章，有新发现，那篇主要内容是BE200/BE201的数据测试。里面提到蓝牙时说如果使用Lunar Lake 处理器+ BE201/AX211网卡（同理同系其他型号应该也行？）+“公版协议”LE Audio方案的耳机（文中提到说水月雨Moca、Inzone Buds就是所谓公版协议的），就可以连上LE Audio。 当然今年的Panther Lake肯定…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 528
   },
   {
    "id": "x-tualatrix:2138301998445539759",
@@ -9539,30 +9653,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 86
-  },
-  {
-   "id": "weibo-1778375693:Ryo8Hyd7j",
-   "kind": "post",
-   "channel": null,
-   "source_id": "weibo-1778375693",
-   "source_name": "肥威",
-   "title": "",
-   "summary": "这年头无线网卡都这么贵了吗，壹号掌机的OneXPlayer 3 G3e出现了个以前没见过的刀法，Wi-Fi 7比Wi-Fi 6E竟然贵了700块…我问了客服，两者就差个网卡，其他都一样，比较可惜的是这种掌机的网卡都是焊死在主板的，不能像M.2 E-Key那样轻松更换",
-   "published_at": "2026-12-30T22:56:34+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/weibo/9456c24e86e76f42.webp",
-    "width": 1280,
-    "height": 768
-   },
-   "display_title": "这年头无线网卡都这么贵了吗，壹号掌机的OneXPlayer 3 G3e出现了个以前没见过的刀法，Wi-Fi 7比Wi-Fi 6E竟然贵了700块…我问了客服，两者就差个网卡，其他都一样，比较可惜的是这种掌机的网卡都是焊死在主板的，不能像M.2 E-Key那样轻松更换",
-   "display_summary": "这年头无线网卡都这么贵了吗，壹号掌机的OneXPlayer 3 G3e出现了个以前没见过的刀法，Wi-Fi 7比Wi-Fi 6E竟然贵了700块…我问了客服，两者就差个网卡，其他都一样，比较可惜的是这种掌机的网卡都是焊死在主板的，不能像M.2 E-Key那样轻松更换",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 128
   },
   {
    "id": "x-lifesinger:2138287299536536017",
@@ -11453,30 +11543,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 554
-  },
-  {
-   "id": "weibo-1778375693:Rymlf7l7x",
-   "kind": "post",
-   "channel": null,
-   "source_id": "weibo-1778375693",
-   "source_name": "肥威",
-   "title": "",
-   "summary": "吃了一下吴宜泽和孙怡的瓜，这很难评[流鼻血]",
-   "published_at": "2026-12-30T18:21:58+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/weibo/572e5d26677b3c9b.webp",
-    "width": 1182,
-    "height": 1940
-   },
-   "display_title": "吃了一下吴宜泽和孙怡的瓜，这很难评[流鼻血]",
-   "display_summary": "吃了一下吴宜泽和孙怡的瓜，这很难评[流鼻血]",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 22
   },
   {
    "id": "x-waylybaye:2138218856946815352",
@@ -16375,28 +16441,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 2474
-  },
-  {
-   "id": "macrumors:https://www.macrumors.com/2026/12/29/apple-working-on-better-under-display-camera/",
-   "kind": "news",
-   "channel": "digital",
-   "source_id": "macrumors",
-   "source_name": "MacRumors",
-   "title": "苹果正为 iPhone 研发更出色的屏下摄像头",
-   "summary": "据名为“yeux1122”的韩国爆料人透露，苹果计划在 2028 年或 2029 年为 iPhone 配备第二代屏下摄像头。该爆料人在 Naver 上的新帖中援引苹果供应链消息称，苹果正在开发新组件，以让更多光线进入摄像头……",
-   "published_at": "2026-12-30T01:11:15+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://images.macrumors.com/article-new/2026/12/iphone-duo-inner-under-display-camera.png"
-   },
-   "display_title": "苹果正为 iPhone 研发更出色的屏下摄像头",
-   "display_summary": "据名为“yeux1122”的韩国爆料人透露，苹果计划在 2028 年或 2029 年为 iPhone 配备第二代屏下摄像头。该爆料人在 Naver 上的新帖中援引苹果供应链消息称，苹果正在开发新组件，以让更多光线进入摄像头……",
-   "translation_title": "苹果正为 iPhone 研发更出色的屏下摄像头",
-   "translation_summary": "据名为“yeux1122”的韩国爆料人透露，苹果计划在 2028 年或 2029 年为 iPhone 配备第二代屏下摄像头。该爆料人在 Naver 上的新帖中援引苹果供应链消息称，苹果正在开发新组件，以让更多光线进入摄像头……",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 867
   },
   {
    "id": "x-thedankoe:2137953551938912692",
@@ -24440,30 +24484,6 @@
    "word_count": 21
   },
   {
-   "id": "weibo-1906286443:RxVd83Ymd",
-   "kind": "post",
-   "channel": null,
-   "source_id": "weibo-1906286443",
-   "source_name": "钟文泽",
-   "title": "",
-   "summary": "吃潮发潮汕牛肉火锅。 主打牛肉新鲜，好像是餐馆自己有养殖场，当天宰杀后直送餐厅，今天晚上的牛肉是下午三点多到店的。 不过因为我们到的比较晚，很多肉都卖没了。就点了吊龙和匙仁，还点了至尊牛肉丸。 哇这个牛肉丸非常棒，超大一颗，口感层层弹韧，非常推荐。 #小泽吃饭联播#",
-   "published_at": "2026-12-27T21:17:49+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/weibo/81ec9ea7419bfca1.webp",
-    "width": 1280,
-    "height": 1707
-   },
-   "display_title": "吃潮发潮汕牛肉火锅。 主打牛肉新鲜，好像是餐馆自己有养殖场，当天宰杀后直送餐厅，今天晚上的牛肉是下午三点多到店的。 不过因为我们到的比较晚，很多肉都卖没了。就点了吊龙和匙仁，还点了至尊牛肉丸。 哇这个牛肉丸非常棒，超大一颗，口感层层弹韧，非常推荐。 #小泽吃饭联播#",
-   "display_summary": "吃潮发潮汕牛肉火锅。 主打牛肉新鲜，好像是餐馆自己有养殖场，当天宰杀后直送餐厅，今天晚上的牛肉是下午三点多到店的。 不过因为我们到的比较晚，很多肉都卖没了。就点了吊龙和匙仁，还点了至尊牛肉丸。 哇这个牛肉丸非常棒，超大一颗，口感层层弹韧，非常推荐。 #小泽吃饭联播#",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 129
-  },
-  {
    "id": "x-luoleiorg:2137171716971671743",
    "kind": "post",
    "channel": null,
@@ -25257,30 +25277,6 @@
    "word_count": 45
   },
   {
-   "id": "weibo-1906286443:RxS6x3XoH",
-   "kind": "post",
-   "channel": null,
-   "source_id": "weibo-1906286443",
-   "source_name": "钟文泽",
-   "title": "",
-   "summary": "给我爸的 iPhone Duo 贴了外屏 AR + 3D 膜。 每次使用贴膜神器依然要感慨，贴膜神器真是大大降低贴膜难度，利用静电吸走灰尘的设定真是神来之笔。 （贴的时候下边有个气泡，现在已经吸收了） 今年给我爸升级了 Duo，同步买了 AC+ 加入年年焕新；我妈因为嫌 Duo 沉，还是选择用 Air，她用 Air 超级满意。 给她买了一台 iPad mini 8，我妈用着感觉很好。轻、薄、屏幕大…",
-   "published_at": "2026-12-27T13:23:19+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/weibo/44c67544dd849cb8.webp",
-    "width": 1280,
-    "height": 1707
-   },
-   "display_title": "给我爸的 iPhone Duo 贴了外屏 AR + 3D 膜。 每次使用贴膜神器依然要感慨，贴膜神器真是大大降低贴膜难度，利用静电吸走灰尘的设定真是神来之笔。 （贴的时候下边有个气泡，现在已经吸收了） 今年给我爸升级了 Duo，同步买了 AC+ 加入年年焕新；我妈因为嫌 Duo 沉，还是选择用 Air，她用 Air 超级满意。 给她买了一台 iPad mini 8，我妈用着感觉很好。轻、薄、屏幕大…",
-   "display_summary": "给我爸的 iPhone Duo 贴了外屏 AR + 3D 膜。 每次使用贴膜神器依然要感慨，贴膜神器真是大大降低贴膜难度，利用静电吸走灰尘的设定真是神来之笔。 （贴的时候下边有个气泡，现在已经吸收了） 今年给我爸升级了 Duo，同步买了 AC+ 加入年年焕新；我妈因为嫌 Duo 沉，还是选择用 Air，她用 Air 超级满意。 给她买了一台 iPad mini 8，我妈用着感觉很好。轻、薄、屏幕大…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 191
-  },
-  {
    "id": "zaihuapd:46032",
    "kind": "post",
    "channel": null,
@@ -25503,30 +25499,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 257
-  },
-  {
-   "id": "weibo-1906286443:5380691954237667",
-   "kind": "post",
-   "channel": null,
-   "source_id": "weibo-1906286443",
-   "source_name": "钟文泽",
-   "title": "",
-   "summary": "广州南越王墓博物院，特别推荐。！强烈推荐找官方讲解！讲的非常棒！#小泽出去玩# 两千年前汉朝的南越王的陵墓，本身面积不大，但因为两千年来未被盗掘，所以出土了大量珍贵文物。 ● 强烈建议找讲解 这座墓开放了地宫参观，参观地宫门票 150 元，只参观墓上博物馆门票 50 元。 因为地宫名额有限，需要小程序提前一天预约。线下也会有一些名额，所以线上没预约到可以去线下碰碰运气。 我们选择的墓上讲解，每人…",
-   "published_at": "2026-12-27T10:59:52+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/weibo/8936e393036ce5f3.webp",
-    "width": 1280,
-    "height": 1707
-   },
-   "display_title": "广州南越王墓博物院，特别推荐。！强烈推荐找官方讲解！讲的非常棒！#小泽出去玩# 两千年前汉朝的南越王的陵墓，本身面积不大，但因为两千年来未被盗掘，所以出土了大量珍贵文物。 ● 强烈建议找讲解 这座墓开放了地宫参观，参观地宫门票 150 元，只参观墓上博物馆门票 50 元。 因为地宫名额有限，需要小程序提前一天预约。线下也会有一些名额，所以线上没预约到可以去线下碰碰运气。 我们选择的墓上讲解，每人…",
-   "display_summary": "广州南越王墓博物院，特别推荐。！强烈推荐找官方讲解！讲的非常棒！#小泽出去玩# 两千年前汉朝的南越王的陵墓，本身面积不大，但因为两千年来未被盗掘，所以出土了大量珍贵文物。 ● 强烈建议找讲解 这座墓开放了地宫参观，参观地宫门票 150 元，只参观墓上博物馆门票 50 元。 因为地宫名额有限，需要小程序提前一天预约。线下也会有一些名额，所以线上没预约到可以去线下碰碰运气。 我们选择的墓上讲解，每人…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 651
   },
   {
    "id": "x-canghe:2137020435732877499",
@@ -48909,46 +48881,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 833
-  },
-  {
-   "id": "zaihuapd:45845",
-   "kind": "post",
-   "channel": null,
-   "source_id": "zaihuapd",
-   "source_name": "在花科技圈",
-   "title": "AMD 公布 Radeon 显卡 vBIOS 漏洞，RX 5000 和 RX 6000 系列不会获得修复",
-   "summary": "AMD 于 2026 年 12 月 8 日发布两份安全公告，披露 Radeon 显卡 vBIOS 等固件漏洞，称 RX 5000、RX 6000 系列因硬件限制无法更新固件，没有修复计划。 最严重的 CVE-2023-20502 评分 8.5 分（CVSS 4.0）。RX 7000 系列已有修复固件，RX 9000 系列不受影响。漏洞主要需本地访问权限。 腾讯新闻 | HKEPC Hardware 🌸 科技圈· 茶馆 · 投稿",
-   "published_at": "2026-12-17T23:02:37+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "AMD 公布 Radeon 显卡 vBIOS 漏洞，RX 5000 和 RX 6000 系列不会获得修复",
-   "display_summary": "AMD 于 2026 年 12 月 8 日发布两份安全公告，披露 Radeon 显卡 vBIOS 等固件漏洞，称 RX 5000、RX 6000 系列因硬件限制无法更新固件，没有修复计划。 最严重的 CVE-2023-20502 评分 8.5 分（CVSS 4.0）。RX 7000 系列已有修复固件，RX 9000 系列不受影响。漏洞主要需本地访问权限。 腾讯新闻 | HKEPC Hardware 🌸 科技圈· 茶馆 · 投稿",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 223
-  },
-  {
-   "id": "zaihuapd:45844",
-   "kind": "post",
-   "channel": null,
-   "source_id": "zaihuapd",
-   "source_name": "在花科技圈",
-   "title": "📱 欧盟委员会因成瘾性对 TikTok 处以 19.1 亿欧元罚款，TikTok 强烈反对并将上诉",
-   "summary": "​12 月 17 日，欧盟委员会依据《数字服务法案》（DSA）对 TikTok 处以 19.1 亿欧元罚款，创该法案生效以来最高纪录。欧委会认定，TikTok 的无限滚动、自动播放及个性化推荐等“成瘾性设计”对用户尤其是未成年人的身心健康构成严重风险，且平台未采取充分缓解措施，要求其于 2027 年 5 月底前提交整改计划（含禁用成瘾功能、增设休息提醒等）。 ​TikTok 发表声明强烈反对该决定，称其基于政治原因而非客观证据，并表示将向欧盟法院提起上诉。 欧盟委员会 🌸 科技圈· 茶馆 · 投稿",
-   "published_at": "2026-12-17T22:32:37+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "📱 欧盟委员会因成瘾性对 TikTok 处以 19.1 亿欧元罚款，TikTok 强烈反对并将上诉",
-   "display_summary": "​12 月 17 日，欧盟委员会依据《数字服务法案》（DSA）对 TikTok 处以 19.1 亿欧元罚款，创该法案生效以来最高纪录。欧委会认定，TikTok 的无限滚动、自动播放及个性化推荐等“成瘾性设计”对用户尤其是未成年人的身心健康构成严重风险，且平台未采取充分缓解措施，要求其于 2027 年 5 月底前提交整改计划（含禁用成瘾功能、增设休息提醒等）。 ​TikTok 发表声明强烈反对该决定，称其基于政治原因而非客观证据，并表示将向欧盟法院提起上诉。 欧盟委员会 🌸 科技圈· 茶馆 · 投稿",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 274
   },
   {
    "id": "youtube-UCZFipeZtQM5CKUjx6grh54g:inkr8zPAbR8",

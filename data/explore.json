@@ -1,6 +1,34 @@
 {
   "messages": [
     {
+      "category": "游戏",
+      "day": "2026-12-31",
+      "id": "trial-b09c9884c8ed3e2a4b88",
+      "image": "https://image.gcores.com/afad1d817b92a9fe93eb25c0574f0c7b-1600-900.jpg?x-oss-process=image/resize,limit_1,m_fill,w_626,h_292/quality,q_90",
+      "link": "https://www.gcores.com/radios/224006",
+      "section": "play",
+      "source": "gcores",
+      "source_name": "机核",
+      "summary": "本期时间轴制作：天行 安无可利，新年快乐",
+      "text": "本期时间轴制作：天行 安无可利，新年快乐",
+      "time": "2026-12-31T15:00:00+00:00",
+      "title": "萝卜空手而来，西蒙独揽安利之王！｜《安利之王》第7期"
+    },
+    {
+      "category": "苹果数码",
+      "day": "2026-12-31",
+      "id": "trial-63c6d3323b8602332731",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/02/siri-icon-expanded.jpg?quality=82&strip=all&w=1600",
+      "link": "https://9to5mac.com/2026/12/31/iphone-users-begin-receiving-new-payout-from-95-million-siri-settlement/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "Earlier this year, eligible Apple users began receiving payouts from a $95 million Siri privacy settlement. Now today, a second round of smaller payments is rolling out to those same users. Here are the details. more…",
+      "text": "Earlier this year, eligible Apple users began receiving payouts from a $95 million Siri privacy settlement. Now today, a second round of smaller payments is rolling out to those same users. Here are the details. more…",
+      "time": "2026-12-31T14:25:16+00:00",
+      "title": "iPhone users now getting new payout from $95 million Siri settlement"
+    },
+    {
       "category": "苹果数码",
       "day": "2026-12-31",
       "id": "trial-e0a2b07e2fe7427f694a",
