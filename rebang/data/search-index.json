@@ -1,9 +1,113 @@
 {
  "schema": "rebang.search-index/1",
- "publication_id": "bb43c54c726eb695a5831588607f175a2e32b221c7854df13f844723e18f064f",
+ "publication_id": "c550d0933e7f7b021c1c637e41a17e28215d5c9f5f9faaa28c182b47e22a003e",
  "timezone": "Asia/Shanghai",
- "generated_at": "2027-01-01T04:19:22+08:00",
+ "generated_at": "2027-01-01T05:19:21+08:00",
  "entries": [
+  {
+   "id": "wallstreetcn:https://wallstreetcn.com/articles/3789347",
+   "kind": "news",
+   "channel": "finance",
+   "source_id": "wallstreetcn",
+   "source_name": "华尔街见闻",
+   "title": "2026年美股赢家输家大洗牌，能源股狂飙40%领跑，AI交易退潮、价值股逆袭",
+   "summary": "2026年美股市场以一场剧烈的行业轮动收官。伊朗战争冲击全球能源供应，推动能源股成为全年最大赢家，能源板块涨幅超过40%；医疗保健、必需消费品等防御型板块也表现突出。与之形成鲜明对比的是，通信服务板块成为标普11大板块中唯一全年累跌的板块。 这场行业排名大洗牌的背后，是投资者对AI交易的态度发生变化。随着市场开始质疑巨额AI资本开支的投资回报，加之美联储转向鹰派、通胀和利率压力持续，资金逐渐从高估值成长股转向价值股和防御型资产。2026年，美国价值股大幅跑赢成长股，创下本世纪以来最大的相对领先优势之一。 路透社12月31日的年度行业盘点显示，标普500指数11大板块中，有7个板块全年涨幅超过大…",
+   "published_at": "2027-01-01T04:46:08+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "2026年美股赢家输家大洗牌，能源股狂飙40%领跑，AI交易退潮、价值股逆袭",
+   "display_summary": "2026年美股市场以一场剧烈的行业轮动收官。伊朗战争冲击全球能源供应，推动能源股成为全年最大赢家，能源板块涨幅超过40%；医疗保健、必需消费品等防御型板块也表现突出。与之形成鲜明对比的是，通信服务板块成为标普11大板块中唯一全年累跌的板块。 这场行业排名大洗牌的背后，是投资者对AI交易的态度发生变化。随着市场开始质疑巨额AI资本开支的投资回报，加之美联储转向鹰派、通胀和利率压力持续，资金逐渐从高估值成长股转向价值股和防御型资产。2026年，美国价值股大幅跑赢成长股，创下本世纪以来最大的相对领先优势之一。 路透社12月31日的年度行业盘点显示，标普500指数11大板块中，有7个板块全年涨幅超过大…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 3741
+  },
+  {
+   "id": "wallstreetcn:https://wallstreetcn.com/articles/3789348",
+   "kind": "news",
+   "channel": "finance",
+   "source_id": "wallstreetcn",
+   "source_name": "华尔街见闻",
+   "title": "2026收官日油价狂飙！布油单日飙升7%，美油大涨近6%，双创五年最大年度涨幅",
+   "summary": "受美国总统特朗普被曝正权衡对伊朗发动新一轮大规模军事打击的消息刺激，全球原油基准价格在2026年全年创下五年来最大年度涨幅。 12月31日截至收盘，WTI 2月原油期货收涨4.51美元，涨幅5.91%，报80.87美元/桶； 布伦特原油日内涨幅一度达7.0%，报90.23美元/桶。 与此同时，欧洲天然气期货价格周四上涨逾4%，全年价格水平接近去年同期的两倍。 据报道，特朗普在周四与以色列记者Barak Ravid的简短通话中表示， 尚未决定是否再次对伊朗动武，称“我不能告诉你。我们还没有作出决定。目前还没有决定。” 伊朗外交部长Abbas Araghchi则强硬回应， 称伊朗已“做好战争准备”…",
+   "published_at": "2027-01-01T04:46:04+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://wpimg-wscn.awtmt.com/e861775c-63e1-4f85-91e5-42ab34b9da0e.png"
+   },
+   "display_title": "2026收官日油价狂飙！布油单日飙升7%，美油大涨近6%，双创五年最大年度涨幅",
+   "display_summary": "受美国总统特朗普被曝正权衡对伊朗发动新一轮大规模军事打击的消息刺激，全球原油基准价格在2026年全年创下五年来最大年度涨幅。 12月31日截至收盘，WTI 2月原油期货收涨4.51美元，涨幅5.91%，报80.87美元/桶； 布伦特原油日内涨幅一度达7.0%，报90.23美元/桶。 与此同时，欧洲天然气期货价格周四上涨逾4%，全年价格水平接近去年同期的两倍。 据报道，特朗普在周四与以色列记者Barak Ravid的简短通话中表示， 尚未决定是否再次对伊朗动武，称“我不能告诉你。我们还没有作出决定。目前还没有决定。” 伊朗外交部长Abbas Araghchi则强硬回应， 称伊朗已“做好战争准备”…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 2078
+  },
+  {
+   "id": "wallstreetcn:https://wallstreetcn.com/articles/3789345",
+   "kind": "news",
+   "channel": "finance",
+   "source_id": "wallstreetcn",
+   "source_name": "华尔街见闻",
+   "title": "比特币年内重挫42%，2027年恐难翻身？美联储加息、量子计算威胁挥之不去，渣打将目标价砍半",
+   "summary": "经历了四年来最惨淡的一年后，比特币在2027年可能仍难摆脱低迷走势，美联储加息和量子计算技术的快速突破正成为压制其价格的两大风险。 据路透社12月18日报道，多位分析师和加密货币行业高管预计，宏观经济和网络安全风险将在2027年持续拖累比特币表现。 受美联储加息、AI交易剧烈波动以及量子计算威胁日益加剧等因素影响，比特币2026年以来已累计下跌约42%，势将创下2022年以来最差年度表现。 尽管多位分析师仍预计比特币将在2027年迎来复苏，但华尔街机构已大幅下调此前的乐观预期。 渣打银行将2027年底比特币目标价直接砍半至10万美元，TD Cowen也将同期目标价下调逾三分之一，均明显低于20…",
+   "published_at": "2027-01-01T04:45:59+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://wpimg-wscn.awtmt.com/b6d74f1e-db34-48ed-b054-b6383fe1d39e.png"
+   },
+   "display_title": "比特币年内重挫42%，2027年恐难翻身？美联储加息、量子计算威胁挥之不去，渣打将目标价砍半",
+   "display_summary": "经历了四年来最惨淡的一年后，比特币在2027年可能仍难摆脱低迷走势，美联储加息和量子计算技术的快速突破正成为压制其价格的两大风险。 据路透社12月18日报道，多位分析师和加密货币行业高管预计，宏观经济和网络安全风险将在2027年持续拖累比特币表现。 受美联储加息、AI交易剧烈波动以及量子计算威胁日益加剧等因素影响，比特币2026年以来已累计下跌约42%，势将创下2022年以来最差年度表现。 尽管多位分析师仍预计比特币将在2027年迎来复苏，但华尔街机构已大幅下调此前的乐观预期。 渣打银行将2027年底比特币目标价直接砍半至10万美元，TD Cowen也将同期目标价下调逾三分之一，均明显低于20…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 1987
+  },
+  {
+   "id": "x-CuiMao:2138722183358902341",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-CuiMao",
+   "source_name": "CuiMao",
+   "title": "",
+   "summary": "验证了这句话，“再牛逼的公司也都是草台班子” 关于codex上传用户信息的问题，tibo @thsottiaux 已经发帖承认，6月发版时引入了一个bug，处理“turn结束后的Git diffs”的代码走了另一条路径，没走其他分析功能的隐私检查逻辑。结果就是即使用户明确关闭了模型训练的按钮，一些信息仍会发送到服务器。但数据到了服务器后并没有被用于训练，所以用户看到的是已经实际传输了。他们已紧急关…",
+   "published_at": "2027-01-01T03:41:18+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "验证了这句话，“再牛逼的公司也都是草台班子” 关于codex上传用户信息的问题，tibo @thsottiaux 已经发帖承认，6月发版时引入了一个bug，处理“turn结束后的Git diffs”的代码走了另一条路径，没走其他分析功能的隐私检查逻辑。结果就是即使用户明确关闭了模型训练的按钮，一些信息仍会发送到服务器。但数据到了服务器后并没有被用于训练，所以用户看到的是已经实际传输了。他们已紧急关…",
+   "display_summary": "验证了这句话，“再牛逼的公司也都是草台班子” 关于codex上传用户信息的问题，tibo @thsottiaux 已经发帖承认，6月发版时引入了一个bug，处理“turn结束后的Git diffs”的代码走了另一条路径，没走其他分析功能的隐私检查逻辑。结果就是即使用户明确关闭了模型训练的按钮，一些信息仍会发送到服务器。但数据到了服务器后并没有被用于训练，所以用户看到的是已经实际传输了。他们已紧急关…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 250
+  },
+  {
+   "id": "x-rwayne:2138711068344221746",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-rwayne",
+   "source_name": "rwayne",
+   "title": "",
+   "summary": "我的评价是 不如用 vibe42",
+   "published_at": "2027-01-01T02:57:08+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "我的评价是 不如用 vibe42",
+   "display_summary": "我的评价是 不如用 vibe42",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 14
+  },
   {
    "id": "wallstreetcn:https://wallstreetcn.com/articles/3789342",
    "kind": "news",
@@ -1143,6 +1247,30 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 4
+  },
+  {
+   "id": "wechat-晚点LatePost:855fb6f357603af3",
+   "kind": "post",
+   "channel": null,
+   "source_id": "wechat-晚点LatePost",
+   "source_name": "晚点LatePost",
+   "title": "什么都不做就赢过大多数人丨晚点小数据2026",
+   "summary": "今年，如果你在波澜壮阔的 AI 革命下不投资、不炒股，不去追逐所谓千年一遇的机会，回报已经高于大多数人。 这很难做到。如概率论奠基人布莱士·帕斯卡（Blaise Pascal）所说：“人类的一切不幸，都源于无法独自安静地待在房间里。” 这一年，A 股和美股的成交各自创下历史新高。两地资金都高度集中在 AI 与算力硬件上——在中国，还有具身机器人。 资产的涨跌可以讲出很多理由，但决定价格的最终是资金…",
+   "published_at": "2026-12-31T19:35:00+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "media/wechat/01e02fd23c319ef7.webp",
+    "width": 1280,
+    "height": 1707
+   },
+   "display_title": "什么都不做就赢过大多数人丨晚点小数据2026",
+   "display_summary": "今年，如果你在波澜壮阔的 AI 革命下不投资、不炒股，不去追逐所谓千年一遇的机会，回报已经高于大多数人。 这很难做到。如概率论奠基人布莱士·帕斯卡（Blaise Pascal）所说：“人类的一切不幸，都源于无法独自安静地待在房间里。” 这一年，A 股和美股的成交各自创下历史新高。两地资金都高度集中在 AI 与算力硬件上——在中国，还有具身机器人。 资产的涨跌可以讲出很多理由，但决定价格的最终是资金…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 808
   },
   {
    "id": "xhqcankao:34070",
@@ -3257,6 +3385,30 @@
    "word_count": 259
   },
   {
+   "id": "wechat-晚点LatePost:e3dff6051d8503ef",
+   "kind": "post",
+   "channel": null,
+   "source_id": "wechat-晚点LatePost",
+   "source_name": "晚点LatePost",
+   "title": "一盒 3.9 元的鲜奶背后，中国零售正在重写零供规则",
+   "summary": "以下文章来源于：晚点财经 晚点财经 用框架思维分析上市公司的增长逻辑与投资价值。 随着新零售渠道扩张、自有品牌增多，零售商正在变成供货商在终端市场的直接竞争者。 文丨李赓 过去几年，山姆和胖东来被反复当作零售标杆。山姆精选商品、集中订单，自己下场参与商品开发，品质和价格由零供双方一起解决；胖东来在选品之外叠加了极致的服务体验，把门店服务做成了招牌。两套模式都很难快速铺向全国：山姆受会员店选址和大包…",
+   "published_at": "2026-12-31T15:26:00+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "media/wechat/d1413fed3db2ef50.webp",
+    "width": 1039,
+    "height": 1040
+   },
+   "display_title": "一盒 3.9 元的鲜奶背后，中国零售正在重写零供规则",
+   "display_summary": "以下文章来源于：晚点财经 晚点财经 用框架思维分析上市公司的增长逻辑与投资价值。 随着新零售渠道扩张、自有品牌增多，零售商正在变成供货商在终端市场的直接竞争者。 文丨李赓 过去几年，山姆和胖东来被反复当作零售标杆。山姆精选商品、集中订单，自己下场参与商品开发，品质和价格由零供双方一起解决；胖东来在选品之外叠加了极致的服务体验，把门店服务做成了招牌。两套模式都很难快速铺向全国：山姆受会员店选址和大包…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 8287
+  },
+  {
    "id": "x-ma_zhenyuan:2138535590694146120",
    "kind": "post",
    "channel": null,
@@ -3697,6 +3849,30 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 163
+  },
+  {
+   "id": "wechat-Founder Park:538c1f72d0f4069c",
+   "kind": "post",
+   "channel": null,
+   "source_id": "wechat-Founder Park",
+   "source_name": "Founder Park",
+   "title": "整个世界都已经 Agent 化了，本月值得关注的 12 款 AI 产品",
+   "summary": "给 Agent 做产品，大有可为。 整个世界都已经 Agent 化了。 这是 12 月份我们聊过的这些 AI 产品，给我们的最大感受。 做 Personal Agent 的团队里，有人在尝试用语音重新设计 AI 助手，有人把主要精力放在了判断用户下一步该做什么上，还有人专门给金融顾问、保险经纪人做了一个管理客户关系的 Agent。 有意思的是，很多创业者在设计产品时，已经默认用户手里有了一个，甚至…",
+   "published_at": "2026-12-31T14:30:00+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "media/wechat/176cd0f267e25b68.webp",
+    "width": 1165,
+    "height": 496
+   },
+   "display_title": "整个世界都已经 Agent 化了，本月值得关注的 12 款 AI 产品",
+   "display_summary": "给 Agent 做产品，大有可为。 整个世界都已经 Agent 化了。 这是 12 月份我们聊过的这些 AI 产品，给我们的最大感受。 做 Personal Agent 的团队里，有人在尝试用语音重新设计 AI 助手，有人把主要精力放在了判断用户下一步该做什么上，还有人专门给金融顾问、保险经纪人做了一个管理客户关系的 Agent。 有意思的是，很多创业者在设计产品时，已经默认用户手里有了一个，甚至…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 6210
   },
   {
    "id": "x-yihui_indie:2138522391626355074",
@@ -4244,26 +4420,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 5
-  },
-  {
-   "id": "x-rwayne:2138503666621464626",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-rwayne",
-   "source_name": "rwayne",
-   "title": "",
-   "summary": "对现实保持悲观，并不意味着要对自我保持悲观 你可以认为世界很糟糕，但是依然相信可以通过自己的努力去改变一些事情 这种信念是自由的前提 只有先相信，才能选择 如果拒绝相信、抗拒选择，那么世间就只剩下黑暗了 这里的「相信」不是盲目的乐观主义，也不是对现实的粉饰太平 它是对可能性的承认，以及对承担后果的勇气 你可以看到深渊，但仍然选择攀登 这里的「选择」也不是无所不能的魔法棒 它是在有限的资源、有限的能…",
-   "published_at": "2026-12-31T13:13:00+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "对现实保持悲观，并不意味着要对自我保持悲观 你可以认为世界很糟糕，但是依然相信可以通过自己的努力去改变一些事情 这种信念是自由的前提 只有先相信，才能选择 如果拒绝相信、抗拒选择，那么世间就只剩下黑暗了 这里的「相信」不是盲目的乐观主义，也不是对现实的粉饰太平 它是对可能性的承认，以及对承担后果的勇气 你可以看到深渊，但仍然选择攀登 这里的「选择」也不是无所不能的魔法棒 它是在有限的资源、有限的能…",
-   "display_summary": "对现实保持悲观，并不意味着要对自我保持悲观 你可以认为世界很糟糕，但是依然相信可以通过自己的努力去改变一些事情 这种信念是自由的前提 只有先相信，才能选择 如果拒绝相信、抗拒选择，那么世间就只剩下黑暗了 这里的「相信」不是盲目的乐观主义，也不是对现实的粉饰太平 它是对可能性的承认，以及对承担后果的勇气 你可以看到深渊，但仍然选择攀登 这里的「选择」也不是无所不能的魔法棒 它是在有限的资源、有限的能…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 277
   },
   {
    "id": "x-lxfater:2138502426596676029",
@@ -8147,26 +8303,6 @@
    "word_count": 1573
   },
   {
-   "id": "wallstreetcn:https://wallstreetcn.com/articles/3789258",
-   "kind": "news",
-   "channel": "finance",
-   "source_id": "wallstreetcn",
-   "source_name": "华尔街见闻",
-   "title": "零部件库存只够一天？Cox警告：若美国对加拿大加税，北美汽车组装厂或在数周内停产",
-   "summary": "在高度依赖跨境供应链、零部件库存通常只够维持一天生产的北美汽车行业，特朗普新一轮关税威胁可能迅速演变为一场生产危机。 据加拿大广播公司（CBC）报道，汽车行业研究机构Cox Automotive执行分析师Erin Keating警告称， 如果美国如期上调对加拿大的关税，一旦现有库存耗尽，北美汽车组装厂可能在数周内停产。 特朗普今年8月威胁称，将从明年1月1日起，把对加拿大汽车、汽车零部件和钢铁征收的进口关税翻倍至50%。随着最后期限迫近，美国汽车业高管也加入加拿大同行的行列，警告此举可能严重扰乱两国制造业生产。 不过，考虑到关税上调可能对美国经济自身造成的冲击，多位分析人士怀疑特朗普最终是否会…",
-   "published_at": "2026-12-31T05:51:49+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "零部件库存只够一天？Cox警告：若美国对加拿大加税，北美汽车组装厂或在数周内停产",
-   "display_summary": "在高度依赖跨境供应链、零部件库存通常只够维持一天生产的北美汽车行业，特朗普新一轮关税威胁可能迅速演变为一场生产危机。 据加拿大广播公司（CBC）报道，汽车行业研究机构Cox Automotive执行分析师Erin Keating警告称， 如果美国如期上调对加拿大的关税，一旦现有库存耗尽，北美汽车组装厂可能在数周内停产。 特朗普今年8月威胁称，将从明年1月1日起，把对加拿大汽车、汽车零部件和钢铁征收的进口关税翻倍至50%。随着最后期限迫近，美国汽车业高管也加入加拿大同行的行列，警告此举可能严重扰乱两国制造业生产。 不过，考虑到关税上调可能对美国经济自身造成的冲击，多位分析人士怀疑特朗普最终是否会…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1185
-  },
-  {
    "id": "x-yetone:2138392049514934467",
    "kind": "post",
    "channel": null,
@@ -8375,26 +8511,6 @@
    "word_count": 1603
   },
   {
-   "id": "x-paulg:2138382854362984612",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-paulg",
-   "source_name": "Paul Graham",
-   "title": "",
-   "summary": "转自 @singularity_bly：我们正在实时见证“数学大一统”的诞生。 某个匿名人士刚刚上传了史上最大……",
-   "published_at": "2026-12-31T05:12:56+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": null,
-   "display_title": "转自 @singularity_bly：我们正在实时见证“数学大一统”的诞生。 某个匿名人士刚刚上传了史上最大……",
-   "display_summary": "转自 @singularity_bly：我们正在实时见证“数学大一统”的诞生。 某个匿名人士刚刚上传了史上最大……",
-   "translation_title": "",
-   "translation_summary": "转自 @singularity_bly：我们正在实时见证“数学大一统”的诞生。 某个匿名人士刚刚上传了史上最大……",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 55
-  },
-  {
    "id": "x-gkxspace:2138382748566040776",
    "kind": "post",
    "channel": null,
@@ -8433,26 +8549,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 84
-  },
-  {
-   "id": "x-paulg:2138382286290551172",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-paulg",
-   "source_name": "Paul Graham",
-   "title": "",
-   "summary": "转推 @MaxBlumenthal：白宫派出了军火推销商 Palmer Luckey 担任古巴无人机专家，就因为他看起来格外可信且……",
-   "published_at": "2026-12-31T05:10:40+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": null,
-   "display_title": "转推 @MaxBlumenthal：白宫派出了军火推销商 Palmer Luckey 担任古巴无人机专家，就因为他看起来格外可信且……",
-   "display_summary": "转推 @MaxBlumenthal：白宫派出了军火推销商 Palmer Luckey 担任古巴无人机专家，就因为他看起来格外可信且……",
-   "translation_title": "",
-   "translation_summary": "转推 @MaxBlumenthal：白宫派出了军火推销商 Palmer Luckey 担任古巴无人机专家，就因为他看起来格外可信且……",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 63
   },
   {
    "id": "x-Saccc_c:2138381960175390913",
@@ -8513,48 +8609,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 142
-  },
-  {
-   "id": "x-paulg:2138379354652737957",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-paulg",
-   "source_name": "Paul Graham",
-   "title": "",
-   "summary": "转推 @PhilipJohnston：2026 年简直是最疯狂的一年，说实话感觉像在做梦。要是你以前告诉我下面这些，我绝不会相信……",
-   "published_at": "2026-12-31T04:59:01+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": null,
-   "display_title": "转推 @PhilipJohnston：2026 年简直是最疯狂的一年，说实话感觉像在做梦。要是你以前告诉我下面这些，我绝不会相信……",
-   "display_summary": "转推 @PhilipJohnston：2026 年简直是最疯狂的一年，说实话感觉像在做梦。要是你以前告诉我下面这些，我绝不会相信……",
-   "translation_title": "",
-   "translation_summary": "转推 @PhilipJohnston：2026 年简直是最疯狂的一年，说实话感觉像在做梦。要是你以前告诉我下面这些，我绝不会相信……",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 64
-  },
-  {
-   "id": "x-lennysan:2138378127311274021",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-lennysan",
-   "source_name": "Lenny Rachitsky",
-   "title": "",
-   "summary": "@ouraring @antigravity @tastelabs 如果你想自己动手试试，这里是核心组件",
-   "published_at": "2026-12-31T04:54:09+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://pbs.twimg.com/media/Ha0LibSakAAO5Rw.png"
-   },
-   "display_title": "@ouraring @antigravity @tastelabs 如果你想自己动手试试，这里是核心组件",
-   "display_summary": "@ouraring @antigravity @tastelabs 如果你想自己动手试试，这里是核心组件",
-   "translation_title": "",
-   "translation_summary": "@ouraring @antigravity @tastelabs 如果你想自己动手试试，这里是核心组件",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 49
   },
   {
    "id": "x-swyx:2138376846370885756",
@@ -8677,26 +8731,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 67
-  },
-  {
-   "id": "x-lennysan:2138373064924827933",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-lennysan",
-   "source_name": "Lenny Rachitsky",
-   "title": "",
-   "summary": "@ouraring 基于 @antigravity + Helium 构建，并使用 @tastelabs 的 API 获取设计灵感。",
-   "published_at": "2026-12-31T04:34:02+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": null,
-   "display_title": "@ouraring 基于 @antigravity + Helium 构建，并使用 @tastelabs 的 API 获取设计灵感。",
-   "display_summary": "@ouraring 基于 @antigravity + Helium 构建，并使用 @tastelabs 的 API 获取设计灵感。",
-   "translation_title": "",
-   "translation_summary": "@ouraring 基于 @antigravity + Helium 构建，并使用 @tastelabs 的 API 获取设计灵感。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 57
   },
   {
    "id": "conversable-economist:https://conversableeconomist.com/?p=26509",
@@ -8845,28 +8879,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 16
-  },
-  {
-   "id": "cna-world:https://www.channelnewsasia.com/world/france-ai-hacks-parliament-site-6743641",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "cna-world",
-   "source_name": "CNA International",
-   "title": "法国总理在议会网站遭攻击后指责人工智能引发黑客攻击“浪潮”",
-   "summary": "专家表示，新型人工智能辅助黑客工具的发展速度已超过网络防御能力，致使许多公共机构和企业极易遭受入侵。",
-   "published_at": "2026-12-31T03:23:00+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://dam.mediacorp.sg/image/upload/s--6UtYq-84--/fl_relative,g_south_east,l_mediacorp:cna:watermark:2024-04:reuters_1,w_0.1/f_auto,q_auto/c_fill,g_auto,h_468,w_830/v1/one-cms/core/2026-12-30T115206Z_1_LYNXMPEMBT0O9_RTROPTP_3_FRANCE-BUDGET.JPG?itok=B8Tfrhyf"
-   },
-   "display_title": "法国总理在议会网站遭攻击后指责人工智能引发黑客攻击“浪潮”",
-   "display_summary": "专家表示，新型人工智能辅助黑客工具的发展速度已超过网络防御能力，致使许多公共机构和企业极易遭受入侵。",
-   "translation_title": "法国总理在议会网站遭攻击后指责人工智能引发黑客攻击“浪潮”",
-   "translation_summary": "专家表示，新型人工智能辅助黑客工具的发展速度已超过网络防御能力，致使许多公共机构和企业极易遭受入侵。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1152
   },
   {
    "id": "bbc-world:https://www.bbc.co.uk/news/articles/cmwy07x8xn96o#3",
@@ -14442,28 +14454,6 @@
    "word_count": 51
   },
   {
-   "id": "x-poteto:2138126085673914706",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-poteto",
-   "source_name": "Lauren Tan / Poteto",
-   "title": "",
-   "summary": "我们招到了一位工程经理！",
-   "published_at": "2026-12-30T12:12:37+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://pbs.twimg.com/media/HawObpvW4AAnK6s.jpg"
-   },
-   "display_title": "我们招到了一位工程经理！",
-   "display_summary": "我们招到了一位工程经理！",
-   "translation_title": "",
-   "translation_summary": "我们招到了一位工程经理！",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 12
-  },
-  {
    "id": "x-chunxiangai:2138124580309160179",
    "kind": "post",
    "channel": null,
@@ -16868,26 +16858,6 @@
    "word_count": 269
   },
   {
-   "id": "x-steipete:2137944054944210990",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-steipete",
-   "source_name": "Peter Steinberger",
-   "title": "",
-   "summary": "RT @synthwavedd: 🚨 突发：DeepMind 遭遇攻击，恶意人员获取了“来自 [...] Gemini 4 H 的代码副本…”",
-   "published_at": "2026-12-30T00:09:18+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": null,
-   "display_title": "RT @synthwavedd: 🚨 突发：DeepMind 遭遇攻击，恶意人员获取了“来自 [...] Gemini 4 H 的代码副本…”",
-   "display_summary": "RT @synthwavedd: 🚨 突发：DeepMind 遭遇攻击，恶意人员获取了“来自 [...] Gemini 4 H 的代码副本…”",
-   "translation_title": "",
-   "translation_summary": "RT @synthwavedd: 🚨 突发：DeepMind 遭遇攻击，恶意人员获取了“来自 [...] Gemini 4 H 的代码副本…”",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 62
-  },
-  {
    "id": "ifanr:https://www.ifanr.com/?p=1705229&utm_source=rss&utm_medium=rss&utm_campaign=",
    "kind": "news",
    "channel": "digital",
@@ -17534,26 +17504,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 240
-  },
-  {
-   "id": "x-CuiMao:2137900847032135843",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-CuiMao",
-   "source_name": "CuiMao",
-   "title": "",
-   "summary": "@craigaryhart 不要指望我，去努力赚钱帮助更多人。",
-   "published_at": "2026-12-29T21:17:36+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "@craigaryhart 不要指望我，去努力赚钱帮助更多人。",
-   "display_summary": "@craigaryhart 不要指望我，去努力赚钱帮助更多人。",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 30
   },
   {
    "id": "x-jinchenma_ai:2137900810541686880",
@@ -19508,28 +19458,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 123
-  },
-  {
-   "id": "x-steipete:2137756542007124351",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-steipete",
-   "source_name": "Peter Steinberger",
-   "title": "",
-   "summary": "RT @thenanyu: 快了",
-   "published_at": "2026-12-29T11:44:11+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://pbs.twimg.com/media/HaqwyVma0AEdKYJ.png"
-   },
-   "display_title": "RT @thenanyu: 快了",
-   "display_summary": "RT @thenanyu: 快了",
-   "translation_title": "",
-   "translation_summary": "RT @thenanyu: 快了",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 14
   },
   {
    "id": "x-randyloop:2137755853470203928",
@@ -28568,26 +28496,6 @@
    "word_count": 555
   },
   {
-   "id": "x-simonw:2136402992245182583",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-simonw",
-   "source_name": "Simon Willison",
-   "title": "",
-   "summary": "哈，我还是第一次出现在片尾彩蛋里",
-   "published_at": "2026-12-25T18:05:40+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": null,
-   "display_title": "哈，我还是第一次出现在片尾彩蛋里",
-   "display_summary": "哈，我还是第一次出现在片尾彩蛋里",
-   "translation_title": "",
-   "translation_summary": "哈，我还是第一次出现在片尾彩蛋里",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 16
-  },
-  {
    "id": "OneMillion_AI:6940",
    "kind": "post",
    "channel": null,
@@ -30740,28 +30648,6 @@
    "duration_ms": 1734000
   },
   {
-   "id": "x-charliebilello:2136194240736637220",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-charliebilello",
-   "source_name": "Charlie Bilello",
-   "title": "",
-   "summary": "过去5周里 $VIX 暴跌59%，创下史上最大规模的波动率崩跌。 对股市而言，历史先例是一大利好：在随后的1年里，23次类似情形全部录得正收益，标普500指数平均涨幅达+23%。 圣诞快乐！",
-   "published_at": "2026-12-25T04:16:10+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://pbs.twimg.com/media/HaVG5n8WkAAwvv8.png"
-   },
-   "display_title": "过去5周里 $VIX 暴跌59%，创下史上最大规模的波动率崩跌。 对股市而言，历史先例是一大利好：在随后的1年里，23次类似情形全部录得正收益，标普500指数平均涨幅达+23%。 圣诞快乐！",
-   "display_summary": "过去5周里 $VIX 暴跌59%，创下史上最大规模的波动率崩跌。 对股市而言，历史先例是一大利好：在随后的1年里，23次类似情形全部录得正收益，标普500指数平均涨幅达+23%。 圣诞快乐！",
-   "translation_title": "",
-   "translation_summary": "过去5周里 $VIX 暴跌59%，创下史上最大规模的波动率崩跌。 对股市而言，历史先例是一大利好：在随后的1年里，23次类似情形全部录得正收益，标普500指数平均涨幅达+23%。 圣诞快乐！",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 91
-  },
-  {
    "id": "youtube-UCbfYPyITQ-7l4upoX8nvctg:0m_ksWy_J9c",
    "kind": "post",
    "channel": null,
@@ -30850,26 +30736,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 2
-  },
-  {
-   "id": "x-charliebilello:2136146572513526122",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-charliebilello",
-   "source_name": "Charlie Bilello",
-   "title": "",
-   "summary": "RT @PeterMallouk: 通胀是无声的窃贼。 在过去的 30 年间，它让 1 美元的价值缩水了一半。 但如果将这 1 美元投资于标准普尔 500 指数，它已经变……",
-   "published_at": "2026-12-25T01:06:45+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": null,
-   "display_title": "RT @PeterMallouk: 通胀是无声的窃贼。 在过去的 30 年间，它让 1 美元的价值缩水了一半。 但如果将这 1 美元投资于标准普尔 500 指数，它已经变……",
-   "display_summary": "RT @PeterMallouk: 通胀是无声的窃贼。 在过去的 30 年间，它让 1 美元的价值缩水了一半。 但如果将这 1 美元投资于标准普尔 500 指数，它已经变……",
-   "translation_title": "",
-   "translation_summary": "RT @PeterMallouk: 通胀是无声的窃贼。 在过去的 30 年间，它让 1 美元的价值缩水了一半。 但如果将这 1 美元投资于标准普尔 500 指数，它已经变……",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 75
   },
   {
    "id": "youtube-UCn3npsPixgoi_xLdCg9J-LQ:nrKvII-JXag",
@@ -33432,26 +33298,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 325
-  },
-  {
-   "id": "x-bcherny:2135871594065186865",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-bcherny",
-   "source_name": "Boris Cherny",
-   "title": "",
-   "summary": "@lillyemira 能运行一下 /feedback 并分享一下 ID 吗？这类行为通常是因为通过 hooks、CLAUDE.md 等往上下文中塞了太多无关内容引起的。你也可以用 /context 或 /doctor 检查一下",
-   "published_at": "2026-12-24T06:54:05+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": null,
-   "display_title": "@lillyemira 能运行一下 /feedback 并分享一下 ID 吗？这类行为通常是因为通过 hooks、CLAUDE.md 等往上下文中塞了太多无关内容引起的。你也可以用 /context 或 /doctor 检查一下",
-   "display_summary": "@lillyemira 能运行一下 /feedback 并分享一下 ID 吗？这类行为通常是因为通过 hooks、CLAUDE.md 等往上下文中塞了太多无关内容引起的。你也可以用 /context 或 /doctor 检查一下",
-   "translation_title": "",
-   "translation_summary": "@lillyemira 能运行一下 /feedback 并分享一下 ID 吗？这类行为通常是因为通过 hooks、CLAUDE.md 等往上下文中塞了太多无关内容引起的。你也可以用 /context 或 /doctor 检查一下",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 103
   },
   {
    "id": "xhqcankao:33933",
@@ -38240,30 +38086,6 @@
    "word_count": 264
   },
   {
-   "id": "wechat-Founder Park:f6c68a828cc97961",
-   "kind": "post",
-   "channel": null,
-   "source_id": "wechat-Founder Park",
-   "source_name": "Founder Park",
-   "title": "昆仑万维 Mureka 重回 AA 榜全球第一，音乐模型为什么也需要思维链？",
-   "summary": "音乐模型也开始学着「先想后写」 用 AI 写过歌的人，多半有过这种体验。第一首出来挺惊喜，拿同一条提示词再生成几版，和弦走向、唱腔，连从头响到尾的鼓点都大同小异。明明写了十首歌，真要挑一首，发现自己没多少选择。 12 月 22 日，昆仑万维发布新一代音乐模型 Mureka V9.6。在 Artificial Analysis（AA）的双盲评测里，重新拿下人声歌曲榜第一，器乐榜排第二，和榜首 Sun…",
-   "published_at": "2026-12-22T14:00:00+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/wechat/813f5c9872278138.webp",
-    "width": 1280,
-    "height": 545
-   },
-   "display_title": "昆仑万维 Mureka 重回 AA 榜全球第一，音乐模型为什么也需要思维链？",
-   "display_summary": "音乐模型也开始学着「先想后写」 用 AI 写过歌的人，多半有过这种体验。第一首出来挺惊喜，拿同一条提示词再生成几版，和弦走向、唱腔，连从头响到尾的鼓点都大同小异。明明写了十首歌，真要挑一首，发现自己没多少选择。 12 月 22 日，昆仑万维发布新一代音乐模型 Mureka V9.6。在 Artificial Analysis（AA）的双盲评测里，重新拿下人声歌曲榜第一，器乐榜排第二，和榜首 Sun…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 7238
-  },
-  {
    "id": "zaihuapd:45931",
    "kind": "post",
    "channel": null,
@@ -40435,30 +40257,6 @@
    "word_count": 679
   },
   {
-   "id": "wechat-晚点LatePost:34dc21426353ce42",
-   "kind": "post",
-   "channel": null,
-   "source_id": "wechat-晚点LatePost",
-   "source_name": "晚点LatePost",
-   "title": "晚点独家丨DeepSeek 将首次向普通用户收费，但不是包月",
-   "summary": "一种更克制的商业选择。 文丨王子伊 编辑丨赵磊 《晚点 LatePost》独家获悉，DeepSeek 即将在网页和 App 端推出付费功能。不同于主流 AI 助手普遍采用的订阅制，DeepSeek 选择了按量计费。 网页和 App 端默认免费。用户用完免费额度后，可自行开启付费功能，在免费和付费模式之间切换。收费标准参考 DeepSeek API 的价格。付费用户后续还可获得其他权益。 这将是 D…",
-   "published_at": "2026-12-21T19:54:00+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/wechat/95d7726c4171a250.webp",
-    "width": 1280,
-    "height": 545
-   },
-   "display_title": "晚点独家丨DeepSeek 将首次向普通用户收费，但不是包月",
-   "display_summary": "一种更克制的商业选择。 文丨王子伊 编辑丨赵磊 《晚点 LatePost》独家获悉，DeepSeek 即将在网页和 App 端推出付费功能。不同于主流 AI 助手普遍采用的订阅制，DeepSeek 选择了按量计费。 网页和 App 端默认免费。用户用完免费额度后，可自行开启付费功能，在免费和付费模式之间切换。收费标准参考 DeepSeek API 的价格。付费用户后续还可获得其他权益。 这将是 D…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1237
-  },
-  {
    "id": "jike-bb668784-6bbc-456d-989c-1f8e90f6fd95:https://m.okjike.com/reposts/6b290eb5dc96bccc8844385f",
    "kind": "post",
    "channel": null,
@@ -42308,30 +42106,6 @@
    "original_summary": "",
    "word_count": 0,
    "duration_ms": 1487000
-  },
-  {
-   "id": "wechat-晚点LatePost:9bcf39ce5c10f90d",
-   "kind": "post",
-   "channel": null,
-   "source_id": "wechat-晚点LatePost",
-   "source_name": "晚点LatePost",
-   "title": "高端车的底气，藏在看不见的底盘里",
-   "summary": "底盘的下一步，是让整辆车一起动作。 文丨李赓 设想这样一个场景，车辆从干燥路面驶入一段湿滑路面，轮胎抓地力突然下降，这时轻微的方向和左右力量不一致，就可能导致车辆偏移。如果驾驶员此时继续大幅度调整方向，车辆可能进一步失稳。 为化解这类底盘控制难题，豪华汽车厂商在过去数十年间持续优化空气弹簧、减振器、液压系统等硬件结构，投入大量资源开展底盘标定与调校工作，依靠机械能力去平衡复杂路况下的车身稳定。 如…",
-   "published_at": "2026-12-20T23:33:00+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/wechat/796626f25eb84b9a.webp",
-    "width": 1280,
-    "height": 545
-   },
-   "display_title": "高端车的底气，藏在看不见的底盘里",
-   "display_summary": "底盘的下一步，是让整辆车一起动作。 文丨李赓 设想这样一个场景，车辆从干燥路面驶入一段湿滑路面，轮胎抓地力突然下降，这时轻微的方向和左右力量不一致，就可能导致车辆偏移。如果驾驶员此时继续大幅度调整方向，车辆可能进一步失稳。 为化解这类底盘控制难题，豪华汽车厂商在过去数十年间持续优化空气弹簧、减振器、液压系统等硬件结构，投入大量资源开展底盘标定与调校工作，依靠机械能力去平衡复杂路况下的车身稳定。 如…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 3446
   },
   {
    "id": "tnews365:35890",
@@ -51264,26 +51038,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 77
-  },
-  {
-   "id": "blog-daring-fireball:tag:daringfireball.net,2026://1.43783",
-   "kind": "post",
-   "channel": null,
-   "source_id": "blog-daring-fireball",
-   "source_name": "Daring Fireball",
-   "title": "★ 显而易见的可供性即将回归",
-   "summary": "有一条常被归于阿尔伯特·爱因斯坦的绝妙经验法则：*一切事物都应尽可能简单，但不能过于简单。* 当可点击的 UI 元素看起来不像可点击时，它们就…",
-   "published_at": "2026-11-26T23:11:46+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": null,
-   "display_title": "★ 显而易见的可供性即将回归",
-   "display_summary": "有一条常被归于阿尔伯特·爱因斯坦的绝妙经验法则：*一切事物都应尽可能简单，但不能过于简单。* 当可点击的 UI 元素看起来不像可点击时，它们就…",
-   "translation_title": "★ 显而易见的可供性即将回归",
-   "translation_summary": "有一条常被归于阿尔伯特·爱因斯坦的绝妙经验法则：*一切事物都应尽可能简单，但不能过于简单。* 当可点击的 UI 元素看起来不像可点击时，它们就…",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 82
   },
   {
    "id": "youtube-UCsXVk37bltHxD1rDPwtNM8Q:3X0UcSRQOY4",
