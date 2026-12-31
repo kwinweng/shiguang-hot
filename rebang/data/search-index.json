@@ -1,8 +1,8 @@
 {
  "schema": "rebang.search-index/1",
- "publication_id": "0a078ede70b0ff0975f46c783e01423c4339d9ca09dac8b2be84291efac736e5",
+ "publication_id": "bb43c54c726eb695a5831588607f175a2e32b221c7854df13f844723e18f064f",
  "timezone": "Asia/Shanghai",
- "generated_at": "2027-01-01T03:16:23+08:00",
+ "generated_at": "2027-01-01T04:19:22+08:00",
  "entries": [
   {
    "id": "wallstreetcn:https://wallstreetcn.com/articles/3789342",
@@ -27,26 +27,68 @@
    "word_count": 1617
   },
   {
+   "id": "x-vista8:2138706067760841091",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-vista8",
+   "source_name": "向阳乔木",
+   "title": "",
+   "summary": "朋友许愿，希望给 Sip 阅读器中加上“人物”频道，他给了我几个人名。 其中有OpenAI 的山姆奥特曼、Anthropic 公司的CEO达里奥、黑石的苏世民、桥水的瑞・达利欧，李光耀、查理芒格、段永平、约克•威林克等8 个名字。 我又加了乔布斯、马斯克、张一鸣等达到了 15 个。 正 AI 收集整理，做成频道，预计明天上线。",
+   "published_at": "2027-01-01T02:37:16+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://pbs.twimg.com/media/Ha40m5TaMAApjgJ.jpg"
+   },
+   "display_title": "朋友许愿，希望给 Sip 阅读器中加上“人物”频道，他给了我几个人名。 其中有OpenAI 的山姆奥特曼、Anthropic 公司的CEO达里奥、黑石的苏世民、桥水的瑞・达利欧，李光耀、查理芒格、段永平、约克•威林克等8 个名字。 我又加了乔布斯、马斯克、张一鸣等达到了 15 个。 正 AI 收集整理，做成频道，预计明天上线。",
+   "display_summary": "朋友许愿，希望给 Sip 阅读器中加上“人物”频道，他给了我几个人名。 其中有OpenAI 的山姆奥特曼、Anthropic 公司的CEO达里奥、黑石的苏世民、桥水的瑞・达利欧，李光耀、查理芒格、段永平、约克•威林克等8 个名字。 我又加了乔布斯、马斯克、张一鸣等达到了 15 个。 正 AI 收集整理，做成频道，预计明天上线。",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 152
+  },
+  {
+   "id": "x-yetone:2138705312630903090",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-yetone",
+   "source_name": "yetone",
+   "title": "",
+   "summary": "推荐 Dim + Lody!",
+   "published_at": "2027-01-01T02:34:16+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "推荐 Dim + Lody!",
+   "display_summary": "推荐 Dim + Lody!",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 11
+  },
+  {
    "id": "wallstreetcn:https://wallstreetcn.com/articles/3789343",
    "kind": "news",
    "channel": "finance",
    "source_id": "wallstreetcn",
    "source_name": "华尔街见闻",
-   "title": "“圣诞行情”恐落空！美股年末四连跌，AI泡沫担忧、鹰派美联储与油价冲击三重打压",
-   "summary": "2026年最后一个交易日，美股仍未能摆脱抛售压力，未到午盘，标普500指数、道指和纳指的日内跌幅就已经扩大至1%以上、势将连续第四个交易日收跌。此前市场期待的“圣诞行情”不仅迟迟没有兑现，反而在年末最后几个交易日遭遇连续打击。 这轮回落并非单纯的年末获利了结。AI投资回报的不确定性、美联储释放的进一步加息信号、美国国债收益率走高，以及美伊紧张局势推升油价，共同削弱了投资者的风险偏好。尤其值得注意的是，2026年美股虽然仍有望录得年度上涨，但三大指数全年涨幅均可能创四年来最小，标普500更面临自1957年以来首次连续四个月月线收跌的局面。 主流财经媒体将2026年美股市场概括为一个受到AI交易不…",
+   "title": "通胀担忧扼杀“圣诞行情”！美股年末四连跌，创1996年以来最差收官日",
+   "summary": "2026年最后一个交易日，美股仍未能摆脱抛售压力，未到午盘，标普500指数、道指和纳指的日内跌幅就已经扩大至1%以上、势将连续第四个交易日收跌。此前市场期待的“圣诞行情”迟迟未能兑现，反而在年末最后几个交易日遭遇连续打击，创1996年来最糟糕的年末收官日表现。 这轮回落并非单纯的年末获利了结。AI投资回报的不确定性、美联储释放的进一步加息信号、美国国债收益率走高，以及美伊紧张局势推升油价，共同削弱了投资者的风险偏好。尤其值得注意的是，2026年美股虽然仍有望录得年度上涨，但三大指数的年度涨幅均为四年来最低，标普500更面临自1957年以来首次四个月连跌。 主流财经媒体将2026年美股市场概括为…",
    "published_at": "2027-01-01T02:05:55+08:00",
    "lang": "zh",
    "translated": false,
    "image": {
     "url": "https://wpimg-wscn.awtmt.com/e50f0e24-1a5a-4d2f-9c02-31ec7101dd1c.jpeg"
    },
-   "display_title": "“圣诞行情”恐落空！美股年末四连跌，AI泡沫担忧、鹰派美联储与油价冲击三重打压",
-   "display_summary": "2026年最后一个交易日，美股仍未能摆脱抛售压力，未到午盘，标普500指数、道指和纳指的日内跌幅就已经扩大至1%以上、势将连续第四个交易日收跌。此前市场期待的“圣诞行情”不仅迟迟没有兑现，反而在年末最后几个交易日遭遇连续打击。 这轮回落并非单纯的年末获利了结。AI投资回报的不确定性、美联储释放的进一步加息信号、美国国债收益率走高，以及美伊紧张局势推升油价，共同削弱了投资者的风险偏好。尤其值得注意的是，2026年美股虽然仍有望录得年度上涨，但三大指数全年涨幅均可能创四年来最小，标普500更面临自1957年以来首次连续四个月月线收跌的局面。 主流财经媒体将2026年美股市场概括为一个受到AI交易不…",
+   "display_title": "通胀担忧扼杀“圣诞行情”！美股年末四连跌，创1996年以来最差收官日",
+   "display_summary": "2026年最后一个交易日，美股仍未能摆脱抛售压力，未到午盘，标普500指数、道指和纳指的日内跌幅就已经扩大至1%以上、势将连续第四个交易日收跌。此前市场期待的“圣诞行情”迟迟未能兑现，反而在年末最后几个交易日遭遇连续打击，创1996年来最糟糕的年末收官日表现。 这轮回落并非单纯的年末获利了结。AI投资回报的不确定性、美联储释放的进一步加息信号、美国国债收益率走高，以及美伊紧张局势推升油价，共同削弱了投资者的风险偏好。尤其值得注意的是，2026年美股虽然仍有望录得年度上涨，但三大指数的年度涨幅均为四年来最低，标普500更面临自1957年以来首次四个月连跌。 主流财经媒体将2026年美股市场概括为…",
    "translation_title": "",
    "translation_summary": "",
    "original_title": "",
    "original_summary": "",
-   "word_count": 4502
+   "word_count": 4657
   },
   {
    "id": "x-CuiMao:2138693645545136364",
@@ -13444,26 +13486,6 @@
    "word_count": 1108
   },
   {
-   "id": "x-yetone:2138168490163106272",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-yetone",
-   "source_name": "yetone",
-   "title": "",
-   "summary": "原来未来人类最需要的可能是环境工程师，能够构建一个能够让智能体持续发现真相的实验环境可能是一个极其重要的技能",
-   "published_at": "2026-12-30T15:01:07+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "原来未来人类最需要的可能是环境工程师，能够构建一个能够让智能体持续发现真相的实验环境可能是一个极其重要的技能",
-   "display_summary": "原来未来人类最需要的可能是环境工程师，能够构建一个能够让智能体持续发现真相的实验环境可能是一个极其重要的技能",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 54
-  },
-  {
    "id": "x-FuSheng_0306:2138168215943721193",
    "kind": "post",
    "channel": null,
@@ -14480,26 +14502,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 155
-  },
-  {
-   "id": "x-vista8:2138122904630136862",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-vista8",
-   "source_name": "向阳乔木",
-   "title": "",
-   "summary": "@huacnlee 网友评价：工作交给loop，自己去看 Sip 还挺押韵，哈哈哈。",
-   "published_at": "2026-12-30T11:59:59+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "@huacnlee 网友评价：工作交给loop，自己去看 Sip 还挺押韵，哈哈哈。",
-   "display_summary": "@huacnlee 网友评价：工作交给loop，自己去看 Sip 还挺押韵，哈哈哈。",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 39
   },
   {
    "id": "NewlearnerChannel:16273",
@@ -16716,28 +16718,6 @@
    "word_count": 2931
   },
   {
-   "id": "dw-world:80135254",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "dw-world",
-   "source_name": "DW World",
-   "title": "不止旋转烤肉：土耳其美食在德国走过的65年",
-   "summary": "土耳其移民对德国饮食文化的丰富，远不止旋转烤肉。许多土耳其菜式早已成为日常主食，但很少有人意识到其美食究竟有多么丰富多样。",
-   "published_at": "2026-12-30T01:19:00+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://static.dw.com/image/73540010_605.jpg"
-   },
-   "display_title": "不止旋转烤肉：土耳其美食在德国走过的65年",
-   "display_summary": "土耳其移民对德国饮食文化的丰富，远不止旋转烤肉。许多土耳其菜式早已成为日常主食，但很少有人意识到其美食究竟有多么丰富多样。",
-   "translation_title": "不止旋转烤肉：土耳其美食在德国走过的65年",
-   "translation_summary": "土耳其移民对德国饮食文化的丰富，远不止旋转烤肉。许多土耳其菜式早已成为日常主食，但很少有人意识到其美食究竟有多么丰富多样。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 2474
-  },
-  {
    "id": "x-thedankoe:2137953551938912692",
    "kind": "post",
    "channel": null,
@@ -17989,28 +17969,6 @@
    "original_summary": "",
    "word_count": 0,
    "duration_ms": 671966
-  },
-  {
-   "id": "blog-hyperallergic:6b32ddc77d9c710001463bbc",
-   "kind": "post",
-   "channel": null,
-   "source_id": "blog-hyperallergic",
-   "source_name": "Hyperallergic",
-   "title": "在2026年，我们保持关注",
-   "summary": "从威尼斯双年展上的镇馆之作，到克拉斯纳与波洛克展览带来的“震撼颠覆”，今年我们始终密切关注着艺术界的动向。",
-   "published_at": "2026-12-29T19:00:00+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://storage.ghost.io/c/51/f8/51f871d8-b6be-4a73-b958-0ca4fff0110a/content/images/2026/12/DSC04428-1.jpg"
-   },
-   "display_title": "在2026年，我们保持关注",
-   "display_summary": "从威尼斯双年展上的镇馆之作，到克拉斯纳与波洛克展览带来的“震撼颠覆”，今年我们始终密切关注着艺术界的动向。",
-   "translation_title": "在2026年，我们保持关注",
-   "translation_summary": "从威尼斯双年展上的镇馆之作，到克拉斯纳与波洛克展览带来的“震撼颠覆”，今年我们始终密切关注着艺术界的动向。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 66
   },
   {
    "id": "OneMillion_AI:7013",
@@ -23135,7 +23093,7 @@
    "word_count": 1204
   },
   {
-   "id": "blog-phodal:https://www.phodal.com/blog/node-2026/",
+   "id": "blog-phodal:http://www.phodal.com/blog/node-2026/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -30695,26 +30653,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 80
-  },
-  {
-   "id": "x-simonw:2136238267758673933",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-simonw",
-   "source_name": "Simon Willison",
-   "title": "",
-   "summary": "Alex Garcia 介绍了其通过 AT 协议（Bluesky）网络共享 SQLite 数据库的新服务，包括与 Datasette Lite 的集成 https://datasette.io/videos/day-24-dbshare-town",
-   "published_at": "2026-12-25T07:11:07+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": null,
-   "display_title": "Alex Garcia 介绍了其通过 AT 协议（Bluesky）网络共享 SQLite 数据库的新服务，包括与 Datasette Lite 的集成 https://datasette.io/videos/day-24-dbshare-town",
-   "display_summary": "Alex Garcia 介绍了其通过 AT 协议（Bluesky）网络共享 SQLite 数据库的新服务，包括与 Datasette Lite 的集成 https://datasette.io/videos/day-24-dbshare-town",
-   "translation_title": "",
-   "translation_summary": "Alex Garcia 介绍了其通过 AT 协议（Bluesky）网络共享 SQLite 数据库的新服务，包括与 Datasette Lite 的集成 https://datasette.io/videos/day-24-dbshare-town",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 113
   },
   {
    "id": "xhqcankao:33957",
@@ -50820,7 +50758,7 @@
    "word_count": 84
   },
   {
-   "id": "blog-phodal:https://www.phodal.com/blog/software-factory-beyond-coding-agent/",
+   "id": "blog-phodal:http://www.phodal.com/blog/software-factory-beyond-coding-agent/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -52621,7 +52559,7 @@
    "duration_ms": 1489000
   },
   {
-   "id": "blog-phodal:https://www.phodal.com/blog/pero-ai4s/",
+   "id": "blog-phodal:http://www.phodal.com/blog/pero-ai4s/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -53785,7 +53723,7 @@
    "word_count": 26
   },
   {
-   "id": "blog-phodal:https://www.phodal.com/blog/agentic-programming-artifact/",
+   "id": "blog-phodal:http://www.phodal.com/blog/agentic-programming-artifact/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -53852,7 +53790,7 @@
    "duration_ms": 1331000
   },
   {
-   "id": "blog-phodal:https://www.phodal.com/blog/artifact-centered-agent-harness/",
+   "id": "blog-phodal:http://www.phodal.com/blog/artifact-centered-agent-harness/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -53917,7 +53855,7 @@
    "duration_ms": 903000
   },
   {
-   "id": "blog-phodal:https://www.phodal.com/blog/from-programmability-to-expressiveness/",
+   "id": "blog-phodal:http://www.phodal.com/blog/from-programmability-to-expressiveness/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -53961,7 +53899,7 @@
    "word_count": 1730
   },
   {
-   "id": "blog-phodal:https://www.phodal.com/blog/harness-inspector/",
+   "id": "blog-phodal:http://www.phodal.com/blog/harness-inspector/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -54096,7 +54034,7 @@
    "word_count": 6200
   },
   {
-   "id": "blog-phodal:https://www.phodal.com/blog/agent-plugin-engineering/",
+   "id": "blog-phodal:http://www.phodal.com/blog/agent-plugin-engineering/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -54291,7 +54229,7 @@
    "word_count": 1762
   },
   {
-   "id": "blog-phodal:https://www.phodal.com/blog/building-agent-friendly-projects/",
+   "id": "blog-phodal:http://www.phodal.com/blog/building-agent-friendly-projects/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -54425,7 +54363,7 @@
    "word_count": 66
   },
   {
-   "id": "blog-phodal:https://www.phodal.com/blog/ai-native-team-flow/",
+   "id": "blog-phodal:http://www.phodal.com/blog/ai-native-team-flow/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
