@@ -1,6 +1,48 @@
 {
   "hours": [
     {
+      "hour": "2026-12-31 21:00",
+      "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-31",
+          "hot": false,
+          "hour": "2026-12-31 21:00",
+          "id": "cf2a66e6a0128765693a",
+          "image": "",
+          "link": "https://t.me/zaihuapd/46135",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "距离 2025 年结束还有 10 天，大家 2025 年的目标🎯完成的怎么样了",
+          "text": "距离 2025 年结束还有 10 天，大家 2025 年的目标🎯完成的怎么样了",
+          "time": "2026-12-31T21:00:00+08:00",
+          "title": "距离 2025 年结束还有 10 天，大家 2025 年的目标🎯完成的怎么样了",
+          "type": "telegram"
+        }
+      ]
+    },
+    {
+      "hour": "2026-12-31 20:00",
+      "messages": [
+        {
+          "category": "数码",
+          "day": "2026-12-31",
+          "hot": false,
+          "hour": "2026-12-31 20:00",
+          "id": "631bfb5e30642113aa64",
+          "image": "",
+          "link": "https://t.me/zaihuapd/46134",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "12 月 31 日，华为下调 Mate 90 系列价格：Mate 90 和 Mate 90 Pro 均降 500 元，Pro Max 降 800 元，典藏版降 1000 元。小米 17 Ultra 起售价降至 6999 元，降 1000 元。\n\nOPPO 称将于 2027 年 1 月 1 日调整 Find X10、Reno17 等机型价格，最高降 600 元；vivo 机型降价主要来自平台补贴和优惠券叠加。手机购新补贴退出后，厂商正通过自主降价和渠道优惠承接换机需求。\n\n第一财经\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "12 月 31 日，华为下调 Mate 90 系列价格：Mate 90 和 Mate 90 Pro 均降 500 元，Pro Max 降 800 元，典藏版降 1000 元。小米 17 Ultra 起售价降至 6999 元，降 1000 元。\n\nOPPO 称将于 2027 年 1 月 1 日调整 Find X10、Reno17 等机型价格，最高降 600 元；vivo 机型降价主要来自平台补贴和优惠券叠加。手机购新补贴退出后，厂商正通过自主降价和渠道优惠承接换机需求。\n\n第一财经\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-31T20:30:01+08:00",
+          "title": "多家手机厂商年末下调中高端机型价格，最高降 1000 元",
+          "type": "telegram"
+        }
+      ]
+    },
+    {
       "hour": "2026-12-31 19:00",
       "messages": [
         {
@@ -389,7 +431,7 @@
         {
           "category": "科技",
           "day": "2026-12-31",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-31 16:00",
           "id": "ece176393fd5f7d54c04",
           "image": "",
@@ -20498,7 +20540,7 @@
           "hot": false,
           "hour": "2026-12-17 20:00",
           "id": "e8abc0c772b8e431ab6a",
-          "image": "media/CE_Observe/45005_1.webp",
+          "image": "",
           "link": "https://t.me/CE_Observe/45005",
           "source": "CE_Observe",
           "source_name": "每日消费电子观察",
@@ -20530,7 +20572,7 @@
           "hot": false,
           "hour": "2026-12-17 20:00",
           "id": "61e199e340cd1d6e680b",
-          "image": "media/CE_Observe/45004_1.webp",
+          "image": "",
           "link": "https://t.me/CE_Observe/45004",
           "source": "CE_Observe",
           "source_name": "每日消费电子观察",
@@ -20546,7 +20588,7 @@
           "hot": false,
           "hour": "2026-12-17 20:00",
           "id": "57de5b29037ccd3b9e9d",
-          "image": "media/zaihuapd/45841_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45841",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -20562,7 +20604,7 @@
           "hot": false,
           "hour": "2026-12-17 20:00",
           "id": "d4a5ebec2a1d381eee55",
-          "image": "media/zaihuapd/45840_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45840",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -46315,7 +46357,7 @@
         {
           "category": "财经",
           "day": "2026-12-01",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-01 22:00",
           "id": "4c31dc10a9c850635a81",
           "image": "",
@@ -46485,7 +46527,7 @@
         {
           "category": "财经",
           "day": "2026-12-01",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-01 20:00",
           "id": "2f65885a3077aba285a2",
           "image": "",
@@ -46501,7 +46543,7 @@
         {
           "category": "科技",
           "day": "2026-12-01",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-01 20:00",
           "id": "9230dde82bb83c298c1c",
           "image": "",
@@ -46517,7 +46559,7 @@
         {
           "category": "科技",
           "day": "2026-12-01",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-01 20:00",
           "id": "56ab5e3c0bc0ec41b78c",
           "image": "",
@@ -123106,6 +123148,38 @@
       "category": "其他",
       "day": "2026-12-31",
       "hot": false,
+      "hour": "2026-12-31 21:00",
+      "id": "cf2a66e6a0128765693a",
+      "image": "",
+      "link": "https://t.me/zaihuapd/46135",
+      "source": "zaihuapd",
+      "source_name": "在花科技圈",
+      "summary": "距离 2025 年结束还有 10 天，大家 2025 年的目标🎯完成的怎么样了",
+      "text": "距离 2025 年结束还有 10 天，大家 2025 年的目标🎯完成的怎么样了",
+      "time": "2026-12-31T21:00:00+08:00",
+      "title": "距离 2025 年结束还有 10 天，大家 2025 年的目标🎯完成的怎么样了",
+      "type": "telegram"
+    },
+    {
+      "category": "数码",
+      "day": "2026-12-31",
+      "hot": false,
+      "hour": "2026-12-31 20:00",
+      "id": "631bfb5e30642113aa64",
+      "image": "",
+      "link": "https://t.me/zaihuapd/46134",
+      "source": "zaihuapd",
+      "source_name": "在花科技圈",
+      "summary": "12 月 31 日，华为下调 Mate 90 系列价格：Mate 90 和 Mate 90 Pro 均降 500 元，Pro Max 降 800 元，典藏版降 1000 元。小米 17 Ultra 起售价降至 6999 元，降 1000 元。\n\nOPPO 称将于 2027 年 1 月 1 日调整 Find X10、Reno17 等机型价格，最高降 600 元；vivo 机型降价主要来自平台补贴和优惠券叠加。手机购新补贴退出后，厂商正通过自主降价和渠道优惠承接换机需求。\n\n第一财经\n\n🌸 科技圈· 茶馆 · 投稿",
+      "text": "12 月 31 日，华为下调 Mate 90 系列价格：Mate 90 和 Mate 90 Pro 均降 500 元，Pro Max 降 800 元，典藏版降 1000 元。小米 17 Ultra 起售价降至 6999 元，降 1000 元。\n\nOPPO 称将于 2027 年 1 月 1 日调整 Find X10、Reno17 等机型价格，最高降 600 元；vivo 机型降价主要来自平台补贴和优惠券叠加。手机购新补贴退出后，厂商正通过自主降价和渠道优惠承接换机需求。\n\n第一财经\n\n🌸 科技圈· 茶馆 · 投稿",
+      "time": "2026-12-31T20:30:01+08:00",
+      "title": "多家手机厂商年末下调中高端机型价格，最高降 1000 元",
+      "type": "telegram"
+    },
+    {
+      "category": "其他",
+      "day": "2026-12-31",
+      "hot": false,
       "hour": "2026-12-31 19:00",
       "id": "190bda2c7ced53715332",
       "image": "media/tnews365/35926_1.jpg",
@@ -123473,7 +123547,7 @@
     {
       "category": "科技",
       "day": "2026-12-31",
-      "hot": false,
+      "hot": true,
       "hour": "2026-12-31 16:00",
       "id": "ece176393fd5f7d54c04",
       "image": "",
@@ -142292,7 +142366,7 @@
       "hot": false,
       "hour": "2026-12-17 20:00",
       "id": "e8abc0c772b8e431ab6a",
-      "image": "media/CE_Observe/45005_1.webp",
+      "image": "",
       "link": "https://t.me/CE_Observe/45005",
       "source": "CE_Observe",
       "source_name": "每日消费电子观察",
@@ -142324,7 +142398,7 @@
       "hot": false,
       "hour": "2026-12-17 20:00",
       "id": "61e199e340cd1d6e680b",
-      "image": "media/CE_Observe/45004_1.webp",
+      "image": "",
       "link": "https://t.me/CE_Observe/45004",
       "source": "CE_Observe",
       "source_name": "每日消费电子观察",
@@ -142340,7 +142414,7 @@
       "hot": false,
       "hour": "2026-12-17 20:00",
       "id": "57de5b29037ccd3b9e9d",
-      "image": "media/zaihuapd/45841_1.webp",
+      "image": "",
       "link": "https://t.me/zaihuapd/45841",
       "source": "zaihuapd",
       "source_name": "在花科技圈",
@@ -142356,7 +142430,7 @@
       "hot": false,
       "hour": "2026-12-17 20:00",
       "id": "d4a5ebec2a1d381eee55",
-      "image": "media/zaihuapd/45840_1.webp",
+      "image": "",
       "link": "https://t.me/zaihuapd/45840",
       "source": "zaihuapd",
       "source_name": "在花科技圈",
@@ -166609,7 +166683,7 @@
     {
       "category": "财经",
       "day": "2026-12-01",
-      "hot": false,
+      "hot": true,
       "hour": "2026-12-01 22:00",
       "id": "4c31dc10a9c850635a81",
       "image": "",
@@ -166769,7 +166843,7 @@
     {
       "category": "财经",
       "day": "2026-12-01",
-      "hot": true,
+      "hot": false,
       "hour": "2026-12-01 20:00",
       "id": "2f65885a3077aba285a2",
       "image": "",
@@ -166785,7 +166859,7 @@
     {
       "category": "科技",
       "day": "2026-12-01",
-      "hot": true,
+      "hot": false,
       "hour": "2026-12-01 20:00",
       "id": "9230dde82bb83c298c1c",
       "image": "",
@@ -166801,7 +166875,7 @@
     {
       "category": "科技",
       "day": "2026-12-01",
-      "hot": true,
+      "hot": false,
       "hour": "2026-12-01 20:00",
       "id": "56ab5e3c0bc0ec41b78c",
       "image": "",
@@ -237904,5 +237978,5 @@
     }
   ],
   "sample": false,
-  "updated": "2026-12-31T20:05:41.769376+08:00"
+  "updated": "2026-12-31T21:05:39.464667+08:00"
 }
