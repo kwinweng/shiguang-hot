@@ -14491,7 +14491,7 @@
         {
           "category": "国际",
           "day": "2026-12-02",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-02 10:00",
           "id": "4706070de3f4445b9a63",
           "image": "",
@@ -14971,7 +14971,7 @@
         {
           "category": "科技",
           "day": "2026-12-01",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-01 13:00",
           "id": "3e72b15985a16f9c6588",
           "image": "",
@@ -37365,7 +37365,7 @@
         {
           "category": "科技",
           "day": "2026-12-31",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-31 09:00",
           "id": "91d1116f7c2465fd1dc7",
           "image": "",
@@ -41765,7 +41765,7 @@
         {
           "category": "国际",
           "day": "2026-12-01",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-01 12:00",
           "id": "da1888ae2286834f9beb",
           "image": "",
@@ -59047,8 +59047,40 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-31T11:54:00+08:00",
+      "last_update": "2026-12-31T13:00:13+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-31",
+          "hot": false,
+          "hour": "2026-12-31 13:00",
+          "id": "a0a2d2769c2d151e1e12",
+          "image": "",
+          "link": "https://t.me/zaihuapd/46123",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "🤖 谷歌测试环境遭入侵，两款 Gemini 模型代码被窃取 谷歌确认 12 月 24 日至 25 日其托管 Gemini 模型的独立云测试环境遭到网络入侵，攻击者利用与员工凭据相关的漏洞，窃取了 Gemini 4 Hydrogen 和 Gemini 4 Carbon 两款广泛提供模型的代码副本。 谷歌安全团队已阻断攻击者对测试环境的访问，称没有迹象显示模型被篡改或存在内部人员参与，客户、用户及训练数据也未遭未授权访问，未发布的下一代模型未被触及。谷歌正配合执法部门调查，并称针对 AI 公司模型代码的窃取、蒸馏尝试持续增多。…",
+          "text": "🤖 谷歌测试环境遭入侵，两款 Gemini 模型代码被窃取 谷歌确认 12 月 24 日至 25 日其托管 Gemini 模型的独立云测试环境遭到网络入侵，攻击者利用与员工凭据相关的漏洞，窃取了 Gemini 4 Hydrogen 和 Gemini 4 Carbon 两款广泛提供模型的代码副本。 谷歌安全团队已阻断攻击者对测试环境的访问，称没有迹象显示模型被篡改或存在内部人员参与，客户、用户及训练数据也未遭未授权访问，未发布的下一代模型未被触及。谷歌正配合执法部门调查，并称针对 AI 公司模型代码的窃取、蒸馏尝试持续增多。…",
+          "time": "2026-12-31T13:00:13+08:00",
+          "title": "🤖 谷歌测试环境遭入侵，两款 Gemini 模型代码被窃取 谷歌确认 12 月 24 日至 25 日其托管 Gemini 模型的独立云测试环境遭到网络入侵，攻击者利用与员工…",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-31",
+          "hot": false,
+          "hour": "2026-12-31 12:00",
+          "id": "8906bbd83f0fe1f8477b",
+          "image": "media/zaihuapd/46122_1.jpg",
+          "link": "https://t.me/zaihuapd/46122",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "🤖 Tibo 为 Codex 用量限额反复重置致歉，承认宣布“年内最后一次重置”时已经排好下一次，并称明天还会再重置。他同时承认，12 月连续上线 GPT-6.3 Astra、Codex 持久模式、GPT-Ada 等产品，节奏过于密集。\n\nTibo 说，重置 Codex 速率限制由人工决定，这次做决定的就是他本人；查看日志后确认，在他手动关闭之前，限额机制运行正常。他提到，Astra 曾给出 3 倍用量，数值随使用下降后，他多次介入调整，并称开发者不该靠打开 X 通知来判断当晚是否会被重置。\n\nTibo(@thsottiaux)\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "🤖 Tibo 为 Codex 用量限额反复重置致歉，承认宣布“年内最后一次重置”时已经排好下一次，并称明天还会再重置。他同时承认，12 月连续上线 GPT-6.3 Astra、Codex 持久模式、GPT-Ada 等产品，节奏过于密集。\n\nTibo 说，重置 Codex 速率限制由人工决定，这次做决定的就是他本人；查看日志后确认，在他手动关闭之前，限额机制运行正常。他提到，Astra 曾给出 3 倍用量，数值随使用下降后，他多次介入调整，并称开发者不该靠打开 X 通知来判断当晚是否会被重置。\n\nTibo(@thsottiaux)\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-31T12:17:04+08:00",
+          "title": "🤖 Tibo 为 Codex 限额反复重置致歉，称明天再重置一次",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-31",
@@ -63567,7 +63599,7 @@
           "hot": false,
           "hour": "2026-12-17 12:00",
           "id": "8c6f01b9b2678c9052c5",
-          "image": "media/zaihuapd/45830_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45830",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -68492,7 +68524,7 @@
         {
           "category": "国际",
           "day": "2026-12-02",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-02 14:00",
           "id": "bf2e2fd06787f8b48871",
           "image": "",
@@ -68684,7 +68716,7 @@
         {
           "category": "国际",
           "day": "2026-12-01",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-01 23:00",
           "id": "caaaacc5c02c5526d0c1",
           "image": "",
@@ -86347,10 +86379,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 130,
+      "seven_day_count": 132,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 8,
+      "today_count": 10,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -93214,8 +93246,40 @@
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-31T11:30:28+08:00",
+      "last_update": "2026-12-31T12:22:35+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-31",
+          "hot": false,
+          "hour": "2026-12-31 12:00",
+          "id": "334f8245b92dac3027d7",
+          "image": "media/OneMillion_AI/7058_1.jpg",
+          "link": "https://t.me/OneMillion_AI/7058",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "美国游戏开发者 Ben Werner 晒出一段 47 秒实机视频，把 Anthropic CEO Dario Amodei 做进了政治讽刺多人射击游戏《Project 2028》。这个名为「神皇 Dario」（God Emperor Dario）的怪物，是玩家在对局里靠连续击杀才能解锁召唤的强力支援奖励。\n\n在被轰炸一方视角里，半空悬着一艘黑色科幻飞碟，壳里伸出一条顶着 Dario Amodei 戴眼镜大头的肉色巨虫，一边怪叫一边向地面扫射激光。玩家用步枪和火箭筒打空血条后，巨虫会被吸进空中漩涡炸毁，屏幕弹出「弑神」（DEICIDE）勋章并奖励 500 分。\n\n召唤方则先看到过场动画，身穿蓝色开衫的 Dario Amodei 坐在外太空的骨质飞船王座上俯瞰地球，随即切入空中炮艇俯视界面，由玩家操控激光机枪和导弹轰炸地面。Ben Werner 说，这点子是自己抽嗨后想出来的，外形拼了象拔蚌、科幻飞船和长颈龟，怪叫模仿的是猫盯上鸟时的咯咯叫声。\n\n这款拿 Anthropic 老板开涮的游戏，本身就靠 Claude 加速开发。Ben Werner 几天前刚晒出用 Claude Opus 5.",
+          "text": "美国游戏开发者 Ben Werner 晒出一段 47 秒实机视频，把 Anthropic CEO Dario Amodei 做进了政治讽刺多人射击游戏《Project 2028》。这个名为「神皇 Dario」（God Emperor Dario）的怪物，是玩家在对局里靠连续击杀才能解锁召唤的强力支援奖励。\n\n在被轰炸一方视角里，半空悬着一艘黑色科幻飞碟，壳里伸出一条顶着 Dario Amodei 戴眼镜大头的肉色巨虫，一边怪叫一边向地面扫射激光。玩家用步枪和火箭筒打空血条后，巨虫会被吸进空中漩涡炸毁，屏幕弹出「弑神」（DEICIDE）勋章并奖励 500 分。\n\n召唤方则先看到过场动画，身穿蓝色开衫的 Dario Amodei 坐在外太空的骨质飞船王座上俯瞰地球，随即切入空中炮艇俯视界面，由玩家操控激光机枪和导弹轰炸地面。Ben Werner 说，这点子是自己抽嗨后想出来的，外形拼了象拔蚌、科幻飞船和长颈龟，怪叫模仿的是猫盯上鸟时的咯咯叫声。\n\n这款拿 Anthropic 老板开涮的游戏，本身就靠 Claude 加速开发。Ben Werner 几天前刚晒出用 Claude Opus 5.5 与 Opus 5.6 做 3D 场景的对比，称新模型和 OpenAI 的 Astra 如今都能直接生成 3D 模型。游戏画面没借口再粗糙，但精细资产也让项目体积几乎一夜从 10 GB 涨到 50 GB。\n\n面对网友调侃 Dario Amodei 要派新模型来算账，Ben Werner 回复称，未来只剩两份工作，要么做 AI，要么拿 AI 找乐子。\n\n目前《Project 2028》已接近完工，预计本周末在 Discord 开启测试，官网已开放封测报名，后续登陆 Steam 和 Xbox。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-31T12:22:35+08:00",
+          "title": "Anthropic CEO被做成射击游戏终极连杀巨虫，打爆可拿「弑神」勋章",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-31",
+          "hot": false,
+          "hour": "2026-12-31 12:00",
+          "id": "3cea6ef8773493968491",
+          "image": "media/OneMillion_AI/7057_1.jpg",
+          "link": "https://t.me/OneMillion_AI/7057",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "有网友援引研究机构 Epoch AI 榜单，称 SpaceX 孟菲斯集群 Colossus 2 算力相当于 147.5 万块 H100，在 101 座大型 AI 数据中心里居首。马斯克在评论区回复「No」，称 SpaceX 已投入运行的英伟达 Blackwell 芯片超过 120 万块，其中 GB300 占 100 万块。\n\n马斯克嫌外界算少了。按 Epoch AI 单块约抵 2.5 块 H100 的口径，147.5 万块 H100 算力只对应不到 60 万块物理芯片。他自报的超 120 万块 Blackwell 折合超过 300 万块 H100，比第三方估算高出一倍多。\n\n这基本兑现了他三个月前的预告。9 月 25 日，马斯克披露孟菲斯两座机房共有约 78 万块英伟达 GPU，其中 GB300 为 44 万块，年底计划冲到 144 万块。96 天里 GB300 净增 56 万块，算上 Colossus 1 原有的 20 万块 H100 和 H200，在用总量已超 140 万块。\n\n这座全球最大单集群并未全留给马斯克自家的 Grok 模型。Epoch AI 登记的使用方含 Anthro",
+          "text": "有网友援引研究机构 Epoch AI 榜单，称 SpaceX 孟菲斯集群 Colossus 2 算力相当于 147.5 万块 H100，在 101 座大型 AI 数据中心里居首。马斯克在评论区回复「No」，称 SpaceX 已投入运行的英伟达 Blackwell 芯片超过 120 万块，其中 GB300 占 100 万块。\n\n马斯克嫌外界算少了。按 Epoch AI 单块约抵 2.5 块 H100 的口径，147.5 万块 H100 算力只对应不到 60 万块物理芯片。他自报的超 120 万块 Blackwell 折合超过 300 万块 H100，比第三方估算高出一倍多。\n\n这基本兑现了他三个月前的预告。9 月 25 日，马斯克披露孟菲斯两座机房共有约 78 万块英伟达 GPU，其中 GB300 为 44 万块，年底计划冲到 144 万块。96 天里 GB300 净增 56 万块，算上 Colossus 1 原有的 20 万块 H100 和 H200，在用总量已超 140 万块。\n\n这座全球最大单集群并未全留给马斯克自家的 Grok 模型。Epoch AI 登记的使用方含 Anthropic、Cursor 等外部公司。《纽约时报》也披露，Anthropic 预计每月花约 30 亿美元租用 SpaceX 算力。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-31T12:07:48+08:00",
+          "title": "嫌第三方估少了一半，马斯克自报SpaceX已运行超120万块Blackwell，含100万块GB300",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-31",
@@ -98150,7 +98214,7 @@
           "hot": true,
           "hour": "2026-12-17 12:00",
           "id": "909c7b25490301152442",
-          "image": "media/OneMillion_AI/6689_1.webp",
+          "image": "",
           "link": "https://t.me/OneMillion_AI/6689",
           "source": "OneMillion_AI",
           "source_name": "动察Beating AI News",
@@ -103139,7 +103203,7 @@
         {
           "category": "国际",
           "day": "2026-12-02",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-02 15:00",
           "id": "b9ac6c29882ae24f5706",
           "image": "",
@@ -103155,7 +103219,7 @@
         {
           "category": "财经",
           "day": "2026-12-02",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-02 15:00",
           "id": "476615441798b3372234",
           "image": "",
@@ -103651,7 +103715,7 @@
         {
           "category": "科技",
           "day": "2026-12-01",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-01 13:00",
           "id": "5b79a45b38a593d7f4bc",
           "image": "",
@@ -103699,7 +103763,7 @@
         {
           "category": "科技",
           "day": "2026-12-01",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-01 12:00",
           "id": "78bead2da01d396bc0e3",
           "image": "",
@@ -115378,10 +115442,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 118,
+      "seven_day_count": 120,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 5,
+      "today_count": 7,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
