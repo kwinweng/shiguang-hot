@@ -1,9 +1,31 @@
 {
  "schema": "rebang.search-index/1",
- "publication_id": "c550d0933e7f7b021c1c637e41a17e28215d5c9f5f9faaa28c182b47e22a003e",
+ "publication_id": "c1fad55ab556ae9add48c34dd66caeb44e4dd66d6e45cf5399c4606e405d0d5a",
  "timezone": "Asia/Shanghai",
- "generated_at": "2027-01-01T05:19:21+08:00",
+ "generated_at": "2027-01-01T06:16:27+08:00",
  "entries": [
+  {
+   "id": "wallstreetcn:https://wallstreetcn.com/articles/3789298",
+   "kind": "news",
+   "channel": "finance",
+   "source_id": "wallstreetcn",
+   "source_name": "华尔街见闻",
+   "title": "布油盘中涨超7%！特朗普被曝考虑再次大规模打击伊朗，后称尚未决定动武",
+   "summary": "美伊战事再现升级风险，油价在年末清淡交投中急升。 据媒体12月31日报道，美国和以色列官员透露， 美国总统特朗普正考虑对伊朗发动新一轮大规模军事打击。 特朗普政府官员已开会讨论相关选项，以色列军方处于高度戒备状态，但最终决定尚未作出，行动的时间和规模仍不明确。消息传出后， 国际原油周四大反弹 ，布伦特原油盘中涨幅扩大到3.5%，黄金同步上涨。 报道称，以色列方面已收到美方可能发动大规模袭击的通报。特朗普的顾问们对恢复大规模作战是否有用意见不一， 财政部长贝森特担心能源价格，副总统万斯则顾虑政治代价 。另 环球网 此前报道，美国Axios新闻网12月29日援引两名美国消息人士报道，特朗普仍在考虑…",
+   "published_at": "2027-01-01T06:00:39+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://wpimg-wscn.awtmt.com/5d46b986-e798-41eb-b6a2-bf6c931e30fd.png"
+   },
+   "display_title": "布油盘中涨超7%！特朗普被曝考虑再次大规模打击伊朗，后称尚未决定动武",
+   "display_summary": "美伊战事再现升级风险，油价在年末清淡交投中急升。 据媒体12月31日报道，美国和以色列官员透露， 美国总统特朗普正考虑对伊朗发动新一轮大规模军事打击。 特朗普政府官员已开会讨论相关选项，以色列军方处于高度戒备状态，但最终决定尚未作出，行动的时间和规模仍不明确。消息传出后， 国际原油周四大反弹 ，布伦特原油盘中涨幅扩大到3.5%，黄金同步上涨。 报道称，以色列方面已收到美方可能发动大规模袭击的通报。特朗普的顾问们对恢复大规模作战是否有用意见不一， 财政部长贝森特担心能源价格，副总统万斯则顾虑政治代价 。另 环球网 此前报道，美国Axios新闻网12月29日援引两名美国消息人士报道，特朗普仍在考虑…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 2774
+  },
   {
    "id": "wallstreetcn:https://wallstreetcn.com/articles/3789347",
    "kind": "news",
@@ -67,6 +89,93 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 1987
+  },
+  {
+   "id": "x-dotey:2138734557658513498",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-dotey",
+   "source_name": "宝玉",
+   "title": "",
+   "summary": "特斯拉 12 月 31 日放出 Optimus Gen 3 的首段视频，两分半钟，主角是两台在草地上一对一踢足球的机器人。它们会跑动、带球、防守，还会穿裆过人。 特斯拉强调，画面里全是机器人自主完成，没有人遥控，只靠机身上的摄像头和自带的 AI 芯片运行。 除了踢球，两台机器人还合力抬起一张三人沙发，放下，绕过去互换位置，再抬起来。 另一段里，工程师把一个红色小球放到地上。机器人弯腰没抓住，挪了挪…",
+   "published_at": "2027-01-01T04:30:28+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2138733524697915392/img/BE7skMO6Zgw8nRHM.jpg"
+   },
+   "display_title": "特斯拉 12 月 31 日放出 Optimus Gen 3 的首段视频，两分半钟，主角是两台在草地上一对一踢足球的机器人。它们会跑动、带球、防守，还会穿裆过人。 特斯拉强调，画面里全是机器人自主完成，没有人遥控，只靠机身上的摄像头和自带的 AI 芯片运行。 除了踢球，两台机器人还合力抬起一张三人沙发，放下，绕过去互换位置，再抬起来。 另一段里，工程师把一个红色小球放到地上。机器人弯腰没抓住，挪了挪…",
+   "display_summary": "特斯拉 12 月 31 日放出 Optimus Gen 3 的首段视频，两分半钟，主角是两台在草地上一对一踢足球的机器人。它们会跑动、带球、防守，还会穿裆过人。 特斯拉强调，画面里全是机器人自主完成，没有人遥控，只靠机身上的摄像头和自带的 AI 芯片运行。 除了踢球，两台机器人还合力抬起一张三人沙发，放下，绕过去互换位置，再抬起来。 另一段里，工程师把一个红色小球放到地上。机器人弯腰没抓住，挪了挪…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 0,
+   "duration_ms": 158908
+  },
+  {
+   "id": "x-MaxForAI:2138732797867241869",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-MaxForAI",
+   "source_name": "MaxForAI",
+   "title": "",
+   "summary": "美国时间2026年的最后一天，这个美国团队整了个大活🔥 用4个人，60天，2304张GB300（约750万美元成本） 刚刚，xAI联合创始人Igor Babuschkin创办的新公司River AI，发布了他们的首款公开基础模型River-1-Base。River 这个模型仅仅只用了4个人，60天，2304张GB300（约750万美元成本） 我看了下blog： - 总参数量2.66T，激活参数量5…",
+   "published_at": "2027-01-01T04:23:29+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "美国时间2026年的最后一天，这个美国团队整了个大活🔥 用4个人，60天，2304张GB300（约750万美元成本） 刚刚，xAI联合创始人Igor Babuschkin创办的新公司River AI，发布了他们的首款公开基础模型River-1-Base。River 这个模型仅仅只用了4个人，60天，2304张GB300（约750万美元成本） 我看了下blog： - 总参数量2.66T，激活参数量5…",
+   "display_summary": "美国时间2026年的最后一天，这个美国团队整了个大活🔥 用4个人，60天，2304张GB300（约750万美元成本） 刚刚，xAI联合创始人Igor Babuschkin创办的新公司River AI，发布了他们的首款公开基础模型River-1-Base。River 这个模型仅仅只用了4个人，60天，2304张GB300（约750万美元成本） 我看了下blog： - 总参数量2.66T，激活参数量5…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 693
+  },
+  {
+   "id": "x-MaxForAI:2138732157791355221",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-MaxForAI",
+   "source_name": "MaxForAI",
+   "title": "",
+   "summary": "完蛋了，OpenAI也被出事了😭 就在刚刚，OpenAI的Codex负责人Tibo承认，从去年6月开始，即使用户主动关闭了数据分析功能，Codex桌面端依然会将用户本地的代码变更上传至OpenAI的服务器。 我翻了一下这次的调查报告，有个细节挺吓人的。 安全研究人员在自己的电脑上准备了两个Python文件和一个存放模拟AWS密钥、Stripe密钥、数据库密码的`.env.local`文件，关闭了模…",
+   "published_at": "2027-01-01T04:20:56+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://pbs.twimg.com/media/Ha5Ned1bIAADRms.jpg"
+   },
+   "display_title": "完蛋了，OpenAI也被出事了😭 就在刚刚，OpenAI的Codex负责人Tibo承认，从去年6月开始，即使用户主动关闭了数据分析功能，Codex桌面端依然会将用户本地的代码变更上传至OpenAI的服务器。 我翻了一下这次的调查报告，有个细节挺吓人的。 安全研究人员在自己的电脑上准备了两个Python文件和一个存放模拟AWS密钥、Stripe密钥、数据库密码的`.env.local`文件，关闭了模…",
+   "display_summary": "完蛋了，OpenAI也被出事了😭 就在刚刚，OpenAI的Codex负责人Tibo承认，从去年6月开始，即使用户主动关闭了数据分析功能，Codex桌面端依然会将用户本地的代码变更上传至OpenAI的服务器。 我翻了一下这次的调查报告，有个细节挺吓人的。 安全研究人员在自己的电脑上准备了两个Python文件和一个存放模拟AWS密钥、Stripe密钥、数据库密码的`.env.local`文件，关闭了模…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 704
+  },
+  {
+   "id": "x-starzq:2138727063825928700",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-starzq",
+   "source_name": "starzq",
+   "title": "",
+   "summary": "RT @starzq: 2027 还有一个目标，把这张图弄明白",
+   "published_at": "2027-01-01T04:00:42+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://pbs.twimg.com/media/Ha2jIrIaMAAwOyp.jpg"
+   },
+   "display_title": "RT @starzq: 2027 还有一个目标，把这张图弄明白",
+   "display_summary": "RT @starzq: 2027 还有一个目标，把这张图弄明白",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 28
   },
   {
    "id": "x-CuiMao:2138722183358902341",
@@ -192,7 +301,7 @@
    "translation_summary": "",
    "original_title": "",
    "original_summary": "",
-   "word_count": 4657
+   "word_count": 4631
   },
   {
    "id": "x-CuiMao:2138693645545136364",
@@ -573,6 +682,30 @@
    "word_count": 54
   },
   {
+   "id": "weibo-1778375693:Ryy07C7Oe",
+   "kind": "post",
+   "channel": null,
+   "source_id": "weibo-1778375693",
+   "source_name": "肥威",
+   "title": "",
+   "summary": "#肥威的红包# 有钱就是任性！我往红包里塞了现金大奖，能不能抢到就要看你们对我是不是死心塌地啦！ 肥威 的红包",
+   "published_at": "2027-01-01T00:02:54+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "media/weibo/fcb428d8384728db.webp",
+    "width": 42,
+    "height": 42
+   },
+   "display_title": "#肥威的红包# 有钱就是任性！我往红包里塞了现金大奖，能不能抢到就要看你们对我是不是死心塌地啦！ 肥威 的红包",
+   "display_summary": "#肥威的红包# 有钱就是任性！我往红包里塞了现金大奖，能不能抢到就要看你们对我是不是死心塌地啦！ 肥威 的红包",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 52
+  },
+  {
    "id": "x-ZHO_ZHO_ZHO:2138667198847869435",
    "kind": "post",
    "channel": null,
@@ -655,6 +788,26 @@
    "word_count": 5
   },
   {
+   "id": "weibo-1778375693:RyxZ3qQ35",
+   "kind": "post",
+   "channel": null,
+   "source_id": "weibo-1778375693",
+   "source_name": "肥威",
+   "title": "",
+   "summary": "2027，新年快乐！",
+   "published_at": "2027-01-01T00:00:16+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "2027，新年快乐！",
+   "display_summary": "2027，新年快乐！",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 10
+  },
+  {
    "id": "weibo-1560906700:RyxZ1C7zy",
    "kind": "post",
    "channel": null,
@@ -701,6 +854,30 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 33
+  },
+  {
+   "id": "weibo-1778375693:RyxXN6qUY",
+   "kind": "post",
+   "channel": null,
+   "source_id": "weibo-1778375693",
+   "source_name": "肥威",
+   "title": "",
+   "summary": "#肥威的红包# 有钱就是任性！我往红包里塞了现金大奖，能不能抢到就要看你们对我是不是死心塌地啦！ 肥威 的红包",
+   "published_at": "2026-12-31T23:57:09+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "media/weibo/fcb428d8384728db.webp",
+    "width": 42,
+    "height": 42
+   },
+   "display_title": "#肥威的红包# 有钱就是任性！我往红包里塞了现金大奖，能不能抢到就要看你们对我是不是死心塌地啦！ 肥威 的红包",
+   "display_summary": "#肥威的红包# 有钱就是任性！我往红包里塞了现金大奖，能不能抢到就要看你们对我是不是死心塌地啦！ 肥威 的红包",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 52
   },
   {
    "id": "wallstreetcn:https://wallstreetcn.com/articles/3789339",
@@ -761,6 +938,26 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 2916
+  },
+  {
+   "id": "weibo-1778375693:RyxTh9ROs",
+   "kind": "post",
+   "channel": null,
+   "source_id": "weibo-1778375693",
+   "source_name": "肥威",
+   "title": "",
+   "summary": "有什么事情明年再说吧，今年就先忙到这了[流鼻血]",
+   "published_at": "2026-12-31T23:46:02+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "有什么事情明年再说吧，今年就先忙到这了[流鼻血]",
+   "display_summary": "有什么事情明年再说吧，今年就先忙到这了[流鼻血]",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 24
   },
   {
    "id": "reorx_share:7377",
@@ -989,13 +1186,13 @@
    "source_id": "xhqcankao",
    "source_name": "风向旗参考快讯",
    "title": "Anthropic CEO：安全将是新的一年首要任务",
-   "summary": "Anthropic CEO达里奥·阿莫代伊周三说，新的一年，公司将把安全作为首要任务。美国AI记者凯尔西·派珀周三在X上提到了安全问题。她表示，按照目前AI公司的安全防护水平，开发更强大的AI几乎不会带来任何地缘政治优势。阿莫代伊回复称，Anthropic将在新的一年把安全置于首要位置。过去几个月，该公司已经将部分最优秀的技术人才调配到安全工作岗位上，并且已经取得了很大进展。Anthropic计划在1月进一步加大对安全工作的优先投入。阿莫代伊表示，他仍然认为，民主国家必须在AI发展上保持领先。 —— 凤凰网科技",
+   "summary": "Anthropic CEO达里奥·阿莫代伊周三说，新的一年，公司将把安全作为首要任务。美国AI记者凯尔西·派珀周三在X上提到了安全问题。他表示，按照目前AI公司的安全防护水平，开发更强大的AI几乎不会带来任何地缘政治优势。阿莫代伊回复称，Anthropic将在新的一年把安全置于首要位置。过去几个月，该公司已经将部分最优秀的技术人才调配到安全工作岗位上，并且已经取得了很大进展。Anthropic计划在1月进一步加大对安全工作的优先投入。阿莫代伊表示，他仍然认为，民主国家必须在AI发展上保持领先。 —— 凤凰网科技",
    "published_at": "2026-12-31T21:40:19+08:00",
    "lang": "zh",
    "translated": false,
    "image": null,
    "display_title": "Anthropic CEO：安全将是新的一年首要任务",
-   "display_summary": "Anthropic CEO达里奥·阿莫代伊周三说，新的一年，公司将把安全作为首要任务。美国AI记者凯尔西·派珀周三在X上提到了安全问题。她表示，按照目前AI公司的安全防护水平，开发更强大的AI几乎不会带来任何地缘政治优势。阿莫代伊回复称，Anthropic将在新的一年把安全置于首要位置。过去几个月，该公司已经将部分最优秀的技术人才调配到安全工作岗位上，并且已经取得了很大进展。Anthropic计划在1月进一步加大对安全工作的优先投入。阿莫代伊表示，他仍然认为，民主国家必须在AI发展上保持领先。 —— 凤凰网科技",
+   "display_summary": "Anthropic CEO达里奥·阿莫代伊周三说，新的一年，公司将把安全作为首要任务。美国AI记者凯尔西·派珀周三在X上提到了安全问题。他表示，按照目前AI公司的安全防护水平，开发更强大的AI几乎不会带来任何地缘政治优势。阿莫代伊回复称，Anthropic将在新的一年把安全置于首要位置。过去几个月，该公司已经将部分最优秀的技术人才调配到安全工作岗位上，并且已经取得了很大进展。Anthropic计划在1月进一步加大对安全工作的优先投入。阿莫代伊表示，他仍然认为，民主国家必须在AI发展上保持领先。 —— 凤凰网科技",
    "translation_title": "",
    "translation_summary": "",
    "original_title": "",
@@ -4250,28 +4447,6 @@
    "word_count": 36
   },
   {
-   "id": "wallstreetcn:https://wallstreetcn.com/articles/3789298",
-   "kind": "news",
-   "channel": "finance",
-   "source_id": "wallstreetcn",
-   "source_name": "华尔街见闻",
-   "title": "布油一度涨3.5%！特朗普被曝考虑再次大规模打击伊朗",
-   "summary": "美伊战事再现升级风险，油价在年末清淡交投中急升。 据媒体12月31日报道，美国和以色列官员透露， 美国总统特朗普正考虑对伊朗发动新一轮大规模军事打击。 特朗普政府官员已开会讨论相关选项，以色列军方处于高度戒备状态，但最终决定尚未作出，行动的时间和规模仍不明确。消息传出后， 布伦特原油在年末清淡交易中一度上涨3.5%，升破每桶87美元 。黄金亦同步上涨。 报道称，以色列方面已收到美方可能发动大规模袭击的通报。特朗普的顾问们对恢复大规模作战是否有用意见不一， 财政部长Scott Bessent担心能源价格，副总统万斯则顾虑政治代价 。另 环球网 此前报道，美国Axios新闻网12月29日援引两名美…",
-   "published_at": "2026-12-31T13:31:15+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://wpimg-wscn.awtmt.com/5d46b986-e798-41eb-b6a2-bf6c931e30fd.png"
-   },
-   "display_title": "布油一度涨3.5%！特朗普被曝考虑再次大规模打击伊朗",
-   "display_summary": "美伊战事再现升级风险，油价在年末清淡交投中急升。 据媒体12月31日报道，美国和以色列官员透露， 美国总统特朗普正考虑对伊朗发动新一轮大规模军事打击。 特朗普政府官员已开会讨论相关选项，以色列军方处于高度戒备状态，但最终决定尚未作出，行动的时间和规模仍不明确。消息传出后， 布伦特原油在年末清淡交易中一度上涨3.5%，升破每桶87美元 。黄金亦同步上涨。 报道称，以色列方面已收到美方可能发动大规模袭击的通报。特朗普的顾问们对恢复大规模作战是否有用意见不一， 财政部长Scott Bessent担心能源价格，副总统万斯则顾虑政治代价 。另 环球网 此前报道，美国Axios新闻网12月29日援引两名美…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 2037
-  },
-  {
    "id": "x-turingou:2138507718025769213",
    "kind": "post",
    "channel": null,
@@ -4642,30 +4817,6 @@
    "word_count": 91
   },
   {
-   "id": "weibo-1778375693:Rytrg6ICD",
-   "kind": "post",
-   "channel": null,
-   "source_id": "weibo-1778375693",
-   "source_name": "肥威",
-   "title": "",
-   "summary": "小米澎程全系可选的新内饰“砂陶米/摩卡棕 双色”，明天上线",
-   "published_at": "2026-12-31T12:26:01+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/weibo/046d16e633817188.webp",
-    "width": 1280,
-    "height": 960
-   },
-   "display_title": "小米澎程全系可选的新内饰“砂陶米/摩卡棕 双色”，明天上线",
-   "display_summary": "小米澎程全系可选的新内饰“砂陶米/摩卡棕 双色”，明天上线",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 28
-  },
-  {
    "id": "wallstreetcn:https://wallstreetcn.com/articles/3789293",
    "kind": "news",
    "channel": "finance",
@@ -4792,30 +4943,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 1059
-  },
-  {
-   "id": "weibo-1778375693:RytlYqKlA",
-   "kind": "post",
-   "channel": null,
-   "source_id": "weibo-1778375693",
-   "source_name": "肥威",
-   "title": "",
-   "summary": "设备只要沾上雷电5这名字，基本就不会有便宜的[流鼻血]",
-   "published_at": "2026-12-31T12:13:00+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/weibo/8e656ce526aae2b7.webp",
-    "width": 1280,
-    "height": 595
-   },
-   "display_title": "设备只要沾上雷电5这名字，基本就不会有便宜的[流鼻血]",
-   "display_summary": "设备只要沾上雷电5这名字，基本就不会有便宜的[流鼻血]",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 27
   },
   {
    "id": "ifanr:https://www.ifanr.com/?p=1705642&utm_source=rss&utm_medium=rss&utm_campaign=",
@@ -5152,30 +5279,6 @@
    "word_count": 21
   },
   {
-   "id": "weibo-1778375693:Rytbg8Huq",
-   "kind": "post",
-   "channel": null,
-   "source_id": "weibo-1778375693",
-   "source_name": "肥威",
-   "title": "",
-   "summary": "又折腾了一下QCNCM865（FastConnect 7800）的LE Audio，理论上这是支持的，但是搞了半天依旧连不上，好像也没看到有成功的案例。据说有些自带这网卡的电脑或许可以？我台式机主板自带这个，但无论是用高通最新驱动还是微星官网的旧驱动，都连不上LE Audio 查看图片",
-   "published_at": "2026-12-31T11:46:36+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/weibo/136344a5a703df03.webp",
-    "width": 42,
-    "height": 42
-   },
-   "display_title": "又折腾了一下QCNCM865（FastConnect 7800）的LE Audio，理论上这是支持的，但是搞了半天依旧连不上，好像也没看到有成功的案例。据说有些自带这网卡的电脑或许可以？我台式机主板自带这个，但无论是用高通最新驱动还是微星官网的旧驱动，都连不上LE Audio 查看图片",
-   "display_summary": "又折腾了一下QCNCM865（FastConnect 7800）的LE Audio，理论上这是支持的，但是搞了半天依旧连不上，好像也没看到有成功的案例。据说有些自带这网卡的电脑或许可以？我台式机主板自带这个，但无论是用高通最新驱动还是微星官网的旧驱动，都连不上LE Audio 查看图片",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 139
-  },
-  {
    "id": "xhqcankao:34060",
    "kind": "post",
    "channel": null,
@@ -5326,30 +5429,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 26
-  },
-  {
-   "id": "weibo-1778375693:Ryt6dqiMS",
-   "kind": "post",
-   "channel": null,
-   "source_id": "weibo-1778375693",
-   "source_name": "肥威",
-   "title": "",
-   "summary": "新版PC微信这个输入框看着也太别扭了…",
-   "published_at": "2026-12-31T11:34:11+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/weibo/08bd523913e1ad10.webp",
-    "width": 888,
-    "height": 305
-   },
-   "display_title": "新版PC微信这个输入框看着也太别扭了…",
-   "display_summary": "新版PC微信这个输入框看着也太别扭了…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 19
   },
   {
    "id": "OneMillion_AI:7056",
@@ -7563,28 +7642,6 @@
    "word_count": 84
   },
   {
-   "id": "x-MaxForAI:2138425887095955686",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-MaxForAI",
-   "source_name": "MaxForAI",
-   "title": "",
-   "summary": "时隔2年，OpenAI高层再次表示未来会自建芯片工厂。 12月30日， @OpenAI 硬件副总裁Richard Ho在接受Semafor采访时，谈到了未来自己建晶圆厂的可能性。 他的原话是：“当然不会排除这种可能。你懂的，把垂直整合做到底，对吧？” 这里他一连用了三个Full，Full Full Full Vertical。 不知道大家还记不记得，2024年初，Sam Altman曾被曝试图筹集…",
-   "published_at": "2026-12-31T08:03:56+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://pbs.twimg.com/media/Ha03AZEbgAAiGm-.jpg"
-   },
-   "display_title": "时隔2年，OpenAI高层再次表示未来会自建芯片工厂。 12月30日， @OpenAI 硬件副总裁Richard Ho在接受Semafor采访时，谈到了未来自己建晶圆厂的可能性。 他的原话是：“当然不会排除这种可能。你懂的，把垂直整合做到底，对吧？” 这里他一连用了三个Full，Full Full Full Vertical。 不知道大家还记不记得，2024年初，Sam Altman曾被曝试图筹集…",
-   "display_summary": "时隔2年，OpenAI高层再次表示未来会自建芯片工厂。 12月30日， @OpenAI 硬件副总裁Richard Ho在接受Semafor采访时，谈到了未来自己建晶圆厂的可能性。 他的原话是：“当然不会排除这种可能。你懂的，把垂直整合做到底，对吧？” 这里他一连用了三个Full，Full Full Full Vertical。 不知道大家还记不记得，2024年初，Sam Altman曾被曝试图筹集…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 401
-  },
-  {
    "id": "wallstreetcn:https://wallstreetcn.com/articles/3789271",
    "kind": "news",
    "channel": "finance",
@@ -7838,28 +7895,6 @@
    "word_count": 4793
   },
   {
-   "id": "x-MaxForAI:2138416101868568972",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-MaxForAI",
-   "source_name": "MaxForAI",
-   "title": "",
-   "summary": "🚨突发：Anthropic也遭遇了黑客攻击！！ 路透社刚刚独家报道，在谷歌Gemini 4代码被盗的同一时期，黑客也试图入侵Anthropic的内部系统，只不过这一次被成功拦截了。 据知情人士透露，目前没有任何迹象表明Anthropic有东西被盗，其源代码、客户及员工数据、模型以及模型权重（Model Weights）均未受到影响。 目前路透社尚无法确认，针对谷歌和Anthropic的两起攻击是否…",
-   "published_at": "2026-12-31T07:25:03+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://pbs.twimg.com/media/Ha0uGm0bIAAE_pR.jpg"
-   },
-   "display_title": "🚨突发：Anthropic也遭遇了黑客攻击！！ 路透社刚刚独家报道，在谷歌Gemini 4代码被盗的同一时期，黑客也试图入侵Anthropic的内部系统，只不过这一次被成功拦截了。 据知情人士透露，目前没有任何迹象表明Anthropic有东西被盗，其源代码、客户及员工数据、模型以及模型权重（Model Weights）均未受到影响。 目前路透社尚无法确认，针对谷歌和Anthropic的两起攻击是否…",
-   "display_summary": "🚨突发：Anthropic也遭遇了黑客攻击！！ 路透社刚刚独家报道，在谷歌Gemini 4代码被盗的同一时期，黑客也试图入侵Anthropic的内部系统，只不过这一次被成功拦截了。 据知情人士透露，目前没有任何迹象表明Anthropic有东西被盗，其源代码、客户及员工数据、模型以及模型权重（Model Weights）均未受到影响。 目前路透社尚无法确认，针对谷歌和Anthropic的两起攻击是否…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 610
-  },
-  {
    "id": "x-jinchenma_ai:2138414099897966926",
    "kind": "post",
    "channel": null,
@@ -7903,26 +7938,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 895
-  },
-  {
-   "id": "x-paulg:2138413354020446672",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-paulg",
-   "source_name": "Paul Graham",
-   "title": "",
-   "summary": "@ActualBenMiller 你大概是这里唯一一个在Twitter上说话比现实生活中还要收敛的人了。（在现实中他把这部电影吹上了天，现在倒好，降级成“值得租来看”了。）",
-   "published_at": "2026-12-31T07:14:08+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": null,
-   "display_title": "@ActualBenMiller 你大概是这里唯一一个在Twitter上说话比现实生活中还要收敛的人了。（在现实中他把这部电影吹上了天，现在倒好，降级成“值得租来看”了。）",
-   "display_summary": "@ActualBenMiller 你大概是这里唯一一个在Twitter上说话比现实生活中还要收敛的人了。（在现实中他把这部电影吹上了天，现在倒好，降级成“值得租来看”了。）",
-   "translation_title": "",
-   "translation_summary": "@ActualBenMiller 你大概是这里唯一一个在Twitter上说话比现实生活中还要收敛的人了。（在现实中他把这部电影吹上了天，现在倒好，降级成“值得租来看”了。）",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 85
   },
   {
    "id": "wallstreetcn:https://wallstreetcn.com/articles/3789267",
@@ -8051,28 +8066,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 719
-  },
-  {
-   "id": "x-paulg:2138408550007459911",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-paulg",
-   "source_name": "Paul Graham",
-   "title": "",
-   "summary": "2015年理查德·格洛西普（Richard Glossip）险些被执行死刑，以至于我甚至为了纪念他向“无冤计划”（Innocence Project）捐了款。11年后的今天，多亏了唐·奈特（Don Knight）的不懈努力，他终于重获自由。",
-   "published_at": "2026-12-31T06:55:02+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://pbs.twimg.com/media/Ha0lwybWYAETr7u.jpg"
-   },
-   "display_title": "2015年理查德·格洛西普（Richard Glossip）险些被执行死刑，以至于我甚至为了纪念他向“无冤计划”（Innocence Project）捐了款。11年后的今天，多亏了唐·奈特（Don Knight）的不懈努力，他终于重获自由。",
-   "display_summary": "2015年理查德·格洛西普（Richard Glossip）险些被执行死刑，以至于我甚至为了纪念他向“无冤计划”（Innocence Project）捐了款。11年后的今天，多亏了唐·奈特（Don Knight）的不懈努力，他终于重获自由。",
-   "translation_title": "",
-   "translation_summary": "2015年理查德·格洛西普（Richard Glossip）险些被执行死刑，以至于我甚至为了纪念他向“无冤计划”（Innocence Project）捐了款。11年后的今天，多亏了唐·奈特（Don Knight）的不懈努力，他终于重获自由。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 117
   },
   {
    "id": "xhqcankao:34052",
@@ -8283,26 +8276,6 @@
    "word_count": 2885
   },
   {
-   "id": "wallstreetcn:https://wallstreetcn.com/articles/3789261",
-   "kind": "news",
-   "channel": "finance",
-   "source_id": "wallstreetcn",
-   "source_name": "华尔街见闻",
-   "title": "意大利四季度网络攻击激增逾十倍，共享IT服务商遇袭波及数十家金融机构",
-   "summary": "随着更复杂的人工智能模型降低了攻击门槛，意大利正面临一场波及银行、能源与电信等关键领域的网络危机。一家核心共享IT服务商遭遇数据泄露，导致约30家金融机构受牵连。 据路透12月30日报道， 意大利政府周三披露，10月1日至12月28日期间，该国共记录1422起确认造成影响的网络事件，较2025年同期的137起激增逾十倍。 意大利数据保护监管机构表示， 自11月初以来已收到超过2500份数据泄露通知，超过2025年全年总和 ，并将当前局势形容为“紧急状态”。 在受波及的金融领域，针对共享IT服务商Xchanging Italy的网络攻击成为焦点。据路透援引知情人士及公司文件称，包括德意志银行意大…",
-   "published_at": "2026-12-31T05:51:54+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "意大利四季度网络攻击激增逾十倍，共享IT服务商遇袭波及数十家金融机构",
-   "display_summary": "随着更复杂的人工智能模型降低了攻击门槛，意大利正面临一场波及银行、能源与电信等关键领域的网络危机。一家核心共享IT服务商遭遇数据泄露，导致约30家金融机构受牵连。 据路透12月30日报道， 意大利政府周三披露，10月1日至12月28日期间，该国共记录1422起确认造成影响的网络事件，较2025年同期的137起激增逾十倍。 意大利数据保护监管机构表示， 自11月初以来已收到超过2500份数据泄露通知，超过2025年全年总和 ，并将当前局势形容为“紧急状态”。 在受波及的金融领域，针对共享IT服务商Xchanging Italy的网络攻击成为焦点。据路透援引知情人士及公司文件称，包括德意志银行意大…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1573
-  },
-  {
    "id": "x-yetone:2138392049514934467",
    "kind": "post",
    "channel": null,
@@ -8365,48 +8338,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 607
-  },
-  {
-   "id": "x-paulg:2138387918548799719",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-paulg",
-   "source_name": "Paul Graham",
-   "title": "",
-   "summary": "RT @bscholl: 突发：总统刚刚签署了《超音速合法化法案》，使其正式生效。 超音速飞行提案在众议院、参议院均获通过，……",
-   "published_at": "2026-12-31T05:33:03+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": null,
-   "display_title": "RT @bscholl: 突发：总统刚刚签署了《超音速合法化法案》，使其正式生效。 超音速飞行提案在众议院、参议院均获通过，……",
-   "display_summary": "RT @bscholl: 突发：总统刚刚签署了《超音速合法化法案》，使其正式生效。 超音速飞行提案在众议院、参议院均获通过，……",
-   "translation_title": "",
-   "translation_summary": "RT @bscholl: 突发：总统刚刚签署了《超音速合法化法案》，使其正式生效。 超音速飞行提案在众议院、参议院均获通过，……",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 61
-  },
-  {
-   "id": "cna-world:https://www.channelnewsasia.com/world/ukraine-russia-pow-swap-new-year-truce-6743751",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "cna-world",
-   "source_name": "CNA International",
-   "title": "基辅与莫斯科交换战俘后，新年停火协议正式生效",
-   "summary": "交换战俘是特朗普政府数月来为结束战争而展开的外交努力中，迄今取得的主要成果。",
-   "published_at": "2026-12-31T05:33:00+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://dam.mediacorp.sg/image/upload/s--BLTuff-a--/fl_relative,g_south_east,l_mediacorp:cna:watermark:2023-11:afp_watermark_14112023,w_0.1/f_auto,q_auto/c_fill,g_auto,h_468,w_830/v1/mediacorp/cna/image/2026/12/30/russia-ukraine-prisoner-swap-dec-30.jpg?itok=DNhPNVwc"
-   },
-   "display_title": "基辅与莫斯科交换战俘后，新年停火协议正式生效",
-   "display_summary": "交换战俘是特朗普政府数月来为结束战争而展开的外交努力中，迄今取得的主要成果。",
-   "translation_title": "基辅与莫斯科交换战俘后，新年停火协议正式生效",
-   "translation_summary": "交换战俘是特朗普政府数月来为结束战争而展开的外交努力中，迄今取得的主要成果。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1785
   },
   {
    "id": "x-lennysan:2138387416952222095",
@@ -8693,26 +8624,6 @@
    "word_count": 346
   },
   {
-   "id": "x-dotey:2138373507276824907",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-dotey",
-   "source_name": "宝玉",
-   "title": "",
-   "summary": "可以 Codex 里面设置一个定时任务，每天分析下Cloudflare 的每日 Estimated cost，这样有啥消费异常能第一时间知道。 参考提示词： /loop 每天上午 9 点，帮我分析 Cloudflare 昨天的用量和预估费用（Estimated Cost），优先通过 API 获取数据，必要时通过浏览器访问控制台。重点关注昨日实际消耗，不要用月度账单或日均费用代替。 用表格展示各项服…",
-   "published_at": "2026-12-31T04:35:47+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "可以 Codex 里面设置一个定时任务，每天分析下Cloudflare 的每日 Estimated cost，这样有啥消费异常能第一时间知道。 参考提示词： /loop 每天上午 9 点，帮我分析 Cloudflare 昨天的用量和预估费用（Estimated Cost），优先通过 API 获取数据，必要时通过浏览器访问控制台。重点关注昨日实际消耗，不要用月度账单或日均费用代替。 用表格展示各项服…",
-   "display_summary": "可以 Codex 里面设置一个定时任务，每天分析下Cloudflare 的每日 Estimated cost，这样有啥消费异常能第一时间知道。 参考提示词： /loop 每天上午 9 点，帮我分析 Cloudflare 昨天的用量和预估费用（Estimated Cost），优先通过 API 获取数据，必要时通过浏览器访问控制台。重点关注昨日实际消耗，不要用月度账单或日均费用代替。 用表格展示各项服…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 348
-  },
-  {
    "id": "x-lifesinger:2138373117743689804",
    "kind": "post",
    "channel": null,
@@ -8775,28 +8686,6 @@
    "word_count": 107
   },
   {
-   "id": "cna-world:https://www.channelnewsasia.com/world/israeli-military-says-it-struck-weapons-shipment-in-lebanon-intended-hezbollah-6743496",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "cna-world",
-   "source_name": "CNA International",
-   "title": "以色列军方称其打击了黎巴嫩境内运往真主党的武器运输",
-   "summary": "此次袭击是对黎巴嫩北部逊尼派穆斯林为主地区的一次罕见打击，该地区北面和东面与叙利亚接壤，边界管控较为松散。",
-   "published_at": "2026-12-31T04:14:50+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://dam.mediacorp.sg/image/upload/s--8vqF31IR--/fl_relative,g_south_east,l_mediacorp:cna:watermark:2024-04:reuters_1,w_0.1/f_auto,q_auto/c_fill,g_auto,h_468,w_830/v1/one-cms/core/2026-12-30T154629Z_1_LYNXMPEMBT100_RTROPTP_3_IRAN-CRISIS-LEBANON.JPG?itok=BudM3-EX"
-   },
-   "display_title": "以色列军方称其打击了黎巴嫩境内运往真主党的武器运输",
-   "display_summary": "此次袭击是对黎巴嫩北部逊尼派穆斯林为主地区的一次罕见打击，该地区北面和东面与叙利亚接壤，边界管控较为松散。",
-   "translation_title": "以色列军方称其打击了黎巴嫩境内运往真主党的武器运输",
-   "translation_summary": "此次袭击是对黎巴嫩北部逊尼派穆斯林为主地区的一次罕见打击，该地区北面和东面与叙利亚接壤，边界管控较为松散。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 532
-  },
-  {
    "id": "bbc-world:https://www.bbc.co.uk/news/videos/c83vv9ry3v1ro#2",
    "kind": "news",
    "channel": "current",
@@ -8817,28 +8706,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 195
-  },
-  {
-   "id": "cna-world:https://www.channelnewsasia.com/world/us-new-round-russia-ukraine-peace-talks-january-6743546",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "cna-world",
-   "source_name": "CNA International",
-   "title": "克里姆林宫表示，美国正筹划在1月举行新一轮俄乌和谈",
-   "summary": "",
-   "published_at": "2026-12-31T03:51:00+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://dam.mediacorp.sg/image/upload/s--aCpFKcrM--/fl_relative,g_south_east,l_mediacorp:cna:watermark:2024-04:reuters_1,w_0.1/f_auto,q_auto/c_fill,g_auto,h_468,w_830/v1/one-cms/core/2026-11-11T114545Z_1_LYNXNPEMAA0YI_RTROPTP_3_UKRAINE-CRISIS-TALKS.JPG?itok=okzyblA7"
-   },
-   "display_title": "克里姆林宫表示，美国正筹划在1月举行新一轮俄乌和谈",
-   "display_summary": "",
-   "translation_title": "克里姆林宫表示，美国正筹划在1月举行新一轮俄乌和谈",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 806
   },
   {
    "id": "x-poteto:2138356254074347761",
@@ -19896,28 +19763,6 @@
    "word_count": 222
   },
   {
-   "id": "x-starzq:2137730164830487034",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-starzq",
-   "source_name": "starzq",
-   "title": "",
-   "summary": "巴菲特和芒格公开说过的话，有人整理成了一个能搜索的网站：1,090 份资料，最早到 1951 年 股东信、股东大会、访谈、演讲都收了。巴菲特这个月走了，但他对一件事几十年里怎么说，现在点一下主题就能看到 我自己的一个用法是，让巴菲特和芒格来对我持有的标的挑刺，把这段Prompt发给你的Agent👇 「我持有【XX股票】，买入理由是：【写 3 句】 请用巴菲特和芒格的原话反驳我： 1. 只用他们公开…",
-   "published_at": "2026-12-29T09:59:23+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://pbs.twimg.com/media/Haq-QSaaUAAyR3S.jpg"
-   },
-   "display_title": "巴菲特和芒格公开说过的话，有人整理成了一个能搜索的网站：1,090 份资料，最早到 1951 年 股东信、股东大会、访谈、演讲都收了。巴菲特这个月走了，但他对一件事几十年里怎么说，现在点一下主题就能看到 我自己的一个用法是，让巴菲特和芒格来对我持有的标的挑刺，把这段Prompt发给你的Agent👇 「我持有【XX股票】，买入理由是：【写 3 句】 请用巴菲特和芒格的原话反驳我： 1. 只用他们公开…",
-   "display_summary": "巴菲特和芒格公开说过的话，有人整理成了一个能搜索的网站：1,090 份资料，最早到 1951 年 股东信、股东大会、访谈、演讲都收了。巴菲特这个月走了，但他对一件事几十年里怎么说，现在点一下主题就能看到 我自己的一个用法是，让巴菲特和芒格来对我持有的标的挑刺，把这段Prompt发给你的Agent👇 「我持有【XX股票】，买入理由是：【写 3 句】 请用巴菲特和芒格的原话反驳我： 1. 只用他们公开…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 373
-  },
-  {
    "id": "tnews365:35917",
    "kind": "post",
    "channel": null,
@@ -30603,26 +30448,6 @@
    "word_count": 80
   },
   {
-   "id": "x-charliebilello:2136228128066273440",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-charliebilello",
-   "source_name": "Charlie Bilello",
-   "title": "",
-   "summary": "RT @charliebilello: 过去 5 周内 $VIX 下跌 59%，创下史上最大规模的波动率暴跌记录。 历史先例…",
-   "published_at": "2026-12-25T06:30:49+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": null,
-   "display_title": "RT @charliebilello: 过去 5 周内 $VIX 下跌 59%，创下史上最大规模的波动率暴跌记录。 历史先例…",
-   "display_summary": "RT @charliebilello: 过去 5 周内 $VIX 下跌 59%，创下史上最大规模的波动率暴跌记录。 历史先例…",
-   "translation_title": "",
-   "translation_summary": "RT @charliebilello: 过去 5 周内 $VIX 下跌 59%，创下史上最大规模的波动率暴跌记录。 历史先例…",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 55
-  },
-  {
    "id": "youtube-UChIs72whgZI9w6d6FhwGGHA:U6nmgTvAfgg",
    "kind": "post",
    "channel": null,
@@ -33601,28 +33426,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 256
-  },
-  {
-   "id": "blog-latent-space:urn:latent-space:post:post_ce6a9ef5-b132-4827-81b2-0a6c89ad89ea",
-   "kind": "post",
-   "channel": null,
-   "source_id": "blog-latent-space",
-   "source_name": "Latent Space",
-   "title": "OpenAI 针对 Persistent Mode、Skydive 与 Dots 的最佳实践",
-   "summary": "我们与 OpenAI 开发者体验主管 Vaibhav “VB” Srivastav 聊了聊智能体编程中的 3 种全新交互模式。",
-   "published_at": "2026-12-23T23:00:00+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://beehiiv-images-production.s3.amazonaws.com/uploads/asset/file/c82ab807-9f3b-4fc2-b768-ea09a82c36b3/openai-interactions-feature2.png?t=1798026180"
-   },
-   "display_title": "OpenAI 针对 Persistent Mode、Skydive 与 Dots 的最佳实践",
-   "display_summary": "我们与 OpenAI 开发者体验主管 Vaibhav “VB” Srivastav 聊了聊智能体编程中的 3 种全新交互模式。",
-   "translation_title": "OpenAI 针对 Persistent Mode、Skydive 与 Dots 的最佳实践",
-   "translation_summary": "我们与 OpenAI 开发者体验主管 Vaibhav “VB” Srivastav 聊了聊智能体编程中的 3 种全新交互模式。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 95
   },
   {
    "id": "zaihuapd:45962",
