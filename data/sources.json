@@ -14667,7 +14667,7 @@
         {
           "category": "国际",
           "day": "2026-12-02",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-02 10:00",
           "id": "4706070de3f4445b9a63",
           "image": "",
@@ -33578,17 +33578,33 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 115,
+      "seven_day_count": 95,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 20,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
     {
       "id": "tnews365",
-      "last_update": "2026-12-31T19:50:03+08:00",
+      "last_update": "2027-01-01T00:01:37+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2027-01-01",
+          "hot": false,
+          "hour": "2027-01-01 00:00",
+          "id": "cc108fb22552a472aa6c",
+          "image": "",
+          "link": "https://t.me/tnews365/35927",
+          "source": "tnews365",
+          "source_name": "竹新社",
+          "summary": "感谢各位的陪伴支持，未来一年还望多多关照！",
+          "text": "感谢各位的陪伴支持，未来一年还望多多关照！",
+          "time": "2027-01-01T00:01:37+08:00",
+          "title": "竹新社祝各位朋友新年快乐🎉",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-31",
@@ -37543,10 +37559,10 @@
         }
       ],
       "name": "竹新社",
-      "seven_day_count": 22,
+      "seven_day_count": 23,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 3,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/tnews365"
     },
@@ -50756,10 +50772,10 @@
         }
       ],
       "name": "每日消费电子观察",
-      "seven_day_count": 43,
+      "seven_day_count": 34,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 8,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/CE_Observe"
     },
@@ -51365,7 +51381,7 @@
           "hot": false,
           "hour": "2026-12-17 23:00",
           "id": "fce933b5935fee9df60f",
-          "image": "media/TimeHorizonX/2071_1.webp",
+          "image": "",
           "link": "https://t.me/TimeHorizonX/2071",
           "source": "TimeHorizonX",
           "source_name": "Time经济观察",
@@ -54273,10 +54289,10 @@
         }
       ],
       "name": "Time经济观察",
-      "seven_day_count": 19,
+      "seven_day_count": 15,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/TimeHorizonX"
     },
@@ -59377,14 +59393,30 @@
       "seven_day_count": 24,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 6,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/shuangyunews_rss"
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-31T21:00:00+08:00",
+      "last_update": "2027-01-01T00:00:00+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2027-01-01",
+          "hot": false,
+          "hour": "2027-01-01 00:00",
+          "id": "0dadf66724d0ca3d2406",
+          "image": "media/zaihuapd/46136_1.jpg",
+          "link": "https://t.me/zaihuapd/46136",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "🌸 科技圈· 茶馆 · 投稿",
+          "text": "🌸 科技圈· 茶馆 · 投稿",
+          "time": "2027-01-01T00:00:00+08:00",
+          "title": "愿大家新的一年，眼里有光，心里有梦，身边有爱",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-31",
@@ -69036,7 +69068,7 @@
         {
           "category": "国际",
           "day": "2026-12-02",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-02 14:00",
           "id": "bf2e2fd06787f8b48871",
           "image": "",
@@ -69228,7 +69260,7 @@
         {
           "category": "国际",
           "day": "2026-12-01",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-01 23:00",
           "id": "caaaacc5c02c5526d0c1",
           "image": "",
@@ -86891,17 +86923,33 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 143,
+      "seven_day_count": 122,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 21,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
     {
       "id": "NewlearnerChannel",
-      "last_update": "2026-12-31T18:02:01+08:00",
+      "last_update": "2027-01-01T00:01:21+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2027-01-01",
+          "hot": false,
+          "hour": "2027-01-01 00:00",
+          "id": "2d6da5b4cc18d19f124d",
+          "image": "media/NewlearnerChannel/16278_1.jpg",
+          "link": "https://t.me/NewlearnerChannel/16278",
+          "source": "NewlearnerChannel",
+          "source_name": "Newlearnerの自留地",
+          "summary": "┏━━┓┏━━┓┏━━┓┏━━┓\n┗━┓┃┃┏┓┃┗━┓┃┗━┓┃\n┏━┛┃┃┃┃┃┏━┛┃ ┃┃\n2026, 感谢陪伴 ! Happy New Year !\n┃┏━┛┃┃┃┃┃┏━┛ ┃┃\n┃┗━┓┃┗┛┃┃┗━┓ ┃┃\n┗━━┛┗━━┛┗━━┛ ┗┛\n\n频道：@NewlearnerChannel",
+          "text": "┏━━┓┏━━┓┏━━┓┏━━┓\n┗━┓┃┃┏┓┃┗━┓┃┗━┓┃\n┏━┛┃┃┃┃┃┏━┛┃ ┃┃\n2026, 感谢陪伴 ! Happy New Year !\n┃┏━┛┃┃┃┃┃┏━┛ ┃┃\n┃┗━┓┃┗┛┃┃┗━┓ ┃┃\n┗━━┛┗━━┛┗━━┛ ┗┛\n\n频道：@NewlearnerChannel",
+          "time": "2027-01-01T00:01:21+08:00",
+          "title": "years",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-31",
@@ -90539,7 +90587,7 @@
       "seven_day_count": 11,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/NewlearnerChannel"
     },
@@ -93797,10 +93845,10 @@
         }
       ],
       "name": "严选君综合福利社",
-      "seven_day_count": 26,
+      "seven_day_count": 22,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 4,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/yxzbp"
     },
@@ -98598,7 +98646,7 @@
           "hot": false,
           "hour": "2026-12-17 23:00",
           "id": "2f1f86328ed111a5b157",
-          "image": "media/OneMillion_AI/6719_1.webp",
+          "image": "",
           "link": "https://t.me/OneMillion_AI/6719",
           "source": "OneMillion_AI",
           "source_name": "动察Beating AI News",
@@ -98614,7 +98662,7 @@
           "hot": false,
           "hour": "2026-12-17 23:00",
           "id": "743966dadb8b89270078",
-          "image": "media/OneMillion_AI/6717_1.webp",
+          "image": "",
           "link": "https://t.me/OneMillion_AI/6717",
           "source": "OneMillion_AI",
           "source_name": "动察Beating AI News",
@@ -98630,7 +98678,7 @@
           "hot": false,
           "hour": "2026-12-17 23:00",
           "id": "fed2729668b6a45611cf",
-          "image": "media/OneMillion_AI/6716_1.webp",
+          "image": "",
           "link": "https://t.me/OneMillion_AI/6716",
           "source": "OneMillion_AI",
           "source_name": "动察Beating AI News",
@@ -98646,7 +98694,7 @@
           "hot": false,
           "hour": "2026-12-17 23:00",
           "id": "a40165f3414dcf212984",
-          "image": "media/OneMillion_AI/6715_1.webp",
+          "image": "",
           "link": "https://t.me/OneMillion_AI/6715",
           "source": "OneMillion_AI",
           "source_name": "动察Beating AI News",
@@ -103987,7 +104035,7 @@
         {
           "category": "国际",
           "day": "2026-12-02",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-02 15:00",
           "id": "b9ac6c29882ae24f5706",
           "image": "",
@@ -104003,7 +104051,7 @@
         {
           "category": "财经",
           "day": "2026-12-02",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-02 15:00",
           "id": "476615441798b3372234",
           "image": "",
@@ -104243,7 +104291,7 @@
         {
           "category": "科技",
           "day": "2026-12-01",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-01 23:00",
           "id": "8fcd501712305332544c",
           "image": "",
@@ -116226,17 +116274,33 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 134,
+      "seven_day_count": 110,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 21,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
     {
       "id": "reorx_share",
-      "last_update": "2026-12-31T13:24:16+08:00",
+      "last_update": "2026-12-31T23:25:54+08:00",
       "messages": [
+        {
+          "category": "数码",
+          "day": "2026-12-31",
+          "hot": false,
+          "hour": "2026-12-31 23:00",
+          "id": "4755b84fa213b374449b",
+          "image": "media/reorx_share/7377_1.jpg",
+          "link": "https://t.me/reorx_share/7377",
+          "source": "reorx_share",
+          "source_name": "Reorx’s Forge",
+          "summary": "这篇讲 Vibench 如何设计全平台架构，以及为什么 PWA 而非 Electron 是最优解。\n\n🔗 原文链接",
+          "text": "这篇讲 Vibench 如何设计全平台架构，以及为什么 PWA 而非 Electron 是最优解。\n\n🔗 原文链接",
+          "time": "2026-12-31T23:25:54+08:00",
+          "title": "在一台 Mac 上安装 Vibench，就能在你所有设备上获得云服务般随时随地的使用体验",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-31",
@@ -119743,10 +119807,10 @@
         }
       ],
       "name": "Reorx’s Forge",
-      "seven_day_count": 22,
+      "seven_day_count": 20,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 3,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/reorx_share"
     },
