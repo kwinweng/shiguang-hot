@@ -5014,8 +5014,40 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-31T09:05:04+08:00",
+      "last_update": "2026-12-31T10:04:45+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-31",
+          "hot": false,
+          "hour": "2026-12-31 10:00",
+          "id": "169de83c881ff4d04b64",
+          "image": "",
+          "link": "https://t.me/xhqcankao/34057",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "马来西亚航空公司宣布，从明年1月1日起落实新规定，每位乘客最多可携带两个充电宝上机，且每个容量不得超过100Wh，以及只能作为随身行李携带，严禁托运。马航星期三在脸书发声明说，2027年1月1日起，马航将实施修订后的充电宝携带、存放及使用规定，以保障乘客及机组人员的安全。\n\n根据最新规定，明年起每名乘客最多只能携带两个充电宝登机，若超出数量限制，须在登机前自行妥善处理。乘坐经济舱的乘客，须把充电宝作为随身行李放置在乘客前方座位下方；商务舱乘客则须把充电宝放在指定的座椅储物格内。乘客在整个飞行过程中严禁使用充电宝为个人电子设备充电。\n\n—— 联合早报",
+          "text": "马来西亚航空公司宣布，从明年1月1日起落实新规定，每位乘客最多可携带两个充电宝上机，且每个容量不得超过100Wh，以及只能作为随身行李携带，严禁托运。马航星期三在脸书发声明说，2027年1月1日起，马航将实施修订后的充电宝携带、存放及使用规定，以保障乘客及机组人员的安全。\n\n根据最新规定，明年起每名乘客最多只能携带两个充电宝登机，若超出数量限制，须在登机前自行妥善处理。乘坐经济舱的乘客，须把充电宝作为随身行李放置在乘客前方座位下方；商务舱乘客则须把充电宝放在指定的座椅储物格内。乘客在整个飞行过程中严禁使用充电宝为个人电子设备充电。\n\n—— 联合早报",
+          "time": "2026-12-31T10:04:45+08:00",
+          "title": "马航明年1月1日起收紧限制 充电宝超过100瓦时一律禁带上机",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-31",
+          "hot": false,
+          "hour": "2026-12-31 09:00",
+          "id": "fded7d30cd4de2bce79f",
+          "image": "",
+          "link": "https://t.me/xhqcankao/34056",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "一名 Windows 11 Pro 用户指控微软技术支持人员在远程协助中使用了名为 Massgrave 的开源激活脚本（MAS）。该用户在 BIOS 更新后无法激活正版系统，于是请求微软支持，技术人员通过 PowerShell 执行了包含 Massgrave 脚本链接的命令完成了激活。\n\nReddit用户u/Chrysis_Manspider于12月28日公开此事并向微软投诉。此前在2023年和 2025年，也曾有开发者及用户反映微软技术支持使用过相同的激活方法。微软曾在2023年回应称此类技术违背公司政策，并表示正在调查，目前尚未就最新投诉发布声明。\n\n—— Windows Latest",
+          "text": "一名 Windows 11 Pro 用户指控微软技术支持人员在远程协助中使用了名为 Massgrave 的开源激活脚本（MAS）。该用户在 BIOS 更新后无法激活正版系统，于是请求微软支持，技术人员通过 PowerShell 执行了包含 Massgrave 脚本链接的命令完成了激活。\n\nReddit用户u/Chrysis_Manspider于12月28日公开此事并向微软投诉。此前在2023年和 2025年，也曾有开发者及用户反映微软技术支持使用过相同的激活方法。微软曾在2023年回应称此类技术违背公司政策，并表示正在调查，目前尚未就最新投诉发布声明。\n\n—— Windows Latest",
+          "time": "2026-12-31T09:29:11+08:00",
+          "title": "微软技术支持被指使用盗版脚本激活系统",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-31",
@@ -5035,7 +5067,7 @@
         {
           "category": "科技",
           "day": "2026-12-31",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-31 08:00",
           "id": "a46369d9eb985928f3ea",
           "image": "",
@@ -5067,7 +5099,7 @@
         {
           "category": "科技",
           "day": "2026-12-31",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-31 06:00",
           "id": "4f514ac85b67938e8309",
           "image": "",
@@ -14187,7 +14219,7 @@
         {
           "category": "科技",
           "day": "2026-12-02",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-02 18:00",
           "id": "70b69ba15cacbe3b24b5",
           "image": "",
@@ -14267,7 +14299,7 @@
         {
           "category": "财经",
           "day": "2026-12-02",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-02 15:00",
           "id": "5688c6d43cb0669ae7b1",
           "image": "",
@@ -14411,7 +14443,7 @@
         {
           "category": "国际",
           "day": "2026-12-02",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-02 10:00",
           "id": "4706070de3f4445b9a63",
           "image": "",
@@ -14571,7 +14603,7 @@
         {
           "category": "财经",
           "day": "2026-12-01",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-01 22:00",
           "id": "4c31dc10a9c850635a81",
           "image": "",
@@ -14987,7 +15019,7 @@
         {
           "category": "科技",
           "day": "2026-12-01",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-01 10:00",
           "id": "7e03a6196c506d36c208",
           "image": "",
@@ -15003,7 +15035,7 @@
         {
           "category": "科技",
           "day": "2026-12-01",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-01 09:00",
           "id": "4874190d774a8a2540fb",
           "image": "",
@@ -33322,10 +33354,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 99,
+      "seven_day_count": 101,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 4,
+      "today_count": 6,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -37248,8 +37280,56 @@
     },
     {
       "id": "CE_Observe",
-      "last_update": "2026-12-31T01:02:39+08:00",
+      "last_update": "2026-12-31T09:26:04+08:00",
       "messages": [
+        {
+          "category": "数码",
+          "day": "2026-12-31",
+          "hot": false,
+          "hour": "2026-12-31 09:00",
+          "id": "b53b03e6ed3dda77008a",
+          "image": "media/CE_Observe/45119_1.jpg",
+          "link": "https://t.me/CE_Observe/45119",
+          "source": "CE_Observe",
+          "source_name": "每日消费电子观察",
+          "summary": "传电源键旁新增拍照键，触摸+按压双操作 这颗新型按键首次实现了触摸与按压的双重操作模式。用户只需在按键上轻轻左右滑动，即可实现流畅的变焦功能。类似 AirPods Pro 上调节音量的滑动手势。 该按键还模仿专业相机的两段式快门设计：用户可轻按进行对焦；用力按下触发快门，完成拍摄。 itbear.com.cn/~ 9to5mac.com/~ 做了一个违背祖宗的决定",
+          "text": "传电源键旁新增拍照键，触摸+按压双操作 这颗新型按键首次实现了触摸与按压的双重操作模式。用户只需在按键上轻轻左右滑动，即可实现流畅的变焦功能。类似 AirPods Pro 上调节音量的滑动手势。 该按键还模仿专业相机的两段式快门设计：用户可轻按进行对焦；用力按下触发快门，完成拍摄。 itbear.com.cn/~ 9to5mac.com/~ 做了一个违背祖宗的决定",
+          "time": "2026-12-31T09:26:04+08:00",
+          "title": "iPhone 16 迎新变革",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-31",
+          "hot": false,
+          "hour": "2026-12-31 09:00",
+          "id": "91d1116f7c2465fd1dc7",
+          "image": "",
+          "link": "https://t.me/CE_Observe/45118",
+          "source": "CE_Observe",
+          "source_name": "每日消费电子观察",
+          "summary": "😄😄这还用说？",
+          "text": "😄😄这还用说？",
+          "time": "2026-12-31T09:25:34+08:00",
+          "title": "隔 12 天就“变笨”了：OpenAI GPT-6.3 Astra AI 被曝暗中“降智”",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-31",
+          "hot": false,
+          "hour": "2026-12-31 09:00",
+          "id": "41b79b159f57076f4a20",
+          "image": "",
+          "link": "https://t.me/CE_Observe/45117",
+          "source": "CE_Observe",
+          "source_name": "每日消费电子观察",
+          "summary": "马斯克否认遭Anthropic切断模型访问权限，称争端已解决\n\n打起来打起来",
+          "text": "马斯克否认遭Anthropic切断模型访问权限，称争端已解决\n\n打起来打起来",
+          "time": "2026-12-31T09:22:32+08:00",
+          "title": "Grok“蒸馏”Claude引争议，马斯克炮轰《纽约时报》",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2026-12-31",
@@ -41621,7 +41701,7 @@
         {
           "category": "国际",
           "day": "2026-12-01",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-01 12:00",
           "id": "da1888ae2286834f9beb",
           "image": "",
@@ -50340,10 +50420,10 @@
         }
       ],
       "name": "每日消费电子观察",
-      "seven_day_count": 36,
+      "seven_day_count": 39,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 4,
       "type": "telegram",
       "url": "https://t.me/CE_Observe"
     },
@@ -58855,8 +58935,40 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2026-12-31T08:47:50+08:00",
+      "last_update": "2026-12-31T09:54:29+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2026-12-31",
+          "hot": false,
+          "hour": "2026-12-31 09:00",
+          "id": "aec565194ca370a1d1cd",
+          "image": "",
+          "link": "https://t.me/zaihuapd/46117",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "亚马逊、Anthropic、苹果、Cloudflare、谷歌、微软、OpenAI 和 Oracle 联合发表后量子密码学声明： 我们强烈支持美国政府发布的指导意见，敦促各组织机构采用美国国家标准与技术研究院(NIST)后量子密码学(PQC)标准中的算法，并尽快加快迁移进程。我们正努力支持各组织机构和政府在互联网上实施这一变革。 Anthropic 美国国家安全局 12 月 1 日发布网络安全公告，建议国家安全系统运营方立即加速向后量子密码（PQC）迁移，首步是清点密码资产、将 TLS 升级至 1.3…",
+          "text": "亚马逊、Anthropic、苹果、Cloudflare、谷歌、微软、OpenAI 和 Oracle 联合发表后量子密码学声明： 我们强烈支持美国政府发布的指导意见，敦促各组织机构采用美国国家标准与技术研究院(NIST)后量子密码学(PQC)标准中的算法，并尽快加快迁移进程。我们正努力支持各组织机构和政府在互联网上实施这一变革。 Anthropic 美国国家安全局 12 月 1 日发布网络安全公告，建议国家安全系统运营方立即加速向后量子密码（PQC）迁移，首步是清点密码资产、将 TLS 升级至 1.3…",
+          "time": "2026-12-31T09:54:29+08:00",
+          "title": "亚马逊、Anthropic、苹果、Cloudflare、谷歌、微软、OpenAI 和 Oracle 联合发表后量子密码学声明： 我们强烈支持美国政府发布的指导意见，敦促各组…",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2026-12-31",
+          "hot": false,
+          "hour": "2026-12-31 09:00",
+          "id": "641dfa26a7395716f867",
+          "image": "",
+          "link": "https://t.me/zaihuapd/46116",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "🌸 科技圈· 茶馆 · 投稿",
+          "text": "🌸 科技圈· 茶馆 · 投稿",
+          "time": "2026-12-31T09:11:22+08:00",
+          "title": "💬 微信似乎通过应用热更新，支持云备份聊天记录了 via 群友 🥶 大家都灰度到了吗",
+          "type": "telegram"
+        },
         {
           "category": "数码",
           "day": "2026-12-31",
@@ -63359,7 +63471,7 @@
           "hot": false,
           "hour": "2026-12-17 10:00",
           "id": "b17bee3e4628cc1de6d1",
-          "image": "media/zaihuapd/45824_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45824",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -63375,7 +63487,7 @@
           "hot": true,
           "hour": "2026-12-17 09:00",
           "id": "e326b808e0e99704d7da",
-          "image": "media/zaihuapd/45823_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45823",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -63391,7 +63503,7 @@
           "hot": true,
           "hour": "2026-12-17 09:00",
           "id": "8cd156c6cb4dda64ac7b",
-          "image": "media/zaihuapd/45822_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45822",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -68204,7 +68316,7 @@
         {
           "category": "国际",
           "day": "2026-12-02",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-02 14:00",
           "id": "bf2e2fd06787f8b48871",
           "image": "",
@@ -68396,7 +68508,7 @@
         {
           "category": "国际",
           "day": "2026-12-01",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-01 23:00",
           "id": "caaaacc5c02c5526d0c1",
           "image": "",
@@ -68764,7 +68876,7 @@
         {
           "category": "科技",
           "day": "2026-12-01",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-01 10:00",
           "id": "fe522879cf23edf2ef1b",
           "image": "",
@@ -68780,7 +68892,7 @@
         {
           "category": "科技",
           "day": "2026-12-01",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-01 09:00",
           "id": "a315a38001d49397da1b",
           "image": "",
@@ -86059,10 +86171,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 124,
+      "seven_day_count": 126,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 4,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -87241,7 +87353,7 @@
         {
           "category": "科技",
           "day": "2026-12-01",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-01 09:00",
           "id": "a7af2207985165dd2d9e",
           "image": "",
@@ -102755,7 +102867,7 @@
         {
           "category": "财经",
           "day": "2026-12-02",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-02 15:00",
           "id": "643722a671269de8de94",
           "image": "",
@@ -102771,7 +102883,7 @@
         {
           "category": "国际",
           "day": "2026-12-02",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-02 15:00",
           "id": "b9ac6c29882ae24f5706",
           "image": "",
@@ -102787,7 +102899,7 @@
         {
           "category": "财经",
           "day": "2026-12-02",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-02 15:00",
           "id": "476615441798b3372234",
           "image": "",
@@ -102851,7 +102963,7 @@
         {
           "category": "国际",
           "day": "2026-12-02",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-02 14:00",
           "id": "1083b69213b8415befe0",
           "image": "",
@@ -103315,7 +103427,7 @@
         {
           "category": "科技",
           "day": "2026-12-01",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-01 13:00",
           "id": "400177c9da3cf09226b6",
           "image": "",
@@ -103347,7 +103459,7 @@
         {
           "category": "科技",
           "day": "2026-12-01",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-01 12:00",
           "id": "7b04ba88b3ebb87b2eba",
           "image": "",
@@ -115019,8 +115131,24 @@
     },
     {
       "id": "reorx_share",
-      "last_update": "2026-12-30T23:18:10+08:00",
+      "last_update": "2026-12-31T09:32:06+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-31",
+          "hot": false,
+          "hour": "2026-12-31 09:00",
+          "id": "5630f6103ef9d9bf3c4c",
+          "image": "media/reorx_share/7374_1.jpg",
+          "link": "https://t.me/reorx_share/7374",
+          "source": "reorx_share",
+          "source_name": "Reorx’s Forge",
+          "summary": "3333 订阅者留念 😎",
+          "text": "3333 订阅者留念 😎",
+          "time": "2026-12-31T09:32:06+08:00",
+          "title": "3333 订阅者留念 😎",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-30",
@@ -115779,7 +115907,7 @@
           "hot": false,
           "hour": "2026-12-17 09:00",
           "id": "9b3c78fd8173e014195d",
-          "image": "media/reorx_share/7320_1.webp",
+          "image": "",
           "link": "https://t.me/reorx_share/7320",
           "source": "reorx_share",
           "source_name": "Reorx’s Forge",
@@ -118479,10 +118607,10 @@
         }
       ],
       "name": "Reorx’s Forge",
-      "seven_day_count": 19,
+      "seven_day_count": 20,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/reorx_share"
     },
