@@ -4,6 +4,22 @@
       "hour": "2027-01-01 00:00",
       "messages": [
         {
+          "category": "数码",
+          "day": "2027-01-01",
+          "hot": false,
+          "hour": "2027-01-01 00:00",
+          "id": "8adfae3f28cdb0766a21",
+          "image": "",
+          "link": "https://t.me/reorx_share/7378",
+          "source": "reorx_share",
+          "source_name": "Reorx’s Forge",
+          "summary": "新年快乐！",
+          "text": "新年快乐！",
+          "time": "2027-01-01T00:22:01+08:00",
+          "title": "2026 年收藏的最后一首歌，没想到 Mac Miller 和 Empire Of The Sun 有过一个梦幻联动，他们的气质倒真的很契合",
+          "type": "telegram"
+        },
+        {
           "category": "其他",
           "day": "2027-01-01",
           "hot": false,
@@ -20322,7 +20338,7 @@
           "hot": false,
           "hour": "2026-12-18 00:00",
           "id": "054b6fc2a124fb1b3ccb",
-          "image": "media/TimeHorizonX/2072_1.webp",
+          "image": "",
           "link": "https://t.me/TimeHorizonX/2072",
           "source": "TimeHorizonX",
           "source_name": "Time经济观察",
@@ -45373,7 +45389,7 @@
         {
           "category": "科技",
           "day": "2026-12-02",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-02 12:00",
           "id": "544634a47dcb5a389df7",
           "image": "",
@@ -45900,7 +45916,7 @@
         {
           "category": "科技",
           "day": "2026-12-02",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-02 09:00",
           "id": "d10aa5f0e50cd8f2aa21",
           "image": "",
@@ -123251,6 +123267,22 @@
   ],
   "messages": [
     {
+      "category": "数码",
+      "day": "2027-01-01",
+      "hot": false,
+      "hour": "2027-01-01 00:00",
+      "id": "8adfae3f28cdb0766a21",
+      "image": "",
+      "link": "https://t.me/reorx_share/7378",
+      "source": "reorx_share",
+      "source_name": "Reorx’s Forge",
+      "summary": "新年快乐！",
+      "text": "新年快乐！",
+      "time": "2027-01-01T00:22:01+08:00",
+      "title": "2026 年收藏的最后一首歌，没想到 Mac Miller 和 Empire Of The Sun 有过一个梦幻联动，他们的气质倒真的很契合",
+      "type": "telegram"
+    },
+    {
       "category": "其他",
       "day": "2027-01-01",
       "hot": false,
@@ -142264,7 +142296,7 @@
       "hot": false,
       "hour": "2026-12-18 00:00",
       "id": "054b6fc2a124fb1b3ccb",
-      "image": "media/TimeHorizonX/2072_1.webp",
+      "image": "",
       "link": "https://t.me/TimeHorizonX/2072",
       "source": "TimeHorizonX",
       "source_name": "Time经济观察",
@@ -165845,7 +165877,7 @@
     {
       "category": "科技",
       "day": "2026-12-02",
-      "hot": true,
+      "hot": false,
       "hour": "2026-12-02 12:00",
       "id": "544634a47dcb5a389df7",
       "image": "",
@@ -166357,7 +166389,7 @@
     {
       "category": "科技",
       "day": "2026-12-02",
-      "hot": false,
+      "hot": true,
       "hour": "2026-12-02 09:00",
       "id": "d10aa5f0e50cd8f2aa21",
       "image": "",
@@ -238180,5 +238212,5 @@
     }
   ],
   "sample": false,
-  "updated": "2027-01-01T00:05:33.262368+08:00"
+  "updated": "2027-01-01T01:05:33.313043+08:00"
 }

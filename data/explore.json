@@ -1,6 +1,76 @@
 {
   "messages": [
     {
+      "category": "软件与 App",
+      "day": "2026-12-31",
+      "id": "trial-0937e85edda2c666ff08",
+      "image": "",
+      "link": "https://t.me/sspai/15104",
+      "section": "play",
+      "source": "sspai",
+      "source_name": "TG 少数派",
+      "summary": "少数派sspai pinned «祝各位派友新年快乐，愿新的一年，我们依然保持好奇，认真生活。»",
+      "text": "少数派sspai pinned «祝各位派友新年快乐，愿新的一年，我们依然保持好奇，认真生活。»",
+      "time": "2026-12-31T16:19:47+00:00",
+      "title": "少数派sspai pinned «祝各位派友新年快乐，愿新的一年，我们依然保持好奇，认真生活。»"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2026-12-31",
+      "id": "trial-ba3252049ff49efd9e4e",
+      "image": "",
+      "link": "https://t.me/sspai/15103",
+      "section": "play",
+      "source": "sspai",
+      "source_name": "TG 少数派",
+      "summary": "祝各位派友新年快乐，愿新的一年，我们依然保持好奇，认真生活。",
+      "text": "祝各位派友新年快乐，愿新的一年，我们依然保持好奇，认真生活。",
+      "time": "2026-12-31T16:19:31+00:00",
+      "title": "祝各位派友新年快乐，愿新的一年，我们依然保持好奇，认真生活。"
+    },
+    {
+      "category": "影视",
+      "day": "2026-12-31",
+      "id": "trial-df38f7d3540b85f25925",
+      "image": "https://www.whats-on-netflix.com/wp-content/uploads/2026/12/best-new-netflix-limited-series-2026.jpeg",
+      "link": "https://www.whats-on-netflix.com/what-to-watch/the-15-best-netflix-limited-series-of-2026/",
+      "section": "play",
+      "source": "whats-on-netflix",
+      "source_name": "What's on Netflix",
+      "summary": "From East of Eden and I Will Find You to Vladimir and Something Very Bad Is Going to Happen, these are the Netflix limited series that defined 2026.",
+      "text": "From East of Eden and I Will Find You to Vladimir and Something Very Bad Is Going to Happen, these are the Netflix limited series that defined 2026.",
+      "time": "2026-12-31T16:12:39+00:00",
+      "title": "The 15 Best Netflix Limited Series of 2026"
+    },
+    {
+      "category": "苹果数码",
+      "day": "2026-12-31",
+      "id": "trial-0ccc212dc6b1353173ba",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/01/apple-card-chase.jpg?quality=82&strip=all&w=1600",
+      "link": "https://9to5mac.com/2026/12/31/apple-card-is-moving-to-chase-heres-everything-we-know/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "In January, Apple officially announced that Chase is set to become the new issuer of Apple Card. At the time, Apple said the the transition from Goldman Sachs to Chase will occur in approximately 24 months. Here’s everything we know about what this transition means for Apple Card users, as year one of the wait comes to an end. CardPointers helps users earn more points everywhere they shop for free. With CardPointers+, most users save $750+ per year — and for a limited time you can save 50% off t",
+      "text": "In January, Apple officially announced that Chase is set to become the new issuer of Apple Card. At the time, Apple said the the transition from Goldman Sachs to Chase will occur in approximately 24 months. Here’s everything we know about what this transition means for Apple Card users, as year one of the wait comes to an end. CardPointers helps users earn more points everywhere they shop for free. With CardPointers+, most users save $750+ per year — and for a limited time you can save 50% off t",
+      "time": "2026-12-31T16:08:00+00:00",
+      "title": "Apple Card is moving to Chase soon, here’s what we know"
+    },
+    {
+      "category": "苹果数码",
+      "day": "2026-12-31",
+      "id": "trial-e6c46871411d58053ef9",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/08/icloud-ios-27-blue.jpg?quality=82&strip=all&w=1600",
+      "link": "https://9to5mac.com/2026/12/31/icloud-has-new-perk-in-ios-27-if-you-pay-for-more-storage/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "The tentpole feature of iCloud+ is cloud storage, but Apple keeps improving and expanding the service to include other perks too. And in iOS 27, iCloud+ has a new benefit for high-storage tiers: AI features for HomeKit cameras. more…",
+      "text": "The tentpole feature of iCloud+ is cloud storage, but Apple keeps improving and expanding the service to include other perks too. And in iOS 27, iCloud+ has a new benefit for high-storage tiers: AI features for HomeKit cameras. more…",
+      "time": "2026-12-31T16:07:38+00:00",
+      "title": "iCloud+ has new perk in iOS 27 if you pay for more storage"
+    },
+    {
       "category": "苹果数码",
       "day": "2026-12-31",
       "id": "trial-98757126a39d3a377373",
@@ -797,6 +867,20 @@
       "text": "Apple Wallet introduced a new Digital ID feature in iOS 26 that recently got more useful in the biggest US states. Here’s how. more…",
       "time": "2026-12-30T18:26:34+00:00",
       "title": "Apple Wallet’s Digital ID feature now more useful in these US states"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2026-12-30",
+      "id": "trial-4319a2dfcb18dbbfe5fd",
+      "image": "https://cdnfile.sspai.com/2026/12/31/f7cebc1c598bff4f61a841b66d36a356.png",
+      "link": "https://sspai.com/post/122005",
+      "section": "play",
+      "source": "sspai-matrix",
+      "source_name": "少数派 Matrix",
+      "summary": "第一天早上 9 点，店里只有一棵香蕉树、一个货架和一个收银台，兜里 15 块钱。 这是我做的超市经营游戏《迷你超市大亨》的开局。摘香蕉、上架、站到收银台后面收钱，都得自己来。攒够 20 块，走到地上的牌子上站一会儿，第一头奶牛就归你了。 开局实录（两倍速）：摘香蕉、上架、收银，然后买下奶牛和牛奶货架。 上面这段是我让脚本照着新手提示走的：11 秒买下奶牛，20 秒有了牛奶货架。手机上按住屏幕拖动就能走，电脑上用方向键或 WASD。走到哪儿就干哪儿的活，不用另外点按钮。玩过 My Mini Mart 那类搬货上架的游戏，几秒钟就能上手。 先当店员，再当老板 头几分钟你什么都得干。货架空了要补，收银台排队了要去收钱，钱堆在台子边上，还得自己走过去捡。 第一个能雇的人是收银员，45 块。他站到台子后面，你就可以专心搬货。接着是补货员、保洁和保安，店越开越大，你也慢慢从搬货的变成到处巡店的。店员干久了会打瞌睡，走过去把人叫醒，或者给店里添一台咖啡机。 第二天的生鲜区：香蕉、牛奶、鸡蛋三种货，地上的绿牌子是接下来能雇的人。 三分钟过完一天，两天来一张账单 游戏里一天是现实里的 3 分钟，早上 9",
+      "text": "第一天早上 9 点，店里只有一棵香蕉树、一个货架和一个收银台，兜里 15 块钱。 这是我做的超市经营游戏《迷你超市大亨》的开局。摘香蕉、上架、站到收银台后面收钱，都得自己来。攒够 20 块，走到地上的牌子上站一会儿，第一头奶牛就归你了。 开局实录（两倍速）：摘香蕉、上架、收银，然后买下奶牛和牛奶货架。 上面这段是我让脚本照着新手提示走的：11 秒买下奶牛，20 秒有了牛奶货架。手机上按住屏幕拖动就能走，电脑上用方向键或 WASD。走到哪儿就干哪儿的活，不用另外点按钮。玩过 My Mini Mart 那类搬货上架的游戏，几秒钟就能上手。 先当店员，再当老板 头几分钟你什么都得干。货架空了要补，收银台排队了要去收钱，钱堆在台子边上，还得自己走过去捡。 第一个能雇的人是收银员，45 块。他站到台子后面，你就可以专心搬货。接着是补货员、保洁和保安，店越开越大，你也慢慢从搬货的变成到处巡店的。店员干久了会打瞌睡，走过去把人叫醒，或者给店里添一台咖啡机。 第二天的生鲜区：香蕉、牛奶、鸡蛋三种货，地上的绿牌子是接下来能雇的人。 三分钟过完一天，两天来一张账单 游戏里一天是现实里的 3 分钟，早上 9",
+      "time": "2026-12-30T16:53:28+00:00",
+      "title": "超市经营游戏：15块开店，交不起房租就倒闭"
     },
     {
       "category": "苹果数码",

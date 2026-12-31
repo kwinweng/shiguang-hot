@@ -1,9 +1,29 @@
 {
  "schema": "rebang.search-index/1",
- "publication_id": "ad8dfef507c59d64480fa626c5b8502ba38eca169f6e2aad329d709d7ba0a1d3",
+ "publication_id": "da189c3ba2ab30c8d50496798b28e96a7595452c8d76c18832e306dab7966a91",
  "timezone": "Asia/Shanghai",
- "generated_at": "2027-01-01T00:22:34+08:00",
+ "generated_at": "2027-01-01T01:20:54+08:00",
  "entries": [
+  {
+   "id": "reorx_share:7378",
+   "kind": "post",
+   "channel": null,
+   "source_id": "reorx_share",
+   "source_name": "Reorx’s Forge",
+   "title": "2026 年收藏的最后一首歌，没想到 Mac Miller 和 Empire Of The Sun 有过一个梦幻联动，他…",
+   "summary": "2026 年收藏的最后一首歌，没想到 Mac Miller 和 Empire Of The Sun 有过一个梦幻联动，他们的气质倒真的很契合。 https://open.spotify.com/track/3iEUDvanZwQhLCIqUmCR7N 新年快乐！",
+   "published_at": "2027-01-01T00:22:01+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "2026 年收藏的最后一首歌，没想到 Mac Miller 和 Empire Of The Sun 有过一个梦幻联动，他…",
+   "display_summary": "2026 年收藏的最后一首歌，没想到 Mac Miller 和 Empire Of The Sun 有过一个梦幻联动，他们的气质倒真的很契合。 https://open.spotify.com/track/3iEUDvanZwQhLCIqUmCR7N 新年快乐！",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 172
+  },
   {
    "id": "jike-BB769515-C724-4652-8838-6AA32EC1A8DF:https://m.okjike.com/originalPosts/6b367d289e24012404a1001b",
    "kind": "post",
@@ -43,6 +63,30 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 35
+  },
+  {
+   "id": "weibo-1560906700:RyxZ1C7zy",
+   "kind": "post",
+   "channel": null,
+   "source_id": "weibo-1560906700",
+   "source_name": "阑夕",
+   "title": "",
+   "summary": "新的一年，祝大家松弛下来，安步当车，世界变得很快，但愿你变得少一些。",
+   "published_at": "2027-01-01T00:00:12+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "media/weibo/b09d1114493ff159.webp",
+    "width": 1280,
+    "height": 2560
+   },
+   "display_title": "新的一年，祝大家松弛下来，安步当车，世界变得很快，但愿你变得少一些。",
+   "display_summary": "新的一年，祝大家松弛下来，安步当车，世界变得很快，但愿你变得少一些。",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 34
   },
   {
    "id": "zaihuapd:46136",
@@ -217,6 +261,30 @@
    "word_count": 1888
   },
   {
+   "id": "weibo-1560906700:RyxA9COkb",
+   "kind": "post",
+   "channel": null,
+   "source_id": "weibo-1560906700",
+   "source_name": "阑夕",
+   "title": "",
+   "summary": "这是为啥？",
+   "published_at": "2026-12-31T22:58:56+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "media/weibo/86fb22a3e87cef6f.webp",
+    "width": 895,
+    "height": 770
+   },
+   "display_title": "这是为啥？",
+   "display_summary": "这是为啥？",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 5
+  },
+  {
    "id": "dw-zh:80326676",
    "kind": "news",
    "channel": "current",
@@ -279,6 +347,30 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 1867
+  },
+  {
+   "id": "weibo-1233486457:Ryx9gsVg3",
+   "kind": "post",
+   "channel": null,
+   "source_id": "weibo-1233486457",
+   "source_name": "高飞",
+   "title": "",
+   "summary": "#模型时代# 《葬送的芙莉莲》里的一段剧情： 一个魔族之前快被英雄干掉时喊了一声「妈妈」，心软的人类放过了它，结果它转头就杀害了收养自己的村长。其实魔族生来独居、连家庭的概念都没有。 魔族说，它其实根本不懂「妈妈」是什么意思。它只知道，人类听到她说这两个字，往往就会下不了手。所以，对魔族来说，「妈妈」是一个「提示词」，是模仿人类语言来欺骗和捕猎的工具。 高飞的微博视频 视频无法显示，请前往 微博视…",
+   "published_at": "2026-12-31T21:52:41+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "media/weibo/ca7a1613d5ad9fd8.webp",
+    "width": 42,
+    "height": 42
+   },
+   "display_title": "#模型时代# 《葬送的芙莉莲》里的一段剧情： 一个魔族之前快被英雄干掉时喊了一声「妈妈」，心软的人类放过了它，结果它转头就杀害了收养自己的村长。其实魔族生来独居、连家庭的概念都没有。 魔族说，它其实根本不懂「妈妈」是什么意思。它只知道，人类听到她说这两个字，往往就会下不了手。所以，对魔族来说，「妈妈」是一个「提示词」，是模仿人类语言来欺骗和捕猎的工具。 高飞的微博视频 视频无法显示，请前往 微博视…",
+   "display_summary": "#模型时代# 《葬送的芙莉莲》里的一段剧情： 一个魔族之前快被英雄干掉时喊了一声「妈妈」，心软的人类放过了它，结果它转头就杀害了收养自己的村长。其实魔族生来独居、连家庭的概念都没有。 魔族说，它其实根本不懂「妈妈」是什么意思。它只知道，人类听到她说这两个字，往往就会下不了手。所以，对魔族来说，「妈妈」是一个「提示词」，是模仿人类语言来欺骗和捕猎的工具。 高飞的微博视频 视频无法显示，请前往 微博视…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 198
   },
   {
    "id": "weibo-1906286443:Ryx6mmOQK",
@@ -473,6 +565,26 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 234
+  },
+  {
+   "id": "weibo-1560906700:RywAcghZv",
+   "kind": "post",
+   "channel": null,
+   "source_id": "weibo-1560906700",
+   "source_name": "阑夕",
+   "title": "",
+   "summary": "值此中秋佳期✨ 献上最诚挚的祝福： 愿阖家团圆，幸福安康 中秋快乐！ 天上的月亮圆圆满满 愿大家的事业与生活，亦事事圆满。 中秋吉祥如意，平安喜乐 所盼皆如意，一切安好！🎑🎑🎑",
+   "published_at": "2026-12-31T20:26:17+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "值此中秋佳期✨ 献上最诚挚的祝福： 愿阖家团圆，幸福安康 中秋快乐！ 天上的月亮圆圆满满 愿大家的事业与生活，亦事事圆满。 中秋吉祥如意，平安喜乐 所盼皆如意，一切安好！🎑🎑🎑",
+   "display_summary": "值此中秋佳期✨ 献上最诚挚的祝福： 愿阖家团圆，幸福安康 中秋快乐！ 天上的月亮圆圆满满 愿大家的事业与生活，亦事事圆满。 中秋吉祥如意，平安喜乐 所盼皆如意，一切安好！🎑🎑🎑",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 81
   },
   {
    "id": "tnews365:35926",
@@ -1054,6 +1166,30 @@
    "word_count": 247
   },
   {
+   "id": "weibo-1233486457:RyvPS5pE1",
+   "kind": "post",
+   "channel": null,
+   "source_id": "weibo-1233486457",
+   "source_name": "高飞",
+   "title": "",
+   "summary": "#模型时代# 机器学习奠基人迈克尔·I·乔丹最近在《51 Insights》访谈的一段话。我觉得讲得蛮好，截出来分享一下。 “AI 末日论只该留在科幻小说里，他最反感的是这些论调正在让二十多岁的年轻人灰心丧气。他也点名 Anthropic，称不少末日叙事来自学哲学、人文或物理的二十五岁年轻人，在伯克利咖啡馆里越聊越怕，白天写代码把系统做强、晚上怕毁灭人类，而模型擅长数学和编程，并不能说明它在背后琢…",
+   "published_at": "2026-12-31T18:32:09+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "media/weibo/ca7a1613d5ad9fd8.webp",
+    "width": 42,
+    "height": 42
+   },
+   "display_title": "#模型时代# 机器学习奠基人迈克尔·I·乔丹最近在《51 Insights》访谈的一段话。我觉得讲得蛮好，截出来分享一下。 “AI 末日论只该留在科幻小说里，他最反感的是这些论调正在让二十多岁的年轻人灰心丧气。他也点名 Anthropic，称不少末日叙事来自学哲学、人文或物理的二十五岁年轻人，在伯克利咖啡馆里越聊越怕，白天写代码把系统做强、晚上怕毁灭人类，而模型擅长数学和编程，并不能说明它在背后琢…",
+   "display_summary": "#模型时代# 机器学习奠基人迈克尔·I·乔丹最近在《51 Insights》访谈的一段话。我觉得讲得蛮好，截出来分享一下。 “AI 末日论只该留在科幻小说里，他最反感的是这些论调正在让二十多岁的年轻人灰心丧气。他也点名 Anthropic，称不少末日叙事来自学哲学、人文或物理的二十五岁年轻人，在伯克利咖啡馆里越聊越怕，白天写代码把系统做强、晚上怕毁灭人类，而模型擅长数学和编程，并不能说明它在背后琢…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 226
+  },
+  {
    "id": "sspai:https://sspai.com/post/122084",
    "kind": "news",
    "channel": "digital",
@@ -1563,6 +1699,30 @@
    "word_count": 65
   },
   {
+   "id": "weibo-1233486457:Ryvp1mFvI",
+   "kind": "post",
+   "channel": null,
+   "source_id": "weibo-1233486457",
+   "source_name": "高飞",
+   "title": "",
+   "summary": "闭环交付。// @一乐 :真相😑// @来去之间 :→_→// @蘸盐 :// @Blade-黑铁桐人 :这个其实好多年了，当时对日本还有滤镜，说是浅草寺的签比较真实，不像国内为了讨好游客把下签去掉了，全换成上签🐶",
+   "published_at": "2026-12-31T17:25:59+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "media/weibo/3e95901891fad51a.webp",
+    "width": 863,
+    "height": 886
+   },
+   "display_title": "闭环交付。// @一乐 :真相😑// @来去之间 :→_→// @蘸盐 :// @Blade-黑铁桐人 :这个其实好多年了，当时对日本还有滤镜，说是浅草寺的签比较真实，不像国内为了讨好游客把下签去掉了，全换成上签🐶",
+   "display_summary": "闭环交付。// @一乐 :真相😑// @来去之间 :→_→// @蘸盐 :// @Blade-黑铁桐人 :这个其实好多年了，当时对日本还有滤镜，说是浅草寺的签比较真实，不像国内为了讨好游客把下签去掉了，全换成上签🐶",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 99
+  },
+  {
    "id": "wallstreetcn:https://wallstreetcn.com/articles/3789324",
    "kind": "news",
    "channel": "finance",
@@ -1669,6 +1829,26 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 186
+  },
+  {
+   "id": "weibo-1560906700:Ryvg6o5iL",
+   "kind": "post",
+   "channel": null,
+   "source_id": "weibo-1560906700",
+   "source_name": "阑夕",
+   "title": "",
+   "summary": "年终复盘2026年，可能是过去3年来AI发展速度最快的一年，也是未来3年AI发展速度最慢的一年： 1月 - 智谱和MiniMax前后上市，开启了过山车之旅； - OpenClaw的GitHub星标破10万； - Claude Cowork打进办公市场； 2月 - AI红包大战开打，豆包赞助春晚，涨了1亿月活； - Seedance 2.0发布，统治视频模型赛道至今； - Anthropic硬刚五角…",
+   "published_at": "2026-12-31T17:04:02+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "年终复盘2026年，可能是过去3年来AI发展速度最快的一年，也是未来3年AI发展速度最慢的一年： 1月 - 智谱和MiniMax前后上市，开启了过山车之旅； - OpenClaw的GitHub星标破10万； - Claude Cowork打进办公市场； 2月 - AI红包大战开打，豆包赞助春晚，涨了1亿月活； - Seedance 2.0发布，统治视频模型赛道至今； - Anthropic硬刚五角…",
+   "display_summary": "年终复盘2026年，可能是过去3年来AI发展速度最快的一年，也是未来3年AI发展速度最慢的一年： 1月 - 智谱和MiniMax前后上市，开启了过山车之旅； - OpenClaw的GitHub星标破10万； - Claude Cowork打进办公市场； 2月 - AI红包大战开打，豆包赞助春晚，涨了1亿月活； - Seedance 2.0发布，统治视频模型赛道至今； - Anthropic硬刚五角…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 1026
   },
   {
    "id": "OneMillion_AI:7068",
@@ -2545,6 +2725,30 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 655
+  },
+  {
+   "id": "weibo-1560906700:RyuFkn661",
+   "kind": "post",
+   "channel": null,
+   "source_id": "weibo-1560906700",
+   "source_name": "阑夕",
+   "title": "",
+   "summary": "？ 视频无法显示，请前往 微博视频 观看。",
+   "published_at": "2026-12-31T15:33:26+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "media/weibo/6f1bece54e8b8501.webp",
+    "width": 480,
+    "height": 853
+   },
+   "display_title": "？ 视频无法显示，请前往 微博视频 观看。",
+   "display_summary": "？ 视频无法显示，请前往 微博视频 观看。",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 0
   },
   {
    "id": "xhqcankao:34063",
@@ -10109,26 +10313,6 @@
    "word_count": 480
   },
   {
-   "id": "weibo-1233486457:RynWov4Oj",
-   "kind": "post",
-   "channel": null,
-   "source_id": "weibo-1233486457",
-   "source_name": "高飞",
-   "title": "",
-   "summary": "这就是叶文洁黑化的原因了。// @tombkeeper :举报谭秦东的是他在湘雅医学院的石家庄籍女校友。刚才看到严老师问：“举报者以后还能心安理得地过日子吗？”以我对人类的了解，能。",
-   "published_at": "2026-12-30T22:26:15+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "这就是叶文洁黑化的原因了。// @tombkeeper :举报谭秦东的是他在湘雅医学院的石家庄籍女校友。刚才看到严老师问：“举报者以后还能心安理得地过日子吗？”以我对人类的了解，能。",
-   "display_summary": "这就是叶文洁黑化的原因了。// @tombkeeper :举报谭秦东的是他在湘雅医学院的石家庄籍女校友。刚才看到严老师问：“举报者以后还能心安理得地过日子吗？”以我对人类的了解，能。",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 89
-  },
-  {
    "id": "CE_Observe:45115",
    "kind": "post",
    "channel": null,
@@ -10706,30 +10890,6 @@
    "word_count": 241
   },
   {
-   "id": "weibo-1233486457:Ryn2tgfZT",
-   "kind": "post",
-   "channel": null,
-   "source_id": "weibo-1233486457",
-   "source_name": "高飞",
-   "title": "",
-   "summary": "#模型时代# 文艺复兴前后的二十六个历史故事 艾达·帕尔默（Ada Palmer）是芝加哥大学的历史学家，也写过科幻系列小说《太拉·伊格诺塔》（Terra Ignota）。2025年，芝加哥大学出版社出版了她的《发明文艺复兴：黄金时代的神话》（Inventing the Renaissance: The Myth of a Golden Age）。 这本书获得2026年雨果奖最佳相关作品奖，微软首…",
-   "published_at": "2026-12-30T20:08:27+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/weibo/9141a6bd91bc0236.webp",
-    "width": 836,
-    "height": 1230
-   },
-   "display_title": "#模型时代# 文艺复兴前后的二十六个历史故事 艾达·帕尔默（Ada Palmer）是芝加哥大学的历史学家，也写过科幻系列小说《太拉·伊格诺塔》（Terra Ignota）。2025年，芝加哥大学出版社出版了她的《发明文艺复兴：黄金时代的神话》（Inventing the Renaissance: The Myth of a Golden Age）。 这本书获得2026年雨果奖最佳相关作品奖，微软首…",
-   "display_summary": "#模型时代# 文艺复兴前后的二十六个历史故事 艾达·帕尔默（Ada Palmer）是芝加哥大学的历史学家，也写过科幻系列小说《太拉·伊格诺塔》（Terra Ignota）。2025年，芝加哥大学出版社出版了她的《发明文艺复兴：黄金时代的神话》（Inventing the Renaissance: The Myth of a Golden Age）。 这本书获得2026年雨果奖最佳相关作品奖，微软首…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 9400
-  },
-  {
    "id": "x-Eejoylove:2138244903889154108",
    "kind": "post",
    "channel": null,
@@ -10837,30 +10997,6 @@
    "original_summary": "",
    "word_count": 0,
    "duration_ms": 1703000
-  },
-  {
-   "id": "weibo-1233486457:RymRWnVQY",
-   "kind": "post",
-   "channel": null,
-   "source_id": "weibo-1233486457",
-   "source_name": "高飞",
-   "title": "",
-   "summary": "#模型时代# 推荐关注一下X这个账号：Palantir 的首席信息安全官（CISO，Chief Information Security Officer）。如图。他说自己会每天分享一个网络安全小建议。 我觉得在AI辅助的网络攻击面前，绝大多数普通人，甚至大中型企业，都可能不堪一击。又众所周知，在IT基础设施四件套里：计算，存储，网络，安全。安全是最不受重视的一个。 今天，他分享的第一个建议是： 过…",
-   "published_at": "2026-12-30T19:42:32+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/weibo/2197bd62bfc2eb86.webp",
-    "width": 1194,
-    "height": 1828
-   },
-   "display_title": "#模型时代# 推荐关注一下X这个账号：Palantir 的首席信息安全官（CISO，Chief Information Security Officer）。如图。他说自己会每天分享一个网络安全小建议。 我觉得在AI辅助的网络攻击面前，绝大多数普通人，甚至大中型企业，都可能不堪一击。又众所周知，在IT基础设施四件套里：计算，存储，网络，安全。安全是最不受重视的一个。 今天，他分享的第一个建议是： 过…",
-   "display_summary": "#模型时代# 推荐关注一下X这个账号：Palantir 的首席信息安全官（CISO，Chief Information Security Officer）。如图。他说自己会每天分享一个网络安全小建议。 我觉得在AI辅助的网络攻击面前，绝大多数普通人，甚至大中型企业，都可能不堪一击。又众所周知，在IT基础设施四件套里：计算，存储，网络，安全。安全是最不受重视的一个。 今天，他分享的第一个建议是： 过…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 609
   },
   {
    "id": "zaihuapd:46106",
@@ -11017,28 +11153,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 217
-  },
-  {
-   "id": "macrumors:https://www.macrumors.com/2026/12/30/titanium-iphone-20-pro-could-be-slightly-smaller/",
-   "kind": "news",
-   "channel": "digital",
-   "source_id": "macrumors",
-   "source_name": "MacRumors",
-   "title": "钛金属版 iPhone 20 Pro 尺寸可能比 iPhone 18 Pro“略小一些”",
-   "summary": "据爆料博主“定焦数码”称，苹果传闻中的钛金属版 iPhone 20 Pro 手感“无敌”，且尺寸可能会略小一些。在微博发布的一条新帖文中，定焦数码在对比这款钛金属“特别版”时使用了“略小一些”的表述……",
-   "published_at": "2026-12-30T19:24:19+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://images.macrumors.com/article-new/2026/11/Titanium-iPhone-15-Pro.jpg"
-   },
-   "display_title": "钛金属版 iPhone 20 Pro 尺寸可能比 iPhone 18 Pro“略小一些”",
-   "display_summary": "据爆料博主“定焦数码”称，苹果传闻中的钛金属版 iPhone 20 Pro 手感“无敌”，且尺寸可能会略小一些。在微博发布的一条新帖文中，定焦数码在对比这款钛金属“特别版”时使用了“略小一些”的表述……",
-   "translation_title": "钛金属版 iPhone 20 Pro 尺寸可能比 iPhone 18 Pro“略小一些”",
-   "translation_summary": "据爆料博主“定焦数码”称，苹果传闻中的钛金属版 iPhone 20 Pro 手感“无敌”，且尺寸可能会略小一些。在微博发布的一条新帖文中，定焦数码在对比这款钛金属“特别版”时使用了“略小一些”的表述……",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1048
   },
   {
    "id": "x-lxfater:2138232906053242909",
@@ -11331,30 +11445,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 805
-  },
-  {
-   "id": "weibo-1560906700:Rymvk5iA6",
-   "kind": "post",
-   "channel": null,
-   "source_id": "weibo-1560906700",
-   "source_name": "阑夕",
-   "title": "",
-   "summary": "？",
-   "published_at": "2026-12-30T18:46:48+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/weibo/b2ef0b0d45e960c0.webp",
-    "width": 1280,
-    "height": 2773
-   },
-   "display_title": "？",
-   "display_summary": "？",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1
   },
   {
    "id": "x-AlchainHust:2138224968702058540",
@@ -11994,30 +12084,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 257
-  },
-  {
-   "id": "weibo-1560906700:Rym2jl9b0",
-   "kind": "post",
-   "channel": null,
-   "source_id": "weibo-1560906700",
-   "source_name": "阑夕",
-   "title": "",
-   "summary": "😑// @刘新征 :说白了，就是这一代人见过太多的大淘汰，对眼前发生的事情，学会了如果不迎接的话，至少不抗拒，不反抗，不抵制，因为这种级别的淘汰面前，反抗像是一场喜剧效果拉满的行为艺术。",
-   "published_at": "2026-12-30T17:35:20+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/weibo/6d3cc9d69fda9d79.webp",
-    "width": 1280,
-    "height": 720
-   },
-   "display_title": "😑// @刘新征 :说白了，就是这一代人见过太多的大淘汰，对眼前发生的事情，学会了如果不迎接的话，至少不抗拒，不反抗，不抵制，因为这种级别的淘汰面前，反抗像是一场喜剧效果拉满的行为艺术。",
-   "display_summary": "😑// @刘新征 :说白了，就是这一代人见过太多的大淘汰，对眼前发生的事情，学会了如果不迎接的话，至少不抗拒，不反抗，不抵制，因为这种级别的淘汰面前，反抗像是一场喜剧效果拉满的行为艺术。",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 91
   },
   {
    "id": "x-luoleiorg:2138204701569307021",
@@ -12693,30 +12759,6 @@
    "original_summary": "",
    "word_count": 0,
    "duration_ms": 77468
-  },
-  {
-   "id": "weibo-1560906700:RyluUdR9G",
-   "kind": "post",
-   "channel": null,
-   "source_id": "weibo-1560906700",
-   "source_name": "阑夕",
-   "title": "",
-   "summary": "根据乘联会的数据显示，今年9、10两个月份的传统插混车零售销量同比下跌超35%，可谓是状况相当惨烈。 占大头的原因，当然还是购置税减免的门槛已经越卡越紧了，凡是纯电续航低于100公里的现在都无法享受到优惠政策。 在座的各位插混车主可能都深有体会，早期五六十、百来公里的小电池插混一到北方冬天，续航打折加上暖风耗电，纯电撑不过两天，发动机频繁冷启动介入，既吵又费油，体验绝对算不上好。 不过比较意外的是…",
-   "published_at": "2026-12-30T16:13:02+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/weibo/21748f6b6eb0838c.webp",
-    "width": 1279,
-    "height": 2275
-   },
-   "display_title": "根据乘联会的数据显示，今年9、10两个月份的传统插混车零售销量同比下跌超35%，可谓是状况相当惨烈。 占大头的原因，当然还是购置税减免的门槛已经越卡越紧了，凡是纯电续航低于100公里的现在都无法享受到优惠政策。 在座的各位插混车主可能都深有体会，早期五六十、百来公里的小电池插混一到北方冬天，续航打折加上暖风耗电，纯电撑不过两天，发动机频繁冷启动介入，既吵又费油，体验绝对算不上好。 不过比较意外的是…",
-   "display_summary": "根据乘联会的数据显示，今年9、10两个月份的传统插混车零售销量同比下跌超35%，可谓是状况相当惨烈。 占大头的原因，当然还是购置税减免的门槛已经越卡越紧了，凡是纯电续航低于100公里的现在都无法享受到优惠政策。 在座的各位插混车主可能都深有体会，早期五六十、百来公里的小电池插混一到北方冬天，续航打折加上暖风耗电，纯电撑不过两天，发动机频繁冷启动介入，既吵又费油，体验绝对算不上好。 不过比较意外的是…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 663
   },
   {
    "id": "x-lxfater:2138185165809807826",
@@ -13474,26 +13516,6 @@
    "word_count": 222
   },
   {
-   "id": "weibo-1560906700:RykM41isn",
-   "kind": "post",
-   "channel": null,
-   "source_id": "weibo-1560906700",
-   "source_name": "阑夕",
-   "title": "",
-   "summary": "乐，看完晚点LatePost的稿子，说是今年很多车企开始「去宁德化」，压力反过来给到了宁德时代，管理层撸掉了之前商务政策的负责人，就是在各地机场投放「选电车看电池，认准宁德时代」的倒霉老哥，换了一个更能共情汽车品牌处境的人上来，也放弃了用电池品牌影响消费者选车心智的策略： 「过去宁德时代会说，你们卖得好是因为我。新负责人的想法是，只要卖得好，完全可以给足汽车品牌面子。」 到了12月，宁德时代在十多…",
-   "published_at": "2026-12-30T14:22:33+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "乐，看完晚点LatePost的稿子，说是今年很多车企开始「去宁德化」，压力反过来给到了宁德时代，管理层撸掉了之前商务政策的负责人，就是在各地机场投放「选电车看电池，认准宁德时代」的倒霉老哥，换了一个更能共情汽车品牌处境的人上来，也放弃了用电池品牌影响消费者选车心智的策略： 「过去宁德时代会说，你们卖得好是因为我。新负责人的想法是，只要卖得好，完全可以给足汽车品牌面子。」 到了12月，宁德时代在十多…",
-   "display_summary": "乐，看完晚点LatePost的稿子，说是今年很多车企开始「去宁德化」，压力反过来给到了宁德时代，管理层撸掉了之前商务政策的负责人，就是在各地机场投放「选电车看电池，认准宁德时代」的倒霉老哥，换了一个更能共情汽车品牌处境的人上来，也放弃了用电池品牌影响消费者选车心智的策略： 「过去宁德时代会说，你们卖得好是因为我。新负责人的想法是，只要卖得好，完全可以给足汽车品牌面子。」 到了12月，宁德时代在十多…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 262
-  },
-  {
    "id": "zaihuapd:46097",
    "kind": "post",
    "channel": null,
@@ -14208,30 +14230,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 49
-  },
-  {
-   "id": "weibo-1560906700:RyjS6ooc3",
-   "kind": "post",
-   "channel": null,
-   "source_id": "weibo-1560906700",
-   "source_name": "阑夕",
-   "title": "",
-   "summary": "在和ChatGPT对话时骂它太过分的话也有概率收到警告邮件⋯⋯",
-   "published_at": "2026-12-30T12:04:41+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/weibo/294c65dfd2098d84.webp",
-    "width": 1262,
-    "height": 880
-   },
-   "display_title": "在和ChatGPT对话时骂它太过分的话也有概率收到警告邮件⋯⋯",
-   "display_summary": "在和ChatGPT对话时骂它太过分的话也有概率收到警告邮件⋯⋯",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 31
   },
   {
    "id": "x-fankaishuoai:2138122911051579610",
@@ -16165,28 +16163,6 @@
    "duration_ms": 2224000
   },
   {
-   "id": "macrumors:https://www.macrumors.com/2026/12/29/anthropic-removes-claude-spyware/",
-   "kind": "news",
-   "channel": "digital",
-   "source_id": "macrumors",
-   "source_name": "MacRumors",
-   "title": "Anthropic 下架被指扫描用户设备的 Claude“间谍软件”",
-   "summary": "Anthropic 在其 Claude 桌面端应用中加入了一项未公开的反欺诈检测测试，该测试从用户处收集了大量的设备数据。在遭到客户强烈反对后，该代码已被移除，但一些 Claude 用户将其斥为间谍软件，并对该公司失去了信任。从12月15日到12……",
-   "published_at": "2026-12-30T03:23:53+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://images.macrumors.com/article-new/2025/09/anthopic-claude.jpg"
-   },
-   "display_title": "Anthropic 下架被指扫描用户设备的 Claude“间谍软件”",
-   "display_summary": "Anthropic 在其 Claude 桌面端应用中加入了一项未公开的反欺诈检测测试，该测试从用户处收集了大量的设备数据。在遭到客户强烈反对后，该代码已被移除，但一些 Claude 用户将其斥为间谍软件，并对该公司失去了信任。从12月15日到12……",
-   "translation_title": "Anthropic 下架被指扫描用户设备的 Claude“间谍软件”",
-   "translation_summary": "Anthropic 在其 Claude 桌面端应用中加入了一项未公开的反欺诈检测测试，该测试从用户处收集了大量的设备数据。在遭到客户强烈反对后，该代码已被移除，但一些 Claude 用户将其斥为间谍软件，并对该公司失去了信任。从12月15日到12……",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1831
-  },
-  {
    "id": "x-Pluvio9yte:2137992490657677649",
    "kind": "post",
    "channel": null,
@@ -16551,28 +16527,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 2931
-  },
-  {
-   "id": "dw-world:80135254",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "dw-world",
-   "source_name": "DW World",
-   "title": "不止旋转烤肉：土耳其美食在德国走过的65年",
-   "summary": "土耳其移民对德国饮食文化的丰富，远不止旋转烤肉。许多土耳其菜式早已成为日常主食，但很少有人意识到其美食究竟有多么丰富多样。",
-   "published_at": "2026-12-30T01:19:00+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://static.dw.com/image/73540010_605.jpg"
-   },
-   "display_title": "不止旋转烤肉：土耳其美食在德国走过的65年",
-   "display_summary": "土耳其移民对德国饮食文化的丰富，远不止旋转烤肉。许多土耳其菜式早已成为日常主食，但很少有人意识到其美食究竟有多么丰富多样。",
-   "translation_title": "不止旋转烤肉：土耳其美食在德国走过的65年",
-   "translation_summary": "土耳其移民对德国饮食文化的丰富，远不止旋转烤肉。许多土耳其菜式早已成为日常主食，但很少有人意识到其美食究竟有多么丰富多样。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 2474
   },
   {
    "id": "x-thedankoe:2137953551938912692",
@@ -20870,26 +20824,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 50
-  },
-  {
-   "id": "blog-six-colors:https://sixcolors.com/?p=42900",
-   "kind": "post",
-   "channel": null,
-   "source_id": "blog-six-colors",
-   "source_name": "Six Colors",
-   "title": "（赞助）Obscura VPN：如果私有中继能适用于每个应用会怎样？",
-   "summary": "感谢 Obscura VPN 本周赞助 Six Colors。Obscura 最初为 Mac 打造，在互联网隐私和 VPN 方面采取了令人耳目一新的不同做法。…",
-   "published_at": "2026-12-29T01:00:29+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": null,
-   "display_title": "（赞助）Obscura VPN：如果私有中继能适用于每个应用会怎样？",
-   "display_summary": "感谢 Obscura VPN 本周赞助 Six Colors。Obscura 最初为 Mac 打造，在互联网隐私和 VPN 方面采取了令人耳目一新的不同做法。…",
-   "translation_title": "（赞助）Obscura VPN：如果私有中继能适用于每个应用会怎样？",
-   "translation_summary": "感谢 Obscura VPN 本周赞助 Six Colors。Obscura 最初为 Mac 打造，在互联网隐私和 VPN 方面采取了令人耳目一新的不同做法。…",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 103
   },
   {
    "id": "github-blog:https://github.blog/re-architecting-githubs-dns-building-a-simpler-more-resilient-stack",
@@ -26576,28 +26510,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 142
-  },
-  {
-   "id": "blog-hyperallergic:6b2c10074793c50001280e6e",
-   "kind": "post",
-   "channel": null,
-   "source_id": "blog-hyperallergic",
-   "source_name": "Hyperallergic",
-   "title": "灵感的慰藉",
-   "summary": "2026年度最佳艺术、电影、书籍与梗图，外加我们评选出的艺术界年度“最无权势20人”榜单。",
-   "published_at": "2026-12-26T19:00:00+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://storage.ghost.io/c/51/f8/51f871d8-b6be-4a73-b958-0ca4fff0110a/content/images/2026/12/IMG_7160-3.jpeg"
-   },
-   "display_title": "灵感的慰藉",
-   "display_summary": "2026年度最佳艺术、电影、书籍与梗图，外加我们评选出的艺术界年度“最无权势20人”榜单。",
-   "translation_title": "灵感的慰藉",
-   "translation_summary": "2026年度最佳艺术、电影、书籍与梗图，外加我们评选出的艺术界年度“最无权势20人”榜单。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 50
   },
   {
    "id": "CE_Observe:45091",
@@ -48657,70 +48569,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 0
-  },
-  {
-   "id": "CE_Observe:45007",
-   "kind": "post",
-   "channel": null,
-   "source_id": "CE_Observe",
-   "source_name": "每日消费电子观察",
-   "title": "可以给“大肥鱼”打电话了，DeepSeek 语音聊天功能上线",
-   "summary": "",
-   "published_at": "2026-12-18T01:14:45+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "可以给“大肥鱼”打电话了，DeepSeek 语音聊天功能上线",
-   "display_summary": "",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 66
-  },
-  {
-   "id": "google-blog:https://blog.google/products-and-platforms/products/search/google-finance-ios-app/",
-   "kind": "news",
-   "channel": "tools",
-   "source_id": "google-blog",
-   "source_name": "Google Blog",
-   "title": "在 iOS 上试用全新的 Google Finance 应用，获取实时市场数据和即时洞察。",
-   "summary": "全新的 Google Finance 应用现已登陆 iOS。借助实时数据追踪投资组合，并即时获取 AI 洞察。立即下载应用。",
-   "published_at": "2026-12-18T01:00:00+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/Finance_iOSApp_SocialShare_2784.max-600x600.format-webp_7tnTmM5.webp"
-   },
-   "display_title": "在 iOS 上试用全新的 Google Finance 应用，获取实时市场数据和即时洞察。",
-   "display_summary": "全新的 Google Finance 应用现已登陆 iOS。借助实时数据追踪投资组合，并即时获取 AI 洞察。立即下载应用。",
-   "translation_title": "在 iOS 上试用全新的 Google Finance 应用，获取实时市场数据和即时洞察。",
-   "translation_summary": "全新的 Google Finance 应用现已登陆 iOS。借助实时数据追踪投资组合，并即时获取 AI 洞察。立即下载应用。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 378
-  },
-  {
-   "id": "openai-blog:https://openai.com/index/global-post-election-report",
-   "kind": "news",
-   "channel": "tools",
-   "source_id": "openai-blog",
-   "source_name": "OpenAI Blog",
-   "title": "全球选举后报告",
-   "summary": "OpenAI 回顾了 ChatGPT 在 2026 年如何帮助选民找到可靠信息。报告涵盖遏制 AI 滥用和保护选举系统的努力。",
-   "published_at": "2026-12-18T01:00:00+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://images.ctfassets.net/kftzwdyauwt9/59NgZijbE7GaHpJQJbFYnr/83442d3339a603c99764ab5e4f6aaa67/global-post-election-report-inline-01.png?w=3840&q=90&fm=webp"
-   },
-   "display_title": "全球选举后报告",
-   "display_summary": "OpenAI 回顾了 ChatGPT 在 2026 年如何帮助选民找到可靠信息。报告涵盖遏制 AI 滥用和保护选举系统的努力。",
-   "translation_title": "全球选举后报告",
-   "translation_summary": "OpenAI 回顾了 ChatGPT 在 2026 年如何帮助选民找到可靠信息。报告涵盖遏制 AI 滥用和保护选举系统的努力。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 6686
   },
   {
    "id": "youtube-UCZFipeZtQM5CKUjx6grh54g:inkr8zPAbR8",

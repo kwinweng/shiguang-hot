@@ -51365,7 +51365,7 @@
           "hot": false,
           "hour": "2026-12-18 00:00",
           "id": "054b6fc2a124fb1b3ccb",
-          "image": "media/TimeHorizonX/2072_1.webp",
+          "image": "",
           "link": "https://t.me/TimeHorizonX/2072",
           "source": "TimeHorizonX",
           "source_name": "Time经济观察",
@@ -69100,7 +69100,7 @@
         {
           "category": "科技",
           "day": "2026-12-02",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-02 12:00",
           "id": "544634a47dcb5a389df7",
           "image": "",
@@ -69196,7 +69196,7 @@
         {
           "category": "科技",
           "day": "2026-12-02",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-02 09:00",
           "id": "d10aa5f0e50cd8f2aa21",
           "image": "",
@@ -116283,8 +116283,24 @@
     },
     {
       "id": "reorx_share",
-      "last_update": "2026-12-31T23:25:54+08:00",
+      "last_update": "2027-01-01T00:22:01+08:00",
       "messages": [
+        {
+          "category": "数码",
+          "day": "2027-01-01",
+          "hot": false,
+          "hour": "2027-01-01 00:00",
+          "id": "8adfae3f28cdb0766a21",
+          "image": "",
+          "link": "https://t.me/reorx_share/7378",
+          "source": "reorx_share",
+          "source_name": "Reorx’s Forge",
+          "summary": "新年快乐！",
+          "text": "新年快乐！",
+          "time": "2027-01-01T00:22:01+08:00",
+          "title": "2026 年收藏的最后一首歌，没想到 Mac Miller 和 Empire Of The Sun 有过一个梦幻联动，他们的气质倒真的很契合",
+          "type": "telegram"
+        },
         {
           "category": "数码",
           "day": "2026-12-31",
@@ -119807,10 +119823,10 @@
         }
       ],
       "name": "Reorx’s Forge",
-      "seven_day_count": 20,
+      "seven_day_count": 21,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/reorx_share"
     },
