@@ -2,6 +2,48 @@
   "messages": [
     {
       "category": "苹果数码",
+      "day": "2026-12-31",
+      "id": "trial-c62175481410d4e4e650",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/12/37signals.jpg?quality=82&strip=all&w=1600",
+      "link": "https://9to5mac.com/2026/12/30/basecamp-and-hey-maker-discloses-data-breach-affecting-76000-accounts/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "37signals today confirmed that someone accessed details from about 76,000 accounts across its products using an internal key the company mistakenly published in public code. Here are the details. more…",
+      "text": "37signals today confirmed that someone accessed details from about 76,000 accounts across its products using an internal key the company mistakenly published in public code. Here are the details. more…",
+      "time": "2026-12-31T01:04:52+00:00",
+      "title": "Basecamp and HEY maker discloses data breach affecting 76,000 accounts"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2026-12-31",
+      "id": "trial-c3f308216e8e51d33fa1",
+      "image": "https://cdn5.telesco.pe/file/vYGhVmoiZzON7cJn6vn_agF9LtJy3PYVjmuTErZm7OM4ZGcS-ybIlWhLB-dOdY9U_iblvNXLIKMK3LYaOZu-omKF6u3eWgXjG7tPZ9U89D_5cjS9njZ5KxBRBcwDUy6eqMJ4rXCwZSWYPYfF4J9XwYdnaHcYLMxDZ9tAS4uEXfnPBy8nzaGH3Um4ejYRn-haR_UZ85OyPVgz20hiyqiQD7uppZYw8h-3adc2fp15tY75mBzSReHhztRdbFjEv0bUx9V5DQIQUHE5l0ut2b-q4onl6r_QVJceBqJCYm53w2BzsO4Kjm8l58_xPhM0sMNya9omKFQMgoszvFpCPgeDcQ.jpg",
+      "link": "https://t.me/sspai/15097",
+      "section": "play",
+      "source": "sspai",
+      "source_name": "TG 少数派",
+      "summary": "#派早报\n派早报：阿里巴巴推出 Qwen 系列新款模型等\n作者：少数派编辑部\n• 阿里巴巴推出 Qwen 系列新款模型\n• deepin 27 正式版发布\n• Pixel 系列将移除 AI 拍摄指导功能\n• Wooting 公布全配列磁轴键盘 100HE\n• 游戏《愤怒的小鸟：经典归来》开启公测",
+      "text": "#派早报\n派早报：阿里巴巴推出 Qwen 系列新款模型等\n作者：少数派编辑部\n• 阿里巴巴推出 Qwen 系列新款模型\n• deepin 27 正式版发布\n• Pixel 系列将移除 AI 拍摄指导功能\n• Wooting 公布全配列磁轴键盘 100HE\n• 游戏《愤怒的小鸟：经典归来》开启公测",
+      "time": "2026-12-31T01:01:57+00:00",
+      "title": "#派早报"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2026-12-31",
+      "id": "trial-26ed032c1033e6ce80b6",
+      "image": "https://cdn5.telesco.pe/file/IUKU61jT4XXojr_dGrums7jFV0Zmq5YjPs5Nm0RIsXjP0L0MW4s4y0pSCUXbtN4hddnPOo_RKrRJGxDT3DCP7M7xD1xcTouO3HdUtxoJa_xcBBAdZNkNrjP7uLa7rDE9NaFwZaBckBUqKXrsg6E37anPDc6NS-fPhyOTIgGUipcI3eGTGnbJJJDCH9nenBvvQE8M3wSmq7H91H3EP5s0DLKVaOEgZoC84uH1eWciZU0HS4ApHVW-zVwLxGReHGm_GQT592P3t2vKTRAKIZheh4SjZkztv49yJJRWAOqLSbW0TcYg305Qf-Wva77epByh-gvXn6sfjYEyytYeQWwOLw.jpg",
+      "link": "https://t.me/Apps_Share/1984",
+      "section": "play",
+      "source": "Apps_Share",
+      "source_name": "iOS 限免 & 降价",
+      "summary": "标签： 内购兑换、效率\n\n备注： iOS≥17.0，0天未更\n\n推荐： 点此兑换\n\n链接： 今日第1款软件 下载链接\n\n群组： @Appshare_Group · 投稿",
+      "text": "标签： 内购兑换、效率\n\n备注： iOS≥17.0，0天未更\n\n推荐： 点此兑换\n\n链接： 今日第1款软件 下载链接\n\n群组： @Appshare_Group · 投稿",
+      "time": "2026-12-31T00:26:18+00:00",
+      "title": "标签： 内购兑换、效率"
+    },
+    {
+      "category": "苹果数码",
       "day": "2026-12-30",
       "id": "trial-b9ba30662d418dca4af5",
       "image": "https://9to5mac.com/wp-content/uploads/sites/6/2026/12/browser-choice-screen.jpg?quality=82&strip=all&w=1600",
