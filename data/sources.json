@@ -5014,8 +5014,24 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2026-12-31T18:44:16+08:00",
+      "last_update": "2026-12-31T19:29:02+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2026-12-31",
+          "hot": false,
+          "hour": "2026-12-31 19:00",
+          "id": "dc5821343cbe7952d07c",
+          "image": "",
+          "link": "https://t.me/xhqcankao/34070",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "原“死了么”APP团队近日完成近1000万元融资，目前公司估值2亿元。创始人吕功琛表示，计划明年年中启动以8000万美元估值的新一轮融资。该产品曾因名称引发关注，后转型为独居老人安全服务平台并更名为“在么在么”。\n\n目前，该平台采取政府集中采购、老人免费使用的模式，已积累约70万用户，融资主体为月境未来（杭州）科技有限公司。\n\n—— 凤凰网",
+          "text": "原“死了么”APP团队近日完成近1000万元融资，目前公司估值2亿元。创始人吕功琛表示，计划明年年中启动以8000万美元估值的新一轮融资。该产品曾因名称引发关注，后转型为独居老人安全服务平台并更名为“在么在么”。\n\n目前，该平台采取政府集中采购、老人免费使用的模式，已积累约70万用户，融资主体为月境未来（杭州）科技有限公司。\n\n—— 凤凰网",
+          "time": "2026-12-31T19:29:02+08:00",
+          "title": "原“死了么”APP团队完成近1000万融资，估值达2亿元",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-31",
@@ -33530,17 +33546,33 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 112,
+      "seven_day_count": 113,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 17,
+      "today_count": 18,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
     {
       "id": "tnews365",
-      "last_update": "2026-12-31T15:34:20+08:00",
+      "last_update": "2026-12-31T19:50:03+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2026-12-31",
+          "hot": false,
+          "hour": "2026-12-31 19:00",
+          "id": "190bda2c7ced53715332",
+          "image": "media/tnews365/35926_1.jpg",
+          "link": "https://t.me/tnews365/35926",
+          "source": "tnews365",
+          "source_name": "竹新社",
+          "summary": "当局未透露雪崩的具体时间，但表示救援队已派往现场，正协调救援工作。但由于恶劣天气，寻找遗体的过程极具挑战。\n（美联社）",
+          "text": "当局未透露雪崩的具体时间，但表示救援队已派往现场，正协调救援工作。但由于恶劣天气，寻找遗体的过程极具挑战。\n（美联社）",
+          "time": "2026-12-31T19:50:03+08:00",
+          "title": "印控克什米尔本迪博拉古雷兹山谷的一处偏远村庄12月31日发生雪崩，造成至少65人死亡",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2026-12-31",
@@ -37479,10 +37511,10 @@
         }
       ],
       "name": "竹新社",
-      "seven_day_count": 21,
+      "seven_day_count": 22,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 3,
       "type": "telegram",
       "url": "https://t.me/tnews365"
     },
@@ -93710,8 +93742,24 @@
     },
     {
       "id": "OneMillion_AI",
-      "last_update": "2026-12-31T19:02:47+08:00",
+      "last_update": "2026-12-31T19:49:35+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2026-12-31",
+          "hot": false,
+          "hour": "2026-12-31 19:00",
+          "id": "591d1b8f8d354115f303",
+          "image": "media/OneMillion_AI/7075_1.jpg",
+          "link": "https://t.me/OneMillion_AI/7075",
+          "source": "OneMillion_AI",
+          "source_name": "动察Beating AI News",
+          "summary": "谷歌尚未发布的模型 Gemini 4 Neon 2 现身 GitHub。\n\n谷歌 Linux 内核工程师 Roman Gushchin 近日在开源代码审查项目 Sashiko 公开了一份设计文档。他用 gemini-4-neon-2-high 搭配并发验证工具 TLA+，在 12 月 28 日对 14 份 Linux 内核提交做了盲测。\n\nSashiko 线上目前默认运行已发布的 Gemini 4 Neon。这次盲测的 14 份代码分成两组：10 份是此前被 Sashiko 漏检的并发漏洞，4 份是原本以为没问题的对照代码。\n\n在 10 份旧漏洞里，新模型找回 4 个原目标漏洞，在另外 5 份里查出其他并发隐患（其中 1 个已确认对应上游修复，其余尚未核实），仅 1 份漏报。在 4 份对照代码里，3 份真正干净的全部零误报，另 1 份英特尔音频驱动代码则被挖出一个上游至今未修复的并发死锁漏洞。\n\n文档同时说明，所有报出漏洞的案例全是模型读代码时先发现，再由工具复现确认，没有一次是工具单独撞出来的。由于还没补做不跑工具和旧版重跑的对照实验，目前还分不清成绩有多少归功于新模型、多少来自新验",
+          "text": "谷歌尚未发布的模型 Gemini 4 Neon 2 现身 GitHub。\n\n谷歌 Linux 内核工程师 Roman Gushchin 近日在开源代码审查项目 Sashiko 公开了一份设计文档。他用 gemini-4-neon-2-high 搭配并发验证工具 TLA+，在 12 月 28 日对 14 份 Linux 内核提交做了盲测。\n\nSashiko 线上目前默认运行已发布的 Gemini 4 Neon。这次盲测的 14 份代码分成两组：10 份是此前被 Sashiko 漏检的并发漏洞，4 份是原本以为没问题的对照代码。\n\n在 10 份旧漏洞里，新模型找回 4 个原目标漏洞，在另外 5 份里查出其他并发隐患（其中 1 个已确认对应上游修复，其余尚未核实），仅 1 份漏报。在 4 份对照代码里，3 份真正干净的全部零误报，另 1 份英特尔音频驱动代码则被挖出一个上游至今未修复的并发死锁漏洞。\n\n文档同时说明，所有报出漏洞的案例全是模型读代码时先发现，再由工具复现确认，没有一次是工具单独撞出来的。由于还没补做不跑工具和旧版重跑的对照实验，目前还分不清成绩有多少归功于新模型、多少来自新验证流程。\n\n信源\n\n动察 Beating 频道 · 动察 Beating 交流群",
+          "time": "2026-12-31T19:49:35+08:00",
+          "title": "谷歌未发布模型Gemini 4 Neon 2现身GitHub：盲测Linux内核挖出未修复死锁",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2026-12-31",
@@ -116114,10 +116162,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 133,
+      "seven_day_count": 134,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 20,
+      "today_count": 21,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
