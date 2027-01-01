@@ -621,12 +621,167 @@ class MobileFirstViewBrowserTests(unittest.TestCase):
         page.clock.fast_forward(16_000)
         self.assertIn('正在加载', page.locator('#hotHost').inner_text())
 
-        # 超过 25s 后台限时后，给出失败提示不再死挂
+        # 超过 25s 后台限时后，给出失败提示与页内可点击重试按钮，不再死挂
         page.clock.fast_forward(10_000)
         page.wait_for_function(
             "() => (document.querySelector('#hotHost')?.textContent || '').includes('热搜暂时没加载出来')",
             timeout=3000,
         )
+        page.locator('#hotHost .load-err button[data-hot-retry]').wait_for(state='visible', timeout=3000)
+
+    def test_hot_failure_and_timeout_provide_visible_in_place_retry_and_recover(self):
+        """热搜页 #btnRefresh 隐藏时，连接重置与 25s 超时均应在页内提供真实可点击重试，无自动重试循环，放行后恢复。"""
+        cases = (
+            (390, 'light', 'connectionreset'),
+            (390, 'dark', 'connectionreset'),
+            (1280, 'dark', 'timeout'),
+        )
+        for width, scheme, mode in cases:
+            with self.subTest(width=width, scheme=scheme, mode=mode):
+                hot_hits = {'count': 0}
+                fail_mode = {'active': mode}
+
+                def handler(route, rel, _state):
+                    if rel == 'data/hotsearch.json':
+                        hot_hits['count'] += 1
+                        if fail_mode['active'] == 'connectionreset':
+                            route.abort('connectionreset')
+                            return True
+                        if fail_mode['active'] == 'timeout':
+                            return True
+                    return False
+
+                page, _state, _ = self._make_page(
+                    width,
+                    handler=handler,
+                    color_scheme=scheme,
+                    install_clock=(mode == 'timeout'),
+                )
+                page.goto('https://rebang.test/index.html', wait_until='domcontentloaded')
+                page.wait_for_selector('#app:not([aria-busy])', timeout=3000)
+
+                if width < 600:
+                    page.locator('.tabbar [data-view="hot"]').click()
+                else:
+                    page.locator('.desk-nav [data-desk-view="hot"]').click()
+                page.locator('#view-hot.on').wait_for(timeout=3000)
+                self.assertFalse(page.locator('#btnRefresh').is_visible())
+
+                if mode == 'timeout':
+                    page.clock.fast_forward(26_000)
+
+                retry_btn = page.locator('#hotHost .load-err button[data-hot-retry]')
+                retry_btn.wait_for(state='visible', timeout=3000)
+                hot_text = page.locator('#hotHost').inner_text()
+                self.assertIn('热搜暂时没加载出来', hot_text)
+                self.assertNotIn('点右上角刷新', hot_text)
+                box = retry_btn.bounding_box()
+                self.assertIsNotNone(box)
+                self.assertGreater(box['width'], 40)
+                self.assertGreaterEqual(box['height'], 36)
+
+                # 无隐式自动重试循环
+                hits_before = hot_hits['count']
+                if mode == 'timeout':
+                    page.clock.fast_forward(5_000)
+                else:
+                    page.wait_for_timeout(300)
+                self.assertEqual(hot_hits['count'], hits_before)
+
+                # 首次手动重试仍失败时，仅发 1 次请求并回到可重试态，不陷入自动循环
+                retry_btn.click()
+                if mode == 'timeout':
+                    page.clock.fast_forward(26_000)
+                retry_btn.wait_for(state='visible', timeout=3000)
+                self.assertEqual(hot_hits['count'], hits_before + 1)
+
+                # 恢复网络后真实点击重试按钮，成功渲染热搜列表
+                fail_mode['active'] = None
+                retry_btn.click()
+                page.locator('#hotHost .hot-list li').first.wait_for(state='visible', timeout=3000)
+                self.assertEqual(hot_hits['count'], hits_before + 2)
+                self.assertIn('今天-v1热搜 1', page.locator('#hotHost .hot-list li').first.inner_text())
+                self.assertEqual(page.locator('#hotHost .load-err').count(), 0)
+
+    def test_hot_retry_avoids_duplicate_past_day_overwrite_and_stale_build_drift(self):
+        """热搜重试防重复发包、切往日不被迟到今日结果覆盖，且跨版本发布时自动换版不漂移。"""
+        # 1) 重试在途防重复 + 切换历史日不被今日迟到响应覆盖
+        phase = {'step': 'fail'}
+        held_retry = []
+
+        def handler_past(route, rel, _state):
+            if rel == 'data/hotsearch/index.json':
+                route.fulfill(json={'schema': 'rebang.hotsearch-index/1', 'dates': [{'date': '2026-12-08'}, {'date': '2026-12-07'}]})
+                return True
+            if rel == 'data/hotsearch/2026-12-07.json':
+                route.fulfill(json=_hot('往日-12-07'))
+                return True
+            if rel == 'data/hotsearch.json':
+                if phase['step'] == 'fail':
+                    route.abort('connectionreset')
+                    return True
+                if phase['step'] == 'hold':
+                    held_retry.append(route)
+                    return True
+            return False
+
+        page, state, _ = self._make_page(390, handler=handler_past)
+        page.goto('https://rebang.test/index.html')
+        page.wait_for_selector('#app:not([aria-busy])', timeout=3000)
+        page.locator('.tabbar [data-view="hot"]').click()
+        retry_btn = page.locator('#hotHost .load-err button[data-hot-retry]')
+        retry_btn.wait_for(state='visible', timeout=3000)
+
+        phase['step'] = 'hold'
+        retry_btn.click()
+        page.wait_for_function(
+            "() => (document.querySelector('#hotHost')?.textContent || '').includes('正在加载')",
+            timeout=3000,
+        )
+        self.assertEqual(len(held_retry), 1)
+        self.assertEqual(page.locator('#hotHost button[data-hot-retry]').count(), 0)
+
+        # 今日重试在途时切到 12月7日，再放行今日热搜：不得覆盖 12月7日视图
+        page.locator('#hotDates [data-hot-day="2026-12-07"]').click()
+        page.locator('#hotHost .hot-list li').first.wait_for(state='visible', timeout=3000)
+        self.assertIn('往日-12-07热搜 1', page.locator('#hotHost .hot-list li').first.inner_text())
+
+        self._fulfill_static(held_retry[0], state['site'], 'data/hotsearch.json')
+        page.wait_for_timeout(200)
+        self.assertEqual(page.locator('#hotDates .chip.on').inner_text(), '12月7日')
+        self.assertIn('往日-12-07热搜 1', page.locator('#hotHost .hot-list li').first.inner_text())
+
+        # 切回「今天」，直接看到已就绪的今日热搜
+        page.locator('#hotDates [data-hot-day=""]').click()
+        page.wait_for_function(
+            "() => (document.querySelector('#hotHost .hot-list li')?.textContent || '').includes('今天-v1热搜 1')",
+            timeout=3000,
+        )
+
+        # 2) 冷启动 v1 热搜失败，服务端切到 v2 后点重试：应恢复为 v2 热搜，不留旧版漂移
+        fail_v1 = {'active': True}
+
+        def handler_stale(route, rel, st):
+            if rel == 'data/hotsearch.json' and fail_v1['active']:
+                route.abort('connectionreset')
+                return True
+            return False
+
+        page2, state2, _ = self._make_page(390, handler=handler_stale)
+        page2.goto('https://rebang.test/index.html')
+        page2.wait_for_selector('#app:not([aria-busy])', timeout=3000)
+        page2.locator('.tabbar [data-view="hot"]').click()
+        retry_btn2 = page2.locator('#hotHost .load-err button[data-hot-retry]')
+        retry_btn2.wait_for(state='visible', timeout=3000)
+
+        fail_v1['active'] = False
+        state2['site'] = self.site_v2
+        retry_btn2.click()
+        page2.wait_for_function(
+            "() => (document.querySelector('#hotHost .hot-list li')?.textContent || '').includes('今天-v2热搜 1')",
+            timeout=4000,
+        )
+        self.assertNotIn('今天-v1', page2.locator('#hotHost').inner_text())
 
     def test_refresh_reopen_respects_back_and_new_navigation_while_preserving_idle_reopen(self):
         """换版刷新等待首屏期间：未操作时仍重开原文章；若用户已点返回、切到简报或切到另一篇文章，放行后不得把旧文章重新顶出来。"""

@@ -2191,14 +2191,24 @@
       if (chRecoveryPromise === req) chRecoveryPromise = null;
     }
   }
-  function loadCurrentHot(epoch, fresh, repaint = true) {
+  function loadCurrentHot(epoch, fresh, repaint = true, {recoverStale = false} = {}) {
     hotAttemptedEpoch = epoch;
-    const request = readPublicationJSON('hotsearch.json', epoch, fresh, BG_TIMEOUT, false).catch(() => null).then(data => {
-      if (epoch !== dataEpoch || hotRequest !== request) return;
-      hotRequest = null;
-      hot = data;
-      if (repaint && currentView() === 'hot' && !hotDay) renderHotBody();
-    });
+    let stale = false;
+    const request = readPublicationJSON('hotsearch.json', epoch, fresh, BG_TIMEOUT, false)
+      .catch(err => {
+        if (err instanceof StaleBuild) stale = true;
+        return null;
+      })
+      .then(async data => {
+        if (epoch !== dataEpoch || hotRequest !== request) return;
+        hotRequest = null;
+        hot = data;
+        if (!data && stale && recoverStale && currentView() === 'hot' && !hotDay) {
+          const recovered = await recoverChannelBuild(epoch, {manual: true});
+          if (recovered || epoch !== dataEpoch) return;
+        }
+        if (repaint && currentView() === 'hot' && !hotDay) renderHotBody();
+      });
     return (hotRequest = request);
   }
   function repaintChannelSectionPreserveScroll(slug) {
@@ -3510,7 +3520,12 @@
     const host = $('#hotHost');
     const payload = hotPayload();
     if ((hotDay && payload === undefined) || (!hotDay && !payload && hotRequest)) { host.innerHTML = `<div class="hot-top">${hotDatesHTML()}</div><p class="muted" role="status">正在加载…</p>`; return; }
-    if (!payload || !(payload.providers || []).length) { host.innerHTML = `<div class="hot-top">${hotDatesHTML()}</div><p class="muted">${hotDay ? '这天没有存下热搜。' : '热搜暂时没加载出来，稍后点右上角刷新再试。'}</p>`; return; }
+    if (!payload || !(payload.providers || []).length) {
+      host.innerHTML = `<div class="hot-top">${hotDatesHTML()}</div>${hotDay
+        ? '<p class="muted">这天没有存下热搜。</p>'
+        : '<div class="load-err" role="status"><span>热搜暂时没加载出来。</span><button type="button" data-hot-retry>再试一次</button></div>'}`;
+      return;
+    }
     const act = (payload.providers || []).find(p => p.id === hotActive) || payload.providers.find(p => p.status === 'ok') || payload.providers[0];
     const note = hotDay && payload.generated_at ? `这是 ${L.fmtDay(hotDay + 'T12:00:00+08:00')} 最后一次抓到的榜单（${L.fmtTime(payload.generated_at)}）` :
       (act && act.status === 'ok' && (act.fetched_at || payload.generated_at) ? `${L.hotShort(act.name)} · 抓取于 ${L.fmtWhen(act.fetched_at || payload.generated_at)}` : '');
@@ -3543,6 +3558,12 @@
       loadCurrentHot(dataEpoch, dataEpoch > 0, true);
     }
     await ensureHotIndex();
+    renderHotBody();
+  }
+  function retryCurrentHot() {
+    if (!meta || hotDay || hotRequest) return;
+    hot = null;
+    loadCurrentHot(dataEpoch, true, true, {recoverStale: true});
     renderHotBody();
   }
   async function pickHotDay(day) {
@@ -7086,6 +7107,7 @@
     if (tab) { hotActive = tab.dataset.hot; renderHotBody(); return; }
     const day = t.closest('#hotDates [data-hot-day]');
     if (day) { pickHotDay(day.dataset.hotDay); return; }
+    if (t.closest('[data-hot-retry]')) { retryCurrentHot(); return; }
     const r = t.closest('[data-retry]');
     if (r) {
       const slug = r.dataset.retry;
