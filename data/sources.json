@@ -5014,8 +5014,24 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2027-01-01T17:36:42+08:00",
+      "last_update": "2027-01-01T21:44:31+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2027-01-01",
+          "hot": false,
+          "hour": "2027-01-01 21:00",
+          "id": "9963cb0dd4677e175b44",
+          "image": "",
+          "link": "https://t.me/xhqcankao/34078",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "OpenAI 承认旗下 Codex Desktop 应用存在漏洞，导致用户在关闭分析功能后，本地代码差异数据仍被发送至服务器。OpenAI 表示该漏洞于6月随版本更新引入，目前已禁用相关功能并完成清理。公司称涉事数据未被处理或用于模型训练，且正在删除存储的所有此类未授权数据，但因未保留相关记录，无法告知受影响用户具体被采集了哪些信息。\n\n测试显示，这些差异数据不仅包含文件路径，还可能包含模拟的凭据信息。研究人员在测试中观察到四次成功的HTTP 200响应。\n\n—— Hacker News",
+          "text": "OpenAI 承认旗下 Codex Desktop 应用存在漏洞，导致用户在关闭分析功能后，本地代码差异数据仍被发送至服务器。OpenAI 表示该漏洞于6月随版本更新引入，目前已禁用相关功能并完成清理。公司称涉事数据未被处理或用于模型训练，且正在删除存储的所有此类未授权数据，但因未保留相关记录，无法告知受影响用户具体被采集了哪些信息。\n\n测试显示，这些差异数据不仅包含文件路径，还可能包含模拟的凭据信息。研究人员在测试中观察到四次成功的HTTP 200响应。\n\n—— Hacker News",
+          "time": "2027-01-01T21:44:31+08:00",
+          "title": "OpenAI 承认 Codex Desktop 在用户关闭分析功能后仍收集代码差异数据",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2027-01-01",
@@ -33658,10 +33674,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 100,
+      "seven_day_count": 101,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 5,
+      "today_count": 6,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -34267,7 +34283,7 @@
           "hot": true,
           "hour": "2026-12-18 21:00",
           "id": "b556a1436926ddc97c06",
-          "image": "media/tnews365/35887_1.webp",
+          "image": "",
           "link": "https://t.me/tnews365/35887",
           "source": "tnews365",
           "source_name": "竹新社",
@@ -54442,8 +54458,40 @@
     },
     {
       "id": "shuangyunews_rss",
-      "last_update": "2026-12-31T14:40:54+08:00",
+      "last_update": "2027-01-01T21:26:30+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2027-01-01",
+          "hot": false,
+          "hour": "2027-01-01 21:00",
+          "id": "82016d7348df6c869e62",
+          "image": "",
+          "link": "https://t.me/shuangyunews_rss/16565",
+          "source": "shuangyunews_rss",
+          "source_name": "看新闻 学英语 双语新闻",
+          "summary": "看新闻 学英语 双语新闻 pinned a photo",
+          "text": "看新闻 学英语 双语新闻 pinned a photo",
+          "time": "2027-01-01T21:26:30+08:00",
+          "title": "看新闻 学英语 双语新闻 pinned a photo",
+          "type": "telegram"
+        },
+        {
+          "category": "其他",
+          "day": "2027-01-01",
+          "hot": false,
+          "hour": "2027-01-01 21:00",
+          "id": "c6bd3ffa9a460e485e35",
+          "image": "media/shuangyunews_rss/16564_1.jpg",
+          "link": "https://t.me/shuangyunews_rss/16564",
+          "source": "shuangyunews_rss",
+          "source_name": "看新闻 学英语 双语新闻",
+          "summary": "导入下载百度网盘内文件 不限速\n\nPandown年卡 限时超低价格\n\n体验码，进群免费领取\n\n请务必先试用免费激活码\n掌握使用方法再考虑购买\n\n频道推荐：白嫖使我快乐",
+          "text": "导入下载百度网盘内文件 不限速\n\nPandown年卡 限时超低价格\n\n体验码，进群免费领取\n\n请务必先试用免费激活码\n掌握使用方法再考虑购买\n\n频道推荐：白嫖使我快乐",
+          "time": "2027-01-01T21:26:29+08:00",
+          "title": "百度网盘Pandown激活码",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2026-12-31",
@@ -59534,10 +59582,10 @@
         }
       ],
       "name": "看新闻 学英语 双语新闻",
-      "seven_day_count": 24,
+      "seven_day_count": 26,
       "stale_hours": 24.0,
-      "status": "stale",
-      "today_count": 0,
+      "status": "ok",
+      "today_count": 2,
       "type": "telegram",
       "url": "https://t.me/shuangyunews_rss"
     },
@@ -63903,7 +63951,7 @@
           "hot": false,
           "hour": "2026-12-18 21:00",
           "id": "09e1b650be26a028d4c0",
-          "image": "media/zaihuapd/45863_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45863",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -94371,7 +94419,7 @@
         {
           "category": "科技",
           "day": "2027-01-01",
-          "hot": false,
+          "hot": true,
           "hour": "2027-01-01 10:00",
           "id": "264381cc4e59c70d1c1a",
           "image": "media/OneMillion_AI/7078_1.jpg",
