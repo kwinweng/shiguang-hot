@@ -915,7 +915,7 @@ class MobileFirstViewBrowserTests(unittest.TestCase):
         self.assertEqual(state_flags['meta_hits'], meta_before_refresh + 1)
 
     def test_hung_hot_index_shows_loading_feedback_before_timeout(self):
-        """热搜日期索引 hotsearch/index.json 卡住时，切到热搜页立即有可见加载反馈，不白屏干等 25s。"""
+        """热搜日期索引 hotsearch/index.json 卡住时，已就绪的今日热搜立即可读且显示往日加载提示，超时后清除提示。"""
         def handler(route, rel, _state):
             if rel == 'data/hotsearch/index.json':
                 return True
@@ -931,11 +931,181 @@ class MobileFirstViewBrowserTests(unittest.TestCase):
             "() => (document.querySelector('#hotHost')?.textContent || '').includes('正在加载')",
             timeout=3000,
         )
-
-        # 超时后降级为仅「今天」并正常渲染今日热搜
-        page.clock.fast_forward(26_000)
-        page.locator('#hotHost .hot-list li').first.wait_for(state='visible', timeout=3000)
+        # 今日热搜数据已到时不得被日期索引阻塞 25s：立即、11s、26s 均可读到 8 条
+        self.assertEqual(page.locator('#hotHost .hot-list li').count(), 8)
         self.assertIn('今天-v1热搜 1', page.locator('#hotHost .hot-list li').first.inner_text())
+
+        page.clock.fast_forward(11_000)
+        self.assertEqual(page.locator('#hotHost .hot-list li').count(), 8)
+
+        # 超时后降级为仅「今天」并清除日期加载提示，今日热搜保持可读
+        page.clock.fast_forward(15_000)
+        page.wait_for_function(
+            "() => !(document.querySelector('#hotHost')?.textContent || '').includes('正在加载')",
+            timeout=3000,
+        )
+        self.assertEqual(page.locator('#hotHost .hot-list li').count(), 8)
+        self.assertIn('今天-v1热搜 1', page.locator('#hotHost .hot-list li').first.inner_text())
+
+    def test_hot_retry_replaces_stale_hot_index_without_overwrite_on_late_timeout_or_response(self):
+        """场景 1：旧 meta 与旧 hotsearch/index.json 同时在途，重试拿回 2 个日期后，旧索引超时或迟到均不得覆盖为 1 个日期。"""
+        for late_mode in ('timeout', 'late_response'):
+            with self.subTest(late_mode=late_mode):
+                hold_first = {'meta': True, 'idx': True}
+                held_old_idx = []
+                idx_hits = {'count': 0}
+
+                def handler(route, rel, _state):
+                    if rel == 'data/meta.json' and hold_first['meta']:
+                        return True
+                    if rel == 'data/hotsearch/index.json':
+                        idx_hits['count'] += 1
+                        if hold_first['idx']:
+                            held_old_idx.append(route)
+                            return True
+                        route.fulfill(json={
+                            'schema': 'rebang.hotsearch-index/1',
+                            'dates': [{'date': '2026-12-08'}, {'date': '2026-12-07'}],
+                        })
+                        return True
+                    if rel == 'data/hotsearch/2026-12-07.json':
+                        route.fulfill(json=_hot('往日-12-07'))
+                        return True
+                    return False
+
+                page, _state, _ = self._make_page(390, handler=handler, install_clock=True)
+                page.goto('https://rebang.test/index.html', wait_until='domcontentloaded')
+                page.locator('.tabbar [data-view="hot"]').click()
+                page.locator('#view-hot.on').wait_for(timeout=3000)
+                self.assertEqual(len(held_old_idx), 1)
+
+                # 9s 时 meta 超时、旧 index.json 仍在途（25s 才超时）
+                page.clock.fast_forward(9_000)
+                retry_btn = page.locator('#hotHost .load-err button[data-hot-retry]')
+                retry_btn.wait_for(state='visible', timeout=3000)
+
+                # 恢复网络并真实点击重试：新索引返回 2 个日期且今日热搜渲染成功
+                hold_first['meta'] = False
+                hold_first['idx'] = False
+                retry_btn.click()
+                page.locator('#hotHost .hot-list li').first.wait_for(state='visible', timeout=4000)
+                page.wait_for_function(
+                    "() => document.querySelectorAll('#hotDates .chip').length === 2",
+                    timeout=3000,
+                )
+                self.assertEqual(idx_hits['count'], 2)
+
+                if late_mode == 'timeout':
+                    # 再推进 20s 让旧 index 请求触发 25s 超时
+                    page.clock.fast_forward(20_000)
+                else:
+                    # 旧 index 迟到返回空日期列表，同样不得覆盖新结果
+                    held_old_idx[0].fulfill(json={'schema': 'rebang.hotsearch-index/1', 'dates': []})
+                    page.wait_for_timeout(150)
+
+                self.assertEqual(page.locator('#hotDates .chip').count(), 2)
+                # 切走再切回热搜，缓存中的 hotIndex 依然保留 2 个日期且往日可点
+                page.locator('.tabbar [data-view="channels"]').click()
+                page.locator('.tabbar [data-view="hot"]').click()
+                page.wait_for_timeout(150)
+                self.assertEqual(page.locator('#hotDates .chip').count(), 2)
+                page.locator('#hotDates [data-hot-day="2026-12-07"]').click()
+                page.wait_for_function(
+                    "() => (document.querySelector('#hotHost .hot-list li')?.textContent || '').includes('往日-12-07热搜 1')",
+                    timeout=3000,
+                )
+
+    def test_hot_index_arrival_patches_dates_without_clobbering_provider_or_scroll(self):
+        """场景 2：今日热搜已就绪而日期索引卡住时，先可读热搜并支持切榜/滚动；索引迟到后仅补齐日期条，不冲掉榜单与滚动位。"""
+        held_idx = []
+        idx_hits = {'count': 0}
+        multi_hot = {
+            'schema': 'rebang.hotsearch/1',
+            'generated_at': NOW.isoformat(),
+            'providers': [
+                {
+                    'id': 'baidu',
+                    'name': '百度热搜',
+                    'status': 'ok',
+                    'fetched_at': NOW.isoformat(),
+                    'items': [
+                        {'rank': i + 1, 'title': f'百度热搜 {i + 1}', 'url': f'https://hot.test/baidu/{i}', 'hot': 1000 - i}
+                        for i in range(15)
+                    ],
+                },
+                {
+                    'id': 'zhihu',
+                    'name': '知乎热榜',
+                    'status': 'ok',
+                    'fetched_at': NOW.isoformat(),
+                    'items': [
+                        {'rank': i + 1, 'title': f'知乎热榜 {i + 1}', 'url': f'https://hot.test/zhihu/{i}', 'hot': 900 - i}
+                        for i in range(15)
+                    ],
+                },
+            ],
+        }
+
+        def handler(route, rel, _state):
+            if rel == 'data/hotsearch.json':
+                pub = json.loads((self.site_v1 / 'data/meta.json').read_text(encoding='utf-8'))['publication_id']
+                route.fulfill(json={**multi_hot, 'publication_id': pub})
+                return True
+            if rel == 'data/hotsearch/index.json':
+                idx_hits['count'] += 1
+                held_idx.append(route)
+                return True
+            if rel == 'data/hotsearch/2026-12-07.json':
+                route.fulfill(json=_hot('往日-12-07'))
+                return True
+            return False
+
+        page, _state, _ = self._make_page(390, handler=handler, install_clock=True)
+        page.goto('https://rebang.test/index.html', wait_until='domcontentloaded')
+        page.wait_for_selector('#app:not([aria-busy])', timeout=3000)
+
+        # 首次点热搜：日期索引卡住时，百度热搜 15 条立即可见，且日期栏带加载提示
+        page.locator('.tabbar [data-view="hot"]').click()
+        page.locator('#hotHost .hot-list li').first.wait_for(state='visible', timeout=3000)
+        self.assertEqual(page.locator('#hotHost .hot-list li').count(), 15)
+        self.assertIn('正在加载', page.locator('#hotDates').inner_text())
+        self.assertEqual(idx_hits['count'], 1)
+
+        # 索引未到时，用户切换到「知乎」榜并向下滚动
+        page.locator('#hotHost [data-hot="zhihu"]').click()
+        page.wait_for_function(
+            "() => (document.querySelector('#hotHost .hot-list li')?.textContent || '').includes('知乎热榜 1')",
+            timeout=3000,
+        )
+        scrolled = page.evaluate("""() => {
+            const sub = document.querySelector('#hotSub');
+            sub.scrollTop = 180;
+            return sub.scrollTop;
+        }""")
+        self.assertGreater(scrolled, 100)
+
+        # 11s 后放行日期索引：仅补齐 #hotDates，保留知乎榜、滚动位，无重复请求
+        page.clock.fast_forward(11_000)
+        held_idx[0].fulfill(json={
+            'schema': 'rebang.hotsearch-index/1',
+            'dates': [{'date': '2026-12-08'}, {'date': '2026-12-07'}],
+        })
+        page.wait_for_function(
+            "() => document.querySelectorAll('#hotDates .chip').length === 2 && !(document.querySelector('#hotHost')?.textContent || '').includes('正在加载')",
+            timeout=3000,
+        )
+        self.assertEqual(idx_hits['count'], 1)
+        self.assertEqual(page.locator('#hotHost [data-hot="zhihu"].on').count(), 1)
+        self.assertIn('知乎热榜 1', page.locator('#hotHost .hot-list li').first.inner_text())
+        after_scroll = page.evaluate("() => document.querySelector('#hotSub').scrollTop")
+        self.assertEqual(after_scroll, scrolled)
+
+        # 补齐的往日日期可正常点击查看
+        page.locator('#hotDates [data-hot-day="2026-12-07"]').click()
+        page.wait_for_function(
+            "() => (document.querySelector('#hotHost .hot-list li')?.textContent || '').includes('往日-12-07热搜 1')",
+            timeout=3000,
+        )
 
     def test_refresh_reopen_respects_back_and_new_navigation_while_preserving_idle_reopen(self):
         """换版刷新等待首屏期间：未操作时仍重开原文章；若用户已点返回、切到简报或切到另一篇文章，放行后不得把旧文章重新顶出来。"""

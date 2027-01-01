@@ -276,6 +276,7 @@
   let hotDay = null;              // null = 现在（data/hotsearch.json），否则 YYYY-MM-DD
   let hotIndex = null;
   let hotIndexReq = null;
+  let hotIndexSeq = 0;
   const hotDays = {};
   let bloggers = null;
   let plat = 'all';
@@ -3496,14 +3497,21 @@
   }
 
   /* ---------- 热搜（底栏，替换原历史页） ---------- */
+  function resetHotIndex() {
+    hotIndex = null;
+    hotIndexReq = null;
+    hotIndexSeq++;
+  }
   async function ensureHotIndex() {
     if (hotIndex) return hotIndex;
     if (hotIndexReq) return hotIndexReq;
     const epoch = dataEpoch;
-    const req = (async () => {
+    const seq = ++hotIndexSeq;
+    let req;
+    req = (async () => {
       let data;
       try { data = await getJSON('hotsearch/index.json', epoch > 0, BG_TIMEOUT, false); } catch (e) { data = {dates: []}; }
-      if (epoch !== dataEpoch) return hotIndex || {dates: []};
+      if (epoch !== dataEpoch || seq !== hotIndexSeq || hotIndexReq !== req) return hotIndex || {dates: []};
       hotIndex = data;
       return hotIndex;
     })();
@@ -3520,7 +3528,15 @@
     return [{date: null, label: '今天'}].concat(past.map(d => { const [, m, dd] = d.date.split('-').map(Number); return {date: d.date, label: `${m}月${dd}日`}; }));
   }
   function hotDatesHTML() {
-    return `<div class="dates hot-dates" id="hotDates" role="tablist" aria-label="选日期">${hotDayChips().map(c => `<button type="button" role="tab" class="chip${(c.date || null) === hotDay ? ' on' : ''}" data-hot-day="${c.date || ''}" aria-selected="${(c.date || null) === hotDay}">${L.esc(c.label)}</button>`).join('')}</div>`;
+    const chips = hotDayChips().map(c => `<button type="button" role="tab" class="chip${(c.date || null) === hotDay ? ' on' : ''}" data-hot-day="${c.date || ''}" aria-selected="${(c.date || null) === hotDay}">${L.esc(c.label)}</button>`).join('');
+    const loading = !hotIndex && hotIndexReq ? '<span class="subbar-stat" data-hot-dates-loading role="status">正在加载往日…</span>' : '';
+    return `<div class="dates hot-dates" id="hotDates" role="tablist" aria-label="选日期">${chips}${loading}</div>`;
+  }
+  function syncHotDates() {
+    const bar = $('#hotDates');
+    if (!bar) return false;
+    bar.outerHTML = hotDatesHTML();
+    return true;
   }
   /** 一行热搜的站内 id（已读变灰、长按收藏都用它）：外链地址的哈希 */
   function hotIdOf(href) { let h = 0; for (const c of String(href)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return 'hot-' + h.toString(36); }
@@ -3565,20 +3581,21 @@
     if (!hot && !hotRequest && meta && hotAttemptedEpoch !== dataEpoch) {
       loadCurrentHot(dataEpoch, dataEpoch > 0, true);
     }
-    if (!hotIndex) {
-      const host = $('#hotHost');
-      if (host && !host.childElementCount) {
-        host.innerHTML = '<p class="muted" role="status">正在加载…</p>';
+    const idxPromise = !hotIndex ? ensureHotIndex() : null;
+    const idxEpoch = dataEpoch;
+    const idxSeq = hotIndexSeq;
+    renderHotBody();
+    if (idxPromise) {
+      await idxPromise;
+      if (idxEpoch === dataEpoch && idxSeq === hotIndexSeq && currentView() === 'hot') {
+        if (!syncHotDates()) renderHotBody();
       }
     }
-    await ensureHotIndex();
-    if (currentView() === 'hot') renderHotBody();
   }
   function retryCurrentHot() {
     if (hotDay || hotRequest || (!meta && bootInFlight)) return;
     if (!meta) {
-      hotIndex = null;
-      hotIndexReq = null;
+      resetHotIndex();
       runBootLoad({retry: true});
       renderHotBody();
       return;
@@ -5858,7 +5875,7 @@
     blRequest = blVersion = blFailure = null; blFresh = blRecoveryUsed = false;
     $('#blRows').replaceChildren(); $('#blProfile').hidden = true; $('#blFoot').replaceChildren(); syncBloggerTopBar();
     if (blProfileBack) blProfileBack.scrollTop = 0;
-    hotIndex = null; hotIndexReq = null; Object.keys(hotDays).forEach(k => delete hotDays[k]);
+    resetHotIndex(); Object.keys(hotDays).forEach(k => delete hotDays[k]);
     if (changed) {
       viewScroll.clear();
       pendingList = null;
@@ -7362,8 +7379,7 @@
     const myBootSeq = ++bootRunSeq;
     bootInFlight = true;
     if (retry) {
-      hotIndex = null;
-      hotIndexReq = null;
+      resetHotIndex();
       showBootLoading();
     }
     const epoch = dataEpoch;
