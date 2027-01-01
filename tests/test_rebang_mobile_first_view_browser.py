@@ -783,6 +783,160 @@ class MobileFirstViewBrowserTests(unittest.TestCase):
         )
         self.assertNotIn('今天-v1', page2.locator('#hotHost').inner_text())
 
+    def test_hot_tab_when_meta_pending_and_failed_reboots_on_click(self):
+        """R1 阻断 1：meta.json 在途时切热搜须显示加载中；超时失败后点热搜页「再试一次」须重启加载并恢复全功能。"""
+        counts = {'meta': 0, 'hot': 0}
+        hold_meta = {'active': True}
+
+        def handler(route, rel, _state):
+            if rel == 'data/meta.json':
+                counts['meta'] += 1
+                if hold_meta['active']:
+                    return True
+            if rel == 'data/hotsearch.json':
+                counts['hot'] += 1
+            return False
+
+        page, _state, _ = self._make_page(390, handler=handler, install_clock=True)
+        page.goto('https://rebang.test/index.html', wait_until='domcontentloaded')
+
+        # 1) meta.json 仍在请求时切到热搜：必须显示「正在加载」，不能误报失败
+        page.locator('.tabbar [data-view="hot"]').click()
+        page.locator('#view-hot.on').wait_for(timeout=3000)
+        page.wait_for_function(
+            "() => (document.querySelector('#hotHost')?.textContent || '').includes('正在加载')",
+            timeout=3000,
+        )
+        self.assertNotIn('热搜暂时没加载出来', page.locator('#hotHost').inner_text())
+        self.assertEqual(page.locator('#hotHost [data-hot-retry]').count(), 0)
+        self.assertFalse(page.locator('#btnRefresh').is_visible())
+
+        # 2) 推进至 meta.json 超时：热搜页转为失败态且出现可点击「再试一次」，#app 解除忙碌
+        page.clock.fast_forward(10_000)
+        retry_btn = page.locator('#hotHost .load-err button[data-hot-retry]')
+        retry_btn.wait_for(state='visible', timeout=3000)
+        self.assertIsNone(page.locator('#app').get_attribute('aria-busy'))
+
+        # 3) 首次点「再试一次」若仍超时，应回到可重试态且无自动循环
+        meta_before_fail_retry = counts['meta']
+        retry_btn.click()
+        page.wait_for_function(
+            "() => (document.querySelector('#hotHost')?.textContent || '').includes('正在加载')",
+            timeout=3000,
+        )
+        self.assertEqual(counts['meta'], meta_before_fail_retry + 1)
+        page.clock.fast_forward(10_000)
+        retry_btn.wait_for(state='visible', timeout=3000)
+
+        # 4) 恢复网络后真实点击「再试一次」：仅增 1 次 meta 请求，完成启动并渲染热搜，按钮消失
+        hold_meta['active'] = False
+        meta_before = counts['meta']
+        retry_btn.click()
+        page.locator('#hotHost .hot-list li').first.wait_for(state='visible', timeout=4000)
+        self.assertEqual(counts['meta'], meta_before + 1)
+        self.assertEqual(counts['hot'], 1)
+        self.assertEqual(page.locator('#hotHost [data-hot-retry]').count(), 0)
+        self.assertIn('今天-v1热搜 1', page.locator('#hotHost .hot-list li').first.inner_text())
+        self.assertIsNone(page.locator('#app').get_attribute('aria-busy'))
+
+        # 5) 搜索、频道内容与刷新均正常可用
+        page.locator('#btnSearch').click()
+        page.locator('#search-panel.on').wait_for(timeout=3000)
+        page.locator('#search-panel [data-search-input]').wait_for(state='visible', timeout=3000)
+        page.keyboard.press('Escape')
+        page.locator('#search-panel.on').wait_for(state='hidden', timeout=3000)
+
+        page.locator('.tabbar [data-view="channels"]').click()
+        self.assertEqual(page.locator('.ch-sec[data-ch="current"] .feed-row').count(), 6)
+        meta_before_refresh = counts['meta']
+        page.locator('#btnRefresh').click()
+        page.wait_for_function("() => document.querySelector('#toast')?.textContent.includes('已是最新')", timeout=3000)
+        self.assertEqual(counts['meta'], meta_before_refresh + 1)
+
+    def test_mid_boot_hot_retry_version_change_completes_boot_and_clears_busy(self):
+        """R1 阻断 2：启动途中首屏频道卡住且热搜失败，切 v2 点热搜重试换版后必须完成启动收尾并清 aria-busy。"""
+        state_flags = {'v2': False, 'held_v1_current': [], 'meta_hits': 0}
+
+        def handler(route, rel, _state):
+            if rel == 'data/meta.json':
+                state_flags['meta_hits'] += 1
+                return False
+            if rel == 'data/channel/current/page-1.json' and not state_flags['v2']:
+                state_flags['held_v1_current'].append(route)
+                return True
+            if rel == 'data/hotsearch.json' and not state_flags['v2']:
+                route.abort('connectionreset')
+                return True
+            return False
+
+        page, state, _ = self._make_page(390, handler=handler)
+        page.goto('https://rebang.test/index.html', wait_until='domcontentloaded')
+        page.wait_for_function("() => true")
+        page.wait_for_timeout(150)
+
+        # 启动尚未结束（v1 current 卡住），用户切到热搜看到重试按钮
+        page.locator('.tabbar [data-view="hot"]').click()
+        retry_btn = page.locator('#hotHost .load-err button[data-hot-retry]')
+        retry_btn.wait_for(state='visible', timeout=3000)
+
+        # 服务端切到 v2 后点热搜「再试一次」，触发换版安装
+        state_flags['v2'] = True
+        state['site'] = self.site_v2
+        retry_btn.click()
+        page.wait_for_function(
+            "() => (document.querySelector('#hotHost .hot-list li')?.textContent || '').includes('今天-v2热搜 1')",
+            timeout=4000,
+        )
+
+        # 放行迟到的旧版 v1 current/page-1.json，不得倒写 v2 或阻塞收尾
+        for r in state_flags['held_v1_current']:
+            self._fulfill_static(r, self.site_v1, 'data/channel/current/page-1.json')
+        page.wait_for_timeout(200)
+
+        # 必须已完成启动收尾：无 aria-busy、无重试残留、频道为 v2、搜索和刷新均可用
+        self.assertIsNone(page.locator('#app').get_attribute('aria-busy'))
+        self.assertEqual(page.locator('#hotHost [data-hot-retry]').count(), 0)
+
+        page.locator('.tabbar [data-view="channels"]').click()
+        cur_sec = page.locator('.ch-sec[data-ch="current"]')
+        self.assertEqual(cur_sec.locator('.feed-row').count(), 6)
+        self.assertIn('[v2] 时事新闻 1', cur_sec.inner_text())
+        self.assertNotIn('[v1]', cur_sec.inner_text())
+
+        page.locator('#btnSearch').click()
+        page.locator('#search-panel.on').wait_for(timeout=3000)
+        page.locator('#search-panel [data-search-input]').wait_for(state='visible', timeout=3000)
+        page.keyboard.press('Escape')
+        page.locator('#search-panel.on').wait_for(state='hidden', timeout=3000)
+
+        meta_before_refresh = state_flags['meta_hits']
+        page.locator('#btnRefresh').click()
+        page.wait_for_function("() => document.querySelector('#toast')?.textContent.includes('已是最新')", timeout=3000)
+        self.assertEqual(state_flags['meta_hits'], meta_before_refresh + 1)
+
+    def test_hung_hot_index_shows_loading_feedback_before_timeout(self):
+        """热搜日期索引 hotsearch/index.json 卡住时，切到热搜页立即有可见加载反馈，不白屏干等 25s。"""
+        def handler(route, rel, _state):
+            if rel == 'data/hotsearch/index.json':
+                return True
+            return False
+
+        page, _state, _ = self._make_page(390, handler=handler, install_clock=True)
+        page.goto('https://rebang.test/index.html', wait_until='domcontentloaded')
+        page.wait_for_selector('#app:not([aria-busy])', timeout=3000)
+
+        page.locator('.tabbar [data-view="hot"]').click()
+        page.locator('#view-hot.on').wait_for(timeout=3000)
+        page.wait_for_function(
+            "() => (document.querySelector('#hotHost')?.textContent || '').includes('正在加载')",
+            timeout=3000,
+        )
+
+        # 超时后降级为仅「今天」并正常渲染今日热搜
+        page.clock.fast_forward(26_000)
+        page.locator('#hotHost .hot-list li').first.wait_for(state='visible', timeout=3000)
+        self.assertIn('今天-v1热搜 1', page.locator('#hotHost .hot-list li').first.inner_text())
+
     def test_refresh_reopen_respects_back_and_new_navigation_while_preserving_idle_reopen(self):
         """换版刷新等待首屏期间：未操作时仍重开原文章；若用户已点返回、切到简报或切到另一篇文章，放行后不得把旧文章重新顶出来。"""
         for action in ('no-action', 'back', 'switch-brief', 'switch-article'):

@@ -275,6 +275,7 @@
   let hotActive = null;
   let hotDay = null;              // null = 现在（data/hotsearch.json），否则 YYYY-MM-DD
   let hotIndex = null;
+  let hotIndexReq = null;
   const hotDays = {};
   let bloggers = null;
   let plat = 'all';
@@ -3497,12 +3498,19 @@
   /* ---------- 热搜（底栏，替换原历史页） ---------- */
   async function ensureHotIndex() {
     if (hotIndex) return hotIndex;
+    if (hotIndexReq) return hotIndexReq;
     const epoch = dataEpoch;
-    let data;
-    try { data = await getJSON('hotsearch/index.json', epoch > 0, BG_TIMEOUT, false); } catch (e) { data = {dates: []}; }
-    if (epoch !== dataEpoch) return hotIndex || {dates: []};
-    hotIndex = data;
-    return hotIndex;
+    const req = (async () => {
+      let data;
+      try { data = await getJSON('hotsearch/index.json', epoch > 0, BG_TIMEOUT, false); } catch (e) { data = {dates: []}; }
+      if (epoch !== dataEpoch) return hotIndex || {dates: []};
+      hotIndex = data;
+      return hotIndex;
+    })();
+    hotIndexReq = req;
+    try { return await req; } finally {
+      if (hotIndexReq === req) hotIndexReq = null;
+    }
   }
   function hotPayload() { return hotDay ? hotDays[hotDay] : hot; }
   /** 日期：「今天」+ 存下来的往日（「11月15日」） */
@@ -3519,7 +3527,7 @@
   function renderHotBody() {
     const host = $('#hotHost');
     const payload = hotPayload();
-    if ((hotDay && payload === undefined) || (!hotDay && !payload && hotRequest)) { host.innerHTML = `<div class="hot-top">${hotDatesHTML()}</div><p class="muted" role="status">正在加载…</p>`; return; }
+    if ((hotDay && payload === undefined) || (!hotDay && !payload && (hotRequest || (bootInFlight && !meta)))) { host.innerHTML = `<div class="hot-top">${hotDatesHTML()}</div><p class="muted" role="status">正在加载…</p>`; return; }
     if (!payload || !(payload.providers || []).length) {
       host.innerHTML = `<div class="hot-top">${hotDatesHTML()}</div>${hotDay
         ? '<p class="muted">这天没有存下热搜。</p>'
@@ -3557,11 +3565,24 @@
     if (!hot && !hotRequest && meta && hotAttemptedEpoch !== dataEpoch) {
       loadCurrentHot(dataEpoch, dataEpoch > 0, true);
     }
+    if (!hotIndex) {
+      const host = $('#hotHost');
+      if (host && !host.childElementCount) {
+        host.innerHTML = '<p class="muted" role="status">正在加载…</p>';
+      }
+    }
     await ensureHotIndex();
-    renderHotBody();
+    if (currentView() === 'hot') renderHotBody();
   }
   function retryCurrentHot() {
-    if (!meta || hotDay || hotRequest) return;
+    if (hotDay || hotRequest || (!meta && bootInFlight)) return;
+    if (!meta) {
+      hotIndex = null;
+      hotIndexReq = null;
+      runBootLoad({retry: true});
+      renderHotBody();
+      return;
+    }
     hot = null;
     loadCurrentHot(dataEpoch, true, true, {recoverStale: true});
     renderHotBody();
@@ -5837,7 +5858,7 @@
     blRequest = blVersion = blFailure = null; blFresh = blRecoveryUsed = false;
     $('#blRows').replaceChildren(); $('#blProfile').hidden = true; $('#blFoot').replaceChildren(); syncBloggerTopBar();
     if (blProfileBack) blProfileBack.scrollTop = 0;
-    hotIndex = null; Object.keys(hotDays).forEach(k => delete hotDays[k]);
+    hotIndex = null; hotIndexReq = null; Object.keys(hotDays).forEach(k => delete hotDays[k]);
     if (changed) {
       viewScroll.clear();
       pendingList = null;
@@ -5878,6 +5899,7 @@
     const idx = channels().findIndex(c => c.slug === (idxSlug === 'world' ? 'current' : idxSlug));
     if (idx > 0 || (idx === 0 && idxSlug === 'world')) jumpChannel(idx, 0, {keepGroup});
     else if (idx === 0 && keepGroup) renderChGroupBar(true);
+    if (!booted) finalizeBoot({skipGuideBrief: true});
     const stillReopen = Boolean(
       reopen
       && openSeq === refreshOpenSeq
@@ -7225,6 +7247,7 @@
 
   let bootLoadingEl = $('#bootLoading');
   let bootInFlight = false;
+  let bootRunSeq = 0;
   let bootDeep = null;
   let vaultSubscribed = false;
   function ensureVaultSubscribed() {
@@ -7293,10 +7316,56 @@
     $('#channelRoot [data-boot-retry]').onclick = () => runBootLoad({retry: true});
     $('#app').removeAttribute('aria-busy');
   }
+  function finalizeBoot({skipGuideBrief = false} = {}) {
+    bootInFlight = false;
+    bootLoadingEl = null;
+    const note = meta?.note || (meta?.fixture ? '这是用测试样例数据构建的页面，不是真实内容。' : '');
+    let closedNote = null;
+    try { closedNote = sessionStorage.getItem(NOTE_KEY); } catch (e) { /* 隐私模式 */ }
+    if (note && closedNote !== note) {
+      const box = $('#previewNote');
+      if (box) {
+        box.querySelector('span').textContent = note;
+        box.hidden = false;
+        box.querySelector('button').onclick = () => { box.hidden = true; try { sessionStorage.setItem(NOTE_KEY, note); } catch (e) {} };
+      }
+    }
+    if (!booted) {
+      booted = true;
+      ctx.searchButton = $('#btnSearch');
+      if (registry.search) mountFeature('search');
+      else $('#btnSearch').onclick = () => toast('搜索功能还没接入。');
+      if (registry.brief) mountFeature('brief');
+      if (registry.learn) mountFeature('learn');
+      if (currentView() === 'favorites' && registry.favorites) {
+        const fh = mountFeature('favorites');
+        if (fh && typeof fh.onViewShown === 'function') fh.onViewShown();
+      }
+      syncLearnEntries();
+      ensureVaultSubscribed();
+      if (!skipGuideBrief) loadGuideBrief(false);
+    }
+    $('#app').dataset.tab = currentView();
+    updateTopName();
+    $('#app').removeAttribute('aria-busy');
+    const d = bootDeep;
+    bootDeep = null;
+    if (d && openSeq === d.bootSeq) {
+      if (d.deepBrief) openBrief(d.deepBrief.date, {fromPop: true});
+      else if (d.deepLearn) openLearn({fromPop: true});
+      else if (d.deep) openItem(d.deep, {deepLink: true});
+      else if (d.deepMore) { try { openMoreLink(decodeURIComponent(d.deepMore)); } catch (e) { /* 坏链接就留在首页 */ } }
+    }
+  }
   async function runBootLoad({retry = false} = {}) {
     if (booted || bootInFlight) return false;
+    const myBootSeq = ++bootRunSeq;
     bootInFlight = true;
-    if (retry) showBootLoading();
+    if (retry) {
+      hotIndex = null;
+      hotIndexReq = null;
+      showBootLoading();
+    }
     const epoch = dataEpoch;
     const deepMoreCh = bootDeep?.deepMore && String(bootDeep.deepMore).startsWith('ch:')
       ? String(bootDeep.deepMore).split(':')[1] || ''
@@ -7309,45 +7378,20 @@
       primarySlug = await loadAll(snapshot, false, {primarySlug: deepMoreCh});
       if (epoch !== dataEpoch) return false;
     } catch (e) {
-      if (epoch === dataEpoch) showBootError(e);
+      if (bootRunSeq === myBootSeq) bootInFlight = false;
+      if (epoch === dataEpoch) {
+        showBootError(e);
+        if (currentView() === 'hot' && !hotDay) renderHotBody();
+      }
       return false;
     } finally {
-      bootInFlight = false;
-    }
-    const note = meta.note || (meta.fixture ? '这是用测试样例数据构建的页面，不是真实内容。' : '');
-    let closedNote = null;
-    try { closedNote = sessionStorage.getItem(NOTE_KEY); } catch (e) { /* 隐私模式 */ }
-    if (note && closedNote !== note) {
-      const box = $('#previewNote'); box.querySelector('span').textContent = note; box.hidden = false;
-      box.querySelector('button').onclick = () => { box.hidden = true; try { sessionStorage.setItem(NOTE_KEY, note); } catch (e) {} };
+      if (bootRunSeq === myBootSeq) bootInFlight = false;
     }
     startBackgroundLoads(epoch, false, primarySlug);
     renderChannels();
-    bootLoadingEl = null;
     if (currentView() === 'blogger') ensureBloggers();
-    $('#app').dataset.tab = currentView(); updateTopName();
-    booted = true;
-    ctx.searchButton = $('#btnSearch');
-    if (registry.search) mountFeature('search');
-    else $('#btnSearch').onclick = () => toast('搜索功能还没接入。');
-    if (registry.brief) mountFeature('brief');
-    if (registry.learn) mountFeature('learn');
-    if (currentView() === 'favorites' && registry.favorites) {
-      const fh = mountFeature('favorites');
-      if (fh && typeof fh.onViewShown === 'function') fh.onViewShown();
-    }
-    syncLearnEntries();
-    ensureVaultSubscribed();
-    loadGuideBrief(false);
-    $('#app').removeAttribute('aria-busy');
-    const d = bootDeep;
-    bootDeep = null;
-    if (d && openSeq === d.bootSeq) {
-      if (d.deepBrief) openBrief(d.deepBrief.date, {fromPop: true});
-      else if (d.deepLearn) openLearn({fromPop: true});
-      else if (d.deep) openItem(d.deep, {deepLink: true});
-      else if (d.deepMore) { try { openMoreLink(decodeURIComponent(d.deepMore)); } catch (e) { /* 坏链接就留在首页 */ } }
-    }
+    if (currentView() === 'hot') renderHot();
+    finalizeBoot();
     return true;
   }
   function onDocumentReady() {
