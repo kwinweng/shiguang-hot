@@ -6,7 +6,8 @@ const L = require('../web-v11/lib.js');
 const base = {id: 'tnews365:1', kind: 'news', channel: 'current', source_id: 'tnews365', source_name: '竹新社',
   title: '标题', summary: '摘要', url: 'https://t.me/tnews365/1', published_at: '2026-11-15T11:00:00Z', lang: 'zh', translated: false};
 
-test('无图卡片：标题 + 摘要 + 来源时间；没有摘要如实说明', () => {
+test('无图卡片：标题 + 摘要 + 来源时间；没有摘要如实说明', (t) => {
+  t.mock.timers.enable({apis: ['Date'], now: new Date('2026-11-17T11:00:00Z')});
   const html = L.feedRowHTML({...base, image: null});
   assert.match(html, /class="feed-row noimg"/);
   assert.match(html, /<h3>标题<\/h3><p class="sum">摘要<\/p>/);
@@ -389,7 +390,8 @@ test('A2：短摘要整段显示，不限两行；长摘要按句子收住接「
   assert.doesNotMatch(dup, /class="sum/, '摘要和标题一样：不重复，也不说「没有摘要」');
 });
 
-test('A2：来源前的平台图标只按配置的来源类型标，不从 id 猜；浏览、评论数不进列表', () => {
+test('A2：来源前的平台图标只按配置的来源类型标，不从 id 猜；浏览、评论数不进列表', (t) => {
+  t.mock.timers.enable({apis: ['Date'], now: new Date('2026-11-17T11:00:00Z')});
   L.setSourcePlatforms([{source_platforms: {tnews365: 'telegram', shuangyunews_rss: 'telegram', 'github-blog': 'feed', 'github-trending': 'page'}}]);
   try {
     // 来源一律用首字微标区分；平台类型（只认配置）写进微标的悬停提示
