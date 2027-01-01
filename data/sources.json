@@ -5014,8 +5014,24 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2027-01-01T10:05:04+08:00",
+      "last_update": "2027-01-01T12:18:01+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2027-01-01",
+          "hot": false,
+          "hour": "2027-01-01 12:00",
+          "id": "df9c3a5d8bfe05b3cad6",
+          "image": "",
+          "link": "https://t.me/xhqcankao/34075",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "Anthropic工程负责人Rahul Patil就近期两起隐私安全事件道歉。Patil承认公司未能达到用户隐私保护标准，且在事件通报上反应迟缓。未来几周，Anthropic将发布隐私运营原则，审计供应商关系及数据收集实践，同时增加相关领域的人员与基础设施投资，以移除不必要的数据收集并提升透明度。\n\n—— Anthropic on X",
+          "text": "Anthropic工程负责人Rahul Patil就近期两起隐私安全事件道歉。Patil承认公司未能达到用户隐私保护标准，且在事件通报上反应迟缓。未来几周，Anthropic将发布隐私运营原则，审计供应商关系及数据收集实践，同时增加相关领域的人员与基础设施投资，以移除不必要的数据收集并提升透明度。\n\n—— Anthropic on X",
+          "time": "2027-01-01T12:18:01+08:00",
+          "title": "Anthropic工程负责人就隐私事件道歉并宣布改进计划",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2027-01-01",
@@ -33610,10 +33626,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 97,
+      "seven_day_count": 98,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 3,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -59495,8 +59511,40 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2027-01-01T11:23:05+08:00",
+      "last_update": "2027-01-01T12:56:37+08:00",
       "messages": [
+        {
+          "category": "财经",
+          "day": "2027-01-01",
+          "hot": false,
+          "hour": "2027-01-01 12:00",
+          "id": "28e31125e525bcc69608",
+          "image": "",
+          "link": "https://t.me/zaihuapd/46142",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "AppleInsider：OpenAI 亏损扩大，Apple AI 支出仍较低 AppleInsider 援引多方信息称，OpenAI 每收入 1 美元约亏 1.22 美元，未来几年还计划继续投入服务器和数据中心。报道还称，OpenAI 可能在未来几周提交 IPO 申请，但公司仍否认这一安排。 同一报道估算，Apple 2026 年 AI 支出约 130 亿美元，明显低于 Amazon、Microsoft、Google 和 Meta。Apple 还被看好可从 App Store 分成中，靠 ChatGPT…",
+          "text": "AppleInsider：OpenAI 亏损扩大，Apple AI 支出仍较低 AppleInsider 援引多方信息称，OpenAI 每收入 1 美元约亏 1.22 美元，未来几年还计划继续投入服务器和数据中心。报道还称，OpenAI 可能在未来几周提交 IPO 申请，但公司仍否认这一安排。 同一报道估算，Apple 2026 年 AI 支出约 130 亿美元，明显低于 Amazon、Microsoft、Google 和 Meta。Apple 还被看好可从 App Store 分成中，靠 ChatGPT…",
+          "time": "2027-01-01T12:56:37+08:00",
+          "title": "AppleInsider：OpenAI 亏损扩大，Apple AI 支出仍较低 AppleInsider 援引多方信息称，OpenAI 每收入 1 美元约亏 1.22 美元…",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2027-01-01",
+          "hot": false,
+          "hour": "2027-01-01 12:00",
+          "id": "37267c8070be4323bc7b",
+          "image": "media/zaihuapd/46141_1.jpg",
+          "link": "https://t.me/zaihuapd/46141",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "华为计算 12 月 31 日披露，Atlas 650E 基于 vLLM-Ascend v0.35.0rc POC，完成 DeepSeek-V4.1-Flash 部署与优化。双机 16 卡、128K 上下文实测中，单卡纯解码输出突破 5,000 tokens/s，平均单字时延低至 8.1 ms。\n\n与 vLLM-Ascend v0.34.0rc 相比，纯解码吞吐提升 61.7%，端到端吞吐提升 44.6%。测试采用预填充与解码分离的 1P1D 架构。\n\n华为计算\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "华为计算 12 月 31 日披露，Atlas 650E 基于 vLLM-Ascend v0.35.0rc POC，完成 DeepSeek-V4.1-Flash 部署与优化。双机 16 卡、128K 上下文实测中，单卡纯解码输出突破 5,000 tokens/s，平均单字时延低至 8.1 ms。\n\n与 vLLM-Ascend v0.34.0rc 相比，纯解码吞吐提升 61.7%，端到端吞吐提升 44.6%。测试采用预填充与解码分离的 1P1D 架构。\n\n华为计算\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2027-01-01T12:25:37+08:00",
+          "title": "Atlas 650E 单卡解码吞吐突破 5,000 tokens/s",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2027-01-01",
@@ -63903,7 +63951,7 @@
           "hot": false,
           "hour": "2026-12-18 13:00",
           "id": "867da0dd573624a24f96",
-          "image": "media/zaihuapd/45854_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45854",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -69244,7 +69292,7 @@
         {
           "category": "科技",
           "day": "2026-12-02",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-02 12:00",
           "id": "544634a47dcb5a389df7",
           "image": "",
@@ -87067,10 +87115,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 125,
+      "seven_day_count": 127,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 4,
+      "today_count": 6,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -94115,7 +94163,7 @@
         {
           "category": "科技",
           "day": "2027-01-01",
-          "hot": false,
+          "hot": true,
           "hour": "2027-01-01 10:00",
           "id": "3d47a85843af00e73e24",
           "image": "media/OneMillion_AI/7084_1.jpg",
