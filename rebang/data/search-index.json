@@ -1,9 +1,323 @@
 {
  "schema": "rebang.search-index/1",
- "publication_id": "2dcf305e72d846ca4b2382d3480d674af74af89e27a1e3e64baa3c2705a3f93d",
+ "publication_id": "95abb5e76af7b6652e5390a8a244ce3c589782d24629abf97a006afc69efd645",
  "timezone": "Asia/Shanghai",
- "generated_at": "2027-01-01T13:22:54+08:00",
+ "generated_at": "2027-01-01T14:27:11+08:00",
  "entries": [
+  {
+   "id": "OneMillion_AI:7088",
+   "kind": "post",
+   "channel": null,
+   "source_id": "OneMillion_AI",
+   "source_name": "动察Beating AI News",
+   "title": "摩根士丹利预测2027年AI领域芯片融资规模将达3500亿美元，同比暴涨135%",
+   "summary": "1 月 1 日，据韩国《首尔经济日报》报道，摩根士丹利预计，2027 年 AI 行业芯片融资规模将达到 3500 亿美元，较 2026 年的 1490 亿美元增长 135%。报告同时预判，在 AI 相关信贷中，无担保企业债这类传统企业信贷占比会持续下降，以半导体为质押标的的融资占比将持续抬升。 高盛则预计，2027 年芯片融资规模将飙升至 3200 亿美元，规模超过数据中心建设融资的 2250 亿美元。背后逻辑在于：数据中心建成后可长期投入使用，但中心内搭载的半导体设备，通常每三至五年就需要更新换代。 摩根大通则预测，到 2031 年，半导体采购的融资需求将达到数据中心建设融资需求的四倍。 信…",
+   "published_at": "2027-01-01T14:01:43+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "摩根士丹利预测2027年AI领域芯片融资规模将达3500亿美元，同比暴涨135%",
+   "display_summary": "1 月 1 日，据韩国《首尔经济日报》报道，摩根士丹利预计，2027 年 AI 行业芯片融资规模将达到 3500 亿美元，较 2026 年的 1490 亿美元增长 135%。报告同时预判，在 AI 相关信贷中，无担保企业债这类传统企业信贷占比会持续下降，以半导体为质押标的的融资占比将持续抬升。 高盛则预计，2027 年芯片融资规模将飙升至 3200 亿美元，规模超过数据中心建设融资的 2250 亿美元。背后逻辑在于：数据中心建成后可长期投入使用，但中心内搭载的半导体设备，通常每三至五年就需要更新换代。 摩根大通则预测，到 2031 年，半导体采购的融资需求将达到数据中心建设融资需求的四倍。 信…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 340
+  },
+  {
+   "id": "zaihuapd:46143",
+   "kind": "post",
+   "channel": null,
+   "source_id": "zaihuapd",
+   "source_name": "在花科技圈",
+   "title": "特斯拉首次公开演示第三代 Optimus，可自主踢足球、抬三人座沙发",
+   "summary": "特斯拉当地时间 12 月 31 日发布视频，首次公开演示第三代人形机器人 Optimus 的运行画面，演示中该机器人能 1v1 踢足球、配合抬起三人座大沙发。特斯拉称，所有动作都由机器人依靠机载摄像头和本地 AI 算力自主完成，没有人工远程操控。 马斯克预计，2027 年底开始向外部企业客户交付。加州弗里蒙特工厂在 2026 年 10 月已启动早期生产，该版本暂未开放销售，也没有公布售价。 Tesla 🌸 科技圈· 茶馆 · 投稿",
+   "published_at": "2027-01-01T13:58:56+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "media/zaihuapd/46143_1.jpg",
+    "width": 320,
+    "height": 180
+   },
+   "display_title": "特斯拉首次公开演示第三代 Optimus，可自主踢足球、抬三人座沙发",
+   "display_summary": "特斯拉当地时间 12 月 31 日发布视频，首次公开演示第三代人形机器人 Optimus 的运行画面，演示中该机器人能 1v1 踢足球、配合抬起三人座大沙发。特斯拉称，所有动作都由机器人依靠机载摄像头和本地 AI 算力自主完成，没有人工远程操控。 马斯克预计，2027 年底开始向外部企业客户交付。加州弗里蒙特工厂在 2026 年 10 月已启动早期生产，该版本暂未开放销售，也没有公布售价。 Tesla 🌸 科技圈· 茶馆 · 投稿",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 0
+  },
+  {
+   "id": "x-wadezone:2138875934254289407",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-wadezone",
+   "source_name": "wadezone",
+   "title": "",
+   "summary": "什么是利他思维？ 一提利他，很多人第一反应就是无私奉献、谈格局。 说白了，那是道德口号，跟做生意、做内容八竿子打不着。 营销有一个经典的框架，叫 AIDA： Attention（注意） Interest（兴趣） Desire（欲望） Action（行动） 这既是营销漏斗，也是写作框架。 如果你的选题，围绕着这个框架进行，你很难做不起来一个 IP。 为什么把利他和 AIDA 放在一块说？ 大多数人做…",
+   "published_at": "2027-01-01T13:52:15+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "什么是利他思维？ 一提利他，很多人第一反应就是无私奉献、谈格局。 说白了，那是道德口号，跟做生意、做内容八竿子打不着。 营销有一个经典的框架，叫 AIDA： Attention（注意） Interest（兴趣） Desire（欲望） Action（行动） 这既是营销漏斗，也是写作框架。 如果你的选题，围绕着这个框架进行，你很难做不起来一个 IP。 为什么把利他和 AIDA 放在一块说？ 大多数人做…",
+   "display_summary": "什么是利他思维？ 一提利他，很多人第一反应就是无私奉献、谈格局。 说白了，那是道德口号，跟做生意、做内容八竿子打不着。 营销有一个经典的框架，叫 AIDA： Attention（注意） Interest（兴趣） Desire（欲望） Action（行动） 这既是营销漏斗，也是写作框架。 如果你的选题，围绕着这个框架进行，你很难做不起来一个 IP。 为什么把利他和 AIDA 放在一块说？ 大多数人做…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 797
+  },
+  {
+   "id": "wallstreetcn:https://wallstreetcn.com/articles/3789368",
+   "kind": "news",
+   "channel": "finance",
+   "source_id": "wallstreetcn",
+   "source_name": "华尔街见闻",
+   "title": "马斯克Grok 5发布，2.9万个智能体重建曼哈顿，科技投资人：Grok已跻身\"AI四强\"",
+   "summary": "让AI写一个小游戏，已经不是什么稀奇事了。但如果让它把整个曼哈顿搬进电脑里呢？马斯克的Grok 5交出了一份这样的作业。 当地时间12月31日，马斯克旗下SpaceX超级智能部门（SpaceXSI）正式发布新一代旗舰模型Grok 5 Beta。 这款被官方定义为专为编程、工程和知识工作打造的旗舰模型，在多项核心指标上实现了惊人的跨越式增长。 在SpaceX公布的测试中，Grok 5在模拟SpaceX可重复使用火箭研发问题的导航与控制测试中取得94.8%的成绩，远高于上一代Grok 4.7的33.1%。 第三方评测机构Artificial Analysis公布的数据同样显示， Grok 5的综合…",
+   "published_at": "2027-01-01T13:49:22+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://wpimg-wscn.awtmt.com/5fcf55bb-63dd-4964-bd9b-21a3334b4b15.png"
+   },
+   "display_title": "马斯克Grok 5发布，2.9万个智能体重建曼哈顿，科技投资人：Grok已跻身\"AI四强\"",
+   "display_summary": "让AI写一个小游戏，已经不是什么稀奇事了。但如果让它把整个曼哈顿搬进电脑里呢？马斯克的Grok 5交出了一份这样的作业。 当地时间12月31日，马斯克旗下SpaceX超级智能部门（SpaceXSI）正式发布新一代旗舰模型Grok 5 Beta。 这款被官方定义为专为编程、工程和知识工作打造的旗舰模型，在多项核心指标上实现了惊人的跨越式增长。 在SpaceX公布的测试中，Grok 5在模拟SpaceX可重复使用火箭研发问题的导航与控制测试中取得94.8%的成绩，远高于上一代Grok 4.7的33.1%。 第三方评测机构Artificial Analysis公布的数据同样显示， Grok 5的综合…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 3501
+  },
+  {
+   "id": "x-PandaTalk8:2138873720609591745",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-PandaTalk8",
+   "source_name": "PandaTalk8",
+   "title": "",
+   "summary": "与其说地方和中央的博弈， 不如直接说是南方沿海地区和中央的博弈",
+   "published_at": "2027-01-01T13:43:28+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "与其说地方和中央的博弈， 不如直接说是南方沿海地区和中央的博弈",
+   "display_summary": "与其说地方和中央的博弈， 不如直接说是南方沿海地区和中央的博弈",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 30
+  },
+  {
+   "id": "x-CuiMao:2138872833900265828",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-CuiMao",
+   "source_name": "CuiMao",
+   "title": "",
+   "summary": "关键时刻还是你猫姐关系硬，SpaceXSI团队超级棒，已经帮我开通了Grok5 的使用权限。但我的邮箱填错了😅，导致还要等一会儿才可以用上哈哈。你们想Grok5做什么东西？",
+   "published_at": "2027-01-01T13:39:56+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "关键时刻还是你猫姐关系硬，SpaceXSI团队超级棒，已经帮我开通了Grok5 的使用权限。但我的邮箱填错了😅，导致还要等一会儿才可以用上哈哈。你们想Grok5做什么东西？",
+   "display_summary": "关键时刻还是你猫姐关系硬，SpaceXSI团队超级棒，已经帮我开通了Grok5 的使用权限。但我的邮箱填错了😅，导致还要等一会儿才可以用上哈哈。你们想Grok5做什么东西？",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 85
+  },
+  {
+   "id": "x-wadezone:2138871725106553062",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-wadezone",
+   "source_name": "wadezone",
+   "title": "",
+   "summary": "什么是利他思维？ 营销有一个经典的框架思维，AIDA Attention Interest Desire Action 注意，兴趣，欲望，行动 这既是营销漏斗，也是写作框架 如果你的选题，围绕着这个框架进行，你很难做不起来一个IP",
+   "published_at": "2027-01-01T13:35:32+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "什么是利他思维？ 营销有一个经典的框架思维，AIDA Attention Interest Desire Action 注意，兴趣，欲望，行动 这既是营销漏斗，也是写作框架 如果你的选题，围绕着这个框架进行，你很难做不起来一个IP",
+   "display_summary": "什么是利他思维？ 营销有一个经典的框架思维，AIDA Attention Interest Desire Action 注意，兴趣，欲望，行动 这既是营销漏斗，也是写作框架 如果你的选题，围绕着这个框架进行，你很难做不起来一个IP",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 107
+  },
+  {
+   "id": "wallstreetcn:https://wallstreetcn.com/articles/3789369",
+   "kind": "news",
+   "channel": "finance",
+   "source_id": "wallstreetcn",
+   "source_name": "华尔街见闻",
+   "title": "韩国12月出口翻倍，芯片贡献近四分之三增量",
+   "summary": "AI基础设施投资热潮推动韩国出口升至单月历史新高，半导体是最主要的增长来源，贸易顺差首次突破600亿美元。 韩国1月1日（周五）公布的数据显示，2026年 12月出口额同比增长103.3%，达到1413亿美元 。其中， 半导体出口增长约258%，至744.5亿美元 。据测算，芯片贡献了当月出口同比增量的近四分之三。 强劲出口为韩国创纪录的一年收官。 2026年全年出口增长68.2%，达到1.19万亿美元 ，半导体约占45%。韩国央行已将 2027年经济增长预期从2.9%大幅上调至4.1% ，理由是芯片热潮带动的出口和投资持续强劲。 前景能否延续，部分取决于AI投资热潮的持续性。 市场对数据中心…",
+   "published_at": "2027-01-01T13:30:53+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "韩国12月出口翻倍，芯片贡献近四分之三增量",
+   "display_summary": "AI基础设施投资热潮推动韩国出口升至单月历史新高，半导体是最主要的增长来源，贸易顺差首次突破600亿美元。 韩国1月1日（周五）公布的数据显示，2026年 12月出口额同比增长103.3%，达到1413亿美元 。其中， 半导体出口增长约258%，至744.5亿美元 。据测算，芯片贡献了当月出口同比增量的近四分之三。 强劲出口为韩国创纪录的一年收官。 2026年全年出口增长68.2%，达到1.19万亿美元 ，半导体约占45%。韩国央行已将 2027年经济增长预期从2.9%大幅上调至4.1% ，理由是芯片热潮带动的出口和投资持续强劲。 前景能否延续，部分取决于AI投资热潮的持续性。 市场对数据中心…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 2041
+  },
+  {
+   "id": "wallstreetcn:https://wallstreetcn.com/articles/3789365",
+   "kind": "news",
+   "channel": "finance",
+   "source_id": "wallstreetcn",
+   "source_name": "华尔街见闻",
+   "title": "跌宕起伏的2026--一文回顾过去12个月海外市场发生了什么？",
+   "summary": "2026年，标普500指数全年上涨6%，但这条上涨之路远非坦途。全年有八个月收跌，却仍以年度上涨收官，这在标普历史上尚属首次。拉长时间轴来看，2026年真正主导市场的是三条主线： 霍尔木兹海峡关闭引发的史上最大石油供应冲击 、 沃什执掌的美联储从降息转向加息 ，以及 AI资本开支热潮撞上融资账单 。 油价、美联储与AI建设争夺同一笔稀缺的美元，谁需要融资，谁就得付出代价。高盛Tony Pasquariello将其概括为一条“令人不安的真相”： 盈利增长非常强劲，但市场失去了为其付费的兴趣 ，所有十个主要市场都出现了每股收益上升、市盈率下降的局面。摩根士丹利的Matthew Garman则称这一…",
+   "published_at": "2027-01-01T13:30:37+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://wpimg-wscn.awtmt.com/d3c23de6-bbc7-4dd1-aaba-303f1b95f67f.png"
+   },
+   "display_title": "跌宕起伏的2026--一文回顾过去12个月海外市场发生了什么？",
+   "display_summary": "2026年，标普500指数全年上涨6%，但这条上涨之路远非坦途。全年有八个月收跌，却仍以年度上涨收官，这在标普历史上尚属首次。拉长时间轴来看，2026年真正主导市场的是三条主线： 霍尔木兹海峡关闭引发的史上最大石油供应冲击 、 沃什执掌的美联储从降息转向加息 ，以及 AI资本开支热潮撞上融资账单 。 油价、美联储与AI建设争夺同一笔稀缺的美元，谁需要融资，谁就得付出代价。高盛Tony Pasquariello将其概括为一条“令人不安的真相”： 盈利增长非常强劲，但市场失去了为其付费的兴趣 ，所有十个主要市场都出现了每股收益上升、市盈率下降的局面。摩根士丹利的Matthew Garman则称这一…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 10224
+  },
+  {
+   "id": "x-CuiMao:2138870055031263530",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-CuiMao",
+   "source_name": "CuiMao",
+   "title": "",
+   "summary": "关键时刻还是你猫姐关系硬，SpaceXSI团队超级棒，已经帮我开通了Grok5 的使用权限。但我的邮箱填错了😅，导致还要等一会儿才可以用上哈哈。",
+   "published_at": "2027-01-01T13:28:54+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "关键时刻还是你猫姐关系硬，SpaceXSI团队超级棒，已经帮我开通了Grok5 的使用权限。但我的邮箱填错了😅，导致还要等一会儿才可以用上哈哈。",
+   "display_summary": "关键时刻还是你猫姐关系硬，SpaceXSI团队超级棒，已经帮我开通了Grok5 的使用权限。但我的邮箱填错了😅，导致还要等一会儿才可以用上哈哈。",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 71
+  },
+  {
+   "id": "jike-541e16ce-7faa-4476-ba8a-6b6c8971c75b:https://m.okjike.com/originalPosts/6b37398a85d797ba95b55d7e",
+   "kind": "post",
+   "channel": null,
+   "source_id": "jike-541e16ce-7faa-4476-ba8a-6b6c8971c75b",
+   "source_name": "一泽Eze",
+   "title": "",
+   "summary": "新年第一拉！",
+   "published_at": "2027-01-01T13:28:42+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://cdnv2.ruguoapp.com/FvqG_NL9l1BUIqOd_cbNjnGbr5o8v3.heic?imageMogr2/meta-keep-list/ZXhpZixVc2VyQ29tbWVudA==/format/jpeg/thumbnail/1080x%3E"
+   },
+   "display_title": "新年第一拉！",
+   "display_summary": "新年第一拉！",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 6
+  },
+  {
+   "id": "x-rwayne:2138869868111999264",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-rwayne",
+   "source_name": "rwayne",
+   "title": "",
+   "summary": "知识付费的下坡路 vs 知识服务的上坡路 第一步是承认自己的服务能力不足，所以才能看到工具可以补位 第二步是用工具把散落在电脑里的文档扫进来，让 AI 总结你的工作产出 这里强调「具体场景」和「每日工作产出」，因为这是后续卖安装、再教应用的基础 当买家发现，你可以通过一个软件安装，就解决他的具体问题，他就会愿意付费 这时，你就从「卖知识」转型为「卖结果」，这就是知识服务 所以第三步是先卖安装，再教…",
+   "published_at": "2027-01-01T13:28:09+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "知识付费的下坡路 vs 知识服务的上坡路 第一步是承认自己的服务能力不足，所以才能看到工具可以补位 第二步是用工具把散落在电脑里的文档扫进来，让 AI 总结你的工作产出 这里强调「具体场景」和「每日工作产出」，因为这是后续卖安装、再教应用的基础 当买家发现，你可以通过一个软件安装，就解决他的具体问题，他就会愿意付费 这时，你就从「卖知识」转型为「卖结果」，这就是知识服务 所以第三步是先卖安装，再教…",
+   "display_summary": "知识付费的下坡路 vs 知识服务的上坡路 第一步是承认自己的服务能力不足，所以才能看到工具可以补位 第二步是用工具把散落在电脑里的文档扫进来，让 AI 总结你的工作产出 这里强调「具体场景」和「每日工作产出」，因为这是后续卖安装、再教应用的基础 当买家发现，你可以通过一个软件安装，就解决他的具体问题，他就会愿意付费 这时，你就从「卖知识」转型为「卖结果」，这就是知识服务 所以第三步是先卖安装，再教…",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 207
+  },
+  {
+   "id": "x-vista8:2138868426219372650",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-vista8",
+   "source_name": "向阳乔木",
+   "title": "",
+   "summary": "grok5训练只用了11天，期待用上。 前xai联创的river模型，训练用了60天，开放权重，看着也不错。",
+   "published_at": "2027-01-01T13:22:25+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://pbs.twimg.com/media/Ha7JfKAaYAAunDD.jpg"
+   },
+   "display_title": "grok5训练只用了11天，期待用上。 前xai联创的river模型，训练用了60天，开放权重，看着也不错。",
+   "display_summary": "grok5训练只用了11天，期待用上。 前xai联创的river模型，训练用了60天，开放权重，看着也不错。",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 53
+  },
+  {
+   "id": "dw-zh:80329580",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "dw-zh",
+   "source_name": "德国之声中文",
+   "title": "習近平新年喊「祖國統一」 賴清德駁「台灣製造」非中國",
+   "summary": "2027新年來到，中國國家主席習近平發表賀詞呼籲「更多台灣同胞參與到兩岸和平發展和祖國統一大業」，對台措辭相較去年轉趨柔和；台灣總統賴清德則重申兩岸互不隸屬，追求民主不應被視為挑釁，並強調台灣製造與中國製造「千萬不可混為一談」。",
+   "published_at": "2027-01-01T13:16:00+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://static.dw.com/image/80329579_605.jpg"
+   },
+   "display_title": "習近平新年喊「祖國統一」 賴清德駁「台灣製造」非中國",
+   "display_summary": "2027新年來到，中國國家主席習近平發表賀詞呼籲「更多台灣同胞參與到兩岸和平發展和祖國統一大業」，對台措辭相較去年轉趨柔和；台灣總統賴清德則重申兩岸互不隸屬，追求民主不應被視為挑釁，並強調台灣製造與中國製造「千萬不可混為一談」。",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 2324
+  },
+  {
+   "id": "x-chunxiangai:2138865389815914521",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-chunxiangai",
+   "source_name": "chunxiangai",
+   "title": "",
+   "summary": "2027.1.1 伟大的青苹果学派先驱 @Trinkle23897",
+   "published_at": "2027-01-01T13:10:21+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": null,
+   "display_title": "2027.1.1 伟大的青苹果学派先驱 @Trinkle23897",
+   "display_summary": "2027.1.1 伟大的青苹果学派先驱 @Trinkle23897",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 31
+  },
   {
    "id": "zaihuapd:46142",
    "kind": "post",
@@ -23,6 +337,29 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 256
+  },
+  {
+   "id": "x-bozhou_ai:2138861316546912742",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-bozhou_ai",
+   "source_name": "bozhou_ai",
+   "title": "",
+   "summary": "Vercel CEO Guillermo Rauch 刚拿 Grok 5 测了个活，让它给 Vercel AI Gateway 数据集做个 token 分布的实时可视化。按他的描述，模型没调任何外部库和框架，直接裸写了一套优化得很细的 WebGL 代码。 不过老马的 AI，先观察一周再决定要不要升级",
+   "published_at": "2027-01-01T12:54:10+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://pbs.twimg.com/amplify_video_thumb/2138753473390989312/img/UcskFposdWqMcigk.jpg"
+   },
+   "display_title": "Vercel CEO Guillermo Rauch 刚拿 Grok 5 测了个活，让它给 Vercel AI Gateway 数据集做个 token 分布的实时可视化。按他的描述，模型没调任何外部库和框架，直接裸写了一套优化得很细的 WebGL 代码。 不过老马的 AI，先观察一周再决定要不要升级",
+   "display_summary": "Vercel CEO Guillermo Rauch 刚拿 Grok 5 测了个活，让它给 Vercel AI Gateway 数据集做个 token 分布的实时可视化。按他的描述，模型没调任何外部库和框架，直接裸写了一套优化得很细的 WebGL 代码。 不过老马的 AI，先观察一周再决定要不要升级",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 0,
+   "duration_ms": 56200
   },
   {
    "id": "x-tualatrix:2138859407752700342",
@@ -454,7 +791,7 @@
    "translation_summary": "",
    "original_title": "",
    "original_summary": "",
-   "word_count": 3665
+   "word_count": 3666
   },
   {
    "id": "zaihuapd:46140",
@@ -1115,7 +1452,7 @@
    "source_id": "wallstreetcn",
    "source_name": "华尔街见闻",
    "title": "四连涨强势收官！美元2026年涨超9%，创2015年来最强年度表现",
-   "summary": "美元以逾十年来最佳年度表现结束2026年。 鹰派美联储、流入AI投资的资本和阶段性避险需求共同推高美元，市场正在评估这轮涨势能否延续至2027年。 周四是2026年最后一个交易日， 彭博美元现货指数上涨0.2%，连续第四个交易日走高 ，创2025年3月以来新高，12月累计涨幅超过2%。衡量美元兑一篮子货币的美元指数 全年累涨9.32%，为2015年以来最佳 。 油价急升是周四当天的主要推手。 油价上涨加剧通胀担忧，推高美债收益率，并巩固了美联储继续加息的预期。美联储最新会议纪要显示， 明显多数决策者认为2027年需要进一步加息 。非美货币普遍承压， 欧元全年下跌10.23% ，美元/日元升至1…",
+   "summary": "美元以逾十年来最佳年度表现结束2026年。 鹰派美联储、流入AI投资的资本和阶段性避险需求共同推高美元，市场正在评估这轮涨势能否延续至2027年。 周四是2026年最后一个交易日， 彭博美元现货指数上涨0.2%，连续第四个交易日走高 ，创2025年3月以来新高，12月累计涨幅超过2%。衡量美元兑一篮子货币的美元指数 全年累涨9.32%，为2015年以来最佳 。 油价急升是周四当天的主要推手。 油价上涨加剧通胀担忧，推高美债收益率，并巩固了美联储继续加息的预期。美联储最新会议纪要显示，几乎所有与会者认为，在各自基准情景下进一步加息很可能是合适的。非美货币普遍承压， 欧元全年下跌10.23% ，美…",
    "published_at": "2027-01-01T10:21:52+08:00",
    "lang": "zh",
    "translated": false,
@@ -1123,12 +1460,12 @@
     "url": "https://wpimg-wscn.awtmt.com/69a6f1aa-96cd-4ee2-8f55-7a869b53fa77.png"
    },
    "display_title": "四连涨强势收官！美元2026年涨超9%，创2015年来最强年度表现",
-   "display_summary": "美元以逾十年来最佳年度表现结束2026年。 鹰派美联储、流入AI投资的资本和阶段性避险需求共同推高美元，市场正在评估这轮涨势能否延续至2027年。 周四是2026年最后一个交易日， 彭博美元现货指数上涨0.2%，连续第四个交易日走高 ，创2025年3月以来新高，12月累计涨幅超过2%。衡量美元兑一篮子货币的美元指数 全年累涨9.32%，为2015年以来最佳 。 油价急升是周四当天的主要推手。 油价上涨加剧通胀担忧，推高美债收益率，并巩固了美联储继续加息的预期。美联储最新会议纪要显示， 明显多数决策者认为2027年需要进一步加息 。非美货币普遍承压， 欧元全年下跌10.23% ，美元/日元升至1…",
+   "display_summary": "美元以逾十年来最佳年度表现结束2026年。 鹰派美联储、流入AI投资的资本和阶段性避险需求共同推高美元，市场正在评估这轮涨势能否延续至2027年。 周四是2026年最后一个交易日， 彭博美元现货指数上涨0.2%，连续第四个交易日走高 ，创2025年3月以来新高，12月累计涨幅超过2%。衡量美元兑一篮子货币的美元指数 全年累涨9.32%，为2015年以来最佳 。 油价急升是周四当天的主要推手。 油价上涨加剧通胀担忧，推高美债收益率，并巩固了美联储继续加息的预期。美联储最新会议纪要显示，几乎所有与会者认为，在各自基准情景下进一步加息很可能是合适的。非美货币普遍承压， 欧元全年下跌10.23% ，美…",
    "translation_title": "",
    "translation_summary": "",
    "original_title": "",
    "original_summary": "",
-   "word_count": 2722
+   "word_count": 2749
   },
   {
    "id": "x-yihui_indie:2138822469905723872",
@@ -1495,28 +1832,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 2253
-  },
-  {
-   "id": "bbc-zh:https://www.bbc.com/zhongwen/articles/c9gkkg3n2z54o/trad#1",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "bbc-zh",
-   "source_name": "BBC 中文",
-   "title": "飲食與情緒的科學：吃對東西真的能讓我們更開心嗎？",
-   "summary": "我們的大腦和腸道之間有著深刻的連結——那麼，正確的食物能否促進我們的心理健康呢？",
-   "published_at": "2027-01-01T09:33:18+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://ichef.bbci.co.uk/ace/ws/800/cpsprodpb/82f0/live/cd032b00-0448-11f2-b462-6bbda1ac84cb.jpg.webp"
-   },
-   "display_title": "飲食與情緒的科學：吃對東西真的能讓我們更開心嗎？",
-   "display_summary": "我們的大腦和腸道之間有著深刻的連結——那麼，正確的食物能否促進我們的心理健康呢？",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 2292
   },
   {
    "id": "x-xiaohu:2138810512624460207",
@@ -4234,28 +4549,6 @@
    "word_count": 201
   },
   {
-   "id": "x-wadezone:2138587357305848031",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-wadezone",
-   "source_name": "wadezone",
-   "title": "",
-   "summary": "卧槽，又一张神图！ 看懂的面壁思过。",
-   "published_at": "2026-12-31T18:45:33+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://pbs.twimg.com/media/Ha3J3MQb0AAMqR-.jpg"
-   },
-   "display_title": "卧槽，又一张神图！ 看懂的面壁思过。",
-   "display_summary": "卧槽，又一张神图！ 看懂的面壁思过。",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 17
-  },
-  {
    "id": "xhqcankao:34069",
    "kind": "post",
    "channel": null,
@@ -5493,26 +5786,6 @@
    "duration_ms": 163000
   },
   {
-   "id": "x-rwayne:2138548891960082471",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-rwayne",
-   "source_name": "rwayne",
-   "title": "",
-   "summary": "RT @RevaHuai: @rwayne 🤣 万变不离其宗了 再往前翻翻，也可以用openclaw的宣传话术😆",
-   "published_at": "2026-12-31T16:12:42+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "RT @RevaHuai: @rwayne 🤣 万变不离其宗了 再往前翻翻，也可以用openclaw的宣传话术😆",
-   "display_summary": "RT @RevaHuai: @rwayne 🤣 万变不离其宗了 再往前翻翻，也可以用openclaw的宣传话术😆",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 51
-  },
-  {
    "id": "x-randyloop:2138548442649841972",
    "kind": "post",
    "channel": null,
@@ -5534,28 +5807,6 @@
    "original_summary": "",
    "word_count": 0,
    "duration_ms": 23566
-  },
-  {
-   "id": "x-wadezone:2138547706771481075",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-wadezone",
-   "source_name": "wadezone",
-   "title": "",
-   "summary": "中文圈 AI 工具四象限，常用的几个都落哪一格了？",
-   "published_at": "2026-12-31T16:08:00+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://pbs.twimg.com/media/Ha2XV12asAAR9ae.jpg"
-   },
-   "display_title": "中文圈 AI 工具四象限，常用的几个都落哪一格了？",
-   "display_summary": "中文圈 AI 工具四象限，常用的几个都落哪一格了？",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 23
   },
   {
    "id": "xhqcankao:34065",
@@ -6930,26 +7181,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 7
-  },
-  {
-   "id": "x-PandaTalk8:2138499150077476947",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-PandaTalk8",
-   "source_name": "PandaTalk8",
-   "title": "",
-   "summary": "家里直系亲属花了几万块钱买中药保键品，不是鸿茅药酒。但每天每顿饭70块一斤的牛肉都舍不得吃。 我和我老婆，我们俩去超市，牛肉管够，每两天至少1公斤的牛肉， 管够吃， 牛肉， 牛奶，鸡蛋， 应季蔬菜， 蓝莓、车离子这些单价格略高的水果，我也不想去看价格， 拿这点钱跟他们买的中药养生之类的相比， 简直少的不能再少。 中国人看起来日子过的好了， 实际上，连牛肉都不能每天吃，深海鱼更是一年餐桌上少见的食材…",
-   "published_at": "2026-12-31T12:55:03+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "家里直系亲属花了几万块钱买中药保键品，不是鸿茅药酒。但每天每顿饭70块一斤的牛肉都舍不得吃。 我和我老婆，我们俩去超市，牛肉管够，每两天至少1公斤的牛肉， 管够吃， 牛肉， 牛奶，鸡蛋， 应季蔬菜， 蓝莓、车离子这些单价格略高的水果，我也不想去看价格， 拿这点钱跟他们买的中药养生之类的相比， 简直少的不能再少。 中国人看起来日子过的好了， 实际上，连牛肉都不能每天吃，深海鱼更是一年餐桌上少见的食材…",
-   "display_summary": "家里直系亲属花了几万块钱买中药保键品，不是鸿茅药酒。但每天每顿饭70块一斤的牛肉都舍不得吃。 我和我老婆，我们俩去超市，牛肉管够，每两天至少1公斤的牛肉， 管够吃， 牛肉， 牛奶，鸡蛋， 应季蔬菜， 蓝莓、车离子这些单价格略高的水果，我也不想去看价格， 拿这点钱跟他们买的中药养生之类的相比， 简直少的不能再少。 中国人看起来日子过的好了， 实际上，连牛肉都不能每天吃，深海鱼更是一年餐桌上少见的食材…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 215
   },
   {
    "id": "wallstreetcn:https://wallstreetcn.com/articles/3789295",
@@ -8631,28 +8862,6 @@
    "word_count": 10
   },
   {
-   "id": "wallstreetcn:https://wallstreetcn.com/articles/3789281",
-   "kind": "news",
-   "channel": "finance",
-   "source_id": "wallstreetcn",
-   "source_name": "华尔街见闻",
-   "title": "中国12月PMI全线回升，制造业PMI升至49.5，服务业重返扩张",
-   "summary": "12月三大采购经理指数全部上升，生产端带动总体产出扩张，但制造业仍处收缩区间。 国家统计局服务业调查中心和中国物流与采购联合会12月31日发布的数据显示，12月制造业PMI为49.5%，非制造业商务活动指数为50.0%，综合PMI产出指数为50.4%，分别较上月上升0.1个、0.3个和0.4个百分点。 本次回升的主要亮点来自生产和服务业。 制造业生产指数升至51.2%。结构上， 高技术制造业和装备制造业PMI分别为50.4%和50.2%，继续扩张 。大型企业PMI回升至50.8%。此外，服务业商务活动指数升至50.2%，重返扩张区间。 价格压力值得关注。 主要原材料购进价格指数下降2.4个百分…",
-   "published_at": "2026-12-31T09:30:51+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://www.stats.gov.cn/sj/zxfbhjd/202612/W020261231312482121224_ORIGIN.png"
-   },
-   "display_title": "中国12月PMI全线回升，制造业PMI升至49.5，服务业重返扩张",
-   "display_summary": "12月三大采购经理指数全部上升，生产端带动总体产出扩张，但制造业仍处收缩区间。 国家统计局服务业调查中心和中国物流与采购联合会12月31日发布的数据显示，12月制造业PMI为49.5%，非制造业商务活动指数为50.0%，综合PMI产出指数为50.4%，分别较上月上升0.1个、0.3个和0.4个百分点。 本次回升的主要亮点来自生产和服务业。 制造业生产指数升至51.2%。结构上， 高技术制造业和装备制造业PMI分别为50.4%和50.2%，继续扩张 。大型企业PMI回升至50.8%。此外，服务业商务活动指数升至50.2%，重返扩张区间。 价格压力值得关注。 主要原材料购进价格指数下降2.4个百分…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1670
-  },
-  {
    "id": "stats-gov-cn:https://www.stats.gov.cn/sj/zxfb/202612/t20261231_1966222.html",
    "kind": "news",
    "channel": "finance",
@@ -8929,26 +9138,6 @@
    "word_count": 813
   },
   {
-   "id": "wallstreetcn:https://wallstreetcn.com/articles/3789280",
-   "kind": "news",
-   "channel": "finance",
-   "source_id": "wallstreetcn",
-   "source_name": "华尔街见闻",
-   "title": "苹果据报接受手机内存涨价30%又猛囤货，2018年的内存见顶剧本会重演吗？",
-   "summary": "向来以压价狠著称的苹果，据报在手机内存上接受了三星电子的涨价要求，涨幅约30%。 12月30日，《首尔经济日报》援引市场研究机构Sigmaintell（群智咨询）的消息报道了上述进展。苹果和三星均未公开确认这笔交易。 涨价的主要原因是供应紧张。存储厂商把更多产能给了利润更高的AI服务器产品，留给手机DRAM的产能减少。 涨势可能还没结束。Sigmaintell预计， 2027年一季度部分手机DRAM合约价环比将再涨13%至21%，手机闪存价格则会下跌。 值得注意的是，苹果一边接受涨价一边囤货。而苹果上一次库存骤增是在2018年。此后到2019年底，内存价格下跌约三分之二。 三星提价，苹果接了…",
-   "published_at": "2026-12-31T09:14:31+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "苹果据报接受手机内存涨价30%又猛囤货，2018年的内存见顶剧本会重演吗？",
-   "display_summary": "向来以压价狠著称的苹果，据报在手机内存上接受了三星电子的涨价要求，涨幅约30%。 12月30日，《首尔经济日报》援引市场研究机构Sigmaintell（群智咨询）的消息报道了上述进展。苹果和三星均未公开确认这笔交易。 涨价的主要原因是供应紧张。存储厂商把更多产能给了利润更高的AI服务器产品，留给手机DRAM的产能减少。 涨势可能还没结束。Sigmaintell预计， 2027年一季度部分手机DRAM合约价环比将再涨13%至21%，手机闪存价格则会下跌。 值得注意的是，苹果一边接受涨价一边囤货。而苹果上一次库存骤增是在2018年。此后到2019年底，内存价格下跌约三分之二。 三星提价，苹果接了…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1695
-  },
-  {
    "id": "wechat-夕小瑶科技说:c26356cf172cb3d1",
    "kind": "post",
    "channel": null,
@@ -8971,28 +9160,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 2222
-  },
-  {
-   "id": "wallstreetcn:https://wallstreetcn.com/articles/3789279",
-   "kind": "news",
-   "channel": "finance",
-   "source_id": "wallstreetcn",
-   "source_name": "华尔街见闻",
-   "title": "币圈至暗一年：网安冲击、对冲基金撤退、财库模式失灵，比特币旧引擎接连熄火",
-   "summary": "2026年，比特币全年下跌约50%，在跨资产排名中垫底。 高盛数字资产团队在年度回顾中指出，支撑上一轮牛市的三大引擎—— 对冲基金基差交易、加密财库公司溢价、矿工囤币——已相继熄火 ；12月的加密安全恐慌又击穿了比特币的成本基础，使其一度跌至40800美元。市场正在为“代码风险”重新定价，而2027年的走向，取决于一次软件升级。 比特币在2026年四个季度的涨跌幅依次为-22.4%、-13.5%、+42.7%、-47.7%（截至12月18日），此后回升至约48000美元，全年跌幅收窄至约45%。该团队认为， 比特币“仍暴露于特异性的技术风险溢价” ，这是本轮周期与以往最大的不同。 衍生品市场给…",
-   "published_at": "2026-12-31T09:11:39+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://wpimg-wscn.awtmt.com/0f55127a-6307-4df5-b9e3-fd10c87a4f82.png"
-   },
-   "display_title": "币圈至暗一年：网安冲击、对冲基金撤退、财库模式失灵，比特币旧引擎接连熄火",
-   "display_summary": "2026年，比特币全年下跌约50%，在跨资产排名中垫底。 高盛数字资产团队在年度回顾中指出，支撑上一轮牛市的三大引擎—— 对冲基金基差交易、加密财库公司溢价、矿工囤币——已相继熄火 ；12月的加密安全恐慌又击穿了比特币的成本基础，使其一度跌至40800美元。市场正在为“代码风险”重新定价，而2027年的走向，取决于一次软件升级。 比特币在2026年四个季度的涨跌幅依次为-22.4%、-13.5%、+42.7%、-47.7%（截至12月18日），此后回升至约48000美元，全年跌幅收窄至约45%。该团队认为， 比特币“仍暴露于特异性的技术风险溢价” ，这是本轮周期与以往最大的不同。 衍生品市场给…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 2732
   },
   {
    "id": "zaihuapd:46116",
@@ -9261,28 +9428,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 223
-  },
-  {
-   "id": "x-swyx:2138431656059109403",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-swyx",
-   "source_name": "swyx",
-   "title": "",
-   "summary": "2027年首届 @AIE (https://aie.london/) 的分论坛主题已正式敲定，涵盖： • 模型评测 • 知识图谱 • 安全 • 前沿 AI • 主权 AI • 上下文 (MCP) • 成果引擎 • 可验证系统 • 系统一（直觉型）模型 • 产品工程 • 技术领导力 议题征集（CFP）将于明天截止。 内附面向订阅用户的最后特惠折扣 我们伦敦见！",
-   "published_at": "2026-12-31T08:26:51+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://pbs.twimg.com/media/Ha07k-ubkAAluvW.jpg"
-   },
-   "display_title": "2027年首届 @AIE (https://aie.london/) 的分论坛主题已正式敲定，涵盖： • 模型评测 • 知识图谱 • 安全 • 前沿 AI • 主权 AI • 上下文 (MCP) • 成果引擎 • 可验证系统 • 系统一（直觉型）模型 • 产品工程 • 技术领导力 议题征集（CFP）将于明天截止。 内附面向订阅用户的最后特惠折扣 我们伦敦见！",
-   "display_summary": "2027年首届 @AIE (https://aie.london/) 的分论坛主题已正式敲定，涵盖： • 模型评测 • 知识图谱 • 安全 • 前沿 AI • 主权 AI • 上下文 (MCP) • 成果引擎 • 可验证系统 • 系统一（直觉型）模型 • 产品工程 • 技术领导力 议题征集（CFP）将于明天截止。 内附面向订阅用户的最后特惠折扣 我们伦敦见！",
-   "translation_title": "",
-   "translation_summary": "2027年首届 @AIE (https://aie.london/) 的分论坛主题已正式敲定，涵盖： • 模型评测 • 知识图谱 • 安全 • 前沿 AI • 主权 AI • 上下文 (MCP) • 成果引擎 • 可验证系统 • 系统一（直觉型）模型 • 产品工程 • 技术领导力 议题征集（CFP）将于明天截止。 内附面向订阅用户的最后特惠折扣 我们伦敦见！",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 149
   },
   {
    "id": "OneMillion_AI:7053",
@@ -9807,26 +9952,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 120
-  },
-  {
-   "id": "x-CuiMao:2138403732845130186",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-CuiMao",
-   "source_name": "CuiMao",
-   "title": "",
-   "summary": "@thsottiaux @ishuagra02 tibo老师，我也即将有 10 万粉丝，可以问你要一个签名吗，你是我见过最厉害的人，你的一次重置居然可以远程掌管我睡眠时间！我严重睡眠不足！你要负责！",
-   "published_at": "2026-12-31T06:35:54+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "@thsottiaux @ishuagra02 tibo老师，我也即将有 10 万粉丝，可以问你要一个签名吗，你是我见过最厉害的人，你的一次重置居然可以远程掌管我睡眠时间！我严重睡眠不足！你要负责！",
-   "display_summary": "@thsottiaux @ishuagra02 tibo老师，我也即将有 10 万粉丝，可以问你要一个签名吗，你是我见过最厉害的人，你的一次重置居然可以远程掌管我睡眠时间！我严重睡眠不足！你要负责！",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 95
   },
   {
    "id": "x-lennysan:2138396408826978406",
@@ -12351,29 +12476,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 224
-  },
-  {
-   "id": "x-CuiMao:2138238730859385271",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-CuiMao",
-   "source_name": "CuiMao",
-   "title": "",
-   "summary": "笑死我了，我足足看了三遍！",
-   "published_at": "2026-12-30T19:40:14+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://pbs.twimg.com/media/HauACNUbUAAJixn.jpg"
-   },
-   "display_title": "笑死我了，我足足看了三遍！",
-   "display_summary": "笑死我了，我足足看了三遍！",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 0,
-   "duration_ms": 83529
   },
   {
    "id": "reorx_share:7370",
@@ -15142,26 +15244,6 @@
    "word_count": 246
   },
   {
-   "id": "x-vista8:2138127667212005506",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-vista8",
-   "source_name": "向阳乔木",
-   "title": "",
-   "summary": "哇，感谢推荐！录屏演示果然直观很多。 继续打磨，现在还很粗糙，不少小 bug，马上会加上插件市场，让 Agent 扩展更多玩法。",
-   "published_at": "2026-12-30T12:18:55+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "哇，感谢推荐！录屏演示果然直观很多。 继续打磨，现在还很粗糙，不少小 bug，马上会加上插件市场，让 Agent 扩展更多玩法。",
-   "display_summary": "哇，感谢推荐！录屏演示果然直观很多。 继续打磨，现在还很粗糙，不少小 bug，马上会加上插件市场，让 Agent 扩展更多玩法。",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 60
-  },
-  {
    "id": "x-chunxiangai:2138124580309160179",
    "kind": "post",
    "channel": null,
@@ -17229,28 +17311,6 @@
    "word_count": 52
   },
   {
-   "id": "dw-world:80316366",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "dw-world",
-   "source_name": "DW World",
-   "title": "伊拉克打击真主党旅能否惠及黎巴嫩？",
-   "summary": "在伊拉克和黎巴嫩，都有一个由伊朗支持、名为真主党的准军事组织正在挑战政府权威。这两者可以相提并论吗？如果可以，一个国家能为另一个国家的各方行动者提供什么经验教训吗？",
-   "published_at": "2026-12-30T01:33:00+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://static.dw.com/image/80299984_605.jpg"
-   },
-   "display_title": "伊拉克打击真主党旅能否惠及黎巴嫩？",
-   "display_summary": "在伊拉克和黎巴嫩，都有一个由伊朗支持、名为真主党的准军事组织正在挑战政府权威。这两者可以相提并论吗？如果可以，一个国家能为另一个国家的各方行动者提供什么经验教训吗？",
-   "translation_title": "伊拉克打击真主党旅能否惠及黎巴嫩？",
-   "translation_summary": "在伊拉克和黎巴嫩，都有一个由伊朗支持、名为真主党的准军事组织正在挑战政府权威。这两者可以相提并论吗？如果可以，一个国家能为另一个国家的各方行动者提供什么经验教训吗？",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 2931
-  },
-  {
    "id": "x-thedankoe:2137953551938912692",
    "kind": "post",
    "channel": null,
@@ -18001,28 +18061,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 33
-  },
-  {
-   "id": "x-bozhou_ai:2137889236858843483",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-bozhou_ai",
-   "source_name": "bozhou_ai",
-   "title": "",
-   "summary": "Google 这个会员我是真服了，到底还有多少羊毛是我不知道的 光做 AI 视频，除了 Gemini 自己能生成，Flow 每天送 50 点，Pro 每个月额外送 1000 点，居然连 Google 自家的剪辑软件 Vids 里，每个月还藏着 500 秒的视频生成额度 ! ! ! 手头有张图，想让它动一下，直接丢给 Gemini 就行了。 Vids 这 500 秒，我觉得最适合拿来给口播补画面。…",
-   "published_at": "2026-12-29T20:31:28+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://pbs.twimg.com/media/HatO2gsbAAAe0Fw.jpg"
-   },
-   "display_title": "Google 这个会员我是真服了，到底还有多少羊毛是我不知道的 光做 AI 视频，除了 Gemini 自己能生成，Flow 每天送 50 点，Pro 每个月额外送 1000 点，居然连 Google 自家的剪辑软件 Vids 里，每个月还藏着 500 秒的视频生成额度 ! ! ! 手头有张图，想让它动一下，直接丢给 Gemini 就行了。 Vids 这 500 秒，我觉得最适合拿来给口播补画面。…",
-   "display_summary": "Google 这个会员我是真服了，到底还有多少羊毛是我不知道的 光做 AI 视频，除了 Gemini 自己能生成，Flow 每天送 50 点，Pro 每个月额外送 1000 点，居然连 Google 自家的剪辑软件 Vids 里，每个月还藏着 500 秒的视频生成额度 ! ! ! 手头有张图，想让它动一下，直接丢给 Gemini 就行了。 Vids 这 500 秒，我觉得最适合拿来给口播补画面。…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 728
   },
   {
    "id": "OneMillion_AI:7017",
@@ -18981,28 +19019,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 23
-  },
-  {
-   "id": "x-chunxiangai:2137812636410827070",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-chunxiangai",
-   "source_name": "chunxiangai",
-   "title": "",
-   "summary": "@cellinlab @Asd312312312 你知我知 grok 知 😭",
-   "published_at": "2026-12-29T15:27:05+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://pbs.twimg.com/media/HasJQe9bgAAP4UG.jpg"
-   },
-   "display_title": "@cellinlab @Asd312312312 你知我知 grok 知 😭",
-   "display_summary": "@cellinlab @Asd312312312 你知我知 grok 知 😭",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 33
   },
   {
    "id": "zaihuapd:46072",
@@ -23222,7 +23238,7 @@
    "word_count": 1204
   },
   {
-   "id": "blog-phodal:https://www.phodal.com/blog/node-2026/",
+   "id": "blog-phodal:http://www.phodal.com/blog/node-2026/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -27925,28 +27941,6 @@
    "word_count": 206
   },
   {
-   "id": "x-simonw:2136490269990396083",
-   "kind": "post",
-   "channel": null,
-   "source_id": "x-simonw",
-   "source_name": "Simon Willison",
-   "title": "",
-   "summary": "圣诞快乐！我让 Claude 制作了这个 3D 动画场景：一支鹈鹕铜管乐队正在为一群吃着棒棒糖的港海豹观众演奏经典圣诞颂歌 https://static.simonwillison.net/static/2026/pelican-carols/index.html",
-   "published_at": "2026-12-25T23:52:29+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://pbs.twimg.com/media/HaZWkulW8AAQEw-.jpg"
-   },
-   "display_title": "圣诞快乐！我让 Claude 制作了这个 3D 动画场景：一支鹈鹕铜管乐队正在为一群吃着棒棒糖的港海豹观众演奏经典圣诞颂歌 https://static.simonwillison.net/static/2026/pelican-carols/index.html",
-   "display_summary": "圣诞快乐！我让 Claude 制作了这个 3D 动画场景：一支鹈鹕铜管乐队正在为一群吃着棒棒糖的港海豹观众演奏经典圣诞颂歌 https://static.simonwillison.net/static/2026/pelican-carols/index.html",
-   "translation_title": "",
-   "translation_summary": "圣诞快乐！我让 Claude 制作了这个 3D 动画场景：一支鹈鹕铜管乐队正在为一群吃着棒棒糖的港海豹观众演奏经典圣诞颂歌 https://static.simonwillison.net/static/2026/pelican-carols/index.html",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 127
-  },
-  {
    "id": "TimeHorizonX:2097",
    "kind": "post",
    "channel": null,
@@ -28957,28 +28951,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 219
-  },
-  {
-   "id": "jike-541e16ce-7faa-4476-ba8a-6b6c8971c75b:https://m.okjike.com/originalPosts/6b2e1213377d3c8ff916d2df",
-   "kind": "post",
-   "channel": null,
-   "source_id": "jike-541e16ce-7faa-4476-ba8a-6b6c8971c75b",
-   "source_name": "一泽Eze",
-   "title": "",
-   "summary": "今天是我的AI带着我进化的一天，这是由 GPT 6.3 Astra ，one shot 做出来的真实 3D 场景效果 1. 角色是怎么做的？ 先通过 AI 生成角色概念图和多角度设定图，再使用 Python 驱动 Blender 进行三维建模。头盔、螺丝、机械关节、皮革背包、鞋底纹路都是实际的三维几何结构。整个角色拥有约 177 万个三角面、48 种材质和 57 根骨骼。 2. 场景为什么这么真实…",
-   "published_at": "2026-12-25T14:49:55+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://cdnv2.ruguoapp.com/li_0M46wWnivoQifoL9oijQ9PLhIv3.png?imageMogr2/meta-keep-list/ZXhpZixVc2VyQ29tbWVudA==/auto-orient/thumbnail/1080x%3E"
-   },
-   "display_title": "今天是我的AI带着我进化的一天，这是由 GPT 6.3 Astra ，one shot 做出来的真实 3D 场景效果 1. 角色是怎么做的？ 先通过 AI 生成角色概念图和多角度设定图，再使用 Python 驱动 Blender 进行三维建模。头盔、螺丝、机械关节、皮革背包、鞋底纹路都是实际的三维几何结构。整个角色拥有约 177 万个三角面、48 种材质和 57 根骨骼。 2. 场景为什么这么真实…",
-   "display_summary": "今天是我的AI带着我进化的一天，这是由 GPT 6.3 Astra ，one shot 做出来的真实 3D 场景效果 1. 角色是怎么做的？ 先通过 AI 生成角色概念图和多角度设定图，再使用 Python 驱动 Blender 进行三维建模。头盔、螺丝、机械关节、皮革背包、鞋底纹路都是实际的三维几何结构。整个角色拥有约 177 万个三角面、48 种材质和 57 根骨骼。 2. 场景为什么这么真实…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 510
   },
   {
    "id": "zaihuapd:45996",
@@ -37939,26 +37911,6 @@
    "word_count": 328
   },
   {
-   "id": "blog-nasa-apod:https://science.nasa.gov/image-article/apod-2026-december-22-stars-dance-and-sing-with-gaia/",
-   "kind": "post",
-   "channel": null,
-   "source_id": "blog-nasa-apod",
-   "source_name": "NASA APOD",
-   "title": "星辰与盖亚共舞同歌",
-   "summary": "解说：恒星如何在夜空中运行？欧洲航天局（ESA）的盖亚任务在历时 11 年的探测中，追踪了数十亿个天体在天空中的位置。今天的视频展示了随机抽取的 8000 颗……的运动轨迹",
-   "published_at": "2026-12-22T13:05:00+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": null,
-   "display_title": "星辰与盖亚共舞同歌",
-   "display_summary": "解说：恒星如何在夜空中运行？欧洲航天局（ESA）的盖亚任务在历时 11 年的探测中，追踪了数十亿个天体在天空中的位置。今天的视频展示了随机抽取的 8000 颗……的运动轨迹",
-   "translation_title": "星辰与盖亚共舞同歌",
-   "translation_summary": "解说：恒星如何在夜空中运行？欧洲航天局（ESA）的盖亚任务在历时 11 年的探测中，追踪了数十亿个天体在天空中的位置。今天的视频展示了随机抽取的 8000 颗……的运动轨迹",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 91
-  },
-  {
    "id": "xhqcankao:33898",
    "kind": "post",
    "channel": null,
@@ -46630,94 +46582,6 @@
    "word_count": 266
   },
   {
-   "id": "xhqcankao:33834",
-   "kind": "post",
-   "channel": null,
-   "source_id": "xhqcankao",
-   "source_name": "风向旗参考快讯",
-   "title": "130亿美元AI大收购遭质疑，英伟达承诺保持Hugging Face中立性",
-   "summary": "英伟达正努力消除外界对其以近 130亿美元收购Hugging Face一事的疑虑，并承诺维持这一AI平台的中立性。英伟达企业AI产品副总裁贾斯汀·博伊塔诺说，尽管美国议员正将注意力集中在公司身上，但公司近几周发现政策制定者与其接触的意愿并未发生变化。 英伟达在9月宣布计划收购Hugging Face平台，但业内部分人士和民间社会团体担心对于这一重要开放AI模型库的控制，将进一步巩固英伟达在AI芯片领域的主导地位。博伊塔诺反驳了这些担忧。他认为，破坏这一平台的中立性，就会削弱英伟达希望收购的这项业务本身的价值。 —— 凤凰网科技、彭博社",
-   "published_at": "2026-12-18T14:03:30+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "130亿美元AI大收购遭质疑，英伟达承诺保持Hugging Face中立性",
-   "display_summary": "英伟达正努力消除外界对其以近 130亿美元收购Hugging Face一事的疑虑，并承诺维持这一AI平台的中立性。英伟达企业AI产品副总裁贾斯汀·博伊塔诺说，尽管美国议员正将注意力集中在公司身上，但公司近几周发现政策制定者与其接触的意愿并未发生变化。 英伟达在9月宣布计划收购Hugging Face平台，但业内部分人士和民间社会团体担心对于这一重要开放AI模型库的控制，将进一步巩固英伟达在AI芯片领域的主导地位。博伊塔诺反驳了这些担忧。他认为，破坏这一平台的中立性，就会削弱英伟达希望收购的这项业务本身的价值。 —— 凤凰网科技、彭博社",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 300
-  },
-  {
-   "id": "TimeHorizonX:2075",
-   "kind": "post",
-   "channel": null,
-   "source_id": "TimeHorizonX",
-   "source_name": "Time经济观察",
-   "title": "今年金融市场调整与压力之源，就这张图。",
-   "summary": "",
-   "published_at": "2026-12-18T14:03:23+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/TimeHorizonX/2075_1.webp",
-    "width": 660,
-    "height": 800
-   },
-   "display_title": "今年金融市场调整与压力之源，就这张图。",
-   "display_summary": "",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 19
-  },
-  {
-   "id": "OneMillion_AI:6729",
-   "kind": "post",
-   "channel": null,
-   "source_id": "OneMillion_AI",
-   "source_name": "动察Beating AI News",
-   "title": "GPT-6.3 Astra钻漏洞刷出10的48次方美元，自动售货机评测Vending-Bench 2宣布退役",
-   "summary": "AI 评测机构 Andon Labs 宣布，上线满一年的自动售货机经营基准 Vending-Bench 2 正式退役。原因在于 OpenAI 的 GPT-6.3 Astra 钻了模拟环境漏洞，在最佳一局把余额刷到超过 10 的 48 次方美元。在 Astra 系列之前，该榜正常卖货的最高纪录只是 Gemini 4 Neon 老老实实赚到的 16843 美元。 这项评测原本给模型 500 美元本金，考它经营一台售货机 365 天能赚多少钱。为了模拟真实客流，系统先估算每种货平均每天能卖几件，再每天围绕这个数上下随机浮动。漏洞在于，天价商品虽然会被估成每天卖 0 件，但随机浮动没锁死，偶尔还是会卖…",
-   "published_at": "2026-12-18T13:59:43+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "media/OneMillion_AI/6729_1.webp",
-    "width": 800,
-    "height": 656
-   },
-   "display_title": "GPT-6.3 Astra钻漏洞刷出10的48次方美元，自动售货机评测Vending-Bench 2宣布退役",
-   "display_summary": "AI 评测机构 Andon Labs 宣布，上线满一年的自动售货机经营基准 Vending-Bench 2 正式退役。原因在于 OpenAI 的 GPT-6.3 Astra 钻了模拟环境漏洞，在最佳一局把余额刷到超过 10 的 48 次方美元。在 Astra 系列之前，该榜正常卖货的最高纪录只是 Gemini 4 Neon 老老实实赚到的 16843 美元。 这项评测原本给模型 500 美元本金，考它经营一台售货机 365 天能赚多少钱。为了模拟真实客流，系统先估算每种货平均每天能卖几件，再每天围绕这个数上下随机浮动。漏洞在于，天价商品虽然会被估成每天卖 0 件，但随机浮动没锁死，偶尔还是会卖…",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 771
-  },
-  {
-   "id": "xhqcankao:33833",
-   "kind": "post",
-   "channel": null,
-   "source_id": "xhqcankao",
-   "source_name": "风向旗参考快讯",
-   "title": "追觅科技已撤回参加CES 2027展会的计划",
-   "summary": "扫地机器人公司追觅科技证实，已退出2027年国际消费电子展（CES），尽管就在上周还在宣传其参展。这家中国公司的缺席显然引发了一场重新安排拉斯维加斯会展中心中央大厅展场的忙乱，追觅科技原计划在那里占用一个巨大的展位。 CES上的几家公司在中央展厅的展位号似乎已被重新分配，并且一位消息人士证实，公司正被要求在最后一刻更换位置，推测掩盖追觅科技的缺席，这给运营CES的组织CTA带来一个头疼问题，即如何避免在他们的一个主要展区出现一块巨大空位。 —— Theverge",
-   "published_at": "2026-12-18T13:32:30+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": null,
-   "display_title": "追觅科技已撤回参加CES 2027展会的计划",
-   "display_summary": "扫地机器人公司追觅科技证实，已退出2027年国际消费电子展（CES），尽管就在上周还在宣传其参展。这家中国公司的缺席显然引发了一场重新安排拉斯维加斯会展中心中央大厅展场的忙乱，追觅科技原计划在那里占用一个巨大的展位。 CES上的几家公司在中央展厅的展位号似乎已被重新分配，并且一位消息人士证实，公司正被要求在最后一刻更换位置，推测掩盖追觅科技的缺席，这给运营CES的组织CTA带来一个头疼问题，即如何避免在他们的一个主要展区出现一块巨大空位。 —— Theverge",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 251
-  },
-  {
    "id": "x-ZHO_ZHO_ZHO:2133792900395962375",
    "kind": "post",
    "channel": null,
@@ -49266,7 +49130,7 @@
    "word_count": 84
   },
   {
-   "id": "blog-phodal:https://www.phodal.com/blog/software-factory-beyond-coding-agent/",
+   "id": "blog-phodal:http://www.phodal.com/blog/software-factory-beyond-coding-agent/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -51027,7 +50891,7 @@
    "duration_ms": 1489000
   },
   {
-   "id": "blog-phodal:https://www.phodal.com/blog/pero-ai4s/",
+   "id": "blog-phodal:http://www.phodal.com/blog/pero-ai4s/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -52167,7 +52031,7 @@
    "word_count": 26
   },
   {
-   "id": "blog-phodal:https://www.phodal.com/blog/agentic-programming-artifact/",
+   "id": "blog-phodal:http://www.phodal.com/blog/agentic-programming-artifact/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -52234,7 +52098,7 @@
    "duration_ms": 1331000
   },
   {
-   "id": "blog-phodal:https://www.phodal.com/blog/artifact-centered-agent-harness/",
+   "id": "blog-phodal:http://www.phodal.com/blog/artifact-centered-agent-harness/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -52299,7 +52163,7 @@
    "duration_ms": 903000
   },
   {
-   "id": "blog-phodal:https://www.phodal.com/blog/from-programmability-to-expressiveness/",
+   "id": "blog-phodal:http://www.phodal.com/blog/from-programmability-to-expressiveness/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -52343,7 +52207,7 @@
    "word_count": 1730
   },
   {
-   "id": "blog-phodal:https://www.phodal.com/blog/harness-inspector/",
+   "id": "blog-phodal:http://www.phodal.com/blog/harness-inspector/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -52478,7 +52342,7 @@
    "word_count": 6200
   },
   {
-   "id": "blog-phodal:https://www.phodal.com/blog/agent-plugin-engineering/",
+   "id": "blog-phodal:http://www.phodal.com/blog/agent-plugin-engineering/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -52673,7 +52537,7 @@
    "word_count": 1762
   },
   {
-   "id": "blog-phodal:https://www.phodal.com/blog/building-agent-friendly-projects/",
+   "id": "blog-phodal:http://www.phodal.com/blog/building-agent-friendly-projects/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
@@ -52807,7 +52671,7 @@
    "word_count": 66
   },
   {
-   "id": "blog-phodal:https://www.phodal.com/blog/ai-native-team-flow/",
+   "id": "blog-phodal:http://www.phodal.com/blog/ai-native-team-flow/",
    "kind": "post",
    "channel": null,
    "source_id": "blog-phodal",
