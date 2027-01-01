@@ -33690,10 +33690,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 102,
+      "seven_day_count": 93,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 7,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -37703,10 +37703,10 @@
         }
       ],
       "name": "竹新社",
-      "seven_day_count": 25,
+      "seven_day_count": 22,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 3,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/tnews365"
     },
@@ -50932,10 +50932,10 @@
         }
       ],
       "name": "每日消费电子观察",
-      "seven_day_count": 35,
+      "seven_day_count": 31,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/CE_Observe"
     },
@@ -51477,7 +51477,7 @@
           "hot": false,
           "hour": "2026-12-18 23:00",
           "id": "d63483b0bf65a27466db",
-          "image": "media/TimeHorizonX/2076_1.webp",
+          "image": "",
           "link": "https://t.me/TimeHorizonX/2076",
           "source": "TimeHorizonX",
           "source_name": "Time经济观察",
@@ -54465,10 +54465,10 @@
         }
       ],
       "name": "Time经济观察",
-      "seven_day_count": 16,
+      "seven_day_count": 15,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/TimeHorizonX"
     },
@@ -59601,7 +59601,7 @@
       "seven_day_count": 26,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/shuangyunews_rss"
     },
@@ -63903,7 +63903,7 @@
           "hot": false,
           "hour": "2026-12-19 00:00",
           "id": "7d997131cf8a6a4be180",
-          "image": "media/zaihuapd/45867_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45867",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -63919,7 +63919,7 @@
           "hot": false,
           "hour": "2026-12-18 23:00",
           "id": "5d21d4777e8d0f980fe0",
-          "image": "media/zaihuapd/45866_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45866",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -63935,7 +63935,7 @@
           "hot": false,
           "hour": "2026-12-18 23:00",
           "id": "b97db6dc36898db4dfb1",
-          "image": "media/zaihuapd/45865_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45865",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -87275,10 +87275,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 131,
+      "seven_day_count": 112,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 10,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -90955,7 +90955,7 @@
       "seven_day_count": 12,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/NewlearnerChannel"
     },
@@ -94309,10 +94309,10 @@
         }
       ],
       "name": "严选君综合福利社",
-      "seven_day_count": 28,
+      "seven_day_count": 22,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 6,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/yxzbp"
     },
@@ -116898,10 +116898,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 120,
+      "seven_day_count": 108,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 10,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
@@ -120463,10 +120463,10 @@
         }
       ],
       "name": "Reorx’s Forge",
-      "seven_day_count": 22,
+      "seven_day_count": 20,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 2,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/reorx_share"
     },
