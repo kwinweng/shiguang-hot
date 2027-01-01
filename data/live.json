@@ -19412,7 +19412,7 @@
           "hot": false,
           "hour": "2026-12-18 21:00",
           "id": "237fa59c61ceef84eb2e",
-          "image": "media/NewlearnerChannel/16263_1.webp",
+          "image": "",
           "link": "https://t.me/NewlearnerChannel/16263",
           "source": "NewlearnerChannel",
           "source_name": "Newlearnerの自留地",
@@ -19449,7 +19449,7 @@
           "hot": false,
           "hour": "2026-12-18 20:00",
           "id": "d47657bd5788417dd79c",
-          "image": "media/zaihuapd/45861_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45861",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -44767,7 +44767,7 @@
         {
           "category": "财经",
           "day": "2026-12-03",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-03 08:00",
           "id": "05728dcb27d74e539535",
           "image": "",
@@ -142010,7 +142010,7 @@
       "hot": false,
       "hour": "2026-12-18 21:00",
       "id": "237fa59c61ceef84eb2e",
-      "image": "media/NewlearnerChannel/16263_1.webp",
+      "image": "",
       "link": "https://t.me/NewlearnerChannel/16263",
       "source": "NewlearnerChannel",
       "source_name": "Newlearnerの自留地",
@@ -142042,7 +142042,7 @@
       "hot": false,
       "hour": "2026-12-18 20:00",
       "id": "d47657bd5788417dd79c",
-      "image": "media/zaihuapd/45861_1.webp",
+      "image": "",
       "link": "https://t.me/zaihuapd/45861",
       "source": "zaihuapd",
       "source_name": "在花科技圈",
@@ -165895,7 +165895,7 @@
     {
       "category": "财经",
       "day": "2026-12-03",
-      "hot": false,
+      "hot": true,
       "hour": "2026-12-03 08:00",
       "id": "05728dcb27d74e539535",
       "image": "",
@@ -239382,5 +239382,5 @@
     }
   ],
   "sample": false,
-  "updated": "2027-01-01T20:05:42.319734+08:00"
+  "updated": "2027-01-01T21:06:26.963627+08:00"
 }
