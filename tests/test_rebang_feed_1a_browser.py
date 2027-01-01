@@ -318,13 +318,23 @@ class Feed1ABrowserTests(unittest.TestCase):
         cls.pw.stop()
         cls.tmp.cleanup()
 
-    def _open_page(self, width: int, height: int, *, color_scheme: str = 'light', reduced_motion: str = 'no-preference'):
+    def _open_page(
+        self,
+        width: int,
+        height: int,
+        *,
+        color_scheme: str = 'light',
+        reduced_motion: str = 'no-preference',
+        fixed_time: datetime | None = None,
+    ):
         ctx = self.browser.new_context(
             viewport={'width': width, 'height': height},
             color_scheme=color_scheme,
             reduced_motion=reduced_motion,
         )
         page = ctx.new_page()
+        if fixed_time is not None:
+            page.clock.set_fixed_time(fixed_time)
 
         def serve(route):
             url = urlsplit(route.request.url)
@@ -405,7 +415,7 @@ class Feed1ABrowserTests(unittest.TestCase):
                 ctx.close()
 
     def test_nine_grid_twelve_lightbox_year_metrics_and_motion(self):
-        ctx, page = self._open_page(1280, 800, color_scheme='dark')
+        ctx, page = self._open_page(1280, 800, color_scheme='dark', fixed_time=NOW)
         try:
             self._switch_to_blogger(page)
 
