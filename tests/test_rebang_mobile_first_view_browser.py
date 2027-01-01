@@ -1,0 +1,577 @@
+"""手机/外网慢网冷启动首屏回归测试（全部使用合成数据）。
+
+覆盖：
+1. 无关后台频道（tools）首屏 JSON 卡住时，首个频道（current）立即渲染可读可交互，后台放行后正确局部补绘；
+   切到 tools 分组时后台默认流返回不覆盖当前分组。
+2. 热搜（hotsearch.json）卡住时不阻塞首屏；切到热搜页显示在途加载态，放行后立即补绘。
+3. 脚本未完成（app.js 被按住）时首屏即有明确可见加载反馈（浅/深双主题、满不透明度）；
+   尾部扩展脚本（features/*.js）卡住时不阻塞首屏渲染与阅读，放行后扩展功能正常挂载。
+4. 关键请求（meta.json / 当前首屏频道 page-1.json）卡住限时给出可操作重试，
+   重试成功后完成完整正常启动（含搜索、分组、深链）。
+5. 刷新换版（v1 -> v2）期间旧版后台频道迟到不串旧、不重复报错；深链不被后台阻塞。
+"""
+from __future__ import annotations
+
+import json
+import mimetypes
+import tempfile
+import unittest
+from datetime import datetime, timezone
+from pathlib import Path
+from unittest import mock
+from urllib.parse import unquote, urlsplit
+
+from playwright.sync_api import sync_playwright
+
+from rebang.site import builder
+
+NOW = datetime(2026, 12, 8, 2, 30, tzinfo=timezone.utc)
+NOW_V2 = datetime(2026, 12, 8, 3, 30, tzinfo=timezone.utc)
+
+
+def _hot(prefix: str, n: int = 8) -> dict:
+    return {
+        'schema': 'rebang.hotsearch/1',
+        'generated_at': NOW.isoformat(),
+        'providers': [
+            {
+                'id': 'baidu',
+                'name': '百度热搜',
+                'status': 'ok',
+                'fetched_at': NOW.isoformat(),
+                'items': [
+                    {
+                        'rank': i + 1,
+                        'title': f'{prefix}热搜 {i + 1}',
+                        'url': f'https://hot.test/{prefix}/{i}',
+                        'hot': 1000 - i,
+                    }
+                    for i in range(n)
+                ],
+            }
+        ],
+    }
+
+
+def _build_site(root: Path, version: str, now: datetime) -> Path:
+    in_dir = root / f'in_{version}'
+    in_dir.mkdir(parents=True, exist_ok=True)
+    out_dir = root / f'site_{version}'
+    items = []
+    # current (时事) - 首屏默认频道
+    for n in range(6):
+        items.append({
+            'id': f'bbc-world:{version}-{n}',
+            'kind': 'news',
+            'channel': 'current',
+            'source_id': 'bbc-world',
+            'source_name': 'BBC World',
+            'title': f'[{version}] 时事新闻 {n + 1}',
+            'summary': f'[{version}] 时事合成摘要 {n + 1}。',
+            'body': f'[{version}] 时事合成正文段落 {n + 1}。',
+            'url': f'https://example.test/{version}/current/{n}',
+            'published_at': f'2026-12-08T02:{25 - n:02d}:00Z',
+            'fetched_at': now.isoformat(),
+            'lang': 'zh',
+            'translated': False,
+        })
+    # finance (财经)
+    for n in range(4):
+        items.append({
+            'id': f'net-interest:{version}-{n}',
+            'kind': 'news',
+            'channel': 'finance',
+            'source_id': 'net-interest',
+            'source_name': 'Net Interest',
+            'title': f'[{version}] 财经报道 {n + 1}',
+            'summary': f'[{version}] 财经合成摘要 {n + 1}。',
+            'body': f'[{version}] 财经合成正文 {n + 1}。',
+            'url': f'https://example.test/{version}/finance/{n}',
+            'published_at': f'2026-12-08T01:{50 - n:02d}:00Z',
+            'fetched_at': now.isoformat(),
+            'lang': 'zh',
+            'translated': False,
+        })
+    # tools (工具与项目) - 带分组（official-blog / oss-tools）
+    for idx, (sid, sname, label) in enumerate((
+        ('openai-blog', 'OpenAI Blog', '官方博客样本 A'),
+        ('google-blog', 'Google Blog', '官方博客样本 B'),
+        ('github-trending', 'GitHub Trending', '开源工具样本 A'),
+        ('selfhst', 'selfh.st', '开源工具样本 B'),
+    )):
+        items.append({
+            'id': f'{sid}:{version}-{idx}',
+            'kind': 'news',
+            'channel': 'tools',
+            'source_id': sid,
+            'source_name': sname,
+            'title': f'[{version}] {label}',
+            'summary': f'[{version}] 工具合成摘要 {idx + 1}。',
+            'body': f'[{version}] 工具合成正文 {idx + 1}。',
+            'url': f'https://example.test/{version}/tools/{idx}',
+            'published_at': f'2026-12-08T01:{20 - idx:02d}:00Z',
+            'fetched_at': now.isoformat(),
+            'lang': 'zh',
+            'translated': False,
+        })
+    (in_dir / 'ingest.json').write_text(
+        json.dumps({'schema': 'rebang.items/1', 'producer': 'ingest', 'generated_at': now.isoformat(), 'items': items}),
+        encoding='utf-8',
+    )
+    (in_dir / 'hotsearch.json').write_text(json.dumps(_hot(f'今天-{version}')), encoding='utf-8')
+    with mock.patch.object(builder, '_run_archive', lambda items, out_dir, report: None):
+        builder.build(out_dir, in_dir, now=now, hot_archive_dir=root / f'hot_{version}', brief_archive_dir=root / f'brief_{version}')
+    return out_dir
+
+
+class MobileFirstViewBrowserTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.tmp.cleanup)
+        root = Path(cls.tmp.name)
+        cls.site_v1 = _build_site(root, 'v1', NOW)
+        cls.site_v2 = _build_site(root, 'v2', NOW_V2)
+        cls.pw = sync_playwright().start()
+        cls.addClassCleanup(cls.pw.stop)
+        cls.browser = cls.pw.chromium.launch()
+        cls.addClassCleanup(cls.browser.close)
+
+    def _fulfill_static(self, route, site: Path, rel: str):
+        path = site / rel
+        if path.is_file():
+            ctype = mimetypes.guess_type(str(path))[0] or 'application/octet-stream'
+            route.fulfill(status=200, body=path.read_bytes(), content_type=ctype)
+        else:
+            route.fulfill(status=404, body=b'')
+
+    def _make_page(
+        self,
+        width: int = 390,
+        *,
+        handler=None,
+        color_scheme: str = 'light',
+        install_clock: bool = False,
+        allow_page_errors: bool = False,
+    ):
+        mobile = width < 600
+        ctx = self.browser.new_context(
+            viewport={'width': width, 'height': 844 if mobile else 900},
+            is_mobile=mobile,
+            has_touch=mobile,
+            timezone_id='Asia/Shanghai',
+            color_scheme=color_scheme,
+        )
+        self.addCleanup(ctx.close)
+        page = ctx.new_page()
+        page.set_default_timeout(5000)
+        if install_clock:
+            page.clock.install(time=NOW)
+        else:
+            page.clock.set_fixed_time(NOW)
+        errors = []
+        page.on('pageerror', lambda e: errors.append(str(e)))
+        if not allow_page_errors:
+            self.addCleanup(lambda: self.assertEqual(errors, []))
+        state = {'site': self.site_v1}
+
+        def serve(route):
+            url = urlsplit(route.request.url)
+            if url.netloc != 'rebang.test':
+                return route.abort()
+            rel = unquote(url.path).lstrip('/') or 'index.html'
+            if handler and handler(route, rel, state):
+                return
+            self._fulfill_static(route, state['site'], rel)
+
+        ctx.route('**/*', serve)
+        return page, state, errors
+
+    def test_held_background_channel_does_not_block_first_channel_and_repaints_on_release(self):
+        """按住无关 tools 首屏 JSON：时事应立即渲染并可交互，切到 tools 显示加载态，放行后正确局部补绘。"""
+        for width in (390, 1280):
+            with self.subTest(width=width):
+                held_tools = []
+                release_tools = {'open': False}
+
+                def handler(route, rel, state):
+                    if rel == 'data/channel/tools/page-1.json' and not release_tools['open']:
+                        held_tools.append(route)
+                        return True
+                    return False
+
+                page, state, _ = self._make_page(width, handler=handler)
+                page.goto('https://rebang.test/index.html')
+                page.wait_for_selector('#app:not([aria-busy])', timeout=3000)
+
+                # 首屏时事已立即可读，未读数不为 0
+                cur_rows = page.locator('.ch-sec[data-ch="current"] .feed-row')
+                self.assertEqual(cur_rows.count(), 6)
+                self.assertIn('[v1] 时事新闻 1', cur_rows.first.inner_text())
+                self.assertGreater(int(page.locator('#unreadTabCount').inner_text().strip()), 0)
+
+                # 首屏可正常点开文章并返回
+                cur_rows.first.click()
+                page.locator('#articleView.on').wait_for(timeout=3000)
+                self.assertIn('[v1] 时事新闻 1', page.locator('#articleTitle').inner_text())
+                if width < 600:
+                    page.locator('#btnBack').click()
+                    page.locator('#articleView.on').wait_for(state='hidden', timeout=3000)
+
+                # 切到仍在后台加载中的 tools 频道：显示明确加载提示，不误报空频道
+                if width < 600:
+                    page.locator('#chBar [data-ch-pill="tools"]').click()
+                else:
+                    page.locator('#navChannelTree [data-nav-ch="tools"]').click()
+                tools_sec = page.locator('.ch-sec[data-ch="tools"]')
+                tools_sec.locator('.load-hint').wait_for(state='visible', timeout=3000)
+                self.assertNotIn('暂时还没有内容', tools_sec.inner_text())
+
+                # 放行 tools 首屏 JSON：局部补绘，列表出现
+                release_tools['open'] = True
+                self.assertGreaterEqual(len(held_tools), 1)
+                for r in held_tools:
+                    self._fulfill_static(r, state['site'], 'data/channel/tools/page-1.json')
+                tools_sec.locator('.feed-row').first.wait_for(state='visible', timeout=3000)
+                self.assertEqual(tools_sec.locator('.feed-row').count(), 4)
+                self.assertIn('[v1] 官方博客样本 A', tools_sec.inner_text())
+
+    def test_held_background_default_channel_does_not_clobber_active_group_view(self):
+        """tools 默认流仍在途时用户切进分组，默认流迟到返回不得覆盖当前分组视图。"""
+        held_tools = []
+        release_tools = {'open': False}
+
+        def handler(route, rel, _state):
+            if rel == 'data/channel/tools/page-1.json' and not release_tools['open']:
+                held_tools.append(route)
+                return True
+            return False
+
+        page, state, _ = self._make_page(390, handler=handler)
+        page.goto('https://rebang.test/index.html')
+        page.wait_for_selector('#app:not([aria-busy])', timeout=3000)
+
+        page.locator('#chBar [data-ch-pill="tools"]').click()
+        page.locator('#chGroupBar:not([hidden])').wait_for(state='visible', timeout=3000)
+        page.locator('#chGroupBar button[data-ch-group="official-blog"]').click()
+        tools_sec = page.locator('.ch-sec[data-ch="tools"]')
+        page.wait_for_function(
+            "() => document.querySelectorAll('.ch-sec[data-ch=\"tools\"] .feed-row').length === 2",
+            timeout=3000,
+        )
+
+        # 放行默认流 tools/page-1.json：当前分组视图（2 条官方博客）必须保持不变
+        release_tools['open'] = True
+        for r in held_tools:
+            self._fulfill_static(r, state['site'], 'data/channel/tools/page-1.json')
+        page.wait_for_timeout(200)
+        self.assertEqual(tools_sec.locator('.feed-row').count(), 2)
+        self.assertNotIn('开源工具样本', tools_sec.inner_text())
+
+        # 切回「全部」分组，应直接看到后台已拉到的 4 条
+        page.locator('#chGroupBar button[data-ch-group=""]').click()
+        page.wait_for_function(
+            "() => document.querySelectorAll('.ch-sec[data-ch=\"tools\"] .feed-row').length === 4",
+            timeout=3000,
+        )
+        self.assertIn('开源工具样本 A', tools_sec.inner_text())
+
+    def test_held_hotsearch_does_not_block_first_channel_and_shows_inflight_loading_in_hot_tab(self):
+        """按住 hotsearch.json：时事首屏立即可读；切到热搜显示在途加载，放行后立即补绘。"""
+        held_hot = []
+        release_hot = {'open': False}
+
+        def handler(route, rel, _state):
+            if rel == 'data/hotsearch.json' and not release_hot['open']:
+                held_hot.append(route)
+                return True
+            return False
+
+        page, state, _ = self._make_page(390, handler=handler)
+        page.goto('https://rebang.test/index.html')
+        page.wait_for_selector('#app:not([aria-busy])', timeout=3000)
+
+        self.assertEqual(page.locator('.ch-sec[data-ch="current"] .feed-row').count(), 6)
+
+        # 切到热搜：必须看到在途加载，不能误判为加载失败
+        page.locator('.tabbar [data-view="hot"]').click()
+        page.locator('#view-hot.on').wait_for(timeout=3000)
+        page.wait_for_function(
+            "() => (document.querySelector('#hotHost')?.textContent || '').includes('正在加载')",
+            timeout=3000,
+        )
+        self.assertNotIn('热搜暂时没加载出来', page.locator('#hotHost').inner_text())
+
+        # 放行 hotsearch.json：热搜榜立刻补绘
+        release_hot['open'] = True
+        self.assertGreaterEqual(len(held_hot), 1)
+        for r in held_hot:
+            self._fulfill_static(r, state['site'], 'data/hotsearch.json')
+        page.locator('#hotHost .hot-list li').first.wait_for(state='visible', timeout=3000)
+        self.assertIn('今天-v1热搜 1', page.locator('#hotHost .hot-list li').first.inner_text())
+
+    def test_immediate_loading_feedback_before_scripts_finish_light_and_dark(self):
+        """app.js 尚未加载完成时，纯 HTML/CSS 加载反馈应立即在首屏可见（浅/深双主题）。"""
+        for scheme in ('light', 'dark'):
+            with self.subTest(color_scheme=scheme):
+                held_app = []
+
+                def handler(route, rel, _state):
+                    if rel == 'app.js':
+                        held_app.append(route)
+                        return True
+                    return False
+
+                page, state, _ = self._make_page(390, handler=handler, color_scheme=scheme)
+                page.goto('https://rebang.test/index.html', wait_until='commit')
+                loader = page.locator('#bootLoading')
+                loader.wait_for(state='visible', timeout=3000)
+                self.assertIn('正在加载', loader.inner_text())
+                metrics = loader.evaluate("""el => {
+                    const r = el.getBoundingClientRect();
+                    const views = el.closest('.views');
+                    return {
+                        h: r.height,
+                        w: r.width,
+                        opacity: getComputedStyle(el).opacity,
+                        viewsOpacity: views ? getComputedStyle(views).opacity : '1',
+                    };
+                }""")
+                self.assertGreater(metrics['h'], 40)
+                self.assertGreater(metrics['w'], 200)
+                self.assertEqual(metrics['opacity'], '1')
+                self.assertEqual(metrics['viewsOpacity'], '1')
+
+                # 放行 app.js 后正常启动并移除 #bootLoading
+                for r in held_app:
+                    self._fulfill_static(r, state['site'], 'app.js')
+                page.wait_for_selector('#app:not([aria-busy])', timeout=5000)
+                self.assertEqual(page.locator('#bootLoading').count(), 0)
+                self.assertEqual(page.locator('.ch-sec[data-ch="current"] .feed-row').count(), 6)
+
+    def test_hung_tail_feature_script_does_not_block_first_channel_and_late_feature_mounts(self):
+        """尾部 features/search.js 卡住时，时事首屏仍立即渲染可阅读，放行后搜索功能正常挂载。"""
+        held_search = []
+
+        def handler(route, rel, _state):
+            if rel == 'features/search.js':
+                held_search.append(route)
+                return True
+            return False
+
+        page, state, _ = self._make_page(390, handler=handler)
+        page.goto('https://rebang.test/index.html', wait_until='commit')
+        page.wait_for_selector('#app:not([aria-busy])', timeout=4000)
+
+        # 尾部脚本仍卡住时，时事已可读并能点开详情
+        self.assertGreaterEqual(len(held_search), 1)
+        cur_rows = page.locator('.ch-sec[data-ch="current"] .feed-row')
+        self.assertEqual(cur_rows.count(), 6)
+        cur_rows.first.click()
+        page.locator('#articleView.on').wait_for(timeout=3000)
+        page.locator('#btnBack').click()
+        page.locator('#articleView.on').wait_for(state='hidden', timeout=3000)
+
+        # 放行 features/search.js：迟到的搜索模块应正常挂载，且点击不误弹「搜索功能还没接入」
+        for r in held_search:
+            self._fulfill_static(r, state['site'], 'features/search.js')
+        page.wait_for_function("() => Boolean(window.RebangSearch)", timeout=3000)
+        page.locator('#btnSearch').click()
+        page.locator('#search-panel.on').wait_for(timeout=3000)
+        page.locator('#search-panel [data-search-input]').wait_for(state='visible', timeout=3000)
+        self.assertNotIn('搜索功能还没接入', page.locator('#toast').inner_text())
+
+    def test_hung_meta_times_out_and_retry_completes_full_boot(self):
+        """meta.json 卡住应限时给出可操作重试，重试成功后完成完整正常启动（含搜索与深链）。"""
+        hold_meta = {'active': True}
+        held_meta = []
+
+        def handler(route, rel, _state):
+            if rel == 'data/meta.json' and hold_meta['active']:
+                held_meta.append(route)
+                return True
+            return False
+
+        page, _state, _ = self._make_page(390, handler=handler, install_clock=True)
+        page.goto('https://rebang.test/index.html#/item/bbc-world:v1-0', wait_until='domcontentloaded')
+        page.locator('#bootLoading').wait_for(state='visible', timeout=3000)
+        page.wait_for_function("() => true")
+        self.assertGreaterEqual(len(held_meta), 1)
+
+        # 快进超过启动限时：应中止卡死请求并出现可点重试
+        page.clock.fast_forward(10_000)
+        retry_btn = page.locator('#channelRoot [data-boot-retry]')
+        retry_btn.wait_for(state='visible', timeout=3000)
+        self.assertFalse(page.locator('#app').get_attribute('aria-busy'))
+
+        # 恢复网络并点击重试：完成完整启动，深链与搜索均正常可用
+        hold_meta['active'] = False
+        retry_btn.click()
+        page.locator('#articleView.on').wait_for(timeout=3000)
+        self.assertIn('[v1] 时事新闻 1', page.locator('#articleTitle').inner_text())
+        page.locator('#btnBack').click()
+        page.locator('#articleView.on').wait_for(state='hidden', timeout=3000)
+        self.assertEqual(page.locator('.ch-sec[data-ch="current"] .feed-row').count(), 6)
+        page.locator('#btnSearch').click()
+        page.locator('#search-panel.on').wait_for(timeout=3000)
+        page.locator('#search-panel [data-search-input]').wait_for(state='visible', timeout=3000)
+
+    def test_meta_503_boot_retry_completes_full_boot_and_search_input(self):
+        """首次 meta.json 返回 503，点 data-boot-retry 后恢复首屏，且 #btnSearch 打开含输入框的搜索面板。"""
+        fail_meta = {'active': True}
+
+        def handler(route, rel, _state):
+            if rel == 'data/meta.json' and fail_meta['active']:
+                route.fulfill(status=503, body='unavailable')
+                return True
+            return False
+
+        page, _state, _ = self._make_page(390, handler=handler)
+        page.goto('https://rebang.test/index.html')
+        retry_btn = page.locator('#channelRoot [data-boot-retry]')
+        retry_btn.wait_for(state='visible', timeout=3000)
+
+        fail_meta['active'] = False
+        retry_btn.click()
+        page.wait_for_selector('#app:not([aria-busy])', timeout=3000)
+        self.assertEqual(page.locator('.ch-sec[data-ch="current"] .feed-row').count(), 6)
+
+        # 点搜索按钮必须弹出搜索层并带可见输入框（不能因未完成启动而失效）
+        page.locator('#btnSearch').click()
+        page.locator('#search-panel.on').wait_for(timeout=3000)
+        search_input = page.locator('#search-panel [data-search-input]')
+        search_input.wait_for(state='visible', timeout=3000)
+        self.assertNotIn('搜索功能还没接入', page.locator('#toast').inner_text())
+
+        # 关闭搜索并切换频道与分组，确认无重复绑定异常
+        page.keyboard.press('Escape')
+        page.locator('#search-panel.on').wait_for(state='hidden', timeout=3000)
+        page.locator('#chBar [data-ch-pill="tools"]').click()
+        page.locator('#chGroupBar:not([hidden])').wait_for(state='visible', timeout=3000)
+        page.locator('#chGroupBar button[data-ch-group="official-blog"]').click()
+        page.wait_for_function(
+            "() => document.querySelectorAll('.ch-sec[data-ch=\"tools\"] .feed-row').length === 2",
+            timeout=3000,
+        )
+
+    def test_background_channel_timeout_does_not_abort_detail_lookup(self):
+        """后台频道超时（trackFind=false）不得干扰在途详情按 id 查找（trackFind=true）。"""
+        held_id_index = []
+
+        def handler(route, rel, _state):
+            if rel in ('data/channel/tools/page-1.json', 'data/channel/finance/page-1.json'):
+                return True  # 模拟后台频道卡死直到触发 8s 超时
+            if rel == 'data/id-index.json':
+                held_id_index.append(route)
+                return True
+            return False
+
+        page, state, _ = self._make_page(390, handler=handler, install_clock=True)
+        page.goto('https://rebang.test/index.html', wait_until='domcontentloaded')
+        page.wait_for_selector('#app:not([aria-busy])', timeout=3000)
+
+        # 前进 6s（后台 tools/finance 已等待 6s，还差 2s 超时），发起详情按 id 查找（限时 5s）
+        page.clock.fast_forward(6_000)
+        page.evaluate("() => { window.Rebang.openItem('net-interest:v1-0'); }")
+        page.wait_for_function("() => true")
+        self.assertEqual(len(held_id_index), 1)
+
+        # 再前进 2.5s（总 8.5s）：后台 tools/finance 超时中止，但详情查找仅过 2.5s 未超时且不得被连带中止
+        page.clock.fast_forward(2_500)
+        # 放行详情所需 id-index.json（finance/page-1.json 随后由详情查找单独拉取，改为放行）
+        finance_bytes = (state['site'] / 'data/channel/finance/page-1.json').read_bytes()
+        page.route(
+            '**/data/channel/finance/page-1.json*',
+            lambda route: route.fulfill(status=200, body=finance_bytes, content_type='application/json'),
+        )
+        self._fulfill_static(held_id_index[0], state['site'], 'data/id-index.json')
+
+        page.locator('#articleView.on').wait_for(timeout=3000)
+        self.assertIn('[v1] 财经报道 1', page.locator('#articleTitle').inner_text())
+
+        # 后台超时的 tools 频道给出可操作重试入口
+        page.locator('#btnBack').click()
+        page.locator('#articleView.on').wait_for(state='hidden', timeout=3000)
+        page.locator('#chBar [data-ch-pill="tools"]').click()
+        page.locator('.ch-sec[data-ch="tools"] .load-err [data-retry="tools"]').wait_for(state='visible', timeout=3000)
+
+    def test_hung_first_channel_times_out_and_retry_loads_channel(self):
+        """meta 成功但首屏频道 page-1.json 卡住：应限时给出可操作重试，重试成功后完整渲染。"""
+        hold_current = {'active': True}
+
+        def handler(route, rel, _state):
+            if rel == 'data/channel/current/page-1.json' and hold_current['active']:
+                return True
+            return False
+
+        page, _state, _ = self._make_page(390, handler=handler, install_clock=True)
+        page.goto('https://rebang.test/index.html', wait_until='domcontentloaded')
+        page.locator('#bootLoading').wait_for(state='visible', timeout=3000)
+
+        page.clock.fast_forward(10_000)
+        retry_btn = page.locator('.ch-sec[data-ch="current"] .load-err [data-retry="current"]')
+        retry_btn.wait_for(state='visible', timeout=3000)
+        self.assertFalse(page.locator('#app').get_attribute('aria-busy'))
+
+        hold_current['active'] = False
+        retry_btn.click()
+        page.locator('.ch-sec[data-ch="current"] .feed-row').first.wait_for(state='visible', timeout=3000)
+        self.assertEqual(page.locator('.ch-sec[data-ch="current"] .feed-row').count(), 6)
+        self.assertEqual(page.locator('.ch-sec[data-ch="current"] .load-err').count(), 0)
+
+    def test_refresh_version_change_rejects_late_old_background_channel(self):
+        """v1 后台频道仍在途时刷新切到 v2：旧版迟到响应不得串入 v2，v2 正常补绘。"""
+        held_v1_tools = []
+        v1_tools_json = (self.site_v1 / 'data/channel/tools/page-1.json').read_bytes()
+
+        def handler(route, rel, state):
+            if rel == 'data/channel/tools/page-1.json' and state['site'] == self.site_v1:
+                held_v1_tools.append(route)
+                return True
+            return False
+
+        page, state, _ = self._make_page(390, handler=handler)
+        page.goto('https://rebang.test/index.html')
+        page.wait_for_selector('#app:not([aria-busy])', timeout=3000)
+        self.assertIn('[v1] 时事新闻 1', page.locator('.ch-sec[data-ch="current"]').inner_text())
+
+        # 切换到 v2 并刷新
+        state['site'] = self.site_v2
+        page.locator('#btnRefresh').click()
+        page.wait_for_function(
+            "() => (document.querySelector('.ch-sec[data-ch=\"current\"]')?.textContent || '').includes('[v2] 时事新闻 1')",
+            timeout=3000,
+        )
+
+        # 释放迟到的 v1 tools 响应
+        for r in held_v1_tools:
+            r.fulfill(status=200, body=v1_tools_json, content_type='application/json')
+
+        # 切到 tools：必须全部是 v2，不能混入 v1
+        page.locator('#chBar [data-ch-pill="tools"]').click()
+        tools_sec = page.locator('.ch-sec[data-ch="tools"]')
+        page.wait_for_function(
+            "() => (document.querySelector('.ch-sec[data-ch=\"tools\"]')?.textContent || '').includes('[v2] 官方博客样本 A')",
+            timeout=3000,
+        )
+        txt = tools_sec.inner_text()
+        self.assertIn('[v2] 官方博客样本 A', txt)
+        self.assertNotIn('[v1]', txt)
+        self.assertEqual(tools_sec.locator('.load-err').count(), 0)
+
+    def test_deep_link_item_opens_while_unrelated_channels_and_hot_are_held(self):
+        """深链直达某条目时，不被无关后台频道和热搜卡住。"""
+        def handler(route, rel, _state):
+            if rel in ('data/channel/tools/page-1.json', 'data/hotsearch.json'):
+                return True
+            return False
+
+        page, _state, _ = self._make_page(390, handler=handler)
+        page.goto('https://rebang.test/index.html#/item/net-interest:v1-0')
+        page.wait_for_selector('#app:not([aria-busy])', timeout=3000)
+        page.locator('#articleView.on').wait_for(timeout=3000)
+        self.assertIn('[v1] 财经报道 1', page.locator('#articleTitle').inner_text())
+
+
+if __name__ == '__main__':
+    unittest.main()
