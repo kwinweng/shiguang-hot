@@ -327,27 +327,73 @@ class MobileFirstViewBrowserTests(unittest.TestCase):
                 loader = page.locator('#bootLoading')
                 loader.wait_for(state='visible', timeout=3000)
                 self.assertIn('正在加载', loader.inner_text())
+                reload_link = loader.locator('a[data-boot-reload]')
+                reload_link.wait_for(state='visible', timeout=3000)
+                self.assertIn('重新加载', reload_link.inner_text())
                 metrics = loader.evaluate("""el => {
                     const r = el.getBoundingClientRect();
                     const views = el.closest('.views');
+                    const link = el.querySelector('a[data-boot-reload]');
+                    const lr = link ? link.getBoundingClientRect() : {width: 0, height: 0};
+                    const href = link ? (link.getAttribute('href') || '') : '';
+                    const inlineEv = link ? [...link.attributes].some(a => a.name.toLowerCase().startsWith('on')) : true;
                     return {
                         h: r.height,
                         w: r.width,
                         opacity: getComputedStyle(el).opacity,
                         viewsOpacity: views ? getComputedStyle(views).opacity : '1',
+                        linkW: lr.width,
+                        linkH: lr.height,
+                        href,
+                        inlineEv,
+                        overflowX: document.documentElement.scrollWidth > document.documentElement.clientWidth,
                     };
                 }""")
                 self.assertGreater(metrics['h'], 40)
                 self.assertGreater(metrics['w'], 200)
                 self.assertEqual(metrics['opacity'], '1')
                 self.assertEqual(metrics['viewsOpacity'], '1')
+                self.assertGreater(metrics['linkW'], 40)
+                self.assertGreaterEqual(metrics['linkH'], 30)
+                self.assertTrue(metrics['href'])
+                self.assertFalse(metrics['href'].lower().startswith('javascript:'))
+                self.assertFalse(metrics['inlineEv'])
+                self.assertFalse(metrics['overflowX'])
 
                 # 放行 app.js 后正常启动并移除 #bootLoading
                 for r in held_app:
                     self._fulfill_static(r, state['site'], 'app.js')
                 page.wait_for_selector('#app:not([aria-busy])', timeout=5000)
                 self.assertEqual(page.locator('#bootLoading').count(), 0)
+                self.assertEqual(page.locator('[data-boot-reload]').count(), 0)
                 self.assertEqual(page.locator('.ch-sec[data-ch="current"] .feed-row').count(), 6)
+
+    def test_static_reload_link_works_without_js_when_core_scripts_hang(self):
+        """lib.js/app.js 均卡住时，点击静态加载态原生重新加载链接可不依赖 JS 重新请求页面并恢复。"""
+        doc_hits = {'count': 0}
+        block_scripts = {'active': True}
+
+        def handler(route, rel, _state):
+            if rel == 'index.html':
+                doc_hits['count'] += 1
+                return False
+            if rel in ('lib.js', 'app.js') and block_scripts['active']:
+                return True
+            return False
+
+        page, _state, _ = self._make_page(390, handler=handler)
+        page.goto('https://rebang.test/index.html#/item/bbc-world:v1-0', wait_until='commit')
+        reload_link = page.locator('#bootLoading a[data-boot-reload]')
+        reload_link.wait_for(state='visible', timeout=3000)
+        self.assertEqual(doc_hits['count'], 1)
+
+        # 解除脚本卡死后点击静态链接：即使此前零 JS 执行，仍触发真实页面重请求并完成正常启动
+        block_scripts['active'] = False
+        reload_link.click()
+        page.wait_for_selector('#app:not([aria-busy])', timeout=5000)
+        self.assertGreaterEqual(doc_hits['count'], 2)
+        self.assertEqual(page.locator('#bootLoading').count(), 0)
+        self.assertEqual(page.locator('.ch-sec[data-ch="current"] .feed-row').count(), 6)
 
     def test_hung_tail_feature_script_does_not_block_first_channel_and_late_feature_mounts(self):
         """尾部 features/search.js 卡住时，时事首屏仍立即渲染可阅读，放行后搜索功能正常挂载。"""
@@ -455,12 +501,15 @@ class MobileFirstViewBrowserTests(unittest.TestCase):
         )
 
     def test_background_channel_timeout_does_not_abort_detail_lookup(self):
-        """后台频道超时（trackFind=false）不得干扰在途详情按 id 查找（trackFind=true）。"""
+        """后台频道长超时（25s，trackFind=false）不得干扰在途详情查找（5s，trackFind=true），且超时后可重试恢复。"""
         held_id_index = []
+        block_tools = {'active': True}
 
         def handler(route, rel, _state):
-            if rel in ('data/channel/tools/page-1.json', 'data/channel/finance/page-1.json'):
-                return True  # 模拟后台频道卡死直到触发 8s 超时
+            if rel == 'data/channel/tools/page-1.json' and block_tools['active']:
+                return True  # 模拟后台频道卡死直到触发后台长超时
+            if rel == 'data/channel/finance/page-1.json':
+                return True
             if rel == 'data/id-index.json':
                 held_id_index.append(route)
                 return True
@@ -470,15 +519,17 @@ class MobileFirstViewBrowserTests(unittest.TestCase):
         page.goto('https://rebang.test/index.html', wait_until='domcontentloaded')
         page.wait_for_selector('#app:not([aria-busy])', timeout=3000)
 
-        # 前进 6s（后台 tools/finance 已等待 6s，还差 2s 超时），发起详情按 id 查找（限时 5s）
-        page.clock.fast_forward(6_000)
+        # 前进 23s（超过首屏 8s 短超时，但未满后台 25s 长超时）：后台 tools 仍在等待、尚未报错
+        page.clock.fast_forward(23_000)
+        self.assertEqual(page.locator('.ch-sec[data-ch="tools"] .load-err').count(), 0)
+
+        # 发起详情按 id 查找（限时 5s，在 t=28s 才过期）
         page.evaluate("() => { window.Rebang.openItem('net-interest:v1-0'); }")
         page.wait_for_function("() => true")
         self.assertEqual(len(held_id_index), 1)
 
-        # 再前进 2.5s（总 8.5s）：后台 tools/finance 超时中止，但详情查找仅过 2.5s 未超时且不得被连带中止
+        # 再前进 2.5s（总 25.5s）：后台 tools/finance 触发 25s 超时中止，但详情查找仅过 2.5s 不得被连带中止
         page.clock.fast_forward(2_500)
-        # 放行详情所需 id-index.json（finance/page-1.json 随后由详情查找单独拉取，改为放行）
         finance_bytes = (state['site'] / 'data/channel/finance/page-1.json').read_bytes()
         page.route(
             '**/data/channel/finance/page-1.json*',
@@ -489,11 +540,162 @@ class MobileFirstViewBrowserTests(unittest.TestCase):
         page.locator('#articleView.on').wait_for(timeout=3000)
         self.assertIn('[v1] 财经报道 1', page.locator('#articleTitle').inner_text())
 
-        # 后台超时的 tools 频道给出可操作重试入口
+        # 后台超时的 tools 频道给出可操作重试入口，放行后重试可完整恢复
         page.locator('#btnBack').click()
         page.locator('#articleView.on').wait_for(state='hidden', timeout=3000)
         page.locator('#chBar [data-ch-pill="tools"]').click()
-        page.locator('.ch-sec[data-ch="tools"] .load-err [data-retry="tools"]').wait_for(state='visible', timeout=3000)
+        retry_tools = page.locator('.ch-sec[data-ch="tools"] .load-err [data-retry="tools"]')
+        retry_tools.wait_for(state='visible', timeout=3000)
+        block_tools['active'] = False
+        retry_tools.click()
+        page.wait_for_function(
+            "() => document.querySelectorAll('.ch-sec[data-ch=\"tools\"] .feed-row').length === 4",
+            timeout=3000,
+        )
+        self.assertEqual(page.locator('.ch-sec[data-ch="tools"] .load-err').count(), 0)
+
+    def test_slow_background_channel_and_hotsearch_succeed_past_short_timeout(self):
+        """后台频道与热搜在 10s~16s 慢返回时不得被 8s 首屏短超时误杀，放行后正确补绘；卡死超 25s 后仍可报错/重试。"""
+        held_tools = []
+        held_hot = []
+        release = {'open': False}
+
+        def handler(route, rel, _state):
+            if rel == 'data/channel/tools/page-1.json' and not release['open']:
+                held_tools.append(route)
+                return True
+            if rel == 'data/hotsearch.json' and not release['open']:
+                held_hot.append(route)
+                return True
+            return False
+
+        page, state, _ = self._make_page(390, handler=handler, install_clock=True)
+        page.goto('https://rebang.test/index.html', wait_until='domcontentloaded')
+        page.wait_for_selector('#app:not([aria-busy])', timeout=3000)
+
+        # 模拟 10s 后切到 tools：不得因 8s 短超时报错
+        page.clock.fast_forward(10_000)
+        page.locator('#chBar [data-ch-pill="tools"]').click()
+        tools_sec = page.locator('.ch-sec[data-ch="tools"]')
+        tools_sec.locator('.load-hint').wait_for(state='visible', timeout=3000)
+        self.assertEqual(tools_sec.locator('.load-err').count(), 0)
+
+        # 模拟 16s（高于实测 15.2s）后后台返回：tools 与热搜均正常补绘
+        page.clock.fast_forward(6_000)
+        release['open'] = True
+        self.assertGreaterEqual(len(held_tools), 1)
+        self.assertGreaterEqual(len(held_hot), 1)
+        for r in held_tools:
+            self._fulfill_static(r, state['site'], 'data/channel/tools/page-1.json')
+        for r in held_hot:
+            self._fulfill_static(r, state['site'], 'data/hotsearch.json')
+
+        page.wait_for_function(
+            "() => document.querySelectorAll('.ch-sec[data-ch=\"tools\"] .feed-row').length === 4",
+            timeout=3000,
+        )
+        self.assertEqual(tools_sec.locator('.load-err').count(), 0)
+
+        page.locator('.tabbar [data-view="hot"]').click()
+        page.locator('#hotHost .hot-list li').first.wait_for(state='visible', timeout=3000)
+        self.assertIn('今天-v1热搜 1', page.locator('#hotHost .hot-list li').first.inner_text())
+        self.assertNotIn('热搜暂时没加载出来', page.locator('#hotHost').inner_text())
+
+    def test_hung_hotsearch_eventually_times_out_past_background_timeout(self):
+        """hotsearch.json 彻底卡死超过后台超时（25s）后，热搜页应退出加载态并给出明确失败提示。"""
+        def handler(route, rel, _state):
+            if rel == 'data/hotsearch.json':
+                return True
+            return False
+
+        page, _state, _ = self._make_page(390, handler=handler, install_clock=True)
+        page.goto('https://rebang.test/index.html', wait_until='domcontentloaded')
+        page.wait_for_selector('#app:not([aria-busy])', timeout=3000)
+        page.locator('.tabbar [data-view="hot"]').click()
+        page.wait_for_function(
+            "() => (document.querySelector('#hotHost')?.textContent || '').includes('正在加载')",
+            timeout=3000,
+        )
+
+        # 16s 时仍在耐心等待
+        page.clock.fast_forward(16_000)
+        self.assertIn('正在加载', page.locator('#hotHost').inner_text())
+
+        # 超过 25s 后台限时后，给出失败提示不再死挂
+        page.clock.fast_forward(10_000)
+        page.wait_for_function(
+            "() => (document.querySelector('#hotHost')?.textContent || '').includes('热搜暂时没加载出来')",
+            timeout=3000,
+        )
+
+    def test_refresh_reopen_respects_back_and_new_navigation_while_preserving_idle_reopen(self):
+        """换版刷新等待首屏期间：未操作时仍重开原文章；若用户已点返回、切到简报或切到另一篇文章，放行后不得把旧文章重新顶出来。"""
+        for action in ('no-action', 'back', 'switch-brief', 'switch-article'):
+            with self.subTest(action=action):
+                phase = {'v': 1}
+                held_current = []
+
+                def handler(route, rel, state):
+                    if phase['v'] == 2 and rel == 'data/meta.json':
+                        m = json.loads((state['site'] / rel).read_text(encoding='utf-8'))
+                        m['built_at'] = '2026-12-08T11:30:00+08:00'
+                        route.fulfill(json=m)
+                        return True
+                    if phase['v'] == 2 and rel == 'data/channel/current/page-1.json' and not held_current:
+                        held_current.append(route)
+                        return True
+                    return False
+
+                page, state, _ = self._make_page(390, handler=handler)
+                page.goto('https://rebang.test/index.html')
+                page.wait_for_selector('#app:not([aria-busy])', timeout=3000)
+
+                page.locator('.ch-sec[data-ch="current"] .feed-row').first.click()
+                page.locator('#articleView.on').wait_for(timeout=3000)
+                initial_url = page.url
+                self.assertIn('#/item/bbc-world', initial_url)
+
+                # 触发换版刷新（仅 built_at 变化），此时 current/page-1.json 被按住
+                phase['v'] = 2
+                page.locator('#btnRefresh').dispatch_event('click')
+                page.wait_for_function("() => true")
+                page.wait_for_timeout(150)
+                self.assertEqual(len(held_current), 1)
+
+                if action == 'back':
+                    page.locator('#btnBack').click()
+                    page.locator('#articleView.on').wait_for(state='hidden', timeout=3000)
+                elif action == 'switch-brief':
+                    page.locator('#btnBack').click()
+                    page.locator('#articleView.on').wait_for(state='hidden', timeout=3000)
+                    page.locator('.tabbar [data-view="brief"]').click()
+                    page.locator('#view-brief.on').wait_for(timeout=3000)
+                elif action == 'switch-article':
+                    page.evaluate("() => { window.Rebang.openItem('net-interest:v1-0'); }")
+                    page.wait_for_function(
+                        "() => (document.querySelector('#articleTitle')?.textContent || '').includes('[v1] 财经报道 1')",
+                        timeout=3000,
+                    )
+
+                # 放行 current/page-1.json
+                self._fulfill_static(held_current[0], state['site'], 'data/channel/current/page-1.json')
+                page.wait_for_timeout(350)
+
+                if action == 'no-action':
+                    self.assertEqual(page.locator('#articleView.on').count(), 1)
+                    self.assertEqual(page.url, initial_url)
+                    self.assertIn('[v1] 时事新闻 1', page.locator('#articleTitle').inner_text())
+                elif action == 'back':
+                    self.assertEqual(page.locator('#articleView.on').count(), 0)
+                    self.assertNotIn('#/item/', page.url)
+                elif action == 'switch-article':
+                    self.assertEqual(page.locator('#articleView.on').count(), 1)
+                    self.assertIn('net-interest', page.url)
+                    self.assertIn('[v1] 财经报道 1', page.locator('#articleTitle').inner_text())
+                else:
+                    self.assertEqual(page.locator('#articleView.on').count(), 0)
+                    self.assertEqual(page.locator('#view-brief.on').count(), 1)
+                    self.assertIn('#/brief', page.url)
 
     def test_hung_first_channel_times_out_and_retry_loads_channel(self):
         """meta 成功但首屏频道 page-1.json 卡住：应限时给出可操作重试，重试成功后完整渲染。"""

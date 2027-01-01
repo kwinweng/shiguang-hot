@@ -344,7 +344,11 @@ html.app-fullscreen .app{bottom:auto;height:var(--app-h)}
 .app.is-scroll-locked .feed-root,.app.is-scroll-locked .sub,.app.is-scroll-locked .article-body{overflow-y:hidden}
 .app[aria-busy="true"] .views > :not(#view-channels){opacity:.4}
 .boot-loading{padding:16px;background:var(--list-bg)}
-.boot-loading-head{display:flex;align-items:center;gap:10px;padding:0 0 14px;border-bottom:3px solid var(--rule);color:var(--ink);font-size:14px;font-weight:600}
+.boot-loading-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 0 14px;border-bottom:3px solid var(--rule);color:var(--ink);font-size:14px;font-weight:600}
+.boot-loading-lead{display:inline-flex;align-items:center;gap:10px;min-width:0}
+.boot-reload{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0 10px;border:1px solid var(--rule);border-radius:0;background:var(--surface);color:var(--ink);font-size:13px;font-weight:600;text-decoration:none}
+.boot-reload::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+.boot-reload:hover{border-color:var(--accent);color:var(--accent)}
 .boot-spinner{width:15px;height:15px;flex:none;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:ptrspin .7s linear infinite}
 .boot-skel{display:flex;flex-direction:column;gap:0}
 .boot-skel-lead{display:flex;flex-direction:column;gap:10px;padding:16px 0;border-bottom:1px solid var(--line)}

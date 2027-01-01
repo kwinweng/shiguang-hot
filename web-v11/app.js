@@ -2126,7 +2126,8 @@
   }
 
   /* ---------- 数据 ---------- */
-  const BOOT_TIMEOUT = 8000;   // 冷启动 / 首屏频道 / 刷新元数据的限时，避免外网/手机弱网永久白屏
+  const BOOT_TIMEOUT = 8000;   // 冷启动 meta / 当前首屏频道 / 刷新元数据的短限时，避免外网弱网永久白屏
+  const BG_TIMEOUT = 25000;    // 不阻塞首屏的后台频道与热搜的慢网容忍限时，允许实测 10~15s 慢响应，彻底卡死仍可重试
   async function readPublicationJSON(path, epoch, fresh, timeoutMs, trackFind = false) {
     const publication = meta?.publication_id;
     const read = bypass => getJSON(path, bypass, timeoutMs, trackFind);
@@ -2135,7 +2136,7 @@
     if (epoch !== dataEpoch || !publication || data?.publication_id !== publication) throw new StaleBuild('发布数据版本不一致');
     return data;
   }
-  async function loadPage(slug, group = '', {fresh = false, timeoutMs = BOOT_TIMEOUT} = {}) {
+  async function loadPage(slug, group = '', {fresh = false, timeoutMs} = {}) {
     const st = activeStreamOf(slug, group);
     if (!st || st.loading || (st.page >= st.pages && st.page > 0)) return false;
     const epoch = dataEpoch;
@@ -2192,7 +2193,7 @@
   }
   function loadCurrentHot(epoch, fresh, repaint = true) {
     hotAttemptedEpoch = epoch;
-    const request = readPublicationJSON('hotsearch.json', epoch, fresh, BOOT_TIMEOUT, false).catch(() => null).then(data => {
+    const request = readPublicationJSON('hotsearch.json', epoch, fresh, BG_TIMEOUT, false).catch(() => null).then(data => {
       if (epoch !== dataEpoch || hotRequest !== request) return;
       hotRequest = null;
       hot = data;
@@ -2226,7 +2227,7 @@
   function loadBackgroundChannel(slug, epoch, fresh) {
     const st = ch[slug];
     if (!st || st.loaded || st.loading || st.page >= st.pages) return Promise.resolve(false);
-    return loadPage(slug, '', {fresh, timeoutMs: BOOT_TIMEOUT}).then(ok => {
+    return loadPage(slug, '', {fresh, timeoutMs: BG_TIMEOUT}).then(ok => {
       if (epoch !== dataEpoch) return false;
       if (activeGroupOf(slug) === '') {
         repaintChannelSectionPreserveScroll(slug);
@@ -2765,7 +2766,7 @@
       triedRecovery = true;
       if (await recoverChannelBuild(epoch, {slug, group, manual: true})) return;
     }
-    if (!(await loadPage(slug, group, {fresh: manual, timeoutMs: BOOT_TIMEOUT}))) {
+    if (!(await loadPage(slug, group, {fresh: manual, timeoutMs: manual ? BOOT_TIMEOUT : undefined}))) {
       if (epoch === dataEpoch && st.stale && !triedRecovery) {
         if (await recoverChannelBuild(epoch, {slug, group, manual})) return;
       }
@@ -3488,7 +3489,7 @@
     if (hotIndex) return hotIndex;
     const epoch = dataEpoch;
     let data;
-    try { data = await getJSON('hotsearch/index.json', epoch > 0, BOOT_TIMEOUT, false); } catch (e) { data = {dates: []}; }
+    try { data = await getJSON('hotsearch/index.json', epoch > 0, BG_TIMEOUT, false); } catch (e) { data = {dates: []}; }
     if (epoch !== dataEpoch) return hotIndex || {dates: []};
     hotIndex = data;
     return hotIndex;
@@ -5803,7 +5804,9 @@
   function canRefresh() { return !$('#app').hasAttribute('aria-busy'); }
   async function installFreshPublication(fresh, {changed = true, idxSlug = channels()[curCh]?.slug, keepGroup = false} = {}) {
     const epoch = ++dataEpoch;
-    openSeq++; origLoadSeq++; origInFlight = null; abortPendingFinds();
+    const refreshOpenSeq = ++openSeq;
+    const refreshNavSeq = navSeq;
+    origLoadSeq++; origInFlight = null; abortPendingFinds();
     articleStack.length = 0; pendingStackPop = null;
     crossMentionsDoc = null; crossMentionsReq = null;
     longformPointsDoc = null; longformPointsReq = null; longformPointsFailed = false;
@@ -5854,7 +5857,16 @@
     const idx = channels().findIndex(c => c.slug === (idxSlug === 'world' ? 'current' : idxSlug));
     if (idx > 0 || (idx === 0 && idxSlug === 'world')) jumpChannel(idx, 0, {keepGroup});
     else if (idx === 0 && keepGroup) renderChGroupBar(true);
-    if (reopen) await openItem(reopen, {fromPop: true, keepNav: true, deepLink: true, refreshing: true});
+    const stillReopen = Boolean(
+      reopen
+      && openSeq === refreshOpenSeq
+      && navSeq === refreshNavSeq
+      && articleOpen
+      && !swipeClosing
+      && articleId === reopen
+      && L.parseItemHash(location.hash) === reopen
+    );
+    if (stillReopen) await openItem(reopen, {fromPop: true, keepNav: true, deepLink: true, refreshing: true});
     if (epoch !== dataEpoch) return false;
     if (currentView() === 'blogger') await ensureBloggers();
     return epoch === dataEpoch;
@@ -7189,7 +7201,7 @@
     }, {passive: true});
   }
 
-  const BOOT_LOADING_HTML = '<div class="boot-loading" id="bootLoading" data-boot-loading role="status" aria-live="polite"><div class="boot-loading-head"><span class="boot-spinner" aria-hidden="true"></span><span class="boot-loading-txt">正在加载今日资讯…</span></div><div class="boot-skel" aria-hidden="true"><div class="boot-skel-lead"><span class="boot-skel-line is-meta"></span><span class="boot-skel-line is-title"></span><span class="boot-skel-line is-title is-short"></span><span class="boot-skel-line is-body"></span></div><div class="boot-skel-grid"><div class="boot-skel-card"><span class="boot-skel-line is-meta"></span><span class="boot-skel-line is-title"></span><span class="boot-skel-line is-short"></span></div><div class="boot-skel-card"><span class="boot-skel-line is-meta"></span><span class="boot-skel-line is-title"></span><span class="boot-skel-line is-short"></span></div></div><div class="boot-skel-row"><span class="boot-skel-line is-meta"></span><span class="boot-skel-line is-title"></span></div><div class="boot-skel-row"><span class="boot-skel-line is-meta"></span><span class="boot-skel-line is-title is-short"></span></div></div></div>';
+  let bootLoadingEl = $('#bootLoading');
   let bootInFlight = false;
   let bootDeep = null;
   let vaultSubscribed = false;
@@ -7239,8 +7251,12 @@
     vc.initIfHinted();
   }
   function showBootLoading() {
+    const root = $('#channelRoot');
     $$('#channelRoot > :not(#chBar):not(#chGroupBar)').forEach(el => el.remove());
-    $('#channelRoot')?.insertAdjacentHTML('beforeend', BOOT_LOADING_HTML);
+    if (root) {
+      if (bootLoadingEl) root.appendChild(bootLoadingEl);
+      else root.insertAdjacentHTML('beforeend', '<div class="boot-loading" id="bootLoading" data-boot-loading role="status" aria-live="polite"><div class="boot-loading-head"><span class="boot-loading-lead"><span class="boot-spinner" aria-hidden="true"></span><span class="boot-loading-txt">正在加载今日资讯…</span></span></div></div>');
+    }
     $('#app')?.setAttribute('aria-busy', 'true');
   }
   function showBootError(err) {
@@ -7285,6 +7301,7 @@
     }
     startBackgroundLoads(epoch, false, primarySlug);
     renderChannels();
+    bootLoadingEl = null;
     if (currentView() === 'blogger') ensureBloggers();
     $('#app').dataset.tab = currentView(); updateTopName();
     booted = true;
