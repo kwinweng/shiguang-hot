@@ -1,6 +1,62 @@
 {
   "messages": [
     {
+      "category": "游戏",
+      "day": "2027-01-01",
+      "id": "trial-8531fe308ff8ffdf2a29",
+      "image": "https://image.gcores.com/f62900ec51673e7e7ccf737941a5fa38-1600-900.jpg?x-oss-process=image/resize,limit_1,m_fill,w_626,h_292/quality,q_90",
+      "link": "https://www.gcores.com/radios/224007",
+      "section": "play",
+      "source": "gcores",
+      "source_name": "机核",
+      "summary": "本期时间轴制作：老斧子 本期我们聊了《哈利·波特》新剧的观后感（有前两集剧情剧透），以及自己印象深刻的改编作品！最后也推荐了最近看的其他作品。祝大家新年快乐！",
+      "text": "本期时间轴制作：老斧子 本期我们聊了《哈利·波特》新剧的观后感（有前两集剧情剧透），以及自己印象深刻的改编作品！最后也推荐了最近看的其他作品。祝大家新年快乐！",
+      "time": "2027-01-01T15:00:00+00:00",
+      "title": "《哈利·波特》新剧观后闲聊，核市奇谭Vol.133"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2027-01-01",
+      "id": "trial-3640be4368630034eff7",
+      "image": "https://cdn5.telesco.pe/file/SA9sWaWUMSGHIe8ZpILl2mE_h1NT-4mVXJB5DA1ndlRz59HOcjAlMPG0E7VB9ZZP-kiGzV68GYNK-TbXLFrjh9vwnNvDPW6dM6cxH1SElESv4rtTeSksKnhJakxmJFZbiJS048a27ZLOyhiLwqmSmt6qMDUBEeOLKewYp1vNmqpTkuruZLCv7AJ-NQrDe5bSChVrEfQkK8TjIjrk7yg_hLJxQlbAMew7fiq6pEOfOVKmOtTDxFVmq8-tawgJ-bk71GlzJHDMA52PKK3eAo51q93OU-NgTonL8kZt8T8ZcBHFwB3ubKMAkfLteP0qH6mZVwTLs2uhFMZL6VdF3mjdkQ.jpg",
+      "link": "https://t.me/Apps_Share/1996",
+      "section": "play",
+      "source": "Apps_Share",
+      "source_name": "iOS 限免 & 降价",
+      "summary": "标签： 内购限免、效率、工具\n\n备注： iOS≥17.0，11天未更\n\n推荐： by @lockcp\n\n链接： 今日第2款软件 下载链接\n\n群组： @Appshare_Group · 投稿",
+      "text": "标签： 内购限免、效率、工具\n\n备注： iOS≥17.0，11天未更\n\n推荐： by @lockcp\n\n链接： 今日第2款软件 下载链接\n\n群组： @Appshare_Group · 投稿",
+      "time": "2027-01-01T14:47:51+00:00",
+      "title": "标签： 内购限免、效率、工具"
+    },
+    {
+      "category": "苹果数码",
+      "day": "2027-01-01",
+      "id": "trial-d191ac53bdd08d3cc2dd",
+      "image": "https://9to5mac.com/wp-content/uploads/sites/6/2025/12/apple-tv-logo-mountains.jpg?quality=82&strip=all&w=1600",
+      "link": "https://9to5mac.com/2027/01/01/heres-everything-new-apple-tv-has-coming-in-january-2/",
+      "section": "buy",
+      "source": "9to5mac",
+      "source_name": "9to5Mac",
+      "summary": "Apple TV kicks off the new year with three big series premieres in January, including the highly anticipated sci-fi epic Neuromancer. Here’s everything new coming to Apple TV in January. more…",
+      "text": "Apple TV kicks off the new year with three big series premieres in January, including the highly anticipated sci-fi epic Neuromancer. Here’s everything new coming to Apple TV in January. more…",
+      "time": "2027-01-01T14:17:10+00:00",
+      "title": "Here’s everything new Apple TV has coming in January"
+    },
+    {
+      "category": "影视",
+      "day": "2027-01-01",
+      "id": "trial-2fdefc31cb7231bb326b",
+      "image": "https://www.whats-on-netflix.com/wp-content/uploads/2026/09/Charlie-Brookers-Blackmere-FKA-Codename-n-S1-E2-00-23-08-14.png",
+      "link": "https://www.whats-on-netflix.com/news/blackmere-netflix-release-date-confirmed/",
+      "section": "play",
+      "source": "whats-on-netflix",
+      "source_name": "What's on Netflix",
+      "summary": "Charlie Brooker's \"very serious\" crime thriller starring Paddy Considine arrives on Netflix on February 11th, 2027, and more of its cast has been revealed.",
+      "text": "Charlie Brooker's \"very serious\" crime thriller starring Paddy Considine arrives on Netflix on February 11th, 2027, and more of its cast has been revealed.",
+      "time": "2027-01-01T14:16:44+00:00",
+      "title": "‘Black Mirror’ Creator’s New Netflix Comedy ‘Blackmere’ Sets February Release Date and Adds 13 More Cast Members"
+    },
+    {
       "category": "软件与 App",
       "day": "2027-01-01",
       "id": "trial-9fbf080b7185643860b4",
@@ -657,6 +713,20 @@
       "text": "Every year in early January, Earth reaches its closest point to the sun in an event called perihelion. Does the sun look bigger?",
       "time": "2026-12-31T11:19:00+00:00",
       "title": "Earth at perihelion — closest to sun — on January 2-3"
+    },
+    {
+      "category": "游戏",
+      "day": "2026-12-31",
+      "id": "trial-d39fbcac39aa06b4fdea",
+      "image": "https://image.gcores.com/b4d82a46-23c7-4cf1-8216-5e53360b7083-1280-1280.jpeg?x-oss-process=image/resize,limit_1,m_fill,w_626,h_292/quality,q_90",
+      "link": "https://www.gcores.com/radios/224295",
+      "section": "play",
+      "source": "gcores",
+      "source_name": "机核",
+      "summary": "这期太厉害了，你就听吧～ 新年快乐！",
+      "text": "这期太厉害了，你就听吧～ 新年快乐！",
+      "time": "2026-12-31T11:18:39+00:00",
+      "title": "2026全球动漫年终盘点丨这一年，动漫世界发生了什么？"
     },
     {
       "category": "观星",
