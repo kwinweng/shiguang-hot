@@ -5014,8 +5014,24 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2027-01-01T15:21:18+08:00",
+      "last_update": "2027-01-01T17:36:42+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2027-01-01",
+          "hot": false,
+          "hour": "2027-01-01 17:00",
+          "id": "972b5ec1ea5dd8e6479f",
+          "image": "",
+          "link": "https://t.me/xhqcankao/34077",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "猫眼研究院发布报告显示，2026年全国电影票房累计341.10亿元，总观影人次达8.69亿。平均票价降至39.25元，实现连续3年回落。\n\n2026年单人观影比例升至28%，创近6年新高。影片《飞驰人生3》以44.2亿元票房夺得年度冠军。进口片票房占比超25%，创近6年新高。猫眼娱乐市场分析师赖力表示，优质内容和动人情感始终能将观众带回影院。\n\n—— 每日经济新闻",
+          "text": "猫眼研究院发布报告显示，2026年全国电影票房累计341.10亿元，总观影人次达8.69亿。平均票价降至39.25元，实现连续3年回落。\n\n2026年单人观影比例升至28%，创近6年新高。影片《飞驰人生3》以44.2亿元票房夺得年度冠军。进口片票房占比超25%，创近6年新高。猫眼娱乐市场分析师赖力表示，优质内容和动人情感始终能将观众带回影院。\n\n—— 每日经济新闻",
+          "time": "2027-01-01T17:36:42+08:00",
+          "title": "2026年全国电影平均票价连续3年下降至39.25元，近三成观众独自观影",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2027-01-01",
@@ -14507,7 +14523,7 @@
         {
           "category": "科技",
           "day": "2026-12-02",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-02 18:00",
           "id": "70b69ba15cacbe3b24b5",
           "image": "",
@@ -14523,7 +14539,7 @@
         {
           "category": "科技",
           "day": "2026-12-02",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-02 17:00",
           "id": "25479bfb88c8c693a5bd",
           "image": "",
@@ -33642,10 +33658,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 99,
+      "seven_day_count": 100,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 4,
+      "today_count": 5,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -59532,7 +59548,7 @@
         {
           "category": "其他",
           "day": "2027-01-01",
-          "hot": false,
+          "hot": true,
           "hour": "2027-01-01 15:00",
           "id": "29132396e745a046df15",
           "image": "",
@@ -63951,7 +63967,7 @@
           "hot": false,
           "hour": "2026-12-18 17:00",
           "id": "980c21cd0a5c2385fd98",
-          "image": "media/zaihuapd/45858_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45858",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -90865,8 +90881,40 @@
     },
     {
       "id": "yxzbp",
-      "last_update": "2027-01-01T12:00:01+08:00",
+      "last_update": "2027-01-01T17:19:15+08:00",
       "messages": [
+        {
+          "category": "数码",
+          "day": "2027-01-01",
+          "hot": false,
+          "hour": "2027-01-01 17:00",
+          "id": "9635f0341d2726753f9a",
+          "image": "",
+          "link": "https://t.me/yxzbp/10410",
+          "source": "yxzbp",
+          "source_name": "严选君综合福利社",
+          "summary": "● 🍥多多纯净软件分享🍥\n● 白嫖分享社\n● 免费白嫖福利社丨实用软件丨网站推荐丨破解资源\n● 资源分享 - 软件|网站|工具\n● 某不知名藏馆 网红 Cosplay 二次元 写真\n● 安卓软件游戏破解资源分享\n● 破解站—破解软件分享频道\n\n参加互推: @pindaohutui123bot",
+          "text": "● 🍥多多纯净软件分享🍥\n● 白嫖分享社\n● 免费白嫖福利社丨实用软件丨网站推荐丨破解资源\n● 资源分享 - 软件|网站|工具\n● 某不知名藏馆 网红 Cosplay 二次元 写真\n● 安卓软件游戏破解资源分享\n● 破解站—破解软件分享频道\n\n参加互推: @pindaohutui123bot",
+          "time": "2027-01-01T17:19:15+08:00",
+          "title": "频道推荐互推",
+          "type": "telegram"
+        },
+        {
+          "category": "其他",
+          "day": "2027-01-01",
+          "hot": false,
+          "hour": "2027-01-01 17:00",
+          "id": "3869fba375e8bb7bc1e4",
+          "image": "media/yxzbp/10409_1.jpg",
+          "link": "https://t.me/yxzbp/10409",
+          "source": "yxzbp",
+          "source_name": "严选君综合福利社",
+          "summary": "机器人：@kuai\n\n👉",
+          "text": "机器人：@kuai\n\n👉",
+          "time": "2027-01-01T17:19:01+08:00",
+          "title": "TG必备的搜索引擎，快搜kuai帮你发现有趣群组、频道、视频、音乐、电影、新闻 | Find cool stuff all in one bot!",
+          "type": "telegram"
+        },
         {
           "category": "数码",
           "day": "2027-01-01",
@@ -94181,10 +94229,10 @@
         }
       ],
       "name": "严选君综合福利社",
-      "seven_day_count": 26,
+      "seven_day_count": 28,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 4,
+      "today_count": 6,
       "type": "telegram",
       "url": "https://t.me/yxzbp"
     },
@@ -98854,7 +98902,7 @@
           "hot": true,
           "hour": "2026-12-18 17:00",
           "id": "da3a94020a64243552f7",
-          "image": "media/OneMillion_AI/6741_1.webp",
+          "image": "",
           "link": "https://t.me/OneMillion_AI/6741",
           "source": "OneMillion_AI",
           "source_name": "动察Beating AI News",
@@ -98870,7 +98918,7 @@
           "hot": true,
           "hour": "2026-12-18 17:00",
           "id": "7dbe876999111f0bd687",
-          "image": "media/OneMillion_AI/6739_1.webp",
+          "image": "",
           "link": "https://t.me/OneMillion_AI/6739",
           "source": "OneMillion_AI",
           "source_name": "动察Beating AI News",
