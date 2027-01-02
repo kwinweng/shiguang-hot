@@ -1,6 +1,62 @@
 {
   "messages": [
     {
+      "category": "观星",
+      "day": "2027-01-02",
+      "id": "trial-af82db2cfd66d8e29f3b",
+      "image": "",
+      "link": "https://earthsky.org/space/this-date-in-science-luna-1-spacecraft-heads-toward-moon/",
+      "section": "play",
+      "source": "earthsky",
+      "source_name": "EarthSky",
+      "summary": "On January 2, 1959, the Luna 1 spacecraft broke free of Earth's gravity, heading toward the moon. It was the first spacecraft to sweep past the moon.",
+      "text": "On January 2, 1959, the Luna 1 spacecraft broke free of Earth's gravity, heading toward the moon. It was the first spacecraft to sweep past the moon.",
+      "time": "2027-01-02T12:00:00+00:00",
+      "title": "Luna 1, 1st to escape Earth’s gravity and head moonward"
+    },
+    {
+      "category": "观星",
+      "day": "2027-01-02",
+      "id": "trial-0b1c59cb409b72b7ba6f",
+      "image": "",
+      "link": "https://earthsky.org/astronomy-essentials/december-solstice-january-perihelion-related/",
+      "section": "play",
+      "source": "earthsky",
+      "source_name": "EarthSky",
+      "summary": "The December solstice 2026 occurred on December 21. Now, some 2 weeks later, Earth is closest to the sun. Coincidence?",
+      "text": "The December solstice 2026 occurred on December 21. Now, some 2 weeks later, Earth is closest to the sun. Coincidence?",
+      "time": "2027-01-02T11:40:00+00:00",
+      "title": "Are the December solstice and January perihelion related?"
+    },
+    {
+      "category": "软件与 App",
+      "day": "2027-01-02",
+      "id": "trial-fe997ac9dd505572221c",
+      "image": "",
+      "link": "https://www.appinn.com/glassplayer/",
+      "section": "play",
+      "source": "appinn",
+      "source_name": "小众软件",
+      "summary": "最近，用 Rust 重新开发一遍我们日常使用的软件，似乎成了一种趋势（结尾列出来）。 这一次轮到了视频播放器。 来自发现频道，开发者 @Evelynn 自荐：https://meta.appinn.net/t/topic/100103 GlassPlayer — 用原生 Rust 编写的Window",
+      "text": "最近，用 Rust 重新开发一遍我们日常使用的软件，似乎成了一种趋势（结尾列出来）。 这一次轮到了视频播放器。 来自发现频道，开发者 @Evelynn 自荐：https://meta.appinn.net/t/topic/100103 GlassPlayer — 用原生 Rust 编写的Window",
+      "time": "2027-01-02T11:29:46+00:00",
+      "title": "Rust 的视频播放器，它来了：GlassPlayer"
+    },
+    {
+      "category": "游戏",
+      "day": "2027-01-02",
+      "id": "trial-359e1dc1c1445765eb2b",
+      "image": "https://image.gcores.com/6b1af52835d5a73fddefb67d3cc01962-1600-900.jpg?x-oss-process=image/resize,limit_1,m_fill,w_626,h_292/quality,q_90",
+      "link": "https://www.gcores.com/radios/224342",
+      "section": "play",
+      "source": "gcores",
+      "source_name": "机核",
+      "summary": "欢迎回到“核电波”！作为2026年最后一期节目，我们聊聊去年玩到的感觉遗憾的游戏。感谢大伙的支持，我们今年继续畅聊游戏！ 本期主播：Nadya / 西蒙 / Ryoma",
+      "text": "欢迎回到“核电波”！作为2026年最后一期节目，我们聊聊去年玩到的感觉遗憾的游戏。感谢大伙的支持，我们今年继续畅聊游戏！ 本期主播：Nadya / 西蒙 / Ryoma",
+      "time": "2027-01-02T11:22:04+00:00",
+      "title": "找一款今年最遗憾的游戏，你选谁？【视频播客音频版】"
+    },
+    {
       "category": "软件与 App",
       "day": "2027-01-02",
       "id": "trial-e56b69a4d06e9e353b7c",
