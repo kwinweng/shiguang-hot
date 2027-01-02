@@ -1,0 +1,68 @@
+# nginx 1.24 site slot template for Shiguang News (news.kwinweng.com) on shiguang-prod-usw1.
+# Install to: /etc/nginx/sites-available/30-hot.conf
+# Symlink to: /etc/nginx/sites-enabled/30-hot.conf
+#
+# Prerequisites:
+#   - /etc/nginx/conf.d/30-hot-fav-zones.conf installed
+#   - /etc/nginx/snippets/30-hot-headers.conf installed
+#   - /etc/nginx/snippets/30-hot-fav-location.conf installed
+#   - TLS cert pre-issued via Certbot DNS-01 (NEVER attempt HTTP-01 before DNS cutover)
+#   - Public static root /var/www/news-public/live owned by sg-hot-sync:www-data (0755/0644),
+#     giving nginx (www-data) strictly read-only access.
+#   - Keep 00-default-reject.conf and all sibling project slots untouched.
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name news.kwinweng.com;
+
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name news.kwinweng.com;
+
+    ssl_certificate /etc/letsencrypt/live/news.kwinweng.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/news.kwinweng.com/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers off;
+
+    root /var/www/news-public/live/rebang;
+    index index.html;
+
+    # Block dotfiles
+    location ~ /\. {
+        deny all;
+    }
+
+    # Block all /api/* paths by default (also ensures /api/fav/* returns 404 before
+    # Cutover Step 5 and immediately upon write-freeze / rollback).
+    location ^~ /api/ {
+        return 404;
+    }
+
+    # Cutover Step 5 (SINGLE-WRITER GATE):
+    # Keep commented out during Step 3b read-only verification and Step 4 DNS cutover.
+    # Uncomment ONLY AFTER DNS cutover is verified and old DO /api/fav/ is frozen, then run:
+    #   sudo nginx -t && sudo systemctl reload nginx
+    # Comment out again + reload nginx immediately to freeze new-host writes before any rollback.
+    # include /etc/nginx/snippets/30-hot-fav-location.conf;
+
+    location = /robots.txt {
+        include /etc/nginx/snippets/30-hot-headers.conf;
+        try_files $uri =404;
+    }
+
+    location ~* \.(webp|jpe?g|png|gif|svg|ico)$ {
+        include /etc/nginx/snippets/30-hot-headers.conf;
+        add_header Cache-Control "public, max-age=604800" always;
+        try_files $uri =404;
+    }
+
+    location / {
+        include /etc/nginx/snippets/30-hot-headers.conf;
+        try_files $uri $uri/ =404;
+    }
+}

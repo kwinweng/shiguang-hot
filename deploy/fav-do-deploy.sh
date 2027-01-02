@@ -88,12 +88,12 @@ reject_forbidden_path() {
   local norm
   norm="$("${PYTHON_BIN}" -I -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "${raw}" 2>/dev/null || printf '%s' "${raw}")"
   case "${raw}" in
-    /var/www|/var/www/*|/srv/shiguang-fav/db|/srv/shiguang-fav/db/*|/srv/shiguang-fav/auth|/srv/shiguang-fav/auth/*)
+    /var/www|/var/www/*|/srv/shiguang-fav/db|/srv/shiguang-fav/db/*|/srv/shiguang-fav/auth|/srv/shiguang-fav/auth/*|/srv/shiguang/hot/db|/srv/shiguang/hot/db/*|/srv/shiguang/hot/auth|/srv/shiguang/hot/auth/*|/var/lib/shiguang-backups|/var/lib/shiguang-backups/*|/etc/shiguang-hot|/etc/shiguang-hot/*)
       die "${label}: forbidden path: ${raw}"
       ;;
   esac
   case "${norm}" in
-    /var/www|/var/www/*|/private/var/www|/private/var/www/*|/srv/shiguang-fav/db|/srv/shiguang-fav/db/*|/srv/shiguang-fav/auth|/srv/shiguang-fav/auth/*)
+    /var/www|/var/www/*|/private/var/www|/private/var/www/*|/srv/shiguang-fav/db|/srv/shiguang-fav/db/*|/srv/shiguang-fav/auth|/srv/shiguang-fav/auth/*|/srv/shiguang/hot/db|/srv/shiguang/hot/db/*|/srv/shiguang/hot/auth|/srv/shiguang/hot/auth/*|/var/lib/shiguang-backups|/var/lib/shiguang-backups/*|/etc/shiguang-hot|/etc/shiguang-hot/*)
       die "${label}: forbidden resolved path: ${norm}"
       ;;
   esac
@@ -718,6 +718,8 @@ cmd_status() {
   done
 
   verify_python_runtime
+  reject_forbidden_path "opt-dir" "${OPT_DIR}"
+  reject_forbidden_path "socket" "${SOCKET_PATH}"
   if [[ -L "${OPT_DIR}/current" ]]; then
     info "current -> $(readlink "${OPT_DIR}/current")"
   else
