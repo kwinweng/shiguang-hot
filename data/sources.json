@@ -5014,8 +5014,24 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2027-01-01T22:19:34+08:00",
+      "last_update": "2027-01-02T08:17:56+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2027-01-02",
+          "hot": false,
+          "hour": "2027-01-02 08:00",
+          "id": "c062c961b1d2d7af827d",
+          "image": "",
+          "link": "https://t.me/xhqcankao/34080",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "拥有1.09亿YouTube订阅用户的瑞典知名视频博主PewDiePie近日发布了自己的AI模型Ajax-9B。他在最新视频中透露，继此前两次被OpenAI封号后，他又被封了至少12次，并公开表达了对中国AI开源路线的支持。\n\n“这就是为什么我一直站在中国AI这边，因为他们真正秉持着AI开源的理念。我觉得这太棒了。”PewDiePie本名费利克斯·谢尔贝格（Felix Kjellberg），早年凭借游戏解说视频在全球走红。去年10月，他首次展示了自己开发的本地AI模型Ajax，并透露在开发过程中，OpenAI曾两次封禁他的账号。他当时试图通过蒸馏让小模型学习大模型推理能力。\n\n—— 凤凰网科技",
+          "text": "拥有1.09亿YouTube订阅用户的瑞典知名视频博主PewDiePie近日发布了自己的AI模型Ajax-9B。他在最新视频中透露，继此前两次被OpenAI封号后，他又被封了至少12次，并公开表达了对中国AI开源路线的支持。\n\n“这就是为什么我一直站在中国AI这边，因为他们真正秉持着AI开源的理念。我觉得这太棒了。”PewDiePie本名费利克斯·谢尔贝格（Felix Kjellberg），早年凭借游戏解说视频在全球走红。去年10月，他首次展示了自己开发的本地AI模型Ajax，并透露在开发过程中，OpenAI曾两次封禁他的账号。他当时试图通过蒸馏让小模型学习大模型推理能力。\n\n—— 凤凰网科技",
+          "time": "2027-01-02T08:17:56+08:00",
+          "title": "亿粉游戏博主自制AI模型遭OpenAI反复封号",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2027-01-01",
@@ -14427,7 +14443,7 @@
         {
           "category": "科技",
           "day": "2026-12-03",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-03 08:00",
           "id": "d023218f6556206e55f8",
           "image": "",
@@ -33690,10 +33706,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 93,
+      "seven_day_count": 94,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -52130,7 +52146,7 @@
         {
           "category": "科技",
           "day": "2026-12-03",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-03 10:00",
           "id": "72dbb31831f3a785d980",
           "image": "",
@@ -68844,7 +68860,7 @@
         {
           "category": "科技",
           "day": "2026-12-03",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-03 22:00",
           "id": "9b817c351b7525195f99",
           "image": "",
@@ -68860,7 +68876,7 @@
         {
           "category": "科技",
           "day": "2026-12-03",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-03 21:00",
           "id": "634f012e290d3ce87305",
           "image": "",
@@ -69180,7 +69196,7 @@
         {
           "category": "科技",
           "day": "2026-12-03",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-03 09:00",
           "id": "13466bc38954dd493574",
           "image": "",
@@ -69196,7 +69212,7 @@
         {
           "category": "科技",
           "day": "2026-12-03",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-03 08:00",
           "id": "cbd7f20f85629773a9d2",
           "image": "",
@@ -88425,7 +88441,7 @@
         {
           "category": "财经",
           "day": "2026-12-03",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-03 08:00",
           "id": "05728dcb27d74e539535",
           "image": "",
@@ -90986,7 +91002,7 @@
       "name": "Newlearnerの自留地",
       "seven_day_count": 12,
       "stale_hours": 24.0,
-      "status": "ok",
+      "status": "stale",
       "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/NewlearnerChannel"
@@ -104099,7 +104115,7 @@
         {
           "category": "科技",
           "day": "2026-12-03",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-03 21:00",
           "id": "b0027f16df154df4b7cf",
           "image": "",
@@ -104147,7 +104163,7 @@
         {
           "category": "科技",
           "day": "2026-12-03",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-03 18:00",
           "id": "c8cd2a38a1a28c94c34d",
           "image": "",
