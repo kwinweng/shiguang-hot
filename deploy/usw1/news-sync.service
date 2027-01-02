@@ -1,0 +1,46 @@
+[Unit]
+Description=Download and publish Shiguang public gh-pages on usw1
+Wants=network-online.target
+After=network-online.target systemd-tmpfiles-setup.service
+
+[Service]
+# Non-root news-sync.sh preconditions on shiguang-prod-usw1:
+#   1. Seed initial /var/www/news-public/live baseline owned by sg-hot-sync:www-data
+#      (news-sync.sh requires an existing archive/manifest.json baseline and skips
+#      chown when uid/gid already match sg-hot-sync:www-data).
+#   2. NEVER run news-sync.sh manually as root (prevents root-owned .news-sync.lock).
+#   3. ReadWritePaths MUST grant the parent /var/www/news-public (not only /live)
+#      because news-sync.sh creates .news-sync.lock, staging dir, and
+#      live.news-sync-previous in the target parent for renameat2 atomic swap.
+Type=oneshot
+User=sg-hot-sync
+Group=www-data
+ExecStart=/usr/local/libexec/news-sync.sh --target /var/www/news-public/live
+UMask=0022
+TimeoutStartSec=10min
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+MemoryHigh=192M
+MemoryMax=256M
+CPUQuota=60%
+TasksMax=32
+
+# Public site pull needs outbound HTTPS to GitHub; completely blocked from private vault.
+# Mandatory InaccessiblePaths=/run/shiguang-hot relies on tmpfiles-shiguang-hot.conf
+# + RuntimeDirectoryPreserve=yes so /run/shiguang-hot always exists.
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+LockPersonality=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+SystemCallArchitectures=native
+ReadWritePaths=/var/www/news-public
+InaccessiblePaths=/srv/shiguang/hot /etc/shiguang-hot /var/lib/shiguang-backups /run/shiguang-hot

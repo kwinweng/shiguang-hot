@@ -1,0 +1,45 @@
+[Unit]
+Description=Encrypted SQLite backup and heartbeat for Shiguang favorites vault on usw1
+After=local-fs.target systemd-tmpfiles-setup.service
+
+[Service]
+Type=oneshot
+User=sg-hot
+Group=sg-hot
+WorkingDirectory=/srv/shiguang/hot/current
+ExecStart=/usr/bin/python3 -I -B /srv/shiguang/hot/current/tools/fav_backup_do.py \
+  --db-path /srv/shiguang/hot/db/favorites.sqlite3 \
+  --backups-dir /var/lib/shiguang-backups/hot \
+  --recipient-file /etc/shiguang-hot/backup-recipient.pub \
+  --keep 3
+UMask=0027
+TimeoutStartSec=5min
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+MemoryHigh=96M
+MemoryMax=128M
+CPUQuota=60%
+TasksMax=16
+
+# Local-only backup + age public-key encryption (zero network egress).
+# /var/lib/shiguang-backups/hot is sg-hot:sgfav-ro 2750 (setgid), so newly created
+# encrypted archives inherit group sgfav-ro with mode 0640 for rrsync -ro pull.
+# Mandatory InaccessiblePaths=/run/shiguang-hot relies on tmpfiles-shiguang-hot.conf
+# + RuntimeDirectoryPreserve=yes so /run/shiguang-hot always exists.
+RestrictAddressFamilies=AF_UNIX
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+LockPersonality=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+SystemCallArchitectures=native
+ReadOnlyPaths=/etc/shiguang-hot /srv/shiguang/hot/releases
+ReadWritePaths=/srv/shiguang/hot/db /var/lib/shiguang-backups/hot
+InaccessiblePaths=/srv/shiguang/hot/auth /var/www/news-public /run/shiguang-hot

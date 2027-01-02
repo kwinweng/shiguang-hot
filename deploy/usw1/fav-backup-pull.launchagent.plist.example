@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Mac mini user LaunchAgent template for pulling encrypted favorites backups from
+  shiguang-prod-usw1 over Google Cloud IAP TCP forwarding (DEFAULT OFF — NOT INSTALLED).
+
+  Placeholders (render before installing to ~/Library/LaunchAgents/):
+    __HOME__            Absolute path to Mac mini user home directory (internal disk ONLY)
+    __GCLOUD_BIN__      Absolute path to gcloud executable
+    __CLOUDSDK_PYTHON__ Absolute path to Python 3.11+ interpreter for gcloud (avoids /usr/bin/python3 3.9.6)
+
+  Schedule:
+    Runs every 30 minutes at :12 and :42 (5 min after usw1 backup at :07/:37).
+
+  Disk, Isolation & Privacy Rules:
+    - Reads/writes ONLY on Mini internal disk (NEVER /Volumes/).
+    - Uses dedicated stage/state paths separate from legacy DO fav-backup-stage/ so
+      staging or trial pulls NEVER evict same-day DO backups or overwrite DO status.
+    - NEVER touches public data/health.json.
+    - Uses dedicated 0600 minimal-IAM service account credential file via
+      CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE (never runs activate-service-account,
+      never mutates global ~/.config/gcloud).
+    - Requires separate owner approval before creating the cloud SA, placing credentials,
+      or loading this LaunchAgent.
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>local.shiguang.fav-backup-pull-usw1</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>__HOME__/projects/shiguang-news-publish/fav-backup-pull.sh</string>
+        <string>--iap-instance</string>
+        <string>shiguang-prod-usw1</string>
+        <string>--iap-zone</string>
+        <string>us-west1-b</string>
+        <string>--iap-project</string>
+        <string>shiguang-notes-test</string>
+        <string>--host-key-alias</string>
+        <string>shiguang-prod-usw1</string>
+        <string>--remote</string>
+        <string>sgfav-ro@127.0.0.1</string>
+        <string>--key</string>
+        <string>__HOME__/.ssh/shiguang_fav_ro_usw1</string>
+        <string>--iap-credentials-file</string>
+        <string>__HOME__/projects/shiguang-news-publish/secrets/usw1-iap-backup-sa.json</string>
+        <string>--iap-gcloud</string>
+        <string>__GCLOUD_BIN__</string>
+        <string>--iap-python</string>
+        <string>__CLOUDSDK_PYTHON__</string>
+        <string>--stage</string>
+        <string>__HOME__/projects/shiguang-news-publish/fav-backup-stage-usw1</string>
+        <string>--state-file</string>
+        <string>__HOME__/projects/shiguang-news-publish/state/fav-backup-ops-status-usw1.json</string>
+    </array>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/usr/bin:/bin</string>
+        <key>HOME</key>
+        <string>__HOME__</string>
+        <key>FAV_BACKUP_PYTHON</key>
+        <string>__HOME__/projects/shiguang-news-publish/venv/bin/python3</string>
+    </dict>
+    <key>StartCalendarInterval</key>
+    <array>
+        <dict>
+            <key>Minute</key>
+            <integer>12</integer>
+        </dict>
+        <dict>
+            <key>Minute</key>
+            <integer>42</integer>
+        </dict>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>ProcessType</key>
+    <string>Background</string>
+    <key>StandardOutPath</key>
+    <string>__HOME__/projects/shiguang-news-publish/log/fav-backup-pull-usw1.log</string>
+    <key>StandardErrorPath</key>
+    <string>__HOME__/projects/shiguang-news-publish/log/fav-backup-pull-usw1.err.log</string>
+</dict>
+</plist>

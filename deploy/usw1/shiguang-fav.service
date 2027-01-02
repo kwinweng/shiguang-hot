@@ -1,0 +1,63 @@
+[Unit]
+Description=Shiguang single-user favorites vault backend on usw1 (Unix socket, zero outbound)
+After=local-fs.target systemd-tmpfiles-setup.service
+Before=nginx.service
+
+[Service]
+Type=simple
+User=sg-hot
+# Primary group MUST be www-data (nginx worker group) so /run/shiguang-hot is
+# sg-hot:www-data 0750 and api.sock is sg-hot:www-data 0660.
+# SupplementaryGroups=sg-hot is REQUIRED so sg-hot retains traverse/read access
+# to /srv/shiguang/hot (root:sg-hot 0750) and releases/ (root:sg-hot 0750) after
+# Group=www-data overrides its primary GID.
+# db/ (sg-hot:sg-hot 0700) and auth/ (sg-hot:sg-hot 0700) remain unreachable to www-data.
+Group=www-data
+SupplementaryGroups=sg-hot
+WorkingDirectory=/srv/shiguang/hot/current
+# Fixed entry script with -I -B so Python never depends on cwd/PYTHONPATH or writes .pyc into immutable releases.
+ExecStart=/usr/bin/python3 -I -B /srv/shiguang/hot/current/tools/fav_server_entry.py serve \
+  --unix-socket /run/shiguang-hot/api.sock \
+  --db-path /srv/shiguang/hot/db/favorites.sqlite3 \
+  --auth-path /srv/shiguang/hot/auth/owner.json \
+  --site-root /var/www/news-public/live \
+  --site-prev-root /var/www/news-public/live.news-sync-previous \
+  --socket-mode 0660
+RuntimeDirectory=shiguang-hot
+RuntimeDirectoryMode=0750
+# Keep /run/shiguang-hot across service stops so backup & news-sync mandatory
+# InaccessiblePaths=/run/shiguang-hot never breaks when favorites is stopped.
+RuntimeDirectoryPreserve=yes
+UMask=0007
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=15
+
+# Resource bounds (preserve 192M cap on shared 4 GiB host; add 60% CPUQuota)
+MemoryHigh=144M
+MemoryMax=192M
+CPUQuota=60%
+TasksMax=32
+LimitNOFILE=1024
+
+# Kernel-level zero-outbound sandbox (blocks IPv4/IPv6 completely; prevents SSRF;
+# slot port 127.0.0.1:3103 reserved but unused in favor of AF_UNIX socket isolation)
+RestrictAddressFamilies=AF_UNIX
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+LockPersonality=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+SystemCallArchitectures=native
+ReadOnlyPaths=/var/www/news-public /srv/shiguang/hot/releases
+ReadWritePaths=/srv/shiguang/hot/db /srv/shiguang/hot/auth /run/shiguang-hot
+InaccessiblePaths=/var/lib/shiguang-backups /etc/shiguang-hot
+
+[Install]
+WantedBy=multi-user.target
