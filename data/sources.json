@@ -117659,8 +117659,24 @@
     },
     {
       "id": "reorx_share",
-      "last_update": "2027-01-01T22:24:27+08:00",
+      "last_update": "2027-01-03T00:29:03+08:00",
       "messages": [
+        {
+          "category": "其他",
+          "day": "2027-01-03",
+          "hot": false,
+          "hour": "2027-01-03 00:00",
+          "id": "d38918dc6d51f7ed1157",
+          "image": "media/reorx_share/7380_1.jpg",
+          "link": "https://t.me/reorx_share/7380",
+          "source": "reorx_share",
+          "source_name": "Reorx’s Forge",
+          "summary": "考虑以后用同样的方式把哈利波特或者指环王做一个阅读器，红楼梦就算了，完全没兴趣",
+          "text": "考虑以后用同样的方式把哈利波特或者指环王做一个阅读器，红楼梦就算了，完全没兴趣",
+          "time": "2027-01-03T00:29:03+08:00",
+          "title": "考虑以后用同样的方式把哈利波特或者指环王做一个阅读器，红楼梦就算了，完全没兴趣",
+          "type": "telegram"
+        },
         {
           "category": "其他",
           "day": "2027-01-01",
@@ -121215,10 +121231,10 @@
         }
       ],
       "name": "Reorx’s Forge",
-      "seven_day_count": 18,
+      "seven_day_count": 19,
       "stale_hours": 24.0,
-      "status": "stale",
-      "today_count": 0,
+      "status": "ok",
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/reorx_share"
     },
