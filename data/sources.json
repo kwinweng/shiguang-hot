@@ -8686,7 +8686,7 @@
           "hot": false,
           "hour": "2026-12-19 23:00",
           "id": "e5f7de3e23649eccefb0",
-          "image": "media/xhqcankao/33852_1.webp",
+          "image": "",
           "link": "https://t.me/xhqcankao/33852",
           "source": "xhqcankao",
           "source_name": "风向旗参考快讯",
@@ -13755,7 +13755,7 @@
         {
           "category": "科技",
           "day": "2026-12-04",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-04 16:00",
           "id": "b94f62188a4e4a0cab62",
           "image": "",
@@ -33786,10 +33786,10 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 99,
+      "seven_day_count": 91,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 6,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
@@ -37879,10 +37879,10 @@
         }
       ],
       "name": "竹新社",
-      "seven_day_count": 27,
+      "seven_day_count": 25,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 5,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/tnews365"
     },
@@ -51172,10 +51172,10 @@
         }
       ],
       "name": "每日消费电子观察",
-      "seven_day_count": 35,
+      "seven_day_count": 33,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 4,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/CE_Observe"
     },
@@ -54724,7 +54724,7 @@
       "seven_day_count": 16,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 1,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/TimeHorizonX"
     },
@@ -69068,7 +69068,7 @@
         {
           "category": "科技",
           "day": "2026-12-04",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-04 13:00",
           "id": "3a5499362be0e7f57b76",
           "image": "",
@@ -69244,7 +69244,7 @@
         {
           "category": "科技",
           "day": "2026-12-03",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-03 23:00",
           "id": "fb14dad619c78130b525",
           "image": "",
@@ -87739,10 +87739,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 125,
+      "seven_day_count": 111,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 13,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -94853,10 +94853,10 @@
         }
       ],
       "name": "严选君综合福利社",
-      "seven_day_count": 27,
+      "seven_day_count": 24,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 5,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/yxzbp"
     },
@@ -104723,7 +104723,7 @@
         {
           "category": "科技",
           "day": "2026-12-04",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-04 10:00",
           "id": "0b475d53de52439bbf7e",
           "image": "",
@@ -117650,10 +117650,10 @@
         }
       ],
       "name": "动察Beating AI News",
-      "seven_day_count": 121,
+      "seven_day_count": 116,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 13,
+      "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/OneMillion_AI"
     },
@@ -121215,7 +121215,7 @@
         }
       ],
       "name": "Reorx’s Forge",
-      "seven_day_count": 20,
+      "seven_day_count": 18,
       "stale_hours": 24.0,
       "status": "stale",
       "today_count": 0,

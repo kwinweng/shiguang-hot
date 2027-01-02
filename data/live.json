@@ -18933,7 +18933,7 @@
           "hot": false,
           "hour": "2026-12-19 23:00",
           "id": "e5f7de3e23649eccefb0",
-          "image": "media/xhqcankao/33852_1.webp",
+          "image": "",
           "link": "https://t.me/xhqcankao/33852",
           "source": "xhqcankao",
           "source_name": "风向旗参考快讯",
@@ -42898,7 +42898,7 @@
         {
           "category": "科技",
           "day": "2026-12-04",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-04 16:00",
           "id": "b94f62188a4e4a0cab62",
           "image": "",
@@ -43105,7 +43105,7 @@
         {
           "category": "科技",
           "day": "2026-12-04",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-04 13:00",
           "id": "3a5499362be0e7f57b76",
           "image": "",
@@ -43616,7 +43616,7 @@
         {
           "category": "科技",
           "day": "2026-12-04",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-04 10:00",
           "id": "0b475d53de52439bbf7e",
           "image": "",
@@ -44014,7 +44014,7 @@
         {
           "category": "科技",
           "day": "2026-12-03",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-03 23:00",
           "id": "fb14dad619c78130b525",
           "image": "",
@@ -142468,7 +142468,7 @@
       "hot": false,
       "hour": "2026-12-19 23:00",
       "id": "e5f7de3e23649eccefb0",
-      "image": "media/xhqcankao/33852_1.webp",
+      "image": "",
       "link": "https://t.me/xhqcankao/33852",
       "source": "xhqcankao",
       "source_name": "风向旗参考快讯",
@@ -164993,7 +164993,7 @@
     {
       "category": "科技",
       "day": "2026-12-04",
-      "hot": true,
+      "hot": false,
       "hour": "2026-12-04 16:00",
       "id": "b94f62188a4e4a0cab62",
       "image": "",
@@ -165185,7 +165185,7 @@
     {
       "category": "科技",
       "day": "2026-12-04",
-      "hot": true,
+      "hot": false,
       "hour": "2026-12-04 13:00",
       "id": "3a5499362be0e7f57b76",
       "image": "",
@@ -165681,7 +165681,7 @@
     {
       "category": "科技",
       "day": "2026-12-04",
-      "hot": false,
+      "hot": true,
       "hour": "2026-12-04 10:00",
       "id": "0b475d53de52439bbf7e",
       "image": "",
@@ -166049,7 +166049,7 @@
     {
       "category": "科技",
       "day": "2026-12-03",
-      "hot": true,
+      "hot": false,
       "hour": "2026-12-03 23:00",
       "id": "fb14dad619c78130b525",
       "image": "",
@@ -241136,5 +241136,5 @@
     }
   ],
   "sample": false,
-  "updated": "2027-01-02T23:06:17.544635+08:00"
+  "updated": "2027-01-03T00:05:58.169315+08:00"
 }
