@@ -5014,8 +5014,24 @@
     },
     {
       "id": "xhqcankao",
-      "last_update": "2027-01-02T20:05:37+08:00",
+      "last_update": "2027-01-02T21:17:16+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2027-01-02",
+          "hot": false,
+          "hour": "2027-01-02 21:00",
+          "id": "5b9d2a265a122817a517",
+          "image": "",
+          "link": "https://t.me/xhqcankao/34084",
+          "source": "xhqcankao",
+          "source_name": "风向旗参考快讯",
+          "summary": "中东媒体称伊朗最高领袖穆杰塔巴·哈梅内伊在袭击中身亡。该消息于2027年1月2日由新华社援引中东媒体报道发布。\n\n—— 新华网",
+          "text": "中东媒体称伊朗最高领袖穆杰塔巴·哈梅内伊在袭击中身亡。该消息于2027年1月2日由新华社援引中东媒体报道发布。\n\n—— 新华网",
+          "time": "2027-01-02T21:17:16+08:00",
+          "title": "中东媒体报道伊朗最高领袖穆杰塔巴在袭击中身亡",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2027-01-02",
@@ -5051,7 +5067,7 @@
         {
           "category": "科技",
           "day": "2027-01-02",
-          "hot": false,
+          "hot": true,
           "hour": "2027-01-02 11:00",
           "id": "d7ceb0ded4368e33cf0d",
           "image": "",
@@ -13723,7 +13739,7 @@
         {
           "category": "科技",
           "day": "2026-12-04",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-04 16:00",
           "id": "b94f62188a4e4a0cab62",
           "image": "",
@@ -33754,21 +33770,37 @@
         }
       ],
       "name": "风向旗参考快讯",
-      "seven_day_count": 97,
+      "seven_day_count": 98,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 4,
+      "today_count": 5,
       "type": "telegram",
       "url": "https://t.me/xhqcankao"
     },
     {
       "id": "tnews365",
-      "last_update": "2027-01-02T13:04:09+08:00",
+      "last_update": "2027-01-02T21:44:28+08:00",
       "messages": [
         {
           "category": "国际",
           "day": "2027-01-02",
           "hot": false,
+          "hour": "2027-01-02 21:00",
+          "id": "d35928ebc9845990da16",
+          "image": "",
+          "link": "https://t.me/tnews365/35934",
+          "source": "tnews365",
+          "source_name": "竹新社",
+          "summary": "消息人士称，以色列评估认为，伊朗最高领袖穆杰塔巴·哈梅内伊遇袭身亡。特朗普早些时候表示，美国袭击了穆杰塔巴和伊斯兰革命卫队总司令瓦希迪等人会面的地点，他们有五成或七成的概率死亡。 特朗普称，他已不再寻求与伊朗当局谈判，并认为政府此前通过加大经济制裁推翻伊朗政权的计划将耗时过久。 伊朗原子能机构称，该国福尔多核设施遭美以袭击。目前尚无泄漏或放射性污染的危险。 白宫发布了一份经过大量编辑的美国情报。文件评估称，伊朗已获得足够数量的某…",
+          "text": "消息人士称，以色列评估认为，伊朗最高领袖穆杰塔巴·哈梅内伊遇袭身亡。特朗普早些时候表示，美国袭击了穆杰塔巴和伊斯兰革命卫队总司令瓦希迪等人会面的地点，他们有五成或七成的概率死亡。 特朗普称，他已不再寻求与伊朗当局谈判，并认为政府此前通过加大经济制裁推翻伊朗政权的计划将耗时过久。 伊朗原子能机构称，该国福尔多核设施遭美以袭击。目前尚无泄漏或放射性污染的危险。 白宫发布了一份经过大量编辑的美国情报。文件评估称，伊朗已获得足够数量的某…",
+          "time": "2027-01-02T21:44:28+08:00",
+          "title": "伊朗塔斯尼姆通讯社称，伊朗最高国家安全委员会副秘书阿里·巴盖里在袭击中死亡",
+          "type": "telegram"
+        },
+        {
+          "category": "国际",
+          "day": "2027-01-02",
+          "hot": true,
           "hour": "2027-01-02 13:00",
           "id": "ed00bae4d757095a1891",
           "image": "",
@@ -37831,17 +37863,33 @@
         }
       ],
       "name": "竹新社",
-      "seven_day_count": 26,
+      "seven_day_count": 27,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 4,
+      "today_count": 5,
       "type": "telegram",
       "url": "https://t.me/tnews365"
     },
     {
       "id": "CE_Observe",
-      "last_update": "2027-01-02T20:38:00+08:00",
+      "last_update": "2027-01-02T21:31:01+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2027-01-02",
+          "hot": false,
+          "hour": "2027-01-02 21:00",
+          "id": "b8dbbad2e820408c8d71",
+          "image": "media/CE_Observe/45131_1.jpg",
+          "link": "https://t.me/CE_Observe/45131",
+          "source": "CE_Observe",
+          "source_name": "每日消费电子观察",
+          "summary": "然而回国后，程男表示自己遭到当局监控……且目前仍找不到工作，甚至得靠卖血维生。\n\n世界第一血浆大国的编者是想象不出其他国家穷人维生的方式吗？\n\n故事会",
+          "text": "然而回国后，程男表示自己遭到当局监控……且目前仍找不到工作，甚至得靠卖血维生。\n\n世界第一血浆大国的编者是想象不出其他国家穷人维生的方式吗？\n\n故事会",
+          "time": "2027-01-02T21:31:01+08:00",
+          "title": "美联社：中国男子求助ChatGPT 逃离柬埔寨诈骗团",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2027-01-02",
@@ -51108,10 +51156,10 @@
         }
       ],
       "name": "每日消费电子观察",
-      "seven_day_count": 34,
+      "seven_day_count": 35,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 3,
+      "today_count": 4,
       "type": "telegram",
       "url": "https://t.me/CE_Observe"
     },
@@ -59792,15 +59840,31 @@
       "name": "看新闻 学英语 双语新闻",
       "seven_day_count": 26,
       "stale_hours": 24.0,
-      "status": "ok",
+      "status": "stale",
       "today_count": 0,
       "type": "telegram",
       "url": "https://t.me/shuangyunews_rss"
     },
     {
       "id": "zaihuapd",
-      "last_update": "2027-01-02T19:48:51+08:00",
+      "last_update": "2027-01-02T21:22:55+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2027-01-02",
+          "hot": false,
+          "hour": "2027-01-02 21:00",
+          "id": "43d1c27dfed9e5a000b1",
+          "image": "media/zaihuapd/46162_1.jpg",
+          "link": "https://t.me/zaihuapd/46162",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "开发者 Huy Nguyen（34306）1 月 2 日发布 TrollStore3 设备端安装器，称支持 iOS 26.4 至 26.7.5 全部设备。该工具只需侧载一个应用和一份临时配置描述文件，之后无需电脑即可完成安装。\n\n项目说明称，该描述文件仅用于关闭相机；iOS 26.0 至 26.3.1 会触发崩溃，iOS 27 及更高版本已由苹果修复。发布者提供的直接安装链接可能随机失效。\n\nHuy Nguyen | GitHub\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "开发者 Huy Nguyen（34306）1 月 2 日发布 TrollStore3 设备端安装器，称支持 iOS 26.4 至 26.7.5 全部设备。该工具只需侧载一个应用和一份临时配置描述文件，之后无需电脑即可完成安装。\n\n项目说明称，该描述文件仅用于关闭相机；iOS 26.0 至 26.3.1 会触发崩溃，iOS 27 及更高版本已由苹果修复。发布者提供的直接安装链接可能随机失效。\n\nHuy Nguyen | GitHub\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2027-01-02T21:22:55+08:00",
+          "title": "开发者发布 TrollStore3 安装器，支持 iOS 26.4 至 26.7.5",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2027-01-02",
@@ -68988,7 +69052,7 @@
         {
           "category": "科技",
           "day": "2026-12-04",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-04 13:00",
           "id": "3a5499362be0e7f57b76",
           "image": "",
@@ -69164,7 +69228,7 @@
         {
           "category": "科技",
           "day": "2026-12-03",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-03 23:00",
           "id": "fb14dad619c78130b525",
           "image": "",
@@ -69196,7 +69260,7 @@
         {
           "category": "科技",
           "day": "2026-12-03",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-03 22:00",
           "id": "9b817c351b7525195f99",
           "image": "",
@@ -69212,7 +69276,7 @@
         {
           "category": "科技",
           "day": "2026-12-03",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-03 21:00",
           "id": "634f012e290d3ce87305",
           "image": "",
@@ -87659,10 +87723,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 124,
+      "seven_day_count": 125,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 12,
+      "today_count": 13,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -104643,7 +104707,7 @@
         {
           "category": "科技",
           "day": "2026-12-04",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-04 10:00",
           "id": "0b475d53de52439bbf7e",
           "image": "",
@@ -104739,7 +104803,7 @@
         {
           "category": "科技",
           "day": "2026-12-03",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-03 21:00",
           "id": "b0027f16df154df4b7cf",
           "image": "",
