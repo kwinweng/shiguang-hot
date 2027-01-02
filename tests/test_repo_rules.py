@@ -111,6 +111,16 @@ class RepoRulesRejectionTests(unittest.TestCase):
             self.assertTrue(any('docs/nope.md' in e for e in errors))
             self.assertTrue(any('/workspace/' in e for e in errors))
 
+    def test_default_agents_budget_boundary_4096_bytes(self):
+        self.assertEqual(linter.DEFAULT_MAX_AGENTS_BYTES, 4096)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'AGENTS.md').write_bytes(b'a' * 4096)
+            self.assertEqual(linter.check_doc_hygiene(root, max_agents_bytes=linter.DEFAULT_MAX_AGENTS_BYTES), [])
+            (root / 'AGENTS.md').write_bytes(b'a' * 4097)
+            errors = linter.check_doc_hygiene(root, max_agents_bytes=linter.DEFAULT_MAX_AGENTS_BYTES)
+            self.assertTrue(any('exceeding budget' in e for e in errors))
+
     def test_rejects_hot_tabs_missing_horizontal_layout(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

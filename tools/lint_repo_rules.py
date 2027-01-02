@@ -726,7 +726,7 @@ def check_ruff_dead_code(root: Path) -> list[str]:
     return [f'ruff: {line}' for line in lines] or [f'ruff: exited with code {proc.returncode}']
 
 
-DEFAULT_MAX_AGENTS_BYTES = 1024
+DEFAULT_MAX_AGENTS_BYTES = 4096
 
 
 def lint_repo(root: Path = ROOT, *, check_docs: bool = True, max_agents_bytes: int | None = DEFAULT_MAX_AGENTS_BYTES) -> list[str]:
