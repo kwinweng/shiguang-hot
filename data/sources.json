@@ -33699,8 +33699,24 @@
     },
     {
       "id": "tnews365",
-      "last_update": "2027-01-01T09:40:35+08:00",
+      "last_update": "2027-01-02T07:25:31+08:00",
       "messages": [
+        {
+          "category": "国际",
+          "day": "2027-01-02",
+          "hot": false,
+          "hour": "2027-01-02 07:00",
+          "id": "2ee976ba1d3f8b0b6e71",
+          "image": "media/tnews365/35930_1.jpg",
+          "link": "https://t.me/tnews365/35930",
+          "source": "tnews365",
+          "source_name": "竹新社",
+          "summary": "德黑兰、马什哈德等伊朗多地传出爆炸声。德黑兰的防空系统已经启动，全国医院已处于戒备状态，领空已关闭。伊朗媒体称，已对该地区的美国和以色列目标发动导弹袭击。\n特朗普声称伊朗近几个月试图制造针对美国总统、内阁、议员等人的暗杀；发展化学武器，在大城市散布气溶胶芬太尼；布雷和封锁霍尔木兹海峡；利用圣战分子策划恐怖袭击；发展远程导弹和攻击无人机等；重新制造核武器等。\n以色列国防军称，伊朗近几个月来继续致力于重建核计划，同时研制非常规武器。此次打击旨在削弱伊朗的威胁。被打击的目标包括伊朗中部和西部的军事指挥官、导弹发射场和防空系统。\n以色列则在全国范围内拉响防空警报，暂停了所有商业航班，并暂停关键部门以外的教学、集会和工作。\n消息人士称，打击目标是伊朗高级领导人，预计袭击会持续3到7天左右。\n（BBC，CNN，半岛电视台）",
+          "text": "德黑兰、马什哈德等伊朗多地传出爆炸声。德黑兰的防空系统已经启动，全国医院已处于戒备状态，领空已关闭。伊朗媒体称，已对该地区的美国和以色列目标发动导弹袭击。\n特朗普声称伊朗近几个月试图制造针对美国总统、内阁、议员等人的暗杀；发展化学武器，在大城市散布气溶胶芬太尼；布雷和封锁霍尔木兹海峡；利用圣战分子策划恐怖袭击；发展远程导弹和攻击无人机等；重新制造核武器等。\n以色列国防军称，伊朗近几个月来继续致力于重建核计划，同时研制非常规武器。此次打击旨在削弱伊朗的威胁。被打击的目标包括伊朗中部和西部的军事指挥官、导弹发射场和防空系统。\n以色列则在全国范围内拉响防空警报，暂停了所有商业航班，并暂停关键部门以外的教学、集会和工作。\n消息人士称，打击目标是伊朗高级领导人，预计袭击会持续3到7天左右。\n（BBC，CNN，半岛电视台）",
+          "time": "2027-01-02T07:25:31+08:00",
+          "title": "美国和以色列时隔3个多月后再次袭击伊朗",
+          "type": "telegram"
+        },
         {
           "category": "国际",
           "day": "2027-01-01",
@@ -37703,10 +37719,10 @@
         }
       ],
       "name": "竹新社",
-      "seven_day_count": 22,
+      "seven_day_count": 23,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/tnews365"
     },
@@ -59607,8 +59623,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2027-01-01T19:44:27+08:00",
+      "last_update": "2027-01-02T07:10:15+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2027-01-02",
+          "hot": false,
+          "hour": "2027-01-02 07:00",
+          "id": "de49c928323c212dabd7",
+          "image": "media/zaihuapd/46148_1.jpg",
+          "link": "https://t.me/zaihuapd/46148",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "北京时间（UTC+8）06:40 左右 已 reset\n\n补充\nGoogle DeepMind 软件工程总监、Google Antigravity 负责人 Varun Mohan 宣布，平台内全部 Gemini 模型的使用配额已重置，同时Mohan 称 2026 年 Antigravity 更新频繁，2027 年的更新节奏会让 2026 年显得缓慢。\n\nVarun Mohan(@_mohansolo)\n\n🌸 科技圈· 茶馆 · 投稿",
+          "text": "北京时间（UTC+8）06:40 左右 已 reset\n\n补充\nGoogle DeepMind 软件工程总监、Google Antigravity 负责人 Varun Mohan 宣布，平台内全部 Gemini 模型的使用配额已重置，同时Mohan 称 2026 年 Antigravity 更新频繁，2027 年的更新节奏会让 2026 年显得缓慢。\n\nVarun Mohan(@_mohansolo)\n\n🌸 科技圈· 茶馆 · 投稿",
+          "time": "2027-01-02T07:10:15+08:00",
+          "title": "🤖 Google Antigravity 再次为全体用户重置 Gemini 配额，周刷新时间不变",
+          "type": "telegram"
+        },
         {
           "category": "财经",
           "day": "2027-01-01",
@@ -63855,7 +63887,7 @@
           "hot": false,
           "hour": "2026-12-19 01:00",
           "id": "0a8feed997fd9c186ace",
-          "image": "media/zaihuapd/45870_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45870",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -63871,7 +63903,7 @@
           "hot": false,
           "hour": "2026-12-19 01:00",
           "id": "315f38839b34b0927339",
-          "image": "media/zaihuapd/45869_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45869",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -63887,7 +63919,7 @@
           "hot": true,
           "hour": "2026-12-19 00:00",
           "id": "530237bc81cc811fe1b6",
-          "image": "media/zaihuapd/45868_1.webp",
+          "image": "",
           "link": "https://t.me/zaihuapd/45868",
           "source": "zaihuapd",
           "source_name": "在花科技圈",
@@ -69180,7 +69212,7 @@
         {
           "category": "科技",
           "day": "2026-12-03",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-03 07:00",
           "id": "4562bc61006ea20bb71a",
           "image": "",
@@ -69196,7 +69228,7 @@
         {
           "category": "科技",
           "day": "2026-12-03",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-03 03:00",
           "id": "bb111ea0a64895dc8a16",
           "image": "",
@@ -87275,10 +87307,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 112,
+      "seven_day_count": 113,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 0,
+      "today_count": 1,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -98854,7 +98886,7 @@
           "hot": false,
           "hour": "2026-12-19 00:00",
           "id": "253210332480ad5a171c",
-          "image": "media/OneMillion_AI/6753_1.webp",
+          "image": "",
           "link": "https://t.me/OneMillion_AI/6753",
           "source": "OneMillion_AI",
           "source_name": "动察Beating AI News",
@@ -104291,7 +104323,7 @@
         {
           "category": "科技",
           "day": "2026-12-03",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-03 11:00",
           "id": "ee55894383de08437099",
           "image": "",
