@@ -1,8 +1,8 @@
 {
  "schema": "rebang.search-index/1",
- "publication_id": "094105c411acbb58f9f674a84f89fb9b4a036ccbf6d0fe84721555bbc5170b6a",
+ "publication_id": "6db5ae73aa744cdee775cfbeb8eec96fefded1764e2e656c5c5aee6d0e8c8062",
  "timezone": "Asia/Shanghai",
- "generated_at": "2027-01-03T02:16:10+08:00",
+ "generated_at": "2027-01-03T03:18:29+08:00",
  "entries": [
   {
    "id": "github-trending:unslothai/unsloth",
@@ -12,7 +12,7 @@
    "source_name": "GitHub Trending",
    "title": "unslothai/unsloth · 在本地运行和训练大语言模型与扩散模型。支持 GGUF、MLX、Qwen4、DeepSeek-V4.1、Gemma 4、FLUX 等。",
    "summary": "在本地运行和训练大语言模型与扩散模型。支持 GGUF、MLX、Qwen4、DeepSeek-V4.1、Gemma 4、FLUX 等。",
-   "published_at": "2027-01-03T02:14:27+08:00",
+   "published_at": "2027-01-03T03:16:42+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -32,7 +32,7 @@
    "source_name": "GitHub Trending",
    "title": "t8y2/motty · SSH、SFTP、端口转发、VNC/RDP、AI 助手和 MCP 集于同一个原生窗口——基于 Viva 的 Go 桌面应用，无 Webview。亦可通过 Docker 在浏览器中运行。",
    "summary": "SSH、SFTP、端口转发、VNC/RDP、AI 助手和 MCP 集于同一个原生窗口——基于 Viva 的 Go 桌面应用，无 Webview。亦可通过 Docker 在浏览器中运行。",
-   "published_at": "2027-01-03T02:14:27+08:00",
+   "published_at": "2027-01-03T03:16:42+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -52,7 +52,7 @@
    "source_name": "GitHub Trending",
    "title": "storytold/craft-anything · Craft Anything：洞悉任何软件的运作原理，打造属于你自己的作品。",
    "summary": "Craft Anything：洞悉任何软件的运作原理，打造属于你自己的作品。",
-   "published_at": "2027-01-03T02:14:27+08:00",
+   "published_at": "2027-01-03T03:16:42+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -72,7 +72,7 @@
    "source_name": "GitHub Trending",
    "title": "stanfordnlp/dspy · DSPy：用于编程——而非提示——语言模型的框架",
    "summary": "DSPy：用于编程——而非提示——语言模型的框架",
-   "published_at": "2027-01-03T02:14:27+08:00",
+   "published_at": "2027-01-03T03:16:42+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -92,7 +92,7 @@
    "source_name": "GitHub Trending",
    "title": "physicsdolphin/nv-uefi-unlocker · 适用于 Windows、Linux、黑苹果（Hackintosh）及所有支持 EFI 启动系统的 UEFI 前置驱动级 NVIDIA GPU 解锁工具（Rust，支持 SS+rebar+GPC/TPC 等）：SEC2 scrubber -> FWSEC/WPR2 -> 签名 Booter -> 通用任意 PLM 攻击 falcgen-payload。已在大多数 RTX 20、30、40 及 GTX 16、10 系列上完成验证。",
    "summary": "适用于 Windows、Linux、黑苹果（Hackintosh）及所有支持 EFI 启动系统的 UEFI 前置驱动级 NVIDIA GPU 解锁工具（Rust，支持 SS+rebar+GPC/TPC 等）：SEC2 scrubber -> FWSEC/WPR2 -> 签名 Booter -> 通用任意 PLM 攻击 falcgen-payload。已在大多数 RTX 20、30、40 及 GTX 16、10 系列上完成验证。",
-   "published_at": "2027-01-03T02:14:27+08:00",
+   "published_at": "2027-01-03T03:16:42+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -105,26 +105,6 @@
    "word_count": 409
   },
   {
-   "id": "github-trending:monicahq/monica",
-   "kind": "news",
-   "channel": "tools",
-   "source_id": "github-trending",
-   "source_name": "GitHub Trending",
-   "title": "monicahq/monica · 个人 CRM 及智能体后端。帮你记住关于朋友、家人和商务往来的一切信息。",
-   "summary": "个人 CRM 及智能体后端。帮你记住关于朋友、家人和商务往来的一切信息。",
-   "published_at": "2027-01-03T02:14:27+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": null,
-   "display_title": "monicahq/monica · 个人 CRM 及智能体后端。帮你记住关于朋友、家人和商务往来的一切信息。",
-   "display_summary": "个人 CRM 及智能体后端。帮你记住关于朋友、家人和商务往来的一切信息。",
-   "translation_title": "monicahq/monica · 个人 CRM 及智能体后端。帮你记住关于朋友、家人和商务往来的一切信息。",
-   "translation_summary": "个人 CRM 及智能体后端。帮你记住关于朋友、家人和商务往来的一切信息。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 97
-  },
-  {
    "id": "github-trending:mattpocock/skills",
    "kind": "news",
    "channel": "tools",
@@ -132,7 +112,7 @@
    "source_name": "GitHub Trending",
    "title": "mattpocock/skills · 面向真正工程师的技能。直接来自我的 .agents 目录。",
    "summary": "面向真正工程师的技能。直接来自我的 .agents 目录。",
-   "published_at": "2027-01-03T02:14:27+08:00",
+   "published_at": "2027-01-03T03:16:42+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -152,7 +132,7 @@
    "source_name": "GitHub Trending",
    "title": "firecrawl/firecrawl · Firecrawl 是让您的智能体更聪明的知识基础设施。它将您的智能体连接到网络，并连接到 Alexandria——我们收录其他一切内容的资料库。",
    "summary": "Firecrawl 是让您的智能体更聪明的知识基础设施。它将您的智能体连接到网络，并连接到 Alexandria——我们收录其他一切内容的资料库。",
-   "published_at": "2027-01-03T02:14:27+08:00",
+   "published_at": "2027-01-03T03:16:42+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -172,7 +152,7 @@
    "source_name": "GitHub Trending",
    "title": "anefzaoui/misterdownloadmanager · misterdownloadmanager：终极开源纯净室下载管理器，使用纯 Rust 从零构建，支持 Windows、Mac 和 Linux",
    "summary": "misterdownloadmanager：终极开源纯净室下载管理器，使用纯 Rust 从零构建，支持 Windows、Mac 和 Linux",
-   "published_at": "2027-01-03T02:14:27+08:00",
+   "published_at": "2027-01-03T03:16:42+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -192,7 +172,7 @@
    "source_name": "GitHub Trending",
    "title": "NVIDIA/SkillEvaluator · 用于评估 AI 智能体技能与插件的多层级框架，具备质量把关、安全扫描、测试套件兼容性检查、语义重叠检测、合成评估数据集生成，以及用于衡量技能如何影响智能体行为的实时运行评估。提供可复用的 CI 模板…",
    "summary": "用于评估 AI 智能体技能与插件的多层级框架，具备质量把关、安全扫描、测试套件兼容性检查、语义重叠检测、合成评估数据集生成，以及用于衡量技能如何影响智能体行为的实时运行评估。提供可复用的 CI 模板…",
-   "published_at": "2027-01-03T02:14:27+08:00",
+   "published_at": "2027-01-03T03:16:42+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -212,7 +192,7 @@
    "source_name": "GitHub Trending",
    "title": "LadybirdBrowser/ladybird · 真正独立的网页浏览器",
    "summary": "真正独立的网页浏览器",
-   "published_at": "2027-01-03T02:14:27+08:00",
+   "published_at": "2027-01-03T03:16:42+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -232,7 +212,7 @@
    "source_name": "GitHub Trending",
    "title": "AlexsJones/llmfit · 数百个模型与提供商。一条命令即可找出能在你的硬件上运行的内容。",
    "summary": "数百个模型与提供商。一条命令即可找出能在你的硬件上运行的内容。",
-   "published_at": "2027-01-03T02:14:27+08:00",
+   "published_at": "2027-01-03T03:16:42+08:00",
    "lang": "zh",
    "translated": true,
    "image": null,
@@ -243,6 +223,72 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 97
+  },
+  {
+   "id": "bbc-world:https://www.bbc.co.uk/news/articles/c5399x2vlkvwo#0",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "bbc-world",
+   "source_name": "BBC World",
+   "title": "杰里米·鲍文：打得赢的战争都有明确的战略目标——而这场并没有",
+   "summary": "美国与以色列重燃了对伊朗的战火。但这场冲突的目的究竟是什么？",
+   "published_at": "2027-01-03T03:14:51+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/standard/976/cpsprodpb/7c5d/live/1125e6d0-069f-11f2-857b-116d6e26972c.jpg"
+   },
+   "display_title": "杰里米·鲍文：打得赢的战争都有明确的战略目标——而这场并没有",
+   "display_summary": "美国与以色列重燃了对伊朗的战火。但这场冲突的目的究竟是什么？",
+   "translation_title": "杰里米·鲍文：打得赢的战争都有明确的战略目标——而这场并没有",
+   "translation_summary": "美国与以色列重燃了对伊朗的战火。但这场冲突的目的究竟是什么？",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 2182
+  },
+  {
+   "id": "bbc-zh:https://www.bbc.com/zhongwen/articles/cq5yyknk7227o/trad#0",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "bbc-zh",
+   "source_name": "BBC 中文",
+   "title": "分析：成功的戰爭都有明確戰略目標，但這場伊朗戰爭沒有",
+   "summary": "美國和以色列重啟了對伊朗的戰爭，但這場戰爭的目標究竟是什麼？",
+   "published_at": "2027-01-03T02:55:11+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/ace/ws/800/cpsprodpb/7c5d/live/1125e6d0-069f-11f2-857b-116d6e26972c.jpg.webp"
+   },
+   "display_title": "分析：成功的戰爭都有明確戰略目標，但這場伊朗戰爭沒有",
+   "display_summary": "美國和以色列重啟了對伊朗的戰爭，但這場戰爭的目標究竟是什麼？",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 2988
+  },
+  {
+   "id": "bbc-zh:https://www.bbc.com/zhongwen/articles/ckeqqg85vwq8o/trad#0",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "bbc-zh",
+   "source_name": "BBC 中文",
+   "title": "「炸彈之母」是什麼？這種美國武器的威力有多大？",
+   "summary": "美軍首度對伊朗動用被稱為「炸彈之母」的巨型炸彈。這款威力驚人的非核武器有何特點？為何美軍選擇用它轟炸伊朗法西島？",
+   "published_at": "2027-01-03T02:29:08+08:00",
+   "lang": "zh",
+   "translated": false,
+   "image": {
+    "url": "https://ichef.bbci.co.uk/images/ic/800xn/p0px1jv8.jpg.webp"
+   },
+   "display_title": "「炸彈之母」是什麼？這種美國武器的威力有多大？",
+   "display_summary": "美軍首度對伊朗動用被稱為「炸彈之母」的巨型炸彈。這款威力驚人的非核武器有何特點？為何美軍選擇用它轟炸伊朗法西島？",
+   "translation_title": "",
+   "translation_summary": "",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 1715
   },
   {
    "id": "bbc-zh:https://www.bbc.com/zhongwen/articles/cmr44zdnqpe2o/trad#0",
@@ -267,26 +313,46 @@
    "word_count": 2398
   },
   {
-   "id": "bbc-world:https://www.bbc.co.uk/news/articles/c5399x2vlkvwo#0",
+   "id": "bbc-world:https://www.bbc.co.uk/news/articles/ck9ddqxx042do#0",
    "kind": "news",
    "channel": "current",
    "source_id": "bbc-world",
    "source_name": "BBC World",
-   "title": "杰里米·鲍文：打得赢的战争都有明确的战略目标——而这场并没有",
-   "summary": "美国与以色列重燃了对伊朗的战火。但这场冲突的目的究竟是什么？",
-   "published_at": "2027-01-03T01:56:26+08:00",
+   "title": "关于美以最新打击伊朗行动，我们所了解的信息",
+   "summary": "美国总统唐纳德·特朗普指责德黑兰策划暗杀阴谋，并研发化学和生物武器。",
+   "published_at": "2027-01-03T01:48:09+08:00",
    "lang": "zh",
    "translated": true,
    "image": {
-    "url": "https://ichef.bbci.co.uk/ace/standard/976/cpsprodpb/7c5d/live/1125e6d0-069f-11f2-857b-116d6e26972c.jpg"
+    "url": "https://ichef.bbci.co.uk/ace/standard/976/cpsprodpb/0698/live/19631f60-0655-11f2-83aa-1be806eb3ef7.jpg"
    },
-   "display_title": "杰里米·鲍文：打得赢的战争都有明确的战略目标——而这场并没有",
-   "display_summary": "美国与以色列重燃了对伊朗的战火。但这场冲突的目的究竟是什么？",
-   "translation_title": "杰里米·鲍文：打得赢的战争都有明确的战略目标——而这场并没有",
-   "translation_summary": "美国与以色列重燃了对伊朗的战火。但这场冲突的目的究竟是什么？",
+   "display_title": "关于美以最新打击伊朗行动，我们所了解的信息",
+   "display_summary": "美国总统唐纳德·特朗普指责德黑兰策划暗杀阴谋，并研发化学和生物武器。",
+   "translation_title": "关于美以最新打击伊朗行动，我们所了解的信息",
+   "translation_summary": "美国总统唐纳德·特朗普指责德黑兰策划暗杀阴谋，并研发化学和生物武器。",
    "original_title": "",
    "original_summary": "",
-   "word_count": 2182
+   "word_count": 2666
+  },
+  {
+   "id": "blog-daring-fireball:tag:daringfireball.net,2027:/linked//6.43873",
+   "kind": "post",
+   "channel": null,
+   "source_id": "blog-daring-fireball",
+   "source_name": "Daring Fireball",
+   "title": "新年快乐，耶稣，希望你喜欢这堆烂摊子",
+   "summary": "你绝对猜不到今天早上什么东西回来了。★",
+   "published_at": "2027-01-03T01:19:16+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": null,
+   "display_title": "新年快乐，耶稣，希望你喜欢这堆烂摊子",
+   "display_summary": "你绝对猜不到今天早上什么东西回来了。★",
+   "translation_title": "新年快乐，耶稣，希望你喜欢这堆烂摊子",
+   "translation_summary": "你绝对猜不到今天早上什么东西回来了。★",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 37
   },
   {
    "id": "x-CuiMao:2139403875929280715",
@@ -307,6 +373,28 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 112
+  },
+  {
+   "id": "cna-world:https://www.channelnewsasia.com/world/tesla-sold-record-number-vehicle-2026-6746976",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "cna-world",
+   "source_name": "CNA International",
+   "title": "特斯拉称2026年全球汽车销量创历史新高",
+   "summary": "在经历连续两年的下滑后，特斯拉2026年在全球共交付了186万辆汽车。",
+   "published_at": "2027-01-03T00:46:00+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://dam.mediacorp.sg/image/upload/s--DrlapVsz--/fl_relative,g_south_east,l_mediacorp:cna:watermark:2024-04:reuters_1,w_0.1/f_auto,q_auto/c_fill,g_auto,h_468,w_830/v1/one-cms/core/2026-12-29T170511Z_1_LYNXMPEMBS16N_RTROPTP_3_TESLA-RESULTS.JPG?itok=ixOP6pes"
+   },
+   "display_title": "特斯拉称2026年全球汽车销量创历史新高",
+   "display_summary": "在经历连续两年的下滑后，特斯拉2026年在全球共交付了186万辆汽车。",
+   "translation_title": "特斯拉称2026年全球汽车销量创历史新高",
+   "translation_summary": "在经历连续两年的下滑后，特斯拉2026年在全球共交付了186万辆汽车。",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 585
   },
   {
    "id": "x-vista8:2139402697157816593",
@@ -394,6 +482,26 @@
    "word_count": 37
   },
   {
+   "id": "x-darioamodei:2139400228939702675",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-darioamodei",
+   "source_name": "Dario Amodei",
+   "title": "",
+   "summary": "很高兴看到《AI OVERWATCH法案》、《芯片安全法案》和《MATCH法案》现已正式成为法律。这些法案的通过，归功于起草并推动其落地的两党议员。 这三部法律相辅相成，堵住了向中共出售芯片及半导体设备方面的诸多漏洞。《AI OVERWATCH法案》限制向中共出售我们最先进的AI芯片。《芯片安全法案》要求出口芯片必须配备防护机制以显示其是否被非法转运，从而大大增加了走私的难度。据 Epoch AI…",
+   "published_at": "2027-01-03T00:35:37+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": null,
+   "display_title": "很高兴看到《AI OVERWATCH法案》、《芯片安全法案》和《MATCH法案》现已正式成为法律。这些法案的通过，归功于起草并推动其落地的两党议员。 这三部法律相辅相成，堵住了向中共出售芯片及半导体设备方面的诸多漏洞。《AI OVERWATCH法案》限制向中共出售我们最先进的AI芯片。《芯片安全法案》要求出口芯片必须配备防护机制以显示其是否被非法转运，从而大大增加了走私的难度。据 Epoch AI…",
+   "display_summary": "很高兴看到《AI OVERWATCH法案》、《芯片安全法案》和《MATCH法案》现已正式成为法律。这些法案的通过，归功于起草并推动其落地的两党议员。 这三部法律相辅相成，堵住了向中共出售芯片及半导体设备方面的诸多漏洞。《AI OVERWATCH法案》限制向中共出售我们最先进的AI芯片。《芯片安全法案》要求出口芯片必须配备防护机制以显示其是否被非法转运，从而大大增加了走私的难度。据 Epoch AI…",
+   "translation_title": "",
+   "translation_summary": "很高兴看到《AI OVERWATCH法案》、《芯片安全法案》和《MATCH法案》现已正式成为法律。这些法案的通过，归功于起草并推动其落地的两党议员。 这三部法律相辅相成，堵住了向中共出售芯片及半导体设备方面的诸多漏洞。《AI OVERWATCH法案》限制向中共出售我们最先进的AI芯片。《芯片安全法案》要求出口芯片必须配备防护机制以显示其是否被非法转运，从而大大增加了走私的难度。据 Epoch AI…",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 553
+  },
+  {
    "id": "reorx_share:7380",
    "kind": "post",
    "channel": null,
@@ -416,6 +524,28 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 93
+  },
+  {
+   "id": "macrumors:https://www.macrumors.com/2027/01/02/apple-fashion-show-temporarily-closing/",
+   "kind": "news",
+   "channel": "digital",
+   "source_id": "macrumors",
+   "source_name": "MacRumors",
+   "title": "拉斯维加斯大道上的 Apple Store 零售店将暂停营业",
+   "summary": "苹果今日宣布，其位于拉斯维加斯大道时装秀购物中心（Fashion Show）的零售店将于当地时间 1 月 16 日周六晚 9 点起暂时闭店翻修。在此期间，顾客可前往附近位于著名的恺撒宫……",
+   "published_at": "2027-01-03T00:28:09+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://images.macrumors.com/article-new/2027/01/Apple-Fashion-Show-scaled.jpeg"
+   },
+   "display_title": "拉斯维加斯大道上的 Apple Store 零售店将暂停营业",
+   "display_summary": "苹果今日宣布，其位于拉斯维加斯大道时装秀购物中心（Fashion Show）的零售店将于当地时间 1 月 16 日周六晚 9 点起暂时闭店翻修。在此期间，顾客可前往附近位于著名的恺撒宫……",
+   "translation_title": "拉斯维加斯大道上的 Apple Store 零售店将暂停营业",
+   "translation_summary": "苹果今日宣布，其位于拉斯维加斯大道时装秀购物中心（Fashion Show）的零售店将于当地时间 1 月 16 日周六晚 9 点起暂时闭店翻修。在此期间，顾客可前往附近位于著名的恺撒宫……",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 266
   },
   {
    "id": "x-dotey:2139398171595858126",
@@ -500,6 +630,26 @@
    "word_count": 153
   },
   {
+   "id": "x-thedankoe:2139396277720760772",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-thedankoe",
+   "source_name": "Dan Koe",
+   "title": "",
+   "summary": "你能养成的最好品质，就是对那些与你理想生活无关的事完全不在意。每个人都在为各种琐事发火，心思全被占据，唯独顾不上自己未来的生活品质。",
+   "published_at": "2027-01-03T00:19:55+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": null,
+   "display_title": "你能养成的最好品质，就是对那些与你理想生活无关的事完全不在意。每个人都在为各种琐事发火，心思全被占据，唯独顾不上自己未来的生活品质。",
+   "display_summary": "你能养成的最好品质，就是对那些与你理想生活无关的事完全不在意。每个人都在为各种琐事发火，心思全被占据，唯独顾不上自己未来的生活品质。",
+   "translation_title": "",
+   "translation_summary": "你能养成的最好品质，就是对那些与你理想生活无关的事完全不在意。每个人都在为各种琐事发火，心思全被占据，唯独顾不上自己未来的生活品质。",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 66
+  },
+  {
    "id": "x-CuiMao:2139395974451863614",
    "kind": "post",
    "channel": null,
@@ -540,6 +690,26 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 4877
+  },
+  {
+   "id": "x-emollick:2139392658170937674",
+   "kind": "post",
+   "channel": null,
+   "source_id": "x-emollick",
+   "source_name": "Ethan Mollick",
+   "title": "",
+   "summary": "这是我几年前比较准确的预测之一。",
+   "published_at": "2027-01-03T00:05:32+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": null,
+   "display_title": "这是我几年前比较准确的预测之一。",
+   "display_summary": "这是我几年前比较准确的预测之一。",
+   "translation_title": "",
+   "translation_summary": "这是我几年前比较准确的预测之一。",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 16
   },
   {
    "id": "blog-toodaylab:9f2c6553f03be40d",
@@ -1749,6 +1919,28 @@
    "duration_ms": 32000
   },
   {
+   "id": "npr-world:https://www.npr.org/2027/01/02/nx-s1-6099132/trump-iran-attacks-news-conference",
+   "kind": "news",
+   "channel": "current",
+   "source_id": "npr-world",
+   "source_name": "NPR World",
+   "title": "特朗普称对伊朗的袭击将持续到取得“彻底胜利”",
+   "summary": "国防部长皮特·海格塞斯表示不会进行谈判。政府官员称，重新发起攻击对防范潜在威胁是必要的。",
+   "published_at": "2027-01-02T21:06:16+08:00",
+   "lang": "zh",
+   "translated": true,
+   "image": {
+    "url": "https://npr-production-npr.s3.us-east-1.amazonaws.com/brightspot/82/98/6fb1a32e4362b659b595e5d0cd3d/gettyimages-2311918865.jpg"
+   },
+   "display_title": "特朗普称对伊朗的袭击将持续到取得“彻底胜利”",
+   "display_summary": "国防部长皮特·海格塞斯表示不会进行谈判。政府官员称，重新发起攻击对防范潜在威胁是必要的。",
+   "translation_title": "特朗普称对伊朗的袭击将持续到取得“彻底胜利”",
+   "translation_summary": "国防部长皮特·海格塞斯表示不会进行谈判。政府官员称，重新发起攻击对防范潜在威胁是必要的。",
+   "original_title": "",
+   "original_summary": "",
+   "word_count": 896
+  },
+  {
    "id": "dw-zh:80335258",
    "kind": "news",
    "channel": "current",
@@ -2274,28 +2466,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 163
-  },
-  {
-   "id": "cna-world:https://www.channelnewsasia.com/world/us-iran-strikes-air-travel-chaos-middle-east-6746746",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "cna-world",
-   "source_name": "CNA International",
-   "title": "美伊战火重燃后，中东航空旅行陷入大面积混乱",
-   "summary": "自 2026 年 2 月美伊战争爆发以来，全球航空业一直在艰难应对疫情以来最严峻的危机，而这场新冲突对该行业而言无疑是雪上加霜。",
-   "published_at": "2027-01-02T19:41:00+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://dam.mediacorp.sg/image/upload/s--au9bEl6O--/fl_relative,g_south_east,l_mediacorp:cna:watermark:2024-04:reuters_1,w_0.1/f_auto,q_auto/c_fill,g_auto,h_468,w_830/v1/mediacorp/cna/image/2027/01/02/2027-01-02t091733z_866420575_rc27kpawwhng_rtrmadp_3_iran-crisis-israel.JPG?itok=_EqU1Qas"
-   },
-   "display_title": "美伊战火重燃后，中东航空旅行陷入大面积混乱",
-   "display_summary": "自 2026 年 2 月美伊战争爆发以来，全球航空业一直在艰难应对疫情以来最严峻的危机，而这场新冲突对该行业而言无疑是雪上加霜。",
-   "translation_title": "美伊战火重燃后，中东航空旅行陷入大面积混乱",
-   "translation_summary": "自 2026 年 2 月美伊战争爆发以来，全球航空业一直在艰难应对疫情以来最严峻的危机，而这场新冲突对该行业而言无疑是雪上加霜。",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 1101
   },
   {
    "id": "x-paulg:2139323027632673090",
@@ -9178,28 +9348,6 @@
    "word_count": 195
   },
   {
-   "id": "cna-world:https://www.channelnewsasia.com/world/iran-us-cuba-attack-weapons-6745821",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "cna-world",
-   "source_name": "CNA International",
-   "title": "美方提出指控后，伊朗否认向古巴运送武器",
-   "summary": "伊朗外交部发言人埃斯梅尔·巴加埃表示：“他们声称古巴收到了来自伊朗的无人机以及所谓的进攻性武器。这纯属谎言。”",
-   "published_at": "2027-01-01T20:15:00+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://dam.mediacorp.sg/image/upload/s--klCmnxfZ--/c_crop,h_1125,w_1999,x_1,y_104/fl_relative,g_south_east,l_mediacorp:cna:watermark:2024-04:reuters_1,w_0.1/f_auto,q_auto/c_fill,g_auto,h_468,w_830/v1/mediacorp/cna/image/2027/01/01/2026-12-31t152241z_1977011729_rc23jpaxxup9_rtrmadp_3_cuba-crisis.JPG?itok=WhnaeglM"
-   },
-   "display_title": "美方提出指控后，伊朗否认向古巴运送武器",
-   "display_summary": "伊朗外交部发言人埃斯梅尔·巴加埃表示：“他们声称古巴收到了来自伊朗的无人机以及所谓的进攻性武器。这纯属谎言。”",
-   "translation_title": "美方提出指控后，伊朗否认向古巴运送武器",
-   "translation_summary": "伊朗外交部发言人埃斯梅尔·巴加埃表示：“他们声称古巴收到了来自伊朗的无人机以及所谓的进攻性武器。这纯属谎言。”",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 816
-  },
-  {
    "id": "x-Gorden_Sun:2138970785918423372",
    "kind": "post",
    "channel": null,
@@ -9711,28 +9859,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 27
-  },
-  {
-   "id": "bbc-zh:https://www.bbc.com/zhongwen/articles/crz99yw1n3weo/trad#1",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "bbc-zh",
-   "source_name": "BBC 中文",
-   "title": "英國18歲或以下終身禁煙令元旦日實施",
-   "summary": "從2027年元旦日起，英國任何年滿18歲的人士，今後都無法合法購買香煙或煙草，政府旨在以此培育無煙一代。",
-   "published_at": "2027-01-01T17:25:56+08:00",
-   "lang": "zh",
-   "translated": false,
-   "image": {
-    "url": "https://ichef.bbci.co.uk/ace/ws/800/cpsprodpb/e723/live/6b5bc150-03c6-11f2-857b-116d6e26972c.jpg.webp"
-   },
-   "display_title": "英國18歲或以下終身禁煙令元旦日實施",
-   "display_summary": "從2027年元旦日起，英國任何年滿18歲的人士，今後都無法合法購買香煙或煙草，政府旨在以此培育無煙一代。",
-   "translation_title": "",
-   "translation_summary": "",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 2249
   },
   {
    "id": "yxzbp:10410",
@@ -17658,28 +17784,6 @@
    "original_title": "",
    "original_summary": "",
    "word_count": 17
-  },
-  {
-   "id": "dw-world:80062393",
-   "kind": "news",
-   "channel": "current",
-   "source_id": "dw-world",
-   "source_name": "DW World",
-   "title": "尽管存在性别偏见，阿联酋女性创业者在 2026 年仍创下新纪录",
-   "summary": "尽管数月来地区局势紧张，更广泛的伊朗战争也带来了经济冲击，海湾地区的女性创业者依然取得了瞩目成绩。是什么推动了她们在中东各地的成功？",
-   "published_at": "2026-12-31T00:04:00+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://static.dw.com/image/80058605_605.jpg"
-   },
-   "display_title": "尽管存在性别偏见，阿联酋女性创业者在 2026 年仍创下新纪录",
-   "display_summary": "尽管数月来地区局势紧张，更广泛的伊朗战争也带来了经济冲击，海湾地区的女性创业者依然取得了瞩目成绩。是什么推动了她们在中东各地的成功？",
-   "translation_title": "尽管存在性别偏见，阿联酋女性创业者在 2026 年仍创下新纪录",
-   "translation_summary": "尽管数月来地区局势紧张，更广泛的伊朗战争也带来了经济冲击，海湾地区的女性创业者依然取得了瞩目成绩。是什么推动了她们在中东各地的成功？",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 2278
   },
   {
    "id": "github-blog:https://github.blog/coding-agents-automation-and-git-under-the-hood-top-blog-posts-of-2026",
@@ -52231,31 +52335,6 @@
    "original_summary": "",
    "word_count": 0,
    "duration_ms": 195000
-  },
-  {
-   "id": "youtube-UCO2x-p9gg9TLKneXlibGR7w:Aea2DUX4fsQ",
-   "kind": "post",
-   "channel": null,
-   "source_id": "youtube-UCO2x-p9gg9TLKneXlibGR7w",
-   "source_name": "Snazzy Labs",
-   "title": "开源正在击败付费Mac应用",
-   "summary": "并非所有开源、免费的 Mac 应用都好……但这些确实很棒！今天就试用 Make 的 Maia，首月免费！https://www.make.com/en/maia?&promo=snazzylabs&utm_source=youtube&utm_medium=i…",
-   "published_at": "2026-10-02T08:21:54+08:00",
-   "lang": "zh",
-   "translated": true,
-   "image": {
-    "url": "https://i.ytimg.com/vi/Aea2DUX4fsQ/hqdefault.jpg",
-    "width": 480,
-    "height": 360
-   },
-   "display_title": "开源正在击败付费Mac应用",
-   "display_summary": "并非所有开源、免费的 Mac 应用都好……但这些确实很棒！今天就试用 Make 的 Maia，首月免费！https://www.make.com/en/maia?&promo=snazzylabs&utm_source=youtube&utm_medium=i…",
-   "translation_title": "开源正在击败付费Mac应用",
-   "translation_summary": "并非所有开源、免费的 Mac 应用都好……但这些确实很棒！今天就试用 Make 的 Maia，首月免费！https://www.make.com/en/maia?&promo=snazzylabs&utm_source=youtube&utm_medium=i…",
-   "original_title": "",
-   "original_summary": "",
-   "word_count": 0,
-   "duration_ms": 1950000
   },
   {
    "id": "blog-emollick:https://www.oneusefulthing.org/p/the-dot-and-the-swarm",
