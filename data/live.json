@@ -8,6 +8,22 @@
           "day": "2027-01-02",
           "hot": false,
           "hour": "2027-01-02 20:00",
+          "id": "3dc9407b9c1aff90c04e",
+          "image": "",
+          "link": "https://t.me/CE_Observe/45130",
+          "source": "CE_Observe",
+          "source_name": "每日消费电子观察",
+          "summary": "你不干有得是人干",
+          "text": "你不干有得是人干",
+          "time": "2027-01-02T20:38:00+08:00",
+          "title": "微软高管谈 AI 转型：不喜欢新工作方式的员工可以另谋出路，没人能保证十年后还有多少工作岗位",
+          "type": "telegram"
+        },
+        {
+          "category": "科技",
+          "day": "2027-01-02",
+          "hot": false,
+          "hour": "2027-01-02 20:00",
           "id": "95ccba264cfe3eab944d",
           "image": "",
           "link": "https://t.me/xhqcankao/34083",
@@ -44110,7 +44126,7 @@
         {
           "category": "科技",
           "day": "2026-12-03",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-03 21:00",
           "id": "4c661b74810cdd7c48d1",
           "image": "",
@@ -124697,6 +124713,22 @@
       "day": "2027-01-02",
       "hot": false,
       "hour": "2027-01-02 20:00",
+      "id": "3dc9407b9c1aff90c04e",
+      "image": "",
+      "link": "https://t.me/CE_Observe/45130",
+      "source": "CE_Observe",
+      "source_name": "每日消费电子观察",
+      "summary": "你不干有得是人干",
+      "text": "你不干有得是人干",
+      "time": "2027-01-02T20:38:00+08:00",
+      "title": "微软高管谈 AI 转型：不喜欢新工作方式的员工可以另谋出路，没人能保证十年后还有多少工作岗位",
+      "type": "telegram"
+    },
+    {
+      "category": "科技",
+      "day": "2027-01-02",
+      "hot": false,
+      "hour": "2027-01-02 20:00",
       "id": "95ccba264cfe3eab944d",
       "image": "",
       "link": "https://t.me/xhqcankao/34083",
@@ -166039,7 +166071,7 @@
     {
       "category": "科技",
       "day": "2026-12-03",
-      "hot": true,
+      "hot": false,
       "hour": "2026-12-03 21:00",
       "id": "4c661b74810cdd7c48d1",
       "image": "",
@@ -240934,5 +240966,5 @@
     }
   ],
   "sample": false,
-  "updated": "2027-01-02T20:05:47.248169+08:00"
+  "updated": "2027-01-02T21:06:10.453565+08:00"
 }
