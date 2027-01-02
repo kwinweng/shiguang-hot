@@ -59751,8 +59751,24 @@
     },
     {
       "id": "zaihuapd",
-      "last_update": "2027-01-02T18:00:00+08:00",
+      "last_update": "2027-01-02T18:47:32+08:00",
       "messages": [
+        {
+          "category": "科技",
+          "day": "2027-01-02",
+          "hot": false,
+          "hour": "2027-01-02 18:00",
+          "id": "cec37601eb0cada0c84e",
+          "image": "media/zaihuapd/46157_1.jpg",
+          "link": "https://t.me/zaihuapd/46157",
+          "source": "zaihuapd",
+          "source_name": "在花科技圈",
+          "summary": "报告称 ChatGPT 桌面版关闭隐私开关仍上传代码，单次最多 1 MiB Mooth 12 月 31 日的报告称，ChatGPT 桌面版在关闭训练和遥测开关后，仍会把本地仓库的代码改动以明文上传，单次最多 1 MiB；在 macOS 版 26.1218.102019 上只发一句“hi”也会触发。 该报告基于反编译和虚拟机抓包：事件名 codex_turn_diff_event，上传未提交改动和未被 .gitignore 排除的文件，不做敏感信息过滤。作者建议敏感仓库改用命令行版。 Mooth 🌸…",
+          "text": "报告称 ChatGPT 桌面版关闭隐私开关仍上传代码，单次最多 1 MiB Mooth 12 月 31 日的报告称，ChatGPT 桌面版在关闭训练和遥测开关后，仍会把本地仓库的代码改动以明文上传，单次最多 1 MiB；在 macOS 版 26.1218.102019 上只发一句“hi”也会触发。 该报告基于反编译和虚拟机抓包：事件名 codex_turn_diff_event，上传未提交改动和未被 .gitignore 排除的文件，不做敏感信息过滤。作者建议敏感仓库改用命令行版。 Mooth 🌸…",
+          "time": "2027-01-02T18:47:32+08:00",
+          "title": "报告称 ChatGPT 桌面版关闭隐私开关仍上传代码，单次最多 1 MiB Mooth 12 月 31 日的报告称，ChatGPT 桌面版在关闭训练和遥测开关后，仍会把本地…",
+          "type": "telegram"
+        },
         {
           "category": "科技",
           "day": "2027-01-02",
@@ -69116,7 +69132,7 @@
         {
           "category": "科技",
           "day": "2026-12-03",
-          "hot": false,
+          "hot": true,
           "hour": "2026-12-03 21:00",
           "id": "634f012e290d3ce87305",
           "image": "",
@@ -87563,10 +87579,10 @@
         }
       ],
       "name": "在花科技圈",
-      "seven_day_count": 121,
+      "seven_day_count": 122,
       "stale_hours": 24.0,
       "status": "ok",
-      "today_count": 9,
+      "today_count": 10,
       "type": "telegram",
       "url": "https://t.me/zaihuapd"
     },
@@ -104691,7 +104707,7 @@
         {
           "category": "科技",
           "day": "2026-12-03",
-          "hot": true,
+          "hot": false,
           "hour": "2026-12-03 18:00",
           "id": "c8cd2a38a1a28c94c34d",
           "image": "",
