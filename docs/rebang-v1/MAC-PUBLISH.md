@@ -73,6 +73,7 @@ MAIN, PAGES = 'refs/heads/main', 'refs/heads/gh-pages'
 owner = pwd.getpwnam('kwin').pw_uid
 
 def window():
+    # 注意：换版与回退除满足 :15-:35 三锁窗口外，还须同时遵守 :00-:25 冻结窗限制（有效安全重叠窗口为 :25-:35），不可仅凭拿到锁在 :15-:25 换版
     require(15 <= time.localtime().tm_min <= 35, 'outside the :15-:35 window')
 
 @contextlib.contextmanager
