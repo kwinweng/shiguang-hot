@@ -8,9 +8,12 @@ Type=simple
 User=sg-hot
 # Primary group MUST be www-data (nginx worker group) so /run/shiguang-hot is
 # sg-hot:www-data 0750 and api.sock is sg-hot:www-data 0660.
-# /srv/shiguang/hot (root:sg-hot 0750), db/ (sg-hot:sg-hot 0700), and
-# auth/ (sg-hot:sg-hot 0700) remain completely inaccessible to www-data.
+# SupplementaryGroups=sg-hot is REQUIRED so sg-hot retains traverse/read access
+# to /srv/shiguang/hot (root:sg-hot 0750) and releases/ (root:sg-hot 0750) after
+# Group=www-data overrides its primary GID.
+# db/ (sg-hot:sg-hot 0700) and auth/ (sg-hot:sg-hot 0700) remain unreachable to www-data.
 Group=www-data
+SupplementaryGroups=sg-hot
 WorkingDirectory=/srv/shiguang/hot/current
 # Fixed entry script with -I -B so Python never depends on cwd/PYTHONPATH or writes .pyc into immutable releases.
 ExecStart=/usr/bin/python3 -I -B /srv/shiguang/hot/current/tools/fav_server_entry.py serve \

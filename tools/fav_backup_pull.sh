@@ -112,7 +112,10 @@ validate_token() {
   local val="$2"
   local pattern="$3"
   [[ -n "${val}" ]] || die "${label} must not be empty"
-  if ! printf '%s\n' "${val}" | grep -Eq "${pattern}"; then
+  if [[ "${val}" == *$'\n'* || "${val}" == *$'\r'* ]]; then
+    die "${label} must not contain newlines"
+  fi
+  if [[ ! "${val}" =~ ${pattern} ]]; then
     die "${label} contains invalid characters: ${val}"
   fi
 }
@@ -299,7 +302,15 @@ PY
         rsync_rc=255
       else
         tmp_root="$(resolve_internal_tmp_root)"
-        TMP_IAP_DIR="$(mktemp -d "${tmp_root}/.fav-iap.XXXXXX")"
+        set +e
+        TMP_IAP_DIR="$(mktemp -d "${tmp_root}/.fav-iap.XXXXXX" 2>/dev/null)"
+        mk_rc=$?
+        set -e
+        if [[ "${mk_rc}" -ne 0 || -z "${TMP_IAP_DIR}" || ! -d "${TMP_IAP_DIR}" ]]; then
+          printf '%s fav-backup-pull WARN: failed to create ephemeral IAP temp dir under %s (running check to record failure)\n' "$(stamp)" "${tmp_root}" >&2
+          TMP_IAP_DIR=""
+          rsync_rc=255
+        else
         chmod 0700 "${TMP_IAP_DIR}"
         mkdir -p -m 0700 "${TMP_IAP_DIR}/gcloud-config" "${TMP_IAP_DIR}/home"
         proxy_wrapper="${TMP_IAP_DIR}/iap-proxy.sh"
@@ -358,6 +369,7 @@ p.write_text('\n'.join(lines), encoding='utf-8')
 os.chmod(p, 0o700)
 PY
         ssh_cmd="${SSH_BIN} -F none -i ${KEY} -o IdentitiesOnly=yes -o IdentityAgent=none -o BatchMode=yes -o StrictHostKeyChecking=yes -o HostKeyAlias=${HOST_KEY_ALIAS} -o UserKnownHostsFile=${KNOWN_HOSTS} -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 -o ProxyCommand=${proxy_wrapper}"
+        fi
       fi
     else
       ssh_cmd="${SSH_BIN} -F none -i ${KEY} -o IdentitiesOnly=yes -o IdentityAgent=none -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=${KNOWN_HOSTS} -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=4"

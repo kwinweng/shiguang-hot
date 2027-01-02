@@ -86,6 +86,7 @@ class TestUsw1TemplatesAudit(unittest.TestCase):
         for req in (
             'User=sg-hot',
             'Group=www-data',
+            'SupplementaryGroups=sg-hot',
             'WorkingDirectory=/srv/shiguang/hot/current',
             'RuntimeDirectory=shiguang-hot',
             'RuntimeDirectoryMode=0750',
@@ -268,11 +269,13 @@ class TestUsw1SetupAndDeployScripts(unittest.TestCase):
             self.assertNotEqual(p_same_no_ext.returncode, 0)
             self.assertIn('external --backups-dir', p_same_no_ext.stderr)
 
-            # Negative 2: --backups-dir shell metachars/spaces -> REFUSED
+            # Negative 2: --backups-dir shell metachars/spaces/newlines -> REFUSED
             for bad_bak in (
                 '/tmp/bad space/hot',
                 '/tmp/bad;rm/hot',
                 '/tmp/bad"quote/hot',
+                '/tmp/x/hot\n" ssh-ed25519 ATTACKERKEY evil',
+                '/tmp/x/hot\n',
                 str(slot_root / 'db'),
                 str(slot_root / 'auth'),
                 str(slot_root / 'releases'),
@@ -291,6 +294,68 @@ class TestUsw1SetupAndDeployScripts(unittest.TestCase):
                     capture_output=True, text=True, check=False,
                 )
                 self.assertNotEqual(p_bad.returncode, 0, f'expected refusal for --backups-dir={bad_bak!r}')
+
+            # Negative 2b: newline injection in --app-user and --sync-user -> REFUSED
+            for bad_flag, bad_val in (
+                ('--app-user', 'sg-hot\nevil'),
+                ('--sync-user', 'sg-hot-sync\nevil'),
+            ):
+                p_nl_u = subprocess.run(
+                    [
+                        'bash', str(DEPLOY_DIR / 'fav-do-setup.sh'),
+                        '--check-only',
+                        '--opt-dir', str(tmp / 'opt2'),
+                        '--srv-dir', str(tmp / 'srv2'),
+                        bad_flag, bad_val,
+                        '--skip-systemd',
+                        '--python', sys.executable,
+                    ],
+                    capture_output=True, text=True, check=False,
+                )
+                self.assertNotEqual(p_nl_u.returncode, 0, f'expected refusal for {bad_flag}={bad_val!r}')
+
+            # Negative 2c: --backups-dir under srv-dir/releases even when opt-dir != srv-dir -> REFUSED
+            p_srv_rel = subprocess.run(
+                [
+                    'bash', str(DEPLOY_DIR / 'fav-do-setup.sh'),
+                    '--check-only',
+                    '--opt-dir', str(tmp / 'opt-sep'),
+                    '--srv-dir', str(tmp / 'srv-sep'),
+                    '--backups-dir', str(tmp / 'srv-sep' / 'releases'),
+                    '--skip-systemd',
+                    '--python', sys.executable,
+                ],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertNotEqual(p_srv_rel.returncode, 0)
+
+            # Negative 2d: B1 guard — external backups root:sg-hot 0750 + Group=www-data without SupplementaryGroups=sg-hot -> REFUSED
+            bad_units_dir = tmp / 'bad-units-no-supp'
+            shutil.copytree(USW1_DIR, bad_units_dir)
+            fav_u = bad_units_dir / 'shiguang-fav.service'
+            fav_u.write_text(
+                '\n'.join(ln for ln in fav_u.read_text(encoding='utf-8').splitlines() if not ln.startswith('SupplementaryGroups=')) + '\n',
+                encoding='utf-8',
+            )
+            no_supp_cmd = [str(bad_units_dir) if tok == str(USW1_DIR) else tok for tok in base_cmd]
+            p_no_supp = subprocess.run(no_supp_cmd, capture_output=True, text=True, check=False)
+            self.assertNotEqual(p_no_supp.returncode, 0)
+            self.assertIn('SupplementaryGroups=sg-hot', p_no_supp.stderr)
+
+            # Negative 2e: --install-news-sync without --sync-user on non-root news-sync.service -> REFUSED
+            no_sync_cmd: list[str] = []
+            skip_next = False
+            for tok in base_cmd:
+                if skip_next:
+                    skip_next = False
+                    continue
+                if tok in ('--sync-user', '--public-parent'):
+                    skip_next = True
+                    continue
+                no_sync_cmd.append(tok)
+            p_no_sync = subprocess.run(no_sync_cmd, capture_output=True, text=True, check=False)
+            self.assertNotEqual(p_no_sync.returncode, 0)
+            self.assertIn('--sync-user', p_no_sync.stderr)
 
             # Negative 3: --systemd-src-dir deploy/usw1 WITHOUT --tmpfiles-conf -> REFUSED
             no_tf_cmd = [tok for tok in base_cmd if tok not in ('--tmpfiles-conf', str(USW1_DIR / 'tmpfiles-shiguang-hot.conf'))]
@@ -738,6 +803,24 @@ raise SystemExit(res.returncode)
         )
         self.assertNotEqual(p_def.returncode, 0)
         self.assertIn('refuses default DO stage/state', p_def.stderr)
+
+        # 2b. Newline injection in IAP token -> REFUSED
+        p_nl_iap = subprocess.run(
+            [
+                'bash', str(TOOLS_DIR / 'fav_backup_pull.sh'),
+                '--stage', str(self.tmp / 'stage-nl'),
+                '--state-file', str(self.tmp / 'state-nl.json'),
+                '--iap-instance', 'shiguang-prod-usw1\nevil',
+                '--iap-zone', 'us-west1-b',
+                '--iap-project', 'shiguang-notes-test',
+                '--host-key-alias', 'shiguang-prod-usw1',
+                '--iap-credentials-file', str(self.creds),
+                '--python', sys.executable,
+            ],
+            env=base_env, capture_output=True, text=True, check=False,
+        )
+        self.assertNotEqual(p_nl_iap.returncode, 0)
+        self.assertIn('newlines', p_nl_iap.stderr)
 
         # 3. Runtime failures MUST NOT die before fav_backup_check.py; stale healthy=true MUST turn false
         loose_creds = self.tmp / 'loose-creds.json'

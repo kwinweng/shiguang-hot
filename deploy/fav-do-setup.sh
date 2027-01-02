@@ -82,7 +82,10 @@ validate_unix_user() {
   local label="$1"
   local user="$2"
   [[ -n "${user}" ]] || die "${label}: username must not be empty"
-  if ! printf '%s\n' "${user}" | grep -Eq '^[a-z_][a-z0-9_-]{0,31}$'; then
+  if [[ "${user}" == *$'\n'* || "${user}" == *$'\r'* ]]; then
+    die "${label}: username must not contain newlines"
+  fi
+  if [[ ! "${user}" =~ ^[a-z_][a-z0-9_-]{0,31}$ ]]; then
     die "${label}: invalid POSIX system username: ${user}"
   fi
   if [[ "${user}" == "root" || "${user}" == "sgfav-ro" ]]; then
@@ -94,8 +97,11 @@ validate_safe_abs_path() {
   local label="$1"
   local raw="$2"
   [[ -n "${raw}" ]] || die "${label}: path must not be empty"
+  if [[ "${raw}" == *$'\n'* || "${raw}" == *$'\r'* ]]; then
+    die "${label}: path must not contain newlines"
+  fi
   [[ "${raw}" == /* ]] || die "${label}: must be an absolute path: ${raw}"
-  if ! printf '%s\n' "${raw}" | grep -Eq '^[A-Za-z0-9_./-]+$'; then
+  if [[ ! "${raw}" =~ ^[A-Za-z0-9_./-]+$ ]]; then
     die "${label}: path contains forbidden characters (spaces/quotes/shell metachars disallowed): ${raw}"
   fi
   case "/${raw}/" in
@@ -123,17 +129,8 @@ reject_var_www_path() {
   esac
 }
 
-effective_backups_dir() {
-  if [[ -n "${BACKUPS_DIR}" ]]; then
-    printf '%s' "${BACKUPS_DIR}"
-  else
-    printf '%s/backups' "${SRV_DIR}"
-  fi
-}
-
 is_external_backups_dir() {
-  local eff
-  eff="$(effective_backups_dir)"
+  local eff="${BACKUPS_DIR:-${SRV_DIR}/backups}"
   "${PYTHON_BIN}" -I -c '
 import os, sys
 srv = os.path.realpath(sys.argv[1]).rstrip("/")
@@ -151,8 +148,7 @@ raise SystemExit(0 if os.path.realpath(sys.argv[1]).rstrip("/") == os.path.realp
 }
 
 validate_layout_paths() {
-  local eff_bak
-  eff_bak="$(effective_backups_dir)"
+  local eff_bak="${BACKUPS_DIR:-${SRV_DIR}/backups}"
 
   validate_unix_user "app-user" "${APP_USER}"
   if [[ -n "${SYNC_USER}" ]]; then
@@ -177,6 +173,7 @@ if bak_d in ('/', opt_d, srv_d, etc_d, ro_d):
 forbidden_prefixes = [
     srv_d + '/db',
     srv_d + '/auth',
+    srv_d + '/releases',
     opt_d + '/releases',
     etc_d,
     ro_d,
@@ -252,6 +249,20 @@ validate_systemd_units_and_users() {
   [[ "${fav_user}" == "${APP_USER}" ]] || die "app-user (${APP_USER}) does not match User=${fav_user:-<empty>} in ${fav_unit}"
   [[ "${bk_user}" == "${APP_USER}" ]] || die "app-user (${APP_USER}) does not match User=${bk_user:-<empty>} in ${bk_unit}"
 
+  # When SRV_DIR is root:<APP_USER> 0750 (external backups dir / unified slot root) and
+  # shiguang-fav.service overrides Group= (e.g. www-data != APP_USER), the unit MUST
+  # declare SupplementaryGroups containing APP_USER or the service cannot traverse SRV_DIR.
+  if is_external_backups_dir; then
+    local fav_group fav_supp
+    fav_group="$(sed -n 's/^Group=//p' "${fav_unit}" | head -n 1)"
+    fav_supp="$(sed -n 's/^SupplementaryGroups=//p' "${fav_unit}" | tr '\n' ' ')"
+    if [[ -n "${fav_group}" && "${fav_group}" != "${APP_USER}" ]]; then
+      if [[ " ${fav_supp} " != *" ${APP_USER} "* ]]; then
+        die "${fav_unit} sets Group=${fav_group} with root:${APP_USER} 0750 vault root; must declare SupplementaryGroups=${APP_USER}"
+      fi
+    fi
+  fi
+
   local install_sync=0
   if [[ "${INSTALL_NEWS_SYNC}" == "1" || -n "${SYNC_USER}" ]]; then
     install_sync=1
@@ -261,10 +272,12 @@ validate_systemd_units_and_users() {
     local ns_timer="${SYSTEMD_SRC_DIR}/news-sync.timer"
     [[ -f "${ns_unit}" ]] || die "missing unit file: ${ns_unit}"
     [[ -f "${ns_timer}" ]] || die "missing unit file: ${ns_timer}"
+    local ns_user
+    ns_user="$(sed -n 's/^User=//p' "${ns_unit}" | head -n 1)"
     if [[ -n "${SYNC_USER}" ]]; then
-      local ns_user
-      ns_user="$(sed -n 's/^User=//p' "${ns_unit}" | head -n 1)"
       [[ "${ns_user}" == "${SYNC_USER}" ]] || die "sync-user (${SYNC_USER}) does not match User=${ns_user:-<empty>} in ${ns_unit}"
+    elif [[ -n "${ns_user}" && "${ns_user}" != "root" ]]; then
+      die "--install-news-sync with non-root User=${ns_user} in ${ns_unit} requires --sync-user ${ns_user}"
     fi
   fi
 
@@ -490,8 +503,7 @@ PY
 
 write_ro_authorized_keys() {
   local key="$1"
-  local eff_bak
-  eff_bak="$(effective_backups_dir)"
+  local eff_bak="${BACKUPS_DIR:-${SRV_DIR}/backups}"
   local forced_cmd="${RRSYNC_BIN} -ro ${eff_bak}"
   local tmp
   tmp="$(mktemp "${RO_HOME}/.ssh/.authorized_keys.XXXXXX")"
@@ -547,8 +559,8 @@ cmd_install() {
 
   run_precheck "${reader_key_file}" "${age_pub_file}" "${check_only}" "${skip_systemd}"
 
-  local eff_bak ext_bak=0 unified_root=0
-  eff_bak="$(effective_backups_dir)"
+  local eff_bak="${BACKUPS_DIR:-${SRV_DIR}/backups}"
+  local ext_bak=0 unified_root=0
   if is_external_backups_dir; then
     ext_bak=1
   fi
@@ -664,8 +676,7 @@ cmd_rollback() {
   validate_unix_user "app-user" "${APP_USER}"
   reject_var_www_path "ro-home" "${RO_HOME}"
   reject_var_www_path "srv-dir" "${SRV_DIR}"
-  local eff_bak
-  eff_bak="$(effective_backups_dir)"
+  local eff_bak="${BACKUPS_DIR:-${SRV_DIR}/backups}"
   reject_var_www_path "backups-dir" "${eff_bak}"
 
   if [[ "${dry_run}" == "1" ]]; then
