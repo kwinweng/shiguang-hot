@@ -232,25 +232,51 @@
 
   /* ---------- 功能模块注册（features 先到会进 _queue） ---------- */
   let booted = false;
+  let pendingBriefDate = null;
   const registry = {};
   const mounted = {};
   const pre = window.Rebang || {};
   const Rebang = window.Rebang = Object.assign(pre, {
     register(name, mount) {
       registry[name] = mount;
-      if (booted && (name === 'search' || name === 'brief' || name === 'learn')) mountFeature(name);
-      if (booted && currentView() === name) mountFeature(name);
-      if (booted && name === 'learn') syncLearnEntries();
+      if (!booted) return;
+      if (name === 'search') {
+        mountFeature('search');
+      } else if (name === 'brief') {
+        const h = mountFeature('brief');
+        if (currentView() === 'brief' && h && typeof h.open === 'function') {
+          const d = pendingBriefDate;
+          pendingBriefDate = null;
+          h.open(d);
+        }
+      } else if (name === 'learn') {
+        const h = mountFeature('learn');
+        syncLearnEntries();
+        if (currentView() === 'learn' && h && typeof h.open === 'function') h.open();
+      } else if (name === 'favorites') {
+        ensureVaultSubscribed();
+        syncCardFavs();
+        if (articleOpen) syncArtFav();
+        syncWorkbenchUnread();
+        if (currentView() === 'favorites') {
+          const h = mountFeature('favorites');
+          if (h && typeof h.onViewShown === 'function') h.onViewShown();
+        }
+      } else if (currentView() === name) {
+        mountFeature(name);
+      }
     },
   });
   (pre._queue || []).splice(0).forEach(([n, m]) => Rebang.register(n, m));
 
   /* ---------- 状态 ---------- */
   let meta = null;
-  let hot = null, hotRequest = null;
+  let hot = null, hotRequest = null, hotAttemptedEpoch = -1;
   let hotActive = null;
   let hotDay = null;              // null = 现在（data/hotsearch.json），否则 YYYY-MM-DD
   let hotIndex = null;
+  let hotIndexReq = null;
+  let hotIndexSeq = 0;
   const hotDays = {};
   let bloggers = null;
   let plat = 'all';
@@ -2102,22 +2128,24 @@
   }
 
   /* ---------- 数据 ---------- */
-  async function readPublicationJSON(path, epoch, fresh, timeoutMs) {
+  const BOOT_TIMEOUT = 8000;   // 冷启动 meta / 当前首屏频道 / 刷新元数据的短限时，避免外网弱网永久白屏
+  const BG_TIMEOUT = 25000;    // 不阻塞首屏的后台频道与热搜的慢网容忍限时，允许实测 10~15s 慢响应，彻底卡死仍可重试
+  async function readPublicationJSON(path, epoch, fresh, timeoutMs, trackFind = false) {
     const publication = meta?.publication_id;
-    const read = bypass => getJSON(path, bypass, timeoutMs, !!timeoutMs);
+    const read = bypass => getJSON(path, bypass, timeoutMs, trackFind);
     let data = await read(fresh);
     if (!fresh && publication && epoch === dataEpoch && data?.publication_id !== publication) data = await read(true);
     if (epoch !== dataEpoch || !publication || data?.publication_id !== publication) throw new StaleBuild('发布数据版本不一致');
     return data;
   }
-  async function loadPage(slug, group = '', {fresh = false} = {}) {
+  async function loadPage(slug, group = '', {fresh = false, timeoutMs} = {}) {
     const st = activeStreamOf(slug, group);
     if (!st || st.loading || (st.page >= st.pages && st.page > 0)) return false;
     const epoch = dataEpoch;
     st.loading = true; st.error = null; st.stale = false;
     try {
       const path = L.channelPagePath ? L.channelPagePath(slug, st.page + 1, group) : `channel/${slug}/page-${st.page + 1}.json`;
-      const page = await readPublicationJSON(path, epoch, fresh || epoch > 0);
+      const page = await readPublicationJSON(path, epoch, fresh || epoch > 0, timeoutMs, false);
       if (epoch !== dataEpoch) return false;
       const seen = st.seen || (st.seen = new Set(st.list.map(x => x.id)));
       for (const it of remember(page.items)) {
@@ -2148,7 +2176,7 @@
     if (!manual) chRecoveryEpoch = expectedEpoch;
     const req = (async () => {
       let fresh;
-      try { fresh = await getJSON('meta.json', true); } catch (e) { return false; }
+      try { fresh = await getJSON('meta.json', true, BOOT_TIMEOUT, false); } catch (e) { return false; }
       if (expectedEpoch !== dataEpoch) return false;
       const changed = fresh.publication_id !== meta.publication_id
         || fresh.built_at !== meta.built_at
@@ -2165,16 +2193,82 @@
       if (chRecoveryPromise === req) chRecoveryPromise = null;
     }
   }
-  function loadCurrentHot(epoch, fresh, repaint = false) {
-    const request = readPublicationJSON('hotsearch.json', epoch, fresh).catch(() => null).then(data => {
-      if (epoch !== dataEpoch || hotRequest !== request) return;
-      hotRequest = null;
-      hot = data;
-      if (repaint && hot && currentView() === 'hot' && !hotDay) renderHotBody();
-    });
+  function loadCurrentHot(epoch, fresh, repaint = true, {recoverStale = false} = {}) {
+    hotAttemptedEpoch = epoch;
+    let stale = false;
+    const request = readPublicationJSON('hotsearch.json', epoch, fresh, BG_TIMEOUT, false)
+      .catch(err => {
+        if (err instanceof StaleBuild) stale = true;
+        return null;
+      })
+      .then(async data => {
+        if (epoch !== dataEpoch || hotRequest !== request) return;
+        hotRequest = null;
+        hot = data;
+        if (!data && stale && recoverStale && currentView() === 'hot' && !hotDay) {
+          const recovered = await recoverChannelBuild(epoch, {manual: true});
+          if (recovered || epoch !== dataEpoch) return;
+        }
+        if (repaint && currentView() === 'hot' && !hotDay) renderHotBody();
+      });
     return (hotRequest = request);
   }
-  async function loadAll(snapshot, fresh) {
+  function repaintChannelSectionPreserveScroll(slug) {
+    const root = $('#channelRoot');
+    const host = hostOf(slug);
+    if (!root || !host) { syncWorkbenchUnread(); return; }
+    const curSlug = channels()[curCh]?.slug || '';
+    const anchorSec = curSlug && curSlug !== slug ? hostOf(curSlug) : null;
+    const preserveAnchor = Boolean(
+      !host.hidden && anchorSec && !anchorSec.hidden
+      && (host.compareDocumentPosition(anchorSec) & Node.DOCUMENT_POSITION_FOLLOWING)
+    );
+    const beforeTop = preserveAnchor ? anchorSec.getBoundingClientRect().top : 0;
+    renderChannelSection(slug);
+    if (preserveAnchor) {
+      const delta = anchorSec.getBoundingClientRect().top - beforeTop;
+      if (Math.abs(delta) >= 1) {
+        root.scrollTop += delta;
+        if (returnState && returnState.view === 'channels' && returnState.epoch === dataEpoch && returnState.chSlug === curSlug) {
+          returnState.pagerY = Math.max(0, (returnState.pagerY || 0) + delta);
+        }
+      }
+    }
+    repin();
+  }
+  function loadBackgroundChannel(slug, epoch, fresh) {
+    const st = ch[slug];
+    if (!st || st.loaded || st.loading || st.page >= st.pages) return Promise.resolve(false);
+    return loadPage(slug, '', {fresh, timeoutMs: BG_TIMEOUT}).then(ok => {
+      if (epoch !== dataEpoch) return false;
+      if (activeGroupOf(slug) === '') {
+        repaintChannelSectionPreserveScroll(slug);
+        if (ok) {
+          measureFirst(slug).then(() => {
+            if (epoch !== dataEpoch) return;
+            $$('.feed-row', hostOf(slug) || document.createElement('div')).slice(0, PROBE_N).forEach(promoteRow);
+          });
+        }
+      } else {
+        syncWorkbenchUnread();
+      }
+      return ok;
+    });
+  }
+  function startBackgroundLoads(epoch, fresh, skipSlug = '') {
+    if (epoch !== dataEpoch || !meta) return;
+    if (!hot && !hotRequest && hotAttemptedEpoch !== epoch) {
+      loadCurrentHot(epoch, fresh, true);
+    }
+    channels().forEach(c => {
+      if (!c || !c.slug || c.slug === skipSlug) return;
+      const st = ch[c.slug];
+      if (st && !st.loaded && !st.loading) {
+        loadBackgroundChannel(c.slug, epoch, fresh);
+      }
+    });
+  }
+  async function loadAll(snapshot, fresh, {primarySlug = ''} = {}) {
     const epoch = dataEpoch;
     meta = snapshot;
     mounted.search?.refresh?.();
@@ -2183,7 +2277,6 @@
     if (L.setSourceGroups) L.setSourceGroups(meta?.source_groups);
     paintSubscriptions();
     Object.keys(chGroupState).forEach(k => delete chGroupState[k]);
-    const activeGroupLoads = [];
     channels().forEach(c => {
       c.banner = remember(c.banner);
       const initial = [];
@@ -2195,18 +2288,31 @@
         }
       }
       ch[c.slug] = {list: initial, seen, page: 0, pages: c.pages || 1, total: c.feed_total || 0, loading: false, error: null, stale: false, loaded: false};
-      const validGroup = activeGroupOf(c.slug);
-      chGroup[c.slug] = validGroup;
-      if (validGroup) activeGroupLoads.push(loadPage(c.slug, validGroup));
+      chGroup[c.slug] = activeGroupOf(c.slug);
     });
     hot = null;
-    await Promise.all([...channels().map(c => loadPage(c.slug)), ...activeGroupLoads, loadCurrentHot(epoch, fresh)]);
-    if (epoch === dataEpoch) await measureFirstScreen();
+    hotRequest = null;
+    hotAttemptedEpoch = -1;
+    const cs = channels();
+    const normalizedPrimary = primarySlug === 'world' ? 'current' : primarySlug;
+    const primary = (normalizedPrimary && cs.find(c => c.slug === normalizedPrimary)) || cs[0] || null;
+    const primaryGroup = primary ? activeGroupOf(primary.slug) : '';
+    const primaryLoads = [];
+    if (primary) {
+      primaryLoads.push(loadPage(primary.slug, '', {fresh, timeoutMs: BOOT_TIMEOUT}));
+      if (primaryGroup) primaryLoads.push(loadPage(primary.slug, primaryGroup, {fresh, timeoutMs: BOOT_TIMEOUT}));
+    }
+    await Promise.all(primaryLoads);
+    if (epoch === dataEpoch) await measureFirstScreen(primary?.slug);
+    return primary?.slug || '';
   }
   const FIND_TIMEOUT = 5000;   // 详情按 id 读 id-index / merged.json 的限时
   async function findItemDetailed(id) {
     const epoch = dataEpoch;
     if (/^hot-[a-z0-9]+$/.test(id)) {
+      if (!hot && !hotRequest && meta && hotAttemptedEpoch !== epoch) {
+        loadCurrentHot(epoch, epoch > 0, true);
+      }
       await hotRequest;
       if (epoch !== dataEpoch) return {status: 'aborted', item: null};
       for (const provider of hot?.providers || []) {
@@ -2236,7 +2342,7 @@
           if (bloggerFile && version !== (blVersion || meta)) return {status: 'aborted', item: null};
           const data = bloggerFile
             ? await readBloggerJSON(file, epoch, FIND_TIMEOUT, true)
-            : file === 'meta.json' ? meta : await readPublicationJSON(file, epoch, epoch > 0 || attempt > 0, FIND_TIMEOUT);
+            : file === 'meta.json' ? meta : await readPublicationJSON(file, epoch, epoch > 0 || attempt > 0, FIND_TIMEOUT, true);
           if (epoch !== dataEpoch || (bloggerFile && version !== (blVersion || meta))) return {status: 'aborted', item: null};
           remember(data.items); remember((data.channels || []).flatMap(c => c.banner || []));
           if (items.get(id)) return {status: 'ok', item: items.get(id)};
@@ -2387,7 +2493,7 @@
     const st = activeStreamOf(slug, group);
     if (!st) return '';
     if (st.error) return `<div class="load-err">没加载出来。<button type="button" data-retry="${L.esc(slug)}"${group ? ` data-retry-group="${L.esc(group)}"` : ''}>再试一次</button></div>`;
-    if (group && !st.loaded && st.loading) return '<div class="load-hint" role="status">正在加载…</div>';
+    if (!st.loaded && st.loading) return `<div class="load-hint" role="status" data-load="${L.esc(slug)}">正在加载…</div>`;
     if (st.page < st.pages) return `<div class="sentinel" data-ch="${L.esc(slug)}"${group ? ` data-group="${L.esc(group)}"` : ''}></div><div class="load-hint" data-load="${L.esc(slug)}">正在加载…</div>`;
     if (group) return st.list.length ? L.endHintHTML('all') : '';
     const cs = channels(), i = cs.findIndex(c => c.slug === slug);
@@ -2413,7 +2519,7 @@
       if (st && st.loaded && !st.loading && !st.error && !st.list.length) {
         empty = GROUP_EMPTY_HTML;
       }
-    } else if (!st.list.length && !st.total) {
+    } else if (!st.loading && !st.error && !st.list.length && !st.total) {
       empty = '<p class="muted">这一频道暂时还没有内容。</p>';
     }
     const gMeta = group ? channelGroups(c.slug).find(g => g.id === group) : null;
@@ -2568,9 +2674,8 @@
     const urls = ch[slug].list.slice(0, PROBE_N).map(it => it.image).filter(im => L.thumbOk(im) && !L.imageSize(im)).map(im => im.url);
     return Promise.all(urls.map(measureImage));
   }
-  async function measureFirstScreen() {
-    const slug = channels()[0]?.slug;
-    if (slug) await Promise.race([measureFirst(slug), new Promise(r => setTimeout(r, PROBE_MS))]);
+  async function measureFirstScreen(slug = channels()[0]?.slug) {
+    if (slug && ch[slug]) await Promise.race([measureFirst(slug), new Promise(r => setTimeout(r, PROBE_MS))]);
   }
   function measureHiddenChannels() {
     channels().slice(1).forEach(c => measureFirst(c.slug).then(() => $$('.feed-row', hostOf(c.slug) || document.createElement('div')).slice(0, PROBE_N).forEach(promoteRow)));
@@ -2664,19 +2769,28 @@
     const epoch = dataEpoch;
     const before = st.list.length;
     const manual = Boolean(opts && opts.manual);
+    if (manual && !st.loading && activeGroupOf(slug) === group) {
+      const foot = hostOf(slug)?.querySelector('.feed-foot');
+      if (foot) foot.innerHTML = `<div class="load-hint" role="status" data-load="${L.esc(slug)}">正在加载…</div>`;
+    }
     let triedRecovery = false;
     if (manual && st.stale) {
       triedRecovery = true;
       if (await recoverChannelBuild(epoch, {slug, group, manual: true})) return;
     }
-    if (!(await loadPage(slug, group, {fresh: manual}))) {
+    if (!(await loadPage(slug, group, {fresh: manual, timeoutMs: manual ? BOOT_TIMEOUT : undefined}))) {
       if (epoch === dataEpoch && st.stale && !triedRecovery) {
         if (await recoverChannelBuild(epoch, {slug, group, manual})) return;
       }
       if (epoch !== dataEpoch || !st.error) return;
     }
     if (epoch !== dataEpoch || activeGroupOf(slug) !== group) return;
-    renderFeed(slug, before, group);
+    if (!group && before > 0 && before < 5) {
+      renderChannelSection(slug);
+      repin();
+    } else {
+      renderFeed(slug, before, group);
+    }
   }
   let chObs = null;
   function bindLoaders() {
@@ -2725,6 +2839,10 @@
       resetChannelGroupIfNeeded(targetSlug);
     }
     chRevealed.add(targetSlug); gateChannels();
+    const targetSt = activeStreamOf(targetSlug);
+    if (targetSt && !targetSt.loaded && !targetSt.loading && !targetSt.error && targetSt.page < targetSt.pages) {
+      loadBackgroundChannel(targetSlug, dataEpoch, dataEpoch > 0);
+    }
     curCh = i; root.dataset.cur = targetSlug;
     renderChGroupBar(true);
     const sec = hostOf(targetSlug);
@@ -3379,14 +3497,28 @@
   }
 
   /* ---------- 热搜（底栏，替换原历史页） ---------- */
+  function resetHotIndex() {
+    hotIndex = null;
+    hotIndexReq = null;
+    hotIndexSeq++;
+  }
   async function ensureHotIndex() {
     if (hotIndex) return hotIndex;
+    if (hotIndexReq) return hotIndexReq;
     const epoch = dataEpoch;
-    let data;
-    try { data = await getJSON('hotsearch/index.json', epoch > 0); } catch (e) { data = {dates: []}; }
-    if (epoch !== dataEpoch) return hotIndex || {dates: []};
-    hotIndex = data;
-    return hotIndex;
+    const seq = ++hotIndexSeq;
+    let req;
+    req = (async () => {
+      let data;
+      try { data = await getJSON('hotsearch/index.json', epoch > 0, BG_TIMEOUT, false); } catch (e) { data = {dates: []}; }
+      if (epoch !== dataEpoch || seq !== hotIndexSeq || hotIndexReq !== req) return hotIndex || {dates: []};
+      hotIndex = data;
+      return hotIndex;
+    })();
+    hotIndexReq = req;
+    try { return await req; } finally {
+      if (hotIndexReq === req) hotIndexReq = null;
+    }
   }
   function hotPayload() { return hotDay ? hotDays[hotDay] : hot; }
   /** 日期：「今天」+ 存下来的往日（「11月15日」） */
@@ -3396,15 +3528,28 @@
     return [{date: null, label: '今天'}].concat(past.map(d => { const [, m, dd] = d.date.split('-').map(Number); return {date: d.date, label: `${m}月${dd}日`}; }));
   }
   function hotDatesHTML() {
-    return `<div class="dates hot-dates" id="hotDates" role="tablist" aria-label="选日期">${hotDayChips().map(c => `<button type="button" role="tab" class="chip${(c.date || null) === hotDay ? ' on' : ''}" data-hot-day="${c.date || ''}" aria-selected="${(c.date || null) === hotDay}">${L.esc(c.label)}</button>`).join('')}</div>`;
+    const chips = hotDayChips().map(c => `<button type="button" role="tab" class="chip${(c.date || null) === hotDay ? ' on' : ''}" data-hot-day="${c.date || ''}" aria-selected="${(c.date || null) === hotDay}">${L.esc(c.label)}</button>`).join('');
+    const loading = !hotIndex && hotIndexReq ? '<span class="subbar-stat" data-hot-dates-loading role="status">正在加载往日…</span>' : '';
+    return `<div class="dates hot-dates" id="hotDates" role="tablist" aria-label="选日期">${chips}${loading}</div>`;
+  }
+  function syncHotDates() {
+    const bar = $('#hotDates');
+    if (!bar) return false;
+    bar.outerHTML = hotDatesHTML();
+    return true;
   }
   /** 一行热搜的站内 id（已读变灰、长按收藏都用它）：外链地址的哈希 */
   function hotIdOf(href) { let h = 0; for (const c of String(href)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return 'hot-' + h.toString(36); }
   function renderHotBody() {
     const host = $('#hotHost');
     const payload = hotPayload();
-    if (hotDay && payload === undefined) { host.innerHTML = `<div class="hot-top">${hotDatesHTML()}</div><p class="muted">正在加载…</p>`; return; }
-    if (!payload || !(payload.providers || []).length) { host.innerHTML = `<div class="hot-top">${hotDatesHTML()}</div><p class="muted">${hotDay ? '这天没有存下热搜。' : '热搜暂时没加载出来，稍后点右上角刷新再试。'}</p>`; return; }
+    if ((hotDay && payload === undefined) || (!hotDay && !payload && (hotRequest || (bootInFlight && !meta)))) { host.innerHTML = `<div class="hot-top">${hotDatesHTML()}</div><p class="muted" role="status">正在加载…</p>`; return; }
+    if (!payload || !(payload.providers || []).length) {
+      host.innerHTML = `<div class="hot-top">${hotDatesHTML()}</div>${hotDay
+        ? '<p class="muted">这天没有存下热搜。</p>'
+        : '<div class="load-err" role="status"><span>热搜暂时没加载出来。</span><button type="button" data-hot-retry>再试一次</button></div>'}`;
+      return;
+    }
     const act = (payload.providers || []).find(p => p.id === hotActive) || payload.providers.find(p => p.status === 'ok') || payload.providers[0];
     const note = hotDay && payload.generated_at ? `这是 ${L.fmtDay(hotDay + 'T12:00:00+08:00')} 最后一次抓到的榜单（${L.fmtTime(payload.generated_at)}）` :
       (act && act.status === 'ok' && (act.fetched_at || payload.generated_at) ? `${L.hotShort(act.name)} · 抓取于 ${L.fmtWhen(act.fetched_at || payload.generated_at)}` : '');
@@ -3433,7 +3578,30 @@
   // 注意：不要在 #view-hot 这类外层容器上挂 data-hot-day——点击委托按 closest('[data-hot-day]') 找日期，
   // 外层带了它，点热搜页任何空白处都会被当成「选了某天」（2026-12-10 线上「这天没有存下热搜」）。
   async function renderHot() {
-    await ensureHotIndex();
+    if (!hot && !hotRequest && meta && hotAttemptedEpoch !== dataEpoch) {
+      loadCurrentHot(dataEpoch, dataEpoch > 0, true);
+    }
+    const idxPromise = !hotIndex ? ensureHotIndex() : null;
+    const idxEpoch = dataEpoch;
+    const idxSeq = hotIndexSeq;
+    renderHotBody();
+    if (idxPromise) {
+      await idxPromise;
+      if (idxEpoch === dataEpoch && idxSeq === hotIndexSeq && currentView() === 'hot') {
+        if (!syncHotDates()) renderHotBody();
+      }
+    }
+  }
+  function retryCurrentHot() {
+    if (hotDay || hotRequest || (!meta && bootInFlight)) return;
+    if (!meta) {
+      resetHotIndex();
+      runBootLoad({retry: true});
+      renderHotBody();
+      return;
+    }
+    hot = null;
+    loadCurrentHot(dataEpoch, true, true, {recoverStale: true});
     renderHotBody();
   }
   async function pickHotDay(day) {
@@ -3607,13 +3775,17 @@
   function openBrief(date = null, opts = {}) {
     openSeq++; navSeq++;
     const targetDate = date || null;
+    pendingBriefDate = targetDate;
     showView('brief');
     if (!opts.fromPop) {
       if (opts.replace) history.replaceState({brief: true, date: targetDate}, '', briefHash(targetDate));
       else history.pushState({brief: true, date: targetDate}, '', briefHash(targetDate));
     }
     const handle = mountFeature('brief');
-    if (handle && typeof handle.open === 'function') handle.open(targetDate);
+    if (handle && typeof handle.open === 'function') {
+      pendingBriefDate = null;
+      handle.open(targetDate);
+    }
   }
   function leaveBrief(opts = {}) {
     showView('channels');
@@ -3630,6 +3802,7 @@
       if (PLACEHOLDER[name] && !el.innerHTML.trim()) el.innerHTML = `<div class="sub"><p class="muted">${PLACEHOLDER[name]}</p></div>`;
       return null;
     }
+    if (name === 'search' && ctx.searchButton) ctx.searchButton.onclick = null;
     el.innerHTML = '';
     mounted[name] = registry[name](el, ctx) || {};
     return mounted[name];
@@ -5086,7 +5259,7 @@
         const target = Object.prototype.hasOwnProperty.call(index, id) ? id : decision.article;
         const file = index[target];
         if (typeof file !== 'string' || !/^(?:meta\.json|channel\/current\/(?:page-[1-9][0-9]*|merged)\.json)$/.test(file)) return {};
-        const data = file === 'meta.json' ? meta : await readPublicationJSON(file, epoch, true, FIND_TIMEOUT);
+        const data = file === 'meta.json' ? meta : await readPublicationJSON(file, epoch, true, FIND_TIMEOUT, true);
         if (epoch !== dataEpoch) return {};
         const rows = file === 'meta.json' ? (data.channels || []).flatMap(c => c.banner || []) : data.items || [];
         const item = rows.find(row => row?.id === target && row.source_id === 'bbc-world' && !L.display(row).held);
@@ -5690,7 +5863,9 @@
   function canRefresh() { return !$('#app').hasAttribute('aria-busy'); }
   async function installFreshPublication(fresh, {changed = true, idxSlug = channels()[curCh]?.slug, keepGroup = false} = {}) {
     const epoch = ++dataEpoch;
-    openSeq++; origLoadSeq++; origInFlight = null; abortPendingFinds();
+    const refreshOpenSeq = ++openSeq;
+    const refreshNavSeq = navSeq;
+    origLoadSeq++; origInFlight = null; abortPendingFinds();
     articleStack.length = 0; pendingStackPop = null;
     crossMentionsDoc = null; crossMentionsReq = null;
     longformPointsDoc = null; longformPointsReq = null; longformPointsFailed = false;
@@ -5700,7 +5875,7 @@
     blRequest = blVersion = blFailure = null; blFresh = blRecoveryUsed = false;
     $('#blRows').replaceChildren(); $('#blProfile').hidden = true; $('#blFoot').replaceChildren(); syncBloggerTopBar();
     if (blProfileBack) blProfileBack.scrollTop = 0;
-    hotIndex = null; Object.keys(hotDays).forEach(k => delete hotDays[k]);
+    resetHotIndex(); Object.keys(hotDays).forEach(k => delete hotDays[k]);
     if (changed) {
       viewScroll.clear();
       pendingList = null;
@@ -5726,13 +5901,12 @@
       $('#articleTitle').textContent = '正在加载…'; $('#artCh').textContent = '';
       $('#articleBody').replaceChildren();
     }
-    const loading = loadAll(fresh, true);
-    mounted.favorites?.refresh?.();
-    if (reopen) await openItem(reopen, {fromPop: true, keepNav: true, deepLink: true, refreshing: true});
-    await loading;  // 只安装刚核对的这一份，不再请求第二份 meta
+    const primarySlug = await loadAll(fresh, true, {primarySlug: idxSlug});  // 只安装刚核对的这一份，不再请求第二份 meta
     if (epoch !== dataEpoch) return false;
+    startBackgroundLoads(epoch, true, primarySlug);
     renderChannels();
     if (currentView() === 'hot') renderHot();
+    mounted.favorites?.refresh?.();
     mounted.brief?.refresh?.(true);
     syncLearnEntries();
     mounted.learn?.onPublicationChange?.(meta);
@@ -5742,17 +5916,37 @@
     const idx = channels().findIndex(c => c.slug === (idxSlug === 'world' ? 'current' : idxSlug));
     if (idx > 0 || (idx === 0 && idxSlug === 'world')) jumpChannel(idx, 0, {keepGroup});
     else if (idx === 0 && keepGroup) renderChGroupBar(true);
+    if (!booted) finalizeBoot({skipGuideBrief: true});
+    const stillReopen = Boolean(
+      reopen
+      && openSeq === refreshOpenSeq
+      && navSeq === refreshNavSeq
+      && articleOpen
+      && !swipeClosing
+      && articleId === reopen
+      && L.parseItemHash(location.hash) === reopen
+    );
+    if (stillReopen) await openItem(reopen, {fromPop: true, keepNav: true, deepLink: true, refreshing: true});
+    if (epoch !== dataEpoch) return false;
     if (currentView() === 'blogger') await ensureBloggers();
     return epoch === dataEpoch;
   }
   async function doRefresh() {
     if (!canRefresh()) return;
+    if (!booted) {
+      const btn = $('#btnRefresh');
+      btn.classList.remove('spin'); void btn.offsetWidth; btn.classList.add('spin'); setTimeout(() => btn.classList.remove('spin'), MOTION.slow + 50);
+      const ok = await runBootLoad({retry: true});
+      if (!ok) { updateHealthFreshness(); toast('刷新失败，网络或站点暂时连不上。'); }
+      hidePtr();
+      return;
+    }
     const seq = ++refreshSeq;
     const btn = $('#btnRefresh');
     btn.classList.remove('spin'); void btn.offsetWidth; btn.classList.add('spin'); setTimeout(() => btn.classList.remove('spin'), MOTION.slow + 50);
     const NOTE = '刷新拿到的是最近一次发布的数据。';
     let fresh;
-    try { fresh = await getJSON('meta.json', true); } catch (e) {
+    try { fresh = await getJSON('meta.json', true, BOOT_TIMEOUT, false); } catch (e) {
       if (seq === refreshSeq) { updateHealthFreshness(); toast('刷新失败，网络或站点暂时连不上。'); hidePtr(); }
       return;
     }
@@ -6952,6 +7146,7 @@
     if (tab) { hotActive = tab.dataset.hot; renderHotBody(); return; }
     const day = t.closest('#hotDates [data-hot-day]');
     if (day) { pickHotDay(day.dataset.hotDay); return; }
+    if (t.closest('[data-hot-retry]')) { retryCurrentHot(); return; }
     const r = t.closest('[data-retry]');
     if (r) {
       const slug = r.dataset.retry;
@@ -7065,6 +7260,168 @@
         blScrollCtl.anchorTimer = setTimeout(captureQuickAnchor, 280);
       }
     }, {passive: true});
+  }
+
+  let bootLoadingEl = $('#bootLoading');
+  let bootInFlight = false;
+  let bootRunSeq = 0;
+  let bootDeep = null;
+  let vaultSubscribed = false;
+  function ensureVaultSubscribed() {
+    if (vaultSubscribed) return;
+    const vc = vaultClient();
+    if (!vc || typeof vc.subscribe !== 'function') return;
+    vaultSubscribed = true;
+    vc.subscribe((evType, detail) => {
+      if (evType === 'session_expired') {
+        clearVaultPrivateUI();
+        syncCardFavs();
+        if (articleOpen) syncArtFav();
+        syncWorkbenchUnread();
+        if (window.RebangFavorites && typeof window.RebangFavorites.openLoginModal === 'function') {
+          window.RebangFavorites.openLoginModal({
+            vault: vc,
+            toast,
+            notice: '登录已过期，请重新登录私人收藏',
+            onSuccess: () => {
+              syncCardFavs();
+              if (articleOpen) syncArtFav();
+              syncWorkbenchUnread();
+              mounted.favorites?.refresh?.();
+            },
+          });
+        }
+        return;
+      }
+      if (evType === 'auth_changed' && !vc.authenticated) {
+        clearVaultPrivateUI();
+        syncCardFavs();
+        if (articleOpen) syncArtFav();
+        syncWorkbenchUnread();
+        return;
+      }
+      if (evType === 'service_error' && detail && detail.rateLimited) {
+        toast('请求过于频繁，请稍后重试');
+      }
+      if (evType === 'state_changed' || evType === 'auth_changed') {
+        syncCardFavs();
+        if (articleOpen) syncArtFav();
+        syncWorkbenchUnread();
+      }
+    });
+    // M11：仅当本机曾主动标记登录态时才在启动后探测 /auth/status；匿名访客发起 0 次 /api/fav/* 请求
+    vc.initIfHinted();
+  }
+  function showBootLoading() {
+    const root = $('#channelRoot');
+    $$('#channelRoot > :not(#chBar):not(#chGroupBar)').forEach(el => el.remove());
+    if (root) {
+      if (bootLoadingEl) root.appendChild(bootLoadingEl);
+      else root.insertAdjacentHTML('beforeend', '<div class="boot-loading" id="bootLoading" data-boot-loading role="status" aria-live="polite"><div class="boot-loading-head"><span class="boot-loading-lead"><span class="boot-spinner" aria-hidden="true"></span><span class="boot-loading-txt">正在加载今日资讯…</span></span></div></div>');
+    }
+    $('#app')?.setAttribute('aria-busy', 'true');
+  }
+  function showBootError(err) {
+    // 只替换段落区，保留吸顶频道条与分组条节点（之后刷新成功还要用它们）
+    $$('#channelRoot > :not(#chBar):not(#chGroupBar)').forEach(el => el.remove());
+    // 首次加载失败（DESIGN 第 6 节）：浏览器离线显示「网络断开了」，否则「没加载出来」；两个按钮都只是重新拉一遍数据，和右上角刷新一样
+    const offline = navigator.onLine === false;
+    const msg = String(err?.message || err || '');
+    $('#channelRoot').insertAdjacentHTML('beforeend', offline
+      ? L.emptyStateHTML('offline', '网络断开了', '连上网后点下面的按钮重新加载。', '<button type="button" class="btn-pri" data-boot-retry>重新连接</button>', `title="${L.esc(msg)}"`)
+      : L.emptyStateHTML('error', '没加载出来', '稍后再试；一直不行就去「设置 → 订阅管理」看看。', '<button type="button" class="btn-pri" data-boot-retry>重试</button>', `title="${L.esc(msg)}"`));
+    $('#channelRoot [data-boot-retry]').onclick = () => runBootLoad({retry: true});
+    $('#app').removeAttribute('aria-busy');
+  }
+  function finalizeBoot({skipGuideBrief = false} = {}) {
+    bootInFlight = false;
+    bootLoadingEl = null;
+    const note = meta?.note || (meta?.fixture ? '这是用测试样例数据构建的页面，不是真实内容。' : '');
+    let closedNote = null;
+    try { closedNote = sessionStorage.getItem(NOTE_KEY); } catch (e) { /* 隐私模式 */ }
+    if (note && closedNote !== note) {
+      const box = $('#previewNote');
+      if (box) {
+        box.querySelector('span').textContent = note;
+        box.hidden = false;
+        box.querySelector('button').onclick = () => { box.hidden = true; try { sessionStorage.setItem(NOTE_KEY, note); } catch (e) {} };
+      }
+    }
+    if (!booted) {
+      booted = true;
+      ctx.searchButton = $('#btnSearch');
+      if (registry.search) mountFeature('search');
+      else $('#btnSearch').onclick = () => toast('搜索功能还没接入。');
+      if (registry.brief) mountFeature('brief');
+      if (registry.learn) mountFeature('learn');
+      if (currentView() === 'favorites' && registry.favorites) {
+        const fh = mountFeature('favorites');
+        if (fh && typeof fh.onViewShown === 'function') fh.onViewShown();
+      }
+      syncLearnEntries();
+      ensureVaultSubscribed();
+      if (!skipGuideBrief) loadGuideBrief(false);
+    }
+    $('#app').dataset.tab = currentView();
+    updateTopName();
+    $('#app').removeAttribute('aria-busy');
+    const d = bootDeep;
+    bootDeep = null;
+    if (d && openSeq === d.bootSeq) {
+      if (d.deepBrief) openBrief(d.deepBrief.date, {fromPop: true});
+      else if (d.deepLearn) openLearn({fromPop: true});
+      else if (d.deep) openItem(d.deep, {deepLink: true});
+      else if (d.deepMore) { try { openMoreLink(decodeURIComponent(d.deepMore)); } catch (e) { /* 坏链接就留在首页 */ } }
+    }
+  }
+  async function runBootLoad({retry = false} = {}) {
+    if (booted || bootInFlight) return false;
+    const myBootSeq = ++bootRunSeq;
+    bootInFlight = true;
+    if (retry) {
+      resetHotIndex();
+      showBootLoading();
+    }
+    const epoch = dataEpoch;
+    const deepMoreCh = bootDeep?.deepMore && String(bootDeep.deepMore).startsWith('ch:')
+      ? String(bootDeep.deepMore).split(':')[1] || ''
+      : '';
+    let primarySlug = '';
+    try {
+      // 冷启动不用浏览器缓存的旧 meta（合并前的旧版还有「环球」）
+      const snapshot = await getJSON('meta.json', true, BOOT_TIMEOUT, false);
+      if (epoch !== dataEpoch) return false;
+      primarySlug = await loadAll(snapshot, false, {primarySlug: deepMoreCh});
+      if (epoch !== dataEpoch) return false;
+    } catch (e) {
+      if (bootRunSeq === myBootSeq) bootInFlight = false;
+      if (epoch === dataEpoch) {
+        showBootError(e);
+        if (currentView() === 'hot' && !hotDay) renderHotBody();
+      }
+      return false;
+    } finally {
+      if (bootRunSeq === myBootSeq) bootInFlight = false;
+    }
+    startBackgroundLoads(epoch, false, primarySlug);
+    renderChannels();
+    if (currentView() === 'blogger') ensureBloggers();
+    if (currentView() === 'hot') renderHot();
+    finalizeBoot();
+    return true;
+  }
+  function onDocumentReady() {
+    if (!booted) return;
+    ensureVaultSubscribed();
+    syncLearnEntries();
+    syncCardFavs();
+    if (articleOpen) {
+      syncArtFav();
+      const ctxBtn = $('#btnArtContext');
+      if (ctxBtn) ctxBtn.hidden = !window.RebangContextCompare || Boolean(vaultArticleDetail);
+    }
+    syncWorkbenchUnread();
+    renderReaderGuide();
   }
 
   async function boot() {
@@ -7551,86 +7908,17 @@
       if (!history.state || !history.state.home) history.replaceState({home: true}, '', location.pathname + location.search);
       if (deepPanel) openPanel(deepPanel);
     }
-    const bootSeq = openSeq;
-    // 冷启动不用浏览器缓存的旧 meta（合并前的旧版还有「环球」）
-    try { await loadAll(await getJSON('meta.json', true), false); } catch (e) {
-      // 只替换段落区，保留吸顶频道条与分组条节点（之后刷新成功还要用它们）
-      $$('#channelRoot > :not(#chBar):not(#chGroupBar)').forEach(el => el.remove());
-      // 首次加载失败（DESIGN 第 6 节）：浏览器离线显示「网络断开了」，否则「没加载出来」；两个按钮都只是重新拉一遍数据，和右上角刷新一样
-      const offline = navigator.onLine === false;
-      $('#channelRoot').insertAdjacentHTML('beforeend', offline
-        ? L.emptyStateHTML('offline', '网络断开了', '连上网后点下面的按钮重新加载。', '<button type="button" class="btn-pri" data-boot-retry>重新连接</button>', `title="${L.esc(e.message)}"`)
-        : L.emptyStateHTML('error', '没加载出来', '稍后再试；一直不行就去「设置 → 订阅管理」看看。', '<button type="button" class="btn-pri" data-boot-retry>重试</button>', `title="${L.esc(e.message)}"`));
-      $('#channelRoot [data-boot-retry]').onclick = doRefresh;
-      $('#app').removeAttribute('aria-busy'); return;
-    }
-    const note = meta.note || (meta.fixture ? '这是用测试样例数据构建的页面，不是真实内容。' : '');
-    let closedNote = null;
-    try { closedNote = sessionStorage.getItem(NOTE_KEY); } catch (e) { /* 隐私模式 */ }
-    if (note && closedNote !== note) {
-      const box = $('#previewNote'); box.querySelector('span').textContent = note; box.hidden = false;
-      box.querySelector('button').onclick = () => { box.hidden = true; try { sessionStorage.setItem(NOTE_KEY, note); } catch (e) {} };
-    }
-    renderChannels();
-    if (currentView() === 'blogger') ensureBloggers();
-    $('#app').dataset.tab = currentView(); updateTopName();
-    booted = true;
-    ctx.searchButton = $('#btnSearch');
-    if (registry.search) mountFeature('search');
-    else $('#btnSearch').onclick = () => toast('搜索功能还没接入。');
-    if (registry.brief) mountFeature('brief');
-    if (registry.learn) mountFeature('learn');
-    syncLearnEntries();
-    const vc = vaultClient();
-    if (vc && typeof vc.subscribe === 'function') {
-      vc.subscribe((evType, detail) => {
-        if (evType === 'session_expired') {
-          clearVaultPrivateUI();
-          syncCardFavs();
-          if (articleOpen) syncArtFav();
-          syncWorkbenchUnread();
-          if (window.RebangFavorites && typeof window.RebangFavorites.openLoginModal === 'function') {
-            window.RebangFavorites.openLoginModal({
-              vault: vc,
-              toast,
-              notice: '登录已过期，请重新登录私人收藏',
-              onSuccess: () => {
-                syncCardFavs();
-                if (articleOpen) syncArtFav();
-                syncWorkbenchUnread();
-                mounted.favorites?.refresh?.();
-              },
-            });
-          }
-          return;
-        }
-        if (evType === 'auth_changed' && !vc.authenticated) {
-          clearVaultPrivateUI();
-          syncCardFavs();
-          if (articleOpen) syncArtFav();
-          syncWorkbenchUnread();
-          return;
-        }
-        if (evType === 'service_error' && detail && detail.rateLimited) {
-          toast('请求过于频繁，请稍后重试');
-        }
-        if (evType === 'state_changed' || evType === 'auth_changed') {
-          syncCardFavs();
-          if (articleOpen) syncArtFav();
-          syncWorkbenchUnread();
-        }
-      });
-      // M11：仅当本机曾主动标记登录态时才在启动后探测 /auth/status；匿名访客发起 0 次 /api/fav/* 请求
-      vc.initIfHinted();
-    }
-    loadGuideBrief(false);
-    $('#app').removeAttribute('aria-busy');
-    if (deepBrief && openSeq === bootSeq) openBrief(deepBrief.date, {fromPop: true});
-    else if (deepLearn && openSeq === bootSeq) openLearn({fromPop: true});
-    else if (deep && openSeq === bootSeq) openItem(deep, {deepLink: true});
-    else if (deepMore && openSeq === bootSeq) { try { openMoreLink(decodeURIComponent(deepMore)); } catch (e) { /* 坏链接就留在首页 */ } }
+    bootDeep = {deepBrief, deepLearn, deep, deepMore, bootSeq: openSeq};
+    await runBootLoad({retry: false});
   }
   window.Rebang.openItem = (x) => openItem(x);
   window.Rebang.ctx = ctx;
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  if (document.readyState === 'loading' && !document.getElementById('app')) {
+    document.addEventListener('DOMContentLoaded', boot, {once: true});
+  } else {
+    boot();
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', onDocumentReady, {once: true});
+  }
 })();
